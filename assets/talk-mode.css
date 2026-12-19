@@ -86,11 +86,33 @@ img{-webkit-user-drag:none}
 
 .tr-appbar{
   flex:0 0 auto;display:flex;align-items:center;gap:5px;
-  padding:3px 8px;min-height:34px;
+  padding:3px 6px 3px 8px;min-height:34px;
   background:linear-gradient(135deg,#0b2d4d 0%,#12558f 100%);
-  color:#e0f2fe;overflow-x:auto;scrollbar-width:none;
+  color:#e0f2fe;overflow:hidden;
 }
-.tr-appbar::-webkit-scrollbar{display:none}
+/* v810 — 상단 네이비 바: 왼쪽 탭 줄만 가로 스크롤 · 오른쪽 끝 [↻] 새로고침 버튼 고정 */
+.tr-appbar-scroll{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tr-appbar-scroll::-webkit-scrollbar{display:none}
+.tr-refreshbtn{
+  flex:0 0 auto;width:32px;height:28px;padding:0;border-radius:10px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#e0f2fe;
+  font-size:16px;font-weight:900;line-height:1;letter-spacing:0;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:background .16s,color .16s,transform .12s,border-color .16s;
+}
+.tr-refreshbtn span{display:block;line-height:1;transform:translateY(-.5px)}
+.tr-refreshbtn:active{transform:scale(.94)}
+/* 1탭 확인 상태 — «확인» 글씨 · 주황 강조 · 2.6초 뒤 자동 해제 */
+.tr-refreshbtn.is-arm{
+  background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2300;border-color:#fde68a;
+  font-size:11px;letter-spacing:-.4px;box-shadow:0 0 0 2px rgba(253,224,71,.35);
+  animation:trRefreshArm .9s ease-in-out infinite alternate;
+}
+@keyframes trRefreshArm{from{box-shadow:0 0 0 1px rgba(253,224,71,.32)}to{box-shadow:0 0 0 4px rgba(253,224,71,.16)}}
 .tr-homebtn{
   flex:0 0 auto;width:28px;height:28px;border-radius:10px;
   display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);
@@ -3071,6 +3093,14 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-root[data-view="route"] .tr-map-zoom[hidden]{display:none}
 /* 전국 관제 모드에선 '내 위치 주변' 안내 없음 */
 .tr-root[data-view="route"] .tr-route-map #routeMap{touch-action:none}
+/* ══ v810 — 유튜브 뷰일 때 스피커(#volFab)를 유튜브 ⚙️ 설정 아이콘·우측 음악 막대와 겹치지 않는 상단 헤드 줄 오른쪽 여백(헤드 padding-right:26px 예약 자리)으로 옮김 ══ */
+.tr-root[data-view="youtube"]:not(.tr-mini) .tr-volbar{width:26px;height:26px;right:0}
+.tr-root[data-view="youtube"]:not(.tr-mini) .tr-vol-fab{width:26px;height:26px;border-width:1px}
+.tr-root[data-view="youtube"]:not(.tr-mini) .tr-vol-fab .tr-vol-spk{width:16px;height:16px}
+.tr-root[data-view="youtube"]:not(.tr-mini) .tr-vol-fab .tr-vol-spk svg{width:15px;height:15px}
+.tr-root[data-view="youtube"]:not(.tr-mini) .tr-vol-w{display:none}
+.tr-root[data-view="youtube"]:not(.tr-mini) .tr-volbar[data-open="1"] .tr-vol-pop{top:30px;right:0;width:32px}
+
 /* ⑥ 우측 반투명 음악 세로 막대 [🎵 · ⏸/▶ · ✕] */
 .tr-musicbar{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:76;display:flex;flex-direction:column;align-items:center;gap:3px;width:34px;padding:7px 2px 6px;border-radius:16px 0 0 16px;background:rgba(8,20,36,.46);-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);border:1px solid rgba(255,255,255,.24);border-right:0;box-shadow:-4px 8px 20px rgba(4,16,32,.30);color:#fff}
 .tr-musicbar[hidden]{display:none}

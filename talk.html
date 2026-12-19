@@ -10,7 +10,7 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=809b">
+<link rel="stylesheet" href="assets/talk-mode.css?v=810">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
 <link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807i">
 </head>
@@ -158,6 +158,8 @@
   <!-- ══ 위: 앱 뷰 (v804 — 평소 37% 컴팩트 표준 모니터(16:9) → 대화 중 29% 자동 말림, 채팅방 60%+ · 필요할 때 필름처럼 말아 올림/내림) ══ -->
   <section id="appPane" class="tr-app" aria-label="앱 화면">
     <div class="tr-appbar">
+      <!-- v810 — 상단 네이비 바: 왼쪽 탭 줄은 가로 스크롤(#appbarScroll), 오른쪽 끝 [↻] 새로고침 버튼은 고정(다른 탭·배지 가리지 않음) -->
+      <div class="tr-appbar-scroll" id="appbarScroll">
       <button type="button" class="tr-homebtn" id="homeBtn" aria-label="처음 화면(홈)">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
       </button>
@@ -176,6 +178,9 @@
         <button type="button" class="tr-chip tr-chip-lang" id="langBtn" aria-pressed="false" aria-label="음성 인식 언어: 한국어 고정 (눌러서 다국어 자동)">한국어</button>
         <!-- v804 (사장님 확정) — 「본 앱 열기」는 고객용 상단 바에서 뺀다: 🔒 관리자(4984) 메뉴 안에서만 접근 -->
       </div>
+      </div>
+      <!-- v810 — [↻] 새로고침: 1탭 확인(«확인») → 2탭 SW 갱신·캐시 삭제·최신판 강제 로드 -->
+      <button type="button" class="tr-refreshbtn" id="refreshBtn" aria-label="새로고침 — 최신 버전으로 다시 불러오기" title="새로고침"><span aria-hidden="true">↻</span></button>
     </div>
 
     <!-- v801p — 반투명 유리 알약 형태 투명 탭 줄: 좌(? 사용법) · 중(메인) · 우(연관 화면)
@@ -862,7 +867,7 @@
 <script src="assets/hls.min.js?v=557"></script>
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
-<script src="assets/talk-mode.js?v=809b"></script>
+<script src="assets/talk-mode.js?v=810"></script>
 <script src="assets/rk-talk-cam-v803.js?v=809"></script>
 </body>
 </html>

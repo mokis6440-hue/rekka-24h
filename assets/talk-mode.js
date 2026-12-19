@@ -79,6 +79,7 @@
   var volBar = $('#volBar'), volMute = $('#volMute'), volTrack = $('#volTrack'), volFill = $('#volFill'), volKnob = $('#volKnob'), volVoice = $('#volVoice');
   /* v807c — 스피커 파장 아이콘 + 자동 숨김 볼륨 슬라이더 */
   var volFab = $('#volFab'), volPop = $('#volPop');
+  var refreshBtn = $('#refreshBtn');   /* v810 — 상단 네이버 바 오른쪽 끝 [↻] 새로고침 */
   var reelHeadEl = document.querySelector('.tr-reel-head'), appBarEl = document.querySelector('.tr-appbar'), reelWrapEl = $('#reelWrap');
   var shushCap = $('#shushCap'), shushCapText = $('#shushCapText'), shushBadge = $('#shushBadge');
   /* v807 — 3단 공통 프레임 미니 바 */
@@ -121,7 +122,7 @@
     lastActivity: 0, turns: 0, history: [],
     touchUntil: 0, route: null, pendingImage: null,
     speakSeq: 0, recStart: 0,
-    continuous: false, contSilent: 0, contTimer: 0,   /* v801m — 연속 대화(핸즈프리) */
+    continuous: false, contSilent: 0, contTimer: 0, contMusicLock: false,   /* v801m — 연속 대화(핸즈프리) · v810 음악 재생 중 자동 재시작 잠금 */
     sizeLock: '',                                    /* v801m — 말로 위 화면 크기 조절('' 자동 | full/big/normal/small/hide) */
     chatGen: 0,                                      /* v801n — 채팅방 지우기 세대(지우기 전 요청의 늦은 답이 다시 뜨지 않게) */
     pane: 'center',                                  /* v801p — 위 화면 3칸: center | left(사용법) | right(연관) */
@@ -1011,6 +1012,70 @@
     });
   });
   $('#homeBtn').addEventListener('click', function () { openView('home'); });
+  /* ══ v810 — 상단 네이비 바 오른쪽 끝 [↻] 새로고침 ═════════════════════════
+     · 오터치 방지: 1탭 → «확인»(주황) 2.6초 대기, 그 안에 2탭 → 실행
+     · 실행: SW update/unregister + caches 전체 삭제 + location.replace(pathname?r=시각) 로 최신판 강제 로드 */
+  var refreshState = { armed: 0, timer: 0, busy: false };
+  function refreshDisarm() {
+    clearTimeout(refreshState.timer); refreshState.timer = 0; refreshState.armed = 0;
+    if (refreshBtn) {
+      refreshBtn.classList.remove('is-arm');
+      refreshBtn.innerHTML = '<span aria-hidden="true">↻</span>';
+      refreshBtn.setAttribute('aria-label', '새로고침 — 최신 버전으로 다시 불러오기');
+      refreshBtn.setAttribute('title', '새로고침');
+    }
+    try { window.__talkRefreshArmed = false; } catch (e0) {}
+  }
+  async function hardRefreshNow() {
+    var info = { at: Date.now(), cachesBefore: [], cachesDeleted: [], swFound: 0, swUpdated: 0, swUnregistered: 0, url: '', errors: [] };
+    try {
+      if (window.caches && typeof caches.keys === 'function') {
+        var ks = await caches.keys();
+        info.cachesBefore = ks.slice();
+        for (var i = 0; i < ks.length; i++) {
+          try { var ok = await caches.delete(ks[i]); if (ok) info.cachesDeleted.push(ks[i]); } catch (eC) { info.errors.push('caches:' + ks[i]); }
+        }
+      }
+    } catch (e1) { info.errors.push('caches'); }
+    try {
+      if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        info.swFound = regs.length;
+        for (var r = 0; r < regs.length; r++) {
+          try { await regs[r].update(); info.swUpdated++; } catch (eU) {}
+          try { await regs[r].unregister(); info.swUnregistered++; } catch (eR) {}
+        }
+      }
+    } catch (e2) { info.errors.push('sw'); }
+    try { info.url = location.pathname + '?r=' + Date.now(); } catch (e3) {}
+    try { window.__talkRefreshInfo = info; } catch (e4) {}
+    if (!window.__talkNoNav) {
+      try { location.replace(info.url); } catch (e5) { try { location.reload(); } catch (e6) {} }
+    }
+    return info;
+  }
+  function onRefreshTap(e) {
+    if (e) { try { e.preventDefault(); } catch (e0) {} try { e.stopPropagation(); } catch (e1) {} }
+    if (refreshState.busy) return;
+    if (!refreshState.armed) {
+      refreshState.armed = 1;
+      try { window.__talkRefreshArmed = true; } catch (e2) {}
+      if (refreshBtn) {
+        refreshBtn.classList.add('is-arm');
+        refreshBtn.textContent = '확인';
+        refreshBtn.setAttribute('aria-label', '한 번 더 누르면 최신 버전으로 새로고침');
+        refreshBtn.setAttribute('title', '한 번 더 누르면 최신 버전으로 새로고침');
+      }
+      clearTimeout(refreshState.timer);
+      refreshState.timer = setTimeout(function () { if (refreshState.armed && !refreshState.busy) refreshDisarm(); }, 2600);
+      return;
+    }
+    refreshDisarm();
+    refreshState.busy = true;
+    try { window.__talkRefreshRun = (window.__talkRefreshRun || 0) + 1; } catch (e3) {}
+    hardRefreshNow().then(function () { refreshState.busy = false; }, function () { refreshState.busy = false; });
+  }
+  if (refreshBtn) refreshBtn.addEventListener('click', onRefreshTap);
   $$('.tr-tile').forEach(function (t) {
     t.addEventListener('click', function () { openView(t.getAttribute('data-goto'), { raw: '' }); });
   });
@@ -1349,6 +1414,18 @@
       if (state.view === 'cctv' && (!cctvState.doc || !cctvState.doc.items || !cctvState.doc.items.length)) {
         try { refreshCctv(''); } catch (eCvz) {}
       }
+      /* v810 — 화면 꺼짐 등으로 타이머가 멈춰 있던「듣고 있어요…」·녹음이 돌아왔을 때 15초 넘게 낡았으면 정리 */
+      try {
+        if (state.rec) {
+          var nowV = Date.now();
+          if ((!recState.heard && nowV - recState.startAt > 15000) || (recState.heard && nowV - recState.lastLoud > 3000) || (nowV - recState.startAt > 23000)) {
+            try { window.__talkListenStaleOnVisible = (window.__talkListenStaleOnVisible || 0) + 1; } catch (eVz0) {}
+            stopRec(recState.heard ? 'silence' : 'nospeech');
+          }
+        } else if (userTypingEl && /듣고 있어요/.test(String(userTypingEl.textContent || ''))) {
+          endRecListeningUI();
+        }
+      } catch (eVz1) {}
     });
   } catch (eCvz0) {}
   cctvRefresh.addEventListener('click', function (e) { e.stopPropagation(); refreshCctv(''); });
@@ -2208,6 +2285,20 @@
     typingEl.classList.add('pending');
   }
   function hideTyping() { if (typingEl && typingEl.parentNode) { try { typingEl.parentNode.removeChild(typingEl); } catch (e) {} } typingEl = null; }
+  /* v810 — 스트리밍(SSE) 첫 문장 즉시 표시: 「레키가 생각 중」 점 말풍선의 글씨를 도착하는 대로 바꿔 준다 */
+  function setTypingPreview(txt) {
+    var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    var cut = t.length > 80 ? (t.slice(0, 79) + '…') : t;
+    if (!typingEl || !typingEl.parentNode) { showTyping(cut); try { window.__talkStreamShownText = t; } catch (e1) {} return true; }
+    var wrap = typingEl.querySelector('span');
+    if (!wrap) return false;
+    var s = wrap.querySelector('.tr-type-tx');
+    if (!s) { s = document.createElement('span'); s.className = 'tr-type-tx'; s.style.fontSize = '12px'; s.style.fontWeight = '700'; s.style.color = '#0b2d4d'; wrap.appendChild(s); }
+    s.textContent = cut;
+    try { window.__talkStreamShownText = t; } catch (e2) {}
+    return true;
+  }
   /* v803fix — 사용자가 말하는 중(받아쓰는 중)은 오른쪽 «내» 말풍선 자리에 임시 버블로.
      왼쪽 레키 아바타 말풍선(showTyping)은 레키가 실제로 답변·판독을 준비할 때만 쓴다. */
   var userTypingEl = null;
@@ -2241,9 +2332,22 @@
       if (userTypingEl) userTypingEl.classList.add('is-live');
       if (textInput && document.activeElement !== textInput) textInput.placeholder = '🎙️ 듣고 있어요…';
       try { window.__talkListenShown = true; } catch (eLs) {}
+      /* v810 — 「듣고 있어요…」 말풍선 안전 타이머(14초): 응답 지연·인식기 멈춤에도 말풍선이 영구 고착되지 않게 */
+      clearTimeout(livePrevState.bubbleGuard);
+      var bgms = Number(window.__talkListenBubbleGuardMs) > 0 ? Number(window.__talkListenBubbleGuardMs) : 14000;
+      livePrevState.bubbleGuard = setTimeout(function () {
+        try {
+          if (state.rec) return;   /* 아직 녹음 중이면 armListenGuard(13초)가 먼저 정리한다 */
+          if (userTypingEl && /듣고 있어요/.test(String(userTypingEl.textContent || ''))) {
+            try { window.__talkListenBubbleGuardFired = (window.__talkListenBubbleGuardFired || 0) + 1; } catch (eBg0) {}
+            endRecListeningUI();
+          }
+        } catch (eBg1) {}
+      }, bgms);
     } catch (e) {}
   }
   function endRecListeningUI() {
+    try { clearTimeout(livePrevState.bubbleGuard); livePrevState.bubbleGuard = 0; } catch (e0) {}
     try { hideUserTyping(); } catch (e) {}
     try { textInput.placeholder = livePrevState.placeholder != null ? livePrevState.placeholder : phGuide(); } catch (e2) {}
   }
@@ -3390,10 +3494,10 @@
     /* 분명한 앱 명령이면 레키 AI 호출을 건너뛰어 더 빠르게, 아니면 미리 병렬로 불러 둔다 */
     var locNow = state.mapPos || DEFAULT_LOC;
     var wxLocBits = { lat: Number(locNow.lat) || DEFAULT_LOC.lat, lng: Number(locNow.lng) || DEFAULT_LOC.lng };
-    var pAi = preemptTk ? null : fetchJSON(W + '/', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({ query: text, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits))
-    }, 32000);
+    var aiOnDelta = function (fullTxt) {
+      try { if (fullTxt) { setTypingPreview(fullTxt); try { window.__talkStreamPreview = (window.__talkStreamPreview || 0) + 1; window.__talkStreamFirst = String(fullTxt).slice(0, 80); } catch (eS1) {} } } catch (eS2) {}
+    };
+    var pAi = preemptTk ? null : aiChatFetch(Object.assign({ query: text, sid: SID, ver: 'talk-test-810', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits), 32000, aiOnDelta);
 
     try {
       var intent = await pIntent;
@@ -3413,12 +3517,9 @@
         return;
       }
       if (preemptTk && loading.token === preemptTk) cancelLoading();
-      /* 일반 대화 · 견적 · 되묻기 → 레키 AI 답변 (교정된 문장으로) */
+      /* 일반 대화 · 견적 · 되묻기 → 레키 AI 답변 (교정된 문장으로) — v810 스트리밍(SSE), 실패하면 기존 JSON 폴백 */
       var qCorrected = (intent && intent.ok && intent.corrected) ? intent.corrected : text;
-      if (!pAi) pAi = fetchJSON(W + '/', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ query: qCorrected, sid: SID, ver: 'talk-test-801', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits))
-      }, 32000);
+      if (!pAi) pAi = aiChatFetch(Object.assign({ query: qCorrected, sid: SID, ver: 'talk-test-810', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits), 32000, aiOnDelta);
       var ai = await pAi;
       if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       hideTyping();
@@ -3494,17 +3595,23 @@
     if (state.shush) setStatus('🤫 조용히 글씨로만 답해요');
     else setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말씀해 보세요');
     state.lastActivity = Date.now();     /* 대화가 끝난 시점부터 4.5초 무입력 카운트 */
-    /* v808 — 음성 턴 종료: 음악이 멈춰 있었으면 다시 재생 + 원래 볼륨으로 복구(연속 대화 중엔 살짝 줄인 상태 유지) */
-    try { if (!state.continuous) voiceYtDuck(false); else if (ytIsActive()) ytCmdPost('playVideo', []); } catch (eYtT) {}
+    /* v808 — 음성 턴 종료: 음악이 멈춰 있었으면 다시 재생 + 원래 볼륨으로 복구(연속 대화 중엔 살짝 줄인 상태 유지)
+       v810 — 유튜브가 마이크 진입으로 멈췄으면 답변 완료 때 playVideo 로 자동 복구(사용자가 음악 막대로 직접 멈춘 경우 제외) */
+    try {
+      if (!state.continuous) voiceYtDuck(false);
+      else if (ytIsActive()) { if (!window.__talkMiniPaused) ytCmdPost('playVideo', []); voiceYtResume('turn-end'); }
+    } catch (eYtT) {}
     updateRekki(); updateAuto(); updateGrabLabel();
-    /* v801m — 연속 대화 ON 이면 레키 목소리 잔향을 피해 450ms 뒤 자동으로 다시 듣기 */
+    /* v801m — 연속 대화 ON 이면 레키 목소리 잔향을 피해 450ms 뒤 자동으로 다시 듣기
+       v810 — 음악·영상 재생 중이면 scheduleContinuous 가 잠급(자동 재시작 안 함) */
     if (state.continuous) scheduleContinuous(450);
   }
 
   /* ══ 9-b. 연속 대화(핸즈프리) — 버튼 한 번으로 켜고 끄기 (v801m) ═══════ */
   var CONT_IDLE_TXT = '켜면 말이 끝나도 자동으로 다시 들어요';
   var CONT_ON_TXT = '연속 대화 중 · 말하면 바로 이어져요';
-  var CONT_MAX_SILENT = 3;               /* 8초 무음 3회(24초 이상)면 잠시 멈춤 */
+  var CONT_MAX_SILENT = 2;               /* v810 — 무음·빈 인식 2회 연속이면 연속 대화 자동 종료(무한 재시작 루프 차단) */
+  var CONT_MEDIA_LOCK_TXT = '음악 재생 중 · 톡으로 말하기';
 
   function syncContUI() {
     var on = !!state.continuous;
@@ -3519,15 +3626,79 @@
     if (contState) contState.textContent = on ? CONT_ON_TXT : CONT_IDLE_TXT;
   }
   function clearContTimer() { clearTimeout(state.contTimer); state.contTimer = 0; }
+  /* v810 — 음악·영상 재생 중인가 (유튜브 · 리얼 · TV · 멀티 · 본 앱 미디어 · 앱 안의 소리 나는 <video>) */
+  function mediaPlayingForVoice() {
+    try {
+      if (isYoutubeLoaded() && !window.__talkMiniPaused) return true;
+      if (isMainMediaPlaying()) return true;
+      try { if (mmPlaying()) return true; } catch (eMmP) {}
+      if (reelVideo && !reelVideo.paused && !reelVideo.ended && !reelVideo.muted) return true;
+      try {
+        var vs = $$('video,audio', viewsHost || document);
+        for (var i = 0; i < vs.length; i++) {
+          var v = vs[i];
+          if (!v || v === reelVideo || v.paused || v.ended || v.muted || (v.volume || 1) <= 0) continue;
+          return true;
+        }
+      } catch (eVf0) {}
+    } catch (eMp0) {}
+    return false;
+  }
+  /* v810 — 음악 재생 중엔 연속 대화 자동 재시작 잠금(안드로이드 삐용삐용 반복 방지). 사용자가 [톡으로 말하기] 1탭으로만 연다 */
+  function lockContinuousForMedia() {
+    if (!state.continuous) return;
+    clearContTimer();
+    state.contMusicLock = true;
+    try { if (ytIsActive()) voiceYtDuck(false); } catch (eLm0) {}   /* 듣느라 줄였던 음량 원복 · 마이크로 멈췄으면 재생 복구 */
+    setStatus(CONT_MEDIA_LOCK_TXT);
+    try { window.__talkContMusicLock = { locked: true, at: Date.now(), count: (window.__talkContMusicLock && window.__talkContMusicLock.count ? window.__talkContMusicLock.count + 1 : 1) }; window.__talkContMusicLocked = true; } catch (eLm1) {}
+    updateRekki(); updateAuto();
+  }
+  /* v810 — 음악이 멈추면(정지·끄기) 음악 잠금을 풀고 원래 핸즈프리 흐름으로 복귀 */
+  function unlockContinuousIfMediaStopped(reason) {
+    try { if (!state.continuous) return false; } catch (eUm) { return false; }
+    if (!state.contMusicLock && !window.__talkContMusicLocked) return false;
+    if (mediaPlayingForVoice()) return false;
+    state.contMusicLock = false;
+    try { window.__talkContMusicLocked = false; window.__talkContMusicUnlock = { reason: reason || '', at: Date.now() }; } catch (eUm0) {}
+    if (!state.rec && !state.thinking && !state.busy && !state.speaking && !recState.stopping) {
+      setStatus(CONT_ON_TXT);
+      scheduleContinuous(500);
+    }
+    return true;
+  }
+  /* v810 — 무음·빈 인식 2회 연속이면 연속 대화 자동 종료(무한 삐용삐용 루프 원천 차단 + 조용한 상태 문구) */
+  function autoStopContinuousQuiet(reason) {
+    state.continuous = false; state.contSilent = 0; state.contMusicLock = false; clearContTimer(); syncContUI();
+    try { releaseKeptMic('cont-auto-off'); } catch (eRel) {}
+    try { voiceYtDuck(false); } catch (eRel2) {}
+    setStatus('연속 대화 멈췄어요 · 톡으로 말하기');
+    try { window.__talkContAutoOff = { reason: reason || '', at: Date.now(), count: (window.__talkContAutoOff && window.__talkContAutoOff.count ? window.__talkContAutoOff.count + 1 : 1) }; window.__talkContMusicLocked = false; } catch (eSt0) {}
+    updateRekki(); updateAuto(); updateGrabLabel();
+  }
+  function contEmptyFail(reason) {
+    if (!state.continuous) return false;
+    state.contSilent = (state.contSilent || 0) + 1;
+    try { window.__talkContEmpty = { count: state.contSilent, max: CONT_MAX_SILENT, reason: reason || '', at: Date.now() }; } catch (eCe0) {}
+    if (state.contSilent >= CONT_MAX_SILENT) { autoStopContinuousQuiet(reason || 'empty'); return true; }
+    if (mediaPlayingForVoice()) { lockContinuousForMedia(); return false; }
+    setStatus('연속 대화 중 · 다시 듣고 있어요');
+    updateRekki(); updateAuto();
+    scheduleContinuous(300);
+    return false;
+  }
   function scheduleContinuous(delay) {
     if (!state.continuous) return;
     clearContTimer();
+    /* v810 — 음악·미디어 재생 중에는 자동 재시작 잠금(원할 때 사용자가 [톡으로 말하기] 1터치로만 열기) */
+    if (!state.rec && !state.thinking && !state.busy && !state.speaking && mediaPlayingForVoice()) { lockContinuousForMedia(); return; }
     state.contTimer = setTimeout(function () {
       state.contTimer = 0;
       if (!state.continuous) return;
       if (state.rec || state.thinking || state.busy || state.speaking) return;
       if (recState.stopping) { scheduleContinuous(180); return; }
       if (document.activeElement === textInput) return;   /* 글자 입력 중엔 방해하지 않는다 */
+      if (mediaPlayingForVoice()) { lockContinuousForMedia(); return; }
       startRec();
       vfbWatchArm();   /* v807g ② — 4초 안에 듣기가 실제로 시작되지 않으면 끊김 확정 */
     }, typeof delay === 'number' ? delay : 450);
@@ -3537,6 +3708,8 @@
     if (state.continuous === on) return;
     state.continuous = on;
     state.contSilent = 0;
+    state.contMusicLock = false;
+    try { window.__talkContMusicLocked = false; } catch (eCl0) {}
     clearContTimer();
     syncContUI();
     vfbState.musicRetry = 0;
@@ -3937,7 +4110,7 @@
   }
 
   /* ══ 11. 톡방 마이크 — 한 번 탭으로 녹음 → 침묵/다시 탭 종료 → /api/stt ══ */
-  var recState = { mr: null, stream: null, chunks: [], mime: '', startAt: 0, heard: false, lastLoud: 0, level: 0, maxRms: 0, reason: '', stopping: false, tailTimer: 0 };
+  var recState = { mr: null, stream: null, chunks: [], mime: '', startAt: 0, heard: false, lastLoud: 0, level: 0, maxRms: 0, reason: '', stopping: false, tailTimer: 0, guardTimer: 0 };
   /* v801q — 말하는 중 실시간 글씨 미리보기 (SpeechRecognition 보조.
      마이크를 MediaRecorder 와 동시에 못 잡는 기기에서도 error 시 조용히 미리보기만 끄고 녹음은 계속.) */
   var livePrev = $('#livePrev'), livePrevText = $('#livePrevText');
@@ -4065,6 +4238,63 @@
       return r.json();
     }).catch(function () { return null; }).then(function (j) { if (tm) clearTimeout(tm); return j; });
   }
+  /* ══ v810 — 레키 AI 스트리밍(SSE) 수신 + 비스트림 JSON 안전 폴백 ════════════
+     · worker 에 stream:true 로 보내고 text/event-stream 이면 event: delta(첫 문장 즉시)·done(최종 JSON) 수신
+     · 서버가 JSON 을 주거나(빠른 직답 경로) 스트림이 실패하면 기존 fetchJSON 비스트림 경로로 그대로 폴백 */
+  function streamSupported() {
+    try { return typeof window.ReadableStream !== 'undefined' && typeof window.TextDecoder !== 'undefined' && typeof AbortController === 'function' && !window.__talkNoStream; } catch (e) { return false; }
+  }
+  async function aiChatFetch(payload, timeoutMs, onDelta) {
+    var tm = timeoutMs || 32000;
+    function plain() { return fetchJSON(W + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, tm); }
+    if (!streamSupported()) return plain();
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { try { ctl.abort(); } catch (e0) {} }, tm);
+    try {
+      var r = await fetch(W + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify(Object.assign({}, payload, { stream: true })) });
+      var ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (!r.ok) {
+        clearTimeout(timer);
+        try { window.__talkStreamInfo = Object.assign(window.__talkStreamInfo || {}, { used: false, fellBack: 'http_' + r.status }); } catch (eS0) {}
+        return plain();
+      }
+      if (ct.indexOf('event-stream') < 0) { var j0 = await r.json(); clearTimeout(timer); return j0; }   /* 빠른 직답 JSON 경로 그대로 호환 */
+      var reader = r.body.getReader();
+      var dec = new TextDecoder('utf-8');
+      var buf = '', full = '', doneObj = null, deltas = 0, firstAt = 0, t0 = Date.now();
+      while (true) {
+        var rd = await reader.read();
+        if (rd.done) break;
+        buf += dec.decode(rd.value, { stream: true });
+        var idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          var raw = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          var ev = 'message', data = '';
+          raw.split('\n').forEach(function (line) {
+            if (line.indexOf('event:') === 0) ev = line.slice(6).trim();
+            else if (line.indexOf('data:') === 0) data += line.slice(5).trim();
+          });
+          if (!data) continue;
+          var obj = null; try { obj = JSON.parse(data); } catch (eJ) { continue; }
+          if (ev === 'delta') {
+            if (obj && typeof obj.t === 'string' && obj.t) {
+              full += obj.t; deltas++; if (!firstAt) firstAt = Date.now();
+              try { if (typeof onDelta === 'function') onDelta(full, obj.t); } catch (eCb) {}
+            }
+          } else if (ev === 'done') { doneObj = obj; }
+        }
+      }
+      clearTimeout(timer);
+      try { window.__talkStreamInfo = { used: !!(doneObj && !doneObj.fallback), deltas: deltas, fullLen: full.length, firstMs: firstAt ? (firstAt - t0) : -1, totalMs: Date.now() - t0 }; } catch (eSi) {}
+      if (doneObj) return doneObj;   /* done(최종 JSON) 또는 fallback JSON 모두 그대로 처리 */
+      return plain();
+    } catch (e) {
+      try { clearTimeout(timer); } catch (e1) {}
+      try { window.__talkStreamInfo = Object.assign(window.__talkStreamInfo || {}, { used: false, fellBack: String((e && e.name) || e).slice(0, 30) }); } catch (e2) {}
+      if (ctl && ctl.signal && ctl.signal.aborted) return null;
+      return plain();
+    }
+  }
 
   /* ══ v804 (steering) — 음악·영상 재생 중 대화 보호 ══════════════════════
      · 안드로이드 크롬에서 턴마다 getUserMedia 를 껐다 켜면 OS 가 미디어 볼륨을 줄이거나 YouTube 를 일시정지시킨다
@@ -4079,8 +4309,9 @@
   }
   /* v808 — 음성 대화 중 YouTube 음악 보호:
      · 마이크 녹음 시작/종료·TTS 재생 때 pauseVideo 를 부르지 않는다
-     · 듣는 동안 볼륨 덕킹(25%) → 턴이 끝나면 playVideo + 원래 볼륨 복구(OS 가 일시정지시켰어도 반드시 재개) */
-  var voiceYt = { active: false, ducked: false };
+     · 듣는 동안 볼륨 덕킹(25%) → 턴이 끝나면 playVideo + 원래 볼륨 복구(OS 가 일시정지시켰어도 반드시 재개)
+     v810 — 유튜브가 마이크 진입으로 멈췄을 경우 마이크 종료/답변 완료 때 playVideo 자동 복구(사용자가 직접 일시정지한 경우 제외) */
+  var voiceYt = { active: false, ducked: false, wasPlaying: false };
   function ytIsActive() {
     try { return !!(ytFrame && ytFrame.getAttribute('data-vid') && ytFrame.getAttribute('data-blank') !== '1' && !ytFrame.hidden); } catch (e) { return false; }
   }
@@ -4096,6 +4327,7 @@
     if (!ytIsActive()) { if (!on) voiceYt.active = false; return false; }
     if (on) {
       voiceYt.active = true;
+      if (!window.__talkMiniPaused) voiceYt.wasPlaying = true;   /* v810 — 마이크 전에 재생 중이었는지 기억 */
       var base = state.muted ? 0 : state.vol;
       var duckPct = Math.max(8, Math.round(base * 100 * 0.25));
       ytCmdPost('setVolume', [duckPct]);
@@ -4107,11 +4339,23 @@
     if (voiceYt.ducked || voiceYt.active) {
       ytCmdPost('playVideo', []);
       ytCmdPost('setVolume', [pct]);
-      voiceYt.ducked = false; voiceYt.active = false;
+      voiceYt.ducked = false; voiceYt.active = false; voiceYt.wasPlaying = false;
       try { window.__talkYtDuck = { ducked: false, pct: pct, resumed: true }; } catch (e2) {}
       return true;
     }
     return false;
+  }
+  /* v810 — 마이크 진입으로 유튜브가 일시정지됐으면 마이크 종료·답변 완료 때 playVideo 로 자동 복구.
+     사용자가 음악 막대로 직접 일시정지(__talkMiniPaused)한 경우는 절대 건드리지 않는다. */
+  function voiceYtResume(reason) {
+    try {
+      if (!ytIsActive()) return false;
+      if (window.__talkMiniPaused) return false;
+      if (!(voiceYt.wasPlaying || voiceYt.ducked || voiceYt.active)) return false;
+      ytCmdPost('playVideo', []);
+      try { window.__talkYtResumed = { reason: reason || '', at: Date.now(), count: (window.__talkYtResumed && window.__talkYtResumed.count ? window.__talkYtResumed.count + 1 : 1) }; } catch (e0) {}
+      return true;
+    } catch (e) { return false; }
   }
   function mediaSnapshot() {
     var list = [];
@@ -4153,8 +4397,78 @@
     } catch (e) {}
   }
 
+  /* v810 — 「듣고 있어요…」 말풍선·녹음 안전 가드(12~15초).
+     rAF(tickEq)가 멈추거나(화면 꺼짐·백그라운드) 마이크 분석기가 멈춰도 말풍선·녹음이 영구 고착되지 않게 setTimeout 으로 자동 종료 */
+  var LISTEN_GUARD_MS = 13000;
+  var LISTEN_BUBBLE_GUARD_MS = 14000;
+  function clearListenGuard() {
+    try { clearTimeout(recState.guardTimer); } catch (e0) {}
+    recState.guardTimer = 0;
+    try { clearTimeout(livePrevState.bubbleGuard); } catch (e1) {}
+    livePrevState.bubbleGuard = 0;
+  }
+  function armListenGuard() {
+    clearTimeout(recState.guardTimer); recState.guardTimer = 0;
+    var gms = Number(window.__talkListenGuardMs) > 0 ? Number(window.__talkListenGuardMs) : LISTEN_GUARD_MS;
+    var step = Math.max(120, Math.min(700, Math.round(gms / 3)));
+    recState.guardTimer = setTimeout(function guardTick() {
+      recState.guardTimer = 0;
+      if (!state.rec) return;
+      var now = Date.now();
+      var over = recState.heard ? (now - recState.lastLoud > 1800) : (now - recState.startAt >= gms);
+      if (over || (now - recState.startAt > 22000)) {
+        try { window.__talkListenGuardFired = (window.__talkListenGuardFired || 0) + 1; } catch (eT0) {}
+        try { stopRec(recState.heard ? 'silence' : 'nospeech'); } catch (eT1) {}
+        return;
+      }
+      recState.guardTimer = setTimeout(guardTick, step);
+    }, gms);
+  }
+  /* v810 — MediaRecorder 를 못 쓰는 브라우저 전용 OS 음성인식 단발 폴백(기존 경로 유지) */
+  var srOnly = { sr: null, text: '' };
+  function startSrOnlyFallback() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return false;
+    try {
+      if (srOnly.sr) { try { srOnly.sr.onresult = null; srOnly.sr.onend = null; srOnly.sr.onerror = null; srOnly.sr.abort(); } catch (e0) {} }
+      var sr = new SR();
+      sr.lang = 'ko-KR'; sr.interimResults = true; sr.continuous = false; sr.maxAlternatives = 1;
+      srOnly.sr = sr; srOnly.text = '';
+      sr.onresult = function (ev) {
+        try {
+          var txt = '', res = ev && ev.results ? ev.results : [];
+          for (var i = 0; i < res.length; i++) { var r = res[i]; if (r && r[0] && r[0].transcript) txt += r[0].transcript + ' '; }
+          txt = txt.replace(/\s+/g, ' ').trim();
+          if (txt) { srOnly.text = txt; showLivePreview(txt); }
+        } catch (e1) {}
+      };
+      sr.onerror = function () { try { window.__talkSrFallbackErr = 1; } catch (e2) {} };
+      sr.onend = function () {
+        if (srOnly.sr !== sr) return;
+        srOnly.sr = null; state.rec = false; chatPane.classList.remove('is-rec');
+        try { clearListenGuard(); } catch (e3) {}
+        try { stopLivePreview(); } catch (e4) {}
+        try { voiceYtResume('mic-end'); } catch (e5) {}
+        syncMicBtn(); if (!state.speaking) stopEq();
+        var txt = srOnly.text;
+        if (txt) handleUserText(txt, { via: 'voice' });
+        else if (state.continuous) contEmptyFail('sr-empty');
+        else { endRecListeningUI(); addBubble('sys', '녹음된 소리가 없어요'); finishTurn(); }
+      };
+      state.rec = true; state.recStart = nowMs(); recState.startAt = Date.now(); recState.heard = false; recState.lastLoud = 0; recState.level = 0; recState.maxRms = 0; recState.reason = '';
+      chatPane.classList.add('is-rec'); syncMicBtn();
+      setStatus(state.continuous ? '연속 대화 중 · 듣고 있어요' : '듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요');
+      noteActivity(); updateAuto(); updateRekki(); startEq();
+      showRecListening(); armListenGuard();
+      sr.start();
+      try { window.__talkSrFallbackUsed = (window.__talkSrFallbackUsed || 0) + 1; } catch (e6) {}
+      return true;
+    } catch (e) { srOnly.sr = null; state.rec = false; try { syncMicBtn(); } catch (e7) {} return false; }
+  }
   async function startRec() {
     if (state.rec || state.thinking || recState.stopping) return;
+    state.contMusicLock = false;   /* v810 — 사용자가 [톡으로 말하기] 1탭으로 연 턴은 음악 잠금을 품 */
+    try { window.__talkContMusicLocked = false; } catch (eSt0) {}
     state.started = true;   /* v805 — 발화 시작 = 첫 화면 종료 · 타자기 정지 */
     try { stopGreetingRotate(); } catch (eGrR) {}   /* v808 — 말로 대화 시작 = 순환 첫인사 정지 */
     try { typePhStop(true); } catch (eTpR) {}
@@ -4162,6 +4476,8 @@
     try { foldForChat('rec'); } catch (eFfR) {}    /* v808 — 녹음 시작도 0.2s 자동 말아 올림 */
     try { voiceYtDuck(true); } catch (eYtDk0) {}   /* v808 — 유튜브 재생 중이면 pauseVideo 금지 · 볼륨만 살짝 줄임 */
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      /* v810 — 기존 경로 폴백: MediaRecorder 를 못 쓰는 브라우저은 OS 음성인식 단발로 시도 */
+      if (typeof MediaRecorder === 'undefined' && startSrOnlyFallback()) return;
       addBubble('ai', '이 브라우저에서는 마이크를 켤 수 없어요. 글로 적어 주세요.');
       if (state.continuous) {
         state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI(); try { releaseKeptMic('cont-auto-off'); } catch (eRel) {}
@@ -4213,11 +4529,15 @@
       var _musNow = false; try { _musNow = typeof isMusicPlaying === 'function' && isMusicPlaying(); } catch (eMusN) {}
       setStatus(state.continuous ? (_musNow ? '연속 대화 중 · 음악을 살짝 줄이고 듣고 있어요' : '연속 대화 중 · 듣고 있어요') : (_musNow ? '음악을 살짝 줄이고 듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요' : '듣고 있어요 · 말 끝나면 잠시 뒤 자동으로 끝나요'));
       noteActivity(); updateAuto(); updateRekki(); startEq();
-      startLivePreview();   /* v801q — 말하는 중 실시간 글씨 미리보기(보조 · 실패해도 녹음 계속) */
+      /* v810 — Whisper 직통(삐용 0회): 짧은 질문 녹음 중에는 OS SpeechRecognition(live preview)을 쓰지 않는다.
+         미리보기는 MediaRecorder→/api/stt(Whisper) 결과로만 받는다. window.__talkForceLivePreview=true 일 때만 기존 미리보기 경로 */
+      if (window.__talkForceLivePreview === true) startLivePreview();
+      else { try { window.__talkLivePreviewSkipped = (window.__talkLivePreviewSkipped || 0) + 1; } catch (eLpSk) {} }
       /* v804 (steering) — interimResults 가 0.8초 안에 안 들어오거나 미지원·충돌이어도 무반응 방치 금지:
          입력칸·오른쪽 점선 말풍선에 “🎙️ 듣고 있어요…” 를 즉시 보여 주고, 0.8초 뒤에도 그대로 켜 둔다 */
       livePrevState.gotInterim = false;
       showRecListening();
+      armListenGuard();   /* v810 — 「듣고 있어요…」 13초 안전 가드 */
       clearTimeout(livePrevState.watchdog);
       livePrevState.watchdog = setTimeout(function () {
         if (!state.rec) return;
@@ -4261,6 +4581,14 @@
   function stopRec(reason) {
     if (!state.rec) return;
     if (recState.stopping) return;      /* 이미 종료(꼬리 녹음) 중 */
+    clearListenGuard();   /* v810 — 「듣고 있어요」 안전 가드 해제 */
+    if (srOnly.sr) {      /* v810 — MediaRecorder 미지원 브라우저의 음성인식 단발 폴백 종료 */
+      var s0 = srOnly.sr; state.rec = false; recState.stopping = true;
+      chatPane.classList.remove('is-rec'); if (!state.speaking) stopEq(); syncMicBtn();
+      if (reason === 'cancel') { try { s0.onend = null; s0.onresult = null; s0.abort(); } catch (eS0) {} srOnly.sr = null; recState.stopping = false; endRecListeningUI(); stopLivePreview(); return; }
+      try { s0.stop(); } catch (eS1) { try { s0.onend && s0.onend(); } catch (eS2) {} }
+      return;
+    }
     state.rec = false;
     recState.reason = reason || 'tap';
     var mr = recState.mr;
@@ -4289,27 +4617,20 @@
     if (recState.stopped) return;
     recState.stopped = true;
     setTimeout(function () { recState.stopped = false; }, 50);
+    clearListenGuard();   /* v810 */
     stopStream();
     if (reason === 'cancel') { endRecListeningUI(); return; }
+    /* v810 — 마이크 종료 시 유튜브가 마이크로 멈췄으면 바로 playVideo 자동 복구(사용자 일시정지는 제외) */
+    try { voiceYtResume('mic-end'); } catch (eYr0) {}
     var blob = new Blob(chunks, { type: mime });
     /* v801n2 — 무음 과다 전송 방지: v801h 의 «maxRms ≥ 0.006 이면 강제 전송»을 뺄다.
        reason === 'nospeech'(8초 무음)이거나 실제로 rms > 0.014 로 말이 잡힌(recState.heard) 적이 없는
        녹음은 /api/stt 로 보내지 않고 조용히 무음으로 처리한다(무음 환각 프롬프트 되읽기 방지). */
     var silent = (reason === 'nospeech') || !recState.heard;
-    /* v801m — 연속 대화 중 무음: 말풍선을 도배하지 않고 조용히 다시 듣기(최대 3회 = 24초) */
+    /* v810 — 연속 대화 중 무음·빈 인식 2회 연속이면 연속 대화 자동 종료(조용한 상태 문구 · 무한 삐용삐용 루프 차단) */
     if (silent && state.continuous) {
-      state.contSilent++;
-      if (state.contSilent >= CONT_MAX_SILENT) {
-        state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI(); try { releaseKeptMic('cont-auto-off'); } catch (eRel) {}
-        addBubble('sys', '아무 말씀이 없어 연속 대화를 잠시 멈췄어요. 다시 누르면 이어져요.');
-        setStatus('준비됐어요 · 말씀해 보세요');
-        updateRekki(); updateAuto(); updateGrabLabel();
-      } else {
-        setStatus('연속 대화 중 · 다시 듣고 있어요');
-        updateRekki(); updateAuto();
-        scheduleContinuous(300);
-      }
       endRecListeningUI();
+      contEmptyFail(reason === 'nospeech' ? 'nospeech' : 'silent');
       return;
     }
     if (silent || reason === 'cancel' || !chunks.length || blob.size < 600) {
@@ -4380,10 +4701,8 @@
         /* v801n2 — 무음/소음에 프롬프트를 되읽은 환각: 진짜 발화로 처리하지 않는다 */
         try { window.__talkLastStt = Object.assign({}, j, { hallucination: true }); } catch (eH) { window.__talkLastStt = j || null; }
         if (state.continuous) {
-          /* 연속 대화 중: 말풍선 없이 조용히 다음 듣기로만 복귀 */
-          setStatus('연속 대화 중 · 다시 듣고 있어요');
-          updateRekki(); updateAuto();
-          scheduleContinuous(300);
+          /* v810 — 연속 대화 중 빈 인식(환각): 2회 연속이면 자동 종료 */
+          contEmptyFail('hallucination');
         } else {
           addBubble('ai', '잘 못 들었어요. 다시 한 번 말씀해 주시겠어요?');
           finishTurn();
@@ -4391,7 +4710,11 @@
         return;
       }
       if (sttText) {
+        state.contSilent = 0;   /* v810 — 실제 발화 인식 성공 → 빈 인식 연속 카운트 초기화 */
         await handleUserText(sttText, { via: 'voice' });
+      } else if (state.continuous) {
+        /* v810 — 빈 인식(무음/에러로 텍스트 없음): 2회 연속이면 연속 대화 자동 종료 */
+        contEmptyFail('empty');
       } else {
         addBubble('ai', '잘 못 들었어요. 다시 한 번 말씀해 주시겠어요?');
         finishTurn();
@@ -6334,6 +6657,8 @@
       var d = mainFrame && mainFrame.contentDocument;
       if (d) $$('video,audio', d).forEach(function (m) { try { if (!m.paused) m.pause(); } catch (eS4) {} });
     } catch (eS5) {}
+    /* v810 — 음악이 멈추면 연속 대화 음악 잠금 해제 → 핸즈프리 자동 듣기 재개 */
+    try { setTimeout(function () { try { unlockContinuousIfMediaStopped('stop-music'); } catch (eS6) {} }, 180); } catch (eS7) {}
     exitShush('stop');
   }
   function showShushCaption(text) {
@@ -11626,9 +11951,20 @@
       var allow = volAllowedView(state.view) && root.getAttribute('data-size') !== 'hide';
       volBar.hidden = !allow;
       if (!allow) { try { setVolOpen(false); } catch (e0) {} try { window.__talkVolBarBox = { allow: false, hidden: true }; } catch (e1) {} return; }
-      var top, h;
+      var top, h, sz = 38;
       if (miniState.on) {
         top = 4; h = 112;
+      } else if (state.view === 'youtube') {
+        /* v810 — 유튜브 뷰: 영상 오른쪽 위 ⚙️ 설정 아이콘·우측 반투명 음악 막대와 겹치지 않게
+           헤드 줄(유튜브 · 부제) 오른쪽 끝 예약 자리(.tr-view-head padding-right:26px) 안에 26px 로 얹는다 */
+        sz = 26;
+        var ytHead = null;
+        try { ytHead = viewsHost.querySelector('.tr-view-youtube.is-on .tr-view-head') || viewsHost.querySelector('.tr-view-youtube .tr-view-head'); } catch (eYh0) {}
+        var ytHeadH = (ytHead && ytHead.getBoundingClientRect && ytHead.getBoundingClientRect().height) ? Math.round(ytHead.getBoundingClientRect().height) : 26;
+        top = viewsHost.offsetTop + Math.max(0, Math.round((ytHeadH - sz) / 2));
+        var ytvh = viewsHost.clientHeight;
+        if (top + sz > viewsHost.offsetTop + ytvh - 2) top = viewsHost.offsetTop + Math.max(2, ytvh - sz - 2);
+        h = viewsHost.offsetTop + ytvh - top;
       } else {
         /* 헤드 줄 높이(~30px) 아래 40px 부터 시작 — [닫기]·⋮ 버튼과 절대 안 겹침 */
         top = viewsHost.offsetTop + 40;
@@ -11638,10 +11974,11 @@
       }
       /* v807g ④ — 펼치면 스피커 아이콘 자리에 그대로(아이콘은 숨김) → 겹침 0 · 접히면 아이콘 복귀 */
       var popTop = 0;
-      var popH = Math.max(62, Math.min(230, h - 6));
+      var popPad = (state.view === 'youtube' && !miniState.on) ? 34 : 6;
+      var popH = Math.max(62, Math.min(230, h - popPad));
       volBar.style.top = top + 'px';
       volBar.style.setProperty('--vol-pop-h', popH + 'px');
-      window.__talkVolBarBox = { allow: true, top: top, h: h, viewH: viewsHost.clientHeight, popH: popH, popTop: popTop, fabBottom: top + 38, popBottom: top + popTop + popH };
+      window.__talkVolBarBox = { allow: true, top: top, h: h, viewH: viewsHost.clientHeight, popH: popH, popTop: popTop, size: sz, fabBottom: top + sz, popBottom: top + popTop + popH };
     } catch (e0) {}
   }
 
@@ -13138,7 +13475,13 @@
     syncMusicBar: syncMusicBar, toggleMusicBarPlay: toggleMusicBarPlay, closeMusicBar: closeMusicBar,
     setPhotoAnswer: setPhotoAnswer, togglePhotoNote: togglePhotoNote,
     mapZoomStep: mapZoomStep, mapPanPx: mapPanPx, mapCurZoom: mapCurZoom, mapCurCenter: mapCurCenter,
-    talkBundleOpenNow: talkBundleOpenNow
+    talkBundleOpenNow: talkBundleOpenNow,
+    /* v810 — 상단 [↻] 새로고침 · 하이브리드 음성(음악 잠금·빈 인식 2회 종료·듣고 있어요 가드·유튜브 복구) · SSE 스트리밍 */
+    hardRefreshNow: hardRefreshNow, refreshDisarm: refreshDisarm, aiChatFetch: aiChatFetch, setTypingPreview: setTypingPreview,
+    streamSupported: streamSupported, mediaPlayingForVoice: mediaPlayingForVoice, contEmptyFail: contEmptyFail,
+    lockContinuousForMedia: lockContinuousForMedia, unlockContinuousIfMediaStopped: unlockContinuousIfMediaStopped,
+    voiceYtResume: voiceYtResume, armListenGuard: armListenGuard, clearListenGuard: clearListenGuard,
+    startSrOnlyFallback: startSrOnlyFallback, LISTEN_GUARD_MS: LISTEN_GUARD_MS, CONT_MAX_SILENT: CONT_MAX_SILENT
   };
 
   init();

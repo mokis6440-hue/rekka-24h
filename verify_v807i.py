@@ -18,7 +18,7 @@ os.makedirs(SHOTS_E, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8844
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=809b&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=810&dev=4984'
 _CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
     os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
@@ -586,7 +586,7 @@ def run_v807c_block(br, url, LIVE):
     sound_views['multi'] = pgC.evaluate("() => ({hidden: document.querySelector('#volBar').hidden, h: Math.round(document.querySelector('#volBar').getBoundingClientRect().height)})")
     pgC.evaluate("() => window.__talk.openView('reel')"); pgC.wait_for_timeout(500)
     sound_views['reel'] = pgC.evaluate("() => ({hidden: document.querySelector('#volBar').hidden, h: Math.round(document.querySelector('#volBar').getBoundingClientRect().height)})")
-    check('v807c-3 소리 나는 화면(유튜브·60초 영상·홍보 영상·멀티/TV·라디오·노래방·숏폼)에선 원형 스피커 아이콘 표시', all(v['hidden'] is False and v['h'] == 38 for v in sound_views.values()), sound_views)
+    check('v807c-3 소리 나는 화면(유튜브·60초 영상·홍보 영상·멀티/TV·라디오·노래방·숏폼)에선 원형 스피커 아이콘 표시 (v810: 유튜브 뷰만 헤드 줄 예약 자리 26px — ⚙️·음악 막대 겹침 0)', all(v['hidden'] is False and (v['h'] == 26 if k == 'youtube' else v['h'] == 38) for k, v in sound_views.items()), sound_views)
 
     # ══ ② 홈 포트폴리오 미니 바 숨김 ═════════════════════════════════════════════
     reset(pgC); pgC.evaluate("() => { window.__talk.openView('home'); window.__talk.state.started = true; window.__talk.state.lastActivity = 0; window.__talk.state.viewHold = 0; window.__talk.state.thinking = true; window.__talk.updateAuto(); }")
@@ -787,7 +787,7 @@ def run_v807d_block(br, url, LIVE):
             return json.loads(r.read().decode('utf-8'))
     try:
         vj = wget()
-        check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', vj.get('version') in ('v807d', 'v807i', 'v808', 'v809'), vj.get('version'))
+        check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', vj.get('version') in ('v807d', 'v807i', 'v808', 'v809', 'v810'), vj.get('version'))
     except Exception as ex:
         check('v807d-W worker GET / version = v807d 이상(v808 배포 확인)', False, str(ex)[:120])
     try:
@@ -2196,13 +2196,13 @@ def run_v807h_block(br, url, LIVE):
       const t = await (await fetch('talk.html?t=' + Date.now())).text();
       const sw = await (await fetch('sw.js?t=' + Date.now())).text();
       const idx = await (await fetch('index.html?t=' + Date.now())).text();
-      return { css: t.includes('assets/talk-mode.css?v=809b'), js: t.includes('assets/talk-mode.js?v=809b'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=809'),
+      return { css: t.includes('assets/talk-mode.css?v=810'), js: t.includes('assets/talk-mode.js?v=810'), camc: t.includes('assets/rk-talk-cam-v803.css?v=807i'), camj: t.includes('assets/rk-talk-cam-v803.js?v=809'),
         nearby: t.includes('assets/rk-nearby-v807h.js?v=807i'), lock: t.includes('rk-prelaunch-lock.js?v=3'), old: t.includes('?v=807h') || t.includes('?v=807g') || t.includes('?v=807j'),
-        cache: sw.includes("var CACHE = 'rekka-24h-v809b'"), core: sw.includes("'./talk.html?v=809b'") && sw.includes("'./assets/talk-mode.js?v=809b'") && sw.includes("'./assets/talk-mode.css?v=809b'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
+        cache: sw.includes("var CACHE = 'rekka-24h-v810'"), core: sw.includes("'./talk.html?v=810'") && sw.includes("'./assets/talk-mode.js?v=810'") && sw.includes("'./assets/talk-mode.css?v=810'") && sw.includes("'./assets/rk-nearby-v807h.js?v=807i'") && sw.includes("'./assets/rk-prelaunch-lock.js?v=3'") && sw.includes("'./assets/rk-life-v731.js?v=807i'") && sw.includes("'./assets/rk-docscan-v655.js?v=807i'") && sw.includes("'./assets/rk-admin-warn-v789.js?v=807i&b=1'"),
         adminWarn: idx.includes('assets/rk-admin-warn-v789.js?v=807i') && !idx.includes('assets/rk-admin-warn-v789.js?v=789c'),
-        comment: sw.includes('v809 — 2026-12-20') && sw.includes('v809b — 2026-12-20') };
+        comment: sw.includes('v809 — 2026-12-20') && sw.includes('v809b — 2026-12-20') && sw.includes('v810 — 2026-12-20') };
     }""")
-    check('v809b-0 버전 태그: talk.html talk-mode.css/js?v=809b(그 외 cam css ?v=807i · rk-nearby-v807h.js · lock v=3 · 807h/807g/807j 잔존 0) · sw.js CACHE rekka-24h-v809b + CORE talk ?v=809b + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
+    check('v810-0 버전 태그: talk.html talk-mode.css/js?v=810(그 외 cam css ?v=807i · rk-nearby-v807h.js · lock v=3 · 807h/807g/807j 잔존 0) · sw.js CACHE rekka-24h-v810 + CORE talk ?v=810 + rk-admin-warn v=807i · index.html 관리자 경고 v=807i',
           ver['css'] and ver['js'] and ver['camc'] and ver['camj'] and ver['nearby'] and ver['lock'] and ver['old'] is False and ver['cache'] and ver['core'] and ver['comment'] and ver['adminWarn'], ver)
 
     # ── ② SVG 스프라이트 100% 복원 (자동 전수 검사: talk.html 심볼 vs index.html · <use href="#i-…"> 0건 누락) ──
@@ -2933,7 +2933,7 @@ def main():
     if not LIVE:
         httpd = TS(('127.0.0.1', PORT), functools.partial(H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=809b&dev=4984' % PORT)
+    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=810&dev=4984' % PORT)
     url = base + ('&t=%d' % int(time.time()) if LIVE else '')
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -3268,7 +3268,7 @@ def main():
         gok = pg.evaluate("() => { const g=window.__talkGreeting||{lines:[]}; const cur=(document.querySelector('#bubbles .tr-msg.ai .tr-bub')||{}).textContent||''; return { n:g.lines.length, inLines:g.lines.indexOf(cur)>=0, old: cur.indexOf('안녕하세요, 레키예요!')>=0, first:g.lines[0]||'' }; }")
         check('v808 순환 첫인사: 4문구(«레키 여기 있어요! 길 위에서 뭐가 급하세요?» … [피드백·개선 문의]) 중 한 문구 표시 · word-break keep-all · 콜센터 문구 폐기', gb['wb'] == 'keep-all' and gok['n'] == 4 and gok['inLines'] is True and gok['old'] is False and gok['first'] == '레키 여기 있어요! 길 위에서 뭐가 급하세요?', (gb, gok))
         vb = pg.evaluate("""() => { const t = window.__talk; t.openView('youtube'); const rb = document.querySelector('#volBar').getBoundingClientRect(); const ab = document.querySelector('#appPane').getBoundingClientRect(); return { top: Math.round(rb.top - ab.top), h: Math.round(rb.height), w: Math.round(rb.width), appH: Math.round(ab.height), hidden: document.querySelector('#volBar').hidden, fab: !!document.querySelector('#volFab'), allow: !!(window.__talkVolBarBox && window.__talkVolBarBox.allow) }; }""")
-        check('v807c-3 소리 나는 화면(유튜브): 작은 원형 스피커 아이콘(38px)이 헤드 줄 아래(top ≥ 100px)에 표시', vb['fab'] is True and vb['w'] == 38 and vb['h'] == 38 and vb['top'] >= 100 and vb['hidden'] is False and vb['allow'] is True, vb)
+        check('v807c-3 소리 나는 화면(유튜브): (v810) 스피커 아이콘 26px 가 유튜브 ⚙️·음악 막대와 안 겹치는 헤드 줄 오른쪽 예약 자리(top ≤ 70px)에 표시', vb['fab'] is True and vb['w'] == 26 and vb['h'] == 26 and vb['top'] <= 70 and vb['hidden'] is False and vb['allow'] is True, vb)
         pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(200)
 
         # ══ 4-b. (steering) 볼륨 단계: 대(100) → 중(45) → 소(12) → 0 · 0 → 12 → 45 → 100 ══
@@ -3373,10 +3373,9 @@ def main():
         pg.evaluate("() => window.__talk.startRec()"); pg.wait_for_timeout(400)
         ls1 = pg.evaluate(ST_JS)
         check('녹음 시작 → 오른쪽 점선 말풍선 «🎙️ 듣고 있어요…» 즉시 표시(음량 반응 is-live)', ls1['rec'] is True and ls1['pendUser'] == 1 and '🎙️ 듣고 있어요…' in ls1['pendUserTxt'] and ls1['pendLive'] is True and ls1['inputPh'] == '🎙️ 듣고 있어요…', (ls1['rec'], ls1['pendUser'], ls1['pendUserTxt'], ls1['pendLive'], ls1['inputPh']))
-        pg.evaluate("() => { window.__mockSR_emit = '모의 받아쓰기 테스트'; const sr = window.__mockSR; if (sr && sr.onresult) sr.onresult({ results: [Object.assign([{ transcript: '모의 받아쓰기 테스트' }], { isFinal: false })] }); }")
-        pg.wait_for_timeout(200)
-        ls2 = pg.evaluate(ST_JS)
-        check('interimResults → 하단 입력칸 값 + 오른쪽 점선 말풍선에 실시간 글씨', ls2['rec'] is True and ls2['inputVal'] == '모의 받아쓰기 테스트' and '모의 받아쓰기 테스트' in ls2['pendUserTxt'] and ls2['livePrevTxt'] == '모의 받아쓰기 테스트', (ls2['inputVal'], ls2['pendUserTxt'], ls2['livePrevTxt'], ls2['rec']))
+        # v810 — Whisper 직통(삐용 0회): 녹음 중에는 OS SpeechRecognition(live preview)을 쓰지 않는다 — 말풍선은 «🎙️ 듣고 있어요…» 유지
+        ls2 = pg.evaluate("() => ({ sr: typeof window.__mockSR, rec: window.__talk.state.rec, skipped: window.__talkLivePreviewSkipped || 0, lp: !!window.__talkLivePrevOn, pend: (document.querySelector('.tr-utype') || {}).textContent || '' })")
+        check('v810 Whisper 직통: 녹음 중 OS SpeechRecognition 미사용(삐용 0회) · 말풍선 «🎙️ 듣고 있어요…» 유지', ls2['sr'] == 'undefined' and ls2['rec'] is True and ls2['skipped'] >= 1 and ls2['lp'] is False and '🎙️ 듣고 있어요…' in ls2['pend'], ls2)
         # 0.8초 watchdog 표시
         pg.wait_for_timeout(700)
         wd = pg.evaluate("() => ({done: typeof window.__talkListenFallback === 'boolean', rec: window.__talk.state.rec})")
@@ -3492,7 +3491,7 @@ def main():
         # 확장 규격(⤢ 크게) → 최대 58% · 하단 입력바+3버튼 밀림 0 · 볼륨 바 연동
         pg.click('#miniBig'); pg.wait_for_timeout(500)
         big = v807_box(pg)
-        check('v808 [⤢ 크게] → 확장 상한 입력창 바로 위 경계(~88.7% · 799px) 고정 · 하단 입력바·3버튼 1px도 안 밀림 · 스피커 아이콘 38px 프레임 안', abs(big['appH'] - 799) <= 6 and big['pin'] == '1' and big['inpB'] == big['rootB'] and big['btnsB'] <= big['rootB'] and big['volH'] == 38 and big['volT'] >= big['vy'] + 30, big)
+        check('v808 [⤢ 크게] → 확장 상한 입력창 바로 위 경계(~88.7% · 799px) 고정 · 하단 입력바·3버튼 1px도 안 밀림 · 스피커 아이콘(유튜브 뷰 v810 26px 헤드 줄 예약 자리) 프레임 안', abs(big['appH'] - 799) <= 6 and big['pin'] == '1' and big['inpB'] == big['rootB'] and big['btnsB'] <= big['rootB'] and big['volH'] == 26 and big['volT'] >= big['vy'] and big['volT'] <= big['vb'], big)
         pg.screenshot(path=SHOTS + '/03_확장_58_볼륨바연동_하단고정_412x900.png')
         # 드래그 최대 상한도 58% 이하
         pg.evaluate("""() => { const g=document.querySelector('#grabber'); const r=g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:3,clientX:r.left+10,clientY:r.top+5,pointerType:'touch',button:0})); g.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerId:3,clientX:r.left+10,clientY:890,pointerType:'touch'})); g.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:3,clientX:r.left+10,clientY:890,pointerType:'touch'})); }"""); pg.wait_for_timeout(500)
@@ -4567,7 +4566,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v809b + CORE talk ?v=809b + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v809b'" in swt and "'./talk.html?v=809b'" in swt and './assets/rk-talk-cam-v803.js?v=809' in swt and './assets/talk-mode.js?v=809b' in swt and './assets/talk-mode.css?v=809b' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v810 + CORE talk ?v=810 + rk-nearby-v807h · rk-admin-warn v=807i · lock v=3', "var CACHE = 'rekka-24h-v810'" in swt and "'./talk.html?v=810'" in swt and './assets/rk-talk-cam-v803.js?v=809' in swt and './assets/talk-mode.js?v=810' in swt and './assets/talk-mode.css?v=810' in swt and './assets/rk-nearby-v807h.js?v=807i' in swt and './assets/rk-admin-warn-v789.js?v=807i&b=1' in swt and './assets/rk-prelaunch-lock.js?v=3' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807i', False, str(ex)[:120])
 
