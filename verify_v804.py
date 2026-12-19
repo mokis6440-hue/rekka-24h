@@ -229,6 +229,11 @@ def main():
         check('상단 뷰 프레임 ≈ 16:9 (412×226)', 1.60 <= 412.0 / s['views']['h'] <= 1.95, round(412.0 / s['views']['h'], 2))
         check('홈 「내 바탕」 유리폴더 줄 제거(#glassFolders 0 · .tr-fdsec 0)', s['glassFolders'] is False and s['fdsec'] is False)
         check('필름 전환 물리 유지(height .46s · overflow hidden)', 'height' in (s['appTransition'] or '') and '0.46s' in (s['appTransition'] or '') and s['appOverflow'] == 'hidden', (s['appTransition'], s['appOverflow']))
+        # v804 (steering) — 하단 3버튼 글자 끝획까지 선명(«말로 다 한다» 고대비 · 쉬머 위 z2 · 잘림 0)
+        lbl = pg.evaluate("""() => { const g = (sel) => { const b = document.querySelector(sel); const sp = b.querySelector('span:not(.tr-contwave)'); const cs = getComputedStyle(sp); return {color: cs.color, fw: parseInt(cs.fontWeight, 10), z: cs.zIndex, ov: cs.overflow, fits: sp.scrollWidth <= sp.clientWidth + 1, txt: sp.textContent}; }; return {cam: g('.tr-bar-btns .tr-ibtn'), mic: g('.tr-bar-btns .tr-mic'), cont: g('.tr-bar-btns .tr-contbtn'), btnOv: getComputedStyle(document.querySelector('.tr-bar-btns .tr-contbtn')).overflow}; }""")
+        check('하단 3버튼 글자: «말로 다 한다» 고대비 #0f4c45 · fw 800 · 쉬머 위 z2 · 잘림 0',
+              lbl['cont']['color'] == 'rgb(15, 76, 69)' and lbl['cont']['fw'] >= 800 and lbl['cont']['z'] == '2' and lbl['cont']['fits'] and lbl['cont']['txt'] == '말로 다 한다'
+              and lbl['cam']['fits'] and lbl['mic']['fits'] and lbl['cam']['z'] == '2' and lbl['mic']['z'] == '2' and lbl['btnOv'] == 'visible', lbl)
 
         # ══ 1. 유리 폴더 5개 → 아래 빨간 테두리 띠 자동 흐름 ══════════════════════════
         check('아래 빨간 테두리 띠(#menuMarquee) 존재 · 옅은 빨강 테두리', bool(s['marquee']) and '239, 68, 68' in (s['mqBorder'] or ''), s['mqBorder'])
