@@ -273,7 +273,7 @@
   }
 
   /* ══ 1. 위 화면 자동 말림 + 손잡이 드래그/고정 ═══════════════════════ */
-  var filmBaseH = 0, filmAnimUntil = 0, filmRO = null, filmRaf = 0;
+  var filmBaseH = 0, filmBaseDocH = 0, filmAnimUntil = 0, filmRO = null, filmRaf = 0;   /* v807h — docset 은 3칸 포개기 탭 줄을 숨겨 뷰 영역이 33px 더 큼 → 기준 높이를 따로 잡는다 */
   function filmFollow(ms) {
     /* v803fix — 높이 전환(0.46s) 동안 매 프레임 같은 rAF 안에서 배율을 맞춰
        내용이 프레임 밖으로 한 프레임도 삐져나오지 않게(잘림 0) 한다 */
@@ -334,13 +334,20 @@
     var standard = (state.mode === 'expanded' && !state.sizeLock && !state.pin && (!sizeAttr || sizeAttr === 'normal'));
     var now = Date.now();
     if (standard) {
-      /* 펼친 상태의 뷰 영역 높이가 표준 규격 프레임(유튜브 실행 때와 동일) */
-      if (!filmBaseH) filmBaseH = h;
-      else if (now > filmAnimUntil) filmBaseH = h;     /* 안정된 펼침 = 표준 프레임 실측값 */
-      else if (h > filmBaseH) filmBaseH = h;            /* 펼쳐지는 중에는 커지는 최종값 쪽으로 */
+      /* 펼친 상태의 뷰 영역 높이가 표준 규격 프레임(유튜브 실행 때와 동일) — v807h: 서류 세트(docset)는 탭 줄 숨김으로 +33px 이라 따로 */
+      if (state.view === 'docset') {
+        if (!filmBaseDocH) filmBaseDocH = h;
+        else if (now > filmAnimUntil) filmBaseDocH = h;
+        else if (h > filmBaseDocH) filmBaseDocH = h;
+      } else {
+        if (!filmBaseH) filmBaseH = h;
+        else if (now > filmAnimUntil) filmBaseH = h;     /* 안정된 펼침 = 표준 프레임 실측값 */
+        else if (h > filmBaseH) filmBaseH = h;            /* 펼쳐지는 중에는 커지는 최종값 쪽으로 */
+      }
     }
-    if (!filmBaseH) filmBaseH = h;
-    var base = filmBaseH;
+    if (state.view === 'docset') { if (!filmBaseDocH) filmBaseDocH = h; }
+    else if (!filmBaseH) filmBaseH = h;
+    var base = state.view === 'docset' ? filmBaseDocH : filmBaseH;
     var s = Math.min(1, h / base);
     if (homeCompact) {
       /* v807f — 홈 컴팩트 바: scale 축소 전부 제거 */
@@ -462,11 +469,14 @@
 
   var drag = null;
   function dragMaxFrac() { return state.view === 'docset' ? 0.76 : 0.58; }   /* v807c — 3장 서류 세트는 하단 입력바 바로 위까지 76% */
+  /* v807h — 손잡이를 위로 끝까지 밀어 올리면 미니 바(112px)로 접힌다 · 아래로 끌면 최대 확장(58% · 서류 76%) */
   function dragMoveH(clientY) {
     var r = root.getBoundingClientRect();
     var total = root.clientHeight || window.innerHeight;
-    var h = Math.max(total * 0.14, Math.min(total * dragMaxFrac(), clientY - r.top));
+    var minH = Math.min(total * 0.14, 112);
+    var h = Math.max(minH, Math.min(total * dragMaxFrac(), clientY - r.top));
     appPane.style.height = (h / total * 100).toFixed(2) + '%';
+    try { window.__talkDragH = h; } catch (eDh) {}
   }
   grabber.addEventListener('pointerdown', function (e) {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -494,6 +504,20 @@
     root.classList.remove('is-dragging');
     try { grabber.classList.remove('is-down'); } catch (eD0) {}
     if (moved) {
+      var total = root.clientHeight || window.innerHeight || 900;
+      var curH = appPane.getBoundingClientRect().height;
+      try { window.__talkEndDragDbg = { moved: moved, curH: Math.round(curH), total: total, view: state.view, pin: state.pin }; } catch (eEd) {}
+      if (state.view !== 'home' && curH <= Math.max(150, total * 0.155)) {
+        /* v807h — 위로 끝까지 밀어 올림 → 미니 바(112px)로 접힘 (경로 지도·전국 관제 등 모든 화면 · 고정됨 상태에서도)
+           · state.pin=true 로 자동 말림 복귀를 막아 미니 바에 머문다(톡 하면 restoreDefaultFrame 으로 기본 복귀) */
+        state.pin = true; root.setAttribute('data-pin', '1');
+        appPane.style.height = '';
+        setMode('collapsed');
+        noteActivity();
+        try { window.__talkMiniFromDrag = (window.__talkMiniFromDrag || 0) + 1; } catch (eMd) {}
+        updateGrabLabel();
+        return;
+      }
       /* 드래그로 높이를 잡으면 수동 고정 */
       state.pin = true; root.setAttribute('data-pin', '1');
       noteActivity();
@@ -709,6 +733,8 @@
     /* v806 — 「표준 요금표」·「요금 계산기」는 3장 컬러 서류 세트(인터랙티브 표준 요금표 가운데 장)로 직통 */
     if (name === 'fee' && !opts.staticFee) { opts = { raw: opts.raw || '', dsPage: 'fee' }; name = 'docset'; }
     if (name === 'docset' && !opts.dsPage) opts.dsPage = 'fee';
+    /* v807h ⑤ — 일반 고객은 본 앱 iframe을 절대 열지 않는다(안내 시트만) */
+    if (name === 'main' && !isOwnerAdmin()) { mainAppBlockedNotice(); return; }
     if (!viewEls[name]) return;
     try { if (state.pane !== 'center' && typeof unmountSideView === 'function') unmountSideView(); } catch (eOvU) {}
     var t0 = nowMs();
@@ -731,6 +757,7 @@
       root.setAttribute('data-view', name);
       /* v807g ⑥ — 다른 화면·홈으로 전환하면 문서 스캔 패널은 즉시 hidden + 정리(채팅방 잔상 0) */
       if (name !== 'docscan') { try { var dsd0 = document.getElementById('rkd-scan'); if (dsd0 && !dsd0.hidden) closeDocScan(true); } catch (eDsX0) {} }
+      if (name !== 'docset') { try { if (dsf.open) dsCloseFull(true); } catch (eDsfX0) {} }
       /* v807g ① — 레키와 일상대화 무대 ↔ 미니 자리(다른 화면 열릴 때 가람 0) */
       try { syncDaily(); } catch (eDyX0) {}
       try { viewsHost.scrollLeft = 0; Object.keys(viewEls).forEach(function (k) { try { viewEls[k].scrollLeft = 0; } catch (eVs0) {} }); } catch (eVs1) {}   /* v807f — 카드 포커스·클릭으로 뷰가 가로로 밀리지 않게 */
@@ -818,7 +845,23 @@
       $$('video,audio', d).forEach(function (m) { try { if (!m.paused) m.pause(); } catch (e) {} });
     } catch (e) {}
   }
+  /* ══ v807h ⑤ — «본 앱 열기» 일반 고객 차단 ══════════════════════════════
+     · 4984 관리자 인증(?dev=4984 · 잠금 PIN 4984 · 관리자 해제)이 없으면 본 앱 iframe(./index.html?app=1&embed=1)을 절대 열지 않는다
+     · 차단 시 “오픈 준비 중 · 곧 톡방 안에서 바로 열려요” 안내 시트만 띄운다(고객 누출 0) */
+  function isOwnerAdmin() {
+    try { if (state.adminUnlocked) return true; } catch (e0) {}
+    try { if (window.__rkOwnerDev === true) return true; } catch (e1) {}
+    try { if (sessionStorage.getItem('rk_owner_dev_v1') === '1') return true; } catch (e2) {}
+    return false;
+  }
+  function mainAppBlockedNotice() {
+    try { openQuickSheet('mainapp', '본 앱'); } catch (e0) {}
+    try { window.__talkMainBlocked = (window.__talkMainBlocked || 0) + 1; } catch (e1) {}
+    try { window.__talkMainBlockedAt = Date.now(); } catch (e2) {}
+    return false;
+  }
   function ensureMainFrame(raw) {
+    if (!isOwnerAdmin()) return mainAppBlockedNotice();
     if (mainFrame.getAttribute('data-ready') === '1') { cancelLoading(); return; }
     if (mainFrame.getAttribute('src')) return;   /* 이미 여는 중 */
     var tk = showLoading(loadingLabel('main', raw), 300);
@@ -1383,15 +1426,18 @@
     if (state.view !== 'route') openView('route', { raw: '' });
     if (routeSub) routeSub.textContent = '전국 관제 지도 — 전국을 한눈에';
     if (routeSum) routeSum.innerHTML = '<b>전국 관제 지도</b> — 전국을 한눈에 보고, 도로 CCTV로 바로 이어서 볼 수 있어요.';
-    if (routeLinks) routeLinks.innerHTML = '<a class="nv" href="#" data-nw="cctv">도로 CCTV 열기</a><a class="tm" href="#" data-nw="obs">본 앱 전국 관제</a>';
+    if (routeLinks) routeLinks.innerHTML = '';
+    var obsChip = document.getElementById('routeBarObs'); if (obsChip) obsChip.classList.add('on');
     drawNationwideMap();
     noteActivity(); updateAuto();
     try { window.__talkNationwideOpen = true; } catch (eNw2) {}
   }
-  if (routeLinks) routeLinks.addEventListener('click', function (e) {
+  var routeBarEl = $('#routeBar');
+  if (routeBarEl) routeBarEl.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('[data-nw]') : null;
     if (!a) return;
     e.preventDefault();
+    e.stopPropagation();
     var k = a.getAttribute('data-nw');
     if (k === 'cctv') openView('cctv', { raw: '' });
     else if (k === 'obs') openNationwideMap();   /* v805 (P0) — 본 앱 iframe 없이 내장 전국 관제 지도 */
@@ -2096,7 +2142,7 @@
       return { kind: 'nationwide' };
     }
     /* CCTV */
-    if (it === 'cctv' || tool === 'cctv' || /^(cctv|씨씨티브이)/i.test(raw)) { openView('cctv', { raw: raw || q }); return { kind: 'cctv' }; }
+    if (it === 'cctv' || tool === 'cctv' || /^(cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비)/i.test(raw)) { openView('cctv', { raw: raw || q }); return { kind: 'cctv' }; }
     /* 경로 지도 — v807b: route_map · navi · maps + 노선지도·위치노선·경로·길안내·길찾기 직통 */
     var rmI = (typeof matchRouteMapCmd === 'function') ? matchRouteMapCmd(all) : null;
     if (it === 'route_map' || tool === 'route_map' || it === 'navi' || it === 'maps' || rmI || /(에서|부터).*까지/.test(all)) {
@@ -2157,6 +2203,10 @@
     if (bgL) return { kind: 'bgfx', res: applyBgFxCmd(bgL) };
     var mmL = matchMultiCmd(s);
     if (mmL) { var mmLR = applyMultiCmd(mmL); return { kind: 'multi', res: mmLR }; }
+    var sitL = matchSituationMonitorCmd(s);
+    if (sitL) { var sitLR = applySituationMonitorCmd(sitL); return { kind: 'multi', res: sitLR }; }
+    var cctvL = matchCctvDirectCmd(s);
+    if (cctvL) { var cctvLR = applyCctvDirectCmd(cctvL); return { kind: 'cctv', res: cctvLR }; }
     var nwL = matchNationwideCmd(s);
     if (nwL) { openNationwideMap(); return { kind: 'nationwide' }; }
     var volL = matchVolumeCmd(s);
@@ -2216,7 +2266,7 @@
       if (kw) return '네! ' + nm + '에서 ‘' + kw + '’ 검색을 준비했어요. 위 화면의 버튼을 누르면 바로 열려요.';
       return '네! ' + nm + ' 화면을 위에 열었어요.';
     }
-    if (act.kind === 'main') return '네! 본 앱을 위 화면에 열게요.';
+    if (act.kind === 'main') return isOwnerAdmin() ? '네! 본 앱을 위 화면에 열게요.' : '본 앱은 사장님 전용 화면이에요. 고객은 톡방 안 기능을 바로 쓸 수 있어요.';
     if (act.kind === 'home') return '네, 처음 화면으로 돌아왔어요.';
     if (act.kind === 'glassmenu') return '네! 유리 폴더 전체 메뉴를 폈어요. 폴더를 톡 하면 그 자리에서 아이콘이 펼쳐져요.';
     if (act.kind === 'bgfx') return act.res && act.res.reply ? act.res.reply : '네!';
@@ -2442,6 +2492,36 @@
       finishWithReply(multiReplyText(mmRes), { intent: 'multi', command: mmCmd }, null);
       return;
     }
+    /* v807h ⑥ — «상황실모니터 10개화면 띄어줘» → 실제 멀티 모니터 즉시 오픈(6개 초과 1줄 안내 배너) */
+    var sitCmd = matchSituationMonitorCmd(text);
+    if (sitCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var sitRes = applySituationMonitorCmd(sitCmd);
+      finishWithReply(multiReplyText(sitRes), { intent: 'multi', command: sitCmd }, null);
+      return;
+    }
+    /* v807h ⑥ — CCTV·시씨티비 발음 표기 직접 매칭 → 실제 도로 CCTV 6분할 로드 */
+    var cctvD = matchCctvDirectCmd(text);
+    if (cctvD) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0;
+      state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var cctvDRes = applyCctvDirectCmd(cctvD);
+      finishWithReply(multiReplyText(cctvDRes), { intent: 'cctv', command: cctvD }, null);
+      return;
+    }
     /* v803fix — «이전 채팅 내용 보여줘» · «지난 대화 보여줘» · «방금 지운 거 살려줘» · «대화 복구해 줘» · «채팅 되돌려 줘» → 방금 지운 대화 복원 */
     if (matchChatRestoreCmd(text)) {
       if (state.rec) stopRec('cancel');
@@ -2482,7 +2562,7 @@
         unlockAdmin();
         openAllMenu('admin');
         setStatus('관리자 열림 · 4세트');
-        admReply = '네! 비밀번호 4984 확인됐어요. 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황을 열었어요.';
+        admReply = '네! 관리자 비밀번호 확인됐어요. 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황을 열었어요.';
       } else if (state.adminUnlocked) {
         openAllMenu('admin');
         setStatus('관리자 열림');
@@ -2490,7 +2570,7 @@
       } else {
         openAllMenu('admin');
         setStatus('비밀번호 기다리는 중');
-        admReply = '네! 관리자 메뉴는 비밀번호 4984가 필요해요. “4984”라고 말하거나 화면에 넣어 주세요.';
+        admReply = '네! 관리자 메뉴는 비밀번호 4자리가 필요해요. 화면에 넣어 주세요.';
       }
       finishWithReply(admReply, { intent: 'admin', command: admCmd }, null);
       return;
@@ -2675,7 +2755,7 @@
       finishWithReply(sizeReplyText(szRes), { intent: 'screen', command: szRes }, null);
       return;
     }
-    /* v806 (steering) — “레키 노래방”·“렉키 노래방”·“노래방 틀어줘” → 기존 레키 노래방 화면(인기 트로트 메들리)으로 연결 */
+    /* v807h ⑦ — “레키 노래방”·“렉키 노래방”·“노래방”: talk.html 엔 노래방 무대가 없으므로 유튜브 검색 대신 명확한 안내(노래방 무대 오픈 준비 중) + 닫기 */
     if (/(레키|렉키)?\s*노래방/.test(text) && !/(유튜브|유투브|youtube)/i.test(text) && !/(목록|지워|꺼|끄|닫|치워|정지|그만|재생|틀어\s*줘\s*마|검색)/.test(text.replace(/노래방/g, ''))) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
@@ -2684,8 +2764,9 @@
       noteActivity(); updateAuto(); updateRekki();
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
-      openView('youtube', { query: '유튜브에서 노래방 인기 트로트 메들리 틀어줘', raw: '노래방' });
-      finishWithReply('네! 레키 노래방 — 인기 트로트 메들리를 위 화면에 틀었어요. 다른 곡은 “○○○ 노래 틀어줘”라고 말해 주세요.', { intent: 'karaoke', command: 'fn:rkKaraokeOpen' }, null);
+      openQuickSheet('karaoke', '레키 노래방');
+      try { window.__talkBundleOpened = { key: 'karaoke', via: 'notice' }; } catch (eKz0) {}
+      finishWithReply('노래방 무대는 오픈 준비 중이에요. 곧 톡방 안에서 바로 열려요.', { intent: 'karaoke', command: 'fn:rkKaraokeOpen' }, null);
       return;
     }
     /* v801m — 위 화면이 유튜브면 “임영웅 노래 틀어줘”처럼 유튜브를 안 붙여도 바로 그 화면에서 검색·재생
@@ -4276,6 +4357,7 @@
   /* ── 본 앱 화면 연결: 톡방 위 화면을 본 앱(main iframe)으로 바꾸고 해당 기능을 부른다 ── */
   function openFullApp(spec, label) {
     spec = spec || {}; label = label || '본 앱 화면';
+    if (!isOwnerAdmin()) { mainAppBlockedNotice(); return; }
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     if (state.view !== 'main') openView('main', { raw: '' });
@@ -4507,7 +4589,7 @@
     '회원결재·정산':['i-money','emerald'], '내 작업일보':['i-note','blue'], '만능 문서함(서류함)':['i-folder','amber'],
     '라이드 ERP':['i-erp','indigo'], '광고현황 관리':['i-mega','orange'], '광고주·광고목록':['i-mega','amber']
   };
-  var GLASS_ADMIN = { key:'admin', name:'🔒 관리자', sub:'관리자 전용 · 비밀번호 4984',
+  var GLASS_ADMIN = { key:'admin', name:'🔒 관리자', sub:'관리자 전용 · 비밀번호 4자리',
     preview: [['i-shield-map','slate'], ['i-receipt','blue'], ['i-money','green'], ['i-mega','orange']] };
 
   /* 유리 폴더 4개 — 기존 전체 메뉴(ALL_MENU) 63개를 하나도 빼지 않고 이름으로 옮겨 담는다.
@@ -4817,7 +4899,7 @@
     var host = marqueeTrack || $('#marqueeTrack'); if (!host) return;
     var one = '<span class="tr-mq-set">'
       + GLASS_FOLDERS.map(function (f, fi) { return glassFolderChipHtml(f, fi); }).join('')
-      + '<button type="button" class="tr-mqf tr-mqf-adm is-admin" data-folder="4" aria-label="🔒 관리자 유리 폴더 열기 — 비밀번호 4984 필요">'
+      + '<button type="button" class="tr-mqf tr-mqf-adm is-admin" data-folder="4" aria-label="🔒 관리자 유리 폴더 열기 — 비밀번호 4자리 필요">'
       + '<span class="tr-fico tr-fico-sm tr-fico-adm" aria-hidden="true">' + GLASS_ADMIN.preview.map(glassMini).join('') + '</span>'
       + '<b>🔒 관리자</b></button>'
       + feedbackChipHtml()
@@ -4859,13 +4941,13 @@
     return '<div class="tr-adm-lock" id="admLock">'
       + '<div class="tr-adm-lock-ico" aria-hidden="true">🔒</div>'
       + '<b>관리자 전용 메뉴</b>'
-      + '<p>비밀번호 4자리를 넣거나 “4984”라고 말해 주세요.</p>'
+      + '<p>비밀번호 4자리를 입력하거나 말씀해 주세요.</p>'
       + '<form class="tr-adm-lock-form" id="admLockForm" autocomplete="off">'
       + '<input id="admLockInput" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" aria-label="관리자 비밀번호">'
       + '<button type="submit">열기</button></form>'
       + '<p class="tr-adm-lock-err" id="admLockErr" hidden>비밀번호가 맞지 않아요. 다시 넣어 주세요.</p>'
       + '</div>'
-      + '<p class="tr-adm-note">🔒 출동 관제 · 청구·견적 · 정산·서류함 · 광고현황은<br>비밀번호 4984 확인 뒤에만 열려요.</p>';
+      + '<p class="tr-adm-note">🔒 출동 관제 · 청구·견적 · 정산·서류함 · 광고현황은<br>비밀번호 확인 뒤에만 열려요.</p>';
   }
   function glassAdminGridHtml() {
     var h = '<div class="tr-adm-bar"><span>🔓 관리자 모드 · 비밀번호 확인됨</span></div>';
@@ -4912,7 +4994,7 @@
       });
       body += '<button type="button" class="tr-gadmteaser" data-gtab="4">'
         + '<span class="tr-gico" aria-hidden="true" style="--g1:#64748b;--g2:#0f172a"><svg class="tr-ic" aria-hidden="true"><use href="#i-lock"/></svg></span>'
-        + '<span><b>🔒 관리자</b><i>' + (state.adminUnlocked ? '비밀번호 확인됨 · 출동 관제·청구·견적·정산·광고현황 ' : '비밀번호 4984 확인 뒤 열려요 · ') + adminTotal() + '개</i></span>'
+        + '<span><b>🔒 관리자</b><i>' + (state.adminUnlocked ? '비밀번호 확인됨 · 출동 관제·청구·견적·정산·광고현황 ' : '비밀번호 확인 뒤 열려요 · ') + adminTotal() + '개</i></span>'
         + '<em>' + (state.adminUnlocked ? '열기 ›' : '잠금 ›') + '</em></button>';
       glassPopBody.innerHTML = body;
     } else if (GLASS_FOLDERS[fi]) {
@@ -4922,7 +5004,7 @@
     } else {
       /* fi === 4 🔒 관리자 */
       if (!state.adminUnlocked) {
-        glassPopHd.innerHTML = glassHead(GLASS_ADMIN.preview.map(glassMini).join(''), '🔒 관리자', '관리자 전용 · 비밀번호 4자리(4984)', {});
+        glassPopHd.innerHTML = glassHead(GLASS_ADMIN.preview.map(glassMini).join(''), '🔒 관리자', '관리자 전용 · 비밀번호 4자리', {});
         glassPopBody.innerHTML = glassAdminLockHtml();
         setTimeout(function () { try { var inp = $('#admLockInput'); if (inp && glass.open && !inp.value) inp.focus({ preventScroll: true }); } catch (eAf) {} }, 60);
       } else {
@@ -6205,15 +6287,19 @@
     var t = s.replace(/\s+/g, '');
     var hasBg = /(배경|효과|분위기|테마|이펙트)/.test(t);
     if (/(배경|효과|분위기|테마|이펙트).{0,6}(꺼|끄|오프|off|없애|숨겨|정지|중지)/.test(t)) return { kind: 'bgfx', action: 'off' };
-    if (/(배경|효과|분위기|테마|이펙트).{0,6}(켜|온|on|보여|나와|다시|살려)/.test(t)) return { kind: 'bgfx', action: 'on' };
     if (/^효과(를|좀)?(꺼|끄|켜)(줘|봐|요)?$/.test(t)) return { kind: 'bgfx', action: (t.indexOf('꺼') >= 0 || t.indexOf('끄') >= 0) ? 'off' : 'on' };
     if (/(크리스마스|성탄|산타|캐롤)/.test(t) && !/(노래|틀어|재생|듣)/.test(t)) return { kind: 'bgfx', action: 'xmas' };
-    var isSnow = /(눈|폭설|함박눈|눈꽃|겨울).{0,10}(느낌|분위기|효과|테마|배경|보여|꾸미|내려|와|와줘)/.test(t);
-    if (isSnow && !/(알려|어때|오는지|오나|왔|예보)/.test(t)) return { kind: 'bgfx', action: 'snow' };
-    var isRain = /(비|빗|장마|우천).{0,10}(느낌|분위기|효과|테마|배경|보여|꾸미|내려|와|와줘)/.test(t);
-    if (isRain && !/(알려|어때|오는지|오나|왔|예보)/.test(t)) return { kind: 'bgfx', action: 'rain' };
-    if (hasBg && /(눈|snow)/i.test(t)) return { kind: 'bgfx', action: 'snow' };
-    if (hasBg && /(비|rain)/i.test(t)) return { kind: 'bgfx', action: 'rain' };
+    /* v807h ⑥ — «비»·«눈» 글자 오매칭 차단: CCTV(시씨티비)·비용·비교·비상·비번·비고·비밀·비행기·준비·한눈(에 보여줘) 같은 비-날씨 단어가 있으면 날씨 효과로 잡지 않는다 */
+    var NONWX_RAIN = /(시씨티비|씨씨티비|씨티비|시티비|cctv|비디오|비용|비교|비상|비번|비고|비밀|비행기|비닐|비누|비타민|준비|비품|비율|비중|비공개|비활성|비어|비워|비우|비켜|비키|비하|비판|비난|비웃|비춰|비추|비슷|비하면|비롯|비해|비할|비뚤|비대|비만|비기|비법|비책|비결|비서|빗나)/;
+    var NONWX_SNOW = /(한눈|맨눈|눈금|눈높이|눈썹|눈가|눈동자|눈물|화면|늘려|줄여|눈에)/;
+    /* 날씨 «비» 효과는 명시적 표현만: «비 오는 …» «비 내리게» «비 효과» «비 분위기» «비 배경» «비 틀어» «비 와줘» */
+    var isRain = !NONWX_RAIN.test(t) && /(비(?:오는|오게|내리는|내리게|내려|효과|분위기|테마|배경|틀어|와줘|와|소리|느낌)|빗(?:소리|방울|효과|느낌)|장마(?:분위기|효과|느낌|배경)|우천(?:분위기|효과|느낌))/.test(t);
+    if (isRain && !/(알려|어때|오는지|오나|왔|예보|올까|올지|[?？])/.test(t)) return { kind: 'bgfx', action: 'rain' };
+    var isSnow = !NONWX_SNOW.test(t) && /(눈|폭설|함박눈|눈꽃|겨울).{0,10}(느낌|분위기|효과|테마|배경|보여|꾸미|내려|와|와줘)/.test(t);
+    if (isSnow && !/(알려|어때|오는지|오나|왔|예보|올까|올지|[?？])/.test(t)) return { kind: 'bgfx', action: 'snow' };
+    if (hasBg && /(눈|snow)/i.test(t) && !NONWX_SNOW.test(t)) return { kind: 'bgfx', action: 'snow' };
+    if (hasBg && /(비|rain)/i.test(t) && !NONWX_RAIN.test(t)) return { kind: 'bgfx', action: 'rain' };
+    if (/(배경|효과|분위기|테마|이펙트).{0,6}(켜|온|on|보여|나와|다시|살려)/.test(t)) return { kind: 'bgfx', action: 'on' };
     return null;
   }
   function applyBgFxCmd(cmd) {
@@ -6694,6 +6780,58 @@
     if (res.cctv6) return pre + '네! 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.';
     var nm = res.wall ? '유튜브 비디오월' : (res.n + '분할 멀티 모니터');
     return pre + '네! ' + nm + '를 위 모니터에 펼쳤어요. 꾹 눌러 끌면 칸 자리를 바꿀 수 있고, 소리는 🔊 한 칸만 나와요.';
+  }
+
+  /* ══ v807h ⑥ — «상황실모니터 10개화면 띄어줘»: 말로 «띄워 드릴게요!» 하고 칩만 던지지 않고 실제 멀티 모니터를 즉시 연다
+     · 요청 개수 10 → 6개 초과 1줄 안내 배너(발열·속도)와 함께 실제 6분할 멀티 로드 */
+  function matchSituationMonitorCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    var isSit = /(상황실|관제실|관제센터|지휘실).{0,8}(모니터|화면)/.test(t) || /(상황실|관제실).{0,4}모니터/.test(t);
+    var m = t.match(/(\d{1,2})\s*(?:개|분할|화면|채널|칸)/);
+    var n = m ? Number(m[1]) : 0;
+    var verb = /(띄|보여|열|켜|틀|깔|펼|줘|화면)/.test(t);
+    if (isSit) { if (!verb && !n && !/(모니터)/.test(t)) return null; }
+    else if (!(/(모니터|화면|월)/.test(t) && n >= 2 && /(띄|보여|열|켜|펼|깔)/.test(t))) return null;
+    if (/(끄|꺼|닫|치워|숨겨|지워|멈춰|정지|그만)/.test(t)) return null;
+    var hasCctv = /(cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비)/i.test(t);
+    return { kind: 'situation', n: n || 6, requested: (n > 6 ? n : (n || 6)), over: n > 6, hasCctv: hasCctv };
+  }
+  function applySituationMonitorCmd(cmd) {
+    if (!cmd) return null;
+    var n = Math.max(2, Math.min(6, cmd.n || 6));
+    var req = Math.max(n, cmd.requested || n);
+    var over = !!cmd.over || req > 6;
+    if (cmd.hasCctv) {
+      openView('cctv', { raw: '' });
+      if (over) { try { showOverSixNotice('cctv', req); } catch (e0c) {} }
+      noteActivity(); updateAuto();
+      return { cctv6: true, n: 6, layout: ['cctv'], label: '상황실 CCTV', over: over, requested: req };
+    }
+    var pat = (n === 6) ? MM_PRESET[6] : (MM_PRESET[n] || MM_PRESET[4]);
+    return openMulti(n, pat.slice(), { over: over, requested: req });
+  }
+  /* v807h ⑥ — CCTV·시씨티비·씨씨티비 발음 표기까지 직접 매칭 → 실제 도로 CCTV 화면 로드 */
+  function matchCctvDirectCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비|씨씨tv)/i.test(t)) return null;
+    if (/(끄|꺼|닫|치워|숨겨|지워|멈춰|정지|그만)/.test(t)) return null;
+    if (!/(보여|틀어|켜|열어|띄|깔|펼|추가|영상|화면|줘)/.test(t)) return null;
+    var m = t.match(/(\d{1,2})\s*(?:개|분할|화면|채널|칸)/);
+    var n = m ? Number(m[1]) : 0;
+    return { kind: 'cctv', n: n, over: n > 6, requested: n || 6 };
+  }
+  function applyCctvDirectCmd(cmd) {
+    if (!cmd) return null;
+    if (state.rec) stopRec('cancel');
+    if (state.speaking) stopSpeak(false);
+    openView('cctv', { raw: '' });
+    if (cmd.over) { try { showOverSixNotice('cctv', cmd.requested); } catch (e0) {} }
+    noteActivity(); updateAuto();
+    return { cctv6: true, n: 6, layout: ['cctv'], label: '도로 CCTV', over: !!cmd.over, requested: cmd.requested || 6 };
   }
   function initMulti() {
     if (mmHomeBtn) mmHomeBtn.addEventListener('click', function () { openView('home'); });
@@ -7208,6 +7346,7 @@
     state.nationwide = false;
     if (routeSum) { routeSum.hidden = true; routeSum.textContent = ''; }
     if (routeLinks) routeLinks.innerHTML = '';
+    var obsChip0 = document.getElementById('routeBarObs'); if (obsChip0) obsChip0.classList.remove('on');
     if (routeSub) routeSub.textContent = '내 위치 주변 지도';
     drawBaseMap(DEFAULT_LOC.lat, DEFAULT_LOC.lng, 11);   /* 먼저 수도권 기본 지도 즉시(빈 회색 칸 0) */
     geoPermState().then(function (pm) {
@@ -7375,6 +7514,8 @@
     promo: { t: '광고·제휴 안내', d: '렉카연대 광고·제휴 문의는 1599-4984로 연락해 주세요.', btns: [['1599-4984 전화 걸기', 'tel:15994984']] },
     radio: { t: '라디오·음악', d: '유튜브에서 음악·라디오를 바로 틀어 드려요.', btns: [['유튜브 열기', 'youtube']] },
     'fn:rkMsgOpen': { t: '레키 메신저', d: '레키 메신저는 준비하고 있어요.', soon: true, btns: [] },
+    mainapp: { t: '본 앱', d: '본 앱은 사장님 전용 화면이에요. 고객은 톡방 안에서 바로 쓸 수 있어요.', soon: true, btns: [] },
+    karaoke: { t: '레키 노래방', d: '노래방 무대 오픈 준비 중이에요. 곧 톡방 안에서 바로 열려요.', soon: false, btns: [] },
     'fn:rkShortsOpen': { t: '레키 숏폼', d: '짧은 현장 영상을 유튜브에서 바로 볼 수 있어요.', btns: [['유튜브 열기', 'youtube']] }
   };
   function quickPanelIsOpen() { return !!(qdEl && !qdEl.hidden); }
@@ -7832,7 +7973,9 @@
       track: g('dsTrack'), consentScroll: g('dsConsentScroll'), consPaper: g('dsConsentPaper'), feeScroll: g('dsFeeScroll'), feeBody: g('dsFeeBody'),
       invoiceScroll: g('dsInvoiceScroll'), invPaper: g('dsInvoicePaper'), attachBar: g('dsAttachBar'), hint: g('dsHint'),
       actsDoc: g('dsActsDoc'), actsFee: g('dsActsFee'), prev: g('dsPrev'), prevBody: g('dsPrevBody'), prevTitle: g('dsPrevTitle'), prevSub: g('dsPrevSub'),
-      sheet: g('dsSheet'), toast: g('dsToast'), km: g('dsKm'), feeTab1: g('dsFeeTab1'), feeTab2: g('dsFeeTab2')
+      sheet: g('dsSheet'), toast: g('dsToast'), km: g('dsKm'), feeTab1: g('dsFeeTab1'), feeTab2: g('dsFeeTab2'),
+      consSum: g('dsConsentSum'), invSum: g('dsInvSum'), full: g('dsFull'), fullBody: g('dsFullBody'), fullSlot: g('dsFullSlot'),
+      fullTitle: g('dsFullTitle'), fullSub: g('dsFullSub'), fullZoom: g('dsFullZoom'), fullX: g('dsFullX')
     };
     return dsEls;
   }
@@ -8012,6 +8155,8 @@
     var a4 = w * 1.4142;
     var fs = basePx;
     paper.style.setProperty('--dsf', fs + 'px');
+    /* v807h — 계산서 하단 «근거 법령:» 이 «환급)» 만 4번째 줄로 떨어지지 않게 미세 폰트·자간 조정으로 3줄 정렬 */
+    try { Array.prototype.forEach.call(paper.querySelectorAll('.ds-law'), dsFitLaw3); } catch (eLaw0) {}
     var guard = 0, h = paper.getBoundingClientRect().height;
     while (guard++ < 26 && h > a4 + 1 && fs > floorPx + 0.001) {
       fs = Math.round((fs - 0.4) * 10) / 10; if (fs < floorPx) fs = floorPx;
@@ -8027,8 +8172,9 @@
   }
   function dsFitAll() {
     if (!dsEls) return null;
-    ds.fitCons = dsFitPaper(dsEls.consPaper, 11.8, 10.5);
-    ds.fitInv = dsFitPaper(dsEls.invPaper, 12.2, 10.5);
+    var fullPaper = dsf.open ? dsFullPaperOf(dsf.kind) : null;
+    ds.fitCons = (fullPaper === dsEls.consPaper) ? dsFitFullPaper(dsEls.consPaper) : dsFitPaper(dsEls.consPaper, 11.8, 10.5);
+    ds.fitInv = (fullPaper === dsEls.invPaper) ? dsFitFullPaper(dsEls.invPaper) : dsFitPaper(dsEls.invPaper, 12.2, 10.5);
     try { window.__talkDSFit = { consent: ds.fitCons, invoice: ds.fitInv }; } catch (e0) {}
     return window.__talkDSFit;
   }
@@ -8264,8 +8410,9 @@
     dsPaintFee2(c, att);
     dsRenderInvoice(c, att);
     var fitInv = null;
-    if (state.view === 'docset') fitInv = dsFitPaper(dsEls.invPaper, 12.2, 10.5);
-    if (fitInv && !fitInv.fits && !att.attach) {
+    var fullPaperNow = dsf.open ? dsFullPaperOf(dsf.kind) : null;
+    if (state.view === 'docset') fitInv = (fullPaperNow === dsEls.invPaper) ? dsFitFullPaper(dsEls.invPaper) : dsFitPaper(dsEls.invPaper, 12.2, 10.5);
+    if (fitInv && !fitInv.fits && !att.attach && fullPaperNow !== dsEls.invPaper) {
       att.attach = true; att.reasons = att.reasons.concat(['하한 글씨(10.5px)에서도 1장 초과']);
       dsRenderInvoice(c, att);
       if (state.view === 'docset') fitInv = dsFitPaper(dsEls.invPaper, 12.2, 10.5);
@@ -8274,7 +8421,10 @@
     dsPaintFee2(c, att);
     dsSyncConsent(c);
     try { dsUpdateOverWarn(); } catch (eOW0) {}
-    if (state.view === 'docset') dsFitPaper(dsEls.consPaper, 11.8, 10.5);
+    if (state.view === 'docset') {
+      if (fullPaperNow === dsEls.consPaper) dsFitFullPaper(dsEls.consPaper); else dsFitPaper(dsEls.consPaper, 11.8, 10.5);
+    }
+    try { dsRenderSums(c); } catch (eSum0) {}
     try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts }; } catch (e1) {}
     return c;
   }
@@ -8283,6 +8433,7 @@
   /* ══ 페이지 전환 · 탭 ══════════════════════════════════════════════════ */
   function dsSetPage(p) {
     p = Number(p); if (isNaN(p)) p = 1; p = Math.max(0, Math.min(2, p));
+    try { if (dsf.open && dsf.kind !== (p === 0 ? 'consent' : (p === 2 ? 'invoice' : ''))) dsCloseFull(true); } catch (eDsf1) {}
     ds.page = p;
     if (dsEls && dsEls.wrap) dsEls.wrap.setAttribute('data-dspage', String(p));
     if (dsEls && dsEls.track) $$$(dsEls.track, '.ds-slide').forEach(function (sl, i) { sl.style.transform = 'translateX(' + ((i - p) * 100) + '%)'; });
@@ -8514,6 +8665,7 @@
       window.__talkDSInk = ink;
       window.__talkDSSignBtn = btn ? { disabled: !!btn.disabled, cls: btn.className, alpha: getComputedStyle(btn).opacity } : null;
     } catch (e0) {}
+    try { dsRenderSums(); } catch (eSumS) {}
   }
 
   function dsInitSign(force) {
@@ -9513,6 +9665,291 @@
     var pv = document.getElementById('dsPrev'); if (pv) pv.hidden = true;
     pvz.scale = 1; pvz.tx = 0; pvz.ty = 0; pvz.pinch = null; pvz.drag = null; dsPrevZoomUi();
   }
+
+  /* ══ v807h — 작성 화면 전면 개방(동의서·계산서) ═══════════════════════════
+     · 평소: 핵심 요약 카드 + 검정 반투명 [⤢ 크게 열어 보기] · 문서 본문을 톡 해도 즉시 열린다
+     · 전면 개방: 실제 입력·서명 화면을 100% 가로 폭으로 맞추고 --dsf 15px(14~16 범위) 큰 글씨로 작성
+       · A4 세로 배율 축소 없음(세로 스크롤) · 표 오른쪽 끝(청구금액/비고) 잘림 0
+     · 핀치 줌 100~400% · 더블탭 2배/복귀 · 확대 시 한 손가락 이동 · [100%] 칩 */
+  var dsf = { open: false, kind: '', zoom: { scale: 1, tx: 0, ty: 0, pinch: null, drag: null, lastTap: 0, bound: false } };
+
+  function dsLawLines(el) {
+    if (!el) return 0;
+    try {
+      var rg = document.createRange(); rg.selectNodeContents(el);
+      var rs = Array.prototype.slice.call(rg.getClientRects()).filter(function (x) { return x.width > 0.5 && x.height > 0.5; });
+      var tops = [];
+      rs.forEach(function (x) { if (!tops.some(function (t) { return Math.abs(t - x.top) < 2; })) tops.push(x.top); });
+      return tops.length;
+    } catch (e0) { return 0; }
+  }
+  /* v807h — 계산서 하단 «근거 법령:» 이 «환급)» 만 4번째 줄로 떨어지지 않게 미세 폰트·자간 조정으로 3줄 정렬(8.0~8.8px 유지) */
+  function dsFitLaw3(el) {
+    if (!el) return 0;
+    if (!el.__lawBase) {
+      try { el.__lawBase = parseFloat(getComputedStyle(el).fontSize) || 8.8; } catch (e0) { el.__lawBase = 8.8; }
+      try { el.__lawLS = parseFloat(getComputedStyle(el).letterSpacing) || -0.15; } catch (e1) { el.__lawLS = -0.15; }
+    }
+    var fs = Math.max(8.0, Math.min(10, el.__lawBase));
+    var ls = el.__lawLS;
+    el.style.fontSize = fs.toFixed(2) + 'px'; el.style.letterSpacing = ls.toFixed(2) + 'px';
+    var lines = dsLawLines(el), guard = 0;
+    while (lines > 3 && fs > 8.001 && guard++ < 12) {
+      fs = Math.round((fs - 0.2) * 100) / 100; if (fs < 8) fs = 8;
+      ls = Math.round((ls - 0.05) * 100) / 100;
+      el.style.fontSize = fs.toFixed(2) + 'px'; el.style.letterSpacing = ls.toFixed(2) + 'px';
+      lines = dsLawLines(el);
+    }
+    el.setAttribute('data-law-lines', String(lines)); el.setAttribute('data-law-fs', fs.toFixed(2));
+    try { window.__talkDSLaw = { lines: lines, fs: fs, ls: ls, max: 3 }; } catch (e2) {}
+    return lines;
+  }
+
+  function dsFullIsOpen() { return !!dsf.open; }
+  function dsFullPaperOf(kind) { return kind === 'consent' ? (dsEls && dsEls.consPaper) : (dsEls && dsEls.invPaper); }
+  function dsFullTexts(kind) {
+    if (kind === 'consent') return { title: '구난동의서 · 별지 제15호서식', sub: '100% 가로 폭 · 14~16px 큰 글씨 입력·서명 · 핀치 100~400%' };
+    return { title: '표준요금 계산서', sub: '100% 가로 폭 · 14~16px 큰 글씨 · 핀치 100~400%' };
+  }
+  /* 전면 개방 작성: --dsf 15px(14~16) · 가로 넘침은 14px 하한까지 미세 축소 · 세로는 A4 제한 없이 스크롤 */
+  function dsFitFullPaper(paper) {
+    if (!paper) return null;
+    var fs = 15;
+    paper.style.setProperty('--dsf', fs + 'px');
+    var w = Math.round(paper.getBoundingClientRect().width) || paper.clientWidth || 0;
+    var limit = window.__dsFullRightLimit || 9999;
+    function overX() {
+      try {
+        if (paper.scrollWidth > paper.clientWidth + 1) return true;
+        var pr = paper.getBoundingClientRect().right;
+        if (pr > limit + 0.5) return true;
+        var els = paper.querySelectorAll('#dsInvTbl, #dsInvOwnBox, #dsInvSupBox, #dsInvTruckBox, .ds-cinfo, #dsInvoiceLaw, #dsConsentLaw, .ds-cagree, .ds-cnote');
+        for (var i = 0; i < els.length; i++) { var r = els[i].getBoundingClientRect(); if (r.width > 0 && r.right > pr + 1) return true; }
+        var ams = paper.querySelectorAll('#dsInvTbl td, #dsInvTbl th');
+        for (var j = 0; j < ams.length; j++) { var ra = ams[j].getBoundingClientRect(); if (ra.width > 0 && ra.right > pr + 1) return true; }
+      } catch (e0) { return false; }
+      return false;
+    }
+    var guard = 0;
+    while (overX() && fs > 14.001 && guard++ < 8) { fs = Math.round((fs - 0.5) * 10) / 10; paper.style.setProperty('--dsf', fs + 'px'); }
+    try { Array.prototype.forEach.call(paper.querySelectorAll('.ds-law'), dsFitLaw3); } catch (eLaw1) {}
+    var h = Math.round(paper.getBoundingClientRect().height);
+    paper.setAttribute('data-fullpx', String(fs));
+    paper.setAttribute('data-fitpx', String(fs));
+    paper.setAttribute('data-fits', '1');
+    paper.setAttribute('data-h', String(h));
+    paper.setAttribute('data-a4', String(Math.round(w * 1.4142)));
+    var ovx = overX();
+    try { window.__talkDSFullFit = { fs: fs, w: w, h: h, overflowX: ovx }; } catch (e1) {}
+    return { fs: fs, w: w, h: h, fits: true, a4: Math.round(w * 1.4142), overflowX: ovx };
+  }
+
+  function dsRenderSums(c) {
+    if (!dsEls) return;
+    if (!c) { try { c = dsCalc(); } catch (e0) {} }
+    if (!c) return;
+    var cs = document.getElementById('dsConsentSum');
+    if (cs) {
+      var car = [ds.carNo || '차량번호 미입력', ds.carType || ''].filter(Boolean).join(' · ');
+      var ink = !!qdState.sigInk;
+      cs.innerHTML = '<span class="ds-sumttl">구난동의서 핵심 요약</span>'
+        + '<span>차량 <b>' + esc(car) + '</b></span>'
+        + '<span>총액 <b>' + won(c.total) + '</b></span>'
+        + '<span>서명 <b>' + (ink ? '완료' : '전') + '</b></span>'
+        + '<button type="button" class="ds-openbig" data-dsopenfull="0" aria-label="구난동의서 크게 열어 보기">⤢ 크게 열어 보기</button>';
+    }
+    var is = document.getElementById('dsInvSum');
+    if (is) {
+      var car2 = [ds.carNo || '차량번호 미입력', ds.carType || ''].filter(Boolean).join(' · ');
+      is.innerHTML = '<span class="ds-sumttl">계산서 핵심 요약</span>'
+        + '<span>차량 <b>' + esc(car2) + '</b></span>'
+        + '<span>청구 <b>' + won(c.total) + '</b></span>'
+        + '<span>구간 <b>' + esc(DS_SEGS[Math.max(0, Math.min(4, c.seg | 0))].label) + '</b></span>'
+        + '<button type="button" class="ds-openbig" data-dsopenfull="2" aria-label="표준요금 계산서 크게 열어 보기">⤢ 크게 열어 보기</button>';
+    }
+  }
+
+  function dsOpenFull(kind) {
+    if (!dsEls) dsInitEls();
+    if (!dsEls || !dsEls.wrap) return false;
+    if (kind !== 'consent' && kind !== 'invoice') kind = (ds.page === 0 ? 'consent' : (ds.page === 2 ? 'invoice' : ''));
+    if (kind !== 'consent' && kind !== 'invoice') return false;
+    if (dsf.open && dsf.kind === kind) return true;
+    if (dsf.open) dsCloseFull(true);
+    var pv = document.getElementById('dsPrev'); if (pv) pv.hidden = true;
+    var paper = dsFullPaperOf(kind), slot = dsEls.fullSlot, full = dsEls.full;
+    if (!paper || !slot || !full) return false;
+    paper.__dsHome = paper.parentNode;
+    slot.appendChild(paper);
+    dsf.open = true; dsf.kind = kind;
+    var tx = dsFullTexts(kind);
+    if (dsEls.fullTitle) dsEls.fullTitle.textContent = tx.title;
+    if (dsEls.fullSub) dsEls.fullSub.textContent = tx.sub;
+    full.hidden = false;
+    dsEls.wrap.classList.add('ds-full-open');
+    try { root.classList.add('ds-full'); } catch (e0) {}
+    var body = dsEls.fullBody; if (body) body.scrollTop = 0;
+    window.__dsFullRightLimit = body ? (body.clientWidth - 8) : 9999;
+    dsFitFullPaper(paper);
+    if (kind === 'consent') { try { dsInitSign(true); } catch (e1) {} }
+    var z = dsf.zoom; z.scale = 1; z.tx = 0; z.ty = 0; z.pinch = null; z.drag = null; z.lastTap = 0;
+    dsFullZoomInit(); dsFullZoomUi();
+    try { window.__talkDSFull = { open: true, kind: kind, page: ds.page, big: true, fs: Number(paper.getAttribute('data-fullpx')) || 0 }; } catch (e2) {}
+    try { console.log('[talk] dsFull open ' + kind); } catch (e3) {}
+    return true;
+  }
+  function dsCloseFull(silent) {
+    if (!dsf.open) return false;
+    var kind = dsf.kind, paper = dsFullPaperOf(kind), full = dsEls && dsEls.full;
+    if (paper) {
+      if (paper.__dsHome) { try { paper.__dsHome.appendChild(paper); } catch (e0) {} }
+      try { paper.style.removeProperty('--dsf'); } catch (e0b) {}
+      try { paper.removeAttribute('data-fullpx'); } catch (e0c) {}
+    }
+    if (full) full.hidden = true;
+    if (dsEls && dsEls.wrap) dsEls.wrap.classList.remove('ds-full-open');
+    try { root.classList.remove('ds-full'); } catch (e1) {}
+    dsf.open = false; dsf.kind = '';
+    var z = dsf.zoom; z.scale = 1; z.tx = 0; z.ty = 0; z.pinch = null; z.drag = null;
+    if (dsEls && dsEls.fullSlot) dsEls.fullSlot.style.transform = '';
+    window.__dsFullRightLimit = 9999;
+    try { dsFitAll(); } catch (e2) {}
+    if (kind === 'consent') { try { dsInitSign(true); } catch (e3) {} }
+    try { window.__talkDSFull = { open: false, kind: kind }; window.__talkDSFullZoom = { scale: 1, tx: 0, ty: 0, pct: 100, zoomed: false }; } catch (e4) {}
+    return true;
+  }
+
+  /* ── 전면 개방 뷰어 핀치 줌(1~4배) · 더블탭 · 드래그 이동 · 100% 칩 (dsPrev 줌과 같은 손맛) ── */
+  function dsFullZoomUi() {
+    var z = dsf.zoom, chip = document.getElementById('dsFullZoom');
+    var pct = Math.round(z.scale * 100);
+    if (chip) { chip.textContent = pct + '%'; chip.classList.toggle('is-zoom', z.scale > 1.01); chip.setAttribute('aria-label', '현재 배율 ' + pct + '% — 누르면 100%로 되돌리기'); }
+    var body = document.getElementById('dsFullBody'); if (body) body.classList.toggle('is-zoomed', z.scale > 1.01);
+    var slot = document.getElementById('dsFullSlot');
+    if (slot) slot.style.transform = (z.scale > 1.0001 || Math.abs(z.tx) > 0.5 || Math.abs(z.ty) > 0.5)
+      ? ('translate(' + z.tx.toFixed(1) + 'px,' + z.ty.toFixed(1) + 'px) scale(' + z.scale.toFixed(3) + ')') : '';
+    try { window.__talkDSFullZoom = { scale: Number(z.scale.toFixed(3)), tx: Math.round(z.tx), ty: Math.round(z.ty), pct: pct, zoomed: z.scale > 1.01 }; } catch (e0) {}
+  }
+  function dsFullZoomMetrics() {
+    var body = document.getElementById('dsFullBody'), slot = document.getElementById('dsFullSlot');
+    if (!body || !slot) return null;
+    return { body: body, slot: slot, bw: body.clientWidth, bh: body.clientHeight, sw: slot.offsetWidth, sh: slot.offsetHeight, padTop: 8 };
+  }
+  function dsFullClampXY() {
+    var z = dsf.zoom, m = dsFullZoomMetrics(); if (!m) return;
+    var baseX = 8, baseY = m.padTop, w = m.sw * z.scale, h = m.sh * z.scale;
+    if (w <= m.bw) z.tx = (m.bw - w) / 2 - baseX;
+    else z.tx = Math.max(m.bw - w - baseX, Math.min(-baseX, z.tx));
+    if (h <= m.bh) z.ty = (m.bh - h) / 2 - baseY;
+    else z.ty = Math.max(m.bh - h - baseY, Math.min(-baseY, z.ty));
+  }
+  function dsFullZoomAt(newScale, mx, my) {
+    var z = dsf.zoom, m = dsFullZoomMetrics(); if (!m) return;
+    newScale = Math.max(1, Math.min(4, newScale));
+    var baseX = 8, baseY = m.padTop;
+    if (z.scale <= 1.0001 && newScale > 1.0001) { z.tx = 0; z.ty = -(m.body.scrollTop || 0); m.body.scrollTop = 0; }
+    var ux = (mx - baseX - z.tx) / z.scale, uy = (my - baseY - z.ty) / z.scale;
+    z.scale = newScale;
+    z.tx = mx - baseX - ux * newScale; z.ty = my - baseY - uy * newScale;
+    if (newScale <= 1.0001) { z.tx = 0; z.ty = 0; } else dsFullClampXY();
+    dsFullZoomUi();
+  }
+  function dsFullZoomReset() {
+    var z = dsf.zoom, m = dsFullZoomMetrics();
+    var restore = z.scale > 1.0001 ? (-z.ty) : null;
+    z.scale = 1; z.tx = 0; z.ty = 0; dsFullZoomUi();
+    if (m && restore != null) { try { m.body.scrollTop = Math.max(0, restore); } catch (e1) {} }
+    return true;
+  }
+  function dsFullZoomInit() {
+    var body = document.getElementById('dsFullBody'), slot = document.getElementById('dsFullSlot'), z = dsf.zoom;
+    if (!body || !slot || z.bound) return;
+    z.bound = true;
+    function rel(e) { var r = body.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy) || 1; }
+    function mid(t) { var r = body.getBoundingClientRect(); return { x: ((t[0].clientX + t[1].clientX) / 2) - r.left, y: ((t[0].clientY + t[1].clientY) / 2) - r.top }; }
+    body.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        if (z.scale <= 1.0001) { var m = dsFullZoomMetrics(); if (m) { z.tx = 0; z.ty = -(m.body.scrollTop || 0); m.body.scrollTop = 0; } }
+        z.pinch = { d0: dist(e.touches), s0: z.scale, mid0: mid(e.touches), tx0: z.tx, ty0: z.ty };
+        z.drag = null; body.classList.add('is-pinching');
+      } else if (e.touches.length === 1 && z.scale > 1.0001) {
+        z.drag = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, tx0: z.tx, ty0: z.ty, moved: false };
+      }
+    }, { passive: false });
+    body.addEventListener('touchmove', function (e) {
+      if (z.pinch && e.touches.length === 2) {
+        e.preventDefault();
+        var p = z.pinch, ratio = dist(e.touches) / p.d0;
+        var ns = Math.max(1, Math.min(4, p.s0 * ratio));
+        var mm = mid(e.touches);
+        var m = dsFullZoomMetrics(); if (!m) return;
+        var baseX = 8, baseY = m.padTop;
+        var ux = (p.mid0.x - baseX - p.tx0) / p.s0, uy = (p.mid0.y - baseY - p.ty0) / p.s0;
+        z.scale = ns; z.tx = mm.x - baseX - ux * ns; z.ty = mm.y - baseY - uy * ns;
+        if (ns > 1.0001) dsFullClampXY();
+        dsFullZoomUi();
+        return;
+      }
+      if (z.drag && e.touches.length === 1 && z.scale > 1.0001) {
+        e.preventDefault();
+        var t = e.touches[0], dx = t.clientX - z.drag.x0, dy = t.clientY - z.drag.y0;
+        if (Math.abs(dx) + Math.abs(dy) > 3) { z.drag.moved = true; z.lastTap = 0; }
+        z.tx = z.drag.tx0 + dx; z.ty = z.drag.ty0 + dy;
+        dsFullClampXY(); dsFullZoomUi();
+      }
+    }, { passive: false });
+    function touchEnd(e) {
+      body.classList.remove('is-pinching');
+      if (z.pinch) {
+        if (!e.touches || e.touches.length === 0) {
+          z.pinch = null;
+          if (z.scale <= 1.0001) { var sc = Math.max(0, -z.ty); z.tx = 0; z.ty = 0; z.scale = 1; dsFullZoomUi(); try { body.scrollTop = sc; } catch (e0) {} }
+        } else if (e.touches.length === 1 && z.scale > 1.0001) {
+          z.drag = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, tx0: z.tx, ty0: z.ty, moved: true };
+          z.pinch = null;
+        }
+        z.lastTap = 0;
+        return;
+      }
+      if (z.drag) { var wasDrag = z.drag.moved; z.drag = null; if (wasDrag) return; }
+      /* 두 번 탭(더블탭) → 2배 확대 ↔ 100% 복귀 (입력칸 안에서 시작한 탭은 제외) */
+      if (e.changedTouches && e.changedTouches.length === 1) {
+        var tg = e.target;
+        if (tg && tg.closest && tg.closest('input, textarea, select')) { z.lastTap = 0; return; }
+        var tt = e.changedTouches[0], now = Date.now();
+        if (now - z.lastTap <= 340) {
+          z.lastTap = 0;
+          if (z.scale > 1.05) { dsFullZoomReset(); return; }
+          var pt = rel(tt); dsFullZoomAt(2, pt.x, pt.y);
+        } else z.lastTap = now;
+      }
+    }
+    body.addEventListener('touchend', touchEnd, { passive: true });
+    body.addEventListener('touchcancel', function () { z.pinch = null; z.drag = null; body.classList.remove('is-pinching'); }, { passive: true });
+    body.addEventListener('dblclick', function (e) {
+      var tg = e.target; if (tg && tg.closest && tg.closest('input, textarea, select')) return;
+      var pt = rel(e); if (z.scale > 1.05) dsFullZoomReset(); else dsFullZoomAt(2, pt.x, pt.y);
+    });
+    body.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault(); var pt = rel(e);
+      dsFullZoomAt(z.scale * (e.deltaY < 0 ? 1.12 : 0.89), pt.x, pt.y);
+    }, { passive: false });
+    body.addEventListener('mousedown', function (e) {
+      if (z.scale <= 1.0001 || e.button !== 0) return;
+      z.drag = { x0: e.clientX, y0: e.clientY, tx0: z.tx, ty0: z.ty, moved: false, mouse: true };
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!z.drag || !z.drag.mouse) return;
+      z.tx = z.drag.tx0 + (e.clientX - z.drag.x0); z.ty = z.drag.ty0 + (e.clientY - z.drag.y0);
+      if (Math.abs(e.clientX - z.drag.x0) + Math.abs(e.clientY - z.drag.y0) > 3) z.drag.moved = true;
+      dsFullClampXY(); dsFullZoomUi();
+    });
+    window.addEventListener('mouseup', function () { if (z.drag && z.drag.mouse) z.drag = null; });
+  }
   function dsOpenSaveSheet(kind) {
     kind = kind || dsKindForPage();
     var sh = document.getElementById('dsSheet'); if (!sh) return null;
@@ -9669,6 +10106,13 @@
     wrap.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var b;
+      if ((b = t.closest('[data-dsopenfull]'))) { dsClick('tok'); dsOpenFull(String(b.getAttribute('data-dsopenfull')) === '0' ? 'consent' : 'invoice'); return; }
+      if (t.closest('#dsFullX')) { dsCloseFull(); return; }
+      if (t.closest('#dsFullZoom')) { if (dsf.zoom.scale > 1.0001) dsFullZoomReset(); return; }
+      if (!dsf.open && (t.closest('#dsConsentPaper') || t.closest('#dsInvoicePaper'))
+          && !t.closest('input, textarea, select, button, a, label, canvas, .ds-signwrap, #cnSignWrap, #cnSignClear')) {
+        dsClick('tok'); dsOpenFull(t.closest('#dsConsentPaper') ? 'consent' : 'invoice'); return;
+      }
       if ((b = t.closest('button[data-dspage]'))) { dsClick('tok'); dsSetPage(b.getAttribute('data-dspage')); return; }
       if (t.closest('#dsBack')) { dsBack(); return; }
       if (t.closest('#dsPgPrev')) { if (ds.page > 0) { dsClick('tok'); dsSetPage(ds.page - 1); } return; }
@@ -9834,6 +10278,7 @@
   /* v807f — 상단 [←] 뒤로가기: 열린 모달/미리보기/저장시트 → 닫고, 이전 장 → 한 장 뒤로, 첫 장이면 히스토리 뒤로(홈으로) */
   function dsBack() {
     if (dsSigModalIsOpen()) { dsCloseSigModal(); return; }
+    if (dsf.open) { dsCloseFull(); return; }
     var pv = document.getElementById('dsPrev'); if (pv && !pv.hidden) { dsClosePreview(); return; }
     var sh = document.getElementById('dsSheet'); if (sh && !sh.hidden) { dsCloseSheet(); return; }
     if (ds.page > 0) { dsClick('tok'); dsSetPage(ds.page - 1); return; }
@@ -10457,7 +10902,7 @@
       + '</div>';
     var my = regPending.filter(function (r) { return r.status === 'pending'; });
     hf += '<div class="tr-pfld-card2"><div class="tr-pfld-top"><b>2단계 · 승인 대기</b><em>' + my.length + '건</em></div>';
-    if (!my.length) hf += '<p class="tr-pfld-note">접수한 등록이 오면 여기에 [승인 대기]로 표시돼요. 사장님(4984)이 확인하고 1터치로 승인·반려해요.</p>';
+    if (!my.length) hf += '<p class="tr-pfld-note">접수한 등록이 오면 여기에 [승인 대기]로 표시돼요. 사장님이 확인하고 1터치로 승인·반려해요.</p>';
     my.forEach(function (r) {
       hf += '<div class="tr-reg-row" data-regid="' + esc(r.id) + '"><div class="tx"><b>' + esc(r.name) + ' · ' + esc(REG_KINDS[r.kind] || '고객') + '</b><span>' + esc(r.phone) + (r.region ? ' · ' + esc(r.region) : '') + ' · ' + esc(pfTimeHM(r.t)) + '</span></div><span class="tr-reg-badge">승인 대기</span></div>';
     });
@@ -10477,8 +10922,8 @@
   var TALK_BUNDLES = {
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=807', 'assets/rk-kara-v796.css?v=807'], js: ['assets/rk-karaoke-v730.js?v=807', 'assets/rk-kara-v796.js?v=807'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=807'], js: ['assets/rk-shorts-v736.js?v=807'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=807'], js: ['assets/rk-life-v731.js?v=807'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=807'], js: ['assets/rk-life-v731.js?v=807h'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     room: { name: '모임방 · 기사/차량 등록', css: ['assets/rk-room-v773.css?v=807'], js: ['assets/rk-room-v773.js?v=807'] }
   };
   var talkBundleState = {};
@@ -10567,11 +11012,11 @@
   }
   function talkBundleOpenNow(key, sub) {
     if (key === 'karaoke') {
-      if (typeof window.rkKaraokeOpen === 'function' && typeof window.rkYtOpen === 'function' && document.getElementById('rkyo')) {
-        if (window.rkKaraokeOpen({})) { try { window.__talkBundleOpened = { key: key, sub: sub, via: 'module' }; } catch (e0) {} return; }
-      }
-      openView('youtube', { query: '유튜브에서 노래방 인기 트로트 메들리 틀어줘', raw: '노래방' });
-      try { window.__talkBundleOpened = { key: key, sub: sub, via: 'youtube' }; } catch (e1) {}
+      /* v807h ⑦ — talk.html 엔 노래방 무대(#rkyo)와 유튜브 모니터 브리지(window.rkYtOpen · rkYt622)가 없다
+         (index.html 전용 무거운 묶음 의존 → 이식 불안정) → 헷갈리는 유튜브 검색 폴백 대신
+         명확한 «노래방 무대 오픈 준비 중» 안내 + 닫기로 깔끔하게 정리 */
+      openQuickSheet('karaoke', '레키 노래방');
+      try { window.__talkBundleOpened = { key: key, sub: sub, via: 'notice' }; } catch (e1) {}
       return;
     }
     if (key === 'tv') {
@@ -10608,6 +11053,7 @@
     }
   }
   function openTalkBundle(key, sub) {
+    if (key === 'karaoke') { try { window.__talkBundleLast = { key: key, sub: sub || '' }; } catch (e0k) {} try { talkBundleOpenNow(key, sub || ''); } catch (e1k) {} return true; }
     var p = talkBundleLoadPromise(key);
     try { window.__talkBundleLast = { key: key, sub: sub || '' }; } catch (e0) {}
     p.then(function () { try { talkBundleOpenNow(key, sub || ''); } catch (e1) { try { console.log('[talk] bundle open err ' + e1.message); } catch (e2) {} } });
@@ -10797,6 +11243,8 @@
     getPfFavs: function () { return pfFavs.slice(); }, favGridHtml: favGridHtml,
     matchBgFxCmd: matchBgFxCmd, applyBgFxCmd: applyBgFxCmd, bgFx: bgFx, bgFxRender: bgFxRender, bgFxSeason: bgFxSeason, bgFxIsXmas: bgFxIsXmas,
     matchMultiCmd: matchMultiCmd, applyMultiCmd: applyMultiCmd, openMulti: openMulti, multiReplyText: multiReplyText,
+    matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
+    matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,
     matchNationwideCmd: matchNationwideCmd, openNationwideMap: openNationwideMap, drawNationwideMap: drawNationwideMap,
     matchVolumeCmd: matchVolumeCmd, applyVolumeCmd: applyVolumeCmd, VOL_STEPS: VOL_STEPS, volumeStepDown: volumeStepDown, volumeStepUp: volumeStepUp,
@@ -10823,6 +11271,10 @@
     dsSummaryLines: dsSummaryLines, matchDocSetCmd: matchDocSetCmd, applyDocSetCmd: applyDocSetCmd, dsFileBase: dsFileBase, dsInvoiceDry: dsInvoiceDry, dsFooterCheck: dsFooterCheck,
     /* v807f — 뒤로가기 · 큰 서명 패드 모달 · 미리보기 핀치 줌 · 홈 컴팩트 바 */
     dsBack: dsBack, dsOpenSigModal: dsOpenSigModal, dsCloseSigModal: dsCloseSigModal, dsSigModalIsOpen: dsSigModalIsOpen,
+    /* v807h — 작성 화면 전면 개방(100% 가로 폭 · 14~16px 입력·서명 · 핀치 줌 100~400% · 더블탭) */
+    dsOpenFull: dsOpenFull, dsCloseFull: dsCloseFull, dsFullIsOpen: dsFullIsOpen, dsFullZoomReset: dsFullZoomReset, dsFullZoomAt: dsFullZoomAt,
+    dsFullZoomUi: dsFullZoomUi, dsFitLaw3: dsFitLaw3, dsLawLines: dsLawLines, dsRenderSums: dsRenderSums,
+    dsFullZoomState: function () { var z = dsf.zoom; return { scale: z.scale, tx: z.tx, ty: z.ty, pinch: !!z.pinch, drag: !!z.drag }; },
     dsSigPadClear: dsSigPadClear, dsSigPadDone: dsSigPadDone, dsUpdateSignUI: dsUpdateSignUI, dsClearSign: dsClearSign,
     dsPrevZoomReset: dsPrevZoomReset, dsPrevZoomAt: dsPrevZoomAt, dsPrevZoomUi: dsPrevZoomUi, dsPrevZoomState: function () { return { scale: pvz.scale, tx: pvz.tx, ty: pvz.ty, pinch: !!pvz.pinch, drag: !!pvz.drag }; },
     updateHomeMini: updateHomeMini,
@@ -10857,6 +11309,7 @@
     dsInvWeight: dsInvWeight, dsInvExtrasDetail: dsInvExtrasDetail, dsInvOpt: dsInvOpt,
     matchFaultReply: matchFaultReply, openFaultCam: openFaultCam, FAULT_CAM_SAFETY: FAULT_CAM_SAFETY, FAULT_CAM_GUIDE: FAULT_CAM_GUIDE,
     /* v807g — 레키와 일상대화 무대 · 양방 대화 막힘 유도 · 문서 스캔 모니터 안 가둠 */
+    isOwnerAdmin: isOwnerAdmin, mainAppBlockedNotice: mainAppBlockedNotice,
     syncDaily: syncDaily, dailyMotion: dailyMotion,
     voiceFallback: voiceFallback, vfbHide: vfbHide, VOICE_FALLBACK_TXT: VOICE_FALLBACK_TXT, VOICE_STALL_MS: VOICE_STALL_MS,
     QUICK_SOON_TXT: QUICK_SOON_TXT, openDocScanView: openDocScanView, closeDocScan: closeDocScan, docscanIsOpen: docscanIsOpen

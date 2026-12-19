@@ -2814,3 +2814,94 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 
 /* v807g ③ — 빠른 안내 시트: 오픈 준비 중 안내 한 줄 */
 .tr-qd-soon{margin:6px 0 0;padding:7px 9px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;font-size:11px;font-weight:900;letter-spacing:-.2px;line-height:1.4;word-break:keep-all}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v807h — 3장 서류 세트 슬림 레이아웃(상단 빈 여백 제거·탭 34px·하단 버튼 슬림)
+            + 작성 화면 전면 개방(100% 가로 폭 · 14~16px 큰 글씨 입력·서명 · 핀치 줌 100~400% · 더블탭)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 상단 빈 흰 여백 제거 — 서류 세트 화면에서는 3칸 포개기 탭 줄(숨김 상태 33px)을 접어 문서 영역 확보 */
+.tr-root[data-view="docset"] .tr-pilltabs{display:none!important}
+
+/* ② 상단 [← 총 N원 | N/3 | ✕] + 3탭 슬림(탭 34px · 라운드 10) */
+.ds-topbar{gap:3px;padding:3px 7px 4px}
+.ds-toprow{min-height:30px;gap:4px}
+.ds-back,.ds-close{width:30px;height:30px;border-radius:9px}
+.ds-back{font-size:15px}
+.ds-close{font-size:12px}
+.ds-total b{font-size:14px}
+.ds-tabrow{gap:4px}
+.ds-tabs{border-width:1px;border-radius:10px}
+.ds-tab{height:34px;font-size:12.5px;padding:0 4px;letter-spacing:-.3px}
+.ds-pgedge{width:26px;border-radius:8px;font-size:17px}
+.ds-vehbar{padding:3px 7px}
+.ds-platebtn{height:30px;font-size:10px;padding:0 7px}
+.ds-vf{height:30px}
+.ds-vf input{font-size:11px}
+/* ③ 하단 [미리보기][저장][공유·보내기] 슬림 */
+.ds-bottom{padding:4px 7px}
+.ds-act{height:34px;border-radius:10px;gap:0;padding:0 3px}
+.ds-act b{font-size:11px;line-height:1.15}
+.ds-act span{font-size:8px;line-height:1.15}
+/* 문서 가용 폭 확대: 오른쪽 26px 빈 여백 제거 → 100% 가로 폭에 가깝게 */
+.ds-scroll{padding:5px 7px 8px}
+
+/* ④ 작성 화면(동의서·계산서): 핵심 요약 카드 + 검정 반투명 [⤢ 크게 열어 보기] */
+.ds-sumcard{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;margin:0 0 5px;padding:5px 8px;border-radius:11px;border:1px solid #c9e4f8;background:linear-gradient(120deg,#f6fbff 0%,#e7f4ff 100%);font-size:10.5px;font-weight:800;color:#2e6285;line-height:1.25}
+.ds-sumcard b{font-weight:900;color:#0b4a78;font-variant-numeric:tabular-nums}
+.ds-sumcard .ds-sumttl{font-size:9.5px;font-weight:900;color:#0b5a8c;background:#fff;border:1px solid #bfe1f7;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ds-sumcard .ds-openbig{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.36);background:rgba(8,18,32,.66);color:#fff;font-family:inherit;font-size:11px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 3px 10px rgba(4,16,32,.30);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+.ds-sumcard .ds-openbig:active{transform:scale(.96);background:rgba(8,18,32,.80)}
+
+/* ⑤ 작성 화면 전면 개방 — 100% 가로 폭 · 14~16px 큰 글씨 입력·서명 · 핀치 줌 100~400% · 더블탭 */
+.tr-root.ds-full[data-view="docset"] .tr-app{height:100%!important;max-height:none!important}
+.tr-root.ds-full .tr-grabber,.tr-root.ds-full .tr-chat,.tr-root.ds-full .tr-marquee{display:none!important}
+.ds-full{position:absolute;inset:0;z-index:44;display:flex;flex-direction:column;background:#eef8ff}
+.ds-full[hidden]{display:none}
+.ds-full-hd{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 8px;background:linear-gradient(120deg,#0b3f6e,#0e63a8);color:#fff}
+.ds-full-hd b{flex:0 0 auto;font-size:12.5px;font-weight:900;white-space:nowrap}
+.ds-full-hd span{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;color:#bfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-full-hd button{flex:0 0 auto;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-family:inherit;font-weight:900}
+.ds-full-x{width:30px;border-radius:50%!important;font-size:13px}
+.ds-full-zoom{width:auto;padding:0 10px;font-size:11px;font-variant-numeric:tabular-nums}
+.ds-full-zoom.is-zoom{background:#e4f4ff;color:#0b4a78;border-color:#bfe1f7}
+.ds-full-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px;-webkit-overflow-scrolling:touch;position:relative}
+.ds-full-body.is-zoomed{overflow:hidden;touch-action:none}
+.ds-full-body.is-pinching{touch-action:none}
+.ds-full-slot{width:100%;transform-origin:0 0;will-change:transform}
+#dsFullSlot .ds-paper{width:100%;max-width:none;border-radius:12px;overflow:visible}
+#dsFullSlot .ds-paper .ds-ci,#dsFullSlot .ds-paper .ds-ctotal{font-size:15px!important;line-height:1.35}
+/* 전면 개방: 계산서 표 글씨도 한 단계 크게(같은 100% 가로 폭 안 · 칸 너비 기준 em 비율 유지) */
+#dsFullSlot .ds-paper .ds-ioff{font-size:.76em}
+#dsFullSlot .ds-paper .ds-iob,#dsFullSlot .ds-paper .ds-iob-truck{font-size:.72em}
+#dsFullSlot .ds-paper .ds-cfee{font-size:14.5px!important;line-height:1.45}
+#dsFullSlot .ds-paper .ds-sigph{font-size:.85em}
+#dsFullSlot .ds-paper .ds-signwrap{height:7em}
+@media (max-width:380px){
+  .ds-tab{font-size:11.5px;height:34px}
+  .ds-act b{font-size:10.5px}
+  .ds-act span{font-size:7.5px}
+  .ds-sumcard{font-size:10px}
+  .ds-sumcard .ds-openbig{font-size:10.5px;padding:0 9px}
+}
+
+/* ══ v807h (steering) — 경로 지도 · 전국 관제: 지도 모니터 안쪽 하단 투명 유리 슬림 가로 탭 한 줄 ══
+   [도로 CCTV] · [전국 관제] · [📍 위도, 경도] (지도 밖 두꺼운 녹색·빨간 버튼 줄 제거 → 지도 +~50px 넓어짐 · 좌표 겹침 0) */
+.tr-route-links{display:contents}                     /* 옛 아래 버튼 줄 흐름 제거(v807h): 바 안 flex 칩으로 합류 */
+.tr-route-bar{position:absolute;left:16px;right:16px;bottom:12px;z-index:7;display:flex;align-items:center;gap:4px;height:28px;pointer-events:none}
+.tr-route-bar > *{pointer-events:auto}
+.tr-rb-chip,.tr-route-bar .tr-route-links a{flex:1 1 auto;min-width:0;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.30);background:rgba(15,23,42,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#fff;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.3px;line-height:1;white-space:nowrap;text-decoration:none;box-shadow:0 3px 10px rgba(2,16,32,.28);overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box}
+.tr-rb-chip:active,.tr-route-bar .tr-route-links a:active{transform:scale(.97);background:rgba(15,23,42,.76)}
+.tr-rb-chip.on{background:rgba(14,165,233,.84);border-color:rgba(255,255,255,.55)}
+.tr-rb-coord{flex:1.35 1 auto;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.tr-rb-coord::before{content:"📍";font-size:9px;line-height:1}
+/* 위 투명 탭 줄과 겹침 0: 위치 배너·토스트·저작권 표시를 바 위로 올림 */
+.tr-view-route .tr-route-loc{bottom:48px}
+.tr-view-route .tr-route-toast{bottom:50px}
+.tr-route-map .tr-map-attr{bottom:38px}
+@media (max-width:380px){
+  .tr-route-bar{left:14px;right:14px;gap:3px}
+  .tr-rb-chip,.tr-route-bar .tr-route-links a{font-size:9.2px;padding:4px 6px}
+}
+/* v807h — 손잡이를 위로 끝까지 밀어 올리면 미니 바(112px)로 접힘: 접힘 순간 즉시 미니 프레임 */
+.tr-root.tr-mini .tr-grabber{background:linear-gradient(180deg,rgba(236,248,255,.35),rgba(255,255,255,.2))}

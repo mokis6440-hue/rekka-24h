@@ -36,6 +36,8 @@
   if (/[?&]twa=1(?:&|$)/i.test(qs)) qNames.push('twa');
   if (qNames.length) {
     saveOk();
+    /* v807h — ?dev=4984/?ok=4984 로 들어온 사장님 인증 표시(주소창 토큰은 지워지므로 세션에 남긴다) — talk.html «본 앱 열기» 관리자 가드용 */
+    if (/[?&](?:dev|ok)=4984(?:&|$)/.test(qs)) { try { window.__rkOwnerDev = true; sessionStorage.setItem('rk_owner_dev_v1', '1'); } catch (e0d) {} }
     try {
       var u = new URL(location.href);
       for (var qi = 0; qi < qNames.length; qi++) u.searchParams.delete(qNames[qi]);
@@ -235,6 +237,7 @@
       var v = String(input.value || '').replace(/[^0-9]/g, '');
       if (v === PIN) {
         saveOk();
+        try { window.__rkOwnerDev = true; sessionStorage.setItem('rk_owner_dev_v1', '1'); } catch (e0p) {}
         window.__rkPrelaunchOk = true;
         try { if (root) root.setAttribute('data-rk-prelaunch', 'ok'); } catch (e) {}
         try { pre.classList.add('rkpre-out'); } catch (e) {}

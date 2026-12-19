@@ -108,7 +108,8 @@
     var d = shell();
     d.hidden = false;
     try { document.body.classList.add('rkd-open'); } catch (e) {}
-    $('rkscan-ttl').textContent = '만능카메라 — 사업자등록증·자동차등록증·손글씨·종이문서 자동입력';
+    /* v807h — 헤더 제목 1줄 잘림 수정: 긴 제목 대신 간결한 «만능카메라» (부제 #rkscan-sub 가 설명) */
+    $('rkscan-ttl').textContent = '만능카메라';
     var bd = $('rkscan-body'); if (bd) bd.scrollTop = 0;
     state('[' + KIND_NAME[S.kind] + ']에 넣을 사진을 찍거나 골라 주세요 — 사업자등록증·자동차등록증·손글씨·종이문서 모두 됩니다.');
     return true;
