@@ -2282,7 +2282,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 
 /* ④ 만능 카메라 판독 결과 [📷 한 장 더 찍기] 버튼 · 절전 자동 종료 토스트 */
 .tr-cam-again{
-  display:inline-flex;align-items:center;gap:4px;margin-top:7px;height:30px;padding:0 11px;border-radius:999px;
+  display:flex;width:max-content;max-width:100%;align-items:center;gap:4px;margin-top:8px;clear:both;height:30px;padding:0 11px;border-radius:999px;
   border:1.5px solid #7dd3fc;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);color:#0369a1;
   font-size:11px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 2px 8px rgba(26,105,170,.12);
 }

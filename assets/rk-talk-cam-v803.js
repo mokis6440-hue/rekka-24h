@@ -63,7 +63,9 @@
     locName: '', tsTimer: 0, toastTimer: 0, fallbackOnce: 0,
     geo: null, hudTimer: 0, pipCycle: 0, pipSettle: 0, pipIdx: 0, hudState: 'idle',
     /* v807 — 판독 후 자동 OFF(발열·배터리 0) · 60초 무동작 자동 절전 종료 */
-    idleLimit: 60000, idleTimer: 0, streamOff: false
+    idleLimit: 60000, idleTimer: 0, streamOff: false,
+    /* v807b — 사진 하단 반투명 라벨(캔버스 합성 · 원본 훼손 없음) */
+    labelRes: null, labelText: '', labelMed: false, labelMode: 'label', labelCanvas: null, labelShot: ''
   };
 
   /* ── 타임마크(날짜·시각·위치 요약) ────────────────────────────────────── */
@@ -405,12 +407,12 @@
   }
   function reshoot() {
     try { ctCam.classList.remove('is-sleep'); } catch (e0) {}
+    try { window.__talkCamReshoots = (window.__talkCamReshoots || 0) + 1; } catch (e9) {}
     if (!S.open) { var ok = open(); armIdle(); return ok; }
     S.streamOff = false;
     toFull(true);
     if (!S.stream) startCamera();
     armIdle();
-    try { window.__talkCamReshoots = (window.__talkCamReshoots || 0) + 1; } catch (e1) {}
     return true;
   }
 
@@ -451,6 +453,11 @@
     ctCam.style.setProperty('--ct-pip-t', Math.round(r.top) + 'px');
     ctCam.style.setProperty('--ct-pip-w', w + 'px');
     ctCam.style.setProperty('--ct-pip-h', Math.round(r.height) + 'px');
+    /* v807b — 미니 바(160×90)처럼 작은 PiP 이면 오버레이 버튼·배지를 컴팩트 모드로 */
+    try {
+      if (w <= 240 || Math.round(r.height) <= 140) ctCam.setAttribute('data-compact', '1');
+      else ctCam.removeAttribute('data-compact');
+    } catch (eCp) {}
   }
   function watchPipBox() {
     try {
@@ -471,6 +478,7 @@
     S.mode = m;
     if (m === 'pip') hideToast();
     ctCam.setAttribute('data-mode', m);
+    if (m === 'full') { try { ctCam.removeAttribute('data-compact'); } catch (eCmp) {} }
     var r = $('talkRoot');
     if (r) {
       if (m === 'full') { r.classList.add('ct-cam-full'); r.classList.remove('ct-cam-pip'); }
@@ -513,6 +521,8 @@
     var t = talk();
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
+    S.labelShot = ''; S.labelText = ''; S.labelMed = false; S.labelMode = 'label'; S.labelCanvas = null; S.labelRes = null;
+    S.photoRow = null; S.photoMedia = null;
     S.torchOn = false; S.torch = null;
     S.flashMode = 'auto'; S.autoDark = 0; S.autoBright = 0; S.autoNoteShown = false; S.lumTimer = 0;
     S.cont = false; S.contSR = null; stopCamCont(true);
@@ -624,14 +634,48 @@
     S.shotData = dataUrl; S.shotAt = Date.now();
     if (shotImg) { shotImg.src = dataUrl; shotImg.hidden = false; }
     ctCam.setAttribute('data-shot', '1');
-    /* 촬영 직후 → 자동으로 위쪽 메인 모니터 규격(PiP) + 아래 톡방·입력바 복귀 */
-    setMode('pip');
-    /* v803fix — 촬영 직후에는 상단 모니터를 표준 규격으로 펼쳐 카메라 화면을 꽉 차게 보여 준다 */
-    try { var tc = talk(); if (tc && tc.ensureViewExpanded) tc.ensureViewExpanded('cam-shot'); } catch (eTc) {}
-    updatePipBadge('analyzing');
-    analyzeShot(dataUrl);
-    armIdle();
+    /* v807b 1안 — 안정된 일반 촬영이면 상단 PiP 오버레이를 자동으로 닫고(위 화면은 원래 보던 화면 유지),
+       판독·스캔 HUD·반투명 라벨은 아래 채팅창 파란 사진 말풍선 위에서 진행한다.
+       단, [계속 말로]로 카메라 스트림이 살아 있는 실시간 감시 중일 때만 기존 카메라 PiP 를 쓴다. */
+    var keepCam = !!S.cont;
+    if (keepCam) {
+      setMode('pip');
+      try { var tc = talk(); if (tc && tc.ensureViewExpanded) tc.ensureViewExpanded('cam-shot'); } catch (eTc) {}
+      updatePipBadge('analyzing');
+      armIdle();
+    } else {
+      try { closeAfterShotDetached(); } catch (eCl) {}
+    }
+    analyzeShot(dataUrl, keepCam);
     return true;
+  }
+  /* v807b 1안 — 촬영 직후 상단 PiP 오버레이만 조용히 닫는다(판독 진행 중인 채팅 분석은 취소하지 않는다) */
+  function closeAfterShotDetached() {
+    S.sess++;
+    S.open = false; S.mode = null;
+    try {
+      if (S.torchOn && S.track && S.track.applyConstraints) { try { S.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e0) {} }
+    } catch (e1) {}
+    try { stopStream(S.stream); } catch (e2) {}
+    S.stream = null; S.track = null;
+    try { video.pause(); } catch (e3) {}
+    try { video.srcObject = null; } catch (e4) {}
+    try { ctCam.hidden = true; } catch (e5) {}
+    try { ctCam.classList.remove('is-live', 'is-err'); ctCam.setAttribute('data-mode', 'full'); ctCam.setAttribute('data-shot', '0'); } catch (e6) {}
+    try { if (shotImg) { shotImg.hidden = true; shotImg.removeAttribute('src'); } } catch (e7) {}
+    try { if (loadBox) loadBox.classList.remove('is-err'); if (albumBtn) albumBtn.hidden = true; } catch (e8) {}
+    S.torchOn = false; S.torch = null;
+    try { stopAutoFlashLoop(); } catch (e9) {}
+    S.autoDark = 0; S.autoBright = 0;
+    try { clearInterval(S.tsTimer); S.tsTimer = 0; clearTimeout(S.idleTimer); S.idleTimer = 0; } catch (e10) {}
+    S.streamOff = false;
+    try { ctCam.classList.remove('is-sleep'); } catch (e11) {}
+    try { hudStop(); pipScanStop(); setHudState('idle'); hideToast(); } catch (e12) {}
+    try { var r = $('talkRoot'); if (r) r.classList.remove('ct-cam-full', 'ct-cam-pip'); } catch (e13) {}
+    try { window.__talkCamDetached = (window.__talkCamDetached || 0) + 1; } catch (e14) {}
+    try { window.__talkCamLastShotDetached = true; } catch (e15) {}
+    var t = talk();
+    if (t) { try { t.noteActivity && t.noteActivity(); t.updateAuto && t.updateAuto(); } catch (e16) {} try { t.syncHistory && t.syncHistory(); } catch (e17) {} }
   }
 
   /* ── 자동 판독(/api/vision) → talk 톡방 말풍선 ─────────────────────────── */
@@ -704,15 +748,303 @@
     }
     if (out.length <= 1) {
       var fb = one(res.summary || res.notes || res.description || '', 400);
-      return fb ? ((out[0] ? out[0] + '\n' : '') + '요약: ' + fb) : '';
+      out = [fb ? ((out[0] ? out[0] + '\n' : '') + '요약: ' + fb) : ''];
+    }
+    /* v807b — 일상 사진(거실·TV·음식·꽃·약·서류 등)이나 불확실한 결과에는 📚 부품 도감 줄을 붙이지 않는다(구버전 응답 방어) */
+    if (!camPartsAllowed(res)) {
+      out = out.map(function (x) { return String(x).replace(/📚\s*부품\s*도감:[^\n]*/g, '').replace(/\n{2,}/g, '\n').trim(); }).filter(Boolean);
     }
     return out.join('\n');
+  }
+  /* ── v807b — 📚 부품 도감 오매칭 가드(worker 와 같은 기준 · 클라이언트 방어) ── */
+  var CAM_DAILY_RE = /(거실|침실|주방|화장실|베란다|가구|서랍|옷장|장롱|침대|소파|식탁|의자|카펫|러그|매트|커튼|블라인드|텔레비전|TV|티비|모니터|시계|벽시계|탁상시계|조명|전등|스탠드|화분|식물|꽃|음식|반찬|과일|야채|커피|컵|머그|접시|그릇|냄비|프라이팬|상자|바구니|인형|액자|책|노트|문서|영수증|약|알약|의약품|영양제|건강식품|화장품|로션|샴푸|수건|옷|신발|가방|장난감)/;
+  var CAM_PART_RE = /(스타터|시동모터|발전기|알터네이터|제네레다|챔버|브레이크|패드|라이닝|캘리퍼|드럼|프로펠러|액슬|샤프트|디퍼렌셜|데후|판스프링|리프\s*스프링|에어호스|커플러|에어\s*드라이어|에어컴프|휠|타이어|허브|베어링|램프|헤드램프|라이트|범퍼|그릴|휀더|펜더|본네트|후드|라디에이터|라지에타|인터쿨러|워터펌프|오일펌프|오일팬|클러치|미션|변속기|엔진|실린더|가스켓|피스톤|터보|인젝터|DPF|요소수|머플러|마후라|쇼바|쇼크업소버|스트럿|스프링|조향|핸들|기어|PTO|리타더|킹핀|클램프|브래킷|마운트|센서|밸브|솔레노이드|릴레이|휴즈|하네스|커넥터|배터리|밧데리|점화\s*플러그|점화\s*코일|크레인|붐|윈치|후크|와이어로프|아웃트리거|플랫폼|베드|경사판|리프트\s*게이트|윙\s*바디|윙바디|프레임|차대|부품)/i;
+  function camPartsAllowed(res) {
+    if (!res) return false;
+    if (res.unclearReason) return false;
+    var cat = String(res.category || '').toLowerCase();
+    var nm = String(res.name || '') + ' ' + String(res.kind || '');
+    if (/확인\s*어려움/.test(nm)) return false;
+    if (cat === 'vehicle') return true;
+    if (cat === 'document' || cat === 'building' || cat === 'card') return false;
+    var all = [nm, res.summary || '', (res.features || []).join(' '), (res.clues || []).join(' '), (res.damaged_parts || []).join(' ')].join(' ');
+    if (CAM_DAILY_RE.test(nm)) return false;
+    if (CAM_DAILY_RE.test(all) && !/(부품|파편|파손|자동차|차량)/.test(nm)) return false;
+    return CAM_PART_RE.test(all) && /(부품|파편|파손|자동차|차량|정비|교체)/.test(all);
+  }
+  /* ── v807b — 사진 하단 반투명 라벨(캔버스 합성 · 원본 훼손 없음) ── */
+  var CAM_LABEL_FOOT = 'AI 참고용 · 최종 확인 필요';
+  var CAM_LABEL_MED = '복용 전 약사·의사 확인';
+  function camMedCheck(res) {
+    if (!res) return false;
+    var cat = String(res.category || '').toLowerCase();
+    if (cat && cat !== 'general') return false;
+    var blob = [res.name, res.kind, res.summary, res.notes,
+      Array.isArray(res.care) ? res.care.join(' ') : (res.care || ''),
+      Array.isArray(res.features) ? res.features.join(' ') : ''].join(' ');
+    if (/(의약품|처방약|일반의약품|알약|정제|캡슐|연고|시럽|안약|점안액|파스|약\s*봉투|약봉투|약병|약통|영양제|건강식품|건강기능식품|비타민|유산균|프로바이오틱스|오메가|홍삼|콜라겐|루테인|마그네슘|아연|철분|단백질\s*보충제|보충제|어린이\s*약|감기약|진통제|소염제|항생제|소화제|제산제|혈압약|당뇨약)/.test(blob)) return true;
+    if (/^(약|의약품|영양제|건강식품)$/.test(String(res.kind || '').trim())) return true;
+    if (/(타이레놀|아스피린|이부프로펜|아세트아미노펜|판콜|판피린|지르텍|알레그라|비타민[CDB]?|유산균|홍삼정)/.test(String(res.name || ''))) return true;
+    if (/(복용\s*전.*(약사|의사)|약사.*의사.*확인)/.test(blob)) return true;
+    return false;
+  }
+  function camLabelAuto(res) {
+    if (!res) return { text: '사진 판독 결과', med: false };
+    var med = camMedCheck(res);
+    var cat = String(res.category || '').toLowerCase();
+    /* v807b — 일상 사진이면 요약에 섞여 온 📚 부품 도감 줄을 라벨에도 넣지 않는다 */
+    var sumClean = String(res.summary || '');
+    if (!camPartsAllowed(res)) sumClean = sumClean.replace(/📚\s*부품\s*도감:[^\n]*/g, '').replace(/\s+/g, ' ').trim();
+    var resS = {}; for (var k in res) { try { resS[k] = res[k]; } catch (e0) {} } resS.summary = sumClean;
+    res = resS;
+    var l1 = '', l2 = '';
+    if (cat === 'document' || res.docTitle || res.docAmount) {
+      l1 = [res.docTitle && one(res.docTitle, 28), res.docAmount && one(res.docAmount, 20)].filter(Boolean).join(' · ') || '문서';
+      l2 = one(res.summary || '', 50);
+    } else if (cat === 'building' || res.signText || res.businessName) {
+      l1 = [res.businessName, res.businessKind].filter(Boolean).join(' · ') || one(res.signText || '', 30) || '간판·건물';
+      l2 = [res.phone ? '☎ ' + one(res.phone, 20) : '', one(res.summary || '', 40)].filter(Boolean).join(' · ');
+    } else if (cat === 'card' || res.cardName || res.cardCompany) {
+      l1 = [res.cardName, res.cardCompany].filter(Boolean).join(' · ') || '명함';
+      l2 = [res.cardPhone || res.phone || '', one(res.cardTitle || '', 20)].filter(Boolean).join(' · ');
+    } else if (cat === 'vehicle' || Number(res.tier) > 0 || res.carType || res.plateNumber || res.towedVehicle || res.workType) {
+      l1 = [res.carType || one(res.towedVehicle || '', 22), res.plateNumber].filter(Boolean).join(' · ') || '현장 차량';
+      l2 = [res.workType, one(res.summary || res.workDetail || '', 42)].filter(Boolean).join(' · ');
+    } else {
+      l1 = [res.name || res.kind, (res.name && res.kind) ? res.kind : ''].filter(Boolean).join(' · ') || '사진 판독 결과';
+      l2 = one(res.summary || res.notes || '', 50);
+    }
+    l1 = one(l1, 58); l2 = one(l2, 66);
+    var lines = [];
+    if (l1) lines.push(l1);
+    if (l2 && l2 !== l1) lines.push(l2);
+    return { text: lines.join('\n'), med: med };
+  }
+  function camLabelWrap(ctx, text, maxW) {
+    var out = [];
+    String(text || '').split('\n').forEach(function (raw) {
+      var ln = String(raw || '').replace(/\s+/g, ' ').trim();
+      if (!ln) return;
+      var cur = '';
+      for (var i = 0; i < ln.length; i++) {
+        var ch = ln.charAt(i);
+        if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; }
+        else cur += ch;
+      }
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+  function camLabelRender(cv, dataUrl, text, med, showLabel, cb) {
+    if (!cv || !dataUrl) { if (cb) cb(null); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var W = img.naturalWidth || img.width || 1280, H = img.naturalHeight || img.height || 720;
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, W, H);
+        var info = { w: W, h: H, labeled: !!showLabel, text: String(text || ''), med: !!med, footer: CAM_LABEL_FOOT, warning: med ? CAM_LABEL_MED : '', lines: [] };
+        if (showLabel) {
+          var fs = Math.max(15, Math.round(W * 0.031));
+          var fs2 = Math.max(11, Math.round(W * 0.021));
+          var pad = Math.round(W * 0.028);
+          var maxW = W - pad * 2 - 4;
+          ctx.font = '800 ' + fs + 'px Pretendard, "Noto Sans KR", sans-serif';
+          var lines = camLabelWrap(ctx, text, maxW);
+          if (lines.length > 3) lines = lines.slice(0, 3);
+          info.lines = lines;
+          var lineH = Math.round(fs * 1.32);
+          var warnH = med ? Math.round(fs2 * 1.5) + 6 : 0;
+          var footH = Math.round(fs2 * 1.45);
+          var bandH = Math.min(Math.round(H * 0.48), pad + lines.length * lineH + warnH + footH + Math.round(pad * 0.5));
+          var g = ctx.createLinearGradient(0, H - bandH, 0, H);
+          g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(0.45, 'rgba(0,0,0,.84)'); g.addColorStop(1, 'rgba(0,0,0,.91)');
+          ctx.fillStyle = g; ctx.fillRect(0, H - bandH, W, bandH);
+          ctx.textBaseline = 'alphabetic';
+          ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 4;
+          ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + fs + 'px Pretendard, "Noto Sans KR", sans-serif';
+          var y = H - bandH + pad + fs;
+          for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], pad, y + i * lineH);
+          y += lines.length * lineH;
+          if (med) {
+            ctx.fillStyle = '#fde68a'; ctx.font = '900 ' + fs2 + 'px Pretendard, "Noto Sans KR", sans-serif';
+            ctx.fillText('⚠ ' + CAM_LABEL_MED, pad, y + 4);
+            y += warnH;
+          }
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = '700 ' + fs2 + 'px Pretendard, "Noto Sans KR", sans-serif';
+          ctx.fillText(CAM_LABEL_FOOT, pad, H - Math.round(pad * 0.62));
+          info.bandH = bandH; info.bandTop = H - bandH;
+        }
+        try { window.__talkCamLabelInfo = info; } catch (e0) {}
+        if (cb) cb(cv);
+      } catch (e) { if (cb) cb(null); }
+    };
+    img.onerror = function () { if (cb) cb(null); };
+    img.src = dataUrl;
+  }
+  function camLabelCardEl() { return document.querySelector('#bubbles .tr-cam-labelcard'); }
+  function camLabelRedraw() {
+    var cv = (S.labelCanvas && document.body.contains(S.labelCanvas)) ? S.labelCanvas : document.querySelector('#bubbles .tr-cam-labelcv');
+    if (!cv || !S.labelShot) return;
+    S.labelCanvas = cv;
+    camLabelRender(cv, S.labelShot, S.labelText, S.labelMed, S.labelMode !== 'orig');
+  }
+  function camLabelSetMode(mode) {
+    S.labelMode = (mode === 'orig') ? 'orig' : 'label';
+    var card = camLabelCardEl(); if (!card) return S.labelMode;
+    Array.prototype.forEach.call(card.querySelectorAll('[data-cam-labelmode]'), function (b) {
+      var on = b.getAttribute('data-cam-labelmode') === S.labelMode;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    try { card.setAttribute('data-mode', S.labelMode); } catch (e) {}
+    camLabelRedraw();
+    try { window.__talkCamLabelMode = S.labelMode; } catch (e1) {}
+    return S.labelMode;
+  }
+  function camLabelSetText(txt) {
+    S.labelText = String(txt == null ? '' : txt).replace(/\r/g, '').slice(0, 240);
+    var inp = document.querySelector('#bubbles .tr-cam-labelin');
+    if (inp && inp.value !== S.labelText) inp.value = S.labelText;
+    camLabelRedraw();
+    try { window.__talkCamLabelText = S.labelText; } catch (e1) {}
+    return S.labelText;
+  }
+  function camLabelDataUrl() {
+    var cv = S.labelCanvas || document.querySelector('#bubbles .tr-cam-labelcv');
+    if (!cv) return '';
+    try { return cv.toDataURL('image/jpeg', 0.92); } catch (e) { return ''; }
+  }
+  function camLabelFileName() {
+    var d = new Date(), y = d.getFullYear(), m = pad2(d.getMonth() + 1), dd = pad2(d.getDate());
+    return '렉카연대_현장사진_' + y + m + dd + '.jpg';
+  }
+  function camLabelSave() {
+    var url = camLabelDataUrl(); if (!url) return null;
+    var name = camLabelFileName();
+    var a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
+    a.style.display = 'none'; document.body.appendChild(a); a.click();
+    setTimeout(function () { try { a.parentNode.removeChild(a); } catch (e0) {} }, 600);
+    var r = { fmt: S.labelMode === 'orig' ? 'orig' : 'label', name: name, mode: S.labelMode, text: S.labelText, med: S.labelMed, len: url.length };
+    try { window.__talkCamLabelLast = r; } catch (e1) {}
+    showToast(S.labelMode === 'orig' ? '원본 사진을 저장했어요' : '라벨 포함 사진을 저장했어요');
+    return r;
+  }
+  async function camLabelShare() {
+    var url = camLabelDataUrl(); if (!url) return null;
+    var name = camLabelFileName();
+    try {
+      var blob = await (await fetch(url)).blob();
+      var file = new File([blob], name, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: '렉카연대 24시 현장 사진', text: CAM_LABEL_FOOT });
+        var rs = { fmt: 'share', name: name, mode: S.labelMode, text: S.labelText, med: S.labelMed };
+        try { window.__talkCamLabelLast = rs; } catch (e1) {}
+        return rs;
+      }
+    } catch (e0) { if (e0 && e0.name === 'AbortError') return { fmt: 'share-cancel' }; }
+    return camLabelSave();
+  }
+  /* ── v807b 1안 — 채팅창 파란 사진 말풍선 위 레이더 스캔 HUD ── */
+  function attachPhotoHud(row) {
+    try {
+      var bub = row && row.querySelector ? row.querySelector('.tr-bub-photo') : null;
+      if (!bub) return false;
+      var img = bub.querySelector('.tr-bub-img'); if (!img) return false;
+      var media = bub.querySelector('.tr-photo-media');
+      if (!media) {
+        media = document.createElement('div'); media.className = 'tr-photo-media';
+        bub.insertBefore(media, img); media.appendChild(img);
+      }
+      Array.prototype.forEach.call(media.querySelectorAll('.tr-photo-hud, .tr-cam-labelcv'), function (e) { try { e.parentNode.removeChild(e); } catch (e0) {} });
+      media.classList.remove('is-labeled');
+      img.style.display = '';
+      var hud = document.createElement('div');
+      hud.className = 'tr-photo-hud'; hud.setAttribute('data-photo-hud', '1'); hud.setAttribute('aria-hidden', 'true');
+      hud.innerHTML = '<div class="tr-photo-scanline"></div><div class="tr-photo-scanbar"></div><div class="tr-photo-reticle"></div><span class="tr-photo-badge"><i></i>분석 중...</span>';
+      media.appendChild(hud);
+      S.photoRow = row; S.photoMedia = media;
+      try { window.__talkPhotoHud = { active: true, badge: '분석 중...', row: true }; } catch (e1) {}
+      var t = talk(); try { t && t.scrollBottom && t.scrollBottom(); } catch (e2) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  function removePhotoHud(row) {
+    try {
+      var r = row || S.photoRow;
+      var hud = null;
+      if (r && r.querySelector) hud = r.querySelector('.tr-photo-hud');
+      if (!hud) hud = document.querySelector('#bubbles .tr-photo-hud');
+      if (hud) {
+        hud.classList.add('is-done');
+        var h = hud;
+        setTimeout(function () { try { h.parentNode && h.parentNode.removeChild(h); } catch (e0) {} }, 340);
+      }
+      try { window.__talkPhotoHud = { active: false, done: true }; } catch (e1) {}
+    } catch (e) {}
+  }
+  function addCamLabelCard(shotData, res, rowOpt) {
+    var t = talk();
+    var row = rowOpt || S.photoRow || null;
+    var bub = row && row.querySelector ? row.querySelector('.tr-bub-photo') : null;
+    if (!bub) { var rows = document.querySelectorAll('#bubbles .tr-msg.user .tr-bub-photo'); bub = rows[rows.length - 1] || null; }
+    if (!bub) { var ab = document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub'); bub = ab[ab.length - 1] || null; }   /* 폴백: 결과 말풍선 */
+    if (!bub) return false;
+    var prev = bub.querySelector('.tr-cam-labelcard'); if (prev) { try { prev.parentNode.removeChild(prev); } catch (e0) {} }
+    var oldForce = document.querySelector('#bubbles > .tr-cam-labelforce'); if (oldForce) { try { oldForce.parentNode.removeChild(oldForce); } catch (e0b) {} }
+    var auto = camLabelAuto(res);
+    S.labelShot = shotData || S.shotData || '';
+    S.labelRes = res || null;
+    S.labelMed = !!auto.med;
+    S.labelText = auto.text;
+    S.labelMode = 'label';
+    if (!S.labelShot) return false;
+    /* 사진 위에 라벨 합성 캔버스(미리보기 = 사진 말풍선 그 자리) */
+    var img = bub.querySelector('.tr-bub-img');
+    var media = bub.querySelector('.tr-photo-media');
+    if (img && !media) {
+      media = document.createElement('div'); media.className = 'tr-photo-media';
+      bub.insertBefore(media, img); media.appendChild(img);
+    }
+    if (media) {
+      Array.prototype.forEach.call(media.querySelectorAll('.tr-photo-hud, .tr-cam-labelcv'), function (e) { try { e.parentNode.removeChild(e); } catch (e1) {} });
+      var cv = document.createElement('canvas');
+      cv.className = 'tr-cam-labelcv'; cv.setAttribute('data-cam-labelcv', '1'); cv.setAttribute('aria-label', '사진 라벨 미리보기');
+      media.appendChild(cv);
+      media.classList.add('is-labeled');
+      S.labelCanvas = cv; S.photoMedia = media; S.photoRow = row || S.photoRow;
+    }
+    var card = document.createElement('div');
+    card.className = 'tr-cam-labelcard'; card.setAttribute('data-cam-label', '1'); card.setAttribute('data-mode', 'label');
+    card.innerHTML = '<div class="tr-cam-labelhd"><b>사진 라벨</b><span>' + CAM_LABEL_FOOT + '</span></div>'
+      + '<div class="tr-cam-labeltog" role="group" aria-label="라벨 포함 또는 원본">'
+      + '<button type="button" data-cam-labelmode="label" class="on" aria-pressed="true">라벨 포함(기본)</button>'
+      + '<button type="button" data-cam-labelmode="orig" aria-pressed="false">원본</button></div>'
+      + '<textarea class="tr-cam-labelin" rows="2" maxlength="240" aria-label="라벨 문구 수정" placeholder="라벨 문구를 눌러 바로 고칠 수 있어요"></textarea>'
+      + (S.labelMed ? ('<div class="tr-cam-labelmed" data-cam-labelmed="1">⚠ ' + CAM_LABEL_MED + ' · 라벨에 자동 부착</div>') : '')
+      + '<div class="tr-cam-labelacts"><button type="button" data-cam-labelsave="1">저장</button><button type="button" data-cam-labelshare="1">공유</button></div>';
+    bub.appendChild(card);
+    var inp = card.querySelector('.tr-cam-labelin');
+    if (inp) inp.value = S.labelText;
+    if (S.labelCanvas) camLabelRender(S.labelCanvas, S.labelShot, S.labelText, S.labelMed, true);
+    if (inp) inp.addEventListener('input', function () { camLabelSetText(inp.value); });
+    card.addEventListener('click', function (e) {
+      var t2 = e.target; if (!t2 || !t2.closest) return;
+      var mb = t2.closest('[data-cam-labelmode]');
+      if (mb) { e.preventDefault(); camLabelSetMode(mb.getAttribute('data-cam-labelmode')); return; }
+      if (t2.closest('[data-cam-labelsave]')) { e.preventDefault(); camLabelSave(); return; }
+      if (t2.closest('[data-cam-labelshare]')) { e.preventDefault(); camLabelShare(); return; }
+    });
+    try { window.__talkCamLabelCard = { med: S.labelMed, auto: auto.text, mode: S.labelMode, text: S.labelText, where: 'photo' }; } catch (e2) {}
+    try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e3) {}
+    return true;
   }
   function finishAi(t, reply, ok) {
     try { if (t && t.state) { t.state.thinking = false; t.state.busy = false; } } catch (e) {}
     try { if (t && t.addBubble) { t.addBubble('ai', reply); if (t.state && t.state.history) t.state.history.push({ role: 'assistant', content: reply }); } } catch (e) {}
     updatePipBadge(ok ? 'done' : 'err');
-    if (ok) { try { sleepStream(); } catch (eSl3) {} }   /* v807 — 판독 완료 표시 시 카메라 스트림 즉시 자동 OFF */
+    if (ok) { try { if (S.open) sleepStream(); } catch (eSl3) {} }   /* v807 — 판독 완료 표시 시 카메라 스트림 즉시 자동 OFF(이미 닫힌 1안은 그대로) */
     try {
       if (t && t.speak) {
         t.speak(reply, { onDone: function () { try { t.finishTurn && t.finishTurn(); } catch (e) {} } });
@@ -720,34 +1052,42 @@
     } catch (e) { try { t && t.finishTurn && t.finishTurn(); } catch (e2) {} }
   }
   var REPLY_FAIL = '사진 판독 응답이 잠시 지연됐어요. 다시 한 번 [사진 찍기]를 눌러 주세요.';
-  function analyzeShot(dataURL) {
+  function analyzeShot(dataURL, keepCam) {
     var t = talk() || {};
     var seq = ++S.analyzeSeq;
     S.analyzing = true;
+    S.keepPipShot = !!keepCam;
     try { if (t.state) { t.state.thinking = true; t.state.busy = true; } } catch (e) {}
-    try { t.addBubble && t.addBubble('user', '사진을 찍었어요 — 레키 자동 판독', { image: dataURL }); } catch (e) {}
+    /* v807b 1안 — 채팅창 파란 사진 말풍선 위에서 레이더 스캔 HUD → 라벨 전환 */
+    var row = null;
+    try { row = t.addBubble ? t.addBubble('user', '사진을 찍었어요 — 레키 자동 판독', { image: dataURL }) : null; } catch (e) {}
     try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: '사진을 찍었어요 — 레키 자동 판독' }); } catch (e) {}
+    try { attachPhotoHud(row); } catch (eHud) {}
     try { t.showTyping && t.showTyping('레키가 사진을 판독 중'); } catch (e) {}
+    try { t.scrollBottom && t.scrollBottom(); } catch (eSb) {}
     updatePipBadge('analyzing');
     visionPost({ image: dataURL }, 45000).then(function (j) {
-      if (seq !== S.analyzeSeq || !S.open) return;
+      if (seq !== S.analyzeSeq) return;
       S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       var res = (j && j.ok && j.result) ? j.result : null;
       /* v806 — 번호판 찍기([📷 번호판 찍기]) 등 외부 결과 훅 */
       try { if (window.__talkCamOnResult) window.__talkCamOnResult(res); } catch (eOr) {}
       var reply = res ? formatVision(res) : '';
-      if (!reply) { finishAi(t, REPLY_FAIL, false); return; }
+      if (!reply) { finishAi(t, REPLY_FAIL, false); try { removePhotoHud(row); } catch (eRh0) {} return; }
       finishAi(t, reply, true);
       /* v807 — 차량번호별 촬영 요약 폴더(rk_photo_folders) + 결과 말풍선 [📷 한 장 더 찍기] */
       try {
         var pfOut = (res && window.__talk && typeof window.__talk.recordPhotoFolder === 'function') ? window.__talk.recordPhotoFolder(res) : null;
         if (window.__talk && typeof window.__talk.addCamReshoot === 'function') window.__talk.addCamReshoot(pfOut);
+        try { removePhotoHud(row); } catch (eRh) {}
+        try { addCamLabelCard(dataURL, res, row); } catch (eLb) {}
       } catch (ePf) {}
     }).catch(function () {
-      if (seq !== S.analyzeSeq || !S.open) return;
+      if (seq !== S.analyzeSeq) return;
       S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
+      try { removePhotoHud(row); } catch (eRh1) {}
       finishAi(t, REPLY_FAIL, false);
     });
   }
@@ -1024,6 +1364,12 @@
       return true;
     },
     isStreamOff: function () { return !!S.streamOff; },
-    hasLiveStream: function () { try { return !!(S.stream && S.stream.getTracks && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })); } catch (e) { return false; } }
+    hasLiveStream: function () { try { return !!(S.stream && S.stream.getTracks && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })); } catch (e) { return false; } },
+    /* v807b — 사진 하단 반투명 라벨 */
+    camLabelAuto: camLabelAuto, camMedCheck: camMedCheck, camPartsAllowed: camPartsAllowed,
+    addCamLabelCard: addCamLabelCard, camLabelSetMode: camLabelSetMode, camLabelSetText: camLabelSetText,
+    attachPhotoHud: attachPhotoHud, removePhotoHud: removePhotoHud, closeAfterShotDetached: closeAfterShotDetached,
+    camLabelSave: camLabelSave, camLabelShare: camLabelShare, camLabelRender: camLabelRender,
+    camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; }
   };
 })();

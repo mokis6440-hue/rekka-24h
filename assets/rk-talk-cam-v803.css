@@ -351,3 +351,77 @@
   .ct-hud-scan{top:42%}
   .ct-pipscan-bar{top:48%}
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v807b — ① 미니 바(160×90) PiP 컴팩트: 버튼 22px 반투명 원형 우상단 · 배지 얇은 1줄 · 스캔 영문 축소
+           ② 만능 카메라 사진 라벨 결과/공유 미리보기(라벨 포함 ↔ 원본 · 문구 수정 · 저장/공유)
+   ══════════════════════════════════════════════════════════════════════════ */
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-cam-frame{border-radius:10px}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pip-btns{right:3px;top:3px;gap:3px}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pip-btns button{
+  width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;
+  background:rgba(8,20,36,.45);border:1px solid rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:none}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pip-badge{
+  left:4px;bottom:4px;max-width:calc(100% - 8px);gap:3px;padding:1px 6px;border-radius:999px;
+  font-size:9.5px;line-height:1.25;background:rgba(8,20,36,.5);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:none}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pip-badge i{width:6px;height:6px;box-shadow:none}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pip-badge.is-spin i{width:7px;height:7px;border-width:1.4px}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pipscan-tx,
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pipscan-ok{
+  left:4px;top:4px;font-size:8px;line-height:1;padding:1px 4px;gap:2px;letter-spacing:.02em;border-radius:4px}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pipscan-tx::before{width:3px;height:3px;box-shadow:none}
+.ct-cam[data-compact="1"][data-mode="pip"] .ct-pipscan-bar{height:14px}
+
+.tr-cam-labelcard{display:block;margin-top:9px;padding:8px;border:1px solid #cbe7fb;border-radius:14px;
+  background:#f7fcff;width:100%;box-sizing:border-box;white-space:normal}
+.tr-cam-labelhd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.tr-cam-labelhd b{font-size:11px;font-weight:900;color:#0b2d4d;letter-spacing:-.2px}
+.tr-cam-labelhd span{font-size:8.5px;font-weight:800;color:#6488a6;white-space:nowrap}
+.tr-cam-labelcv{display:block;width:100%;height:auto;border-radius:10px;background:#0b1220;box-shadow:0 2px 8px rgba(3,20,40,.18)}
+.tr-cam-labeltog{display:flex;gap:5px;margin-top:7px}
+.tr-cam-labeltog button{flex:1 1 0;height:30px;border-radius:999px;border:1.5px solid #bae6fd;background:#fff;
+  color:#0369a1;font-size:10.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;padding:0 6px}
+.tr-cam-labeltog button.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff;
+  box-shadow:0 3px 8px rgba(37,99,235,.25)}
+.tr-cam-labelin{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:6px 8px;border:1.5px solid #bae6fd;
+  border-radius:10px;background:#fff;color:#0b2d4d;font-size:11px;font-weight:700;line-height:1.35;font-family:inherit;
+  resize:none;outline:none}
+.tr-cam-labelin:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+.tr-cam-labelmed{margin-top:5px;padding:3px 7px;border-radius:8px;background:#fef3c7;border:1px solid #fcd34d;
+  color:#92400e;font-size:10px;font-weight:900;letter-spacing:-.2px}
+.tr-cam-labelacts{display:flex;gap:5px;margin-top:7px}
+.tr-cam-labelacts button{flex:1 1 0;height:32px;border-radius:999px;border:0;background:linear-gradient(135deg,#0ea5e9,#2563eb);
+  color:#fff;font-size:11px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 3px 9px rgba(37,99,235,.24)}
+.tr-cam-labelacts button[data-cam-labelshare]{background:#fff;color:#0369a1;border:1.5px solid #bae6fd;box-shadow:none}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v807b 1안 — 채팅창 파란 사진 말풍선 위 레이더 스캔 HUD → 반투명 라벨 전환
+   ══════════════════════════════════════════════════════════════════════════ */
+.tr-bub-photo .tr-photo-media{position:relative;width:100%;align-self:stretch;border-radius:13px;overflow:hidden;background:#0b3a66}
+.tr-photo-media .tr-bub-img{display:block;width:100%;border-radius:0;margin:0}
+.tr-photo-media.is-labeled .tr-bub-img{display:none}
+.tr-photo-media .tr-cam-labelcv{display:block;width:100%;height:auto;border-radius:0;background:#0b1220}
+.tr-photo-hud{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:13px;
+  background:linear-gradient(180deg,rgba(6,22,40,.14),rgba(6,22,40,.3));transition:opacity .3s ease}
+.tr-photo-hud.is-done{opacity:0}
+.tr-photo-scanbar{position:absolute;left:0;right:0;height:44px;top:-44px;
+  background:linear-gradient(to bottom,rgba(56,189,248,0),rgba(125,211,252,.22) 60%,rgba(224,242,254,.72) 92%,rgba(255,255,255,.95));
+  border-bottom:1.5px solid rgba(186,230,253,.95);box-shadow:0 2px 12px rgba(56,189,248,.8);
+  animation:trPhotoScan 1.25s linear infinite}
+@keyframes trPhotoScan{0%{top:-44px}100%{top:100%}}
+.tr-photo-scanline{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(125,211,252,.3)}
+.tr-photo-reticle{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:1.5px dashed rgba(186,230,253,.72);border-radius:50%;animation:trPhotoSpin 3.2s linear infinite}
+.tr-photo-reticle::before,.tr-photo-reticle::after{content:"";position:absolute;background:rgba(186,230,253,.8)}
+.tr-photo-reticle::before{left:50%;top:-6px;bottom:-6px;width:1px}
+.tr-photo-reticle::after{top:50%;left:-6px;right:-6px;height:1px}
+@keyframes trPhotoSpin{to{transform:rotate(360deg)}}
+.tr-photo-badge{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;
+  background:rgba(8,20,36,.55);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:9.5px;font-weight:900;letter-spacing:-.2px;line-height:1.4;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+.tr-photo-badge i{width:6px;height:6px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 5px rgba(125,211,252,.9);animation:trPhotoBlink .7s steps(2,jump-none) infinite}
+@keyframes trPhotoBlink{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.tr-photo-scanbar,.tr-photo-reticle,.tr-photo-badge i{animation:none!important}.tr-photo-scanbar{top:48%}}

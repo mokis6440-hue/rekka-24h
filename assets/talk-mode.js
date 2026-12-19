@@ -316,6 +316,7 @@
       root.style.removeProperty('--film-s');
       try { if (typeof syncMiniFrame === 'function') syncMiniFrame(); } catch (eMf0) {}
       try { if (typeof syncVolBar === 'function') syncVolBar(); } catch (eMf1) {}
+      try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (eMf3) {}
       try { window.__talkFilm = { mini: true, h: h, s: 0 }; } catch (eMf2) {}
       return;
     }
@@ -1022,10 +1023,29 @@
   cctvRefresh.addEventListener('click', function (e) { e.stopPropagation(); refreshCctv(''); });
 
   /* ══ 5. 경로 지도 (Nominatim + OSRM + OSM 타일 직접 그리기) ═══════════ */
+  /* v807b — STT 오인식: 출발·도착 맥락의 "윈치/윈주" → "원주" (작업·장비 맥락 "윈치 작업/써/장비"는 유지) */
+  function fixPlaceNames(q) {
+    var s = String(q == null ? '' : q);
+    if (!s || !/(윈치|윈주)/.test(s)) return s;
+    /* ① 출발지: "윈치/윈주에서" · "윈치/윈주부터" → "원주에서" */
+    s = s.replace(/(^|[\s,.(])(?:윈치|윈주)\s*(?=에서|부터)/g, '$1원주');
+    /* ② 도착지: "…에서/부터 [경유 …] 윈치/윈주까지" → "… 원주까지" */
+    s = s.replace(/((?:에서|부터)\s*(?:경유\s+\S+\s*)?)(?:윈치|윈주)(?=\s*(?:까지|방면|쪽|으로|로\b|경로|지도|노선|요금|견적|거리|길\s*안내|길안내|길찾기))/g, '$1원주');
+    /* ③ "윈치까지" 가 출발·도착·견적 맥락이면 원주 — 단 작업·장비 맥락은 유지 */
+    if (/(까지|경로|지도|노선|길\s*안내|길안내|길찾기|거리|견적|요금|견인)/.test(s)) {
+      s = s.replace(/(윈치|윈주)(?=\s*까지)/g, function (m, p, off, str) {
+        var before = str.slice(Math.max(0, off - 8), off);
+        if (/(작업|써|쓰|사용|장비|로프|줄|와이어|드럼|인양|당기|끌|구난|호출)\s*$/.test(before)) return m;
+        return '원주';
+      });
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  }
   function parseRoute(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
-    /* STT 오인식 보정: 명송/메송 → 매송 */
+    /* STT 오인식 보정: 명송/메송 → 매송 · 윈치/윈주 → 원주 */
     s = s.replace(/명송\s*아이씨|명송\s*IC/gi, '매송IC').replace(/메송\s*아이씨|메송\s*IC/gi, '매송IC');
+    s = fixPlaceNames(s);
     s = s.replace(/\s*(경로|안내해\s*줘|안내해|알려\s*줘|찾아\s*줘|보여\s*줘|열어\s*줘)$/g, '').trim();
     var from = '', to = '';
     var m = s.match(/(.+?)\s*(?:에서|부터)\s*(?:경유\s*.+?\s*)?(.+?)\s*까지/);
@@ -1923,11 +1943,13 @@
     }
     /* CCTV */
     if (it === 'cctv' || tool === 'cctv' || /^(cctv|씨씨티브이)/i.test(raw)) { openView('cctv', { raw: raw || q }); return { kind: 'cctv' }; }
-    /* 경로 지도 */
-    if (it === 'route_map' || tool === 'route_map' || /(에서|부터).*까지/.test(all)) {
+    /* 경로 지도 — v807b: route_map · navi · maps + 노선지도·위치노선·경로·길안내·길찾기 직통 */
+    var rmI = (typeof matchRouteMapCmd === 'function') ? matchRouteMapCmd(all) : null;
+    if (it === 'route_map' || tool === 'route_map' || it === 'navi' || it === 'maps' || rmI || /(에서|부터).*까지/.test(all)) {
       if (/(본\s*앱|앱\s*열어)/.test(all)) { openView('main', { raw: raw || q }); return { kind: 'main' }; }
-      openView('route', { cmd: raw || q, raw: q });
-      return { kind: 'route', cmd: raw || q, promise: state.routePromise || null };
+      var routeCmd = (rmI && rmI.cmd) ? rmI.cmd : (raw || q);
+      openView('route', { cmd: routeCmd, raw: q });
+      return { kind: 'route', cmd: routeCmd, promise: state.routePromise || null };
     }
     /* 표준 요금표 */
     if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all)) { openView('fee', { raw: raw || q }); return { kind: 'fee' }; }
@@ -1989,6 +2011,11 @@
       openView('youtube', { query: s, raw: s });
       return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
     }
+    var rmL = (typeof matchRouteMapCmd === 'function') ? matchRouteMapCmd(s) : null;
+    if (rmL) {
+      openView('route', { cmd: rmL.cmd, raw: s });
+      return { kind: 'route', cmd: rmL.cmd, promise: state.routePromise || null };
+    }
     if (/(에서|부터).*까지/.test(s)) {
       openView('route', { cmd: s, raw: s });
       return { kind: 'route', cmd: s, promise: state.routePromise || null };
@@ -2014,6 +2041,7 @@
       var R = null;
       try { R = act.promise ? await act.promise : null; } catch (e) {}
       if (R && R.ok) return '네! ' + R.o.name + '에서 ' + R.d.name + '까지 약 ' + R.km + '킬로미터, 약 ' + R.min + '분 걸려요. 위 화면 지도에 띄웠어요.';
+      if (!act.cmd || !parseRoute(act.cmd)) return '네! 내장 경로 지도를 바로 열었어요. 출발지와 도착지를 말하면 경로를 그려 드려요.';
       return '경로를 찾지 못했어요. 출발지와 도착지를 조금 더 정확히 말씀해 주세요.';
     }
     if (act.kind === 'cctv') return '네! 내 주변 도로 CCTV 영상을 위 화면에 깔았어요. 카드를 톡 하면 크게 볼 수 있어요.';
@@ -2058,6 +2086,7 @@
     opts = opts || {};
     text = String(text || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
+    text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     state.started = true;   /* v805 — 첫 화면(fresh 43%) 종료 → 대화 시작 */
     /* v803 — 만능 카메라 오버레이가 열려 있으면 “사진 찍어”·사진에 대한 질문을 카메라 모듈이 먼저 받는다 */
     try { if (window.__talkCam && typeof window.__talkCam.handleTalkText === 'function' && window.__talkCam.handleTalkText(text)) return; } catch (eCam) {}
@@ -2122,11 +2151,33 @@
           finishWithReply(txt, { intent: 'quote', command: q }, null);
         }
         if (!q.km && q.dest) {
-          Promise.resolve().then(function () { return computeRoute('현재 위치', q.dest); }).then(function (rt) {
+          Promise.resolve().then(function () { return computeRoute(q.from || '현재 위치', q.dest); }).then(function (rt) {
             if (rt && rt.ok) { q.km = rt.km; fin(rt); } else fin(null);
           }).catch(function () { fin(null); });
         } else fin(null);
       })(qeCmd);
+      return;
+    }
+    /* v807b — 내장 경로 지도 직통: “노선지도”·“위치노선”·“위치 노선”·“경로”·“길안내”·“길 안내”·“길찾기”
+       외부 지도 앱으로 떠넘기지 않고 talk.html 내장 경로 지도를 바로 연다. 출발~도착이 있으면 그 경로를 그린다. */
+    var rmCmd = (typeof matchRouteMapCmd === 'function') ? matchRouteMapCmd(text) : null;
+    if (rmCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      state.nationwide = false;
+      openView('route', { cmd: rmCmd.cmd, raw: text });
+      if (rmCmd.hasPlace) {
+        var rmAct = { kind: 'route', cmd: rmCmd.cmd, promise: state.routePromise || null };
+        var rmTxt = await actionReply(rmAct);
+        finishWithReply(rmTxt, { intent: 'navi', command: rmCmd.cmd }, null);
+      } else {
+        finishWithReply('네! 내장 경로 지도를 바로 열었어요. 출발지와 도착지를 말하면 경로를 그려 드려요.', { intent: 'navi', command: '경로 지도 열어줘' }, null);
+      }
       return;
     }
     /* v807 — 자연어 동사 분기(명사 우선): “노래/가요/음악 틀어줘 · 들려줘” → 유튜브 바로 */
@@ -2566,6 +2617,20 @@
         applyIntent({ intent: 'chat', tool: 'none', command: ai.command }, text);
       }
       if (preemptTk && loading.token === preemptTk) cancelLoading();
+      /* v807b — 모델이 quote 로 돌려보낸 견적 질문도 금액까지 계산해 안내(금액 필수) */
+      if (ai && (ai.intent === 'quote' || /(견적|요금)/.test(String(ai.command || ''))) && !/[0-9][0-9,]*\s*원/.test(String(ai.reply || ''))) {
+        var qePost = matchQuoteEstimateCmd(String(ai.command || '') + ' ' + text) || matchQuoteEstimateCmd(text);
+        if (qePost) {
+          var rtPost = null;
+          if (!qePost.km && qePost.dest) {
+            try { rtPost = await computeRoute(qePost.from || '현재 위치', qePost.dest); } catch (eQp) { rtPost = null; }
+            if (rtPost && rtPost.ok) qePost.km = rtPost.km;
+          }
+          var postTxt = quoteEstimateReply(qePost, rtPost);
+          try { window.__talkQuoteLast = { q: qePost, rt: rtPost && rtPost.ok ? { km: rtPost.km, min: rtPost.min } : null, reply: postTxt, via: 'ai-quote' }; } catch (eQl) {}
+          ai = { reply: postTxt, intent: 'quote', command: qePost, followups: [] };
+        }
+      }
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
       /* v803fix(#434) — 빈 JSON «{}»·JSON 조각이 답변 말풍선으로 새어 나오지 않게 */
       if (/^\{\s*\}$/.test(reply) || /^[\[{][\s\S]*[\]}]$/.test(reply)) reply = '';
@@ -8757,6 +8822,7 @@
       syncMiniFrame(); updateMiniInfo();
     }
     try { syncVolBar(); } catch (e1) {}
+    try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (ePipMini) {}
     try { window.__talkMini = miniState.on; } catch (e2) {}
   }
   /* 최저(미니 바) → 기본 고정 복귀 · 바 전체 톡 · 0.2초 */
@@ -9373,6 +9439,19 @@
     p.then(function () { try { talkBundleOpenNow(key, sub || ''); } catch (e1) { try { console.log('[talk] bundle open err ' + e1.message); } catch (e2) {} } });
     return true;
   }
+  /* ══ v807b — 내장 경로 지도 직통 매칭: 노선지도 · 위치노선 · 위치 노선 · 경로 · 길안내 · 길 안내 · 길찾기 ══ */
+  function matchRouteMapCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (/(유튜브|유투브|youtube)/i.test(s)) return null;
+    if (/(견인|구난|요금|견적|비용|얼마|적재|\d+\s*톤)/.test(s)) return null;   /* 견적·요금 계산이 우선 */
+    var t = s.replace(/\s+/g, '').replace(/^(?:레키야|레키|렉키야|렉키)[,]?/, '');
+    var hasPlace = /(?:에서|부터)\s*.+?\s*까지/.test(s);
+    if (hasPlace && /(경로|지도|길\s*안내|길안내|길찾기|노선)/.test(s)) return { cmd: s, hasPlace: true };
+    if (/^(?:노선지도|노선도|위치노선|위치노선경로|위치노선경로보여줘|경로|경로지도|길안내|길찾기|내비|내비게이션)(?:보여줘|보여|열어줘|열어|켜줘|켜|해줘|해|알려줘|좀|줘)?$/.test(t)) return { cmd: '경로 지도 열어줘', hasPlace: false };
+    if (/(노선\s*지도|위치\s*노선|경로\s*지도|길\s*안내|길찾기)/.test(s)) return { cmd: hasPlace ? s : '경로 지도 열어줘', hasPlace: hasPlace };
+    return null;
+  }
   /* 자연어 동사 분기(명사 우선) — “노래/가요/음악 틀어줘·들려줘” → 유튜브 바로 */
   function matchMusicPlayVerb(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -9397,6 +9476,14 @@
     var units = Math.ceil((km - 100) / 10);
     return { km: kmc, base: base, extra: units * DS_TOW_INC[seg], units: units, amount: base + units * DS_TOW_INC[seg] };
   }
+  function cleanQuotePlace(x) {
+    return String(x || '')
+      .replace(/적재(?:물)?\s*\d+(?:\.\d+)?\s*톤?/g, ' ')
+      .replace(/\d+(?:\.\d+)?\s*톤/g, ' ')
+      .replace(/긴급출동|견인요금|견인비용|구난요금|견인|구난|특수용도형|특장차|특장|차량|요금|견적|비용|얼마|좀/g, ' ')
+      .replace(/아이씨/g, 'IC').replace(/\bic\b/gi, 'IC')
+      .replace(/\s+/g, ' ').trim();
+  }
   function matchQuoteEstimateCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
@@ -9412,21 +9499,22 @@
     var mk = s.match(/(\d+(?:\.\d+)?)\s*(?:km|키로미터|키로)/i);
     var km = mk ? Number(mk[1]) : 0;
     var specialPct = /(특장|특수용도형|크레인|윙바디|탑차|냉동탑|덤프|트레일러|버스)/.test(s) ? 30 : 0;
-    var dest = '';
-    var md = s.match(/(?:에서|부터)?\s*(.+?)\s*까지/);
-    if (md) {
-      dest = md[1]
-        .replace(/\d+(?:\.\d+)?\s*톤/g, ' ')
-        .replace(/긴급출동|견인|구난|적재|특장차|특수용도형|특장|요금|견적|비용|얼마|좀|까지/g, ' ')
-        .replace(/\s+/g, ' ').trim();
-      dest = dest.replace(/아이씨/g, 'IC').replace(/\bic\b/gi, 'IC');
+    var from = '', dest = '';
+    var mf = s.match(/(.+?)\s*(?:에서|부터)\s*(?:경유\s*\S+\s*)?(.+?)\s*까지/);
+    if (mf) {
+      from = cleanQuotePlace(mf[1]);
+      dest = cleanQuotePlace(mf[2]);
+    } else {
+      var md = s.match(/(?:에서|부터)?\s*(.+?)\s*까지/);
+      if (md) dest = cleanQuotePlace(md[1]);
     }
-    return { kind: 'quote_est', ton: ton, load: load, km: km, specialPct: specialPct, dest: dest };
+    if (!from && !dest && !km) return null;
+    return { kind: 'quote_est', ton: ton, load: load, km: km, specialPct: specialPct, from: from, dest: dest };
   }
   function quoteEstimateReply(q, rt) {
     var seg = q.ton < 2.5 ? 0 : (q.ton <= 4 ? 1 : (q.ton <= 8 ? 2 : (q.ton <= 12 ? 3 : 4)));
     var head = '네! ' + q.ton + '톤 차량은 ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.';
-    if (seg === 2) head += ' 5톤 차량 자체는 3구간(4~8톤)이고, 적재물까지 합친 총중량이 8~12톤일 때만 4구간이에요.';
+    if (seg === 2) head += ' ' + q.ton + '톤 차량 자체는 3구간(4~8톤)이고, 적재물까지 합친 총중량이 8~12톤일 때만 4구간이에요.';
     var km = q.km || (rt && rt.ok ? rt.km : 0);
     var src = '';
     if (rt && rt.ok) src = rt.o.name + ' → ' + rt.d.name + ' 약 ' + rt.km + 'km(약 ' + rt.min + '분)';
@@ -9434,22 +9522,22 @@
     var lines = [head];
     function fmt(base, label) {
       var f = feeAmountFor(km, base);
-      var t = label + ' ' + won(f.amount) + '원';
-      if (f.extra) t += ' (100km ' + won(f.base) + '원 + 10km당 ' + won(DS_TOW_INC[base]) + '원 × ' + f.units + '회)';
-      if (q.specialPct) t += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(f.amount * (1 + q.specialPct / 100))) + '원';
+      var t = label + ' ' + won(f.amount);
+      if (f.extra) t += ' (100km ' + won(f.base) + ' + 10km당 ' + won(DS_TOW_INC[base]) + ' × ' + f.units + '회)';
+      if (q.specialPct) t += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(f.amount * (1 + q.specialPct / 100)));
       return t;
     }
     if (km > 0) {
       lines.push((src ? src + ' · ' : '') + '표준 견인요금(부가세 포함):');
       lines.push('· ' + fmt(seg, DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ')'));
       if (seg === 2 && q.load > 0 && (q.ton + q.load) > 8 && (q.ton + q.load) <= 12) {
-        lines.push('· 적재 ' + q.load + '톤 포함 총중량 ' + (q.ton + q.load) + '톤 → 4구간(8~12톤): ' + fmt(3, '4구간(8~12톤)'));
+        lines.push('· 적재 ' + q.load + '톤 포함 총중량 ' + (q.ton + q.load) + '톤 → ' + fmt(3, '4구간(8~12톤)'));
       } else if (seg === 2) {
-        lines.push('· 적재물이 포함돼 총중량이 8~12톤이면 4구간(8~12톤): ' + fmt(3, '4구간(8~12톤)'));
+        lines.push('· 적재물이 포함돼 총중량이 8~12톤이면 ' + fmt(3, '4구간(8~12톤)'));
       }
       lines.push('야간(20~06시)·휴일 각각 30%, 고속도로 본선 작업 10%, 악천후 30% 할증이 더해질 수 있어요. 최종 금액은 현장에서 기사님과 합의해요.');
     } else {
-      lines.push('거리(km)만 알려주시면 금액을 바로 계산해 드려요. 예) 40km → 3구간 ' + won(feeAmountFor(40, 2).amount) + '원 · 4구간 ' + won(feeAmountFor(40, 3).amount) + '원' + (q.specialPct ? ' (특장차 30% 할증 시 각각 ' + won(Math.round(feeAmountFor(40, 2).amount * 1.3)) + '원 · ' + won(Math.round(feeAmountFor(40, 3).amount * 1.3)) + '원)' : '') + '.');
+      lines.push('거리(km)만 알려주시면 금액을 바로 계산해 드려요. 예) 40km → 3구간 ' + won(feeAmountFor(40, 2).amount) + ' · 4구간 ' + won(feeAmountFor(40, 3).amount) + (q.specialPct ? ' (특장차 30% 할증 시 각각 ' + won(Math.round(feeAmountFor(40, 2).amount * 1.3)) + ' · ' + won(Math.round(feeAmountFor(40, 3).amount * 1.3)) + ')' : '') + '.');
       lines.push('“5톤 40km 견적”처럼 말해 주시면 표준 요금표로 바로 계산해 드려요. 출동 접수 1599-4984.');
     }
     return lines.join('\n');
@@ -9578,6 +9666,7 @@
     TALK_BUNDLES: TALK_BUNDLES, openTalkBundle: openTalkBundle, talkBundleIsLoaded: talkBundleIsLoaded, talkBundleLoadPromise: talkBundleLoadPromise,
     matchMusicPlayVerb: matchMusicPlayVerb,
     matchQuoteEstimateCmd: matchQuoteEstimateCmd, quoteEstimateReply: quoteEstimateReply, feeAmountFor: feeAmountFor,
+    fixPlaceNames: fixPlaceNames, matchRouteMapCmd: matchRouteMapCmd,
     matchDocSetOpenCmd: matchDocSetOpenCmd, showOverSixNotice: showOverSixNotice, hideOverSixNotice: hideOverSixNotice, OVER_SIX_NOTICE: OVER_SIX_NOTICE
   };
 
