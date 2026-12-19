@@ -11,10 +11,12 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SHOTS = '/workspace/shots/v807d'
+SHOTS_E = '/workspace/shots/v807e'
+os.makedirs(SHOTS_E, exist_ok=True)
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8843
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=807d&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=807e&dev=4984'
 _CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
     os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
@@ -996,12 +998,267 @@ def run_v807d_block(br, url, LIVE):
     except Exception:
         pass
 
+def run_v807e_block(br, url, LIVE):
+    """v807e — 요금표 작은 마감 패치 5종
+       ① 할증 박스 1 견인 이동(할증적용·소계 ①) + 2 구난·실비 할증 미적용 안내 1줄
+       ② 거리 줄: 거리 [-][km][+] [하체작업][특수용도형] 1터치(1:1 양방향) + 자동 금액(tabular-nums · 412/360 한 줄 무잘림 · 중복 문구 제거)
+       ③ 회차비 50% 중복 제거 ④ 선택 요약 1줄(할증적용 소계 ①: XXX원)
+       ⑤ 표준 요금표 스피커 아이콘 숨김(소리 화면 볼륨 바 유지) + 계산서 캔버스 특이사항/없음 간격"""
+    print('\n════════ v807e block (할증 1견인 이동 · 1터치 특수용도형화물차/하체작업 · 자동 금액 · 스피커 숨김 · 특이사항 간격) ════════', flush=True)
+
+    ctxE = br.new_context(viewport={'width': 412, 'height': 900}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                          permissions=['camera', 'microphone', 'geolocation'], geolocation={'latitude': 37.3345, 'longitude': 126.8636},
+                          user_agent='Mozilla/5.0 (Linux; Android 13; SM-G991N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36')
+    stE = {}
+    for pat in ('https://rekka-ai-proxy.mokis6440.workers.dev/**', 'https://rekka-fleet.mokis6440.workers.dev/**',
+                'https://www.youtube.com/**', 'https://i.ytimg.com/**', 'https://api.open-meteo.com/**',
+                'https://tile.openstreetmap.org/**', 'https://cctv.mock.local/**'):
+        ctxE.route(pat, make_routes(stE))
+    ctxE.add_init_script(INIT_JS)
+    errsE = []
+    pgE = ctxE.new_page()
+    pgE.on('pageerror', lambda e: errsE.append('pageerror:' + str(e)[:300]))
+    pgE.on('console', lambda m: errsE.append('console:' + m.text[:200]) if m.type == 'error' else None)
+    pgE.goto(url, wait_until='domcontentloaded'); pgE.wait_for_timeout(2600 if LIVE else 2200)
+    check('v807e 로드 · talk/카메라 핸들', pgE.evaluate("() => !!(window.__talk && window.__talkCam)") is True and len(errsE) == 0, errsE[:3])
+
+    # ── ① 1 견인 화면: 거리 줄 버튼 배치 + 할증 박스 이동 ─────────────────────
+    pgE.evaluate("() => window.__talk.openDocSet('fee')"); pgE.wait_for_timeout(700)
+    pgE.evaluate("() => window.__talk.dsSetPage(1)"); pgE.wait_for_timeout(200)
+    pgE.evaluate("() => window.__talk.dsSetFeeTab(1)"); pgE.wait_for_timeout(250)
+    # 4구간(8~12톤) 25km 칸 톡 선택
+    pgE.click('#dsTowTbl .ds-cell[data-dskmrow="3"][data-dsseg="3"]'); pgE.wait_for_timeout(350)
+
+    K0 = """() => { const r = (e) => { const b = e.getBoundingClientRect(); return {l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height)}; };
+        const bar = document.querySelector('.ds-kmbar'); const br_ = r(bar);
+        const lbl = r(document.querySelector('.ds-kmlb')), mi = r(document.querySelector('#dsKmMinus')), inp = r(document.querySelector('#dsKm')), pl = r(document.querySelector('#dsKmPlus'));
+        const sp = r(document.querySelector('#dsSpecialBtn')), bd = r(document.querySelector('#dsBodyBtn')), amt = document.querySelector('#dsKmAmt'), am = r(amt);
+        const quick = document.querySelector('.ds-kmquick'); const qr = quick ? r(quick) : null;
+        const over = Array.from(bar.querySelectorAll('*')).filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > br_.r + 1 || b.left < br_.l - 1 || b.bottom > br_.b + 1 || b.top < br_.t - 1); }).length;
+        const acs = getComputedStyle(amt);
+        const scr = document.querySelector('#dsFeeScroll');
+        const spTxt = document.querySelector('#dsSpecialBtn').textContent.trim(), spChip = document.querySelector('#dsSurBox .ds-chip[data-dssur="special"]');
+        return {bar: br_, lbl: lbl, mi: mi, inp: inp, pl: pl, sp: sp, bd: bd, qr: qr, am: am, over: over,
+          barSW: bar.scrollWidth, barCW: bar.clientWidth, hScroll: scr.scrollWidth - scr.clientWidth, docSW: document.documentElement.scrollWidth,
+          kmnote: !!document.querySelector('#dsKmNote'),
+          amtTxt: amt.textContent.trim(), amtFv: acs.fontVariantNumeric, amtFw: Number(acs.fontWeight), amtSw: amt.scrollWidth, amtCw: amt.clientWidth,
+          pick: document.querySelector('#dsPickSum').textContent.trim(), pickH: Math.round(document.querySelector('#dsPickSum').getBoundingClientRect().height),
+          order: Array.from(document.querySelectorAll('.ds-fee-pane[data-dsepane="1"] > *')).map(e => e.id || e.className),
+          surIn1: !!document.querySelector('.ds-fee-pane[data-dsepane="1"] #dsSurBox'), surIn2: !!document.querySelector('.ds-fee-pane[data-dsepane="2"] #dsSurBox'),
+          surChips: document.querySelectorAll('#dsSurBox .ds-chip').length, surTxts: Array.from(document.querySelectorAll('#dsSurBox .ds-chip')).map(c => c.textContent.trim()),
+          surHd: document.querySelector('#dsSurBox h4').textContent.trim(), surDesc: (document.querySelector('#dsSurBox .ds-surdesc') || {}).textContent || '',
+          tab2cats: document.querySelectorAll('.ds-fee-pane[data-dsepane="2"] .ds-cat').length, tab2red: document.querySelectorAll('.ds-fee-pane[data-dsepane="2"] .ds-cat-red').length,
+          tab2sur: document.querySelectorAll('.ds-fee-pane[data-dsepane="2"] [data-dssur]').length,
+          spTxt: spTxt, spAria: document.querySelector('#dsSpecialBtn').getAttribute('aria-label') || '', spTitle: document.querySelector('#dsSpecialBtn').getAttribute('title') || '',
+          bodyTxt: document.querySelector('#dsBodyBtn').textContent.trim(), bodyAria: document.querySelector('#dsBodyBtn').getAttribute('aria-label') || '',
+          chipTxt: spChip ? spChip.textContent.trim() : '',
+          oldName: (document.body.textContent || '').indexOf('중·대형 특수용도형 화물차·특수차') >= 0,
+          snd: (() => { const e = document.querySelector('#dsSndBtn'); const cs = getComputedStyle(e); return {disp: cs.display, hidden: e.hidden, w: Math.round(e.getBoundingClientRect().width), vis: cs.visibility}; })(),
+          volHidden: document.querySelector('#volBar').hidden, volH: Math.round(document.querySelector('#volBar').getBoundingClientRect().height),
+          minusAria: document.querySelector('#dsKmMinus').getAttribute('aria-label') || '', plusAria: document.querySelector('#dsKmPlus').getAttribute('aria-label') || '',
+          minusTxt: document.querySelector('#dsKmMinus').textContent.trim(), plusTxt: document.querySelector('#dsKmPlus').textContent.trim(),
+          st: window.__talkDSState, calc: (() => { const c = window.__talk.dsCalc(); return {tow: c.tow.amount, body: c.body.amount, pct: c.pctSum, surAmt: c.surAmt, sub1: c.sub1, total: c.total}; })() }; }"""
+    k0 = pgE.evaluate(K0)
+    # ── ② 거리 줄 레이아웃 (412 한 줄): 거리 [-] [25] [+] [하체작업] [특수용도형] 235,300원 ──
+    seq = [('거리', k0['lbl']), ('−', k0['mi']), ('km', k0['inp']), ('+', k0['pl']), ('하체작업', k0['bd']), ('특수용도형', k0['sp']), ('235,300원', k0['am'])]
+    lefts = [x[1]['l'] for x in seq]
+    same_row = all(abs((k['t'] + k['b']) - (k0['mi']['t'] + k0['mi']['b'])) <= 4 for _, k in seq) and all(k['b'] <= k0['bar']['b'] + 1 for _, k in seq)
+    check('v807e-2 412px 거리 줄 한 줄 배치: 거리 [-][25][+] [하체작업] [특수용도형] [235,300원] (왼쪽→오른쪽 순서 · 잘림 0 · 가로 스크롤 0)',
+          lefts == sorted(lefts) and same_row and k0['over'] == 0 and k0['barSW'] <= k0['barCW'] + 1 and k0['hScroll'] <= 1 and k0['docSW'] <= 412
+          and k0['sp']['w'] > 0 and k0['bd']['w'] > 0 and k0['bd']['r'] <= k0['sp']['l'] and k0['sp']['r'] <= k0['am']['l'] + 1 and k0['am']['r'] <= k0['bar']['r'] + 1,
+          {'seq': [(n, k['l'], k['r'], k['t']) for n, k in seq], 'bar': k0['bar'], 'over': k0['over'], 'barSW': k0['barSW'], 'barCW': k0['barCW'], 'hScroll': k0['hScroll']})
+    check('v807e-2 자동 계산 금액: “235,300원” · tabular-nums · 굵게(≥800) · 넘침 0 · 중복 문구(#dsKmNote) 제거',
+          k0['amtTxt'] == '235,300원' and 'tabular-nums' in (k0['amtFv'] or '') and k0['amtFw'] >= 800 and k0['amtSw'] <= k0['amtCw'] + 1
+          and k0['kmnote'] is False and k0['calc']['tow'] == 235300 and k0['calc']['total'] == 235300, (k0['amtTxt'], k0['amtFv'], k0['amtFw'], k0['kmnote'], k0['calc']))
+    check('v807e-2 [−]/[+] 기호 버튼(5km 글자 제거): 문구 “−”·“+” · aria-label “5km 줄이기/5km 늘리기” · 1터치 버튼 “하체작업”·“특수용도형”(정식 명칭 특수용도형화물차는 aria/title·할증 박스 라벨에 유지)',
+          k0['minusTxt'] == '−' and k0['plusTxt'] == '+' and k0['minusAria'] == '5km 줄이기' and k0['plusAria'] == '5km 늘리기'
+          and k0['spTxt'] == '□특수용도형' and '특수용도형화물차' in (k0['spAria'] + k0['spTitle']) and k0['bodyTxt'] == '□하체작업' and '하체작업' in k0['bodyAria']
+          and k0['chipTxt'] == '□특수용도형화물차' and k0['oldName'] is False, (k0['minusTxt'], k0['plusTxt'], k0['minusAria'], k0['plusAria'], k0['spTxt'], k0['bodyTxt'], k0['chipTxt'], k0['oldName']))
+    # [−]/[+] 동작: 25 → 30km(+5km) 261,000원 → 25km 235,300원
+    pgE.click('#dsKmPlus'); pgE.wait_for_timeout(250)
+    pm1 = pgE.evaluate("() => ({km: window.__talkDSState.km, rounded: window.__talkDSState.rounded, amt: document.querySelector('#dsKmAmt').textContent.trim(), pick: document.querySelector('#dsPickSum').textContent.trim()})")
+    pgE.click('#dsKmMinus'); pgE.wait_for_timeout(250)
+    pm2 = pgE.evaluate("() => ({km: window.__talkDSState.km, rounded: window.__talkDSState.rounded, amt: document.querySelector('#dsKmAmt').textContent.trim(), pick: document.querySelector('#dsPickSum').textContent.trim()})")
+    check('v807e-2 [+]/[−] 동작 유지: 25→30km(+5km) 4구간 261,000원 · 다시 25km 235,300원 (금액·요약 실시간 갱신)',
+          pm1['km'] == 30 and pm1['amt'] == '261,000원' and pm1['pick'] == '할증적용 소계 ①: 261,000원' and pm2['km'] == 25 and pm2['amt'] == '235,300원' and pm2['pick'] == '할증적용 소계 ①: 235,300원', (pm1, pm2))
+
+    # ── ① 할증 박스가 1 견인(견인요금표 · 하체작업비 바로 아래)으로 이동 + 흐름 문구 ──
+    oi = k0['order']
+    def _idx(x): return oi.index(x) if x in oi else -1
+    check('v807e-1 할증 박스 이동: 1 견인 = 표 → 선택요약 → 하체작업비 → 할증 박스(할증적용 · 소계 ①) → 2 구난·실비 · 2페이지 할증 박스 0개(빨강 섹션 0)',
+          k0['surIn1'] is True and k0['surIn2'] is False and k0['surChips'] == 9 and k0['tab2cats'] == 3 and k0['tab2red'] == 0 and k0['tab2sur'] == 0
+          and _idx('dsPickSum') < _idx('ds-bodyq') < _idx('dsSurBox') < _idx('ds-nextwrap'), (oi, k0['surIn1'], k0['surIn2'], k0['tab2cats'], k0['tab2red']))
+    check('v807e-1 할증적용 · 소계 ① 흐름: 제목 “할증적용 · 소계 ①” + “견인운임 + 하체작업비 + 안전조치비 + 할증” + 선택요약 1줄 “할증적용 소계 ①: 235,300원”',
+          k0['surHd'] == '할증적용 · 소계 ①' and k0['surDesc'] == '견인운임 + 하체작업비 + 안전조치비 + 할증'
+          and k0['pick'] == '할증적용 소계 ①: 235,300원' and k0['pickH'] <= 30 and '🔵 선택' not in k0['pick'], (k0['surHd'], k0['surDesc'], k0['pick'], k0['pickH']))
+    # ── ③ 회차비 50% 중복 제거 ──
+    turn_txt = [t for t in k0['surTxts'] if '회차비' in t]
+    check('v807e-3 회차비 문구: “회차비(하체+10km 운임 50%)” 1회만(50% 중복 0) · 할증 9종 라벨 그대로',
+          len(turn_txt) == 1 and turn_txt[0] == '□회차비(하체+10km 운임 50%)' and turn_txt[0].count('50%') == 1 and '50%) 50%' not in ' '.join(k0['surTxts'])
+          and len(k0['surTxts']) == 9 and any('기상특보' in t for t in k0['surTxts']) and any('방사선 물질 300%' in t for t in k0['surTxts']), turn_txt)
+
+    # ── ⑤ 스피커 아이콘 숨김 (표준 요금표) ─────────────────────────────────────
+    check('v807e-5 표준 요금표 화면: 상단 스피커 아이콘(#dsSndBtn) 숨김(display none · 폭 0) + 우측 볼륨 바(#volBar) 숨김 유지',
+          k0['snd']['disp'] == 'none' and k0['snd']['w'] == 0 and k0['snd']['hidden'] is True and k0['volHidden'] is True and k0['volH'] == 0, (k0['snd'], k0['volHidden'], k0['volH']))
+
+    # 필수 캡처 01 — 25km · 4구간 선택 상태(프레임 확장)
+    pgE.evaluate("() => { try { window.__talk.expandFrameMax(); } catch (e) {} const s = document.querySelector('#dsFeeScroll'); if (s) s.scrollTop = 0; }")
+    pgE.wait_for_timeout(500)
+    pgE.screenshot(path=SHOTS_E + '/01_요금표_1견인_자동금액_스피커숨김_412x900.png')
+
+    # ── ② [특수용도형화물차] 1터치 ↔ 할증 박스 special 1:1 양방향 ─────────────
+    pgE.click('#dsSpecialBtn'); pgE.wait_for_timeout(250)
+    s1 = pgE.evaluate("""() => { const c = window.__talk.dsCalc(); const chip = document.querySelector('#dsSurBox .ds-chip[data-dssur="special"]'); const btn = document.querySelector('#dsSpecialBtn');
+        return {sur: !!window.__talk.dsState.sur.special, btnOn: btn.classList.contains('is-on'), btnPressed: btn.getAttribute('aria-pressed'), btnCk: btn.querySelector('.ds-ck').textContent,
+          chipOn: chip.classList.contains('is-on'), chipCk: chip.querySelector('.ds-ck').textContent, chipAmt: (chip.querySelector('.ds-camt') || {}).textContent || '',
+          pct: c.pctSum, surAmt: c.surAmt, sub1: c.sub1, total: c.total, amt: document.querySelector('#dsKmAmt').textContent.trim(), pick: document.querySelector('#dsPickSum').textContent.trim()}; }""")
+    exp_s1 = round((235300 + 0) * 30 / 100)
+    check('v807e-2 [특수용도형화물차] 톡 → 할증 special ☑ 1:1(버튼·박스 체크 동시 ☑) · 30%% = %s원 · 소계 ①/총액 %s원 즉시 재계산' % (format(exp_s1, ','), format(235300 + exp_s1, ',')),
+          s1['sur'] is True and s1['btnOn'] is True and s1['btnPressed'] == 'true' and s1['btnCk'] == '☑' and s1['chipOn'] is True and s1['chipCk'] == '☑'
+          and s1['pct'] == 30 and s1['surAmt'] == exp_s1 and s1['sub1'] == 235300 + exp_s1 and s1['total'] == 235300 + exp_s1
+          and s1['amt'] == '235,300원' and s1['pick'] == '할증적용 소계 ①: ' + format(235300 + exp_s1, ',') + '원' and ('+' in s1['chipAmt']), s1)
+    pgE.click('#dsSurBox .ds-chip[data-dssur="special"]'); pgE.wait_for_timeout(250)
+    s2 = pgE.evaluate("""() => { const c = window.__talk.dsCalc(); const btn = document.querySelector('#dsSpecialBtn'); return {sur: !!window.__talk.dsState.sur.special, btnOn: btn.classList.contains('is-on'), btnCk: btn.querySelector('.ds-ck').textContent, pct: c.pctSum, total: c.total, pick: document.querySelector('#dsPickSum').textContent.trim()}; }""")
+    check('v807e-2 반대 방향: 할증 박스 special 칩 해제 → 거리 줄 버튼도 OFF(□) · 할증 0%% · 총액 235,300원',
+          s2['sur'] is False and s2['btnOn'] is False and s2['btnCk'] == '□' and s2['pct'] == 0 and s2['total'] == 235300 and s2['pick'] == '할증적용 소계 ①: 235,300원', s2)
+    pgE.click('#dsSurBox .ds-chip[data-dssur="special"]'); pgE.wait_for_timeout(200)
+    s3 = pgE.evaluate("() => ({sur: !!window.__talk.dsState.sur.special, btnOn: document.querySelector('#dsSpecialBtn').classList.contains('is-on')})")
+    pgE.click('#dsSpecialBtn'); pgE.wait_for_timeout(200)
+    s4 = pgE.evaluate("() => ({sur: !!window.__talk.dsState.sur.special, chipOn: document.querySelector('#dsSurBox .ds-chip[data-dssur=\"special\"]').classList.contains('is-on'), btnText: document.querySelector('#dsSpecialBtn').textContent.trim()})")
+    check('v807e-2 칩 ☑ → 버튼 ON · 버튼 톡 → 칩/버튼 OFF 양방향 완전 동기화', s3['sur'] is True and s3['btnOn'] is True and s4['sur'] is False and s4['chipOn'] is False and s4['btnText'] == '□특수용도형', (s3, s4))
+
+    # ── ② [하체작업] 1터치 ↔ 하체작업비 체크(dsBodyQuick · 2페이지 하체작업비 카드) 1:1 양방향 ──
+    pgE.click('#dsBodyBtn'); pgE.wait_for_timeout(250)
+    b1 = pgE.evaluate("""() => { const c = window.__talk.dsCalc(); return {body: !!window.__talk.dsState.bodyOn, btnOn: document.querySelector('#dsBodyBtn').classList.contains('is-on'), btnPressed: document.querySelector('#dsBodyBtn').getAttribute('aria-pressed'), btnCk: document.querySelector('#dsBodyBtn .ds-ck').textContent,
+        quickOn: document.querySelector('#dsBodyQuick').classList.contains('is-on'), quickCk: document.querySelector('#dsBodyQuick .ds-ck').textContent, cardOn: document.querySelector('#dsBodyCard').classList.contains('is-on'), cardCk: document.querySelector('#dsBodyCard .ds-ck').textContent,
+        bodyAmt: c.body.amount, sub1: c.sub1, total: c.total, pick: document.querySelector('#dsPickSum').textContent.trim()}; }""")
+    check('v807e-2 [하체작업] 톡 → 4구간 하체작업비 80,600원 · 요약 체크 ☑ · 2페이지 카드 ☑ 1:1 동기화 · 소계 ①/총액 315,900원 즉시 재계산',
+          b1['body'] is True and b1['btnOn'] is True and b1['btnPressed'] == 'true' and b1['btnCk'] == '☑' and b1['quickOn'] is True and b1['quickCk'] == '☑'
+          and b1['cardOn'] is True and b1['cardCk'] == '☑' and b1['bodyAmt'] == 80600 and b1['sub1'] == 315900 and b1['total'] == 315900
+          and b1['pick'] == '할증적용 소계 ①: 315,900원', b1)
+    pgE.click('#dsBodyQuick'); pgE.wait_for_timeout(220)
+    b2 = pgE.evaluate("() => ({body: !!window.__talk.dsState.bodyOn, btnOn: document.querySelector('#dsBodyBtn').classList.contains('is-on'), btnCk: document.querySelector('#dsBodyBtn .ds-ck').textContent, total: window.__talk.dsCalc().total})")
+    check('v807e-2 반대 방향: 기존 하체작업비 체크(#dsBodyQuick) 해제 → 거리 줄 [하체작업] 버튼도 OFF(□) · 총액 235,300원',
+          b2['body'] is False and b2['btnOn'] is False and b2['btnCk'] == '□' and b2['total'] == 235300, b2)
+    pgE.click('#dsBodyBtn'); pgE.wait_for_timeout(200)
+    pgE.evaluate("() => window.__talk.dsToggleItem('body')"); pgE.wait_for_timeout(200)
+    b3 = pgE.evaluate("() => ({body: !!window.__talk.dsState.bodyOn, btnOn: document.querySelector('#dsBodyBtn').classList.contains('is-on'), btnCk: document.querySelector('#dsBodyBtn .ds-ck').textContent, cardOn: document.querySelector('#dsBodyCard').classList.contains('is-on'), total: window.__talk.dsCalc().total})")
+    check('v807e-2 2페이지 하체작업비 카드 토글(dsToggleItem) → 거리 줄 [하체작업] 버튼/카드 모두 OFF · 총액 235,300원',
+          b3['body'] is False and b3['btnOn'] is False and b3['btnCk'] == '□' and b3['cardOn'] is False and b3['total'] == 235300, b3)
+
+    # 필수 캡처 02 — 1 견인 아래로 내려온 할증 박스 (스크롤)
+    pgE.evaluate("""() => { const box = document.querySelector('#dsSurBox'); if (box) box.scrollIntoView({block: 'center'}); }"""); pgE.wait_for_timeout(400)
+    pgE.screenshot(path=SHOTS_E + '/02_요금표_1견인_할증박스_412x900.png')
+    # 필수 캡처 03 — 2 구난·실비 할증 미적용 안내
+    pgE.click('#dsFeeTab2'); pgE.wait_for_timeout(300)
+    pgE.evaluate("() => { const s = document.querySelector('#dsFeeScroll'); if (s) s.scrollTop = 0; }"); pgE.wait_for_timeout(250)
+    p2 = pgE.evaluate("""() => { const n = document.querySelector('#dsNoSur'); const b = n ? n.getBoundingClientRect() : null; const pane = document.querySelector('.ds-fee-pane[data-dsepane="2"]');
+        return {txt: n ? n.textContent.trim() : '', h: b ? Math.round(b.height) : 0, sw: n ? n.scrollWidth : 0, cw: n ? n.clientWidth : 0,
+          first: pane && pane.firstElementChild ? (pane.firstElementChild.id || pane.firstElementChild.className) : '', cats: Array.from(pane.querySelectorAll('.ds-cat h4')).map(h => h.textContent.trim()),
+          sur: pane.querySelectorAll('.ds-cat-red, [data-dssur]').length, tab: window.__talkDSFeeTab, hidden1: document.querySelector('.ds-fee-pane[data-dsepane="1"]').hidden}; }""")
+    check('v807e-1 [2 구난·실비] 상단 1줄 안내: “구난·윈치·돌리·보관료·추가 실비는 할증 미적용(협의 영역)” · 1줄 표시 · 할증 박스 0개(크레인·하체·추가 실비 3구역)',
+          p2['txt'] == '구난·윈치·돌리·보관료·추가 실비는 할증 미적용(협의 영역)' and p2['first'] == 'dsNoSur' and 12 <= p2['h'] <= 32 and p2['sw'] <= p2['cw'] + 1
+          and p2['sur'] == 0 and p2['tab'] == 2 and p2['hidden1'] is True and len(p2['cats']) == 3, p2)
+    pgE.screenshot(path=SHOTS_E + '/03_요금표_2구난실비_할증없음_412x900.png')
+
+    # ── ⑤ 소리 나는 화면(유튜브) 볼륨 바는 기존 그대로 ─────────────────────────
+    vv = pgE.evaluate("() => ({docset: window.__talk.volAllowedView('docset'), fee: window.__talk.volAllowedView('fee'), youtube: window.__talk.volAllowedView('youtube'), reel: window.__talk.volAllowedView('reel'), multi: window.__talk.volAllowedView('multi')})")
+    pgE.evaluate("() => window.__talk.openView('youtube')"); pgE.wait_for_timeout(900)
+    vy = pgE.evaluate("() => ({view: window.__talk.state.view, hidden: document.querySelector('#volBar').hidden, h: Math.round(document.querySelector('#volBar').getBoundingClientRect().height)})")
+    check('v807e-5 소리 나는 화면(유튜브·영상·멀티) 볼륨 바는 기존 그대로 표시(숨김은 표준 요금표·홈 등 소리 없는 화면만)',
+          vv['docset'] is False and vv['fee'] is False and vv['youtube'] is True and vv['reel'] is True and vv['multi'] is True and vy['view'] == 'youtube' and vy['hidden'] is False and vy['h'] > 0, (vv, vy))
+
+    # ── ⑤ 계산서 캔버스: 특이사항 / 없음 겹침 제거 ─────────────────────────────
+    pgE.evaluate("() => window.__talk.openDocSet('invoice')"); pgE.wait_for_timeout(700)
+    cvE = pgE.evaluate("""async () => { const t = window.__talk; const orig = CanvasRenderingContext2D.prototype.fillText; const rec = [];
+        CanvasRenderingContext2D.prototype.fillText = function(tx, x, y) { try { const m = this.measureText(String(tx)); const asc = m.actualBoundingBoxAscent || 0, desc = m.actualBoundingBoxDescent || 0; rec.push({tx: String(tx), x: Math.round(x), y: Math.round(y), top: +(y - asc).toFixed(1), bot: +(y + desc).toFixed(1)}); } catch (e) {} return orig.apply(this, arguments); };
+        let pages = []; let err = '';
+        try { pages = await t.dsRenderCanvases('invoice'); } catch (e) { err = String(e); } finally { CanvasRenderingContext2D.prototype.fillText = orig; }
+        const c = pages[0] && pages[0].canvas;
+        const head = rec.filter(r => r.tx === '특이사항').pop(); const none = rec.filter(r => r.tx === '없음').pop();
+        return {err: err, w: c && c.width, h: c && c.height, fits: c && c.__dsFits, f: c && c.__dsF, url: pages[0] && pages[0].url, head: head, none: none,
+          gap: (head && none) ? +(none.top - head.bot).toFixed(1) : null}; }""")
+    check('v807e-5 계산서 캔버스(공식 11쪽): “특이사항” 제목 줄과 “없음” 본문 줄 분리(겹침 0 · 세로 간격 %s px ≥ 4) · A4 900×1273 fits' % cvE['gap'],
+          cvE['err'] == '' and cvE['w'] == 900 and cvE['h'] == 1273 and cvE['fits'] is True
+          and cvE['head'] is not None and cvE['none'] is not None and cvE['gap'] is not None and cvE['gap'] >= 4
+          and cvE['none']['top'] >= cvE['head']['bot'] + 2, {k: v for k, v in cvE.items() if k != 'url'})
+    try:
+        if cvE['url'] and cvE['url'].startswith('data:image/png;base64,'):
+            open(SHOTS_E + '/04_계산서_특이사항_간격수정_canvas.png', 'wb').write(base64.b64decode(cvE['url'].split(',', 1)[1]))
+            check('v807e-5 필수 캡처 04_계산서_특이사항_간격수정_canvas.png 저장', os.path.getsize(SHOTS_E + '/04_계산서_특이사항_간격수정_canvas.png') > 20000)
+        else:
+            check('v807e-5 필수 캡처 04_계산서_특이사항_간격수정_canvas.png 저장', False)
+    except Exception as ex:
+        check('v807e-5 필수 캡처 04_계산서_특이사항_간격수정_canvas.png 저장', False, str(ex)[:100])
+    # 특이사항 2줄 입력 시에도 제목과 첫 줄 겹침 0
+    pgE.evaluate("""() => { const t = window.__talk; t.dsSetPage(2); t.dsSetFeeTab(2); const n = document.querySelector('#dsNote'); n.value = '후방 추돌로 핸들 잠김\\n윈치 작업 후 에어 공급'; n.dispatchEvent(new Event('input', {bubbles: true})); }""")
+    pgE.wait_for_timeout(350)
+    cvE2 = pgE.evaluate("""async () => { const t = window.__talk; const orig = CanvasRenderingContext2D.prototype.fillText; const rec = [];
+        CanvasRenderingContext2D.prototype.fillText = function(tx, x, y) { try { const m = this.measureText(String(tx)); const asc = m.actualBoundingBoxAscent || 0, desc = m.actualBoundingBoxDescent || 0; rec.push({tx: String(tx), top: +(y - asc).toFixed(1), bot: +(y + desc).toFixed(1)}); } catch (e) {} return orig.apply(this, arguments); };
+        let pages = []; try { pages = await t.dsRenderCanvases('invoice'); } finally { CanvasRenderingContext2D.prototype.fillText = orig; }
+        const head = rec.filter(r => r.tx === '특이사항').pop(); const l1 = rec.filter(r => r.tx === '후방 추돌로 핸들 잠김').pop(); const l2 = rec.filter(r => r.tx === '윈치 작업 후 에어 공급').pop();
+        return {head: head, l1: l1, l2: l2, gap: (head && l1) ? +(l1.top - head.bot).toFixed(1) : null, gap2: (l1 && l2) ? +(l2.bot - l1.bot).toFixed(1) : null, pages: pages.length}; }""")
+    check('v807e-5 특이사항 2줄 입력 시에도 제목 ↔ 첫 줄 간격 유지(겹침 0) · 줄 간격 일정',
+          cvE2['head'] is not None and cvE2['l1'] is not None and cvE2['l2'] is not None and cvE2['gap'] is not None and cvE2['gap'] >= 4 and cvE2['gap2'] >= 8 and cvE2['pages'] == 1, cvE2)
+
+    check('v807e JS 오류 0 (412×900)', len(errsE) == 0, errsE[:6])
+    pgE.close(); ctxE.close()
+
+    # ══ 360×740 좁은 폰: 거리 줄 2줄 무잘림 + 1터치 동기화 ═══════════════════
+    ctxE2 = br.new_context(viewport={'width': 360, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                           permissions=['camera', 'microphone', 'geolocation'], geolocation={'latitude': 37.3345, 'longitude': 126.8636},
+                           user_agent='Mozilla/5.0 (Linux; Android 13; SM-G991N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36')
+    stE2 = {}
+    for pat in ('https://rekka-ai-proxy.mokis6440.workers.dev/**', 'https://rekka-fleet.mokis6440.workers.dev/**',
+                'https://www.youtube.com/**', 'https://i.ytimg.com/**', 'https://api.open-meteo.com/**',
+                'https://tile.openstreetmap.org/**', 'https://cctv.mock.local/**'):
+        ctxE2.route(pat, make_routes(stE2))
+    ctxE2.add_init_script(INIT_JS)
+    errsE2 = []
+    pgE2 = ctxE2.new_page()
+    pgE2.on('pageerror', lambda e: errsE2.append('pageerror:' + str(e)[:300]))
+    pgE2.on('console', lambda m: errsE2.append('console:' + m.text[:200]) if m.type == 'error' else None)
+    pgE2.goto(url, wait_until='domcontentloaded'); pgE2.wait_for_timeout(2600 if LIVE else 2200)
+    pgE2.evaluate("() => window.__talk.openDocSet('fee')"); pgE2.wait_for_timeout(700)
+    pgE2.evaluate("() => window.__talk.dsSetPage(1)"); pgE2.wait_for_timeout(200)
+    pgE2.evaluate("() => window.__talk.dsSetFeeTab(1)"); pgE2.wait_for_timeout(250)
+    pgE2.click('#dsTowTbl .ds-cell[data-dskmrow="3"][data-dsseg="3"]'); pgE2.wait_for_timeout(350)
+    k360 = pgE2.evaluate(K0)
+    seq3 = [('거리', k360['lbl']), ('−', k360['mi']), ('km', k360['inp']), ('+', k360['pl']), ('하체작업', k360['bd']), ('특수용도형', k360['sp']), ('235,300원', k360['am'])]
+    lefts3 = [x[1]['l'] for x in seq3]
+    same_row3 = all(abs((k['t'] + k['b']) - (k360['mi']['t'] + k360['mi']['b'])) <= 4 for _, k in seq3) and all(k['b'] <= k360['bar']['b'] + 1 for _, k in seq3)
+    check('v807e-2 360px 거리 줄: 거리 [-][25][+] [하체작업] [특수용도형] 235,300원 한 줄 무잘림(가로 넘침 0 · 스크롤 0 · 순서 유지)',
+          lefts3 == sorted(lefts3) and same_row3 and k360['over'] == 0 and k360['barSW'] <= k360['barCW'] + 1 and k360['hScroll'] <= 1 and k360['docSW'] <= 360
+          and k360['sp']['w'] > 0 and k360['bd']['w'] > 0 and k360['bd']['r'] <= k360['sp']['l'] and k360['sp']['r'] <= k360['am']['l'] + 1 and k360['am']['r'] <= k360['bar']['r'] + 1
+          and k360['amtTxt'] == '235,300원' and k360['amtSw'] <= k360['amtCw'] + 1,
+          {'seq': [(n, k['l'], k['r'], k['t'], k['b']) for n, k in seq3], 'bar': k360['bar'], 'over': k360['over'], 'barSW': k360['barSW'], 'barCW': k360['barCW'], 'hScroll': k360['hScroll']})
+    # 큰 금액(350km·4구간 = 1,854,200원)도 360px 한 줄 무잘림
+    pgE2.evaluate("() => window.__talk.dsSetKm('350')"); pgE2.wait_for_timeout(300)
+    k360b = pgE2.evaluate(K0)
+    check('v807e-2 360px 큰 금액(350km·4구간 1,854,200원)도 한 줄 무잘림 · amount right ≤ bar right · [−]/[+] aria “10km 줄이기/늘리기”',
+          k360b['amtTxt'] == '1,854,200원' and k360b['over'] == 0 and k360b['barSW'] <= k360b['barCW'] + 1 and k360b['hScroll'] <= 1
+          and k360b['am']['r'] <= k360b['bar']['r'] + 1 and k360b['am']['l'] >= k360b['sp']['r'] - 1 and k360b['amtSw'] <= k360b['amtCw'] + 1
+          and k360b['minusAria'] == '10km 줄이기' and k360b['plusAria'] == '10km 늘리기', {'amt': k360b['amtTxt'], 'seq': [(n, k['l'], k['r']) for n, k in [('거리', k360b['lbl']), ('−', k360b['mi']), ('km', k360b['inp']), ('+', k360b['pl']), ('하체작업', k360b['bd']), ('특수용도형', k360b['sp']), ('amt', k360b['am'])]], 'over': k360b['over'], 'barSW': k360b['barSW'], 'barCW': k360b['barCW']})
+    pgE2.evaluate("() => window.__talk.dsSelectCell(3, 25, false)"); pgE2.wait_for_timeout(250)
+    pgE2.click('#dsSpecialBtn'); pgE2.wait_for_timeout(250)
+    pgE2.click('#dsBodyBtn'); pgE2.wait_for_timeout(250)
+    t360 = pgE2.evaluate("""() => { const c = window.__talk.dsCalc(); return {sur: !!window.__talk.dsState.sur.special, body: !!window.__talk.dsState.bodyOn, pct: c.pctSum, surAmt: c.surAmt, sub1: c.sub1, total: c.total,
+        spOn: document.querySelector('#dsSpecialBtn').classList.contains('is-on'), bdOn: document.querySelector('#dsBodyBtn').classList.contains('is-on'), pick: document.querySelector('#dsPickSum').textContent.trim()}; }""")
+    exp3 = 235300 + 80600 + round((235300 + 80600) * 30 / 100)
+    check('v807e-2 360px에서도 [특수용도형화물차] + [하체작업] 둘 다 톡 → 30%% 할증 + 하체작업비 = 소계 ① %s원(정확)' % format(exp3, ','),
+          t360['sur'] is True and t360['body'] is True and t360['pct'] == 30 and t360['surAmt'] == round((235300 + 80600) * 30 / 100) and t360['sub1'] == exp3 and t360['total'] == exp3
+          and t360['spOn'] is True and t360['bdOn'] is True and t360['pick'] == '할증적용 소계 ①: ' + format(exp3, ',') + '원', t360)
+    pgE2.screenshot(path=SHOTS_E + '/05_요금표_360x740_2줄_버튼_ON.png')
+    check('v807e JS 오류 0 (360×740)', len(errsE2) == 0, errsE2[:6])
+    pgE2.close(); ctxE2.close()
+
+
 def main():
     httpd = None
     if not LIVE:
         httpd = TS(('127.0.0.1', PORT), functools.partial(H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=807d&dev=4984' % PORT)
+    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=807e&dev=4984' % PORT)
     url = base + ('&t=%d' % int(time.time()) if LIVE else '')
     print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -1030,6 +1287,16 @@ def main():
             br = p.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required',
                                          '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
             run_v807d_block(br, url, LIVE)
+            br.close()
+        if httpd: httpd.shutdown()
+        print('\nFAILS:', fails, flush=True)
+        sys.exit(1 if fails else 0)
+
+    if os.environ.get('ONLY') == '5':
+        with sync_playwright() as p:
+            br = p.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required',
+                                         '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
+            run_v807e_block(br, url, LIVE)
             br.close()
         if httpd: httpd.shutdown()
         print('\nFAILS:', fails, flush=True)
@@ -1949,20 +2216,20 @@ def main():
         check('v807-D 다른 칸 톡 → 파랑 단일 선택 이동(20km·4구간 209,600 · 이전 칸 해제)', s3['oldSel'] is False and s3['newCk'] == '☑' and s3['selCount'] == 1 and s3['st']['seg'] == 3 and s3['st']['km'] == 20 and s3['st']['total'] == 209600, s3)
         # 100km 초과 행 + [-10km][+10km]
         pg6.click('#dsTowTbl .ds-cell.ds-over[data-dsseg="4"]'); pg6.wait_for_timeout(200)
-        s4 = pg6.evaluate("() => ({st: window.__talkDSState, plus: document.querySelector('#dsKmPlus').textContent, minus: document.querySelector('#dsKmMinus').textContent, km: document.querySelector('#dsKm').value, note: document.querySelector('#dsKmNote').textContent, base: document.querySelector('#dsTowTbl .ds-cell[data-dskmrow=\"18\"][data-dsseg=\"4\"]').classList.contains('is-base')})")
-        check('v807-D 100km 초과 칸 톡 → 101km(5구간) 728,200+61,500 = 789,700원 · [−10km][+10km] 표시', s4['st']['km'] == 101 and s4['st']['total'] == 789700 and s4['plus'] == '+10km' and s4['minus'] == '−10km' and s4['km'] == '101' and '61,500' in s4['note'], s4)
+        s4 = pg6.evaluate("() => ({st: window.__talkDSState, plus: document.querySelector('#dsKmPlus').textContent, minus: document.querySelector('#dsKmMinus').textContent, plusAria: document.querySelector('#dsKmPlus').getAttribute('aria-label'), minusAria: document.querySelector('#dsKmMinus').getAttribute('aria-label'), km: document.querySelector('#dsKm').value, amt: (document.querySelector('#dsKmAmt') || {}).textContent || '', base: document.querySelector('#dsTowTbl .ds-cell[data-dskmrow=\"18\"][data-dsseg=\"4\"]').classList.contains('is-base')})")
+        check('v807-D 100km 초과 칸 톡 → 101km(5구간) 728,200+61,500 = 789,700원 · [−][+] 기호(aria 10km) 유지 · 거리 줄 자동 금액 “789,700원”', s4['st']['km'] == 101 and s4['st']['total'] == 789700 and s4['plus'] == '+' and s4['minus'] == '−' and s4['plusAria'] == '10km 늘리기' and s4['minusAria'] == '10km 줄이기' and s4['km'] == '101' and s4['amt'] == '789,700원', s4)
         pg6.click('#dsKmPlus'); pg6.wait_for_timeout(120); pg6.click('#dsKmPlus'); pg6.wait_for_timeout(200)
         s5 = pg6.evaluate("() => window.__talkDSState")
         check('v807-D [+10km]×2 → 121km · 10km 단위 올림 3회 → 728,200+184,500 = 912,700원', s5['km'] == 121 and s5['towAmount'] == 912700 and s5['total'] == 912700, s5)
         pg6.fill('#dsKm', '13'); pg6.wait_for_timeout(250)
-        s6 = pg6.evaluate("() => ({st: window.__talkDSState, selRow: document.querySelector('#dsTowTbl .ds-cell.is-sel') ? document.querySelector('#dsTowTbl .ds-cell.is-sel').getAttribute('data-dskm') : null, note: document.querySelector('#dsKmNote').textContent})")
+        s6 = pg6.evaluate("() => ({st: window.__talkDSState, selRow: document.querySelector('#dsTowTbl .ds-cell.is-sel') ? document.querySelector('#dsTowTbl .ds-cell.is-sel').getAttribute('data-dskm') : null, amt: (document.querySelector('#dsKmAmt') || {}).textContent || ''})")
         check('v807-D 거리 직접입력 13km → 15km 칸 자동 선택(5km 올림) · 209,600→5구간 12톤 15km 216,200원', s6['st']['km'] == 13 and s6['st']['rounded'] == 15 and s6['st']['towAmount'] == 216200 and s6['selRow'] == '15', s6)
         pg6.screenshot(path=SHOTS + '/01_요금표_1견인_체크_412x900.png')
 
         # ── E. 2페이지 구난·실비: 크레인·윈치·돌리·보관료 50만 캡 · 할증 · 추가 실비 ──
         pg6.click('#dsFeeTab2'); pg6.wait_for_timeout(250)
         e0 = pg6.evaluate("() => ({tab: window.__talkDSFeeTab, p1: document.querySelector('.ds-fee-pane[data-dsepane=\"1\"]').hidden, p2: document.querySelector('.ds-fee-pane[data-dsepane=\"2\"]').hidden, cat: document.querySelectorAll('.ds-fee-pane[data-dsepane=\"2\"] .ds-cat').length})")
-        check('v807-E [2 구난·실비] 탭 → 2페이지(크레인·하체·할증·추가 실비 4구역) 표시', e0['tab'] == 2 and e0['p1'] is True and e0['p2'] is False and e0['cat'] == 4, e0)
+        check('v807-E [2 구난·실비] 탭 → 2페이지(크레인·하체·추가 실비 3구역 · 할증은 v807e 로 1 견인 이동) 표시', e0['tab'] == 2 and e0['p1'] is True and e0['p2'] is False and e0['cat'] == 3, e0)
         # 5구간 유지: 크레인 804,800
         pg6.click('[data-dstoggle="crane"]'); pg6.wait_for_timeout(150)
         pg6.click('[data-dsqty="crane:1"]'); pg6.wait_for_timeout(150)
@@ -1979,7 +2246,8 @@ def main():
             pg6.click('[data-dsqty="store:1"]'); pg6.wait_for_timeout(40)
         e2 = pg6.evaluate("() => { const c = window.__talk.dsCalc(); return {store: c.store, txt: document.querySelector('#dsU_store').textContent, p: document.querySelector('#dsP_store').textContent}; }")
         check('v807-E 보관료 5구간 1일 124,800 · 5일 = 624,000 → 1회 최대 500,000원 상한 캡', e2['store']['on'] is True and e2['store']['days'] == 5 and e2['store']['raw'] == 624000 and e2['store']['amount'] == 500000 and e2['store']['capped'] is True and '500,000' in e2['p'], e2)
-        # 할증: 야간 30 + 기상특보 30 + 고속도로 10 = 70% (견인 + 하체 기준)
+        # 할증: 야간 30 + 기상특보 30 + 고속도로 10 = 70% (견인 + 하체 기준) — v807e: 할증 박스는 1 견인 탭
+        pg6.click('#dsFeeTab1'); pg6.wait_for_timeout(200)
         pg6.click('[data-dssur="night"]'); pg6.wait_for_timeout(100)
         pg6.click('[data-dssur="wx"]'); pg6.wait_for_timeout(100)
         pg6.click('[data-dssur="hwy"]'); pg6.wait_for_timeout(150)
@@ -1997,6 +2265,7 @@ def main():
         e5 = pg6.evaluate("() => { const c = window.__talk.dsCalc(); return {turn: c.turn, expect: Math.round((c.body.amount + window.__talk.DS_TOW[0][c.seg]) * 0.5)}; }")
         check('v807-E 회차비 = (하체작업비 + 10km 견인운임) × 50%% = %s원' % format(e5['turn']['amount'], ','), e5['turn']['on'] is True and e5['turn']['amount'] == e5['expect'] and e5['turn']['amount'] == round((104000 + 174500) * 0.5), e5)
         pg6.click('[data-dssur="turn"]'); pg6.wait_for_timeout(120)
+        pg6.click('#dsFeeTab2'); pg6.wait_for_timeout(200)
 
         # ── F. 추가 실비 4칩 + 영수증 첨부 + 행 삭제 ──
         f0 = pg6.evaluate("() => Array.from(document.querySelectorAll('.ds-xadd')).map(b => b.textContent.trim())")
@@ -2139,12 +2408,12 @@ def main():
         pg6.fill('#dsCarNo', '99가0000'); pg6.wait_for_timeout(150)
         l2 = pg6.evaluate("() => window.__talkDSSnd || 0")
         check('v807-L 직접 타이핑 → 탁탁! 타건음', l2 > l1, (l1, l2))
-        pg6.click('#dsSndBtn'); pg6.wait_for_timeout(150)
+        pg6.evaluate("() => window.__talk.dsToggleSound()"); pg6.wait_for_timeout(150)
         l3 = pg6.evaluate("() => ({on: window.__talk.dsState.sndOn, pressed: document.querySelector('#dsSndBtn').getAttribute('aria-pressed'), cnt: window.__talkDSSnd})")
         pg6.click('#dsTowTbl .ds-cell[data-dskmrow="5"][data-dsseg="2"]'); pg6.wait_for_timeout(150)
         l4 = pg6.evaluate("() => window.__talkDSSnd")
         check('v807-L [🔇] 1터치 토글 → 무음(카운트 증가 0)', l3['on'] is False and l3['pressed'] == 'false' and l4 == l3['cnt'], (l3, l4))
-        pg6.click('#dsSndBtn'); pg6.wait_for_timeout(150)
+        pg6.evaluate("() => window.__talk.dsToggleSound()"); pg6.wait_for_timeout(150)
         l4b = pg6.evaluate("() => window.__talkDSSnd")
         pg6.evaluate("() => { const f = document.querySelector('#ytFrame'); f.setAttribute('data-vid', 'MOCKYT0001'); f.removeAttribute('data-blank'); f.hidden = false; window.__talk.state.shush = true; }")
         pg6.wait_for_timeout(260)
@@ -2528,6 +2797,8 @@ def main():
             run_v807c_block(br, url, LIVE)
         if os.environ.get('ONLY') != '1':
             run_v807d_block(br, url, LIVE)
+        if os.environ.get('ONLY') != '1':
+            run_v807e_block(br, url, LIVE)
         pg7.close(); ctx7.close()
         check('JS 오류 0 (v807 412×900 · 360×740)', len(errs6) == 0 and len(errs7) == 0, (errs6[:5], errs7[:5]))
         pg6.close(); ctx6.close()
@@ -2545,7 +2816,7 @@ def main():
         files = ['talk.html', 'assets/talk-mode.css', 'assets/talk-mode.js', 'assets/rk-talk-cam-v803.css', 'assets/rk-talk-cam-v803.js', 'sw.js', 'assets/rekki-60s-silent-poster.jpg', 'assets/rekki-60s-ad-poster.jpg', 'assets/logo-orb.png']
         for fn in files:
             try:
-                q = '?v=807d' if fn != 'sw.js' else '?t=%d' % int(time.time())
+                q = '?v=807e' if fn != 'sw.js' else '?t=%d' % int(time.time())
                 code, data = get(base_live + fn + q)
                 local = open(os.path.join(ROOT, fn), 'rb').read()
                 if fn.endswith('.html'):
@@ -2556,7 +2827,7 @@ def main():
         try:
             code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
             swt = sw.decode('utf-8', 'ignore')
-            check('실서버 sw.js CACHE = rekka-24h-v807d + CORE ?v=807d', "var CACHE = 'rekka-24h-v807d'" in swt and "'./talk.html?v=807d'" in swt and './assets/rk-talk-cam-v803.js?v=807d' in swt and './assets/talk-mode.js?v=807d' in swt and './assets/talk-mode.css?v=807d' in swt)
+            check('실서버 sw.js CACHE = rekka-24h-v807e + CORE ?v=807e', "var CACHE = 'rekka-24h-v807e'" in swt and "'./talk.html?v=807e'" in swt and './assets/rk-talk-cam-v803.js?v=807e' in swt and './assets/talk-mode.js?v=807e' in swt and './assets/talk-mode.css?v=807e' in swt)
         except Exception as ex:
             check('실서버 sw.js CACHE = rekka-24h-v807', False, str(ex)[:120])
 

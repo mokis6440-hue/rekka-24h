@@ -10,9 +10,9 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=807d">
+<link rel="stylesheet" href="assets/talk-mode.css?v=807e">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807d">
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807e">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -197,7 +197,8 @@
             <button type="button" class="ds-platebtn" id="dsPlateBtn" aria-label="만능 카메라로 번호판 찍어 차량번호·차종 자동 입력">📷 번호판 찍기</button>
             <label class="ds-vf"><span>차량번호</span><input id="dsCarNo" data-dssync="carNo" type="text" placeholder="12가3456" autocomplete="off" aria-label="차량번호"></label>
             <label class="ds-vf"><span>차종</span><input id="dsCarType" data-dssync="carType" type="text" placeholder="5톤 윙" autocomplete="off" aria-label="차종"></label>
-            <button type="button" class="ds-sndbtn on" id="dsSndBtn" aria-pressed="true" aria-label="타건음 켜짐 — 누르면 끄기" title="타건음 켜기·끄기">🔊</button>
+            <!-- v807e — 소리 없는 표준 요금표 화면: 스피커 아이콘 숨김(타건음 토글은 유지 · 소리 나는 화면의 볼륨 바는 그대로) -->
+            <button type="button" class="ds-sndbtn on" id="dsSndBtn" hidden aria-pressed="true" aria-label="타건음 켜짐 — 누르면 끄기" title="타건음 켜기·끄기">🔊</button>
           </div>
           <div class="ds-track" id="dsTrack">
             <!-- ① 왼쪽: 구난동의서 [별지 제15호서식] 컬러 통일 -->
@@ -609,7 +610,7 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=807d"></script>
-<script src="assets/rk-talk-cam-v803.js?v=807d"></script>
+<script src="assets/talk-mode.js?v=807e"></script>
+<script src="assets/rk-talk-cam-v803.js?v=807e"></script>
 </body>
 </html>

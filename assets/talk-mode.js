@@ -7348,7 +7348,7 @@
     { k: 'wx', label: '기상특보', short: '기상특보', pct: 30, kind: 'pct' },
     { k: 'night', label: '야간(20:00~06:00)', short: '야간', pct: 30, kind: 'pct' },
     { k: 'holi', label: '휴일·법정공휴일', short: '휴일', pct: 30, kind: 'pct' },
-    { k: 'special', label: '중·대형 특수용도형 화물차·특수차', short: '특수용도형', pct: 30, kind: 'pct' },
+    { k: 'special', label: '특수용도형화물차', short: '특수용도형', pct: 30, kind: 'pct' },
     { k: 'hwy', label: '고속도로 본선', short: '고속도로 본선', pct: 10, kind: 'pct' },
     { k: 'turn', label: '회차비(하체+10km 운임 50%)', short: '회차비', pct: 0, kind: 'turn' },
     { k: 'haz', label: '위험물 100%', short: '위험물', pct: 100, kind: 'haz' },
@@ -7637,11 +7637,16 @@
   }
   function dsTowTableHtml() {
     var h = '<div class="ds-fee-pane" data-dsepane="1">';
+    /* v807e — 거리 줄: 거리 [-] [km] [+] [하체작업] [특수용도형] [자동 계산 금액] (중복 문구 제거 · 412/360 한 줄 무잘림) */
     h += '<div class="ds-kmbar"><span class="ds-kmlb">거리</span>'
-      + '<button type="button" class="ds-kmstep" data-dskm="-1" id="dsKmMinus">−5km</button>'
+      + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="-1" id="dsKmMinus" aria-label="5km 줄이기">−</button>'
       + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
-      + '<button type="button" class="ds-kmstep" data-dskm="1" id="dsKmPlus">+5km</button>'
-      + '<span class="ds-kmnote" id="dsKmNote">5km 단위 올림</span></div>';
+      + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" id="dsKmPlus" aria-label="5km 늘리기">+</button>'
+      + '<span class="ds-kmquick">'
+      + '<button type="button" class="ds-specbtn ds-bodybtn" id="dsBodyBtn" aria-pressed="false" aria-label="하체작업비 (하체작업비 체크와 1:1 동기화)" title="하체작업비 — 하체작업비 체크와 1:1 동기화"><i class="ds-ck">□</i>하체작업</button>'
+      + '<button type="button" class="ds-specbtn" id="dsSpecialBtn" data-dssur="special" aria-pressed="false" aria-label="특수용도형화물차 할증 (할증 박스와 1:1 동기화)" title="특수용도형화물차 할증 — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>특수용도형</button>'
+      + '</span>'
+      + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b></div>';
     h += '<div class="ds-tblwrap"><table class="ds-tbl" id="dsTowTbl"><thead><tr><th class="ds-kmh">거리</th>';
     DS_SEGS.forEach(function (s, i) {
       h += '<th class="ds-segh" data-dsseg="' + i + '" role="button" tabindex="0"><i class="ds-ck">□</i><b>' + s.label + '</b><small>' + s.cap + '</small></th>';
@@ -7659,8 +7664,15 @@
       h += '<td class="ds-cell ds-over" data-dskm="101" data-dsover="1" data-dsseg="' + s2 + '" role="button" tabindex="0"><i class="ds-ck">□</i><b>+' + cvMoney(DS_TOW_INC[s2]) + '</b></td>';
     }
     h += '</tr></tbody></table></div>';
-    h += '<div class="ds-pick" id="dsPickSum" aria-live="polite">아직 고른 금액이 없어요 — 금액 칸을 톡 눌러 주세요</div>';
+    h += '<div class="ds-pick" id="dsPickSum" aria-live="polite">할증적용 소계 ①: 0원</div>';
     h += '<div class="ds-bodyq"><button type="button" class="ds-q" data-dsbody="1" id="dsBodyQuick"><i class="ds-ck">□</i><span>하체작업비</span><b id="dsBodyQuickAmt">36,800원</b></button><span class="ds-bodyq-note">🟢 2페이지와 연계</span></div>';
+    /* v807e — 할증 박스: 2 구난·실비 → 1 견인 이동(견인요금표 · 하체작업비 바로 아래) · 할증적용(소계 ①) 흐름 */
+    h += '<section class="ds-cat ds-cat-red ds-surbox" id="dsSurBox"><h4 class="ds-surhd"><i class="ds-dot"></i>할증적용 · 소계 ①</h4>'
+      + '<p class="ds-surdesc">견인운임 + 하체작업비 + 안전조치비 + 할증</p><div class="ds-chips">';
+    DS_SURS.forEach(function (s) {
+      h += '<button type="button" class="ds-chip red" data-dssur="' + s.k + '"><i class="ds-ck">□</i><span>' + s.label + '</span><em class="ds-camt" data-dssuramt="' + s.k + '"></em></button>';
+    });
+    h += '</div></section>';
     h += '<div class="ds-nextwrap"><button type="button" class="ds-nexttab" id="dsNextTab2">2 구난·실비 →</button></div>';
     h += '<p class="ds-official-note">※ 국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</p><p class="ds-law center ds-fee-law" id="dsFeeLaw">' + esc(DS_LAW_FEE) + '</p>';
     h += '</div>';
@@ -7668,6 +7680,8 @@
   }
   function dsFee2Html() {
     var h = '<div class="ds-fee-pane" data-dsepane="2" hidden>';
+    /* v807e — 할증은 1 견인(할증적용)으로 이동 → 2 구난·실비는 할증 미적용 안내 1줄 */
+    h += '<div class="ds-nosur" id="dsNoSur">구난·윈치·돌리·보관료·추가 실비는 할증 미적용(협의 영역)</div>';
     h += '<section class="ds-cat ds-cat-orange"><h4><i class="ds-dot"></i>크레인 · 윈치 · 돌리</h4>';
     h += dsItemCard('crane', '크레인', '구난장비 기본 4시간');
     h += dsItemCard('craneOt', '크레인 초과', '매 1시간마다 가산');
@@ -7681,11 +7695,6 @@
     h += '<div class="ds-card" id="dsStoreCard"><button type="button" class="ds-cardmain" data-dstoggle="store"><i class="ds-ck">□</i><span class="ds-cn">보관료 <small>72시간 이상 · 1일당 · 1회 최대 500,000원</small></span><b class="ds-cp" id="dsP_store">0원</b></button>'
       + '<div class="ds-qty"><button type="button" data-dsqty="store:-1" aria-label="보관일 줄이기">−</button><span id="dsQ_store">1일</span><button type="button" data-dsqty="store:1" aria-label="보관일 늘리기">+</button><em id="dsU_store"></em></div></div>';
     h += '</section>';
-    h += '<section class="ds-cat ds-cat-red"><h4><i class="ds-dot"></i>할증</h4><div class="ds-chips">';
-    DS_SURS.forEach(function (s) {
-      h += '<button type="button" class="ds-chip red" data-dssur="' + s.k + '"><i class="ds-ck">□</i><span>' + s.label + '</span>' + (s.k === 'turn' ? '<b>50%</b>' : '') + '<em class="ds-camt" data-dssuramt="' + s.k + '"></em></button>';
-    });
-    h += '</div></section>';
     h += '<section class="ds-cat ds-cat-purple"><h4><i class="ds-dot"></i>추가 실비</h4><div class="ds-xadds">';
     DS_EXTRAS.forEach(function (x) { h += '<button type="button" class="ds-xadd" data-dsxadd="' + x.cat + '">＋ ' + x.label + '</button>'; });
     h += '</div><div class="ds-xlist" id="dsXList"></div></section>';
@@ -7834,25 +7843,24 @@
     });
     /* 거리 바 */
     if (dsEls.km && document.activeElement !== dsEls.km) dsEls.km.value = ds.km > 0 ? String(ds.km) : '';
-    var minus = document.getElementById('dsKmMinus'), plus = document.getElementById('dsKmPlus'), note = document.getElementById('dsKmNote');
+    var minus = document.getElementById('dsKmMinus'), plus = document.getElementById('dsKmPlus');
     var over100 = ds.km > 100;
-    if (minus) minus.textContent = over100 ? '−10km' : '−5km';
-    if (plus) plus.textContent = over100 ? '+10km' : '+5km';
-    if (note) {
-      if (!ds.km) note.textContent = '5km 단위 올림 · 100km 초과 10km 단위';
-      else if (ds.km <= 100) note.textContent = c.tow.on ? (c.tow.rounded === ds.km ? (ds.km + 'km · ' + c.tow.rounded + 'km 단가 적용') : (ds.km + 'km → ' + c.tow.rounded + 'km 올림 단가 (5km 단위)')) : '5km 단위 올림';
-      else note.textContent = c.tow.on ? ('100km ' + cvMoney(c.tow.base) + ' + 10km당 ' + cvMoney(DS_TOW_INC[c.seg]) + ' × ' + c.tow.units) : '10km 단위 올림';
+    if (minus) { minus.textContent = '−'; minus.setAttribute('aria-label', over100 ? '10km 줄이기' : '5km 줄이기'); }
+    if (plus) { plus.textContent = '+'; plus.setAttribute('aria-label', over100 ? '10km 늘리기' : '5km 늘리기'); }
+    /* v807e — 거리 줄 오른쪽: 중복 문구 대신 현재 계산 금액(견인운임) 짧고 굵게 · tabular-nums */
+    var kmAmt = document.getElementById('dsKmAmt');
+    if (kmAmt) {
+      var amtNow = c.tow.on ? c.tow.amount : 0;
+      kmAmt.textContent = won(amtNow);
+      kmAmt.classList.toggle('is-zero', !amtNow);
+      kmAmt.setAttribute('data-tow', String(amtNow));
+      kmAmt.setAttribute('data-total', String(c.total));
     }
-    /* 선택 요약 */
+    /* 선택 요약 — 1줄: 할증적용 소계 ① */
     var pick = document.getElementById('dsPickSum');
     if (pick) {
-      if (!c.tow.on) pick.textContent = '아직 고른 금액이 없어요 — 금액 칸을 톡 눌러 주세요';
-      else {
-        var s2 = DS_SEGS[c.seg];
-        pick.textContent = '🔵 선택: ' + s2.label + '(' + s2.cap + ') · ' + dsKmText(c) + ' → 견인운임 ' + won(c.tow.amount)
-          + (c.tow.km > 100 ? ' (100km ' + cvMoney(c.tow.base) + ' + ' + cvMoney(DS_TOW_INC[c.seg]) + '×' + c.tow.units + ')' : '')
-          + ' · 총액 ' + won(c.total);
-      }
+      pick.classList.toggle('is-zero', !c.sub1);
+      pick.textContent = '할증적용 소계 ①: ' + won(c.sub1);
     }
     var bq = document.getElementById('dsBodyQuick'), bqa = document.getElementById('dsBodyQuickAmt');
     if (bq) { bq.classList.toggle('is-on', !!ds.bodyOn); var ck2 = bq.querySelector('.ds-ck'); if (ck2) ck2.textContent = ds.bodyOn ? '☑' : '□'; }
@@ -7898,6 +7906,21 @@
         else am.textContent = '+' + cvMoney(Math.round(c.surBase * s.pct / 100)) + '원';
       }
     });
+    /* v807e — 거리 줄 1터치 버튼: [특수용도형화물차] ↔ 할증 special · [하체작업] ↔ 하체작업비(body) 1:1 양방향 동기화 */
+    var spBtn = document.getElementById('dsSpecialBtn');
+    if (spBtn) {
+      var spOn = !!ds.sur.special;
+      spBtn.classList.toggle('is-on', spOn);
+      spBtn.setAttribute('aria-pressed', spOn ? 'true' : 'false');
+      var spCk = spBtn.querySelector('.ds-ck'); if (spCk) spCk.textContent = spOn ? '☑' : '□';
+    }
+    var bdBtn = document.getElementById('dsBodyBtn');
+    if (bdBtn) {
+      var bdOn = !!c.body.on;
+      bdBtn.classList.toggle('is-on', bdOn);
+      bdBtn.setAttribute('aria-pressed', bdOn ? 'true' : 'false');
+      var bdCk = bdBtn.querySelector('.ds-ck'); if (bdCk) bdCk.textContent = bdOn ? '☑' : '□';
+    }
     /* 특이사항 줄 수 */
     var nc = document.getElementById('dsNoteCount');
     if (nc) {
@@ -8754,23 +8777,27 @@
     }
     y += grandH + 8;
 
-    /* 특이사항 */
+    /* 특이사항 — v807e: 제목 '특이사항' 줄과 본문('없음') 첫 줄 사이 여유 확보(겹침 제거) */
     var memo = String(ds.note || '').trim() || '없음';
     var noteF = Math.round(f * 0.64);
     x.font = '700 ' + noteF + 'px ' + FT;
     var mLs = cvWrap(x, memo, W - P * 2 - 24);
     if (att.attach) { mLs = mLs.slice(0, 2); if (String(ds.note || '').trim().length > 30) mLs.push('… (세부 특이사항은 [별첨] 2장 참조)'); }
     var refLs = att.attach ? cvWrap(x, '📎 추가·특이사항 ' + att.lines + '줄' + (att.receipts ? ' · 영수증 ' + att.receipts + '장' : '') + ' — 세부 내역과 영수증은 [별첨] 2장을 참조하세요.', W - P * 2 - 24) : [];
-    var noteTop = Math.round(noteF * 1.9);
-    var noteH = Math.round(noteF * 1.45) + mLs.length * Math.round(noteF * 1.26) + 8 + (refLs.length ? refLs.length * Math.round(noteF * 1.05) + 4 : 0);
+    var noteLH = Math.round(noteF * 1.26);
+    var noteHeadY = Math.round(noteF * 1.28);
+    var noteTop = Math.round(noteF * 2.56);
+    var memoLastY = noteTop + Math.max(0, mLs.length - 1) * noteLH;
+    var refStartY = memoLastY + Math.round(noteF * 1.62);
+    var noteH = refLs.length ? (refStartY + Math.max(0, refLs.length - 1) * Math.round(noteF * 1.05) + Math.round(noteF * 0.72)) : (memoLastY + Math.round(noteF * 0.72));
     if (!dry) {
       cvRR(x, P, y, W - P * 2, noteH, 8); x.fillStyle = '#f8fbff'; x.fill(); x.strokeStyle = '#dbeafe'; x.lineWidth = 1.2; x.stroke();
-      x.fillStyle = '#0d4c74'; x.font = '900 ' + Math.round(noteF * 0.94) + 'px ' + FT; x.fillText('특이사항', P + 12, y + Math.round(noteF * 1.15));
+      x.fillStyle = '#0d4c74'; x.font = '900 ' + Math.round(noteF * 0.94) + 'px ' + FT; x.fillText('특이사항', P + 12, y + noteHeadY);
       x.fillStyle = '#1f2937'; x.font = '700 ' + noteF + 'px ' + FT;
-      mLs.forEach(function (ln, i) { x.fillText(ln, P + 12, y + noteTop + i * Math.round(noteF * 1.26)); });
+      mLs.forEach(function (ln, i) { x.fillText(ln, P + 12, y + noteTop + i * noteLH); });
       if (refLs.length) {
         x.fillStyle = '#b45309'; x.font = '900 ' + Math.round(noteF * 0.94) + 'px ' + FT;
-        var ry = y + noteTop + mLs.length * Math.round(noteF * 1.26) + Math.round(noteF * 0.2);
+        var ry = y + refStartY;
         refLs.forEach(function (ln, i) { x.fillText(ln, P + 12, ry + i * Math.round(noteF * 1.05)); });
       }
     }
@@ -9092,7 +9119,7 @@
       if ((b = t.closest('.ds-cell[data-dskm]'))) { dsSelectCell(b.getAttribute('data-dsseg'), b.getAttribute('data-dskm'), b.getAttribute('data-dsover') === '1'); return; }
       if ((b = t.closest('.ds-segh[data-dsseg]'))) { dsSelectSeg(b.getAttribute('data-dsseg')); return; }
       if ((b = t.closest('.ds-kmstep'))) { dsStepKm(Number(b.getAttribute('data-dskm')) || 1); return; }
-      if (t.closest('#dsBodyQuick')) { dsToggleItem('body'); return; }
+      if (t.closest('#dsBodyQuick') || t.closest('#dsBodyBtn')) { dsToggleItem('body'); return; }
       if ((b = t.closest('[data-dstoggle]'))) { dsToggleItem(b.getAttribute('data-dstoggle')); return; }
       if ((b = t.closest('[data-dsqty]'))) { var q = String(b.getAttribute('data-dsqty')).split(':'); dsQtyStep(q[0], Number(q[1]) || 1); return; }
       if ((b = t.closest('[data-dssur]'))) { dsToggleSur(b.getAttribute('data-dssur')); return; }
