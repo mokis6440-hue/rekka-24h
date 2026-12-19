@@ -55,6 +55,9 @@
     open: false, mode: null,           /* 'full' | 'pip' */
     stream: null, track: null,
     torch: null, torchOn: false,       /* null = 아직 확인 전 · false = 미지원 · true = 지원 */
+    flashMode: 'auto',                 /* v805 — ⚡ 자동(기본) → ⚡ ON → ⚡ OFF 3단계 */
+    autoDark: 0, autoBright: 0, lumTimer: 0, autoNoteShown: false,
+    cont: false, contSR: null, contTimer: 0, contRetry: 0,   /* v805 — [계속 말로] 연속 듣기 ON/OFF */
     shotData: null, shotAt: 0,
     analyzing: false, analyzeSeq: 0, sess: 0,
     locName: '', tsTimer: 0, toastTimer: 0, fallbackOnce: 0,
@@ -173,13 +176,18 @@
   function hideToast() { clearTimeout(S.toastTimer); if (toastEl) toastEl.classList.remove('is-on'); }
 
   /* ── 플래시(torch) ────────────────────────────────────────────────────── */
+  /* v805 — ⚡ 자동(기본) → ⚡ ON → ⚡ OFF 3단계 플래시 */
+  function flashModeLabel(m) { return m === 'on' ? '⚡ ON' : (m === 'off' ? '⚡ OFF' : '⚡ 자동'); }
   function syncFlashBtn() {
     if (!flashBtn) return;
+    var mode = S.flashMode || 'auto';
+    flashBtn.setAttribute('data-flash', mode);
+    try { ctCam.setAttribute('data-flash', mode); } catch (eF0) {}
     flashBtn.setAttribute('aria-pressed', S.torchOn ? 'true' : 'false');
-    if (flashTx) flashTx.textContent = S.torchOn ? '플래시 ON' : '플래시 OFF';
-    flashBtn.setAttribute('aria-label', S.torch === false
-      ? '플래시(손전등) — 이 기기는 지원하지 않아요'
-      : ('플래시(손전등) ' + (S.torchOn ? '끄기' : '켜기')));
+    if (flashTx) flashTx.textContent = flashModeLabel(mode);
+    flashBtn.setAttribute('aria-label', '플래시 ' + flashModeLabel(mode).replace('⚡ ', '')
+      + (S.torch === false ? ' — 이 기기는 손전등 제어를 지원하지 않아요' : ' — 누르면 자동 → ON → OFF'));
+    try { window.__talkFlashMode = mode; window.__talkTorchOn = !!S.torchOn; } catch (eF1) {}
   }
   function readTorchCap() {
     S.torch = false;
@@ -195,21 +203,97 @@
     } catch (e) { S.torch = false; }
     syncFlashBtn();
   }
-  function toggleTorch() {
-    if (!S.track || S.torch !== true) {
-      showToast('이 기기는 플래시(손전등) 제어를 지원하지 않아요 · 화면 밝기를 올려 주세요');
-      return false;
-    }
-    var want = !S.torchOn;
+  function applyTorch(want) {
+    want = !!want;
+    if (!S.track || S.torch !== true) return false;
+    if (S.torchOn === want) { syncFlashBtn(); return true; }
     try {
       var pr = S.track.applyConstraints({ advanced: [{ torch: want }] });
+      S.torchOn = want;
+      syncFlashBtn();
+      try { window.__talkTorchApplied = want; window.__talkTorchCalls = (window.__talkTorchCalls || 0) + 1; } catch (eT0) {}
       if (pr && typeof pr.then === 'function') {
-        pr.then(function () { S.torchOn = want; syncFlashBtn(); })
-          .catch(function () { showToast('플래시를 켜지 못했어요 · 잠시 뒤 다시 눌러 주세요'); });
-      } else { S.torchOn = want; syncFlashBtn(); }
+        pr.catch(function () { showToast('플래시를 켜지 못했어요 · 잠시 뒤 다시 눌러 주세요'); });
+      }
       return true;
     } catch (e) { showToast('플래시를 켜지 못했어요 · 잠시 뒤 다시 눌러 주세요'); return false; }
   }
+  function stopAutoFlashLoop() { clearInterval(S.lumTimer); S.lumTimer = 0; }
+  var lumCanvas = null, lumCtx = null;
+  function measureLum() {
+    try {
+      if (!video.videoWidth || !video.videoHeight) return -1;
+      if (!lumCanvas) {
+        lumCanvas = document.createElement('canvas'); lumCanvas.width = 32; lumCanvas.height = 24;
+        lumCtx = lumCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      if (!lumCtx) return -1;
+      lumCtx.drawImage(video, 0, 0, 32, 24);
+      var d = lumCtx.getImageData(0, 0, 32, 24).data;
+      var sum = 0, n = 0;
+      for (var i = 0; i < d.length; i += 4) { sum += (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114); n++; }
+      var lum = n ? (sum / n) : -1;
+      try { window.__talkLastLum = Math.round(lum); } catch (eL0) {}
+      return lum;
+    } catch (e) { return -1; }
+  }
+  /* 자동 플래시 히스테리시스: <52 2회 연속 → 켜기 · >105 3회 연속 → 끄기 (깜빡임 방지) */
+  function autoFlashStep(lum) {
+    if (S.flashMode !== 'auto' || typeof lum !== 'number' || !isFinite(lum) || lum < 0) return null;
+    if (lum < 52) {
+      S.autoDark = (S.autoDark || 0) + 1; S.autoBright = 0;
+      if (S.autoDark >= 2 && !S.torchOn) { applyTorch(true); return 'on'; }
+    } else if (lum > 105) {
+      S.autoBright = (S.autoBright || 0) + 1; S.autoDark = 0;
+      if (S.autoBright >= 3 && S.torchOn) { applyTorch(false); return 'off'; }
+    } else { S.autoDark = 0; S.autoBright = 0; }
+    return S.torchOn ? 'on' : 'off';
+  }
+  function startAutoFlashLoop() {
+    stopAutoFlashLoop();
+    if (!S.open || S.flashMode !== 'auto' || !S.stream) return;
+    if (S.torch !== true) {
+      if (!S.autoNoteShown) { S.autoNoteShown = true; showToast('이 기기는 자동 플래시 미지원 · 수동(ON/OFF)으로 바꿔 주세요'); }
+      return;
+    }
+    S.lumTimer = setInterval(function () {
+      if (!S.open || S.flashMode !== 'auto' || !S.stream) { stopAutoFlashLoop(); return; }
+      if (S.torch !== true) return;
+      var lum = measureLum();
+      if (lum >= 0) autoFlashStep(lum);
+    }, 500);
+  }
+  function setFlashMode(mode, byUser) {
+    mode = (mode === 'on' || mode === 'off') ? mode : 'auto';
+    S.flashMode = mode;
+    S.autoDark = 0; S.autoBright = 0;
+    syncFlashBtn();
+    if (!S.open) return;
+    if (mode === 'auto') {
+      if (S.torch === false) {
+        if (!S.autoNoteShown) { S.autoNoteShown = true; showToast('이 기기는 자동 플래시 미지원 · 수동(ON/OFF)으로 바꿔 주세요'); }
+        startAutoFlashLoop();
+      } else {
+        startAutoFlashLoop();
+        if (byUser) showToast('⚡ 자동 플래시 · 어두우면 저절로 켜져요');
+      }
+    } else {
+      stopAutoFlashLoop();
+      if (S.torch !== true) {
+        showToast('이 기기는 플래시(손전등) 제어를 지원하지 않아요 · 화면 밝기를 올려 주세요');
+      } else {
+        applyTorch(mode === 'on');
+      }
+    }
+    try { console.log('[talk][cam] flash ' + mode); } catch (eFm) {}
+  }
+  function cycleFlashMode() {
+    var next = S.flashMode === 'auto' ? 'on' : (S.flashMode === 'on' ? 'off' : 'auto');
+    setFlashMode(next, true);
+    return next;
+  }
+  /* 기존 API 호환: 토글 */
+  function toggleTorch() { return setFlashMode(S.torchOn ? 'off' : 'on', true) || true; }
 
   /* ── 카메라 시작 / 정지 ───────────────────────────────────────────────── */
   function stopStream(st) {
@@ -237,6 +321,7 @@
     ctCam.classList.add('is-live');
     ctCam.classList.remove('is-err');
     readTorchCap();
+    if (S.flashMode === 'auto') startAutoFlashLoop();   /* v805 — ⚡ 자동이면 0.5초마다 밝기 감지 */
     updatePipBadge(S.mode === 'pip' ? (S.shotData ? 'analyzing' : 'live') : 'live');
   }
   function attachStream(st) {
@@ -374,6 +459,8 @@
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
     S.torchOn = false; S.torch = null;
+    S.flashMode = 'auto'; S.autoDark = 0; S.autoBright = 0; S.autoNoteShown = false; S.lumTimer = 0;
+    S.cont = false; S.contSR = null; stopCamCont(true);
     S.geo = null; if (hudGps) hudGps.textContent = fmtGeo(null);
     pipScanStop(); setHudState('idle');
     ctCam.hidden = false;
@@ -411,6 +498,8 @@
     if (loadBox) loadBox.classList.remove('is-err');
     if (albumBtn) albumBtn.hidden = true;
     S.shotData = null; S.torchOn = false; S.torch = null;
+    stopAutoFlashLoop(); S.autoDark = 0; S.autoBright = 0;
+    S.cont = false; stopCamCont(true);
     clearInterval(S.tsTimer); S.tsTimer = 0;
     hudStop(); pipScanStop(); setHudState('idle');
     hideToast();
@@ -622,6 +711,121 @@
     } catch (e) {}
   }
 
+  /* ── v805 — [계속 말로] 연속 듣기 ON/OFF: 한 번 누르면 ● 듣는 중 유지(침묵해도 자동 OFF 안 됨) ── */
+  var voiceTx = $('ctCamVoiceTx');
+  function syncContBtn() {
+    if (voiceBtn) {
+      voiceBtn.setAttribute('aria-pressed', S.cont ? 'true' : 'false');
+      voiceBtn.setAttribute('aria-label', S.cont ? '계속 말로 켜짐 — 한 번 더 누르면 끄기' : '계속 말로 — 한 번 누르면 계속 듣고 명령을 이어서 수행해요');
+      try { voiceBtn.classList.toggle('is-cont', !!S.cont); } catch (eCb0) {}
+    }
+    if (voiceTx) voiceTx.textContent = S.cont ? '● 듣는 중' : '계속 말로';
+    try { ctCam.classList.toggle('is-cont', !!S.cont); window.__talkCamCont = !!S.cont; } catch (eCb1) {}
+  }
+  function stopCamContSR() {
+    clearTimeout(S.contTimer); S.contTimer = 0;
+    var sr = S.contSR; S.contSR = null;
+    if (sr) { try { sr.onresult = null; sr.onerror = null; sr.onend = null; } catch (eC0) {} try { sr.abort(); } catch (eC1) { try { sr.stop(); } catch (eC2) {} } }
+  }
+  function stopCamCont(silent) {
+    clearTimeout(S.contTimer); S.contTimer = 0;
+    stopCamContSR();
+    if (!silent) S.cont = false;
+    if (silent) S.cont = false;
+    syncContBtn();
+  }
+  function camContHandle(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return false;
+    var t = s.replace(/\s+/g, '').replace(/[!！?？.。~∼]+$/g, '');
+    try { window.__talkCamLastCmd = s; } catch (eCh0) {}
+    if (/^(돌아가기|돌아가|뒤로|뒤로가기|닫아|닫아줘|카메라닫아|종료|나가기|나가)$/.test(t)) {
+      stopCamCont(); close(); return true;
+    }
+    if (/^(계속말로)?(그만|꺼|꺼줘|중지|정지|멈춰|말로꺼|음성꺼|듣기꺼)$/.test(t)) { stopCamCont(); showToast('계속 말로 껐어요'); return true; }
+    if (/(플래시|후레쉬|손전등|라이트|불)/.test(t)) {
+      if (/(자동|오토|auto)/i.test(t)) { setFlashMode('auto', true); return true; }
+      if (/(꺼|끄|오프|off|해제)/i.test(t)) { setFlashMode('off', true); return true; }
+      if (/(켜|온|on|비춰)/i.test(t)) { setFlashMode('on', true); return true; }
+      /* 그냥 “플래시” 한마디는 3단계 순환 */
+      cycleFlashMode(); return true;
+    }
+    if (/(분석|판독|확인해|봐줘|읽어)/.test(t) && /(해봐|해줘|해|봐|시작|다시)?$/.test(t)) {
+      if (S.shotData) { analyzeShot(S.shotData); return true; }
+    }
+    if (/(사진|촬영|찰칵|스냅)/.test(t) && /(찍|촬영|찰칵|스냅|해줘|해)/.test(t) && !/(분석|판독|뭐|무엇|어때)/.test(t)) {
+      shoot(); return true;
+    }
+    if (/^(찍어|찍어줘|찍어라|찍자|찰칵|사진)$/.test(t) || /찍어/.test(t) && t.length <= 12) { shoot(); return true; }
+    if (/(작게|피팝|pip)/i.test(t) && /(보기|접어|작게)/.test(t)) { toPip(); return true; }
+    if (/(크게|전체로|펼쳐)/.test(t) && /(보기|펼쳐|크게)/.test(t)) { toFull(false); return true; }
+    /* 찍은 사진에 대한 질문은 기존 사진 질문 흐름으로 */
+    if (isPhotoQuestion(s) && !isAppCommand(s)) { askPhoto(s); return true; }
+    return false;
+  }
+  function startCamCont() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { showToast('이 브라우저에서는 계속 말로를 쓸 수 없어요'); S.cont = false; syncContBtn(); return; }
+    function spawn() {
+      if (!S.cont || !S.open) return;
+      var sr;
+      try { sr = new SR(); } catch (eSp0) { return; }
+      try { sr.lang = 'ko-KR'; sr.interimResults = false; sr.continuous = true; sr.maxAlternatives = 1; } catch (eSp1) {}
+      S.contSR = sr;
+      sr.onresult = function (ev) {
+        if (S.contSR !== sr) return;
+        try {
+          var txt = '', res = (ev && ev.results) ? ev.results : [];
+          var start = (ev && typeof ev.resultIndex === 'number') ? ev.resultIndex : 0;
+          for (var i = start; i < res.length; i++) {
+            if (res[i] && res[i][0] && res[i][0].transcript) txt += res[i][0].transcript + ' ';
+          }
+          txt = txt.replace(/\s+/g, ' ').trim();
+          try { window.__talkCamContHeard = (window.__talkCamContHeard || 0) + 1; } catch (eSp2) {}
+          if (txt) camContHandle(txt);
+        } catch (eSp3) {}
+      };
+      sr.onerror = function (ev) {
+        var er = String((ev && ev.error) || '');
+        try { window.__talkCamContErr = er; } catch (eSp4) {}
+        if (er === 'not-allowed' || er === 'service-not-allowed') {
+          S.cont = false; syncContBtn(); showToast('마이크 권한이 필요해요 · 주소창의 마이크를 허용해 주세요');
+        }
+      };
+      sr.onend = function () {
+        if (S.contSR !== sr) return;
+        S.contSR = null;
+        /* v805 — 침묵해도 자동 OFF 되지 않는다: 계속 ON 이면 잠시 뒤 다시 듣는다 */
+        if (S.cont && S.open) { clearTimeout(S.contTimer); S.contTimer = setTimeout(spawn, 220); }
+      };
+      try {
+        sr.start();
+        try { window.__talkCamContStarted = (window.__talkCamContStarted || 0) + 1; } catch (eSp5) {}
+      } catch (eSp6) {
+        S.contSR = null;
+        if (S.cont && S.open) { clearTimeout(S.contTimer); S.contTimer = setTimeout(spawn, 420); }
+      }
+    }
+    spawn();
+  }
+  function setCamCont(on) {
+    on = !!on;
+    if (on === S.cont) { syncContBtn(); return S.cont; }
+    S.cont = on;
+    if (on) {
+      if (S.mode !== 'full') toFull(false);
+      syncContBtn();
+      startCamCont();
+      showToast('● 계속 말로 · “찍어!”, “분석해봐!”, “플래시 켜!”, “돌아가기”');
+    } else {
+      stopCamCont();
+      showToast('계속 말로 껐어요');
+    }
+    try { console.log('[talk][cam] cont ' + (on ? 'on' : 'off')); } catch (eSc0) {}
+    return S.cont;
+  }
+  function toggleCont() { return setCamCont(!S.cont); }
+
   /* ── 말로 이어가기: 카메라가 열려 있을 때 talk 입력을 카메라가 먼저 받는다 ── */
   function isAppCommand(s) {
     return /(요금표|표준\s*요금|요금\s*계산|계산서|동의서|유튜브|유투브|youtube|cctv|씨씨티브이|네이버|지도|경로|까지|전화|문자|통화|노래방|화면|크기|말림|펼쳐|접어|지워|삭제|초기화|관리자|관제|메뉴|폴더)/i.test(s);
@@ -650,6 +854,16 @@
       if (/(다시\s*찍|다시\s*촬영|재촬영|한\s*장\s*더|또\s*찍)/.test(s) || /^(사진|촬영|찰칵)?\s*(찍어|찍어줘|찍어주세요| 찍자)$/.test(s)) {
         if (S.stream && S.track && video.videoWidth) { shoot(); return true; }
       }
+      /* v805 — pipl에서도 “분석해봐” · “플래시 켜/꺼/자동” · “돌아가기” */
+      if (/^(분석해봐|분석해|분석|다시\s*분석|판독해봐|판독해|판독)$/.test(s.replace(/\s*[!！?？]$/, ''))) { if (S.shotData) { analyzeShot(S.shotData); return true; } }
+      if (/플래시|후레쉬|손전등/.test(s)) {
+        var pt = s.replace(/\s+/g, '');
+        if (/자동/.test(pt)) { setFlashMode('auto', true); return true; }
+        if (/꺼|끄|오프|off/i.test(pt)) { setFlashMode('off', true); return true; }
+        if (/켜|온|on/i.test(pt)) { setFlashMode('on', true); return true; }
+        cycleFlashMode(); return true;
+      }
+      if (/^(돌아가기|돌아가|뒤로|닫아|닫아줘)$/.test(s.replace(/\s*[!！]$/, ''))) { close(); return true; }
       if (isPhotoQuestion(s) && !isAppCommand(s)) { askPhoto(s); return true; }
       return false;
     }
@@ -659,7 +873,7 @@
   /* ── 이벤트 ───────────────────────────────────────────────────────────── */
   if (backBtn) backBtn.addEventListener('click', function (e) { e.preventDefault(); close(); });
   if (shutterBtn) shutterBtn.addEventListener('click', function (e) { e.preventDefault(); shoot(); });
-  if (flashBtn) flashBtn.addEventListener('click', function (e) { e.preventDefault(); toggleTorch(); });
+  if (flashBtn) flashBtn.addEventListener('click', function (e) { e.preventDefault(); cycleFlashMode(); });
   if (pipBtn) pipBtn.addEventListener('click', function (e) {
     e.preventDefault();
     if (S.mode === 'full') toPip(); else toFull(false);
@@ -668,12 +882,8 @@
   if (pipClose) pipClose.addEventListener('click', function (e) { e.preventDefault(); close(); });
   if (voiceBtn) voiceBtn.addEventListener('click', function (e) {
     e.preventDefault();
-    /* [말로] — 카메라를 위쪽 작게 보기(PiP)로 접고 talk.html 톡방 마이크를 바로 연다 */
-    if (S.mode === 'full') toPip();
-    setTimeout(function () {
-      var t = talk();
-      try { if (t && t.startRec) t.startRec(); } catch (e0) {}
-    }, 260);
+    /* v805 — [계속 말로] 한 번 누르면 ● 듣는 중 연속 ON · 한 번 더 터치할 때만 OFF */
+    toggleCont();
   });
   if (albumBtn) albumBtn.addEventListener('click', function (e) { e.preventDefault(); try { fileInput && fileInput.click(); } catch (e0) {} });
   if (fileInput) fileInput.addEventListener('change', function () {
@@ -705,6 +915,10 @@
     open: open, close: close, toPip: toPip, toFull: toFull, shoot: shoot,
     toggleTorch: toggleTorch, handleTalkText: handleTalkText, analyzeShot: analyzeShot,
     formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
-    getHudState: function () { return S.hudState; }, syncPipBox: syncPipBox
+    getHudState: function () { return S.hudState; }, syncPipBox: syncPipBox,
+    /* v805 — 계속 말로 · 자동 플래시 3단계 */
+    toggleCont: toggleCont, setCamCont: setCamCont, camContHandle: camContHandle,
+    setFlashMode: setFlashMode, cycleFlashMode: cycleFlashMode, autoFlashStep: autoFlashStep,
+    measureLum: measureLum, getFlashMode: function () { return S.flashMode; }, getCont: function () { return !!S.cont; }
   };
 })();
