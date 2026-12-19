@@ -42,6 +42,10 @@
       + '#rk-adm-warn .rkaw-tx b svg{width:13px;height:13px;flex:0 0 auto;color:#e11d48}'
       + '#rk-adm-warn .rkaw-tx i{font-style:normal;font-size:11.5px;font-weight:800;color:#881337;'
       + 'letter-spacing:-.2px;line-height:1.42;word-break:keep-all}'
+      + '#rk-adm-warn .rkaw-snd{margin-top:4px;align-self:flex-start;height:24px;padding:0 9px;border-radius:999px;'
+      + 'border:1px solid rgba(225,29,72,.55);background:#fff;color:#9f1239;font-family:inherit;font-size:10.5px;font-weight:900;'
+      + 'letter-spacing:-.2px;cursor:pointer;box-shadow:0 2px 6px rgba(120,10,30,.18);pointer-events:auto}'
+      + '#rk-adm-warn .rkaw-snd[hidden]{display:none!important}'
       + '@media (prefers-reduced-motion:reduce){#rk-adm-warn{transition:none}}';
     (document.head || document.documentElement).appendChild(st);
   }
@@ -54,14 +58,23 @@
       d.id = 'rk-adm-warn';
       d.setAttribute('role', 'alert');
       d.setAttribute('aria-live', 'assertive');
-      d.innerHTML = '<span class="rkaw-rk"><video id="rkaw-v" src="assets/rekki-guard-deny.mp4" muted loop '
-        + 'playsinline autoplay preload="auto" aria-hidden="true"></video>'
+      d.innerHTML = '<span class="rkaw-rk"><video id="rkaw-v" src="assets/rekki-guard-deny.mp4" loop '
+        + 'playsinline preload="auto" aria-hidden="true"></video>'
         + '<img src="assets/opt/rekki-3d-base-512.webp?v=600" alt="" hidden '
         + 'onerror="this.onerror=null;this.src=\'assets/rekki-3d-base.png\'"></span>'
-        + '<span class="rkaw-tx"><b>' + SVG + TTL + '</b><i>' + MSG + '</i></span>';
+        + '<span class="rkaw-tx"><b>' + SVG + TTL + '</b><i>' + MSG + '</i>'
+        + '<button type="button" id="rkaw-snd" class="rkaw-snd" hidden>🔊 소리 켜기</button></span>';
       (document.body || document.documentElement).appendChild(d);
+      var sb0 = document.getElementById('rkaw-snd');
+      if (sb0) sb0.addEventListener('click', function (ev) {
+        try { ev.preventDefault(); ev.stopPropagation(); } catch (eS0) {}
+        var vv = document.getElementById('rkaw-v');
+        if (vv) { try { vv.muted = false; vv.volume = 0.9; var pp = vv.play(); if (pp && pp['catch']) pp['catch'](function () {}); } catch (eS1) {} }
+        sb0.hidden = true;
+      });
     }
     var vid = document.getElementById('rkaw-v');
+    var sb = document.getElementById('rkaw-snd');
     if (vid) {
       if (!vid.__rkawBound) {
         vid.__rkawBound = 1;
@@ -71,7 +84,21 @@
           if (im) im.hidden = false;
         });
       }
-      try { vid.currentTime = 0; var pr = vid.play(); if (pr && pr['catch']) pr['catch'](function () {}); } catch (e0) {}
+      if (sb) sb.hidden = true;
+      /* v807i — 레키 경고 접근 영상 목소리: 그동안 muted 속성이 박혀 있어 소리가 안 나왔다.
+         · 기본은 소리 켬(muted=false, volume 0.9) · 터치 직후 재생이면 그대로 소리 나옴
+         · 브라우저가 소리 켠 자동재생을 막으면 무음으로 먼저 틀고 [🔊 소리 켜기] 버튼을 보여 준다 */
+      try { vid.muted = false; vid.defaultMuted = false; vid.volume = 0.9; } catch (eM0) {}
+      try {
+        vid.currentTime = 0;
+        var pr = vid.play();
+        if (pr && pr['catch']) pr['catch'](function () {
+          try {
+            vid.muted = true; var p2 = vid.play(); if (p2 && p2['catch']) p2['catch'](function () {});
+            if (sb) sb.hidden = false;
+          } catch (eM1) {}
+        });
+      } catch (e0) {}
     }
     /* 다시 떠도 애니메이션이 살아나게 */
     d.classList.remove('on');

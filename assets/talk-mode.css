@@ -2905,3 +2905,34 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 }
 /* v807h — 손잡이를 위로 끝까지 밀어 올리면 미니 바(112px)로 접힘: 접힘 순간 즉시 미니 프레임 */
 .tr-root.tr-mini .tr-grabber{background:linear-gradient(180deg,rgba(236,248,255,.35),rgba(255,255,255,.2))}
+
+/* ══ v807i — 3분할 손잡이: 왼쪽 [고정] · 가운데 [자동] · 오른쪽 [말림] 3구역 탭 (세로 28px 그대로 · 1px도 추가 안 함)
+   · 위로 밀어 미니 바 드래그는 손잡이 어디를 잡아도 그대로 유지
+   · 선택된 구역은 은은한 스카이/오션 블루 칩 + 글로우로 명확히 표시 */
+.tr-grabber{position:relative}
+.tr-grabber .tr-grip{z-index:0;pointer-events:none}
+.tr-gzseg{position:relative;z-index:2;display:flex;align-items:center;gap:4px;width:86%;max-width:380px;height:24px}
+.tr-gz{flex:1 1 0;min-width:0;height:22px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 6px;border-radius:999px;border:1px solid rgba(186,230,253,.85);
+  background:rgba(255,255,255,.78);color:#2a6a93;font-family:inherit;font-size:10.5px;font-weight:900;
+  letter-spacing:-.2px;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 3px rgba(56,140,190,.10);transition:background .16s ease,box-shadow .16s ease,color .16s ease,border-color .16s ease}
+.tr-gz::before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(125,211,252,.55);flex:0 0 auto}
+.tr-gz:active{transform:scale(.97)}
+.tr-gz.is-on{background:linear-gradient(180deg,#f0faff 0%,#c9edff 55%,#a9e0ff 100%);border-color:#38bdf8;color:#075985;
+  box-shadow:0 0 0 1px rgba(125,211,252,.65),0 0 10px rgba(56,189,248,.55),inset 0 1px 0 rgba(255,255,255,.9)}
+.tr-gz.is-on::before{background:#0ea5e9;box-shadow:0 0 6px rgba(14,165,233,.9)}
+.tr-root[data-pin="1"] .tr-gz.is-on{background:linear-gradient(180deg,#f0faff 0%,#c9edff 55%,#a9e0ff 100%)}
+@media (max-width:380px){
+  .tr-gzseg{width:88%;gap:3px}
+  .tr-gz{font-size:10px;padding:0 4px;gap:3px}
+}
+
+/* ══ v807i — 경유지 핀(보라/청록) · 내 주변 CCTV 카메라 설치 지역 지도 핀(📹) ══ */
+.tr-map-pin.via{background:linear-gradient(180deg,#a78bfa,#7c3aed)}
+.tr-map-tag.tr-map-tag-via{background:rgba(109,40,217,.9);border-color:rgba(196,181,253,.75)}
+.tr-map-cpin{position:absolute;z-index:3;transform:translate(-50%,-100%);display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:999px;background:linear-gradient(180deg,#38bdf8,#0369a1);
+  border:1.5px solid #fff;box-shadow:0 2px 8px rgba(2,20,40,.35);font-size:11px;line-height:1;cursor:pointer}
+.tr-map-cpin:active{transform:translate(-50%,-100%) scale(.94)}
+.tr-map-cpin::after{content:"";position:absolute;left:50%;bottom:-5px;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid #0369a1}
