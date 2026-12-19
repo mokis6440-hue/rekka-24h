@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <!-- 🔒 사전판 임시 잠금(12/26 정식 오픈 전) — 외부인은 잠금 화면만 · 사장님은 4984(PIN 또는 ?dev=4984) · 플레이스토어 테스터 TWA 앱은 자동 통과. rk-prelaunch-lock.js?v=2 -->
 <script src="./assets/rk-prelaunch-lock.js?v=2"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#eaf6ff">
 <title>렉카연대 24시 — 레키</title>
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=804">
+<link rel="stylesheet" href="assets/talk-mode.css?v=806">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=804">
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=806">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -114,6 +114,8 @@
           <button type="button" class="tr-route-locbtn" id="routeLocOn">내 위치 켜기</button>
         </div>
         <div class="tr-route-toast" id="routeToast" role="status" hidden></div>
+        <!-- v806 (steering) — 현재 위치 좌표 배지(작게 표시 · 탭하면 클립보드 복사) -->
+        <button type="button" class="tr-map-coord" id="routeCoord" aria-label="현재 지도 좌표 복사" title="탭하면 좌표 복사"><span id="routeCoordTx">37.3345, 126.8636</span></button>
         <div class="tr-route-links" id="routeLinks"></div>
       </section>
 
@@ -174,6 +176,87 @@
           <video id="reelVideo" class="tr-reel-video" controls playsinline preload="metadata" poster="assets/rekki-60s-ad-poster.jpg?v=805" aria-label="레키 사계절 전천후 60초 영상">
             <source src="assets/rekki-60s-ad.mp4?v=805" type="video/mp4">
           </video>
+        </div>
+      </section>
+
+      <!-- v806 — 3장 컬러 서류 원스톱 세트: ← 구난동의서 [별지 제15호서식] ↔ 2페이지 인터랙티브 표준 요금표 ↔ 컬러 표준요금 계산서 → (+ 스마트 자동 별첨) -->
+      <section class="tr-view tr-view-docset" data-view="docset" aria-label="3장 컬러 서류 세트 — 구난동의서·표준 요금표·표준요금 계산서">
+        <div class="ds-wrap" id="dsWrap" data-dspage="1">
+          <!-- 상단 고정 1줄 합계 바: 총 ○○○,○○○원 · [← 동의서] [● 요금표] [계산서 →] -->
+          <div class="ds-topbar">
+            <div class="ds-total" aria-live="polite"><span>총</span> <b id="dsTotal">0원</b></div>
+            <div class="ds-tabs" role="tablist" aria-label="서류 3장 전환">
+              <button type="button" class="ds-tab" role="tab" data-dspage="0" id="dsTab0" aria-selected="false">← 동의서</button>
+              <button type="button" class="ds-tab on" role="tab" data-dspage="1" id="dsTab1" aria-selected="true">● 요금표</button>
+              <button type="button" class="ds-tab" role="tab" data-dspage="2" id="dsTab2" aria-selected="false">계산서 →</button>
+            </div>
+            <button type="button" class="ds-close" id="dsClose" aria-label="서류 세트 닫기">✕</button>
+          </div>
+          <!-- 차량번호 · 차종 공통 1줄 박스: [📷 번호판 찍기] | [차량번호] | [차종] (+ 타건음 토글) -->
+          <div class="ds-vehbar">
+            <button type="button" class="ds-platebtn" id="dsPlateBtn" aria-label="만능 카메라로 번호판 찍어 차량번호·차종 자동 입력">📷 번호판 찍기</button>
+            <label class="ds-vf"><span>차량번호</span><input id="dsCarNo" data-dssync="carNo" type="text" placeholder="12가3456" autocomplete="off" aria-label="차량번호"></label>
+            <label class="ds-vf"><span>차종</span><input id="dsCarType" data-dssync="carType" type="text" placeholder="5톤 윙" autocomplete="off" aria-label="차종"></label>
+            <button type="button" class="ds-sndbtn on" id="dsSndBtn" aria-pressed="true" aria-label="타건음 켜짐 — 누르면 끄기" title="타건음 켜기·끄기">🔊</button>
+          </div>
+          <div class="ds-track" id="dsTrack">
+            <!-- ① 왼쪽: 구난동의서 [별지 제15호서식] 컬러 통일 -->
+            <div class="ds-slide ds-slide-consent" data-dsslide="0">
+              <div class="ds-scroll" id="dsConsentScroll">
+                <div class="ds-paper ds-consent" id="dsConsentPaper"></div>
+              </div>
+            </div>
+            <!-- ② 가운데: 2페이지 인터랙티브 표준 요금표 -->
+            <div class="ds-slide ds-slide-fee" data-dsslide="1">
+              <div class="ds-scroll" id="dsFeeScroll">
+                <div class="ds-feetabs" role="tablist" aria-label="요금표 2페이지">
+                  <button type="button" class="ds-feetab on" data-dsfeetab="1" id="dsFeeTab1" role="tab" aria-selected="true">1 견인</button>
+                  <button type="button" class="ds-feetab" data-dsfeetab="2" id="dsFeeTab2" role="tab" aria-selected="false">2 구난·실비</button>
+                </div>
+                <div class="ds-hint" id="dsHint">👆 금액 칸을 톡 누르면 자동 계산돼요</div>
+                <div id="dsFeeBody"></div>
+              </div>
+            </div>
+            <!-- ③ 오른쪽: 컬러 표준요금 계산서 + 스마트 자동 별첨 -->
+            <div class="ds-slide ds-slide-invoice" data-dsslide="2">
+              <div class="ds-scroll" id="dsInvoiceScroll">
+                <div class="ds-attachbar" id="dsAttachBar" hidden></div>
+                <div class="ds-paper ds-invoice" id="dsInvoicePaper"></div>
+              </div>
+            </div>
+          </div>
+          <!-- 맨 아래 3버튼(동의서·계산서 공통): 미리보기 · 저장 · 공유·보내기 -->
+          <div class="ds-bottom" id="dsBottom">
+            <div class="ds-acts ds-acts-doc" id="dsActsDoc">
+              <button type="button" class="ds-act" data-dsact="preview"><b>미리보기</b><span>완성본 A4 크게</span></button>
+              <button type="button" class="ds-act main" data-dsact="save"><b>저장</b><span>PNG · PDF 인쇄</span></button>
+              <button type="button" class="ds-act" data-dsact="share"><b>공유·보내기</b><span>카톡·문자·팩스</span></button>
+            </div>
+            <div class="ds-acts ds-acts-fee" id="dsActsFee" hidden>
+              <button type="button" class="ds-act" data-dspage="0"><b>← 구난동의서</b><span>차주 서명</span></button>
+              <button type="button" class="ds-act main" data-dspage="2"><b>표준요금 계산서 →</b><span>컬러 A4 · 저장·공유</span></button>
+            </div>
+          </div>
+          <!-- 미리보기(완성본 A4 · 별첨 있으면 1·2장 함께) -->
+          <div class="ds-prev" id="dsPrev" hidden>
+            <div class="ds-prev-hd"><b id="dsPrevTitle">미리보기</b><span id="dsPrevSub"></span><button type="button" id="dsPrevX" aria-label="미리보기 닫기">✕</button></div>
+            <div class="ds-prev-body" id="dsPrevBody"></div>
+            <div class="ds-prev-ft">
+              <button type="button" class="ds-act" id="dsPrevSave"><b>저장</b><span>PNG · PDF</span></button>
+              <button type="button" class="ds-act main" id="dsPrevShare"><b>공유·보내기</b><span>카톡·문자·팩스</span></button>
+            </div>
+          </div>
+          <!-- 저장 시트(PNG / PDF 인쇄) -->
+          <div class="ds-sheet" id="dsSheet" hidden>
+            <div class="ds-sheet-bd" id="dsSheetBd" aria-hidden="true"></div>
+            <div class="ds-sheet-card">
+              <b id="dsSheetTitle">저장</b><span id="dsSheetSub">A4 고해상도 PNG · PDF 인쇄</span>
+              <button type="button" class="ds-sheet-btn main" id="dsSheetPng">PNG 이미지로 저장</button>
+              <button type="button" class="ds-sheet-btn" id="dsSheetPdf">PDF 인쇄 · PDF로 저장</button>
+              <button type="button" class="ds-sheet-btn" id="dsSheetX">닫기</button>
+            </div>
+          </div>
+          <div class="ds-toast" id="dsToast" role="status" aria-live="polite"></div>
         </div>
       </section>
 
@@ -468,7 +551,7 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=805"></script>
-<script src="assets/rk-talk-cam-v803.js?v=805"></script>
+<script src="assets/talk-mode.js?v=806"></script>
+<script src="assets/rk-talk-cam-v803.js?v=806"></script>
 </body>
 </html>

@@ -671,6 +671,8 @@
       S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       var res = (j && j.ok && j.result) ? j.result : null;
+      /* v806 — 번호판 찍기([📷 번호판 찍기]) 등 외부 결과 훅 */
+      try { if (window.__talkCamOnResult) window.__talkCamOnResult(res); } catch (eOr) {}
       var reply = res ? formatVision(res) : '';
       if (!reply) { finishAi(t, REPLY_FAIL, false); return; }
       finishAi(t, reply, true);
@@ -734,13 +736,30 @@
     if (silent) S.cont = false;
     syncContBtn();
   }
+  /* v806 (steering) — 카메라 닫기 자연어 통일 매칭: “카메라 좀 꺼줘” · “카메라 꺼 달라고” · “사진기 꺼” · “카메라 종료” …
+     계속 말로 · PiP · 전체(채팅창) 3곳 모두 같은 규칙 → stopCamCont() + close() 즉시 */
+  function isCamCloseCmd(s, allowBare) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim().replace(/[!！?？.。~∼]+$/g, '');
+    var c = t.replace(/\s+/g, '');
+    if (!c) return false;
+    if (/(카메라|사진기|캠).{0,6}(꺼|끄|닫|종료|중지|나가|치워|없애)/.test(c)) return true;
+    if (/(꺼|끄|닫|종료|나가|치워|없애).{0,5}(카메라|사진기|캠)/.test(c)) return true;
+    if (/^(닫아|닫아줘|닫기|끄기|종료|종료해|나가|나가기|돌아가기|돌아가|뒤로|뒤로가기|카메라닫아|카메라종료)$/.test(c)) return true;
+    if (allowBare && /^(꺼|꺼줘|꺼라|꺼달라|끄기|끄|꺼버려|카메라꺼|카메라꺼줘|카메라끄기)$/.test(c)) return true;
+    return false;
+  }
+  function camCloseNow(where) {
+    try { stopCamCont(); } catch (eC0) {}
+    try { close(); } catch (eC1) {}
+    try { window.__talkCamClosed = (window.__talkCamClosed || 0) + 1; window.__talkCamLastClose = where || 'cmd'; } catch (eC2) {}
+  }
   function camContHandle(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return false;
     var t = s.replace(/\s+/g, '').replace(/[!！?？.。~∼]+$/g, '');
     try { window.__talkCamLastCmd = s; } catch (eCh0) {}
-    if (/^(돌아가기|돌아가|뒤로|뒤로가기|닫아|닫아줘|카메라닫아|종료|나가기|나가)$/.test(t)) {
-      stopCamCont(); close(); return true;
+    if (isCamCloseCmd(s, false) || /^(돌아가기|돌아가|뒤로|뒤로가기|닫아|닫아줘|카메라닫아|종료|나가기|나가)$/.test(t)) {
+      camCloseNow('cont'); return true;
     }
     if (/^(계속말로)?(그만|꺼|꺼줘|중지|정지|멈춰|말로꺼|음성꺼|듣기꺼)$/.test(t)) { stopCamCont(); showToast('계속 말로 껐어요'); return true; }
     if (/(플래시|후레쉬|손전등|라이트|불)/.test(t)) {
@@ -838,9 +857,9 @@
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return false;
     if (S.mode === 'pip' && !S.shotData) {
-      /* 카메라를 켠 채 작게 보기(PiP) — 말로 촬영·닫기 */
-      if (/^(만능\s*)?카메라\s*(닫아|닫아줘|꺼|꺼줘|끄기|꺼버려)$/.test(s) || /^(닫아|닫아줘|꺼|꺼줘|끄기|꺼버려)$/.test(s)) {
-        close(); replySimple('네, 카메라를 닫았어요.'); return true;
+      /* 카메라를 켠 채 작게 보기(PiP) — 말로 촬영·닫기 (v806 steering: 자연어 닫기 통일) */
+      if (isCamCloseCmd(s, true)) {
+        camCloseNow('pip'); replySimple('네, 카메라를 닫았어요.'); return true;
       }
       if (/(사진|촬영|찰칵)/.test(s) && /(찍|촬영|찰칵|해줘|해)/.test(s) && s.length <= 22 && !/(요금|계산|질문|뭐|무엇|어때)/.test(s)) {
         shoot(); return true;
@@ -848,8 +867,8 @@
       return false;
     }
     if (S.mode === 'pip' && S.shotData) {
-      if (/^(만능\s*)?(카메라|사진)\s*(닫아|닫아줘|꺼|꺼줘|끄기)$/.test(s) || /^(닫아|닫아줘|꺼|꺼줘|끄기)$/.test(s)) {
-        close(); replySimple('네, 카메라를 닫았어요.'); return true;
+      if (isCamCloseCmd(s, true)) {
+        camCloseNow('pip'); replySimple('네, 카메라를 닫았어요.'); return true;
       }
       if (/(다시\s*찍|다시\s*촬영|재촬영|한\s*장\s*더|또\s*찍)/.test(s) || /^(사진|촬영|찰칵)?\s*(찍어|찍어줘|찍어주세요| 찍자)$/.test(s)) {
         if (S.stream && S.track && video.videoWidth) { shoot(); return true; }
@@ -867,6 +886,8 @@
       if (isPhotoQuestion(s) && !isAppCommand(s)) { askPhoto(s); return true; }
       return false;
     }
+    /* v806 (steering) — 전체 카메라 상태에서도 “카메라 좀 꺼줘”·“사진기 꺼”·“카메라 종료” → 즉시 닫기 */
+    if (isCamCloseCmd(s, false)) { camCloseNow('full'); replySimple('네, 카메라를 닫았어요.'); return true; }
     return false;
   }
 
@@ -917,7 +938,7 @@
     formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
     getHudState: function () { return S.hudState; }, syncPipBox: syncPipBox,
     /* v805 — 계속 말로 · 자동 플래시 3단계 */
-    toggleCont: toggleCont, setCamCont: setCamCont, camContHandle: camContHandle,
+    toggleCont: toggleCont, setCamCont: setCamCont, camContHandle: camContHandle, isCamCloseCmd: isCamCloseCmd, camCloseNow: camCloseNow,
     setFlashMode: setFlashMode, cycleFlashMode: cycleFlashMode, autoFlashStep: autoFlashStep,
     measureLum: measureLum, getFlashMode: function () { return S.flashMode; }, getCont: function () { return !!S.cont; }
   };
