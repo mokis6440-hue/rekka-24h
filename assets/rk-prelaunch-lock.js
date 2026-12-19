@@ -1,9 +1,13 @@
 /* ══ 🔒 사전판 임시 잠금 (v802 lock) — 12월 26일 정식 오픈 전까지 외부인 진입 차단 ══
    · index.html · talk.html <head> 맨 앞에서 동기 실행 (defer 금지 — 앱 화면이 단 1프레임도 그려지기 전에 잠근다)
    · 통과 조건: localStorage.getItem('rk_prelaunch_ok') === '4984'  (또는 같은 값의 쿠키 · 같은 오리진 부모 통과)
-       1) URL 에 ?dev=4984 또는 ?ok=4984 → 즉시 저장 + 주소창 토큰 제거 + 잠금 없이 정상 진입
+       1) URL 에 ?dev=4984 · ?ok=4984 · ?tester=4984 · ?tester=rekka · ?source=pwa · ?twa=1 → 즉시 저장 + 주소창 토큰 제거 + 잠금 없이 정상 진입
        2) 이미 저장돼 있으면 잠금 없이 통과 (단 1프레임도 잠금 화면 없음)
        3) talk.html 안 iframe(./index.html?app=1) 이고 부모가 이미 통과 상태면 중복 잠금 없음
+       4) Play 스토어 비공개 테스터 앱(kr.rekka24h.app TWA) 자동 통과 — document.referrer 가 android-app://kr.rekka24h.app 로 시작
+       5) 설치된 단독 창(TWA · 홈 화면에 설치한 PWA) 자동 통과 — display-mode: standalone 또는 navigator.standalone === true
+          (4 · 5 는 즉시 통과 + localStorage·쿠키 저장 → 다음 진입부터는 조건 없이 바로 열린다)
+       6) 그 밖의 외부 웹 방문자(일반 브라우저 탭 · 리퍼러 없음/검색·틱톡 등)는 1~5 에 해당하지 않아 그대로 잠금 화면만
    · 미통과 외부인: <head> 에서 document.write(잠금 화면) + <plaintext> —
        뒤따르는 앱 HTML 전체가 글자로만 소비되어 앱 스크립트·오디오·마이크·대화가 전혀 실행되지 않는다
        · 딥 네이비 배경 + logo-orb.png + 「12월 26일 정식 오픈 준비 중」 + 📞 1599-4984 바로 전화하기
@@ -22,21 +26,37 @@
     try { document.cookie = KEY + '=' + PIN + '; path=/; max-age=2592000; SameSite=Lax'; } catch (e) {}
   }
 
-  /* ── 1) 주소창 토큰 ?dev=4984 · ?ok=4984 — 즉시 저장하고 주소창에서 토큰만 지운다 ── */
+  /* ── 1) 주소창 토큰 ?dev=4984 · ?ok=4984 · ?tester=4984|rekka · ?source=pwa · ?twa=1 — 즉시 저장하고 주소창에서 토큰만 지운다 ── */
   var qs = '';
   try { qs = location.search || ''; } catch (e) {}
-  if (/[?&](?:dev|ok)=4984(?:&|$)/.test(qs)) {
+  var qNames = [];
+  if (/[?&](?:dev|ok)=4984(?:&|$)/.test(qs)) qNames.push('dev', 'ok');
+  if (/[?&]tester=(?:4984|rekka)(?:&|$)/i.test(qs)) qNames.push('tester');
+  if (/[?&]source=pwa(?:&|$)/i.test(qs)) qNames.push('source');
+  if (/[?&]twa=1(?:&|$)/i.test(qs)) qNames.push('twa');
+  if (qNames.length) {
     saveOk();
     try {
       var u = new URL(location.href);
-      u.searchParams.delete('dev');
-      u.searchParams.delete('ok');
+      for (var qi = 0; qi < qNames.length; qi++) u.searchParams.delete(qNames[qi]);
       history.replaceState(history.state, '', u.pathname + (u.search || '') + (u.hash || ''));
     } catch (e2) {}
   }
 
   /* ── 2) 이미 통과(사장님 기기) — 아무것도 그리지 않고 그대로 정상 진입 ── */
   var ok = (lsGet() === PIN) || ckGet();
+
+  /* ── 2-b) Play 스토어 비공개 테스터(TWA 앱) · 설치된 단독 창(PWA) — 외부 웹 방문자와 구분해 자동 통과 + 저장 ── */
+  if (!ok) {
+    var auto = false;
+    /* Play 스토어 앱 kr.rekka24h.app 이 띄운 탭의 리퍼러: android-app://kr.rekka24h.app/... */
+    try { if (/^android-app:\/\/kr\.rekka24h\.app(?:[\/?#]|$)/i.test(String(document.referrer || ''))) auto = true; } catch (e11) {}
+    /* 설치된 TWA · 홈 화면 PWA 의 단독 창(display-mode: standalone) */
+    if (!auto) { try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) auto = true; } catch (e12) {} }
+    /* iOS 홈 화면 앱(navigator.standalone) */
+    if (!auto) { try { if (window.navigator && window.navigator.standalone === true) auto = true; } catch (e13) {} }
+    if (auto) { saveOk(); ok = true; window.__rkPrelaunchVia = 'app'; }
+  }
 
   /* ── 3) talk.html 내부 iframe(./index.html?app=1) — 부모가 통과 상태면 그대로 통과 ── */
   var inFrame = false;
