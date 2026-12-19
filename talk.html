@@ -10,7 +10,7 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=802s4">
+<link rel="stylesheet" href="assets/talk-mode.css?v=803">
 <!-- v803 — 📸 만능 카메라 반투명 유리 오버레이(전체 촬영 ↔ 위쪽 작게 보기 PiP · 자동 판독) -->
 <link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=803cam">
 </head>
@@ -115,6 +115,8 @@
         <div class="tr-view-head">
           <b>도로 CCTV</b>
           <span class="tr-sub" id="cctvSub">내 주변 실시간</span>
+          <!-- v803 — 1칸 확대(1+5)에서 6분할로 복귀 -->
+          <button type="button" class="tr-mini-btn" id="cctvAll6" hidden aria-label="전체 6분할로 보기">전체 6</button>
           <button type="button" class="tr-mini-btn" id="cctvRefresh">새로고침</button>
         </div>
         <div class="tr-cctv-grid" id="cctvGrid">
@@ -409,7 +411,7 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=803cam"></script>
+<script src="assets/talk-mode.js?v=803"></script>
 <script src="assets/rk-talk-cam-v803.js?v=803cam"></script>
 </body>
 </html>

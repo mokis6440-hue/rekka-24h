@@ -50,7 +50,7 @@
   var sendBtn = $('#sendBtn');   /* v802 — 입력칸 오른쪽 작은 [보내기] */
   var photoBtn = $('#photoBtn'), photoInput = $('#photoInput');
   var attachRow = $('#attachRow'), attachThumb = $('#attachThumb'), attachX = $('#attachX');
-  var cctvGrid = $('#cctvGrid'), cctvSub = $('#cctvSub'), cctvNote = $('#cctvNote'), cctvRefresh = $('#cctvRefresh');
+  var cctvGrid = $('#cctvGrid'), cctvSub = $('#cctvSub'), cctvNote = $('#cctvNote'), cctvRefresh = $('#cctvRefresh'), cctvAll6 = $('#cctvAll6');
   var routeForm = $('#routeForm'), routeInput = $('#routeInput'), routeSum = $('#routeSum'), routeMap = $('#routeMap'), routeLinks = $('#routeLinks'), routeSub = $('#routeSub'), routeDemo = $('#routeDemo');
   var feeBody = $('#feeBody');
   var naverForm = $('#naverForm'), naverInput = $('#naverInput'), naverOpen = $('#naverOpen');
@@ -511,6 +511,7 @@
     if (changed || opts.query != null) ensureViewExpanded('open:' + name);
     var raw = opts.raw || '';
     if (changed) {
+      if (name !== 'cctv' && cctvState.focus >= 0) setCctvFocusUI(-1);   /* v803 — 다른 화면으로 가면 1칸 확대 해제 */
       if (typeof closeGlassPanel === 'function') closeGlassPanel(true);   /* v802 — 다른 화면으로 넘어가면 유리 폴더 팝오버는 닫는다 */
       Object.keys(viewEls).forEach(function (k) { viewEls[k].classList.toggle('is-on', k === name); });
       chips.forEach(function (c) {
@@ -549,6 +550,7 @@
 
     var ms = Math.round((nowMs() - t0) * 10) / 10;
     window.__talkLastSwitchMs = ms;
+    syncHistory();   /* v803 — 화면 진입을 히스토리에 쌓아 뒤로가기로 1단계씩 복귀 */
     try { console.log('[talk] view -> ' + name + ' (' + ms + 'ms' + (changed ? '' : ', cached') + ')'); } catch (e) {}
   }
 
@@ -593,8 +595,13 @@
     t.addEventListener('click', function () { openView(t.getAttribute('data-goto'), { raw: '' }); });
   });
 
-  /* ══ 4. 도로 CCTV (실제 Worker /api/cctv + HLS 재생) ═════════════════ */
+  /* ══ 4. 도로 CCTV (실제 Worker /api/cctv + HLS 재생) — v803 ═════════════
+     · 기본 6분할(2×3)이 위 패널 남은 높이를 정확히 꽉 채운다(잘림 0) · 제목은 영상 밖 캡션 바
+     · 1칸 확대: 위 = 고른 1개 크게 · 아래 = 나머지 5개 컴팩트 스트립(눌러서 교체 · [전체 6] 또는 큰 화면 다시 톡 → 6분할)
+     · 안 열린 칸: 은은한 스피너 + "불러오는 중..." · 실패/시간초과 때 같은 카메라 자동 재시도 2회 뒤 다음 카메라로 */
   var cctvState = { doc: null, pos: null, rendered: false, hls: [], loading: false, focus: -1 };
+  var CCTV_RETRY_MAX = 2;        /* 같은 카메라 자동 재시도 횟수 (총 3번 시도) */
+  var CCTV_TRY_TIMEOUT = 8000;   /* 한 번 시도에 기다려 주는 시간(ms) */
 
   function getPos(allowPrompt) {
     return new Promise(function (resolve) {
@@ -634,7 +641,14 @@
     return p;
   }
 
+  function destroyCardStream(card) {
+    if (!card) return;
+    if (card._cctvHls) { try { card._cctvHls.destroy(); } catch (e) {} card._cctvHls = null; }
+    if (card._cctvTimer) { clearTimeout(card._cctvTimer); card._cctvTimer = 0; }
+    if (card._cctvRetryTimer) { clearTimeout(card._cctvRetryTimer); card._cctvRetryTimer = 0; }
+  }
   function destroyHls() {
+    if (cctvGrid) $$('.tr-cctv-card', cctvGrid).forEach(destroyCardStream);
     cctvState.hls.forEach(function (h) { try { h.destroy(); } catch (e) {} });
     cctvState.hls = [];
   }
@@ -646,28 +660,91 @@
     return v;
   }
 
-  function attachStream(v, it, onFail) {
-    var failed = false;
-    function fail() { if (failed) return; failed = true; if (onFail) onFail(); }
+  function cctvLoadingUI(card, tx, dead) {
+    if (!card) return;
+    card.classList.add('is-loading');
+    card.classList.toggle('is-dead', !!dead);
+    var ltx = card.querySelector('.tr-cctv-loadtx');
+    if (ltx) ltx.textContent = tx || '불러오는 중...';
+  }
+  function cctvReadyUI(card) {
+    if (!card) return;
+    card.classList.remove('is-loading', 'is-dead');
+    var ltx = card.querySelector('.tr-cctv-loadtx');
+    if (ltx) ltx.textContent = '불러오는 중...';
+  }
+
+  /* 카드 한 칸에 스트림 연결 — 실패·8초 시간초과면 같은 카메라를 2번까지 다시 시도한 뒤 다음 카메라로 교체 */
+  function startCctvStream(card, it) {
+    if (!card || !card.parentNode || !it) return;
+    destroyCardStream(card);
+    var media = card.querySelector('.tr-cctv-media');
+    if (!media) return;
+    var old = media.querySelector('video,img');
+    var v = makeVideo();
+    if (old) media.replaceChild(v, old); else media.insertBefore(v, media.firstChild);
+    card._cctvIt = it;
+    if (card._cctvTry == null) card._cctvTry = 0;
+    var tryNo = card._cctvTry;
+    cctvLoadingUI(card, tryNo > 0 ? '다시 연결 중... (' + (tryNo + 1) + '/' + (CCTV_RETRY_MAX + 1) + ')' : '불러오는 중...', false);
+
+    var settled = false;
+    function ok() {
+      if (settled) return; settled = true;
+      if (card._cctvTimer) { clearTimeout(card._cctvTimer); card._cctvTimer = 0; }
+      card._cctvTry = 0;
+      cctvReadyUI(card);
+      try { window.__talkCctvLive = (window.__talkCctvLive || 0) + 1; } catch (eOk) {}
+    }
+    function fail() {
+      if (settled) return; settled = true;
+      destroyCardStream(card);
+      if (!card.parentNode) return;
+      if (card._cctvTry < CCTV_RETRY_MAX) {
+        card._cctvTry++;
+        cctvLoadingUI(card, '다시 연결 중... (' + (card._cctvTry + 1) + '/' + (CCTV_RETRY_MAX + 1) + ')', false);
+        card._cctvRetryTimer = setTimeout(function () {
+          card._cctvRetryTimer = 0;
+          if (card.parentNode) startCctvStream(card, card._cctvIt);
+        }, 600 + card._cctvTry * 300);
+        return;
+      }
+      card._cctvTry = 0;
+      swapCctvCard(card);
+    }
+    card._cctvTimer = setTimeout(function () {
+      card._cctvTimer = 0;
+      if (settled) return;
+      var vv = media.querySelector('video');
+      if (vv && vv.readyState >= 2 && !vv.error) { ok(); return; }
+      fail();
+    }, CCTV_TRY_TIMEOUT);
+
     if (it.kind === 'img') {
       var img = document.createElement('img');
-      img.className = 'tr-cctv-img'; img.alt = it.name || 'CCTV'; img.src = it.stream;
-      img.onerror = fail;
+      img.className = 'tr-cctv-img'; img.alt = it.name || 'CCTV';
+      img.src = it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      img.onload = ok; img.onerror = fail;
       if (v.parentNode) v.parentNode.replaceChild(img, v);
       return;
     }
+    v.addEventListener('loadeddata', ok, { once: true });
+    v.addEventListener('playing', ok, { once: true });
+    v.addEventListener('canplay', ok, { once: true });
     if (it.kind === 'hls' && window.Hls && window.Hls.isSupported()) {
       try {
-        var h = new window.Hls({ enableWorker: true, capLevelToPlayerSize: true, lowLatencyMode: false, manifestLoadingTimeOut: 9000, levelLoadingTimeOut: 9000, fragLoadingTimeOut: 12000, manifestLoadingMaxRetry: 3, manifestLoadingRetryDelay: 700, levelLoadingMaxRetry: 4, levelLoadingRetryDelay: 700, fragLoadingMaxRetry: 4, fragLoadingRetryDelay: 800 });
+        var h = new window.Hls({ enableWorker: true, capLevelToPlayerSize: true, lowLatencyMode: false,
+          manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000,
+          manifestLoadingMaxRetry: 1, manifestLoadingRetryDelay: 400,
+          levelLoadingMaxRetry: 1, levelLoadingRetryDelay: 400,
+          fragLoadingMaxRetry: 1, fragLoadingRetryDelay: 500 });
         h.loadSource(it.stream); h.attachMedia(v);
         h.on(window.Hls.Events.ERROR, function (ev, data) {
           if (!data || !data.fatal) return;
           if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) { try { h.recoverMediaError(); return; } catch (eR) {} }
-          try { h.destroy(); } catch (e) {}
-          var hi = cctvState.hls.indexOf(h); if (hi >= 0) cctvState.hls.splice(hi, 1);
           fail();
         });
-        cctvState.hls.push(h);
+        card._cctvHls = h;
       } catch (e) { try { v.src = it.stream; } catch (e2) {} }
     } else {
       try { v.src = it.stream; } catch (e) {}
@@ -678,14 +755,19 @@
 
   function buildCctvCard(it, i) {
     var card = document.createElement('button');
-    card.type = 'button'; card.className = 'tr-cctv-card'; card.setAttribute('data-idx', i);
-    var v = makeVideo();
+    card.type = 'button'; card.className = 'tr-cctv-card is-loading'; card.setAttribute('data-idx', i);
+    var media = document.createElement('span'); media.className = 'tr-cctv-media';
+    var load = document.createElement('span'); load.className = 'tr-cctv-load';
+    load.innerHTML = '<i class="tr-cctv-spin" aria-hidden="true"></i><span class="tr-cctv-loadtx">불러오는 중...</span>';
+    media.appendChild(makeVideo()); media.appendChild(load);
+    var cap = document.createElement('span'); cap.className = 'tr-cctv-cap';
     var nm = document.createElement('span'); nm.className = 'tr-cctv-name'; nm.textContent = it.name || '도로 CCTV';
     var d = document.createElement('span'); d.className = 'tr-cctv-d'; d.textContent = (it.distKm != null ? it.distKm : '') + 'km';
-    card.appendChild(v); card.appendChild(nm); card.appendChild(d);
+    cap.appendChild(nm); cap.appendChild(d);
+    card.appendChild(media); card.appendChild(cap);
     card.addEventListener('click', function () { toggleCctvFocus(Number(card.getAttribute('data-idx'))); });
     cctvGrid.appendChild(card);
-    attachStream(v, it, function () { swapCctvCard(card); });
+    startCctvStream(card, it);
     return card;
   }
   /* 연결이 끊기거나 403·504가 잦은 카메라는 목록의 다음 카메라로 조용히 바꿔 끼운다 */
@@ -693,15 +775,14 @@
     if (!card || !card.parentNode) return;
     if (cctvState.nextIdx < cctvState.all.length) {
       var it = cctvState.all[cctvState.nextIdx++];
-      var old = card.querySelector('video,img');
-      var v = makeVideo();
-      if (old && old.parentNode) old.parentNode.replaceChild(v, old);
       var nm = card.querySelector('.tr-cctv-name'); if (nm) nm.textContent = it.name || '도로 CCTV';
       var d = card.querySelector('.tr-cctv-d'); if (d) d.textContent = (it.distKm != null ? it.distKm : '') + 'km';
       card.classList.remove('is-dead');
-      attachStream(v, it, function () { swapCctvCard(card); });
+      card._cctvTry = 0;
+      startCctvStream(card, it);
     } else {
       card.classList.add('is-dead');
+      cctvLoadingUI(card, '연결 지연', true);
       var nm2 = card.querySelector('.tr-cctv-name'); if (nm2) nm2.textContent = (nm2.textContent || 'CCTV') + ' · 연결 지연';
       var allDead = $$('.tr-cctv-card', cctvGrid).every(function (c) { return c.classList.contains('is-dead'); });
       if (allDead) {
@@ -711,19 +792,29 @@
     }
   }
 
+  function setCctvFocusUI(i) {
+    var cards = $$('.tr-cctv-card', cctvGrid);
+    cctvState.focus = i;
+    cctvGrid.classList.toggle('focus', i >= 0);
+    cards.forEach(function (c) { c.classList.toggle('focused', i >= 0 && c.getAttribute('data-idx') === String(i)); });
+    if (cctvAll6) cctvAll6.hidden = !(i >= 0);
+    try { window.__talkCctvFocus = cctvState.focus; } catch (eF) {}
+  }
+
   function renderCctv(j) {
     destroyHls();
     cctvGrid.innerHTML = '';
-    cctvGrid.classList.remove('focus');
-    cctvState.focus = -1;
+    setCctvFocusUI(-1);
     var all = (j && j.items ? j.items : []);
     var items = all.slice(0, 6);
     cctvState.all = all;
     cctvState.nextIdx = items.length;
+    try { cctvGrid.style.setProperty('--cctv-rows', String(Math.max(1, Math.min(3, Math.ceil(items.length / 2))))); } catch (eR0) {}
     if (!items.length) {
       cctvGrid.innerHTML = '<div class="tr-cctv-empty">주변 도로 CCTV가 없어요. 잠시 뒤 [새로고침]을 눌러 주세요.</div>';
       cctvNote.textContent = '국토부 ITS 실시간 · 소리는 나오지 않아요';
       cctvState.rendered = true;
+      syncHistory();
       return;
     }
     items.forEach(function (it, i) { buildCctvCard(it, i); });
@@ -742,20 +833,29 @@
         cctvNote.classList.add('warn');
       }
     }, 7000);
+    syncHistory();
   }
 
+  /* 카드 톡 — 처음엔 1칸 확대(1+5) · 다른 썸네일 톡 = 큰 화면과 즉시 교체 · 큰 화면 다시 톡 = 6분할 복귀 */
   function toggleCctvFocus(i) {
     var cards = $$('.tr-cctv-card', cctvGrid);
     if (cctvState.focus === i) {
-      cctvState.focus = -1; cctvGrid.classList.remove('focus');
-      cards.forEach(function (c) { c.classList.remove('focused'); });
+      setCctvFocusUI(-1);
+      syncHistory();
+      try { console.log('[talk] cctv focus off'); } catch (eF0) {}
       return;
     }
-    cctvState.focus = i; cctvGrid.classList.add('focus');
-    cards.forEach(function (c) { c.classList.toggle('focused', c.getAttribute('data-idx') === String(i)); });
+    var prev = cctvState.focus;
+    setCctvFocusUI(i);
     if (cards[i]) { var v = cards[i].querySelector('video'); if (v) { try { v.play().catch(function () {}); } catch (e) {} } }
-    cctvGrid.scrollTop = 0;
+    try { cctvGrid.scrollTop = 0; } catch (e2) {}
+    syncHistory();
+    try { console.log('[talk] cctv focus ' + i + (prev >= 0 ? ' (swap)' : '')); } catch (e3) {}
   }
+  if (cctvAll6) cctvAll6.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (cctvState.focus >= 0) { setCctvFocusUI(-1); syncHistory(); try { console.log('[talk] cctv all6'); } catch (eA6) {} }
+  });
 
   function resumeVideos() {
     $$('video', cctvGrid).forEach(function (v) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} });
@@ -763,6 +863,8 @@
 
   function showCctvLoading() {
     cctvGrid.classList.remove('focus');
+    cctvState.focus = -1;
+    if (cctvAll6) cctvAll6.hidden = true;
     cctvGrid.innerHTML = '<div class="tr-cctv-loading">내 주변 도로 CCTV를 찾고 있어요…</div>';
   }
 
@@ -2609,6 +2711,8 @@
     var i = state.stack.indexOf(state.view);
     if (i < 0) i = state.stack.indexOf(state.centerSlot);
     if (n < 2 || i < 0) return { prev: null, next: null, i: i, n: n };
+    /* v803 — 2장뿐이면 이전=다음이 같은 카드라 좌우 탭에 '경로 지도'가 양쪽 중복으로 떴다 → 오른쪽(다음) 한쪽만 */
+    if (n === 2) return { prev: null, next: state.stack[(i + 1) % n], i: i, n: n };
     return { prev: state.stack[(i - 1 + n) % n], next: state.stack[(i + 1) % n], i: i, n: n };
   }
   function resolveLeftKey() {
@@ -2678,7 +2782,7 @@
     btn.setAttribute('aria-label', (side === 'left' ? '이전 대기 카드 ' : '다음 대기 카드 ') + slotLabel(key) + ' — 톡 하면 바로 열기');
     btn.style.setProperty('--g1', st[0]); btn.style.setProperty('--g2', st[1]);
     var use = btn.querySelector('.tr-peek-ico use'); if (use) use.setAttribute('href', '#' + st[2]);
-    var lb = btn.querySelector('.tr-peek-lb'); if (lb) lb.textContent = slotLabel(key);
+    var lb = btn.querySelector('.tr-peek-lb'); if (lb) lb.textContent = String(slotLabel(key)).replace(/\s+/g, '\u00A0');   /* v803 — 세로쓰기에서 공백 줄바꿈으로 글자가 갈라지지 않게 */
   }
   function renderPeeks(featureOn, nbMaybe) {
     if (!peekL || !peekR) return;
@@ -2686,7 +2790,7 @@
     var n = state.stack.length;
     /* v802 — 위 화면이 낮으면(자동 말림·작은 폰) 모서리 카드는 숨긴다: 볼륨 바·영상을 가리지 않게 */
     var roomy = !viewsHost || viewsHost.clientHeight >= 300;
-    var show = f && n >= 2 && state.pane === 'center' && !glass.open && roomy;
+    var show = f && n >= 2 && state.pane === 'center' && !glass.open && roomy && state.view !== 'cctv';   /* v803 — CCTV 화면은 영상 가림·세로 글씨 잘림 방지를 위해 peek 숨김 */
     if (!show) { peekL.hidden = true; peekR.hidden = true; return; }
     var nb = nbMaybe || stackNeighbors();
     setPeek(peekL, nb.prev, 'left');
@@ -2753,6 +2857,7 @@
     if (which === 'right') renderRight();
     renderSlots();
     noteActivity(); updateAuto();
+    syncHistory();   /* v803 — 옆 칸(사용법/연관) 열림도 뒤로가기 1단계 */
     try { console.log('[talk] pane -> ' + which); } catch (eSp) {}
   }
 
@@ -3527,6 +3632,7 @@
     renderGlassPanel(which);
     /* v802 — 유리 폴더가 펼쳐지는 동안 위 화면은 기본 높이(58%)로 펼친 채 유지(자동 말림 29% 금지) */
     try { ensureViewExpanded('glass'); if (!state.sizeLock && !state.pin) setMode('expanded'); } catch (eGx) {}
+    syncHistory();   /* v803 — 유리 폴더/관리자 모달 열림 = 뒤로가기 1단계 */
     try { console.log('[talk] glass panel ' + (which === 'all' || which == null ? 'all' : which) + (byTap ? ' (tap)' : '')); } catch (eGp) {}
   }
   function closeGlassPanel(silent) {
@@ -3534,7 +3640,7 @@
     glass.open = false; glass.folder = null;
     if (glassPop.hidden) return;
     glassPop.hidden = true;
-    if (!silent) { holdViewExpanded(); updateAuto(); try { console.log('[talk] glass panel closed'); } catch (eGc) {} }
+    if (!silent) { holdViewExpanded(); updateAuto(); syncHistory(); try { console.log('[talk] glass panel closed'); } catch (eGc) {} }
   }
   function glassTryAdmin(v) {
     v = String(v || '').replace(/\D/g, '');
@@ -3577,12 +3683,16 @@
       if (item) {
         var lb = item.getAttribute('data-gl');
         var it = GLASS_ITEM[lb]; if (!it) return;
-        closeGlassPanel(true);
-        if (state.rec) stopRec('cancel');
-        if (state.speaking) stopSpeak(false);
-        noteActivity();
-        runAction(it[2], it[0]);
-        updateAuto();
+        halBatch++;
+        try {
+          closeGlassPanel(true);
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          noteActivity();
+          runAction(it[2], it[0]);
+          updateAuto();
+        } finally { halBatch--; }
+        syncHistory();   /* v803 — 폴더 닫힘 + 새 화면 열림을 한 번에(깊이 유지) */
         try { console.log('[talk] glass -> ' + lb + ' (' + it[2] + ')'); } catch (eGi) {}
       }
     });
@@ -4272,6 +4382,121 @@
     }, 350);
   }
 
+  /* ══ 16. v803 — 안드로이드 뒤로가기(‹) 앱 이탈 방지: history.pushState + popstate 1단계씩 역순 복귀 ══
+     · 화면 진입마다 history 상태를 쌓는다: 도로 CCTV·경로 지도·표준 요금표·네이버·유튜브·본 앱(뷰) ·
+       CCTV 1칸 확대(1+5) · 옆 칸(사용법/연관) 열림 · 유리 폴더/관리자 모달 열림.
+     · 뒤로가기(popstate)는 한 번에 한 단계씩: 1칸 확대 → 6분할 · 폴더/모달/옆칸 → 닫기 · 뷰 → 톡방 홈(포트폴리오).
+     · 톡방 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다 — 가드 엔트리를 다시 쌓는다. */
+  var hal = { path: [], ready: false, reverting: 0, expect: 0, pendingReplace: null };
+  var halBatch = 0;
+  function halDesired() {
+    var p = [];
+    if (state.view !== 'home') {
+      p.push('v:' + state.view);
+      if (state.view === 'cctv' && cctvState.focus >= 0) p.push('f');
+      if (state.pane && state.pane !== 'center') p.push('p');
+      if (glass.open) p.push('g');
+    } else if (glass.open) p.push('g');
+    return p;
+  }
+  function halPushState(d, path) {
+    try { history.pushState({ rkTalk: 1, d: d, path: path }, '', location.href); } catch (e) {}
+  }
+  function halReplaceState(d, path) {
+    try { history.replaceState({ rkTalk: 1, d: d, path: path }, '', location.href); } catch (e) {}
+  }
+  function halSame(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  /* 지금 화면 상태(halDesired)와 히스토리 깊이(hal.path)를 맞춘다. 화면 변경 함수들이 끝날 때마다 부른다. */
+  function syncHistory() {
+    if (!hal.ready || hal.reverting > 0 || halBatch > 0) return;
+    var want = halDesired();
+    var cur = hal.path;
+    if (halSame(want, cur)) return;
+    var wasDepth = cur.length;
+    var wantDepth = want.length;
+    if (wantDepth > wasDepth && halSame(want.slice(0, wasDepth), cur)) {
+      /* 깊어짐 — 새 단계를 pushState 로 쌓는다 */
+      hal.path = want.slice();
+      for (var i = wasDepth; i < wantDepth; i++) halPushState(i + 1, hal.path.slice(0, i + 1));
+    } else if (wantDepth === wasDepth) {
+      /* 같은 깊이에서 내용만 바뀜(예: 도로 CCTV → 경로 지도 전환) — 현재 칸을 replaceState */
+      hal.path = want.slice();
+      halReplaceState(wantDepth, hal.path.slice());
+    } else if (wantDepth < wasDepth) {
+      /* 얕아짐 — 브라우저 히스토리도 그만큼 되돌린다(이미 화면은 바뀐 뒤라 popstate 에서 다시 되돌리지 않는다) */
+      hal.path = want.slice();
+      var restore = null;
+      if (!halSame(want, cur.slice(0, wantDepth))) restore = want.slice();
+      hal.pendingReplace = restore;
+      hal.expect++;
+      try { history.go(-(wasDepth - wantDepth)); } catch (e) {}
+    } else {
+      /* 앞부분이 서로 다른데 깊어짐(드묾) — 새로 쌓는다 */
+      hal.path = want.slice();
+      for (var j = 0; j < wantDepth; j++) {
+        if (j < wasDepth) halReplaceState(j + 1, hal.path.slice(0, j + 1));
+        else halPushState(j + 1, hal.path.slice(0, j + 1));
+      }
+    }
+    try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e2) {}
+    try { console.log('[talk] nav ' + JSON.stringify(hal.path)); } catch (e3) {}
+  }
+  function halRevertSeg(seg) {
+    var t = seg.charAt(0);
+    if (t === 'g') { if (glass.open) closeGlassPanel(true); return; }
+    if (t === 'f') { if (cctvState.focus >= 0) setCctvFocusUI(-1); return; }
+    if (t === 'p') { if (state.pane !== 'center') showPane('center'); return; }
+    if (t === 'v') { openView('home', { raw: '' }); noteActivity(); updateAuto(); return; }
+  }
+  function halOnPop(e) {
+    if (!hal.ready) return;
+    var st = e.state;
+    if (hal.expect > 0) {
+      hal.expect--;
+      if (st && st.rkTalk && hal.pendingReplace) { halReplaceState(hal.path.length, hal.pendingReplace.slice()); }
+      hal.pendingReplace = null;
+      try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e0) {}
+      return;
+    }
+    if (st && st.rkTalk) {
+      var td = st.d | 0;
+      if (td < hal.path.length) {
+        /* 뒤로가기 — 한 단계씩 역순 복귀 */
+        hal.reverting++;
+        try {
+          while (hal.path.length > td) {
+            var seg = hal.path.pop();
+            halRevertSeg(seg);
+          }
+        } finally { hal.reverting--; }
+        try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e1) {}
+        try { console.log('[talk] back -> ' + JSON.stringify(hal.path)); } catch (e2) {}
+        return;
+      }
+      if (td === hal.path.length && td === 0) {
+        /* 홈(맨 밑)에서 뒤로가기 → 앱 밖으로 나가지 않게 가드 엔트리 다시 쌓기 */
+        halPushState(0, []);
+        return;
+      }
+      return;
+    }
+    /* 우리 스택 바깥(처음 로드된 엔트리)까지 왔다 → 앱 안에 머물도록 가드 엔트리 다시 쌓기 */
+    hal.path = [];
+    halPushState(0, []);
+    try { window.__talkNavDepth = 0; window.__talkNavPath = []; } catch (e3) {}
+  }
+  function initTalkHistory() {
+    hal.path = []; hal.ready = true;
+    try { history.replaceState(null, '', location.href); } catch (e0) {}
+    try { history.pushState({ rkTalk: 1, d: 0, path: [] }, '', location.href); } catch (e1) {}
+    try { window.__talkNavDepth = 0; window.__talkNavPath = []; } catch (e2) {}
+  }
+  window.addEventListener('popstate', halOnPop);
+
   function init() {
     syncViewportH();
     root.setAttribute('data-pin', '0');
@@ -4289,6 +4514,7 @@
     initEdgeHold();
     loadChatScale();
     initChatPinch();
+    initTalkHistory();   /* v803 — 뒤로가기 앱 이탈 방지 히스토리 가드 */
     greeting();
     updateRekki();
     updateGrabLabel();
@@ -4343,6 +4569,9 @@
     chatFontReplyText: chatFontReplyText, clampChatScale: clampChatScale,
     ensureViewExpanded: ensureViewExpanded, holdViewExpanded: holdViewExpanded, VIEW_HOLD_MS: VIEW_HOLD_MS,
     CHAT_SCALE_MIN: CHAT_SCALE_MIN, CHAT_SCALE_MAX: CHAT_SCALE_MAX, CHAT_SCALE_KEY: CHAT_SCALE_KEY,
+    /* v803 — 도로 CCTV 1+5 확대 · 뒤로가기 히스토리 */
+    hal: hal, syncHistory: syncHistory, toggleCctvFocus: toggleCctvFocus, setCctvFocusUI: setCctvFocusUI,
+    startCctvStream: startCctvStream,
     SID: SID
   };
 
