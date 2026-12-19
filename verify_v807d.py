@@ -1248,7 +1248,7 @@ def run_v807e_block(br, url, LIVE):
     check('v807e-2 360px에서도 [특수용도형화물차] + [하체작업] 둘 다 톡 → 30%% 할증 + 하체작업비 = 소계 ① %s원(정확)' % format(exp3, ','),
           t360['sur'] is True and t360['body'] is True and t360['pct'] == 30 and t360['surAmt'] == round((235300 + 80600) * 30 / 100) and t360['sub1'] == exp3 and t360['total'] == exp3
           and t360['spOn'] is True and t360['bdOn'] is True and t360['pick'] == '할증적용 소계 ①: ' + format(exp3, ',') + '원', t360)
-    pgE2.screenshot(path=SHOTS_E + '/05_요금표_360x740_2줄_버튼_ON.png')
+    pgE2.screenshot(path=SHOTS_E + '/05_요금표_360x740_한줄_버튼_ON.png')
     check('v807e JS 오류 0 (360×740)', len(errsE2) == 0, errsE2[:6])
     pgE2.close(); ctxE2.close()
 
