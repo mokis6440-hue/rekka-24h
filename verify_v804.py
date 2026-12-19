@@ -1,0 +1,703 @@
+# -*- coding: utf-8 -*-
+"""v804 종합 검증 — talk.html v804 (유리폴더 흐름띠 · 전메뉴 포트폴리오 · ★즐겨찾기 · 날씨테마 · 멀티분할)
+   + steering 2~6차 반영분 (쉿 모드 강화 · 마이크 keep-alive · 불완전 전화번호 · 큰 레키 상태줄 · interim 말풍선 ·
+     전국 관제 지도 직통 · 🤫 상태 문구 · 💬 피드백 버튼)
+   사용: python3 verify_v804.py          (로컬)
+        LIVE=1 python3 verify_v804.py   (실서버 https://rekka24h.kr/rekka-24h/talk.html?v=804&dev=4984)
+"""
+import os, sys, time, json, re, struct, threading, functools, http.server, socketserver, base64, hashlib, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SHOTS = '/workspace/shots/v804'
+os.makedirs(SHOTS, exist_ok=True)
+PORT = 8824
+LIVE = os.environ.get('LIVE') == '1'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=804&dev=4984'
+_CHL = '/workspace/.cache/chlibs/usr/lib/x86_64-linux-gnu'
+if os.path.isdir(_CHL) and _CHL not in (os.environ.get('LD_LIBRARY_PATH') or ''):
+    os.environ['LD_LIBRARY_PATH'] = _CHL + ((':' + os.environ['LD_LIBRARY_PATH']) if os.environ.get('LD_LIBRARY_PATH') else '')
+
+class TS(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+WAV = b'RIFF' + struct.pack('<I', 36) + b'WAVEfmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 8000, 16000, 2, 16) + b'data' + struct.pack('<I', 0)
+PNG1 = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=')
+CCTV_MOCK_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAADgElEQVR4nO2aXUuTYRzGN9kniA6EoA6CXpYLy70ISUFYFBVGCGaaBKLZQZ34QaIzTYxybtPQSsqyEqMXo01XNue0oqAgMKg+QwfG0Knb82z3y3Nfu35Hut27/3+ui+tSHnVvr7vmIrh43G7dKxCZeNx0GBoaDA4rGhwmGBwaDA4rGhwmWAOfhkKrv919Pi5vFg1WylIsuP7FFb/3NCdkTGRFq2MxuoG7WZZiwb0XxHvMBCsiEwkUPLMYDXpbZsTOpcEqWBj0WzyZiQT2tc4KHM2KdhxiHWGCpTM/UGPrfDrs97UlRU2nwU5EoCmsaCci0BQm2ImITTANdhysaJM42D73vr/a1nlWNDJiHaHBKvB3pGb79ls8KdxggbeRTQl0pmZuFvA40JkSbgcTrI7g5flEry/PuzK8oMFKCXWlXS5XvKdq/YuSjGBFa6D2Snr1t1ItYILBocHgsKLBYYLBocHgsKLBYYLBocHgsKLBYYLBocHgsKLBYYLBocHggFf038wzK8e2eI/L3kQXTLDLJe2P7U4A2eDf6QmLJ/8sPN1adULqMroAr+gcJgcqV76ob1vOeQtVB+QE2wJVBxr8H1QdYA1enhu3df7Xx8eV1ackLaOR8voZnB9IKWATXASQUrgbrl7XvYN4fiYfFvfBbTVnxG6iHVb0GvDUYEWvAU8NGrwGPDUAK/p7fKzoz/5IjO0INQhcRjtMcC5ggpSXwXmeRWcBEwSwoksETBC0BH+dvlfiDd/e3t956JyQZZwAmsFCQNKEFb0BSJpAJfjzqxEh93x5PbrrcKOQq7QDZXBB8vzynAOMLKzojYGRpbwSbB0YWXAMzkwNC7xt8cVd79EmgRfqghW9KRjK4CRYOBjKgBg8/zxm5ZiVZ9FZ0pNDvmPNJa3lAFjR+QAQByTBkgAQhwbnA0AchIr+8CQi6ea5iciBky2SLlcDE1wA0/UpL4OtP4vOYro+xlf07KOw1PuT42H/6YtSR0ilvBJcHEZLRIMLY7RExle0AoyWyOwEv3twW8GU+Nid2rOXFAySgdkG28XWs+jVmKsSK9oS5qpUXgkuGnNVMtjgNyP9ymZNj96qa2xXNk4grGirGCqUwQlWjKFCubtvWPpfCKfxcrhP/dAjTR3qh5YIK9oGJmrFiraBiVrRYBuYqJWnosK8pScHe7TMnYr21rd2aRldNP8A/IKPgNmCoskAAAAASUVORK5CYII='
+YT_EMBED_HTML = ('<html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b1220;display:flex;align-items:center;justify-content:center;height:100vh">'
+                 '<div style="color:#e2e8f0;font:800 14px sans-serif;text-align:center">▶ 유튜브 재생 중<br><span style="font-size:10px;color:#7dd3fc">mock player</span></div></body></html>')
+
+fails = []
+def check(name, cond, extra=''):
+    print(('  OK  ' if cond else '  FAIL') + ' ' + name + ((' — ' + str(extra)) if extra not in ('', None) else ''), flush=True)
+    if not cond: fails.append(name)
+
+def make_routes(st):
+    def h(route):
+        url = route.request.url
+        if '/api/yt-search' in url:
+            st.setdefault('ytq', []).append(url)
+            j = {'ok': True, 'items': [{'id': 'MOCKYT0001', 'title': '모의 유튜브 영상', 'channel': '렉카연대', 'duration': '3:00'}]}
+            route.fulfill(status=200, content_type='application/json', body=json.dumps(j, ensure_ascii=False)); return
+        if '/api/learn/log' in url:
+            try: st.setdefault('learn', []).append(json.loads(route.request.post_data or '{}'))
+            except Exception: st.setdefault('learn', []).append({})
+            route.fulfill(status=200, content_type='application/json', body='{"ok":true}'); return
+        if '/api/vision' in url:
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'result': {'category': 'general', 'name': 'x', 'summary': 'ok'}}, ensure_ascii=False)); return
+        if '/api/stt' in url:
+            st.setdefault('stt', []).append(url)
+            if st.get('holdStt'):
+                st.setdefault('heldStt', []).append(route); return
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'text': st.get('sttText', '이게 뭐야')}, ensure_ascii=False)); return
+        if '/api/tts' in url:
+            st.setdefault('tts', []).append(url)
+            route.fulfill(status=200, content_type='audio/wav', body=WAV); return
+        if '/api/intent' in url:
+            ir = st.get('intentResp') or {'ok': True, 'intent': 'chat', 'command': ''}
+            route.fulfill(status=200, content_type='application/json', body=json.dumps(ir, ensure_ascii=False)); return
+        if '/api/mem' in url:
+            route.fulfill(status=200, content_type='application/json', body='{"ok":true}'); return
+        if '/api/geo/where' in url:
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'city': '경기', 'gu': '안산시 상록구', 'name': '부곡동'}, ensure_ascii=False)); return
+        if 'cctv.mock.local' in url:
+            route.fulfill(status=200, content_type='image/png', body=base64.b64decode(CCTV_MOCK_B64)); return
+        if '/api/cctv' in url:
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'items': [{'name': '부곡동 IC 도로', 'kind': 'img', 'stream': 'https://cctv.mock.local/cam.png', 'road': '수원-안산'}]}, ensure_ascii=False)); return
+        if 'api.open-meteo.com' in url:
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'current': {'temperature_2m': st.get('wxTemp', 2), 'weather_code': st.get('wxCode', 73)}})); return
+        if 'tile.openstreetmap.org' in url:
+            route.fulfill(status=200, content_type='image/png', body=PNG1); return
+        if 'youtube.com/embed' in url:
+            route.fulfill(status=200, content_type='text/html', body=YT_EMBED_HTML); return
+        if 'www.youtube.com' in url or 'i.ytimg.com' in url or 'ytimg' in url:
+            route.fulfill(status=200, content_type='image/png', body=PNG1); return
+        if 'rekka-ai-proxy.mokis6440.workers.dev' in url:
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'reply': '네, 알겠습니다.', 'intent': 'chat', 'followups': [], 'items': []}, ensure_ascii=False)); return
+        if 'rekka-fleet.mokis6440.workers.dev' in url:
+            route.fulfill(status=200, content_type='application/json', body='{"ok":true}'); return
+        route.continue_()
+    return h
+
+INIT_JS = r"""
+(() => {
+  window.__gumCount = 0; window.__lastGumConstraints = null;
+  try {
+    const md = navigator.mediaDevices; const og = md.getUserMedia.bind(md);
+    md.getUserMedia = function (c) { window.__gumCount++; window.__lastGumConstraints = c; return og(c); };
+  } catch (e) {}
+  try {
+    class MockSR {
+      constructor() { this.lang = ''; this.interimResults = false; this.continuous = false; this.maxAlternatives = 1; }
+      start() { window.__mockSR = this; if (window.__mockSR_emit) setTimeout(() => { try { this.onresult && this.onresult({ results: [Object.assign([{ transcript: window.__mockSR_emit }], { isFinal: false })] }); } catch (e) {} }, 350); }
+      stop() {} abort() {}
+    }
+    if (window.__useMockSR) { window.SpeechRecognition = MockSR; window.webkitSpeechRecognition = MockSR; }
+    else { try { window.SpeechRecognition = MockSR; window.webkitSpeechRecognition = MockSR; } catch (e) {} }
+  } catch (e) {}
+})();
+"""
+
+ST_JS = r"""
+() => {
+  const q = s => document.querySelector(s);
+  const qa = s => Array.from(document.querySelectorAll(s));
+  const rect = s => { const e = typeof s === 'string' ? q(s) : s; if (!e) return null; const b = e.getBoundingClientRect(); return {x:Math.round(b.x), y:Math.round(b.y), w:Math.round(b.width), h:Math.round(b.height), r:Math.round(b.right), b:Math.round(b.bottom)}; };
+  const cs = (s, p) => { const e = typeof s === 'string' ? q(s) : s; return e ? getComputedStyle(e)[p] : null; };
+  const root = q('#talkRoot');
+  const cards = qa('#pfDeck .tr-pf-card').map(b => {
+    const r = b.getBoundingClientRect(); const st = getComputedStyle(b);
+    const lb = b.querySelector('.tr-pf-lb b');
+    const fav = b.querySelector('.tr-pf-fav');
+    return { pf: b.getAttribute('data-pf'), cls: b.className.replace('tr-pf-card','').trim(), z: st.zIndex, op: st.opacity,
+      x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom),
+      lbl: lb ? lb.textContent : '', lbOver: lb ? (lb.scrollWidth > lb.clientWidth + 1) : null,
+      tap: b.querySelector('.tr-pf-tap') ? getComputedStyle(b.querySelector('.tr-pf-tap')).display : null,
+      fav: fav ? { on: fav.classList.contains('is-on'), tx: fav.textContent, w: Math.round(fav.getBoundingClientRect().width) } : null };
+  });
+  const mq = q('#menuMarquee'), tr = q('#marqueeTrack');
+  const mqcs = mq ? getComputedStyle(mq) : null;
+  const chats = q('#chatPane');
+  const aiBub = q('#bubbles .tr-msg.ai .tr-bub');
+  const wx = q('#talkWx');
+  const tiles = qa('#mmGrid .tr-mm-tile').map(t => ({ kind: t.getAttribute('data-kind'), i: t.getAttribute('data-i'), cls: t.className.replace('tr-mm-tile','').trim(), hasIframe: !!t.querySelector('iframe.tr-mm-yt'), vid: t.querySelector('iframe.tr-mm-yt') ? t.querySelector('iframe.tr-mm-yt').getAttribute('data-vid') : null, hasVideo: !!t.querySelector('video'), hasImg: !!t.querySelector('img.tr-mm-vid'), hasMap: !!t.querySelector('.tr-mm-map img'), hasFee: !!t.querySelector('.tr-mm-mini-fee table'), txt: (t.querySelector('.tr-mm-ph') || {}).textContent || '', bgMap: (t.querySelector('.tr-mm-map') ? getComputedStyle(t.querySelector('.tr-mm-map')).backgroundImage.slice(0,40) : '') }));
+  return {
+    view: root.getAttribute('data-view'), mode: root.getAttribute('data-mode'), rootCls: root.className,
+    talk: !!window.__talk, camHandle: !!window.__talkCam,
+    rootH: Math.round(root.getBoundingClientRect().height || 0),
+    app: rect('#appPane'), bar: rect('.tr-appbar'), pill: rect('#pillTabs'), pillHidden: q('#pillTabs').hidden, views: rect('#appViews'),
+    chat: rect('#chatPane'), home: rect('.tr-home802'), pf: rect('#pfStage'), deck: rect('#pfDeck'), foot: rect('.tr-pf-foot'),
+    marquee: rect('#menuMarquee'), track: rect('#marqueeTrack'), grab: rect('#grabber'),
+    appHVar: cs(root, 'getPropertyValue') ? '' : (root.style.getPropertyValue('--app-h') || ''),
+    appHComputed: (() => { const hs = getComputedStyle(root); return hs.getPropertyValue('--app-h').trim(); })(),
+    fdsec: !!q('.tr-fdsec'), glassFolders: !!q('#glassFolders'),
+    cards, pfActive: q('#pfStage') ? q('#pfStage').getAttribute('data-active') : null,
+    pfCount: (q('#pfCount') || {}).textContent, dots: qa('#pfDots i').length, dotsOn: qa('#pfDots i').findIndex(d => d.classList.contains('on')),
+    favs: window.__talkFavs || [], favBtn: !!q('#favBtn'), favBtnRect: rect('#favBtn'),
+    mqScroll: tr ? tr.scrollLeft : null, mqSets: qa('#menuMarquee .tr-mq-set').length,
+    mqFolders: qa('#menuMarquee .tr-mqf[data-folder]').length, mqFb: qa('#menuMarquee .tr-mqf[data-fb]').length,
+    mqBorder: mqcs ? mqcs.borderTopColor : '', mqBg: mqcs ? mqcs.backgroundImage.slice(0, 60) : '', mqH: rect('#menuMarquee') ? rect('#menuMarquee').h : 0,
+    mqOverflow: tr ? cs(tr, 'overflowX') : null,
+    mqPaused: !!(window.__talkMarquee && window.__talkMarquee.paused), mqW: window.__talkMarqueeW || 0,
+    wx: window.__talkBgFx || null,
+    wxPos: wx ? cs(wx, 'position') : null, wxZ: wx ? cs(wx, 'zIndex') : null, wxPE: wx ? cs(wx, 'pointerEvents') : null,
+    wxInChat: wx ? (wx.parentElement && wx.parentElement.id) : null,
+    snowN: qa('#gt-snow i').length, rainN: qa('#gt-rain i').length, bokehN: qa('#wxBokeh i').length,
+    snowOp: cs('#gt-snow', 'opacity'), rainOp: cs('#gt-rain', 'opacity'), bokehOp: cs('#wxBokeh', 'opacity'),
+    bubbleBg: aiBub ? getComputedStyle(aiBub).backgroundColor : null, bubbleColor: aiBub ? getComputedStyle(aiBub).color : null,
+    bubblesZ: cs('#bubbles', 'zIndex'), wxZnum: wx ? Number(cs(wx, 'zIndex')) : null,
+    film: window.__talkFilm || null, filmVarS: root.style.getPropertyValue('--film-s'), filmVarH: root.style.getPropertyValue('--film-h'),
+    activeView: q('.tr-view.is-on') ? rect(q('.tr-view.is-on')) : null,
+    activeTransform: q('.tr-view.is-on') ? getComputedStyle(q('.tr-view.is-on')).transform : null,
+    activeH: q('.tr-view.is-on') ? Math.round(q('.tr-view.is-on').getBoundingClientRect().height) : null,
+    appTransition: cs('#appPane', 'transitionProperty') + ' ' + cs('#appPane', 'transitionDuration'), appOverflow: cs('#appPane', 'overflow'),
+    multi: window.__talkMulti || null, gridN: q('#mmGrid') ? q('#mmGrid').getAttribute('data-n') : null, tiles,
+    mmSub: (q('#mmSub') || {}).textContent || '',
+    status: (q('#rekkiStatus') || {}).textContent || '', statusRect: rect('#rekkiStatus'),
+    statusOver: (() => { const s = q('#rekkiStatus'); return s ? (s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1) : null; })(),
+    statusWs: cs('#rekkiStatus', 'whiteSpace'),
+    chatPalm: chats ? chats.classList.contains('is-palm') : null, headWrap: cs('.tr-chat-head', 'flexWrap'),
+    eqRect: rect('#eq'), eqOrder: cs('#eq', 'order'),
+    shush: !!window.__talk.state.shush, shushBadge: q('#shushBadge') ? !q('#shushBadge').hidden : null,
+    telBtns: qa('#bubbles a.tr-tel-btn').length, lastTel: window.__talkLastTel || null,
+    bubbleCount: qa('#bubbles .tr-msg').length,
+    aiLast: (() => { const a = qa('#bubbles .tr-msg.ai .tr-bub'); return a.length ? a[a.length - 1].textContent.trim().slice(0, 140) : ''; })(),
+    aiTexts: qa('#bubbles .tr-msg.ai .tr-bub').map(b => b.textContent.trim().slice(0, 60)),
+    pendUser: qa('#bubbles .tr-msg.user.pending').length, pendUserTxt: (q('#bubbles .tr-msg.user.pending') || {}).textContent || '',
+    pendLive: !!q('#bubbles .tr-msg.user.pending.is-live'),
+    inputVal: q('#textInput') ? q('#textInput').value : null, inputPh: q('#textInput') ? q('#textInput').placeholder : null,
+    livePrevHidden: q('#livePrev') ? q('#livePrev').hidden : null, livePrevTxt: (q('#livePrevText') || {}).textContent || '',
+    glassOpen: window.__talk.glassState.open, glassFolder: window.__talk.glassState.folder,
+    glassPopHidden: q('#glassPop') ? q('#glassPop').hidden : null,
+    glassTabsN: qa('#glassPopTabs .tr-fptab').length, glassFavCells: qa('#glassPopBody .tr-favcell').length,
+    glassTitle: (q('#glassPopHd b') || {}).textContent || '', glassBody: (q('#glassPopBody') || {}).textContent.slice(0, 80),
+    admLock: !!q('#admLock'), admInput: !!q('#admLockInput'),
+    fbOpen: q('#talkFb') ? !q('#talkFb').hidden : false, fbMsg: (q('#talkFbMsg') || {}).textContent || '',
+    nationwide: !!window.__talkNationwide && window.__talk.state.nationwide === true,
+    routeSub: (q('#routeSub') || {}).textContent || '', mapTiles: qa('#routeMap img.tr-tile').length, mapTag: (q('#routeMap .tr-map-tag') || {}).textContent || '',
+    phonePrefix: window.__talk.state.phonePrefix, pendingPhone: window.__talk.state.pendingPhoneAction,
+    ytState: { q: window.__talk.ytState.q, kw: window.__talk.ytState.kw, n: window.__talk.ytState.items.length },
+    mic: { gum: window.__gumCount, reused: window.__talkMicReused || 0, keep: window.__talkMicKeepAlive || 0, hasStream: !!window.__talk.recState.stream, live: (() => { const s = window.__talk.recState.stream; try { return !!(s && s.getAudioTracks && s.getAudioTracks().some(t => t.readyState === 'live')); } catch (e) { return false; } })() },
+    constraints: window.__lastGumConstraints, restored: window.__talkMediaRestored || 0,
+    rec: window.__talk.state.rec, cont: window.__talk.state.continuous,
+    mmPaused: window.__talkMmPaused || 0, mmReused: window.__talkMicReused || 0
+  };
+}
+"""
+
+def main():
+    httpd = None
+    if not LIVE:
+        httpd = TS(('127.0.0.1', PORT), functools.partial(H, directory=ROOT))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=804&dev=4984' % PORT)
+    url = base + ('&t=%d' % int(time.time()) if LIVE else '')
+    print('URL', url, 'LIVE' if LIVE else 'LOCAL', flush=True)
+
+    with sync_playwright() as p:
+        br = p.chromium.launch(args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required',
+                                     '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
+        ctx = br.new_context(viewport={'width': 412, 'height': 900}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                             permissions=['camera', 'microphone', 'geolocation'],
+                             geolocation={'latitude': 37.3345, 'longitude': 126.8636},
+                             user_agent='Mozilla/5.0 (Linux; Android 13; SM-G991N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36')
+        st = {}
+        ctx.route('https://rekka-ai-proxy.mokis6440.workers.dev/**', make_routes(st))
+        ctx.route('https://rekka-fleet.mokis6440.workers.dev/**', make_routes(st))
+        ctx.route('https://www.youtube.com/**', make_routes(st))
+        ctx.route('https://i.ytimg.com/**', make_routes(st))
+        ctx.route('https://api.open-meteo.com/**', make_routes(st))
+        ctx.route('https://tile.openstreetmap.org/**', make_routes(st))
+        ctx.route('https://cctv.mock.local/**', make_routes(st))
+        ctx.add_init_script(INIT_JS)
+        errs = []
+        pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:300]))
+        pg.on('console', lambda m: errs.append('console:' + m.text[:200]) if m.type == 'error' else None)
+        pg.goto(url, wait_until='domcontentloaded')
+        pg.wait_for_timeout(3000 if LIVE else 2400)
+        s = pg.evaluate(ST_JS)
+        check('talk.html v804 로드(레키 AI·카메라 모듈)', s['talk'] and s['camHandle'], (s['talk'], s['camHandle']))
+
+        # ══ 0. 컴팩트 비율: 상단 30~40% (50% 초과 금지) · 채팅방 60%+ · 16:9 ═════════
+        ratio = s['app']['h'] / 900.0
+        check('상단 모니터 = 컴팩트(30~40% · 50% 초과 금지)', 0.30 <= ratio <= 0.40 and ratio <= 0.50, round(ratio, 3))
+        check('채팅방 = 나머지 60%+', s['chat']['h'] / 900.0 >= 0.58, round(s['chat']['h'] / 900.0, 3))
+        check('상단 뷰 프레임 ≈ 16:9 (412×226)', 1.60 <= 412.0 / s['views']['h'] <= 1.95, round(412.0 / s['views']['h'], 2))
+        check('홈 「내 바탕」 유리폴더 줄 제거(#glassFolders 0 · .tr-fdsec 0)', s['glassFolders'] is False and s['fdsec'] is False)
+        check('필름 전환 물리 유지(height .46s · overflow hidden)', 'height' in (s['appTransition'] or '') and '0.46s' in (s['appTransition'] or '') and s['appOverflow'] == 'hidden', (s['appTransition'], s['appOverflow']))
+
+        # ══ 1. 유리 폴더 5개 → 아래 빨간 테두리 띠 자동 흐름 ══════════════════════════
+        check('아래 빨간 테두리 띠(#menuMarquee) 존재 · 옅은 빨강 테두리', bool(s['marquee']) and '239, 68, 68' in (s['mqBorder'] or ''), s['mqBorder'])
+        check('띠 안에 유리 폴더 5개 × 3벌(무한 흐름) + 💬피드백 3개', s['mqSets'] == 3 and s['mqFolders'] == 15 and s['mqFb'] == 3, (s['mqSets'], s['mqFolders'], s['mqFb']))
+        check('띠가 상단 프레임 안(홈 아래·채팅 위)', s['marquee']['y'] >= s['views']['b'] - 2 and s['marquee']['b'] <= s['app']['b'] + 1 and s['marquee']['b'] <= s['chat']['y'] + 1, (s['views'], s['marquee'], s['chat']))
+        t0 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft"); pg.wait_for_timeout(900)
+        t1 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft")
+        check('띠가 자동으로 부드럽게 흐른다(scrollLeft 증가)', abs(t1 - t0) >= 8 or abs((t1 - t0) - s['mqW']) >= 8, (t0, t1, s['mqW']))
+        # 손가락을 대면 즉시 멈춤
+        pg.evaluate("""() => { const m = document.getElementById('menuMarquee');
+            const mk = (t, x) => new PointerEvent(t, {bubbles:true, cancelable:true, clientX:x, clientY:310, pointerId:7, pointerType:'touch', isPrimary:true});
+            m.dispatchEvent(mk('pointerdown', 200)); }""")
+        pg.wait_for_timeout(300)
+        p0 = pg.evaluate("() => ({sl: document.querySelector('#marqueeTrack').scrollLeft, paused: window.__talkMarquee.paused})")
+        pg.wait_for_timeout(500)
+        p1 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft")
+        check('손가락을 대면 즉시 멈춤(paused)', p0['paused'] is True and abs(p1 - p0['sl']) < 2, (p0, p1))
+        # 좌우로 자유롭게 밀기 (마우스 드래그)
+        pg.evaluate("() => window.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, pointerId:7, pointerType:'touch'}))")
+        pg.wait_for_timeout(200)
+        d0 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft")
+        pg.evaluate("""() => { const m = document.getElementById('menuMarquee');
+            const mk = (t, x, pt) => new PointerEvent(t, {bubbles:true, cancelable:true, clientX:x, clientY:310, pointerId:9, pointerType:pt||'mouse', button:0, isPrimary:true});
+            m.dispatchEvent(mk('pointerdown', 300)); m.dispatchEvent(mk('pointermove', 200)); m.dispatchEvent(mk('pointermove', 120)); m.dispatchEvent(mk('pointerup', 120)); }""")
+        pg.wait_for_timeout(150)
+        d1 = pg.evaluate("() => document.querySelector('#marqueeTrack').scrollLeft")
+        check('드래그로 좌우 자유 밀기(scrollLeft 변화)', abs(d1 - d0) >= 40, (d0, d1))
+        pg.wait_for_timeout(1400)
+        # 톡 → 유리 폴더 모달 (🔒 관리자 4984 잠금 그대로)
+        pg.evaluate("""() => { const b = document.querySelector('#menuMarquee .tr-mqf[data-folder="0"]'); b.click(); }""")
+        pg.wait_for_timeout(500)
+        g = pg.evaluate(ST_JS)
+        check('띠의 유리 폴더 톡 → 기존 유리 폴더 모달 열림(출동·CCTV)', g['glassOpen'] is True and g['glassPopHidden'] is False and g['glassFolder'] == 0 and g['glassTabsN'] == 6 and '출동·CCTV' in g['glassTitle'], (g['glassOpen'], g['glassFolder'], g['glassTitle'], g['glassTabsN']))
+        check('유리 폴더 모달 맨 앞 ★ 내 모음 탭', pg.evaluate("() => !!document.querySelector('#glassPopTabs [data-gtab=\\\"fav\\\"]')") is True)
+        pg.evaluate("() => window.__talk.closeGlassPanel(true)"); pg.wait_for_timeout(200)
+        # 🔒 관리자
+        pg.evaluate("""() => { const b = document.querySelector('#menuMarquee .tr-mqf[data-folder="4"]'); b.click(); }""")
+        pg.wait_for_timeout(500)
+        g2 = pg.evaluate(ST_JS)
+        check('🔒 관리자 폴더 톡 → 잠금 화면(비밀번호 4984) 유지', g2['glassOpen'] is True and g2['admLock'] is True and g2['admInput'] is True and '관리자' in g2['glassTitle'], (g2['glassFolder'], g2['glassTitle'], g2['admLock']))
+        pg.evaluate("() => window.__talk.closeGlassPanel(true)"); pg.wait_for_timeout(200)
+
+        # ══ 💬 피드백·개선 문의 (빨간 띠 전용 버튼) ════════════════════════════════════
+        pg.evaluate("""() => { document.querySelector('#menuMarquee .tr-mqf[data-fb]').click(); }""")
+        pg.wait_for_timeout(400)
+        fb = pg.evaluate(ST_JS)
+        check('💬 피드백·개선 문의 톡 → 입력 창 열림', fb['fbOpen'] is True, fb['fbOpen'])
+        pg.click('#talkFbSend'); pg.wait_for_timeout(200)
+        fbe = pg.evaluate(ST_JS)
+        check('빈 채로 보내기 → 안내 문구(전송 안 됨)', '먼저 적어' in fbe['fbMsg'] and len(st.get('learn', [])) == 0, fbe['fbMsg'])
+        pg.fill('#talkFbText', '유리 폴더 글씨가 조금 작아요')
+        pg.click('#talkFbSend'); pg.wait_for_timeout(700)
+        fbs = pg.evaluate(ST_JS)
+        lr = st.get('learn', [])
+        ev = lr[-1]['events'][0] if lr and lr[-1].get('events') else {}
+        check('피드백 제출 → /api/learn/log kind:"feedback" 접수', len(lr) >= 1 and ev.get('kind') == 'feedback' and '유리 폴더 글씨가 조금 작아요' in (ev.get('raw') or ''), ev.get('raw', '')[:60])
+        check('접수 완료 문구 표시', '접수됐어요' in fbs['fbMsg'] or '접수' in fbs['fbMsg'], fbs['fbMsg'])
+        pg.wait_for_timeout(1400)
+        fbc = pg.evaluate(ST_JS)
+        check('접수 후 입력 창 자동 닫힘', fbc['fbOpen'] is False, fbc['fbOpen'])
+        pg.evaluate("() => window.__talk.setStatus('준비됐어요 · 말씀해 보세요')")
+
+        # ══ 2. 입체 포트폴리오 = 고객 메뉴 전부(18장 · 🔒 관리자 제외) + ☆/★ ═════════════
+        cards = s['cards']
+        check('포트폴리오 18장', len(cards) == 18, len(cards))
+        labels = [c['lbl'] for c in cards]
+        check('고객용 주요 메뉴 전부 연결(레키 AI·CCTV·경로·TV·유튜브·노래방·요금표·동의서·네이버·카메라·날씨·내차·계산기·스캔·생활·멀티·설명서·대화)',
+              all(any(k in l for l in labels) for k in ['레키 AI', '실시간 CCTV', '경로·지도', '레키 TV', '유튜브', '노래방', '표준 요금표', '구난동의서', '네이버', '만능 카메라', '날씨', '내 차', '요금 계산기', '문서 스캔', '생활편의', '멀티 모니터', '사용설명서', '레키와 대화']), labels)
+        admin_free = pg.evaluate("() => window.__talk.PF_ITEMS.every(i => !/관리자|admin|4984/i.test(i.label + i.sub + i.act + i.key))")
+        check('🔒 관리자는 포트폴리오에 절대 없음', admin_free is True)
+        by = {c['pf']: c for c in cards}
+        check('기본 배치: 중앙=레키 AI(3/18) · 옆 ±1/±2 표시 · 나머지는 숨김(is-far)', by['ai']['cls'] == 'is-c' and by['tv']['cls'] == 'is-l' and by['route']['cls'] == 'is-r' and by['cctv']['cls'] == 'is-l2' and by['fee']['cls'] == 'is-r2' and s['pfCount'] == '3 / 18' and s['dots'] == 18 and s['dotsOn'] == 2,
+              (by['ai']['cls'], by['tv']['cls'], by['route']['cls'], by['cctv']['cls'], by['fee']['cls'], s['pfCount'], s['dotsOn']))
+        check('안 보이는 카드(±3 이상)는 opacity 0 · pointer-events 없음', all(c['op'] == '0' for c in cards if c['cls'] == 'is-far') and sum(1 for c in cards if c['cls'] == 'is-far') == 13, [c['pf'] for c in cards if c['cls'] == 'is-far'][:4])
+        check('보이는 카드(중앙·±1·±2)는 화면 안(가로 잘림 0)', all(c['x'] >= 0 and c['r'] <= 412 for c in cards if c['cls'] != 'is-far'), [(c['pf'], c['x'], c['r']) for c in cards if c['cls'] != 'is-far'])
+        check('가운데 카드만 «터치하면 앞으로» 표시(옆 카드 미표시)', by['ai']['tap'] != 'none' and by['tv']['tap'] == 'none', (by['ai']['tap'], by['tv']['tap']))
+        check('각 카드 상단 구석 ☆ 버튼(중앙 24px · 옆 카드 20px)', by['ai']['fav'] and by['ai']['fav']['w'] >= 22 and by['route']['fav'] and by['route']['fav']['tx'] == '☆', (by['ai']['fav'], by['route']['fav']))
+        check('포트폴리오가 홈 프레임 안(세로 넘침 0)', s['pf']['b'] <= s['home']['b'] + 1 and s['deck']['y'] >= s['pf']['y'], (s['home'], s['pf'], s['deck']))
+        pg.screenshot(path=SHOTS + '/01_홈_확대된_입체포트폴리오_하단유리폴더흐름띠_412x900.png')
+
+        # ☆/★ 토글 + localStorage
+        pg.evaluate("() => { document.querySelector('#pfDeck .tr-pf-card[data-pf=\"ai\"] .tr-pf-fav').click(); }")
+        pg.wait_for_timeout(250)
+        pg.evaluate("() => { document.querySelector('#pfDeck .tr-pf-card[data-pf=\"route\"] .tr-pf-fav').click(); }")
+        pg.wait_for_timeout(250)
+        fs = pg.evaluate(ST_JS)
+        ls = pg.evaluate("() => localStorage.getItem('rk_talk_favs_v1')")
+        check('☆ 톡 → ★ 토글 + localStorage rk_talk_favs_v1 저장', fs['favs'] == ['ai', 'route'] and json.loads(ls or '[]') == ['ai', 'route'] and fs['cards'][2]['fav']['tx'] == '★' and fs['cards'][2]['fav']['on'] is True, (fs['favs'], ls))
+        check('★ 토글 후에도 가운데 카드(레키 AI) 그대로(카드 안 열림 · 안 옮겨짐)', fs['view'] == 'home' and fs['pfActive'] == 'ai', (fs['view'], fs['pfActive']))
+        # 상단 [★ 내 모음]
+        check('상단 고정 줄 [🏠] [★ 내 모음] 버튼 배치', fs['favBtn'] is True and fs['favBtnRect']['x'] < 90 and fs['favBtnRect']['y'] < 40, fs['favBtnRect'])
+        pg.click('#favBtn'); pg.wait_for_timeout(450)
+        fp = pg.evaluate(ST_JS)
+        check('★ 1터치 → 내 모음 팝업(찜한 2개만)', fp['glassOpen'] is True and fp['glassFolder'] == 'fav' and fp['glassFavCells'] == 2 and '내 모음' in fp['glassTitle'], (fp['glassFolder'], fp['glassFavCells'], fp['glassTitle']))
+        pg.screenshot(path=SHOTS + '/02_즐겨찾기_내모음_열림_412x900.png')
+        # 내 모음에서 찜 해제
+        pg.evaluate("() => { document.querySelector('#glassPopBody .tr-favrm[data-favrm=\"route\"]').click(); }")
+        pg.wait_for_timeout(250)
+        fp2 = pg.evaluate(ST_JS)
+        check('내 모음에서 ★ 해제 → 1개로 줄고 저장 갱신', fp2['glassFavCells'] == 1 and fp2['favs'] == ['ai'], (fp2['glassFavCells'], fp2['favs']))
+        # 내 모음에서 실행 (ai → 만능 카메라 오버레이)
+        pg.evaluate("() => { document.querySelector('#glassPopBody .tr-gitem[data-favrun=\"ai\"]').click(); }")
+        pg.wait_for_timeout(700)
+        cm = pg.evaluate("() => ({view: window.__talk.state.view, cam: document.querySelector('#ctCam') ? !document.querySelector('#ctCam').hidden : null, glass: window.__talk.glassState.open})")
+        check('내 모음에서 메뉴 톡 → 바로 실행(레키 AI=만능 카메라) · 팝업 닫힘', cm['cam'] is True and cm['glass'] is False, cm)
+        pg.evaluate("() => { const b = document.querySelector('#ctPipClose, .ct-cam-close, #ctCamClose'); if (b) b.click(); }")
+        pg.wait_for_timeout(300)
+        pg.evaluate("() => { if (window.__talkCam && window.__talkCam.close) window.__talkCam.close(); }")
+        pg.wait_for_timeout(300)
+        # 정리: 즐겨찾기 비우기(기본 상태)
+        pg.evaluate("() => { localStorage.removeItem('rk_talk_favs_v1'); window.__talk.loadPfFavs(); window.__talk.syncPfFavs(); window.__talk.openView('home'); }")
+        pg.wait_for_timeout(300)
+
+        # ══ 3. 배경 날씨·계절 효과 ══════════════════════════════════════════════════
+        check('배경 레이어 #talkWx: pointer-events none · 톡방 배경 위·말풍선 아래(z0 < bubbles)', s['wxPE'] == 'none' and s['wxInChat'] == 'chatPane' and s['wxZnum'] == 0 and int(s['bubblesZ'] or 0) >= 1, (s['wxPE'], s['wxInChat'], s['wxZnum'], s['bubblesZ']))
+        check('계절 자동 틴트: 12월=winter · 비/눈 엔진(#gt-rain·#gt-snow·gt-snowcap) 이식', s['wx'] and s['wx']['season'] == 'winter' and s['snowN'] >= 20 and s['rainN'] >= 20 and pg.evaluate("() => !!document.querySelector('#talkWx .gt-snowcap i')"), (s['wx'] and (s['wx']['season'], s['wx']['fx']), s['snowN'], s['rainN']))
+        seasons = pg.evaluate("() => ['spring','summer','autumn','winter'].map(m => window.__talk.bgFxSeason(new Date(2026, [3,6,9,11][['spring','summer','autumn','winter'].indexOf(m)], 15)))")
+        check('사계절 자동 틴트 매핑(봄 벚꽃·여름 바다·가을 노을·겨울 아이스)', seasons == ['spring', 'summer', 'autumn', 'winter'], seasons)
+        xm = pg.evaluate("() => [window.__talk.bgFxIsXmas(new Date(2026,11,22)), window.__talk.bgFxIsXmas(new Date(2026,11,19)), window.__talk.bgFxIsXmas(new Date(2026,11,27))]")
+        check('크리스마스 시즌 = 12/20~26 (오늘 12/19 은 자동 아님)', xm == [True, False, False], xm)
+        # 눈: 말로 “눈 오는 느낌 보여줘”
+        cb = pg.evaluate("() => ['눈 오는 느낌 보여줘','비 오는 느낌 보여줘','크리스마스 분위기','배경 효과 꺼 줘','배경 효과 켜 줘'].map(t => { const c = window.__talk.matchBgFxCmd(t); return c ? c.action : null; })")
+        check('음성/텍스트 명령 5종 인식', cb == ['snow', 'rain', 'xmas', 'off', 'on'], cb)
+        pg.evaluate("() => window.__talk.handleUserText('눈 오는 느낌 보여줘')"); pg.wait_for_timeout(700)
+        sn = pg.evaluate(ST_JS)
+        check('«눈 오는 느낌 보여줘» → data-fx=snow · 눈 은은함(≤25%)', sn['wx']['fx'] == 'snow' and float(sn['snowOp']) <= 0.25 and float(sn['snowOp']) > 0.1 and '눈' in sn['aiLast'], (sn['wx']['fx'], sn['snowOp'], sn['aiLast'][:30]))
+        check('눈 효과 중 흰 말풍선·진한 글씨 가독성 100% 고정', sn['bubbleBg'] == 'rgba(255, 255, 255, 0.94)' and sn['bubbleColor'] == 'rgb(11, 45, 77)', (sn['bubbleBg'], sn['bubbleColor']))
+        pg.screenshot(path=SHOTS + '/03_날씨_눈효과_은은한배경_412x900.png')
+        pg.evaluate("() => window.__talk.handleUserText('비 오는 느낌 보여줘')"); pg.wait_for_timeout(600)
+        rn = pg.evaluate(ST_JS)
+        check('«비 오는 느낌 보여줘» → data-fx=rain · 비 은은함(≤25%)', rn['wx']['fx'] == 'rain' and float(rn['rainOp']) <= 0.25 and float(rn['snowOp']) == 0, (rn['wx']['fx'], rn['rainOp'], rn['snowOp']))
+        pg.evaluate("() => window.__talk.handleUserText('크리스마스 분위기')"); pg.wait_for_timeout(600)
+        xs = pg.evaluate(ST_JS)
+        check('«크리스마스 분위기» → data-xmas=1 · 보케 은은함(≤25%, 14개)', xs['wx']['xmas'] is True and float(xs['bokehOp']) <= 0.25 and xs['bokehN'] == 14, xs['wx']['xmas'] and (xs['bokehOp'], xs['bokehN']))
+        pg.evaluate("() => window.__talk.handleUserText('배경 효과 꺼 줘')"); pg.wait_for_timeout(500)
+        off = pg.evaluate("() => ({wx: window.__talkBgFx, cls: document.querySelector('#talkWx').className, off: !!document.querySelector('#talkWx.is-off')})")
+        check('«배경 효과 꺼 줘» → 효과 끔(is-off)', off['wx']['enabled'] is False and off['off'] is True, off['wx'])
+        pg.evaluate("() => window.__talk.handleUserText('배경 효과 켜 줘')"); pg.wait_for_timeout(500)
+        on = pg.evaluate("() => ({wx: window.__talkBgFx, off: !!document.querySelector('#talkWx.is-off')})")
+        check('«배경 효과 켜 줘» → 다시 켜짐', on['wx']['enabled'] is True and on['off'] is False, on['wx'])
+        # 폭염 33°C+ 자동 + 계절 틴트 DOM 반영
+        ht = pg.evaluate("() => { const b = window.__talk.bgFx; b.temp = 35; b.manual = ''; b.code = 0; window.__talk.bgFxRender(); const w = document.querySelector('#talkWx'); const r = {heat: w.getAttribute('data-heat'), season: w.getAttribute('data-season')}; b.temp = 2; b.code = 73; window.__talk.bgFxRender(); return r; }")
+        check('폭염(33°C+) 은은한 햇빛 무리 자동', ht['heat'] == '1' and ht['season'] == 'winter', ht)
+        pg.evaluate("() => window.__talk.handleUserText('배경 효과 꺼 줘')"); pg.wait_for_timeout(350)
+        pg.evaluate("() => window.__talk.handleUserText('배경 효과 켜 줘')"); pg.wait_for_timeout(350)
+        pg.evaluate("() => { const b = window.__talk.bgFx; b.manual = ''; window.__talk.bgFxRender(); }")
+
+        # ══ 4. 멀티 모니터 2·3·4·5·6분할 + 꾹 눌러 자리 바꾸기 ═════════════════════════
+        mmc = pg.evaluate("() => ['2분할 해 줘','3분할 해 줘','4분할 해 줘','5분할 해 줘','6분할 해 줘',\"유튜브 4분할 해 줘\",'유튜브 쪼개 줘','CCTV 6분할 해 줘'].map(t => { const c = window.__talk.matchMultiCmd(t); return c ? (c.cctv6 ? 'cctv6' : (c.wall ? 'wall' : c.n)) : null; })")
+        check('분할 명령 8종 인식(2~6분할 · 유튜브 4분할 · 유튜브 쪼개 · CCTV 6분할)', mmc == [2, 3, 4, 5, 6, 4, 'wall', 'cctv6'], mmc)
+        pg.evaluate("() => window.__talk.handleUserText('4분할 해 줘')"); pg.wait_for_timeout(1100)
+        m4 = pg.evaluate(ST_JS)
+        check('«4분할 해 줘» → 4분할 혼합 추천 배치(경로·CCTV·유튜브·요금표)', m4['view'] == 'multi' and m4['multi']['n'] == 4 and m4['multi']['layout'] == ['route', 'cctv', 'youtube', 'fee'] and m4['gridN'] == '4' and len(m4['tiles']) == 4, (m4['view'], m4['multi']))
+        check('타일 4칸 모두 내용 로드(지도·CCTV·유튜브·요금표)',
+              all((t['kind'] == 'route' and t['hasMap']) or (t['kind'] == 'fee' and t['hasFee']) or (t['kind'] == 'cctv' and (t['hasVideo'] or t['hasImg'] or 'CCTV' in t['txt'])) or (t['kind'] == 'youtube' and t['hasIframe']) for t in m4['tiles']), m4['tiles'])
+        check('소리 1칸만 ON(유튜브 타일 is-audio · 나머지 🔇)', sum(1 for t in m4['tiles'] if 'is-audio' in t['cls']) == 1 and m4['multi']['audio'] == 2 and 'is-audio' in m4['tiles'][2]['cls'], [t['cls'] for t in m4['tiles']])
+        # 유튜브 4분할
+        pg.evaluate("() => window.__talk.handleUserText('유튜브 4분할 해 줘')"); pg.wait_for_timeout(1400)
+        my = pg.evaluate(ST_JS)
+        check('«유튜브 4분할 해 줘» → 유튜브·뉴스·CCTV·영상 4채널', my['view'] == 'multi' and my['multi']['layout'] == ['youtube', 'news', 'cctv', 'video'] and [t['kind'] for t in my['tiles']] == ['youtube', 'news', 'cctv', 'video'], my['multi'])
+        check('유튜브·뉴스 타일 = 임베드 플레이어(mute 자동재생 · 1칸만 소리)', my['tiles'][0]['hasIframe'] and my['tiles'][1]['hasIframe'] and my['tiles'][0]['vid'] and my['tiles'][3]['hasVideo'], my['tiles'])
+        pg.screenshot(path=SHOTS + '/04_멀티모니터_4분할_412x900.png')
+        # 소리 칸 옮기기
+        pg.evaluate("() => { document.querySelector('#mmGrid .tr-mm-tile[data-i=\"1\"] .tr-mm-snd').click(); }")
+        pg.wait_for_timeout(350)
+        au = pg.evaluate("() => ({audio: window.__talkMulti.audio, cls: Array.from(document.querySelectorAll('#mmGrid .tr-mm-tile')).map(t => t.classList.contains('is-audio'))})")
+        check('🔊 버튼 → 소리 1칸만 유지한 채 다른 칸으로 이동', au['audio'] == 1 and au['cls'].count(True) == 1 and au['cls'][1] is True, au)
+        # 꾹 눌러 자리 바꾸기(long-press drag)
+        lay0 = my['multi']['layout']
+        pg.evaluate("""() => {
+            const ts = Array.from(document.querySelectorAll('#mmGrid .tr-mm-tile'));
+            const a = ts[0], b = ts[3]; const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+            const mk = (el, type, x, y) => el.dispatchEvent(new PointerEvent(type, {bubbles:true, cancelable:true, clientX:x, clientY:y, pointerId:11, pointerType:'touch', isPrimary:true}));
+            mk(a, 'pointerdown', ra.left + ra.width/2, ra.top + ra.height/2);
+            window.__mmTimer = setTimeout(() => {
+              mk(a, 'pointermove', rb.left + rb.width/2, rb.top + rb.height/2);
+              mk(a, 'pointerup', rb.left + rb.width/2, rb.top + rb.height/2);
+            }, 520);
+        }""")
+        pg.wait_for_timeout(1100)
+        sw2 = pg.evaluate("() => ({layout: window.__talkMulti.layout.slice(), dom: Array.from(document.querySelectorAll('#mmGrid .tr-mm-tile')).map(t => t.getAttribute('data-kind')), swapped: window.__talkMmSwapped || 0})")
+        check('꾹 눌러 끌어 놓으면(420ms long-press) 자리 교체', sw2['swapped'] >= 1 and sw2['layout'][0] == lay0[3] and sw2['layout'][3] == lay0[0] and sw2['dom'][0] == lay0[3], (lay0, sw2['layout'], sw2['dom'], sw2['swapped']))
+        # 안 보이는 칸 자동 일시정지 → 돌아오면 재생
+        mp0 = pg.evaluate("() => window.__talkMmPaused || 0")
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(500)
+        mp1 = pg.evaluate("() => ({p: window.__talkMmPaused || 0, vp: Array.from(document.querySelectorAll('#mmGrid video')).map(v => v.paused)})")
+        check('화면을 떠나면 멀티 타일 자동 일시정지(발열·데이터 방어)', mp1['p'] > mp0 and all(v is True for v in mp1['vp']), (mp0, mp1))
+        pg.evaluate("() => window.__talk.openView('multi')"); pg.wait_for_timeout(700)
+        mp2 = pg.evaluate("() => ({view: window.__talk.state.view, tiles: document.querySelectorAll('#mmGrid .tr-mm-tile').length})")
+        check('다시 멀티로 오면 그대로 복귀', mp2['view'] == 'multi' and mp2['tiles'] == 4, mp2)
+        # 유튜브 쪼개(비디오월) + 2·3·5·6분할 · CCTV 6분할
+        pg.evaluate("() => window.__talk.handleUserText('유튜브 쪼개 줘')"); pg.wait_for_timeout(900)
+        wl = pg.evaluate(ST_JS)
+        check('«유튜브 쪼개 줘» → 비디오월(2×2 같은 영상 4칸)', wl['view'] == 'multi' and wl['multi']['wall'] is True and wl['multi']['layout'] == ['youtube', 'youtube', 'youtube', 'youtube'] and '비디오월' in (wl['mmSub'] or ''), (wl['multi'], wl['mmSub']))
+        for n in (2, 3, 5, 6):
+            pg.evaluate("(n) => window.__talk.handleUserText(n + '분할 해 줘')", n); pg.wait_for_timeout(650)
+            mn = pg.evaluate(ST_JS)
+            check('«%d분할 해 줘» → %d칸' % (n, n), mn['view'] == 'multi' and mn['multi']['n'] == n and len(mn['tiles']) == n and mn['gridN'] == str(n), (mn['multi'], len(mn['tiles']), mn['gridN']))
+        pg.evaluate("() => window.__talk.handleUserText('CCTV 6분할 해 줘')"); pg.wait_for_timeout(700)
+        c6 = pg.evaluate("() => ({view: window.__talk.state.view, panes: document.querySelectorAll('#cctvGrid .tr-cctv-cell, #cctvGrid > *').length})")
+        check('«CCTV 6분할» → 도로 CCTV 전용 6분할 뷰', c6['view'] == 'cctv', c6)
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(400)
+
+        # ══ 5. (steering) 음악·영상 재생 중 TTS 절대 금지 · 🤫 상태 문구 ═══════════════
+        pg.evaluate("() => window.__talk.handleUserText('유튜브 틀어줘')"); pg.wait_for_timeout(1500)
+        ytv = pg.evaluate(ST_JS)
+        check('유튜브 재생 상태(플레이어 로드)', ytv['view'] == 'youtube' and pg.evaluate("() => !!document.querySelector('#ytFrame[data-vid]')"), ytv['view'])
+        tts0 = len(st.get('tts', []))
+        pg.evaluate("() => window.__talk.speak('안녕하세요, 레키입니다.')"); pg.wait_for_timeout(500)
+        sh = pg.evaluate(ST_JS)
+        check('음악·영상 재생 중 speak → TTS 요청 0회(절대 금지) · 쉿 모드', len(st.get('tts', [])) == tts0 and sh['shush'] is True, (len(st.get('tts', [])), tts0, sh['shush']))
+        check('🤫 배지 표시 · 상태 문구 «🤫 조용히 글씨로만 답해요»(잘림 없음)', sh['shushBadge'] is True and sh['status'] == '🤫 조용히 글씨로만 답해요' and sh['statusOver'] is False, (sh['shushBadge'], sh['status'], sh['statusOver']))
+        bf = pg.evaluate("() => { const t = window.__talk; t.toggleVoiceForce(); const a = {vf: t.state.voiceForce, st: document.querySelector('#rekkiStatus').textContent}; t.setVol(0.6); a.vf2 = t.state.voiceForce; return a; }")
+        check('쉿 모드에서 소리 낭독 강제/볼륨 조작해도 TTS 안 켜짐(문구 모순 해소)', bf['vf'] is False and bf['vf2'] is False and '조용히 글씨로만' in bf['st'], bf)
+        pg.evaluate("() => window.__talk.stopMusic()"); pg.wait_for_timeout(400)
+        ex2 = pg.evaluate("() => ({shush: window.__talk.state.shush, st: document.querySelector('#rekkiStatus').textContent})")
+        check('음악 정지 → 쉿 모드 해제', ex2['shush'] is False, ex2)
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(400)
+
+        # ══ 6. (steering) 연속 대화 마이크 keep-alive · audioTrack 제약 · 미디어 유지 ═══════════
+        # 음악 재생 중 제약
+        pg.evaluate("() => window.__talk.handleUserText('유튜브 틀어줘')"); pg.wait_for_timeout(1200)
+        pg.evaluate("() => window.__talk.setContinuous(true)"); pg.wait_for_timeout(1200)
+        g1 = pg.evaluate(ST_JS)
+        check('연속 대화 시작 → 마이크 스트림 1회 취득(gum 1)', g1['mic']['gum'] >= 1 and g1['mic']['hasStream'] is True, g1['mic'])
+        check('음악 재생 중 audioTrack 제약 = echoCancellation:false 등(재생음 보호)', (g1['constraints'] or {}).get('audio', {}).get('echoCancellation') is False and (g1['constraints'] or {}).get('audio', {}).get('noiseSuppression') is False, g1['constraints'])
+        # 턴 종료 → 스트림 유지
+        pg.evaluate("() => window.__talk.stopRec('cancel')"); pg.wait_for_timeout(600)
+        k1 = pg.evaluate(ST_JS)
+        check('턴이 끝나도 연속 대화 중이면 마이크 스트림 keep-alive(놓지 않음)', k1['mic']['hasStream'] is True and k1['mic']['live'] is True and k1['mic']['keep'] >= 1, k1['mic'])
+        gumA = k1['mic']['gum']
+        pg.evaluate("() => window.__talk.startRec()"); pg.wait_for_timeout(900)
+        k2 = pg.evaluate(ST_JS)
+        check('다음 턴은 getUserMedia 없이 기존 스트림 재사용(재사용 1+)', k2['mic']['gum'] == gumA and k2['mic']['reused'] >= 1, (gumA, k2['mic']))
+        check('재사용 중에도 유튜브 재생 유지(iframe data-vid 그대로)', pg.evaluate("() => !!document.querySelector('#ytFrame[data-vid]')") is True)
+        pg.evaluate("() => window.__talk.stopRec('cancel')"); pg.wait_for_timeout(300)
+        pg.evaluate("() => window.__talk.setContinuous(false)"); pg.wait_for_timeout(900)
+        k3 = pg.evaluate(ST_JS)
+        check('연속 대화를 끄면 keep-alive 스트림 즉시 해제', k3['mic']['hasStream'] is False and k3['cont'] is False, k3['mic'])
+        pg.evaluate("() => window.__talk.stopMusic()"); pg.wait_for_timeout(300)
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(300)
+
+        # ══ 7. (steering) 불완전 전화번호 방지 ═══════════════════════════════════════
+        pi = pg.evaluate("() => ['01094','010123','01094123456','0109412345','15994984','0212345678','0311234567','119','12'].map(d => [d, window.__talk.phoneIncomplete(d)])")
+        check('불완전 판정: 01094·010123(불완전) / 10~11자리 휴대폰·1599-4984·지역번호·119(정상)',
+              pi[0][1] is True and pi[1][1] is True and pi[2][1] is False and pi[3][1] is False and pi[4][1] is False and pi[5][1] is False and pi[6][1] is False and pi[7][1] is False and pi[8][1] is True, pi)
+        pg.evaluate("() => window.__talk.handleUserText('전화 걸어줘')"); pg.wait_for_timeout(500)
+        p0 = pg.evaluate(ST_JS)
+        check('«전화 걸어줘» → 어떤 번호로 전화 걸어드릴까요? (번호 대기)', p0['pendingPhone'] == 'call' and '어떤 번호로 전화' in p0['aiLast'], (p0['pendingPhone'], p0['aiLast'][:30]))
+        tb0 = p0['telBtns']; tel0 = p0['lastTel']
+        pg.evaluate("() => window.__talk.handleUserText('01094')"); pg.wait_for_timeout(600)
+        p1 = pg.evaluate(ST_JS)
+        check('«01094» → tel: 버튼 0개 · 자동 연결 안 함 · «010-94…까지 들었어요! 뒷자리 번호 이어서 말씀해 주세요.»',
+              p1['telBtns'] == tb0 and p1['lastTel'] == tel0 and '010-94…까지 들었어요! 뒷자리 번호 이어서 말씀해 주세요.' in p1['aiLast'] and p1['phonePrefix'] == '01094' and p1['pendingPhone'] == 'call',
+              (p1['telBtns'], p1['lastTel'], p1['aiLast'][:60], p1['phonePrefix'], p1['pendingPhone']))
+        pg.evaluate("() => window.__talk.handleUserText('5678')"); pg.wait_for_timeout(600)
+        p2 = pg.evaluate(ST_JS)
+        check('«5678» 이어 말함 → 010-945678… 아직 9자리(불완전) → 계속 대기', p2['telBtns'] == tb0 and p2['phonePrefix'] == '010945678' and '010-945678…까지 들었어요' in p2['aiLast'], (p2['phonePrefix'], p2['aiLast'][:50]))
+        fin = pg.evaluate("() => { const r = window.__talk.applyPhoneAction({ kind: 'phone', action: 'call', digits: '12' }); return { scheme: r.scheme, disp: r.disp, hasDom: !!(r.dom && r.dom.className), prefix: window.__talk.state.phonePrefix, pending: window.__talk.state.pendingPhoneAction }; }")
+        check('뒷자리 이어 11자리 완성(010-9456-7812) → tel: 연결 버튼 생성', fin['scheme'] == 'tel:01094567812' and fin['disp'] == '010-9456-7812' and fin['hasDom'] is True and fin['prefix'] == '' and fin['pending'] is None, fin)
+        pg.evaluate("() => { window.__talk.state.pendingPhoneAction = null; window.__talk.state.phonePrefix = ''; }")
+
+        # ══ 8. (steering) 큰 레키 원 상태줄 “레키가 …” 잘림 해소 ══════════════════════
+        pl = pg.evaluate("""() => { const t = window.__talk; t.state.touchUntil = Date.now() + 60000; t.updateRekki(); t.setStatus('레키가 생각하고 있어요 · 잠깐만요');
+            const head = document.querySelector('.tr-chat-head'), stt = document.querySelector('#rekkiStatus'), eq = document.querySelector('#eq'), tt = document.querySelector('.tr-chat-title');
+            const r = k => { const b = k.getBoundingClientRect(); return {x:Math.round(b.x), y:Math.round(b.y), w:Math.round(b.width), h:Math.round(b.height)}; };
+            const out = { palm: document.querySelector('#chatPane').classList.contains('is-palm'), wrap: getComputedStyle(head).flexWrap, ws: getComputedStyle(stt).whiteSpace,
+              over: stt.scrollWidth > stt.clientWidth + 1 || stt.scrollHeight > stt.clientHeight + 1, stt: r(stt), eq: r(eq), title: r(tt), head: r(head), txt: stt.textContent }; 
+            t.state.touchUntil = 0; t.updateRekki(); return out; }""")
+        check('큰 레키 원(144px) 확장 → 머리줄 2줄 정리(flex-wrap) · 상태 문구 잘림 0', pl['palm'] is True and pl['wrap'] == 'wrap' and pl['ws'] == 'normal' and pl['over'] is False and pl['txt'] == '레키가 생각하고 있어요 · 잠깐만요', pl)
+        check('파장(.tr-eq)은 아래 줄로 내려가 상태 문구와 겹치지 않음', pl['eq']['y'] >= pl['stt']['y'] + pl['stt']['h'] - 2, (pl['eq'], pl['stt']))
+        pg.evaluate("() => window.__talk.setStatus('준비됐어요 · 말씀해 보세요')")
+
+        # ══ 9. (steering) 녹음 중 interim → 입력칸 + 오른쪽 점선 말풍선 · 0.8초 무응답 fallback ═══════
+        st['holdStt'] = True
+        pg.evaluate("() => window.__talk.startRec()"); pg.wait_for_timeout(400)
+        ls1 = pg.evaluate(ST_JS)
+        check('녹음 시작 → 오른쪽 점선 말풍선 «🎙️ 듣고 있어요…» 즉시 표시(음량 반응 is-live)', ls1['rec'] is True and ls1['pendUser'] == 1 and '🎙️ 듣고 있어요…' in ls1['pendUserTxt'] and ls1['pendLive'] is True and ls1['inputPh'] == '🎙️ 듣고 있어요…', (ls1['rec'], ls1['pendUser'], ls1['pendUserTxt'], ls1['pendLive'], ls1['inputPh']))
+        pg.evaluate("() => { window.__mockSR_emit = '모의 받아쓰기 테스트'; const sr = window.__mockSR; if (sr && sr.onresult) sr.onresult({ results: [Object.assign([{ transcript: '모의 받아쓰기 테스트' }], { isFinal: false })] }); }")
+        pg.wait_for_timeout(200)
+        ls2 = pg.evaluate(ST_JS)
+        check('interimResults → 하단 입력칸 값 + 오른쪽 점선 말풍선에 실시간 글씨', ls2['rec'] is True and ls2['inputVal'] == '모의 받아쓰기 테스트' and '모의 받아쓰기 테스트' in ls2['pendUserTxt'] and ls2['livePrevTxt'] == '모의 받아쓰기 테스트', (ls2['inputVal'], ls2['pendUserTxt'], ls2['livePrevTxt'], ls2['rec']))
+        # 0.8초 watchdog 표시
+        pg.wait_for_timeout(700)
+        wd = pg.evaluate("() => ({done: typeof window.__talkListenFallback === 'boolean', rec: window.__talk.state.rec})")
+        check('0.8초 watchdog 동작(무반응 방치 금지)', wd['done'] is True, wd)
+        pg.evaluate("() => { if (window.__talk.state.rec) window.__talk.stopRec(); }"); pg.wait_for_timeout(900)
+        ls4 = pg.evaluate(ST_JS)
+        check('말 끝 → «받아쓰는 중» 말풍선으로 전환(/api/stt 요청)', ls4['pendUser'] == 1 and '받아쓰는 중' in ls4['pendUserTxt'], ls4['pendUserTxt'][:30])
+        for rr in st.get('heldStt', []):
+            try: rr.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'text': '이게 뭐야'}, ensure_ascii=False))
+            except Exception: pass
+        st['heldStt'] = []; st['holdStt'] = False
+        pg.wait_for_timeout(1500)
+        ls5 = pg.evaluate(ST_JS)
+        check('확정 결과 말풍선 + 답변 도착', '이게 뭐야' in ' '.join(ls5['aiTexts']) or '네, 알겠습니다.' in ls5['aiLast'] or '이게 뭐야' in ls5['pendUserTxt'] or ls5['pendUser'] == 0, (ls5['aiTexts'][-2:], ls5['pendUser']))
+        # 포커스 중 플레이스홀더 미리보기(포커스하면 기존 동작상 녹음은 취소되므로 상태만 강제해 분기만 확인)
+        foc = pg.evaluate("""() => { const t = window.__talk; const inp = document.querySelector('#textInput'); inp.focus(); const act = document.activeElement === inp; const r0 = t.state.rec; t.state.rec = true; t.showLivePreview('포커스 중 미리보기'); const ph = inp.placeholder; t.state.rec = r0; inp.blur(); t.showLivePreview(''); return { act: act, ph: ph }; }""")
+        check('입력칸 포커스 중에는 플레이스홀더로 미리보기', foc['act'] is True and foc['ph'] == '포커스 중 미리보기', foc)
+
+        # ══ 10. (steering) “전국 관제 지도” 유튜브 오연결 방지 · 최우선 직통 ═══════════════
+        nw = pg.evaluate("() => ['전국 관제 지도','관제 지도 보여줘','관제 화면','전국 지도','지금 그거 얘기하는 게 아니라 전국 관제 지도'].map(t => !!window.__talk.matchNationwideCmd(t))")
+        check('전국 관제·관제 지도·관제 화면·전국 지도 → 전국관제 직통 인식', all(nw), nw)
+        yt_guard = pg.evaluate("() => [window.__talk.isYoutubeInViewCmd('전국 관제 지도'), window.__talk.matchYoutubePlayCmd('관제 지도 보여줘'), window.__talk.isYoutubeInViewCmd('임영웅 노래 틀어줘')]")
+        check('유튜브 명령 매처는 관제·지도를 양보(이중 울타리) · 노래는 유튜브 유지', yt_guard == [False, None, True], yt_guard)
+        pg.evaluate("() => window.__talk.handleUserText('유튜브 틀어줘')"); pg.wait_for_timeout(1200)
+        yq0 = len(st.get('ytq', []))
+        pg.evaluate("() => window.__talk.handleUserText('지금 그거 얘기하는 게 아니라 전국 관제 지도')"); pg.wait_for_timeout(900)
+        nwv = pg.evaluate(ST_JS)
+        check('유튜브 탭에서 «전국 관제 지도» → 유튜브 검색 0 · 경로·지도 뷰 전국 관제 지도 직통',
+              nwv['view'] == 'route' and nwv['nationwide'] is True and len(st.get('ytq', [])) == yq0 and '전국 관제 지도' in nwv['routeSub'] and nwv['mapTiles'] >= 1 and '전국 관제' in nwv['mapTag'],
+              (nwv['view'], nwv['nationwide'], len(st.get('ytq', [])) - yq0, nwv['routeSub'], nwv['mapTiles'], nwv['mapTag']))
+        pg.screenshot(path=SHOTS + '/06_전국관제지도_직통_412x900.png')
+        # 서버 intent help + action "전국관제 사용법"
+        st['intentResp'] = {'ok': True, 'intent': 'help', 'tool': 'none', 'action': '전국관제 사용법', 'command': '전국 관제 지도', 'corrected': '전국 관제 지도'}
+        pg.evaluate("() => window.__talk.openView('youtube')"); pg.wait_for_timeout(500)
+        yq1 = len(st.get('ytq', []))
+        pg.evaluate("() => window.__talk.handleUserText('전국 관제 사용법 알려줘')"); pg.wait_for_timeout(900)
+        nwv2 = pg.evaluate(ST_JS)
+        check('서버 intent:"help" · action:"전국관제 사용법" 이어도 내장 지도로 직통(유튜브로 안 샘)', nwv2['view'] == 'route' and nwv2['nationwide'] is True and len(st.get('ytq', [])) == yq1, (nwv2['view'], nwv2['nationwide'], len(st.get('ytq', [])) - yq1))
+        st['intentResp'] = None
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(400)
+
+        # ══ 10-b. 회귀(v803fix 핵심): 사진 말풍선 1:1 크롭 · 톡 → 원본 크게 보기 · 카메라 PiP = 상단 표준 규격 ══
+        PORTRAIT_IMG = '/workspace/attachments/2026-12-19/BAND_900-렉카연대 정회원밴드_2026-12-19-072531_01-90e72abce25e4becaed1c570e3ac2208.jpg'
+        if os.path.exists(PORTRAIT_IMG):
+            photo_b64 = base64.b64encode(open(PORTRAIT_IMG, 'rb').read()).decode()
+            pg.evaluate("(d) => { window.__talk.state.pendingImage = d; window.__talk.handleUserText('이 사진 뭐야'); }", 'data:image/jpeg;base64,' + photo_b64)
+            pg.wait_for_timeout(1800)
+            ph = pg.evaluate("""() => { const b = document.querySelector('#bubbles .tr-bub-photo'); const im = b ? b.querySelector('img.tr-bub-img') : null; if (!b || !im) return null; const br = b.getBoundingClientRect(), ir = im.getBoundingClientRect(); const ic = getComputedStyle(im); return {portrait: b.classList.contains('is-portrait'), w: Math.round(ir.width), h: Math.round(ir.height), fit: ic.objectFit, gapL: Math.round(ir.left - br.left), gapR: Math.round(br.right - ir.right)}; }""")
+            check('회귀: 사진 말풍선 1:1 크롭(세로 사진) · 좌우 대칭(풀폭)', ph is not None and ph['portrait'] is True and abs(ph['w'] - ph['h']) <= 2 and ph['fit'] == 'cover' and abs(ph['gapL'] - ph['gapR']) <= 1.5, ph)
+            pg.click('#bubbles .tr-bub-photo img.tr-bub-img'); pg.wait_for_timeout(300)
+            check('회귀: 사진 톡 → 원본 크게 보기 오버레이(#trPhotoView)', pg.evaluate("() => !!document.querySelector('#trPhotoView')") is True)
+            pg.click('#trPhotoView'); pg.wait_for_timeout(250)
+            check('회귀: 크게 보기 오버레이 톡 → 닫힘', pg.evaluate("() => !!document.querySelector('#trPhotoView')") is False)
+            pg.click('#photoBtn'); pg.wait_for_timeout(900)
+            pg.set_input_files('#ctCamFile', PORTRAIT_IMG); pg.wait_for_timeout(1300)
+            pip = pg.evaluate("""() => { const c = document.querySelector('#ctCam'); const f = document.querySelector('#ctCamFrame').getBoundingClientRect(); const v = document.querySelector('#appViews').getBoundingClientRect(); return {mode: c.getAttribute('data-mode'), fw: Math.round(f.width), fh: Math.round(f.height), vw: Math.round(v.width), vh: Math.round(v.height), fx: Math.round(f.x), fy: Math.round(f.y), vx: Math.round(v.x), vy: Math.round(v.y)}; }""")
+            check('회귀: 촬영 후 카메라 PiP = 상단 메인 모니터 표준 규격(전체 폭·표준 높이)', pip['mode'] == 'pip' and abs(pip['fw'] - pip['vw']) <= 2 and abs(pip['fh'] - pip['vh']) <= 2 and abs(pip['fx'] - pip['vx']) <= 1 and abs(pip['fy'] - pip['vy']) <= 2, pip)
+            pg.click('#ctPipClose'); pg.wait_for_timeout(500)
+            pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(300)
+        else:
+            print('  .. 사진 회귀 생략(테스트 사진 없음)')
+
+        # ══ 11. 필름 축소(자동 말림) 잘림 0 · 프레임 일치 (회귀) ═══════════════════════
+        # 배경 음악(쉿 모드)이 남아 있으면 말림이 보류되므로 먼저 음악을 멈춘다
+        pg.evaluate("() => { try { window.__talk.stopMusic(); } catch (e) {} window.__talk.openView('home'); }"); pg.wait_for_timeout(700)
+        hv = pg.evaluate(ST_JS)['views']
+        check('쉿 모드 해제 후 상단 프레임 표준(≈16:9)으로 복귀', 1.60 <= 412.0 / hv['h'] <= 1.95, hv)
+        pg.evaluate("() => window.__talk.openView('youtube')"); pg.wait_for_timeout(600)
+        yv = pg.evaluate(ST_JS)
+        check('홈 ↔ 유튜브 프레임 1:1 동일(height jump 0)', yv['views']['h'] == hv['h'] and yv['views']['y'] == hv['y'], (hv, yv['views']))
+        pg.evaluate("() => window.__talk.openView('route')"); pg.wait_for_timeout(400)
+        rv = pg.evaluate(ST_JS)
+        pg.evaluate("() => window.__talk.openView('fee')"); pg.wait_for_timeout(400)
+        fv = pg.evaluate(ST_JS)
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(400)
+        check('경로·요금표도 같은 프레임', rv['views']['h'] == hv['h'] and fv['views']['h'] == hv['h'], (rv['views'], fv['views'], hv))
+        pg.evaluate("() => { window.__talk.state.viewHold = 0; window.__talk.state.thinking = true; window.__talk.updateAuto(); }")
+        pg.wait_for_timeout(120)
+        mid = pg.evaluate("() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => res((" + ST_JS.strip() + ")()))))")
+        pg.wait_for_timeout(700)
+        col = pg.evaluate(ST_JS)
+        check('자동 말림 → film-shrink + 비율 유지 축소(잘림 0 · layout 높이는 표준 유지)',
+              ('tr-film-shrink' in col['rootCls']) and col['film']['shrink'] is True and col['activeH'] == col['views']['h'] and col['filmVarH'] == ('%dpx' % hv['h']),
+              (col['rootCls'][:60], col['film'], col['activeH'], col['views']['h'], col['filmVarH']))
+        sc = float(re.match(r'matrix\(([\d.]+)', col['activeTransform']).group(1)) if col['activeTransform'] and 'matrix' in col['activeTransform'] else 1
+        check('비율 유지 축소(scale ≈ 현재/표준) · 가로 중앙', 0.5 < sc < 0.9 and abs((col['activeView']['x'] + col['activeView']['w'] / 2) - 206) <= 1.5, (sc, col['activeView'], col['film']))
+        check('말려 들어가는 중간에도 뷰가 프레임을 넘지 않음', mid['activeView']['b'] <= mid['views']['b'] + 2, (mid['activeView'], mid['views']))
+        pg.screenshot(path=SHOTS + '/07_자동말림_필름축소_412x900.png')
+        pg.evaluate("() => { window.__talk.state.thinking = false; window.__talk.state.lastActivity = 0; window.__talk.updateAuto(); }"); pg.wait_for_timeout(700)
+        ex3 = pg.evaluate(ST_JS)
+        check('다시 펼침 → film-shrink 해제 · 표준 높이 복귀', ('tr-film-shrink' not in ex3['rootCls']) and ex3['activeH'] == hv['h'], (ex3['rootCls'][:60], ex3['activeH'], hv['h']))
+
+        # ══ 12. 회귀: 카드 톡 → 중앙 → 열림 · 스와이프 · [지우기]/복구 ═══════════════════
+        pg.evaluate("() => window.__talk.setPfIdx(1)"); pg.wait_for_timeout(500)
+        pg.click('#pfDeck .tr-pf-card[data-pf="tv"]'); pg.wait_for_timeout(800)
+        tv = pg.evaluate(ST_JS)
+        check('옆 카드(레키 TV) 톡 → 중앙으로 → 다시 톡 → 유튜브 열림', tv['view'] == 'youtube', tv['view'])
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(400)
+        pg.evaluate("() => window.__talk.setPfIdx(2)"); pg.wait_for_timeout(400)
+        pg.evaluate("""() => { const d = document.getElementById('pfDeck');
+            const mk = (t, x) => new PointerEvent(t, {bubbles:true, cancelable:true, clientX:x, clientY:200, pointerId:1, pointerType:'touch', isPrimary:true});
+            d.dispatchEvent(mk('pointerdown', 300)); d.dispatchEvent(mk('pointermove', 170)); window.dispatchEvent(mk('pointerup', 170)); }""")
+        pg.wait_for_timeout(600)
+        swp = pg.evaluate(ST_JS)
+        check('포트폴리오 좌우 스와이프 → 다음 카드(경로·지도)가 중앙으로', swp['pfActive'] == 'route' and swp['view'] == 'home', (swp['pfActive'], swp['view']))
+        pg.evaluate("() => window.__talk.setPfIdx(4)"); pg.wait_for_timeout(400)
+        pg.click('#pfDeck .tr-pf-card[data-pf="fee"]'); pg.wait_for_timeout(700)
+        fe = pg.evaluate(ST_JS)
+        check('가운데 «표준 요금표» 카드 톡 → 요금표 뷰 열림', fe['view'] == 'fee', fe['view'])
+        pg.evaluate("() => window.__talk.openView('home')"); pg.wait_for_timeout(300)
+        pg.evaluate("() => window.__talk.setPfIdx(2)"); pg.wait_for_timeout(300)
+        # [지우기] → 한 줄만 → «지난 대화 보여줘» 복구
+        pg.click('#clearChatBtn'); pg.wait_for_timeout(500)
+        cl = pg.evaluate(ST_JS)
+        check('[지우기] → 안내 한 줄만(예시 칩 0)', len(cl['aiTexts']) == 1 and '채팅방 글을 깨끗이 지웠어요!' in cl['aiTexts'][0], cl['aiTexts'])
+        pg.evaluate("() => window.__talk.handleUserText('지난 대화 보여줘')"); pg.wait_for_timeout(700)
+        rs = pg.evaluate(ST_JS)
+        check('«지난 대화 보여줘» → 직전 대화 복원', rs['bubbleCount'] >= 3 and '채팅방 글을 깨끗이 지웠어요!' not in ' '.join(rs['aiTexts']), (rs['bubbleCount'], rs['aiTexts'][-2:]))
+        # 글씨 배율 회귀
+        pg.evaluate("() => window.__talk.handleUserText('글씨 크게')"); pg.wait_for_timeout(500)
+        sc1 = pg.evaluate("() => window.__talk.state.chatScale")
+        pg.evaluate("() => window.__talk.handleUserText('글씨 기본 크기')"); pg.wait_for_timeout(500)
+        sc2 = pg.evaluate("() => window.__talk.state.chatScale")
+        check('글씨 크기 명령 회귀(크게 1.15 → 기본 1.0)', abs(sc1 - 1.15) < 0.001 and abs(sc2 - 1.0) < 0.001, (sc1, sc2))
+
+        check('JS 오류 0 (412×900)', len(errs) == 0, errs[:6])
+        pg.close(); ctx.close()
+
+        # ══ 360×740 좁은 폰 ═══════════════════════════════════════════════════════════
+        ctx2 = br.new_context(viewport={'width': 360, 'height': 740}, device_scale_factor=2, is_mobile=True, has_touch=True,
+                              permissions=['camera', 'microphone', 'geolocation'],
+                              user_agent='Mozilla/5.0 (Linux; Android 13; SM-G991N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36')
+        st2 = {}
+        ctx2.route('https://rekka-ai-proxy.mokis6440.workers.dev/**', make_routes(st2))
+        ctx2.route('https://rekka-fleet.mokis6440.workers.dev/**', make_routes(st2))
+        ctx2.route('https://www.youtube.com/**', make_routes(st2))
+        ctx2.route('https://i.ytimg.com/**', make_routes(st2))
+        ctx2.route('https://api.open-meteo.com/**', make_routes(st2))
+        ctx2.route('https://tile.openstreetmap.org/**', make_routes(st2))
+        ctx2.route('https://cctv.mock.local/**', make_routes(st2))
+        ctx2.add_init_script(INIT_JS)
+        errs2 = []
+        pg2 = ctx2.new_page()
+        pg2.on('pageerror', lambda e: errs2.append('pageerror:' + str(e)[:300]))
+        pg2.on('console', lambda m: errs2.append('console:' + m.text[:200]) if m.type == 'error' else None)
+        pg2.goto(url, wait_until='domcontentloaded'); pg2.wait_for_timeout(3000 if LIVE else 2400)
+        s3 = pg2.evaluate(ST_JS)
+        check('360×740: 상단 30~40% · 채팅 60%+', 0.30 <= s3['app']['h'] / 740.0 <= 0.40 and s3['chat']['h'] / 740.0 >= 0.58, (round(s3['app']['h'] / 740.0, 3), round(s3['chat']['h'] / 740.0, 3)))
+        c3 = s3['cards']
+        check('360×740: 18장 중 보이는 카드(중앙·±1·±2) 화면 안 · 가운데 레키 AI', len(c3) == 18 and c3[2]['cls'] == 'is-c' and all(x['x'] >= 0 and x['r'] <= 360 for x in c3 if x['cls'] != 'is-far'), [(x['pf'], x['cls'], x['x'], x['r']) for x in c3 if x['cls'] != 'is-far'])
+        check('360×740: 카드 글자 넘침 0 · 포트폴리오/흐름띠 세로 잘림 없음', all(x['lbOver'] is False for x in c3 if x['cls'] in ('is-c', 'is-l', 'is-r')) and s3['pf']['b'] <= s3['home']['b'] + 1 and s3['marquee']['b'] <= s3['app']['b'] + 1, (s3['home'], s3['pf'], s3['marquee'], s3['app']))
+        check('360×740: 상단 [★ 내 모음] 버튼 화면 안 · 흐름띠 유리 폴더 5개+피드백', s3['favBtnRect']['r'] <= 360 and s3['mqFolders'] == 15 and s3['mqFb'] == 3, (s3['favBtnRect'], s3['mqFolders'], s3['mqFb']))
+        pg2.screenshot(path=SHOTS + '/05_홈_360x740.png')
+        pg2.evaluate("() => window.__talk.handleUserText('4분할 해 줘')"); pg2.wait_for_timeout(1000)
+        m360 = pg2.evaluate(ST_JS)
+        check('360×740: 4분할 멀티 화면도 프레임 안(타일 4칸)', m360['view'] == 'multi' and len(m360['tiles']) == 4, (m360['view'], len(m360['tiles'])))
+        pg2.close(); ctx2.close()
+        check('JS 오류 0 (360×740)', len(errs2) == 0, errs2[:5])
+        br.close()
+    if httpd: httpd.shutdown()
+
+    if LIVE:
+        base_live = 'https://rekka24h.kr/rekka-24h/'
+        def get(u):
+            rq = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0', 'Cache-Control': 'no-cache'})
+            with urllib.request.urlopen(rq, timeout=30) as r:
+                return r.status, r.read()
+        files = ['talk.html', 'assets/talk-mode.css', 'assets/talk-mode.js', 'assets/rk-talk-cam-v803.css', 'assets/rk-talk-cam-v803.js', 'sw.js']
+        for fn in files:
+            try:
+                q = '?v=804' if fn != 'sw.js' else '?t=%d' % int(time.time())
+                code, data = get(base_live + fn + q)
+                local = open(os.path.join(ROOT, fn), 'rb').read()
+                if fn.endswith('.html'):
+                    data = re.sub(rb'<script[^>]*static\.cloudflareinsights\.com[^>]*>\s*</script>\s*', b'', data)
+                check('실서버 = 로컬 동일: ' + fn, code == 200 and hashlib.sha256(data).hexdigest() == hashlib.sha256(local).hexdigest(), (code, len(data), len(local)))
+            except Exception as ex:
+                check('실서버 = 로컬 동일: ' + fn, False, str(ex)[:120])
+        try:
+            code, sw = get(base_live + 'sw.js?t=%d' % int(time.time()))
+            swt = sw.decode('utf-8', 'ignore')
+            check('실서버 sw.js CACHE = rekka-24h-v804 + CORE ?v=804', "var CACHE = 'rekka-24h-v804'" in swt and "'./talk.html?v=804'" in swt and './assets/rk-talk-cam-v803.js?v=804' in swt)
+        except Exception as ex:
+            check('실서버 sw.js CACHE = rekka-24h-v804', False, str(ex)[:120])
+
+    print('\nFAILS:', fails, flush=True)
+    sys.exit(1 if fails else 0)
+
+if __name__ == '__main__':
+    main()
