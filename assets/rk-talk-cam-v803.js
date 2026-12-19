@@ -43,6 +43,8 @@
   var pipFull = $('ctPipFull'), pipClose = $('ctPipClose');
   var pipBadge = $('ctPipBadge'), pipBadgeTx = $('ctPipBadgeTx');
   var toastEl = $('ctCamToast');
+  /* v807d — 고장 부위 비춰 보기 안내 한 줄 */
+  var guideEl = $('ctCamGuide'), guideTx = $('ctCamGuideTx');
   /* v803hud — 전체 HUD 텔레메트리 + 촬영 직후 PiP 스캔 HUD */
   var hudFps = $('ctHudFps'), hudEv = $('ctHudEv'), hudOcr = $('ctHudOcr'), hudSeg = $('ctHudSeg'), hudGps = $('ctHudGps');
   var pipScanTx = $('ctPipScanTx'), pipScanOk = $('ctPipScanOk');
@@ -65,7 +67,8 @@
     /* v807 — 판독 후 자동 OFF(발열·배터리 0) · 60초 무동작 자동 절전 종료 */
     idleLimit: 60000, idleTimer: 0, streamOff: false,
     /* v807b — 사진 하단 반투명 라벨(캔버스 합성 · 원본 훼손 없음) */
-    labelRes: null, labelText: '', labelMed: false, labelMode: 'label', labelCanvas: null, labelShot: ''
+    labelRes: null, labelText: '', labelMed: false, labelMode: 'label', labelCanvas: null, labelShot: '',
+    guide: ''                                 /* v807d — 카메라 위 한 줄 안내(고장 부위 비춰 보기) */
   };
 
   /* ── 타임마크(날짜·시각·위치 요약) ────────────────────────────────────── */
@@ -516,11 +519,20 @@
   }
 
   /* ── 열기 / 닫기 ──────────────────────────────────────────────────────── */
-  function open() {
-    if (S.open) { if (S.mode === 'pip') toFull(false); return true; }
+  /* v807d — 카메라 위 한 줄 안내(빈 값이면 숨김) */
+  function setGuide(txt) {
+    S.guide = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim();
+    if (guideEl) guideEl.hidden = !S.guide;
+    if (guideTx && S.guide) guideTx.textContent = S.guide;
+    try { window.__talkCamGuide = S.guide; } catch (e0) {}
+    return S.guide;
+  }
+  function open(guide) {
+    if (S.open) { if (guide) setGuide(guide); if (S.mode === 'pip') toFull(false); return true; }
     var t = talk();
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
+    setGuide(typeof guide === 'string' ? guide : '');
     S.labelShot = ''; S.labelText = ''; S.labelMed = false; S.labelMode = 'label'; S.labelCanvas = null; S.labelRes = null;
     S.photoRow = null; S.photoMedia = null;
     S.torchOn = false; S.torch = null;
@@ -549,6 +561,7 @@
     if (!S.open) return;
     S.sess++;
     S.open = false; S.mode = null; S.analyzeSeq++;
+    setGuide('');
     try {
       if (S.torchOn && S.track && S.track.applyConstraints) {
         try { S.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
@@ -1370,6 +1383,8 @@
     addCamLabelCard: addCamLabelCard, camLabelSetMode: camLabelSetMode, camLabelSetText: camLabelSetText,
     attachPhotoHud: attachPhotoHud, removePhotoHud: removePhotoHud, closeAfterShotDetached: closeAfterShotDetached,
     camLabelSave: camLabelSave, camLabelShare: camLabelShare, camLabelRender: camLabelRender,
-    camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; }
+    camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; },
+    /* v807d — 카메라 위 한 줄 안내 */
+    setGuide: setGuide, getGuide: function () { return S.guide; }
   };
 })();

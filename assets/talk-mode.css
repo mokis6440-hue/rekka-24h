@@ -2462,3 +2462,74 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 #dsConsentPaper .ds-signwrap{height:4.5em}
 #dsConsentPaper .ds-cfee{line-height:1.3}
 #dsConsentPaper .ds-cinfo th{padding:.18em .4em}
+
+/* ══ v807d — 공식 11쪽 표준계산서 1:1 (보험사·접수번호 / 피견인차·공급자·견인차 박스 / 할증적용·할증미적용 표 / 청구 합계) ══ */
+.ds-iins{display:flex;justify-content:space-between;gap:.4em;margin:.05em 0 .22em;font-size:.68em;font-weight:800;color:#0b2d4d;line-height:1.25}
+.ds-iins b{font-weight:900;color:#1d4ed8}
+.ds-iobx2{display:flex;gap:.28em;align-items:flex-start;margin-bottom:.26em}
+.ds-isup{flex:1 1 auto;min-width:0}
+.ds-iob{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.64em;line-height:1.16;color:#0b2d4d}
+.ds-iob th,.ds-iob td{border:1px solid #a9cbe8;padding:.07em .2em;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+.ds-iob th.v{width:1.55em;background:#e8f4ff;color:#0b3f6e;font-weight:900;text-align:center;font-size:.94em;letter-spacing:-.05em;padding:.15em .02em;writing-mode:vertical-rl;text-orientation:upright}
+.ds-iob th.k{background:#f2f8ff;color:#3a6084;font-weight:800;text-align:left;white-space:nowrap;font-size:.92em}
+.ds-iob td.vl{font-weight:900;color:#0b2d4d;text-align:left}
+#dsInvOwnBox{flex:0 0 39%;width:39%}
+#dsInvOwnBox th.k{width:4.7em}
+#dsInvSupBox th.k{width:6.2em}
+#dsInvSupBox col.ck1{width:6.2em}
+#dsInvSupBox col.ck2{width:3.7em}
+#dsInvSupBox col.cv{width:1.55em}
+.ds-iex{margin-top:.14em;font-size:.56em;font-weight:700;color:#94a3b8;line-height:1.28;text-align:right;word-break:keep-all}
+.ds-iob-truck{margin-bottom:.26em;font-size:.64em}
+.ds-iob-truck td{font-weight:700;color:#27496b;line-height:1.28}
+.ds-iob-truck b{font-weight:900;color:#0b2d4d}
+.ds-ioff{font-size:.62em;line-height:1.16}
+.ds-ioff col.cv{width:1.55em}
+.ds-ioff col.cg{width:6.8em}
+.ds-ioff col.ca{width:6.4em}
+.ds-ioff col.cr{width:3.4em}
+.ds-ioff thead th{background:#0d4a7a;color:#fff;font-weight:900;text-align:center;font-size:.94em;padding:.16em .2em;border:1px solid #0d4a7a}
+.ds-ioff thead th.cv{background:#e8f4ff;border:1px solid #a9cbe8}
+.ds-ioff th.v{font-weight:900;font-size:.92em;color:#0b3f6e;background:#e8f4ff;text-align:center;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-.05em;padding:.1em .02em}
+.ds-ioff th.v.blue{border-left:.22em solid #2563eb}
+.ds-ioff th.v.orange{border-left:.22em solid #f97316}
+.ds-ioff th.nm{text-align:left;font-weight:900;color:#10233f;background:#f7fbff;font-size:.94em;padding:.1em .22em;line-height:1.18}
+.ds-ioff td.dt{text-align:left;font-weight:700;color:#33506b;font-size:.9em;line-height:1.3;white-space:normal}
+.ds-ioff td.am{text-align:right;font-weight:900;color:#0b2d4d;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ds-ioff td.am.zero{color:#94a3b8}
+.ds-ioff td.rm{text-align:center;font-size:.8em;font-weight:800;color:#64748b;line-height:1.14}
+.ds-ioff tr.sub td{background:#eef7ff;font-weight:900;color:#0b3f6e}
+.ds-ioff tr.sub td.sub-l{text-align:center;font-size:.94em}
+.ds-ioff tr.sub td.am{font-size:.94em}
+.ds-ioff tr.grand td{background:#e8f4ff;font-weight:900;color:#0b3f6e;font-size:.94em}
+.ds-ioff tr.grand td.nm{text-align:center;background:#e8f4ff}
+.ds-ioff tr.grand td.nm small{font-size:.82em;color:#5a82a1;font-weight:800}
+.ds-ioff tr.grand td.am{font-size:1.05em;color:#1d4ed8}
+/* 접기 입력 패널 */
+.ds-iadd{margin:0 0 .34em;border:1px solid #bfe0f8;border-radius:.65em;background:#f4fbff;overflow:hidden}
+.ds-iadd>summary{cursor:pointer;list-style:none;padding:.38em .55em;font-size:10.5px;font-weight:900;color:#0b3f6e;letter-spacing:-.2px;word-break:keep-all}
+.ds-iadd>summary::-webkit-details-marker{display:none}
+.ds-iadd>summary::before{content:"▸ ";font-size:10px}
+.ds-iadd[open]>summary::before{content:"▾ "}
+.ds-iadd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.28em .4em;padding:.1em .5em .3em}
+.ds-if{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ds-if span{font-size:9px;font-weight:900;color:#3a6084;line-height:1.2}
+.ds-if input{width:100%;box-sizing:border-box;height:26px;border:1px solid #a9cbe8;border-radius:7px;background:#fff;padding:0 6px;font-family:inherit;font-size:10.5px;font-weight:800;color:#0b2d4d;outline:none}
+.ds-if input:focus{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.18)}
+.ds-iadd-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:.1em .5em .45em}
+.ds-iflb{font-size:9px;font-weight:900;color:#3a6084;margin-right:2px}
+.ds-ichip{height:24px;padding:0 8px;border-radius:999px;border:1px solid #a9cbe8;background:#fff;font-family:inherit;font-size:9.5px;font-weight:900;color:#31587a}
+.ds-ichip.is-on{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#1d4ed8;color:#fff}
+/* 안전조치비 불꽃신호기 버튼 */
+.ds-sflame{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:8px;border:1.5px solid #fbbf24;background:#fffbeb;color:#92400e;font-family:inherit;font-size:10px;font-weight:900;white-space:nowrap}
+.ds-sflame.is-on{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#b45309;color:#fff}
+.ds-sflame .ds-ck{font-style:normal;font-weight:900}
+
+/* v807d — 고장 답변 [📷 고장 부위 비춰 보기] 1터치 버튼 + 안전 1줄 (말풍선 안쪽 아래) */
+.tr-faultcam{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:7px;padding-top:6px;border-top:1px dashed #cfe6f8;white-space:normal}
+.tr-faultcam-btn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid #38bdf8;
+  background:linear-gradient(180deg,#ffffff,#e0f2fe);color:#075985;font-family:inherit;font-size:calc(12.5px * var(--chat-scale,1));font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 2px 8px rgba(14,165,233,.18);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tr-faultcam-btn:active{transform:scale(.97)}
+.tr-faultcam-safe{font-size:calc(10px * var(--chat-scale,1));font-weight:800;color:#b45309;line-height:1.3;letter-spacing:-.2px;word-break:keep-all}
+

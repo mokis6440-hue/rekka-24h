@@ -1671,6 +1671,43 @@
       bRO.observe(bubbles);
     }
   } catch (eBRO) {}
+  /* ══ v807d — 고장·경고등·누유·파손·에어라인·타이어 답변 → [📷 고장 부위 비춰 보기] 1터치 버튼 + 안전 1줄 ══
+     강제 자동 오픈 금지! 탭할 때만 만능 카메라를 열고 “계기판 경고등이나 의심 부위를 비춰 주세요” 한 줄 안내 */
+  var FAULT_CAM_RE = /(고장|경고등|누유|누수|파손|에어\s*라인|타이어|시동|스캐너|진단|DPF|요소수|챔버|배터리|방전|과열|누출|오일|브레이크|변속|엔진|쇼크|부품)/i;
+  var FAULT_CAM_SAFETY = '안전한 곳 정차 후에만, 차 밑 진입 금지';
+  var FAULT_CAM_GUIDE = '계기판 경고등이나 의심 부위를 비춰 주세요';
+  function matchFaultReply(text) {
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return false;
+    if (/^(네!|알겠습니다|확인했어요)[,.]?\s*(만능 카메라|사진)/.test(s)) return false;
+    return FAULT_CAM_RE.test(s);
+  }
+  function openFaultCam() {
+    var ok = false;
+    try {
+      if (window.__talkCam && typeof window.__talkCam.open === 'function') {
+        window.__talkCam.open(FAULT_CAM_GUIDE);
+        try { if (window.__talkCam.setGuide) window.__talkCam.setGuide(FAULT_CAM_GUIDE); } catch (eG) {}
+        ok = true;
+      } else ok = openTalkCam(FAULT_CAM_GUIDE);
+    } catch (e0) { ok = false; }
+    try { if (ok && typeof blurInputForScreen === 'function') blurInputForScreen('cam'); } catch (eBc) {}
+    try { window.__talkFaultCamOpen = { ok: ok, guide: FAULT_CAM_GUIDE, at: Date.now() }; } catch (e1) {}
+    return ok;
+  }
+  function addFaultCamBlock(bub, text) {
+    if (!bub || !matchFaultReply(text)) return null;
+    if (bub.querySelector('.tr-faultcam')) return bub.querySelector('.tr-faultcam');
+    var blk = document.createElement('div'); blk.className = 'tr-faultcam';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tr-faultcam-btn'; btn.setAttribute('data-faultcam', '1');
+    btn.textContent = '📷 고장 부위 비춰 보기';
+    btn.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} openFaultCam(); });
+    var safe = document.createElement('span'); safe.className = 'tr-faultcam-safe'; safe.textContent = FAULT_CAM_SAFETY;
+    blk.appendChild(btn); blk.appendChild(safe);
+    bub.appendChild(blk);
+    try { window.__talkFaultCamShown = (window.__talkFaultCamShown || 0) + 1; } catch (e2) {}
+    return blk;
+  }
   function addBubble(who, text, opts) {
     opts = opts || {};
     var row = document.createElement('div');
@@ -1695,6 +1732,7 @@
     if (opts.dom) b.appendChild(opts.dom);
     if (text) { var sp = document.createElement('span'); sp.textContent = text; b.appendChild(sp); }
     if (opts.domAfter) b.appendChild(opts.domAfter);
+    if (who === 'ai' && text && !opts.image) { try { addFaultCamBlock(b, text); } catch (eFc0) {} }
     row.appendChild(b);
     bubbles.appendChild(row);
     scrollBottom();
@@ -4123,9 +4161,13 @@
   }
 
   /* v803 — 📸 만능 카메라: talk.html 안에서 반투명 유리 오버레이로 연다 (본 앱 iframe 대신) */
-  function openTalkCam() {
+  function openTalkCam(guide) {
     try {
-      if (window.__talkCam && typeof window.__talkCam.open === 'function') { window.__talkCam.open(); try { if (typeof blurInputForScreen === 'function') blurInputForScreen('cam'); } catch (eBc) {} return true; }
+      if (window.__talkCam && typeof window.__talkCam.open === 'function') {
+        if (guide) window.__talkCam.open(guide); else window.__talkCam.open();
+        try { if (typeof blurInputForScreen === 'function') blurInputForScreen('cam'); } catch (eBc) {}
+        return true;
+      }
     } catch (e) {}
     return false;
   }
@@ -7325,9 +7367,13 @@
   var ds = {
     built: false, page: 1, feeTab: 1,
     carNo: '', carType: '', owner: '', place: '', truck: '', when: '',
+    /* v807d — 공식 11쪽 표준계산서 추가 입력칸(접기 패널 · 비우면 기본값) */
+    insCo: '', insNo: '', towDate: '', ownerTel: '', worker: '', towFrom: '', via: '', towTo: '', towStart: '', towEnd: '',
+    weight: '', bodyMemo: '', safetyMemo: '', craneState: '', winchMemo: '', dollyType: '', storeIn: '',
     seg: 0, km: 0, towOn: false,
     crane: { on: false, qty: 1 }, craneOt: { on: false, qty: 1 }, winch: { on: false, qty: 1 }, dolly: { on: false, qty: 1 },
     bodyOn: false, store: { on: false, days: 1 },
+    safetyOn: false, safetyFlame: false,   /* v807d — 안전조치비 15,000원 / 불꽃신호기 +15,000원 */
     sur: {}, extras: [], note: '',
     sndOn: true, guideSeen: false,
     attach: false, attachReasons: [], fitInv: null, fitCons: null,
@@ -7403,7 +7449,8 @@
     ds.extras.forEach(function (e) { ex.push({ id: e.id, cat: e.cat, name: e.name || '', amount: Math.max(0, Number(e.amount) || 0), receipt: e.receipt || '' }); });
     c.extras = ex;
     c.extrasTotal = ex.reduce(function (a, e) { return a + (e.amount || 0); }, 0);
-    c.sub1 = c.surBase + c.surAmt + c.turn.amount;
+    c.safety = { on: !!ds.safetyOn, flame: !!ds.safetyFlame, amount: ds.safetyOn ? (15000 + (ds.safetyFlame ? 15000 : 0)) : 0 };
+    c.sub1 = c.surBase + c.surAmt + c.turn.amount + c.safety.amount;
     c.sub2 = c.crane.amount + c.craneOt.amount + c.winch.amount + c.dolly.amount + c.store.amount + c.extrasTotal;
     c.total = c.sub1 + c.sub2;
     return c;
@@ -7442,6 +7489,7 @@
     var L = [];
     if (c.tow.on) L.push('견인운임 · ' + c.segLabel + ' · ' + dsKmText(c) + ' — ' + won(c.tow.amount));
     if (c.body.on) L.push('하체작업비 — ' + won(c.body.amount));
+    if (c.safety && c.safety.on) L.push('안전조치비' + (c.safety.flame ? '(불꽃신호기)' : '') + ' — ' + won(c.safety.amount));
     if (c.turn.on) L.push('회차비(하체+10km 운임 50%) — ' + won(c.turn.amount));
     if (c.surAmt > 0) L.push('할증료 ' + c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join('·') + ' — ' + won(c.surAmt));
     if (c.crane.on) L.push('크레인(기본 4시간) × ' + c.crane.qty + ' — ' + won(c.crane.amount));
@@ -7454,31 +7502,78 @@
     return L;
   }
 
-  function dsInvoiceRows(c, att) {
-    var s = DS_SEGS[c.seg];
-    var g1 = [];
-    g1.push({ cat: 'blue', name: '견인운임', detail: dsTowDetail(c), amount: c.tow.amount });
-    g1.push({ cat: 'green', name: '하체작업비', detail: c.body.on ? ('하체작업 · ' + s.label + '(' + s.cap + ')') : '미선택', amount: c.body.amount });
-    if (c.turn.on) g1.push({ cat: 'red', name: '회차비', detail: '(하체작업비 + 10km 견인운임) × 50%', amount: c.turn.amount });
-    g1.push({ cat: 'red', name: '할증료', detail: c.pctSum ? (c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join(' · ') + ' = 합산 ' + c.pctSum + '%') : '할증 없음', amount: c.surAmt });
-    var g2 = [];
-    g2.push({ cat: 'orange', name: '구난장비사용료(기본 4시간)', detail: c.crane.on ? ('크레인 × ' + c.crane.qty + ' · 단가 ' + cvMoney(c.crane.unit) + '원') : '미선택', amount: c.crane.amount });
-    g2.push({ cat: 'orange', name: '구난장비 초과(매 1시간)', detail: c.craneOt.on ? ('× ' + c.craneOt.qty + '시간 · 단가 ' + cvMoney(c.craneOt.unit) + '원') : '미선택', amount: c.craneOt.amount });
-    g2.push({ cat: 'orange', name: '윈치사용료(구난장비의 40%)', detail: c.winch.on ? ('× ' + c.winch.qty + ' · 단가 ' + cvMoney(c.winch.unit) + '원') : '미선택', amount: c.winch.amount });
-    g2.push({ cat: 'orange', name: '견인장비사용료(돌리)', detail: c.dolly.on ? ('× ' + c.dolly.qty + '회 · 1회 77,000원') : '미선택', amount: c.dolly.amount });
-    g2.push({ cat: 'green', name: '보관료(일당)', detail: c.store.on ? (c.store.days + '일 × ' + cvMoney(c.store.unit) + '원' + (c.store.capped ? ' · 1회 최대 500,000원 상한 적용' : '')) : '미선택', amount: c.store.amount });
+  /* ══ v807d — 공식 11쪽 표준요금 계산서 1:1 행 데이터 ═══════════════════════ */
+  function dsInvWeight() {
+    var w = String(ds.weight || '').trim();
+    if (w) return w.replace(/[^0-9.]/g, '');
+    var m = String(ds.carType || '').match(/(\d+(?:\.\d+)?)\s*톤/);
+    return m ? m[1] : '';
+  }
+  function dsInvBodyMemo(c) { return String(ds.bodyMemo || '').trim() || (c.body.on ? '하체작업' : ''); }
+  function dsInvSafetyMemo(c) { return String(ds.safetyMemo || '').trim() || (c.safety.on ? (c.safety.flame ? '불꽃신호기' : '안전조치') : ''); }
+  function dsInvWinchMemo(c) { return String(ds.winchMemo || '').trim() || (c.winch.on ? '윈치 작업' : ''); }
+  function dsInvExtrasDetail(c, att) {
     var xe = [];
     c.extras.forEach(function (e) { if (e.name || e.amount > 0 || e.receipt) xe.push(e); });
-    if (xe.length) {
-      if (att.attach) g2.push({ cat: 'purple', name: '기타 실비 (' + xe.length + '건)', detail: '세부 내역·영수증은 [별첨] 2장 참조', amount: c.extrasTotal });
-      else xe.forEach(function (e) { g2.push({ cat: 'purple', name: e.name || dsExtraLabel(e.cat), detail: dsExtraLabel(e.cat) + (e.receipt ? ' · 영수증 첨부' : ''), amount: e.amount }); });
+    if (!xe.length) return '';
+    if (att && att.attach && xe.length > 2) {
+      var head = xe.slice(0, 2).map(function (e) { return (e.name || dsExtraLabel(e.cat)) + ' ' + cvMoney(e.amount) + '원'; }).join(' · ');
+      return head + ' … 외 ' + (xe.length - 2) + '건 ([별첨] 2장 참조)';
     }
+    return xe.map(function (e) { return (e.name || dsExtraLabel(e.cat)) + ' ' + cvMoney(e.amount) + '원' + (e.receipt ? ' (영수증 첨부)' : ''); }).join(' · ');
+  }
+  function dsInvOpt(c) {
+    var when = ds.towDate || ds.when || dsStamp();
+    return {
+      car: ds.carNo || '', carType: ds.carType || '', carName: ds.carType || '', kmText: dsKmText(c),
+      truck: dsVal('cn-truck') || ds.truck || '', insCo: ds.insCo || '', insNo: ds.insNo || '', towDate: when,
+      ownerTel: ds.ownerTel || '', worker: ds.worker || '', towFrom: ds.towFrom || ds.place || '',
+      via: ds.via || '', towTo: ds.towTo || '', towStart: ds.towStart || '', towEnd: ds.towEnd || '',
+      weight: dsInvWeight(), craneState: ds.craneState || '', storeIn: ds.storeIn || ds.when || dsStamp(),
+      dollyType: ds.dollyType || ''
+    };
+  }
+  function dsInvoiceRows(c, att) {
+    var seg = DS_SEGS[c.seg];
+    var wt = dsInvWeight();
+    var kmTxt = c.tow.on ? String(c.tow.rounded || c.tow.km) : '';
+    var when = ds.towDate || ds.when || dsStamp();
+    var storeIn = ds.storeIn || ds.when || dsStamp();
+    var g1 = [];
+    g1.push({ cat: 'blue', name: '견인운임', nameLines: ['견인운임'],
+      detail: '○ 피견인차 차량중량(공차상태) : ' + (wt ? wt + ' t' : '') + ' (구간 : ' + seg.label + ')\n○ 견인거리 : ' + (kmTxt ? kmTxt + ' km' : ''),
+      amount: c.tow.amount, note: '' });
+    g1.push({ cat: 'green', name: '하체작업비', nameLines: ['하체작업비'],
+      detail: '○ 작업내용 : ' + dsInvBodyMemo(c), amount: c.body.amount, note: '' });
+    g1.push({ cat: 'green', name: '안전조치비', nameLines: ['안전조치비'],
+      detail: '○ 내용 : ' + dsInvSafetyMemo(c), amount: c.safety ? c.safety.amount : 0, note: '' });
+    var surNames = c.surList.map(function (q) { return q.short; });
+    if (c.turn.on) surNames.push('회차비');
+    g1.push({ cat: 'red', name: '할증료', nameLines: ['할증료'],
+      detail: '○ 할증 항목 : ' + surNames.join(' · ') + '\n○ 할증률 : ' + (c.pctSum ? c.pctSum + '%' : ''),
+      amount: c.surAmt + c.turn.amount, note: '' });
+    var g2 = [];
+    var craneHrs = c.crane.on ? ((4 * c.crane.qty) + '시간' + (c.craneOt.on ? ' 외 초과 ' + c.craneOt.qty + '시간' : '')) : '';
+    g2.push({ cat: 'orange', name: '구난장비사용료(기본 4시간)', nameLines: ['구난장비사용료', '(기본 4시간)'],
+      detail: '○ 구난상태 : [전복, 전도, 추락]' + (ds.craneState ? ' → ' + ds.craneState : '') + '\n○ 사용시간 : ' + craneHrs,
+      amount: c.crane.amount + c.craneOt.amount, note: '해당사항 체크' });
+    g2.push({ cat: 'orange', name: '윈치사용료(구난장비사용료의 40%)', nameLines: ['윈치사용료', '(구난장비사용료의 40%)'],
+      detail: '○ 작업내용 : ' + dsInvWinchMemo(c), amount: c.winch.amount, note: '' });
+    g2.push({ cat: 'orange', name: '견인장비사용료(돌리)', nameLines: ['견인장비사용료', '(돌리)'],
+      detail: '○ 적용기준 : [4륜, 전륜, 후륜, 전자브레이크]' + (ds.dollyType ? ' → ' + ds.dollyType : ''),
+      amount: c.dolly.amount, note: '해당사항 체크' });
+    g2.push({ cat: 'green', name: '보관료(일당)', nameLines: ['보관료', '(일당)'],
+      detail: '○ 입고일시 : ' + storeIn + '\n○ 총 (' + (c.store.on ? c.store.days : '') + ')일간 보관' + (c.store.capped ? ' · 1회 최대 500,000원 상한' : ''),
+      amount: c.store.amount, note: '' });
+    g2.push({ cat: 'purple', name: '기타 신고요금', nameLines: ['기타 신고요금'],
+      detail: dsInvExtrasDetail(c, att), amount: c.extrasTotal, note: '' });
     return {
       rows: [
         { group: '할증적용', tone: 'blue', items: g1, sub: { label: '소계 ①', amount: c.sub1 } },
         { group: '할증미적용', tone: 'orange', items: g2, sub: { label: '소계 ②', amount: c.sub2 } }
       ],
-      total: c.total
+      total: c.total, sub1: c.sub1, sub2: c.sub2,
+      info: { when: when, storeIn: storeIn, weight: wt, km: kmTxt }
     };
   }
 
@@ -7581,6 +7676,8 @@
     h += '</section>';
     h += '<section class="ds-cat ds-cat-green"><h4><i class="ds-dot"></i>하체작업 · 보관료</h4>';
     h += '<div class="ds-card" id="dsBodyCard"><button type="button" class="ds-cardmain" data-dstoggle="body"><i class="ds-ck">□</i><span class="ds-cn">하체작업비 <small>톤급별 일률 · 1페이지와 연계</small></span><b class="ds-cp" id="dsP_body">36,800원</b></button></div>';
+    h += '<div class="ds-card" id="dsSafetyCard"><button type="button" class="ds-cardmain" data-dstoggle="safety"><i class="ds-ck">□</i><span class="ds-cn">안전조치비 <small>15,000원 · 불꽃신호기 +15,000원</small></span><b class="ds-cp" id="dsP_safety">0원</b></button>'
+      + '<div class="ds-qty"><button type="button" class="ds-sflame" id="dsSafetyFlame" data-dssafetyflame="1" aria-pressed="false"><i class="ds-ck">□</i><span>불꽃신호기 +15,000원</span></button></div></div>';
     h += '<div class="ds-card" id="dsStoreCard"><button type="button" class="ds-cardmain" data-dstoggle="store"><i class="ds-ck">□</i><span class="ds-cn">보관료 <small>72시간 이상 · 1일당 · 1회 최대 500,000원</small></span><b class="ds-cp" id="dsP_store">0원</b></button>'
       + '<div class="ds-qty"><button type="button" data-dsqty="store:-1" aria-label="보관일 줄이기">−</button><span id="dsQ_store">1일</span><button type="button" data-dsqty="store:1" aria-label="보관일 늘리기">+</button><em id="dsU_store"></em></div></div>';
     h += '</section>';
@@ -7622,30 +7719,54 @@
   }
   function dsInvoiceHtml(c, att) {
     var rd = dsInvoiceRows(c, att);
+    var seg = DS_SEGS[c.seg];
+    var wt = dsInvWeight(), kmN = c.tow.on ? String(c.tow.rounded || c.tow.km) : '';
+    var when = rd.info.when, storeIn = rd.info.storeIn;
+    var truck = ds.truck || dsVal('cn-truck') || '';
     var h = '';
     h += '<div class="ds-ph"><div class="ds-ph-l"><div><i>국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</i><b>차량 견인·구난 운임 요금 표준계산서</b></div></div>'
       + '<div class="ds-ph-r"><em>표준요금 계산서</em></div></div>';
     h += '<div class="ds-tags4"><span class="t blue"><i></i>견인 운임</span><span class="t orange"><i></i>구난장비</span><span class="t green"><i></i>하체·보관</span><span class="t red"><i></i>할증</span><span class="t purple"><i></i>추가 실비</span></div>';
-    h += '<div class="ds-igrid">'
-      + '<div><span>피견인차 차량번호</span><b>' + esc(ds.carNo || '—') + '</b></div>'
-      + '<div><span>차종</span><b>' + esc(ds.carType || '—') + '</b></div>'
-      + '<div><span>구간 (톤급)</span><b>' + esc(DS_SEGS[c.seg].label + ' · ' + DS_SEGS[c.seg].cap) + '</b></div>'
-      + '<div><span>견인거리</span><b>' + esc(dsKmText(c)) + '</b></div>'
-      + '<div><span>구난 일시</span><b>' + esc(ds.when || dsStamp()) + '</b></div>'
-      + '<div><span>견인차(구난형) 번호</span><b>' + esc(dsVal('cn-truck') || ds.truck || '—') + '</b></div>'
+    /* v807d — 보험사 / 접수 번호 */
+    h += '<div class="ds-iins"><span>보험사 : <b>' + esc(ds.insCo || '') + '</b></span><span>접수 번호 : <b>' + esc(ds.insNo || '') + '</b></span></div>';
+    /* v807d — 피견인차(견인일자·차명·차량번호·연락처) | 공급자(등록번호·상호·대표자·사업장소재지·업태·종목 — 가상 예시) */
+    h += '<div class="ds-iobx2">'
+      + '<table class="ds-iob" id="dsInvOwnBox"><tbody>'
+      + '<tr><th class="v" rowspan="4">피견인차</th><th class="k">견인일자 :</th><td class="vl">' + esc(when) + '</td></tr>'
+      + '<tr><th class="k">차    명 :</th><td class="vl">' + esc(ds.carType || '') + '</td></tr>'
+      + '<tr><th class="k">차량번호 :</th><td class="vl">' + esc(ds.carNo || '') + '</td></tr>'
+      + '<tr><th class="k">연  락  처 :</th><td class="vl">' + esc(ds.ownerTel || '') + '</td></tr>'
+      + '</tbody></table>'
+      + '<div class="ds-isup"><table class="ds-iob" id="dsInvSupBox"><colgroup><col class="cv"><col class="ck1"><col><col class="ck2"><col></colgroup><tbody>'
+      + '<tr><th class="v" rowspan="4">공급자</th><th class="k">등록번호</th><td colspan="3" class="vl">000-00-00000</td></tr>'
+      + '<tr><th class="k">상  호</th><td class="vl">○○렉카</td><th class="k">대표자</th><td class="vl">홍길동</td></tr>'
+      + '<tr><th class="k">사업장소재지</th><td colspan="3" class="vl">○○시 ○○구 ○○로 00</td></tr>'
+      + '<tr><th class="k">업  태</th><td class="vl">운송업</td><th class="k">종목</th><td class="vl">구난형 특수자동차</td></tr>'
+      + '</tbody></table>'
+      + '<div class="ds-iex" id="dsInvBiz">예: ○○렉카 · 대표 홍길동 · 사업자등록번호 000-00-00000 · 연락처 010-0000-0000 · 주소: ○○시 ○○구 ○○로 00</div></div>'
       + '</div>';
-    h += '<div class="ds-ibiz ds-ibiz-ex" id="dsInvBiz"><b>공급자</b><span class="ds-eg">' + esc(DS_BIZ_EG_LINE) + '<br>' + esc(DS_BIZ_EG_ADDR) + '</span></div>';
-    h += '<table class="ds-itbl"><thead><tr><th class="c1">구분</th><th class="c2">산출내역</th><th class="c3">금액</th></tr></thead><tbody>';
+    /* v807d — 견인차(차량번호·작업자(운송종사자)명·견인지·경유지·도착지·견인시작일시·견인도착일시) */
+    h += '<table class="ds-iob ds-iob-truck" id="dsInvTruckBox"><tbody>'
+      + '<tr><th class="v" rowspan="3">견인차</th><td>○ 차량번호 : <b>' + esc(truck) + '</b> &nbsp; ○ 작업자(운송종사자)명 : <b>' + esc(ds.worker || '') + '</b></td></tr>'
+      + '<tr><td>○ 견인지 : <b>' + esc(ds.towFrom || ds.place || '') + '</b> &nbsp; ○ 경유지 : <b>' + esc(ds.via || '') + '</b> &nbsp; ○ 도착지 : <b>' + esc(ds.towTo || '') + '</b></td></tr>'
+      + '<tr><td>○ 견인시작일시 : <b>' + esc(ds.towStart || '') + '</b> &nbsp; ○ 견인도착일시 : <b>' + esc(ds.towEnd || '') + '</b></td></tr>'
+      + '</tbody></table>';
+    /* v807d — 공식 11쪽 표: 구분 | 산출내역 | 금액 | 비고 (할증적용 → 소계① → 할증미적용 → 소계② → 청구 합계) */
+    h += '<table class="ds-itbl ds-ioff" id="dsInvTbl"><colgroup><col class="cv"><col class="cg"><col class="cd"><col class="ca"><col class="cr"></colgroup>'
+      + '<thead><tr><th class="cv"></th><th>구분</th><th>산출내역</th><th>금액</th><th>비고</th></tr></thead><tbody>';
     rd.rows.forEach(function (g) {
       var n = g.items.length + 1;
       g.items.forEach(function (it, i) {
         h += '<tr class="it ' + it.cat + '">';
-        if (i === 0) h += '<td class="v g ' + g.tone + '" rowspan="' + n + '">' + g.group + '</td>';
-        h += '<td class="nm"><i class="dot ' + it.cat + '"></i>' + esc(it.name) + (it.detail ? '<small>' + esc(it.detail) + '</small>' : '') + '</td><td class="am' + (it.amount ? '' : ' zero') + '">' + (it.amount ? won(it.amount) : '0원') + '</td></tr>';
+        if (i === 0) h += '<th class="v ' + g.tone + '" rowspan="' + n + '">' + g.group + '</th>';
+        h += '<th class="nm">' + it.nameLines.join('<br>') + '</th>'
+          + '<td class="dt">' + esc(it.detail || '').replace(/\n/g, '<br>') + '</td>'
+          + '<td class="am' + (it.amount ? '' : ' zero') + '">' + (it.amount ? won(it.amount) : '') + '</td>'
+          + '<td class="rm">' + esc(it.note || '') + '</td></tr>';
       });
-      h += '<tr class="sub"><td class="nm">' + g.sub.label + '</td><td class="am out">' + won(g.sub.amount) + '</td></tr>';
+      h += '<tr class="sub"><td class="sub-l" colspan="2">' + g.sub.label + '</td><td class="am">' + cvMoney(g.sub.amount) + '원</td><td class="rm"></td></tr>';
     });
-    h += '<tr class="grand"><td class="nm" colspan="2">청구 합계 <small>(소계 ①+②)</small></td><td class="am">' + won(rd.total) + '</td></tr>';
+    h += '<tr class="grand"><td class="nm" colspan="3">청구 합계 <small>(소계 ①+②)</small></td><td class="am">' + cvMoney(rd.total) + '원</td><td class="rm"></td></tr>';
     h += '</tbody></table>';
     var memo = String(ds.note || '').trim();
     if (att.attach && memo) {
@@ -7752,6 +7873,12 @@
     var bcard = document.getElementById('dsBodyCard');
     if (bcard) { bcard.classList.toggle('is-on', !!c.body.on); var ckb = bcard.querySelector('.ds-ck'); if (ckb) ckb.textContent = c.body.on ? '☑' : '□'; }
     var pb = document.getElementById('dsP_body'); if (pb) pb.textContent = won(c.body.unit);
+    /* v807d — 안전조치비 15,000원 / 불꽃신호기 +15,000원 */
+    var sfcard = document.getElementById('dsSafetyCard');
+    if (sfcard) { sfcard.classList.toggle('is-on', !!c.safety.on); var cksf = sfcard.querySelector('.ds-cardmain .ds-ck'); if (cksf) cksf.textContent = c.safety.on ? '☑' : '□'; }
+    var psf = document.getElementById('dsP_safety'); if (psf) psf.textContent = won(c.safety.amount);
+    var sfb = document.getElementById('dsSafetyFlame');
+    if (sfb) { sfb.classList.toggle('is-on', !!c.safety.flame); sfb.setAttribute('aria-pressed', c.safety.flame ? 'true' : 'false'); var ckf = sfb.querySelector('.ds-ck'); if (ckf) ckf.textContent = c.safety.flame ? '☑' : '□'; }
     var scard = document.getElementById('dsStoreCard');
     if (scard) { scard.classList.toggle('is-on', !!c.store.on); var cks = scard.querySelector('.ds-ck'); if (cks) cks.textContent = c.store.on ? '☑' : '□'; }
     var ps = document.getElementById('dsP_store'); if (ps) ps.textContent = c.store.on ? won(c.store.amount) : won(c.store.unit) + '~';
@@ -8014,6 +8141,7 @@
   }
   function dsToggleItem(k) {
     if (k === 'body') ds.bodyOn = !ds.bodyOn;
+    else if (k === 'safety') ds.safetyOn = !ds.safetyOn;
     else if (k === 'store') { ds.store.on = !ds.store.on; if (ds.store.on && !ds.store.days) ds.store.days = 1; }
     else if (ds[k]) { ds[k].on = !ds[k].on; if (ds[k].on && !ds[k].qty) ds[k].qty = 1; }
     dsClick('tok'); dsGuideFirstTap();
@@ -8391,111 +8519,259 @@
     return out;
   }
 
-  /* 계산서 캔버스 — 1장(요약) / 2장(별첨) */
+  /* ══ v807d — 공식 11쪽 표준계산서 캔버스 1:1 드로잉 ═══════════════════════ */
   function cvInvoiceDraw(ctx, W, P, f, c, att, opt) {
     var x = ctx || opt.dryCtx, dry = !ctx, y = P, FT = DS_FT;
     if (!dry) cvHeader(x, W, P, '차량 견인·구난 운임 요금 표준계산서', '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준', '표준요금 계산서', '', '', null);
     y += 96 + 6;
-    var h;
-    if (!dry) h = cvTagPills(x, P, y, W - P * 2, f * 0.58); else h = f * 0.66;
-    y += h + 6;
-    /* 정보 그리드 */
-    var cells = [['피견인차 차량번호', opt.car || '—'], ['차종', opt.carType || '—'], ['구간 (톤급)', DS_SEGS[c.seg].label + ' · ' + DS_SEGS[c.seg].cap], ['견인거리', opt.kmText], ['구난 일시', ds.when || dsStamp()], ['견인차(구난형) 번호', opt.truck || '—']];
-    var gh = cvInfoGrid(x, W, P, y, cells, f); y += gh + 8;
-    /* 공급자 */
-    /* v807c — 공급자 실정보 제거 → 가상 예시(옅은 회색) */
-    var bizTxt = '공급자 · ' + DS_BIZ_EG_LINE + '\n' + DS_BIZ_EG_ADDR;
-    x.font = '700 ' + Math.round(f * 0.64) + 'px ' + FT;
-    var bizLs = cvWrap(x, bizTxt, W - P * 2 - 20);
-    var bizH = bizLs.length * f * 0.86 + 12;
-    if (!dry) {
-      cvRR(x, P, y, W - P * 2, bizH, 8); x.fillStyle = '#f1f7fe'; x.fill(); x.strokeStyle = '#e0eefc'; x.lineWidth = 1; x.stroke();
-      x.fillStyle = '#94a3b8'; x.font = '700 ' + Math.round(f * 0.64) + 'px ' + FT;
-      bizLs.forEach(function (ln, i) { x.fillText(ln, P + 10, y + f * 0.86 + i * f * 0.86); });
-    }
-    y += bizH + 8;
-    /* 표 */
     var rd = opt.rowsData;
-    var colG = Math.round(W * 0.115), colA = Math.round(W * 0.255), colN = W - P * 2 - colG - colA;
-    var thH = Math.round(f * 1.2);
+    var valF = Math.round(f * 0.62), labF = Math.round(f * 0.52);
+    var avail = W - P * 2, gap = 8;
+    var lw = Math.round(avail * 0.40), rw = avail - gap - lw;
+    var vw = Math.round(valF * 1.55), kw = Math.round(valF * 4.6);
+
+    /* 보험사 / 접수 번호 */
     if (!dry) {
-      x.fillStyle = '#0d4a7a'; cvRR(x, P, y, W - P * 2, thH, 6); x.fill();
-      x.fillStyle = '#fff'; x.font = '900 ' + Math.round(f * 0.68) + 'px ' + FT; x.textAlign = 'center';
-      x.fillText('구분', P + colG / 2, y + thH * 0.66); x.fillText('산출내역', P + colG + colN / 2, y + thH * 0.66); x.fillText('금액', W - P - colA / 2, y + thH * 0.66);
-      x.textAlign = 'left';
+      x.fillStyle = '#0b2d4d'; x.font = '800 ' + valF + 'px ' + FT;
+      x.fillText('보험사 : ' + (opt.insCo || ''), P + 2, y + valF);
+      x.fillText('접수 번호 : ' + (opt.insNo || ''), P + Math.round(avail * 0.5), y + valF);
     }
-    y += thH;
-    var rowHdrLine = f * 1.02, nameF = f * 0.74, detF = f * 0.6;
-    rd.rows.forEach(function (g, gi) {
-      var topY = y, grpH = 0;
-      g.items.forEach(function (it, i) {
-        x.font = '800 ' + Math.round(nameF) + 'px ' + FT;
-        var nmW = cvWrap(x, it.name, colN - 34);
-        x.font = '600 ' + Math.round(detF) + 'px ' + FT;
-        var dW = cvWrap(x, it.detail || '', colN - 34);
-        var rh = Math.max(Math.round(f * 1.45), 3 + nmW.length * rowHdrLine + dW.length * detF * 1.12 + 3);
-        if (!dry) {
-          x.fillStyle = i % 2 ? '#fbfdff' : '#ffffff'; x.fillRect(P + colG, y, colN + colA, rh);
-          x.strokeStyle = '#d7e6f7'; x.lineWidth = 1; x.strokeRect(P + colG, y, colN + colA, rh);
-          /* 카테고리 점 */
-          var dotc = { blue: '#2563eb', orange: '#f97316', green: '#16a34a', red: '#dc2626', purple: '#9333ea' }[it.cat] || '#94a3b8';
-          x.fillStyle = dotc; x.beginPath(); x.arc(P + colG + 13, y + 6 + nameF * 0.62, f * 0.2, 0, Math.PI * 2); x.fill();
-          x.fillStyle = '#10233f'; x.font = '800 ' + Math.round(nameF) + 'px ' + FT;
-          nmW.forEach(function (ln, j) { x.fillText(ln, P + colG + 24, y + 3 + nameF * 0.82 + j * rowHdrLine); });
-          x.fillStyle = '#64748b'; x.font = '600 ' + Math.round(detF) + 'px ' + FT;
-          dW.forEach(function (ln, j) { x.fillText(ln, P + colG + 24, y + 3 + nmW.length * rowHdrLine + detF * 0.88 + j * detF * 1.12); });
-          x.fillStyle = it.amount ? '#0b2d4d' : '#94a3b8'; x.font = '900 ' + Math.round(f * 0.8) + 'px ' + FT; x.textAlign = 'right';
-          x.fillText(it.amount ? cvMoney(it.amount) + '원' : '0원', W - P - 10, y + rh / 2 + f * 0.28); x.textAlign = 'left';
-          /* 세로 구분선 */
-          x.strokeStyle = '#d7e6f7'; x.beginPath(); x.moveTo(P + colG, y); x.lineTo(P + colG, y + rh); x.stroke(); x.beginPath(); x.moveTo(P + colG + colN, y); x.lineTo(P + colG + colN, y + rh); x.stroke();
-        }
-        y += rh; grpH += rh;
+    y += Math.round(valF * 1.36);
+
+    function boxCell(bx, by, bw, bh, fill) {
+      if (dry) return;
+      x.fillStyle = fill || '#ffffff'; x.fillRect(bx, by, bw, bh);
+      x.strokeStyle = '#a9cbe8'; x.lineWidth = 1; x.strokeRect(bx, by, bw, bh);
+    }
+    function vLabel(txt, bx, by, bw, bh) {
+      if (dry) return;
+      x.save(); x.fillStyle = '#0b3f6e'; x.font = '900 ' + Math.round(valF * 0.92) + 'px ' + FT;
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      var chars = Array.from(txt); var sp = Math.min(bh / (chars.length + 0.5), valF * 1.25);
+      var y0 = by + bh / 2 - (chars.length - 1) * sp / 2;
+      chars.forEach(function (ch, i) { x.fillText(ch, bx + bw / 2, y0 + i * sp); });
+      x.restore();
+    }
+
+    /* ── 박스 1: 피견인차 | 공급자 ── */
+    var rows1 = 4, rh1 = Math.round(valF * 1.5), bh1 = rows1 * rh1;
+    var when = opt.towDate || dsStamp();
+    var lrows = [['견인일자 :', when], ['차    명 :', opt.carName || ''], ['차량번호 :', opt.car || ''], ['연  락  처 :', opt.ownerTel || '']];
+    var supRows = [
+      { k: '등록번호', v: '000-00-00000' },
+      { k: '상  호', v: '○○렉카', k2: '대표자', v2: '홍길동' },
+      { k: '사업장소재지', v: '○○시 ○○구 ○○로 00' },
+      { k: '업  태', v: '운송업', k2: '종목', v2: '구난형 특수자동차' }
+    ];
+    if (!dry) {
+      var lx = P, rx = P + lw + gap;
+      boxCell(lx, y, lw, bh1); boxCell(rx, y, rw, bh1);
+      /* 왼쪽: 피견인차 */
+      x.strokeStyle = '#b7d4ec'; x.lineWidth = 1;
+      for (var i = 1; i < rows1; i++) { x.beginPath(); x.moveTo(lx, y + i * rh1); x.lineTo(lx + lw, y + i * rh1); x.stroke(); }
+      x.beginPath(); x.moveTo(lx + vw, y); x.lineTo(lx + vw, y + bh1); x.stroke();
+      x.beginPath(); x.moveTo(lx + vw + kw, y); x.lineTo(lx + vw + kw, y + bh1); x.stroke();
+      vLabel('피견인차', lx, y, vw, bh1);
+      x.textBaseline = 'middle';
+      lrows.forEach(function (r, j) {
+        var ry = y + j * rh1;
+        x.fillStyle = '#3a6084'; x.font = '800 ' + labF + 'px ' + FT; x.fillText(r[0], lx + vw + 5, ry + rh1 / 2);
+        x.fillStyle = '#0b2d4d'; x.font = '900 ' + valF + 'px ' + FT;
+        var vs = cvWrap(x, r[1] || '', lw - vw - kw - 10);
+        x.fillText(vs[0] || '', lx + vw + kw + 4, ry + rh1 / 2);
       });
-      /* 소계 행 */
-      var subH = Math.round(f * 1.18);
+      /* 오른쪽: 공급자 */
+      var kwS = Math.round(valF * 6.1), kwS2 = Math.round(valF * 2.7);
+      var innerW = rw - vw;
+      var rv1W = Math.round((innerW - kwS - kwS2) * 0.44), rv2W = innerW - kwS - rv1W - kwS2;
+      x.strokeStyle = '#b7d4ec';
+      for (var i2 = 1; i2 < rows1; i2++) { x.beginPath(); x.moveTo(rx, y + i2 * rh1); x.lineTo(rx + rw, y + i2 * rh1); x.stroke(); }
+      x.beginPath(); x.moveTo(rx + vw, y); x.lineTo(rx + vw, y + bh1); x.stroke();
+      x.beginPath(); x.moveTo(rx + vw + kwS, y); x.lineTo(rx + vw + kwS, y + bh1); x.stroke();
+      /* 두 쌍 행(1·3행)의 추가 세로선 */
+      [1, 3].forEach(function (ri) {
+        var ty = y + ri * rh1;
+        x.beginPath(); x.moveTo(rx + vw + kwS + rv1W, y); x.lineTo(rx + rw, y); x.stroke();
+        x.strokeRect(rx + vw + kwS, ty, rv1W, rh1); x.strokeRect(rx + vw + kwS + rv1W, ty, kwS2, rh1); x.strokeRect(rx + vw + kwS + rv1W + kwS2, ty, rv2W, rh1);
+      });
+      vLabel('공급자', rx, y, vw, bh1);
+      supRows.forEach(function (r, j) {
+        var ry = y + j * rh1, cy = ry + rh1 / 2;
+        x.fillStyle = '#3a6084'; x.font = '800 ' + labF + 'px ' + FT; x.fillText(r.k, rx + vw + 4, cy);
+        x.fillStyle = '#0b2d4d'; x.font = '900 ' + Math.round(valF * 0.92) + 'px ' + FT;
+        if (r.k2) {
+          x.fillText(cvWrap(x, r.v, rv1W - 8)[0], rx + vw + kwS + 4, cy);
+          x.fillStyle = '#3a6084'; x.font = '800 ' + labF + 'px ' + FT; x.fillText(r.k2, rx + vw + kwS + rv1W + 4, cy);
+          x.fillStyle = '#0b2d4d'; x.font = '900 ' + Math.round(valF * 0.92) + 'px ' + FT;
+          x.fillText(cvWrap(x, r.v2, rv2W - 6)[0], rx + vw + kwS + rv1W + kwS2 + 4, cy);
+        } else {
+          x.fillText(cvWrap(x, r.v, innerW - kwS - 8)[0], rx + vw + kwS + 4, cy);
+        }
+      });
+      x.textBaseline = 'alphabetic';
+    }
+    /* 공급자 가상 예시 줄 */
+    var exF = Math.round(valF * 0.6);
+    x.font = '700 ' + exF + 'px ' + FT;
+    var exTxt = '예: ○○렉카 · 대표 홍길동 · 사업자등록번호 000-00-00000 · 연락처 010-0000-0000 · 주소: ○○시 ○○구 ○○로 00';
+    var exLs = cvWrap(x, exTxt, rw - 4);
+    if (!dry) {
+      x.fillStyle = '#94a3b8'; x.font = '700 ' + exF + 'px ' + FT;
+      exLs.forEach(function (ln, j) { x.fillText(ln, P + lw + gap, y + bh1 + exF + j * Math.round(exF * 1.25)); });
+    }
+    y += bh1 + exLs.length * Math.round(exF * 1.25) + 8;
+
+    /* ── 박스 2: 견인차 ── */
+    var tF = Math.round(valF * 0.88);
+    x.font = '800 ' + tF + 'px ' + FT;
+    var tw = avail - vw - 12;
+    var trows = [
+      '○ 차량번호 : ' + (opt.truck || '') + '     ○ 작업자(운송종사자)명 : ' + (opt.worker || ''),
+      '○ 견인지 : ' + (opt.towFrom || '') + '     ○ 경유지 : ' + (opt.via || '') + '     ○ 도착지 : ' + (opt.towTo || ''),
+      '○ 견인시작일시 : ' + (opt.towStart || '') + '     ○ 견인도착일시 : ' + (opt.towEnd || '')
+    ];
+    var tlines = trows.map(function (t) { x.font = '800 ' + tF + 'px ' + FT; return cvWrap(x, t, tw); });
+    var tlh = Math.round(tF * 1.3);
+    var trhs = tlines.map(function (ls) { return Math.max(Math.round(valF * 1.5), ls.length * tlh + 8); });
+    var bh2 = trhs.reduce(function (a, b) { return a + b; }, 0);
+    if (!dry) {
+      boxCell(P, y, avail, bh2);
+      x.strokeStyle = '#b7d4ec'; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(P + vw, y); x.lineTo(P + vw, y + bh2); x.stroke();
+      var ty2 = y;
+      trhs.forEach(function (rh, j) { if (j > 0) { x.beginPath(); x.moveTo(P, ty2); x.lineTo(P + avail, ty2); x.stroke(); } ty2 += rh; });
+      vLabel('견인차', P, y, vw, bh2);
+      ty2 = y;
+      x.fillStyle = '#27496b'; x.textBaseline = 'middle';
+      tlines.forEach(function (ls, j) {
+        x.font = '800 ' + tF + 'px ' + FT;
+        var ny = ty2 + trhs[j] / 2 - (ls.length - 1) * tlh / 2;
+        ls.forEach(function (ln, k) { x.fillText(ln, P + vw + 6, ny + k * tlh); });
+        ty2 += trhs[j];
+      });
+      x.textBaseline = 'alphabetic';
+    }
+    y += bh2 + 8;
+
+    /* ── 본 표: 구분 | 산출내역 | 금액 | 비고 ── */
+    var vcol = Math.round(valF * 1.55), cg = Math.round(f * 7.2), ca = Math.round(f * 4.1), cr = Math.round(f * 2.5);
+    var cd = avail - vcol - cg - ca - cr;
+    var nameF = Math.round(f * 0.56), detF = Math.round(f * 0.48);
+    var lhN = Math.round(nameF * 1.2), lhD = Math.round(detF * 1.22);
+    var hh = Math.round(valF * 1.4);
+    var subH = Math.round(valF * 1.34), grandH = Math.round(valF * 1.62);
+
+    /* 1차 측정: 각 행 높이 */
+    var groups = rd.rows.map(function (g) {
+      var items = g.items.map(function (it) {
+        x.font = '900 ' + nameF + 'px ' + FT;
+        var nl = [];
+        (it.nameLines || [it.name]).forEach(function (ln) { cvWrap(x, ln, cg - 8).forEach(function (w) { nl.push(w); }); });
+        x.font = '700 ' + detF + 'px ' + FT;
+        var dl = [];
+        String(it.detail || '').split('\n').forEach(function (ln) { if (ln !== '') cvWrap(x, ln, cd - 10).forEach(function (w) { dl.push(w); }); else dl.push(''); });
+        var rh = Math.max(Math.round(valF * 1.42), Math.max(nl.length * lhN, dl.length * lhD) + 8);
+        return { it: it, nl: nl, dl: dl, rh: rh };
+      });
+      var top = y;   /* placeholder — 실제 y 는 아래에서 계산 */
+      var gh = items.reduce(function (a, b) { return a + b.rh; }, 0) + subH;
+      return { g: g, items: items, gh: gh };
+    });
+
+    if (!dry) {
+      /* 헤더 행 */
+      x.fillStyle = '#0d4a7a'; x.fillRect(P, y, avail, hh);
+      x.fillStyle = '#e8f4ff'; x.fillRect(P, y, vcol, hh);
+      x.strokeStyle = '#0d4a7a'; x.lineWidth = 1; x.strokeRect(P, y, avail, hh);
+      x.strokeStyle = '#a9cbe8'; x.strokeRect(P, y, vcol, hh);
+      x.fillStyle = '#ffffff'; x.font = '900 ' + Math.round(valF * 0.86) + 'px ' + FT; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('구분', P + vcol + cg / 2, y + hh / 2);
+      x.fillText('산출내역', P + vcol + cg + cd / 2, y + hh / 2);
+      x.fillText('금액', P + vcol + cg + cd + ca / 2, y + hh / 2);
+      x.fillText('비고', P + vcol + cg + cd + ca + cr / 2, y + hh / 2);
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    }
+    y += hh;
+
+    groups.forEach(function (gr, gi) {
+      var topY = y;
+      gr.items.forEach(function (row, ri) {
+        var it = row.it, rh = row.rh;
+        if (!dry) {
+          x.fillStyle = ri % 2 ? '#fbfdff' : '#ffffff'; x.fillRect(P + vcol, y, avail - vcol, rh);
+          x.strokeStyle = '#c7def5'; x.lineWidth = 1; x.strokeRect(P + vcol, y, cg, rh); x.strokeRect(P + vcol + cg, y, cd, rh);
+          x.strokeRect(P + vcol + cg + cd, y, ca, rh); x.strokeRect(P + vcol + cg + cd + ca, y, cr, rh);
+          /* 구분(이름) */
+          x.fillStyle = '#10233f'; x.font = '900 ' + nameF + 'px ' + FT; x.textBaseline = 'middle';
+          var ny = y + rh / 2 - (row.nl.length - 1) * lhN / 2;
+          row.nl.forEach(function (ln, k) { x.fillText(ln, P + vcol + 4, ny + k * lhN); });
+          /* 산출내역 */
+          x.fillStyle = '#33506b'; x.font = '700 ' + detF + 'px ' + FT;
+          var dy = y + rh / 2 - (row.dl.length - 1) * lhD / 2;
+          row.dl.forEach(function (ln, k) { x.fillText(ln, P + vcol + cg + 5, dy + k * lhD); });
+          /* 금액 */
+          x.fillStyle = it.amount ? '#0b2d4d' : '#b6c4d4'; x.font = '900 ' + Math.round(valF * 0.9) + 'px ' + FT; x.textAlign = 'right';
+          x.fillText(it.amount ? cvMoney(it.amount) + '원' : '', P + vcol + cg + cd + ca - 4, y + rh / 2);
+          /* 비고 */
+          x.fillStyle = '#64748b'; x.font = '800 ' + Math.round(valF * 0.62) + 'px ' + FT; x.textAlign = 'center';
+          var nt = String(it.note || '').split(' ');
+          if (nt.join('').length > 5) { x.fillText(nt.slice(0, 2).join(' '), P + vcol + cg + cd + ca + cr / 2, y + rh / 2 - valF * 0.34); x.fillText(nt.slice(2).join(' '), P + vcol + cg + cd + ca + cr / 2, y + rh / 2 + valF * 0.34); }
+          else if (it.note) x.fillText(it.note, P + vcol + cg + cd + ca + cr / 2, y + rh / 2);
+          x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+        }
+        y += rh;
+      });
+      /* 소계 행 (구분+산출내역 병합) */
       if (!dry) {
-        x.fillStyle = '#f5faff'; x.fillRect(P + colG, y, colN + colA, subH); x.strokeStyle = '#d7e6f7'; x.strokeRect(P + colG, y, colN + colA, subH);
-        x.fillStyle = '#0b3f6e'; x.font = '900 ' + Math.round(f * 0.76) + 'px ' + FT; x.fillText(g.sub.label, P + colG + 12, y + subH * 0.7);
-        x.textAlign = 'right'; x.fillText(cvMoney(g.sub.amount) + '원', W - P - 10, y + subH * 0.7); x.textAlign = 'left';
+        x.fillStyle = '#eef7ff'; x.fillRect(P + vcol, y, cg + cd + ca + cr, subH);
+        x.strokeStyle = '#c7def5'; x.lineWidth = 1; x.strokeRect(P + vcol, y, cg + cd, subH); x.strokeRect(P + vcol + cg + cd, y, ca, subH); x.strokeRect(P + vcol + cg + cd + ca, y, cr, subH);
+        x.fillStyle = '#0b3f6e'; x.font = '900 ' + Math.round(valF * 0.86) + 'px ' + FT; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(gr.g.sub.label, P + vcol + (cg + cd) / 2, y + subH / 2);
+        x.textAlign = 'right'; x.fillText(cvMoney(gr.g.sub.amount) + '원', P + vcol + cg + cd + ca - 4, y + subH / 2);
+        x.textAlign = 'left'; x.textBaseline = 'alphabetic';
       }
-      y += subH; grpH += subH;
+      y += subH;
+      /* 구분 병합 셀(할증적용 / 할증미적용) */
       if (!dry) {
-        /* 구분 병합 셀 */
-        x.fillStyle = '#eff6ff'; x.fillRect(P, topY, colG, grpH); x.strokeStyle = '#c7def5'; x.lineWidth = 1.2; x.strokeRect(P, topY, colG, grpH);
-        x.fillStyle = '#0b3f6e'; x.font = '900 ' + Math.round(f * 0.62) + 'px ' + FT;
-        var gl = cvWrap(x, g.group, colG - 8);
-        var gLH = f * 0.96, gy0 = topY + grpH / 2 - (gl.length - 1) * gLH / 2 + f * 0.24;
-        x.textAlign = 'center'; gl.forEach(function (ln, j) { x.fillText(ln, P + colG / 2, gy0 + j * gLH); }); x.textAlign = 'left';
-        /* 왼쪽 색 띠 */
-        x.fillStyle = gi === 0 ? '#2563eb' : '#f97316'; x.fillRect(P, topY, 5, grpH);
+        x.fillStyle = '#e8f4ff'; x.fillRect(P, topY, vcol, gr.gh);
+        x.strokeStyle = '#a9cbe8'; x.lineWidth = 1; x.strokeRect(P, topY, vcol, gr.gh);
+        x.fillStyle = gi === 0 ? '#2563eb' : '#f97316'; x.fillRect(P, topY, 4, gr.gh);
+        vLabel(gr.g.group, P, topY, vcol, gr.gh);
       }
     });
-    /* 청구 합계 */
-    var grH = Math.round(f * 1.5);
+
+    /* 청구 합계 (소계 ①+②) */
     if (!dry) {
-      x.fillStyle = '#e8f4ff'; x.fillRect(P, y, W - P * 2, grH); x.strokeStyle = '#b9d6ef'; x.lineWidth = 1.4; x.strokeRect(P, y, W - P * 2, grH);
-      x.fillStyle = '#0b3f6e'; x.font = '900 ' + Math.round(f * 0.8) + 'px ' + FT; x.fillText('청구 합계 (소계 ①+②)', P + 12, y + grH * 0.64);
-      x.fillStyle = '#1d4ed8'; x.font = '900 ' + Math.round(f * 1.08) + 'px ' + FT; x.textAlign = 'right'; x.fillText(cvMoney(rd.total) + '원', W - P - 12, y + grH * 0.68); x.textAlign = 'left';
+      x.fillStyle = '#e8f4ff'; x.fillRect(P, y, avail, grandH);
+      x.strokeStyle = '#a9cbe8'; x.lineWidth = 1.2; x.strokeRect(P, y, avail, grandH);
+      x.beginPath(); x.moveTo(P + vcol + cg + cd, y); x.lineTo(P + vcol + cg + cd, y + grandH); x.stroke();
+      x.beginPath(); x.moveTo(P + vcol + cg + cd + ca, y); x.lineTo(P + vcol + cg + cd + ca, y + grandH); x.stroke();
+      x.fillStyle = '#0b3f6e'; x.font = '900 ' + Math.round(valF * 0.9) + 'px ' + FT; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('청구 합계 (소계 ①+②)', P + (vcol + cg + cd) / 2, y + grandH / 2);
+      x.fillStyle = '#1d4ed8'; x.font = '900 ' + Math.round(valF * 1.18) + 'px ' + FT; x.textAlign = 'right';
+      x.fillText(cvMoney(rd.total) + '원', P + vcol + cg + cd + ca - 4, y + grandH / 2);
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     }
-    y += grH + 8;
+    y += grandH + 8;
+
     /* 특이사항 */
-    var memo = att.attach ? (String(ds.note || '').trim() || '없음') : (String(ds.note || '').trim() || '없음');
-    var noteF = f * 0.72;
-    x.font = '700 ' + Math.round(noteF) + 'px ' + FT;
+    var memo = String(ds.note || '').trim() || '없음';
+    var noteF = Math.round(f * 0.64);
+    x.font = '700 ' + noteF + 'px ' + FT;
     var mLs = cvWrap(x, memo, W - P * 2 - 24);
     if (att.attach) { mLs = mLs.slice(0, 2); if (String(ds.note || '').trim().length > 30) mLs.push('… (세부 특이사항은 [별첨] 2장 참조)'); }
     var refLs = att.attach ? cvWrap(x, '📎 추가·특이사항 ' + att.lines + '줄' + (att.receipts ? ' · 영수증 ' + att.receipts + '장' : '') + ' — 세부 내역과 영수증은 [별첨] 2장을 참조하세요.', W - P * 2 - 24) : [];
-    var noteTop = f * 1.85;
-    var noteH = Math.round(f * 1.35) + mLs.length * noteF * 1.24 + 7 + (refLs.length ? refLs.length * f * 0.74 + 4 : 0);
+    var noteTop = Math.round(noteF * 1.9);
+    var noteH = Math.round(noteF * 1.45) + mLs.length * Math.round(noteF * 1.26) + 8 + (refLs.length ? refLs.length * Math.round(noteF * 1.05) + 4 : 0);
     if (!dry) {
       cvRR(x, P, y, W - P * 2, noteH, 8); x.fillStyle = '#f8fbff'; x.fill(); x.strokeStyle = '#dbeafe'; x.lineWidth = 1.2; x.stroke();
-      x.fillStyle = '#0d4c74'; x.font = '900 ' + Math.round(f * 0.64) + 'px ' + FT; x.fillText('특이사항', P + 12, y + f * 0.95);
-      x.fillStyle = '#1f2937'; x.font = '700 ' + Math.round(noteF) + 'px ' + FT;
-      mLs.forEach(function (ln, i) { x.fillText(ln, P + 12, y + noteTop + i * noteF * 1.24); });
+      x.fillStyle = '#0d4c74'; x.font = '900 ' + Math.round(noteF * 0.94) + 'px ' + FT; x.fillText('특이사항', P + 12, y + Math.round(noteF * 1.15));
+      x.fillStyle = '#1f2937'; x.font = '700 ' + noteF + 'px ' + FT;
+      mLs.forEach(function (ln, i) { x.fillText(ln, P + 12, y + noteTop + i * Math.round(noteF * 1.26)); });
       if (refLs.length) {
-        x.fillStyle = '#b45309'; x.font = '900 ' + Math.round(f * 0.68) + 'px ' + FT;
-        var ry = y + noteTop + mLs.length * noteF * 1.24 + f * 0.2;
-        refLs.forEach(function (ln, i) { x.fillText(ln, P + 12, ry + i * f * 0.74); });
+        x.fillStyle = '#b45309'; x.font = '900 ' + Math.round(noteF * 0.94) + 'px ' + FT;
+        var ry = y + noteTop + mLs.length * Math.round(noteF * 1.26) + Math.round(noteF * 0.2);
+        refLs.forEach(function (ln, i) { x.fillText(ln, P + 12, ry + i * Math.round(noteF * 1.05)); });
       }
     }
     y += noteH + 8;
@@ -8508,7 +8784,7 @@
     var paperCss = (dsEls && dsEls.invPaper && dsEls.invPaper.clientWidth) || 356;
     var k = 900 / Math.max(300, Math.min(520, paperCss));
     var rd = dsInvoiceRows(c, att);
-    var opt = { logo: dsLogoImg, car: ds.carNo, carType: ds.carType, kmText: dsKmText(c), truck: dsVal('cn-truck') || ds.truck, rowsData: rd, dryCtx: x };
+    var opt = dsInvOpt(c); opt.rowsData = rd; opt.dryCtx = x;
     return { endY: cvInvoiceDraw(null, 900, 34, f, c, att, opt), baseF: Math.round(12.2 * k), minF: Math.round(10.5 * k), H: 1273 };
   }
   function dsInvoiceCanvasPage1(c, att) {
@@ -8520,7 +8796,7 @@
     var k = W / Math.max(300, Math.min(520, paperCss));
     var baseF = Math.round(12.2 * k), minF = Math.round(10.5 * k);
     var rd = dsInvoiceRows(c, att);
-    var opt = { logo: dsLogoImg, car: ds.carNo, carType: ds.carType, kmText: dsKmText(c), truck: dsVal('cn-truck') || ds.truck, rowsData: rd };
+    var opt = dsInvOpt(c); opt.rowsData = rd;
     var useF = minF, fits = false;
     var ftLines = ['※ 계산방법 : (톤급별·거리대별 견인운임 + 안전조치 + 하체작업비) + 할증 계산 · 국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준', DS_LAW_FEE];
     for (var f = baseF; f >= minF; f -= 1) {
@@ -8820,6 +9096,9 @@
       if ((b = t.closest('[data-dstoggle]'))) { dsToggleItem(b.getAttribute('data-dstoggle')); return; }
       if ((b = t.closest('[data-dsqty]'))) { var q = String(b.getAttribute('data-dsqty')).split(':'); dsQtyStep(q[0], Number(q[1]) || 1); return; }
       if ((b = t.closest('[data-dssur]'))) { dsToggleSur(b.getAttribute('data-dssur')); return; }
+      if (t.closest('[data-dssafetyflame]')) { ds.safetyFlame = !ds.safetyFlame; if (ds.safetyFlame) ds.safetyOn = true; dsClick('tok'); dsSync(); return; }
+      if ((b = t.closest('[data-dscstate]'))) { var cst = b.getAttribute('data-dscstate'); ds.craneState = (ds.craneState === cst ? '' : cst); dsClick('tok'); dsSync(); return; }
+      if ((b = t.closest('[data-dsdtype]'))) { var dty = b.getAttribute('data-dsdtype'); ds.dollyType = (ds.dollyType === dty ? '' : dty); dsClick('tok'); dsSync(); return; }
       if ((b = t.closest('[data-dsxadd]'))) { var cat = b.getAttribute('data-dsxadd'); dsAddExtra(cat, '', 0); return; }
       if ((b = t.closest('[data-dsxdel]'))) { dsDelExtra(b.getAttribute('data-dsxdel')); return; }
       if ((b = t.closest('[data-dsxrcpt]'))) { var fi = wrap.querySelector('input[data-dsxfile="' + b.getAttribute('data-dsxrcpt') + '"]'); if (fi) { dsClick('tok'); fi.click(); } return; }
@@ -9897,7 +10176,10 @@
     volAllowedView: volAllowedView, VOL_AUTO_HIDE_MS: VOL_AUTO_HIDE_MS, dragMaxFrac: dragMaxFrac, mapTileHtml: mapTileHtml,
     DS_LAW_FEE: DS_LAW_FEE, DS_LAW_CONSENT: DS_LAW_CONSENT, DS_BIZ_EG_LINE: DS_BIZ_EG_LINE, DS_BIZ_EG_ADDR: DS_BIZ_EG_ADDR, QD_BIZ: QD_BIZ,
     QD_CONSENT_TEXT: QD_CONSENT_TEXT, QD_CONSENT_NOTE: QD_CONSENT_NOTE,
-    dsOverWarnInfo: dsOverWarnInfo, dsUpdateOverWarn: dsUpdateOverWarn, dsWarnVoice: dsWarnVoice
+    dsOverWarnInfo: dsOverWarnInfo, dsUpdateOverWarn: dsUpdateOverWarn, dsWarnVoice: dsWarnVoice,
+    /* v807d — 공식 11쪽 표준계산서 · 안전조치비 · 고장 부위 카메라 버튼 */
+    dsInvWeight: dsInvWeight, dsInvExtrasDetail: dsInvExtrasDetail, dsInvOpt: dsInvOpt,
+    matchFaultReply: matchFaultReply, openFaultCam: openFaultCam, FAULT_CAM_SAFETY: FAULT_CAM_SAFETY, FAULT_CAM_GUIDE: FAULT_CAM_GUIDE
   };
 
   init();

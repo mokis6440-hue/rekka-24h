@@ -10,9 +10,9 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
-<link rel="stylesheet" href="assets/talk-mode.css?v=807c">
+<link rel="stylesheet" href="assets/talk-mode.css?v=807d">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807c">
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807d">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -220,6 +220,38 @@
             <!-- ③ 오른쪽: 컬러 표준요금 계산서 + 스마트 자동 별첨 -->
             <div class="ds-slide ds-slide-invoice" data-dsslide="2">
               <div class="ds-scroll" id="dsInvoiceScroll">
+                <!-- v807d — 공식 11쪽 표준계산서 추가 입력칸(접기 패널 · 비우면 기본값/구난 정보 자동) -->
+                <details class="ds-iadd" id="dsInvAdd">
+                  <summary>📝 계산서 추가 입력 — 보험사·접수번호·견인차·작업내역</summary>
+                  <div class="ds-iadd-grid">
+                    <label class="ds-if"><span>보험사</span><input id="dsInsCo" data-dssync="insCo" type="text" autocomplete="off" placeholder="예: ○○손해보험"></label>
+                    <label class="ds-if"><span>접수 번호</span><input id="dsInsNo" data-dssync="insNo" type="text" autocomplete="off" placeholder="접수·사고 번호"></label>
+                    <label class="ds-if"><span>견인일자</span><input id="dsTowDate" data-dssync="towDate" type="text" autocomplete="off" placeholder="비우면 구난 일시"></label>
+                    <label class="ds-if"><span>연락처</span><input id="dsOwnerTel" data-dssync="ownerTel" type="text" inputmode="tel" autocomplete="off" placeholder="예: 010-0000-0000"></label>
+                    <label class="ds-if"><span>작업자(운송종사자)명</span><input id="dsWorker" data-dssync="worker" type="text" autocomplete="off" placeholder="작업자 성명"></label>
+                    <label class="ds-if"><span>견인지</span><input id="dsTowFrom" data-dssync="towFrom" type="text" autocomplete="off" placeholder="비우면 사고 장소"></label>
+                    <label class="ds-if"><span>경유지</span><input id="dsVia" data-dssync="via" type="text" autocomplete="off" placeholder="경유지"></label>
+                    <label class="ds-if"><span>도착지</span><input id="dsTowTo" data-dssync="towTo" type="text" autocomplete="off" placeholder="도착지(공업사 등)"></label>
+                    <label class="ds-if"><span>견인시작일시</span><input id="dsTowStart" data-dssync="towStart" type="text" autocomplete="off" placeholder="예: 2026-12-19 10:30"></label>
+                    <label class="ds-if"><span>견인도착일시</span><input id="dsTowEnd" data-dssync="towEnd" type="text" autocomplete="off" placeholder="예: 2026-12-19 11:10"></label>
+                    <label class="ds-if"><span>차량중량(공차) t</span><input id="dsWeight" data-dssync="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="비우면 차종의 톤수"></label>
+                    <label class="ds-if"><span>하체작업 내용</span><input id="dsBodyMemo" data-dssync="bodyMemo" type="text" autocomplete="off" placeholder="예: 하체작업(고정핀 탈착)"></label>
+                    <label class="ds-if"><span>안전조치 내용</span><input id="dsSafetyMemo" data-dssync="safetyMemo" type="text" autocomplete="off" placeholder="예: 불꽃신호기"></label>
+                    <label class="ds-if"><span>윈치 작업내용</span><input id="dsWinchMemo" data-dssync="winchMemo" type="text" autocomplete="off" placeholder="예: 윈치 견인"></label>
+                    <label class="ds-if"><span>입고일시</span><input id="dsStoreIn" data-dssync="storeIn" type="text" autocomplete="off" placeholder="비우면 구난 일시"></label>
+                  </div>
+                  <div class="ds-iadd-chips">
+                    <span class="ds-iflb">구난상태</span>
+                    <button type="button" class="ds-ichip" data-dscstate="전복">전복</button>
+                    <button type="button" class="ds-ichip" data-dscstate="전도">전도</button>
+                    <button type="button" class="ds-ichip" data-dscstate="추락">추락</button>
+                    <span class="ds-iflb">돌리 적용기준</span>
+                    <button type="button" class="ds-ichip" data-dsdtype="4륜">4륜</button>
+                    <button type="button" class="ds-ichip" data-dsdtype="전륜">전륜</button>
+                    <button type="button" class="ds-ichip" data-dsdtype="후륜">후륜</button>
+                    <button type="button" class="ds-ichip" data-dsdtype="전자브레이크">전자브레이크</button>
+                  </div>
+                </details>
                 <div class="ds-attachbar" id="dsAttachBar" hidden></div>
                 <div class="ds-paper ds-invoice" id="dsInvoicePaper"></div>
               </div>
@@ -521,6 +553,8 @@
       </button>
     </div>
 
+    <!-- v807d — 고장 부위 비춰 보기 안내 한 줄 (버튼으로 열 때만 표시) -->
+    <div class="ct-cam-guide" id="ctCamGuide" hidden><b aria-hidden="true">📷</b><span id="ctCamGuideTx"></span></div>
     <!-- 하단 반투명 한 줄: 사진 찍기(셔터 파동) · 말로(파장) · 작게 보기 -->
     <div class="ct-cam-bot" id="ctCamBot">
       <button type="button" class="ct-shutter" id="ctCamShutter" aria-label="사진 찍기">
@@ -575,7 +609,7 @@
 </div>
 
 <script src="assets/hls.min.js?v=557"></script>
-<script src="assets/talk-mode.js?v=807c"></script>
-<script src="assets/rk-talk-cam-v803.js?v=807c"></script>
+<script src="assets/talk-mode.js?v=807d"></script>
+<script src="assets/rk-talk-cam-v803.js?v=807d"></script>
 </body>
 </html>
