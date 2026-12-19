@@ -476,13 +476,13 @@
 
     if (a === 'talk') {
       /* 레키 톡방 — 위 화면(레키·CCTV) 보며 톡·마이크로 바로 시키는 전용 화면 */
-      setTimeout(function () { try { location.href = './talk.html?v=802s2'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=802s3'; } catch (eT) {} }, 50);
       return;
     }
 
     if (a === 'voice') {
       /* v801r — «말로 바로 물어보기»: 예전 1:1 실시간 통화방 대신 톡방 직통 + auto=1(연속 대화·마이크 자동 시작) */
-      setTimeout(function () { try { location.href = './talk.html?v=802s2&auto=1'; } catch (eT) {} }, 50);
+      setTimeout(function () { try { location.href = './talk.html?v=802s3&auto=1'; } catch (eT) {} }, 50);
       return;
     }
 

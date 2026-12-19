@@ -51,7 +51,7 @@ html.rk-cf-lock #rk-cf-splash { display: flex !important; visibility: visible !i
 <!-- ══ v801z — 🎬 첫 화면 TV CF 시네마틱 슬로건 인트로 (1.4초) → talk.html 직통 ══
      · 고객이 index.html(또는 PWA 아이콘)을 그날 처음 열면 기존 3버튼 대문(#rk800-gate) 대신
        TV 광고 오프닝 느낌의 스플래시를 즉시(head 인라인) 띄우고 — 실제 레키 가족 주행 영상(3초 경량 클립 assets/rekki-cf-intro)
-       + 공식 슬로건 — 약 1.8초 뒤 ./talk.html?v=802s2 로 부드럽게 전환한다.
+       + 공식 슬로건 — 약 1.8초 뒤 ./talk.html?v=802s3 로 부드럽게 전환한다.
      · 오늘 방문 기록(localStorage rk_cf_seen_date_v1 = YYYY-MM-DD)이 이미 오늘이면(같은 날 2회차부터) 대기 없이 바로 talk.html 로 통과.
      · ?cf=1 · ?splash=1 을 붙이면 오늘 이미 봤어도 오프닝을 다시 재생한다(리플레이 링크).
      · FOUC 0: html.rk-cf-lock 으로 body 의 옛 DOM·영상·구형 대문을 display:none 잠그고,
@@ -248,7 +248,7 @@ html #rk-cf-splash {
     return;
   }
   try { if (window.performance && performance.mark) performance.mark('rkcf-head'); } catch (eM) {}
-  var TALK_URL = './talk.html?v=802s2';
+  var TALK_URL = './talk.html?v=802s3';
   /* v801z — 오늘 첫 방문(1회차)만 1.4초 TV CF 오프닝을 보여 주고, 같은 날 2회차부터는 대기 없이 곧바로 talk.html 로 통과.
      하루가 지나면(날짜가 바뀌면) 그날 첫 방문에 다시 한 번 보여 준다. */
   var _today = '';
@@ -1213,7 +1213,7 @@ html #rk-cf-splash {
 <noscript><style>body.booting #rk-boot-veil { display: none !important; } html.rk-firstpaint .page { visibility: visible !important; }</style></noscript>
 <!-- v768 — 뒤로가기 안전망(창 역순 닫기·대문 확인). 다른 스크립트보다 먼저 popstate 를 받도록 맨 앞에 둔다 -->
 <script src="assets/rk-back-v768.js?v=790j"></script>
-<script src="assets/rk-v800u.js?v=802s2"></script>
+<script src="assets/rk-v800u.js?v=802s3"></script>
 <link rel="stylesheet" href="assets/rkb-eager.css?v=774"><script src="assets/rkb-eager.js?v=794a" defer></script>
 <!-- v655 (사장님 실기기 지적 정리) — 겹침·레키 상담방·세금계산서 서식표·손글씨·입장 연출 -->
 <link rel="stylesheet" href="assets/rk-clean-v655.css?v=674">
