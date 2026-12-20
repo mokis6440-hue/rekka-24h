@@ -559,7 +559,8 @@ def main():
               and (not rc1['on']) and rc1['tx'] == '녹화' and rc1['dotBg'] == 'rgb(22, 163, 74)', (rc0, rc1))
 
         # 에러 문구 1장만
-        pg.evaluate("""() => { const st = document.querySelector('#cctv-stage');
+        pg.evaluate("""() => { const v = document.querySelector('#cctv-stage video, #cctv-pane1 video'); try { if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (e0) {}
+          const st = document.querySelector('#cctv-stage');
           st.insertAdjacentHTML('beforeend', '<div class="cctv-pane1-fallback"><div class="rk813-fb-box"><p>이 창의 실시간 영상이 지금은 어렵습니다.</p><button type="button" class="rk813-fb-again">↻ 다시 찾기</button></div></div>');
           st.insertAdjacentHTML('beforeend', '<div class="cctv-pane1-fallback"><div class="rk813-fb-box"><p>중복 안내문</p></div></div>');
           try { window.rkCctvState('1번 창 영상이 응답하지 않아 대표 화면으로 보여 드립니다 — [다시 찾기]를 눌러 주세요.'); } catch (e) {}
