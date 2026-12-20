@@ -480,3 +480,124 @@
   .rkkf-mem.rkl796-cheer .rkl796-toy { animation: none !important; }
   .rkk-lyr796 .rkl796-vid.glow { animation: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v813 (2026-12-20 steering) — 레키 노래방 실폰 캡처 3건 + 홍보영상 영역 밝은 톤
+   ① 「레키 노래방」 중복 제목 정리(상단 1곳) · 무대 글자 띠를 사진 하단 얇은 반투명 띠로
+   ② 노래방 모드에서는 홍보영상·사고제보·댓글 영역(#rkyo-body) 숨김 — 노래방만 깔끔하게
+   ③ 홍보영상·댓글 영역: 시커먼 남색 → 밝고 산뜻한 연하늘·화이트 유리 카드 + 넉넉한 여백
+   ④ «홈페이지에서 크게 보기» 링크 진한 파랑(#1d4ed8) 가독성 보정
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ① 무대 위 가운데 큰 흐린 박스 → 사진 하단 얇은 어두운 반투명 띠(레키 패밀리 얼굴 가림 0 · 글씨 선명) */
+#rkyo #rkk-stage .rkk-st-mid{
+  position:absolute !important; left:6px; right:6px; bottom:6px; top:auto !important; z-index:5 !important;
+  max-width:100% !important; width:auto !important; min-height:0 !important;
+  display:flex !important; flex-direction:column; align-items:flex-start !important; justify-content:center; gap:1px !important; text-align:left !important;
+  padding:6px 11px 7px !important; border-radius:11px !important;
+  background:rgba(6,14,28,.62) !important; border:1px solid rgba(255,255,255,.16) !important;
+  box-shadow:0 2px 10px rgba(0,0,0,.32) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; pointer-events:none;
+}
+#rkyo #rkk-stage .rkk-st-mid .rkk-st-badge,
+#rkyo #rkk-stage .rkk-st-mid .rkkf-marquee{ display:none !important; }
+#rkyo #rkk-stage .rkk-st-mid .rkk-st-ttl{
+  font-size:calc(13px * var(--rk-cctv-k, 1)) !important; line-height:1.25 !important; letter-spacing:-.35px;
+  color:#ffffff !important; text-shadow:0 1px 3px rgba(0,0,0,.6) !important;
+}
+#rkyo #rkk-stage .rkk-st-mid .rkk-st-sub{
+  font-size:calc(10px * var(--rk-cctv-k, 1)) !important; line-height:1.3 !important; letter-spacing:-.15px;
+  color:#fde68a !important; text-shadow:0 1px 2px rgba(0,0,0,.6) !important;
+}
+#rkyo #rkk-stage .rkk-st-eq{ bottom:auto !important; top:5px !important; height:12px !important; opacity:.7; }
+#rkyo #rkk-stage .rkk-st-eq i{ width:2.5px !important; height:10px !important; }
+#rkyo.rkl796-on #rkk-stage .rkk-st-mid{ opacity:0 !important; }
+/* 가사 무대 모드가 아닐 때 무대 안 글자가 없어도 패밀리 얼굴이 온전히 보이게 약간 아래로 */
+#rkyo #rkk-stage .rkkf-fam .rkkf-mem.son,
+#rkyo #rkk-stage .rkkf-fam .rkkf-mem.daughter{ bottom:2% !important; }
+
+/* ② 노래방 모드에서는 홍보영상·사고제보·댓글(#rkyo-body) · 유튜브 검색·탭 숨김 */
+#rkyo.rkk-on #rkyo-body,
+#rkyo.rkk-on .rkyo-search,
+#rkyo.rkk-on .rkyo-tabs{ display:none !important; }
+#rkyo.rkk-on .rkyo-now{ background:#f2faff !important; border-bottom:1px solid #d6ecfb !important; color:#0b3a5c !important; }
+#rkyo.rkk-on .rkyo-now span{ color:#0b3a5c !important; }
+#rkyo.rkk-on .rkyo-now i{ background:#0ea5e9 !important; box-shadow:0 0 6px rgba(14,165,233,.65) !important; }
+#rkyo.rkk-on .rkyo-hd, #rkyo.rkk-on .rkyo-ctl{ background:#f7fcff !important; border-bottom-color:#d6ecfb !important; }
+#rkyo.rkk-on .rkyo-hd button{ color:#075985 !important; }
+/* 레키 노래방 검색·곡 선택 영역이 한눈에 더 잘 보이게(세로 여백 절약) */
+#rkyo.rkk-on #rkk-bar{ padding-bottom:10px !important; }
+#rkyo.rkk-on #rkk-quick{ margin-top:4px !important; }
+#rkyo.rkk-on .rkk-warn{ margin-top:4px !important; }
+
+/* ③ 홍보영상·댓글 영역 — 밝고 산뜻한 연하늘·화이트 유리 카드 + 넉넉한 여백 */
+#rkyo .rkyo-body{
+  background:linear-gradient(180deg,#f7fcff 0%, #eef8ff 100%) !important;
+  padding:12px 12px calc(20px + env(safe-area-inset-bottom)) !important;
+}
+#rkyo .rkyo-hint{ color:#0b4a6f !important; font-size:11px !important; line-height:1.55 !important; margin:0 0 10px !important; }
+#rkyo .rkyo-hint a{ color:#1d4ed8 !important; font-weight:900 !important; text-decoration:underline; text-underline-offset:2px; }
+#rkyo .rkyo-rx{ gap:8px !important; margin:0 0 12px !important; }
+#rkyo .rkyo-rx button{
+  background:#ffffff !important; color:#0b3a5c !important; border:1px solid #dbe7f1 !important; border-radius:14px !important;
+  padding:12px 8px !important; box-shadow:0 2px 8px rgba(26,105,170,.08) !important; font-size:11.5px !important;
+}
+#rkyo .rkyo-rx button svg{ color:#0284c7 !important; }
+#rkyo .rkyo-rx button b{ color:#0369a1 !important; font-size:11px !important; }
+#rkyo .rkyo-rx button.on{ background:#e0f2fe !important; border-color:#38bdf8 !important; box-shadow:0 0 0 1px rgba(56,189,248,.4) inset, 0 3px 10px rgba(56,189,248,.22) !important; }
+#rkyo .rkyo-report{
+  background:linear-gradient(135deg,#fb7185,#e11d48) !important; color:#fff !important; border-radius:14px !important;
+  padding:14px !important; margin-bottom:4px !important; box-shadow:0 6px 16px rgba(225,29,72,.24) !important;
+}
+#rkyo .rkyo-sec{ color:#075985 !important; font-size:12px !important; margin:16px 0 8px !important; gap:6px !important; }
+#rkyo .rkyo-sec b{ color:#0369a1 !important; background:#e0f2fe !important; border-radius:999px !important; padding:1px 8px !important; }
+#rkyo .rkyo-cm-list{ gap:8px !important; max-height:none !important; }
+#rkyo .rkyo-cm-i{
+  background:#ffffff !important; border:1px solid #dbe7f1 !important; border-radius:14px !important;
+  padding:11px 13px !important; gap:3px !important; box-shadow:0 2px 7px rgba(26,105,170,.06) !important;
+}
+#rkyo .rkyo-cm-i b{ color:#0369a1 !important; font-size:11px !important; }
+#rkyo .rkyo-cm-i span{ color:#0f2a44 !important; font-size:12.5px !important; line-height:1.5 !important; }
+#rkyo .rkyo-cm-i em{ color:#7b93a8 !important; font-size:9px !important; }
+#rkyo .rkyo-cm-empty{ color:#6488a6 !important; }
+#rkyo .rkyo-cm-in{ gap:6px !important; margin:0 0 8px !important; }
+#rkyo .rkyo-cm-in input{ background:#ffffff !important; color:#0f2a44 !important; border:1.5px solid #cbd9e4 !important; padding:10px 12px !important; }
+#rkyo .rkyo-cm-in input:focus{ border-color:#38bdf8 !important; box-shadow:0 0 0 3px rgba(56,189,248,.16) !important; outline:none; }
+#rkyo .rkyo-cm-in button.mic{ background:#eff6ff !important; color:#1d4ed8 !important; border:1px solid #bfdbfe !important; }
+#rkyo .rkyo-cm-in button.send{ background:linear-gradient(180deg,#38bdf8,#0ea5e9) !important; color:#fff !important; }
+#rkyo .rkyo-cm-in button.mic.rec{ background:linear-gradient(180deg,#ef4444,#b91c1c) !important; color:#fff !important; }
+#rkyo .rkyo-cm-st{ color:#be123c !important; }
+#rkyo .rkyo-list{ gap:8px !important; }
+#rkyo .rkyo-card{
+  background:#ffffff !important; border:1px solid #dbe7f1 !important; color:#0f2a44 !important; border-radius:14px !important;
+  box-shadow:0 2px 8px rgba(26,105,170,.07) !important; overflow:hidden;
+}
+#rkyo .rkyo-card.on{ border-color:#38bdf8 !important; box-shadow:0 0 0 2px rgba(56,189,248,.25) !important; }
+#rkyo .rkyo-card b{ color:#0f2a44 !important; padding:6px 8px 2px !important; }
+#rkyo .rkyo-card em{ color:#0369a1 !important; padding:0 8px 6px !important; }
+#rkyo .rkyo-msg{ color:#075985 !important; }
+#rkyo.rkyo-kb .rkyo-cm-in{ background:#f7fcff !important; }
+
+/* ── v813 ② 유튜브(홍보영상) 모드 — 남색 머리줄·컨트롤·검색·탭도 맑은 하늘·화이트 톤으로 통일(노래방 모드와 한 결) ── */
+#rkyo.rkk-on{ background:linear-gradient(180deg,#f7fcff 0%,#eef8ff 100%) !important; }
+#rkyo:not(.rkk-on) .rkyo-hd,
+#rkyo:not(.rkk-on) .rkyo-ctl{ background:#f7fcff !important; border-bottom:1px solid #d6ecfb !important; }
+#rkyo:not(.rkk-on) .rkyo-hd button{ background:#ffffff !important; color:#075985 !important; border:1px solid #cfe6f7 !important; }
+#rkyo:not(.rkk-on) .rkyo-hd #rkyo-karaoke{ background:linear-gradient(180deg,#38bdf8,#0284c7) !important; color:#ffffff !important; border-color:#0284c7 !important; box-shadow:0 2px 8px rgba(2,132,199,.28) !important; }
+#rkyo:not(.rkk-on) .rkyo-ctl button{ background:#ffffff !important; color:#075985 !important; border:1px solid #cfe6f7 !important; box-shadow:0 1px 4px rgba(26,105,170,.06) !important; }
+#rkyo:not(.rkk-on) .rkyo-ctl button.on{ background:linear-gradient(180deg,#38bdf8,#0284c7) !important; border-color:#0284c7 !important; color:#ffffff !important; }
+#rkyo:not(.rkk-on) .rkyo-vol{ color:#0369a1 !important; }
+#rkyo:not(.rkk-on) .rkyo-search{ background:#f2faff !important; border-bottom:1px solid #d6ecfb !important; }
+#rkyo:not(.rkk-on) .rkyo-search input{ background:#ffffff !important; color:#0f2a44 !important; border:1.5px solid #cbd9e4 !important; }
+#rkyo:not(.rkk-on) .rkyo-search input::placeholder{ color:#7b93a8 !important; }
+#rkyo:not(.rkk-on) .rkyo-search button{ background:linear-gradient(180deg,#38bdf8,#0284c7) !important; color:#ffffff !important; }
+#rkyo:not(.rkk-on) .rkyo-tabs{ background:#f7fcff !important; border-bottom:1px solid #d6ecfb !important; }
+#rkyo:not(.rkk-on) .rkyo-tabs button{ background:#ffffff !important; color:#075985 !important; border:1px solid #cfe6f7 !important; }
+#rkyo:not(.rkk-on) .rkyo-tabs button.on{ background:#e0f2fe !important; color:#0369a1 !important; border-color:#38bdf8 !important; box-shadow:0 0 10px rgba(56,189,248,.3) !important; }
+#rkyo:not(.rkk-on) .rkyo-now{ background:#f2faff !important; border-bottom:1px solid #d6ecfb !important; color:#0b3a5c !important; }
+#rkyo:not(.rkk-on) .rkyo-now span{ color:#0b3a5c !important; }
+#rkyo:not(.rkk-on) .rkyo-now i{ background:#0ea5e9 !important; }
+#rkyo:not(.rkk-on) .rkyo-stage{ background:#06121f !important; }
+/* v813 — 노래방 모드 머리줄 버튼도 화이트 유리 알약(활성 [🎤 레키 노래방]은 핑크 강조 + 흰 글씨) */
+#rkyo.rkk-on .rkyo-hd button{ background:#ffffff !important; border:1px solid #cfe6f7 !important; color:#075985 !important; box-shadow:0 1px 4px rgba(26,105,170,.08) !important; }
+#rkyo.rkk-on .rkyo-hd #rkyo-karaoke{ background:linear-gradient(135deg,#ec4899,#db2777) !important; border-color:#db2777 !important; color:#ffffff !important; box-shadow:0 3px 10px rgba(219,39,119,.3) !important; }

@@ -34,7 +34,7 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="assets/talk-mode.css?v=812">
+<link rel="stylesheet" href="assets/talk-mode.css?v=813">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
 <link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807i">
 </head>
@@ -239,7 +239,18 @@
     <div class="tr-app-views" id="appViews">
 
       <!-- 홈 — v804: 고객용 메뉴 전부(🔒 관리자 제외) 입체 커버플로우 + ☆/★ 즐겨찾기 · 유리 폴더 5개는 아래 빨간 테두리 띠로 내려 자동 흐름 -->
-      <section class="tr-view is-on" data-view="home" aria-label="처음 화면">
+      <section class="tr-view is-on tr-view-home" data-view="home" aria-label="처음 화면">
+        <!-- v813 — 뷔페집 원터치 세트 4종(출동 · 서류 · 이동 · 휴식): 복잡한 16카드 대신 딱 4개 버튼을 맨 위에 크게 -->
+        <div class="tr-sets" id="homeSets" role="group" aria-label="원터치 세트 4종 — 출동 · 서류 · 이동 · 휴식">
+          <div class="tr-sets-hd"><b>오늘 뭐 하실까요?</b><span>한 번 톡 하면 세트로 바로 열려요</span></div>
+          <div class="tr-sets-grid">
+            <button type="button" class="tr-set s1" data-hset="dispatch" aria-label="🚨 출동 세트 — 바로출동 지도 · 주변 CCTV · 구난동의서"><i class="tr-set-ico" aria-hidden="true">🚨</i><b>출동</b><span>바로출동 지도 · 주변 CCTV · 구난동의서</span></button>
+            <button type="button" class="tr-set s2" data-hset="docs" aria-label="📄 서류 세트 — 동의서 · 요금표 · 계산서"><i class="tr-set-ico" aria-hidden="true">📄</i><b>서류</b><span>동의서 · 요금표 · 계산서</span></button>
+            <button type="button" class="tr-set s3" data-hset="move" aria-label="🛣️ 이동 세트 — 경로 지도 · 고속도로/국도 CCTV · 보험사·휴게소"><i class="tr-set-ico" aria-hidden="true">🛣️</i><b>이동</b><span>경로 지도 · 고속도로/국도 CCTV · 보험사·휴게소</span></button>
+            <button type="button" class="tr-set s4" data-hset="rest" aria-label="🎵 휴식 세트 — 유튜브 · 레키 숏폼 · 노래방"><i class="tr-set-ico" aria-hidden="true">🎵</i><b>휴식</b><span>유튜브 · 레키 숏폼 · 노래방</span></button>
+          </div>
+          <button type="button" class="tr-sets-more" id="homeSetsMore" aria-expanded="false" aria-controls="pfStage">전체 메뉴 16카드 더보기 ▾</button>
+        </div>
         <!-- v807f — 홈 포트폴리오 컴팩트 바(말림·고정 축소 시 scale 축소 금지): 가로 100% 은은한 스카이·오션 블루 바 -->
         <div class="tr-home-mini" id="homeMini" aria-label="홈 포트폴리오 컴팩트 바 — 톡 하면 입체 5장으로 복귀">
           <span class="hm-ico" id="hmIco" aria-hidden="true"><svg class="tr-ic"><use href="#i-camera"/></svg></span>
@@ -565,6 +576,7 @@
         <div class="tr-mm-head">
           <b>멀티 모니터</b>
           <span class="tr-mm-sub" id="mmSub">여러 화면을 한눈에 · 꾹 눌러 자리 바꾸기</span>
+          <button type="button" class="tr-mini-btn tr-mm-add" id="mmAddPane" aria-label="모니터 칸 추가 — 최대 6칸">＋ 분할</button>
           <button type="button" class="tr-mini-btn" id="mmHomeBtn" aria-label="멀티 모니터 닫고 홈으로">닫기</button>
         </div>
         <div class="tr-mm-grid" id="mmGrid" data-n="4"></div>
@@ -1004,10 +1016,11 @@
   </div>
 </div>
 
+<input type="file" id="rk-vcf-input" accept=".vcf,text/vcard,text/x-vcard,text/directory" hidden aria-label="연락처 파일 .vcf 불러오기">
 <script src="assets/hls.min.js?v=557"></script>
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
-<script src="assets/talk-mode.js?v=812"></script>
+<script src="assets/talk-mode.js?v=813"></script>
 <script src="assets/rk-talk-cam-v803.js?v=809"></script>
 </body>
 </html>

@@ -19,11 +19,14 @@
     var st = document.createElement('style');
     st.id = 'rk-cctv787-css';
     st.textContent = '.cctv-ringlab{display:none!important;}\n'
-      + '.cctv-pane1-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;'
-      + 'background:#04101f;color:#e2f3ff;font-size:11.5px;font-weight:800;text-align:center;padding:10px;line-height:1.5;z-index:2;}\n'
-      + '.cctv-pane1-fallback img{width:100%;height:100%;object-fit:cover;opacity:.55;}\n'
-      + '.cctv-pane1-fallback span{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(3,12,26,.86);'
-      + 'border:1px solid rgba(148,214,255,.5);border-radius:10px;padding:6px 8px;}';
+      /* v813 — 폴백 안내문: 하단 버튼 줄과 겹치던 바닥 자리 → 무대 «가운데 상단» + 실제 [다시 찾기] 버튼 */
+      + '.cctv-pane1-fallback{position:absolute;inset:0;display:block;background:rgba(4,16,31,.62);color:#e2f3ff;font-size:11px;font-weight:800;text-align:center;line-height:1.35;z-index:3;overflow:hidden;}\n'
+      + '.cctv-pane1-fallback img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.26;}\n'
+      + '.cctv-pane1-fallback .rk813-fb-box{position:absolute;left:8px;right:8px;top:30px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 9px;border-radius:11px;background:rgba(3,12,26,.9);border:1px solid rgba(148,214,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:auto;}\n'
+      + '.cctv-pane1-fallback .rk813-fb-box p{margin:0;font-size:10px;font-weight:800;line-height:1.35;color:#e2f3ff;}\n'
+      + '.cctv-pane1-fallback .rk813-fb-again{height:24px;min-height:24px;padding:0 13px;border-radius:999px;border:1px solid rgba(125,211,252,.95);background:linear-gradient(135deg,#38bdf8,#0284c7);color:#fff;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;}\n'
+      + '.cctv-pane1-fallback .rk813-fb-again:active{transform:scale(.96);}\n'
+      + '#cctv-stage:has(.cctv-pane1-fallback) > .cctv-tools,#cctv-stage:has(.cctv-pane1-fallback) > #cctv-zoomin,#cctv-stage:has(.cctv-pane1-fallback) > .cctv-rotbtn,#cctv-stage:has(.cctv-pane1-fallback) > .cctv-nav{opacity:0!important;pointer-events:none!important;}';
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -55,7 +58,8 @@
     var d = document.createElement('div');
     d.className = 'cctv-pane1-fallback';
     d.innerHTML = (t ? ('<img src="' + t + '" alt="">') : '')
-      + '<span>' + (msg || '이 창의 실시간 영상이 지금은 어렵습니다 — [다시 찾기]를 누르거나 2-1 목록에서 다른 CCTV를 골라 주세요.') + '</span>';
+      + '<div class="rk813-fb-box"><p>' + (msg || '이 창의 실시간 영상이 지금은 어렵습니다.<br>아래 [다시 찾기]를 누르거나 2-1 목록에서 다른 CCTV를 골라 주세요.') + '</p>'
+      + '<button type="button" class="rk813-fb-again" aria-label="실시간 영상 다시 찾기 — 주변 CCTV를 다시 요청합니다" onclick="try{if(typeof rkCctvAgain===\'function\')rkCctvAgain();}catch(e){}return false;">↻ 다시 찾기</button></div>';
     /* v812 — 폴백은 «1번 창 영상 무대(#cctv-stage) 안»에만 붙인다.
        예전엔 2-1 의 #cctv-pane1 바로 밑에 붙어, 2-2 설명서로 arrange() 가 옮겨 가
        설명서 화면을 까맣게 덮었다(실폰 09:48 캡처 버그). */

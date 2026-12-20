@@ -18,19 +18,32 @@
     if (/선\]|고속도로|고속|IC|JC/.test(s)) return 'hi';
     return 'etc';
   }
+  function pinCounts() {
+    var items = (window.rkCctv && rkCctv.items) || [];
+    var out = { all: 0, hi: 0, natl: 0 };
+    for (var i = 0; i < items.length; i++) {
+      if (!isFinite(Number(items[i].lat)) || !isFinite(Number(items[i].lng))) continue;
+      out.all++;
+      var rk = roadKind(items[i].name || '');
+      if (rk === 'hi') out.hi++;
+      else if (rk === 'natl') out.natl++;
+    }
+    return out;
+  }
   function countPins(k) {
     var cnt = $('cctv-cam-n');
-    if (!cnt) return;
-    try {
-      var items = (window.rkCctv && rkCctv.items) || [];
-      if (k === 'all' || !k) { cnt.textContent = String(items.filter(function (it) { return isFinite(Number(it.lat)) && isFinite(Number(it.lng)); }).length); return; }
-      var n = 0;
-      for (var i = 0; i < items.length; i++) {
-        if (!isFinite(Number(items[i].lat)) || !isFinite(Number(items[i].lng))) continue;
-        if (roadKind(items[i].name || '') === k) n++;
+    var pc = pinCounts();
+    if (cnt) cnt.textContent = String(pc[k === 'hi' ? 'hi' : (k === 'natl' ? 'natl' : 'all')]);
+    /* v813 — 필터 탭 버튼 안 실시간 개수(카메라 아이콘 옆 숫자) 갱신 */
+    var box = $('cctv-roadtabs');
+    if (box) {
+      var bs = box.querySelectorAll('button[data-road]');
+      for (var j = 0; j < bs.length; j++) {
+        var b = bs[j], rk2 = b.getAttribute('data-road') || 'all';
+        var c = b.querySelector('.rt-cnt'); if (c) c.textContent = String(pc[rk2] || 0);
+        b.setAttribute('aria-label', (rk2 === 'all' ? '전체' : (rk2 === 'hi' ? '고속도로' : '국도')) + ' CCTV 실시간 ' + (pc[rk2] || 0) + '곳');
       }
-      cnt.textContent = String(n);
-    } catch (e1) {}
+    }
   }
   function setRoadFilter(k) {
     k = (k === 'hi' || k === 'natl') ? k : 'all';
@@ -63,9 +76,11 @@
     box.setAttribute('aria-label', '카메라 위치 도로 필터 — 전체 · 고속도로 · 국도');
     var defs = [['all', '전체'], ['hi', '고속도로'], ['natl', '국도']];
     var cur = map.getAttribute('data-roadfilter') || 'all';
+    var pc0 = pinCounts();
     box.innerHTML = defs.map(function (d) {
       return '<button type="button" data-road="' + d[0] + '" role="tab" aria-selected="' + (d[0] === cur ? 'true' : 'false') + '" class="' + (d[0] === cur ? 'on' : '') + '">'
-        + '<span class="rt-dot" aria-hidden="true"></span>' + d[1] + '</button>';
+        + '<svg class="rk-ico rt-ico" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg>'
+        + '<span class="rt-lb">' + d[1] + '</span><b class="rt-cnt">' + (pc0[d[0]] || 0) + '</b></button>';
     }).join('');
     box.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('button[data-road]') : null;
@@ -76,6 +91,7 @@
     });
     box.addEventListener('pointerdown', function (ev) { try { ev.stopPropagation(); } catch (e0) {} });
     map.appendChild(box);
+    try { countPins(cur); } catch (eC2) {}
     return box;
   }
 

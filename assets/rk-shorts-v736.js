@@ -1654,7 +1654,13 @@
         var h = $('rks-hint');
         if (h) { h.classList.add('on'); if (S.hintT) clearTimeout(S.hintT); S.hintT = setTimeout(hideHint, 5200); }
       }
-      try { if (!S.pushed) { history.pushState({ rksShorts: 1 }, ''); S.pushed = 1; } } catch (e1) {}
+      /* v813 — talk.html 에서는 talk 히스토리 스택(extPush 'rks')에 1겹으로 등록 → 뒤로가기 LIFO 1겹씩 */
+      try {
+        if (!S.pushed) {
+          if (typeof window.rkHistPush === 'function' && window.__talkExt) { S.pushed = 0; S.bridged = 1; window.rkHistPush('rks'); }
+          else { history.pushState({ rksShorts: 1 }, ''); S.pushed = 1; }
+        }
+      } catch (e1) {}
       return true;
     });
     return true;

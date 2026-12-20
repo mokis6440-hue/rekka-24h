@@ -753,7 +753,8 @@
     }
     var vl = $('rkyo-vol'); if (vl) vl.textContent = String((S.karaoke && S.karaokePlaying) ? S.krVol : S.vol);
     var nt = $('rkyo-now-t'); if (nt) nt.textContent = S.now || '영상을 고르면 이 자리에서 바로 재생됩니다';
-    var nc = $('rkyo-now-c'); if (nc) nc.textContent = S.nowCh || (S.tab === 'official' ? CHNAME : 'YouTube');
+    var nc = $('rkyo-now-c');
+    if (nc) { var nct = S.nowCh || (S.karaoke ? '' : (S.tab === 'official' ? CHNAME : 'YouTube')); nc.textContent = nct; nc.style.display = nct ? '' : 'none'; }
   }
 
   function setNow(it) {
@@ -886,8 +887,8 @@
     var v = $('rkyo-loc');
     if (v) { try { v.pause(); v.muted = true; v.hidden = true; v.classList.remove('on'); } catch (e3) {} }
     hideLoad();
-    S.now = '레키 노래방';
-    S.nowCh = '레키 노래방';
+    S.now = '곡을 검색하거나 인기 칩을 눌러 주세요';
+    S.nowCh = '';
     paint();
   }
   function karaokeSkip(msg) {
@@ -929,8 +930,8 @@
       var v = $('rkyo-loc');
       if (v) { try { v.pause(); v.muted = true; v.hidden = true; v.classList.remove('on'); } catch (e3) {} }
       if (!S.karaokeMsg) {
-        S.now = '레키 노래방 — 곡을 검색하거나 인기 칩을 눌러 주세요';
-        S.nowCh = '레키 노래방';
+        S.now = '곡을 검색하거나 인기 칩을 눌러 주세요';
+        S.nowCh = '';
       }
     }
     paint();
@@ -1081,8 +1082,8 @@
       clearWatch(); clearNoStart();
       try { ytCmd('pauseVideo'); } catch (eKP) {}
       try { ytCmd('mute'); } catch (eKM) {}
-      S.now = '레키 노래방 — “' + q + '” 찾는 중…';
-      S.nowCh = '레키 노래방';
+      S.now = '“' + q + '” 찾는 중…';
+      S.nowCh = '';
       paint();
     }
     paintGeneral(q, '찾는 중…');
@@ -1443,8 +1444,8 @@
         S.karaokeMsg = '';
         S.muted = 1;
         S.playing = 0;
-        S.now = '레키 노래방 — 곡을 검색하거나 인기 칩을 눌러 주세요';
-        S.nowCh = '레키 노래방';
+        S.now = '곡을 검색하거나 인기 칩을 눌러 주세요';
+        S.nowCh = '';
         try { ytCmd('pauseVideo'); } catch (eK0) {}
         try { ytCmd('mute'); } catch (eK1) {}
         var vK = $('rkyo-loc');

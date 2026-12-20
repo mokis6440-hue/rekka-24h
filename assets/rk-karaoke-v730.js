@@ -33,12 +33,13 @@
   window.__rkKaraoke730 = 1;
 
   var ECHO_NAMES = ['끄기', '약', '중', '강'];
-  /* 에코 세기: delay(초) · feedback(0~1) · wet(되울림) · rev(리버브) */
+  /* 에코 세기: delay(초) · feedback(0~1) · wet(되울림) · rev(리버브)
+     v813 (steering 정정) — 슬라이더 UI 크기는 그대로, 에코 «소리» 최대 출력(wet·feedback·rev)을 기존 최고값의 약 1/3 로 상한 축소 */
   var ECHO_CFG = [
     { d: 0.12, fb: 0.00, wet: 0.00, rev: 0.00 },
-    { d: 0.13, fb: 0.16, wet: 0.28, rev: 0.00 },
-    { d: 0.19, fb: 0.30, wet: 0.44, rev: 0.10 },
-    { d: 0.25, fb: 0.42, wet: 0.60, rev: 0.20 }
+    { d: 0.13, fb: 0.05, wet: 0.09, rev: 0.00 },
+    { d: 0.19, fb: 0.10, wet: 0.15, rev: 0.03 },
+    { d: 0.25, fb: 0.14, wet: 0.20, rev: 0.07 }
   ];
   var ECHO_KEY = 'rk_karaoke_echo_v1';
   var MR_VOL_KEY = 'rk_karaoke_mrvol_v1';   /* v757 — 노래방 반주(MR) 볼륨 (기본 35%) */
@@ -52,7 +53,7 @@
   var KARAOKE_PH = '곡명·가수 — 예: 이선희 소녀의 기도 (노래방 MR 자동 검색)';
 
   var CHEERS = [
-    '레키 노래방 오픈! 가자~ 한 곡 신나게 불러 보세요!',
+    '노래방 오픈! 가자~ 한 곡 신나게 불러 보세요!',
     '박자에 맞춰 흔들흔들~ 레키가 응원할게요!',
     '목소리 좋아요! 자신감 있게 크게!',
     '후렴은 힘차게! 하나 둘 셋~',
@@ -120,7 +121,7 @@
     own: [], ownIx: -1,
     sfx: null,
     sr: null, srOn: false, chipQ: '',
-    mrVol: MR_VOL_DEFAULT, micVol: MIC_VOL_DEFAULT, monOn: true,
+    mrVol: MR_VOL_DEFAULT, micVol: MIC_VOL_DEFAULT, monOn: false,
     lvlSeg: -1, lvlTx: '', micReq: 0, micGain: null, comp: null, post: null
   };
   try {
@@ -135,7 +136,8 @@
     var micv0 = parseInt(localStorage.getItem(MIC_VOL_KEY) || '', 10);
     if (isFinite(micv0) && micv0 >= 20 && micv0 <= 200) K.micVol = micv0;
   } catch (eRmv) {}
-  try { var _mv = localStorage.getItem(MON_KEY); K.monOn = (_mv === null || _mv === '') ? true : (_mv === '1'); } catch (eRmon) {}
+  /* v813 (steering) — 모니터링 기본 꺼짐: 저장값이 '1' 일 때만 켜짐(안내 문구 «끄고(기본)» 와 상태 일치) */
+  try { var _mv = localStorage.getItem(MON_KEY); K.monOn = (_mv === '1'); } catch (eRmon) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
@@ -197,7 +199,7 @@
     return ''
       + '<div class="rkk-top">'
       +   '<div class="rkk-rekki" aria-hidden="true"><img src="assets/rekki-home-logo.png" alt="">' + SVG_NOTE + '</div>'
-      +   '<div class="rkk-say" id="rkk-say" role="status" aria-live="polite">레키 노래방 오픈! 가자~ 한 곡 신나게 불러 보세요!</div>'
+      +   '<div class="rkk-say" id="rkk-say" role="status" aria-live="polite">노래방 오픈! 가자~ 한 곡 신나게 불러 보세요!</div>'
       + '</div>'
       + '<div class="rkk-ctl">'
       +   '<button type="button" id="rkk-mic" aria-pressed="false">' + SVG_MIC + '<span id="rkk-mic-tx">마이크 켜기</span></button>'
@@ -727,7 +729,7 @@
   function chipPick(q) {
     var v = String(q || '').trim();
     if (!v) return false;
-    setBubble('레키 노래방 — 인기 곡을 찾아 바로 틀어 드려요!');
+    setBubble('인기 곡을 찾아 바로 틀어 드려요!');
     return doSearch(mrQuery(v));
   }
   /* 곡 제목 음성 호출 — 말한 곡 제목을 직접 검색창에 담고 바로 찾는다 */
@@ -894,13 +896,16 @@
       var tb = ttl.querySelector('b'), te = ttl.querySelector('em');
       if (!tb) return;
       if (on) {
+        /* v813 — 「레키 노래방」 제목 중복 정리: 상단 [🎤 레키 노래방] 버튼 하나만 남기고 머리줄 제목은 숨긴다 */
         if (!tb.__rkkOrig) { tb.__rkkOrig = tb.textContent; if (te) te.__rkkOrig = te.textContent; }
-        tb.textContent = '레키 노래방';
-        if (te) te.textContent = '모드';
-      } else if (tb.__rkkOrig) {
-        tb.textContent = tb.__rkkOrig;
-        if (te && te.__rkkOrig != null) te.textContent = te.__rkkOrig;
-        tb.__rkkOrig = ''; if (te) te.__rkkOrig = '';
+        ttl.style.display = 'none';
+      } else {
+        ttl.style.display = '';
+        if (tb.__rkkOrig) {
+          tb.textContent = tb.__rkkOrig;
+          if (te && te.__rkkOrig != null) te.textContent = te.__rkkOrig;
+          tb.__rkkOrig = ''; if (te) te.__rkkOrig = '';
+        }
       }
     } catch (eT) {}
   }
@@ -1123,8 +1128,8 @@
           if (K.mon) { try { tail.connect(K.mon); } catch (eMon0) {} }  /* 모니터링은 mon 게인(기본 0)이 막는다 */
           /* 에코: 후증압 → delay → wet → (녹음 버스 + 모니터링), delay → fb → delay (피드백) */
           var delay = ctx.createDelay(1.2); delay.delayTime.value = 0.13;
-          var fb = ctx.createGain(); fb.gain.value = 0.16;
-          var wet = ctx.createGain(); wet.gain.value = 0.28;
+          var fb = ctx.createGain(); fb.gain.value = 0.05;
+          var wet = ctx.createGain(); wet.gain.value = 0.09;
           post.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
           if (K.mon) { try { wet.connect(K.mon); } catch (eMon1) {} }
           K.delay = delay; K.fb = fb; K.wet = wet;
@@ -1144,7 +1149,7 @@
           K.micFrames = 0; K.singFrames = 0;
           paintAll();
           paintLevel();
-          setBubble('레키 노래방 — 마이크 켰어요! 목소리가 커졌어요. 스피커로 부를 때는 [모니터링]은 끄고(기본), 이어폰이면 켜면 내 목소리가 들려요.');
+          setBubble('마이크 켰어요! 목소리가 커졌어요. 스피커로 부를 때는 [모니터링]은 끄고(기본), 이어폰이면 켜면 내 목소리가 들려요.');
         } catch (eBuild) {
           try { if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (eSt) {}
           micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.');
@@ -1282,7 +1287,7 @@
     b.setAttribute('aria-pressed', K.monOn ? 'true' : 'false');
     b.setAttribute('aria-label', K.monOn ? '스피커 모니터링 끄기 — 내 목소리가 스피커로 들립니다' : '스피커 모니터링 켜기 — 이어폰·블루투스에서만 권장');
     var tx = $('rkk-mon-tx');
-    if (tx) tx.textContent = K.monOn ? '모니터링 ON' : '모니터링';
+    if (tx) tx.textContent = K.monOn ? '모니터링 ON' : '모니터링 꺼짐';
   }
   function applyMon() {
     var on = !!K.monOn;
