@@ -436,8 +436,63 @@
   }
   window.rkCctvTileFsClose = function () { tfsClose(true); return false; };
 
+  /* ══ v814d ② — 4+1 CCTV 하단 바 [4채널 · ＋화면 · 채팅 · 홈 · 뒤로] 1줄 5버튼 ══
+     · ＋화면: rkRoomAdd() — 모바일 4+1 → 6칸(2×3) 화면 추가
+     · 채팅: CCTV 창을 접고(rkCctvClose) 바로 레키 채팅 입력칸(#textInput)으로 이동·포커스(투명 모드면 유리 자판도 열림)
+     · 4채널 · 홈 · 뒤로: 기존 rkCctvNavGo 그대로 */
+  function cctvChatGo() {
+    try { if (typeof window.rkCctvClose === 'function') window.rkCctvClose(); } catch (e0) {}
+    var focusNow = function () {
+      try {
+        var inp = document.getElementById('textInput');
+        if (!inp) { try { window.__rk814dChatFocus = { at: Date.now(), found: false }; } catch (e5) {} return; }
+        try { inp.scrollIntoView({ block: 'center' }); } catch (e1) {}
+        try { inp.focus(); } catch (e2) {}
+        try { inp.click(); } catch (e3) {}
+        var gkb = document.getElementById('glassKb'), rootEl = document.getElementById('talkRoot');
+        try { window.__rk814dChatFocus = { at: Date.now(), found: true, active: document.activeElement === inp, gkb: !!(gkb && !gkb.hidden) || !!(rootEl && rootEl.classList.contains('gkb-open')) }; } catch (e4) {}
+      } catch (e6) {}
+    };
+    setTimeout(focusNow, 60);
+    setTimeout(focusNow, 260);
+    return false;
+  }
+  function wrapBottomNav() {
+    if (typeof window.rkCctvNavGo !== 'function' || window.rkCctvNavGo.__rk814d) return;
+    var cur = window.rkCctvNavGo;
+    var w = function (k) {
+      if (k === 'add') {
+        var ok = false;
+        try { if (typeof window.rkRoomAdd === 'function') ok = !!window.rkRoomAdd(); } catch (e0) {}
+        try { window.__rk814dNav = { key: 'add', at: Date.now(), ok: ok, n: (window.rkRoomState ? window.rkRoomState().count : 0) }; } catch (e1) {}
+        return false;
+      }
+      if (k === 'chat') {
+        try { window.__rk814dNav = { key: 'chat', at: Date.now() }; } catch (e2) {}
+        return cctvChatGo();
+      }
+      return cur.apply(this, arguments);
+    };
+    w.__rk814d = 1;
+    window.rkCctvNavGo = w;
+  }
+  function bottomNavState() {
+    var nav = $('cctv-bnav'); if (!nav) return null;
+    var R = function (e) { var b = e.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width), h: Math.round(b.height) }; };
+    var bs = Array.prototype.slice.call(nav.querySelectorAll('.cnvb'));
+    return {
+      hidden: !!nav.hidden, rect: R(nav), count: bs.length,
+      labels: bs.map(function (b) { return ((b.querySelector('.cnvb-lb') || {}).textContent || b.textContent || '').trim(); }),
+      buttons: bs.map(function (b) { return { id: b.id, lb: ((b.querySelector('.cnvb-lb') || {}).textContent || '').trim(), rect: R(b), ic: R(b.querySelector('.cnvb-ic')), oc: b.getAttribute('onclick') || '' }; }),
+      vw: window.innerWidth, vh: window.innerHeight,
+      sw: document.documentElement.scrollWidth,
+      last: window.__rk814dNav || null, chatFocus: window.__rk814dChatFocus || null
+    };
+  }
+
   function tick() {
     try { window.__rkCctv813ticks = (window.__rkCctv813ticks || 0) + 1; } catch (eTk) {}
+    try { wrapBottomNav(); } catch (eWbn) {}
     try { cleanupControls(); } catch (e0) {}
     try { watchMapFull(); } catch (e1) {}
     try { wrapPaint(); } catch (e2) {}
@@ -527,6 +582,8 @@
     tileFs: function () { return window.__rkCctvTileFs || null; },
     geoFb: function () { return window.__rkCctvGeoFb || null; },
     autoSwitch: function () { return window.__rk814cCctvAuto || null; },
+    bottomNav: bottomNavState,
+    navGo: function (k) { try { return window.rkCctvNavGo(k); } catch (e0) { return false; } },
     controls: function () {
       var map = mapEl(); if (!map) return null;
       var ctl = map.querySelector('.cctv-mapctl');

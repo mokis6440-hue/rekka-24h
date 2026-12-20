@@ -5074,3 +5074,156 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
   .tr-gkb-grid.is-cj .tr-gkb-k, .tr-gkb-grid.is-num .tr-gkb-k{ height:42px; }
   .tr-gkb-grid.is-cj .tr-gkb-k.tr-gkb-tall, .tr-gkb-grid.is-num .tr-gkb-k.tr-gkb-tall{ min-height:89px; }
 }
+
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814d ① — 반투명 유리 자판 마감: 글씨 큼직 + 볼드 · "띄어쓰기" 큰 ⎵ 막대 ·
+   우측 빨강·파랑 점 불빛(::after) 전부 삭제 → 은은한 배경 틴트 + 또렷한 볼드 글씨
+   (실제 DOM: #gkbKeys.tr-gkb-keys.is-cj/.is-num/.is-sym/.is-eng/.is-dub 아래 키들)
+   · v814c 5종 배열·천지인 3연타·readOnly·커서·타자음·밝기 연동 글씨색 그대로 · blur 0
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* ①-1 우측 빨강·파랑 점 불빛 제거("점불빛 우측×") — [⌫] · [보내기] · [✕] */
+.tr-gkb-k.blue::after, .tr-gkb-k.red::after,
+.tr-gkb-mini.blue::after, .tr-gkb-mini.red::after{
+  content:none !important; display:none !important; background:transparent !important; box-shadow:none !important;
+}
+/* ①-2 은은한 버튼 배경 틴트 — 전송 연파랑 · 지우기/닫기 연빨강 */
+.tr-gkb-k.is-enter{ background:rgba(56,189,248,.24) !important; border-color:rgba(147,197,253,.86) !important; color:#f4fbff; }
+.tr-gkb-k.is-back{ background:rgba(239,68,68,.20) !important; border-color:rgba(252,165,165,.74) !important; color:#fff3f3; }
+.tr-gkb-mini.red{ background:rgba(239,68,68,.22) !important; border-color:rgba(252,165,165,.74) !important; color:#fff3f3 !important; font-size:13px !important; font-weight:900 !important; }
+.tr-gkb-mini.blue{ background:rgba(56,189,248,.24) !important; border-color:rgba(147,197,253,.86) !important; }
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb-k.is-enter{ background:rgba(56,189,248,.28) !important; color:#043b5c !important; }
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb-k.is-back{ background:rgba(239,68,68,.18) !important; color:#7f1d1d !important; }
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb-mini.red{ background:rgba(239,68,68,.18) !important; color:#7f1d1d !important; }
+
+/* ①-3 천지인 · 123 숫자 — 22~26px 볼드 */
+.tr-gkb-keys.is-cj .tr-gkb-k,
+.tr-gkb-keys.is-num .tr-gkb-k{ font-size:24px !important; font-weight:800 !important; letter-spacing:-.5px; }
+.tr-gkb-keys.is-cj .tr-gkb-k.is-fn,
+.tr-gkb-keys.is-num .tr-gkb-k.is-fn{ font-size:24px !important; font-weight:800 !important; }
+.tr-gkb-keys.is-cj .tr-gkb-k.is-fn.is-back,
+.tr-gkb-keys.is-num .tr-gkb-k.is-fn.is-back{ font-size:24px !important; }
+.tr-gkb-keys.is-cj .tr-gkb-k.is-fn.is-enter,
+.tr-gkb-keys.is-num .tr-gkb-k.is-fn.is-enter{ font-size:20px !important; letter-spacing:-.6px; }
+.tr-gkb-keys.is-cj .tr-gkb-k.is-fn.tr-gkb-c4r3,
+.tr-gkb-keys.is-num .tr-gkb-k.is-fn.tr-gkb-c4r3{ font-size:21px !important; letter-spacing:-.8px; }
+.tr-gkb-keys.is-cj .tr-gkb-k.is-fn.sp3,
+.tr-gkb-keys.is-num .tr-gkb-k.is-fn.sp3{ font-size:15px !important; letter-spacing:-.6px; padding:0; }
+.tr-gkb-keys.is-cj .tr-gkb-k.is-fn.sp6,
+.tr-gkb-keys.is-num .tr-gkb-k.is-fn.sp6{ font-size:24px !important; }
+.tr-gkb-keys.is-cj .tr-gkb-k[data-sub]::before,
+.tr-gkb-keys.is-num .tr-gkb-k[data-sub]::before{ font-size:10px; top:3px; right:5px; }
+
+/* ①-4 두벌식 — 18~20px 볼드 */
+.tr-gkb-keys.is-dub .tr-gkb-k{ font-size:19px !important; font-weight:800 !important; letter-spacing:-.4px; }
+.tr-gkb-keys.is-dub .tr-gkb-k small{ font-size:9.5px; font-weight:800; opacity:.78; }
+.tr-gkb-keys.is-dub .tr-gkb-k.is-fn{ font-size:17px !important; letter-spacing:-.4px; }
+.tr-gkb-keys.is-dub .tr-gkb-k.is-fn.is-back{ font-size:21px !important; }
+.tr-gkb-keys.is-dub .tr-gkb-k.is-fn.is-enter{ font-size:18px !important; }
+.tr-gkb-keys.is-dub .tr-gkb-k.span2{ font-size:16px !important; }
+
+/* ①-5 기호 — 18~20px 볼드 */
+.tr-gkb-keys.is-sym .tr-gkb-k{ font-size:19px !important; font-weight:800 !important; letter-spacing:-.4px; }
+.tr-gkb-keys.is-sym .tr-gkb-k.is-symk{ font-size:20px !important; }
+.tr-gkb-keys.is-sym .tr-gkb-k.is-fn{ font-size:18px !important; }
+.tr-gkb-keys.is-sym .tr-gkb-k.is-fn.is-back{ font-size:21px !important; }
+.tr-gkb-keys.is-sym .tr-gkb-k.is-fn.is-enter{ font-size:15px !important; letter-spacing:-.7px; }
+.tr-gkb-keys.is-sym .tr-gkb-k.is-fn.tr-gkb-c7r3{ font-size:18px !important; letter-spacing:-.7px; }
+.tr-gkb-keys.is-sym .tr-gkb-row.g7 .tr-gkb-k.is-fn{ font-size:17px !important; letter-spacing:-.5px; }
+.tr-gkb-keys.is-sym .tr-gkb-row.g7 .tr-gkb-k.is-fn.sp2{ font-size:18px !important; }
+
+/* ①-6 영문 — 18~20px 볼드 */
+.tr-gkb-keys.is-eng .tr-gkb-k{ font-size:19px !important; font-weight:800 !important; letter-spacing:-.5px; }
+.tr-gkb-keys.is-eng .tr-gkb-row.g10 .tr-gkb-k.is-engnum{ font-size:18px !important; }
+.tr-gkb-keys.is-eng .tr-gkb-row.g-shift .tr-gkb-k.is-fn{ font-size:18px !important; }
+.tr-gkb-keys.is-eng .tr-gkb-row.g-shift .tr-gkb-k.is-fn.is-back{ font-size:20px !important; }
+.tr-gkb-keys.is-eng .tr-gkb-row.g10.tr-gkb-engbot .tr-gkb-k{ font-size:18px !important; }
+.tr-gkb-keys.is-eng .tr-gkb-row.g10.tr-gkb-engbot .tr-gkb-k.sp1{ font-size:11.5px !important; padding:0; letter-spacing:-.7px; }
+.tr-gkb-keys.is-eng .tr-gkb-row.g10.tr-gkb-engbot .tr-gkb-k.is-enter{ font-size:15px !important; letter-spacing:-.7px; }
+
+/* ①-7 "띄어쓰기" 텍스트 + 큰 ⎵ 막대 아이콘 — 5종 자판 공통 */
+.tr-gkb-k.tr-gkb-space{
+  flex-direction:column !important; gap:0 !important; padding:0 2px !important;
+  font-size:15px !important; font-weight:800 !important; letter-spacing:-.35px !important; line-height:1.05 !important;
+}
+.tr-gkb-k.tr-gkb-space .tr-gkb-sp-tx{ display:block; font-size:15px; font-weight:800; letter-spacing:-.4px; line-height:1.05; }
+.tr-gkb-k.tr-gkb-space .tr-gkb-sp-ic{
+  display:block; font-size:22px; font-weight:800; line-height:1; letter-spacing:0; margin-top:-5px;
+  transform:scaleX(2.5); transform-origin:50% 50%;
+  text-shadow:0 0 8px rgba(125,211,252,.95), 0 1px 3px rgba(0,6,18,.98);
+}
+@media (max-width:380px){
+  .tr-gkb-k.tr-gkb-space .tr-gkb-sp-tx{ font-size:14px; letter-spacing:-.5px; }
+  .tr-gkb-k.tr-gkb-space .tr-gkb-sp-ic{ font-size:20px; margin-top:-4px; transform:scaleX(2.3); }
+  .tr-gkb-keys.is-cj .tr-gkb-k, .tr-gkb-keys.is-num .tr-gkb-k{ font-size:22px !important; }
+  .tr-gkb-keys.is-cj .tr-gkb-k.is-fn, .tr-gkb-keys.is-num .tr-gkb-k.is-fn{ font-size:22px !important; }
+  .tr-gkb-keys.is-cj .tr-gkb-k.is-fn.is-back, .tr-gkb-keys.is-num .tr-gkb-k.is-fn.is-back{ font-size:22px !important; }
+  .tr-gkb-keys.is-cj .tr-gkb-k.is-fn.is-enter, .tr-gkb-keys.is-num .tr-gkb-k.is-fn.is-enter{ font-size:18px !important; }
+  .tr-gkb-keys.is-cj .tr-gkb-k.is-fn.tr-gkb-c4r3, .tr-gkb-keys.is-num .tr-gkb-k.is-fn.tr-gkb-c4r3{ font-size:19px !important; }
+  .tr-gkb-keys.is-cj .tr-gkb-k.is-fn.sp3, .tr-gkb-keys.is-num .tr-gkb-k.is-fn.sp3{ font-size:13.5px !important; }
+  .tr-gkb-keys.is-cj .tr-gkb-k.is-fn.sp6, .tr-gkb-keys.is-num .tr-gkb-k.is-fn.sp6{ font-size:22px !important; }
+  .tr-gkb-keys.is-dub .tr-gkb-k{ font-size:18px !important; }
+  .tr-gkb-keys.is-dub .tr-gkb-k.is-fn.is-enter{ font-size:16px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-k{ font-size:18px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-k.is-symk{ font-size:18px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-k.is-fn{ font-size:17px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-k.is-fn.is-enter{ font-size:13.5px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-k.is-fn.tr-gkb-c7r3{ font-size:16px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-row.g7 .tr-gkb-k.is-fn{ font-size:15px !important; }
+  .tr-gkb-keys.is-sym .tr-gkb-row.g7 .tr-gkb-k.is-fn.sp2{ font-size:16px !important; }
+  .tr-gkb-keys.is-eng .tr-gkb-k{ font-size:18px !important; }
+  .tr-gkb-keys.is-eng .tr-gkb-row.g10.tr-gkb-engbot .tr-gkb-k.is-enter{ font-size:13.5px !important; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814d ③ — 유튜브/영상 우측 벽: 긴 세로 얇은 투명 볼륨 막대(│) 하나만
+   · [⏸ 정지] · [✕ 삭제] · [🎵 음표] 버튼 제거(talk.html)
+   · right:0 벽 밀착 18px 터치 영역 · 시각 게이지 바 4px 시안 채움 · 위아래 드래그 0~100%
+   · 평소 반투명 → 터치(:active · .is-drag · .is-touch) 시 선명하게 · blur 0(발열 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.tr-musicbar#musicBar{
+  right:0 !important; width:18px !important; padding:16px 0 16px !important; gap:2px !important;
+  border-radius:11px 0 0 11px !important;
+  background:rgba(8,20,36,.26) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  border:1px solid rgba(255,255,255,.20) !important; border-right:0 !important;
+  box-shadow:-2px 4px 12px rgba(4,16,32,.16) !important;
+  opacity:.62; transition:opacity .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.tr-musicbar#musicBar:hover,
+.tr-musicbar#musicBar:active,
+.tr-musicbar#musicBar.is-touch{ opacity:1; background:rgba(8,20,36,.58) !important; box-shadow:-3px 6px 16px rgba(4,16,32,.30) !important; }
+.tr-musicbar#musicBar .tr-mb-vol{ width:16px !important; height:16px !important; font-size:10px !important; margin:0 auto; opacity:.85; }
+.tr-musicbar#musicBar .tr-mb-gauge{
+  width:18px !important; height:150px !important; margin:0 auto !important; border-radius:999px !important;
+  background:transparent !important; box-shadow:none !important; opacity:.78;
+  touch-action:none; -webkit-user-select:none; user-select:none; cursor:pointer;
+  transition:opacity .15s ease;
+}
+.tr-musicbar#musicBar .tr-mb-gauge::before{
+  content:""; position:absolute; left:50%; top:0; bottom:0; width:4px; margin-left:-2px; border-radius:999px;
+  background:rgba(255,255,255,.24);
+}
+.tr-musicbar#musicBar .tr-mb-gauge.is-drag,
+.tr-musicbar#musicBar .tr-mb-gauge:active{ opacity:1; }
+.tr-musicbar#musicBar .tr-mb-gauge.is-drag::before,
+.tr-musicbar#musicBar .tr-mb-gauge:active::before{ background:rgba(255,255,255,.42); }
+.tr-musicbar#musicBar .tr-mb-gfill{
+  position:absolute !important; left:50% !important; bottom:0 !important; width:4px !important; margin-left:-2px !important;
+  max-height:100%; border-radius:999px !important;
+  background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 60%,#0ea5e9 100%) !important;
+  box-shadow:0 0 5px rgba(56,189,248,.85) !important;
+  transition:height .08s linear; pointer-events:none;
+}
+.tr-musicbar#musicBar .tr-mb-gauge.is-drag .tr-mb-gfill,
+.tr-musicbar#musicBar .tr-mb-gauge:active .tr-mb-gfill{ box-shadow:0 0 8px rgba(56,189,248,1), 0 0 16px rgba(56,189,248,.65) !important; }
+.tr-musicbar#musicBar .tr-mb-gknob{
+  position:absolute !important; left:50% !important; width:7px !important; height:7px !important; margin-left:-3.5px !important;
+  border-radius:50% !important; background:#fff !important; border:1.5px solid #38bdf8 !important;
+  box-shadow:0 0 5px rgba(56,189,248,.95) !important; pointer-events:none;
+}
+.tr-musicbar#musicBar .tr-mb-gauge[data-vol="mute"] .tr-mb-gfill{ background:linear-gradient(180deg,#cbd5e1,#94a3b8) !important; box-shadow:none !important; }
+.tr-musicbar#musicBar .tr-mb-gauge[data-vol="mute"] .tr-mb-gknob{ border-color:#94a3b8 !important; box-shadow:none !important; }
+@media (max-width:380px){ .tr-musicbar#musicBar .tr-mb-gauge{ height:132px !important; } }

@@ -8143,6 +8143,8 @@
     g.addEventListener('pointerdown', function (e) {
       try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
       mbGaugeDrag.on = true;
+      try { g.classList.add('is-drag'); } catch (eD0) {}
+      try { if (g.parentNode && g.parentNode.classList) g.parentNode.classList.add('is-touch'); } catch (eD1) {}
       try { g.setPointerCapture(e.pointerId); } catch (e1) {}
       setVol(mbGaugeFrac(e.clientY));
       try { window.__talkMusicGaugeDrags = (window.__talkMusicGaugeDrags || 0) + 1; } catch (e2) {}
@@ -8155,6 +8157,8 @@
     var end = function (e) {
       if (!mbGaugeDrag.on) return;
       mbGaugeDrag.on = false;
+      try { g.classList.remove('is-drag'); } catch (eD2) {}
+      try { if (g.parentNode && g.parentNode.classList) g.parentNode.classList.remove('is-touch'); } catch (eD3) {}
       try { g.releasePointerCapture(e.pointerId); } catch (e0) {}
       try { window.__talkMusicGaugeEnds = (window.__talkMusicGaugeEnds || 0) + 1; } catch (e1) {}
     };
@@ -10421,6 +10425,10 @@
   function gkbKHtml(act, val, label, sub, cls) {
     return '<button type="button" class="tr-gkb-k' + (cls ? ' ' + cls : '') + '" data-gkba="' + act + '" data-gkbv="' + esc(val || '') + '" aria-label="' + esc(String(label).replace(/<[^>]+>/g, '')) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
   }
+  /* v814d ① — "띄어쓰기" 텍스트 + 큰 ⎵ 막대 아이콘(작은 ␣ 점 대신 한눈에 식별) */
+  function gkbSpaceHtml(cls) {
+    return '<button type="button" class="tr-gkb-k tr-gkb-space' + (cls ? ' ' + cls : '') + '" data-gkba="space" data-gkbv="" aria-label="띄어쓰기"><span class="tr-gkb-sp-tx">띄어쓰기</span><span class="tr-gkb-sp-ic" aria-hidden="true">⎵</span></button>';
+  }
   /* v814c — 삼성 자판 소형 숫자·영문 보조 라벨은 ::before(data-sub) 로 그려 버튼 textContent 는 글자 그대로 유지 */
   function gkbK2Html(act, val, label, sub, cls) {
     return '<button type="button" class="tr-gkb-k' + (cls ? ' ' + cls : '') + '" data-gkba="' + act + '" data-gkbv="' + esc(val || '') + '"' + (sub ? ' data-sub="' + esc(sub) + '"' : '') + ' aria-label="' + esc(String(label).replace(/<[^>]+>/g, '')) + (sub ? ' (' + esc(sub) + ')' : '') + '">' + label + '</button>';
@@ -10449,7 +10457,7 @@
         + gkbK2Html('sym', '', '.,?!', '', 'is-fn tr-gkb-c4r3')
         + '</div><div class="tr-gkb-row g24">'
         + gkbK2Html('sym', '', '!#1', '', 'is-fn sp3') + gkbK2Html('eng', '', '한/영', '', 'is-fn sp3')
-        + gkbK2Html('cj', 'm', 'ㅇㅁ', '0', 'is-fn sp6') + gkbK2Html('space', '', '␣', '', 'is-fn sp6') + gkbK2Html('char', '!', '!', '', 'is-fn sp6')
+        + gkbK2Html('cj', 'm', 'ㅇㅁ', '0', 'is-fn sp6') + gkbSpaceHtml('sp6') + gkbK2Html('char', '!', '!', '', 'is-fn sp6')
         + '</div>';
       GKB.keys.innerHTML = h;
       return;
@@ -10465,7 +10473,7 @@
         + gkbK2Html('sym', '', '.,-/', '', 'is-fn tr-gkb-c4r3')
         + '</div><div class="tr-gkb-row g24">'
         + gkbK2Html('sym', '', '!@#', '', 'is-fn sp3') + gkbK2Html('han', '', '가', '', 'is-fn sp3')
-        + gkbK2Html('char', '0', '0', '', 'sp6') + gkbK2Html('space', '', '␣', '', 'is-fn sp6') + gkbK2Html('char', '!', '!', '', 'is-fn sp6')
+        + gkbK2Html('char', '0', '0', '', 'sp6') + gkbSpaceHtml('sp6') + gkbK2Html('char', '!', '!', '', 'is-fn sp6')
         + '</div>';
       GKB.keys.innerHTML = h;
       return;
@@ -10489,7 +10497,7 @@
       h += '</div><div class="tr-gkb-row g7">'
         + gkbK2Html('num', '', '123', '', 'is-fn') + gkbK2Html('han', '', '가', '', 'is-fn')
         + gkbK2Html('page', '', (pg + 1) + '/3', '', 'is-fn sp2')
-        + gkbK2Html('space', '', '␣', '', 'is-fn sp2') + gkbK2Html('char', '!', '!', '', 'is-fn')
+        + gkbSpaceHtml('sp2') + gkbK2Html('char', '!', '!', '', 'is-fn')
         + '</div>';
       GKB.keys.innerHTML = h;
       return;
@@ -10510,7 +10518,7 @@
       h += gkbK2Html('bs', '', '⌫', '', 'is-fn is-back red') + '</div>';
       h += '<div class="tr-gkb-row g10 tr-gkb-engbot">'
         + gkbK2Html('sym', '', '!#1', '', 'is-fn sp1') + gkbK2Html('han', '', '한/영', '', 'is-fn sp1')
-        + gkbK2Html('char', '!', '!', '', 'is-fn sp1') + gkbK2Html('space', '', '␣', '', 'is-fn sp4')
+        + gkbK2Html('char', '!', '!', '', 'is-fn sp1') + gkbSpaceHtml('sp4')
         + gkbK2Html('char', '.', '.', '', 'is-fn sp1') + gkbK2Html('enter', '', '보내기', '', 'is-fn is-enter blue sp2')
         + '</div>';
       GKB.keys.innerHTML = h;
@@ -10526,7 +10534,7 @@
     var r3d = 'zxcvbnm';
     for (i = 0; i < r3d.length; i++) { var lb3 = GKB_DUB_LB[r3d[i]]; h += gkbKHtml('dub', r3d[i], lb3[0], lb3[1]); }
     h += gkbKHtml('char', '.', '.', '', 'is-fn') + gkbKHtml('enter', '', '⏎', '', 'is-fn is-enter blue');
-    h += gkbKHtml('sym', '', '!#1', '', 'is-fn span2') + gkbKHtml('space', '', '␣ 공백', '', 'is-fn span8');
+    h += gkbKHtml('sym', '', '!#1', '', 'is-fn span2') + gkbSpaceHtml('span8');
     GKB.keys.innerHTML = h;
   }
   function gkbGoLayout(v, resetPage) {
@@ -15785,7 +15793,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814c'], js: ['assets/rk-life-v731.js?v=814c'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814d'], js: ['assets/rk-life-v731.js?v=814d'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -15793,11 +15801,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814c', 'assets/rk-cctv-v812.css?v=814c', 'assets/rk-cctv-v813.css?v=814c'],
-      js: ['assets/boot/m73327.js?v=814c', 'assets/boot/m85025.js?v=814c', 'assets/boot/m85914.js?v=814c', 'assets/boot/m85303.js?v=814c',
-        'assets/rk-cctv-v783.js?v=814c', 'assets/rk-cctv-more-v789.js?v=814c', 'assets/rk-cctv-fix-v787.js?v=814c', 'assets/rk-room-v773.js?v=814c',
-        'assets/rk-cctv-v812.js?v=814c', 'assets/rk-cctv-v813.js?v=814c'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814c', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814d', 'assets/rk-cctv-v812.css?v=814d', 'assets/rk-cctv-v813.css?v=814d'],
+      js: ['assets/boot/m73327.js?v=814d', 'assets/boot/m85025.js?v=814d', 'assets/boot/m85914.js?v=814d', 'assets/boot/m85303.js?v=814d',
+        'assets/rk-cctv-v783.js?v=814d', 'assets/rk-cctv-more-v789.js?v=814d', 'assets/rk-cctv-fix-v787.js?v=814d', 'assets/rk-room-v773.js?v=814d',
+        'assets/rk-cctv-v812.js?v=814d', 'assets/rk-cctv-v813.js?v=814d'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814d', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -17013,22 +17021,36 @@
           var ibR = inputBarEl ? inputBarEl.getBoundingClientRect() : null;
           dockTop = (gzR && gzR.height > 4) ? gzR.top : (ibR ? ibR.top : vr.bottom);
         }
-        /* v813c — 유튜브는 하단 썸네일 목록 위가 아니라 «영상 하단 가장자리»에 얹는다 */
+        /* v813c — 유튜브는 «영상 하단 가장자리»에 얹는다 */
         var anchorBottom = vr.bottom;
+        var fixedTop = null, hudLay = 'edge', ytBottom = 0;
+        /* v814d ④ (steering) — 유튜브 노래 가사(영상 내부 하단) 절대 가림 0: HUD 를 <iframe> 바깥「영상 바로 아래」경계로 내린다 */
         if (state.view === 'youtube') {
           var ytw = document.getElementById('ytPlayerWrap');
           if (ytw && ytw.getBoundingClientRect) {
             var yr = ytw.getBoundingClientRect();
-            if (yr.height > 20) anchorBottom = yr.bottom;
+            if (yr.height > 20) { ytBottom = Math.round(yr.bottom - rr.top); fixedTop = ytBottom + 5; hudLay = 'yt-below'; }
           }
         }
-        if (transOn && dockTop != null) anchorBottom = Math.min(anchorBottom, dockTop);
-        base = Math.round(anchorBottom - rr.top);
-        top = Math.round(base - h - 6); if (top < 4) top = 4;
+        /* v814d ④ — 멀티 2분할(지도+CCTV 등): 지도 중앙 레키 핀을 가리지 않게 HUD 를 «지도 타일 바깥» 아래 경계(앱 화면 맨 아래)로 */
+        if (state.view === 'multi') {
+          var arb = appPane.getBoundingClientRect();
+          if (arb.height > 40) { fixedTop = Math.round(arb.bottom - rr.top - h - 2); hudLay = 'multi-below'; }
+        }
+        if (fixedTop != null) {
+          top = Math.max(4, fixedTop);
+          if (transOn && dockTop != null) top = Math.min(top, Math.round(dockTop - rr.top - h - 6));
+          base = Math.round(appPane.getBoundingClientRect().bottom - rr.top);
+          if (state.view === 'youtube' && ytBottom) base = ytBottom;
+        } else {
+          if (transOn && dockTop != null) anchorBottom = Math.min(anchorBottom, dockTop);
+          base = Math.round(anchorBottom - rr.top);
+          top = Math.round(base - h - 6); if (top < 4) top = 4;
+        }
       }
       hudSub.style.top = top + 'px';
       if (!miniOn) { try { root.classList.remove('hud-mini'); } catch (eHm0) {} }
-      try { window.__talkHudBox = { on: on, top: top, h: h, appBottom: base, appTop: Math.round(ar.top - rr.top), kb: kbOn, mini: miniOn, phase: hudState.phase }; } catch (e0) {}
+      try { window.__talkHudBox = { on: on, top: top, h: h, appBottom: base, appTop: Math.round(ar.top - rr.top), kb: kbOn, mini: miniOn, phase: hudState.phase, lay: hudLay }; } catch (e0) {}
     } catch (e1) {}
   }
   function hudApply(phase, text) {

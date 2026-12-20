@@ -468,3 +468,29 @@ body #cctv-room .rkc-rt.rk814-in-fs .rkc-rt-v{ width:100% !important; height:100
   body #cctv-sheet #cctv-hd782 .rk782-tb .rk-ico{ display:none !important; }
   body #cctv-sheet #cctv-hd782{ padding-left:5px !important; gap:2px !important; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814d ② — 4+1 CCTV 하단 바 [4채널 · ＋화면 · 채팅 · 홈 · 뒤로] 1줄 5버튼
+   (412×900 · 360×780 겹침/넘침 0 · blur 0 · 기존 흰 유리 톤 유지)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.cctv-bnav#cctv-bnav{
+  gap:clamp(6px, 2.6vw, 22px) !important;
+  padding:5px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  flex-wrap:nowrap !important; justify-content:center !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+.cctv-bnav#cctv-bnav .cnvb{ flex:0 0 auto; min-width:0; }
+.cctv-bnav#cctv-bnav .cnvb-ic{ width:38px !important; height:38px !important; border-radius:12px !important; }
+.cctv-bnav#cctv-bnav .cnvb-ic svg{ width:19px; height:19px; }
+.cctv-bnav#cctv-bnav .cnvb.home .cnvb-ic{ width:44px !important; height:44px !important; }
+.cctv-bnav#cctv-bnav .cnvb.home .cnvb-ic img{ width:38px !important; height:38px !important; }
+.cctv-bnav#cctv-bnav .cnvb-lb{ font-size:9px !important; letter-spacing:-.35px !important; white-space:nowrap; }
+.cctv-bnav#cctv-bnav .cnvb:active .cnvb-ic{ transform:scale(.93); }
+@media (max-width:380px){
+  .cctv-bnav#cctv-bnav{ gap:clamp(4px, 2vw, 12px) !important; padding-left:4px !important; padding-right:4px !important; }
+  .cctv-bnav#cctv-bnav .cnvb-ic{ width:36px !important; height:36px !important; }
+  .cctv-bnav#cctv-bnav .cnvb.home .cnvb-ic{ width:42px !important; height:42px !important; }
+  .cctv-bnav#cctv-bnav .cnvb.home .cnvb-ic img{ width:36px !important; height:36px !important; }
+  .cctv-bnav#cctv-bnav .cnvb-lb{ font-size:8.5px !important; }
+}

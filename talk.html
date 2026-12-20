@@ -36,9 +36,9 @@
 </script>
 <!-- v813d — 형광 불빛 1규칙 통일(상단 큰제목 활성 탭 · 표준 요금표 3탭·1견인/2구난·하체작업/특수용도형/회차비·1~5구간 헤더·선택 금액 셀) · 거리 «+ |» 세로 막대 제거 · 경로·지도(멀티 타일 포함) 동그란 파란 레키 핀 통일 · 4+1/1창 CCTV 하단 컨트롤(회전·녹화·촬영·전체화면·끄기)·‹ › 진한 반투명 유리 가독성 · 말림 미니 바 아래 HUD 자막(버튼 무겹침)+실제 화면 이름 · 뒤로가기 역순 스택 점검 -->
 <!-- v813c — 멀티 모니터 칸 수별 고정 레이아웃(1칸 전체 · 2칸 위/아래 · 3칸 T자: 위 1 넓게 + 아래 2 나란히 · 4칸 2×2 · 5~6칸 위2·중간2·아래1~2) · 채팅창 투명 모드 [투명] 토글(뒤 화면 위 투명 유리 「화면 위에 화면」) · HUD 자막 유튜브 영상 하단 가장자리 · 노래방 검색 하단 배경 정리 · 캐러셀 설명·힌트 1줄 마감 -->
-<link rel="stylesheet" href="assets/talk-mode.css?v=814c">
+<link rel="stylesheet" href="assets/talk-mode.css?v=814d">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=814c">
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=814d">
 </head>
 <body>
 <!-- v811b — 오전·오후 첫 접속 2초 브랜드 인트로(원조 레키 · 렉카연대 · 1599-4984 · 순수 CSS 경광등 빛줄기 · 건너뛰기 없음) -->
@@ -654,13 +654,10 @@
 
     <!-- v809 — ⑥ 우측 반투명 음악 세로 막대 [🎵 · ⏸/▶ · ✕]: 유튜브·음악 재생 중 화면을 접거나 다른 화면으로 넘겨도 오른쪽 가장자리에서 계속 조절 -->
     <!-- v811b — 우측 벽 밀착 슬림 통합 미디어 막대 [🔊/🔇 · 🎵 · ⏸/▶ · ✕]: #volFab 을 이 막대로 통합(별도 원형 겹침 0) -->
-    <!-- v814b — 초슬림 27px 벽 밀착 + 세로 볼륨 게이지(│) 실제 터치·드래그 0~100% · 음소거 0%/복원 -->
-    <aside class="tr-musicbar" id="musicBar" hidden role="group" aria-label="통합 미디어 막대 — 소리·음악·일시정지·끄기">
+    <!-- v814d ③ — 우측 벽 슬림 볼륨 막대(│) 하나만: [⏸ 정지]·[✕ 삭제]·[🎵 음표] 버튼 전부 제거 · 긴 세로 볼륨 게이지 0~100% 드래그(평소 반투명 · 터치 시 선명) -->
+    <aside class="tr-musicbar" id="musicBar" hidden role="group" aria-label="볼륨 막대 — 위아래로 밀어 조절">
       <button type="button" class="tr-mb-vol" id="musicBarVol" aria-label="음소거" title="음소거">🔊</button>
       <div class="tr-mb-gauge" id="musicBarGauge" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="볼륨 게이지 — 위아래로 밀어 조절" tabindex="0"><i class="tr-mb-gfill" id="musicBarFill"></i><b class="tr-mb-gknob" id="musicBarKnob"></b></div>
-      <button type="button" class="tr-mb-note" id="musicBarNote" aria-label="음악 재생·일시정지" title="음악 재생·일시정지">🎵</button>
-      <button type="button" class="tr-mb-btn" id="musicBarToggle" aria-label="음악 일시정지" aria-pressed="false" title="일시정지/재생">⏸</button>
-      <button type="button" class="tr-mb-btn tr-mb-x" id="musicBarClose" aria-label="음악 정지하고 닫기" title="음악 끄기">✕</button>
     </aside>
 
     <!-- v804 — 유리 폴더·★ 내 모음 팝오버(어떤 화면에서도 열림 · 아래 빨간 띠의 유리 폴더 아이콘을 톡 하면 그 자리에서 펼침 · 🔒 관리자 4984 잠금 그대로) -->
@@ -1044,8 +1041,8 @@
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
-<script src="assets/boot/m56854.js?v=814c"></script>
-<script src="assets/talk-mode.js?v=814c"></script>
-<script src="assets/rk-talk-cam-v803.js?v=814c"></script>
+<script src="assets/boot/m56854.js?v=814d"></script>
+<script src="assets/talk-mode.js?v=814d"></script>
+<script src="assets/rk-talk-cam-v803.js?v=814d"></script>
 </body>
 </html>

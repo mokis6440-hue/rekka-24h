@@ -22,8 +22,8 @@ SHOTS = '/workspace/shots/v814c'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8890
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814d&dev=4984&now=1' % PORT
 WORKER_JS = '/workspace/work/rekka-seo/worker/worker.js'
 
 S01 = SHOTS + '/01_유리자판_천지인_ㅃ조합_412x900.png'
@@ -146,9 +146,12 @@ def main():
             keyBf: keys[0] ? (cs(keys[0]).backdropFilter || cs(keys[0]).webkitBackdropFilter) : null,
             keyColor: keys[0] ? cs(keys[0]).color : null, keyTs: keys[0] ? cs(keys[0]).textShadow : null,
             kbBf: cs(kb) ? (cs(kb).backdropFilter || cs(kb).webkitBackdropFilter) : null,
-            enterAfter: enter ? { bg: cs(enter, '::after').backgroundColor, bs: cs(enter, '::after').boxShadow } : null,
-            backAfter: back ? { bg: cs(back, '::after').backgroundColor, bs: cs(back, '::after').boxShadow } : null,
-            xAfter: x ? { bg: cs(x, '::after').backgroundColor } : null,
+            enterAfter: enter ? { content: cs(enter, '::after').content, disp: cs(enter, '::after').display, bg: cs(enter, '::after').backgroundColor, bs: cs(enter, '::after').boxShadow } : null,
+            backAfter: back ? { content: cs(back, '::after').content, disp: cs(back, '::after').display, bg: cs(back, '::after').backgroundColor, bs: cs(back, '::after').boxShadow } : null,
+            xAfter: x ? { content: cs(x, '::after').content, disp: cs(x, '::after').display, bg: cs(x, '::after').backgroundColor } : null,
+            enterBg: enter ? cs(enter).backgroundColor : null, enterBc: enter ? cs(enter).borderColor : null,
+            backBg: back ? cs(back).backgroundColor : null, backBc: back ? cs(back).borderColor : null,
+            xBg: x ? cs(x).backgroundColor : null, xFs: x ? cs(x).fontSize : null,
             readOnly: q('#textInput').readOnly, inputmode: q('#textInput').getAttribute('inputmode'),
             caret: caret ? { disp: cs(caret).display, anim: cs(caret).animationName, w: Math.round(caret.getBoundingClientRect().width), h: Math.round(caret.getBoundingClientRect().height) } : null,
             sw: document.documentElement.scrollWidth, iw: innerWidth, bgLum: root.getAttribute('data-bg-lum') }; }""")
@@ -170,18 +173,18 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814c'"),
-            core: sw.includes("'./talk.html?v=814c'") && sw.includes("'./assets/talk-mode.css?v=814c'") && sw.includes("'./assets/talk-mode.js?v=814c'")
-              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814c'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814c'") && sw.includes("'./assets/rk-cctv-v813.js?v=814c'")
-              && sw.includes("'./assets/rk-room-v773.js?v=814c'") && sw.includes("'./assets/rk-life-v731.js?v=814c'") && sw.includes("'./assets/boot/m56854.js?v=814c'"),
-            note: sw.indexOf('v814c — ') >= 0,
-            bundle: tm.includes('assets/rk-cctv-v813.css?v=814c') && tm.includes('assets/rk-cctv-v813.js?v=814c') && tm.includes('assets/rk-room-v773.js?v=814c') && tm.includes('assets/rk-life-v731.js?v=814c'),
-            swCctv: sw.includes("'./assets/rk-cctv-v813.css?v=814c'") && sw.includes("'./assets/rk-cctv-v813.js?v=814c'"),
-            swTalk: sw.includes("'./talk.html?v=814c'") && sw.includes("'./assets/talk-mode.js?v=814c'") }; }""")
-        check('v814c-0 버전 태그: talk.html·talk-mode.css/js?v=814c · rk-talk-cam-v803?v=814c · sw CACHE rekka-24h-v814c + CORE + 주석 · rk-cctv-v813.css/js?v=814c',
-              'talk-mode.js?v=814c' in v0['js'] and 'talk-mode.css?v=814c' in v0['css']
-              and 'rk-talk-cam-v803.js?v=814c' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814c' in v0['camCss']
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814d'"),
+            core: sw.includes("'./talk.html?v=814d'") && sw.includes("'./assets/talk-mode.css?v=814d'") && sw.includes("'./assets/talk-mode.js?v=814d'")
+              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814d'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814d'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814d'") && sw.includes("'./assets/rk-cctv-v813.js?v=814d'")
+              && sw.includes("'./assets/rk-room-v773.js?v=814d'") && sw.includes("'./assets/rk-life-v731.js?v=814d'") && sw.includes("'./assets/boot/m56854.js?v=814d'"),
+            note: sw.indexOf('v814d — ') >= 0,
+            bundle: tm.includes('assets/rk-cctv-v813.css?v=814d') && tm.includes('assets/rk-cctv-v813.js?v=814d') && tm.includes('assets/rk-room-v773.js?v=814d') && tm.includes('assets/rk-life-v731.js?v=814d'),
+            swCctv: sw.includes("'./assets/rk-cctv-v813.css?v=814d'") && sw.includes("'./assets/rk-cctv-v813.js?v=814d'"),
+            swTalk: sw.includes("'./talk.html?v=814d'") && sw.includes("'./assets/talk-mode.js?v=814d'") }; }""")
+        check('v814c-0 버전 태그: talk.html·talk-mode.css/js?v=814d · rk-talk-cam-v803?v=814d · sw CACHE rekka-24h-v814d + CORE + 주석 · rk-cctv-v813.css/js?v=814d',
+              'talk-mode.js?v=814d' in v0['js'] and 'talk-mode.css?v=814d' in v0['css']
+              and 'rk-talk-cam-v803.js?v=814d' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814d' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and v0['swCctv'] and v0['swTalk'], v0)
 
         # ══════════════════════ ① 유리 자판 5종 ══════════════════════
@@ -190,7 +193,7 @@ def main():
         pg.evaluate("() => { try { document.querySelectorAll('#bubbles .tr-msg').forEach(e => e.remove()); } catch (e) {} }")
         pg.click('#textInput'); pg.wait_for_timeout(450)
         k_cj = kb_state(pg)
-        need_cj = ['ㅣ','ㆍ','ㅡ','⌫','ㄱㅋ','ㄴㄹ','ㄷㅌ','보내기','ㅂㅍ','ㅅㅎ','ㅈㅊ','.,?!','!#1','한/영','ㅇㅁ','␣','!']
+        need_cj = ['ㅣ','ㆍ','ㅡ','⌫','ㄱㅋ','ㄴㄹ','ㄷㅌ','보내기','ㅂㅍ','ㅅㅎ','ㅈㅊ','.,?!','!#1','한/영','ㅇㅁ','띄어쓰기⎵','!']
         check('v814c-1a 천지인 기본: 삼성 배열 17키(ㅣㆍㅡ⌫ / ㄱㅋㄴㄹㄷㅌ 보내기 / ㅂㅍㅅㅎㅈㅊ .,?! / !#1 한/영 ㅇㅁ ␣ !) · 상단 탭 [천지인·두벌식·123·기호·영문] · 보조숫자 1~9,0 data-sub',
               k_cj['open'] and not k_cj['hidden'] and k_cj['layout'] == 'cheonji' and k_cj['tabOn'] == '천지인'
               and k_cj['texts'] == need_cj and [x['t'] for x in k_cj['tabs']] == ['천지인','두벌식','123','기호','영문']
@@ -200,10 +203,13 @@ def main():
               k_cj['readOnly'] is True and k_cj['inputmode'] == 'none' and k_cj['caret'] and k_cj['caret']['disp'] != 'none' and k_cj['caret']['anim'] == 'trGkbCaretBlink' and 1 <= k_cj['caret']['w'] <= 3
               and k_cj['keyBg'] == 'rgba(14, 36, 68, 0.34)' and k_cj['keyBc'] == 'rgba(255, 255, 255, 0.42)'
               and k_cj['keyBf'] in (None, 'none') and k_cj['kbBf'] in (None, 'none') and ok_col and 'rgba(0, 6, 18' in (k_cj['keyTs'] or ''), k_cj)
-        check('v814c-1c ● 불빛 점: 보내기 파랑 rgb(56,189,248) · 지우기/닫기 빨강 rgb(239,68,68) · 화면 가로 넘침 0',
-              k_cj['enterAfter'] and k_cj['enterAfter']['bg'] == 'rgb(56, 189, 248)' and '56, 189, 248' in k_cj['enterAfter']['bs']
-              and k_cj['backAfter'] and k_cj['backAfter']['bg'] == 'rgb(239, 68, 68)' and '239, 68, 68' in k_cj['backAfter']['bs']
-              and k_cj['xAfter'] and k_cj['xAfter']['bg'] == 'rgb(239, 68, 68)' and k_cj['sw'] <= k_cj['iw'] + 1, k_cj)
+        check('v814c-1c (v814d 판올림) 우측 빨강·파랑 점 불빛 제거(::after content none) · 은은한 틴트(전송 연파랑 rgba(56,189,248,.24) · 지우기 연빨강 rgba(239,68,68,.2) · 닫기 ✕ 연빨강) · 화면 가로 넘침 0',
+              k_cj['enterAfter'] and k_cj['enterAfter']['content'] in ('none', 'normal') and k_cj['enterAfter']['bg'] in ('rgba(0, 0, 0, 0)', 'transparent')
+              and k_cj['backAfter'] and k_cj['backAfter']['content'] in ('none', 'normal') and k_cj['backAfter']['bg'] in ('rgba(0, 0, 0, 0)', 'transparent')
+              and k_cj['xAfter'] and k_cj['xAfter']['content'] in ('none', 'normal')
+              and k_cj['enterBg'] in ('rgba(56, 189, 248, 0.24)', 'rgba(56, 189, 248, 0.28)')
+              and k_cj['backBg'] in ('rgba(239, 68, 68, 0.2)', 'rgba(239, 68, 68, 0.18)')
+              and k_cj['xBg'] in ('rgba(239, 68, 68, 0.22)', 'rgba(239, 68, 68, 0.18)') and k_cj['sw'] <= k_cj['iw'] + 1, k_cj)
 
         # 천지인 3연타 쌍자음 ㄲ ㄸ ㅃ ㅆ ㅉ + ㅃ 조합(빵)
         pair_cases = [('g','ㄲ'),('d','ㄸ'),('b','ㅃ'),('s','ㅆ'),('j','ㅉ')]
@@ -234,7 +240,7 @@ def main():
         # 123 숫자패드
         pg.click('#glassKb .tr-gkb-tab[data-gkbl="num"]', force=True); pg.wait_for_timeout(220)
         k_num = kb_state(pg)
-        need_num = ['1','2','3','⌫','4','5','6','보내기','7','8','9','.,-/','!@#','가','0','␣','!']
+        need_num = ['1','2','3','⌫','4','5','6','보내기','7','8','9','.,-/','!@#','가','0','띄어쓰기⎵','!']
         clear_inp(pg)
         for ch in '1599': tapk(pg, 'char', ch, 70)
         v_num = inp_val(pg)
@@ -246,7 +252,7 @@ def main():
         # 기호 패드 1/3~3/3
         pg.click('#glassKb .tr-gkb-tab[data-gkbl="sym"]', force=True); pg.wait_for_timeout(220)
         k_sym = kb_state(pg)
-        need_sym1 = ['!','?','.',',','(',')','⌫','@',':',';','/','-','♥','보내기','*','_','%','~','^','#','.,?!','123','가','1/3','␣','!']
+        need_sym1 = ['!','?','.',',','(',')','⌫','@',':',';','/','-','♥','보내기','*','_','%','~','^','#','.,?!','123','가','1/3','띄어쓰기⎵','!']
         pg.click('#glassKb .tr-gkb-k[data-gkba="page"]', force=True); pg.wait_for_timeout(160)
         p2 = kb_state(pg)['texts']
         pg.click('#glassKb .tr-gkb-k[data-gkba="page"]', force=True); pg.wait_for_timeout(160)
@@ -266,7 +272,7 @@ def main():
         pg.click('#glassKb .tr-gkb-tab[data-gkbl="eng"]', force=True); pg.wait_for_timeout(220)
         k_lo = kb_state(pg)
         lower_letters = list('qwertyuiop') + list('asdfghjkl') + list('zxcvbnm')
-        need_lo = list('1234567890') + lower_letters[:10] + lower_letters[10:19] + ['⇧'] + lower_letters[19:] + ['⌫','!#1','한/영','!','␣','.','보내기']
+        need_lo = list('1234567890') + lower_letters[:10] + lower_letters[10:19] + ['⇧'] + lower_letters[19:] + ['⌫','!#1','한/영','!','띄어쓰기⎵','.','보내기']
         check('v814c-1i 영문 소문자 기본: 상단 숫자행 1~0 · qwertyuiop/asdfghjkl/⇧ zxcvbnm ⌫ · 하단 !#1 한/영 ! ␣ . 보내기',
               k_lo['layout'] == 'eng' and k_lo['tabOn'] == '영문' and k_lo['texts'] == need_lo, k_lo['texts'])
         clear_inp(pg)
