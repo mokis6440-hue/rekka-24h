@@ -23,6 +23,7 @@
   window.__rkLyr796 = 1;
 
   var ON_KEY = 'rk_kara_lyr_stage_v1';     /* '1' 켜짐(기본) · '0' 꺼짐 */
+  var FAM_KEY = 'rk_kara_fam_v1';          /* v813b — 레키 패밀리 응원단 워터마크 ON/OFF ('1' 기본 ON · '0' OFF) */
   var L_KEY = 'rk_kara_lyr_book_v1';       /* { 곡키: { tx: '가사 원문', at: 시각 } } */
   var SYNC_KEY = 'rk_kara_lyr_sync_v1';    /* { 곡키: 초 } — ±0.5초 수동 싱크 */
   var PER_LINE = 4.2;                      /* 시각 표시도 곡 길이도 없을 때 — 한 줄 4.2초 */
@@ -37,8 +38,9 @@
   var S = {
     on: true, built: 0, timer: 0, key: '', lines: [], idx: -1, t0: 0, ct: -1,
     playing: false, singer: -1, shake: 0, lastPaint: 0, editing: 0, autoVid: 0,
-    times: [], dur: 0, anchor: 0, anchorAt: 0, raf: 0, offset: 0, prog: 0
+    times: [], dur: 0, anchor: 0, anchorAt: 0, raf: 0, offset: 0, prog: 0, famOn: true
   };
+  try { S.famOn = (localStorage.getItem('rk_kara_fam_v1') !== '0'); } catch (eFam0) {}
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -60,6 +62,36 @@
     return true;              /* 기본 활성화(사장님 확정) */
   }
   function saveOn(on) { try { localStorage.setItem(ON_KEY, on ? '1' : '0'); } catch (e) {} }
+  /* ── v813b — 레키 패밀리 응원단 워터마크 ON/OFF (1터치 스위치 · 이 폰에 기억) ── */
+  function readFamOn() {
+    try { if (localStorage.getItem(FAM_KEY) === '0') return false; } catch (e) {}
+    return true;
+  }
+  function saveFamOn(on) { try { localStorage.setItem(FAM_KEY, on ? '1' : '0'); } catch (e) {} }
+  function applyFam() {
+    var rk = $('rkyo');
+    if (rk) { try { rk.classList.toggle('rkk-fam-off', !S.famOn); } catch (e0) {} }
+    var b = $('rkk-fam-btn');
+    if (b) {
+      b.classList.toggle('on', !!S.famOn);
+      b.setAttribute('aria-pressed', S.famOn ? 'true' : 'false');
+      b.setAttribute('aria-label', S.famOn ? '레키 패밀리 응원단 워터마크 끄기' : '레키 패밀리 응원단 워터마크 켜기');
+      var tx = $('rkk-fam-tx');
+      if (tx) tx.textContent = S.famOn ? '응원단 ON' : '응원단 OFF';
+    }
+  }
+  function setFam(on, tell) {
+    S.famOn = !!on;
+    saveFamOn(S.famOn);
+    applyFam();
+    if (tell) {
+      toast(S.famOn
+        ? '레키 패밀리 응원단 워터마크 켜짐 — 악보·가사 위에 아주 은은하게 보여요.'
+        : '레키 패밀리 응원단 워터마크 꺼짐 — 악보·가사만 깔끔하게 보여요.');
+    }
+    try { window.__rkKaraFam = { on: !!S.famOn, at: Date.now() }; } catch (e1) {}
+    return S.famOn;
+  }
 
   /* ── 가사 책(이 폰에 저장) ────────────────────────────────────────────── */
   function book() {
@@ -179,6 +211,24 @@
       if (lyr && lyr.parentNode === ctl && lyr.nextSibling) ctl.insertBefore(v, lyr.nextSibling);
       else ctl.appendChild(v);
     }
+    /* v813b — [응원단 ON/OFF] 1터치 스위치: 레키 패밀리 응원단 반투명 워터마크를 바로 켜고 끈다 */
+    if (!$('rkk-fam-btn')) {
+      var fb = document.createElement('button');
+      fb.type = 'button';
+      fb.id = 'rkk-fam-btn';
+      fb.setAttribute('aria-pressed', S.famOn ? 'true' : 'false');
+      fb.setAttribute('aria-label', S.famOn ? '레키 패밀리 응원단 워터마크 끄기' : '레키 패밀리 응원단 워터마크 켜기');
+      fb.innerHTML = '<span id="rkk-fam-tx">' + (S.famOn ? '응원단 ON' : '응원단 OFF') + '</span>';
+      fb.addEventListener('click', function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        setFam(!S.famOn, true);
+        return false;
+      });
+      var vidb = $('rkk-vid-btn');
+      if (vidb && vidb.parentNode === ctl && vidb.nextSibling) ctl.insertBefore(fb, vidb.nextSibling);
+      else ctl.appendChild(fb);
+    }
+    applyFam();
     return 1;
   }
   function ensureOverlay() {
@@ -609,6 +659,7 @@
 
   try {
     S.on = readOn();
+    S.famOn = readFamOn();
     if (document.body) document.body.classList.toggle('rk-lyr796', S.on);
   } catch (e0) {}
 
@@ -631,6 +682,7 @@
     try {
       listenYt();
       ensureChips(); ensureOverlay(); ensureEditor(); ensureFamItems();
+      try { if (S.famOn == null) S.famOn = readFamOn(); applyFam(); } catch (eFamB) {}
       if (S.on) document.body.classList.add('rk-lyr796');
       paintChips();
       paint(true);
@@ -672,7 +724,9 @@
     },
     setLyrics: function (tx) { return saveEditorText(tx); },
     openEditor: openEditor,
-    paint: function () { return paint(true); }
+    paint: function () { return paint(true); },
+    famOn: function () { return !!S.famOn; },
+    setFam: function (on) { return setFam(!!on, false); }
   };
   function saveEditorText(tx) {
     var song = nowSong();

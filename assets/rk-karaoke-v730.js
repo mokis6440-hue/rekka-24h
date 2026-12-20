@@ -1910,6 +1910,13 @@
   window.rkKaraokeOpen = function (o) { return openKaraoke(o || {}); };
   window.rkKaraokeClose = function () { return closeKaraoke(); };
   window.rkKaraokeToggle = function () { return toggle(); };
+  /* v813b — 검색 → 뒤로가기로 노래방 무대 복귀할 때 선택 칩·검색어 하이라이트 정리 */
+  window.__rkKaraChipClear = function () {
+    K.chipQ = ''; K.song = '';
+    try { paintQuick(); } catch (e0) {}
+    try { var inp = $('rkk-song-q'); if (inp) inp.value = ''; } catch (e1) {}
+    return true;
+  };
   window.rkKaraokeState = function () {
     return {
       on: !!K.on, mic: !!K.mic, micBusy: !!K.micBusy, micErr: K.micErr || '',

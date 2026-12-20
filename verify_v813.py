@@ -17,8 +17,8 @@ SHOTS = '/workspace/shots/v813'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8878
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813b&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813b&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_홈_뷔페집원터치세트4종_412x900.png'
 SHOT2 = SHOTS + '/02_CCTV_통일반투명형광_지도상단필터개수_412x900.png'
@@ -135,12 +135,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813'"),
-            core: sw.includes("'./talk.html?v=813'") && sw.includes("'./assets/talk-mode.css?v=813'") && sw.includes("'./assets/talk-mode.js?v=813'")
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813b'"),
+            core: sw.includes("'./talk.html?v=813b'") && sw.includes("'./assets/talk-mode.css?v=813b'") && sw.includes("'./assets/talk-mode.js?v=813b'")
               && sw.includes("'./assets/rk-cctv-v813.css?v=813'") && sw.includes("'./assets/rk-cctv-v813.js?v=813'") && sw.includes("'./assets/rk-cctv-v812.js?v=813'"),
-            note: sw.indexOf('v813 — ') >= 0 }; }""")
-        check('v813-0a 버전 태그: talk.html?v=813 · talk-mode.css/js?v=813 · sw.js CACHE rekka-24h-v813 + CORE(v813·rk-cctv-v813) + 주석',
-              'talk-mode.js?v=813' in v0['js'] and 'talk-mode.css?v=813' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+            note: sw.indexOf('v813b — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
+        check('v813-0a 버전 태그(v813b 호환): talk.html?v=813b · talk-mode.css/js?v=813b · sw.js CACHE rekka-24h-v813b + CORE(v813b·rk-cctv-v813) + 주석',
+              'talk-mode.js?v=813b' in v0['js'] and 'talk-mode.css?v=813b' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── 1-1 [치명적] 본 앱 열기 차단 (?dev=4984 비관리자) ──
         g0 = pg.evaluate("""() => { const T = window.__talk;
@@ -173,36 +173,45 @@ def main():
         pg.evaluate("() => { localStorage.removeItem('rk_admin_key_v1'); try { window.__talk.closeGlassPanel(true); } catch (e) {} window.__talk.openView('home'); }")
         pg.wait_for_timeout(500)
 
-        # ── 3 홈 뷔페집 원터치 세트 4종 ──
+        # ── 3 홈 부채꼴 캐러셀 안 원터치 세트 4종 (v813b steering — 기존 부채꼴 카드 디자인 복원) ──
         hm = pg.evaluate("""() => { const q = s => document.querySelector(s); const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };
-          const sets = Array.from(document.querySelectorAll('#homeSets .tr-set'));
-          const home = q('.tr-view-home');
-          return { n: sets.length, labels: sets.map(b => b.querySelector('b').textContent.trim()), texts: sets.map(b => b.innerText.replace(/\\s+/g, ' ')),
-            r: sets.map(r), first: sets[0] ? r(sets[0]) : null, homeDisp: home ? getComputedStyle(q('.tr-view-home .tr-home')).display : null,
-            pfStageHidden: (() => { const e = q('#pfStage'); if (!e) return null; const b = e.getBoundingClientRect(); return b.width === 0 || getComputedStyle(q('.tr-view-home .tr-home')).display === 'none'; })(),
-            deck: document.querySelectorAll('#pfDeck .tr-pf-card').length, moreBtn: q('#homeSetsMore') ? r(q('#homeSetsMore')) : null,
+          const cards = Array.from(document.querySelectorAll('#pfDeck .tr-pf-card'));
+          const byCls = c => { const e = cards.find(x => x.classList.contains(c)); return e ? { key: e.getAttribute('data-pf'), label: (e.querySelector('.tr-pf-lb b') || {}).textContent, text: (e.textContent || '').replace(/\\s+/g, ' ').trim(), ...r(e) } : null; };
+          const home = q('.tr-view-home') || q('section[data-view="home"]');
+          const pfStage = q('#pfStage'); const psb = pfStage ? pfStage.getBoundingClientRect() : null;
+          const sets = cards.filter(c => c.classList.contains('is-set')).map(c => ({ key: c.getAttribute('data-pf'), hset: c.getAttribute('data-hset'), label: (c.querySelector('.tr-pf-lb b') || {}).textContent, text: (c.textContent || '').replace(/\\s+/g, ' ').trim(), fav: !!c.querySelector('.tr-pf-fav') }));
+          return { deck: cards.length, setN: sets.length, sets, c: byCls('is-c'), l1: byCls('is-l'), l2: byCls('is-l2'), r1: byCls('is-r'), r2: byCls('is-r2'),
+            pfStageW: psb ? Math.round(psb.width) : 0, pfStageH: psb ? Math.round(psb.height) : 0, homeDisp: pfStage ? getComputedStyle(pfStage).display : null,
+            keys: cards.map(c => c.getAttribute('data-pf')),
             sw: document.documentElement.scrollWidth, iw: innerWidth }; }""")
-        check('v813-3a 홈 맨 위 원터치 세트 4종(출동·서류·이동·휴식) 2×2 큰 버튼 · 문구(바로출동 지도/동의서·요금표·계산서/경로 지도·CCTV·보험사·휴게소/유튜브·숏폼·노래방) · 16카드 기본 숨김(더보기 유지)',
-              hm['n'] == 4 and hm['labels'] == ['출동', '서류', '이동', '휴식']
-              and all(k in hm['texts'][0] for k in ['바로출동 지도', '주변 CCTV', '구난동의서'])
-              and all(k in hm['texts'][1] for k in ['동의서', '요금표', '계산서'])
-              and all(k in hm['texts'][2] for k in ['경로 지도', 'CCTV', '보험사', '휴게소'])
-              and all(k in hm['texts'][3] for k in ['유튜브', '숏폼', '노래방'])
-              and hm['homeDisp'] == 'none' and hm['deck'] == 16 and hm['first']['h'] >= 100 and hm['sw'] <= hm['iw'] + 1, hm)
+        exp16 = sorted(['ai','cam','cctv','route','fee','consent','scan','multi','youtube','karaoke','naver','weather','car','life','guide','talk'])
+        check('v813-3a 홈 부채꼴 캐러셀 복원: 정중앙 «레키 AI 60초» · 왼쪽 2장(서류·출동) · 오른쪽 2장(이동·휴식) 원터치 세트 4장 · 기존 16카드 모두 같은 흐름(총 20장)',
+              hm['deck'] == 20 and hm['setN'] == 4 and hm['c'] and hm['c']['key'] == 'ai' and '레키 AI 60초' in hm['c']['label']
+              and hm['l1'] and hm['l1']['key'] == 'set:docs' and hm['l2'] and hm['l2']['key'] == 'set:dispatch'
+              and hm['r1'] and hm['r1']['key'] == 'set:move' and hm['r2'] and hm['r2']['key'] == 'set:rest'
+              and hm['pfStageW'] > 200 and hm['homeDisp'] != 'none'
+              and sorted([k for k in hm['keys'] if not k.startswith('set:')]) == exp16
+              and hm['sw'] <= hm['iw'] + 1, hm)
+        sets_txt = {s_['hset']: s_['text'] for s_ in hm['sets']}
+        check('v813-3a2 세트 카드 문구·이모지: 출동(바로출동 지도·주변 CCTV·구난동의서) · 서류(동의서·요금표·계산서) · 이동(경로 지도·CCTV·보험사·휴게소) · 휴식(유튜브·숏폼·노래방) · 세트엔 즐겨찾기 별 없음',
+              all(k in sets_txt.get('dispatch', '') for k in ['바로출동 지도', '주변 CCTV', '구난동의서'])
+              and all(k in sets_txt.get('docs', '') for k in ['동의서', '요금표', '계산서'])
+              and all(k in sets_txt.get('move', '') for k in ['경로 지도', 'CCTV', '보험사', '휴게소'])
+              and all(k in sets_txt.get('rest', '') for k in ['유튜브', '숏폼', '노래방'])
+              and all(s_['fav'] is False and s_['hset'] for s_ in hm['sets']), sets_txt)
         pg.screenshot(path=SHOT1)
         check('v813 캡처 01 저장: 01_홈_뷔페집원터치세트4종_412x900.png', os.path.getsize(SHOT1) > 15000)
 
-        # 16카드 더보기
-        pg.click('#homeSetsMore')
-        pg.wait_for_timeout(350)
-        hm2 = pg.evaluate("""() => { const h = document.querySelector('.tr-view-home'); return { more: h.classList.contains('is-more'), disp: getComputedStyle(document.querySelector('.tr-view-home .tr-home')).display, txt: document.querySelector('#homeSetsMore').textContent.trim() }; }""")
-        check('v813-3b [전체 메뉴 16카드 더보기] 토글 → 기존 16카드 무대 표시(is-more) · 버튼 문구 전환',
-              hm2['more'] is True and hm2['disp'] == 'block' and '접기' in hm2['txt'], hm2)
-        pg.click('#homeSetsMore')
+        # 캐러셀 흐름: 오른쪽 카드 탭 → 가운데로 이동(부채꼴 흐름 유지) · 가운데 세트 카드 탭 → 세트 실행
+        pg.evaluate("""() => { const T = window.__talk; const ix0 = T.PF_DECK_ORDER.indexOf('set:move'); T.setPfIdx(ix0); }""")
         pg.wait_for_timeout(250)
+        hm2 = pg.evaluate("""() => { const q = s => document.querySelector(s); const c = q('#pfDeck .tr-pf-card.is-c'); return { ck: c ? c.getAttribute('data-pf') : null, cnt: (q('#pfCount') || {}).textContent }; }""")
+        check('v813-3b 부채꼴 캐러셀 흐름: 이동 세트 카드가 가운데로 오면 카드 수 표시 «N / 20» 갱신',
+              hm2['ck'] == 'set:move' and hm2['cnt'] and hm2['cnt'].endswith('/ 20'), hm2)
+        pg.evaluate("() => { const T = window.__talk; T.setPfIdx(T.PF_DECK_ORDER.indexOf('ai')); }")
+        pg.wait_for_timeout(200)
 
-        # 세트 실행: 출동 → multi 3칸 [gonow, cctv, consent] + ＋ 분할 상한 6칸
-        pg.click('#homeSets .tr-set[data-hset="dispatch"]')
+        pg.evaluate("() => window.__talk.openPfCard('set:dispatch')")
         pg.wait_for_timeout(900)
         s_d = pg.evaluate("""() => { const T = window.__talk; const b = document.querySelector('#mmAddPane');
           const tiles = Array.from(document.querySelectorAll('#mmGrid .tr-mm-tile')).map(t => t.getAttribute('data-kind'));
@@ -227,7 +236,7 @@ def main():
         pg.wait_for_timeout(400)
 
         # 세트: 서류 → docset 자동 100% 확장 (1-2)
-        pg.click('#homeSets .tr-set[data-hset="docs"]')
+        pg.evaluate("() => window.__talk.openPfCard('set:docs')")
         pg.wait_for_timeout(1200)
         d1 = pg.evaluate("""() => { const T = window.__talk; const app = document.querySelector('#appPane').getBoundingClientRect();
           const inp = document.querySelector('#inputBar').getBoundingClientRect(); const rootH = document.querySelector('#talkRoot').getBoundingClientRect().height;
@@ -254,7 +263,7 @@ def main():
               d2['view'] == 'home' and d2['active'] is False and d2['h'] < d2['max'] - 40, d2)
 
         # 세트: 이동 → [route, cctv, life]
-        pg.click('#homeSets .tr-set[data-hset="move"]')
+        pg.evaluate("() => window.__talk.openPfCard('set:move')")
         pg.wait_for_timeout(800)
         s_m = pg.evaluate("""() => ({ view: document.querySelector('#talkRoot').getAttribute('data-view'), tiles: Array.from(document.querySelectorAll('#mmGrid .tr-mm-tile')).map(t => t.getAttribute('data-kind')),
           set: (window.__talkHomeSet || {}).set, add: document.querySelector('#mmAddPane') ? document.querySelector('#mmAddPane').textContent.trim() : '' })""")
@@ -264,7 +273,7 @@ def main():
         pg.wait_for_timeout(300)
 
         # 세트: 휴식 → [youtube, shorts, karaoke]
-        pg.click('#homeSets .tr-set[data-hset="rest"]')
+        pg.evaluate("() => window.__talk.openPfCard('set:rest')")
         pg.wait_for_timeout(900)
         s_r = pg.evaluate("""() => ({ view: document.querySelector('#talkRoot').getAttribute('data-view'), tiles: Array.from(document.querySelectorAll('#mmGrid .tr-mm-tile')).map(t => t.getAttribute('data-kind')), set: (window.__talkHomeSet || {}).set,
           audio: window.__talkMulti && window.__talkMulti.audio })""")
@@ -736,12 +745,15 @@ def main():
         goto(pg3)
         pg3.wait_for_timeout(2300)
         h3 = pg3.evaluate("""() => { const r = e => { const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };
-          const sets = Array.from(document.querySelectorAll('#homeSets .tr-set')).map(r);
-          return { n: sets.length, sets, sw: document.documentElement.scrollWidth, iw: innerWidth, more: !!document.querySelector('#homeSetsMore') }; }""")
-        check('v813-C1 360×780 홈: 원터치 세트 4종 2×2 안에 온전(r ≤ 360 · 2줄) · 가로 넘침 0',
-              h3['n'] == 4 and all(s['r'] <= 360 and s['w'] >= 150 for s in h3['sets']) and h3['sw'] <= h3['iw'] + 1, h3)
+          const cards = Array.from(document.querySelectorAll('#pfDeck .tr-pf-card'));
+          const vis = cards.filter(c => !c.classList.contains('is-far')).map(c => ({ key: c.getAttribute('data-pf'), ...r(c) }));
+          const sets = cards.filter(c => c.classList.contains('is-set')).map(c => ({ key: c.getAttribute('data-pf'), ...r(c) }));
+          const c = cards.find(x => x.classList.contains('is-c'));
+          return { n: sets.length, deck: cards.length, vis, sets, center: c ? c.getAttribute('data-pf') : null, sw: document.documentElement.scrollWidth, iw: innerWidth }; }""")
+        check('v813-C1 360×780 홈 부채꼴 캐러셀: 정중앙 레키 AI 60초 · 세트 4장(좌우 2장씩) 보임 영역 안(r ≤ 360) · 덱 20장 · 가로 넘침 0',
+              h3['n'] == 4 and h3['deck'] == 20 and h3['center'] == 'ai' and all(s_['r'] <= 360 and s_['w'] >= 60 for s_ in h3['vis']) and h3['sw'] <= h3['iw'] + 1, h3)
         # 360 서류 자동 확장
-        pg3.click('#homeSets .tr-set[data-hset="docs"]')
+        pg3.evaluate("() => window.__talk.openPfCard('set:docs')")
         pg3.wait_for_timeout(1200)
         e3 = pg3.evaluate("""() => { const app=document.querySelector('#appPane').getBoundingClientRect(); const inp=document.querySelector('#inputBar').getBoundingClientRect();
           const sc=document.querySelector('#dsFeeScroll'); const r=sc?sc.getBoundingClientRect():null;
@@ -801,7 +813,7 @@ def main():
                 return hashlib.sha256(open(os.path.join(ROOT, pp), 'rb').read()).hexdigest()
             files = ['talk.html', 'assets/talk-mode.css', 'assets/talk-mode.js', 'sw.js',
                      'assets/rk-cctv-v812.js', 'assets/rk-cctv-v813.css', 'assets/rk-cctv-v813.js', 'assets/rk-cctv-fix-v787.js',
-                     'assets/rk-room-v773.js', 'assets/rk-karaoke-v730.js', 'assets/rk-kara-v796.css', 'assets/yt-official-v622.js',
+                     'assets/rk-room-v773.js', 'assets/rk-karaoke-v730.js', 'assets/rk-karaoke-v730.css', 'assets/rk-kara-v796.css', 'assets/rk-kara-v796.js', 'assets/yt-official-v622.js',
                      'assets/rk-shorts-v736.js', 'assets/boot/h/cctv-sheet.html', 'index.html']
             hres = {}
             for fp in files:

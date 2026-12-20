@@ -306,7 +306,7 @@
   }
 
   function bind() {
-    var b = $('rkyo-back'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); close('back'); });
+    var b = $('rkyo-back'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); if (window.rkKaraokeBackStage && window.rkKaraokeBackStage()) return; close('back'); });
     var x = $('rkyo-x'); if (x) x.addEventListener('click', function (e) { e.preventDefault(); close('x'); });
     var pv = $('rkyo-prev'); if (pv) pv.addEventListener('click', function (e) { e.preventDefault(); step(-1); });
     var nx = $('rkyo-next'); if (nx) nx.addEventListener('click', function (e) { e.preventDefault(); step(1); });
@@ -328,16 +328,48 @@
     var root = $('rkyo');
     if (root) root.addEventListener('pointerdown', function () { try { unmuteTouch(); } catch (e) {} }, true);
     var body = $('rkyo-body');
-    if (body) body.addEventListener('click', function (e) {
+    if (body) {
+      /* v813b — 레키 노래방 검색 결과 카드 터치 즉시 재생: 탭 순간(rkk-kb 해제·무대 재등장) 레이아웃이 바뀌어 click 이 사라지는 버그 수정
+         pointerdown → pointerup 이 안 움직였으면(스크롤 아님) 바로 karaokePick(ix) */
+      body.addEventListener('pointerdown', function (e) {
+        if (!S.karaoke) return;
+        var card = e.target && e.target.closest ? e.target.closest('.rkyo-card') : null;
+        if (!card) return;
+        /* v813b — 탭 순간 입력칸 blur → rkk-kb 해제로 레이아웃이 튀어 click 이 사라지지 않게 기본 포커스 이동을 막는다 */
+        try { e.preventDefault(); } catch (x9) {}
+        S.tap = { ix: parseInt(card.getAttribute('data-ix'), 10), x: e.clientX, y: e.clientY, at: Date.now() };
+      }, true);
+      body.addEventListener('pointerup', function (e) {
+        if (!S.karaoke || !S.tap) return;
+        var t = S.tap; S.tap = null;
+        var card = e.target && e.target.closest ? e.target.closest('.rkyo-card') : null;
+        var ix = card ? parseInt(card.getAttribute('data-ix'), 10) : t.ix;
+        if (!isFinite(ix) || ix < 0) return;
+        if (Math.abs(e.clientX - t.x) > 16 || Math.abs(e.clientY - t.y) > 16) return;   /* 쓱 밀어 스크롤 */
+        if (Date.now() - t.at > 900) return;
+        try { e.preventDefault(); e.stopPropagation(); } catch (x0) {}
+        S.tapPickedAt = Date.now();
+        karaokePick(ix);
+      }, true);
+      body.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
       if (!t) return;
       var act = t.getAttribute('data-act');
-      if (act === 'ix') { e.preventDefault(); playAt(parseInt(t.getAttribute('data-ix'), 10)); return; }
+      if (act === 'ix') {
+        e.preventDefault();
+        var ixC = parseInt(t.getAttribute('data-ix'), 10);
+        if (S.karaoke) {
+          if (S.tapPickedAt && Date.now() - S.tapPickedAt < 800) { S.tapPickedAt = 0; return; }
+          karaokePick(ixC); return;
+        }
+        playAt(ixC); return;
+      }
       if (act === 'rx') { e.preventDefault(); pressRx(t.getAttribute('data-rx')); return; }
       if (act === 'report') { e.preventDefault(); openReport(); return; }
       if (act === 'send') { e.preventDefault(); sendComment(); return; }
       if (act === 'mic') { e.preventDefault(); micComment(); return; }
-    });
+      });
+    }
     document.addEventListener('keydown', function (e) {
       if (!S.open) return;
       if (e.key === 'Escape') { e.preventDefault(); if (S.full) exitFull(); else close('esc'); }
@@ -358,11 +390,10 @@
     var cur = fbox.querySelector('iframe');
     S.frameEl = null;
     if (!cur) { try { fbox.innerHTML = ''; } catch (e00) {} return; }
-    try { cur.setAttribute('src', 'about:blank'); } catch (e1) {}
-    /* 그새 새 영상이 들어왔으면 새 플레이어를 지우지 않는다 */
-    setTimeout(function () {
-      try { if (fbox.querySelector('iframe') === cur) fbox.innerHTML = ''; } catch (e2) {}
-    }, 60);
+    /* v813b — 교차 출처 iframe 을 about:blank 로 옮기면 Chrome 히스토리에 끼어들어 다음 뒤로가기 1번이 먹힌다
+       → src 변경 없이 바로 제거(iframe 히스토리 엔트리도 함께 라짐 · 소리 즉시 정지) */
+    try { if (cur.parentNode === fbox) fbox.removeChild(cur); } catch (e1) {}
+    try { if (fbox.querySelector('iframe') === cur) fbox.innerHTML = ''; } catch (e2) {}
   }
   function ytCmd(func, args) {
     var f = S.frameEl || iframeEl();
@@ -890,6 +921,7 @@
     S.now = '곡을 검색하거나 인기 칩을 눌러 주세요';
     S.nowCh = '';
     paint();
+    histSync();
   }
   function karaokeSkip(msg) {
     /* 지금 곡이 응답하지 않거나 막혔을 때 — 다음 재생 가능한 곡으로 */
@@ -935,6 +967,7 @@
       }
     }
     paint();
+    histSync();
   }
   function karaokeLeave() {
     /* 노래방 모드 끄기 — 보던 영상의 소리·재생 상태를 원래대로 되돌린다 */
@@ -949,6 +982,52 @@
       if (S.playing && !S.usingLocal) { try { ytCmd('playVideo'); } catch (e9) {} }
     }
     paint();
+    histSync();
+  }
+
+  /* ══ v813b — 레키 노래방 마감(① 카드 터치 즉시 재생 · ② 무대 1겹 복귀 · ③ 재생/검색 상태를 talk 히스토리와 동기화) ══ */
+  function histSync() { try { if (window.__talkSyncHistory) window.__talkSyncHistory(); } catch (e0) {} }
+  function karaokeLayerOpen() { return !!(S.open && S.karaoke && (S.karaokePlaying || S.tab === 'search' || S.q)); }
+  /* 검색 결과 카드 탭 → ① 키보드 자동 blur/닫기 ② 해당 영상 즉시 재생 ③ 노래방 무대로 부드럽게 자동 스크롤 */
+  function karaokePick(ix) {
+    ix = parseInt(ix, 10);
+    if (!isFinite(ix) || ix < 0) return false;
+    var sq = $('rkk-song-q');
+    try {
+      if (sq && document.activeElement === sq) sq.blur();
+      else if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    } catch (e0) {}
+    var q2 = $('rkyo-q'); try { if (q2 && document.activeElement === q2) q2.blur(); } catch (e1) {}
+    var root = $('rkyo');
+    if (root) { try { root.classList.remove('rkk-kb'); } catch (e2) {} }
+    try { if (window.rkYtVvFit) window.rkYtVvFit(); } catch (e3) {}
+    var ok = playAt(ix, true);
+    /* 노래방 무대로 부드럽게 자동 스크롤 */
+    try {
+      var body = $('rkyo-body');
+      if (body) { if (body.scrollTo) body.scrollTo({ top: 0, behavior: 'smooth' }); else body.scrollTop = 0; }
+      if (root) { if (root.scrollTo) root.scrollTo({ top: 0, behavior: 'smooth' }); else root.scrollTop = 0; }
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e4) {}
+    } catch (e5) {}
+    histSync();
+    try { window.__rkKaraPick = { ix: ix, at: Date.now(), ok: !!ok, blurred: !(sq && document.activeElement === sq), kbOpen: !!(root && root.classList.contains('rkk-kb')) }; } catch (e6) {}
+    return ok;
+  }
+  /* 뒤로가기(뒤로가기 버튼/popstate) 1겹: 검색 결과·재생 중 → 노래방 무대(대기)로 복귀 (메인으로 튕김 0) */
+  function karaokeBackStage() {
+    if (!S.open || !S.karaoke) return false;
+    if (!karaokeLayerOpen()) return false;
+    var sq = $('rkk-song-q'); try { if (sq) sq.blur(); } catch (e0) {}
+    var q2 = $('rkyo-q'); try { if (q2) q2.blur(); } catch (e1) {}
+    var root = $('rkyo'); if (root) { try { root.classList.remove('rkk-kb'); } catch (e2) {} }
+    S.tab = 'official'; S.q = ''; S.items = []; S.ix = -1; S.tap = null;
+    try { var body = $('rkyo-body'); if (body) body.innerHTML = ''; } catch (e3) {}
+    karaokeNoPlay('');
+    try { if (window.__rkKaraChipClear) window.__rkKaraChipClear(); } catch (e4) {}
+    try { if (window.rkYtVvFit) window.rkYtVvFit(); } catch (e5) {}
+    try { window.__rkKaraBack = (window.__rkKaraBack || 0) + 1; } catch (e6) {}
+    histSync();
+    return true;
   }
 
   function playAt(ix, keepBody) {
@@ -972,6 +1051,7 @@
     setNow(it);
     if (it.id) playYt(it.id); else if (S.karaoke) { karaokeNoPlay(); return false; } else localFallback(it);
     if (keepBody) markCards(); else markCards();
+    histSync();
     return true;
   }
 
@@ -1035,17 +1115,19 @@
 
   /* ── 검색(Worker /api/yt-search) ─────────────────────────────────────── */
   /* v760 — 노래방 검색 결과 순서: 앱 안 재생이 막히는 채널(TJ노래방·금영 등)은 뒤로 미루고,
-     여기MR·은성반주기·트로트MR 같이 반주(MR)를 바로 틀 수 있는 결과를 앞에 둔다. */
-  var KARA_BLOCK_CH = /(TJ\s*노래방|태진|금영|KY\s*노래방|KY\s*Karaoke|금영노래방)/i;
-  var KARA_GOOD_CH = /(여기\s*MR|은성\s*반주기|트로트\s*MR|MR\s*tv|Karaoke|노래방\s*MR|반주기)/i;
+     여기MR·은성반주기·트로트MR 같이 반주(MR)를 바로 틀 수 있는 결과를 앞에 둔다.
+     v813b — 은성반주기(실폰에서 앱 안 재생 확인) 최우선 · 임베드 금지 채널은 제목까지 보고 맨 뒤로 */
+  var KARA_BLOCK_CH = /(TJ\s*노래방|태진|금영|KY\s*노래방|KY\s*Karaoke|금영노래방|노래방\s*기계)/i;
+  var KARA_GOOD_CH = /(은성\s*반주기|여기\s*MR|트로트\s*MR|MR\s*tv|Karaoke|노래방\s*MR|반주기)/i;
   function karaokeRank(items) {
     if (!items || !items.length) return items;
     var scored = items.map(function (it, i) {
       var ch = String((it && (it.ch || it.channel)) || '');
       var tt = String((it && it.title) || '');
       var s = 0;
-      if (KARA_BLOCK_CH.test(ch)) s -= 100;                 /* 임베드 금지로 알려진 채널 — 맨 뒤로 */
-      if (KARA_GOOD_CH.test(ch)) s += 30;
+      if (KARA_BLOCK_CH.test(ch) || KARA_BLOCK_CH.test(tt)) s -= 200;   /* 임베드 금지로 알려진 채널 — 맨 뒤로 */
+      if (/은성\s*반주기/.test(ch)) s += 120;                          /* v813b — 앱 안 재생 가능 채널 최우선 */
+      else if (KARA_GOOD_CH.test(ch)) s += 40;
       if (/(MR|반주|노래방|Karaoke|가사)/i.test(tt)) s += 20;
       if (/(여자키|남자키|원키|악보)/i.test(tt)) s += 8;
       if (/(피아노|클래식|piano)/i.test(tt) && !/(MR|반주|노래방)/i.test(tt)) s -= 12;  /* 반주 아닌 연주곡 뒤로 */
@@ -1070,6 +1152,7 @@
     hideTap();
     S.tab = 'search';
     S.q = q;
+    histSync();   /* v813b — 검색 결과는 노래방 무대 위 1겹(뒤로가기 → 무대 복귀) */
     var tabs = $('rkyo-tabs');
     if (tabs) [].slice.call(tabs.querySelectorAll('button[data-tab]')).forEach(function (b) { b.classList.remove('on'); });
     S.items = [];
@@ -1481,6 +1564,7 @@
   function close(why) {
     if (!S.open) return false;
     S.open = 0;
+    S.tap = null; S.tapPickedAt = 0;
     if (S.karaoke) { S.karaoke = 0; S.karaokePlaying = 0; S.karaokeMsg = ''; S.karaokeSaved = null; }
     var root = $('rkyo');
     if (root) {
@@ -1514,6 +1598,7 @@
     if (why === 'back') {
       try { if (window.rkGateShow && (($('rk-gate') || {}).hidden)) window.rkGateShow(); } catch (e6) {}
     }
+    histSync();
     return true;
   }
 
@@ -1579,6 +1664,11 @@
     };
   };
   window.rkYt622 = { S: S, open: open, close: close, setTab: setTab, playAt: playAt, search: runSearch, karaokeEnter: karaokeEnter, karaokeLeave: karaokeLeave, setKaraokeVol: setKaraokeVol };
+  /* v813b — 레키 노래방 마감: 카드 터치 즉시 재생 · 무대 1겹 복귀 · talk 히스토리 연동 */
+  window.rkKaraokeLayerOpen = karaokeLayerOpen;
+  window.rkKaraokeBackStage = karaokeBackStage;
+  window.rkKaraokePick = karaokePick;
+  window.rkKaraokeRank = karaokeRank;
   window.rkYtVvFit = function () { try { vvFit(); } catch (e) {} };   /* v760 — 노래방 검색창 키보드 대응에서 재사용 */
 
   /* 음성 "유튜브에서 ○○ 틀어줘" — 앱이 이미 부르는 손잡이를 감싼다.

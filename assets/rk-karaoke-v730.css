@@ -865,3 +865,48 @@
 @media (prefers-reduced-motion: reduce) {
   .rkkf-mem img, .rkkf-led, .rkkf-led::after, .rkkf-cones i, .rkkf-tw, .rkkm img, .rkkf-glass { animation: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v813b — 레키 패밀리 응원단: 블랙 박스 제거 → 아담(기존 40%) · 은은한 반투명 워터마크
+            (opacity ~0.20 · 악보·가사를 가리지 않음) + 살랑살랑 부드러운 움직임(transform 전용)
+            + [응원단 ON/OFF] 1터치 스위치(#rkyo.rkk-fam-off)
+            · "유튜브 영상 준비 중..." 문구(무대 가운데) 가림 0 — 왼쪽 아래 작은 구석에 조용히
+   ══════════════════════════════════════════════════════════════════════════════ */
+#rkk-fam-mini{
+  position:absolute !important; left:6px !important; right:auto !important; bottom:6px !important; top:auto !important; z-index:9 !important;
+  display:none; align-items:flex-end; gap:3px; pointer-events:none !important;
+  padding:0 !important; border-radius:0 !important;
+  background:none !important; border:0 !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  box-shadow:none !important;
+  opacity:.20 !important;
+  transition:opacity .25s ease !important;
+}
+#rkyo.rkk-on:not(.rkk-wait):not(.rkk-fam-off) #rkk-fam-mini{ display:flex !important; }
+#rkyo.rkk-on.rkk-fam-off #rkk-fam-mini{ display:none !important; }
+#rkyo.rkk-lyr-on #rkk-fam-mini{ display:none !important; }
+#rkk-fam-mini.on{ box-shadow:none !important; border:0 !important; }
+#rkk-fam-mini .rkkm-lb{ display:none !important; }
+#rkk-fam-mini .rkkm{ display:block; width:12px !important; height:12px !important; }
+#rkk-fam-mini .rkkm-dad{ width:13px !important; height:13px !important; }
+#rkk-fam-mini .rkkm-mom{ width:12px !important; height:12px !important; }
+#rkk-fam-mini .rkkm-son{ width:11px !important; height:11px !important; }
+#rkk-fam-mini .rkkm-daughter{ width:10.5px !important; height:10.5px !important; }
+#rkk-fam-mini .rkkm img{
+  filter:none !important; opacity:1;
+  transform-origin:50% 100% !important;
+  animation-name:rkkfWaterSway !important;
+  animation-duration:4.2s !important; animation-timing-function:ease-in-out !important; animation-iteration-count:infinite !important;
+  will-change:transform;
+}
+#rkk-fam-mini .rkkm:nth-child(2) img{ animation-delay:-.9s !important; animation-duration:4.9s !important; }
+#rkk-fam-mini .rkkm:nth-child(3) img{ animation-delay:-1.7s !important; animation-duration:4.5s !important; }
+#rkk-fam-mini .rkkm:nth-child(4) img{ animation-delay:-2.4s !important; animation-duration:5.3s !important; }
+#rkk-fam-mini .rkkm:nth-child(5) img{ animation-delay:-3.1s !important; animation-duration:4.7s !important; }
+@keyframes rkkfWaterSway{
+  0%, 100%{ transform:translateY(0) rotate(-2.2deg); }
+  50%{ transform:translateY(-1.5px) rotate(2.2deg); }
+}
+@media (prefers-reduced-motion:reduce){
+  #rkk-fam-mini .rkkm img{ animation:none !important; }
+}

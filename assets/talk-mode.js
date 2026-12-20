@@ -71,6 +71,11 @@
   var ytFrame2 = $('#ytFrame2'), ytSplitBtn = $('#ytSplitBtn'), ytSnd1 = $('#ytSnd1'), ytSnd2 = $('#ytSnd2');
   var zeroBar = $('#zeroBar'), zeroBarTx = $('#zeroBarTx');
   var ytEmpty = $('#ytEmpty'), ytList = $('#ytList'), ytFallback = $('#ytFallback'), ytFallbackLink = $('#ytFallbackLink'), ytPlayerWrap = $('#ytPlayerWrap');
+  /* v813b — 앞유리 HUD 반투명 반사 글씨 자막 · kb-open 1줄 미니 필름 바 · 유튜브 인기 1터치 칩 */
+  var hudSub = $('#hudSub'), hudUTx = $('#hudUTx'), hudATx = $('#hudATx');
+  var miniFilm = $('#miniFilm'), filmThumbImg = $('#filmThumbImg'), filmIcoUse = $('#filmIcoUse'), filmTitle = $('#filmTitle'), filmState = $('#filmState'), filmPlayBtn = $('#filmPlay'), filmCloseBtn = $('#filmClose');
+  var ytEmptyChips = $('#ytEmptyChips');
+  var hudState = { shown: false, phase: '', text: '', hideT: 0, swapT: 0, pending: null, offT: 0, fadeAt: 0 };
   var mainFrame = $('#mainFrame');
   var appLoading = $('#appLoading'), loadTitle = $('#loadTitle'), loadSub = $('#loadSub');
   var contBtn = $('#contBtn'), contLabel = $('#contLabel'), contState = $('#contState');
@@ -345,6 +350,7 @@
     filmAnimUntil = Date.now() + 560;   /* 높이 전환(.46s) 동안에는 기준 높이를 중간값으로 잡지 않는다 */
     try { syncDeepClass(); } catch (eDeepM) {}
     try { filmApply(); filmFollow(560); } catch (eFm0) {}
+    try { hudLayout(); } catch (eHdM) {}   /* v813b — HUD 자막 위치도 새 프레임에 맞춰 */
   }
   /* ══ v803fix — 상단 모니터 표준 규격 프레임 + 필름 높이 전환 ══════════════
      · 모든 상단 뷰(홈 5장 포트폴리오 · 유튜브 · 도로 CCTV · 카메라 · 경로 지도 ·
@@ -1310,6 +1316,9 @@
     var ms = Math.round((nowMs() - t0) * 10) / 10;
     window.__talkLastSwitchMs = ms;
     syncHistory();   /* v803 — 화면 진입을 히스토리에 쌓아 뒤로가기로 1단계씩 복귀 */
+    try { if (kbState) syncKbFilm(true); } catch (eKbF2) {}   /* v813b — kb-open 중 화면이 바뀌면 미니 필름 바 제목·상태 갱신 */
+    try { if (!hudViewOK()) hudHide(); } catch (eHdH) {}   /* v813b — 홈·서류 등으로 나가면 HUD 자막 정리 */
+    try { hudLayout(); } catch (eHdO) {}
     try { console.log('[talk] view -> ' + name + ' (' + ms + 'ms' + (changed ? '' : ', cached') + ')'); } catch (e) {}
   }
 
@@ -1490,6 +1499,21 @@
     var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12);
     return fetchJSON(url, { method: 'GET' }, 18000).catch(function () { return null; });
   }
+  /* v813b — 마지막 성공 CCTV 목록 캐시(위치 미획득/지연·일시 실패 시 바로 라이브로 폴백) */
+  var CCTV_LAST_DOC_KEY = 'rk_cctv_last_doc_v1';
+  function cctvLastGoodDoc() {
+    if (cctvState.lastGood && cctvState.lastGood.items && cctvState.lastGood.items.length) return cctvState.lastGood;
+    try {
+      var j = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CCTV_LAST_DOC_KEY)) || 'null');
+      if (j && j.items && j.items.length) { cctvState.lastGood = { ok: true, items: j.items }; return cctvState.lastGood; }
+    } catch (e) {}
+    return null;
+  }
+  function cctvRememberDoc(doc) {
+    if (!doc || !doc.items || !doc.items.length) return;
+    cctvState.lastGood = { ok: true, items: doc.items.slice(0, 12) };
+    try { localStorage.setItem(CCTV_LAST_DOC_KEY, JSON.stringify(cctvState.lastGood)); } catch (e) {}
+  }
   function fetchCctvDoc(force) {
     if (cctvState.doc && !force) return Promise.resolve(cctvState.doc);
     if (cctvState.loading && cctvState.loadingP) return cctvState.loadingP;
@@ -1512,12 +1536,24 @@
       });
     }).then(function (j) {
       cctvState.loading = false; cctvState.loadingP = null;
-      cctvState.doc = (j && j.ok) ? j : { ok: false, items: [] };
-      try { window.__talkCctvPos = cctvState.pos; } catch (eCp) {}
-      return cctvState.doc;
+      var good = !!(j && j.ok && j.items && j.items.length);
+      if (good) {
+        cctvState.doc = j;
+        cctvState.docAt = Date.now();
+        cctvRememberDoc(j);
+        try { window.__talkCctvPos = cctvState.pos; } catch (eCp) {}
+        return j;
+      }
+      /* v813b — 빈 목록·일시 실패는 캐시하지 않는다(다음 조회가 곧바로 재시도) · 마지막 성공 목록(캐시)으로 폴백 */
+      cctvState.doc = null;
+      var lg = cctvLastGoodDoc();
+      try { window.__talkCctvPos = cctvState.pos; window.__talkCctvFallback = { at: Date.now(), cached: !!lg }; } catch (eCp2) {}
+      return lg || { ok: false, items: [] };
     }).catch(function () {
       cctvState.loading = false; cctvState.loadingP = null;
-      return cctvState.doc || { ok: false, items: [] };
+      cctvState.doc = null;
+      var lg2 = cctvLastGoodDoc();
+      return lg2 || { ok: false, items: [] };
     });
     cctvState.loadingP = p;
     return p;
@@ -2420,6 +2456,7 @@
     ensureViewExpanded('play:' + it.id);   /* v801y — 새 영상을 틀면 위 화면을 펼쳐서 */
     ytState.idx = i;
     if (ytEmpty) ytEmpty.hidden = true;
+    if (ytPlayerWrap) { try { ytPlayerWrap.classList.remove('is-empty'); } catch (eYe0) {} }   /* v813b — 재생 시작되면 빈 유리 판·인기 칩 숨김 */
     if (ytFallback) ytFallback.hidden = true;
     if (ytPlayerWrap) ytPlayerWrap.hidden = false;
     ytFrame.hidden = false;
@@ -2429,14 +2466,21 @@
     /* v811 — 2분할이 켜져 있으면 두 번째 칸도 함께(다음 영상 · 자동 음소거) */
     if (ytState.split) { try { ytSplitLoadSecond(); ytSplitSyncUI(); } catch (eYs0) {} }
     renderYoutubeList();
-    /* v801s — 가로 1줄 카드 띠에서 지금 재생 중인 카드가 가운데로 오게 스크롤 */
+    /* v801s — 지금 재생 중인 카드가 보이게 스크롤 · v813b — 세로 2열 스크롤 리스트에 맞춰 위아래로 */
     try {
       var onCard = ytList && ytList.querySelector ? ytList.querySelector('.tr-yt-item.on') : null;
       if (onCard) {
-        var cr = onCard.getBoundingClientRect(), lr = ytList.getBoundingClientRect();
-        var target = ytList.scrollLeft + (cr.left - lr.left) - Math.max(0, (lr.width - cr.width) / 2);
-        target = Math.max(0, target);
-        if (ytList.scrollTo) ytList.scrollTo({ left: target, behavior: 'smooth' }); else ytList.scrollLeft = target;
+        var cTop = onCard.offsetTop - ytList.offsetTop;
+        if (ytList.scrollHeight > ytList.clientHeight + 4) {
+          if (cTop < ytList.scrollTop || (cTop + onCard.offsetHeight) > (ytList.scrollTop + ytList.clientHeight)) {
+            if (ytList.scrollTo) ytList.scrollTo({ top: Math.max(0, cTop - 4), behavior: 'smooth' }); else ytList.scrollTop = Math.max(0, cTop - 4);
+          }
+        } else {
+          var cr = onCard.getBoundingClientRect(), lr = ytList.getBoundingClientRect();
+          var target = ytList.scrollLeft + (cr.left - lr.left) - Math.max(0, (lr.width - cr.width) / 2);
+          target = Math.max(0, target);
+          if (ytList.scrollTo) ytList.scrollTo({ left: target, behavior: 'smooth' }); else ytList.scrollLeft = target;
+        }
       }
     } catch (eYsc) {}
     if (ytSub) ytSub.textContent = (it.ch ? it.ch + ' · ' : '') + (it.title || '');
@@ -2581,7 +2625,7 @@
   });
   function showYoutubeFallback(q) {
     if (ytFrame) { try { ytFrame.src = 'about:blank'; } catch (eYf) {} ytFrame.removeAttribute('data-vid'); ytFrame.removeAttribute('data-blank'); ytFrame.hidden = true; }
-    if (ytPlayerWrap) ytPlayerWrap.hidden = true;
+    if (ytPlayerWrap) { ytPlayerWrap.hidden = true; try { ytPlayerWrap.classList.remove('is-empty'); } catch (eYe1) {} }
     if (ytEmpty) ytEmpty.hidden = true;
     if (ytList) ytList.innerHTML = '';
     if (ytFallback) ytFallback.hidden = false;
@@ -2599,12 +2643,16 @@
     ytState.q = q; ytState.kw = kw; ytState.items = []; ytState.idx = 0;
     if (ytInput) ytInput.value = kw;
     if (ytList) ytList.innerHTML = '';
+    /* v813b — 새로 찾는 동안은 빈 유리 판 + 인기 1터치 칩 보여 주기(검은 빈 네모 0) */
+    if (ytPlayerWrap) { ytPlayerWrap.hidden = false; try { ytPlayerWrap.classList.add('is-empty'); } catch (eYe2) {} }
+    if (ytEmpty) ytEmpty.hidden = false;
+    if (ytFrame) ytFrame.hidden = true;
     if (ytFallback) ytFallback.hidden = true;
     if (ytSub) ytSub.textContent = '‘' + q + '’ 영상 찾는 중…';
     var tk = showLoading(loadingLabel('youtube', kw ? q : ''), 280);
-    var j = await fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=6', { method: 'GET', cache: 'no-store' }, 9000);
+    var j = await fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=12', { method: 'GET', cache: 'no-store' }, 9000);
     if (seq !== ytState.seq) return { ok: false, stale: true, q: q, kw: kw, empty: !kw };
-    var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 6) : [];
+    var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 12) : [];
     if (items.length) {
       ytState.items = items;
       playYoutube(0);
@@ -2626,6 +2674,18 @@
     var b = e.target && e.target.closest ? e.target.closest('.tr-yt-item') : null;
     if (!b) return;
     playYoutube(Number(b.getAttribute('data-i')) || 0);
+  });
+  /* v813b — 빈 영상 1터치 인기 칩(트로트 · 7080 발라드 · 렉카 뉴스 · 인기 쇼츠) → 바로 검색·재생 */
+  if (ytEmptyChips) ytEmptyChips.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tr-yt-chip') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var q = b.getAttribute('data-ytq') || (b.textContent || '').trim();
+    if (!q) return;
+    try { window.__talkYtChip = q; } catch (e0) {}
+    try { ensureViewExpanded('ytchip'); } catch (e1) {}
+    openView('youtube', { query: '유튜브에서 ' + q + ' 틀어줘', raw: q });
+    noteActivity(); updateAuto();
   });
 
   /* ══ 8. 말풍선 · 타이핑 · 선택 칩 ═══════════════════════════════════ */
@@ -2753,6 +2813,9 @@
     /* v812 — 상단 «레키 ||||||» 흐르는 파장을 첫 레키 말풍선 안으로 통합 */
     if (who === 'ai' && (text || opts.dom)) { try { attachBubbleEq(row); } catch (eEq0) {} }
     scrollBottom();
+    /* v813b — 앞유리 HUD 자막: 내 말풍선 = 내 글씨 / 레키 말풍선 = 레키 답변 */
+    if (who === 'user' && text) { try { hudUserTurn(text); } catch (eHudU) {} }
+    else if (who === 'ai' && text) { try { hudAnswer(text); } catch (eHudA) {} }
     return row;
   }
   /* v812 — 첫 레키 말풍선 안 파도(14줄기) — 상단 머리줄 #eq 의 흐르는 파장을 말풍선 안으로 옮긴다 */
@@ -2787,6 +2850,7 @@
   function setTypingPreview(txt) {
     var t = String(txt || '').replace(/\s+/g, ' ').trim();
     if (!t) return false;
+    try { hudShow('ai', t); } catch (eHudP) {}   /* v813b — 스트리밍 답변도 HUD 자막에 실시간 */
     var cut = t.length > 80 ? (t.slice(0, 79) + '…') : t;
     if (!typingEl || !typingEl.parentNode) { showTyping(cut); try { window.__talkStreamShownText = t; } catch (e1) {} return true; }
     var wrap = typingEl.querySelector('span');
@@ -2819,7 +2883,7 @@
       var wrap = userTypingEl.querySelector('.tr-utype-wrap');
       if (wrap) { s = document.createElement('span'); s.className = 'tr-utype-tx'; wrap.appendChild(s); }
     }
-    if (s) { s.textContent = txt; return true; }
+    if (s) { s.textContent = txt; try { hudShow('user', txt); } catch (eHudT) {} return true; }
     return false;
   }
   /* v811b — 듣는 중 중복 문구 정리: 위 무대 배지(#dailyTag) + 상태 줄(#rekkiStatus)만 유지.
@@ -2836,6 +2900,7 @@
       } else {
         hideUserTyping();
       }
+      try { hudShow('user', interim || '듣고 있어요…'); } catch (eHudL) {}   /* v813b — 발화 중 실시간 HUD 자막 */
       if (textInput && document.activeElement !== textInput) textInput.placeholder = LISTEN_PLACEHOLDER;
       try { window.__talkListenShown = true; } catch (eLs) {}
       /* v810 — 「듣고 있어요…」 말풍선/녹음 안전 타이머(14초): 응답 지연·인식기 멈춤에도 영구 고착되지 않게 */
@@ -4177,6 +4242,7 @@
 
   function finishTurn() {
     state.busy = false; state.thinking = false;
+    try { hudAnswerDone(); } catch (eHudF) {}   /* v813b — 답변 종료 후 5초 뒤 HUD 자막 서서히 페이드아웃 */
     if (state.shush) setStatus('🤫 조용히 글씨로만 답해요');
     else setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말씀해 보세요');
     state.lastActivity = Date.now();     /* 대화가 끝난 시점부터 4.5초 무입력 카운트 */
@@ -6468,8 +6534,22 @@
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' }
   ];
   var PF_ALIAS = { calc: 'fee', tv: 'youtube' };   /* v807f — 합쳐진 옛 카드 즐겨찾기를 새 카드로 이어 준다 */
+  /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
+     기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
+  var HOME_SET_CARDS = [
+    { key:'set:dispatch', hset:'dispatch', label:'출동', sub:'바로출동 지도 · 주변 CCTV · 구난동의서', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },
+    { key:'set:docs',     hset:'docs',     label:'서류', sub:'동의서 · 요금표 · 계산서', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },
+    { key:'set:move',     hset:'move',     label:'이동', sub:'경로 지도 · 고속도로/국도 CCTV · 보험사·휴게소', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
+    { key:'set:rest',     hset:'rest',     label:'휴식', sub:'유튜브 · 레키 숏폼 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
+  ];
   var PF_INDEX = {}, PF_ORDER = [];
   PF_ITEMS.forEach(function (it, i) { PF_INDEX[it.key] = it; PF_ORDER.push(it.key); });
+  var HOME_SET_INDEX = {}; HOME_SET_CARDS.forEach(function (it) { HOME_SET_INDEX[it.key] = it; });
+  /* 부채꼴 순서: [출동][서류] (←왼쪽 2장) · [레키 AI 60초] (정중앙) · [이동][휴식] (오른쪽 2장→) · 나머지 15카드 순서대로 */
+  var PF_DECK_ITEMS = [HOME_SET_INDEX['set:dispatch'], HOME_SET_INDEX['set:docs'], PF_INDEX['ai'], HOME_SET_INDEX['set:move'], HOME_SET_INDEX['set:rest']]
+    .concat(PF_ITEMS.filter(function (it) { return it.key !== 'ai'; }));
+  var PF_DECK_INDEX = {}, PF_DECK_ORDER = [];
+  PF_DECK_ITEMS.forEach(function (it) { PF_DECK_INDEX[it.key] = it; PF_DECK_ORDER.push(it.key); });
   var FAV_KEY = 'rk_talk_favs_v1';
   var pfFavs = [];
   var pfStage = $('#pfStage'), pfDeck = $('#pfDeck'), pfDots = $('#pfDots'), pfCount = $('#pfCount'), favBtn = $('#favBtn');
@@ -6529,7 +6609,10 @@
 
   function pfCardHtml(it) {
     var art;
-    if (it.video) {
+    if (it.hset) {
+      /* v813b — 원터치 세트 카드(부채꼴 캐러셀 안) · 즐겨찾기 별 없이 큰 대표 이모지 */
+      art = '<span class="tr-pf-art is-set" style="background:' + it.grad + '"><span class="tr-pf-emoji" aria-hidden="true">' + it.emoji + '</span></span>';
+    } else if (it.video) {
       /* v805 — 무음 자동재생 루프(카드용) · 소리 ON 풀버전은 위 모니터(reel 뷰)에서 */
       art = '<span class="tr-pf-art is-reel" style="background:' + it.grad + '">'
         + '<video class="tr-pf-reel" muted autoplay loop playsinline preload="metadata" poster="' + it.poster + '" aria-hidden="true" tabindex="-1">'
@@ -6542,17 +6625,18 @@
     } else {
       art = '<span class="tr-pf-art" style="background:' + it.grad + '"><svg class="tr-ic" aria-hidden="true"><use href="#' + it.ico + '"/></svg></span>';
     }
-    return '<div class="tr-pf-card" role="button" tabindex="-1" data-pf="' + it.key + '" aria-label="' + esc(it.label) + ' — 톡 하면 ' + esc(it.sub) + '">'
+    return '<div class="tr-pf-card' + (it.hset ? ' is-set' : '') + '" role="button" tabindex="-1" data-pf="' + it.key + '"' + (it.hset ? (' data-hset="' + it.hset + '"') : '')
+      + ' aria-label="' + esc(it.label) + ' — 톡 하면 ' + esc(it.sub) + '">'
       + art
       + '<span class="tr-pf-lb"><em>' + esc(it.tag) + '</em><b>' + esc(it.label) + '</b><span>' + esc(it.sub) + '</span><i class="tr-pf-tap" aria-hidden="true">터치하면 앞으로</i></span>'
-      + '<button type="button" class="tr-pf-fav" data-pf="' + it.key + '" aria-pressed="false" aria-label="' + esc(it.label) + ' 즐겨찾기">☆</button>'
+      + (it.hset ? '' : ('<button type="button" class="tr-pf-fav" data-pf="' + it.key + '" aria-pressed="false" aria-label="' + esc(it.label) + ' 즐겨찾기">☆</button>'))
       + '</div>';
   }
   /* v807f — 홈 컴팩트 바 내용: 현재 선택 카드 아이콘·제목·부제·N / 16 */
   function updateHomeMini() {
-    var n = PF_ORDER.length; if (!n) return;
+    var n = PF_DECK_ORDER.length; if (!n) return;
     var idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
-    var it = PF_INDEX[PF_ORDER[idx]] || PF_ITEMS[0];
+    var it = PF_DECK_INDEX[PF_DECK_ORDER[idx]] || PF_DECK_ITEMS[0];
     var ico = document.getElementById('hmIco'), tt = document.getElementById('hmTitle'), ss = document.getElementById('hmSub'), cc = document.getElementById('hmCount');
     if (ico) { ico.style.background = it.grad; var u = ico.querySelector('use'); if (u) u.setAttribute('href', '#' + it.ico); }
     if (tt) tt.textContent = it.label;
@@ -6562,9 +6646,9 @@
   }
   function renderPf() {
     if (!pfDeck) return;
-    var n = PF_ORDER.length, idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
+    var n = PF_DECK_ORDER.length, idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
     $$('.tr-pf-card', pfDeck).forEach(function (b) {
-      var i = PF_ORDER.indexOf(b.getAttribute('data-pf')); if (i < 0) return;
+      var i = PF_DECK_ORDER.indexOf(b.getAttribute('data-pf')); if (i < 0) return;
       var rel = (i - idx + n) % n;
       var cls = rel === 0 ? 'is-c' : rel === 1 ? 'is-r' : rel === n - 1 ? 'is-l' : rel === 2 ? 'is-r2' : rel === n - 2 ? 'is-l2' : 'is-far';
       b.classList.remove('is-c', 'is-r', 'is-l', 'is-r2', 'is-l2', 'is-far');
@@ -6575,7 +6659,7 @@
     });
     if (pfDots) $$('i', pfDots).forEach(function (d, i) { d.classList.toggle('on', i === idx); });
     if (pfCount) pfCount.textContent = (idx + 1) + ' / ' + n;
-    if (pfStage) pfStage.setAttribute('data-active', PF_ORDER[idx]);
+    if (pfStage) pfStage.setAttribute('data-active', PF_DECK_ORDER[idx]);
     try { updateHomeMini(); } catch (eHm1) {}
     if (pfDeck && !pfDeck.classList.contains('is-ready')) {
       /* 처음 배치가 끝난 뒤에만 전환 애니메이션을 켠다(첫 화면에서 카드가 날아 들어오지 않게) */
@@ -6583,25 +6667,29 @@
     }
   }
   function setPfIdx(i) {
-    var n = PF_ORDER.length;
+    var n = PF_DECK_ORDER.length;
     state.pfIdx = (((Number(i) || 0) % n) + n) % n;
     renderPf();
-    try { console.log('[talk] portfolio card -> ' + PF_ORDER[state.pfIdx]); } catch (ePf) {}
+    try { console.log('[talk] portfolio card -> ' + PF_DECK_ORDER[state.pfIdx]); } catch (ePf) {}
   }
   function openPfCard(key) {
-    var it = PF_INDEX[key]; if (!it) return;
-    setPfIdx(PF_ORDER.indexOf(key));
+    var it = PF_DECK_INDEX[key]; if (!it) return;
+    setPfIdx(PF_DECK_ORDER.indexOf(key));
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     noteActivity();
-    runAction(it.act, it.label);
+    if (it.hset) { try { runHomeSet(it.hset); } catch (eHset) {} try { window.__talkHomeSetCard = { set: it.hset, at: Date.now() }; } catch (eHsc) {} }   /* v813b — 캐러셀 속 원터치 세트 카드 → 세트 실행 */
+    else runAction(it.act, it.label);
     updateAuto();
     try { window.__talkPfOpen = key; } catch (ePfo) {}
   }
   function initPfDeck() {
     if (!pfDeck) return;
-    pfDeck.innerHTML = PF_ITEMS.map(pfCardHtml).join('');
-    if (pfDots) pfDots.innerHTML = PF_ITEMS.map(function () { return '<i></i>'; }).join('');
+    pfDeck.innerHTML = PF_DECK_ITEMS.map(pfCardHtml).join('');
+    if (pfDots) pfDots.innerHTML = PF_DECK_ITEMS.map(function () { return '<i></i>'; }).join('');
+    /* v813b — 정중앙 주인공 카드 = «레키 AI 60초»(기본 영상) · 왼쪽 출동·서류 / 오른쪽 이동·휴식 */
+    var aiCx = PF_DECK_ORDER.indexOf('ai');
+    if (aiCx >= 0 && (!state.pfIdx || !PF_DECK_ORDER[state.pfIdx])) state.pfIdx = aiCx;
     loadPfFavs(); syncPfFavs();
     renderPf();
     pfDeck.addEventListener('pointerdown', function (e) {
@@ -6626,9 +6714,9 @@
       if (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         /* v803fix — 좌우로 스와이프하면 이웃 카드가 가운데로 부드럽게 온다(톡 하면 위 모니터에서 열림) */
         pfSwallowUntil = Date.now() + 600;
-        var next = (state.pfIdx + (dx < 0 ? 1 : -1) + PF_ORDER.length) % PF_ORDER.length;
+        var next = (state.pfIdx + (dx < 0 ? 1 : -1) + PF_DECK_ORDER.length) % PF_DECK_ORDER.length;
         setPfIdx(next);
-        try { window.__talkPfSwipe = PF_ORDER[next]; } catch (eP3) {}
+        try { window.__talkPfSwipe = PF_DECK_ORDER[next]; } catch (eP3) {}
       }
     }
     window.addEventListener('pointerup', endPf);
@@ -6655,12 +6743,12 @@
       e.preventDefault();
       var key = b.getAttribute('data-pf');
       /* v803fix — 옆 카드를 톡 하면 그 카드가 가운데로 부드럽게 오고, 가운데 카드를 톡 하면 위 모니터에서 바로 연다 */
-      if (!b.classList.contains('is-c')) { setPfIdx(PF_ORDER.indexOf(key)); return; }
+      if (!b.classList.contains('is-c')) { setPfIdx(PF_DECK_ORDER.indexOf(key)); return; }
       openPfCard(key);
     });
     pfDeck.addEventListener('keydown', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.tr-pf-card') : null;
-      if (e.key === 'Enter' || e.key === ' ') { if (b) { e.preventDefault(); if (b.classList.contains('is-c')) openPfCard(b.getAttribute('data-pf')); else setPfIdx(PF_ORDER.indexOf(b.getAttribute('data-pf'))); } }
+      if (e.key === 'Enter' || e.key === ' ') { if (b) { e.preventDefault(); if (b.classList.contains('is-c')) openPfCard(b.getAttribute('data-pf')); else setPfIdx(PF_DECK_ORDER.indexOf(b.getAttribute('data-pf'))); } }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); setPfIdx(state.pfIdx - 1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); setPfIdx(state.pfIdx + 1); }
     });
@@ -7617,7 +7705,8 @@
   var VOL_AUTO_HIDE_MS = 2800;
   function volAllowedView(v) {
     /* v807g — 일상대화 무대·문서 스캔은 소리 없는 화면 → 볼륨 아이콘 숨김 */
-    return !(v === 'home' || v === 'route' || v === 'fee' || v === 'docset' || v === 'cctv' || v === 'naver' || v === 'daily' || v === 'docscan');
+    /* v813b — 멀티 모니터 화면의 둥둥 뜨는 회색 스피커 동그라미(#volFab) 완전 삭제(각 칸 개별 스피커·입력칸 타건음 토글로 중복 · 겹침 0) */
+    return !(v === 'home' || v === 'route' || v === 'fee' || v === 'docset' || v === 'cctv' || v === 'naver' || v === 'daily' || v === 'docscan' || v === 'multi');
   }
   function touchVolAuto(ms) {
     clearTimeout(volUi.hideT); volUi.hideT = 0;
@@ -8359,7 +8448,7 @@
      v812 — 모든 겹(전체 확장 z · 카드/뷰 v: · CCTV 1칸 f · 아크 a · 유리폴더 g · 카메라 cam · 피드백 fb · 안내 gd · 퀵 qd ·
             정품 모듈 x: · 바로출동 gn/gns)을 «열린 시각» 하나로 정렬 → 무조건 가장 최근에 연 것부터 딱 1겹씩.
      · 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다(가드 엔트리 재적재). */
-  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0, mf: 0 };
+  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0, mf: 0, ks: 0 };
   function ovTouch(key, isOpen) {
     if (isOpen) { if (!ovT[key]) ovT[key] = ++ovSeq; }
     else ovT[key] = 0;
@@ -8400,6 +8489,11 @@
     if (qdOpen) ents.push({ s: 'qd', t: ovT.qd });
     /* v809 — 정품 모듈 오버레이(전국관제·CCTV·원링크·단톡방·노래방) — extPush 가 기록한 열린 시각 */
     (talkExt || []).forEach(function (x) { ents.push({ s: 'x:' + x.id, t: (x && x.t) || (ovSeq + 0.5) }); });
+    /* v813b — 레키 노래방 검색 결과·재생 중 1겹: 뒤로가기 → 메인으로 튕김 0 · 노래방 무대로 1겹 복귀(LIFO) */
+    var karaLayer = false;
+    try { karaLayer = !!(window.rkKaraokeLayerOpen && window.rkKaraokeLayerOpen()); } catch (eKl) {}
+    ovTouch('ks', karaLayer);
+    if (karaLayer) ents.push({ s: 'ks', t: ovT.ks });
     /* v811 — 바로출동 풀스크린 · 접수 카드 */
     var gnOpen = !!(typeof GN !== 'undefined' && GN && GN.open);
     ovTouch('gn', gnOpen);
@@ -8468,6 +8562,8 @@
     if (seg === 'gn') { try { closeGoNow(true); } catch (eGn) {} return; }
     /* v813 — 지도 톡 확대 → 뒤로가기 1번에 4+1 CCTV 화면으로 복귀 */
     if (seg === 'mf') { try { if (typeof window.rkCmapFull === 'function') window.rkCmapFull(false); } catch (eMfR) {} try { syncHistory(); } catch (eMfR2) {} return; }
+    /* v813b — 레키 노래방 검색 결과·재생 → 노래방 무대(대기)로 1겹 복귀 */
+    if (seg === 'ks') { try { if (window.rkKaraokeBackStage) window.rkKaraokeBackStage(); } catch (eKsB) {} return; }
     /* v813 — 레키 숏폼(모듈 자체 popstate 사용) 1겹 닫기 */
     if (seg === 'x:rks') { try { if (typeof window.rkShortsClose === 'function') window.rkShortsClose(); } catch (eRks) {} return; }
     /* v809 — 정품 모듈 오버레이(외부 창) 한 단계 닫기 */
@@ -8512,6 +8608,7 @@
           }
         } finally { hal.reverting--; }
         try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e1) {}
+        try { syncHistory(); } catch (eHs2) {}   /* v813b — 한 단계 복귀 뒤 실제 화면 상태와 히스토리 깊이를 다시 맞춤(노래방 무대 복귀 등) */
         try { console.log('[talk] back -> ' + JSON.stringify(hal.path)); } catch (e2) {}
         return;
       }
@@ -8842,7 +8939,7 @@
     else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-60s-ad-poster.jpg?v=805"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
     else if (kind === 'cctv') body = '<div class="tr-mm-ph">CCTV 찾는 중…</div>';
     else if (kind === 'gonow') body = mmMiniMapHtml() + '<span class="tr-mm-sp-badge">🚨 바로출동 지도 · 톡 하면 열려요</span>';
-    else if (kind === 'consent') body = '<div class="tr-mm-sp"><i aria-hidden="true">📄</i><b>구난동의서</b><span>별지 제15호 · 서명·저장</span><em>톡 하면 열려요</em></div>';
+    else if (kind === 'consent') body = '<div class="tr-mm-sp"><i aria-hidden="true">📄</i><b>구난동의서</b><span>별지 제15호 · <i class="tr-mm-nw">서명·저장</i></span><em>톡 하면 열려요</em></div>';
     else if (kind === 'invoice') body = '<div class="tr-mm-sp"><i aria-hidden="true">🧾</i><b>표준요금 계산서</b><span>공식 양식 · 1원 단위</span><em>톡 하면 열려요</em></div>';
     else if (kind === 'shorts') body = '<div class="tr-mm-sp"><i aria-hidden="true">🎬</i><b>레키 숏폼</b><span>60초 광고 · 숏폼 영상</span><em>톡 하면 열려요</em></div>';
     else if (kind === 'karaoke') body = '<div class="tr-mm-sp"><i aria-hidden="true">🎤</i><b>노래방</b><span>유튜브·가요 검색</span><em>톡 하면 열려요</em></div>';
@@ -8972,7 +9069,27 @@
     if (kind === 'cctv') {
       var it = tile._mmIt;
       if (!it) {
-        fetchCctvDoc(false).then(function (doc) { var items = (doc && doc.items) || []; if (!tile.parentNode) return; tile._mmIt = items[0]; if (tile._mmIt) mmGoLive(tile); });
+        /* v813b — 목록이 비어도 캐시 → 부곡동 기본 좌표 폴백 → 자동 재시도로 라이브 영상까지 이어 간다 */
+        var mmTryCctvGo = function (n) {
+          fetchCctvDoc(n > 1).then(function (doc) {
+            if (!tile.parentNode) return;
+            var it0 = ((doc && doc.items) || [])[0];
+            if (it0) { tile._mmIt = it0; mmGoLive(tile); return; }
+            var c0 = cctvLastGoodDoc();
+            if (c0 && c0.items && c0.items[0]) { tile._mmIt = c0.items[0]; mmGoLive(tile); return; }
+            if (n === 1) {
+              cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+                if (!tile.parentNode) return;
+                var it2 = ((j2 && j2.items) || [])[0];
+                if (it2) { cctvState.doc = j2; cctvRememberDoc(j2); tile._mmIt = it2; mmGoLive(tile); return; }
+                if (n < 4) setTimeout(function () { if (tile.parentNode) mmTryCctvGo(n + 1); }, 1300 * n);
+              });
+              return;
+            }
+            if (n < 4) setTimeout(function () { if (tile.parentNode) mmTryCctvGo(n + 1); }, 1300 * n);
+          });
+        };
+        mmTryCctvGo(1);
         return true;
       }
       if (it.kind === 'img') {
@@ -9017,14 +9134,13 @@
         mmUpdateState();
       });
     } else if (kind === 'cctv') {
-      fetchCctvDoc(false).then(function (doc) {
-        if (!tile.parentNode) return;
-        var items = (doc && doc.items) || [];
+      /* v813b — 위치 미획득/지연·일시 실패로 빈 목록이 와도 빈 화면으로 굳지 않는다:
+         최근 성공 캐시 → 부곡동 기본 좌표(37.3345, 126.8636) 직접 조회 → 짧은 간격 자동 재시도(최대 4회) */
+      var mmCctvApply = function (items) {
+        if (!tile.parentNode || !items || !items.length) return false;
         var it = items[0];
-        if (!it) { if (!mmIsLiveTile(tile)) body.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요</div>'; return; }
         tile._mmIt = it;
         if (it.kind === 'img') {
-          /* 정지 이미지 스트림 = 그대로 즉시 썸네일 */
           if (!$('img.tr-mm-vid, video.tr-mm-vid', tile)) {
             var im = document.createElement('img'); im.className = 'tr-mm-vid'; im.alt = ''; im.src = it.stream;
             body.innerHTML = ''; body.appendChild(im);
@@ -9034,8 +9150,46 @@
           body.innerHTML = '<div class="tr-mm-thumbwrap tr-mm-cctvthumb"><span class="tr-mm-playbadge">📹</span><b>' + esc(it.name || '도로 CCTV') + '</b><i>' + (it.distKm != null ? esc(it.distKm + 'km · ') : '') + '탭하면 실시간</i></div>';
           tile.classList.add('is-thumb');
         }
+        tile.classList.remove('is-cctv-wait');
         mmUpdateState();
-      });
+        try { window.__talkMmCctv = { tile: Number(tile.getAttribute('data-i')), tries: tile._mmCctvTries || 1, name: it.name || '', cached: !!tile._mmCctvCached }; } catch (eMc) {}
+        return true;
+      };
+      var mmCctvLater = function () {
+        if (!tile.parentNode) return;
+        if ((tile._mmCctvTries || 0) >= 4) {
+          body.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>';
+          tile.classList.add('is-cctv-wait');
+          return;
+        }
+        tile.classList.add('is-cctv-wait');
+        if (!mmIsLiveTile(tile)) body.innerHTML = '<div class="tr-mm-ph">CCTV 다시 찾는 중…</div>';
+        clearTimeout(tile._mmCctvTimer);
+        tile._mmCctvTimer = setTimeout(function () { if (tile.parentNode) mmCctvLoad(); }, 1200 * (tile._mmCctvTries || 1));
+      };
+      var mmCctvLoad = function () {
+        tile._mmCctvTries = (tile._mmCctvTries || 0) + 1;
+        var tr = tile._mmCctvTries;
+        fetchCctvDoc(tr > 1).then(function (doc) {
+          if (!tile.parentNode || mmIsLiveTile(tile)) return;
+          var items = (doc && doc.items) || [];
+          if (items.length) { mmCctvApply(items); return; }
+          var cache = cctvLastGoodDoc();
+          if (cache && cache.items && cache.items.length) { tile._mmCctvCached = true; mmCctvApply(cache.items); return; }
+          if (tr === 1) {
+            cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+              if (!tile.parentNode || mmIsLiveTile(tile)) return;
+              var it2 = (j2 && j2.items) || [];
+              if (it2.length) { cctvState.doc = j2; cctvRememberDoc(j2); mmCctvApply(it2); return; }
+              mmCctvLater();
+            });
+            return;
+          }
+          mmCctvLater();
+        });
+      };
+      body.innerHTML = '<div class="tr-mm-ph">CCTV 찾는 중…</div>';
+      mmCctvLoad();
     } else if (kind === 'video') {
       tile.classList.add('is-thumb');   /* 포스터만 있는 정지 썸네일 — 활성/터치한 칸만 실제 로드·재생 */
     }
@@ -13524,6 +13678,8 @@
     kbState = on;
     root.classList.toggle('kb-open', on);
     try { window.__talkKbOpen = on; } catch (e0) {}
+    try { syncKbFilm(on); } catch (eKbF) {}   /* v813b — kb-open 시 위 화면을 1줄 미니 필름 바(44px)로 말아 남김 */
+    try { hudLayout(); } catch (eKbH) {}
     if (on) { try { chatPane.classList.remove('is-palm'); } catch (e1) {} try { scrollBottom(); } catch (e2) {} }
     else { try { updateRekki(); } catch (e3) {} }
   }
@@ -14540,8 +14696,8 @@
        · onelink   원링크 고객 출동 상황실 · 기사 관제 (onelink-v614)
        · karaoke   레키 노래방 (yt-official-v622 + rk-karaoke-v730 + rk-kara-v796) */
   var TALK_BUNDLES = {
-    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813', 'assets/rk-kara-v796.css?v=813'],
-      js: ['assets/yt-official-v622.js?v=813', 'assets/rk-karaoke-v730.js?v=813', 'assets/rk-kara-v796.js?v=813'] },
+    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813b', 'assets/rk-kara-v796.css?v=813b'],
+      js: ['assets/yt-official-v622.js?v=813b', 'assets/rk-karaoke-v730.js?v=813b', 'assets/rk-kara-v796.js?v=813b'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=807'], js: ['assets/rk-life-v731.js?v=807h'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
@@ -15671,6 +15827,187 @@
     setInterval(function () { if (!GN.open) return; gnSyncMiniState(); }, 220);
   }
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     v813b ① — 자동차 앞유리 HUD 반투명 반사 글씨 자막
+       · 위 화면(유튜브 · CCTV · 지도 · 멀티 등)을 열어 둔 채 입력 · 발화 · 답변 받을 때
+         창을 올리고 내릴 필요 없이 위 화면 하단 가장자리에 은은한 유리 띠 + 흰/하늘빛 반사 글씨
+       · 입력/말하기 중: 내 실시간 글씨 → 레키 답변: 내 글씨 페이드아웃 + 레키 답변 같은 자리
+         → 답변 종료 후 5초 뒤 서서히 페이드아웃 · 다시 입력하면 재등장
+       · pointer-events:none (터치 방해 0) · rgba 유리 톤만(blur 0 · GPU opacity/transform)
+     v813b ② — kb-open 1줄 미니 필름 바(44px) — 썸네일/제목 · [⏸/▶] · [✕]
+     ══════════════════════════════════════════════════════════════════════ */
+  var HUD_FADE_MS = 5000;
+  function hudViewOK() {
+    try {
+      var v = state && state.view;
+      if (!v || v === 'home' || v === 'daily' || v === 'docset' || v === 'docscan') return false;
+      if (root.getAttribute('data-size') === 'hide') return false;
+      return true;
+    } catch (e0) { return false; }
+  }
+  function hudLayout() {
+    if (!hudSub) return;
+    var on = !!(hudState.shown && hudViewOK());
+    root.classList.toggle('hud-visible', on);
+    if (!on) { hudSub.hidden = true; return; }
+    hudSub.hidden = false;
+    try {
+      var rr = root.getBoundingClientRect(), ar = appPane.getBoundingClientRect();
+      var vr = (viewsHost && viewsHost.getBoundingClientRect) ? viewsHost.getBoundingClientRect() : ar;
+      var kbOn = root.classList.contains('kb-open');
+      var h = hudSub.offsetHeight || 36;
+      var top, base;
+      if (kbOn) { top = Math.round(ar.bottom - rr.top + 3); base = Math.round(ar.bottom - rr.top); }
+      else {
+        /* 위 화면(영상·지도·CCTV 본문)의 하단 가장자리 위에 띄운다 — 유리 폴더 띠(마퀴)는 가리지 않는다 */
+        base = Math.round(vr.bottom - rr.top);
+        top = Math.round(base - h - 6); if (top < 4) top = 4;
+      }
+      hudSub.style.top = top + 'px';
+      try { window.__talkHudBox = { on: on, top: top, h: h, appBottom: base, appTop: Math.round(ar.top - rr.top), kb: kbOn, phase: hudState.phase }; } catch (e0) {}
+    } catch (e1) {}
+  }
+  function hudApply(phase, text) {
+    if (!hudSub) return;
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (phase === 'user') { if (hudUTx) hudUTx.textContent = t; }
+    else { if (hudATx) hudATx.textContent = t; }
+    hudSub.setAttribute('data-phase', phase);
+    hudSub.hidden = false;
+    hudSub.classList.add('on');
+    hudState.phase = phase; hudState.text = t; hudState.shown = true;
+    hudLayout();
+    try { window.__talkHud = { shown: true, phase: phase, text: t.slice(0, 120), at: Date.now(), fadeMs: HUD_FADE_MS, fadeAt: hudState.fadeAt || 0 }; } catch (e2) {}
+  }
+  function hudShow(phase, text) {
+    if (!hudSub) return;
+    if (!hudViewOK()) return;   /* 위 화면(유튜브·CCTV·지도 등)을 열어 둔 때만 — 홈·서류·일상대화 무대에서는 숨김 */
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (t.length > 180) t = t.slice(0, 179) + '…';
+    if (!t) return;
+    clearTimeout(hudState.hideT); hudState.hideT = 0;
+    if (hudState.shown && hudState.phase && hudState.phase !== phase) {
+      /* 사용자 자막 → 레키 답변: 같은 자리에서 부드럽게 교차 페이드 */
+      hudSub.classList.add('is-swap');
+      clearTimeout(hudState.swapT);
+      hudState.pending = { phase: phase, text: t };
+      hudState.swapT = setTimeout(function () {
+        hudState.swapT = 0;
+        var p = hudState.pending; hudState.pending = null;
+        if (!p) return;
+        hudApply(p.phase, p.text);
+        try { hudSub.classList.remove('is-swap'); } catch (e0) {}
+      }, 160);
+      return;
+    }
+    clearTimeout(hudState.swapT); hudState.swapT = 0; hudState.pending = null;
+    hudSub.classList.remove('is-swap');
+    hudApply(phase, t);
+  }
+  function hudInput(text) {
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) { if (hudState.phase === 'user') hudHide(); return; }
+    hudShow('user', t);
+  }
+  function hudUserTurn(text) { hudShow('user', text); }
+  function hudAnswer(text) {
+    hudShow('ai', text);
+    if (!state.busy && !state.speaking && !state.thinking) hudAnswerDone();
+  }
+  function hudAnswerDone() {
+    if (!hudState.shown) return;
+    clearTimeout(hudState.hideT);
+    hudState.fadeAt = Date.now() + HUD_FADE_MS;
+    hudState.hideT = setTimeout(function () {
+      hudState.hideT = 0;
+      if (hudState.phase === 'ai' && !state.busy && !state.speaking) hudHide();
+    }, HUD_FADE_MS);
+    try { if (window.__talkHud) window.__talkHud.fadeAt = hudState.fadeAt; } catch (e1) {}
+  }
+  function hudHide() {
+    clearTimeout(hudState.hideT); hudState.hideT = 0;
+    clearTimeout(hudState.swapT); hudState.swapT = 0; hudState.pending = null;
+    hudState.shown = false; hudState.phase = ''; hudState.text = ''; hudState.fadeAt = 0;
+    try { if (hudSub) { hudSub.classList.remove('on', 'is-swap'); hudSub.setAttribute('data-phase', ''); } } catch (e0) {}
+    try { root.classList.remove('hud-visible'); } catch (e1) {}
+    clearTimeout(hudState.offT);
+    hudState.offT = setTimeout(function () { if (!hudState.shown && hudSub) hudSub.hidden = true; }, 320);
+    try { window.__talkHud = { shown: false, phase: '', text: '', at: Date.now() }; } catch (e2) {}
+  }
+  /* ── kb-open 미니 필름 바 ── */
+  function syncKbFilm(on) {
+    var film = !!on && state.view !== 'home';
+    root.classList.toggle('kb-film', film);
+    if (film) syncMiniFilm();
+  }
+  function syncMiniFilm() {
+    if (!miniFilm) return;
+    var v = state.view, ico = '#i-play', thumb = '', title = '', sub = '', canPlay = false, paused = false;
+    try {
+      if (v === 'youtube') {
+        var vid = (ytFrame && ytFrame.getAttribute('data-vid')) || '';
+        var ready = !!(vid && ytFrame.getAttribute('data-blank') !== '1');
+        if (ready) thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(vid) + '/default.jpg';
+        title = miniViewTitle() || '유튜브';
+        var it = ytState.items && ytState.items[ytState.idx];
+        var chNm = (it && (it.ch || it.channel)) ? (it.ch || it.channel) : '';
+        canPlay = true; paused = !!window.__talkMiniPaused;
+        sub = ready ? ((paused ? '일시정지' : '재생 중') + (chNm ? (' · ' + chNm) : '')) : '유튜브';
+      } else if (v === 'reel') {
+        ico = '#i-film'; title = '레키 60초 영상'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
+      } else if (v === 'cctv') {
+        ico = '#i-cctv'; title = '도로 CCTV'; sub = '내 주변 실시간';
+        var vs = $$('video', cctvGrid); canPlay = vs.length > 0; paused = vs.length ? vs.some(function (x) { return x.paused; }) : false;
+      } else if (v === 'route') {
+        ico = '#i-route'; title = state.nationwide ? '전국 관제 지도' : '경로 지도';
+      } else if (v === 'naver') {
+        ico = '#i-search'; title = '네이버';
+      } else if (v === 'main') {
+        ico = '#i-home'; title = '본 앱'; canPlay = true;
+      } else if (v === 'multi') {
+        ico = '#i-cctv'; title = '멀티 모니터'; sub = (typeof mm !== 'undefined' && mm && mm.layout && mm.layout.length ? (mm.layout.length + '분할') : ''); canPlay = true;
+      } else {
+        title = miniViewTitle() || '화면';
+      }
+      if (!sub) sub = paused ? '일시정지' : (canPlay ? (paused ? '일시정지' : '재생 중') : '보는 중');
+      if (filmTitle) filmTitle.textContent = title;
+      if (filmState) filmState.textContent = sub;
+      if (filmIcoUse) filmIcoUse.setAttribute('href', ico);
+      if (filmThumbImg) {
+        if (thumb) {
+          if (filmThumbImg.getAttribute('src') !== thumb) filmThumbImg.setAttribute('src', thumb);
+          filmThumbImg.hidden = false;
+        } else { filmThumbImg.hidden = true; filmThumbImg.removeAttribute('src'); }
+      }
+      if (filmPlayBtn) {
+        filmPlayBtn.hidden = !canPlay;
+        filmPlayBtn.textContent = paused ? '▶' : '⏸';
+        filmPlayBtn.setAttribute('aria-label', paused ? '재생' : '일시정지');
+      }
+      try { window.__talkMiniFilm = { on: root.classList.contains('kb-film'), view: v, title: title, sub: sub, paused: paused, canPlay: canPlay, thumb: !!thumb }; } catch (e0) {}
+    } catch (e1) {}
+  }
+  function filmCloseView() {
+    try {
+      if (state.view === 'youtube') stopMusic();
+      else if (state.view === 'reel' && reelVideo) { try { reelVideo.pause(); } catch (e0) {} }
+      else if (state.view === 'cctv') { $$('video', cctvGrid).forEach(function (x) { try { x.pause(); } catch (e1) {} }); }
+    } catch (e2) {}
+    try { openView('home', { raw: '' }); } catch (e3) {}
+    try { window.__talkFilmClosed = (window.__talkFilmClosed || 0) + 1; } catch (e4) {}
+  }
+  /* v813b — 필름 바 버튼을 눌러도 입력칸 포커스(키보드·kb-open)가 풀리지 않게 pointerdown 기본 포커스 이동을 막는다 */
+  if (miniFilm) miniFilm.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('.tr-film-btn')) { try { e.preventDefault(); } catch (e0) {} } });
+  if (filmPlayBtn) filmPlayBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  if (filmCloseBtn) filmCloseBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  if (filmPlayBtn) filmPlayBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { toggleMiniPlay(); } catch (e0) {} syncMiniFilm(); try { window.__talkFilmPlay = (window.__talkFilmPlay || 0) + 1; } catch (e1) {} });
+  if (filmCloseBtn) filmCloseBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); filmCloseView(); });
+  if (textInput) textInput.addEventListener('input', function () { try { hudInput(textInput.value); } catch (eHi0) {} });
+  if (textInput) textInput.addEventListener('focus', function () { try { if (textInput.value) hudInput(textInput.value); } catch (eHi1) {} });
+  try { window.addEventListener('resize', function () { try { hudLayout(); } catch (eHr0) {} try { if (kbState) syncMiniFilm(); } catch (eHr1) {} }); } catch (eHr2) {}
+  try { if (window.ResizeObserver && appPane) new ResizeObserver(function () { try { hudLayout(); } catch (eHro) {} }).observe(appPane); } catch (eHro2) {}
+  try { setInterval(function () { if (kbState && root.classList.contains('kb-film')) { try { syncMiniFilm(); } catch (eHti) {} } }, 450); } catch (eHti2) {}
+
   /* 검증용(읽기 전용 성격의 디버그 핸들) */
   window.__talk = {
     state: state, openView: openView, handleUserText: handleUserText,
@@ -15729,6 +16066,8 @@
     startCctvStream: startCctvStream,
     /* v804 — 포트폴리오 전메뉴·★즐겨찾기·배경효과·멀티모니터·전국관제지도·전화번호 보호 */
     PF_ITEMS: PF_ITEMS, PF_INDEX: PF_INDEX, PF_ORDER: PF_ORDER, FAV_KEY: FAV_KEY,
+    /* v813b — 부채꼴 홈 캐러셀(정중앙 레키 AI 60초 · 왼쪽 출동·서류 · 오른쪽 이동·휴식 · 기존 16카드) */
+    HOME_SET_CARDS: HOME_SET_CARDS, PF_DECK_ITEMS: PF_DECK_ITEMS, PF_DECK_ORDER: PF_DECK_ORDER, PF_DECK_INDEX: PF_DECK_INDEX,
     loadPfFavs: loadPfFavs, togglePfFav: togglePfFav, isPfFav: isPfFav, syncPfFavs: syncPfFavs,
     getPfFavs: function () { return pfFavs.slice(); }, favGridHtml: favGridHtml,
     matchBgFxCmd: matchBgFxCmd, applyBgFxCmd: applyBgFxCmd, bgFx: bgFx, bgFxRender: bgFxRender, bgFxSeason: bgFxSeason, bgFxIsXmas: bgFxIsXmas,
@@ -15844,7 +16183,10 @@
     /* v813 — 뷔페집 원터치 세트 4종 · 4갈래 가입 · 단축번호/.vcf · 피드백 키보드 안전 · 지도 뒤로가기 */
     runHomeSet: runHomeSet, signupOpen: openSignup, signupClose: closeSignup, speedDialOpen: openSpeedDial, speedDialClose: closeSpeedDial,
     speedDialIsOpen: speedDialIsOpen, syncFbKb: syncFbKb, syncHistory: syncHistory,
-    charState: function () { return window.__talkChar || null; }, attachBubbleEq: attachBubbleEq, refreshEqBars: refreshEqBars
+    charState: function () { return window.__talkChar || null; }, attachBubbleEq: attachBubbleEq, refreshEqBars: refreshEqBars,
+    /* v813b — HUD 반투명 반사 글씨 자막 · kb-open 1줄 미니 필름 바 */
+    hudLayout: hudLayout, hudShow: hudShow, hudInput: hudInput, hudAnswer: hudAnswer, hudAnswerDone: hudAnswerDone, hudHide: hudHide, HUD_FADE_MS: HUD_FADE_MS,
+    syncMiniFilm: syncMiniFilm, syncKbFilm: syncKbFilm, filmCloseView: filmCloseView
   };
 
   init();

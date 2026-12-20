@@ -2331,7 +2331,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-typewrap{flex:1 1 auto}
 
 /* ③ 키보드 집중 모드 — 소프트 키보드가 올라오면 상단 앱 프레임/메뉴 띠/손잡이/3버튼을 숨겨 채팅창 높이 확보 */
-.tr-root.kb-open .tr-app{display:none!important}
+.tr-root.kb-open:not(.kb-film) .tr-app{display:none!important}
 .tr-root.kb-open .tr-grabber{display:none!important}
 .tr-root.kb-open .tr-bar-btns{display:none!important}
 .tr-root.kb-open .tr-chat-head{min-height:44px;padding-top:2px;padding-bottom:1px}
@@ -3729,54 +3729,13 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
   #rekkiBadge[data-character="blue"] .tr-rv.is-on{ animation:none !important; }
 }
 
-/* ── ① 홈 원터치 세트 4종 ─────────────────────────────────────────────── */
-.tr-view-home .tr-sets{
-  display:flex; flex-direction:column; gap:8px; padding:10px 12px 6px; min-height:0; flex:1 1 auto;
-  overflow-y:auto; -webkit-overflow-scrolling:touch;
-}
-.tr-sets-hd{ display:flex; align-items:baseline; gap:7px; padding:0 2px; }
-.tr-sets-hd b{ font-size:17px; font-weight:900; letter-spacing:-.5px; color:#0b2d4d; }
-.tr-sets-hd span{ font-size:11px; font-weight:700; color:#4b7a9e; letter-spacing:-.2px; }
-.tr-sets-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-.tr-set{
-  position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left;
-  padding:12px 12px 11px; border-radius:20px; border:1px solid rgba(255,255,255,.95);
-  background:linear-gradient(160deg, rgba(255,255,255,.92) 0%, rgba(224,242,254,.86) 100%);
-  box-shadow:0 6px 16px rgba(26,105,170,.13), inset 0 1px 0 rgba(255,255,255,.95);
-  font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
-  transition:transform .14s ease, box-shadow .16s ease;
-}
-.tr-set:active{ transform:scale(.97); }
-.tr-set::after{
-  content:""; position:absolute; right:11px; top:11px; width:8px; height:8px; border-radius:50%;
-  background:transparent;
-}
-.tr-set.s1{ background:linear-gradient(160deg, rgba(255,255,255,.94) 0%, rgba(254,226,226,.82) 100%); }
-.tr-set.s2{ background:linear-gradient(160deg, rgba(255,255,255,.94) 0%, rgba(219,234,254,.86) 100%); }
-.tr-set.s3{ background:linear-gradient(160deg, rgba(255,255,255,.94) 0%, rgba(204,251,241,.78) 100%); }
-.tr-set.s4{ background:linear-gradient(160deg, rgba(255,255,255,.94) 0%, rgba(233,213,255,.72) 100%); }
-.tr-set-ico{ font-style:normal; font-size:24px; line-height:1; margin-bottom:2px; filter:drop-shadow(0 2px 3px rgba(2,20,36,.16)); }
-.tr-set b{ font-size:19px; font-weight:900; letter-spacing:-.5px; color:#0b2d4d; line-height:1.15; }
-.tr-set span{ font-size:10.5px; font-weight:700; color:#41698b; line-height:1.35; letter-spacing:-.2px; word-break:keep-all; }
-.tr-sets-more{
-  align-self:center; margin:1px 0 2px; height:30px; padding:0 14px; border-radius:999px;
-  border:1px solid rgba(125,211,252,.75); background:rgba(255,255,255,.78); color:#075985;
-  font-family:inherit; font-size:11px; font-weight:900; letter-spacing:-.2px; cursor:pointer;
-  box-shadow:0 2px 8px rgba(26,105,170,.10);
-}
-.tr-sets-more:active{ transform:scale(.97); }
-/* 기본: 세트 4개만 전면 · 16카드는 [더보기] 또는 유리폴더에서 그대로 */
-.tr-view-home .tr-home{ display:none; }
-.tr-view-home.is-more .tr-home{ display:block; flex:1 1 auto; min-height:0; }
-.tr-view-home.is-more .tr-sets{ flex:0 0 auto; padding-bottom:2px; }
-.tr-view-home.is-more .tr-sets-grid{ display:none; }
-.tr-view-home.is-more .tr-sets-hd span{ display:none; }
-/* 접힘(컴팩트)·작은 높이: 세트 숨기고 컴팩트 바만 */
-.tr-root[data-mode="collapsed"] .tr-sets{ display:none; }
-.tr-root[data-mode="collapsed"] .tr-view-home .tr-home{ display:none; }
-.tr-root[data-mode="fresh"] .tr-view-home .tr-home{ display:none; }
-.tr-view-home.is-more .tr-sets-more{ display:inline-flex; }
-@media (max-height: 780px){ .tr-set{ padding:10px 11px 9px; } .tr-set b{ font-size:17px; } .tr-sets-hd b{ font-size:15px; } }
+/* ── ① 홈 부채꼴 캐러셀 안 원터치 세트 4장 (v813b steering — 기존 16카드와 같은 흐름 · 정중앙 레키 AI 60초 · 왼쪽 출동·서류 · 오른쪽 이동·휴식) ── */
+.tr-pf-card.is-set .tr-pf-art{background-image:none}
+.tr-pf-card.is-set .tr-pf-emoji{position:relative;display:block;font-size:42px;line-height:1;filter:drop-shadow(0 5px 6px rgba(2,24,46,.32));animation:trPfFloat 3.6s ease-in-out infinite}
+.tr-pf-card:not(.is-c).is-set .tr-pf-emoji{font-size:30px;animation:none}
+.tr-pf-card.is-l2.is-set .tr-pf-emoji,.tr-pf-card.is-r2.is-set .tr-pf-emoji{font-size:22px}
+.tr-pf-card.is-set .tr-pf-lb em{background:rgba(255,255,255,.9);color:#0b4a78;border:1px solid rgba(186,230,253,.95)}
+@media (max-height: 780px){ .tr-pf-card.is-set .tr-pf-emoji{font-size:34px} }
 
 /* ── ⑥ 멀티 모니터 + 분할 · 세트 전용 칸 ─────────────────────────────── */
 .tr-mm-head .tr-mm-add{
@@ -3951,3 +3910,136 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 /* 다른 하단 모달들도 키보드 오픈 시 입력칸이 키보드 위에 오도록 안전 보정(root 가 --root-h 로 이미 줄지만 카드 max-height 보장) */
 .tr-pfld.kb-up, .tr-pfld:has(input:focus), .tr-pfld:has(textarea:focus){ justify-content:flex-start; padding-top:max(10px, env(safe-area-inset-top,0px)); }
 .tr-pfld:has(input:focus) .tr-pfld-card, .tr-pfld:has(textarea:focus) .tr-pfld-card{ border-radius:0 0 20px 20px; max-height:100%; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v813b — ① 자동차 앞유리 HUD 반투명 반사 글씨 자막
+            ② kb-open 1줄 미니 필름 바(약 40~44px) 복구 · kb-open 중복 파장 1곳
+            ③ 유튜브 확장 빈 공간 0(세로 2열 스크롤 리스트) · 빈 영상 인기 1터치 칩
+            ④ 입력칸 안내문(placeholder) 1~2px 아담하게
+            ⑤ 멀티 모니터 우측 둥둥 스피커 동그라미(#volFab/#volBar) 완전 삭제
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ① HUD 자막 — 위 화면 하단 가장자리 위에 은은한 유리 띠 + 흰/하늘빛 반사 글씨
+      · rgba 유리 톤만 사용(backdrop-filter 0 · GPU transform/opacity 전용 · 발열 0)
+      · pointer-events:none — 터치 방해 0 · 밤(영상)/낮(지도) 모두 대비 확보 */
+.tr-hud{
+  position:absolute;left:8px;right:8px;z-index:40;display:none;align-items:center;
+  max-width:calc(100% - 16px);padding:7px 12px 8px;border-radius:15px;box-sizing:border-box;
+  background:linear-gradient(180deg, rgba(8,22,42,.32) 0%, rgba(8,22,42,.54) 100%);
+  border:1px solid rgba(186,230,253,.38);
+  box-shadow:0 8px 22px rgba(2,10,25,.34), inset 0 1px 0 rgba(255,255,255,.34);
+  pointer-events:none;user-select:none;-webkit-user-select:none;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .3s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1);
+  overflow:hidden;
+}
+.tr-hud[hidden]{display:none!important}
+.tr-hud.on{display:flex;opacity:1;transform:none}
+.tr-hud .tr-hud-row{display:none;align-items:center;gap:7px;min-width:0;width:100%;opacity:1;transition:opacity .16s ease}
+.tr-hud[data-phase="user"] .tr-hud-u{display:flex}
+.tr-hud[data-phase="ai"] .tr-hud-a{display:flex}
+.tr-hud.is-swap .tr-hud-row{opacity:0}
+.tr-hud-tag{
+  flex:0 0 auto;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;
+  background:rgba(186,230,253,.26);border:1px solid rgba(186,230,253,.6);color:#f0f9ff;
+  font-size:9.5px;font-weight:900;letter-spacing:-.2px;font-style:normal;
+  text-shadow:0 0 6px rgba(56,189,248,.8), 0 1px 2px rgba(0,8,20,.8);
+}
+.tr-hud[data-phase="ai"] .tr-hud-tag{background:rgba(56,189,248,.36);border-color:rgba(125,211,252,.82);color:#fff}
+.tr-hud-tx{
+  flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-.2px;line-height:1.35;color:#f8fdff;
+  text-shadow:0 0 10px rgba(125,211,252,.92), 0 1px 2px rgba(0,8,20,.9), 0 0 2px rgba(255,255,255,.68);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+.tr-hud[data-phase="ai"] .tr-hud-tx{color:#f2fbff}
+@media (max-width:380px){
+  .tr-hud{left:6px;right:6px;padding:6px 10px 7px;border-radius:13px}
+  .tr-hud-tx{font-size:13.5px}
+}
+/* kb-open(필름 바) 아래에 뜬 HUD — 채팅 헤더가 HUD 띠 아래에서 시작(겹침 0) */
+.tr-root.kb-open .tr-hud-tx{-webkit-line-clamp:1}
+.tr-root.kb-open.hud-visible .tr-chat-head{padding-top:48px!important}
+
+/* ② kb-open — 위 화면을 통째로 날리지 않고 1줄 미니 필름 바(44px)로 말아 남긴다
+      (서류 docset 입력칸은 kb-open 자체를 켜지 않으므로 그대로 보이고 입력된다 — v807j 회귀 0) */
+.tr-root.kb-open.kb-film .tr-app{
+  display:flex!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+  flex:0 0 44px!important;border-radius:0 0 16px 16px;box-shadow:0 6px 16px rgba(26,105,170,.14);
+  transition:none;overflow:hidden;
+}
+.tr-root.kb-open.kb-film .tr-app > .tr-appbar,
+.tr-root.kb-open.kb-film .tr-app > .tr-pilltabs,
+.tr-root.kb-open.kb-film .tr-app > .tr-app-views,
+.tr-root.kb-open.kb-film .tr-app > #appLoading,
+.tr-root.kb-open.kb-film .tr-app > #shushCap,
+.tr-root.kb-open.kb-film .tr-app > .tr-marquee,
+.tr-root.kb-open.kb-film .tr-app > .tr-minibar,
+.tr-root.kb-open.kb-film .tr-app > .tr-volbar,
+.tr-root.kb-open.kb-film .tr-app > .tr-musicbar{display:none!important}
+.tr-filmbar{display:none}
+.tr-root.kb-open.kb-film .tr-filmbar{
+  display:flex;align-items:center;gap:7px;width:100%;height:44px;padding:0 8px 0 6px;
+  background:linear-gradient(180deg,#0b2d4d 0%,#12558f 100%);color:#e0f2fe;
+}
+.tr-film-thumb{
+  flex:0 0 auto;position:relative;width:56px;height:32px;border-radius:8px;overflow:hidden;
+  background:rgba(255,255,255,.12);display:grid;place-items:center;border:1px solid rgba(125,211,252,.55);
+}
+.tr-film-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tr-film-thumb img[hidden]{display:none}
+.tr-film-ico{width:18px;height:18px;color:#bae6fd;display:block}
+.tr-film-thumb img:not([hidden]) ~ .tr-film-ico{display:none}
+.tr-film-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.tr-film-tx b{font-size:12px;font-weight:900;letter-spacing:-.3px;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-film-tx i{font-style:normal;font-size:9.5px;font-weight:800;color:#7dd3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-film-btn{
+  flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid rgba(125,211,252,.6);
+  background:rgba(255,255,255,.14);color:#ffffff;font-size:14px;font-weight:900;display:grid;place-items:center;line-height:1;
+}
+.tr-film-btn:active{transform:scale(.94);background:rgba(255,255,255,.26)}
+.tr-film-x{color:#fecaca;border-color:rgba(254,202,202,.55)}
+/* kb-open 중복 파장 제거 — 헤더 «레키 |||» 1곳만 (첫 말풍선 안 파장 숨김) */
+.tr-root.kb-open .tr-bub-eq{display:none!important}
+.tr-root.kb-open .tr-chat-namerow .tr-eq{display:flex!important}
+
+/* ③ 유튜브 목록 — 가로 1줄 띠 → 남는 높이를 꽉 채우는 세로 2열 스크롤 리스트(확장 시 빈 흰 공간 0) */
+.tr-yt-list{
+  flex:1 1 auto;min-height:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;
+  gap:8px;padding:2px 10px 10px;
+  overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
+  scroll-snap-type:none;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tr-yt-list .tr-yt-item{width:auto;min-width:0;height:60px}
+@media (max-width:380px){ .tr-yt-list .tr-yt-item{width:auto;min-width:0;height:56px} }
+/* 빈 영상 — 죽은 검은 네모 대신 밝은 유리 판 + 1터치 인기 칩 2×2 */
+#ytPlayerWrap.is-empty{background:linear-gradient(160deg,#eaf6ff 0%,#f7fcff 50%,#dff1ff 100%);border-color:#cbe7fb}
+#ytPlayerWrap.is-empty .tr-yt-empty{flex-direction:column;gap:9px;color:#0b4a6f}
+.tr-yt-empty-cap{font-size:10.5px;font-weight:800;color:#4b7a9c;letter-spacing:-.2px}
+.tr-yt-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,270px)}
+.tr-yt-chip{
+  height:32px;padding:0 6px;border-radius:999px;border:1px solid #7dd3fc;background:rgba(255,255,255,.94);
+  color:#075985;font-size:11.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(26,105,170,.12);
+}
+.tr-yt-chip:active{transform:scale(.96);background:#e0f2fe}
+
+/* ④ 입력칸 안내문(placeholder) 아담하게 — 412·360 여백 넉넉 (타건음 토글 자리 확보한 안쪽 여백도 살짝 정리) */
+.tr-root .tr-inputbar .tr-bar-top .tr-text::placeholder{font-size:15px!important;letter-spacing:-.3px}
+#talkRoot .tr-inputbar .tr-typewrap .tr-text{padding-left:10px!important;padding-right:40px!important}
+.tr-root .tr-typeph{font-size:13.5px;padding-left:10px;padding-right:40px}
+@media (max-width:380px){
+  .tr-root .tr-inputbar .tr-bar-top .tr-text::placeholder{font-size:12px!important;letter-spacing:-.4px}
+  .tr-root .tr-typeph{font-size:12px;padding-left:10px;padding-right:40px}
+}
+
+/* ⑤ 멀티 모니터 화면 우측 가장자리 둥둥 뜨는 회색 스피커 동그라미 완전 삭제
+      (각 칸 안 개별 스피커 아이콘 + 입력칸 안 타건음 토글과 중복 · 겹침 0)
+      · 유튜브 등 일반 단일 재생 화면의 우측 세로 통합 막대([🔊·🎵·⏸·✕])는 그대로 유지 */
+.tr-root[data-view="multi"] .tr-volbar{display:none!important}
+
+/* ══ v813b — 멀티 모니터 구난동의서 타일: "별지 제15호 · 서명·저장" 한글 단어 중간 줄바꿈 방지(keep-all) ══ */
+.tr-mm-sp span, .tr-mm-sp b, .tr-mm-sp em{ word-break:keep-all; overflow-wrap:break-word; }
+.tr-mm-sp .tr-mm-nw{ font-style:normal; white-space:nowrap; }   /* «서명·저장» 단어 통째 */
+.tr-mm-ph .tr-mm-retry{ display:block; font-style:normal; margin-top:4px; font-size:8.5px; font-weight:800; color:#0284c7; }

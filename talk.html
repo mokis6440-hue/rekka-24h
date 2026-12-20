@@ -34,7 +34,8 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="assets/talk-mode.css?v=813">
+<!-- v813b — 앞유리 HUD 반투명 반사 글씨 자막 · kb-open 1줄 미니 필름 바 · 유튜브 확장 빈 공간 0(2열 스크롤+인기칩) · 레키 노래방 마감(응원단 워터마크 ON/OFF·검색 카드 터치 즉시 재생·무대 1겹 복귀) -->
+<link rel="stylesheet" href="assets/talk-mode.css?v=813b">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
 <link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807i">
 </head>
@@ -239,18 +240,8 @@
     <div class="tr-app-views" id="appViews">
 
       <!-- 홈 — v804: 고객용 메뉴 전부(🔒 관리자 제외) 입체 커버플로우 + ☆/★ 즐겨찾기 · 유리 폴더 5개는 아래 빨간 테두리 띠로 내려 자동 흐름 -->
-      <section class="tr-view is-on tr-view-home" data-view="home" aria-label="처음 화면">
-        <!-- v813 — 뷔페집 원터치 세트 4종(출동 · 서류 · 이동 · 휴식): 복잡한 16카드 대신 딱 4개 버튼을 맨 위에 크게 -->
-        <div class="tr-sets" id="homeSets" role="group" aria-label="원터치 세트 4종 — 출동 · 서류 · 이동 · 휴식">
-          <div class="tr-sets-hd"><b>오늘 뭐 하실까요?</b><span>한 번 톡 하면 세트로 바로 열려요</span></div>
-          <div class="tr-sets-grid">
-            <button type="button" class="tr-set s1" data-hset="dispatch" aria-label="🚨 출동 세트 — 바로출동 지도 · 주변 CCTV · 구난동의서"><i class="tr-set-ico" aria-hidden="true">🚨</i><b>출동</b><span>바로출동 지도 · 주변 CCTV · 구난동의서</span></button>
-            <button type="button" class="tr-set s2" data-hset="docs" aria-label="📄 서류 세트 — 동의서 · 요금표 · 계산서"><i class="tr-set-ico" aria-hidden="true">📄</i><b>서류</b><span>동의서 · 요금표 · 계산서</span></button>
-            <button type="button" class="tr-set s3" data-hset="move" aria-label="🛣️ 이동 세트 — 경로 지도 · 고속도로/국도 CCTV · 보험사·휴게소"><i class="tr-set-ico" aria-hidden="true">🛣️</i><b>이동</b><span>경로 지도 · 고속도로/국도 CCTV · 보험사·휴게소</span></button>
-            <button type="button" class="tr-set s4" data-hset="rest" aria-label="🎵 휴식 세트 — 유튜브 · 레키 숏폼 · 노래방"><i class="tr-set-ico" aria-hidden="true">🎵</i><b>휴식</b><span>유튜브 · 레키 숏폼 · 노래방</span></button>
-          </div>
-          <button type="button" class="tr-sets-more" id="homeSetsMore" aria-expanded="false" aria-controls="pfStage">전체 메뉴 16카드 더보기 ▾</button>
-        </div>
+      <section class="tr-view is-on" data-view="home" aria-label="처음 화면">
+        <!-- v813b (steering) — 홈은 v812 그대로의 흐르는 부채꼴 캐러셀(포트폴리오 무대) · 원터치 세트 4종은 이 캐러셀 안 맨 앞(왼쪽 출동·서류 · 정중앙 레키 AI 60초 · 오른쪽 이동·휴식)에 들어간다 -->
         <!-- v807f — 홈 포트폴리오 컴팩트 바(말림·고정 축소 시 scale 축소 금지): 가로 100% 은은한 스카이·오션 블루 바 -->
         <div class="tr-home-mini" id="homeMini" aria-label="홈 포트폴리오 컴팩트 바 — 톡 하면 입체 5장으로 복귀">
           <span class="hm-ico" id="hmIco" aria-hidden="true"><svg class="tr-ic"><use href="#i-camera"/></svg></span>
@@ -382,8 +373,17 @@
           <button type="button" class="tr-mini-btn tr-yt-splitbtn" id="ytSplitBtn" aria-pressed="false" aria-label="유튜브 2분할 — 두 화면을 동시에, 소리는 한 칸만">2분할</button>
         </div>
         <!-- v801m — 유튜브 화면 위 검색창(#ytForm) 제거: 아래 채팅·마이크로 말해서 검색·재생 -->
-        <div class="tr-yt-player-wrap" id="ytPlayerWrap" data-split="0">
-          <div class="tr-yt-empty" id="ytEmpty">영상이 여기에 재생돼요</div>
+        <div class="tr-yt-player-wrap is-empty" id="ytPlayerWrap" data-split="0">
+          <!-- v813b — 빈 검은 네모 대신 1터치 인기 칩(트로트 · 7080 발라드 · 렉카 뉴스 · 인기 쇼츠) -->
+          <div class="tr-yt-empty" id="ytEmpty">
+            <span class="tr-yt-empty-cap">영상이 여기에 재생돼요</span>
+            <div class="tr-yt-chips" id="ytEmptyChips" role="group" aria-label="인기 영상 1터치 재생">
+              <button type="button" class="tr-yt-chip" data-ytq="트로트">트로트</button>
+              <button type="button" class="tr-yt-chip" data-ytq="7080 발라드">7080 발라드</button>
+              <button type="button" class="tr-yt-chip" data-ytq="렉카 뉴스">렉카 뉴스</button>
+              <button type="button" class="tr-yt-chip" data-ytq="인기 쇼츠">인기 쇼츠</button>
+            </div>
+          </div>
           <iframe id="ytFrame" class="tr-yt-frame" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
           <!-- v811 — 2분할 두 번째 칸(기본 숨김 · 터치/활성 1칸만 소리 ON, 나머지는 자동 음소거) -->
           <iframe id="ytFrame2" class="tr-yt-frame tr-yt-frame2" title="유튜브 플레이어 2" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
@@ -679,7 +679,21 @@
     <div class="tr-marquee" id="menuMarquee" aria-label="유리 폴더 5개 — 출동·CCTV · 만능·서류 · 방송·정보 · 생활·내차 · 🔒 관리자">
       <div class="tr-marquee-track" id="marqueeTrack"></div>
     </div>
+
+    <!-- v813b — kb-open 1줄 미니 필름 바(약 40~44px): 썸네일/제목 · [⏸/▶] · [✕] — 위 화면을 통째로 날리지 않고 재생 상태가 한눈에 보이게 -->
+    <div class="tr-filmbar" id="miniFilm" aria-label="미니 필름 바 — 키보드가 열려도 재생 상태를 한눈에">
+      <span class="tr-film-thumb" id="filmThumb" aria-hidden="true"><img id="filmThumbImg" alt="" hidden onerror="this.hidden=true"><svg class="tr-film-ico" id="filmIco"><use id="filmIcoUse" href="#i-play"/></svg></span>
+      <span class="tr-film-tx"><b id="filmTitle">화면</b><i id="filmState">재생 중</i></span>
+      <button type="button" class="tr-film-btn" id="filmPlay" aria-label="재생·일시정지">⏸</button>
+      <button type="button" class="tr-film-btn tr-film-x" id="filmClose" aria-label="화면 닫기">✕</button>
+    </div>
   </section>
+
+  <!-- v813b — 자동차 앞유리 HUD 반투명 반사 글씨 자막: 위 화면 하단 가장자리에 은은한 유리 띠 + 흰/하늘빛 반사 글씨(터치 방해 0 · pointer-events:none) -->
+  <div class="tr-hud" id="hudSub" aria-hidden="true" aria-live="off" data-phase="">
+    <span class="tr-hud-row tr-hud-u" id="hudU"><i class="tr-hud-tag" aria-hidden="true">나</i><b class="tr-hud-tx" id="hudUTx"></b></span>
+    <span class="tr-hud-row tr-hud-a" id="hudA"><i class="tr-hud-tag" aria-hidden="true">레키</i><b class="tr-hud-tx" id="hudATx"></b></span>
+  </div>
 
   <!-- ══ 가운데 경계 손잡이 (v807i — 왼쪽 [고정] · 가운데 [자동] · 오른쪽 [말림] 3구역 탭 한 번에 전환 · 위로 밀어 미니 바 드래그 유지 · 세로 28px 그대로) ══ -->
   <div id="grabber" class="tr-grabber" role="separator" aria-orientation="horizontal" aria-label="화면 높이 조절 손잡이 — 위아래로 끌어 크기 조절" tabindex="0">
@@ -1020,7 +1034,7 @@
 <script src="assets/hls.min.js?v=557"></script>
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
-<script src="assets/talk-mode.js?v=813"></script>
+<script src="assets/talk-mode.js?v=813b"></script>
 <script src="assets/rk-talk-cam-v803.js?v=809"></script>
 </body>
 </html>
