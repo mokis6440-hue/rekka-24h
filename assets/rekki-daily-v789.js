@@ -20,17 +20,17 @@
   if (window.__rkDaily789) return;
   window.__rkDaily789 = 1;
 
-  var V = '811';
+  var V = '816';
   var JSON_URL = 'assets/rekki-daily.json?v=' + V;
   var HIST_URL = 'assets/rekki-daily-history.json?v=' + V;
 
   /* 오늘 변신 — JSON 이 늦거나 실패해도 화면은 바로 뜨게 기본값을 품고 시작한다 */
   var FALL = {
-    date: '2026-12-20', weekday: '일', weekdayKo: '일요일',
-    title: '루돌프 뿔 & 마시멜로 코코아 레키', badge: '12/20 일 · 크리스마스 D-5',
-    caption: '크리스마스 D-5, 따뜻한 일요일 아침 레키!',
-    features: ['루돌프 뿔 머리띠 (빨간 코)', '크리스마스 전구 가랜드', '마시멜로 핫코코아 머그컵', '눈 내린 일요일 아침'],
-    image: 'assets/rekki-daily.png?v=811', motion: 'assets/rekki-daily-motion.mp4?v=811'
+    date: '2026-12-21', weekday: '월', weekdayKo: '월요일',
+    title: '동지 팥죽 & 월요일 출근길 레키', badge: '12/21 월 · 동지 전날',
+    caption: '동지 하루 전 월요일, 팥죽 한 그릇 먹고 힘차게 출발!',
+    features: ['김이 오르는 동지 팥죽 한 그릇(새알심)', '월요일 출근길 힘찬 손 흔들기', '눈 내린 한옥 골목 아침', '동지 전날 따뜻한 한 그릇'],
+    image: 'assets/rekki-daily.png?v=816', motion: 'assets/rekki-daily-motion.mp4?v=816'
   };
   var D = FALL;
   var H = { items: [] };
