@@ -5768,3 +5768,22 @@ html.rk-android .ds-sheet-card{padding-bottom:calc(max(48px, env(safe-area-inset
 #dsWrap #dsNote::-webkit-resizer{ background:linear-gradient(135deg,transparent 55%,rgba(56,189,248,.4) 55%); }
 .ds-note .ds-notec{ margin-top:5px; padding:0 4px; font-size:11px; line-height:1.4; text-align:center; word-break:keep-all; white-space:normal; }
 #dsFullSlot.is-fee .ds-note .ds-notec{ font-size:11.5px; }
+
+/* ══ v815c — 확장 문서(100% 풀화면) 좌우 화살표 + 좌우 스와이프(구난동의서 ↔ 표준 요금표 ↔ 표준요금 계산서) ══
+   · .ds-full 좌·우 세로 중앙 가장자리에 얇은(32px, 소형 28px) 반투명 유리 화살표 ‹ / › (backdrop-filter none · blur 0)
+   · 첫 장(동의서)은 ‹ 숨김, 마지막 장(계산서)은 › 숨김(is-off → opacity 0 · pointer-events none)
+   · 헤더 현재 위치 배지 #dsFullPg (1/3 · 2/3 · 3/3) · 전환 시 짧은 슬라이드/페이드(.ds-in-r / .ds-in-l) */
+.ds-full-hd .ds-full-pg{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 7px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap;overflow:visible;text-overflow:clip}
+.ds-full-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:32px;height:68px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:15px;border:1px solid rgba(255,255,255,.55);background:rgba(8,36,66,.32);color:#fff;font-family:inherit;font-size:26px;font-weight:900;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 2px 8px rgba(8,32,58,.22);backdrop-filter:none;-webkit-backdrop-filter:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .16s ease,transform .12s ease,background .16s ease}
+.ds-full-prev{left:3px;padding-right:3px}
+.ds-full-next{right:3px;padding-left:3px}
+.ds-full-arrow:active{transform:translateY(-50%) scale(.94);background:rgba(8,36,66,.5)}
+.ds-full-arrow.is-off{opacity:0;pointer-events:none;visibility:hidden}
+@keyframes dsFullInR{from{transform:translateX(12%);opacity:.32}to{transform:translateX(0);opacity:1}}
+@keyframes dsFullInL{from{transform:translateX(-12%);opacity:.32}to{transform:translateX(0);opacity:1}}
+.ds-full-slot.ds-in-r{animation:dsFullInR .22s ease-out}
+.ds-full-slot.ds-in-l{animation:dsFullInL .22s ease-out}
+@media (max-width:380px){
+  .ds-full-hd #dsFullSub{display:none}
+  .ds-full-arrow{width:28px;height:60px;font-size:23px;border-radius:13px}
+}

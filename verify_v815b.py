@@ -27,8 +27,8 @@ SHOTS = '/workspace/shots/v815b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8895
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815b&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815b&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815c&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815c&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -254,13 +254,13 @@ def main():
           const iA = tc.lastIndexOf('표준 요금표 거리·금액 칸 개선'); const blk = iA >= 0 ? tc.slice(iA) : '';
           const iM = tm.lastIndexOf('function initMapExtras'); const eM = iM >= 0 ? tm.indexOf('})();', iM) : -1; const mapBlk = (iM >= 0 ? tm.slice(iM, eM > iM ? eM : iM + 9000) : '').replace(/\/\*[\s\S]*?\*\//g, '');
           return { js, css, camJs, camCss,
-            cache: sw.includes("var CACHE = 'rekka-24h-v815b'"),
-            core: sw.includes("'./talk.html?v=815b'") && sw.includes("'./assets/talk-mode.css?v=815b'") && sw.includes("'./assets/talk-mode.js?v=815b'")
-              && sw.includes("'./assets/rk-docscan-v655.js?v=815b'") && sw.includes("'./assets/rk-clean-v655.css?v=815b'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=815b'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815b'"),
-            swNote: sw.indexOf('v815b — 2026-12-21') >= 0,
-            m568: th.includes('assets/boot/m56854.js?v=815b'),
-            bundle: tm.includes('assets/rk-docscan-v655.js?v=815b') && tm.includes('assets/rk-clean-v655.css?v=815b') && tm.includes('assets/rk-cctv-v813.css?v=815b'),
+            cache: sw.includes("var CACHE = 'rekka-24h-v815c'"),
+            core: sw.includes("'./talk.html?v=815c'") && sw.includes("'./assets/talk-mode.css?v=815c'") && sw.includes("'./assets/talk-mode.js?v=815c'")
+              && sw.includes("'./assets/rk-docscan-v655.js?v=815c'") && sw.includes("'./assets/rk-clean-v655.css?v=815c'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815c'"),
+            swNote: sw.indexOf('v815c — 2026-12-21') >= 0,
+            m568: th.includes('assets/boot/m56854.js?v=815c'),
+            bundle: tm.includes('assets/rk-docscan-v655.js?v=815c') && tm.includes('assets/rk-clean-v655.css?v=815c') && tm.includes('assets/rk-cctv-v813.css?v=815c'),
             noMapZoomHtml: !th.includes('id="mapZoom"') && !th.includes('tr-map-zoom'),
             oldTag: th.includes('?v=813') || th.includes('?v=814k'),
             marks: {
@@ -288,9 +288,9 @@ def main():
             } }; }""")
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
         v0['marks']['cssBlur0'] = all(x.strip().lower().startswith('none') for x in re.findall(r'backdrop-filter\s*:\s*([^;}]+)', _strip)) if _strip else True
-        ok0 = ('talk-mode.js?v=815b' in v0['js'] and 'talk-mode.css?v=815b' in v0['css'] and 'rk-talk-cam-v803.js?v=815b' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815b' in v0['camCss']
+        ok0 = ('talk-mode.js?v=815c' in v0['js'] and 'talk-mode.css?v=815c' in v0['css'] and 'rk-talk-cam-v803.js?v=815c' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815c' in v0['camCss']
                and v0['cache'] and v0['core'] and v0['swNote'] and v0['m568'] and v0['bundle'] and v0['noMapZoomHtml'] and (not v0['oldTag']) and all(v0['marks'].values()))
-        check('v815b-0 버전 태그·정적 마커: talk-mode.css/js?v=815b · rk-talk-cam-v803?v=815b · m56854?v=815b · sw CACHE rekka-24h-v815b + CORE + v815b 주석 · #mapZoom 제거 · 5·10·50 빠른버튼 0 · 거리 1km/999·롱프레스·전체선택·enterkeyhint · #dsKmAmt input·자동복귀·협의금액 · PLACE_FIX(비봉·봉담·매송) · 핀치 mapPinchStart/Move/End · dsInputGlow · 골드 .ds-openbig · note 손잡이/중앙정렬 · blur 0',
+        check('v815b-0 버전 태그·정적 마커: talk-mode.css/js?v=815c · rk-talk-cam-v803?v=815c · m56854?v=815c · sw CACHE rekka-24h-v815b + CORE + v815b 주석 · #mapZoom 제거 · 5·10·50 빠른버튼 0 · 거리 1km/999·롱프레스·전체선택·enterkeyhint · #dsKmAmt input·자동복귀·협의금액 · PLACE_FIX(비봉·봉담·매송) · 핀치 mapPinchStart/Move/End · dsInputGlow · 골드 .ds-openbig · note 손잡이/중앙정렬 · blur 0',
               ok0, {'marks': v0['marks'], 'js': v0['js'][-46:], 'css': v0['css'][-52:], 'cache': v0['cache'], 'core': v0['core']})
         ctx0.close()
 

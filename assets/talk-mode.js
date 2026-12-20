@@ -12712,6 +12712,8 @@
   };
   var dsEls = null, dsPlatePending = false, dsLogoImg = null, dsLogoReady = false, dsLogoP = null;
   var dsSw = { x: 0, y: 0, ok: false };
+  /* v815c — 확장 문서(100% 풀화면) 좌우 스와이프 상태: 동의서(0) ↔ 요금표(1) ↔ 계산서(2) */
+  var dsFsw = { x: 0, y: 0, ok: false, multi: false };
 
   function dsVal(id) { var e = document.getElementById(id); return e ? String(e.value == null ? '' : e.value).trim() : ''; }
   function cvMoney(n) { try { return Math.round(Number(n) || 0).toLocaleString('ko-KR'); } catch (e) { return String(Math.round(Number(n) || 0)); } }
@@ -12962,7 +12964,8 @@
       actsDoc: g('dsActsDoc'), actsFee: g('dsActsFee'), prev: g('dsPrev'), prevBody: g('dsPrevBody'), prevTitle: g('dsPrevTitle'), prevSub: g('dsPrevSub'),
       sheet: g('dsSheet'), toast: g('dsToast'), km: g('dsKm'), feeTab1: g('dsFeeTab1'), feeTab2: g('dsFeeTab2'),
       consSum: g('dsConsentSum'), invSum: g('dsInvSum'), full: g('dsFull'), fullBody: g('dsFullBody'), fullSlot: g('dsFullSlot'),
-      fullTitle: g('dsFullTitle'), fullSub: g('dsFullSub'), fullZoom: g('dsFullZoom'), fullX: g('dsFullX')
+      fullTitle: g('dsFullTitle'), fullSub: g('dsFullSub'), fullZoom: g('dsFullZoom'), fullX: g('dsFullX'),
+      fullPg: g('dsFullPg'), fullPrev: g('dsFullPrev'), fullNext: g('dsFullNext')
     };
     return dsEls;
   }
@@ -15130,6 +15133,7 @@
     if (dsEls.fullTitle) dsEls.fullTitle.textContent = tx.title;
     if (dsEls.fullSub) dsEls.fullSub.textContent = tx.sub;
     full.hidden = false;
+    try { dsFullPagerUi(); } catch (ePgu0) {}
     dsEls.wrap.classList.add('ds-full-open');
     try { root.classList.add('ds-full'); } catch (e0) {}
     var body = dsEls.fullBody; if (body) body.scrollTop = 0;
@@ -15160,6 +15164,7 @@
     try { if (dsEls && dsEls.fullSlot) dsEls.fullSlot.classList.remove('is-fee'); } catch (eSl1) {}
     try { root.classList.remove('ds-full'); } catch (e1) {}
     dsf.open = false; dsf.kind = '';
+    try { dsFullPagerUi(); } catch (ePgu1) {}
     var z = dsf.zoom; z.scale = 1; z.tx = 0; z.ty = 0; z.pinch = null; z.drag = null;
     if (dsEls && dsEls.fullSlot) dsEls.fullSlot.style.transform = '';
     window.__dsFullRightLimit = 9999;
@@ -15168,6 +15173,55 @@
     try { window.__talkDSFull = { open: false, kind: kind }; window.__talkDSFullZoom = { scale: 1, tx: 0, ty: 0, pct: 100, zoomed: false }; } catch (e4) {}
     if (!silent) { try { syncHistory(); } catch (eShF1) {} }   /* v815 — 확장 문서 1겹 닫힘(브라우저 히스토리도 1칸) */
     return true;
+  }
+
+  /* ══ v815c — 확장 문서(100% 풀화면) 3장 좌우 전환: 구난동의서(0) ↔ 표준 요금표(1) ↔ 표준요금 계산서(2) ══
+     · 좌우 반투명 화살표(‹ / ›) 탭 · 한 손가락 가로 스와이프(|dx| ≥ 60 && |dx| > |dy| × 1.4)
+     · ds-full 안에서 몇 번을 넘겨도 history 'dsf' 겹은 1겹 유지(dsCloseFull(true) 는 silent · dsOpenFull 의 syncHistory 는 같은 경로라 무변경)
+     · 새로 연 서류는 맨 위로(scrollTop = 0 · dsOpenFull) · 전환 시 짧은 슬라이드/페이드(.ds-in-r/.ds-in-l) */
+  var DS_FULL_ORDER = ['consent', 'fee', 'invoice'];
+  var DS_FULL_NAMES = ['구난동의서', '표준 요금표', '표준요금 계산서'];
+  function dsFullKindIndex(kind) { return kind === 'consent' ? 0 : (kind === 'invoice' ? 2 : 1); }
+  function dsFullPagerUi() {
+    var on = !!dsf.open, i = dsFullKindIndex(dsf.kind), num = (i + 1) + '/3';
+    var pg = document.getElementById('dsFullPg');
+    if (pg) { pg.textContent = num; pg.setAttribute('aria-label', DS_FULL_NAMES[i] + ' ' + num + ' — 좌우 화살표·스와이프로 장 넘김'); }
+    var prev = document.getElementById('dsFullPrev'), next = document.getElementById('dsFullNext');
+    var offL = i <= 0, offR = i >= 2;
+    if (prev) { prev.classList.toggle('is-off', !on || offL); prev.setAttribute('aria-disabled', (!on || offL) ? 'true' : 'false'); prev.setAttribute('aria-label', offL ? '첫 장 — 이전 장 없음' : '이전 장 — ' + DS_FULL_NAMES[i - 1]); }
+    if (next) { next.classList.toggle('is-off', !on || offR); next.setAttribute('aria-disabled', (!on || offR) ? 'true' : 'false'); next.setAttribute('aria-label', offR ? '마지막 장 — 다음 장 없음' : '다음 장 — ' + DS_FULL_NAMES[i + 1]); }
+    var full = dsEls && dsEls.full;
+    if (full) { try { if (on) full.setAttribute('data-dskind', dsf.kind); else full.removeAttribute('data-dskind'); } catch (ePguA) {} }
+    try { window.__talkDSFullPager = { open: on, kind: on ? dsf.kind : '', index: i, num: num, name: DS_FULL_NAMES[i], prevOff: offL, nextOff: offR, prevHidden: !prev || prev.classList.contains('is-off'), nextHidden: !next || next.classList.contains('is-off') }; } catch (ePguB) {}
+  }
+  function dsFullAnim(dir) {
+    var slot = dsEls && dsEls.fullSlot; if (!slot) return;
+    try { slot.classList.remove('ds-in-r', 'ds-in-l'); void slot.offsetWidth; slot.classList.add(dir > 0 ? 'ds-in-r' : 'ds-in-l'); } catch (eFa0) {}
+    clearTimeout(dsFullAnim._t);
+    dsFullAnim._t = setTimeout(function () { try { slot.classList.remove('ds-in-r', 'ds-in-l'); } catch (eFa1) {} }, 280);
+  }
+  function dsFullGo(kind, opts) {
+    if (!dsf.open) return false;
+    if (kind !== 'consent' && kind !== 'fee' && kind !== 'invoice') return false;
+    if (dsf.kind === kind) return false;
+    var from = dsf.kind, fi = dsFullKindIndex(from), ti = dsFullKindIndex(kind);
+    var dir = (opts && opts.dir) ? opts.dir : (ti > fi ? 1 : -1);
+    try { var ae = document.activeElement; if (ae && ae !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '')) ae.blur(); } catch (eFg0) {}
+    try { if (typeof docInputLeave === 'function') docInputLeave(); } catch (eFg1) {}
+    try { dsCloseFull(true); } catch (eFg2) {}     /* silent — history 'dsf' 1겹 그대로 */
+    try { dsSetPage(ti); } catch (eFg3) {}          /* ds.page · 탭 · 하단 버튼 · 슬라이드를 현재 장에 맞춤 */
+    var ok = dsOpenFull(kind);                      /* 100% 풀화면 유지 · scrollTop = 0 · 같은 history 경로 */
+    if (ok) {
+      dsFullAnim(dir);
+      try { window.__talkDSFullSwitch = { from: from, kind: kind, dir: dir, swipe: !!(opts && opts.swipe), count: (((window.__talkDSFullSwitch || {}).count) || 0) + 1, at: Date.now(), page: ds.page, nav: (window.__talkNavPath || []).slice(), navDepth: window.__talkNavDepth || 0 }; } catch (eFs0) {}
+    }
+    return ok;
+  }
+  function dsFullStep(step, opts) {
+    if (!dsf.open) return false;
+    var i = dsFullKindIndex(dsf.kind) + (step < 0 ? -1 : 1);
+    if (i < 0 || i > 2) return false;
+    return dsFullGo(DS_FULL_ORDER[i], { dir: step < 0 ? -1 : 1, swipe: !!(opts && opts.swipe) });
   }
 
   /* ── 전면 개방 뷰어 핀치 줌(1~4배) · 더블탭 · 드래그 이동 · 100% 칩 (dsPrev 줌과 같은 손맛) ── */
@@ -15511,6 +15565,8 @@
       if ((b = t.closest('[data-dsopenfull]'))) { var fk = String(b.getAttribute('data-dsopenfull')); dsClick('tok'); dsOpenFull(fk === '0' ? 'consent' : (fk === '1' ? 'fee' : 'invoice')); return; }
       if (t.closest('#dsFullX')) { dsCloseFull(); return; }
       if (t.closest('#dsFullZoom')) { if (dsf.zoom.scale > 1.0001) dsFullZoomReset(); return; }
+      if (t.closest('#dsFullPrev')) { if (dsf.open) { dsClick('tok'); dsFullStep(-1, { dir: -1 }); } return; }
+      if (t.closest('#dsFullNext')) { if (dsf.open) { dsClick('tok'); dsFullStep(1, { dir: 1 }); } return; }
       if (!dsf.open && (t.closest('#dsConsentPaper') || t.closest('#dsInvoicePaper'))
           && !(typeof docInputState !== 'undefined' && docInputState && docInputState.lastAt && (Date.now() - docInputState.lastAt) < 520)
           && !t.closest('input, textarea, select, button, a, label, canvas, audio, .ds-signwrap, #cnSignWrap, #cnSignClear')) {
@@ -15683,6 +15739,56 @@
       try { window.__talkDSSwipes = (window.__talkDSSwipes || 0) + 1; window.__talkDSSwipeLast = { dx: Math.round(dx), dy: Math.round(dy), page: ds.page }; } catch (e0) {}
     }, { passive: true });
     tr.addEventListener('touchcancel', function () { dsSw.ok = false; }, { passive: true });
+    /* ══ v815c — 확장 문서(100% 풀화면) 좌우 스와이프: 한 손가락 가로(|dx|≥60 && |dx|>|dy|×1.4)만 전환 ══
+       · 제외: 두 손가락 핀치(scale>1.05 확대 상태 포함) · 세로 스크롤 · input/textarea/select/button · 서명 패드(canvas) · resize 영역 */
+    var fbody = document.getElementById('dsFullBody') || dsEls.fullBody;
+    function dsFullSwipeExcluded(tg) {
+      if (!tg || !tg.closest) return true;
+      if (tg.closest('input, textarea, select, button, a, label, canvas, #cnSignWrap, #cnSignClear, .ds-signwrap, .ds-sig-pad, .ds-sigpad, #dsSigPad, #dsSigModal, #dsSheet, #dsNote')) return true;
+      var el = tg;
+      while (el && el !== fbody) {
+        if (el.nodeType === 1) {
+          var cs = null; try { cs = getComputedStyle(el); } catch (eCs) {}
+          if (cs && cs.resize && cs.resize !== 'none') return true;
+          if (cs && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 2) return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    }
+    if (fbody) {
+      fbody.addEventListener('touchstart', function (e) {
+        dsFsw.ok = false; dsFsw.multi = false;
+        if (!dsf.open) return;
+        if (!e.touches || e.touches.length !== 1) { dsFsw.multi = true; return; }   /* 두 손가락 핀치 → 전환 금지 */
+        if (dsf.zoom && (dsf.zoom.scale > 1.05 || dsf.zoom.pinch)) return;         /* 확대 상태 → 표 스크롤/팬 우선 */
+        if (dsFullSwipeExcluded(e.target)) return;
+        dsFsw.x = e.touches[0].clientX; dsFsw.y = e.touches[0].clientY; dsFsw.ok = true;
+        try { window.__talkDSFullSwipeStart = { x: Math.round(dsFsw.x), y: Math.round(dsFsw.y), kind: dsf.kind, scale: Number((dsf.zoom && dsf.zoom.scale) || 1) }; } catch (eFsw0) {}
+      }, { passive: true });
+      fbody.addEventListener('touchmove', function (e) {
+        if (!dsFsw.ok) return;
+        if (!e.touches || e.touches.length !== 1) { dsFsw.ok = false; dsFsw.multi = true; return; }
+        if (dsf.zoom && dsf.zoom.scale > 1.05) { dsFsw.ok = false; return; }
+        var tm = e.touches[0], mdx = tm.clientX - dsFsw.x, mdy = tm.clientY - dsFsw.y;
+        if (Math.abs(mdy) > 16 && Math.abs(mdy) > Math.abs(mdx) * 1.15) dsFsw.ok = false;   /* 세로 스크롤 우선 */
+      }, { passive: true });
+      fbody.addEventListener('touchend', function (e) {
+        if (!dsFsw.ok) return; dsFsw.ok = false;
+        if (e.touches && e.touches.length > 0) return;
+        var tt = e.changedTouches && e.changedTouches[0]; if (!tt) return;
+        var dx = tt.clientX - dsFsw.x, dy = tt.clientY - dsFsw.y;
+        if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        if (dsf.zoom && dsf.zoom.scale > 1.05) return;
+        if (dsFullSwipeExcluded(e.target)) return;
+        var step = dx < 0 ? 1 : -1;
+        try { window.__talkDSFullSwipeLast = { dx: Math.round(dx), dy: Math.round(dy), step: step, from: dsf.kind }; } catch (eFsw1) {}
+        var moved = dsFullStep(step, { swipe: true, dir: step });
+        try { window.__talkDSFullSwipes = (window.__talkDSFullSwipes || 0) + 1; } catch (eFsw2) {}
+        try { if (moved) window.__talkDSFullSwipeOk = (window.__talkDSFullSwipeOk || 0) + 1; } catch (eFsw3) {}
+      }, { passive: true });
+      fbody.addEventListener('touchcancel', function () { dsFsw.ok = false; }, { passive: true });
+    }
   }
 
   function dsBuild() {
@@ -17523,19 +17629,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815b'], js: ['assets/rk-life-v731.js?v=815b'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815b'], js: ['assets/rk-docscan-v655.js?v=815b'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815c'], js: ['assets/rk-life-v731.js?v=815c'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815c'], js: ['assets/rk-docscan-v655.js?v=815c'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815b', 'assets/rk-cctv-v812.css?v=815b', 'assets/rk-cctv-v813.css?v=815b'],
-      js: ['assets/boot/m73327.js?v=815b', 'assets/boot/m85025.js?v=815b', 'assets/boot/m85914.js?v=815b', 'assets/boot/m85303.js?v=815b',
-        'assets/rk-cctv-v783.js?v=815b', 'assets/rk-cctv-more-v789.js?v=815b', 'assets/rk-cctv-fix-v787.js?v=815b', 'assets/rk-room-v773.js?v=815b',
-        'assets/rk-cctv-v812.js?v=815b', 'assets/rk-cctv-v813.js?v=815b'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815b', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815c', 'assets/rk-cctv-v812.css?v=815c', 'assets/rk-cctv-v813.css?v=815c'],
+      js: ['assets/boot/m73327.js?v=815c', 'assets/boot/m85025.js?v=815c', 'assets/boot/m85914.js?v=815c', 'assets/boot/m85303.js?v=815c',
+        'assets/rk-cctv-v783.js?v=815c', 'assets/rk-cctv-more-v789.js?v=815c', 'assets/rk-cctv-fix-v787.js?v=815c', 'assets/rk-room-v773.js?v=815c',
+        'assets/rk-cctv-v812.js?v=815c', 'assets/rk-cctv-v813.js?v=815c'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815c', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -20145,6 +20251,8 @@
     /* v807h — 작성 화면 전면 개방(100% 가로 폭 · 14~16px 입력·서명 · 핀치 줌 100~400% · 더블탭) */
     dsOpenFull: dsOpenFull, dsCloseFull: dsCloseFull, dsFullIsOpen: dsFullIsOpen, dsFullZoomReset: dsFullZoomReset, dsFullZoomAt: dsFullZoomAt,
     dsFullZoomUi: dsFullZoomUi, dsFitLaw3: dsFitLaw3, dsLawLines: dsLawLines, dsRenderSums: dsRenderSums,
+    /* v815c — 확장 문서 좌우 화살표·스와이프(동의서 ↔ 요금표 ↔ 계산서 · 100% 풀화면 유지 · history 1겹) */
+    dsFullGo: dsFullGo, dsFullStep: dsFullStep, dsFullPagerUi: dsFullPagerUi, dsFullPager: function () { return window.__talkDSFullPager || null; }, DS_FULL_ORDER: DS_FULL_ORDER,
     dsAutoState: function () { return { active: dsAuto.active, h: Math.round(appPane.getBoundingClientRect().height), max: dragMaxPx(), prev: dsAuto.prev }; },
     dsAutoExpand: dsAutoExpand, dsAutoRestore: dsAutoRestore, dsAutoMax: dsAutoMax,
     dsExpandState: dsExpandState,
