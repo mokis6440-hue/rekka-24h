@@ -9403,7 +9403,7 @@
      v812 — 모든 겹(전체 확장 z · 카드/뷰 v: · CCTV 1칸 f · 아크 a · 유리폴더 g · 카메라 cam · 피드백 fb · 안내 gd · 퀵 qd ·
             정품 모듈 x: · 바로출동 gn/gns)을 «열린 시각» 하나로 정렬 → 무조건 가장 최근에 연 것부터 딱 1겹씩.
      · 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다(가드 엔트리 재적재). */
-  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0, mf: 0, ks: 0, sig: 0 };
+  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0, mf: 0, ks: 0, sig: 0, dsf: 0 };
   function ovTouch(key, isOpen) {
     if (isOpen) { if (!ovT[key]) ovT[key] = ++ovSeq; }
     else ovT[key] = 0;
@@ -9418,8 +9418,11 @@
       ovTouch('f', focOn);
       if (focOn) ents.push({ s: 'f', t: ovT.f });
     } else { ovTouch('f', false); }
-    /* v812 — 전체 확장(깊은 확장 is-deep): 가장 최근에 펼친 한 겹 → 뒤로가기 1번에 기본 틀로 복귀 */
+    /* v812 — 전체 확장(깊은 확장 is-deep): 가장 최근에 펼친 한 겹 → 뒤로가기 1번에 기본 틀로 복귀
+       v815 — 서류 세트(docset)는 열면 최대 확장이 기본(자동)이라 'z' 겹을 쌓지 않는다
+       → 확장 문서('dsf') · 서명 패드('sig') 뒤로가기 1번이 정확히 그것만 닫고 원래 서류 탭을 유지 */
     var deepOn = root.classList.contains('is-deep') && state.mode !== 'collapsed' && state.mode !== 'fresh';
+    if (state.view === 'docset') deepOn = false;
     ovTouch('z', deepOn);
     if (deepOn) ents.push({ s: 'z', t: ovT.z });
     var camOpen = false;
@@ -9432,6 +9435,11 @@
     try { sigOpen = dsSigModalIsOpen(); } catch (eSigD) {}
     ovTouch('sig', sigOpen);
     if (sigOpen) ents.push({ s: 'sig', t: ovT.sig });
+    /* v815 — 확장 문서(크게 보기 · 종이 터치 확장 · 요금표 확대): 뒤로가기 1번 = 확장만 닫고 원래 서류 탭 유지 */
+    var dsfOn = false;
+    try { dsfOn = !!(typeof dsf !== 'undefined' && dsf && dsf.open); } catch (eDsfD) {}
+    ovTouch('dsf', dsfOn);
+    if (dsfOn) ents.push({ s: 'dsf', t: ovT.dsf });
     /* v813 — CCTV 지도 톡 확대(#cctv-map.full): 뒤로가기 1번에 정확히 원래 4+1 화면으로 */
     var mfOn = false;
     try { var mfEl = document.getElementById('cctv-map'); mfOn = !!(mfEl && mfEl.classList.contains('full')); } catch (eMf) {}
@@ -9536,6 +9544,8 @@
     if (seg === 'pa') { try { closePhotoAr(true); } catch (ePaR) {} return; }
     /* v814g — 전면 서명 패드: 뒤로가기 1번 = 서명 패드만 닫기(동의서 화면 그대로) */
     if (seg === 'sig') { try { if (dsSigModalIsOpen()) dsCloseSigModal(); } catch (eSigR) {} return; }
+    /* v815 — 확장 문서(크게 보기): 뒤로가기 1번 = 확장 뷰어만 닫고 원래 서류 탭 그대로 */
+    if (seg === 'dsf') { try { dsCloseFull(true); } catch (eDsfR) {} return; }
     /* v813 — 지도 톡 확대 → 뒤로가기 1번에 4+1 CCTV 화면으로 복귀 */
     if (seg === 'mf') { try { if (typeof window.rkCmapFull === 'function') window.rkCmapFull(false); } catch (eMfR) {} try { syncHistory(); } catch (eMfR2) {} return; }
     /* v813b — 레키 노래방 검색 결과·재생 → 노래방 무대(대기)로 1겹 복귀 */
@@ -12832,7 +12842,7 @@
     function g(id) { return document.getElementById(id); }
     dsEls = {
       wrap: g('dsWrap'), total: g('dsTotal'), close: g('dsClose'), carNo: g('dsCarNo'), carType: g('dsCarType'), plateBtn: g('dsPlateBtn'), sndBtn: g('dsSndBtn'),
-      track: g('dsTrack'), consentScroll: g('dsConsentScroll'), consPaper: g('dsConsentPaper'), feeScroll: g('dsFeeScroll'), feeBody: g('dsFeeBody'),
+      track: g('dsTrack'), consentScroll: g('dsConsentScroll'), consPaper: g('dsConsentPaper'), feeScroll: g('dsFeeScroll'), feeWrap: g('dsFeeWrap'), feeBody: g('dsFeeBody'),
       invoiceScroll: g('dsInvoiceScroll'), invPaper: g('dsInvoicePaper'), attachBar: g('dsAttachBar'), hint: g('dsHint'),
       actsDoc: g('dsActsDoc'), actsFee: g('dsActsFee'), prev: g('dsPrev'), prevBody: g('dsPrevBody'), prevTitle: g('dsPrevTitle'), prevSub: g('dsPrevSub'),
       sheet: g('dsSheet'), toast: g('dsToast'), km: g('dsKm'), feeTab1: g('dsFeeTab1'), feeTab2: g('dsFeeTab2'),
@@ -12859,7 +12869,9 @@
       + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" step="1" min="1" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" data-dsstep="1" id="dsKmPlus" aria-label="1km 늘리기">+</button>'
       /* v813d — + 버튼 오른쪽에 뜨던 얇은 세로 막대 «|»(ds-kmdiv) 제거 → 거리 컨트롤과 금액만 깔끔히 */
-      + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b></div>';
+      + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b>'
+      /* v815 — 오른쪽 끝에 동의서·계산서와 같은 형광 불빛 [⤢ 크게 보기] (탭 → 요금표 확장 뷰어 100% 풀화면) */
+      + '<button type="button" class="ds-openbig ds-openbig-fee" data-dsopenfull="1" aria-label="표준 요금표 크게 보기">⤢ 크게 보기</button></div>';
     h += '<div class="ds-kmchips" role="group" aria-label="1터치 요금 항목 — 하체작업·특수용도형·회차비">'
       + '<button type="button" class="ds-kmchip" id="dsBodyBtn" data-dsbody="1" aria-pressed="false" aria-label="하체작업비 (하체작업비 체크와 1:1 동기화)" title="하체작업비 — 하체작업비 체크와 1:1 동기화"><i class="ds-ck">□</i>하체작업</button>'
       + '<button type="button" class="ds-kmchip" id="dsSpecialBtn" data-dssur="special" aria-pressed="false" aria-label="특수용도형화물차 할증 (할증 박스와 1:1 동기화)" title="특수용도형화물차 할증 — 할증 박스와 1:1 동기화"><i class="ds-ck">□</i>특수용도형</button>'
@@ -13365,6 +13377,7 @@
       if (b) { b.classList.toggle('on', n === t); b.setAttribute('aria-selected', n === t ? 'true' : 'false'); }
     });
     if (dsEls && dsEls.feeScroll) dsEls.feeScroll.scrollTop = 0;
+    try { if (dsf.open && dsf.kind === 'fee' && dsEls && dsEls.fullBody) dsEls.fullBody.scrollTop = 0; } catch (e2b) {}
     try { window.__talkDSFeeTab = t; } catch (e2) {}
     return t;
   }
@@ -14647,6 +14660,16 @@
      · 대화/입력칸을 누르면 잠시 접혔다가, 끝나면 자동으로 다시 100%
      · 닫기 · 다른 화면 · 뒤로가기로 나가면 열기 전 높이·고정 상태를 그대로 복원
      · 손으로 손잡이를 끌거나 [고정]/[말림]을 누르면 자동 확장은 해제(사용자 선택 존중) */
+  /* ══ v815 — 3장 컬러 서류 확장 문서 100% 풀화면 ═══════════════════════════
+     · 서류 세트를 열었을 때는 기존 상·하단 바 그대로(보류) — "확장 문서"(크게 보기 · 종이 터치 확장)를
+       열 때만 .tr-root.ds-full 로 상·하단 바를 접고 서류 뷰어(.ds-full)가 화면 끝까지 100% 쓴다
+     · 확장/서명 패드는 history 1겹('dsf' · 'sig') — 폰 뒤로가기 1번 = 확장/서명만 닫히고 원래 서류 탭 유지
+     · 서류 세트(docset)는 열면 항상 최대 확장이 기본 상태라 'z'(깊은 확장) 1겹은 쌓지 않는다 */
+  function dsExpandState() {
+    var q = function (s) { var e = document.querySelector(s); if (!e) return null; var b = e.getBoundingClientRect(); var cs = getComputedStyle(e); return { display: cs.display, h: Math.round(b.height), t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width) }; };
+    return { full: !!dsf.open, kind: dsf.kind, page: ds.page, view: state.view, navPath: hal.path.slice(), navDepth: hal.path.length, app: q('#appPane'), appbar: q('.tr-appbar'), tabbar: q('#rkTabBar'), marquee: q('#menuMarquee'), chat: q('#chatPane'), inputbar: q('#inputBar'), grabber: q('#grabber'), fullEl: q('#dsFull'), fullBody: q('#dsFullBody'), topbar: q('.ds-topbar'), bottom: q('#dsBottom'), rootClass: root.className, vw: innerWidth, vh: innerHeight };
+  }
+
   var dsAuto = { active: false, prev: null };
   function dsAutoCancel() { if (dsAuto.active) { dsAuto.active = false; try { window.__talkDsAuto = { active: false }; } catch (e0) {} } }
   function dsAutoMax() {
@@ -14858,9 +14881,10 @@
   }
 
   function dsFullIsOpen() { return !!dsf.open; }
-  function dsFullPaperOf(kind) { return kind === 'consent' ? (dsEls && dsEls.consPaper) : (dsEls && dsEls.invPaper); }
+  function dsFullPaperOf(kind) { return kind === 'consent' ? (dsEls && dsEls.consPaper) : (kind === 'fee' ? (dsEls && dsEls.feeWrap) : (dsEls && dsEls.invPaper)); }
   function dsFullTexts(kind) {
     if (kind === 'consent') return { title: '구난동의서 · 별지 제15호서식', sub: '100% 가로 폭 · 14~16px 큰 글씨 입력·서명 · 핀치 100~400%' };
+    if (kind === 'fee') return { title: '표준 요금표 · 1 견인 / 2 구난·실비', sub: '100% 가로 폭 · 큰 글씨 · 핀치 100~400%' };
     return { title: '표준요금 계산서', sub: '100% 가로 폭 · 14~16px 큰 글씨 · 핀치 100~400%' };
   }
   /* 전면 개방 작성: --dsf 15px(14~16) · 가로 넘침은 14px 하한까지 미세 축소 · 세로는 A4 제한 없이 스크롤 */
@@ -14926,15 +14950,17 @@
   function dsOpenFull(kind) {
     if (!dsEls) dsInitEls();
     if (!dsEls || !dsEls.wrap) return false;
-    if (kind !== 'consent' && kind !== 'invoice') kind = (ds.page === 0 ? 'consent' : (ds.page === 2 ? 'invoice' : ''));
-    if (kind !== 'consent' && kind !== 'invoice') return false;
+    if (kind !== 'consent' && kind !== 'invoice' && kind !== 'fee') kind = (ds.page === 0 ? 'consent' : (ds.page === 2 ? 'invoice' : 'fee'));
     if (dsf.open && dsf.kind === kind) return true;
     if (dsf.open) dsCloseFull(true);
     var pv = document.getElementById('dsPrev'); if (pv) pv.hidden = true;
     var paper = dsFullPaperOf(kind), slot = dsEls.fullSlot, full = dsEls.full;
     if (!paper || !slot || !full) return false;
+    /* v815 — 페이지 핀치 줌이 남아 있으면 1x 로 되돌리고 확장 뷰어로 옮긴다(돌아올 때 깨끗하게) */
+    try { dsZoomResetAll(); } catch (eZRf) {}
     paper.__dsHome = paper.parentNode;
     slot.appendChild(paper);
+    try { slot.classList.toggle('is-fee', kind === 'fee'); } catch (eSl0) {}
     dsf.open = true; dsf.kind = kind;
     var tx = dsFullTexts(kind);
     if (dsEls.fullTitle) dsEls.fullTitle.textContent = tx.title;
@@ -14944,11 +14970,16 @@
     try { root.classList.add('ds-full'); } catch (e0) {}
     var body = dsEls.fullBody; if (body) body.scrollTop = 0;
     window.__dsFullRightLimit = body ? (body.clientWidth - 8) : 9999;
-    dsFitFullPaper(paper);
+    if (kind === 'fee') {
+      try { var fb = dsEls.feeBody; if (fb) { fb.setAttribute('data-fullpx', 'full'); } } catch (eFf0) {}
+    } else {
+      dsFitFullPaper(paper);
+    }
     if (kind === 'consent') { try { dsInitSign(true); } catch (e1) {} }
     var z = dsf.zoom; z.scale = 1; z.tx = 0; z.ty = 0; z.pinch = null; z.drag = null; z.lastTap = 0;
     dsFullZoomInit(); dsFullZoomUi();
     try { window.__talkDSFull = { open: true, kind: kind, page: ds.page, big: true, fs: Number(paper.getAttribute('data-fullpx')) || 0 }; } catch (e2) {}
+    try { syncHistory(); } catch (eShF0) {}   /* v815 — 확장 문서 1겹: 뒤로가기 1번 = 확장만 닫힘 */
     try { console.log('[talk] dsFull open ' + kind); } catch (e3) {}
     return true;
   }
@@ -14962,6 +14993,7 @@
     }
     if (full) full.hidden = true;
     if (dsEls && dsEls.wrap) dsEls.wrap.classList.remove('ds-full-open');
+    try { if (dsEls && dsEls.fullSlot) dsEls.fullSlot.classList.remove('is-fee'); } catch (eSl1) {}
     try { root.classList.remove('ds-full'); } catch (e1) {}
     dsf.open = false; dsf.kind = '';
     var z = dsf.zoom; z.scale = 1; z.tx = 0; z.ty = 0; z.pinch = null; z.drag = null;
@@ -14970,6 +15002,7 @@
     try { dsFitAll(); } catch (e2) {}
     if (kind === 'consent') { try { dsInitSign(true); } catch (e3) {} }
     try { window.__talkDSFull = { open: false, kind: kind }; window.__talkDSFullZoom = { scale: 1, tx: 0, ty: 0, pct: 100, zoomed: false }; } catch (e4) {}
+    if (!silent) { try { syncHistory(); } catch (eShF1) {} }   /* v815 — 확장 문서 1겹 닫힘(브라우저 히스토리도 1칸) */
     return true;
   }
 
@@ -15278,7 +15311,7 @@
     wrap.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var b;
-      if ((b = t.closest('[data-dsopenfull]'))) { dsClick('tok'); dsOpenFull(String(b.getAttribute('data-dsopenfull')) === '0' ? 'consent' : 'invoice'); return; }
+      if ((b = t.closest('[data-dsopenfull]'))) { var fk = String(b.getAttribute('data-dsopenfull')); dsClick('tok'); dsOpenFull(fk === '0' ? 'consent' : (fk === '1' ? 'fee' : 'invoice')); return; }
       if (t.closest('#dsFullX')) { dsCloseFull(); return; }
       if (t.closest('#dsFullZoom')) { if (dsf.zoom.scale > 1.0001) dsFullZoomReset(); return; }
       if (!dsf.open && (t.closest('#dsConsentPaper') || t.closest('#dsInvoicePaper'))
@@ -17245,19 +17278,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814k'], js: ['assets/rk-life-v731.js?v=814k'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=814k'], js: ['assets/rk-docscan-v655.js?v=814k'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815'], js: ['assets/rk-life-v731.js?v=815'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815'], js: ['assets/rk-docscan-v655.js?v=815'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814k', 'assets/rk-cctv-v812.css?v=814k', 'assets/rk-cctv-v813.css?v=814k'],
-      js: ['assets/boot/m73327.js?v=814k', 'assets/boot/m85025.js?v=814k', 'assets/boot/m85914.js?v=814k', 'assets/boot/m85303.js?v=814k',
-        'assets/rk-cctv-v783.js?v=814k', 'assets/rk-cctv-more-v789.js?v=814k', 'assets/rk-cctv-fix-v787.js?v=814k', 'assets/rk-room-v773.js?v=814k',
-        'assets/rk-cctv-v812.js?v=814k', 'assets/rk-cctv-v813.js?v=814k'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814k', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815', 'assets/rk-cctv-v812.css?v=815', 'assets/rk-cctv-v813.css?v=815'],
+      js: ['assets/boot/m73327.js?v=815', 'assets/boot/m85025.js?v=815', 'assets/boot/m85914.js?v=815', 'assets/boot/m85303.js?v=815',
+        'assets/rk-cctv-v783.js?v=815', 'assets/rk-cctv-more-v789.js?v=815', 'assets/rk-cctv-fix-v787.js?v=815', 'assets/rk-room-v773.js?v=815',
+        'assets/rk-cctv-v812.js?v=815', 'assets/rk-cctv-v813.js?v=815'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -19745,10 +19778,10 @@
     var out = { view: cur, kind: '', full: false, reply: '' };
     if (cur === 'docset' || cur === 'fee') {
       var pg = 1; try { pg = (typeof ds !== 'undefined' && ds && ds.page != null) ? ds.page : 1; } catch (e0) {}
-      var kind = (cmd && cmd.target) || (pg === 0 ? 'consent' : (pg === 2 ? 'invoice' : ''));
-      if (cur === 'docset' && (kind === 'consent' || kind === 'invoice')) {
+      var kind = (cmd && cmd.target) || (pg === 0 ? 'consent' : (pg === 2 ? 'invoice' : 'fee'));
+      if (cur === 'docset' && (kind === 'consent' || kind === 'invoice' || kind === 'fee')) {
         var ok = false; try { ok = dsOpenFull(kind); } catch (e1) {}
-        if (ok) { out.kind = kind; out.full = true; out.reply = '네! ' + (kind === 'invoice' ? '표준요금계산서' : '구난동의서') + '를 큰 화면으로 펼쳤어요. 손가락으로 더 키우면 확대돼요.'; }
+        if (ok) { out.kind = kind; out.full = true; out.reply = '네! ' + (kind === 'invoice' ? '표준요금계산서' : (kind === 'fee' ? '표준 요금표' : '구난동의서')) + '를 큰 화면으로 펼쳤어요. 손가락으로 더 키우면 확대돼요.'; }
         else { try { applySize('full'); out.full = true; } catch (e2) {} out.kind = 'fee'; out.reply = '네! 위 화면을 전체 화면으로 크게 펼쳤어요.'; }
       } else {
         try { if (cur === 'fee') openView('docset', { dsPage: 'fee', raw: '' }); } catch (e3) {}
@@ -19869,6 +19902,7 @@
     dsFullZoomUi: dsFullZoomUi, dsFitLaw3: dsFitLaw3, dsLawLines: dsLawLines, dsRenderSums: dsRenderSums,
     dsAutoState: function () { return { active: dsAuto.active, h: Math.round(appPane.getBoundingClientRect().height), max: dragMaxPx(), prev: dsAuto.prev }; },
     dsAutoExpand: dsAutoExpand, dsAutoRestore: dsAutoRestore, dsAutoMax: dsAutoMax,
+    dsExpandState: dsExpandState,
     dsMaxLock: dsMaxLock, dsZoomInit: dsZoomInit, dsZoomApply: dsZoomApply, dsZoomState: dsZoomState, dsZoomResetAll: dsZoomResetAll,
     /* v814g ① — 서류 입력칸 포커스 가드(채팅 입력바·독 접힘 · 입력칸 가운데 스크롤 · focusout 복원) */
     docInputState: function () { return { active: !!docInputState.active, id: (docInputState.el && docInputState.el.id) || '', cls: root.classList.contains('is-doc-input'), restore: root.classList.contains('doc-input-restore'), scroll: window.__talkDocInputScroll || null }; },

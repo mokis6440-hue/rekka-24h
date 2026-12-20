@@ -22,8 +22,8 @@ SHOTS = '/workspace/shots/v814k'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8898
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814k&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814k&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -125,13 +125,13 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', tc = '', th = '', ds = '', cl = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text(); th = await (await fetch('talk.html?t=' + Date.now())).text(); ds = await (await fetch('assets/rk-docscan-v655.js?t=' + Date.now())).text(); cl = await (await fetch('assets/rk-clean-v655.css?t=' + Date.now())).text(); } catch (e) {}
-          const iMk = tc.lastIndexOf('v814k —'); const block = iMk >= 0 ? tc.slice(iMk) : '';
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814k'"),
-            core: sw.includes("'./talk.html?v=814k'") && sw.includes("'./assets/talk-mode.css?v=814k'") && sw.includes("'./assets/talk-mode.js?v=814k'")
-              && sw.includes("'./assets/rk-docscan-v655.js?v=814k'") && sw.includes("'./assets/rk-clean-v655.css?v=814k'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814k'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814k'"),
+          const iMk = tc.lastIndexOf('v814k —'); const iEnd = iMk >= 0 ? tc.indexOf('/* ══', iMk + 8) : -1; const block = iMk >= 0 ? tc.slice(iMk, iEnd > iMk ? iEnd : undefined) : '';
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v815'"),
+            core: sw.includes("'./talk.html?v=815'") && sw.includes("'./assets/talk-mode.css?v=815'") && sw.includes("'./assets/talk-mode.js?v=815'")
+              && sw.includes("'./assets/rk-docscan-v655.js?v=815'") && sw.includes("'./assets/rk-clean-v655.css?v=815'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815'"),
             note: sw.indexOf('v814k — ') >= 0,
-            bundle: tm.includes('assets/rk-docscan-v655.js?v=814k') && tm.includes('assets/rk-clean-v655.css?v=814k') && tm.includes('assets/rk-cctv-v813.css?v=814k'),
+            bundle: tm.includes('assets/rk-docscan-v655.js?v=815') && tm.includes('assets/rk-clean-v655.css?v=815') && tm.includes('assets/rk-cctv-v813.css?v=815'),
             cssBlock: block,
             marks: {
               jsCover: tm.includes('var sc = Math.max(vw / nw, vh / nh)') && tm.includes('cropR = Math.max(0, dw - vw)') && tm.includes('window.__photoArLayout = { cover: true'),
@@ -148,9 +148,9 @@ def main():
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
         v0['marks']['cssV814k'] = ('v814k —' in (v0.get('cssBlock') or '')) and ('rkscan-docgrid' in (v0.get('cssBlock') or ''))
         v0['marks']['blur0'] = (re.search(r'backdrop-filter\s*:', _strip) is None)
-        ok0 = ('talk-mode.js?v=814k' in v0['js'] and 'talk-mode.css?v=814k' in v0['css'] and 'rk-talk-cam-v803.js?v=814k' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814k' in v0['camCss']
+        ok0 = ('talk-mode.js?v=815' in v0['js'] and 'talk-mode.css?v=815' in v0['css'] and 'rk-talk-cam-v803.js?v=815' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and all(v0['marks'].values()))
-        check('v814k-0 버전 태그: talk.html·talk-mode.css/js?v=814k · rk-talk-cam-v803?v=814k · sw CACHE rekka-24h-v814k + CORE + v814k 주석 · docscan 번들 v814k · cover·HUD 단일노드·shushCap 배타·견인 업체 파싱 코드 · 새 CSS blur 추가 0',
+        check('v814k-0 버전 태그: talk.html·talk-mode.css/js?v=815 · rk-talk-cam-v803?v=815 · sw CACHE rekka-24h-v815 + CORE + v814k 주석 · docscan 번들 v814k · cover·HUD 단일노드·shushCap 배타·견인 업체 파싱 코드 · 새 CSS blur 추가 0',
               ok0, {'marks': v0['marks'], 'js': v0['js'][-40:], 'css': v0['css'][-50:], 'camJs': v0['camJs'][-50:], 'cache': v0['cache'], 'core': v0['core'], 'note': v0['note'], 'bundle': v0['bundle']})
         # CSS 직접 확인: .tr-par-img cover · .tr-par-stage 아래 66px · rkd-body padding-top 16
         cssm = pg0.evaluate("""async () => { const tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text();

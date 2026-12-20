@@ -5614,3 +5614,80 @@ html.rk-android .tr-root{--dock-safe-b:max(48px, env(safe-area-inset-bottom, 48p
 .tr-docscan-host #rkd-scan .rkscan-docgrid .rkscan-col1{display:grid;grid-template-rows:1fr 1fr;gap:4px;min-width:0}
 .tr-docscan-host #rkd-scan .rkscan-docgrid .rkd-btn{display:flex;align-items:center;justify-content:center;flex:none;width:100%;min-width:0;height:100%;min-height:32px;padding:4px 2px;border-radius:10px;font-size:10.5px;line-height:1.2;letter-spacing:-.45px;white-space:nowrap;overflow:visible;text-overflow:clip}
 .tr-docscan-host #rkd-scan .rkscan-docgrid .rkscan-col1 .rkd-btn{min-height:0;height:auto;padding:3px 2px}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815 — 3장 컬러 서류 «확장 문서» 100% 풀화면 + 형광 불빛 [⤢ 크게 보기] 통일
+     ① 확장 문서(.tr-root.ds-full: 크게 보기 · 종이 터치 확장 · 요금표 확대)일 때만
+        상단 2줄 바(앱바·스위처) + 하단 3줄 바(유리 폴더 띠·채팅 입력창·독) + 손잡이/HUD 를 접고
+        서류 뷰어(.ds-full)가 상태바(safe-area-inset-top) 아래 ~ 화면 맨 끝까지 100% 사용
+        (서류 세트 기본 열림은 기존 상·하단 바 그대로 — 보류)
+     ② [⤢ 크게 보기] 3장 모두 같은 형광 불빛(파랑/청록 글로우 + ● 활성 점) · backdrop-filter none
+     ③ 표준 요금표 «거리 [−] [25] [+]» 줄: 빨간 금액 배지(#dsKmAmt)를 [+] 바로 옆 왼쪽으로,
+        오른쪽 끝에는 같은 형광 불빛 [⤢ 크게 보기] (탭 → 요금표 확장 뷰어)
+     ④ 하단 안전 여백: 서명 패드 · 미리보기 · 저장 시트 버튼이 Android 48px 3버튼 네비 바 위로
+     · backdrop-filter 추가 0 (blur none 유지 · 발열 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.tr-root.ds-full .tr-appbar,
+.tr-root.ds-full .rk-tabbar,
+.tr-root.ds-full .tr-pilltabs,
+.tr-root.ds-full .tr-marquee,
+.tr-root.ds-full #shushCap,
+.tr-root.ds-full .tr-hud,
+.tr-root.ds-full .tr-grabber,
+.tr-root.ds-full .tr-chat,
+.tr-root.ds-full .tr-volbar,
+.tr-root.ds-full .tr-musicbar,
+.tr-root.ds-full .tr-minibar,
+.tr-root.ds-full .tr-filmbar{display:none!important}
+.tr-root.ds-full .tr-app,
+.tr-root.ds-full[data-view="docset"] .tr-app{
+  flex:1 1 auto!important;height:auto!important;max-height:none!important;min-height:0!important;
+  border-radius:0!important;border-bottom:0!important;box-shadow:none!important;
+}
+.tr-root.ds-full .tr-app-views{flex:1 1 auto!important;min-height:0;height:auto!important}
+.tr-root.ds-full .ds-full-body{flex:1 1 auto;min-height:0;padding-bottom:calc(var(--dock-safe-b, 12px) + 8px)!important}
+/* 요금표 확장 문서: 표 글씨를 한 단계 키워 크게 보기(4규격 가로 넘침 0 검증) */
+#dsFullSlot.is-fee .ds-feetab{height:40px;font-size:13px}
+#dsFullSlot.is-fee .ds-kmstep{height:34px}
+#dsFullSlot.is-fee .ds-kmin{height:34px;width:50px;font-size:14px}
+#dsFullSlot.is-fee .ds-cell{height:34px}
+#dsFullSlot.is-fee .ds-cell b{font-size:10.4px}
+#dsFullSlot.is-fee .ds-tbl thead th b{font-size:10.4px}
+#dsFullSlot.is-fee .ds-kmh{font-size:9.4px}
+#dsFullSlot.is-fee .ds-cn{font-size:12px}
+#dsFullSlot.is-fee .ds-cp{font-size:12.5px}
+#dsFullSlot.is-fee .ds-note textarea{font-size:12.5px}
+#dsFullSlot.is-fee .ds-kmbar .ds-openbig{display:none!important}
+/* ② 형광 불빛 [⤢ 크게 보기] — 동의서 · 계산서 · 요금표 3장 공통 */
+#dsWrap .ds-openbig{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;
+  height:30px;padding:0 10px;border-radius:999px;
+  border:1.5px solid rgba(56,189,248,.95)!important;
+  background:linear-gradient(135deg,#ecfaff 0%,#a9e9ff 55%,#7dd3fc 100%)!important;
+  color:#043b5c!important;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92), 0 0 10px rgba(56,189,248,.62), 0 0 20px rgba(56,189,248,.32)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  cursor:pointer;transition:transform .12s ease,box-shadow .16s ease;
+}
+#dsWrap .ds-openbig::before{
+  content:"";width:6px;height:6px;border-radius:50%;flex:0 0 auto;
+  background:#0ea5e9;box-shadow:0 0 6px rgba(56,189,248,1),0 0 12px rgba(56,189,248,.85),0 0 1.5px rgba(56,189,248,1);
+  animation:dsBigGlowDot 1.6s ease-in-out infinite;
+}
+@keyframes dsBigGlowDot{0%,100%{opacity:1}50%{opacity:.5}}
+#dsWrap .ds-openbig:active{transform:scale(.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.92), 0 0 14px rgba(56,189,248,.9)!important}
+#dsWrap .ds-sumcard .ds-openbig{margin-left:0}
+/* ③ 요금표 «거리 [−] [25] [+]» 줄 — 금액 배지는 [+] 바로 옆 왼쪽 · 우측 끝에 형광 불빛 크게 보기 */
+#dsWrap .ds-kmbar .ds-kmamt{margin-left:0!important;margin-right:0!important}
+#dsWrap .ds-kmbar .ds-openbig{margin-left:auto!important}
+@media (max-width:380px){
+  #dsWrap .ds-kmbar .ds-kmamt{min-width:70px!important;padding:4px 7px!important;font-size:11.5px!important}
+  #dsWrap .ds-kmbar .ds-openbig{padding:0 8px;font-size:9.8px;height:28px}
+}
+/* ④ 안전 여백 — body 로 이동하는 서명 패드 + 미리보기 + 저장 시트 */
+.ds-sigmodal-card{padding-bottom:max(12px, env(safe-area-inset-bottom, 12px))!important}
+html.rk-android .ds-sigmodal-card{padding-bottom:max(48px, env(safe-area-inset-bottom, 48px))!important}
+.ds-prev-ft{padding-bottom:calc(max(12px, env(safe-area-inset-bottom, 12px)) + 5px)!important}
+html.rk-android .ds-prev-ft{padding-bottom:calc(max(48px, env(safe-area-inset-bottom, 48px)) + 5px)!important}
+.ds-sheet-card{padding-bottom:calc(max(12px, env(safe-area-inset-bottom, 12px)) + 10px)!important}
+html.rk-android .ds-sheet-card{padding-bottom:calc(max(48px, env(safe-area-inset-bottom, 48px)) + 10px)!important}
