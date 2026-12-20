@@ -134,13 +134,14 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
-            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=813d'")
+          const V = (sw.match(/var CACHE = 'rekka-24h-(v\d+[a-z0-9]*)'/) || [])[1] || '';
+          return { js, css, ver: V, cache: sw.includes("var CACHE = 'rekka-24h-v814'"),
+            core: sw.includes("'./talk.html?v=814'") && sw.includes("'./assets/talk-mode.css?v=814'") && sw.includes("'./assets/talk-mode.js?v=814'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814'")
               && sw.includes("'./assets/rk-karaoke-v730.js?v=813c'") && sw.includes("'./assets/rk-kara-v796.js?v=813c'") && sw.includes("'./assets/yt-official-v622.js?v=813c'"),
             note: sw.indexOf('v813d — ') >= 0 }; }""")
-        check('v813d-0a 버전 태그: talk.html?v=813d · talk-mode.css/js?v=813d · rk-cctv-v813.css?v=813d · sw.js CACHE rekka-24h-v813d + CORE + 주석',
-              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+        check('v813d-0a 버전 태그(v814 판올림): talk.html?v=814 · talk-mode.css/js?v=814 · rk-cctv-v813.css?v=814 · sw.js CACHE rekka-24h-v814 + CORE + 주석',
+              'talk-mode.js?v=814' in v0['js'] and 'talk-mode.css?v=814' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── ① 표준 요금표(docset) 형광 불빛 + ② 거리 세로 막대 정리 ──
         pg.evaluate("() => window.__talk.openView('fee', { raw: '' })")

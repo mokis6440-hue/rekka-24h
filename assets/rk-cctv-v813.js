@@ -236,17 +236,224 @@
     if (f !== lastFilter) { lastFilter = f; try { clusterPaint(); } catch (e0) {} }
   }
 
+  /* ══ v814 ① 메인 CCTV 영상 바로 아래 1줄 도구 바 (흰 배경) ══════════════════
+     [● 녹화] · [📷 캡처] · [＋ 화면 추가] · [↻ 새로고침] — #cctv-duo 바로 뒤·#cctv-room 앞 */
+  var TB_ID = 'rk814-cctvtools';
+  function ensureToolbar() {
+    var pl = $('cctv-player'); if (!pl) return;
+    var duo = $('cctv-duo'); if (!duo || !duo.parentNode) return;
+    var tb = $(TB_ID);
+    if (!tb) {
+      tb = document.createElement('div');
+      tb.id = TB_ID; tb.className = 'rk814-tb';
+      tb.setAttribute('role', 'group'); tb.setAttribute('aria-label', 'CCTV 도구 — 녹화 · 캡처 · 화면 추가 · 새로고침');
+      tb.innerHTML = '<button type="button" class="rk814-tbtn rec" id="rk814-rec" aria-label="실시간 영상 녹화 시작·중지"><i class="rk814-dot" aria-hidden="true"></i><span id="rk814-rec-tx">녹화</span></button>'
+        + '<button type="button" class="rk814-tbtn" id="rk814-shot" aria-label="지금 화면 캡처(이미지 저장)">📷 캡처</button>'
+        + '<button type="button" class="rk814-tbtn" id="rk814-add" aria-label="화면 추가 — 4+1 칸을 늘리기">＋ 화면 추가</button>'
+        + '<button type="button" class="rk814-tbtn" id="rk814-refresh" aria-label="주변 CCTV 새로고침">↻ 새로고침</button>';
+      tb.addEventListener('click', function (e) {
+        var t = e.target; if (!t || !t.closest) return;
+        var b = t.closest('.rk814-tbtn'); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        var id = b.id;
+        if (id === 'rk814-rec') { try { if (window.rkCctvRecToggle) window.rkCctvRecToggle(); else if (typeof rkCctvRecToggle === 'function') rkCctvRecToggle(); } catch (e0) {} }
+        else if (id === 'rk814-shot') { try { if (window.rkCctvShot) window.rkCctvShot(); else if (typeof rkCctvShot === 'function') rkCctvShot(); } catch (e1) {} }
+        else if (id === 'rk814-add') { try { if (typeof window.rkRoomAdd === 'function') window.rkRoomAdd(); else if (window.rkRoomSet) window.rkRoomSet(true); } catch (e2) {} }
+        else if (id === 'rk814-refresh') { try { if (window.rkCctvAgain) window.rkCctvAgain(); else if (typeof rkCctvAgain === 'function') rkCctvAgain(); } catch (e3) {} }
+        try { window.__rk814tb = { id: id, at: Date.now() }; } catch (e4) {}
+        paintToolbar();
+      });
+    }
+    /* 위치 고정: #cctv-duo 바로 뒤 · #cctv-room 바로 앞 */
+    if (duo.nextSibling !== tb && !(tb.parentNode === duo.parentNode && duo.nextElementSibling === tb)) {
+      try { duo.parentNode.insertBefore(tb, duo.nextSibling); } catch (e5) {}
+    }
+    paintToolbar();
+  }
+  function paintToolbar() {
+    var tb = $(TB_ID); if (!tb) return;
+    var rec = false;
+    try { rec = !!(window.rkCctv && rkCctv.rec); } catch (e0) {}
+    var b = $('rk814-rec'), tx = $('rk814-rec-tx');
+    if (b) { b.classList.toggle('on', rec); b.setAttribute('aria-pressed', rec ? 'true' : 'false'); b.setAttribute('aria-label', rec ? '녹화 중지 — 지금 녹화를 멈추고 저장' : '실시간 영상 녹화 시작'); }
+    if (tx) tx.textContent = rec ? '녹화 중' : '녹화';
+    try { window.__rk814tbState = { rec: rec, shown: !tb.hidden }; } catch (e1) {}
+  }
+
+  /* ══ v814 ② 메인 창 에러 안내 문구 딱 1장만 ══════════════════════════════════ */
+  function patchStateOnce() {
+    if (typeof window.rkCctvState !== 'function' || window.rkCctvState.__rk814) return;
+    var orig = window.rkCctvState;
+    var w = function (txt) {
+      try {
+        var st = $('cctv-stage');
+        if (txt && st && st.querySelector('.cctv-pane1-fallback')) {
+          var b = $('cctv-state'); if (b) b.hidden = true;
+          var bl0 = $('cctv-blank'); if (bl0) bl0.hidden = true;
+          return;
+        }
+      } catch (e0) {}
+      return orig.apply(this, arguments);
+    };
+    w.__rk814 = 1;
+    try { window.rkCctvState = w; } catch (e1) {}
+  }
+  function dedupeErr() {
+    var st = $('cctv-stage'); if (!st) return;
+    var fbs = st.querySelectorAll('.cctv-pane1-fallback');
+    for (var i = 1; i < fbs.length; i++) { try { fbs[i].parentNode.removeChild(fbs[i]); } catch (e0) {} }
+    if (fbs.length) {
+      var s1 = $('cctv-state'); if (s1 && !s1.hidden) s1.hidden = true;
+      var bl = $('cctv-blank'); if (bl && !bl.hidden) bl.hidden = true;
+    }
+  }
+
+  /* ══ v814 ③ 초기 로딩 지연 시 마지막 성공 좌표(또는 부곡동 기본) 자동 폴백 ══════ */
+  var LASTPOS_KEY = 'rk_cctv_lastpos_v1';
+  var DEFAULT_POS = { lat: 37.3345, lng: 126.8636, label: '경기 안산시 상록구 부곡동' };
+  var geoOpenAt = 0, geoFbTried = false;
+  function posOk(p) { return !!(p && p.lat != null && p.lng != null && isFinite(Number(p.lat)) && isFinite(Number(p.lng)) && Number(p.lat) !== 0 && Number(p.lng) !== 0); }
+  function geoFallbackTick() {
+    var C = window.rkCctv; if (!C) return;
+    if (!sheetOpen()) { geoOpenAt = 0; geoFbTried = false; return; }
+    if (!geoOpenAt) { geoOpenAt = Date.now(); geoFbTried = false; }
+    if (posOk(C.point)) {
+      if (C.items && C.items.length && !C.point.fallback) {
+        try {
+          var prevS = localStorage.getItem(LASTPOS_KEY) || '';
+          var nowS = JSON.stringify({ lat: Number(C.point.lat), lng: Number(C.point.lng), label: C.point.label || '', at: Date.now() });
+          if (prevS !== nowS) localStorage.setItem(LASTPOS_KEY, nowS);
+        } catch (e0) {}
+      }
+      return;
+    }
+    if (geoFbTried) return;
+    if (Date.now() - geoOpenAt < 900) return;
+    geoFbTried = true;
+    var last = null; try { last = JSON.parse(localStorage.getItem(LASTPOS_KEY) || 'null'); } catch (e1) {}
+    var p = posOk(last)
+      ? { lat: Number(last.lat), lng: Number(last.lng), label: last.label || '마지막 확인 위치' }
+      : { lat: DEFAULT_POS.lat, lng: DEFAULT_POS.lng, label: DEFAULT_POS.label };
+    p.fallback = true;
+    C.point = p;
+    try { if (typeof window.rkCctvPaint === 'function') window.rkCctvPaint(); } catch (e2) {}
+    try { if (typeof window.rkCctvLoad === 'function') window.rkCctvLoad({ restart: true, geoTried: 1 }); } catch (e3) {}
+    try { window.__rkCctvGeoFb = { at: Date.now(), lat: p.lat, lng: p.lng, label: p.label, saved: posOk(last) }; } catch (e4) {}
+  }
+
+  /* ══ v814 ④ 개별 CCTV 화면 톡 터치 → 100% 전체화면 확대 (구성·비율 그대로) ══════
+     · 같은 DOM 요소를 그대로 고정 확대(transform scale) → 글씨·버튼·LIVE 배지·번호 위치 100% 유지
+     · [✕]·뒤로가기 → 원래 4+1 자리로 역순 복귀 (talk.html history 'cctv-tile-fs') */
+  var TFS = { el: null, k: '0', w0: 0, h0: 0, ov: null, barH: 46, down: null };
+  function ensureTfs() {
+    if (TFS.ov) return TFS.ov;
+    var ov = document.createElement('div');
+    ov.id = 'rk814-tilefs'; ov.className = 'rk814-tfs'; ov.hidden = true;
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'CCTV 개별 화면 100% 크게 보기');
+    ov.innerHTML = '<div class="rk814-tfs-bar"><b id="rk814-tfs-nm">CCTV</b><span>100% 전체화면 · [✕] 또는 뒤로가기로 원래 자리</span>'
+      + '<button type="button" id="rk814-tfs-x" class="rk814-tfs-x" aria-label="크게 보기 닫고 원래 4+1 자리로">✕</button></div>'
+      + '<div class="rk814-tfs-measure" id="rk814-tfs-measure" aria-hidden="true"></div>';
+    ov.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#rk814-tfs-x')) { e.preventDefault(); e.stopPropagation(); tfsClose(); return; }
+      e.preventDefault(); e.stopPropagation();
+    });
+    /* #cctv-sheet(.reg-sheet z-index 128) 같은 스태킹 컨텍스트 안에 두어야 확대한 타일(z 100060)이 덮개(z 100040) 위에 보인다 */
+    var hostOv = $('cctv-sheet') || document.body;
+    hostOv.appendChild(ov);
+    TFS.ov = ov;
+    return ov;
+  }
+  function tfsLayout() {
+    if (!TFS.el || !TFS.ov || TFS.ov.hidden) return;
+    var bar = TFS.ov.querySelector('.rk814-tfs-bar');
+    var bh = bar ? Math.round(bar.getBoundingClientRect().height) : 46;
+    TFS.barH = bh;
+    var vw = window.innerWidth || 400, vh = window.innerHeight || 800;
+    var availH = Math.max(80, vh - bh);
+    var w0 = TFS.w0 || 180, h0 = TFS.h0 || 100;
+    var k = Math.min(vw / w0, availH / h0);
+    if (!isFinite(k) || k <= 0) k = 1;
+    var x = Math.max(0, (vw - w0 * k) / 2), y = bh + Math.max(0, (availH - h0 * k) / 2);
+    var el = TFS.el;
+    el.style.setProperty('--tfs-w', w0 + 'px');
+    el.style.setProperty('--tfs-h', h0 + 'px');
+    el.style.setProperty('--tfs-k', k.toFixed(4));
+    el.style.setProperty('--tfs-x', x.toFixed(1) + 'px');
+    el.style.setProperty('--tfs-y', y.toFixed(1) + 'px');
+    try { window.__rkCctvTileFs = { open: true, k: Number(k.toFixed(3)), w0: Math.round(w0), h0: Math.round(h0), vw: vw, vh: vh, name: (el.querySelector('.rkc-rt-nm') || {}).textContent || '' }; } catch (e0) {}
+  }
+  function tfsOpen(tile) {
+    if (!tile || TFS.el) return false;
+    var r = tile.getBoundingClientRect();
+    if (r.width < 30 || r.height < 20) return false;
+    var ov = ensureTfs();
+    TFS.el = tile; TFS.w0 = Math.round(r.width); TFS.h0 = Math.round(r.width * 9 / 16);   /* 16:9 표준 화면 프레임(비율 유지 확대) */
+    var nm = tile.querySelector('.rkc-rt-nm');
+    var nmEl = ov.querySelector('#rk814-tfs-nm'); if (nmEl) nmEl.textContent = (nm && nm.textContent) || 'CCTV 화면';
+    ov.hidden = false;
+    tile.classList.add('rk814-in-fs');
+    tfsLayout();
+    try { window.rkHistPushFn('cctv-tile-fs', function () { tfsClose(true); }); } catch (e1) {}
+    try { window.__rkCctvTileFsOpen = { k: tile.getAttribute('data-k'), at: Date.now() }; } catch (e2) {}
+    return true;
+  }
+  function tfsClose(silent) {
+    var el = TFS.el;
+    if (el) {
+      el.classList.remove('rk814-in-fs');
+      ['--tfs-w', '--tfs-h', '--tfs-k', '--tfs-x', '--tfs-y'].forEach(function (p) { try { el.style.removeProperty(p); } catch (e0) {} });
+    }
+    TFS.el = null; TFS.down = null;
+    if (TFS.ov) TFS.ov.hidden = true;
+    try { window.__rkCctvTileFs = { open: false, at: Date.now() }; } catch (e1) {}
+    if (!silent) { try { window.rkHistWithdraw('cctv-tile-fs'); } catch (e2) {} }
+  }
+  function bindTileFs() {
+    if (window.__rk814tileBind) return;
+    window.__rk814tileBind = 1;
+    window.addEventListener('pointerdown', function (e) {
+      if (!sheetOpen() || TFS.el) { TFS.down = null; return; }
+      var t = e.target; if (!t || !t.closest) return;
+      var tile = t.closest('#cctv-room .rkc-rt');
+      if (!tile) { TFS.down = null; return; }
+      TFS.down = { el: tile, x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+    }, true);
+    window.addEventListener('pointerup', function (e) {
+      var d = TFS.down; if (!d) return;
+      if (d.id != null && e.pointerId != null && d.id !== e.pointerId) return;
+      TFS.down = null;
+      var dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
+      if (dx > 10 || dy > 10 || (Date.now() - d.t) > 900) return;   /* 드래그(메인으로 끌기)는 기존 유지 */
+      if (!d.el || !d.el.parentNode || !d.el.closest('#cctv-room')) return;
+      var ok = tfsOpen(d.el);
+      if (ok) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} }
+    }, true);
+    window.addEventListener('pointercancel', function () { TFS.down = null; }, true);
+    window.addEventListener('resize', function () { try { if (TFS.el) tfsLayout(); } catch (e0) {} });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { try { if (TFS.el) tfsLayout(); } catch (e0) {} }, 320); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && TFS.el) { try { ev.preventDefault(); tfsClose(); } catch (e0) {} } }, true);
+  }
+  window.rkCctvTileFsClose = function () { tfsClose(true); return false; };
+
   function tick() {
     try { window.__rkCctv813ticks = (window.__rkCctv813ticks || 0) + 1; } catch (eTk) {}
     try { cleanupControls(); } catch (e0) {}
     try { watchMapFull(); } catch (e1) {}
     try { wrapPaint(); } catch (e2) {}
+    try { patchStateOnce(); } catch (e2a) {}
+    try { bindTileFs(); } catch (e2b) {}
     if (sheetOpen()) {
+      try { ensureToolbar(); } catch (e2c) {}
+      try { dedupeErr(); } catch (e2d) {}
       try { syncCounts(); } catch (e3) {}
       try { syncFilter(); } catch (e4) {}
       try { if (window.rkCmap && rkCmap.map && rkCmap.pins && !(rkCmap.clusters && rkCmap.clusters.getLayers().length)) { /* 맵 열린 직후 첫 묶음은 paint 래퍼가 함 */ } } catch (e5) {}
       try { alignControls(); } catch (e6) {}
+    } else {
+      try { if (TFS.el) tfsClose(); } catch (e2f) {}
     }
+    try { geoFallbackTick(); } catch (e2e) {}   /* 닫힘 감지·폴백 재설정까지 매 틱(시트 닫혀도 호출) */
   }
   try {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
@@ -260,6 +467,9 @@
     cluster: function () { return window.__rkCctvCluster || null; },
     clusterPaint: clusterPaint,
     align: alignControls,
+    toolbar: function () { return window.__rk814tbState || null; },
+    tileFs: function () { return window.__rkCctvTileFs || null; },
+    geoFb: function () { return window.__rkCctvGeoFb || null; },
     controls: function () {
       var map = mapEl(); if (!map) return null;
       var ctl = map.querySelector('.cctv-mapctl');

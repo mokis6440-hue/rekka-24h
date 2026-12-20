@@ -135,12 +135,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
-            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=813d'") && sw.includes("'./assets/rk-cctv-v813.js?v=813'") && sw.includes("'./assets/rk-cctv-v812.js?v=813'"),
-            note: sw.indexOf('v813d — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
-        check('v813-0a 버전 태그(v813c 호환): talk.html?v=813d · talk-mode.css/js?v=813d · sw.js CACHE rekka-24h-v813d + CORE(v813c·rk-cctv-v813) + 주석',
-              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v814'"),
+            core: sw.includes("'./talk.html?v=814'") && sw.includes("'./assets/talk-mode.css?v=814'") && sw.includes("'./assets/talk-mode.js?v=814'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814'") && sw.includes("'./assets/rk-cctv-v813.js?v=814'") && sw.includes("'./assets/rk-cctv-v812.js?v=813'"),
+            note: sw.indexOf('v814 — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
+        check('v813-0a 버전 태그(v814 판올림): talk.html?v=814 · talk-mode.css/js?v=814 · sw.js CACHE rekka-24h-v814 + CORE(v813c·rk-cctv-v813) + 주석',
+              'talk-mode.js?v=814' in v0['js'] and 'talk-mode.css?v=814' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── 1-1 [치명적] 본 앱 열기 차단 (?dev=4984 비관리자) ──
         g0 = pg.evaluate("""() => { const T = window.__talk;

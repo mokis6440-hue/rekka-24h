@@ -406,7 +406,21 @@
   var KEY2ITEM = {};
   Object.keys(FEATURES).forEach(function (tab) { FEATURES[tab].forEach(function (it) { it.tab = tab; KEY2ITEM[it.k] = it; }); });
 
-  var HUB = { built: false, root: null, tab: 'drive', cur: '', timers: [] };
+  var HUB = { built: false, root: null, tab: 'drive', cur: '', timers: [], featSeq: 0, tabSeq: 0, featId: '', tabIds: [], hubId: '', managed: false };
+  /* v814 — talk.html 역순 LIFO 히스토리 스택 연결(생활편의 열기 → 탭 전환 → 하위 도구 열기)
+     · 하위 도구 열림 → 뒤로가기 1번: 하위 도구만 닫고 생활편의 목록 유지
+     · 생활편의 목록 → 뒤로가기 1번: 생활편의만 닫고 직전 화면(홈/유리 폴더) 유지 */
+  function lifePush(id, closeFn) {
+    try {
+      if (typeof window.rkHistPushFn === 'function') { window.rkHistPushFn(String(id), closeFn); HUB.managed = true; return true; }
+      if (typeof window.rkHistPush === 'function') { window.rkHistPush(String(id)); HUB.managed = true; return true; }
+    } catch (e0) {}
+    return false;
+  }
+  function lifeWithdraw(id) {
+    if (!id) return;
+    try { if (typeof window.rkHistWithdraw === 'function') window.rkHistWithdraw(String(id)); } catch (e0) {}
+  }
   function later(fn, ms) { var t = setTimeout(fn, ms); HUB.timers.push(t); return t; }
   function clearTimers() { HUB.timers.forEach(function (t) { clearTimeout(t); }); HUB.timers = []; }
 
@@ -437,8 +451,15 @@
       tabs[i].addEventListener('click', function (ev) {
         ev.preventDefault();
         var tb = this.getAttribute('data-tab');
-        HUB.tab = tb === 'home' ? 'home' : 'drive';
-        showHome();
+        var next = tb === 'home' ? 'home' : 'drive';
+        if (next === HUB.tab && !HUB.cur) return;
+        var prev = HUB.tab;
+        HUB.tab = next;
+        if (HUB.cur) { if (HUB.featId) { lifeWithdraw(HUB.featId); HUB.featId = ''; } HUB.cur = ''; }
+        var tid = 'rkl-tab-' + (++HUB.tabSeq);
+        HUB.tabIds.push(tid);
+        lifePush(tid, function () { if (HUB.root && !HUB.root.hidden) { HUB.tab = prev; showHome({ fromBack: true }); } });
+        showHome({ fromBack: true });
       });
     }
   }
@@ -451,8 +472,10 @@
     if (tb) tb.hidden = !!isView;
   }
 
-  function showHome() {
+  function showHome(opts) {
+    opts = opts || {};
     clearTimers(); stopSpeak();
+    if (!opts.fromBack && HUB.cur && HUB.featId) { lifeWithdraw(HUB.featId); HUB.featId = ''; }
     HUB.cur = '';
     setHead('생활편의', '운전·차량 · 주부·생활 · 2040 · 사장님', false);
     var tabs = HUB.root.querySelectorAll('.rklh-tab');
@@ -485,17 +508,33 @@
 
   function openHub(opts) {
     buildHub();
+    var wasHidden = HUB.root.hidden;
     HUB.root.hidden = false;
     try { document.documentElement.classList.add('rk-gate-lock'); } catch (e0) {}
+    if (wasHidden) {
+      /* 새로 열림: 이전에 남은 레이어 흔적을 정리하고 «생활편의 허브» 레이어를 1겹 쌓는다 */
+      HUB.featId = ''; HUB.tabIds = []; HUB.hubId = 'rkl-hub-' + (++HUB.featSeq);
+      var hid = HUB.hubId;
+      lifePush(hid, function () { try { closeHub(true); } catch (e0) {} });
+    }
     if (opts && opts.feature && KEY2ITEM[opts.feature]) { if (KEY2ITEM[opts.feature].tab) HUB.tab = KEY2ITEM[opts.feature].tab; openFeature(opts.feature); }
-    else showHome();
+    else showHome({ fromBack: true });
     return true;
   }
-  function closeHub() {
+  function closeHub(fromBack) {
     clearTimers(); stopSpeak(); rkScanHide();
+    if (!fromBack) {
+      /* [✕] 등 스스로 닫기: 남은 탭·하위 도구·허브 레이어를 히스토리에서 모두 빼기 */
+      if (HUB.featId) { lifeWithdraw(HUB.featId); HUB.featId = ''; }
+      for (var i = 0; i < HUB.tabIds.length; i++) lifeWithdraw(HUB.tabIds[i]);
+      HUB.tabIds = [];
+      if (HUB.hubId) { lifeWithdraw(HUB.hubId); HUB.hubId = ''; }
+    } else { HUB.tabIds = []; }
     if (HUB.root) HUB.root.hidden = true;
     try { document.documentElement.classList.remove('rk-gate-lock'); } catch (e0) {}
+    HUB.prevCur = HUB.cur;
     HUB.cur = '';
+    try { window.__rklState = { open: false, cur: '', tab: HUB.tab, at: Date.now() }; } catch (eSt) {}
     return false;
   }
 
@@ -509,6 +548,7 @@
     var it = KEY2ITEM[k];
     if (!it) return false;
     clearTimers(); stopSpeak();
+    if (HUB.featId) { lifeWithdraw(HUB.featId); HUB.featId = ''; }
     HUB.cur = k;
     setHead(it.t, it.s, true);
     var body = $('rklh-body'); if (!body) return false;
@@ -517,6 +557,11 @@
     var p = $('lf-view');
     var fn = VIEWS[k];
     if (fn) { try { fn(p); } catch (e) { p.innerHTML = '<div class="rklh-result err">화면을 여는 중 문제가 있었어요: ' + esc(e && e.message) + '</div>'; } }
+    /* 하위 도구 열기 → 히스토리 1겹: 뒤로가기 1번이면 하위 도구만 닫고 생활편의 목록 유지 */
+    var fid = 'rkl-feat-' + (++HUB.featSeq);
+    HUB.featId = fid;
+    lifePush(fid, function () { if (HUB.root && !HUB.root.hidden) { if (HUB.featId === fid) HUB.featId = ''; showHome({ fromBack: true }); } });
+    try { window.__rklState = { open: true, cur: HUB.cur, tab: HUB.tab, at: Date.now() }; } catch (eSt0) {}
     return true;
   }
 
@@ -1704,10 +1749,14 @@
     setInterval(function () { try { if (window.rkSmartCmd && !window.rkSmartCmd.__rkLife731) hookSmart(); } catch (e) {} }, 700);
   } catch (eH) {}
 
-  /* 뒤로가기: 허브가 열려 있으면 닫는다 */
+  /* 뒤로가기: talk.html 역순 LIFO 스택(rkHistPushFn)이 관리할 때는 그쪽 콜백이 닫는다.
+     본 앱처럼 브리지가 없는 곳에서만 기존처럼 직접 닫는다. */
   try {
     window.addEventListener('popstate', function () {
-      try { if (HUB.root && !HUB.root.hidden) closeHub(); } catch (e) {}
+      try {
+        if (typeof window.rkHistPushFn === 'function') return;
+        if (HUB.root && !HUB.root.hidden) closeHub(true);
+      } catch (e) {}
     });
     document.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape') return;

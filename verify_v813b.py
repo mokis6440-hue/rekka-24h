@@ -159,12 +159,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
-            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v814'"),
+            core: sw.includes("'./talk.html?v=814'") && sw.includes("'./assets/talk-mode.css?v=814'") && sw.includes("'./assets/talk-mode.js?v=814'")
               && sw.includes("'./assets/rk-karaoke-v730.js?v=813c'") && sw.includes("'./assets/rk-kara-v796.js?v=813c'") && sw.includes("'./assets/yt-official-v622.js?v=813c'"),
-            note: sw.indexOf('v813d — ') >= 0 }; }""")
-        check('v813b-0a 버전 태그(v813c 호환): talk.html?v=813d · talk-mode.css/js?v=813d · sw.js CACHE rekka-24h-v813d + CORE(813c) + 주석',
-              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+            note: sw.indexOf('v814 — ') >= 0 }; }""")
+        check('v813b-0a 버전 태그(v814 판올림): talk.html?v=814 · talk-mode.css/js?v=814 · sw.js CACHE rekka-24h-v814 + CORE(813c) + 주석',
+              'talk-mode.js?v=814' in v0['js'] and 'talk-mode.css?v=814' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── (steering) 홈 부채꼴 캐러셀 복원 + 원터치 세트 4장이 그 안에 ──
         hm = pg.evaluate("""() => { const q = s => document.querySelector(s); const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };

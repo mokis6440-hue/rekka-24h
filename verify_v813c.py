@@ -141,13 +141,13 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
-            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v814'"),
+            core: sw.includes("'./talk.html?v=814'") && sw.includes("'./assets/talk-mode.css?v=814'") && sw.includes("'./assets/talk-mode.js?v=814'")
               && sw.includes("'./assets/rk-karaoke-v730.js?v=813c'") && sw.includes("'./assets/rk-kara-v796.js?v=813c'") && sw.includes("'./assets/yt-official-v622.js?v=813c'")
               && sw.includes("'./assets/rk-karaoke-v730.css?v=813c'") && sw.includes("'./assets/rk-kara-v796.css?v=813c'"),
-            note: sw.indexOf('v813d — ') >= 0 }; }""")
-        check('v813c-0a 버전 태그: talk.html?v=813d · talk-mode.css/js?v=813d · sw.js CACHE rekka-24h-v813d + CORE 8개 v=813c + 주석',
-              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+            note: sw.indexOf('v814 — ') >= 0 }; }""")
+        check('v813c-0a 버전 태그(v814 판올림): talk.html?v=814 · talk-mode.css/js?v=814 · sw.js CACHE rekka-24h-v814 + CORE 8개 v=813c + 주석',
+              'talk-mode.js?v=814' in v0['js'] and 'talk-mode.css?v=814' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── (steering) 부채꼴 캐러셀: 세트 카드 설명 1줄 안 잘림 · 힌트 «좌우 스와이프 · 가운데 톡» ──
         hm = pg.evaluate("""() => { const T = window.__talk; const out = {};
@@ -332,16 +332,16 @@ def main():
                  and on1['headDisp'] == 'none' and on1['wxDisp'] == 'none' and on1['grabDisp'] == 'none' and on1['marqDisp'] == 'none')
         check('v813c-T1 [투명] 1터치 → 투명 모드 ON: data-chat-trans=1 · 저장 1 · aria-pressed · 뒤 화면(.tr-app)이 폰 세로 끝까지 100% · 채팅 영역은 투명 풀 오버레이(absolute · bg transparent) · 머리줄/날씨/손잡이/메뉴띠 숨김',
               ok_on, {k: on1[k] for k in ['attr','cls','ls','btn','root','app','chat','chatPos','chatBg','headDisp','wxDisp','grabDisp','marqDisp']})
-        ok_glass = (on1['gzOn']['bg'] == 'rgba(56, 189, 248, 0.6)' and 'rgba(255, 255, 255' in on1['gzOn']['border'] and on1['gzOn']['color'] == 'rgb(255, 255, 255)'
-                    and on1['gzOff']['bg'] == 'rgba(8, 20, 40, 0.46)' and on1['gzOff']['border'] == 'rgba(255, 255, 255, 0.26)' and on1['gzOff']['color'] == 'rgb(244, 251, 255)'
+        ok_glass = (on1['gzOn']['bg'] == 'rgba(56, 189, 248, 0.55)' and 'rgba(255, 255, 255' in on1['gzOn']['border'] and on1['gzOn']['color'] == 'rgb(255, 255, 255)'
+                    and on1['gzOff']['bg'] == 'rgba(14, 36, 68, 0.32)' and on1['gzOff']['border'] == 'rgba(255, 255, 255, 0.42)' and on1['gzOff']['color'] == 'rgb(248, 252, 255)'
                     and on1['gzbarBg'] == 'rgba(0, 0, 0, 0)'
-                    and on1['tb']['bg'] == 'rgba(8, 20, 40, 0.48)' and on1['tb']['border'] == 'rgba(255, 255, 255, 0.26)' and on1['tb']['color'] == 'rgb(255, 255, 255)'
-                    and on1['ibtn']['bg'] == 'rgba(8, 20, 40, 0.46)' and on1['ibtn']['border'] == 'rgba(255, 255, 255, 0.26)' and on1['ibtn']['color'] == 'rgb(255, 255, 255)' and on1['ibtn']['lb'] == 'rgb(255, 255, 255)'
+                    and on1['tb']['bg'] == 'rgba(14, 36, 68, 0.34)' and on1['tb']['border'] == 'rgba(255, 255, 255, 0.42)' and on1['tb']['color'] == 'rgb(255, 255, 255)'
+                    and on1['ibtn']['bg'] == 'rgba(14, 36, 68, 0.32)' and on1['ibtn']['border'] == 'rgba(255, 255, 255, 0.42)' and on1['ibtn']['color'] == 'rgb(255, 255, 255)' and on1['ibtn']['lb'] == 'rgb(255, 255, 255)'
                     and 'rgba(14, 165, 233' in on1['micBg']
-                    and on1['cont']['bg'] == 'rgba(8, 20, 40, 0.46)' and on1['cont']['border'] == 'rgba(255, 255, 255, 0.26)' and on1['cont']['lb'] == 'rgb(255, 255, 255)'
+                    and on1['cont']['bg'] == 'rgba(14, 36, 68, 0.32)' and on1['cont']['border'] == 'rgba(255, 255, 255, 0.42)' and on1['cont']['lb'] == 'rgb(255, 255, 255)'
                     and all(b == 'none' for b in on1['bf']) and on1['sw'] <= on1['iw'] + 1
                     and on1['ibar']['b'] <= 900 and on1['gzbar']['r'] <= 412 and on1['btn']['r'] <= 412)
-        check('v813c-T2 투명 ON 유리 톤: [고정/자동/말림]·입력 텍스트 박스·바닥 3버튼(만능 카메라·톡으로 말하기·말로 다 한다) 전부 rgba(8,20,40,.46~.48) + rgba(255,255,255,.26) 테두리 + 흰 글씨 · backdrop-filter blur 0(발열 0) · 화면 안',
+        check('v813c-T2 (v814 steering 반영) 투명 ON 유리 톤: [고정/자동/말림]·입력 텍스트 박스·바닥 3버튼 전부 밝은 유리 rgba(14,36,68,.32~.34) + rgba(255,255,255,.42) 테두리 + 흰 글씨 · backdrop-filter blur 0(발열 0) · 화면 안',
               ok_glass, {k: on1[k] for k in ['gzOn','gzOff','gzbarBg','tb','ibtn','micBg','cont','keysnd','bf','ibar','gzbar']})
 
         # 말풍선 — 위 화면 위에 반투명 유리로
@@ -354,12 +354,12 @@ def main():
             ab: { bg: cs(ab).backgroundColor, color: cs(ab).color, border: cs(ab).borderColor, ts: cs(ab).textShadow, pe: cs(ab).pointerEvents, ...r(ab), txt: ab.textContent.slice(0, 30) },
             bubblesPE: cs(q('#bubbles')).pointerEvents, chatPE: cs(q('#chatPane')).pointerEvents, ibarPE: cs(q('#inputBar')).pointerEvents, gzPE: cs(q('#gzBar')).pointerEvents, gzTop: Math.round(q('#gzBar').getBoundingClientRect().top),
             bubblesBg: cs(q('#bubbles')).backgroundColor, bf: cs(ub).backdropFilter || cs(ub).webkitBackdropFilter || 'none' }; }""")
-        ok_bub = (bub['ub']['bg'] == 'rgba(8, 20, 40, 0.48)' and bub['ub']['color'] == 'rgb(255, 255, 255)' and 'rgba(0, 8, 20' in bub['ub']['ts'] and 'rgba(255, 255, 255' in bub['ub']['border']
-                  and bub['ab']['bg'] == 'rgba(8, 20, 40, 0.48)' and bub['ab']['color'] == 'rgb(255, 255, 255)' and 'rgba(0, 8, 20' in bub['ab']['ts']
+        ok_bub = (bub['ub']['bg'] == 'rgba(14, 36, 68, 0.32)' and bub['ub']['color'] == 'rgb(255, 255, 255)' and 'rgba(0, 6, 18' in bub['ub']['ts'] and 'rgba(255, 255, 255, 0.42' in bub['ub']['border']
+                  and bub['ab']['bg'] == 'rgba(14, 36, 68, 0.32)' and bub['ab']['color'] == 'rgb(255, 255, 255)' and 'rgba(0, 6, 18' in bub['ab']['ts']
                   and bub['ub']['pe'] == 'auto' and bub['ab']['pe'] == 'auto' and bub['bubblesPE'] == 'none' and bub['chatPE'] == 'none'
                   and bub['ibarPE'] == 'auto' and bub['gzPE'] == 'auto' and bub['bubblesBg'] == 'rgba(0, 0, 0, 0)' and bub['bf'] == 'none'
                   and bub['ub']['b'] <= bub['gzTop'] + 1 and bub['ab']['b'] <= bub['gzTop'] + 1)
-        check('v813c-T3 투명 ON 말풍선: 내/레키 말풍선 모두 rgba(8,20,40,.48) 짙은 남색 반투명 유리 + rgba(255,255,255,.26) 테두리 + 흰 글씨 text-shadow · 말풍선은 [고정/자동/말림] 줄 위에 · 빈 채팅 배경은 터치 통과(pointer-events none) · blur 0',
+        check('v813c-T3 (v814 steering 반영) 투명 ON 말풍선: 내/레키 말풍선 모두 밝은 유리 rgba(14,36,68,.32) + rgba(255,255,255,.42) 테두리 + 흰 글씨 text-shadow · 말풍선은 [고정/자동/말림] 줄 위에 · 빈 채팅 배경은 터치 통과(pointer-events none) · blur 0',
               ok_bub, bub)
 
         # 터치 통과 — 빈 채팅 배경(위 경로 타일 가운데)은 뒤 화면이 잡히고, 입력칸·버튼은 앞 오버레이가 잡힌다
@@ -562,7 +562,7 @@ def main():
             ibar: r(q('#inputBar')), gzbar: r(q('#gzBar')), tileRight: Math.max.apply(null, tiles.map(t => t.r)), sw: document.documentElement.scrollWidth, iw: innerWidth, tbBg: cs(q('#textInput')).backgroundColor, gzBg: cs(q('.tr-gz')).backgroundColor }; }""")
         check('v813c-C2 360×780 투명 모드 ON: 뒤 화면 100%(780) · 오버레이 유리 톤 유지 · [투명] 포함 하단 버튼·입력칸 모두 화면 안(r ≤ 360) · 타일 가로 넘침 0',
               tc['attr'] == '1' and tc['app']['h'] >= tc['root']['h'] - 2 and tc['chatPos'] == 'absolute' and tc['btnMaxR'] <= 360 and tc['ibar']['r'] <= 360
-              and tc['gzbar']['r'] <= 360 and tc['tileRight'] <= 360 and tc['sw'] <= tc['iw'] + 1 and tc['tbBg'] == 'rgba(8, 20, 40, 0.48)' and tc['gzBg'] == 'rgba(8, 20, 40, 0.46)', tc)
+              and tc['gzbar']['r'] <= 360 and tc['tileRight'] <= 360 and tc['sw'] <= tc['iw'] + 1 and tc['tbBg'] == 'rgba(14, 36, 68, 0.34)' and tc['gzBg'] == 'rgba(14, 36, 68, 0.32)', tc)
         pg.screenshot(path=SHOT6)
         check('v813c 캡처 06 저장: 06_360_채팅창투명모드_ON_T자멀티모니터_360x780.png', os.path.getsize(SHOT6) > 15000, os.path.getsize(SHOT6))
         ctx3.close()

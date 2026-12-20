@@ -1039,6 +1039,30 @@
     if (on === undefined) on = !R.on;
     return setRoom(on);
   }
+  /* v814 — [＋ 화면 추가] (CCTV 1줄 도구 바): 모바일 4→6칸(+2·최대 6) · 와이드 상황실은 다음 칸 수 단계로 */
+  function rkRoomAdd() {
+    ensureUI();
+    if (!R.on) { setRoom(true, true); }
+    if (!wide()) {
+      var cur = R.cells.length || ($('cctv-room') ? $('cctv-room').querySelectorAll('.rkc-rt').length : 4);
+      if (cur >= 6) { toast('화면은 최대 6칸까지 추가할 수 있어요.'); return false; }
+      R.count = 6;
+      buildGrid(6);
+      R.sig = '';
+      paintRoom(true);
+      startTimer();
+      var note = $('cctv-room-note');
+      if (note) note.textContent = noteText();
+      toast('화면을 6칸(2×3)으로 늘렸어요 — 칸을 톡 누르면 100% 크게 봅니다.');
+      try { window.__rkRoom814add = { n: 6, at: Date.now() }; } catch (eA0) {}
+      return true;
+    }
+    var idx = COUNTS.indexOf(R.count);
+    var next = COUNTS[Math.min(COUNTS.length - 1, (idx < 0 ? 0 : idx) + 1)];
+    if (next === R.count) { toast('이미 최대 칸 수입니다.'); return false; }
+    try { window.__rkRoom814add = { n: next, at: Date.now() }; } catch (eA1) {}
+    return setCount(next);
+  }
 
   /* ── ⑪ 확정 구조 — 창을 열면 ① 4분할 → ② 메인 1화면 → ③ 지도 ────────────── */
   function viewPref() { try { return localStorage.getItem(VIEW_KEY) || '4'; } catch (e) { return '4'; } }
@@ -1063,6 +1087,7 @@
   try {
     window.rkRoomSet = rkRoomSet;
     window.rkRoomCount = function (n) { return setCount(n); };
+    window.rkRoomAdd = rkRoomAdd;
     /* 사고 CCTV 칸을 레이저로 딱 조준한 뒤(1.2초) 메인 1화면으로 올린다 */
     window.rkRoomHighlight = function (name, opts) {
       opts = opts || {};
@@ -1156,7 +1181,7 @@
       }, 900);
     }
     try {
-      window.addEventListener('resize', function () { hdFitAll(true); if (R.on) { buildGrid(R.count = wide() ? Math.max(4, R.count) : 4); R.sig = ''; paintRoom(true); } });
+      window.addEventListener('resize', function () { hdFitAll(true); if (R.on) { buildGrid(R.count = wide() ? Math.max(4, R.count) : (R.count === 6 ? 6 : 4)); R.sig = ''; paintRoom(true); } });
       window.addEventListener('orientationchange', function () { setTimeout(function () { hdFitAll(true); }, 320); });
     } catch (eR) {}
   }

@@ -111,6 +111,7 @@
       }
       root.style.setProperty('--root-top', (top > 0 ? top : 0) + 'px');
       try { if (typeof detectKbMode === 'function') detectKbMode(h); } catch (eKb0) {}
+      try { if (typeof state !== 'undefined' && state && state.view === 'multi') mmAfterResize(); } catch (eKb1) {}
     } catch (e) {}
   }
   syncViewportH();
@@ -369,6 +370,9 @@
        대신 가로 100% 스카이·오션 블루 컴팩트 바(#homeMini)로 전환 (톡·[크게 ⤢]·드래그로 입체 5장 복귀) */
     var homeCompact = state.view === 'home' && state.mode !== 'fresh' && h <= 130;
     root.classList.toggle('tr-home-compact', homeCompact);
+    /* v814 — 멀티 모니터는 고무줄 드래그로 높이가 바뀌어도 scale 축소 금지: 가로 100% 꽉 채운 채 높이만 변화 · 내부 T자/2×2/위아래 그리드 자동 리사이즈 */
+    var multiKeep = state.view === 'multi';
+    if (multiKeep) root.classList.remove('tr-film-shrink');
     if (homeCompact) { try { if (viewsHost.scrollLeft) viewsHost.scrollLeft = 0; } catch (eHs0) {} }
     if (homeCompact) { try { if (typeof updateHomeMini === 'function') updateHomeMini(); } catch (eHm0) {} }
     if (state.mode === 'fresh') {
@@ -418,6 +422,17 @@
       try { window.__talkFilm = { base: base, h: h, s: 1, shrink: false, homeCompact: true }; } catch (eHf) {}
       try { if (typeof syncVolBar === 'function') syncVolBar(); } catch (eHf2) {}
       try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (eHf3) {}
+      return;
+    }
+    if (multiKeep) {
+      /* v814 — 멀티 모니터: 가로 100% · 높이만 부드럽게 늘고 줄고 · 내부 그리드(52fr/48fr 등)가 새 높이에 맞춰 자동 */
+      root.classList.remove('tr-film-shrink');
+      root.style.removeProperty('--film-h');
+      root.style.removeProperty('--film-s');
+      try { window.__talkFilm = { base: base, h: h, s: 1, shrink: false, multi: true }; } catch (eFmM) {}
+      try { if (typeof syncVolBar === 'function') syncVolBar(); } catch (eFmM2) {}
+      try { if (window.__talkCam && window.__talkCam.syncPipBox) window.__talkCam.syncPipBox(); } catch (eFmM3) {}
+      try { mmAfterResize(); } catch (eFmM4) {}
       return;
     }
     if (!standard && s < 0.985) {
@@ -1255,7 +1270,11 @@
       state.view = name;
       root.setAttribute('data-view', name);
       /* v813 — 서류 세트를 닫거나 다른 화면·뒤로가기로 나가면 자동 100% 확장 전 높이로 복원 */
-      if (prevViewForDoc === 'docset' && name !== 'docset') { try { dsAutoRestore(); } catch (eDsAR) {} }
+      if (prevViewForDoc === 'docset' && name !== 'docset') {
+        try { dsAutoRestore(); } catch (eDsAR) {}
+        /* v814 — 구난동의서 현장 동의 녹음(정품 m56854)은 서류 세트를 떠나면 안전하게 종료 */
+        try { if (typeof window.rkConsentLeave === 'function') window.rkConsentLeave(); } catch (eCsLv) {}
+      }
       try { if (typeof ovSeq === 'number' && typeof ovT === 'object') { ovT.v = ++ovSeq; ovT.z = 0; } } catch (eOvT) {}
       /* v807g ⑥ — 다른 화면·홈으로 전환하면 문서 스캔 패널은 즉시 hidden + 정리(채팅방 잔상 0) */
       if (name !== 'docscan') { try { var dsd0 = document.getElementById('rkd-scan'); if (dsd0 && !dsd0.hidden) closeDocScan(true); } catch (eDsX0) {} }
@@ -1896,21 +1915,49 @@
     return out;
   }
 
-  function fetchNominatim(qq) {
-    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&accept-language=ko&countrycodes=kr&q=' + encodeURIComponent(qq);
+  function haversineKm(a, b) {
+    if (!a || !b) return 0;
+    var R0 = 6371, p = Math.PI / 180;
+    var dLa = (b.lat - a.lat) * p, dLn = (b.lng - a.lng) * p;
+    var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * R0 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+  /* v814 — Nominatim 결과를 «출발지(또는 현재 좌표)에서 가까운 순 + 행정구역(면·읍·동·IC·휴게소) 우선 ·
+     산봉우리(natural=peak) 후순위»로 고른다 → 매송→비봉 이 북한산 비봉(55km)이 아니라 화성 비봉면(~6km)으로 */
+  function fetchNominatim(qq, origin) {
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=ko&countrycodes=kr&q=' + encodeURIComponent(qq);
+    if (origin && origin.lat != null && origin.lng != null && isFinite(Number(origin.lat)) && isFinite(Number(origin.lng))) {
+      var dLat = 0.9, dLng = 1.1;
+      var vb = (Number(origin.lng) - dLng).toFixed(3) + ',' + (Number(origin.lat) + dLat).toFixed(3) + ',' + (Number(origin.lng) + dLng).toFixed(3) + ',' + (Number(origin.lat) - dLat).toFixed(3);
+      u += '&viewbox=' + encodeURIComponent(vb) + '&bounded=0';
+    }
     return fetch(u, { headers: { 'Accept': 'application/json' } }).then(function (r) {
       if (!r.ok) return null;
       return r.json();
     }).then(function (arr) {
-      if (arr && arr.length) {
-        var b = arr[0];
-        var nm = String(b.display_name || qq).split(',')[0].trim().replace(/\s*하차전용$/, '');
-        return { lat: parseFloat(b.lat), lng: parseFloat(b.lon), name: nm || qq };
+      if (!arr || !arr.length) return null;
+      var best = null, bestScore = 1e9, i;
+      for (i = 0; i < arr.length; i++) {
+        var b = arr[i];
+        var lat = parseFloat(b.lat), lng = parseFloat(b.lon != null ? b.lon : b.lng);
+        if (!isFinite(lat) || !isFinite(lng)) continue;
+        var nm = String(b.display_name || qq).split(',')[0].trim().replace(/\s*하차전용$/, '') || qq;
+        var cls = String(b.class || b.category || ''), typ = String(b.type || '');
+        var dn = String(b.display_name || '');
+        var score = origin ? haversineKm({ lat: Number(origin.lat), lng: Number(origin.lng) }, { lat: lat, lng: lng }) : 0;
+        /* 산봉우리·자연지형은 같은 이름의 동네·면·IC보다 뒤로 (×90km 벌점) */
+        if (cls === 'natural' || /^(peak|mountain|volcano|hill|ridge)$/.test(typ)) score += 90;
+        if (/(^|\s)[가-힣]+(면|읍|동)(\s|,|$)/.test(dn) || /(IC|JC|휴게소|나들목|톨게이트|교차로|사거리)/.test(dn)) score -= 4;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { lat: lat, lng: lng, name: nm || qq, _score: Math.round(score * 10) / 10, _cls: cls, _type: typ };
+        }
       }
-      return null;
+      if (!best) return null;
+      return best;
     }).catch(function () { return null; });
   }
-  function geocodePlace(q) {
+  function geocodePlace(q, origin) {
     var clean = String(q || '').replace(/\s+/g, ' ').trim();
     if (!clean) return Promise.resolve(null);
     if (/^(현재\s*위치|내\s*위치|여기|현위치)$/.test(clean)) {
@@ -1925,27 +1972,31 @@
     var uniq = tries.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
     var chain = Promise.resolve(null);
     uniq.forEach(function (qq) {
-      chain = chain.then(function (found) { return found || fetchNominatim(qq); });
+      chain = chain.then(function (found) { return found || fetchNominatim(qq, origin || null); });
     });
     return chain;
   }
   function computeRoute(from, to, via) {
-    var jobs = [geocodePlace(from), geocodePlace(to)];
-    if (via) jobs.push(geocodePlace(via));
-    return Promise.all(jobs).then(function (pair) {
-      var o = pair[0], d = pair[1], v = via ? pair[2] : null;
-      if (!o || !d || (via && !v)) return { ok: false, error: 'geocode', o: o, d: d, via: v };
-      var pts = [o.lng + ',' + o.lat];
-      if (v) pts.push(v.lng + ',' + v.lat);
-      pts.push(d.lng + ',' + d.lat);
-      var u = 'https://router.project-osrm.org/route/v1/driving/' + pts.join(';') + '?overview=full&geometries=geojson&alternatives=false&steps=false';
-      return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
-        if (j && j.routes && j.routes[0]) {
-          var rt = j.routes[0];
-          return { ok: true, o: o, d: d, via: v || null, km: Math.round(rt.distance / 100) / 10, min: Math.round((rt.duration || 0) / 60), coords: (rt.geometry && rt.geometry.coordinates) || [] };
-        }
-        return { ok: false, error: 'route', o: o, d: d, via: v || null };
-      }).catch(function () { return { ok: false, error: 'route', o: o, d: d, via: v || null }; });
+    /* v814 — 출발지를 먼저 찾고, 그 좌표를 기준(가까운 순 · 동네·IC 우선 · 산봉우리 후순위)으로 도착·경유지를 고른다 */
+    return geocodePlace(from, null).then(function (o) {
+      if (!o) return { ok: false, error: 'geocode', o: o, d: null, via: null };
+      var jobs = [geocodePlace(to, o)];
+      if (via) jobs.push(geocodePlace(via, o));
+      return Promise.all(jobs).then(function (pair) {
+        var d = pair[0], v = via ? pair[1] : null;
+        if (!d || (via && !v)) return { ok: false, error: 'geocode', o: o, d: d, via: v };
+        var pts = [o.lng + ',' + o.lat];
+        if (v) pts.push(v.lng + ',' + v.lat);
+        pts.push(d.lng + ',' + d.lat);
+        var u = 'https://router.project-osrm.org/route/v1/driving/' + pts.join(';') + '?overview=full&geometries=geojson&alternatives=false&steps=false';
+        return fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+          if (j && j.routes && j.routes[0]) {
+            var rt = j.routes[0];
+            return { ok: true, o: o, d: d, via: v || null, km: Math.round(rt.distance / 100) / 10, min: Math.round((rt.duration || 0) / 60), coords: (rt.geometry && rt.geometry.coordinates) || [] };
+          }
+          return { ok: false, error: 'route', o: o, d: d, via: v || null };
+        }).catch(function () { return { ok: false, error: 'route', o: o, d: d, via: v || null }; });
+      });
     });
   }
 
@@ -1979,28 +2030,33 @@
     var padX = (maxLng - minLng) * 0.12 + 0.004, padY = (maxLat - minLat) * 0.12 + 0.004;
     minLng -= padX; maxLng += padX; minLat -= padY; maxLat += padY;
 
+    /* v814 — fitBounds 여유 패딩: paddingTopLeft [44, 52] · paddingBottomRight [44, 48] → 위쪽 빨간 «도착» 라벨 잘림 0 */
+    var PADL = 44, PADR = 44, PADT = 52, PADB = 48;
     var z = 15, world = 256 * Math.pow(2, z);
     for (; z >= 6; z--) {
       world = 256 * Math.pow(2, z);
       var spanX = mercX(maxLng, world) - mercX(minLng, world);
       var spanY = mercY(minLat, world) - mercY(maxLat, world);
-      if (spanX <= Wd - 10 && spanY <= Ht - 22) break;
+      if (spanX <= Math.max(40, Wd - PADL - PADR) && spanY <= Math.max(40, Ht - PADT - PADB)) break;
     }
     if (z < 6) z = 6;
     world = 256 * Math.pow(2, z);
-    var cx = (mercX(minLng, world) + mercX(maxLng, world)) / 2;
-    var cy = (mercY(minLat, world) + mercY(maxLat, world)) / 2;
+    var x0w = mercX(minLng, world), x1w = mercX(maxLng, world), y0w = mercY(maxLat, world), y1w = mercY(minLat, world);
+    var extraX = Math.max(0, (Wd - PADL - PADR) - (x1w - x0w));
+    var extraY = Math.max(0, (Ht - PADT - PADB) - (y1w - y0w));
+    var left = x0w - PADL - extraX / 2, top = y0w - PADT - extraY / 2;
+    var cx = left + Wd / 2, cy = top + Ht / 2;
     /* v809 — 핀치·+/−·드래그로 움직인 경로 지도 시점(있으면 자동 맞춤 대신 그 시점 그대로) */
     try {
-      state.routeFit = { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2, z: z };
+      state.routeFit = { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2, z: z, pad: { l: PADL, t: PADT, r: PADR, b: PADB } };
       if (state.routeView) {
         z = Math.max(6, Math.min(17, Math.round(state.routeView.z || z)));
         world = 256 * Math.pow(2, z);
         cx = mercX(state.routeView.lng, world);
         cy = mercY(state.routeView.lat, world);
+        left = cx - Wd / 2; top = cy - Ht / 2;
       }
     } catch (eRv0) {}
-    var left = cx - Wd / 2, top = cy - Ht / 2;
     var tx0 = Math.floor(left / 256), tx1 = Math.floor((left + Wd) / 256);
     var ty0 = Math.floor(top / 256), ty1 = Math.floor((top + Ht) / 256);
     var n = Math.pow(2, z);
@@ -2022,19 +2078,176 @@
     html += '<svg width="' + Wd + '" height="' + Ht + '" viewBox="0 0 ' + Wd + ' ' + Ht + '">';
     html += '<path d="' + dPath + '" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
     html += '<path d="' + dPath + '" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
-    /* v813d — 출발·경유·도착 모두 동그란 파란 «레키 핀» 1규칙으로 통일(빨간 기본 핀 0) */
+    /* v813d — 출발·경유·도착 모두 동그란 파란 «레키 핀» 1규칙으로 통일(빨간 기본 핀 0)
+       v814 — 출발 = 파란 링(출발 라벨) · 도착 = 빨간 링(도착 라벨) · 핀 톡 → 이름·거리/시간 미니 팝업 */
     html += '</svg>';
-    html += '<span class="tr-map-pin" style="left:' + ox.toFixed(1) + 'px;top:' + oy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
-    html += '<span class="tr-map-pin end" style="left:' + dx.toFixed(1) + 'px;top:' + dy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+    html += '<span class="tr-map-pin start" data-rp="o" role="button" tabindex="0" aria-label="출발 ' + esc(R.o.name) + ' — 톡하면 정보" style="left:' + ox.toFixed(1) + 'px;top:' + oy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+    html += '<span class="tr-map-pin end" data-rp="d" role="button" tabindex="0" aria-label="도착 ' + esc(R.d.name) + ' — 톡하면 정보" style="left:' + dx.toFixed(1) + 'px;top:' + dy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
     if (R.via) {
       var vx = mercX(R.via.lng, world) - left, vy = mercY(R.via.lat, world) - top;
-      html += '<span class="tr-map-pin via" style="left:' + vx.toFixed(1) + 'px;top:' + vy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
-      html += '<span class="tr-map-tag tr-map-tag-pin tr-map-tag-via' + (vy < 44 ? ' low' : '') + '" style="left:' + vx.toFixed(0) + 'px;top:' + vy.toFixed(0) + 'px">경유 ' + esc(R.via.name) + '</span>';
+      html += '<span class="tr-map-pin via" data-rp="via" role="button" tabindex="0" aria-label="경유 ' + esc(R.via.name) + ' — 톡하면 정보" style="left:' + vx.toFixed(1) + 'px;top:' + vy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+      html += '<span class="tr-map-tag tr-map-tag-pin tr-map-tag-via' + (vy < 82 ? ' low' : '') + '" style="left:' + vx.toFixed(0) + 'px;top:' + vy.toFixed(0) + 'px"><i class="tr-map-role via">경유</i>' + esc(R.via.name) + '</span>';
     }
-    html += '<span class="tr-map-tag tr-map-tag-pin' + (oy < 44 ? ' low' : '') + '" style="left:' + ox.toFixed(0) + 'px;top:' + oy.toFixed(0) + 'px">' + esc(R.o.name) + '</span>';
-    html += '<span class="tr-map-tag end tr-map-tag-pin' + (dy < 44 ? ' low' : '') + '" style="left:' + dx.toFixed(0) + 'px;top:' + dy.toFixed(0) + 'px">' + esc(R.d.name) + '</span>';
+    html += '<span class="tr-map-tag tr-map-tag-pin' + (oy < 82 ? ' low' : '') + '" style="left:' + ox.toFixed(0) + 'px;top:' + oy.toFixed(0) + 'px"><i class="tr-map-role start">출발</i>' + esc(R.o.name) + '</span>';
+    html += '<span class="tr-map-tag end tr-map-tag-pin' + (dy < 82 ? ' low' : '') + '" style="left:' + dx.toFixed(0) + 'px;top:' + dy.toFixed(0) + 'px"><i class="tr-map-role end">도착</i>' + esc(R.d.name) + '</span>';
     html += '<span class="tr-map-attr">© OpenStreetMap</span></div>';
     host.innerHTML = html;
+    closeRoutePinPop();
+  }
+
+  /* ── v814 — 경로 핀 톡 반응: 해당 지점 이름·예상 거리/시간·길안내 미니 팝업 ── */
+  function closeRoutePinPop() {
+    try { var old = routeMap && routeMap.querySelector('.tr-map-pop'); if (old && old.parentNode) old.parentNode.removeChild(old); } catch (e0) {}
+  }
+  function showRoutePinPop(kind) {
+    var R = state.route; var host = routeMap; if (!R || !host) return;
+    var pt = kind === 'o' ? R.o : (kind === 'd' ? R.d : R.via);
+    if (!pt) return;
+    var pin = host.querySelector('.tr-map-pin[data-rp="' + kind + '"]');
+    var px = pin ? parseFloat(pin.style.left) || 0 : (host.clientWidth || 360) / 2;
+    var py = pin ? parseFloat(pin.style.top) || 0 : (host.clientHeight || 220) / 2;
+    closeRoutePinPop();
+    var roleTxt = kind === 'o' ? '출발' : (kind === 'd' ? '도착' : '경유');
+    var roleCls = kind === 'o' ? 'start' : (kind === 'd' ? 'end' : 'via');
+    var meta = '';
+    if (kind === 'o') meta = R.d.name + '까지 약 ' + R.km + 'km · 약 ' + R.min + '분';
+    else if (kind === 'd') meta = R.o.name + '에서 약 ' + R.km + 'km · 약 ' + R.min + '분';
+    else meta = R.o.name + ' → ' + R.d.name + ' 경유 · 약 ' + R.km + 'km · 약 ' + R.min + '분';
+    var pop = document.createElement('div');
+    pop.className = 'tr-map-pop' + (py < 120 ? ' low' : '');
+    pop.id = 'routePinPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', roleTxt + ' 지점 정보');
+    pop.style.left = Math.max(84, Math.min((host.clientWidth || 360) - 84, px)) + 'px';
+    pop.style.top = Math.max(8, py) + 'px';
+    pop.innerHTML = '<button type="button" class="tp-x" aria-label="닫기">✕</button>'
+      + '<b><span class="tp-role ' + roleCls + '">' + roleTxt + '</span>' + esc(pt.name) + '</b>'
+      + '<span class="tp-meta">' + esc(meta) + '</span>'
+      + '<div class="tp-acts"><a class="tp-act" target="_blank" rel="noopener" href="' + naverDirUrl(R) + '">네이버 길안내</a>'
+      + '<a class="tp-act" target="_blank" rel="noopener" href="' + tmapUrl(R) + '">티맵 길안내</a></div>';
+    pop.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var t = e.target; if (t && t.closest && t.closest('.tp-x')) { closeRoutePinPop(); }
+    });
+    host.appendChild(pop);
+    try { window.__talkRoutePinPop = { kind: kind, role: roleTxt, name: pt.name, meta: meta, at: Date.now() }; } catch (e1) {}
+  }
+  function bindRoutePinPop() {
+    if (!routeMap || routeMap.__rk814pin) return;
+    routeMap.__rk814pin = 1;
+    routeMap.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var pin = t.closest('.tr-map-pin[data-rp]');
+      if (pin) {
+        e.preventDefault(); e.stopPropagation();
+        var kind = pin.getAttribute('data-rp');
+        var cur = routeMap.querySelector('#routePinPop');
+        if (cur && window.__talkRoutePinPop && window.__talkRoutePinPop.kind === kind) { closeRoutePinPop(); return; }
+        showRoutePinPop(kind);
+        return;
+      }
+      if (!t.closest('.tr-map-pop')) closeRoutePinPop();
+    });
+    routeMap.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var pin = e.target && e.target.closest ? e.target.closest('.tr-map-pin[data-rp]') : null;
+      if (!pin) return;
+      e.preventDefault(); showRoutePinPop(pin.getAttribute('data-rp'));
+    });
+  }
+
+  /* ── v814 — 거리계산 답변 박스 = 경로 지도 상단 요약 바(#routeSum) 통합 탭 박스 ──
+     · 최신 «적용순» 최대 3건 (4번째부터 가장 오래된 것 자동 삭제 · 삭제 확인 팝업 0)
+     · 맨 앞 ● 완료 불빛 점(8px · opacity 만 깜빡는 GPU 경량 · backdrop-filter none)
+     · 칩 톡 → 해당 경로 전환 + 최신 적용순으로 올림 · 우측 [요금표] → 거리(km) 표준 요금표 1터치 연동 */
+  var routeHist = [];
+  function routeHistFind(key) {
+    for (var i = 0; i < routeHist.length; i++) if (routeHist[i].key === key) return routeHist[i];
+    return null;
+  }
+  function routeSubText(R) { return R.o.name + ' → ' + (R.via ? R.via.name + ' 경유 → ' : '') + R.d.name; }
+  function routeShow(R, opts) {
+    opts = opts || {};
+    if (!R) return;
+    state.route = R; state.routeView = null; state.routeFit = null;
+    if (routeSub) routeSub.textContent = routeSubText(R);
+    if (routeInput) routeInput.value = R.o.name + '에서 ' + R.d.name + '까지';
+    if (routeLinks) routeLinks.innerHTML = '<a class="nv" target="_blank" rel="noopener" href="' + naverDirUrl(R) + '">네이버 지도에서 보기</a>'
+      + '<a class="tm" target="_blank" rel="noopener" href="' + tmapUrl(R) + '">티맵으로 길안내</a>';
+    try { bindRoutePinPop(); } catch (eBp) {}
+    try { drawRouteMap(); } catch (eDr) {}
+    try { window.__talkRouteActive = { key: R.key, km: R.km, min: R.min, at: Date.now() }; } catch (eAc) {}
+    if (!opts.keepSum) renderRouteSum();
+  }
+  function routeHistPush(R) {
+    if (!R || !R.ok) return;
+    routeHist = routeHist.filter(function (x) { return x.key !== R.key; });
+    routeHist.push(R);
+    while (routeHist.length > 3) routeHist.shift();
+    renderRouteSum();
+    try { window.__talkRouteHist = routeHist.map(function (x) { return { key: x.key, km: x.km, min: x.min, o: x.o.name, d: x.d.name }; }); } catch (e0) {}
+  }
+  function routeHistActivate(R) {
+    if (!R) return;
+    routeHist = routeHist.filter(function (x) { return x.key !== R.key; });
+    routeHist.push(R);
+    if (routeSum) routeSum.hidden = false;
+    routeShow(R);
+    try { window.__talkRouteSwitch = { key: R.key, at: Date.now() }; } catch (e0) {}
+  }
+  function routeApplyFee(R) {
+    if (!R) return;
+    /* 최신 적용순으로 올림 */
+    routeHist = routeHist.filter(function (x) { return x.key !== R.key; });
+    routeHist.push(R);
+    try {
+      if (R.o && R.o.name) { ds.towFrom = R.o.name; }
+      if (R.d && R.d.name) { ds.towTo = R.d.name; }
+      if (R.via && R.via.name) { ds.via = R.via.name; }
+    } catch (e1) {}
+    try { if (typeof openDocSet === 'function') openDocSet('fee'); } catch (e2) {}
+    var applyKm = function () {
+      try { if (typeof dsSetKm === 'function') dsSetKm(R.km); } catch (e3) {}
+      try { if (typeof dsSync === 'function') dsSync(); } catch (e4) {}
+    };
+    applyKm(); setTimeout(applyKm, 60);
+    renderRouteSum();
+    try { window.__talkRouteFee = { key: R.key, km: R.km, at: Date.now(), feeOn: !!document.getElementById('dsWrap') && !document.getElementById('dsWrap').hidden }; } catch (e5) {}
+  }
+  function renderRouteSum() {
+    var el = routeSum; if (!el) return;
+    if (!routeHist.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    var active = state.route && state.route.key;
+    var h = '<div class="rs-head"><i class="rs-dot" aria-hidden="true"></i><b class="rs-tx">경로 완료</b><span class="rs-sub">최근 ' + routeHist.length + '건 · 최신 적용순</span></div>'
+      + '<div class="rs-tabs" role="tablist" aria-label="최근 거리계산 경로 — 탭하면 그 경로로 전환">';
+    routeHist.forEach(function (R) {
+      var on = R.key === active;
+      h += '<div class="rs-chip' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-rskey="' + esc(R.key) + '" tabindex="0">'
+        + '<span class="rs-route"><em class="rs-role start">출발</em>' + esc(R.o.name) + '<i>→</i><em class="rs-role end">도착</em>' + esc(R.d.name) + '</span>'
+        + '<span class="rs-meta">약 <b>' + R.km + 'km</b> · 약 <b>' + R.min + '분</b></span>'
+        + '<button type="button" class="rs-fee" data-rsfee="' + esc(R.key) + '" aria-label="이 거리 ' + R.km + 'km 를 표준 요금표에 넣기">요금표</button>'
+        + '</div>';
+    });
+    h += '</div>';
+    el.innerHTML = h;
+    try { window.__talkRouteSum = { n: routeHist.length, active: active || '', keys: routeHist.map(function (x) { return x.key; }) }; } catch (e0) {}
+  }
+  function bindRouteSum() {
+    if (!routeSum || routeSum.__rk814sum) return;
+    routeSum.__rk814sum = 1;
+    routeSum.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var fee = t.closest('[data-rsfee]');
+      if (fee) { e.preventDefault(); e.stopPropagation(); var R0 = routeHistFind(fee.getAttribute('data-rsfee')); if (R0) routeApplyFee(R0); return; }
+      var ch = t.closest('.rs-chip');
+      if (ch) { e.preventDefault(); var R1 = routeHistFind(ch.getAttribute('data-rskey')); if (R1) routeHistActivate(R1); }
+    });
+    routeSum.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var ch = e.target && e.target.closest ? e.target.closest('.rs-chip') : null;
+      if (!ch) return;
+      e.preventDefault();
+      var R1 = routeHistFind(ch.getAttribute('data-rskey')); if (R1) routeHistActivate(R1);
+    });
   }
 
   function naverDirUrl(R) {
@@ -2084,21 +2297,26 @@
     if (routeInput) routeInput.value = parsed.from + '에서 ' + parsed.to + '까지';
     if (state.route && state.route.key === key) { cancelLoading(); if (routeSum) routeSum.hidden = false; drawRouteMap(); state.routePromise = Promise.resolve(state.route); return state.routePromise; }
     var tk = showLoading(loadingLabel('route', text), 320);
-    if (routeSum) { routeSum.hidden = false; routeSum.textContent = '경로를 확인하고 있어요…'; }
+    if (routeSum) {
+      routeSum.hidden = false;
+      if (routeHist.length) renderRouteSum();
+      else routeSum.innerHTML = '<div class="rs-loading">경로를 확인하고 있어요…</div>';
+    }
     routeMap.innerHTML = '<div class="tr-map-msg">경로를 찾는 중…</div>';
     routeLinks.innerHTML = '';
     state.routePromise = computeRoute(parsed.from, parsed.to, parsed.via || '').then(function (R) {
       if (!R.ok) {
-        if (routeSum) { routeSum.hidden = false; routeSum.textContent = R.error === 'geocode' ? '출발지나 도착지 위치를 찾지 못했어요. 지명을 조금 더 정확히 말씀해 주세요.' : '경로를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+        if (routeSum) {
+          if (routeHist.length) renderRouteSum();
+          else { routeSum.hidden = false; routeSum.innerHTML = '<div class="rs-loading err">' + (R.error === 'geocode' ? '출발지나 도착지 위치를 찾지 못했어요. 지명을 조금 더 정확히 말씀해 주세요.' : '경로를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.') + '</div>'; }
+        }
         routeMap.innerHTML = '<div class="tr-map-msg">지도를 불러오지 못했어요</div>';
         hideLoading(tk);
         return R;
       }
-      R.key = key; R.via = R.via || null; state.route = R; state.routeView = null; state.routeFit = null;
-      if (routeSum) { routeSum.hidden = false; routeSum.innerHTML = '<b>' + esc(R.o.name) + '</b>에서 ' + (R.via ? '<b>' + esc(R.via.name) + '</b> 경유 ' : '') + '<b>' + esc(R.d.name) + '</b>까지 약 <b>' + R.km + 'km</b> · 약 <b>' + R.min + '분</b>'; }
-      routeLinks.innerHTML = '<a class="nv" target="_blank" rel="noopener" href="' + naverDirUrl(R) + '">네이버 지도에서 보기</a>'
-        + '<a class="tm" target="_blank" rel="noopener" href="' + tmapUrl(R) + '">티맵으로 길안내</a>';
-      drawRouteMap();
+      R.key = key; R.via = R.via || null;
+      routeShow(R);
+      routeHistPush(R);
       waitMapTiles(routeMap, 1600).then(function () { hideLoading(tk); });
       return R;
     });
@@ -2818,6 +3036,7 @@
     /* v813b — 앞유리 HUD 자막: 내 말풍선 = 내 글씨 / 레키 말풍선 = 레키 답변 */
     if (who === 'user' && text) { try { hudUserTurn(text); } catch (eHudU) {} }
     else if (who === 'ai' && text) { try { hudAnswer(text); } catch (eHudA) {} }
+    try { bubFadePoke(); } catch (eBfP) {}
     return row;
   }
   /* v812 — 첫 레키 말풍선 안 파도(14줄기) — 상단 머리줄 #eq 의 흐르는 파장을 말풍선 안으로 옮긴다 */
@@ -8659,6 +8878,8 @@
     initBgFx();       /* v804 — 배경 날씨·계절 효과(비·눈·계절 틴트·폭염·크리스마스) */
     try { initMulti(); } catch (eMmI) {}   /* v804 — 멀티 모니터 */
     try { initChatTrans(); } catch (eCtI) {}   /* v813c — 채팅창 투명 모드 [투명] */
+    try { initGlassKb(); } catch (eGkbI) {}   /* v814 — 투명 모드 전용 반투명 유리 자판(천지인·두벌식) */
+    try { bindRouteSum(); bindRoutePinPop(); } catch (eRtI) {}   /* v814 — 거리계산 요약 탭 박스 · 경로 핀 팝업 */
     try { zeroModeLoad(); } catch (eZmI) {}   /* v811 — 0원 무료 음성 모드 상태 복원 */
     try { initGoNow(); } catch (eGnI) {}      /* v811 — 바로출동 풀스크린 오버레이 */
     initFeedback();   /* v804 — 💬 피드백·개선 문의 입력 창 */
@@ -8914,6 +9135,18 @@
       .then(function (j) { return (j && j.ok && j.items && j.items[0] && j.items[0].id) ? j.items[0].id : ''; })
       .catch(function () { return ''; });
     return mmYtIdCache[key];
+  }
+  function mmAfterResize() {
+    /* v814 — 멀티 모니터 높이 변경(고무줄 고정/자동) 뒤: 가로 100% 유지 확인 + 내부 지도/리사이즈 반영 */
+    try {
+      var host = mmGrid || document.getElementById('mmGrid');
+      var vw = document.querySelector('.tr-app-views > .tr-view[data-view="multi"]');
+      if (vw) vw.style.removeProperty('transform');
+      if (host) host.style.removeProperty('transform');
+      try { if (window.rkCmap && rkCmap.map && rkCmap.map.invalidateSize) rkCmap.map.invalidateSize(); } catch (e0) {}
+      try { var lmaps = document.querySelectorAll('.leaflet-container'); for (var i = 0; i < lmaps.length; i++) { var lf = lmaps[i]; if (lf && lf._leaflet_id && window.L) { /* leaflet 컨테이너는 자체 크기 추적 */ } } } catch (e1) {}
+      if (host) { var r = host.getBoundingClientRect(); window.__talkMultiFit = { w: Math.round(r.width), h: Math.round(r.height), vw: Math.round(vw ? vw.getBoundingClientRect().width : 0), t: Date.now() }; }
+    } catch (e) {}
   }
   function mmMiniMapHtml() {
     var lat = DEFAULT_LOC.lat, lng = DEFAULT_LOC.lng, z = 12, world = 256 * Math.pow(2, z);
@@ -9524,6 +9757,7 @@
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     openView('multi', { raw: '' });   /* openView 가 mmRender 를 부른다 */
+    try { mmAfterResize(); requestAnimationFrame(function () { try { mmAfterResize(); } catch (e) {} }); } catch (eMmr) {}
     if (overReq) { try { showOverSixNotice('multi', opts.requested); } catch (eOv2) {} }
     noteActivity(); updateAuto();
     try { console.log('[talk] multi ' + n + ' → ' + mm.layout.join('+')); } catch (e) {}
@@ -9716,6 +9950,13 @@
     if (on) {
       /* 투명 모드: 위 화면은 항상 100% (접기·미니·필름 없음) */
       try { setMiniMode(false); } catch (e3) {}
+      try { gkbSyncInputMode(); } catch (e3a) {}
+      try { bubFadePoke(); } catch (e3b) {}
+    } else {
+      try { gkbHide(); } catch (e3c) {}
+      try { gkbSetNative(false); } catch (e3d) {}
+      try { bubFadeOff(); } catch (e3e) {}
+      try { gkbSetInputMode(false); } catch (e3f) {}
     }
     try { hudLayout(); } catch (e4) {}
     try { syncDeepClass(); } catch (e5) {}
@@ -9738,6 +9979,384 @@
     var saved = '0';
     try { saved = localStorage.getItem(CHAT_TRANS_KEY) || '0'; } catch (e2) {}
     applyChatTrans(saved === '1', false);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     v814 ① — [투명] 모드 전용 반투명 유리 자판 2종(천지인 · 두벌식) + [기본 자판] 전환
+       · 투명 ON 에서 입력칸을 톡 누르면 시스템 하얀 자판 대신 앱 자체 반투명 유리 자판이 화면 하단에 뜬다
+         (inputmode=none 으로 시스템 키보드 억제 · backdrop-filter:none 발열 0)
+       · 상단 미니 바: [천지인] [두벌식] (localStorage rk_glass_kb_layout_v1) [기본 자판] [✕ 닫기]
+       · 실행 키 불빛 점 ● — 전송/확인/실행 = 파랑 #38bdf8 · 지우기/닫기 = 빨강 #ef4444
+       · 한글 조합: 천지인(ㅣ·ㆍ·ㅡ + ㄱㅋ/ㄴㄹ/ㄷㅌ/ㅂㅍ/ㅅㅎ/ㅈㅊ/ㅇㅁ 두 번 톡 = 둘째 글자) · 두벌식 쿼티
+     ══════════════════════════════════════════════════════════════════════════ */
+  var GKB_KEY = 'rk_glass_kb_layout_v1';
+  var GKB_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  var GKB_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+  var GKB_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  var GKB_JONG2 = { 'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' };
+  var GKB_JONG_SPLIT = { 'ㄳ':['ㄱ','ㅅ'],'ㄵ':['ㄴ','ㅈ'],'ㄶ':['ㄴ','ㅎ'],'ㄺ':['ㄹ','ㄱ'],'ㄻ':['ㄹ','ㅁ'],'ㄼ':['ㄹ','ㅂ'],'ㄽ':['ㄹ','ㅅ'],'ㄾ':['ㄹ','ㅌ'],'ㄿ':['ㄹ','ㅍ'],'ㅀ':['ㄹ','ㅎ'],'ㅄ':['ㅂ','ㅅ'] };
+  var GKB_JUNG2 = { 'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
+  var GKB_JUNG_SPLIT = { 'ㅘ':['ㅗ','ㅏ'],'ㅙ':['ㅗ','ㅐ'],'ㅚ':['ㅗ','ㅣ'],'ㅝ':['ㅜ','ㅓ'],'ㅞ':['ㅜ','ㅔ'],'ㅟ':['ㅜ','ㅣ'],'ㅢ':['ㅡ','ㅣ'] };
+  var GKB_DUB = { q:'ㅂ', w:'ㅈ', e:'ㄷ', r:'ㄱ', t:'ㅅ', y:'ㅛ', u:'ㅕ', i:'ㅑ', o:'ㅐ', p:'ㅔ',
+    a:'ㅁ', s:'ㄴ', d:'ㅇ', f:'ㄹ', g:'ㅎ', h:'ㅗ', j:'ㅓ', k:'ㅏ', l:'ㅣ',
+    z:'ㅋ', x:'ㅌ', c:'ㅊ', v:'ㅍ', b:'ㅠ', n:'ㅜ', m:'ㅡ',
+    Q:'ㅃ', W:'ㅉ', E:'ㄸ', R:'ㄲ', T:'ㅆ', O:'ㅒ', P:'ㅖ' };
+  var GKB_DUB_LB = { q:['ㅂ','Q'], w:['ㅈ','W'], e:['ㄷ','E'], r:['ㄱ','R'], t:['ㅅ','T'], y:['ㅛ','Y'], u:['ㅕ','U'], i:['ㅑ','I'], o:['ㅐ','O'], p:['ㅔ','P'],
+    a:['ㅁ','A'], s:['ㄴ','S'], d:['ㅇ','D'], f:['ㄹ','F'], g:['ㅎ','G'], h:['ㅗ','H'], j:['ㅓ','J'], k:['ㅏ','K'], l:['ㅣ','L'],
+    z:['ㅋ','Z'], x:['ㅌ','X'], c:['ㅊ','C'], v:['ㅍ','V'], b:['ㅠ','B'], n:['ㅜ','N'], m:['ㅡ','M'] };
+  var GKB_CJ_GROUPS = [
+    { id:'g', lb:'ㄱㅋ', keys:['ㄱ','ㅋ'] }, { id:'n', lb:'ㄴㄹ', keys:['ㄴ','ㄹ'] }, { id:'d', lb:'ㄷㅌ', keys:['ㄷ','ㅌ'] },
+    { id:'b', lb:'ㅂㅍ', keys:['ㅂ','ㅍ'] }, { id:'s', lb:'ㅅㅎ', keys:['ㅅ','ㅎ'] }, { id:'j', lb:'ㅈㅊ', keys:['ㅈ','ㅊ'] }, { id:'m', lb:'ㅇㅁ', keys:['ㅇ','ㅁ'] }
+  ];
+  var GKB_CJ_SEQ = { 'ㅣ':'ㅣ','ㅡ':'ㅡ','ㅣㆍ':'ㅏ','ㆍㅣ':'ㅓ','ㅣㆍㆍ':'ㅑ','ㆍㆍㅣ':'ㅕ','ㆍㅡ':'ㅗ','ㅡㆍ':'ㅜ','ㆍㆍㅡ':'ㅛ','ㅡㆍㆍ':'ㅠ','ㅣㆍㅣ':'ㅐ','ㆍㅣㅣ':'ㅔ','ㅣㆍㆍㅣ':'ㅒ','ㆍㆍㅣㅣ':'ㅖ','ㆍㅡㅣ':'ㅚ','ㆍㅡㅣㆍ':'ㅘ','ㆍㅡㅣㆍㅣ':'ㅙ','ㅡㆍㆍㅣ':'ㅝ','ㅡㆍㆍㅣㅣ':'ㅞ','ㅡㆍㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
+  var GKB = { built:0, el:null, keys:null, on:false, layout:'cheonji', layer:'han', native:false, buf:'', syl:null, shift:false, lastGroup:'', lastAt:0, lastCycle:0, selfSet:false, prevVal:'' };
+
+  function gkbLoadLayout() { try { return localStorage.getItem(GKB_KEY) === 'dubeol' ? 'dubeol' : 'cheonji'; } catch (e) { return 'cheonji'; } }
+  function gkbSaveLayout(v) { try { localStorage.setItem(GKB_KEY, v === 'dubeol' ? 'dubeol' : 'cheonji'); } catch (e) {} }
+  function gkbSylText(s) {
+    if (!s) return '';
+    if (s.cho && s.jung) {
+      var ci = GKB_CHO.indexOf(s.cho), vi = GKB_JUNG.indexOf(s.jung), ti = s.jong ? GKB_JONG.indexOf(s.jong) : 0;
+      if (ci >= 0 && vi >= 0 && ti >= 0) return String.fromCharCode(0xAC00 + (ci * 21 + vi) * 28 + ti);
+    }
+    return (s.cho || '') + (s.jung || (s.parts ? s.parts.join('') : '')) + (s.jong || '');
+  }
+  function gkbText() { return GKB.buf + gkbSylText(GKB.syl); }
+  function gkbCommit() { if (GKB.syl) { GKB.buf += gkbSylText(GKB.syl); GKB.syl = null; } }
+  function gkbReset(val) { GKB.buf = String(val == null ? '' : val); GKB.syl = null; GKB.lastGroup = ''; GKB.lastCycle = 0; GKB.prevVal = GKB.buf; }
+  function gkbSyncToInput() {
+    if (!textInput) return;
+    var v = gkbText();
+    try { GKB.selfSet = true; textInput.value = v; } catch (e0) {}
+    GKB.prevVal = v;
+    try { textInput.dispatchEvent(new Event('input', { bubbles: true })); } catch (e1) {}
+    GKB.selfSet = false;
+    try { if (document.activeElement === textInput) textInput.setSelectionRange(v.length, v.length); } catch (e2) {}
+    try { window.__talkGkbVal = v; } catch (e3) {}
+    try { bubFadePoke(); } catch (e4) {}
+  }
+  function gkbCjPrefix(np) {
+    for (var k in GKB_CJ_SEQ) { if (k.indexOf(np) === 0) return true; }
+    return false;
+  }
+  function gkbDeriveJung(s) {
+    var seq = (s.parts || []).join('');
+    var m = GKB_CJ_SEQ[seq];
+    if (m) { s.jung = m; return; }
+    /* 아직 모음이 안 된 짧은 낱자열(ㆍㆍ 등) — 다음 낱자를 기다린다 */
+    if (seq === 'ㆍ' || gkbCjPrefix(seq)) { s.jung = ''; return; }
+    if ((s.parts || []).length > 1) {
+      s.parts = [s.parts[s.parts.length - 1]];
+      seq = s.parts.join('');
+      s.jung = GKB_CJ_SEQ[seq] || '';
+    } else s.jung = '';
+  }
+  function gkbVowelStroke(st) {   /* 천지인 모음 낱자 ㅣ ㆍ ㅡ */
+    var s = GKB.syl;
+    if (s && s.jong) {
+      var mv = s.jong, keep = '';
+      if (GKB_JONG_SPLIT[s.jong]) { keep = GKB_JONG_SPLIT[s.jong][0]; mv = GKB_JONG_SPLIT[s.jong][1]; }
+      s.jong = keep; gkbCommit();
+      GKB.syl = { cho: mv, jung: '', jong: '', parts: [st] };
+      gkbDeriveJung(GKB.syl);
+      return;
+    }
+    if (s && s.parts) {
+      var np = s.parts.concat([st]).join('');
+      if (GKB_CJ_SEQ[np] || gkbCjPrefix(np)) { s.parts.push(st); gkbDeriveJung(s); return; }
+      gkbCommit();
+      GKB.syl = { cho: '', jung: '', jong: '', parts: [st] };
+      gkbDeriveJung(GKB.syl);
+      return;
+    }
+    if (s && s.cho && !s.jung) { s.parts = [st]; gkbDeriveJung(s); return; }
+    GKB.syl = { cho: '', jung: '', jong: '', parts: [st] };
+    gkbDeriveJung(GKB.syl);
+  }
+  function gkbVowelDubeol(v) {
+    var s = GKB.syl;
+    if (s && s.jong) {
+      var mv = s.jong, keep = '';
+      if (GKB_JONG_SPLIT[s.jong]) { keep = GKB_JONG_SPLIT[s.jong][0]; mv = GKB_JONG_SPLIT[s.jong][1]; }
+      s.jong = keep; gkbCommit();
+      GKB.syl = { cho: mv, jung: v, jong: '', parts: [v] };
+      return;
+    }
+    if (s && s.jung) {
+      if (!s.cho) { gkbCommit(); GKB.syl = { cho: '', jung: v, jong: '', parts: [v] }; return; }
+      var comb = GKB_JUNG2[s.jung + v];
+      if (comb) { s.jung = comb; s.parts = [comb]; return; }
+      gkbCommit(); GKB.syl = { cho: '', jung: v, jong: '', parts: [v] }; return;
+    }
+    if (s && s.cho) { s.jung = v; s.parts = [v]; return; }
+    GKB.syl = { cho: '', jung: v, jong: '', parts: [v] };
+  }
+  function gkbConsonant(j, cycSame) {
+    var s = GKB.syl;
+    if (!s) { GKB.syl = { cho: j, jung: '', jong: '' }; return; }
+    if (s.cho && !s.jung) {
+      if (cycSame) { s.cho = j; return; }
+      gkbCommit(); GKB.syl = { cho: j, jung: '', jong: '' }; return;
+    }
+    if (!s.cho) { gkbCommit(); GKB.syl = { cho: j, jung: '', jong: '' }; return; }
+    if (s.jung && !s.jong) {
+      if (GKB_JONG.indexOf(j) > 0) { s.jong = j; return; }
+      gkbCommit(); GKB.syl = { cho: j, jung: '', jong: '' }; return;
+    }
+    if (s.jong) {
+      if (cycSame) { s.jong = j; return; }
+      var comb = GKB_JONG2[s.jong + j];
+      if (comb) { s.jong = comb; return; }
+      gkbCommit(); GKB.syl = { cho: j, jung: '', jong: '' }; return;
+    }
+  }
+  function gkbBack() {
+    var s = GKB.syl;
+    if (s) {
+      if (s.jong) { s.jong = GKB_JONG_SPLIT[s.jong] ? GKB_JONG_SPLIT[s.jong][0] : ''; return; }
+      if (s.parts && s.parts.length > 1) { s.parts.pop(); gkbDeriveJung(s); return; }
+      if (s.jung) {
+        if (GKB_JUNG_SPLIT[s.jung]) { s.jung = GKB_JUNG_SPLIT[s.jung][0]; s.parts = [s.jung]; return; }
+        s.jung = ''; s.parts = []; return;
+      }
+      if (s.cho) { s.cho = ''; GKB.syl = null; return; }
+      GKB.syl = null; return;
+    }
+    var arr = Array.from(GKB.buf); if (arr.length) arr.pop();
+    GKB.buf = arr.join('');
+  }
+  function gkbSpace() { gkbCommit(); GKB.buf += ' '; GKB.lastGroup = ''; gkbSyncToInput(); }
+  function gkbEnter() {
+    gkbCommit(); gkbSyncToInput();
+    try { var sb = document.getElementById('sendBtn'); if (sb) sb.click(); } catch (e0) {}
+  }
+  function gkbChar(ch) { gkbCommit(); GKB.buf += ch; GKB.lastGroup = ''; gkbSyncToInput(); }
+  function gkbKey(act, val) {
+    if (act === 'v') { gkbVowelStroke(val); GKB.lastGroup = ''; }
+    else if (act === 'cj') {
+      var g = null; for (var i = 0; i < GKB_CJ_GROUPS.length; i++) if (GKB_CJ_GROUPS[i].id === val) g = GKB_CJ_GROUPS[i];
+      if (!g) return;
+      var now = Date.now(), same = (GKB.lastGroup === g.id && (now - GKB.lastAt) < 700);
+      var idx = same ? (GKB.lastCycle + 1) % g.keys.length : 0;
+      GKB.lastGroup = g.id; GKB.lastAt = now; GKB.lastCycle = idx;
+      gkbConsonant(g.keys[idx], same);
+    }
+    else if (act === 'dub') {
+      var sh = GKB.shift; GKB.shift = false;
+      var jamo = sh && GKB_DUB[String(val).toUpperCase()] ? GKB_DUB[String(val).toUpperCase()] : GKB_DUB[val];
+      if (!jamo) return;
+      GKB.lastGroup = '';
+      if (GKB_JUNG.indexOf(jamo) >= 0) gkbVowelDubeol(jamo); else gkbConsonant(jamo, false);
+      try { gkbRender(); } catch (eR0) {}
+    }
+    else if (act === 'shift') { GKB.shift = !GKB.shift; try { gkbRender(); } catch (eR1) {} return; }
+    else if (act === 'bs') gkbBack();
+    else if (act === 'space') gkbSpace();
+    else if (act === 'enter') { gkbEnter(); return; }
+    else if (act === 'sym') { GKB.layer = 'sym'; GKB.lastGroup = ''; gkbRender(); return; }
+    else if (act === 'han') { GKB.layer = 'han'; GKB.lastGroup = ''; gkbRender(); return; }
+    else if (act === 'char') gkbChar(val);
+    else return;
+    gkbSyncToInput();
+  }
+  function gkbKHtml(act, val, label, sub, cls) {
+    return '<button type="button" class="tr-gkb-k' + (cls ? ' ' + cls : '') + '" data-gkba="' + act + '" data-gkbv="' + esc(val || '') + '" aria-label="' + esc(String(label).replace(/<[^>]+>/g, '')) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
+  }
+  function gkbRender() {
+    if (!GKB.keys) return;
+    var h = '', i, g;
+    try {
+      var tbs = GKB.el ? GKB.el.querySelectorAll('.tr-gkb-tab') : [];
+      for (i = 0; i < tbs.length; i++) {
+        var onL = tbs[i].getAttribute('data-gkbl') === GKB.layout;
+        tbs[i].classList.toggle('on', onL);
+        tbs[i].setAttribute('aria-pressed', onL ? 'true' : 'false');
+      }
+    } catch (eTb) {}
+    if (GKB.layer === 'sym') {
+      GKB.keys.className = 'tr-gkb-keys is-cj';
+      var s1 = ['1','2','3','4','5','6','7','8','9','0'];
+      for (i = 0; i < 4; i++) h += gkbKHtml('char', s1[i], s1[i], '', 'is-fn');
+      for (i = 4; i < 8; i++) h += gkbKHtml('char', s1[i], s1[i], '', 'is-fn');
+      h += gkbKHtml('char', '9', '9', '', 'is-fn') + gkbKHtml('char', '0', '0', '', 'is-fn') + gkbKHtml('char', '-', '-', '', 'is-fn') + gkbKHtml('char', '@', '@', '', 'is-fn');
+      h += gkbKHtml('char', '!', '!', '', 'is-fn') + gkbKHtml('char', '?', '?', '', 'is-fn') + gkbKHtml('char', '.', '.', '', 'is-fn') + gkbKHtml('char', ',', ',', '', 'is-fn');
+      h += gkbKHtml('han', '', '한글', '', 'is-fn') + gkbKHtml('space', '', '␣', '', 'is-fn span2') + gkbKHtml('enter', '', '전송', '', 'is-fn is-enter blue');
+      GKB.keys.innerHTML = h;
+      return;
+    }
+    if (GKB.layout === 'cheonji') {
+      GKB.keys.className = 'tr-gkb-keys is-cj';
+      h += gkbKHtml('v', 'ㅣ', 'ㅣ') + gkbKHtml('v', 'ㆍ', 'ㆍ') + gkbKHtml('v', 'ㅡ', 'ㅡ') + gkbKHtml('bs', '', '⌫', '', 'is-fn is-back red');
+      h += gkbKHtml('cj', 'g', 'ㄱㅋ', '', 'is-fn') + gkbKHtml('cj', 'n', 'ㄴㄹ', '', 'is-fn') + gkbKHtml('cj', 'd', 'ㄷㅌ', '', 'is-fn') + gkbKHtml('sym', '', '.,?!', '', 'is-fn');
+      h += gkbKHtml('cj', 'b', 'ㅂㅍ', '', 'is-fn') + gkbKHtml('cj', 's', 'ㅅㅎ', '', 'is-fn') + gkbKHtml('cj', 'j', 'ㅈㅊ', '', 'is-fn') + gkbKHtml('enter', '', '⏎ 전송', '', 'is-fn is-enter blue');
+      h += gkbKHtml('sym', '', '!#1', '', 'is-fn') + gkbKHtml('cj', 'm', 'ㅇㅁ', '', 'is-fn') + gkbKHtml('space', '', '␣', '', 'is-fn span2');
+      GKB.keys.innerHTML = h;
+      return;
+    }
+    GKB.keys.className = 'tr-gkb-keys is-dub';
+    var r1 = 'qwertyuiop', r2 = 'asdfghjkl';
+    for (i = 0; i < r1.length; i++) { var lb1 = GKB_DUB_LB[r1[i]]; h += gkbKHtml('dub', r1[i], lb1[0], lb1[1]); }
+    for (i = 0; i < r2.length; i++) { var lb2 = GKB_DUB_LB[r2[i]]; h += gkbKHtml('dub', r2[i], lb2[0], lb2[1]); }
+    h += gkbKHtml('bs', '', '⌫', '', 'is-fn is-back red');
+    h += gkbKHtml('shift', '', GKB.shift ? '⇧ ON' : '⇧', '', 'is-fn' + (GKB.shift ? ' on' : ''));
+    var r3 = 'zxcvbnm';
+    for (i = 0; i < r3.length; i++) { var lb3 = GKB_DUB_LB[r3[i]]; h += gkbKHtml('dub', r3[i], lb3[0], lb3[1]); }
+    h += gkbKHtml('char', '.', '.', '', 'is-fn') + gkbKHtml('enter', '', '⏎', '', 'is-fn is-enter blue');
+    h += gkbKHtml('sym', '', '!#1', '', 'is-fn span2') + gkbKHtml('space', '', '␣ 공백', '', 'is-fn span8');
+    GKB.keys.innerHTML = h;
+  }
+  function gkbSetLayout(v) {
+    GKB.layout = v === 'dubeol' ? 'dubeol' : 'cheonji';
+    GKB.layer = 'han';
+    gkbSaveLayout(GKB.layout);
+    gkbReset(textInput ? textInput.value : '');
+    gkbRender();
+    try { if (GKB.el) root.style.setProperty('--gkb-h', (GKB.el.offsetHeight || 300) + 'px'); } catch (e0) {}
+    try { window.__talkGkbLayout = GKB.layout; } catch (e1) {}
+  }
+  function gkbBuild() {
+    if (GKB.built) return;
+    GKB.built = 1;
+    var el = document.createElement('div');
+    el.id = 'glassKb'; el.className = 'tr-gkb'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '유리 자판 — 천지인 · 두벌식');
+    el.innerHTML = '<div class="tr-gkb-bar">'
+      + '<button type="button" class="tr-gkb-tab" data-gkbl="cheonji">천지인</button>'
+      + '<button type="button" class="tr-gkb-tab" data-gkbl="dubeol">두벌식</button>'
+      + '<span class="tr-gkb-sp"></span>'
+      + '<button type="button" class="tr-gkb-mini" id="gkbNative" aria-label="삼성 기본 자판으로 전환">기본 자판</button>'
+      + '<button type="button" class="tr-gkb-mini red" id="gkbClose" aria-label="유리 자판 닫기">✕</button>'
+      + '</div><div class="tr-gkb-keys is-cj" id="gkbKeys"></div>';
+    root.appendChild(el);
+    GKB.el = el; GKB.keys = el.querySelector('#gkbKeys');
+    el.addEventListener('mousedown', function (e) { try { e.preventDefault(); } catch (e0) {} });
+    el.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var lbtn = t.closest('[data-gkbl]');
+      if (lbtn) { e.preventDefault(); gkbSetLayout(lbtn.getAttribute('data-gkbl')); return; }
+      if (t.closest('#gkbNative')) { e.preventDefault(); gkbToNative(); return; }
+      if (t.closest('#gkbClose')) { e.preventDefault(); gkbClose(); return; }
+      var kb = t.closest('.tr-gkb-k');
+      if (kb) { e.preventDefault(); gkbKey(kb.getAttribute('data-gkba') || '', kb.getAttribute('data-gkbv') || ''); }
+    });
+    gkbRender();
+  }
+  function gkbSetInputMode(glassOn) {
+    if (!textInput) return;
+    try { if (glassOn) textInput.setAttribute('inputmode', 'none'); else textInput.removeAttribute('inputmode'); } catch (e) {}
+  }
+  function gkbSyncInputMode() { gkbSetInputMode(!!chatTrans.on && !GKB.native); }
+  function ensureGkbBackBtn() {
+    var b = document.getElementById('gkbBackBtn');
+    if (b) return b;
+    var barTop = document.querySelector('.tr-bar-top'); if (!barTop) return null;
+    b = document.createElement('button');
+    b.type = 'button'; b.id = 'gkbBackBtn'; b.className = 'tr-gkbbtn'; b.hidden = true;
+    b.textContent = '⌨ 유리'; b.setAttribute('aria-label', '유리 자판으로 돌아가기');
+    b.addEventListener('click', function (e) { e.preventDefault(); gkbBackToGlass(); });
+    var sb = document.getElementById('sendBtn');
+    if (sb && sb.parentNode === barTop) barTop.insertBefore(b, sb); else barTop.appendChild(b);
+    return b;
+  }
+  function showGkbBack(on) {
+    var b = ensureGkbBackBtn();
+    if (b) b.hidden = !on;
+  }
+  function gkbShow() {
+    if (!isChatTrans() || GKB.native) return false;
+    gkbBuild();
+    GKB.on = true; GKB.layer = 'han';
+    gkbRender();
+    GKB.el.hidden = false;
+    root.classList.add('gkb-open');
+    gkbSetInputMode(true);
+    try { root.style.setProperty('--gkb-h', (GKB.el.offsetHeight || 300) + 'px'); } catch (e0) {}
+    try { if (textInput) gkbReset(textInput.value); } catch (e1) {}
+    try { bubFadePoke(); } catch (e2) {}
+    try { window.__talkGkb = { on: true, layout: GKB.layout, layer: GKB.layer, native: false, h: GKB.el.offsetHeight }; } catch (e3) {}
+    return true;
+  }
+  function gkbHide() {
+    GKB.on = false;
+    if (GKB.el) GKB.el.hidden = true;
+    try { root.classList.remove('gkb-open'); } catch (e0) {}
+    try { root.style.removeProperty('--gkb-h'); } catch (e1) {}
+    try { window.__talkGkb = { on: false, layout: GKB.layout, layer: GKB.layer, native: !!GKB.native }; } catch (e2) {}
+  }
+  function gkbClose() {
+    gkbHide();
+    try { if (textInput) textInput.blur(); } catch (e0) {}
+  }
+  function gkbSetNative(on) {
+    GKB.native = !!on;
+    try { root.classList.toggle('gkb-native', !!on); } catch (e0) {}
+    showGkbBack(!!on && !!chatTrans.on);
+  }
+  function gkbToNative() {
+    gkbHide();
+    gkbSetNative(true);
+    gkbSetInputMode(false);
+    try { if (textInput) textInput.focus(); } catch (e1) {}
+    try { window.__talkGkbNativeClicks = (window.__talkGkbNativeClicks || 0) + 1; } catch (e2) {}
+  }
+  function gkbBackToGlass() {
+    gkbSetNative(false);
+    try { if (textInput) textInput.blur(); } catch (e1) {}
+    gkbSetInputMode(true);
+    setTimeout(function () { try { gkbShow(); } catch (e2) {} }, 40);
+  }
+  function initGlassKb() {
+    GKB.layout = gkbLoadLayout();
+    try { gkbBuild(); } catch (e0) {}
+    ensureGkbBackBtn();
+    gkbSyncInputMode();
+    if (textInput) {
+      textInput.addEventListener('focus', function () {
+        try { root.classList.add('gkb-focus'); } catch (e0) {}
+        if (isChatTrans() && !GKB.native) { try { gkbShow(); } catch (e1) {} }
+        else if (isChatTrans() && GKB.native) { showGkbBack(true); }
+      });
+      textInput.addEventListener('blur', function () { try { root.classList.remove('gkb-focus'); } catch (e0) {} });
+      textInput.addEventListener('input', function () {
+        if (!GKB.selfSet && textInput.value !== gkbText()) gkbReset(textInput.value);
+        try { bubFadePoke(); } catch (e2) {}
+      });
+    }
+    var bubEl = document.getElementById('bubbles');
+    if (bubEl) bubEl.addEventListener('pointerdown', function () { try { bubFadePoke(); } catch (e0) {} }, true);
+    /* 유리 자판 바깥을 톡 — click 단계에서 닫아 다른 버튼([톡으로 말하기] 등)의 첫 톡이 레이아웃 이동에 먹히지 않게 */
+    document.addEventListener('click', function (e) {
+      if (!GKB.on) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#glassKb') || t.closest('#textInput') || t.closest('#gkbBackBtn'))) return;
+      gkbHide();
+    }, true);   /* capture — 두벌식은 키 처리 중 키판을 다시 그려 e.target 이 분리되므로 먼저 확인 */
+  }
+
+  /* ── v814 ② — 투명 ON 말풍선 5~6초 무움직임 자동 페이드아웃(새 입력·응답 시 재등장) ── */
+  var BUB_FADE_MS = 5500;
+  var bubFade = { t: 0, on: false };
+  function bubFadeOff() {
+    if (bubFade.t) { try { clearTimeout(bubFade.t); } catch (e0) {} bubFade.t = 0; }
+    if (bubFade.on || root.classList.contains('tr-bub-fade')) {
+      bubFade.on = false;
+      try { root.classList.remove('tr-bub-fade'); } catch (e1) {}
+      try { window.__talkBubFade = { on: false, at: Date.now() }; } catch (e2) {}
+    }
+  }
+  function bubFadePoke() {
+    bubFadeOff();
+    if (!isChatTrans()) return;
+    bubFade.t = setTimeout(function () {
+      bubFade.t = 0;
+      if (!isChatTrans()) return;
+      try { if (state.busy || state.speaking || state.rec) { bubFadePoke(); return; } } catch (e0) {}
+      var bubEl = document.getElementById('bubbles');
+      if (!bubEl || !bubEl.querySelector('.tr-msg')) return;
+      bubFade.on = true;
+      root.classList.add('tr-bub-fade');
+      try { window.__talkBubFade = { on: true, at: Date.now(), idleMs: BUB_FADE_MS }; } catch (e1) {}
+    }, BUB_FADE_MS);
   }
 
   /* ══ v804 (steering) — 💬 피드백·개선 문의 입력 창 (빨간 띠 전용 버튼 → 개선 의견 접수) ══════
@@ -11230,6 +11849,20 @@
     h += '<section class="ds-csec"><h4>동의 문구</h4><p class="ds-cagree">' + esc(QD_CONSENT_TEXT) + '</p><p class="ds-cnote">' + esc(QD_CONSENT_NOTE) + '</p></section>';
     /* v807f — 서명란을 톡 하면 큰 가로 서명 패드 모달 · 서명 지우기는 연분홍 바탕 + 부드러운 빨간 테두리(서명 없으면 연하게 비활성) */
     h += '<section class="ds-csec"><h4>차주(운전자) 서명 <span class="ds-csig-tip">탭하면 큰 서명 패드</span></h4><button type="button" class="ds-signwrap" id="cnSignWrap" aria-label="차주 서명란 — 탭하면 큰 가로 서명 패드가 열려요"><canvas id="cnSign" class="ds-sign" aria-hidden="true"></canvas><span class="ds-sigph" id="cnSignPh">탭해서 큰 서명 패드로 서명해 주세요</span></button><button type="button" class="ds-signclear is-off" id="cnSignClear" disabled aria-label="서명 지우기">서명 지우기</button></section>';
+    /* v814 — 정품 현장 동의 녹음(assets/boot/m56854.js · consentRecToggle / #cs-rec-btn / #cs-said 받아쓰기 / ▶ 재생 / 파일 저장·공유 / PNG 완료 시각) 복원 */
+    h += '<section class="ds-csec ds-rec" id="dsConsentRec"><h4>현장 동의 녹음 <span class="ds-csync">구두 동의 · 차주 목소리</span></h4>'
+      + '<p class="ds-rec-guide" id="cs-rec-guide">차량번호 · 협의비용(합의 금액) · 목적지를 함께 말씀해 주세요</p>'
+      + '<button type="button" class="ds-rec-btn" id="cs-rec-btn" onclick="consentRecToggle()">🎙 현장 동의 녹음 시작</button>'
+      + '<div class="ds-rec-live" id="cs-rec-live" aria-live="polite"></div>'
+      + '<audio class="ds-rec-audio" id="cs-rec-audio" controls playsinline hidden></audio>'
+      + '<span class="ds-rec-cap" id="cs-rec-cap" hidden>▶ 재생 — 방금 받은 현장 동의 녹음</span>'
+      + '<div class="ds-rec-said" id="cs-rec-said" hidden><textarea id="cs-said" rows="3" placeholder="말한 내용이 자동으로 받아써집니다 — 직접 고칠 수도 있어요" autocomplete="off"></textarea></div>'
+      + '<div class="ds-rec-acts">'
+        + '<button type="button" class="ds-rec-act save" id="cs-rec-save" onclick="consentRecDownload()">녹음 파일 저장</button>'
+        + '<button type="button" class="ds-rec-act share" id="cs-rec-share" onclick="consentRecShare()">녹음 공유</button>'
+        + '<button type="button" class="ds-rec-act say" id="cs-rec-dict" onclick="consentDictate()">말한 내용 받아쓰기</button>'
+      + '</div>'
+      + '<div class="ds-rec-state" id="cs-state" aria-live="polite"></div></section>';
     h += '<div class="ds-ifoot ds-cfoot" id="dsConsentFoot"><p>본 동의서는 국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행 · 부가세 포함) 기준으로 작성했습니다.</p><p class="ds-law" id="dsConsentLaw">' + esc(DS_LAW_CONSENT) + '</p></div>';
     return h;
   }
@@ -12157,6 +12790,11 @@
       var scv = document.getElementById('cnSign');
       if (qdState.sigInk && scv) { try { x.drawImage(scv, P + 250, y + 22, W - P * 2 - 290, signH - 40); } catch (e2) {} }
       else { x.fillStyle = '#94a3b8'; x.font = '800 ' + Math.round(f * 0.76) + 'px ' + FT; x.textAlign = 'center'; x.fillText('서명 미완료 — 서명판에서 차주 서명을 받아 주세요', W / 2, y + signH / 2 + f * 0.3); x.textAlign = 'left'; }
+      /* v814 — 현장 동의 녹음 완료 시각 각인(정품 m56854 cnRec.endedAt) */
+      if (opt.recAt) {
+        x.fillStyle = '#0369a1'; x.font = '800 ' + Math.round(f * 0.66) + 'px ' + FT;
+        x.textAlign = 'left'; x.fillText('● 현장 동의 녹음 완료: ' + opt.recAt, P + 16, y + signH - Math.max(14, Math.round(f * 0.5)));
+      }
     }
     y += signH + gy;
     return y;
@@ -12171,7 +12809,9 @@
     var baseF = Math.round(11.8 * k), minF = Math.round(10.5 * k);
     var floorF = Math.max(17, Math.round(9.4 * k));   /* v807g — 글씨를 더 줄여야 하면 여기까지 내려간다 */
     var summary = dsSummaryLines(c);
-    var opt = { logo: dsLogoImg, when: dsVal('cn-when') || ds.when || dsStamp(), car: ds.carNo, carType: ds.carType, owner: dsVal('cn-owner'), place: dsVal('cn-place'), truck: dsVal('cn-truck') || ds.truck, summary: summary };
+    var recAtNow = ''; try { recAtNow = (window.cnRec && window.cnRec.endedAt) || ''; } catch (eRa) {}
+    var opt = { logo: dsLogoImg, when: dsVal('cn-when') || ds.when || dsStamp(), car: ds.carNo, carType: ds.carType, owner: dsVal('cn-owner'), place: dsVal('cn-place'), truck: dsVal('cn-truck') || ds.truck, summary: summary, recAt: recAtNow };
+    try { window.__talkConsentRecStamp = recAtNow || ''; } catch (eRb) {}
     var FT1 = '본 동의서는 국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행 · 부가세 포함) 기준으로 작성했습니다.';
     /* v807g (steering) — 바닥글(고시 기준 + 근거 법령)은 지금 글씨 크기 그대로 A4 맨 끝줄에, 내용(서명 박스·잉크 포함)은 그 위까지만.
        바닥글 높이를 먼저 재서 «내용 한계선(limit)» 을 잡고, f 를 내려가며 맞춘 뒤 모자라면 vk 로 여백·행 높이를 균형 압축/확대한다. */
@@ -13344,7 +13984,7 @@
       if (t.closest('#dsFullX')) { dsCloseFull(); return; }
       if (t.closest('#dsFullZoom')) { if (dsf.zoom.scale > 1.0001) dsFullZoomReset(); return; }
       if (!dsf.open && (t.closest('#dsConsentPaper') || t.closest('#dsInvoicePaper'))
-          && !t.closest('input, textarea, select, button, a, label, canvas, .ds-signwrap, #cnSignWrap, #cnSignClear')) {
+          && !t.closest('input, textarea, select, button, a, label, canvas, audio, .ds-signwrap, #cnSignWrap, #cnSignClear')) {
         dsClick('tok'); dsOpenFull(t.closest('#dsConsentPaper') ? 'consent' : 'invoice'); return;
       }
       if ((b = t.closest('button[data-dspage]'))) { dsClick('tok'); dsSetPage(b.getAttribute('data-dspage')); return; }
@@ -13408,6 +14048,7 @@
       if (t.id === 'cn-place') { ds.place = t.value; dsClick('tak'); dsSync(); return; }
       if (t.id === 'cn-when') { ds.when = t.value; var sw = document.getElementById('csWhen'); if (sw) sw.textContent = t.value; dsClick('tak'); dsSync(); return; }
       if (t.id === 'cn-truck') { ds.truck = t.value; try { localStorage.setItem('rk_consent_truck_v1', t.value); } catch (e1) {} dsClick('tak'); dsSync(); return; }
+      if (t.id === 'cs-said') { try { ds.note = t.value; } catch (eCsN0) {} dsSync(); return; }
       var xf = t.getAttribute('data-dsxf');
       if (xf) {
         var row = t.closest('.ds-xrow'); if (!row) return;
@@ -14513,9 +15154,13 @@
   }
   function extIdOfClose(id) {
     if (id === 'rkpb-root') return function () { try { if (window.RK_PUB && window.RK_PUB.close) window.RK_PUB.close(); } catch (e) {} };
+    /* v814 — CCTV 개별 타일 100% 확대([✕]/뒤로가기 역순 복귀) · 생활편의 허브 */
+    if (id === 'cctv-tile-fs') return function () { try { if (typeof window.rkCctvTileFsClose === 'function') window.rkCctvTileFsClose(); } catch (e) {} };
+    if (id === 'rkl-hub') return function () { try { if (typeof window.rkLifeClose === 'function') window.rkLifeClose(); } catch (e) {} };
     return function () {};
   }
   try { window.rkHistPush = function (id) { extPush(String(id), extIdOfClose(String(id))); }; } catch (eHp0) {}
+  try { window.rkHistPushFn = function (id, closeFn) { extPush(String(id), typeof closeFn === 'function' ? closeFn : extIdOfClose(String(id))); }; } catch (eHp1) {}
   try { window.rkHistWithdraw = function (id) { extRemove(String(id)); }; } catch (eHw0) {}
   try { window.rkHistForget = function (id) { talkExt = talkExt.filter(function (x) { return x.id !== String(id); }); try { window.__talkExt = talkExt; } catch (e0) {} syncExtCls(); }; } catch (eHf0) {}
 
@@ -14531,6 +15176,10 @@
       };
     }
     window.toast = window.toast || window.setToast;
+    /* v814 — 정품 구난동의서 녹음(m56854.js) 브리지: 마이크 제약 · 계산칸 조회 */
+    if (typeof window.rkMicAudio !== 'function') window.rkMicAudio = function () { try { return { audio: recAudioConstraints() }; } catch (e0) { return { audio: true }; } };
+    if (typeof window.calcGet !== 'function') window.calcGet = function (id) { return document.getElementById(id); };
+    if (typeof window.calcRender !== 'function') window.calcRender = function () {};
     window.admKey = function () { try { return isOwnerAdmin() ? ADMIN_PASS : ''; } catch (e0) { return ''; } };
     /* rkAdminWarn 은 정품 rk-admin-warn-v789.js 가 직접 정의하므로 덮지 않는다(있으면 return 하는 가드 때문) */
     window.rkCamOpen = function () { try { return openTalkCam(); } catch (e0) { return false; } };
@@ -14754,7 +15403,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=807'], js: ['assets/rk-life-v731.js?v=807h'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814'], js: ['assets/rk-life-v731.js?v=814'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -14762,10 +15411,10 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=813', 'assets/rk-cctv-v812.css?v=813', 'assets/rk-cctv-v813.css?v=813d'],
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=813', 'assets/rk-cctv-v812.css?v=813', 'assets/rk-cctv-v813.css?v=814'],
       js: ['assets/boot/m73327.js?v=813', 'assets/boot/m85025.js?v=813', 'assets/boot/m85914.js?v=813', 'assets/boot/m85303.js?v=813',
-        'assets/rk-cctv-v783.js?v=813', 'assets/rk-cctv-more-v789.js?v=813', 'assets/rk-cctv-fix-v787.js?v=813', 'assets/rk-room-v773.js?v=813',
-        'assets/rk-cctv-v812.js?v=813', 'assets/rk-cctv-v813.js?v=813'],
+        'assets/rk-cctv-v783.js?v=813', 'assets/rk-cctv-more-v789.js?v=813', 'assets/rk-cctv-fix-v787.js?v=813', 'assets/rk-room-v773.js?v=814',
+        'assets/rk-cctv-v812.js?v=813', 'assets/rk-cctv-v813.js?v=814'],
       html: { url: 'assets/boot/h/cctv-sheet.html?v=813', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
@@ -16098,6 +16747,10 @@
     openTalkCam: openTalkCam, matchCamTalkCmd: matchCamTalkCmd,
     openFeedback: openFeedback, closeFeedback: closeFeedback, submitFeedback: submitFeedback,
     cctvState: cctvState, parseRoute: parseRoute, runRouteFromText: runRouteFromText,
+    /* v814 — 유리 자판 · 거리계산 탭 박스 · 경로 핀 팝업 · 멀티 화면 맞춤 */
+    gkbOpen: gkbShow, gkbClose: gkbClose, gkbLayout: function () { return GKB.layout; }, gkbState: function () { return { on: GKB.on, layout: GKB.layout, layer: GKB.layer, native: !!GKB.native, value: gkbText() }; },
+    routeHist: function () { return routeHist.slice(); }, routeApplyFee: routeApplyFee, routeHistActivate: routeHistActivate,
+    mmAfterResize: mmAfterResize,
     ytState: ytState, parseYoutubeQuery: parseYoutubeQuery, runYoutubeFromText: runYoutubeFromText,
     /* v806 — 유튜브 임베드 차단 대응 · 지도 좌표/핀치 · 내 위치 좌표 안내 · 칩 필터 */
     typePhRestart: function () { try { typeState.done = {}; typePhStart(state.view); } catch (eTpR) {} },
