@@ -111,6 +111,7 @@
       }
       root.style.setProperty('--root-top', (top > 0 ? top : 0) + 'px');
       try { if (typeof detectKbMode === 'function') detectKbMode(h); } catch (eKb0) {}
+      try { if (typeof syncDocInputViewport === 'function') syncDocInputViewport(); } catch (eKbD) {}
       try { if (typeof state !== 'undefined' && state && state.view === 'multi') mmAfterResize(); } catch (eKb1) {}
     } catch (e) {}
   }
@@ -1289,6 +1290,7 @@
       /* v813 — 서류 세트를 닫거나 다른 화면·뒤로가기로 나가면 자동 100% 확장 전 높이로 복원 */
       if (prevViewForDoc === 'docset' && name !== 'docset') {
         try { dsAutoRestore(); } catch (eDsAR) {}
+        try { dsZoomResetAll(); } catch (eDsZ1) {}   /* v814g — 서류 세트를 떠나면 핀치 줌 1x 복원 */
         /* v814 — 구난동의서 현장 동의 녹음(정품 m56854)은 서류 세트를 떠나면 안전하게 종료 */
         try { if (typeof window.rkConsentLeave === 'function') window.rkConsentLeave(); } catch (eCsLv) {}
       }
@@ -1342,6 +1344,10 @@
     } else if (name === 'docset') {
       /* v806 — 3장 컬러 서류 원스톱 세트: 구난동의서 ↔ 표준 요금표 ↔ 표준요금 계산서 */
       try { cancelLoading(); dsOnOpen(opts); } catch (eDs0) {}
+      /* v814g (steering) — 표·서류 뷰는 열 때 항상 최대 확장(입력창 위 100% 가용 높이) 고정값 */
+      try { dsMaxLock('open'); } catch (eDsMx0) {}
+      setTimeout(function () { try { dsMaxLock('open2'); } catch (eDsMx2) {} }, 80);
+      setTimeout(function () { try { dsMaxLock('open3'); } catch (eDsMx3) {} }, 240);
     } else if (name === 'main') ensureMainFrame(raw);
     else if (name === 'reel') { try { syncReelAspect(); } catch (eRlA) {} cancelLoading(); }
     else if (name === 'multi') {
@@ -9104,7 +9110,7 @@
      v812 — 모든 겹(전체 확장 z · 카드/뷰 v: · CCTV 1칸 f · 아크 a · 유리폴더 g · 카메라 cam · 피드백 fb · 안내 gd · 퀵 qd ·
             정품 모듈 x: · 바로출동 gn/gns)을 «열린 시각» 하나로 정렬 → 무조건 가장 최근에 연 것부터 딱 1겹씩.
      · 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다(가드 엔트리 재적재). */
-  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0, mf: 0, ks: 0 };
+  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0, mf: 0, ks: 0, sig: 0 };
   function ovTouch(key, isOpen) {
     if (isOpen) { if (!ovT[key]) ovT[key] = ++ovSeq; }
     else ovT[key] = 0;
@@ -9128,6 +9134,11 @@
     var fbOpen = !!(fbEl && !fbEl.hidden);
     var gdOpen = guideIsOpen();
     var qdOpen = quickPanelIsOpen();
+    /* v814g — 구난동의서 전면 서명 패드(dsSigModal)도 1겹: 뒤로가기 1번 = 서명 패드만 닫히고 동의서 화면 유지 */
+    var sigOpen = false;
+    try { sigOpen = dsSigModalIsOpen(); } catch (eSigD) {}
+    ovTouch('sig', sigOpen);
+    if (sigOpen) ents.push({ s: 'sig', t: ovT.sig });
     /* v813 — CCTV 지도 톡 확대(#cctv-map.full): 뒤로가기 1번에 정확히 원래 4+1 화면으로 */
     var mfOn = false;
     try { var mfEl = document.getElementById('cctv-map'); mfOn = !!(mfEl && mfEl.classList.contains('full')); } catch (eMf) {}
@@ -9230,6 +9241,8 @@
     /* v814b — AR 사진 판독: 뒤로가기 1번 = 분석 자막만 쓱 사라지고 원본 사진만 · 2번 = 닫고 홈 복귀 */
     if (seg === 'pac') { try { photoArHideCap(false); } catch (ePacR) {} return; }
     if (seg === 'pa') { try { closePhotoAr(true); } catch (ePaR) {} return; }
+    /* v814g — 전면 서명 패드: 뒤로가기 1번 = 서명 패드만 닫기(동의서 화면 그대로) */
+    if (seg === 'sig') { try { if (dsSigModalIsOpen()) dsCloseSigModal(); } catch (eSigR) {} return; }
     /* v813 — 지도 톡 확대 → 뒤로가기 1번에 4+1 CCTV 화면으로 복귀 */
     if (seg === 'mf') { try { if (typeof window.rkCmapFull === 'function') window.rkCmapFull(false); } catch (eMfR) {} try { syncHistory(); } catch (eMfR2) {} return; }
     /* v813b — 레키 노래방 검색 결과·재생 → 노래방 무대(대기)로 1겹 복귀 */
@@ -12283,6 +12296,7 @@
   /* ── 거리 올림 공식 ─────────────────────────────────────────────────────
      ≤100km : 무조건 5km 단위 올림 (≤10 → 10, 11~15 → 15, 16~20 → 20, 21~25 → 25 …)
      >100km : 100km 요금 + ceil((거리-100)/10) × 구간별 10km당 가산 (무조건 10km 단위 올림) */
+  function dsOverPerKm(seg) { return DS_TOW_INC[Math.max(0, Math.min(4, seg | 0))] / 10; }   /* v814g — 10km당 가산액을 1km 단위로 나눈 값(전 구간 정수: 2350·3350·3920·5000·6150원/km) */
   function dsTowFor(km, seg) {
     km = Number(km) || 0; seg = Math.max(0, Math.min(4, Number(seg) || 0));
     if (km <= 0) return { base: 0, incAmt: 0, units: 0, total: 0, rounded: 0, row: -1 };
@@ -12292,9 +12306,12 @@
       var b = DS_TOW[r][seg];
       return { base: b, incAmt: 0, units: 0, total: b, rounded: rk, row: r };
     }
-    var units = Math.ceil((km - 100) / 10); if (units < 1) units = 1;
-    var top = DS_TOW[18][seg], inc = DS_TOW_INC[seg] * units;
-    return { base: top, incAmt: inc, units: units, total: top + inc, rounded: 100 + units * 10, row: 19 };
+    /* v814g (steering) — 100km 초과도 10km 단위로 올려 버리지 않는다: 실제 거리 그대로(102·136·244km)
+       1km 단위 비례 가산 = 100km 요금 + (km-100) × (10km당 가산액 ÷ 10)
+       (표 요금표 자체의 «100km 초과 · 10km마다 가산» 행·금액은 법정 기준 그대로 둔다) */
+    var over = Math.round((km - 100) * 10) / 10;
+    var top = DS_TOW[18][seg], perKm = DS_TOW_INC[seg] / 10, inc = Math.round(perKm * over);
+    return { base: top, incAmt: inc, units: over, perKm: perKm, overKm: over, total: top + inc, rounded: km, row: 19 };
   }
 
   function dsCalc() {
@@ -12354,13 +12371,13 @@
   function dsKmText(c) {
     var t = c.tow; if (!t.on) return '—';
     if (t.km <= 100) return t.km + 'km' + (t.rounded !== t.km ? ' → ' + t.rounded + 'km 올림' : '');
-    return t.km + 'km (100km + ' + t.units + '×10km)';
+    return t.km + 'km (100km + ' + t.units + 'km 추가)';
   }
   function dsTowDetail(c) {
     var s = DS_SEGS[c.seg], t = c.tow;
     if (!t.on) return '미선택';
     if (t.km <= 100) return s.label + '(' + s.cap + ') · ' + t.km + 'km' + (t.rounded !== t.km ? ' → ' + t.rounded + 'km 기준' : '') + ' · 기본요금';
-    return s.label + '(' + s.cap + ') · ' + t.km + 'km = 100km ' + cvMoney(t.base) + '원 + 10km당 ' + cvMoney(DS_TOW_INC[c.seg]) + '원 × ' + t.units + '회';
+    return s.label + '(' + s.cap + ') · ' + t.km + 'km = 100km ' + cvMoney(t.base) + '원 + 초과 ' + t.units + 'km × ' + cvMoney(dsOverPerKm(c.seg)) + '원/km (' + cvMoney(t.incAmt) + '원)';
   }
   function dsSummaryLines(c) {
     var L = [];
@@ -12519,9 +12536,9 @@
     /* v807f — 거리 막대바 1줄(깔끔한 둥근 테두리 박스 안): 거리 [-] [25] [+]  |  235,300원 · 금액을 막대바 안으로
        + 바로 아래 1터치 3칩: [□하체작업] [□특수용도형] [□회차비] (각각 1:1 양방향 동기화 · 360/412 무잘림) */
     h += '<div class="ds-kmbar"><span class="ds-kmlb">거리</span>'
-      + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="-1" id="dsKmMinus" aria-label="5km 줄이기">−</button>'
-      + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
-      + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" id="dsKmPlus" aria-label="5km 늘리기">+</button>'
+      + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="-1" data-dsstep="1" id="dsKmMinus" aria-label="1km 줄이기">−</button>'
+      + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" step="1" min="1" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
+      + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" data-dsstep="1" id="dsKmPlus" aria-label="1km 늘리기">+</button>'
       /* v813d — + 버튼 오른쪽에 뜨던 얇은 세로 막대 «|»(ds-kmdiv) 제거 → 거리 컨트롤과 금액만 깔끔히 */
       + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b></div>';
     h += '<div class="ds-kmchips" role="group" aria-label="1터치 요금 항목 — 하체작업·특수용도형·회차비">'
@@ -12749,9 +12766,9 @@
     /* 거리 바 */
     if (dsEls.km && document.activeElement !== dsEls.km) dsEls.km.value = ds.km > 0 ? String(ds.km) : '';
     var minus = document.getElementById('dsKmMinus'), plus = document.getElementById('dsKmPlus');
-    var over100 = ds.km > 100;
-    if (minus) { minus.textContent = '−'; minus.setAttribute('aria-label', over100 ? '10km 줄이기' : '5km 줄이기'); }
-    if (plus) { plus.textContent = '+'; plus.setAttribute('aria-label', over100 ? '10km 늘리기' : '5km 늘리기'); }
+    /* v814g (steering) — 거리 증감은 항상 1km 단위 */
+    if (minus) { minus.textContent = '−'; minus.setAttribute('aria-label', '1km 줄이기'); minus.setAttribute('data-dsstep', '1'); }
+    if (plus) { plus.textContent = '+'; plus.setAttribute('aria-label', '1km 늘리기'); plus.setAttribute('data-dsstep', '1'); }
     /* v807e — 거리 줄 오른쪽: 중복 문구 대신 현재 계산 금액(견인운임) 짧고 굵게 · tabular-nums */
     var kmAmt = document.getElementById('dsKmAmt');
     if (kmAmt) {
@@ -12995,7 +13012,9 @@
   function dsSetPage(p) {
     p = Number(p); if (isNaN(p)) p = 1; p = Math.max(0, Math.min(2, p));
     try { if (dsf.open && dsf.kind !== (p === 0 ? 'consent' : (p === 2 ? 'invoice' : ''))) dsCloseFull(true); } catch (eDsf1) {}
+    var dsPrevPageForZoom = ds.page;
     ds.page = p;
+    if (dsPrevPageForZoom !== p) { try { dsZoomResetAll(); } catch (eZR0) {} }   /* v814g — 다른 장으로 넘기면 핀치 줌 1x 로 초기화 */
     if (dsEls && dsEls.wrap) dsEls.wrap.setAttribute('data-dspage', String(p));
     if (dsEls && dsEls.track) $$$(dsEls.track, '.ds-slide').forEach(function (sl, i) { sl.style.transform = 'translateX(' + ((i - p) * 100) + '%)'; });
     for (var i = 0; i < 3; i++) {
@@ -13079,17 +13098,14 @@
     return dsSync();
   }
   function dsStepKm(dir) {
+    /* v814g (steering) — 거리 [−]/[+] 증감 단위 1km: 100 → 99 / 100 → 101 (기존 5km·10km 건너뜀 제거) */
     var cur = Number(ds.km) || 0;
     var nxt;
     if (dir > 0) {
-      if (cur <= 0) nxt = 10;
-      else if (cur < 100) nxt = Math.min(100, cur + 5);
-      else nxt = cur + 10;
+      nxt = cur <= 0 ? 1 : Math.min(5000, cur + 1);
     } else {
       if (cur <= 0) return null;
-      if (cur > 110) nxt = cur - 10;
-      else if (cur > 100) nxt = 100;
-      else nxt = Math.max(10, cur - 5);
+      nxt = Math.max(1, cur - 1);
     }
     ds.km = nxt; ds.towOn = true;
     dsGuideFirstTap(); dsClick('tok');
@@ -13239,6 +13255,7 @@
     var cv = document.getElementById('cnSign'); if (!cv) return;
     if (ds.sigInit && !force) return;   /* v807f — 한 번만 크기 잡음(서명은 모달에서 그린 뒤 이 캔버스로 복사) */
     var rect = cv.getBoundingClientRect();
+    var rawW = Math.round(rect.width || 0);
     var w = Math.max(220, Math.round(rect.width || 300)), h = Math.max(80, Math.round(rect.height || 120));
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var old = null;
@@ -13248,6 +13265,20 @@
     ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b2d4d';
     if (old) { try { ctx.drawImage(old, 0, 0, w, h); } catch (eOld2) {} }
     ds.sigInit = true;
+    /* v814g — 열림 애니메이션·레이아웃 전환 중에 재면 서명란 폭이 작게 잡혀(하한 220px) 저해상도 캔버스가 되므로, 폭이 비정상으로 작으면 잠시 뒤 다시 잡는다 */
+    if (!force && rawW > 0 && rawW < 300) {
+      clearTimeout(ds.__sigRetryT);
+      [90, 260, 620].forEach(function (ms) {
+        setTimeout(function () {
+          try {
+            if (state.view !== 'docset') return;
+            var cv2 = document.getElementById('cnSign'); if (!cv2) return;
+            var w2 = Math.round(cv2.getBoundingClientRect().width || 0);
+            if (w2 > rawW + 20) dsInitSign(true);
+          } catch (eSr0) {}
+        }, ms);
+      });
+    }
     var ph = document.getElementById('cnSignPh'); if (ph) ph.style.display = qdState.sigInk ? 'none' : '';
     dsUpdateSignUI();
   }
@@ -13308,19 +13339,37 @@
     return g;
   }
   function dsSigModalIsOpen() { var m = document.getElementById('dsSigModal'); return !!(m && !m.hidden); }
+  function dsSigModalBind(m) {
+    if (!m || m.__rkSigBound) return;
+    m.__rkSigBound = 1;
+    /* v814g — 전면 서명 패드는 body 로 옮겨 띄우므로(문서 슬라이드 transform·overflow 클리핑 탈출) 자체 클릭 핸들러를 단다 */
+    m.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#dsSigClear')) { try { e.stopPropagation(); } catch (e0) {} dsClick('tok'); dsSigPadClear(); return; }
+      if (t.closest('#dsSigCancel') || t.closest('#dsSigBd')) { try { e.stopPropagation(); } catch (e1) {} dsCloseSigModal(); return; }
+      if (t.closest('#dsSigDone')) { try { e.stopPropagation(); } catch (e2) {} dsClick('tok'); dsSigPadDone(); return; }
+    });
+  }
   function dsOpenSigModal() {
     var m = document.getElementById('dsSigModal'); if (!m) return false;
     sigModal.open = true; sigModal.drawing = false; sigModal.last = null; sigModal.userDrew = false; sigModal.ink = !!qdState.sigInk;
+    dsSigModalBind(m);
+    /* v814g — 전면 전체화면(fixed inset 0 · z 9999)이 문서 슬라이드(.ds-slide transform) 안에 갇혀 잘리지 않게 body 로 잠시 옮겨 띄운다(닫을 때 원위치 복귀) */
+    try { if (!m.__rkHome) m.__rkHome = m.parentNode; if (document.body && m.parentNode !== document.body) document.body.appendChild(m); } catch (eMv0) {}
     m.hidden = false;
+    m.classList.add('is-fullscreen'); root.classList.add('ds-sig-open');
     try { dsSigPadInit(true); } catch (e0) {}
     var ph = document.getElementById('dsSigPadPh'); if (ph) ph.style.display = sigModal.ink ? 'none' : '';
-    try { window.__talkDSSigModal = { open: true, ink: sigModal.ink }; } catch (e1) {}
+    try { window.__talkDSSigModal = { open: true, ink: sigModal.ink, fullscreen: true }; } catch (e1) {}
+    try { syncHistory(); } catch (eSh1) {}   /* v814g — 뒤로가기 1번으로 서명 패드만 닫기 */
     return true;
   }
-  function dsCloseSigModal() {
-    var m = document.getElementById('dsSigModal'); if (m) m.hidden = true;
+  function dsCloseSigModal(silent) {
+    var m = document.getElementById('dsSigModal'); if (m) { m.hidden = true; m.classList.remove('is-fullscreen'); try { if (m.__rkHome && m.__rkHome.appendChild && m.parentNode !== m.__rkHome) m.__rkHome.appendChild(m); } catch (eMv1) {} }
+    try { root.classList.remove('ds-sig-open'); } catch (eCs1) {}
     sigModal.open = false; sigModal.drawing = false; sigModal.last = null;
     try { window.__talkDSSigModal = { open: false }; } catch (e0) {}
+    if (!silent) { try { syncHistory(); } catch (eSh2) {} }
   }
   function dsSigPadClear() {
     var g = dsSigPadReset(); if (!g) return;
@@ -13337,8 +13386,34 @@
       var cssW = pad._sw || pad.width, cssH = pad._sh || pad.height;
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore();
       if (sigModal.ink) {
-        /* v807f-fix — 패드 전체를 동의서 서명란 캔버스 전체에 꽉 채워 그림(잘림·위치 어긋남 수정) + 패드 원본 저장 */
-        try { ctx.drawImage(pad, 0, 0, cv.width, cv.height); } catch (e0) {}
+        /* v814g — 전면 세로 서명 패드(100% 폭 · 60vh+)에 그린 서명을 잉크 영역만 잘라 비율 그대로(찌그러짐 0) 원본 서명란 캔버스에 고해상도 반영 */
+        try {
+          var pw = pad.width, ph = pad.height, pctx = pad.getContext('2d');
+          var bx0 = pw, by0 = ph, bx1 = -1, by1 = -1;
+          try {
+            var imgd = pctx.getImageData(0, 0, pw, ph), dd = imgd.data;
+            for (var yy = 0; yy < ph; yy += 2) {
+              for (var xx = 0; xx < pw; xx += 2) {
+                if (dd[(yy * pw + xx) * 4 + 3] > 8) { if (xx < bx0) bx0 = xx; if (xx > bx1) bx1 = xx; if (yy < by0) by0 = yy; if (yy > by1) by1 = yy; }
+              }
+            }
+          } catch (eGi) {}
+          if (bx1 > bx0 && by1 > by0) {
+            var mg = Math.round(Math.max(pw, ph) * 0.035);
+            bx0 = Math.max(0, bx0 - mg); by0 = Math.max(0, by0 - mg); bx1 = Math.min(pw - 1, bx1 + mg); by1 = Math.min(ph - 1, by1 + mg);
+            var sw = bx1 - bx0 + 1, sh = by1 - by0 + 1;
+            /* cnSign ctx 는 dpr 배율(setTransform) 상태 → 그리기 좌표는 CSS px 기준으로 */
+            var dprU = cv.width / Math.max(1, cv.clientWidth || cv.width);
+            var cwCss = cv.width / dprU, chCss = cv.height / dprU;
+            var sc = Math.min(cwCss / sw, chCss / sh);
+            var dw = sw * sc, dh = sh * sc;
+            ctx.drawImage(pad, bx0, by0, sw, sh, (cwCss - dw) / 2, (chCss - dh) / 2, dw, dh);
+            try { window.__talkDSSigFit = { sx: bx0, sy: by0, sw: sw, sh: sh, dw: Math.round(dw), dh: Math.round(dh), cssW: Math.round(cwCss), cssH: Math.round(chCss), dpr: dprU, cnW: cv.width, cnH: cv.height }; } catch (eSigF) {}
+          } else {
+            var dprU0 = cv.width / Math.max(1, cv.clientWidth || cv.width);
+            ctx.drawImage(pad, 0, 0, cv.width / dprU0, cv.height / dprU0);
+          }
+        } catch (e0) {}
         try { sigModal.savedPad = pad.toDataURL('image/png'); } catch (eSp) {}
         qdState.sigInk = true;
       } else {
@@ -14306,6 +14381,131 @@
     return true;
   }
 
+  /* ══ v814g (steering) — 표·서류(표준 요금표·구난동의서·표준요금계산서)는 열거나 터치할 때 항상 «최대 확장 고정값»
+     · 어중간한 절반 높이(기본 틀·고정)나 고무줄 높이로 멈추지 않고 입력창 바로 위 100% 가용 높이(dragMaxPx)로 고정
+     · 서류 안 입력칸 포커스(.is-doc-input) 중에는 CSS 가 키보드 위 화면 전체를 쓰므로 건드리지 않는다 */
+  function dsMaxLock(reason) {
+    try {
+      if (state.view !== 'docset') return false;
+      if (root.classList.contains('is-doc-input')) return false;
+      /* 바로가기 카드 «크게 보기» 등으로 이미 전체창(data-size=full)이면 그 최대 확장을 그대로 유지(덮어쓰지 않음) */
+      if (state.sizeLock === 'full' || root.getAttribute('data-size') === 'full') {
+        try { window.__talkDSMax = { reason: String(reason || ''), h: Math.round(appPane.getBoundingClientRect().height), max: dragMaxPx(), pct: 'full', auto: dsAuto.active, full: true, at: Date.now() }; } catch (eF0) {}
+        return true;
+      }
+      try { if (typeof holdViewExpanded === 'function') holdViewExpanded(); } catch (eH0) {}
+      var ok = dsAuto.active ? dsAutoMax() : dsAutoExpand();
+      try { window.__talkDSMax = { reason: String(reason || ''), h: Math.round(appPane.getBoundingClientRect().height), max: dragMaxPx(), pct: appPane.style.height || '', auto: dsAuto.active, at: Date.now() }; } catch (e1) {}
+      return ok;
+    } catch (e0) { return false; }
+  }
+  (function bindDocMaxTouch() {
+    try {
+      var dv = (viewEls && viewEls.docset) || document.querySelector('.tr-view[data-view="docset"]');
+      if (!dv || dv.__rkMaxBound) return;
+      dv.__rkMaxBound = 1;
+      var kick = function (e) {
+        try {
+          var t = e && e.target;
+          /* 서류 안 입력칸 터치는 입력칸 가드(.is-doc-input)가 우선 — 최대 확장은 이미 서류가 화면을 다 씀 */
+          if (t && t.closest && t.closest('input, textarea, select, .ds-sigmodal, #dsSigModal')) return;
+        } catch (eK0) {}
+        setTimeout(function () { try { dsMaxLock('touch'); } catch (eK1) {} }, 0);
+      };
+      dv.addEventListener('pointerdown', kick, true);
+      dv.addEventListener('touchstart', kick, { capture: true, passive: true });
+    } catch (e0) {}
+  })();
+
+  /* ══ v814g (steering) «줌확대기능 ○» — 서류 3장(구난동의서·표준 요금표·표준요금계산서) 두 손가락 핀치 줌 1x~3x
+     · 각 스크롤 컨테이너 내용을 .ds-zoomin 으로 감싸 CSS zoom 으로 확대(글씨 선명 · blur/transform 0 · 스크롤 그대로)
+     · 두 손가락만 가로챈다(한 손가락 스크롤 · 좌우 책장 넘기기 그대로) · 서명 패드는 별도(.ds-sigpad touch-action:none)
+     · viewport user-scalable=no 와 무관하게 서류 뷰 안에서 항상 동작(1x~3x) */
+  var dsZoom = { bound: false, pinch: null, last: null };
+  var DS_ZOOM_MIN = 1, DS_ZOOM_MAX = 3;
+  function dsZoomWrap() {
+    ['dsConsentScroll', 'dsFeeScroll', 'dsInvoiceScroll'].forEach(function (id) {
+      var sc = document.getElementById(id); if (!sc) return;
+      if (sc.__dsZ == null) sc.__dsZ = 1;
+      var kids = sc.children, hasInner = false;
+      for (var i = 0; i < kids.length; i++) if (kids[i].className && String(kids[i].className).indexOf('ds-zoomin') >= 0) { hasInner = true; break; }
+      if (hasInner || !sc.children.length) return;
+      var inner = document.createElement('div'); inner.className = 'ds-zoomin'; inner.setAttribute('data-dszinner', '1');
+      while (sc.firstChild) inner.appendChild(sc.firstChild);
+      sc.appendChild(inner);
+    });
+  }
+  function dsZoomApply(sc, z, fx, fy) {
+    if (!sc) return 1;
+    var inner = sc.querySelector('.ds-zoomin'); if (!inner) return 1;
+    z = Math.max(DS_ZOOM_MIN, Math.min(DS_ZOOM_MAX, Math.round(z * 100) / 100));
+    var z0 = sc.__dsZ || 1;
+    var r = sc.getBoundingClientRect();
+    var ox = (fx == null ? (r.left + r.width / 2) : fx) - r.left;
+    var oy = (fy == null ? (r.top + r.height / 2) : fy) - r.top;
+    var cx = (sc.scrollLeft + ox) / z0, cy = (sc.scrollTop + oy) / z0;
+    /* 확대 중에는 내용 폭을 원래 폭(px)으로 고정 → zoom 배율만큼 가로로 넓어져 양옆 팬(스크롤) 가능 */
+    if (z > 1.001) {
+      if (!sc.__dsBaseW) {
+        var pcs = getComputedStyle(sc);
+        sc.__dsBaseW = Math.max(120, sc.clientWidth - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0));
+      }
+      inner.style.width = Math.round(sc.__dsBaseW) + 'px';
+    } else { inner.style.width = ''; sc.__dsBaseW = 0; }
+    sc.__dsZ = z;
+    inner.style.zoom = (z === 1 ? '' : String(z));
+    sc.classList.toggle('ds-zoomed', z > 1.001);
+    sc.setAttribute('data-dszoom', String(z));
+    if (z <= 1.001) { sc.scrollLeft = 0; sc.scrollTop = 0; }
+    else { sc.scrollLeft = Math.max(0, Math.round(cx * z - ox)); sc.scrollTop = Math.max(0, Math.round(cy * z - oy)); }
+    try { window.__talkDSZoom = { id: sc.id, z: z, zoomCss: inner.style.zoom || '1', cls: sc.className, scrollLeft: Math.round(sc.scrollLeft), scrollTop: Math.round(sc.scrollTop), sw: sc.scrollWidth, cw: sc.clientWidth }; } catch (e0) {}
+    return z;
+  }
+  function dsZoomResetAll() {
+    ['dsConsentScroll', 'dsFeeScroll', 'dsInvoiceScroll'].forEach(function (id) {
+      var sc = document.getElementById(id); if (sc && (sc.__dsZ || 1) > 1.001) { try { dsZoomApply(sc, 1); } catch (e0) {} }
+    });
+  }
+  function dsZoomState() {
+    var out = {};
+    ['dsConsentScroll', 'dsFeeScroll', 'dsInvoiceScroll'].forEach(function (id) {
+      var sc = document.getElementById(id); if (!sc) return;
+      var inner = sc.querySelector('.ds-zoomin');
+      out[id] = { z: sc.__dsZ || 1, zoomCss: inner ? (inner.style.zoom || '1') : '', zoomed: sc.classList.contains('ds-zoomed'), hasInner: !!inner, touchAction: getComputedStyle(sc).touchAction, sw: sc.scrollWidth, cw: sc.clientWidth };
+    });
+    return out;
+  }
+  function dsZoomDist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
+  function dsZoomMid(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
+  function dsZoomInit() {
+    dsZoomWrap();
+    if (dsZoom.bound) return;
+    var host = (dsEls && dsEls.track) || document.getElementById('dsTrack');
+    if (!host) return;
+    dsZoom.bound = true;
+    function scOf(e) { var t = e.target; return (t && t.closest) ? t.closest('.ds-scroll') : null; }
+    host.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 2) { dsZoom.pinch = null; return; }
+      var sc = scOf(e); if (!sc) return;
+      if (e.cancelable) { try { e.preventDefault(); } catch (e0) {} }
+      var d = dsZoomDist(e.touches), m = dsZoomMid(e.touches);
+      dsZoom.pinch = { sc: sc, d0: Math.max(10, d), z0: sc.__dsZ || 1 };
+      try { window.__talkDSZoomPinch = { sc: sc.id, d0: Math.round(d), z0: dsZoom.pinch.z0 }; } catch (e1) {}
+    }, { passive: false });
+    host.addEventListener('touchmove', function (e) {
+      if (!dsZoom.pinch || !e.touches || e.touches.length !== 2) return;
+      if (e.cancelable) { try { e.preventDefault(); } catch (e0) {} }
+      var p = dsZoom.pinch;
+      var d = dsZoomDist(e.touches), m = dsZoomMid(e.touches);
+      var z = p.z0 * (d / p.d0);
+      dsZoomApply(p.sc, z, m.x, m.y);
+      dsZoom.last = { z: p.sc.__dsZ || 1, d: Math.round(d), sc: p.sc.id };
+    }, { passive: false });
+    function endPinch(e) { if (!dsZoom.pinch) return; if (!e.touches || e.touches.length < 2) dsZoom.pinch = null; }
+    host.addEventListener('touchend', endPinch, { passive: true });
+    host.addEventListener('touchcancel', endPinch, { passive: true });
+  }
+
   function dsLawLines(el) {
     if (!el) return 0;
     try {
@@ -14711,7 +14911,7 @@
       dsGuideFirstTap();
       var c = dsSync();
       dsSetPage(1); dsSetFeeTab(1);
-      var extra = c.tow.km > 100 ? (' (100km ' + cvMoney(c.tow.base) + '원 + 10km당 ' + cvMoney(DS_TOW_INC[cmd.seg]) + '원 × ' + c.tow.units + '회)') : (c.tow.rounded !== c.tow.km ? (' (' + c.tow.km + 'km → ' + c.tow.rounded + 'km 올림)') : '');
+      var extra = c.tow.km > 100 ? (' (100km ' + cvMoney(c.tow.base) + '원 + 초과 ' + c.tow.units + 'km × ' + cvMoney(dsOverPerKm(cmd.seg)) + '원/km)') : (c.tow.rounded !== c.tow.km ? (' (' + c.tow.km + 'km → ' + c.tow.rounded + 'km 올림)') : '');
       return '네! ' + DS_SEGS[cmd.seg].label + '(' + DS_SEGS[cmd.seg].cap + ') ' + cmd.km + 'km — 견인운임 ' + won(c.tow.amount) + extra + '. 요금표에 체크하고 계산서·동의서까지 바로 채웠어요.';
     }
     if (cmd.type === 'extra') {
@@ -14738,6 +14938,24 @@
   /* ══ 이벤트 바인딩 ═════════════════════════════════════════════════════ */
   function dsBindOnce() {
     var wrap = dsEls.wrap; if (!wrap || wrap.__dsBound) return; wrap.__dsBound = true;
+    /* v814g — 현장 동의 받아쓰기 칸: m56854 는 textarea(#cs-said)만 다루고 바깥 래퍼(#cs-rec-said hidden)를 열지 않아 칸이 안 보이던 버그 수정
+       → 녹음이 저장되거나(#cs-rec-cap 표시) 받아쓰기 글자가 생기면 래퍼도 같이 열어 준다 */
+    try {
+      var saidTa0 = document.getElementById('cs-said'), saidWrap0 = document.getElementById('cs-rec-said'), recSec0 = document.getElementById('dsConsentRec');
+      if (saidTa0 && saidWrap0 && recSec0 && !recSec0.__rkSaidObs) {
+        recSec0.__rkSaidObs = 1;
+        var syncSaid0 = function () {
+          try {
+            if (saidWrap0.hidden) {
+              var cap0 = document.getElementById('cs-rec-cap');
+              var val0 = saidTa0.value ? String(saidTa0.value).trim() : '';
+              if (val0 || (cap0 && !cap0.hidden) || saidTa0.hidden === false && val0) saidWrap0.hidden = false;
+            }
+          } catch (eS0) {}
+        };
+        try { new MutationObserver(syncSaid0).observe(recSec0, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true, characterData: true }); } catch (eS1) {}
+      }
+    } catch (eS2) {}
     wrap.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var b;
@@ -14745,6 +14963,7 @@
       if (t.closest('#dsFullX')) { dsCloseFull(); return; }
       if (t.closest('#dsFullZoom')) { if (dsf.zoom.scale > 1.0001) dsFullZoomReset(); return; }
       if (!dsf.open && (t.closest('#dsConsentPaper') || t.closest('#dsInvoicePaper'))
+          && !(typeof docInputState !== 'undefined' && docInputState && docInputState.lastAt && (Date.now() - docInputState.lastAt) < 520)
           && !t.closest('input, textarea, select, button, a, label, canvas, audio, .ds-signwrap, #cnSignWrap, #cnSignClear')) {
         dsClick('tok'); dsOpenFull(t.closest('#dsConsentPaper') ? 'consent' : 'invoice'); return;
       }
@@ -14839,7 +15058,7 @@
     var tr = dsEls.track;
     function dsSwipeExcluded(tg) {
       if (!tg || !tg.closest) return true;
-      if (tg.closest('input, textarea, select, #cnSign, #cnSignWrap, .ds-signwrap, #cnSignClear, .ds-kmbar, .ds-kmchips, .ds-pgedge, #dsPrev, #dsSigModal, #dsSheet, #dsPrevZoom')) return true;
+      if (tg.closest('input, textarea, select, #cnSign, #cnSignWrap, .ds-signwrap, #cnSignClear, .ds-kmbar, .ds-kmchips, .ds-pgedge, #dsPrev, #dsSigModal, #dsSheet, #dsPrevZoom, .ds-zoomed, .ds-zoomin')) return true;
       var el = tg;
       while (el && el !== tr) {
         if (el.nodeType === 1) {
@@ -14895,6 +15114,7 @@
   function dsOnOpen(opts) {
     opts = opts || {};
     if (!dsBuild()) return false;
+    try { dsZoomInit(); } catch (eZ0) {}   /* v814g — 서류 3장 핀치 줌 준비(두 손가락 1x~3x) */
     var pg = opts.dsPage;
     if (pg === 'consent' || pg === 0) pg = 0; else if (pg === 'invoice' || pg === 2) pg = 2; else if (pg === 'fee' || pg === 1) pg = 1; else pg = ds.page;
     dsSetPage(pg);
@@ -15167,6 +15387,127 @@
   }
   window.addEventListener('focusin', function () { setTimeout(function () { try { detectKbMode(Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight)); } catch (e) {} }, 120); });
   window.addEventListener('focusout', function () { setTimeout(function () { try { detectKbMode(Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight)); } catch (e) {} }, 160); });
+
+  /* ══ v814g ① — 서류(표준 요금표·구난동의서·표준요금계산서) 안 «특이사항» 등 입력칸 키보드 가림·타이핑 불가 수정
+     · 실폰 사진: 요금표의 특이사항 입력칸을 터치해 안드로이드 키보드가 올라오면 하단 채팅 입력바([요금표] |) +
+       [만능 카메라·톡으로 말하기·말로 다 한다] 독이 서류 입력칸을 덮어 글씨가 쓰이는 게 안 보임
+     · 서류 안 input/textarea/[contenteditable] 에 포커스(focusin) → .is-doc-input
+       → 채팅 입력바·독·[고정/자동/말림]·메뉴 띠·손잡이를 잠시 접고 서류(.tr-app)가 키보드 위 화면을 100% 쓴다
+     · 입력칸은 스크롤 컨테이너 «가운데»(키보드 바로 위 안전 위치)로 scrollIntoView({block:'center'}) + 아래 패딩 여유
+     · 서류 안 입력칸은 유리자판·readOnly 가로채기 없이 OS 기본 키보드로 바로 타이핑(유리자판은 #textInput 전용)
+     · 포커스가 서류 밖으로 나가면(focusout) 원래 배치로 부드럽게 복원(.doc-input-restore) */
+  var docInputState = { active: false, el: null, t: 0, restoreT: 0, scrollT: 0, lastAt: 0 };
+  function docIsEditEl(ae) {
+    if (!ae || ae === document.body || ae === document.documentElement) return false;
+    if (!ae.closest) return false;
+    try {
+      if (ae === textInput || ae.id === 'gnChatInput') return false;
+      if (ae.closest('#chatPane, #goNow, #ctCam, #talkFb, #glassPop, #folderArc')) return false;
+      var tag = String(ae.tagName || '').toLowerCase();
+      if (tag === 'input' && String(ae.type || '').toLowerCase() === 'file') return false;
+      var editable = ae.isContentEditable || !!ae.closest('[contenteditable="true"], [contenteditable=""]');
+      var field = editable || tag === 'input' || tag === 'textarea' || tag === 'select' || !!ae.closest('input, textarea, select, [contenteditable]');
+      if (!field) return false;
+      /* 서류 영역: 상단 앱(.tr-app) 안 문서 세트(요금표·동의서·계산서) · 전면 개방(.ds-full / #dsFull) */
+      return !!(ae.closest('.tr-app') || ae.closest('.ds-full') || ae.closest('#dsFull'));
+    } catch (e0) { return false; }
+  }
+  function docScrollParent(el) {
+    var n = el && el.parentElement;
+    while (n && n !== document.body && n !== document.documentElement && n !== root) {
+      try {
+        var cs = getComputedStyle(n);
+        if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && n.scrollHeight > n.clientHeight + 2) return n;
+      } catch (e0) {}
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function scrollDocInputIntoView(el) {
+    try {
+      if (!el || !el.isConnected) return;
+      var vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
+      var sc = docScrollParent(el);
+      if (sc) {
+        var cr = sc.getBoundingClientRect();
+        var er = el.getBoundingClientRect();
+        var topSafe = Math.max(cr.top, 0) + 8, botSafe = Math.min(cr.bottom, vh) - 8;
+        /* v814g — 이미 보이는 안전 영역(topSafe~botSafe) 안에 온전히 들어와 있으면 건드리지 않는다(손가락 밑에서 화면이 튀지 않게) */
+        var fullyIn = (er.top >= topSafe - 1 && er.bottom <= botSafe + 1);
+        if (!fullyIn) {
+          var targetTop = Math.max(topSafe + 4, Math.min(botSafe - er.height - 4, (topSafe + botSafe - er.height) / 2));
+          var d = Math.round(er.top - targetTop);
+          if (Math.abs(d) > 2) { sc.scrollTop = sc.scrollTop + d; docInputState.lastAt = Date.now(); }
+        }
+      } else {
+        try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e1) {}
+      }
+      /* 보정 — 키보드(보이는 높이) 위로 완전히 올라와 있게 */
+      var r2 = el.getBoundingClientRect();
+      var limBottom = vh - 10, limTop = 8;
+      if (sc && r2.bottom > limBottom) sc.scrollTop += Math.ceil(r2.bottom - limBottom);
+      else if (sc && r2.top < limTop) sc.scrollTop -= Math.ceil(limTop - r2.top);
+      try { window.__talkDocInputScroll = { id: el.id || '', top: Math.round(el.getBoundingClientRect().top), bottom: Math.round(el.getBoundingClientRect().bottom), vh: vh, sc: sc ? (sc.id || sc.className || '') : '' }; } catch (e2) {}
+    } catch (e3) {}
+  }
+  function docInputKickScroll(el) {
+    if (!el) return;
+    /* v814g — 첫 스크롤은 30ms 뒤: 터치/마우스 «누름→뗌» 이 먼저 끝나게 해 손가락 밑에서 화면이 바뀌어 다른 칸·서류가 눌리는 것을 막는다 */
+    [30, 110, 220, 360, 560].forEach(function (ms) {
+      setTimeout(function () { if (docInputState.active && docInputState.el === el) { try { scrollDocInputIntoView(el); } catch (e1) {} } }, ms);
+    });
+  }
+  function docInputEnter(el) {
+    if (!docIsEditEl(el)) return;
+    clearTimeout(docInputState.restoreT);
+    docInputState.el = el;
+    if (!docInputState.active) {
+      docInputState.active = true;
+      try { root.classList.remove('doc-input-restore'); } catch (e0) {}
+      root.classList.add('is-doc-input');
+      /* 유리 자판이 열려 있으면 닫아 놓는다(서류 입력칸은 OS 기본 키보드로 바로 타이핑) */
+      try { if (root.classList.contains('gkb-open')) gkbHide(); } catch (e1) {}
+      try { if (typeof applyKbOpen === 'function') applyKbOpen(false); } catch (eK) {}
+      try { if (state.view === 'docset' && typeof dsAuto !== 'undefined' && dsAuto && !dsAuto.active) dsAutoExpand(); } catch (e2) {}
+    }
+    docInputState.lastAt = Date.now();
+    try { root.setAttribute('data-doc-input', el.id || String(el.tagName || '').toLowerCase()); } catch (e4) {}
+    try { window.__talkDocInput = { active: true, id: el.id || '', tag: String(el.tagName || '').toLowerCase(), at: Date.now() }; } catch (e5) {}
+    docInputKickScroll(el);
+  }
+  function docInputLeave() {
+    if (!docInputState.active) return;
+    docInputState.active = false; docInputState.el = null;
+    try { root.classList.remove('is-doc-input'); } catch (e0) {}
+    try { root.removeAttribute('data-doc-input'); } catch (e1) {}
+    root.classList.add('doc-input-restore');
+    clearTimeout(docInputState.restoreT);
+    docInputState.restoreT = setTimeout(function () { try { root.classList.remove('doc-input-restore'); } catch (e2) {} }, 280);
+    try { window.__talkDocInput = { active: false, at: Date.now() }; } catch (e3) {}
+    try { if (state.view === 'docset' && typeof dsAuto !== 'undefined' && dsAuto && dsAuto.active) dsAutoMax(); } catch (e4) {}
+    try { syncViewportH(); } catch (e5) {}
+  }
+  function syncDocInputViewport() {
+    try {
+      if (typeof docInputState === 'undefined' || !docInputState.active || !docInputState.el) return;
+      clearTimeout(docInputState.scrollT);
+      var el = docInputState.el;
+      docInputState.scrollT = setTimeout(function () { if (docInputState.active && docInputState.el === el) scrollDocInputIntoView(el); }, 40);
+    } catch (e0) {}
+  }
+  window.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (docIsEditEl(t)) { try { docInputEnter(t); } catch (e0) {} }
+  });
+  window.addEventListener('focusout', function () {
+    if (typeof docInputState === 'undefined' || !docInputState.active) return;
+    clearTimeout(docInputState.t);
+    docInputState.t = setTimeout(function () {
+      var ae = document.activeElement;
+      if (docIsEditEl(ae)) { if (ae !== docInputState.el) docInputEnter(ae); return; }
+      docInputLeave();
+    }, 120);
+  });
 
   /* ── ② 옆 칸(좌·우) 지금 보는 1칸 실제 화면 즉시 실행 ── */
   var sideMountedKey = null, sideMountedSide = null;
@@ -16188,7 +16529,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814f'], js: ['assets/rk-life-v731.js?v=814f'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814g'], js: ['assets/rk-life-v731.js?v=814g'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -16196,11 +16537,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814f', 'assets/rk-cctv-v812.css?v=814f', 'assets/rk-cctv-v813.css?v=814f'],
-      js: ['assets/boot/m73327.js?v=814f', 'assets/boot/m85025.js?v=814f', 'assets/boot/m85914.js?v=814f', 'assets/boot/m85303.js?v=814f',
-        'assets/rk-cctv-v783.js?v=814f', 'assets/rk-cctv-more-v789.js?v=814f', 'assets/rk-cctv-fix-v787.js?v=814f', 'assets/rk-room-v773.js?v=814f',
-        'assets/rk-cctv-v812.js?v=814f', 'assets/rk-cctv-v813.js?v=814f'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814f', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814g', 'assets/rk-cctv-v812.css?v=814g', 'assets/rk-cctv-v813.css?v=814g'],
+      js: ['assets/boot/m73327.js?v=814g', 'assets/boot/m85025.js?v=814g', 'assets/boot/m85914.js?v=814g', 'assets/boot/m85303.js?v=814g',
+        'assets/rk-cctv-v783.js?v=814g', 'assets/rk-cctv-more-v789.js?v=814g', 'assets/rk-cctv-fix-v787.js?v=814g', 'assets/rk-room-v773.js?v=814g',
+        'assets/rk-cctv-v812.js?v=814g', 'assets/rk-cctv-v813.js?v=814g'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814g', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -16660,12 +17001,15 @@
     var kmc = Math.max(10, Math.ceil(km / 5) * 5);
     if (kmc <= 100) {
       for (var i = 0; i < FEE_ROWS.length; i++) {
-        if (FEE_ROWS[i][0] >= kmc) return { km: FEE_ROWS[i][0], base: FEE_ROWS[i][1][seg], extra: 0, amount: FEE_ROWS[i][1][seg] };
+        if (FEE_ROWS[i][0] >= kmc) return { km: FEE_ROWS[i][0], base: FEE_ROWS[i][1][seg], extra: 0, overKm: 0, perKm: 0, units: 0, amount: FEE_ROWS[i][1][seg] };
       }
     }
     var base = FEE_ROWS[FEE_ROWS.length - 1][1][seg];
-    var units = Math.ceil((km - 100) / 10);
-    return { km: kmc, base: base, extra: units * DS_TOW_INC[seg], units: units, amount: base + units * DS_TOW_INC[seg] };
+    /* v814g (steering) — 100km 초과 실거리 견적도 10km 단위 올림 없이 실제 km 그대로 1km 단위 비례 가산 */
+    var over = Math.round((Number(km) - 100) * 10) / 10; if (!(over > 0)) over = 0;
+    var perKm = DS_TOW_INC[seg] / 10;
+    var extra = Math.round(perKm * over);
+    return { km: km, base: base, extra: extra, overKm: over, perKm: perKm, units: over, amount: base + extra };
   }
   /* v814e ③ — 차종·브랜드·특장 토큰 제거(25톤 윙바디 벤츠 양산 → 양산 · 24톤 볼보덤프트럭 화성시청 → 화성시청)
      · 지명 접미사(터미널·입구·사거리·IC·시청·읍·면·동·리·역 등)로 끝나는 토큰은 건드리지 않는다. */
@@ -16807,7 +17151,7 @@
     function fmt(base, label) {
       var f = feeAmountFor(km, base);
       var t = label + ' ' + won(f.amount);
-      if (f.extra) t += ' (100km ' + won(f.base) + ' + 10km당 ' + won(DS_TOW_INC[base]) + ' × ' + f.units + '회)';
+      if (f.extra) t += ' (100km ' + won(f.base) + ' + 초과 ' + f.units + 'km × ' + won(f.perKm) + '/km)';
       if (q.specialPct) t += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(f.amount * (1 + q.specialPct / 100)));
       return t;
     }
@@ -18768,6 +19112,10 @@
     dsFullZoomUi: dsFullZoomUi, dsFitLaw3: dsFitLaw3, dsLawLines: dsLawLines, dsRenderSums: dsRenderSums,
     dsAutoState: function () { return { active: dsAuto.active, h: Math.round(appPane.getBoundingClientRect().height), max: dragMaxPx(), prev: dsAuto.prev }; },
     dsAutoExpand: dsAutoExpand, dsAutoRestore: dsAutoRestore, dsAutoMax: dsAutoMax,
+    dsMaxLock: dsMaxLock, dsZoomInit: dsZoomInit, dsZoomApply: dsZoomApply, dsZoomState: dsZoomState, dsZoomResetAll: dsZoomResetAll,
+    /* v814g ① — 서류 입력칸 포커스 가드(채팅 입력바·독 접힘 · 입력칸 가운데 스크롤 · focusout 복원) */
+    docInputState: function () { return { active: !!docInputState.active, id: (docInputState.el && docInputState.el.id) || '', cls: root.classList.contains('is-doc-input'), restore: root.classList.contains('doc-input-restore'), scroll: window.__talkDocInputScroll || null }; },
+    docIsEditEl: docIsEditEl, scrollDocInputIntoView: scrollDocInputIntoView, docInputLeave: docInputLeave,
     dsFullZoomState: function () { var z = dsf.zoom; return { scale: z.scale, tx: z.tx, ty: z.ty, pinch: !!z.pinch, drag: !!z.drag }; },
     dsSigPadClear: dsSigPadClear, dsSigPadDone: dsSigPadDone, dsUpdateSignUI: dsUpdateSignUI, dsClearSign: dsClearSign,
     dsPrevZoomReset: dsPrevZoomReset, dsPrevZoomAt: dsPrevZoomAt, dsPrevZoomUi: dsPrevZoomUi, dsPrevZoomState: function () { return { scale: pvz.scale, tx: pvz.tx, ty: pvz.ty, pinch: !!pvz.pinch, drag: !!pvz.drag }; },

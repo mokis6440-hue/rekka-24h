@@ -22,8 +22,8 @@ SHOTS = '/workspace/shots/v814f'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8894
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814f&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814f&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814g&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814g&dev=4984&now=1' % PORT
 
 S01 = SHOTS + '/01_사진판독카드_중복제거_4버튼통합_412x900.png'
 S02 = SHOTS + '/02_kb-open_미니썸네일바_및_1줄바로가기카드_412x900.png'
@@ -160,15 +160,15 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', cam = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); cam = await (await fetch('assets/rk-talk-cam-v803.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814f'"),
-            core: sw.includes("'./talk.html?v=814f'") && sw.includes("'./assets/talk-mode.css?v=814f'") && sw.includes("'./assets/talk-mode.js?v=814f'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814f'") && sw.includes("'./assets/rk-cctv-v813.js?v=814f'")
-              && sw.includes("'./assets/rk-talk-cam-v803.js?v=814f'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814f'"),
-            note: sw.indexOf('v814f — ') >= 0,
-            bundle: tm.includes('assets/rk-cctv-v813.css?v=814f') && tm.includes('assets/rk-cctv-v813.js?v=814f') && tm.includes('assets/boot/h/cctv-sheet.html?v=814f'),
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814g'"),
+            core: sw.includes("'./talk.html?v=814g'") && sw.includes("'./assets/talk-mode.css?v=814g'") && sw.includes("'./assets/talk-mode.js?v=814g'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814g'") && sw.includes("'./assets/rk-cctv-v813.js?v=814g'")
+              && sw.includes("'./assets/rk-talk-cam-v803.js?v=814g'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814g'"),
+            note: sw.indexOf('v814g — ') >= 0,
+            bundle: tm.includes('assets/rk-cctv-v813.css?v=814g') && tm.includes('assets/rk-cctv-v813.js?v=814g') && tm.includes('assets/boot/h/cctv-sheet.html?v=814g'),
             marks: { sc: tm.includes('rk-sc-card'), film: tm.includes('filmRestoreView'), chrome: tm.includes('mmSyncTileChrome'), ar: tm.includes('paLayoutCap'), cctv: tm.includes('mmCctvFetchInto'), camFull: cam.includes('fullLines: flines') } }; }""")
-        check('v814f-0 버전 태그: talk.html·talk-mode.css/js?v=814f · rk-talk-cam-v803?v=814f · sw CACHE rekka-24h-v814f + CORE + v814f 주석 · cctvroom 번들 v814f · 새 기능 코드',
-              'talk-mode.js?v=814f' in v0['js'] and 'talk-mode.css?v=814f' in v0['css'] and 'rk-talk-cam-v803.js?v=814f' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814f' in v0['camCss']
+        check('v814f-0 버전 태그: talk.html·talk-mode.css/js?v=814g · rk-talk-cam-v803?v=814g · sw CACHE rekka-24h-v814g + CORE + v814f 주석 · cctvroom 번들 v814f · 새 기능 코드',
+              'talk-mode.js?v=814g' in v0['js'] and 'talk-mode.css?v=814g' in v0['css'] and 'rk-talk-cam-v803.js?v=814g' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814g' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and all(v0['marks'].values()), v0)
 
         # ── ① 사진 판독 카드 슬림화 + AR 분석(steering) ──
