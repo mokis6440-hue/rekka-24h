@@ -8406,6 +8406,11 @@
   }
   function showShushCaption(text) {
     if (!shushCap || !shushCapText) return;
+    /* v814k — HUD 자막 띠(.tr-hud)와 🤫 자막 띠(#shushCap)가 같은 자리에서 겹치지 않게:
+       HUD 가 지금 위 화면 자막을 맡고 있으면 shushCap 은 숨긴다(한 자리에 한 줄만) */
+    var hudBusy = false;
+    try { hudBusy = !!(hudSub && !hudSub.hidden && hudSub.classList.contains('on') && hudState.shown && hudViewOK()); } catch (eHs0) {}
+    if (hudBusy) { clearTimeout(showShushCaption._t); clearTimeout(showShushCaption._h); shushCap.classList.add('out'); shushCap.hidden = true; return; }
     shushCapText.textContent = String(text || '');
     shushCap.hidden = false;
     shushCap.classList.remove('out');
@@ -16833,6 +16838,37 @@
     try { window.__talkSignupOpen = ''; } catch (eC0) {}
     if (!silent) { try { syncHistory(); } catch (eC1) {} }
   }
+  /* v814k — 만능카메라 «사업자등록증» 버튼 → 내 차 정보 → 견인 업체 탭으로 스캔 글자를 바로 반영(suOcrExtract 파싱) */
+  function rkSignupFillFromText(text) {
+    var raw = String(text == null ? '' : text).trim();
+    try { openSignup('shop', { info: true }); } catch (eOp0) { return false; }
+    var c = null;
+    try { c = suOcrExtract('사업자등록증\n' + raw, 'shop'); } catch (eEx0) { c = null; }
+    var mapped = (c && c.doc === 'biz') ? suOcrValsFor('shop', c) : {};
+    var def = SU_KINDS.shop;
+    var filled = [], labels = [];
+    suState.ocrAuto = {}; suState.ocrHit = {}; suState.miss = []; suState.msg = '';
+    def.fields.forEach(function (f) {
+      var v = mapped[f.id]; v = (v == null ? '' : String(v).trim());
+      if (!v) return;
+      suState.vals[f.id] = v; suState.ocrAuto[f.id] = 1; suState.ocrHit[f.id] = 1;
+      filled.push(f.id); labels.push([f.label.replace(/\(.*\)/, '').trim(), v]);
+    });
+    if (filled.length) {
+      suState.ocr = { busy: false, pct: 100, label: '사업자등록증', msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: 'biz', filled: filled.slice(), labels: labels, at: Date.now() };
+      var miss = [];
+      def.fields.forEach(function (f) { if (f.req && !String(suState.vals[f.id] == null ? '' : suState.vals[f.id]).trim()) miss.push(f.id); });
+      suState.miss = miss;
+    } else {
+      suState.ocr = null;
+    }
+    suOcrSync();
+    renderSignup();
+    try { window.__talkShopFromScan = { applied: filled.slice(), labels: labels.slice(), doc: (c && c.doc) || '', miss: suState.miss.slice(), vals: JSON.parse(JSON.stringify(suState.vals)), at: Date.now() }; } catch (eSc0) {}
+    try { setToast(filled.length ? ('✅ 사업자등록증 ' + filled.length + '칸을 견인 업체 정보에 넣었어요 — 확인 후 저장하세요') : '견인 업체 화면을 열었어요 — 스캔한 글자에서 사업자 정보를 찾지 못했어요. 칸을 직접 채워 주세요'); } catch (eSc1) {}
+    return true;
+  }
+  try { window.rkSignupFillFromText = rkSignupFillFromText; } catch (eRsF0) {}
 
   /* ══════════════════════════════════════════════════════════════════════════
      v809 — 정품(index.html) 모듈 직통 지연 로딩 브리지 + UX 5종
@@ -17209,19 +17245,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814j'], js: ['assets/rk-life-v731.js?v=814j'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814k'], js: ['assets/rk-life-v731.js?v=814k'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=814k'], js: ['assets/rk-docscan-v655.js?v=814k'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814j', 'assets/rk-cctv-v812.css?v=814j', 'assets/rk-cctv-v813.css?v=814j'],
-      js: ['assets/boot/m73327.js?v=814j', 'assets/boot/m85025.js?v=814j', 'assets/boot/m85914.js?v=814j', 'assets/boot/m85303.js?v=814j',
-        'assets/rk-cctv-v783.js?v=814j', 'assets/rk-cctv-more-v789.js?v=814j', 'assets/rk-cctv-fix-v787.js?v=814j', 'assets/rk-room-v773.js?v=814j',
-        'assets/rk-cctv-v812.js?v=814j', 'assets/rk-cctv-v813.js?v=814j'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814j', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814k', 'assets/rk-cctv-v812.css?v=814k', 'assets/rk-cctv-v813.css?v=814k'],
+      js: ['assets/boot/m73327.js?v=814k', 'assets/boot/m85025.js?v=814k', 'assets/boot/m85914.js?v=814k', 'assets/boot/m85303.js?v=814k',
+        'assets/rk-cctv-v783.js?v=814k', 'assets/rk-cctv-more-v789.js?v=814k', 'assets/rk-cctv-fix-v787.js?v=814k', 'assets/rk-room-v773.js?v=814k',
+        'assets/rk-cctv-v812.js?v=814k', 'assets/rk-cctv-v813.js?v=814k'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814k', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -18562,17 +18598,23 @@
       try { window.__talkHudBox = { on: on, top: top, h: h, appBottom: base, appTop: Math.round(ar.top - rr.top), kb: kbOn, mini: miniOn, phase: hudState.phase, lay: hudLay }; } catch (e0) {}
     } catch (e1) {}
   }
+  /* v814k — 자막 겹침 0: 두 줄을 즉시 비우고 활성 줄 하나에 새 텍스트 노드만 그린다(이전 글자·교차 페이드 레이어 0) */
   function hudApply(phase, text) {
     if (!hudSub) return;
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
-    if (phase === 'user') { if (hudUTx) hudUTx.textContent = t; }
-    else { if (hudATx) hudATx.textContent = t; }
+    clearTimeout(hudState.swapT); hudState.swapT = 0; hudState.pending = null;
+    try { hudSub.classList.remove('is-swap'); } catch (eIs0) {}
+    if (hudUTx) hudUTx.textContent = '';
+    if (hudATx) hudATx.textContent = '';
+    var txNode = (phase === 'user') ? hudUTx : hudATx;
     hudSub.setAttribute('data-phase', phase);
     hudSub.hidden = false;
     hudSub.classList.add('on');
+    if (txNode && t) txNode.appendChild(document.createTextNode(t));
     hudState.phase = phase; hudState.text = t; hudState.shown = true;
+    try { if (shushCap && !shushCap.hidden) { clearTimeout(showShushCaption._t); clearTimeout(showShushCaption._h); shushCap.classList.add('out'); shushCap.hidden = true; } } catch (eSh1) {}
     hudLayout();
-    try { window.__talkHud = { shown: true, phase: phase, text: t.slice(0, 120), at: Date.now(), fadeMs: HUD_FADE_MS, fadeAt: hudState.fadeAt || 0 }; } catch (e2) {}
+    try { window.__talkHud = { shown: true, phase: phase, text: t.slice(0, 120), at: Date.now(), fadeMs: HUD_FADE_MS, fadeAt: hudState.fadeAt || 0, swap: 0, txNodes: (hudUTx ? hudUTx.childNodes.length : 0) + (hudATx ? hudATx.childNodes.length : 0) }; } catch (e2) {}
   }
   function hudShow(phase, text) {
     if (!hudSub) return;
@@ -18581,22 +18623,7 @@
     if (t.length > 180) t = t.slice(0, 179) + '…';
     if (!t) return;
     clearTimeout(hudState.hideT); hudState.hideT = 0;
-    if (hudState.shown && hudState.phase && hudState.phase !== phase) {
-      /* 사용자 자막 → 레키 답변: 같은 자리에서 부드럽게 교차 페이드 */
-      hudSub.classList.add('is-swap');
-      clearTimeout(hudState.swapT);
-      hudState.pending = { phase: phase, text: t };
-      hudState.swapT = setTimeout(function () {
-        hudState.swapT = 0;
-        var p = hudState.pending; hudState.pending = null;
-        if (!p) return;
-        hudApply(p.phase, p.text);
-        try { hudSub.classList.remove('is-swap'); } catch (e0) {}
-      }, 160);
-      return;
-    }
-    clearTimeout(hudState.swapT); hudState.swapT = 0; hudState.pending = null;
-    hudSub.classList.remove('is-swap');
+    /* v814k — 교차 페이드(160ms 지연·이중 줄) 제거: 같은 자리에서 즉시 단일 노드로 교체 */
     hudApply(phase, t);
   }
   function hudInput(text) {
@@ -18624,6 +18651,7 @@
     clearTimeout(hudState.swapT); hudState.swapT = 0; hudState.pending = null;
     hudState.shown = false; hudState.phase = ''; hudState.text = ''; hudState.fadeAt = 0;
     try { if (hudSub) { hudSub.classList.remove('on', 'is-swap'); hudSub.setAttribute('data-phase', ''); } } catch (e0) {}
+    try { if (hudUTx) hudUTx.textContent = ''; if (hudATx) hudATx.textContent = ''; } catch (eTc) {}
     try { root.classList.remove('hud-visible'); } catch (e1) {}
     clearTimeout(hudState.offT);
     hudState.offT = setTimeout(function () { if (!hudState.shown && hudSub) hudSub.hidden = true; }, 320);
@@ -18936,26 +18964,37 @@
     return el;
   }
   /* v814f (steering) — AR 분석 박스를 «실제 사진(<img>) 경계 안쪽 우측 상단»에 쏙 넣는다(까만 여백에 걸침 0)
-     · object-fit:contain 로 그려진 사진 영역을 계산해 Canvas 합성본과 같은 비율(우측 2.2% · 상단 2.6% · 폭 46%)로 배치 */
+     v814k — object-fit:cover 기준: 사진이 스테이지(화면 상단~4버튼 띠 위)를 꽉 채운다
+     · 보이는 사진 영역 = 스테이지 전체(vw×vh) · 원본은 cover 배율(가장자리 검은 여백 0)
+     · object-position:left bottom → 왼쪽·아래 고정(하단 타임마크 보존) · 분석 카드는 보이는 사진 안쪽 우측 상단(4버튼 띠·타임마크와 겹침 0) */
   function paLayoutCap() {
     var el = photoAr.el; if (!el) return;
     var cap = el.querySelector('#photoArCap'); var img = el.querySelector('#photoArImg');
     if (!cap || !img) return;
     try {
-      var vw = el.clientWidth || window.innerWidth || 412, vh = el.clientHeight || window.innerHeight || 900;
+      var er = el.getBoundingClientRect();
+      var stg = el.querySelector('.tr-par-stage');
+      var sr = stg ? stg.getBoundingClientRect() : null;
+      var vw = Math.round((sr && sr.width) || el.clientWidth || window.innerWidth || 412);
+      var vh = Math.round((sr && sr.height) || el.clientHeight || window.innerHeight || 900);
+      var stT = sr ? Math.round(sr.top - er.top) : 0;
       var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
       if (!nw || !nh) { cap.style.left = ''; cap.style.right = ''; cap.style.top = ''; cap.style.width = ''; return; }
-      var sc = Math.min(vw / nw, vh / nh);
-      var w = nw * sc, h = nh * sc;
-      var left = Math.max(0, (vw - w) / 2), top = Math.max(0, (vh - h) / 2);
-      var capW = Math.min(Math.round(w * 0.46), Math.round(vw - 16));
-      var rightIn = Math.round(w * 0.022), topIn = Math.round(h * 0.026);
-      var capL = Math.max(Math.round(left) + 2, Math.round(left + w - capW - rightIn));
-      var capT = Math.max(Math.round(top) + 2, Math.round(top + topIn));
+      var sc = Math.max(vw / nw, vh / nh);            /* cover — 넘치는 쪽은 잘리고 여백 0 */
+      var dw = Math.round(nw * sc), dh = Math.round(nh * sc);
+      var cropR = Math.max(0, dw - vw), cropT = Math.max(0, dh - vh);   /* object-position:left bottom → 오른쪽·위만 잘림(하단 타임마크 보존) */
+      var bot = el.querySelector('.tr-par-bot');
+      var botTop = bot ? (bot.getBoundingClientRect().top - er.top) : (stT + vh);
+      var capW = Math.min(Math.round(vw * 0.46), Math.round(vw - 16));
+      var rightIn = Math.round(vw * 0.022), topIn = Math.round(vh * 0.026);
+      var capL = Math.max(2, Math.round(vw - capW - rightIn));
+      var capT = Math.max(stT + 2, Math.round(stT + topIn));
       cap.style.left = capL + 'px'; cap.style.right = 'auto'; cap.style.top = capT + 'px'; cap.style.width = capW + 'px';
-      cap.style.maxHeight = Math.max(48, Math.round(h - topIn * 2)) + 'px';
+      cap.style.maxHeight = Math.max(48, Math.round(botTop - capT - 8)) + 'px';
       var cr = cap.getBoundingClientRect();
-      try { window.__photoArLayout = { imgL: Math.round(left), imgT: Math.round(top), imgW: Math.round(w), imgH: Math.round(h), vw: vw, vh: vh, capL: Math.round(cr.left), capT: Math.round(cr.top), capR: Math.round(cr.right), capB: Math.round(cr.bottom), capW: Math.round(cr.width), capH: Math.round(cr.height), inside: cr.top >= top - 1 && cr.left >= left - 1 && cr.right <= left + w + 1 && cr.bottom <= top + h + 1 }; } catch (eL0) {}
+      var insideOk = cr.top >= er.top + stT - 1 && cr.left >= er.left - 1 && cr.right <= er.left + vw + 1 && cr.bottom <= er.top + stT + vh + 1 && cr.bottom <= er.top + botTop - 1;
+      try { window.__photoArLayout = { cover: true, imgL: Math.round(er.left), imgT: Math.round(er.top + stT), imgW: vw, imgH: vh, vw: vw, vh: vh, dispW: dw, dispH: dh, cropR: cropR, cropT: cropT, stageTop: stT, botTop: Math.round(botTop),
+        capL: Math.round(cr.left), capT: Math.round(cr.top), capR: Math.round(cr.right), capB: Math.round(cr.bottom), capW: Math.round(cr.width), capH: Math.round(cr.height), inside: insideOk }; } catch (eL0) {}
     } catch (e0) {}
   }
   function paRenderCaption() {

@@ -57,12 +57,16 @@
       + '<button type="button" class="rkd-btn ghost" id="rkscan-again">다시 찍기</button></div>'
       + '<div class="rkscan-fill" id="rkscan-fill">'
       + '<div class="rkscan-fill-ttl">이 글자를 어느 문서에 넣을까요</div>'
-      + '<div class="rkscan-row wrap">'
+      /* v814k — 5열: 1열 위/아래 2분할(표준요금표 · 구난동의서) + 세금계산서 · 내 차 등록 · 명함 · 사업자등록증 */
+      + '<div class="rkscan-docgrid" role="group" aria-label="이 글자를 넣을 문서 고르기">'
+      + '<div class="rkscan-col1">'
       + '<button type="button" class="rkd-btn ghost" data-fill="calc">표준요금표</button>'
+      + '<button type="button" class="rkd-btn ghost" data-fill="consent">구난동의서</button>'
+      + '</div>'
       + '<button type="button" class="rkd-btn ghost" data-fill="tax">세금계산서</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="car">내 차 등록</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="card">명함</button>'
-      + '<button type="button" class="rkd-btn ghost" data-fill="consent">구난동의서</button>'
+      + '<button type="button" class="rkd-btn ghost" data-fill="biz">사업자등록증</button>'
       + '</div></div>'
       + '<input type="file" id="rkscan-file-cam" accept="image/*" capture="environment" style="display:none">'
       + '<input type="file" id="rkscan-file-gal" accept="image/*" style="display:none">'
@@ -263,6 +267,18 @@
     if (!L.length) { toast('먼저 사진을 찍어 글자를 옮겨 주세요'); return; }
     var all = L.join('\n');
     try {
+      if (kind === 'biz') {
+        /* v814k — 사업자등록증 버튼: 스캔한 글자를 내 차 정보 → 견인 업체(suOcrExtract 파싱)로 바로 연결 */
+        close();
+        try {
+          if (typeof window.rkSignupFillFromText === 'function') {
+            var okB = window.rkSignupFillFromText(all);
+            if (okB) return;
+          }
+        } catch (eB0) {}
+        toast('사업자등록증 내용을 견인 업체 칸으로 옮기지 못했어요 — [내 차 정보]에서 직접 입력해 주세요');
+        return;
+      }
       if (kind === 'calc') {
         close();
         try { if (typeof window.openCalculator === 'function') window.openCalculator(0); } catch (e0) {}

@@ -2845,11 +2845,11 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-docscan-host #rkd-scan{position:absolute;inset:0;display:flex;align-items:stretch;justify-content:center;background:linear-gradient(180deg,#f4fbff,#e8f4ff);z-index:1;overflow:hidden}
 .tr-docscan-host #rkd-scan[hidden]{display:none!important}
 .tr-docscan-host #rkd-scan .rkd-card{width:100%;max-width:none;max-height:none;height:100%!important;display:flex;flex-direction:column;background:#ffffff;border-radius:0!important;box-shadow:none!important;animation:none!important;overflow:hidden;margin:0!important;padding-top:0!important}
-.tr-docscan-host #rkd-scan .rkd-hd{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:8px 12px 7px;border-bottom:1px solid #e2e8f0;flex:0 0 auto}
+.tr-docscan-host #rkd-scan .rkd-hd{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:8px 12px 7px;border-bottom:1px solid #e2e8f0;flex:0 0 auto;position:relative;z-index:2;background:#fff}
 .tr-docscan-host #rkd-scan .rkd-hd b{grid-area:1/1;font-size:13px;font-weight:900;color:#0b3a53;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-docscan-host #rkd-scan .rkd-hd span{grid-area:2/1;font-size:10px;font-weight:700;color:#64748b;line-height:1.35;word-break:keep-all}
 .tr-docscan-host #rkd-scan .rkd-x{grid-area:1/2/span 2;align-self:center;width:30px;height:30px;border:0;border-radius:50%;background:#f1f5f9;color:#0f172a;font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer}
-.tr-docscan-host #rkd-scan .rkd-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 12px 14px!important;-webkit-overflow-scrolling:touch}
+.tr-docscan-host #rkd-scan .rkd-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 12px 14px!important;-webkit-overflow-scrolling:touch}
 .tr-docscan-host #rkd-scan .rkd-btn{flex:1 1 0;min-width:0;border:0;cursor:pointer;font-family:inherit;text-align:center;padding:9px 8px;border-radius:11px;font-size:12px;font-weight:900;letter-spacing:-.3px;color:#ffffff;background-image:linear-gradient(#0ea5e9,#0369a1);box-shadow:0 2px 8px rgba(2,40,70,.18);word-break:keep-all}
 .tr-docscan-host #rkd-scan .rkd-btn.teal{background-image:linear-gradient(#14b8a6,#0f766e)}
 .tr-docscan-host #rkd-scan .rkd-btn.ghost{color:#0b3a53;background-image:linear-gradient(#f8fafc,#eef2f7);border:1px solid #cbd5e1;box-shadow:none}
@@ -3941,10 +3941,10 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 }
 .tr-hud[hidden]{display:none!important}
 .tr-hud.on{display:flex;opacity:1;transform:none}
-.tr-hud .tr-hud-row{display:none;align-items:center;gap:7px;min-width:0;width:100%;opacity:1;transition:opacity .16s ease}
+.tr-hud .tr-hud-row{display:none;align-items:center;gap:7px;min-width:0;width:100%}
 .tr-hud[data-phase="user"] .tr-hud-u{display:flex}
 .tr-hud[data-phase="ai"] .tr-hud-a{display:flex}
-.tr-hud.is-swap .tr-hud-row{opacity:0}
+.tr-hud.is-swap .tr-hud-row{opacity:1}
 .tr-hud-tag{
   flex:0 0 auto;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;
   background:rgba(186,230,253,.26);border:1px solid rgba(186,230,253,.6);color:#f0f9ff;
@@ -4838,10 +4838,11 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 .tr-root[data-view="reel"] .tr-musicbar{ background:rgba(6,16,32,.42); border-color:rgba(255,255,255,.2); box-shadow:-2px 6px 14px rgba(2,10,22,.3); }
 
 /* ── ③ AR 안경식 사진 판독 1화면 집중 뷰 ── */
-.tr-par{ position:fixed; inset:0; z-index:92; background:#02060e; font-family:inherit; overflow:hidden; }
+.tr-par{ position:fixed; inset:0; z-index:92; background:#02060e; font-family:inherit; overflow:hidden; --par-bot-h:66px; }
 .tr-par[hidden]{ display:none !important; }
-.tr-par-stage{ position:absolute; inset:0; background:#02060e; overflow:hidden; }
-.tr-par-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain !important; object-position:center center !important; display:block; background:#02060e; }
+/* v814k — object-fit:cover: 사진이 화면을 꽉 채운다(상단·4버튼 위 검은 레터박스 0) · 아래 4버튼 띠 자리는 사진 영역에서 뺌 → 사진 하단 타임마크·4버튼 안전 */
+.tr-par-stage{ position:absolute; inset:0 0 calc(env(safe-area-inset-bottom,0px) + var(--par-bot-h,66px)) 0; background:#02060e; overflow:hidden; }
+.tr-par-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover !important; object-position:left bottom !important; display:block; background:#02060e; }
 .tr-par-cap{
   position:absolute; top:calc(env(safe-area-inset-top,0px) + 12px); right:10px;
   width:min(46%, 200px); max-height:54vh; overflow:hidden;
@@ -4893,6 +4894,8 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
   .tr-par-line{ font-size:10px; }
   .tr-par-bot{ left:6px; right:6px; gap:4px; padding:5px; }
   .tr-par-btn{ height:40px; font-size:10px; letter-spacing:-.4px; padding:0 2px; }
+  /* v814k — 좁은 폭(≤380)은 버튼 띠 높이 62px → 스테이지도 딱 그만큼만 비운다(간격 0) */
+  .tr-par{ --par-bot-h:62px; }
 }
 @media (prefers-reduced-motion: reduce){
   .tr-par-cap, .tr-par-dot{ animation:none !important; }
@@ -5591,3 +5594,23 @@ html.rk-android .tr-root{--dock-safe-b:max(48px, env(safe-area-inset-bottom, 48p
    v814j — UI/CSS 변경 없음 (유튜브 대화 가로채기 차단 · STT 보정 · CCTV 지역 키워드 · 경로/거리 후속 질문 라우팅만)
      · backdrop-filter 추가 0 (발열 0)
    ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814k — ① AR 사진 판독 object-fit:cover(상단·4버튼 위 검은 레터박스 0 · 카드·타임마크·4버튼 안전)
+            ② HUD 자막 띠 이전/새 글자 겹침 0(단일 노드 즉시 교체 · 교차 페이드 레이어 제거)
+            ③ 만능카메라 «이 글자를 어느 문서에 넣을까요» 5열: 1열 위/아래 2분할(표준요금표·구난동의서)
+               + 세금계산서 · 내 차 등록 · 명함 · 사업자등록증 · 사진 찍기 버튼 위 여백 확보
+     · backdrop-filter 추가 0 (발열 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* ② HUD — 교차 페이드(겹침) 레이어 제거: 활성 줄 하나만 단일 텍스트 노드로 그린다 */
+.tr-hud .tr-hud-row{transition:none!important;opacity:1!important}
+.tr-hud .tr-hud-tx{white-space:normal}
+/* v814k — HUD 유리 띠를 살짝 더 진하게(뒤에 있는 화면 제목 글씨가 비쳐 이중 글씨처럼 보이지 않게 · backdrop-filter 0 유지) */
+.tr-hud{background:linear-gradient(180deg, rgba(8,22,42,.94) 0%, rgba(8,22,42,.98) 100%)}
+
+/* ③ 만능카메라 — 사진 찍기·갤러리 버튼 위 여백(헤더 아래 잘림 0) + 5열 문서 버튼(1열만 위/아래 2분할) */
+.tr-docscan-host #rkd-scan .rkscan-btns{margin:8px 0 6px;flex:0 0 auto}
+.tr-docscan-host #rkd-scan .rkscan-docgrid{display:grid;grid-template-columns:1fr 1fr .93fr .68fr 1.22fr;gap:4px;margin-top:8px;align-items:stretch}
+.tr-docscan-host #rkd-scan .rkscan-docgrid .rkscan-col1{display:grid;grid-template-rows:1fr 1fr;gap:4px;min-width:0}
+.tr-docscan-host #rkd-scan .rkscan-docgrid .rkd-btn{display:flex;align-items:center;justify-content:center;flex:none;width:100%;min-width:0;height:100%;min-height:32px;padding:4px 2px;border-radius:10px;font-size:10.5px;line-height:1.2;letter-spacing:-.45px;white-space:nowrap;overflow:visible;text-overflow:clip}
+.tr-docscan-host #rkd-scan .rkscan-docgrid .rkscan-col1 .rkd-btn{min-height:0;height:auto;padding:3px 2px}

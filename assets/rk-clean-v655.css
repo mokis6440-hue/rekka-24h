@@ -392,7 +392,7 @@ body.vs-split-on #rk-vs .vs-hero-q, body.vs-split-on #rk-vs .vs-q { right: 6px !
 #rk-vs .vt-steps i.on { border-color: #93c5fd; }
 
 /* ══ ⑩ 손글씨·문서 사진 자동입력 창 ══════════════════════════════════════ */
-.rkscan-btns { display: flex; gap: 6px; margin: 8px 0 6px; }
+.rkscan-btns { display: flex; gap: 6px; margin: 10px 0 6px; }
 .rkscan-prev { margin: 6px 0; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #f8fafc; }
 .rkscan-prev img { width: 100%; max-height: 220px; object-fit: contain; display: block; }
 .rkscan-state { margin: 6px 0; font-size: 11px; font-weight: 800; color: #0369a1; line-height: 1.5; word-break: keep-all; }
@@ -407,6 +407,11 @@ body.vs-split-on #rk-vs .vs-hero-q, body.vs-split-on #rk-vs .vs-q { right: 6px !
 .rkscan-fill { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
 .rkscan-fill-ttl { font-size: 11px; font-weight: 900; color: #334155; margin-bottom: 2px; }
 #rkd-scan .rkd-body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
+/* v814k — «이 글자를 어느 문서에 넣을까요» 5열: 1열 위/아래 2분할(표준요금표 · 구난동의서) + 세금계산서 · 내 차 등록 · 명함 · 사업자등록증 */
+.rkscan-docgrid { display: grid; grid-template-columns: 1fr 1fr .93fr .68fr 1.22fr; gap: 4px; margin-top: 8px; align-items: stretch; }
+.rkscan-docgrid .rkscan-col1 { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; min-width: 0; }
+.rkscan-docgrid .rkd-btn { display: flex; align-items: center; justify-content: center; flex: none; width: 100%; min-width: 0; height: 100%; min-height: 32px; padding: 4px 2px; border-radius: 10px; font-size: 10.5px; line-height: 1.2; letter-spacing: -.45px; white-space: nowrap; overflow: visible; text-overflow: clip; }
+.rkscan-docgrid .rkscan-col1 .rkd-btn { min-height: 0; height: auto; padding: 3px 2px; }
 
 /* ══ ⑧ 메뉴 [▷ 바로 실행] — 레키 입장 연출 ═════════════════════════════════ */
 #rk-intro {

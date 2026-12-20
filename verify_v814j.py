@@ -25,8 +25,8 @@ SHOTS = '/workspace/shots/v814j'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8899
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814j&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814j&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814k&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814k&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -163,13 +163,13 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', tc = '', th = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text(); th = await (await fetch('talk.html?t=' + Date.now())).text(); } catch (e) {}
-          const iMk = tc.lastIndexOf('v814j —'); const block = iMk >= 0 ? tc.slice(iMk) : '';
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814j'"),
-            core: sw.includes("'./talk.html?v=814j'") && sw.includes("'./assets/talk-mode.css?v=814j'") && sw.includes("'./assets/talk-mode.js?v=814j'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814j'") && sw.includes("'./assets/rk-cctv-v813.js?v=814j'")
-              && sw.includes("'./assets/rk-talk-cam-v803.js?v=814j'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814j'"),
-            note: sw.indexOf('v814j — ') >= 0,
-            bundle: tm.includes('assets/rk-cctv-v813.css?v=814j') && tm.includes('assets/rk-cctv-v813.js?v=814j') && tm.includes('assets/boot/h/cctv-sheet.html?v=814j'),
+          const iMk = tc.lastIndexOf('v814k —'); const block = iMk >= 0 ? tc.slice(iMk) : '';
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814k'"),
+            core: sw.includes("'./talk.html?v=814k'") && sw.includes("'./assets/talk-mode.css?v=814k'") && sw.includes("'./assets/talk-mode.js?v=814k'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814k'") && sw.includes("'./assets/rk-cctv-v813.js?v=814k'")
+              && sw.includes("'./assets/rk-talk-cam-v803.js?v=814k'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814k'"),
+            note: sw.indexOf('v814k — ') >= 0 && sw.indexOf('v814j — ') >= 0,
+            bundle: tm.includes('assets/rk-cctv-v813.css?v=814k') && tm.includes('assets/rk-cctv-v813.js?v=814k') && tm.includes('assets/boot/h/cctv-sheet.html?v=814k'),
             cssBlock: block,
             marks: {
               jsYtGuard: tm.includes('function isYtChatCheck') && tm.includes('if (isYtChatCheck(t)) return false') && tm.includes('if (isYtChatCheck(s)) return null') && tm.includes('if (isYtChatCheck(text)) return false') && tm.includes('if (isYtChatCheck(q || \\'\\')) return null'),
@@ -181,9 +181,9 @@ def main():
               htmlNoOld: !th.includes('?v=814i')
             } }; }""")
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
-        v0['marks']['blur0'] = ('v814j —' in (v0.get('cssBlock') or '')) and (re.search(r'backdrop-filter\s*:', _strip) is None)
-        check('v814j-0 버전 태그: talk.html·talk-mode.css/js?v=814j · rk-talk-cam-v803?v=814j · sw CACHE rekka-24h-v814j + CORE + v814j 주석 · cctvroom 번들 v814j · 유튜브 대화가드·STT 보정·CCTV 키워드·#552/#555 코드 · 새 CSS blur 추가 0',
-              'talk-mode.js?v=814j' in v0['js'] and 'talk-mode.css?v=814j' in v0['css'] and 'rk-talk-cam-v803.js?v=814j' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814j' in v0['camCss']
+        v0['marks']['blur0'] = ('v814k —' in (v0.get('cssBlock') or '')) and (re.search(r'backdrop-filter\s*:', _strip) is None)
+        check('v814j-0 (v814k 호환) 버전 태그: talk.html·talk-mode.css/js?v=814k · rk-talk-cam-v803?v=814k · sw CACHE rekka-24h-v814k + CORE + v814k 주석 · cctvroom 번들 v814k · 유튜브 대화가드·STT 보정·CCTV 키워드·#552/#555 코드 · 새 CSS blur 추가 0',
+              'talk-mode.js?v=814k' in v0['js'] and 'talk-mode.css?v=814k' in v0['css'] and 'rk-talk-cam-v803.js?v=814k' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814k' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and all(v0['marks'].values()), v0['marks'])
         ctx0.close()
 
