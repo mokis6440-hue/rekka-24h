@@ -20,7 +20,7 @@ SHOTS = '/workspace/shots/v811'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8874
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811b&dev=4984'
 LIVE_INDEX = 'https://rekka24h.kr/rekka-24h/index.html?nogate=1&dev=4984&v=811'
 
 SHOT1 = SHOTS + '/01_바로출동_풀스크린_반투명오버레이_412x900.png'
@@ -51,7 +51,7 @@ def main():
     if not LIVE:
         httpd = base.TS(('127.0.0.1', PORT), functools.partial(base.H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811&dev=4984' % PORT)
+    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811b&dev=4984' % PORT)
     index_url = LIVE_INDEX if LIVE else ('http://127.0.0.1:%d/index.html?nogate=1&dev=4984&v=811' % PORT)
     print('URL', base_url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
@@ -146,14 +146,14 @@ def main():
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
           return { js, css, talk: !!window.__talk,
-            cache: sw.includes("var CACHE = 'rekka-24h-v811'"),
-            core: sw.includes("'./talk.html?v=811'") && sw.includes("'./assets/talk-mode.js?v=811'") && sw.includes("'./assets/talk-mode.css?v=811'"),
+            cache: sw.includes("var CACHE = 'rekka-24h-v811b'"),
+            core: sw.includes("'./talk.html?v=811b'") && sw.includes("'./assets/talk-mode.js?v=811b'") && sw.includes("'./assets/talk-mode.css?v=811b'"),
             daily: sw.includes("'./assets/rekki-daily-2026-12-19.png'") && sw.includes("'./assets/rekki-daily-motion-2026-12-19.mp4'") && sw.includes("'./assets/rekki-daily-v789.js?v=811'"),
             note: sw.indexOf('v811 — 2026-12-20') >= 0,
             scripts: document.querySelectorAll('script[data-talk-bundle]').length, links: document.querySelectorAll('link[data-talk-bundle]').length };
         }""")
-        check('v811-0 버전 태그: talk-mode.js?v=811 · talk-mode.css?v=811 · sw.js CACHE rekka-24h-v811 + CORE talk ?v=811 + daily 12-19 보관본 + v811 주석 · 첫 화면 지연 묶음 0',
-              v0['talk'] and 'talk-mode.js?v=811' in v0['js'] and 'talk-mode.css?v=811' in v0['css'] and v0['cache'] and v0['core'] and v0['daily'] and v0['note']
+        check('v811b-0 버전 태그: talk-mode.js?v=811b · talk-mode.css?v=811b · sw.js CACHE rekka-24h-v811b + CORE talk ?v=811b + daily 12-19 보관본 + 첫 화면 지연 묶음 0',
+              v0['talk'] and 'talk-mode.js?v=811b' in v0['js'] and 'talk-mode.css?v=811b' in v0['css'] and v0['cache'] and v0['core'] and v0['daily'] and v0['note']
               and v0['scripts'] == 0 and v0['links'] == 0, v0)
         idx = pg.evaluate("async () => { const t = await (await fetch('index.html?t=' + Date.now())).text(); return { css: t.includes('assets/rekki-daily-v789.css?v=811'), js: t.includes('assets/rekki-daily-v789.js?v=811') }; }")
         check('v811-0 index.html 오늘의 레키 위젯 ?v=811 (css·js)', idx['css'] and idx['js'], idx)
@@ -665,9 +665,9 @@ def main():
             try:
                 req = urllib.request.Request('https://rekka24h.kr/rekka-24h/sw.js?cb=%d' % int(time.time()), headers={'User-Agent': 'Mozilla/5.0'})
                 swl = urllib.request.urlopen(req, timeout=20).read().decode('utf-8')
-                check('v811-7c LIVE sw.js CACHE rekka-24h-v811', "var CACHE = 'rekka-24h-v811'" in swl)
+                check('v811b-7c LIVE sw.js CACHE rekka-24h-v811b', "var CACHE = 'rekka-24h-v811b'" in swl)
             except Exception as ex:
-                check('v811-7c LIVE sw.js CACHE rekka-24h-v811', False, str(ex)[:80])
+                check('v811b-7c LIVE sw.js CACHE rekka-24h-v811b', False, str(ex)[:80])
 
         print('FAILS(%d): %s' % (len(fails), fails), flush=True)
         br.close()

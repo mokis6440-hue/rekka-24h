@@ -19,7 +19,7 @@ SHOTS = '/workspace/shots/v809b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8871
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811b&dev=4984'
 
 fails = []
 def check(name, cond, extra=''):
@@ -133,7 +133,7 @@ def main():
     if not LIVE:
         httpd = base.TS(('127.0.0.1', PORT), functools.partial(base.H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811&dev=4984' % PORT)
+    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811b&dev=4984' % PORT)
     print('URL', base_url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
     st = {'logs': [], 'reqs': [], 'ytq': [], 'cctvUrls': [], 'cctvPins2': True, 'aiResp': None, 'intentResp': None}
@@ -193,12 +193,12 @@ def main():
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
           return { js, css, talk: !!window.__talk,
-            cache: sw.includes("var CACHE = 'rekka-24h-v811'"),
-            core: sw.includes("'./talk.html?v=811'") && sw.includes("'./assets/talk-mode.js?v=811'") && sw.includes("'./assets/talk-mode.css?v=811'"),
+            cache: sw.includes("var CACHE = 'rekka-24h-v811b'"),
+            core: sw.includes("'./talk.html?v=811b'") && sw.includes("'./assets/talk-mode.js?v=811b'") && sw.includes("'./assets/talk-mode.css?v=811b'"),
             scripts: document.querySelectorAll('script[data-talk-bundle]').length, links: document.querySelectorAll('link[data-talk-bundle]').length };
         }""")
-        check('v809b-0 talk.html talk-mode.js?v=810 · talk-mode.css?v=810 로드 · sw.js CACHE rekka-24h-v809b + CORE talk ?v=809b · 첫 화면 지연 묶음 로드 0',
-              v0['talk'] and 'talk-mode.js?v=811' in v0['js'] and 'talk-mode.css?v=811' in v0['css'] and v0['cache'] and v0['core']
+        check('v811b-0 (v809b 회귀) talk.html talk-mode.js?v=811b · talk-mode.css?v=811b 로드 · sw.js CACHE rekka-24h-v811b + CORE talk ?v=811b · 첫 화면 지연 묶음 로드 0',
+              v0['talk'] and 'talk-mode.js?v=811b' in v0['js'] and 'talk-mode.css?v=811b' in v0['css'] and v0['cache'] and v0['core']
               and v0['scripts'] == 0 and v0['links'] == 0, v0)
         # ── ③④ flicker(가만히 있어도 번쩍임) 완화 · 60fps 모션(스프링 곡선) ──
         mo = pg.evaluate(MOTION_JS)

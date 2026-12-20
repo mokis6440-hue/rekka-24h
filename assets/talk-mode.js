@@ -118,6 +118,41 @@
     } catch (e) {}
   }
 
+  /* ══ v811b — 오전·오후 첫 접속 2초 브랜드 인트로(시간대별 1회 · localStorage rekka_intro_slot) ══
+     · head 인라인 스크립트가 먼저 판정(html.rk-intro-on · ?track/?dispatch/?now 즉시 통과) → 여기서 2.1초 유지 후 0.35s 페이드아웃
+     · 건너뛰기 버튼 없음(사용자 확인 전까지) · 이미지 0KB 추가(캐시된 rekki-home-logo.png 재사용) */
+  (function initRkIntro() {
+    var el = document.getElementById('rkIntro');
+    var plan = window.__rkIntroPlan || { show: false, slot: '', ampm: 'AM', deeplink: false };
+    var on = false;
+    try { on = document.documentElement.classList.contains('rk-intro-on'); } catch (eI0) {}
+    var dur = 2200, fade = 350;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!on || !el) {
+      if (el) { el.hidden = true; el.setAttribute('aria-hidden', 'true'); }
+      try {
+        window.__talkIntro = { shown: false, slot: plan.slot || '', ampm: plan.ampm || '', deeplink: !!plan.deeplink,
+          skipped: plan.deeplink ? 'deeplink' : 'same-slot', durationMs: dur, fadeMs: fade, visible: false, done: true };
+      } catch (eI1) {}
+      return;
+    }
+    el.hidden = false; el.setAttribute('aria-hidden', 'false');
+    var elapsed = 0; try { elapsed = plan.plannedAt ? Math.max(0, now - plan.plannedAt) : 0; } catch (eI2) {}
+    try {
+      window.__talkIntro = { shown: true, slot: plan.slot || '', ampm: plan.ampm || '', deeplink: false,
+        durationMs: dur, fadeMs: fade, shownAt: Math.round(now), visible: true, fading: false, done: false };
+    } catch (eI3) {}
+    setTimeout(function () {
+      el.classList.add('is-out');
+      try { if (window.__talkIntro) { window.__talkIntro.fading = true; window.__talkIntro.fadeAt = Math.round((window.performance && performance.now) ? performance.now() : Date.now()); } } catch (eI4) {}
+      setTimeout(function () {
+        el.hidden = true; el.setAttribute('aria-hidden', 'true');
+        try { document.documentElement.classList.remove('rk-intro-on'); } catch (eI5) {}
+        try { if (window.__talkIntro) { window.__talkIntro.visible = false; window.__talkIntro.fading = false; window.__talkIntro.done = true; window.__talkIntro.doneAt = Math.round((window.performance && performance.now) ? performance.now() : Date.now()); } } catch (eI6) {}
+      }, fade);
+    }, Math.max(0, dur - elapsed));
+  })();
+
   /* ── state ────────────────────────────────────────────────────────────── */
   var state = {
     mode: 'fresh', pin: false, view: 'home', started: false, langAuto: false, naverKw: '', baseMap: null,
@@ -589,6 +624,41 @@
     try { updateGrabLabel(); updateAuto(); } catch (e5) {}
     return true;
   }
+  /* v811b — 시작 시 «• 자동» 손잡이 힌트 배지: 2.8초 뒤 또는 첫 터치/드래그 순간 부드럽게 사라짐 */
+  var grabHintUsed = false, grabHintTimer = 0, grabHintHideT = 0;
+  function grabHintCanShow() {
+    return !grabHintUsed && grabber && state.pin === false && !state.sizeLock && (grabber.getAttribute('data-gz-active') || 'auto') === 'auto';
+  }
+  function hideGrabHint(instant) {
+    var h = document.getElementById('grabHint'); if (!h) return;
+    clearTimeout(grabHintTimer); grabHintTimer = 0;
+    if (h.hidden) return;
+    h.classList.remove('is-on');
+    clearTimeout(grabHintHideT);
+    if (instant) { h.hidden = true; }
+    else { grabHintHideT = setTimeout(function () { if (!h.classList.contains('is-on')) h.hidden = true; }, 240); }
+    try { window.__talkGrabHint = { shown: false, at: Date.now() }; } catch (eGh0) {}
+  }
+  function showGrabHint() {
+    var h = document.getElementById('grabHint'); if (!h || !grabHintCanShow()) return false;
+    h.hidden = false;
+    clearTimeout(grabHintHideT);
+    try { requestAnimationFrame(function () { if (grabHintCanShow()) h.classList.add('is-on'); }); } catch (eGh1) { h.classList.add('is-on'); }
+    clearTimeout(grabHintTimer);
+    grabHintTimer = setTimeout(function () { hideGrabHint(false); }, 2800);
+    try { window.__talkGrabHint = { shown: true, at: Date.now(), ms: 2800 }; } catch (eGh2) {}
+    return true;
+  }
+  try { window.__talkShowGrabHint = showGrabHint; window.__talkHideGrabHint = hideGrabHint; } catch (eGhW) {}
+  setTimeout(function () {
+    try { if (!grabHintUsed) showGrabHint(); } catch (eGh3) {}
+  }, document.documentElement.classList.contains('rk-intro-on') ? 2650 : 320);
+  function markGrabHintUsed() {
+    if (grabHintUsed) return;
+    grabHintUsed = true;
+    try { hideGrabHint(false); } catch (eGh4) {}
+  }
+
   /* v807h — 손잡이를 위로 끝까지 밀어 올리면 미니 바(112px)로 접힌다 · 아래로 끌면 입력창 바로 위 경계까지 확장 */
   function dragMoveH(clientY) {
     var r = root.getBoundingClientRect();
@@ -601,40 +671,101 @@
     syncDeepClass();
     try { window.__talkDragH = h; window.__talkDragMaxH = maxH; } catch (eDh) {}
   }
-  grabber.addEventListener('pointerdown', function (e) {
-    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-    var zEl = (e.target && e.target.closest) ? e.target.closest('.tr-gz') : null;
-    drag = { y0: e.clientY, moved: false, pointerId: e.pointerId, zone: zEl ? zEl.getAttribute('data-gz') : null };
-    try { grabber.setPointerCapture(e.pointerId); } catch (e0) {}
+  /* v811b — 자동 상태 드래그 종료: 가까운 단/비율(말림 · 자동 기본 · 크게 58% · 최대 입력창 경계)에 부드럽게 안착 */
+  function frameDefaultPxFallback() {
+    try {
+      var w = Math.min(window.innerWidth || 412, 760);
+      return 34 + 33 + 27 + (w - 20) * 0.5625 + 68 + 40;
+    } catch (eFd0) { return 0; }
+  }
+  function snapClassOn() {
+    try { root.classList.add('tr-snap'); } catch (eSn0) {}
+    clearTimeout(snapClassOn._t);
+    snapClassOn._t = setTimeout(function () { try { root.classList.remove('tr-snap'); } catch (eSn1) {} }, 340);
+  }
+  function snapAutoDrag(d, curH, total) {
+    var maxH = dragMaxPx();
+    var collapsedH = state.view === 'home' ? Math.round(total * 0.29) : 112;
+    var autoBaseH;
+    if (isFreshScreen()) autoBaseH = Math.round(total * 0.43);
+    else if (d.startMode && d.startMode !== 'collapsed' && d.startH > total * 0.30 && d.startH < total * 0.60) autoBaseH = Math.round(d.startH);
+    else autoBaseH = Math.round(Math.min(frameDefaultPxFallback() || total * 0.47, Math.min(total * 0.58, maxH)));
+    var bigH = Math.round(Math.min(total * 0.58, maxH));
+    var cands = [
+      { k: 'fold', h: collapsedH },
+      { k: 'base', h: autoBaseH },
+      { k: 'big', h: bigH },
+      { k: 'max', h: Math.round(maxH) }
+    ];
+    var pick = cands[0], best = Math.abs(curH - pick.h);
+    for (var i = 1; i < cands.length; i++) {
+      var dd = Math.abs(curH - cands[i].h);
+      if (dd < best) { best = dd; pick = cands[i]; }
+    }
+    snapClassOn();
+    if (pick.k === 'fold') {
+      if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
+      state.pin = true; root.setAttribute('data-pin', '1'); appPane.style.height = '';
+      setMode('collapsed');
+      if (state.view !== 'home') { try { window.__talkMiniFromDrag = (window.__talkMiniFromDrag || 0) + 1; } catch (eMd0) {} }
+      noteActivity(); syncDeepClass(); updateGrabLabel();
+    } else if (pick.k === 'base') {
+      if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
+      state.pin = false; root.setAttribute('data-pin', '0'); appPane.style.height = '';
+      state.lastActivity = 0;   /* 자동 기본 높이로 안착: 방금 드래그했다는 이유로 곧장 말리지 않게 */
+      setMode(isFreshScreen() ? 'fresh' : 'expanded');
+      syncDeepClass(); updateGrabLabel();
+    } else {
+      if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
+      state.pin = true; root.setAttribute('data-pin', '1');
+      setMode('expanded');
+      appPane.style.height = (pick.h / total * 100).toFixed(2) + '%';
+      noteActivity(); syncDeepClass(); updateGrabLabel();
+    }
+    try { window.__talkSnap = { target: pick.k, targetH: pick.h, curH: Math.round(curH), total: total, auto: true }; } catch (eSn2) {}
+  }
+  function dragBegin(clientY, pointerId, zone, src) {
+    var r = root.getBoundingClientRect();
+    var stH = appPane.getBoundingClientRect().height;
+    drag = {
+      y0: clientY, moved: false, pointerId: pointerId, zone: zone || null, src: src || 'pointer',
+      autoStart: !state.pin && !state.sizeLock, startMode: state.mode, startH: stH
+    };
+    markGrabHintUsed();
     try { grabber.classList.add('is-down'); } catch (e1) {}
-    e.preventDefault();
-  });
-  grabber.addEventListener('pointermove', function (e) {
+    try { window.__talkDragStart = { autoStart: drag.autoStart, startMode: drag.startMode, startH: Math.round(stH) }; } catch (eDs0) {}
+  }
+  function dragMoveBy(clientY) {
     if (!drag) return;
-    if (!drag.moved && Math.abs(e.clientY - drag.y0) > 6) {
+    if (!drag.moved && Math.abs(clientY - drag.y0) > 5) {
       drag.moved = true;
       /* 말로 잠근 크기에서 손으로 끌면 그 크기 잠금은 풀고 손이 잡은 높이를 따른다 */
       if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
+      try { root.classList.remove('tr-snap'); } catch (eSnR) {}
       root.classList.add('is-dragging');
     }
     if (!drag.moved) return;
-    dragMoveH(e.clientY);
-  });
-  function endDrag(e) {
+    dragMoveH(clientY);
+  }
+  function endDragCore(canceled) {
     if (!drag) return;
-    var moved = drag.moved;
-    var zone = drag.zone;
-    try { grabber.releasePointerCapture(drag.pointerId); } catch (e0) {}
+    var d = drag;
+    var moved = d.moved;
+    var zone = d.zone;
+    if (d.src === 'pointer') { try { grabber.releasePointerCapture(d.pointerId); } catch (e0) {} }
     drag = null;
     root.classList.remove('is-dragging');
     try { grabber.classList.remove('is-down'); } catch (eD0) {}
     if (moved) {
       var total = root.clientHeight || window.innerHeight || 900;
       var curH = appPane.getBoundingClientRect().height;
-      try { window.__talkEndDragDbg = { moved: moved, curH: Math.round(curH), total: total, view: state.view, pin: state.pin }; } catch (eEd) {}
+      try { window.__talkEndDragDbg = { moved: moved, curH: Math.round(curH), total: total, view: state.view, pin: state.pin, autoStart: !!d.autoStart, canceled: !!canceled }; } catch (eEd) {}
+      if (d.autoStart) {
+        snapAutoDrag(d, curH, total);
+        return;
+      }
       if (state.view !== 'home' && curH <= Math.max(150, total * 0.155)) {
-        /* v807h — 위로 끝까지 밀어 올림 → 미니 바(112px)로 접힘 (경로 지도·전국 관제 등 모든 화면 · 고정됨 상태에서도)
-           · state.pin=true 로 자동 말림 복귀를 막아 미니 바에 머문다(톡 하면 restoreDefaultFrame 으로 기본 복귀) */
+        /* v807h — 위로 끝까지 밀어 올림 → 미니 바(112px)로 접힘 (경로 지도·전국 관제 등 모든 화면 · 고정됨 상태에서도) */
         state.pin = true; root.setAttribute('data-pin', '1');
         appPane.style.height = '';
         setMode('collapsed');
@@ -668,8 +799,59 @@
     }
     updateGrabLabel();
   }
-  grabber.addEventListener('pointerup', endDrag);
-  grabber.addEventListener('pointercancel', endDrag);
+  grabber.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (drag) return;
+    var zEl = (e.target && e.target.closest) ? e.target.closest('.tr-gz') : null;
+    dragBegin(e.clientY, e.pointerId, zEl ? zEl.getAttribute('data-gz') : null, 'pointer');
+    try { grabber.setPointerCapture(e.pointerId); } catch (e0) {}
+    try { e.preventDefault(); } catch (e1) {}
+  });
+  grabber.addEventListener('pointermove', function (e) {
+    if (!drag || drag.src !== 'pointer') return;
+    if (drag.pointerId != null && e.pointerId !== drag.pointerId) return;
+    dragMoveBy(e.clientY);
+  });
+  function endPointerDrag(e) {
+    if (!drag || drag.src !== 'pointer') return;
+    if (drag.pointerId != null && e.pointerId !== drag.pointerId) return;
+    endDragCore(e.type === 'pointercancel');
+  }
+  grabber.addEventListener('pointerup', endPointerDrag);
+  grabber.addEventListener('pointercancel', endPointerDrag);
+  /* 모바일 터치 폴백 — 포인터 이벤트가 취소/미지원이어도 touchstart/move/end 로 끊김 없이 드래그 */
+  grabber.addEventListener('touchstart', function (e) {
+    if (drag) return;
+    var t = e.touches && e.touches[0]; if (!t) return;
+    var zEl = (e.target && e.target.closest) ? e.target.closest('.tr-gz') : null;
+    if (zEl) return;   /* 3분할 버튼은 일반 탭/클릭으로 */
+    dragBegin(t.clientY, t.identifier, null, 'touch');
+    if (drag) drag.touchId = t.identifier;
+    try { e.preventDefault(); } catch (eT0) {}
+  }, { passive: false });
+  function findTouchById(e) {
+    if (!drag) return null;
+    var ts = e.touches || [];
+    for (var i = 0; i < ts.length; i++) { if (ts[i].identifier === drag.touchId) return ts[i]; }
+    return ts[0] || null;
+  }
+  document.addEventListener('touchmove', function (e) {
+    if (!drag || drag.src !== 'touch') return;
+    var t = findTouchById(e); if (!t) return;
+    try { e.preventDefault(); } catch (eT1) {}
+    dragMoveBy(t.clientY);
+  }, { passive: false });
+  function endTouchDrag(e) {
+    if (!drag || drag.src !== 'touch') return;
+    if (e.type !== 'touchcancel') {
+      var ts = e.touches || [];
+      for (var i = 0; i < ts.length; i++) { if (ts[i].identifier === drag.touchId) return; }
+    }
+    endDragCore(e.type === 'touchcancel');
+  }
+  document.addEventListener('touchend', endTouchDrag, { passive: true });
+  document.addEventListener('touchcancel', endTouchDrag, { passive: true });
+  grabber.addEventListener('dragstart', function (e) { try { e.preventDefault(); } catch (eDr) {} });
   grabber.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
@@ -2341,6 +2523,21 @@
     try { window.__talkFaultCamShown = (window.__talkFaultCamShown || 0) + 1; } catch (e2) {}
     return blk;
   }
+  /* v811b — 말풍선 글자 수별 자동 크기(≤15자 17px · 16~60자 15px · 61자+ 13.5px · --chat-scale 배율 유지) */
+  function fitBubbleFont(el) {
+    try {
+      var b = (el && el.classList && el.classList.contains('tr-msg')) ? el.querySelector('.tr-bub') : (el && el.closest ? el.closest('.tr-bub') : el);
+      if (!b) return;
+      var row = b.closest ? b.closest('.tr-msg') : null;
+      if (row && row.classList.contains('sys')) return;
+      var tx = String(b.textContent || '').replace(/\s+/g, ' ').trim();
+      var n = tx.length;
+      var fs = n <= 15 ? 17 : (n <= 60 ? 15 : 13.5);
+      b.style.setProperty('--bub-fs', fs + 'px');
+      b.setAttribute('data-fs', fs === 17 ? 'short' : (fs === 15 ? 'mid' : 'long'));
+      try { window.__talkBubbleFont = { len: n, fontSize: fs }; } catch (eBf0) {}
+    } catch (eBf) {}
+  }
   function addBubble(who, text, opts) {
     opts = opts || {};
     var row = document.createElement('div');
@@ -2349,6 +2546,7 @@
       var av = document.createElement('img'); av.className = 'tr-av'; av.src = REKKI_IMG; av.alt = '';
       row.appendChild(av);
     }
+    if (who === 'user') row.classList.add('has-uav');   /* v811b — 오른쪽 사람 아이콘 1:1 대화 */
     var b = document.createElement('div'); b.className = 'tr-bub';
     if (opts.image) {
       /* v803fix — 사진 말풍선: 카드 폭에 꽉 차게(세로/가로 비율에 맞춰 중앙 크롭) · 톡 하면 원본 크게 보기 */
@@ -2372,6 +2570,16 @@
     if (opts.domAfter) b.appendChild(opts.domAfter);
     if (who === 'ai' && text && !opts.image) { try { addFaultCamBlock(b, text); } catch (eFc0) {} }
     row.appendChild(b);
+    if (who === 'user') {
+      /* v811b — 사용자 말풍선 옆 24px 원형 사람 아이콘(인라인 SVG 0KB · 연한 하늘/남색 · compact) */
+      var uav = document.createElement('span');
+      uav.className = 'tr-uav'; uav.setAttribute('aria-hidden', 'true');
+      uav.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+        + '<circle cx="12" cy="8.2" r="3.6" fill="currentColor" fill-opacity=".18"/>'
+        + '<path d="M4.8 20.2c0-4 3.2-7.2 7.2-7.2s7.2 3.2 7.2 7.2" fill="currentColor" fill-opacity=".13"/></svg>';
+      row.appendChild(uav);
+    }
+    if (who !== 'sys') { try { fitBubbleFont(b); } catch (eBf1) {} }
     bubbles.appendChild(row);
     scrollBottom();
     return row;
@@ -2428,21 +2636,29 @@
     if (s) { s.textContent = txt; return true; }
     return false;
   }
-  /* v804 (steering) — 말하는 동안 입력칸 · 오른쪽 점선 말풍선에 “🎙️ 듣고 있어요…” 즉시 표시(음량 반응) */
+  /* v811b — 듣는 중 중복 문구 정리: 위 무대 배지(#dailyTag) + 상태 줄(#rekkiStatus)만 유지.
+     · 오른쪽 점선 말풍선은 실제 받아쓰기 글씨(interim)가 들어올 때만 표시
+     · 입력칸은 “말씀하시거나 직접 입력...” 안내 유지(듣고 있어요… 반복 0) */
+  var LISTEN_PLACEHOLDER = '말씀하시거나 직접 입력...';
   function showRecListening() {
     try {
-      if (!userTypingEl || !userTypingEl.parentNode) showUserTyping('🎙️ 듣고 있어요…');
-      else setUserTypingText('🎙️ 듣고 있어요…');
-      if (userTypingEl) userTypingEl.classList.add('is-live');
-      if (textInput && document.activeElement !== textInput) textInput.placeholder = '🎙️ 듣고 있어요…';
+      var interim = String(livePrevState.last || '').replace(/\s+/g, ' ').trim();
+      if (interim) {
+        if (!userTypingEl || !userTypingEl.parentNode) showUserTyping(interim);
+        else setUserTypingText(interim);
+        if (userTypingEl) userTypingEl.classList.add('is-live');
+      } else {
+        hideUserTyping();
+      }
+      if (textInput && document.activeElement !== textInput) textInput.placeholder = LISTEN_PLACEHOLDER;
       try { window.__talkListenShown = true; } catch (eLs) {}
-      /* v810 — 「듣고 있어요…」 말풍선 안전 타이머(14초): 응답 지연·인식기 멈춤에도 말풍선이 영구 고착되지 않게 */
+      /* v810 — 「듣고 있어요…」 말풍선/녹음 안전 타이머(14초): 응답 지연·인식기 멈춤에도 영구 고착되지 않게 */
       clearTimeout(livePrevState.bubbleGuard);
       var bgms = Number(window.__talkListenBubbleGuardMs) > 0 ? Number(window.__talkListenBubbleGuardMs) : 14000;
       livePrevState.bubbleGuard = setTimeout(function () {
         try {
           if (state.rec) return;   /* 아직 녹음 중이면 armListenGuard(13초)가 먼저 정리한다 */
-          if (userTypingEl && /듣고 있어요/.test(String(userTypingEl.textContent || ''))) {
+          if (userTypingEl && userTypingEl.parentNode) {
             try { window.__talkListenBubbleGuardFired = (window.__talkListenBubbleGuardFired || 0) + 1; } catch (eBg0) {}
             endRecListeningUI();
           }
@@ -2500,7 +2716,24 @@
     });
     bubbles.appendChild(wrap); scrollBottom();
   }
-  function setStatus(txt) { try { rekkiStatus.textContent = txt; } catch (e) {} }
+  /* v811b — 기본 idle·듣기·말하기 상태는 «레키» 옆 파장으로만 표현(문구 숨김).
+     오류/중요 안내(음성 실패·0원 모드 등)일 때만 짧게 상태 문구 표시 · 스크린 리더 aria-label 유지 */
+  var STATUS_NOTICE_RE = /(음성|마이크|실패|오류|권한|잠시 안|0원|무료 간편|복구|멈췄|찾지 못|쉿|조용히 글씨로|접수|피드백|잠금|비밀번호)/;
+  function setStatus(txt) {
+    try {
+      var t = txt == null ? '' : String(txt);
+      rekkiStatus.textContent = t;
+      var notice = STATUS_NOTICE_RE.test(t);
+      rekkiStatus.classList.toggle('is-notice', notice);
+      rekkiStatus.setAttribute('aria-label', '레키 상태: ' + t);
+      var eqEl = document.getElementById('eq');
+      var waveLabel = notice ? t : (state.rec ? '듣고 있어요' : (state.speaking ? '레키가 말하고 있어요' : (state.thinking ? '생각 중이에요' : '준비됐어요')));
+      if (eqEl) eqEl.setAttribute('aria-label', '레키 상태: ' + waveLabel);
+      var titleEl = document.querySelector('.tr-chat-title');
+      if (titleEl) titleEl.setAttribute('aria-label', '레키 상태: ' + t);
+      try { window.__talkStatus = { text: t, notice: notice, wave: waveLabel }; } catch (eSt0) {}
+    } catch (e) {}
+  }
 
   /* ══ 8-b. 채팅방 글 지우기 (v801n) ═══════════════════════════════════
      말: "채팅방 글 지워줘" · "챗팅방 글 삭제" · "대화 지워" · "글 다 지워" · "말풍선 지워" ·
@@ -2917,6 +3150,20 @@
     state.lastUserText = text;
     try { stopGreetingRotate(); } catch (eGr0) {}   /* v808 — 대화 시작 = 순환 첫인사 자동 정지 */
     if (state.lastVia === 'voice') { try { voiceYtDuck(true); } catch (eYtDk1) {} }
+    /* v811b — 호칭 버그 수정: «레키야»처럼 이름만 부르면 사용자를 «레키»라고 부르지 않고 «네, 말씀하세요!»로 응답 */
+    var wakeOnly = text.replace(/[\s,.!?~…。！？]+/g, '');
+    if (/^(레키야|레키|렉키야|렉키|헤이레키|야레키)$/.test(wakeOnly)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      try { window.__talkWakeReply = { text: text, reply: '네, 말씀하세요!' }; } catch (eWk0) {}
+      finishWithReply('네, 말씀하세요!', { intent: 'wake', command: 'wake' }, null);
+      return;
+    }
     /* v808 — 타건음 무음/해제 명령 최우선 로컬 처리(«무음» 요청이 close(닫아)로 오발동해 화면이 닫히던 것 차단) */
     var tsCmd0 = matchTypeSoundCmd(text);
     if (tsCmd0) {
@@ -4285,18 +4532,26 @@
          입력칸에 포커스가 있을 때는 플레이스홀더로, 평소에는 값으로 미러링 */
       if (state.rec) {
         if (document.activeElement === textInput) {
-          textInput.placeholder = t || (livePrevState.placeholder != null ? livePrevState.placeholder : phGuide());
+          textInput.placeholder = t || LISTEN_PLACEHOLDER;
         } else {
           textInput.value = t;
           livePrevState.mirrored = !!t;
-          textInput.placeholder = livePrevState.placeholder != null ? livePrevState.placeholder : phGuide();
+          textInput.placeholder = LISTEN_PLACEHOLDER;
         }
       } else {
         textInput.placeholder = livePrevState.placeholder != null ? livePrevState.placeholder : phGuide();
       }
     } catch (eLp0) {}
-    /* v804 (steering) — 오른쪽 점선 말풍선에도 같은 실시간 글씨(없으면 안내 문구 유지) */
-    try { setUserTypingText(t || (state.rec ? '🎙️ 듣고 있어요…' : '')); } catch (eLp0c) {}
+    /* v811b — 오른쪽 점선 말풍선은 실제 받아쓰기 글씨가 생길 때만 표시(빈 듣기 안내 중복 0) */
+    try {
+      if (t) {
+        if (!userTypingEl || !userTypingEl.parentNode) showUserTyping(t);
+        else setUserTypingText(t);
+        if (userTypingEl) userTypingEl.classList.add('is-live');
+      } else {
+        hideUserTyping();
+      }
+    } catch (eLp0c) {}
     try { syncMicBtn(); } catch (eLp0b) {}
   }
   /* v802 (steering) — 말이 끝나 전송되면 입력칸을 깔끔하게 비운다(인식 글씨가 남지 않게) */
@@ -5023,7 +5278,19 @@
   }
 
   /* ══ 12. 입력바 · 사진 첨부 ═════════════════════════════════════════ */
+  /* v811b — 입력칸 글 길이에 따라 글씨 자동 조절(≤12자 18px · 13~26자 15.5px · 27자+ 13.5px · 빈칸 즉시 18px) */
+  function syncInputFontSize() {
+    try {
+      if (!textInput) return;
+      var n = String(textInput.value || '').length;
+      var fs = n <= 12 ? 18 : (n <= 26 ? 15.5 : 13.5);
+      textInput.style.setProperty('--inp-fs', fs + 'px');
+      textInput.setAttribute('data-len', n <= 12 ? 'short' : (n <= 26 ? 'mid' : 'long'));
+      try { window.__talkInputFont = { len: n, fontSize: fs }; } catch (eIf0) {}
+    } catch (eIf) {}
+  }
   function syncMicBtn() {
+    try { syncInputFontSize(); } catch (eIfs) {}
     /* v802 (steering) — 2단 입력바: [말하기] 버튼은 항상 «톡으로 말하기»(듣는 중 표시만) · 보내기는 입력칸 오른쪽 [보내기] 버튼 */
     var hasText = textInput.value.trim().length > 0;
     micBtn.classList.toggle('rec', !!state.rec);
@@ -5185,6 +5452,7 @@
         if (greetRot.stopped || !greetRot.el || !greetRot.el.parentNode) return;
         greetRot.idx = (greetRot.idx + 1) % GREET_LINES.length;
         greetRot.el.textContent = GREET_LINES[greetRot.idx];
+        try { fitBubbleFont(greetRot.bubble); } catch (eGf) {}
         try { greetRot.el.classList.remove('is-fading'); } catch (e2) {}
         greetStatePub();
         try { window.__talkGreetTicks = (window.__talkGreetTicks || 0) + 1; } catch (e3) {}
@@ -6241,7 +6509,7 @@
     2: [ { lb: '유튜브', src: 'glass' }, { lb: '레키 TV', src: 'glass' }, { lb: '노래방', src: 'glass' }, { lb: '레키 숏폼', short: '레키 숏폼', src: 'glass' }, { lb: '날씨', src: 'glass' } ],
     3: [ { lb: '내 차 등록', src: 'glass' }, { lb: '내 차 정보', src: 'glass' }, { lb: '생활편의 통합', short: '생활편의', src: 'glass' }, { lb: '업체 검색', src: 'glass' }, { lb: '가족·모임방', short: '가족·모임방', src: 'glass' } ]
   };
-  var ARC_POS = [[50, 19], [26, 32], [74, 32], [12.5, 61], [87.5, 61]];
+  var ARC_POS = [[50, 22], [26, 31], [74, 31], [12.5, 64], [87.5, 64]];   /* v811b — 25% 낮춘 컴팩트 부채꼴 좌표 */
   var arcState = { open: false, folder: null, items: [] };
   function arcItemsOf(fi) {
     var core = ARC_CORE[fi]; if (!core) return [];
@@ -6277,6 +6545,7 @@
     }).join('');
     try { syncDockMetrics(); } catch (eAm0) {}
     folderArc.hidden = false;
+    try { root.classList.add('arc-open'); } catch (eArO) {}   /* v811b — 뒤 채팅 말풍선 페이드 */
     try { void folderArc.offsetWidth; folderArc.classList.add('is-open'); } catch (eAm1) {}
     try { window.__talkArc = { open: true, folder: fi, name: GLASS_FOLDERS[fi].name, items: list.map(function (x) { return x.lb; }), more: GLASS_FOLDERS[fi].name + ' · 더보기' }; } catch (eAm2) {}
     try { console.log('[talk] folder arc ' + fi + ' (' + GLASS_FOLDERS[fi].name + ')'); } catch (eAm3) {}
@@ -6287,6 +6556,7 @@
     if (!arcState.open) return false;
     arcState.open = false;
     if (folderArc) { folderArc.classList.remove('is-open'); folderArc.hidden = true; }
+    try { root.classList.remove('arc-open'); } catch (eArC) {}   /* v811b — 채팅 말풍선 0.2s 원상 복귀 */
     try { window.__talkArc = { open: false, folder: null, name: '', items: [], more: '' }; } catch (e0) {}
     if (!silent) syncHistory();
     return true;
@@ -7020,6 +7290,18 @@
       volFab.setAttribute('aria-label', state.muted || eff === 0 ? '소리 조절 — 음소거됨' : ('소리 조절 ' + p + '%'));
       volFab.title = '소리 조절 ' + p + '%' + ((state.muted || eff === 0) ? ' (음소거)' : '');
     }
+    /* v811b — 우측 슬림 통합 막대 [🔊/🔇] 도 같은 음소거 상태 1:1 동기화 */
+    try {
+      var mbv = document.getElementById('musicBarVol');
+      if (mbv) {
+        var dead = !!(state.muted || eff === 0);
+        mbv.textContent = dead ? '🔇' : '🔊';
+        mbv.classList.toggle('is-muted', dead);
+        mbv.setAttribute('aria-label', state.muted ? '음소거 해제' : '음소거');
+        mbv.setAttribute('aria-pressed', dead ? 'true' : 'false');
+        mbv.title = state.muted ? '음소거 해제' : '음소거';
+      }
+    } catch (eMbv0) {}
   }
   function updateShushUI() {
     var on = !!state.shush;
@@ -12402,6 +12684,13 @@
   function syncVolBar() {
     if (!volBar || !viewsHost) return;
     try {
+      /* v811b — 우측 통합 미디어 막대([🔊·🎵·⏸/▶·✕])가 떠 있을 땐 별도 #volFab 통째로 숨김(겹침 0) */
+      if (root.classList.contains('has-media-bar')) {
+        volBar.hidden = true;
+        try { setVolOpen(false); } catch (eUm0) {}
+        try { window.__talkVolBarBox = { allow: false, hidden: true, unified: true }; } catch (eUm1) {}
+        return;
+      }
       var allow = volAllowedView(state.view) && root.getAttribute('data-size') !== 'hide';
       volBar.hidden = !allow;
       if (!allow) { try { setVolOpen(false); } catch (e0) {} try { window.__talkVolBarBox = { allow: false, hidden: true }; } catch (e1) {} return; }
@@ -13095,6 +13384,7 @@
 
   /* ── ⑥ 우측 반투명 음악 세로 막대 [🎵 · ⏸/▶ · ✕] ── */
   var musicBar = document.getElementById('musicBar');
+  var musicBarVolBtn = document.getElementById('musicBarVol');   /* v811b — 통합 막대 [🔊/🔇] */
   var musicBarToggleBtn = document.getElementById('musicBarToggle');
   var musicBarNoteBtn = document.getElementById('musicBarNote');
   var musicBarCloseBtn = document.getElementById('musicBarClose');
@@ -13113,9 +13403,15 @@
   function syncMusicBar() {
     if (!musicBar) return;
     var on = musicBarActive();
+    var cls = root.classList.contains('has-media-bar');
     if (on !== !!state.musicBarOn) {
       state.musicBarOn = on;
       try { musicBar.hidden = !on; } catch (e0) {}
+    }
+    /* v811b — 통합 막대 표시 상태를 루트에 반영(별도 #volFab 숨김·표시 1:1) */
+    if (on !== cls) {
+      root.classList.toggle('has-media-bar', on);
+      try { syncVolBar(); } catch (eSvb) {}
     }
     if (!on) { try { window.__talkMusicBar = { shown: false }; } catch (e1) {} return; }
     var paused = musicBarPausedState();
@@ -13125,7 +13421,17 @@
       musicBarToggleBtn.setAttribute('aria-label', paused ? '음악 다시 재생' : '음악 일시정지');
     }
     if (musicBarNoteBtn) musicBarNoteBtn.setAttribute('aria-label', paused ? '음악 다시 재생' : '음악 일시정지');
-    try { window.__talkMusicBar = { shown: true, paused: paused, view: state.view }; } catch (e2) {}
+    try {
+      var mbv2 = document.getElementById('musicBarVol');
+      if (mbv2) {
+        var dead2 = !!(state.muted || state.vol <= 0);
+        mbv2.textContent = dead2 ? '🔇' : '🔊';
+        mbv2.classList.toggle('is-muted', dead2);
+        mbv2.setAttribute('aria-label', state.muted ? '음소거 해제' : '음소거');
+        mbv2.setAttribute('aria-pressed', dead2 ? 'true' : 'false');
+      }
+    } catch (eMbv2) {}
+    try { window.__talkMusicBar = { shown: true, paused: paused, view: state.view, unified: true }; } catch (e2) {}
   }
   function toggleMusicBarPlay() {
     var paused = false;
@@ -13157,6 +13463,15 @@
   }
   if (musicBarToggleBtn) musicBarToggleBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleMusicBarPlay(); });
   if (musicBarNoteBtn) musicBarNoteBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggleMusicBarPlay(); });
+  if (musicBarVolBtn) musicBarVolBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    setMuted(!state.muted);   /* v811b — 통합 막대 [🔊/🔇] 1탭 음소거 토글(기존 applyVolume 1:1) */
+    try {
+      if (reelVideo) { reelVideo.volume = state.muted ? 0 : Math.max(0, Math.min(1, state.vol)); reelVideo.muted = !!state.muted; }
+    } catch (eMbv3) {}
+    renderVol();
+    syncMusicBar();
+  });
   if (musicBarCloseBtn) musicBarCloseBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeMusicBar(); });
 
   /* ── ⑦ 사진 판독 답변 중 레키 슬림 고정 + 사진 위 반투명 검정 유리 띠 ── */

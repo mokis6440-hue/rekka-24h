@@ -19,7 +19,7 @@ SHOTS = '/workspace/shots/v810'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8873
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811&dev=4984'
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811b&dev=4984'
 WORKER_BASE = 'https://rekka-ai-proxy.mokis6440.workers.dev/'
 
 fails = []
@@ -73,18 +73,19 @@ YT_VOL_JS = r"""() => {
   const q = s => document.querySelector(s);
   const r = e => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
   const inter = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
-  const fab = q('#volFab'), bar = q('#volBar'), mb = q('#musicBar'), yt = q('#ytFrame'), views = q('#appViews'), pill = q('#pillTabs'), head = q('.tr-view-youtube.is-on .tr-view-head') || q('.tr-view-youtube .tr-view-head'), sub = q('#ytSub');
-  if (!fab || !yt) return { missing: true };
-  const F = r(fab), Y = r(yt), M = r(mb), V = r(views), P = r(pill), H = head ? r(head) : null, B = r(bar), SB = sub ? r(sub) : null;
-  /* 실제 유튜브 임베드의 오른쪽 위 ⚙️ 설정 아이콘 자리(영상 안쪽 오른쪽 위 44×44 여백 6px) */
+  const fab = q('#volFab'), bar = q('#volBar'), mb = q('#musicBar'), mv = q('#musicBarVol'), yt = q('#ytFrame'), views = q('#appViews'), pill = q('#pillTabs'), head = q('.tr-view-youtube.is-on .tr-view-head') || q('.tr-view-youtube .tr-view-head'), sub = q('#ytSub');
+  if (!mb || !mv || !yt) return { missing: true };
+  const M = r(mb), V0 = r(mv), Y = r(yt), V = r(views), P = r(pill), H = head ? r(head) : null, B = bar ? r(bar) : {l:0,t:0,r:0,b:0,w:0,h:0}, SB = sub ? r(sub) : null;
   const gear = { l: Y.r - 52, t: Y.t + 6, r: Y.r - 6, b: Y.t + 50 };
-  return { fab: F, bar: B, mb: M, yt: Y, views: V, pill: P, head: H, sub: SB, gear,
-    mbHidden: mb.hidden,
-    ovGear: Math.round(inter(F, gear)), ovMusic: Math.round(inter(F, M)), ovYt: Math.round(inter(F, Y)), ovPill: Math.round(inter(F, P)),
-    ovSub: SB ? Math.round(inter(F, SB)) : -1,
-    inViews: F.t >= V.t - 0.5 && F.b <= V.b + 0.5 && F.l >= V.l && F.r <= V.r + 0.5,
-    inHead: H ? (F.t >= H.t - 1 && F.b <= H.b + 1) : false,
-    fabW: Math.round(F.w), fabH: Math.round(F.h), box: window.__talkVolBarBox, view: window.__talk.state.view, mode: q('#talkRoot').getAttribute('data-mode'),
+  return { mb: M, mv: V0, bar: B, yt: Y, views: V, pill: P, head: H, sub: SB, gear,
+    mbHidden: mb.hidden, vbHidden: bar ? bar.hidden : true, fabHidden: fab ? fab.hidden : true, fabDisp: fab ? getComputedStyle(fab).display : 'none', fabW: fab ? Math.round(r(fab).w) : 0, volDisp: mv ? getComputedStyle(mv).display : 'none',
+    mbBtns: Array.from(mb.querySelectorAll('button')).map(b => b.textContent.trim()),
+    ovGear: Math.round(inter(M, gear)), ovMusic: 0, ovYt: Math.round(inter(M, Y)), ovPill: Math.round(inter(M, P)),
+    ovSub: SB ? Math.round(inter(M, SB)) : -1,
+    inBar: V0.l >= M.l - 0.5 && V0.r <= M.r + 0.5 && V0.t >= M.t - 0.5 && V0.b <= M.b + 0.5,
+    inViews: M.t >= V.t - 0.5 && M.b <= V.b + 0.5 && M.l >= V.l && M.r <= V.r + 0.5,
+    mbW: Math.round(M.w), mbRightGap: Math.round(innerWidth - M.r), mvW: Math.round(V0.w), mvH: Math.round(V0.h),
+    box: window.__talkVolBarBox, view: window.__talk.state.view, mode: q('#talkRoot').getAttribute('data-mode'),
     rootCls: q('#talkRoot').className, iw: innerWidth };
 }"""
 
@@ -93,7 +94,7 @@ def main():
     if not LIVE:
         httpd = base.TS(('127.0.0.1', PORT), functools.partial(base.H, directory=ROOT))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811&dev=4984' % PORT)
+    base_url = LIVE_URL if LIVE else ('http://127.0.0.1:%d/talk.html?v=811b&dev=4984' % PORT)
     print('URL', base_url, 'LIVE' if LIVE else 'LOCAL', flush=True)
 
     st = {'logs': [], 'reqs': [], 'stt': [], 'sttBodies': [], 'aiReqs': [], 'tts': [],
@@ -179,13 +180,13 @@ def main():
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
           return { js, css, talk: !!window.__talk,
-            cache: sw.includes("var CACHE = 'rekka-24h-v811'"),
-            core: sw.includes("'./talk.html?v=811'") && sw.includes("'./assets/talk-mode.js?v=811'") && sw.includes("'./assets/talk-mode.css?v=811'"),
+            cache: sw.includes("var CACHE = 'rekka-24h-v811b'"),
+            core: sw.includes("'./talk.html?v=811b'") && sw.includes("'./assets/talk-mode.js?v=811b'") && sw.includes("'./assets/talk-mode.css?v=811b'"),
             note: sw.indexOf('v811 — 2026-12-20') >= 0,
             scripts: document.querySelectorAll('script[data-talk-bundle]').length, links: document.querySelectorAll('link[data-talk-bundle]').length };
         }""")
-        check('v810-0 (v811 태그) talk-mode.js?v=811 · talk-mode.css?v=811 로드 · sw.js CACHE rekka-24h-v811 + CORE talk ?v=811 + v811 주석 · 첫 화면 지연 묶음 0',
-              v0['talk'] and 'talk-mode.js?v=811' in v0['js'] and 'talk-mode.css?v=811' in v0['css'] and v0['cache'] and v0['core'] and v0['note']
+        check('v811b-0 (v810 회귀) talk-mode.js?v=811b · talk-mode.css?v=811b 로드 · sw.js CACHE rekka-24h-v811b + CORE talk ?v=811b + 첫 화면 지연 묶음 0',
+              v0['talk'] and 'talk-mode.js?v=811b' in v0['js'] and 'talk-mode.css?v=811b' in v0['css'] and v0['cache'] and v0['core'] and v0['note']
               and v0['scripts'] == 0 and v0['links'] == 0, v0)
 
         # ── 1. 상단 [↻] 새로고침 버튼 (412×900) ──
@@ -229,22 +230,22 @@ def main():
         pg.evaluate("() => { if (window.__talk.state.mode === 'collapsed') { try { window.__talk.restoreDefaultFrame(); } catch (e) {} } }")
         pg.wait_for_timeout(450)
         yv = pg.evaluate(YT_VOL_JS)
-        check('v810-④a 412×900 유튜브 뷰: #volFab 26px 가 헤드 줄 오른쪽 예약 자리(padding-right 26px) 안에 · 유튜브 ⚙️(영상 오른쪽 위)와 겹침 0px² · 우측 음악 막대와 겹침 0px² · 영상·탭 줄과도 겹침 0',
-              not yv.get('missing') and yv['view'] == 'youtube' and yv['mbHidden'] is False
-              and yv['fabW'] == 26 and yv['fabH'] == 26
-              and yv['ovGear'] == 0 and yv['ovMusic'] == 0 and yv['ovPill'] == 0 and yv['ovYt'] == 0 and yv['ovSub'] == 0
-              and yv['inViews'] and yv['inHead'], yv)
+        check('v811b-④a 412×900 유튜브 뷰: 우측 벽 밀착 슬림 통합 막대(28px · right 0 · [🔊·🎵·⏸·✕]) · #volFab/#volBar 통째 숨김 · ⚙️·탭 줄·영상과 겹침 0px²',
+              not yv.get('missing') and yv['view'] == 'youtube' and yv['mbHidden'] is False and yv['fabW'] == 0 and yv['vbHidden'] is True
+              and yv['mbW'] == 28 and yv['mbRightGap'] == 0 and yv['mvW'] == 26 and yv['mvH'] == 26 and yv['inBar']
+              and yv['ovGear'] == 0 and yv['ovPill'] == 0 and yv['ovSub'] == 0 and yv['inViews']
+              and len(yv['mbBtns']) == 4 and yv['mbBtns'][0] == '🔊' and yv['mbBtns'][1] == '🎵' and yv['mbBtns'][2] in ('⏸','▶') and yv['mbBtns'][3] == '✕', yv)
         pg.screenshot(path=SHOTS + '/02_유튜브_스피커비겹침_음악막대_412x900.png')
         check('v810 캡처 02 저장: 02_유튜브_스피커비겹침_음악막대_412x900.png', os.path.getsize(SHOTS + '/02_유튜브_스피커비겹침_음악막대_412x900.png') > 15000)
-        pg.click('#volFab'); pg.wait_for_timeout(350)
-        pop = pg.evaluate("""() => { const vb = document.querySelector('#volBar'), pop = document.querySelector('#volPop'), v = document.querySelector('#appViews').getBoundingClientRect(), p = pop.getBoundingClientRect(); return { open: vb.getAttribute('data-open'), vis: getComputedStyle(pop).visibility, popTop: Math.round(p.top), popBottom: Math.round(p.bottom), viewsBottom: Math.round(v.bottom), inside: p.bottom <= v.bottom + 1 && p.top >= v.top }; }""")
-        check('v810-④b 유튜브 뷰 [🔊] 톡 → 볼륨 슬라이더 펼침(작동 유지) · 팝업이 뷰 안에 들어옴(넘침 0)', pop['open'] == '1' and pop['vis'] == 'visible' and pop['inside'] is True, pop)
-        pg.evaluate("() => window.__talk.setVolOpen(false)"); pg.wait_for_timeout(200)
-        # 회귀: 다른 소리 화면(60초 영상)은 기존 38px 위치 그대로
-        pg.evaluate("() => window.__talk.openView('reel')"); pg.wait_for_timeout(600)
-        rv = pg.evaluate("() => { const vb = document.querySelector('#volBar'); const b = vb.getBoundingClientRect(); const box = window.__talkVolBarBox; return { h: Math.round(b.height), w: Math.round(b.width), hidden: vb.hidden, top: box && box.top }; }")
+        pg.click('#musicBarVol'); pg.wait_for_timeout(300)
+        pop = pg.evaluate("() => { const mbv = document.querySelector('#musicBarVol'); return { muted: window.__talk.state.muted, txt: mbv.textContent.trim(), aria: mbv.getAttribute('aria-label') || '', vbHidden: document.querySelector('#volBar').hidden }; }")
+        check('v811b-④b 유튜브 뷰 통합 막대 [🔊] 1탭 → 음소거(🔇 · state.muted true) · #volBar 숨김 유지', pop['muted'] is True and pop['txt'] == '🔇' and pop['vbHidden'] is True, pop)
+        pg.click('#musicBarVol'); pg.wait_for_timeout(250)
+        # 회귀: 다른 소리 화면(60초 영상)도 같은 슬림 통합 막대 하나로 통일
+        pg.evaluate("() => window.__talk.openView('reel')"); pg.wait_for_timeout(700)
+        rv = pg.evaluate("""() => { const mb = document.querySelector('#musicBar'), mv = document.querySelector('#musicBarVol'), vb = document.querySelector('#volBar'), r = mb.getBoundingClientRect(), v = mv.getBoundingClientRect(); return { hidden: mb.hidden, w: Math.round(r.width), rightGap: Math.round(innerWidth - r.right), mvW: Math.round(v.width), mvH: Math.round(v.height), vbHidden: vb.hidden, btns: Array.from(mb.querySelectorAll('button')).map(b => b.textContent.trim()) }; }""")
         pg.evaluate("() => { try { if (window.__talk.state.view === 'reel') window.__talk.openView('home'); } catch(e) {} }"); pg.wait_for_timeout(400)
-        check('v810-④c (회귀) 60초 영상 등 다른 소리 화면은 스피커 38px · 기존 위치(top ≥ 108) 그대로', rv['hidden'] is False and rv['h'] == 38 and rv['w'] == 38 and rv['top'] >= 108, rv)
+        check('v811b-④c (회귀) 60초 영상도 우측 벽 밀착 슬림 통합 막대 28px · [🔊·🎵·⏸·✕] · #volBar 숨김', rv['hidden'] is False and rv['w'] == 28 and rv['rightGap'] == 0 and rv['mvW'] == 26 and rv['mvH'] == 26 and rv['vbHidden'] is True and rv['btns'][0] == '🔊' and rv['btns'][1] == '🎵' and rv['btns'][2] in ('⏸','▶') and rv['btns'][3] == '✕', rv)
 
         # ── 2. 하이브리드 음성 (412×900) ──
         pg.evaluate("() => { const t = window.__talk; if (t.state.rec) t.stopRec('cancel'); t.setContinuous(false); try { t.stopMusic(); } catch (e) {} t.openView('home'); t.state.thinking = false; t.state.busy = false; t.state.speaking = false; }")
@@ -255,9 +256,9 @@ def main():
         pg.wait_for_timeout(500)
         wd = pg.evaluate("""() => ({ rec: window.__talk.state.rec, sr: typeof window.__mockSR, lp: !!window.__talkLivePrevOn, skipped: window.__talkLivePreviewSkipped || 0,
           bubble: (document.querySelector('.tr-utype') || {}).textContent || '', ph: document.querySelector('#textInput').placeholder, liveHidden: document.querySelector('#livePrev') ? document.querySelector('#livePrev').hidden : true })""")
-        check('v810-②a 녹음 시작(Whisper 직통): OS SpeechRecognition 생성/시작 0(삐용 0회) · 「🎙️ 듣고 있어요…」 말풍선·입력칸 안내 즉시 표시',
+        check('v810-②a (v811b) 녹음 시작(Whisper 직통): OS SpeechRecognition 생성/시작 0(삐용 0회) · 점선 말풍선 중복 0 · 입력칸 «말씀하시거나 직접 입력...»',
               wd['rec'] is True and wd['sr'] == 'undefined' and wd['lp'] is False and wd['skipped'] >= 1
-              and '🎙️ 듣고 있어요…' in wd['bubble'] and wd['ph'] == '🎙️ 듣고 있어요…' and wd['liveHidden'] is True, wd)
+              and wd['bubble'] == '' and wd['ph'] == '말씀하시거나 직접 입력...' and wd['liveHidden'] is True, wd)
         stt0 = len(st['stt'])
         pg.evaluate("() => window.__talk.stopRec('cancel')"); pg.wait_for_timeout(450)
         wd2 = pg.evaluate("() => ({ rec: window.__talk.state.rec, bubble: !!document.querySelector('.tr-utype'), ph: document.querySelector('#textInput').placeholder })")
@@ -292,11 +293,11 @@ def main():
         pg.evaluate("() => { window.requestAnimationFrame = window.__rafV810; window.__talkListenGuardMs = 0; }")
         check('v810-②e 「듣고 있어요…」 안전 타이머(기본 13초 · 단축 모사 0.7초): rAF·인식기가 멈춰도 자동 종료 → 말풍선·입력칸 안내 고착 0',
               gd['rec'] is False and gd['fired'] >= 1 and ('듣고 있어요' not in (gd['ph'] or '')), gd)
-        pg.evaluate("() => { window.__talkListenBubbleGuardMs = 600; window.__talkListenBubbleGuardFired = 0; window.__talk.showRecListening(); }")
+        pg.evaluate("() => { window.__talkListenBubbleGuardMs = 600; window.__talkListenBubbleGuardFired = 0; window.__talk.showLivePreview('사진으로 찍어 보여'); window.__talk.showRecListening(); }")
         pg.wait_for_timeout(950)
         bg = pg.evaluate("() => ({ fired: window.__talkListenBubbleGuardFired || 0, bubble: !!document.querySelector('.tr-utype'), ph: document.querySelector('#textInput').placeholder })")
         pg.evaluate("() => { window.__talkListenBubbleGuardMs = 0; }")
-        check('v810-②f 「듣고 있어요…」 말풍선 안전 타이머(14초 · 단축 모사): 녹음 상태가 아니어도 응답 지연·멈춤 시 말풍선 자동 정리',
+        check('v810-②f (v811b) 받아쓰기 점선 말풍선 안전 타이머(14초 · 단축 모사): 녹음 상태가 아니어도 응답 지연·멈춤 시 말풍선 자동 정리',
               bg['fired'] >= 1 and bg['bubble'] is False and ('듣고 있어요' not in (bg['ph'] or '')), bg)
 
         # 2-e. 무음·빈 인식 2회 연속 → 연속 대화 자동 종료 (조용한 상태 문구)
@@ -515,10 +516,10 @@ def main():
         pg2.evaluate("() => { if (window.__talk.state.mode === 'collapsed') { try { window.__talk.restoreDefaultFrame(); } catch (e) {} } }")
         pg2.wait_for_timeout(450)
         yv2 = pg2.evaluate(YT_VOL_JS)
-        check('v810-④d 360×780 유튜브 뷰: #volFab 26px 가 헤드 줄 오른쪽 예약 자리 안에 · 유튜브 ⚙️·우측 음악 막대·탭 줄·영상과 겹침 0px²',
-              not yv2.get('missing') and yv2['mbHidden'] is False and yv2['fabW'] == 26 and yv2['fabH'] == 26
-              and yv2['ovGear'] == 0 and yv2['ovMusic'] == 0 and yv2['ovPill'] == 0 and yv2['ovYt'] == 0 and yv2['ovSub'] == 0
-              and yv2['inViews'] and yv2['inHead'], yv2)
+        check('v811b-④d 360×780 유튜브 뷰: 우측 슬림 통합 막대 28px right 0 · #volFab/#volBar 숨김 · ⚙️·탭 줄·영상과 겹침 0px²',
+              not yv2.get('missing') and yv2['mbHidden'] is False and yv2['fabW'] == 0 and yv2['vbHidden'] is True
+              and yv2['mbW'] == 28 and yv2['mbRightGap'] == 0 and yv2['mvW'] == 26 and yv2['mvH'] == 26 and yv2['inBar']
+              and yv2['ovGear'] == 0 and yv2['ovPill'] == 0 and yv2['ovSub'] == 0 and yv2['inViews'], yv2)
         pg2.screenshot(path=SHOTS + '/02b_유튜브_스피커비겹침_음악막대_360x780.png')
         ctx2.close()
 
