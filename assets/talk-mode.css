@@ -5586,3 +5586,8 @@ html.rk-android .tr-root{--dock-safe-b:max(48px, env(safe-area-inset-bottom, 48p
 .tr-su-f.is-ocr .tr-su-lb::after{ content:" · 자동"; font-size:9px; font-weight:900; color:#16a34a; }
 /* ② 바로출동 지도 [+][−] 버튼 제거(핀치 줌 기본) */
 #goNow .gn-zoom{ display:none!important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814j — UI/CSS 변경 없음 (유튜브 대화 가로채기 차단 · STT 보정 · CCTV 지역 키워드 · 경로/거리 후속 질문 라우팅만)
+     · backdrop-filter 추가 0 (발열 0)
+   ══════════════════════════════════════════════════════════════════════════════ */

@@ -1522,7 +1522,7 @@
      · 기본 6분할(2×3)이 위 패널 남은 높이를 정확히 꽉 채운다(잘림 0) · 제목은 영상 밖 캡션 바
      · 1칸 확대: 위 = 고른 1개 크게 · 아래 = 나머지 5개 컴팩트 스트립(눌러서 교체 · [전체 6] 또는 큰 화면 다시 톡 → 6분할)
      · 안 열린 칸: 은은한 스피너 + "불러오는 중..." · 실패/시간초과 때 같은 카메라 자동 재시도 2회 뒤 다음 카메라로 */
-  var cctvState = { doc: null, pos: null, rendered: false, hls: [], loading: false, focus: -1 };
+  var cctvState = { doc: null, pos: null, rendered: false, hls: [], loading: false, focus: -1, place: '' };
   var CCTV_RETRY_MAX = 2;        /* 같은 카메라 자동 재시도 횟수 (총 3번 시도) */
   var CCTV_TRY_TIMEOUT = 8000;   /* 한 번 시도에 기다려 주는 시간(ms) */
 
@@ -1578,9 +1578,36 @@
     if (p && isFinite(p.lat) && isFinite(p.lng) && Math.abs(p.lat) > 0.001 && Math.abs(p.lng) > 0.001) return { lat: Number(p.lat), lng: Number(p.lng), name: p.name || DEFAULT_LOC.name };
     return { lat: DEFAULT_LOC.lat, lng: DEFAULT_LOC.lng, name: DEFAULT_LOC.name };
   }
-  function cctvFetchAt(pos, limit) {
-    var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12);
+  function cctvFetchAt(pos, limit, kw) {
+    var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12)
+      + (kw ? ('&kw=' + encodeURIComponent(kw)) : '');
     return fetchJSON(url, { method: 'GET' }, 18000).catch(function () { return null; });
+  }
+  /* v814j — “청북IC 근처 CCTV 영상 틀어줘”: 지역/IC 키워드 핵심어(“청북IC” → “청북”) + 이름 매칭 우선 정렬·필터 */
+  function cctvKwCore(kw) {
+    var s = String(kw || '').replace(/\s+/g, '');
+    s = s.replace(/아이씨$/i, 'IC').replace(/(?:IC|ic|JC|jc|TG|tg|나들목|분기점|톨게이트|요금소|입구|출구)$/g, '');
+    return s;
+  }
+  function cctvApplyPlaceFilter(j, kw) {
+    if (!j || !Array.isArray(j.items)) return j;
+    var core = cctvKwCore(kw);
+    if (!core) return j;
+    var low = core.toLowerCase();
+    var hit = [], rest = [];
+    j.items.forEach(function (it) {
+      var nm = String((it && it.name) || '').replace(/\s+/g, '').toLowerCase();
+      if (nm.indexOf(low) >= 0) hit.push(it); else rest.push(it);
+    });
+    try {
+      window.__talkCctvFilter = { place: String(kw), core: core, total: j.items.length, matched: hit.length, at: Date.now() };
+    } catch (eCf0) {}
+    if (!hit.length) return j;
+    var out = {};
+    for (var k in j) out[k] = j[k];
+    out.items = hit.concat(rest);
+    out.filter = { place: String(kw), core: core, matched: hit.length };
+    return out;
   }
   /* v813b — 마지막 성공 CCTV 목록 캐시(위치 미획득/지연·일시 실패 시 바로 라이브로 폴백) */
   var CCTV_LAST_DOC_KEY = 'rk_cctv_last_doc_v1';
@@ -1598,18 +1625,31 @@
     try { localStorage.setItem(CCTV_LAST_DOC_KEY, JSON.stringify(cctvState.lastGood)); } catch (e) {}
   }
   function fetchCctvDoc(force) {
-    if (cctvState.doc && !force) return Promise.resolve(cctvState.doc);
+    var kwNow = String(cctvState.place || '').trim();
+    if (cctvState.doc && !force && !kwNow) return Promise.resolve(cctvState.doc);
     if (cctvState.loading && cctvState.loadingP) return cctvState.loadingP;
     cctvState.loading = true;
     var basePos = cctvFallbackPos();
     cctvState.pos = basePos;   /* 화면 좌표 표시는 즉시(기본/마지막 좌표) */
-    var pBase = cctvFetchAt(basePos, 12);   /* 위치 조회를 기다리지 않고 즉시 조회 */
-    var p = pBase.then(function (jBase) {
+    /* v814j — 지역·IC 키워드가 있으면 그 곳 좌표로 먼저 조회(키워드 인자 kw 동봉) */
+    var pPlace = kwNow ? geocodePlace(kwNow).catch(function () { return null; }) : Promise.resolve(null);
+    var pBase = pPlace.then(function (g) {
+      var p0 = basePos, fixed = false;
+      if (kwNow && g && isFinite(Number(g.lat)) && isFinite(Number(g.lng))) {
+        p0 = { lat: Number(g.lat), lng: Number(g.lng), name: g.name || kwNow };
+        fixed = true;
+        cctvState.pos = p0;
+      }
+      return cctvFetchAt(p0, 12, kwNow).then(function (j0) { return { j: j0, fixed: fixed }; });
+    });
+    var p = pBase.then(function (r0) {
+      var jBase = r0.j;
+      if (kwNow && r0.fixed) return jBase;   /* 키워드 위치 기준 — 내 GPS 위치로 덮지 않는다 */
       var okBase = !!(jBase && jBase.ok && jBase.items && jBase.items.length);
       return getPos().then(function (pos) {
         var moved = pos && isFinite(pos.lat) && isFinite(pos.lng) && (Math.abs(pos.lat - basePos.lat) > 0.0006 || Math.abs(pos.lng - basePos.lng) > 0.0006);
         if (moved) {
-          return cctvFetchAt(pos, 12).then(function (jReal) {
+          return cctvFetchAt(pos, 12, kwNow).then(function (jReal) {
             if (jReal && jReal.ok && jReal.items && jReal.items.length) { cctvRememberPos(pos); cctvState.pos = pos; return jReal; }
             return okBase ? jBase : (jReal || jBase);
           });
@@ -1619,12 +1659,13 @@
       });
     }).then(function (j) {
       cctvState.loading = false; cctvState.loadingP = null;
+      if (kwNow) j = cctvApplyPlaceFilter(j, kwNow);
       var good = !!(j && j.ok && j.items && j.items.length);
       if (good) {
         cctvState.doc = j;
         cctvState.docAt = Date.now();
         cctvRememberDoc(j);
-        try { window.__talkCctvPos = cctvState.pos; } catch (eCp) {}
+        try { window.__talkCctvPos = cctvState.pos; window.__talkCctvDoc = { q: kwNow, pos: cctvState.pos, n: j.items.length, at: Date.now() }; } catch (eCp) {}
         return j;
       }
       /* v813b — 빈 목록·일시 실패는 캐시하지 않는다(다음 조회가 곧바로 재시도) · 마지막 성공 목록(캐시)으로 폴백 */
@@ -1870,6 +1911,14 @@
   }
 
   function onShowCctv(opts) {
+    /* v814j — 지역·IC 키워드(place/kw) 전달 시 그 키워드로 검색·필터, 장소 지정 없는 일반 열기는 이전 검색어 해제 */
+    var wantPlace = (opts && (opts.place != null || opts.kw != null)) ? String(opts.place || opts.kw || '').trim() : '';
+    if (wantPlace !== String(cctvState.place || '')) {
+      cctvState.place = wantPlace;
+      cctvState.doc = null; cctvState.rendered = false;
+      cctvState.loading = false; cctvState.loadingP = null;
+      if (!wantPlace) { try { window.__talkCctvQuery = null; window.__talkCctvFilter = null; } catch (eCqC) {} }
+    }
     if (cctvState.rendered) {
       cancelLoading(); resumeVideos();
       if (opts && opts.refresh) { refreshCctv(opts.raw); return; }
@@ -1920,7 +1969,13 @@
   /* v807b — STT 오인식: 출발·도착 맥락의 "윈치/윈주" → "원주" (작업·장비 맥락 "윈치 작업/써/장비"는 유지) */
   function fixPlaceNames(q) {
     var s = String(q == null ? '' : q);
-    if (!s || !/(윈치|윈주)/.test(s)) return s;
+    if (!s) return s;
+    /* v814j — STT 오인식: “화란” → “발안”(화성 발안/발안IC) — 경로·지명 맥락에서만 */
+    if (/화란/.test(s)) {
+      s = s.replace(/(^|[\s,.(])화란\s*(?=아이씨|IC\b|ic\b)/g, '$1발안');
+      s = s.replace(/(^|[\s,.(])화란\s*(?=에서|부터|까지|읍|면|리|역|사거리|교차로|방면|쪽|으로|로\b|경로|지도|노선|요금|견적|거리|길\s*안내|길안내|길찾기)/g, '$1발안');
+    }
+    if (!/(윈치|윈주)/.test(s)) return s.replace(/\s+/g, ' ').trim();
     /* ① 출발지: "윈치/윈주에서" · "윈치/윈주부터" → "원주에서" */
     s = s.replace(/(^|[\s,.(])(?:윈치|윈주)\s*(?=에서|부터)/g, '$1원주');
     /* ② 도착지: "…에서/부터 [경유 …] 윈치/윈주까지" → "… 원주까지" */
@@ -1940,6 +1995,8 @@
     /* STT 오인식 보정: 명송/메송 → 매송 · 윈치/윈주 → 원주 */
     s = s.replace(/명송\s*아이씨|명송\s*IC/gi, '매송IC').replace(/메송\s*아이씨|메송\s*IC/gi, '매송IC');
     s = fixPlaceNames(s);
+    /* v814j — STT “들려서/들러서”(들러서=경유) → 출발지 연결 “에서” 로 보정(“발안IC 들려서 청북까지” → 발안IC → 청북) */
+    s = s.replace(/([가-힣A-Za-z0-9]+(?:\s?(?:IC|ic|아이씨|나들목|JC|분기점))?)\s*(?:들려서|들러서|들렀다가|들려|들러)\s*/g, function (m, p) { return p + ' 에서 '; });
     /* v807i — 뒤에 붙은 명령 꼬리 반복 제거: “... 경로 화면 보여줘” · “...까지 경로가 안 보여 화면에” */
     for (var z = 0; z < 6; z++) {
       var s2 = s.replace(/\s*(화면|창|지도|경로|안내해\s*줘|안내해|알려\s*줘|찾아\s*줘|보여\s*줘|보여|열어\s*줘|열어|띄워\s*줘|띄워|켜\s*줘|켜|다시|좀|줘|요)$/g, '').trim();
@@ -2004,7 +2061,10 @@
     /* v814c — 2026-11-27 «화성IC»→«화성남양IC» 명칭 변경(수도권제2순환 5번, OSM motorway_junction «화성 5» 실좌표) */
     '화성남양IC': { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리' },
     '남양IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' },
-    '화성IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' }
+    '화성IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' },
+    /* v814j — 발안IC(서해안고속도로 · “화란” STT 오인식 보정) · 청북IC(평택제천고속도로 · “청북IC 근처 CCTV”) */
+    '발안IC':    { lat: 37.1275905, lng: 126.8807842, label: '서해안고속도로 발안IC (경기 화성시 만세구)' },
+    '청북IC':    { lat: 37.0487996, lng: 126.9220843, label: '평택제천고속도로 청북IC (경기 평택시 청북읍)' }
   };
   function icNormKey(q) {
     var s = String(q || '').replace(/\s+/g, '').replace(/아이씨/gi, 'IC');
@@ -2501,6 +2561,11 @@
     if (!s) return s;
     s = s.replace(/(^|[\s,.])[젆젇젅졀]화/g, '$1전화');
     s = s.replace(/(^|[\s,.])(?:전와|저나|져나|전하)(?=\s*(?:를)?\s*(?:걸|해|연결|줘|주세요|부탁|번호|하))/g, '$1전화');
+    /* v814j — STT 오인식: “전국 간주해(간주·관주해·간제)” → “전국 관제” */
+    if (/간주해|간주|관주해|간제/.test(s)) {
+      s = s.replace(/(전국\s*)(?:간주해|간주|관주해|간제)/g, '$1관제');
+      s = s.replace(/(^|[\s,.])(?:간주해|간주|관주해|간제)(?=\s*(?:지도|화면|상황|패널|모니터|보여|열어|켜|틀어|띄워))/g, '$1관제');
+    }
     return s;
   }
   /* v809 #484 — “이전 화면으로 다시 돌아가.” → 잡담 이탈 대신 실제 이전 뷰 복귀 */
@@ -2771,23 +2836,40 @@
     if (!/(유튜브|유투브|youtube)/i.test(t)) return false;
     return /(검색|찾아|열어|틀어|보여|켜|재생|들려|시작|영상|노래|보|열|틀|줘)/.test(t);
   }
+  /* v814j — 유튜브가 열려 있거나 직전 발화가 음악/유튜브였어도 “내 말 들려?”·“들려?”·“레키야”·“여기 있어?”·“안녕”·
+     “내 말 들어봐” 같은 일반 대화/확인 질문은 절대 유튜브 검색으로 가로채지 않는다(#559·#560). */
+  function isYtChatCheck(text) {
+    var raw = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return true;
+    var t = raw.replace(/[\s.,!?~…。！？"'“”‘’()\[\]]+/g, '').replace(/^(레키야|레키|렉키야|렉키)/, '');
+    if (!t) return true;
+    if (/^(내말들려|말들려|잘들려|들려|들려요|들려나|들리니|들리세요|들립니까|들리는거야|들리냐|듣고있어|듣고있니|듣고있어요|내말들어|말들어|내말알아들어|알아들어|알아듣고있어)$/.test(t)) return true;
+    if (/^(레키야|레키|렉키야|렉키|여기있어|있어|계세요|계셔|안녕|안녕하세요|안녕레키|하이|반가워|반가워요|고마워|고마워요|감사해|감사해요|뭐해|뭐하고있어|누구야|누구세요|너누구야|집중해|정신차려|살아있어)$/.test(t)) return true;
+    var musicReq = /(틀어|재생|찾아|검색|노래|영상|뮤비|뮤직|음악|곡|반주|가수|발라드|트로트|팝송|동요|찬송|플레이)/.test(raw);
+    var callOk = !musicReq && !/(들려\s*줘|들려줘|들어\s*줘|들어줘)/.test(raw);
+    if (callOk && /(내\s*말|말)\s*(이|가|좀)?\s*(들려|들리|들어)/.test(raw)) return true;
+    if (callOk && /(들려|들리|들려요|들리니|들리세요)(?:[\s?？.!~]|레키야|레키|렉키야|렉키)*$/.test(raw)) return true;
+    return false;
+  }
   /* v801m — 위 화면이 유튜브일 때는 “유튜브”를 붙이지 않아도 노래·영상 검색·재생
      (화면 크기·CCTV·카메라 등 다른 명령이 먼저 — 그건 앞에서 이미 걸러진다) */
   function isYoutubeInViewCmd(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return false;
+    if (isYtChatCheck(t)) return false;   /* v814j — 일반 대화·확인 질문은 유튜브 검색 0 */
     /* v804 (steering) — “전국 관제 · 관제 지도 · 관제 화면 · 전국 지도” 는 유튜브로 가로채지 않는다 */
     if (matchNationwideCmd(t)) return false;
     if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로|관제)/i.test(t)) return false;
     if (matchScreenCmd(t)) return false;
     if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로)$/.test(t.replace(/\s+/g, ''))) return false;
-    return /(틀어|재생|들려|들어|검색|찾아|켜|보여|열어|불러|노래|곡|뮤직|음악|모음|영상|반주|MR|메들리|라이브|무대|가수|발라드|트로트|팝송|동요|찬송)/i.test(t);
+    return /(틀어|재생|검색|찾아|켜|보여|열어|불러|노래|곡|뮤직|음악|모음|영상|반주|MR|메들리|라이브|무대|가수|발라드|트로트|팝송|동요|찬송|들려\s*줘|들려줘|들려\s*줄래|들려봐|들어\s*줘|들어줘|들어\s*줄래|들어봐)/i.test(t);
   }
   /* v801q — “유튜브”라는 단어 없이 “○○○ 들어줘/틀어줘/재생해줘/노래/영상”만 해도 유튜브로 바로 재생
      (다른 앱 명령 — CCTV·지도·요금표·카메라·화면 크기·전화 등 — 이 아니고 재생·청취 동사가 분명할 때만) */
   function matchYoutubePlayCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
+    if (isYtChatCheck(s)) return null;   /* v814j — #559·#560 “내 말 들려?”·“레키야” 등 대화 가로채기 0 */
     if (/(유튜브|유투브|youtube)/i.test(s)) return null;     /* 유튜브를 직접 말한 경우는 기존 isYoutubeCommand 경로 */
     /* v804 (steering) — “전국 관제 · 관제 지도 · 관제 화면 · 전국 지도” 는 유튜브로 가로채지 않는다 */
     if (matchNationwideCmd(s)) return null;
@@ -2795,7 +2877,7 @@
     if (matchSlotAssignCmd(s) || matchPullCenterCmd(s) || matchCardCloseCmd(s) || matchCycleCmd(s) || matchStopMusicCmd(s) || matchPhoneActionCmd(s)) return null;
     if (/(cctv|씨씨티브이|네이버|요금표|표준\s*요금|요금\s*계산|구난|동의서|까지|본\s*앱|24시\s*앱|전화|문자|통화|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로|고속도로|라디오|티비|TV|관제)/i.test(s)) return null;
     if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로|지워줘|삭제해줘|없애|비워줘)$/.test(s.replace(/\s+/g, ''))) return null;
-    if (!/(들어줘|들려줘|들려|틀어줘|틀어\s*줘|틀어|틀어봐|재생해줘|재생해\s*줘|재생해|재생|플레이|노래\s*틀|노래\s*들|노래\s*재생|곡\s*틀|뮤직|음악\s*틀|영상\s*틀|영상\s*보여|영상\s*재생|영상\s*들)/.test(s)) return null;
+    if (!/(들어줘|들려줘|틀어줘|틀어\s*줘|틀어|틀어봐|재생해줘|재생해\s*줘|재생해|재생|플레이|노래\s*틀|노래\s*들|노래\s*재생|곡\s*틀|뮤직|음악\s*틀|영상\s*틀|영상\s*보여|영상\s*재생|영상\s*들)/.test(s)) return null;
     /* 재생 동사만 남는 말(예: “노래 틀어줘”)은 검색어가 비어도 기본 추천으로 재생 */
     return { kind: 'youtube', q: s };
   }
@@ -3621,7 +3703,10 @@
         openCctvMapPins();
         return { kind: 'cctvmap' };
       }
-      openView('cctv', { raw: raw || q }); try { openGenuineCctv(''); } catch (eGcD) {} return { kind: 'cctv' };
+      /* v814j — “청북IC 근처 CCTV 영상 틀어줘” 지역/IC 키워드를 검색·필터 인자로 전달 */
+      var cctvPlaceI = cctvPlaceOf(all || raw || q);
+      var cctvResI = applyCctvDirectCmd({ kind: 'cctv', place: cctvPlaceI, raw: (raw || q || '') });
+      return { kind: 'cctv', res: cctvResI };
     }
     /* 경로 지도 — v807b: route_map · navi · maps + 노선지도·위치노선·경로·길안내·길찾기 직통
        v807i — 워커 action “매송에서 목감 사거리까지 경로” 를 그대로 이어 받아 즉시 지도를 연다(명령+질문 꼬리 제거) */
@@ -3662,6 +3747,8 @@
        검색어는 교정된 전체 발화(q)에서 뽑는다. */
     var ytSrc = (q && /(유튜브|유투브|youtube)/i.test(q)) ? q : raw;
     if (/(유튜브|유투브|youtube)/i.test(ytSrc) && (isYoutubeCommand(ytSrc) || /app_open|youtube/i.test(it + ' ' + tool))) {
+      /* v814j — “내 말 들려?”·“레키야” 같은 일반 대화는 서버가 유튜브로 보내도 가로채지 않는다(#559·#560) */
+      if (isYtChatCheck(q || '')) return null;
       openView('youtube', { query: ytSrc, raw: ytSrc });
       return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
     }
@@ -3785,7 +3872,7 @@
       return '경로를 찾지 못했어요. 출발지와 도착지를 조금 더 정확히 말씀해 주세요.';
     }
     if (act.kind === 'cctvmap') return '네! 내 주변 CCTV 카메라 설치 위치를 지도에 핀으로 표시했어요. 핀을 누르면 카메라 이름과 거리를 알려 드려요.';
-    if (act.kind === 'cctv') return '네! 내 주변 도로 CCTV 영상을 위 화면에 깔았어요. 카드를 톡 하면 크게 볼 수 있어요.';
+    if (act.kind === 'cctv') return (act.res && act.res.place) ? ('네! ‘' + act.res.place + '’ 주변 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.') : '네! 내 주변 도로 CCTV 영상을 위 화면에 깔았어요. 카드를 톡 하면 크게 볼 수 있어요.';
     if (act.kind === 'fee') return '네! 표준 요금표를 위 화면에 띄웠어요. 톤수와 거리를 말씀하시면 요금을 계산해 드릴게요.';
     if (act.kind === 'youtube') {
       var yres = null;
@@ -4192,6 +4279,23 @@
       finishWithReply(pfReply, { intent: 'photofolder', command: pfCmd }, null);
       return;
     }
+    /* v814j (steering #555) — 경로/거리 직후 “적재 몇 키로야?”·“대체 몇 키로야?” → 화물 적재량이 아니라 직전 경로 거리 질문 */
+    var rdCmd = (typeof matchRouteDistFollowup === 'function') ? matchRouteDistFollowup(text) : null;
+    if (rdCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var rdTxt = rdCmd.km > 0
+        ? ('네! 방금 경로 거리는 ' + rdCmd.o + '에서 ' + (rdCmd.via ? rdCmd.via + ' 경유 ' : '') + rdCmd.d + '까지 약 ' + rdCmd.km + '킬로미터, 약 ' + rdCmd.min + '분이에요. 짐 적재량이 아니라 직전 경로 거리로 알려드렸어요.')
+        : ('직전 경로는 ' + rdCmd.o + '에서 ' + rdCmd.d + '까지예요. 거리를 다시 확인하려면 “경로 다시 보여줘”라고 말씀해 주세요.');
+      try { window.__talkRouteDistFollowup = { text: text, o: rdCmd.o, d: rdCmd.d, km: rdCmd.km, min: rdCmd.min, at: Date.now() }; } catch (eRd0) {}
+      finishWithReply(rdTxt, { intent: 'navi', command: '경로 거리' }, null);
+      return;
+    }
     /* v807 (steering #456) — 견적 질문(예: “5톤견인 평택 아이씨까지 적재5톤 특장차 견인비용”) → 표준 요금표로 금액까지 계산
        v814e ③ — A에서 B까지 패턴이면 “거리(km)만 알려주세요” 단축 응답 금지: 즉시 실거리(OSRM) + 지도 경로 + 톤수/구간/특장/오늘 할증 한 번에 */
     var qeCmd = (typeof matchQuoteEstimateCmd === 'function') ? matchQuoteEstimateCmd(text) : null;
@@ -4211,14 +4315,15 @@
           finishWithReply(txt, { intent: 'quote', command: q }, null);
         }
         try {
-          state.lastQuoteCtx = { ton: q.ton, load: q.load || 0, specialPct: q.specialPct || 0, from: q.from || '', dest: q.dest || '', loaded: !!q.loaded, at: Date.now() };
+          state.lastQuoteCtx = { ton: q.ton, load: q.load || 0, specialPct: q.specialPct || 0, from: q.from || '', dest: q.dest || '', via: q.via || '', loaded: !!q.loaded, at: Date.now() };
           state.lastQuoteCtxAt = Date.now();
         } catch (ec) {}
         if (!q.km && q.dest) {
           /* 지도 경로도 함께 표시 — openView('route') 가 곧바로 runRouteFromText 로 state.routePromise 를 만든다 */
           var qFrom = q.from || '현재 위치';
-          try { openView('route', { cmd: qFrom + '에서 ' + q.dest + '까지', raw: text }); } catch (eQv) {}
-          Promise.resolve().then(function () { return state.routePromise || computeRoute(qFrom, q.dest); }).then(function (rt) {
+          var qVia = q.via || '';
+          try { openView('route', { cmd: qFrom + '에서 ' + (qVia ? qVia + ' 경유 ' : '') + q.dest + '까지', raw: text }); } catch (eQv) {}
+          Promise.resolve().then(function () { return state.routePromise || computeRoute(qFrom, q.dest, qVia); }).then(function (rt) {
             if (rt && rt.ok) { q.km = rt.km; fin(rt); } else fin(null);
           }).catch(function () { fin(null); });
         } else fin(null);
@@ -4801,6 +4906,9 @@
     try {
       var intent = await pIntent;
       if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
+      /* v814j — 서버가 “내 말 들려?”·“레키야”·“안녕” 같은 일반 대화를 유튜브·탭 명령으로 오분류해도
+         일반 AI 대화로 보낸다(#559·#560) */
+      if (intent && intent.ok && isYtChatCheck(text)) intent = { ok: true, intent: 'chat', command: '', corrected: '', confidence: 1, needs_confirm: false };
       var act = null;
       if (intent && intent.ok) {
         if (!intent.needs_confirm) act = applyIntent(intent, intent.corrected || text) || applyLocalOnly(intent.corrected || text);
@@ -4872,7 +4980,7 @@
         var ytOtherCmd = /(cctv|씨씨티브이|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|통화|노래방|카메라|사진|지도|경로|관제)/i.test(text) || !!matchNationwideCmd(text);
         var ytGenre = /(유튜브|유투브|노래|가요|음악|트로트|발라드|팝송|뮤직|영상|반주|MR|메들리|라이브|가수|동요|찬송)/i.test(text);
         var ytPlayish = /(틀어|재생|찾아|들려|들어|노래|영상|뮤직|음악|열어|보여|검색)/.test(ytHintTxt + ' ' + text);
-        if (ytHint && ytGenre && ytPlayish && !ytOtherCmd) {
+        if (ytHint && ytGenre && ytPlayish && !ytOtherCmd && !isYtChatCheck(text)) {
           openView('youtube', { query: '유튜브에서 ' + text, raw: text });
         }
       } catch (eYh) {}
@@ -10646,7 +10754,7 @@
   function multiReplyText(res) {
     if (!res) return '네!';
     var pre = res.over ? (OVER_SIX_NOTICE + '\n' + (res.requested ? res.requested + '개 요청 중 ' : '') + '6개만 먼저 열었어요 — 나머지는 넘겨 보기·칸 교체로 바꿔 보세요.\n') : '';
-    if (res.cctv6) return pre + '네! 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.';
+    if (res.cctv6) return pre + (res.place ? ('네! ‘' + res.place + '’ 주변 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.') : '네! 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.');
     if (res.pair === 'mapCctv') return pre + '네! 지도와 도로 CCTV를 2분할로 열었어요! 위쪽은 실시간 도로 CCTV 영상, 아래쪽은 경로 지도예요.';
     var nm = res.wall ? '유튜브 비디오월' : (res.n + '분할 멀티 모니터');
     return pre + '네! ' + nm + '를 위 모니터에 펼쳤어요. 꾹 눌러 끌면 칸 자리를 바꿀 수 있고, 소리는 🔊 한 칸만 나와요.';
@@ -10682,6 +10790,20 @@
     var pat = (n === 6) ? MM_PRESET[6] : (MM_PRESET[n] || MM_PRESET[4]);
     return openMulti(n, pat.slice(), { over: over, requested: req });
   }
+  /* v814j — “청북IC 근처 CCTV 영상 틀어줘” → 지역/IC명(place) 추출(CCTV 검색·필터 인자로 전달) */
+  function cctvPlaceOf(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    var CCTVR = '(?:cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비|씨씨tv)';
+    var NOT_PLACE = /^(?:내|제|현|여기|이|그|저|우리|지금|바로|집|회사|현위치|내위치|동네|주변|근처|부근|인근|근방|일대|쪽|앞|도로|실시간|온|전국|교통|고속도로|영상|화면|좀|다시|새로|빨리|오늘|아침|저녁|밤|낮|가까운)$/;
+    var TOK = '(?:[가-힣A-Za-z][가-힣A-Za-z0-9]{0,11}(?:\\s?(?:IC|ic|아이씨|나들목|분기점|JC|jc|TG|톨게이트))?)';
+    function norm(w) { return String(w || '').replace(/^(?:레키야|레키|렉키야|렉키)$/, '').replace(/\s+(?=(?:IC|ic|JC|jc|TG)\b)/g, '').replace(/\s*아이씨$/i, 'IC').trim(); }
+    var m = s.match(new RegExp('(?:^|\\s)(' + TOK + ')\\s*(?:근처|주변|인근|부근|근방|일대|쪽|앞|가까운)'));
+    if (m) { var w1 = norm(m[1]); if (w1 && !NOT_PLACE.test(w1)) return w1; }
+    var m2 = s.match(new RegExp('(?:^|\\s)(' + TOK + ')\\s*' + CCTVR, 'i'));
+    if (m2) { var w2 = norm(m2[1]); if (w2 && !NOT_PLACE.test(w2)) return w2; }
+    return '';
+  }
   /* v807h ⑥ — CCTV·시씨티비·씨씨티비 발음 표기까지 직접 매칭 → 실제 도로 CCTV 화면 로드 */
   function matchCctvDirectCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -10692,17 +10814,28 @@
     if (!/(보여|틀어|켜|열어|띄|깔|펼|추가|영상|화면|줘)/.test(t)) return null;
     var m = t.match(/(\d{1,2})\s*(?:개|분할|화면|채널|칸)/);
     var n = m ? Number(m[1]) : 0;
-    return { kind: 'cctv', n: n, over: n > 6, requested: n || 6 };
+    return { kind: 'cctv', n: n, over: n > 6, requested: n || 6, place: cctvPlaceOf(s), raw: s };
   }
   function applyCctvDirectCmd(cmd) {
     if (!cmd) return null;
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
-    openView('cctv', { raw: '' });
-    try { openGenuineCctv(''); } catch (eGcC) {}   /* v809 — 도로 CCTV 말귀 → 정품 4+1 실시간 CCTV */
+    var place = String(cmd.place || '').trim();
+    var prevPlace = String(cctvState.place || '');
+    cctvState.place = place;
+    if (place || prevPlace) {
+      cctvState.doc = null; cctvState.rendered = false;
+      cctvState.loading = false; cctvState.loadingP = null;
+    }
+    try {
+      window.__talkCctvQuery = place ? { place: place, kw: place, at: Date.now(), source: 'voice' } : null;
+      if (place) window.__talkCctvFilter = null;
+    } catch (eCq0) {}
+    openView('cctv', { raw: cmd.raw || '', place: place, kw: place });
+    try { openGenuineCctv(place ? ('place:' + place) : ''); } catch (eGcC) {}   /* v809 — 도로 CCTV 말귀 → 정품 4+1 실시간 CCTV (v814j: 지역 키워드 = 검색칸·중심 좌표) */
     if (cmd.over) { try { showOverSixNotice('cctv', cmd.requested); } catch (e0) {} }
     noteActivity(); updateAuto();
-    return { cctv6: true, n: 6, layout: ['cctv'], label: '도로 CCTV', over: !!cmd.over, requested: cmd.requested || 6 };
+    return { cctv6: true, n: 6, layout: ['cctv'], label: place ? (place + ' 주변 도로 CCTV') : '도로 CCTV', over: !!cmd.over, requested: cmd.requested || 6, place: place };
   }
   function initMulti() {
     if (mmHomeBtn) mmHomeBtn.addEventListener('click', function () { openView('home'); });
@@ -12137,6 +12270,7 @@
     }
     /* 유튜브 탭: 재생 동사 없이 제목만 적어도 바로 검색·재생 */
     if (v === 'youtube') {
+      if (isYtChatCheck(text)) return false;   /* v814j — “내 말 들려?”·“레키야” 등 일반 대화는 유튜브 검색 0 */
       if (isOtherTopicQ(text) && !/(틀어|재생|노래|영상|들려|듣|찾아)/.test(text)) return false;
       if (/(cctv|씨씨티브이|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|카메라|사진|지도|경로|관제|멀티|분할|볼륨|소리|화면|지워|관리자)/i.test(text)) return false;
       if (state.rec) stopRec('cancel');
@@ -16874,6 +17008,22 @@
     openTalkBundle('pub', quad ? 'quad' : '');
     return true;
   }
+  /* v814j — talk.html 에는 정품 rkDistGeo(m25209d)가 없어 4+1 정품 CCTV 검색·지역 좌표 찾기(place)가
+     항상 실패하던 문제 보완: 없을 때만 talk-mode 경로 지오코더(IC 사전 + Nominatim)로 대신한다. */
+  try {
+    if (typeof window.rkDistGeo !== 'function') {
+      window.rkDistGeo = function (q, bias, cb) {
+        var done = false;
+        function fin(v) { if (!done) { done = true; try { cb(v || null); } catch (e0) {} } }
+        try {
+          geocodePlace(fixPlaceNames(String(q || '')), bias || null).then(function (g) {
+            if (g && isFinite(Number(g.lat)) && isFinite(Number(g.lng))) fin({ name: g.name || String(q || ''), lat: Number(g.lat), lng: Number(g.lng) });
+            else fin(null);
+          }).catch(function () { fin(null); });
+        } catch (e1) { fin(null); }
+      };
+    }
+  } catch (eRdg0) {}
   function openGenuineCctv(sub) {
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
@@ -17059,7 +17209,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814i'], js: ['assets/rk-life-v731.js?v=814i'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814j'], js: ['assets/rk-life-v731.js?v=814j'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -17067,11 +17217,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814i', 'assets/rk-cctv-v812.css?v=814i', 'assets/rk-cctv-v813.css?v=814i'],
-      js: ['assets/boot/m73327.js?v=814i', 'assets/boot/m85025.js?v=814i', 'assets/boot/m85914.js?v=814i', 'assets/boot/m85303.js?v=814i',
-        'assets/rk-cctv-v783.js?v=814i', 'assets/rk-cctv-more-v789.js?v=814i', 'assets/rk-cctv-fix-v787.js?v=814i', 'assets/rk-room-v773.js?v=814i',
-        'assets/rk-cctv-v812.js?v=814i', 'assets/rk-cctv-v813.js?v=814i'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814i', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814j', 'assets/rk-cctv-v812.css?v=814j', 'assets/rk-cctv-v813.css?v=814j'],
+      js: ['assets/boot/m73327.js?v=814j', 'assets/boot/m85025.js?v=814j', 'assets/boot/m85914.js?v=814j', 'assets/boot/m85303.js?v=814j',
+        'assets/rk-cctv-v783.js?v=814j', 'assets/rk-cctv-more-v789.js?v=814j', 'assets/rk-cctv-fix-v787.js?v=814j', 'assets/rk-room-v773.js?v=814j',
+        'assets/rk-cctv-v812.js?v=814j', 'assets/rk-cctv-v813.js?v=814j'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814j', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -17264,10 +17414,13 @@
     if (key === 'cctvroom') {
       if (typeof window.rkCctvOpen === 'function') {
         try {
-          window.rkCctvOpen({});
+          var csub = String(sub || '');
+          var copt = {};
+          if (csub.indexOf('place:') === 0) copt.place = csub.slice(6);   /* v814j — “청북IC 근처 CCTV” 검색칸·중심 좌표 */
+          window.rkCctvOpen(copt);
           extPush('cctv-sheet', function () { try { if (typeof window.rkCctvClose === 'function') window.rkCctvClose(); } catch (eCc) {} });
-          if (sub === 'arch') { try { if (typeof window.rkArchTab === 'function') window.rkArchTab(1); } catch (eAr1) {} }
-          if (sub === 'map') { try { if (typeof window.rkCmapOpen === 'function') window.rkCmapOpen(); } catch (eCm1) {} }
+          if (csub === 'arch') { try { if (typeof window.rkArchTab === 'function') window.rkArchTab(1); } catch (eAr1) {} }
+          if (csub === 'map') { try { if (typeof window.rkCmapOpen === 'function') window.rkCmapOpen(); } catch (eCm1) {} }
           try { window.__talkBundleOpened = { key: key, sub: sub || '', via: 'module' }; } catch (e6) {}
           return;
         } catch (e6x) {}
@@ -17326,7 +17479,8 @@
     if (/(유튜브|유투브|youtube)/i.test(s)) return null;
     if (/(견인|구난|요금|견적|비용|얼마|적재|\d+\s*톤)/.test(s)) return null;   /* 견적·요금 계산이 우선 */
     var t = s.replace(/\s+/g, '').replace(/^(?:레키야|레키|렉키야|렉키)[,]?/, '');
-    var hasPlace = /(?:에서|부터)\s*.+?\s*까지/.test(s);
+    var prR = null; try { prR = parseRoute(s); } catch (epr0) {}
+    var hasPlace = !!(prR && prR.to && (prR.from || prR.via)) || /(?:에서|부터)\s*.+?\s*까지/.test(s);
     /* v807i — “경로가 안 보여 화면에” · “경로 화면 보여줘” · “경로 다시 보여줘” → 내장 경로 지도 즉시 */
     if (/(경로|노선|지도)\s*(?:가|이)?\s*(?:안\s*보|안보|안\s*떠|안떠|안\s*나와|안나와|안\s*나오|안나오)/.test(s) && !hasPlace) return { cmd: '경로 지도 열어줘', hasPlace: false, reshow: true };
     if (/(?:경로|노선)\s*(?:화면|지도|창)?\s*(?:를|좀|다시)?\s*(?:보여|열어|띄워|켜|봐)(?:줘|봐|라)?$/.test(s) && !hasPlace) return { cmd: '경로 지도 열어줘', hasPlace: false, reshow: true, show: true };
@@ -17544,7 +17698,7 @@
   /* v814e ③ — 차종·브랜드·특장 토큰 제거(25톤 윙바디 벤츠 양산 → 양산 · 24톤 볼보덤프트럭 화성시청 → 화성시청)
      · 지명 접미사(터미널·입구·사거리·IC·시청·읍·면·동·리·역 등)로 끝나는 토큰은 건드리지 않는다. */
   function stripVehTokens(str) {
-    var VROOT = /(\d+(?:\.\d+)?톤|윙바디|카고크레인|크레인|집게|덤프|탑차|냉동탑|트레일러|추레라|렉카|레카|탱크로리|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고)/;
+    var VROOT = /(\d+(?:\.\d+)?톤|윙바디|카고크레인|크레인|집게|덤프|탑차|냉동탑|트레일러|추레라|렉카|레카|탱크로리|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
     var PLACE = /(터미널|정류|입구|사거리|교차로|IC|ic|휴게소|시청|구청|군청|읍|면|동|리|역|도|시|군|구|로|길|교|산|강|천|호|원)$/;
     return String(str || '').split(/\s+/).filter(function (w) {
       var c = String(w).replace(/[,.!?~()\[\]]/g, '');
@@ -17584,6 +17738,28 @@
     '여주': [37.298229, 127.637141], '동두천': [37.903569, 127.060483], '태백': [37.164092, 128.985772], '삼척': [37.449913, 129.165192],
     '동해': [37.524763, 129.114492], '광양': [34.940424, 127.695951], '나주': [35.017106, 126.713878]
   };
+  /* v814j (steering #555) — 경로/거리 직후 “적재 몇 키로야?”·“대체 몇 키로야?”·“몇 키로야?”는 화물 적재량이 아니라
+     직전 경로 거리 질문으로 이해한다(#554 → #555). 최근 경로 맥락이 없으면 null(일반 AI 로). */
+  function matchRouteDistFollowup(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…]+$/, '');
+    var ask = /^(?:적재|대체|그래서|그럼|방금|아까|경로|거리|총|결국|지금)?(?:가|는|이|를)?(?:몇|얼마나)\s*(?:키로|km|킬로|킬로미터)(?:야|예요|인데|지|냐|에요|입니까|인가요)?$/i.test(t);
+    if (!ask) return null;
+    /* 직전 사용자 발화가 경로 질문이거나 최근 경로(state.route)가 있어야만 */
+    var recentRouteTurn = false;
+    for (var i = state.history.length - 1, n = 0; i >= 0 && n < 4; i--) {
+      var h = state.history[i]; if (!h || h.role !== 'user') continue;
+      n++;
+      if (n === 1) { if (parseRoute(String(h.content || ''))) recentRouteTurn = true; break; }
+    }
+    if (!recentRouteTurn && !(state.route && state.route.o && state.route.d && state.route.km)) return null;
+    var R = (state.route && state.route.o && state.route.d) ? state.route : null;
+    if (R) return { kind: 'routedist', o: R.o.name, d: R.d.name, via: R.via ? R.via.name : '', km: R.km, min: R.min };
+    var cr = routeContextRoute();
+    if (cr) return { kind: 'routedist', o: cr.from, d: cr.to, via: '', km: 0, min: 0 };
+    return null;
+  }
   function matchQuoteEstimateCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
@@ -17597,7 +17773,7 @@
         if (!hasQuoteWord && !/(거리\s*계산|계산\s*해|계산해서|알려줘야지|얼마야|얼마예요|그래서\s*얼마|구해\s*줘)/.test(s)) return null;
         var c = state.lastQuoteCtx;
         if (c && c.ton > 0 && (c.from || c.dest)) {
-          return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: 0, specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', loaded: !!c.loaded, followup: true };
+          return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: 0, specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '', loaded: !!c.loaded, followup: true };
         }
       }
       return null;
@@ -17611,17 +17787,29 @@
     var km = mk ? Number(mk[1]) : 0;
     var specialPct = /(특장|특수용도형|크레인|윙바디|탑차|냉동탑|냉동탑차|덤프|트레일러|추레라|버스|집게|호퍼|탱크|사다리)/.test(s) ? 30 : 0;
     var loaded = /(짐만|짐만차|만차|풀차|짐차|짐\s*(?:이|을)?\s*실|적재물?\s*(?:이|을)?\s*있|적재\s*중|화물\s*(?:이|을)?\s*실|짐\s*싣)/.test(s);
-    var from = '', dest = '';
-    var mf = s.match(/(.+?)\s*(?:에서|부터)\s*(?:경유\s*\S+\s*)?(.+?)\s*까지/);
-    if (mf) {
-      from = cleanQuotePlace(mf[1]);
-      dest = cleanQuotePlace(mf[2]);
-    } else {
-      var md = s.match(/(?:에서|부터)?\s*(.+?)\s*까지/);
-      if (md) dest = cleanQuotePlace(md[1]);
+    var from = '', dest = '', via = '';
+    /* v814j (steering #552) — 경로 파서 우선(“5톤차 견인해서 발안IC 들려서 청북까지” → 발안IC → 청북 · 차종·견인 동사 제거) */
+    try {
+      var prq = parseRoute(s);
+      if (prq && prq.to) {
+        from = cleanQuotePlace(prq.from || '');
+        dest = cleanQuotePlace(prq.to || '');
+        via = cleanQuotePlace(prq.via || '');
+        if (from === '현재 위치') from = '';
+      }
+    } catch (epq) {}
+    if (!dest) {
+      var mf = s.match(/(.+?)\s*(?:에서|부터)\s*(?:경유\s*\S+\s*)?(.+?)\s*까지/);
+      if (mf) {
+        from = cleanQuotePlace(mf[1]);
+        dest = cleanQuotePlace(mf[2]);
+      } else {
+        var md = s.match(/(?:에서|부터)?\s*(.+?)\s*까지/);
+        if (md) dest = cleanQuotePlace(md[1]);
+      }
     }
     if (!from && !dest && !km) return null;
-    return { kind: 'quote_est', ton: ton, load: load, km: km, specialPct: specialPct, from: from, dest: dest, loaded: loaded };
+    return { kind: 'quote_est', ton: ton, load: load, km: km, specialPct: specialPct, from: from, dest: dest, loaded: loaded, via: via };
   }
   /* v814c ③ — 현재 시각(Asia/Seoul) 기준 오늘의 휴일(일요일·법정공휴일) 30% · 야간(20:00~06:00) 30% 자동 안내 */
   var KR_HOLIDAYS = {
@@ -19590,7 +19778,7 @@
     parseAdminCmd: matchAdminCmd, matchAdminCmd: matchAdminCmd, ADMIN_MENU: ADMIN_MENU, ADMIN_PASS: ADMIN_PASS,
     unlockAdmin: unlockAdmin, lockAdmin: lockAdmin, adminTotal: adminTotal,
     matchYtListCmd: matchYtListCmd, applyYtListCmd: applyYtListCmd,
-    matchYoutubePlayCmd: matchYoutubePlayCmd, isYoutubeInViewCmd: isYoutubeInViewCmd,
+    matchYoutubePlayCmd: matchYoutubePlayCmd, isYoutubeInViewCmd: isYoutubeInViewCmd, isYtChatCheck: isYtChatCheck,
     matchChatFontCmd: matchChatFontCmd, applyChatFontCmd: applyChatFontCmd, applyChatScale: applyChatScale,
     chatFontReplyText: chatFontReplyText, clampChatScale: clampChatScale,
     ensureViewExpanded: ensureViewExpanded, holdViewExpanded: holdViewExpanded, VIEW_HOLD_MS: VIEW_HOLD_MS,
@@ -19609,7 +19797,7 @@
     matchShowAllCtxCmd: matchShowAllCtxCmd, rangeSpeakText: rangeSpeakText, rangeHourKo: rangeHourKo,
     quoteSurchargeLine: quoteSurchargeLine, quoteSeoulNow: quoteSeoulNow, icNormKey: icNormKey, IC_FIX: IC_FIX,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
-    matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd,
+    matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd, cctvPlaceOf: cctvPlaceOf, cctvApplyPlaceFilter: cctvApplyPlaceFilter, cctvKwCore: cctvKwCore,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,
     matchNationwideCmd: matchNationwideCmd, openNationwideMap: openNationwideMap, drawNationwideMap: drawNationwideMap,
     matchVolumeCmd: matchVolumeCmd, applyVolumeCmd: applyVolumeCmd, VOL_STEPS: VOL_STEPS, volumeStepDown: volumeStepDown, volumeStepUp: volumeStepUp,
@@ -19668,7 +19856,7 @@
     REG_PENDING_KEY: REG_PENDING_KEY, REG_APPROVED_KEY: REG_APPROVED_KEY,
     TALK_BUNDLES: TALK_BUNDLES, openTalkBundle: openTalkBundle, talkBundleIsLoaded: talkBundleIsLoaded, talkBundleLoadPromise: talkBundleLoadPromise,
     matchMusicPlayVerb: matchMusicPlayVerb,
-    matchQuoteEstimateCmd: matchQuoteEstimateCmd, quoteEstimateReply: quoteEstimateReply, feeAmountFor: feeAmountFor,
+    matchQuoteEstimateCmd: matchQuoteEstimateCmd, quoteEstimateReply: quoteEstimateReply, feeAmountFor: feeAmountFor, matchRouteDistFollowup: matchRouteDistFollowup,
     fixPlaceNames: fixPlaceNames, matchRouteMapCmd: matchRouteMapCmd,
     matchDocSetOpenCmd: matchDocSetOpenCmd, showOverSixNotice: showOverSixNotice, hideOverSixNotice: hideOverSixNotice, OVER_SIX_NOTICE: OVER_SIX_NOTICE,
     /* v807c — 홍보 영상 자동 비율 · 스피커 파장 자동 숨김 볼륨 · 지도 타일 겹침 · 서류 근거 법령 */
