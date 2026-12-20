@@ -5227,3 +5227,39 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 .tr-musicbar#musicBar .tr-mb-gauge[data-vol="mute"] .tr-mb-gfill{ background:linear-gradient(180deg,#cbd5e1,#94a3b8) !important; box-shadow:none !important; }
 .tr-musicbar#musicBar .tr-mb-gauge[data-vol="mute"] .tr-mb-gknob{ border-color:#94a3b8 !important; box-shadow:none !important; }
 @media (max-width:380px){ .tr-musicbar#musicBar .tr-mb-gauge{ height:132px !important; } }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v814e ① 상단 초슬림 반투명 스위처 바 — 열린 창 1·2·3·4
+     · 높이 26px · 반투명 유리(rgba .46) · backdrop-filter none(발열 0) · 가로 스크롤 · 최대 4슬롯 우선
+     · 파란 점 #38bdf8 = 앞·소리 활성 / 녹색 점 #22c55e = 뒤·자동 음소거 대기
+   ══════════════════════════════════════════════════════════════════════════ */
+.rk-tabbar{flex:0 0 auto;display:flex;align-items:center;gap:4px;height:26px;min-height:26px;max-height:26px;padding:0 6px 0 8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;
+  background:rgba(9,34,60,.46);border-bottom:1px solid rgba(125,211,252,.38);-webkit-backdrop-filter:none;backdrop-filter:none}
+.rk-tabbar[hidden]{display:none}
+.rk-tabbar::-webkit-scrollbar{display:none}
+.rk-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 3px 0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#e0f2fe;font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.rk-tab.is-active{background:rgba(56,189,248,.24);border-color:rgba(56,189,248,.92);color:#fff;box-shadow:0 0 0 1px rgba(56,189,248,.35)}
+.rk-tab-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.9)}
+.rk-tab.is-active .rk-tab-dot{background:#38bdf8;box-shadow:0 0 6px rgba(56,189,248,.95)}
+.rk-tab-n{font-size:10px;font-weight:900;opacity:.88}
+.rk-tab-t{display:inline-block;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-tab-x{flex:0 0 auto;width:16px;height:16px;margin-left:1px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#e0f2fe;font-size:11px;font-weight:900;line-height:1;cursor:pointer}
+.rk-tab-x:active{transform:scale(.9)}
+@media (max-width:380px){ .rk-tab-t{max-width:58px} .rk-tabbar{gap:3px;padding:0 5px 0 6px} }
+/* 탭으로 뒤에 숨긴 오버레이(CCTV 4+1 · 노래방) — 닫지 않고 화면에서만 숨김 */
+#cctv-sheet.rk-tab-bg,#rkyo.rk-tab-bg{display:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v814e ② 위치 전송 1터치 카드 (📩 문자 앱 열기 · 📋 위치·링크 복사)
+   ══════════════════════════════════════════════════════════════════════════ */
+.rk-loc-card{display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px;padding:10px 11px;border-radius:14px;border:1px solid #7dd3fc;background:linear-gradient(160deg,#ffffff 0%,#e0f2fe 100%);box-shadow:0 4px 14px rgba(2,132,199,.14);text-align:left}
+.rk-loc-hd{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:900;color:#0c4a6e}
+.rk-loc-hd .rk-loc-pin{font-size:14px;line-height:1}
+.rk-loc-hd .rk-loc-to{margin-left:auto;font-size:11.5px;font-weight:900;color:#0369a1;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.45);border-radius:999px;padding:2px 7px}
+.rk-loc-addr{font-size:12.5px;font-weight:800;color:#0f172a;word-break:keep-all}
+.rk-loc-coord{font-size:11px;font-weight:700;color:#475569}
+.rk-loc-sms{display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border-radius:12px;border:0;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff!important;font-size:13.5px;font-weight:900;letter-spacing:-.2px;text-decoration:none;box-shadow:0 3px 10px rgba(3,105,161,.28);-webkit-tap-highlight-color:transparent}
+.rk-loc-sms:active{transform:scale(.98)}
+.rk-loc-copy{display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 10px;border-radius:11px;border:1px solid rgba(14,116,144,.4);background:rgba(255,255,255,.85);color:#0c4a6e;font-size:12.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rk-loc-copy.is-done{border-color:#22c55e;color:#15803d;background:rgba(34,197,94,.14)}
+.rk-loc-guide{margin:0;font-size:11px;font-weight:700;line-height:1.45;color:#0369a1;word-break:keep-all}

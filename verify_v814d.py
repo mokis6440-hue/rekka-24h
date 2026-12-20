@@ -22,8 +22,8 @@ SHOTS = '/workspace/shots/v814d'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8898
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814d&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814d&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814e&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814e&dev=4984&now=1' % PORT
 
 S01 = SHOTS + '/01_유리자판_큰글씨_띄어쓰기_점제거_412x900.png'
 S02 = SHOTS + '/02_유리자판_123숫자_큰글씨_412x900.png'
@@ -157,16 +157,16 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', sheet = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); sheet = await (await fetch('assets/boot/h/cctv-sheet.html?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814d'"),
-            core: sw.includes("'./talk.html?v=814d'") && sw.includes("'./assets/talk-mode.css?v=814d'") && sw.includes("'./assets/talk-mode.js?v=814d'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814d'") && sw.includes("'./assets/rk-cctv-v813.js?v=814d'")
-              && sw.includes("'./assets/rk-room-v773.js?v=814d'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814d'"),
-            note: sw.indexOf('v814d — ') >= 0,
-            bundle: tm.includes('assets/rk-cctv-v813.css?v=814d') && tm.includes('assets/rk-cctv-v813.js?v=814d') && tm.includes('assets/boot/h/cctv-sheet.html?v=814d'),
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814e'"),
+            core: sw.includes("'./talk.html?v=814e'") && sw.includes("'./assets/talk-mode.css?v=814e'") && sw.includes("'./assets/talk-mode.js?v=814e'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814e'") && sw.includes("'./assets/rk-cctv-v813.js?v=814e'")
+              && sw.includes("'./assets/rk-room-v773.js?v=814e'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814e'"),
+            note: sw.indexOf('v814e — ') >= 0,
+            bundle: tm.includes('assets/rk-cctv-v813.css?v=814e') && tm.includes('assets/rk-cctv-v813.js?v=814e') && tm.includes('assets/boot/h/cctv-sheet.html?v=814e'),
             sheetNav: sheet.includes("rkCctvNavGo('add')") && sheet.includes("rkCctvNavGo('chat')") && sheet.includes('＋화면') && sheet.includes('>채팅<') }; }""")
-        check('v814d-0 버전 태그: talk.html·talk-mode.css/js?v=814d · rk-talk-cam-v803?v=814d · sw CACHE rekka-24h-v814d + CORE + 주석 · cctvroom 번들 v814d · cctv-sheet 하단 ＋화면/채팅 버튼',
-              'talk-mode.js?v=814d' in v0['js'] and 'talk-mode.css?v=814d' in v0['css']
-              and 'rk-talk-cam-v803.js?v=814d' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814d' in v0['camCss']
+        check('v814d-0 버전 태그: talk.html·talk-mode.css/js?v=814e · rk-talk-cam-v803?v=814e · sw CACHE rekka-24h-v814e + CORE + 주석 · cctvroom 번들 v814d · cctv-sheet 하단 ＋화면/채팅 버튼',
+              'talk-mode.js?v=814e' in v0['js'] and 'talk-mode.css?v=814e' in v0['css']
+              and 'rk-talk-cam-v803.js?v=814e' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814e' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and v0['sheetNav'], v0)
 
         # ══════════════════════ ① 유리 자판 글씨 큼직 + 띄어쓰기 + 점 제거 ══════════════════════
