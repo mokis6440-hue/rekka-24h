@@ -435,3 +435,18 @@
 .ct-cam-guide[hidden]{display:none}
 .ct-cam[data-mode="pip"] .ct-cam-guide{display:none}
 
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814b — 2026-12-20: 사진 라벨 하단 줄 잘림 0(본문·주의·각주 밴드 안 보장)
+                    + 사진 카드 우측 잘림 0(말풍선·라벨 카드 flex min-width:0 안전)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.tr-msg.user .tr-bub.tr-bub-photo{ min-width:0; box-sizing:border-box; }
+.tr-bub-photo .tr-photo-media{ width:100%; max-width:100%; min-width:0; align-self:stretch; }
+.tr-bub-photo .tr-cam-labelcard{ width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow:hidden; }
+.tr-cam-labelhd{ flex-wrap:nowrap; min-width:0; }
+.tr-cam-labelhd b{ min-width:0; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tr-cam-labelhd span{ min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; }
+.tr-cam-labeltog{ min-width:0; }
+.tr-cam-labeltog button{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.tr-cam-labelin{ max-width:100%; min-width:0; }
+.tr-bub-photo .tr-photo-note{ min-width:0; box-sizing:border-box; }

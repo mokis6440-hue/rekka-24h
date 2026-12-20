@@ -932,6 +932,8 @@
     rekkiBadge.setAttribute('aria-pressed', palm ? 'true' : 'false');
     /* v804 (steering) — 큰 레키 원(144px) 확장 상태를 머리줄에 알려 상태줄 “레키가 …” 잘림을 막는다(2줄 정리) */
     try { chatPane.classList.toggle('is-palm', !!palm); } catch (ePalm) {}
+    /* v814b ① — 반응(듣는 중·생각 중·말하는 중) 동안 아바타가 원 밖으로 15% 팝아웃 → 완료 시 개집 들어가듯 복귀 */
+    try { chatPane.classList.toggle('is-thinking', !!state.thinking && !state.speaking); } catch (eThink) {}
     /* 입뻥긋 모션 — 레키가 말할 때 speaking · 생각/로딩 중 thinking · 그 외(대기·듣기) idle */
     setRekkiMotion(state.speaking ? 'speaking' : state.thinking ? 'thinking' : 'idle');
     /* v807g ① — 상단 개방형 무대(레키와 일상대화)도 같은 상태로 반응 */
@@ -1269,6 +1271,8 @@
       });
       state.view = name;
       root.setAttribute('data-view', name);
+      /* v814b ⑤ — 투명 모드에서 화면이 바뀌면 새 배경 밝기를 바로 다시 샘플 */
+      try { if (isChatTrans()) bgLumKick(); } catch (eBlv) {}
       /* v813 — 서류 세트를 닫거나 다른 화면·뒤로가기로 나가면 자동 100% 확장 전 높이로 복원 */
       if (prevViewForDoc === 'docset' && name !== 'docset') {
         try { dsAutoRestore(); } catch (eDsAR) {}
@@ -3617,6 +3621,7 @@
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
     try { if (state.photoAnswer) setPhotoAnswer(false); } catch (ePaCh) {}   /* v809 — 새 대화가 시작되면 사진 판독 슬림 모드 해제 */
+    try { if (typeof photoAr !== 'undefined' && photoAr && photoAr.open) closePhotoAr(false); } catch (ePaCh2) {}   /* v814b — 새 대화 시작 시 AR 사진 판독 집중 뷰 닫기 */
     state.started = true;   /* v805 — 첫 화면(fresh 43%) 종료 → 대화 시작 */
     state.lastVia = (opts && opts.via) ? String(opts.via) : 'text';
     state.lastUserText = text;
@@ -5894,6 +5899,7 @@
   /* v808 — 순환 첫인사: 콜센터 문구 폐기 → 4~5초 부드러운 페이드로 4문구 순환 · 대화 시작 시 자동 정지 */
   var GREET_LINES = [
     '레키 여기 있어요! 길 위에서 뭐가 급하세요?',
+    '미래를 보다, 현실을 산다. 편리함을 내 손에.',   /* v814b (steering) — 본 앱 index.html 공식 슬로건 그대로 */
     '무엇이든 물어보세요! 견인·요금·CCTV·일상 대화까지 다 돼요.',
     '사진으로 찍어 보여 줘도 바로 알아봐요.',
     '불편한 점이나 개선사항은 [피드백·개선 문의]로 편하게 남겨 주세요!'
@@ -7773,8 +7779,8 @@
   function renderVol() {
     var p = Math.round(state.vol * 100);
     var eff = state.muted ? 0 : p;
-    if (volFill) volFill.style.height = p + '%';
-    if (volKnob) volKnob.style.bottom = 'calc(' + p + '% - 5px)';
+    if (volFill) volFill.style.height = eff + '%';   /* v814b — 음소거 = 0% 게이지 */
+    if (volKnob) volKnob.style.bottom = 'calc(' + eff + '% - 5px)';
     if (volTrack) volTrack.setAttribute('aria-valuenow', String(eff));
     if (volMute) {
       volMute.textContent = eff === 0 ? '🔇' : (p < 50 ? '🔉' : '🔊');
@@ -7798,6 +7804,18 @@
       volFab.setAttribute('aria-label', state.muted || eff === 0 ? '소리 조절 — 음소거됨' : ('소리 조절 ' + p + '%'));
       volFab.title = '소리 조절 ' + p + '%' + ((state.muted || eff === 0) ? ' (음소거)' : '');
     }
+    /* v814b ④ — 우측 벽 밀착 초슬림 통합 막대 세로 볼륨 게이지: 실제 들리는 볼륨(eff · 음소거=0%) 1:1 */
+    try {
+      var gEl = document.getElementById('musicBarGauge'), gFill = document.getElementById('musicBarFill'), gKnob = document.getElementById('musicBarKnob');
+      if (gFill) gFill.style.height = eff + '%';
+      if (gKnob) gKnob.style.bottom = 'calc(' + eff + '% - 5px)';
+      if (gEl) {
+        gEl.setAttribute('aria-valuenow', String(eff));
+        gEl.setAttribute('aria-valuetext', eff + '%' + (state.muted ? ' 음소거' : ''));
+        gEl.setAttribute('data-vol', eff === 0 ? 'mute' : (eff < 50 ? 'low' : 'high'));
+      }
+      try { window.__talkVolState = { pct: p, eff: eff, vol: state.vol, muted: !!state.muted }; } catch (eVs0) {}
+    } catch (eGauge0) {}
     /* v811b — 우측 슬림 통합 막대 [🔊/🔇] 도 같은 음소거 상태 1:1 동기화 */
     try {
       var mbv = document.getElementById('musicBarVol');
@@ -7981,6 +7999,50 @@
       });
     }
     try { syncVolBar(); } catch (e1) {}
+    try { initMusicGauge(); } catch (eMg0) {}
+  }
+
+  /* ══ v814b ④ — 우측 벽 밀착 초슬림 통합 막대(26~28px) 세로 볼륨 게이지 │ 실제 터치·드래그 0~100% ══
+     · pointerdown/pointermove (touch-action:none) 위아래 끌기 → setVol(0~1) 실시간 · 시안/파랑 불빛 게이지로 채움
+     · 🔊 음소거 탭 → 0% / 다시 탭 → 이전 볼륨 복원 · 음소거 중 드래그하면 즉시 해제하고 그 볼륨으로 */
+  var mbGaugeDrag = { on: false };
+  function mbGaugeFrac(cy) {
+    var g = document.getElementById('musicBarGauge');
+    if (!g) return 0;
+    var r = g.getBoundingClientRect();
+    var f = 1 - (cy - r.top) / Math.max(1, r.height);
+    return Math.max(0, Math.min(1, f));
+  }
+  function initMusicGauge() {
+    var g = document.getElementById('musicBarGauge');
+    if (!g || g.__rkBound) return;
+    g.__rkBound = 1;
+    g.addEventListener('pointerdown', function (e) {
+      try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+      mbGaugeDrag.on = true;
+      try { g.setPointerCapture(e.pointerId); } catch (e1) {}
+      setVol(mbGaugeFrac(e.clientY));
+      try { window.__talkMusicGaugeDrags = (window.__talkMusicGaugeDrags || 0) + 1; } catch (e2) {}
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (!mbGaugeDrag.on) return;
+      try { e.preventDefault(); } catch (e0) {}
+      setVol(mbGaugeFrac(e.clientY));
+    });
+    var end = function (e) {
+      if (!mbGaugeDrag.on) return;
+      mbGaugeDrag.on = false;
+      try { g.releasePointerCapture(e.pointerId); } catch (e0) {}
+      try { window.__talkMusicGaugeEnds = (window.__talkMusicGaugeEnds || 0) + 1; } catch (e1) {}
+    };
+    g.addEventListener('pointerup', end);
+    g.addEventListener('pointercancel', end);
+    g.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setVol(state.vol + 0.05); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setVol(state.vol - 0.05); }
+      else if (e.key === 'Home') { e.preventDefault(); setVol(0); }
+      else if (e.key === 'End') { e.preventDefault(); setVol(1); }
+    });
   }
 
   /* ── ② 좌·우 끝 20% 0.35초 꾹 누르기 ───────────────────────────────── */
@@ -8666,7 +8728,7 @@
        CCTV 1칸 확대(1+5) · 옆 칸(사용법/연관) 열림 · 유리 폴더/관리자 모달 열림.
      · 뒤로가기(popstate)는 한 번에 한 단계씩: 1칸 확대 → 6분할 · 폴더/모달/옆칸 → 닫기 · 뷰 → 톡방 홈(포트폴리오).
      · 톡방 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다 — 가드 엔트리를 다시 쌓는다. */
-  var hal = { path: [], ready: false, reverting: 0, expect: 0, pendingReplace: null };
+  var hal = { path: [], ready: false, reverting: 0, expect: 0, pendingReplace: null, pendingSync: false };
   var halBatch = 0;
   /* v804 — 겹쳐 열린 것의 '열린 순서'를 기억해 뒤로가기가 항상 마지막에 열린 것부터(LIFO 역순) 닫는다.
      v812 — 모든 겹(전체 확장 z · 카드/뷰 v: · CCTV 1칸 f · 아크 a · 유리폴더 g · 카메라 cam · 피드백 fb · 안내 gd · 퀵 qd ·
@@ -8727,6 +8789,15 @@
       ovTouch('gns', gnsOn);
       if (gnsOn) ents.push({ s: 'gns', t: ovT.gns });
     } else { ovTouch('gns', false); }
+    /* v814b — AR 사진 판독 1화면 집중 뷰: 뒤로가기 1번 = 분석 자막만 숨김(pac) → 2번 = 닫고 홈(pa) */
+    var paOpen = !!(typeof photoAr !== 'undefined' && photoAr && photoAr.open);
+    var paCap = paOpen && !!photoAr.capOn;
+    ovTouch('pa', paOpen);
+    if (paOpen) {
+      ents.push({ s: 'pa', t: ovT.pa });
+      if (paCap) { ovTouch('pac', paCap); ents.push({ s: 'pac', t: ovT.pac }); }
+      else { ovTouch('pac', false); }
+    } else { ovTouch('pac', false); }
     ents.sort(function (a, b) { return (a.t - b.t); });   /* 먼저 연 것부터 쌓고, 뒤로가기는 끝에서부터 */
     return ents.map(function (e) { return e.s; });
   }
@@ -8744,6 +8815,8 @@
   /* 지금 화면 상태(halDesired)와 히스토리 깊이(hal.path)를 맞춘다. 화면 변경 함수들이 끝날 때마다 부른다. */
   function syncHistory() {
     if (!hal.ready || hal.reverting > 0 || halBatch > 0) return;
+    /* v814b — history.go(-1) 복귀가 끝나기 전(expect>0)에 새 단계를 push 하면 엔트리가 어긋난다(예: 카메라 닫힘 직후 AR 사진 판독 열림) → 복귀가 끝난 뒤 다시 맞춘다 */
+    if (hal.expect > 0) { hal.pendingSync = true; return; }
     var want = halDesired();
     var cur = hal.path;
     if (halSame(want, cur)) return;
@@ -8784,6 +8857,9 @@
     /* v811 — 바로출동 접수 카드 → 바로출동 풀스크린 순서로 닫힘 */
     if (seg === 'gns') { try { if (GN.sheetOpen) gnCloseSheet(); } catch (eGns) {} return; }
     if (seg === 'gn') { try { closeGoNow(true); } catch (eGn) {} return; }
+    /* v814b — AR 사진 판독: 뒤로가기 1번 = 분석 자막만 쓱 사라지고 원본 사진만 · 2번 = 닫고 홈 복귀 */
+    if (seg === 'pac') { try { photoArHideCap(false); } catch (ePacR) {} return; }
+    if (seg === 'pa') { try { closePhotoAr(true); } catch (ePaR) {} return; }
     /* v813 — 지도 톡 확대 → 뒤로가기 1번에 4+1 CCTV 화면으로 복귀 */
     if (seg === 'mf') { try { if (typeof window.rkCmapFull === 'function') window.rkCmapFull(false); } catch (eMfR) {} try { syncHistory(); } catch (eMfR2) {} return; }
     /* v813b — 레키 노래방 검색 결과·재생 → 노래방 무대(대기)로 1겹 복귀 */
@@ -8816,9 +8892,11 @@
         if (st && st.rkTalk && hal.pendingReplace) { halReplaceState(hal.path.length, hal.pendingReplace.slice()); }
         hal.pendingReplace = null;
         try { window.__talkNavDepth = hal.path.length; window.__talkNavPath = hal.path.slice(); } catch (e0) {}
+        if (hal.expect <= 0 && hal.pendingSync) { hal.pendingSync = false; try { syncHistory(); } catch (ePs0) {} }
         return;
       }
       hal.expect = 0; hal.expectD = null; hal.pendingReplace = null;
+      if (hal.pendingSync) { hal.pendingSync = false; try { syncHistory(); } catch (ePs1) {} }
     }
     if (st && st.rkTalk) {
       var td = st.d | 0;
@@ -9952,11 +10030,13 @@
       try { setMiniMode(false); } catch (e3) {}
       try { gkbSyncInputMode(); } catch (e3a) {}
       try { bubFadePoke(); } catch (e3b) {}
+      try { bgLumStart(); } catch (e3g) {}   /* v814b ⑤ — 배경 밝기(휘도) 연동 글씨색 1.2초 판단 */
     } else {
       try { gkbHide(); } catch (e3c) {}
       try { gkbSetNative(false); } catch (e3d) {}
       try { bubFadeOff(); } catch (e3e) {}
       try { gkbSetInputMode(false); } catch (e3f) {}
+      try { bgLumStop(); } catch (e3h) {}
     }
     try { hudLayout(); } catch (e4) {}
     try { syncDeepClass(); } catch (e5) {}
@@ -10009,7 +10089,7 @@
     { id:'b', lb:'ㅂㅍ', keys:['ㅂ','ㅍ'] }, { id:'s', lb:'ㅅㅎ', keys:['ㅅ','ㅎ'] }, { id:'j', lb:'ㅈㅊ', keys:['ㅈ','ㅊ'] }, { id:'m', lb:'ㅇㅁ', keys:['ㅇ','ㅁ'] }
   ];
   var GKB_CJ_SEQ = { 'ㅣ':'ㅣ','ㅡ':'ㅡ','ㅣㆍ':'ㅏ','ㆍㅣ':'ㅓ','ㅣㆍㆍ':'ㅑ','ㆍㆍㅣ':'ㅕ','ㆍㅡ':'ㅗ','ㅡㆍ':'ㅜ','ㆍㆍㅡ':'ㅛ','ㅡㆍㆍ':'ㅠ','ㅣㆍㅣ':'ㅐ','ㆍㅣㅣ':'ㅔ','ㅣㆍㆍㅣ':'ㅒ','ㆍㆍㅣㅣ':'ㅖ','ㆍㅡㅣ':'ㅚ','ㆍㅡㅣㆍ':'ㅘ','ㆍㅡㅣㆍㅣ':'ㅙ','ㅡㆍㆍㅣ':'ㅝ','ㅡㆍㆍㅣㅣ':'ㅞ','ㅡㆍㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
-  var GKB = { built:0, el:null, keys:null, on:false, layout:'cheonji', layer:'han', native:false, buf:'', syl:null, shift:false, lastGroup:'', lastAt:0, lastCycle:0, selfSet:false, prevVal:'' };
+  var GKB = { built:0, el:null, keys:null, on:false, layout:'cheonji', layer:'han', native:false, buf:'', syl:null, shift:false, lastGroup:'', lastAt:0, lastCycle:0, selfSet:false, prevVal:'', openedAt:0 };
 
   function gkbLoadLayout() { try { return localStorage.getItem(GKB_KEY) === 'dubeol' ? 'dubeol' : 'cheonji'; } catch (e) { return 'cheonji'; } }
   function gkbSaveLayout(v) { try { localStorage.setItem(GKB_KEY, v === 'dubeol' ? 'dubeol' : 'cheonji'); } catch (e) {} }
@@ -10034,6 +10114,25 @@
     try { if (document.activeElement === textInput) textInput.setSelectionRange(v.length, v.length); } catch (e2) {}
     try { window.__talkGkbVal = v; } catch (e3) {}
     try { bubFadePoke(); } catch (e4) {}
+    try { gkbCaretSync(); } catch (e5) {}
+  }
+  /* v814b (steering) — 유리 자판 입력 중 입력칸 끝에 깜빡이는 커서 | (readOnly + blur 로 OS 자판을 막아도 실제 입력 감각 유지) */
+  function gkbCaretSync() {
+    try {
+      var caret = document.getElementById('gkbCaret');
+      if (!caret || !textInput) return;
+      var cs = getComputedStyle(textInput);
+      var cv = caret.__cv || (caret.__cv = document.createElement('canvas').getContext('2d'));
+      cv.font = (cs.fontWeight || '700') + ' ' + (cs.fontSize || '13px') + ' ' + (cs.fontFamily || 'sans-serif');
+      var tw = cv.measureText(String(textInput.value || '')).width;
+      var ir = textInput.getBoundingClientRect(), tr = textInput.parentElement.getBoundingClientRect();
+      var padL = parseFloat(cs.paddingLeft) || 12, padR = parseFloat(cs.paddingRight) || 44;
+      var maxX = Math.max(padL + 2, ir.width - padR - 3);
+      var x = Math.min(maxX, padL + tw + 1);
+      var left = Math.round(ir.left - tr.left + x);
+      caret.style.left = left + 'px';
+      try { window.__talkGkbCaret = { left: left, shown: root.classList.contains('gkb-open'), blink: true, w: 2, h: 18 }; } catch (e0) {}
+    } catch (e1) {}
   }
   function gkbCjPrefix(np) {
     for (var k in GKB_CJ_SEQ) { if (k.indexOf(np) === 0) return true; }
@@ -10230,6 +10329,16 @@
     root.appendChild(el);
     GKB.el = el; GKB.keys = el.querySelector('#gkbKeys');
     el.addEventListener('mousedown', function (e) { try { e.preventDefault(); } catch (e0) {} });
+    /* v814b ② — 반투명 유리 자판 키 탭(pointerdown)마다 기존 채팅 타건음(keyClickSound) 연결
+       · [🔊/🔇] 토글(typeSnd.on) · 야간 22:00~07:00 자동 무음(typeSndLoad) · 🤫/음악 재생 중 무음 100% 동일 */
+    el.addEventListener('pointerdown', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('.tr-gkb-k') || t.closest('.tr-gkb-tab') || t.closest('.tr-gkb-mini')) {
+        try { keyClickSound(); } catch (eSnd0) {}
+        try { window.__talkGkbKeySnd = (window.__talkGkbKeySnd || 0) + 1; } catch (eSnd1) {}
+      }
+    }, true);
     el.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var lbtn = t.closest('[data-gkbl]');
@@ -10243,7 +10352,15 @@
   }
   function gkbSetInputMode(glassOn) {
     if (!textInput) return;
-    try { if (glassOn) textInput.setAttribute('inputmode', 'none'); else textInput.removeAttribute('inputmode'); } catch (e) {}
+    try {
+      if (glassOn) {
+        textInput.setAttribute('inputmode', 'none');
+        textInput.readOnly = true;    /* v814b (steering) — 유리 자판 모드에선 OS(삼성) 기본 자판 이중 오픈 원천 차단 */
+      } else {
+        textInput.removeAttribute('inputmode');
+        textInput.readOnly = false;
+      }
+    } catch (e) {}
   }
   function gkbSyncInputMode() { gkbSetInputMode(!!chatTrans.on && !GKB.native); }
   function ensureGkbBackBtn() {
@@ -10266,14 +10383,21 @@
     if (!isChatTrans() || GKB.native) return false;
     gkbBuild();
     GKB.on = true; GKB.layer = 'han';
+    GKB.openedAt = Date.now();
     gkbRender();
     GKB.el.hidden = false;
     root.classList.add('gkb-open');
-    gkbSetInputMode(true);
+    try { gkbSetInputMode(true); } catch (eIm0) {}
+    /* v814b (steering) — 유리 자판이 열리면 입력칸은 readOnly + 즉시 blur → 삼성 기본 자판 동시 오픈 0 */
+    try { if (textInput) textInput.blur(); } catch (eBl0) {}
     try { root.style.setProperty('--gkb-h', (GKB.el.offsetHeight || 300) + 'px'); } catch (e0) {}
+    try { if (isChatTrans()) bgLumKick(); } catch (eBs) {}
     try { if (textInput) gkbReset(textInput.value); } catch (e1) {}
     try { bubFadePoke(); } catch (e2) {}
-    try { window.__talkGkb = { on: true, layout: GKB.layout, layer: GKB.layer, native: false, h: GKB.el.offsetHeight }; } catch (e3) {}
+    try { gkbCaretSync(); } catch (eCs0) {}
+    try { requestAnimationFrame(function () { try { gkbCaretSync(); } catch (eCs1) {} }); } catch (eCs2) {}
+    setTimeout(function () { try { if (GKB.on) gkbCaretSync(); } catch (eCs3) {} }, 80);
+    try { window.__talkGkb = { on: true, layout: GKB.layout, layer: GKB.layer, native: false, h: GKB.el.offsetHeight, readOnly: !!(textInput && textInput.readOnly), blurred: document.activeElement !== textInput }; } catch (e3) {}
     return true;
   }
   function gkbHide() {
@@ -10290,13 +10414,15 @@
   function gkbSetNative(on) {
     GKB.native = !!on;
     try { root.classList.toggle('gkb-native', !!on); } catch (e0) {}
+    try { window.__talkGkbNative = !!on; if (window.__talkGkb) window.__talkGkb.native = !!on; } catch (e1) {}
     showGkbBack(!!on && !!chatTrans.on);
   }
   function gkbToNative() {
     gkbHide();
     gkbSetNative(true);
-    gkbSetInputMode(false);
-    try { if (textInput) textInput.focus(); } catch (e1) {}
+    /* v814b (steering) — [기본 자판]을 눌렀을 때만 readOnly 해제 + inputmode=text + focus → 삼성 기본 자판 */
+    try { if (textInput) { textInput.readOnly = false; textInput.setAttribute('inputmode', 'text'); } } catch (eNt0) {}
+    try { if (textInput) { setTimeout(function () { try { if (GKB.native) textInput.focus(); } catch (eNt1) {} }, 30); } } catch (e1) {}
     try { window.__talkGkbNativeClicks = (window.__talkGkbNativeClicks || 0) + 1; } catch (e2) {}
   }
   function gkbBackToGlass() {
@@ -10313,8 +10439,24 @@
     if (textInput) {
       textInput.addEventListener('focus', function () {
         try { root.classList.add('gkb-focus'); } catch (e0) {}
-        if (isChatTrans() && !GKB.native) { try { gkbShow(); } catch (e1) {} }
+        if (isChatTrans() && !GKB.native) { try { if (!GKB.on) gkbShow(); else textInput.blur(); } catch (e1) {} }
         else if (isChatTrans() && GKB.native) { showGkbBack(true); }
+      });
+      /* v814b (steering) — 안드로이드 크롬 "투명자판 안 열림" 방어: focus 만 기다리지 않고
+         입력칸 실제 탭(pointerdown·touchstart·touchend·click)에서도 유리 자판을 확실히 연다
+         · 유리 자판 모드에선 입력칸을 readOnly + blur 로 두어 OS(삼성) 기본 자판이 절대 안 올라온다 */
+      var gkbTapOpen = function (e) {
+        try {
+          if (!isChatTrans()) return;
+          if (GKB.native) { showGkbBack(true); return; }
+          if (!GKB.on) gkbShow();
+          try { root.classList.add('gkb-focus'); } catch (e0) {}
+          try { if (textInput && document.activeElement === textInput) textInput.blur(); } catch (eB0) {}
+          try { window.__talkGkbTapOpens = (window.__talkGkbTapOpens || 0) + 1; } catch (e3) {}
+        } catch (e4) {}
+      };
+      ['pointerdown', 'touchstart', 'touchend', 'click'].forEach(function (evn) {
+        try { textInput.addEventListener(evn, gkbTapOpen, true); } catch (e5) {}
       });
       textInput.addEventListener('blur', function () { try { root.classList.remove('gkb-focus'); } catch (e0) {} });
       textInput.addEventListener('input', function () {
@@ -10327,6 +10469,9 @@
     /* 유리 자판 바깥을 톡 — click 단계에서 닫아 다른 버튼([톡으로 말하기] 등)의 첫 톡이 레이아웃 이동에 먹히지 않게 */
     document.addEventListener('click', function (e) {
       if (!GKB.on) return;
+      /* v814b (steering) — 탭한 자리에서 유리 자판이 열리면 같은 손가락의 click 대상이 입력칸 밖(공통 조상)으로 바뀌어
+         방금 연 자판이 곧바로 닫히던 버그 방지(연 직후 500ms 보호) */
+      if (Date.now() - (GKB.openedAt || 0) < 500) return;
       var t = e.target;
       if (t && t.closest && (t.closest('#glassKb') || t.closest('#textInput') || t.closest('#gkbBackBtn'))) return;
       gkbHide();
@@ -10866,7 +11011,8 @@
     } catch (eKs) {}
   }
   if (textInput) {
-    textInput.addEventListener('input', function () { if (textInput.value) keyClickSound(); });
+    /* v814b ② — 유리 자판 탭은 pointerdown 에서 한 번만 타건음(합성 input 이벤트로 두 번 재생 방지) */
+    textInput.addEventListener('input', function () { try { if (GKB && GKB.selfSet) return; } catch (eGs0) {} if (textInput.value) keyClickSound(); });
     textInput.addEventListener('keydown', function (e) { if (e.key && e.key.length === 1) keyClickSound(); });
   }
   function applyViewGuide() {
@@ -16738,6 +16884,401 @@
   try { if (window.ResizeObserver && appPane) new ResizeObserver(function () { try { hudLayout(); } catch (eHro) {} }).observe(appPane); } catch (eHro2) {}
   try { setInterval(function () { if (kbState && root.classList.contains('kb-film')) { try { syncMiniFilm(); } catch (eHti) {} } }, 450); } catch (eHti2) {}
 
+  /* ══════════════════════════════════════════════════════════════════════════════
+     v814b — 2026-12-20 마감 패치
+       ③ AR 안경식 사진 판독 1화면 집중 뷰 (#photoAr)
+          · 판독 중/완료 시 상단 부채꼴·중복 말풍선을 덮고 원본 사진 풀 화면(100% · contain · 잘림 0)
+          · 우측 상단에서 아래로 흐르는 작은 반투명 유리 자막 — 순수 분석 글 + 판독 시각 YYYY.MM.DD HH:MM
+            (주간 06~18시 화이트 / 야간 18~06시 아이스 블루 · transition color .2s ease)
+          · 하단 1줄 [📷 한 장 더 찍기] · [저장] · [공유] · [✕ 닫기]
+          · 저장·공유 = 원본 사진 + 우측 상단 반투명 분석 글 Canvas 합성 1장
+          · 뒤로가기 1번 = 자막만 사라지고 원본 사진만 · 2번 = 닫고 홈 복귀 (history LIFO)
+       ⑤ 반투명 배경 밝기(휘도) 연동 글씨색 — 8×8 샘플 캔버스 + 뷰/시간대 폴백 · 1.2초 간격 · blur 0
+          · 어두운 배경 = 흰 글씨 / 밝은 배경 = 짙은 네이비 글씨 (transition: color .2s ease)
+     ══════════════════════════════════════════════════════════════════════════════ */
+
+  /* ── ⑤ 반투명 배경 밝기(휘도) 연동 글씨색 ───────────────────────────────── */
+  var BG_LUM_MS = 1200;
+  var bgLum = { timer: 0, kick: 0, last: '', lum: 0.5, src: 'init', at: 0, on: false, canvas: null };
+  function bgLumIsNight(d) {
+    var h = (typeof window.__talkFakeHour === 'number') ? window.__talkFakeHour : (d || new Date()).getHours();
+    return h < 6 || h >= 18;
+  }
+  function bgLumCtx8() {
+    if (!bgLum.canvas) { bgLum.canvas = document.createElement('canvas'); bgLum.canvas.width = 8; bgLum.canvas.height = 8; }
+    return bgLum.canvas.getContext('2d', { willReadFrequently: true });
+  }
+  /* 8×8 drawImage → 평균 휘도(0~1) · 교차 출처(taint)/미준비/숨김 → null */
+  function bgLumEl(el) {
+    try {
+      if (!el) return null;
+      var w = el.videoWidth || el.naturalWidth || el.width || 0;
+      var h = el.videoHeight || el.naturalHeight || el.height || 0;
+      if (!w || !h) return null;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return null;
+      var r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 24 || r.bottom <= 0 || r.top >= (window.innerHeight || 0)) return null;
+      var ctx = bgLumCtx8();
+      ctx.drawImage(el, 0, 0, 8, 8);
+      var d = ctx.getImageData(0, 0, 8, 8).data, sum = 0, n = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n++;
+      }
+      return n ? (sum / n) : null;
+    } catch (e) { return null; }
+  }
+  function bgLumViewFallback() {
+    var v = state.view || 'home';
+    /* 밝은 배경: 홈 하늘·흰 카드 / 경로 지도 / 흰 서류 / 네이버 / 일상대화 무대 */
+    if (v === 'home' || v === 'route' || v === 'fee' || v === 'docset' || v === 'docscan' || v === 'naver' || v === 'daily') return 0.82;
+    /* 어두운 배경: 도로 CCTV·유튜브·영상·멀티 모니터·본 앱 */
+    if (v === 'cctv' || v === 'youtube' || v === 'reel' || v === 'multi' || v === 'main') return 0.14;
+    return bgLumIsNight() ? 0.14 : 0.82;
+  }
+  function bgLumSample(forceEl) {
+    try {
+      var lums = [], i, els, el, lv;
+      if (forceEl) {
+        lv = bgLumEl(forceEl);
+        if (lv != null) return { lum: lv, src: 'el' };
+      }
+      /* 홈 하늘·흰 카드·지도·흰 서류·네이버·일상대화 무대는 밝은 배경(뷰 기준) — 카드 안 영상에 흔들리지 않게 고정 */
+      var vvName = state.view || 'home';
+      if (vvName === 'home' || vvName === 'route' || vvName === 'fee' || vvName === 'docset' || vvName === 'docscan' || vvName === 'naver' || vvName === 'daily') {
+        return { lum: bgLumViewFallback(), src: 'view' };
+      }
+      var scope = null;
+      try { scope = (viewEls && viewEls[state.view]) || null; } catch (eVs) {}
+      var rootEl = scope || document.getElementById('appViews') || document.body;
+      els = rootEl.querySelectorAll('video');
+      for (i = 0; i < els.length; i++) {
+        el = els[i];
+        if (el.classList && el.classList.contains('tr-rv')) continue;   /* 레키 아바타 영상 제외 */
+        lv = bgLumEl(el);
+        if (lv != null) lums.push(lv);
+      }
+      if (!lums.length) {
+        els = rootEl.querySelectorAll('img');
+        for (i = 0; i < els.length && i < 12; i++) {
+          el = els[i];
+          if (el.closest && el.closest('.tr-bubbles')) continue;
+          lv = bgLumEl(el);
+          if (lv != null) { lums.push(lv); if (lums.length >= 3) break; }
+        }
+      }
+      if (!lums.length) {
+        els = rootEl.querySelectorAll('canvas');
+        for (i = 0; i < els.length && i < 4; i++) { lv = bgLumEl(els[i]); if (lv != null) { lums.push(lv); break; } }
+      }
+      if (lums.length) {
+        var avg = lums.reduce(function (a, b) { return a + b; }, 0) / lums.length;
+        return { lum: avg, src: 'sample' };
+      }
+      return { lum: bgLumViewFallback(), src: 'view' };
+    } catch (e) { return { lum: bgLumViewFallback(), src: 'fallback' }; }
+  }
+  function bgLumNow(forceEl) {
+    var r = bgLumSample(forceEl);
+    var lum = r.lum;
+    var cur = bgLum.last;
+    var level;
+    if (lum >= 0.56) level = 'light';
+    else if (lum <= 0.44) level = 'dark';
+    else level = cur || (bgLumIsNight() ? 'dark' : 'light');   /* 중간 밝기 — 직전 값 유지(히스테리시스) */
+    bgLum.last = level; bgLum.lum = lum; bgLum.src = r.src; bgLum.at = Date.now();
+    try { root.setAttribute('data-bg-lum', level); } catch (e0) {}
+    try { window.__talkBgLum = { level: level, lum: Math.round(lum * 100) / 100, src: r.src, at: bgLum.at, on: bgLum.on, ms: BG_LUM_MS }; } catch (e1) {}
+    return { level: level, lum: lum, src: r.src };
+  }
+  function bgLumKick() {
+    if (bgLum.kick) { try { clearTimeout(bgLum.kick); } catch (e0) {} }
+    bgLum.kick = setTimeout(function () { bgLum.kick = 0; try { bgLumNow(); } catch (e1) {} }, 260);
+  }
+  function bgLumStart() {
+    bgLum.on = true;
+    try { root.setAttribute('data-bg-lum', bgLum.last || (bgLumIsNight() ? 'dark' : 'light')); } catch (e0) {}
+    try { bgLumNow(); } catch (e1) {}
+    if (bgLum.timer) { try { clearInterval(bgLum.timer); } catch (e2) {} }
+    bgLum.timer = setInterval(function () {
+      try { if (document.hidden) return; bgLumNow(); } catch (e3) {}
+    }, BG_LUM_MS);
+    try { window.__talkBgLumOn = true; } catch (e4) {}
+  }
+  function bgLumStop() {
+    bgLum.on = false;
+    if (bgLum.timer) { try { clearInterval(bgLum.timer); } catch (e0) {} bgLum.timer = 0; }
+    if (bgLum.kick) { try { clearTimeout(bgLum.kick); } catch (e1) {} bgLum.kick = 0; }
+    try { root.removeAttribute('data-bg-lum'); } catch (e2) {}
+    try { window.__talkBgLumOn = false; } catch (e3) {}
+  }
+
+  /* ── ③ AR 안경식 사진 판독 1화면 집중 뷰 ─────────────────────────────────── */
+  var photoAr = { open: false, capOn: false, dataUrl: '', res: null, lines: [], status: 'idle', at: 0, el: null };
+  window.__photoArOpen = false;
+  function paPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function paHourNow() {
+    return (typeof window.__talkFakeHour === 'number') ? window.__talkFakeHour : (new Date()).getHours();
+  }
+  function paIsNight() { var h = paHourNow(); return h >= 18 || h < 6; }
+  function paStamp(d) {
+    d = d || new Date();
+    var h = (typeof window.__talkFakeHour === 'number') ? window.__talkFakeHour : d.getHours();
+    return d.getFullYear() + '.' + paPad2(d.getMonth() + 1) + '.' + paPad2(d.getDate()) + ' ' + paPad2(h) + ':' + paPad2(d.getMinutes());
+  }
+  function paAnalysisLines(res) {
+    var lines = [];
+    try {
+      if (res) {
+        var auto = null;
+        try { if (window.__talkCam && typeof window.__talkCam.camLabelAuto === 'function') auto = window.__talkCam.camLabelAuto(res); } catch (e0) {}
+        if (auto && auto.text) {
+          lines = String(auto.text).split(/\n+/).map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+        }
+      }
+    } catch (e1) {}
+    if (!lines.length && res) {
+      var cand = [res.summary, res.answer, res.notes, res.name, res.docTitle].filter(Boolean);
+      if (cand.length) lines = [String(cand[0]).replace(/\s+/g, ' ').trim()];
+    }
+    return lines.slice(0, 8);
+  }
+  function paSetRootAttr() {
+    try { root.classList.toggle('photo-ar-open', !!photoAr.open); } catch (e0) {}
+    try { window.__photoArOpen = !!photoAr.open; } catch (e1) {}
+  }
+  function paBuild() {
+    if (photoAr.el) return photoAr.el;
+    var el = document.createElement('div');
+    el.id = 'photoAr'; el.className = 'tr-par'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '사진 판독 집중 보기');
+    el.innerHTML = ''
+      + '<div class="tr-par-stage"><img id="photoArImg" class="tr-par-img" alt="판독한 원본 사진" draggable="false"></div>'
+      + '<div class="tr-par-cap" id="photoArCap" data-mode="day" aria-live="polite">'
+      + '<div class="tr-par-cap-hd"><i class="tr-par-dot" aria-hidden="true"></i><b>판독 시각 <span id="photoArTime"></span></b></div>'
+      + '<div class="tr-par-lines" id="photoArLines"></div></div>'
+      + '<div class="tr-par-bot" role="group" aria-label="사진 판독 마무리">'
+      + '<button type="button" class="tr-par-btn tr-par-again" id="photoArAgain" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
+      + '<button type="button" class="tr-par-btn" id="photoArSave" aria-label="사진 판독 이미지 저장">저장</button>'
+      + '<button type="button" class="tr-par-btn" id="photoArShare" aria-label="사진 판독 이미지 공유">공유</button>'
+      + '<button type="button" class="tr-par-btn tr-par-close" id="photoArClose" aria-label="닫고 홈으로">✕ 닫기</button>'
+      + '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#photoArAgain')) { e.preventDefault(); paAgain(); return; }
+      if (t.closest('#photoArSave')) { e.preventDefault(); paSave(); return; }
+      if (t.closest('#photoArShare')) { e.preventDefault(); paShare(); return; }
+      if (t.closest('#photoArClose')) { e.preventDefault(); closePhotoAr(false); return; }
+    });
+    photoAr.el = el;
+    return el;
+  }
+  function paRenderCaption() {
+    var el = photoAr.el; if (!el) return;
+    var cap = el.querySelector('#photoArCap');
+    var timeEl = el.querySelector('#photoArTime');
+    var linesEl = el.querySelector('#photoArLines');
+    if (timeEl) timeEl.textContent = paStamp(photoAr.at ? new Date(photoAr.at) : new Date());
+    if (cap) cap.setAttribute('data-mode', paIsNight() ? 'night' : 'day');
+    if (linesEl) {
+      var src = photoAr.lines.slice();
+      if (photoAr.status === 'reading') src = ['판독 중…'];
+      else if (photoAr.status === 'error') src = ['판독하지 못했어요 · 다시 찍어 주세요'];
+      else if (!src.length) src = ['판독 결과를 정리하고 있어요'];
+      linesEl.innerHTML = src.map(function (t, i) { return '<span class="tr-par-line" style="--i:' + i + '">' + esc(t) + '</span>'; }).join('');
+    }
+    try {
+      window.__photoAr = {
+        open: !!photoAr.open, cap: !!photoAr.capOn, status: photoAr.status,
+        mode: paIsNight() ? 'night' : 'day', time: timeEl ? timeEl.textContent : '',
+        lines: photoAr.lines.slice(), hasImage: !!photoAr.dataUrl, at: photoAr.at
+      };
+    } catch (e0) {}
+  }
+  function openPhotoAr(dataUrl, opts) {
+    opts = opts || {};
+    var el = paBuild();
+    var wasOpen = photoAr.open;
+    photoAr.open = true;
+    photoAr.capOn = true;
+    photoAr.dataUrl = dataUrl || photoAr.dataUrl || '';
+    photoAr.res = opts.res || null;
+    photoAr.status = opts.res ? 'done' : 'reading';
+    photoAr.lines = opts.res ? paAnalysisLines(opts.res) : (opts.lines || []);
+    if (!wasOpen || !photoAr.at) photoAr.at = Date.now();
+    var img = el.querySelector('#photoArImg');
+    if (img) {
+      try { if (photoAr.dataUrl && img.src !== photoAr.dataUrl) img.src = photoAr.dataUrl; } catch (e0) {}
+      img.hidden = !photoAr.dataUrl;
+    }
+    el.hidden = false;
+    var cap = el.querySelector('#photoArCap');
+    if (cap) { cap.hidden = false; try { cap.classList.remove('is-off'); } catch (e1) {} }
+    paRenderCaption();
+    paSetRootAttr();
+    try { syncHistory(); } catch (eH0) {}
+    try { window.__talkPhotoArOpens = (window.__talkPhotoArOpens || 0) + 1; } catch (e2) {}
+    return true;
+  }
+  function updatePhotoAr(res) {
+    if (!photoAr.open) return false;
+    photoAr.res = res || null;
+    photoAr.lines = paAnalysisLines(res);
+    photoAr.status = res ? 'done' : 'error';
+    photoAr.at = Date.now();
+    paRenderCaption();
+    return true;
+  }
+  function failPhotoAr() {
+    if (!photoAr.open) return false;
+    photoAr.status = 'error';
+    paRenderCaption();
+    return true;
+  }
+  function photoArHideCap(silent) {
+    if (!photoAr.open || !photoAr.capOn) return false;
+    photoAr.capOn = false;
+    var el = photoAr.el, cap = el ? el.querySelector('#photoArCap') : null;
+    if (cap) {
+      try { cap.classList.add('is-off'); } catch (e0) {}
+      if (silent) cap.hidden = true;
+      else setTimeout(function () { try { if (!photoAr.capOn) cap.hidden = true; } catch (e1) {} }, 260);
+    }
+    paRenderCaption();
+    return true;
+  }
+  function closePhotoAr(fromBack) {
+    if (!photoAr.open) return false;
+    photoAr.open = false; photoAr.capOn = false; photoAr.status = 'idle'; photoAr.at = 0;
+    var el = photoAr.el;
+    if (el) {
+      el.hidden = true;
+      var img = el.querySelector('#photoArImg'); if (img) { try { img.removeAttribute('src'); } catch (e0) {} }
+      var cap = el.querySelector('#photoArCap'); if (cap) cap.hidden = false;
+    }
+    paSetRootAttr();
+    try { window.__photoAr = null; } catch (e1) {}
+    try { if (state.view !== 'home') openView('home', { raw: '' }); } catch (e2) {}
+    if (!fromBack) { try { syncHistory(); } catch (e3) {} }
+    try { window.__talkPhotoArCloses = (window.__talkPhotoArCloses || 0) + 1; } catch (e4) {}
+    return true;
+  }
+  function paAgain() {
+    try { closePhotoAr(false); } catch (e0) {}
+    try { if (window.__talkCam && typeof window.__talkCam.reshoot === 'function') window.__talkCam.reshoot(); } catch (e1) {}
+    try { window.__photoArAgain = (window.__photoArAgain || 0) + 1; } catch (e2) {}
+    return true;
+  }
+  function paWrapText(ctx, txt, maxW) {
+    var out = [], cur = '';
+    for (var i = 0; i < txt.length; i++) {
+      var ch = txt.charAt(i);
+      if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  /* 원본 사진 + 우측 상단 반투명 분석 글 합성 1장 (Canvas) — 저장·공유 공통 */
+  function paCanvasCompose(cb) {
+    if (!photoAr.dataUrl) { cb && cb(null); return; }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var W = img.naturalWidth || img.width || 1280, H = img.naturalHeight || img.height || 720;
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, W, H);
+        var lines = photoAr.lines.slice();
+        if (photoAr.status === 'reading') lines = ['판독 중…'];
+        else if (photoAr.status === 'error') lines = ['판독하지 못했어요 · 다시 찍어 주세요'];
+        var night = paIsNight();
+        var capW = Math.round(W * 0.46), padX = Math.round(W * 0.026), padY = Math.round(W * 0.022);
+        var fT = Math.max(13, Math.round(W * 0.019)), fL = Math.max(15, Math.round(W * 0.024));
+        var lineH = Math.round(fL * 1.38), headH = Math.round(fT * 1.72);
+        var maxTx = capW - padX * 2;
+        var fntT = '900 ' + fT + 'px Pretendard, "Noto Sans KR", sans-serif';
+        var fntL = '800 ' + fL + 'px Pretendard, "Noto Sans KR", sans-serif';
+        var tStamp = '판독 시각 ' + paStamp(photoAr.at ? new Date(photoAr.at) : new Date());
+        ctx.font = fntT;
+        var tl = paWrapText(ctx, tStamp, maxTx);
+        var wrapped = [];
+        lines.slice(0, 8).forEach(function (ln) {
+          ctx.font = fntL;
+          paWrapText(ctx, ln, maxTx).forEach(function (x) { wrapped.push(x); });
+        });
+        /* 합성 글은 최대 14줄 · 캔버스 높이 안에 들어오게 제한 */
+        var maxLines = Math.max(2, Math.floor((H * 0.62 - padY * 2 - fT * 2 - fL) / lineH));
+        if (wrapped.length > maxLines) wrapped = wrapped.slice(0, maxLines);
+        var capH = padY + tl.length * headH + Math.round(fL * 0.45) + wrapped.length * lineH + padY;
+        var x = W - capW - Math.round(W * 0.022), y = Math.round(H * 0.026);
+        var rad = Math.round(W * 0.014);
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, capW, capH, rad); else ctx.rect(x, y, capW, capH);
+        ctx.fillStyle = 'rgba(6,18,36,.58)'; ctx.fill();
+        ctx.lineWidth = Math.max(1, Math.round(W * 0.0012)); ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.stroke();
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = night ? '#bfe6ff' : '#ffffff';
+        ctx.font = fntT;
+        var yy = y + padY + fT;
+        tl.forEach(function (t) { ctx.fillText(t, x + padX, yy); yy += headH; });
+        yy += Math.round(fL * 0.35);
+        ctx.font = fntL;
+        ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = Math.max(2, Math.round(W * 0.003));
+        wrapped.forEach(function (t) { ctx.fillText(t, x + padX, yy); yy += lineH; });
+        ctx.restore();
+        var url = cv.toDataURL('image/jpeg', 0.92);
+        cb && cb({ url: url, w: W, h: H, night: night, lines: lines.slice(), time: tStamp, capW: capW, capH: capH, x: x, y: y });
+      } catch (e) { cb && cb(null); }
+    };
+    img.onerror = function () { cb && cb(null); };
+    img.src = photoAr.dataUrl;
+  }
+  function paFileName() {
+    var d = new Date(), p = paPad2;
+    return '렉카연대_사진판독_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.jpg';
+  }
+  function paDownload(out, kind) {
+    var name = paFileName();
+    var a = document.createElement('a'); a.href = out.url; a.download = name; a.rel = 'noopener';
+    a.style.display = 'none'; document.body.appendChild(a); a.click();
+    setTimeout(function () { try { a.parentNode && a.parentNode.removeChild(a); } catch (e0) {} }, 600);
+    var rec = { kind: kind || 'save', name: name, w: out.w, h: out.h, len: out.url.length, time: out.time, lines: out.lines, night: out.night, capW: out.capW, capH: out.capH, x: out.x, y: out.y };
+    try { window.__photoArLast = rec; } catch (e1) {}
+    try { window.__talkPhotoArSave = rec; } catch (e2) {}
+    return rec;
+  }
+  function paSave() {
+    paCanvasCompose(function (out) { if (out) paDownload(out, 'save'); });
+    return true;
+  }
+  function paShare() {
+    paCanvasCompose(function (out) {
+      if (!out) return;
+      var name = paFileName();
+      try {
+        if (navigator.canShare && navigator.share) {
+          (async function () {
+            try {
+              var blob = await (await fetch(out.url)).blob();
+              var file = new File([blob], name, { type: 'image/jpeg' });
+              if (!navigator.canShare({ files: [file] })) throw new Error('nofile');
+              await navigator.share({ files: [file], title: '렉카연대 24시 사진 판독', text: out.time });
+              try { window.__photoArLast = { kind: 'share-ok', name: name, w: out.w, h: out.h, time: out.time, lines: out.lines }; } catch (e1) {}
+            } catch (e) {
+              if (e && e.name === 'AbortError') { try { window.__photoArLast = { kind: 'share-cancel', name: name }; } catch (e2) {} return; }
+              paDownload(out, 'share-fallback');   /* 공유 미지원 → 저장 폴백 */
+            }
+          })();
+          return;
+        }
+      } catch (e0) {}
+      paDownload(out, 'share-fallback');
+    });
+    return true;
+  }
+
   /* 검증용(읽기 전용 성격의 디버그 핸들) */
   window.__talk = {
     state: state, openView: openView, handleUserText: handleUserText,
@@ -16923,7 +17464,14 @@
     charState: function () { return window.__talkChar || null; }, attachBubbleEq: attachBubbleEq, refreshEqBars: refreshEqBars,
     /* v813b — HUD 반투명 반사 글씨 자막 · kb-open 1줄 미니 필름 바 */
     hudLayout: hudLayout, hudShow: hudShow, hudInput: hudInput, hudAnswer: hudAnswer, hudAnswerDone: hudAnswerDone, hudHide: hudHide, HUD_FADE_MS: HUD_FADE_MS,
-    syncMiniFilm: syncMiniFilm, syncKbFilm: syncKbFilm, filmCloseView: filmCloseView
+    syncMiniFilm: syncMiniFilm, syncKbFilm: syncKbFilm, filmCloseView: filmCloseView,
+    /* v814b — AR 사진 판독 집중 뷰 · 배경 밝기 연동 글씨색 · 세로 볼륨 게이지 */
+    openPhotoAr: openPhotoAr, updatePhotoAr: updatePhotoAr, failPhotoAr: failPhotoAr, closePhotoAr: closePhotoAr,
+    refreshPhotoAr: paRenderCaption, photoArHideCap: photoArHideCap, photoArSave: paSave, photoArShare: paShare, photoArAgain: paAgain,
+    photoArCompose: paCanvasCompose, photoArState: function () { return { open: !!photoAr.open, cap: !!photoAr.capOn, status: photoAr.status, lines: photoAr.lines.slice(), at: photoAr.at, night: paIsNight() }; },
+    bgLumNow: bgLumNow, bgLumSample: bgLumSample, bgLumEl: bgLumEl, bgLumStart: bgLumStart, bgLumStop: bgLumStop, BG_LUM_MS: BG_LUM_MS,
+    bgLumState: function () { return { level: bgLum.last, lum: Math.round(bgLum.lum * 100) / 100, src: bgLum.src, on: bgLum.on, ms: BG_LUM_MS, timer: !!bgLum.timer }; },
+    initMusicGauge: initMusicGauge, gkbRefresh: function () { try { gkbCaretSync(); } catch (e0) {} return true; }, gkbCaretSync: gkbCaretSync
   };
 
   init();

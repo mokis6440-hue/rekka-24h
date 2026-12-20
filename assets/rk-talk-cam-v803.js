@@ -862,33 +862,51 @@
           var fs = Math.max(15, Math.round(W * 0.031));
           var fs2 = Math.max(11, Math.round(W * 0.021));
           var pad = Math.round(W * 0.028);
+          var padB = Math.max(8, Math.round(pad * 0.55));
           var maxW = W - pad * 2 - 4;
           ctx.font = '800 ' + fs + 'px Pretendard, "Noto Sans KR", sans-serif';
           var lines = camLabelWrap(ctx, text, maxW);
-          if (lines.length > 3) lines = lines.slice(0, 3);
-          info.lines = lines;
           var lineH = Math.round(fs * 1.32);
-          var warnH = med ? Math.round(fs2 * 1.5) + 6 : 0;
-          var footH = Math.round(fs2 * 1.45);
-          var bandH = Math.min(Math.round(H * 0.48), pad + lines.length * lineH + warnH + footH + Math.round(pad * 0.5));
-          var g = ctx.createLinearGradient(0, H - bandH, 0, H);
+          var footY = H - padB;                              /* 각주 베이스라인 — 밴드 맨 아래 안쪽 */
+          var footTop = footY - fs2;
+          var warnH = med ? Math.round(fs2 * 1.75) : 0;
+          var maxBand = Math.round(H * 0.58);
+          /* v814b — 하단 줄 잘림 0: 본문·주의·각주가 모두 밴드 안에 들어오게 줄 수를 먼저 맞춘다 */
+          var bottomLimit = footTop - Math.round(fs * 0.42) - warnH;   /* 마지막 본문 줄의 하한 */
+          var maxLines = Math.max(1, Math.floor((bottomLimit - (H - maxBand) - pad - fs) / lineH) + 1);
+          if (lines.length > maxLines) {
+            lines = lines.slice(0, maxLines);
+            if (lines.length) {
+              var lastL = lines[lines.length - 1];
+              while (lastL.length > 1 && ctx.measureText(lastL + '…').width > maxW) lastL = lastL.slice(0, -1);
+              lines[lines.length - 1] = lastL + '…';
+            }
+          }
+          if (!lines.length) lines = [''];
+          info.lines = lines;
+          var lastBase = bottomLimit;
+          var firstBase = lastBase - (lines.length - 1) * lineH;
+          var bandTop = Math.max(0, firstBase - fs - pad);
+          var bandH = H - bandTop;
+          var g = ctx.createLinearGradient(0, bandTop, 0, H);
           g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(0.45, 'rgba(0,0,0,.84)'); g.addColorStop(1, 'rgba(0,0,0,.91)');
-          ctx.fillStyle = g; ctx.fillRect(0, H - bandH, W, bandH);
+          ctx.fillStyle = g; ctx.fillRect(0, bandTop, W, bandH);
           ctx.textBaseline = 'alphabetic';
           ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 4;
           ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + fs + 'px Pretendard, "Noto Sans KR", sans-serif';
-          var y = H - bandH + pad + fs;
-          for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], pad, y + i * lineH);
-          y += lines.length * lineH;
+          for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], pad, firstBase + i * lineH);
+          info.lastLineBottom = lastBase;
           if (med) {
+            var warnBase = footTop - Math.round(fs2 * 0.45);
             ctx.fillStyle = '#fde68a'; ctx.font = '900 ' + fs2 + 'px Pretendard, "Noto Sans KR", sans-serif';
-            ctx.fillText('⚠ ' + CAM_LABEL_MED, pad, y + 4);
-            y += warnH;
+            ctx.fillText('⚠ ' + CAM_LABEL_MED, pad, warnBase);
+            info.warnBase = warnBase;
           }
           ctx.shadowBlur = 0;
-          ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = '700 ' + fs2 + 'px Pretendard, "Noto Sans KR", sans-serif';
-          ctx.fillText(CAM_LABEL_FOOT, pad, H - Math.round(pad * 0.62));
-          info.bandH = bandH; info.bandTop = H - bandH;
+          ctx.fillStyle = 'rgba(255,255,255,.86)'; ctx.font = '700 ' + fs2 + 'px Pretendard, "Noto Sans KR", sans-serif';
+          ctx.fillText(CAM_LABEL_FOOT, pad, footY);
+          info.bandH = bandH; info.bandTop = bandTop; info.footY = footY; info.fs = fs; info.fs2 = fs2;
+          info.allInside = (bandTop >= 0) && (bandH <= maxBand + 1) && (footY <= H - 2) && (lastBase < footY - fs2 * 0.6);
         }
         try { window.__talkCamLabelInfo = info; } catch (e0) {}
         if (cb) cb(cv);
@@ -1105,6 +1123,8 @@
     var seq = ++S.analyzeSeq;
     S.analyzing = true;
     S.keepPipShot = !!keepCam;
+    /* v814b — AR 안경식 사진 판독 1화면 집중 뷰: 찍은 원본 사진 풀 화면 + 우측 상단 반투명 분석 자막 */
+    try { if (typeof t.openPhotoAr === 'function') t.openPhotoAr(dataURL); else if (window.__talk && window.__talk.openPhotoAr) window.__talk.openPhotoAr(dataURL); } catch (ePa0) {}
     try { if (t.state) { t.state.thinking = true; t.state.busy = true; } } catch (e) {}
     /* v807b 1안 — 채팅창 파란 사진 말풍선 위에서 레이더 스캔 HUD → 라벨 전환 */
     var row = null;
@@ -1122,8 +1142,9 @@
       /* v806 — 번호판 찍기([📷 번호판 찍기]) 등 외부 결과 훅 */
       try { if (window.__talkCamOnResult) window.__talkCamOnResult(res); } catch (eOr) {}
       var reply = res ? formatVision(res) : '';
-      if (!reply) { finishAi(t, REPLY_FAIL, false); try { removePhotoHud(row); } catch (eRh0) {} return; }
+      if (!reply) { try { if (t.failPhotoAr) t.failPhotoAr(); } catch (ePaF0) {} finishAi(t, REPLY_FAIL, false); try { removePhotoHud(row); } catch (eRh0) {} return; }
       finishAi(t, reply, true);
+      try { if (typeof t.updatePhotoAr === 'function') t.updatePhotoAr(res); else if (window.__talk && window.__talk.updatePhotoAr) window.__talk.updatePhotoAr(res); } catch (ePa1) {}   /* v814b — AR 자막에 순수 분석 글 표시 */
       /* v807 — 차량번호별 촬영 요약 폴더(rk_photo_folders) + 결과 말풍선 [📷 한 장 더 찍기] */
       try {
         var pfOut = (res && window.__talk && typeof window.__talk.recordPhotoFolder === 'function') ? window.__talk.recordPhotoFolder(res) : null;
@@ -1137,6 +1158,7 @@
       S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       try { removePhotoHud(row); } catch (eRh1) {}
+      try { if (t.failPhotoAr) t.failPhotoAr(); } catch (ePaF1) {}   /* v814b — AR 자막 실패 안내 */
       finishAi(t, REPLY_FAIL, false);
     });
   }

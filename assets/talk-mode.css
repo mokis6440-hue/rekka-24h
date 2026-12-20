@@ -4760,3 +4760,249 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 .tr-root.gkb-open .tr-bubbles:not(:has(.tr-msg:not([data-greet="1"]))) .tr-msg[data-greet="1"]{
   display:none !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814b — 2026-12-20 감성·실용 마감 패치
+     ① 레키 아바타 반응 시 원 밖 15% 팝아웃(translateY(-3px) scale(1.16) · 시안 링 글로우)
+        → 완료 시 개집 들어가듯 탄성 복귀(cubic-bezier(0.34, 1.56, 0.64, 1)) · 이퀄라이저 파장은 그대로
+     ② 반투명 유리 자판 타자음(pointerdown → keyClickSound · [🔊/🔇]·야간 22~07 동일)
+     ③ AR 안경식 사진 판독 1화면 집중 뷰(#photoAr) — 원본 풀 화면(contain · 잘림 0) +
+        우측 상단 반투명 유리 자막(주간 화이트 / 야간 18~06 아이스 블루 · color .2s ease) +
+        하단 [📷 한 장 더 찍기][저장][공유][✕ 닫기] · 저장/공유 = Canvas 합성 1장
+     ④ 레키 60초 영상 풀 화면 cover(center 52%) + 우측 벽 밀착 초슬림 통합 막대(27px) 세로 볼륨 게이지 │
+        (터치·드래그 0~100% · 시안/파랑 불빛 게이지 · 음소거 0% / 복원)
+     ⑤ 반투명 배경 밝기 연동 글씨색(data-bg-lum · 8×8 샘플 · 1.2초 간격 · 0.1ms · 발열 0)
+        + 유리 자판 아래 부채꼴 카드 가독성 보강(자판 뒤 은은한 유리 판 · 부채꼴 가라앉힘)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 레키 아바타 반응 팝아웃 → 개집 들어가듯 복귀 ── */
+.tr-rekki{
+  transform: translateY(0) scale(1);
+  transform-origin: 50% 50%;
+  transition: transform .46s cubic-bezier(0.34, 1.56, 0.64, 1), width .34s cubic-bezier(.22,.9,.24,1.06), height .34s cubic-bezier(.22,.9,.24,1.06), box-shadow .3s ease, overflow 0s;
+  z-index: 5;
+  will-change: transform;
+}
+.tr-chat.is-rec .tr-rekki,
+.tr-chat.is-speaking .tr-rekki,
+.tr-chat.is-thinking .tr-rekki,
+.tr-rekki[data-state="listen"],
+.tr-rekki[data-state="think"],
+.tr-rekki[data-state="speak"]{
+  overflow: visible !important;
+  transform: translateY(-3px) scale(1.16);
+  box-shadow: 0 0 0 2px rgba(125,211,252,.95), 0 0 14px 4px rgba(56,189,248,.62), 0 0 28px 8px rgba(56,189,248,.26), 0 8px 18px rgba(14,165,233,.36) !important;
+  z-index: 8 !important;
+  animation: none !important;
+}
+.tr-chat.is-rec, .tr-chat.is-speaking, .tr-chat.is-thinking{ overflow: visible !important; }
+@media (prefers-reduced-motion: reduce){
+  .tr-rekki{ transition: none !important; }
+  .tr-rekki{ transform: none !important; }
+}
+
+/* ── ④ 레키 60초 영상 풀 화면(cover · center 52%) ── */
+.tr-root[data-view="reel"] .tr-reel-wrap{ background:#02060e !important; }
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-video,
+.tr-root[data-view="reel"] .tr-reel-wrap .tr-reel-video,
+.tr-view-reel .tr-reel-video{
+  position:absolute !important; inset:0 !important;
+  width:100% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  aspect-ratio:auto !important; margin:0 !important;
+  object-fit:cover !important; object-position:center 52% !important;
+  background:#02060e !important;
+}
+
+/* ── ④ 우측 벽 밀착 초슬림 통합 막대(27px) + 세로 볼륨 게이지 │ (끌어 0~100%) ── */
+.tr-musicbar{ right:0 !important; width:27px !important; padding:4px 0 5px !important; gap:2px !important; border-radius:14px 0 0 14px !important; }
+.tr-musicbar .tr-mb-vol{ width:24px; height:24px; font-size:13px; }
+.tr-mb-gauge{
+  position:relative; flex:0 0 auto; width:16px; height:64px; margin:2px 0 3px; border-radius:999px;
+  background:rgba(8,20,36,.36); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+  touch-action:none; -webkit-user-select:none; user-select:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.tr-mb-gauge::before{ content:""; position:absolute; left:50%; top:0; bottom:0; width:5px; margin-left:-2.5px; border-radius:999px; background:rgba(255,255,255,.18); }
+.tr-mb-gfill{
+  position:absolute; left:50%; bottom:0; width:5px; margin-left:-2.5px; height:100%; max-height:100%;
+  border-radius:999px; background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 55%,#2563eb 100%);
+  box-shadow:0 0 6px rgba(56,189,248,.95), 0 0 12px rgba(56,189,248,.55); transition:height .08s linear; pointer-events:none;
+}
+.tr-mb-gknob{
+  position:absolute; left:50%; bottom:calc(100% - 5px); width:9px; height:9px; margin-left:-4.5px; border-radius:50%;
+  background:#fff; border:1.5px solid #38bdf8; box-shadow:0 0 6px rgba(56,189,248,.95); pointer-events:none;
+}
+.tr-mb-gauge[data-vol="mute"] .tr-mb-gfill{ background:linear-gradient(180deg,#cbd5e1,#94a3b8); box-shadow:none; }
+.tr-mb-gauge[data-vol="mute"] .tr-mb-gknob{ border-color:#94a3b8; box-shadow:none; }
+.tr-root[data-view="reel"] .tr-mb-gauge{ height:132px; }
+.tr-root[data-view="reel"] .tr-mb-note{ display:none !important; }
+.tr-root[data-view="reel"] .tr-musicbar{ background:rgba(6,16,32,.42); border-color:rgba(255,255,255,.2); box-shadow:-2px 6px 14px rgba(2,10,22,.3); }
+
+/* ── ③ AR 안경식 사진 판독 1화면 집중 뷰 ── */
+.tr-par{ position:fixed; inset:0; z-index:92; background:#02060e; font-family:inherit; overflow:hidden; }
+.tr-par[hidden]{ display:none !important; }
+.tr-par-stage{ position:absolute; inset:0; background:#02060e; overflow:hidden; }
+.tr-par-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain !important; object-position:center center !important; display:block; background:#02060e; }
+.tr-par-cap{
+  position:absolute; top:calc(env(safe-area-inset-top,0px) + 12px); right:10px;
+  width:min(46%, 200px); max-height:54vh; overflow:hidden;
+  display:flex; flex-direction:column; gap:4px;
+  padding:8px 10px 9px; border-radius:12px;
+  background:rgba(6,18,36,.56); border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 22px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  color:#ffffff; transition:color .2s ease, opacity .24s ease, transform .24s ease;
+  animation:trParCapFlow .42s cubic-bezier(.22,.9,.24,1.06) both;
+}
+@keyframes trParCapFlow{ from{ opacity:0; transform:translateY(-16px); } to{ opacity:1; transform:translateY(0); } }
+.tr-par-cap[data-mode="night"]{ color:#bfe6ff; }   /* 야간 18~06 아이스 블루 */
+.tr-par-cap.is-off{ opacity:0; transform:translateY(-10px); pointer-events:none; }
+.tr-par-cap-hd{ display:flex; align-items:center; gap:5px; min-width:0; }
+.tr-par-cap-hd b{ font-size:9.5px; font-weight:900; letter-spacing:-.2px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:inherit; }
+.tr-par-cap-hd span{ font-variant-numeric:tabular-nums; font-weight:800; }
+.tr-par-dot{ flex:0 0 auto; width:5px; height:5px; border-radius:50%; background:#7dd3fc; box-shadow:0 0 5px rgba(125,211,252,.95); animation:trParDot 1.4s ease-in-out infinite; }
+@keyframes trParDot{ 0%,100%{ opacity:1 } 50%{ opacity:.3 } }
+.tr-par-lines{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.tr-par-line{
+  display:block; font-size:11px; font-weight:800; line-height:1.34; letter-spacing:-.15px;
+  color:inherit; text-shadow:0 1px 2px rgba(0,0,0,.65); word-break:keep-all; overflow-wrap:anywhere;
+  opacity:0; transform:translateY(-6px);
+  animation:trParLineIn .32s ease forwards; animation-delay:calc(var(--i,0) * .07s + .06s);
+}
+@keyframes trParLineIn{ to{ opacity:1; transform:translateY(0); } }
+.tr-par-cap[data-mode="night"] .tr-par-line{ text-shadow:0 1px 2px rgba(0,10,26,.7); }
+.tr-par-bot{
+  position:absolute; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+  display:flex; align-items:center; gap:6px; padding:6px; border-radius:18px;
+  background:rgba(6,16,32,.62); border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 10px 24px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+.tr-par-btn{
+  flex:1 1 0; min-width:0; height:42px; padding:0 4px; border-radius:12px;
+  border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.10); color:#f8fcff;
+  font-family:inherit; font-size:11.5px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, background .15s ease; cursor:pointer;
+}
+.tr-par-btn.tr-par-again{ flex:1.65 1 0; border-color:rgba(125,211,252,.6); background:rgba(56,189,248,.26); }
+.tr-par-btn.tr-par-close{ color:#ffe4e6; border-color:rgba(252,165,165,.5); background:rgba(127,29,29,.36); }
+.tr-par-btn:active{ transform:scale(.96); background:rgba(255,255,255,.2); }
+@media (max-width:380px){
+  .tr-par-cap{ right:8px; width:min(48%, 176px); padding:7px 8px 8px; }
+  .tr-par-line{ font-size:10px; }
+  .tr-par-bot{ left:6px; right:6px; gap:4px; padding:5px; }
+  .tr-par-btn{ height:40px; font-size:10px; letter-spacing:-.4px; padding:0 2px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .tr-par-cap, .tr-par-dot{ animation:none !important; }
+  .tr-par-line{ animation:none !important; opacity:1 !important; transform:none !important; }
+}
+
+/* ── ⑤ 반투명 배경 밝기 연동 글씨색 (data-bg-lum · transition color .2s ease) ── */
+.tr-root[data-chat-trans="1"] .tr-gz,
+.tr-root[data-chat-trans="1"] .tr-transbtn.is-on,
+.tr-root[data-chat-trans="1"] .tr-inputbar .tr-bar-top .tr-text,
+.tr-root[data-chat-trans="1"] .tr-typeph,
+.tr-root[data-chat-trans="1"] .tr-typetag,
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-ibtn,
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-ibtn-lb,
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-contbtn #contLabel,
+.tr-root[data-chat-trans="1"] .tr-msg.user .tr-bub,
+.tr-root[data-chat-trans="1"] .tr-msg.ai .tr-bub,
+.tr-root[data-chat-trans="1"] .tr-msg.sys .tr-bub,
+.tr-root[data-chat-trans="1"] .tr-qchip,
+.tr-root[data-chat-trans="1"] .tr-zerobar,
+.tr-root[data-chat-trans="1"] .tr-vfb,
+.tr-root[data-chat-trans="1"] .tr-liveprev,
+.tr-root[data-chat-trans="1"] .tr-attach,
+.tr-root[data-chat-trans="1"] .tr-typewrap .tr-keysnd,
+.tr-root[data-chat-trans="1"] .tr-gkb-k,
+.tr-root[data-chat-trans="1"] .tr-gkb-tab,
+.tr-root[data-chat-trans="1"] .tr-gkb-mini,
+.tr-root[data-chat-trans="1"] .tr-gkb{
+  transition: color .2s ease, text-shadow .2s ease, background .2s ease, border-color .2s ease;
+}
+/* 밝은 배경(주간 하늘·눈길·흰 카드) → 짙은 네이비 글씨 */
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gz,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gz.is-on,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-transbtn.is-on,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-inputbar .tr-bar-top .tr-text,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-typeph,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-typetag,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-bar-btns .tr-ibtn,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-bar-btns .tr-ibtn-lb,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-bar-btns .tr-contbtn #contLabel,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-msg.user .tr-bub,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-msg.ai .tr-bub,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-msg.sys .tr-bub,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-qchip,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-zerobar,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-vfb,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-liveprev,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-attach,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-typewrap .tr-keysnd,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb-k,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb-tab,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb-mini{
+  color:#06203a !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.6), 0 0 2px rgba(0, 6, 18, .18) !important;
+}
+/* 유리 자판 아래 비치는 부채꼴 카드 글씨 가독성 보강 — 자판 뒤 은은한 유리 판 + 부채꼴 살짝 가라앉힘 */
+.tr-root[data-chat-trans="1"] .tr-gkb{
+  background:linear-gradient(to top, rgba(8,20,40,.72) 0%, rgba(8,20,40,.46) 100%) !important;
+  border-radius:18px 18px 0 0; box-shadow:0 -8px 22px rgba(4,12,26,.28);
+}
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gkb{
+  background:linear-gradient(to top, rgba(240,249,255,.9) 0%, rgba(240,249,255,.66) 100%) !important;
+  box-shadow:0 -8px 22px rgba(26,105,170,.16);
+}
+.tr-root[data-chat-trans="1"].gkb-open .tr-pf-deck{ opacity:.24; transition:opacity .2s ease; }
+
+/* ── v814b (steering) 투명 ON 홈 — 기본 홈 부채꼴 캐러셀은 원래의 컴팩트 비율 유지 ──
+   · 세로 100% 풀 높이는 «영상 · 지도 · CCTV · 서류 · 유튜브» 등 뷰가 열린 상태에만 적용
+   · 기본 홈(뷰 없음)은 표준 컴팩트 프레임(--frame-default ≈ 47~50%) 그대로 → 카드 기둥처럼 얇아짐 0 ·
+     가운데 레키 AI 60초 얼굴 잘림 0 · 카드 텍스트/3-20 푸터가 [고정/자동/말림/투명]·입력칸·바닥 3버튼과 겹침 0 */
+.tr-root[data-chat-trans="1"][data-view="home"] .tr-app{
+  height:var(--frame-default) !important;
+  max-height:56% !important;
+  flex:0 0 auto !important;
+}
+.tr-root[data-chat-trans="1"][data-view="home"] .tr-app-views{ height:auto !important; }
+.tr-root[data-chat-trans="1"][data-view="home"] .tr-pf-foot{ position:relative; z-index:3; }
+.tr-root[data-chat-trans="1"][data-view="home"] .tr-pf-card.is-c{ max-height:100%; }
+/* ── v814b ④ 레키 60초 영상 — 우측 초슬림 막대(27px)가 상단 [닫기] 버튼을 가리지 않게 오른쪽 여백 예약 ── */
+.tr-root[data-view="reel"] .tr-reel-head{ padding-right:34px !important; }
+.tr-root[data-view="reel"] .tr-musicbar{ right:0 !important; }
+/* v814b ⑤ — 밝은 배경에서 입력칸 placeholder·보조 글씨도 짙은 네이비로 읽히게 */
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-inputbar .tr-bar-top .tr-text::placeholder{
+  color:#36536e !important; text-shadow:none !important;
+}
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-typetag{ background:rgba(255,255,255,.5) !important; border-color:rgba(6,32,58,.25) !important; color:#06203a !important; }
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-msg.ai .tr-bub a{ color:#075985; }
+
+/* ── v814b (steering) 공식 슬로건 통일 — 2초 인트로 «미래를 보다, 현실을 산다. 편리함을 내 손에.» ── */
+.rk-intro-slogan{
+  margin-top:1px; font-size:13.5px; font-weight:900; letter-spacing:-.35px; line-height:1.35;
+  color:#0a5588; word-break:keep-all; text-align:center;
+  text-shadow:0 1px 0 rgba(255,255,255,.92);
+}
+@media (max-width:380px){ .rk-intro-slogan{ font-size:11.5px; letter-spacing:-.45px; } }
+/* ── v814b (steering) 투명자판 안 열림 방어 — 입력칸·입력바가 어떤 요소보다 위에서 탭을 받도록 ── */
+.tr-root[data-chat-trans="1"] .tr-inputbar{ position:relative; z-index:6; }
+.tr-root[data-chat-trans="1"] .tr-inputbar .tr-bar-top .tr-text{ pointer-events:auto !important; position:relative; z-index:2; touch-action:manipulation; }
+.tr-root[data-chat-trans="1"] .tr-typewrap{ pointer-events:auto; z-index:2; }
+
+/* ── v814b (steering) 유리 자판 입력 커서 | — 입력칸 끝에서 깜빡임 (readOnly+blur 로 OS 자판 0) ── */
+.tr-gkb-caret{
+  display:none; position:absolute; top:50%; width:2px; height:18px; margin-top:-9px; border-radius:2px;
+  background:#06203a; box-shadow:0 0 4px rgba(56,189,248,.55);
+  pointer-events:none; z-index:3; opacity:1;
+  animation:trGkbCaretBlink 1s steps(1,end) infinite;
+}
+.tr-root.gkb-open .tr-gkb-caret{ display:block; }
+.tr-root[data-chat-trans="1"][data-bg-lum="dark"] .tr-gkb-caret{ background:#ffffff; box-shadow:0 0 5px rgba(125,211,252,.8); }
+@keyframes trGkbCaretBlink{ 0%,49%{ opacity:1 } 50%,100%{ opacity:0 } }
+@media (prefers-reduced-motion: reduce){ .tr-gkb-caret{ animation:none; } }
+/* v814b ③ — 자막/요소 hidden 속성이 display:flex 등 클래스 규칙에 덮이지 않게(뒤로가기 1번은 자막만 실제로 사라짐) */
+.tr-par-cap[hidden], .tr-par[hidden], .tr-par [hidden]{ display:none !important; }

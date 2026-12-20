@@ -161,15 +161,17 @@ def main():
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           const m5 = Array.from(document.querySelectorAll('script[src*="m56854"]')).map(s => s.src);
           let sw = ''; let tm = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, m5, cache: sw.includes("var CACHE = 'rekka-24h-v814'"),
-            core: sw.includes("'./talk.html?v=814'") && sw.includes("'./assets/talk-mode.css?v=814'") && sw.includes("'./assets/talk-mode.js?v=814'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814'") && sw.includes("'./assets/rk-cctv-v813.js?v=814'")
+          return { js, css, m5, cache: sw.includes("var CACHE = 'rekka-24h-v814b'"),
+            core: sw.includes("'./talk.html?v=814b'") && sw.includes("'./assets/talk-mode.css?v=814b'") && sw.includes("'./assets/talk-mode.js?v=814b'")
+              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814b'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814b'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814'")
+              && sw.includes("'./assets/rk-cctv-v813.js?v=814'")
               && sw.includes("'./assets/rk-room-v773.js?v=814'") && sw.includes("'./assets/rk-life-v731.js?v=814'") && sw.includes("'./assets/boot/m56854.js?v=814'"),
-            note: sw.indexOf('v814 — ') >= 0,
+            note: sw.indexOf('v814 — ') >= 0 || sw.indexOf('v814b — ') >= 0,
             bundleCctv: tm.includes("assets/rk-cctv-v813.css?v=814") && tm.includes("assets/rk-cctv-v813.js?v=814") && tm.includes("assets/rk-room-v773.js?v=814"),
             bundleLife: tm.includes("assets/rk-life-v731.js?v=814") }; }""")
-        check('v814-0a 버전 태그: talk.html·talk-mode.css/js?v=814 · m56854.js?v=814 · sw CACHE rekka-24h-v814 + CORE(새 모듈 포함) + 주석 · 번들 쿼리 v814',
-              'talk-mode.js?v=814' in v0['js'] and 'talk-mode.css?v=814' in v0['css'] and any('m56854.js?v=814' in x for x in v0['m5'])
+        check('v814-0a 버전 태그(v814b 판올림): talk.html·talk-mode.css/js?v=814b · rk-talk-cam-v803 css/js?v=814b · m56854.js?v=814 · sw CACHE rekka-24h-v814b + CORE + 주석 · 번들 쿼리 v814',
+              'talk-mode.js?v=814b' in v0['js'] and 'talk-mode.css?v=814b' in v0['css'] and any('m56854.js?v=814' in x for x in v0['m5'])
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundleCctv'] and v0['bundleLife'], v0)
 
         # ══════════════════════ ① 투명 모드 유리 자판 ══════════════════════
@@ -206,6 +208,7 @@ def main():
             xAfter: xa ? { bg: xa.backgroundColor } : null,
             keyBg: key0 ? key0.backgroundColor : null, keyBc: key0 ? key0.borderColor : null,
             keyBf: key0 ? (key0.backdropFilter || key0.webkitBackdropFilter) : null, keyTs: key0 ? key0.textShadow : null, keyColor: key0 ? key0.color : null,
+            bgLum: root.getAttribute('data-bg-lum'),
             gkbH: Math.round(kr.height), chatPb: Math.round(parseFloat(cs(q('#chatPane')).paddingBottom) || 0),
             pfFoot: cs(q('.tr-pf-foot')).display, layout: (window.__talkGkb || {}).layout }; }""")
         need_keys = ['ㅣ', 'ㆍ', 'ㅡ', 'ㄱㅋ', 'ㄴㄹ', 'ㄷㅌ', 'ㅂㅍ', 'ㅅㅎ', 'ㅈㅊ', 'ㅇㅁ']
@@ -214,9 +217,11 @@ def main():
               k0.get('on') and not k0.get('kbHidden') and k0.get('inputmode') == 'none' and abs(k0['kbBottom'] - k0['rootBottom']) <= 1
               and k0['kbW'] >= 400 and all(x in k0['texts'] for x in need_keys) and k0['tabs'] == [{'t': '천지인', 'on': True}, {'t': '두벌식', 'on': False}]
               and k0['hasNative'] and k0['nativeTx'] == '기본 자판', k0)
-        check('v814-1c 유리 키 스타일: 밝은 유리 rgba(14,36,68,0.34) + 흰 테두리 rgba(255,255,255,0.42) + 흰 글씨 text-shadow · backdrop-filter none(발열 0)',
+        # v814b ⑤ — 배경 밝기 연동 글씨색: 밝은 홈 배경에선 짙은 네이비(rgb 6,32,58) / 어두우면 흰 글씨
+        ok_keycol = (k0['keyColor'] == 'rgb(6, 32, 58)') if k0.get('bgLum') == 'light' else (k0['keyColor'] == 'rgb(255, 255, 255)')
+        check('v814-1c 유리 키 스타일: 밝은 유리 rgba(14,36,68,0.34) + 흰 테두리 rgba(255,255,255,0.42) + 밝기 연동 글씨색(v814b) text-shadow · backdrop-filter none(발열 0)',
               k0['keyBg'] == 'rgba(14, 36, 68, 0.34)' and k0['keyBc'] == 'rgba(255, 255, 255, 0.42)' and k0['keyBf'] in (None, 'none')
-              and k0['keyColor'] == 'rgb(255, 255, 255)' and 'rgba(0, 6, 18' in (k0['keyTs'] or '') and k0['keyTs'] != 'none', k0)
+              and ok_keycol and 'rgba(0, 6, 18' in (k0['keyTs'] or '') and k0['keyTs'] != 'none', k0)
         check('v814-1d 실행 버튼 불빛 점 ● — 전송/실행 파랑 #38bdf8(rgb 56,189,248) · 지우기/닫기 빨강 #ef4444(239,68,68)',
               k0['enterAfter'] and k0['enterAfter']['bg'] == 'rgb(56, 189, 248)' and '56, 189, 248' in k0['enterAfter']['bs']
               and k0['backAfter'] and k0['backAfter']['bg'] == 'rgb(239, 68, 68)' and '239, 68, 68' in k0['backAfter']['bs']
@@ -288,8 +293,8 @@ def main():
         n1 = pg.evaluate("""() => { const root = document.querySelector('#talkRoot'); const kb = document.querySelector('#glassKb'); const inp = document.querySelector('#textInput'); const back = document.querySelector('#gkbBackBtn');
           return { kbHidden: kb.hidden, gkbOpen: root.classList.contains('gkb-open'), native: root.classList.contains('gkb-native'),
             inputmode: inp.getAttribute('inputmode'), backHidden: back ? back.hidden : null }; }""")
-        check('v814-1j [기본 자판] → 유리 자판 숨김·inputmode 해제(삼성 기본 키보드) · [⌨ 유리] 칩 → 유리 자판 되돌아옴',
-              n0['kbHidden'] and not n0['gkbOpen'] and n0['native'] and n0['inputmode'] is None and n0['backHidden'] is False and '유리' in n0['backTx']
+        check('v814-1j [기본 자판] → 유리 자판 숨김·readOnly 해제·inputmode=text(삼성 기본 키보드, v814b 판올림) · [⌨ 유리] 칩 → 유리 자판 되돌아옴',
+              n0['kbHidden'] and not n0['gkbOpen'] and n0['native'] and n0['inputmode'] == 'text' and n0['backHidden'] is False and '유리' in n0['backTx']
               and not n1['kbHidden'] and n1['gkbOpen'] and not n1['native'] and n1['inputmode'] == 'none' and n1['backHidden'] is True, (n0, n1))
         pg.click('#gkbClose'); pg.wait_for_timeout(200)
 
