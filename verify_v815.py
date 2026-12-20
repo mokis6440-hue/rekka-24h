@@ -25,8 +25,8 @@ SHOTS = '/workspace/shots/v815'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8894
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815d&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -281,14 +281,14 @@ def main():
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', tc = '', th = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text(); th = await (await fetch('talk.html?t=' + Date.now())).text(); } catch (e) {}
           const iMk = tc.lastIndexOf('v815 —'); const block = iMk >= 0 ? tc.slice(iMk) : '';
-          const m568 = th.includes('assets/boot/m56854.js?v=815c');
+          const m568 = th.includes('assets/boot/m56854.js?v=815d');
           return { js, css, camJs, camCss, m568,
-            cache: sw.includes("var CACHE = 'rekka-24h-v815c'"),
-            core: sw.includes("'./talk.html?v=815c'") && sw.includes("'./assets/talk-mode.css?v=815c'") && sw.includes("'./assets/talk-mode.js?v=815c'")
-              && sw.includes("'./assets/rk-docscan-v655.js?v=815c'") && sw.includes("'./assets/rk-clean-v655.css?v=815c'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=815c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815c'"),
+            cache: sw.includes("var CACHE = 'rekka-24h-v815d'"),
+            core: sw.includes("'./talk.html?v=815d'") && sw.includes("'./assets/talk-mode.css?v=815d'") && sw.includes("'./assets/talk-mode.js?v=815d'")
+              && sw.includes("'./assets/rk-docscan-v655.js?v=815d'") && sw.includes("'./assets/rk-clean-v655.css?v=815d'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815d'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815d'"),
             note: sw.indexOf('v815 — ') >= 0,
-            bundle: tm.includes('assets/rk-docscan-v655.js?v=815c') && tm.includes('assets/rk-clean-v655.css?v=815c') && tm.includes('assets/rk-cctv-v813.css?v=815c'),
+            bundle: tm.includes('assets/rk-docscan-v655.js?v=815d') && tm.includes('assets/rk-clean-v655.css?v=815d') && tm.includes('assets/rk-cctv-v813.css?v=815d'),
             cssBlock: block,
             oldTag: th.includes('?v=814k'),
             marks: {
@@ -306,7 +306,7 @@ def main():
             } }; }""")
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
         v0['marks']['cssBlur0'] = ('v815 —' in (v0.get('cssBlock') or '')) and all(x.strip().lower().startswith('none') for x in re.findall(r'backdrop-filter\s*:\s*([^;}]+)', _strip))
-        ok0 = ('talk-mode.js?v=815c' in v0['js'] and 'talk-mode.css?v=815c' in v0['css'] and 'rk-talk-cam-v803.js?v=815c' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815c' in v0['camCss'] and v0['m568']
+        ok0 = ('talk-mode.js?v=815d' in v0['js'] and 'talk-mode.css?v=815d' in v0['css'] and 'rk-talk-cam-v803.js?v=815d' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815d' in v0['camCss'] and v0['m568']
                and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and (not v0['oldTag']) and all(v0['marks'].values()))
         check('v815-0 버전 태그: talk.html·talk-mode.css/js?v=815 · rk-talk-cam-v803?v=815 · m56854?v=815 · sw CACHE rekka-24h-v815 + CORE + v815 주석 · docscan/cctv 번들 v815 · 확장 풀화면·형광불빛·금액왼쪽·요금표 확장·history dsf·보류(no ds-focus) 마커 · blur 추가 0',
               ok0, {'marks': v0['marks'], 'js': v0['js'][-40:], 'css': v0['css'][-50:], 'cache': v0['cache'], 'core': v0['core'], 'note': v0['note'], 'bundle': v0['bundle'], 'm568': v0['m568'], 'oldTag': v0['oldTag']})

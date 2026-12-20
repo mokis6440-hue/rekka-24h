@@ -27,8 +27,8 @@ SHOTS = '/workspace/shots/v815b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8895
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815d&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -254,13 +254,13 @@ def main():
           const iA = tc.lastIndexOf('표준 요금표 거리·금액 칸 개선'); const blk = iA >= 0 ? tc.slice(iA) : '';
           const iM = tm.lastIndexOf('function initMapExtras'); const eM = iM >= 0 ? tm.indexOf('})();', iM) : -1; const mapBlk = (iM >= 0 ? tm.slice(iM, eM > iM ? eM : iM + 9000) : '').replace(/\/\*[\s\S]*?\*\//g, '');
           return { js, css, camJs, camCss,
-            cache: sw.includes("var CACHE = 'rekka-24h-v815c'"),
-            core: sw.includes("'./talk.html?v=815c'") && sw.includes("'./assets/talk-mode.css?v=815c'") && sw.includes("'./assets/talk-mode.js?v=815c'")
-              && sw.includes("'./assets/rk-docscan-v655.js?v=815c'") && sw.includes("'./assets/rk-clean-v655.css?v=815c'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=815c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815c'"),
-            swNote: sw.indexOf('v815c — 2026-12-21') >= 0,
-            m568: th.includes('assets/boot/m56854.js?v=815c'),
-            bundle: tm.includes('assets/rk-docscan-v655.js?v=815c') && tm.includes('assets/rk-clean-v655.css?v=815c') && tm.includes('assets/rk-cctv-v813.css?v=815c'),
+            cache: sw.includes("var CACHE = 'rekka-24h-v815d'"),
+            core: sw.includes("'./talk.html?v=815d'") && sw.includes("'./assets/talk-mode.css?v=815d'") && sw.includes("'./assets/talk-mode.js?v=815d'")
+              && sw.includes("'./assets/rk-docscan-v655.js?v=815d'") && sw.includes("'./assets/rk-clean-v655.css?v=815d'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815d'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815d'"),
+            swNote: sw.indexOf('v815d — 2026-12-21') >= 0,
+            m568: th.includes('assets/boot/m56854.js?v=815d'),
+            bundle: tm.includes('assets/rk-docscan-v655.js?v=815d') && tm.includes('assets/rk-clean-v655.css?v=815d') && tm.includes('assets/rk-cctv-v813.css?v=815d'),
             noMapZoomHtml: !th.includes('id="mapZoom"') && !th.includes('tr-map-zoom'),
             oldTag: th.includes('?v=813') || th.includes('?v=814k'),
             marks: {
@@ -280,7 +280,7 @@ def main():
               pinch: tm.includes('function mapPinchStart') && tm.includes('function mapPinchMove') && tm.includes('function mapPinchEnd') && tm.includes('function mapPanEnd') && tm.includes("host.addEventListener('touchcancel'") && mapBlk.includes('mapPinchMove(e); return;') && !mapBlk.includes('mapZoomStep(1); pd = nd') && !mapBlk.includes('host.innerHTML'),
               /* CSS */
               cssAmt: blk.includes('#dsWrap .ds-kmbar .ds-kmamt{') && blk.includes('flex:1 1 auto!important') && blk.includes('min-height:40px!important'),
-              cssGlow: blk.includes('@keyframes dsInputGlowBlue') && blk.includes('@keyframes dsInputGlowRed') && blk.includes('#dsWrap .ds-kmbar #dsKm:focus') && blk.includes('#dsWrap .ds-kmbar #dsKmAmt:focus') && blk.includes('animation:dsInputGlowBlue') && blk.includes('animation:dsInputGlowRed'),
+              cssGlow: blk.includes('@keyframes dsInputGlowBlue') && blk.includes('@keyframes dsInputGlowRed') && blk.includes('#dsWrap .ds-kmbar #dsKm:focus') && blk.includes('#dsWrap .ds-kmbar #dsKmAmt:focus') && blk.includes('animation:dsInputGlowRed'),
               cssGold: tc.includes('background:linear-gradient(135deg,#fff5d6 0%,#fcd34d 58%,#f59e0b 100%)!important') && tc.includes('color:#451a03!important') && tc.includes('background:#ea580c;box-shadow:0 0 6px rgba(234,88,12,1)'),
               cssPinch: blk.includes('.tr-route-map .tr-map-inner{ overflow:visible; }'),
               cssNote: blk.includes('.ds-note .ds-notegrip{') && blk.includes('resize:vertical') && blk.includes('#dsNote::-webkit-resizer') && blk.includes('text-align:center; word-break:keep-all'),
@@ -288,9 +288,9 @@ def main():
             } }; }""")
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
         v0['marks']['cssBlur0'] = all(x.strip().lower().startswith('none') for x in re.findall(r'backdrop-filter\s*:\s*([^;}]+)', _strip)) if _strip else True
-        ok0 = ('talk-mode.js?v=815c' in v0['js'] and 'talk-mode.css?v=815c' in v0['css'] and 'rk-talk-cam-v803.js?v=815c' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815c' in v0['camCss']
+        ok0 = ('talk-mode.js?v=815d' in v0['js'] and 'talk-mode.css?v=815d' in v0['css'] and 'rk-talk-cam-v803.js?v=815d' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815d' in v0['camCss']
                and v0['cache'] and v0['core'] and v0['swNote'] and v0['m568'] and v0['bundle'] and v0['noMapZoomHtml'] and (not v0['oldTag']) and all(v0['marks'].values()))
-        check('v815b-0 버전 태그·정적 마커: talk-mode.css/js?v=815c · rk-talk-cam-v803?v=815c · m56854?v=815c · sw CACHE rekka-24h-v815b + CORE + v815b 주석 · #mapZoom 제거 · 5·10·50 빠른버튼 0 · 거리 1km/999·롱프레스·전체선택·enterkeyhint · #dsKmAmt input·자동복귀·협의금액 · PLACE_FIX(비봉·봉담·매송) · 핀치 mapPinchStart/Move/End · dsInputGlow · 골드 .ds-openbig · note 손잡이/중앙정렬 · blur 0',
+        check('v815b-0 버전 태그·정적 마커: talk-mode.css/js?v=815d · rk-talk-cam-v803?v=815d · m56854?v=815d · sw CACHE rekka-24h-v815b + CORE + v815b 주석 · #mapZoom 제거 · 5·10·50 빠른버튼 0 · 거리 1km/999·롱프레스·전체선택·enterkeyhint · #dsKmAmt input·자동복귀·협의금액 · PLACE_FIX(비봉·봉담·매송) · 핀치 mapPinchStart/Move/End · dsInputGlow · 골드 .ds-openbig · note 손잡이/중앙정렬 · blur 0',
               ok0, {'marks': v0['marks'], 'js': v0['js'][-46:], 'css': v0['css'][-52:], 'cache': v0['cache'], 'core': v0['core']})
         ctx0.close()
 
@@ -342,14 +342,14 @@ def main():
                   and big.get('txt', '').startswith('⤢ 크게 보기') and gold_sig(big),
                   {'amt': amt, 'big': big, 'ok_glow': gold_sig(big)})
             gold_store[tag] = {'fee': m.get('bigF')}
-            # ── #dsKm 터치 → 전체 선택 + 파랑 글로우 + 직접 입력(400) ──
+            # ── #dsKm 터치 → 전체 선택 + 빨강 글로우(금액 칸과 같은 색상) + 직접 입력(400) ──
             pg.click('#dsKm'); pg.wait_for_timeout(320)
             f1 = pg.evaluate(MEAS)['kmIn']
             pg.keyboard.type('400', delay=45); pg.wait_for_timeout(320)
             t400 = pg.evaluate(MEAS)
-            check('v815b-3%s %s: #dsKm 탭 → 전체 선택(%s~%s/%s) · 파랑 글로우(%s) · caret %s → «400» 입력 즉시 km %s · 금액 «%s» · 총액 %s (2구간 100km 401,500 + 초과 300km×3,350 = 1,406,500)' %
+            check('v815b-3%s %s: #dsKm 탭 → 전체 선택(%s~%s/%s) · 빨강 글로우(%s) · caret %s → «400» 입력 즉시 km %s · 금액 «%s» · 총액 %s (2구간 100km 401,500 + 초과 300km×3,350 = 1,406,500)' %
                   (tag, name, f1.get('sel0'), f1.get('sel1'), f1.get('len'), f1.get('anim'), f1.get('caret'), t400['km'], t400['amt']['val'], t400['total']),
-                  f1.get('focused') and f1.get('sel0') == 0 and f1.get('sel1') == f1.get('len') and f1.get('anim') == 'dsInputGlowBlue'
+                  f1.get('focused') and f1.get('sel0') == 0 and f1.get('sel1') == f1.get('len') and f1.get('anim') == 'dsInputGlowRed'
                   and t400['km'] == 400 and t400['amt']['val'] == '1,406,500원' and t400['total'] == 1406500,
                   {'f1': f1, 'km': t400['km'], 'amt': t400['amt']['val'], 'total': t400['total']})
             if is360:

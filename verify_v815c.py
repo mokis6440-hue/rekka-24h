@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v815c 검증 — 24시 고객 앱(talk.html)
+"""v815d 검증 — 24시 고객 앱(talk.html)
   사장님 원문: "요금표에 들어와서 좌우 스와이프 하게 되면 동의서도 우측으로 쓰면 동의서, 좌측으로 쓰면 표준요금표
                계산서 같이 볼 수 있게끔 좌우 스와이프 기능을 화면에다가 화살표로 표시를 해 주고,
                쓸어서 넘기면 전면 다 화면이 열려 있는 상태로 넘어가게끔."
@@ -13,8 +13,8 @@
      · 전환 시 짧은 슬라이드/페이드(.ds-in-r/.ds-in-l) · 새로 연 서류 맨 위(scrollTop=0)
   ④ ds-full 안에서 몇 번을 넘겨도 history 'dsf' 겹 1겹 — 뒤로가기 1번 = 확장만 닫히고 보던 서류 유지 · 2번 = 홈 복귀
   ⑤ 4규격(360×780 · 412×900 · 674×841 · 841×674) + LIVE CDN sha256
-  사용: python3 verify_v815c.py          (로컬)
-        LIVE=1 python3 verify_v815c.py   (실서버 + CDN sha256)
+  사용: python3 verify_v815d.py          (로컬)
+        LIVE=1 python3 verify_v815d.py   (실서버 + CDN sha256)
 """
 import os, sys, re, time, json, hashlib, threading, functools, urllib.request, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,8 +27,8 @@ SHOTS = '/workspace/shots/v815c'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8895
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815d&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -288,15 +288,15 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', tc = '', th = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text(); th = await (await fetch('talk.html?t=' + Date.now())).text(); } catch (e) {}
-          const iC = tc.lastIndexOf('v815c —'); const cblock = iC >= 0 ? tc.slice(iC) : '';
+          const iC = tc.lastIndexOf('v815d —'); const cblock = iC >= 0 ? tc.slice(iC) : '';
           return { js, css, camJs, camCss,
-            cache: sw.includes("var CACHE = 'rekka-24h-v815c'"),
-            core: sw.includes("'./talk.html?v=815c'") && sw.includes("'./assets/talk-mode.css?v=815c'") && sw.includes("'./assets/talk-mode.js?v=815c'")
-              && sw.includes("'./assets/rk-docscan-v655.js?v=815c'") && sw.includes("'./assets/rk-clean-v655.css?v=815c'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=815c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815c'"),
-            swNote: sw.indexOf('v815c — 2026-12-21') >= 0,
-            m568: th.includes('assets/boot/m56854.js?v=815c'),
-            bundle: tm.includes('assets/rk-docscan-v655.js?v=815c') && tm.includes('assets/rk-clean-v655.css?v=815c') && tm.includes('assets/rk-cctv-v813.css?v=815c'),
+            cache: sw.includes("var CACHE = 'rekka-24h-v815d'"),
+            core: sw.includes("'./talk.html?v=815d'") && sw.includes("'./assets/talk-mode.css?v=815d'") && sw.includes("'./assets/talk-mode.js?v=815d'")
+              && sw.includes("'./assets/rk-docscan-v655.js?v=815d'") && sw.includes("'./assets/rk-clean-v655.css?v=815d'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815d'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815d'"),
+            swNote: sw.indexOf('v815d — 2026-12-21') >= 0,
+            m568: th.includes('assets/boot/m56854.js?v=815d'),
+            bundle: tm.includes('assets/rk-docscan-v655.js?v=815d') && tm.includes('assets/rk-clean-v655.css?v=815d') && tm.includes('assets/rk-cctv-v813.css?v=815d'),
             oldTag: th.includes('?v=815b'),
             html: {
               prev: th.includes('class="ds-full-arrow ds-full-prev" id="dsFullPrev"'),
@@ -330,10 +330,10 @@ def main():
         strip = re.sub(r'/\*.*?\*/', '', cblock, flags=re.S)
         bf_vals = [x.strip().lower() for x in re.findall(r'backdrop-filter\s*:\s*([^;}]+)', strip)]
         blur0 = bool(bf_vals) and all(x.startswith('none') for x in bf_vals)
-        ok0 = ('talk-mode.js?v=815c' in v0['js'] and 'talk-mode.css?v=815c' in v0['css'] and 'rk-talk-cam-v803.js?v=815c' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815c' in v0['camCss']
+        ok0 = ('talk-mode.js?v=815d' in v0['js'] and 'talk-mode.css?v=815d' in v0['css'] and 'rk-talk-cam-v803.js?v=815d' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815d' in v0['camCss']
                and v0['cache'] and v0['core'] and v0['swNote'] and v0['m568'] and v0['bundle'] and not v0['oldTag']
                and all(v0['html'].values()) and all(v0['cssMarks'].values()) and blur0 and all(v0['marks'].values()))
-        check('v815c-0 버전 태그·정적 마커: talk-mode.css/js?v=815c · rk-talk-cam-v803?v=815c · m56854?v=815c · sw CACHE rekka-24h-v815c + CORE + v815c 주석 · '
+        check('v815d-0 버전 태그·정적 마커: talk-mode.css/js?v=815d · rk-talk-cam-v803?v=815d · m56854?v=815d · sw CACHE rekka-24h-v815d + CORE + v815d 주석 · '
               'HTML 좌우화살표 #dsFullPrev/#dsFullNext/배지 #dsFullPg · CSS .ds-full-arrow(32/28px·rgba(8,36,66,.32)·is-off·ds-in-r/l·backdrop-filter none) · '
               'JS DS_FULL_ORDER·dsFullGo/Step/PagerUi·silent dsCloseFull(true)+dsSetPage·|dx|≥60 & >|dy|×1.4·1손가락·확대(>1.05) 차단·제외(input/textarea/select/button/canvas/resize)',
               ok0, {'marks': v0['marks'], 'cssMarks': v0['cssMarks'], 'html': v0['html'], 'blur0': blur0, 'bf': bf_vals[:4], 'js': v0['js'][-40:], 'css': v0['css'][-46:], 'cache': v0['cache'], 'core': v0['core'], 'swNote': v0['swNote'], 'm568': v0['m568'], 'bundle': v0['bundle'], 'oldTag': v0['oldTag']})
@@ -358,7 +358,7 @@ def main():
             # ── 1) 확장 요금표 + 좌우 화살표 + 배지 2/3 ──
             s0 = pg.evaluate(MEAS)
             badge0 = badge_ok(s0, '2/3', '표준 요금표')
-            check('v815c-1%s %s: 확장 요금표 100%% 풀화면 — 좌우 화살표 ‹/› 보임(폭 %s/%s · 높이 %s · 세로중앙 %s/%s≈%s · 좌 %s~%s · 우 %s~%s · rgba α %.2f/%.2f · blur %s) · 배지 «%s»(%s) · feeWrap %s · nav %s(%s겹) · overflow %s≤%s' %
+            check('v815d-1%s %s: 확장 요금표 100%% 풀화면 — 좌우 화살표 ‹/› 보임(폭 %s/%s · 높이 %s · 세로중앙 %s/%s≈%s · 좌 %s~%s · 우 %s~%s · rgba α %.2f/%.2f · blur %s) · 배지 «%s»(%s) · feeWrap %s · nav %s(%s겹) · overflow %s≤%s' %
                   (tag, name, s0['prev']['w'] if s0['prev'] else None, s0['next']['w'] if s0['next'] else None, s0['prev']['h'] if s0['prev'] else None,
                    round((s0['prev']['t'] + s0['prev']['b']) / 2, 1) if s0['prev'] else None, round((s0['next']['t'] + s0['next']['b']) / 2, 1) if s0['next'] else None, hh / 2.0,
                    s0['prev']['l'] if s0['prev'] else None, s0['prev']['r'] if s0['prev'] else None, s0['next']['l'] if s0['next'] else None, s0['next']['r'] if s0['next'] else None,
@@ -380,7 +380,7 @@ def main():
             before2 = pg.evaluate("() => document.getElementById('dsFullBody').scrollTop")
             pg.click('#dsFullPrev'); pg.wait_for_timeout(720)
             s1 = pg.evaluate(MEAS)
-            check('v815c-2%s %s: ‹ 탭 → 구난동의서 (100%% 풀화면 유지) — kind %s · page %s · 배지 «%s» · 제목 «%s» · ‹ 숨김(op %.2f · %s · %s) · › 보임(%s) · scrollTop %s→%s · consPaper %s · slot «%s» · nav %s(%s겹)' %
+            check('v815d-2%s %s: ‹ 탭 → 구난동의서 (100%% 풀화면 유지) — kind %s · page %s · 배지 «%s» · 제목 «%s» · ‹ 숨김(op %.2f · %s · %s) · › 보임(%s) · scrollTop %s→%s · consPaper %s · slot «%s» · nav %s(%s겹)' %
                   (tag, name, s1['kind'], s1['page'], s1['pg'], s1['title'], float(s1['prev']['op']), s1['prev']['vis'], s1['prev']['pe'],
                    arrow_on_ok(s1['next']), round(before2), s1['scrollTop'], s1['consParent'], s1['slotCls'], s1['navPath'], s1['navDepth']),
                   (full_ok(s1) and s1['kind'] == 'consent' and s1['page'] == 0 and s1['consParent'] == 'dsFullSlot' and 'is-fee' not in s1['slotCls']
@@ -394,7 +394,7 @@ def main():
             s2 = pg.evaluate(MEAS)
             pg.click('#dsFullNext'); pg.wait_for_timeout(620)
             s3 = pg.evaluate(MEAS)
-            check('v815c-3%s %s: › 탭 연속 — 동의서→요금표(kind %s · page %s · 배지 «%s» · 양쪽 화살표 %s/%s) → 계산서(kind %s · page %s · 배지 «%s» · › 숨김 %s · ‹ 보임 %s · invPaper %s) · nav %s(%s겹) · 가로 넘침 0' %
+            check('v815d-3%s %s: › 탭 연속 — 동의서→요금표(kind %s · page %s · 배지 «%s» · 양쪽 화살표 %s/%s) → 계산서(kind %s · page %s · 배지 «%s» · › 숨김 %s · ‹ 보임 %s · invPaper %s) · nav %s(%s겹) · 가로 넘침 0' %
                   (tag, name, s2['kind'], s2['page'], s2['pg'], arrow_on_ok(s2['prev']), arrow_on_ok(s2['next']),
                    s3['kind'], s3['page'], s3['pg'], arrow_off_ok(s3['next']), arrow_on_ok(s3['prev']), s3['invParent'], s3['navPath'], s3['navDepth']),
                   (full_ok(s2) and s2['kind'] == 'fee' and s2['page'] == 1 and s2['feeParent'] == 'dsFullSlot' and arrows_state_ok(s2) and badge_ok(s2, '2/3', '표준 요금표')
@@ -411,7 +411,7 @@ def main():
             s1b = pg.evaluate(MEAS)
             pg.evaluate("() => document.getElementById('dsFullPrev').click()"); pg.wait_for_timeout(350)
             s1c = pg.evaluate(MEAS)
-            check('v815c-4%s %s: 끝 장 가드 — 계산서에서 › 무시(계산서 유지 %s · count %s→%s) · 동의서에서 ‹ 무시(동의서 유지 %s) · 두 번 넘겨도 nav %s(%s겹)' %
+            check('v815d-4%s %s: 끝 장 가드 — 계산서에서 › 무시(계산서 유지 %s · count %s→%s) · 동의서에서 ‹ 무시(동의서 유지 %s) · 두 번 넘겨도 nav %s(%s겹)' %
                   (tag, name, s3b['kind'], cnt_before, (s3b.get('switchInfo') or {}).get('count'), s1c['kind'], s1c['navPath'], s1c['navDepth']),
                   (s3b['kind'] == 'invoice' and full_ok(s3b) and (s3b.get('switchInfo') or {}).get('count') == cnt_before
                    and s1b['kind'] == 'consent' and s1c['kind'] == 'consent' and full_ok(s1c) and s1c['navPath'] == ['v:docset', 'dsf'] and s1c['navDepth'] == 2),
@@ -438,7 +438,7 @@ def main():
             f4 = pg.evaluate(MEAS)
             if is412:
                 shot(pg, S02)   # 스와이프(요금표→동의서) 직후 100% 풀화면 동의서
-            check('v815c-5%s %s: 좌우 스와이프 4방향 — 동의서→(좌) 요금표(kind %s · 배지 %s · dx %s · scrollTop %s) →(좌) 계산서(kind %s · 배지 %s · dx %s · scrollTop %s · › 숨김 %s) →(우) 요금표(%s · 배지 %s · dx %s) →(우) 동의서(%s · 배지 %s · ‹ 숨김 %s) · 100%% 풀화면 유지(%s) · swipes %s→%s · nav %s(%s겹)' %
+            check('v815d-5%s %s: 좌우 스와이프 4방향 — 동의서→(좌) 요금표(kind %s · 배지 %s · dx %s · scrollTop %s) →(좌) 계산서(kind %s · 배지 %s · dx %s · scrollTop %s · › 숨김 %s) →(우) 요금표(%s · 배지 %s · dx %s) →(우) 동의서(%s · 배지 %s · ‹ 숨김 %s) · 100%% 풀화면 유지(%s) · swipes %s→%s · nav %s(%s겹)' %
                   (tag, name, f1['kind'], f1['pg'], (f1.get('swipeLast') or {}).get('dx'), f1['scrollTop'],
                    f2['kind'], f2['pg'], (f2.get('swipeLast') or {}).get('dx'), f2['scrollTop'], arrow_off_ok(f2['next']),
                    f3['kind'], f3['pg'], (f3.get('swipeLast') or {}).get('dx'),
@@ -469,7 +469,7 @@ def main():
             body_swipe(pg, cdp, w, y_mid, right=False)   # 계산서에서 좌 스와이프(다음 장 없음) → 무시
             pg.wait_for_timeout(420)
             g4 = pg.evaluate(MEAS)
-            check('v815c-6%s %s: 스와이프 연속·끝 장 가드 — 동의서 우 스와이프 무시(kind %s 유지 · 전환 %s=%s · 제스처 %s) · 동의서→(좌) 요금표(%s)→(좌) 계산서(%s) · 계산서 좌 스와이프 무시(%s 유지 · 전환 %s=%s) · 100%% 풀화면(%s) · nav %s(%s겹)' %
+            check('v815d-6%s %s: 스와이프 연속·끝 장 가드 — 동의서 우 스와이프 무시(kind %s 유지 · 전환 %s=%s · 제스처 %s) · 동의서→(좌) 요금표(%s)→(좌) 계산서(%s) · 계산서 좌 스와이프 무시(%s 유지 · 전환 %s=%s) · 100%% 풀화면(%s) · nav %s(%s겹)' %
                   (tag, name, g1['kind'], sw0, g1['swipeOk'], g1['swipes'], g2['kind'], g3['kind'], g4['kind'], g3['swipeOk'], g4['swipeOk'], full_ok(g4), g4['navPath'], g4['navDepth']),
                   (g1['kind'] == 'consent' and full_ok(g1) and g1['swipeOk'] == sw0 and badge_ok(g1, '1/3', '구난동의서') and arrow_off_ok(g1['prev'])
                    and g2['kind'] == 'fee' and g2['swipeOk'] == sw0 + 1 and g3['kind'] == 'invoice' and full_ok(g3) and g3['swipeOk'] == sw0 + 2
@@ -498,7 +498,7 @@ def main():
             swipe(cdp, pd0['x'], pd0['y'], min(w - 10, pd0['x'] + 90), min(hh - 10, pd0['y'] + 90), n=8)
             pg.wait_for_timeout(420)
             exd = pg.evaluate(MEAS)
-            check('v815c-7%s %s: 스와이프 제외(전환 0) — 세로 스크롤(kind %s · scrollTop %s>0 · swipes %s) · 짧은 가로 40px(%s · %s) · 대각선 90/90(%s · %s) · 모두 요금표 유지' %
+            check('v815d-7%s %s: 스와이프 제외(전환 0) — 세로 스크롤(kind %s · scrollTop %s>0 · swipes %s) · 짧은 가로 40px(%s · %s) · 대각선 90/90(%s · %s) · 모두 요금표 유지' %
                   (tag, name, exv['kind'], exv['scrollTop'], exv['swipes'], exs['kind'], exs['swipes'], exd['kind'], exd['swipes']),
                   (exv['kind'] == 'fee' and exv['swipes'] == ex_sw and exv['scrollTop'] > 0 and full_ok(exv)
                    and exs['kind'] == 'fee' and exs['swipes'] == ex_sw and exd['kind'] == 'fee' and exd['swipes'] == ex_sw),
@@ -525,7 +525,7 @@ def main():
             pg.wait_for_timeout(420)
             ext = pg.evaluate(MEAS)
             pg.click('#dsFeeTab1'); pg.wait_for_timeout(380)
-            check('v815c-8%s %s: 버튼·입력칸·텍스트영역 터치 제외 — 탭버튼 #dsFeeTab1(%s) · 금액 input #dsKmAmt(%s) · [−] 버튼 #dsKmMinus(%s) · 특이사항 textarea #dsNote(%s) 모두 요금표 유지 · swipes %s→%s · full %s' %
+            check('v815d-8%s %s: 버튼·입력칸·텍스트영역 터치 제외 — 탭버튼 #dsFeeTab1(%s) · 금액 input #dsKmAmt(%s) · [−] 버튼 #dsKmMinus(%s) · 특이사항 textarea #dsNote(%s) 모두 요금표 유지 · swipes %s→%s · full %s' %
                   (tag, name, 'ok' if c_tab else None, 'ok' if c_amt else None, 'ok' if c_minus else None, 'ok' if c_note else None, ex_sw, ext['swipes'], full_ok(ext)),
                   (c_tab and c_amt and c_minus and c_note and c_note['h'] >= 30
                    and exb['kind'] == 'fee' and exb['swipes'] == ex_sw and ext['kind'] == 'fee' and ext['swipes'] == ex_sw and full_ok(ext)),
@@ -544,7 +544,7 @@ def main():
             body_swipe(pg, cdp, w, int(hh * 0.5), right=False)   # 100% 복귀 후 좌 스와이프 → 계산서
             pg.wait_for_timeout(620)
             pzw = pg.evaluate(MEAS)
-            check('v815c-9%s %s: 핀치 확대 중 스와이프 차단 — 핀치 후 scale %.2f(>1.05) · kind %s 유지 · 확대 중 좌 스와이프 무시(kind %s · swipes %s) · [%s] 복귀 후 scale %.2f · 좌 스와이프 → %s(swipes %s) · nav %s(%s겹)' %
+            check('v815d-9%s %s: 핀치 확대 중 스와이프 차단 — 핀치 후 scale %.2f(>1.05) · kind %s 유지 · 확대 중 좌 스와이프 무시(kind %s · swipes %s) · [%s] 복귀 후 scale %.2f · 좌 스와이프 → %s(swipes %s) · nav %s(%s겹)' %
                   (tag, name, (pz.get('zoom') or {}).get('scale', 0), pz['kind'], pzs['kind'], pzs['swipes'], pzr['zoomChip'], (pzr.get('zoom') or {}).get('scale', 0),
                    pzw['kind'], pzw['swipes'], pzw['navPath'], pzw['navDepth']),
                   ((pz.get('zoom') or {}).get('scale', 0) > 1.05 and pz['kind'] == 'fee' and full_ok(pz) and ex_sw == pzs['swipes'] and pzs['kind'] == 'fee'
@@ -556,7 +556,7 @@ def main():
             an = pg.evaluate("() => { const r1 = window.__talk.dsFullStep(-1); const c1 = document.getElementById('dsFullSlot').className; const k1 = window.__talkDSFull.kind; const r2 = window.__talk.dsFullStep(1); const c2 = document.getElementById('dsFullSlot').className; const k2 = window.__talkDSFull.kind; return { r1: r1, c1: c1, k1: k1, r2: r2, c2: c2, k2: k2 }; }")
             pg.wait_for_timeout(420)
             an_after = pg.evaluate("() => document.getElementById('dsFullSlot').className")
-            check('v815c-10%s %s: 전환 슬라이드/페이드 — 계산서→요금표 «%s»(ds-in-l 포함 %s) → 계산서 «%s»(ds-in-r 포함 %s) · 0.4초 뒤 클래스 정리 «%s»' %
+            check('v815d-10%s %s: 전환 슬라이드/페이드 — 계산서→요금표 «%s»(ds-in-l 포함 %s) → 계산서 «%s»(ds-in-r 포함 %s) · 0.4초 뒤 클래스 정리 «%s»' %
                   (tag, name, an['c1'], 'ds-in-l' in an['c1'], an['c2'], 'ds-in-r' in an['c2'], an_after),
                   (an['r1'] is True and an['k1'] == 'fee' and 'ds-in-l' in an['c1'] and an['r2'] is True and an['k2'] == 'invoice' and 'ds-in-r' in an['c2']
                    and 'ds-in-' not in an_after),
@@ -566,7 +566,7 @@ def main():
             h0 = pg.evaluate(MEAS)
             pg.go_back(); pg.wait_for_timeout(850)
             h1 = pg.evaluate(MEAS)
-            check('v815c-11%s %s: 스와이프 여러 번 뒤 뒤로가기 1번 = 확장만 닫힘 + 보던 계산서 유지(홈 튕김 0) — 확장 전 %s(%s) → 후 full %s · hidden %s · view %s · page %s · pgnum «%s» · nav %s(%s겹) · invPaper %s · feeWrap %s · root ds-full %s' %
+            check('v815d-11%s %s: 스와이프 여러 번 뒤 뒤로가기 1번 = 확장만 닫힘 + 보던 계산서 유지(홈 튕김 0) — 확장 전 %s(%s) → 후 full %s · hidden %s · view %s · page %s · pgnum «%s» · nav %s(%s겹) · invPaper %s · feeWrap %s · root ds-full %s' %
                   (tag, name, h0['kind'], h0['pg'], h1['full'], h1['fullHidden'], h1['view'], h1['page'], h1['pgnum'], h1['navPath'], h1['navDepth'], h1['invParent'], h1['feeParent'],
                    ('ds-full' in h1['rootCls'].split())),
                   (h0['kind'] == 'invoice' and h0['navPath'] == ['v:docset', 'dsf'] and h0['navDepth'] == 2
@@ -579,7 +579,7 @@ def main():
                 shot(pg, S06)
             pg.go_back(); pg.wait_for_timeout(850)
             h2 = pg.evaluate(MEAS)
-            check('v815c-12%s %s: 뒤로가기 2번 = 홈 복귀 — view %s · nav %s(%s겹) · full %s' % (tag, name, h2['view'], h2['navPath'], h2['navDepth'], h2['full']),
+            check('v815d-12%s %s: 뒤로가기 2번 = 홈 복귀 — view %s · nav %s(%s겹) · full %s' % (tag, name, h2['view'], h2['navPath'], h2['navDepth'], h2['full']),
                   (h2['view'] == 'home' and h2['navPath'] == [] and h2['full'] is False), {'view': h2['view'], 'nav': h2['navPath']})
 
             res_table[name] = {'pageerror': len([e for e in errs if e.startswith(tag)]), 'overflowX': max(m0['sw'] - m0['iw'], 0)}
@@ -602,13 +602,13 @@ def main():
                     hres[fp] = (sha('https://rekka24h.kr/rekka-24h/' + fp) == sha_local(fp))
                 except Exception as ex:
                     hres[fp] = 'err:' + str(ex)[:50]
-            check('v815c-13 LIVE CDN sha256 100%% 일치(로컬 = 실서버): %d개 수정 프론트 파일 전부' % len(files), all(x is True for x in hres.values()), hres)
+            check('v815d-13 LIVE CDN sha256 100%% 일치(로컬 = 실서버): %d개 수정 프론트 파일 전부' % len(files), all(x is True for x in hres.values()), hres)
 
         # 캡처 저장 확인
         for sp in (S01, S02, S03, S04, S05):
-            check('v815c 캡처 확인: ' + os.path.basename(sp), os.path.exists(sp) and os.path.getsize(sp) > 15000, os.path.getsize(sp) if os.path.exists(sp) else 'missing')
+            check('v815d 캡처 확인: ' + os.path.basename(sp), os.path.exists(sp) and os.path.getsize(sp) > 15000, os.path.getsize(sp) if os.path.exists(sp) else 'missing')
 
-        check('v815c-14 pageerror 총 0 (전 컨텍스트)', len(errs) == 0, errs[:5])
+        check('v815d-14 pageerror 총 0 (전 컨텍스트)', len(errs) == 0, errs[:5])
 
         print('FAILS(%d): %s' % (len(fails), fails), flush=True)
         print('TABLE ' + json.dumps(res_table, ensure_ascii=False), flush=True)

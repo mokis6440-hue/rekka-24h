@@ -134,40 +134,12 @@
     } catch (e) {}
   }
 
-  /* ══ v811b — 오전·오후 첫 접속 2초 브랜드 인트로(시간대별 1회 · localStorage rekka_intro_slot) ══
-     · head 인라인 스크립트가 먼저 판정(html.rk-intro-on · ?track/?dispatch/?now 즉시 통과) → 여기서 2.1초 유지 후 0.35s 페이드아웃
-     · 건너뛰기 버튼 없음(사용자 확인 전까지) · 이미지 0KB 추가(캐시된 rekki-home-logo.png 재사용) */
-  (function initRkIntro() {
-    var el = document.getElementById('rkIntro');
-    var plan = window.__rkIntroPlan || { show: false, slot: '', ampm: 'AM', deeplink: false };
-    var on = false;
-    try { on = document.documentElement.classList.contains('rk-intro-on'); } catch (eI0) {}
-    var dur = 2200, fade = 350;
-    var now = (window.performance && performance.now) ? performance.now() : Date.now();
-    if (!on || !el) {
-      if (el) { el.hidden = true; el.setAttribute('aria-hidden', 'true'); }
-      try {
-        window.__talkIntro = { shown: false, slot: plan.slot || '', ampm: plan.ampm || '', deeplink: !!plan.deeplink,
-          skipped: plan.deeplink ? 'deeplink' : 'same-slot', durationMs: dur, fadeMs: fade, visible: false, done: true };
-      } catch (eI1) {}
-      return;
-    }
-    el.hidden = false; el.setAttribute('aria-hidden', 'false');
-    var elapsed = 0; try { elapsed = plan.plannedAt ? Math.max(0, now - plan.plannedAt) : 0; } catch (eI2) {}
-    try {
-      window.__talkIntro = { shown: true, slot: plan.slot || '', ampm: plan.ampm || '', deeplink: false,
-        durationMs: dur, fadeMs: fade, shownAt: Math.round(now), visible: true, fading: false, done: false };
-    } catch (eI3) {}
-    setTimeout(function () {
-      el.classList.add('is-out');
-      try { if (window.__talkIntro) { window.__talkIntro.fading = true; window.__talkIntro.fadeAt = Math.round((window.performance && performance.now) ? performance.now() : Date.now()); } } catch (eI4) {}
-      setTimeout(function () {
-        el.hidden = true; el.setAttribute('aria-hidden', 'true');
-        try { document.documentElement.classList.remove('rk-intro-on'); } catch (eI5) {}
-        try { if (window.__talkIntro) { window.__talkIntro.visible = false; window.__talkIntro.fading = false; window.__talkIntro.done = true; window.__talkIntro.doneAt = Math.round((window.performance && performance.now) ? performance.now() : Date.now()); } } catch (eI6) {}
-      }, fade);
-    }, Math.max(0, dur - elapsed));
-  })();
+  /* ══ v815d — 중간 2초 브랜드 인트로 완전 제거 ══
+     · head 판정 스크립트 · #rkIntro DOM · CSS · 타이머 모두 삭제
+     · 앱을 열면 0ms부터 바로 홈 화면 · 상태 표시만 남긴다(가짜 표시 아님) */
+  try {
+    window.__talkIntro = { shown: false, skipped: 'removed', visible: false, fading: false, done: true, durationMs: 0, fadeMs: 0 };
+  } catch (eI1) {}
 
   /* ── state ────────────────────────────────────────────────────────────── */
   var state = {
@@ -712,7 +684,7 @@
   try { window.__talkShowGrabHint = showGrabHint; window.__talkHideGrabHint = hideGrabHint; } catch (eGhW) {}
   setTimeout(function () {
     try { if (!grabHintUsed) showGrabHint(); } catch (eGh3) {}
-  }, document.documentElement.classList.contains('rk-intro-on') ? 2650 : 320);
+  }, 320);
   function markGrabHintUsed() {
     if (grabHintUsed) return;
     grabHintUsed = true;
@@ -13967,40 +13939,49 @@
     });
     return out;
   }
+  /* v815d — 3장 컬러 서류 3색 파스텔 팔레트(소프트 민트 · 하늘 · 연보라) · 캔버스 PNG(cvHeader·표 헤더)도 화면과 동일 */
+  var CV_PAL_SKY = { c0: '#e0f2fe', c1: '#bae6fd', bd: '#7dd3fc', title: '#0f2942', sub: '#334155' };
+  var CV_PAL_MINT = { c0: '#ccfbf1', c1: '#99f6e4', bd: '#5eead4', title: '#134e4a', sub: '#115e59' };
+  var CV_PAL_LAV = { c0: '#ede9fe', c1: '#ddd6fe', bd: '#c4b5fd', title: '#3b0764', sub: '#4c1d95' };
+  /* v815d — 상단 항목 5개 태그: 작은 알약 → 문서 가로 폭 100% 5등분 네모 막대(가운데 정렬) */
   function cvTagPills(x, bx, by, maxW, fsz) {
     var tags = [['견인 운임', '#2563eb', '#eff6ff', '#bfdbfe'], ['구난장비', '#f97316', '#fff7ed', '#fed7aa'], ['하체·보관', '#16a34a', '#f0fdf4', '#bbf7d0'], ['할증', '#dc2626', '#fef2f2', '#fecaca'], ['추가 실비', '#9333ea', '#faf5ff', '#e9d5ff']];
-    var cx = bx; var hgt = Math.round(fsz + 8);
+    var gap = 8, n = tags.length, colW = (maxW - gap * (n - 1)) / n;
+    var hgt = Math.round(fsz * 1.7);   /* 화면 .ds-tags4 네모 막대(min-height 30px)와 같은 비율 */
+    var fs = Math.round(fsz);
     x.textBaseline = 'middle';
-    tags.forEach(function (t) {
-      x.font = '900 ' + Math.round(fsz) + 'px ' + DS_FT;
-      var tw = x.measureText(t[0]).width + fsz * 1.1 + 14;
-      if (cx + tw > bx + maxW) return;
-      cvRR(x, cx, by, tw, hgt, hgt / 2); x.fillStyle = t[2]; x.fill(); x.strokeStyle = t[3]; x.lineWidth = 1.2; x.stroke();
-      x.fillStyle = t[1]; x.beginPath(); x.arc(cx + fsz * 0.55 + 3, by + hgt / 2, fsz * 0.26, 0, Math.PI * 2); x.fill();
-      x.fillText(t[0], cx + fsz * 1.05 + 5, by + hgt / 2 + 0.5);
-      cx += tw + 6;
+    x.font = '900 ' + fs + 'px ' + DS_FT;
+    tags.forEach(function (t, i) {
+      var cx = bx + i * (colW + gap);
+      cvRR(x, cx, by, colW, hgt, 8); x.fillStyle = t[2]; x.fill(); x.strokeStyle = t[3]; x.lineWidth = 1.4; x.stroke();
+      var tw = x.measureText(t[0]).width, dotR = Math.max(2.5, fs * 0.15), dw = dotR * 2 + 5;
+      var sx = cx + (colW - (dw + tw)) / 2;
+      x.fillStyle = t[1]; x.beginPath(); x.arc(sx + dotR, by + hgt / 2, dotR, 0, Math.PI * 2); x.fill();
+      x.fillText(t[0], sx + dw, by + hgt / 2 + 0.5);
     });
     x.textBaseline = 'alphabetic';
     return hgt;
   }
-  function cvHeader(x, W, P, title, small, rightEm, rightSpan, rightSmall, logoImg) {
+  function cvHeader(x, W, P, title, small, rightEm, rightSpan, rightSmall, logoImg, pal) {
     var hh = 96;
+    pal = pal || CV_PAL_SKY;
     var g = x.createLinearGradient(P, P, P + W * 0.78, P + hh);
-    g.addColorStop(0, '#1d4ed8'); g.addColorStop(0.52, '#1f66d8'); g.addColorStop(1, '#0284c7');
+    g.addColorStop(0, (pal && pal.c0) || '#e0f2fe'); g.addColorStop(1, (pal && pal.c1) || '#bae6fd');
     cvRR(x, P, P, W - P * 2, hh, 18); x.fillStyle = g; x.fill();
+    x.strokeStyle = (pal && pal.bd) || '#7dd3fc'; x.lineWidth = 2; x.stroke();
     /* v807c — 공용 양식: 좌상단 로고 이미지 제거(실제 업체 로고·정보는 등록 업체가 들어올 자리) · 오른쪽 글은 값이 있을 때만 */
     var tx = P + 18;
     var rightW = (rightEm || rightSpan || rightSmall) ? 176 : 14;
     var tFsz = 32; x.font = '900 ' + tFsz + 'px ' + DS_FT;
     var tMaxW = W - P - 18 - tx - rightW;
     while (tFsz > 20 && x.measureText(title).width > tMaxW) { tFsz -= 1; x.font = '900 ' + tFsz + 'px ' + DS_FT; }
-    x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '700 17px ' + DS_FT; x.fillText(small, tx, P + 34);
-    x.fillStyle = '#ffffff'; x.font = '900 ' + tFsz + 'px ' + DS_FT; x.fillText(title, tx, P + 76);
+    x.fillStyle = (pal && pal.sub) || '#334155'; x.font = '700 17px ' + DS_FT; x.fillText(small, tx, P + 34);
+    x.fillStyle = (pal && pal.title) || '#0f2942'; x.font = '900 ' + tFsz + 'px ' + DS_FT; x.fillText(title, tx, P + 76);
     /* 오른쪽 글 */
     x.textAlign = 'right';
-    if (rightEm) { x.fillStyle = 'rgba(255,255,255,.95)'; x.font = '900 18px ' + DS_FT; x.fillText(rightEm, W - P - 18, P + 30); }
-    if (rightSpan) { x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '700 14px ' + DS_FT; x.fillText(rightSpan, W - P - 18, P + 52); }
-    if (rightSmall) { x.fillStyle = '#d9f6ff'; x.font = '900 16px ' + DS_FT; x.fillText(rightSmall, W - P - 18, P + 78); }
+    if (rightEm) { x.fillStyle = (pal && pal.title) || '#0f2942'; x.font = '900 18px ' + DS_FT; x.fillText(rightEm, W - P - 18, P + 30); }
+    if (rightSpan) { x.fillStyle = (pal && pal.sub) || '#334155'; x.font = '700 14px ' + DS_FT; x.fillText(rightSpan, W - P - 18, P + 52); }
+    if (rightSmall) { x.fillStyle = (pal && pal.title) || '#0f2942'; x.font = '900 16px ' + DS_FT; x.fillText(rightSmall, W - P - 18, P + 78); }
     x.textAlign = 'left';
     return hh;
   }
@@ -14039,10 +14020,10 @@
     var gy = Math.max(4, Math.round(10 * vk));
     var logo = opt.logo, when = opt.when || dsStamp();
     /* 헤더 */
-    if (!dry) cvHeader(x, W, P, '구 난 동 의 서', '국토교통부 표준요금 기준 · 차량 구난', '[별지 제15호서식]', '', when, null);
+    if (!dry) cvHeader(x, W, P, '구 난 동 의 서', '국토교통부 표준요금 기준 · 차량 구난', '[별지 제15호서식]', '', when, null, CV_PAL_MINT);
     y += 104 + gy;
-    /* 4색 태그 */
-    if (!dry) { h = cvTagPills(x, P, y, W - P * 2, f * 0.62); } else h = Math.round(f * 0.62 + 8);   /* v807g — 실제 알약 높이와 dry 측정 일치(오차 0) */
+    /* 4색 태그 — v815d: 5등분 네모 막대(연민트 헤더와 같은 계열) */
+    if (!dry) { h = cvTagPills(x, P, y, W - P * 2, f * 0.62); } else h = Math.round(f * 0.62 * 1.7);   /* v815d — 실제 막대 높이와 dry 측정 일치(오차 0) */
     y += h + gy;
     /* 정보 표 */
     var rows = [['사고 차량 번호', opt.car || '—'], ['차종', opt.carType || '—'], ['차주(운전자) 성명', opt.owner || '—'], ['사고 장소', opt.place || '—'], ['구난 일시', when], ['구난형 차량 번호', opt.truck || '—']];
@@ -14222,7 +14203,7 @@
     /* v807g (steering) — A4 하단 빈 공간 없이 꽉 채우기: 행 높이·여백을 vk(>=1) 배율로 시원하게 늘린다 */
     var vk = (opt && opt.vk) ? opt.vk : 1;
     var gy = Math.round(8 * (1 + (vk - 1) * 0.45));
-    if (!dry) cvHeader(x, W, P, '차량 견인·구난 운임 요금 표준계산서', '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준', '', '', '', null);
+    if (!dry) cvHeader(x, W, P, '차량 견인·구난 운임 요금 표준계산서', '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준', '', '', '', null, CV_PAL_LAV);
     y += 96 + 6;
     var rd = opt.rowsData;
     var valF = Math.round(f * 0.62), labF = Math.round(f * 0.52);
@@ -14381,12 +14362,12 @@
     });
 
     if (!dry) {
-      /* 헤더 행 */
-      x.fillStyle = '#0d4a7a'; x.fillRect(P, y, avail, hh);
-      x.fillStyle = '#e8f4ff'; x.fillRect(P, y, vcol, hh);
-      x.strokeStyle = '#0d4a7a'; x.lineWidth = 1; x.strokeRect(P, y, avail, hh);
-      x.strokeStyle = '#a9cbe8'; x.strokeRect(P, y, vcol, hh);
-      x.fillStyle = '#ffffff'; x.font = '900 ' + Math.round(valF * 0.86) + 'px ' + FT; x.textAlign = 'center'; x.textBaseline = 'middle';
+      /* 헤더 행 — v815d: 표준요금 계산서 = 연보라 파스텔(#ede9fe · border #c4b5fd · 글씨 #3b0764) */
+      x.fillStyle = '#ede9fe'; x.fillRect(P, y, avail, hh);
+      x.fillStyle = '#ede9fe'; x.fillRect(P, y, vcol, hh);
+      x.strokeStyle = '#c4b5fd'; x.lineWidth = 1; x.strokeRect(P, y, avail, hh);
+      x.strokeStyle = '#c4b5fd'; x.strokeRect(P, y, vcol, hh);
+      x.fillStyle = '#3b0764'; x.font = '900 ' + Math.round(valF * 0.86) + 'px ' + FT; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText('구분', P + vcol + cg / 2, y + hh / 2);
       x.fillText('산출내역', P + vcol + cg + cd / 2, y + hh / 2);
       x.fillText('금액', P + vcol + cg + cd + ca / 2, y + hh / 2);
@@ -14540,13 +14521,14 @@
     var f = 26, FT = DS_FT, y = P;
     /* 헤더 */
     var g = x.createLinearGradient(P, P, P + W * 0.78, P + 84);
-    g.addColorStop(0, '#1d4ed8'); g.addColorStop(0.52, '#1f66d8'); g.addColorStop(1, '#0284c7');
+    g.addColorStop(0, '#ede9fe'); g.addColorStop(1, '#ddd6fe');   /* v815d — 계산서 별첨 = 연보라 파스텔 */
     cvRR(x, P, P, W - P * 2, 84, 16); x.fillStyle = g; x.fill();
-    x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '700 17px ' + FT; x.fillText('표준요금 계산서 [별첨]', P + 18, P + 30);
-    x.fillStyle = '#ffffff'; x.font = '900 31px ' + FT; x.fillText('[별첨] 특이사항 · 세부 내역 · 영수증 사진', P + 18, P + 68);
-    x.textAlign = 'right'; x.fillStyle = '#d9f6ff'; x.font = '900 19px ' + FT;
+    x.strokeStyle = '#c4b5fd'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#4c1d95'; x.font = '700 17px ' + FT; x.fillText('표준요금 계산서 [별첨]', P + 18, P + 30);
+    x.fillStyle = '#3b0764'; x.font = '900 31px ' + FT; x.fillText('[별첨] 특이사항 · 세부 내역 · 영수증 사진', P + 18, P + 68);
+    x.textAlign = 'right'; x.fillStyle = '#3b0764'; x.font = '900 19px ' + FT;
     x.fillText((ds.carNo || '차량') + (ds.carType ? ' · ' + ds.carType : ''), W - P - 16, P + 34);
-    x.fillStyle = 'rgba(255,255,255,.88)'; x.font = '700 16px ' + FT; x.fillText(ds.when || dsStamp(), W - P - 16, P + 62);
+    x.fillStyle = '#4c1d95'; x.font = '700 16px ' + FT; x.fillText(ds.when || dsStamp(), W - P - 16, P + 62);
     x.textAlign = 'left';
     y += 84 + 12;
     /* 1. 특이사항 */
@@ -17629,19 +17611,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815c'], js: ['assets/rk-life-v731.js?v=815c'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815c'], js: ['assets/rk-docscan-v655.js?v=815c'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815d'], js: ['assets/rk-life-v731.js?v=815d'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815d'], js: ['assets/rk-docscan-v655.js?v=815d'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815c', 'assets/rk-cctv-v812.css?v=815c', 'assets/rk-cctv-v813.css?v=815c'],
-      js: ['assets/boot/m73327.js?v=815c', 'assets/boot/m85025.js?v=815c', 'assets/boot/m85914.js?v=815c', 'assets/boot/m85303.js?v=815c',
-        'assets/rk-cctv-v783.js?v=815c', 'assets/rk-cctv-more-v789.js?v=815c', 'assets/rk-cctv-fix-v787.js?v=815c', 'assets/rk-room-v773.js?v=815c',
-        'assets/rk-cctv-v812.js?v=815c', 'assets/rk-cctv-v813.js?v=815c'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815c', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815d', 'assets/rk-cctv-v812.css?v=815d', 'assets/rk-cctv-v813.css?v=815d'],
+      js: ['assets/boot/m73327.js?v=815d', 'assets/boot/m85025.js?v=815d', 'assets/boot/m85914.js?v=815d', 'assets/boot/m85303.js?v=815d',
+        'assets/rk-cctv-v783.js?v=815d', 'assets/rk-cctv-more-v789.js?v=815d', 'assets/rk-cctv-fix-v787.js?v=815d', 'assets/rk-room-v773.js?v=815d',
+        'assets/rk-cctv-v812.js?v=815d', 'assets/rk-cctv-v813.js?v=815d'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815d', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
