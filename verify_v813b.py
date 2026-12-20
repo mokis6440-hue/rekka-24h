@@ -20,8 +20,8 @@ SHOTS = '/workspace/shots/v813b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8879
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813d&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_HUD_반투명반사자막_입력및답변_412x900.png'
 SHOT2 = SHOTS + '/02_kb-open_미니필름바_중복파장제거_412x900.png'
@@ -159,12 +159,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813c'"),
-            core: sw.includes("'./talk.html?v=813c'") && sw.includes("'./assets/talk-mode.css?v=813c'") && sw.includes("'./assets/talk-mode.js?v=813c'")
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
+            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
               && sw.includes("'./assets/rk-karaoke-v730.js?v=813c'") && sw.includes("'./assets/rk-kara-v796.js?v=813c'") && sw.includes("'./assets/yt-official-v622.js?v=813c'"),
-            note: sw.indexOf('v813c — ') >= 0 }; }""")
-        check('v813b-0a 버전 태그(v813c 호환): talk.html?v=813c · talk-mode.css/js?v=813c · sw.js CACHE rekka-24h-v813c + CORE(813c) + 주석',
-              'talk-mode.js?v=813c' in v0['js'] and 'talk-mode.css?v=813c' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+            note: sw.indexOf('v813d — ') >= 0 }; }""")
+        check('v813b-0a 버전 태그(v813c 호환): talk.html?v=813d · talk-mode.css/js?v=813d · sw.js CACHE rekka-24h-v813d + CORE(813c) + 주석',
+              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── (steering) 홈 부채꼴 캐러셀 복원 + 원터치 세트 4장이 그 안에 ──
         hm = pg.evaluate("""() => { const q = s => document.querySelector(s); const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };

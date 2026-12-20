@@ -10,6 +10,8 @@
 
   var W = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var REKKI_IMG = 'assets/rekki-avatar-blue-v802s4.webp?v=802s4';   /* v802s4 — 말풍선 옆 미니 아바타도 상단 3D 파란 레키와 같은 3D 컷(미니 REKKI 코 엠블럼·노란 1599-4984) */
+  /* v813d — 지도 핀 1규칙: 4+1 CCTV 지도의 동그란 파란 «레키 핀»(흰 테두리·원형·깔끔한 그림자)과 같은 3D 레키 컷 */
+  var REKKI_PIN_IMG = 'assets/opt/rekki-3d-pin-160.webp?v=600';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '긴급출동 렉카';     /* "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천 검색어 */
@@ -2020,13 +2022,13 @@
     html += '<svg width="' + Wd + '" height="' + Ht + '" viewBox="0 0 ' + Wd + ' ' + Ht + '">';
     html += '<path d="' + dPath + '" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
     html += '<path d="' + dPath + '" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
-    /* v806 (steering) — 출발=파란 레키 아바타 핀 · 도착=빨간 레키 아바타 핀 (밋밋한 점 대신) */
+    /* v813d — 출발·경유·도착 모두 동그란 파란 «레키 핀» 1규칙으로 통일(빨간 기본 핀 0) */
     html += '</svg>';
-    html += '<span class="tr-map-pin" style="left:' + ox.toFixed(1) + 'px;top:' + oy.toFixed(1) + 'px"><img src="' + REKKI_IMG + '" alt=""></span>';
-    html += '<span class="tr-map-pin red" style="left:' + dx.toFixed(1) + 'px;top:' + dy.toFixed(1) + 'px"><img src="' + REKKI_IMG + '" alt=""></span>';
+    html += '<span class="tr-map-pin" style="left:' + ox.toFixed(1) + 'px;top:' + oy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+    html += '<span class="tr-map-pin end" style="left:' + dx.toFixed(1) + 'px;top:' + dy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
     if (R.via) {
       var vx = mercX(R.via.lng, world) - left, vy = mercY(R.via.lat, world) - top;
-      html += '<span class="tr-map-pin via" style="left:' + vx.toFixed(1) + 'px;top:' + vy.toFixed(1) + 'px"><img src="' + REKKI_IMG + '" alt=""></span>';
+      html += '<span class="tr-map-pin via" style="left:' + vx.toFixed(1) + 'px;top:' + vy.toFixed(1) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
       html += '<span class="tr-map-tag tr-map-tag-pin tr-map-tag-via' + (vy < 44 ? ' low' : '') + '" style="left:' + vx.toFixed(0) + 'px;top:' + vy.toFixed(0) + 'px">경유 ' + esc(R.via.name) + '</span>';
     }
     html += '<span class="tr-map-tag tr-map-tag-pin' + (oy < 44 ? ' low' : '') + '" style="left:' + ox.toFixed(0) + 'px;top:' + oy.toFixed(0) + 'px">' + esc(R.o.name) + '</span>';
@@ -2226,7 +2228,7 @@
     var mx = mercX(mpLoc.lng, world) - left, my = mercY(mpLoc.lat, world) - top;
     /* 좁은 관제 지도에서도 내 위치(레키) 핀이 화면 안에 고정되도록 가장자리 클램프 */
     var pinX = Math.max(20, Math.min(Wd - 20, mx)), pinY = Math.max(46, Math.min(Ht - 14, my));
-    html += '<span class="tr-map-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px"><img src="' + REKKI_IMG + '" alt=""></span>';
+    html += '<span class="tr-map-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
     html += '<span class="tr-map-tag tr-map-tag-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px">레키 · 내 위치</span>';
     html += '<span class="tr-map-attr">© OpenStreetMap</span></div>';
     host.innerHTML = html;
@@ -5752,7 +5754,8 @@
      · 말로 "오른쪽에 유튜브 준비해 줘" → matchSlotAssignCmd → 옆 칸 장전 + 탭 라벨 갱신
      · 홈 [전체 메뉴 한눈에 보기 (60+)] → 4분야 서랍(70개) → 톡방 뷰 즉시 전환 / 본 앱 화면 연결 */
   var FEATURE_VIEWS = ['cctv', 'route', 'fee', 'youtube', 'naver'];
-  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱', reel: '레키 60초 영상', docset: '요금표·서류' };
+  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱', reel: '레키 60초 영상', docset: '요금표·서류',
+    multi: '멀티 모니터', daily: '레키와 일상대화', docscan: '문서 스캔' };   /* v813d — 말림 미니 바 제목이 «화면»으로 뭉뚱그려지지 않게 실제 화면 이름 */
   var DEFAULT_RIGHT = { cctv: 'route', route: 'cctv', naver: 'youtube', fee: 'rel:fee', youtube: 'rel:youtube' };
   var REL_LABEL = { 'rel:fee': '요금 계산기·동의서', 'rel:youtube': '레키 TV·노래방', guide: '사용법' };
   var FULL_SRC = { consent: 'apps', obs: 'apps', promo: 'apps', radio: 'apps', sos: 'apps' };
@@ -6977,6 +6980,7 @@
   }
   function renderGlassPanel(which) {
     if (!glassPopHd || !glassPopTabs || !glassPopBody) return;
+    try { if (favBtn) favBtn.classList.toggle('is-on', which === 'fav'); } catch (eFv0) {}   /* v813d — 내 모음 활성 형광 불빛 */
     /* v804 — ★ 내 모음(찜한 메뉴만 모인 깔끔한 팝업) */
     if (which === 'fav') {
       glass.folder = 'fav';
@@ -7052,6 +7056,7 @@
   function closeGlassPanel(silent) {
     if (!glassPop) return;
     glass.open = false; glass.folder = null;
+    try { if (favBtn) favBtn.classList.remove('is-on'); } catch (eFv1) {}   /* v813d — 내 모음 활성 불빛 해소 */
     if (glassPop.hidden) return;
     glassPop.hidden = true;
     if (!silent) { holdViewExpanded(); updateAuto(); syncHistory(); try { console.log('[talk] glass panel closed'); } catch (eGc) {} }
@@ -8920,7 +8925,7 @@
     for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
       h += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + (tx + dx) + '/' + (ty + dy) + '.png" style="left:calc(50% + ' + Math.round((tx + dx) * 256 - cx) + 'px);top:calc(50% + ' + Math.round((ty + dy) * 256 - cy) + 'px)">';
     }
-    h += '<span class="pin" aria-hidden="true">📍</span></div>';
+    h += '<span class="tr-mm-pin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span></div>';
     return h;
   }
   function mmFeeHtml() {
@@ -10309,8 +10314,8 @@
         html += mapTileHtml(tx, ty, wx, z, left, top);
       }
     }
-    /* v806 (steering) — 내 위치 = 파란 레키 원형 아바타 커스텀 핀(흰 테두리 + 하단 꼬리 + 위치 파동) */
-    html += '<span class="tr-map-here tr-map-pin" aria-hidden="true"><img src="' + REKKI_IMG + '" alt=""></span>';
+    /* v813d — 내 위치 = 4+1 CCTV 지도와 같은 동그란 파란 «레키 핀»(흰 테두리·원형·깔끔한 그림자) */
+    html += '<span class="tr-map-here tr-map-pin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
     html += '<span class="tr-map-attr">© OpenStreetMap</span></div>';
     host.innerHTML = html;
     state.baseMap = { lat: lat, lng: lng, z: z };
@@ -11137,7 +11142,7 @@
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="-1" id="dsKmMinus" aria-label="5km 줄이기">−</button>'
       + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" id="dsKmPlus" aria-label="5km 늘리기">+</button>'
-      + '<span class="ds-kmdiv" aria-hidden="true">|</span>'
+      /* v813d — + 버튼 오른쪽에 뜨던 얇은 세로 막대 «|»(ds-kmdiv) 제거 → 거리 컨트롤과 금액만 깔끔히 */
       + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b></div>';
     h += '<div class="ds-kmchips" role="group" aria-label="1터치 요금 항목 — 하체작업·특수용도형·회차비">'
       + '<button type="button" class="ds-kmchip" id="dsBodyBtn" data-dsbody="1" aria-pressed="false" aria-label="하체작업비 (하체작업비 체크와 1:1 동기화)" title="하체작업비 — 하체작업비 체크와 1:1 동기화"><i class="ds-ck">□</i>하체작업</button>'
@@ -13609,6 +13614,7 @@
     miniState.on = on;
     root.classList.toggle('tr-mini', on);
     if (miniBar) miniBar.hidden = !on;
+    try { hudLayout(); } catch (eHudM) {}   /* v813d — 미니 바 전환 순간 HUD 위치도 바로 재계산(미니 바 아래) */
     if (on) {
       root.classList.remove('tr-film-shrink');
       root.style.removeProperty('--film-h'); root.style.removeProperty('--film-s');
@@ -14756,7 +14762,7 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=813', 'assets/rk-cctv-v812.css?v=813', 'assets/rk-cctv-v813.css?v=813'],
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=813', 'assets/rk-cctv-v812.css?v=813', 'assets/rk-cctv-v813.css?v=813d'],
       js: ['assets/boot/m73327.js?v=813', 'assets/boot/m85025.js?v=813', 'assets/boot/m85914.js?v=813', 'assets/boot/m85303.js?v=813',
         'assets/rk-cctv-v783.js?v=813', 'assets/rk-cctv-more-v789.js?v=813', 'assets/rk-cctv-fix-v787.js?v=813', 'assets/rk-room-v773.js?v=813',
         'assets/rk-cctv-v812.js?v=813', 'assets/rk-cctv-v813.js?v=813'],
@@ -15075,7 +15081,7 @@
       for (var tx = tx0; tx <= tx1; tx++) html += mapTileHtml(tx, ty, ((tx % n) + n) % n, z, left, top);
     }
     var mx = mercX(pos.lng, world) - left, my = mercY(pos.lat, world) - top;
-    html += '<span class="tr-map-pin tr-map-here" aria-hidden="true"><img src="' + REKKI_IMG + '" alt=""></span>';
+    html += '<span class="tr-map-pin tr-map-here" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
     var shown = 0;
     (items || []).forEach(function (it, ii) {
       var la = Number(it && it.lat), ln = Number(it && it.lng);
@@ -15906,9 +15912,16 @@
       var vr = (viewsHost && viewsHost.getBoundingClientRect) ? viewsHost.getBoundingClientRect() : ar;
       var kbOn = root.classList.contains('kb-open');
       var transOn = root.getAttribute('data-chat-trans') === '1';
+      /* v813d — 자동 모드 말림 미니 바(tr-mini): HUD 를 미니 바 «위»(버튼·제목 덮음)가 아니라 미니 바 바로 아래에 띄운다 */
+      var miniOn = root.classList.contains('tr-mini') && !transOn;
       var h = hudSub.offsetHeight || 36;
       var top, base;
       if (kbOn) { top = Math.round(ar.bottom - rr.top + 3); base = Math.round(ar.bottom - rr.top); }
+      else if (miniOn) {
+        base = Math.round(ar.bottom - rr.top);
+        top = base + 6;   /* 미니 바 bottom + 6px — [⏸ 재생/정지]·[⤢ 크게] 버튼 절대 안 가림 */
+        root.classList.add('hud-mini');
+      }
       else {
         /* v813c — 투명 모드에서는 바닥 독(고정/자동/말림 줄·입력칸) 바로 위에 띄운다(입력칸 뒤로 숨지 않게) */
         var dockTop = null;
@@ -15931,7 +15944,8 @@
         top = Math.round(base - h - 6); if (top < 4) top = 4;
       }
       hudSub.style.top = top + 'px';
-      try { window.__talkHudBox = { on: on, top: top, h: h, appBottom: base, appTop: Math.round(ar.top - rr.top), kb: kbOn, phase: hudState.phase }; } catch (e0) {}
+      if (!miniOn) { try { root.classList.remove('hud-mini'); } catch (eHm0) {} }
+      try { window.__talkHudBox = { on: on, top: top, h: h, appBottom: base, appTop: Math.round(ar.top - rr.top), kb: kbOn, mini: miniOn, phase: hudState.phase }; } catch (e0) {}
     } catch (e1) {}
   }
   function hudApply(phase, text) {

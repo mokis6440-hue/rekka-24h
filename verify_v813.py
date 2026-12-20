@@ -17,8 +17,8 @@ SHOTS = '/workspace/shots/v813'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8878
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813d&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_홈_뷔페집원터치세트4종_412x900.png'
 SHOT2 = SHOTS + '/02_CCTV_통일반투명형광_지도상단필터개수_412x900.png'
@@ -135,12 +135,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813c'"),
-            core: sw.includes("'./talk.html?v=813c'") && sw.includes("'./assets/talk-mode.css?v=813c'") && sw.includes("'./assets/talk-mode.js?v=813c'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=813'") && sw.includes("'./assets/rk-cctv-v813.js?v=813'") && sw.includes("'./assets/rk-cctv-v812.js?v=813'"),
-            note: sw.indexOf('v813c — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
-        check('v813-0a 버전 태그(v813c 호환): talk.html?v=813c · talk-mode.css/js?v=813c · sw.js CACHE rekka-24h-v813c + CORE(v813c·rk-cctv-v813) + 주석',
-              'talk-mode.js?v=813c' in v0['js'] and 'talk-mode.css?v=813c' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
+            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=813d'") && sw.includes("'./assets/rk-cctv-v813.js?v=813'") && sw.includes("'./assets/rk-cctv-v812.js?v=813'"),
+            note: sw.indexOf('v813d — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
+        check('v813-0a 버전 태그(v813c 호환): talk.html?v=813d · talk-mode.css/js?v=813d · sw.js CACHE rekka-24h-v813d + CORE(v813c·rk-cctv-v813) + 주석',
+              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── 1-1 [치명적] 본 앱 열기 차단 (?dev=4984 비관리자) ──
         g0 = pg.evaluate("""() => { const T = window.__talk;
@@ -727,8 +727,9 @@ def main():
           const tool = getComputedStyle(q('#cctv-stage > .cctv-tools .cctv-tool')); const vid = q('#cctv-video'); const vcs = getComputedStyle(vid);
           return { stBg: st.backgroundImage.slice(0, 90), stBgC: st.backgroundColor, navBg: nav.backgroundColor, navBd: nav.borderColor, toolBg: tool.backgroundColor, toolBd: tool.borderColor, vidBg: vcs.backgroundColor,
             navBf: nav.backdropFilter || 'none', toolBf: tool.backdropFilter || 'none' }; }""")
-        check('v813-2m 메인 영상 검은 기둥(필러박스) 톤 완화(하늘빛 딥톤 그라데이션) · ‹ › 화살표·하단 아이콘 반투명 유리 톤(rgba white · blur 없음)',
-              'linear-gradient' in pil['stBg'] and 'gradient' in pil['stBg'] and 'rgba(255, 255, 255' in pil['navBg'] and 'rgba(255, 255, 255' in pil['toolBg']
+        check('v813-2m 메인 영상 검은 기둥(필러박스) 톤 완화(하늘빛 딥톤 그라데이션) · ‹ › 화살표·하단 아이콘 짙은 반투명 유리 톤(v813d steering — rgba(8,18,36,.58) + rgba(255,255,255,.45) 테두리 · blur 없음)',
+              'linear-gradient' in pil['stBg'] and 'gradient' in pil['stBg'] and 'rgba(8, 18, 36' in pil['navBg'] and 'rgba(8, 18, 36' in pil['toolBg']
+              and 'rgba(255, 255, 255' in pil['navBd'] and 'rgba(255, 255, 255' in pil['toolBd']
               and pil['navBf'] == 'none' and pil['toolBf'] == 'none', pil)
 
         # 뒷정리: CCTV 닫기

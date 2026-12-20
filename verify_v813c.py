@@ -22,8 +22,8 @@ SHOTS = '/workspace/shots/v813c'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8880
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813c&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813c&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813d&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813d&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_멀티3분할_T자_경로CCTV보험사_412x900.png'
 SHOT2 = SHOTS + '/02_멀티4분할_2x2_412x900.png'
@@ -141,13 +141,13 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813c'"),
-            core: sw.includes("'./talk.html?v=813c'") && sw.includes("'./assets/talk-mode.css?v=813c'") && sw.includes("'./assets/talk-mode.js?v=813c'")
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813d'"),
+            core: sw.includes("'./talk.html?v=813d'") && sw.includes("'./assets/talk-mode.css?v=813d'") && sw.includes("'./assets/talk-mode.js?v=813d'")
               && sw.includes("'./assets/rk-karaoke-v730.js?v=813c'") && sw.includes("'./assets/rk-kara-v796.js?v=813c'") && sw.includes("'./assets/yt-official-v622.js?v=813c'")
               && sw.includes("'./assets/rk-karaoke-v730.css?v=813c'") && sw.includes("'./assets/rk-kara-v796.css?v=813c'"),
-            note: sw.indexOf('v813c — ') >= 0 }; }""")
-        check('v813c-0a 버전 태그: talk.html?v=813c · talk-mode.css/js?v=813c · sw.js CACHE rekka-24h-v813c + CORE 8개 v=813c + 주석',
-              'talk-mode.js?v=813c' in v0['js'] and 'talk-mode.css?v=813c' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+            note: sw.indexOf('v813d — ') >= 0 }; }""")
+        check('v813c-0a 버전 태그: talk.html?v=813d · talk-mode.css/js?v=813d · sw.js CACHE rekka-24h-v813d + CORE 8개 v=813c + 주석',
+              'talk-mode.js?v=813d' in v0['js'] and 'talk-mode.css?v=813d' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── (steering) 부채꼴 캐러셀: 세트 카드 설명 1줄 안 잘림 · 힌트 «좌우 스와이프 · 가운데 톡» ──
         hm = pg.evaluate("""() => { const T = window.__talk; const out = {};

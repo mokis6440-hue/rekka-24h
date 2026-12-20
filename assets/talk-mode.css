@@ -4224,3 +4224,132 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 }
 .tr-root[data-chat-trans="1"] .tr-attach span{ color:#fff !important; }
 .tr-root[data-chat-trans="1"] .tr-zero-tx{ color:#eaf6ff !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v813d — 2026-12-20
+     ① 형광 불빛 1규칙 통일 — 4+1 CCTV «실시간 / 4+1» 선택 상태와 같은 선명하고 은은한
+        하늘/시안 형광 테두리(box-shadow glow + crisp border · backdrop-filter none 발열 0)
+        · 상단 큰제목 바 활성 탭(내 모음 · 도로 CCTV · 경로 지도 · 표준 요금표 · 네이버 · 유튜브 · 멀티…)
+        · 표준 요금표(docset): 동의서/요금표/계산서 활성 탭 · 1 견인/2 구난·실비 활성 버튼 ·
+          체크된 하체작업/특수용도형/회차비 · 선택된 1~5구간 헤더 · 선택 금액 셀
+     ② 거리 줄 «+ |» 얇은 세로 막대 제거(ds-kmdiv)
+     ③ 경로·지도 빨간 기본 핀 → 동그란 파란 «레키 핀»(흰 테두리·원형·깔끔한 그림자) 통일
+        — 경로 지도(출발·경유·도착·내 위치) + 멀티 모니터(경로·지도 타일) — 3D 레키 핀 그림
+     ④ 자동 말림 미니 바 + HUD 자막 겹침 방지 보강(JS hudLayout) · 미니 바 제목 실제 화면 이름
+   ══════════════════════════════════════════════════════════════════════════════ */
+:root{
+  --rk-glow-cyan:0 0 0 1px rgba(125,211,252,.60) inset, 0 0 12px rgba(56,189,248,.62), 0 0 22px rgba(56,189,248,.26);
+  --rk-glow-cyan-soft:0 0 0 1px rgba(125,211,252,.50) inset, 0 0 10px rgba(56,189,248,.50), 0 0 18px rgba(56,189,248,.20);
+  --rk-glow-cyan-line:rgba(56,189,248,.95);
+  --rk-glow-cyan-line-soft:rgba(125,211,252,.85);
+  --rk-glow-cyan-tint:rgba(125,211,252,.36);
+  --rk-glow-cyan-tint-strong:rgba(56,189,248,.42);
+}
+
+/* ── ① 상단 큰제목 바 활성 탭 — 활성은 하늘/시안 형광 글로우 ── */
+.tr-chip.on{
+  background:linear-gradient(180deg, rgba(125,211,252,.52) 0%, rgba(56,189,248,.40) 100%) !important;
+  color:#f2fcff !important;
+  border-color:var(--rk-glow-cyan-line) !important;
+  box-shadow:var(--rk-glow-cyan) !important;
+}
+.tr-chip.on .rk-ico, .tr-chip.on svg{ color:#f2fcff; }
+/* [한국어/🌍 자동] 토글 활성은 초록 계열 유지 + 같은 형광 글로우 규칙 */
+.tr-chip-lang.on{
+  background:linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%) !important; color:#065f46 !important;
+  border-color:rgba(110,231,183,.95) !important;
+  box-shadow:0 0 0 1px rgba(167,243,208,.55) inset, 0 0 11px rgba(16,185,129,.62), 0 0 20px rgba(16,185,129,.24) !important;
+}
+/* [★ 내 모음] — 같은 불빛 규칙(골드) · 열려 있을 때(.is-on)는 시안 형광으로 활성 표시 */
+.tr-favbtn{
+  border-color:rgba(253,224,71,.95) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), 0 0 10px rgba(250,204,21,.52), 0 0 18px rgba(250,204,21,.22) !important;
+}
+.tr-favbtn.is-on{
+  background:linear-gradient(180deg, #fef9c3 0%, #fde68a 100%) !important; color:#6b4e00 !important;
+  border-color:rgba(250,204,21,.98) !important;
+  box-shadow:0 0 0 1px rgba(253,224,71,.7) inset, 0 0 12px rgba(250,204,21,.72), 0 0 22px rgba(250,204,21,.32) !important;
+}
+
+/* ── ① 표준 요금표(docset) — 작동 중 형광 불빛 통일 ── */
+/* 동의서 / 요금표 / 계산서 3탭 활성 */
+#dsWrap .ds-tabs:has(.ds-tab.on){
+  border-color:var(--rk-glow-cyan-line) !important;
+  box-shadow:inset 0 0 0 1px rgba(125,211,252,.5), 0 0 12px rgba(56,189,248,.55), 0 0 20px rgba(56,189,248,.22) !important;
+}
+#dsWrap .ds-tab.on, #dsTab0.on, #dsTab1.on, #dsTab2.on{
+  background:linear-gradient(180deg,#dbf3ff 0%,#a6dbfc 100%) !important;
+  color:#043b5c !important;
+  box-shadow:inset 0 0 0 1.5px var(--rk-glow-cyan-line), inset 0 0 14px rgba(125,211,252,.55), inset 0 -2px 0 rgba(56,189,248,.85) !important;
+}
+/* 1 견인 / 2 구난·실비 활성 버튼 */
+.ds-feetab.on{
+  background:linear-gradient(180deg,#dff4ff 0%,#aedffc 100%) !important;
+  color:#043b5c !important; border-color:var(--rk-glow-cyan-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 0 0 1px rgba(125,211,252,.5), 0 0 12px rgba(56,189,248,.62), 0 0 22px rgba(56,189,248,.26) !important;
+}
+/* 체크된 하체작업 / 특수용도형 / 회차비 */
+.ds-kmchip.is-on{
+  background:linear-gradient(135deg,#ddf3ff 0%,#b4e3fd 100%) !important;
+  color:#043b5c !important; border-color:var(--rk-glow-cyan-line) !important;
+  box-shadow:inset 0 0 0 1px rgba(125,211,252,.6), 0 0 11px rgba(56,189,248,.58), 0 0 20px rgba(56,189,248,.24) !important;
+}
+.ds-kmchip.is-on .ds-ck{ color:#0284c7 !important; }
+/* 선택된 1~5구간 헤더 */
+#dsTowTbl thead th.ds-segh.is-sel{
+  background:linear-gradient(180deg,#dbf3ff 0%,#a6dbfc 100%) !important; color:#043b5c !important;
+  box-shadow:inset 0 4px 0 0 var(--seg-c,#7cc8ef), inset 0 0 0 1.5px var(--rk-glow-cyan-line), inset 0 0 12px rgba(125,211,252,.5) !important;
+}
+#dsTowTbl thead th.ds-segh.is-sel small{ color:#1f6a96 !important; }
+/* 선택된 금액 셀 */
+#dsTowTbl tr:not(.ds-over-row) td.ds-cell.is-sel,
+#dsTowTbl tr.ds-over-row td.ds-cell.is-sel{
+  background:linear-gradient(135deg,#dcf3ff 0%,#b2e1fd 100%) !important;
+  box-shadow:inset 0 0 0 1.5px var(--rk-glow-cyan-line), inset 0 0 12px rgba(125,211,252,.55) !important;
+}
+#dsTowTbl td.ds-cell.is-sel b{ color:#043b5c !important; }
+#dsTowTbl td.ds-cell.is-sel .ds-ck{ color:#0284c7 !important; }
+@media (prefers-reduced-motion: reduce){
+  .tr-chip.on, .ds-feetab.on, .ds-kmchip.is-on{ transition:none !important; }
+}
+
+/* ── ② 거리 줄 세로 막대 «|» 제거 안전장치 ── */
+.ds-kmdiv{ display:none !important; }
+.ds-kmbar{ gap:4px; }
+
+/* ── ③ 동그란 파란 «레키 핀» 1규칙 — 4+1 CCTV 지도 핀과 같은 모양 ── */
+.tr-map-pin{
+  width:36px; height:36px; margin:-18px 0 0 -18px;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 30%, #63bff2 0%, #2488dc 46%, #0a55a8 100%);
+  border:3px solid #fff;
+  box-shadow:0 0 0 1.5px rgba(56,189,248,.88), 0 0 12px rgba(56,189,248,.55), 0 4px 10px rgba(2,20,36,.34);
+  padding:1px; box-sizing:border-box;
+}
+.tr-map-pin img{ width:100%; height:100%; object-fit:contain; border-radius:50%; display:block; background:transparent; }
+.tr-map-pin::after{ display:none !important; content:none !important; }   /* 하단 꼬리 삼각형 제거 → 깔끔한 원형 */
+.tr-map-pin::before{
+  left:50%; top:50%; width:36px; height:36px; margin:-18px 0 0 -18px;
+  border:2px solid rgba(56,189,248,.55);
+}
+/* 도착·경유·내 위치 모두 같은 파란 레키 핀(빨간 핀 폐지) */
+.tr-map-pin.red, .tr-map-pin.end{
+  background:radial-gradient(circle at 50% 30%, #63bff2 0%, #2488dc 46%, #0a55a8 100%);
+  box-shadow:0 0 0 1.5px rgba(56,189,248,.88), 0 0 12px rgba(56,189,248,.55), 0 4px 10px rgba(2,20,36,.34);
+}
+.tr-map-pin.red::before, .tr-map-pin.end::before{ border-color:rgba(56,189,248,.55); }
+.tr-map-pin.via{ background:radial-gradient(circle at 50% 30%, #63bff2 0%, #2488dc 46%, #0a55a8 100%); }
+.tr-map-here.tr-map-pin{ left:50%; top:50%; width:36px; height:36px; margin:-18px 0 0 -18px; background:radial-gradient(circle at 50% 30%, #63bff2 0%, #2488dc 46%, #0a55a8 100%); }
+.tr-map-tag.tr-map-tag-pin{ transform:translate(-50%,-360%); }
+.tr-map-tag.tr-map-tag-pin.low{ transform:translate(-50%,150%); }
+/* 멀티 모니터 경로·지도 타일 핀 — 📍 이모지 대신 동그란 파란 레키 핀 */
+.tr-mm-map .pin{ display:none !important; }
+.tr-mm-map .tr-mm-pin{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:30px; height:30px; border-radius:50%; padding:1px; box-sizing:border-box; overflow:hidden;
+  background:radial-gradient(circle at 50% 30%, #63bff2 0%, #2488dc 46%, #0a55a8 100%);
+  border:2.5px solid #fff;
+  box-shadow:0 0 0 1.5px rgba(56,189,248,.85), 0 0 10px rgba(56,189,248,.5), 0 3px 8px rgba(2,20,36,.32);
+  pointer-events:none;
+}
+.tr-mm-map .tr-mm-pin img{ position:static !important; width:100% !important; height:100% !important; object-fit:contain; border-radius:50%; display:block; max-width:none; }
