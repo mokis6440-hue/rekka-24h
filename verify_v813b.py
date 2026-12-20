@@ -20,8 +20,8 @@ SHOTS = '/workspace/shots/v813b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8879
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813b&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813b&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813c&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813c&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_HUD_반투명반사자막_입력및답변_412x900.png'
 SHOT2 = SHOTS + '/02_kb-open_미니필름바_중복파장제거_412x900.png'
@@ -159,12 +159,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813b'"),
-            core: sw.includes("'./talk.html?v=813b'") && sw.includes("'./assets/talk-mode.css?v=813b'") && sw.includes("'./assets/talk-mode.js?v=813b'")
-              && sw.includes("'./assets/rk-karaoke-v730.js?v=813b'") && sw.includes("'./assets/rk-kara-v796.js?v=813b'") && sw.includes("'./assets/yt-official-v622.js?v=813b'"),
-            note: sw.indexOf('v813b — ') >= 0 }; }""")
-        check('v813b-0a 버전 태그: talk.html?v=813b · talk-mode.css/js?v=813b · sw.js CACHE rekka-24h-v813b + CORE(813b) + 주석',
-              'talk-mode.js?v=813b' in v0['js'] and 'talk-mode.css?v=813b' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813c'"),
+            core: sw.includes("'./talk.html?v=813c'") && sw.includes("'./assets/talk-mode.css?v=813c'") && sw.includes("'./assets/talk-mode.js?v=813c'")
+              && sw.includes("'./assets/rk-karaoke-v730.js?v=813c'") && sw.includes("'./assets/rk-kara-v796.js?v=813c'") && sw.includes("'./assets/yt-official-v622.js?v=813c'"),
+            note: sw.indexOf('v813c — ') >= 0 }; }""")
+        check('v813b-0a 버전 태그(v813c 호환): talk.html?v=813c · talk-mode.css/js?v=813c · sw.js CACHE rekka-24h-v813c + CORE(813c) + 주석',
+              'talk-mode.js?v=813c' in v0['js'] and 'talk-mode.css?v=813c' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── (steering) 홈 부채꼴 캐러셀 복원 + 원터치 세트 4장이 그 안에 ──
         hm = pg.evaluate("""() => { const q = s => document.querySelector(s); const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };
@@ -213,16 +213,16 @@ def main():
         pg.click('#textInput')
         pg.fill('#textInput', '유튜브로 이선희 소녀의 기도 틀어줘')
         pg.wait_for_timeout(380)
-        hudU = pg.evaluate("""() => { const q = s => document.querySelector(s); const h = q('#hudSub'); const r = h.getBoundingClientRect(), a = q('#appPane').getBoundingClientRect(), v = q('#appViews').getBoundingClientRect(), rt = q('#talkRoot').getBoundingClientRect();
+        hudU = pg.evaluate("""() => { const q = s => document.querySelector(s); const h = q('#hudSub'); const r = h.getBoundingClientRect(), a = q('#appPane').getBoundingClientRect(), v = q('#appViews').getBoundingClientRect(), rt = q('#talkRoot').getBoundingClientRect(); const yw = q('#ytPlayerWrap'); const ywr = yw ? yw.getBoundingClientRect() : null;
           const cs = getComputedStyle(h), tx = getComputedStyle(q('#hudUTx'));
           return { hidden: h.hidden, cls: h.className, disp: cs.display, phase: h.getAttribute('data-phase'), u: q('#hudUTx').textContent, a: q('#hudATx').textContent,
-            top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), viewsBottom: Math.round(v.bottom), appBottom: Math.round(a.bottom), rootRight: Math.round(rt.right),
+            top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), viewsBottom: Math.round(v.bottom), appBottom: Math.round(a.bottom), rootRight: Math.round(rt.right), wrapTop: ywr ? Math.round(ywr.top) : null, wrapBottom: ywr ? Math.round(ywr.bottom) : null,
             pe: cs.pointerEvents, bf: cs.backdropFilter || cs.webkitBackdropFilter || 'none', bgImg: cs.backgroundImage.slice(0, 70), op: cs.opacity,
             ts: tx.textShadow, color: tx.color, fs: parseFloat(tx.fontSize), tag: (q('#hudU .tr-hud-tag') || {}).textContent }; }""")
-        check('v813b-H1 입력 중 HUD 실시간 자막: 위 화면(유튜브) 하단 가장자리(뷰 하단 위)에 반투명 유리 띠 + 내 글씨 즉시 표시 · pointer-events none · blur 0(rgba 유리) · 흰/하늘빛 반사 그림자',
+        check('v813b-H1 입력 중 HUD 실시간 자막: 유튜브 영상 하단 가장자리(v813c — 하단 썸네일 줄 위가 아닌 영상 하단)에 반투명 유리 띠 + 내 글씨 즉시 표시 · pointer-events none · blur 0(rgba 유리) · 흰/하늘빛 반사 그림자',
               hudU['hidden'] is False and 'on' in hudU['cls'] and hudU['disp'] == 'flex' and hudU['phase'] == 'user' and hudU['u'] == '유튜브로 이선희 소녀의 기도 틀어줘' and hudU['tag'] == '나'
               and hudU['pe'] == 'none' and hudU['bf'] == 'none' and hudU['bgImg'].startswith('linear-gradient') and 'rgba' in hudU['bgImg']
-              and '125, 211, 252' in hudU['ts'] and hudU['fs'] >= 13 and 0 <= hudU['bottom'] - hudU['viewsBottom'] + 8 <= 12 and hudU['top'] >= 4
+              and '125, 211, 252' in hudU['ts'] and hudU['fs'] >= 13 and hudU['wrapBottom'] is not None and 0 <= hudU['wrapBottom'] - hudU['bottom'] - 6 <= 8 and hudU['top'] >= hudU['wrapTop'] and hudU['bottom'] <= hudU['viewsBottom'] - 20 and hudU['top'] >= 4
               and hudU['left'] >= 4 and hudU['right'] <= hudU['rootRight'] - 4, hudU)
 
         # 인기 칩 1터치 → 검색·재생

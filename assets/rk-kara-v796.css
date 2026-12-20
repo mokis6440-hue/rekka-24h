@@ -629,3 +629,12 @@
   box-shadow:0 3px 12px rgba(2,132,199,.32);
 }
 #rkk-bar #rkk-fam-btn:not(.on){ background:#f8fafc; border-color:#cbd5e1; color:#64748b; }
+
+/* ══ v813c — 노래방 검색 결과가 짧을 때(4개 등) 검색 화면(#rkyo.rkk-kb) 아래로 톡방이 어정쩡하게 비치던 자리 정리
+   · 키보드(visualViewport) 높이에 맞춰 줄어든 #rkyo 바로 아래에 결과 목록과 같은 깔끔한 연하늘 단색(#eef8ff) 덮개를 깐다
+   · 카드 터치·포커스 해제(rkk-kb 해제) 순간 바로 사라져 일반 화면은 그대로 ══ */
+#rkyo.rkk-on.rkk-kb{ position:fixed; }
+#rkyo.rkk-on.rkk-kb::after{
+  content:""; position:absolute; left:0; right:0; top:100%; height:100vh;
+  background:#eef8ff; pointer-events:none;
+}

@@ -1629,11 +1629,16 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .tr-mm-naver{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(160deg,#ecfdf5,#d1fae5);color:#065f46;font-size:10px;font-weight:900}
 .tr-mm-naver button{border:0;border-radius:999px;padding:3px 8px;font-size:9px;font-weight:900;background:#10b981;color:#fff}
 .tr-mm-note{flex:0 0 auto;padding:0 10px 3px;font-size:8.5px;font-weight:700;color:var(--ink-3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tr-mm-grid[data-n="2"]{--mm-cols:2;--mm-rows:1}
-.tr-mm-grid[data-n="3"]{--mm-cols:3;--mm-rows:1}
-.tr-mm-grid[data-n="4"]{--mm-cols:2;--mm-rows:2}
-.tr-mm-grid[data-n="5"]{--mm-cols:3;--mm-rows:2}
-.tr-mm-grid[data-n="6"]{--mm-cols:3;--mm-rows:2}
+/* v813c — 칸 수별 고정 레이아웃(3열 국수 가락 완전 폐지):
+   1칸 전체 100% · 2칸 위/아래 · 3칸 T자(위 1칸 가로 100% 52% + 아래 2칸 50:50 48%) · 4칸 2×2 · 5~6칸 위2·중간2·아래1~2(2열×3행) */
+.tr-mm-grid[data-n="1"]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.tr-mm-grid[data-n="2"]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.tr-mm-grid[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
+.tr-mm-grid[data-n="3"] > .tr-mm-tile:nth-child(1){grid-column:1 / -1}
+.tr-mm-grid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.tr-mm-grid[data-n="5"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.tr-mm-grid[data-n="5"] > .tr-mm-tile:nth-child(5){grid-column:1 / -1}
+.tr-mm-grid[data-n="6"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
 
 /* ══ v804 (steering) — ① 큰 레키 원 확장 시 상태줄 “레키가 …” 잘림 해소
    [큰 레키 원(144px)] [레키 / 상태 문구] [지우기] 가 1줄을 다 쓰고, 빨간 파장(.tr-eq)은 아래 2줄째로 내려온다.
@@ -1803,9 +1808,10 @@ video.tr-home-hero-img{overflow:hidden;pointer-events:none}
 .tr-route-sum[hidden]{display:none}
 
 /* ⑥ 멀티 모니터 — 우측 스피커 아이콘(38px)이 [닫기]·오른쪽 타일을 가리지 않게 전용 여백 */
-.tr-root[data-view="multi"] .tr-mm-head{padding-right:44px}
-.tr-root[data-view="multi"] .tr-mm-grid{padding-right:44px}
-.tr-root[data-view="multi"] .tr-mm-note{padding-right:44px}
+/* v813c — 멀티 모니터 화면 우측 스피커 동그라미(#volBar)는 v813b 에서 삭제 — 남아 있던 우측 44px 여백을 거두어 타일이 가로 100%를 꽉 쓴다 */
+.tr-root[data-view="multi"] .tr-mm-head{padding-right:10px}
+.tr-root[data-view="multi"] .tr-mm-grid{padding-right:4px}
+.tr-root[data-view="multi"] .tr-mm-note{padding-right:10px}
 
 /* ⑦ 외국인 음성 자동 감지 토글 칩 */
 .tr-chip-lang.on{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;border-color:#6ee7b7}
@@ -4043,3 +4049,178 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 .tr-mm-sp span, .tr-mm-sp b, .tr-mm-sp em{ word-break:keep-all; overflow-wrap:break-word; }
 .tr-mm-sp .tr-mm-nw{ font-style:normal; white-space:nowrap; }   /* «서명·저장» 단어 통째 */
 .tr-mm-ph .tr-mm-retry{ display:block; font-style:normal; margin-top:4px; font-size:8.5px; font-weight:800; color:#0284c7; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v813c — 2026-12-20
+     ① 멀티 모니터 칸 수별 고정 레이아웃 보정 — 3분할 T자 아래 2칸·4·5·6분할 빈 카드 컴팩트·중앙 정렬
+        (3열 국수 가락 폐지는 위 .tr-mm-grid[data-n] 규칙 교체 · 2칸 위/아래 · 3칸 위1+아래2 · 4칸 2×2 · 5~6칸 2열×3행)
+     ② 채팅창 투명 모드 [투명] — 뒤 화면(멀티·CCTV·유튜브·지도)이 폰 끝까지 100% 깔리고
+        그 위에 반투명 유리(rgba(8,20,40,.34~.48) + rgba(255,255,255,.26) 테두리 + 흰 글씨 text-shadow)로
+        떠 있는 「화면 위에 화면」 · backdrop-filter blur 과용 0(발열 0) · 빈 채팅 배경은 뒤 화면 터치 통과
+     ③ [고정/자동/말림] 줄 오른쪽 [투명] 토글 버튼
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 멀티 모니터 작은 칸(3분할 아래 2칸 · 4·5·6분할) 빈 카드: 컴팩트 + 가운데 정렬 ── */
+.tr-mm-grid[data-n="3"] > .tr-mm-tile:nth-child(n+2) .tr-mm-sp,
+.tr-mm-grid[data-n="4"] .tr-mm-sp,
+.tr-mm-grid[data-n="5"] .tr-mm-sp,
+.tr-mm-grid[data-n="6"] .tr-mm-sp{ gap:1px; padding:5px 4px; background:radial-gradient(120% 120% at 50% 46%, #ffffff 0%, #e3f2ff 100%); }
+.tr-mm-grid[data-n="3"] > .tr-mm-tile:nth-child(n+2) .tr-mm-sp i,
+.tr-mm-grid[data-n="4"] .tr-mm-sp i,
+.tr-mm-grid[data-n="5"] .tr-mm-sp i,
+.tr-mm-grid[data-n="6"] .tr-mm-sp i{ font-size:20px; }
+.tr-mm-grid[data-n="3"] > .tr-mm-tile:nth-child(n+2) .tr-mm-sp b,
+.tr-mm-grid[data-n="4"] .tr-mm-sp b,
+.tr-mm-grid[data-n="5"] .tr-mm-sp b,
+.tr-mm-grid[data-n="6"] .tr-mm-sp b{ font-size:11.5px; }
+.tr-mm-grid[data-n="3"] > .tr-mm-tile:nth-child(n+2) .tr-mm-sp em,
+.tr-mm-grid[data-n="4"] .tr-mm-sp em,
+.tr-mm-grid[data-n="5"] .tr-mm-sp em,
+.tr-mm-grid[data-n="6"] .tr-mm-sp em{ margin-top:1px; }
+/* 멀티 화면에서는 우측 통합 음악 막대도 숨김(칸마다 🔊 버튼 · 타일 가림 0) */
+.tr-root[data-view="multi"] .tr-musicbar{ display:none !important; }
+/* 투명 모드에서는 멀티 하단 안내줄을 덮지 않는다(입력칸 유리 뒤로 글씨 비침 0) */
+.tr-root[data-chat-trans="1"] .tr-mm-note{ display:none !important; }
+
+/* ── ③ [고정/자동/말림] 줄 + [투명] 토글 ── */
+.tr-gzbar{ gap:5px; padding:3px 8px 2px; }
+.tr-gzbar .tr-gzseg{ flex:1 1 auto; width:auto; min-width:0; max-width:330px; }
+.tr-transbtn{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  height:24px; padding:0 9px; border-radius:999px; border:1px solid rgba(125,211,252,.9);
+  background:rgba(255,255,255,.84); color:#075985; font-family:inherit; font-size:10.5px; font-weight:900;
+  letter-spacing:-.25px; line-height:1; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 3px rgba(56,140,190,.12);
+}
+.tr-transbtn::before{ content:""; width:6px; height:6px; border-radius:50%; background:rgba(125,211,252,.7); flex:0 0 auto; }
+.tr-transbtn:active{ transform:scale(.96); }
+.tr-transbtn.is-on{ background:linear-gradient(180deg,#0b2d4d 0%,#0f3f6b 100%); color:#fff; border-color:rgba(125,211,252,.95);
+  box-shadow:0 0 0 1px rgba(56,189,248,.5), 0 3px 10px rgba(2,32,60,.28); }
+.tr-transbtn.is-on::before{ background:#38bdf8; box-shadow:0 0 6px rgba(56,189,248,.95); }
+@media (max-width:380px){ .tr-transbtn{ padding:0 8px; font-size:10px; } }
+
+/* ── ② 채팅창 투명 모드 ON — 뒤 화면 100% + 반투명 유리 「화면 위에 화면」 ── */
+.tr-root[data-chat-trans="1"] .tr-app{
+  height:100% !important; max-height:100% !important; flex:1 1 auto !important;
+}
+.tr-root[data-chat-trans="1"][data-size="hide"] .tr-app > *{ visibility:visible !important; }
+.tr-root[data-chat-trans="1"] #grabber,
+.tr-root[data-chat-trans="1"] .tr-marquee{ display:none !important; }
+.tr-root[data-chat-trans="1"].tr-mini .tr-app-views{
+  position:static !important; left:auto !important; top:auto !important; width:auto !important; height:auto !important;
+  flex:1 1 auto !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; background:transparent !important;
+}
+.tr-root[data-chat-trans="1"].tr-mini .tr-app-views > .tr-view.is-on{
+  inset:0 !important; width:auto !important; height:auto !important; transform:none !important; pointer-events:auto !important;
+}
+.tr-root[data-chat-trans="1"].tr-mini .tr-minibar{ display:none !important; }
+.tr-root[data-chat-trans="1"].tr-film-shrink .tr-app-views > .tr-view.is-on{ inset:0 !important; height:auto !important; transform:none !important; opacity:1 !important; }
+.tr-root[data-chat-trans="1"].kb-open{ background:transparent !important; }
+.tr-root[data-chat-trans="1"].kb-open:not(.kb-film) .tr-app{ display:flex !important; }
+.tr-root[data-chat-trans="1"]:not(.kb-open) .tr-gzbar{ display:flex !important; }
+.tr-root[data-chat-trans="1"] .tr-chat{
+  position:absolute; left:0; right:0; top:0; bottom:0; z-index:30;
+  min-height:0 !important; overflow:visible !important;
+  background:transparent !important; pointer-events:none;
+  justify-content:flex-end; padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.tr-root[data-chat-trans="1"] .tr-chat-head{ display:none !important; }
+.tr-root[data-chat-trans="1"] .tr-wx{ display:none !important; }
+.tr-root[data-chat-trans="1"] .tr-bubbles{
+  display:flex !important; flex:1 1 auto; min-height:0; background:transparent !important;
+  pointer-events:none; padding:6px 12px 4px;
+}
+.tr-root[data-chat-trans="1"] .tr-bubbles::before{ content:""; display:block; flex:1 1 0; min-height:0; }
+.tr-root[data-chat-trans="1"] .tr-bubbles > .tr-msg,
+.tr-root[data-chat-trans="1"] .tr-bubbles .tr-bub,
+.tr-root[data-chat-trans="1"] .tr-bubbles .tr-qchips{ pointer-events:auto; }
+.tr-root[data-chat-trans="1"] .tr-gzbar,
+.tr-root[data-chat-trans="1"] .tr-inputbar{ pointer-events:auto; }
+.tr-root[data-chat-trans="1"] .tr-gzbar{ background:transparent !important; }
+
+/* 유리 톤 — rgba(8,20,40,.34~.48) + rgba(255,255,255,.26) 테두리 + 흰 글씨 text-shadow (blur 0) */
+.tr-root[data-chat-trans="1"] .tr-gz{
+  background:rgba(8,20,40,.46) !important; border:1px solid rgba(255,255,255,.26) !important;
+  color:#f4fbff !important; text-shadow:0 1px 3px rgba(0,8,20,.95); box-shadow:0 3px 10px rgba(0,8,20,.3) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-gz::before{ background:rgba(255,255,255,.65) !important; }
+.tr-root[data-chat-trans="1"] .tr-gz.is-on{
+  background:rgba(56,189,248,.60) !important; border-color:rgba(255,255,255,.55) !important; color:#fff !important;
+  box-shadow:0 0 0 1px rgba(125,211,252,.55), 0 3px 10px rgba(0,8,20,.3) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-gz.is-on::before{ background:#fff !important; box-shadow:0 0 6px rgba(255,255,255,.85) !important; }
+.tr-root[data-chat-trans="1"] .tr-transbtn.is-on{
+  background:rgba(8,20,40,.55) !important; border-color:rgba(255,255,255,.5) !important; color:#fff !important;
+  box-shadow:0 0 0 1px rgba(125,211,252,.65), 0 3px 10px rgba(0,8,20,.3) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-transbtn.is-on::before{ background:#7dd3fc !important; }
+
+.tr-root[data-chat-trans="1"] .tr-inputbar{
+  background:transparent !important; border-top:0 !important; box-shadow:none !important;
+  padding:4px 10px calc(8px + env(safe-area-inset-bottom,0px)) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-inputbar .tr-bar-top .tr-text{
+  background:rgba(8,20,40,.48) !important; border:1px solid rgba(255,255,255,.26) !important; color:#fff !important;
+  text-shadow:0 1px 3px rgba(0,8,20,.95); box-shadow:0 4px 14px rgba(0,8,20,.28) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-inputbar .tr-bar-top .tr-text::placeholder{
+  color:rgba(255,255,255,.86) !important; text-shadow:0 1px 3px rgba(0,8,20,.9);
+}
+.tr-root[data-chat-trans="1"] .tr-inputbar .tr-bar-top .tr-text:focus{
+  background:rgba(8,20,40,.5) !important; border-color:rgba(125,211,252,.95) !important;
+  box-shadow:0 0 0 3px rgba(56,189,248,.28), 0 4px 14px rgba(0,8,20,.26) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-typeph{ color:rgba(255,255,255,.86); text-shadow:0 1px 3px rgba(0,8,20,.9); }
+.tr-root[data-chat-trans="1"] .tr-typetag{ background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.34); color:#fff; }
+.tr-root[data-chat-trans="1"] .tr-typewrap .tr-keysnd{ background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); color:#fff; }
+.tr-root[data-chat-trans="1"] .tr-typewrap .tr-keysnd.is-muted{ background:rgba(244,63,94,.34); border-color:rgba(255,255,255,.32); color:#ffe4e6; }
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-ibtn{
+  background:rgba(8,20,40,.46); border:1px solid rgba(255,255,255,.26); color:#fff;
+  box-shadow:0 4px 14px rgba(0,8,20,.26);
+}
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-ibtn-lb{ color:#fff !important; text-shadow:0 1px 3px rgba(0,8,20,.95); }
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-mic{
+  background:linear-gradient(135deg, rgba(14,165,233,.84) 0%, rgba(37,99,235,.84) 100%);
+  border:1px solid rgba(255,255,255,.3); box-shadow:0 4px 14px rgba(0,8,20,.26);
+}
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-contbtn{
+  background:rgba(8,20,40,.46); border:1px solid rgba(255,255,255,.26); color:#fff;
+  box-shadow:0 4px 14px rgba(0,8,20,.26);
+}
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-contbtn #contLabel{ color:#fff !important; text-shadow:0 1px 3px rgba(0,8,20,.95); }
+.tr-root[data-chat-trans="1"] .tr-bar-btns .tr-contbtn.on{
+  background:linear-gradient(135deg, rgba(5,150,105,.9) 0%, rgba(8,145,178,.9) 100%); border-color:rgba(255,255,255,.36);
+}
+
+/* 말풍선 — 짙은 남색 반투명 유리 + 선명한 흰 글씨 */
+.tr-root[data-chat-trans="1"] .tr-msg.user .tr-bub{
+  background:rgba(8,20,40,.48) !important; border:1px solid rgba(255,255,255,.26) !important; color:#fff !important;
+  text-shadow:0 1px 3px rgba(0,8,20,.95), 0 0 6px rgba(0,8,20,.55); box-shadow:0 6px 16px rgba(0,8,20,.36) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-msg.ai .tr-bub{
+  background:rgba(8,20,40,.48) !important; border:1px solid rgba(255,255,255,.26) !important; color:#fff !important;
+  text-shadow:0 1px 3px rgba(0,8,20,.95), 0 0 6px rgba(0,8,20,.55); box-shadow:0 6px 16px rgba(0,8,20,.34) !important;
+}
+.tr-root[data-chat-trans="1"] .tr-msg.sys .tr-bub{
+  background:rgba(8,20,40,.34) !important; border:1px dashed rgba(255,255,255,.4) !important; color:#eaf6ff !important;
+  text-shadow:0 1px 2px rgba(0,8,20,.7);
+}
+.tr-root[data-chat-trans="1"] .tr-msg.pending .tr-bub{ background:rgba(8,20,40,.36) !important; border:1px solid rgba(186,230,253,.6) !important; color:#e0f2fe !important; }
+.tr-root[data-chat-trans="1"] .tr-msg.user.pending .tr-bub{ background:rgba(8,20,40,.4) !important; border:1.5px dashed rgba(125,211,252,.8) !important; color:#fff !important; }
+.tr-root[data-chat-trans="1"] .tr-msg.user.pending .tr-bub .tr-dots i{ background:#7dd3fc; }
+.tr-root[data-chat-trans="1"] .tr-msg.ai .tr-av{ border-color:rgba(255,255,255,.7) !important; box-shadow:0 2px 8px rgba(0,8,20,.4) !important; }
+.tr-root[data-chat-trans="1"] .tr-uav{ background:rgba(8,20,40,.44); border-color:rgba(255,255,255,.4); color:#e0f2fe; box-shadow:0 2px 8px rgba(0,8,20,.4); }
+.tr-root[data-chat-trans="1"] .tr-bub a{ color:#7dd3fc; }
+.tr-root[data-chat-trans="1"] .tr-bub-eq i{ background:#7dd3fc; }
+.tr-root[data-chat-trans="1"] .tr-guide-row{ background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.24) !important; color:#fff !important; box-shadow:none !important; }
+.tr-root[data-chat-trans="1"] .tr-guide-tx b{ color:#fff !important; }
+.tr-root[data-chat-trans="1"] .tr-guide-tx em{ color:#cfe8ff !important; }
+.tr-root[data-chat-trans="1"] .tr-qchip{ background:rgba(8,20,40,.42) !important; border-color:rgba(255,255,255,.3) !important; color:#fff !important; text-shadow:0 1px 2px rgba(0,8,20,.7); }
+.tr-root[data-chat-trans="1"] .tr-zerobar,
+.tr-root[data-chat-trans="1"] .tr-vfb,
+.tr-root[data-chat-trans="1"] .tr-liveprev,
+.tr-root[data-chat-trans="1"] .tr-attach{
+  background:rgba(8,20,40,.42) !important; border-color:rgba(255,255,255,.26) !important; color:#eaf6ff !important; text-shadow:0 1px 2px rgba(0,8,20,.7);
+}
+.tr-root[data-chat-trans="1"] .tr-attach span{ color:#fff !important; }
+.tr-root[data-chat-trans="1"] .tr-zero-tx{ color:#eaf6ff !important; }

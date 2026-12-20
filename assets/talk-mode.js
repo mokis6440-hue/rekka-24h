@@ -6537,10 +6537,10 @@
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
-    { key:'set:dispatch', hset:'dispatch', label:'출동', sub:'바로출동 지도 · 주변 CCTV · 구난동의서', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },
+    { key:'set:dispatch', hset:'dispatch', label:'출동', sub:'바로출동 · CCTV · 동의서', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },
     { key:'set:docs',     hset:'docs',     label:'서류', sub:'동의서 · 요금표 · 계산서', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },
-    { key:'set:move',     hset:'move',     label:'이동', sub:'경로 지도 · 고속도로/국도 CCTV · 보험사·휴게소', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
-    { key:'set:rest',     hset:'rest',     label:'휴식', sub:'유튜브 · 레키 숏폼 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
+    { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
+    { key:'set:rest',     hset:'rest',     label:'휴식', sub:'유튜브 · 숏폼 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
   ];
   var PF_INDEX = {}, PF_ORDER = [];
   PF_ITEMS.forEach(function (it, i) { PF_INDEX[it.key] = it; PF_ORDER.push(it.key); });
@@ -8652,7 +8652,8 @@
     initVolBar();
     initEdgeHold();
     initBgFx();       /* v804 — 배경 날씨·계절 효과(비·눈·계절 틴트·폭염·크리스마스) */
-    initMulti();      /* v804 — 멀티 모니터 */
+    try { initMulti(); } catch (eMmI) {}   /* v804 — 멀티 모니터 */
+    try { initChatTrans(); } catch (eCtI) {}   /* v813c — 채팅창 투명 모드 [투명] */
     try { zeroModeLoad(); } catch (eZmI) {}   /* v811 — 0원 무료 음성 모드 상태 복원 */
     try { initGoNow(); } catch (eGnI) {}      /* v811 — 바로출동 풀스크린 오버레이 */
     initFeedback();   /* v804 — 💬 피드백·개선 문의 입력 창 */
@@ -9684,6 +9685,54 @@
       }, { passive: true });
       mmGrid.addEventListener('touchcancel', function () { mmSw.ok = false; }, { passive: true });
     }
+  }
+
+  /* ══ v813c — 채팅창 투명 모드 ([투명] 토글 · localStorage rk_chat_trans_v1)
+     · OFF(기본): 기존 그대로 (위 화면 + 아래 톡방)
+     · ON: 뒤 화면(.tr-app)이 폰 세로 끝까지 100% 깔리고, 그 위에 [고정/자동/말림] · 입력칸 ·
+           바닥 3버튼(만능 카메라·톡으로 말하기·말로 다 한다) · 말풍선이 옅은 반투명 유리
+           (rgba(8,20,40,.34~.48) + rgba(255,255,255,.26) 테두리 + 흰 글씨 text-shadow)로 떠 있는
+           「화면 위에 화면」 · blur 과용 0(발열 0) · 빈 채팅 배경은 뒤 화면 터치 통과 */
+  var CHAT_TRANS_KEY = 'rk_chat_trans_v1';
+  var chatTrans = { on: false };
+  function isChatTrans() { return !!chatTrans.on; }
+  function applyChatTrans(on, save) {
+    on = !!on;
+    chatTrans.on = on;
+    try { root.setAttribute('data-chat-trans', on ? '1' : '0'); } catch (e0) {}
+    try { root.classList.toggle('tr-chat-trans', on); } catch (e1) {}
+    var b = document.getElementById('chatTransBtn');
+    if (b) {
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', on ? '채팅창 투명 모드 끄기 — 일반 모드로' : '채팅창 투명 모드 켜기 — 뒤 화면이 비치는 반투명 유리');
+    }
+    if (save !== false) { try { localStorage.setItem(CHAT_TRANS_KEY, on ? '1' : '0'); } catch (e2) {} }
+    if (on) {
+      /* 투명 모드: 위 화면은 항상 100% (접기·미니·필름 없음) */
+      try { setMiniMode(false); } catch (e3) {}
+    }
+    try { hudLayout(); } catch (e4) {}
+    try { syncDeepClass(); } catch (e5) {}
+    try { noteActivity(); updateAuto(); updateGrabLabel(); } catch (e6) {}
+    try { window.__talkChatTrans = { on: on, at: Date.now() }; } catch (e7) {}
+    try { console.log('[talk] chat-trans -> ' + (on ? 'ON' : 'OFF')); } catch (e8) {}
+    return on;
+  }
+  function toggleChatTrans(on) { return applyChatTrans(on == null ? !chatTrans.on : !!on, true); }
+  function initChatTrans() {
+    var b = document.getElementById('chatTransBtn');
+    if (b && !b.__rkBound) {
+      b.__rkBound = 1;
+      b.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        toggleChatTrans();
+        try { window.__talkChatTransClicks = (window.__talkChatTransClicks || 0) + 1; } catch (e1) {}
+      });
+    }
+    var saved = '0';
+    try { saved = localStorage.getItem(CHAT_TRANS_KEY) || '0'; } catch (e2) {}
+    applyChatTrans(saved === '1', false);
   }
 
   /* ══ v804 (steering) — 💬 피드백·개선 문의 입력 창 (빨간 띠 전용 버튼 → 개선 의견 접수) ══════
@@ -13555,7 +13604,7 @@
   function setMiniMode(on) {
     /* v807c — ② 홈 포트폴리오(home)에서는 미니 바·[⏸ 재생/정지]·[⤢ 크게] 없이 5장 입체 카드 그대로 (자동 말림 29%만)
        실제로 영상·유튜브·TV·라디오·CCTV·지도·서류를 열었을 때만 미니 바 사용 */
-    on = !!on && state.mode === 'collapsed' && state.view !== 'home';
+    on = !!on && state.mode === 'collapsed' && state.view !== 'home' && !isChatTrans();   /* v813c — 투명 모드에서는 미니 바로 접지 않음 */
     if (miniState.on === on) { if (on) { try { syncMiniFrame(); updateMiniInfo(); } catch (e0) {} } return; }
     miniState.on = on;
     root.classList.toggle('tr-mini', on);
@@ -14696,8 +14745,8 @@
        · onelink   원링크 고객 출동 상황실 · 기사 관제 (onelink-v614)
        · karaoke   레키 노래방 (yt-official-v622 + rk-karaoke-v730 + rk-kara-v796) */
   var TALK_BUNDLES = {
-    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813b', 'assets/rk-kara-v796.css?v=813b'],
-      js: ['assets/yt-official-v622.js?v=813b', 'assets/rk-karaoke-v730.js?v=813b', 'assets/rk-kara-v796.js?v=813b'] },
+    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
+      js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=807'], js: ['assets/rk-life-v731.js?v=807h'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
@@ -15842,6 +15891,7 @@
       var v = state && state.view;
       if (!v || v === 'home' || v === 'daily' || v === 'docset' || v === 'docscan') return false;
       if (root.getAttribute('data-size') === 'hide') return false;
+      if (isChatTrans()) return false;   /* v813c — 투명 모드에서는 말풍선이 이미 위 화면 위에 떠 있어 HUD 자막을 겹치지 않는다 */
       return true;
     } catch (e0) { return false; }
   }
@@ -15855,12 +15905,29 @@
       var rr = root.getBoundingClientRect(), ar = appPane.getBoundingClientRect();
       var vr = (viewsHost && viewsHost.getBoundingClientRect) ? viewsHost.getBoundingClientRect() : ar;
       var kbOn = root.classList.contains('kb-open');
+      var transOn = root.getAttribute('data-chat-trans') === '1';
       var h = hudSub.offsetHeight || 36;
       var top, base;
       if (kbOn) { top = Math.round(ar.bottom - rr.top + 3); base = Math.round(ar.bottom - rr.top); }
       else {
-        /* 위 화면(영상·지도·CCTV 본문)의 하단 가장자리 위에 띄운다 — 유리 폴더 띠(마퀴)는 가리지 않는다 */
-        base = Math.round(vr.bottom - rr.top);
+        /* v813c — 투명 모드에서는 바닥 독(고정/자동/말림 줄·입력칸) 바로 위에 띄운다(입력칸 뒤로 숨지 않게) */
+        var dockTop = null;
+        if (transOn) {
+          var gzR = gzBarEl ? gzBarEl.getBoundingClientRect() : null;
+          var ibR = inputBarEl ? inputBarEl.getBoundingClientRect() : null;
+          dockTop = (gzR && gzR.height > 4) ? gzR.top : (ibR ? ibR.top : vr.bottom);
+        }
+        /* v813c — 유튜브는 하단 썸네일 목록 위가 아니라 «영상 하단 가장자리»에 얹는다 */
+        var anchorBottom = vr.bottom;
+        if (state.view === 'youtube') {
+          var ytw = document.getElementById('ytPlayerWrap');
+          if (ytw && ytw.getBoundingClientRect) {
+            var yr = ytw.getBoundingClientRect();
+            if (yr.height > 20) anchorBottom = yr.bottom;
+          }
+        }
+        if (transOn && dockTop != null) anchorBottom = Math.min(anchorBottom, dockTop);
+        base = Math.round(anchorBottom - rr.top);
         top = Math.round(base - h - 6); if (top < 4) top = 4;
       }
       hudSub.style.top = top + 'px';
@@ -15936,7 +16003,7 @@
   }
   /* ── kb-open 미니 필름 바 ── */
   function syncKbFilm(on) {
-    var film = !!on && state.view !== 'home';
+    var film = !!on && state.view !== 'home' && !isChatTrans();   /* v813c — 투명 모드에서는 필름 바로 말지 않고 100% 뒤 화면 유지 */
     root.classList.toggle('kb-film', film);
     if (film) syncMiniFilm();
   }
@@ -16040,6 +16107,9 @@
     setPfIdx: setPfIdx, openPfCard: openPfCard, renderPf: renderPf,
     /* v802 steering — 연관 세트 자동 세팅 · 포트폴리오 모서리 겹침(peek) */
     autoPairStack: autoPairStack, VIEW_PAIR: VIEW_PAIR, renderPeeks: renderPeeks, PEEK_STYLE: PEEK_STYLE,
+    /* v813c — 채팅창 투명 모드 [투명] 토글 */
+    applyChatTrans: applyChatTrans, toggleChatTrans: toggleChatTrans, isChatTrans: isChatTrans,
+    CHAT_TRANS_KEY: CHAT_TRANS_KEY,
     /* v801q */
     stackNeighbors: stackNeighbors, resolveLeftKey: resolveLeftKey, resolveRightKey: resolveRightKey,
     closeCardByKey: closeCardByKey, applyCardClose: applyCardClose, closeReplyText: closeReplyText,

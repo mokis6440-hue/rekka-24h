@@ -17,8 +17,8 @@ SHOTS = '/workspace/shots/v813'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8878
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813b&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813b&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=813c&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=813c&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_홈_뷔페집원터치세트4종_412x900.png'
 SHOT2 = SHOTS + '/02_CCTV_통일반투명형광_지도상단필터개수_412x900.png'
@@ -135,12 +135,12 @@ def main():
         v0 = pg.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813b'"),
-            core: sw.includes("'./talk.html?v=813b'") && sw.includes("'./assets/talk-mode.css?v=813b'") && sw.includes("'./assets/talk-mode.js?v=813b'")
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v813c'"),
+            core: sw.includes("'./talk.html?v=813c'") && sw.includes("'./assets/talk-mode.css?v=813c'") && sw.includes("'./assets/talk-mode.js?v=813c'")
               && sw.includes("'./assets/rk-cctv-v813.css?v=813'") && sw.includes("'./assets/rk-cctv-v813.js?v=813'") && sw.includes("'./assets/rk-cctv-v812.js?v=813'"),
-            note: sw.indexOf('v813b — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
-        check('v813-0a 버전 태그(v813b 호환): talk.html?v=813b · talk-mode.css/js?v=813b · sw.js CACHE rekka-24h-v813b + CORE(v813b·rk-cctv-v813) + 주석',
-              'talk-mode.js?v=813b' in v0['js'] and 'talk-mode.css?v=813b' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
+            note: sw.indexOf('v813c — ') >= 0 && sw.indexOf('v813 — ') >= 0 }; }""")
+        check('v813-0a 버전 태그(v813c 호환): talk.html?v=813c · talk-mode.css/js?v=813c · sw.js CACHE rekka-24h-v813c + CORE(v813c·rk-cctv-v813) + 주석',
+              'talk-mode.js?v=813c' in v0['js'] and 'talk-mode.css?v=813c' in v0['css'] and v0['cache'] and v0['core'] and v0['note'], v0)
 
         # ── 1-1 [치명적] 본 앱 열기 차단 (?dev=4984 비관리자) ──
         g0 = pg.evaluate("""() => { const T = window.__talk;
@@ -193,10 +193,10 @@ def main():
               and sorted([k for k in hm['keys'] if not k.startswith('set:')]) == exp16
               and hm['sw'] <= hm['iw'] + 1, hm)
         sets_txt = {s_['hset']: s_['text'] for s_ in hm['sets']}
-        check('v813-3a2 세트 카드 문구·이모지: 출동(바로출동 지도·주변 CCTV·구난동의서) · 서류(동의서·요금표·계산서) · 이동(경로 지도·CCTV·보험사·휴게소) · 휴식(유튜브·숏폼·노래방) · 세트엔 즐겨찾기 별 없음',
-              all(k in sets_txt.get('dispatch', '') for k in ['바로출동 지도', '주변 CCTV', '구난동의서'])
+        check('v813-3a2 세트 카드 문구·이모지(v813c 1줄 마감): 출동(바로출동·CCTV·동의서) · 서류(동의서·요금표·계산서) · 이동(경로·CCTV·보험사) · 휴식(유튜브·숏폼·노래방) · 세트엔 즐겨찾기 별 없음',
+              all(k in sets_txt.get('dispatch', '') for k in ['바로출동', 'CCTV', '동의서'])
               and all(k in sets_txt.get('docs', '') for k in ['동의서', '요금표', '계산서'])
-              and all(k in sets_txt.get('move', '') for k in ['경로 지도', 'CCTV', '보험사', '휴게소'])
+              and all(k in sets_txt.get('move', '') for k in ['경로', 'CCTV', '보험사'])
               and all(k in sets_txt.get('rest', '') for k in ['유튜브', '숏폼', '노래방'])
               and all(s_['fav'] is False and s_['hset'] for s_ in hm['sets']), sets_txt)
         pg.screenshot(path=SHOT1)
