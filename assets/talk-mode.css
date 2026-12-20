@@ -21,7 +21,7 @@
   --chat-scale:1;   /* v801s — 두 손가락 핀치·말로 바꾸는 채팅방 말풍선 글씨 배율(0.8~1.5) */
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;height:100svh;height:100dvh;max-height:100svh;max-height:100dvh;overflow:hidden;overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   color:var(--ink);
@@ -57,14 +57,14 @@ img{-webkit-user-drag:none}
    JS(talk-mode.js syncViewportH)가 실제 보이는 높이(window.visualViewport.height)를 --root-h 로 넣는다. */
 .tr-root{
   position:fixed;left:0;right:0;top:var(--root-top,0px);
-  height:100vh;height:100dvh;height:var(--root-h,100dvh);
-  max-height:100dvh;max-height:var(--root-h,100dvh);
+  width:100%;max-width:none;margin:0;
+  height:100vh;height:100svh;height:100dvh;height:var(--root-h,100dvh);
+  max-height:100vh;max-height:100svh;max-height:100dvh;max-height:var(--root-h,100dvh);
   display:flex;flex-direction:column;overflow:hidden;
   padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-  max-width:760px;margin:0 auto;
+  padding-bottom:0;   /* v814h — 하단 안전 여백은 독(.tr-dock) padding-bottom 이 맡는다 */
 }
-@media (min-width:761px){ .tr-root{border-left:1px solid #cfeafd;border-right:1px solid #cfeafd} }
+@media (min-width:761px){ .tr-root{border-left:0;border-right:0} }
 
 /* ── 위: 앱 뷰 ─────────────────────────────────────────────────────────── */
 .tr-app{
@@ -5509,3 +5509,56 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 .ds-scroll{touch-action:pan-x pan-y pinch-zoom}
 .ds-zoomin{display:block}
 .ds-scroll.ds-zoomed{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814h — 폴드·전 규격 100% 전면 노출 · 100dvh · 하단 안드로이드 3버튼 네비 바(48px) 안전 여백 ·
+           폴더 반원 아크 정상 흐름(gap) 배치(더보기 알약 ↔ 레키 겹침 0) · 음성 실패 원인 표시
+     · 실폰 사진(폴드 세로): [만능 카메라·톡으로 말하기·말로 다 한다] 3버튼이 하단 네비 바(||| ○ <)에
+       절반 가려 잘림 · «만능·서류 · 더보기 ›» 검은 알약이 레키 아이콘·말풍선을 덮음
+     · tr-root: max-width 760 제한 해제(width:100%) → 폴드 펼침(674·841)·태블릿·가로에서도 좌우 여백 0
+     · 높이: 100vh → 100svh → 100dvh (+visualViewport --root-h 동기화 유지 · 주소창·태스크바 유무 무관)
+     · 하단 독(.tr-dock=#inputBar): padding-bottom max(12px, env(safe-area-inset-bottom,12px))
+       · Android(TWA·크롬)는 env(safe-area-inset-bottom) 가 0 으로 오는 실기기 사례가 있어 3버튼 네비 바
+         높이 48px 를 최소 바닥으로 확보(html.rk-android) → 48px 가상 네비 바에서도 3버튼 100% 노출(잘림 0)
+       · 버튼 내부 overflow:visible · flex-shrink:0 → 글씨 잘림 0
+     · .tr-arc: position:absolute(채팅 머리줄·말풍선 위를 덮음) → 정상 흐름(flex item)으로 분리(겹침 0px)
+       · 열 때 채팅 공간이 모자라면(고정 76%·가로 펼침 등) 앱 모니터를 잠시 접어 아크 자리를 확보, 닫으면 원복
+       · 높이 <150px 이면 is-compact 1줄 배치
+     · backdrop-filter 추가 0(blur none 유지 · 발열 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+.tr-root{--dock-safe-b:max(12px, env(safe-area-inset-bottom, 12px))}
+html.rk-android .tr-root{--dock-safe-b:max(48px, env(safe-area-inset-bottom, 48px))}
+.tr-root .tr-inputbar.tr-dock{
+  flex:0 0 auto;overflow:visible;
+  padding-bottom:max(12px, env(safe-area-inset-bottom, 12px));
+  padding-bottom:var(--dock-safe-b)!important;
+}
+.tr-root.kb-open .tr-inputbar.tr-dock{padding-bottom:max(10px, env(safe-area-inset-bottom, 10px))!important}
+.tr-root.is-doc-input .tr-inputbar.tr-dock{padding-bottom:8px!important}
+.tr-root .tr-inputbar.tr-dock .tr-bar-btns{overflow:visible;flex-shrink:0}
+.tr-root .tr-inputbar.tr-dock .tr-bar-btns > button{flex-shrink:0;overflow:visible;min-height:40px}
+.tr-root .tr-inputbar.tr-dock .tr-bar-btns > button > span{overflow:visible;text-overflow:clip}
+
+/* 폴더 반원 아크 — 정상 흐름(flex item) 배치: 채팅 머리줄(레키)·말풍선·독을 절대 덮지 않는다 */
+.tr-root .tr-chat > .tr-bubbles{flex-shrink:40}   /* 높이가 모자라면 말풍선 영역이 먼저 줄고 아크·머리줄·독은 보존 */
+.tr-arc{
+  position:relative;left:auto;right:auto;bottom:auto;top:auto;
+  flex:0 1 auto;height:168px;min-height:0;width:100%;max-width:100%;
+  z-index:7;overflow:hidden;pointer-events:none;margin-top:4px;
+}
+.tr-arc[hidden]{display:none!important}
+.tr-arc .tr-arc-panel{height:174px;max-height:none;bottom:0}
+.tr-arc.is-compact .tr-arc-panel{height:100%!important;max-height:100%!important}
+.tr-root.is-deep .tr-arc{display:none!important}
+/* 좁은 높이(<150px) — 1줄 컴팩트 배치(아이콘 5개 한 줄 + 아래 [더보기] 알약) */
+.tr-arc.is-compact .tr-arc-items{display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:3px 8px 32px}
+.tr-arc.is-compact .tr-arc-item{position:relative;left:auto!important;top:auto!important;transform:none;flex:1 1 0;min-width:0;max-width:84px}
+.tr-arc.is-compact .tr-arc-item:active{transform:scale(.95)}
+.tr-arc.is-compact .tr-arc-ico{width:32px;height:32px}
+.tr-arc.is-compact .tr-arc-item.is-main .tr-arc-ico{width:36px;height:36px}
+.tr-arc.is-compact .tr-arc-lb{font-size:8.6px;padding:0 4px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tr-arc.is-compact .tr-arc-more{bottom:4px;height:24px;font-size:10px;padding:0 12px}
+.tr-arc.is-compact .tr-arc-x{top:4px;right:6px;width:22px;height:22px}
+
+/* 음성 실패 안내 — 실제 원인(error.name) 괄호 안 작게 */
+.tr-vfb-cause{font-size:9.5px;font-weight:800;letter-spacing:-.25px;color:#9a3412;opacity:.95;white-space:nowrap}

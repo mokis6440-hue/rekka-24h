@@ -96,6 +96,10 @@
   /* v807 — 3단 공통 프레임 미니 바 */
   var miniBar = $('#miniBar'), miniTitle = $('#miniTitle'), miniSub = $('#miniSub'), miniPlayBtn = $('#miniPlay'), miniBigBtn = $('#miniBig');
 
+  /* v814h — Android(TWA·크롬)은 env(safe-area-inset-bottom) 이 0 으로 오는 실기기 사례가 있어
+     3버튼 네비 바 높이(48px)를 하단 독 최소 여백으로 확보한다(CSS html.rk-android .tr-root --dock-safe-b) */
+  try { if (/Android/i.test(navigator.userAgent || '')) document.documentElement.classList.add('rk-android'); } catch (eAnd0) {}
+
   /* ── 실제로 보이는 화면 높이 반영 ────────────────────────────────────
      안드로이드 Chrome 주소창·내비게이션 바·키보드가 바뀌어도
      맨 아래 [사진][입력][말하기] 입력바가 화면 밖으로 밀리지 않게
@@ -113,6 +117,8 @@
       try { if (typeof detectKbMode === 'function') detectKbMode(h); } catch (eKb0) {}
       try { if (typeof syncDocInputViewport === 'function') syncDocInputViewport(); } catch (eKbD) {}
       try { if (typeof state !== 'undefined' && state && state.view === 'multi') mmAfterResize(); } catch (eKb1) {}
+      /* v814h — 폴더 아크가 열린 채 화면 높이가 바뀌면 아크 자리(앱 모니터 접기)를 다시 맞춘다 */
+      try { if (typeof arcState !== 'undefined' && arcState && arcState.open) { arcEnsureSpace(); arcLayoutSync(); } } catch (eKbA) {}
     } catch (e) {}
   }
   syncViewportH();
@@ -482,6 +488,8 @@
   }
   function updateAuto() {
     if (state.sizeLock || drag) return;
+    /* v814h — 폴더 반원 아크가 열려 있는 동안은 아크 자리를 위해 잠시 맞춘 앱 높이를 자동 모드가 되돌리지 않는다 */
+    if (typeof arcState !== 'undefined' && arcState && arcState.open) return;
     /* v807g ① — 레키와 일상대화 무대: 대화 중에도 무대를 펼쳐 둔다(듣는 중·생각 중·말하는 중 반응이 보이게) ·
        입력칸을 잡아 키보드가 올라오면(kb-open/포커스) 채팅 편의를 위해 잠시 접힌다 */
     if (state.view === 'daily') {
@@ -615,14 +623,21 @@
       var rb = root.getBoundingClientRect();
       var ib = inputBarEl ? inputBarEl.getBoundingClientRect() : null;
       var gb = gzBarEl ? gzBarEl.getBoundingClientRect() : null;
+      var hdEl = chatPane ? chatPane.querySelector('.tr-chat-head') : null;
       var ih = (ib && ib.height > 10) ? Math.round(ib.height) : 101;
       var gh = (gb && gb.height > 4) ? Math.round(gb.height) : 33;
+      /* v814h — 채팅 최소 높이(--chat-floor)에 머리줄(레키 52px)까지 포함: 가로 펼침에서도 하단 독이 화면 밖으로 밀리지 않는다 */
+      var hh = 0;
+      try { hh = (hdEl && getComputedStyle(hdEl).display !== 'none' && hdEl.getClientRects().length) ? Math.round(hdEl.getBoundingClientRect().height) : 0; } catch (eHh0) { hh = 0; }
+      var navPad = 0;
+      try { navPad = Math.round(parseFloat(getComputedStyle(inputBarEl).paddingBottom) || 0); } catch (eNp0) {}
+      var chatFloor = ih + gh + hh + 12;   /* + 말풍선(.tr-bubbles) 위아래 padding 최소 12px — 가로 펼침에서도 독이 화면 밖으로 밀리지 않게 */
       root.style.setProperty('--inputbar-h', ih + 'px');
-      root.style.setProperty('--chat-floor', (ih + gh) + 'px');
+      root.style.setProperty('--chat-floor', chatFloor + 'px');
       root.style.setProperty('--arc-bottom', (ih + gh + 4) + 'px');
-      try { window.__talkDockH = { input: ih, gz: gh, floor: ih + gh }; } catch (e0) {}
-      return { ih: ih, gh: gh, total: Math.round(rb.height || root.clientHeight || 900) };
-    } catch (e) { return { ih: 101, gh: 33, total: root.clientHeight || 900 }; }
+      try { window.__talkDockH = { input: ih, gz: gh, head: hh, floor: ih + gh, chatFloor: chatFloor, navPad: navPad }; } catch (e0) {}
+      return { ih: ih, gh: gh, hh: hh, total: Math.round(rb.height || root.clientHeight || 900) };
+    } catch (e) { return { ih: 101, gh: 33, hh: 52, total: root.clientHeight || 900 }; }
   }
   function dragMaxPx() {
     var m = syncDockMetrics();
@@ -719,7 +734,7 @@
   /* v811b — 자동 상태 드래그 종료: 가까운 단/비율(말림 · 자동 기본 · 크게 58% · 최대 입력창 경계)에 부드럽게 안착 */
   function frameDefaultPxFallback() {
     try {
-      var w = Math.min(window.innerWidth || 412, 760);
+      var w = (window.innerWidth || 412);   /* v814h — 760 상한 해제(전 규격 100% 폭) */
       return 34 + 33 + 27 + (w - 20) * 0.5625 + 68 + 40;
     } catch (eFd0) { return 0; }
   }
@@ -1526,6 +1541,27 @@
           setTimeout(fallback, 2200);
         }).catch(fallback);
       } catch (e) { fallback(); }
+    });
+  }
+
+  /* v814h — 재시도([다시 말로 하기]) 때 위치를 «새로» 요청(이전 실패·캐시된 좌표에 기대지 않는다 · maximumAge 0) */
+  function geoRetryFresh(reason) {
+    return new Promise(function (resolve) {
+      try {
+        if (!navigator.geolocation) {
+          try { window.__talkGeoRetry = { ok: false, reason: reason || '', err: 'unsupported', at: Date.now() }; } catch (e0) {}
+          return resolve(null);
+        }
+        window.__talkGeoRetryCalls = (window.__talkGeoRetryCalls || 0) + 1;
+        navigator.geolocation.getCurrentPosition(function (p) {
+          try { cctvRememberPos({ lat: p.coords.latitude, lng: p.coords.longitude, name: '내 위치' }); } catch (eCm) {}
+          try { window.__talkGeoRetry = { ok: true, reason: reason || '', lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now() }; } catch (e1) {}
+          resolve({ lat: p.coords.latitude, lng: p.coords.longitude });
+        }, function (err) {
+          try { window.__talkGeoRetry = { ok: false, reason: reason || '', code: (err && err.code) || 0, msg: String((err && (err.message || err.name)) || 'error').slice(0, 80), at: Date.now() }; } catch (e2) {}
+          resolve(null);
+        }, { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 });
+      } catch (e) { resolve(null); }
     });
   }
 
@@ -4956,16 +4992,32 @@
   /* ══ v807g ② — 양방 대화(연속 음성) 막힘 → 톡 채팅방 자동 유도 ═════════════
      · “명확한 실패”에만 작동: ① 마이크 권한 거부 ② 연결 오류(/api/stt 실패) ③ 4초 연속 끊김 확정
      · 짧은 무응답·일시 잡음에는 절대 오발동하지 않는다(4초 지켜본 뒤에도 연속 대화가 멈춰 선 경우만)
-     · 1줄 안내 “음성이 잠시 안 돼요 · 아래 톡으로 바로 말씀해 주세요!” + 입력칸 포커스/하이라이트 + [🎙️ 다시 말로 하기] 1개 */
+     · 1줄 안내 “음성이 잠시 안 돼요 · 아래 톡으로 바로 말씀해 주세요!” + 입력칸 포커스/하이라이트 + [🎙️ 다시 말로 하기] 1개
+     v814h — 안내는 입력창 위 주황 바 «1곳»에만(레키 아래 상태줄 중복 제거) · error.name 기반 실제 원인을 괄호 안 작게 표시 */
   var VOICE_FALLBACK_TXT = '음성이 잠시 안 돼요 · 아래 톡으로 바로 말씀해 주세요!';
   var VOICE_STALL_MS = 4000;
   var vfbEl = $('#voiceFallbackBar'), vfbRetry = $('#voiceRetryBtn'), vfbTx = $('#voiceFallbackTx');
-  var vfbState = { shown: false, reason: '', watch: 0, count: 0, musicRetry: 0 };
+  var vfbState = { shown: false, reason: '', watch: 0, count: 0, musicRetry: 0, cause: '', forceFresh: false };
+  /* v814h — 실패 원인 짧은 풀이(error.name → 한글) */
+  var VFB_CAUSE_KO = {
+    NotAllowedError: '크롬 권한 확인', PermissionDeniedError: '크롬 권한 확인', SecurityError: '크롬 권한 확인',
+    NotReadableError: '다른 앱 마이크 사용 중', TrackStartError: '다른 앱 마이크 사용 중',
+    NotFoundError: '마이크 없음', DevicesNotFoundError: '마이크 없음', OverconstrainedError: '마이크 설정 오류', AbortError: '마이크 시작 중단',
+    timeout: '응답 지연', stall: '응답 지연', network: '네트워크 확인', conn: '네트워크 확인',
+    speech: '음성인식 미지원', 'mic-denied': '크롬 권한 확인', 'mic-error': '마이크 오류', geo: '위치 권한 확인'
+  };
+  function vfbCauseLabel(reason, errName) {
+    var en = String(errName || '').trim(), rs = String(reason || '').trim();
+    var koR = VFB_CAUSE_KO[rs] || '';
+    if (en && VFB_CAUSE_KO[en]) return en + ' · ' + VFB_CAUSE_KO[en];
+    if (en) return en + (koR ? ' · ' + koR : '');
+    return koR || rs || '';
+  }
   function vfbHighlight() {
     try { if (typeWrap) { typeWrap.classList.remove('is-vfb-hl'); void typeWrap.offsetWidth; typeWrap.classList.add('is-vfb-hl'); } } catch (eHl0) {}
   }
   function vfbHide() {
-    vfbState.shown = false; vfbState.reason = '';
+    vfbState.shown = false; vfbState.reason = ''; vfbState.cause = '';
     if (vfbEl) vfbEl.hidden = true;
     try { if (typeWrap) typeWrap.classList.remove('is-vfb-hl'); } catch (eHl1) {}
     try { window.__talkVoiceFallbackShow = false; } catch (eHl2) {}
@@ -4997,7 +5049,7 @@
       voiceFallback('stall');   /* 연속 대화가 켜져 있는데 유예시간 동안 아무것도 안 돎 = 끊김 확정 */
     }, wait);
   }
-  function voiceFallback(reason) {
+  function voiceFallback(reason, errName) {
     reason = String(reason || 'blocked');
     vfbWatchClear();
     /* 같은 실패를 반복하지 않게 연속 대화는 잠시 멈추고 keep-alive 마이크도 놓아 준다 */
@@ -5008,10 +5060,22 @@
     vfbState.count++;
     var first = !vfbState.shown;
     vfbState.shown = true; vfbState.reason = reason;
-    try { window.__talkVoiceFallback = { reason: reason, at: Date.now(), count: vfbState.count, shown: true }; } catch (eVf0) {}
-    if (vfbEl) { if (vfbTx) vfbTx.textContent = VOICE_FALLBACK_TXT; vfbEl.hidden = false; }
+    var cause = vfbCauseLabel(reason, errName);
+    vfbState.cause = cause;
+    try { window.__talkVoiceFallback = { reason: reason, cause: cause, errName: String(errName || ''), at: Date.now(), count: vfbState.count, shown: true }; } catch (eVf0) {}
+    if (vfbEl) {
+      if (vfbTx) {
+        vfbTx.textContent = VOICE_FALLBACK_TXT + (cause ? ' ' : '');
+        if (cause) {
+          var smC = document.createElement('small'); smC.className = 'tr-vfb-cause'; smC.textContent = '(' + cause + ')';
+          vfbTx.appendChild(smC);
+        }
+      }
+      vfbEl.hidden = false;
+    }
     try { window.__talkVoiceFallbackShow = true; } catch (eVf1) {}
-    try { setStatus('음성이 잠시 안 돼요 · 아래 톡으로 말씀해 주세요'); } catch (eVf2) {}
+    /* v814h — 레키 아래 상태줄에는 같은 문구를 겹쳐 쓰지 않는다(입력창 위 주황 바 1곳만) */
+    try { setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '준비됐어요 · 말씀해 보세요'); } catch (eVf2) {}
     vfbHighlight();
     setTimeout(function () {
       try { if (textInput && document.activeElement !== textInput) textInput.focus(); } catch (eVf3) {}
@@ -5024,6 +5088,14 @@
     e.preventDefault();
     vfbHide();
     noteActivity();
+    /* v814h — 이전 실패 상태(0원 모드·끊긴 스트림·SR 잔여)를 물고 있지 않게 모두 비우고
+       «새» getUserMedia({audio:true}) 와 «새» 위치 요청을 다시 한다(실패 플래그 캐시 금지) */
+    try { exitZeroCost(true); } catch (eVr0) {}
+    try { releaseKeptMic('vfb-retry'); } catch (eVr1) {}
+    try { vfbState.forceFresh = true; } catch (eVr2) {}
+    try { recState.stream = null; recState.mr = null; recState.stopping = false; } catch (eVr3) {}
+    try { if (srOnly.sr) { try { srOnly.sr.onresult = null; srOnly.sr.onerror = null; srOnly.sr.onend = null; srOnly.sr.abort(); } catch (eSrA) {} srOnly.sr = null; } } catch (eVr4) {}
+    try { geoRetryFresh('vfb-retry'); } catch (eVr4b) {}
     if (!state.continuous) setContinuous(true);
     else { try { startRec(); vfbWatchArm(); } catch (eVr5) {} }
     setTimeout(function () { if (state.continuous && !state.rec && !state.busy && !state.speaking && !recState.stopping) { try { startRec(); vfbWatchArm(); } catch (eVr6) {} } }, 200);
@@ -5769,7 +5841,7 @@
     try {
       /* v804 — getUserMedia 직전 재생 중이던 미디어를 기억(직후 멈췄으면 그대로 되돌린다) · 연속 대화 중이면 스트림 재사용 */
       var snapM = mediaSnapshot();
-      var reuse = micStreamLive(recState.stream) && (state.continuous || isMusicPlaying());
+      var reuse = !vfbState.forceFresh && micStreamLive(recState.stream) && (state.continuous || isMusicPlaying());
       var stream;
       if (reuse) {
         stream = recState.stream;
@@ -5778,6 +5850,7 @@
         if (recState.stream) releaseKeptMic('restart');
         stream = await navigator.mediaDevices.getUserMedia({ audio: recAudioConstraints() });
         recState.stream = stream;
+        try { vfbState.forceFresh = false; } catch (eFf0) {}
       }
       mediaRestore(snapM);
       recState.chunks = [];
@@ -5829,18 +5902,11 @@
       stopLivePreview();
       stopStream();
       var ename = (err && (err.name || '')) || '';
-      var emsg = String((err && err.message) || '');
+      var emsg = String((err && (err.message || err)) || '');
       var micDenied = /NotAllowed|PermissionDenied|Security/i.test(ename) || /denied|permission/i.test(emsg);
-      if (micDenied) {
-        /* v807g ② — 마이크 권한 거부 = 명확한 실패 → 톡 채팅방 자동 유도 */
-        voiceFallback('mic-denied');
-      } else {
-        addBubble('ai', '마이크를 켤 수 없어요. 주소창의 마이크 권한을 허용해 주세요.');
-        if (state.continuous) {
-          state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI(); try { releaseKeptMic('cont-auto-off'); } catch (eRel) {}
-          setStatus('준비됐어요 · 말씀해 보세요'); updateAuto(); updateRekki(); updateGrabLabel();
-        }
-      }
+      /* v814h — error.name 기반 실제 원인을 괄호에 작게 같이 표시(뭉뚱그리지 않음) · 안내는 입력창 위 주황 바 1곳만 */
+      try { window.__talkMicErr = { name: ename || 'Error', message: emsg.slice(0, 140), at: Date.now() }; } catch (eMe0) {}
+      voiceFallback(micDenied ? 'mic-denied' : 'mic-error', ename || (micDenied ? 'NotAllowedError' : 'Error'));
       syncMicBtn();
     }
   }
@@ -6085,8 +6151,8 @@
           enterZeroCost(sttQuota ? 'quota' : 'stt', 'status=' + sttRes.status);
           return;
         }
-        /* 단발 [톡으로 말하기] 연결 오류 = 기존 톡 유도 안내 유지(v807g ②) */
-        voiceFallback('conn');
+        /* 단발 [톡으로 말하기] 연결 오류 = 기존 톡 유도 안내 유지(v807g ②) — v814h 실제 원인 괄호 표시 */
+        voiceFallback('conn', sttRes.status ? ('HTTP ' + sttRes.status) : 'network');
         return;
       }
       var sttText = (j && j.ok && j.text) ? String(j.text).trim() : '';
@@ -6119,7 +6185,7 @@
       state.thinking = false; state.busy = false;
       /* v811 — 연속 대화 중 받아쓰기 예외 → 0원 무료 음성 모드로 자동 전환 · 단발은 기존 톡 유도(v807g ②) */
       if (state.continuous) { enterZeroCost('stt', 'exception'); return; }
-      voiceFallback('conn');
+      voiceFallback('conn', (e && e.name) ? String(e.name) : 'network');
     }
   }
 
@@ -7384,6 +7450,58 @@
   };
   var ARC_POS = [[50, 22], [26, 31], [74, 31], [12.5, 64], [87.5, 64]];   /* v811b — 25% 낮춘 컴팩트 부채꼴 좌표 */
   var arcState = { open: false, folder: null, items: [] };
+  /* ══ v814h — 폴더 반원 아크: 정상 흐름(gap) 배치 + 좁은 높이 공간 확보 ══
+     · 실폰 사진(폴드 세로): «만능·서류 · 더보기 ›» 검은 알약이 레키 아이콘·말풍선을 덮음
+       (.position:absolute 가 짧은 채팅 영역 위로 겹쳐 올라가 머리줄을 가림)
+     · 아크를 #chatPane 안 정상 흐름(flex item · 말풍선과 gzbar 사이)으로 내려 겹침 0px
+     · 아크를 열 때 채팅 공간이 모자라면(고정 76%·가로 펼침 등) 앱 모니터를 잠시 접어 자리를 확보, 닫으면 원복
+     · 높이 <150px 이면 is-compact 1줄 배치 */
+  var ARC_H = 168, arcPrevFrame = null;
+  function arcEnsureSpace() {
+    try {
+      if (!appPane) return;
+      var total = root.clientHeight || window.innerHeight || 0; if (!total) return;
+      var gr = grabber ? Math.round(grabber.getBoundingClientRect().height) : 24;
+      var m = syncDockMetrics();
+      var hd = chatPane ? chatPane.querySelector('.tr-chat-head') : null;
+      var hh = (hd && getComputedStyle(hd).display !== 'none') ? Math.round(hd.getBoundingClientRect().height) : 52;
+      var need = hh + ARC_H + (m.gh || 31) + (m.ih || 101) + 30;   /* 아크 margin-top(4) + 말풍선 최소 12 + 여유 14 */
+      var maxApp = Math.max(96, Math.round(total - gr - need));
+      var curApp = Math.round(appPane.getBoundingClientRect().height);
+      var fold = !!arcPrevFrame || curApp > maxApp + 2;
+      if (!fold) return;
+      if (!arcPrevFrame) {
+        arcPrevFrame = { mode: state.mode, pin: !!state.pin, size: root.getAttribute('data-size') || '', h: appPane.style.height || '' };
+        if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
+        state.pin = false; root.setAttribute('data-pin', '0');
+      }
+      appPane.style.height = maxApp + 'px';
+      try { syncDeepClass(); } catch (eA1) {}
+      try { syncDockMetrics(); } catch (eA1b) {}
+      try { window.__talkArcFit = { from: curApp, to: maxApp, need: need, total: total }; } catch (eA2) {}
+    } catch (eA0) {}
+  }
+  function arcRestoreAfterClose() {
+    try {
+      var p = arcPrevFrame; arcPrevFrame = null;
+      if (!p) return;
+      if (p.mode && state.mode !== p.mode) setMode(p.mode);
+      appPane.style.height = p.h || '';
+      state.pin = !!p.pin; root.setAttribute('data-pin', p.pin ? '1' : '0');
+      if (p.size) root.setAttribute('data-size', p.size); else root.removeAttribute('data-size');
+      try { syncDeepClass(); } catch (eR1) {}
+      try { syncDockMetrics(); } catch (eR1b) {}
+      try { window.__talkArcRestore = { mode: p.mode, pin: !!p.pin, h: p.h || '' }; } catch (eR2) {}
+    } catch (eR0) {}
+  }
+  function arcLayoutSync() {
+    try {
+      if (!folderArc || folderArc.hidden) return;
+      var h = Math.round(folderArc.getBoundingClientRect().height);
+      folderArc.classList.toggle('is-compact', h > 0 && h < 150);
+      try { window.__talkArcLayout = { h: h, compact: folderArc.classList.contains('is-compact') }; } catch (eL0) {}
+    } catch (eL1) {}
+  }
   function arcItemsOf(fi) {
     var core = ARC_CORE[fi]; if (!core) return [];
     var out = [];
@@ -7417,9 +7535,18 @@
         + '<span class="tr-arc-lb">' + esc(it.short || it.lb) + '</span></button>';
     }).join('');
     try { syncDockMetrics(); } catch (eAm0) {}
+    try { arcEnsureSpace(); } catch (eAf0) {}
     folderArc.hidden = false;
     try { root.classList.add('arc-open'); } catch (eArO) {}   /* v811b — 뒤 채팅 말풍선 페이드 */
     try { void folderArc.offsetWidth; folderArc.classList.add('is-open'); } catch (eAm1) {}
+    try { arcLayoutSync(); } catch (eAl0) {}
+    setTimeout(function () { try { if (arcState.open) arcLayoutSync(); } catch (eAl1) {} }, 520);
+    if (folderArc && window.ResizeObserver && !folderArc.__arcRO) {
+      try {
+        folderArc.__arcRO = new ResizeObserver(function () { try { arcLayoutSync(); } catch (eAl2) {} });
+        folderArc.__arcRO.observe(folderArc);
+      } catch (eAl3) {}
+    }
     try { window.__talkArc = { open: true, folder: fi, name: GLASS_FOLDERS[fi].name, items: list.map(function (x) { return x.lb; }), more: GLASS_FOLDERS[fi].name + ' · 더보기' }; } catch (eAm2) {}
     try { console.log('[talk] folder arc ' + fi + ' (' + GLASS_FOLDERS[fi].name + ')'); } catch (eAm3) {}
     syncHistory();
@@ -7428,8 +7555,9 @@
   function closeFolderArc(silent) {
     if (!arcState.open) return false;
     arcState.open = false;
-    if (folderArc) { folderArc.classList.remove('is-open'); folderArc.hidden = true; }
+    if (folderArc) { folderArc.classList.remove('is-open'); folderArc.classList.remove('is-compact'); folderArc.hidden = true; }
     try { root.classList.remove('arc-open'); } catch (eArC) {}   /* v811b — 채팅 말풍선 0.2s 원상 복귀 */
+    try { arcRestoreAfterClose(); } catch (eArR) {}
     try { window.__talkArc = { open: false, folder: null, name: '', items: [], more: '' }; } catch (e0) {}
     if (!silent) syncHistory();
     return true;
@@ -16529,7 +16657,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814g'], js: ['assets/rk-life-v731.js?v=814g'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814h'], js: ['assets/rk-life-v731.js?v=814h'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -16537,11 +16665,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814g', 'assets/rk-cctv-v812.css?v=814g', 'assets/rk-cctv-v813.css?v=814g'],
-      js: ['assets/boot/m73327.js?v=814g', 'assets/boot/m85025.js?v=814g', 'assets/boot/m85914.js?v=814g', 'assets/boot/m85303.js?v=814g',
-        'assets/rk-cctv-v783.js?v=814g', 'assets/rk-cctv-more-v789.js?v=814g', 'assets/rk-cctv-fix-v787.js?v=814g', 'assets/rk-room-v773.js?v=814g',
-        'assets/rk-cctv-v812.js?v=814g', 'assets/rk-cctv-v813.js?v=814g'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814g', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814h', 'assets/rk-cctv-v812.css?v=814h', 'assets/rk-cctv-v813.css?v=814h'],
+      js: ['assets/boot/m73327.js?v=814h', 'assets/boot/m85025.js?v=814h', 'assets/boot/m85914.js?v=814h', 'assets/boot/m85303.js?v=814h',
+        'assets/rk-cctv-v783.js?v=814h', 'assets/rk-cctv-more-v789.js?v=814h', 'assets/rk-cctv-fix-v787.js?v=814h', 'assets/rk-room-v773.js?v=814h',
+        'assets/rk-cctv-v812.js?v=814h', 'assets/rk-cctv-v813.js?v=814h'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814h', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};

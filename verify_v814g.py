@@ -28,8 +28,8 @@ SHOTS = '/workspace/shots/v814g'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8887
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814g&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814g&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814h&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814h&dev=4984&now=1' % PORT
 
 S01 = SHOTS + '/01_표준요금표_300px키보드_특이사항입력성공_412x900.png'
 S02 = SHOTS + '/02_표준요금표_1km단위_102km_요금계산_412x900.png'
@@ -140,12 +140,12 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           let sw = '', tm = '', tc = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text(); } catch (e) {}
           const iMk = tc.indexOf('v814g ①'); const block = iMk >= 0 ? tc.slice(iMk) : '';
-          return { js, css, camJs, cache: sw.includes("var CACHE = 'rekka-24h-v814g'"),
-            core: sw.includes("'./talk.html?v=814g'") && sw.includes("'./assets/talk-mode.css?v=814g'") && sw.includes("'./assets/talk-mode.js?v=814g'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814g'") && sw.includes("'./assets/rk-cctv-v813.js?v=814g'")
-              && sw.includes("'./assets/rk-talk-cam-v803.js?v=814g'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814g'"),
+          return { js, css, camJs, cache: sw.includes("var CACHE = 'rekka-24h-v814h'"),
+            core: sw.includes("'./talk.html?v=814h'") && sw.includes("'./assets/talk-mode.css?v=814h'") && sw.includes("'./assets/talk-mode.js?v=814h'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814h'") && sw.includes("'./assets/rk-cctv-v813.js?v=814h'")
+              && sw.includes("'./assets/rk-talk-cam-v803.js?v=814h'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=814h'"),
             note: sw.indexOf('v814g — ') >= 0,
-            bundle: tm.includes('assets/rk-cctv-v813.css?v=814g') && tm.includes('assets/rk-cctv-v813.js?v=814g') && tm.includes('assets/boot/h/cctv-sheet.html?v=814g'),
+            bundle: tm.includes('assets/rk-cctv-v813.css?v=814h') && tm.includes('assets/rk-cctv-v813.js?v=814h') && tm.includes('assets/boot/h/cctv-sheet.html?v=814h'),
             marks: { docGuard: tm.includes('docInputEnter') && tm.includes('scrollDocInputIntoView') && tm.includes('is-doc-input'),
               maxLock: tm.includes('function dsMaxLock') && tm.includes('bindDocMaxTouch'), zoom: tm.includes('function dsZoomApply') && tm.includes('dsZoomWrap'),
               sig: tm.includes('is-fullscreen') && tm.includes('dsSigModalIsOpen'), km1: tm.includes('dsOverPerKm') && tm.includes('data-dsstep'),
@@ -155,7 +155,7 @@ def main():
         _blk = re.sub(r'/\*.*?\*/', '', _tail, flags=re.S)
         v0['marks']['noBlur'] = (re.search(r'backdrop-filter\s*:', _blk) is None) and ('v814g ①' in _tail)
         check('v814g-0 버전 태그: talk.html·talk-mode.css/js?v=814g · rk-talk-cam-v803?v=814g · sw CACHE rekka-24h-v814g + CORE + v814g 주석 · cctvroom 번들 v814g · 새 기능 코드(입력가드·최대확장·핀치줌·전면서명) · 새 CSS에 blur 추가 0',
-              'talk-mode.js?v=814g' in v0['js'] and 'talk-mode.css?v=814g' in v0['css'] and 'rk-talk-cam-v803.js?v=814g' in v0['camJs']
+              'talk-mode.js?v=814h' in v0['js'] and 'talk-mode.css?v=814h' in v0['css'] and 'rk-talk-cam-v803.js?v=814h' in v0['camJs']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and all(v0['marks'].values()), v0)
 
         # ── worker.js 정적 확인 (로컬 파일) ──
