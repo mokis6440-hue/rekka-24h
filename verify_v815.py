@@ -25,8 +25,8 @@ SHOTS = '/workspace/shots/v815'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8894
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815b&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815b&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -74,7 +74,7 @@ MEAS = r"""() => {
   const km = (bar && bar.getClientRects().length) ? {
     bar: R(bar), sw: bar.scrollWidth, cw: bar.clientWidth,
     items: Array.from(bar.children).map(e => ({ id: e.id || (e.className || '').split(' ')[0], r: R(e), tx: (e.textContent || '').trim().slice(0, 24) })),
-    amt: q('#dsKmAmt') ? { txt: q('#dsKmAmt').textContent, r: R(q('#dsKmAmt')), color: getComputedStyle(q('#dsKmAmt')).color, bg: getComputedStyle(q('#dsKmAmt')).backgroundColor, bd: getComputedStyle(q('#dsKmAmt')).borderTopColor } : null,
+    amt: q('#dsKmAmt') ? { txt: (q('#dsKmAmt').value != null ? q('#dsKmAmt').value : q('#dsKmAmt').textContent), r: R(q('#dsKmAmt')), color: getComputedStyle(q('#dsKmAmt')).color, bg: getComputedStyle(q('#dsKmAmt')).backgroundColor, bd: getComputedStyle(q('#dsKmAmt')).borderTopColor } : null,
     plus: q('#dsKmPlus') ? R(q('#dsKmPlus')) : null,
     big: bar.querySelector('.ds-openbig') ? styled(bar.querySelector('.ds-openbig')) : null
   } : null;
@@ -161,10 +161,10 @@ def glow_sig(g):
     """형광 불빛 [⤢ 크게 보기] 공통 서명 — 밝은 하늘빛 그라데이션 + 하늘빛 글로우 + ● 활성 점 + blur none"""
     if not g:
         return False
-    return ('linear-gradient' in (g['bg'] or '') and ('56, 189, 248' in (g['bd'] or '') or '56, 189, 248' in (g['sh'] or ''))
-            and '56, 189, 248' in (g['sh'] or '') and g['color'] == 'rgb(4, 59, 92)'
+    return ('linear-gradient' in (g['bg'] or '') and ('217, 119, 6' in (g['bd'] or '') or '245, 158, 11' in (g['sh'] or ''))
+            and '245, 158, 11' in (g['sh'] or '') and g['color'] == 'rgb(69, 26, 3)'
             and g['dotContent'] not in ('none', 'normal', '') and float(str(g['dotW']).replace('px', '') or 0) >= 5
-            and '56, 189, 248' in (g['dotSh'] or '') and g['bf'] in ('none', None)
+            and ('234, 88, 12' in (g['dotSh'] or '') or '245, 158, 11' in (g['dotSh'] or '')) and g['bf'] in ('none', None)
             and g['hit'] and g['r']['h'] >= 26 and g['r']['w'] >= 60)
 
 
@@ -281,20 +281,20 @@ def main():
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = '', tm = '', tc = '', th = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); tc = await (await fetch('assets/talk-mode.css?t=' + Date.now())).text(); th = await (await fetch('talk.html?t=' + Date.now())).text(); } catch (e) {}
           const iMk = tc.lastIndexOf('v815 —'); const block = iMk >= 0 ? tc.slice(iMk) : '';
-          const m568 = th.includes('assets/boot/m56854.js?v=815');
+          const m568 = th.includes('assets/boot/m56854.js?v=815b');
           return { js, css, camJs, camCss, m568,
-            cache: sw.includes("var CACHE = 'rekka-24h-v815'"),
-            core: sw.includes("'./talk.html?v=815'") && sw.includes("'./assets/talk-mode.css?v=815'") && sw.includes("'./assets/talk-mode.js?v=815'")
-              && sw.includes("'./assets/rk-docscan-v655.js?v=815'") && sw.includes("'./assets/rk-clean-v655.css?v=815'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=815'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815'"),
+            cache: sw.includes("var CACHE = 'rekka-24h-v815b'"),
+            core: sw.includes("'./talk.html?v=815b'") && sw.includes("'./assets/talk-mode.css?v=815b'") && sw.includes("'./assets/talk-mode.js?v=815b'")
+              && sw.includes("'./assets/rk-docscan-v655.js?v=815b'") && sw.includes("'./assets/rk-clean-v655.css?v=815b'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815b'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=815b'"),
             note: sw.indexOf('v815 — ') >= 0,
-            bundle: tm.includes('assets/rk-docscan-v655.js?v=815') && tm.includes('assets/rk-clean-v655.css?v=815') && tm.includes('assets/rk-cctv-v813.css?v=815'),
+            bundle: tm.includes('assets/rk-docscan-v655.js?v=815b') && tm.includes('assets/rk-clean-v655.css?v=815b') && tm.includes('assets/rk-cctv-v813.css?v=815b'),
             cssBlock: block,
             oldTag: th.includes('?v=814k'),
             marks: {
               cssFullHide: block.includes('.tr-root.ds-full .tr-appbar') && block.includes('.tr-root.ds-full .rk-tabbar') && block.includes('.tr-root.ds-full .tr-marquee') && block.includes('.tr-root.ds-full .tr-chat'),
               cssFullApp: block.includes('.tr-root.ds-full .tr-app') && block.includes('height:auto!important') && block.includes('max-height:none!important'),
-              cssGlow: block.includes('#dsWrap .ds-openbig{') && block.includes('#dsWrap .ds-openbig::before') && block.includes('dsBigGlowDot') && block.includes('56,189,248'),
+              cssGlow: block.includes('#dsWrap .ds-openbig{') && block.includes('#dsWrap .ds-openbig::before') && block.includes('dsBigGlowDot') && block.includes('245,158,11') && block.includes('ea580c'),
               cssKm: block.includes('#dsWrap .ds-kmbar .ds-kmamt') && block.includes('margin-left:0!important') && block.includes('#dsWrap .ds-kmbar .ds-openbig') && block.includes('margin-left:auto!important'),
               cssFeeFull: block.includes('#dsFullSlot.is-fee'),
               cssSafe: block.includes('.ds-sigmodal-card') && block.includes('html.rk-android .ds-sigmodal-card') && block.includes('html.rk-android .ds-prev-ft') && block.includes('html.rk-android .ds-sheet-card'),
@@ -306,7 +306,7 @@ def main():
             } }; }""")
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
         v0['marks']['cssBlur0'] = ('v815 —' in (v0.get('cssBlock') or '')) and all(x.strip().lower().startswith('none') for x in re.findall(r'backdrop-filter\s*:\s*([^;}]+)', _strip))
-        ok0 = ('talk-mode.js?v=815' in v0['js'] and 'talk-mode.css?v=815' in v0['css'] and 'rk-talk-cam-v803.js?v=815' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815' in v0['camCss'] and v0['m568']
+        ok0 = ('talk-mode.js?v=815b' in v0['js'] and 'talk-mode.css?v=815b' in v0['css'] and 'rk-talk-cam-v803.js?v=815b' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815b' in v0['camCss'] and v0['m568']
                and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and (not v0['oldTag']) and all(v0['marks'].values()))
         check('v815-0 버전 태그: talk.html·talk-mode.css/js?v=815 · rk-talk-cam-v803?v=815 · m56854?v=815 · sw CACHE rekka-24h-v815 + CORE + v815 주석 · docscan/cctv 번들 v815 · 확장 풀화면·형광불빛·금액왼쪽·요금표 확장·history dsf·보류(no ds-focus) 마커 · blur 추가 0',
               ok0, {'marks': v0['marks'], 'js': v0['js'][-40:], 'css': v0['css'][-50:], 'cache': v0['cache'], 'core': v0['core'], 'note': v0['note'], 'bundle': v0['bundle'], 'm568': v0['m568'], 'oldTag': v0['oldTag']})
@@ -345,7 +345,9 @@ def main():
                   {'full': base_fee['full'], 'bars': [base_fee['appbar'], base_fee['tabbar'], base_fee['marquee'], base_fee['chat'], base_fee['inputbar']], 'dock': base_fee['dockBtns'], 'total': base_fee['total'], 'nav': base_fee['navPath']})
             km = base_fee['km'] or {}
             amt, plus, big = km.get('amt'), km.get('plus'), km.get('big')
-            same_row = bool(km.get('items')) and (max(x['r']['t'] for x in km['items']) - min(x['r']['t'] for x in km['items']) <= 8) if km.get('items') else False
+            _bcy = (km.get('bar', {}).get('t', 0) + km.get('bar', {}).get('b', 0)) / 2.0 if km else 0
+            _si = sorted(km.get('items') or [], key=lambda x: x['r']['l'])
+            same_row = bool(km.get('items')) and all(abs((x['r']['t'] + x['r']['b']) / 2.0 - _bcy) <= 4 for x in km['items']) and all(_si[i + 1]['r']['l'] >= _si[i]['r']['r'] - 0.5 for i in range(len(_si) - 1)) if km.get('items') else False
             km_fit = bool(km) and km['sw'] <= km['cw'] + 1 and all(x['r']['l'] >= km['bar']['l'] - 0.5 and x['r']['r'] <= km['bar']['r'] + 0.5 for x in km['items'])
             check('v815-2%s-a %s: 표준 요금표 «거리 [−] [25] [+]» 줄 — 빨간 금액 배지 «%s»(%s)가 [+] 바로 옆 왼쪽(간격 %s · plus.r %s ≤ amt.l %s) · 우측 끝에 [⤢ 크게 보기] %s (%s~%s · bar.r %s) · 한 줄 · 잘림 0(sw %s≤cw %s)' %
                   (tag, name, (amt or {}).get('txt'), (amt or {}).get('color'), round((amt['r']['l'] - plus['r']) * 10) / 10 if amt and plus else None,
@@ -576,7 +578,7 @@ def main():
               and fn['plate'] and fn['plateR']['w'] > 30 and fn['plateR']['r'] <= 412 and fn['note'] and len(fn['acts']) == 2, fn)
         # 거리 1km 증감
         pg2.evaluate("() => window.__talk.dsSetKm(25)"); pg2.wait_for_timeout(250)
-        k1 = pg2.evaluate("() => ({ km: window.__talk.dsState.km, tow: window.__talkDSState.towAmount, amt: document.getElementById('dsKmAmt').textContent })")
+        k1 = pg2.evaluate("() => ({ km: window.__talk.dsState.km, tow: window.__talkDSState.towAmount, amt: document.getElementById('dsKmAmt').value })")
         pg2.click('#dsKmPlus'); pg2.wait_for_timeout(250)
         k2 = pg2.evaluate("() => ({ km: window.__talk.dsState.km, val: document.getElementById('dsKm').value })")
         pg2.click('#dsKmMinus'); pg2.wait_for_timeout(250)
@@ -585,7 +587,7 @@ def main():
               k1['km'] == 25 and k2['km'] == 26 and k3['km'] == 25 and k2['val'] == '26' and k3['val'] == '25', {'k1': k1, 'k2': k2, 'k3': k3})
         # 1견인 25km 2구간 → 150,500
         pg2.evaluate("() => { try { window.__talk.dsSelectCell(1, 25, false); } catch (e) {} }"); pg2.wait_for_timeout(300)
-        c1 = pg2.evaluate("() => ({ seg: window.__talk.dsState.seg, km: window.__talk.dsState.km, tow: window.__talk.dsState.towOn, total: window.__talkDSState.total, amt: document.getElementById('dsKmAmt').textContent })")
+        c1 = pg2.evaluate("() => ({ seg: window.__talk.dsState.seg, km: window.__talk.dsState.km, tow: window.__talk.dsState.towOn, total: window.__talkDSState.total, amt: document.getElementById('dsKmAmt').value })")
         check('v815-FN2b 1견인 25km 2구간 선택 → 구간 %s · km %s · 견인 %s · 금액 «%s» · 총액 %s' % (c1['seg'], c1['km'], c1['tow'], c1['amt'], c1['total']),
               c1['seg'] == 1 and c1['km'] == 25 and c1['tow'] is True and c1['amt'] == '150,500원' and c1['total'] == 150500, c1)
         # 2 구난·실비: 크레인 (사용대수) · × 1대

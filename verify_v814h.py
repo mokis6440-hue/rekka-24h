@@ -27,8 +27,8 @@ SHOTS = '/workspace/shots/v814h'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8895
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=815b&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=815b&dev=4984&now=1' % PORT
 
 VPS = [
     ('01_작은폰_360x780', 360, 780),
@@ -189,12 +189,12 @@ def main():
           const iMk = tc.lastIndexOf('v814h —'); const iEnd = iMk >= 0 ? tc.indexOf('/* ══', iMk + 8) : -1; const block = iMk >= 0 ? tc.slice(iMk, iEnd > iMk ? iEnd : undefined) : '';
           if (block && !window.__cssBlur) window.__cssBlur = block;
           const dock = document.getElementById('inputBar');
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v815'"),
-            core: sw.includes("'./talk.html?v=815'") && sw.includes("'./assets/talk-mode.css?v=815'") && sw.includes("'./assets/talk-mode.js?v=815'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=815'") && sw.includes("'./assets/rk-cctv-v813.js?v=815'")
-              && sw.includes("'./assets/rk-talk-cam-v803.js?v=815'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=815'"),
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v815b'"),
+            core: sw.includes("'./talk.html?v=815b'") && sw.includes("'./assets/talk-mode.css?v=815b'") && sw.includes("'./assets/talk-mode.js?v=815b'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=815b'") && sw.includes("'./assets/rk-cctv-v813.js?v=815b'")
+              && sw.includes("'./assets/rk-talk-cam-v803.js?v=815b'") && sw.includes("'./assets/boot/h/cctv-sheet.html?v=815b'"),
             note: sw.indexOf('v814h — ') >= 0,
-            bundle: tm.includes('assets/rk-cctv-v813.css?v=815') && tm.includes('assets/rk-cctv-v813.js?v=815') && tm.includes('assets/boot/h/cctv-sheet.html?v=815'),
+            bundle: tm.includes('assets/rk-cctv-v813.css?v=815b') && tm.includes('assets/rk-cctv-v813.js?v=815b') && tm.includes('assets/boot/h/cctv-sheet.html?v=815b'),
             dockClass: dock.className, android: document.documentElement.classList.contains('rk-android'),
             rootMaxW: getComputedStyle(document.getElementById('talkRoot')).maxWidth,
             marks: {
@@ -215,7 +215,7 @@ def main():
         _blur = re.search(r'backdrop-filter\s*:', _strip) is not None
         v0['marks']['blur0'] = (not _blur) and ('v814h —' in css_blk_pg)
         check('v814h-0 버전 태그: talk.html·talk-mode.css/js?v=814h · rk-talk-cam-v803?v=814h · sw CACHE rekka-24h-v814h + CORE + v814h 주석 · cctvroom 번들 v814h · 100% 폭·100svh/100dvh·독 48px safe·아크 정상흐름·원인표시·재시도 마커 · 새 CSS blur 추가 0(발열 0)',
-              'talk-mode.js?v=815' in v0['js'] and 'talk-mode.css?v=815' in v0['css'] and 'rk-talk-cam-v803.js?v=815' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815' in v0['camCss']
+              'talk-mode.js?v=815b' in v0['js'] and 'talk-mode.css?v=815b' in v0['css'] and 'rk-talk-cam-v803.js?v=815b' in v0['camJs'] and 'rk-talk-cam-v803.css?v=815b' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundle'] and v0['android'] and 'tr-dock' in v0['dockClass'] and v0['rootMaxW'] == 'none'
               and all(v0['marks'].values()), v0)
         ctx0.close()

@@ -2066,6 +2066,14 @@
     '발안IC':    { lat: 37.1275905, lng: 126.8807842, label: '서해안고속도로 발안IC (경기 화성시 만세구)' },
     '청북IC':    { lat: 37.0487996, lng: 126.9220843, label: '평택제천고속도로 청북IC (경기 평택시 청북읍)' }
   };
+  /* v815b — 흔한 단독 지명 고정: OSM 에서 «비봉» 은 북한산 봉우리(서울)·부안 봉우리만 나와 «봉담 → 비봉» 이 50.7km 북한산 오매칭되던 문제 → 화성시 비봉면(비봉IC) 고정
+     · «봉담» → 경기도 화성시 봉담읍 · «매송» → 경기도 화성시 매송면(매송IC)
+     · 정확히 그 단독 지명일 때만(clean === 키) — «북한산 비봉» · «서울 비봉» · «은평 비봉» 등 명시적 한정어가 붙으면 이 고정을 건너뛰고 일반 검색(산봉우리)으로 간다 */
+  var PLACE_FIX = {
+    '비봉': { lat: 37.2445116, lng: 126.8889023, label: '경기 화성시 비봉면 (비봉IC)' },
+    '봉담': { lat: 37.1948200, lng: 126.9428800, label: '경기 화성시 봉담읍' },
+    '매송': { lat: 37.2777355, lng: 126.8974570, label: '경기 화성시 매송면 (매송IC)' }
+  };
   function icNormKey(q) {
     var s = String(q || '').replace(/\s+/g, '').replace(/아이씨/gi, 'IC');
     if (!s) return '';
@@ -2141,6 +2149,12 @@
     }
     /* v814e ③ — 차종·브랜드 토큰이 남아 있으면 먼저 제거(양산 등 지명만) */
     try { var _sv = stripVehTokens(clean); if (_sv) clean = _sv; } catch (eVg0) {}
+    /* v815b — 단독 지명 고정(비봉→화성 비봉면 · 봉담→화성 봉담읍 · 매송→화성 매송면) — 북한산 «비봉» 오매칭 제거 */
+    var _pfixKey = clean.replace(/\s+/g, '');
+    if (PLACE_FIX[_pfixKey]) {
+      var pf = PLACE_FIX[_pfixKey];
+      return Promise.resolve({ lat: pf.lat, lng: pf.lng, name: _pfixKey, _fixed: true, _label: pf.label });
+    }
     /* v814c ② — IC 요청이면 이름 사전(양평IC 등) 우선 → 없으면 정확 이름 IC 만 검색 */
     var icKey = icNormKey(clean);
     if (icKey && IC_FIX[icKey]) {
@@ -12190,43 +12204,140 @@
     var cb = document.getElementById('routeCoord');
     if (cb) cb.addEventListener('click', function (e) { e.preventDefault(); copyMapCoord(); });
     var host = routeMap; if (!host || host.__mapPinch) return; host.__mapPinch = 1;
-    var pd = 0, drag = null, moved = false;
+    /* v815b — 두 손가락 핀치 줌 복구(줌인·줌아웃 모두 부드럽게) + 한 손가락 드래그
+       이전(v809)은 touchmove 마다 drawRouteMap() 이 host.innerHTML 을 통째로 교체해
+       터치 시작 대상 노드가 DOM 에서 사라졌고 → 이후 touchmove/touchend 가 전달되지 않았다
+       («지도 확대만됨 두손펀치안됨»).
+       → 제스처가 진행되는 동안에는 innerHTML 교체 없이 .tr-map-inner 에 CSS transform(translate+scale)만 적용하고,
+         손을 뗄 때 새 정수 줌·중심으로 한 번에 다시 그린다(커밋). */
+    var mp = { pinch: false, z0: 0, d0: 0, s: 1, tx: 0, ty: 0, tx0: 0, ty0: 0, cx0: 0, cy0: 0, wx0: 0, wy0: 0, moves: 0 };
+    var drag = null;
+    function mapZoomRange() {
+      if (state.nationwide) return { min: 6, max: 10 };
+      if (state.route) return { min: 6, max: 17 };
+      return { min: 9, max: 16 };
+    }
+    function mapInnerEl() { return host.querySelector('.tr-map-inner'); }
+    function mapTouchMid(e) {
+      try { var a = e.touches[0], b = e.touches[1]; if (!a || !b) return { x: 0, y: 0 }; return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; } catch (e0) { return { x: 0, y: 0 }; }
+    }
+    function mapPaintInner() {
+      var inn = mapInnerEl(); if (!inn) return;
+      inn.style.transformOrigin = '0 0';
+      inn.style.transform = 'translate(' + mp.tx.toFixed(2) + 'px,' + mp.ty.toFixed(2) + 'px)' + (Math.abs(mp.s - 1) > 0.0005 ? ' scale(' + mp.s.toFixed(4) + ')' : '');
+    }
+    function mapClearInner() {
+      var inn = mapInnerEl(); if (inn) { inn.style.transform = ''; inn.style.transformOrigin = ''; }
+    }
+    function mapGeoAt(wx, wy, z) {
+      var world = 256 * Math.pow(2, z);
+      var lng = wx / world * 360 - 180;
+      var sn = Math.PI - 2 * Math.PI * wy / world;
+      var lat = Math.atan(Math.sinh(sn)) * 180 / Math.PI;
+      return { lat: lat, lng: lng };
+    }
+    function mapPinchStart(e) {
+      var rect = host.getBoundingClientRect(), Wd = host.clientWidth, Ht = host.clientHeight;
+      var cTx = drag ? drag.tx : 0, cTy = drag ? drag.ty : 0;
+      drag = null;
+      var z0 = mapCurZoom(), world = 256 * Math.pow(2, z0), c = mapCurCenter();
+      var mid = mapTouchMid(e);
+      var mx = mid.x - rect.left, my = mid.y - rect.top;
+      mp.pinch = true; mp.z0 = z0; mp.d0 = Math.max(8, mapTouchDist(e)); mp.moves = 0;
+      mp.cx0 = mercX(c.lng, world); mp.cy0 = mercY(c.lat, world);
+      /* 지금 손가락 사이에 있는 지도 좌표(월드 픽셀) — 핀치 내내 이 점을 손가락 사이에 붙어 있게 */
+      mp.wx0 = mp.cx0 + mx - Wd / 2 - cTx;
+      mp.wy0 = mp.cy0 + my - Ht / 2 - cTy;
+      mp.s = 1; mp.tx = cTx; mp.ty = cTy; mp.tx0 = cTx; mp.ty0 = cTy;
+      try { window.__talkMapPinchOn = { z0: z0, d0: Math.round(mp.d0) }; } catch (e0) {}
+    }
+    function mapPinchMove(e) {
+      if (!mp.pinch) return;
+      var rect = host.getBoundingClientRect(), Wd = host.clientWidth, Ht = host.clientHeight;
+      var rg = mapZoomRange();
+      var sMin = Math.pow(2, rg.min - mp.z0), sMax = Math.pow(2, rg.max - mp.z0);
+      var nd = mapTouchDist(e);
+      var s = mp.d0 ? (nd / mp.d0) : 1;
+      s = Math.max(sMin, Math.min(sMax, s));
+      var mid = mapTouchMid(e);
+      var mx = mid.x - rect.left, my = mid.y - rect.top;
+      mp.s = s; mp.moves++;
+      /* 월드점 wx0 를 현재 손가락 중앙 아래에 놓기: screen = (w - cx0 + Wd/2) * s + tx */
+      mp.tx = mx - (mp.wx0 - mp.cx0 + Wd / 2) * s;
+      mp.ty = my - (mp.wy0 - mp.cy0 + Ht / 2) * s;
+      mapPaintInner();
+      try { window.__talkMapPinch = { on: true, z0: mp.z0, scale: Math.round(s * 1000) / 1000, moves: mp.moves, d0: Math.round(mp.d0), d: Math.round(nd) }; window.__talkMapPinchSteps = (window.__talkMapPinchSteps || 0) + 1; } catch (e1) {}
+    }
+    function mapPinchEnd(commit) {
+      if (!mp.pinch) return;
+      var Wd = host.clientWidth, Ht = host.clientHeight;
+      var s = mp.s, z0 = mp.z0, tx = mp.tx, ty = mp.ty;
+      var rg = mapZoomRange();
+      var z1 = Math.max(rg.min, Math.min(rg.max, Math.round(z0 + Math.log2(s))));
+      var changed = Math.abs(s - 1) > 0.02 || Math.abs(tx - mp.tx0) > 2.5 || Math.abs(ty - mp.ty0) > 2.5;
+      mp.pinch = false;
+      mapClearInner();
+      if (!commit || !changed) { try { window.__talkMapPinch = { on: false, z0: z0, z1: z1, scale: Math.round(s * 1000) / 1000, moves: mp.moves, committed: false }; } catch (e0) {} return; }
+      /* 화면 중앙이 가리키는 지도 좌표: inner 좌표 p=(Wd/2 - tx)/s → 월드 z0 좌표 wx = cx0 + (p - Wd/2) */
+      var px = (Wd / 2 - tx) / s, py = (Ht / 2 - ty) / s;
+      var wx = mp.cx0 + (px - Wd / 2), wy = mp.cy0 + (py - Ht / 2);
+      var f = Math.pow(2, z1 - z0);
+      var g = mapGeoAt(wx * f, wy * f, z1);
+      mapApplyCenter(g.lat, g.lng, z1);
+      try {
+        window.__talkMapPinch = { on: false, z0: z0, z1: z1, scale: Math.round(s * 1000) / 1000, moves: mp.moves, lat: Math.round(g.lat * 1e5) / 1e5, lng: Math.round(g.lng * 1e5) / 1e5, committed: true };
+        window.__talkMapZoom = z1; window.__talkMapZoomMode = state.nationwide ? 'nationwide' : (state.route ? 'route' : 'base');
+        window.__talkMapPinchDone = (window.__talkMapPinchDone || 0) + 1;
+      } catch (e1) {}
+    }
+    function mapPanStart(t) {
+      var z = mapCurZoom(), world = 256 * Math.pow(2, z), c = mapCurCenter();
+      drag = { x: t.clientX, y: t.clientY, tx: 0, ty: 0, moved: false, z: z, cx: mercX(c.lng, world), cy: mercY(c.lat, world) };
+    }
+    function mapPanMove(t) {
+      if (!drag) return;
+      var dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 7) return;
+      drag.moved = true; drag.x = t.clientX; drag.y = t.clientY;
+      drag.tx += dx; drag.ty += dy;
+      mp.s = 1; mp.tx = drag.tx; mp.ty = drag.ty;
+      mapPaintInner();
+      try { window.__talkMapPans = (window.__talkMapPans || 0) + 1; } catch (eP1) {}
+    }
+    function mapPanEnd(commit) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      mapClearInner();
+      if (!commit || !d.moved) return;
+      /* inner 를 (tx,ty) 만큼 옮겼으니 화면 중앙의 월드 좌표 = cx - tx (줌 z 그대로) */
+      var g = mapGeoAt(d.cx - d.tx, d.cy - d.ty, d.z);
+      mapApplyCenter(g.lat, g.lng, d.z);
+      try { window.__talkMapPan = { tx: Math.round(d.tx), ty: Math.round(d.ty), z: d.z, lat: Math.round(g.lat * 1e5) / 1e5, lng: Math.round(g.lng * 1e5) / 1e5 }; window.__talkMapZoom = d.z; window.__talkMapZoomMode = state.nationwide ? 'nationwide' : (state.route ? 'route' : 'base'); } catch (e0) {}
+    }
     host.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches.length === 2) { pd = mapTouchDist(e); drag = null; }
-      else if (e.touches && e.touches.length === 1) { pd = 0; drag = { x: e.touches[0].clientX, y: e.touches[0].clientY }; moved = false; }
+      var ts = e.touches || [];
+      if (ts.length === 2) { mapPinchStart(e); return; }
+      if (ts.length === 1 && !mp.pinch) { mapPanStart(ts[0]); return; }
+      if (ts.length > 2) drag = null;
     }, { passive: true });
     host.addEventListener('touchmove', function (e) {
-      if (e.touches && e.touches.length === 2) {
-        try { e.preventDefault(); } catch (e0) {}
-        var nd = mapTouchDist(e);
-        if (pd && nd) {
-          /* v809 — 벌리면(≥1.28배) 한 단 확대 · 모으면(≤0.78배) 한 단 축소를 계속 따라간다(연속 핀치) */
-          var steps = 0;
-          while (steps < 4 && nd / pd >= 1.28) { mapZoomStep(1); pd = nd; steps++; }
-          while (steps < 4 && nd / pd <= 0.78) { mapZoomStep(-1); pd = nd; steps++; }
-          if (steps) { try { window.__talkMapPinchSteps = (window.__talkMapPinchSteps || 0) + steps; } catch (eSt0) {} }
-        }
-        drag = null;
-        return;
-      }
-      if (drag && e.touches && e.touches.length === 1) {
-        var t = e.touches[0];
-        var dx = t.clientX - drag.x, dy = t.clientY - drag.y;
-        if (!moved && Math.abs(dx) + Math.abs(dy) < 7) return;
-        moved = true;
-        try { e.preventDefault(); } catch (e1) {}
-        drag.x = t.clientX; drag.y = t.clientY;
-        mapPanPx(dx, dy);
-        try { window.__talkMapPans = (window.__talkMapPans || 0) + 1; } catch (eP1) {}
-      }
+      var ts = e.touches || [];
+      if (ts.length === 2) { try { e.preventDefault(); } catch (e0) {} mapPinchMove(e); return; }
+      if (mp.pinch) return;
+      if (drag && ts.length === 1) { try { e.preventDefault(); } catch (e1) {} mapPanMove(ts[0]); }
     }, { passive: false });
     host.addEventListener('touchend', function (e) {
-      if (pd) {
-        var nd = mapTouchDist(e);
-        if (nd && pd) { if (nd / pd > 1.25) mapZoomStep(1); else if (nd / pd < 0.8) mapZoomStep(-1); }
+      var ts = e.touches || [];
+      if (mp.pinch) {
+        if (ts.length < 2) mapPinchEnd(true);
+        if (ts.length === 1) mapPanStart(ts[0]);
+        return;
       }
-      if (!e.touches || e.touches.length < 2) pd = 0;
-      if (!e.touches || e.touches.length === 0) drag = null;
+      if (drag && ts.length === 0) mapPanEnd(true);
+    }, { passive: true });
+    host.addEventListener('touchcancel', function () {
+      if (mp.pinch) mapPinchEnd(false);
+      if (drag) { drag = null; mapClearInner(); }
     }, { passive: true });
     /* 마우스 드래그(PC·자동검증) */
     host.addEventListener('pointerdown', function (e) {
@@ -12585,6 +12696,7 @@
 
   var ds = {
     built: false, page: 1, feeTab: 1,
+    amtManual: false, amtManualVal: 0,   /* v815b — #dsKmAmt 직접 입력(협의 금액) 덮어쓰기 — 거리·구간·옵션을 바꾸면 자동 계산으로 복귀 */
     carNo: '', carType: '', owner: '', place: '', truck: '', when: '',
     /* v807d — 공식 11쪽 표준계산서 추가 입력칸(접기 패널 · 비우면 기본값) */
     insCo: '', insNo: '', towDate: '', ownerTel: '', worker: '', towFrom: '', via: '', towTo: '', towStart: '', towEnd: '',
@@ -12649,6 +12761,8 @@
     var c = { seg: seg, segLabel: sg.label + ' · ' + sg.cap };
     var tow = { on: !!ds.towOn && Number(ds.km) > 0, km: Number(ds.km) || 0, rounded: 0, base: 0, incAmt: 0, units: 0, amount: 0, row: -1 };
     if (tow.on) { var t = dsTowFor(tow.km, seg); tow.rounded = t.rounded; tow.base = t.base; tow.incAmt = t.incAmt; tow.units = t.units; tow.amount = t.total; tow.row = t.row; }
+    /* v815b — 금액 칸 직접 입력(협의 금액): 자동 계산 금액 대신 입력값으로 견인운임을 덮어쓴다(총액·동의서·계산서에 그대로 반영) */
+    if (tow.on && ds.amtManual && ds.amtManualVal > 0) { tow.autoAmount = tow.amount; tow.manual = true; tow.amount = Math.round(ds.amtManualVal); }
     c.tow = tow;
     c.body = { on: !!ds.bodyOn, unit: DS_BODY[seg], amount: ds.bodyOn ? DS_BODY[seg] : 0 };
     c.turn = { on: !!ds.sur.turn, amount: ds.sur.turn ? Math.round((c.body.amount + DS_TOW[0][seg]) * 0.5) : 0 };
@@ -12699,6 +12813,7 @@
   /* ── 내역 문구 ── */
   function dsKmText(c) {
     var t = c.tow; if (!t.on) return '—';
+    if (t.manual) return t.km + 'km · 협의금액';
     if (t.km <= 100) return t.km + 'km' + (t.rounded !== t.km ? ' → ' + t.rounded + 'km 올림' : '');
     return t.km + 'km (100km + ' + t.units + 'km 추가)';
   }
@@ -12764,8 +12879,8 @@
     var storeIn = ds.storeIn || ds.when || dsStamp();
     var g1 = [];
     g1.push({ cat: 'blue', name: '견인운임', nameLines: ['견인운임'],
-      detail: '○ 피견인차 차량중량(공차상태) : ' + (wt ? wt + ' t' : '') + ' (구간 : ' + seg.label + ')\n○ 견인거리 : ' + (kmTxt ? kmTxt + ' km' : ''),
-      amount: c.tow.amount, note: '' });
+      detail: '○ 피견인차 차량중량(공차상태) : ' + (wt ? wt + ' t' : '') + ' (구간 : ' + seg.label + ')\n○ 견인거리 : ' + (kmTxt ? kmTxt + ' km' : '') + (c.tow.manual ? ('\n○ 협의 금액 직접 입력 (자동계산 ' + cvMoney(c.tow.autoAmount || 0) + '원)') : ''),
+      amount: c.tow.amount, note: c.tow.manual ? '협의' : '' });
     g1.push({ cat: 'green', name: '하체작업비', nameLines: ['하체작업비'],
       detail: '○ 작업내용 : ' + dsInvBodyMemo(c), amount: c.body.amount, note: '' });
     g1.push({ cat: 'green', name: '안전조치비', nameLines: ['안전조치비'],
@@ -12866,10 +12981,11 @@
        + 바로 아래 1터치 3칩: [□하체작업] [□특수용도형] [□회차비] (각각 1:1 양방향 동기화 · 360/412 무잘림) */
     h += '<div class="ds-kmbar"><span class="ds-kmlb">거리</span>'
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="-1" data-dsstep="1" id="dsKmMinus" aria-label="1km 줄이기">−</button>'
-      + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" step="1" min="1" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
+      + '<input id="dsKm" class="ds-kmin" type="text" inputmode="numeric" enterkeyhint="done" step="1" min="1" placeholder="km" aria-label="견인 거리 km" autocomplete="off">'
       + '<button type="button" class="ds-kmstep ds-kmsym" data-dskm="1" data-dsstep="1" id="dsKmPlus" aria-label="1km 늘리기">+</button>'
       /* v813d — + 버튼 오른쪽에 뜨던 얇은 세로 막대 «|»(ds-kmdiv) 제거 → 거리 컨트롤과 금액만 깔끔히 */
-      + '<b class="ds-kmamt" id="dsKmAmt" aria-live="polite">0원</b>'
+      /* v815b — 금액 칸을 우측으로 길고 크게(#dsKmAmt = 직접 입력 가능한 input · 탭 → 커서 깜빡임 + 숫자 자판 → 협의 금액 수정 · 구난동의서/계산서 총액 실시간 연동) */
+      + '<input id="dsKmAmt" class="ds-kmamt" type="text" inputmode="numeric" enterkeyhint="done" value="0원" aria-label="견인운임 금액 — 누르면 직접 수정" autocomplete="off">'
       /* v815 — 오른쪽 끝에 동의서·계산서와 같은 형광 불빛 [⤢ 크게 보기] (탭 → 요금표 확장 뷰어 100% 풀화면) */
       + '<button type="button" class="ds-openbig ds-openbig-fee" data-dsopenfull="1" aria-label="표준 요금표 크게 보기">⤢ 크게 보기</button></div>';
     h += '<div class="ds-kmchips" role="group" aria-label="1터치 요금 항목 — 하체작업·특수용도형·회차비">'
@@ -12932,7 +13048,8 @@
     h += '<section class="ds-cat ds-cat-purple"><h4><i class="ds-dot"></i>추가 실비</h4><div class="ds-xadds">';
     DS_EXTRAS.forEach(function (x) { h += '<button type="button" class="ds-xadd" data-dsxadd="' + x.cat + '">＋ ' + x.label + '</button>'; });
     h += '</div><div class="ds-xlist" id="dsXList"></div></section>';
-    h += '<section class="ds-note"><h4>특이사항 메모</h4><textarea id="dsNote" rows="3" placeholder="예: 후방 추돌 · 핸들 잠김 윈치 작업 · 고객 요청 대기 30분" autocomplete="off"></textarea><div class="ds-notec" id="dsNoteCount">0줄 · 7줄 이상 또는 영수증 첨부 시 [별첨] 2장 자동</div></section>';
+    /* v815b — 특이사항 메모: 하늘빛 끌어내림 손잡이(.ds-notegrip · resize:vertical 유지) + 안내문 중앙 정렬 */
+    h += '<section class="ds-note"><h4>특이사항 메모</h4><div class="ds-notewrap"><textarea id="dsNote" rows="3" placeholder="예: 후방 추돌 · 핸들 잠김 윈치 작업 · 고객 요청 대기 30분" autocomplete="off"></textarea><i class="ds-notegrip" aria-hidden="true"><b></b><b></b><b></b></i></div><div class="ds-notec" id="dsNoteCount">0줄 · 7줄 이상 또는 영수증 첨부 시 [별첨] 2장 자동</div></section>';
     h += '<p class="ds-official-note">※ 국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</p><p class="ds-law center ds-fee-law" id="dsFeeLaw">' + esc(DS_LAW_FEE) + '</p>';
     h += '</div>';
     return h;
@@ -13100,14 +13217,20 @@
     /* v814g (steering) — 거리 증감은 항상 1km 단위 */
     if (minus) { minus.textContent = '−'; minus.setAttribute('aria-label', '1km 줄이기'); minus.setAttribute('data-dsstep', '1'); }
     if (plus) { plus.textContent = '+'; plus.setAttribute('aria-label', '1km 늘리기'); plus.setAttribute('data-dsstep', '1'); }
-    /* v807e — 거리 줄 오른쪽: 중복 문구 대신 현재 계산 금액(견인운임) 짧고 굵게 · tabular-nums */
+    /* v807e — 거리 줄 오른쪽: 중복 문구 대신 현재 계산 금액(견인운임) 짧고 굵게 · tabular-nums
+       v815b — #dsKmAmt = 직접 입력 가능한 금액 칸(input) · 편집 중(포커스)에는 값을 덮어쓰지 않는다 */
     var kmAmt = document.getElementById('dsKmAmt');
     if (kmAmt) {
       var amtNow = c.tow.on ? c.tow.amount : 0;
-      kmAmt.textContent = won(amtNow);
+      var amtTxt = won(amtNow);
+      if (document.activeElement !== kmAmt) { if (kmAmt.value !== amtTxt) kmAmt.value = amtTxt; }
       kmAmt.classList.toggle('is-zero', !amtNow);
+      kmAmt.classList.toggle('is-manual', !!(c.tow.on && c.tow.manual));
       kmAmt.setAttribute('data-tow', String(amtNow));
+      kmAmt.setAttribute('data-manual', (c.tow.on && c.tow.manual) ? '1' : '0');
       kmAmt.setAttribute('data-total', String(c.total));
+      kmAmt.setAttribute('aria-label', (c.tow.on && c.tow.manual) ? ('직접 입력 금액 ' + amtTxt + ' — 누르면 수정') : ('견인운임 ' + amtTxt + ' — 누르면 직접 수정'));
+      kmAmt.title = (c.tow.on && c.tow.manual) ? '직접 입력한 금액 — 거리·구간·옵션을 바꾸면 자동 계산으로 돌아가요' : '탭하면 금액을 직접 고칠 수 있어요';
     }
     /* 선택 요약 — 1줄: 할증적용 소계 ① */
     var pick = document.getElementById('dsPickSum');
@@ -13334,7 +13457,7 @@
       if (fullPaperNow === dsEls.consPaper) dsFitFullPaper(dsEls.consPaper); else dsFitPaper(dsEls.consPaper, 11.8, 10.5);
     }
     try { dsRenderSums(c); } catch (eSum0) {}
-    try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts }; } catch (e1) {}
+    try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, amtManual: !!ds.amtManual, amtManualVal: ds.amtManualVal, towAuto: (c.tow.autoAmount != null ? c.tow.autoAmount : c.tow.amount), carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts }; } catch (e1) {}
     return c;
   }
   function $$$(r, sel) { return Array.prototype.slice.call(r.querySelectorAll(sel)); }
@@ -13419,6 +13542,7 @@
       if (same) ds.towOn = false;
       else { ds.seg = seg; ds.km = km; ds.towOn = true; }
     }
+    dsClearAmtManual();
     dsGuideFirstTap(); dsClick('tok'); dsPulseNext();
     return dsSync();
   }
@@ -13426,27 +13550,62 @@
     seg = Math.max(0, Math.min(4, Number(seg) || 0));
     ds.seg = seg;
     if (!ds.km) { ds.km = 10; ds.towOn = true; }
+    dsClearAmtManual();
     dsGuideFirstTap(); dsClick('tok');
     return dsSync();
   }
+  /* ══ v815b — #dsKmAmt 금액 칸 직접 입력(협의 금액) + 자동 계산 복귀 ══════════ */
+  function dsClearAmtManual(quiet) {
+    if (!ds.amtManual && !ds.amtManualVal) return false;
+    ds.amtManual = false; ds.amtManualVal = 0;
+    if (!quiet) { try { dsToast('자동 계산 금액으로 돌아왔어요'); } catch (e0) {} }
+    try { window.__talkDSAmtReset = (window.__talkDSAmtReset || 0) + 1; } catch (e1) {}
+    return true;
+  }
+  function dsAmtManualInput(el) {
+    var digits = String((el && el.value) || '').replace(/[^0-9]/g, '');
+    if (digits.length > 9) digits = digits.slice(0, 9);
+    var n = digits ? Number(digits) : 0;
+    var fmt = n ? cvMoney(n) : '';
+    if (el && String(el.value) !== fmt) { try { el.value = fmt; el.setSelectionRange(fmt.length, fmt.length); } catch (e0) {} }
+    ds.amtManualVal = n;
+    ds.amtManual = n > 0 && !!ds.towOn;
+    dsClick('tak');
+    dsSync();
+    try { var st0 = window.__talkDSState || {}; window.__talkDSAmt = { manual: !!ds.amtManual, val: n, input: (el && el.value) || '', tow: st0.towAmount, total: st0.total }; } catch (e1) {}
+    return n;
+  }
+  function dsAmtManualCommit() {
+    if (ds.amtManual && ds.amtManualVal > 0) { try { dsToast('금액을 직접 입력했어요 · 거리·구간·옵션을 바꾸면 자동 계산으로 돌아가요'); } catch (e0) {} }
+    return dsSync();
+  }
+  function dsSetAmtManual(v) {
+    var n = Math.round(Number(String(v == null ? '' : v).replace(/[^0-9]/g, '')) || 0);
+    if (n <= 0) { dsClearAmtManual(); return dsSync(); }
+    ds.amtManualVal = n; ds.amtManual = !!ds.towOn;
+    return dsSync();
+  }
   function dsStepKm(dir) {
-    /* v814g (steering) — 거리 [−]/[+] 증감 단위 1km: 100 → 99 / 100 → 101 (기존 5km·10km 건너뜀 제거) */
+    /* v814g (steering) — 거리 [−]/[+] 증감 단위 1km: 100 → 99 / 100 → 101 (기존 5km·10km 건너뜀 제거)
+       v815b — 1~999km 전 구간 항상 1km(1단위) · 거리를 바꾸면 직접 입력 금액은 자동 계산으로 복귀 */
     var cur = Number(ds.km) || 0;
     var nxt;
     if (dir > 0) {
-      nxt = cur <= 0 ? 1 : Math.min(5000, cur + 1);
+      nxt = cur <= 0 ? 1 : Math.min(999, cur + 1);
     } else {
       if (cur <= 0) return null;
       nxt = Math.max(1, cur - 1);
     }
     ds.km = nxt; ds.towOn = true;
+    dsClearAmtManual();
     dsGuideFirstTap(); dsClick('tok');
     return dsSync();
   }
   function dsSetKm(v) {
     var km = Math.round(Number(String(v).replace(/[^0-9.]/g, '')) || 0);
-    if (km > 5000) km = 5000;
+    if (km > 999) km = 999;
     if (km > 0) { ds.km = km; ds.towOn = true; } else { ds.km = 0; ds.towOn = false; }
+    dsClearAmtManual();
     return dsSync();
   }
   function dsToggleItem(k) {
@@ -13460,6 +13619,7 @@
     else if (k === 'safety') ds.safetyOn = !ds.safetyOn;
     else if (k === 'store') { ds.store.on = !ds.store.on; if (ds.store.on && !ds.store.days) ds.store.days = 1; }
     else if (ds[k]) { ds[k].on = !ds[k].on; if (ds[k].on && !ds[k].qty) ds[k].qty = 1; }
+    dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
     return dsSync();
   }
@@ -13471,6 +13631,7 @@
       if (!ds[k].on) ds[k].on = true;
       ds[k].qty = Math.max(1, Math.min(99, (Number(ds[k].qty) || 1) + d));
     }
+    dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
     return dsSync();
   }
@@ -13479,18 +13640,21 @@
     if (s.kind === 'haz' && !ds.sur[k]) { ['haz', 'exp', 'rad'].forEach(function (x) { ds.sur[x] = false; }); }
     ds.sur[k] = !ds.sur[k];
     if (ds.sur[k] && s.kind === 'turn' && !ds.bodyOn) { /* 회차비는 하체작업 없이도 계산 가능 */ }
+    dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
     return dsSync();
   }
   function dsAddExtra(cat, name, amount, receipt) {
     var e = { id: DS_EXTRA_SEQ++, cat: cat || 'etc', name: name || '', amount: Math.max(0, Number(amount) || 0), receipt: receipt || '' };
     ds.extras.push(e);
+    dsClearAmtManual();
     dsRenderExtras(); dsClick('tok'); dsGuideFirstTap();
     dsSync();
     return e;
   }
   function dsDelExtra(id) {
     ds.extras = ds.extras.filter(function (e) { return e.id !== Number(id); });
+    dsClearAmtManual();
     dsRenderExtras(); dsClick('tok'); dsSync();
   }
   function dsSetReceipt(id, dataURL) {
@@ -15287,6 +15451,39 @@
     return '';
   }
 
+  /* ══ v815b — 거리 [−]/[+] 꾹 누르기(롱프레스) 가속 반복: 350ms 대기 후 가속 · 항상 1km 단위 ══ */
+  var dsKmHold = { tm: 0, dir: 0, pid: null, btn: null, iv: 100, fired: 0, suppressUntil: 0 };
+  function dsKmHoldStop(hit) {
+    if (dsKmHold.tm) { clearTimeout(dsKmHold.tm); dsKmHold.tm = 0; }
+    if (hit && dsKmHold.fired > 0) dsKmHold.suppressUntil = Date.now() + 800;
+    if (dsKmHold.btn) { try { dsKmHold.btn.removeEventListener('pointerleave', dsKmHoldLeave); } catch (e0) {} }
+    dsKmHold.dir = 0; dsKmHold.pid = null; dsKmHold.btn = null;
+  }
+  function dsKmHoldLeave(e) {
+    if (!dsKmHold.dir) return;
+    if (e && e.pointerId != null && dsKmHold.pid != null && e.pointerId !== dsKmHold.pid) return;
+    var f = dsKmHold.fired; dsKmHoldStop(true);
+    try { window.__talkKmHold = { on: false, dir: 0, fired: f }; } catch (e2) {}
+  }
+  function dsKmHoldStart(btn, pid) {
+    dsKmHoldStop(false);
+    var dir = Number(btn.getAttribute('data-dskm')) >= 0 ? 1 : -1;
+    dsKmHold.dir = dir; dsKmHold.pid = (pid == null ? null : pid); dsKmHold.btn = btn; dsKmHold.iv = 100; dsKmHold.fired = 0;
+    try { btn.addEventListener('pointerleave', dsKmHoldLeave); } catch (e0) {}
+    try { window.__talkKmHold = { on: true, dir: dir, fired: 0, delay: 350, iv: 100 }; } catch (e1) {}
+    dsKmHold.tm = setTimeout(function () {
+      var tick = function () {
+        if (!dsKmHold.dir) return;
+        dsKmHold.fired++;
+        dsStepKm(dsKmHold.dir);
+        try { window.__talkKmHold = { on: true, dir: dsKmHold.dir, fired: dsKmHold.fired, iv: dsKmHold.iv }; } catch (e2) {}
+        dsKmHold.iv = Math.max(40, dsKmHold.iv - 8);
+        dsKmHold.tm = setTimeout(tick, dsKmHold.iv);
+      };
+      tick();
+    }, 350);
+  }
+
   /* ══ 이벤트 바인딩 ═════════════════════════════════════════════════════ */
   function dsBindOnce() {
     var wrap = dsEls.wrap; if (!wrap || wrap.__dsBound) return; wrap.__dsBound = true;
@@ -15328,21 +15525,25 @@
       if (t.closest('#dsNextTab2')) { dsClick('tok'); dsSetFeeTab(2); return; }
       if ((b = t.closest('.ds-cell[data-dskm]'))) { dsSelectCell(b.getAttribute('data-dsseg'), b.getAttribute('data-dskm'), b.getAttribute('data-dsover') === '1'); return; }
       if ((b = t.closest('.ds-segh[data-dsseg]'))) { dsSelectSeg(b.getAttribute('data-dsseg')); return; }
-      if ((b = t.closest('.ds-kmstep'))) { dsStepKm(Number(b.getAttribute('data-dskm')) || 1); return; }
+      if ((b = t.closest('.ds-kmstep'))) {
+        if (dsKmHold.suppressUntil) { if (Date.now() < dsKmHold.suppressUntil) { dsKmHold.suppressUntil = 0; return; } dsKmHold.suppressUntil = 0; }
+        dsStepKm(Number(b.getAttribute('data-dskm')) || 1); return;
+      }
       if (t.closest('#dsBodyQuick') || t.closest('#dsBodyBtn')) { dsToggleItem('body'); return; }
       if ((b = t.closest('[data-dsbodychip]'))) {
         var blb = b.getAttribute('data-dsbodychip');
         ds.bodyMemo = (String(ds.bodyMemo || '').trim() === blb) ? '' : blb;
         if (!ds.bodyOn) ds.bodyOn = true;
         var bmi = document.getElementById('dsBodyMemo'); if (bmi) bmi.value = ds.bodyMemo;
+        dsClearAmtManual();
         dsClick('tok'); dsGuideFirstTap(); dsSync(); return;
       }
       if ((b = t.closest('[data-dstoggle]'))) { dsToggleItem(b.getAttribute('data-dstoggle')); return; }
       if ((b = t.closest('[data-dsqty]'))) { var q = String(b.getAttribute('data-dsqty')).split(':'); dsQtyStep(q[0], Number(q[1]) || 1); return; }
       if ((b = t.closest('[data-dssur]'))) { dsToggleSur(b.getAttribute('data-dssur')); return; }
-      if (t.closest('[data-dssafetyflame]')) { ds.safetyFlame = !ds.safetyFlame; if (ds.safetyFlame) ds.safetyOn = true; dsClick('tok'); dsSync(); return; }
-      if ((b = t.closest('[data-dscstate]'))) { var cst = b.getAttribute('data-dscstate'); ds.craneState = (ds.craneState === cst ? '' : cst); dsClick('tok'); dsSync(); return; }
-      if ((b = t.closest('[data-dsdtype]'))) { var dty = b.getAttribute('data-dsdtype'); ds.dollyType = (ds.dollyType === dty ? '' : dty); dsClick('tok'); dsSync(); return; }
+      if (t.closest('[data-dssafetyflame]')) { ds.safetyFlame = !ds.safetyFlame; if (ds.safetyFlame) ds.safetyOn = true; dsClearAmtManual(); dsClick('tok'); dsSync(); return; }
+      if ((b = t.closest('[data-dscstate]'))) { var cst = b.getAttribute('data-dscstate'); ds.craneState = (ds.craneState === cst ? '' : cst); dsClearAmtManual(); dsClick('tok'); dsSync(); return; }
+      if ((b = t.closest('[data-dsdtype]'))) { var dty = b.getAttribute('data-dsdtype'); ds.dollyType = (ds.dollyType === dty ? '' : dty); dsClearAmtManual(); dsClick('tok'); dsSync(); return; }
       if ((b = t.closest('[data-dsxadd]'))) { var cat = b.getAttribute('data-dsxadd'); dsAddExtra(cat, '', 0); return; }
       if ((b = t.closest('[data-dsxdel]'))) { dsDelExtra(b.getAttribute('data-dsxdel')); return; }
       if ((b = t.closest('[data-dsxrcpt]'))) { var fi = wrap.querySelector('input[data-dsxfile="' + b.getAttribute('data-dsxrcpt') + '"]'); if (fi) { dsClick('tok'); fi.click(); } return; }
@@ -15375,6 +15576,7 @@
       var sync = t.getAttribute('data-dssync');
       if (sync) { dsSetField(sync, t.value); dsClick('tak'); return; }
       if (t.id === 'dsKm') { dsSetKm(t.value); return; }
+      if (t.id === 'dsKmAmt') { dsAmtManualInput(t); return; }
       if (t.id === 'dsNote') { ds.note = t.value; dsClick('tak'); dsSync(); return; }
       if (t.id === 'cn-owner') { ds.owner = t.value; dsClick('tak'); dsSync(); return; }
       if (t.id === 'cn-place') { ds.place = t.value; dsClick('tak'); dsSync(); return; }
@@ -15405,6 +15607,49 @@
       var t = e.target; if (!t || !t.closest) return;
       if (t.matches('.ds-cell, .ds-segh')) { e.preventDefault(); t.click(); }
     });
+    /* ══ v815b — 거리(#dsKm)·금액(#dsKmAmt) 칸: 터치/포커스 시 전체 선택 · Enter(완료) → 키패드 내림 · blur → 포맷/반영 · 꾹 누르기 ══ */
+    wrap.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.id) return;
+      if (t.id === 'dsKm' || t.id === 'dsKmAmt') { setTimeout(function () { try { if (document.activeElement === t) t.select(); } catch (e0) {} }, 0); }
+    });
+    wrap.addEventListener('focusin', function (e) {
+      var t = e.target; if (!t || !t.id) return;
+      if (t.id === 'dsKm' || t.id === 'dsKmAmt') {
+        try { window.__talkDSFocus = { id: t.id, at: Date.now() }; } catch (e1) {}
+        setTimeout(function () { try { if (document.activeElement === t) t.select(); } catch (e0) {} }, 0);
+      }
+    });
+    wrap.addEventListener('focusout', function (e) {
+      var t = e.target; if (!t || !t.id) return;
+      if (t.id === 'dsKmAmt') { dsAmtManualCommit(); return; }
+      if (t.id === 'dsKm') { try { dsSync(); } catch (e0) {} }
+    });
+    wrap.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (t && (t.id === 'dsKm' || t.id === 'dsKmAmt')) { e.preventDefault(); try { t.blur(); } catch (e0) {} }
+    });
+    wrap.addEventListener('pointerdown', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var b = t.closest('.ds-kmstep'); if (!b || !b.getAttribute('data-dskm')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dsKmHoldStart(b, e.pointerId);
+    });
+    wrap.addEventListener('contextmenu', function (e) {
+      var t = e.target; if (t && t.closest && t.closest('.ds-kmstep')) e.preventDefault();
+    });
+    if (!window.__dsKmHoldBound) {
+      window.__dsKmHoldBound = 1;
+      var _kmHoldUp = function (e) {
+        if (!dsKmHold.dir) return;
+        if (e && e.pointerId != null && dsKmHold.pid != null && e.pointerId !== dsKmHold.pid) return;
+        var f = dsKmHold.fired; dsKmHoldStop(true);
+        try { window.__talkKmHold = { on: false, dir: 0, fired: f }; } catch (e2) {}
+      };
+      window.addEventListener('pointerup', _kmHoldUp, true);
+      window.addEventListener('pointercancel', _kmHoldUp, true);
+      window.addEventListener('blur', function () { dsKmHoldStop(false); });
+    }
     /* v807f — 좌우 책장 스와이프: 3장(동의서↔요금표↔계산서) · |dx|≥50 & |dx|>|dy|*1.4 일 때만
        · 서명란(canvas)·입력칸(input/textarea/select)·가로 스크롤 표·미리보기 줌 뷰어·거리 조절 바에서 시작한 터치는 제외 */
     var tr = dsEls.track;
@@ -17278,19 +17523,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815'], js: ['assets/rk-life-v731.js?v=815'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815'], js: ['assets/rk-docscan-v655.js?v=815'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815b'], js: ['assets/rk-life-v731.js?v=815b'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815b'], js: ['assets/rk-docscan-v655.js?v=815b'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815', 'assets/rk-cctv-v812.css?v=815', 'assets/rk-cctv-v813.css?v=815'],
-      js: ['assets/boot/m73327.js?v=815', 'assets/boot/m85025.js?v=815', 'assets/boot/m85914.js?v=815', 'assets/boot/m85303.js?v=815',
-        'assets/rk-cctv-v783.js?v=815', 'assets/rk-cctv-more-v789.js?v=815', 'assets/rk-cctv-fix-v787.js?v=815', 'assets/rk-room-v773.js?v=815',
-        'assets/rk-cctv-v812.js?v=815', 'assets/rk-cctv-v813.js?v=815'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815b', 'assets/rk-cctv-v812.css?v=815b', 'assets/rk-cctv-v813.css?v=815b'],
+      js: ['assets/boot/m73327.js?v=815b', 'assets/boot/m85025.js?v=815b', 'assets/boot/m85914.js?v=815b', 'assets/boot/m85303.js?v=815b',
+        'assets/rk-cctv-v783.js?v=815b', 'assets/rk-cctv-more-v789.js?v=815b', 'assets/rk-cctv-fix-v787.js?v=815b', 'assets/rk-room-v773.js?v=815b',
+        'assets/rk-cctv-v812.js?v=815b', 'assets/rk-cctv-v813.js?v=815b'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815b', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -19867,7 +20112,7 @@
     matchBgFxCmd: matchBgFxCmd, applyBgFxCmd: applyBgFxCmd, bgFx: bgFx, bgFxRender: bgFxRender, bgFxSeason: bgFxSeason, bgFxIsXmas: bgFxIsXmas,
     matchMultiCmd: matchMultiCmd, applyMultiCmd: applyMultiCmd, openMulti: openMulti, multiReplyText: multiReplyText,
     matchShowAllCtxCmd: matchShowAllCtxCmd, rangeSpeakText: rangeSpeakText, rangeHourKo: rangeHourKo,
-    quoteSurchargeLine: quoteSurchargeLine, quoteSeoulNow: quoteSeoulNow, icNormKey: icNormKey, IC_FIX: IC_FIX,
+    quoteSurchargeLine: quoteSurchargeLine, quoteSeoulNow: quoteSeoulNow, icNormKey: icNormKey, IC_FIX: IC_FIX, PLACE_FIX: PLACE_FIX,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
     matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd, cctvPlaceOf: cctvPlaceOf, cctvApplyPlaceFilter: cctvApplyPlaceFilter, cctvKwCore: cctvKwCore,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,
@@ -19888,7 +20133,7 @@
     consentCanvasDraw: consentCanvasDraw, consentPngOpen: consentPngOpen, feeCalcRead: feeCalcRead, qdAction: qdAction,
     /* v806 — 3장 컬러 서류 원스톱 세트(구난동의서 ↔ 표준 요금표 ↔ 표준요금 계산서) */
     openDocSet: openDocSet, dsSync: dsSync, dsCalc: dsCalc, dsTowFor: dsTowFor, dsSelectCell: dsSelectCell, dsSelectSeg: dsSelectSeg,
-    dsStepKm: dsStepKm, dsSetKm: dsSetKm, dsToggleItem: dsToggleItem, dsQtyStep: dsQtyStep, dsToggleSur: dsToggleSur, dsAddExtra: dsAddExtra,
+    dsStepKm: dsStepKm, dsSetKm: dsSetKm, dsSetAmtManual: dsSetAmtManual, dsClearAmtManual: dsClearAmtManual, dsAmtManualInput: dsAmtManualInput, dsToggleItem: dsToggleItem, dsQtyStep: dsQtyStep, dsToggleSur: dsToggleSur, dsAddExtra: dsAddExtra,
     dsDelExtra: dsDelExtra, dsSetReceipt: dsSetReceipt, dsSetField: dsSetField, dsSetPage: dsSetPage, dsSetFeeTab: dsSetFeeTab,
     dsToggleSound: dsToggleSound, dsAttachInfo: dsAttachInfo, dsFitAll: dsFitAll, dsPreview: dsPreview, dsSavePng: dsSavePng,
     dsSavePdf: dsSavePdf, dsShare: dsShare, dsConsentCanvas: dsConsentCanvas, dsInvoiceCanvasPage1: dsInvoiceCanvasPage1,
