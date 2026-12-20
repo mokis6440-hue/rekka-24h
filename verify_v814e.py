@@ -19,7 +19,7 @@ import verify_v807i as base
 import _pw
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SHOTS = '/workspace/shots/v814f'
+SHOTS = '/workspace/shots/v814e'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8899
 LIVE = os.environ.get('LIVE') == '1'
