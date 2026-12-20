@@ -10,6 +10,7 @@
 <meta name="description" content="렉카연대 24시 — 위 앱 화면(자동 말림) + 아래 레키 톡방(톡으로 말하기 · 말로 다 한다)">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
+<!-- v812 — 파란 원조 레키 캐릭터 슬롯(character:blue) 라이브 모션 · 채팅 UI 마감 · 전 화면 100% 확장 · 역순 뒤로가기 -->
 <!-- v811b — 오전·오후 첫 접속 2초 브랜드 인트로(시간대별 1회 · ?track/?dispatch/?now 즉시 통과 · 건너뛰기 없음) -->
 <script>
 (function(){
@@ -33,7 +34,7 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="assets/talk-mode.css?v=811b">
+<link rel="stylesheet" href="assets/talk-mode.css?v=812">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
 <link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=807i">
 </head>
@@ -275,7 +276,7 @@
           <span class="tr-daily-glow" aria-hidden="true"></span>
           <span class="tr-daily-ring" aria-hidden="true"></span>
           <span class="tr-daily-ring r2" aria-hidden="true"></span>
-          <div class="tr-daily-rekki" id="dailyRekki" data-motion="idle">
+          <div class="tr-daily-rekki" id="dailyRekki" data-motion="idle" data-character="blue" data-state="idle">
             <img src="assets/rekki-3d-body.png" alt="레키" draggable="false">
           </div>
           <span class="tr-daily-shadow" aria-hidden="true"></span>
@@ -691,7 +692,7 @@
 
     <div class="tr-chat-head">
       <div class="tr-rekki-wrap" id="rekkiWrap">
-      <button type="button" id="rekkiBadge" class="tr-rekki" aria-label="레키 손바닥 크기로 보기" data-motion="idle">
+      <button type="button" id="rekkiBadge" class="tr-rekki" aria-label="레키 손바닥 크기로 보기" data-motion="idle" data-character="blue" data-state="idle">
         <!-- 3D 입뻥긋 모션 3종 — 대기·듣기 / 생각·로딩 / 말하기 (교차 페이드 전환) -->
         <video class="tr-rv is-on" data-motion="idle" muted playsinline autoplay loop preload="auto" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1">
           <source src="assets/rekki-3d-idle-listen.webm?v=802s3" type="video/webm">
@@ -794,10 +795,10 @@
           <input id="textInput" class="tr-text" type="text" placeholder="글로 적어도 됩니다" enterkeyhint="send" aria-label="메시지 입력">
           <!-- v805 — 탭별 예시 안내 타자기(무음 시각 효과 전용 · 입력칸을 탭하거나 글씨를 쓰면 즉시 정지) · 초소형 꼬리표 [지도] 등 -->
           <span class="tr-typeph" id="typePh" aria-hidden="true"><span class="tr-typetag" id="typeTag" hidden></span><span class="tr-typetext" id="typeText"></span><span class="tr-typecaret" aria-hidden="true"></span></span>
+          <!-- v812 — 타건음 [🔊/🔇] 토글을 입력칸 안쪽 오른쪽 끝으로 이동(밖으로 나온 동그라미 제거 · 입력칸 padding-right 확보로 글씨 겹침 0) -->
+          <button type="button" class="tr-keysnd" id="typeSndBtn" aria-pressed="true" aria-label="타건음 켜짐 — 누르면 무음" title="타건음 켜기·끄기">🔊</button>
         </div>
         <button type="submit" class="tr-send" id="sendBtn" aria-label="보내기" title="보내기">↑</button>
-        <!-- v808 — 입력칸이 비어 있을 때 [↑] 자리에 표시되는 타건음 1터치 토글 (글씨 입력 시 [↑] 로 전환 · 추가 폭 0) -->
-        <button type="button" class="tr-keysnd" id="typeSndBtn" aria-pressed="true" aria-label="타건음 켜짐 — 누르면 무음" title="타건음 켜기·끄기">🔊</button>
       </div>
       <div class="tr-bar-btns" role="group" aria-label="말하기·카메라">
         <button type="button" class="tr-ibtn" id="photoBtn" aria-label="만능 카메라 — 사진 찍기 · 첨부">
@@ -1006,7 +1007,7 @@
 <script src="assets/hls.min.js?v=557"></script>
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
-<script src="assets/talk-mode.js?v=811b"></script>
+<script src="assets/talk-mode.js?v=812"></script>
 <script src="assets/rk-talk-cam-v803.js?v=809"></script>
 </body>
 </html>

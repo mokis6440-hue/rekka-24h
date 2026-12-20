@@ -1221,9 +1221,24 @@ function rkCctvRender() {
       '<span class="cctv-row-i" aria-hidden="true"><svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg></span>' +
       '<span class="cctv-row-t"><b>' + rkCctvEsc(it.name) + '</b>' +
       '<span>' + it.distKm + 'km · ' + fmt + ' · 녹화·이미지 저장</span></span>' +
-      '<span class="cctv-row-go" aria-hidden="true">' + (on ? '재생 중' : '보기') + '</span></button>');
+      '<span class="cctv-row-go" aria-hidden="true">' + (on ? '<span class="cctv-go-live" aria-hidden="true"><span class="cctv-go-dot"></span><span class="cctv-go-w"><i></i><i></i><i></i></span></span><span class="cctv-go-tx">재생 중</span>' : '보기') + '</span></button>');
   }
   box.innerHTML = out.join('');
+  /* v812 — 목록·라이브 타일이 살아나면(어느 경로로 items 가 채워졌든) 에러 문구와 흰 안내 박스를 즉시 해제하고
+     1번 카메라를 자동 연결한다. 예전: API 한 번 실패한 뒤 아래 4+1 타일이 정상 라이브여도
+     «CCTV 목록을 받지 못했습니다» + 흰 안내 박스가 그대로 남았다(실폰 09:19·09:28 캡처). */
+  if (rkCctv.items && rkCctv.items.length) {
+    try { var bl812 = document.getElementById('cctv-blank'); if (bl812 && !bl812.hidden) rkCctvBlank(false); } catch (eC812a) {}
+    try { var st812 = document.getElementById('cctv-state'); if (st812 && !st812.hidden) rkCctvState(''); } catch (eC812b) {}
+    try {
+      var nm812 = document.getElementById('cctv-now-name');
+      if (nm812 && /받지 못했|응답하지 않|한도|지연|고르는 중/.test(nm812.textContent || '')) {
+        var it812 = rkCctv.sel || rkCctv.items[0];
+        if (it812) rkCctvName(it812.name + (it812.distKm != null ? ' · ' + it812.distKm + 'km' : ''));
+      }
+    } catch (eC812c) {}
+    if (!rkCctv.sel) { try { rkCctvPlay(0); } catch (eC812d) {} }   /* 살아 있는 1번 카메라 자동 연결 */
+  }
   if (!out.length) {
     /* v620 — 목록이 비었을 때 빈 칸 대신 이유와 [다시 찾기] */
     box.innerHTML = '<div class="cctv-row-empty"><b>지금은 보여 드릴 CCTV 목록이 없습니다</b>'
@@ -1387,6 +1402,7 @@ function rkCctvFull(on) {
   var z = document.getElementById('cctv-zoomin'), x = document.getElementById('cctv-fsx');
   if (z) z.hidden = on;
   if (x) x.hidden = !on;
+  try { if (typeof window.rkCctvVivid812 === 'function') window.rkCctvVivid812(on ? true : false); } catch (eV1) {}   /* v812 — 전체화면 진입 시 컨트롤 선명 → 잠시 뒤 옅게 */
   /* v588(#82254) — 하단 [전체화면] 버튼이 전체화면에서는 [‹ 이전 화면]으로 바뀐다 */
   try {
     var fb = document.getElementById('cctv-full');
@@ -1473,6 +1489,8 @@ function rkCctvTap(ev) {
   if (rkCctv._panAt && (Date.now() - rkCctv._panAt) < 420) return;
   if (rkCctv._tapAt && (Date.now() - rkCctv._tapAt) < 300) return;   /* v579 — 더블탭의 둘째 탭으로 꺼졌다 켜지지 않게 */
   rkCctv._tapAt = Date.now();
+  /* v812 — 전체화면에서 영상 톡 = 컨트롤 아이콘 바(회전·녹화·캡처·눈·✕) 선명 노출 토글. 닫기는 [‹ 뒤로가기]·[✕] */
+  if (rkCctv.fs) { try { if (typeof window.rkCctvVivid812 === 'function') { window.rkCctvVivid812(); return; } } catch (eV0) {} }
   rkCctvFull(!rkCctv.fs);
 }
 function rkCctvSeq() {
@@ -1737,6 +1755,15 @@ function rkCmapTrafficTick() {
 function rkCmapTrafficStop() {
   if (rkCmap.timer) { try { clearInterval(rkCmap.timer); } catch (e0) {} rkCmap.timer = 0; }
 }
+/* v812 — 카메라 핀 도로 구분: 고속도로(hi) vs 국도(natl) vs 기타(etc) — 지도 위 필터 탭 [전체·고속도로·국도] */
+function rkCctvRoadKind812(name) {
+  var s = String(name || '');
+  if (/\[\s*국도|국도\s*제?\s*\d|일반\s*국도|국가지원\s*지방도|지방도|\[\s*지방도/.test(s)) return 'natl';
+  if (/서해안선|영동선|경부선|중부선|호남선|남해선|동해선|서울\s*외곽|제\s*2\s*외곽|제\s*2\s*경인|제\s*3\s*경인|평택\s*제천|평택\s*시흥|평택\s*파주|당진\s*영덕|제\s*2\s*영동|광주\s*대구|대전\s*통영|중부\s*내륙|중앙선|서울\s*양양|춘천\s*양양|부산\s*울산|순천\s*완주|익산\s*포항|새만금\s*포항|무안\s*광주|봉담\s*수원|용인\s*서울|인천\s*공항|김포\s*파주|고속도로|고속화/.test(s)) return 'hi';
+  if (/\b(IC|JC|TG)\b|나들목|분기점|톨게이트|요금소/.test(s)) return 'hi';
+  return 'etc';
+}
+try { window.rkCctvRoadKind812 = rkCctvRoadKind812; } catch (eRoadK) {}
 function rkCmapPaint() {
   var m = rkCmap.map;
   if (!m) return;
@@ -1754,7 +1781,7 @@ function rkCmapPaint() {
       zIndexOffset: on ? 1200 : 0,
       icon: L.divIcon({
         className: 'cctv-pinwrap',
-        html: '<i class="cctv-pin' + (on ? ' now' : '') + '">' + (on ? RK_CMAP_PIN_CAM_BIG : RK_CMAP_PIN_CAM)
+        html: '<i class="cctv-pin' + (on ? ' now' : '') + '" data-road="' + rkCctvRoadKind812(it.name) + '">' + (on ? RK_CMAP_PIN_CAM_BIG : RK_CMAP_PIN_CAM)
           + '<em class="pin-rk"><img src="assets/opt/rekki-mascot-224.webp?v=618" alt="" width="28" height="28" decoding="async"></em></i>',
         iconSize: [size, size], iconAnchor: [anc, anc]
       })

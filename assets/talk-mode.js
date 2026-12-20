@@ -40,6 +40,7 @@
   var bubbles = $('#bubbles');
   var foam = $('#foam');
   var eqBars = $$('#eq i');
+  function refreshEqBars() { try { eqBars = $$('#eq i, #bubEq i'); } catch (e0) { eqBars = $$('#eq i'); } return eqBars; }
   var rekkiBadge = $('#rekkiBadge');
   var rekkiVids = $$('#rekkiBadge video.tr-rv');
   var rekkiStatus = $('#rekkiStatus');
@@ -599,8 +600,10 @@
       if (!isFinite(targetH)) targetH = 0;
       /* 머리줄(52)+입력창(ih)+손잡이(28) 이 안 남으면 깊은 확장: 머리줄·3분할·손잡이를 접고 입력창 경계까지 허용 */
       var deep = (state.mode !== 'collapsed') && targetH > 0 && (total - targetH) < (52 + m.ih + 28 + 2);
+      var wasDeep = root.classList.contains('is-deep');
       root.classList.toggle('is-deep', deep);
       try { window.__talkDeep = { deep: deep, h: Math.round(h), max: dragMaxPx() }; } catch (e1) {}
+      if (wasDeep !== deep) { try { syncHistory(); } catch (eDeepH) {} }
     } catch (e) {}
   }
   /* v808 — 채팅 시작(입력칸 포커스·메시지 전송·녹음 시작) 시 펼친 화면을 0.2s(tr-fast) 로 부드럽게 말아 올림
@@ -889,6 +892,7 @@
         if (v.getAttribute('data-motion') !== rekkiMotion) { try { v.pause(); } catch (e) {} }
       });
     }, 260);
+    try { syncBlueChar(); } catch (eRmB) {}
   }
   function updateRekki() {
     var palm = state.speaking || Date.now() < state.touchUntil;
@@ -903,7 +907,9 @@
   }
   rekkiBadge.addEventListener('click', function () {
     state.touchUntil = Date.now() + 3000;
+    charState.happyUntil = Date.now() + 1600;
     noteActivity(); updateRekki(); updateAuto();
+    setTimeout(function () { try { syncBlueChar(); } catch (eHp0) {} }, 1650);
     try { rekkiBadge.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
     setTimeout(updateRekki, 3100);
   });
@@ -931,7 +937,162 @@
     if (dailyRekki) dailyRekki.setAttribute('data-motion', m);
     if (dailyTag) dailyTag.textContent = DAILY_TAGS[m] || DAILY_TAGS.idle;
     try { window.__talkDaily = { mode: mode, motion: m, daily: isDaily, used: dailyUsed, mini: mini, view: state.view }; } catch (eDy1) {}
+    try { syncBlueChar(); } catch (eDy2) {}
   }
+
+  /* ══ v812 — ① 캐릭터 'blue' 라이브 모션 슬롯 + 상태(6) + 반응 파장 ═══════════════
+     · character:'blue' — 파란 원조 레키. motion 슬롯은 매일 07:00 무료 루틴(assets/rekki-daily-motion.mp4)이
+       새 클립으로 교체된다(같은 파일명 슬롯 · 오늘의 루돌프 레키 5초 무음 루프).
+     · 한 화면에 이 라이브 <video> 는 최대 1개만 유지 — «레키와 일상대화» 무대 ↔ 채팅 상단 큰 아바타(손바닥 144px)
+       사이를 옮겨 다니며 재생한다(발열 방지).
+     · 오류·절전(saveData)·모션 최소화 설정이면 정지 PNG(assets/rekki-3d-body.png)로 자동 폴백. */
+  var RK_CHARACTERS = {
+    blue: {
+      character: 'blue', name: '원조 파란 레키',
+      motion: 'assets/rekki-daily-motion.mp4?v=812',
+      poster: 'assets/rekki-3d-body.png?v=802',
+      png: 'assets/rekki-3d-body.png?v=802',
+      states: ['idle', 'listen', 'think', 'speak', 'happy', 'dispatch'],
+      slots: { idle: 'motion', listen: 'motion', think: 'motion', speak: 'motion', happy: 'motion', dispatch: 'motion' }
+    }
+  };
+  var charState = { character: 'blue', state: 'idle', backend: 'none', mount: '', fallback: false, happyUntil: 0, video: null };
+  function charVideoAllowed() {
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false; } catch (e0) {}
+    try { var c = navigator.connection || navigator.webkitConnection || navigator.mozConnection; if (c && c.saveData) return false; } catch (e1) {}
+    return true;
+  }
+  function ensureCharPng() {
+    try {
+      if (!rekkiBadge) return;
+      if (!rekkiBadge.querySelector('.tr-char-png')) {
+        var im = document.createElement('img'); im.className = 'tr-char-png'; im.alt = '';
+        im.setAttribute('aria-hidden', 'true'); im.src = RK_CHARACTERS[charState.character].png;
+        rekkiBadge.appendChild(im);
+      }
+    } catch (eP) {}
+  }
+  function ensureCharVideo() {
+    if (charState.video) return charState.video;
+    var def = RK_CHARACTERS[charState.character];
+    try {
+      var v = document.createElement('video');
+      v.id = 'rkCharVideo'; v.className = 'tr-char-video'; v.setAttribute('data-character', def.character);
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('loop', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
+      v.preload = 'auto'; v.poster = def.poster;
+      var src = document.createElement('source'); src.src = def.motion; src.type = 'video/mp4';
+      src.addEventListener('error', function () { charFail('source-error'); });
+      v.appendChild(src);
+      v.addEventListener('error', function () { charFail('error'); });
+      v.addEventListener('playing', function () {
+        charState.backend = 'video'; charState.fallback = false;
+        try { window.__talkCharPlaying = (window.__talkCharPlaying || 0) + 1; } catch (ePl) {}
+      });
+      charState.video = v;
+      return v;
+    } catch (e0) { return null; }
+  }
+  function charFail(why) {
+    charState.fallback = true; charState.backend = 'png';
+    try { window.__talkCharFail = why; } catch (e0) {}
+    try { if (dailyRekki) dailyRekki.classList.remove('has-video'); } catch (e1) {}
+    try { if (rekkiBadge) rekkiBadge.classList.remove('has-char-video'); } catch (e2) {}
+    try { var v = charState.video; if (v) { v.pause(); if (v.parentNode) v.parentNode.removeChild(v); } } catch (e3) {}
+    charState.video = null;
+    syncBlueChar();
+    return false;
+  }
+  function charStateName() {
+    if (charState.happyUntil && Date.now() < charState.happyUntil) return 'happy';
+    try { if (typeof GN !== 'undefined' && GN && GN.open) return 'dispatch'; } catch (e0) {}
+    if (state.speaking) return 'speak';
+    if (state.thinking) return 'think';
+    if (state.rec) return 'listen';
+    return 'idle';
+  }
+  function setCharacterState(name) {
+    if (!name || RK_CHARACTERS.blue.states.indexOf(name) < 0) return false;
+    charState.happyUntil = (name === 'happy') ? (Date.now() + 1600) : 0;
+    syncBlueChar();
+    return true;
+  }
+  function syncBlueChar() {
+    try {
+      var def = RK_CHARACTERS[charState.character];
+      var name = charStateName();
+      charState.state = name;
+      var stageOn = (state.view === 'daily') && !!dailyStage;
+      var palm = !!(state.speaking || Date.now() < state.touchUntil);
+      var want = stageOn ? 'stage' : (palm ? 'header' : '');
+      try { if (dailyRekki) { dailyRekki.setAttribute('data-character', def.character); dailyRekki.setAttribute('data-state', name); } } catch (e0) {}
+      try { if (rekkiBadge) { rekkiBadge.setAttribute('data-character', def.character); rekkiBadge.setAttribute('data-state', name); } } catch (e1) {}
+      var allowed = charVideoAllowed();
+      if (!allowed) charState.fallback = true;   /* 절전(save-data)·모션 최소화 → 정지 PNG 폴백 */
+      var v = (allowed && !charState.fallback) ? ensureCharVideo() : null;
+      var useVideo = !!(v);
+      var mount = '';
+      if (useVideo) {
+        try {
+          if (want === 'stage' && dailyRekki) {
+            if (v.parentNode !== dailyRekki) dailyRekki.appendChild(v);
+            dailyRekki.classList.add('has-video');
+            if (rekkiBadge) rekkiBadge.classList.remove('has-char-video');
+            mount = 'stage';
+          } else if (want === 'header' && rekkiBadge) {
+            if (v.parentNode !== rekkiBadge) rekkiBadge.appendChild(v);
+            rekkiBadge.classList.add('has-char-video');
+            if (dailyRekki) dailyRekki.classList.remove('has-video');
+            mount = 'header';
+          } else {
+            if (dailyRekki) dailyRekki.classList.remove('has-video');
+            if (rekkiBadge) rekkiBadge.classList.remove('has-char-video');
+          }
+        } catch (e2) {}
+        try {
+          if (v.muted !== true) { v.muted = true; }
+          if (mount && !document.hidden) { if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+          else if (!v.paused) { v.pause(); }
+        } catch (e3) {}
+        charState.backend = 'video';
+      } else if (charState.fallback) {
+        charState.backend = 'png';
+        try { if (dailyRekki) dailyRekki.classList.remove('has-video'); if (rekkiBadge) rekkiBadge.classList.remove('has-char-video'); } catch (e4) {}
+      } else {
+        charState.backend = 'png';
+      }
+      charState.mount = mount;
+      try {
+        if (rekkiBadge) {
+          if (palm && charState.fallback) ensureCharPng();
+          rekkiBadge.classList.toggle('has-char-fallback', !!(palm && charState.fallback));
+        }
+      } catch (e5) {}
+      /* 무대 영상이 라이브일 때는 작은 머리줄 3D 클립도 잠시 멈춤 — 한 화면 라이브 <video> 1개 유지(발열 방지) */
+      var quietHead = (mount === 'stage' || mount === 'header');
+      try {
+        rekkiVids.forEach(function (x) {
+          if (!x) return;
+          if (quietHead) { if (!x.paused) x.pause(); }
+          else if (x.getAttribute('data-motion') === rekkiMotion && x.paused) { var pp = x.play(); if (pp && pp.catch) pp.catch(function () {}); }
+        });
+      } catch (e6) {}
+      try {
+        window.__talkChar = { character: def.character, state: name, states: def.states.slice(), slots: def.slots,
+          backend: charState.backend, mount: mount, fallback: !!charState.fallback, video: useVideo,
+          videoCount: document.querySelectorAll('#dailyRekki .tr-char-video, #rekkiBadge .tr-char-video').length,
+          playing: !!(useVideo && v && !v.paused), src: def.motion, poster: def.png, daily: stageOn, palm: palm,
+          happy: !!(charState.happyUntil && Date.now() < charState.happyUntil) };
+      } catch (e7) {}
+    } catch (eAll) {}
+  }
+  try {
+    document.addEventListener('visibilitychange', function () {
+      try { var v = charState.video; if (!v) return; if (document.hidden) { v.pause(); } else if (charState.mount) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e0) {}
+    });
+  } catch (eVis) {}
+
   if (dailyMini) dailyMini.addEventListener('click', function (e) {
     e.preventDefault();
     if (state.view !== 'daily') { try { openView('daily', { raw: '' }); } catch (eDm0) {} }
@@ -1070,6 +1231,7 @@
       });
       state.view = name;
       root.setAttribute('data-view', name);
+      try { if (typeof ovSeq === 'number' && typeof ovT === 'object') { ovT.v = ++ovSeq; ovT.z = 0; } } catch (eOvT) {}
       /* v807g ⑥ — 다른 화면·홈으로 전환하면 문서 스캔 패널은 즉시 hidden + 정리(채팅방 잔상 0) */
       if (name !== 'docscan') { try { var dsd0 = document.getElementById('rkd-scan'); if (dsd0 && !dsd0.hidden) closeDocScan(true); } catch (eDsX0) {} }
       if (name !== 'docset') { try { if (dsf.open) dsCloseFull(true); } catch (eDsfX0) {} }
@@ -2546,7 +2708,6 @@
       var av = document.createElement('img'); av.className = 'tr-av'; av.src = REKKI_IMG; av.alt = '';
       row.appendChild(av);
     }
-    if (who === 'user') row.classList.add('has-uav');   /* v811b — 오른쪽 사람 아이콘 1:1 대화 */
     var b = document.createElement('div'); b.className = 'tr-bub';
     if (opts.image) {
       /* v803fix — 사진 말풍선: 카드 폭에 꽉 차게(세로/가로 비율에 맞춰 중앙 크롭) · 톡 하면 원본 크게 보기 */
@@ -2570,19 +2731,27 @@
     if (opts.domAfter) b.appendChild(opts.domAfter);
     if (who === 'ai' && text && !opts.image) { try { addFaultCamBlock(b, text); } catch (eFc0) {} }
     row.appendChild(b);
-    if (who === 'user') {
-      /* v811b — 사용자 말풍선 옆 24px 원형 사람 아이콘(인라인 SVG 0KB · 연한 하늘/남색 · compact) */
-      var uav = document.createElement('span');
-      uav.className = 'tr-uav'; uav.setAttribute('aria-hidden', 'true');
-      uav.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
-        + '<circle cx="12" cy="8.2" r="3.6" fill="currentColor" fill-opacity=".18"/>'
-        + '<path d="M4.8 20.2c0-4 3.2-7.2 7.2-7.2s7.2 3.2 7.2 7.2" fill="currentColor" fill-opacity=".13"/></svg>';
-      row.appendChild(uav);
-    }
     if (who !== 'sys') { try { fitBubbleFont(b); } catch (eBf1) {} }
     bubbles.appendChild(row);
+    /* v812 — 상단 «레키 ||||||» 흐르는 파장을 첫 레키 말풍선 안으로 통합 */
+    if (who === 'ai' && (text || opts.dom)) { try { attachBubbleEq(row); } catch (eEq0) {} }
     scrollBottom();
     return row;
+  }
+  /* v812 — 첫 레키 말풍선 안 파도(14줄기) — 상단 머리줄 #eq 의 흐르는 파장을 말풍선 안으로 옮긴다 */
+  function attachBubbleEq(row) {
+    if (!row || !bubbles) return false;
+    if (bubbles.querySelector('.tr-bub-eq')) return false;
+    var b = row.querySelector('.tr-bub'); if (!b) return false;
+    var eq = document.createElement('span');
+    eq.className = 'tr-bub-eq'; eq.id = 'bubEq'; eq.setAttribute('role', 'img');
+    eq.setAttribute('aria-label', (rekkiStatus && rekkiStatus.getAttribute('aria-label')) || '레키 상태: 준비됐어요 · 말씀해 보세요');
+    var h = ''; for (var i = 0; i < 14; i++) h += '<i></i>';
+    eq.innerHTML = h;
+    b.appendChild(eq);
+    refreshEqBars();
+    try { window.__talkBubEq = { attached: true, bars: eq.querySelectorAll('i').length, bubble: (b.textContent || '').trim().slice(0, 30) }; } catch (eEq1) {}
+    return true;
   }
   var typingEl = null;
   function showTyping(label) {
@@ -5440,7 +5609,7 @@
     greetRot.idx = 0; greetRot.stopped = false;
     var row = addBubble('ai', GREET_LINES[0]);
     greetRot.bubble = row;
-    greetRot.el = row && row.querySelector ? row.querySelector('.tr-bub > span') : null;
+    greetRot.el = row && row.querySelector ? row.querySelector('.tr-bub > span:not(.tr-bub-eq)') : null;
     if (row) row.setAttribute('data-greet', '1');
     greetStatePub();
     function tick() {
@@ -5552,6 +5721,7 @@
     var f = isFeatureView(state.view);
     if (pillTabs) pillTabs.hidden = !f;
     root.classList.toggle('tr-p3', f);
+    try { root.classList.toggle('has-edge-nav', !!f); } catch (eEdgeNav) {}   /* v812 — 좌우 스와이프 화면 양옆 은은한 ‹ › 화살표 */
     root.classList.toggle('tr-stack', f && state.stack.length >= 2);
     if (!f) { renderPeeks(false); return; }
     var lk = resolveLeftKey();
@@ -7790,19 +7960,29 @@
      · 톡방 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다 — 가드 엔트리를 다시 쌓는다. */
   var hal = { path: [], ready: false, reverting: 0, expect: 0, pendingReplace: null };
   var halBatch = 0;
-  /* v804 — 겹쳐 열린 것(옆 칸 · 유리 폴더/★내 모음 · 💬 피드백 · 📸 카메라)의 '열린 순서'를 기억해
-     뒤로가기가 항상 마지막에 열린 것부터(LIFO 역순) 한 단계씩 닫도록 만든다. */
-  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0 };
+  /* v804 — 겹쳐 열린 것의 '열린 순서'를 기억해 뒤로가기가 항상 마지막에 열린 것부터(LIFO 역순) 닫는다.
+     v812 — 모든 겹(전체 확장 z · 카드/뷰 v: · CCTV 1칸 f · 아크 a · 유리폴더 g · 카메라 cam · 피드백 fb · 안내 gd · 퀵 qd ·
+            정품 모듈 x: · 바로출동 gn/gns)을 «열린 시각» 하나로 정렬 → 무조건 가장 최근에 연 것부터 딱 1겹씩.
+     · 홈(맨 밑)에서 뒤로가기를 눌러도 앱 밖으로 나가지 않는다(가드 엔트리 재적재). */
+  var ovSeq = 0, ovT = { p: 0, g: 0, fb: 0, cam: 0, v: 0, f: 0, z: 0, a: 0, gd: 0, qd: 0, gn: 0, gns: 0 };
   function ovTouch(key, isOpen) {
     if (isOpen) { if (!ovT[key]) ovT[key] = ++ovSeq; }
     else ovT[key] = 0;
   }
   function halDesired() {
-    var p = [];
-    if (state.view !== 'home') {
-      p.push('v:' + state.view);
-      if (state.view === 'cctv' && cctvState.focus >= 0) p.push('f');
-    }
+    var ents = [];
+    var viewOn = state.view !== 'home';
+    ovTouch('v', viewOn);
+    if (viewOn) {
+      ents.push({ s: 'v:' + state.view, t: ovT.v });
+      var focOn = (state.view === 'cctv' && cctvState.focus >= 0);
+      ovTouch('f', focOn);
+      if (focOn) ents.push({ s: 'f', t: ovT.f });
+    } else { ovTouch('f', false); }
+    /* v812 — 전체 확장(깊은 확장 is-deep): 가장 최근에 펼친 한 겹 → 뒤로가기 1번에 기본 틀로 복귀 */
+    var deepOn = root.classList.contains('is-deep') && state.mode !== 'collapsed' && state.mode !== 'fresh';
+    ovTouch('z', deepOn);
+    if (deepOn) ents.push({ s: 'z', t: ovT.z });
     var camOpen = false;
     try { camOpen = !!(window.__talkCam && typeof window.__talkCam.isOpen === 'function' && window.__talkCam.isOpen()); } catch (eCh) {}
     var fbOpen = !!(fbEl && !fbEl.hidden);
@@ -7811,22 +7991,26 @@
     var paneOpen = !!(state.pane && state.pane !== 'center' && state.view !== 'home');
     var arcOpen = !!(typeof arcState !== 'undefined' && arcState.open);
     ovTouch('p', paneOpen); ovTouch('a', arcOpen); ovTouch('g', !!glass.open); ovTouch('fb', fbOpen); ovTouch('cam', camOpen); ovTouch('gd', gdOpen); ovTouch('qd', qdOpen);
-    var overlays = [];
-    if (paneOpen) overlays.push({ k: 'p', t: ovT.p });
-    if (arcOpen) overlays.push({ k: 'a', t: ovT.a });
-    if (glass.open) overlays.push({ k: 'g', t: ovT.g });
-    if (fbOpen) overlays.push({ k: 'fb', t: ovT.fb });
-    if (camOpen) overlays.push({ k: 'cam', t: ovT.cam });
-    if (gdOpen) overlays.push({ k: 'gd', t: ovT.gd });
-    if (qdOpen) overlays.push({ k: 'qd', t: ovT.qd });
-    overlays.sort(function (a, b) { return a.t - b.t; });   /* 먼저 연 것부터 쌓고, 뒤로가기는 끝에서부터 */
-    overlays.forEach(function (o) { p.push(o.k); });
-    /* v809 — 정품 모듈 오버레이(전국관제·CCTV·원링크·단톡방·노래방)도 뒤로가기 1단계씩 닫힘 */
-    (talkExt || []).forEach(function (x) { p.push('x:' + x.id); });
-    /* v811 — 바로출동 풀스크린(맨 위) · 접수 카드(그 위)도 뒤로가기 1단계씩 닫힘 */
+    if (paneOpen) ents.push({ s: 'p', t: ovT.p });
+    if (arcOpen) ents.push({ s: 'a', t: ovT.a });
+    if (glass.open) ents.push({ s: 'g', t: ovT.g });
+    if (fbOpen) ents.push({ s: 'fb', t: ovT.fb });
+    if (camOpen) ents.push({ s: 'cam', t: ovT.cam });
+    if (gdOpen) ents.push({ s: 'gd', t: ovT.gd });
+    if (qdOpen) ents.push({ s: 'qd', t: ovT.qd });
+    /* v809 — 정품 모듈 오버레이(전국관제·CCTV·원링크·단톡방·노래방) — extPush 가 기록한 열린 시각 */
+    (talkExt || []).forEach(function (x) { ents.push({ s: 'x:' + x.id, t: (x && x.t) || (ovSeq + 0.5) }); });
+    /* v811 — 바로출동 풀스크린 · 접수 카드 */
     var gnOpen = !!(typeof GN !== 'undefined' && GN && GN.open);
-    if (gnOpen) { p.push('gn'); if (GN.sheetOpen) p.push('gns'); }
-    return p;
+    ovTouch('gn', gnOpen);
+    if (gnOpen) {
+      ents.push({ s: 'gn', t: ovT.gn });
+      var gnsOn = !!GN.sheetOpen;
+      ovTouch('gns', gnsOn);
+      if (gnsOn) ents.push({ s: 'gns', t: ovT.gns });
+    } else { ovTouch('gns', false); }
+    ents.sort(function (a, b) { return (a.t - b.t); });   /* 먼저 연 것부터 쌓고, 뒤로가기는 끝에서부터 */
+    return ents.map(function (e) { return e.s; });
   }
   function halPushState(d, path) {
     try { history.pushState({ rkTalk: 1, d: d, path: path }, '', location.href); } catch (e) {}
@@ -7877,6 +8061,8 @@
   }
   function halRevertSeg(seg) {
     var t = seg.charAt(0);
+    /* v812 — 전체 확장(깊은 확장) → 기본 틀로 1단계 복귀 */
+    if (seg === 'z') { try { if (typeof restoreDefaultFrame === 'function') restoreDefaultFrame(); else { state.pin = false; root.setAttribute('data-pin', '0'); appPane.style.height = ''; syncDeepClass(); } } catch (eZrev) {} return; }
     /* v811 — 바로출동 접수 카드 → 바로출동 풀스크린 순서로 닫힘 */
     if (seg === 'gns') { try { if (GN.sheetOpen) gnCloseSheet(); } catch (eGns) {} return; }
     if (seg === 'gn') { try { closeGoNow(true); } catch (eGn) {} return; }
@@ -12671,6 +12857,8 @@
   if (homeMiniEl) homeMiniEl.addEventListener('click', function (e) {
     e.preventDefault(); e.stopPropagation();
     try { window.__talkHomeMiniTap = (window.__talkHomeMiniTap || 0) + 1; } catch (eH0) {}
+    var tg = e.target;
+    if (tg && tg.closest && tg.closest('#hmBig')) { expandFrameMax(); return; }   /* v812 — [크게 ⤢] = 입력창 위 경계까지 100% 확장 */
     restoreDefaultFrame();
   });
   appPane.addEventListener('click', function (e) {
@@ -13242,7 +13430,7 @@
   function extPush(id, closeFn) {
     id = String(id);
     talkExt = talkExt.filter(function (x) { return x.id !== id; });
-    talkExt.push({ id: id, close: closeFn });
+    talkExt.push({ id: id, close: closeFn, t: ++ovSeq });
     try { window.__talkExt = talkExt; } catch (e0) {}
     syncExtCls();
     syncHistory();
@@ -13535,10 +13723,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=809'],
-      js: ['assets/boot/m73327.js?v=809', 'assets/boot/m85025.js?v=809', 'assets/boot/m85914.js?v=809',
-        'assets/rk-cctv-v783.js?v=809', 'assets/rk-cctv-more-v789.js?v=809', 'assets/rk-cctv-fix-v787.js?v=809', 'assets/rk-room-v773.js?v=809'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=809', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=812', 'assets/rk-cctv-v812.css?v=812'],
+      js: ['assets/boot/m73327.js?v=812', 'assets/boot/m85025.js?v=812', 'assets/boot/m85914.js?v=812', 'assets/boot/m85303.js?v=812',
+        'assets/rk-cctv-v783.js?v=812', 'assets/rk-cctv-more-v789.js?v=812', 'assets/rk-cctv-fix-v787.js?v=812', 'assets/rk-room-v773.js?v=812',
+        'assets/rk-cctv-v812.js?v=812'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=812', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -14812,7 +15001,10 @@
     fetchJSONSt: fetchJSONSt, isQuotaFailure: isQuotaFailure,
     mmGoLive: mmGoLive, mmReleaseLive: mmReleaseLive, mmTrimLive: mmTrimLive, mmUpdateState: mmUpdateState,
     openGoNow: openGoNow, closeGoNow: closeGoNow, matchGoNowCmd: matchGoNowCmd, goNowSubmit: goNowSubmit,
-    goNowState: goNowState, GO_NOW_SMS: '01087534982', GO_NOW_TEL: '1599-4984'
+    goNowState: goNowState, GO_NOW_SMS: '01087534982', GO_NOW_TEL: '1599-4984',
+    /* v812 — 캐릭터 'blue' 라이브 모션 슬롯 · 말풍선 파장 통합 · 전체 확장 */
+    RK_CHARACTERS: RK_CHARACTERS, setCharacterState: setCharacterState, syncBlueChar: syncBlueChar,
+    charState: function () { return window.__talkChar || null; }, attachBubbleEq: attachBubbleEq, refreshEqBars: refreshEqBars
   };
 
   init();

@@ -19,8 +19,8 @@ SHOTS = '/workspace/shots/v811b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8875
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=811b&dev=4984'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=811b&dev=4984' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=812&dev=4984'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=812&dev=4984' % PORT
 
 SHOT1 = SHOTS + '/01_인트로_2초_오전_412x900.png'
 SHOT2 = SHOTS + '/02_반원아크_낮게밀착_뒤채팅페이드_412x900.png'
@@ -344,24 +344,30 @@ def main():
           return { reply: last, wake: window.__talkWakeReply || null, hasWrong: /레키!\\s*말씀하세요/.test(last) }; }""")
         check('v811b-7 «레키야» 호출 → «네, 말씀하세요!» (사용자를 «레키»라고 부르지 않음 · 잘못된 호칭 0)',
               wk['reply'] == '네, 말씀하세요!' and wk['wake'] and wk['wake']['reply'] == '네, 말씀하세요!' and wk['hasWrong'] is False, wk)
-        av1 = pgK.evaluate("""() => { const row = document.querySelector('#bubbles .tr-msg.user.has-uav'); const av = row && row.querySelector('.tr-uav'); const bub = row && row.querySelector('.tr-bub');
-          if (!av || !bub) return { missing: true }; const ar = av.getBoundingClientRect(), br = bub.getBoundingClientRect(), rr = row.getBoundingClientRect(), svg = av.querySelector('svg');
-          const bb = document.querySelector('#bubbles'); return { avW: Math.round(ar.width), avH: Math.round(ar.height), hasSvg: !!svg, vb: svg ? svg.getAttribute('viewBox') : '', gap: Math.round(ar.left - br.right),
-            inside: ar.right <= rr.right + 0.5 && ar.right <= innerWidth, avRight: Math.round(ar.right), rowRight: Math.round(rr.right), bubW: Math.round(br.width), bubFont: parseFloat(getComputedStyle(bub).fontSize),
+        av1 = pgK.evaluate("""() => { const rows = [...document.querySelectorAll('#bubbles .tr-msg.user')]; const row = rows[rows.length - 1]; const bub = row && row.querySelector('.tr-bub');
+          const bb = document.querySelector('#bubbles');
+          if (!bub) return { missing: true }; const br = bub.getBoundingClientRect(), rr = row.getBoundingClientRect();
+          return { uav: document.querySelectorAll('.tr-uav').length, hasUav: document.querySelectorAll('.tr-msg.user.has-uav').length,
+            bubW: Math.round(br.width), bubFont: parseFloat(getComputedStyle(bub).fontSize), inside: br.right <= rr.right + 0.5 && br.right <= innerWidth + 0.5,
+            gapRight: Math.round(rr.right - br.right), rowRight: Math.round(rr.right),
             scrollOK: bb.scrollWidth <= bb.clientWidth + 1, docSW: document.documentElement.scrollWidth, iw: innerWidth }; }""")
-        check('v811b-10a 사용자 말풍선 옆 24px 원형 사람 아이콘(인라인 SVG 0KB · 하늘/남색 톤) · 말풍선 오른쪽에 compact 배치 · 겹침/넘침 0',
-              not av1.get('missing') and av1['avW'] == 24 and av1['avH'] == 24 and av1['hasSvg'] is True and av1['vb'] == '0 0 24 24'
-              and 3 <= av1['gap'] <= 6 and av1['inside'] is True and av1['scrollOK'] is True and av1['docSW'] <= av1['iw'] + 1, av1)
+        check('v811b-10a (v812) 오른쪽 24px 사람 아이콘(👤) 삭제 — 카톡 방식 내 파란 말풍선이 오른쪽 끝까지(아이콘 0개 · 가로 폭 확보 · 넘침 0)',
+              not av1.get('missing') and av1['uav'] == 0 and av1['hasUav'] == 0 and av1['gapRight'] <= 3 and av1['inside'] is True
+              and av1['scrollOK'] is True and av1['docSW'] <= av1['iw'] + 1, av1)
         # 상태 문구 기본 숨김 · 레키 옆 idle 파장 · 오류/중요 안내만 표시 · aria-label 유지
-        wv0 = pgK.evaluate("""() => { const q = s => document.querySelector(s); const st = q('#rekkiStatus'), sc = getComputedStyle(st); const eq = q('#eq'), ec = getComputedStyle(eq); const bar = eq.querySelector('i'), bc = getComputedStyle(bar); const title = q('.tr-chat-title');
+        wv0 = pgK.evaluate("""() => { const q = s => document.querySelector(s); const st = q('#rekkiStatus'), sc = getComputedStyle(st); const eq = q('#eq'), ec = getComputedStyle(eq); const title = q('.tr-chat-title');
+          const be = q('#bubEq'), bec = be ? getComputedStyle(be) : null; const bar = be ? be.querySelector('i') : null, bc = bar ? getComputedStyle(bar) : null;
+          const firstAi = q('#bubbles .tr-msg.ai .tr-bub');
           return { statusDisp: sc.display, statusTxt: st.textContent.trim(), statusNotice: st.classList.contains('is-notice'), statusAria: st.getAttribute('aria-label') || '', titleAria: title.getAttribute('aria-label') || '',
-            eqRole: eq.getAttribute('role'), eqAria: eq.getAttribute('aria-label') || '', eqBars: eq.querySelectorAll('i').length, eqAnim: bc.animationName, eqBg: bc.backgroundImage.slice(0, 60), eqFilter: ec.backdropFilter || ec.webkitBackdropFilter || 'none',
-            eqRect: (() => { const r = eq.getBoundingClientRect(), br = q('.tr-chat-namerow b').getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), gap: Math.round(r.x - br.right), sameRow: Math.abs((r.y + r.height / 2) - (br.y + br.height / 2)) < 6 }; })() }; }""")
-        check('v811b-11a 「준비됐어요 · 말씀해 보세요」 기본 숨김 · «레키» 바로 옆 14줄기 파란 파장(idle 잔잔한 scaleY 애니메이션 · backdrop-filter 0) · aria-label 유지',
+            hdrEqDisp: ec.display, eqRole: eq.getAttribute('role'), eqAria: eq.getAttribute('aria-label') || '', eqBars: eq.querySelectorAll('i').length,
+            bubEq: !!be, bubEqBars: be ? be.querySelectorAll('i').length : 0, bubEqAnim: bc ? bc.animationName : '', bubEqBg: bc ? bc.backgroundImage.slice(0, 60) : '', bubEqFilter: be ? (bec.backdropFilter || bec.webkitBackdropFilter || 'none') : '',
+            inFirstBubble: !!(be && firstAi && firstAi.contains(be)), bubEqRect: (() => { if (!be) return null; const r = be.getBoundingClientRect(), br = firstAi.getBoundingClientRect(); return { h: Math.round(r.height), inside: r.left >= br.left - 1 && r.right <= br.right + 1 && r.top >= br.top - 1 && r.bottom <= br.bottom + 1 }; })() }; }""")
+        check('v811b-11a (v812) 상단 «레키 ||||||» 파장 제거(헤더 슬림 · #eq display none) → 첫 레키 말풍선 안 14줄기 파란 파장(idle trEqIdle · backdrop-filter 0) · 상태 문구 기본 숨김 · aria-label 유지',
               wv0['statusDisp'] == 'none' and wv0['statusNotice'] is False and wv0['statusTxt'] == '준비됐어요 · 말씀해 보세요'
               and '레키 상태' in wv0['statusAria'] and '레키 상태' in wv0['titleAria'] and wv0['eqRole'] == 'img' and '레키 상태' in wv0['eqAria']
-              and wv0['eqBars'] == 14 and wv0['eqAnim'] == 'trEqIdle' and 'linear-gradient' in wv0['eqBg'] and wv0['eqFilter'] == 'none'
-              and wv0['eqRect']['gap'] >= 0 and wv0['eqRect']['gap'] <= 12 and wv0['eqRect']['sameRow'] is True, wv0)
+              and wv0['hdrEqDisp'] == 'none' and wv0['bubEq'] is True and wv0['bubEqBars'] == 14 and wv0['inFirstBubble'] is True
+              and wv0['bubEqAnim'] == 'trEqIdle' and 'linear-gradient' in wv0['bubEqBg'] and wv0['bubEqFilter'] == 'none'
+              and wv0['bubEqRect']['inside'] is True, wv0)
         pgK.evaluate("() => window.__talk.setStatus('음성이 잠시 안 돼요 · 아래 톡으로 말씀해 주세요')")
         pgK.wait_for_timeout(120)
         wv1 = pgK.evaluate("() => { const st = document.querySelector('#rekkiStatus'); const c = getComputedStyle(st); return { disp: c.display, notice: st.classList.contains('is-notice'), txt: st.textContent.trim(), aria: st.getAttribute('aria-label') || '' }; }")
@@ -404,12 +410,12 @@ def main():
               and abs(kb3['bubbleFont'] - 15) <= 0.2 and kb3['docSW'] <= kb3['iw'] + 1, kb3)
         pgK3.evaluate("() => { document.querySelector('#talkRoot').classList.remove('kb-open'); window.__talk.addBubble('user', '안양에서 오산까지 5톤 윙 견적 좀 알려줘요'); }")
         pgK3.wait_for_timeout(250)
-        av3 = pgK3.evaluate("""() => { const rows = [...document.querySelectorAll('#bubbles .tr-msg.user.has-uav')]; const row = rows[rows.length - 1]; const av = row.querySelector('.tr-uav'), bub = row.querySelector('.tr-bub'); const bb = document.querySelector('#bubbles');
-          const ar = av.getBoundingClientRect(), br = bub.getBoundingClientRect(), rr = row.getBoundingClientRect();
-          return { n: rows.length, avW: Math.round(ar.width), avH: Math.round(ar.height), bubW: Math.round(br.width), bubFont: parseFloat(getComputedStyle(bub).fontSize), gap: Math.round(ar.left - br.right),
-            inside: br.left >= rr.left - 0.5 && ar.right <= rr.right + 0.5 && rr.right <= innerWidth, scrollOK: bb.scrollWidth <= bb.clientWidth + 1, docSW: document.documentElement.scrollWidth, iw: innerWidth }; }""")
-        check('v811b-10b 360×780 사용자 말풍선+24px 사람 아이콘: 말풍선 폭 충분(≥180px) · 줄바꿈 정상 · 가로 넘침/잘림 0 · 23자 말풍선 15px',
-              av3['n'] >= 1 and av3['avW'] == 24 and av3['avH'] == 24 and av3['bubW'] >= 180 and av3['bubFont'] == 15 and 3 <= av3['gap'] <= 6
+        av3 = pgK3.evaluate("""() => { const rows = [...document.querySelectorAll('#bubbles .tr-msg.user')]; const row = rows[rows.length - 1]; const bub = row.querySelector('.tr-bub'); const bb = document.querySelector('#bubbles');
+          const br = bub.getBoundingClientRect(), rr = row.getBoundingClientRect();
+          return { n: rows.length, uav: document.querySelectorAll('.tr-uav').length, hasUav: document.querySelectorAll('.has-uav').length, bubW: Math.round(br.width), bubFont: parseFloat(getComputedStyle(bub).fontSize), gapRight: Math.round(rr.right - br.right),
+            inside: br.left >= rr.left - 0.5 && br.right <= rr.right + 0.5 && rr.right <= innerWidth + 0.5, scrollOK: bb.scrollWidth <= bb.clientWidth + 1, docSW: document.documentElement.scrollWidth, iw: innerWidth }; }""")
+        check('v811b-10b (v812) 360×780 내 파란 말풍선(사람 아이콘 0): 오른쪽 끝 정렬 · 말풍선 폭 충분(≥180px) · 23자 말풍선 15px · 가로 넘침/잘림 0',
+              av3['n'] >= 1 and av3['uav'] == 0 and av3['hasUav'] == 0 and av3['bubW'] >= 180 and av3['bubFont'] == 15 and av3['gapRight'] <= 3
               and av3['inside'] is True and av3['scrollOK'] is True and av3['docSW'] <= av3['iw'] + 1, av3)
         # 말풍선 글자 수별 자동 크기: ≤15자 17px · 16~60자 15px · 61자+ 13.5px (360·412 오버플로 0)
         bf = pgK3.evaluate("""() => { const t = window.__talk; const mk = s => { const row = t.addBubble('user', s); const bub = row.querySelector('.tr-bub'); const cs = getComputedStyle(bub); return { len: s.length, fs: parseFloat(cs.fontSize), tag: bub.getAttribute('data-fs'), w: Math.round(bub.getBoundingClientRect().width), h: Math.round(bub.getBoundingClientRect().height), sw: bub.scrollWidth, cw: bub.clientWidth }; };
@@ -430,9 +436,9 @@ def main():
         pgA.wait_for_timeout(650 if not LIVE else 900)
         h0 = pgA.evaluate("""() => { const g = document.querySelector('#grabber'), h = document.querySelector('#grabHint'), cs = getComputedStyle(h), ic = getComputedStyle(h.querySelector('i')), gr = h.getBoundingClientRect(), gb = g.getBoundingClientRect();
           return { hidden: h.hidden, on: h.classList.contains('is-on'), op: parseFloat(cs.opacity), txt: h.textContent.replace(/\\s+/g, ' ').trim(), font: parseFloat(cs.fontSize), h: Math.round(gr.height), w: Math.round(gr.width),
-            above: gr.bottom <= gb.top + gb.height / 2 + 1, bf: cs.backdropFilter || cs.webkitBackdropFilter || 'none', anim: ic.animationName, iter: ic.animationIterationCount,
+            above: (gr.top - (gb.top + gb.height / 2)) >= 10 && (gr.top - (gb.top + gb.height / 2)) <= 14, bf: cs.backdropFilter || cs.webkitBackdropFilter || 'none', anim: ic.animationName, iter: ic.animationIterationCount,
             bg: cs.backgroundColor, ta: getComputedStyle(g).touchAction, gz: g.getAttribute('data-gz-active'), info: window.__talkGrabHint || null }; }""")
-        check('v811b-13a 앱 시작 • 자동 모드: 1줄 슬림 반투명 힌트 «↕ 위아래로 밀어 조절» 표시(22px · 화살표 2회 바운스 · backdrop-filter 0 · 손잡이 상단/중앙) · touch-action none',
+        check('v811b-13a (v812) 앱 시작 • 자동 모드: 1줄 슬림 반투명 힌트 «↕ 위아래로 밀어 조절» 표시(22px · 화살표 2회 바운스 · backdrop-filter 0 · 손잡이 선 바로 아래 10~12px — 위쪽 유리 칩 안 가림) · touch-action none',
               h0['hidden'] is False and h0['on'] is True and h0['op'] >= 0.9 and '위아래로 밀어 조절' in h0['txt'] and 20 <= h0['h'] <= 24
               and h0['above'] is True and h0['bf'] == 'none' and h0['anim'] == 'trGrabHintBounce' and h0['iter'] == '2'
               and h0['bg'].startswith('rgba(255, 255, 255') and h0['ta'] == 'none' and h0['gz'] == 'auto' and h0['info'] and h0['info']['shown'] is True, h0)
@@ -509,11 +515,11 @@ def main():
         v = pgV.evaluate("""async () => { const js = (document.querySelector('script[src*="talk-mode.js"]') || {}).src || '';
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v811b'"),
-            core: sw.includes("'./talk.html?v=811b'") && sw.includes("'./assets/talk-mode.css?v=811b'") && sw.includes("'./assets/talk-mode.js?v=811b'"),
-            note: sw.indexOf('v811b — 2026-12-20') >= 0, scripts: document.querySelectorAll('script[data-talk-bundle]').length }; }""")
-        check('v811b-9a 버전 태그: talk.html?v=811b · talk-mode.css/js?v=811b · sw.js CACHE rekka-24h-v811b + CORE ?v=811b + 주석',
-              'talk-mode.js?v=811b' in v['js'] and 'talk-mode.css?v=811b' in v['css'] and v['cache'] and v['core'] and v['note'] and v['scripts'] == 0, v)
+          return { js, css, cache: sw.includes("var CACHE = 'rekka-24h-v812'"),
+            core: sw.includes("'./talk.html?v=812'") && sw.includes("'./assets/talk-mode.css?v=812'") && sw.includes("'./assets/talk-mode.js?v=812'") && sw.includes("'./assets/rk-cctv-v812.css?v=812'"),
+            note: sw.indexOf('v812 — ') >= 0, scripts: document.querySelectorAll('script[data-talk-bundle]').length }; }""")
+        check('v811b-9a 버전 태그: talk.html?v=812 · talk-mode.css/js?v=812 · sw.js CACHE rekka-24h-v812 + CORE ?v=812 + 주석',
+              'talk-mode.js?v=812' in v['js'] and 'talk-mode.css?v=812' in v['css'] and v['cache'] and v['core'] and v['note'] and v['scripts'] == 0, v)
         ctxV.close()
 
         if LIVE:

@@ -203,6 +203,7 @@
     return moved;
   }
 
+  try { window.rkCctvArrange782 = function (card) { return arrange(card || q('#cctv-sheet .rg-card.cctv-card')); }; } catch (eArrEx) {}
   function arrange(card) {
     var p1 = $('cctv-pane1'), p2 = $('cctv-pane2'), p3 = $('cctv-pane3');
     if (!p1 || !p2 || !p3) return 0;
@@ -253,6 +254,8 @@
       if (!el || el.nodeType !== 1) return;
       /* v790 — 폰에서 꺼내 온 카드의 «작업대» 는 1페이지 그대로 둔다(2-2 로 밀면 안 된다) */
       if (el.classList.contains('rk3-dock') || el.id === 'rk3-dock-cctv') return;
+      /* v812 — 1번 창 영상 폴백(.cctv-pane1-fallback)은 2-2 설명서로 옮기지 않는다(설명서 까맣게 덮힘 버그) */
+      if (el.classList.contains('cctv-pane1-fallback')) return;
       if (el.id === 'cctv-player' || el.id === 'cctv-mapbox' || el.classList.contains('cctv-search') || el.id === 'cctv-vhint') return;
       if (player && el.contains(player)) return;
       moved += into(p3, el);
@@ -274,6 +277,11 @@
     if (!panes) return;
     var n = S.page;
     try { document.body.classList.toggle('cctv-p2', n !== 1); } catch (e0) {}
+    /* v812 — 모니터(1)가 아닌 페이지에서는 1번 창 에러 토스트·폴백을 보이지 않게(설명서/목록 깔끔) */
+    try {
+      var stx = $('cctv-state'); if (stx && stx.parentNode) stx.parentNode.classList.toggle('rk812-offpage', n !== 1);
+      var stx2 = $('cctv-state2'); if (stx2 && stx2.parentNode) stx2.parentNode.classList.toggle('rk812-offpage', n !== 1);
+    } catch (eOff) {}
     [1, 2, 3].forEach(function (i) {
       var pane = $('cctv-pane' + i);
       if (pane) pane.classList.toggle('on', i === n);

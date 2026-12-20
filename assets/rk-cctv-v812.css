@@ -1,0 +1,237 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v812 — CCTV 실폰 마감 12건 + 2-1 목록 잘림 + [재생 중] 라이브 도트
+   ① 전체화면 상단 1줄 정렬 (뒤로가기 · 회전 · LIVE · 실시간/녹화검색 · ✕)
+   ② «1번 창» 글씨 삭제
+   ④ 검색창 좌측 테두리 잘림 수정 (box-sizing + 좌우 여백)
+   ⑤ 지도 위 레키 핀 흰 사각형 테두리 제거 (border-radius 50% · overflow hidden)
+   ⑥ «녹화 중» 안내 바 1줄 슬림화
+   ⑦ 지도 상단: 반경 배지 맨 위 · ＋/− 삭제 · ◎·⤢ 우측 상단 모서리 작게
+   ⑧⑨ 지도 상단 투명 필터 탭 [전체 · 고속도로 · 국도] + [일반 | 위성] 토글
+   ⑩ 컨트롤 아이콘 바 평소 옅은 반투명 → 영상 톡(is-vivid) 시 선명
+   ⑪ 핀치·더블탭 100~300% (m85303.js)
+   ⑫ 비율·배율에 맞춘 글씨·배지 자동 정렬 (--rk-cctv-k)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 기본: 두 창 세로 배치 (talk.html 은 v809.css 만 로드 — 전체화면 무대가 위로 접히던 원인) ── */
+body #cctv-sheet .cctv-duo{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+body #cctv-sheet .cctv-slot{ min-width: 0; }
+body #cctv-sheet .cctv-duo .cctv-stage{ width: 100%; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-duo{ display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; height: auto; gap: 4px; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot1,
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot2{ flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot1 .cctv-stage,
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot2 .cctv-stage{ flex: 1 1 auto !important; width: 100%; height: auto !important; min-height: 0 !important; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-vbar{ display: none !important; }
+
+/* ── ② «1번 창» «2번 창» 글씨 삭제 ── */
+body #cctv-sheet .cctv-slotno{ display: none !important; }
+
+/* ── ④ 검색창 좌측 테두리 잘림 ── */
+body #cctv-sheet #cctv-pane1{ padding-left: 2px !important; padding-right: 2px !important; box-sizing: border-box; }
+body #cctv-sheet #cctv-pane1 .cctv-search{ width: 100%; max-width: 100%; box-sizing: border-box; padding: 0 1px; }
+body #cctv-sheet #cctv-pane1 .cctv-qbox{ min-width: 0; box-sizing: border-box; padding: 0; height: 32px; }
+body #cctv-sheet #cctv-pane1 .cctv-qbox .cctv-q{ box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; height: 32px; margin: 0; padding: 0 40px 0 12px; font-size: 12.5px; }
+body #cctv-sheet #cctv-pane1 .cctv-qbox .cctv-q-btn{ height: 32px !important; }
+
+/* ── ⑤ 지도 위 레키(내 위치) 핀 흰 사각형 테두리 제거 ── */
+body #cctv-sheet .cctv-herewrap{ background: transparent !important; border: 0 !important; box-shadow: none !important; }
+body #cctv-sheet .cctv-hererk{ border-radius: 50% !important; overflow: hidden !important; background: transparent !important; isolation: isolate; }
+body #cctv-sheet .cctv-hererk img{ border-radius: 50% !important; }
+
+/* ── ⑥ «녹화 중» 안내 바 1줄 슬림화 ── */
+body #cctv-sheet .cctv-recinfo{ height: 24px; min-height: 0; padding: 0 8px !important; gap: 4px; border-radius: 8px; font-size: 10px !important; line-height: 1; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+body #cctv-sheet .cctv-recinfo .cctv-rec-tx{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body #cctv-sheet .cctv-recinfo b{ flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-recinfo{ position: absolute !important; left: 8px; right: 8px; bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important; height: 24px; z-index: 33; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-recinfo[hidden]{ display: none !important; }
+
+/* ── ① 전체화면 상단 1줄 정렬 ── */
+body #cctv-sheet #cctv-player.rk-fs .cctv-fsback{
+  position: absolute !important; left: 8px !important; top: max(6px, env(safe-area-inset-top, 0px)) !important;
+  height: 26px !important; min-height: 0 !important; padding: 0 8px 0 5px !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center; gap: 1px; line-height: 1; white-space: nowrap;
+  font-size: 10.5px !important; border-radius: 999px !important; z-index: 36 !important;
+}
+body #cctv-sheet #cctv-player.rk-fs .cctv-fsback b{ font-size: 15px; line-height: 1; margin-top: -1px; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-rotbtn{
+  left: 92px !important; right: auto !important; top: max(6px, env(safe-area-inset-top, 0px)) !important; bottom: auto !important;
+  width: 26px !important; height: 26px !important; min-width: 26px !important; padding: 0 !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  border-radius: 999px !important; z-index: 36 !important;
+}
+body #cctv-sheet #cctv-player.rk-fs .cctv-rotbtn span{ display: none !important; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot1 .cctv-badges,
+body #cctv-sheet #cctv-player.rk-fs .cctv-stage > .cctv-badges{
+  left: 122px !important; right: auto !important; top: max(6px, env(safe-area-inset-top, 0px)) !important;
+  height: 26px !important; width: auto !important; max-width: 64px; overflow: visible !important; z-index: 35 !important;
+}
+body #cctv-sheet #cctv-player.rk-fs #cctv-slot1 .cctv-badges .cctv-live{ height: 22px !important; padding: 0 6px !important; font-size: 9px !important; border-radius: 6px !important; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-tabs{
+  position: absolute !important; top: max(6px, env(safe-area-inset-top, 0px)) !important; left: auto !important; right: 42px !important;
+  height: 26px !important; margin: 0 !important; padding: 0 !important; gap: 3px !important;
+  display: flex !important; align-items: center; z-index: 35 !important;
+}
+body #cctv-sheet #cctv-player.rk-fs #cctv-tabs .cctv-tab{ height: 26px !important; padding: 0 7px !important; font-size: 10px !important; border-radius: 999px !important; line-height: 1; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-tabs .cctv-tab .rk-ico{ width: 11px !important; height: 11px !important; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-tabs .cctv-favacts{ display: none !important; }
+body #cctv-sheet #cctv-player.rk-fs .cctv-fsx{
+  position: absolute !important; top: max(6px, env(safe-area-inset-top, 0px)) !important; right: 8px !important; bottom: auto !important;
+  width: 26px !important; height: 26px !important; min-width: 26px !important; padding: 0 !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center; justify-content: center; border-radius: 999px !important; z-index: 36 !important;
+}
+body #cctv-sheet #cctv-player.rk-fs .cctv-fsx[hidden]{ display: none !important; }
+
+/* ── ⑩ 컨트롤 아이콘 바 — 평소 옅은 반투명 · 영상 톡(is-vivid) 시 선명 ── */
+body #cctv-sheet .cctv-tools, body #cctv-sheet #cctv-stage > #cctv-zoomin, body #cctv-sheet #cctv-stage > .cctv-rotbtn{ transition: opacity .18s ease; }
+body #cctv-sheet .cctv-tools{ opacity: .52; }
+body #cctv-sheet #cctv-stage > #cctv-zoomin, body #cctv-sheet #cctv-stage > .cctv-rotbtn{ opacity: .55; }
+body #cctv-sheet .cctv-player.is-vivid .cctv-tools,
+body #cctv-sheet .cctv-player.is-vivid #cctv-stage > #cctv-zoomin,
+body #cctv-sheet .cctv-player.is-vivid #cctv-stage > .cctv-rotbtn{ opacity: 1; }
+body #cctv-sheet .cctv-player.is-vivid .cctv-nav{ opacity: .92; }
+@media (prefers-reduced-motion: reduce){ body #cctv-sheet .cctv-tools{ transition: none; } }
+
+/* ── ⑦⑧⑨ 지도 상단 ── */
+body #cctv-sheet .cctv-map{ overflow: hidden; }
+/* (a) 반경·카메라 배지 — 지도 맨 위 왼쪽 */
+body #cctv-sheet .cctv-map > .cctv-ringcap,
+body #cctv-sheet .cctv-map .cctv-ringcap{
+  position: absolute !important; top: 6px !important; left: 6px !important; right: auto !important;
+  height: 22px !important; max-width: calc(100% - 104px) !important; padding: 0 8px !important;
+  display: inline-flex !important; align-items: center; gap: 3px; font-size: 9px !important;
+  z-index: 845 !important; border-radius: 999px !important; box-sizing: border-box;
+  background: rgba(255,255,255,.78) !important; border: 1px solid rgba(255,255,255,.92) !important;
+  box-shadow: 0 2px 8px rgba(2,20,36,.16) !important; white-space: nowrap; overflow: hidden;
+}
+/* (b) 지도 종류 [일반 | 위성] — 지도 상단 우측 (지형·교통정보는 말귀로 계속) */
+body #cctv-sheet .cctv-map > .cctv-maptabs{
+  position: absolute !important; top: 6px !important; right: 6px !important; left: auto !important;
+  height: 22px !important; width: auto !important; padding: 2px !important; margin: 0 !important; gap: 2px !important;
+  display: inline-flex !important; align-items: center; z-index: 845 !important; box-sizing: border-box;
+  border-radius: 999px !important; border: 1px solid rgba(255,255,255,.92) !important;
+  background: rgba(255,255,255,.78) !important; box-shadow: 0 2px 8px rgba(2,20,36,.16) !important;
+  overflow: visible !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab{
+  height: 18px !important; min-height: 0 !important; padding: 0 7px !important; line-height: 18px !important;
+  font-size: 9px !important; font-weight: 900; border-radius: 999px !important; border: 0 !important; white-space: nowrap !important;
+  display: inline-block !important; letter-spacing: -.2px;
+}
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab[data-layer="terrain"],
+body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab[data-layer="traffic"]{ display: none !important; }
+/* (c) 지도 조작: ＋/− 삭제 · [◎ 내 위치]·[⤢ 확대] 우측 상단 모서리 작게 */
+body #cctv-sheet .cctv-mapctl{
+  position: absolute !important; top: 30px !important; right: 6px !important; left: auto !important;
+  display: flex !important; flex-direction: row !important; align-items: center; gap: 3px !important;
+  margin: 0 !important; padding: 0 !important; z-index: 845 !important;
+}
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn{
+  width: 24px !important; height: 24px !important; min-width: 24px !important; padding: 0 !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  border-radius: 999px !important; border: 1px solid rgba(255,255,255,.92) !important;
+  background: rgba(255,255,255,.8) !important; box-shadow: 0 2px 7px rgba(2,20,36,.16) !important;
+  color: #0b3a5c !important; font-size: 11px !important;
+}
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn[onclick*="rkCmapZoom"]{ display: none !important; }
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn.wide > span:last-child{ display: none !important; }
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn > .rkbtn-rk{ width: 18px !important; height: 18px !important; border-radius: 50% !important; overflow: hidden; }
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn > .rkbtn-rk > img{ display: none !important; }
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn > .rkbtn-rk > .rkbtn-bb{ width: 18px !important; height: 18px !important; border-radius: 50% !important; display: inline-flex !important; align-items: center; justify-content: center; background: rgba(224,242,254,.94) !important; }
+body #cctv-sheet .cctv-mapctl .cctv-mapbtn > .rkbtn-rk > .rkbtn-bb .rk-ico{ width: 12px !important; height: 12px !important; color: #0369a1 !important; }
+body #cctv-sheet .cctv-map.full .cctv-mapctl{ top: calc(30px + env(safe-area-inset-top, 0px)) !important; right: 8px !important; }
+body #cctv-sheet .cctv-map.full > .cctv-maptabs{ top: calc(6px + env(safe-area-inset-top, 0px)) !important; right: 8px !important; left: auto !important; }
+body #cctv-sheet .cctv-map.full > .cctv-ringcap{ top: calc(6px + env(safe-area-inset-top, 0px)) !important; left: 8px !important; }
+
+/* (d) 지도 상단 투명 1줄 필터 탭 [전체 · 고속도로 · 국도] (v812.js 가 생성) */
+body #cctv-sheet .cctv-roadtabs{
+  position: absolute; top: 30px; left: 6px; z-index: 845; display: inline-flex; align-items: center; gap: 2px;
+  height: 24px; padding: 2px; border-radius: 999px; box-sizing: border-box;
+  background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 2px 7px rgba(2,20,36,.12);
+}
+body #cctv-sheet .cctv-roadtabs button{
+  height: 20px; min-height: 0; padding: 0 8px; border: 0; border-radius: 999px; background: transparent;
+  font-family: inherit; font-size: 9px; font-weight: 900; letter-spacing: -.2px; color: #0b3a5c; line-height: 20px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+body #cctv-sheet .cctv-roadtabs button .rt-dot{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset; }
+body #cctv-sheet .cctv-roadtabs button[data-road="all"] .rt-dot{ background: linear-gradient(90deg,#0369a1 50%,#047857 50%); }
+body #cctv-sheet .cctv-roadtabs button[data-road="hi"] .rt-dot{ background: #0369a1; }
+body #cctv-sheet .cctv-roadtabs button[data-road="natl"] .rt-dot{ background: #047857; }
+body #cctv-sheet .cctv-roadtabs button.on{ color: #fff; background: linear-gradient(135deg, rgba(56,189,248,.92), rgba(2,132,199,.95)); box-shadow: 0 2px 7px rgba(2,132,199,.3); }
+body #cctv-sheet .cctv-roadtabs button.on[data-road="natl"]{ background: linear-gradient(135deg, rgba(52,211,153,.95), rgba(4,120,87,.96)); box-shadow: 0 2px 7px rgba(4,120,87,.3); }
+body #cctv-sheet .cctv-map.full .cctv-roadtabs{ top: calc(30px + env(safe-area-inset-top, 0px)); left: 8px; }
+
+/* (e) 핀 색 — 고속도로(파랑) vs 국도(초록) vs 기타(회색) · 필터 시 나머지 숨김 */
+/* 핀 위 레키 배지(.pin-rk) — talk.html 에 기본 스타일이 없어 흰 사각형으로 보이던 것: 작은 원형 배지로 */
+body #cctv-sheet .cctv-pin{ position: relative; }
+body #cctv-sheet .cctv-pin .pin-rk{ position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; display: block; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 1.4px #fff, 0 1px 3px rgba(2, 20, 36, .4); pointer-events: none; }
+body #cctv-sheet .cctv-pin .pin-rk img{ display: block; width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 50%; }
+body #cctv-sheet .cctv-pin[data-road="hi"]{ border-color: #0284c7; color: #0369a1; background: #fff; }
+body #cctv-sheet .cctv-pin[data-road="natl"]{ border-color: #059669; color: #047857; background: #ecfdf5; }
+body #cctv-sheet .cctv-pin[data-road="etc"]{ border-color: #94a3b8; color: #475569; }
+body #cctv-sheet .cctv-pin.now{ border-color: #fff !important; color: #fff !important; background: #dc2626 !important; }
+body #cctv-sheet .cctv-map[data-roadfilter="hi"] .cctv-pinwrap:has(.cctv-pin:not([data-road="hi"])){ display: none !important; }
+body #cctv-sheet .cctv-map[data-roadfilter="natl"] .cctv-pinwrap:has(.cctv-pin:not([data-road="natl"])){ display: none !important; }
+/* 필터로 고른 도로 핀은 한눈에 구분되게 살짝 강조 */
+body #cctv-sheet .cctv-map:not([data-roadfilter="all"]) .cctv-pin[data-road="hi"],
+body #cctv-sheet .cctv-map:not([data-roadfilter="all"]) .cctv-pin[data-road="natl"]{
+  box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 0 4px rgba(2,132,199,.34), 0 3px 9px rgba(2,20,36,.32);
+  animation: rkPinPick812 1.8s ease-in-out infinite;
+}
+body #cctv-sheet .cctv-map[data-roadfilter="natl"] .cctv-pin[data-road="natl"]{ box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 0 4px rgba(5,150,105,.36), 0 3px 9px rgba(2,20,36,.32); }
+@keyframes rkPinPick812{ 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce){ body #cctv-sheet .cctv-map:not([data-roadfilter="all"]) .cctv-pin{ animation: none !important; } }
+
+/* ── 2-1 목록: 컨테이너·행·버튼 잘림 0 (412·360 모두) ── */
+body #cctv-sheet #cctv-pane2{ width: 100%; max-width: 100%; box-sizing: border-box; padding: 2px 6px 10px !important; overflow-x: hidden !important; }
+body #cctv-sheet #cctv-pane2 > *{ max-width: 100%; box-sizing: border-box; min-width: 0; }
+body #cctv-sheet #cctv-pane2 .cctv-p2head,
+body #cctv-sheet #cctv-pane2 .cctv-favhead,
+body #cctv-sheet #cctv-pane2 .cctv-listhead{ width: 100%; max-width: 100%; box-sizing: border-box; gap: 6px; min-width: 0; }
+body #cctv-sheet #cctv-pane2 .cctv-p2head span,
+body #cctv-sheet #cctv-pane2 .cctv-favhead span,
+body #cctv-sheet #cctv-pane2 .cctv-listhead span{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body #cctv-sheet #cctv-pane2 .cctv-list{ width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden !important; }
+body #cctv-sheet #cctv-pane2 .cctv-row{ width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; overflow: hidden; gap: 6px; padding: 8px 9px; }
+body #cctv-sheet #cctv-pane2 .cctv-row-t{ flex: 1 1 auto; min-width: 0; overflow: hidden; }
+body #cctv-sheet #cctv-pane2 .cctv-row-t b{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body #cctv-sheet #cctv-pane2 .cctv-row-t span{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body #cctv-sheet #cctv-pane2 .cctv-row-go{ flex: 0 0 auto; max-width: 42%; box-sizing: border-box; white-space: nowrap; }
+body #cctv-sheet #cctv-pane2 .cctv-favacts, body #cctv-sheet #cctv-pane2 .cctv-acts, body #cctv-sheet #cctv-pane2 .cctv-copy{ width: 100%; max-width: 100%; box-sizing: border-box; }
+body #cctv-sheet #cctv-pane2 .cctv-chips{ max-width: 100%; box-sizing: border-box; }
+
+/* 「재생 중」 라이브 도트 + 미니 파장 (GPU transform/opacity 만) */
+body #cctv-sheet .cctv-row-go{ display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+body #cctv-sheet .cctv-go-live{ display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+body #cctv-sheet .cctv-go-dot{ width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 1.5px rgba(255,255,255,.85) inset; animation: rkGoDot812 1s ease-in-out infinite; transform-origin: 50% 50%; }
+body #cctv-sheet .cctv-row.on .cctv-go-dot{ background: #22c55e; }
+@keyframes rkGoDot812{ 0%,100%{ opacity: 1; transform: scale(1); } 50%{ opacity: .35; transform: scale(.72); } }
+body #cctv-sheet .cctv-go-w{ display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; }
+body #cctv-sheet .cctv-go-w i{ display: block; width: 2px; height: 10px; border-radius: 2px; background: currentColor; transform-origin: 50% 100%; animation: rkGoWave812 .8s ease-in-out infinite; opacity: .9; }
+body #cctv-sheet .cctv-go-w i:nth-child(2){ animation-delay: -.25s; }
+body #cctv-sheet .cctv-go-w i:nth-child(3){ animation-delay: -.5s; }
+@keyframes rkGoWave812{ 0%,100%{ transform: scaleY(.35); } 50%{ transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce){ body #cctv-sheet .cctv-go-dot, body #cctv-sheet .cctv-go-w i{ animation: none; } }
+
+/* 모니터(1)가 아닌 페이지(2-1 목록·2-2 설명서)에서는 1번 창 에러 토스트를 보이지 않게 */
+body #cctv-sheet .cctv-stage.rk812-offpage #cctv-state,
+body #cctv-sheet .cctv-stage.rk812-offpage .cctv-pane1-fallback{ display: none !important; }
+
+/* ── ⑫ 화면 비율·확대 배율에 맞춘 글씨·배지 자동 정렬 (--rk-cctv-k: 412px=1 · 360px≈0.9) ── */
+body #cctv-sheet{ --rk-cctv-k: 1; }
+body #cctv-sheet .cctv-ringcap, body #cctv-sheet .cctv-roadtabs button, body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab{ font-size: calc(9px * var(--rk-cctv-k, 1)) !important; }
+body #cctv-sheet .cctv-badges b{ font-size: calc(10.5px * var(--rk-cctv-k, 1)); }
+body #cctv-sheet .cctv-live{ font-size: calc(9.5px * var(--rk-cctv-k, 1)); }
+body #cctv-sheet #cctv-player.rk-fs .cctv-fsback{ font-size: calc(10.5px * var(--rk-cctv-k, 1)) !important; }
+body #cctv-sheet #cctv-player.rk-fs #cctv-tabs .cctv-tab{ font-size: calc(10px * var(--rk-cctv-k, 1)) !important; }
+body #cctv-sheet .cctv-recinfo{ font-size: calc(10px * var(--rk-cctv-k, 1)) !important; }
+@media (max-width: 380px){
+  body #cctv-sheet #cctv-player.rk-fs .cctv-fsback{ padding: 0 6px 0 4px !important; }
+  body #cctv-sheet #cctv-player.rk-fs .cctv-rotbtn{ left: 84px !important; }
+  body #cctv-sheet #cctv-player.rk-fs #cctv-slot1 .cctv-badges,
+  body #cctv-sheet #cctv-player.rk-fs .cctv-stage > .cctv-badges{ left: 112px !important; }
+  body #cctv-sheet #cctv-player.rk-fs #cctv-tabs{ right: 38px !important; gap: 2px !important; }
+  body #cctv-sheet #cctv-player.rk-fs #cctv-tabs .cctv-tab{ padding: 0 5px !important; }
+  body #cctv-sheet #cctv-player.rk-fs .cctv-fsx{ right: 6px !important; }
+}

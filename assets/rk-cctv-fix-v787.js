@@ -56,7 +56,18 @@
     d.className = 'cctv-pane1-fallback';
     d.innerHTML = (t ? ('<img src="' + t + '" alt="">') : '')
       + '<span>' + (msg || '이 창의 실시간 영상이 지금은 어렵습니다 — [다시 찾기]를 누르거나 2-1 목록에서 다른 CCTV를 골라 주세요.') + '</span>';
-    pane.appendChild(d);
+    /* v812 — 폴백은 «1번 창 영상 무대(#cctv-stage) 안»에만 붙인다.
+       예전엔 2-1 의 #cctv-pane1 바로 밑에 붙어, 2-2 설명서로 arrange() 가 옮겨 가
+       설명서 화면을 까맣게 덮었다(실폰 09:48 캡처 버그). */
+    var host = $('cctv-stage') || null;
+    if (host && pane.contains(host)) host.appendChild(d); else pane.appendChild(d);
+  }
+  function clearFallback() {
+    try {
+      var fb = document.querySelector('.cctv-pane1-fallback');
+      if (fb && fb.parentNode) fb.parentNode.removeChild(fb);
+      if (window.rkCctvState) rkCctvState('');
+    } catch (e) {}
   }
   function heal() {
     addCss();
@@ -78,7 +89,8 @@
     try { v.muted = true; v.playsInline = true; } catch (e1) {}
     var key = String(v.currentSrc || v.src || '') + '|' + (v.readyState || 0);
     var st = v.readyState || 0;
-    if (st >= 2) { tries = {}; return; }
+    /* v812 — 영상이 정상(readyState≥2)으로 돌아오면 즉시 폴백·에러 문구 해제 */
+    if (st >= 2) { tries = {}; if (p.querySelector('.cctv-pane1-fallback') || ($('cctv-state') && !$('cctv-state').hidden)) clearFallback(); return; }
     tries[key] = (tries[key] || 0) + 1;
     if (tries[key] === 2) {
       /* 한 번은 조용히 다시 붙여 본다 */

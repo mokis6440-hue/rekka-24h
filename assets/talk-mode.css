@@ -3603,3 +3603,101 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 @keyframes trGrabHintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .tr-root.is-dragging .tr-grab-hint,.tr-grabber.is-down .tr-grab-hint{opacity:0!important}
 @media (prefers-reduced-motion:reduce){ .tr-grab-hint i{animation:none} }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v812 — ① 파란 원조 레키 캐릭터 슬롯(character:'blue') 라이브 모션 + 반응 파장
+          ② 채팅방 UI 마감(사람 아이콘 제거 · 파장 말풍선 통합 · 타건음 입력칸 안 · 힌트 아래로)
+          ③ 전 화면 100% 확장 · 은은한 ‹ › 화살표 · 역순(LIFO) 뒤로가기
+   · 원칙: 유휴 화면 backdrop-filter 추가 0 · transform/opacity GPU 전용
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 캐릭터 'blue' — 상태 슬롯(idle/listen/think/speak/happy/dispatch) 반응 파장 ── */
+@keyframes trCharIdle{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes trCharReact{0%,100%{transform:scale(.96)}50%{transform:scale(1.08)}}
+@keyframes trCharThink{0%,100%{transform:scale(1) rotate(-1.4deg)}50%{transform:scale(1.03) rotate(1.4deg)}}
+@keyframes trCharHappy{0%,100%{transform:scale(1) translateY(0)}25%{transform:scale(1.06) translateY(-3%)}50%{transform:scale(.98) translateY(0)}75%{transform:scale(1.08) translateY(-4%)}}
+@keyframes trCharDispatch{0%,100%{transform:scale(1)}20%{transform:scale(1.1)}40%{transform:scale(.97)}60%{transform:scale(1.07)}80%{transform:scale(.99)}}
+@keyframes trCharIdleX{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
+@keyframes trCharReactX{0%,100%{transform:translateX(-50%) scale(.96)}50%{transform:translateX(-50%) scale(1.08)}}
+@keyframes trCharThinkX{0%,100%{transform:translateX(-50%) scale(1) rotate(-1.4deg)}50%{transform:translateX(-50%) scale(1.03) rotate(1.4deg)}}
+@keyframes trCharHappyX{0%,100%{transform:translateX(-50%) scale(1) translateY(0)}25%{transform:translateX(-50%) scale(1.06) translateY(-3%)}50%{transform:translateX(-50%) scale(.98)}75%{transform:translateX(-50%) scale(1.08) translateY(-4%)}}
+@keyframes trCharDispatchX{0%,100%{transform:translateX(-50%) scale(1)}20%{transform:translateX(-50%) scale(1.1)}40%{transform:translateX(-50%) scale(.97)}60%{transform:translateX(-50%) scale(1.07)}80%{transform:translateX(-50%) scale(.99)}}
+
+/* 라이브 영상(한 화면 1개 · character blue) — 무대/큰 아바타 공용 */
+.tr-char-video{display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;background:#eaf6ff;will-change:transform}
+/* 무대(#dailyRekki): 16:9 라이브 클립 · 영상 위에서 부드럽게 숨쉬기/반응 */
+#dailyRekki[data-character="blue"].has-video{animation:none!important;left:50%;bottom:11%;height:auto;width:92%;max-width:430px;transform:translateX(-50%)}
+#dailyRekki.has-video > img{display:none}
+#dailyRekki[data-character="blue"] .tr-char-video{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.92);box-shadow:0 12px 26px rgba(18,78,138,.24)}
+#dailyRekki[data-character="blue"][data-state="idle"] .tr-char-video{animation:trCharIdle 3.2s ease-in-out infinite}
+#dailyRekki[data-character="blue"][data-state="listen"] .tr-char-video{animation:trCharReact .95s ease-in-out infinite}
+#dailyRekki[data-character="blue"][data-state="speak"] .tr-char-video{animation:trCharReact .62s ease-in-out infinite}
+#dailyRekki[data-character="blue"][data-state="think"] .tr-char-video{animation:trCharThink 1.4s ease-in-out infinite}
+#dailyRekki[data-character="blue"][data-state="happy"] .tr-char-video{animation:trCharHappy .9s ease-in-out infinite}
+#dailyRekki[data-character="blue"][data-state="dispatch"] .tr-char-video{animation:trCharDispatch .8s ease-in-out infinite}
+/* 폴백 PNG(영상 오류·절전·모션 최소) — 정지 그림 자체가 같은 파장으로 숨쉬기/반응 */
+#dailyRekki[data-character="blue"]:not(.has-video)[data-state="idle"]{animation:trCharIdleX 3.2s ease-in-out infinite!important}
+#dailyRekki[data-character="blue"]:not(.has-video)[data-state="listen"]{animation:trCharReactX .95s ease-in-out infinite!important}
+#dailyRekki[data-character="blue"]:not(.has-video)[data-state="speak"]{animation:trCharReactX .62s ease-in-out infinite!important}
+#dailyRekki[data-character="blue"]:not(.has-video)[data-state="think"]{animation:trCharThinkX 1.4s ease-in-out infinite!important}
+#dailyRekki[data-character="blue"]:not(.has-video)[data-state="happy"]{animation:trCharHappyX .9s ease-in-out infinite!important}
+#dailyRekki[data-character="blue"]:not(.has-video)[data-state="dispatch"]{animation:trCharDispatchX .8s ease-in-out infinite!important}
+
+/* 채팅 상단 큰 레키 아바타(손바닥 144px) — 큰 아바타 1개만 라이브 클립, 작은 42px 는 기존 3D 입뻥긋 유지 */
+.tr-rekki .tr-char-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;border-radius:50%;z-index:2}
+.tr-rekki.has-char-video .tr-rv{opacity:0!important}
+.tr-rekki[data-character="blue"] .tr-char-video{animation:trCharIdle 3.2s ease-in-out infinite}
+.tr-rekki[data-character="blue"][data-state="listen"] .tr-char-video{animation:trCharReact .95s ease-in-out infinite}
+.tr-rekki[data-character="blue"][data-state="speak"] .tr-char-video{animation:trCharReact .62s ease-in-out infinite}
+.tr-rekki[data-character="blue"][data-state="think"] .tr-char-video{animation:trCharThink 1.4s ease-in-out infinite}
+.tr-rekki[data-character="blue"][data-state="happy"] .tr-char-video{animation:trCharHappy .9s ease-in-out infinite}
+.tr-rekki[data-character="blue"][data-state="dispatch"] .tr-char-video{animation:trCharDispatch .8s ease-in-out infinite}
+.tr-rekki .tr-char-png{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;border-radius:50%;z-index:2;display:none}
+.tr-rekki.has-char-fallback .tr-char-png{display:block}
+.tr-rekki.has-char-fallback .tr-rv{opacity:0!important}
+@media (prefers-reduced-motion:reduce){
+  .tr-char-video,#dailyRekki[data-character="blue"],.tr-rekki[data-character="blue"]{animation:none!important}
+}
+
+/* ── ②-1 오른쪽 24px 사람 아이콘 삭제 (카톡 방식 · 내 파란 말풍선 가로 폭 확보) ── */
+.tr-uav{display:none!important}
+.tr-msg.user.has-uav{gap:0!important}
+.tr-msg.user > .tr-bub{max-width:88%}
+
+/* ── ②-2 상단 «레키 ||||||» 흐르는 파장 → 첫 레키 말풍선 안으로 통합 (상단 헤더 슬림) ── */
+.tr-chat-namerow{display:flex;align-items:center;gap:4px;min-width:0}
+.tr-chat-namerow .tr-eq{display:none!important}
+.tr-bub-eq{display:inline-flex;align-items:flex-end;gap:2px;height:15px;padding:0 1px;margin-left:6px;vertical-align:middle;flex:0 0 auto;pointer-events:none}
+.tr-bub-eq i{display:block;width:2.5px;height:13px;border-radius:3px;transform-origin:50% 100%;transform:scaleY(.26);opacity:.78;background:linear-gradient(180deg,#bae6fd 0%,#38bdf8 100%)}
+.tr-chat:not(.is-rec):not(.is-speaking) .tr-bub-eq i{animation:trEqIdle 2.7s cubic-bezier(0.22,1,0.36,1) infinite}
+.tr-chat:not(.is-rec):not(.is-speaking) .tr-bub-eq i:nth-child(3n+1){animation-delay:-.35s}
+.tr-chat:not(.is-rec):not(.is-speaking) .tr-bub-eq i:nth-child(3n+2){animation-delay:-.8s}
+.tr-chat:not(.is-rec):not(.is-speaking) .tr-bub-eq i:nth-child(3n){animation-delay:-1.25s}
+.tr-chat:not(.is-rec):not(.is-speaking) .tr-bub-eq i:nth-child(even){animation-duration:3.1s}
+.tr-chat.is-rec .tr-bub-eq i{animation:none;opacity:1;background:linear-gradient(180deg,#38bdf8,#2563eb)}
+.tr-chat.is-speaking .tr-bub-eq i{animation:none;opacity:1;background:linear-gradient(180deg,#fb7185,#e11d48)}
+@media (prefers-reduced-motion:reduce){ .tr-chat:not(.is-rec):not(.is-speaking) .tr-bub-eq i{animation:none;transform:scaleY(.38)} }
+
+/* ── ②-3 타건음 [🔊/🔇] 토글 → 입력칸 안쪽 오른쪽 끝 (밖으로 나온 동그라미 제거) ── */
+.tr-typewrap .tr-keysnd{position:absolute;right:5px;top:50%;transform:translateY(-50%);z-index:4;width:32px;height:32px;min-width:32px;font-size:15px;border-radius:50%;border:1px solid #bae6fd;background:rgba(240,249,255,.95);box-shadow:none}
+.tr-typewrap .tr-keysnd.is-muted{background:#fff1f2;border-color:#fecdd3}
+.tr-typewrap .tr-keysnd.is-off{display:none!important}
+.tr-typewrap .tr-keysnd:active{transform:translateY(-50%) scale(.94)}
+.tr-typewrap:has(.tr-keysnd:not(.is-off)) .tr-text{padding-right:44px!important}
+.tr-typewrap:has(.tr-keysnd:not(.is-off)) .tr-typeph{padding-right:44px}
+
+/* ── 02-4 «↕ 위아래로 밀어 조절» 힌트 → 파란 손잡이 선 바로 아래(10~12px) · 위쪽 유리 폴더 칩 안 가림 ── */
+.tr-grab-hint{bottom:auto!important;top:calc(50% + 12px);transform:translate(-50%,-4px)}
+.tr-grab-hint.is-on{transform:translate(-50%,0)}
+
+/* ── ③-1 전 화면 100% 확장 — 하단 입력창 위 경계까지 공통 확장 규칙 ── */
+.tr-root.is-deep:not([data-size="full"]) .tr-app{max-height:calc(100% - var(--inputbar-h, 101px))}
+.tr-root.is-deep:not([data-size="full"]) .tr-chat{min-height:var(--inputbar-h, 101px)}
+.tr-root.is-deep .tr-chat-head,.tr-root.is-deep .tr-gzbar{display:none!important}
+.tr-root.is-deep .tr-grabber{height:0!important}
+
+/* ── ③-2 좌우 스와이프 가능한 화면 양옆 가장자리 — 은은한 반투명 ‹ › 화살표 ── */
+.tr-root.has-edge-nav .tr-edgehold{opacity:.46}
+.tr-root.has-edge-nav .tr-edgehold b{width:24px;height:24px;margin:0 4px;font-size:16px;color:#0369a1;background:rgba(255,255,255,.64);border:1px solid rgba(186,230,253,.85);box-shadow:0 2px 7px rgba(26,105,170,.16)}
+.tr-root.has-edge-nav.is-edge-l .tr-edgehold-l,.tr-root.has-edge-nav.is-edge-r .tr-edgehold-r{opacity:.96}
+@media (prefers-reduced-motion:reduce){ .tr-root.has-edge-nav .tr-edgehold{transition:none} }

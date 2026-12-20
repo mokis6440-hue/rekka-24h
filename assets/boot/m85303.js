@@ -154,7 +154,7 @@ var rkCctvZoom = { s: 1, x: 0, y: 0, on: 0 };
   }
   function clamp() {
     if (rkCctvZoom.s < 1) rkCctvZoom.s = 1;
-    if (rkCctvZoom.s > 4) rkCctvZoom.s = 4;
+    if (rkCctvZoom.s > 3) rkCctvZoom.s = 3;   /* v812 — 100~300% (3배) 상한 */
     var w = st.clientWidth || 1, h = st.clientHeight || 1;
     var mx = (rkCctvZoom.s - 1) * w / 2, my = (rkCctvZoom.s - 1) * h / 2;
     if (rkCctvZoom.x > mx) rkCctvZoom.x = mx;
@@ -203,7 +203,7 @@ var rkCctvZoom = { s: 1, x: 0, y: 0, on: 0 };
       var d = dist(e.touches[0], e.touches[1]);
       var s = s0 * (d / d0);
       if (s < 1) s = 1;
-      if (s > 4) s = 4;
+      if (s > 3) s = 3;   /* v812 — 100~300% */
       rkCctvZoom.s = s;
       /* 확대 중심을 손가락 사이에 두고 시야를 맞춘다 */
       var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
@@ -232,12 +232,24 @@ var rkCctvZoom = { s: 1, x: 0, y: 0, on: 0 };
     if (drag || moved) { try { rkCctv._panAt = Date.now(); } catch (e0) {} }
     drag = 0;
     if (e.touches && e.touches.length) return;
-    /* 더블탭 — 확대해 둔 화면을 1배 원위치로 되돌린다 */
+    /* v812 — 더블탭: 1배면 그 자리를 중심으로 2배 확대(100→200%) · 이미 확대 중이면 1배 원위치 */
     if (!moved) {
       var now = Date.now();
-      if (now - lastTap < 320 && rkCctvZoom.s > 1.02) {
-        window.rkCctvZoomReset();
-        try { setToast('영상을 원래 크기(1배)로 되돌렸습니다.'); } catch (e1) {}
+      if (now - lastTap < 340) {
+        if (rkCctvZoom.s > 1.02) {
+          window.rkCctvZoomReset();
+          try { setToast('영상을 원래 크기(1배)로 되돌렸습니다.'); } catch (e1) {}
+        } else {
+          var tt = (e.changedTouches && e.changedTouches[0]) || null;
+          var rr = st.getBoundingClientRect();
+          var tcx = tt ? tt.clientX : (rr.left + rr.width / 2);
+          var tcy = tt ? tt.clientY : (rr.top + rr.height / 2);
+          var ss = 2;
+          var ox2 = tcx - (rr.left + rr.width / 2), oy2 = tcy - (rr.top + rr.height / 2);
+          rkCctvZoom.s = ss; rkCctvZoom.x = -ox2 * (ss - 1); rkCctvZoom.y = -oy2 * (ss - 1);
+          apply();
+          try { setToast('영상 2배 확대 — 다시 두 번 탭하면 1배로 돌아갑니다.'); } catch (e1b) {}
+        }
         lastTap = 0;
         return;
       }
@@ -248,6 +260,7 @@ var rkCctvZoom = { s: 1, x: 0, y: 0, on: 0 };
   st.addEventListener('touchcancel', function () { drag = 0; moved = 0; }, { passive: true });
   /* 창을 닫거나 세로로 되돌리면 확대도 함께 풀린다 */
   window.addEventListener('resize', function () { if (!inFull()) window.rkCctvZoomReset(); });
+  try { window.rkCctvZoom812 = { state: function () { return { s: rkCctvZoom.s, x: rkCctvZoom.x, y: rkCctvZoom.y, on: !!rkCctvZoom.on }; }, max: 3 }; } catch (eZ812) {}
 })();
 function rkCctvMvDel(ev, k) {
   if (ev) { try { ev.stopPropagation(); } catch (e0) {} try { ev.preventDefault(); } catch (e1) {} }
