@@ -26,8 +26,8 @@ SHOTS = '/workspace/shots/v814'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8888
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814c&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814c&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_투명ON_유리자판_천지인_불빛점_412x900.png'
 SHOT2 = SHOTS + '/02_투명ON_유리자판_두벌식_불빛점_412x900.png'
@@ -161,17 +161,17 @@ def main():
           const css = (document.querySelector('link[href*="talk-mode.css"]') || {}).href || '';
           const m5 = Array.from(document.querySelectorAll('script[src*="m56854"]')).map(s => s.src);
           let sw = ''; let tm = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); tm = await (await fetch('assets/talk-mode.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, m5, cache: sw.includes("var CACHE = 'rekka-24h-v814b'"),
-            core: sw.includes("'./talk.html?v=814b'") && sw.includes("'./assets/talk-mode.css?v=814b'") && sw.includes("'./assets/talk-mode.js?v=814b'")
-              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814b'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814b'")
-              && sw.includes("'./assets/rk-cctv-v813.css?v=814'")
-              && sw.includes("'./assets/rk-cctv-v813.js?v=814'")
-              && sw.includes("'./assets/rk-room-v773.js?v=814'") && sw.includes("'./assets/rk-life-v731.js?v=814'") && sw.includes("'./assets/boot/m56854.js?v=814'"),
+          return { js, css, m5, cache: sw.includes("var CACHE = 'rekka-24h-v814c'"),
+            core: sw.includes("'./talk.html?v=814c'") && sw.includes("'./assets/talk-mode.css?v=814c'") && sw.includes("'./assets/talk-mode.js?v=814c'")
+              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814c'")
+              && sw.includes("'./assets/rk-cctv-v813.css?v=814c'")
+              && sw.includes("'./assets/rk-cctv-v813.js?v=814c'")
+              && sw.includes("'./assets/rk-room-v773.js?v=814c'") && sw.includes("'./assets/rk-life-v731.js?v=814c'") && sw.includes("'./assets/boot/m56854.js?v=814c'"),
             note: sw.indexOf('v814 — ') >= 0 || sw.indexOf('v814b — ') >= 0,
-            bundleCctv: tm.includes("assets/rk-cctv-v813.css?v=814") && tm.includes("assets/rk-cctv-v813.js?v=814") && tm.includes("assets/rk-room-v773.js?v=814"),
-            bundleLife: tm.includes("assets/rk-life-v731.js?v=814") }; }""")
-        check('v814-0a 버전 태그(v814b 판올림): talk.html·talk-mode.css/js?v=814b · rk-talk-cam-v803 css/js?v=814b · m56854.js?v=814 · sw CACHE rekka-24h-v814b + CORE + 주석 · 번들 쿼리 v814',
-              'talk-mode.js?v=814b' in v0['js'] and 'talk-mode.css?v=814b' in v0['css'] and any('m56854.js?v=814' in x for x in v0['m5'])
+            bundleCctv: tm.includes("assets/rk-cctv-v813.css?v=814c") && tm.includes("assets/rk-cctv-v813.js?v=814c") && tm.includes("assets/rk-room-v773.js?v=814c"),
+            bundleLife: tm.includes("assets/rk-life-v731.js?v=814c") }; }""")
+        check('v814-0a 버전 태그(v814b 판올림): talk.html·talk-mode.css/js?v=814c · rk-talk-cam-v803 css/js?v=814c · m56854.js?v=814 · sw CACHE rekka-24h-v814c + CORE + 주석 · 번들 쿼리 v814',
+              'talk-mode.js?v=814c' in v0['js'] and 'talk-mode.css?v=814c' in v0['css'] and any('m56854.js?v=814c' in x for x in v0['m5'])
               and v0['cache'] and v0['core'] and v0['note'] and v0['bundleCctv'] and v0['bundleLife'], v0)
 
         # ══════════════════════ ① 투명 모드 유리 자판 ══════════════════════
@@ -215,7 +215,7 @@ def main():
         check('v814-1b (steering) 투명 ON에서 입력칸 톡 → 앱 자체 유리 자판(천지인 기본) 뜸 · inputmode=none(시스템 자판 차단) · 화면 하단 밀착 · '
               '상단 미니 바 [천지인·두벌식] + [기본 자판] + [✕]',
               k0.get('on') and not k0.get('kbHidden') and k0.get('inputmode') == 'none' and abs(k0['kbBottom'] - k0['rootBottom']) <= 1
-              and k0['kbW'] >= 400 and all(x in k0['texts'] for x in need_keys) and k0['tabs'] == [{'t': '천지인', 'on': True}, {'t': '두벌식', 'on': False}]
+              and k0['kbW'] >= 400 and all(x in k0['texts'] for x in need_keys) and k0['tabs'][:2] == [{'t': '천지인', 'on': True}, {'t': '두벌식', 'on': False}] and [x['t'] for x in k0['tabs'][2:]] == ['123', '기호', '영문']
               and k0['hasNative'] and k0['nativeTx'] == '기본 자판', k0)
         # v814b ⑤ — 배경 밝기 연동 글씨색: 밝은 홈 배경에선 짙은 네이비(rgb 6,32,58) / 어두우면 흰 글씨
         ok_keycol = (k0['keyColor'] == 'rgb(6, 32, 58)') if k0.get('bgLum') == 'light' else (k0['keyColor'] == 'rgb(255, 255, 255)')

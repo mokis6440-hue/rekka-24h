@@ -510,6 +510,11 @@
       if (state.mode !== 'expanded') setMode('expanded');
       return;
     }
+    /* v814c (steering) — 영상·멀티 모니터 요청(지도+CCTV 2분할 등)으로 연 화면은 자동 말림(미니 바)으로 축소하지 않는다 */
+    if (state.view === 'multi' && typeof mm !== 'undefined' && mm && mm.keepOpen) {
+      if (state.mode !== 'expanded') setMode('expanded');
+      return;
+    }
     if (state.pin) return;
     /* v802 — 유리 폴더 팝오버가 펼쳐져 있는 동안은 위 화면을 접지 않고 그대로 둔다 */
     if (glass && glass.open) {
@@ -566,6 +571,7 @@
     /* v807i — 3구역 한 번에 전환: 고정(펼쳐 고정) · 자동(자동 말림) · 말림(지금 바로 접기) */
     grabClickIgnoreUntil = Date.now() + 400;
     try { dsAutoCancel(); } catch (eDAZ) {}
+    try { if (typeof mm !== 'undefined' && mm) mm.keepOpen = false; } catch (eMKZ) {}
     if (z === 'pin') {
       if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
       state.pin = true; root.setAttribute('data-pin', '1');
@@ -1271,6 +1277,7 @@
       });
       state.view = name;
       root.setAttribute('data-view', name);
+      if (name !== 'multi') { try { if (typeof mm !== 'undefined' && mm) mm.keepOpen = false; } catch (eMoK) {} }
       /* v814b ⑤ — 투명 모드에서 화면이 바뀌면 새 배경 밝기를 바로 다시 샘플 */
       try { if (isChatTrans()) bgLumKick(); } catch (eBlv) {}
       /* v813 — 서류 세트를 닫거나 다른 화면·뒤로가기로 나가면 자동 100% 확장 전 높이로 복원 */
@@ -1926,9 +1933,46 @@
     var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
     return 2 * R0 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
   }
+  /* v814c ② — IC 이름 정확 매칭 사전 + 후보 필터 (양평IC → 조안IC 오매칭 수정)
+     · OSM 에서 «양평IC» 는 공백 없는 검색이 0건이고 «양평 ic» 는 양평군 주소의 조안IC·양수IC교 등이 섞여 나온다.
+       → 알려진 IC 는 실제 좌표 사전 우선 · 그 밖의 IC 는 «이름이 정확히 같은 motorway_junction»만 채택한다. */
+  var IC_FIX = {
+    '양평IC':    { lat: 37.5235127, lng: 127.4439099, label: '경기 양평군 옥천면 아신리' },
+    '동양평IC':  { lat: 37.3995431, lng: 127.7495901, label: '경기 양평군 쌍학리' },
+    '조안IC':    { lat: 37.5333773, lng: 127.3046098, label: '경기 남양주시 조안면' },
+    '매송IC':    { lat: 37.2777355, lng: 126.8974570, label: '경기 화성시 매송면' },
+    '비봉IC':    { lat: 37.2445116, lng: 126.8889023, label: '경기 화성시 비봉면' },
+    '서안산IC':  { lat: 37.3524952, lng: 126.7976076, label: '경기 안산시 단원구' },
+    '남안산IC':  { lat: 37.3330786, lng: 126.7522222, label: '경기 안산시 단원구' },
+    '안산IC':    { lat: 37.3477153, lng: 126.8374298, label: '경기 안산시 상록구' },
+    '향남IC':    { lat: 37.1289259, lng: 127.0003868, label: '경기 화성시 정남면' },
+    /* v814c — 2026-11-27 «화성IC»→«화성남양IC» 명칭 변경(수도권제2순환 5번, OSM motorway_junction «화성 5» 실좌표) */
+    '화성남양IC': { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리' },
+    '남양IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' },
+    '화성IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' }
+  };
+  function icNormKey(q) {
+    var s = String(q || '').replace(/\s+/g, '').replace(/아이씨/gi, 'IC');
+    if (!s) return '';
+    s = s.replace(/나들목$/, 'IC').replace(/ic$/i, 'IC');
+    return /IC$/.test(s) ? s : '';
+  }
+  function icBaseName(q) {
+    var s = String(q || '').replace(/\s+/g, '').replace(/아이씨/gi, 'IC');
+    return s.replace(/IC$/i, '').replace(/나들목$/, '');
+  }
+  function icTokenOk(nm, want) {
+    var a = String(nm || '').replace(/\s+/g, '').replace(/하차전용$/, '');
+    var w = String(want || '').replace(/\s+/g, '');
+    if (!a || !w) return false;
+    if (a === w || a === w + 'IC' || a === w + '나들목') return true;
+    /* “비봉IC 입구” 처럼 입구·교차로 표기만 붙은 같은 이름은 허용 — 다른 IC 이름(조안IC·양수IC교)은 불허 */
+    if (a === w + 'IC입구' || a === w + 'IC교차로') return true;
+    return false;
+  }
   /* v814 — Nominatim 결과를 «출발지(또는 현재 좌표)에서 가까운 순 + 행정구역(면·읍·동·IC·휴게소) 우선 ·
      산봉우리(natural=peak) 후순위»로 고른다 → 매송→비봉 이 북한산 비봉(55km)이 아니라 화성 비봉면(~6km)으로 */
-  function fetchNominatim(qq, origin) {
+  function fetchNominatim(qq, origin, icMode) {
     var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=ko&countrycodes=kr&q=' + encodeURIComponent(qq);
     if (origin && origin.lat != null && origin.lng != null && isFinite(Number(origin.lat)) && isFinite(Number(origin.lng))) {
       var dLat = 0.9, dLng = 1.1;
@@ -1941,6 +1985,7 @@
     }).then(function (arr) {
       if (!arr || !arr.length) return null;
       var best = null, bestScore = 1e9, i;
+      var wantIc = icMode ? icBaseName(qq) : '';
       for (i = 0; i < arr.length; i++) {
         var b = arr[i];
         var lat = parseFloat(b.lat), lng = parseFloat(b.lon != null ? b.lon : b.lng);
@@ -1949,13 +1994,25 @@
         var cls = String(b.class || b.category || ''), typ = String(b.type || '');
         var dn = String(b.display_name || '');
         var score = origin ? haversineKm({ lat: Number(origin.lat), lng: Number(origin.lng) }, { lat: lat, lng: lng }) : 0;
-        /* 산봉우리·자연지형은 같은 이름의 동네·면·IC보다 뒤로 (×90km 벌점) */
-        if (cls === 'natural' || /^(peak|mountain|volcano|hill|ridge)$/.test(typ)) score += 90;
-        if (/(^|\s)[가-힣]+(면|읍|동)(\s|,|$)/.test(dn) || /(IC|JC|휴게소|나들목|톨게이트|교차로|사거리)/.test(dn)) score -= 4;
+        /* v814c ② — IC 요청: 이름이 정확히 같은 IC(교차로·motorway_junction)만 — 조안IC·양수IC교·휴게소 등은 제외 */
+        if (icMode) {
+          if (!icTokenOk(nm, wantIc)) continue;
+          if (!(cls === 'highway' || cls === 'junction' || /IC|나들목|motorway/i.test(nm + ' ' + typ))) continue;
+          score -= (typ === 'motorway_junction' ? 6 : 2);
+        } else {
+          /* 산봉우리·자연지형은 같은 이름의 동네·면·IC보다 뒤로 (×90km 벌점) */
+          if (cls === 'natural' || /^(peak|mountain|volcano|hill|ridge)$/.test(typ)) score += 90;
+          if (/(^|\s)[가-힣]+(면|읍|동)(\s|,|$)/.test(dn) || /(IC|JC|휴게소|나들목|톨게이트|교차로|사거리)/.test(dn)) score -= 4;
+        }
         if (score < bestScore) {
           bestScore = score;
           best = { lat: lat, lng: lng, name: nm || qq, _score: Math.round(score * 10) / 10, _cls: cls, _type: typ };
         }
+      }
+      if (icMode) {
+        if (!best) return null;
+        best.name = wantIc + 'IC';
+        best._ic = true;
       }
       if (!best) return null;
       return best;
@@ -1966,6 +2023,21 @@
     if (!clean) return Promise.resolve(null);
     if (/^(현재\s*위치|내\s*위치|여기|현위치)$/.test(clean)) {
       return getPos().then(function (p) { return { lat: p.lat, lng: p.lng, name: '현재 위치' }; });
+    }
+    /* v814c ② — IC 요청이면 이름 사전(양평IC 등) 우선 → 없으면 정확 이름 IC 만 검색 */
+    var icKey = icNormKey(clean);
+    if (icKey && IC_FIX[icKey]) {
+      var f = IC_FIX[icKey];
+      return Promise.resolve({ lat: f.lat, lng: f.lng, name: icKey, _ic: true, _label: f.label });
+    }
+    if (icKey) {
+      var baseIc = icBaseName(clean);
+      var icTries = [baseIc + ' 나들목', baseIc + ' IC', baseIc + 'IC', baseIc];
+      var icChain = Promise.resolve(null);
+      icTries.forEach(function (qq) {
+        icChain = icChain.then(function (found) { return found || fetchNominatim(qq, origin || null, true); });
+      });
+      return icChain;
     }
     /* v807i — “목감 사거리”처럼 띄어쓴 지명은 Nominatim 이 못 찾는다: 붙여쓰기 변형까지 시도 */
     var noSp = clean.replace(/\s+/g, '');
@@ -3375,10 +3447,16 @@
     /* v802 — 전체 메뉴 보여줘 → 유리 폴더/아이콘 화면 */
     var gmI = matchGlassMenuCmd(q) || matchGlassMenuCmd(raw);
     if (gmI) { openAllMenu('all'); return { kind: 'glassmenu' }; }
+    /* v814c (steering) — “다보여줘” 계열 보호 */
+    var saI = matchShowAllCtxCmd(q) || matchShowAllCtxCmd(raw);
+    if (saI) {
+      if (saI.pair) { var saIR = applyMultiCmd({ kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' }); return { kind: 'multi', res: saIR }; }
+      return { kind: 'showask' };
+    }
     /* v804 — 배경 효과 · 멀티 모니터 (모델이 의도를 되짚어 준 경우에도 로컬 처리) */
     var bgI = matchBgFxCmd(q) || matchBgFxCmd(raw);
     if (bgI) return { kind: 'bgfx', res: applyBgFxCmd(bgI) };
-    var mmI = matchMultiCmd(q) || matchMultiCmd(raw);
+    var mmI = matchMultiCmd(q) || matchMultiCmd(raw) || matchMultiCmd(all);
     if (mmI) { var mmIR = applyMultiCmd(mmI); return { kind: 'multi', res: mmIR }; }
     var nwI = matchNationwideCmd(q) || matchNationwideCmd(raw);
     if (nwI) { openPublicBoard(false); return { kind: 'nationwide' }; }
@@ -3482,6 +3560,11 @@
     if (szL) { var szLR = applyScreenCmd(szL); return { kind: 'screen', size: szLR }; }
     var gmL = matchGlassMenuCmd(s);
     if (gmL) { openAllMenu('all'); return { kind: 'glassmenu' }; }
+    var saL = matchShowAllCtxCmd(s);
+    if (saL) {
+      if (saL.pair) { var saLR = applyMultiCmd({ kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' }); return { kind: 'multi', res: saLR }; }
+      return { kind: 'showask' };
+    }
     var bgL = matchBgFxCmd(s);
     if (bgL) return { kind: 'bgfx', res: applyBgFxCmd(bgL) };
     var mmL = matchMultiCmd(s);
@@ -3564,6 +3647,7 @@
     if (act.kind === 'home') return '네, 처음 화면으로 돌아왔어요.';
     if (act.kind === 'glassmenu') return '네! 유리 폴더 전체 메뉴를 폈어요. 폴더를 톡 하면 그 자리에서 아이콘이 펼쳐져요.';
     if (act.kind === 'bgfx') return act.res && act.res.reply ? act.res.reply : '네!';
+    if (act.kind === 'showask') return '어떤 화면을 같이 띄울까요? «지도와 CCTV 보여줘»처럼 말씀해 주세요.';
     if (act.kind === 'multi') return multiReplyText(act.res);
     if (act.kind === 'nationwide') return '네! 전국 관제 지도를 위 모니터에 바로 열었어요. 지도에서 전국을 한눈에 보고, 도로 CCTV도 바로 이어서 볼 수 있어요.';
     if (act.kind === 'vol') return act.res && act.res.reply ? act.res.reply : '네!';
@@ -3653,6 +3737,24 @@
       state.history.push({ role: 'user', content: text });
       var tsRes0 = applyTypeSoundCmd(tsCmd0);
       finishWithReply(tsRes0.reply, { intent: 'typesnd', command: tsRes0.action }, null);
+      return;
+    }
+    /* v814c (steering) — “다보여줘/다보옂뎌” 오타: 다보탑 설명 금지 → 직전 맥락(지도+CCTV) 2분할 또는 어떤 화면인지 안내 */
+    var saCmd0 = matchShowAllCtxCmd(text);
+    if (saCmd0) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      if (saCmd0.pair) {
+        var saRes0 = applyMultiCmd({ kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' });
+        finishWithReply(multiReplyText(saRes0), { intent: 'multi', command: '지도와 도로 CCTV 2분할' }, null);
+      } else {
+        finishWithReply('어떤 화면을 같이 띄울까요? «지도와 CCTV 보여줘»처럼 말씀해 주세요.', { intent: 'chat', command: '' }, null);
+      }
       return;
     }
     /* v803 — 만능 카메라 오버레이가 열려 있으면 “사진 찍어”·사진에 대한 질문을 카메라 모듈이 먼저 받는다 */
@@ -4822,8 +4924,29 @@
     });
   }
 
+  /* v814c ④ — TTS 범위 기호(~ ～ – —) → “에서”: 2.5~4톤 → “이점오에서 사톤” · 20~06시 → “밤 여덟 시에서 아침 여섯 시” */
+  function rangeHourKo(h) {
+    h = Number(h); if (!isFinite(h)) return '';
+    h = ((Math.round(h) % 24) + 24) % 24;
+    if (h === 0) return '밤 열두 시';
+    var n = h % 12; if (!n) n = 12;
+    var D = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'];
+    var num = D[n] || String(n);
+    var pre = (h < 6) ? '새벽 ' : (h < 9 ? '아침 ' : (h < 12 ? '오전 ' : (h === 12 ? '낮 ' : (h < 19 ? '오후 ' : '밤 '))));
+    return pre + num + ' 시';
+  }
+  function rangeSpeakText(t) {
+    var s = String(t == null ? '' : t);
+    if (!/[~～–—]/.test(s)) return s;
+    /* 시간 범위(20~06시 · 20시~06시) — 자연스러운 한국어 */
+    s = s.replace(/(\d{1,2})\s*시?\s*[~～–—]\s*(\d{1,2})\s*시/g, function (m, a, b) { return rangeHourKo(a) + '에서 ' + rangeHourKo(b); });
+    /* 숫자 사이 범위 — “에서” (2.5~4톤 → 2.5에서 4톤 · 160,300원~200,000원 → 십육만 삼백원에서 이십만원) */
+    s = s.replace(/(\d(?:[.,]\d+)?(?:\s*(?:원|%|톤|km|명|개|회|일|분|시간))?)\s*[~～–—]\s*(?=\d)/g, '$1에서 ');
+    s = s.replace(/\s*[~～–—]\s*/g, ' ');
+    return s;
+  }
   function cleanSpeech(t) {
-    return String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/[*#`>_~]/g, '').replace(/\[(\d+)\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 900);
+    return String(t || '').replace(/```[\s\S]*?```/g, ' ').replace(/[*#`>_~～–—]/g, '').replace(/\[(\d+)\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 900);
   }
   function stopSpeak(silent) {
     state.speakSeq++;
@@ -4844,7 +4967,7 @@
   }
   function speak(text, opts) {
     opts = opts || {};
-    var clean = phoneSpeakText(koreanMoneyText(cleanSpeech(text)));
+    var clean = phoneSpeakText(koreanMoneyText(cleanSpeech(rangeSpeakText(text))));
     stopSpeak(true);
     if (!clean) { if (opts.onDone) opts.onDone(); return; }
     var seq = ++state.speakSeq;
@@ -9163,7 +9286,7 @@
      · 혼합 추천 배치: 2 [지도·CCTV] / 3 [지도·CCTV·유튜브] / 4 [지도·CCTV·유튜브·요금표] / 5·6 추가
      · 소리 1칸만 ON(🔊 버튼으로 옮김 · CCTV 는 늘 무음) · 안 보이는 칸은 자동 일시정지(IntersectionObserver + 화면 전환) */
   var mmGrid = $('#mmGrid'), mmSub = $('#mmSub'), mmNote = $('#mmNote'), mmHomeBtn = $('#mmHomeBtn');
-  var mm = { n: 4, layout: [], audio: 0, wall: false, drag: null, pressTimer: 0, pressStart: null, swallowUntil: 0, io: null, tiles: [] };
+  var mm = { n: 4, layout: [], audio: 0, wall: false, keepOpen: false, pair: '', drag: null, pressTimer: 0, pressStart: null, swallowUntil: 0, io: null, tiles: [] };
   var MM_KINDS = {
     youtube: { label: '유튜브', ico: '▶', view: 'youtube' },
     news:    { label: '뉴스',   ico: '📰', view: null },
@@ -9827,6 +9950,7 @@
     if (overReq) opts.requested = Math.max(opts.requested || 0, reqN);
     n = Math.max(2, Math.min(6, reqN || 4));
     mm.n = n; mm.wall = !!opts.wall;
+    mm.keepOpen = true; mm.pair = opts.pair || '';
     mm.set = opts.set || '';
     mm.addOrder = opts.set ? (MM_SET_ADD[opts.set] || null) : null;
     mm.layout = (layout && layout.length ? layout : (MM_PRESET[n] || MM_PRESET[4])).slice(0, n);
@@ -9835,11 +9959,20 @@
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     openView('multi', { raw: '' });   /* openView 가 mmRender 를 부른다 */
+    /* v814c (steering) — 영상·멀티 모니터는 열린 상태 그대로 유지(자동 말림 금지 · 위=CCTV 영상 / 아래=경로 지도) */
+    try {
+      if (state.mode !== 'expanded') {
+        if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
+        state.pin = false; root.setAttribute('data-pin', '0'); appPane.style.height = '';
+        setMode('expanded');
+      }
+      holdViewExpanded(600000);
+    } catch (eMkO) {}
     try { mmAfterResize(); requestAnimationFrame(function () { try { mmAfterResize(); } catch (e) {} }); } catch (eMmr) {}
     if (overReq) { try { showOverSixNotice('multi', opts.requested); } catch (eOv2) {} }
     noteActivity(); updateAuto();
     try { console.log('[talk] multi ' + n + ' → ' + mm.layout.join('+')); } catch (e) {}
-    return { n: mm.n, layout: mm.layout.slice(), wall: !!mm.wall, audio: mm.audio, over: overReq, requested: opts.requested || n };
+    return { n: mm.n, layout: mm.layout.slice(), wall: !!mm.wall, audio: mm.audio, over: overReq, requested: opts.requested || n, pair: mm.pair, keepOpen: true };
   }
   function mmNumFromText(t) {
     /* v807 (steering) — 6개 초과 요청(8·10·20·30분할)도 숫자로 잡는다 → 6개만 열고 1줄 안내 */
@@ -9855,13 +9988,34 @@
     if (m2 && /(분할|나눠|나누|멀티|쪼개|보여|틀어|켜)/.test(t)) return Number(m2[1]);
     return 0;
   }
+  /* v814c (steering #510~#511) — “다보여줘·다보옂뎌·전부 보여줘·같이 보여줘” 를 다보탑으로 오해하지 않는다 */
+  function matchShowAllCtxCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.,!?~…。！？]+$/g, '').replace(/^(레키야|레키|렉키야|렉키)[,]?/, '');
+    if (!/^(다|전부|모두|같이|함께|한꺼번에|한번에|다같이|싹)보[여옂](줘|줘요|주세요|죠|봐|뎌|여)$/.test(t)) return null;
+    var hist = (state.history || []).slice(-10).map(function (h) { return String((h && h.content) || ''); }).join(' ');
+    var ctx = s + ' ' + hist;
+    var hasMap = /(지도|경로|노선|길\s*안내|길\s*찾기)/.test(ctx);
+    var hasCctv = /(cctv|씨씨티비|씨시티비|시씨티비|씨씨티브이|씨티비|시티비)/i.test(ctx);
+    if (hasMap && hasCctv) return { pair: true };
+    if (state.view === 'multi') return { pair: true };
+    return { ask: true };
+  }
   function matchMultiCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
     var t = s.replace(/\s+/g, '');
     var hasYt = /(유튜브|유투브|youtube)/i.test(t);
-    var hasCctv = /(cctv|씨씨티브이)/i.test(t);
+    var hasCctv = /(cctv|씨씨티브이|씨씨티비|씨시티비|시씨티비|씨티비|시티비|씨씨tv)/i.test(t);
+    var hasMap = /(지도|경로|노선|길\s*안내|길\s*찾기)/.test(t);
     var hasSplit = /(분할|멀티|멀티뷰|멀티모니터|쪼개|비디오월|나눠|나누어|등분|스플릿)/.test(t);
+    var pairStop = /(끄|꺼|닫|치워|숨겨|지워|멈춰|정지|그만)/.test(t);
+    /* v814c (steering) — “지도와 씨시티비 영상 보여줘” · “지도+CCTV” → 위=실시간 도로 CCTV / 아래=경로 지도 2분할 멀티 */
+    if (hasCctv && hasMap && !hasYt && !pairStop && !/(설치|지역|위치|어디|핀|분포|장소|구역)/.test(t) && !/(동의서|계산서|요금표|운임표|단가표|가격표|청구서양식)/.test(t)) {
+      var pairN = mmNumFromText(t);
+      if (!pairN || pairN === 2) return { kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' };
+    }
     if (!hasSplit) return null;
     if (/(동의서|계산서|요금표|운임표|단가표|가격표|청구서양식)/.test(t)) return null;   /* v807 — 서류 세트 동의어(분할동의서 등)는 멀티로 안 잡는다 */
     if (hasYt && /(쪼개|비디오월|쪼갠|월)/.test(t) && !/\d/.test(t)) {
@@ -9919,12 +10073,13 @@
       noteActivity(); updateAuto();
       return { cctv6: true, n: 6, layout: ['cctv'], label: 'CCTV 6분할', over: !!cmd.over, requested: cmd.requested || 6 };
     }
-    return openMulti(cmd.n, cmd.layout, { wall: !!cmd.wall, over: !!cmd.over, requested: cmd.requested || cmd.n });
+    return openMulti(cmd.n, cmd.layout, { wall: !!cmd.wall, over: !!cmd.over, requested: cmd.requested || cmd.n, pair: cmd.pair || '' });
   }
   function multiReplyText(res) {
     if (!res) return '네!';
     var pre = res.over ? (OVER_SIX_NOTICE + '\n' + (res.requested ? res.requested + '개 요청 중 ' : '') + '6개만 먼저 열었어요 — 나머지는 넘겨 보기·칸 교체로 바꿔 보세요.\n') : '';
     if (res.cctv6) return pre + '네! 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.';
+    if (res.pair === 'mapCctv') return pre + '네! 지도와 도로 CCTV를 2분할로 열었어요! 위쪽은 실시간 도로 CCTV 영상, 아래쪽은 경로 지도예요.';
     var nm = res.wall ? '유튜브 비디오월' : (res.n + '분할 멀티 모니터');
     return pre + '네! ' + nm + '를 위 모니터에 펼쳤어요. 꾹 눌러 끌면 칸 자리를 바꿀 수 있고, 소리는 🔊 한 칸만 나와요.';
   }
@@ -10084,15 +10239,17 @@
   var GKB_DUB_LB = { q:['ㅂ','Q'], w:['ㅈ','W'], e:['ㄷ','E'], r:['ㄱ','R'], t:['ㅅ','T'], y:['ㅛ','Y'], u:['ㅕ','U'], i:['ㅑ','I'], o:['ㅐ','O'], p:['ㅔ','P'],
     a:['ㅁ','A'], s:['ㄴ','S'], d:['ㅇ','D'], f:['ㄹ','F'], g:['ㅎ','G'], h:['ㅗ','H'], j:['ㅓ','J'], k:['ㅏ','K'], l:['ㅣ','L'],
     z:['ㅋ','Z'], x:['ㅌ','X'], c:['ㅊ','C'], v:['ㅍ','V'], b:['ㅠ','B'], n:['ㅜ','N'], m:['ㅡ','M'] };
+  /* v814c ① — 삼성 천지인 3연타 쌍자음: ㄱ·ㅋ·ㄲ / ㄷ·ㅌ·ㄸ / ㅂ·ㅍ·ㅃ / ㅅ·ㅎ·ㅆ / ㅈ·ㅊ·ㅉ (ㅇ·ㅁ · ㄴ·ㄹ 은 2연타) */
   var GKB_CJ_GROUPS = [
-    { id:'g', lb:'ㄱㅋ', keys:['ㄱ','ㅋ'] }, { id:'n', lb:'ㄴㄹ', keys:['ㄴ','ㄹ'] }, { id:'d', lb:'ㄷㅌ', keys:['ㄷ','ㅌ'] },
-    { id:'b', lb:'ㅂㅍ', keys:['ㅂ','ㅍ'] }, { id:'s', lb:'ㅅㅎ', keys:['ㅅ','ㅎ'] }, { id:'j', lb:'ㅈㅊ', keys:['ㅈ','ㅊ'] }, { id:'m', lb:'ㅇㅁ', keys:['ㅇ','ㅁ'] }
+    { id:'g', lb:'ㄱㅋ', keys:['ㄱ','ㅋ','ㄲ'] }, { id:'n', lb:'ㄴㄹ', keys:['ㄴ','ㄹ'] }, { id:'d', lb:'ㄷㅌ', keys:['ㄷ','ㅌ','ㄸ'] },
+    { id:'b', lb:'ㅂㅍ', keys:['ㅂ','ㅍ','ㅃ'] }, { id:'s', lb:'ㅅㅎ', keys:['ㅅ','ㅎ','ㅆ'] }, { id:'j', lb:'ㅈㅊ', keys:['ㅈ','ㅊ','ㅉ'] }, { id:'m', lb:'ㅇㅁ', keys:['ㅇ','ㅁ'] }
   ];
   var GKB_CJ_SEQ = { 'ㅣ':'ㅣ','ㅡ':'ㅡ','ㅣㆍ':'ㅏ','ㆍㅣ':'ㅓ','ㅣㆍㆍ':'ㅑ','ㆍㆍㅣ':'ㅕ','ㆍㅡ':'ㅗ','ㅡㆍ':'ㅜ','ㆍㆍㅡ':'ㅛ','ㅡㆍㆍ':'ㅠ','ㅣㆍㅣ':'ㅐ','ㆍㅣㅣ':'ㅔ','ㅣㆍㆍㅣ':'ㅒ','ㆍㆍㅣㅣ':'ㅖ','ㆍㅡㅣ':'ㅚ','ㆍㅡㅣㆍ':'ㅘ','ㆍㅡㅣㆍㅣ':'ㅙ','ㅡㆍㆍㅣ':'ㅝ','ㅡㆍㆍㅣㅣ':'ㅞ','ㅡㆍㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
-  var GKB = { built:0, el:null, keys:null, on:false, layout:'cheonji', layer:'han', native:false, buf:'', syl:null, shift:false, lastGroup:'', lastAt:0, lastCycle:0, selfSet:false, prevVal:'', openedAt:0 };
+  var GKB = { built:0, el:null, keys:null, on:false, layout:'cheonji', layer:'han', native:false, buf:'', syl:null, shift:false, engShift:false, symPage:0, lastKo:'cheonji', lastGroup:'', lastAt:0, lastCycle:0, selfSet:false, prevVal:'', openedAt:0 };
+  var GKB_LAYOUTS = ['cheonji','dubeol','num','sym','eng'];
 
-  function gkbLoadLayout() { try { return localStorage.getItem(GKB_KEY) === 'dubeol' ? 'dubeol' : 'cheonji'; } catch (e) { return 'cheonji'; } }
-  function gkbSaveLayout(v) { try { localStorage.setItem(GKB_KEY, v === 'dubeol' ? 'dubeol' : 'cheonji'); } catch (e) {} }
+  function gkbLoadLayout() { try { var v = localStorage.getItem(GKB_KEY) || ''; return GKB_LAYOUTS.indexOf(v) >= 0 ? v : 'cheonji'; } catch (e) { return 'cheonji'; } }
+  function gkbSaveLayout(v) { try { localStorage.setItem(GKB_KEY, GKB_LAYOUTS.indexOf(v) >= 0 ? v : 'cheonji'); } catch (e) {} }
   function gkbSylText(s) {
     if (!s) return '';
     if (s.cho && s.jung) {
@@ -10248,12 +10405,15 @@
       if (GKB_JUNG.indexOf(jamo) >= 0) gkbVowelDubeol(jamo); else gkbConsonant(jamo, false);
       try { gkbRender(); } catch (eR0) {}
     }
-    else if (act === 'shift') { GKB.shift = !GKB.shift; try { gkbRender(); } catch (eR1) {} return; }
+    else if (act === 'shift') { if (GKB.layout === 'eng') GKB.engShift = !GKB.engShift; else GKB.shift = !GKB.shift; try { gkbRender(); } catch (eR1) {} return; }
     else if (act === 'bs') gkbBack();
     else if (act === 'space') gkbSpace();
     else if (act === 'enter') { gkbEnter(); return; }
-    else if (act === 'sym') { GKB.layer = 'sym'; GKB.lastGroup = ''; gkbRender(); return; }
-    else if (act === 'han') { GKB.layer = 'han'; GKB.lastGroup = ''; gkbRender(); return; }
+    else if (act === 'sym') { GKB.lastGroup = ''; gkbGoLayout('sym', true); return; }
+    else if (act === 'num') { GKB.lastGroup = ''; gkbGoLayout('num', true); return; }
+    else if (act === 'han') { GKB.lastGroup = ''; gkbGoLayout(GKB.lastKo || 'cheonji', true); return; }
+    else if (act === 'eng') { GKB.lastGroup = ''; gkbGoLayout('eng', true); return; }
+    else if (act === 'page') { GKB.symPage = ((GKB.symPage || 0) + 1) % 3; gkbRender(); return; }
     else if (act === 'char') gkbChar(val);
     else return;
     gkbSyncToInput();
@@ -10261,9 +10421,14 @@
   function gkbKHtml(act, val, label, sub, cls) {
     return '<button type="button" class="tr-gkb-k' + (cls ? ' ' + cls : '') + '" data-gkba="' + act + '" data-gkbv="' + esc(val || '') + '" aria-label="' + esc(String(label).replace(/<[^>]+>/g, '')) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
   }
+  /* v814c — 삼성 자판 소형 숫자·영문 보조 라벨은 ::before(data-sub) 로 그려 버튼 textContent 는 글자 그대로 유지 */
+  function gkbK2Html(act, val, label, sub, cls) {
+    return '<button type="button" class="tr-gkb-k' + (cls ? ' ' + cls : '') + '" data-gkba="' + act + '" data-gkbv="' + esc(val || '') + '"' + (sub ? ' data-sub="' + esc(sub) + '"' : '') + ' aria-label="' + esc(String(label).replace(/<[^>]+>/g, '')) + (sub ? ' (' + esc(sub) + ')' : '') + '">' + label + '</button>';
+  }
   function gkbRender() {
     if (!GKB.keys) return;
     var h = '', i, g;
+    try { if (window.__talkGkb) { window.__talkGkb.layout = GKB.layout; window.__talkGkb.layer = GKB.layer; } } catch (eGkl) {}
     try {
       var tbs = GKB.el ? GKB.el.querySelectorAll('.tr-gkb-tab') : [];
       for (i = 0; i < tbs.length; i++) {
@@ -10272,60 +10437,131 @@
         tbs[i].setAttribute('aria-pressed', onL ? 'true' : 'false');
       }
     } catch (eTb) {}
-    if (GKB.layer === 'sym') {
-      GKB.keys.className = 'tr-gkb-keys is-cj';
-      var s1 = ['1','2','3','4','5','6','7','8','9','0'];
-      for (i = 0; i < 4; i++) h += gkbKHtml('char', s1[i], s1[i], '', 'is-fn');
-      for (i = 4; i < 8; i++) h += gkbKHtml('char', s1[i], s1[i], '', 'is-fn');
-      h += gkbKHtml('char', '9', '9', '', 'is-fn') + gkbKHtml('char', '0', '0', '', 'is-fn') + gkbKHtml('char', '-', '-', '', 'is-fn') + gkbKHtml('char', '@', '@', '', 'is-fn');
-      h += gkbKHtml('char', '!', '!', '', 'is-fn') + gkbKHtml('char', '?', '?', '', 'is-fn') + gkbKHtml('char', '.', '.', '', 'is-fn') + gkbKHtml('char', ',', ',', '', 'is-fn');
-      h += gkbKHtml('han', '', '한글', '', 'is-fn') + gkbKHtml('space', '', '␣', '', 'is-fn span2') + gkbKHtml('enter', '', '전송', '', 'is-fn is-enter blue');
-      GKB.keys.innerHTML = h;
-      return;
-    }
+    /* v814c ① — 반투명 유리 자판 5종: 천지인 · 두벌식 · 123 숫자패드 · 기호(1/3~3/3) · 영문(대/소문자) — 삼성 배열 */
     if (GKB.layout === 'cheonji') {
-      GKB.keys.className = 'tr-gkb-keys is-cj';
-      h += gkbKHtml('v', 'ㅣ', 'ㅣ') + gkbKHtml('v', 'ㆍ', 'ㆍ') + gkbKHtml('v', 'ㅡ', 'ㅡ') + gkbKHtml('bs', '', '⌫', '', 'is-fn is-back red');
-      h += gkbKHtml('cj', 'g', 'ㄱㅋ', '', 'is-fn') + gkbKHtml('cj', 'n', 'ㄴㄹ', '', 'is-fn') + gkbKHtml('cj', 'd', 'ㄷㅌ', '', 'is-fn') + gkbKHtml('sym', '', '.,?!', '', 'is-fn');
-      h += gkbKHtml('cj', 'b', 'ㅂㅍ', '', 'is-fn') + gkbKHtml('cj', 's', 'ㅅㅎ', '', 'is-fn') + gkbKHtml('cj', 'j', 'ㅈㅊ', '', 'is-fn') + gkbKHtml('enter', '', '⏎ 전송', '', 'is-fn is-enter blue');
-      h += gkbKHtml('sym', '', '!#1', '', 'is-fn') + gkbKHtml('cj', 'm', 'ㅇㅁ', '', 'is-fn') + gkbKHtml('space', '', '␣', '', 'is-fn span2');
+      GKB.keys.className = 'tr-gkb-keys is-pad is-cj';
+      h = '<div class="tr-gkb-grid g4 tr-gkb-top">'
+        + gkbK2Html('v', 'ㅣ', 'ㅣ', '1') + gkbK2Html('v', 'ㆍ', 'ㆍ', '2') + gkbK2Html('v', 'ㅡ', 'ㅡ', '3')
+        + gkbK2Html('bs', '', '⌫', '', 'is-fn is-back red')
+        + gkbK2Html('cj', 'g', 'ㄱㅋ', '4', 'is-fn') + gkbK2Html('cj', 'n', 'ㄴㄹ', '5', 'is-fn') + gkbK2Html('cj', 'd', 'ㄷㅌ', '6', 'is-fn')
+        + gkbK2Html('enter', '', '보내기', '', 'is-fn is-enter blue tr-gkb-tall')
+        + gkbK2Html('cj', 'b', 'ㅂㅍ', '7', 'is-fn') + gkbK2Html('cj', 's', 'ㅅㅎ', '8', 'is-fn') + gkbK2Html('cj', 'j', 'ㅈㅊ', '9', 'is-fn')
+        + gkbK2Html('sym', '', '.,?!', '', 'is-fn tr-gkb-c4r3')
+        + '</div><div class="tr-gkb-row g24">'
+        + gkbK2Html('sym', '', '!#1', '', 'is-fn sp3') + gkbK2Html('eng', '', '한/영', '', 'is-fn sp3')
+        + gkbK2Html('cj', 'm', 'ㅇㅁ', '0', 'is-fn sp6') + gkbK2Html('space', '', '␣', '', 'is-fn sp6') + gkbK2Html('char', '!', '!', '', 'is-fn sp6')
+        + '</div>';
       GKB.keys.innerHTML = h;
       return;
     }
+    if (GKB.layout === 'num') {
+      GKB.keys.className = 'tr-gkb-keys is-pad is-num';
+      h = '<div class="tr-gkb-grid g4 tr-gkb-top">'
+        + gkbK2Html('char', '1', '1') + gkbK2Html('char', '2', '2') + gkbK2Html('char', '3', '3')
+        + gkbK2Html('bs', '', '⌫', '', 'is-fn is-back red')
+        + gkbK2Html('char', '4', '4') + gkbK2Html('char', '5', '5') + gkbK2Html('char', '6', '6')
+        + gkbK2Html('enter', '', '보내기', '', 'is-fn is-enter blue tr-gkb-tall')
+        + gkbK2Html('char', '7', '7') + gkbK2Html('char', '8', '8') + gkbK2Html('char', '9', '9')
+        + gkbK2Html('sym', '', '.,-/', '', 'is-fn tr-gkb-c4r3')
+        + '</div><div class="tr-gkb-row g24">'
+        + gkbK2Html('sym', '', '!@#', '', 'is-fn sp3') + gkbK2Html('han', '', '가', '', 'is-fn sp3')
+        + gkbK2Html('char', '0', '0', '', 'sp6') + gkbK2Html('space', '', '␣', '', 'is-fn sp6') + gkbK2Html('char', '!', '!', '', 'is-fn sp6')
+        + '</div>';
+      GKB.keys.innerHTML = h;
+      return;
+    }
+    if (GKB.layout === 'sym') {
+      var pg = ((GKB.symPage | 0) % 3 + 3) % 3;
+      var SYM_PAGES = [
+        ['!','?','.',',','(',')','@',':',';','/','-','♥','*','_','%','~','^','#'],
+        ['"','\'','[',']','{','}','+','=', '<','>','|','\\','€','£','¥','°','•','·'],
+        ['※','…','‘','’','“','”','〈','〉','《','》','–','—','¢','₩','℃','㎞','㎏','㎡']
+      ];
+      var spg = SYM_PAGES[pg];
+      GKB.keys.className = 'tr-gkb-keys is-pad is-sym';
+      h = '<div class="tr-gkb-grid g7 tr-gkb-top">';
+      for (i = 0; i < 6; i++) h += gkbK2Html('char', spg[i], esc(spg[i]), '', 'is-symk');
+      h += gkbK2Html('bs', '', '⌫', '', 'is-fn is-back red');
+      for (i = 6; i < 12; i++) h += gkbK2Html('char', spg[i], esc(spg[i]), '', 'is-symk');
+      h += gkbK2Html('enter', '', '보내기', '', 'is-fn is-enter blue tr-gkb-tall tr-gkb-tall7');
+      for (i = 12; i < 18; i++) h += gkbK2Html('char', spg[i], esc(spg[i]), '', 'is-symk');
+      h += gkbK2Html('sym', '', '.,?!', '', 'is-fn tr-gkb-c7r3');
+      h += '</div><div class="tr-gkb-row g7">'
+        + gkbK2Html('num', '', '123', '', 'is-fn') + gkbK2Html('han', '', '가', '', 'is-fn')
+        + gkbK2Html('page', '', (pg + 1) + '/3', '', 'is-fn sp2')
+        + gkbK2Html('space', '', '␣', '', 'is-fn sp2') + gkbK2Html('char', '!', '!', '', 'is-fn')
+        + '</div>';
+      GKB.keys.innerHTML = h;
+      return;
+    }
+    if (GKB.layout === 'eng') {
+      var up = !!GKB.engShift;
+      var r0 = '1234567890', r1 = 'QWERTYUIOP', r2 = 'ASDFGHJKL', r3 = 'ZXCVBNM';
+      GKB.keys.className = 'tr-gkb-keys is-pad is-eng';
+      h = '<div class="tr-gkb-row g10">';
+      for (i = 0; i < r0.length; i++) h += gkbK2Html('char', r0[i], r0[i], '', 'is-engnum');
+      h += '</div><div class="tr-gkb-row g10">';
+      for (i = 0; i < r1.length; i++) { var c1 = up ? r1[i] : r1[i].toLowerCase(); h += gkbK2Html('char', c1, c1, '', 'is-engk'); }
+      h += '</div><div class="tr-gkb-row g9">';
+      for (i = 0; i < r2.length; i++) { var c2 = up ? r2[i] : r2[i].toLowerCase(); h += gkbK2Html('char', c2, c2, '', 'is-engk'); }
+      h += '</div><div class="tr-gkb-row g-shift">'
+        + gkbK2Html('shift', '', '⇧', '', 'is-fn tr-gkb-shift' + (up ? ' on' : '')) + '';
+      for (i = 0; i < r3.length; i++) { var c3 = up ? r3[i] : r3[i].toLowerCase(); h += gkbK2Html('char', c3, c3, '', 'is-engk'); }
+      h += gkbK2Html('bs', '', '⌫', '', 'is-fn is-back red') + '</div>';
+      h += '<div class="tr-gkb-row g10 tr-gkb-engbot">'
+        + gkbK2Html('sym', '', '!#1', '', 'is-fn sp1') + gkbK2Html('han', '', '한/영', '', 'is-fn sp1')
+        + gkbK2Html('char', '!', '!', '', 'is-fn sp1') + gkbK2Html('space', '', '␣', '', 'is-fn sp4')
+        + gkbK2Html('char', '.', '.', '', 'is-fn sp1') + gkbK2Html('enter', '', '보내기', '', 'is-fn is-enter blue sp2')
+        + '</div>';
+      GKB.keys.innerHTML = h;
+      return;
+    }
+    /* 두벌식(쿼티) — 기존 유지 */
     GKB.keys.className = 'tr-gkb-keys is-dub';
-    var r1 = 'qwertyuiop', r2 = 'asdfghjkl';
-    for (i = 0; i < r1.length; i++) { var lb1 = GKB_DUB_LB[r1[i]]; h += gkbKHtml('dub', r1[i], lb1[0], lb1[1]); }
-    for (i = 0; i < r2.length; i++) { var lb2 = GKB_DUB_LB[r2[i]]; h += gkbKHtml('dub', r2[i], lb2[0], lb2[1]); }
+    var r1d = 'qwertyuiop', r2d = 'asdfghjkl';
+    for (i = 0; i < r1d.length; i++) { var lb1 = GKB_DUB_LB[r1d[i]]; h += gkbKHtml('dub', r1d[i], lb1[0], lb1[1]); }
+    for (i = 0; i < r2d.length; i++) { var lb2 = GKB_DUB_LB[r2d[i]]; h += gkbKHtml('dub', r2d[i], lb2[0], lb2[1]); }
     h += gkbKHtml('bs', '', '⌫', '', 'is-fn is-back red');
     h += gkbKHtml('shift', '', GKB.shift ? '⇧ ON' : '⇧', '', 'is-fn' + (GKB.shift ? ' on' : ''));
-    var r3 = 'zxcvbnm';
-    for (i = 0; i < r3.length; i++) { var lb3 = GKB_DUB_LB[r3[i]]; h += gkbKHtml('dub', r3[i], lb3[0], lb3[1]); }
+    var r3d = 'zxcvbnm';
+    for (i = 0; i < r3d.length; i++) { var lb3 = GKB_DUB_LB[r3d[i]]; h += gkbKHtml('dub', r3d[i], lb3[0], lb3[1]); }
     h += gkbKHtml('char', '.', '.', '', 'is-fn') + gkbKHtml('enter', '', '⏎', '', 'is-fn is-enter blue');
     h += gkbKHtml('sym', '', '!#1', '', 'is-fn span2') + gkbKHtml('space', '', '␣ 공백', '', 'is-fn span8');
     GKB.keys.innerHTML = h;
   }
-  function gkbSetLayout(v) {
-    GKB.layout = v === 'dubeol' ? 'dubeol' : 'cheonji';
-    GKB.layer = 'han';
-    gkbSaveLayout(GKB.layout);
+  function gkbGoLayout(v, resetPage) {
+    gkbCommit();
+    if (GKB.layout === 'cheonji' || GKB.layout === 'dubeol') GKB.lastKo = GKB.layout;
+    if (GKB_LAYOUTS.indexOf(v) < 0) v = 'cheonji';
+    GKB.layout = v;
+    GKB.layer = (v === 'sym') ? 'sym' : 'han';
+    if (v === 'sym' && resetPage === true) GKB.symPage = 0;
+    if (v === 'eng') GKB.engShift = false;
+    gkbSaveLayout(v);
     gkbReset(textInput ? textInput.value : '');
     gkbRender();
     try { if (GKB.el) root.style.setProperty('--gkb-h', (GKB.el.offsetHeight || 300) + 'px'); } catch (e0) {}
-    try { window.__talkGkbLayout = GKB.layout; } catch (e1) {}
+    try { window.__talkGkbLayout = GKB.layout; window.__talkGkbLayer = GKB.layout; if (window.__talkGkb) { window.__talkGkb.layout = GKB.layout; window.__talkGkb.layer = GKB.layer; } } catch (e1) {}
+  }
+  function gkbSetLayout(v) {
+    gkbGoLayout(GKB_LAYOUTS.indexOf(v) >= 0 ? v : 'cheonji', true);
   }
   function gkbBuild() {
     if (GKB.built) return;
     GKB.built = 1;
     var el = document.createElement('div');
     el.id = 'glassKb'; el.className = 'tr-gkb'; el.hidden = true;
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '유리 자판 — 천지인 · 두벌식');
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '유리 자판 — 천지인 · 두벌식 · 123 · 기호 · 영문');
     el.innerHTML = '<div class="tr-gkb-bar">'
       + '<button type="button" class="tr-gkb-tab" data-gkbl="cheonji">천지인</button>'
       + '<button type="button" class="tr-gkb-tab" data-gkbl="dubeol">두벌식</button>'
+      + '<button type="button" class="tr-gkb-tab" data-gkbl="num">123</button>'
+      + '<button type="button" class="tr-gkb-tab" data-gkbl="sym">기호</button>'
+      + '<button type="button" class="tr-gkb-tab" data-gkbl="eng">영문</button>'
       + '<span class="tr-gkb-sp"></span>'
       + '<button type="button" class="tr-gkb-mini" id="gkbNative" aria-label="삼성 기본 자판으로 전환">기본 자판</button>'
       + '<button type="button" class="tr-gkb-mini red" id="gkbClose" aria-label="유리 자판 닫기">✕</button>'
-      + '</div><div class="tr-gkb-keys is-cj" id="gkbKeys"></div>';
+      + '</div><div class="tr-gkb-keys is-pad is-cj" id="gkbKeys"></div>';
     root.appendChild(el);
     GKB.el = el; GKB.keys = el.querySelector('#gkbKeys');
     el.addEventListener('mousedown', function (e) { try { e.preventDefault(); } catch (e0) {} });
@@ -10382,7 +10618,7 @@
   function gkbShow() {
     if (!isChatTrans() || GKB.native) return false;
     gkbBuild();
-    GKB.on = true; GKB.layer = 'han';
+    GKB.on = true; GKB.layer = (GKB.layout === 'sym') ? 'sym' : 'han';
     GKB.openedAt = Date.now();
     gkbRender();
     GKB.el.hidden = false;
@@ -15549,7 +15785,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814'], js: ['assets/rk-life-v731.js?v=814'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814c'], js: ['assets/rk-life-v731.js?v=814c'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -15557,11 +15793,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=813', 'assets/rk-cctv-v812.css?v=813', 'assets/rk-cctv-v813.css?v=814'],
-      js: ['assets/boot/m73327.js?v=813', 'assets/boot/m85025.js?v=813', 'assets/boot/m85914.js?v=813', 'assets/boot/m85303.js?v=813',
-        'assets/rk-cctv-v783.js?v=813', 'assets/rk-cctv-more-v789.js?v=813', 'assets/rk-cctv-fix-v787.js?v=813', 'assets/rk-room-v773.js?v=814',
-        'assets/rk-cctv-v812.js?v=813', 'assets/rk-cctv-v813.js?v=814'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=813', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814c', 'assets/rk-cctv-v812.css?v=814c', 'assets/rk-cctv-v813.css?v=814c'],
+      js: ['assets/boot/m73327.js?v=814c', 'assets/boot/m85025.js?v=814c', 'assets/boot/m85914.js?v=814c', 'assets/boot/m85303.js?v=814c',
+        'assets/rk-cctv-v783.js?v=814c', 'assets/rk-cctv-more-v789.js?v=814c', 'assets/rk-cctv-fix-v787.js?v=814c', 'assets/rk-room-v773.js?v=814c',
+        'assets/rk-cctv-v812.js?v=814c', 'assets/rk-cctv-v813.js?v=814c'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814c', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -15844,6 +16080,8 @@
     var t = s.replace(/\s+/g, '');
     if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비|씨씨tv)/i.test(t)) return null;
     if (/(끄|꺼|닫|치워|숨겨|지워|멈춰|정지|그만)/.test(t)) return null;
+    /* v814c (steering) — “지도와 씨시티비 영상 보여줘” 처럼 지도+CCTV 함께 보기는 설치 위치 핀 지도가 아니라 2분할 멀티 몫 */
+    if (/(지도|경로)/.test(t) && /(보여|틀어|켜|열어|띄|같이|함께|영상|2분할)/.test(t) && !/(설치|지역|위치|어디|핀|분포|장소|구역)/.test(t)) return null;
     var loc = /(설치|지역|위치|어디|핀|구역|장소|분포)/.test(s) || (/(지도|맵)/.test(s) && !/(영상\s*지도|영상.*지도)/.test(s));
     if (!loc) return null;
     return { kind: 'cctvmap' };
@@ -16061,6 +16299,52 @@
     if (!from && !dest && !km) return null;
     return { kind: 'quote_est', ton: ton, load: load, km: km, specialPct: specialPct, from: from, dest: dest };
   }
+  /* v814c ③ — 현재 시각(Asia/Seoul) 기준 오늘의 휴일(일요일·법정공휴일) 30% · 야간(20:00~06:00) 30% 자동 안내 */
+  var KR_HOLIDAYS = {
+    '2026-01-01':'신정', '2026-02-16':'설날 연휴', '2026-02-17':'설날', '2026-02-18':'설날 연휴',
+    '2026-03-01':'삼일절', '2026-03-02':'대체공휴일', '2026-05-01':'노동절', '2026-05-05':'어린이날',
+    '2026-05-24':'부처님오신날', '2026-05-25':'대체공휴일', '2026-06-03':'지방선거일', '2026-06-06':'현충일',
+    '2026-07-17':'제헌절', '2026-08-15':'광복절', '2026-08-17':'대체공휴일', '2026-09-24':'추석 연휴',
+    '2026-09-25':'추석', '2026-09-26':'추석 연휴', '2026-10-03':'개천절', '2026-10-05':'대체공휴일',
+    '2026-10-09':'한글날', '2026-12-25':'성탄절'
+  };
+  function qPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function quoteSeoulNow() {
+    var now = Date.now();
+    try {
+      var f = window.__talkFakeNow;
+      if (typeof f === 'string' && f) { var t = Date.parse(f); if (isFinite(t)) now = t; }
+      else if (typeof f === 'number' && isFinite(f)) now = f;
+      else if (f && typeof f === 'object' && f.y != null) {
+        now = Date.UTC(Number(f.y), Number(f.m || 1) - 1, Number(f.d || 1), Number(f.h || 0) - 9, Number(f.min || 0));
+      }
+    } catch (e0) {}
+    var d = new Date(now + 9 * 3600 * 1000);
+    var h = d.getUTCHours();
+    try { if (typeof window.__talkFakeHour === 'number' && !window.__talkFakeNow) h = window.__talkFakeHour; } catch (e1) {}
+    var ds = d.getUTCFullYear() + '-' + qPad2(d.getUTCMonth() + 1) + '-' + qPad2(d.getUTCDate());
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: h, min: d.getUTCMinutes(), dow: d.getUTCDay(), ds: ds };
+  }
+  function quoteSurchargeLine(base, specialPct) {
+    var n = quoteSeoulNow();
+    if (!(base > 0)) return { text: '', night: false, holiday: false, pct: 0, totalPct: 0, amount: 0, info: n };
+    var isNight = (n.h >= 20 || n.h < 6);
+    var holName = KR_HOLIDAYS[n.ds] || '';
+    var isHoliday = (n.dow === 0) || !!holName;
+    if (!isNight && !isHoliday) return { text: '', night: false, holiday: false, pct: 0, totalPct: 0, amount: 0, info: n };
+    var parts = [], pct = 0;
+    if (isHoliday) { parts.push('휴일 30%'); pct += 30; }
+    if (isNight) { parts.push('야간 30%'); pct += 30; }
+    var sp = Number(specialPct || 0);
+    var totalPct = pct + sp;
+    var amount = Math.round(base * (1 + totalPct / 100));
+    var dayLabel = (n.dow === 0) ? '일요일' : (holName || (isNight ? '야간' : '휴일'));
+    if (n.dow === 0 && isNight) dayLabel = '일요일 야간';
+    var cond = parts.slice();
+    if (sp) cond.push('특장차 ' + sp + '%');
+    var tx = '오늘(' + dayLabel + ') ' + cond.join(' + ') + ((parts.length > 1 || sp) ? ' 합산 ' + totalPct + '%' : '') + ' 적용 시 약 ' + won(amount);
+    return { text: tx, night: isNight, holiday: isHoliday, pct: pct, totalPct: totalPct, amount: amount, info: n, dayLabel: dayLabel, specialPct: sp };
+  }
   function quoteEstimateReply(q, rt) {
     var seg = q.ton < 2.5 ? 0 : (q.ton <= 4 ? 1 : (q.ton <= 8 ? 2 : (q.ton <= 12 ? 3 : 4)));
     var head = '네! ' + q.ton + '톤 차량은 ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.';
@@ -16097,6 +16381,10 @@
         lines.push('· 적재물이 포함돼 총중량이 8~12톤이면 ' + fmt(3, '4구간(8~12톤)'));
       }
       if (seg >= 2) lines.push('대형차(4톤 이상)는 전방 견인 시 액슬샤프트(조인트) 탈착이 기본이에요.');
+      /* v814c ③ — 오늘(일요일/공휴일) 또는 야간이면 현재 시점 할증 반영 참고 금액을 함께 명확히 */
+      var qBaseNow = feeAmountFor(km, seg).amount + (seg >= 2 ? RK807I_BODY[seg] : 0);
+      var qCur = quoteSurchargeLine(qBaseNow, q.specialPct);
+      if (qCur && qCur.text) lines.push('· ' + qCur.text);
       lines.push('야간(20~06시)·휴일 각각 30%, 고속도로 본선 작업 10%, 악천후 30% 할증이 더해질 수 있어요. 최종 금액은 현장에서 기사님과 합의해요.');
     } else {
       lines.push('거리(km)만 알려주시면 금액을 바로 계산해 드려요. 예) 40km → 3구간 ' + won(feeAmountFor(40, 2).amount) + ' · 4구간 ' + won(feeAmountFor(40, 3).amount) + (q.specialPct ? ' (특장차 30% 할증 시 각각 ' + won(Math.round(feeAmountFor(40, 2).amount * 1.3)) + ' · ' + won(Math.round(feeAmountFor(40, 3).amount * 1.3)) + ')' : '') + '.');
@@ -17350,6 +17638,8 @@
     getPfFavs: function () { return pfFavs.slice(); }, favGridHtml: favGridHtml,
     matchBgFxCmd: matchBgFxCmd, applyBgFxCmd: applyBgFxCmd, bgFx: bgFx, bgFxRender: bgFxRender, bgFxSeason: bgFxSeason, bgFxIsXmas: bgFxIsXmas,
     matchMultiCmd: matchMultiCmd, applyMultiCmd: applyMultiCmd, openMulti: openMulti, multiReplyText: multiReplyText,
+    matchShowAllCtxCmd: matchShowAllCtxCmd, rangeSpeakText: rangeSpeakText, rangeHourKo: rangeHourKo,
+    quoteSurchargeLine: quoteSurchargeLine, quoteSeoulNow: quoteSeoulNow, icNormKey: icNormKey, IC_FIX: IC_FIX,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
     matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,

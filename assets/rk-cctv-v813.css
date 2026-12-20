@@ -455,3 +455,16 @@ body #cctv-room .rkc-rt.rk814-in-fs{
 }
 body #cctv-sheet #cctv-pane1 #cctv-room .rkc-rt.rk814-in-fs .rkc-rt-v,
 body #cctv-room .rkc-rt.rk814-in-fs .rkc-rt-v{ width:100% !important; height:100% !important; object-fit:contain !important; background:#000 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v814c (steering 153500) — 좁은 폰(≤380px)에서도 상단 왼쪽 «도로 CCTV» 글씨 유지
+   · 기존 @media(max-width:366px) 규칙이 .rk782-tt i{display:none} 으로 글씨를 숨겨 빨간 아이콘만 남던 문제 수정
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 380px){
+  body #cctv-sheet #cctv-hd782 .rk782-tt{ flex:0 0 auto !important; font-size:11px !important; letter-spacing:-.5px !important; gap:2px !important; }
+  body #cctv-sheet #cctv-hd782 .rk782-tt i{ display:inline !important; }
+  body #cctv-sheet #cctv-hd782 .rk782-tt .rk-ico{ display:inline-block !important; width:11px !important; height:11px !important; }
+  body #cctv-sheet #cctv-hd782 .rk782-tb{ font-size:9px !important; padding:0 2px !important; gap:1px !important; letter-spacing:-.5px !important; }
+  body #cctv-sheet #cctv-hd782 .rk782-tb .rk-ico{ display:none !important; }
+  body #cctv-sheet #cctv-hd782{ padding-left:5px !important; gap:2px !important; }
+}

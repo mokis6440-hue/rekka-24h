@@ -461,6 +461,62 @@
     window.addEventListener('resize', function () { try { alignControls(); } catch (e0) {} });
   } catch (eInit) {}
 
+  /* ══ v814c (steering 153500) — 메인 창 «지금은 어렵습니다»/폴백이면 바로 다음 정상 영상으로 자동 교체 ══ */
+  var autoCctv = { since: 0, lastAt: 0, failed: {}, attempts: 0 };
+  function cctvMainVideo() { return $('cctv-video'); }
+  function cctvFallbackEl() { return document.querySelector('.cctv-pane1-fallback'); }
+  function cctvMainHealthy(v) { try { return !!(v && !v.error && v.readyState >= 2 && (v.currentTime > 0.05 || !v.paused)); } catch (e) { return false; } }
+  function clearCctvFallback() {
+    try {
+      var fbs = document.querySelectorAll('.cctv-pane1-fallback');
+      for (var i = 0; i < fbs.length; i++) { if (fbs[i].parentNode) fbs[i].parentNode.removeChild(fbs[i]); }
+      var st = $('cctv-state'); if (st && !st.hidden) { try { if (window.rkCctvState) window.rkCctvState(''); } catch (e0) {} }
+      var bl = $('cctv-blank'); if (bl && !bl.hidden) bl.hidden = true;
+    } catch (e) {}
+  }
+  function cctvAutoTick() {
+    try {
+      var sh = $('cctv-sheet');
+      if (!sh || sh.hidden || !sheetOpen()) { autoCctv.since = 0; autoCctv.failed = {}; autoCctv.attempts = 0; return; }
+      var C = window.rkCctv || null; if (!C) return;
+      var v = cctvMainVideo(), fb = cctvFallbackEl();
+      var st = $('cctv-state');
+      var tx = (st && !st.hidden) ? String((($('cctv-state-tx') || {}).textContent || '')) : '';
+      var badTx = /어렵습니다|어려워요|응답하지\s*않|영상이\s*어렵|다시\s*연결|목록을\s*받지/.test(tx);
+      /* v814c — 폴백 카드·«어렵습니다» 표시가 있으면 영상 요소가 옛 프레임을 물고 있어도 실패로 본다 */
+      if (!fb && !badTx && cctvMainHealthy(v)) {
+        var st0 = $('cctv-state');
+        if (st0 && !st0.hidden && /다시 연결|영상 준비/.test((($('cctv-state-tx') || {}).textContent || ''))) { try { if (window.rkCctvState) window.rkCctvState(''); } catch (e1) {} }
+        autoCctv.since = 0; autoCctv.failed = {};
+        return;
+      }
+      var bad = !!fb || badTx;
+      if (!bad) { autoCctv.since = 0; return; }
+      if (!autoCctv.since) autoCctv.since = Date.now();
+      if (Date.now() - autoCctv.since < 1500) return;
+      if (Date.now() - autoCctv.lastAt < 2600) return;
+      var items = C.items || []; if (items.length < 2) return;
+      var cur = (C.sel && C.sel.name) ? C.sel.name : '';
+      if (cur) autoCctv.failed[cur] = 1;
+      var idx = -1, i;
+      for (i = 0; i < items.length; i++) {
+        var nm = items[i] && items[i].name; if (!nm || nm === cur || autoCctv.failed[nm]) continue;
+        idx = i; break;
+      }
+      if (idx < 0) {
+        autoCctv.failed = {}; if (cur) autoCctv.failed[cur] = 1;
+        for (i = 0; i < items.length; i++) { if (items[i] && items[i].name && items[i].name !== cur) { idx = i; break; } }
+      }
+      if (idx < 0) return;
+      autoCctv.since = Date.now(); autoCctv.lastAt = Date.now(); autoCctv.attempts++;
+      clearCctvFallback();
+      try { if (window.rkCctvState) window.rkCctvState(''); } catch (e2) {}
+      try { window.rkCctvPlay(idx); } catch (e3) {}
+      try { window.__rk814cCctvAuto = { at: Date.now(), from: cur, to: (items[idx] && items[idx].name) || '', idx: idx, attempts: autoCctv.attempts }; } catch (e4) {}
+    } catch (eAll) {}
+  }
+  try { setInterval(cctvAutoTick, 900); window.rk814cCctvAutoTick = cctvAutoTick; } catch (eAc) {}
+
   /* 검증용 핸들 */
   window.__rkCctv813api = {
     stats: function () { return { ticks: window.__rkCctv813ticks || 0, lastFilter: lastFilter, open: sheetOpen() }; },
@@ -470,6 +526,7 @@
     toolbar: function () { return window.__rk814tbState || null; },
     tileFs: function () { return window.__rkCctvTileFs || null; },
     geoFb: function () { return window.__rkCctvGeoFb || null; },
+    autoSwitch: function () { return window.__rk814cCctvAuto || null; },
     controls: function () {
       var map = mapEl(); if (!map) return null;
       var ctl = map.querySelector('.cctv-mapctl');

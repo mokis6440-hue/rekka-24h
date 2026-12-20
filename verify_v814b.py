@@ -27,8 +27,8 @@ SHOTS = '/workspace/shots/v814b'
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8889
 LIVE = os.environ.get('LIVE') == '1'
-LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814b&dev=4984&now=1'
-LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814b&dev=4984&now=1' % PORT
+LIVE_URL = 'https://rekka24h.kr/rekka-24h/talk.html?v=814c&dev=4984&now=1'
+LOCAL_URL = 'http://127.0.0.1:%d/talk.html?v=814c&dev=4984&now=1' % PORT
 
 SHOT1 = SHOTS + '/01_레키_반응팝아웃_vs_복귀_412x900.png'
 SHOT2 = SHOTS + '/02_AR사진판독_우측상단반투명자막_말풍선X_412x900.png'
@@ -126,13 +126,13 @@ def main():
           const camJs = (document.querySelector('script[src*="rk-talk-cam-v803.js"]') || {}).src || '';
           const camCss = (document.querySelector('link[href*="rk-talk-cam-v803.css"]') || {}).href || '';
           let sw = ''; try { sw = await (await fetch('sw.js?t=' + Date.now())).text(); } catch (e) {}
-          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814b'"),
-            core: sw.includes("'./talk.html?v=814b'") && sw.includes("'./assets/talk-mode.css?v=814b'") && sw.includes("'./assets/talk-mode.js?v=814b'")
-              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814b'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814b'"),
-            note: sw.indexOf('v814b — ') >= 0 }; }""")
-        check('v814b-0 버전 태그: talk.html·talk-mode.css/js?v=814b · rk-talk-cam-v803.css/js?v=814b · sw CACHE rekka-24h-v814b + CORE + 주석',
-              'talk-mode.js?v=814b' in v0['js'] and 'talk-mode.css?v=814b' in v0['css']
-              and 'rk-talk-cam-v803.js?v=814b' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814b' in v0['camCss']
+          return { js, css, camJs, camCss, cache: sw.includes("var CACHE = 'rekka-24h-v814c'"),
+            core: sw.includes("'./talk.html?v=814c'") && sw.includes("'./assets/talk-mode.css?v=814c'") && sw.includes("'./assets/talk-mode.js?v=814c'")
+              && sw.includes("'./assets/rk-talk-cam-v803.css?v=814c'") && sw.includes("'./assets/rk-talk-cam-v803.js?v=814c'"),
+            note: sw.indexOf('v814c — ') >= 0 }; }""")
+        check('v814b-0 버전 태그: talk.html·talk-mode.css/js?v=814c · rk-talk-cam-v803.css/js?v=814c · sw CACHE rekka-24h-v814c + CORE + 주석',
+              'talk-mode.js?v=814c' in v0['js'] and 'talk-mode.css?v=814c' in v0['css']
+              and 'rk-talk-cam-v803.js?v=814c' in v0['camJs'] and 'rk-talk-cam-v803.css?v=814c' in v0['camCss']
               and v0['cache'] and v0['core'] and v0['note'], v0)
 
         sl0 = pg.evaluate("""() => { const e = document.getElementById('rkIntroSlogan'); const g = window.__talkGreeting || {}; const gi = document.getElementById('rkIntro');
