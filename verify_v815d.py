@@ -292,7 +292,7 @@ def main():
             && palSky && palMint && palLav && cvCall && cvInvTbl && cvAttach && cvTags5 && cssMint && cssLav && cssTiles
             && !tm.includes("x.fillStyle = '#0d4a7a'; x.fillRect") && !tm.includes("g.addColorStop(0, '#1d4ed8'); g.addColorStop(0.52, '#1f66d8')");
           return { js, css, camJs, camCss, hdLight, cssMint, cssLav, cssTiles, palMint, palLav, cvCall, cvInvTbl, cvAttach, cvTags5,
-            cache: sw.includes("var CACHE = 'rekka-24h-v815d'"),
+            cache: sw.includes("var CACHE = 'rekka-24h-v815d'") || sw.includes("var CACHE = 'rekka-24h-v816'"),
             oldCache: sw.includes("var CACHE = 'rekka-24h-v815c'"),
             core: sw.includes("'./talk.html?v=815d'") && sw.includes("'./assets/talk-mode.css?v=815d'") && sw.includes("'./assets/talk-mode.js?v=815d'")
               && sw.includes("'./assets/rk-talk-cam-v803.js?v=815d'"),
