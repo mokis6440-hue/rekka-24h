@@ -5263,3 +5263,178 @@ html:not(.rk-intro-pm) .rk-intro-pm{display:none}
 .rk-loc-copy{display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 10px;border-radius:11px;border:1px solid rgba(14,116,144,.4);background:rgba(255,255,255,.85);color:#0c4a6e;font-size:12.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rk-loc-copy.is-done{border-color:#22c55e;color:#15803d;background:rgba(34,197,94,.14)}
 .rk-loc-guide{margin:0;font-size:11px;font-weight:700;line-height:1.45;color:#0369a1;word-break:keep-all}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v814f — 2026-12-20
+     ① 사진 판독 카드 슬림화 (중복 «사진 라벨» 흰 박스 숨김 · 어두운 유리 띠 4버튼 2×2)
+     ② kb-open 미니 썸네일 바 + 말풍선 1줄 바로가기 카드 (2안)
+     ③ AR 분석 박스 — 맑은 반투명 유리(rgba(15,23,42,.38)) + 자동 높이 + 어절 단위 줄바꿈
+     ④ 지도·내비 «내 위치» 핀 통일 — 투명 배경 파란 레키 + 하늘빛 원형 레이더 링 (transform+opacity · blur 0)
+     ⑤ 상단 #rkTabBar 연한 하늘빛 + 아래 흰 여백 제거 · 멀티 타일(불러오는 중 · 숏폼/노래방 미리보기 · cover)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 중복 흰 «사진 라벨» 박스 숨김 (핸들러·기능은 유지) · 어두운 유리 띠 4버튼 2×2 ── */
+.tr-bub-photo .tr-cam-labelcard[hidden], .tr-cam-labelcard[hidden]{ display:none !important; }
+.tr-bub-photo .tr-photo-note .tr-photo-note-acts{ display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.tr-bub-photo .tr-photo-note .tr-pn-btn{ height:30px; padding:0 6px; font-size:11px; gap:3px; letter-spacing:-.35px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-bub-photo .tr-photo-note .tr-pn-save{ border-color:rgba(56,189,248,.6); background:rgba(2,132,199,.72); }
+.tr-bub-photo .tr-photo-note .tr-pn-share{ border-color:rgba(186,230,253,.55); background:rgba(15,23,42,.62); }
+
+/* ── ② kb-open 미니 썸네일 바 — 밝은 하늘빛 반투명 유리 + 시각적 썸네일 + 배지 + 복귀 › ── */
+.tr-root.kb-open.kb-film .tr-app{ background:#e0f2fe !important; border-bottom:1px solid rgba(56,189,248,.34); height:70px !important; min-height:70px !important; max-height:70px !important; flex:0 0 70px !important; }
+.tr-root.kb-open.kb-film .tr-filmbar{
+  position:relative; z-index:5; height:44px !important;
+  background:linear-gradient(180deg, #f0f9ff 0%, #c7e8fd 100%) !important; box-shadow:0 2px 8px rgba(2,132,199,.14);
+  color:#0b3a5c !important; border-bottom:1px solid rgba(56,189,248,.35); gap:7px; padding:0 8px 0 7px;
+}
+.tr-root.kb-open.kb-film .tr-film-tx b{ color:#0b2d4d !important; font-size:12.5px; }
+.tr-root.kb-open.kb-film .tr-film-tx i{ color:#0369a1 !important; }
+.tr-root.kb-open.kb-film .tr-film-btn{ background:rgba(255,255,255,.72) !important; border-color:rgba(56,189,248,.55) !important; color:#0b3a5c !important; }
+.tr-root.kb-open.kb-film .tr-film-btn[hidden]{ display:none !important; }
+.tr-root.kb-open.kb-film .tr-film-thumb{
+  width:62px; height:34px; border-radius:9px; overflow:hidden;
+  background:linear-gradient(160deg,#e0f2fe,#7dd3fc); border:1px solid rgba(56,189,248,.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 1px 4px rgba(2,132,199,.18);
+}
+.tr-root.kb-open.kb-film .tr-film-ico{ width:18px; height:18px; color:#0369a1; }
+.tr-film-badge{
+  position:absolute; right:2px; bottom:2px; z-index:3; padding:0 4px; height:13px; line-height:13px; border-radius:5px;
+  background:rgba(3,75,120,.88); color:#f0f9ff; font-size:7.5px; font-weight:900; font-style:normal; letter-spacing:-.2px; white-space:nowrap;
+}
+.tr-film-thumb[data-kind="docset"]{ background:linear-gradient(160deg,#ffffff 0%,#dbeafe 100%); }
+.tr-film-thumb[data-kind="docset"]::before{ content:""; position:absolute; inset:5px 7px; border-radius:3px; background:
+  linear-gradient(#0ea5e9,#0ea5e9) 0 0/68% 2px no-repeat,
+  linear-gradient(#93c5fd,#93c5fd) 0 6px/100% 2px no-repeat,
+  linear-gradient(#93c5fd,#93c5fd) 0 11px/92% 2px no-repeat,
+  linear-gradient(#93c5fd,#93c5fd) 0 16px/78% 2px no-repeat; }
+.tr-film-thumb[data-kind="docset"] .tr-film-ico{ display:none; }
+.tr-film-thumb[data-kind="route"]{ background:linear-gradient(135deg,#dbeafe 0%,#bbf7d0 52%,#e0f2fe 100%); }
+.tr-film-thumb[data-kind="route"]::before{ content:""; position:absolute; inset:0; background:
+  linear-gradient(90deg, transparent 46%, rgba(37,99,235,.75) 46%, rgba(37,99,235,.75) 52%, transparent 52%),
+  linear-gradient(0deg, transparent 56%, rgba(34,197,94,.78) 56%, rgba(34,197,94,.78) 66%, transparent 66%); opacity:.85; }
+.tr-film-thumb[data-kind="route"] .tr-film-ico{ display:none; }
+.tr-film-thumb[data-kind="cctv"]{ background:linear-gradient(135deg,#0b1220,#14385c); }
+.tr-film-thumb[data-kind="cctv"]::before{ content:""; position:absolute; left:50%; top:50%; width:20px; height:12px; margin:-6px 0 0 -10px; border-radius:3px; background:rgba(125,211,252,.88); box-shadow:0 0 6px rgba(56,189,248,.7); }
+.tr-film-thumb[data-kind="cctv"] .tr-film-ico{ display:none; }
+.tr-film-thumb[data-kind="multi"]{ background:#0b3a5c; }
+.tr-film-thumb[data-kind="multi"]::before{ content:""; position:absolute; inset:5px; border-radius:2px; background:
+  linear-gradient(#7dd3fc,#7dd3fc) 0 0/46% 46% no-repeat,
+  linear-gradient(#38bdf8,#38bdf8) 100% 0/46% 46% no-repeat,
+  linear-gradient(#38bdf8,#38bdf8) 0 100%/46% 46% no-repeat,
+  linear-gradient(#7dd3fc,#7dd3fc) 100% 100%/46% 46% no-repeat; }
+.tr-film-thumb[data-kind="multi"] .tr-film-ico{ display:none; }
+.tr-film-thumb[data-kind="naver"]{ background:linear-gradient(135deg,#ecfdf5,#a7f3d0); }
+.tr-film-thumb[data-kind="naver"] .tr-film-ico{ display:none; }
+.tr-film-go{
+  flex:0 0 auto; height:24px; padding:0 8px; border-radius:999px; display:inline-flex; align-items:center;
+  font-size:10px; font-weight:900; color:#0369a1; background:rgba(255,255,255,.72); border:1px solid rgba(56,189,248,.55);
+  white-space:nowrap; letter-spacing:-.2px;
+}
+
+/* ── ② 말풍선 1줄 바로가기 카드 ── */
+.rk-sc-card{
+  display:flex; align-items:center; gap:5px; width:100%; max-width:100%; margin-top:7px; padding:0 9px; height:32px;
+  border-radius:11px; border:1px solid rgba(56,189,248,.6);
+  background:linear-gradient(135deg, rgba(224,242,254,.96) 0%, rgba(186,230,253,.9) 100%);
+  color:#075985; font-family:inherit; font-size:11.5px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; text-align:left;
+  box-shadow:0 2px 8px rgba(14,165,233,.16);
+}
+.rk-sc-card:active{ transform:scale(.985); background:rgba(125,211,252,.4); }
+.rk-sc-ico{ flex:0 0 auto; font-size:13px; line-height:1; }
+.rk-sc-t{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.rk-sc-go{ flex:0 0 auto; font-size:15px; font-weight:900; color:#0284c7; line-height:1; }
+
+/* ── ③ AR 분석 박스 — 맑고 가벼운 반투명 유리 + 자동 높이 + 어절(공백) 단위 줄바꿈 ── */
+.tr-par-cap{
+  background:rgba(15,23,42,.38) !important; border:1px solid rgba(255,255,255,.26) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  max-height:none !important; overflow:visible !important;
+}
+.tr-par-line{ word-break:keep-all !important; overflow-wrap:break-word !important; text-shadow:0 1px 2px rgba(0,0,0,.42) !important; }
+.tr-par-cap-hd b{ text-shadow:0 1px 2px rgba(0,0,0,.4); }
+
+/* ── ④ 지도·내비 «내 위치» 핀 통일 (공개 라이브 전국관제 rk-pub-v780 은 그대로 유지) ── */
+@keyframes rkHereRing{ 0%{ transform:scale(.62); opacity:.78; } 70%{ opacity:.16; } 100%{ transform:scale(2.05); opacity:0; } }
+.tr-map-here.tr-map-pin{
+  left:50%; top:50%; width:42px; height:42px; margin:-21px 0 0 -21px; border-radius:0;
+  background:transparent !important; border:0 !important; box-shadow:none !important; padding:0; overflow:visible;
+}
+.tr-map-here.tr-map-pin img{
+  width:100%; height:100%; object-fit:contain; border-radius:0; background:transparent;
+  filter:drop-shadow(0 3px 5px rgba(2,10,30,.45)) drop-shadow(0 0 4px rgba(56,189,248,.3));
+}
+.tr-map-here.tr-map-pin::before, .tr-map-here.tr-map-pin::after{
+  content:"" !important; display:block !important; position:absolute; left:50%; top:50%; bottom:auto; width:40px; height:40px; margin:-20px 0 0 -20px;
+  border-radius:50%; border:2px solid rgba(56,189,248,.82); background:transparent; box-shadow:0 0 8px rgba(56,189,248,.55);
+  pointer-events:none; animation:rkHereRing 2.4s ease-out infinite;
+}
+.tr-map-here.tr-map-pin::after{ animation-delay:1.2s; }
+.gn-map-pin{
+  left:50%; top:47%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:0;
+  background:transparent !important; border:0 !important; box-shadow:none !important; overflow:visible;
+}
+.gn-map-pin img{
+  width:100%; height:100%; object-fit:contain; border-radius:0; background:transparent;
+  filter:drop-shadow(0 3px 5px rgba(2,10,30,.45)) drop-shadow(0 0 4px rgba(56,189,248,.3));
+}
+.gn-map-pin::before, .gn-map-pin::after{
+  content:""; position:absolute; left:50%; top:50%; bottom:auto; width:42px; height:42px; margin:-21px 0 0 -21px;
+  border-radius:50%; border:2px solid rgba(56,189,248,.85); background:transparent; box-shadow:0 0 8px rgba(56,189,248,.55);
+  animation:rkHereRing 2.4s ease-out infinite; pointer-events:none;
+}
+.gn-map-pin::after{ animation-delay:1.2s; }
+.gn-map-tag{ top:47%; transform:translate(-50%,-215%); }
+.tr-mm-map .tr-mm-pin{
+  width:38px; height:38px; border-radius:0; padding:0; background:transparent !important; border:0 !important; box-shadow:none !important; overflow:visible;
+}
+.tr-mm-map .tr-mm-pin img{
+  width:100%; height:100%; object-fit:contain; border-radius:0; background:transparent;
+  filter:drop-shadow(0 2px 4px rgba(2,10,30,.4)) drop-shadow(0 0 3px rgba(56,189,248,.3));
+}
+.tr-mm-map .tr-mm-pin::before, .tr-mm-map .tr-mm-pin::after{
+  content:""; position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px;
+  border-radius:50%; border:2px solid rgba(56,189,248,.85); background:transparent; box-shadow:0 0 7px rgba(56,189,248,.55);
+  animation:rkHereRing 2.4s ease-out infinite; pointer-events:none;
+}
+.tr-mm-map .tr-mm-pin::after{ animation-delay:1.2s; }
+@media (prefers-reduced-motion: reduce){
+  .tr-map-here.tr-map-pin::before, .tr-map-here.tr-map-pin::after,
+  .gn-map-pin::before, .gn-map-pin::after,
+  .tr-mm-map .tr-mm-pin::before, .tr-mm-map .tr-mm-pin::after{ animation:none; opacity:.45; }
+}
+
+/* ── ⑤ 상단 #rkTabBar — 은은하고 밝은 연한 하늘빛 반투명 유리 + 아래 흰 여백 제거 ── */
+.rk-tabbar{ background:rgba(224,242,254,.58) !important; border-bottom:1px solid rgba(56,189,248,.30) !important; margin:0 !important; }
+.rk-tabbar .rk-tab{ background:rgba(255,255,255,.58); border-color:rgba(56,189,248,.42); color:#0b3a5c; }
+.rk-tabbar .rk-tab.is-active{ background:rgba(56,189,248,.30); border-color:#38bdf8; color:#043b5c; box-shadow:0 0 0 1px rgba(56,189,248,.35), 0 1px 4px rgba(14,165,233,.18); }
+.rk-tabbar .rk-tab-n{ opacity:.92; }
+.rk-tabbar .rk-tab-x{ background:rgba(255,255,255,.72); color:#0b3a5c; border:1px solid rgba(56,189,248,.35); }
+.rk-tabbar .rk-tab-dot{ box-shadow:0 0 4px rgba(34,197,94,.9), 0 0 0 1px rgba(255,255,255,.7); }
+.rk-tabbar .rk-tab.is-active .rk-tab-dot{ box-shadow:0 0 5px rgba(56,189,248,.95), 0 0 0 1px rgba(255,255,255,.7); }
+/* 스위처 바가 떠 있을 때 숨김 3칸 알약 자리(흰 여백 약 33px) 제거 → 바로 아래 뷰 헤더가 붙는다 */
+.tr-root:has(#rkTabBar:not([hidden])) .tr-pilltabs[hidden]{ display:none !important; height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important; border:0 !important; }
+
+/* ── ⑤ 멀티 모니터 타일 — 불러오는 중 스피너 · 숏폼/노래방 미리보기 · 영상 cover ── */
+.tr-mm-body video.tr-mm-vid, .tr-mm-body img.tr-mm-vid{ object-fit:cover !important; width:100% !important; height:100% !important; }
+.tr-mm-body .tr-mm-cctv-load{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
+.tr-mm-body .tr-mm-cctv-load .tr-mm-loadtx{ font-size:10px; font-weight:900; color:#e0f2fe; }
+.tr-mm-spin{ width:16px; height:16px; border-radius:50%; border:2px solid rgba(125,211,252,.35); border-top-color:#7dd3fc; animation:trMmSpin .8s linear infinite; display:inline-block; }
+@keyframes trMmSpin{ to{ transform:rotate(360deg); } }
+.tr-mm-feed{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); gap:2px; padding:2px; box-sizing:border-box; background:#06182e; }
+.tr-mm-feed-i{ position:relative; margin:0; border-radius:6px; overflow:hidden; background:#0b1f38; }
+.tr-mm-feed-i img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.tr-mm-feed-i figcaption{ position:absolute; left:0; right:0; bottom:0; padding:3px 3px 4px; font-size:7.5px; font-weight:900; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.85); background:linear-gradient(transparent, rgba(2,10,24,.72)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-mm-feed-badge{ position:absolute; left:5px; top:5px; padding:2px 6px; border-radius:999px; background:rgba(2,132,199,.88); color:#fff; font-size:8px; font-weight:900; letter-spacing:-.2px; box-shadow:0 2px 6px rgba(2,10,24,.35); }
+.tr-mm-kar{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:3px; padding:5px 6px; box-sizing:border-box; overflow:hidden; background:linear-gradient(160deg,#f0f9ff 0%,#dbeafe 55%,#ede9fe 100%); color:#0b2d4d; }
+.tr-mm-kar-hd{ display:flex; align-items:center; gap:4px; font-size:9px; font-weight:900; }
+.tr-mm-kar-hd i{ font-style:normal; font-size:11px; }
+.tr-mm-kar-hd b{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tr-mm-kar-on{ flex:0 0 auto; font-size:7px; font-weight:900; color:#fff; background:#7c3aed; padding:1px 5px; border-radius:999px; }
+.tr-mm-kar-srch{ display:flex; align-items:center; gap:4px; height:18px; padding:0 7px; border-radius:999px; background:rgba(255,255,255,.88); border:1px solid rgba(56,189,248,.55); font-size:8px; font-weight:800; color:#3b6f96; }
+.tr-mm-kar-srch em{ font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-mm-kar-chips{ display:flex; gap:3px; }
+.tr-mm-kar-chips b{ flex:1 1 0; text-align:center; padding:1px 0; border-radius:999px; background:rgba(255,255,255,.84); border:1px solid rgba(167,139,250,.55); color:#5b21b6; font-size:7.5px; font-weight:900; }
+.tr-mm-kar-line{ display:flex; align-items:center; gap:4px; font-size:7.5px; font-weight:800; color:#0369a1; }
+.tr-mm-kar-line span{ font-size:10px; }
+.tr-mm-kar-line i{ font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

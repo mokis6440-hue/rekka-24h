@@ -66,14 +66,35 @@
       try { if (typeof window.__talkSyncHistory === 'function') window.__talkSyncHistory(); } catch (e0) {}
     }, 24);
   }
+  /* v814f — 지도 전체확대(.full) 오버레이: 우상단 [✕ 닫기] 버튼을 항상 보장(누르면 즉시 원래 4+1 복귀) */
+  function syncMapFullBtn() {
+    var map = mapEl(); if (!map) return;
+    var full = map.classList.contains('full');
+    var b = $('rk814-mapx');
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'rk814-mapx'; b.type = 'button'; b.className = 'rk814-mapx'; b.hidden = true;
+      b.setAttribute('aria-label', '지도 전체화면 닫기 — 4+1 CCTV 화면으로 돌아갑니다');
+      b.innerHTML = '<span aria-hidden="true">✕</span> 닫기';
+      b.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        try { window.rkCmapFull(false); } catch (e1) {}
+        try { if (typeof window.__talkSyncHistory === 'function') window.__talkSyncHistory(); } catch (e2) {}
+      });
+      try { map.appendChild(b); } catch (e3) {}
+    }
+    b.hidden = !full;
+    try { window.__rkCmapFullState = { full: full, btn: !!b, btnHidden: !!b.hidden, at: Date.now() }; } catch (e4) {}
+  }
   function watchMapFull() {
     var map = mapEl(); if (!map) return;
     if (obsMap && obsMap.__el === map) return;
     try { if (obsMap) obsMap.disconnect(); } catch (eD) {}
-    obsMap = new MutationObserver(function () { notifyHist(); });
+    obsMap = new MutationObserver(function () { notifyHist(); try { syncMapFullBtn(); } catch (eB0) {} });
     obsMap.__el = map;
     obsMap.observe(map, { attributes: true, attributeFilter: ['class'] });
     notifyHist();
+    try { syncMapFullBtn(); } catch (eB1) {}
   }
 
   /* ── ③ 핀 클러스터(줌아웃 묶음 · 확대 펼침) ─────────────────────────────── */

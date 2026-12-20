@@ -810,28 +810,36 @@
     if (!camPartsAllowed(res)) sumClean = sumClean.replace(/📚\s*부품\s*도감:[^\n]*/g, '').replace(/\s+/g, ' ').trim();
     var resS = {}; for (var k in res) { try { resS[k] = res[k]; } catch (e0) {} } resS.summary = sumClean;
     res = resS;
-    var l1 = '', l2 = '';
+    var l1 = '', l2 = '', l1f = '', l2f = '';
     if (cat === 'document' || res.docTitle || res.docAmount) {
       l1 = [res.docTitle && one(res.docTitle, 28), res.docAmount && one(res.docAmount, 20)].filter(Boolean).join(' · ') || '문서';
-      l2 = one(res.summary || '', 50);
+      l2 = one(res.summary || '', 50); l2f = one(res.summary || '', 420);
     } else if (cat === 'building' || res.signText || res.businessName) {
       l1 = [res.businessName, res.businessKind].filter(Boolean).join(' · ') || one(res.signText || '', 30) || '간판·건물';
       l2 = [res.phone ? '☎ ' + one(res.phone, 20) : '', one(res.summary || '', 40)].filter(Boolean).join(' · ');
+      l2f = [res.phone ? '☎ ' + one(res.phone, 30) : '', one(res.summary || '', 420)].filter(Boolean).join(' · ');
     } else if (cat === 'card' || res.cardName || res.cardCompany) {
       l1 = [res.cardName, res.cardCompany].filter(Boolean).join(' · ') || '명함';
       l2 = [res.cardPhone || res.phone || '', one(res.cardTitle || '', 20)].filter(Boolean).join(' · ');
+      l2f = l2;
     } else if (cat === 'vehicle' || Number(res.tier) > 0 || res.carType || res.plateNumber || res.towedVehicle || res.workType) {
       l1 = [res.carType || one(res.towedVehicle || '', 22), res.plateNumber].filter(Boolean).join(' · ') || '현장 차량';
       l2 = [res.workType, one(res.summary || res.workDetail || '', 42)].filter(Boolean).join(' · ');
+      l2f = [res.workType, one(res.summary || res.workDetail || '', 420)].filter(Boolean).join(' · ');
     } else {
       l1 = [res.name || res.kind, (res.name && res.kind) ? res.kind : ''].filter(Boolean).join(' · ') || '사진 판독 결과';
-      l2 = one(res.summary || res.notes || '', 50);
+      l2 = one(res.summary || res.notes || '', 50); l2f = one(res.summary || res.notes || '', 420);
     }
+    l1f = one(l1, 58); if (!l2f) l2f = l2;
     l1 = one(l1, 58); l2 = one(l2, 66);
     var lines = [];
     if (l1) lines.push(l1);
     if (l2 && l2 !== l1) lines.push(l2);
-    return { text: lines.join('\n'), med: med };
+    var flines = [];
+    if (l1f) flines.push(l1f);
+    if (l2f && l2f !== l1f) flines.push(l2f);
+    /* v814f — fullText: AR 분석 박스·Canvas 저장용 전체 문장(라벨용 42/66자 잘림 없음) */
+    return { text: lines.join('\n'), med: med, fullText: flines.join('\n'), fullLines: flines };
   }
   function camLabelWrap(ctx, text, maxW) {
     var out = [];
@@ -1048,6 +1056,8 @@
     }
     var card = document.createElement('div');
     card.className = 'tr-cam-labelcard'; card.setAttribute('data-cam-label', '1'); card.setAttribute('data-mode', 'label');
+    /* v814f ① — 중복 흰 «사진 라벨» 박스는 숨김(요약·저장·공유는 사진 아래 어두운 유리 띠 4버튼으로 통합) · 핸들러·기능은 그대로 유지 */
+    card.hidden = true; card.setAttribute('aria-hidden', 'true');
     card.innerHTML = '<div class="tr-cam-labelhd"><b>사진 라벨</b><span>' + CAM_LABEL_FOOT + '</span></div>'
       + '<div class="tr-cam-labeltog" role="group" aria-label="라벨 포함 또는 원본">'
       + '<button type="button" data-cam-labelmode="label" class="on" aria-pressed="true">라벨 포함(기본)</button>'
@@ -1067,7 +1077,7 @@
       if (t2.closest('[data-cam-labelsave]')) { e.preventDefault(); camLabelSave(); return; }
       if (t2.closest('[data-cam-labelshare]')) { e.preventDefault(); camLabelShare(); return; }
     });
-    try { window.__talkCamLabelCard = { med: S.labelMed, auto: auto.text, mode: S.labelMode, text: S.labelText, where: 'photo' }; } catch (e2) {}
+    try { window.__talkCamLabelCard = { med: S.labelMed, auto: auto.text, mode: S.labelMode, text: S.labelText, where: 'photo', hidden: true }; } catch (e2) {}
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e3) {}
     return true;
   }
@@ -1098,10 +1108,12 @@
     note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 판독 요약</b><span>' + escPn(sum) + '</span></div>'
       + '<div class="tr-photo-note-acts">'
       + '<button type="button" class="tr-pn-btn tr-pn-again" data-photo-reshoot="1" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
-      + '<button type="button" class="tr-pn-btn tr-pn-big" data-photo-big="1" aria-label="원본 크게 보기">⤢ 원본</button>'
+      + '<button type="button" class="tr-pn-btn tr-pn-big" data-photo-big="1" aria-label="원본 크게 보기">↗ 원본</button>'
+      + '<button type="button" class="tr-pn-btn tr-pn-save" data-photo-save="1" aria-label="라벨 포함 사진 저장">💾 저장</button>'
+      + '<button type="button" class="tr-pn-btn tr-pn-share" data-photo-share="1" aria-label="사진 공유">↗ 공유</button>'
       + '</div>';
     media.appendChild(note);
-    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med }; } catch (e2) {}
+    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med, btns: 4 }; } catch (e2) {}
     try { if (t && typeof t.setPhotoAnswer === 'function') t.setPhotoAnswer(true, { overlay: true }); else if (window.__talk && window.__talk.setPhotoAnswer) window.__talk.setPhotoAnswer(true, { overlay: true }); } catch (e3) {}
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e4) {}
     return true;

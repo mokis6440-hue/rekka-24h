@@ -494,3 +494,105 @@ body #cctv-room .rkc-rt.rk814-in-fs .rkc-rt-v{ width:100% !important; height:100
   .cctv-bnav#cctv-bnav .cnvb.home .cnvb-ic img{ width:36px !important; height:36px !important; }
   .cctv-bnav#cctv-bnav .cnvb-lb{ font-size:8.5px !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v814f ③④ — 4+1 CCTV  규격 마감
+     · [● 녹화 · 📷 캡처 · ＋화면 추가 · ↻ 새로고침] 납작·연한 하늘빛 유리 도구 바(34px)
+     · 위아래 흰 여백 제거 → 4타일을 도구 바 바로 아래로 밀착
+     · 4채널 타일 aspect-ratio 16/9 (방면 라벨·번호 잘림 0) · 메인 CCTV 영상 object-fit:cover
+     · CCTV 지도 «내 위치» 핀 = 투명 배경 파란 레키 + 하늘빛 원형 레이더 파장(transform+opacity · blur 0)
+   ══════════════════════════════════════════════════════════════════════════ */
+body #cctv-sheet #rk814-cctvtools{
+  display:flex !important; align-items:center !important; gap:4px !important;
+  margin:0 4px 1px !important; padding:2px !important;
+  height:34px !important; min-height:0 !important; box-sizing:border-box !important;
+  border-radius:11px !important;
+  background:rgba(224,242,254,.55) !important;
+  border:1px solid rgba(56,189,248,.28) !important;
+  box-shadow:0 1px 4px rgba(2,132,199,.10), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+body #cctv-sheet #rk814-cctvtools .rk814-tbtn{
+  height:28px !important; padding:0 3px !important; border-radius:8px !important;
+  background:rgba(255,255,255,.78) !important; border:1px solid rgba(56,189,248,.38) !important;
+  color:#0b3f6e !important; font-size:10.4px !important; gap:3px !important;
+}
+body #cctv-sheet #rk814-cctvtools .rk814-tbtn.rec{ background:rgba(240,253,244,.92) !important; border-color:rgba(74,222,128,.55) !important; color:#15803d !important; }
+body #cctv-sheet #rk814-cctvtools .rk814-tbtn.rec.on{ background:#fee2e2 !important; color:#991b1b !important; border-color:#ef4444 !important; }
+/* 순서: 메인 영상 → 고무줄 손잡이(납작) → 도구 바 → 4타일 바로 밀착 */
+body #cctv-sheet #cctv-player.room #rk814-cctvtools{ order:1 !important; }
+body #cctv-sheet #cctv-player.room #cctv-grip{ order:0 !important; height:12px !important; min-height:0 !important; margin:0 !important; padding:0 !important; }
+body #cctv-sheet #cctv-player.room #cctv-room{ order:2 !important; margin-top:0 !important; }
+body #cctv-sheet #cctv-player.room #cctv-room-bar{ order:3 !important; margin-top:4px !important; }
+/* 메인 CCTV 영상 — 좌우 까만 기둥(필러박스) 제거, 모니터 좌우 꽉 채움 */
+body #cctv-sheet .cctv-stage .cctv-video,
+body #cctv-sheet #cctv-video,
+body #cctv-sheet #cctv-video2{
+  object-fit:cover !important; width:100% !important; height:100% !important;
+}
+body #cctv-sheet .cctv-stage .cctv-poster,
+body #cctv-sheet .cctv-stage .cctv-poster img{ object-fit:cover !important; width:100% !important; height:100% !important; }
+/* 4채널 모니터 타일 4칸 — 납작하게 눌리지 않게 16:9 비율(하단 방면 라벨·번호 1~4 잘림 0) */
+body #cctv-sheet #cctv-pane1 #cctv-room:not([data-wall="6"]),
+body #cctv-sheet #cctv-player.room #cctv-room:not([data-wall="6"]){
+  height:auto !important; max-height:none !important; overflow:visible !important;
+  grid-template-rows:auto auto !important;
+}
+body #cctv-sheet #cctv-pane1 #cctv-room:not([data-wall="6"]) .rkc-rt,
+body #cctv-sheet #cctv-player.room #cctv-room:not([data-wall="6"]) .rkc-rt{
+  aspect-ratio:16 / 9 !important; width:100% !important; height:auto !important; min-height:0 !important;
+}
+body #cctv-sheet #cctv-pane1 #cctv-room[data-wall="6"]{ height:clamp(168px,23vh,270px) !important; }
+/* CCTV 지도 «내 위치» 핀 — 투명 배경 파란 레키 + 하늘빛 원형 레이더 불빛 파장(순수 transform+opacity · blur 0) */
+.cctv-hererk i{
+  background:transparent !important;
+  border:2px solid rgba(56,189,248,.85) !important;
+  box-shadow:0 0 7px rgba(56,189,248,.55) !important;
+}
+.cctv-hererk img{ filter:drop-shadow(0 3px 5px rgba(2,20,36,.42)) drop-shadow(0 0 4px rgba(56,189,248,.3)) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v814f 추가 (steering 173637 · 173222 · 138841) — 4+1 CCTV 지도 전체확대 오버레이 · 클러스터 1줄 · 숏폼/노래방/유튜브 타일
+     · 지도 톡 → position:fixed; inset:0; z-index:9990; width:100vw; height:100dvh (메인 영상 반쯤 덮침·흰 구멍 0)
+     · 우상단 [✕ 닫기] + 폰 뒤로가기(popstate 'mf') 1번 = 원래 4+1 복귀
+     · 클러스터 배지 "2곳" / "4곳" 1줄 nowrap 가운데 정렬
+   ══════════════════════════════════════════════════════════════════════════ */
+body #cctv-sheet #cctv-map.full,
+body #cctv-sheet #cctv-pane1 #cctv-map.full,
+body #cctv-sheet #cctv-mapbox #cctv-map.full,
+#cctv-map.full{
+  position:fixed !important; inset:0 !important; z-index:9990 !important;
+  width:100vw !important; height:100dvh !important; max-height:none !important; min-height:0 !important;
+  border-radius:0 !important; border:0 !important; margin:0 !important; overflow:hidden !important;
+  padding-top:env(safe-area-inset-top, 0px) !important; padding-bottom:env(safe-area-inset-bottom, 0px) !important;
+  box-sizing:border-box !important;
+}
+/* 전체확대 중에는 시트 카드·스크롤·다른 요소가 지도 위로 올라오지 못하게 */
+body.cctv-map-full #cctv-sheet .rg-card{ overflow:visible !important; }
+body.cctv-map-full.rk-cctv-nav-on #cctv-sheet,
+body.cctv-map-full #cctv-sheet{ overflow:visible !important; }
+body #cctv-map.full > .rk814-mapx{
+  position:absolute; right:calc(10px + env(safe-area-inset-right, 0px)); top:calc(10px + env(safe-area-inset-top, 0px));
+  z-index:100060; display:inline-flex; align-items:center; gap:3px;
+  height:34px; padding:0 11px; border-radius:999px;
+  border:1px solid rgba(255,255,255,.85); background:rgba(15,23,42,.72); color:#f8fcff;
+  font-family:inherit; font-size:11.5px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  box-shadow:0 4px 14px rgba(2,10,24,.35); cursor:pointer; -webkit-tap-highlight-color:transparent;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+body #cctv-map.full > .rk814-mapx[hidden]{ display:none !important; }
+body #cctv-map.full > .rk814-mapx:active{ transform:scale(.96); }
+/* 클러스터 배지 — "2곳" / "4곳" 한 줄 nowrap 가운데 정렬 */
+body #cctv-sheet .cctv-cluster{
+  width:auto !important; min-width:44px !important; height:40px !important; padding:0 8px !important;
+  display:inline-flex !important; flex-direction:row !important; align-items:center !important; justify-content:center !important; gap:1px !important;
+  white-space:nowrap !important; border-radius:999px !important;
+}
+body #cctv-sheet .cctv-cluster b,
+body #cctv-sheet .cctv-cluster i{ white-space:nowrap !important; line-height:1 !important; }
+body #cctv-sheet .cctv-cluster b{ font-size:13px !important; }
+body #cctv-sheet .cctv-cluster i{ font-size:9.5px !important; font-weight:800 !important; }
+/* 멀티 모니터 타일 안 영상·CCTV·썸네일 cover(좌우 까만 기둥 0) */
+body #mmGrid .tr-mm-body video.tr-mm-vid,
+body #mmGrid .tr-mm-body img.tr-mm-vid,
+body #mmGrid .tr-mm-body .tr-mm-thumbwrap .tr-mm-thumb{ object-fit:cover !important; width:100% !important; height:100% !important; }

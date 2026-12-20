@@ -75,7 +75,7 @@
   var ytEmpty = $('#ytEmpty'), ytList = $('#ytList'), ytFallback = $('#ytFallback'), ytFallbackLink = $('#ytFallbackLink'), ytPlayerWrap = $('#ytPlayerWrap');
   /* v813b — 앞유리 HUD 반투명 반사 글씨 자막 · kb-open 1줄 미니 필름 바 · 유튜브 인기 1터치 칩 */
   var hudSub = $('#hudSub'), hudUTx = $('#hudUTx'), hudATx = $('#hudATx');
-  var miniFilm = $('#miniFilm'), filmThumbImg = $('#filmThumbImg'), filmIcoUse = $('#filmIcoUse'), filmTitle = $('#filmTitle'), filmState = $('#filmState'), filmPlayBtn = $('#filmPlay'), filmCloseBtn = $('#filmClose');
+  var miniFilm = $('#miniFilm'), filmThumb = $('#filmThumb'), filmThumbImg = $('#filmThumbImg'), filmIcoUse = $('#filmIcoUse'), filmBadge = $('#filmBadge'), filmGo = $('#filmGo'), filmTitle = $('#filmTitle'), filmState = $('#filmState'), filmPlayBtn = $('#filmPlay'), filmCloseBtn = $('#filmClose');
   var ytEmptyChips = $('#ytEmptyChips');
   var hudState = { shown: false, phase: '', text: '', hideT: 0, swapT: 0, pending: null, offT: 0, fadeAt: 0 };
   var mainFrame = $('#mainFrame');
@@ -1357,6 +1357,7 @@
     try { if (kbState) syncKbFilm(true); } catch (eKbF2) {}   /* v813b — kb-open 중 화면이 바뀌면 미니 필름 바 제목·상태 갱신 */
     try { if (!hudViewOK()) hudHide(); } catch (eHdH) {}   /* v813b — 홈·서류 등으로 나가면 HUD 자막 정리 */
     try { hudLayout(); } catch (eHdO) {}
+    try { rkShortcutNoteOpen(name, opts); } catch (eScO) {}
     try { console.log('[talk] view -> ' + name + ' (' + ms + 'ms' + (changed ? '' : ', cached') + ')'); } catch (e) {}
   }
 
@@ -2799,6 +2800,7 @@
     if (ytBlocked[it.id]) { ytState.idx = i; ytFrame.hidden = true; ytFrame.removeAttribute('data-vid'); ytBlockedPanel(it); renderYoutubeList(); return; }
     ensureViewExpanded('play:' + it.id);   /* v801y — 새 영상을 틀면 위 화면을 펼쳐서 */
     ytState.idx = i;
+    try { state.lastYtVideoId = String(it.id); state.lastYtVideoTitle = String(it.title || ''); window.__talkLastYtVideo = { id: String(it.id), title: String(it.title || ''), at: Date.now() }; } catch (eYl0) {}   /* v814f — 멀티 유튜브 칸이 최근 재생 영상을 그대로 뜨게 */
     if (ytEmpty) ytEmpty.hidden = true;
     if (ytPlayerWrap) { try { ytPlayerWrap.classList.remove('is-empty'); } catch (eYe0) {} }   /* v813b — 재생 시작되면 빈 유리 판·인기 칩 숨김 */
     if (ytFallback) ytFallback.hidden = true;
@@ -3485,6 +3487,16 @@
     /* v814e ② — 위치 전송은 모델이 보낸 intent 와 무관하게 로컬 규칙 우선 */
     var lsI = matchLocSendCmd(q) || matchLocSendCmd(raw);
     if (lsI) { if (!lsI.digits) { state.pendingLocSend = true; state.pendingLocSendAt = Date.now(); return { kind: 'locsend', res: { reply: '어느 번호로 보낼까요? (전화번호를 입력하거나 말씀해 주세요)' } }; } state.pendingLocSend = false; return null; }
+    /* v814f ⑤ (#539) — “분석카메라 실행”·“분석 카메라”·“사진 판독”·AI intent camera(command “만능”) → 만능 카메라 즉시 오픈 */
+    var camAll = (cmd + ' ' + actStr + ' ' + q + ' ' + raw).replace(/\s+/g, ' ').trim();
+    var camTxt = String(q || cmd || raw || '').replace(/\s+/g, '');
+    var camNot = /(생활\s*편의|기록|폴더|이력|목록|지워|삭제|설정|사용법|어떻게|뭐야|뭔지|가격|비용|기능)/.test(camAll);
+    var camPhrase = /(분석\s*카메라|사진\s*판독|분석\s*실행|판독\s*실행|사진\s*분석|만능\s*카메라?)/.test(camAll);
+    var camVerb = /(실행|켜|켜줘|열어|열어줘|보여|보여줘|시작|찍어|찍어줘|오픈|켜줘|실행해)/.test(camAll) || /^(분석카메라|사진판독|만능|만능카메라)$/.test(camTxt);
+    if (!camNot && ((camPhrase && camVerb) || (it === 'camera' && /(만능|카메라|사진|분석|판독|찍)/.test(camAll)))) {
+      var camIok = false; try { camIok = openTalkCam(); } catch (eCamI) { camIok = false; }
+      return { kind: 'camera', ok: camIok, reply: camIok ? '네! 만능 카메라 열었어요. 무엇이든 찍으면 레키가 바로 판독해 드려요.' : '만능 카메라를 열지 못했어요. 아래 [만능 카메라] 버튼을 눌러 주세요.' };
+    }
     /* v801q+ — 전화/문자: 번호 대기 문맥 유지 + tel:/sms: 즉시 연결 */
     var phI = matchPhoneActionCmd(q) || matchPhoneActionCmd(raw);
     if (phI) return { kind: 'phone', res: applyPhoneAction(phI) };
@@ -3719,6 +3731,7 @@
     if (act.kind === 'showask') return '어떤 화면을 같이 띄울까요? «지도와 CCTV 보여줘»처럼 말씀해 주세요.';
     if (act.kind === 'multi') return multiReplyText(act.res);
     if (act.kind === 'nationwide') return '네! 전국 관제 지도를 위 모니터에 바로 열었어요. 지도에서 전국을 한눈에 보고, 도로 CCTV도 바로 이어서 볼 수 있어요.';
+    if (act.kind === 'camera') return (act.res && act.res.reply) || '네! 만능 카메라 열었어요. 무엇이든 찍으면 레키가 바로 판독해 드려요.';
     if (act.kind === 'vol') return act.res && act.res.reply ? act.res.reply : '네!';
     return '네!';
   }
@@ -3755,10 +3768,98 @@
       try { window.__talkChatLogSent = (window.__talkChatLogSent || 0) + 1; window.__talkChatLogLast = { user: user, reply: reply, via: voice ? 'voice' : 'rule', voice: voice, intent: it }; } catch (eL0) {}
     } catch (e) {}
   }
+  /* ══════════════════════════════════════════════════════════════════════════
+     v814f ② — 말풍선 1줄 바로가기 카드 (2안)
+       · 레키가 서류(요금표·표준요금계산서·구난동의서)·지도·CCTV·유튜브·멀티 등을 열었을 때
+         그 답변 말풍선 바로 아래에 작고 깔끔한 1줄 카드 부착 [📄 표준요금계산서 · 크게 보기 ›]
+       · 탭 시 해당 화면 즉시 활성화 + 확대(applyExpandViewCmd) · 기존 위젯·부채꼴·고무줄 구조 100% 유지
+     ══════════════════════════════════════════════════════════════════════════ */
+  var scPending = null;
+  var RK_SC_META = {
+    route: { ico: '🗺️', label: '경로·지도' },
+    cctv: { ico: '📹', label: '도로 CCTV' },
+    youtube: { ico: '▶️', label: '유튜브' },
+    multi: { ico: '🧩', label: '멀티 모니터' },
+    naver: { ico: '🔎', label: '네이버' },
+    reel: { ico: '🎬', label: '레키 60초 영상' },
+    main: { ico: '📱', label: '본 앱' }
+  };
+  function rkScMetaFor(name, opts) {
+    if (name === 'fee') name = 'docset';
+    if (name === 'docset') {
+      var pg = 1; try { pg = (typeof ds !== 'undefined' && ds && ds.page != null) ? ds.page : 1; } catch (e0) {}
+      if (opts && (opts.dsPage === 'consent' || opts.dsPage === 0)) pg = 0;
+      else if (opts && (opts.dsPage === 'invoice' || opts.dsPage === 2)) pg = 2;
+      if (pg === 0) return { view: 'docset', dsPage: 0, target: 'consent', ico: '📄', label: '구난동의서' };
+      if (pg === 2) return { view: 'docset', dsPage: 2, target: 'invoice', ico: '🧾', label: '표준요금계산서' };
+      return { view: 'docset', dsPage: 1, target: '', ico: '📄', label: '표준 요금표' };
+    }
+    var m = RK_SC_META[name]; if (!m) return null;
+    return { view: name, dsPage: '', target: '', ico: m.ico, label: m.label };
+  }
+  function rkShortcutNoteOpen(name, opts) {
+    var m = rkScMetaFor(name, opts); if (!m) return null;
+    m.at = Date.now();
+    scPending = m;
+    try { window.__talkShortcutPending = m; } catch (e0) {}
+    return m;
+  }
+  function attachShortcutCard(row) {
+    if (!row) return null;
+    var b = row.querySelector ? row.querySelector('.tr-bub') : null; if (!b) return null;
+    var m = scPending;
+    if (!m || (Date.now() - (m.at || 0)) > 6000) { scPending = null; return null; }
+    scPending = null;
+    var old = b.querySelector('.rk-sc-card'); if (old && old.parentNode) { try { old.parentNode.removeChild(old); } catch (e0) {} }
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'rk-sc-card';
+    btn.setAttribute('data-sc-view', m.view);
+    btn.setAttribute('data-sc-target', m.target || '');
+    btn.setAttribute('data-sc-page', String(m.dsPage == null ? '' : m.dsPage));
+    btn.setAttribute('aria-label', m.label + ' 크게 보기');
+    btn.innerHTML = '<span class="rk-sc-ico" aria-hidden="true">' + m.ico + '</span><span class="rk-sc-t">' + esc(m.label) + ' · 크게 보기</span><span class="rk-sc-go" aria-hidden="true">›</span>';
+    b.appendChild(btn);
+    try { scrollBottom(); } catch (eScS) {}
+    try { window.__talkShortcutCard = { view: m.view, label: m.label, ico: m.ico, dsPage: m.dsPage, at: Date.now(), where: 'bubble' }; } catch (e1) {}
+    return btn;
+  }
+  function rkShortcutActivate(view, target, dsPage) {
+    try { var ae = document.activeElement; if (ae && ae.id === 'textInput') ae.blur(); } catch (e0) {}
+    try { applyKbOpen(false); } catch (e1) {}
+    var cur = state.view;
+    if (view === 'docset') {
+      var pg = (dsPage === 0 || dsPage === 1 || dsPage === 2) ? dsPage : 1;
+      openView('docset', { dsPage: (pg === 0 ? 'consent' : (pg === 2 ? 'invoice' : 'fee')), raw: '' });
+    } else if (view === 'cctv') {
+      openView('cctv', { raw: '' }); try { openGenuineCctv(''); } catch (e2) {}
+    } else if (view === 'youtube') {
+      if (cur !== 'youtube') openView('youtube', { raw: '' });
+    } else {
+      openView(view, { raw: '' });
+    }
+    var exp = null;
+    try { exp = applyExpandViewCmd({ kind: 'expand', target: target || '', view: view, text: '바로가기 크게 보기' }, '바로가기 크게 보기'); } catch (e3) {}
+    try { window.__talkShortcutTap = { view: view, target: target || '', ok: !!(exp && exp.full), at: Date.now(), activeView: state.view, expand: exp, full: window.__talkDSFull || null }; } catch (e4) {}
+    try { noteActivity(); updateAuto(); } catch (e5) {}
+    return exp;
+  }
+  try {
+    bubbles.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var sc = t.closest('.rk-sc-card[data-sc-view]');
+      if (sc) {
+        e.preventDefault();
+        var pgv = sc.getAttribute('data-sc-page');
+        rkShortcutActivate(sc.getAttribute('data-sc-view'), sc.getAttribute('data-sc-target') || '', pgv === '' ? '' : Number(pgv));
+        return;
+      }
+    });
+  } catch (eScB0) {}
   function finishWithReply(reply, intent, ai, extra) {
     hideTyping();
     state.thinking = false; state.busy = false;
-    addBubble('ai', reply, (extra && extra.dom) ? { dom: extra.dom } : undefined);
+    var rowFin = addBubble('ai', reply, (extra && extra.dom) ? { dom: extra.dom } : undefined);
+    try { attachShortcutCard(rowFin); } catch (eScF) {}
     state.history.push({ role: 'assistant', content: reply });
     if (state.history.length > 24) state.history = state.history.slice(-24);
     saveMem(state.history[state.history.length - 2] ? state.history[state.history.length - 2].content : '', reply,
@@ -3773,6 +3874,7 @@
     if (!text) return;
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    try { scPending = null; } catch (eScC) {}   /* v814f ② — 이번 턴에서 연 화면만 1줄 바로가기 카드로 */
     try { if (state.photoAnswer) setPhotoAnswer(false); } catch (ePaCh) {}   /* v809 — 새 대화가 시작되면 사진 판독 슬림 모드 해제 */
     try { if (typeof photoAr !== 'undefined' && photoAr && photoAr.open) closePhotoAr(false); } catch (ePaCh2) {}   /* v814b — 새 대화 시작 시 AR 사진 판독 집중 뷰 닫기 */
     state.started = true;   /* v805 — 첫 화면(fresh 43%) 종료 → 대화 시작 */
@@ -4641,7 +4743,7 @@
         aiActRes = applyIntent({ intent: 'chat', tool: 'none', command: ai.command }, text);
       }
       /* v807i — 워커 action 문자열(“매송에서 목감 사거리까지 경로”) 로 지도가 열리면 실제 경로 결과로 답한다 */
-      if (aiActRes && (aiActRes.kind === 'route' || aiActRes.kind === 'cctvmap')) {
+      if (aiActRes && (aiActRes.kind === 'route' || aiActRes.kind === 'cctvmap' || aiActRes.kind === 'camera')) {
         try {
           var aiActTxt = await actionReply(aiActRes);
           if (aiActTxt) ai = Object.assign({}, ai, { reply: aiActTxt });
@@ -4681,7 +4783,8 @@
         }
       } catch (eYh) {}
       state.thinking = false; state.busy = false;
-      addBubble('ai', reply);
+      var rowAiSc = addBubble('ai', reply);
+      try { attachShortcutCard(rowAiSc); } catch (eScAi) {}
       state.history.push({ role: 'assistant', content: reply });
       if (state.history.length > 24) state.history = state.history.slice(-24);
       if (intent && intent.ok && intent.needs_confirm && intent.candidates && intent.candidates.length) {
@@ -7663,9 +7766,13 @@
     if (!s) return null;
     if (/(번역|스캔|첨부|갤러리|명함|등록증|번호판\s*읽|계기판|타이어|유가|부품\s*가격|4컷|사고\s*부위|차량\s*특장|손글씨)/.test(s)) return null;
     var t = s.replace(/\s+/g, '');
-    if (/^(만능)?카메라(를|좀|한번|한번만)?(열어|열어줘|열어주세요|열어봐|켜|켜줘|켜주세요|보여|보여줘|보여주세요|실행|찍어|찍어줘|찍어주세요)$/.test(t)) return { kind: 'open' };
+    if (/^(만능|분석)?카메라(를|좀|한번|한번만)?(열어|열어줘|열어주세요|열어봐|켜|켜줘|켜주세요|보여|보여줘|보여주세요|실행|실행해|실행해줘|찍어|찍어줘|찍어주세요)$/.test(t)) return { kind: 'open' };
     if (/^(사진|현장사진|사진기)(를|좀|한번|한번만)?(찍어|찍어줘|찍어주세요|찍어봐|찍자|촬영해|촬영해줘|촬영|켜|켜줘|열어|열어줘)$/.test(t)) return { kind: 'open' };
     if (/^(만능카메라|카메라|사진찍기|사진찍어)$/.test(t)) return { kind: 'open' };
+    /* v814f ⑤ (#539) — “분석카메라 실행”·“분석 카메라”·“사진 판독” → 만능 카메라 즉시 오픈 (기록·폴더·목록 등 다른 뜻은 제외) */
+    if (/(분석\s*카메라|사진\s*판독|사진\s*분석|판독\s*실행|분석\s*실행)/.test(t) && /(실행|켜|켜줘|열어|열어줘|보여|보여줘|시작|찍어|찍어줘|오픈)/.test(t)
+      && !/(기록|폴더|이력|목록|지워|삭제|저장|요약|번역|설정|기능|사용법|가격|비용|어떻게|뭐야|뭔지)/.test(s)) return { kind: 'open' };
+    if (/^(분석카메라|사진판독|사진분석|분석카메라실행|사진판독실행)$/.test(t)) return { kind: 'open' };
     return null;
   }
 
@@ -9466,8 +9573,17 @@
   var MM_YT4 = ['youtube', 'news', 'cctv', 'video'];
   var mmYtIdCache = {};
   function mmYtId(kind) {
+    /* v814f — 유튜브 칸은 «지금 재생 중인 영상 → 마지막에 튼 영상 → 검색 1번» 순으로 실제 유튜브 ID 를 쓴다(CCTV 스트림과 완전 분리) */
     if (kind === 'youtube' || kind === 'wall') {
-      if (ytState.items && ytState.items[0] && ytState.items[0].id) return Promise.resolve(ytState.items[0].id);
+      var cur = '';
+      try { if (ytFrame && ytFrame.getAttribute('data-vid') && ytFrame.getAttribute('data-blank') !== '1') cur = String(ytFrame.getAttribute('data-vid')); } catch (eY0) {}
+      try {
+        var its = (ytState && ytState.items) || [];
+        var itc = its[ytState.idx || 0] || its[0];
+        if (!cur && itc && itc.id) cur = String(itc.id);
+      } catch (eY1) {}
+      if (!cur) { try { if (state.lastYtVideoId) cur = String(state.lastYtVideoId); } catch (eY2) {} }
+      if (cur) return Promise.resolve(cur);
     }
     var key = (kind === 'news') ? 'news' : 'youtube';
     if (mmYtIdCache[key]) return mmYtIdCache[key];
@@ -9476,6 +9592,31 @@
       .then(function (j) { return (j && j.ok && j.items && j.items[0] && j.items[0].id) ? j.items[0].id : ''; })
       .catch(function () { return ''; });
     return mmYtIdCache[key];
+  }
+  /* v814f — 타일 제목·아이콘을 실제 모듈(kind·유튜브 영상 제목)과 항상 동기화 (스왑·로드 뒤 불일치 0) */
+  function mmSyncTileChrome(tile) {
+    if (!tile || !tile.querySelector) return;
+    var kind = tile.getAttribute('data-kind') || '';
+    var k = MM_KINDS[kind] || MM_KINDS.youtube;
+    var lbl = k.label, ico = k.ico;
+    if (kind === 'youtube' || kind === 'news') {
+      var vid = tile.getAttribute('data-vid') || tile._mmId || '';
+      var ttl = '';
+      try {
+        var its = (ytState && ytState.items) || [];
+        for (var i = 0; i < its.length; i++) { if (String(its[i].id) === String(vid)) { ttl = String(its[i].title || ''); break; } }
+        if (!ttl && state.lastYtVideoId && String(state.lastYtVideoId) === String(vid)) ttl = String(state.lastYtVideoTitle || '');
+      } catch (eC0) {}
+      if (ttl) lbl = '유튜브 · ' + (ttl.length > 8 ? ttl.slice(0, 8) + '…' : ttl);
+    }
+    var nm = tile.querySelector('.tr-mm-cap b'); if (nm && nm.textContent !== lbl) nm.textContent = lbl;
+    var ic = tile.querySelector('.tr-mm-ico'); if (ic && ic.textContent !== ico) ic.textContent = ico;
+    var snd = tile.querySelector('.tr-mm-snd'); if (snd) snd.setAttribute('aria-label', lbl + ' 소리 켜기·끄기');
+    var full = tile.querySelector('.tr-mm-full'); if (full) full.setAttribute('aria-label', lbl + ' 크게 보기');
+    try {
+      window.__talkMmChrome = window.__talkMmChrome || {};
+      window.__talkMmChrome[String(tile.getAttribute('data-i'))] = { kind: kind, label: lbl, ico: ico, vid: (kind === 'youtube' || kind === 'news') ? (tile.getAttribute('data-vid') || tile._mmId || '') : '' };
+    } catch (eC1) {}
   }
   function mmAfterResize() {
     /* v814 — 멀티 모니터 높이 변경(고무줄 고정/자동) 뒤: 가로 100% 유지 확인 + 내부 지도/리사이즈 반영 */
@@ -9517,12 +9658,20 @@
     else if (kind === 'route') body = mmMiniMapHtml();
     else if (kind === 'naver') body = '<div class="tr-mm-naver"><span>네이버</span><button type="button" data-mm-full="' + i + '">열기</button></div>';
     else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-60s-ad-poster.jpg?v=805"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
-    else if (kind === 'cctv') body = '<div class="tr-mm-ph">CCTV 찾는 중…</div>';
+    else if (kind === 'cctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
     else if (kind === 'gonow') body = mmMiniMapHtml() + '<span class="tr-mm-sp-badge">🚨 바로출동 지도 · 톡 하면 열려요</span>';
     else if (kind === 'consent') body = '<div class="tr-mm-sp"><i aria-hidden="true">📄</i><b>구난동의서</b><span>별지 제15호 · <i class="tr-mm-nw">서명·저장</i></span><em>톡 하면 열려요</em></div>';
     else if (kind === 'invoice') body = '<div class="tr-mm-sp"><i aria-hidden="true">🧾</i><b>표준요금 계산서</b><span>공식 양식 · 1원 단위</span><em>톡 하면 열려요</em></div>';
-    else if (kind === 'shorts') body = '<div class="tr-mm-sp"><i aria-hidden="true">🎬</i><b>레키 숏폼</b><span>60초 광고 · 숏폼 영상</span><em>톡 하면 열려요</em></div>';
-    else if (kind === 'karaoke') body = '<div class="tr-mm-sp"><i aria-hidden="true">🎤</i><b>노래방</b><span>유튜브·가요 검색</span><em>톡 하면 열려요</em></div>';
+    else if (kind === 'shorts') body = '<div class="tr-mm-feed" aria-hidden="true">'
+      + '<figure class="tr-mm-feed-i"><img alt="" src="assets/shorts/crane.jpg" loading="lazy" decoding="async"><figcaption>현장 긴급출동</figcaption></figure>'
+      + '<figure class="tr-mm-feed-i"><img alt="" src="assets/shorts/road.jpg" loading="lazy" decoding="async"><figcaption>도로·사고</figcaption></figure>'
+      + '<figure class="tr-mm-feed-i"><img alt="" src="assets/shorts/fee.jpg" loading="lazy" decoding="async"><figcaption>표준요금</figcaption></figure>'
+      + '<span class="tr-mm-feed-badge">▶ 레키 숏폼</span></div>';
+    else if (kind === 'karaoke') body = '<div class="tr-mm-kar" aria-hidden="true">'
+      + '<div class="tr-mm-kar-hd"><i>🎤</i><b>레키 노래방</b><span class="tr-mm-kar-on">LIVE</span></div>'
+      + '<div class="tr-mm-kar-srch"><span>🔍</span><em>노래 제목 · 가수 · 가사 첫소절</em></div>'
+      + '<div class="tr-mm-kar-chips"><b>가요</b><b>트로트</b><b>발라드</b><b>팝송</b></div>'
+      + '<div class="tr-mm-kar-line"><span>♪</span><i>유튜브에서 노래를 찾아 반주·가사·녹음까지</i></div></div>';
     else if (kind === 'life') body = '<div class="tr-mm-sp"><i aria-hidden="true">🏪</i><b>보험사 · 휴게소</b><span>보험사 전화 · 졸음쉼터</span><em>톡 하면 열려요</em></div>';
     return '<div class="tr-mm-tile' + (i === mm.audio ? ' is-audio' : '') + '" data-kind="' + kind + '" data-i="' + i + '">'
       + '<div class="tr-mm-cap"><span class="tr-mm-ico" aria-hidden="true">' + k.ico + '</span><b>' + esc(k.label) + '</b>'
@@ -9541,6 +9690,7 @@
     var on = i === mm.audio;
     var kind = tile.getAttribute('data-kind');
     tile.classList.toggle('is-audio', on);
+    try { mmSyncTileChrome(tile); } catch (eChA) {}
     var snd = $('.tr-mm-snd', tile);
     if (snd) { snd.setAttribute('aria-pressed', on ? 'true' : 'false'); snd.textContent = on ? '🔊' : '🔇'; }
     if (kind === 'youtube' || kind === 'news') {
@@ -9607,19 +9757,134 @@
     }
     mmUpdateState();
   }
+  /* ══ v814f — 멀티 CCTV 타일: 불러오는 중 표시 + 기본/인근 좌표 자동 로드 + 실패 시 다음 채널 자동 전환 ══ */
+  function mmCctvSetLoading(tile, txt) {
+    if (!tile || !tile.parentNode) return;
+    var body = $('.tr-mm-body', tile); if (!body) return;
+    tile.classList.add('is-cctv-wait');
+    var cur = $('.tr-mm-cctv-load', tile);
+    if (!cur) { cur = document.createElement('div'); cur.className = 'tr-mm-ph tr-mm-cctv-load'; cur.innerHTML = '<i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx"></span>'; body.appendChild(cur); }
+    var tx = cur.querySelector('.tr-mm-loadtx'); if (tx) tx.textContent = txt || '불러오는 중...';
+    try { window.__talkMmCctvLoad = { tile: Number(tile.getAttribute('data-i')), text: txt || '불러오는 중...', at: Date.now() }; window.__talkMmCctvLoads = (window.__talkMmCctvLoads || []).concat([txt || '불러오는 중...']).slice(-8); } catch (e0) {}
+  }
+  function mmCctvPlayAt(tile, idx) {
+    if (!tile || !tile.parentNode) return;
+    var items = (tile._mmCctvItems || []).filter(function (x) { return x && x.stream; });
+    if (!items.length) { mmCctvFetchInto(tile, 1); return; }
+    tile._mmCctvItems = items;
+    idx = ((idx % items.length) + items.length) % items.length;
+    tile._mmCctvIdx = idx;
+    var it = items[idx]; tile._mmIt = it;
+    var body = $('.tr-mm-body', tile); if (!body) return;
+    if (tile._mmCctvHls) { try { tile._mmCctvHls.destroy(); } catch (e0) {} tile._mmCctvHls = null; }
+    if (tile._mmCctvTimer) { clearTimeout(tile._mmCctvTimer); tile._mmCctvTimer = 0; }
+    tile.classList.add('is-live'); tile.classList.remove('is-thumb');
+    /* 완전 검은 빈 박스 금지: 연결되는 동안 “불러오는 중...” 표시 */
+    body.innerHTML = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
+    tile.classList.add('is-cctv-wait');
+    try { window.__talkMmCctvLoad = { tile: Number(tile.getAttribute('data-i')), text: '불러오는 중...', at: Date.now() }; window.__talkMmCctvLoads = (window.__talkMmCctvLoads || []).concat(['불러오는 중...']).slice(-8); } catch (e0b) {}
+    var settled = false;
+    var done = function () {
+      if (settled) return; settled = true;
+      if (tile._mmCctvTimer) { clearTimeout(tile._mmCctvTimer); tile._mmCctvTimer = 0; }
+      tile.classList.remove('is-cctv-wait');
+      var ld = $('.tr-mm-cctv-load', tile); if (ld && ld.parentNode) { try { ld.parentNode.removeChild(ld); } catch (e1) {} }
+      tile._mmLiveReady = true; tile._mmLiveAt = Date.now();
+      mmSyncTileChrome(tile);
+      try { window.__talkMmCctv = { tile: Number(tile.getAttribute('data-i')), tries: tile._mmCctvTries || (idx + 1), idx: idx, total: items.length, name: it.name || '', ok: true, at: Date.now() }; } catch (e2) {}
+      mmUpdateState();
+    };
+    var fail = function (why) {
+      if (settled) return; settled = true;
+      if (tile._mmCctvHls) { try { tile._mmCctvHls.destroy(); } catch (e3) {} tile._mmCctvHls = null; }
+      if (!tile.parentNode) return;
+      var next = idx + 1;
+      if (next < items.length) {
+        /* 실패 시 다음 가용 채널로 자동 전환 */
+        mmCctvSetLoading(tile, '다음 채널 연결 중... (' + (next + 1) + '/' + items.length + ')');
+        tile._mmCctvTimer = setTimeout(function () { if (tile.parentNode) mmCctvPlayAt(tile, next); }, 700);
+      } else if ((tile._mmCctvTries || 1) < 3) {
+        mmCctvFetchInto(tile, (tile._mmCctvTries || 1) + 1);
+      } else {
+        tile.classList.remove('is-live'); tile.classList.add('is-thumb'); tile.classList.remove('is-cctv-wait');
+        var b2 = $('.tr-mm-body', tile); if (b2) b2.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>';
+        try { window.__talkMmCctv = { tile: Number(tile.getAttribute('data-tile') || tile.getAttribute('data-i')), idx: idx, total: items.length, ok: false, why: why || '', at: Date.now() }; } catch (e4) {}
+      }
+    };
+    if (it.kind === 'img') {
+      var im = document.createElement('img'); im.className = 'tr-mm-vid'; im.alt = it.name || '도로 CCTV';
+      im.onload = done; im.onerror = function () { fail('img'); };
+      body.appendChild(im);
+      im.src = it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+    } else {
+      var vv = makeVideo(); vv.className = 'tr-mm-vid';
+      body.appendChild(vv);
+      vv.addEventListener('loadeddata', done, { once: true });
+      vv.addEventListener('playing', done, { once: true });
+      vv.addEventListener('canplay', done, { once: true });
+      vv.addEventListener('error', function () { fail('video'); }, { once: true });
+      if (window.Hls && window.Hls.isSupported()) {
+        try {
+          var h = new window.Hls({ enableWorker: true, capLevelToPlayerSize: true, lowLatencyMode: false, manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000, fragLoadingTimeOut: 8000, manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 1, fragLoadingMaxRetry: 1 });
+          h.loadSource(it.stream); h.attachMedia(vv);
+          h.on(window.Hls.Events.ERROR, function (ev, data) { if (!data || !data.fatal) return; if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) { try { h.recoverMediaError(); return; } catch (eR) {} } fail('hls'); });
+          tile._mmCctvHls = h;
+        } catch (e5) { try { vv.src = it.stream; } catch (e6) {} }
+      } else { try { vv.src = it.stream; } catch (e7) {} }
+      try { var pr0 = vv.play(); if (pr0 && pr0.catch) pr0.catch(function () {}); } catch (e8) {}
+    }
+    tile._mmCctvTimer = setTimeout(function () { var v0 = $('video', tile); if (v0 && v0.readyState >= 2 && !v0.error) { done(); return; } fail('timeout'); }, 8000);
+  }
+  function mmCctvFetchInto(tile, tr) {
+    if (!tile || !tile.parentNode) return;
+    tile._mmCctvTries = tr || tile._mmCctvTries || 1;
+    mmCctvSetLoading(tile, tr > 1 ? ('다시 찾는 중... (' + tr + '/4)') : '불러오는 중...');
+    var goNext = function () {
+      if (!tile.parentNode) return;
+      if ((tile._mmCctvTries || 1) < 4) tile._mmCctvTimer = setTimeout(function () { if (tile.parentNode) mmCctvFetchInto(tile, (tile._mmCctvTries || 1) + 1); }, 1200 * (tile._mmCctvTries || 1));
+      else { tile.classList.remove('is-live'); tile.classList.add('is-thumb'); tile.classList.remove('is-cctv-wait'); var b = $('.tr-mm-body', tile); if (b) b.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>'; }
+    };
+    fetchCctvDoc((tr || 1) > 1).then(function (doc) {
+      if (!tile.parentNode) return;
+      var items = ((doc && doc.items) || []).filter(function (x) { return x && x.stream; });
+      if (items.length) { tile._mmCctvItems = items; mmCctvPlayAt(tile, 0); return; }
+      var cache = cctvLastGoodDoc();
+      if (cache && cache.items && cache.items.length) { tile._mmCctvCached = true; tile._mmCctvItems = cache.items.filter(function (x) { return x && x.stream; }); if (tile._mmCctvItems.length) { mmCctvPlayAt(tile, 0); return; } }
+      /* 목록이 비어도 기본/인근 좌표(37.3345, 126.8636)로 직접 조회 */
+      cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+        if (!tile.parentNode) return;
+        var it2 = ((j2 && j2.items) || []).filter(function (x) { return x && x.stream; });
+        if (it2.length) { cctvState.doc = j2; cctvRememberDoc(j2); tile._mmCctvItems = it2; mmCctvPlayAt(tile, 0); return; }
+        goNext();
+      }).catch(goNext);
+    }).catch(goNext);
+  }
   function mmGoLive(tile) {
     if (!tile || !tile.parentNode) return false;
     var kind = tile.getAttribute('data-kind');
     if (kind === 'route' || kind === 'fee' || kind === 'naver') return false;
     var body = $('.tr-mm-body', tile); if (!body) return false;
     if (kind === 'youtube' || kind === 'news') {
+      /* v814f — 유튜브 칸은 절대 CCTV 스트림·이미지와 섞이지 않는다: 남아 있는 CCTV/HLS 흔적 제거 + 실제 유튜브 임베드만 */
+      tile._mmIt = null;
+      if (tile._mmHls) { try { tile._mmHls.destroy(); } catch (eYc0) {} tile._mmHls = null; }
+      if (tile._mmCctvHls) { try { tile._mmCctvHls.destroy(); } catch (eYc0b) {} tile._mmCctvHls = null; }
       var id = tile.getAttribute('data-vid') || tile._mmId || '';
       if (!id) {
-        mmYtId(kind).then(function (id2) { if (!id2 || !tile.parentNode) return; tile._mmId = id2; tile.setAttribute('data-vid', id2); mmGoLive(tile); });
+        mmSyncTileChrome(tile);
+        mmYtId(kind).then(function (id2) {
+          if (!tile.parentNode) return;
+          if (!id2) { body.innerHTML = '<div class="tr-mm-ph">유튜브 영상을 찾지 못했어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>'; return; }
+          tile._mmId = id2; tile.setAttribute('data-vid', id2); mmSyncTileChrome(tile); mmGoLive(tile);
+        });
         return true;
       }
-      tile.classList.add('is-live'); tile.classList.remove('is-thumb');
-      if ($('iframe.tr-mm-yt', tile)) { tile._mmLiveReady = true; tile._mmLiveAt = Date.now(); mmYtCmd(tile, 'playVideo'); mmApplyAudioTile(tile); mmUpdateState(); return true; }
+      tile.classList.add('is-live'); tile.classList.remove('is-thumb'); tile.classList.remove('is-cctv-wait');
+      var curF = $('iframe.tr-mm-yt', tile);
+      if (curF && curF.getAttribute('data-vid') === String(id)) {
+        if (curF.parentNode !== body || body.children.length > 1) { body.innerHTML = ''; body.appendChild(curF); }
+        tile._mmLiveReady = true; tile._mmLiveAt = Date.now(); mmYtCmd(tile, 'playVideo'); mmSyncTileChrome(tile); mmApplyAudioTile(tile); mmUpdateState(); return true;
+      }
       var f = document.createElement('iframe');
       f.className = 'tr-mm-yt'; f.setAttribute('data-vid', id);
       f.setAttribute('title', (MM_KINDS[kind] && MM_KINDS[kind].label) || '영상');
@@ -9629,6 +9894,8 @@
       f.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=' + encodeURIComponent(id) + '&enablejsapi=1';
       body.innerHTML = ''; body.appendChild(f);
       tile._mmLiveReady = true; tile._mmLiveAt = Date.now();
+      mmSyncTileChrome(tile);
+      try { window.__talkMmYt = { tile: Number(tile.getAttribute('data-i')), id: String(id), src: f.src, kind: kind, at: Date.now() }; } catch (eYc1) {}
       mmApplyAudioTile(tile);
       mmUpdateState();
       return true;
@@ -9642,57 +9909,17 @@
       try { v.muted = !isAud; v.volume = state.muted ? 0 : state.vol; } catch (e1) {}
       try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
       tile._mmLiveReady = true; tile._mmLiveAt = Date.now();
+      mmSyncTileChrome(tile);
       mmApplyAudioTile(tile);
       mmUpdateState();
       return true;
     }
     if (kind === 'cctv') {
-      var it = tile._mmIt;
-      if (!it) {
-        /* v813b — 목록이 비어도 캐시 → 부곡동 기본 좌표 폴백 → 자동 재시도로 라이브 영상까지 이어 간다 */
-        var mmTryCctvGo = function (n) {
-          fetchCctvDoc(n > 1).then(function (doc) {
-            if (!tile.parentNode) return;
-            var it0 = ((doc && doc.items) || [])[0];
-            if (it0) { tile._mmIt = it0; mmGoLive(tile); return; }
-            var c0 = cctvLastGoodDoc();
-            if (c0 && c0.items && c0.items[0]) { tile._mmIt = c0.items[0]; mmGoLive(tile); return; }
-            if (n === 1) {
-              cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
-                if (!tile.parentNode) return;
-                var it2 = ((j2 && j2.items) || [])[0];
-                if (it2) { cctvState.doc = j2; cctvRememberDoc(j2); tile._mmIt = it2; mmGoLive(tile); return; }
-                if (n < 4) setTimeout(function () { if (tile.parentNode) mmTryCctvGo(n + 1); }, 1300 * n);
-              });
-              return;
-            }
-            if (n < 4) setTimeout(function () { if (tile.parentNode) mmTryCctvGo(n + 1); }, 1300 * n);
-          });
-        };
-        mmTryCctvGo(1);
-        return true;
-      }
-      if (it.kind === 'img') {
-        tile.classList.add('is-live'); tile.classList.remove('is-thumb');
-        if (!$('img.tr-mm-vid', tile)) { var im = document.createElement('img'); im.className = 'tr-mm-vid'; im.alt = ''; body.innerHTML = ''; body.appendChild(im); }
-        var im2 = $('img.tr-mm-vid', tile);
-        if (im2) im2.src = it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
-        tile._mmLiveReady = true; tile._mmLiveAt = Date.now();
-        mmUpdateState();
-        return true;
-      }
-      tile.classList.add('is-live'); tile.classList.remove('is-thumb');
-      var vv = makeVideo(); vv.className = 'tr-mm-vid';
-      body.innerHTML = ''; body.appendChild(vv);
-      try {
-        if (window.Hls && window.Hls.isSupported()) {
-          var h = new window.Hls({ lowLatencyMode: false, maxBufferLength: 6 });
-          h.loadSource(it.stream); h.attachMedia(vv); tile._mmHls = h;
-        } else { vv.src = it.stream; }
-      } catch (eC) { try { vv.src = it.stream; } catch (eC2) {} }
-      try { var pl = vv.play(); if (pl && pl.catch) pl.catch(function () {}); } catch (eC3) {}
-      tile._mmLiveReady = true; tile._mmLiveAt = Date.now();
-      mmUpdateState();
+      /* v814f — 기본/인근 좌표로 실시간 고속도로 CCTV 자동 로드 · “불러오는 중...” · 실패 시 다음 채널 자동 전환 */
+      if (tile._mmCctvItems && tile._mmCctvItems.length) { mmCctvPlayAt(tile, tile._mmCctvIdx || 0); return true; }
+      var it0 = tile._mmIt;
+      if (it0 && it0.stream) { tile._mmCctvItems = [it0]; mmCctvPlayAt(tile, 0); return true; }
+      mmCctvFetchInto(tile, 1);
       return true;
     }
     return false;
@@ -9702,15 +9929,18 @@
     var body = $('.tr-mm-body', tile); if (!body) return;
     if (kind === 'gonow' || kind === 'consent' || kind === 'invoice' || kind === 'shorts' || kind === 'karaoke' || kind === 'life') return;
     if (kind === 'youtube' || kind === 'news') {
+      tile._mmIt = null;   /* v814f — 유튜브 타일에 CCTV 항목이 스미는 것 완전 차단 */
+      body.innerHTML = '<div class="tr-mm-ph">유튜브 불러오는 중...</div>';
       mmYtId(kind).then(function (id) {
-        if (!tile.parentNode) return;
-        if (!id) { if (!mmIsLiveTile(tile)) body.innerHTML = '<div class="tr-mm-ph">영상을 찾지 못했어요</div>'; return; }
+        if (!tile.parentNode || tile.getAttribute('data-kind') !== kind) return;
+        if (!id) { if (!mmIsLiveTile(tile)) body.innerHTML = '<div class="tr-mm-ph">유튜브 영상을 찾지 못했어요</div>'; return; }
         tile._mmId = id; tile.setAttribute('data-vid', id);
         /* v811 — 0.1초 정지 썸네일 우선: 유튜브 iframe(플레이어)은 활성/터치한 칸만 */
         if (!mmIsLiveTile(tile)) {
           body.innerHTML = '<div class="tr-mm-thumbwrap"><img class="tr-mm-thumb" alt="" src="https://i.ytimg.com/vi/' + esc(id) + '/mqdefault.jpg"><span class="tr-mm-playbadge">▶</span><i class="tr-mm-playtx">탭하면 재생</i></div>';
           tile.classList.add('is-thumb');
         }
+        mmSyncTileChrome(tile);
         mmUpdateState();
       });
     } else if (kind === 'cctv') {
@@ -9718,14 +9948,17 @@
          최근 성공 캐시 → 부곡동 기본 좌표(37.3345, 126.8636) 직접 조회 → 짧은 간격 자동 재시도(최대 4회) */
       var mmCctvApply = function (items) {
         if (!tile.parentNode || !items || !items.length) return false;
-        var it = items[0];
-        tile._mmIt = it;
+        tile._mmCctvItems = items.filter(function (x) { return x && x.stream; });
+        if (!tile._mmCctvItems.length) return false;
+        var it = tile._mmCctvItems[0];
+        tile._mmIt = it; tile._mmCctvIdx = 0;
+        if (mmIsLiveTile(tile)) { mmUpdateState(); return true; }
         if (it.kind === 'img') {
           if (!$('img.tr-mm-vid, video.tr-mm-vid', tile)) {
-            var im = document.createElement('img'); im.className = 'tr-mm-vid'; im.alt = ''; im.src = it.stream;
+            var im = document.createElement('img'); im.className = 'tr-mm-vid'; im.alt = it.name || '도로 CCTV'; im.src = it.stream;
             body.innerHTML = ''; body.appendChild(im);
           }
-          if (!mmIsLiveTile(tile)) tile.classList.add('is-thumb');
+          tile.classList.add('is-thumb');
         } else if (!mmIsLiveTile(tile)) {
           body.innerHTML = '<div class="tr-mm-thumbwrap tr-mm-cctvthumb"><span class="tr-mm-playbadge">📹</span><b>' + esc(it.name || '도로 CCTV') + '</b><i>' + (it.distKm != null ? esc(it.distKm + 'km · ') : '') + '탭하면 실시간</i></div>';
           tile.classList.add('is-thumb');
@@ -9768,7 +10001,7 @@
           mmCctvLater();
         });
       };
-      body.innerHTML = '<div class="tr-mm-ph">CCTV 찾는 중…</div>';
+      if (!mmIsLiveTile(tile)) body.innerHTML = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
       mmCctvLoad();
     } else if (kind === 'video') {
       tile.classList.add('is-thumb');   /* 포스터만 있는 정지 썸네일 — 활성/터치한 칸만 실제 로드·재생 */
@@ -9850,6 +10083,8 @@
     ph.parentNode.insertBefore(b, ph);
     ph.parentNode.removeChild(ph);
     a.setAttribute('data-i', String(ib)); b.setAttribute('data-i', String(ia));
+    /* v814f — 스왑 뒤에도 타일 제목·아이콘이 실제 모듈(mm.layout)과 100% 일치하도록 동기화 */
+    try { a.setAttribute('data-kind', mm.layout[ib]); b.setAttribute('data-kind', mm.layout[ia]); mmSyncTileChrome(a); mmSyncTileChrome(b); } catch (eChS) {}
     [[a, ib], [b, ia]].forEach(function (p) {
       $$('[data-mm-snd],[data-mm-full]', p[0]).forEach(function (btn) {
         if (btn.hasAttribute('data-mm-snd')) btn.setAttribute('data-mm-snd', String(p[1]));
@@ -15900,10 +16135,31 @@
     bubbles.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var rs = t.closest('[data-photo-reshoot]');
-      if (rs) { e.preventDefault(); try { if (window.__talkCam && typeof window.__talkCam.reshoot === 'function') window.__talkCam.reshoot(); } catch (e0) {} return; }
+      if (rs) { e.preventDefault(); try { window.__talkPhotoNoteAct = { act: 'reshoot', at: Date.now() }; } catch (eA0) {} try { if (window.__talkCam && typeof window.__talkCam.reshoot === 'function') window.__talkCam.reshoot(); } catch (e0) {} return; }
+      /* v814f ① — 어두운 유리 띠 4버튼 통합: 💾 저장 · ↗ 공유 (중복 흰 «사진 라벨» 박스 삭제 · 핸들러 유지) */
+      var sv0 = t.closest('[data-photo-save]');
+      if (sv0) {
+        e.preventDefault();
+        try {
+          var svRes = (window.__talkCam && typeof window.__talkCam.camLabelSave === 'function') ? window.__talkCam.camLabelSave() : null;
+          window.__talkPhotoNoteAct = { act: 'save', at: Date.now(), ok: !!(svRes && svRes.len), last: svRes };
+        } catch (eSv0) { window.__talkPhotoNoteAct = { act: 'save', at: Date.now(), ok: false, err: String(eSv0) }; }
+        return;
+      }
+      var sh0 = t.closest('[data-photo-share]');
+      if (sh0) {
+        e.preventDefault();
+        try {
+          var shRes = (window.__talkCam && typeof window.__talkCam.camLabelShare === 'function') ? window.__talkCam.camLabelShare() : null;
+          window.__talkPhotoNoteAct = { act: 'share', at: Date.now(), pending: !!(shRes && shRes.then) };
+          if (shRes && shRes.then) shRes.then(function (rr) { try { window.__talkPhotoNoteAct = { act: 'share', at: Date.now(), ok: true, last: rr }; } catch (eSh1) {} }).catch(function (er) { try { window.__talkPhotoNoteAct = { act: 'share', at: Date.now(), ok: false, err: String(er) }; } catch (eSh2) {} });
+        } catch (eSh0) {}
+        return;
+      }
       var bg = t.closest('[data-photo-big]');
       if (bg) {
         e.preventDefault();
+        try { window.__talkPhotoNoteAct = { act: 'big', at: Date.now() }; } catch (eA1) {}
         try {
           var b0 = bg.closest('.tr-bub-photo');
           var im0 = b0 ? b0.querySelector('img.tr-bub-img') : null;
@@ -15932,7 +16188,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814e'], js: ['assets/rk-life-v731.js?v=814e'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=814f'], js: ['assets/rk-life-v731.js?v=814f'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=807'], js: ['assets/rk-docscan-v655.js?v=807h'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
@@ -15940,11 +16196,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814e', 'assets/rk-cctv-v812.css?v=814e', 'assets/rk-cctv-v813.css?v=814e'],
-      js: ['assets/boot/m73327.js?v=814e', 'assets/boot/m85025.js?v=814e', 'assets/boot/m85914.js?v=814e', 'assets/boot/m85303.js?v=814e',
-        'assets/rk-cctv-v783.js?v=814e', 'assets/rk-cctv-more-v789.js?v=814e', 'assets/rk-cctv-fix-v787.js?v=814e', 'assets/rk-room-v773.js?v=814e',
-        'assets/rk-cctv-v812.js?v=814e', 'assets/rk-cctv-v813.js?v=814e'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=814e', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=814f', 'assets/rk-cctv-v812.css?v=814f', 'assets/rk-cctv-v813.css?v=814f'],
+      js: ['assets/boot/m73327.js?v=814f', 'assets/boot/m85025.js?v=814f', 'assets/boot/m85914.js?v=814f', 'assets/boot/m85303.js?v=814f',
+        'assets/rk-cctv-v783.js?v=814f', 'assets/rk-cctv-more-v789.js?v=814f', 'assets/rk-cctv-fix-v787.js?v=814f', 'assets/rk-room-v773.js?v=814f',
+        'assets/rk-cctv-v812.js?v=814f', 'assets/rk-cctv-v813.js?v=814f'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=814f', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -17319,7 +17575,7 @@
   }
   function syncMiniFilm() {
     if (!miniFilm) return;
-    var v = state.view, ico = '#i-play', thumb = '', title = '', sub = '', canPlay = false, paused = false;
+    var v = state.view, ico = '#i-play', thumb = '', title = '', sub = '', canPlay = false, paused = false, badge = '', tkind = v;
     try {
       if (v === 'youtube') {
         var vid = (ytFrame && ytFrame.getAttribute('data-vid')) || '';
@@ -17330,26 +17586,40 @@
         var chNm = (it && (it.ch || it.channel)) ? (it.ch || it.channel) : '';
         canPlay = true; paused = !!window.__talkMiniPaused;
         sub = ready ? ((paused ? '일시정지' : '재생 중') + (chNm ? (' · ' + chNm) : '')) : '유튜브';
+        badge = '유튜브';
       } else if (v === 'reel') {
         ico = '#i-film'; title = '레키 60초 영상'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
+        thumb = 'assets/rekki-60s-ad-poster.jpg?v=805'; badge = '60초';
       } else if (v === 'cctv') {
         ico = '#i-cctv'; title = '도로 CCTV'; sub = '내 주변 실시간';
         var vs = $$('video', cctvGrid); canPlay = vs.length > 0; paused = vs.length ? vs.some(function (x) { return x.paused; }) : false;
+        badge = 'LIVE';
       } else if (v === 'route') {
-        ico = '#i-route'; title = state.nationwide ? '전국 관제 지도' : '경로 지도';
+        ico = '#i-route'; title = state.nationwide ? '전국 관제 지도' : '경로 지도'; badge = '지도';
       } else if (v === 'naver') {
-        ico = '#i-search'; title = '네이버';
+        ico = '#i-search'; title = '네이버'; badge = 'N';
       } else if (v === 'main') {
-        ico = '#i-home'; title = '본 앱'; canPlay = true;
+        ico = '#i-home'; title = '본 앱'; canPlay = true; badge = '앱';
       } else if (v === 'multi') {
         ico = '#i-cctv'; title = '멀티 모니터'; sub = (typeof mm !== 'undefined' && mm && mm.layout && mm.layout.length ? (mm.layout.length + '분할') : ''); canPlay = true;
+        badge = (typeof mm !== 'undefined' && mm && mm.n ? (mm.n + '분할') : '분할');
+      } else if (v === 'docset' || v === 'fee') {
+        /* v814f ② — 키보드 열릴 때 상단 막대를 시각적 미니 썸네일 + 아이콘/배지 + 간략 제목 + 톡 하면 복귀 바로 업그레이드 */
+        var pg = 1; try { pg = (typeof ds !== 'undefined' && ds && ds.page != null) ? ds.page : 1; } catch (eD0) {}
+        if (v === 'fee') pg = 1;
+        title = pg === 0 ? '구난동의서' : (pg === 2 ? '표준요금계산서' : '표준 요금표');
+        ico = '#i-note'; badge = pg === 0 ? '동의서' : (pg === 2 ? '계산서' : '요금표'); tkind = 'docset';
+        sub = '보는 중 · 톡 하면 복귀';
       } else {
-        title = miniViewTitle() || '화면';
+        title = miniViewTitle() || '화면'; badge = '화면';
       }
       if (!sub) sub = paused ? '일시정지' : (canPlay ? (paused ? '일시정지' : '재생 중') : '보는 중');
       if (filmTitle) filmTitle.textContent = title;
       if (filmState) filmState.textContent = sub;
       if (filmIcoUse) filmIcoUse.setAttribute('href', ico);
+      if (filmThumb) { try { filmThumb.setAttribute('data-kind', tkind || ''); filmThumb.setAttribute('data-ico', ico.replace('#i-', '')); } catch (eTk) {} }
+      if (filmBadge) filmBadge.textContent = badge;
+      if (filmGo) filmGo.textContent = '복귀 ›';
       if (filmThumbImg) {
         if (thumb) {
           if (filmThumbImg.getAttribute('src') !== thumb) filmThumbImg.setAttribute('src', thumb);
@@ -17361,8 +17631,16 @@
         filmPlayBtn.textContent = paused ? '▶' : '⏸';
         filmPlayBtn.setAttribute('aria-label', paused ? '재생' : '일시정지');
       }
-      try { window.__talkMiniFilm = { on: root.classList.contains('kb-film'), view: v, title: title, sub: sub, paused: paused, canPlay: canPlay, thumb: !!thumb }; } catch (e0) {}
+      try { window.__talkMiniFilm = { on: root.classList.contains('kb-film'), view: v, title: title, sub: sub, paused: paused, canPlay: canPlay, thumb: !!thumb, badge: badge, kind: tkind, restore: true }; } catch (e0) {}
     } catch (e1) {}
+  }
+  /* v814f ② — 필름 바(미니 썸네일) 톡 → 입력칸 포커스 해제 + 키보드 집중 모드 종료 + 열린 화면 그대로 복귀 */
+  function filmRestoreView() {
+    try { var ae = document.activeElement; if (ae && ae.id === 'textInput') ae.blur(); } catch (e0) {}
+    try { applyKbOpen(false); } catch (e1) {}
+    try { ensureViewExpanded('film-tap'); } catch (e2) {}
+    try { window.__talkFilmRestore = (window.__talkFilmRestore || 0) + 1; window.__talkFilmRestoreAt = { view: state.view, at: Date.now(), kbOpen: root.classList.contains('kb-open'), kbFilm: root.classList.contains('kb-film') }; } catch (e3) {}
+    return true;
   }
   function filmCloseView() {
     try {
@@ -17374,7 +17652,12 @@
     try { window.__talkFilmClosed = (window.__talkFilmClosed || 0) + 1; } catch (e4) {}
   }
   /* v813b — 필름 바 버튼을 눌러도 입력칸 포커스(키보드·kb-open)가 풀리지 않게 pointerdown 기본 포커스 이동을 막는다 */
-  if (miniFilm) miniFilm.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('.tr-film-btn')) { try { e.preventDefault(); } catch (e0) {} } });
+  if (miniFilm) miniFilm.addEventListener('pointerdown', function (e) { try { e.preventDefault(); } catch (e0) {} });
+  if (miniFilm) miniFilm.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#filmPlay') || t.closest('#filmClose')) return;
+    e.preventDefault(); e.stopPropagation(); filmRestoreView();
+  });
   if (filmPlayBtn) filmPlayBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
   if (filmCloseBtn) filmCloseBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
   if (filmPlayBtn) filmPlayBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { toggleMiniPlay(); } catch (e0) {} syncMiniFilm(); try { window.__talkFilmPlay = (window.__talkFilmPlay || 0) + 1; } catch (e1) {} });
@@ -17533,8 +17816,23 @@
       if (res) {
         var auto = null;
         try { if (window.__talkCam && typeof window.__talkCam.camLabelAuto === 'function') auto = window.__talkCam.camLabelAuto(res); } catch (e0) {}
-        if (auto && auto.text) {
-          lines = String(auto.text).split(/\n+/).map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+        /* v814f — 라벨용 2줄(42/66자 잘림) 대신 전체 분석 문장(fullLines) 사용 */
+        var src = (auto && auto.fullLines && auto.fullLines.length) ? auto.fullLines : ((auto && auto.text) ? String(auto.text).split(/\n+/) : []);
+        lines = src.map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+        var fullSum = String(res.summary || res.answer || '').replace(/\s+/g, ' ').trim();
+        if (fullSum) {
+          var joined = lines.join(' ');
+          if (joined.indexOf(fullSum) < 0) {
+            /* 구버전/라벨용 잘림 방어: 요약이 더 길면 잘린 마지막 줄을 전체 문장으로 교체 */
+            var wtype = String(res.workType || '').trim();
+            var body = (wtype && fullSum.indexOf(wtype) !== 0) ? (wtype + ' · ' + fullSum) : fullSum;
+            var replaced = false;
+            var tail = fullSum.slice(0, 10);
+            for (var i = lines.length - 1; i >= 1; i--) {
+              if (tail && lines[i].indexOf(tail) >= 0) { lines[i] = body; replaced = true; break; }
+            }
+            if (!replaced) lines.push(body);
+          }
         }
       }
     } catch (e1) {}
@@ -17542,7 +17840,7 @@
       var cand = [res.summary, res.answer, res.notes, res.name, res.docTitle].filter(Boolean);
       if (cand.length) lines = [String(cand[0]).replace(/\s+/g, ' ').trim()];
     }
-    return lines.slice(0, 8);
+    return lines.slice(0, 24);
   }
   function paSetRootAttr() {
     try { root.classList.toggle('photo-ar-open', !!photoAr.open); } catch (e0) {}
@@ -17575,6 +17873,29 @@
     photoAr.el = el;
     return el;
   }
+  /* v814f (steering) — AR 분석 박스를 «실제 사진(<img>) 경계 안쪽 우측 상단»에 쏙 넣는다(까만 여백에 걸침 0)
+     · object-fit:contain 로 그려진 사진 영역을 계산해 Canvas 합성본과 같은 비율(우측 2.2% · 상단 2.6% · 폭 46%)로 배치 */
+  function paLayoutCap() {
+    var el = photoAr.el; if (!el) return;
+    var cap = el.querySelector('#photoArCap'); var img = el.querySelector('#photoArImg');
+    if (!cap || !img) return;
+    try {
+      var vw = el.clientWidth || window.innerWidth || 412, vh = el.clientHeight || window.innerHeight || 900;
+      var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+      if (!nw || !nh) { cap.style.left = ''; cap.style.right = ''; cap.style.top = ''; cap.style.width = ''; return; }
+      var sc = Math.min(vw / nw, vh / nh);
+      var w = nw * sc, h = nh * sc;
+      var left = Math.max(0, (vw - w) / 2), top = Math.max(0, (vh - h) / 2);
+      var capW = Math.min(Math.round(w * 0.46), Math.round(vw - 16));
+      var rightIn = Math.round(w * 0.022), topIn = Math.round(h * 0.026);
+      var capL = Math.max(Math.round(left) + 2, Math.round(left + w - capW - rightIn));
+      var capT = Math.max(Math.round(top) + 2, Math.round(top + topIn));
+      cap.style.left = capL + 'px'; cap.style.right = 'auto'; cap.style.top = capT + 'px'; cap.style.width = capW + 'px';
+      cap.style.maxHeight = Math.max(48, Math.round(h - topIn * 2)) + 'px';
+      var cr = cap.getBoundingClientRect();
+      try { window.__photoArLayout = { imgL: Math.round(left), imgT: Math.round(top), imgW: Math.round(w), imgH: Math.round(h), vw: vw, vh: vh, capL: Math.round(cr.left), capT: Math.round(cr.top), capR: Math.round(cr.right), capB: Math.round(cr.bottom), capW: Math.round(cr.width), capH: Math.round(cr.height), inside: cr.top >= top - 1 && cr.left >= left - 1 && cr.right <= left + w + 1 && cr.bottom <= top + h + 1 }; } catch (eL0) {}
+    } catch (e0) {}
+  }
   function paRenderCaption() {
     var el = photoAr.el; if (!el) return;
     var cap = el.querySelector('#photoArCap');
@@ -17589,6 +17910,7 @@
       else if (!src.length) src = ['판독 결과를 정리하고 있어요'];
       linesEl.innerHTML = src.map(function (t, i) { return '<span class="tr-par-line" style="--i:' + i + '">' + esc(t) + '</span>'; }).join('');
     }
+    try { paLayoutCap(); } catch (eLc0) {}
     try {
       window.__photoAr = {
         open: !!photoAr.open, cap: !!photoAr.capOn, status: photoAr.status,
@@ -17610,6 +17932,7 @@
     if (!wasOpen || !photoAr.at) photoAr.at = Date.now();
     var img = el.querySelector('#photoArImg');
     if (img) {
+      if (!img.__paOnload) { img.__paOnload = 1; img.addEventListener('load', function () { try { paLayoutCap(); } catch (eL1) {} }); img.addEventListener('error', function () { try { paLayoutCap(); } catch (eL2) {} }); }
       try { if (photoAr.dataUrl && img.src !== photoAr.dataUrl) img.src = photoAr.dataUrl; } catch (e0) {}
       img.hidden = !photoAr.dataUrl;
     }
@@ -17672,12 +17995,33 @@
     return true;
   }
   function paWrapText(ctx, txt, maxW) {
-    var out = [], cur = '';
-    for (var i = 0; i < txt.length; i++) {
-      var ch = txt.charAt(i);
-      if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; } else cur += ch;
+    /* v814f — 한국어 어절(공백) 단위 줄바꿈 · 한 어절이 줄보다 길 때만 글자 단위로 나눈다 */
+    var out = [];
+    function pushChars(word) {
+      var piece = '';
+      for (var i = 0; i < word.length; i++) {
+        var ch = word.charAt(i);
+        if (piece && ctx.measureText(piece + ch).width > maxW) { out.push(piece); piece = ch; }
+        else piece += ch;
+      }
+      return piece;
     }
-    if (cur) out.push(cur);
+    String(txt == null ? '' : txt).split(/\n+/).forEach(function (raw) {
+      var line = String(raw).replace(/\s+/g, ' ').trim();
+      if (!line) return;
+      var words = line.split(' ');
+      var cur = '';
+      for (var wi = 0; wi < words.length; wi++) {
+        var w = words[wi];
+        if (!w) continue;
+        var cand = cur ? (cur + ' ' + w) : w;
+        if (ctx.measureText(cand).width <= maxW) { cur = cand; continue; }
+        if (cur) { out.push(cur); cur = ''; }
+        if (ctx.measureText(w).width <= maxW) cur = w;
+        else cur = pushChars(w);
+      }
+      if (cur) out.push(cur);
+    });
     return out;
   }
   /* 원본 사진 + 우측 상단 반투명 분석 글 합성 1장 (Canvas) — 저장·공유 공통 */
@@ -17696,41 +18040,46 @@
         var night = paIsNight();
         var capW = Math.round(W * 0.46), padX = Math.round(W * 0.026), padY = Math.round(W * 0.022);
         var fT = Math.max(13, Math.round(W * 0.019)), fL = Math.max(15, Math.round(W * 0.024));
-        var lineH = Math.round(fL * 1.38), headH = Math.round(fT * 1.72);
         var maxTx = capW - padX * 2;
         var fntT = '900 ' + fT + 'px Pretendard, "Noto Sans KR", sans-serif';
-        var fntL = '800 ' + fL + 'px Pretendard, "Noto Sans KR", sans-serif';
         var tStamp = '판독 시각 ' + paStamp(photoAr.at ? new Date(photoAr.at) : new Date());
-        ctx.font = fntT;
-        var tl = paWrapText(ctx, tStamp, maxTx);
-        var wrapped = [];
-        lines.slice(0, 8).forEach(function (ln) {
+        var srcLines = lines.slice(0, 24);
+        var lineH = 0, headH = 0, tl = [], wrapped = [], capH = 0, capY = Math.round(H * 0.026);
+        var fntL = '800 ' + fL + 'px Pretendard, "Noto Sans KR", sans-serif';
+        /* v814f — 박스 높이 자동 확장 + 글씨 자동 축소: 전체 판독 문장을 잘림 없이 모두 담는다 */
+        for (var pass = 0; pass < 16; pass++) {
+          fntL = '800 ' + fL + 'px Pretendard, "Noto Sans KR", sans-serif';
+          lineH = Math.round(fL * 1.38); headH = Math.round(fT * 1.72);
+          ctx.font = fntT; tl = paWrapText(ctx, tStamp, maxTx);
           ctx.font = fntL;
-          paWrapText(ctx, ln, maxTx).forEach(function (x) { wrapped.push(x); });
-        });
-        /* 합성 글은 최대 14줄 · 캔버스 높이 안에 들어오게 제한 */
-        var maxLines = Math.max(2, Math.floor((H * 0.62 - padY * 2 - fT * 2 - fL) / lineH));
-        if (wrapped.length > maxLines) wrapped = wrapped.slice(0, maxLines);
-        var capH = padY + tl.length * headH + Math.round(fL * 0.45) + wrapped.length * lineH + padY;
-        var x = W - capW - Math.round(W * 0.022), y = Math.round(H * 0.026);
+          wrapped = [];
+          srcLines.forEach(function (ln) { paWrapText(ctx, ln, maxTx).forEach(function (x) { wrapped.push(x); }); });
+          capH = padY + tl.length * headH + Math.round(fL * 0.45) + wrapped.length * lineH + padY;
+          if (capH <= Math.round(H * 0.72) || fL <= 11) break;
+          fL = Math.max(11, Math.round(fL * 0.92));
+        }
+        var x = W - capW - Math.round(W * 0.022), y = capY;
         var rad = Math.round(W * 0.014);
         ctx.save();
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(x, y, capW, capH, rad); else ctx.rect(x, y, capW, capH);
-        ctx.fillStyle = 'rgba(6,18,36,.58)'; ctx.fill();
-        ctx.lineWidth = Math.max(1, Math.round(W * 0.0012)); ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.stroke();
+        /* v814f (steering) — 배경을 맑고 가벼운 반투명 유리로 낮춤 rgba(15,23,42,0.38) · 뒤 차량이 시원하게 비치게 */
+        ctx.fillStyle = 'rgba(15,23,42,.38)'; ctx.fill();
+        ctx.lineWidth = Math.max(1, Math.round(W * 0.0012)); ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.stroke();
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = night ? '#bfe6ff' : '#ffffff';
         ctx.font = fntT;
+        ctx.shadowColor = 'rgba(0,0,0,.42)'; ctx.shadowBlur = Math.max(1, Math.round(W * 0.0016));
         var yy = y + padY + fT;
         tl.forEach(function (t) { ctx.fillText(t, x + padX, yy); yy += headH; });
         yy += Math.round(fL * 0.35);
         ctx.font = fntL;
-        ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = Math.max(2, Math.round(W * 0.003));
         wrapped.forEach(function (t) { ctx.fillText(t, x + padX, yy); yy += lineH; });
         ctx.restore();
         var url = cv.toDataURL('image/jpeg', 0.92);
-        cb && cb({ url: url, w: W, h: H, night: night, lines: lines.slice(), time: tStamp, capW: capW, capH: capH, x: x, y: y });
+        var lastBase = yy - lineH;
+        var allInside = !!wrapped.length && (lastBase + Math.round(fL * 0.34) <= y + capH - padY + 1);
+        cb && cb({ url: url, w: W, h: H, night: night, lines: lines.slice(), srcLines: srcLines.slice(), wrapped: wrapped.slice(), time: tStamp, capW: capW, capH: capH, x: x, y: y, fT: fT, fL: fL, clipped: !allInside, fullSum: String((photoAr.res && photoAr.res.summary) || '') });
       } catch (e) { cb && cb(null); }
     };
     img.onerror = function () { cb && cb(null); };
@@ -17745,7 +18094,7 @@
     var a = document.createElement('a'); a.href = out.url; a.download = name; a.rel = 'noopener';
     a.style.display = 'none'; document.body.appendChild(a); a.click();
     setTimeout(function () { try { a.parentNode && a.parentNode.removeChild(a); } catch (e0) {} }, 600);
-    var rec = { kind: kind || 'save', name: name, w: out.w, h: out.h, len: out.url.length, time: out.time, lines: out.lines, night: out.night, capW: out.capW, capH: out.capH, x: out.x, y: out.y };
+    var rec = { kind: kind || 'save', name: name, w: out.w, h: out.h, len: out.url.length, time: out.time, lines: out.lines, night: out.night, capW: out.capW, capH: out.capH, x: out.x, y: out.y, fL: out.fL, wrapped: out.wrapped ? out.wrapped.length : 0, clipped: !!out.clipped, fullSum: out.fullSum || '' };
     try { window.__photoArLast = rec; } catch (e1) {}
     try { window.__talkPhotoArSave = rec; } catch (e2) {}
     return rec;
@@ -17779,6 +18128,9 @@
     });
     return true;
   }
+
+  try { window.addEventListener('resize', function () { if (photoAr.open) { try { paLayoutCap(); } catch (ePr0) {} } }); } catch (ePr1) {}
+  try { window.addEventListener('orientationchange', function () { setTimeout(function () { if (photoAr.open) { try { paLayoutCap(); } catch (ePr2) {} } }, 260); }); } catch (ePr3) {}
 
   /* 검증용(읽기 전용 성격의 디버그 핸들) */
   /* ══════════════════════════════════════════════════════════════════════════
@@ -18496,11 +18848,12 @@
     charState: function () { return window.__talkChar || null; }, attachBubbleEq: attachBubbleEq, refreshEqBars: refreshEqBars,
     /* v813b — HUD 반투명 반사 글씨 자막 · kb-open 1줄 미니 필름 바 */
     hudLayout: hudLayout, hudShow: hudShow, hudInput: hudInput, hudAnswer: hudAnswer, hudAnswerDone: hudAnswerDone, hudHide: hudHide, HUD_FADE_MS: HUD_FADE_MS,
-    syncMiniFilm: syncMiniFilm, syncKbFilm: syncKbFilm, filmCloseView: filmCloseView,
+    syncMiniFilm: syncMiniFilm, syncKbFilm: syncKbFilm, filmCloseView: filmCloseView, filmRestoreView: filmRestoreView,
+    rkShortcutActivate: rkShortcutActivate, attachShortcutCard: attachShortcutCard,
     /* v814b — AR 사진 판독 집중 뷰 · 배경 밝기 연동 글씨색 · 세로 볼륨 게이지 */
     openPhotoAr: openPhotoAr, updatePhotoAr: updatePhotoAr, failPhotoAr: failPhotoAr, closePhotoAr: closePhotoAr,
     refreshPhotoAr: paRenderCaption, photoArHideCap: photoArHideCap, photoArSave: paSave, photoArShare: paShare, photoArAgain: paAgain,
-    photoArCompose: paCanvasCompose, photoArState: function () { return { open: !!photoAr.open, cap: !!photoAr.capOn, status: photoAr.status, lines: photoAr.lines.slice(), at: photoAr.at, night: paIsNight() }; },
+    photoArCompose: paCanvasCompose, photoArLines: paAnalysisLines, photoArLayout: paLayoutCap, photoArState: function () { return { open: !!photoAr.open, cap: !!photoAr.capOn, status: photoAr.status, lines: photoAr.lines.slice(), at: photoAr.at, night: paIsNight(), layout: window.__photoArLayout || null }; },
     bgLumNow: bgLumNow, bgLumSample: bgLumSample, bgLumEl: bgLumEl, bgLumStart: bgLumStart, bgLumStop: bgLumStop, BG_LUM_MS: BG_LUM_MS,
     bgLumState: function () { return { level: bgLum.last, lum: Math.round(bgLum.lum * 100) / 100, src: bgLum.src, on: bgLum.on, ms: BG_LUM_MS, timer: !!bgLum.timer }; },
     initMusicGauge: initMusicGauge, gkbRefresh: function () { try { gkbCaretSync(); } catch (e0) {} return true; }, gkbCaretSync: gkbCaretSync,
