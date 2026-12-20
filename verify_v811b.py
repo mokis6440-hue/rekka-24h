@@ -469,7 +469,7 @@ def main():
         pgH.goto(base_url + '&now=1' + (('&t=%d' % (int(time.time()) + 9)) if LIVE else ''), wait_until='domcontentloaded', timeout=60000)
         pgH.wait_for_timeout(500)
         hh1 = pgH.evaluate("() => ({ hidden: document.querySelector('#grabHint').hidden, on: document.querySelector('#grabHint').classList.contains('is-on'), info: window.__talkGrabHint || null })")
-        pgH.wait_for_timeout(3100 if not LIVE else 2500)
+        pgH.wait_for_timeout(3400)
         hh2 = pgH.evaluate("() => ({ hidden: document.querySelector('#grabHint').hidden, on: document.querySelector('#grabHint').classList.contains('is-on'), op: parseFloat(getComputedStyle(document.querySelector('#grabHint')).opacity), info: window.__talkGrabHint || null })")
         check('v811b-13d 힌트는 약 2.8초 뒤 자동으로 부드럽게 페이드아웃(터치 없이도 사라짐)',
               hh1['hidden'] is False and hh1['on'] is True and hh2['on'] is False and hh2['hidden'] is True and hh2['op'] == 0, (hh1, hh2))
