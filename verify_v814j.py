@@ -39,6 +39,7 @@ S02 = SHOTS + '/02_화란발안_청북_경로_412x900.png'
 S03 = SHOTS + '/03_청북IC_근처_CCTV_검색필터_412x900.png'
 S04 = SHOTS + '/04_적재몇키로_직전경로거리_412x900.png'
 S05 = SHOTS + '/05_5톤윙바디_발안IC청북_경로견적_412x900.png'
+S06 = SHOTS + '/06_표준요금표_크레인사용대수_1대_412x900.png'
 
 # 청북 매칭 2곳을 뒤쪽에 둬서 ‘이름 매칭 우선 정렬(필터)’이 실제로 동작하는지 확인한다
 CCTV_ITEMS = [
@@ -176,6 +177,7 @@ def main():
               jsCctvKw: tm.includes('function cctvPlaceOf') && tm.includes('function cctvApplyPlaceFilter') && tm.includes('function cctvKwCore') && tm.includes("'&kw=' + encodeURIComponent(kw)") && tm.includes("cctvPlaceOf(all || raw || q)") && tm.includes("place: cctvPlaceOf(s)") && tm.includes("'place:' + place") && tm.includes("if (csub.indexOf('place:') === 0)") && tm.includes('window.__talkCctvQuery') && tm.includes('window.__talkCctvFilter'),
               jsRoute552: tm.includes('function matchRouteDistFollowup') && tm.includes('들려서|들러서') && tm.includes('경로 거리') && tm.includes('견인해서|견인하여|견인해|견인') && tm.includes('var prq = parseRoute(s)'),
               jsRkDistGeo: tm.includes('window.rkDistGeo = function') && tm.includes('geocodePlace(fixPlaceNames(String(q || \\'\\'))'),
+              jsMarkup: tm.includes("'크레인 (사용대수)'") && tm.includes("kind === 'hour' ? '시간' : (kind === 'dolly' ? '회' : '대')") && tm.includes("c.crane.qty + '대 — '"),
               htmlNoOld: !th.includes('?v=814i')
             } }; }""")
         _strip = re.sub(r'/\*.*?\*/', '', v0.get('cssBlock') or '', flags=re.S)
@@ -414,6 +416,31 @@ def main():
               nw['lastUser'] == '전국 관제 지도 틀어줘' and nw['nw'] is True and ('전국관제' in nw['a'] or '전국 관제' in nw['a']), nw)
         ctx4.close()
 
+        # ══════════════════════ 5. (steering) 표준 요금표 2 구난·실비 — «크레인 (사용대수)» · «× 1대» ══════════════════════
+        ctx5 = new_ctx(br, 412, 900)
+        pg5 = ctx5.new_page()
+        pg5.on('pageerror', lambda e: errs.append('FEE:' + str(e)[:240]))
+        goto(pg5, base_url)
+        pg5.evaluate("() => { try { window.__talk.openDocSet('fee'); } catch (e) {} }")
+        pg5.wait_for_timeout(1000)
+        pg5.evaluate("() => { const t = document.getElementById('dsFeeTab2'); if (t) t.click(); }")
+        pg5.wait_for_timeout(500)
+        pg5.evaluate("() => { const c = document.querySelector('.ds-cardmain[data-dstoggle=\"crane\"]'); if (c) c.click(); }")
+        pg5.wait_for_timeout(500)
+        fee = pg5.evaluate("""() => { const q = s => document.querySelector(s); const card = q('.ds-card[data-dsitem="crane"]');
+          const cn = card ? card.querySelector('.ds-cn') : null; const u = q('#dsU_crane'); const p2 = q('.ds-fee-pane[data-dsepane="2"]');
+          return { open: !!p2 && !p2.hidden, cn: cn ? cn.textContent.replace(/\\s+/g, ' ').trim() : '', su: u ? u.textContent : '',
+            qty: (q('#dsQ_crane') || {}).textContent || '', p: (q('#dsP_crane') || {}).textContent || '' }; }""")
+        check('v814j-5a (steering) 표준 요금표 → 2 구난·실비 → 크레인 카드 라벨 «크레인 (사용대수)» (구난장비 기본 4시간 유지) · 단가 안내 «… × 1대» («%s»)' % fee['su'],
+              fee['open'] and '크레인 (사용대수)' in fee['cn'] and '구난장비 기본 4시간' in fee['cn'] and fee['su'].endswith('× 1대') and fee['qty'] == '1', fee)
+        pg5.evaluate("() => { const w = document.querySelector('.ds-cardmain[data-dstoggle=\"winch\"]'); if (w) w.click(); }")
+        pg5.wait_for_timeout(450)
+        wu = pg5.evaluate("() => (document.getElementById('dsU_winch') || {}).textContent || ''")
+        check('v814j-5b 윈치 수량 안내도 «× 1대» (크레인·윈치 = 사용대수 · 크레인 초과 = 시간 · 돌리 = 회 유지)', wu.endswith('× 1대'), {'winchU': wu})
+        pg5.screenshot(path=S06)
+        check('v814j 캡처 06 저장: 06_표준요금표_크레인사용대수_1대_412x900.png', os.path.getsize(S06) > 15000, os.path.getsize(S06))
+        ctx5.close()
+
         # ══════════════════════ LIVE CDN sha256 ══════════════════════
         if LIVE:
             def sha(u):
@@ -433,7 +460,7 @@ def main():
                     hres[fp] = 'err:' + str(ex)[:50]
             check('v814j-6 LIVE CDN sha256 100%% 일치(로컬 = 실서버): %d개 수정 프론트 파일 전부' % len(files), all(x is True for x in hres.values()), hres)
 
-        pep = [e for e in errs if any(e.startswith(p) for p in ('V0:', 'U:', 'FLOW:', 'NW:', '01', '02', '03', '04'))]
+        pep = [e for e in errs if any(e.startswith(p) for p in ('V0:', 'U:', 'FLOW:', 'NW:', 'FEE:', '01', '02', '03', '04'))]
         check('v814j-7 pageerror 총 0 (전 컨텍스트)', len(errs) == 0, errs[:4])
 
         print('FAILS(%d): %s' % (len(fails), fails), flush=True)

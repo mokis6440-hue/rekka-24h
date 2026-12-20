@@ -12700,9 +12700,9 @@
     if (c.safety && c.safety.on) L.push('안전조치비' + (c.safety.flame ? '(불꽃신호기)' : '') + ' — ' + won(c.safety.amount));
     if (c.turn.on) L.push('회차비(하체+10km 운임 50%) — ' + won(c.turn.amount));
     if (c.surAmt > 0) L.push('할증료 ' + c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join('·') + ' — ' + won(c.surAmt));
-    if (c.crane.on) L.push('크레인(기본 4시간) × ' + c.crane.qty + ' — ' + won(c.crane.amount));
+    if (c.crane.on) L.push('크레인(기본 4시간) × ' + c.crane.qty + '대 — ' + won(c.crane.amount));
     if (c.craneOt.on) L.push('크레인 초과 × ' + c.craneOt.qty + '시간 — ' + won(c.craneOt.amount));
-    if (c.winch.on) L.push('윈치(크레인의 40%) × ' + c.winch.qty + ' — ' + won(c.winch.amount));
+    if (c.winch.on) L.push('윈치(크레인의 40%) × ' + c.winch.qty + '대 — ' + won(c.winch.amount));
     if (c.dolly.on) L.push('돌리 × ' + c.dolly.qty + '회 — ' + won(c.dolly.amount));
     if (c.store.on) L.push('보관료 ' + c.store.days + '일' + (c.store.capped ? ' (500,000원 상한)' : '') + ' — ' + won(c.store.amount));
     c.extras.forEach(function (e) { if (e.name || e.amount) L.push((e.name || dsExtraLabel(e.cat)) + ' — ' + won(e.amount) + (e.receipt ? ' (영수증 첨부)' : '')); });
@@ -12900,7 +12900,7 @@
     /* v807e — 할증은 1 견인(할증적용)으로 이동 → 2 구난·실비는 할증 미적용 안내 1줄 */
     h += '<div class="ds-nosur" id="dsNoSur">구난·윈치·돌리·보관료·추가 실비는 할증 미적용(협의 영역)</div>';
     h += '<section class="ds-cat ds-cat-orange"><h4><i class="ds-dot"></i>크레인 · 윈치 · 돌리</h4>';
-    h += dsItemCard('crane', '크레인', '구난장비 기본 4시간');
+    h += dsItemCard('crane', '크레인 (사용대수)', '구난장비 기본 4시간');
     h += dsItemCard('craneOt', '크레인 초과', '매 1시간마다 가산');
     h += dsItemCard('winch', '윈치', '크레인의 40%');
     h += dsItemCard('dolly', '돌리', '견인장비 · 1회 77,000원');
@@ -13108,7 +13108,7 @@
       if (cardEl) { cardEl.classList.toggle('is-on', !!on); var ck = cardEl.querySelector('.ds-ck'); if (ck) ck.textContent = on ? '☑' : '□'; }
       var p = document.getElementById('dsP_' + key); if (p) p.textContent = on ? won(unit * qty) : won(unit) + '~';
       var q = document.getElementById('dsQ_' + key); if (q) q.textContent = String(qty);
-      var u = document.getElementById('dsU_' + key); if (u) u.textContent = (kind === 'dolly' ? '1회 77,000원' : '단가 ' + cvMoney(unit) + '원') + ' × ' + qty + (kind === 'hour' ? '시간' : (kind === 'dolly' ? '회' : ''));
+      var u = document.getElementById('dsU_' + key); if (u) u.textContent = (kind === 'dolly' ? '1회 77,000원' : '단가 ' + cvMoney(unit) + '원') + ' × ' + qty + (kind === 'hour' ? '시간' : (kind === 'dolly' ? '회' : '대'));
     }
     card('crane', c.crane.on, c.crane.unit, c.crane.qty, 'unit');
     card('craneOt', c.craneOt.on, c.craneOt.unit, c.craneOt.qty, 'hour');
