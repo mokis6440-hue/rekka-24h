@@ -331,22 +331,25 @@
 
   /* ── 단계 전환 ───────────────────────────────────────────────────────── */
   function dvSetStep(n) {
-    n = Math.max(1, Math.min(3, Number(n) || 1));
+    var maxS = $('dvP4') ? 4 : 3;   /* v815u — ④ 사고대응·보험사 추가(4화면) */
+    n = Math.max(1, Math.min(maxS, Number(n) || 1));
     if (V.step === n) { dvSyncStepUi(); return; }
     var dir = n > V.step ? 1 : -1;
     V.step = n;
     dvSyncStepUi(dir);
     if (n === 2) dvEnterCctv();
     if (n === 3) dvEnterTrack();
+    if (n === 4) { try { if (window.__rk815uOnStep4) window.__rk815uOnStep4(); } catch (eU4) {} }   /* v815u */
   }
   function dvSyncStepUi(dir) {
     if (!gnRoot) return;
     gnRoot.setAttribute('data-dvstep', String(V.step));
     $$('.dv-step').forEach(function (b) { var on = Number(b.getAttribute('data-dvstep')) === V.step; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    var p1 = $('dvP1'), p2 = $('dvP2'), p3 = $('dvP3');
+    var p1 = $('dvP1'), p2 = $('dvP2'), p3 = $('dvP3'), p4 = $('dvP4');
     if (p1) p1.hidden = (V.step !== 1);
     if (p2) { var was = p2.hidden; p2.hidden = (V.step !== 2); if (was && V.step === 2) dvSlide(p2, dir); }
     if (p3) { var was3 = p3.hidden; p3.hidden = (V.step !== 3); if (was3 && V.step === 3) dvSlide(p3, dir); }
+    if (p4) { var was4 = p4.hidden; p4.hidden = (V.step !== 4); if (was4 && V.step === 4) dvSlide(p4, dir); }   /* v815u — 4화면 */
   }
   function dvSlide(el, dir) {
     try {
@@ -571,7 +574,7 @@
     var p = curPos();
     var btn = $('dvRekkaSubmit'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
     try { localStorage.setItem('rk_gonow_phone_v1', phone); } catch (e0) {}
-    var payload = { name: '', phone: phone, service: V.sym, symptom: V.sym, car: car, vehicle_no: car, lat: p.lat, lng: p.lng, addr: '', member: 0, src: 'gonow-v815t', radius_km: 5 };
+    var payload = { name: '', phone: phone, service: V.sym, symptom: V.sym, car: car, vehicle_no: car, lat: p.lat, lng: p.lng, addr: '', member: 0, src: 'gonow-v815u', radius_km: 5, photos: (window.__rk815uPhotoCount ? window.__rk815uPhotoCount() : 0) };
     try { window.__rk815tLastPost = payload; } catch (e1) {}
     var finish = function (code, mock) {
       if (btn) { btn.disabled = false; btn.textContent = '렉카연대 접수하기'; }
@@ -983,6 +986,7 @@
     }
     setTimeout(function () { if (V.open) dvSyncStepUi(1); }, 0);
     if (opts && opts.sym) { /* openGoNow → gnOpenSheet 훅이 처리 */ }
+    try { if (window.__rk815uOnOpen) window.__rk815uOnOpen(); } catch (eU0) {}   /* v815u — 4화면 · 다국어 · 체크리스트 초기화 */
     try { window.__rk815tState = dvSnapshot(); } catch (e0) {}
   }
   function dvOnClose() {
@@ -992,6 +996,7 @@
     if (gnRoot) gnRoot.classList.remove('dv-on');
     var sh = $('dvSheet'), sbd = $('dvSheetBd'); if (sh) sh.hidden = true; if (sbd) sbd.hidden = true;
     V.sheet = false; V.sub = '';
+    try { if (window.__rk815uOnClose) window.__rk815uOnClose(); } catch (eU1) {}   /* v815u */
     try { window.__rk815tState = dvSnapshot(); } catch (e0) {}
   }
   function dvOpenSheetHook(sym) {

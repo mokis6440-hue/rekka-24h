@@ -18517,7 +18517,8 @@
         { id: 'tel', label: '연락처(전화번호)', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
         { id: 'car', label: '차량번호', req: false, ph: '예) 12가3456' },
         { id: 'model', label: '차종 / 톤수', req: false, ph: '예) 5톤 메가트럭' },
-        { id: 'area', label: '운행 지역', req: false, ph: '예) 경기 안산·시흥' }
+        { id: 'area', label: '운행 지역', req: false, ph: '예) 경기 안산·시흥' },
+        { id: 'ins', label: '가입 보험사', req: false, type: 'select', opts: ['삼성화재','현대해상','DB손해보험','KB손해보험','메리츠화재','한화손해보험','롯데손해보험','흥국화재','하나손해보험'] }   /* v815u — 내 차 등록 ↔ ④ 사고대응·보험사 연동 */
       ] },
     driver: { label: '차주·기사', sub: '출동기사 가입', ico: 'i-truck', hint: '자동차등록증·자격증을 찍으면 더 빨라요', photo: '자동차등록증 · 자격·면허',
       fields: [
@@ -18554,7 +18555,7 @@
   }
   function suValsFromSaved(kind) {
     var j = suLoadSaved(kind); if (!j) return {};
-    if (kind === 'customer') return { name: j.name || '', tel: j.tel || '', car: j.car || '', model: j.model || '', area: j.area || '' };
+    if (kind === 'customer') return { name: j.name || '', tel: j.tel || '', car: j.car || '', model: j.model || '', area: j.area || '', ins: j.ins || '' };
     if (kind === 'driver') return { name: j.name || '', tel: j.tel || '', car: j.car || '', model: j.model || '', lic: j.lic || '', area: j.area || '' };
     if (kind === 'shop') return { name: j.name || '', ceo: j.ceo || j.mgr || '', tel: j.tel || j.mobile || '', area: j.area || j.addr || '', no: j.no || '', kind: j.type || j.kind || '' };
     return { name: j.company || j.name || '', ceo: j.mgr || j.ceo || '', tel: j.tel || '', area: j.area || '', cars: j.cars || '', email: j.email || '' };
@@ -18998,8 +18999,14 @@
       var miss = suState.miss.indexOf(f.id) >= 0;
       var hit = !!(suState.ocrHit && suState.ocrHit[f.id]);
       var val = (suState.vals[f.id] != null ? suState.vals[f.id] : '');
+      if (f.type === 'select') {
+        var sopts = '<option value="">보험사 선택 (선택 안 함)</option>' + (f.opts || []).map(function (o) { return '<option value="' + esc(o) + '"' + (String(val) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+        h += '<label class="tr-su-f' + (miss ? ' is-miss' : '') + '" data-suf-l="' + f.id + '"><span class="tr-su-lb">' + esc(f.label) + (f.req ? ' <em class="tr-su-req">필수</em>' : '') + '</span>'
+          + '<select id="su-' + f.id + '" data-suf="' + f.id + '" class="tr-su-sel">' + sopts + '</select></label>';
+      } else {
       h += '<label class="tr-su-f' + (miss ? ' is-miss' : '') + (hit ? ' is-ocr' : '') + '" data-suf-l="' + f.id + '"><span class="tr-su-lb">' + esc(f.label) + (f.req ? ' <em class="tr-su-req">필수</em>' : '') + '</span>'
         + '<input id="su-' + f.id + '" data-suf="' + f.id + '" type="' + (f.type || 'text') + '"' + (f.type === 'tel' ? ' inputmode="tel"' : '') + (f.ac ? ' autocomplete="' + f.ac + '"' : ' autocomplete="off"') + ' placeholder="' + esc(f.ph || '') + '" value="' + esc(val) + '"' + (miss ? ' aria-invalid="true"' : '') + '></label>';
+      }
     });
     h += '</div>';
     if (suState.miss.length || suState.msg) {
@@ -19030,7 +19037,7 @@
     var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
     var stamp = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
     var obj, localKey = SU_KEYS[kind], pendingKind = 'customer';
-    if (kind === 'customer') { obj = { name: vals.name || '', tel: vals.tel || '', car: (vals.car || '').replace(/\s+/g, ''), model: vals.model || '', area: vals.area || '', memo: '', savedAt: stamp }; pendingKind = 'customer'; }
+    if (kind === 'customer') { obj = { name: vals.name || '', tel: vals.tel || '', car: (vals.car || '').replace(/\s+/g, ''), model: vals.model || '', area: vals.area || '', ins: vals.ins || '', memo: '', savedAt: stamp }; pendingKind = 'customer'; }
     else if (kind === 'driver') { obj = { name: vals.name || '', tel: vals.tel || '', car: (vals.car || '').replace(/\s+/g, ''), model: vals.model || '', lic: vals.lic || '', area: vals.area || '', savedAt: stamp }; pendingKind = 'customer'; }
     else if (kind === 'shop') { obj = { name: vals.name || '', ceo: vals.ceo || '', mgr: vals.ceo || '', tel: vals.tel || '', area: vals.area || '', no: vals.no || '', type: vals.kind || '', savedAt: stamp }; pendingKind = 'shop'; }
     else { obj = { company: vals.name || '', name: vals.name || '', mgr: vals.ceo || '', ceo: vals.ceo || '', tel: vals.tel || '', area: vals.area || '', cars: vals.cars || '', email: vals.email || '', savedAt: stamp }; pendingKind = 'logistics'; }
