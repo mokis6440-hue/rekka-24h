@@ -659,8 +659,39 @@
       try { e.preventDefault(); e.stopPropagation(); } catch (eC0) {}
       if (Date.now() < grabClickIgnoreUntil) return;
       applyGrabZone(btn.getAttribute('data-gz'));
+      try { applyGzSheet(false); } catch (eGs3) {}   /* v815s ③ — 시트에서 고른 뒤 닫기 */
     });
   });
+
+  /* ══ v815s ③ — [⋯] 화면 높이 설정 시트: 첫 화면은 [투명] 1개 + [⋯] 1개만 보이고
+     고정 · 자동 · 말림 3버튼은 [⋯] 시트 안에 그대로 (기능 삭제 0 · 기본 자동) ═════════════ */
+  var gzSheetEl = document.getElementById('gzSheet');
+  var chatMoreBtn = document.getElementById('chatMoreBtn');
+  function gzSheetIsOpen() { return !!(gzSheetEl && !gzSheetEl.hidden); }
+  function applyGzSheet(open) {
+    open = !!open;
+    if (gzSheetEl) gzSheetEl.hidden = !open;
+    if (chatMoreBtn) {
+      chatMoreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      chatMoreBtn.classList.toggle('is-open', open);
+    }
+    try { window.__talkGzSheet = { open: open, at: Date.now() }; } catch (eGs0) {}
+    return open;
+  }
+  function toggleGzSheet(on) { return applyGzSheet(on == null ? !gzSheetIsOpen() : !!on); }
+  if (chatMoreBtn && !chatMoreBtn.__rkBound) {
+    chatMoreBtn.__rkBound = 1;
+    chatMoreBtn.addEventListener('click', function (e) {
+      try { e.preventDefault(); e.stopPropagation(); } catch (eGs1) {}
+      toggleGzSheet();
+      try { window.__talkGzSheetClicks = (window.__talkGzSheetClicks || 0) + 1; } catch (eGs2) {}
+    });
+  }
+  (function () {
+    var bd = document.getElementById('gzSheetBd'), sx = document.getElementById('gzSheetX');
+    if (bd && !bd.__rkBound) { bd.__rkBound = 1; bd.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} applyGzSheet(false); }); }
+    if (sx && !sx.__rkBound) { sx.__rkBound = 1; sx.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} applyGzSheet(false); }); }
+  })();
 
   var drag = null;
   /* v808 — 하단 독(입력창+3분할) 높이를 실측해 CSS 변수로 · 드래그 확장 상한 = 입력창 바로 위 경계(약 88~90%) · 서류·지도·영상 모두 동일 */
@@ -671,7 +702,7 @@
       var gb = gzBarEl ? gzBarEl.getBoundingClientRect() : null;
       var hdEl = chatPane ? chatPane.querySelector('.tr-chat-head') : null;
       var ih = (ib && ib.height > 10) ? Math.round(ib.height) : 101;
-      var gh = (gb && gb.height > 4) ? Math.round(gb.height) : 33;
+      var gh = (gb && gb.height > 4) ? Math.round(gb.height) : 0;   /* v815s ③ — 4버튼 줄(#gzBar) 삭제 · 없으면 0 */
       /* v814h — 채팅 최소 높이(--chat-floor)에 머리줄(레키 52px)까지 포함: 가로 펼침에서도 하단 독이 화면 밖으로 밀리지 않는다 */
       var hh = 0;
       try { hh = (hdEl && getComputedStyle(hdEl).display !== 'none' && hdEl.getClientRects().length) ? Math.round(hdEl.getBoundingClientRect().height) : 0; } catch (eHh0) { hh = 0; }
@@ -683,7 +714,7 @@
       root.style.setProperty('--arc-bottom', (ih + gh + 4) + 'px');
       try { window.__talkDockH = { input: ih, gz: gh, head: hh, floor: ih + gh, chatFloor: chatFloor, navPad: navPad }; } catch (e0) {}
       return { ih: ih, gh: gh, hh: hh, total: Math.round(rb.height || root.clientHeight || 900) };
-    } catch (e) { return { ih: 101, gh: 33, hh: 52, total: root.clientHeight || 900 }; }
+    } catch (e) { return { ih: 101, gh: 0, hh: 52, total: root.clientHeight || 900 }; }
   }
   function dragMaxPx() {
     var m = syncDockMetrics();
@@ -13409,6 +13440,8 @@
         marqH = Math.round(menuMarquee.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0));
       }
     }
+    /* v815s ① — 카테고리 줄이 앱바 바로 아래(뷰보다 앞)로 이동: #appViews.offsetTop 이 이미 카테고리 줄 높이를 포함하므로 두 번 더하지 않는다 */
+    try { if (menuMarquee && viewsHost && (menuMarquee.compareDocumentPosition(viewsHost) & 4)) marqH = 0; } catch (eMrq0) {}
     /* v815h — 공지사항 TV: 상단 공지 박스 + 하단 4탭·패널 높이까지 포함해 16:9 영상 자리를 잡는다 */
     var tvN = tvEl('tvNotice'), tvT = tvEl('tvTabs'), tvP = tvEl('tvPanel');
     /* v815r ③④ — 공지 없음 패널(.is-empty → display:none)은 높이 0 으로 계산해 16:9 영상이 그 자리를 그대로 채운다 */
@@ -23120,7 +23153,9 @@
     rkChanLoadState: function () { return rkChanLoadState; }, rkUrlEntryState: function () { return window.__talkUrlEntry || null; },
     rk815pParseUrlEntry: rk815pParseUrlEntry,
     /* v815r — 스마트 모드(기본) ↔ 큰글씨 모드(45세+) · 공지 없음 중복 박스 제거 */
-    uiMode: function () { return uiMode; }, applyUiMode: applyUiMode, loadUiMode: loadUiMode, toggleUiMode: toggleUiMode, UI_MODE_KEY: UI_MODE_KEY
+    uiMode: function () { return uiMode; }, applyUiMode: applyUiMode, loadUiMode: loadUiMode, toggleUiMode: toggleUiMode, UI_MODE_KEY: UI_MODE_KEY,
+    /* v815s ③ — [⋯] 화면 높이 설정 시트 (고정·자동·말림 복원) · [투명] 1개 */
+    gzSheetOpen: gzSheetIsOpen, applyGzSheet: applyGzSheet, toggleGzSheet: toggleGzSheet
   };
 
   init();
