@@ -230,8 +230,8 @@ def static_checks():
     except Exception: head = '?'
     if LIVE:
         check('LIVE 커밋 반영 — HEAD 커밋 메시지에 v815z', 'v815z' in head, head[:140])
-        try: cfiles = subprocess.check_output(['git', '-C', ROOT, 'show', '--name-only', '--format=', 'HEAD'], text=True).split()
-        except Exception: cfiles = []
+        try: cfiles = subprocess.check_output(['git', '-C', ROOT, 'diff', '--name-only', 'c8caaef', 'HEAD'], text=True).split()
+        except Exception: cfiles = []   # c8caaef(v815y) 이후 v815z 커밋 전체(v815z + hotfix + verify)
         need_c = ['talk.html', 'sw.js', 'assets/talk-mode.js', 'assets/rk-v815z.css', 'verify_v815z.py', 'assets/rekki-daily.json',
                   'assets/rekki-daily-history.json', 'assets/rekki-daily-v789.js', 'index.html', 'assets/rekki-daily.png']
         check('LIVE 커밋 파일 — 핵심 %d종 포함 (talk.html·sw.js·talk-mode.js·rk-v815z.css·verify_v815z.py·에셋·index.html)' % len(need_c),
