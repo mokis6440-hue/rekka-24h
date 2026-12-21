@@ -495,9 +495,10 @@ def talk4_checks(br, hnd, st):
         r587 = last_bubble(pg); out['c587'] = r587
         qfix = pg.evaluate("()=>window.__talkQuoteFix||null"); out['c587_fix'] = qfix
         qlast = pg.evaluate("()=>window.__talkQuoteLast||null")
-        check('#c587 복리 보정 — AI 답(508,600원 복리) 대신 규칙 엔진 «합산 60% = 481,600원» 우선 표시 · 508,600 잔존 0',
-              '481,600' in r587 and '합산 60%' in r587 and '508,600' not in r587 and bool(qfix) and '508,600' in (qfix.get('from') or '') and
-              (qlast or {}).get('via') == 'ai-quote-fix', {'reply': r587[:200], 'fixFrom': (qfix or {}).get('from', '')[:80]})
+        check('#c587 복리 보정 — AI 답(복리·오답) 대신 규칙 엔진 «합산 60% = 481,600원» 우선 표시 · 508,600 잔존 0',
+              '481,600' in r587 and '합산 60%' in r587 and '508,600' not in r587 and bool(qfix) and len(qfix.get('from') or '') > 0 and
+              (LIVE or '508,600' in (qfix.get('from') or '')) and (qlast or {}).get('via') == 'ai-quote-fix',
+              {'reply': r587[:200], 'fixFrom': (qfix or {}).get('from', '')[:80], 'aiIntent': (qfix or {}).get('aiIntent'), 'aiCommand': (qfix or {}).get('aiCommand')})
         pg.screenshot(path=SHOTS + '/_05a_c587.png')
         # #c586 차량번호 → 단순 요금계산기 자동 기입
         say(pg, '12가1234 요금표로 뽑아줘')
