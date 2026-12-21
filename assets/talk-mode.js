@@ -8107,7 +8107,12 @@
      · 채팅 “경로 띄워줘” · 찜 ★ 실행 · 유리폴더 아크 · 4+1 CCTV 하단 통합 지도는 그대로 동작 */
   /* v815i ① — 구난동의서 카드(10/20)는 9/20 «견인 구난 · 표준요금계산서»(3장 세트)로 통합 → 화면 노출만 숨김(코드·기능 유지)
      v815k ③ — 9/20 «견인 구난 · 표준요금계산서»(fee) 카드도 숨김(좌우 스와이프·화살표·점 인디케이터 건너뜀 · 내부 3장 세트 데이터·기능은 그대로 유지) */
-  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1 };
+  /* v815w ⑰차 — 중복 카드 추가 숨김: «날씨»(16/20 → 15/20 «네이버» 안에 이미 포함) · «레키와 대화»(20/20 → 하단 [톡으로 말하기]·[말로 다 한다] 버튼과 중복)
+     → 화면에 보이는 카드 15장 (2026-12-22 · «견인 구난 · 표준요금계산서» fee는 v815k에 이미 숨김 · 카드 데이터·코드·음성·폴더·즐겨찾기·원터치 세트는 100% 유지) */
+  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1, weather: 1, talk: 1 };
+  /* v815w — 카운터·점·좌우 이웃 카드 계산은 «화면에 보이는 카드»만 순서대로(PF_VISIBLE_ORDER). 숨김 칸이 사이에 끼어도 번호가 끊기지 않는다 */
+  var PF_VISIBLE_ORDER = PF_DECK_ORDER.filter(function (k) { return !PF_HIDDEN_KEYS[k]; });
+  function pfVisIdxOf(deckIdx) { var k = PF_DECK_ORDER[deckIdx]; var i = k ? PF_VISIBLE_ORDER.indexOf(k) : -1; return i < 0 ? 0 : i; }
   function pfNextVisibleIdx(from, dir) {
     var n = PF_DECK_ORDER.length; if (!n) return from;
     var d = (dir < 0 ? -1 : 1), i = from;
@@ -8203,32 +8208,36 @@
   }
   /* v807f — 홈 컴팩트 바 내용: 현재 선택 카드 아이콘·제목·부제·N / 16 */
   function updateHomeMini() {
-    var n = PF_DECK_ORDER.length; if (!n) return;
+    var n = PF_DECK_ORDER.length, vn = PF_VISIBLE_ORDER.length; if (!n || !vn) return;
     var idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
     var it = PF_DECK_INDEX[PF_DECK_ORDER[idx]] || PF_DECK_ITEMS[0];
+    var vi = pfVisIdxOf(idx);   /* v815w — 카운터는 화면에 보이는 카드 기준(1 / 15 ~ 15 / 15) */
     var ico = document.getElementById('hmIco'), tt = document.getElementById('hmTitle'), ss = document.getElementById('hmSub'), cc = document.getElementById('hmCount');
     if (ico) { ico.style.background = it.grad; var u = ico.querySelector('use'); if (u) u.setAttribute('href', '#' + it.ico); }
     if (tt) tt.textContent = it.label;
     if (ss) ss.textContent = it.sub;
-    if (cc) cc.textContent = (idx + 1) + ' / ' + n;
+    if (cc) cc.textContent = (vi + 1) + ' / ' + vn;
     try { document.documentElement.setAttribute('data-hm-key', it.key || ''); } catch (eHk) {}
-    try { window.__talkHomeMini = { idx: idx, key: it.key, label: it.label, sub: it.sub, count: (idx + 1) + ' / ' + n, grad: it.grad }; } catch (e0) {}
+    try { window.__talkHomeMini = { idx: vi, deckIdx: idx, key: it.key, label: it.label, sub: it.sub, count: (vi + 1) + ' / ' + vn, grad: it.grad }; } catch (e0) {}
   }
   function renderPf() {
     if (!pfDeck) return;
-    var n = PF_DECK_ORDER.length, idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
+    var n = PF_DECK_ORDER.length, vn = PF_VISIBLE_ORDER.length, idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
+    var vi = pfVisIdxOf(idx);   /* v815w — 위치·이웃 카드·카운터는 화면에 보이는 카드 순서(PF_VISIBLE_ORDER) 기준 */
     $$('.tr-pf-card', pfDeck).forEach(function (b) {
-      var i = PF_DECK_ORDER.indexOf(b.getAttribute('data-pf')); if (i < 0) return;
-      var rel = (i - idx + n) % n;
-      var cls = rel === 0 ? 'is-c' : rel === 1 ? 'is-r' : rel === n - 1 ? 'is-l' : rel === 2 ? 'is-r2' : rel === n - 2 ? 'is-l2' : 'is-far';
+      var key = b.getAttribute('data-pf');
+      var i = PF_DECK_ORDER.indexOf(key); if (i < 0) return;
+      var vj = PF_VISIBLE_ORDER.indexOf(key);
+      var rel = vj < 0 ? -1 : (vj - vi + vn) % vn;
+      var cls = rel === 0 ? 'is-c' : rel === 1 ? 'is-r' : rel === vn - 1 ? 'is-l' : rel === 2 ? 'is-r2' : rel === vn - 2 ? 'is-l2' : 'is-far';
       b.classList.remove('is-c', 'is-r', 'is-l', 'is-r2', 'is-l2', 'is-far');
       b.classList.add(cls);
       b.setAttribute('aria-current', rel === 0 ? 'true' : 'false');
       b.setAttribute('tabindex', rel === 0 ? '0' : '-1');
-      b.setAttribute('data-pf-pos', rel === 0 ? '0' : (rel <= 2 ? String(rel) : (rel >= n - 2 ? '-' + String(n - rel) : 'far')));
+      b.setAttribute('data-pf-pos', rel === 0 ? '0' : (rel === 1 ? '1' : rel === 2 ? '2' : rel === vn - 1 ? '-1' : rel === vn - 2 ? '-2' : 'far'));
     });
-    if (pfDots) $$('i', pfDots).forEach(function (d, i) { d.classList.toggle('on', i === idx); });
-    if (pfCount) pfCount.textContent = (idx + 1) + ' / ' + n;
+    if (pfDots) $$('i', pfDots).filter(function (d) { return !d.classList.contains('is-hidden'); }).forEach(function (d, i) { d.classList.toggle('on', i === vi); });
+    if (pfCount) pfCount.textContent = (vi + 1) + ' / ' + vn;
     if (pfStage) pfStage.setAttribute('data-active', PF_DECK_ORDER[idx]);
     try { updateHomeMini(); } catch (eHm1) {}
     if (pfDeck && !pfDeck.classList.contains('is-ready')) {
@@ -22992,7 +23001,7 @@
     /* v804 — 포트폴리오 전메뉴·★즐겨찾기·배경효과·멀티모니터·전국관제지도·전화번호 보호 */
     PF_ITEMS: PF_ITEMS, PF_INDEX: PF_INDEX, PF_ORDER: PF_ORDER, FAV_KEY: FAV_KEY,
     /* v813b — 부채꼴 홈 캐러셀(정중앙 레키 AI 60초 · 왼쪽 출동·서류 · 오른쪽 이동·휴식 · 기존 16카드) */
-    HOME_SET_CARDS: HOME_SET_CARDS, PF_DECK_ITEMS: PF_DECK_ITEMS, PF_DECK_ORDER: PF_DECK_ORDER, PF_DECK_INDEX: PF_DECK_INDEX,
+    HOME_SET_CARDS: HOME_SET_CARDS, PF_DECK_ITEMS: PF_DECK_ITEMS, PF_DECK_ORDER: PF_DECK_ORDER, PF_DECK_INDEX: PF_DECK_INDEX, PF_VISIBLE_ORDER: PF_VISIBLE_ORDER, pfVisIdxOf: pfVisIdxOf,
     loadPfFavs: loadPfFavs, togglePfFav: togglePfFav, isPfFav: isPfFav, syncPfFavs: syncPfFavs,
     getPfFavs: function () { return pfFavs.slice(); }, favGridHtml: favGridHtml,
     matchBgFxCmd: matchBgFxCmd, applyBgFxCmd: applyBgFxCmd, bgFx: bgFx, bgFxRender: bgFxRender, bgFxSeason: bgFxSeason, bgFxIsXmas: bgFxIsXmas,
