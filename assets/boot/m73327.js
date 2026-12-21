@@ -1302,6 +1302,35 @@ function rkCctvStartSource(item, seamless) {
       v.addEventListener('canplay', function () { rkCctvState(''); });
     } catch (eHk) {}
   }
+  /* v815f — 정지영상(img) 소스 지원: <video> 대신 이미지(cctv-still)로 표시 */
+  if (item.kind !== 'hls') {
+    var stillEl = document.getElementById('cctv-still');
+    if (!stillEl) {
+      stillEl = document.createElement('img');
+      stillEl.id = 'cctv-still'; stillEl.className = 'cctv-video cctv-still'; stillEl.alt = ''; stillEl.setAttribute('aria-hidden', 'true');
+      var stgS = document.getElementById('cctv-stage'); if (stgS) stgS.insertBefore(stillEl, v);
+    }
+    if (item.kind === 'img') {
+      try { v.style.display = 'none'; } catch (eS0) {}
+      try { stillEl.style.display = 'block'; } catch (eS1) {}
+      if (rkCctv.hls) { try { rkCctv.hls.destroy(); } catch (eS2) {} rkCctv.hls = null; }
+      var tokI = (rkCctv.stillTok = (rkCctv.stillTok || 0) + 1);
+      stillEl.onload = function () { if (rkCctv.stillTok !== tokI) return; try { rkCctvState(''); rkCctv.fails = 0; rkCctv.lastMove = Date.now(); } catch (eS3) {} };
+      stillEl.onerror = function () { if (rkCctv.stillTok !== tokI) return; try { rkCctvReconnect('정지영상 오류'); } catch (eS4) {} };
+      stillEl.src = item.stream + (item.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      rkCctv.still = 1;
+      try { window.__rkCctvStill = { on: true, src: stillEl.src, at: Date.now() }; } catch (eS5) {}
+      return;
+    }
+    rkCctv.still = 0;
+    try { stillEl.style.display = 'none'; stillEl.removeAttribute('src'); } catch (eS6) {}
+    try { v.style.display = ''; } catch (eS7) {}
+  } else {
+    rkCctv.still = 0;
+    var stillOff = document.getElementById('cctv-still');
+    if (stillOff) { try { stillOff.style.display = 'none'; } catch (eS8) {} }
+    try { v.style.display = ''; } catch (eS9) {}
+  }
   if (item.kind === 'hls') {
     if (v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')) {
       if (rkCctv.hls) { try { rkCctv.hls.destroy(); } catch (e1) {} rkCctv.hls = null; }
@@ -1348,6 +1377,13 @@ function rkCctvWatchOn() {
   rkCctv.watchTimer = setInterval(function () {
     var v = document.getElementById('cctv-video');
     if (!v || !rkCctv.sel) return;
+    /* v815f — 정지영상(img) 소스는 이미지 로드로 건강 확인 */
+    if (rkCctv.still) {
+      var si = document.getElementById('cctv-still');
+      if (si && si.complete && si.naturalWidth > 0) { rkCctv.lastMove = Date.now(); rkCctv.lastT++; return; }
+      if (Date.now() - (rkCctv.lastMove || 0) > 15000) { rkCctv.lastMove = Date.now(); rkCctvReconnect('정지영상 멈춤'); }
+      return;
+    }
     if (v.error) { rkCctv.lastMove = 0; rkCctvReconnect('영상 오류'); return; }
     if (v.paused) { try { rkCctvPlaySafe(v); } catch (e0) {} }
     if (v.currentTime > rkCctv.lastT + 0.05) { rkCctv.lastT = v.currentTime; rkCctv.lastMove = Date.now(); return; }
@@ -1414,9 +1450,14 @@ function rkCctvFull(on) {
     }
   } catch (eFB) {}
   /* 안드로이드 뒤로가기(시스템)로도 안전하게 닫히도록 히스토리 한 칸 */
+  /* v815f — talk.html 은 1곳 공통 rkStack(rkHistPushFn/rkHistWithdraw)으로 통일(직접 pushState 금지) */
   try {
-    if (on && !rkCctv.__fsHist) { rkCctv.__fsHist = 1; history.pushState({ rkCctvFs: 1 }, ''); }
-    if (!on && rkCctv.__fsHist) { rkCctv.__fsHist = 0; }
+    if (on && !rkCctv.__fsHist) {
+      rkCctv.__fsHist = 1;
+      if (typeof window.rkHistPushFn === 'function' && window.__talkExt) window.rkHistPushFn('cctv-fs', function () { try { rkCctvFull(false); } catch (e0) {} });
+      else history.pushState({ rkCctvFs: 1 }, '');
+    }
+    if (!on && rkCctv.__fsHist) { rkCctv.__fsHist = 0; try { if (typeof window.rkHistWithdraw === 'function' && window.__talkExt) window.rkHistWithdraw('cctv-fs'); } catch (eW) {} }
   } catch (eH) {}
   return false;
 }
@@ -1431,7 +1472,8 @@ try {
   window.addEventListener('popstate', function () {
     try {
       var p = document.getElementById('cctv-player');
-      if (p && p.classList.contains('rk-fs')) { rkCctv.__fsHist = 0; rkCctvFull(false); }
+      /* v815f — 브리지(rkStack)가 있으면 talk 쪽 closeFn 이 닫는다(여기서 이중 닫기 금지) */
+      if (p && p.classList.contains('rk-fs') && !(window.__talkExt && typeof window.rkHistPushFn === 'function')) { rkCctv.__fsHist = 0; rkCctvFull(false); }
     } catch (e0) {}
   });
 } catch (ePop) {}
@@ -1764,16 +1806,69 @@ function rkCctvRoadKind812(name) {
   return 'etc';
 }
 try { window.rkCctvRoadKind812 = rkCctvRoadKind812; } catch (eRoadK) {}
+/* ══ v815f — 4+1 하단 지도 이중 겸용: CCTV 핀 + 출발→경유→도착 경로 노선 선 ══════
+   · 경로 없음: 기존처럼 내 주변 15km CCTV 핀만
+   · 경로 있음: 경로 노선 선 + 노선 주변(약 1.8km) CCTV 핀만 자동 표시(화면 어지러움 방지)
+   · [노선만] 토글(data-routeonly="1"): 핀을 숨기고 노선 선만 */
+function rkCmapRouteInfo() {
+  try {
+    var T = window.__talk;
+    var R = T && T.state && T.state.route;
+    if (!R || !R.coords || R.coords.length < 2) return null;
+    return R;
+  } catch (e0) { return null; }
+}
+function rkCmapRouteOnly() {
+  try { var m = document.getElementById('cctv-map'); return !!(m && m.getAttribute('data-routeonly') === '1'); } catch (e0) { return false; }
+}
+function rkCmapKm(la1, ln1, la2, ln2) {
+  var rad = Math.PI / 180, dLa = (la2 - la1) * rad, dLn = (ln2 - ln1) * rad;
+  var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function rkCmapRouteDistKm(lat, lng, coords) {
+  var best = 1e9, step = Math.max(1, Math.floor(coords.length / 260));
+  for (var i = 0; i < coords.length; i += step) {
+    var c = coords[i];
+    var d = rkCmapKm(lat, lng, Number(c[1]), Number(c[0]));
+    if (d < best) best = d;
+  }
+  return best;
+}
+function rkCmapRoutePaint() {
+  var m = rkCmap.map; if (!m || !window.L) return;
+  if (rkCmap.routeLayer) { try { m.removeLayer(rkCmap.routeLayer); } catch (e0) {} rkCmap.routeLayer = null; }
+  var R = rkCmapRouteInfo();
+  if (!R) { try { window.__rkCmapRouteLayer = { on: false }; } catch (e1) {} return; }
+  try {
+    rkCmap.routeLayer = L.layerGroup().addTo(m);
+    var ll = R.coords.map(function (c) { return [Number(c[1]), Number(c[0])]; });
+    L.polyline(ll, { color: '#ffffff', weight: 8, opacity: .92, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(rkCmap.routeLayer);
+    L.polyline(ll, { color: '#2563eb', weight: 4.5, opacity: .95, interactive: false, lineCap: 'round', lineJoin: 'round' }).addTo(rkCmap.routeLayer);
+    if (R.o && isFinite(Number(R.o.lat))) L.circleMarker([Number(R.o.lat), Number(R.o.lng)], { radius: 7, color: '#ffffff', weight: 2.5, fillColor: '#2563eb', fillOpacity: 1, interactive: false }).addTo(rkCmap.routeLayer);
+    if (R.via && isFinite(Number(R.via.lat))) L.circleMarker([Number(R.via.lat), Number(R.via.lng)], { radius: 7, color: '#ffffff', weight: 2.5, fillColor: '#7c3aed', fillOpacity: 1, interactive: false }).addTo(rkCmap.routeLayer);
+    if (R.d && isFinite(Number(R.d.lat))) L.circleMarker([Number(R.d.lat), Number(R.d.lng)], { radius: 7, color: '#ffffff', weight: 2.5, fillColor: '#e11d48', fillOpacity: 1, interactive: false }).addTo(rkCmap.routeLayer);
+    try { window.__rkCmapRouteLayer = { on: true, pts: ll.length, km: R.km, key: R.key || '', only: rkCmapRouteOnly() }; } catch (e2) {}
+  } catch (e3) {}
+}
 function rkCmapPaint() {
   var m = rkCmap.map;
   if (!m) return;
   if (!rkCmap.pins) rkCmap.pins = L.layerGroup().addTo(m);
   rkCmap.pins.clearLayers();
   var items = rkCctv.items || [], pts = [], i;
+  var Rinfo = rkCmapRouteInfo(), rOnly = rkCmapRouteOnly();
+  var nearRoute = 0;
   for (i = 0; i < items.length; i++) {
     var it = items[i] || {};
     var la = Number(it.lat), ln = Number(it.lng);
     if (!isFinite(la) || !isFinite(ln)) continue;
+    /* v815f — 경로가 있으면 노선 주변(1.8km) 핀만 · [노선만]이면 핀 숨김 */
+    if (Rinfo) {
+      if (rOnly) continue;
+      if (rkCmapRouteDistKm(la, ln, Rinfo.coords) > 1.8) continue;
+      nearRoute++;
+    }
     var on = !!(rkCctv.sel && rkCctv.sel.name === it.name);
     var size = on ? 34 : 28, anc = on ? 17 : 14;
     var mk = L.marker([la, ln], {
@@ -1826,7 +1921,7 @@ function rkCmapPaint() {
      · 반경은 실제 목록을 불러온 값(rkCmap.ringKm, 기본 15km)을 그대로 쓴다 */
   try {
     if (rkCmap.ring) { try { m.removeLayer(rkCmap.ring); } catch (eR0) {} rkCmap.ring = null; }
-    if (h.lat != null && isFinite(h.lat) && !rkCmap.fold) {
+    if (h.lat != null && isFinite(h.lat) && !rkCmap.fold && !Rinfo) {
       var kmR = Number(rkCmap.ringKm) || 15;
       rkCmap.ring = L.layerGroup().addTo(m);
       L.circle([h.lat, h.lng], {
@@ -1852,6 +1947,8 @@ function rkCmapPaint() {
     var eKm = document.getElementById('cctv-ring-km'); if (eKm) eKm.textContent = String(Number(rkCmap.ringKm) || 15);
     var eKm2 = document.getElementById('cctv-key-ring'); if (eKm2) eKm2.textContent = String(Number(rkCmap.ringKm) || 15);
   } catch (eCnt) {}
+  try { rkCmapRoutePaint(); } catch (eRp) {}
+  try { if (Rinfo) window.__rkCmapPinMode = { route: true, only: rOnly, shown: rOnly ? 0 : nearRoute, total: items.length }; else window.__rkCmapPinMode = { route: false, shown: items.length, total: items.length }; } catch (ePm) {}
   rkCmapFit(false);
 }
 function rkCmapPinTap(i) {
@@ -1868,6 +1965,21 @@ function rkCmapPinTap(i) {
 function rkCmapFit(force) {
   var m = rkCmap.map;
   if (!m) return;
+  /* v815f — 경로가 있으면 노선 전체가 보이도록 맞춘다(경로 바뀔 때만) */
+  var Rinfo = rkCmapRouteInfo();
+  if (Rinfo) {
+    var rKay = 'rt|' + String(Rinfo.key || '') + '|' + Rinfo.coords.length;
+    if (!force && rKay === rkCmap.fitKey) return;
+    rkCmap.fitKey = rKay;
+    if (rkCmap.noFit) { rkCmap.noFit = 0; return; }
+    try {
+      var rl = Rinfo.coords.map(function (c) { return [Number(c[1]), Number(c[0])]; });
+      if (rl.length > 1) m.fitBounds(rl, { padding: [30, 30], maxZoom: 14 });
+      else if (rl.length === 1) m.setView(rl[0], 14);
+    } catch (eRt0) {}
+    try { m.invalidateSize(); } catch (eRt1) {}
+    return;
+  }
   var items = rkCctv.items || [], pts = [], i;
   for (i = 0; i < items.length; i++) {
     var la = Number(items[i].lat), ln = Number(items[i].lng);

@@ -38,8 +38,9 @@
     io: null, mask: 0, alerts: {}, alertSig: '', alertAt: 0, alertN: 0, liveSet: {}, inc: null,
     override: {}, failed: {}, swaps: 0
   };
-  /* v813 — 4+1(모바일 4칸)에서는 4칸 모두 라이브 허용(넓은 상황실만 MAX_STREAM=3 유지) */
-  function liveCap() { return (R.cells && R.cells.length > 0 && R.cells.length <= 4) ? 4 : MAX_STREAM; }
+  /* v813 — 4+1(모바일 4칸)에서는 4칸 모두 라이브 허용(넓은 상황실만 MAX_STREAM=3 유지)
+     v815f — ＋화면(6칸)에서도 4채널은 꽉 채워 라이브 유지(5·6번은 썸네일/미리보기) */
+  function liveCap() { return (R.cells && R.cells.length > 0 && R.cells.length <= 6) ? 4 : MAX_STREAM; }
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function cctv() { try { return window.rkCctv || null; } catch (e) { return null; } }
@@ -444,6 +445,20 @@
       c.el.setAttribute('aria-disabled', it ? 'false' : 'true');
     } catch (e0) {}
   }
+  /* v815f — «대기 · 보이면 연결» 검은 칸 대신: 그 CCTV의 정지 썸네일(이미지형 스트림)을 미리 채우고
+     이미지가 없으면 하늘빛 유리 카드로 이름·대기 안내를 보여 준다 */
+  function cellPreview(c, it) {
+    try {
+      if (!c || !c.el) return;
+      var prev = c.el.querySelector('.rkc-rt-prev');
+      var url = (it && it.stream) ? String(it.stream) : '';
+      var isImg = !!(url && (it.kind === 'img' || (it.kind !== 'hls' && !/\.m3u8(\?|$)/i.test(url))));
+      if (isImg) {
+        if (!prev) { prev = document.createElement('img'); prev.className = 'rkc-rt-prev'; prev.alt = ''; prev.setAttribute('aria-hidden', 'true'); prev.loading = 'lazy'; prev.decoding = 'async'; c.el.insertBefore(prev, c.el.firstChild); }
+        if (prev.getAttribute('src') !== url) prev.setAttribute('src', url);
+      } else if (prev && prev.parentNode) { prev.parentNode.removeChild(prev); }
+    } catch (e0) {}
+  }
   function paintRoom(force) {
     if (!R.on) return;
     ensureUI();
@@ -464,9 +479,11 @@
         c.queued = 0;
       }
       cellPaint(c, i);
+      cellPreview(c, it);
       if (same) continue;
-      /* v796 — 라이브는 «보이는 칸 + 사고 칸» 중 상한(3)까지만. 나머지는 경량 카드로 기다린다 */
-      if (!R.liveSet[i] && c.st) { c.st.textContent = '대기 · 보이면 연결'; c.st.hidden = false; }
+      /* v796 — 라이브는 «보이는 칸 + 사고 칸» 중 상한까지만. 나머지는 경량 카드로 기다린다
+         v815f — 검은 빈 칸 대신 썸네일/하늘빛 미리보기 카드(.is-wait)로 채운다 */
+      if (!R.liveSet[i]) { try { c.el.classList.add('is-wait'); } catch (eW0) {} if (c.st) { c.st.textContent = '연결 대기 · 다음 차례'; c.st.hidden = false; } }
       c.queued = 0;
     }
     applyLive();
@@ -590,6 +607,7 @@
     try { c.el.classList.remove('is-live'); } catch (eCl) {}
     cellPaint(c, i);
     if (c.st) { c.st.textContent = '예비 카메라 연결 중…'; c.st.hidden = false; }
+    try { c.el.classList.remove('is-wait'); cellPreview(c, sp); } catch (eCl2) {}
     R.sig = '';
     R.liveSet[i] = 1;
     R.swaps = (R.swaps || 0) + 1;
@@ -606,8 +624,9 @@
     if (!c) return;
     try { if (c.h) { c.h.destroy(); c.h = null; } } catch (e0) {}
     try { c.v.pause(); c.v.removeAttribute('src'); c.v.load(); } catch (e1) {}
-    if (c.st) { c.st.textContent = '대기 · 보이면 연결'; c.st.hidden = false; }
-    try { c.el.classList.remove('is-live'); } catch (e2) {}
+    if (c.st) { c.st.textContent = '연결 대기 · 다음 차례'; c.st.hidden = false; }
+    try { c.el.classList.remove('is-live'); c.el.classList.add('is-wait'); } catch (e2) {}
+    try { cellPreview(c, c.item); } catch (e2b) {}
     c.queued = 0; c.errN = 0; c.tries = 0; c.lastMove = 0; c.lastT = 0;
     delete R.liveSet[i];
   }
@@ -729,7 +748,28 @@
       return;
     }
     if (c.st) { c.st.textContent = '연결 중…'; c.st.hidden = false; }
-    try { c.el.classList.remove('is-live'); } catch (eLv0) {}
+    try { c.el.classList.remove('is-live'); c.el.classList.remove('is-wait'); } catch (eLv0) {}
+    /* v815f — 정지영상(img) 소스: <img class="rkc-rt-img"> 로 즉시 표시 */
+    var imEl = c.el.querySelector('.rkc-rt-img');
+    if (it.kind === 'img') {
+      if (!imEl) { imEl = document.createElement('img'); imEl.className = 'rkc-rt-img'; imEl.alt = ''; imEl.setAttribute('aria-hidden', 'true'); c.el.insertBefore(imEl, c.el.firstChild); }
+      try { v.style.display = 'none'; } catch (eI0) {}
+      try { imEl.style.display = 'block'; } catch (eI1) {}
+      var imgTok = (c.imgTok = (c.imgTok || 0) + 1);
+      imEl.onload = function () { if (c.imgTok !== imgTok) return; c.imgOn = 1; c.lastMove = Date.now(); c.tries = 0; c.errN = 0; if (c.st) c.st.hidden = true; try { c.el.classList.add('is-live'); c.el.classList.remove('is-wait'); } catch (eI2) {} };
+      imEl.onerror = function () { if (c.imgTok !== imgTok) return; c.imgOn = 0; c.errN = (c.errN || 0) + 1;
+        try { c.el.classList.remove('is-live'); } catch (eI3) {}
+        if (c.st) { c.st.textContent = (c.errN >= 2) ? '예비 카메라 찾는 중…' : '다시 연결 중…'; c.st.hidden = false; }
+        if (c.errN === 1) setTimeout(function () { if (R.on && c.item === it) cellBind(c); }, 2200);
+        else { c.errN = 0; setTimeout(function () { if (R.on && c.item === it) swapCell(R.cells.indexOf(c), 'error'); }, 350); } };
+      imEl.src = it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      if (ix >= 0) R.liveSet[ix] = 1;
+      return;
+    } else {
+      if (imEl) { try { imEl.style.display = 'none'; imEl.removeAttribute('src'); } catch (eI4) {} }
+      c.imgOn = 0;
+      try { v.style.display = ''; } catch (eI5) {}
+    }
     if (!c.hook) {
       c.hook = 1;
       v.addEventListener('playing', function () {
@@ -961,11 +1001,13 @@
     for (var i = 0; i < R.cells.length; i++) {
       var c = R.cells[i];
       if (!c.item || !c.v) continue;
+      if (c.item.kind === 'img' && c.imgOn) { c.lastMove = now; continue; }   /* v815f — 정지영상 칸은 이미지 로드됨 */
       if (c.v.readyState >= 3 && c.st && !c.st.hidden) c.st.hidden = true;
       if (c.v.currentTime > c.lastT + 0.05) { c.lastT = c.v.currentTime; c.lastMove = now; c.tries = 0; continue; }
       if (!c.lastMove) { c.lastMove = now; continue; }
-      /* v813 — 일정 시간(9초) 안에 연결 못 한 빈 대기 칸: 자동 재시도 → 예비 카메라 자동 교체 */
-      if (R.liveSet[i] && c.v.readyState < 2 && now - c.lastMove > 9000 && now - (c.lastSwapTry || 0) > 12000) {
+      /* v813 — 일정 시간 안에 연결 못 한 빈 대기 칸: 자동 재시도 → 예비 카메라 자동 교체
+         v815f — 9초 → 5.5초(실폰 091806: 4+1 전부 «연결 중…» 멈춤 사례) · 6초마다 재시도 */
+      if (R.liveSet[i] && c.v.readyState < 2 && now - c.lastMove > 5500 && now - (c.lastSwapTry || 0) > 6000) {
         c.lastSwapTry = now;
         if (swapCell(i, 'timeout')) continue;
         c.lastMove = now - 1000;   /* 예비가 없으면 다시 연결 시도 */
@@ -1140,7 +1182,7 @@
         pool: pool().length, busy: R.busy, queue: R.queue.length,
         cells: R.cells.map(function (c) { return c.item ? c.item.name : null; }),
         states: R.cells.map(function (c) {
-          return { t: c.st ? c.st.textContent : '', hidden: c.st ? !!c.st.hidden : null, w: c.v ? c.v.videoWidth : 0, ct: c.v ? +c.v.currentTime.toFixed(1) : 0 };
+          return { t: c.st ? c.st.textContent : '', hidden: c.st ? !!c.st.hidden : null, w: c.v ? c.v.videoWidth : 0, ct: c.v ? +c.v.currentTime.toFixed(1) : 0, img: c.imgOn ? 1 : 0 };
         }),
         inset1: s1 ? s1.style.getPropertyValue('--rkc-hd-r') : '',
         inset2: s2 ? s2.style.getPropertyValue('--rkc-hd-r') : ''

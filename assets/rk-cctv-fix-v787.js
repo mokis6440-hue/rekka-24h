@@ -91,6 +91,12 @@
       if (t) { try { v.setAttribute('poster', t); } catch (e0) {} }
     }
     try { v.muted = true; v.playsInline = true; } catch (e1) {}
+    /* v815f — 정지영상(img) 소스(#cctv-still 표시 중)는 이미지 로드로 정상 판정(폴백 카드/재연결 문구 금지) */
+    var si787 = document.getElementById('cctv-still');
+    if (v && v.style && v.style.display === 'none' && si787 && si787.style.display !== 'none' && si787.getAttribute('src')) {
+      if (si787.complete && si787.naturalWidth > 0) { tries = {}; if (p.querySelector('.cctv-pane1-fallback') || ($('cctv-state') && !$('cctv-state').hidden)) clearFallback(); }
+      return;
+    }
     var key = String(v.currentSrc || v.src || '') + '|' + (v.readyState || 0);
     var st = v.readyState || 0;
     /* v812 — 영상이 정상(readyState≥2)으로 돌아오면 즉시 폴백·에러 문구 해제 */

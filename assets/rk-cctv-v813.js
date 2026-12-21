@@ -541,7 +541,7 @@
   var autoCctv = { since: 0, lastAt: 0, failed: {}, attempts: 0 };
   function cctvMainVideo() { return $('cctv-video'); }
   function cctvFallbackEl() { return document.querySelector('.cctv-pane1-fallback'); }
-  function cctvMainHealthy(v) { try { return !!(v && !v.error && v.readyState >= 2 && (v.currentTime > 0.05 || !v.paused)); } catch (e) { return false; } }
+  function cctvMainHealthy(v) { try { var si = document.getElementById('cctv-still'); if (v && v.style && v.style.display === 'none' && si && si.style.display !== 'none' && si.complete && si.naturalWidth > 0) return true; return !!(v && !v.error && v.readyState >= 2 && (v.currentTime > 0.05 || !v.paused)); } catch (e) { return false; } }
   function clearCctvFallback() {
     try {
       var fbs = document.querySelectorAll('.cctv-pane1-fallback');

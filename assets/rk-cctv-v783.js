@@ -491,8 +491,13 @@
     }
     fsLabel();
     try {
-      if (on && !C.__fs782hist) { C.__fs782hist = 1; history.pushState({ rkCctvFs782: 1 }, ''); }
-      if (!on) C.__fs782hist = 0;
+      /* v815f — talk.html 은 1곳 공통 rkStack 브리지로 통일(직접 pushState 금지) */
+      if (on && !C.__fs782hist) {
+        C.__fs782hist = 1;
+        if (typeof window.rkHistPushFn === 'function' && window.__talkExt) window.rkHistPushFn('cctv-fs', function () { try { if (typeof window.rkCctvFull === 'function') window.rkCctvFull(false); else fsSet(false); } catch (e0) {} });
+        else history.pushState({ rkCctvFs782: 1 }, '');
+      }
+      if (!on) { if (C.__fs782hist) { try { if (typeof window.rkHistWithdraw === 'function' && window.__talkExt) window.rkHistWithdraw('cctv-fs'); } catch (eW) {} } C.__fs782hist = 0; }
     } catch (e2) {}
     return false;
   }
@@ -567,7 +572,7 @@
     try {
       window.addEventListener('popstate', function () {
         var C = cctv(), p = $('cctv-player');
-        if (C && C.fs && p && p.classList.contains('rk-fs')) { C.__fs782hist = 0; fsSet(false); }
+        if (C && C.fs && p && p.classList.contains('rk-fs') && !(window.__talkExt && typeof window.rkHistPushFn === 'function')) { C.__fs782hist = 0; fsSet(false); }
       });
     } catch (eP) {}
     try {

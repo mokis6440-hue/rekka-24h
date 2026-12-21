@@ -2934,9 +2934,9 @@ html,body{touch-action:manipulation;overscroll-behavior:none;overflow-x:hidden;m
 .tr-route-links{display:contents}                     /* 옛 아래 버튼 줄 흐름 제거(v807h): 바 안 flex 칩으로 합류 */
 .tr-route-bar{position:absolute;left:16px;right:16px;bottom:12px;z-index:7;display:flex;align-items:center;gap:4px;height:28px;pointer-events:none}
 .tr-route-bar > *{pointer-events:auto}
-.tr-rb-chip,.tr-route-bar .tr-route-links a{flex:1 1 auto;min-width:0;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.30);background:rgba(15,23,42,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#fff;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.3px;line-height:1;white-space:nowrap;text-decoration:none;box-shadow:0 3px 10px rgba(2,16,32,.28);overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box}
-.tr-rb-chip:active,.tr-route-bar .tr-route-links a:active{transform:scale(.97);background:rgba(15,23,42,.76)}
-.tr-rb-chip.on{background:rgba(14,165,233,.84);border-color:rgba(255,255,255,.55)}
+.tr-rb-chip,.tr-route-bar .tr-route-links a{flex:1 1 auto;min-width:0;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(15,23,42,.29);-webkit-backdrop-filter:blur(4px) saturate(1.1);backdrop-filter:blur(4px) saturate(1.1);color:#fff;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.3px;line-height:1;white-space:nowrap;text-decoration:none;text-shadow:0 1px 2px rgba(2,16,32,.5);box-shadow:0 2px 8px rgba(2,16,32,.18);overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box}
+.tr-rb-chip:active,.tr-route-bar .tr-route-links a:active{transform:scale(.97);background:rgba(15,23,42,.44)}
+.tr-rb-chip.on{background:rgba(14,165,233,.72);border-color:rgba(255,255,255,.72)}
 .tr-rb-coord{flex:1.35 1 auto;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 .tr-rb-coord::before{content:"📍";font-size:9px;line-height:1}
 /* 위 투명 탭 줄과 겹침 0: 위치 배너·토스트·저작권 표시를 바 위로 올림 */
@@ -5809,4 +5809,67 @@ html.rk-android .ds-sheet-card{padding-bottom:calc(max(48px, env(safe-area-inset
 @media (max-width:380px){
   #dsWrap .ds-tags4 .t{ font-size:10px; letter-spacing:-.4px; padding:3px 1px; }
   #dsFullSlot .ds-tags4 .t{ font-size:10.5px; min-height:30px; }
+}
+
+/* v815f — 부채꼴 카드 «전국고속도로 국도 CCTV» 긴 제목이 잘리지 않게 2줄 허용 */
+.tr-pf-card[data-pf="cctv"].is-c .tr-pf-lb b{font-size:10.6px;letter-spacing:-.55px;white-space:normal;word-break:keep-all;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.tr-pf-card[data-pf="cctv"].is-c .tr-pf-lb span{font-size:8.2px;letter-spacing:-.35px}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v815f — ④ 멀티 모니터 «보험사·휴게소» 칸: 모니터(지도·도로) 배경 위 AR 투명 유리 글씨 + 전체 페이지
+   ═══════════════════════════════════════════════════════════════════════════ */
+.tr-mm-life{position:absolute;inset:0;overflow:hidden;border-radius:0}
+.tr-mm-life-bg{position:absolute;inset:-6%;filter:saturate(.72) brightness(.86)}
+.tr-mm-life-bg .tr-mm-map{position:absolute;inset:0;overflow:hidden;background:#0b2d4d}
+.tr-mm-life-bg .tr-mm-map img{position:absolute;width:256px;height:256px;max-width:none;opacity:.92}
+.tr-mm-life-bg .tr-mm-pin{display:none!important}
+.tr-mm-life-glass{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 9px 8px;
+  color:#fff;text-shadow:0 1px 3px rgba(2,12,26,.9),0 0 8px rgba(2,12,26,.55);
+  background:linear-gradient(180deg,rgba(6,20,38,.10) 0%,rgba(6,20,38,.34) 100%);pointer-events:none}
+.tr-mm-life-hd{display:flex;align-items:center;gap:4px;min-width:0}
+.tr-mm-life-hd i{font-style:normal;font-size:13px;line-height:1}
+.tr-mm-life-hd b{font-size:11px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}
+.tr-mm-life-hd em{margin-left:auto;font-style:normal;font-size:7.6px;font-weight:900;letter-spacing:-.1px;padding:1px 5px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.55);background:rgba(8,47,73,.34);white-space:nowrap}
+.tr-mm-life-l{display:flex;flex-wrap:wrap;gap:1px 5px;font-size:8.4px;font-weight:800;letter-spacing:-.25px;line-height:1.25;opacity:.96}
+.tr-mm-life-l span{white-space:nowrap}
+.tr-mm-life-r{display:flex;align-items:flex-start;gap:3px;font-size:8.2px;font-weight:800;letter-spacing:-.25px;line-height:1.25;opacity:.95;min-width:0}
+.tr-mm-life-r i{font-style:normal;font-size:9px;line-height:1.15}
+.tr-mm-life-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all}
+.tr-mm-life-go{font-style:normal;align-self:flex-start;margin-top:1px;font-size:8.2px;font-weight:900;letter-spacing:-.2px;padding:1px 6px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.62);background:rgba(15,23,42,.28);color:#fff;white-space:nowrap}
+
+.tr-mmlife{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,24,48,.48)}
+.tr-mmlife[hidden]{display:none!important}
+.tr-mmlife-card{width:100%;max-width:760px;max-height:92dvh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;overflow:hidden;
+  background:linear-gradient(180deg,#ffffff 0%,#f2faff 100%);border:1px solid rgba(186,230,253,.95);box-shadow:0 -10px 30px rgba(2,40,70,.3)}
+.tr-mmlife-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:11px 12px 8px;border-bottom:1px solid #dbeafe;background:linear-gradient(180deg,#f0f9ff,#e0f2fe)}
+.tr-mmlife-ttl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tr-mmlife-ttl b{font-size:15px;font-weight:900;color:#0b2540;letter-spacing:-.4px;line-height:1.2}
+.tr-mmlife-ttl span{font-size:10px;font-weight:700;color:#4b7a9e}
+.tr-mmlife-x{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-size:14px;font-weight:900;line-height:1}
+.tr-mmlife-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 12px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:11px}
+.tr-mmlife-sect{display:flex;flex-direction:column;gap:5px}
+.tr-mmlife-sh{font-size:11.5px;font-weight:900;color:#0b3a5c;letter-spacing:-.3px}
+.tr-mmlife-telgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.tr-mmlife-tel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:42px;padding:5px 4px;border-radius:12px;
+  border:1px solid #cbe7fb;background:#fff;text-decoration:none;box-shadow:0 2px 6px rgba(26,105,170,.08);min-width:0}
+.tr-mmlife-tel b{font-size:11.5px;font-weight:900;color:#0b2540;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tr-mmlife-tel span{font-size:11px;font-weight:900;color:#0369a1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-mmlife-tel.blue{background:linear-gradient(160deg,#e0f2fe,#bae6fd);border-color:#7dd3fc}
+.tr-mmlife-tel:active{transform:scale(.96);background:#e0f2fe}
+.tr-mmlife-rest{display:flex;flex-direction:column;gap:5px}
+.tr-mmlife-restrow{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:12px;border:1px solid #cbe7fb;background:#fff;text-decoration:none;box-shadow:0 2px 6px rgba(26,105,170,.07);min-width:0}
+.tr-mmlife-restrow b{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:900;color:#0b2540;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-mmlife-restrow span{flex:0 0 auto;font-size:10px;font-weight:700;color:#4b7a9e;white-space:nowrap}
+.tr-mmlife-restrow em{flex:0 0 auto;font-style:normal;font-size:10px;font-weight:900;color:#0369a1;white-space:nowrap}
+.tr-mmlife-empty{margin:0;font-size:11px;font-weight:700;color:#4b7a9e}
+@media (max-width:380px){
+  .tr-mmlife-telgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .tr-mmlife-tel b{font-size:10.5px}
+  .tr-mmlife-tel span{font-size:10px}
+}
+@media (min-width:674px){
+  .tr-mmlife-telgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
