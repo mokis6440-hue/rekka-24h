@@ -1,0 +1,77 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   v815q — ⑪차 미리보기 (로컬 전용 · 배포 보류)
+   ① 관리자 창 100% 최대 확장 기본 + 헤더 [⤡/⤢ 확대·축소] 토글 + 스크롤 본문 하단 안전 여백
+      (실폰 182641 · 192450 보정 — 열면 기본 100% · 마지막 줄 라벨 «회원결재·정산 … 라이드 ERP» 잘림 0)
+   ② 공지사항 TV — 같은 공지 3중 중복 정리(상단 배너 1줄 + 방송 화면 위 투명 유리 자막만 · 하단 탭 중복 0)
+   ③ 옛 제목 «긴급공지사항 TV» → «공지사항 TV» (talk.html / talk-mode.js / JSON)
+   ④ 스위처 바(#rkTabBar) ● 점·숫자 겹침 0 (flex-shrink:0 · gap 5px · 점 확대/이동 최소) + 라벨 «공지 TV»
+   ⑤ 공지 TV 송출 패널 3탭 구분(① 선택 공지 / ② 직접 글쓰기 / ③ 송출 현황·해제) + 실서버 KV 동기화 안내
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 관리자 창 최대 확장(+헤더 확대/축소 토글) ─────────────────────────── */
+.tr-fpop-maxbtn{flex:0 0 auto;width:30px;height:26px;padding:0;border-radius:999px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-size:14px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tr-fpop-maxbtn:active{transform:scale(.94)}
+.tr-fpop-maxbtn[aria-pressed="true"]{background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-color:#3b82f6;color:#1e40af}
+/* 스크롤 본문 하단 여백 — 최소 28~36px + 홈 인디케이터/제스처 안전 여백 */
+#glassPop.is-adm .tr-fpop-body{padding-bottom:calc(34px + env(safe-area-inset-bottom, 0px))!important;scroll-padding-bottom:34px}
+#glassPop.is-adm-max{position:fixed!important;inset:0!important;z-index:80!important;align-items:stretch!important;justify-content:center!important;padding:calc(4px + env(safe-area-inset-top, 0px)) 6px calc(6px + env(safe-area-inset-bottom, 0px))!important}
+#glassPop.is-adm-max .tr-fpop-card{height:100%!important;max-height:100%!important;border-radius:20px;padding-top:7px}
+#glassPop.is-adm-max .tr-fpop-body{flex:1 1 0;min-height:0}
+/* 최대 확장 중에는 관리자 창이 앱 모니터(z-index:2) 밖 아래 채팅·독 위까지 덮도록 잠시 올린다 */
+.tr-root:has(#glassPop.is-adm-max) #appPane{z-index:40}
+@media (max-width:380px){
+  .tr-fpop-maxbtn{width:28px;height:24px;font-size:13px}
+  .tr-fpop-lockbtn{height:24px;padding:0 7px}
+}
+
+/* ── ② 공지사항 TV — 상단 배너 1줄 + 영상 위 유리 자막만(하단 탭 중복 0) ── */
+.tv-notice .tv-notice-txt{display:block!important;-webkit-line-clamp:unset!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.35}
+.tv-notice.is-cast{border-color:rgba(56,189,248,.95)!important;background:linear-gradient(180deg,rgba(8,47,73,.78),rgba(12,74,110,.72))!important;color:#fff!important;box-shadow:0 0 0 1px rgba(56,189,248,.28) inset,0 2px 10px rgba(2,132,199,.32)!important}
+.tv-notice.is-cast .tv-notice-badge{background:linear-gradient(135deg,#0ea5e9,#2563eb)!important;color:#fff!important;box-shadow:0 0 8px rgba(56,189,248,.6)!important}
+.tv-notice.is-cast.is-cast-direct .tv-notice-badge{background:linear-gradient(135deg,#0284c7,#1d4ed8)!important}
+.tv-notice.is-cast .tv-notice-go{opacity:1;color:#7dd3fc}
+.tv-cast-glass{top:8px}
+.tv-cast-glass .tv-cast-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── ④ 스위처 바(#rkTabBar) 점·숫자 겹침 0 + 라벨 «공지 TV» ─────────────── */
+.rk-tabbar .rk-tab{flex:0 0 auto!important;flex-shrink:0!important;gap:5px!important;padding:0 4px 0 8px!important}
+.rk-tabbar .rk-tab.is-active{gap:5px!important;padding:0 3px 0 7px!important}
+.rk-tabbar .rk-tab-dot{flex:0 0 auto!important;flex-shrink:0!important;width:7px!important;height:7px!important;margin:0 1px 0 0!important}
+.rk-tabbar .rk-tab-n{flex:0 0 auto!important;flex-shrink:0!important;min-width:7px;display:inline-block;text-align:center;line-height:1}
+.rk-tabbar .rk-tab-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-tabbar .rk-tab-x{flex:0 0 auto!important;flex-shrink:0!important}
+/* 활성 점(빨강/초록 공통) — 좌우 이동(translateX) 제거 · 확대 1.1배까지만 → 숫자와 겹치지 않게 */
+.rk-tabbar .rk-tab.is-active .rk-tab-dot,
+.rk-tabbar .rk-tab.is-active .rk-tab-dot[data-dot-contrast="green"]{animation:rkTabDot815q .9s ease-in-out infinite!important}
+.rk-tabbar .rk-tab.is-active .rk-tab-dot[data-dot-contrast="green"]{box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 4px rgba(34,197,94,.86)!important}
+@keyframes rkTabDot815q{0%,100%{transform:scale(.88);opacity:.8}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .rk-tabbar .rk-tab.is-active .rk-tab-dot,
+  .rk-tabbar .rk-tab.is-active .rk-tab-dot[data-dot-contrast="green"]{animation:none!important;transform:none!important}
+}
+
+/* ── ⑤ 공지 TV 송출 패널 — 3탭 구분 + 실서버 KV 동기화 안내 ─────────────── */
+.tr-tvcast-body{gap:8px}
+.tr-tvcast-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:3px;border-radius:14px;background:#e8eff6;border:1px solid #cfe0ef;flex:0 0 auto}
+.tr-tvcast-tab{min-height:40px;padding:4px 3px;border-radius:11px;border:1.5px solid rgba(148,163,184,.35);background:rgba(241,245,249,.92);color:#64748b;font:inherit;font-size:11px;font-weight:900;letter-spacing:-.35px;line-height:1.16;display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tr-tvcast-tab.is-on{background:linear-gradient(135deg,#0b2a49 0%,#12558f 100%);border-color:#0ea5e9;color:#fff;box-shadow:0 4px 12px rgba(12,74,124,.34),inset 0 1px 0 rgba(255,255,255,.22)}
+.tr-tvcast-tab:active{transform:scale(.97)}
+@media (max-width:380px){ .tr-tvcast-tab{font-size:10px;min-height:38px;letter-spacing:-.45px} }
+.tr-tvcast-sec.is-pick,.tr-tvcast-sec.is-write,.tr-tvcast-sec.is-status{background:#fff;border-color:#bfdcf3;box-shadow:0 2px 8px rgba(2,132,199,.08)}
+.tr-tvcast-sec.is-pick{background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%)}
+.tr-tvcast-sec.is-write{background:linear-gradient(180deg,#f5f3ff 0%,#ffffff 100%);border-color:#d8ccfb}
+.tr-tvcast-sec.is-status{background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 100%);border-color:#a7f3d0}
+.tr-tvcast-kv{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border-radius:12px;border:1.5px solid #bae6fd;background:#f0f9ff;color:#075985;font-size:10.5px;font-weight:800;line-height:1.4;word-break:keep-all}
+.tr-tvcast-kv b{font-size:11.5px;font-weight:900;letter-spacing:-.2px}
+.tr-tvcast-kv span{font-size:10px;font-weight:800;color:#3b6e92}
+.tr-tvcast-kv i{font-style:normal;font-size:9.6px;font-weight:700;color:#4b7a9e}
+.tr-tvcast-kv.is-ok{border-color:#6ee7b7;background:#ecfdf5;color:#065f46}
+.tr-tvcast-kv.is-ok b{color:#047857}
+.tr-tvcast-kv.is-ok span{color:#0f766e}
+.tr-tvcast-kv.is-warn{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
+.tr-tvcast-kv.is-warn b{color:#b91c1c}
+.tr-tvcast-kv.is-warn span{color:#b45309}
+.tr-tvcast-kv.is-wait{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+#tvCastStat{font-size:11px;padding:7px 9px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0;word-break:keep-all}
+#tvCastStat.is-off{color:#64748b}
+.tr-tvcast-btn[disabled]{opacity:.45;filter:grayscale(.4)}

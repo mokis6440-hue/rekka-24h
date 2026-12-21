@@ -1524,7 +1524,7 @@
       setTimeout(function () { try { dsMaxLock('open2'); } catch (eDsMx2) {} }, 80);
       setTimeout(function () { try { dsMaxLock('open3'); } catch (eDsMx3) {} }, 240);
     } else if (name === 'main') ensureMainFrame(raw);
-    else if (name === 'reel') { try { syncReelAspect(); } catch (eRlA) {} try { rk815oScale(); rk815oHookVideos(); } catch (eRlS) {} cancelLoading(); }
+    else if (name === 'reel') { try { syncReelAspect(); } catch (eRlA) {} try { rk815oScale(); rk815oHookVideos(); } catch (eRlS) {} try { tvCastSyncGet(); tvCastGlassPos(); } catch (eRlC) {} cancelLoading(); }
     else if (name === 'multi') {
       /* v804 — 멀티 모니터 화면 진입: 아직 배치가 없으면 기본 4분할(혼합 추천 배치)로 */
       if (!mm.layout.length) { mm.n = 4; mm.layout = (MM_PRESET[4] || ['route', 'cctv', 'youtube', 'fee']).slice(); mm.audio = mmDefaultAudio(mm.layout); }
@@ -7226,7 +7226,7 @@
      · 말로 "오른쪽에 유튜브 준비해 줘" → matchSlotAssignCmd → 옆 칸 장전 + 탭 라벨 갱신
      · 홈 [전체 메뉴 한눈에 보기 (60+)] → 4분야 서랍(70개) → 톡방 뷰 즉시 전환 / 본 앱 화면 연결 */
   var FEATURE_VIEWS = ['cctv', 'route', 'fee', 'youtube', 'naver'];
-  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱', reel: '레키 60초 영상', docset: '요금표·서류',
+  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱', reel: '공지사항 TV', docset: '요금표·서류',
     multi: '멀티 모니터', daily: '레키와 일상대화', docscan: '문서 스캔' };   /* v813d — 말림 미니 바 제목이 «화면»으로 뭉뚱그려지지 않게 실제 화면 이름 */
   var DEFAULT_RIGHT = { cctv: 'route', route: 'cctv', naver: 'youtube', fee: 'rel:fee', youtube: 'rel:youtube' };
   var REL_LABEL = { 'rel:fee': '요금 계산기·동의서', 'rel:youtube': '레키 TV·노래방', guide: '사용법' };
@@ -7983,7 +7983,7 @@
     ALL_MENU.forEach(function (c) { c.items.forEach(function (it) { GLASS_ITEM[it[0]] = it; }); });
     ADMIN_MENU.forEach(function (g) { g.items.forEach(function (it) { GLASS_ITEM[it[0]] = it; }); });
   })();
-  var glass = { open: false, folder: null };
+  var glass = { open: false, folder: null, admMax: null };   /* v815q ① — admMax: 관리자 창 100% 최대 확장(기본 true) */
   var glassPop = $('#glassPop'), glassPopHd = $('#glassPopHd'), glassPopTabs = $('#glassPopTabs'), glassPopBody = $('#glassPopBody');
 
   /* ── v804 — 입체 포트폴리오: 고객용 주요 메뉴 전부(🔒 관리자 절대 제외!) + ☆/★ 즐겨찾기 ──
@@ -8481,9 +8481,27 @@
     opts = opts || {};
     var h = '<span class="tr-fpop-hico" aria-hidden="true">' + iconHtml + '</span>'
       + '<div class="tr-fpop-ttl"><b>' + esc(title) + '</b><i>' + esc(sub) + '</i></div>';
+    /* v815q ① — 관리자 헤더: [확대/축소](⤢/⤡) 토글 버튼을 [잠그기] 옆에 */
+    if (opts.maxbtn) h += '<button type="button" class="tr-fpop-maxbtn" data-gmax="1" aria-pressed="true" aria-label="관리자 창 축소 — 기본 크기로" title="관리자 창 확대/축소">⤡</button>';
     if (opts.lockbtn) h += '<button type="button" class="tr-fpop-lockbtn" data-glock="1">잠그기</button>';
     h += '<button type="button" class="tr-fpop-x" data-gpclose="1" aria-label="유리 폴더 닫기">✕</button>';
     return h;
+  }
+  /* v815q ① — 관리자 창(🔓 관리자)은 열면 기본 100% 최대 확장 · 헤더 [⤡/⤢] 로 축소↔최대화 */
+  function glassApplyAdminMax() {
+    if (!glassPop) return false;
+    var isAdm = !!(glass.open && Number(glass.folder) === 4 && state.adminUnlocked);
+    var mx = !!(isAdm && glass.admMax !== false);
+    try { glassPop.classList.toggle('is-adm', isAdm); glassPop.classList.toggle('is-adm-max', mx); } catch (eG0) {}
+    var b = glassPop.querySelector('[data-gmax]');
+    if (b) {
+      b.textContent = mx ? '⤡' : '⤢';
+      b.setAttribute('aria-pressed', mx ? 'true' : 'false');
+      b.setAttribute('aria-label', mx ? '관리자 창 축소 — 기본 크기로' : '관리자 창 확대 — 100% 최대');
+      b.setAttribute('title', mx ? '관리자 창 축소(⤡)' : '관리자 창 확대(⤢)');
+    }
+    try { window.__talkGlassAdm = { isAdm: isAdm, max: mx, folder: glass.folder, admMax: glass.admMax !== false, popH: glassPop ? Math.round(glassPop.getBoundingClientRect().height) : 0 }; } catch (eG1) {}
+    return mx;
   }
   function glassTabs(active) {
     var h = '<button type="button" class="tr-fptab tr-fptab-fav' + (active === 'fav' ? ' on' : '') + '" data-gtab="fav" role="tab" aria-selected="' + (active === 'fav' ? 'true' : 'false') + '">★ 내 모음</button>';
@@ -8588,10 +8606,11 @@
         glassPopBody.innerHTML = glassAdminLockHtml();
         setTimeout(function () { try { var inp = $('#admLockInput'); if (inp && glass.open && !inp.value) inp.focus({ preventScroll: true }); } catch (eAf) {} }, 60);
       } else {
-        glassPopHd.innerHTML = glassHead(GLASS_ADMIN.preview.map(glassMini).join(''), '🔓 관리자', '관리자 모드 · ' + adminTotal() + '개 · 출동 관제·청구·견적·정산·서류함·광고현황', { lockbtn: true });
+        glassPopHd.innerHTML = glassHead(GLASS_ADMIN.preview.map(glassMini).join(''), '🔓 관리자', '관리자 모드 · ' + adminTotal() + '개 · 출동 관제·청구·견적·정산·서류함·광고현황', { lockbtn: true, maxbtn: true });
         glassPopBody.innerHTML = glassAdminGridHtml();
       }
     }
+    try { glassApplyAdminMax(); } catch (eGam) {}
     try { glassPopBody.scrollTop = 0; } catch (eGs) {}
   }
   /* v808 — 유리 폴더 탭 좌우 스와이프 전환 (★ 내 모음 ↔ 출동·CCTV ↔ 만능·서류 ↔ 방송·정보 ↔ 생활·내차 ↔ 🔒 관리자) */
@@ -8611,6 +8630,8 @@
     try { if (arcState.open) closeFolderArc(true); } catch (eArcG) {}
     glass.open = true;
     glassPop.hidden = false;
+    /* v815q ① — 관리자 창은 열면 기본 100% 최대 확장 */
+    if ((which === 4 || Number(which) === 4) && state.adminUnlocked) glass.admMax = true;
     renderGlassPanel(which);
     /* v802 — 유리 폴더가 펼쳐지는 동안 위 화면은 기본 높이(58%)로 펼친 채 유지(자동 말림 29% 금지) */
     try { ensureViewExpanded('glass'); if (!state.sizeLock && !state.pin) setMode('expanded'); } catch (eGx) {}
@@ -8620,7 +8641,8 @@
   }
   function closeGlassPanel(silent) {
     if (!glassPop) return;
-    glass.open = false; glass.folder = null;
+    glass.open = false; glass.folder = null; glass.admMax = null;
+    try { glassPop.classList.remove('is-adm', 'is-adm-max'); } catch (eGAc) {}
     try { if (favBtn) favBtn.classList.remove('is-on'); } catch (eFv1) {}   /* v813d — 내 모음 활성 불빛 해소 */
     if (glassPop.hidden) return;
     glassPop.hidden = true;
@@ -8631,6 +8653,7 @@
     var inp = $('#admLockInput'), err = $('#admLockErr');
     if (v === ADMIN_PASS) {
       unlockAdmin();
+      glass.admMax = true;
       renderGlassPanel(4);
       setStatus('관리자 열림 · 4세트');
       try { window.__talkGlassAdminUnlocked = true; } catch (eGA) {}
@@ -8650,6 +8673,8 @@
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('[data-gpclose]') || t.id === 'glassPopBd') { closeGlassPanel(); return; }
+      var mx = t.closest('[data-gmax]');
+      if (mx) { e.preventDefault(); glass.admMax = !(glass.admMax !== false); glassApplyAdminMax(); return; }
       var lk = t.closest('[data-glock]');
       if (lk) { lockAdmin(); renderGlassPanel(4); setStatus('관리자 다시 잠금'); return; }
       var tab = t.closest('[data-gtab]');
@@ -10468,19 +10493,38 @@
     return rkOffNarrOn;
   }
 
-  /* ── ③ 공지 TV 송출 — 관리자(4984) 직접 OK 시에만! 자동 송출 절대 없음 ── */
+  /* ── ③ 공지 TV 송출 — 관리자(4984) 직접 OK 시에만! 자동 송출 절대 없음 ──
+     v815q ⑤ — 실서버 Worker/KV 전체 사용자 동시 송출:
+       POST /api/notice-tv  (X-Rekka-Key: 4984 · adminKey 4984 · KV notice_tv_v1 · TTL 선택 / 해제 시 삭제)
+       GET  /api/notice-tv  (공개 읽기)
+       실패 시 localStorage(rk-tv-cast-v1) 폴백 + «이 폰에만 저장됨» 안내
+     v815q steering — 패널 상단 3탭 구분: ① 선택 공지 / ② 직접 글쓰기 / ③ 송출 현황·해제 */
   var TV_CAST_KEY = 'rk-tv-cast-v1';
-  var tvCast = { on: false, kind: '', title: '', text: '', id: '', at: 0, by: '' };
-  var tvCastEl = null, tvCastPick = 'off-crane';
+  var TV_CAST_API = W + '/api/notice-tv';
+  var TV_CAST_TTL_DEF = 6 * 3600;   /* v815q — 기본 TTL 6시간(선택 · 해제 시에는 KV 삭제) */
+  var tvCast = { on: false, kind: '', title: '', text: '', id: '', at: 0, by: '', ttl: 0, exp: 0 };
+  var tvCastEl = null, tvCastPick = 'off-crane', tvCastTab = 'pick', tvCastDraft = '';
+  var tvCastSync = { state: 'idle', msg: '', at: 0, server: false, http: 0, err: '' };
+  function tvCastActive() { return !!(tvCast.on && (tvCast.text || tvCast.title)); }
+  function tvCastNorm(j) {
+    j = (j && typeof j === 'object') ? j : {};
+    return { on: !!j.on, kind: String(j.kind || ''), title: String(j.title || ''), text: String(j.text || ''), id: String(j.id || ''), at: Number(j.at || 0), by: String(j.by || ''), ttl: Number(j.ttl || 0), exp: Number(j.exp || 0) };
+  }
+  function tvCastSetSync(state, msg, extra) {
+    tvCastSync = { state: String(state || ''), msg: String(msg || ''), at: Date.now(), server: !!(extra && extra.server), http: Number((extra && extra.http) || 0), err: String((extra && extra.err) || '') };
+    try { window.__talkTvCastSync = tvCastSync; } catch (e0) {}
+    return tvCastSync;
+  }
   function tvCastLoad() {
     try {
       var raw = localStorage.getItem(TV_CAST_KEY);
       if (raw) {
         var j = JSON.parse(raw);
-        if (j && typeof j === 'object') tvCast = { on: !!j.on, kind: String(j.kind || ''), title: String(j.title || ''), text: String(j.text || ''), id: String(j.id || ''), at: Number(j.at || 0), by: String(j.by || '') };
+        if (j && typeof j === 'object') tvCast = tvCastNorm(j);
       }
     } catch (e0) {}
     tvCastApply();
+    tvCastSetSync(tvCastActive() ? 'local-on' : 'local-off', '이 폰 저장소(localStorage) 기준 — 서버 확인 중…', { server: false });
     return tvCast;
   }
   function tvCastSave() { try { localStorage.setItem(TV_CAST_KEY, JSON.stringify(tvCast)); } catch (e0) {} }
@@ -10492,9 +10536,24 @@
     } catch (e1) {}
     return list;
   }
+  /* v815q ② — 방송 화면 위 투명 유리 자막 위치: 레터박스가 있어도 실제 영상 위쪽 가장자리에 얹는다 */
+  function tvCastGlassPos() {
+    try {
+      var wrap = document.getElementById('reelWrap'), v = document.getElementById('reelVideo'), g = document.getElementById('tvCastGlass');
+      if (!wrap || !v || !g) return 0;
+      var wr = wrap.getBoundingClientRect(); var topPx = 8;
+      var vw = v.videoWidth || 0, vh = v.videoHeight || 0;
+      if (vw && vh && wr.width > 0 && wr.height > 0) {
+        var fitH = Math.min(wr.height, wr.width * vh / vw);
+        topPx = Math.max(6, Math.round((wr.height - fitH) / 2 + 8));
+      }
+      g.style.top = topPx + 'px';
+      return topPx;
+    } catch (e0) { return 0; }
+  }
   function tvCastApply() {
     var glass = document.getElementById('tvCastGlass'), tx = document.getElementById('tvCastTx'), tag = document.getElementById('tvCastTag');
-    var on = !!tvCast.on && !!(tvCast.text || tvCast.title);
+    var on = tvCastActive();
     if (glass) {
       glass.hidden = !on;
       if (on) {
@@ -10503,27 +10562,102 @@
       }
       try { glass.setAttribute('aria-hidden', on ? 'false' : 'true'); } catch (eA) {}
     }
+    try { tvCastGlassPos(); } catch (eP) {}
     try {
-      window.__talkTvCast = { on: on, kind: tvCast.kind, title: tvCast.title, text: tvCast.text, id: tvCast.id, at: tvCast.at, by: tvCast.by, auto: false, glass: !!(glass && !glass.hidden), storage: TV_CAST_KEY };
+      window.__talkTvCast = { on: on, kind: tvCast.kind, title: tvCast.title, text: tvCast.text, id: tvCast.id, at: tvCast.at, by: tvCast.by, ttl: tvCast.ttl, exp: tvCast.exp, auto: false, glass: !!(glass && !glass.hidden), storage: TV_CAST_KEY, sync: tvCastSync.state };
     } catch (e2) {}
     return on;
+  }
+  function tvCastSyncGet() {
+    return fetch(TV_CAST_API + '?_=' + Date.now(), { method: 'GET', cache: 'no-store' })
+      .then(function (r) { if (!r || !r.ok) { var er = new Error('http_' + (r ? r.status : 0)); er.http = r ? r.status : 0; throw er; } return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok === false) throw new Error('bad_response');
+        if (j.on && j.notice) {
+          tvCast = tvCastNorm(j.notice); tvCastSave(); tvCastApply();
+          try { tvApply(); } catch (eTv0) {}
+          tvCastSetSync('server-on', '실서버 KV 동기화됨 — 전체 사용자 동시 송출 중 (notice_tv_v1)', { server: true, http: 200 });
+        } else {
+          if (tvCastActive()) { tvCast = tvCastNorm({ on: false }); tvCastSave(); tvCastApply(); try { tvApply(); } catch (eTv1) {} }
+          tvCastSetSync('server-off', '실서버 KV 비어 있음 — 송출 중인 공지 없음 (notice_tv_v1)', { server: true, http: 200 });
+        }
+        try { window.__talkTvCastGet = { ok: true, on: tvCastActive(), sync: tvCastSync.state, at: Date.now() }; } catch (eTv2) {}
+        if (tvCastEl && !tvCastEl.hidden) renderTvCastPanel();
+        return tvCastSync;
+      }).catch(function (e) {
+        var http = Number((e && e.http) || 0);
+        tvCastSetSync(tvCastActive() ? 'local-on' : 'local-off',
+          '⚠ 서버 연결 실패' + (http ? (' (HTTP ' + http + ')') : '') + ' — ' + (tvCastActive() ? '이 폰(localStorage)에만 저장된 상태예요 · 다른 기기에는 안 보여요' : '이 폰 저장소(localStorage) 기준으로 동작해요'),
+          { server: false, http: http, err: String((e && e.message) || e).slice(0, 40) });
+        try { window.__talkTvCastGet = { ok: false, on: tvCastActive(), sync: tvCastSync.state, http: http, err: tvCastSync.err }; } catch (eTv3) {}
+        if (tvCastEl && !tvCastEl.hidden) renderTvCastPanel();
+        return tvCastSync;
+      });
+  }
+  function tvCastPost(payload) {
+    payload = payload || {};
+    var body = { kind: payload.kind || 'direct', title: payload.title || '', text: payload.text || '', id: payload.id || '', adminKey: '4984', by: '4984', ver: 'v815q' };
+    if (Number(payload.ttl) > 0) body.ttl = Number(payload.ttl);
+    try { window.__talkTvCastReq = { at: Date.now(), method: 'POST', body: body }; } catch (eRq) {}
+    return fetch(TV_CAST_API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Rekka-Key': '4984' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r || !r.ok) { var er = new Error('http_' + (r ? r.status : 0)); er.http = r ? r.status : 0; throw er; } return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok === false || !j.notice) throw new Error((j && j.error) || 'bad_response');
+        tvCast = tvCastNorm(j.notice); tvCastSave(); tvCastApply(); try { tvApply(); } catch (eTv4) {}
+        var ttlH = j.notice.ttl ? (Math.round(Number(j.notice.ttl) / 360) / 10) : 0;
+        tvCastSetSync('server-on', '✅ 실서버 송출 성공 — 전체 사용자 동시 송출 (KV notice_tv_v1' + (ttlH ? (' · TTL ' + ttlH + '시간') : '') + ')', { server: true, http: 200 });
+        try { window.__talkTvCastPost = { ok: true, at: j.notice.at, kind: j.notice.kind, text: j.notice.text, sync: tvCastSync.state }; } catch (eTv5) {}
+        if (tvCastEl && !tvCastEl.hidden) renderTvCastPanel();
+        return tvCastSync;
+      }).catch(function (e) {
+        var http = Number((e && e.http) || 0);
+        tvCastSetSync('local-on', '⚠ 서버 송출 실패' + (http ? (' (HTTP ' + http + ')') : '') + ' — 이 폰(localStorage)에만 저장됐어요 · 다른 기기에는 안 보여요', { server: false, http: http, err: String((e && e.message) || e).slice(0, 40) });
+        try { window.__talkTvCastPost = { ok: false, http: http, err: tvCastSync.err, sync: tvCastSync.state }; } catch (eTv6) {}
+        try { if (window.setToast) window.setToast('서버 연결 실패 — 이 폰에만 공지가 저장됐어요.'); } catch (eTv7) {}
+        if (tvCastEl && !tvCastEl.hidden) renderTvCastPanel();
+        return tvCastSync;
+      });
+  }
+  function tvCastPostClear() {
+    try { window.__talkTvCastReq = { at: Date.now(), method: 'POST', body: { action: 'clear', on: false, adminKey: '4984' } }; } catch (eRq2) {}
+    return fetch(TV_CAST_API, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Rekka-Key': '4984' }, body: JSON.stringify({ action: 'clear', on: false, adminKey: '4984', by: '4984', ver: 'v815q' }) })
+      .then(function (r) { if (!r || !r.ok) { var er = new Error('http_' + (r ? r.status : 0)); er.http = r ? r.status : 0; throw er; } return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok === false) throw new Error((j && j.error) || 'bad_response');
+        tvCastSetSync('server-off', '✅ 실서버 송출 해제 완료 — KV notice_tv_v1 삭제됨', { server: true, http: 200 });
+        try { window.__talkTvCastClearPost = { ok: true, cleared: !!j.cleared, sync: tvCastSync.state }; } catch (eTv8) {}
+        if (tvCastEl && !tvCastEl.hidden) renderTvCastPanel();
+        return tvCastSync;
+      }).catch(function (e) {
+        var http = Number((e && e.http) || 0);
+        tvCastSetSync('local-off', '⚠ 서버 해제 실패' + (http ? (' (HTTP ' + http + ')') : '') + ' — 이 폰에서만 꺼졌어요 · 다른 기기에는 남아 있을 수 있어요', { server: false, http: http, err: String((e && e.message) || e).slice(0, 40) });
+        try { window.__talkTvCastClearPost = { ok: false, http: http, err: tvCastSync.err, sync: tvCastSync.state }; } catch (eTv9) {}
+        try { if (window.setToast) window.setToast('서버 해제 실패 — 이 폰에서만 꺼졌어요.'); } catch (eTv10) {}
+        if (tvCastEl && !tvCastEl.hidden) renderTvCastPanel();
+        return tvCastSync;
+      });
   }
   function tvCastDo(obj) {
     if (!isOwnerAdmin()) { try { if (window.setToast) window.setToast('공지 TV 송출은 관리자(4984)만 할 수 있어요.'); } catch (e0) {} return false; }
     obj = obj || {};
     var title = String(obj.title || '').trim(), text = String(obj.text || '').trim();
     if (!title && !text) return false;
-    tvCast = { on: true, kind: String(obj.kind || 'direct'), title: title, text: text, id: String(obj.id || ''), at: Date.now(), by: '4984' };
+    var ttl = (obj.ttl === 0) ? 0 : ((isFinite(Number(obj.ttl)) && Number(obj.ttl) > 0) ? Math.floor(Number(obj.ttl)) : TV_CAST_TTL_DEF);
+    tvCast = { on: true, kind: String(obj.kind || 'direct'), title: title, text: text, id: String(obj.id || ''), at: Date.now(), by: '4984', ttl: ttl, exp: ttl ? (Date.now() + ttl * 1000) : 0 };
     tvCastSave(); tvCastApply();
     try { tvApply(); } catch (e1) {}
     try { window.__talkTvCastDo = { at: tvCast.at, title: title, text: text, kind: tvCast.kind }; } catch (e2) {}
+    tvCastSetSync('sending', '서버로 송출 중…', { server: false });
+    tvCastPost({ kind: tvCast.kind, title: title, text: text, id: tvCast.id, ttl: ttl });
     return true;
   }
   function tvCastClear() {
-    tvCast = { on: false, kind: '', title: '', text: '', id: '', at: Date.now(), by: '' };
+    tvCast = { on: false, kind: '', title: '', text: '', id: '', at: Date.now(), by: '', ttl: 0, exp: 0 };
     tvCastSave(); tvCastApply();
     try { tvApply(); } catch (e0) {}
     try { window.__talkTvCastClear = { at: Date.now() }; } catch (e1) {}
+    tvCastSetSync('sending', '서버에서 해제 중…', { server: false });
+    tvCastPostClear();
     return true;
   }
   function ensureTvCastPanel() {
@@ -10536,6 +10670,8 @@
       if (t === d) { closeTvCastPanel(); return; }
       if (!t || !t.closest) return;
       if (t.closest('#tvCastX')) { e.preventDefault(); closeTvCastPanel(); return; }
+      var tb = t.closest('[data-tvct]');
+      if (tb) { e.preventDefault(); tvCastTab = tb.getAttribute('data-tvct') || 'pick'; renderTvCastPanel(); return; }
       var pk = t.closest('[data-cast-pick]');
       if (pk) { e.preventDefault(); tvCastPick = pk.getAttribute('data-cast-pick'); renderTvCastPanel(); return; }
       if (t.closest('#tvCastSendPick')) {
@@ -10549,41 +10685,69 @@
         var ta = document.getElementById('tvCastInput');
         var txt = ta ? String(ta.value || '').trim() : '';
         if (!txt) { try { var st0 = document.getElementById('tvCastStat'); if (st0) { st0.classList.remove('is-off'); st0.textContent = '직접 쓸 공지 문구를 먼저 적어 주세요.'; } } catch (e0) {} return; }
-        if (tvCastDo({ kind: 'direct', title: '공지', text: txt, id: 'direct' })) { if (ta) ta.value = ''; renderTvCastPanel(); }
+        if (tvCastDo({ kind: 'direct', title: '공지', text: txt, id: 'direct' })) { if (ta) ta.value = ''; tvCastDraft = ''; renderTvCastPanel(); }
         return;
       }
       if (t.closest('#tvCastClear')) { e.preventDefault(); tvCastClear(); renderTvCastPanel(); return; }
       if (t.closest('#tvCastOpenTv')) { e.preventDefault(); closeTvCastPanel(); try { closeGlassPanel(true); } catch (e0b) {} try { ensureViewExpanded('tvcast'); } catch (e1) {} openView('reel', { raw: '' }); try { tvLoadData(); tvApply(); } catch (e2) {} noteActivity(); updateAuto(); return; }
     });
+    d.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'tvCastInput') tvCastDraft = String(e.target.value || '');
+    });
     return d;
+  }
+  function tvCastSyncLabel() {
+    var s = tvCastSync.state || 'idle';
+    if (s === 'server-on') return { cls: 'is-ok', ico: '🌐', t: '실서버 KV 동기화 — 전체 사용자 동시 송출 중', sub: 'Worker /api/notice-tv · KV notice_tv_v1' + (tvCast.ttl ? (' · TTL ' + (Math.round(tvCast.ttl / 360) / 10) + '시간') : '') };
+    if (s === 'server-off') return { cls: 'is-off', ico: '🌐', t: '실서버 KV 동기화 — 송출 중인 공지 없음', sub: 'Worker /api/notice-tv · KV notice_tv_v1 비어 있음' };
+    if (s === 'sending') return { cls: 'is-wait', ico: '⏳', t: '실서버 KV 와 동기화 중…', sub: 'POST /api/notice-tv · KV notice_tv_v1' };
+    if (s === 'local-on') return { cls: 'is-warn', ico: '⚠️', t: '서버 연결 실패 — 이 폰(localStorage)에만 저장됨', sub: '다른 기기에는 안 보여요 · Worker /api/notice-tv 연결 필요' };
+    return { cls: 'is-off', ico: '📴', t: '이 폰 저장소(localStorage) 기준', sub: 'Worker /api/notice-tv 연결 대기' };
   }
   function renderTvCastPanel() {
     var el = ensureTvCastPanel();
     var items = tvCastItems();
     if (!items.some(function (x) { return x.id === tvCastPick; })) tvCastPick = items[0] ? items[0].id : '';
-    var on = !!tvCast.on && !!(tvCast.text || tvCast.title);
-    var statTxt = on ? ('● 송출 중 — ' + (tvCast.kind === 'direct' ? '직접 공지' : '선택 공지') + ' · ' + (tvCast.title ? tvCast.title + ' ' : '') + tvCast.text).slice(0, 74) : '○ 지금은 송출 중이 아니에요 (공지사항 TV 는 평소 그대로)';
+    var on = tvCastActive();
+    var statTxt = on ? ('● 송출 중 — ' + (tvCast.kind === 'direct' ? '직접 공지' : '선택 공지') + ' · ' + (tvCast.title && tvCast.title !== tvCast.text && tvCast.title !== '공지' ? tvCast.title + ' ' : '') + tvCast.text).slice(0, 78) : '○ 지금은 송출 중이 아니에요 (공지사항 TV 는 평소 그대로)';
+    var tab = (tvCastTab === 'write' || tvCastTab === 'status') ? tvCastTab : 'pick';
+    tvCastTab = tab;
+    var sy = tvCastSyncLabel();
     var h = '<div class="tr-tvcast-card" role="document">'
       + '<div class="tr-tvcast-hd"><b>📢 공지 TV 송출</b><span>관리자 4984 전용 · 자동 송출 없음</span><button type="button" class="tr-tvcast-x" id="tvCastX" aria-label="공지 TV 송출 닫기">✕</button></div>'
-      + '<div class="tr-tvcast-body">'
+      + '<div class="tr-tvcast-body" data-tab="' + tab + '">'
       + '<div class="tr-tvcast-note">자동 송출은 절대 하지 않아요 — 이든이 큰 상황·이슈를 먼저 분석해 알려 드리고, <b>사장님이 [송출]을 직접 누를 때만</b> 공지사항 TV 메인 화면에 나갑니다. 송출되면 방송 화면 위에 <b>투명 유리 자막(탭)</b>으로만 얹혀 영상을 가리지 않아요.</div>'
-      + '<div class="tr-tvcast-stat' + (on ? '' : ' is-off') + '" id="tvCastStat">' + esc(statTxt) + '</div>'
-      + '<div class="tr-tvcast-sec"><h3>① 선택 공지 <em>공식채널 · 제보 영상/이슈</em></h3><div class="tr-tvcast-picks">'
-      + items.map(function (it) { return '<button type="button" class="tr-tvcast-pick' + (it.id === tvCastPick ? ' on' : '') + '" data-cast-pick="' + esc(it.id) + '" aria-pressed="' + (it.id === tvCastPick ? 'true' : 'false') + '"><em>' + esc(it.tag) + '</em><span style="flex:1 1 auto;min-width:0"><b>' + esc(it.title) + '</b><span>' + esc(it.text) + '</span></span></button>'; }).join('')
-      + '</div><div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn main" id="tvCastSendPick">📢 이 공지로 TV 송출</button></div></div>'
-      + '<div class="tr-tvcast-sec"><h3>② 직접 글쓰기 <em>원하는 공지 문구 직접 입력</em></h3>'
-      + '<textarea class="tr-tvcast-ta" id="tvCastInput" placeholder="예) 🚨 경부고속도로 서울방향 17km 사고 통제 중 — 우회하세요" aria-label="공지 TV 로 보낼 공지 문구 직접 입력"></textarea>'
-      + '<div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn main" id="tvCastSendDirect">✍️ 직접 글 송출</button><button type="button" class="tr-tvcast-btn danger" id="tvCastClear"' + (on ? '' : ' disabled') + '>■ 송출 해제</button></div></div>'
-      + '<div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn" id="tvCastOpenTv">📺 공지사항 TV 메인 화면 열기</button></div>'
-      + '</div></div>';
+      + '<div class="tr-tvcast-tabs" role="tablist" aria-label="공지 TV 송출 구분 — 선택 공지 · 직접 글쓰기 · 송출 현황·해제">'
+      + '<button type="button" class="tr-tvcast-tab' + (tab === 'pick' ? ' is-on' : '') + '" role="tab" data-tvct="pick" aria-selected="' + (tab === 'pick' ? 'true' : 'false') + '">① 선택 공지</button>'
+      + '<button type="button" class="tr-tvcast-tab' + (tab === 'write' ? ' is-on' : '') + '" role="tab" data-tvct="write" aria-selected="' + (tab === 'write' ? 'true' : 'false') + '">② 직접 글쓰기</button>'
+      + '<button type="button" class="tr-tvcast-tab' + (tab === 'status' ? ' is-on' : '') + '" role="tab" data-tvct="status" aria-selected="' + (tab === 'status' ? 'true' : 'false') + '">③ 송출 현황·해제</button>'
+      + '</div>';
+    if (tab === 'pick') {
+      h += '<div class="tr-tvcast-sec is-pick" data-tvcpane="pick"><h3>① 선택 공지 <em>공식채널 · 제보 영상/이슈</em></h3><div class="tr-tvcast-picks">'
+        + items.map(function (it) { return '<button type="button" class="tr-tvcast-pick' + (it.id === tvCastPick ? ' on' : '') + '" data-cast-pick="' + esc(it.id) + '" aria-pressed="' + (it.id === tvCastPick ? 'true' : 'false') + '"><em>' + esc(it.tag) + '</em><span style="flex:1 1 auto;min-width:0"><b>' + esc(it.title) + '</b><span>' + esc(it.text) + '</span></span></button>'; }).join('')
+        + '</div><div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn main" id="tvCastSendPick">📢 이 공지로 TV 송출</button></div></div>';
+    } else if (tab === 'write') {
+      h += '<div class="tr-tvcast-sec is-write" data-tvcpane="write"><h3>② 직접 글쓰기 <em>원하는 공지 문구 직접 입력</em></h3>'
+        + '<textarea class="tr-tvcast-ta" id="tvCastInput" placeholder="예) 🚨 경부고속도로 서울방향 17km 사고 통제 중 — 우회하세요" aria-label="공지 TV 로 보낼 공지 문구 직접 입력">' + esc(tvCastDraft) + '</textarea>'
+        + '<div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn main" id="tvCastSendDirect">✍️ 직접 글 송출</button></div></div>';
+    } else {
+      h += '<div class="tr-tvcast-sec is-status" data-tvcpane="status"><h3>③ 송출 현황·해제 <em>실서버 KV 동기화</em></h3>'
+        + '<div class="tr-tvcast-stat' + (on ? '' : ' is-off') + '" id="tvCastStat">' + esc(statTxt) + '</div>'
+        + '<div class="tr-tvcast-kv ' + sy.cls + '" id="tvCastKv" data-sync="' + esc(tvCastSync.state) + '"><b>' + sy.ico + ' ' + esc(sy.t) + '</b><span>' + esc(sy.sub) + '</span>' + ((tvCastSync.msg && tvCastSync.msg !== sy.sub) ? '<i>' + esc(tvCastSync.msg) + '</i>' : '') + '</div>'
+        + '<div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn danger" id="tvCastClear"' + (on ? '' : ' disabled') + '>■ 송출 해제</button></div>'
+        + '<div class="tr-tvcast-btns"><button type="button" class="tr-tvcast-btn" id="tvCastOpenTv">📺 공지사항 TV 메인 화면 열기</button></div></div>';
+    }
+    h += '</div></div>';
     el.innerHTML = h;
-    try { window.__tvCastPanel = { open: !el.hidden, pick: tvCastPick, items: items.length, on: on }; } catch (e0) {}
+    try { window.__tvCastPanel = { open: !el.hidden, pick: tvCastPick, items: items.length, on: on, tab: tab, tabs: [].slice.call(el.querySelectorAll('[data-tvct]')).map(function (b) { return b.textContent; }), sync: tvCastSync.state, syncMsg: tvCastSync.msg }; } catch (e0) {}
   }
   function openTvCastPanel() {
     if (!isOwnerAdmin()) { try { if (window.setToast) window.setToast('공지 TV 송출은 관리자(4984)만 열 수 있어요.'); } catch (e0) {} return false; }
     var el = ensureTvCastPanel();
+    tvCastTab = 'pick';
     el.hidden = false; renderTvCastPanel();
     try { rkStackPush('tvcast', function () { closeTvCastPanel(true); }); } catch (e1) {}
+    try { tvCastSyncGet(); } catch (e2) {}
     return true;
   }
   function closeTvCastPanel(silent) {
@@ -10636,10 +10800,10 @@
     try { rk815oScale(); } catch (e0) {}
     window.addEventListener('resize', function () { try { rk815oScale(); } catch (e1) {} });
     window.addEventListener('orientationchange', function () { setTimeout(function () { try { rk815oScale(); } catch (e2) {} }, 320); });
-    try { tvCastLoad(); } catch (e3) {}
+    try { tvCastLoad(); tvCastSyncGet(); } catch (e3) {}
     (function () {   /* 공지 TV 투명 유리 자막 탭 → 전체 공지 */
       var g = document.getElementById('tvCastGlass');
-      if (g && !g.__rkBound) { g.__rkBound = 1; g.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} try { tvOpenFull(0); } catch (e1) {} }); }
+      if (g && !g.__rkBound) { g.__rkBound = 1; g.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} try { tvOpenFull(tvCastActive() ? -1 : 0); } catch (e1) {} }); }
     })();
     (function () {   /* 공지 TV 레이더 로딩 — 영상이 붙으면 사라짐 */
       var v = document.getElementById('reelVideo'), ld = document.getElementById('reelLoad');
@@ -12909,7 +13073,7 @@
     state.nationwide = false;
     openView('reel', { raw: '' });
     ensureViewExpanded('reel');
-    try { tvLoadData(); tvApply(); } catch (eTv0) {}   /* v815h — 긴급공지사항 TV: 공지·업데이트 데이터와 4탭 채움 */
+    try { tvLoadData(); tvApply(); } catch (eTv0) {}   /* v815h — 공지사항 TV: 공지·업데이트 데이터와 4탭 채움 */
     if (reelVideo) {
       try { reelVideo.currentTime = 0; } catch (eRv0) {}
       try { reelVideo.muted = !!state.muted; reelVideo.volume = state.muted ? 0 : Math.max(0, Math.min(1, state.vol)); } catch (eRv1) {}
@@ -12950,7 +13114,7 @@
     });
   }
   /* ══════════════════════════════════════════════════════════════════════════
-     v815h — 긴급공지사항 TV (홈 3/20 카드 → 이 화면 · 배포 보류 미리보기)
+     v815h — 공지사항 TV (홈 3/20 카드 → 이 화면 · 배포 보류 미리보기)
        · 상단 노출 박스: 긴급공지 있으면 빨간 뱃지 + 1~2줄 핵심 요약(톡 → 전체 내용)
                           없으면 «긴급공지 없음» 차분한 유리 톤
        · 본 화면: 기존 60초 레키 AI 영상 그대로 (무음↔소리 토글 유지)
@@ -12960,8 +13124,8 @@
   var RK_TV_DEFAULT = {
     version: 'v815h', updated: '2026-12-21', urgent: [], weather: [],
     updates: [
-      { id: 'u-v815h', ver: 'v815h', date: '2026-12-21', title: '긴급공지사항 TV · 4+1 CCTV 지도 확대 · 구난동의서 서명칸 강조',
-        items: ['홈 3/20 카드가 «긴급공지사항 TV»가 됐어요 — 위 긴급공지 박스 + 아래 4탭(긴급공지 · 업데이트 · 기상·특보 · 이용안내)',
+      { id: 'u-v815h', ver: 'v815h', date: '2026-12-21', title: '공지사항 TV · 4+1 CCTV 지도 확대 · 구난동의서 서명칸 강조',
+        items: ['홈 3/20 카드가 «공지사항 TV»가 됐어요 — 위 긴급공지 박스 + 아래 4탭(긴급공지 · 업데이트 · 기상·특보 · 이용안내)',
                 '4+1 CCTV 하단 지도를 더 크게 · 경로 줄과 [경로 검색]을 1줄로 합치고 [전국 관제 실행] 바로가기를 넣었어요',
                 '키보드가 올라올 때 미니 «도로 CCTV LIVE» 상자에 실제 CCTV 썸네일과 레이더 스캔을 보여 줘요',
                 '구난동의서 차주 서명칸을 빨간 테두리로 눈에 띄게 · 현장 동의 녹음 4버튼을 구분색으로 정리했어요'] },
@@ -13033,16 +13197,21 @@
     var d = tvData();
     var box = tvEl('tvNotice'), bd = tvEl('tvNoticeBadge'), tx = tvEl('tvNoticeTxt'), go = box ? box.querySelector('.tv-notice-go') : null;
     var urgent = tvUrgentAll(d);
+    var castOn = tvCastActive();
+    var cIt = castOn ? tvCastItem() : null;
     if (box) {
-      try { box.classList.toggle('is-cast', !!(tvCast.on && (tvCast.title || tvCast.text))); } catch (eCast0) {}
-      box.classList.toggle('has-urgent', urgent.length > 0);
-      box.classList.toggle('is-empty', urgent.length === 0);
-      box.setAttribute('aria-label', urgent.length ? ('긴급공지 ' + urgent.length + '건 — 톡 하면 전체 내용') : '긴급공지 — 지금은 긴급공지 없음');
-      box.setAttribute('aria-disabled', urgent.length ? 'false' : 'true');
+      try {
+        box.classList.toggle('is-cast', castOn);
+        box.classList.toggle('is-cast-direct', castOn && tvCast.kind === 'direct');
+      } catch (eCast0) {}
+      box.classList.toggle('has-urgent', !castOn && urgent.length > 0);
+      box.classList.toggle('is-empty', !castOn && urgent.length === 0);
+      box.setAttribute('aria-label', castOn ? ('공지 TV 송출 중 — ' + ((cIt.title || cIt.body || '') + ' · 톡 하면 전체 내용')) : (urgent.length ? ('긴급공지 ' + urgent.length + '건 — 톡 하면 전체 내용') : '긴급공지 — 지금은 긴급공지 없음'));
+      box.setAttribute('aria-disabled', (castOn || urgent.length) ? 'false' : 'true');
     }
-    if (bd) bd.textContent = urgent.length ? ('🚨 긴급공지 ' + urgent.length) : '긴급공지';
-    if (tx) tx.textContent = urgent.length ? tvSummaryText(urgent) : '긴급공지 없음';
-    if (go) go.hidden = !urgent.length;
+    if (bd) bd.textContent = castOn ? (tvCast.kind === 'direct' ? '📢 직접 공지' : '📢 공지 TV') : (urgent.length ? ('🚨 긴급공지 ' + urgent.length) : '긴급공지');
+    if (tx) tx.textContent = castOn ? String(cIt.title || cIt.body || '').slice(0, 90) : (urgent.length ? tvSummaryText(urgent) : '긴급공지 없음');
+    if (go) go.hidden = !(castOn || urgent.length);
     var tabs = tvEl('tvTabs');
     if (tabs) {
       var bs = tabs.querySelectorAll('.tv-tab');
@@ -13053,7 +13222,7 @@
       }
     }
     tvRenderPanel();
-    try { window.__talkTv = { version: d.version, source: tvState.source, tab: tvState.tab, urgent: urgent.length, weather: d.weather.length, updates: d.updates.length, guide: d.guide.length, notice: tx ? tx.textContent : '', empty: urgent.length === 0, cast: !!(tvCast.on && (tvCast.title || tvCast.text)) }; } catch (e0) {}
+    try { window.__talkTv = { version: d.version, source: tvState.source, tab: tvState.tab, urgent: urgent.length, weather: d.weather.length, updates: d.updates.length, guide: d.guide.length, notice: tx ? tx.textContent : '', empty: urgent.length === 0 && !castOn, cast: castOn, castText: castOn ? String((cIt && (cIt.title || cIt.body)) || '') : '', panelCastDup: false }; } catch (e0) {}
   }
   function tvRenderPanel() {
     var panel = tvEl('tvPanel'); if (!panel) return;
@@ -13063,6 +13232,8 @@
       var emptyT = k === 'urgent' ? '긴급공지 없음' : '기상·특보 없음';
       var emptyS = k === 'urgent' ? '지금은 긴급공지가 없어요 · 사고·통제·점검이 생기면 여기에 바로 표시돼요.'
                                   : '지금은 기상·특보가 없어요 · 결빙·폭설·안개 특보가 발표되면 여기에 표시돼요.';
+      /* v815q ② — 송출 공지는 상단 배너 1줄 + 방송 화면 위 유리 자막에만. 하단 긴급공지 탭에 같은 문구를 또 넣지 않는다 */
+      if (!arr.length && k === 'urgent' && tvCastActive()) emptyS = '송출 중인 공지는 위 상단 배너와 방송 화면 자막에만 표시돼요.';
       if (!arr.length) h = '<div class="tv-empty"><b>' + emptyT + '</b><span>' + emptyS + '</span></div>';
       else h = arr.map(function (it, i) {
         return '<button type="button" class="tv-item is-urgent" data-tvfull="' + i + '"><b>' + tvEsc(it.title || '') + '</b>' + (it.time ? '<i>' + tvEsc(it.time) + '</i>' : '') + '<span>' + tvEsc(it.body || '') + '</span></button>';
@@ -13087,16 +13258,20 @@
     try { window.__talkTvSet = { tab: k, at: Date.now() }; } catch (e0) {}
   }
   function tvOpenFull(idx) {
-    var d = tvData(); var urg0 = tvUrgentAll(d); if (!urg0.length) return false;
+    var d = tvData(); var real = tvUrgentAll(d);
+    var cIt = tvCastItem();
+    /* idx === -1: 상단 배너·유리 자막에서 연 전체 공지(송출 공지 포함) · 0 이상: 하단 긴급공지 탭의 실제 긴급공지 */
+    var list = (idx === -1 && cIt) ? [cIt].concat(real) : real;
+    if (!list.length) return false;
     var el = tvEl('tvFull'); if (!el) return false;
     var body = tvEl('tvFullBody'), ttl = tvEl('tvFullTitle');
-    if (ttl) ttl.textContent = '🚨 긴급공지 ' + urg0.length + '건';
-    if (body) body.innerHTML = urg0.map(function (it) {
+    if (ttl) ttl.textContent = (idx === -1 && cIt) ? '📢 공지 TV 송출' : ('🚨 긴급공지 ' + list.length + '건');
+    if (body) body.innerHTML = list.map(function (it) {
       return '<article class="tv-full-it"><b>' + tvEsc(it.title || '') + '</b>' + ((it.time || it.date) ? '<i>' + tvEsc(it.time || it.date) + '</i>' : '') + '<p>' + tvEsc(it.body || '').replace(/\n/g, '<br>') + '</p></article>';
     }).join('');
     el.hidden = false;
     try { rkStackPush('tvnf', function () { tvCloseFull(true); }); } catch (e1) {}
-    try { window.__talkTvFull = { open: true, n: urg0.length }; } catch (e2) {}
+    try { window.__talkTvFull = { open: true, n: list.length, cast: idx === -1 && !!cIt }; } catch (e2) {}
     return true;
   }
   function tvCloseFull(silent) {
@@ -13121,6 +13296,7 @@
       box.__tvBound = 1;
       box.addEventListener('click', function (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        if (tvCastActive()) { tvOpenFull(-1); return; }
         var d = tvData();
         if (d.urgent.length) tvOpenFull(0);
         else { tvSetTab('urgent'); try { if (window.setToast) window.setToast('지금은 긴급공지가 없어요.'); } catch (e1) {} }
@@ -13142,15 +13318,18 @@
       fx.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} tvCloseFull(false); });
     }
   }
-  /* v815o ③ — 공지 TV 송출(관리자 4984 가 직접 누를 때만 on) — 긴급공지 목록 맨 앞에 송출 공지를 얹는다 */
+  /* v815q ② — 하단 긴급공지 탭은 실제 데이터 공지만. 송출 공지는 상단 배너 1줄 + 방송 화면 위 유리 자막에만
+     → 같은 문구가 배너 · 직접 공지 줄 · 하단 탭 본문 3곳에 반복되던 중복 제거 */
+  function tvCastItem() {
+    if (!tvCastActive()) return null;
+    var tx = String(tvCast.text || '').replace(/\s+/g, ' ').trim();
+    var ti = String(tvCast.title || '').replace(/\s+/g, ' ').trim();
+    var generic = !ti || ti === '공지' || ti === tx || ti === '공지 TV';
+    return { title: generic ? tx : ti, body: generic ? (tvCast.kind === 'direct' ? tx : '') : (tx && tx !== ti ? tx : ''), time: '관리자 송출', cast: true, kind: tvCast.kind || 'direct' };
+  }
   function tvUrgentAll(d) {
     d = d || tvData();
-    var arr = (d.urgent || []).slice();
-    if (tvCast.on && (tvCast.title || tvCast.text)) {
-      var ct0 = (tvCast.title && tvCast.title !== '공지') ? tvCast.title : (tvCast.text || tvCast.title || '공지 TV');
-      arr.unshift({ title: ct0, body: (tvCast.text && tvCast.text !== ct0) ? tvCast.text : (tvCast.title && tvCast.title !== ct0 ? tvCast.title : ''), time: '관리자 송출', cast: true });
-    }
-    return arr;
+    return (d.urgent || []).slice();
   }
   function tvSetData(d) {   /* 시험·관리자용: 공지 데이터를 바로 넣어 표시 확인 */
     tvState.data = tvNorm(d || {}); tvState.source = 'injected';
@@ -13186,7 +13365,7 @@
         marqH = Math.round(menuMarquee.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0));
       }
     }
-    /* v815h — 긴급공지사항 TV: 상단 공지 박스 + 하단 4탭·패널 높이까지 포함해 16:9 영상 자리를 잡는다 */
+    /* v815h — 공지사항 TV: 상단 공지 박스 + 하단 4탭·패널 높이까지 포함해 16:9 영상 자리를 잡는다 */
     var tvN = tvEl('tvNotice'), tvT = tvEl('tvTabs'), tvP = tvEl('tvPanel');
     var tvNH = tvN ? (tvN.offsetHeight || 40) : 0;
     var tvTH = tvT ? (tvT.offsetHeight || 32) : 0;
@@ -17482,7 +17661,7 @@
       var it = ytState.items && ytState.items[ytState.idx];
       return (it && it.title) ? String(it.title).slice(0, 40) : '유튜브';
     }
-    if (v === 'reel') return '레키 60초 영상';
+    if (v === 'reel') return '공지사항 TV';
     if (v === 'route') return state.nationwide ? '전국 관제 지도' : '경로 지도';
     return VIEW_LABEL[v] || '화면';
   }
@@ -19297,19 +19476,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815p'], js: ['assets/rk-life-v731.js?v=815p'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815p'], js: ['assets/rk-docscan-v655.js?v=815p'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815q'], js: ['assets/rk-life-v731.js?v=815q'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815q'], js: ['assets/rk-docscan-v655.js?v=815q'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815p', 'assets/rk-cctv-v812.css?v=815p', 'assets/rk-cctv-v813.css?v=815p', 'assets/rk-cctv-v815f.css?v=815p', 'assets/rk-cctv-v815h.css?v=815p', 'assets/rk-cctv-v815n.css?v=815p'],
-      js: ['assets/boot/m73327.js?v=815p', 'assets/boot/m85025.js?v=815p', 'assets/boot/m85914.js?v=815p', 'assets/boot/m85303.js?v=815p',
-        'assets/rk-cctv-v783.js?v=815p', 'assets/rk-cctv-more-v789.js?v=815p', 'assets/rk-cctv-fix-v787.js?v=815p', 'assets/rk-room-v773.js?v=815p',
-        'assets/rk-cctv-v812.js?v=815p', 'assets/rk-cctv-v813.js?v=815p', 'assets/rk-cctv-v815f.js?v=815p', 'assets/rk-cctv-v815h.js?v=815p'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815p', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815q', 'assets/rk-cctv-v812.css?v=815q', 'assets/rk-cctv-v813.css?v=815q', 'assets/rk-cctv-v815f.css?v=815q', 'assets/rk-cctv-v815h.css?v=815q', 'assets/rk-cctv-v815n.css?v=815q'],
+      js: ['assets/boot/m73327.js?v=815q', 'assets/boot/m85025.js?v=815q', 'assets/boot/m85914.js?v=815q', 'assets/boot/m85303.js?v=815q',
+        'assets/rk-cctv-v783.js?v=815q', 'assets/rk-cctv-more-v789.js?v=815q', 'assets/rk-cctv-fix-v787.js?v=815q', 'assets/rk-room-v773.js?v=815q',
+        'assets/rk-cctv-v812.js?v=815q', 'assets/rk-cctv-v813.js?v=815q', 'assets/rk-cctv-v815f.js?v=815q', 'assets/rk-cctv-v815h.js?v=815q'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815q', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -21224,7 +21403,7 @@
         sub = ready ? ((paused ? '일시정지' : '재생 중') + (chNm ? (' · ' + chNm) : '')) : '유튜브';
         badge = '유튜브';
       } else if (v === 'reel') {
-        ico = '#i-film'; title = '레키 60초 영상'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
+        ico = '#i-film'; title = '공지사항 TV'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
         thumb = 'assets/rekki-60s-ad-poster.jpg?v=805'; badge = '60초';
       } else if (v === 'cctv') {
         /* v815h ② — kb-open 미니 «도로 CCTV LIVE»: 텅 빈 파란 네모 대신 활성 CCTV 실제 영상/스틸 썸네일
@@ -22141,7 +22320,7 @@
       if (kind === 'cctv') return 'CCTV';
       if (kind === 'naver') return '네이버';
       if (kind === 'multi') return '멀티';
-      if (kind === 'reel') return '60초 영상';
+      if (kind === 'reel') return '공지 TV';
       if (kind === 'main') return '본 앱';
       if (kind === 'karaoke') {
         var kt = (t && t.sub) ? String(t.sub) : '';
@@ -22743,7 +22922,7 @@
     /* v805 — 60초 v2 쌍·사용 설명서 5장·타자기 안내·탭별 바로 검색·라이브 지도·다국어 토글 */
     GUIDE_CARDS: GUIDE_CARDS, openGuide: openGuide, closeGuide: closeGuide, guideIsOpen: guideIsOpen, guideActionByKey: guideActionByKey,
     matchReelCmd: matchReelCmd, openReelAd: openReelAd, closeReelAd: closeReelAd,
-    /* v815h — 긴급공지사항 TV (상단 긴급공지 박스 · 하단 4탭 · 전체 내용) */
+    /* v815h — 공지사항 TV (상단 긴급공지 박스 · 하단 4탭 · 전체 내용) */
     tvApply: tvApply, tvSetTab: tvSetTab, tvOpenFull: tvOpenFull, tvCloseFull: tvCloseFull, tvLoadData: tvLoadData, tvSetData: tvSetData,
     tvGet: function () { return { state: tvState.data, source: tvState.source, tab: tvState.tab }; },
     syncReelAspect: syncReelAspect,
@@ -22885,6 +23064,7 @@
     openOffSheet: openOffSheet, closeOffSheet: closeOffSheet, offSendComment: offSendComment, toggleOffNarr: toggleOffNarr, openReportFromOff: openReportFromOff,
     RK_OFF_VIDS: RK_OFF_VIDS, RK_OFF_MIN_MS: RK_OFF_MIN_MS, rkOffModCheck: rkOffModCheck, rkOffComments: rkOffComments,
     openTvCastPanel: openTvCastPanel, closeTvCastPanel: closeTvCastPanel, tvCastDo: tvCastDo, tvCastClear: tvCastClear, tvCastLoad: tvCastLoad, tvCastItems: tvCastItems,
+    tvCastSyncGet: tvCastSyncGet, tvCastSyncState: function () { return tvCastSync; }, tvCastActive: tvCastActive, tvCastGlassPos: tvCastGlassPos, glassApplyAdminMax: glassApplyAdminMax,
     tvCastState: function () { return window.__talkTvCast || null; },
     rk815oScale: rk815oScale, rk815oRatioCat: rk815oRatioCat, rk815oMarkVideoRatio: rk815oMarkVideoRatio,
     rk815oScaleState: function () { return window.__talkScale || null; },
