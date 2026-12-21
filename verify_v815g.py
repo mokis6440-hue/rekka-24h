@@ -608,7 +608,11 @@ def layout_checks(br, hnd):
         first_gesture(pg, w, h)
         rec = {'vw': w, 'vh': h}
         # 1) 홈 부채꼴 카드
-        ev("()=>window.__talk.setPfIdx(6)"); pg.wait_for_timeout(600)
+        ev("()=>window.__talk.setPfIdx(6)")
+        if LIVE:
+            # 실서버는 첫 로딩·인트로 애니메이션 편차가 있어 중심 카드 글자가 실제 크기를 가질 때까지 기다린 뒤 측정
+            wait_until(pg, "()=>{ var e=document.querySelector('.tr-pf-card.is-c .tr-pf-lb b'); if(!e) return false; var r=e.getBoundingClientRect(); return r.width>1 && r.height>1; }", tries=30, step=200)
+        pg.wait_for_timeout(600)
         o = ev(LAY_JS, [{'sel': '.tr-pf-card.is-c .tr-pf-lb b', 'need': 1, 'vclip': True}, {'sel': '.tr-pf-card.is-c .tr-pf-lb span', 'need': 1},
                         {'sel': '.tr-pf-card.is-c .tr-pf-lb em', 'need': 1}, {'sel': '.tr-pf-card.is-c .tr-pf-tap', 'need': 1}, {'sel': '#pfCount', 'need': 1, 'nowrap': True}])
         rec['home'] = {'overflow': o['overflow'], 'overlap': o['overlap'], 'clip': o['clip'], 'missing': o['missing'], 'scrollW': o['scrollW']}
