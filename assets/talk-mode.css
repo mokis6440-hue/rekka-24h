@@ -6358,3 +6358,75 @@ html[data-hm-key="scan"] .tr-home-mini .hm-tx span{ font-size:8.6px; letter-spac
   .tr-par-memo b{ font-size:8.2px; }
   .tr-par-memo textarea{ height:30px; font-size:9.4px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815k (미리보기 검수용 · 배포 보류)
+   ① 구난·실비 등 수량형 항목 미체크 기본값 0 · 적용(체크) 후 카드 = 연한 빨간 테두리
+   ② 어디든 배경색별 라이브 점(●) 자동 대비 — 빨강·분홍·주황 배경 위 → 선명한 녹색(#22c55e) 펄스
+   ③ 9/20 «견인 구난 · 표준요금계산서» 카드 숨김(내부 3장 세트 유지) · 2/20 «견인·구난»
+   ④ 3/20 «공지사항 TV» (부제 공지 · 업데이트 · 특보 · 이용안내)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ③ 9/20 카드 숨김(좌우 스와이프·화살표·점 인디케이터 건너뜀 · 코드·기능 유지) ── */
+.tr-pf-card[data-pf="fee"]{display:none!important}
+
+/* ── ① 적용(체크) 후 구난·실비 카드 — 연한 빨간 테두리(#fca5a5 / rgba(239,68,68,.55)) + 은은한 연분홍 그림자 ── */
+#dsWrap .ds-fee-pane .ds-card.is-on,
+#dsFullSlot.is-fee .ds-card.is-on{
+  border-color:#fca5a5!important;
+  box-shadow:inset 0 0 0 1.5px rgba(239,68,68,.55), 0 0 10px rgba(239,68,68,.22), 0 2px 8px rgba(239,68,68,.14)!important;
+}
+#dsWrap .ds-fee-pane .ds-card.is-on .ds-cardmain.on,
+#dsFullSlot.is-fee .ds-card.is-on .ds-cardmain.on{
+  border-color:#fca5a5!important;
+  box-shadow:inset 0 0 0 1.5px rgba(239,68,68,.55), 0 0 10px rgba(239,68,68,.22)!important;
+}
+
+/* ── ② 배경색별 라이브 점(●) 자동 대비 — 빨강·분홍·주황 계열 배경 위 = 선명한 녹색(#22c55e) 펄스 ── */
+@keyframes rkLiveGreenPulse{
+  0%,100%{ opacity:.66; transform:scale(.8); box-shadow:0 0 3px rgba(34,197,94,.66),0 0 0 1.5px rgba(255,255,255,.75); }
+  50%{ opacity:1; transform:scale(1.22); box-shadow:0 0 9px 2px rgba(34,197,94,.98),0 0 0 1.5px rgba(255,255,255,.95); }
+}
+@keyframes rkTabGreenDot{
+  0%,100%{ transform:translateX(0) scale(.8); opacity:.72; background:#22c55e; }
+  50%{ transform:translateX(1.5px) scale(1.28); opacity:1; background:#16a34a; }
+}
+/* ::before 점을 가진 버튼·탭 */
+.ds-rec-btn.on[data-dot-contrast="green"]::before,
+.tr-root .tr-gz.is-on[data-dot-contrast="green"]::before,
+.tr-root .tr-transbtn.is-on[data-dot-contrast="green"]::before,
+#dsWrap .ds-tab.on[data-dot-contrast="green"]::before,
+.tr-root[data-chat-trans="1"] .tr-gz.is-on[data-dot-contrast="green"]::before,
+.tr-root[data-chat-trans="1"] .tr-transbtn.is-on[data-dot-contrast="green"]::before{
+  background:#22c55e!important;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 0 7px rgba(34,197,94,.98), 0 0 13px rgba(34,197,94,.7)!important;
+  animation:rkLiveGreenPulse .95s ease-in-out infinite!important;
+}
+/* 점 요소 자체(span/i) */
+.ds-rec-live .dot[data-dot-contrast="green"],
+.tr-pf-chip i[data-dot-contrast="green"],
+.tr-film-livedot[data-dot-contrast="green"],
+.rkscan-savedot[data-dot-contrast="green"]{
+  background:#22c55e!important;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 0 7px rgba(34,197,94,.98), 0 0 13px rgba(34,197,94,.7)!important;
+  animation:rkLiveGreenPulse .95s ease-in-out infinite!important;
+}
+.rk-tabbar .rk-tab.is-active .rk-tab-dot[data-dot-contrast="green"]{
+  background:#22c55e!important;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 0 6px rgba(34,197,94,.98)!important;
+  animation:rkTabGreenDot .9s ease-in-out infinite!important;
+}
+/* prefers-reduced-motion — 색 대비(녹색/빨강)는 유지, 애니메이션만 정지 */
+@media (prefers-reduced-motion: reduce){
+  .ds-rec-btn.on[data-dot-contrast="green"]::before,
+  .tr-root .tr-gz.is-on[data-dot-contrast="green"]::before,
+  .tr-root .tr-transbtn.is-on[data-dot-contrast="green"]::before,
+  #dsWrap .ds-tab.on[data-dot-contrast="green"]::before,
+  .ds-rec-live .dot[data-dot-contrast="green"],
+  .tr-pf-chip i[data-dot-contrast="green"],
+  .tr-film-livedot[data-dot-contrast="green"],
+  .rkscan-savedot[data-dot-contrast="green"],
+  .rk-tabbar .rk-tab.is-active .rk-tab-dot[data-dot-contrast="green"]{
+    animation:none!important; opacity:1; transform:none;
+  }
+}

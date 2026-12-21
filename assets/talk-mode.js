@@ -3315,6 +3315,8 @@
   }
   function addFaultCamBlock(bub, text) {
     if (!bub || !matchFaultReply(text)) return null;
+    /* v815k ⑤ — 업체 조회 안내에는 «고장 부위 비춰 보기» 를 붙이지 않는다 */
+    if (/렉카연대 제휴 공업사|렉카연대 24시 등록 업체|등록된 업체가 아직 없습니다/.test(String(text || ''))) return null;
     if (bub.querySelector('.tr-faultcam')) return bub.querySelector('.tr-faultcam');
     var blk = document.createElement('div'); blk.className = 'tr-faultcam';
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tr-faultcam-btn'; btn.setAttribute('data-faultcam', '1');
@@ -3685,12 +3687,108 @@
      action/말귀 → 내 차 정보(4갈래 가입 세트) «견인 업체» 탭을 즉시 연다.
      · «출동 업체 등록» 이 바로출동(출동+견인)으로 오발동하지 않게 matchGoNowCmd 보다 먼저 본다
      · 이미 저장한 업체명(rk-partner-last-v1)이 있으면 이어서 안내한다 ══ */
+  /* ══ v815k ⑤ — 추천업체·정비업체·공업사 조회: 실서버 등록 DB(/api/partners) + 기본 내장 협력 공업사(RK_PARTNER_SHOPS) 우선 조회
+     · #573 "팔탄 대형차 정비업체" → 실제 등록 DB·내장 협력 공업사에서만 안내(지어내기 0)
+     · #574 "내가 추천업체 등록해놓은 팔탄 그거 어떻게 된 거냐" → 신규 등록 창(shopreg) 대신 조회 답변
+     · 없는 지역이면 "현재 ○○ 지역에 등록된 업체가 아직 없습니다." 로 솔직하게 안내
+     · 공개 데이터만 사용 — 대표번호만(개인 휴대폰 절대 금지) ══ */
+  var RK_PARTNER_SHOPS = [{"id": "kumho1", "name": "(주)금호1급자동차정비공장", "addr": "경기도 화성시 팔탄면 무하로 234", "addr2": "하저리 1016-3", "tel": "031-357-7025", "fax": "031-357-7052", "lat": 37.180064, "lng": 126.865943, "fields": "1급 자동차종합정비 · 특장차/윙바디 수리·제작 · 판금·도색 · 타이어(금호타이어 대리점)", "keys": ["금호공업사", "금호 공업사", "금호1급", "금호 1급", "금호일급", "금호자동차", "금호자동차정비", "금호정비", "금호 정비", "금호타이어"]}];
+  var RK_PARTNER_LOOKUP_KIND_RE = /(정비\s*업체|정비\s*소|공업사|정비\s*공장|카\s*센터|카\s*센타|수리\s*업체|추천\s*업체|타이어\s*(?:점|매장|업체)?|렉카\s*업체|출동\s*업체|견인\s*업체|부품\s*상|세차장|폐차장)/;
+  var RK_PARTNER_REG_ASK_RE = /(등록\s*(?:해\s*줘|해줘|할래|하려|하러|하는\s*법|방법|신청|창|화면|할|해)|업체\s*등록|가입|입점|신청)/;
+  var RK_PARTNER_STOP_RE = /^(?:내가|내|제|우리|저|그|그거|그것|그것을|그걸|그거를|거|걸|것|좀|다시|지금|현재|여기|저기|이거|이걸|저거|저걸|근처|주변|인근|동네|지역|쪽|혹시|한번|빨리|어디|어떻게|어떻|된|된거|거냐|됐|됐어|있어|있나|있냐|알려|알려줘|알려주세요|보여줘|찾아줘|추천|추천해줘|등록|등록한|등록해놓은|등록해둔|등록된|업체|업체가|업체를|업체는|정비|정비업체|정비소|공업사|카센터|카센타|수리|수리업체|추천업체|타이어|렉카|견인|구난|대형차|대형|소형|승용차|화물차|트럭|차량|차|매장|가게|현황|조회|확인|목록|뭐|뭐가|무슨|곳|데|중|해줘|해|주세요|요|까|나|는|은|이|가|을|를|에|에서|의|로|으로|어떻게된|된거냐|알려주고|알려줄래|알려줘요|전화번호|번호|전화|주소|위치|까지|부터|부터는)$/;
+  function matchPartnerLookupCmd(text) {
+    var raw = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return null;
+    var t = raw.toLowerCase().replace(/\s+/g, '');
+    var regPast = /(등록해놓은|등록해둔|등록한|등록된|등록해놓고|등록해둔거)/.test(t);
+    var confirmAsk = /(어떻게된거|알려주|안알려|알려주지|있어|있나|있냐|보여줘|봐줘|찾아줘|조회|현황|목록)/.test(t);
+    if (RK_PARTNER_REG_ASK_RE.test(t) && !regPast && !confirmAsk) return null;   /* 신규 등록·가입 신청은 기존 shopreg 로 */
+    var kind = RK_PARTNER_LOOKUP_KIND_RE.test(t);
+    if (regPast && /(업체|매장|공업사|정비|렉카|공장|가게)/.test(t)) kind = true;
+    if (!kind) return null;
+    if (/요금|비용|얼마|금액|가격|견적/.test(t) && !/업체|공업사|정비소|정비업체/.test(t)) return null;
+    if (/(방법|사용법|뜻|비용|가격|수수료)/.test(t) && !confirmAsk && !regPast) return null;
+    return { text: raw, area: rkPartnerAreaOf(raw) };
+  }
+  function rkPartnerAreaOf(raw) {
+    var toks = String(raw || '').toLowerCase().split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x) && !/(업체|공업사|정비소|정비업체|카센터|카센타|정비|타이어|렉카|공장)$/.test(x); });
+    var out = [];
+    for (var i = 0; i < toks.length && out.length < 2; i++) {
+      var x = toks[i].replace(/(?:은|는|이|가|을|를|에|에서|의|로|으로)$/, '');
+      if (x.length < 2 || RK_PARTNER_STOP_RE.test(x)) continue;
+      out.push(x);
+    }
+    return out.join(' ');
+  }
+  function rkPartnerShopsBuiltin() {
+    return RK_PARTNER_SHOPS.map(function (s) {
+      return { src: 'builtin', id: s.id || '', name: s.name, tel: s.tel || '', addr: s.addr + (s.addr2 ? ' (' + s.addr2 + ')' : ''), kind: '정비·공업사', fields: s.fields || '', keys: (s.keys || []).concat([s.name, s.addr, s.fields || '']) };
+    });
+  }
+  function rkPartnerRecordsFromDb(db) {
+    var arr = (db && Object.prototype.toString.call(db.items) === '[object Array]') ? db.items : [];
+    var out = [];
+    arr.forEach(function (it) {
+      if (!it) return;
+      var nm = String(it.name || '').trim(); if (!nm) return;
+      if (/테스트|test/i.test(nm)) return;   /* 테스트 행은 추천에서 제외 */
+      out.push({ src: 'db', id: it.id || '', name: nm, tel: it.tel || '', addr: [it.addr, it.area].filter(Boolean).join(' · '), kind: it.kind || it.subcat || it.type || '', fields: [it.type, it.item, it.subcat].filter(Boolean).join(' · '), keys: [it.name, it.kind, it.subcat, it.item, it.type].filter(Boolean) });
+    });
+    return out;
+  }
+  function rkPartnerLookupFilter(recs, ask) {
+    var raw = String((ask && ask.text) || '').toLowerCase().replace(/\s+/g, ' ');
+    var toks = raw.split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x) && !/(업체|공업사|정비소|정비업체|카센터|카센타|정비|타이어|렉카|공장)$/.test(x); });
+    var kindWant = /(정비|공업사|카센|카센타|수리)/.test(raw);
+    var tireWant = /타이어/.test(raw) && !/금호타이어/.test(raw);
+    var towWant = /(렉카|견인|구난|출동\s*업체)/.test(raw) && /(업체|추천|등록|알려|있나|있어)/.test(raw);
+    return (recs || []).filter(function (r) {
+      var hay = [r.name, r.kind, r.fields, r.addr, (r.keys || []).join(' ')].join(' ').toLowerCase().replace(/\s+/g, '');
+      if (kindWant && !/정비|공업사|카센|카센타|수리/.test(hay)) return false;
+      if (tireWant && !/타이어/.test(hay)) return false;
+      if (towWant && !/렉카|견인|구난|크레인|출동/.test(hay)) return false;
+      var areaTok = toks.filter(function (x) { return !/^(?:정비|공업사|타이어|렉카|견인|구난|추천|등록)$/.test(x); });
+      if (areaTok.length) {
+        var hit = areaTok.some(function (x) { var y = x.replace(/(?:면|동|읍|리|시|군|구)$/, ''); return hay.indexOf(x) >= 0 || (y.length >= 2 && hay.indexOf(y) >= 0); });
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }
+  function rkPartnerLookupReply(ask, hits) {
+    var area = (ask && ask.area) ? String(ask.area) : '';
+    var where = area ? (area + ' 지역') : '이 지역';
+    if (!hits || !hits.length) return '현재 ' + where + '에 등록된 업체가 아직 없습니다.';
+    var L = [area ? ('네! ' + where + '에서 확인된 업체예요.') : '네! 확인된 업체예요.'];
+    hits.slice(0, 4).forEach(function (h) {
+      var tag = h.src === 'builtin' ? '렉카연대 제휴 공업사' : '렉카연대 24시 등록 업체';
+      L.push('• ' + h.name + ' (' + tag + ')' + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : '') + (h.fields ? ' · ' + h.fields : ''));
+    });
+    if (!hits.some(function (h) { return h.src === 'db'; })) L.push('등록 DB에는 ' + where + ' 업체가 아직 등록돼 있지 않아, 기본 내장 제휴 공업사로 안내해 드렸어요.');
+    return L.join('\n');
+  }
+  async function rkPartnerLookupRun(text, cmd) {
+    cmd = cmd || matchPartnerLookupCmd(text) || { text: String(text || ''), area: rkPartnerAreaOf(text) };
+    var db = null, dbOk = false;
+    try {
+      db = await fetchJSON(W + '/api/partners', { method: 'GET', cache: 'no-store' }, 7000);
+      dbOk = !!(db && db.ok !== false && Object.prototype.toString.call(db.items) === '[object Array]');
+    } catch (eDb) { dbOk = false; }
+    var recs = rkPartnerShopsBuiltin().concat(rkPartnerRecordsFromDb(db));
+    var hits = rkPartnerLookupFilter(recs, cmd);
+    var reply = rkPartnerLookupReply(cmd, hits);
+    if (!hits.length && !dbOk) reply = '등록 업체 DB를 지금 불러오지 못했어요. 잠시 뒤 다시 말씀해 주세요.';
+    try { window.__talkPartnerLookup = { text: String(text || ''), area: cmd.area || '', dbOk: dbOk, dbCount: dbOk ? db.items.length : -1, hits: hits.map(function (h) { return { src: h.src, name: h.name, tel: h.tel }; }), reply: reply, at: Date.now() }; } catch (ePl0) {}
+    return { reply: reply, hits: hits, dbOk: dbOk };
+  }
   function matchShopRegCmd(text, act, cmd) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     var a = String(act || '').replace(/\s+/g, ' ').trim();
     var c = String(cmd || '').replace(/\s+/g, ' ').trim();
     if (!s && !a && !c) return null;
     var allTx = s + ' ' + c;
+    /* v815k ⑤ — «등록해놓은 ~»·«어떻게 된 거냐»·«안 알려주고» 같은 조회·확인 질문은 신규 등록(shopreg)이 아니다 → 조회 답변으로 */
+    if (/(등록해\s*놓은|등록해\s*둔|등록한|등록된|어떻게\s*된\s*거|안\s*알려\s*주|알려\s*주지\s*않)/.test(allTx)) return null;
     if (/(내\s*차|차량|고객|물류|법인|기사)\s*(등록|가입)/.test(s) && !/(업체|렉카|사업자)/.test(s)) return null;
     if (/(방법|어떻게|사용법|뜻|뭐야|뭔가요|비용|요금|가격|얼마|견적|수수료|안\s*돼|안돼|지워|삭제|취소|해지|거절|반려)/.test(allTx) && !/(등록해|등록함|등록했|가입해|가입했|열어|해\s*주세요)/.test(allTx)) return null;
     var sa = a + ' ' + c;
@@ -4263,6 +4361,20 @@
       state.history.push({ role: 'user', content: text });
       var tabRes0 = applyTabCmd(tabCmd0);
       finishWithReply(tabRes0.reply, { intent: tabCmd0.kind, command: tabCmd0 }, null);
+      return;
+    }
+    /* v815k ⑤ — 추천업체·정비업체·공업사 조회 질문(«등록해놓은 ~» 포함): 신규 등록 창(shopreg)이 아니라 실제 DB + 내장 협력 공업사 조회로 답한다 */
+    var plCmd = matchPartnerLookupCmd(text);
+    if (plCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var plRes = await rkPartnerLookupRun(text, plCmd);
+      finishWithReply(plRes.reply, { intent: 'partnerlookup', command: '업체 조회' }, null);
       return;
     }
     /* v814i (steering #544·#547·#548) — «출동 업체 등록»·«견인 업체 등록»·«업체 등록»·«○○렉카로 등록함» 말귀
@@ -7492,8 +7604,8 @@
      · 순서: 메인·AI·카메라 → 출동·현장·서류(표준 요금표·계산기 ↔ 구난동의서 나란히) → 방송·노래 → 정보·생활·안내
      · 카드의 act 는 기존 runAction/GLASS 항목 그대로, 🔒 관리자 절대 제외 */
   var PF_ITEMS = [
-    /* v815h — 3/20 카드 → 긴급공지사항 TV (TV 본 화면은 60초 레키 AI 영상 그대로 · 무음↔소리 토글 유지) */
-    { key:'ai',      label:'긴급공지사항 TV', sub:'긴급공지 · 업데이트 · 특보 · 이용안내', tag:'🚨 긴급공지 · 특보', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
+    /* v815k ④ — 3/20 카드 제목 «긴급공지사항 TV» → «공지사항 TV» · 부제 «공지 · 업데이트 · 특보 · 이용안내» (TV 화면 안의 🚨 긴급공지 기능은 그대로 유지) */
+    { key:'ai',      label:'공지사항 TV', sub:'공지 · 업데이트 · 특보 · 이용안내', tag:'🚨 긴급공지 · 특보', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
     { key:'cctv',    label:'전국고속도로 국도 CCTV', sub:'내주변 위치기반 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
     { key:'route',   label:'경로·지도',    sub:'IC 경로 · 내 위치', tag:'경로 안내', ico:'i-route',   grad:'linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)', act:'view:route' },
@@ -7517,7 +7629,7 @@
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
     { key:'set:dispatch', hset:'dispatch', label:'출동', sub:'바로출동 · CCTV · 동의서', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },
-    { key:'set:docs',     hset:'docs',     label:'서류', sub:'동의서 · 요금표 · 계산서', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },
+    { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'동의서 · 요금표 · 계산서', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
     { key:'set:rest',     hset:'rest',     label:'휴식', sub:'유튜브 · 숏폼 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
   ];
@@ -7532,8 +7644,9 @@
   /* v815g ④ — 경로 지도 중복 노출만 정리(코드·데이터·개수 유지 · 화면 노출만 숨김):
      · 홈 부채꼴 «경로·지도» 카드 + 상단 고정 바 [경로 지도] 칩(→ CSS)
      · 채팅 “경로 띄워줘” · 찜 ★ 실행 · 유리폴더 아크 · 4+1 CCTV 하단 통합 지도는 그대로 동작 */
-  /* v815i ① — 구난동의서 카드(10/20)는 9/20 «견인 구난 · 표준요금계산서»(3장 세트)로 통합 → 화면 노출만 숨김(코드·기능 유지) */
-  var PF_HIDDEN_KEYS = { route: 1, consent: 1 };
+  /* v815i ① — 구난동의서 카드(10/20)는 9/20 «견인 구난 · 표준요금계산서»(3장 세트)로 통합 → 화면 노출만 숨김(코드·기능 유지)
+     v815k ③ — 9/20 «견인 구난 · 표준요금계산서»(fee) 카드도 숨김(좌우 스와이프·화살표·점 인디케이터 건너뜀 · 내부 3장 세트 데이터·기능은 그대로 유지) */
+  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1 };
   function pfNextVisibleIdx(from, dir) {
     var n = PF_DECK_ORDER.length; if (!n) return from;
     var d = (dir < 0 ? -1 : 1), i = from;
@@ -9729,8 +9842,81 @@
     try { new MutationObserver(apply).observe(el, { attributes: true, attributeFilter: ['hidden'] }); } catch (e0) {}
     apply();
   }
+  /* ══ v815k ② — 어디든 배경색별 라이브 점(●) 자동 대비 규칙
+     · 빨강·분홍·주황 계열 배경 위(예: «녹음 중… (누르면 멈춤)» 연분홍 버튼 · 활성 창 탭 연분홍) → 선명한 녹색(#22c55e) 펄스
+     · 밝은·흰·파랑·하늘 배경 위 → 기존 빨간(#ef4444) 라이브 펄스 유지
+     · DOM 변동(클래스·상태)에 맞춰 자동 재판정 · prefers-reduced-motion 시 색 대비는 유지, 애니메이션 정지(CSS) ══ */
+  var RK_DOT_SEL = '.tr-gz.is-on, .tr-transbtn.is-on, #dsWrap .ds-tab.on, .ds-rec-btn.on, .ds-rec-live .dot, .tr-pf-chip i, .rk-tabbar .rk-tab.is-active .rk-tab-dot, .tr-film-livedot, .rkscan-savedot';
+  var RK_DOT_SELF_SEL = /(?:^|\s|\.)(?:dot|rk-tab-dot|tr-film-livedot|rkscan-savedot|tr-pf-chip-i)$/;
+  function rkDotRgbList(str) {
+    var out = [], m, re = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s\/]+([\d.]+))?\s*\)/g;
+    while ((m = re.exec(String(str || '')))) {
+      var a = (m[4] == null ? 1 : parseFloat(m[4]));
+      if (a > 0.05) out.push([Number(m[1]), Number(m[2]), Number(m[3])]);
+    }
+    return out;
+  }
+  function rkDotWarmColor(c) {
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, s = 0, h = 0, d = mx - mn;
+    if (d > 0.0001) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (mx === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    /* 색이 있는 빨강·분홍·주황 계열만 — 흜색(무채색)·파랑·하늘은 제외 */
+    return (s >= 0.30 && l >= 0.22 && l <= 0.96 && (h <= 48 || h >= 328));
+  }
+  function rkDotBackdropWarm(el) {
+    var n = el, hop = 0;
+    while (n && n.nodeType === 1 && hop++ < 8) {
+      var cs; try { cs = getComputedStyle(n); } catch (e0) { cs = null; }
+      if (cs) {
+        var bg = rkDotRgbList(cs.backgroundColor);
+        if (bg.length && bg[0]) { if (rkDotWarmColor(bg[0])) return true; }
+        if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+          var gr = rkDotRgbList(cs.backgroundImage);
+          for (var i = 0; i < gr.length; i++) { if (rkDotWarmColor(gr[i])) return true; }
+        }
+        if (bg.length && bg[0] && rkDotRgbList(cs.backgroundColor)[0]) return false;   /* 먼저 만난 불투명 배경이 이미 중립·파랑이면 그 배경 위에 있다 */
+      }
+      n = n.parentElement;
+    }
+    return false;
+  }
+  function rkDotAutoContrast() {
+    try {
+      var list = document.querySelectorAll(RK_DOT_SEL);
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        var selfDot = (el.tagName === 'I') || RK_DOT_SELF_SEL.test(String(el.className || ''));
+        var host = selfDot ? el.parentElement : el;
+        if (!host) continue;
+        var want = rkDotBackdropWarm(host) ? 'green' : 'red';
+        if (el.getAttribute('data-dot-contrast') !== want) el.setAttribute('data-dot-contrast', want);
+      }
+      try { window.__talkDotAuto = { n: list.length, green: document.querySelectorAll('[data-dot-contrast="green"]').length, red: document.querySelectorAll('[data-dot-contrast="red"]').length, at: Date.now() }; } catch (e1) {}
+    } catch (e2) {}
+  }
+  var rkDotTick = 0;
+  function rkDotAutoContrastSoon() {
+    if (rkDotTick) return;
+    rkDotTick = setTimeout(function () { rkDotTick = 0; rkDotAutoContrast(); }, 90);
+  }
+  function rkDotAutoContrastInit() {
+    rkDotAutoContrast();
+    try {
+      if (typeof MutationObserver === 'function') {
+        var mo = new MutationObserver(rkDotAutoContrastSoon);
+        mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'aria-pressed', 'data-live', 'aria-selected'] });
+      }
+    } catch (eMo) {}
+  }
+
   function init() {
     syncViewportH();
+    try { rkDotAutoContrastInit(); } catch (eDotI) {}   /* v815k ② — 배경색별 라이브 점 자동 대비 */
     state.mode = 'fresh';   /* v805 — 첫 화면 42~45% */
     root.setAttribute('data-mode', 'fresh');
     root.setAttribute('data-pin', '0');
@@ -13183,8 +13369,9 @@
     insCo: '', insNo: '', towDate: '', ownerTel: '', worker: '', towFrom: '', via: '', towTo: '', towStart: '', towEnd: '',
     weight: '', bodyMemo: '', safetyMemo: '', craneState: '', winchMemo: '', dollyType: '', storeIn: '',
     seg: 0, km: 0, towOn: false,
-    crane: { on: false, qty: 1 }, craneOt: { on: false, qty: 1 }, winch: { on: false, qty: 1 }, dolly: { on: false, qty: 1 },
-    bodyOn: false, store: { on: false, days: 1 },
+    /* v815k ① — 구난·실비 수량형 항목은 미체크(기본값)일 때 수량 0 (안 골랐는데 1로 보이던 혼동 제거) */
+    crane: { on: false, qty: 0 }, craneOt: { on: false, qty: 0 }, winch: { on: false, qty: 0 }, dolly: { on: false, qty: 0 },
+    bodyOn: false, store: { on: false, days: 0 },
     safetyOn: false, safetyFlame: false,   /* v807d — 안전조치비 15,000원 / 불꽃신호기 +15,000원 */
     sur: {}, extras: [], note: '',
     sndOn: true, guideSeen: false,
@@ -13249,13 +13436,14 @@
     c.tow = tow;
     c.body = { on: !!ds.bodyOn, unit: DS_BODY[seg], amount: ds.bodyOn ? DS_BODY[seg] : 0 };
     c.turn = { on: !!ds.sur.turn, amount: ds.sur.turn ? Math.round((c.body.amount + DS_TOW[0][seg]) * 0.5) : 0 };
-    function qv(o) { var q = Number(o && o.qty) || 1; if (q < 1) q = 1; if (q > 99) q = 99; return q; }
+    /* v815k ① — 미체크 항목은 수량 0(표시·계산). 체크(on)된 항목만 1~99(보관일 1~365)로 정규화 */
+    function qv(o) { if (!o || !o.on) return 0; var q = Number(o.qty) || 1; if (q < 1) q = 1; if (q > 99) q = 99; return q; }
     var cq = qv(ds.crane), oq = qv(ds.craneOt), wq = qv(ds.winch), dq = qv(ds.dolly);
     c.crane = { on: !!ds.crane.on, qty: cq, unit: DS_CRANE[seg], amount: ds.crane.on ? DS_CRANE[seg] * cq : 0 };
     c.craneOt = { on: !!ds.craneOt.on, qty: oq, unit: DS_CRANE_OT[seg], amount: ds.craneOt.on ? DS_CRANE_OT[seg] * oq : 0 };
     c.winch = { on: !!ds.winch.on, qty: wq, unit: DS_WINCH[seg], amount: ds.winch.on ? DS_WINCH[seg] * wq : 0 };
     c.dolly = { on: !!ds.dolly.on, qty: dq, unit: DS_DOLLY, amount: ds.dolly.on ? DS_DOLLY * dq : 0 };
-    var days = Number(ds.store.days) || 1; if (days < 1) days = 1; if (days > 365) days = 365;
+    var days = ds.store.on ? (Number(ds.store.days) || 1) : 0; if (ds.store.on) { if (days < 1) days = 1; if (days > 365) days = 365; }
     var sraw = DS_STORE[seg] * days;
     c.store = { on: !!ds.store.on, days: days, unit: DS_STORE[seg], raw: sraw, amount: ds.store.on ? Math.min(sraw, DS_STORE_CAP) : 0, capped: !!ds.store.on && sraw > DS_STORE_CAP };
     c.surList = []; c.pctSum = 0;
@@ -13457,7 +13645,7 @@
   function dsItemCard(key, name, sub) {
     return '<div class="ds-card" data-dsitem="' + key + '">'
       + '<button type="button" class="ds-cardmain" data-dstoggle="' + key + '"><i class="ds-ck">□</i><span class="ds-cn">' + name + ' <small>' + sub + '</small></span><b class="ds-cp" id="dsP_' + key + '">0원</b></button>'
-      + '<div class="ds-qty"><button type="button" data-dsqty="' + key + ':-1" aria-label="' + name + ' 줄이기">−</button><span id="dsQ_' + key + '">1</span><button type="button" data-dsqty="' + key + ':1" aria-label="' + name + ' 늘리기">+</button><em id="dsU_' + key + '"></em></div></div>';
+      + '<div class="ds-qty"><button type="button" data-dsqty="' + key + ':-1" aria-label="' + name + ' 줄이기">−</button><span id="dsQ_' + key + '">0</span><button type="button" data-dsqty="' + key + ':1" aria-label="' + name + ' 늘리기">+</button><em id="dsU_' + key + '"></em></div></div>';
   }
   function dsTowTableHtml() {
     var h = '<div class="ds-fee-pane" data-dsepane="1">';
@@ -13527,7 +13715,7 @@
     h += '<div class="ds-card" id="dsSafetyCard"><button type="button" class="ds-cardmain" data-dstoggle="safety"><i class="ds-ck">□</i><span class="ds-cn">안전조치비 <small>15,000원 · 불꽃신호기 +15,000원</small></span><b class="ds-cp" id="dsP_safety">0원</b></button>'
       + '<div class="ds-qty"><button type="button" class="ds-sflame" id="dsSafetyFlame" data-dssafetyflame="1" aria-pressed="false"><i class="ds-ck">□</i><span>불꽃신호기 +15,000원</span></button></div></div>';
     h += '<div class="ds-card" id="dsStoreCard"><button type="button" class="ds-cardmain" data-dstoggle="store"><i class="ds-ck">□</i><span class="ds-cn">보관료 <small>72시간 이상 · 1일당 · 1회 최대 500,000원</small></span><b class="ds-cp" id="dsP_store">0원</b></button>'
-      + '<div class="ds-qty"><button type="button" data-dsqty="store:-1" aria-label="보관일 줄이기">−</button><span id="dsQ_store">1일</span><button type="button" data-dsqty="store:1" aria-label="보관일 늘리기">+</button><em id="dsU_store"></em></div></div>';
+      + '<div class="ds-qty"><button type="button" data-dsqty="store:-1" aria-label="보관일 줄이기">−</button><span id="dsQ_store">0일</span><button type="button" data-dsqty="store:1" aria-label="보관일 늘리기">+</button><em id="dsU_store"></em></div></div>';
     h += '</section>';
     h += '<section class="ds-cat ds-cat-purple"><h4><i class="ds-dot"></i>추가 실비</h4><div class="ds-xadds">';
     DS_EXTRAS.forEach(function (x) { h += '<button type="button" class="ds-xadd" data-dsxadd="' + x.cat + '">＋ ' + x.label + '</button>'; });
@@ -13733,8 +13921,8 @@
       var cardEl = document.querySelector('.ds-card[data-dsitem="' + key + '"]');
       if (cardEl) { cardEl.classList.toggle('is-on', !!on); var ck = cardEl.querySelector('.ds-ck'); if (ck) ck.textContent = on ? '☑' : '□'; }
       var p = document.getElementById('dsP_' + key); if (p) p.textContent = on ? won(unit * qty) : won(unit) + '~';
-      var q = document.getElementById('dsQ_' + key); if (q) q.textContent = String(qty);
-      var u = document.getElementById('dsU_' + key); if (u) u.textContent = (kind === 'dolly' ? '1회 77,000원' : '단가 ' + cvMoney(unit) + '원') + ' × ' + qty + (kind === 'hour' ? '시간' : (kind === 'dolly' ? '회' : '대'));
+      var q = document.getElementById('dsQ_' + key); if (q) q.textContent = String(on ? qty : 0);   /* v815k ① — 미체크 기본값 0 */
+      var u = document.getElementById('dsU_' + key); if (u) u.textContent = (kind === 'dolly' ? '1회 77,000원' : '단가 ' + cvMoney(unit) + '원') + ' × ' + (on ? qty : 0) + (kind === 'hour' ? '시간' : (kind === 'dolly' ? '회' : '대'));
     }
     card('crane', c.crane.on, c.crane.unit, c.crane.qty, 'unit');
     card('craneOt', c.craneOt.on, c.craneOt.unit, c.craneOt.qty, 'hour');
@@ -13752,8 +13940,8 @@
     var scard = document.getElementById('dsStoreCard');
     if (scard) { scard.classList.toggle('is-on', !!c.store.on); var cks = scard.querySelector('.ds-ck'); if (cks) cks.textContent = c.store.on ? '☑' : '□'; }
     var ps = document.getElementById('dsP_store'); if (ps) ps.textContent = c.store.on ? won(c.store.amount) : won(c.store.unit) + '~';
-    var qs = document.getElementById('dsQ_store'); if (qs) qs.textContent = c.store.days + '일';
-    var us = document.getElementById('dsU_store'); if (us) us.textContent = c.store.days + '일 × ' + cvMoney(c.store.unit) + '원' + (c.store.capped ? ' · 상한 500,000원' : ' · 최대 500,000원');
+    var qs = document.getElementById('dsQ_store'); if (qs) qs.textContent = (c.store.on ? c.store.days : 0) + '일';
+    var us = document.getElementById('dsU_store'); if (us) us.textContent = (c.store.on ? c.store.days : 0) + '일 × ' + cvMoney(c.store.unit) + '원' + (c.store.capped ? ' · 상한 500,000원' : ' · 최대 500,000원');
     /* 할증 칩 */
     DS_SURS.forEach(function (s) {
       var chip = document.querySelector('.ds-chip[data-dssur="' + s.k + '"]'); if (!chip) return;
@@ -14116,19 +14304,24 @@
       }
     }
     else if (k === 'safety') ds.safetyOn = !ds.safetyOn;
-    else if (k === 'store') { ds.store.on = !ds.store.on; if (ds.store.on && !ds.store.days) ds.store.days = 1; }
-    else if (ds[k]) { ds[k].on = !ds[k].on; if (ds[k].on && !ds[k].qty) ds[k].qty = 1; }
+    else if (k === 'store') { ds.store.on = !ds.store.on; ds.store.days = ds.store.on ? Math.max(1, Math.min(365, Number(ds.store.days) || 1)) : 0; }   /* v815k ① — 체크 시 0→1 · 해제 시 0 */
+    else if (ds[k]) { ds[k].on = !ds[k].on; ds[k].qty = ds[k].on ? Math.max(1, Math.min(99, Number(ds[k].qty) || 1)) : 0; }   /* v815k ① — 체크 0→1 자동 증가 · 해제 시 수량 0 */
     dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
     return dsSync();
   }
   function dsQtyStep(k, d) {
+    /* v815k ① — + 누르면 0→1 자동 증가 + 자동 체크 · − 로 0 도달하면 자동 체크 해제 */
     if (k === 'store') {
-      if (!ds.store.on) ds.store.on = true;
-      ds.store.days = Math.max(1, Math.min(365, (Number(ds.store.days) || 1) + d));
+      var sd = Number(ds.store.days) || 0;
+      var nd = Math.max(0, Math.min(365, sd + d));
+      if (nd <= 0) { ds.store.on = false; ds.store.days = 0; }
+      else { ds.store.on = true; ds.store.days = nd; }
     } else if (ds[k]) {
-      if (!ds[k].on) ds[k].on = true;
-      ds[k].qty = Math.max(1, Math.min(99, (Number(ds[k].qty) || 1) + d));
+      var cq = Number(ds[k].qty) || 0;
+      var nq = Math.max(0, Math.min(99, cq + d));
+      if (nq <= 0) { ds[k].on = false; ds[k].qty = 0; }
+      else { ds[k].on = true; ds[k].qty = nq; }
     }
     dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
@@ -16006,8 +16199,8 @@
     if (cmd.type === 'item') {
       var k = cmd.k;
       if (k === 'body') ds.bodyOn = true;
-      else if (k === 'store') { ds.store.on = true; if (cmd.n) ds.store.days = cmd.n; }
-      else { ds[k].on = true; if (cmd.n) ds[k].qty = Math.max(1, Math.min(99, cmd.n)); }
+      else if (k === 'store') { ds.store.on = true; ds.store.days = cmd.n ? Math.max(1, Math.min(365, cmd.n)) : Math.max(1, Number(ds.store.days) || 1); }
+      else { ds[k].on = true; ds[k].qty = cmd.n ? Math.max(1, Math.min(99, cmd.n)) : Math.max(1, Number(ds[k].qty) || 1); }   /* v815k ① — 이름만 말해도 0→1 */
       var c4 = dsSync();
       return '네! ' + ({ crane: '크레인(기본 4시간)', winch: '윈치', dolly: '돌리', store: '보관료', body: '하체작업비' }[k]) + ' 반영 — 총액 ' + won(c4.total) + '원.';
     }
@@ -18210,19 +18403,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815j'], js: ['assets/rk-life-v731.js?v=815j'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815j'], js: ['assets/rk-docscan-v655.js?v=815j'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815k'], js: ['assets/rk-life-v731.js?v=815k'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815k'], js: ['assets/rk-docscan-v655.js?v=815k'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815j', 'assets/rk-cctv-v812.css?v=815j', 'assets/rk-cctv-v813.css?v=815j', 'assets/rk-cctv-v815f.css?v=815j', 'assets/rk-cctv-v815h.css?v=815j'],
-      js: ['assets/boot/m73327.js?v=815j', 'assets/boot/m85025.js?v=815j', 'assets/boot/m85914.js?v=815j', 'assets/boot/m85303.js?v=815j',
-        'assets/rk-cctv-v783.js?v=815j', 'assets/rk-cctv-more-v789.js?v=815j', 'assets/rk-cctv-fix-v787.js?v=815j', 'assets/rk-room-v773.js?v=815j',
-        'assets/rk-cctv-v812.js?v=815j', 'assets/rk-cctv-v813.js?v=815j', 'assets/rk-cctv-v815f.js?v=815j', 'assets/rk-cctv-v815h.js?v=815j'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815j', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815k', 'assets/rk-cctv-v812.css?v=815k', 'assets/rk-cctv-v813.css?v=815k', 'assets/rk-cctv-v815f.css?v=815k', 'assets/rk-cctv-v815h.css?v=815k'],
+      js: ['assets/boot/m73327.js?v=815k', 'assets/boot/m85025.js?v=815k', 'assets/boot/m85914.js?v=815k', 'assets/boot/m85303.js?v=815k',
+        'assets/rk-cctv-v783.js?v=815k', 'assets/rk-cctv-more-v789.js?v=815k', 'assets/rk-cctv-fix-v787.js?v=815k', 'assets/rk-room-v773.js?v=815k',
+        'assets/rk-cctv-v812.js?v=815k', 'assets/rk-cctv-v813.js?v=815k', 'assets/rk-cctv-v815f.js?v=815k', 'assets/rk-cctv-v815h.js?v=815k'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815k', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -21399,6 +21592,11 @@
     RK_SPECIAL_MASTER: RK_SPECIAL_MASTER, rkSpecialScan: rkSpecialScan, rkCraneEquipScan: rkCraneEquipScan, rkQuoteExtract: rkQuoteExtract, rkQuoteTimeMode: rkQuoteTimeMode, rkQuoteTimeLine: rkQuoteTimeLine, rkQuoteCalc: rkQuoteCalc, rkQuoteSegOf: rkQuoteSegOf, rkQuoteCleanPlace: rkQuoteCleanPlace, RK_QUOTE_TRIGGER_RE: RK_QUOTE_TRIGGER_RE,
     /* v815g — 차종명 마스터 · «표로줘» 견적 표/표준 요금표 프리필 · 경로 지도 노출 정리 · 견적 표시 */
     RK_VEHICLE_MASTER: RK_VEHICLE_MASTER, rkVehicleScan: rkVehicleScan, matchQuoteTableCmd: matchQuoteTableCmd, rkQuoteTableHtml: rkQuoteTableHtml, rkQuoteTableRows: rkQuoteTableRows, rkQuoteApplyToDocSet: rkQuoteApplyToDocSet, rkQuoteCtxRecent: rkQuoteCtxRecent, PF_HIDDEN_KEYS: PF_HIDDEN_KEYS,
+    /* v815k — 업체 DB 우회 조회(내장 협력 공업사 포함) · 배경색별 라이브 점 자동 대비 */
+    RK_PARTNER_SHOPS: RK_PARTNER_SHOPS, matchPartnerLookupCmd: matchPartnerLookupCmd, rkPartnerLookupRun: rkPartnerLookupRun, rkPartnerLookupFilter: rkPartnerLookupFilter, rkPartnerLookupReply: rkPartnerLookupReply, rkPartnerAreaOf: rkPartnerAreaOf, rkPartnerShopsBuiltin: rkPartnerShopsBuiltin, rkPartnerRecordsFromDb: rkPartnerRecordsFromDb,
+    rkDotAutoContrast: rkDotAutoContrast, rkDotAutoContrastInit: rkDotAutoContrastInit, RK_DOT_SEL: RK_DOT_SEL,
+    matchShopRegCmd: matchShopRegCmd, applyShopReg: applyShopReg,
+    rkHomeSetLabel: function (hset) { try { return (HOME_SET_INDEX['set:' + hset] || {}).label || ''; } catch (e0) { return ''; } },
     /* v815i — 업체 계약 비공개 차단 가드(공개 레키) */
     RK_CONTRACT_BLOCK_REPLY: RK_CONTRACT_BLOCK_REPLY, matchContractPrivateAsk: matchContractPrivateAsk,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,

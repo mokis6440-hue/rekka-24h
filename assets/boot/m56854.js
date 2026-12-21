@@ -600,6 +600,8 @@ function cnSaidWrapOpen() {   /* v815h ⑥ — 받아쓰기·저장 글자가 �
 function cnRecLive(html) {
   var el = cnEl('cs-rec-live');
   if (el) el.innerHTML = html || '';
+  /* v815k ② — 새로 그린 «녹음 중» 점(●)도 배경 대비를 즉시 다시 판정 */
+  try { if (window.__talk && typeof window.__talk.rkDotAutoContrast === 'function') window.__talk.rkDotAutoContrast(); } catch (eDk815k) {}
 }
 function consentRecToggle() {
   if (cnRec.mr && (cnRec.mr.state === 'recording' || cnRec.mr.state === 'paused')) { consentRecStop(); return; }
@@ -641,6 +643,8 @@ function consentRecStart() {
       consentRecSave();
     };
     try { mr.start(1000); } catch (e4) { try { mr.start(); } catch (e5) {} }
+    /* v815k ⑥ — 녹음 중 «녹음 중… (누르면 멈춤)» 화면이 핀치 줌 때문에 좌우로 잘려 보이지 않게 100% 로 되돌린다 */
+    try { if (window.__talk && typeof window.__talk.dsZoomResetAll === 'function') { window.__talk.dsZoomResetAll(); window.__talkDSRecZoomReset = (window.__talkDSRecZoomReset || 0) + 1; } } catch (eZr815k) {}
     if (btn) { btn.classList.add('on'); btn.textContent = ' 녹음 중… (누르면 멈춤)'; }
     cnRecLive('<span class="dot"></span>녹음 중 · <span class="cs-elapsed">0:00</span> · 아래 고지 문구를 읽어 주세요');
     cnRecTick();
