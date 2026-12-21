@@ -168,7 +168,7 @@
     pfIdx: 0,                                        /* v807f — 홈 포트폴리오 16장 연관 정렬 후 가운데 카드 = 레키 AI 60초(0번) */
     lastViewsH: 0,                                   /* v807 — 기본 프레임의 뷰 높이(미니 화면 축소 기준) */
     lastVia: 'text', lastUserText: '',               /* v808 — 방금 턴의 입력 경로(voice/text) · 대화 로그 voice:1 표시용 */
-    nwCenter: null, routeView: null, routeFit: null, /* v809 — 지도 핀치/+/−/드래그: 전국관제 중심 · 경로 지도 사용자 시점 · 자동 맞춤값 */
+    nwCenter: null, routeView: null, routeFit: null, routeFail: null, /* v809 — 지도 핀치/+/−/드래그: 전국관제 중심 · 경로 지도 사용자 시점 · 자동 맞춤값 · v815g ③ 경로 실패 안내(찾은 쪽 좌표 포함) */
     photoAnswer: false, musicBarOn: false,           /* v809 — 사진 판독 답변 중 레키 슬림 고정 · 우측 반투명 음악 막대 */
     zeroMode: false, zeroReason: '', zeroAt: 0,      /* v811 — 0원 무료 음성 모드(OpenAI 충전금 소진·stt 장애 자동 전환) */
     goNowSym: '', lastPlate: '',                       /* v811 — 바로출동 증상 · 최근 번호판(접수 카드 자동 채움) */
@@ -434,11 +434,7 @@
         clearTimeout(filmApply._rt);
         filmApply._rt = setTimeout(function () {
           try {
-            if (state.view !== 'route') return;
-            if (state.nationwide) drawNationwideMap();
-            else if (state.route) drawRouteMap();
-            else if (state.cctvPins) { if (state.cctvPinItems) drawCctvPinsMap(cctvState.pos || state.mapPos || DEFAULT_LOC, state.cctvPinItems); }
-            else { var bmr = state.baseMap || state.mapPos || DEFAULT_LOC; drawBaseMap(bmr.lat, bmr.lng, bmr.z || 11); }
+            rkRouteMapRefresh();
           } catch (eRd) {}
         }, 110);
       } catch (eFmR4) {}
@@ -1360,9 +1356,9 @@
       else if (state.route) { cancelLoading(); if (routeSum) routeSum.hidden = false; drawRouteMap(); }
       else if (state.nationwide) { cancelLoading(); }
       else if (state.cctvPins) { cancelLoading(); if (state.cctvPinItems) drawCctvPinsMap(cctvState.pos || state.mapPos || DEFAULT_LOC, state.cctvPinItems); }
-      else { cancelLoading(); showRouteBaseMap(); }   /* v805 — 빈 회색 칸 대신 즉시 라이브 지도(위치 중심) */
+      else { cancelLoading(); if (state.routeFail) rkShowRouteFail(); else showRouteBaseMap(); }   /* v805 — 빈 회색 칸 대신 즉시 라이브 지도(위치 중심) · v815g ③ 실패 직후엔 찾은 쪽 좌표 유지 */
       /* v807c ④ — 높이 전환(0.46s)이 끝난 뒤 지도 크기를 다시 재서 타일을 다시 그린다(옛 크기·틈새 방지) */
-      try { setTimeout(function () { if (state.view === 'route') { if (state.nationwide) drawNationwideMap(); else if (state.route) drawRouteMap(); else if (state.cctvPins) { if (state.cctvPinItems) drawCctvPinsMap(cctvState.pos || state.mapPos || DEFAULT_LOC, state.cctvPinItems); } else { var bmr = state.baseMap || state.mapPos || DEFAULT_LOC; drawBaseMap(bmr.lat, bmr.lng, bmr.z || 11); } } }, 500); } catch (eRtm) {}
+      try { setTimeout(function () { if (state.view === 'route') rkRouteMapRefresh(); }, 500); } catch (eRtm) {}
     } else if (name === 'youtube') {
       if (opts.query != null) state.ytPromise = runYoutubeFromText(opts.query, raw);
       else if (ytState.items.length) {
@@ -2110,8 +2106,14 @@
     '봉담장안대학교': { lat: 37.2131224, lng: 126.9470192, label: '경기 화성시 봉담읍 장안대학교', name: '장안대학교' },
     '장안대학교': { lat: 37.2131224, lng: 126.9470192, label: '경기 화성시 봉담읍 장안대학교', name: '장안대학교' },
     '일죽면사무소': { lat: 37.090565, lng: 127.477036, label: '경기 안성시 일죽면 행정복지센터', name: '일죽면 행정복지센터' },
-    '일죽면행정복지센터': { lat: 37.090565, lng: 127.477036, label: '경기 안성시 일죽면 행정복지센터', name: '일죽면 행정복지센터' }
+    '일죽면행정복지센터': { lat: 37.090565, lng: 127.477036, label: '경기 안성시 일죽면 행정복지센터', name: '일죽면 행정복지센터' },
+    /* v815g ③ — «양양» → 양양국제공항 오매칭 0 · 양양군청(양양읍) 고정 (실좌표: OSM/Nominatim 2026-12-21 확인) */
+    '양양': { lat: 38.075494, lng: 128.619005, label: '강원 양양군 양양읍 양양군청', name: '양양군' },
+    '양양읍': { lat: 38.080565, lng: 128.624068, label: '강원 양양군 양양읍', name: '양양읍' },
+    '양양군': { lat: 38.075494, lng: 128.619005, label: '강원 양양군 양양읍 양양군청', name: '양양군' }
   };
+  /* v815g ③ — Nominatim 이 별난 공식명을 돌려줄 때 자주 쓰는 지명으로 바로 잡기 */
+  var RK_PLACE_ALIAS = { '전남광주통합특별시청 광주청사': '광주광역시청' };
   function icNormKey(q) {
     var s = String(q || '').replace(/\s+/g, '').replace(/아이씨/gi, 'IC');
     if (!s) return '';
@@ -2176,6 +2178,7 @@
         best._ic = true;
       }
       if (!best) return null;
+      if (RK_PLACE_ALIAS[best.name]) best.name = RK_PLACE_ALIAS[best.name];
       return best;
     }).catch(function () { return null; });
   }
@@ -2221,6 +2224,23 @@
     var hasTosu = /(읍사무소|면사무소|동사무소|행정복지센터|주민센터|읍사무|면사무|동사무)/.test(clean);
     var bareCity = /^[가-힣]{2,4}$/.test(clean) && !/(시청|군청|구청|읍|면|동|리|역|IC|ic|터미널|휴게소|사거리|입구|교차로|시|군|구)$/.test(clean);
     if (bareCity) { pushTry(clean + '시'); pushTry(clean + '시청'); }
+    /* v815g ③ — 붙여 쓴 «시군 + 읍면 + 사무소/행정복지센터» 자동 띄어쓰기·정규화
+       예) 장성남면사무소 → 장성 남면사무소 · 장성 남면 행정복지센터 · 장성군 남면사무소 · 장성군 남면 */
+    var attM = noSp.match(/^([가-힣]{2,5}?)([가-힣]{1,2}(?:읍|면|동))(사무소|행정복지센터|주민센터|복지센터)$/);
+    if (attM) {
+      var aPre = attM[1], aEup = attM[2], aKind = attM[3];
+      var aNorm = (aKind === '사무소') ? '행정복지센터' : aKind;
+      pushTry(aPre + ' ' + aEup + '사무소');
+      pushTry(aPre + ' ' + aEup + ' ' + aNorm);
+      pushTry(aPre + ' ' + aEup + aKind);
+      pushTry(aPre + ' ' + aEup);
+      pushTry(aPre + '군 ' + aEup + '사무소');
+      pushTry(aPre + '시 ' + aEup + '사무소');
+      pushTry(aPre + '군 ' + aEup + ' ' + aNorm);
+      pushTry(aPre + '시 ' + aEup + ' ' + aNorm);
+      pushTry(aPre + '군 ' + aEup);
+      pushTry(aPre + '시 ' + aEup);
+    }
     if (hasTosu) {
       pushTry(adminVar);
       if (tokens.length > 1) {
@@ -2564,6 +2584,7 @@
   function runRouteFromText(text) {
     state.nationwide = false;   /* v804 — 실제 경로 찾기로 들어오면 전국 관제 지도 모드 해제 */
     state.cctvPins = false;     /* v807i — CCTV 핀 지도 모드 해제 */
+    state.routeFail = null;     /* v815g ③ — 새 경로 탐색 시작 = 이전 실패 안내 해제 */
     var parsed = parseRoute(text);
     if (parsed && !parsed.from && !parsed.to && parsed.via) {
       var baseR = routeContextRoute();
@@ -2598,11 +2619,13 @@
     routeLinks.innerHTML = '';
     state.routePromise = computeRoute(parsed.from, parsed.to, parsed.via || '').then(function (R) {
       if (!R.ok) {
-        if (routeSum) {
-          if (routeHist.length) renderRouteSum();
-          else { routeSum.hidden = false; routeSum.innerHTML = '<div class="rs-loading err">' + (R.error === 'geocode' ? '출발지나 도착지 위치를 찾지 못했어요. 지명을 조금 더 정확히 말씀해 주세요.' : '경로를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.') + '</div>'; }
-        }
-        routeMap.innerHTML = '<div class="tr-map-msg">지도를 불러오지 못했어요</div>';
+        /* v815g ③ — 출발·도착 중 한쪽만 찾은 경우에도 지도가 안산(내 위치)으로 되돌아가지 않게:
+           찾은 쪽 좌표로 지도 이동 + 누락된 쪽만 다시 묻는다. 둘 다 실패하면 안내 문구만 유지. */
+        var _found = R.o ? { lat: R.o.lat, lng: R.o.lng, name: R.o.name, side: '출발', missing: '도착' }
+          : (R.d ? { lat: R.d.lat, lng: R.d.lng, name: R.d.name, side: '도착', missing: '출발' } : null);
+        state.route = null;   /* v815g ③ — 실패한 새 경로 요청: 이전 성공 경로가 지도에 다시 덮어 그려지지 않게 비운다 */
+        state.routeFail = { at: Date.now(), error: R.error, o: R.o || null, d: R.d || null, via: R.via || null, found: _found };
+        rkShowRouteFail();
         hideLoading(tk);
         return R;
       }
@@ -2743,6 +2766,7 @@
     if (state.speaking) stopSpeak(false);
     state.nationwide = true;
     state.cctvPins = false;
+    state.routeFail = null;
     state.nwCenter = null; nwZ = 7; state.routeView = null;   /* v809 — 다시 열면 전국 기본 시점 */
     if (state.view !== 'route') openView('route', { raw: '' });
     if (routeSub) routeSub.textContent = '전국 관제 지도 — 전국을 한눈에';
@@ -4369,6 +4393,24 @@
     }
     /* v807 (steering #456) — 견적 질문(예: “5톤견인 평택 아이씨까지 적재5톤 특장차 견인비용”) → 표준 요금표로 금액까지 계산
        v814e ③ — A에서 B까지 패턴이면 “거리(km)만 알려주세요” 단축 응답 금지: 즉시 실거리(OSRM) + 지도 경로 + 톤수/구간/특장/오늘 할증 한 번에 */
+    /* v815g #570 — 직전 견적·요금 직후 «표로줘»·«표로 보여줘»·«표» → 날씨 표가 아니라 방금 견적 요약 표 + 표준 요금표 프리필로 즉시 이어 준다 */
+    var qtbCmd = (typeof matchQuoteTableCmd === 'function') ? matchQuoteTableCmd(text) : null;
+    if (qtbCmd) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var qtabHtml = rkQuoteTableHtml(null);
+      var qdom = null;
+      if (qtabHtml) { qdom = document.createElement('div'); qdom.innerHTML = qtabHtml; }
+      var qpf = rkQuoteApplyToDocSet();
+      var qtbReply = '네! 방금 견적을 표로 정리했어요.' + (qpf ? ' 같은 조건 그대로 표준 요금표에 채워 열었어요 — 거리·구간·특장·시간 할증이 그대로 들어갔어요.' : '');
+      try { window.__talkQuoteTable = { text: text, prefill: qpf, rows: (function () { try { return rkQuoteTableRows(null); } catch (eQtR) { return []; } })(), at: Date.now() }; } catch (eQt0) {}
+      finishWithReply(qtbReply, { intent: 'quote', command: '견적 표' }, null, qdom ? { dom: qdom } : undefined);
+      return;
+    }
     var qeCmd = (typeof matchQuoteEstimateCmd === 'function') ? matchQuoteEstimateCmd(text) : null;
     if (qeCmd) {
       if (state.rec) stopRec('cancel');
@@ -6633,7 +6675,7 @@
           if (state.view !== 'route') return;
           if (state.nationwide) drawNationwideMap();
           else if (state.route) drawRouteMap();
-          else { var bmr = state.baseMap || state.mapPos || DEFAULT_LOC; drawBaseMap(bmr.lat, bmr.lng, bmr.z || 11); }
+          else rkRouteMapRefresh();
         }, 120);
       });
       mapRO.observe(routeMap);
@@ -7452,6 +7494,19 @@
     .concat(PF_ITEMS.filter(function (it) { return it.key !== 'ai'; }));
   var PF_DECK_INDEX = {}, PF_DECK_ORDER = [];
   PF_DECK_ITEMS.forEach(function (it) { PF_DECK_INDEX[it.key] = it; PF_DECK_ORDER.push(it.key); });
+  /* v815g ④ — 경로 지도 중복 노출만 정리(코드·데이터·개수 유지 · 화면 노출만 숨김):
+     · 홈 부채꼴 «경로·지도» 카드 + 상단 고정 바 [경로 지도] 칩(→ CSS)
+     · 채팅 “경로 띄워줘” · 찜 ★ 실행 · 유리폴더 아크 · 4+1 CCTV 하단 통합 지도는 그대로 동작 */
+  var PF_HIDDEN_KEYS = { route: 1 };
+  function pfNextVisibleIdx(from, dir) {
+    var n = PF_DECK_ORDER.length; if (!n) return from;
+    var d = (dir < 0 ? -1 : 1), i = from;
+    for (var s = 0; s < n; s++) {
+      i = ((i + d) % n + n) % n;
+      if (!PF_HIDDEN_KEYS[PF_DECK_ORDER[i]]) return i;
+    }
+    return from;
+  }
   var FAV_KEY = 'rk_talk_favs_v1';
   var pfFavs = [];
   var pfStage = $('#pfStage'), pfDeck = $('#pfDeck'), pfDots = $('#pfDots'), pfCount = $('#pfCount'), favBtn = $('#favBtn');
@@ -7527,7 +7582,7 @@
     } else {
       art = '<span class="tr-pf-art" style="background:' + it.grad + '"><svg class="tr-ic" aria-hidden="true"><use href="#' + it.ico + '"/></svg></span>';
     }
-    return '<div class="tr-pf-card' + (it.hset ? ' is-set' : '') + '" role="button" tabindex="-1" data-pf="' + it.key + '"' + (it.hset ? (' data-hset="' + it.hset + '"') : '')
+    return '<div class="tr-pf-card' + (it.hset ? ' is-set' : '') + (PF_HIDDEN_KEYS[it.key] ? ' is-hidden' : '') + '" role="button" tabindex="-1" data-pf="' + it.key + '"' + (it.hset ? (' data-hset="' + it.hset + '"') : '')
       + ' aria-label="' + esc(it.label) + ' — 톡 하면 ' + esc(it.sub) + '">'
       + art
       + '<span class="tr-pf-lb"><em>' + esc(it.tag) + '</em><b>' + esc(it.label) + '</b><span>' + esc(it.sub) + '</span><i class="tr-pf-tap" aria-hidden="true">터치하면 앞으로</i></span>'
@@ -7571,6 +7626,7 @@
   function setPfIdx(i) {
     var n = PF_DECK_ORDER.length;
     state.pfIdx = (((Number(i) || 0) % n) + n) % n;
+    if (PF_HIDDEN_KEYS[PF_DECK_ORDER[state.pfIdx]]) state.pfIdx = pfNextVisibleIdx(state.pfIdx, 1);   /* v815g ④ — 숨김 카드(경로 지도) 건너뜀 */
     renderPf();
     try { console.log('[talk] portfolio card -> ' + PF_DECK_ORDER[state.pfIdx]); } catch (ePf) {}
   }
@@ -7588,7 +7644,7 @@
   function initPfDeck() {
     if (!pfDeck) return;
     pfDeck.innerHTML = PF_DECK_ITEMS.map(pfCardHtml).join('');
-    if (pfDots) pfDots.innerHTML = PF_DECK_ITEMS.map(function () { return '<i></i>'; }).join('');
+    if (pfDots) pfDots.innerHTML = PF_DECK_ITEMS.map(function (it) { return '<i' + (PF_HIDDEN_KEYS[it.key] ? ' class="is-hidden"' : '') + '></i>'; }).join('');
     /* v813b — 정중앙 주인공 카드 = «레키 AI 60초»(기본 영상) · 왼쪽 출동·서류 / 오른쪽 이동·휴식 */
     var aiCx = PF_DECK_ORDER.indexOf('ai');
     if (aiCx >= 0 && (!state.pfIdx || !PF_DECK_ORDER[state.pfIdx])) state.pfIdx = aiCx;
@@ -7616,7 +7672,7 @@
       if (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         /* v803fix — 좌우로 스와이프하면 이웃 카드가 가운데로 부드럽게 온다(톡 하면 위 모니터에서 열림) */
         pfSwallowUntil = Date.now() + 600;
-        var next = (state.pfIdx + (dx < 0 ? 1 : -1) + PF_DECK_ORDER.length) % PF_DECK_ORDER.length;
+        var next = pfNextVisibleIdx(state.pfIdx, dx < 0 ? 1 : -1);
         setPfIdx(next);
         try { window.__talkPfSwipe = PF_DECK_ORDER[next]; } catch (eP3) {}
       }
@@ -7651,8 +7707,8 @@
     pfDeck.addEventListener('keydown', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.tr-pf-card') : null;
       if (e.key === 'Enter' || e.key === ' ') { if (b) { e.preventDefault(); if (b.classList.contains('is-c')) openPfCard(b.getAttribute('data-pf')); else setPfIdx(PF_DECK_ORDER.indexOf(b.getAttribute('data-pf'))); } }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); setPfIdx(state.pfIdx - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); setPfIdx(state.pfIdx + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); setPfIdx(pfNextVisibleIdx(state.pfIdx, -1)); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); setPfIdx(pfNextVisibleIdx(state.pfIdx, 1)); }
     });
     if (favBtn) favBtn.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
@@ -12277,6 +12333,46 @@
     return z;
   }
   function showRouteLocBanner(show) { if (routeLocBanner) routeLocBanner.hidden = !show; try { window.__talkRouteLocBanner = !!show; } catch (eRb0) {} }
+  /* ══ v815g ③ — 경로 탐색 실패 안내 1곳: 찾은 쪽 좌표로 지도 이동 · 안산(내 위치)으로 되돌리지 않는다 ══ */
+  function rkRouteFailMsg(F) {
+    if (!F) return '';
+    if (F.error === 'geocode') {
+      if (F.found) return ((F.found.missing === '도착' ? '도착지' : '출발지') + ' 위치를 찾지 못했어요. ' + F.found.side + ' ' + F.found.name + ' 기준으로 지도에 표시했어요 — ' + (F.found.missing === '도착' ? '도착지' : '출발지') + ' 지명을 조금 더 정확히 말씀해 주세요.');
+      return '출발지나 도착지 위치를 찾지 못했어요. 지명을 조금 더 정확히 말씀해 주세요.';
+    }
+    return '경로를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+  function rkShowRouteFail() {
+    var F = state.routeFail; if (!F) return false;
+    if (routeSum) { routeSum.hidden = false; routeSum.innerHTML = '<div class="rs-loading err">' + rkRouteFailMsg(F) + '</div>'; }
+    if (routeLinks) routeLinks.innerHTML = '';
+    var obsChip0 = document.getElementById('routeBarObs'); if (obsChip0) obsChip0.classList.remove('on');
+    if (F.found) {
+      if (routeSub) routeSub.textContent = F.found.side + ' ' + F.found.name + ' 기준';
+      drawBaseMap(F.found.lat, F.found.lng, 13);
+      updateMapCoord(F.found.lat, F.found.lng, F.found.name);   /* 좌표 알약도 찾은 쪽 지명으로 */
+    } else {
+      if (routeSub) routeSub.textContent = '경로를 찾지 못했어요';
+      state.baseMap = null;
+      routeMap.innerHTML = '<div class="tr-map-msg">위치를 찾지 못했어요 — 출발지·도착지 지명을 조금 더 정확히 말씀해 주세요</div>';
+    }
+    try { window.__talkRouteFail = state.routeFail; } catch (eRf9) {}
+    return true;
+  }
+  /* v815g ③ — 경로 지도 다시 그리기 1곳 (안산 폴백 방지: routeFail 이면 찾은 좌표 또는 안내 유지) */
+  function rkRouteMapRefresh() {
+    if (state.view !== 'route') return;
+    if (state.nationwide) { drawNationwideMap(); return; }
+    if (state.route) { drawRouteMap(); return; }
+    if (state.cctvPins) { if (state.cctvPinItems) drawCctvPinsMap(cctvState.pos || state.mapPos || DEFAULT_LOC, state.cctvPinItems); return; }
+    var F = state.routeFail;
+    if (F) {
+      if (F.found) { drawBaseMap(F.found.lat, F.found.lng, 13); updateMapCoord(F.found.lat, F.found.lng, F.found.name); }
+      else if (state.baseMap) drawBaseMap(state.baseMap.lat, state.baseMap.lng, state.baseMap.z || 11);
+      return;
+    }
+    var bmr = state.baseMap || state.mapPos || DEFAULT_LOC; drawBaseMap(bmr.lat, bmr.lng, bmr.z || 11);
+  }
   var routeToastT = 0;
   function showRouteToast(msg) {
     if (!routeToast) return;
@@ -12297,6 +12393,7 @@
   }
   function showRouteBaseMap() {
     state.nationwide = false;
+    state.routeFail = null;
     if (routeSum) { routeSum.hidden = true; routeSum.textContent = ''; }
     if (routeLinks) routeLinks.innerHTML = '';
     var obsChip0 = document.getElementById('routeBarObs'); if (obsChip0) obsChip0.classList.remove('on');
@@ -17791,11 +17888,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815f', 'assets/rk-cctv-v812.css?v=815f', 'assets/rk-cctv-v813.css?v=815f', 'assets/rk-cctv-v815f.css?v=815f'],
-      js: ['assets/boot/m73327.js?v=815f', 'assets/boot/m85025.js?v=815f', 'assets/boot/m85914.js?v=815f', 'assets/boot/m85303.js?v=815f',
-        'assets/rk-cctv-v783.js?v=815f', 'assets/rk-cctv-more-v789.js?v=815f', 'assets/rk-cctv-fix-v787.js?v=815f', 'assets/rk-room-v773.js?v=815f',
-        'assets/rk-cctv-v812.js?v=815f', 'assets/rk-cctv-v813.js?v=815f', 'assets/rk-cctv-v815f.js?v=815f'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815f', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815g', 'assets/rk-cctv-v812.css?v=815g', 'assets/rk-cctv-v813.css?v=815g', 'assets/rk-cctv-v815f.css?v=815g'],
+      js: ['assets/boot/m73327.js?v=815g', 'assets/boot/m85025.js?v=815g', 'assets/boot/m85914.js?v=815g', 'assets/boot/m85303.js?v=815g',
+        'assets/rk-cctv-v783.js?v=815g', 'assets/rk-cctv-more-v789.js?v=815g', 'assets/rk-cctv-fix-v787.js?v=815g', 'assets/rk-room-v773.js?v=815g',
+        'assets/rk-cctv-v812.js?v=815g', 'assets/rk-cctv-v813.js?v=815g', 'assets/rk-cctv-v815f.js?v=815g'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815g', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -18136,7 +18233,7 @@
   function openCctvMapPins() {
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
-    state.nationwide = false; state.route = null; state.cctvPins = true;
+    state.nationwide = false; state.route = null; state.cctvPins = true; state.routeFail = null;
     openView('route', { raw: '' });
     if (routeSub) routeSub.textContent = '내 주변 CCTV 카메라 설치 지역';
     if (routeSum) { routeSum.hidden = false; routeSum.innerHTML = '<b>CCTV 카메라 설치 지역</b> — 내 주변 도로 CCTV를 지도에 핀으로 표시해요.'; }
@@ -18274,7 +18371,7 @@
   /* v814e ③ — 차종·브랜드·특장 토큰 제거(25톤 윙바디 벤츠 양산 → 양산 · 24톤 볼보덤프트럭 화성시청 → 화성시청)
      · 지명 접미사(터미널·입구·사거리·IC·시청·읍·면·동·리·역 등)로 끝나는 토큰은 건드리지 않는다. */
   function stripVehTokens(str) {
-    var VROOT = /(\d+(?:\.\d+)?톤|상승윙바디|상승윙|윙바디|카고크레인|크레인차|크레인|집게차|집게|덤프트럭|덤프|탑차|냉동탑차|냉동탑|냉장탑차|냉장탑|탱크로리|살수차|물차|청소차|노면청소차|음식물수거차|음식물차|진개차|압축진개|암롤|스크랩차|스크랩|폐기물차|분뇨차|준설차|리프트차|유압리프트|파워게이트|테일게이트|리프트|사다리차|사다리|바가지|고소작업차|고소작업|기중기|트레일러|추레라|렉카|레카|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
+    var VROOT = /(\d+(?:\.\d+)?톤|상승윙바디|상승윙|윙바디|카고크레인|크레인차|크레인|집게차|집게|덤프트럭|덤프|탑차|냉동탑차|냉동탑|냉장탑차|냉장탑|탱크로리|살수차|물차|청소차|노면청소차|음식물수거차|음식물차|진개차|압축진개|암롤|스크랩차|스크랩|폐기물차|분뇨차|준설차|리프트차|유압리프트|파워게이트|테일게이트|리프트|사다리차|사다리|바가지|고소작업차|고소작업|기중기|트레일러|추레라|렉카|레카|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보FH|볼보트럭|스카니아|벤츠악트로스|악트로스|만TGX|TGX|대형트럭|볼보|벤츠|메르세데스|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
     var PLACE = /(터미널|정류|입구|사거리|교차로|IC|ic|휴게소|시청|구청|군청|읍|면|동|리|역|도|시|군|구|로|길|교|산|강|천|호|원)$/;
     return String(str || '').split(/\s+/).filter(function (w) {
       var c = String(w).replace(/[,.!?~()\[\]]/g, '');
@@ -18393,6 +18490,35 @@
     var equip = /(크레인|구난장비)/.test(rest);
     return { vehicle: vehicle, equip: equip };
   }
+  /* ══ v815g ② — 국내 대표 차종명 → 톤수/구간 공통 마스터 (worker.js 와 글자·항목 100% 동일) ══
+     · 톤수 → 구간: 1구간 2.5톤 미만 / 2구간 2.5~4톤 미만 / 3구간 4~8톤 미만 / 4구간 8~12톤 미만 / 5구간 12톤 이상
+     · seg 0=1구간 · 1=2구간 · 2=3구간 · 3=4구간 · 4=5구간
+     · 현장 차종명(마이티·포터·메가트럭·파비스·엑시언트·노부스 등)만 말해도 톤수·구간을 자동 매칭한다
+     · 범위가 넓은 차종(파비스 5.5~8.5톤 · 맥쎈 5~9.5톤 · 노부스 4.5~25톤)은 대표 톤수로 계산하고 «차량등록증 톤수 확인» 안내를 함께 단다. */
+  var RK_VEHICLE_MASTER = [
+    { k: 'small',  label: '포터·봉고·라보·다마스',        range: '1톤 이하',     ton: 1,   seg: 0, names: ['라보', '다마스', '포터', '포터2', '포터II', '봉고', '봉고3'], note: '' },
+    { k: 'mighty', label: '마이티·엘프·더쎈',             range: '2.5~3.5톤',    ton: 3.5, seg: 1, names: ['마이티', '엘프', '이스즈엘프', '더쎈', '카운티'], note: '' },
+    { k: 'mid',    label: '메가트럭·구쎈·중형트럭',       range: '4.5~5톤',      ton: 5,   seg: 2, names: ['메가트럭', '구쎈', '중형트럭'], note: '구쎈은 8.5톤 사양도 있어요 — 8.5톤이면 4구간(8~12톤), 차량등록증 톤수 확인' },
+    { k: 'pavis',  label: '파비스',                       range: '5.5~8.5톤',    ton: 7,   seg: 2, names: ['파비스'], note: '파비스는 5.5~8.5톤 사양 — 8.5톤 고하중 사양은 4구간(8~12톤), 차량등록증 톤수 확인' },
+    { k: 'maxen',  label: '맥쎈',                         range: '5~9.5톤',      ton: 8.5, seg: 3, names: ['맥쎈'], note: '맥쎈은 5~9.5톤 사양 — 5~7.5톤 사양은 3구간(4~8톤), 차량등록증 톤수 확인' },
+    { k: 'heavy',  label: '엑시언트·노부스·트라고·프리마', range: '대형 12~25톤', ton: 25,  seg: 4, names: ['엑시언트', '노부스', '트라고', '프리마', '볼보FH', '볼보 FH', '볼보트럭', '스카니아', '벤츠악트로스', '악트로스', '만TGX', '만 TGX', 'TGX', '대형트럭'], note: '대형(12~25톤) 5구간 기준 — 노부스 등 4.5~12톤 사양은 3~4구간, 차량등록증 톤수 확인' }
+  ];
+  function rkVehicleScan(text) {
+    var s = String(text == null ? '' : text);
+    var hits = [], i, j, g, w;
+    for (i = 0; i < RK_VEHICLE_MASTER.length; i++) {
+      g = RK_VEHICLE_MASTER[i];
+      var bi = -1, bw = '';
+      for (j = 0; j < g.names.length; j++) {
+        w = g.names[j];
+        var idx = s.indexOf(w);
+        if (idx >= 0 && (bi < 0 || idx < bi)) { bi = idx; bw = w; }
+      }
+      if (bi >= 0) hits.push({ k: g.k, label: g.label, range: g.range, ton: g.ton, seg: g.seg, word: bw, note: g.note || '', at: bi });
+    }
+    hits.sort(function (a, b) { return a.at - b.at; });
+    return hits;
+  }
   var RK_QUOTE_TRIGGER_RE = /(견적|견인|구난|요금|운임|단가|비용|얼마|레카비|레커비|렉카비|렉카차|레카차|견인료|견인비|토잉비|토잉\s*비용|크레인비|구난비|출동비|끌고\s*가|끌고가는|차비용)/;
   var RK807I_BODY = [36800, 47700, 66100, 80600, 104000];   /* 대형차(3~5구간) 하체작업비(고정핀) 기본 포함 */
   var RK_DOW_KO = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -18506,6 +18632,7 @@
       for (var j = 0; j < ws.length; j++) x = x.split(ws[j]).join(' ');
     }
     x = x.replace(/카고크레인|크레인|구난장비|기중기/g, ' ');
+    x = x.replace(/마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보\s*FH|볼보트럭|스카니아|벤츠\s*악트로스|악트로스|만\s*TGX|TGX|대형트럭/g, ' ');   /* v815g ② 차종명은 지명이 아니다 */
     x = x.replace(/긴급출동|견인차비용|견인요금|견인비용|견인비|견인료|구난요금|구난비용|구난비|크레인요금|크레인비|레카비|레커비|렉카비|렉카차요금|렉카요금|토잉비용|토잉비|토잉|견적서?|계산서?|요금|비용|얼마(?:야|예요|에요|인가요|입니다)?|알려줘|알려|해줘|뭐야|어때|인가요|입니까|입니다|이에요|예요|이구요|구요|좀|약/g, ' ');
     x = x.replace(/견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서|끌고가는|운임|단가|출동비/g, ' ');
     var toks = x.split(/\s+/), out = [];
@@ -18518,7 +18645,7 @@
       if (/^(주간|야간|심야|휴일|공휴일|주말|평일|일요일|토요일)$/.test(w)) continue;
       if (/^(고속도로|본선|갓길|중앙분리대|악천후|기상특보|우천|폭우|호우|소나기|폭설|대설|결빙|빙판|안개|강풍|태풍)$/.test(w)) continue;
       if (/^(도로이탈|도로|이탈|도랑|구덩이|논밭|계곡|풀밭|언덕|경사)$/.test(w)) continue;
-      if (/^(볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|트럭|화물|차량|레카|렉카|레커|렉카차|카고차)(?:차|자동차|트럭)?$/.test(w)) continue;
+      if (/^(볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|트럭|화물|차량|레카|렉카|레커|렉카차|카고차|FH|TGX|만)(?:차|자동차|트럭)?$/.test(w)) continue;
       if (/^(특장차|특수용도형|특장|차종)$/.test(w)) continue;
       out.push(w);
     }
@@ -18566,7 +18693,7 @@
     var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
     s = s.replace(/(들려서|들러서|들렀다가|들려|들러)/g, ' 에서 ');
     s = s.replace(/\s+/g, ' ').trim();
-    var slots = { raw: s, vehicleTon: 0, vehicleRaw: '', cargoTon: 0, cargoRaw: '', loaded: false,
+    var slots = { raw: s, vehicleTon: 0, vehicleRaw: '', vehicleHit: null, cargoTon: 0, cargoRaw: '', loaded: false,
       specialTypes: [], specialLabels: [], specialPct: 0, craneVehicle: false, craneEquip: false, craneOnly: false,
       origin: '', dest: '', via: '', km: 0, conditions: [], hazard: [] };
     var mk = s.match(/(\d+(?:\.\d+)?)\s*(?:km|키로미터|키로)/i);
@@ -18593,6 +18720,11 @@
       vc.push({ ton: tv, raw: m[0] });
     }
     if (vc.length) { slots.vehicleTon = vc[0].ton; slots.vehicleRaw = vc[0].raw; }
+    /* v815g ② — 숫자 톤수가 없으면 국내 대표 차종명(마이티·포터·메가트럭·파비스 등)으로 톤수·구간 자동 매칭 */
+    if (!slots.vehicleTon) {
+      var vhit = rkVehicleScan(s);
+      if (vhit.length) { slots.vehicleHit = vhit[0]; slots.vehicleTon = vhit[0].ton; slots.vehicleRaw = vhit[0].word; }
+    }
     if (slots.cargoTon > 0 || /(짐만차|짐만|만차|풀차|짐차|짐\s*(?:이|을|은)?\s*실|적재물?\s*(?:이|을)?\s*있|적재\s*중|화물\s*(?:이|을)?\s*실|짐\s*싣|실렸)/.test(s)) slots.loaded = true;
     var sp = rkSpecialScan(s);
     slots.specialTypes = sp;
@@ -18703,7 +18835,14 @@
     var lines = [];
     if (seg >= 0) {
       if (q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0 && seg < 4) seg = 4;
-      lines.push('네! 차량 ' + q.ton + '톤은 ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.');
+      var vhQ = (q.slots && q.slots.vehicleHit) || null;
+      if (vhQ) {
+        /* v815g ② — 차종명(마이티·포터·메가트럭 등)으로 톤수·구간을 자동 매칭한 경우 */
+        lines.push('네! 차종 ' + vhQ.word + ' → ' + vhQ.range + ' · ' + q.ton + '톤 · ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.');
+        if (vhQ.note) lines.push('· ' + vhQ.note);
+      } else {
+        lines.push('네! 차량 ' + q.ton + '톤은 ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.');
+      }
       if (seg === 2) lines.push('· ' + q.ton + '톤 차량 자체는 3구간(4~8톤) — 적재물 무게는 차량 톤수와 분리해 별도 안내·비용으로 봐요.');
     } else {
       lines.push('네! 차종(톤수)은 아직 확인되지 않았어요 — 아래 거리 기준으로 구간별 금액을 안내해 드려요.');
@@ -18785,6 +18924,133 @@
     }
     return lines.join('\n');
   }
+
+  /* ══ v815g #570 — 직전 견적·요금 직후 «표로줘» → 날씨 표가 아니라 방금 견적 요약 표 + 표준 요금표 프리필 ══
+     · 직전 대화가 견적/요금(quote_est · 견인·요금·비용·할증) 관련일 때만
+     · 채팅 말풍선에 견적 요약 표(차종·구간 / 적재물 / 특장 / 경로·거리 / 견인운임 / 하체작업비 / 할증 / 시간대 / 합계)를 띄우고
+       같은 값을 표준 요금표(3장 서류 세트)에 그대로 채워 열어 «한 흐름»으로 이어 준다. */
+  function rkQuoteCtxRecent() {
+    try {
+      if (state.lastQuoteCtx && state.lastQuoteCtxAt && (Date.now() - state.lastQuoteCtxAt) < 30 * 60 * 1000) return true;
+      var h = state.history || [];
+      for (var i = h.length - 1, n = 0; i >= 0 && n < 2; i--) {
+        if (!h[i] || h[i].role !== 'user') continue;
+        n++;
+        if (/(견적|견인|구난|요금|비용|할증|운임|단가|레카비|레커비|렉카비)/.test(String(h[i].content || ''))) return true;
+      }
+    } catch (e0) {}
+    return false;
+  }
+  function matchQuoteTableCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…]+$/, '');
+    if (/(날씨|기온|미세먼지|예보|주식|뉴스|시간|일정)/.test(t)) return null;
+    var m = t.match(/^(?:(?:방금|아까|이거|그거|이걸|그걸|내용|요금|견적|금액|비용|내역))?(?:표로|표|테이블로|테이블)(?:(?:다시|한번)?(?:보여|보여줘|보여주세요|보여봐|정리|정리해|정리해줘|정리해서|만들|만들어|만들어줘|만들어서|작성|작성해|작성해줘|뽑아|뽑아줘|짜|짜줘|표시|표시해|표시해줘|요약|요약해|요약해줘|해|해줘|줘|줘요|줄래)|로|으로)?$/);
+    if (!m) return null;
+    if (!rkQuoteCtxRecent()) return null;
+    return { kind: 'quotetable' };
+  }
+  function rkQuoteLastData() {
+    var last = window.__talkQuoteLast || null;
+    var ctx = state.lastQuoteCtx || null;
+    if (!last && !ctx) return null;
+    var q0 = (last && last.q) || null;
+    var q = q0 || { ton: ctx.ton, load: ctx.load, specialPct: ctx.specialPct, from: ctx.from, dest: ctx.dest, via: ctx.via, loaded: ctx.loaded, slots: ctx.slots };
+    var calc = (last && last.calc) || (q0 && q0._calc) || null;
+    var tm = (last && last.time) || (q0 && q0._time) || null;
+    var rt = (last && last.rt) || null;
+    var sr = state.route || null;
+    var data = {
+      q: q, calc: calc, tm: tm, rt: rt, sr: sr,
+      ton: Number(q.ton) || 0,
+      seg: (calc && typeof calc.seg === 'number' && calc.seg >= 0) ? calc.seg : ((Number(q.ton) || 0) > 0 ? rkQuoteSegOf(Number(q.ton)) : -1),
+      km: (calc && calc.km) || (sr && sr.km) || (rt && rt.km) || q.km || 0,
+      oName: (sr && sr.o && sr.o.name) || (rt && rt.o && rt.o.name) || (q.slots && q.slots.origin) || q.from || '',
+      dName: (sr && sr.d && sr.d.name) || (rt && rt.d && rt.d.name) || (q.slots && q.slots.dest) || q.dest || '',
+      viaName: (sr && sr.via && sr.via.name) || (rt && rt.via && rt.via.name) || (q.slots && q.slots.via) || q.via || '',
+      min: (sr && sr.min) || (rt && rt.min) || 0
+    };
+    if (calc && data.seg >= 0 && q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0 && data.seg < 4) data.seg = 4;
+    return data;
+  }
+  function rkQuoteTableRows(last) {
+    var D = rkQuoteLastData(); if (!D) return [];
+    var q = D.q, calc = D.calc, tm = D.tm, rows = [];
+    var vh = (q.slots && q.slots.vehicleHit) || null;
+    if (D.seg >= 0) {
+      var ct = (D.ton ? (D.ton + '톤') : '') + (vh && vh.word ? (' ' + vh.word) : '');
+      rows.push(['차종·구간', (ct || '차종') + ' · ' + DS_SEGS[D.seg].label + '(' + DS_SEGS[D.seg].cap + ')' + (vh && vh.range ? (' · ' + vh.range) : '')]);
+    } else rows.push(['차종·구간', '톤수 미확인']);
+    if (Number(q.load) > 0) rows.push(['적재물', q.load + '톤 (차량 톤수와 별도)']);
+    else if (q.loaded) rows.push(['적재물', '있음 (무게 미확인)']);
+    var sp = (q.slots && q.slots.specialLabels) || [];
+    rows.push(['특장', sp.length ? (sp.join(' · ') + ' · 특장차 ' + (q.specialPct || 30) + '% 할증') : (q.specialPct ? ('특장차 ' + q.specialPct + '% 할증') : '일반(특장 없음)')]);
+    if (D.km > 0) rows.push(['경로·거리', (D.oName && D.dName ? (D.oName + (D.viaName ? (' ' + D.viaName + ' 경유 ') : ' ') + '→ ' + D.dName + ' · ') : '') + '약 ' + D.km + 'km' + (D.min ? (' (약 ' + D.min + '분)') : '')]);
+    if (calc) {
+      var f = calc.tow || {};
+      var baseTxt = won(f.amount || 0);
+      if (f.extra) baseTxt = won(f.base) + ' + 초과 ' + f.units + 'km × ' + won(f.perKm) + '/km ' + won(f.extra) + ' = ' + baseTxt;
+      else if (f.rounded && f.km && f.rounded !== f.km) baseTxt += ' (' + f.km + 'km → ' + f.rounded + 'km 올림)';
+      rows.push(['견인운임', baseTxt]);
+      if (calc.bodyAmt) rows.push(['하체작업비', won(calc.bodyAmt) + ' (기본 포함 · 미실시·후방견인 시 제외)']);
+      if (calc.items && calc.items.length) rows.push(['할증 ' + calc.pctSum + '%', calc.items.map(function (it) { return it.label + ' ' + it.pct + '%'; }).join(' + ') + ' → ' + won(calc.surAmt)]);
+      else rows.push(['할증', '없음']);
+      if (tm) rows.push(['시간대', (tm.source === '문장' ? '문장 기준 ' : '') + tm.dayPart + (tm.holiday ? ('·' + (tm.holidayName || '휴일')) : '') + ' (KST ' + tm.clock.y + '.' + qPad2(tm.clock.m) + '.' + qPad2(tm.clock.d) + ' ' + tm.dowKo + ' ' + qPad2(tm.clock.h) + ':' + qPad2(tm.clock.min) + ')']);
+      rows.push(['최종 합계', won(calc.total) + ' (부가세 포함)', true]);
+    } else if (D.km > 0 && D.seg >= 0) {
+      rows.push(['참고', '표준 요금표에 거리·구간을 채워 두었어요 — 시간대·할증은 요금표에서 바로 확인하세요.']);
+    }
+    return rows;
+  }
+  function rkQuoteTableHtml(last) {
+    var rows = rkQuoteTableRows(last);
+    if (!rows.length) return '';
+    return '<table class="rk-qtab" aria-label="방금 견적 요약 표"><tbody>' + rows.map(function (r) {
+      return '<tr' + (r[2] ? ' class="is-total"' : '') + '><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  }
+  /* 견적 컨텍스트를 표준 요금표(3장 서류 세트)에 그대로 프리필 — 빈 기본 표가 아니라 한 흐름으로 이어지게 */
+  function rkQuoteApplyToDocSet() {
+    try {
+      if (typeof ds === 'undefined' || !ds) return null;
+      var D = rkQuoteLastData(); if (!D) return null;
+      var q = D.q, calc = D.calc, tm = D.tm, vh = (q.slots && q.slots.vehicleHit) || null;
+      if (D.seg >= 0) ds.seg = D.seg;
+      if (D.km > 0) { ds.km = Math.round(Number(D.km) * 10) / 10; ds.towOn = true; }   /* v815g — 183.3km 처럼 소수 1자리까지 그대로 유지(견적 합계와 일치) */
+      if (D.seg >= 2) ds.bodyOn = true;   /* 3~5구간 하체작업비 기본 포함 — 견적 계산과 동일 */
+      ds.sur = ds.sur || {};
+      ['night', 'holi', 'wx', 'hwy', 'haz', 'exp', 'rad', 'special', 'turn'].forEach(function (k) { ds.sur[k] = false; });
+      if (q.slots && q.slots.specialPct) ds.sur.special = true;
+      if (tm) { if (tm.nightPct) ds.sur.night = true; if (tm.holidayPct) ds.sur.holi = true; }
+      var cs = (q.slots && q.slots.conditions) || [];
+      for (var i = 0; i < cs.length; i++) { if (cs[i].k === 'weather') ds.sur.wx = true; else if (cs[i].k === 'highway') ds.sur.hwy = true; }
+      var hz = (q.slots && q.slots.hazard) || [];
+      for (var j = 0; j < hz.length; j++) { if (hz[j].k === 'haz') ds.sur.haz = true; else if (hz[j].k === 'exp') ds.sur.exp = true; else if (hz[j].k === 'rad') ds.sur.rad = true; }
+      if (D.ton > 0) ds.carType = D.ton + '톤' + (vh && vh.word ? (' ' + vh.word) : '');
+      if (Number(q.load) > 0) ds.weight = String(q.load);
+      if (D.oName) { ds.towFrom = String(D.oName); ds.place = String(D.oName); }
+      if (D.dName) ds.towTo = String(D.dName);
+      if (D.viaName) ds.via = String(D.viaName);
+      var memo = [];
+      if (vh && vh.word) memo.push('차종 ' + vh.word + '(' + vh.range + ')');
+      else if (D.ton > 0) memo.push('차량 ' + D.ton + '톤');
+      if (Number(q.load) > 0) memo.push('적재물 ' + q.load + '톤(차량 톤수와 별도)');
+      if (q.slots && q.slots.specialLabels && q.slots.specialLabels.length) memo.push('특장 ' + q.slots.specialLabels.join('·') + ' ' + (q.specialPct || 30) + '%');
+      if (D.oName || D.dName) memo.push((D.oName || '현재 위치') + ' → ' + D.dName + (D.km ? (' ' + D.km + 'km') : ''));
+      if (tm) memo.push('시간대 ' + tm.dayPart + (tm.holiday ? '·휴일' : '') + ' (KST ' + tm.clock.y + '-' + qPad2(tm.clock.m) + '-' + qPad2(tm.clock.d) + ' ' + qPad2(tm.clock.h) + ':' + qPad2(tm.clock.min) + ')');
+      ds.note = memo.join(' · ');
+      var noteEl = document.getElementById('dsNote'); if (noteEl && document.activeElement !== noteEl) noteEl.value = ds.note;
+      try { dsClearAmtManual(); } catch (eCm) {}
+      openDocSet('fee');
+      try { dsSync(); } catch (eDs) {}
+      setTimeout(function () { try { dsSync(); } catch (eDs2) {} }, 70);
+      var pre = { seg: ds.seg, km: ds.km, towOn: ds.towOn, bodyOn: ds.bodyOn, sur: Object.keys(ds.sur).filter(function (k) { return !!ds.sur[k]; }), carType: ds.carType, towFrom: ds.towFrom, towTo: ds.towTo, via: ds.via, place: ds.place, weight: ds.weight, note: ds.note, total: dsCalc().total };
+      try { window.__talkQuotePrefill = pre; } catch (e1) {}
+      return pre;
+    } catch (eErr) { return null; }
+  }
+
 
 
   /* ══ v807 (steering) — 3장 서류 세트 자연어 동의어 직통 오픈 (띄어쓰기/조사/어미 무시 · 포함 매칭) ══
@@ -20699,6 +20965,8 @@
     matchShowAllCtxCmd: matchShowAllCtxCmd, rangeSpeakText: rangeSpeakText, rangeHourKo: rangeHourKo,
     quoteSurchargeLine: quoteSurchargeLine, quoteSeoulNow: quoteSeoulNow, icNormKey: icNormKey, IC_FIX: IC_FIX, PLACE_FIX: PLACE_FIX,
     RK_SPECIAL_MASTER: RK_SPECIAL_MASTER, rkSpecialScan: rkSpecialScan, rkCraneEquipScan: rkCraneEquipScan, rkQuoteExtract: rkQuoteExtract, rkQuoteTimeMode: rkQuoteTimeMode, rkQuoteTimeLine: rkQuoteTimeLine, rkQuoteCalc: rkQuoteCalc, rkQuoteSegOf: rkQuoteSegOf, rkQuoteCleanPlace: rkQuoteCleanPlace, RK_QUOTE_TRIGGER_RE: RK_QUOTE_TRIGGER_RE,
+    /* v815g — 차종명 마스터 · «표로줘» 견적 표/표준 요금표 프리필 · 경로 지도 노출 정리 · 견적 표시 */
+    RK_VEHICLE_MASTER: RK_VEHICLE_MASTER, rkVehicleScan: rkVehicleScan, matchQuoteTableCmd: matchQuoteTableCmd, rkQuoteTableHtml: rkQuoteTableHtml, rkQuoteTableRows: rkQuoteTableRows, rkQuoteApplyToDocSet: rkQuoteApplyToDocSet, rkQuoteCtxRecent: rkQuoteCtxRecent, PF_HIDDEN_KEYS: PF_HIDDEN_KEYS,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
     matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd, cctvPlaceOf: cctvPlaceOf, cctvApplyPlaceFilter: cctvApplyPlaceFilter, cctvKwCore: cctvKwCore,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,

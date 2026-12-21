@@ -89,3 +89,41 @@ body #cctv-sheet .cctv-map > .cctv-roadtabs button.rk815f-ro.is-pressing{ transf
   .rk815f-rb-note{ display:none; }
   .rk815f-rb-search{ height:24px; padding:0 10px; font-size:10px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815g ⑥ — 6규격(PC 1280×720 · TV 1920×1080) 4+1 CCTV 통합 지도 잘림 0
+   · 넓은 화면에서 방(room) 그리드가 카드 밖으로 밀려 지도·경로 바가 잘리던 문제 수정
+   · 방은 남는 높이에 맞춰 카드 안에서 스크롤(글·번호 잘림 0) · 지도·경로 바는 카드 안 고정
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 900px){
+  body #cctv-sheet #cctv-pane1{ display:flex !important; flex-direction:column !important; min-height:0 !important; overflow:hidden !important; }
+  body #cctv-sheet #cctv-player.room{ display:flex !important; flex-direction:column !important; flex:1 1 auto !important; min-height:0 !important; overflow:hidden !important; }
+  body #cctv-sheet #cctv-pane1 #cctv-room:not([data-wall="6"]),
+  body #cctv-sheet #cctv-player.room #cctv-room:not([data-wall="6"]){
+    flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
+    overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain; align-content:start !important;
+    grid-template-rows:none !important; grid-auto-rows:max-content !important;
+    scrollbar-width:thin;
+  }
+  body #cctv-sheet #cctv-pane1 #cctv-room:not([data-wall="6"]) .rkc-rt,
+  body #cctv-sheet #cctv-player.room #cctv-room:not([data-wall="6"]) .rkc-rt{
+    aspect-ratio:16 / 9 !important; height:auto !important; min-height:0 !important;
+  }
+  body #cctv-sheet .rg-card.cctv-card{ overflow:hidden !important; }
+}
+@media (min-width: 900px) and (min-height: 741px){
+  body #cctv-sheet #cctv-pane1 .cctv-map{ height:clamp(150px,24vh,320px) !important; flex:0 0 auto !important; min-height:0 !important; }
+}
+/* v815g ⑥ — 841×674(폴드 가로·낮은 높이) 4칸 방: 방 높이를 6칸과 같은 168px 로 압축해
+   [지도 → 이 지역 CCTV 더 보기 → 경로 바] 가 하단 5버튼(bnav) 위로 들어오게 한다 */
+@media (max-height: 740px) and (orientation: landscape) and (max-width: 899px){
+  body #cctv-sheet #cctv-pane1 #cctv-room:not([data-wall="6"]),
+  body #cctv-sheet #cctv-player.room #cctv-room:not([data-wall="6"]){
+    height:168px !important; max-height:168px !important; overflow:hidden !important;
+    grid-template-rows:1fr 1fr !important;
+  }
+  body #cctv-sheet #cctv-pane1 #cctv-room:not([data-wall="6"]) .rkc-rt,
+  body #cctv-sheet #cctv-player.room #cctv-room:not([data-wall="6"]) .rkc-rt{
+    aspect-ratio:auto !important; height:100% !important;
+  }
+}

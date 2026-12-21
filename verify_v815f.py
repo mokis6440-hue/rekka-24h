@@ -116,9 +116,9 @@ def back(pg, ms=420):
 def static_checks():
     print('\n=== A. 정적 마커(버전·파일) ===', flush=True)
     th = io_read(os.path.join(ROOT, 'talk.html')); sw = io_read(os.path.join(ROOT, 'sw.js')); tm = io_read(os.path.join(ROOT, 'assets/talk-mode.js'))
-    check("talk.html ?v=815f 판올림 (?v=815e 잔존 0)", 'talk-mode.js?v=815f' in th and 'talk-mode.css?v=815f' in th and '?v=815e' not in th)
-    check("sw.js CACHE = rekka-24h-v815f · CORE 에 rk-cctv-v815f 등록", "var CACHE = 'rekka-24h-v815f'" in sw and 'rk-cctv-v815f.js?v=815f' in sw and 'rk-cctv-v815f.css?v=815f' in sw)
-    check("talk-mode.js TALK_BUNDLES.cctvroom 이 rk-cctv-v815f.js/css 로드", 'rk-cctv-v815f.js?v=815f' in tm and 'rk-cctv-v815f.css?v=815f' in tm)
+    check("talk.html ?v=815g 판올림 (?v=815f 잔존 0) · [v815g 호환 패치: 버전 태그만]", 'talk-mode.js?v=815g' in th and 'talk-mode.css?v=815g' in th and '?v=815f' not in th)
+    check("sw.js CACHE = rekka-24h-v815g · CORE 에 rk-cctv-v815f 등록 [v815g 호환 패치: 버전 태그만]", "var CACHE = 'rekka-24h-v815g'" in sw and 'rk-cctv-v815f.js?v=815g' in sw and 'rk-cctv-v815f.css?v=815g' in sw)
+    check("talk-mode.js TALK_BUNDLES.cctvroom 이 rk-cctv-v815f.js/css 로드 [v815g 호환 패치: 버전 태그만]", 'rk-cctv-v815f.js?v=815g' in tm and 'rk-cctv-v815f.css?v=815g' in tm)
     check("rkStack 코어(1곳 공통 LIFO) — rkStackPush/Pop/Remove/Top/Has + hal.path=[] 제거",
           all(x in tm for x in ['function rkStackPush(', 'function rkStackPop(', 'function rkStackRemove(', 'function rkStackTop(', 'function rkStackHas(', 'function rkStackRemoveChain(']) and 'hal.path = []' not in tm and 'halBatch' not in tm)
     check("부채꼴 카드 제목 «전국고속도로 국도 CCTV» / 부제 «내주변 위치기반 영상»",
