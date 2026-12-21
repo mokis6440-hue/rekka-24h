@@ -669,3 +669,25 @@
   .ct-cam[data-mode="full"] .ct-save[data-live="1"] .ct-livedot{ background:#ef4444 !important; }
   .ct-shutter.ct-shutter-round{ animation:none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815l — ⑤ 연속 촬영(대기열 1장 이상 · 연속 촬영 모드 활성) 라이브 점·배지
+              빨강(#ef4444) ↔ 파랑(#3b82f6) 교대 점멸 · prefers-reduced-motion 정지
+   ══════════════════════════════════════════════════════════════════════════════ */
+@keyframes rkLiveRedBluePulse{
+  0%, 49.99%{ background:#ef4444 !important; box-shadow:0 0 6px rgba(239,68,68,.98), 0 0 0 1px rgba(255,255,255,.85) !important; opacity:1; }
+  50%, 100%{ background:#3b82f6 !important; box-shadow:0 0 6px rgba(59,130,246,.98), 0 0 0 1px rgba(255,255,255,.85) !important; opacity:1; }
+}
+.ct-cam[data-mode="full"][data-burst="1"] .ct-count[data-live="1"] .ct-livedot,
+.ct-cam[data-mode="full"][data-burst="1"] .ct-save[data-live="1"] .ct-livedot,
+.ct-cam[data-burst="1"] .ct-livedot,
+.ct-cam[data-burst="1"] .ct-pip-badge i{
+  animation:rkLiveRedBluePulse .8s steps(1,end) infinite !important;
+  background:#ef4444 !important;
+}
+@media (prefers-reduced-motion: reduce){
+  .ct-cam[data-mode="full"][data-burst="1"] .ct-count[data-live="1"] .ct-livedot,
+  .ct-cam[data-mode="full"][data-burst="1"] .ct-save[data-live="1"] .ct-livedot,
+  .ct-cam[data-burst="1"] .ct-livedot,
+  .ct-cam[data-burst="1"] .ct-pip-badge i{ animation:none !important; background:#ef4444 !important; box-shadow:none !important; }
+}

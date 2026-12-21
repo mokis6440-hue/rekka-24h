@@ -6430,3 +6430,44 @@ html[data-hm-key="scan"] .tr-home-mini .hm-tx span{ font-size:8.6px; letter-spac
     animation:none!important; opacity:1; transform:none;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815l (미리보기 검수용 · 배포 보류)
+     ① 만능카메라 자동 분류 배지 (.tr-photo-cat)
+     ② 네이버 질문 연관 순 추천 칩 (4개 한 줄 · 360px 잘림 0)
+     ③ 접힌 미니 카드 ↔ 스위처 바(● 1 네이버 ×) 겹침 0
+     ④ 판독 시각 라이브 점 빨간색 (#ef4444 rkLiveRedPulse)
+     ⑤ 연속 촬영 중 라이브 점 빨강↔파랑 교대 점멸 (rkLiveRedBluePulse · reduced-motion 정지)
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* ① 사진 판독 결과 상단 자동 분류 배지 */
+.tr-photo-note .tr-photo-note-tx b .tr-photo-cat{ display:inline-block; margin-left:5px; padding:1px 6px; border-radius:999px; font-size:9.5px; font-weight:900; letter-spacing:-.2px; line-height:1.35; vertical-align:middle; background:rgba(14,165,233,.30); border:1px solid rgba(125,211,252,.7); color:#e0f2fe; text-shadow:none; }
+.tr-photo-note .tr-photo-note-tx b .tr-photo-cat[data-cat="everyday"]{ background:rgba(34,197,94,.28); border-color:rgba(134,239,172,.75); color:#dcfce7; }
+.tr-photo-note .tr-photo-note-tx b .tr-photo-cat[data-cat="car_accident"],
+.tr-photo-note .tr-photo-note-tx b .tr-photo-cat[data-cat="part_estimate"]{ background:rgba(239,68,68,.30); border-color:rgba(252,165,165,.75); color:#fee2e2; }
+.tr-photo-note .tr-photo-note-tx b .tr-photo-cat[data-cat="document"]{ background:rgba(168,85,247,.30); border-color:rgba(216,180,254,.75); color:#f3e8ff; }
+.tr-photo-note .tr-photo-note-tx b .tr-photo-cat[data-cat="building"]{ background:rgba(245,158,11,.30); border-color:rgba(253,224,71,.75); color:#fef9c3; }
+
+/* ② 네이버 추천 칩 — 질문·사진 분류 연관 순 4개가 360px 에서도 한 줄에 잘림 없이 */
+.tr-naver-chips{ display:flex; gap:5px; flex-wrap:nowrap; }
+.tr-naver-chip{ padding:0 5px !important; font-size:10.4px !important; letter-spacing:-.45px !important; }
+@media (max-width:380px){ .tr-naver-chip{ font-size:10px !important; letter-spacing:-.5px !important; padding:0 4px !important; } }
+
+/* ③ 접힌 미니 카드가 스위처 바를 덮지 않도록 — 미니 모드에서 스위처 바는 맨 위 자기 줄, 미니 카드·정보는 그 아래 */
+.tr-root.tr-mini{ --rk-mini-tab-h:0px; }
+.tr-root.tr-mini:has(#rkTabBar:not([hidden])){ --rk-mini-tab-h:39px; }
+.tr-root.tr-mini:has(#rkTabBar:not([hidden])) .tr-app{ height:calc(var(--mini-h) + 39px); }
+.tr-root.tr-mini .rk-tabbar{ position:relative; z-index:6; flex:0 0 auto; }
+.tr-root.tr-mini .tr-app-views{ top:calc(var(--rk-mini-tab-h) + (var(--mini-h) - var(--mini-sh,90px)) / 2); }
+.tr-root.tr-mini .tr-minibar{ top:var(--rk-mini-tab-h); }
+
+/* 04 판독 시각 라이브 점 — 어두운 반투명 박스 위에서도 선명한 빨간 라이브 불빛 펄스 */
+.tr-par-dot{ background:#ef4444 !important; box-shadow:0 0 6px rgba(239,68,68,.95), 0 0 0 1px rgba(255,255,255,.7) !important; animation:rkLiveRedPulse .95s ease-in-out infinite !important; }
+
+/* ⑤ 연속 촬영(대기열 1장 이상/연속 모드) 라이브 점·배지 — 빨강 ↔ 파랑 교대 점멸 */
+@keyframes rkLiveRedBluePulse{
+  0%, 49.99%{ background:#ef4444 !important; box-shadow:0 0 6px rgba(239,68,68,.98), 0 0 0 1px rgba(255,255,255,.85) !important; opacity:1; }
+  50%, 100%{ background:#3b82f6 !important; box-shadow:0 4px 10px rgba(59,130,246,.98), 0 0 0 1px rgba(255,255,255,.85) !important; opacity:1; }
+}
+@media (prefers-reduced-motion: reduce){
+  .tr-par-dot{ animation:none !important; }
+}

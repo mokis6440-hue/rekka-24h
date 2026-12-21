@@ -2867,9 +2867,75 @@
      검색어가 비었을 때는 안내 문구 “말해 보세요: ‘네이버에서 ○○○ 검색해 줘’” + 추천 검색 칩 + [네이버 열기]만 보인다. */
   var NAVER_RULE_TXT = '말해 보세요: ‘네이버에서 ○○○ 검색해 줘’';
   var NAVER_RULE_SUB = '‘네이버에서 ○○○ 검색해 줘’처럼 말하면 바로 검색돼요';
+
+  /* ══ v815l ② — 네이버 질문 연관 순 추천 칩: 마지막 질문/사진 분류와 연관된 칩만 연관 순으로 동적 생성
+     · 개인 관심사 기본 칩 노출 제거
+     · 질문이 없을 때만 중립 기본 칩 (실시간 이슈 · 주변 맛집 · 생활 정보 · 도로 교통) ══ */
+  var RK_NV_CHIP_RULES = [
+    { cat: 'car', re: /(차량|자동차|트럭|화물차|승용차|사고|견인|구난|렉카|정비|공업사|부품|수리|타이어|엔진|범퍼|휀다|펜더|본네트|라디에이터|배터리|휠|브레이크|쇼바|판금|도색|차종|톤수)/, chips: ['정비소', '부품', '수리비', '견인'] },
+    { cat: 'plant', re: /(꽃|식물|화분|화초|다육|선인장|난초|장미|수국|튤립|해바라기|나무|잎|정원|원예|꽃이름)/, chips: ['식물', '꽃 이름', '키우는 법', '화분'] },
+    { cat: 'electronics', re: /(전자제품|컴퓨터|PC|노트북|모니터|키보드|마우스|스마트폰|휴대폰|핸드폰|태블릿|아이패드|시계|스마트워치|충전기|이어폰|헤드폰|스피커|냉장고|에어컨|세탁기|건조기|청소기|가전|TV|티비|텔레비전|공유기|프린터)/i, chips: ['전자제품', '스펙', '가격비교', 'AS'] },
+    { cat: 'clothes', re: /(옷|의류|코트|자켓|재킷|셔츠|티셔츠|맨투맨|후드|바지|청바지|원피스|치마|스커트|신발|운동화|구두|가방|패션|모자)/, chips: ['옷', '브랜드', '코디', '세탁법'] },
+    { cat: 'cosmetics', re: /(화장품|로션|크림|스킨|토너|세럼|에센스|향수|립스틱|샴푸|컨디셔너|선크림|자외선|클렌징|마스크팩)/, chips: ['화장품', '성분', '사용법', '가격'] },
+    { cat: 'food', re: /(음식|요리|레시피|반찬|과일|커피|빵|케이크|고기|찌개|국밥|라면|치킨|피자|간식|음료)/, chips: ['요리법', '재료', '맛집', '칼로리'] },
+    { cat: 'document', re: /(서류|계약서|영수증|견적서|청구서|세금계산서|사업자등록증|사업자등록|동의서|명함|고지서|안내문|납품서|요금표)/, chips: ['서류양식', '사업자', '세금계산서', '견적서'] },
+    { cat: 'building', re: /(간판|건물|상가|가게|매장|식당|카페|업체|주소|위치|어디)/, chips: ['맛집', '영업시간', '길찾기', '전화번호'] }
+  ];
+  var RK_NV_CHIPS_DEFAULT = ['실시간 이슈', '주변 맛집', '생활 정보', '도로 교통'];
+  var RK_NV_CHIPS_OTHER = ['특징', '용도', '가격대', '사용법'];
+  var rkNaverCtx = { cat: '', kw: '', at: 0, src: '' };
+  function rkNaverCatOf(text) {
+    var s0 = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s0) return '';
+    for (var i = 0; i < RK_NV_CHIP_RULES.length; i++) if (RK_NV_CHIP_RULES[i].re.test(s0)) return RK_NV_CHIP_RULES[i].cat;
+    return '';
+  }
+  function rkNaverChipsFor(cat) {
+    if (cat === 'everyday') return RK_NV_CHIPS_OTHER.slice();
+    for (var i = 0; i < RK_NV_CHIP_RULES.length; i++) if (RK_NV_CHIP_RULES[i].cat === cat) return RK_NV_CHIP_RULES[i].chips.slice();
+    return RK_NV_CHIPS_DEFAULT.slice();
+  }
+  function rkNaverChipsRender(kw) {
+    if (!naverChips) return [];
+    var k = String(kw == null ? '' : kw).trim();
+    var cat = rkNaverCatOf(k);
+    if (!k && rkNaverCtx && rkNaverCtx.cat) cat = rkNaverCtx.cat;
+    var chips = rkNaverChipsFor(cat);
+    var h = '';
+    for (var i = 0; i < chips.length; i++) {
+      h += '<button type="button" class="tr-naver-chip" data-naver-q="' + esc(chips[i]) + '">' + esc(chips[i]) + '</button>';
+    }
+    naverChips.innerHTML = h;
+    naverChips.setAttribute('data-nv-cat', cat || 'default');
+    try { window.__talkNaverChips = { cat: cat || 'default', chips: chips.slice(), kw: k, at: Date.now() }; } catch (eNv0) {}
+    return chips;
+  }
+  function rkNaverNoteQuestion(text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    var cat = rkNaverCatOf(t);
+    if (cat) { rkNaverCtx = { cat: cat, kw: t.slice(0, 40), at: Date.now(), src: 'question' }; }
+    else if (/(\?|？|뭐|무엇|어때|어떤|알려|추천|왜|어떻게|언제|어디|얼마|인가요|인가|일까)/.test(t) && !/(네이버|유튜브|검색해|열어줘|켜줘|꺼줘|닫아)/.test(t)) {
+      rkNaverCtx = { cat: '', kw: '', at: Date.now(), src: 'question-other' };
+    }
+    if (state.view === 'naver') { try { rkNaverChipsRender(state.naverKw || ''); } catch (eNq0) {} }
+  }
+  function rkNaverNoteVision(res) {
+    if (!res) return;
+    var c = String(res.category || '').toLowerCase();
+    var hay = [res.name, res.kind, res.summary, (Array.isArray(res.features) ? res.features.join(' ') : ''), (Array.isArray(res.care) ? res.care.join(' ') : ''), (Array.isArray(res.suggestions) ? res.suggestions.join(' ') : ''), res.docTitle, res.businessName, res.carType, res.workType].join(' ');
+    var cat = '';
+    if (c === 'car_accident' || c === 'vehicle' || c === 'part_estimate') cat = 'car';
+    else if (c === 'document' || c === 'card') cat = 'document';
+    else if (c === 'building') cat = 'building';
+    else cat = rkNaverCatOf(hay) || 'everyday';
+    rkNaverCtx = { cat: cat, kw: String(res.name || res.docTitle || res.businessName || res.carType || '').slice(0, 30), at: Date.now(), src: 'photo', photoCat: c || 'everyday' };
+    if (state.view === 'naver') { try { rkNaverChipsRender(state.naverKw || ''); } catch (eNv1) {} }
+  }
   function setNaverHint(kw) {
     if (naverHint) naverHint.textContent = kw ? NAVER_RULE_SUB : NAVER_RULE_TXT;
     if (naverChips) naverChips.hidden = false;   /* 추천 칩은 검색어가 있어도 눌러 바로 테스트할 수 있게 둔다 */
+    try { rkNaverChipsRender(kw || ''); } catch (eNvR) {}   /* v815l ② — 질문·사진 분류 연관 순 추천 칩 */
     try { window.__talkNaverRule = NAVER_RULE_TXT; } catch (eNh) {}
   }
   function setSearchPanel(text, engine) {
@@ -3736,6 +3802,25 @@
     });
     return out;
   }
+  /* ══ v815l ④ — 추천업체 중복 제거: 정규화 이름 + 정규화 전화번호(숫자만) 기준 · db 레코드 우선(없으면 builtin 유지) ══ */
+  function rkPartnerNormName(v) {
+    return String(v == null ? '' : v).toLowerCase().replace(/\(주\)|\(유\)|\(사\)|\(재\)|주식회사|유한회사|㈜/g, '').replace(/[^0-9a-z\uac00-\ud7a3]/g, '');
+  }
+  function rkPartnerNormTel(v) { return String(v == null ? '' : v).replace(/\D+/g, ''); }
+  function rkPartnerKey(r) { return rkPartnerNormName(r && r.name) + '|' + rkPartnerNormTel(r && r.tel); }
+  function rkPartnerDedupe(recs) {
+    var list = (recs || []).filter(function (r) { return r && r.name; });
+    var dbKeys = {}, dbNames = {};
+    list.forEach(function (r) { var k = rkPartnerKey(r); if (r.src === 'db') { dbKeys[k] = 1; dbNames[rkPartnerNormName(r.name)] = 1; } });
+    var seen = {}, out = [];
+    list.forEach(function (r) {
+      var k = rkPartnerKey(r), nm = rkPartnerNormName(r.name), tel = rkPartnerNormTel(r.tel);
+      if (r.src !== 'db' && (dbKeys[k] || (nm && dbNames[nm] && !tel))) return;   /* 같은 이름·번호(또는 번호 없음) → DB 우선 */
+      if (seen[k]) return;
+      seen[k] = 1; out.push(r);
+    });
+    return out;
+  }
   function rkPartnerLookupFilter(recs, ask) {
     var raw = String((ask && ask.text) || '').toLowerCase().replace(/\s+/g, ' ');
     var toks = raw.split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x) && !/(업체|공업사|정비소|정비업체|카센터|카센타|정비|타이어|렉카|공장)$/.test(x); });
@@ -3774,7 +3859,7 @@
       db = await fetchJSON(W + '/api/partners', { method: 'GET', cache: 'no-store' }, 7000);
       dbOk = !!(db && db.ok !== false && Object.prototype.toString.call(db.items) === '[object Array]');
     } catch (eDb) { dbOk = false; }
-    var recs = rkPartnerShopsBuiltin().concat(rkPartnerRecordsFromDb(db));
+    var recs = rkPartnerDedupe(rkPartnerShopsBuiltin().concat(rkPartnerRecordsFromDb(db)));
     var hits = rkPartnerLookupFilter(recs, cmd);
     var reply = rkPartnerLookupReply(cmd, hits);
     if (!hits.length && !dbOk) reply = '등록 업체 DB를 지금 불러오지 못했어요. 잠시 뒤 다시 말씀해 주세요.';
@@ -4255,6 +4340,7 @@
     state.started = true;   /* v805 — 첫 화면(fresh 43%) 종료 → 대화 시작 */
     state.lastVia = (opts && opts.via) ? String(opts.via) : 'text';
     state.lastUserText = text;
+    try { rkNaverNoteQuestion(text); } catch (eNvQ) {}   /* v815l ② — 마지막 질문 주제 → 네이버 연관 순 추천 칩 */
     try { stopGreetingRotate(); } catch (eGr0) {}   /* v808 — 대화 시작 = 순환 첫인사 자동 정지 */
     if (state.lastVia === 'voice') { try { voiceYtDuck(true); } catch (eYtDk1) {} }
     /* v811b — 호칭 버그 수정: «레키야»처럼 이름만 부르면 사용자를 «레키»라고 부르지 않고 «네, 말씀하세요!»로 응답 */
@@ -7070,7 +7156,7 @@
       sub: '“네이버에서 ○○○ 검색해 줘”라고 말해 보세요',
       tips: [
         ['네이버에서 주변 맛집 검색해 줘', '공식 규칙 · 검색어를 말하면 바로'],
-        ['네이버에서 부곡동 날씨 검색해 줘', '날씨도 이렇게 말로'],
+        ['네이버에서 도로 교통 검색해 줘', '교통 정보도 이렇게 말로'],
         ['네이버 열어줘', '검색어 없이 네이버 첫 화면'],
         ['오른쪽에 유튜브 준비해 줘', '오른쪽 칸에 장전']
       ],
@@ -17052,10 +17138,13 @@
   }
   function recordPhotoFolder(res) {
     if (!res) return null;
+    try { rkNaverNoteVision(res); } catch (eNvV) {}   /* v815l ② — 사진 자동 분류 → 네이버 연관 순 추천 칩 */
     if (!photoFolders.length) pfLoad();
     pfPurge(true);
     var now = Date.now();
     var plate = pfNormPlate(res.plateNumber || res.plate || '');
+    /* v815l — 가짜 예시 번호판(경기40바1234·12가3456 등)은 폴더 이름으로도 쓰지 않는다(번호판 없음으로 저장) */
+    if (plate && (/^(?:경기40바1234|12가3456|123가4567|서울81배8091|경기96자1904|82바3764|강원12가3456|인천88바7788|00가0000|11가1111|99가9999)$/.test(plate) || /\d{2,3}[가-힣](?:1234|2345|3456|4567|5678|0000|1111|9999)$/.test(plate))) { plate = ''; }
     var k4 = pfKey4(plate);
     var hit = null;
     if (plate) {
@@ -18403,19 +18492,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815k'], js: ['assets/rk-life-v731.js?v=815k'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815k'], js: ['assets/rk-docscan-v655.js?v=815k'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815l'], js: ['assets/rk-life-v731.js?v=815l'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815l'], js: ['assets/rk-docscan-v655.js?v=815l'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815k', 'assets/rk-cctv-v812.css?v=815k', 'assets/rk-cctv-v813.css?v=815k', 'assets/rk-cctv-v815f.css?v=815k', 'assets/rk-cctv-v815h.css?v=815k'],
-      js: ['assets/boot/m73327.js?v=815k', 'assets/boot/m85025.js?v=815k', 'assets/boot/m85914.js?v=815k', 'assets/boot/m85303.js?v=815k',
-        'assets/rk-cctv-v783.js?v=815k', 'assets/rk-cctv-more-v789.js?v=815k', 'assets/rk-cctv-fix-v787.js?v=815k', 'assets/rk-room-v773.js?v=815k',
-        'assets/rk-cctv-v812.js?v=815k', 'assets/rk-cctv-v813.js?v=815k', 'assets/rk-cctv-v815f.js?v=815k', 'assets/rk-cctv-v815h.js?v=815k'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815k', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815l', 'assets/rk-cctv-v812.css?v=815l', 'assets/rk-cctv-v813.css?v=815l', 'assets/rk-cctv-v815f.css?v=815l', 'assets/rk-cctv-v815h.css?v=815l'],
+      js: ['assets/boot/m73327.js?v=815l', 'assets/boot/m85025.js?v=815l', 'assets/boot/m85914.js?v=815l', 'assets/boot/m85303.js?v=815l',
+        'assets/rk-cctv-v783.js?v=815l', 'assets/rk-cctv-more-v789.js?v=815l', 'assets/rk-cctv-fix-v787.js?v=815l', 'assets/rk-room-v773.js?v=815l',
+        'assets/rk-cctv-v812.js?v=815l', 'assets/rk-cctv-v813.js?v=815l', 'assets/rk-cctv-v815f.js?v=815l', 'assets/rk-cctv-v815h.js?v=815l'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815l', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -20606,8 +20695,9 @@
         /* v814f — 라벨용 2줄(42/66자 잘림) 대신 전체 분석 문장(fullLines) 사용 */
         var src = (auto && auto.fullLines && auto.fullLines.length) ? auto.fullLines : ((auto && auto.text) ? String(auto.text).split(/\n+/) : []);
         lines = src.map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean);
-        var fullSum = String(res.summary || res.answer || '').replace(/\s+/g, ' ').trim();
-        if (fullSum) {
+        var fullSum = String(res.summary || res.answer || '').replace(/\s+/g, ' ').replace(/\s*(?:※\s*)?정비소\s*실사\s*기준\s*추정\s*\([^)]*\)\s*\.?/g, ' ').replace(/\s+/g, ' ').trim();   /* v815l — 안내문 중복 제거 후 비교(※ 안내문은 맨 아래 1번만) */
+        var _vhList = Array.isArray(res.vehicles) ? res.vehicles : [];
+        if (fullSum && !_vhList.length) {
           var joined = lines.join(' ');
           if (joined.indexOf(fullSum) < 0) {
             /* 구버전/라벨용 잘림 방어: 요약이 더 길면 잘린 마지막 줄을 전체 문장으로 교체 */
@@ -20649,7 +20739,7 @@
     }
     var memo = paMemoLoad();
     if (memo) lines.push('📝 기타 사항: ' + memo);
-    return lines.slice(0, 26);
+    return lines.slice(0, 34);
   }
   function paSetRootAttr() {
     try { root.classList.toggle('photo-ar-open', !!photoAr.open); } catch (e0) {}
@@ -21595,6 +21685,9 @@
     /* v815k — 업체 DB 우회 조회(내장 협력 공업사 포함) · 배경색별 라이브 점 자동 대비 */
     RK_PARTNER_SHOPS: RK_PARTNER_SHOPS, matchPartnerLookupCmd: matchPartnerLookupCmd, rkPartnerLookupRun: rkPartnerLookupRun, rkPartnerLookupFilter: rkPartnerLookupFilter, rkPartnerLookupReply: rkPartnerLookupReply, rkPartnerAreaOf: rkPartnerAreaOf, rkPartnerShopsBuiltin: rkPartnerShopsBuiltin, rkPartnerRecordsFromDb: rkPartnerRecordsFromDb,
     rkDotAutoContrast: rkDotAutoContrast, rkDotAutoContrastInit: rkDotAutoContrastInit, RK_DOT_SEL: RK_DOT_SEL,
+    /* v815l — 네이버 질문·사진 연관 순 추천 칩 · 업체 중복 제거(dedupe) */
+    rkNaverChipsRender: rkNaverChipsRender, rkNaverChipsFor: rkNaverChipsFor, rkNaverCatOf: rkNaverCatOf, rkNaverNoteQuestion: rkNaverNoteQuestion, rkNaverNoteVision: rkNaverNoteVision, rkNaverCtxGet: function () { return rkNaverCtx; }, RK_NV_CHIP_RULES: RK_NV_CHIP_RULES, RK_NV_CHIPS_DEFAULT: RK_NV_CHIPS_DEFAULT,
+    rkPartnerDedupe: rkPartnerDedupe, rkPartnerNormName: rkPartnerNormName, rkPartnerNormTel: rkPartnerNormTel,
     matchShopRegCmd: matchShopRegCmd, applyShopReg: applyShopReg,
     rkHomeSetLabel: function (hset) { try { return (HOME_SET_INDEX['set:' + hset] || {}).label || ''; } catch (e0) { return ''; } },
     /* v815i — 업체 계약 비공개 차단 가드(공개 레키) */

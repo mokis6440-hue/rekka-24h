@@ -588,7 +588,7 @@
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
     S.shots = []; S.capturing = false; S.bundleBusy = false; S.lastBundle = null;
-    setPurpose('렉카연대 24시 · 사진판독 카메라', '사고·파손 · 차종·톤수 · 부품·예상 수리비');
+    setPurpose('렉카연대 24시 · 사진판독 카메라', '무엇이든 자동 분류 · 일상·사물 · 서류 · 차량·부품');
     setGuide(typeof guide === 'string' ? guide : '');
     S.labelShot = ''; S.labelText = ''; S.labelMed = false; S.labelMode = 'label'; S.labelCanvas = null; S.labelRes = null;
     S.photoRow = null; S.photoMedia = null;
@@ -709,6 +709,10 @@
     if (countN) countN.textContent = String(n);
     if (countEl) countEl.setAttribute('data-live', S.open ? '1' : '0');
     try { ctCam.setAttribute('data-shots', String(n)); } catch (e0) {}
+    /* v815l ⑤ — 연속 촬영 대기열이 1장 이상이거나 연속 촬영 모드가 켜지면 라이브 점이 빨강↔파랑 교대 점멸 */
+    var _burst = n > 0 || window.__talkCamBurstMode === true;
+    try { ctCam.setAttribute('data-burst', _burst ? '1' : '0'); } catch (eBst) {}
+    try { window.__talkCamBurst = { on: _burst, n: n, mode: window.__talkCamBurstMode === true }; } catch (eBst2) {}
     if (saveBtn) {
       saveBtn.setAttribute('data-live', n > 0 ? '1' : '0');
       saveBtn.setAttribute('aria-disabled', n > 0 ? 'false' : 'true');
@@ -847,7 +851,8 @@
       });
       return a;
     }
-    ['damaged_parts', 'warning_lights', 'fault_codes', 'underParts', 'rescueSignals'].forEach(function (key) { base[key] = unionArr(key); });
+    ['damaged_parts', 'warning_lights', 'fault_codes', 'underParts', 'rescueSignals', 'suggestions'].forEach(function (key) { base[key] = unionArr(key); });
+    if (Array.isArray(base.suggestions)) base.suggestions = base.suggestions.slice(0, 4);
     var ritems = [];
     outs.forEach(function (r) {
       (Array.isArray(r.repair_items) ? r.repair_items : []).forEach(function (it) {
@@ -859,19 +864,68 @@
     base.repair_items = ritems;
     var mt = 0; outs.forEach(function (r) { var v = parseInt(r.tier, 10) || 0; if (v > mt) mt = v; });
     base.tier = mt;
+    /* v815l ③ — 다중 차량(1~10대 · 소형~대형 혼재): 차종/톤수별로 vehicles 를 합쳐 «차량 1 · 차량 2 …» 로 구분 */
+    function normVeh(v) {
+      return {
+        label: one(v.label || '', 20),
+        carType: one(v.carType || v.name || '', 44),
+        plate: camCleanPlate(v.plate || v.plateNumber || ''),
+        workType: one(v.workType || v.status || '', 20),
+        damaged_parts: (Array.isArray(v.damaged_parts) ? v.damaged_parts.filter(Boolean) : []).map(function (x) { return one(x, 30); }),
+        repair_items: (Array.isArray(v.repair_items) ? v.repair_items.filter(Boolean) : []).map(function (it) {
+          return { part: one(it.part || it.name || '', 26), damage: one(it.damage || '', 20), method: one(it.method || '정비', 12), cost: one(it.cost || '', 30) };
+        }),
+        cost_range: one(v.cost_range || '', 40)
+      };
+    }
+    var vlist = [];
+    outs.forEach(function (r) {
+      var vs = Array.isArray(r.vehicles) ? r.vehicles.filter(Boolean) : [];
+      if (vs.length) { vs.forEach(function (v) { if (v && typeof v === 'object') vlist.push(normVeh(v)); }); return; }
+      var ct = one(r.carType || r.towedVehicle || '', 44);
+      var hasD = (Array.isArray(r.damaged_parts) && r.damaged_parts.length) || (Array.isArray(r.repair_items) && r.repair_items.length);
+      if (ct || hasD) vlist.push(normVeh({ carType: ct, plate: r.plateNumber, workType: r.workType, damaged_parts: r.damaged_parts, repair_items: r.repair_items, cost_range: r.cost_range }));
+    });
+    var vmap = {}, vmerged = [];
+    vlist.forEach(function (v) {
+      if (!v.carType && !v.damaged_parts.length && !v.repair_items.length) return;
+      var key = (String(v.carType || '').replace(/\s+/g, '').toLowerCase() || 'unknown') + '|' + (v.plate || '');
+      if (!vmap[key]) { vmap[key] = { label: '', carType: v.carType, plate: v.plate, workType: v.workType, damaged_parts: [], repair_items: [], cost_range: '' }; vmerged.push(vmap[key]); }
+      var t = vmap[key];
+      v.damaged_parts.forEach(function (x) { if (x && t.damaged_parts.indexOf(x) < 0) t.damaged_parts.push(x); });
+      v.repair_items.forEach(function (it) {
+        var kk = String(it.part || '') + '|' + String(it.damage || '');
+        if (it.part && !t.repair_items.some(function (y) { return (String(y.part || '') + '|' + String(y.damage || '')) === kk; })) t.repair_items.push(it);
+      });
+      if (!t.cost_range && v.cost_range) t.cost_range = v.cost_range;
+      if (!t.workType && v.workType) t.workType = v.workType;
+      if (!t.plate && v.plate) t.plate = v.plate;
+    });
+    vmerged.forEach(function (v, i) { v.label = '차량 ' + (i + 1); });
+    base.vehicles = vmerged;
+    /* v815l ③ — 이전 묶음(«사진 3장 종합 판독») 혼입 제거 · «정비소 실사 기준 추정…» 반복 제거 → 줄마다 깔끔하게 */
     var sums = [];
     outs.forEach(function (r) {
-      var s = String(r.summary || '').replace(/\s+/g, ' ').replace(/^\s*사진\s*\d+\s*장\s*종합\s*판독\s*[—\-:]\s*/, '').trim();
-      if (s && sums.indexOf(s) < 0) sums.push(s);
+      var s0 = camStripRepairNote(camStripBundleTag(String(r.summary || '')));
+      /* 묶음 안의 다른 묶음 접두(«사진 N장 종합 판독 —»)가 문장 중간에 섞인 경우도 제거 */
+      s0 = String(s0).replace(/사진\s*\d+\s*장\s*(?:종합\s*)?(?:묶음\s*)?판독\s*[—\-:·]?\s*/g, '').replace(/\s+/g, ' ').trim();
+      if (!s0) return;
+      camSplitLines(s0).forEach(function (ln) { var t = one(ln, 320); if (t && sums.indexOf(t) < 0) sums.push(t); });
     });
-    base.summary = '사진 ' + total + '장 종합 판독 — ' + sums.join(' · ');
-    base.towInProgress = outs.some(function (r) { return r.towInProgress === true || r.towInProgress === 'true' || /구난\s*·\s*견인\s*진행\s*중/.test(String(r.summary || '')); });
+    base.summary = sums.join('\n');
+    base.bundleCount = total;
+    var catAny = outs.map(function (r) { return camAutoCat(r); });
+    base.category = (catAny.indexOf('car_accident') >= 0) ? 'car_accident' : ((catAny.indexOf('part_estimate') >= 0) ? 'part_estimate' : catAny[0]);
+    base.categoryBadge = CAM_CAT_BADGE[base.category] || CAM_CAT_BADGE.everyday;
+    base.towInProgress = outs.some(function (r) { return r.towInProgress === true || r.towInProgress === 'true'; });
     base.undercar = outs.some(function (r) { return r.undercar === true; });
     base.airSupply = outs.some(function (r) { return r.airSupply === true; });
     var cr = outs.map(function (r) { return String(r.cost_range || '').trim(); }).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
     base.cost_range = cr[0] || '';
-    base.repair_note = outs.map(function (r) { return String(r.repair_note || '').trim(); }).filter(Boolean)[0] || '정비소 실사 기준 추정(차종·국산/수입·신품/중고·공임에 따라 변동)';
-    ['carType', 'towedVehicle', 'workType', 'workDetail', 'plateNumber', 'drivable', 'name', 'kind', 'category'].forEach(function (f) {
+    base.repair_note = CAM_REPAIR_NOTE;
+    /* v815l — 번호판이 없으면 억지로 채우지 않는다(가짜 예시 번호판 금지 · 생략) */
+    base.plateNumber = camCleanPlate(outs.map(function (r) { return r.plateNumber || ''; }).filter(Boolean)[0] || '');
+    ['carType', 'towedVehicle', 'workType', 'workDetail', 'drivable', 'name', 'kind'].forEach(function (f) {
       if (!base[f]) { for (var i = 0; i < outs.length; i++) { if (outs[i][f]) { base[f] = outs[i][f]; break; } } }
     });
     return base;
@@ -882,7 +936,9 @@
     var prev = bub.querySelector('.tr-bundle-note'); if (prev) { try { prev.parentNode.removeChild(prev); } catch (e0) {} }
     var note = document.createElement('div');
     note.className = 'tr-photo-note tr-bundle-note'; note.setAttribute('data-photo-note', '1'); note.setAttribute('data-bundle-note', '1');
-    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 ' + shots.length + '장 종합 묶음 판독</b><span>' + escPn(one(res.summary || '', 140)) + '</span></div>'
+    var bcat = camAutoCat(res);
+    var bsum = camStripRepairNote(camStripBundleTag(String(res.summary || ''))).replace(/\s*\n\s*/g, ' · ');
+    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 ' + shots.length + '장 종합 묶음 판독 <em class="tr-photo-cat" data-cat="' + bcat + '">' + (CAM_CAT_BADGE[bcat] || CAM_CAT_BADGE.everyday) + '</em></b><span>' + escPn(one(bsum, 140)) + '</span></div>'
       + '<div class="tr-photo-note-acts">'
       + '<button type="button" class="tr-pn-btn tr-pn-again" data-photo-reshoot="1" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
       + '</div>';
@@ -999,66 +1055,127 @@
         .catch(function (e) { clearTimeout(tm); reject(e); });
     });
   }
+  /* ══ v815l ① — 사진 대상별 자동 분류 배지 · 가짜 예시 번호판 금지 · 안내문 1번 · 다중 차량 정리 ══ */
+  var CAM_CAT_BADGE = { car_accident: '🚗 차량·사고', part_estimate: '🔧 부품·견적', document: '📄 서류', everyday: '🌿 일상·사물', building: '🏪 간판·장소' };
+  var CAM_REPAIR_NOTE = '정비소 실사 기준 추정(차종·국산/수입·신품/중고·공임에 따라 변동)';
+  function camAutoCat(res) {
+    if (!res) return 'everyday';
+    var c = String(res.category || '').toLowerCase();
+    if (c === 'car_accident' || c === 'vehicle') return 'car_accident';
+    if (c === 'part_estimate') return 'part_estimate';
+    if (c === 'building' || res.signText || res.businessName) return 'building';
+    if (c === 'document' || c === 'card' || res.docTitle || res.docAmount || (Array.isArray(res.docItems) && res.docItems.length) || res.cardName || res.cardCompany) return 'document';
+    if (c === 'everyday' || c === 'general') return 'everyday';   /* v815l — everyday 로 판별된 사진은 차량 필드가 오염돼 있어도 일상·사물로 유지 */
+    if (Number(res.tier) > 0 || res.carType || res.towedVehicle || res.plateNumber || res.workType || res.undercar) return 'car_accident';
+    if (Array.isArray(res.repair_items) && res.repair_items.length) return 'part_estimate';
+    return 'everyday';
+  }
+  function camCatBadge(res) { var c = camAutoCat(res); return CAM_CAT_BADGE[c] || CAM_CAT_BADGE.everyday; }
+  function camIsExamplePlate(p) {
+    var d = String(p == null ? '' : p).replace(/\s+/g, '');
+    if (!d) return false;
+    if (/^(?:경기40바1234|12가3456|123가4567|서울81배8091|경기96자1904|82바3764|강원12가3456|인천88바7788|00가0000|11가1111|99가9999)$/.test(d)) return true;
+    return /\d{2,3}[가-힣](?:1234|2345|3456|4567|5678|0000|1111|9999)$/.test(d);
+  }
+  function camCleanPlate(p) { var x = String(p == null ? '' : p).replace(/\s+/g, '').trim(); if (!x || camIsExamplePlate(x)) return ''; return x; }
+  function camStripRepairNote(v) {
+    return String(v == null ? '' : v)
+      .replace(/\s*(?:※\s*)?정비소\s*실사\s*기준\s*추정\s*\([^)]*\)\s*\.?/g, ' ')
+      .replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function camStripBundleTag(v) {
+    return String(v == null ? '' : v)
+      .replace(/사진\s*\d+\s*장\s*(?:종합\s*)?(?:묶음\s*)?판독\s*[—\-:·]?\s*/g, '')
+      .replace(/^[\s—\-:·]+|[\s—\-:·]+$/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+  }
+  function camIsBundle(res) { return !!(res && ((Number(res.bundleCount) || 0) > 1 || /^사진\s*\d+장\s*종합\s*판독/.test(String(res.summary || '').trim()) || (Array.isArray(res.vehicles) && res.vehicles.length > 1))); }
+  function camSplitLines(txt) {
+    return String(txt || '').replace(/\r/g, '').split(/\n+/).map(function (x) { return x.replace(/[ \t]+/g, ' ').trim(); }).filter(Boolean);
+  }
+  function camRepairLine(it) {
+    var pn = one(it.part || it.name || '', 26), dmg = one(it.damage || '', 20), meth = one(it.method || '정비', 12), cst = one(it.cost || '', 30);
+    return '  · ' + pn + (dmg ? ' (' + dmg + ')' : '') + ' — ' + meth + (cst ? ' · ' + cst : '');
+  }
+  function camVehicleLines(res) {
+    var vs = (res && Array.isArray(res.vehicles)) ? res.vehicles.filter(Boolean) : [];
+    var out = [];
+    vs.slice(0, 10).forEach(function (v, i) {
+      var ct = one(v.carType || v.name || '', 34);
+      var pl = camCleanPlate(v.plate || v.plateNumber || '');
+      var wt = one(v.workType || '', 16);
+      out.push((v.label ? one(v.label, 16) : ('차량 ' + (i + 1))) + (ct ? ' · ' + ct : '') + (pl ? ' · ' + pl : '') + (wt ? ' · ' + wt : ''));
+      var dp = Array.isArray(v.damaged_parts) ? v.damaged_parts.filter(Boolean).slice(0, 8) : [];
+      if (dp.length) out.push('  · 파손: ' + dp.map(function (x) { return one(x, 24); }).join(', '));
+      var ri = Array.isArray(v.repair_items) ? v.repair_items.filter(Boolean).slice(0, 8) : [];
+      ri.forEach(function (it) { out.push(camRepairLine(it)); });
+      if (v.cost_range) out.push('  · 예상 수리비: ' + one(v.cost_range, 40));
+    });
+    return out;
+  }
+  function camSuggestionLine(res) {
+    var sg = Array.isArray(res && res.suggestions) ? res.suggestions.filter(Boolean).slice(0, 4) : [];
+    return sg.length ? ('🔎 연관 검색: ' + sg.map(function (x) { return one(x, 24); }).join(' · ')) : '';
+  }
   function formatVision(res) {
     if (!res) return '';
     if (res.answer) return one(res.answer, 1200);
-    var cat = String(res.category || '').toLowerCase();
-    var out = [];
-    var isDoc = cat === 'document' || res.docTitle || res.docAmount || (res.docItems && res.docItems.length);
-    var isBuilding = !isDoc && (cat === 'building' || res.signText || res.businessName);
-    var isCard = !isDoc && !isBuilding && (cat === 'card' || res.cardName || res.cardCompany);
-    var isVeh = !isDoc && !isBuilding && !isCard && (cat === 'vehicle' || Number(res.tier) > 0 || res.carType || res.towedVehicle || res.plateNumber || res.workType || res.undercar || res.airSupply || (Array.isArray(res.repair_items) && res.repair_items.length) || res.towInProgress === true || res.towInProgress === 'true');
-    if (isDoc) {
+    var auto = camAutoCat(res);
+    var badge = CAM_CAT_BADGE[auto] || CAM_CAT_BADGE.everyday;
+    var out = [badge];
+    var isBundle = camIsBundle(res);
+    if (auto === 'document') {
       out.push('문서 정리 결과');
       if (res.docTitle) out.push('• 문서: ' + one(res.docTitle, 60) + (res.docDate ? ' · ' + one(res.docDate, 30) : ''));
       if (res.docAmount) out.push('• 금액: ' + one(res.docAmount, 40));
       if (Array.isArray(res.docItems)) {
-        res.docItems.filter(function (x) { return x && (x.k || x.v); }).slice(0, 8).forEach(function (x) {
-          out.push('• ' + one(x.k, 30) + ': ' + one(x.v, 80));
-        });
+        res.docItems.filter(function (x) { return x && (x.k || x.v); }).slice(0, 8).forEach(function (x) { out.push('• ' + one(x.k, 30) + ': ' + one(x.v, 80)); });
       }
+      if (res.cardName || res.cardCompany) out.push('• 이름·상호: ' + [res.cardName, res.cardCompany].filter(Boolean).join(' · '));
+      if (res.cardTitle) out.push('• 직책: ' + one(res.cardTitle, 30));
+      if (res.cardPhone || res.phone) out.push('• 전화: ' + one(res.cardPhone || res.phone, 30));
+      if (res.cardEmail) out.push('• 이메일: ' + one(res.cardEmail, 60));
+      if (res.cardAddress || res.addressHint) out.push('• 주소: ' + one(res.cardAddress || res.addressHint, 100));
       if (res.summary) out.push('요약: ' + one(res.summary, 300));
       if (Array.isArray(res.docTodo)) res.docTodo.filter(Boolean).slice(0, 4).forEach(function (x) { out.push('→ ' + one(x, 90)); });
-    } else if (isBuilding) {
+      var sgD = camSuggestionLine(res); if (sgD) out.push(sgD);
+    } else if (auto === 'building') {
       out.push('간판·건물 분석');
       if (res.signText) out.push('• 간판 글자: ' + one(res.signText, 120));
       if (res.businessName || res.businessKind) out.push('• 상호·업종: ' + [res.businessName, res.businessKind].filter(Boolean).join(' · '));
       if (res.phone) out.push('• 전화: ' + one(res.phone, 30));
       if (res.addressHint) out.push('• 주소 단서: ' + one(res.addressHint, 80));
       if (res.summary) out.push('요약: ' + one(res.summary, 300));
-    } else if (isCard) {
-      out.push('명함·연락처 정리');
-      if (res.cardName || res.cardCompany) out.push('• 이름·상호: ' + [res.cardName, res.cardCompany].filter(Boolean).join(' · '));
-      if (res.cardPhone || res.phone) out.push('• 전화: ' + one(res.cardPhone || res.phone, 30));
-      if (res.cardEmail) out.push('• 이메일: ' + one(res.cardEmail, 60));
-      if (res.cardAddress || res.addressHint) out.push('• 주소: ' + one(res.cardAddress || res.addressHint, 100));
-      if (res.summary) out.push('요약: ' + one(res.summary, 300));
-    } else if (isVeh) {
-      out.push('현장 사진 레키 판독 결과');
-      if (res.towedVehicle) out.push('• 피견인 차량: ' + one(res.towedVehicle, 80));
-      if (res.carType) out.push('• 추정 차종·톤수: ' + one(res.carType, 60) + ((Number(res.tier) >= 1 && Number(res.tier) <= 5) ? (' (' + res.tier + '구간)') : ''));
-      if (res.plateNumber) out.push('• 번호판: ' + one(res.plateNumber, 20));
+    } else if (auto === 'car_accident' || auto === 'part_estimate') {
+      out.push(auto === 'part_estimate' ? '부품·정비 분석' : '현장 사진 레키 판독 결과');
+      var vs = Array.isArray(res.vehicles) ? res.vehicles.filter(Boolean) : [];
+      if (isBundle) out.push('사진 ' + (Number(res.bundleCount) || '') + '장 종합 판독' + (vs.length ? (' · 차량 ' + vs.length + '대') : ''));
+      if (vs.length) camVehicleLines(res).forEach(function (ln) { out.push(ln); });
+      if (res.towedVehicle && !vs.length) out.push('• 피견인 차량: ' + one(res.towedVehicle, 80));
+      if (res.carType && !vs.length) out.push('• 추정 차종·톤수: ' + one(res.carType, 60) + ((Number(res.tier) >= 1 && Number(res.tier) <= 5) ? (' (' + res.tier + '구간)') : ''));
+      var plv = camCleanPlate(res.plateNumber);
+      if (plv) out.push('• 번호판: ' + one(plv, 20));
       if (res.workType) out.push('• 작업 형태: ' + one(res.workType, 40) + (res.workDetail ? ' — ' + one(res.workDetail, 80) : ''));
-      if (res.towInProgress === true || res.towInProgress === 'true' || /구난\s*·\s*견인\s*진행\s*중/.test(String(res.summary || ''))) out.push('• 진행 상태: 구난·견인 진행 중');
-      var under = !!res.undercar || !!res.airSupply;
-      out.push('• 하체작업: ' + (under ? ('필요/감지 — ' + one(res.undercarDetail || (res.airSupply ? '에어공급(에어호스 연결)' : '하체작업'), 80)) : '특이 부위 미감지'));
+      /* v815l — 구난·견인 진행 중은 직접 증거(부리·체인·고리·붐·에어호스)가 있을 때만 표시 */
+      var towEv = /부리|체인|슬링|훅|고리|붐|인양\s*중|상차\s*중|플랫\s*베드|경사로|에어\s*호스|에어\s*공급|공중\s*인양/.test(String(res.workDetail || '') + ' ' + String(res.summary || '') + ' ' + String(res.towedVehicle || ''));
+      if ((res.towInProgress === true || res.towInProgress === 'true') && towEv) out.push('• 진행 상태: 구난·견인 진행 중');
+      if (auto === 'car_accident') {
+        var under = !!res.undercar || !!res.airSupply;
+        out.push('• 하체작업: ' + (under ? ('필요/감지 — ' + one(res.undercarDetail || (res.airSupply ? '에어공급(에어호스 연결)' : '하체작업'), 80)) : '특이 부위 미감지'));
+      }
       if (Array.isArray(res.warning_lights) && res.warning_lights.length) out.push('• 경고등: ' + res.warning_lights.slice(0, 6).join(', '));
       if (Array.isArray(res.fault_codes) && res.fault_codes.length) out.push('• 고장 코드: ' + res.fault_codes.slice(0, 6).join(', '));
-      /* v815j ④ — 일반 차주용 파손 부품 이름 + 예상 수리비 범위(단정 금지 · 범위 + 실사 안내 문구 필수) */
       var repItems = Array.isArray(res.repair_items) ? res.repair_items.filter(Boolean) : [];
       var dmgParts = Array.isArray(res.damaged_parts) ? res.damaged_parts.filter(Boolean) : [];
       if (repItems.length || dmgParts.length || res.cost_range) {
         out.push('🔧 파손 부품 · 예상 수리비');
-        repItems.slice(0, 6).forEach(function (it) {
-          var pn = one(it.part || it.name || '', 24), dmg = one(it.damage || '', 22), meth = one(it.method || '정비', 12), cst = one(it.cost || '', 30);
-          out.push('  • ' + pn + (dmg ? ' (' + dmg + ')' : '') + ' — ' + meth + (cst ? ' · ' + cst : ''));
-        });
-        if (!repItems.length) dmgParts.slice(0, 6).forEach(function (p) { out.push('  • ' + one(p, 40)); });
-        else if (dmgParts.length) out.push('  · 파손 부품: ' + dmgParts.slice(0, 6).map(function (p) { return one(p, 20); }).join(', '));
+        if (repItems.length) repItems.slice(0, 8).forEach(function (it) { out.push(camRepairLine(it)); });
+        if (dmgParts.length && (!repItems.length || !vs.length)) out.push('  · 파손 부품: ' + dmgParts.slice(0, 6).map(function (p) { return one(p, 20); }).join(', '));
         if (res.cost_range) out.push('  • 총 예상 수리비: ' + one(res.cost_range, 40));
-        out.push('  ※ ' + (res.repair_note ? one(res.repair_note, 90) : '정비소 실사 기준 추정(차종·국산/수입·신품/중고·공임에 따라 변동)'));
       }
-      if (res.summary) out.push('• 현장 요약: ' + one(res.summary, 300));
+      var sumClean = camStripRepairNote(camStripBundleTag(String(res.summary || '')));
+      if (sumClean) { var sl = camSplitLines(sumClean); sl.forEach(function (ln, i) { out.push((i === 0 ? '• 현장 요약: ' : '  ') + one(ln, 300)); }); }
+      out.push('  ※ ' + CAM_REPAIR_NOTE);
+      var sgC = camSuggestionLine(res); if (sgC) out.push(sgC);
     } else {
       out.push('사진 판독 결과');
       if (res.name || res.kind) out.push('• 이름: ' + one(res.name || res.kind, 60) + ((res.name && res.kind) ? (' (' + one(res.kind, 30) + ')') : ''));
@@ -1066,14 +1183,20 @@
         out.push('• 눈에 보이는 특징');
         res.features.filter(Boolean).slice(0, 5).forEach(function (x) { out.push('   · ' + one(x, 110)); });
       }
+      if (Array.isArray(res.care) && res.care.length) {
+        out.push('• 용도 · 관리법');
+        res.care.filter(Boolean).slice(0, 5).forEach(function (x) { out.push('   · ' + one(x, 110)); });
+      }
+      if (res.price_range) out.push('• 대략 가격대: ' + one(res.price_range, 40));
       if (res.summary) out.push('요약: ' + one(res.summary, 300));
-      else if (res.notes) out.push('참고: ' + one(res.notes, 220));
+      if (res.notes) out.push('참고: ' + one(res.notes, 220));
+      var sgE = camSuggestionLine(res); if (sgE) out.push(sgE);
     }
     if (out.length <= 1) {
       var fb = one(res.summary || res.notes || res.description || '', 400);
-      out = [fb ? ((out[0] ? out[0] + '\n' : '') + '요약: ' + fb) : ''];
+      out = [badge].concat(fb ? ['요약: ' + fb] : ['사진 판독 결과']);
     }
-    /* v807b — 일상 사진(거실·TV·음식·꽃·약·서류 등)이나 불확실한 결과에는 📚 부품 도감 줄을 붙이지 않는다(구버전 응답 방어) */
+    /* v807b — 일상 사진에는 📚 부품 도감 줄을 붙이지 않는다 */
     if (!camPartsAllowed(res)) {
       out = out.map(function (x) { return String(x).replace(/📚\s*부품\s*도감:[^\n]*/g, '').replace(/\n{2,}/g, '\n').trim(); }).filter(Boolean);
     }
@@ -1112,44 +1235,61 @@
     return false;
   }
   function camLabelAuto(res) {
-    if (!res) return { text: '사진 판독 결과', med: false };
+    if (!res) return { text: '사진 판독 결과', med: false, fullText: '사진 판독 결과', fullLines: ['사진 판독 결과'], badge: CAM_CAT_BADGE.everyday, cat: 'everyday' };
     var med = camMedCheck(res);
-    var cat = String(res.category || '').toLowerCase();
-    /* v807b — 일상 사진이면 요약에 섞여 온 📚 부품 도감 줄을 라벨에도 넣지 않는다 */
-    var sumClean = String(res.summary || '');
+    var auto = camAutoCat(res);
+    var badge = CAM_CAT_BADGE[auto] || CAM_CAT_BADGE.everyday;
+    var sumClean = camStripRepairNote(camStripBundleTag(String(res.summary || '')));
     if (!camPartsAllowed(res)) sumClean = sumClean.replace(/📚\s*부품\s*도감:[^\n]*/g, '').replace(/\s+/g, ' ').trim();
-    var resS = {}; for (var k in res) { try { resS[k] = res[k]; } catch (e0) {} } resS.summary = sumClean;
-    res = resS;
-    var l1 = '', l2 = '', l1f = '', l2f = '';
-    if (cat === 'document' || res.docTitle || res.docAmount) {
-      l1 = [res.docTitle && one(res.docTitle, 28), res.docAmount && one(res.docAmount, 20)].filter(Boolean).join(' · ') || '문서';
-      l2 = one(res.summary || '', 50); l2f = one(res.summary || '', 420);
-    } else if (cat === 'building' || res.signText || res.businessName) {
-      l1 = [res.businessName, res.businessKind].filter(Boolean).join(' · ') || one(res.signText || '', 30) || '간판·건물';
-      l2 = [res.phone ? '☎ ' + one(res.phone, 20) : '', one(res.summary || '', 40)].filter(Boolean).join(' · ');
-      l2f = [res.phone ? '☎ ' + one(res.phone, 30) : '', one(res.summary || '', 420)].filter(Boolean).join(' · ');
-    } else if (cat === 'card' || res.cardName || res.cardCompany) {
-      l1 = [res.cardName, res.cardCompany].filter(Boolean).join(' · ') || '명함';
-      l2 = [res.cardPhone || res.phone || '', one(res.cardTitle || '', 20)].filter(Boolean).join(' · ');
-      l2f = l2;
-    } else if (cat === 'vehicle' || Number(res.tier) > 0 || res.carType || res.plateNumber || res.towedVehicle || res.workType) {
-      l1 = [res.carType || one(res.towedVehicle || '', 22), res.plateNumber].filter(Boolean).join(' · ') || '현장 차량';
-      l2 = [res.workType, one(res.summary || res.workDetail || '', 42)].filter(Boolean).join(' · ');
-      l2f = [res.workType, one(res.summary || res.workDetail || '', 420)].filter(Boolean).join(' · ');
+    var lines = [badge];
+    if (auto === 'document') {
+      lines.push([res.docTitle && one(res.docTitle, 28), res.docAmount && one(res.docAmount, 20)].filter(Boolean).join(' · ') || [res.cardName, res.cardCompany].filter(Boolean).join(' · ') || '문서');
+      if (res.cardPhone || res.phone) lines.push('☎ ' + one(res.cardPhone || res.phone, 30));
+      if (sumClean) camSplitLines(sumClean).forEach(function (x) { lines.push(x); });
+    } else if (auto === 'building') {
+      lines.push([res.businessName, res.businessKind].filter(Boolean).join(' · ') || one(res.signText || '', 30) || '간판·건물');
+      if (res.phone) lines.push('☎ ' + one(res.phone, 30));
+      if (sumClean) camSplitLines(sumClean).forEach(function (x) { lines.push(x); });
+    } else if (auto === 'car_accident' || auto === 'part_estimate') {
+      var vs = Array.isArray(res.vehicles) ? res.vehicles.filter(Boolean) : [];
+      if (vs.length) {
+        /* v815l — 다중 차량: 차량 1~N 차종별 블록 + 안내문 1번(요약 줄은 답변 말풍선에 그대로, AR 캡션은 차량별로 깔끔하게) */
+        camVehicleLines(res).forEach(function (x) { lines.push(x); });
+        if (res.cost_range) lines.push('총 예상 수리비: ' + one(res.cost_range, 40));
+        lines.push('※ ' + CAM_REPAIR_NOTE);
+      } else {
+        var ct = res.carType || one(res.towedVehicle || '', 22);
+        var pl = camCleanPlate(res.plateNumber);
+        lines.push([ct, pl].filter(Boolean).join(' · ') || (auto === 'part_estimate' ? '부품·정비' : '현장 차량'));
+        if (res.workType) lines.push([res.workType, res.workDetail ? one(res.workDetail, 70) : ''].filter(Boolean).join(' · '));
+        if (sumClean) camSplitLines(sumClean).forEach(function (x) { lines.push(x); });
+        var ri3 = Array.isArray(res.repair_items) ? res.repair_items.filter(Boolean) : [];
+        if (ri3.length || res.cost_range) {
+          lines.push('🔧 파손 부품 · 예상 수리비');
+          ri3.slice(0, 8).forEach(function (it) { lines.push(camRepairLine(it).trim()); });
+          if (res.cost_range) lines.push('총 예상 수리비: ' + one(res.cost_range, 40));
+        }
+        lines.push('※ ' + CAM_REPAIR_NOTE);
+      }
     } else {
-      l1 = [res.name || res.kind, (res.name && res.kind) ? res.kind : ''].filter(Boolean).join(' · ') || '사진 판독 결과';
-      l2 = one(res.summary || res.notes || '', 50); l2f = one(res.summary || res.notes || '', 420);
+      lines.push([res.name || res.kind, (res.name && res.kind) ? res.kind : ''].filter(Boolean).join(' · ') || '사진 판독 결과');
+      if (Array.isArray(res.features) && res.features.length) res.features.filter(Boolean).slice(0, 4).forEach(function (x) { lines.push('· ' + one(x, 90)); });
+      if (Array.isArray(res.care) && res.care.length) res.care.filter(Boolean).slice(0, 3).forEach(function (x) { lines.push('· ' + one(x, 90)); });
+      if (res.price_range) lines.push('가격대: ' + one(res.price_range, 40));
+      if (sumClean) camSplitLines(sumClean).forEach(function (x) { lines.push(x); });
+      var sgl = camSuggestionLine(res); if (sgl) lines.push(sgl);
     }
-    l1f = one(l1, 58); if (!l2f) l2f = l2;
-    l1 = one(l1, 58); l2 = one(l2, 66);
-    var lines = [];
-    if (l1) lines.push(l1);
-    if (l2 && l2 !== l1) lines.push(l2);
-    var flines = [];
-    if (l1f) flines.push(l1f);
-    if (l2f && l2f !== l1f) flines.push(l2f);
-    /* v814f — fullText: AR 분석 박스·Canvas 저장용 전체 문장(라벨용 42/66자 잘림 없음) */
-    return { text: lines.join('\n'), med: med, fullText: flines.join('\n'), fullLines: flines };
+    var uniq = []; lines.forEach(function (x) { var t = String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); if (t && uniq.indexOf(t) < 0) uniq.push(t); });
+    /* v815l ③ — «정비소 실사 기준 추정…» 안내 문구는 맨 아래 정확히 1번만 */
+    var noteLines = uniq.filter(function (x) { return x.indexOf(CAM_REPAIR_NOTE) >= 0; });
+    if (noteLines.length) {
+      uniq = uniq.filter(function (x) { return x.indexOf(CAM_REPAIR_NOTE) < 0; });
+      uniq.push(noteLines[noteLines.length - 1]);
+    }
+    var fullLines = uniq.slice(0, 30);
+    var fullText = fullLines.join('\n');
+    var lines2 = fullLines.slice(0, 2).map(function (x) { return one(x, 66); });
+    return { text: lines2.join('\n'), med: med, fullText: fullText, fullLines: fullLines, badge: badge, cat: auto };
   }
   function camLabelWrap(ctx, text, maxW) {
     var out = [];
@@ -1411,11 +1551,13 @@
     var old = media.querySelector('.tr-photo-note');
     if (old) { try { old.parentNode.removeChild(old); } catch (e0) {} }
     var auto = camLabelAuto(res);
-    var sum = String(auto.text || '').replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+    var _pbadge = (auto && auto.badge) || '';
+    var sum = String(auto.text || '').split(/\n+/).filter(function (x) { return x && x !== _pbadge && x.indexOf(_pbadge) < 0; }).join(' · ').replace(/\s+/g, ' ').trim();
     if (!sum) sum = '사진 판독을 마쳤어요.';
     var note = document.createElement('div');
     note.className = 'tr-photo-note'; note.setAttribute('data-photo-note', '1');
-    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 판독 요약</b><span>' + escPn(sum) + '</span></div>'
+    var pcat = camAutoCat(res);
+    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 판독 요약 <em class="tr-photo-cat" data-cat="' + pcat + '">' + (CAM_CAT_BADGE[pcat] || CAM_CAT_BADGE.everyday) + '</em></b><span>' + escPn(sum) + '</span></div>'
       + '<div class="tr-photo-note-acts">'
       + '<button type="button" class="tr-pn-btn tr-pn-again" data-photo-reshoot="1" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
       + '<button type="button" class="tr-pn-btn tr-pn-big" data-photo-big="1" aria-label="원본 크게 보기">↗ 원본</button>'
@@ -1423,7 +1565,7 @@
       + '<button type="button" class="tr-pn-btn tr-pn-share" data-photo-share="1" aria-label="사진 공유">↗ 공유</button>'
       + '</div>';
     media.appendChild(note);
-    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med, btns: 4 }; } catch (e2) {}
+    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med, btns: 4, cat: pcat, badge: (CAM_CAT_BADGE[pcat] || CAM_CAT_BADGE.everyday) }; } catch (e2) {}
     try { if (t && typeof t.setPhotoAnswer === 'function') t.setPhotoAnswer(true, { overlay: true }); else if (window.__talk && window.__talk.setPhotoAnswer) window.__talk.setPhotoAnswer(true, { overlay: true }); } catch (e3) {}
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e4) {}
     return true;
@@ -1757,6 +1899,7 @@
     open: open, close: close, toPip: toPip, toFull: toFull, shoot: shoot,
     toggleTorch: toggleTorch, handleTalkText: handleTalkText, analyzeShot: analyzeShot,
     formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
+    camAutoCat: camAutoCat, camCatBadge: camCatBadge, camCleanPlate: camCleanPlate, camVehicleLines: camVehicleLines, CAM_CAT_BADGE: CAM_CAT_BADGE, CAM_REPAIR_NOTE: CAM_REPAIR_NOTE, camIsBundle: camIsBundle,
     getHudState: function () { return S.hudState; }, syncPipBox: syncPipBox,
     /* v805 — 계속 말로 · 자동 플래시 3단계 */
     toggleCont: toggleCont, setCamCont: setCamCont, camContHandle: camContHandle, isCamCloseCmd: isCamCloseCmd, camCloseNow: camCloseNow,
