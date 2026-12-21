@@ -91,6 +91,7 @@
   /* v807c — 스피커 파장 아이콘 + 자동 숨김 볼륨 슬라이더 */
   var volFab = $('#volFab'), volPop = $('#volPop');
   var refreshBtn = $('#refreshBtn');   /* v810 — 상단 네이버 바 오른쪽 끝 [↻] 새로고침 */
+  var uiModeBtn = $('#uiModeBtn');   /* v815r ② — 스마트 모드(기본) ↔ 큰글씨 모드(45세+) 원터치 토글 */
   var reelHeadEl = document.querySelector('.tr-reel-head'), appBarEl = document.querySelector('.tr-appbar'), reelWrapEl = $('#reelWrap');
   var shushCap = $('#shushCap'), shushCapText = $('#shushCapText'), shushBadge = $('#shushBadge');
   /* v807 — 3단 공통 프레임 미니 바 */
@@ -223,6 +224,44 @@
     }
     return applyChatScale(saved, false);
   }
+
+  /* ══ v815r ② — 스마트 모드(기본) ↔ 큰글씨 모드(45세+ 원터치 토글) ═══════════
+     · 기본 = 스마트 모드(세련된 기존 느낌) · 큰글씨 모드 = html.rk-big (1.25~1.35배 · 3열 큰 버튼 · 고대비)
+     · 상단 [가+ 큰글씨] ↔ [스마트] 버튼 1개 · localStorage 'rk_ui_mode_v1' 에 기억 · 새로고침 유지 */
+  var UI_MODE_KEY = 'rk_ui_mode_v1';
+  var uiMode = 'smart';
+  function applyUiMode(mode, save) {
+    uiMode = (mode === 'big') ? 'big' : 'smart';
+    var big = uiMode === 'big';
+    try { document.documentElement.classList.toggle('rk-big', big); } catch (eUm0) {}
+    if (uiModeBtn) {
+      try {
+        uiModeBtn.setAttribute('aria-pressed', big ? 'true' : 'false');
+        uiModeBtn.setAttribute('aria-label', big ? '스마트 모드로 바꾸기 — 기본 글씨 크기' : '큰글씨 모드 켜기 — 45세 이상 큰 버튼·큰 글씨');
+        uiModeBtn.setAttribute('title', big ? '스마트 모드(기본)로 돌아가기' : '큰글씨 모드 켜기');
+        uiModeBtn.textContent = big ? '스마트' : '가+ 큰글씨';
+      } catch (eUm1) {}
+    }
+    if (save) { try { localStorage.setItem(UI_MODE_KEY, uiMode); } catch (eUm2) {} }
+    try { window.__talkUiMode = { mode: uiMode, big: big, key: UI_MODE_KEY }; } catch (eUm3) {}
+    try { syncDockMetrics(); } catch (eUm4) {}
+    try { syncReelAspect(); } catch (eUm7) {}
+    return uiMode;   /* v815r — 스크롤을 건드리지 않는다(스크롤 이벤트가 첫 화면 fresh 를 끝내 화면이 말려 내려감) */
+  }
+  function loadUiMode() {
+    var m = 'smart';
+    try { m = localStorage.getItem(UI_MODE_KEY) || 'smart'; } catch (e0) {}
+    return applyUiMode(m === 'big' ? 'big' : 'smart', false);
+  }
+  function toggleUiMode() {
+    var next = uiMode === 'big' ? 'smart' : 'big';
+    var r = applyUiMode(next, true);
+    /* v815r — 모드 전환은 대화 활동이 아니다: noteActivity/updateAuto 를 부르면 방금 탭 때문에 화면이 말려 내려간다 */
+    try { uiModeBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' }); } catch (eUt1) {}
+    try { console.log('[talk] uiMode -> ' + next); } catch (eUt2) {}
+    return r;
+  }
+  if (uiModeBtn) uiModeBtn.addEventListener('click', function (e) { try { e.preventDefault(); } catch (e0) {} toggleUiMode(); });
   function matchChatFontCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
@@ -10961,6 +11000,7 @@
     initGuide();      /* v805 — 사용 설명서 초경량 5장 카드 */
     initLangToggle(); /* v805 — 외국인 음성 자동 감지 토글 */
     loadChatScale();
+    try { loadUiMode(); } catch (eUmI) {}   /* v815r ② — 스마트(기본) ↔ 큰글씨 모드 복원 */
     initChatPinch();
     typeSndLoad();       /* v808 — 타건음 저장값/야간 기본 OFF */
     try { syncDockMetrics(); syncDeepClass(); } catch (eDkI) {}
@@ -13222,6 +13262,7 @@
       }
     }
     tvRenderPanel();
+    try { syncReelAspect(); } catch (eUmR) {}   /* v815r ③④ — 빈 패널 숨김/복귀 시 16:9 영상 자리 다시 맞춤 */
     try { window.__talkTv = { version: d.version, source: tvState.source, tab: tvState.tab, urgent: urgent.length, weather: d.weather.length, updates: d.updates.length, guide: d.guide.length, notice: tx ? tx.textContent : '', empty: urgent.length === 0 && !castOn, cast: castOn, castText: castOn ? String((cIt && (cIt.title || cIt.body)) || '') : '', panelCastDup: false }; } catch (e0) {}
   }
   function tvRenderPanel() {
@@ -13234,7 +13275,9 @@
                                   : '지금은 기상·특보가 없어요 · 결빙·폭설·안개 특보가 발표되면 여기에 표시돼요.';
       /* v815q ② — 송출 공지는 상단 배너 1줄 + 방송 화면 위 유리 자막에만. 하단 긴급공지 탭에 같은 문구를 또 넣지 않는다 */
       if (!arr.length && k === 'urgent' && tvCastActive()) emptyS = '송출 중인 공지는 위 상단 배너와 방송 화면 자막에만 표시돼요.';
-      if (!arr.length) h = '<div class="tv-empty"><b>' + emptyT + '</b><span>' + emptyS + '</span></div>';
+      /* v815r ③ — 공지 없음 2중 중복 박스 제거: 긴급공지가 없을 때는 위 상단 배너 1줄만 (하단 빈 박스는 숨김) */
+      if (!arr.length && k === 'urgent') h = '';
+      else if (!arr.length) h = '<div class="tv-empty"><b>' + emptyT + '</b><span>' + emptyS + '</span></div>';
       else h = arr.map(function (it, i) {
         return '<button type="button" class="tv-item is-urgent" data-tvfull="' + i + '"><b>' + tvEsc(it.title || '') + '</b>' + (it.time ? '<i>' + tvEsc(it.time) + '</i>' : '') + '<span>' + tvEsc(it.body || '') + '</span></button>';
       }).join('');
@@ -13249,6 +13292,7 @@
       else h = d.guide.map(function (g) { return '<div class="tv-item"><b>' + tvEsc(g.title || '') + '</b><span>' + tvEsc(g.body || '') + '</span></div>'; }).join('');
     }
     panel.innerHTML = h;
+    try { panel.classList.toggle('is-empty', !h); } catch (e0) {}   /* v815r ③ — 빈 패널은 CSS 로 숨김(빈 박스 자리 제거 → 영상이 꽉 참) */
     try { panel.setAttribute('data-tvt', k); } catch (e0) {}
   }
   function tvSetTab(k) {
@@ -13367,10 +13411,13 @@
     }
     /* v815h — 공지사항 TV: 상단 공지 박스 + 하단 4탭·패널 높이까지 포함해 16:9 영상 자리를 잡는다 */
     var tvN = tvEl('tvNotice'), tvT = tvEl('tvTabs'), tvP = tvEl('tvPanel');
+    /* v815r ③④ — 공지 없음 패널(.is-empty → display:none)은 높이 0 으로 계산해 16:9 영상이 그 자리를 그대로 채운다 */
     var tvNH = tvN ? (tvN.offsetHeight || 40) : 0;
     var tvTH = tvT ? (tvT.offsetHeight || 32) : 0;
-    var tvPH = tvP ? (tvP.offsetHeight || 76) : 0;
-    var tvChrome = (tvN ? (tvNH + 35) : 0) + (tvT ? (tvTH + 4) : 0) + (tvP ? (tvPH + 10) : 0);
+    var tvPanelOn = !!(tvP && getComputedStyle(tvP).display !== 'none' && tvP.offsetHeight > 0);
+    var tvPH = tvPanelOn ? tvP.offsetHeight : 0;
+    var _marg = function (el) { if (!el) return 0; try { var c = getComputedStyle(el); return (parseFloat(c.marginTop) || 0) + (parseFloat(c.marginBottom) || 0); } catch (e0) { return 0; } };
+    var tvChrome = (tvN ? (tvN.offsetHeight + _marg(tvN)) : 0) + (tvT ? (tvT.offsetHeight + _marg(tvT)) : 0) + (tvPanelOn ? (tvPH + _marg(tvP)) : 0);
     /* tvChrome 의 31px(공지 박스 상단 여백)이 이미 헤드(27)+4 를 덮는다 — 헤드는 공지 박스가 없을 때만 더한다 */
     var headPad = tvN ? 0 : headH;
     var needH = topChrome + headPad + tvChrome + vidH + marqH;
@@ -19476,19 +19523,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815q'], js: ['assets/rk-life-v731.js?v=815q'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815q'], js: ['assets/rk-docscan-v655.js?v=815q'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815r'], js: ['assets/rk-life-v731.js?v=815r'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815r'], js: ['assets/rk-docscan-v655.js?v=815r'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815q', 'assets/rk-cctv-v812.css?v=815q', 'assets/rk-cctv-v813.css?v=815q', 'assets/rk-cctv-v815f.css?v=815q', 'assets/rk-cctv-v815h.css?v=815q', 'assets/rk-cctv-v815n.css?v=815q'],
-      js: ['assets/boot/m73327.js?v=815q', 'assets/boot/m85025.js?v=815q', 'assets/boot/m85914.js?v=815q', 'assets/boot/m85303.js?v=815q',
-        'assets/rk-cctv-v783.js?v=815q', 'assets/rk-cctv-more-v789.js?v=815q', 'assets/rk-cctv-fix-v787.js?v=815q', 'assets/rk-room-v773.js?v=815q',
-        'assets/rk-cctv-v812.js?v=815q', 'assets/rk-cctv-v813.js?v=815q', 'assets/rk-cctv-v815f.js?v=815q', 'assets/rk-cctv-v815h.js?v=815q'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815q', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815r', 'assets/rk-cctv-v812.css?v=815r', 'assets/rk-cctv-v813.css?v=815r', 'assets/rk-cctv-v815f.css?v=815r', 'assets/rk-cctv-v815h.css?v=815r', 'assets/rk-cctv-v815n.css?v=815r'],
+      js: ['assets/boot/m73327.js?v=815r', 'assets/boot/m85025.js?v=815r', 'assets/boot/m85914.js?v=815r', 'assets/boot/m85303.js?v=815r',
+        'assets/rk-cctv-v783.js?v=815r', 'assets/rk-cctv-more-v789.js?v=815r', 'assets/rk-cctv-fix-v787.js?v=815r', 'assets/rk-room-v773.js?v=815r',
+        'assets/rk-cctv-v812.js?v=815r', 'assets/rk-cctv-v813.js?v=815r', 'assets/rk-cctv-v815f.js?v=815r', 'assets/rk-cctv-v815h.js?v=815r'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815r', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -23071,7 +23118,9 @@
     /* v815p — 채널별 4종 로딩 · talk.html URL 자동 진입(?dispatch= ?driver= ?control=1) */
     rkChanLoaderShow: rkChanLoaderShow, rkChanLoaderHide: rkChanLoaderHide,
     rkChanLoadState: function () { return rkChanLoadState; }, rkUrlEntryState: function () { return window.__talkUrlEntry || null; },
-    rk815pParseUrlEntry: rk815pParseUrlEntry
+    rk815pParseUrlEntry: rk815pParseUrlEntry,
+    /* v815r — 스마트 모드(기본) ↔ 큰글씨 모드(45세+) · 공지 없음 중복 박스 제거 */
+    uiMode: function () { return uiMode; }, applyUiMode: applyUiMode, loadUiMode: loadUiMode, toggleUiMode: toggleUiMode, UI_MODE_KEY: UI_MODE_KEY
   };
 
   init();

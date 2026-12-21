@@ -1,0 +1,313 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815r — ⑫차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
+   ① 위쪽 중복 «레키» 얼굴·이름 줄 삭제([지우기]만 우측 상단) + 말풍선 옆 레키 50px 확대·답변할 때 반응
+   ② 전체 최소 가독성 보강(스마트 모드 공통) + html.rk-big «큰글씨 모드(45세+)»
+      — [가+ 큰글씨] ↔ [스마트] 원터치 토글(localStorage rk_ui_mode_v1) · 1.25~1.35배 · 3열(좁은 폰 2열) 큰 버튼 · 고대비 · 무거운 애니 완화
+   ③ 공지사항 TV «공지 없음» 2중 중복 박스 제거 — 공지 없을 때는 상단 배너 1줄만(하단 빈 박스 숨김)
+   ④ 공지사항 TV 상하 여백 축소 + 16:9 영상 꽉 채우기(빈 패널 자리를 영상이 가져감)
+   ⑤ 홈 첫 화면 여백 압축 · 큰 글씨 · 고대비(캐러셀 제목/부제 · 카테고리 탭 · 입력창 · 하단 3버튼)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 채팅 머리줄의 중복 레키 얼굴·이름 줄 삭제 — [지우기]만 우측 상단 ────── */
+/* 52px 머리줄 → 32px 슬림 한 줄(오른쪽 [지우기] 하나만). 말풍선이 버튼 밑으로 지나가 겹치지 않는다 */
+.tr-chat-head{min-height:32px!important;height:32px!important;padding:2px 10px 0!important;margin:0!important;border:0!important;
+  overflow:visible!important;position:relative!important;z-index:6!important;gap:0!important;justify-content:flex-end!important;align-items:center!important}
+.tr-chat-head > .tr-rekki-wrap,
+.tr-chat-head > .tr-daily-mini{display:none!important}
+/* 상태 안내(.tr-chat-title)는 화면에서만 감춘다 — aria-live 낭독은 그대로 유지 */
+.tr-chat-head > .tr-chat-title{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important}
+.tr-chat-head > .tr-clearbtn{position:static!important;margin-left:auto!important;height:28px!important;padding:0 11px!important;
+  font-size:12px!important;gap:4px!important;border:1.5px solid #bae6fd!important;background:rgba(255,255,255,.96)!important;
+  box-shadow:0 2px 8px rgba(26,105,170,.16)!important;z-index:8!important}
+.tr-chat-head > .tr-clearbtn svg{width:13px;height:13px}
+/* 말풍선 옆 레키 얼굴 — 위쪽 중복 얼굴 크기만큼 48~54px 로 확대 */
+.tr-msg.ai .tr-av{width:50px!important;height:50px!important;min-width:50px;border:2.5px solid #fff!important;
+  box-shadow:0 4px 12px rgba(14,165,233,.34),0 0 0 2px rgba(125,211,252,.5)!important;background:#e0f2fe!important;
+  margin-bottom:2px!important;transform-origin:50% 62%;will-change:transform}
+@keyframes rkAvSpeak815r{0%,100%{transform:scale(1) rotate(0deg);box-shadow:0 4px 12px rgba(14,165,233,.34),0 0 0 2px rgba(125,211,252,.5)}
+  50%{transform:scale(1.12) rotate(-2deg);box-shadow:0 8px 20px rgba(14,165,233,.5),0 0 0 6px rgba(56,189,248,.26)}}
+@keyframes rkAvThink815r{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.05)}}
+@keyframes rkAvListen815r{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.tr-chat.is-speaking .tr-msg.ai:last-child .tr-av{animation:rkAvSpeak815r .62s ease-in-out infinite!important}
+.tr-chat.is-thinking .tr-msg.ai:last-child .tr-av{animation:rkAvThink815r 1.1s ease-in-out infinite!important}
+.tr-chat.is-rec .tr-msg.ai:last-child .tr-av{animation:rkAvListen815r .9s ease-in-out infinite!important}
+@media (prefers-reduced-motion: reduce){
+  .tr-chat.is-speaking .tr-msg.ai:last-child .tr-av,
+  .tr-chat.is-thinking .tr-msg.ai:last-child .tr-av,
+  .tr-chat.is-rec .tr-msg.ai:last-child .tr-av{animation:none!important}
+}
+
+/* ── 원터치 모드 토글 [가+ 큰글씨] ↔ [스마트] (상단 바 우측 · 항상 보임) ───── */
+.tr-uimodebtn{flex:0 0 auto;height:30px;padding:0 9px;border-radius:10px;border:1.5px solid #fde68a;
+  background:linear-gradient(135deg,#fef3c7,#fbbf24);color:#3b2300;font-size:12px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 0 9px rgba(250,204,21,.55);-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;transition:transform .12s,background .18s,color .18s}
+.tr-uimodebtn:active{transform:scale(.95)}
+html.rk-big .tr-uimodebtn{background:linear-gradient(135deg,#ffffff,#dbeafe);border-color:#ffffff;color:#0c4a6e;font-size:13.5px;
+  box-shadow:0 0 0 1px rgba(56,189,248,.45) inset,0 0 9px rgba(56,189,248,.5)}
+@media (max-width:380px){ .tr-uimodebtn{height:28px;padding:0 7px;font-size:11px} }
+
+/* ── ② 전역 최소 가독성 보강 (스마트 모드 공통 · 세련된 기존 느낌 유지) ─────── */
+.tr-chip{height:31px!important;padding:0 10px!important;font-size:12px!important}
+.tr-favbtn{height:30px!important;font-size:12px!important}
+.tr-homebtn,.tr-refreshbtn{width:30px!important;height:30px!important}
+.tr-marquee{height:38px!important}
+.tr-mqf{height:31px!important;padding:0 11px 0 5px!important;font-size:12px!important;gap:6px!important}
+.tr-mq-tx b{font-size:12.5px!important;letter-spacing:-.35px!important}
+.tr-mq-tx i{font-size:10px!important}
+.tr-fico-sm{width:28px!important;height:28px!important;border-radius:9px!important}
+/* 홈 부채꼴 캐러셀 — 제목·부제 */
+.tr-pf-chip{height:21px!important;padding:0 9px!important;font-size:10.5px!important}
+.tr-pf-ttl{font-size:10.5px!important}
+.tr-pf-lb em{font-size:9.5px!important;line-height:16px!important}
+.tr-pf-lb b{font-size:15.5px!important}
+.tr-root .tr-pf-card:not(.is-c) .tr-pf-lb b{font-size:11.5px!important}
+.tr-root .tr-pf-card.is-l2 .tr-pf-lb b,.tr-root .tr-pf-card.is-r2 .tr-pf-lb b{font-size:10px!important}
+.tr-root .tr-pf-card.is-c .tr-pf-lb span{display:-webkit-box!important;font-size:10.5px!important;color:#33597b!important;font-weight:800!important;white-space:normal!important;word-break:keep-all!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;line-height:1.2!important;text-align:center!important}
+.tr-pf-tap{font-size:9.5px!important}
+.tr-pf-count{font-size:10.5px!important;line-height:16px!important}
+.tr-pf-hint{font-size:10.5px!important;color:#244c70!important}
+/* 유리 폴더 서랍(팝오버) — 스마트 모드는 4열 유지 + 라벨·아이콘 최소 보강 */
+.tr-fpop-hd{padding:0 2px 5px!important}
+.tr-fpop-hico{width:38px!important;height:38px!important;border-radius:12px!important}
+.tr-fpop-ttl b{font-size:17px!important}
+.tr-fpop-ttl i{font-size:11px!important;color:#3b5f7e!important}
+.tr-fpop-x{width:31px!important;height:31px!important;font-size:14px!important}
+.tr-fpop-lockbtn{height:30px!important;padding:0 10px!important;font-size:11.5px!important}
+.tr-fpop-maxbtn{width:32px!important;height:30px!important;font-size:15px!important}
+.tr-fpop-tabs{gap:5px!important;padding:0 2px 7px!important}
+.tr-fptab{height:31px!important;padding:0 11px!important;font-size:11.5px!important}
+.tr-fpop-body{padding:7px 2px 6px!important;gap:10px!important}
+.tr-gsect{gap:7px!important}
+.tr-gsect-hd{padding:0 3px!important}
+.tr-gsect-hd b{font-size:12.5px!important;color:#08243d!important}
+.tr-gsect-hd span{font-size:10px!important;line-height:17px!important;padding:0 7px!important}
+.tr-ggrid{gap:11px 4px!important}
+.tr-gitem{gap:4px!important;padding:3px 1px 4px!important}
+.tr-gitem b{font-size:11.5px!important;line-height:1.22!important;letter-spacing:-.3px!important;color:#081f36!important}
+.tr-gico{width:46px!important;height:46px!important;border-radius:13px!important}
+.tr-gico .tr-ic{width:54%!important;height:54%!important}
+.tr-gfold{padding:7px 5px 8px!important;gap:7px!important}
+.tr-gfold-hd b{font-size:13.5px!important}
+.tr-gfold-hd span{font-size:10px!important;line-height:17px!important}
+.tr-gfold-hd em{font-size:10.5px!important}
+.tr-gadmteaser{padding:10px!important;gap:9px!important}
+.tr-gadmteaser .tr-gico{width:40px!important;height:40px!important;border-radius:11px!important}
+.tr-gadmteaser b{font-size:13.5px!important}
+.tr-gadmteaser i{display:block!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.tr-gadmteaser em{font-size:11.5px!important;padding:4px 9px!important}
+.tr-pfld-btn{height:auto!important;min-height:38px!important;padding:6px 13px!important;font-size:13px!important;line-height:1.25!important;white-space:normal!important}
+.tr-adm-bar{font-size:12px!important;padding:7px 9px!important}
+.tr-adm-note{display:none!important}   /* 잠금 화면 중복 설명 숨김 — 핵심 1줄은 잠금 상자 안에 */
+.tr-adm-lock b{font-size:15px!important}
+.tr-adm-lock p{font-size:12px!important}
+@media (max-width:380px){
+  .tr-gico{width:44px!important;height:44px!important}
+  .tr-gitem b{font-size:11px!important}
+  .tr-fptab{height:30px!important;padding:0 10px!important;font-size:11px!important}
+}
+/* 하단 입력창 · 3버튼 */
+.tr-root .tr-inputbar .tr-bar-top .tr-text::placeholder{font-size:16px!important;color:#3f7096!important;font-weight:700!important}
+.tr-root .tr-typeph{font-size:15px!important;color:#3f7096!important}
+.tr-root .tr-typetext{color:#356788!important}
+.tr-bar-btns .tr-ibtn,.tr-bar-btns .tr-mic,.tr-bar-btns .tr-contbtn{height:44px!important;font-size:13px!important}
+.tr-bar-btns .tr-ibtn-lb{font-size:13px!important;letter-spacing:-.35px!important}
+.tr-bar-btns .tr-contbtn{font-size:12.5px!important}
+.tr-send{height:44px!important;font-size:12.5px!important}
+.tr-root .tr-gzbar .tr-gz,.tr-root .tr-gzbar .tr-transbtn{height:26px!important;font-size:12px!important}
+@media (max-width:380px){
+  .tr-root .tr-inputbar .tr-bar-top .tr-text::placeholder{font-size:14.5px!important}
+  .tr-root .tr-typeph{font-size:13.5px!important}
+  .tr-bar-btns .tr-ibtn-lb{font-size:12.5px!important}
+  .tr-bar-btns .tr-mic{font-size:12.5px!important}
+  .tr-bar-btns .tr-contbtn{font-size:12px!important}
+  .tr-root .tr-gzbar .tr-gz,.tr-root .tr-gzbar .tr-transbtn{font-size:11px!important}
+}
+
+/* ── ③④ 공지사항 TV — 공지 없음 중복 박스 제거 + 상하 여백 축소 ───────────── */
+.tr-root[data-view="reel"] .tr-view-reel{background:#04101c!important}
+.tr-reel-head{height:29px!important;min-height:29px!important;max-height:29px!important;padding:0 8px 0 12px!important}
+.tr-reel-head b{font-size:13px!important}
+.tr-reel-head .tr-mini-btn{height:24px!important;min-height:24px!important;padding:0 10px!important;font-size:11.5px!important}
+.tv-notice{height:38px!important;margin:29px 8px 4px!important;padding:0 10px 0 7px!important;gap:7px!important}
+.tv-notice-badge{height:24px!important;padding:0 8px!important;font-size:11.5px!important}
+.tv-notice-txt{font-size:13.5px!important;font-weight:900!important}
+.tv-notice.is-empty .tv-notice-txt{color:#d9ecfa!important}
+.tv-tabs{height:36px!important;gap:5px!important;margin:2px 8px 0!important}
+.tv-tab{height:34px!important;font-size:12.5px!important;letter-spacing:-.35px!important}
+.tv-panel{margin:4px 8px 6px!important;padding:7px 9px!important}
+.tv-panel.is-empty{display:none!important}   /* v815r ③ — 공지 없을 때 하단 빈 박스(중복 문구) 숨김 */
+.tv-panel .tv-empty b{font-size:13.5px!important}
+.tv-panel .tv-empty span{font-size:11.5px!important;line-height:1.4!important}
+.tv-panel .tv-item b{font-size:12.5px!important}
+.tv-panel .tv-item strong{font-size:12px!important}
+.tv-panel .tv-item span{font-size:11.5px!important;line-height:1.42!important}
+.tv-full-it b{font-size:14px!important}
+.tv-full-it p{font-size:13px!important}
+.tv-full-it i{font-size:11px!important}
+/* 16:9 영상은 여백 없이 딱 맞게 — 레터박스가 생길 만큼 틀 높이가 다를 때만 contain 유지 */
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap{margin:0!important;padding:0!important}
+@media (max-height:700px){
+  .tv-notice{height:36px!important;margin-top:27px!important}
+  .tv-tabs{height:34px!important}
+  .tv-tab{height:32px!important;font-size:12px!important}
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   html.rk-big — 큰글씨 모드(45세+ 원터치 토글)
+   · 1.25~1.35배 글씨 · 3열(좁은 폰 2열) 큰 버튼 · 고대비 · 긴 부제/중복 설명 숨김 · 무거운 애니 완화
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 상단 바 */
+/* 큰글씨 모드는 상단 바·띠가 커져 홈 무대가 130px 아래로 내려가 미니 바로 접히지 않게 최소 높이 확보 */
+html.rk-big .tr-root[data-view="home"] .tr-app{min-height:276px}
+html.rk-big .tr-appbar{min-height:40px;padding:4px 6px 4px 8px}
+html.rk-big .tr-chip{height:36px!important;padding:0 13px!important;font-size:15.5px!important;font-weight:900!important;
+  color:#f0f9ff!important;background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.42)!important}
+html.rk-big .tr-favbtn{height:34px!important;padding:0 12px 0 9px!important;font-size:15px!important}
+html.rk-big .tr-homebtn,html.rk-big .tr-refreshbtn{width:34px!important;height:34px!important}
+html.rk-big .tr-uimodebtn{height:34px!important;padding:0 11px!important;font-size:15px!important}
+/* 유리 폴더 띠(카테고리 탭) — 핵심 1줄만, 부제는 숨김 */
+html.rk-big .tr-marquee{height:46px!important;margin:3px 8px 3px!important;border-radius:14px!important}
+html.rk-big .tr-mqf{height:38px!important;padding:0 14px 0 6px!important;font-size:15px!important;gap:7px!important;color:#6b1212!important;border-color:rgba(239,68,68,.4)!important}
+html.rk-big .tr-mq-tx b{font-size:15.5px!important;letter-spacing:-.4px!important}
+html.rk-big .tr-mq-tx i{display:none!important}
+html.rk-big .tr-fico-sm{width:32px!important;height:32px!important;border-radius:10px!important}
+/* 홈 부채꼴 캐러셀 — 제목·부제 크게, 여백 압축 */
+html.rk-big .tr-home.tr-home802{padding:2px 8px 3px!important}
+html.rk-big .tr-pf{padding:4px 6px 2px!important}
+html.rk-big .tr-pf-top{gap:4px!important}
+html.rk-big .tr-pf-chip{height:25px!important;padding:0 10px!important;font-size:13px!important}
+html.rk-big .tr-pf-ttl{font-size:13px!important;color:#1d4466!important}
+html.rk-big .tr-pf-deck{margin:1px -2px 0!important}
+html.rk-big .tr-pf-card{width:38%!important;max-width:172px!important;border-radius:18px!important}
+html.rk-big .tr-pf-lb{padding:4px 4px 5px!important;gap:2px!important}
+html.rk-big .tr-pf-lb em{font-size:11px!important;line-height:18px!important}
+html.rk-big .tr-pf-lb b{font-size:19.5px!important;letter-spacing:-.6px!important;color:#061d33!important}
+html.rk-big .tr-root .tr-pf-card:not(.is-c) .tr-pf-lb b{font-size:14.5px!important}
+html.rk-big .tr-root .tr-pf-card.is-l2 .tr-pf-lb b,html.rk-big .tr-root .tr-pf-card.is-r2 .tr-pf-lb b{font-size:12px!important}
+html.rk-big .tr-root .tr-pf-card.is-c .tr-pf-lb span{display:-webkit-box!important;white-space:normal!important;word-break:keep-all!important;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;font-size:13.5px!important;line-height:1.2!important;color:#1f4368!important;font-weight:800!important}
+html.rk-big .tr-pf-tap{font-size:11.5px!important}
+html.rk-big .tr-pf-foot{min-height:18px!important;gap:7px!important}
+html.rk-big .tr-pf-count{font-size:13px!important;line-height:20px!important;padding:0 8px!important}
+html.rk-big .tr-pf-hint{font-size:13px!important;color:#1d4466!important}
+html.rk-big .tr-pf-dots i{width:5px!important;height:5px!important}
+/* 유리 폴더 서랍(팝오버) — 3열(좁은 폰 2열) 큰 버튼 · 큰 글씨 · 고대비 */
+html.rk-big .tr-fpop{padding:6px!important}
+html.rk-big .tr-fpop-card{padding:10px 8px 6px!important;background:#ffffff!important}
+html.rk-big .tr-fpop-hd{padding:0 2px 6px!important;gap:9px!important}
+html.rk-big .tr-fpop-hico{width:44px!important;height:44px!important;border-radius:14px!important}
+html.rk-big .tr-fpop-ttl b{font-size:21px!important;color:#061d33!important}
+html.rk-big .tr-fpop-ttl i{display:none!important}   /* 긴 부제 숨김 — 핵심 1줄 */
+html.rk-big .tr-fpop-x{width:36px!important;height:36px!important;font-size:16px!important}
+html.rk-big .tr-fpop-maxbtn{width:38px!important;height:36px!important;font-size:17px!important}
+html.rk-big .tr-fpop-lockbtn{height:36px!important;padding:0 12px!important;font-size:13.5px!important}
+html.rk-big .tr-fpop-tabs{gap:6px!important;padding:0 2px 8px!important}
+html.rk-big .tr-fptab{height:38px!important;padding:0 14px!important;font-size:15px!important;color:#153e60!important;border-width:1.5px!important}
+html.rk-big .tr-fpop-body{padding:8px 2px 6px!important;gap:14px!important}
+html.rk-big .tr-gsect{gap:9px!important}
+html.rk-big .tr-gsect-hd{padding:0 3px!important;gap:6px!important}
+html.rk-big .tr-gsect-hd b{font-size:16px!important;letter-spacing:-.3px!important;color:#04182c!important}
+html.rk-big .tr-gsect-hd span{font-size:12.5px!important;line-height:20px!important;padding:0 8px!important}
+html.rk-big .tr-ggrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px 8px!important}
+html.rk-big .tr-gitem{gap:7px!important;padding:6px 3px 7px!important;border-radius:16px!important}
+html.rk-big .tr-gitem b{font-size:15px!important;line-height:1.24!important;letter-spacing:-.4px!important;font-weight:900!important;color:#04182c!important}
+html.rk-big .tr-gico{width:62px!important;height:62px!important;border-radius:18px!important}
+html.rk-big .tr-gico .tr-ic{width:55%!important;height:55%!important}
+html.rk-big .tr-gfold{padding:9px 6px 10px!important;gap:9px!important;background:rgba(255,255,255,.72)!important}
+html.rk-big .tr-gfold-hd b{font-size:16.5px!important;color:#04182c!important}
+html.rk-big .tr-gfold-hd span{font-size:12px!important;line-height:20px!important}
+html.rk-big .tr-gfold-hd em{display:none!important}
+html.rk-big .tr-gadmteaser{padding:12px!important;gap:10px!important}
+html.rk-big .tr-gadmteaser b{font-size:16px!important}
+html.rk-big .tr-gadmteaser i{display:none!important}
+html.rk-big .tr-gadmteaser em{font-size:14px!important;padding:5px 11px!important}
+html.rk-big .tr-pfld-btn{min-height:48px!important;padding:8px 16px!important;font-size:16.5px!important}
+html.rk-big .tr-adm-bar{font-size:15px!important;padding:8px 10px!important}
+html.rk-big .tr-adm-lock b{font-size:18px!important}
+html.rk-big .tr-adm-lock p{font-size:14px!important}
+html.rk-big .tr-adm-lock-form input{height:46px!important;font-size:18px!important}
+html.rk-big .tr-adm-lock-form button{height:46px!important;font-size:16px!important;padding:0 18px!important}
+@media (max-width:400px){
+  html.rk-big .tr-ggrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 8px!important}
+  html.rk-big .tr-gico{width:64px!important;height:64px!important}
+  html.rk-big .tr-gitem b{font-size:15.5px!important}
+  html.rk-big .tr-fptab{height:36px!important;padding:0 12px!important;font-size:14.5px!important}
+  html.rk-big .tr-fpop-ttl b{font-size:19px!important}
+  html.rk-big .tr-pf-lb b{font-size:17.5px!important}
+  html.rk-big .tr-pf-card{width:40%!important}
+  html.rk-big .tr-mqf{font-size:15px!important}
+  html.rk-big .tr-mq-tx b{font-size:15px!important}
+}
+/* 공지사항 TV — 큰글씨 모드 */
+html.rk-big .tr-reel-head{height:34px!important;min-height:34px!important;max-height:34px!important}
+html.rk-big .tr-reel-head b{font-size:16px!important}
+html.rk-big .tr-reel-head .tr-mini-btn{height:29px!important;min-height:29px!important;padding:0 12px!important;font-size:14px!important}
+html.rk-big .tv-notice{height:46px!important;margin:34px 8px 4px!important}
+html.rk-big .tv-notice-badge{height:29px!important;padding:0 10px!important;font-size:14.5px!important}
+html.rk-big .tv-notice-txt{font-size:17px!important}
+html.rk-big .tv-tabs{height:44px!important;gap:5px!important}
+html.rk-big .tv-tab{height:42px!important;font-size:15.5px!important}
+html.rk-big .tv-panel{min-height:74px!important;padding:8px 10px!important}
+html.rk-big .tv-panel .tv-empty b{font-size:17px!important}
+html.rk-big .tv-panel .tv-empty span{font-size:14.5px!important}
+html.rk-big .tv-panel .tv-item b{font-size:15.5px!important}
+html.rk-big .tv-panel .tv-item strong{font-size:15px!important}
+html.rk-big .tv-panel .tv-item span{font-size:14.5px!important}
+html.rk-big .tv-full-it b{font-size:17px!important}
+html.rk-big .tv-full-it p{font-size:15.5px!important}
+@media (max-height:700px){
+  html.rk-big .tv-notice{height:42px!important;margin-top:32px!important}
+  html.rk-big .tv-tabs{height:40px!important}
+  html.rk-big .tv-tab{height:38px!important;font-size:14px!important}
+}
+/* 하단 입력창 · 3버튼 · 말풍선 — 큰글씨 모드 */
+html.rk-big .tr-root .tr-inputbar .tr-bar-top .tr-text{font-size:22.5px!important;height:54px!important}
+html.rk-big .tr-root .tr-inputbar .tr-bar-top .tr-text::placeholder{font-size:20px!important}
+html.rk-big .tr-root .tr-typeph{font-size:19px!important}
+html.rk-big .tr-send{height:54px!important;font-size:15.5px!important}
+html.rk-big .tr-bar-btns .tr-ibtn,html.rk-big .tr-bar-btns .tr-mic,html.rk-big .tr-bar-btns .tr-contbtn{height:50px!important;font-size:16.5px!important}
+html.rk-big .tr-bar-btns .tr-ibtn-lb{font-size:16.5px!important}
+html.rk-big .tr-bar-btns .tr-contbtn{font-size:15.5px!important}
+html.rk-big .tr-root .tr-gzbar .tr-gz,html.rk-big .tr-root .tr-gzbar .tr-transbtn{height:30px!important;font-size:15px!important}
+html.rk-big .tr-msg:not(.sys) > .tr-bub{font-size:calc(var(--bub-fs, 15px) * var(--chat-scale, 1) * 1.25)!important;color:#041d36!important}
+html.rk-big .tr-msg.ai .tr-bub{background:#ffffff!important;border-color:#9bd4f5!important}
+html.rk-big .tr-msg.ai .tr-av{width:56px!important;height:56px!important;min-width:56px}
+html.rk-big .tr-chat-head{min-height:38px!important;height:38px!important;padding:3px 10px 0!important}
+html.rk-big .tr-chat-head > .tr-clearbtn{height:32px!important;padding:0 13px!important;font-size:15px!important}
+@media (max-width:380px){
+  html.rk-big .tr-bar-btns .tr-ibtn-lb{font-size:15px!important}
+  html.rk-big .tr-bar-btns .tr-mic{font-size:15px!important}
+  html.rk-big .tr-bar-btns .tr-contbtn{font-size:14.5px!important}
+  html.rk-big .tr-bar-btns svg{width:14px!important;height:14px!important}
+  html.rk-big .tr-bar-btns .tr-contwave{width:10px!important}
+  html.rk-big .tr-root .tr-inputbar .tr-bar-top .tr-text{font-size:22px!important;height:52px!important}
+  html.rk-big .tr-root .tr-inputbar .tr-bar-top .tr-text::placeholder{font-size:18px!important}
+  html.rk-big .tr-root .tr-typeph{font-size:17px!important}
+  html.rk-big .tr-send{height:52px!important}
+  html.rk-big .tr-root .tr-gzbar .tr-gz,html.rk-big .tr-root .tr-gzbar .tr-transbtn{font-size:14px!important}
+}
+/* 속도전 — 큰글씨 모드에서는 무거운 애니메이션·글라스 블러·큰 글로우 완화 */
+html.rk-big .sky .cloud,
+html.rk-big .tr-pf-art > .tr-ic,
+html.rk-big .tr-pf-card.is-c .tr-pf-art > .tr-ic,
+html.rk-big .tr-pf-round,
+html.rk-big .tr-bar-btns .tr-ibtn::after,
+html.rk-big .tr-bar-btns .tr-ibtn #icoCam .tr-cam-lens,
+html.rk-big .tr-bar-btns .tr-ibtn #icoCam .tr-cam-glint,
+html.rk-big .tr-typecaret,
+html.rk-big .tr-typewrap.is-live .tr-text,
+html.rk-big .tr-wx,
+html.rk-big .tr-foam{animation:none!important}
+html.rk-big .tr-foam{display:none!important}
+html.rk-big .tr-fpop-bd,html.rk-big .tr-fpop-card,html.rk-big .tv-notice,html.rk-big .tr-fpop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.rk-big .tr-pf::after{display:none!important}
+html.rk-big .tr-pf-card,html.rk-big .tr-pf-card.is-c{box-shadow:0 5px 12px rgba(15,40,80,.3)!important}
+html.rk-big .tr-gico{box-shadow:0 3px 6px rgba(15,23,42,.28)!important}
+html.rk-big .tr-chip.on,html.rk-big .tr-favbtn,html.rk-big .tr-favbtn.is-on{box-shadow:none!important;text-shadow:none!important}
+html.rk-big .tr-send,html.rk-big .tr-mic,html.rk-big .tr-ibtn,html.rk-big .tr-msg.user .tr-bub{box-shadow:none!important}
+html.rk-big .tr-gz.is-on{box-shadow:none!important}
+@media (prefers-reduced-motion: reduce){
+  html.rk-big *{scroll-behavior:auto}
+}
