@@ -7500,7 +7500,8 @@
     /* v815i ① — 9/20·10/20 통합: «견인 구난 · 표준요금계산서» 한 장(동의서·요금표·계산서 3장 세트) · 10/20 구난동의서 카드는 숨김(PF_HIDDEN_KEYS · 코드·기능 유지) */
     { key:'fee',     label:'견인 구난 · 표준요금계산서', sub:'동의서 · 요금표 · 계산기 3장 세트', tag:'요금·서류 3장', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)', act:'view:fee' },
     { key:'consent', label:'구난동의서',   sub:'현장 서명 · 저장', tag:'현장 서류',  ico:'i-pen',     grad:'linear-gradient(160deg,#fdba74 0%,#ea580c 58%,#9a3412 100%)', act:'gate:consent' },
-    { key:'scan',    label:'문서 스캔',    sub:'문서 · 번호판 인식', tag:'스캔·인식', ico:'i-doc-up',  grad:'linear-gradient(160deg,#818cf8 0%,#4f46e5 58%,#3730a3 100%)', act:'docscan' },
+    /* v815j ⑤ — «문서 스캔» 카드 → «자동인식 카메라»(제목·부제·하단 안내줄 변경 · act docscan 유지) */
+    { key:'scan',    label:'자동인식 카메라', sub:'문서 · 번호판 · 앱 안에 필요한 곳에 알아서 쏙', foot:'고객등록 · 견인요금표 · 사업자등록 · 세금계산서', tag:'스캔·인식', ico:'i-doc-up',  grad:'linear-gradient(160deg,#818cf8 0%,#4f46e5 58%,#3730a3 100%)', act:'docscan' },
     { key:'multi',   label:'멀티 모니터',  sub:'2·3·4·5·6분할', tag:'분할 화면', ico:'i-dispatch', grad:'linear-gradient(160deg,#22d3ee 0%,#0369a1 58%,#0c4a6e 100%)', act:'view:multi' },
     { key:'youtube', label:'유튜브·레키 TV', sub:'유튜브 · TV · 숏폼', tag:'방송·숏폼', ico:'i-play', grad:'linear-gradient(160deg,#fb8fb4 0%,#e0447c 58%,#be185d 100%)', act:'view:youtube' },
     { key:'karaoke', label:'노래방',       sub:'반주 · 가사 무대', tag:'레키 노래방', ico:'i-music',   grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)', act:'fn:rkKaraokeOpen' },
@@ -7620,7 +7621,9 @@
     return '<div class="tr-pf-card' + (it.hset ? ' is-set' : '') + (PF_HIDDEN_KEYS[it.key] ? ' is-hidden' : '') + '" role="button" tabindex="-1" data-pf="' + it.key + '"' + (it.hset ? (' data-hset="' + it.hset + '"') : '')
       + ' aria-label="' + esc(it.label) + ' — 톡 하면 ' + esc(it.sub) + '">'
       + art
-      + '<span class="tr-pf-lb"><em>' + esc(it.tag) + '</em><b>' + esc(it.label) + '</b><span>' + esc(it.sub) + '</span><i class="tr-pf-tap" aria-hidden="true">터치하면 앞으로</i></span>'
+      + '<span class="tr-pf-lb"><em>' + esc(it.tag) + '</em><b>' + esc(it.label) + '</b><span>' + esc(it.sub) + '</span>'
+      + (it.foot ? ('<span class="tr-pf-foot2">' + esc(it.foot) + '</span>') : '')
+      + '<i class="tr-pf-tap" aria-hidden="true">터치하면 앞으로</i></span>'
       + (it.hset ? '' : ('<button type="button" class="tr-pf-fav" data-pf="' + it.key + '" aria-pressed="false" aria-label="' + esc(it.label) + ' 즐겨찾기">☆</button>'))
       + '</div>';
   }
@@ -7634,6 +7637,7 @@
     if (tt) tt.textContent = it.label;
     if (ss) ss.textContent = it.sub;
     if (cc) cc.textContent = (idx + 1) + ' / ' + n;
+    try { document.documentElement.setAttribute('data-hm-key', it.key || ''); } catch (eHk) {}
     try { window.__talkHomeMini = { idx: idx, key: it.key, label: it.label, sub: it.sub, count: (idx + 1) + ' / ' + n, grad: it.grad }; } catch (e0) {}
   }
   function renderPf() {
@@ -17728,8 +17732,10 @@
     if (!silent) rkStackRemove('signup');
   }
   /* v814k — 만능카메라 «사업자등록증» 버튼 → 내 차 정보 → 견인 업체 탭으로 스캔 글자를 바로 반영(suOcrExtract 파싱) */
-  function rkSignupFillFromText(text) {
+  function rkSignupFillFromText(text, memo) {
     var raw = String(text == null ? '' : text).trim();
+    var mm = String(memo == null ? '' : memo).trim();
+    if (mm && raw.indexOf(mm) < 0) raw = (raw ? raw + '\n' : '') + '[기타 사항] ' + mm;
     try { openSignup('shop', { info: true }); } catch (eOp0) { return false; }
     var c = null;
     try { c = suOcrExtract('사업자등록증\n' + raw, 'shop'); } catch (eEx0) { c = null; }
@@ -17758,6 +17764,75 @@
     return true;
   }
   try { window.rkSignupFillFromText = rkSignupFillFromText; } catch (eRsF0) {}
+
+  /* ══ v815j ⑥ — 자동인식 카메라(만능카메라) 6개 구성 메뉴 → talk.html 문서/패널 연결 ══
+     · calc/consent → 3장 서류 세트(요금표/동의서) 열고 스캔 글자·기타 사항 메모를 메모칸·차량번호 칸에 반영
+     · car → 내 차 등록(customer 가입 패널) 열고 차량번호·연락처·차종 자동 입력
+     · 사업자등록증·세금계산서·명함은 rk-docscan-v655.js 가 각각 처리 */
+  function rkDocFillText(kind, text, memo) {
+    var raw = String(text == null ? '' : text).trim();
+    var mm = String(memo == null ? '' : memo).trim();
+    var isCn = (kind === 'consent');
+    try { openDocSet(isCn ? 'consent' : 'fee'); } catch (eDf0) { return false; }
+    var apply = function () {
+      try {
+        var noteVal = raw + (mm ? ((raw ? '\n' : '') + '[기타 사항] ' + mm) : '');
+        if (noteVal) { ds.note = noteVal.slice(0, 400); }
+        var noteEl = document.getElementById('dsNote');
+        if (noteEl && noteVal && !noteEl.value) noteEl.value = ds.note;
+        var pm = raw.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/);
+        if (pm) {
+          var pl = pm[1].replace(/\s+/g, '');
+          if (!ds.carNo) { try { dsSetField('carNo', pl); } catch (ePl1) {} }
+          var cno = document.getElementById('dsCarNo'); if (cno && !cno.value) cno.value = pl;
+        }
+        var tm = raw.match(/(\d+(?:\.\d+)?\s*(?:톤|t|TON))/i);
+        if (tm && !ds.carType) {
+          var ct = tm[1].replace(/\s+/g, ' ').trim().replace(/t(on)?/i, '톤');
+          try { dsSetField('carType', ct); } catch (eCt1) {}
+          var cte = document.getElementById('dsCarType'); if (cte && !cte.value) cte.value = ct;
+        }
+        try { dsSync(); } catch (eDs0) {}
+        try { window.__talkDocFill = { kind: kind, hasText: !!raw, memo: mm, noteLen: noteVal.length, carNo: ds.carNo || '', carType: ds.carType || '', at: Date.now() }; } catch (eDs1) {}
+      } catch (eAp) {}
+    };
+    apply();
+    setTimeout(apply, 120);
+    setTimeout(apply, 520);
+    return true;
+  }
+  window.rkDocFillText = rkDocFillText;
+
+  function rkCustFillFromText(text, memo) {
+    var raw = String(text == null ? '' : text).trim();
+    var mm = String(memo == null ? '' : memo).trim();
+    try { openSignup('customer', {}); } catch (eCc0) { return false; }
+    var tel = (raw.match(/(01[016789]-?\d{3,4}-?\d{4})/) || [''])[0];
+    var plate = (raw.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/) || [''])[0].replace(/\s+/g, '');
+    var ls = raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var model = (ls.filter(function (x) { return /(톤|포터|봉고|마이티|노부스|메가트럭|파비스|카고|윙바디|탑차|승용|SUV|트럭|EV|전기)/i.test(x) && !/[가-힣]{1,2}\s?\d{2,4}|\d{2,3}[가-힣]\d{4}/.test(x); })[0] || '').slice(0, 30);
+    var area = (ls.filter(function (x) { return /(특별시|광역시|도|시|군|구)\s/.test(x) || /(경기|서울|인천|화성|안산|시흥|수원)/.test(x); })[0] || '').slice(0, 30);
+    var name = '';
+    var nm = raw.match(/(?:성명|이름|차주|대표자)\s*[:：]?\s*([가-힣]{2,6})/) || raw.match(/^([가-힣]{2,4})\s*$/);
+    if (nm) name = nm[1];
+    var def = SU_KINDS.customer;
+    suState.ocrAuto = {}; suState.ocrHit = {}; suState.miss = []; suState.msg = '';
+    var filled = [], labels = [];
+    var vals = { name: name, tel: tel, car: plate, model: model, area: area };
+    def.fields.forEach(function (f) {
+      var v = String(vals[f.id] || '').trim(); if (!v) return;
+      suState.vals[f.id] = v; suState.ocrAuto[f.id] = 1; suState.ocrHit[f.id] = 1;
+      filled.push(f.id); labels.push([f.label.replace(/\(.*\)/, '').trim(), v]);
+    });
+    if (filled.length) suState.ocr = { busy: false, pct: 100, label: '자동인식', msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: 'car', filled: filled.slice(), labels: labels, at: Date.now() };
+    else suState.ocr = null;
+    if (mm) suState.msg = '기타 사항: ' + mm;
+    suOcrSync(); renderSignup();
+    try { window.__talkCustFromScan = { applied: filled.slice(), labels: labels.slice(), vals: JSON.parse(JSON.stringify(suState.vals)), memo: mm, at: Date.now() }; } catch (eCc1) {}
+    try { setToast(filled.length ? ('✅ 내 차 등록 ' + filled.length + '칸을 채웠어요 — 확인 후 저장하세요') : '내 차 등록 화면을 열었어요 — 사진을 찍으면 차량번호가 저절로 채워져요'); } catch (eCc2) {}
+    return true;
+  }
+  try { window.rkCustFillFromText = rkCustFillFromText; } catch (eCcf) {}
 
   /* ══════════════════════════════════════════════════════════════════════════
      v809 — 정품(index.html) 모듈 직통 지연 로딩 브리지 + UX 5종
@@ -18135,19 +18210,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815d'], js: ['assets/rk-life-v731.js?v=815d'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815d'], js: ['assets/rk-docscan-v655.js?v=815d'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815j'], js: ['assets/rk-life-v731.js?v=815j'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815j'], js: ['assets/rk-docscan-v655.js?v=815j'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815i', 'assets/rk-cctv-v812.css?v=815i', 'assets/rk-cctv-v813.css?v=815i', 'assets/rk-cctv-v815f.css?v=815i', 'assets/rk-cctv-v815h.css?v=815i'],
-      js: ['assets/boot/m73327.js?v=815i', 'assets/boot/m85025.js?v=815i', 'assets/boot/m85914.js?v=815i', 'assets/boot/m85303.js?v=815i',
-        'assets/rk-cctv-v783.js?v=815i', 'assets/rk-cctv-more-v789.js?v=815i', 'assets/rk-cctv-fix-v787.js?v=815i', 'assets/rk-room-v773.js?v=815i',
-        'assets/rk-cctv-v812.js?v=815i', 'assets/rk-cctv-v813.js?v=815i', 'assets/rk-cctv-v815f.js?v=815i', 'assets/rk-cctv-v815h.js?v=815i'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815i', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815j', 'assets/rk-cctv-v812.css?v=815j', 'assets/rk-cctv-v813.css?v=815j', 'assets/rk-cctv-v815f.css?v=815j', 'assets/rk-cctv-v815h.css?v=815j'],
+      js: ['assets/boot/m73327.js?v=815j', 'assets/boot/m85025.js?v=815j', 'assets/boot/m85914.js?v=815j', 'assets/boot/m85303.js?v=815j',
+        'assets/rk-cctv-v783.js?v=815j', 'assets/rk-cctv-more-v789.js?v=815j', 'assets/rk-cctv-fix-v787.js?v=815j', 'assets/rk-room-v773.js?v=815j',
+        'assets/rk-cctv-v812.js?v=815j', 'assets/rk-cctv-v813.js?v=815j', 'assets/rk-cctv-v815f.js?v=815j', 'assets/rk-cctv-v815h.js?v=815j'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815j', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -20313,8 +20388,12 @@
   }
 
   /* ── ③ AR 안경식 사진 판독 1화면 집중 뷰 ─────────────────────────────────── */
-  var photoAr = { open: false, capOn: false, dataUrl: '', res: null, lines: [], status: 'idle', at: 0, el: null };
+  var photoAr = { open: false, capOn: false, dataUrl: '', res: null, lines: [], status: 'idle', at: 0, el: null, memo: '' };
   window.__photoArOpen = false;
+  /* v815j — 사진 판독 «기타 사항(직접 메모)» localStorage 자동 저장 */
+  var PHOTO_MEMO_KEY = 'rk_photo_memo_v1';
+  function paMemoLoad() { try { return String(localStorage.getItem(PHOTO_MEMO_KEY) || '').slice(0, 300); } catch (e0) { return ''; } }
+  function paMemoSave(v) { try { localStorage.setItem(PHOTO_MEMO_KEY, String(v == null ? '' : v).slice(0, 300)); } catch (e1) {} }
   function paPad2(n) { return (n < 10 ? '0' : '') + n; }
   function paHourNow() {
     return (typeof window.__talkFakeHour === 'number') ? window.__talkFakeHour : (new Date()).getHours();
@@ -20355,7 +20434,29 @@
       var cand = [res.summary, res.answer, res.notes, res.name, res.docTitle].filter(Boolean);
       if (cand.length) lines = [String(cand[0]).replace(/\s+/g, ' ').trim()];
     }
-    return lines.slice(0, 24);
+    /* v815j ④ — 구조화된 파손 부품·예상 수리비(범위 + 실사 안내)를 분석 카드에 그대로 표시 */
+    if (res) {
+      var ri = Array.isArray(res.repair_items) ? res.repair_items.filter(Boolean) : [];
+      if (ri.length || res.cost_range) {
+        var joinedAll = lines.join(' ');
+        if (joinedAll.indexOf('파손 부품') < 0 && joinedAll.indexOf('예상 수리비') < 0) {
+          lines.push('🔧 파손 부품 · 예상 수리비');
+          ri.slice(0, 5).forEach(function (it) {
+            var pn = String((it && (it.part || it.name)) || '').trim();
+            var meth = String((it && it.method) || '정비').trim();
+            var cost = String((it && it.cost) || '').trim();
+            lines.push('· ' + pn + ' — ' + meth + (cost ? ' · ' + cost : ''));
+          });
+          if (res.cost_range) lines.push('· 총 예상 수리비: ' + String(res.cost_range));
+        }
+      }
+      if (res.repair_note && lines.join(' ').indexOf(String(res.repair_note)) < 0) lines.push('※ ' + String(res.repair_note));
+      if ((ri.length || (Array.isArray(res.damaged_parts) && res.damaged_parts.length) || res.cost_range) && lines.join(' ').indexOf('정비소 실사 기준') < 0)
+        lines.push('※ 정비소 실사 기준 추정(차종·국산/수입·신품/중고·공임에 따라 변동)');
+    }
+    var memo = paMemoLoad();
+    if (memo) lines.push('📝 기타 사항: ' + memo);
+    return lines.slice(0, 26);
   }
   function paSetRootAttr() {
     try { root.classList.toggle('photo-ar-open', !!photoAr.open); } catch (e0) {}
@@ -20371,6 +20472,7 @@
       + '<div class="tr-par-cap" id="photoArCap" data-mode="day" aria-live="polite">'
       + '<div class="tr-par-cap-hd"><i class="tr-par-dot" aria-hidden="true"></i><b>판독 시각 <span id="photoArTime"></span></b></div>'
       + '<div class="tr-par-lines" id="photoArLines"></div></div>'
+      + '<div class="tr-par-memo" id="photoArMemoWrap"><b>기타 사항(직접 메모)</b><textarea id="photoArMemo" rows="2" maxlength="300" placeholder="필요한 메모·특이사항을 직접 적어 주세요" autocomplete="off"></textarea></div>'
       + '<div class="tr-par-bot" role="group" aria-label="사진 판독 마무리">'
       + '<button type="button" class="tr-par-btn tr-par-again" id="photoArAgain" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
       + '<button type="button" class="tr-par-btn" id="photoArSave" aria-label="사진 판독 이미지 저장">저장</button>'
@@ -20386,6 +20488,18 @@
       if (t.closest('#photoArClose')) { e.preventDefault(); closePhotoAr(false); return; }
     });
     photoAr.el = el;
+    try {
+      var memoTa = el.querySelector('#photoArMemo');
+      if (memoTa) {
+        memoTa.value = paMemoLoad(); photoAr.memo = memoTa.value;
+        memoTa.addEventListener('input', function () {
+          var v = String(memoTa.value || '').slice(0, 300);
+          photoAr.memo = v; paMemoSave(v);
+          if (photoAr.open) { try { photoAr.lines = paAnalysisLines(photoAr.res); paRenderCaption(); } catch (ePm0) {} }
+          try { window.__photoArMemo = { text: v, at: Date.now() }; } catch (ePm1) {}
+        });
+      }
+    } catch (ePm2) {}
     return el;
   }
   /* v814f (steering) — AR 분석 박스를 «실제 사진(<img>) 경계 안쪽 우측 상단»에 쏙 넣는다(까만 여백에 걸침 0)
@@ -20441,7 +20555,7 @@
       window.__photoAr = {
         open: !!photoAr.open, cap: !!photoAr.capOn, status: photoAr.status,
         mode: paIsNight() ? 'night' : 'day', time: timeEl ? timeEl.textContent : '',
-        lines: photoAr.lines.slice(), hasImage: !!photoAr.dataUrl, at: photoAr.at
+        lines: photoAr.lines.slice(), hasImage: !!photoAr.dataUrl, at: photoAr.at, memo: photoAr.memo || ''
       };
     } catch (e0) {}
   }
@@ -20455,6 +20569,8 @@
     photoAr.res = opts.res || null;
     photoAr.status = opts.res ? 'done' : 'reading';
     photoAr.lines = opts.res ? paAnalysisLines(opts.res) : (opts.lines || []);
+    photoAr.memo = paMemoLoad();
+    try { var memoTa0 = el.querySelector('#photoArMemo'); if (memoTa0 && !memoTa0.value && photoAr.memo) memoTa0.value = photoAr.memo; } catch (ePm3) {}
     if (!wasOpen || !photoAr.at) photoAr.at = Date.now();
     var img = el.querySelector('#photoArImg');
     if (img) {

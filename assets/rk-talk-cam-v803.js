@@ -21,7 +21,12 @@
 
   var VISION_URL = 'https://rekka-ai-proxy.mokis6440.workers.dev/api/vision';
   var GEO_URL = 'https://rekka-fleet.mokis6440.workers.dev/api/geo/where';
-  var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
+  /* v815j ② — 옛 기본 위치 상수 폴백 제거: 신선한 GPS를 못 얻으면 «위치 확인 중 / 정확도 낮음»으로 솔직하게 표시 */
+  var GEO_OPTS = { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 };
+  var GEO_FRESH_MS = 60000;
+  var MAX_SHOTS = 25;
+  var LOC_PENDING = '위치 확인 중';
+  var PHOTO_MEMO_KEY = 'rk_photo_memo_v1';
   var LOAD_TXT = '카메라 준비 중 · 현장/번호판/부품/문서 자동 판독';
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -40,6 +45,9 @@
   var backBtn = $('ctCamBack'), stampEl = $('ctCamStamp'), stampLoc = $('ctCamStampLoc');
   var flashBtn = $('ctCamFlash'), flashTx = $('ctCamFlashTx');
   var shutterBtn = $('ctCamShutter'), voiceBtn = $('ctCamVoice'), pipBtn = $('ctCamPipBtn');
+  var countEl = $('ctCamCount'), countN = $('ctCamCountN');
+  var saveBtn = $('ctCamSave'), saveTx = $('ctCamSaveTx'), resetBtn = $('ctCamReset'), stripEl = $('ctShotStrip');
+  var purposeMain = $('ctCamPurposeMain'), purposeSub = $('ctCamPurposeSub');
   var pipFull = $('ctPipFull'), pipClose = $('ctPipClose');
   var pipBadge = $('ctPipBadge'), pipBadgeTx = $('ctPipBadgeTx');
   var toastEl = $('ctCamToast');
@@ -68,7 +76,11 @@
     idleLimit: 60000, idleTimer: 0, streamOff: false,
     /* v807b — 사진 하단 반투명 라벨(캔버스 합성 · 원본 훼손 없음) */
     labelRes: null, labelText: '', labelMed: false, labelMode: 'label', labelCanvas: null, labelShot: '',
-    guide: ''                                 /* v807d — 카메라 위 한 줄 안내(고장 부위 비춰 보기) */
+    guide: '',                                 /* v807d — 카메라 위 한 줄 안내(고장 부위 비춰 보기) */
+    /* v815j ① 연속 촬영 1~25장 버퍼 + ② 신선한 GPS 상태 */
+    shots: [], capturing: false, bundleBusy: false,
+    geoAt: 0, geoAcc: 0, geoName: null, geoStatus: 'idle', geoP: null,
+    lastBundle: null, saves: 0
   };
 
   /* ── 타임마크(날짜·시각·위치 요약) ────────────────────────────────────── */
@@ -76,11 +88,11 @@
     var d = new Date();
     if (stampEl) stampEl.textContent = fmtDate(d) + ' ' + fmtTime(d);
   }
-  function setLoc(name) { if (stampLoc) stampLoc.textContent = name || DEFAULT_LOC.name; }
+  function setLoc(name) { if (stampLoc) stampLoc.textContent = name || (LOC_PENDING + '…'); }
 
   /* ── v803hud — 사이버 HUD 텔레메트리(전체) + PiP 레이더 스캔 ───────────── */
   function fmtGeo(g) {
-    if (!g) g = DEFAULT_LOC;
+    if (!g) return 'GPS 확인 중';
     var la = Math.abs(Number(g.lat)).toFixed(2), lo = Math.abs(Number(g.lng)).toFixed(2);
     return la + '°' + (Number(g.lat) >= 0 ? 'N' : 'S') + ' ' + lo + '°' + (Number(g.lng) >= 0 ? 'E' : 'W');
   }
@@ -141,35 +153,77 @@
     }, 1600);
   }
 
-  function locate() {
-    S.locName = '';
-    if (stampLoc) stampLoc.textContent = '위치 확인 중…';
-    var done = false;
-    function applyName(n) {
-      if (done) return; done = true;
-      S.locName = n; setLoc(n);
-    }
-    var tm = setTimeout(function () { applyName(DEFAULT_LOC.name); }, 2800);
-    try {
-      if (!navigator.geolocation) { clearTimeout(tm); applyName(DEFAULT_LOC.name); return; }
-      navigator.geolocation.getCurrentPosition(function (p) {
-        var lat = p.coords.latitude, lng = p.coords.longitude;
-        S.geo = { lat: lat, lng: lng };
-        if (hudGps) hudGps.textContent = fmtGeo(S.geo);
-        try {
-          fetch(GEO_URL + '?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5), { cache: 'no-store' })
-            .then(function (r) { return r.json(); }).then(function (j) {
-              clearTimeout(tm);
-              if (j && j.ok) {
-                var parts = [];
-                [j.city, j.gu, j.name].forEach(function (x) { x = String(x || '').trim(); if (x && parts.indexOf(x) < 0) parts.push(x); });
-                if (parts.length) { applyName(parts.join(' ')); return; }
-              }
-              applyName(DEFAULT_LOC.name);
-            }).catch(function () { clearTimeout(tm); applyName(DEFAULT_LOC.name); });
-        } catch (e1) { clearTimeout(tm); applyName(DEFAULT_LOC.name); }
-      }, function () { clearTimeout(tm); applyName(DEFAULT_LOC.name); }, { timeout: 2200, maximumAge: 300000 });
-    } catch (e2) { clearTimeout(tm); applyName(DEFAULT_LOC.name); }
+  /* ── v815j ② — 신선한 GPS만 사용: maximumAge:0 · enableHighAccuracy:true · timeout:6000 ──
+     · 60초 넘은 캐시 좌표는 타임마크에 재사용하지 않고 촬영 직전에 새로 조회한다.
+     · 새 좌표를 못 얻으면 «위치 확인 중 / 위치 확인 불가 · 정확도 낮음» 으로 표시(옛 동네 이름 절대 금지). */
+  function geoFresh() { return !!(S.geo && S.geoAt && (Date.now() - S.geoAt) <= GEO_FRESH_MS); }
+  function geoAccNote(acc) { acc = Number(acc); return (isFinite(acc) && acc > 100) ? ' · 정확도 낮음' : ''; }
+  function geoStampName(name, acc, lat, lng) {
+    var nm = String(name || '').trim();
+    if (!nm && lat != null) nm = Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4);
+    return (nm || LOC_PENDING) + geoAccNote(acc);
+  }
+  function fetchGeoName(lat, lng) {
+    return fetch(GEO_URL + '?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) {
+          var parts = [];
+          [j.city, j.gu, j.name].forEach(function (x) { x = String(x || '').trim(); if (x && parts.indexOf(x) < 0) parts.push(x); });
+          if (parts.length) return parts.join(' ');
+        }
+        return '';
+      }).catch(function () { return ''; });
+  }
+  function locate(force) {
+    if (!force && geoFresh() && S.locName) return Promise.resolve({ ok: true, name: S.locName, geo: S.geo, cached: true });
+    if (S.geoP) return S.geoP;
+    S.geoStatus = 'pending';
+    setLoc(LOC_PENDING + '…');
+    S.geoP = new Promise(function (resolve) {
+      var settled = false;
+      function done(out) {
+        if (settled) return; settled = true; S.geoP = null;
+        try { window.__talkCamGeo = { lat: S.geo ? S.geo.lat : null, lng: S.geo ? S.geo.lng : null, acc: S.geoAcc || 0, at: S.geoAt || 0, age: S.geoAt ? (Date.now() - S.geoAt) : -1, fresh: geoFresh(), status: S.geoStatus, name: S.locName || '' }; } catch (eG) {}
+        resolve(out);
+      }
+      var guardT = setTimeout(function () {
+        if (geoFresh()) { done({ ok: true, name: S.locName, geo: S.geo }); return; }
+        S.geoStatus = 'timeout'; S.locName = '위치 확인 불가 · 정확도 낮음'; setLoc(S.locName);
+        done({ ok: false, name: S.locName, geo: null });
+      }, 6400);
+      try {
+        if (!navigator.geolocation) {
+          clearTimeout(guardT); S.geoStatus = 'unavailable'; S.locName = '위치 확인 불가 · 정확도 낮음'; setLoc(S.locName);
+          done({ ok: false, name: S.locName, geo: null }); return;
+        }
+        navigator.geolocation.getCurrentPosition(function (p) {
+          var lat = p.coords.latitude, lng = p.coords.longitude, acc = Number(p.coords.accuracy) || 0;
+          S.geo = { lat: lat, lng: lng, acc: acc }; S.geoAt = Date.now(); S.geoAcc = acc; S.geoStatus = 'ok';
+          if (hudGps) hudGps.textContent = fmtGeo(S.geo);
+          fetchGeoName(lat, lng).then(function (nm) {
+            clearTimeout(guardT);
+            S.geoName = nm || '';
+            S.locName = geoStampName(nm, acc, lat, lng);
+            if (!nm || (isFinite(acc) && acc > 100)) S.geoStatus = 'low';
+            setLoc(S.locName);
+            try { window.__talkCamGeoFetch = (window.__talkCamGeoFetch || 0) + 1; } catch (eGf) {}
+            done({ ok: true, name: S.locName, geo: S.geo, acc: acc });
+          });
+        }, function (err) {
+          clearTimeout(guardT);
+          var en = String((err && err.name) || '');
+          S.geoStatus = 'err' + (en ? ':' + en : '');
+          S.locName = (en === 'PERMISSION_DENIED') ? '위치 권한 없음 · 정확도 낮음' : '위치 확인 불가 · 정확도 낮음';
+          setLoc(S.locName);
+          done({ ok: false, name: S.locName, geo: null, err: en });
+        }, GEO_OPTS);
+      } catch (e) {
+        clearTimeout(guardT); S.geoStatus = 'err'; S.locName = '위치 확인 불가 · 정확도 낮음'; setLoc(S.locName);
+        done({ ok: false, name: S.locName, geo: null });
+      }
+    });
+    return S.geoP;
   }
 
   /* ── 유리 토스트 ──────────────────────────────────────────────────────── */
@@ -503,9 +557,10 @@
   }
   function toFull(resetShot) {
     if (!S.open) return false;
-    if (resetShot && S.shotData) {
+    if (resetShot && (S.shotData || S.shots.length)) {
       S.analyzeSeq++;
       S.shotData = null; S.shotAt = 0;
+      if (S.shots.length) { S.shots = []; updateShotUI(); }
       if (shotImg) { shotImg.hidden = true; try { shotImg.removeAttribute('src'); } catch (e) {} }
       ctCam.setAttribute('data-shot', '0');
       pipScanStop(); setHudState('idle');
@@ -532,21 +587,25 @@
     var t = talk();
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
+    S.shots = []; S.capturing = false; S.bundleBusy = false; S.lastBundle = null;
+    setPurpose('렉카연대 24시 · 사진판독 카메라', '사고·파손 · 차종·톤수 · 부품·예상 수리비');
     setGuide(typeof guide === 'string' ? guide : '');
     S.labelShot = ''; S.labelText = ''; S.labelMed = false; S.labelMode = 'label'; S.labelCanvas = null; S.labelRes = null;
     S.photoRow = null; S.photoMedia = null;
     S.torchOn = false; S.torch = null;
     S.flashMode = 'auto'; S.autoDark = 0; S.autoBright = 0; S.autoNoteShown = false; S.lumTimer = 0;
     S.cont = false; S.contSR = null; stopCamCont(true);
-    S.geo = null; if (hudGps) hudGps.textContent = fmtGeo(null);
+    S.geo = null; S.geoAt = 0; S.geoAcc = 0; S.geoName = null; S.geoStatus = 'idle'; S.geoP = null;
+    if (hudGps) hudGps.textContent = fmtGeo(null);
     pipScanStop(); setHudState('idle');
     ctCam.hidden = false;
     ctCam.setAttribute('data-shot', '0');
     if (shotImg) shotImg.hidden = true;
     setMode('full');
+    updateShotUI();
     tick();
     clearInterval(S.tsTimer); S.tsTimer = setInterval(tick, 1000);
-    setLoc('위치 확인 중…'); locate();
+    setLoc(LOC_PENDING + '…'); locate(true);
     updatePipBadge('live');
     S.streamOff = false;
     try { ctCam.classList.remove('is-sleep'); } catch (eSl1) {}
@@ -561,6 +620,7 @@
     if (!S.open) return;
     S.sess++;
     S.open = false; S.mode = null; S.analyzeSeq++;
+    S.shots = []; S.capturing = false; updateShotUI();
     setGuide('');
     try {
       if (S.torchOn && S.track && S.track.applyConstraints) {
@@ -599,7 +659,8 @@
     try {
       var d = new Date();
       var l1 = fmtDate(d) + ' ' + fmtTime(d);
-      var loc = (S.locName || DEFAULT_LOC.name);
+      /* v815j ② — 옛 기본 동네 이름 폴백 금지: 신선한 위치가 없으면 솔직하게 «위치 확인 중» */
+      var loc = (S.locName || LOC_PENDING);
       var f1 = Math.max(15, Math.round(w * 0.027)), f2 = Math.max(12, Math.round(w * 0.020));
       var pad = Math.round(w * 0.022), gap = Math.round(f1 * 0.3);
       var panelH = Math.round(f1 + f2 + gap + pad * 1.5);
@@ -636,31 +697,265 @@
       flashFx.classList.remove('go'); void flashFx.offsetWidth; flashFx.classList.add('go');
     } catch (e) {}
   }
-  function shoot() {
+  /* ══ v815j ① — 저장 없이 연속 촬영 1~25장: 셔터는 버퍼에 쌓고 [저장 · 분석]으로 한 번에 ══ */
+  function setPurpose(main, sub) {
+    if (purposeMain && main) purposeMain.textContent = main;
+    if (purposeSub && sub) purposeSub.textContent = sub;
+  }
+  function loadPhotoMemo() { try { return String(localStorage.getItem(PHOTO_MEMO_KEY) || '').slice(0, 300); } catch (e) { return ''; } }
+  function savePhotoMemo(v) { try { localStorage.setItem(PHOTO_MEMO_KEY, String(v == null ? '' : v).slice(0, 300)); } catch (e) {} }
+  function updateShotUI() {
+    var n = S.shots.length;
+    if (countN) countN.textContent = String(n);
+    if (countEl) countEl.setAttribute('data-live', S.open ? '1' : '0');
+    try { ctCam.setAttribute('data-shots', String(n)); } catch (e0) {}
+    if (saveBtn) {
+      saveBtn.setAttribute('data-live', n > 0 ? '1' : '0');
+      saveBtn.setAttribute('aria-disabled', n > 0 ? 'false' : 'true');
+      saveBtn.classList.toggle('is-off', n <= 0);
+    }
+    if (resetBtn) { resetBtn.disabled = n <= 0; resetBtn.classList.toggle('is-off', n <= 0); }
+    if (stripEl) {
+      stripEl.hidden = n <= 0;
+      if (n > 0) {
+        var h = '';
+        for (var i = 0; i < n; i++) {
+          var sh = S.shots[i];
+          h += '<div class="ct-shot-thumb" role="listitem" data-shot-idx="' + i + '"><img src="' + sh.dataUrl + '" alt="촬영 ' + (i + 1) + '번째 사진" draggable="false"><b>' + (i + 1) + '</b>'
+            + '<button type="button" class="ct-shot-x" data-shot-x="' + i + '" aria-label="' + (i + 1) + '번째 사진 삭제">×</button></div>';
+        }
+        stripEl.innerHTML = h;
+      } else { stripEl.innerHTML = ''; }
+    }
+    try { window.__talkCamShots = { n: n, max: MAX_SHOTS, locs: S.shots.map(function (x) { return x.loc; }), live: document.getElementById('ctCamSave') ? document.getElementById('ctCamSave').getAttribute('data-live') : null }; } catch (e1) {}
+  }
+  function removeShot(idx) {
+    idx = Number(idx);
+    if (!(idx >= 0 && idx < S.shots.length)) return false;
+    var gone = S.shots.splice(idx, 1)[0];
+    updateShotUI();
+    showToast('사진 1장을 삭제했어요 · ' + S.shots.length + ' / ' + MAX_SHOTS);
+    try { window.__talkCamRemoved = (window.__talkCamRemoved || 0) + 1; window.__talkCamLastRemoved = gone ? gone.id : ''; } catch (e) {}
+    return true;
+  }
+  function clearShots() {
+    if (!S.shots.length) { showToast('비울 사진이 없어요'); return false; }
+    S.shots = []; updateShotUI();
+    showToast('촬영한 사진을 모두 비웠어요');
+    try { window.__talkCamClears = (window.__talkCamClears || 0) + 1; } catch (e) {}
+    return true;
+  }
+  function doShoot() {
     if (!S.open) return false;
-    if (!S.stream || !S.track) { showToast('카메라가 아직 준비 중이에요 · 잠시 뒤 다시 눌러 주세요'); return false; }
+    if (S.shots.length >= MAX_SHOTS) { showToast('최대 25장까지 찍었어요 — [저장 · 분석]을 눌러 주세요'); return false; }
     if (!video.videoWidth || !video.videoHeight) { showToast('카메라 화면이 아직 준비 중이에요 · 잠시 뒤 다시 눌러 주세요'); return false; }
     var dataUrl = captureDataUrl();
     if (!dataUrl || dataUrl.length < 200) { showToast('사진을 찍지 못했어요 · 한 번 더 눌러 주세요'); return false; }
     flashOnce();
     try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
-    S.shotData = dataUrl; S.shotAt = Date.now();
-    if (shotImg) { shotImg.src = dataUrl; shotImg.hidden = false; }
-    ctCam.setAttribute('data-shot', '1');
-    /* v807b 1안 — 안정된 일반 촬영이면 상단 PiP 오버레이를 자동으로 닫고(위 화면은 원래 보던 화면 유지),
-       판독·스캔 HUD·반투명 라벨은 아래 채팅창 파란 사진 말풍선 위에서 진행한다.
-       단, [계속 말로]로 카메라 스트림이 살아 있는 실시간 감시 중일 때만 기존 카메라 PiP 를 쓴다. */
-    var keepCam = !!S.cont;
-    if (keepCam) {
-      setMode('pip');
-      try { var tc = talk(); if (tc && tc.ensureViewExpanded) tc.ensureViewExpanded('cam-shot'); } catch (eTc) {}
-      updatePipBadge('analyzing');
-      armIdle();
-    } else {
-      try { closeAfterShotDetached(); } catch (eCl) {}
-    }
-    analyzeShot(dataUrl, keepCam);
+    var shot = {
+      id: 's' + Date.now().toString(36) + S.shots.length, dataUrl: dataUrl, at: Date.now(),
+      loc: (S.locName || LOC_PENDING), geo: S.geo ? { lat: S.geo.lat, lng: S.geo.lng, acc: S.geo.acc } : null
+    };
+    S.shots.push(shot);
+    S.shotData = dataUrl; S.shotAt = shot.at;
+    updateShotUI();
+    armIdle();
+    try { window.__talkCamLastShot = { id: shot.id, at: shot.at, loc: shot.loc, len: dataUrl.length }; window.__talkCamShoots = (window.__talkCamShoots || 0) + 1; } catch (e0) {}
+    if (S.shots.length >= MAX_SHOTS) showToast('25 / 25장 가득 찼어요 — [저장 · 분석]을 눌러 주세요');
+    else showToast(S.shots.length + ' / ' + MAX_SHOTS + '장 촬영됨 · 이어서 찍어도 돼요');
     return true;
+  }
+  function shoot() {
+    if (!S.open) return false;
+    if (!S.stream || !S.track) { showToast('카메라가 아직 준비 중이에요 · 잠시 뒤 다시 눌러 주세요'); return false; }
+    if (S.shots.length >= MAX_SHOTS) { showToast('최대 25장까지 찍었어요 — [저장 · 분석]을 눌러 주세요'); return false; }
+    if (S.capturing) return true;
+    /* v815j ② — 위치가 없거나 60초 넘은 캐시 좌표면 촬영 직전에 maximumAge:0 로 새로 조회 */
+    if (geoFresh() && S.locName) return doShoot();
+    S.capturing = true;
+    setLoc(LOC_PENDING + '…');
+    showToast('위치 확인 중…');
+    armIdle();
+    locate(true).then(function () { S.capturing = false; if (S.open) doShoot(); });
+    return true;
+  }
+  /* [저장 · 분석]: 1장 = 기존 단일 분석+저장 · 2~25장 = 일괄 저장 + 여러 각도 종합 묶음 분석 */
+  function saveAnalyze() {
+    if (!S.open) return false;
+    if (S.analyzing || S.bundleBusy) { showToast('판독 중이에요 · 잠시만 기다려 주세요'); return false; }
+    if (!S.shots.length) { showToast('먼저 사진을 찍어 주세요'); return false; }
+    if (S.capturing) { showToast('위치 확인 중이에요 · 잠시만 기다려 주세요'); return false; }
+    var shots = S.shots.slice();
+    S.shots = []; updateShotUI();
+    try { stopCamCont(); } catch (e0) {}
+    try { closeAfterShotDetached(); } catch (e1) {}
+    S.saves = (S.saves || 0) + 1;
+    try { window.__talkCamSaveAnalyze = { count: shots.length, at: Date.now(), mode: shots.length === 1 ? 'single' : 'bundle' }; } catch (e2) {}
+    if (shots.length === 1) {
+      S.shotData = shots[0].dataUrl; S.shotAt = shots[0].at;
+      analyzeShot(shots[0].dataUrl, false);
+      return true;
+    }
+    analyzeBundle(shots);
+    return true;
+  }
+  function compressForApi(dataUrl, maxDim) {
+    return new Promise(function (resolve) {
+      try {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width || 640, h = img.naturalHeight || img.height || 480;
+            var sc = Math.min(1, (maxDim || 784) / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+            var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+            cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+            resolve({ dataUrl: cv.toDataURL('image/jpeg', 0.72), w: cw, h: ch });
+          } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0 }); }
+        };
+        img.onerror = function () { resolve({ dataUrl: dataUrl, w: 0, h: 0 }); };
+        img.src = dataUrl;
+      } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0 }); }
+    });
+  }
+  function buildBundleBubble(shots) {
+    var t = talk() || {};
+    var grid = document.createElement('div'); grid.className = 'tr-bundle-grid'; grid.setAttribute('data-bundle-grid', '1');
+    var gh = '';
+    for (var i = 0; i < shots.length; i++) gh += '<span class="tr-bundle-th"><img src="' + shots[i].dataUrl + '" alt="사진 ' + (i + 1) + '" draggable="false"><b>' + (i + 1) + '</b></span>';
+    grid.innerHTML = gh;
+    try {
+      var row = t.addBubble ? t.addBubble('user', '사진 ' + shots.length + '장을 찍었어요 — 레키 종합 묶음 판독', { dom: grid }) : null;
+      try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: '사진 ' + shots.length + '장을 찍었어요 — 레키 종합 묶음 판독' }); } catch (e1) {}
+      return row;
+    } catch (e2) { return null; }
+  }
+  function mergeBundleResults(results, total) {
+    var outs = (results || []).filter(Boolean);
+    if (!outs.length) return null;
+    var base = {}; for (var k in outs[0]) { try { base[k] = outs[0][k]; } catch (e0) {} }
+    function unionArr(key) {
+      var a = [];
+      outs.forEach(function (r) {
+        (Array.isArray(r[key]) ? r[key] : []).forEach(function (x) {
+          if (!x) return;
+          var s = typeof x === 'string' ? x.trim() : x;
+          if (!s) return;
+          if (!a.some(function (y) { return JSON.stringify(y) === JSON.stringify(s); })) a.push(s);
+        });
+      });
+      return a;
+    }
+    ['damaged_parts', 'warning_lights', 'fault_codes', 'underParts', 'rescueSignals'].forEach(function (key) { base[key] = unionArr(key); });
+    var ritems = [];
+    outs.forEach(function (r) {
+      (Array.isArray(r.repair_items) ? r.repair_items : []).forEach(function (it) {
+        if (!it) return;
+        var key = String(it.part || '') + '|' + String(it.method || '');
+        if (!ritems.some(function (x) { return (String(x.part || '') + '|' + String(x.method || '')) === key; })) ritems.push(it);
+      });
+    });
+    base.repair_items = ritems;
+    var mt = 0; outs.forEach(function (r) { var v = parseInt(r.tier, 10) || 0; if (v > mt) mt = v; });
+    base.tier = mt;
+    var sums = [];
+    outs.forEach(function (r) {
+      var s = String(r.summary || '').replace(/\s+/g, ' ').replace(/^\s*사진\s*\d+\s*장\s*종합\s*판독\s*[—\-:]\s*/, '').trim();
+      if (s && sums.indexOf(s) < 0) sums.push(s);
+    });
+    base.summary = '사진 ' + total + '장 종합 판독 — ' + sums.join(' · ');
+    base.towInProgress = outs.some(function (r) { return r.towInProgress === true || r.towInProgress === 'true' || /구난\s*·\s*견인\s*진행\s*중/.test(String(r.summary || '')); });
+    base.undercar = outs.some(function (r) { return r.undercar === true; });
+    base.airSupply = outs.some(function (r) { return r.airSupply === true; });
+    var cr = outs.map(function (r) { return String(r.cost_range || '').trim(); }).filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+    base.cost_range = cr[0] || '';
+    base.repair_note = outs.map(function (r) { return String(r.repair_note || '').trim(); }).filter(Boolean)[0] || '정비소 실사 기준 추정(차종·국산/수입·신품/중고·공임에 따라 변동)';
+    ['carType', 'towedVehicle', 'workType', 'workDetail', 'plateNumber', 'drivable', 'name', 'kind', 'category'].forEach(function (f) {
+      if (!base[f]) { for (var i = 0; i < outs.length; i++) { if (outs[i][f]) { base[f] = outs[i][f]; break; } } }
+    });
+    return base;
+  }
+  function addBundleNote(row, shots, res, reply) {
+    var bub = row && row.querySelector ? row.querySelector('.tr-bub') : null;
+    if (!bub) return false;
+    var prev = bub.querySelector('.tr-bundle-note'); if (prev) { try { prev.parentNode.removeChild(prev); } catch (e0) {} }
+    var note = document.createElement('div');
+    note.className = 'tr-photo-note tr-bundle-note'; note.setAttribute('data-photo-note', '1'); note.setAttribute('data-bundle-note', '1');
+    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 ' + shots.length + '장 종합 묶음 판독</b><span>' + escPn(one(res.summary || '', 140)) + '</span></div>'
+      + '<div class="tr-photo-note-acts">'
+      + '<button type="button" class="tr-pn-btn tr-pn-again" data-photo-reshoot="1" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
+      + '</div>';
+    bub.appendChild(note);
+    try { if (window.__talk) window.__talk.scrollBottom && window.__talk.scrollBottom(); } catch (e1) {}
+    return true;
+  }
+  function analyzeBundle(shots) {
+    var t = talk() || {};
+    var seq = ++S.analyzeSeq;
+    S.analyzing = true; S.bundleBusy = true; S.keepPipShot = false;
+    var memo = loadPhotoMemo();
+    try { if (typeof t.openPhotoAr === 'function') t.openPhotoAr(shots[0].dataUrl, { lines: ['사진 ' + shots.length + '장 종합 묶음 판독 중…'] }); } catch (ePa0) {}
+    try { if (t.state) { t.state.thinking = true; t.state.busy = true; } } catch (e0) {}
+    var row = buildBundleBubble(shots);
+    try { t.showTyping && t.showTyping('레키가 사진 ' + shots.length + '장을 종합 판독 중'); } catch (e1) {}
+    try { t.scrollBottom && t.scrollBottom(); } catch (e2) {}
+    try { updatePipBadge('analyzing'); } catch (e3) {}
+    var info = { count: shots.length, startedAt: Date.now(), chunks: 0, chunkSize: 4, compressed: [], requests: [], results: 0, memo: memo, ok: false };
+    S.lastBundle = info;
+    Promise.all(shots.map(function (s) { return compressForApi(s.dataUrl, 784); })).then(function (comp) {
+      if (seq !== S.analyzeSeq) return [];
+      info.compressed = comp.map(function (c) { return { w: c.w, h: c.h, len: c.dataUrl.length }; });
+      var imgs = comp.map(function (c) { return c.dataUrl; });
+      var CH = 4, chains = [];
+      for (var i = 0; i < imgs.length; i += CH) chains.push(imgs.slice(i, i + CH));
+      info.chunks = chains.length;
+      var out = [];
+      var p = Promise.resolve();
+      chains.forEach(function (chunk, ci) {
+        p = p.then(function () {
+          if (seq !== S.analyzeSeq) return;
+          var payload = { images: chunk, mode: 'bundle', chunk: ci + 1, chunks: chains.length, shotCount: shots.length, appMode: 'tow' };
+          if (memo) payload.memo = memo;
+          info.requests.push({ chunk: ci + 1, images: chunk.length, bytes: chunk.reduce(function (a, b) { return a + b.length; }, 0) });
+          return visionPost(payload, 60000).then(function (j) {
+            if (seq !== S.analyzeSeq) return;
+            var r = (j && j.ok && j.result) ? j.result : null;
+            if (r) { out.push(r); info.results++; }
+          }).catch(function () {});
+        });
+      });
+      return p.then(function () { return out; });
+    }).then(function (outs) {
+      if (seq !== S.analyzeSeq) return;
+      S.analyzing = false; S.bundleBusy = false;
+      try { t.hideTyping && t.hideTyping(); } catch (e4) {}
+      var merged = mergeBundleResults(outs, shots.length);
+      if (!merged) { try { if (t.failPhotoAr) t.failPhotoAr(); } catch (e5) {} finishAi(t, REPLY_FAIL, false); return; }
+      try { if (window.__talkCamOnResult) window.__talkCamOnResult(merged); } catch (e6) {}
+      var reply = '📷 사진 ' + shots.length + '장 종합 묶음 판독\n' + formatVision(merged);
+      if (memo) reply += '\n📝 기타 사항: ' + memo;
+      finishAi(t, reply, true);
+      try { if (typeof t.updatePhotoAr === 'function') t.updatePhotoAr(merged); } catch (e7) {}
+      try {
+        if (window.__talk && typeof window.__talk.recordPhotoFolder === 'function') window.__talk.recordPhotoFolder(merged);
+        addBundleNote(row, shots, merged, reply);
+        try {
+          localStorage.setItem('rk_photo_bundle_v1', JSON.stringify({
+            at: Date.now(), count: shots.length, memo: memo, chunks: info.chunks,
+            shots: shots.map(function (s) { return { at: s.at, loc: s.loc }; }), summary: String(merged.summary || '').slice(0, 220)
+          }));
+        } catch (e8) {}
+      } catch (e9) {}
+      info.doneAt = Date.now(); info.ok = true;
+      try { window.__talkBundleResult = { count: shots.length, chunks: info.chunks, requests: info.requests, res: merged, reply: reply, memo: memo, compressed: info.compressed }; } catch (e10) {}
+    }).catch(function () {
+      if (seq !== S.analyzeSeq) return;
+      S.analyzing = false; S.bundleBusy = false;
+      try { t.hideTyping && t.hideTyping(); } catch (e11) {}
+      try { if (t.failPhotoAr) t.failPhotoAr(); } catch (e12) {}
+      finishAi(t, REPLY_FAIL, false);
+    });
   }
   /* v807b 1안 — 촬영 직후 상단 PiP 오버레이만 조용히 닫는다(판독 진행 중인 채팅 분석은 취소하지 않는다) */
   function closeAfterShotDetached() {
@@ -712,7 +1007,7 @@
     var isDoc = cat === 'document' || res.docTitle || res.docAmount || (res.docItems && res.docItems.length);
     var isBuilding = !isDoc && (cat === 'building' || res.signText || res.businessName);
     var isCard = !isDoc && !isBuilding && (cat === 'card' || res.cardName || res.cardCompany);
-    var isVeh = !isDoc && !isBuilding && !isCard && (cat === 'vehicle' || Number(res.tier) > 0 || res.carType || res.towedVehicle || res.plateNumber || res.workType || res.undercar || res.airSupply);
+    var isVeh = !isDoc && !isBuilding && !isCard && (cat === 'vehicle' || Number(res.tier) > 0 || res.carType || res.towedVehicle || res.plateNumber || res.workType || res.undercar || res.airSupply || (Array.isArray(res.repair_items) && res.repair_items.length) || res.towInProgress === true || res.towInProgress === 'true');
     if (isDoc) {
       out.push('문서 정리 결과');
       if (res.docTitle) out.push('• 문서: ' + one(res.docTitle, 60) + (res.docDate ? ' · ' + one(res.docDate, 30) : ''));
@@ -744,10 +1039,25 @@
       if (res.carType) out.push('• 추정 차종·톤수: ' + one(res.carType, 60) + ((Number(res.tier) >= 1 && Number(res.tier) <= 5) ? (' (' + res.tier + '구간)') : ''));
       if (res.plateNumber) out.push('• 번호판: ' + one(res.plateNumber, 20));
       if (res.workType) out.push('• 작업 형태: ' + one(res.workType, 40) + (res.workDetail ? ' — ' + one(res.workDetail, 80) : ''));
+      if (res.towInProgress === true || res.towInProgress === 'true' || /구난\s*·\s*견인\s*진행\s*중/.test(String(res.summary || ''))) out.push('• 진행 상태: 구난·견인 진행 중');
       var under = !!res.undercar || !!res.airSupply;
       out.push('• 하체작업: ' + (under ? ('필요/감지 — ' + one(res.undercarDetail || (res.airSupply ? '에어공급(에어호스 연결)' : '하체작업'), 80)) : '특이 부위 미감지'));
       if (Array.isArray(res.warning_lights) && res.warning_lights.length) out.push('• 경고등: ' + res.warning_lights.slice(0, 6).join(', '));
       if (Array.isArray(res.fault_codes) && res.fault_codes.length) out.push('• 고장 코드: ' + res.fault_codes.slice(0, 6).join(', '));
+      /* v815j ④ — 일반 차주용 파손 부품 이름 + 예상 수리비 범위(단정 금지 · 범위 + 실사 안내 문구 필수) */
+      var repItems = Array.isArray(res.repair_items) ? res.repair_items.filter(Boolean) : [];
+      var dmgParts = Array.isArray(res.damaged_parts) ? res.damaged_parts.filter(Boolean) : [];
+      if (repItems.length || dmgParts.length || res.cost_range) {
+        out.push('🔧 파손 부품 · 예상 수리비');
+        repItems.slice(0, 6).forEach(function (it) {
+          var pn = one(it.part || it.name || '', 24), dmg = one(it.damage || '', 22), meth = one(it.method || '정비', 12), cst = one(it.cost || '', 30);
+          out.push('  • ' + pn + (dmg ? ' (' + dmg + ')' : '') + ' — ' + meth + (cst ? ' · ' + cst : ''));
+        });
+        if (!repItems.length) dmgParts.slice(0, 6).forEach(function (p) { out.push('  • ' + one(p, 40)); });
+        else if (dmgParts.length) out.push('  · 파손 부품: ' + dmgParts.slice(0, 6).map(function (p) { return one(p, 20); }).join(', '));
+        if (res.cost_range) out.push('  • 총 예상 수리비: ' + one(res.cost_range, 40));
+        out.push('  ※ ' + (res.repair_note ? one(res.repair_note, 90) : '정비소 실사 기준 추정(차종·국산/수입·신품/중고·공임에 따라 변동)'));
+      }
       if (res.summary) out.push('• 현장 요약: ' + one(res.summary, 300));
     } else {
       out.push('사진 판독 결과');
@@ -1154,6 +1464,10 @@
       /* v806 — 번호판 찍기([📷 번호판 찍기]) 등 외부 결과 훅 */
       try { if (window.__talkCamOnResult) window.__talkCamOnResult(res); } catch (eOr) {}
       var reply = res ? formatVision(res) : '';
+      if (reply) {
+        var _memo = loadPhotoMemo();
+        if (_memo) reply += '\n📝 기타 사항: ' + _memo;
+      }
       if (!reply) { try { if (t.failPhotoAr) t.failPhotoAr(); } catch (ePaF0) {} finishAi(t, REPLY_FAIL, false); try { removePhotoHud(row); } catch (eRh0) {} return; }
       finishAi(t, reply, true);
       try { if (typeof t.updatePhotoAr === 'function') t.updatePhotoAr(res); else if (window.__talk && window.__talk.updatePhotoAr) window.__talk.updatePhotoAr(res); } catch (ePa1) {}   /* v814b — AR 자막에 순수 분석 글 표시 */
@@ -1260,7 +1574,10 @@
       /* 그냥 “플래시” 한마디는 3단계 순환 */
       cycleFlashMode(); return true;
     }
+    if (/^(초기화|비워|비워줘|모두삭제|다지워|취소)$/.test(t)) { clearShots(); return true; }
+    if (/^(저장|저장분석|저장해줘|저장하고분석|분석시작)$/.test(t)) { saveAnalyze(); return true; }
     if (/(분석|판독|확인해|봐줘|읽어)/.test(t) && /(해봐|해줘|해|봐|시작|다시)?$/.test(t)) {
+      if (S.shots.length) { saveAnalyze(); return true; }
       if (S.shotData) { analyzeShot(S.shotData); return true; }
     }
     if (/(사진|촬영|찰칵|스냅)/.test(t) && /(찍|촬영|찰칵|스냅|해줘|해)/.test(t) && !/(분석|판독|뭐|무엇|어때)/.test(t)) {
@@ -1381,18 +1698,28 @@
     }
     /* v806 (steering) — 전체 카메라 상태에서도 “카메라 좀 꺼줘”·“사진기 꺼”·“카메라 종료” → 즉시 닫기 */
     if (isCamCloseCmd(s, false)) { camCloseNow('full'); replySimple('네, 카메라를 닫았어요.'); return true; }
+    /* v815j ① — 전체 카메라 채팅 입력으로도 저장·분석 / 초기화 */
+    var t2 = s.replace(/\s+/g, '');
+    if (/^(초기화|비워|비워줘|모두삭제|다지워)$/.test(t2)) { clearShots(); return true; }
+    if (/(저장.*분석|분석해|분석해줘|판독해|판독해줘|저장해줘)$/.test(t2)) { if (S.shots.length) { saveAnalyze(); return true; } }
     return false;
   }
 
   /* ── 이벤트 ───────────────────────────────────────────────────────────── */
   if (backBtn) backBtn.addEventListener('click', function (e) { e.preventDefault(); close(); });
   if (shutterBtn) shutterBtn.addEventListener('click', function (e) { e.preventDefault(); shoot(); });
+  if (saveBtn) saveBtn.addEventListener('click', function (e) { e.preventDefault(); saveAnalyze(); });
+  if (resetBtn) resetBtn.addEventListener('click', function (e) { e.preventDefault(); clearShots(); });
+  if (stripEl) stripEl.addEventListener('click', function (e) {
+    var xb = e.target && e.target.closest ? e.target.closest('[data-shot-x]') : null;
+    if (xb) { e.preventDefault(); removeShot(xb.getAttribute('data-shot-x')); }
+  });
   if (flashBtn) flashBtn.addEventListener('click', function (e) { e.preventDefault(); cycleFlashMode(); });
   if (pipBtn) pipBtn.addEventListener('click', function (e) {
     e.preventDefault();
     if (S.mode === 'full') toPip(); else toFull(false);
   });
-  if (pipFull) pipFull.addEventListener('click', function (e) { e.preventDefault(); toFull(!!S.shotData); });
+  if (pipFull) pipFull.addEventListener('click', function (e) { e.preventDefault(); toFull(false); });
   if (pipClose) pipClose.addEventListener('click', function (e) { e.preventDefault(); close(); });
   if (voiceBtn) voiceBtn.addEventListener('click', function (e) {
     e.preventDefault();
@@ -1457,6 +1784,15 @@
     camLabelSave: camLabelSave, camLabelShare: camLabelShare, camLabelRender: camLabelRender,
     camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; },
     /* v807d — 카메라 위 한 줄 안내 */
-    setGuide: setGuide, getGuide: function () { return S.guide; }
+    setGuide: setGuide, getGuide: function () { return S.guide; },
+    /* v815j ① — 연속 촬영 1~25장 버퍼 · × 삭제 · 초기화 · [저장 · 분석] */
+    saveAnalyze: saveAnalyze, removeShot: removeShot, clearShots: clearShots, doShoot: doShoot,
+    getShots: function () { return S.shots.slice(); },
+    getShotCount: function () { return S.shots.length; },
+    getBundleInfo: function () { return S.lastBundle; },
+    setPurpose: setPurpose,
+    /* v815j ② — 신선한 GPS 상태 */
+    locate: locate, geoInfo: function () { return { geo: S.geo, at: S.geoAt, acc: S.geoAcc, fresh: geoFresh(), status: S.geoStatus, name: S.locName || '' }; },
+    getPhotoMemo: loadPhotoMemo, setPhotoMemo: savePhotoMemo
   };
 })();
