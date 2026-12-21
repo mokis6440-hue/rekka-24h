@@ -5745,11 +5745,27 @@
         finishWithReply('AI 연결이 잠시 쉬는 중이에요. 무료 간편 모드로 바꿨어요 — CCTV·지도·요금표·전화 1599-4984·서류·날씨는 말로 그대로 돼요.', { intent: 'zero', command: 'zero-mode' }, null);
         return;
       }
+      /* v815z — #c587: 직전 견적 맥락의 후속 «금액 산출표로·금액 정리·합계» 질문은 AI 답·명령을 쓰지 않고 규칙 엔진(합산 1회 곱셈)으로 바로 보정.
+         실서버 AI 가 intent:'help'·command:'표준 요금표 열어줘' 로 엉뚱하게 보내거나 할증을 복리로 곱해도 화면 전환·오답 없이 481,600원으로 답한다 */
+      var qfu815z = null;
+      if (state.lastQuoteCtx && (Date.now() - (state.lastQuoteCtxAt || 0)) < 30 * 60 * 1000) {
+        try { qfu815z = matchQuoteFollowupCmd(text); } catch (eQfu0) { qfu815z = null; }
+      }
+      if (qfu815z) {
+        var postTxt2 = quoteEstimateReply(qfu815z, null);
+        try {
+          window.__talkQuoteLast = { q: qfu815z, rt: null, reply: postTxt2, via: 'ai-quote-fix', time: qfu815z._time || null, calc: qfu815z._calc || null };
+          window.__talkQuoteFix = { at: Date.now(), from: String((ai && ai.reply) || '').slice(0, 200), to: postTxt2, aiIntent: (ai && ai.intent) || '', aiCommand: (ai && ai.command) || '' };
+        } catch (eQl2) {}
+        ai = Object.assign({}, ai || {}, { reply: postTxt2, intent: 'quote', command: qfu815z, followups: [] });
+      }
       var aiActRes = null;
-      if (ai && ai.intent && ai.intent !== 'chat' && ai.intent !== 'unknown') {
-        aiActRes = applyIntent({ intent: ai.intent, tool: ai.intent, command: ai.command }, text);
-      } else if (ai && ai.command) {
-        aiActRes = applyIntent({ intent: 'chat', tool: 'none', command: ai.command }, text);
+      if (!qfu815z) {
+        if (ai && ai.intent && ai.intent !== 'chat' && ai.intent !== 'unknown') {
+          aiActRes = applyIntent({ intent: ai.intent, tool: ai.intent, command: ai.command }, text);
+        } else if (ai && ai.command) {
+          aiActRes = applyIntent({ intent: 'chat', tool: 'none', command: ai.command }, text);
+        }
       }
       /* v807i — 워커 action 문자열(“매송에서 목감 사거리까지 경로”) 로 지도가 열리면 실제 경로 결과로 답한다 */
       if (aiActRes && (aiActRes.kind === 'route' || aiActRes.kind === 'cctvmap' || aiActRes.kind === 'camera')) {
@@ -5778,15 +5794,6 @@
           var postTxt = quoteEstimateReply(qePost, rtPost);
           try { window.__talkQuoteLast = { q: qePost, rt: rtPost && rtPost.ok ? { km: rtPost.km, min: rtPost.min } : null, reply: postTxt, via: 'ai-quote', slots: qePost.slots || null, time: qePost._time || null, calc: qePost._calc || null }; } catch (eQl) {}
           ai = { reply: postTxt, intent: 'quote', command: qePost, followups: [] };
-        }
-      }
-      /* v815z — #c587: 직전 견적 맥락에서 «금액 산출표로»·«금액 정리»·«합계» 후속 질문 → AI 가 할증을 복리로 곱한 답(508,600원) 대신 규칙 엔진(합산 1회 곱셈 · 481,600원)으로 보정 */
-      if (ai && ai.reply && state.lastQuoteCtx && (Date.now() - (state.lastQuoteCtxAt || 0)) < 30 * 60 * 1000) {
-        var qfu2 = null; try { qfu2 = matchQuoteFollowupCmd(text); } catch (eQfu0) { qfu2 = null; }
-        if (qfu2 && (!ai.intent || ai.intent === 'chat' || ai.intent === 'quote' || ai.intent === 'unknown' || ai.intent === 'smalltalk')) {
-          var postTxt2 = quoteEstimateReply(qfu2, null);
-          try { window.__talkQuoteLast = { q: qfu2, rt: null, reply: postTxt2, via: 'ai-quote-fix', time: qfu2._time || null, calc: qfu2._calc || null }; window.__talkQuoteFix = { at: Date.now(), from: String(ai.reply || '').slice(0, 200), to: postTxt2 }; } catch (eQl2) {}
-          ai = Object.assign({}, ai, { reply: postTxt2, intent: 'quote', command: qfu2 });
         }
       }
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
