@@ -68,7 +68,8 @@
     if (!map) return null;
     if (!map.getAttribute('data-roadfilter')) map.setAttribute('data-roadfilter', 'all');
     var box = $('cctv-roadtabs');
-    if (box && box.parentNode === map) return box;
+    /* v815h — [이 지역 CCTV 더 보기] 묶음 트레이(rk815hRoadSlot)로 옮겨 둔 도로 필터는 그대로 재사용(다시 만들지 않는다) */
+    if (box && (box.parentNode === map || (box.closest && box.closest('#rk815hRoadSlot')))) return box;
     if (box && box.parentNode) { try { box.parentNode.removeChild(box); } catch (e0) {} }
     box = document.createElement('div');
     box.className = 'cctv-roadtabs'; box.id = 'cctv-roadtabs';

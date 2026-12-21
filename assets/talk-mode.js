@@ -7460,7 +7460,8 @@
      · 순서: 메인·AI·카메라 → 출동·현장·서류(표준 요금표·계산기 ↔ 구난동의서 나란히) → 방송·노래 → 정보·생활·안내
      · 카드의 act 는 기존 runAction/GLASS 항목 그대로, 🔒 관리자 절대 제외 */
   var PF_ITEMS = [
-    { key:'ai',      label:'레키 AI 60초', sub:'사계절 영상 · 소리 ON', tag:'레키 60초 v2', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
+    /* v815h — 3/20 카드 → 긴급공지사항 TV (TV 본 화면은 60초 레키 AI 영상 그대로 · 무음↔소리 토글 유지) */
+    { key:'ai',      label:'긴급공지사항 TV', sub:'긴급공지 · 업데이트 · 특보 · 이용안내', tag:'🚨 긴급공지 · 특보', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
     { key:'cctv',    label:'전국고속도로 국도 CCTV', sub:'내주변 위치기반 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
     { key:'route',   label:'경로·지도',    sub:'IC 경로 · 내 위치', tag:'경로 안내', ico:'i-route',   grad:'linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)', act:'view:route' },
@@ -11804,6 +11805,7 @@
     state.nationwide = false;
     openView('reel', { raw: '' });
     ensureViewExpanded('reel');
+    try { tvLoadData(); tvApply(); } catch (eTv0) {}   /* v815h — 긴급공지사항 TV: 공지·업데이트 데이터와 4탭 채움 */
     if (reelVideo) {
       try { reelVideo.currentTime = 0; } catch (eRv0) {}
       try { reelVideo.muted = !!state.muted; reelVideo.volume = state.muted ? 0 : Math.max(0, Math.min(1, state.vol)); } catch (eRv1) {}
@@ -11843,6 +11845,204 @@
       try { reelVideo.addEventListener(ev, function () { try { syncReelAspect(); } catch (e0) {} if (ev === 'loadeddata' || ev === 'canplay') { try { sampleReelColors(); } catch (e1) {} } }); } catch (e2) {}
     });
   }
+  /* ══════════════════════════════════════════════════════════════════════════
+     v815h — 긴급공지사항 TV (홈 3/20 카드 → 이 화면 · 배포 보류 미리보기)
+       · 상단 노출 박스: 긴급공지 있으면 빨간 뱃지 + 1~2줄 핵심 요약(톡 → 전체 내용)
+                          없으면 «긴급공지 없음» 차분한 유리 톤
+       · 본 화면: 기존 60초 레키 AI 영상 그대로 (무음↔소리 토글 유지)
+       · 하단 4탭: ①🚨 긴급공지 ②🆕 업데이트 ③🌧️ 기상·특보 ④💡 이용안내
+       · 데이터: assets/rk-tv-notice-v815h.json (fetch) → localStorage 'rk-tv-notice-v1' 우선 → 내장 기본값
+     ══════════════════════════════════════════════════════════════════════════ */
+  var RK_TV_DEFAULT = {
+    version: 'v815h', updated: '2026-12-21', urgent: [], weather: [],
+    updates: [
+      { id: 'u-v815h', ver: 'v815h', date: '2026-12-21', title: '긴급공지사항 TV · 4+1 CCTV 지도 확대 · 구난동의서 서명칸 강조',
+        items: ['홈 3/20 카드가 «긴급공지사항 TV»가 됐어요 — 위 긴급공지 박스 + 아래 4탭(긴급공지 · 업데이트 · 기상·특보 · 이용안내)',
+                '4+1 CCTV 하단 지도를 더 크게 · 경로 줄과 [경로 검색]을 1줄로 합치고 [전국 관제 실행] 바로가기를 넣었어요',
+                '키보드가 올라올 때 미니 «도로 CCTV LIVE» 상자에 실제 CCTV 썸네일과 레이더 스캔을 보여 줘요',
+                '구난동의서 차주 서명칸을 빨간 테두리로 눈에 띄게 · 현장 동의 녹음 4버튼을 구분색으로 정리했어요'] },
+      { id: 'u-v815g', ver: 'v815g', date: '2026-12-21', title: '스위처 바 빨간 펄스 · 차종 마스터 · 지명 보정 · «표로줘»',
+        items: ['열려 있는 창 탭을 긴 막대 바로 묶고, 실행 중인 창은 빨간 테두리 펄스와 빨간 점으로 표시해요',
+                '«구미에서 통영까지 마이티 탱크로리 견인요금»처럼 차종 이름만으로 톤수·구간을 자동으로 맞춰요',
+                '장성남면사무소처럼 붙여 쓴 지명을 살리고, 광주시청은 가까운 쪽을 골라요(양양 → 양양군청)',
+                '견적 직후 «표로줘»라고 하면 방금 견적 표와 표준 요금표를 바로 채워 드려요'] },
+      { id: 'u-v815f', ver: 'v815f', date: '2026-12-21', title: '뒤로가기 역순 · 4+1 경로 바 · 멀티 «보험사·휴게소»',
+        items: ['전 메뉴 뒤로가기를 한 곳의 역순 스택(LIFO)으로 통일했어요 — 뒤로가기 1번 = 한 겹만 닫혀요',
+                '4+1 CCTV에 경로 노선·반경 15km 카메라 지도·[노선만] 토글·[경로 검색] 바를 넣었어요',
+                '멀티 모니터 «보험사·휴게소» 칸에서 긴급출동 번호와 가까운 휴게소를 바로 봐요'] }
+    ],
+    guide: [
+      { id: 'g-reel', title: '레키 AI 60초 영상', body: '카드를 톡 하면 소리 켜고 전체 버전으로 재생돼요. 끝나거나 [닫기]를 누르면 무음 루프 카드로 돌아와요.' },
+      { id: 'g-urgent', title: '긴급공지 · 기상·특보는 여기서', body: '사고·통제·점검은 [🚨 긴급공지], 결빙·폭설·안개는 [🌧️ 기상·특보] 탭에 표시돼요. 공지가 없으면 «긴급공지 없음»으로 차분히 비워 둬요.' },
+      { id: 'g-update', title: '신규 기능은 [🆕 업데이트] 탭에', body: '버전이 바뀔 때마다 실제로 바뀐 내용만 버전별로 정리해요.' },
+      { id: 'g-cctv', title: '4+1 CCTV 빠른 사용', body: '지도 아래 [이 지역 CCTV 더 보기]를 누르면 도로 필터·지도 종류·탐색 반경을 한곳에서 골라요. [전국 관제 실행]은 뒤로가기 1번으로 4+1에 돌아와요.' }
+    ]
+  };
+  var TV_STORE_KEY = 'rk-tv-notice-v1';
+  var tvState = { data: null, tab: 'urgent', source: 'default', loaded: 0 };
+  function tvEl(id) { try { return document.getElementById(id); } catch (e0) { return null; } }
+  function tvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function tvArr(v) { return Object.prototype.toString.call(v) === '[object Array]' ? v : []; }
+  function tvNorm(d) {
+    d = (d && typeof d === 'object') ? d : {};
+    return {
+      version: String(d.version || ''), updated: String(d.updated || ''),
+      urgent: tvArr(d.urgent).filter(function (x) { return x && (x.title || x.body); }),
+      weather: tvArr(d.weather).filter(function (x) { return x && (x.title || x.body); }),
+      updates: tvArr(d.updates).filter(function (x) { return x && (x.title || (x.items && x.items.length)); }),
+      guide: tvArr(d.guide).filter(function (x) { return x && (x.title || x.body); })
+    };
+  }
+  function tvData() { if (!tvState.data) tvState.data = tvNorm(RK_TV_DEFAULT); return tvState.data; }
+  function tvLoadData(force) {
+    if (tvState.loaded && !force) return;
+    tvState.loaded = 1;
+    /* ① 스토리지(JSON) 우선 — 관리자/사용자가 공지를 직접 넣을 수 있는 자리 */
+    try {
+      var raw = localStorage.getItem(TV_STORE_KEY);
+      if (raw) {
+        var lo = JSON.parse(raw);
+        if (lo && typeof lo === 'object') { tvState.data = tvNorm(lo); tvState.source = 'storage'; try { tvApply(); } catch (e0b) {} }
+      }
+    } catch (e0) {}
+    /* ② 정적 JSON — 실제 공지·업데이트 이력 */
+    try {
+      fetch('assets/rk-tv-notice-v815h.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || typeof j !== 'object') return;
+          if (tvState.source === 'storage' || tvState.source === 'injected') return;
+          tvState.data = tvNorm(j); tvState.source = 'json';
+          try { window.__talkTvData = tvState.data; } catch (e1) {}
+          try { tvApply(); syncReelAspect(); } catch (e2) {}
+        }).catch(function () {});
+    } catch (e3) {}
+  }
+  function tvSummaryText(arr) {
+    if (!arr || !arr.length) return '';
+    var s = String(arr[0].title || arr[0].body || '').replace(/\s+/g, ' ').trim();
+    if (arr.length > 1) s += ' 외 ' + (arr.length - 1) + '건';
+    return s;
+  }
+  function tvApply() {
+    tvBindOnce();
+    var d = tvData();
+    var box = tvEl('tvNotice'), bd = tvEl('tvNoticeBadge'), tx = tvEl('tvNoticeTxt'), go = box ? box.querySelector('.tv-notice-go') : null;
+    var urgent = d.urgent || [];
+    if (box) {
+      box.classList.toggle('has-urgent', urgent.length > 0);
+      box.classList.toggle('is-empty', urgent.length === 0);
+      box.setAttribute('aria-label', urgent.length ? ('긴급공지 ' + urgent.length + '건 — 톡 하면 전체 내용') : '긴급공지 — 지금은 긴급공지 없음');
+      box.setAttribute('aria-disabled', urgent.length ? 'false' : 'true');
+    }
+    if (bd) bd.textContent = urgent.length ? ('🚨 긴급공지 ' + urgent.length) : '긴급공지';
+    if (tx) tx.textContent = urgent.length ? tvSummaryText(urgent) : '긴급공지 없음';
+    if (go) go.hidden = !urgent.length;
+    var tabs = tvEl('tvTabs');
+    if (tabs) {
+      var bs = tabs.querySelectorAll('.tv-tab');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-tvt') === tvState.tab;
+        bs[i].classList.toggle('on', on);
+        bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    tvRenderPanel();
+    try { window.__talkTv = { version: d.version, source: tvState.source, tab: tvState.tab, urgent: d.urgent.length, weather: d.weather.length, updates: d.updates.length, guide: d.guide.length, notice: tx ? tx.textContent : '', empty: urgent.length === 0 }; } catch (e0) {}
+  }
+  function tvRenderPanel() {
+    var panel = tvEl('tvPanel'); if (!panel) return;
+    var d = tvData(), k = tvState.tab, h = '';
+    if (k === 'urgent' || k === 'weather') {
+      var arr = k === 'urgent' ? d.urgent : d.weather;
+      var emptyT = k === 'urgent' ? '긴급공지 없음' : '기상·특보 없음';
+      var emptyS = k === 'urgent' ? '지금은 긴급공지가 없어요 · 사고·통제·점검이 생기면 여기에 바로 표시돼요.'
+                                  : '지금은 기상·특보가 없어요 · 결빙·폭설·안개 특보가 발표되면 여기에 표시돼요.';
+      if (!arr.length) h = '<div class="tv-empty"><b>' + emptyT + '</b><span>' + emptyS + '</span></div>';
+      else h = arr.map(function (it, i) {
+        return '<button type="button" class="tv-item is-urgent" data-tvfull="' + i + '"><b>' + tvEsc(it.title || '') + '</b>' + (it.time ? '<i>' + tvEsc(it.time) + '</i>' : '') + '<span>' + tvEsc(it.body || '') + '</span></button>';
+      }).join('');
+    } else if (k === 'updates') {
+      if (!d.updates.length) h = '<div class="tv-empty"><b>업데이트 없음</b><span>새 버전이 나오면 여기에 정리돼요.</span></div>';
+      else h = d.updates.map(function (u) {
+        var it = tvArr(u.items).slice(0, 3).map(function (s) { return tvEsc(s); }).join(' · ');
+        return '<div class="tv-item"><b>' + tvEsc(u.ver || '') + ' <em>' + tvEsc(u.date || '') + '</em></b><strong>' + tvEsc(u.title || '') + '</strong>' + (it ? '<span>' + it + '</span>' : '') + '</div>';
+      }).join('');
+    } else {
+      if (!d.guide.length) h = '<div class="tv-empty"><b>이용안내 없음</b><span>새 안내가 생기면 여기에 표시돼요.</span></div>';
+      else h = d.guide.map(function (g) { return '<div class="tv-item"><b>' + tvEsc(g.title || '') + '</b><span>' + tvEsc(g.body || '') + '</span></div>'; }).join('');
+    }
+    panel.innerHTML = h;
+    try { panel.setAttribute('data-tvt', k); } catch (e0) {}
+  }
+  function tvSetTab(k) {
+    if (!k) return;
+    tvState.tab = k;
+    tvApply();
+    try { window.__talkTvSet = { tab: k, at: Date.now() }; } catch (e0) {}
+  }
+  function tvOpenFull(idx) {
+    var d = tvData(); if (!d.urgent.length) return false;
+    var el = tvEl('tvFull'); if (!el) return false;
+    var body = tvEl('tvFullBody'), ttl = tvEl('tvFullTitle');
+    if (ttl) ttl.textContent = '🚨 긴급공지 ' + d.urgent.length + '건';
+    if (body) body.innerHTML = d.urgent.map(function (it) {
+      return '<article class="tv-full-it"><b>' + tvEsc(it.title || '') + '</b>' + ((it.time || it.date) ? '<i>' + tvEsc(it.time || it.date) + '</i>' : '') + '<p>' + tvEsc(it.body || '').replace(/\n/g, '<br>') + '</p></article>';
+    }).join('');
+    el.hidden = false;
+    try { rkStackPush('tvnf', function () { tvCloseFull(true); }); } catch (e1) {}
+    try { window.__talkTvFull = { open: true, n: d.urgent.length }; } catch (e2) {}
+    return true;
+  }
+  function tvCloseFull(silent) {
+    var el = tvEl('tvFull'); if (!el || el.hidden) return false;
+    el.hidden = true;
+    try { if (!silent) rkStackRemove('tvnf'); } catch (e0) {}
+    try { window.__talkTvFull = { open: false, n: 0 }; } catch (e1) {}
+    return true;
+  }
+  function tvBindOnce() {
+    var tabs = tvEl('tvTabs'), box = tvEl('tvNotice'), full = tvEl('tvFull'), fx = tvEl('tvFullX'), panel = tvEl('tvPanel');
+    if (tabs && !tabs.__tvBound) {
+      tabs.__tvBound = 1;
+      tabs.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('.tv-tab') : null;
+        if (!b) return;
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        tvSetTab(b.getAttribute('data-tvt'));
+      });
+    }
+    if (box && !box.__tvBound) {
+      box.__tvBound = 1;
+      box.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        var d = tvData();
+        if (d.urgent.length) tvOpenFull(0);
+        else { tvSetTab('urgent'); try { if (window.setToast) window.setToast('지금은 긴급공지가 없어요.'); } catch (e1) {} }
+      });
+    }
+    if (panel && !panel.__tvBound) {
+      panel.__tvBound = 1;
+      panel.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-tvfull]') : null;
+        if (b) tvOpenFull(Number(b.getAttribute('data-tvfull')) || 0);
+      });
+    }
+    if (full && !full.__tvBound) {
+      full.__tvBound = 1;
+      full.addEventListener('click', function (e) { if (e.target === full) { try { e.preventDefault(); } catch (e0) {} tvCloseFull(false); } });
+    }
+    if (fx && !fx.__tvBound) {
+      fx.__tvBound = 1;
+      fx.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} tvCloseFull(false); });
+    }
+  }
+  function tvSetData(d) {   /* 시험·관리자용: 공지 데이터를 바로 넣어 표시 확인 */
+    tvState.data = tvNorm(d || {}); tvState.source = 'injected';
+    try { tvApply(); syncReelAspect(); } catch (e0) {}
+    return true;
+  }
+
   /* v807c — 공용 홍보 영상 자동 비율 맞춤(향후 모든 광고주 홍보 영상 공통):
      · 가로 16:9 → 기본틀 높이 = 앱바+헤드+영상(화면폭×9/16)+메뉴띠 (위아래 검은 띠 0 · 양옆 잘림 0 · 채팅 넓게)
      · 정사각 1:1 · 세로 9:16 → 상단 틀 최대 높이(58%) 안에서 contain 중앙 + 양옆은 영상 색감 은은한 그라데이션(실시간 블러 금지) */
@@ -11871,10 +12071,23 @@
         marqH = Math.round(menuMarquee.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0));
       }
     }
-    var fitH = topChrome + headH + vidH + marqH;
+    /* v815h — 긴급공지사항 TV: 상단 공지 박스 + 하단 4탭·패널 높이까지 포함해 16:9 영상 자리를 잡는다 */
+    var tvN = tvEl('tvNotice'), tvT = tvEl('tvTabs'), tvP = tvEl('tvPanel');
+    var tvNH = tvN ? (tvN.offsetHeight || 40) : 0;
+    var tvTH = tvT ? (tvT.offsetHeight || 32) : 0;
+    var tvPH = tvP ? (tvP.offsetHeight || 76) : 0;
+    var tvChrome = (tvN ? (tvNH + 35) : 0) + (tvT ? (tvTH + 4) : 0) + (tvP ? (tvPH + 10) : 0);
+    /* tvChrome 의 31px(공지 박스 상단 여백)이 이미 헤드(27)+4 를 덮는다 — 헤드는 공지 박스가 없을 때만 더한다 */
+    var headPad = tvN ? 0 : headH;
+    var needH = topChrome + headPad + tvChrome + vidH + marqH;
+    var rootH = root.clientHeight || window.innerHeight || 800;
+    var cfloor = parseFloat(getComputedStyle(root).getPropertyValue('--chat-floor')) || 134;
+    var appMax = Math.max(240, rootH - 28 - cfloor);
+    var fitH = Math.min(needH, appMax);
+    var vidFit = Math.max(110, fitH - topChrome - headPad - tvChrome - marqH);
     root.style.setProperty('--reel-fit-h', fitH + 'px');
-    root.style.setProperty('--reel-vh', vidH + 'px');
-    try { window.__talkReelFit = { ratio: ratio, appW: appW, vidH: vidH, appbarH: appbarH, topChrome: topChrome, headH: headH, marqH: marqH, fitH: fitH, vw: vw, vh: vh }; } catch (eRlF) {}
+    root.style.setProperty('--reel-vh', vidFit + 'px');
+    try { window.__talkReelFit = { ratio: ratio, appW: appW, vidH: vidH, vidFit: vidFit, appbarH: appbarH, topChrome: topChrome, headH: headH, marqH: marqH, tvChrome: tvChrome, tvNH: tvNH, tvTH: tvTH, tvPH: tvPH, needH: needH, appMax: appMax, fitH: fitH, vw: vw, vh: vh }; } catch (eRlF) {}
     return window.__talkReelFit;
   }
   function sampleReelColors() {
@@ -13304,7 +13517,9 @@
     h += '<section class="ds-csec"><h4>구난 업체 정보</h4><p><span class="ds-eg" id="dsConsentBiz">' + esc(DS_BIZ_EG_LINE) + '<br>' + esc(DS_BIZ_EG_ADDR) + '</span></p></section>';
     h += '<section class="ds-csec"><h4>구난 요금 및 세부 내역 <span class="ds-csync">요금표와 실시간 자동 동기화</span></h4>'
       + '<div class="ds-cfeerow"><span>총 금액</span><input id="cs-total" class="ds-ctotal" type="text" readonly tabindex="-1" aria-label="구난 요금 총액"></div>'
-      + '<textarea id="cs-fee" class="ds-cfee" rows="3" readonly tabindex="-1" aria-label="구난 요금 세부 내역"></textarea></section>';
+      /* v815h ⑦ — 금액 미선택 상태의 안내문은 readonly textarea 대신 div 안내문으로: 탭해도 입력 커서(|) 깜빡임 0 · 금액 선택 시 실제 textarea 표시 */
+      + '<div id="cs-fee-guide" class="ds-cfee-guide">요금표에서 금액 칸을 톡 눌러 선택하면 여기에 자동으로 들어와요.</div>'
+      + '<textarea id="cs-fee" class="ds-cfee" rows="3" readonly tabindex="-1" aria-label="구난 요금 세부 내역" hidden></textarea></section>';
     h += '<section class="ds-csec"><h4>동의 문구</h4><p class="ds-cagree">' + esc(QD_CONSENT_TEXT) + '</p><p class="ds-cnote">' + esc(QD_CONSENT_NOTE) + '</p></section>';
     /* v807f — 서명란을 톡 하면 큰 가로 서명 패드 모달 · 서명 지우기는 연분홍 바탕 + 부드러운 빨간 테두리(서명 없으면 연하게 비활성) */
     h += '<section class="ds-csec"><h4>차주(운전자) 서명 <span class="ds-csig-tip">탭하면 큰 서명 패드</span></h4><button type="button" class="ds-signwrap" id="cnSignWrap" aria-label="차주 서명란 — 탭하면 큰 가로 서명 패드가 열려요"><canvas id="cnSign" class="ds-sign" aria-hidden="true"></canvas><span class="ds-sigph" id="cnSignPh">탭해서 큰 서명 패드로 서명해 주세요</span></button><button type="button" class="ds-signclear is-off" id="cnSignClear" disabled aria-label="서명 지우기">서명 지우기</button></section>';
@@ -13601,6 +13816,12 @@
       var txt = lines.join('\n');
       if (fee.value !== txt) fee.value = txt;
       try { fee.rows = Math.max(2, Math.min(9, lines.length)); } catch (e0) {}
+      /* v815h ⑦ — 금액 미선택(안내문만) 상태에서는 div 안내문만 보이고 textarea·커서는 숨김 */
+      var hasFeeNow = !!(c.total > 0);
+      var feeGuide = document.getElementById('cs-fee-guide');
+      if (feeGuide) feeGuide.hidden = hasFeeNow;
+      fee.hidden = !hasFeeNow;
+      fee.classList.toggle('is-guide', !hasFeeNow);
     }
   }
   function dsRenderInvoice(c, att) {
@@ -17888,11 +18109,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815g', 'assets/rk-cctv-v812.css?v=815g', 'assets/rk-cctv-v813.css?v=815g', 'assets/rk-cctv-v815f.css?v=815g'],
-      js: ['assets/boot/m73327.js?v=815g', 'assets/boot/m85025.js?v=815g', 'assets/boot/m85914.js?v=815g', 'assets/boot/m85303.js?v=815g',
-        'assets/rk-cctv-v783.js?v=815g', 'assets/rk-cctv-more-v789.js?v=815g', 'assets/rk-cctv-fix-v787.js?v=815g', 'assets/rk-room-v773.js?v=815g',
-        'assets/rk-cctv-v812.js?v=815g', 'assets/rk-cctv-v813.js?v=815g', 'assets/rk-cctv-v815f.js?v=815g'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815g', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815h', 'assets/rk-cctv-v812.css?v=815h', 'assets/rk-cctv-v813.css?v=815h', 'assets/rk-cctv-v815f.css?v=815h', 'assets/rk-cctv-v815h.css?v=815h'],
+      js: ['assets/boot/m73327.js?v=815h', 'assets/boot/m85025.js?v=815h', 'assets/boot/m85914.js?v=815h', 'assets/boot/m85303.js?v=815h',
+        'assets/rk-cctv-v783.js?v=815h', 'assets/rk-cctv-more-v789.js?v=815h', 'assets/rk-cctv-fix-v787.js?v=815h', 'assets/rk-room-v773.js?v=815h',
+        'assets/rk-cctv-v812.js?v=815h', 'assets/rk-cctv-v813.js?v=815h', 'assets/rk-cctv-v815f.js?v=815h', 'assets/rk-cctv-v815h.js?v=815h'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815h', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -19772,9 +19993,23 @@
     root.classList.toggle('kb-film', film);
     if (film) syncMiniFilm();
   }
+  function snapCctvMini() {
+    /* v815h — 영상 CCTV 는 지금 화면 한 프레임을 작은 썸네일로 캡처(가능할 때만 · 실패 0) */
+    try {
+      var v = document.getElementById('cctv-video');
+      if (!v || !(v.videoWidth > 0) || v.readyState < 2) return '';
+      var c = document.createElement('canvas'); c.width = 96; c.height = 54;
+      c.getContext('2d').drawImage(v, 0, 0, 96, 54);
+      var u = c.toDataURL('image/jpeg', 0.72);
+      return (u && u.length > 40) ? u : '';
+    } catch (e0) { return ''; }
+  }
+  function cctvMiniName(n) { return String(n || '').replace(/^\[[^\]]*\]\s*/, '').replace(/_/g, ' ').trim(); }
+  var miniCctvLast = null;   /* v815h — 시트를 닫아도 직전 활성 CCTV를 기억(미니 LIVE 썸네일용) */
   function syncMiniFilm() {
     if (!miniFilm) return;
     var v = state.view, ico = '#i-play', thumb = '', title = '', sub = '', canPlay = false, paused = false, badge = '', tkind = v;
+    var cctvLive = false, cctvName = '';
     try {
       if (v === 'youtube') {
         var vid = (ytFrame && ytFrame.getAttribute('data-vid')) || '';
@@ -19790,9 +20025,39 @@
         ico = '#i-film'; title = '레키 60초 영상'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
         thumb = 'assets/rekki-60s-ad-poster.jpg?v=805'; badge = '60초';
       } else if (v === 'cctv') {
+        /* v815h ② — kb-open 미니 «도로 CCTV LIVE»: 텅 빈 파란 네모 대신 활성 CCTV 실제 영상/스틸 썸네일
+           · 로딩·대기 중에도 하늘빛 레이더 스캔 + 깜박이는 ● LIVE 빨간 점(data-scan=1) */
+        cctvLive = true;
         ico = '#i-cctv'; title = '도로 CCTV'; sub = '내 주변 실시간';
         var vs = $$('video', cctvGrid); canPlay = vs.length > 0; paused = vs.length ? vs.some(function (x) { return x.paused; }) : false;
         badge = 'LIVE';
+        var actIt = null;
+        try { actIt = (window.rkCctv && window.rkCctv.sel) || null; } catch (eC0) {}
+        try {
+          if (!actIt) {
+            var rsC = (typeof window.rkRoomState === 'function') ? window.rkRoomState() : null;
+            if (rsC && rsC.cells && rsC.cells.length) {
+              var cnm0 = rsC.cells[0]; var allC = (window.rkCctv && window.rkCctv.items) || [];
+              for (var ci = 0; ci < allC.length; ci++) { if (allC[ci] && allC[ci].name === cnm0) { actIt = allC[ci]; break; } }
+            }
+          }
+        } catch (eC1) {}
+        if (!actIt && window.__rkCctvLastSel) actIt = window.__rkCctvLastSel;
+        if (!actIt && miniCctvLast) actIt = miniCctvLast;   /* 시트를 닫은 뒤에도 직전 활성 CCTV 기억을 사용 */
+        try {
+          if (actIt) {
+            miniCctvLast = actIt;
+            cctvName = cctvMiniName(actIt.name || '');
+            if (actIt.kind === 'img' && actIt.stream) thumb = actIt.stream;
+            else {
+              var siC = document.getElementById('cctv-still');
+              /* 시트를 닫은 뒤 숨은 시트 안의 낡은 스틸은 쓰지 않는다(offsetParent null) */
+              if (siC && siC.offsetParent !== null && siC.style.display !== 'none' && siC.getAttribute('src') && siC.complete && siC.naturalWidth > 0) thumb = siC.getAttribute('src');
+              else thumb = snapCctvMini();
+            }
+            if (cctvName) sub = cctvName + ' · 실시간';
+          }
+        } catch (eC2) {}
       } else if (v === 'route') {
         ico = '#i-route'; title = state.nationwide ? '전국 관제 지도' : '경로 지도'; badge = '지도';
       } else if (v === 'naver') {
@@ -19816,8 +20081,25 @@
       if (filmTitle) filmTitle.textContent = title;
       if (filmState) filmState.textContent = sub;
       if (filmIcoUse) filmIcoUse.setAttribute('href', ico);
-      if (filmThumb) { try { filmThumb.setAttribute('data-kind', tkind || ''); filmThumb.setAttribute('data-ico', ico.replace('#i-', '')); } catch (eTk) {} }
-      if (filmBadge) filmBadge.textContent = badge;
+      if (filmThumb) {
+        try {
+          filmThumb.setAttribute('data-kind', tkind || ''); filmThumb.setAttribute('data-ico', ico.replace('#i-', ''));
+          filmThumb.classList.toggle('is-cctv', cctvLive);
+          filmThumb.setAttribute('data-scan', (cctvLive && !thumb) ? '1' : '0');
+        } catch (eTk) {}
+      }
+      if (filmBadge) {
+        if (cctvLive) {
+          if (filmBadge.getAttribute('data-live') !== '1' || !filmBadge.querySelector('.tr-film-livedot')) {
+            filmBadge.innerHTML = '<i class="tr-film-livedot" aria-hidden="true"></i>LIVE';
+            filmBadge.setAttribute('data-live', '1');
+          }
+          filmBadge.classList.add('is-live');
+        } else {
+          filmBadge.classList.remove('is-live'); filmBadge.removeAttribute('data-live');
+          filmBadge.textContent = badge;
+        }
+      }
       if (filmGo) filmGo.textContent = '복귀 ›';
       if (filmThumbImg) {
         if (thumb) {
@@ -19830,7 +20112,7 @@
         filmPlayBtn.textContent = paused ? '▶' : '⏸';
         filmPlayBtn.setAttribute('aria-label', paused ? '재생' : '일시정지');
       }
-      try { window.__talkMiniFilm = { on: root.classList.contains('kb-film'), view: v, title: title, sub: sub, paused: paused, canPlay: canPlay, thumb: !!thumb, badge: badge, kind: tkind, restore: true }; } catch (e0) {}
+      try { window.__talkMiniFilm = { on: root.classList.contains('kb-film'), view: v, title: title, sub: sub, paused: paused, canPlay: canPlay, thumb: !!thumb, badge: badge, kind: tkind, cctv: cctvLive, scan: !!(cctvLive && !thumb), cctvName: cctvName, restore: true }; } catch (e0) {}
     } catch (e1) {}
   }
   /* v814f ② — 필름 바(미니 썸네일) 톡 → 입력칸 포커스 해제 + 키보드 집중 모드 종료 + 열린 화면 그대로 복귀 */
@@ -20912,7 +21194,7 @@
     recState: recState,
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
     setContinuous: setContinuous, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
-    applySize: applySize,
+    applySize: applySize, kbApply: applyKbOpen, isKbOpen: function () { return !!kbState; },
     matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
     matchChatRestoreCmd: matchChatRestoreCmd, restoreChatBackup: restoreChatBackup, saveChatBackup: saveChatBackup, CHAT_UNDO_KEY: CHAT_UNDO_KEY,
     transcribe: transcribe, isSttHallucination: isSttHallucination,
@@ -20978,6 +21260,10 @@
     /* v805 — 60초 v2 쌍·사용 설명서 5장·타자기 안내·탭별 바로 검색·라이브 지도·다국어 토글 */
     GUIDE_CARDS: GUIDE_CARDS, openGuide: openGuide, closeGuide: closeGuide, guideIsOpen: guideIsOpen, guideActionByKey: guideActionByKey,
     matchReelCmd: matchReelCmd, openReelAd: openReelAd, closeReelAd: closeReelAd,
+    /* v815h — 긴급공지사항 TV (상단 긴급공지 박스 · 하단 4탭 · 전체 내용) */
+    tvApply: tvApply, tvSetTab: tvSetTab, tvOpenFull: tvOpenFull, tvCloseFull: tvCloseFull, tvLoadData: tvLoadData, tvSetData: tvSetData,
+    tvGet: function () { return { state: tvState.data, source: tvState.source, tab: tvState.tab }; },
+    syncReelAspect: syncReelAspect,
     VIEW_GUIDE: VIEW_GUIDE, applyViewGuide: applyViewGuide, parseRouteLoose: parseRouteLoose,
     drawBaseMap: drawBaseMap, showRouteBaseMap: showRouteBaseMap, showRouteLocBanner: showRouteLocBanner,
     matchLangCmd: matchLangCmd, setLangAuto: setLangAuto,

@@ -574,10 +574,27 @@
       var items = C.items || []; if (items.length < 2) return;
       var cur = (C.sel && C.sel.name) ? C.sel.name : '';
       if (cur) autoCctv.failed[cur] = 1;
-      var idx = -1, i;
-      for (i = 0; i < items.length; i++) {
-        var nm = items[i] && items[i].name; if (!nm || nm === cur || autoCctv.failed[nm]) continue;
-        idx = i; break;
+      var idx = -1, i, pass;
+      /* v815h ③ — 정상 스트림 우선 교체: 방에서 살아 있는 칸(healthy) → 정지영상(img) → 다음 순서 */
+      var healthyNames = {};
+      try {
+        var roomSt = (typeof window.rkRoomState === 'function') ? window.rkRoomState() : null;
+        if (roomSt && roomSt.states && roomSt.cells) {
+          for (i = 0; i < roomSt.cells.length; i++) {
+            var stt = roomSt.states[i];
+            if (roomSt.cells[i] && stt && (stt.img || stt.w > 0 || stt.ct > 0)) healthyNames[roomSt.cells[i]] = 1;
+          }
+        }
+        var hm = window.__rkRoomHealthy || {};
+        for (var hk in hm) { if (hm[hk]) healthyNames[hk] = 1; }
+      } catch (eHp) {}
+      for (pass = 0; pass < 3 && idx < 0; pass++) {
+        for (i = 0; i < items.length; i++) {
+          var itc = items[i], nm = itc && itc.name; if (!nm || nm === cur || autoCctv.failed[nm]) continue;
+          if (pass === 0 && !healthyNames[nm]) continue;
+          if (pass === 1 && !(itc.kind === 'img' || /\.(jpg|jpeg|png)(\?|$)/i.test(String(itc.stream || '')))) continue;
+          idx = i; break;
+        }
       }
       if (idx < 0) {
         autoCctv.failed = {}; if (cur) autoCctv.failed[cur] = 1;
@@ -588,7 +605,7 @@
       clearCctvFallback();
       try { if (window.rkCctvState) window.rkCctvState(''); } catch (e2) {}
       try { window.rkCctvPlay(idx); } catch (e3) {}
-      try { window.__rk814cCctvAuto = { at: Date.now(), from: cur, to: (items[idx] && items[idx].name) || '', idx: idx, attempts: autoCctv.attempts }; } catch (e4) {}
+      try { window.__rk814cCctvAuto = { at: Date.now(), from: cur, to: (items[idx] && items[idx].name) || '', idx: idx, attempts: autoCctv.attempts, healthy: Object.keys(healthyNames) }; } catch (e4) {}
     } catch (eAll) {}
   }
   try { setInterval(cctvAutoTick, 900); window.rk814cCctvAutoTick = cctvAutoTick; } catch (eAc) {}
@@ -603,6 +620,8 @@
     tileFs: function () { return window.__rkCctvTileFs || null; },
     geoFb: function () { return window.__rkCctvGeoFb || null; },
     autoSwitch: function () { return window.__rk814cCctvAuto || null; },
+    autoState: function () { return { since: autoCctv.since, lastAt: autoCctv.lastAt, attempts: autoCctv.attempts, failed: Object.keys(autoCctv.failed || {}) }; },
+    autoTick: cctvAutoTick,
     bottomNav: bottomNavState,
     navGo: function (k) { try { return window.rkCctvNavGo(k); } catch (e0) { return false; } },
     controls: function () {

@@ -594,6 +594,9 @@ function cnRecMime() {
   }
   return '';
 }
+function cnSaidWrapOpen() {   /* v815h ⑥ — 받아쓰기·저장 글자가 생기면 바깥 래퍼(#cs-rec-said hidden)도 함께 연다 */
+  try { var w = document.getElementById('cs-rec-said'); if (w && w.hidden) w.hidden = false; } catch (e0) {}
+}
 function cnRecLive(html) {
   var el = cnEl('cs-rec-live');
   if (el) el.innerHTML = html || '';
@@ -698,6 +701,7 @@ function consentRecSave() {
   }
   var saidBox = cnEl('cs-said');
   if (saidBox) saidBox.hidden = false;
+  cnSaidWrapOpen();
   /* v55(#26216) — 녹음이 끝나면 버튼이 ' 다시 녹음하기'로 바뀐다(누르면 기존 녹음을 덮어쓰고 새로 시작) */
   var rbtn = cnEl('cs-rec-btn');
   if (rbtn) {
@@ -742,6 +746,7 @@ function consentRecSpeechStart() {
       if (ta) ta.value = cnRec.said;
       var box = cnEl('cs-said');
       if (box) box.hidden = false;
+      cnSaidWrapOpen();
     };
     sr.onerror = function (ev) {
       var code = ev && ev.error ? ev.error : '';
@@ -788,6 +793,7 @@ function consentDictate() {
       if (ta) ta.value = ((base ? base + ' ' : '') + fin + itr).replace(/\s+/g, ' ').trim();
       var box = cnEl('cs-said');
       if (box) box.hidden = false;
+      cnSaidWrapOpen();
       cnRecLive('<span class="dot"></span>받아쓰는 중… 말씀해 주세요');
     };
     sr.onend = function () {

@@ -25,13 +25,14 @@
   /* ── ① [이 지역 CCTV 더 보기] 바로 아래 경로 1줄 + [경로 검색] ─────────── */
   var BAR_ID = 'rk815fRouteBar';
   function routeText(R) {
-    if (!R) return '경로 없음 — [경로 검색]을 누르면 출발→도착 노선을 지도에 그려 드려요';
+    /* v815h — 경로 줄을 [경로 검색]·[전국 관제 실행]과 1줄로 합체: 짧고 분명하게 (넘치면 paintRouteBar 가 단계적으로 더 줄임) */
+    if (!R) return '경로 없음 — 출발→도착';
     var o = (R.o && R.o.name) ? R.o.name : '출발';
     var via = (R.via && R.via.name) ? R.via.name : '';
     var d = (R.d && R.d.name) ? R.d.name : '도착';
     var km = (R.km != null && isFinite(Number(R.km))) ? (Math.round(Number(R.km) * 10) / 10) : null;
     var min = (R.min != null && isFinite(Number(R.min))) ? Math.round(Number(R.min)) : null;
-    return o + ' → ' + (via ? via + ' → ' : '') + d + (km != null ? ' · 총 ' + km.toFixed(1) + 'km' : '') + (min != null ? ' (약 ' + min + '분)' : '');
+    return o + ' → ' + (via ? via + ' → ' : '') + d + (km != null ? ' · ' + km.toFixed(1) + 'km' : '') + (min != null ? ' · ' + min + '분' : '');
   }
   function ensureRouteBar() {
     var box = $('cctv-mapbox'), more = $('cctv-more'), map = $('cctv-map');
@@ -42,7 +43,7 @@
       bar.id = BAR_ID; bar.className = 'rk815f-rb';
       bar.setAttribute('role', 'group');
       bar.setAttribute('aria-label', '경로 요약 — 출발 경유 도착 거리 · 경로 검색');
-      bar.innerHTML = '<div class="rk815f-rb-txt" id="rk815fRbTxt">경로 없음 — [경로 검색]을 누르면 노선을 그려 드려요</div>'
+      bar.innerHTML = '<div class="rk815f-rb-txt" id="rk815fRbTxt">경로 없음 — 출발→도착</div>'
         + '<div class="rk815f-rb-row">'
         +   '<button type="button" class="rk815f-rb-search" id="rk815fRbSearch" aria-label="경로 검색 — 누르면 채팅 입력창이 열립니다"><i class="rk815f-dot" aria-hidden="true"></i><span>경로 검색</span></button>'
         +   '<span class="rk815f-rb-note" id="rk815fRbNote">노선은 기본 표시 · 주변 1.8km CCTV만</span>'
@@ -70,6 +71,22 @@
       var t = routeText(R);
       if (tx.textContent !== t) tx.textContent = t;
       tx.setAttribute('title', t);
+      /* v815h — 1줄 합체로 좁아진 자리: 넘치면 소요시간·공백 순으로 단계적으로 줄여 글자 잘림 0 (전문은 title 에 유지) */
+      try {
+        if (tx.scrollWidth > tx.clientWidth + 1) {
+          var c1 = t.replace(/\s?·\s?\d+분$/, '');
+          var c2 = c1.replace(/\s*→\s*/g, '→');
+          var c3 = c2.replace(/\s·\s/g, ' ');
+          var c4 = c3.replace(/\s?·\s?/g, ' ');
+          var cands = [t, c1, c2, c3, c4];
+          for (var ci = 1; ci < cands.length; ci++) {
+            if (cands[ci] === cands[ci - 1]) continue;
+            tx.textContent = cands[ci];
+            if (tx.scrollWidth <= tx.clientWidth + 1) break;
+          }
+          if (tx.scrollWidth > tx.clientWidth + 1) tx.textContent = t;
+        }
+      } catch (eSh) {}
       tx.classList.toggle('is-on', !!R);
     }
     var bs = $('rk815fRbSearch'); if (bs) bs.classList.toggle('is-on', !!R);
@@ -168,6 +185,17 @@
         for (var k = 1; k < st.cells.length; k++) {
           var sk = st.states && st.states[k];
           if (st.cells[k] && st.cells[k] !== curName && sk && (sk.w > 0 || sk.ct > 0 || sk.img)) { var ik = idxOf(items, st.cells[k]); if (ik >= 0) { pick = ik; via = 'room' + (k + 1); break; } }
+        }
+      }
+      /* v815h ③ — 정상 스트림 우선 교체: 방에서 살아 있는 칸(healthy) → 정지영상(img) → 다음 순서 */
+      if (pick < 0) {
+        var hm = window.__rkRoomHealthy || {};
+        for (var jh = 0; jh < items.length; jh++) if (items[jh] && items[jh].name !== curName && hm[items[jh].name]) { pick = jh; via = 'healthy'; break; }
+      }
+      if (pick < 0) {
+        for (var ji = 0; ji < items.length; ji++) {
+          var iti = items[ji];
+          if (iti && iti.name !== curName && (iti.kind === 'img' || /\.(jpg|jpeg|png)(\?|$)/i.test(String(iti.stream || '')))) { pick = ji; via = 'img'; break; }
         }
       }
       if (pick < 0) for (var j = 0; j < items.length; j++) if (items[j] && items[j].name !== curName) { pick = j; via = 'next'; break; }

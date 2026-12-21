@@ -36,11 +36,18 @@
     on: 0, built: 0, cells: [], timer: 0, bootTimer: 0, sig: '', glowT: 0, drag: null,
     obs: 0, lastFit: 0, count: 0, cols: 2, pool: [], fetching: 0, queue: [], busy: 0,
     io: null, mask: 0, alerts: {}, alertSig: '', alertAt: 0, alertN: 0, liveSet: {}, inc: null,
-    override: {}, failed: {}, swaps: 0
+    override: {}, failed: {}, swaps: 0, healthy: {}, mainAt: 0, pumpT: 0
   };
   /* v813 — 4+1(모바일 4칸)에서는 4칸 모두 라이브 허용(넓은 상황실만 MAX_STREAM=3 유지)
-     v815f — ＋화면(6칸)에서도 4채널은 꽉 채워 라이브 유지(5·6번은 썸네일/미리보기) */
-  function liveCap() { return (R.cells && R.cells.length > 0 && R.cells.length <= 6) ? 4 : MAX_STREAM; }
+     v815f — ＋화면(6칸)에서도 4채널은 꽉 채워 라이브 유지(5·6번은 썸네일/미리보기)
+     v815h ③ — 실폰 «연결 중… / 지금은 어렵습니다» 병목 해소: 모바일은 방 라이브 2칸만(메인 1 + 방 2 = 동시 3)
+       · 멀티 6분할과 같은 «스틸·썸네일 먼저 → 메인·활성 순 라이브 승격» (pump 380ms 간격 + 메인 우선 700ms 게이트) */
+  function liveCap() {
+    var n = (R.cells && R.cells.length) || 0;
+    if (wide()) return MAX_STREAM;
+    if (n >= 1 && n <= 6) return 2;
+    return MAX_STREAM;
+  }
 
   function $(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function cctv() { try { return window.rkCctv || null; } catch (e) { return null; } }
@@ -450,6 +457,9 @@
   function cellPreview(c, it) {
     try {
       if (!c || !c.el) return;
+      if (c.item !== it) return;
+      var ix0 = R.cells.indexOf(c);
+      if (ix0 >= 0 && R.liveSet[ix0]) return;   /* 라이브 승격된 칸은 cellBind(img/video)가 그림 */
       var prev = c.el.querySelector('.rkc-rt-prev');
       var url = (it && it.stream) ? String(it.stream) : '';
       var isImg = !!(url && (it.kind === 'img' || (it.kind !== 'hls' && !/\.m3u8(\?|$)/i.test(url))));
@@ -458,6 +468,20 @@
         if (prev.getAttribute('src') !== url) prev.setAttribute('src', url);
       } else if (prev && prev.parentNode) { prev.parentNode.removeChild(prev); }
     } catch (e0) {}
+  }
+  /* v815h ③ — 스틸 미리보기 순차 로딩(220ms + 칸순서 × 320ms): 4~6칸 동시 요청 폭주를 막는다 */
+  function queuePreview(c, i, it) {
+    if (!c || !c.el) return;
+    var url = (it && it.stream) ? String(it.stream) : '';
+    var isImg = !!(url && (it.kind === 'img' || (it.kind !== 'hls' && !/\.m3u8(\?|$)/i.test(url))));
+    if (!isImg) { try { cellPreview(c, it); } catch (e0) {} return; }
+    if (c._prevUrl === url) return;
+    c._prevUrl = url;
+    clearTimeout(c._prevT);
+    c._prevT = setTimeout(function () {
+      if (!R.on || c.item !== it) return;
+      try { cellPreview(c, it); } catch (e1) {}
+    }, 220 + Math.min(6, i) * 320);
   }
   function paintRoom(force) {
     if (!R.on) return;
@@ -479,7 +503,7 @@
         c.queued = 0;
       }
       cellPaint(c, i);
-      cellPreview(c, it);
+      queuePreview(c, i, it);   /* v815h ③ — 스틸·썸네일을 순차로 먼저(동시 요청 폭주 0) */
       if (same) continue;
       /* v796 — 라이브는 «보이는 칸 + 사고 칸» 중 상한까지만. 나머지는 경량 카드로 기다린다
          v815f — 검은 빈 칸 대신 썸네일/하늘빛 미리보기 카드(.is-wait)로 채운다 */
@@ -515,6 +539,11 @@
   }
   function pump() {
     if (!R.on) return;
+    /* v815h ③ — 메인 1화면이 먼저 붙을 시간을 준다(최대 700ms 게이트) → 그 뒤 방 칸을 순차 승격 */
+    if (R.mainAt && (Date.now() - R.mainAt) < 700) {
+      if (!R.pumpT) R.pumpT = setTimeout(function () { R.pumpT = 0; pump(); }, 170);
+      return;
+    }
     while (R.busy < liveCap() && liveN() < liveCap() && R.queue.length) {
       var i = R.queue.shift();
       var c = R.cells[i];
@@ -526,7 +555,7 @@
           try { cellBind(R.cells[idx]); } catch (e) {}
           R.busy = Math.max(0, R.busy - 1);
           pump();
-        }, 260);
+        }, 380);
       })(i);
     }
   }
@@ -566,20 +595,26 @@
   }
   /* v813 — 예비 카메라 찾기: 메인·다른 칸·실패한 카메라 제외 */
   function spareItem(forIdx) {
-    var items = pool(), main = mainItem(), used = {}, i;
+    var items = pool(), main = mainItem(), used = {}, i, pass;
     for (i = 0; i < R.cells.length; i++) {
       var cc = R.cells[i];
       if (i !== forIdx && cc && cc.item) used[cc.item.name] = 1;
     }
     var now = Date.now();
-    for (i = 0; i < items.length; i++) {
-      var it = items[i];
-      if (!it || !it.stream) continue;
-      if (main && it.name === main.name) continue;
-      if (used[it.name]) continue;
-      if (R.failed[it.name] && (now - R.failed[it.name]) < 120000) continue;
-      if ((R.cells[forIdx] && R.cells[forIdx].item && it.name === R.cells[forIdx].item.name)) continue;
-      return it;
+    /* v815h ③ — 정상 스트림 우선 교체: ① 최근 성공(healthy) 카메라 → ② 정지영상(img, 빠름) → ③ 나머지(실패 2분 제외) */
+    for (pass = 0; pass < 3; pass++) {
+      for (i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (!it || !it.stream) continue;
+        if (main && it.name === main.name) continue;
+        if (used[it.name]) continue;
+        if (R.cells[forIdx] && R.cells[forIdx].item && it.name === R.cells[forIdx].item.name) continue;
+        if (pass < 2 && R.failed[it.name] && (now - R.failed[it.name]) < 120000) continue;
+        if (pass === 0 && !R.healthy[it.name]) continue;
+        var isImgI = (it.kind === 'img' || /\.(jpg|jpeg|png)(\?|$)/i.test(String(it.stream || '')));
+        if (pass === 1 && !isImgI) continue;
+        return it;
+      }
     }
     /* 한 바퀴 돌아 오래된 실패만 남았으면 그래도 한 번 더 */
     for (i = 0; i < items.length; i++) {
@@ -609,14 +644,16 @@
     if (c.st) { c.st.textContent = '예비 카메라 연결 중…'; c.st.hidden = false; }
     try { c.el.classList.remove('is-wait'); cellPreview(c, sp); } catch (eCl2) {}
     R.sig = '';
-    R.liveSet[i] = 1;
+    /* v815h ③ — 교체도 동시 상한(liveCap) 안에서: liveSet 비우고 큐로 승격 */
+    delete R.liveSet[i];
+    c.queued = 0;
     R.swaps = (R.swaps || 0) + 1;
     try {
       var st = window.__rkRoom813 || { swaps: 0, lastSwap: null };
       st.swaps = R.swaps; st.lastSwap = { cell: i, from: oldName, to: sp.name, why: why || 'auto', at: Date.now() };
       window.__rkRoom813 = st;
     } catch (eS) {}
-    cellBind(c);
+    queueCell(i);
     return true;
   }
   function detach(i) {
@@ -756,8 +793,11 @@
       try { v.style.display = 'none'; } catch (eI0) {}
       try { imEl.style.display = 'block'; } catch (eI1) {}
       var imgTok = (c.imgTok = (c.imgTok || 0) + 1);
-      imEl.onload = function () { if (c.imgTok !== imgTok) return; c.imgOn = 1; c.lastMove = Date.now(); c.tries = 0; c.errN = 0; if (c.st) c.st.hidden = true; try { c.el.classList.add('is-live'); c.el.classList.remove('is-wait'); } catch (eI2) {} };
+      if (c._prevT) { try { clearTimeout(c._prevT); } catch (eIpt) {} c._prevT = 0; }
+      c._prevUrl = it.stream;
+      imEl.onload = function () { if (c.imgTok !== imgTok) return; c.imgOn = 1; c.lastMove = Date.now(); c.tries = 0; c.errN = 0; R.healthy[it.name] = Date.now(); try { window.__rkRoomHealthy = R.healthy; } catch (eH0) {} if (c.st) c.st.hidden = true; try { c.el.classList.add('is-live'); c.el.classList.remove('is-wait'); } catch (eI2) {} };
       imEl.onerror = function () { if (c.imgTok !== imgTok) return; c.imgOn = 0; c.errN = (c.errN || 0) + 1;
+        delete R.healthy[it.name];
         try { c.el.classList.remove('is-live'); } catch (eI3) {}
         if (c.st) { c.st.textContent = (c.errN >= 2) ? '예비 카메라 찾는 중…' : '다시 연결 중…'; c.st.hidden = false; }
         if (c.errN === 1) setTimeout(function () { if (R.on && c.item === it) cellBind(c); }, 2200);
@@ -775,9 +815,10 @@
       v.addEventListener('playing', function () {
         if (c.st) c.st.hidden = true;
         c.lastMove = Date.now(); c.tries = 0; c.errN = 0;
+        R.healthy[it.name] = Date.now(); try { window.__rkRoomHealthy = R.healthy; } catch (eH1) {}
         try { c.el.classList.add('is-live'); } catch (eLv1) {}
       });
-      v.addEventListener('canplay', function () { if (c.st) c.st.hidden = true; });
+      v.addEventListener('canplay', function () { if (c.st) c.st.hidden = true; R.healthy[it.name] = Date.now(); try { window.__rkRoomHealthy = R.healthy; } catch (eH2) {} });
       v.addEventListener('error', function () {
         var cur = c.item;
         c.errN = (c.errN || 0) + 1;
@@ -965,7 +1006,8 @@
       if (c.st) c.st.hidden = true;
     }
     R.queue = []; R.busy = 0; R.sig = ''; R.liveSet = {};
-    R.override = {}; R.failed = {}; R.swaps = 0;
+    R.override = {}; R.failed = {}; R.healthy = {}; R.swaps = 0; R.mainAt = 0;
+    try { window.__rkRoomHealthy = R.healthy; } catch (eHr0) {}
   }
   function startTimer() { if (!R.timer) R.timer = setInterval(tick, 1400); }
   function stopTimer() { if (R.timer) { try { clearInterval(R.timer); } catch (e0) {} R.timer = 0; } }
@@ -1062,6 +1104,7 @@
     } catch (eM0) {}
     R.count = defaultCount();
     if (!wide()) R.count = 4;
+    R.mainAt = Date.now();   /* v815h ③ — 메인 1화면 먼저(방 칸 라이브 승격은 700ms 뒤부터 순차) */
     buildGrid(R.count);
     R.sig = '';
     paintRoom(true);
@@ -1189,6 +1232,10 @@
       };
     };
     window.rkRoomRefresh = function () { R.sig = ''; paintRoom(true); return true; };
+    try { window.__rkRoomHealthy = R.healthy; } catch (eHx) {}
+    window.__rkRoom815h = function () {
+      return { liveCap: liveCap(), live: liveN(), queue: R.queue.length, busy: R.busy, healthy: Object.keys(R.healthy || {}), failed: Object.keys(R.failed || {}), swaps: R.swaps || 0, mainAt: R.mainAt || 0 };
+    };
     /* v796 — 돌발 목록을 직접 넣어 칸 강조를 바로 확인·시험할 수 있게 */
     window.rkRoomAlertPush = function (list) {
       R.inc = Array.isArray(list) ? list : [];

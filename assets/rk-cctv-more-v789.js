@@ -16,6 +16,8 @@
     var map = document.getElementById('cctv-map');
     if (!b || !box || !map) return false;
     if (map.parentNode !== box) return false;         /* 지도 상자가 아직 안 만들어졌다 */
+    /* v815h — [이 지역 CCTV 더 보기] 는 v815h 묶음(rk815hTools) 안으로 이동 — 여기서 다시 옮기지 않는다 */
+    if (b.getAttribute('data-rkbelow') === '815h' || (b.closest && b.closest('#rk815hTools'))) return true;
     if (b.parentNode === box && b.previousElementSibling === map) return true;
     try {
       box.insertBefore(b, map.nextSibling);
