@@ -28,6 +28,9 @@
   var COUNT_KEY = 'rk-cctv-count';
   var VIEW_KEY = 'rk-cctv-view';
   var MAX_STREAM = 3;               /* 동시에 붙이는 영상 수 상한(브라우저·ITS 보호) */
+  /* v815n — 모바일 4+1 순환: 동시 상한(liveCap 2)은 유지하되 9초마다 «다음 차례» 칸으로 넘어가 2~4번도 곧 연결된다 */
+  var ROT_MS = 9000;
+  var WAIT_TXT = '다음 차례 · 잠시 후 자동 연결';
   /* v796 — 칸 수(작은 분할 → 대형 와이드 모니터 월) 과 칸 수별 기본 열 수 */
   var COUNTS = [2, 4, 8, 10, 20, 30, 40, 50, 100];
   var GRID_BASE = { 2: 2, 4: 2, 8: 4, 10: 5, 20: 5, 30: 6, 40: 8, 50: 10, 100: 10 };
@@ -36,7 +39,8 @@
     on: 0, built: 0, cells: [], timer: 0, bootTimer: 0, sig: '', glowT: 0, drag: null,
     obs: 0, lastFit: 0, count: 0, cols: 2, pool: [], fetching: 0, queue: [], busy: 0,
     io: null, mask: 0, alerts: {}, alertSig: '', alertAt: 0, alertN: 0, liveSet: {}, inc: null,
-    override: {}, failed: {}, swaps: 0, healthy: {}, mainAt: 0, pumpT: 0
+    override: {}, failed: {}, swaps: 0, healthy: {}, mainAt: 0, pumpT: 0,
+    rotStep: 0, rotAt: 0, mirrorRaf: 0, mirrorWait: 0
   };
   /* v813 — 4+1(모바일 4칸)에서는 4칸 모두 라이브 허용(넓은 상황실만 MAX_STREAM=3 유지)
      v815f — ＋화면(6칸)에서도 4채널은 꽉 채워 라이브 유지(5·6번은 썸네일/미리보기)
@@ -490,6 +494,9 @@
     paintAlerts();
     var want = candidates(R.cells.length);
     var main = mainItem();
+    /* v815n ① — 메인 창과 같은 CCTV(미러 공유 중인 칸)는 그 카메라를 그대로 유지한다(새 연결 0) */
+    var mkc = sameMainCell();
+    if (mkc >= 0 && R.cells[mkc] && R.cells[mkc].item && want.length > mkc && !R.override[mkc]) want[mkc] = R.cells[mkc].item;
     var ovNames = Object.keys(R.override).map(function (k) { return (R.override[k] && R.override[k].name) || ''; }).join(',');
     var sig = (main ? main.name : '') + '|' + want.map(function (x) { return x.name; }).join(',') + '|' + ovNames;
     if (!force && sig === R.sig) return;
@@ -498,6 +505,8 @@
       var c = R.cells[i], it = R.override[i] || want[i] || null;
       var same = (c.item && it && c.item.name === it.name);
       if (!same) {
+        /* v815n ① — 칸의 CCTV가 바뀌면 예전 스트림을 반드시 떼어낸다(옛 영상이 새 이름 아래 계속 재생되던 이중 연결 제거) */
+        if (R.liveSet[i]) { try { detach(i); } catch (eD0) {} }
         c.item = it;
         c.tries = 0; c.errN = 0; c.lastT = 0; c.lastMove = 0;
         c.queued = 0;
@@ -507,7 +516,7 @@
       if (same) continue;
       /* v796 — 라이브는 «보이는 칸 + 사고 칸» 중 상한까지만. 나머지는 경량 카드로 기다린다
          v815f — 검은 빈 칸 대신 썸네일/하늘빛 미리보기 카드(.is-wait)로 채운다 */
-      if (!R.liveSet[i]) { try { c.el.classList.add('is-wait'); } catch (eW0) {} if (c.st) { c.st.textContent = '연결 대기 · 다음 차례'; c.st.hidden = false; } }
+      if (!R.liveSet[i]) { try { c.el.classList.add('is-wait'); } catch (eW0) {} if (c.st) { c.st.textContent = WAIT_TXT; c.st.hidden = false; } }
       c.queued = 0;
     }
     applyLive();
@@ -589,8 +598,27 @@
       vis.push({ i: i, top: r.top, left: r.left, lv: lv });
     }
     vis.sort(function (a, b) { return (a.lv - b.lv) || (a.top - b.top) || (a.left - b.left); });
-    var out = [];
-    for (i = 0; i < vis.length && out.length < liveCap(); i++) out.push(vis[i].i);
+    var cap = liveCap(), out = [], mk = sameMainCell();
+    /* v815n — 모바일 4+1(보이는 칸 > 동시 상한): 9초마다 «다음 차례» 칸으로 순환 — 2~4번이 대기로 멈추지 않는다
+       · 메인과 영상을 공유(미러) 중인 칸(mk)은 맨 앞 고정, 나머지 칸들만 한 칸씩 돌아가며 차례를 받는다 */
+    var rot = (!wide() && vis.length > cap && !R.alertN);
+    if (rot) {
+      var now = Date.now();
+      var pool2 = vis.map(function (x) { return x.i; });
+      if (mk >= 0) pool2 = pool2.filter(function (x) { return x !== mk; });
+      var need = Math.max(1, cap - (mk >= 0 ? 1 : 0));
+      if (!R.rotAt) R.rotAt = now;
+      if (now - R.rotAt >= ROT_MS) { R.rotAt = now; R.rotStep = ((R.rotStep || 0) + need) % Math.max(1, pool2.length); }
+      var st0 = (R.rotStep || 0) % Math.max(1, pool2.length);
+      var order = mk >= 0 ? [mk] : [];
+      for (i = 0; i < pool2.length && order.length < cap; i++) order.push(pool2[(st0 + i) % pool2.length]);
+      out = order.slice(0, cap);
+      try { window.__rkRoomRotDbg = { vis: vis.map(function (x) { return x.i; }), cap: cap, st0: st0, mk: mk, order: order, out: out.slice(), step: R.rotStep || 0 }; } catch (eDbg) {}
+      return out;
+    }
+    R.rotStep = 0; R.rotAt = 0;
+    for (i = 0; i < vis.length && out.length < cap; i++) out.push(vis[i].i);
+    if (mk >= 0 && out.indexOf(mk) < 0) { out = [mk].concat(out).slice(0, cap); }
     return out;
   }
   /* v813 — 예비 카메라 찾기: 메인·다른 칸·실패한 카메라 제외 */
@@ -661,9 +689,10 @@
     if (!c) return;
     try { if (c.h) { c.h.destroy(); c.h = null; } } catch (e0) {}
     try { c.v.pause(); c.v.removeAttribute('src'); c.v.load(); } catch (e1) {}
-    if (c.st) { c.st.textContent = '연결 대기 · 다음 차례'; c.st.hidden = false; }
+    if (c.st) { c.st.textContent = WAIT_TXT; c.st.hidden = false; }
     try { c.el.classList.remove('is-live'); c.el.classList.add('is-wait'); } catch (e2) {}
     try { cellPreview(c, c.item); } catch (e2b) {}
+    c.imgOn = 0;
     c.queued = 0; c.errN = 0; c.tries = 0; c.lastMove = 0; c.lastT = 0;
     delete R.liveSet[i];
   }
@@ -757,6 +786,130 @@
     return n;
   }
 
+  /* ══ v815n ① — 메인 창 «1번 칸과 같은 CCTV» 이중 연결 제거 + 그 칸 영상 공유(미러) ══════════
+     실폰 캡처(2026-12-21 16:11): 위 메인 창([서해안선] 노하1교)은 빈 어두운 화면인데 바로 아래
+     1번 칸(서해안선·노하1교)은 실시간 영상이 나옴 → 같은 ITS 스트림을 두 곳에서 따로 연결해 멈춤.
+       · mainItem() 과 같은 이름의 칸이 이미 붙어 있으면 메인은 새 연결을 열지 않고 그 칸의 살아 있는
+         영상(프레임)을 <canvas id="cctv-mirror"> 로 공유 → 메인 창이 빈 화면으로 멈추지 않는다
+       · 그 칸을 톡 누르면(rkCctvPlay 재호출 없음) 즉시 미러로 포커스 전환 · 순환에서도 빠지지 않는다 */
+  function sameMainCell() {
+    var main = mainItem(); if (!main) return -1;
+    for (var i = 0; i < R.cells.length; i++) {
+      var c = R.cells[i];
+      if (c && c.item && c.item.name === main.name) return i;
+    }
+    return -1;
+  }
+  function cellFrameReady(c) {
+    if (!c || !c.item) return false;
+    try {
+      if (c.item.kind === 'img') return !!(c.imgOn && c.el && c.el.classList.contains('is-live'));
+      return !!(c.v && c.v.readyState >= 2 && c.v.videoWidth > 0);
+    } catch (e) { return false; }
+  }
+  function cellFrameSource(c) {
+    if (!c || !c.item) return null;
+    try {
+      if (c.item.kind === 'img') {
+        var im = c.el.querySelector('.rkc-rt-img');
+        return (im && im.complete && im.naturalWidth > 0) ? im : null;
+      }
+      return (c.v && c.v.readyState >= 2 && c.v.videoWidth > 0) ? c.v : null;
+    } catch (e) { return null; }
+  }
+  function mirrorCanvas(create) {
+    var st = $('cctv-stage'); if (!st) return null;
+    var cv = $('cctv-mirror');
+    if (!cv && create) {
+      cv = document.createElement('canvas');
+      cv.id = 'cctv-mirror'; cv.className = 'cctv-mirror'; cv.setAttribute('aria-hidden', 'true');
+      cv.hidden = true;
+      try { st.appendChild(cv); } catch (e0) { return null; }
+    }
+    return cv;
+  }
+  function mirrorStop() {
+    if (R.mirrorRaf) { try { if (window.cancelAnimationFrame) cancelAnimationFrame(R.mirrorRaf); else clearTimeout(R.mirrorRaf); } catch (e0) {} R.mirrorRaf = 0; }
+    if (R.mirrorWait) { try { clearTimeout(R.mirrorWait); } catch (e1) {} R.mirrorWait = 0; }
+    var cv = mirrorCanvas(false);
+    if (cv) { cv.hidden = true; try { var cx = cv.getContext('2d'); if (cx) cx.clearRect(0, 0, cv.width, cv.height); } catch (e2) {} }
+    var st = $('cctv-stage'); if (st) { try { st.classList.remove('rkc-mirrored'); st.removeAttribute('data-mirror'); } catch (e3) {} }
+    try { window.__rkRoomMirror = { on: false, from: '', cell: -1, at: Date.now() }; } catch (e4) {}
+  }
+  function mirrorTick() {
+    R.mirrorRaf = 0; R.mirrorWait = 0;
+    if (!R.on) { mirrorStop(); return; }
+    var k = sameMainCell(), c = k >= 0 ? R.cells[k] : null;
+    if (k < 0) { mirrorStop(); return; }
+    var src = cellFrameSource(c);
+    var cv = mirrorCanvas(!!src), st = $('cctv-stage');
+    if (!src || !cv || !st) {
+      if (cv) cv.hidden = true;
+      try { if (st) { st.classList.remove('rkc-mirrored'); st.removeAttribute('data-mirror'); } } catch (e0) {}
+      try { window.__rkRoomMirror = { on: false, from: c && c.item ? c.item.name : '', cell: k, waiting: true, at: Date.now() }; } catch (e1) {}
+      R.mirrorWait = setTimeout(mirrorTick, 300);
+      return;
+    }
+    var sw = st.clientWidth || 0, sh = st.clientHeight || 0;
+    if (sw < 4 || sh < 4) { R.mirrorWait = setTimeout(mirrorTick, 250); return; }
+    if (cv.width !== sw || cv.height !== sh) { cv.width = sw; cv.height = sh; }
+    var vw = src.videoWidth || src.naturalWidth || sw, vh = src.videoHeight || src.naturalHeight || sh;
+    var sa = vw / vh, da = sw / sh, sx = 0, sy = 0, cwid = vw, chg = vh;
+    if (sa > da) { cwid = vh * da; sx = (vw - cwid) / 2; } else { chg = vw / da; sy = (vh - chg) / 2; }
+    try {
+      var cx = cv.getContext('2d');
+      cx.drawImage(src, sx, sy, cwid, chg, 0, 0, sw, sh);
+      cv.hidden = false;
+      st.classList.add('rkc-mirrored');
+      st.setAttribute('data-mirror', '1');
+      /* 미러가 살아 있으면 메인 자체 상태 문구(연결 중…/다시 연결 중…/어렵습니다)·빈 화면 카드는 숨긴다 */
+      var stEl = $('cctv-state'); if (stEl && !stEl.hidden) { try { if (window.rkCctvState) window.rkCctvState(''); else stEl.hidden = true; } catch (e1) {} }
+      var bl = $('cctv-blank'); if (bl && !bl.hidden) bl.hidden = true;
+      if (!window.__rkRoomMirror || !window.__rkRoomMirror.on || window.__rkRoomMirror.from !== c.item.name) {
+        try { window.__rkRoomMirror = { on: true, from: c.item.name, cell: k, kind: c.item.kind || 'hls', at: Date.now(), w: sw, h: sh, srcW: vw, srcH: vh, frames: 1 }; } catch (e2) {}
+      } else {
+        try { window.__rkRoomMirror.frames++; window.__rkRoomMirror.at = Date.now(); } catch (e2b) {}
+      }
+    } catch (e3) {}
+    R.mirrorRaf = (window.requestAnimationFrame || function (f) { return setTimeout(f, 150); })(mirrorTick);
+  }
+  function startMirror() {
+    if (!R.on) return;
+    if (R.mirrorRaf || R.mirrorWait) return;
+    mirrorTick();
+  }
+  function mainStopOwn() {
+    var C = cctv();
+    try { if (C && C.hls) { C.hls.destroy(); C.hls = null; } } catch (e0) {}
+    try { var v = $('cctv-video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (e1) {}
+    try { if (C) C.still = 0; } catch (e2) {}
+    try { var si = $('cctv-still'); if (si) { si.onload = null; si.onerror = null; si.style.display = 'none'; si.removeAttribute('src'); } } catch (e3) {}
+  }
+  /* m73327.rkCctvPlay 가 호출됐을 때: 방 칸에서 이미 실시간으로 붙어 있는 같은 CCTV 면
+     새 연결을 열지 않고 그 칸의 영상과 공유(미러)한다 → true(공유함) / false(평소대로 새 연결) */
+  window.rkRoomShareMain = function (name) {
+    if (!R.on) return false;
+    var k = -1, i;
+    for (i = 0; i < R.cells.length; i++) {
+      var c = R.cells[i];
+      if (c && c.item && c.item.name === name && (R.liveSet[i] || cellFrameReady(c))) { k = i; break; }
+    }
+    if (k < 0) return false;
+    var it = R.cells[k].item, C = cctv();
+    mainStopOwn();
+    if (C) {
+      C.sel = it;
+      try { if (window.rkCctvName) window.rkCctvName(it.name + ' · ' + (it.distKm != null ? it.distKm : '?') + 'km'); } catch (e1) {}
+    }
+    try { if (window.rkCctvState) window.rkCctvState(''); } catch (e2) {}
+    try { var bl = $('cctv-blank'); if (bl) bl.hidden = true; } catch (e3) {}
+    try { var p = $('cctv-player'); if (p) p.hidden = false; } catch (e4) {}
+    try { window.__rkRoomShare = { at: Date.now(), name: name, cell: k }; } catch (e5) {}
+    R.sig = '';
+    startMirror();
+    return true;
+  };
+
   /* ── ⑦ 영상 연결 ──────────────────────────────────────────────────────── */
   function playSafe(v) {
     try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
@@ -802,7 +955,8 @@
         if (c.st) { c.st.textContent = (c.errN >= 2) ? '예비 카메라 찾는 중…' : '다시 연결 중…'; c.st.hidden = false; }
         if (c.errN === 1) setTimeout(function () { if (R.on && c.item === it) cellBind(c); }, 2200);
         else { c.errN = 0; setTimeout(function () { if (R.on && c.item === it) swapCell(R.cells.indexOf(c), 'error'); }, 350); } };
-      imEl.src = it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+      /* v815n — data:/blob: 스트림에는 ?t= 를 붙이지 않는다(로컬·검증용 스트림 보호) */
+      imEl.src = /^(data|blob):/i.test(it.stream) ? it.stream : (it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now());
       if (ix >= 0) R.liveSet[ix] = 1;
       return;
     } else {
@@ -887,6 +1041,22 @@
     var c = R.cells[k];
     if (!c || !c.item) { toast('아직 이 칸에 올릴 CCTV가 없습니다 — 잠시 뒤 다시 눌러 주세요.'); return false; }
     var it = c.item, all = itemsAll(), at = -1, i;
+    /* v815n ① — 이미 메인 창과 같은 CCTV(1번 칸 = 메인)면 새로 연결하지 않고 즉시 미러(공유)로 포커스 전환 */
+    var main0 = mainItem();
+    if (main0 && main0.name === it.name) {
+      R.sig = '';
+      startMirror();
+      var p0 = $('cctv-player');
+      if (p0) {
+        p0.classList.add('rkc-big');
+        p0.classList.add('rkc-glow');
+        try { clearTimeout(R.glowT); } catch (e1m) {}
+        R.glowT = setTimeout(function () { try { p0.classList.remove('rkc-glow'); } catch (e2m) {} }, 2200);
+      }
+      toast(shortName(it.name) + ' — 메인 창과 같은 CCTV라 새로 연결하지 않고 1번 칸 영상을 그대로 크게 보여 드려요.');
+      setTimeout(function () { if (R.on) { R.sig = ''; paintRoom(true); } }, 520);
+      return false;
+    }
     for (i = 0; i < all.length; i++) { if (all[i] && all[i].name === it.name) { at = i; break; } }
     if (at < 0) {
       /* 20곳 목록 밖(넓혀 받은 카메라) — 이 카메라만 목록에 넣어 바로 재생 */
@@ -998,6 +1168,12 @@
     try { if (typeof rkCctvDuoPaint === 'function') rkCctvDuoPaint(); } catch (e1) {}
   }
   function stopAll() {
+    var mOn = !!(window.__rkRoomMirror && window.__rkRoomMirror.on);
+    var mFrom = mOn ? window.__rkRoomMirror.from : '';
+    var mIt = null;
+    if (mOn) { for (var mi = 0; mi < R.cells.length; mi++) { if (R.cells[mi] && R.cells[mi].item && R.cells[mi].item.name === mFrom) { mIt = R.cells[mi].item; break; } } }
+    mirrorStop();
+    R.rotStep = 0; R.rotAt = 0;
     for (var i = 0; i < R.cells.length; i++) {
       var c = R.cells[i];
       try { if (c.h) { c.h.destroy(); c.h = null; } } catch (e0) {}
@@ -1008,6 +1184,17 @@
     R.queue = []; R.busy = 0; R.sig = ''; R.liveSet = {};
     R.override = {}; R.failed = {}; R.healthy = {}; R.swaps = 0; R.mainAt = 0;
     try { window.__rkRoomHealthy = R.healthy; } catch (eHr0) {}
+    /* v815n ① — 영상 공유(미러)를 닫으면 메인 창이 자기 스트림으로 다시 연결한다(빈 화면 0) */
+    if (mOn && mFrom) {
+      setTimeout(function () {
+        try {
+          var C = cctv(), all = itemsAll(), at = -1, j;
+          for (j = 0; j < all.length; j++) if (all[j] && all[j].name === mFrom) { at = j; break; }
+          if (at < 0 && mIt && C) { C.items = [mIt].concat(C.items || []); at = 0; }
+          if (at >= 0 && typeof window.rkCctvPlay === 'function') window.rkCctvPlay(at);
+        } catch (eRm) {}
+      }, 80);
+    }
   }
   function startTimer() { if (!R.timer) R.timer = setInterval(tick, 1400); }
   function stopTimer() { if (R.timer) { try { clearInterval(R.timer); } catch (e0) {} R.timer = 0; } }
@@ -1021,6 +1208,9 @@
     hdFitAll();
     paintRoom(false);
     wake();
+    /* v815n ① — 메인 창이 방 칸과 같은 CCTV 면 새 연결 없이 그 칸 영상을 공유(미러) / 아니면 정리 */
+    if (sameMainCell() >= 0) startMirror();
+    else if (window.__rkRoomMirror && window.__rkRoomMirror.on) mirrorStop();
     /* 메인 1화면이 비어 있으면 가까운 CCTV를 한 번 올린다 */
     if (!mainItem() && itemsAll().length && !R.mainTried) {
       R.mainTried = 1;
@@ -1111,6 +1301,7 @@
     if (wide() && needMore(R.count)) fetchMore(R.count);
     startTimer();
     paintBar();
+    if (sameMainCell() >= 0) startMirror();
     setTimeout(function () { hdFitAll(true); }, 280);
     if (!silent) {
       toast(wide()
@@ -1236,6 +1427,13 @@
     window.__rkRoom815h = function () {
       return { liveCap: liveCap(), live: liveN(), queue: R.queue.length, busy: R.busy, healthy: Object.keys(R.healthy || {}), failed: Object.keys(R.failed || {}), swaps: R.swaps || 0, mainAt: R.mainAt || 0 };
     };
+    window.__rkRoom815n = function () {
+      var lk = [], qk = []; for (var kk in R.liveSet) { if (R.liveSet[kk]) lk.push(Number(kk)); }
+      for (var qq = 0; qq < R.queue.length; qq++) qk.push(R.queue[qq]);
+      return { rotStep: R.rotStep || 0, rotAt: R.rotAt || 0, rotMs: ROT_MS, liveCap: liveCap(), live: liveN(), liveKeys: lk, queue: qk,
+        busy: R.busy, mirror: window.__rkRoomMirror || null, share: window.__rkRoomShare || null, waitTxt: WAIT_TXT,
+        sameMainCell: sameMainCell(), main: (mainItem() && mainItem().name) || '' };
+    };
     /* v796 — 돌발 목록을 직접 넣어 칸 강조를 바로 확인·시험할 수 있게 */
     window.rkRoomAlertPush = function (list) {
       R.inc = Array.isArray(list) ? list : [];
@@ -1250,7 +1448,8 @@
     window.rkRoomCols = colsFor;
     /* v775 — 새 좌표의 CCTV 목록으로 갈아탈 때: 예전 목록(pool)·메인 시도 흔적을 지우고 다시 채운다 */
     window.rkRoomReset = function () {
-      R.pool = null; R.mainTried = 0; R.sig = '';
+      R.pool = null; R.mainTried = 0; R.sig = ''; R.rotStep = 0; R.rotAt = 0;
+      mirrorStop();
       if (!R.on) return true;
       paintRoom(true);
       try { if (typeof window.rkCctvPlay === 'function') window.rkCctvPlay(0); } catch (eR0) {}

@@ -11,6 +11,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/favicon-64.png">
 <!-- v812 — 파란 원조 레키 캐릭터 슬롯(character:blue) 라이브 모션 · 채팅 UI 마감 · 전 화면 100% 확장 · 역순 뒤로가기 -->
+<!-- v815n — ⑧차 미리보기: 4+1 CCTV 1번 칸 실영상 공유(메인 창 이중 연결 제거·빈 화면 멈춤 0·9초 순환) + 모달 상·하단 여백 축소(위 8px·지도가 남는 공간 채움) · 주소 검색 말풍선 본문의 긴 지도 URL 원문(%EA%B2%…) 숨김(카드 [🗺️ 지도에서 열기] 버튼만) -->
 <!-- v815m — ⑦차 미리보기: 만능카메라 사진 분석 원본 유지 + 예시 버튼 5종(원본만·부품만 사진에·고장진단만·견적산출만·전체 요약) + 분석 탭 + 선택 항목만 사진 오버레이·저장 캔버스 + 연관 후속 칩 · 청원리1160 실지도 주소 API(위치 전송 오진 0) + 등록순→거리순→연관순 · 길고 슬림한 발광(글로우) 필름 막대 · 공지사항 TV 중복 문구 삭제(부제 긴급특보 · 업데이트안내) -->
 <!-- v815l — 만능카메라 사진 대상별 자동 분류 배지(🌿 일상·사물 / 🚗 차량·사고 / 📄 서류 / 🔧 부품·견적) · 일상 사물은 자동차로 엮지 않고 이름·특징·관리법·가격대·연관검색 · 네이버 질문 연관 순 추천 칩(개인 관심사 칩 제거) · 접힌 미니 카드 ↔ 스위처 바 겹침 0 · 금호1급 공업사 중복 1줄 · 번호판 예시 금지 · 판독 시각 빨간 라이브 점 · 연속 촬영 빨강↔파랑 점멸 · 다중 차량 1~10대 차량별 정리 -->
 <!-- v815h — 3/20 카드 «긴급공지사항 TV»(상단 긴급공지 박스 + 하단 4탭: 긴급공지·업데이트·기상·특보·이용안내 · 60초 레키 AI 영상 유지) · kb-open 미니 «도로 CCTV LIVE» 실제 썸네일+레이더 스캔+빨간 LIVE 점 · 4+1 CCTV 순차 연결·스틸 우선 로딩 · 하단 지도 +45~60px 확대·경로 1줄 합체·[전국 관제 실행] · 구난동의서 차주 서명칸 빨간 강조·녹음 4버튼 구분색·금액 안내문 커서 제거 -->
@@ -20,9 +21,9 @@
 <!-- v815d — 중간 2초 브랜드 인트로(.rk-intro · 오전/오후 첫 접속 표시 로직) 완전 제거: 앱을 열면 곧바로 홈 화면 -->
 <!-- v813d — 형광 불빛 1규칙 통일(상단 큰제목 활성 탭 · 표준 요금표 3탭·1견인/2구난·하체작업/특수용도형/회차비·1~5구간 헤더·선택 금액 셀) · 거리 «+ |» 세로 막대 제거 · 경로·지도(멀티 타일 포함) 동그란 파란 레키 핀 통일 · 4+1/1창 CCTV 하단 컨트롤(회전·녹화·촬영·전체화면·끄기)·‹ › 진한 반투명 유리 가독성 · 말림 미니 바 아래 HUD 자막(버튼 무겹침)+실제 화면 이름 · 뒤로가기 역순 스택 점검 -->
 <!-- v813c — 멀티 모니터 칸 수별 고정 레이아웃(1칸 전체 · 2칸 위/아래 · 3칸 T자: 위 1 넓게 + 아래 2 나란히 · 4칸 2×2 · 5~6칸 위2·중간2·아래1~2) · 채팅창 투명 모드 [투명] 토글(뒤 화면 위 투명 유리 「화면 위에 화면」) · HUD 자막 유튜브 영상 하단 가장자리 · 노래방 검색 하단 배경 정리 · 캐러셀 설명·힌트 1줄 마감 -->
-<link rel="stylesheet" href="assets/talk-mode.css?v=815m">
+<link rel="stylesheet" href="assets/talk-mode.css?v=815n">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
-<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=815m">
+<link rel="stylesheet" href="assets/rk-talk-cam-v803.css?v=815n">
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
@@ -1058,8 +1059,8 @@
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
-<script src="assets/boot/m56854.js?v=815m"></script>
-<script src="assets/talk-mode.js?v=815m"></script>
-<script src="assets/rk-talk-cam-v803.js?v=815m"></script>
+<script src="assets/boot/m56854.js?v=815n"></script>
+<script src="assets/talk-mode.js?v=815n"></script>
+<script src="assets/rk-talk-cam-v803.js?v=815n"></script>
 </body>
 </html>

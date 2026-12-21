@@ -1148,7 +1148,9 @@ function rkCctvLoad(opts) {
     var want = rkCctv.sel;
     var same = want ? rkCctvFind(want.name) : null;
     if (same) {
-      if (opts.restart || same.url !== want.url) rkCctvStartSource(same, true);
+      /* v815n ① — 4+1 방 칸과 같은 CCTV 영상을 공유(미러) 중이면 메인 자체 스트림을 다시 열지 않는다 */
+      var _mir815n = !!(window.__rkRoomMirror && window.__rkRoomMirror.on && window.__rkRoomMirror.from === same.name);
+      if ((opts.restart || same.url !== want.url) && !_mir815n) rkCctvStartSource(same, true);
       else rkCctv.sel = same;
     } else if (opts.restart || !rkCctv.sel) {
       rkCctvPlay(0);
@@ -1263,6 +1265,14 @@ function rkCctvPlay(i) {
   }
   var p = document.getElementById('cctv-player');
   if (p) p.hidden = false;
+  /* v815n ① — 4+1 방 칸에서 이미 실시간으로 붙어 있는 같은 CCTV 면 새 연결을 열지 않고 그 칸 영상과 공유(미러) */
+  try {
+    if (window.rkRoomShareMain && window.rkRoomShareMain(it.name)) {
+      rkCctvRender();
+      try { rkCctvFavRender(); } catch (eFv2a) {}
+      return false;
+    }
+  } catch (eSh0) {}
   rkCctvStartSource(it, false);
   rkCctvRender();
   try { rkCctvFavRender(); } catch (eFv2) {}
@@ -1377,6 +1387,8 @@ function rkCctvWatchOn() {
   rkCctv.watchTimer = setInterval(function () {
     var v = document.getElementById('cctv-video');
     if (!v || !rkCctv.sel) return;
+    /* v815n ① — 4+1 방 칸과 같은 CCTV 를 «공유(미러)» 중이면 메인 자체 스트림 재연결을 하지 않는다 */
+    if (window.__rkRoomMirror && window.__rkRoomMirror.on && window.__rkRoomMirror.from === rkCctv.sel.name) { rkCctv.lastMove = Date.now(); rkCctv.fails = 0; return; }
     /* v815f — 정지영상(img) 소스는 이미지 로드로 건강 확인 */
     if (rkCctv.still) {
       var si = document.getElementById('cctv-still');
@@ -1398,6 +1410,8 @@ function rkCctvWatchOn() {
 }
 function rkCctvReconnect(reason) {
   if (!rkCctv.sel) return;
+  /* v815n ① — 4+1 방 칸과 같은 CCTV 미러 공유 중이면 메인 자체 재연결을 막는다 */
+  if (window.__rkRoomMirror && window.__rkRoomMirror.on && window.__rkRoomMirror.from === rkCctv.sel.name) { rkCctv.lastMove = Date.now(); rkCctv.fails = 0; return; }
   var now = Date.now();
   if (rkCctv.busy && (now - rkCctv.retryAt) < 3500) return;
   rkCctv.busy = true;

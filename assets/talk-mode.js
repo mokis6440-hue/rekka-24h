@@ -3449,6 +3449,8 @@
       b.appendChild(im);
     }
     if (opts.dom) b.appendChild(opts.dom);
+    /* v815n ② — 주소 카드가 붙는 말풍선은 긴 카카오/지도 URL 원문(%EA%B2%…)을 본문에서 숨긴다 */
+    try { if (opts.dom && opts.dom.getAttribute && opts.dom.getAttribute('data-addr-card') && text) text = rk815nCleanAddrReply(text); } catch (eAc0) {}
     if (text) { var sp = document.createElement('span'); sp.textContent = text; b.appendChild(sp); }
     if (opts.domAfter) b.appendChild(opts.domAfter);
     if (who === 'ai' && text && !opts.image) { try { addFaultCamBlock(b, text); } catch (eFc0) {} }
@@ -3825,6 +3827,35 @@
     });
     return list.map(function (x) { return x.v; });
   }
+  /* ══ v815n ② — 주소 카드([data-addr-card])가 렌더링될 때 말풍선 본문의 긴 지도 URL 원문을 숨긴다
+     «🗺️ 지도에서 열기: https://map.kakao.com/link/map/%EA%B2%BD%EA%B8%B0…» → 카드의 [🗺️ 지도에서 열기] 버튼이
+     이미 그 일을 하므로 본문에는 «찾았어요! 📍 경기 화성시 마도면 청원리 1160 · 현재 위치에서 약 9.5km» 만 깔끔하게 */
+  var RK815N_MAP_URL_RE = /https?:\/\/[^\s<>"']*(?:map\.kakao\.com|map\.naver\.com|naver\.me|kko\.to|maps\.google|google\.co(?:m|\.[a-z]{2})\/maps|goo\.gl\/maps|maps\.apple\.com|\/link\/map\/)[^\s<>"']*/i;
+  function rk815nCleanAddrReply(reply) {
+    var s = String(reply == null ? '' : reply);
+    if (!s) return s;
+    var lines = s.split(/\r?\n/), out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (RK815N_MAP_URL_RE.test(ln)) {
+        /* «🗺️ 지도에서 열기: https://…» 처럼 안내 머리말만 있는 줄은 통째로 제거, 앞말이 있으면 앞말만 남김 */
+        var pre = ln.replace(/\s*[🗺📍🧭]?\s*지도에서\s*열기\s*[:：]?\s*https?:\/\/\S+.*$/i, '')
+                   .replace(/\s*[🗺📍🧭]?[^:：\n]{0,12}[:：]\s*https?:\/\/\S+.*$/, '')
+                   .replace(/\s*https?:\/\/\S+.*$/i, '')
+                   .replace(/[\s·•,;:：-]+$/, '').trim();
+        if (pre && pre.replace(/[^0-9A-Za-z가-힣]/g, '').length >= 2) out.push(pre);
+        continue;
+      }
+      /* 한 줄 안에 인라인으로 붙은 URL 조각도 제거 */
+      if (/https?:\/\//i.test(ln)) {
+        var stripped = ln.replace(/https?:\/\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim();
+        if (stripped) out.push(stripped);
+        continue;
+      }
+      out.push(ln);
+    }
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
   async function rkAddrLookupRun(text, cmd) {
     cmd = cmd || matchAddrLookupCmd(text) || { q: String(text || '').trim() };
     var loc = state.mapPos || DEFAULT_LOC;
@@ -3845,6 +3876,8 @@
         + '<div class="rk-addr-sub">현재 위치에서 약 <b>' + esc(res.distKm != null ? res.distKm : '?') + 'km</b> · 실지도 주소 검색</div>'
         + '<div class="rk-addr-acts"><a class="rk-addr-map" href="' + esc(res.mapUrl || '#') + '" target="_blank" rel="noopener" data-addr-map="1">🗺️ 지도에서 열기</a></div>';
     }
+    /* v815n ② — 카드가 뜨는 주소 결과는 본문에서 긴 지도 URL 원문 줄을 제거(«찾았어요! 📍 …» + 카드 버튼만) */
+    if (res.ok && res.address) reply = rk815nCleanAddrReply(reply);
     try { window.__talkAddrLookup = { query: cmd.q, address: res.address || '', distKm: res.distKm != null ? res.distKm : null, mapUrl: res.mapUrl || '', reply: reply, found: !!res.ok, at: Date.now() }; } catch (e1) {}
     return { reply: reply, dom: card, res: res, followups: res.followups || [] };
   }
@@ -18625,19 +18658,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815m'], js: ['assets/rk-life-v731.js?v=815m'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815m'], js: ['assets/rk-docscan-v655.js?v=815m'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815n'], js: ['assets/rk-life-v731.js?v=815n'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815n'], js: ['assets/rk-docscan-v655.js?v=815n'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815m', 'assets/rk-cctv-v812.css?v=815m', 'assets/rk-cctv-v813.css?v=815m', 'assets/rk-cctv-v815f.css?v=815m', 'assets/rk-cctv-v815h.css?v=815m'],
-      js: ['assets/boot/m73327.js?v=815m', 'assets/boot/m85025.js?v=815m', 'assets/boot/m85914.js?v=815m', 'assets/boot/m85303.js?v=815m',
-        'assets/rk-cctv-v783.js?v=815m', 'assets/rk-cctv-more-v789.js?v=815m', 'assets/rk-cctv-fix-v787.js?v=815m', 'assets/rk-room-v773.js?v=815m',
-        'assets/rk-cctv-v812.js?v=815m', 'assets/rk-cctv-v813.js?v=815m', 'assets/rk-cctv-v815f.js?v=815m', 'assets/rk-cctv-v815h.js?v=815m'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815m', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815n', 'assets/rk-cctv-v812.css?v=815n', 'assets/rk-cctv-v813.css?v=815n', 'assets/rk-cctv-v815f.css?v=815n', 'assets/rk-cctv-v815h.css?v=815n', 'assets/rk-cctv-v815n.css?v=815n'],
+      js: ['assets/boot/m73327.js?v=815n', 'assets/boot/m85025.js?v=815n', 'assets/boot/m85914.js?v=815n', 'assets/boot/m85303.js?v=815n',
+        'assets/rk-cctv-v783.js?v=815n', 'assets/rk-cctv-more-v789.js?v=815n', 'assets/rk-cctv-fix-v787.js?v=815n', 'assets/rk-room-v773.js?v=815n',
+        'assets/rk-cctv-v812.js?v=815n', 'assets/rk-cctv-v813.js?v=815n', 'assets/rk-cctv-v815f.js?v=815n', 'assets/rk-cctv-v815h.js?v=815n'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815n', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -22195,6 +22228,7 @@
     matchLocSendCmd: matchLocSendCmd, applyLocSendCmd: applyLocSendCmd,
     /* v815m ② — 실지도 주소 검색(위치 전송 오진 0) · 공통 정렬(등록순>거리순>연관순) */
     matchAddrLookupCmd: matchAddrLookupCmd, rkAddrLookupRun: rkAddrLookupRun, rk815mSortPlaces: rk815mSortPlaces,
+    rk815nCleanAddrReply: rk815nCleanAddrReply,
     /* v815m ① — 사진 분석 선택 오버레이(원본만·부품만·고장진단만·견적산출만·전체 요약) */
     setPhotoArMode: paSetMode, photoArToggleAna: paToggleAna, photoArFollow: paFollowAct, matchPhotoOverlayCmd: matchPhotoOverlayCmd,
     matchExpandViewCmd: matchExpandViewCmd, applyExpandViewCmd: applyExpandViewCmd,
