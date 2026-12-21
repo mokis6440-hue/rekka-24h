@@ -25,6 +25,7 @@ LIVE = os.environ.get('LIVE') == '1'
 LIVE_BASE = 'https://rekka24h.kr/rekka-24h/'
 LIVE_URL = LIVE_BASE + 'talk.html?v=815f&dev=4984&now=1'
 URL = LIVE_URL if LIVE else 'http://127.0.0.1:%d/talk.html?v=815f&dev=4984' % PORT
+EXP_PATH = '/rekka-24h/talk.html' if LIVE else '/talk.html'   # 실서버는 서브패스(/rekka-24h/) 배포
 
 fails = []
 rows = []
@@ -145,11 +146,11 @@ def run_scenario(br, hnd, no):
     def expect_back(label, exp_keys, exp_view):
         back(pg)
         s = st(pg)
-        ok = (s['path'] == '/talk.html' and s['keys'] == exp_keys and s['depth'] == len(exp_keys) and s['view'] == exp_view and s['raw']['ready'] is True and s.get('hs') == 1)
+        ok = (s['path'] == EXP_PATH and s['keys'] == exp_keys and s['depth'] == len(exp_keys) and s['view'] == exp_view and s['raw']['ready'] is True and s.get('hs') == 1)
         return step(label, ok, s)
     def expect_state(label, exp_keys, exp_view, extra_ok=True, extra_info=''):
         s = st(pg)
-        ok = (s['path'] == '/talk.html' and s['keys'] == exp_keys and s['depth'] == len(exp_keys) and s['view'] == exp_view and extra_ok and s.get('hs') == 1)
+        ok = (s['path'] == EXP_PATH and s['keys'] == exp_keys and s['depth'] == len(exp_keys) and s['view'] == exp_view and extra_ok and s.get('hs') == 1)
         return step(label, ok, str(s) + (' ' + str(extra_info) if extra_info else ''))
     try:
         if no == 1:
@@ -297,7 +298,7 @@ def run_scenario(br, hnd, no):
             for i in range(3):
                 pg.go_back(); pg.wait_for_timeout(360)
                 s = st(pg); info.append(s['path'] + '|' + s['view'] + '|' + str(s['depth']))
-                if s['path'] != '/talk.html' or s['view'] != 'home' or s['depth'] != 0 or s.get('hs') != 1: ok3 = False
+                if s['path'] != EXP_PATH or s['view'] != 'home' or s['depth'] != 0 or s.get('hs') != 1: ok3 = False
             step('홈에서 back 3연타: /talk.html · 홈 유지 · 이탈 0', ok3, ', '.join(info))
     except Exception as ex:
         steps.append({'label': 'EXCEPTION', 'ok': False, 'info': repr(ex)[:300]})
