@@ -1,0 +1,159 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v815x.css — 24시 고객 앱 ⑱차 미리보기 (2026-12-22 · 로컬 전용 · 배포 보류)
+   ① 13/15 «가입·등록하기» 카드 — 에메랄드→앰버 색 포인트 · 배지·테두리 강조 (다크/큰글씨 대비 유지)
+   ② 4갈래 가입 세트 시트 100% 전체 확대(safe-area 안쪽 최대 높이) · 상단 3알약 안내줄은 talk-mode.js에서 삭제
+      · 시트 상단 탭 · [정보 저장하기] 버튼에 시원한 에메랄드→앰버 포인트
+   ③ 누락 칸 전용 팝업(#suMissPop) — 비어 있는 칸만 모아 바로 입력 → [입력 후 바로 저장] 1탭
+   ④ 생활편의 «사고·방전 15초 응급키트» → 1/15 긴급출동서비스 ④ 사고대응·보험사 1탭 연결(rk-life-v731.js)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 13/15 «가입·등록하기» 카드 색 포인트 ─────────────────────────────────── */
+.tr-pf-card[data-pf="car"]{box-shadow:0 14px 26px -10px rgba(5,150,105,.55)}
+.tr-pf-card[data-pf="car"].is-c{box-shadow:0 18px 30px -12px rgba(5,150,105,.58), 0 0 0 3px #fbbf24}
+.tr-pf-card[data-pf="car"].is-l,.tr-pf-card[data-pf="car"].is-r{box-shadow:0 12px 20px -10px rgba(5,150,105,.45), 0 0 0 2px rgba(255,255,255,.86)}
+.tr-pf-card[data-pf="car"] .tr-pf-art{background:linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)}
+.tr-pf-card[data-pf="car"] .tr-pf-lb em{background:linear-gradient(135deg,#047857 0%,#059669 46%,#d97706 100%);color:#fff;font-weight:900;box-shadow:0 2px 6px rgba(5,150,105,.28)}
+.tr-pf-card[data-pf="car"].is-c .tr-pf-lb b{color:#065f46}
+
+/* ── ② 4갈래 가입 세트 시트 — 맨 위까지 100% 확대 ───────────────────────────── */
+.tr-pfld.tr-su{align-items:stretch;justify-content:flex-start}
+.tr-pfld.tr-su .tr-su-card{
+  width:100%;height:100%;max-height:100%!important;min-height:0;overflow:hidden;
+  border-radius:0 0 26px 26px!important;
+  padding-top:env(safe-area-inset-top,0px);
+  background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 60%,#fffbeb 100%)!important;
+  border:1px solid rgba(16,185,129,.5)!important;border-top:0!important;
+  box-shadow:0 24px 50px rgba(6,78,59,.3)!important;
+}
+.tr-pfld.tr-su .tr-su-card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:6px;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,#047857 0%,#10b981 40%,#fbbf24 76%,#fb7185 100%);
+}
+.tr-pfld.tr-su .tr-pfld-hd{
+  background:linear-gradient(120deg,#ecfdf5 0%,#d1fae5 46%,#fef3c7 100%);
+  border-bottom:1.5px solid rgba(251,191,36,.6);
+  padding:13px 14px 10px;gap:8px;
+}
+.tr-pfld.tr-su .tr-pfld-hd b{font-size:16.5px;font-weight:900;color:#065f46;letter-spacing:-.5px}
+.tr-pfld.tr-su .tr-su-card .tr-pfld-hd b{color:#065f46!important;border:1px solid rgba(16,185,129,.65)!important;background:rgba(209,250,229,.88)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 10px rgba(16,185,129,.35)!important}
+.tr-pfld.tr-su .tr-pfld-hd span{font-size:10.5px;font-weight:800;color:#92400e}
+.tr-pfld.tr-su .tr-pfld-x{background:linear-gradient(160deg,#ffffff,#fef3c7);border:1.5px solid #f59e0b;color:#92400e}
+.tr-pfld.tr-su .tr-su-body{padding:11px 14px calc(18px + env(safe-area-inset-bottom,0px))!important;gap:10px!important}
+
+/* 상단 4갈래 탭 — 활성 탭은 에메랄드→앰버 그라데이션 */
+.tr-pfld.tr-su .tr-su-tabs{gap:6px}
+.tr-pfld.tr-su .tr-su-tab{
+  height:54px;border:1.5px solid #a7f3d0;border-radius:15px;
+  background:linear-gradient(180deg,#ffffff,#ecfdf5);color:#065f46;
+  box-shadow:0 2px 7px rgba(6,95,70,.08);
+}
+.tr-pfld.tr-su .tr-su-tab .rk-ico{width:16px;height:16px;color:#059669}
+.tr-pfld.tr-su .tr-su-tab b{font-size:11.5px;font-weight:900}
+.tr-pfld.tr-su .tr-su-tab.on{
+  background:linear-gradient(160deg,#047857 0%,#059669 46%,#d97706 100%);
+  border-color:#fbbf24!important;color:#fff;
+  box-shadow:0 6px 15px rgba(5,150,105,.36), inset 0 0 0 1px rgba(255,255,255,.45)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}
+.tr-pfld.tr-su .tr-su-tab.on .rk-ico{color:#fff}
+
+/* 사진 · 입력칸 · 저장 버튼 포인트 */
+.tr-pfld.tr-su .tr-su-photo{border-color:#a7f3d0;background:linear-gradient(160deg,#ffffff 0%,#ecfdf5 100%)}
+.tr-pfld.tr-su .tr-su-photo-txt b{color:#065f46}
+.tr-pfld.tr-su .tr-su-pbtn.cam{background:linear-gradient(160deg,#d1fae5,#6ee7b7);border-color:#34d399;color:#065f46}
+.tr-pfld.tr-su .tr-su-pbtn.gal{background:linear-gradient(160deg,#fffbeb,#fef3c7);border-color:#fbbf24;color:#92400e}
+.tr-pfld.tr-su .tr-su-lb{color:#065f46}
+.tr-pfld.tr-su .tr-su-f input,.tr-pfld.tr-su .tr-su-sel{
+  width:100%;height:40px;box-sizing:border-box;padding:0 11px;border-radius:12px;
+  border:1.5px solid #a7f3d0;background:#ffffff;color:#0b2540;font-family:inherit;font-size:13px;font-weight:700;outline:none;
+}
+.tr-pfld.tr-su .tr-su-f input:focus,.tr-pfld.tr-su .tr-su-sel:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.tr-pfld.tr-su .tr-su-f.is-miss input{border-color:#e11d48;background:#fff7f8;box-shadow:0 0 0 3px rgba(225,29,72,.16)}
+.tr-pfld.tr-su .tr-su-f.is-miss .tr-su-lb{color:#be123c}
+.tr-pfld.tr-su .tr-su-btn.main{
+  height:52px;font-size:14.5px;font-weight:900;letter-spacing:-.2px;color:#fff;border:0;
+  background:linear-gradient(120deg,#047857 0%,#059669 40%,#10b981 68%,#f59e0b 100%);
+  box-shadow:0 10px 22px rgba(5,150,105,.36), inset 0 0 0 2px rgba(251,191,36,.62);
+  text-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+
+/* ── ③ 누락 칸 전용 팝업 (#suMissPop) ─────────────────────────────────────────── */
+.tr-su-popbd{position:absolute;inset:0;z-index:5;background:rgba(4,20,32,.58)}
+.tr-su-pop{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+  width:calc(100% - 28px);max-width:420px;max-height:calc(100% - 40px);overflow-y:auto;box-sizing:border-box;
+  display:flex;flex-direction:column;gap:10px;padding:18px 15px 15px;border-radius:20px;
+  background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 55%,#fffbeb 100%);
+  border:2px solid #f59e0b;
+  box-shadow:0 24px 54px rgba(4,20,32,.46), 0 0 0 5px rgba(251,191,36,.24);
+  animation:suPopIn .18s ease-out;
+}
+.tr-su-pop[hidden],.tr-su-popbd[hidden]{display:none!important}
+@keyframes suPopIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.tr-su-pop::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:18px 18px 0 0;pointer-events:none;
+  background:linear-gradient(90deg,#e11d48 0%,#f59e0b 48%,#10b981 100%);
+}
+.tr-su-pop-hd{display:flex;align-items:center;gap:8px}
+.tr-su-pop-ico{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,#f59e0b,#e11d48);color:#fff;font-size:14px;font-weight:900;
+}
+.tr-su-pop-hd b{flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;color:#7c2d12;letter-spacing:-.4px}
+.tr-su-pop-x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid #fbbf24;background:#fff;color:#92400e;font-size:13px;font-weight:900}
+.tr-su-pop-sub{margin:0;font-size:11.5px;font-weight:800;color:#92400e;line-height:1.4}
+.tr-su-pop-fields{display:flex;flex-direction:column;gap:9px}
+.tr-su-popf{display:flex;flex-direction:column;gap:3px}
+.tr-su-popf .tr-su-lb{font-size:12px;font-weight:900;color:#065f46}
+.tr-su-popf input{
+  width:100%;height:46px;box-sizing:border-box;padding:0 12px;border-radius:13px;
+  border:2px solid #fbbf24;background:#ffffff;color:#0b2540;font-family:inherit;font-size:15px;font-weight:800;outline:none;
+  box-shadow:0 0 0 3px rgba(251,191,36,.2);
+}
+.tr-su-popf input:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.24)}
+.tr-su-popf.is-miss input{border-color:#e11d48;background:#fff7f8;box-shadow:0 0 0 3px rgba(225,29,72,.16)}
+.tr-su-pop-err{margin:0;padding:8px 10px;border-radius:11px;background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-size:12px;font-weight:900;line-height:1.4}
+.tr-su-pop-err[hidden]{display:none!important}
+.tr-su-pop-save{height:50px!important;font-size:15px!important}
+
+/* ── 다크 모드 — 가입 시트는 기존처럼 밝은 종이 톤 유지 + 새 포인트 색 대비 명시 ── */
+@media (prefers-color-scheme: dark){
+  .tr-pf-card[data-pf="car"]{box-shadow:0 14px 26px -10px rgba(0,0,0,.7)}
+  .tr-pf-card[data-pf="car"].is-c{box-shadow:0 18px 30px -12px rgba(0,0,0,.8), 0 0 0 3px #fbbf24}
+  .tr-pf-card[data-pf="car"].is-l,.tr-pf-card[data-pf="car"].is-r{box-shadow:0 12px 20px -10px rgba(0,0,0,.6), 0 0 0 2px rgba(251,191,36,.55)}
+  .tr-pf-card[data-pf="car"].is-c .tr-pf-lb b{color:#ecfdf5}
+  .tr-pf-card[data-pf="car"] .tr-pf-lb em{background:linear-gradient(135deg,#10b981 0%,#f59e0b 100%);color:#06281d;text-shadow:none}
+
+  .tr-pfld.tr-su .tr-su-card{background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 60%,#fffbeb 100%)!important;border-color:rgba(16,185,129,.6)!important}
+  .tr-pfld.tr-su .tr-pfld-hd{background:linear-gradient(120deg,#ecfdf5 0%,#d1fae5 46%,#fef3c7 100%)}
+  .tr-pfld.tr-su .tr-pfld-hd b{color:#065f46}
+  .tr-pfld.tr-su .tr-pfld-hd span{color:#92400e}
+  .tr-pfld.tr-su .tr-su-tab{background:linear-gradient(180deg,#ffffff,#ecfdf5);color:#065f46;border-color:#a7f3d0}
+  .tr-pfld.tr-su .tr-su-tab .rk-ico{color:#059669}
+  .tr-pfld.tr-su .tr-su-tab.on{background:linear-gradient(160deg,#047857 0%,#059669 46%,#d97706 100%);border-color:#fbbf24;color:#fff}
+  .tr-pfld.tr-su .tr-su-tab.on .rk-ico{color:#fff}
+  .tr-pfld.tr-su .tr-su-f input,.tr-pfld.tr-su .tr-su-sel{background:#ffffff;color:#0b2540;border-color:#a7f3d0}
+  .tr-pfld.tr-su .tr-su-lb,.tr-pfld.tr-su .tr-su-photo-txt b{color:#065f46}
+  .tr-pfld.tr-su .tr-su-photo{background:linear-gradient(160deg,#ffffff 0%,#ecfdf5 100%);border-color:#a7f3d0}
+  .tr-su-pop{background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 55%,#fffbeb 100%);border-color:#f59e0b}
+  .tr-su-pop-hd b{color:#7c2d12}
+  .tr-su-pop-sub{color:#92400e}
+  .tr-su-popf .tr-su-lb{color:#065f46}
+  .tr-su-popf input{background:#ffffff;color:#0b2540}
+}
+
+/* ── 큰글씨 모드(html.rk-big) — 글씨·버튼 확대에도 잘림 0 ───────────────────── */
+html.rk-big .tr-pfld.tr-su .tr-pfld-hd b{font-size:19px}
+html.rk-big .tr-pfld.tr-su .tr-pfld-hd span{font-size:12.5px}
+html.rk-big .tr-pfld.tr-su .tr-su-tab{height:60px}
+html.rk-big .tr-pfld.tr-su .tr-su-tab b{font-size:13.5px}
+html.rk-big .tr-pfld.tr-su .tr-su-tab .rk-ico{width:19px;height:19px}
+html.rk-big .tr-pfld.tr-su .tr-su-btn.main{height:58px!important;font-size:17px!important}
+html.rk-big .tr-su-pop-hd b{font-size:19px}
+html.rk-big .tr-su-pop-sub{font-size:13px}
+html.rk-big .tr-su-popf .tr-su-lb{font-size:14px}
+html.rk-big .tr-su-popf input{height:54px;font-size:17px}
+html.rk-big .tr-su-pop-save{height:58px!important;font-size:17px!important}
+
+/* ── 시트 안 입력칸 포커스(:has(input:focus)) 시 talk-mode.css의 padding-top:10px 밀림 방지 ── */
+.tr-pfld.tr-su.kb-up,.tr-pfld.tr-su:has(input:focus),.tr-pfld.tr-su:has(textarea:focus){padding-top:0!important;justify-content:flex-start!important}

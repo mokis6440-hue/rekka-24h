@@ -8080,7 +8080,8 @@
     { key:'karaoke', label:'노래방',       sub:'반주 · 가사 무대', tag:'레키 노래방', ico:'i-music',   grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)', act:'fn:rkKaraokeOpen' },
     { key:'naver',   label:'네이버',       sub:'검색 · 지도 · 날씨', tag:'검색·지도', ico:'i-globe',   grad:'linear-gradient(160deg,#4ade80 0%,#16a34a 58%,#15803d 100%)', act:'view:naver' },
     { key:'weather', label:'날씨',         sub:'기상 · 미세먼지', tag:'생활 기상',  ico:'i-cloud',   grad:'linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 58%,#0369a1 100%)', act:'gate:life' },
-    { key:'car',     label:'내 차·편의',   sub:'내 차 정보 · 편의', tag:'내 차',    ico:'i-car',     grad:'linear-gradient(160deg,#34d399 0%,#0d9488 58%,#115e59 100%)', act:'gate:carinfo' },
+    /* v815x ① — 13/15 «내 차·편의» → «가입·등록하기» · 부제 «내 차·기사·업체·법인 등록» · 에메랄드→앰버 포인트(act: gate:carinfo 유지) */
+    { key:'car',     label:'가입·등록하기', sub:'내 차·기사·업체·법인 등록', tag:'4갈래 가입', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
     { key:'life',    label:'생활편의',     sub:'생활편의 통합', tag:'편리함을 내 손에', ico:'i-home',    grad:'linear-gradient(160deg,#4ade80 0%,#059669 58%,#065f46 100%)', act:'fn:rkLifeOpen' },
     { key:'guide',   label:'사용설명서',   sub:'이용안내 · FAQ', tag:'안내',      ico:'i-book',    grad:'linear-gradient(160deg,#fbbf24 0%,#b45309 58%,#78350f 100%)', act:'gate:faq' },
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' }
@@ -18567,7 +18568,7 @@
       ] }
   };
   var SU_KEYS = { customer: 'rk_cust_car_v1', driver: 'rk_driver_reg_v1', shop: 'rk-partner-last-v1', fleet: 'rk_fleet_reg_v1' };
-  var suEl = null, suState = { kind: 'customer', info: false, photo: '', photoName: '', vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {} };
+  var suEl = null, suState = { kind: 'customer', info: false, photo: '', photoName: '', vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {}, pop: null, popErr: '' };
   function suLoadSaved(kind) {
     try { var j = JSON.parse(localStorage.getItem(SU_KEYS[kind]) || 'null'); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
   }
@@ -18916,13 +18917,24 @@
     suEl.className = 'tr-pfld tr-su'; suEl.id = 'signupPanel'; suEl.hidden = true;
     suEl.innerHTML = '<div class="tr-pfld-bd" data-sux="1"></div><div class="tr-pfld-card tr-su-card">'
       + '<div class="tr-pfld-hd"><b id="suTitle">가입 · 등록</b><span id="suSub">4갈래 가입 세트</span><button type="button" class="tr-pfld-x" data-sux="1" aria-label="닫기">✕</button></div>'
-      + '<div class="tr-pfld-body tr-su-body" id="suBody"></div></div>';
+      + '<div class="tr-pfld-body tr-su-body" id="suBody"></div></div>'
+      /* v815x ② — 누락 칸 전용 팝업: 비어 있는 필수 칸만 모아 이 팝업에서 바로 입력 → [입력 후 바로 저장] 1탭 */
+      + '<div class="tr-su-popbd" id="suPopBd" hidden data-supopx="1"></div>'
+      + '<div class="tr-su-pop" id="suMissPop" hidden role="dialog" aria-modal="true" aria-labelledby="suPopTitle">'
+      + '<div class="tr-su-pop-hd"><span class="tr-su-pop-ico" aria-hidden="true">!</span><b id="suPopTitle">빠진 칸만 입력하면 바로 저장</b><button type="button" class="tr-su-pop-x" data-supopx="1" aria-label="닫기">✕</button></div>'
+      + '<p class="tr-su-pop-sub" id="suPopSub">비어 있는 필수 칸만 모았어요.</p>'
+      + '<div class="tr-su-pop-fields" id="suPopFields"></div>'
+      + '<p class="tr-su-pop-err" id="suPopErr" role="alert" hidden></p>'
+      + '<button type="button" class="tr-su-btn main tr-su-pop-save" id="suPopSave">입력 후 바로 저장</button>'
+      + '</div>';
     root.appendChild(suEl);
     suEl.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       if (t.closest('[data-sux]')) { closeSignup(); return; }
+      if (t.closest('[data-supopx]')) { suPopClose(); return; }
+      if (t.closest('#suPopSave')) { suPopSubmit(); return; }
       var k = t.closest('[data-sukind]');
-      if (k) { suState.kind = k.getAttribute('data-sukind'); suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle'; suState.photo = ''; suState.photoName = ''; suState.vals = suValsFromSaved(suState.kind); suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); renderSignup(); return; }
+      if (k) { suState.kind = k.getAttribute('data-sukind'); suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle'; suState.photo = ''; suState.photoName = ''; suState.pop = null; suState.popErr = ''; suState.vals = suValsFromSaved(suState.kind); suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); renderSignup(); return; }
       if (t.closest('#suCamBtn')) { var fc = suEl.querySelector('#suCamFile'); if (fc) { fc.value = ''; fc.click(); } return; }
       if (t.closest('#suGalBtn')) { var fg = suEl.querySelector('#suGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
       if (t.closest('#suSave')) { suSubmit(); return; }
@@ -18959,11 +18971,99 @@
     });
     suEl.addEventListener('input', function (e) {
       var t = e.target; if (!t || !t.getAttribute) return;
+      var pfid = t.getAttribute('data-supf');
+      if (pfid) {
+        suState.vals[pfid] = t.value;
+        var mainIn = suEl.querySelector('#su-' + pfid); if (mainIn) mainIn.value = t.value;
+        if (String(t.value || '').trim()) {
+          var w = t.closest ? t.closest('.tr-su-popf') : null; if (w) w.classList.remove('is-miss');
+          var w2 = suEl.querySelector('[data-suf-l="' + pfid + '"]'); if (w2) w2.classList.remove('is-miss');
+          if (mainIn) { mainIn.classList.remove('is-miss'); mainIn.removeAttribute('aria-invalid'); }
+          if (suState.miss.indexOf(pfid) >= 0) suState.miss.splice(suState.miss.indexOf(pfid), 1);
+          var note = suEl.querySelector('#suMissNote');
+          if (note) { if (suState.miss.length) { suState.msg = ''; note.textContent = suMissText(suState.kind); } else if (note.parentNode) note.parentNode.removeChild(note); }
+          var pe = suEl.querySelector('#suPopErr'); if (pe) { pe.hidden = true; pe.textContent = ''; suState.popErr = ''; }
+        }
+        return;
+      }
       var fid = t.getAttribute('data-suf'); if (!fid) return;
       suState.vals[fid] = t.value;
       if (suState.miss.indexOf(fid) >= 0 && String(t.value || '').trim()) { t.classList.remove('is-miss'); }
     });
     return suEl;
+  }
+  /* ══ v815x ② — 누락 칸 전용 팝업 (4갈래 공통) ══════════════════════════════════════
+     [정보 저장하기] 눌렀을 때 비어 있는 필수 칸만 모은 깔끔한 팝업을 띄우고,
+     그 팝업에서 바로 입력 → [입력 후 바로 저장] 한 번으로 저장까지 끝낸다. */
+  function suPopSync() {
+    try {
+      var p = suEl && suEl.querySelector('#suMissPop');
+      window.__talkSignupPop = { open: !!(p && !p.hidden), kind: suState.kind, missing: (suState.pop || []).slice(), err: suState.popErr || '', at: Date.now() };
+      window.__talkSignup = { open: !!(suEl && !suEl.hidden), kind: suState.kind, saved: !!(suState.saved), local: !!(suState.saved && suState.saved.local), server: suState.server, vals: suState.vals, missing: suState.miss.slice(), popup: !!(p && !p.hidden) };
+    } catch (e0) {}
+  }
+  function suPopClose() {
+    suState.pop = null; suState.popErr = '';
+    if (suEl) {
+      var p = suEl.querySelector('#suMissPop'); if (p) p.hidden = true;
+      var b = suEl.querySelector('#suPopBd'); if (b) b.hidden = true;
+    }
+    suPopSync();
+  }
+  function suRenderPop() {
+    if (!suEl) return;
+    var pop = suEl.querySelector('#suMissPop'), bd = suEl.querySelector('#suPopBd');
+    if (!pop || !bd) return;
+    if (!suState.pop || !suState.pop.length) { pop.hidden = true; bd.hidden = true; suPopSync(); return; }
+    var kind = suState.kind, def = SU_KINDS[kind] || SU_KINDS.customer;
+    var flds = def.fields.filter(function (f) { return suState.pop.indexOf(f.id) >= 0; });
+    var h = '';
+    flds.forEach(function (f) {
+      var val = (suState.vals[f.id] != null ? suState.vals[f.id] : '');
+      h += '<label class="tr-su-popf" data-supf-l="' + f.id + '"><span class="tr-su-lb">' + esc(f.label) + ' <em class="tr-su-req">필수</em></span>'
+        + '<input id="suPop-' + f.id + '" data-supf="' + f.id + '" type="' + (f.type === 'tel' ? 'tel' : 'text') + '"' + (f.type === 'tel' ? ' inputmode="tel"' : '') + (f.ac ? ' autocomplete="' + f.ac + '"' : ' autocomplete="off"') + ' placeholder="' + esc(f.ph || '') + '" value="' + esc(val) + '"></label>';
+    });
+    var subEl = pop.querySelector('#suPopSub');
+    if (subEl) subEl.textContent = def.label + ' 가입 · 비어 있는 칸 ' + flds.length + '개만 입력하면 바로 저장돼요';
+    var fw = pop.querySelector('#suPopFields'); if (fw) fw.innerHTML = h;
+    var errEl = pop.querySelector('#suPopErr');
+    if (errEl) { if (suState.popErr) { errEl.textContent = suState.popErr; errEl.hidden = false; } else { errEl.textContent = ''; errEl.hidden = true; } }
+    pop.hidden = false; bd.hidden = false;
+    suPopSync();
+    setTimeout(function () { try { var f0 = pop.querySelector('#suPopFields input'); if (f0) f0.focus({ preventScroll: true }); } catch (eF0) {} }, 30);
+  }
+  function suPopSubmit() {
+    if (!suEl || !suState.pop) return false;
+    var kind = suState.kind, def = SU_KINDS[kind] || SU_KINDS.customer;
+    var ins = suEl.querySelectorAll('#suMissPop [data-supf]');
+    var left = [];
+    for (var i = 0; i < ins.length; i++) {
+      var fid = ins[i].getAttribute('data-supf'), v = String(ins[i].value || '').trim();
+      suState.vals[fid] = v;
+      var m = suEl.querySelector('#su-' + fid); if (m) m.value = v;
+      var w = ins[i].closest ? ins[i].closest('.tr-su-popf') : null;
+      if (!v) { left.push(fid); if (w) w.classList.add('is-miss'); }
+      else if (w) w.classList.remove('is-miss');
+    }
+    var errEl = suEl.querySelector('#suPopErr');
+    var showPopErr = function (msg) { suState.popErr = msg; if (errEl) { errEl.textContent = msg; errEl.hidden = false; } suPopSync(); };
+    var telIn = suEl.querySelector('#suMissPop [data-supf="tel"]');
+    if (telIn && String(telIn.value || '').trim() && String(telIn.value || '').replace(/\D/g, '').length < 8) {
+      var tw = telIn.closest ? telIn.closest('.tr-su-popf') : null; if (tw) tw.classList.add('is-miss');
+      showPopErr('연락처(전화번호)는 숫자 8자리 이상 넣어 주세요.');
+      try { telIn.focus(); } catch (eT) {}
+      return false;
+    }
+    if (left.length) {
+      var names = left.map(function (id) { var ff = def.fields.filter(function (x) { return x.id === id; })[0]; return ff ? ff.label.replace(/\(.*\)/, '').trim() : id; });
+      showPopErr('아직 비어 있어요: ' + names.join(' · ') + ' — 입력한 뒤 다시 눌러 주세요.');
+      try { var f0 = suEl.querySelector('#suMissPop .tr-su-popf.is-miss input'); if (f0) f0.focus(); } catch (eF) {}
+      return false;
+    }
+    suState.pop = null; suState.popErr = '';
+    var ok = suSubmit();
+    try { window.__talkSignupPopSave = { kind: kind, ok: !!ok, at: Date.now(), saved: !!(suState.saved) }; } catch (ePs0) {}
+    return ok;
   }
   function renderSignup() {
     ensureSuDom();
@@ -18979,7 +19079,7 @@
         + '<svg class="rk-ico" width="13" height="13" aria-hidden="true"><use href="#' + d.ico + '"/></svg><b>' + esc(d.label) + '</b></button>';
     });
     h += '</div>';
-    h += '<ol class="tr-su-steps" aria-label="가입 3단계"><li class="on"><i>1</i>📷 카메라 / 🖼️ 갤러리</li><li class="on"><i>2</i>빠진 칸 빨간 안내</li><li class="on"><i>3</i>저장 확인</li></ol>';
+    /* v815x ② — 상단 3개 알약 안내줄(① 📷 카메라/🖼️ 갤러리 · ② 빠진 칸 빨간 안내 · ③ 저장 확인) 삭제 — 글씨 잘림·버튼 착각 제거 */
     if (suState.saved) {
       var s = suState.saved, v = s.vals;
       var sumRows = [];
@@ -18994,6 +19094,7 @@
         + '<p class="tr-su-priv">입력한 정보는 이 폰에 저장되고, 가입 확인을 위해서만 서버로 전송됩니다.</p>'
         + '</div>';
       body.innerHTML = h;
+      suRenderPop();
       try { window.__talkSignup = { open: true, kind: kind, saved: true, local: !!s.local, server: suState.server, vals: v, missing: [] }; } catch (eW0) {}
       return;
     }
@@ -19033,8 +19134,9 @@
     h += '<div class="tr-su-acts"><button type="button" class="tr-su-btn main" id="suSave"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-save"/></svg>정보 저장하기</button></div>';
     h += '<p class="tr-su-priv">계정 없이 바로 가입 · 입력한 정보는 이 폰에만 보관하고, 가입 확인에만 서버로 보냅니다.</p>';
     body.innerHTML = h;
+    suRenderPop();
     try { window.__talkSignup = { open: true, kind: kind, saved: false, local: false, server: 'idle', vals: suState.vals, missing: suState.miss.slice() }; } catch (eW1) {}
-    if (suState.miss.length) { setTimeout(function () { try { var f0 = suEl.querySelector('.tr-su-f.is-miss input'); if (f0) { f0.focus({ preventScroll: false }); } } catch (eF0) {} }, 30); }
+    if (suState.miss.length && !suState.pop) { setTimeout(function () { try { var f0 = suEl.querySelector('.tr-su-f.is-miss input'); if (f0) { f0.focus({ preventScroll: false }); } } catch (eF0) {} }, 30); }
   }
   function suSubmit() {
     var kind = suState.kind, def = SU_KINDS[kind];
@@ -19047,11 +19149,13 @@
       suState.miss = miss;
       var first = def.fields.filter(function (f) { return miss.indexOf(f.id) >= 0; })[0];
       suState.msg = (first ? first.label.replace(/\(.*\)/, '').trim() + ' 필수 칸이 비어 있어요' : '필수 칸이 비어 있어요') + ' — 빨간 칸을 채워 주세요.';
+      suState.pop = miss.slice();   /* v815x ② — 비어 있는 칸만 모은 전용 팝업 */
+      suState.popErr = '';
       renderSignup();
-      try { window.__talkSignupMiss = { kind: kind, missing: miss.slice(), msg: suState.msg }; } catch (eM0) {}
+      try { window.__talkSignupMiss = { kind: kind, missing: miss.slice(), msg: suState.msg, popup: true }; } catch (eM0) {}
       return false;
     }
-    suState.miss = []; suState.msg = '';
+    suState.miss = []; suState.msg = ''; suState.pop = null; suState.popErr = '';
     var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
     var stamp = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
     var obj, localKey = SU_KEYS[kind], pendingKind = 'customer';
@@ -19090,6 +19194,7 @@
     suState.kind = SU_KINDS[kind] ? kind : 'customer';
     suState.info = !!opts.info;
     suState.photo = ''; suState.photoName = ''; suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle';
+    suState.pop = null; suState.popErr = '';
     suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync();
     suState.vals = suValsFromSaved(suState.kind);
     suEl.hidden = false;
@@ -19100,6 +19205,7 @@
   }
   function closeSignup(silent) {
     if (suEl) suEl.hidden = true;
+    suState.pop = null; suState.popErr = '';
     suState.ocrJob++;
     try { window.__talkSignupOpen = ''; } catch (eC0) {}
     if (!silent) rkStackRemove('signup');
@@ -19583,7 +19689,7 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815r'], js: ['assets/rk-life-v731.js?v=815r'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815r'], js: ['assets/rk-docscan-v655.js?v=815r'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },

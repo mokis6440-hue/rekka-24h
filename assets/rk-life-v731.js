@@ -544,9 +544,27 @@
     return '<div class="rklh-vhead"><span class="rklh-vico">' + ico(it.ico || 'i-sparkle', 18) + '</span>'
       + '<div><h3>' + esc(it.t || '') + '</h3><p>' + esc(it.s || '') + '</p></div></div>';
   }
+  /* ══ v815x ③ — «사고·방전 15초 응급키트» → 1/15 긴급출동서비스 «④ 사고대응·보험사» 1탭 직통
+     · 중복 화면 대신 talk.html 바로출동 마법사(dvP4)를 연다 · 실패하면 아래 기존 VIEWS.sos 화면이 안전 폴백 */
+  function openSosDispatch() {
+    try {
+      if (!window.__talk || typeof window.__talk.openGoNow !== 'function') return false;
+      if (!window.__rk815t || typeof window.__rk815t.setStep !== 'function') return false;
+      if (!document.getElementById('dvP4')) return false;
+      closeHub();
+      window.__talk.openGoNow({});
+      var go4 = function () { try { window.__rk815t.setStep(4); } catch (e0) {} };
+      go4();
+      setTimeout(go4, 60);
+      setTimeout(go4, 220);
+      try { window.__rklSosJump = { to: 'dvP4', at: Date.now() }; } catch (e1) {}
+      return true;
+    } catch (e) { return false; }
+  }
   function openFeature(k) {
     var it = KEY2ITEM[k];
     if (!it) return false;
+    if (k === 'sos' && openSosDispatch()) return true;   /* v815x ③ — 응급키트 → ④ 사고대응·보험사 1탭 */
     clearTimers(); stopSpeak();
     if (HUB.featId) { lifeWithdraw(HUB.featId); HUB.featId = ''; }
     HUB.cur = k;
