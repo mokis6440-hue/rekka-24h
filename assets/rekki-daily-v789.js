@@ -20,17 +20,17 @@
   if (window.__rkDaily789) return;
   window.__rkDaily789 = 1;
 
-  var V = '816';
+  var V = '815z';
   var JSON_URL = 'assets/rekki-daily.json?v=' + V;
   var HIST_URL = 'assets/rekki-daily-history.json?v=' + V;
 
   /* 오늘 변신 — JSON 이 늦거나 실패해도 화면은 바로 뜨게 기본값을 품고 시작한다 */
   var FALL = {
-    date: '2026-12-21', weekday: '월', weekdayKo: '월요일',
-    title: '동지 팥죽 & 월요일 출근길 레키', badge: '12/21 월 · 동지 전날',
-    caption: '동지 하루 전 월요일, 팥죽 한 그릇 먹고 힘차게 출발!',
-    features: ['김이 오르는 동지 팥죽 한 그릇(새알심)', '월요일 출근길 힘찬 손 흔들기', '눈 내린 한옥 골목 아침', '동지 전날 따뜻한 한 그릇'],
-    image: 'assets/rekki-daily.png?v=816', motion: 'assets/rekki-daily-motion.mp4?v=816'
+    date: '2026-12-22', weekday: '화', weekdayKo: '화요일',
+    title: '동지 밤 붕어빵·군밤 간식 레키', badge: '12/22 화 · 동지',
+    caption: '동지 밤, 붕어빵 한 봉지 들고 따뜻한 출동 준비!',
+    features: ['김이 오르는 금빛 붕어빵 종이봉지', '군밤 종이콘', '눈 내린 겨울 밤 골목 · 초승달과 별', '동지 밤 따뜻한 간식'],
+    image: 'assets/rekki-daily.png?v=815z', motion: 'assets/rekki-daily-motion.mp4?v=815z'
   };
   var D = FALL;
   var H = { items: [] };

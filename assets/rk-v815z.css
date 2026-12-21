@@ -1,0 +1,247 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815z — ⑳차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
+   ① 2/15 «견인·구난» 원터치 세트 → 단순 요금계산기(data-view="simpfee")
+      · 구간(1~5) · 견인거리 0 0 0 수기 · 할증구분 칩(야간·휴일 +30% · 기상특보 +30% · 고속도로 +10%)
+      · 크레인 [−] 0 [+] · 윈치 [−] 0 [+] · [+ 추가 항목] 접이식(하체작업 · 안전조치/불꽃신호기 · 돌리 · 보관 일수)
+      · 하단 고정 합계 바: 공급가 / 부가세 / 합계 + [표준 요금표 열기] · [공유·복사]
+      · 기존 dsCalc() 엔진·3장 서류 세트(docset) 100% 그대로 공용 (값 1:1 동기화)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#talkRoot .tr-view-simpfee{ background:linear-gradient(180deg,#f4fbff 0%,#eaf6ff 100%); }
+#talkRoot .tr-view-simpfee.is-on{ display:flex; flex-direction:column; }
+
+.sf-wrap{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; position:relative; }
+
+/* ── 헤드: [←] 요금계산기 · [동의서] [계산서] ─────────────────────────────── */
+.sf-head{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:4px 8px;
+  background:rgba(255,255,255,.86); border-bottom:1px solid rgba(125,211,252,.6); }
+.sf-back{ flex:0 0 auto; width:34px; height:34px; border-radius:999px; border:1.5px solid #bae6fd;
+  background:#fff; color:#0369a1; font-size:17px; font-weight:900; line-height:1; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+.sf-title{ font-size:15px; font-weight:900; color:#0b2d4d; letter-spacing:-.3px; white-space:nowrap; }
+.sf-links{ margin-left:auto; display:flex; gap:5px; }
+.sf-link{ height:30px; padding:0 10px; border-radius:999px; border:1.5px solid #bae6fd; background:#f0f9ff;
+  color:#0369a1; font-family:inherit; font-size:11.5px; font-weight:900; line-height:1; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.sf-link:active{ transform:scale(.96); }
+
+/* ── 스크롤 본문 ─────────────────────────────────────────────────────────── */
+.sf-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:7px 10px 9px; display:flex; flex-direction:column; gap:6px; }
+
+.sf-veh{ display:flex; align-items:center; gap:6px; }
+.sf-veh-lb{ flex:0 0 auto; font-size:11.5px; font-weight:900; color:#0369a1; white-space:nowrap; }
+.sf-veh input{ flex:1 1 auto; min-width:0; height:32px; padding:0 10px; border-radius:10px;
+  border:1.5px solid #bae6fd; background:#fff; color:#0b2d4d; font-family:inherit; font-size:14px; font-weight:800;
+  box-sizing:border-box; }
+
+.sf-card{ background:#fff; border:1px solid #dbeafe; border-radius:14px; padding:6px 10px 8px;
+  box-shadow:0 2px 10px rgba(26,105,170,.08); display:flex; flex-direction:column; gap:5px; }
+.sf-lbrow{ display:flex; align-items:baseline; gap:6px; }
+.sf-lb{ font-size:13px; font-weight:900; color:#0b2d4d; letter-spacing:-.2px; white-space:nowrap; }
+.sf-cap{ margin-left:auto; font-size:11px; font-weight:800; color:#0369a1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sf-sub{ font-size:10.5px; font-weight:700; color:#64748b; }
+
+/* 구간 1~5 */
+.sf-segs{ display:flex; gap:5px; }
+.sf-seg{ flex:1 1 0; min-width:0; height:46px; padding:0 2px; border-radius:12px; border:1.5px solid #bae6fd;
+  background:#f8fcff; color:#0b2d4d; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.08; }
+.sf-seg b{ font-size:15px; font-weight:900; letter-spacing:-.4px; white-space:nowrap; }
+.sf-seg small{ font-size:9px; font-weight:800; color:#475569; white-space:nowrap; letter-spacing:-.4px; }
+.sf-seg.on{ background:linear-gradient(160deg,#38bdf8 0%,#2563eb 100%); border-color:transparent; color:#fff;
+  box-shadow:0 3px 10px rgba(37,99,235,.32); }
+.sf-seg.on small{ color:rgba(255,255,255,.92); }
+.sf-seg:active{ transform:scale(.96); }
+
+/* 견인거리 큰 숫자 수기 입력 */
+.sf-kmrow{ display:flex; align-items:center; gap:6px; }
+.sf-km{ flex:1 1 auto; min-width:0; height:54px; padding:0 12px; box-sizing:border-box; border-radius:12px;
+  border:1.5px solid #bae6fd; background:#f8fcff; color:#0b2d4d; text-align:right;
+  font-family:inherit; font-size:30px; font-weight:900; letter-spacing:1px; font-variant-numeric:tabular-nums; }
+.sf-km:focus{ outline:none; border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.18); }
+.sf-kmunit{ flex:0 0 auto; font-size:17px; font-weight:900; color:#0369a1; }
+
+/* 할증구분 칩 1줄 */
+.sf-chips{ display:flex; gap:4px; }
+.sf-chip{ flex:1 1 auto; min-width:0; height:40px; padding:0 4px; border-radius:999px; border:1.5px solid #bae6fd;
+  background:#f8fcff; color:#0b2d4d; font-family:inherit; font-weight:900; letter-spacing:-.5px;
+  font-size:clamp(10.5px, 3.05vw, 13px); white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.sf-chip.on{ background:linear-gradient(160deg,#fb923c 0%,#ea580c 100%); border-color:transparent; color:#fff;
+  box-shadow:0 3px 10px rgba(234,88,12,.3); }
+.sf-chip:active{ transform:scale(.96); }
+
+/* 크레인 · 윈치  [-] 0 [+] */
+.sf-row{ display:flex; align-items:center; gap:8px; }
+.sf-row-lb{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.sf-row-lb b{ font-size:15px; font-weight:900; color:#0b2d4d; white-space:nowrap; }
+.sf-row-lb small{ font-size:10.5px; font-weight:800; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sf-step{ flex:0 0 auto; display:flex; align-items:center; gap:4px; }
+.sf-stepbtn{ width:42px; height:42px; border-radius:12px; border:1.5px solid #bae6fd; background:#fff; color:#0369a1;
+  font-family:inherit; font-size:22px; font-weight:900; line-height:1; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  display:inline-flex; align-items:center; justify-content:center; }
+.sf-stepbtn:active{ transform:scale(.94); }
+.sf-stepbtn.plus{ background:linear-gradient(160deg,#38bdf8 0%,#2563eb 100%); border-color:transparent; color:#fff; }
+.sf-stepval{ min-width:34px; text-align:center; font-size:21px; font-weight:900; color:#0b2d4d; font-variant-numeric:tabular-nums; }
+.sf-stepval.on{ color:#2563eb; }
+
+/* 접이식 [+ 추가 항목] */
+.sf-more{ border:1px solid #dbeafe; border-radius:14px; background:#fff; box-shadow:0 2px 10px rgba(26,105,170,.08); }
+.sf-more > summary{ list-style:none; height:42px; display:flex; align-items:center; justify-content:center; gap:6px;
+  font-size:13px; font-weight:900; color:#0369a1; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.sf-more > summary::-webkit-details-marker{ display:none; }
+.sf-more > summary::before{ content:"+"; font-size:16px; font-weight:900; }
+.sf-more[open] > summary::before{ content:"−"; }
+.sf-more[open] > summary{ border-bottom:1px solid #e0f2fe; }
+.sf-morebody{ padding:8px 10px 10px; display:flex; flex-direction:column; gap:6px; }
+.sf-togs{ display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.sf-tog{ min-height:40px; padding:4px 6px; border-radius:11px; border:1.5px solid #bae6fd; background:#f8fcff;
+  color:#0b2d4d; font-family:inherit; font-size:12px; font-weight:900; line-height:1.15; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; }
+.sf-tog em{ display:block; font-style:normal; font-size:10.5px; font-weight:800; color:#0369a1; }
+.sf-tog.on{ background:linear-gradient(160deg,#38bdf8 0%,#2563eb 100%); border-color:transparent; color:#fff;
+  box-shadow:0 3px 10px rgba(37,99,235,.28); }
+.sf-tog.on em{ color:rgba(255,255,255,.95); }
+.sf-tog:active{ transform:scale(.97); }
+.sf-store{ display:flex; align-items:center; gap:6px; }
+.sf-store .sf-row-lb b{ font-size:13px; }
+
+/* ── 하단 고정 합계 바: 공급가 / 부가세 / 합계 + [표준 요금표 열기] · [공유·복사] ── */
+.sf-bottom{ flex:0 0 auto; border-top:1.5px solid rgba(125,211,252,.75);
+  background:linear-gradient(180deg,#ffffff 0%,#e8f5ff 100%); padding:4px 10px 6px;
+  box-shadow:0 -6px 16px rgba(26,105,170,.12); display:flex; flex-direction:column; gap:4px; }
+.sf-break{ font-size:10.5px; font-weight:800; color:#0369a1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; height:14px; line-height:14px; }
+.sf-sums{ display:grid; grid-template-columns:1fr 1fr 1.3fr; gap:4px; align-items:end; }
+.sf-sum{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+.sf-sum i{ font-style:normal; font-size:10px; font-weight:800; color:#0369a1; line-height:1.1; }
+.sf-sum b{ font-size:15px; font-weight:900; color:#0b2d4d; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.4px; }
+.sf-sum.total b{ font-size:19px; color:#1d4ed8; }
+.sf-acts{ display:flex; gap:5px; }
+.sf-act{ flex:1 1 0; min-width:0; height:40px; border-radius:12px; border:1.5px solid #bae6fd; background:#fff;
+  color:#0369a1; font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.sf-act.main{ flex:1.25 1 0; background:linear-gradient(160deg,#38bdf8 0%,#2563eb 100%); border-color:transparent; color:#fff;
+  box-shadow:0 3px 10px rgba(37,99,235,.3); }
+.sf-act:active{ transform:scale(.97); }
+.sf-toast{ position:absolute; left:50%; bottom:118px; transform:translateX(-50%) translateY(6px); z-index:5;
+  padding:7px 14px; border-radius:999px; background:rgba(11,45,77,.94); color:#fff; font-size:12px; font-weight:900;
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; white-space:nowrap; }
+.sf-toast.is-on{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── v815z — 요금표 2가지 이용법 안내: ① 간편 계산기 · ② 전체 표준 요금표(3장 서류 세트) ── */
+.sf-gbadge{ flex:0 0 auto; height:19px; padding:0 7px; border-radius:999px; display:inline-flex; align-items:center;
+  background:#e0f2fe; border:1px solid #7dd3fc; color:#0369a1; font-size:9.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; }
+.sf-guide{ display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.sf-gopt{ min-width:0; min-height:38px; padding:3px 8px; border-radius:12px; border:1.5px solid #bae6fd; background:#f8fcff;
+  color:#0b2d4d; font-family:inherit; text-align:left; display:flex; flex-direction:column; justify-content:center; gap:1px;
+  line-height:1.1; cursor:pointer; -webkit-tap-highlight-color:transparent; box-sizing:border-box; }
+.sf-gopt b{ font-size:12px; font-weight:900; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sf-gopt small{ font-size:9.5px; font-weight:800; color:#475569; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sf-gopt.on{ background:linear-gradient(160deg,#38bdf8 0%,#2563eb 100%); border-color:transparent; color:#fff;
+  box-shadow:0 3px 10px rgba(37,99,235,.28); cursor:default; }
+.sf-gopt.on small{ color:rgba(255,255,255,.92); }
+.sf-gopt:not(.on):active{ transform:scale(.97); }
+/* [② 전체 표준 요금표 열기] 버튼 2줄 라벨 (b + small 보조 안내) */
+.sf-act{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1.08; padding:0 6px; }
+.sf-act b{ font-size:12.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; }
+.sf-act small{ font-size:8.5px; font-weight:800; letter-spacing:-.2px; white-space:nowrap; opacity:.9; }
+/* v815z — #c595 구난동의서 바로가기 카드 아이콘: 이모지 □ 깨짐 대신 인라인 SVG */
+.rk-sc-ico svg{ display:block; width:14px; height:14px; }
+
+/* ── 큰글씨 모드(첫 접속 기본) ───────────────────────────────────────────── */
+html.rk-big .sf-title{ font-size:17px; }
+html.rk-big .sf-gbadge{ height:20px; font-size:10px; }
+html.rk-big .sf-gopt{ min-height:40px; }
+html.rk-big .sf-gopt b{ font-size:13px; }
+html.rk-big .sf-gopt small{ font-size:10px; }
+html.rk-big .sf-act b{ font-size:13px; }
+html.rk-big .sf-act small{ font-size:9px; }
+html.rk-big .sf-link{ height:32px; font-size:12.5px; }
+html.rk-big .sf-seg{ height:46px; }
+html.rk-big .sf-seg b{ font-size:17px; }
+html.rk-big .sf-seg small{ font-size:9.5px; }
+html.rk-big .sf-km{ height:52px; font-size:34px; }
+html.rk-big .sf-lb{ font-size:14.5px; }
+html.rk-big .sf-chip{ height:38px; }
+html.rk-big .sf-row-lb b{ font-size:16.5px; }
+html.rk-big .sf-row-lb small{ font-size:11px; }
+html.rk-big .sf-stepbtn{ width:42px; height:42px; font-size:24px; }
+html.rk-big .sf-stepval{ font-size:23px; }
+html.rk-big .sf-more > summary{ height:40px; font-size:14px; }
+html.rk-big .sf-tog{ font-size:12.5px; }
+html.rk-big .sf-sum b{ font-size:16px; }
+html.rk-big .sf-sum.total b{ font-size:21px; }
+html.rk-big .sf-act{ height:42px; font-size:13px; }
+
+/* 폰(480px 이하) — ①·② 이용법 안내 줄을 넣어도 한 화면에 스크롤 0 (여백·간격만 압축) */
+@media (max-width:480px){
+  .sf-scroll{ gap:4px; padding:4px 10px 5px; }
+  .sf-card{ padding:4px 10px 5px; gap:3px; }
+}
+/* 좁은 폰(360px 이하) — 구간·견인거리·할증·크레인·윈치·추가 항목까지 한 화면에(스크롤 0) */
+@media (max-width:380px){
+  .sf-seg b{ font-size:14px; }
+  .sf-seg small{ font-size:8.5px; }
+  html.rk-big .sf-seg b{ font-size:15.5px; }
+  html.rk-big .sf-seg small{ font-size:9px; }
+  .sf-km{ font-size:27px; height:48px; }
+  html.rk-big .sf-km{ font-size:30px; height:52px; }
+  .sf-sum b{ font-size:14px; }
+  .sf-sum.total b{ font-size:17.5px; }
+  html.rk-big .sf-sum.total b{ font-size:19px; }
+  .sf-scroll{ gap:3px; padding:3px 8px 4px; }
+  .sf-card{ padding:4px 8px 4px; gap:3px; }
+  .sf-veh input{ height:28px; font-size:13px; }
+  .sf-head{ padding:2px 8px; }
+  .sf-back{ width:30px; height:30px; font-size:15px; }
+  html.rk-big .sf-seg{ height:40px; }
+  html.rk-big .sf-seg b{ font-size:15px; }
+  html.rk-big .sf-chip{ height:32px; }
+  html.rk-big .sf-stepbtn{ width:40px; height:36px; }
+  html.rk-big .sf-more > summary{ height:34px; }
+  html.rk-big .sf-km{ height:44px; font-size:28px; }
+  html.rk-big .sf-gopt{ min-height:38px; padding:2px 7px; }
+  html.rk-big .sf-gopt b{ font-size:12.5px; }
+  html.rk-big .sf-gopt small{ font-size:9.5px; }
+  .sf-bottom{ padding:3px 8px 5px; }
+  .sf-break{ display:none; }
+  .sf-acts .sf-act{ height:38px; }
+  html.rk-big .sf-act{ height:38px; }
+}
+/* PC·TV 넓은 화면 — 가운데 정렬로 가독성 유지 */
+@media (min-width:900px){
+  .sf-scroll, .sf-bottom{ padding-left:max(10px, calc((100% - 720px) / 2)); padding-right:max(10px, calc((100% - 720px) / 2)); }
+}
+
+/* ── 다크 모드 (폰 시스템 다크 자동) ────────────────────────────────────────── */
+@media (prefers-color-scheme: dark){
+  #talkRoot .tr-view-simpfee{ background:linear-gradient(180deg,#081422 0%,#0b1b2d 100%); }
+  .sf-head{ background:rgba(13,32,49,.94); border-bottom-color:rgba(56,120,170,.55); }
+  .sf-back{ background:#0e2134; border-color:rgba(125,211,252,.4); color:#7dd3fc; }
+  .sf-title{ color:#eaf4ff; }
+  .sf-link{ background:#0e2134; border-color:rgba(125,211,252,.4); color:#9bd8ff; }
+  .sf-veh-lb{ color:#7dd3fc; }
+  .sf-veh input{ background:#0b1d30; border-color:rgba(125,211,252,.4); color:#eaf4ff; }
+  .sf-card, .sf-more{ background:#0e2134; border-color:rgba(125,211,252,.25); box-shadow:none; }
+  .sf-lb, .sf-row-lb b, .sf-stepval{ color:#eaf4ff; }
+  .sf-cap, .sf-sub, .sf-row-lb small{ color:#7dd3fc; }
+  .sf-seg, .sf-chip{ background:#10304a; border-color:rgba(125,211,252,.4); color:#cfe8fb; }
+  .sf-seg small{ color:#8fc7ea; }
+  .sf-km{ background:#0b1d30; border-color:rgba(125,211,252,.45); color:#eaf4ff; }
+  .sf-kmunit{ color:#7dd3fc; }
+  .sf-stepbtn{ background:#0e2134; border-color:rgba(125,211,252,.4); color:#9bd8ff; }
+  .sf-stepval.on{ color:#38bdf8; }
+  .sf-more > summary{ color:#7dd3fc; }
+  .sf-more[open] > summary{ border-bottom-color:rgba(125,211,252,.25); }
+  .sf-tog{ background:#10304a; border-color:rgba(125,211,252,.4); color:#cfe8fb; }
+  .sf-tog em{ color:#7dd3fc; }
+  .sf-bottom{ background:linear-gradient(180deg,#0e2134 0%,#0b2d4d 100%); border-top-color:rgba(56,120,170,.55); box-shadow:0 -6px 16px rgba(0,0,0,.35); }
+  .sf-break{ color:#7dd3fc; }
+  .sf-sum i{ color:#7dd3fc; }
+  .sf-sum b{ color:#eaf4ff; }
+  .sf-sum.total b{ color:#7dd3fc; }
+  .sf-act{ background:#0e2134; border-color:rgba(125,211,252,.4); color:#9bd8ff; }
+  .sf-gbadge{ background:#10304a; border-color:rgba(125,211,252,.4); color:#9bd8ff; }
+  .sf-gopt{ background:#10304a; border-color:rgba(125,211,252,.4); color:#cfe8fb; }
+  .sf-gopt small{ color:#8fc7ea; }
+}

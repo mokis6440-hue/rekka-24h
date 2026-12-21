@@ -1,21 +1,21 @@
 {
-  "version": "v816",
-  "date": "2026-12-21",
-  "weekday": "월",
-  "weekdayKo": "월요일",
-  "title": "동지 팥죽 & 월요일 출근길 레키",
-  "badge": "12/21 월 · 동지 전날",
-  "caption": "동지 하루 전 월요일, 팥죽 한 그릇 먹고 힘차게 출발!",
+  "version": "v815z",
+  "date": "2026-12-22",
+  "weekday": "화",
+  "weekdayKo": "화요일",
+  "title": "동지 밤 붕어빵·군밤 간식 레키",
+  "badge": "12/22 화 · 동지",
+  "caption": "동지 밤, 붕어빵 한 봉지 들고 따뜻한 출동 준비!",
   "season": "겨울",
   "weather": "눈",
   "features": [
-    "김이 오르는 동지 팥죽 한 그릇(새알심)",
-    "월요일 출근길 힘찬 손 흔들기",
-    "눈 내린 한옥 골목 아침",
-    "동지 전날 따뜻한 한 그릇"
+    "김이 오르는 금빛 붕어빵 종이봉지",
+    "군밤 종이콘",
+    "눈 내린 겨울 밤 골목 · 초승달과 별",
+    "동지 밤 따뜻한 간식"
   ],
-  "image": "assets/rekki-daily.png?v=816",
-  "motion": "assets/rekki-daily-motion.mp4?v=816",
-  "poster": "assets/rekki-daily.png?v=816",
+  "image": "assets/rekki-daily.png?v815z",
+  "motion": "assets/rekki-daily-motion.mp4?v815z",
+  "poster": "assets/rekki-daily.png?v815z",
   "maker": "haru-han-beon rekki transformation"
 }

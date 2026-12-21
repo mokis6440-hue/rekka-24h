@@ -551,8 +551,23 @@
     }
     /* v806 — 3장 컬러 서류 세트: 평소엔 위 화면을 접지 않고 크게 유지 · v807c — 채팅 입력칸(kb-open)이나 말하기(녹음·생각·말함·바쁨)를 시작하면
        손으로 76%까지 펼쳐 고정했더라도 자동으로 접힌다(하단 입력바·채팅사용성 확보) */
+    /* v815z — 단순 요금계산기: 열면 최대 확장 유지 · 레키 답변 낭독 중에도 접지 않음 · 채팅 입력칸을 잡았거나 말을 시작할 때만 접힘 */
+    if (state.view === 'simpfee') {
+      var sfAe = null; try { sfAe = document.activeElement; } catch (eSfA0) {}
+      var sfInWrap = !!(sfAe && sfAe.closest && sfAe.closest('#sfWrap'));
+      var sfFocus = (!sfInWrap) && ((sfAe === textInput) || (typeof kbState !== 'undefined' && kbState));
+      if (state.rec || state.thinking || sfFocus) {
+        if (state.mode !== 'collapsed') setMode('collapsed');
+        return;
+      }
+      if (state.mode !== 'expanded') setMode('expanded');
+      sfMaxLock('auto');
+      return;
+    }
     if (state.view === 'docset') {
-      var docTalking = state.rec || state.thinking || state.speaking || state.busy;
+      /* v815z — 레키가 답을 읽어 주는 동안(speaking·busy)에는 3장 서류 세트를 접지 않는다:
+         «열었어요» 하고 실제로는 미니 바만 보이던 버그(#c590→#c591 · #c595→#c596) 수정 */
+      var docTalking = state.rec || state.thinking;
       /* v807c — 채팅 입력칸을 누르면(kb-open 또는 포커스) 말을 하지 않아도 접힌 상태를 유지한다 */
       var docFocus = false;
       try { docFocus = (document.activeElement === textInput) || (typeof kbState !== 'undefined' && kbState); } catch (eDf) {}
@@ -1513,7 +1528,7 @@
     var changed = state.view !== name;
     rkTabPrevView = prevViewForDoc;
     if (!rkTabSuppress) { try { rkTabHookViewOpen(name, opts); } catch (eTbH) {} }
-    if (changed && /^(youtube|reel|route|cctv|docset|fee|naver|main|multi|home|daily|docscan)$/.test(name)) { try { blurInputForScreen('view:' + name); } catch (eBv0) {} }
+    if (changed && /^(youtube|reel|route|cctv|docset|fee|naver|main|multi|home|daily|docscan|simpfee)$/.test(name)) { try { blurInputForScreen('view:' + name); } catch (eBv0) {} }
     /* v801y — 새 화면을 열거나 새 유튜브 영상을 틀면 위 화면을 기본 높이로 펼친다(자동 말림 29% 해소) */
     if (changed || opts.query != null) ensureViewExpanded('open:' + name);
     var raw = opts.raw || '';
@@ -1546,6 +1561,7 @@
       /* v807g ⑥ — 다른 화면·홈으로 전환하면 문서 스캔 패널은 즉시 hidden + 정리(채팅방 잔상 0) */
       if (name !== 'docscan') { try { var dsd0 = document.getElementById('rkd-scan'); if (dsd0 && !dsd0.hidden) closeDocScan(true); } catch (eDsX0) {} }
       if (name !== 'docset') { try { if (dsf.open) dsCloseFull(true); } catch (eDsfX0) {} }
+      if (prevViewForDoc === 'simpfee' && name !== 'simpfee') { try { root.style.removeProperty('--sf-dummy'); } catch (eSfL0) {} }
       /* v807g ① — 레키와 일상대화 무대 ↔ 미니 자리(다른 화면 열릴 때 가람 0) */
       try { syncDaily(); } catch (eDyX0) {}
       try { viewsHost.scrollLeft = 0; Object.keys(viewEls).forEach(function (k) { try { viewEls[k].scrollLeft = 0; } catch (eVs0) {} }); } catch (eVs1) {}   /* v807f — 카드 포커스·클릭으로 뷰가 가로로 밀리지 않게 */
@@ -1596,6 +1612,9 @@
       try { dsMaxLock('open'); } catch (eDsMx0) {}
       setTimeout(function () { try { dsMaxLock('open2'); } catch (eDsMx2) {} }, 80);
       setTimeout(function () { try { dsMaxLock('open3'); } catch (eDsMx3) {} }, 240);
+    } else if (name === 'simpfee') {
+      /* v815z — 단순 요금계산기: 열면 최대 확장 · dsCalc 엔진 공용 */
+      try { cancelLoading(); sfOnOpen(opts); } catch (eSf0) {}
     } else if (name === 'main') ensureMainFrame(raw);
     else if (name === 'reel') { try { syncReelAspect(); } catch (eRlA) {} try { rk815oScale(); rk815oHookVideos(); } catch (eRlS) {} try { tvCastSyncGet(); tvCastGlassPos(); } catch (eRlC) {} cancelLoading(); }
     else if (name === 'multi') {
@@ -4315,7 +4334,10 @@
     var saI = matchShowAllCtxCmd(q) || matchShowAllCtxCmd(raw);
     if (saI) {
       if (saI.pair) { var saIR = applyMultiCmd({ kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' }); return { kind: 'multi', res: saIR }; }
-      return { kind: 'showask' };
+      /* v815z — #c594·#c597 «다보여줘»: 열린 탭 2개 이상이면 되묻지 않고 바로 2분할/3분할 · 1개면 현재 탭 + 관련 1개 안내 */
+      var saIA = rkShowAllApply();
+      if (saIA.multi) return { kind: 'multi', res: saIA.res, reply: saIA.reply };
+      return { kind: 'showask', reply: saIA.reply };
     }
     /* v804 — 배경 효과 · 멀티 모니터 (모델이 의도를 되짚어 준 경우에도 로컬 처리) */
     var bgI = matchBgFxCmd(q) || matchBgFxCmd(raw);
@@ -4377,8 +4399,20 @@
       openView('route', { cmd: routeCmd, raw: q });
       return { kind: 'route', cmd: routeCmd, promise: state.routePromise || null };
     }
-    /* 표준 요금표 */
-    if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all)) { openView('fee', { raw: raw || q }); return { kind: 'fee' }; }
+    /* 표준 요금표 — v815z: 단순 요금계산기(simpfee) 우선 · 계산서/동의서는 3장 서류 세트 그대로 (+ 말한 값 자동 기입 #c586·#c589) */
+    if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all)) {
+      var dfp = null; try { dfp = rkDocSetPrefillText(text || q || cmd || ''); } catch (eDfp0) { dfp = null; }
+      if (/(계산서|청구서)/.test(all) && !/요금표/.test(all)) {
+        openDocSet('invoice'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp1) {}
+        return { kind: 'docset', reply: rkDocSetOpenReply('invoice', dfp) };
+      }
+      if (/동의서/.test(all) && !/요금표/.test(all)) {
+        openDocSet('consent'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp2) {}
+        return { kind: 'docset', reply: rkDocSetOpenReply('consent', dfp) };
+      }
+      openSimpleFee({ prefill: dfp });
+      return { kind: 'fee', reply: rkDocSetOpenReply('fee', dfp) };
+    }
     /* 유튜브 — 말하면 위 화면에 플레이어를 바로 연다 (v801h)
        /api/intent 는 "유튜브에서 임영웅 틀어줘" 도 command 를 "유튜브 열어줘" 로 줄여 주므로
        검색어는 교정된 전체 발화(q)에서 뽑는다. */
@@ -4443,7 +4477,9 @@
     var saL = matchShowAllCtxCmd(s);
     if (saL) {
       if (saL.pair) { var saLR = applyMultiCmd({ kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' }); return { kind: 'multi', res: saLR }; }
-      return { kind: 'showask' };
+      var saLA = rkShowAllApply();
+      if (saLA.multi) return { kind: 'multi', res: saLA.res, reply: saLA.reply };
+      return { kind: 'showask', reply: saLA.reply };
     }
     var bgL = matchBgFxCmd(s);
     if (bgL) return { kind: 'bgfx', res: applyBgFxCmd(bgL) };
@@ -4510,7 +4546,7 @@
     }
     if (act.kind === 'cctvmap') return '네! 내 주변 CCTV 카메라 설치 위치를 지도에 핀으로 표시했어요. 핀을 누르면 카메라 이름과 거리를 알려 드려요.';
     if (act.kind === 'cctv') return (act.res && act.res.place) ? ('네! ‘' + act.res.place + '’ 주변 도로 CCTV 6분할 화면을 위 모니터에 펼쳤어요.') : '네! 내 주변 도로 CCTV 영상을 위 화면에 깔았어요. 카드를 톡 하면 크게 볼 수 있어요.';
-    if (act.kind === 'fee') return '네! 표준 요금표를 위 화면에 띄웠어요. 톤수와 거리를 말씀하시면 요금을 계산해 드릴게요.';
+    if (act.kind === 'fee') return act.reply || '네! 단순 요금계산기로 열었어요. 구간과 견인거리만 넣으면 바로 계산돼요.';
     if (act.kind === 'youtube') {
       var yres = null;
       try { yres = act.promise ? await act.promise : null; } catch (eYt) {}
@@ -4531,7 +4567,7 @@
     if (act.kind === 'home') return '네, 처음 화면으로 돌아왔어요.';
     if (act.kind === 'glassmenu') return '네! 유리 폴더 전체 메뉴를 폈어요. 폴더를 톡 하면 그 자리에서 아이콘이 펼쳐져요.';
     if (act.kind === 'bgfx') return act.res && act.res.reply ? act.res.reply : '네!';
-    if (act.kind === 'showask') return '어떤 화면을 같이 띄울까요? «지도와 CCTV 보여줘»처럼 말씀해 주세요.';
+    if (act.kind === 'showask') return act.reply || '어떤 화면을 같이 띄울까요? «지도와 CCTV 보여줘»처럼 말씀해 주세요.';
     if (act.kind === 'multi') return multiReplyText(act.res);
     if (act.kind === 'nationwide') return '네! 전국 관제 지도를 위 모니터에 바로 열었어요. 지도에서 전국을 한눈에 보고, 도로 CCTV도 바로 이어서 볼 수 있어요.';
     if (act.kind === 'camera') return (act.res && act.res.reply) || '네! 만능 카메라 열었어요. 무엇이든 찍으면 레키가 바로 판독해 드려요.';
@@ -4578,6 +4614,8 @@
        · 탭 시 해당 화면 즉시 활성화 + 확대(applyExpandViewCmd) · 기존 위젯·부채꼴·고무줄 구조 100% 유지
      ══════════════════════════════════════════════════════════════════════════ */
   var scPending = null;
+  /* v815z — #c595 구난동의서 카드 앞 □(이모지 tofu 깨짐) 제거: OS 이모지 폰트 대신 인라인 SVG 문서 아이콘 */
+  var RK_SC_SVG_CONSENT = '<svg class="rk-sc-svg" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10.5 12h4M10.5 16h4"/></svg>';
   var RK_SC_META = {
     route: { ico: '🗺️', label: '경로·지도' },
     cctv: { ico: '📹', label: '도로 CCTV' },
@@ -4593,7 +4631,7 @@
       var pg = 1; try { pg = (typeof ds !== 'undefined' && ds && ds.page != null) ? ds.page : 1; } catch (e0) {}
       if (opts && (opts.dsPage === 'consent' || opts.dsPage === 0)) pg = 0;
       else if (opts && (opts.dsPage === 'invoice' || opts.dsPage === 2)) pg = 2;
-      if (pg === 0) return { view: 'docset', dsPage: 0, target: 'consent', ico: '📄', label: '구난동의서' };
+      if (pg === 0) return { view: 'docset', dsPage: 0, target: 'consent', ico: RK_SC_SVG_CONSENT, label: '구난동의서' };
       if (pg === 2) return { view: 'docset', dsPage: 2, target: 'invoice', ico: '🧾', label: '표준요금계산서' };
       return { view: 'docset', dsPage: 1, target: '', ico: '📄', label: '표준 요금표' };
     }
@@ -4765,7 +4803,10 @@
         var saRes0 = applyMultiCmd({ kind: 'multi', n: 2, layout: ['cctv', 'route'], pair: 'mapCctv', label: '지도 + 도로 CCTV 2분할' });
         finishWithReply(multiReplyText(saRes0), { intent: 'multi', command: '지도와 도로 CCTV 2분할' }, null);
       } else {
-        finishWithReply('어떤 화면을 같이 띄울까요? «지도와 CCTV 보여줘»처럼 말씀해 주세요.', { intent: 'chat', command: '' }, null);
+        /* v815z — #c594·#c597: 열린 탭 2개 이상 → 즉시 분할 보기 · 1개 → 현재 탭 + 관련 1개 안내 */
+        var saA0 = rkShowAllApply();
+        if (saA0.multi) finishWithReply(saA0.reply, { intent: 'multi', command: '열린 창 다보여줘' }, null);
+        else finishWithReply(saA0.reply, { intent: 'chat', command: '' }, null);
       }
       return;
     }
@@ -4974,6 +5015,22 @@
       return;
     }
     /* v807 (steering) — 3장 서류 세트 자연어 동의어: 요금표·동의서·계산서 양식 → 해당 탭 직통 오픈 */
+    /* v815z — #c591·#c596: «표준 요금표/동의서/계산서» 직후 «열어줘»·«보여줘» → AI 탭 분류로 새지 않고 그 화면을 바로 크게 펼쳐 보여 준다 */
+    var dsnRe = (typeof matchDocSetReopenCmd === 'function') ? matchDocSetReopenCmd(text) : null;
+    if (dsnRe) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      if (dsnRe.page === 'fee') { openSimpleFee(); try { sfMaxLock('reopen'); } catch (eRo0) {} }
+      else { var dsnRePg = openDocSet(dsnRe.page); try { dsMaxLock('reopen'); } catch (eRo1) {} }
+      try { window.__talkDocReopen = { page: dsnRe.page, view: state.view, at: Date.now(), h: Math.round(appPane.getBoundingClientRect().height) }; } catch (eRo2) {}
+      finishWithReply(rkDocSetOpenReply(dsnRe.page, null), { intent: 'docset', command: { page: dsnRe.page, label: dsnRe.page === 'consent' ? '구난동의서' : (dsnRe.page === 'invoice' ? '표준요금 계산서' : '표준 요금표') } }, null);
+      return;
+    }
     var dsnCmd = (typeof matchDocSetOpenCmd === 'function') ? matchDocSetOpenCmd(text) : null;
     if (dsnCmd) {
       if (state.rec) stopRec('cancel');
@@ -4983,8 +5040,18 @@
       noteActivity(); updateAuto(); updateRekki();
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
-      openDocSet(dsnCmd.page);
-      finishWithReply('네! ' + dsnCmd.label + ' — 3장 컬러 서류 세트에서 바로 열었어요. 왼쪽으로 넘기면 구난동의서, 오른쪽으로 넘기면 표준요금 계산서로 이어져요.', { intent: 'docset', command: dsnCmd }, null);
+      /* v815z — #c586·#c589: 말한 차량번호·톤수→구간·거리·특장차를 그대로 채워서 연다 · 첫 턴에 실제로 바로 펼쳐 보여 준다 */
+      var dsnPre = null; try { dsnPre = rkDocSetPrefillText(text); } catch (eDp0) { dsnPre = null; }
+      if (dsnCmd.page === 'fee') {
+        openSimpleFee({ prefill: dsnPre });
+        try { sfMaxLock('open'); } catch (eSfO0) {}
+      } else {
+        openDocSet(dsnCmd.page);
+        try { if (dsnPre) rkDocSetApplyPrefill(dsnPre); } catch (eDp1) {}
+        try { dsMaxLock('open'); } catch (eDsO1) {}
+      }
+      try { window.__talkDocOpen = { page: dsnCmd.page, view: state.view, pre: dsnPre, at: Date.now(), h: Math.round(appPane.getBoundingClientRect().height) }; } catch (eDo2) {}
+      finishWithReply(rkDocSetOpenReply(dsnCmd.page, dsnPre), { intent: 'docset', command: dsnCmd }, null);
       return;
     }
     /* v807 — 차량번호별 촬영 폴더: “오늘 촬영 묶음 보여줘” · “87노3018 아까 찍은 거 합쳐서 견적 뽑아줘” (로컬 즉시) */
@@ -5711,6 +5778,15 @@
           var postTxt = quoteEstimateReply(qePost, rtPost);
           try { window.__talkQuoteLast = { q: qePost, rt: rtPost && rtPost.ok ? { km: rtPost.km, min: rtPost.min } : null, reply: postTxt, via: 'ai-quote', slots: qePost.slots || null, time: qePost._time || null, calc: qePost._calc || null }; } catch (eQl) {}
           ai = { reply: postTxt, intent: 'quote', command: qePost, followups: [] };
+        }
+      }
+      /* v815z — #c587: 직전 견적 맥락에서 «금액 산출표로»·«금액 정리»·«합계» 후속 질문 → AI 가 할증을 복리로 곱한 답(508,600원) 대신 규칙 엔진(합산 1회 곱셈 · 481,600원)으로 보정 */
+      if (ai && ai.reply && state.lastQuoteCtx && (Date.now() - (state.lastQuoteCtxAt || 0)) < 30 * 60 * 1000) {
+        var qfu2 = null; try { qfu2 = matchQuoteFollowupCmd(text); } catch (eQfu0) { qfu2 = null; }
+        if (qfu2 && (!ai.intent || ai.intent === 'chat' || ai.intent === 'quote' || ai.intent === 'unknown' || ai.intent === 'smalltalk')) {
+          var postTxt2 = quoteEstimateReply(qfu2, null);
+          try { window.__talkQuoteLast = { q: qfu2, rt: null, reply: postTxt2, via: 'ai-quote-fix', time: qfu2._time || null, calc: qfu2._calc || null }; window.__talkQuoteFix = { at: Date.now(), from: String(ai.reply || '').slice(0, 200), to: postTxt2 }; } catch (eQl2) {}
+          ai = Object.assign({}, ai, { reply: postTxt2, intent: 'quote', command: qfu2 });
         }
       }
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
@@ -7327,7 +7403,7 @@
      · 말로 "오른쪽에 유튜브 준비해 줘" → matchSlotAssignCmd → 옆 칸 장전 + 탭 라벨 갱신
      · 홈 [전체 메뉴 한눈에 보기 (60+)] → 4분야 서랍(70개) → 톡방 뷰 즉시 전환 / 본 앱 화면 연결 */
   var FEATURE_VIEWS = ['cctv', 'route', 'fee', 'youtube', 'naver'];
-  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱', reel: '공지사항 TV', docset: '요금표·서류',
+  var VIEW_LABEL = { home: '처음', cctv: '도로 CCTV', route: '경로 지도', fee: '표준 요금표', youtube: '유튜브', naver: '네이버', main: '본 앱', reel: '공지사항 TV', docset: '요금표·서류', simpfee: '요금 계산기',
     multi: '멀티 모니터', daily: '레키와 일상대화', docscan: '문서 스캔' };   /* v813d — 말림 미니 바 제목이 «화면»으로 뭉뚱그려지지 않게 실제 화면 이름 */
   var DEFAULT_RIGHT = { cctv: 'route', route: 'cctv', naver: 'youtube', fee: 'rel:fee', youtube: 'rel:youtube' };
   var REL_LABEL = { 'rel:fee': '요금 계산기·동의서', 'rel:youtube': '레키 TV·노래방', guide: '사용법' };
@@ -8122,7 +8198,7 @@
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
     { key:'set:dispatch', hset:'dispatch', label:'긴급출동서비스', sub:'실시간 위치·접수·관제', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },   /* v815t ① — 1/20 카드 제목 «긴급출동서비스» / «실시간 위치·접수·관제» */
-    { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'동의서 · 요금표 · 계산서', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
+    { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'① 간편 계산기 · ② 전체 요금표', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
     { key:'set:rest',     hset:'rest',     label:'휴식', sub:'공식채널 · 유튜브 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
   ];
@@ -9437,7 +9513,7 @@
   function volAllowedView(v) {
     /* v807g — 일상대화 무대·문서 스캔은 소리 없는 화면 → 볼륨 아이콘 숨김 */
     /* v813b — 멀티 모니터 화면의 둥둥 뜨는 회색 스피커 동그라미(#volFab) 완전 삭제(각 칸 개별 스피커·입력칸 타건음 토글로 중복 · 겹침 0) */
-    return !(v === 'home' || v === 'route' || v === 'fee' || v === 'docset' || v === 'cctv' || v === 'naver' || v === 'daily' || v === 'docscan' || v === 'multi');
+    return !(v === 'home' || v === 'route' || v === 'fee' || v === 'docset' || v === 'simpfee' || v === 'cctv' || v === 'naver' || v === 'daily' || v === 'docscan' || v === 'multi');
   }
   function touchVolAuto(ms) {
     clearTimeout(volUi.hideT); volUi.hideT = 0;
@@ -12133,10 +12209,11 @@
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     if (name === 'docs') {
-      openDocSet('fee');
+      /* v815z — 2/15 «견인·구난» 원터치 세트 → 단순 요금계산기 (값은 3장 서류 세트와 공용 · [표준 요금표 열기]로 전체 표) */
+      openSimpleFee();
       mm.set = 'docs'; mm.addOrder = MM_SET_ADD.docs.slice();
-      setTimeout(function () { try { if (state.view === 'docset') dsAutoMax(); } catch (eD) {} }, 40);
-      try { window.__talkHomeSet = { set: 'docs', label: '서류', view: 'docset', at: Date.now() }; } catch (e2) {}
+      setTimeout(function () { try { if (state.view === 'simpfee') sfMaxLock('docs'); } catch (eD) {} }, 40);
+      try { window.__talkHomeSet = { set: 'docs', label: '견인·구난', view: 'simpfee', at: Date.now() }; } catch (e2) {}
       return true;
     }
     var l = HOME_SETS[name].layout;
@@ -13624,7 +13701,8 @@
     naver:   { tag: '네이버', ph: '네이버에서 찾을 내용을 적거나 말씀하세요', ex: ['안산 대형렉카 검색해줘', '주변 정비소 찾아줘'] },
     cctv:    { tag: 'CCTV',   ph: '보고 싶은 도로를 적거나 말씀하세요', ex: ['경부고속도로 CCTV 보여줘', '6분할로 열어줘'] },
     fee:     { tag: '요금표', ph: '톤수와 거리를 적거나 말씀하세요', ex: ['5톤 30km 요금 얼마야', '야간 할증 포함 견적'] },
-    docset:  { tag: '요금표', ph: '예: 350km 5구간 · 인력 2명 30만원', ex: ['350km 5구간', '인력 2명 30만원', '기타 깔깔이 4만원'] }
+    docset:  { tag: '요금표', ph: '예: 350km 5구간 · 인력 2명 30만원', ex: ['350km 5구간', '인력 2명 30만원', '기타 깔깔이 4만원'] },
+    simpfee: { tag: '요금계산기', ph: '구간·거리·특장을 말해도 돼요', ex: ['5톤 49km 야간 요금', '11.5톤 81km 탱크로리'] }
   };
   function guideCfg() { return VIEW_GUIDE[state.view] || VIEW_GUIDE.home; }
   function phGuide() { return guideCfg().ph || '글로 적어도 됩니다'; }
@@ -15345,6 +15423,7 @@
     }
     try { dsRenderSums(c); } catch (eSum0) {}
     try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, amtManual: !!ds.amtManual, amtManualVal: ds.amtManualVal, towAuto: (c.tow.autoAmount != null ? c.tow.autoAmount : c.tow.amount), carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts }; } catch (e1) {}
+    try { sfRender(c); } catch (eSfR) {}   /* v815z — 단순 요금계산기 실시간 동기화 */
     return c;
   }
   function $$$(r, sel) { return Array.prototype.slice.call(r.querySelectorAll(sel)); }
@@ -17750,6 +17829,7 @@
     var pg = page;
     if (pg === 'consent' || pg === 0) pg = 'consent'; else if (pg === 'invoice' || pg === 2) pg = 'invoice'; else pg = 'fee';
     openView('docset', { raw: '', dsPage: pg });
+    try { state.lastDocOpen = { page: pg, at: Date.now() }; } catch (eLo0) {}
     return true;
   }
   function dsClose() { openView('home', { raw: '' }); }
@@ -17806,6 +17886,7 @@
     var v = state.view;
     if (v === 'youtube') { var it = ytState.items && ytState.items[ytState.idx]; return (it && it.ch) ? (it.ch + ' · 톡 하면 기본 크기') : '톡 하면 기본 크기로 돌아와요'; }
     if (v === 'docset') return '구난동의서 · 요금표 · 계산서';
+    if (v === 'simpfee') return '단순 요금계산기 · 톡 하면 기본 크기';
     if (v === 'cctv') return '내 주변 도로 실시간 CCTV';
     if (v === 'home') return '포트폴리오 · 톡 하면 기본 크기';
     return '톡 하면 기본 크기로 돌아와요';
@@ -20636,7 +20717,7 @@
         var c = state.lastQuoteCtx;
         if (c && c.ton > 0 && (c.from || c.dest)) {
           var tmRaw = /(주간|야간|심야|휴일|공휴일|주말|평일)/.test(s) ? s : (c.raw || s);
-          return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: slots.km || 0, specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '', loaded: !!c.loaded, followup: true, raw: tmRaw, slots: c.slots || null, craneEquip: !!c.craneEquip, craneVehicle: !!c.craneVehicle, craneOnly: false, specialLabels: (c.slots && c.slots.specialLabels) || [] };
+          return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: (slots.km || (c.slots && c.slots.km) || 0), specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '', loaded: !!c.loaded, followup: true, raw: tmRaw, slots: c.slots || null, craneEquip: !!c.craneEquip, craneVehicle: !!c.craneVehicle, craneOnly: false, specialLabels: (c.slots && c.slots.specialLabels) || [] };
         }
       }
       return null;
@@ -21497,7 +21578,7 @@
   function hudViewOK() {
     try {
       var v = state && state.view;
-      if (!v || v === 'home' || v === 'daily' || v === 'docset' || v === 'docscan') return false;
+      if (!v || v === 'home' || v === 'daily' || v === 'docset' || v === 'docscan' || v === 'simpfee') return false;
       if (v === 'youtube') return false;   /* v815y ③ — 유튜브 영상·자막·하단 썸네일을 가리던 검은 HUD 배너 제거 (말풍선 안 «유튜브 · 크게 보기» 안내는 유지) */
       if (root.getAttribute('data-size') === 'hide') return false;
       if (isChatTrans()) return false;   /* v813c — 투명 모드에서는 말풍선이 이미 위 화면 위에 떠 있어 HUD 자막을 겹치지 않는다 */
@@ -21811,6 +21892,7 @@
     else if (v === 'route') { ico = '#i-route'; title = state.nationwide ? '전국 관제 지도' : '경로 지도'; badge = '지도'; }
     else if (v === 'naver') { ico = '#i-search'; title = '네이버'; badge = 'N'; }
     else if (v === 'main') { ico = '#i-home'; title = '본 앱'; badge = '앱'; }
+    else if (v === 'simpfee') { ico = '#i-calc'; title = '요금 계산기'; sub = '단순 요금계산기 · 톡 하면 펼쳐져요'; badge = '계산'; }
     else if (v === 'docset' || v === 'fee') { ico = '#i-note'; title = miniViewTitle() || '표준 요금표'; badge = '문서'; }
     else { ico = '#i-home'; title = miniViewTitle() || VIEW_LABEL[v] || '화면'; badge = '화면'; }
     return { view: v, ico: ico, badge: badge, title: title, sub: sub };
@@ -23166,6 +23248,359 @@
     return out;
   }
 
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     v815z — ⑳차 단순 요금계산기 (data-view="simpfee") + 레키 톡 4건 보조 함수
+       · 2/15 «견인·구난» 원터치 세트 · 구간 · 견인거리 0 0 0 수기 · 할증구분 · 크레인·윈치 −/+ · [+ 추가 항목]
+       · 기존 dsState · dsCalc() 엔진 100% 공용 → [표준 요금표 열기] 3장 서류 세트와 값 1:1 동기화
+       · 합계 바: 공급가 = round(합계 ÷ 1.1) · 부가세 = 합계 − 공급가 · 합계 = dsCalc().total (표준요금표는 부가세 포함)
+     ══════════════════════════════════════════════════════════════════════════ */
+  var sfBound = false;
+  function sfG(id) { return document.getElementById(id); }
+  function sfMaxLock(reason) {
+    try {
+      if (state.view !== 'simpfee') return false;
+      var tot = root.clientHeight || window.innerHeight || 900, maxH = dragMaxPx();
+      var pctS = (maxH / tot * 100).toFixed(2) + '%';
+      state.mode = 'expanded'; root.setAttribute('data-mode', 'expanded');
+      state.pin = false; root.setAttribute('data-pin', '0');
+      state.sizeLock = ''; root.setAttribute('data-size', '');
+      try { setMiniMode(false); } catch (eM0) {}
+      appPane.style.height = pctS;
+      try { syncDeepClass(); } catch (eD0) {}
+      filmAnimUntil = Date.now() + 340;
+      try { filmApply(); filmFollow(340); } catch (eD1) {}
+      try { updateGrabLabel(); } catch (eD2) {}
+      try { syncCollapseBar(); } catch (eD3) {}
+      try { window.__talkSfMax = { reason: String(reason || ''), h: Math.round(appPane.getBoundingClientRect().height), max: maxH, pct: pctS, at: Date.now() }; } catch (e2) {}
+      return true;
+    } catch (e) { return false; }
+  }
+  function sfOnOpen(opts) {
+    try { if (!dsBuild()) return false; } catch (e0) {}
+    sfBind();
+    sfRender();
+    sfMaxLock('open');
+    setTimeout(function () { try { if (state.view === 'simpfee') sfMaxLock('open2'); } catch (e1) {} }, 80);
+    setTimeout(function () { try { if (state.view === 'simpfee') sfMaxLock('open3'); } catch (e2) {} }, 240);
+    try { state.lastDocOpen = { page: 'fee', at: Date.now(), view: 'simpfee' }; if (typeof rkTabFind === 'function') { var ft = rkTabFind('fee'); if (ft) { ft.title = '요금표'; try { rkTabRender(); } catch (eTr0) {} } } } catch (e3) {}
+    try { window.__talkSimpleFee = { open: true, view: state.view, page: 'simpfee', at: Date.now(), h: Math.round(appPane.getBoundingClientRect().height) }; } catch (e4) {}
+    return true;
+  }
+  function openSimpleFee(opts) {
+    if (state.rec) stopRec('cancel');
+    if (state.speaking) stopSpeak(false);
+    try { closeQuickPanels(true); } catch (e0) {}
+    if (typeof closeGlassPanel === 'function') closeGlassPanel(true);
+    openView('simpfee', { raw: '' });
+    try { if (opts && opts.prefill) rkDocSetApplyPrefill(opts.prefill); } catch (eP) {}
+    try { sfRender(); } catch (eQ) {}
+    try { sfMaxLock('open'); } catch (eR) {}
+    try { window.__talkSimpleFee = { open: true, view: state.view, page: 'simpfee', at: Date.now(), h: Math.round(appPane.getBoundingClientRect().height), prefill: (opts && opts.prefill) || null }; } catch (eS) {}
+    return true;
+  }
+  function sfSyncAfter() { try { dsSync(); } catch (e0) {} try { sfRender(); } catch (e1) {} }
+  function sfBind() {
+    if (sfBound) return;
+    var wrap = sfG('sfWrap'); if (!wrap) return;
+    sfBound = true;
+    wrap.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var b;
+      if ((b = t.closest('#sfBack'))) { e.preventDefault(); try { openView('home', { raw: '' }); } catch (e0) {} return; }
+      if ((b = t.closest('[data-sfgo]'))) { e.preventDefault(); var go = b.getAttribute('data-sfgo'); try { dsClick('tok'); } catch (e1) {} try { if (go === 'consent') openDocSet('consent'); else if (go === 'invoice') openDocSet('invoice'); } catch (e2) {} return; }
+      if ((b = t.closest('[data-sfseg]'))) {
+        e.preventDefault();
+        var sg = Math.max(0, Math.min(4, Number(b.getAttribute('data-sfseg')) || 0));
+        ds.seg = sg; try { dsClearAmtManual(); } catch (e3) {} try { dsClick('tok'); } catch (e4) {} try { dsGuideFirstTap(); } catch (e5) {}
+        sfSyncAfter(); return;
+      }
+      if ((b = t.closest('[data-sfsur]'))) {
+        e.preventDefault();
+        var k = b.getAttribute('data-sfsur');
+        if (k === 'night') {
+          /* «야간·휴일 +30%» — 기존 night(야간) 키 1개로 30% 한 번만 (휴일 holi 와 겹쳐 60% 로 복리 합산하지 않는다) */
+          var wasOn = !!(ds.sur && (ds.sur.night || ds.sur.holi));
+          ds.sur = ds.sur || {};
+          ds.sur.night = !wasOn; ds.sur.holi = false;
+          try { dsClearAmtManual(); dsClick('tok'); dsGuideFirstTap(); } catch (e6) {}
+        } else { try { dsToggleSur(k); } catch (e7) {} }
+        sfSyncAfter(); return;
+      }
+      if ((b = t.closest('[data-sfstep]'))) {
+        e.preventDefault();
+        var pr = String(b.getAttribute('data-sfstep')).split(':'); var kk = pr[0], dd = Number(pr[1]) || 0;
+        try { dsQtyStep(kk, dd); } catch (e8) {}
+        sfSyncAfter(); return;
+      }
+      if ((b = t.closest('[data-sftog]'))) {
+        e.preventDefault();
+        var tg = b.getAttribute('data-sftog');
+        if (tg === 'body') { try { dsToggleItem('body'); } catch (e9) {} }
+        else if (tg === 'safety') {
+          try { dsToggleItem('safety'); if (!ds.safetyOn) ds.safetyFlame = false; } catch (e10) {}
+          try { dsClick('tok'); dsSync(); } catch (e11) {}
+        } else if (tg === 'flame') {
+          ds.safetyOn = true; ds.safetyFlame = !ds.safetyFlame;
+          try { dsClearAmtManual(); dsClick('tok'); dsGuideFirstTap(); dsSync(); } catch (e12) {}
+        } else if (tg === 'dolly') { try { dsQtyStep('dolly', (ds.dolly && ds.dolly.on) ? -1 : 1); } catch (e13) {} }
+        sfSyncAfter(); return;
+      }
+      if ((b = t.closest('#sfOpenTable, #sfGoptFull'))) { e.preventDefault(); try { dsClick('tok'); } catch (e14) {} try { openDocSet('fee'); } catch (e15) {} return; }
+      if ((b = t.closest('#sfShare'))) { e.preventDefault(); try { sfShareCopy(); } catch (e16) {} return; }
+    });
+    var km = sfG('sfKm');
+    if (km) {
+      km.addEventListener('input', function () {
+        var dg = String(km.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+        if (km.value !== dg) km.value = dg;
+        var n = dg ? Number(dg) : 0;
+        try { dsSetKm(n); } catch (e17) {}
+        try { sfRender(); } catch (e18) {}
+      });
+      km.addEventListener('focus', function () { try { km.select(); } catch (e19) {} });
+      km.addEventListener('blur', function () { try { sfRender(); } catch (e20) {} });
+    }
+    var cn = sfG('sfCarNo');
+    if (cn) cn.addEventListener('input', function () { try { dsSetField('carNo', String(cn.value || '').trim()); } catch (e21) {} try { sfRender(); } catch (e22) {} });
+  }
+  function sfRender(cIn) {
+    var wrap = sfG('sfWrap'); if (!wrap) return null;
+    var c = cIn || null; try { if (!c) c = dsCalc(); } catch (e0) { return null; }
+    if (!c) return null;
+    var seg = Math.max(0, Math.min(4, c.seg | 0)), sg = DS_SEGS[seg];
+    $$$(wrap, '.sf-seg').forEach(function (b) {
+      var on = Number(b.getAttribute('data-sfseg')) === seg;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var cap = sfG('sfSegCap'); if (cap) cap.textContent = sg.label + ' · ' + sg.cap;
+    var kmEl = sfG('sfKm');
+    if (kmEl && document.activeElement !== kmEl) { var kv = String(Number(ds.km) || 0); if (kmEl.value !== kv) kmEl.value = kv; }
+    var kmSub = sfG('sfKmSub');
+    if (kmSub) {
+      var tw = c.tow;
+      kmSub.textContent = (tw.on && tw.km > 0)
+        ? (tw.km <= 100
+            ? (tw.rounded !== tw.km ? (tw.km + ' → ' + tw.rounded + 'km 올림 · 기본요금 ' + won(tw.amount)) : ('기본요금 ' + won(tw.amount)))
+            : ('100km ' + won(tw.base) + ' + ' + tw.units + 'km × ' + cvMoney(dsOverPerKm(seg)) + '원/km = ' + won(tw.amount)))
+        : '숫자로 직접 입력 · 5km 단위 올림';
+    }
+    var surOn = { night: !!(ds.sur && (ds.sur.night || ds.sur.holi)), wx: !!(ds.sur && ds.sur.wx), hwy: !!(ds.sur && ds.sur.hwy) };
+    $$$(wrap, '[data-sfsur]').forEach(function (b) {
+      var on = !!surOn[b.getAttribute('data-sfsur')];
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var surSub = sfG('sfSurSub');
+    if (surSub) surSub.textContent = c.pctSum ? ('합산 ' + c.pctSum + '% → ' + won(c.surAmt)) : '기본요금에 합산해 1회 곱셈';
+    var crQ = c.crane.on ? c.crane.qty : 0, wQ = c.winch.on ? c.winch.qty : 0;
+    var crQEl = sfG('sfCraneQty'); if (crQEl) { crQEl.textContent = String(crQ); crQEl.classList.toggle('on', crQ > 0); }
+    var wQEl = sfG('sfWinchQty'); if (wQEl) { wQEl.textContent = String(wQ); wQEl.classList.toggle('on', wQ > 0); }
+    var crU = sfG('sfCraneUnit'); if (crU) crU.textContent = '기본 4시간 · ' + cvMoney(DS_CRANE[seg]) + '원/대' + (crQ ? (' · 합 ' + cvMoney(c.crane.amount) + '원') : '');
+    var wU = sfG('sfWinchUnit'); if (wU) wU.textContent = '크레인의 40% · ' + cvMoney(DS_WINCH[seg]) + '원/대' + (wQ ? (' · 합 ' + cvMoney(c.winch.amount) + '원') : '');
+    var tog = { body: !!ds.bodyOn, safety: !!ds.safetyOn, flame: !!(ds.safetyOn && ds.safetyFlame), dolly: !!(ds.dolly && ds.dolly.on) };
+    $$$(wrap, '[data-sftog]').forEach(function (b) {
+      var on = !!tog[b.getAttribute('data-sftog')];
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var bAmt = sfG('sfBodyAmt'); if (bAmt) bAmt.textContent = cvMoney(DS_BODY[seg]) + '원';
+    var stD = sfG('sfStoreDays'); if (stD) { stD.textContent = String(c.store.on ? c.store.days : 0); stD.classList.toggle('on', !!c.store.on); }
+    var stU = sfG('sfStoreUnit'); if (stU) stU.textContent = '1일 ' + cvMoney(DS_STORE[seg]) + '원' + (c.store.on ? (' · 합 ' + cvMoney(c.store.amount) + '원' + (c.store.capped ? ' (50만원 상한)' : '')) : '');
+    /* 합계 바 — 표준요금표는 부가세 포함: 공급가 = 합계 ÷ 1.1 반올림 · 부가세 = 합계 − 공급가 */
+    var tot = Math.max(0, Math.round(Number(c.total) || 0));
+    var sup = Math.round(tot / 1.1), vat = tot - sup;
+    var eSup = sfG('sfSupply'); if (eSup) eSup.textContent = won(sup);
+    var eVat = sfG('sfVat'); if (eVat) eVat.textContent = won(vat);
+    var eTot = sfG('sfTotal'); if (eTot) eTot.textContent = won(tot);
+    var bits = [];
+    if (c.tow.on) bits.push(sg.label + ' ' + (c.tow.km > 100 ? c.tow.km : c.tow.rounded) + 'km ' + cvMoney(c.tow.amount));
+    if (c.body.on) bits.push('하체 ' + cvMoney(c.body.amount));
+    if (c.safety.on) bits.push('안전 ' + cvMoney(c.safety.amount));
+    if (c.surAmt > 0) bits.push('할증' + c.pctSum + '% ' + cvMoney(c.surAmt));
+    if (c.crane.on) bits.push('크레인' + c.crane.qty + ' ' + cvMoney(c.crane.amount));
+    if (c.craneOt.on) bits.push('초과' + c.craneOt.qty + 'h ' + cvMoney(c.craneOt.amount));
+    if (c.winch.on) bits.push('윈치' + c.winch.qty + ' ' + cvMoney(c.winch.amount));
+    if (c.dolly.on) bits.push('돌리' + c.dolly.qty + ' ' + cvMoney(c.dolly.amount));
+    if (c.store.on) bits.push('보관' + c.store.days + '일 ' + cvMoney(c.store.amount));
+    if (c.turn.on) bits.push('회차비 ' + cvMoney(c.turn.amount));
+    if (c.extrasTotal) bits.push('기타 ' + cvMoney(c.extrasTotal));
+    var br = sfG('sfBreak'); if (br) br.textContent = bits.length ? bits.join(' · ') : '구간·견인거리를 넣으면 요금이 바로 계산돼요';
+    try { window.__talkSfState = { view: state.view, seg: seg, segLabel: sg.label + ' ' + sg.cap, km: Number(ds.km) || 0, towOn: !!ds.towOn, towAmount: c.tow.amount, towRounded: c.tow.rounded, sur: surOn, pctSum: c.pctSum, surAmt: c.surAmt, surBase: c.surBase, craneQty: crQ, craneAmount: c.crane.amount, winchQty: wQ, winchAmount: c.winch.amount, bodyOn: !!ds.bodyOn, bodyAmount: c.body.amount, safetyOn: !!ds.safetyOn, safetyFlame: !!(ds.safetyOn && ds.safetyFlame), safetyAmount: c.safety.amount, dollyOn: !!(ds.dolly && ds.dolly.on), dollyAmount: c.dolly.amount, storeDays: c.store.on ? c.store.days : 0, storeAmount: c.store.amount, total: tot, supply: sup, vat: vat, carNo: ds.carNo || '' }; } catch (e1) {}
+    return c;
+  }
+  function sfCopyFallback(text) {
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); return !!ok;
+    } catch (e) { return false; }
+  }
+  function sfToast(msg) {
+    var t = sfG('sfToast'); if (!t) return;
+    t.textContent = msg; t.classList.add('is-on');
+    clearTimeout(sfToast._t); sfToast._t = setTimeout(function () { t.classList.remove('is-on'); }, 2000);
+  }
+  function sfShareCopy() {
+    var c = dsCalc(); var tot = Math.round(Number(c.total) || 0), sup = Math.round(tot / 1.1), vat = tot - sup;
+    var sg = DS_SEGS[Math.max(0, Math.min(4, c.seg | 0))];
+    var L = ['렉카연대 24시 표준요금 요약 (부가세 포함)'];
+    if (ds.carNo) L.push('차량번호: ' + ds.carNo);
+    L.push('구간: ' + sg.label + ' (' + sg.cap + ')');
+    L.push('견인거리: ' + (c.tow.on ? (c.tow.km + 'km' + (c.tow.km <= 100 && c.tow.rounded !== c.tow.km ? ' → ' + c.tow.rounded + 'km 올림' : '') + ' · ' + won(c.tow.amount)) : '0km'));
+    if (c.body.on) L.push('하체작업비: ' + won(c.body.amount));
+    if (c.safety.on) L.push('안전조치비' + (c.safety.flame ? '(불꽃신호기)' : '') + ': ' + won(c.safety.amount));
+    if (c.surAmt > 0) L.push('할증 ' + c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join(' + ') + ' (합산 ' + c.pctSum + '%): ' + won(c.surAmt));
+    if (c.crane.on) L.push('크레인 × ' + c.crane.qty + '대: ' + won(c.crane.amount));
+    if (c.craneOt.on) L.push('크레인 초과 × ' + c.craneOt.qty + '시간: ' + won(c.craneOt.amount));
+    if (c.winch.on) L.push('윈치 × ' + c.winch.qty + '대: ' + won(c.winch.amount));
+    if (c.dolly.on) L.push('돌리 × ' + c.dolly.qty + '회: ' + won(c.dolly.amount));
+    if (c.store.on) L.push('보관료 ' + c.store.days + '일: ' + won(c.store.amount));
+    L.push('공급가: ' + won(sup) + ' / 부가세: ' + won(vat) + ' / 합계: ' + won(tot));
+    var text = L.join('\n');
+    var rec = { at: Date.now(), text: text, copied: null };
+    try { window.__talkSfShare = rec; } catch (e0) {}
+    var done = function (ok) {
+      rec.copied = !!ok;
+      try { window.__talkSfShare = rec; } catch (e1) {}
+      sfToast(ok ? '계산 요약을 복사했어요 — 어디에든 붙여넣기' : '복사가 안 됐어요');
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(sfCopyFallback(text)); });
+      } else done(sfCopyFallback(text));
+    } catch (e2) { done(sfCopyFallback(text)); }
+    return text;
+  }
+
+  /* ══ v815z — #c586·#c589: 말한 값(차량번호·톤수→구간·거리·특장차)을 서류·계산기에 자동 기입 ══ */
+  function rkDocSetPrefillText(text) {
+    var s0 = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!s0) return null;
+    var pre = { carNo: '', ton: 0, seg: -1, segLabel: '', km: 0, kmTxt: '', specialTxt: '', specialLabels: [], vehWord: '', timeNight: false, timeHoli: false, timeWx: false, timeHwy: false, bodyOn: false };
+    var mp = s0.match(/(\d{2,3})\s*([가-힣])\s*(\d{4})/);
+    if (mp) pre.carNo = mp[1] + mp[2] + mp[3];
+    var q = null; try { q = rkQuoteExtract(s0); } catch (e0) { q = null; }
+    if (q) {
+      if (q.vehicleTon > 0) {
+        pre.ton = q.vehicleTon;
+        pre.seg = rkQuoteSegOf(q.vehicleTon);
+        if (q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0 && pre.seg < 4) pre.seg = 4;
+        if (q.slots && q.slots.vehicleHit && q.slots.vehicleHit.word) pre.vehWord = q.slots.vehicleHit.word;
+      }
+      if (q.km > 0) { pre.km = q.km; pre.kmTxt = q.km + 'km'; }
+      if (q.specialLabels && q.specialLabels.length) pre.specialLabels = q.specialLabels.slice();
+    }
+    if (pre.seg < 0) { try { var vh = rkVehicleScan(s0); if (vh && vh.length) { pre.ton = vh[0].ton; pre.seg = vh[0].seg; pre.vehWord = vh[0].word; } } catch (e1) {} }
+    if (pre.seg >= 0) pre.segLabel = DS_SEGS[pre.seg].label + '(' + DS_SEGS[pre.seg].cap + ')';
+    if (pre.specialLabels.length) pre.specialTxt = '특장차 ' + pre.specialLabels.join('·') + ' 30%';
+    /* 문장에 직접 적은 할증 조건만 적용 (현재 시각 자동 할증은 서류 양식에 임의로 넣지 않는다) */
+    if (/심야|야간/.test(s0)) pre.timeNight = true;
+    if (/휴일|공휴일|일요일|주말/.test(s0)) pre.timeHoli = true;
+    if (/기상특보|악천후/.test(s0)) pre.timeWx = true;
+    if (/고속도로\s*(?:본선|작업|견인|구난)?/.test(s0)) pre.timeHwy = true;
+    if (/하체작업/.test(s0)) pre.bodyOn = true;
+    var hasAny = !!(pre.carNo || pre.seg >= 0 || pre.km > 0 || pre.specialLabels.length || pre.timeNight || pre.timeHoli || pre.timeWx || pre.timeHwy || pre.bodyOn);
+    return hasAny ? pre : null;
+  }
+  function rkDocSetApplyPrefill(pre) {
+    if (!pre || typeof ds === 'undefined' || !ds) return null;
+    if (pre.carNo) ds.carNo = String(pre.carNo);
+    if (pre.seg >= 0) ds.seg = Math.max(0, Math.min(4, pre.seg));
+    if (pre.km > 0) { ds.km = pre.km; ds.towOn = true; }
+    if (pre.seg >= 2 || pre.bodyOn) ds.bodyOn = true;
+    ds.sur = ds.sur || {};
+    if (pre.specialLabels && pre.specialLabels.length) {
+      ds.sur.special = true;
+      ds.carType = (pre.ton ? (pre.ton + '톤 ') : '') + pre.specialLabels.join(' ');
+    } else if (pre.ton > 0 && pre.vehWord) { ds.carType = pre.ton + '톤 ' + pre.vehWord; }
+    else if (pre.ton > 0 && !ds.carType) { ds.carType = pre.ton + '톤'; }
+    if (pre.timeNight) ds.sur.night = true;
+    if (pre.timeHoli) ds.sur.holi = true;
+    if (pre.timeWx) ds.sur.wx = true;
+    if (pre.timeHwy) ds.sur.hwy = true;
+    try { dsClearAmtManual(); } catch (e0) {}
+    try { var ci = document.getElementById('dsCarNo'); if (ci && ci.value !== ds.carNo) ci.value = ds.carNo; } catch (e1) {}
+    try { var ct = document.getElementById('dsCarType'); if (ct && ct.value !== (ds.carType || '')) ct.value = ds.carType || ''; } catch (e2) {}
+    try { var kmi = document.getElementById('dsKm'); if (kmi && document.activeElement !== kmi) kmi.value = ds.km ? String(ds.km) : ''; } catch (e3) {}
+    try { var skm = document.getElementById('sfKm'); if (skm && document.activeElement !== skm) skm.value = String(ds.km || 0); } catch (e4) {}
+    try { var scn = document.getElementById('sfCarNo'); if (scn && document.activeElement !== scn) scn.value = ds.carNo || ''; } catch (e5) {}
+    try { dsSync(); } catch (e6) {}
+    try { window.__talkDocPrefill = { carNo: ds.carNo || '', carType: ds.carType || '', seg: ds.seg, km: ds.km || 0, towOn: !!ds.towOn, bodyOn: !!ds.bodyOn, sur: Object.keys(ds.sur || {}).filter(function (k) { return !!ds.sur[k]; }), total: dsCalc().total }; } catch (e7) {}
+    return pre;
+  }
+  function rkDocSetOpenReply(page, pre) {
+    var l = page === 'consent' ? '구난동의서' : (page === 'invoice' ? '표준요금 계산서' : '표준 요금표');
+    var preTxt = '';
+    if (pre) {
+      var ps = [];
+      if (pre.carNo) ps.push('차량번호 ' + pre.carNo);
+      if (pre.segLabel) ps.push(pre.segLabel);
+      if (pre.kmTxt) ps.push(pre.kmTxt);
+      if (pre.specialTxt) ps.push(pre.specialTxt);
+      if (ps.length) preTxt = ' 말씀하신 값(' + ps.join(' · ') + ')도 미리 채워 두었어요.';
+    }
+    if (page === 'fee') {
+      return '네! 요금표 2가지 이용법 중 ① 간편 계산기(단순 요금계산기) 열었어요.' + preTxt + ' ② 전체 표준 요금표(3장 서류 세트: 동의서·요금표·계산서)는 맨 위 [② 전체 표준 요금표]나 아래 [② 전체 표준 요금표 열기]를 누르면 바로 열려요.';
+    }
+    if (page === 'consent') return '네! 구난동의서 — 3장 컬러 서류 세트에서 바로 열었어요.' + preTxt + ' 오른쪽으로 넘기면 표준 요금표 · 표준요금 계산서로 이어져요.';
+    if (page === 'invoice') return '네! 표준요금 계산서 — 3장 컬러 서류 세트에서 바로 열었어요.' + preTxt + ' 왼쪽으로 넘기면 표준 요금표 · 구난동의서로 이어져요.';
+    return '네! ' + l + ' 열었어요.' + preTxt;
+  }
+  /* «열어줘»·«보여줘» 짧은 재요청 — 직전에 요금표/동의서/계산서를 연 직후(3분 이내)이면 그 화면을 바로 펼쳐 보여 준다 (#c591·#c596) */
+  function matchDocSetReopenCmd(text) {
+    var s0 = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s0) return null;
+    var t = s0.replace(/\s+/g, '').replace(/[.!?~…]+$/g, '').replace(/^(레키야|레키|렉키야|렉키)[,]?/, '');
+    if (!/^(열어|열어줘|열어줘요|열어봐|열어주세요|열기|보여|보여줘|보여줘요|보여봐|보여주세요|보기|띄워|띄워줘|띄워줘요|화면보여줘|화면열어줘|화면띄워줘|크게보여줘|크게열어줘|다시보여줘|다시열어줘)$/.test(t)) return null;
+    var rc = state.lastDocOpen || null;
+    if (!rc || (Date.now() - (rc.at || 0)) > 3 * 60 * 1000) return null;
+    if (state.view !== 'docset' && state.view !== 'simpfee' && state.view !== 'home') return null;
+    return { page: rc.page || 'fee', at: rc.at };
+  }
+  /* 직전 견적 맥락 후속 질문(«금액 산출표로»·«금액 정리»·«합계» 등) → 규칙 엔진 재계산 (#c587 복리 오차 보정) */
+  function matchQuoteFollowupCmd(text) {
+    var s0 = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s0) return null;
+    var t = s0.replace(/\s+/g, '').replace(/[.!?~…]+$/, '');
+    if (/(날씨|기온|미세먼지|예보|주식|뉴스|시간|일정|일기)/.test(t)) return null;
+    if (/(열어|보여줘|띄워|켜줘|화면|탭|분할|송금|전송|문자|전화|유튜브|네이버|cctv|카메라|지도|경로|동의서|계산서|요금표)/i.test(t)) return null;
+    if (!/(금액|산출|산줄|산출표|금액표|합계|총액|정리|계산|얼마|요금|견적|표로|표|내역)/.test(t)) return null;
+    var c = state.lastQuoteCtx || null;
+    if (!c || (Date.now() - (state.lastQuoteCtxAt || 0)) > 30 * 60 * 1000) return null;
+    if (!(c.ton > 0 || c.km > 0 || c.from || c.dest)) return null;
+    var tmRaw = /(주간|야간|심야|휴일|공휴일|주말|평일)/.test(s0) ? s0 : (c.raw || s0);
+    return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: ((c.slots && c.slots.km) || c.km || 0), specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '', loaded: !!c.loaded, followup: true, raw: tmRaw, slots: c.slots || null, craneEquip: !!c.craneEquip, craneVehicle: !!c.craneVehicle, craneOnly: false, specialLabels: (c.slots && c.slots.specialLabels) || [] };
+  }
+  /* «다보여줘» — 열린 탭 2개 이상이면 되묻지 않고 바로 분할 보기 · 1개면 현재 탭 + 관련 1개 안내 (#c594·#c597) */
+  function rkShowAllTabs() {
+    var out = [];
+    try {
+      rkTabs.forEach(function (t) {
+        var k = t.kind;
+        if (typeof MM_KINDS !== 'undefined' && MM_KINDS[k] && out.indexOf(k) < 0) out.push(k);
+      });
+    } catch (e0) {}
+    try { if (state.view === 'simpfee' && out.indexOf('fee') < 0) out.unshift('fee'); } catch (e1) {}
+    return out;
+  }
+  function rkShowAllApply() {
+    var kinds = rkShowAllTabs();
+    if (kinds.length >= 2) {
+      var n = Math.min(6, kinds.length), lay = kinds.slice(0, n);
+      var res = openMulti(n, lay, { pair: '' });
+      try { window.__talkShowAll = { at: Date.now(), tabs: kinds.slice(), n: n, layout: lay.slice(), multi: true }; } catch (e0) {}
+      var names = lay.map(function (k) { return (typeof MM_KINDS !== 'undefined' && MM_KINDS[k] && MM_KINDS[k].label) || k; }).join(' · ');
+      return { multi: true, res: res, reply: '네! 열려 있는 창 ' + lay.length + '개를 ' + n + '분할로 한눈에 띄웠어요 — ' + names + '.' + (kinds.length > n ? (' 나머지 ' + (kinds.length - n) + '개는 넘겨 보기로 이어져요.') : ' 꾹 눌러 끌면 칸 자리를 바꿀 수 있어요.') };
+    }
+    var curKind = kinds[0] || (state.view === 'docset' ? 'fee' : '');
+    var curLb = curKind ? ((typeof MM_KINDS !== 'undefined' && MM_KINDS[curKind] && MM_KINDS[curKind].label) || curKind) : (VIEW_LABEL[state.view] || '');
+    var relMap = { fee: 'route', route: 'cctv', cctv: 'route', youtube: 'naver', naver: 'route', life: 'route', shorts: 'youtube' };
+    var rel = relMap[curKind] || 'route';
+    var relLb = (typeof MM_KINDS !== 'undefined' && MM_KINDS[rel] && MM_KINDS[rel].label) || '지도';
+    try { window.__talkShowAll = { at: Date.now(), tabs: kinds.slice(), n: 0, layout: [], multi: false, guide: relLb }; } catch (e1) {}
+    return { multi: false, reply: curKind
+      ? ('지금 「' + curLb + '」 1개 창이 열려 있어요. «' + curLb + '랑 ' + relLb + ' 다보여줘»처럼 말하시거나 «' + relLb + ' 보여줘»를 말하면 2분할로 함께 띄워 드려요.')
+      : '지금 열려 있는 창이 없어요. «지도와 CCTV 보여줘»처럼 말하거나 «표준 요금표 보여줘»로 먼저 열어 보세요.' };
+  }
+
   window.__talk = {
     state: state, openView: openView, handleUserText: handleUserText,
     addBubble: addBubble, showTyping: showTyping, hideTyping: hideTyping, showUserTyping: showUserTyping, hideUserTyping: hideUserTyping, setStatus: setStatus,
@@ -23419,7 +23854,11 @@
     /* v815y ②⑤ — 말림 [복귀 ›] 미니 바 · 콜센터 멘트 레키 톤 교체 */
     syncCollapseBar: syncCollapseBar, collapseBarRestore: collapseBarRestore, collapseBarShouldShow: collapseBarShouldShow,
     collapseBarState: function () { return window.__talkCollapseBar || null; },
-    rk815yToneFix: rk815yToneFix, RK815Y_GREET_LINE: RK815Y_GREET_LINE
+    rk815yToneFix: rk815yToneFix, RK815Y_GREET_LINE: RK815Y_GREET_LINE,
+    /* v815z — 단순 요금계산기(simpfee) + 레키 톡 4건 보조 */
+    openSimpleFee: openSimpleFee, sfRender: sfRender, sfMaxLock: sfMaxLock, sfShareCopy: sfShareCopy,
+    rkDocSetPrefillText: rkDocSetPrefillText, rkDocSetApplyPrefill: rkDocSetApplyPrefill, rkDocSetOpenReply: rkDocSetOpenReply,
+    matchDocSetReopenCmd: matchDocSetReopenCmd, matchQuoteFollowupCmd: matchQuoteFollowupCmd, rkShowAllApply: rkShowAllApply, rkShowAllTabs: rkShowAllTabs
   };
 
   init();
