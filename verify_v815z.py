@@ -895,7 +895,7 @@ def live_checks(out):
     miss = [c for c in caps if not (os.path.exists(LIVE_SHOTS + '/' + c) and os.path.getsize(LIVE_SHOTS + '/' + c) > 5000)]
     out['live_caps'] = [c for c in caps if c not in miss]
     check('LIVE 라이브 캡처 %d/%d장 저장 (%s)' % (len(caps) - len(miss), len(caps), LIVE_SHOTS), len(miss) == 0, miss)
-    return out
+    return {k: out.get(k) for k in ('git_head', 'sw_cache_live', 'cdn_match', 'worker_deploy_v815z', 'worker_root', 'live_caps')}
 
 # ══════════════════════════════════════════════════════════════════════════════
 def main():
