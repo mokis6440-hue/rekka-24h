@@ -8089,7 +8089,7 @@
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
-    { key:'set:dispatch', hset:'dispatch', label:'출동', sub:'바로출동 · CCTV · 동의서', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },
+    { key:'set:dispatch', hset:'dispatch', label:'긴급출동서비스', sub:'실시간 위치·접수·관제', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },   /* v815t ① — 1/20 카드 제목 «긴급출동서비스» / «실시간 위치·접수·관제» */
     { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'동의서 · 요금표 · 계산서', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
     { key:'set:rest',     hset:'rest',     label:'휴식', sub:'공식채널 · 유튜브 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
@@ -10952,7 +10952,9 @@
     var st = { mode: ent.mode, code: ent.code, state: 'pending', at: Date.now() };
     try { window.__talkUrlEntry = st; } catch (e0) {}
     if (!ent.mode) return st;
+    if (window.__rk815tUrlEntry) { try { if (window.__rk815tUrlEntry(ent)) { st.state = 'opened'; st.v815t = true; try { window.__talkUrlEntry = st; } catch (eT3) {} return st; } } catch (eT4) {} }   /* v815t — 통합 바로출동으로 코드 자동 진입 */
     var run = function () {
+      if (window.__rk815tUrlEntry) { try { if (window.__rk815tUrlEntry(ent)) { st.state = 'opened'; st.v815t = true; try { window.__talkUrlEntry = st; } catch (eT3b) {} return; } } catch (eT4b) {} }   /* v815t — 통합 바로출동으로 코드 자동 진입(스크립트 로드 후) */
       if (ent.mode === 'nc' && !isOwnerAdmin()) {
         try { openGlassPanel(4); } catch (eL) {}
         st.state = 'locked'; st.locked = true; st.at = Date.now(); try { window.__talkUrlEntry = st; } catch (eL2) {}
@@ -21015,6 +21017,7 @@
   }
   function gnOpenSheet(sym) {
     sym = String(sym || GN.sym || '');
+    if (window.__rk815tOpenSheet) { try { window.__rk815tOpenSheet(sym); return true; } catch (eT1) {} }   /* v815t — 통합 3택 시트(증상 1탭 → 렉카연대 접수) */
     if (GN_SYMS.indexOf(sym) < 0) return false;
     GN.sym = sym;
     $$('.gn-chip', gnChips).forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-sym') === sym); });
@@ -21189,6 +21192,7 @@
     gnStartGps();
     try { window.__goNow = { open: true, sym: GN.sym, at: Date.now(), lat: GN.lat, lng: GN.lng, source: GN.source }; window.__goNowOpenedAt = Date.now(); } catch (e8) {}
     rkStackPush('gn', function () { closeGoNow(true); });   /* v815f — 바로출동 1겹(접수 카드 gns 는 그 위 겹) */
+    try { if (window.__rk815tOnOpen) window.__rk815tOnOpen(opts || {}); } catch (eT0) {}   /* v815t — 통합 바로출동 3화면 마법사 */
     if (opts.sym) { try { gnOpenSheet(opts.sym); } catch (e9) {} }
     try { console.log('[talk] goNow open'); } catch (e11) {}
     return true;
@@ -21200,6 +21204,7 @@
     gnCctvStopAll();
     if (state.rec) { try { stopRec('cancel'); } catch (e0) {} }
     if (gnRoot) gnRoot.hidden = true;
+    try { if (window.__rk815tOnClose) window.__rk815tOnClose(); } catch (eT2) {}   /* v815t — 통합 바로출동 종료(출동 GPS·타이머 OFF) */
     GN.sheetOpen = false;
     try { window.__goNow = { open: false, at: Date.now() }; } catch (e1) {}
     if (!silent) { rkStackRemoveChain('gn'); try { noteActivity(); updateAuto(); } catch (e3) {} }
