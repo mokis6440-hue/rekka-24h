@@ -1291,6 +1291,47 @@
     var lines2 = fullLines.slice(0, 2).map(function (x) { return one(x, 66); });
     return { text: lines2.join('\n'), med: med, fullText: fullText, fullLines: fullLines, badge: badge, cat: auto };
   }
+  /* v815m ① — 사진에 «선택한 항목만» 깔끔하게 표시(원본만=글자 0). 말풍선 사진·저장 캔버스 공통 */
+  function camModeData(res, mode) {
+    res = res || {}; mode = String(mode || 'orig');
+    if (mode === 'orig') return { mode: 'orig', title: '', lines: [], text: '' };
+    var auto = camLabelAuto(res);
+    var badge = (auto && auto.badge) || '';
+    var fullLines = (auto && auto.fullLines) ? auto.fullLines.slice() : [];
+    var cat = (auto && auto.cat) || String(res.category || '');
+    var isCar = (cat === 'car_accident' || cat === 'part_estimate');
+    var title = '', lines = [];
+    var dp = Array.isArray(res.damaged_parts) ? res.damaged_parts.filter(Boolean).map(function (x) { return String(x).trim(); }) : [];
+    var ri = Array.isArray(res.repair_items) ? res.repair_items.filter(Boolean) : [];
+    if (mode === 'part') {
+      title = '🔧 부품만';
+      var parts = dp.slice();
+      ri.forEach(function (it) { var pt = String((it && (it.part || it.name)) || '').trim(); if (pt && parts.indexOf(pt) < 0) parts.push(pt); });
+      if (!parts.length && res.name) parts.push(String(res.name).trim());
+      if (parts.length) lines.push('· ' + parts.join(' · '));
+      if (res.name && res.kind && cat !== 'car_accident') lines.push(String(res.name) + ' · ' + String(res.kind));
+    } else if (mode === 'diag') {
+      title = '🩺 고장진단만';
+      var wt = String(res.workType || '').trim(), wd = String(res.workDetail || '').trim();
+      if (wt || wd) lines.push([wt, wd].filter(Boolean).join(' · '));
+      if (res.drivable) lines.push('주행: ' + String(res.drivable).trim());
+      var sum = camStripRepairNote(String(res.summary || res.answer || ''));
+      if (sum) lines.push(sum);
+      if (!isCar && Array.isArray(res.care) && res.care.length) res.care.filter(Boolean).slice(0, 3).forEach(function (x) { lines.push('· ' + String(x)); });
+    } else if (mode === 'estimate') {
+      title = '💰 견적산출만';
+      ri.slice(0, 6).forEach(function (it) { lines.push(camRepairLine(it).trim()); });
+      if (res.cost_range) lines.push('총 예상 수리비: ' + String(res.cost_range).trim());
+      if (res.price_range) lines.push('가격대: ' + String(res.price_range).trim());
+      if (res.repair_note) lines.push('※ ' + String(res.repair_note).trim());
+    } else if (mode === 'summary') {
+      title = badge || '📋 전체 요약';
+      lines = fullLines.filter(function (x) { return x && x !== badge; }).slice(0, 5);
+    }
+    if (!lines.length) lines.push('표시할 정보가 없어요');
+    lines = lines.map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    return { mode: mode, title: title, lines: lines, text: title + '\n' + lines.join('\n') };
+  }
   function camLabelWrap(ctx, text, maxW) {
     var out = [];
     String(text || '').split('\n').forEach(function (raw) {
@@ -1378,18 +1419,37 @@
     var cv = (S.labelCanvas && document.body.contains(S.labelCanvas)) ? S.labelCanvas : document.querySelector('#bubbles .tr-cam-labelcv');
     if (!cv || !S.labelShot) return;
     S.labelCanvas = cv;
-    camLabelRender(cv, S.labelShot, S.labelText, S.labelMed, S.labelMode !== 'orig');
+    camLabelRender(cv, S.labelShot, S.labelMode === 'orig' ? '' : S.labelText, S.labelMed, S.labelMode !== 'orig');
   }
   function camLabelSetMode(mode) {
-    S.labelMode = (mode === 'orig') ? 'orig' : 'label';
+    mode = String(mode || 'orig');
+    if (mode === 'label') {
+      S.labelMode = 'label'; S.labelText = S.labelFull || '';
+    } else if (mode === 'part' || mode === 'diag' || mode === 'estimate' || mode === 'summary') {
+      S.labelMode = mode;
+      var md = camModeData(S.labelRes, mode);
+      S.labelText = md.text;
+    } else {
+      S.labelMode = 'orig'; S.labelText = '';
+    }
     var card = camLabelCardEl(); if (!card) return S.labelMode;
     Array.prototype.forEach.call(card.querySelectorAll('[data-cam-labelmode]'), function (b) {
       var on = b.getAttribute('data-cam-labelmode') === S.labelMode;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    var inp = card.querySelector('.tr-cam-labelin');
+    if (inp && S.labelMode !== 'orig') inp.value = S.labelText;
     try { card.setAttribute('data-mode', S.labelMode); } catch (e) {}
     camLabelRedraw();
-    try { window.__talkCamLabelMode = S.labelMode; } catch (e1) {}
+    /* 말풍선 사진 아래 예시 버튼 5종 상태 동기화 */
+    try {
+      var note = document.querySelector('#bubbles .tr-photo-note');
+      if (note) Array.prototype.forEach.call(note.querySelectorAll('[data-photo-mode]'), function (b) {
+        var on = b.getAttribute('data-photo-mode') === S.labelMode;
+        b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    } catch (eSm) {}
+    try { window.__talkCamLabelMode = S.labelMode; window.__talkCamLabelModeSet = { mode: S.labelMode, text: S.labelText, full: S.labelFull || '', at: Date.now() }; if (window.__talkCamLabelCard) { window.__talkCamLabelCard.mode = S.labelMode; window.__talkCamLabelCard.text = S.labelText; } } catch (e1) {}
     return S.labelMode;
   }
   function camLabelSetText(txt) {
@@ -1486,8 +1546,9 @@
     S.labelShot = shotData || S.shotData || '';
     S.labelRes = res || null;
     S.labelMed = !!auto.med;
-    S.labelText = auto.text;
-    S.labelMode = 'label';
+    S.labelFull = auto.fullText;          /* v815m ① — 분석 전체 글은 «분석» 탭에 보관 */
+    S.labelText = '';                      /* v815m ① — 기본 상태 사진은 깨끗한 원본(오버레이 0) */
+    S.labelMode = 'orig';
     if (!S.labelShot) return false;
     /* 사진 위에 라벨 합성 캔버스(미리보기 = 사진 말풍선 그 자리) */
     var img = bub.querySelector('.tr-bub-img');
@@ -1505,7 +1566,7 @@
       S.labelCanvas = cv; S.photoMedia = media; S.photoRow = row || S.photoRow;
     }
     var card = document.createElement('div');
-    card.className = 'tr-cam-labelcard'; card.setAttribute('data-cam-label', '1'); card.setAttribute('data-mode', 'label');
+    card.className = 'tr-cam-labelcard'; card.setAttribute('data-cam-label', '1'); card.setAttribute('data-mode', 'orig');
     /* v814f ① — 중복 흰 «사진 라벨» 박스는 숨김(요약·저장·공유는 사진 아래 어두운 유리 띠 4버튼으로 통합) · 핸들러·기능은 그대로 유지 */
     card.hidden = true; card.setAttribute('aria-hidden', 'true');
     card.innerHTML = '<div class="tr-cam-labelhd"><b>사진 라벨</b><span>' + CAM_LABEL_FOOT + '</span></div>'
@@ -1517,8 +1578,8 @@
       + '<div class="tr-cam-labelacts"><button type="button" data-cam-labelsave="1">저장</button><button type="button" data-cam-labelshare="1">공유</button></div>';
     bub.appendChild(card);
     var inp = card.querySelector('.tr-cam-labelin');
-    if (inp) inp.value = S.labelText;
-    if (S.labelCanvas) camLabelRender(S.labelCanvas, S.labelShot, S.labelText, S.labelMed, true);
+    if (inp) inp.value = S.labelFull || S.labelText;
+    if (S.labelCanvas) camLabelRender(S.labelCanvas, S.labelShot, '', S.labelMed, false);
     if (inp) inp.addEventListener('input', function () { camLabelSetText(inp.value); });
     card.addEventListener('click', function (e) {
       var t2 = e.target; if (!t2 || !t2.closest) return;
@@ -1527,7 +1588,7 @@
       if (t2.closest('[data-cam-labelsave]')) { e.preventDefault(); camLabelSave(); return; }
       if (t2.closest('[data-cam-labelshare]')) { e.preventDefault(); camLabelShare(); return; }
     });
-    try { window.__talkCamLabelCard = { med: S.labelMed, auto: auto.text, mode: S.labelMode, text: S.labelText, where: 'photo', hidden: true }; } catch (e2) {}
+    try { window.__talkCamLabelCard = { med: S.labelMed, auto: auto.text, mode: S.labelMode, text: S.labelText, fullText: S.labelFull || '', where: 'photo', hidden: true }; } catch (e2) {}
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e3) {}
     return true;
   }
@@ -1557,15 +1618,35 @@
     var note = document.createElement('div');
     note.className = 'tr-photo-note'; note.setAttribute('data-photo-note', '1');
     var pcat = camAutoCat(res);
-    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 판독 요약 <em class="tr-photo-cat" data-cat="' + pcat + '">' + (CAM_CAT_BADGE[pcat] || CAM_CAT_BADGE.everyday) + '</em></b><span>' + escPn(sum) + '</span></div>'
+    var pmModes = [['orig', '원본만'], ['part', '부품만 사진에'], ['diag', '고장진단만'], ['estimate', '견적산출만'], ['summary', '전체 요약']];
+    var pmH = pmModes.map(function (x) { return '<button type="button" class="tr-pm-btn' + (x[0] === 'orig' ? ' is-on' : '') + '" data-photo-mode="' + x[0] + '" aria-pressed="' + (x[0] === 'orig' ? 'true' : 'false') + '">' + x[1] + '</button>'; }).join('');
+    var fullLines = (auto && auto.fullLines) ? auto.fullLines : String(auto.fullText || '').split(/\n+/);
+    var anaH = fullLines.filter(Boolean).map(function (x) { return '<span class="tr-pa-ln">' + escPn(x) + '</span>'; }).join('');
+    note.innerHTML = '<div class="tr-photo-note-tx"><b>📷 원본 사진 <em class="tr-photo-cat" data-cat="' + pcat + '">' + (CAM_CAT_BADGE[pcat] || CAM_CAT_BADGE.everyday) + '</em></b><span>' + escPn(sum) + '</span></div>'
+      + '<div class="tr-photo-modes" role="group" aria-label="사진에 표시할 항목 선택">' + pmH
+      + '<button type="button" class="tr-pm-ana" data-photo-ana="1" aria-expanded="false">📋 분석</button></div>'
+      + '<div class="tr-photo-analysis" data-photo-analysis="1" hidden>' + anaH + '</div>'
       + '<div class="tr-photo-note-acts">'
       + '<button type="button" class="tr-pn-btn tr-pn-again" data-photo-reshoot="1" aria-label="한 장 더 찍기">📷 한 장 더 찍기</button>'
       + '<button type="button" class="tr-pn-btn tr-pn-big" data-photo-big="1" aria-label="원본 크게 보기">↗ 원본</button>'
-      + '<button type="button" class="tr-pn-btn tr-pn-save" data-photo-save="1" aria-label="라벨 포함 사진 저장">💾 저장</button>'
+      + '<button type="button" class="tr-pn-btn tr-pn-save" data-photo-save="1" aria-label="선택 항목 포함 사진 저장">💾 저장</button>'
       + '<button type="button" class="tr-pn-btn tr-pn-share" data-photo-share="1" aria-label="사진 공유">↗ 공유</button>'
       + '</div>';
     media.appendChild(note);
-    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med, btns: 4, cat: pcat, badge: (CAM_CAT_BADGE[pcat] || CAM_CAT_BADGE.everyday) }; } catch (e2) {}
+    note.addEventListener('click', function (e) {
+      var tg = e.target; if (!tg || !tg.closest) return;
+      var mb = tg.closest('[data-photo-mode]');
+      if (mb) { e.preventDefault(); camLabelSetMode(mb.getAttribute('data-photo-mode')); return; }
+      var ab = tg.closest('[data-photo-ana]');
+      if (ab) {
+        e.preventDefault();
+        var pnl = note.querySelector('[data-photo-analysis]'); if (!pnl) return;
+        var op = pnl.hidden; pnl.hidden = !op;
+        ab.setAttribute('aria-expanded', op ? 'true' : 'false'); ab.classList.toggle('is-on', op);
+        try { window.__talkPhotoNoteAna = { open: op, at: Date.now() }; } catch (eAn0) {}
+      }
+    });
+    try { window.__talkPhotoNote = { on: true, sum: sum, med: !!auto.med, btns: 4, cat: pcat, badge: (CAM_CAT_BADGE[pcat] || CAM_CAT_BADGE.everyday), mode: 'orig', modes: 5, anaTab: true }; } catch (e2) {}
     try { if (t && typeof t.setPhotoAnswer === 'function') t.setPhotoAnswer(true, { overlay: true }); else if (window.__talk && window.__talk.setPhotoAnswer) window.__talk.setPhotoAnswer(true, { overlay: true }); } catch (e3) {}
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e4) {}
     return true;
@@ -1921,11 +2002,11 @@
     /* v809 — 사진 아래쪽 반투명 안내 띠(요약 + 한 장 더 찍기 + 원본) */
     addPhotoNote: addPhotoNote,
     /* v807b — 사진 하단 반투명 라벨 */
-    camLabelAuto: camLabelAuto, camMedCheck: camMedCheck, camPartsAllowed: camPartsAllowed,
+    camLabelAuto: camLabelAuto, camMedCheck: camMedCheck, camPartsAllowed: camPartsAllowed, camModeData: camModeData, camLabelSetMode: camLabelSetMode,
     addCamLabelCard: addCamLabelCard, camLabelSetMode: camLabelSetMode, camLabelSetText: camLabelSetText,
     attachPhotoHud: attachPhotoHud, removePhotoHud: removePhotoHud, closeAfterShotDetached: closeAfterShotDetached,
     camLabelSave: camLabelSave, camLabelShare: camLabelShare, camLabelRender: camLabelRender,
-    camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; },
+    camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, full: S.labelFull || '', med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; },
     /* v807d — 카메라 위 한 줄 안내 */
     setGuide: setGuide, getGuide: function () { return S.guide; },
     /* v815j ① — 연속 촬영 1~25장 버퍼 · × 삭제 · 초기화 · [저장 · 분석] */

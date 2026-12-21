@@ -6187,36 +6187,55 @@ html.rk-android .ds-sheet-card{padding-bottom:calc(max(48px, env(safe-area-inset
 @media (max-width:380px){ .tr-pf-card[data-pf="fee"].is-c .tr-pf-lb span{font-size:7.4px;letter-spacing:-.35px} }
 
 /* ── ② 필름 조절 바 1줄 막대 복귀 + 약 1.5배 두께(7px) ── */
+/* v815m ③ — 어제처럼 길고 슬림한 발광(글로우) 필름 막대 복원: 7px 굵은 막대 → 3.5px 가늘고 길게(폭 92%) + 은은한 황금/하늘빛 발광·시머 */
 .tr-root .tr-grabber .tr-grip{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:86%;max-width:380px;height:7px;border-radius:99px;opacity:.94;filter:none;
-  background:linear-gradient(90deg,rgba(186,230,253,.30) 0%,#8fd3f4 16%,#38bdf8 50%,#8fd3f4 84%,rgba(186,230,253,.30) 100%);
-  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(56,140,190,.24);
+  width:92%;max-width:460px;height:3.5px;border-radius:99px;opacity:.96;filter:none;
+  background:linear-gradient(90deg,rgba(186,230,253,0) 0%,rgba(125,211,252,.55) 7%,#7dd3fc 22%,#f0f9ff 50%,#7dd3fc 78%,rgba(125,211,252,.55) 93%,rgba(186,230,253,0) 100%);
+  background-size:240% 100%;background-repeat:no-repeat;background-position:0% 50%;
+  box-shadow:0 0 8px rgba(56,189,248,.55),0 0 20px rgba(56,189,248,.28),0 1px 3px rgba(56,140,190,.18);
   transition:height .16s ease,opacity .16s ease,box-shadow .16s ease,filter .16s ease,width .16s ease;
+  animation:rkGripShimmer 3.4s linear infinite;
 }
 .tr-root .tr-grabber[data-gz-active="auto"] .tr-grip{
-  background:linear-gradient(90deg,rgba(186,230,253,.30) 0%,#8fd3f4 16%,#38bdf8 50%,#8fd3f4 84%,rgba(186,230,253,.30) 100%);
-  animation:rkGripBreath 2.6s ease-in-out infinite;
+  background:linear-gradient(90deg,rgba(186,230,253,0) 0%,rgba(125,211,252,.55) 7%,#7dd3fc 22%,#f0f9ff 50%,#7dd3fc 78%,rgba(125,211,252,.55) 93%,rgba(186,230,253,0) 100%);
+  background-size:240% 100%;background-repeat:no-repeat;
+  box-shadow:0 0 8px rgba(56,189,248,.55),0 0 20px rgba(56,189,248,.28),0 1px 3px rgba(56,140,190,.18);
+  animation:rkGripShimmer 3.4s linear infinite;
 }
 .tr-root .tr-grabber[data-gz-active="pin"] .tr-grip{
-  background:linear-gradient(90deg,rgba(253,230,138,.30) 0%,#fcd34d 18%,#f59e0b 50%,#fcd34d 82%,rgba(253,230,138,.30) 100%);
-  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(180,110,10,.26);
-  animation:none;opacity:1;
+  background:linear-gradient(90deg,rgba(253,230,138,0) 0%,rgba(252,211,77,.55) 7%,#fcd34d 22%,#fffbeb 50%,#f59e0b 78%,rgba(252,211,77,.55) 93%,rgba(253,230,138,0) 100%);
+  background-size:240% 100%;background-repeat:no-repeat;
+  box-shadow:0 0 8px rgba(245,158,11,.60),0 0 20px rgba(245,158,11,.28),0 1px 3px rgba(180,110,10,.20);
+  animation:rkGripShimmer 3.4s linear infinite;opacity:1;
 }
 .tr-root .tr-grabber[data-gz-active="fold"] .tr-grip{
-  background:linear-gradient(90deg,rgba(253,230,138,.22) 0%,#fbbf24 20%,#b45309 50%,#fbbf24 80%,rgba(253,230,138,.22) 100%);
-  animation:none;opacity:.86;
+  background:linear-gradient(90deg,rgba(253,230,138,0) 0%,rgba(251,191,36,.45) 7%,#fbbf24 22%,#fef3c7 50%,#b45309 78%,rgba(251,191,36,.45) 93%,rgba(253,230,138,0) 100%);
+  background-size:240% 100%;background-repeat:no-repeat;
+  box-shadow:0 0 6px rgba(245,158,11,.42),0 0 16px rgba(245,158,11,.20);
+  animation:rkGripShimmer 4.2s linear infinite;opacity:.9;
+}
+@keyframes rkGripShimmer{
+  0%{ background-position:100% 50%; }
+  50%{ background-position:0% 50%; }
+  100%{ background-position:100% 50%; }
 }
 @keyframes rkGripBreath{
-  0%,100%{ opacity:.82; box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(56,140,190,.22); }
-  50%{ opacity:1; box-shadow:0 0 0 1px rgba(255,255,255,.75),0 0 11px rgba(56,189,248,.62),0 2px 8px rgba(56,140,190,.3); }
+  0%,100%{ opacity:.86; }
+  50%{ opacity:1; }
 }
 .tr-root .tr-grabber:active .tr-grip,.tr-root .tr-grabber.is-down .tr-grip,.tr-root.is-dragging .tr-grip{
-  width:86%;height:10px;opacity:1;animation:none;transform:translate(-50%,-50%);
-  filter:brightness(1.06);box-shadow:0 0 0 1px rgba(255,255,255,.78),0 0 12px rgba(56,189,248,.62),0 2px 8px rgba(56,140,190,.32);
+  width:92%;height:7px;opacity:1;animation:none;transform:translate(-50%,-50%);
+  filter:brightness(1.08);box-shadow:0 0 0 1px rgba(255,255,255,.78),0 0 14px rgba(56,189,248,.7),0 0 26px rgba(56,189,248,.32);
 }
 .tr-root[data-pin="1"] .tr-grabber:active .tr-grip,.tr-root[data-pin="1"].is-dragging .tr-grip,.tr-root[data-pin="1"] .tr-grabber.is-down .tr-grip{
-  box-shadow:0 0 0 1px rgba(255,255,255,.78),0 0 12px rgba(245,158,11,.58),0 2px 8px rgba(180,110,10,.3);
+  box-shadow:0 0 0 1px rgba(255,255,255,.78),0 0 14px rgba(245,158,11,.68),0 0 26px rgba(245,158,11,.30);
+}
+@media (prefers-reduced-motion: reduce){
+  .tr-root .tr-grabber .tr-grip,
+  .tr-root .tr-grabber[data-gz-active="auto"] .tr-grip,
+  .tr-root .tr-grabber[data-gz-active="pin"] .tr-grip,
+  .tr-root .tr-grabber[data-gz-active="fold"] .tr-grip{ animation:none !important; }
 }
 
 /* ── ④ [고정][자동][말림][투명] 4등분 균등 폭(1:1:1:1) ── */
@@ -6470,4 +6489,131 @@ html[data-hm-key="scan"] .tr-home-mini .hm-tx span{ font-size:8.6px; letter-spac
 }
 @media (prefers-reduced-motion: reduce){
   .tr-par-dot{ animation:none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815m (미리보기 검수용 · 배포 보류)
+   ① 만능카메라 사진 분석: 원본 사진 유지 + 예시 버튼 5종(원본만·부품만 사진에·고장진단만·견적산출만·전체 요약)
+      + 분석 탭(접힘) + 선택 항목만 사진 오버레이/저장 캔버스 + 연관 후속 칩
+   ② 청원리1160 실지도 주소 API(위치 전송 오진 0) + 등록순 → 거리순 → 연관순
+   ③ 길고 슬림한 발광(글로우) 필름 막대(위 v815i 블록에서 교체)
+   ④ 3/20 «공지사항 TV» 확정 문구(배지·터치하면 앞으로 삭제 · 부제 1줄 «긴급특보 · 업데이트안내»)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① AR 사진 판독: 원본 유지 + 예시 버튼 5종 + 분석 탭 + 선택 항목만 오버레이 + 연관 후속 칩 ── */
+#photoAr.tr-par{ --par-bot-h:108px; --par-follow-h:0px; }
+#photoAr.tr-par.has-follow{ --par-follow-h:34px; }
+#photoAr .tr-par-stage{ inset:0 0 calc(env(safe-area-inset-bottom,0px) + var(--par-bot-h,108px) + var(--par-follow-h,0px)) 0; }
+.tr-par-anatab{
+  position:absolute; z-index:6; top:calc(env(safe-area-inset-top,0px) + 8px); left:10px;
+  height:30px; padding:0 11px; border-radius:999px; border:1px solid rgba(255,255,255,.42);
+  background:rgba(6,18,36,.56); color:#e0f2fe; font-family:inherit; font-size:11px; font-weight:900; letter-spacing:-.2px;
+  display:inline-flex; align-items:center; gap:4px; -webkit-tap-highlight-color:transparent; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.28); transition:background .15s ease, color .15s ease;
+}
+.tr-par-anatab.is-on{ background:rgba(56,189,248,.72); color:#06263f; border-color:#e0f2fe; }
+#photoAr[data-status="reading"] .tr-par-anatab{ opacity:.6; }
+.tr-par-ovl{
+  position:absolute; z-index:5; display:flex; flex-direction:column; gap:4px; overflow:hidden;
+  padding:8px 10px 9px; border-radius:12px; border:1px solid rgba(255,255,255,.30);
+  background:rgba(15,23,42,.46); box-shadow:0 6px 18px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.18);
+  color:#fff; animation:trParCapFlow .3s cubic-bezier(.22,.9,.24,1.06) both;
+}
+.tr-par-ovl[hidden]{ display:none !important; }
+.tr-par-ovl-hd{ font-size:11px; font-weight:900; letter-spacing:-.2px; color:#fff; line-height:1.28; text-shadow:0 1px 2px rgba(0,0,0,.45); }
+.tr-par-ovl[data-pa-ovlmode="diag"] .tr-par-ovl-hd{ color:#fde68a; }
+.tr-par-ovl[data-pa-ovlmode="part"] .tr-par-ovl-hd{ color:#bae6fd; }
+.tr-par-ovl[data-pa-ovlmode="estimate"] .tr-par-ovl-hd{ color:#fed7aa; }
+.tr-par-ovl-lines{ display:flex; flex-direction:column; gap:3px; }
+.tr-par-ol{
+  display:block; font-size:10.6px; font-weight:800; line-height:1.36; letter-spacing:-.15px;
+  color:inherit; text-shadow:0 1px 2px rgba(0,0,0,.55); word-break:keep-all; overflow-wrap:anywhere;
+  opacity:0; transform:translateY(-4px); animation:trParLineIn .28s ease forwards; animation-delay:calc(var(--i,0) * .05s + .03s);
+}
+.tr-par-modes{
+  position:absolute; z-index:6; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 70px);
+  display:flex; align-items:center; gap:4px; height:38px;
+}
+#photoAr[data-status="reading"] .tr-par-modes{ opacity:.45; pointer-events:none; }
+.tr-par-mode{
+  flex:1 1 0; min-width:0; height:36px; padding:0 3px; border-radius:11px;
+  border:1px solid rgba(255,255,255,.28); background:rgba(6,16,32,.62); color:#eaf6ff;
+  font-family:inherit; font-size:9.6px; font-weight:900; letter-spacing:-.4px; line-height:1.05;
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-tap-highlight-color:transparent; cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+}
+.tr-par-mode:active{ transform:scale(.96); }
+.tr-par-mode.is-on{ background:linear-gradient(135deg,#38bdf8 0%,#0284c7 100%); border-color:#e0f2fe; color:#fff; box-shadow:0 0 12px rgba(56,189,248,.45); }
+.tr-par-follow{
+  position:absolute; z-index:6; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
+  display:flex; align-items:center; gap:5px; height:30px;
+  animation:trParFollowIn .26s ease both;
+}
+.tr-par-follow[hidden]{ display:none !important; }
+@keyframes trParFollowIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+.tr-par-fchip{
+  flex:0 1 auto; height:28px; padding:0 10px; border-radius:999px;
+  border:1px solid rgba(125,211,252,.72); background:rgba(56,189,248,.24); color:#e0f2fe;
+  font-family:inherit; font-size:10.2px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.26);
+}
+.tr-par-fchip:active{ transform:scale(.96); background:rgba(56,189,248,.45); }
+#photoAr .tr-par-memo{ bottom:calc(env(safe-area-inset-bottom,0px) + var(--par-bot-h,108px) + var(--par-follow-h,0px) + 6px); }
+@media (max-width:380px){
+  #photoAr.tr-par{ --par-bot-h:102px; }
+  .tr-par-mode{ font-size:8.7px; height:34px; letter-spacing:-.5px; padding:0 2px; }
+  .tr-par-modes{ height:36px; bottom:calc(env(safe-area-inset-bottom,0px) + 66px); }
+  .tr-par-follow{ bottom:calc(env(safe-area-inset-bottom,0px) + 106px); }
+  .tr-par-anatab{ height:28px; font-size:10px; padding:0 9px; }
+  .tr-par-ol{ font-size:9.8px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .tr-par-ovl,.tr-par-follow{ animation:none !important; }
+  .tr-par-ol{ animation:none !important; opacity:1 !important; transform:none !important; }
+  .tr-par-anatab{ transition:none !important; }
+}
+
+/* ── ① 말풍선 사진 아래: 예시 버튼 5종 + 분석 탭(접힘) + 분석 패널 ── */
+.tr-photo-note .tr-photo-modes{ display:flex; gap:4px; align-items:center; }
+.tr-pm-btn{ flex:1 1 0; min-width:0; height:26px; padding:0 3px; border-radius:999px; border:1px solid rgba(255,255,255,.28); background:rgba(15,23,42,.62); color:#e2f2ff; font-family:inherit; font-size:9.2px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-tap-highlight-color:transparent; cursor:pointer; }
+.tr-pm-btn.is-on{ background:linear-gradient(135deg,#38bdf8,#0284c7); border-color:#e0f2fe; color:#fff; }
+.tr-pm-ana{ flex:0 0 auto; height:26px; padding:0 8px; border-radius:999px; border:1px solid rgba(125,211,252,.7); background:rgba(56,189,248,.22); color:#e0f2fe; font-family:inherit; font-size:9.2px; font-weight:900; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.tr-pm-ana.is-on{ background:rgba(56,189,248,.7); color:#06263f; }
+.tr-photo-analysis{ display:flex; flex-direction:column; gap:2px; max-height:120px; overflow:auto; padding:6px 8px; border-radius:9px; border:1px solid rgba(125,211,252,.4); background:rgba(4,14,28,.72); font-size:10.2px; font-weight:800; line-height:1.34; color:#e0f2fe; }
+.tr-photo-analysis[hidden]{ display:none !important; }
+.tr-pa-ln{ display:block; }
+
+/* ── ② 실지도 주소 검색 결과 카드 ── */
+.rk-addr-card{display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px;padding:10px 11px;border-radius:14px;border:1px solid #7dd3fc;background:linear-gradient(160deg,#ffffff 0%,#e0f2fe 100%);box-shadow:0 4px 14px rgba(2,132,199,.14);text-align:left}
+.rk-addr-hd{display:flex;align-items:flex-start;gap:5px;font-size:13px;font-weight:900;color:#0c4a6e;line-height:1.3;word-break:keep-all}
+.rk-addr-pin{font-size:14px;line-height:1.2}
+.rk-addr-sub{font-size:11px;font-weight:800;color:#0369a1}
+.rk-addr-acts{display:flex;gap:6px}
+.rk-addr-map{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;border-radius:11px;background:linear-gradient(135deg,#0ea5e9 0%,#0369a1 100%);color:#fff!important;font-size:12.5px;font-weight:900;text-decoration:none;box-shadow:0 3px 10px rgba(3,105,161,.28)}
+
+/* ── ④ 3/20 «공지사항 TV»: 확정 문구(배지 없음 · 제목 · 부제 1줄 «긴급특보 · 업데이트안내» · 터치하면 앞으로 없음) ── */
+.tr-pf-card[data-pf="ai"].is-c .tr-pf-lb b{ font-size:12.8px; letter-spacing:-.55px; }
+.tr-pf-card[data-pf="ai"].is-c .tr-pf-lb span{ font-size:8.4px; letter-spacing:-.3px; line-height:1.2; white-space:nowrap; word-break:keep-all; text-align:center; display:block; -webkit-line-clamp:1; overflow:hidden; text-overflow:ellipsis; }
+.tr-pf-card[data-pf="ai"].is-c .tr-pf-lb em{ display:none !important; }
+.tr-pf-card[data-pf="ai"].is-c .tr-pf-tap{ display:none !important; }
+.tr-pf-tap{ display:none !important; }
+
+/* ══ v815m 추가 — #rkTabBar(스위처 바) 열림·고정/드래그 높이에서도 홈 부채꼴 카드 비율 유지(찌그러짐 0 · 좌우 여백 0) ══
+   · filmApply 의 scale(--film-s) 축소는 홈에서 적용하지 않고(tr-film-shrink 제외) 여기서도 방어 규칙을 둔다
+   · .tr-pf-deck 을 inline-size 컨테이너로 → 카드 높이를 카드 폭 기준(min(34cqw,150px) × 1.06)으로 제한해 정방형에 가까운 비율 유지 */
+.tr-root .tr-app-views > .tr-view[data-view="home"].is-on{
+  inset:0 !important; left:0 !important; right:0 !important; width:100% !important; height:100% !important;
+  transform:none !important; opacity:1 !important; margin:0 !important;
+}
+.tr-root .tr-home.tr-home802{ width:100%; max-width:100%; margin:0; left:auto; right:auto; transform:none; box-sizing:border-box; }
+.tr-root .tr-home.tr-home802 > .tr-pf{ width:100%; max-width:100%; flex:1 1 auto; min-height:0; }
+.tr-root .tr-pf-deck{ width:100%; container-type:size; }
+.tr-root .tr-pf-card{ width:34%; max-width:min(150px, calc(88cqh * 1.22)); height:88%; height:min(88%, calc(min(34cqw, 150px) * 1.06)); max-height:88%; }
+.tr-root[data-view="home"]:has(#rkTabBar:not([hidden])) .tr-app-views{ width:100%; }
+.tr-root[data-view="home"]:has(#rkTabBar:not([hidden])) .tr-home.tr-home802{ padding-left:9px; padding-right:9px; }
+/* 좁은 폭(≤380)에서도 카드 잘림 0 · 다섯 장 좌우 펼침 폭 유지 */
+@media (max-width:380px){
+  .tr-root .tr-pf-card{ height:88%; height:min(88%, calc(min(34cqw, 150px) * 1.06)); }
 }
