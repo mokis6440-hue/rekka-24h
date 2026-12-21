@@ -1,0 +1,301 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815v — 2026-12-21 ⑯차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
+     ① 상단 2줄(앱바 + 카테고리 띠) → 1줄 통합
+        [🏠] · [가로 스크롤: ★ 내 모음(즐겨찾기) + 카테고리(4) + 🔒 관리자 + 💬 피드백] · [가+ 큰글씨] · [↻]
+        → 구 탭 칩 줄(appbarScroll) 숨김(중복 제거) · 표준 요금표 ↔ 가+ 큰글씨 겹침 영구 0
+     ② 확보된 높이로 홈 부채꼴 위젯 카드(1/20 ~ 20/20) +10~15% 확대
+     ③ 공지사항 TV — 영상 꽉 채움(object-fit: cover · 검은 레터박스 0) ·
+        상단 «공지사항 TV / 긴급공지» 헤더 + 4탭을 투명 유리(glass)로 영상 위에 플로팅 ·
+        자동 축소(미니 바)에서도 영상 원본 비율 유지(찌그러짐·늘어짐 0)
+     ④ 전체화면 영상(공지 TV · CCTV 확대)일 때만 상단 1줄 바를 투명 숨김 + 화면 톡 → 토글 표시
+     ⑤ 사고제보 «영상 올리기» 2버튼([바로 영상 촬영] · [앨범에서 선택]) — <label for> 직접 연결
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+:root{ --v815v-abh: 42px; }
+@media (max-width:380px){ :root{ --v815v-abh: 40px; } }
+html.rk-big{ --v815v-abh: 48px; }
+
+/* ── ① 상단 1줄 통합 ─────────────────────────────────────────────────────── */
+/* 구 2줄째(탭 칩 줄 + ★ 내 모음 버튼) — 1줄 통합으로 중복 → 숨김(요소·기능은 그대로 DOM 에 남는다) */
+.tr-root #appbarScroll{ display:none!important; }
+
+.tr-appbar{
+  display:flex!important;align-items:center!important;gap:4px!important;
+  padding:4px 5px 4px 6px!important;min-height:var(--v815v-abh)!important;height:var(--v815v-abh)!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+.tr-appbar > #homeBtn{
+  flex:0 0 auto!important;width:30px!important;height:30px!important;border-radius:10px!important;margin:0!important;
+}
+.tr-appbar > #uiModeBtn{
+  flex:0 0 auto!important;height:30px!important;padding:0 8px!important;font-size:11.5px!important;margin:0!important;
+  letter-spacing:-.35px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+.tr-appbar > #refreshBtn{
+  flex:0 0 auto!important;width:30px!important;height:30px!important;margin:0!important;font-size:16px!important;
+}
+html.rk-big .tr-appbar > #homeBtn,
+html.rk-big .tr-appbar > #refreshBtn{width:34px!important;height:34px!important}
+html.rk-big .tr-appbar > #uiModeBtn{height:34px!important;padding:0 9px!important;font-size:14px!important}
+
+/* 가운데 가로 스크롤 한 줄 — 즐겨찾기(★ 내 모음) + 카테고리(4) + 🔒 관리자 + 💬 피드백 (자동 흐름·드래그·톡 그대로) */
+.tr-appbar > .tr-marquee{
+  flex:1 1 auto!important;min-width:0!important;width:auto!important;
+  height:32px!important;margin:0!important;padding:0!important;
+  border:1px solid rgba(255,255,255,.20)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
+  overflow:hidden!important;position:relative!important;z-index:1!important;touch-action:pan-x!important;
+}
+.tr-appbar > .tr-marquee::before{width:10px!important;background:linear-gradient(90deg,rgba(11,45,77,.88),rgba(11,45,77,0))!important}
+.tr-appbar > .tr-marquee::after{width:10px!important;background:linear-gradient(270deg,rgba(11,45,77,.88),rgba(11,45,77,0))!important}
+.tr-appbar > .tr-marquee .tr-marquee-track{height:100%!important;width:100%!important}
+.tr-appbar > .tr-marquee .tr-mq-set{gap:4px!important;padding:0 3px!important}
+.tr-appbar > .tr-marquee .tr-mqf{
+  height:26px!important;padding:0 9px 0 3px!important;gap:4px!important;
+  font-size:11px!important;letter-spacing:-.35px!important;border-radius:999px!important;
+  border-color:rgba(255,255,255,.86)!important;background:rgba(255,255,255,.96)!important;color:#7f1d1d!important;
+  box-shadow:0 1px 4px rgba(2,16,36,.28)!important;
+}
+.tr-appbar > .tr-marquee .tr-mqf b{font-size:11px!important;font-weight:900!important;line-height:1!important}
+.tr-appbar > .tr-marquee .tr-mq-tx i{display:none!important}
+.tr-appbar > .tr-marquee .tr-fico-sm{width:21px!important;height:21px!important;border-radius:7px!important;padding:2px!important;gap:1.5px!important}
+.tr-appbar > .tr-marquee .tr-mqf.is-admin{color:#1e293b!important;border-color:rgba(148,163,184,.7)!important;background:rgba(248,250,252,.96)!important}
+.tr-appbar > .tr-marquee .tr-mqf-fav{color:#6b4a00!important;border-color:#fcd34d!important;background:linear-gradient(135deg,#fef9c3,#fde68a)!important}
+.tr-appbar > .tr-marquee .tr-fico-fav{
+  display:grid!important;place-items:center!important;grid-template-columns:none!important;grid-template-rows:none!important;
+  background:linear-gradient(160deg,#fde68a,#f59e0b)!important;color:#7c5800!important;font-size:12px!important;line-height:1!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.45)!important;
+}
+.tr-appbar > .tr-marquee .tr-mqf-fav.is-on{box-shadow:0 0 0 2px rgba(56,189,248,.75),0 1px 5px rgba(2,16,36,.32)!important}
+.tr-appbar > .tr-marquee .tr-mqf-fb{color:#0b4a6f!important;border-color:rgba(56,189,248,.6)!important;background:rgba(240,249,255,.97)!important}
+
+/* 다른 화면·모드에서도 1줄 바의 가운데 스크롤은 그대로 보인다(구 «띠 숨김» 규칙 무력화) */
+.tr-root[data-view="youtube"][data-mode="expanded"] .tr-appbar > .tr-marquee,
+.tr-root[data-view="docset"] .tr-appbar > .tr-marquee,
+.tr-root[data-chat-trans="1"] .tr-appbar > .tr-marquee,
+.tr-root.is-doc-input .tr-appbar > .tr-marquee{ display:block!important; }
+
+/* 좁은 폰(≤380) · 큰글씨 */
+@media (max-width:380px){
+  .tr-appbar{padding:4px 4px 4px 5px!important;gap:3px!important}
+  .tr-appbar > #homeBtn,.tr-appbar > #refreshBtn{width:28px!important;height:28px!important}
+  .tr-appbar > #uiModeBtn{height:28px!important;padding:0 6px!important;font-size:11px!important}
+  .tr-appbar > .tr-marquee{height:30px!important}
+  .tr-appbar > .tr-marquee .tr-mqf{height:25px!important;padding:0 8px 0 3px!important;font-size:10.5px!important}
+  .tr-appbar > .tr-marquee .tr-mqf b{font-size:10.5px!important}
+  .tr-appbar > .tr-marquee .tr-fico-sm{width:20px!important;height:20px!important}
+  html.rk-big .tr-appbar > #homeBtn,html.rk-big .tr-appbar > #refreshBtn{width:30px!important;height:30px!important}
+  html.rk-big .tr-appbar > #uiModeBtn{height:30px!important;padding:0 7px!important;font-size:13px!important}
+  html.rk-big .tr-appbar > .tr-marquee{height:34px!important}
+  html.rk-big .tr-appbar > .tr-marquee .tr-mqf{height:28px!important;font-size:13px!important}
+  html.rk-big .tr-appbar > .tr-marquee .tr-mqf b{font-size:13px!important}
+  html.rk-big .tr-appbar > .tr-marquee .tr-fico-sm{width:22px!important;height:22px!important}
+}
+html.rk-big .tr-appbar > .tr-marquee{height:36px!important}
+html.rk-big .tr-appbar > .tr-marquee .tr-mqf{height:30px!important;padding:0 10px 0 4px!important;font-size:14px!important;letter-spacing:-.4px!important}
+html.rk-big .tr-appbar > .tr-marquee .tr-mqf b{font-size:14px!important}
+html.rk-big .tr-appbar > .tr-marquee .tr-fico-sm{width:24px!important;height:24px!important;border-radius:8px!important}
+html.rk-big .tr-appbar > .tr-marquee .tr-fico-fav{font-size:14px!important}
+
+/* 다크 모드 — 네이비 바 위에서도 알약이 또렷하게 */
+@media (prefers-color-scheme: dark){
+  .tr-appbar > .tr-marquee{background:rgba(255,255,255,.08)!important;border-color:rgba(125,211,252,.30)!important}
+  .tr-appbar > .tr-marquee::before{background:linear-gradient(90deg,rgba(4,18,31,.92),rgba(4,18,31,0))!important}
+  .tr-appbar > .tr-marquee::after{background:linear-gradient(270deg,rgba(4,18,31,.92),rgba(4,18,31,0))!important}
+  .tr-appbar > .tr-marquee .tr-mqf{background:#12233a!important;color:#dbeafe!important;border-color:rgba(125,211,252,.45)!important}
+  .tr-appbar > .tr-marquee .tr-mqf.is-admin{background:#1a2634!important;color:#e2e8f0!important;border-color:rgba(148,163,184,.5)!important}
+  .tr-appbar > .tr-marquee .tr-mqf-fb{background:#122a3e!important;color:#9bd8ff!important;border-color:rgba(125,211,252,.5)!important}
+  .tr-appbar > .tr-marquee .tr-mqf-fav{background:linear-gradient(135deg,#3b2f0a,#6b4e06)!important;color:#fde68a!important;border-color:#a16207!important}
+  .tr-appbar > .tr-marquee .tr-fico-fav{background:linear-gradient(160deg,#a16207,#fbbf24)!important;color:#3b2300!important}
+  .tr-appbar > .tr-marquee .tr-fico-sm{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.22)!important;box-shadow:none!important}
+}
+
+/* ── ② 홈 부채꼴 위젯 카드(1/20 ~ 20/20) +10~15% 확대 ─────────────────────── */
+.tr-root[data-view="home"] .tr-pf-card{
+  width:38%!important;max-width:168px!important;height:83%!important;border-radius:18px!important;
+}
+.tr-root[data-view="home"] .tr-pf-card.is-l2{--pf-x:-106%!important}
+.tr-root[data-view="home"] .tr-pf-card.is-r2{--pf-x:106%!important}
+/* 카드 그림(아이콘·원형 영상)도 카드에 맞춰 살짝 확대 */
+.tr-root[data-view="home"] .tr-pf-card .tr-pf-art > .tr-ic{width:34px;height:34px}
+.tr-root[data-view="home"] .tr-pf-card:not(.is-c) .tr-pf-art > .tr-ic{width:27px;height:27px}
+.tr-root[data-view="home"] .tr-pf-card.is-l2 .tr-pf-art > .tr-ic,
+.tr-root[data-view="home"] .tr-pf-card.is-r2 .tr-pf-art > .tr-ic{width:20px;height:20px}
+html.rk-big .tr-root[data-view="home"] .tr-pf-card{width:42%!important;max-width:188px!important;height:81%!important}
+@media (max-width:400px){
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card{width:45%!important;max-width:172px!important;height:70%!important}
+}
+
+/* ── ③ 공지사항 TV — 영상 꽉 채움 + 투명 유리 상단/탭 플로팅 ──────────────── */
+.tr-root[data-view="reel"] .tr-view-reel{overflow:hidden!important;background:#04101c!important}
+
+/* 영상이 모니터 전체를 꽉 채운다 — 위아래 검은 레터박스 0 (object-fit: cover · 원본 비율 유지) */
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap{
+  position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;flex:none!important;margin:0!important;padding:0!important;
+  display:block!important;overflow:hidden!important;background:#04101c!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video,
+.tr-root[data-view="reel"] .tr-view-reel video.tr-reel-video{
+  position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;inset:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  aspect-ratio:auto!important;object-fit:cover!important;object-position:50% 50%!important;
+  background:#04101c!important;border-radius:0!important;
+}
+
+/* 상단 «공지사항 TV + 닫기» — 투명 유리로 영상 위에 플로팅 */
+.tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{
+  position:absolute!important;left:8px!important;right:8px!important;top:6px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;z-index:14!important;
+  display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0 4px 0 12px!important;
+  border-radius:12px!important;border:1px solid rgba(255,255,255,.24)!important;
+  background:rgba(8,20,36,.34)!important;
+  -webkit-backdrop-filter:blur(9px) saturate(1.25)!important;backdrop-filter:blur(9px) saturate(1.25)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.14)!important;
+  color:#f4fbff!important;transition:top .22s ease!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head b{
+  font-size:13px!important;font-weight:900!important;letter-spacing:-.3px!important;color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.55)!important;white-space:nowrap!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head .tr-sub{display:none!important}
+.tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head .tr-mini-btn{
+  margin-left:auto!important;height:24px!important;min-height:24px!important;padding:0 10px!important;
+  border-radius:999px!important;border:1px solid rgba(255,255,255,.42)!important;
+  background:rgba(255,255,255,.18)!important;color:#fff!important;font-size:11.5px!important;font-weight:900!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+
+/* «긴급공지» 한 줄 — 투명 유리 알약으로 헤더 아래 플로팅 */
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice{
+  position:absolute!important;left:8px!important;right:8px!important;top:44px!important;bottom:auto!important;
+  height:30px!important;min-height:30px!important;max-height:30px!important;margin:0!important;padding:0 8px 0 5px!important;
+  gap:6px!important;z-index:13!important;border-radius:11px!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  background:rgba(8,20,36,.34)!important;
+  -webkit-backdrop-filter:blur(9px) saturate(1.2)!important;backdrop-filter:blur(9px) saturate(1.2)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.22)!important;
+  transition:top .22s ease!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice.is-empty{
+  background:rgba(8,20,36,.30)!important;border-color:rgba(255,255,255,.20)!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice.has-urgent,
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice.is-cast{
+  background:linear-gradient(180deg,rgba(153,27,27,.72),rgba(127,29,29,.56))!important;
+  border-color:rgba(248,113,113,.9)!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice .tv-notice-badge{
+  height:20px!important;padding:0 7px!important;font-size:9.5px!important;border-radius:999px!important;
+  background:rgba(255,255,255,.18)!important;color:#e6f3ff!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice.has-urgent .tv-notice-badge{background:#ef4444!important;color:#fff!important}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice .tv-notice-txt{
+  display:block!important;-webkit-line-clamp:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font-size:11.5px!important;font-weight:900!important;letter-spacing:-.25px!important;color:#eaf4ff!important;line-height:1.2!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice .tv-notice-go{font-size:14px!important;color:#dbeafe!important}
+
+/* 4탭(긴급공지 · 업데이트 · 기상·특보 · 이용안내) — 투명 유리 바로 영상 아래쪽에 플로팅 */
+.tr-root[data-view="reel"] .tr-view-reel > .tv-tabs{
+  position:absolute!important;left:8px!important;right:8px!important;
+  bottom:calc(44px + env(safe-area-inset-bottom,0px))!important;
+  height:36px!important;margin:0!important;padding:4px!important;gap:4px!important;z-index:13!important;
+  border-radius:13px!important;border:1px solid rgba(255,255,255,.22)!important;
+  background:rgba(8,20,36,.36)!important;
+  -webkit-backdrop-filter:blur(9px) saturate(1.2)!important;backdrop-filter:blur(9px) saturate(1.2)!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.26)!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab{
+  flex:1 1 0!important;min-width:0!important;height:28px!important;padding:0 2px!important;border-radius:9px!important;
+  border:1px solid rgba(255,255,255,.16)!important;background:rgba(255,255,255,.08)!important;color:#f1f8ff!important;
+  font-size:11.5px!important;font-weight:900!important;letter-spacing:-.35px!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab.on{
+  background:linear-gradient(180deg,rgba(56,189,248,.96),rgba(2,132,199,.94))!important;
+  border-color:rgba(125,211,252,.95)!important;color:#04182b!important;text-shadow:none!important;
+  box-shadow:0 2px 8px rgba(2,132,199,.4)!important;
+}
+
+/* 내용 있는 패널만 유리 시트로 탭 위에 — 빈 패널(«공지 없음» 중복 줄)은 통째로 숨김 */
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel{
+  position:absolute!important;left:8px!important;right:8px!important;
+  bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;
+  height:auto!important;max-height:44%!important;min-height:0!important;margin:0!important;padding:7px 9px!important;z-index:13!important;
+  border-radius:12px!important;border:1px solid rgba(255,255,255,.22)!important;
+  background:rgba(8,20,36,.56)!important;
+  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.34)!important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel.is-empty,
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel:empty{display:none!important}
+
+/* 공지 TV 투명 유리 자막(관리자 송출) — 탭 위 자리로 */
+.tr-root[data-view="reel"] .tr-reel-wrap .tv-cast-glass{
+  top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;
+  left:8px!important;right:8px!important;z-index:14!important;
+}
+/* 로딩 레이더는 영상 자리(전체) 위 */
+.tr-root[data-view="reel"] .tr-reel-wrap .rk-radar-load{inset:0!important}
+
+/* 자동 축소(미니 바)에서도 영상 원본 비율 유지 — 찌그러짐·늘어짐 0 (균일 scale + 16:9 썸네일) */
+.tr-root.tr-mini[data-view="reel"] .tr-app-views > .tr-view-reel{background:#04101c!important}
+.tr-root.tr-mini[data-view="reel"] .tr-app-views > .tr-view-reel .tr-reel-wrap .tr-reel-video{
+  object-fit:cover!important;object-position:50% 50%!important;
+}
+/* 큰글씨 — 공지 TV 플로팅 유리 */
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{height:36px!important;min-height:36px!important;max-height:36px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head b{font-size:16px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head .tr-mini-btn{height:28px!important;min-height:28px!important;font-size:14px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-notice{top:48px!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-notice .tv-notice-txt{font-size:14px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-notice .tv-notice-badge{height:24px!important;font-size:11.5px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs{height:44px!important;bottom:calc(48px + env(safe-area-inset-bottom,0px))!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab{height:34px!important;font-size:14px!important}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-panel{bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
+
+/* ── ④ 전체화면 영상(공지 TV · CCTV 확대)에서만 상단 바 투명 숨김 + 톡 → 토글 ── */
+html.rk-vfs #rkTabBar{display:none!important}
+.tr-appbar.rk-vfs-float{
+  position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;
+  width:100%!important;max-width:none!important;z-index:100090!important;margin:0!important;
+  border-radius:0 0 14px 14px!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;
+  background:linear-gradient(180deg,rgba(4,18,34,.72) 0%,rgba(4,18,34,.54) 68%,rgba(4,18,34,.40) 100%)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.25)!important;backdrop-filter:blur(10px) saturate(1.25)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.32)!important;border-bottom:1px solid rgba(255,255,255,.14)!important;
+  transform:translateY(-108%)!important;opacity:0!important;pointer-events:none!important;
+  transition:transform .22s ease,opacity .22s ease!important;
+}
+html.rk-vfs-show .tr-appbar.rk-vfs-float{transform:translateY(0)!important;opacity:1!important;pointer-events:auto!important}
+html.rk-vfs-show .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{top:calc(env(safe-area-inset-top,0px) + 52px)!important}
+html.rk-vfs-show .tr-root[data-view="reel"] .tr-view-reel > .tv-notice{top:calc(env(safe-area-inset-top,0px) + 90px)!important}
+
+/* ── ⑤ 사고제보 «영상 올리기» 2버튼 — <label for> 직접 연결 ──────────────── */
+.rkr .rkr-vfile{
+  position:absolute!important;left:0!important;top:0!important;width:1px!important;height:1px!important;
+  opacity:0!important;overflow:hidden!important;pointer-events:none!important;
+  clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;border:0!important;padding:0!important;margin:0!important;
+  -webkit-appearance:none!important;appearance:none!important;
+}
+.rkr .rkr-vpickrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.rkr .rkr-pick{min-height:66px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.rkr .rkr-pick:active{transform:scale(.98)}
+.rkr .rkr-pick.rkr-pick-cam{
+  border-style:solid;border-color:#38bdf8;
+  background-image:linear-gradient(180deg,#e0f2fe,#bae6fd);color:#075985;
+  box-shadow:0 3px 10px rgba(14,165,233,.18);
+}
+.rkr .rkr-pick.rkr-pick-cam em{color:#0c4a6e}
+.rkr .rkr-pick.rkr-pick-album{border-color:#93c5fd;color:#1d4ed8;background-image:linear-gradient(180deg,#f5f9ff,#e8f1ff)}
+@media (max-width:360px){
+  .rkr .rkr-vpickrow{gap:5px}
+  .rkr .rkr-pick{padding:10px 5px}
+  .rkr .rkr-pick b{font-size:11.5px}
+  .rkr .rkr-pick em{font-size:9.5px}
+}
+html.rk-big .rkr .rkr-pick{min-height:76px}
+html.rk-big .rkr .rkr-pick b{font-size:14px}
+html.rk-big .rkr .rkr-pick em{font-size:11.5px}

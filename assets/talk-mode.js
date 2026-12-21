@@ -8535,9 +8535,15 @@
   }
   /* v804 — 유리 폴더 5개를 홈의 「내 바탕」 줄에서 아래 옅은 빨간 테두리 띠(#menuMarquee)로 내려
      부드럽게 자동 흐름(marquee, 3벌 이어 붙여 끊김 없음 · scrollLeft 를 JS 가 흘리고 양끝에서 감싼다) */
+  /* v815v — 상단 1줄 통합: 가로 스크롤 맨 앞 [★ 내 모음](즐겨찾기) 칩 */
+  function favChipHtml() {
+    return '<button type="button" class="tr-mqf tr-mqf-fav" data-favset="1" aria-label="★ 내 모음 — 찜한 메뉴만 모아 보기">'
+      + '<span class="tr-fico tr-fico-sm tr-fico-fav" aria-hidden="true">★</span><b>내 모음</b></button>';
+  }
   function renderGlassFolders() {
     var host = marqueeTrack || $('#marqueeTrack'); if (!host) return;
     var one = '<span class="tr-mq-set">'
+      + favChipHtml()
       + GLASS_FOLDERS.map(function (f, fi) { return glassFolderChipHtml(f, fi); }).join('')
       + '<button type="button" class="tr-mqf tr-mqf-adm is-admin" data-folder="4" aria-label="🔒 관리자 유리 폴더 열기 — 비밀번호 4자리 필요">'
       + '<span class="tr-fico tr-fico-sm tr-fico-adm" aria-hidden="true">' + GLASS_ADMIN.preview.map(glassMini).join('') + '</span>'
@@ -9615,6 +9621,9 @@
     menuMarquee.addEventListener('scroll', function () { try { window.__talkMarqueeScroll = track.scrollLeft; } catch (eMqSc) {} }, { passive: true });
     menuMarquee.addEventListener('click', function (e) {
       if (Date.now() < mq.swallowUntil) { e.preventDefault(); e.stopPropagation(); return; }
+      /* v815v — [★ 내 모음] 칩(가로 스크롤 맨 앞) → 기존 favBtn 과 같은 찜한 메뉴 모음 열기 */
+      var fset = e.target && e.target.closest ? e.target.closest('[data-favset]') : null;
+      if (fset) { e.preventDefault(); e.stopPropagation(); if (favBtn) favBtn.click(); resume(900); return; }
       /* v804 (steering) — [💬 피드백·개선 문의] 버튼 → 개선 의견 입력 창(/api/learn/log kind:feedback) */
       var fb = e.target && e.target.closest ? e.target.closest('[data-fb]') : null;
       if (fb) {

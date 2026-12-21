@@ -25,6 +25,7 @@
     siren: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 17v-3.6a6 6 0 0 1 12 0V17" fill="currentColor" fill-opacity=".18"/><path d="M3.4 20h17.2"/><path d="M12 3v1.6M4.6 6.4l1.2 1.2M19.4 6.4l-1.2 1.2"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.6" width="18" height="14.8" rx="2.4"/><path d="M7.6 4.6v14.8M16.4 4.6v14.8M3 12h18"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.4 8.6h3l1.4-2h6.8l1.4 2h3.2v10.2H3.4z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="13.4" r="3.4"/></svg>',
     txt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 5.5h15v10h-8.2L7 19v-3.5H4.5z" fill="currentColor" fill-opacity=".14"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s6.4-6.1 6.4-10.4A6.4 6.4 0 0 0 5.6 10.6C5.6 14.9 12 21 12 21Z" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="10.4" r="2.2"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.6" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".24"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8v3.6"/></svg>',
@@ -139,8 +140,13 @@
       /* 탭 1 — 영상 */
       + '<div class="rkr-pane" id="rkr-pane-video">'
       + '<div class="rkr-f"><span class="rkr-lb">현장 영상</span>'
-      + '<input type="file" id="rkr-vfile" accept="video/*" hidden aria-hidden="true">'
-      + '<button type="button" class="rkr-pick" id="rkr-vpick">' + SVG.film + '<b>영상 올리기</b><em>15초 이내 · 카메라 촬영 또는 앨범</em></button>'
+      /* v815v — hidden 파일 입력 간접 .click() 무반응(안드로이드 크롬/TWA) 수정: 시각적으로만 숨긴 실제 input(opacity:0·1px) + <label for> 직접 연결 2버튼 */
+      + '<input type="file" id="rkr-vfile-cam" class="rkr-vfile" accept="video/*" capture="environment" tabindex="-1" aria-label="바로 영상 촬영 — 카메라 열기">'
+      + '<input type="file" id="rkr-vfile" class="rkr-vfile" accept="video/*" tabindex="-1" aria-label="앨범에서 영상 선택">'
+      + '<div class="rkr-vpickrow">'
+      + '<label class="rkr-pick rkr-pick-cam" id="rkr-vpick-cam" for="rkr-vfile-cam" role="button" tabindex="0">' + SVG.cam + '<b>바로 영상 촬영</b><em>카메라로 지금 찍기</em></label>'
+      + '<label class="rkr-pick rkr-pick-album" id="rkr-vpick" for="rkr-vfile" role="button" tabindex="0">' + SVG.film + '<b>앨범에서 선택</b><em>찍어 둔 영상 · 15초 이내</em></label>'
+      + '</div>'
       + '<video id="rkr-pv" class="rkr-pv" hidden playsinline controls aria-label="올린 영상 미리보기"></video>'
       + '</div></div>'
       /* 탭 2 — 문자·사진 */
@@ -174,9 +180,16 @@
     d.addEventListener('click', function (ev) { if (ev.target === d) closeReport(); });
     on('rkr-t-video', 'click', function (ev) { ev.preventDefault(); setTab('video'); });
     on('rkr-t-text', 'click', function (ev) { ev.preventDefault(); setTab('text'); });
-    on('rkr-vpick', 'click', function (ev) { ev.preventDefault(); var f = $('rkr-vfile'); if (f) f.click(); });
+    /* v815v — 영상 2버튼은 <label for> 직접 연결(간접 .click() 제거 · 앨범 버튼은 label 자체가 input 을 연다) · 키보드 Enter/Space 만 연결된 input 클릭 */
+    [['rkr-vpick-cam', 'rkr-vfile-cam'], ['rkr-vpick', 'rkr-vfile']].forEach(function (pr) {
+      var lb = $(pr[0]); if (!lb) return;
+      lb.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); var ff = $(pr[1]); if (ff) ff.click(); }
+      });
+    });
     on('rkr-ppick', 'click', function (ev) { ev.preventDefault(); var f = $('rkr-pfile'); if (f) f.click(); });
     on('rkr-vfile', 'change', function () { pickVideo(this); });
+    on('rkr-vfile-cam', 'change', function () { pickVideo(this); });
     on('rkr-pfile', 'change', function () { pickPhoto(this); });
     on('rkr-loc', 'click', function (ev) { ev.preventDefault(); locate(); });
     on('rkr-aibt', 'click', function (ev) { ev.preventDefault(); analyze(true); });
