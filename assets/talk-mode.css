@@ -6169,3 +6169,97 @@ html.rk-android .ds-sheet-card{padding-bottom:calc(max(48px, env(safe-area-inset
 #dsConsentPaper .ds-cfee,#dsFullSlot .ds-cfee{caret-color:transparent!important;user-select:none;-webkit-user-select:none;pointer-events:none}
 #dsConsentPaper .ds-cfee[hidden],#dsFullSlot .ds-cfee[hidden]{display:none!important}
 #dsConsentPaper .ds-ctotal,#dsFullSlot .ds-ctotal{caret-color:transparent!important;pointer-events:none;user-select:none;-webkit-user-select:none}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815i (steering) — 미리보기 검수용 (배포 보류)
+   ① 10/20 구난동의서 카드 숨김 → 9/20 «견인 구난 · 표준요금계산서» 한 장(동의서·요금표·계산기 3장 세트)
+   ② 필름 조절 바 — 가로로 긴 1줄 막대 복귀 + 두께 약 1.5배(5px → 7px · 누를 때 10px)
+   ④ [고정][자동][말림][투명] 4등분 균등 폭(1:1:1:1) + 켜짐/실행 중 점 = ● 빨간 라이브 불빛 펄스 통일
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 구난동의서 카드 숨김(코드·기능 유지) + 통합 카드 제목 2줄 허용(잘림 0) ── */
+.tr-pf-card[data-pf="consent"]{display:none!important}
+.tr-pf-card[data-pf="fee"].is-c .tr-pf-lb b{
+  font-size:11.4px;letter-spacing:-.55px;white-space:normal;word-break:keep-all;line-height:1.14;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;
+}
+.tr-pf-card[data-pf="fee"].is-c .tr-pf-lb span{font-size:8px;letter-spacing:-.3px;white-space:normal;word-break:keep-all;line-height:1.14;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (max-width:380px){ .tr-pf-card[data-pf="fee"].is-c .tr-pf-lb span{font-size:7.4px;letter-spacing:-.35px} }
+
+/* ── ② 필름 조절 바 1줄 막대 복귀 + 약 1.5배 두께(7px) ── */
+.tr-root .tr-grabber .tr-grip{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:86%;max-width:380px;height:7px;border-radius:99px;opacity:.94;filter:none;
+  background:linear-gradient(90deg,rgba(186,230,253,.30) 0%,#8fd3f4 16%,#38bdf8 50%,#8fd3f4 84%,rgba(186,230,253,.30) 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(56,140,190,.24);
+  transition:height .16s ease,opacity .16s ease,box-shadow .16s ease,filter .16s ease,width .16s ease;
+}
+.tr-root .tr-grabber[data-gz-active="auto"] .tr-grip{
+  background:linear-gradient(90deg,rgba(186,230,253,.30) 0%,#8fd3f4 16%,#38bdf8 50%,#8fd3f4 84%,rgba(186,230,253,.30) 100%);
+  animation:rkGripBreath 2.6s ease-in-out infinite;
+}
+.tr-root .tr-grabber[data-gz-active="pin"] .tr-grip{
+  background:linear-gradient(90deg,rgba(253,230,138,.30) 0%,#fcd34d 18%,#f59e0b 50%,#fcd34d 82%,rgba(253,230,138,.30) 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(180,110,10,.26);
+  animation:none;opacity:1;
+}
+.tr-root .tr-grabber[data-gz-active="fold"] .tr-grip{
+  background:linear-gradient(90deg,rgba(253,230,138,.22) 0%,#fbbf24 20%,#b45309 50%,#fbbf24 80%,rgba(253,230,138,.22) 100%);
+  animation:none;opacity:.86;
+}
+@keyframes rkGripBreath{
+  0%,100%{ opacity:.82; box-shadow:0 0 0 1px rgba(255,255,255,.55),0 1px 5px rgba(56,140,190,.22); }
+  50%{ opacity:1; box-shadow:0 0 0 1px rgba(255,255,255,.75),0 0 11px rgba(56,189,248,.62),0 2px 8px rgba(56,140,190,.3); }
+}
+.tr-root .tr-grabber:active .tr-grip,.tr-root .tr-grabber.is-down .tr-grip,.tr-root.is-dragging .tr-grip{
+  width:86%;height:10px;opacity:1;animation:none;transform:translate(-50%,-50%);
+  filter:brightness(1.06);box-shadow:0 0 0 1px rgba(255,255,255,.78),0 0 12px rgba(56,189,248,.62),0 2px 8px rgba(56,140,190,.32);
+}
+.tr-root[data-pin="1"] .tr-grabber:active .tr-grip,.tr-root[data-pin="1"].is-dragging .tr-grip,.tr-root[data-pin="1"] .tr-grabber.is-down .tr-grip{
+  box-shadow:0 0 0 1px rgba(255,255,255,.78),0 0 12px rgba(245,158,11,.58),0 2px 8px rgba(180,110,10,.3);
+}
+
+/* ── ④ [고정][자동][말림][투명] 4등분 균등 폭(1:1:1:1) ── */
+.tr-root .tr-gzbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:5px;padding:3px 8px 2px}
+.tr-root .tr-gzbar .tr-gzseg{display:contents}
+.tr-root .tr-gzbar .tr-gz,.tr-root .tr-gzbar .tr-transbtn{width:100%;min-width:0;padding:0 2px;justify-content:center;gap:3px}
+.tr-root[data-chat-trans="1"]:not(.kb-open) .tr-gzbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:380px){
+  .tr-root .tr-gzbar .tr-gz,.tr-root .tr-gzbar .tr-transbtn{font-size:10px;padding:0 1px;gap:2px}
+}
+
+/* ── ④ ● 빨간 라이브 불빛 펄스 — 켜짐/실행 중 상태 점 통일 ── */
+@keyframes rkLiveRedPulse{
+  0%,100%{ opacity:.62; transform:scale(.8); box-shadow:0 0 3px rgba(239,68,68,.62),0 0 0 1px rgba(255,255,255,.55); }
+  50%{ opacity:1; transform:scale(1.22); box-shadow:0 0 9px 2px rgba(239,68,68,.96),0 0 0 1px rgba(255,255,255,.95); }
+}
+/* 꺼짐/비활성 점 — 차분한 회색 고정(펄스 없음) */
+.tr-root .tr-gz::before,.tr-root .tr-transbtn::before{background:rgba(148,163,184,.58)!important;box-shadow:none!important;animation:none!important}
+/* 켜진 버튼 점(고정·자동·말림·투명) + 서류 3장 활성 탭 점 = ● 빨간 라이브 불빛 펄스 */
+.tr-root .tr-gz.is-on::before,
+.tr-root .tr-transbtn.is-on::before,
+#dsWrap .ds-tab.on::before{
+  background:#ef4444!important;
+  box-shadow:0 0 6px rgba(239,68,68,.98),0 0 12px rgba(239,68,68,.7),0 0 0 1px rgba(255,255,255,.85)!important;
+  animation:rkLiveRedPulse .95s ease-in-out infinite!important;
+}
+/* 투명 모드(유리)에서도 켜짐 점은 같은 빨간 라이브 펄스 · 꺼짐 점은 차분한 회색 */
+.tr-root[data-chat-trans="1"] .tr-gz::before,
+.tr-root[data-chat-trans="1"] .tr-transbtn::before{background:rgba(203,213,225,.72)!important;box-shadow:none!important;animation:none!important}
+.tr-root[data-chat-trans="1"] .tr-gz.is-on::before,
+.tr-root[data-chat-trans="1"] .tr-transbtn.is-on::before,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-gz.is-on::before,
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-transbtn.is-on::before{
+  background:#ef4444!important;
+  box-shadow:0 0 6px rgba(239,68,68,.98),0 0 12px rgba(239,68,68,.7),0 0 0 1px rgba(255,255,255,.85)!important;
+  animation:rkLiveRedPulse .95s ease-in-out infinite!important;
+}
+/* 미니 LIVE 필름 점(rkFilmLiveBlink)도 같은 빨간 라이브 펄스 모양으로 맞춘다(이름 유지 — v815h 회귀 호환) */
+@keyframes rkFilmLiveBlink{
+  0%,100%{ opacity:.62; transform:scale(.8); box-shadow:0 0 3px rgba(239,68,68,.62),0 0 0 1px rgba(255,255,255,.55); }
+  50%{ opacity:1; transform:scale(1.22); box-shadow:0 0 9px 2px rgba(239,68,68,.96),0 0 0 1px rgba(255,255,255,.95); }
+}
+@media (prefers-reduced-motion: reduce){
+  .tr-root .tr-gz.is-on::before,.tr-root .tr-transbtn.is-on::before,#dsWrap .ds-tab.on::before{animation:none!important;opacity:1;transform:none}
+  .tr-root .tr-grabber[data-gz-active="auto"] .tr-grip{animation:none!important}
+}

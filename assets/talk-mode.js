@@ -4129,6 +4129,22 @@
     speak(reply, { onDone: finishTurn });
   }
 
+  /* ══ v815i ③ — 레키 타인(공개 사용자)에게 «업체 계약·라이드·쿠팡·제휴 단가·정산·회원결재·수수료» 절대 비공개
+     · 로컬 빠른 차단: 4984 관리자 인증(isOwnerAdmin)이 없으면 모델·워커 호출 전에 이 자리에서 끊는다
+     · 답변 가드 문장은 worker.js 의 RK_CONTRACT_BLOCK_REPLY 와 1글자도 다르지 않게 유지
+     · 4984 관리자(내부 기준)는 같은 질문도 그대로 통과(내부 기준과 분리) ══ */
+  var RK_CONTRACT_BLOCK_REPLY = '계약·제휴 조건은 확인하거나 안내드리기 어렵습니다. 일반 요금은 국토교통부 표준요금 기준으로 안내해 드릴 수 있어요.';
+  function matchContractPrivateAsk(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return false;
+    if (/업체\s*계약|계약\s*(단가|금액|조건|요율|수수료|단가표)|제휴\s*(단가|조건|금액|수수료|요율|계약)|계약단가|단가표/.test(s)) return true;
+    if (/라이드|쿠팡/.test(s)) return true;
+    if (/회원\s*결재|회원결재|회원\s*정산|회원\s*단가/.test(s)) return true;
+    if (/수수료/.test(s)) return true;
+    if (/정산/.test(s) && /(업체|기사|회원|단가|금액|수수료|조건|계약|받아|얼마|어떻게|내역|장부|청구)/.test(s)) return true;
+    return false;
+  }
+
   async function handleUserText(text, opts) {
     opts = opts || {};
     text = String(text || '').replace(/\s+/g, ' ').trim();
@@ -4155,6 +4171,20 @@
       state.history.push({ role: 'user', content: text });
       try { window.__talkWakeReply = { text: text, reply: '네, 말씀하세요!' }; } catch (eWk0) {}
       finishWithReply('네, 말씀하세요!', { intent: 'wake', command: 'wake' }, null);
+      return;
+    }
+    /* v815i ③ — 타인(공개 레키)에게 업체 계약·제휴 단가·정산·회원결재·수수료 절대 비공개: 4984 관리자 인증이 없으면 워커·모델 호출 없이 로컬에서 즉시 차단 */
+    var cb815i = matchContractPrivateAsk(text);
+    if (cb815i && !isOwnerAdmin()) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      try { window.__talkContractGuard = { text: text, reply: RK_CONTRACT_BLOCK_REPLY, admin: false, at: Date.now(), n: ((window.__talkContractGuard && window.__talkContractGuard.n) || 0) + 1 }; } catch (eCg0) {}
+      finishWithReply(RK_CONTRACT_BLOCK_REPLY, { intent: 'chat', command: '' }, null);
       return;
     }
     /* v808 — 타건음 무음/해제 명령 최우선 로컬 처리(«무음» 요청이 close(닫아)로 오발동해 화면이 닫히던 것 차단) */
@@ -5858,6 +5888,8 @@
     var tm = timeoutMs || 32000;
     /* v814e ① — 지금 열린 창 목록(openTabs)을 /api/chat(SSE 포함) 요청 바디에 실어 보낸다 */
     try { payload = Object.assign({}, payload || {}, { openTabs: rkTabOpenTabs() }); } catch (eOT) {}
+    /* v815i ③ — 4984 관리자 인증(잠금 해제) 상태에서만 worker 에 adminKey 를 실어 보낸다(타인 요청과 분리) */
+    try { if (isOwnerAdmin()) payload = Object.assign({}, payload, { adminKey: ADMIN_PASS }); } catch (eAk815i) {}
     function plain() {
       /* v811 — 실패 상태(429/insufficient_quota)를 기록해 0원 무료 음성 모드 자동 전환 판단에 쓴다 */
       return fetchJSONSt(W + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, tm).then(function (res) {
@@ -7465,7 +7497,8 @@
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
     { key:'cctv',    label:'전국고속도로 국도 CCTV', sub:'내주변 위치기반 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
     { key:'route',   label:'경로·지도',    sub:'IC 경로 · 내 위치', tag:'경로 안내', ico:'i-route',   grad:'linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)', act:'view:route' },
-    { key:'fee',     label:'표준 요금표·계산기', sub:'요금표 · 계산서', tag:'요금·서류', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)', act:'view:fee' },
+    /* v815i ① — 9/20·10/20 통합: «견인 구난 · 표준요금계산서» 한 장(동의서·요금표·계산서 3장 세트) · 10/20 구난동의서 카드는 숨김(PF_HIDDEN_KEYS · 코드·기능 유지) */
+    { key:'fee',     label:'견인 구난 · 표준요금계산서', sub:'동의서 · 요금표 · 계산기 3장 세트', tag:'요금·서류 3장', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)', act:'view:fee' },
     { key:'consent', label:'구난동의서',   sub:'현장 서명 · 저장', tag:'현장 서류',  ico:'i-pen',     grad:'linear-gradient(160deg,#fdba74 0%,#ea580c 58%,#9a3412 100%)', act:'gate:consent' },
     { key:'scan',    label:'문서 스캔',    sub:'문서 · 번호판 인식', tag:'스캔·인식', ico:'i-doc-up',  grad:'linear-gradient(160deg,#818cf8 0%,#4f46e5 58%,#3730a3 100%)', act:'docscan' },
     { key:'multi',   label:'멀티 모니터',  sub:'2·3·4·5·6분할', tag:'분할 화면', ico:'i-dispatch', grad:'linear-gradient(160deg,#22d3ee 0%,#0369a1 58%,#0c4a6e 100%)', act:'view:multi' },
@@ -7498,7 +7531,8 @@
   /* v815g ④ — 경로 지도 중복 노출만 정리(코드·데이터·개수 유지 · 화면 노출만 숨김):
      · 홈 부채꼴 «경로·지도» 카드 + 상단 고정 바 [경로 지도] 칩(→ CSS)
      · 채팅 “경로 띄워줘” · 찜 ★ 실행 · 유리폴더 아크 · 4+1 CCTV 하단 통합 지도는 그대로 동작 */
-  var PF_HIDDEN_KEYS = { route: 1 };
+  /* v815i ① — 구난동의서 카드(10/20)는 9/20 «견인 구난 · 표준요금계산서»(3장 세트)로 통합 → 화면 노출만 숨김(코드·기능 유지) */
+  var PF_HIDDEN_KEYS = { route: 1, consent: 1 };
   function pfNextVisibleIdx(from, dir) {
     var n = PF_DECK_ORDER.length; if (!n) return from;
     var d = (dir < 0 ? -1 : 1), i = from;
@@ -18109,11 +18143,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815h', 'assets/rk-cctv-v812.css?v=815h', 'assets/rk-cctv-v813.css?v=815h', 'assets/rk-cctv-v815f.css?v=815h', 'assets/rk-cctv-v815h.css?v=815h'],
-      js: ['assets/boot/m73327.js?v=815h', 'assets/boot/m85025.js?v=815h', 'assets/boot/m85914.js?v=815h', 'assets/boot/m85303.js?v=815h',
-        'assets/rk-cctv-v783.js?v=815h', 'assets/rk-cctv-more-v789.js?v=815h', 'assets/rk-cctv-fix-v787.js?v=815h', 'assets/rk-room-v773.js?v=815h',
-        'assets/rk-cctv-v812.js?v=815h', 'assets/rk-cctv-v813.js?v=815h', 'assets/rk-cctv-v815f.js?v=815h', 'assets/rk-cctv-v815h.js?v=815h'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815h', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815i', 'assets/rk-cctv-v812.css?v=815i', 'assets/rk-cctv-v813.css?v=815i', 'assets/rk-cctv-v815f.css?v=815i', 'assets/rk-cctv-v815h.css?v=815i'],
+      js: ['assets/boot/m73327.js?v=815i', 'assets/boot/m85025.js?v=815i', 'assets/boot/m85914.js?v=815i', 'assets/boot/m85303.js?v=815i',
+        'assets/rk-cctv-v783.js?v=815i', 'assets/rk-cctv-more-v789.js?v=815i', 'assets/rk-cctv-fix-v787.js?v=815i', 'assets/rk-room-v773.js?v=815i',
+        'assets/rk-cctv-v812.js?v=815i', 'assets/rk-cctv-v813.js?v=815i', 'assets/rk-cctv-v815f.js?v=815i', 'assets/rk-cctv-v815h.js?v=815i'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815i', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -21249,6 +21283,8 @@
     RK_SPECIAL_MASTER: RK_SPECIAL_MASTER, rkSpecialScan: rkSpecialScan, rkCraneEquipScan: rkCraneEquipScan, rkQuoteExtract: rkQuoteExtract, rkQuoteTimeMode: rkQuoteTimeMode, rkQuoteTimeLine: rkQuoteTimeLine, rkQuoteCalc: rkQuoteCalc, rkQuoteSegOf: rkQuoteSegOf, rkQuoteCleanPlace: rkQuoteCleanPlace, RK_QUOTE_TRIGGER_RE: RK_QUOTE_TRIGGER_RE,
     /* v815g — 차종명 마스터 · «표로줘» 견적 표/표준 요금표 프리필 · 경로 지도 노출 정리 · 견적 표시 */
     RK_VEHICLE_MASTER: RK_VEHICLE_MASTER, rkVehicleScan: rkVehicleScan, matchQuoteTableCmd: matchQuoteTableCmd, rkQuoteTableHtml: rkQuoteTableHtml, rkQuoteTableRows: rkQuoteTableRows, rkQuoteApplyToDocSet: rkQuoteApplyToDocSet, rkQuoteCtxRecent: rkQuoteCtxRecent, PF_HIDDEN_KEYS: PF_HIDDEN_KEYS,
+    /* v815i — 업체 계약 비공개 차단 가드(공개 레키) */
+    RK_CONTRACT_BLOCK_REPLY: RK_CONTRACT_BLOCK_REPLY, matchContractPrivateAsk: matchContractPrivateAsk,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
     matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd, cctvPlaceOf: cctvPlaceOf, cctvApplyPlaceFilter: cctvApplyPlaceFilter, cctvKwCore: cctvKwCore,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,

@@ -800,6 +800,8 @@
     else if (geo) { body.lat = geo.lat; body.lng = geo.lng; }
     if (c.weatherText) body.weatherText = c.weatherText;
     if (c.bizText) body.bizText = c.bizText;
+    /* v815i — 4984 관리자(잠금 해제)일 때만 adminKey 를 실어 보낸다(타인 실시간 음성에 업체 계약 정보 노출 0) */
+    try { if (localStorage.getItem('rk_admin_key_v1') === '4984') body.adminKey = '4984'; } catch (eAk815i) {}
     return global.fetch(opts.tokenUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

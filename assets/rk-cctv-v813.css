@@ -596,3 +596,38 @@ body #cctv-sheet .cctv-cluster i{ font-size:9.5px !important; font-weight:800 !i
 body #mmGrid .tr-mm-body video.tr-mm-vid,
 body #mmGrid .tr-mm-body img.tr-mm-vid,
 body #mmGrid .tr-mm-body .tr-mm-thumbwrap .tr-mm-thumb{ object-fit:cover !important; width:100% !important; height:100% !important; }
+
+/* ══ v815i ④ — 4+1 CCTV / LIVE 활성 점 = ● 빨간 라이브 불빛 펄스 통일 (배포 보류 미리보기) ══ */
+@keyframes rkLiveRedPulse{
+  0%,100%{ opacity:.62; transform:scale(.8); box-shadow:0 0 3px rgba(239,68,68,.62),0 0 0 1px rgba(255,255,255,.55); }
+  50%{ opacity:1; transform:scale(1.22); box-shadow:0 0 9px 2px rgba(239,68,68,.96),0 0 0 1px rgba(255,255,255,.95); }
+}
+/* 4+1 방 타일 LIVE 배지 — 어두운 유리 + 빨간 점(흰 점 깜빡임 → 빨간 라이브 펄스) */
+body #cctv-room .rkc-rt.is-live .rkc-rt-live{
+  background:rgba(15,23,42,.84) !important; color:#fff !important;
+  border:1px solid rgba(239,68,68,.85) !important;
+  box-shadow:0 0 6px rgba(239,68,68,.5) !important;
+}
+body #cctv-room .rkc-rt.is-live .rkc-rt-live i{
+  background:#ef4444 !important;
+  box-shadow:0 0 5px rgba(239,68,68,.96), 0 0 0 1px rgba(255,255,255,.85) !important;
+  animation:rkLiveRedPulse .95s ease-in-out infinite !important;
+}
+/* 메인 CCTV LIVE 배지 · 녹화 점 */
+body #cctv-sheet .cctv-live, body .cctv-stage .cctv-live{
+  background:rgba(15,23,42,.84) !important; color:#fff !important;
+  border:1px solid rgba(239,68,68,.85) !important;
+  box-shadow:0 0 6px rgba(239,68,68,.5) !important;
+}
+body #cctv-sheet .cctv-live i, body .cctv-stage .cctv-live i{
+  width:6px !important; height:6px !important;
+  background:#ef4444 !important;
+  box-shadow:0 0 5px rgba(239,68,68,.96), 0 0 0 1px rgba(255,255,255,.85) !important;
+  animation:rkLiveRedPulse .95s ease-in-out infinite !important;
+}
+body #cctv-sheet .cctv-recdot{ background:#ef4444 !important; animation:rkLiveRedPulse 1s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce){
+  body #cctv-room .rkc-rt.is-live .rkc-rt-live i,
+  body #cctv-sheet .cctv-live i, body .cctv-stage .cctv-live i,
+  body #cctv-sheet .cctv-recdot{ animation:none !important; opacity:1; transform:none; }
+}
