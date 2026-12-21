@@ -943,7 +943,7 @@ def main():
             except Exception: pass
     out['fails'] = [f for k, l in out.get('section_fails', {}).items() for f in l]
     out['fails_total'] = len(out['fails']); out['pass'] = (out['fails_total'] == 0)
-    json.dump(out, io.open(rpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    _tmp = rpath + '.tmp'; json.dump(out, io.open(_tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1); os.replace(_tmp, rpath)   # 원자적 저장(중단 시 JSON 깨짐 방지)
     print('\n=== v815z 결과: %s · FAILS(%d) %s ===' % ('ALL PASS' if out['pass'] else 'FAIL', out['fails_total'], out['fails']), flush=True)
     print('JSON', rpath, '| fails_total', out['fails_total'], flush=True)
     print('SECTION FAILS', out.get('section_fails'), flush=True)
