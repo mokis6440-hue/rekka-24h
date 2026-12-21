@@ -249,9 +249,11 @@
     return uiMode;   /* v815r — 스크롤을 건드리지 않는다(스크롤 이벤트가 첫 화면 fresh 를 끝내 화면이 말려 내려감) */
   }
   function loadUiMode() {
-    var m = 'smart';
-    try { m = localStorage.getItem(UI_MODE_KEY) || 'smart'; } catch (e0) {}
-    return applyUiMode(m === 'big' ? 'big' : 'smart', false);
+    /* v815y (steering) — 첫 접속 기본값 = 큰글씨(big) · 저장된 선택('smart'/'big')은 그대로 기억 */
+    var sv = null;
+    try { sv = localStorage.getItem(UI_MODE_KEY); } catch (e0) {}
+    var m = (sv === 'smart' || sv === 'big') ? sv : 'big';
+    return applyUiMode(m, false);
   }
   function toggleUiMode() {
     var next = uiMode === 'big' ? 'smart' : 'big';
@@ -376,6 +378,7 @@
     try { syncDeepClass(); } catch (eDeepM) {}
     try { filmApply(); filmFollow(560); } catch (eFm0) {}
     try { hudLayout(); } catch (eHdM) {}   /* v813b — HUD 자막 위치도 새 프레임에 맞춰 */
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbM) {}   /* v815y ② — 말림 [복귀 ›] 미니 바 */
   }
   /* ══ v803fix — 상단 모니터 표준 규격 프레임 + 필름 높이 전환 ══════════════
      · 모든 상단 뷰(홈 5장 포트폴리오 · 유튜브 · 도로 CCTV · 카메라 · 경로 지도 ·
@@ -1612,6 +1615,7 @@
     try { if (kbState) syncKbFilm(true); } catch (eKbF2) {}   /* v813b — kb-open 중 화면이 바뀌면 미니 필름 바 제목·상태 갱신 */
     try { if (!hudViewOK()) hudHide(); } catch (eHdH) {}   /* v813b — 홈·서류 등으로 나가면 HUD 자막 정리 */
     try { hudLayout(); } catch (eHdO) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbO) {}   /* v815y ② — 열린 화면 이름으로 [복귀 ›] 바 갱신 */
     try { rkShortcutNoteOpen(name, opts); } catch (eScO) {}
     try { console.log('[talk] view -> ' + name + ' (' + ms + 'ms' + (changed ? '' : ', cached') + ')'); } catch (e) {}
   }
@@ -3622,8 +3626,29 @@
       try { window.__talkBubbleFont = { len: n, fontSize: fs }; } catch (eBf0) {}
     } catch (eBf) {}
   }
+  /* ══ v815y ⑤ — 콜센터 boilerplate 멘트 교체: «안녕하세요! 무엇을 도와드릴까요?» → 친근한 레키 톤 ══
+     · AI 답변(일반 대화)에 섞여 오는 딱딱한 인사말만 골라 바꾼다 — 다른 답변·안내문은 그대로 */
+  var RK815Y_GREET_LINE = '레키 여기 있어요! 길 위에서 뭐든 편하게 말해 주세요.';
+  function rk815yToneFix(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return s;
+    var flat = s.replace(/\s+/g, ' ').trim();
+    var isBoiler = /(무엇을|뭐를|뭘|어떻게)\s*도와\s*드릴까요/.test(flat) || /^안녕하세요\s*[!.,~]*$/.test(flat);
+    if (!isBoiler) return s;
+    var out = s;
+    out = out.replace(/안녕하세요\s*[!.,~]?\s*무엇을\s*도와\s*드릴까요\s*[?？!.]*/g, RK815Y_GREET_LINE);
+    out = out.replace(/안녕하세요\s*[!.,~]?\s*(?:24시\s*)?레키\s*(?:입니다|예요|에요|이에요)?\s*[!.,~]?\s*(?:무엇을\s*도와\s*드릴까요\s*[?？!.]*)?/g, RK815Y_GREET_LINE);
+    out = out.replace(/(?:무엇을|뭐를|뭘|어떻게)\s*도와\s*드릴까요\s*[?？!.]*/g, '뭐든 편하게 말해 주세요!');
+    out = out.replace(/^\s*안녕하세요\s*[!.,~]+\s*$/, RK815Y_GREET_LINE);
+    out = out.replace(/\s{2,}/g, ' ').trim();
+    if (!out) out = RK815Y_GREET_LINE;
+    /* 바뀐 인사가 두 번 붙으면 한 번만 */
+    try { var esc = RK815Y_GREET_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); out = out.replace(new RegExp('^(?:' + esc + '\\s*)+'), RK815Y_GREET_LINE); } catch (eTf0) {}
+    return out;
+  }
   function addBubble(who, text, opts) {
     opts = opts || {};
+    if (who === 'ai' && text) { try { text = rk815yToneFix(text); } catch (eTfx) {} }
     var row = document.createElement('div');
     row.className = 'tr-msg ' + (who === 'sys' ? 'sys' : who);
     if (who === 'ai') {
@@ -3697,6 +3722,7 @@
   /* v810 — 스트리밍(SSE) 첫 문장 즉시 표시: 「레키가 생각 중」 점 말풍선의 글씨를 도착하는 대로 바꿔 준다 */
   function setTypingPreview(txt) {
     var t = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (t) { try { t = rk815yToneFix(t); } catch (eTf1) {} }
     if (!t) return false;
     try { hudShow('ai', t); } catch (eHudP) {}   /* v813b — 스트리밍 답변도 HUD 자막에 실시간 */
     var cut = t.length > 80 ? (t.slice(0, 79) + '…') : t;
@@ -4633,6 +4659,7 @@
     });
   } catch (eScB0) {}
   function finishWithReply(reply, intent, ai, extra) {
+    try { reply = rk815yToneFix(reply); } catch (eTf2) {}
     hideTyping();
     state.thinking = false; state.busy = false;
     var rowFin = addBubble('ai', reply, (extra && extra.dom) ? { dom: extra.dom } : undefined);
@@ -5687,6 +5714,7 @@
         }
       }
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
+      try { reply = rk815yToneFix(reply); } catch (eTf3) {}   /* v815y ⑤ — 콜센터 멘트 → 레키 톤 */
       /* v803fix(#434) — 빈 JSON «{}»·JSON 조각이 답변 말풍선으로 새어 나오지 않게 */
       if (/^\{\s*\}$/.test(reply) || /^[\[{][\s\S]*[\]}]$/.test(reply)) reply = '';
       if (!reply) reply = '연결이 잠시 흔들렸어요. 다시 한 번 말씀해 주세요.';
@@ -7170,8 +7198,11 @@
     clearContTimer();
     clearChatRoom();
     finishTurn();
+    /* v815y ① — [⋯] 시트 안 «대화 지우기»: 누르면 시트도 바로 닫는다 (음성/텍스트 «대화 지워줘»와 같은 지우기 동작) */
+    try { applyGzSheet(false); } catch (eGs9) {}
     setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '채팅방을 비웠어요 · 말씀해 보세요');
     try { clearChatBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' }); } catch (e0) {}
+    try { window.__talkClearBtn = (window.__talkClearBtn || 0) + 1; } catch (eGc1) {}
   });
 
   /* ══ 13. 처음 인사 + 준비 ═════════════════════════════════════════= */
@@ -8220,6 +8251,7 @@
     if (cc) cc.textContent = (vi + 1) + ' / ' + vn;
     try { document.documentElement.setAttribute('data-hm-key', it.key || ''); } catch (eHk) {}
     try { window.__talkHomeMini = { idx: vi, deckIdx: idx, key: it.key, label: it.label, sub: it.sub, count: (vi + 1) + ' / ' + vn, grad: it.grad }; } catch (e0) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbH) {}   /* v815y ② — 홈 카드 이름을 [복귀 ›] 바 제목에 반영 */
   }
   function renderPf() {
     if (!pfDeck) return;
@@ -9197,6 +9229,8 @@
   }
   function showShushCaption(text) {
     if (!shushCap || !shushCapText) return;
+    /* v815y ③ — 유튜브 화면에서는 검은 자막 배너(HUD · 🤫 자막 띠)를 띄우지 않는다: 영상·자막·하단 썸네일 가림 0 */
+    if (state.view === 'youtube') { clearTimeout(showShushCaption._t); clearTimeout(showShushCaption._h); shushCap.classList.add('out'); shushCap.hidden = true; return; }
     /* v814k — HUD 자막 띠(.tr-hud)와 🤫 자막 띠(#shushCap)가 같은 자리에서 겹치지 않게:
        HUD 가 지금 위 화면 자막을 맡고 있으면 shushCap 은 숨긴다(한 자리에 한 줄만) */
     var hudBusy = false;
@@ -11079,6 +11113,7 @@
     try { init815o(); } catch (e815oI) {}   /* v815o — 공지 TV 송출 · 비례 확장 · 레키 반응/날씨 · 영상 비율 */
     try { init815p(); } catch (e815pI) {}   /* v815p — 채널별 4종 로딩 · talk.html URL 자동 진입(?dispatch= ?driver= ?control=1) */
     try { filmApply(); requestAnimationFrame(filmApply); } catch (eFmI) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbI) {}   /* v815y ② — 말림 [복귀 ›] 미니 바 초기 상태 */
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -12446,6 +12481,7 @@
       try { bgLumStop(); } catch (e3h) {}
     }
     try { hudLayout(); } catch (e4) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbT) {}   /* v815y ② — 투명 모드에서는 [복귀 ›] 바 숨김 */
     try { syncDeepClass(); } catch (e5) {}
     try { noteActivity(); updateAuto(); updateGrabLabel(); } catch (e6) {}
     try { window.__talkChatTrans = { on: on, at: Date.now() }; } catch (e7) {}
@@ -17813,6 +17849,7 @@
     root.classList.toggle('tr-mini', on);
     if (miniBar) miniBar.hidden = !on;
     try { hudLayout(); } catch (eHudM) {}   /* v813d — 미니 바 전환 순간 HUD 위치도 바로 재계산(미니 바 아래) */
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbN) {}   /* v815y ② — 미니 바와 [복귀 ›] 바 중복 0 */
     if (on) {
       root.classList.remove('tr-film-shrink');
       root.style.removeProperty('--film-h'); root.style.removeProperty('--film-s');
@@ -17836,6 +17873,7 @@
     filmAnimUntil = Date.now() + 340;
     try { filmApply(); filmFollow(340); } catch (e0) {}
     updateGrabLabel(); noteActivity(); updateAuto();
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbR) {}
     try { window.__talkFrameRestores = (window.__talkFrameRestores || 0) + 1; } catch (e1) {}
     try { console.log('[talk] frame -> default fixed'); } catch (e2) {}
   }
@@ -17933,6 +17971,7 @@
     try { window.__talkKbOpen = on; } catch (e0) {}
     try { syncKbFilm(on); } catch (eKbF) {}   /* v813b — kb-open 시 위 화면을 1줄 미니 필름 바(44px)로 말아 남김 */
     try { hudLayout(); } catch (eKbH) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbK) {}   /* v815y ② — 키보드로 접힌 화면 [복귀 ›] 바 */
     if (on) { try { chatPane.classList.remove('is-palm'); } catch (e1) {} try { scrollBottom(); } catch (e2) {} }
     else { try { updateRekki(); } catch (e3) {} }
   }
@@ -21459,6 +21498,7 @@
     try {
       var v = state && state.view;
       if (!v || v === 'home' || v === 'daily' || v === 'docset' || v === 'docscan') return false;
+      if (v === 'youtube') return false;   /* v815y ③ — 유튜브 영상·자막·하단 썸네일을 가리던 검은 HUD 배너 제거 (말풍선 안 «유튜브 · 크게 보기» 안내는 유지) */
       if (root.getAttribute('data-size') === 'hide') return false;
       if (isChatTrans()) return false;   /* v813c — 투명 모드에서는 말풍선이 이미 위 화면 위에 떠 있어 HUD 자막을 겹치지 않는다 */
       return true;
@@ -21547,6 +21587,7 @@
     if (!hudSub) return;
     if (!hudViewOK()) return;   /* 위 화면(유튜브·CCTV·지도 등)을 열어 둔 때만 — 홈·서류·일상대화 무대에서는 숨김 */
     var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (phase === 'ai' && t) { try { t = rk815yToneFix(t); } catch (eTf4) {} }
     if (t.length > 180) t = t.slice(0, 179) + '…';
     if (!t) return;
     clearTimeout(hudState.hideT); hudState.hideT = 0;
@@ -21589,6 +21630,7 @@
     var film = !!on && state.view !== 'home' && !isChatTrans();   /* v813c — 투명 모드에서는 필름 바로 말지 않고 100% 뒤 화면 유지 */
     root.classList.toggle('kb-film', film);
     if (film) syncMiniFilm();
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eCbF) {}   /* v815y ② — 필름 바가 떠 있으면 [복귀 ›] 바 중복 0 */
   }
   function snapCctvMini() {
     /* v815h — 영상 CCTV 는 지금 화면 한 프레임을 작은 썸네일로 캡처(가능할 때만 · 실패 0) */
@@ -21745,6 +21787,88 @@
   try { window.addEventListener('resize', function () { try { hudLayout(); } catch (eHr0) {} try { if (kbState) syncMiniFilm(); } catch (eHr1) {} }); } catch (eHr2) {}
   try { if (window.ResizeObserver && appPane) new ResizeObserver(function () { try { hudLayout(); } catch (eHro) {} }).observe(appPane); } catch (eHro2) {}
   try { setInterval(function () { if (kbState && root.classList.contains('kb-film')) { try { syncMiniFilm(); } catch (eHti) {} } }, 450); } catch (eHti2) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════════
+     v815y ② — 말림 [복귀 ›] 미니 바 (#collapseBar)
+       · 위 화면이 접혀 말려 올라간 상태(data-mode="collapsed" · 키보드로 앱이 숨겨진 때)에서
+         기존 «도로 CCTV [복귀 ›]» 필름 바(.tr-filmbar)와 같은 하늘빛 유리 카드 바로 맨 위에 표시
+       · 톡 하면 즉시 펼침(restoreDefaultFrame / expanded) · 이미 필름 바(kb-film)나 열린 화면 미니 바(tr-mini)가
+         떠 있으면 중복으로 띄우지 않는다
+     ══════════════════════════════════════════════════════════════════════════ */
+  var collapseBarEl = document.getElementById('collapseBar');
+  var cbarTitleEl = document.getElementById('cbarTitle'), cbarSubEl = document.getElementById('cbarSub'), cbarBadgeEl = document.getElementById('cbarBadge'),
+      cbarIcoUse = document.getElementById('cbarIcoUse'), cbarThumbEl = document.getElementById('cbarThumb'), cbarGoEl = document.getElementById('cbarGo');
+  function collapseBarInfo() {
+    var v = state.view || 'home', ico = '#i-home', badge = '홈', title = '홈 화면', sub = '톡 하면 바로 펼쳐져요';
+    if (v === 'home') {
+      var lab = '';
+      try { lab = (window.__talkHomeMini && window.__talkHomeMini.label) || (document.getElementById('hmTitle') || {}).textContent || ''; } catch (eCb0) {}
+      title = '홈 화면' + (lab ? (' · ' + lab) : '');
+      ico = '#i-home'; badge = '홈';
+    } else if (v === 'cctv') { ico = '#i-cctv'; title = '도로 CCTV'; sub = '내 주변 실시간 · 톡 하면 펼쳐져요'; badge = 'CCTV'; }
+    else if (v === 'youtube') { ico = '#i-play'; title = miniViewTitle() || '유튜브'; badge = '유튜브'; }
+    else if (v === 'reel') { ico = '#i-film'; title = '공지사항 TV'; badge = '60초'; }
+    else if (v === 'route') { ico = '#i-route'; title = state.nationwide ? '전국 관제 지도' : '경로 지도'; badge = '지도'; }
+    else if (v === 'naver') { ico = '#i-search'; title = '네이버'; badge = 'N'; }
+    else if (v === 'main') { ico = '#i-home'; title = '본 앱'; badge = '앱'; }
+    else if (v === 'docset' || v === 'fee') { ico = '#i-note'; title = miniViewTitle() || '표준 요금표'; badge = '문서'; }
+    else { ico = '#i-home'; title = miniViewTitle() || VIEW_LABEL[v] || '화면'; badge = '화면'; }
+    return { view: v, ico: ico, badge: badge, title: title, sub: sub };
+  }
+  function collapseBarShouldShow() {
+    try {
+      if (!collapseBarEl) return false;
+      if (isChatTrans()) return false;                                  /* 투명 모드: 위 화면 100% — 접지 않는다 */
+      if (root.classList.contains('kb-film')) return false;             /* 도로 CCTV [복귀 ›] 필름 바가 이미 떠 있음 → 중복 금지 */
+      if (root.classList.contains('tr-mini')) return false;             /* 열린 화면 미니 바(⏸·⤢ 크게)가 이미 떠 있음 → 중복 금지 */
+      if (root.classList.contains('is-doc-input') || root.classList.contains('ds-full')) return false;
+      if (root.classList.contains('kb-open')) return true;              /* 키보드로 위 화면(.tr-app)이 통째로 숨겨진 때 */
+      return root.getAttribute('data-mode') === 'collapsed';
+    } catch (eCb1) { return false; }
+  }
+  function syncCollapseBar() {
+    if (!collapseBarEl) return false;
+    var show = collapseBarShouldShow();
+    if (show) {
+      var info = collapseBarInfo();
+      if (cbarTitleEl) cbarTitleEl.textContent = info.title;
+      if (cbarSubEl) cbarSubEl.textContent = info.sub;
+      if (cbarBadgeEl) cbarBadgeEl.textContent = info.badge;
+      if (cbarIcoUse) cbarIcoUse.setAttribute('href', info.ico);
+      if (cbarThumbEl) { try { cbarThumbEl.setAttribute('data-kind', info.view); } catch (eCb2) {} }
+      try { collapseBarEl.setAttribute('aria-label', info.title + ' — 말려 올라간 화면 다시 펼치기 (톡 하면 바로 펼쳐져요)'); } catch (eCb3) {}
+    }
+    if (collapseBarEl.hidden === show) collapseBarEl.hidden = !show;
+    try {
+      window.__talkCollapseBar = { show: show, title: (cbarTitleEl ? cbarTitleEl.textContent : ''), sub: (cbarSubEl ? cbarSubEl.textContent : ''),
+        view: state.view, mode: state.mode, kbOpen: root.classList.contains('kb-open'), kbFilm: root.classList.contains('kb-film'), trMini: root.classList.contains('tr-mini'), at: Date.now() };
+    } catch (eCb4) {}
+    try { hudLayout(); } catch (eCb5) {}
+    return show;
+  }
+  function collapseBarRestore() {
+    try { var ae = document.activeElement; if (ae && ae.id === 'textInput') ae.blur(); } catch (eCb6) {}
+    try { if (root.classList.contains('kb-open')) applyKbOpen(false); } catch (eCb7) {}
+    try {
+      if (state.pin) { restoreDefaultFrame(); }            /* 말림(고정 접힘) → 기본 크기 고정으로 펼침 */
+      else {
+        holdViewExpanded();
+        if (state.mode !== 'expanded') setMode('expanded');
+        updateGrabLabel();
+      }
+    } catch (eCb8) {}
+    try { syncCollapseBar(); } catch (eCb9) {}
+    try {
+      window.__talkCollapseRestore = (window.__talkCollapseRestore || 0) + 1;
+      window.__talkCollapseRestoreAt = { view: state.view, mode: state.mode, pin: !!state.pin, kbOpen: root.classList.contains('kb-open'), kbFilm: root.classList.contains('kb-film'), at: Date.now() };
+    } catch (eCb10) {}
+    return true;
+  }
+  if (collapseBarEl && !collapseBarEl.__rkBound) {
+    collapseBarEl.__rkBound = 1;
+    collapseBarEl.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (eCb11) {} collapseBarRestore(); });
+    collapseBarEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { try { e.preventDefault(); } catch (eCb12) {} collapseBarRestore(); } });
+  }
 
   /* ══════════════════════════════════════════════════════════════════════════════
      v814b — 2026-12-20 마감 패치
@@ -23291,7 +23415,11 @@
     /* v815r — 스마트 모드(기본) ↔ 큰글씨 모드(45세+) · 공지 없음 중복 박스 제거 */
     uiMode: function () { return uiMode; }, applyUiMode: applyUiMode, loadUiMode: loadUiMode, toggleUiMode: toggleUiMode, UI_MODE_KEY: UI_MODE_KEY,
     /* v815s ③ — [⋯] 화면 높이 설정 시트 (고정·자동·말림 복원) · [투명] 1개 */
-    gzSheetOpen: gzSheetIsOpen, applyGzSheet: applyGzSheet, toggleGzSheet: toggleGzSheet
+    gzSheetOpen: gzSheetIsOpen, applyGzSheet: applyGzSheet, toggleGzSheet: toggleGzSheet,
+    /* v815y ②⑤ — 말림 [복귀 ›] 미니 바 · 콜센터 멘트 레키 톤 교체 */
+    syncCollapseBar: syncCollapseBar, collapseBarRestore: collapseBarRestore, collapseBarShouldShow: collapseBarShouldShow,
+    collapseBarState: function () { return window.__talkCollapseBar || null; },
+    rk815yToneFix: rk815yToneFix, RK815Y_GREET_LINE: RK815Y_GREET_LINE
   };
 
   init();

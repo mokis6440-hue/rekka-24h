@@ -1,0 +1,186 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v815y — ⑲차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
+   ① 말풍선 위 플로팅 줄([투명]·[⋯]·[지우기]) 삭제 → [투명]·[⋯]는 입력창 오른쪽(🔊 옆)으로
+      · [지우기]는 [⋯] 시트 안 «대화 지우기»
+   ② 위 화면이 말려 올라간 상태(collapsed · 키보드로 앱이 숨겨진 때) 맨 위 «[복귀 ›]» 미니 바
+      — 기존 도로 CCTV 필름 바와 같은 하늘빛 유리 디자인 · 톡 하면 즉시 펼침
+   ③ 유튜브 화면 검은 HUD 배너 제거 (자막·썸네일 가림 0)
+   ④ 오른쪽 파란 (↑) 전송 버튼 — 폰(터치) 숨김 · PC(마우스: hover·pointer:fine)만 표시
+   ⑤ [⋯] 시트 안 «대화 지우기» 버튼 (음성/텍스트 «대화 지워줘»와 같은 동작)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 입력창 오른쪽 [투명] · [⋯] · [🔊] (말풍선 위 플로팅 줄 삭제) ─────────── */
+#talkRoot .tr-inputbar .tr-typewrap > .tr-headbtn{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:4;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  height:30px; min-width:0; padding:0 8px; margin:0; border-radius:999px;
+  border:1.5px solid #bae6fd; background:rgba(255,255,255,.96); color:#0369a1;
+  font-family:inherit; font-size:11.5px; font-weight:900; letter-spacing:-.2px; line-height:1;
+  white-space:nowrap; cursor:pointer; box-shadow:0 2px 8px rgba(26,105,170,.14);
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition:transform .12s, background .18s, color .18s, border-color .18s;
+}
+#talkRoot .tr-inputbar .tr-typewrap > .tr-headbtn:active{ transform:translateY(-50%) scale(.95); }
+#talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn{
+  right:73px; width:auto!important; min-width:0!important; padding:0 8px!important; gap:3px;
+  font-size:11.5px!important; font-weight:900!important; line-height:1;
+  border:1.5px solid #bae6fd!important; background:rgba(255,255,255,.96)!important; color:#0369a1!important;
+  box-shadow:0 2px 8px rgba(26,105,170,.14)!important;
+}
+#talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn::before{
+  content:""; width:5px; height:5px; border-radius:50%; background:rgba(125,211,252,.75); flex:0 0 auto;
+}
+#talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn.is-on{
+  background:linear-gradient(180deg,#0b2d4d 0%,#0f3f6b 100%)!important; color:#fff!important;
+  border-color:rgba(125,211,252,.95)!important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.5), 0 3px 10px rgba(2,32,60,.28)!important;
+}
+#talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn.is-on::before{
+  background:#38bdf8; box-shadow:0 0 6px rgba(56,189,248,.95);
+}
+#talkRoot .tr-inputbar .tr-typewrap > #chatMoreBtn{
+  right:41px; width:30px; padding:0; font-size:16px!important; letter-spacing:0; line-height:1; padding-bottom:3px;
+}
+#talkRoot .tr-inputbar .tr-typewrap > #chatMoreBtn.is-open{
+  background:linear-gradient(135deg,#0ea5e9,#2563eb); border-color:transparent; color:#fff;
+}
+
+/* 입력 글씨·타자기 안내가 오른쪽 3버튼([투명][⋯][🔊])을 절대 가리지 않게 안쪽 여백 확보 */
+#talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-right:131px!important; }
+#talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-right:131px!important; }
+
+/* 큰글씨 모드 — 버튼도 살짝 크게(글자 겹침 0 유지) */
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap > .tr-headbtn{ height:32px; padding:0 9px; font-size:13px; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn{ right:79px; padding:0 9px!important; font-size:13px!important; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap > #chatMoreBtn{ right:43px; width:32px; font-size:18px!important; padding-bottom:4px; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-right:140px!important; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-right:140px!important; }
+@media (max-width:380px){
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap > .tr-headbtn{ height:30px; padding:0 7px; font-size:12px; }
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn{ right:77px; padding:0 7px!important; font-size:12px!important; }
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap > #chatMoreBtn{ right:43px; width:30px; font-size:17px!important; }
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-right:135px!important; }
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-right:135px!important; }
+  #talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn{ right:76px; padding:0 7px!important; font-size:11px!important; }
+  #talkRoot .tr-inputbar .tr-typewrap > #chatMoreBtn{ right:44px; width:28px; font-size:15px!important; }
+  #talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-right:130px!important; }
+  #talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-right:130px!important; }
+}
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-keysnd{ width:34px; height:34px; min-width:34px; }
+
+/* 투명 모드(뒤 화면이 비치는 유리)에서도 3버튼이 또렷하게 */
+.tr-root[data-chat-trans="1"] .tr-typewrap > .tr-headbtn{
+  background:rgba(14,36,68,.42)!important; border-color:rgba(255,255,255,.42)!important; color:#f8fcff!important;
+  text-shadow:0 1px 4px rgba(0,6,18,.98); box-shadow:0 3px 10px rgba(0,8,20,.3)!important;
+}
+.tr-root[data-chat-trans="1"] .tr-typewrap > #chatTransBtn.tr-transbtn.is-on{
+  background:rgba(56,189,248,.55)!important; border-color:rgba(255,255,255,.62)!important; color:#fff!important;
+}
+.tr-root[data-chat-trans="1"] .tr-typewrap > #chatMoreBtn.is-open{
+  background:linear-gradient(135deg,#0ea5e9,#2563eb)!important; border-color:transparent!important; color:#fff!important;
+}
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-typewrap > .tr-headbtn{ color:#06203a!important; text-shadow:0 1px 0 rgba(255,255,255,.6)!important; }
+
+/* ── ② 말림 [복귀 ›] 미니 바 — 기존 도로 CCTV 필름 바와 같은 하늘빛 유리 ───────── */
+.tr-cbar{
+  flex:0 0 44px; height:44px; display:flex; align-items:center; gap:7px;
+  padding:0 8px 0 7px; position:relative; z-index:20;
+  background:linear-gradient(180deg,#f0f9ff 0%,#c7e8fd 100%);
+  border-bottom:1px solid rgba(56,189,248,.35); box-shadow:0 2px 8px rgba(2,132,199,.14);
+  color:#0b3a5c; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.tr-cbar[hidden]{ display:none!important; }
+/* 이미 도로 CCTV 필름 바(kb-film) · 열린 화면 미니 바(tr-mini) · 투명 모드에는 중복으로 띄우지 않는다 */
+.tr-root.kb-film > .tr-cbar,
+.tr-root.tr-mini > .tr-cbar,
+.tr-root[data-chat-trans="1"] > .tr-cbar{ display:none!important; }
+.tr-cbar:active{ filter:brightness(.985); }
+.tr-cbar-thumb{
+  flex:0 0 auto; position:relative; width:62px; height:34px; border-radius:9px; overflow:hidden;
+  display:grid; place-items:center; background:linear-gradient(160deg,#e0f2fe,#7dd3fc);
+  border:1px solid rgba(56,189,248,.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 1px 4px rgba(2,132,199,.18);
+}
+.tr-cbar-ico{ width:18px; height:18px; color:#0369a1; display:block; }
+.tr-cbar-badge{
+  position:absolute; right:2px; bottom:2px; z-index:3; padding:0 4px; height:13px; line-height:13px; border-radius:5px;
+  background:rgba(3,75,120,.88); color:#f0f9ff; font-size:7.5px; font-weight:900; font-style:normal; letter-spacing:-.2px; white-space:nowrap;
+}
+.tr-cbar-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; line-height:1.2; }
+.tr-cbar-tx b{ font-size:12.5px; font-weight:900; letter-spacing:-.3px; color:#0b2d4d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-cbar-tx i{ font-style:normal; font-size:9.5px; font-weight:800; color:#0369a1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-cbar-go{
+  flex:0 0 auto; height:24px; padding:0 8px; border-radius:999px; display:inline-flex; align-items:center;
+  font-size:10px; font-weight:900; color:#0369a1; background:rgba(255,255,255,.72); border:1px solid rgba(56,189,248,.55);
+  white-space:nowrap; letter-spacing:-.2px;
+}
+.tr-cbar:focus-visible{ outline:2px solid #0ea5e9; outline-offset:-2px; }
+
+/* 큰글씨 모드 */
+html.rk-big .tr-cbar{ flex-basis:50px; height:50px; gap:8px; padding:0 9px 0 8px; }
+html.rk-big .tr-cbar-thumb{ width:70px; height:38px; border-radius:10px; }
+html.rk-big .tr-cbar-ico{ width:20px; height:20px; }
+html.rk-big .tr-cbar-tx b{ font-size:15px; }
+html.rk-big .tr-cbar-tx i{ font-size:11px; }
+html.rk-big .tr-cbar-go{ height:28px; padding:0 10px; font-size:12px; }
+html.rk-big .tr-cbar-badge{ height:15px; line-height:15px; font-size:9px; }
+@media (max-width:380px){
+  .tr-cbar{ flex-basis:42px; height:42px; gap:6px; padding:0 6px 0 6px; }
+  .tr-cbar-thumb{ width:54px; height:30px; }
+  .tr-cbar-tx b{ font-size:11.5px; }
+  .tr-cbar-tx i{ font-size:9px; }
+  .tr-cbar-go{ height:22px; padding:0 6px; font-size:9.5px; }
+  html.rk-big .tr-cbar{ flex-basis:46px; height:46px; }
+  html.rk-big .tr-cbar-thumb{ width:58px; height:32px; }
+  html.rk-big .tr-cbar-tx b{ font-size:13px; }
+  html.rk-big .tr-cbar-tx i{ font-size:10px; }
+  html.rk-big .tr-cbar-go{ height:26px; padding:0 8px; font-size:11px; }
+}
+
+/* ── ③ 유튜브 화면 검은 HUD 배너 제거 (영상·자막·하단 썸네일 가림 0) ─────────── */
+.tr-root[data-view="youtube"] .tr-hud,
+.tr-root[data-view="youtube"] .tr-shush-cap{ display:none!important; }
+
+/* ── ④ 오른쪽 파란 (↑) 전송 버튼 — 폰(터치) 숨김 · PC(마우스)만 표시 ─────────── */
+@media (hover: none), (pointer: coarse){
+  .tr-root .tr-send, .tr-root .tr-send.on{ display:none!important; }
+}
+@media (hover: hover) and (pointer: fine){
+  .tr-root .tr-send.on{ display:inline-flex!important; }
+}
+
+/* ── ⑤ [⋯] 시트 안 «대화 지우기» 버튼 ──────────────────────────────────────── */
+.tr-gzclear{
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  width:100%; height:44px; padding:0 12px; margin-top:2px; border-radius:14px;
+  border:1.5px solid #fecdd3; background:#fff1f2; color:#be123c;
+  font-family:inherit; font-size:14px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  box-shadow:0 2px 8px rgba(190,18,60,.08); cursor:pointer;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.tr-gzclear:active{ transform:scale(.97); background:#ffe4e6; }
+.tr-gzclear svg{ flex:0 0 auto; display:block; }
+.tr-gzclear span{ white-space:nowrap; }
+html.rk-big .tr-gzclear{ height:52px; font-size:17px; border-radius:16px; gap:8px; }
+html.rk-big .tr-gzclear svg{ width:18px; height:18px; }
+
+/* ── 다크 모드 (폰 시스템 다크 자동) ────────────────────────────────────────── */
+@media (prefers-color-scheme: dark){
+  .tr-cbar{ background:linear-gradient(180deg,#0e2134 0%,#0b2d4d 100%); border-bottom-color:rgba(56,120,170,.55);
+    box-shadow:0 2px 8px rgba(0,0,0,.35); color:#dbeafe; }
+  .tr-cbar-tx b{ color:#eaf4ff; }
+  .tr-cbar-tx i{ color:#7dd3fc; }
+  .tr-cbar-go{ background:rgba(255,255,255,.14); border-color:rgba(125,211,252,.5); color:#cfe8fb; }
+  .tr-cbar-thumb{ background:linear-gradient(160deg,#123a59,#0d2c44); border-color:rgba(125,211,252,.4);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+  .tr-cbar-ico{ color:#7dd3fc; }
+  .tr-cbar-badge{ background:rgba(56,189,248,.28); color:#e0f2fe; }
+  .tr-gzclear{ background:rgba(58,20,32,.9); border-color:rgba(244,63,94,.5); color:#fda4af; box-shadow:none; }
+  .tr-gzclear:active{ background:rgba(88,28,44,.95); }
+  /* 입력창 [투명]·[⋯] — 다크에서는 어두운 유리 버튼 */
+  #talkRoot .tr-inputbar .tr-typewrap > .tr-headbtn{ background:rgba(13,32,49,.94)!important; border-color:rgba(125,211,252,.38)!important; color:#9bd8ff!important; box-shadow:0 2px 8px rgba(0,0,0,.35)!important; }
+  #talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn{ background:rgba(13,32,49,.94)!important; border-color:rgba(125,211,252,.38)!important; color:#9bd8ff!important; }
+  #talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn.is-on{ background:linear-gradient(180deg,#0b2d4d 0%,#0f3f6b 100%)!important; color:#fff!important; border-color:rgba(125,211,252,.95)!important; }
+  #talkRoot .tr-inputbar .tr-typewrap > #chatTransBtn.tr-transbtn.is-on::before{ background:#38bdf8; }
+  #talkRoot .tr-inputbar .tr-typewrap > #chatMoreBtn.is-open{ background:linear-gradient(135deg,#0ea5e9,#2563eb)!important; border-color:transparent!important; color:#fff!important; }
+}
