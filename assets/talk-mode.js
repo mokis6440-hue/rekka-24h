@@ -2030,6 +2030,9 @@
     '향남IC':    { lat: 37.1289259, lng: 127.0003868, label: '경기 화성시 정남면' },
     /* v814e ③ — 천안IC: OSM 검색이 «천안IC 하차전용 버스정류장»을 먼저 물려주던 문제 → 경부고속도로 실제 나들목(motorway_junction) 좌표 고정 */
     '천안IC':    { lat: 36.8250126, lng: 127.1679690, label: '경부고속도로 천안IC (충남 천안시 동남구 원성동)' },
+    /* v815e — #564 남군포IC(평택파주고속도로 · OSM node 4634436552 실좌표) · #565 고양IC(수도권제1순환고속도로) */
+    '남군포IC':  { lat: 37.3227536, lng: 126.9273004, label: '평택파주고속도로 남군포IC (경기 군포시 부곡동)' },
+    '고양IC':    { lat: 37.6577000, lng: 126.8189000, label: '수도권제1순환고속도로 고양IC (경기 고양시 덕양구 주교동)' },
     /* v814c — 2026-11-27 «화성IC»→«화성남양IC» 명칭 변경(수도권제2순환 5번, OSM motorway_junction «화성 5» 실좌표) */
     '화성남양IC': { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리' },
     '남양IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' },
@@ -2044,7 +2047,16 @@
   var PLACE_FIX = {
     '비봉': { lat: 37.2445116, lng: 126.8889023, label: '경기 화성시 비봉면 (비봉IC)' },
     '봉담': { lat: 37.1948200, lng: 126.9428800, label: '경기 화성시 봉담읍' },
-    '매송': { lat: 37.2777355, lng: 126.8974570, label: '경기 화성시 매송면 (매송IC)' }
+    '매송': { lat: 37.2777355, lng: 126.8974570, label: '경기 화성시 매송면 (매송IC)' },
+    /* v815e — #564~#566 실폰 지명 고정(실좌표: OSM/Nominatim 2026-12-21 확인) */
+    '롯데월드': { lat: 37.5114987, lng: 127.0982387, label: '서울 송파구 잠실 롯데월드', name: '롯데월드' },
+    '롯데월드어드벤처': { lat: 37.5110774, lng: 127.0981905, label: '서울 송파구 잠실 롯데월드 어드벤처', name: '롯데월드' },
+    '용인에버랜드': { lat: 37.2919736, lng: 127.2026173, label: '경기 용인시 처인구 포곡읍 에버랜드', name: '에버랜드' },
+    '에버랜드': { lat: 37.2919736, lng: 127.2026173, label: '경기 용인시 처인구 포곡읍 에버랜드', name: '에버랜드' },
+    '봉담장안대학교': { lat: 37.2131224, lng: 126.9470192, label: '경기 화성시 봉담읍 장안대학교', name: '장안대학교' },
+    '장안대학교': { lat: 37.2131224, lng: 126.9470192, label: '경기 화성시 봉담읍 장안대학교', name: '장안대학교' },
+    '일죽면사무소': { lat: 37.090565, lng: 127.477036, label: '경기 안성시 일죽면 행정복지센터', name: '일죽면 행정복지센터' },
+    '일죽면행정복지센터': { lat: 37.090565, lng: 127.477036, label: '경기 안성시 일죽면 행정복지센터', name: '일죽면 행정복지센터' }
   };
   function icNormKey(q) {
     var s = String(q || '').replace(/\s+/g, '').replace(/아이씨/gi, 'IC');
@@ -2125,7 +2137,7 @@
     var _pfixKey = clean.replace(/\s+/g, '');
     if (PLACE_FIX[_pfixKey]) {
       var pf = PLACE_FIX[_pfixKey];
-      return Promise.resolve({ lat: pf.lat, lng: pf.lng, name: _pfixKey, _fixed: true, _label: pf.label });
+      return Promise.resolve({ lat: pf.lat, lng: pf.lng, name: pf.name || _pfixKey, _fixed: true, _label: pf.label });
     }
     /* v814c ② — IC 요청이면 이름 사전(양평IC 등) 우선 → 없으면 정확 이름 IC 만 검색 */
     var icKey = icNormKey(clean);
@@ -2170,6 +2182,13 @@
     }
     /* v807i — “목감 사거리”처럼 띄어쓴 지명은 Nominatim 이 못 찾는다: 붙여쓰기 변형까지 시도 */
     pushTry(clean); pushTry(noSp);
+    /* v815e — 앞 도시명이 붙은 복합 지명(용인에버랜드·봉담장안대학교) 재시도 */
+    try {
+      if (/대학교$/.test(noSp) && noSp.length >= 5) pushTry(noSp.slice(-5));
+      else if (/학교$/.test(noSp) && noSp.length >= 4) pushTry(noSp.slice(-4));
+      if (/(?:월드|랜드|터미널|공원|시장|병원|마트|아울렛|경기장|박물관|미술관|휴게소)$/.test(noSp) && noSp.length >= 5) pushTry(noSp.slice(-4));
+      if (/면사무소$/.test(noSp)) pushTry(noSp.replace(/면사무소$/, '면 행정복지센터'));
+    } catch (eTry0) {}
     pushTry(clean.replace(/\s*(?:IC|나들목|톨게이트)\s*/ig, ' '));
     pushTry(clean.replace(/\s*(?:IC|나들목|톨게이트)\s*/ig, ''));
     pushTry(noSp + ' 대한민국'); pushTry(clean + ' 대한민국');
@@ -3709,7 +3728,8 @@
       }
       return null;
     }
-    if (it === 'route_map' || tool === 'route_map' || it === 'navi' || it === 'maps' || (rmI && !rmIsShowOnly) || /(에서|부터).*까지/.test(all)) {
+    var rkQuoteIntentGuard = (it === 'quote' || tool === 'quote');
+    if (!rkQuoteIntentGuard && (it === 'route_map' || tool === 'route_map' || it === 'navi' || it === 'maps' || (rmI && !rmIsShowOnly) || /(에서|부터).*까지/.test(all))) {
       if (/(본\s*앱|앱\s*열어)/.test(all)) { openView('main', { raw: raw || q }); return { kind: 'main' }; }
       var routeCmd = '';
       if (cmd && parseRoute(cmd)) routeCmd = cmd;
@@ -4297,11 +4317,11 @@
       (function (q) {
         function fin(rt) {
           var txt = quoteEstimateReply(q, rt || null);
-          try { window.__talkQuoteLast = { q: q, rt: rt && rt.ok ? { km: rt.km, min: rt.min } : null, reply: txt, followup: !!q.followup }; } catch (e0) {}
+          try { window.__talkQuoteLast = { q: q, rt: rt && rt.ok ? { km: rt.km, min: rt.min } : null, reply: txt, followup: !!q.followup, slots: q.slots || null, time: q._time || null, calc: q._calc || null }; } catch (e0) {}
           finishWithReply(txt, { intent: 'quote', command: q }, null);
         }
         try {
-          state.lastQuoteCtx = { ton: q.ton, load: q.load || 0, specialPct: q.specialPct || 0, from: q.from || '', dest: q.dest || '', via: q.via || '', loaded: !!q.loaded, at: Date.now() };
+          state.lastQuoteCtx = { ton: q.ton, load: q.load || 0, specialPct: q.specialPct || 0, from: q.from || '', dest: q.dest || '', via: q.via || '', loaded: !!q.loaded, raw: q.raw || text, slots: q.slots || null, craneEquip: !!q.craneEquip, craneVehicle: !!q.craneVehicle, at: Date.now() };
           state.lastQuoteCtxAt = Date.now();
         } catch (ec) {}
         if (!q.km && q.dest) {
@@ -4940,16 +4960,22 @@
       if (preemptTk && loading.token === preemptTk) cancelLoading();
       /* v807i — 모델이 quote 로 돌려보낸 견적 질문은 금액이 적혀 있어도 앱 표준요금표로 다시 계산해 안내
          (모델이 160,300원 같은 잘못된 금액을 말하거나 대형차 하체작업비 기본 포함을 빠뜨리던 문제 수정) */
-      if (ai && (ai.intent === 'quote' || /(견적|요금)/.test(String(ai.command || '')))) {
-        var qePost = matchQuoteEstimateCmd(String(ai.command || '') + ' ' + text) || matchQuoteEstimateCmd(text);
-        if (qePost && (qePost.km || qePost.dest || /(\d+(?:\.\d+)?)\s*(?:km|키로)/i.test(String(ai.command || '') + ' ' + text))) {
+      if (ai && (ai.intent === 'quote' || /(견적|요금|견인비|견인료|구난비|레카비|레커비|렉카비|토잉|크레인비)/.test(String(ai.command || '')))) {
+        /* v815e — 모델이 지어낸 “20km” 같은 거리·금액은 쓰지 않는다: 고객 원문 파싱을 우선하고,
+           원문에 출발·도착이 있으면 실거리(OSRM)로만 계산한다. */
+        var qePost = matchQuoteEstimateCmd(text);
+        if (!qePost || (!qePost.km && !qePost.dest && !qePost.craneOnly)) {
+          var qePostCmd = matchQuoteEstimateCmd(String(ai.command || ''));
+          if (qePostCmd && (qePostCmd.km || qePostCmd.dest || qePostCmd.craneOnly)) qePost = qePostCmd;
+        }
+        if (qePost && (qePost.km || qePost.dest || qePost.craneOnly || /(\d+(?:\.\d+)?)\s*(?:km|키로)/i.test(String(ai.command || '')))) {
           var rtPost = null;
           if (!qePost.km && qePost.dest) {
-            try { rtPost = await computeRoute(qePost.from || '현재 위치', qePost.dest); } catch (eQp) { rtPost = null; }
+            try { rtPost = await computeRoute(qePost.from || '현재 위치', qePost.dest, qePost.via || ''); } catch (eQp) { rtPost = null; }
             if (rtPost && rtPost.ok) qePost.km = rtPost.km;
           }
           var postTxt = quoteEstimateReply(qePost, rtPost);
-          try { window.__talkQuoteLast = { q: qePost, rt: rtPost && rtPost.ok ? { km: rtPost.km, min: rtPost.min } : null, reply: postTxt, via: 'ai-quote' }; } catch (eQl) {}
+          try { window.__talkQuoteLast = { q: qePost, rt: rtPost && rtPost.ok ? { km: rtPost.km, min: rtPost.min } : null, reply: postTxt, via: 'ai-quote', slots: qePost.slots || null, time: qePost._time || null, calc: qePost._calc || null }; } catch (eQl) {}
           ai = { reply: postTxt, intent: 'quote', command: qePost, followups: [] };
         }
       }
@@ -17896,6 +17922,8 @@
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s || !/경유/.test(s)) return null;
     if (/(유튜브|유투브|노래|요금표|견적서|서류|계산서|동의서|정산|청구)/.test(s)) return null;
+    /* v815e — 경유 견적(“A에서 B까지 매송 경유 견인비용”)은 견적 엔진이 계산 + 경로 지도 */
+    if (/(견적|요금|비용|얼마|견인비|견인료|토잉|레카비|레커비|렉카비|구난비|크레인비)/.test(s)) return null;
     var pr = parseRoute(s);
     var via = (pr && pr.via) ? pr.via : '';
     if (!via) { var vm = s.match(/(?:^|\s)([가-힣A-Za-z0-9]+)\s*(?:을|를)?\s*경유/); if (vm) via = vm[1]; }
@@ -18100,13 +18128,14 @@
   /* v814e ③ — 차종·브랜드·특장 토큰 제거(25톤 윙바디 벤츠 양산 → 양산 · 24톤 볼보덤프트럭 화성시청 → 화성시청)
      · 지명 접미사(터미널·입구·사거리·IC·시청·읍·면·동·리·역 등)로 끝나는 토큰은 건드리지 않는다. */
   function stripVehTokens(str) {
-    var VROOT = /(\d+(?:\.\d+)?톤|윙바디|카고크레인|크레인|집게|덤프|탑차|냉동탑|트레일러|추레라|렉카|레카|탱크로리|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
+    var VROOT = /(\d+(?:\.\d+)?톤|상승윙바디|상승윙|윙바디|카고크레인|크레인차|크레인|집게차|집게|덤프트럭|덤프|탑차|냉동탑차|냉동탑|냉장탑차|냉장탑|탱크로리|살수차|물차|청소차|노면청소차|음식물수거차|음식물차|진개차|압축진개|암롤|스크랩차|스크랩|폐기물차|분뇨차|준설차|리프트차|유압리프트|파워게이트|테일게이트|리프트|사다리차|사다리|바가지|고소작업차|고소작업|기중기|트레일러|추레라|렉카|레카|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
     var PLACE = /(터미널|정류|입구|사거리|교차로|IC|ic|휴게소|시청|구청|군청|읍|면|동|리|역|도|시|군|구|로|길|교|산|강|천|호|원)$/;
     return String(str || '').split(/\s+/).filter(function (w) {
       var c = String(w).replace(/[,.!?~()\[\]]/g, '');
       if (!c) return false;
       if (/^\d+(?:\.\d+)?$/.test(c)) return false;
       if (/톤$/.test(c)) return false;
+      if (/^\d+(?:\.\d+)?\s*(?:톤|[tT])$/.test(c)) return false;
       if (VROOT.test(c) && !PLACE.test(c)) return false;
       return true;
     }).join(' ').replace(/\s+/g, ' ').trim();
@@ -18162,57 +18191,65 @@
     if (cr) return { kind: 'routedist', o: cr.from, d: cr.to, via: '', km: 0, min: 0 };
     return null;
   }
-  function matchQuoteEstimateCmd(text) {
-    var s = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!s) return null;
-    /* v814e — 서류 세트가 열려 있어도 “25톤 … A에서 B까지 견인비용”은 견적 계산이 우선(단축 응답 금지) */
-    if (/(촬영|사진|문서|스캔|접수|전화|문자)/.test(s)) return null;
-    var hasQuoteWord = /(견인|구난|요금|견적|비용|얼마)/.test(s);
-    var mt = s.match(/(\d+(?:\.\d+)?)\s*톤/);
-    if (!mt) {
-      /* v814e ③ — 후속 발화(“거리계산해서 알려줘야지”·“그래서 얼마야”·“계산해 줘”)는 직전 견적 조건 재사용 */
-      if (state.lastQuoteCtx && /(거리|계산|얼마|견적|요금|알려줘야지|구해)/.test(s) && !/(날씨|주식|기름|기온|시간|뉴스|날짜|일정|가격표|연비)/.test(s) && !/(계산서|요금표|견적서|동의서|청구서)/.test(s)) {
-        if (!hasQuoteWord && !/(거리\s*계산|계산\s*해|계산해서|알려줘야지|얼마야|얼마예요|그래서\s*얼마|구해\s*줘)/.test(s)) return null;
-        var c = state.lastQuoteCtx;
-        if (c && c.ton > 0 && (c.from || c.dest)) {
-          return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: 0, specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '', loaded: !!c.loaded, followup: true };
+  /* ══ v815e — 견적 엔진 3줄 원칙 단일 파이프라인 (2026-12-21) ═════════════════
+     ① 차종(차량 톤수) = 구간 — 짐/물건/적재 무게(cargoTon)는 차량 톤수와 엄격히 분리
+     ② 특장·기상·휴일·고속도로 본선·야간·심야 = 할증 — 공통 특장 마스터(RK_SPECIAL_MASTER)
+     ③ 거리 = 요금 — 문장 순서와 무관한 6슬롯 추출 → 실거리(OSRM) → 결정론 계산기 1곳
+     시간계산 의무: 문장에 야간/심야/주간/휴일이 있으면 그 값 우선, 없으면 현재 KST 시각 자동 적용
+     크레인: 구난장비 사용료로 견인 요금과 분리(피견인 차량 '카고크레인' 특장 30%와 구분)
+     ※ worker.js 와 동일한 공통 마스터(RK_SPECIAL_MASTER)를 양쪽에 그대로 반영한다. */
+  var RK_SPECIAL_MASTER = [
+    { k: 'wing',    label: '윙바디',            pct: 30, words: ['상승윙바디', '상승윙', '윙바디차', '윙바디'] },
+    { k: 'tank',    label: '탱크로리',          pct: 30, words: ['탱크로리', '탱크차', '유조차'] },
+    { k: 'water',   label: '살수차',            pct: 30, words: ['살수차', '물차', '물탱크차', '급수차'] },
+    { k: 'aerial',  label: '바가지(고소작업차)', pct: 30, words: ['고소작업차', '고소작업', '바가지', '스카이차'] },
+    { k: 'ladder',  label: '사다리차',          pct: 30, words: ['사다리차', '사다리'] },
+    { k: 'ccrane',  label: '카고크레인',        pct: 30, words: ['카고크레인', '크레인차', '기중기차', '기중기'] },
+    { k: 'reefer',  label: '냉동·냉장탑',       pct: 30, words: ['냉동탑차', '냉장탑차', '냉동탑', '냉장탑', '냉동차', '냉장차'] },
+    { k: 'box',     label: '탑차',              pct: 30, words: ['탑차'] },
+    { k: 'dump',    label: '덤프',              pct: 30, words: ['덤프트럭', '덤프차', '덤프'] },
+    { k: 'trailer', label: '트레일러',          pct: 30, words: ['세미트레일러', '트레일러', '추레라'] },
+    { k: 'grab',    label: '집게·스크랩차',     pct: 30, words: ['집게차', '집게', '스크랩차', '스크랩', '폐기물차', '암롤트럭', '암롤', '압축진개', '진개차'] },
+    { k: 'env',     label: '환경차량',          pct: 30, words: ['노면청소차', '청소차', '음식물수거차', '음식물차', '분뇨차', '준설차'] },
+    { k: 'lift',    label: '리프트·게이트',     pct: 30, words: ['유압리프트', '리프트차', '파워게이트', '테일게이트', '리프트'] },
+    { k: 'hopper',  label: '호퍼',              pct: 30, words: ['호퍼차', '호퍼'] },
+    { k: 'bus',     label: '버스',              pct: 30, words: ['버스'] },
+    { k: 'special', label: '특장차',            pct: 30, words: ['특수용도형', '특장차', '특장'] }
+  ];
+  /* 특장 마스터 스캔 — '화물차' 안의 '물차', '버스터미널' 안의 '버스'는 특장차로 보지 않는다 */
+  function rkSpecialScan(text) {
+    var s = String(text == null ? '' : text);
+    var out = [], seen = {}, i, j, g, w;
+    for (i = 0; i < RK_SPECIAL_MASTER.length; i++) {
+      g = RK_SPECIAL_MASTER[i];
+      if (g.k === 'box' && (seen.reefer || seen.wing || seen.tank || seen.special)) continue;
+      for (j = 0; j < g.words.length; j++) {
+        w = g.words[j];
+        var idx = 0, hit = false;
+        while ((idx = s.indexOf(w, idx)) >= 0) {
+          var prev = idx > 0 ? s.charAt(idx - 1) : '';
+          var nxt = s.slice(idx + w.length, idx + w.length + 3);
+          if (w === '물차' && prev === '화') { idx += w.length; continue; }
+          if (w === '버스' && /^(터미널|정류|대기|전용|노선)/.test(nxt)) { idx += w.length; continue; }
+          hit = true; break;
         }
-      }
-      return null;
-    }
-    if (!hasQuoteWord) return null;
-    var ton = Number(mt[1]);
-    if (!(ton > 0) || ton > 50) return null;
-    var ml = s.match(/적재\s*(\d+(?:\.\d+)?)\s*톤/);
-    var load = ml ? Number(ml[1]) : 0;
-    var mk = s.match(/(\d+(?:\.\d+)?)\s*(?:km|키로미터|키로)/i);
-    var km = mk ? Number(mk[1]) : 0;
-    var specialPct = /(특장|특수용도형|크레인|윙바디|탑차|냉동탑|냉동탑차|덤프|트레일러|추레라|버스|집게|호퍼|탱크|사다리)/.test(s) ? 30 : 0;
-    var loaded = /(짐만|짐만차|만차|풀차|짐차|짐\s*(?:이|을)?\s*실|적재물?\s*(?:이|을)?\s*있|적재\s*중|화물\s*(?:이|을)?\s*실|짐\s*싣)/.test(s);
-    var from = '', dest = '', via = '';
-    /* v814j (steering #552) — 경로 파서 우선(“5톤차 견인해서 발안IC 들려서 청북까지” → 발안IC → 청북 · 차종·견인 동사 제거) */
-    try {
-      var prq = parseRoute(s);
-      if (prq && prq.to) {
-        from = cleanQuotePlace(prq.from || '');
-        dest = cleanQuotePlace(prq.to || '');
-        via = cleanQuotePlace(prq.via || '');
-        if (from === '현재 위치') from = '';
-      }
-    } catch (epq) {}
-    if (!dest) {
-      var mf = s.match(/(.+?)\s*(?:에서|부터)\s*(?:경유\s*\S+\s*)?(.+?)\s*까지/);
-      if (mf) {
-        from = cleanQuotePlace(mf[1]);
-        dest = cleanQuotePlace(mf[2]);
-      } else {
-        var md = s.match(/(?:에서|부터)?\s*(.+?)\s*까지/);
-        if (md) dest = cleanQuotePlace(md[1]);
+        if (hit) { out.push({ k: g.k, label: g.label, pct: g.pct, word: w }); seen[g.k] = 1; break; }
       }
     }
-    if (!from && !dest && !km) return null;
-    return { kind: 'quote_est', ton: ton, load: load, km: km, specialPct: specialPct, from: from, dest: dest, loaded: loaded, via: via };
+    return out;
   }
+  /* 크레인 구분 — 피견인 차량 '카고크레인/크레인차/기중기' 특장 30% vs 구난 작업의 '크레인·구난장비' 사용료(분리 청구) */
+  function rkCraneEquipScan(text) {
+    var s = String(text == null ? '' : text);
+    var vehRe = /(카고크레인|크레인차|기중기차|기중기|크레인\s*탑재)/g;
+    var vehicle = vehRe.test(s);
+    var rest = s.replace(/카고크레인|크레인차|기중기차|기중기|크레인\s*탑재/g, ' ');
+    var equip = /(크레인|구난장비)/.test(rest);
+    return { vehicle: vehicle, equip: equip };
+  }
+  var RK_QUOTE_TRIGGER_RE = /(견적|견인|구난|요금|운임|단가|비용|얼마|레카비|레커비|렉카비|렉카차|레카차|견인료|견인비|토잉비|토잉\s*비용|크레인비|구난비|출동비|끌고\s*가|끌고가는|차비용)/;
+  var RK807I_BODY = [36800, 47700, 66100, 80600, 104000];   /* 대형차(3~5구간) 하체작업비(고정핀) 기본 포함 */
+  var RK_DOW_KO = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
   /* v814c ③ — 현재 시각(Asia/Seoul) 기준 오늘의 휴일(일요일·법정공휴일) 30% · 야간(20:00~06:00) 30% 자동 안내 */
   var KR_HOLIDAYS = {
     '2026-01-01':'신정', '2026-02-16':'설날 연휴', '2026-02-17':'설날', '2026-02-18':'설날 연휴',
@@ -18220,7 +18257,11 @@
     '2026-05-24':'부처님오신날', '2026-05-25':'대체공휴일', '2026-06-03':'지방선거일', '2026-06-06':'현충일',
     '2026-07-17':'제헌절', '2026-08-15':'광복절', '2026-08-17':'대체공휴일', '2026-09-24':'추석 연휴',
     '2026-09-25':'추석', '2026-09-26':'추석 연휴', '2026-10-03':'개천절', '2026-10-05':'대체공휴일',
-    '2026-10-09':'한글날', '2026-12-25':'성탄절'
+    '2026-10-09':'한글날', '2026-12-25':'성탄절',
+    '2027-01-01':'신정', '2027-02-06':'설날 연휴', '2027-02-07':'설날', '2027-02-08':'설날 연휴',
+    '2027-03-01':'삼일절', '2027-05-05':'어린이날', '2027-06-06':'현충일', '2027-08-15':'광복절',
+    '2027-09-14':'추석 연휴', '2027-09-15':'추석', '2027-09-16':'추석 연휴', '2027-10-03':'개천절',
+    '2027-10-09':'한글날', '2027-12-25':'성탄절'
   };
   function qPad2(n) { return (n < 10 ? '0' : '') + n; }
   function quoteSeoulNow() {
@@ -18238,6 +18279,245 @@
     try { if (typeof window.__talkFakeHour === 'number' && !window.__talkFakeNow) h = window.__talkFakeHour; } catch (e1) {}
     var ds = d.getUTCFullYear() + '-' + qPad2(d.getUTCMonth() + 1) + '-' + qPad2(d.getUTCDate());
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: h, min: d.getUTCMinutes(), dow: d.getUTCDay(), ds: ds };
+  }
+  /* 구간 — 차량 톤수만으로 결정(적재물 무게 합산 금지). 트레일러·추레라는 톤수와 무관하게 5구간. */
+  function rkQuoteSegOf(ton) {
+    if (!(ton > 0)) return -1;
+    return ton < 2.5 ? 0 : (ton <= 4 ? 1 : (ton <= 8 ? 2 : (ton <= 12 ? 3 : 4)));
+  }
+  /* 시간계산 의무 — 문장 내 심야/야간/주간/휴일 우선, 없으면 현재 KST 시각 자동 적용
+     주간 06:00~20:00 · 야간 20:00~24:00 · 심야 00:00~06:00(야간 20:00~06:00 중) · 휴일 = 일요일·법정공휴일 */
+  function rkQuoteTimeMode(s, now) {
+    var n = now || quoteSeoulNow();
+    var t = String(s || '');
+    var explicitDay = '';
+    if (/심야/.test(t)) explicitDay = '심야';
+    else if (/야간|(?:^|\s)밤(?:에|시간|작업|견인|출동|\s|$)/.test(t)) explicitDay = '야간';
+    else if (/주간|(?:^|\s)낮(?:에|시간|작업|\s|$)/.test(t)) explicitDay = '주간';
+    var explicitHol = null, explicitHolWord = '';
+    if (/일요일/.test(t)) { explicitHol = true; explicitHolWord = '일요일'; }
+    else if (/공휴일|휴일/.test(t)) { explicitHol = true; explicitHolWord = '휴일'; }
+    else if (/주말/.test(t)) { explicitHol = true; explicitHolWord = '주말'; }
+    else if (/평일/.test(t)) { explicitHol = false; }
+    var clockDay = (n.h >= 20) ? '야간' : (n.h < 6 ? '심야' : '주간');
+    var clockHoliday = (n.dow === 0) || !!KR_HOLIDAYS[n.ds];
+    var dayPart = explicitDay || clockDay;
+    var holiday = (explicitHol === null) ? clockHoliday : explicitHol;
+    var holidayName = '';
+    if (holiday) {
+      if (n.dow === 0) holidayName = '일요일';
+      else if (KR_HOLIDAYS[n.ds]) holidayName = KR_HOLIDAYS[n.ds];
+      else holidayName = explicitHolWord || '휴일';
+    }
+    var nightPct = (dayPart === '주간') ? 0 : 30;
+    var holidayPct = holiday ? 30 : 0;
+    return {
+      source: (explicitDay || explicitHol !== null) ? '문장' : '현재시각',
+      explicitDay: explicitDay, explicitHol: explicitHol,
+      dayPart: dayPart, clockDay: clockDay, clockHoliday: clockHoliday,
+      holiday: holiday, holidayName: holidayName,
+      nightPct: nightPct, holidayPct: holidayPct, pct: nightPct + holidayPct,
+      dowKo: RK_DOW_KO[n.dow], isSat: (n.dow === 6), clock: n
+    };
+  }
+  function rkQuoteTimeLine(tm) {
+    var n = tm.clock;
+    var cur = '현재 KST ' + n.y + '-' + qPad2(n.m) + '-' + qPad2(n.d) + ' ' + tm.dowKo + ' ' + qPad2(n.h) + ':' + qPad2(n.min) + ' ' + tm.clockDay + (tm.clockHoliday ? '·휴일' : '');
+    var bits = [];
+    if (tm.dayPart === '주간') bits.push('주간 시간 할증 없음');
+    else if (tm.dayPart === '야간') bits.push('야간 30%');
+    else bits.push('심야 30%');
+    if (tm.holiday) bits.push('휴일 30%');
+    var isNone = (tm.nightPct === 0 && tm.holidayPct === 0);
+    var body = isNone ? '주간 시간 할증 없음' : bits.join(' + ');
+    if (tm.source === '문장') {
+      var hd = '문장 기준 ' + tm.dayPart + (tm.holiday ? '·' + (tm.holidayName || '휴일') : '');
+      return '· 시간대(' + hd + ' · ' + cur + '): 문장 값 우선 — ' + body + (isNone ? '' : ' 적용');
+    }
+    var satNote = (tm.isSat && !tm.clockHoliday) ? ' · 토요일(표준 휴일 할증은 일·공휴일)' : '';
+    var holHd = (tm.clockHoliday && tm.holidayName && tm.holidayName !== tm.dowKo) ? '·' + tm.holidayName : '';
+    var dayHd = (tm.dayPart && tm.dayPart !== tm.clockDay) ? (' · ' + tm.dayPart) : '';
+    return '· 시간대(' + cur + dayHd + holHd + satNote + '): ' + body + (isNone ? '' : ' 적용');
+  }
+  function rkSpanOverlap(spans, st, en) {
+    for (var i = 0; i < spans.length; i++) { if (st < spans[i][1] && en > spans[i][0]) return true; }
+    return false;
+  }
+  /* 장소 정리 — 차량·적재·특장·요금·조건 단어를 지우고 지명만 남긴다 */
+  function rkQuoteCleanPlace(raw) {
+    var x = String(raw || '');
+    if (!x) return '';
+    x = x.replace(/[\u00A0\t]+/g, ' ');
+    var keep = [];
+    x = x.replace(/화물차/g, ' ');
+    x = x.replace(/버스터미널|버스정류장|버스정류소/g, function (mm) { keep.push(mm); return ' §' + (keep.length - 1) + '§ '; });
+    x = x.replace(/출발지|도착지|출발|도착|경유|에서|부터|까지/g, ' ');
+    x = x.replace(/(?:적재물|적재|짐|물건|화물|하중)(?:은|는|이|가|을|를)?\s*(?:약\s*)?\d+(?:\.\d+)?\s*(?:톤|[tT])\s*(?:실림|실린|실은|실렸(?:는데|어|어요|죠|다)?|실고|싣고|싣은|탑재|만재|적재)?/g, ' ');
+    x = x.replace(/\d+(?:\.\d+)?\s*(?:톤|[tT])\s*(?:의\s*)?(?:적재물?|짐|물건|화물|하중|실림|실린|실은|실렸(?:는데|어|어요|죠|다)?|실고|싣고|싣은|탑재|만재)/g, ' ');
+    x = x.replace(/\d+(?:\.\d+)?\s*(?:톤|[tT](?![a-zA-Z가-힣]))/g, ' ');
+    for (var i = 0; i < RK_SPECIAL_MASTER.length; i++) {
+      var ws = RK_SPECIAL_MASTER[i].words;
+      for (var j = 0; j < ws.length; j++) x = x.split(ws[j]).join(' ');
+    }
+    x = x.replace(/카고크레인|크레인|구난장비|기중기/g, ' ');
+    x = x.replace(/긴급출동|견인차비용|견인요금|견인비용|견인비|견인료|구난요금|구난비용|구난비|크레인요금|크레인비|레카비|레커비|렉카비|렉카차요금|렉카요금|토잉비용|토잉비|토잉|견적서?|계산서?|요금|비용|얼마(?:야|예요|에요|인가요|입니다)?|알려줘|알려|해줘|뭐야|어때|인가요|입니까|입니다|이에요|예요|이구요|구요|좀|약/g, ' ');
+    x = x.replace(/견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서|끌고가는|운임|단가|출동비/g, ' ');
+    var toks = x.split(/\s+/), out = [];
+    for (var k = 0; k < toks.length; k++) {
+      var w = String(toks[k] || '').replace(/^[\[\(『「"'“”]+|[\]\)』」"'“”,.!?~…]+$/g, '');
+      if (!w) continue;
+      if (/^\d+(?:\.\d+)?$/.test(w)) continue;
+      if (/^(해서|하여|해|하고|가고|와서|가서|이고|인데|인데요|은|는|이|가|을|를|의|도|만|쯤|정도|기준|구간|쪽|방면|차)$/.test(w)) continue;
+      if (/^(비|눈|오는|올|온|와|내리는|내림|날|때|중|작업|상태)$/.test(w)) continue;
+      if (/^(주간|야간|심야|휴일|공휴일|주말|평일|일요일|토요일)$/.test(w)) continue;
+      if (/^(고속도로|본선|갓길|중앙분리대|악천후|기상특보|우천|폭우|호우|소나기|폭설|대설|결빙|빙판|안개|강풍|태풍)$/.test(w)) continue;
+      if (/^(도로이탈|도로|이탈|도랑|구덩이|논밭|계곡|풀밭|언덕|경사)$/.test(w)) continue;
+      if (/^(볼보|벤츠|메르세데스|스카니아|현대|기아|대우|타타|카고|트럭|화물|차량|레카|렉카|레커|렉카차|카고차)(?:차|자동차|트럭)?$/.test(w)) continue;
+      if (/^(특장차|특수용도형|특장|차종)$/.test(w)) continue;
+      out.push(w);
+    }
+    var res = out.join(' ').replace(/\s+/g, ' ').trim();
+    for (var r = 0; r < keep.length; r++) res = res.replace('§' + r + '§', keep[r]);
+    return res.replace(/\s+/g, ' ').trim();
+  }
+  /* 장소 슬롯 — 출발·도착 표시의 앞뒤 순서와 붙여쓰기를 가리지 않는다
+     · “A에서 B까지” · “B까지 A에서” · “A부터 B까지” · “A출발 B도착” · “B도착 A출발” · “A → B” */
+  function rkQuoteExtractPlaces(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    var via = '';
+    var vm = s.match(/(?:^|\s)([^\s]+?)\s*(?:을|를)?\s*경유(?:해서|하여|해|로|하는|한)?(?=\s|$|까지|에서|부터|출발|도착)/);
+    if (vm) {
+      via = rkQuoteCleanPlace(vm[1]);
+      s = (s.slice(0, vm.index) + ' ' + s.slice(vm.index + vm[0].length)).replace(/\s+/g, ' ').trim();
+    }
+    var markerRe = /(에서|부터|까지|출발지|출발|도착지|도착)/g;
+    var segs = [], last = 0, mm, lastKind = '';
+    while ((mm = markerRe.exec(s))) {
+      var kind = mm[1];
+      var cleaned = rkQuoteCleanPlace(s.slice(last, mm.index));
+      last = mm.index + mm[0].length;
+      segs.push({ kind: kind, place: cleaned });
+      lastKind = kind;
+    }
+    var tail = rkQuoteCleanPlace(s.slice(last));
+    var origin = '', dest = '';
+    for (var i = 0; i < segs.length; i++) {
+      var g = segs[i];
+      if (!g.place) continue;
+      if (g.kind === '에서' || g.kind === '부터' || g.kind === '출발' || g.kind === '출발지') { if (!origin) origin = g.place; }
+      else if (g.kind === '까지' || g.kind === '도착' || g.kind === '도착지') { if (!dest) dest = g.place; }
+    }
+    if (origin && !dest && tail && (lastKind === '에서' || lastKind === '부터')) dest = tail;
+    if (/^(현재\s*위치|내\s*위치|현위치|여기)$/.test(origin)) origin = '';
+    if (!origin && !dest) {
+      var ma = s.match(/(.+?)\s*(?:→|->|⟶|~|～)\s*(.+?)(?:\s*까지|$)/);
+      if (ma) { origin = rkQuoteCleanPlace(ma[1]); dest = rkQuoteCleanPlace(ma[2]); }
+    }
+    return { origin: origin || '', dest: dest || '', via: via || '' };
+  }
+  /* 6슬롯 추출(순서 무관): ①차량톤수 ②적재물톤수 ③특장 ④출발/도착 ⑤조건 ⑥시간대 */
+  function rkQuoteExtract(text) {
+    var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    s = s.replace(/(들려서|들러서|들렀다가|들려|들러)/g, ' 에서 ');
+    s = s.replace(/\s+/g, ' ').trim();
+    var slots = { raw: s, vehicleTon: 0, vehicleRaw: '', cargoTon: 0, cargoRaw: '', loaded: false,
+      specialTypes: [], specialLabels: [], specialPct: 0, craneVehicle: false, craneEquip: false, craneOnly: false,
+      origin: '', dest: '', via: '', km: 0, conditions: [], hazard: [] };
+    var mk = s.match(/(\d+(?:\.\d+)?)\s*(?:km|키로미터|키로)/i);
+    if (mk) slots.km = Number(mk[1]) || 0;
+    var cargoSpans = [], m, re;
+    function addCargo(num, st, en, raw) {
+      if (!(num > 0)) return;
+      if (!slots.cargoTon) { slots.cargoTon = num; slots.cargoRaw = raw; }
+      cargoSpans.push([st, en]);
+    }
+    re = /(?:적재물|적재|짐|물건|화물|하중)(?:은|는|이|가|을|를)?\s*(?:약\s*)?(\d+(?:\.\d+)?)\s*(?:톤|[tT](?![a-zA-Z가-힣]))\s*(?:실림|실린|실은|실렸(?:는데|어|어요|죠|다)?|실고|싣고|싣은|탑재|만재|적재)?/g;
+    while ((m = re.exec(s))) addCargo(Number(m[1]), m.index, m.index + m[0].length, m[0]);
+    re = /(\d+(?:\.\d+)?)\s*(?:톤|[tT](?![a-zA-Z가-힣]))\s*(?:의\s*)?(?:적재물?|짐|물건|화물|하중|실림|실린|실은|실렸(?:는데|어|어요|죠|다)?|실고|싣고|싣은|탑재|만재)/g;
+    while ((m = re.exec(s))) {
+      if (!rkSpanOverlap(cargoSpans, m.index, m.index + m[0].length)) addCargo(Number(m[1]), m.index, m.index + m[0].length, m[0]);
+    }
+    var vc = [];
+    re = /(\d+(?:\.\d+)?)\s*(?:톤|[tT](?![a-zA-Z가-힣]))/g;
+    while ((m = re.exec(s))) {
+      var st = m.index, en = st + m[0].length;
+      if (rkSpanOverlap(cargoSpans, st, en)) continue;
+      var tv = Number(m[1]);
+      if (!(tv > 0) || tv > 100) continue;
+      vc.push({ ton: tv, raw: m[0] });
+    }
+    if (vc.length) { slots.vehicleTon = vc[0].ton; slots.vehicleRaw = vc[0].raw; }
+    if (slots.cargoTon > 0 || /(짐만차|짐만|만차|풀차|짐차|짐\s*(?:이|을|은)?\s*실|적재물?\s*(?:이|을)?\s*있|적재\s*중|화물\s*(?:이|을)?\s*실|짐\s*싣|실렸)/.test(s)) slots.loaded = true;
+    var sp = rkSpecialScan(s);
+    slots.specialTypes = sp;
+    slots.specialLabels = sp.map(function (x) { return x.label; });
+    slots.specialPct = sp.length ? 30 : 0;
+    var cr = rkCraneEquipScan(s);
+    slots.craneVehicle = cr.vehicle; slots.craneEquip = cr.equip;
+    if (/위험물|유독물|유해화학물질/.test(s)) slots.hazard.push({ k: 'haz', label: '위험물', pct: 100 });
+    if (/화약류|폭발물/.test(s)) slots.hazard.push({ k: 'exp', label: '화약류', pct: 200 });
+    if (/방사선|방사능/.test(s)) slots.hazard.push({ k: 'rad', label: '방사선 물질', pct: 300 });
+    var condWeather = /(기상특보|악천후|우천|폭우|호우|소나기|강수|폭설|대설|적설|결빙|빙판|노면\s*결빙|눈길|안개|강풍|태풍)/.test(s)
+      || (/(?:^|\s)(?:비|눈)(?=\s|$|,|\.|중|오|와|올|온|내리)/.test(s))
+      || /(?:비|눈)\s*(?:가|이|도)?\s*(?:오|와|옴|온|올|내리|내림)/.test(s);
+    var condHighway = /(고속도로\s*본선|본선\s*(?:작업|견인|구난|구간)?|갓길|중앙분리대|고속도로(?:에서|위|상)?\s*(?:작업|견인|구난|고장|사고|정차|차단|멈춰|서|본선))/.test(s);
+    var condOffroad = /(도로\s*이탈|도랑|구덩이|논밭|논\s*밭|산골|풀밭|계곡|수로|응달|언덕|경사|빠졌|빠짐)/.test(s);
+    if (condWeather) slots.conditions.push({ k: 'weather', label: '악천후', pct: 30 });
+    if (condHighway) slots.conditions.push({ k: 'highway', label: '고속도로 본선', pct: 10 });
+    if (condOffroad) slots.conditions.push({ k: 'offroad', label: '도로이탈', pct: 0 });
+    var pl = rkQuoteExtractPlaces(s);
+    slots.origin = pl.origin; slots.dest = pl.dest; slots.via = pl.via;
+    slots.timeMode = rkQuoteTimeMode(s, null);
+    slots.craneOnly = !!(cr.equip && !vc.length && !slots.origin && !slots.dest && !slots.km);
+    return slots;
+  }
+  /* 결정론 계산기 1곳 — 차량 구간(차량 톤수만) × 실거리 표 + 할증(휴일·야간/심야·특장·기상·고속도로·위험물) */
+  function rkQuoteCalc(km, seg, q, tm) {
+    var tow = feeAmountFor(km, seg);
+    var bodyAmt = (seg >= 2) ? RK807I_BODY[seg] : 0;
+    var base = tow.amount + bodyAmt;
+    var items = [], pctSum = 0, i;
+    if (tm && tm.holidayPct) items.push({ k: 'holiday', label: '휴일', pct: tm.holidayPct });
+    if (tm && tm.nightPct) items.push({ k: (tm.dayPart === '심야' ? 'late' : 'night'), label: tm.dayPart, pct: tm.nightPct });
+    if (q && q.specialPct) items.push({ k: 'special', label: '특장차', pct: q.specialPct });
+    var cs = (q && q.slots && q.slots.conditions) || [];
+    for (i = 0; i < cs.length; i++) { if (cs[i].pct) items.push({ k: cs[i].k, label: cs[i].label, pct: cs[i].pct }); }
+    var hz = (q && q.slots && q.slots.hazard) || [];
+    for (i = 0; i < hz.length; i++) { if (hz[i].pct) items.push({ k: hz[i].k, label: hz[i].label, pct: hz[i].pct }); }
+    for (i = 0; i < items.length; i++) pctSum += items[i].pct;
+    var surAmt = Math.round(base * pctSum / 100);
+    return { seg: seg, km: km, tow: tow, bodyAmt: bodyAmt, base: base, items: items, pctSum: pctSum, surAmt: surAmt, total: base + surAmt };
+  }
+  function matchQuoteEstimateCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    /* v814e — 서류 세트가 열려 있어도 “25톤 … A에서 B까지 견인비용”은 견적 계산이 우선(단축 응답 금지) */
+    if (/(촬영|사진|문서|스캔|접수|전화|문자)/.test(s)) return null;
+    if (/(표준\s*요금표|요금표\s*(?:열어|보여|띄워)|계산서\s*(?:열어|보여|띄워|만들)|동의서\s*(?:열어|보여|띄워|작성)|견적서\s*(?:만들|작성|출력))/.test(s)) return null;
+    var hasQuoteWord = RK_QUOTE_TRIGGER_RE.test(s);
+    var slots = rkQuoteExtract(s);
+    var hasAny = !!(slots.vehicleTon || slots.craneEquip || slots.dest || slots.origin || slots.km || slots.craneOnly);
+    if (!hasAny) {
+      /* v814e ③ — 후속 발화(“거리계산해서 알려줘야지”·“그래서 얼마야”·“계산해 줘”)는 직전 견적 조건 재사용 */
+      if (state.lastQuoteCtx && /(거리|계산|얼마|견적|요금|알려줘야지|구해)/.test(s) && !/(날씨|주식|기름|기온|시간|뉴스|날짜|일정|가격표|연비)/.test(s) && !/(계산서|요금표|견적서|동의서|청구서)/.test(s)) {
+        if (!hasQuoteWord && !/(거리\s*계산|계산\s*해|계산해서|알려줘야지|얼마야|얼마예요|그래서\s*얼마|구해\s*줘)/.test(s)) return null;
+        var c = state.lastQuoteCtx;
+        if (c && c.ton > 0 && (c.from || c.dest)) {
+          var tmRaw = /(주간|야간|심야|휴일|공휴일|주말|평일)/.test(s) ? s : (c.raw || s);
+          return { kind: 'quote_est', ton: c.ton, load: c.load || 0, km: slots.km || 0, specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '', loaded: !!c.loaded, followup: true, raw: tmRaw, slots: c.slots || null, craneEquip: !!c.craneEquip, craneVehicle: !!c.craneVehicle, craneOnly: false, specialLabels: (c.slots && c.slots.specialLabels) || [] };
+        }
+      }
+      return null;
+    }
+    if (!hasQuoteWord) return null;
+    var craneOnly = !!slots.craneOnly;
+    var ton = slots.vehicleTon || 0;
+    if (ton > 50) return null;
+    var from = slots.origin || '', dest = slots.dest || '', via = slots.via || '';
+    if (!from && !dest && !slots.km && !craneOnly) return null;
+    return { kind: 'quote_est', ton: ton, load: slots.cargoTon || 0, km: slots.km || 0, specialPct: slots.specialPct || 0,
+      from: from, dest: dest, via: via, loaded: !!slots.loaded, raw: s, slots: slots,
+      craneEquip: !!slots.craneEquip, craneVehicle: !!slots.craneVehicle, craneOnly: craneOnly, specialLabels: slots.specialLabels || [] };
   }
   function quoteSurchargeLine(base, specialPct) {
     var n = quoteSeoulNow();
@@ -18260,51 +18540,102 @@
     return { text: tx, night: isNight, holiday: isHoliday, pct: pct, totalPct: totalPct, amount: amount, info: n, dayLabel: dayLabel, specialPct: sp };
   }
   function quoteEstimateReply(q, rt) {
-    var seg = q.ton < 2.5 ? 0 : (q.ton <= 4 ? 1 : (q.ton <= 8 ? 2 : (q.ton <= 12 ? 3 : 4)));
-    var head = '네! ' + q.ton + '톤 차량은 ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.';
-    if (seg === 2) head += ' ' + q.ton + '톤 차량 자체는 3구간(4~8톤)이고, 적재물까지 합친 총중량이 8~12톤일 때만 4구간이에요.';
     var km = q.km || (rt && rt.ok ? rt.km : 0);
-    var src = '';
-    if (rt && rt.ok) src = rt.o.name + ' → ' + (rt.via ? rt.via.name + ' 경유 → ' : '') + rt.d.name + ' 약 ' + rt.km + 'km(약 ' + rt.min + '분)';
-    else if (q.km) src = '거리 ' + q.km + 'km';
-    var lines = [head];
-    function fmt(base, label) {
-      var f = feeAmountFor(km, base);
-      var t = label + ' ' + won(f.amount);
-      if (f.extra) t += ' (100km ' + won(f.base) + ' + 초과 ' + f.units + 'km × ' + won(f.perKm) + '/km)';
-      if (q.specialPct) t += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(f.amount * (1 + q.specialPct / 100)));
-      return t;
+    var tm = rkQuoteTimeMode(q.raw || q.text || '', quoteSeoulNow());
+    q._time = tm;
+    /* 크레인 단독 — 구난장비 사용료(견인 요금과 분리) */
+    if (q.craneOnly) {
+      q._calc = null;
+      return ['네! 크레인은 견인 요금과 분리된 구난장비 사용료예요.',
+        '· 구난장비(크레인) 기본 4시간 기준 — 1구간 163,200원 · 2구간 243,600원 · 3구간 374,400원 · 4구간 528,000원 · 5구간 804,800원',
+        '· 4시간 초과 매 1시간 — 1구간 40,800원 · 2구간 60,900원 · 3구간 93,600원 · 4구간 132,000원 · 5구간 201,200원',
+        '· 견인 요금(차종 구간·실거리 기준)과 별도로, 크레인은 구난장비 사용료(사용대수·현장 협의 기준)로 분리 청구됩니다. 차종(톤수)과 출발~도착지를 알려주시면 견인 요금과 함께 계산해 드려요.',
+        rkQuoteTimeLine(tm),
+        '출동 접수 1599-4984.'].join('\n');
     }
-    /* v807i — 대형차(3~5구간 · 4톤 이상)는 10km 기본운임 + 하체작업비(고정핀) 기본 포함을 빠뜨리지 않는다 */
-    var RK807I_BODY = [36800, 47700, 66100, 80600, 104000];
-    function bodyLine(base) {
-      var f = feeAmountFor(km, base), bAmt = RK807I_BODY[base], sub = f.amount + bAmt;
-      var t = '· 하체작업비(고정핀) 기본 포함: ' + won(bAmt) + ' → 견인운임 + 하체작업비 = ' + won(sub);
-      if (q.specialPct) t += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(sub * (1 + q.specialPct / 100)));
-      t += ' (하체작업 미실시·후방견인 시 제외)';
-      return t;
-    }
-    if (km > 0) {
-      lines.push((src ? src + ' · ' : '') + '표준 견인요금(부가세 포함):');
-      lines.push('· ' + fmt(seg, DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ')'));
-      if (seg >= 2) lines.push(bodyLine(seg));
-      if (seg === 2 && q.load > 0 && (q.ton + q.load) > 8 && (q.ton + q.load) <= 12) {
-        lines.push('· 적재 ' + q.load + '톤 포함 총중량 ' + (q.ton + q.load) + '톤 → ' + fmt(3, '4구간(8~12톤)'));
-        lines.push(bodyLine(3));
-      } else if (seg === 2) {
-        lines.push('· 적재물이 포함돼 총중량이 8~12톤이면 ' + fmt(3, '4구간(8~12톤)'));
-      }
-      if (seg >= 2) lines.push('대형차(4톤 이상)는 전방 견인 시 액슬샤프트(조인트) 탈착이 기본이에요.');
-      /* v814e ③ — 짐(적재물)이 실린 차량·덤프 같은 특장 화물차 안내를 빠뜨리지 않는다 */
-      if (q.loaded || q.load > 0) lines.push('· 짐(적재물)이 실린 차량이에요 — 적재물 수습·하차 비용(톤당 30,000원 · 캠프 경유 하차 시간당 50,000원)과 위험 할증이 현장에서 추가될 수 있어요.');
-      /* v814c ③ — 오늘(일요일/공휴일) 또는 야간이면 현재 시점 할증 반영 참고 금액을 함께 명확히 */
-      var qBaseNow = feeAmountFor(km, seg).amount + (seg >= 2 ? RK807I_BODY[seg] : 0);
-      var qCur = quoteSurchargeLine(qBaseNow, q.specialPct);
-      if (qCur && qCur.text) lines.push('· ' + qCur.text);
-      lines.push('야간(20~06시)·휴일 각각 30%, 고속도로 본선 작업 10%, 악천후 30% 할증이 더해질 수 있어요. 최종 금액은 현장에서 기사님과 합의해요.');
+    var seg = (q.ton > 0) ? rkQuoteSegOf(q.ton) : -1;
+    var lines = [];
+    if (seg >= 0) {
+      if (q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0 && seg < 4) seg = 4;
+      lines.push('네! 차량 ' + q.ton + '톤은 ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') 기준이에요.');
+      if (seg === 2) lines.push('· ' + q.ton + '톤 차량 자체는 3구간(4~8톤) — 적재물 무게는 차량 톤수와 분리해 별도 안내·비용으로 봐요.');
     } else {
-      lines.push('거리(km)만 알려주시면 금액을 바로 계산해 드려요. 예) 40km → 3구간 ' + won(feeAmountFor(40, 2).amount) + ' · 4구간 ' + won(feeAmountFor(40, 3).amount) + (q.specialPct ? ' (특장차 30% 할증 시 각각 ' + won(Math.round(feeAmountFor(40, 2).amount * 1.3)) + ' · ' + won(Math.round(feeAmountFor(40, 3).amount * 1.3)) + ')' : '') + '.');
-      lines.push('“5톤 40km 견적”처럼 말해 주시면 표준 요금표로 바로 계산해 드려요. 출동 접수 1599-4984.');
+      lines.push('네! 차종(톤수)은 아직 확인되지 않았어요 — 아래 거리 기준으로 구간별 금액을 안내해 드려요.');
+    }
+    /* ① 적재물(짐) — 차량 톤수와 엄격히 분리 */
+    if (q.slots && q.slots.cargoTon > 0) {
+      lines.push('· 적재물(짐) ' + q.slots.cargoTon + '톤은 차량 톤수와 별도 — 구간은 차량 ' + (q.ton > 0 ? q.ton + '톤' : '톤수') + ' 기준으로만 계산했어요.');
+      lines.push('· 적재물 수습·하차 비용(톤당 30,000원 · 캠프 경유 하차 시간당 50,000원)과 위험 할증은 현장에서 별도로 추가될 수 있어요.');
+    } else if (q.slots && q.slots.loaded) {
+      lines.push('· 짐(적재물)이 실린 차량이에요 — 적재물 수습·하차 비용(톤당 30,000원 · 캠프 경유 하차 시간당 50,000원)과 위험 할증은 별도 안내돼요.');
+    }
+    /* ② 특장차 30% 마스터 */
+    if (q.slots && q.slots.specialTypes && q.slots.specialTypes.length) lines.push('· 특장차 30% 할증: ' + q.slots.specialTypes.map(function (x) { return (x.word && String(x.label).indexOf(x.word) < 0) ? (x.label + '(' + x.word + ')') : x.label; }).join(' · '));
+    else if (q.slots && q.slots.specialLabels && q.slots.specialLabels.length) lines.push('· 특장차 30% 할증: ' + q.slots.specialLabels.join(' · '));
+    /* 크레인 구분 — 피견인 차량 카고크레인(특장 30%) vs 구난장비 크레인 사용료(분리) */
+    if (q.slots && q.slots.craneVehicle) lines.push('· 카고크레인은 피견인 차량의 특장 유형이라 특장차 30% 할증 대상이에요 — 구난 작업에 쓰는 크레인 장비 사용료(구난장비 사용료)와는 별개예요.');
+    if (q.slots && q.slots.craneEquip) lines.push('· 크레인은 구난장비 사용료로 별도 — 견인 요금(차종 구간·실거리 기준)과 분리 청구됩니다(사용대수·현장 협의 기준).');
+    /* ⑤ 조건(기상·고속도로·도로이탈) */
+    if (q.slots && q.slots.conditions) {
+      q.slots.conditions.forEach(function (c) {
+        if (c.k === 'weather') lines.push('· 악천후(기상) 30% 할증 적용');
+        else if (c.k === 'highway') lines.push('· 고속도로 본선 작업 10% 할증 적용');
+        else if (c.k === 'offroad') lines.push('· 도로이탈(구난) 조건 — 현장 난이도는 별도 협의');
+      });
+    }
+    if (q.slots && q.slots.hazard) q.slots.hazard.forEach(function (h) { lines.push('· ' + h.label + ' ' + h.pct + '% 할증 적용'); });
+    if (km > 0 && seg >= 0) {
+      var src = '';
+      if (rt && rt.ok) src = rt.o.name + ' → ' + (rt.via ? rt.via.name + ' 경유 → ' : '') + rt.d.name + ' 약 ' + rt.km + 'km(약 ' + rt.min + '분)';
+      else if (q.km) src = '거리 ' + q.km + 'km';
+      lines.push((src ? src + ' · ' : '') + '표준 견인요금(부가세 포함):');
+      var f = feeAmountFor(km, seg);
+      var t = '· ' + DS_SEGS[seg].label + '(' + DS_SEGS[seg].cap + ') ' + won(f.amount);
+      if (f.extra) t += ' (100km ' + won(f.base) + ' + 초과 ' + f.units + 'km × ' + won(f.perKm) + '/km = ' + won(f.extra) + ')';
+      if (q.specialPct) t += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(f.amount * (1 + q.specialPct / 100)));
+      lines.push(t);
+      if (seg >= 2) {
+        var bAmt = RK807I_BODY[seg], sub = f.amount + bAmt;
+        var bt = '· 하체작업비(고정핀) 기본 포함: ' + won(bAmt) + ' → 견인운임 + 하체작업비 = ' + won(sub);
+        if (q.specialPct) bt += ' · 특장차 ' + q.specialPct + '% 할증 시 ' + won(Math.round(sub * (1 + q.specialPct / 100)));
+        bt += ' (하체작업 미실시·후방견인 시 제외)';
+        lines.push(bt);
+        lines.push('대형차(4톤 이상)는 전방 견인 시 액슬샤프트(조인트) 탈착이 기본이에요.');
+      }
+      var calc = rkQuoteCalc(km, seg, q, tm);
+      q._calc = calc;
+      lines.push(rkQuoteTimeLine(tm));   /* ⑥ 시간계산 의무 — 항상 표기 */
+      var sup = '';
+      if (tm.source === '문장') {
+        sup = tm.holiday && tm.holidayName && tm.holidayName !== tm.dayPart ? '·' + tm.holidayName : '';
+        if (tm.isSat && !tm.clockHoliday) sup += '·토요일';
+      } else {
+        sup = (tm.holiday && tm.holidayName && tm.holidayName !== tm.dowKo ? '·' + tm.holidayName : '') + (tm.isSat && !tm.clockHoliday ? '·토요일' : '');
+      }
+      var label = (tm.source === '문장') ? ('문장 기준(' + tm.dayPart + sup + ')') : ('오늘(' + tm.dowKo + ' ' + tm.dayPart + sup + ')');
+      if (calc.items.length) {
+        var sumTxt = calc.items.length > 1
+          ? (calc.items.map(function (it) { return it.label + ' ' + it.pct + '%'; }).join(' + ') + ' 합산 ' + calc.pctSum + '%')
+          : (calc.items[0].label + ' ' + calc.items[0].pct + '%');
+        lines.push('· ' + label + ' ' + sumTxt + ' 적용 시 약 ' + won(calc.total));
+      } else {
+        lines.push('· ' + label + ' 할증 없음 → 약 ' + won(calc.total) + ' (부가세 포함)');
+      }
+      lines.push('야간(20~06시)·휴일(일·공휴일) 각각 30%, 고속도로 본선 10%, 악천후 30%, 특장차 30% 기준 — 최종 금액은 현장에서 기사님과 합의해요. 출동 접수 1599-4984.');
+    } else if (km > 0 && seg < 0) {
+      var f2 = feeAmountFor(km, 0), f3 = feeAmountFor(km, 3);
+      lines.push((rt && rt.ok ? (rt.o.name + ' → ' + rt.d.name + ' 약 ' + rt.km + 'km(약 ' + rt.min + '분) · ') : ('거리 ' + km + 'km · ')) + '1구간 ' + won(f2.amount) + ' · 4구간 ' + won(f3.amount) + ' 기준(차종 톤수를 알려주시면 정확히 계산해 드려요).');
+      lines.push(rkQuoteTimeLine(tm));
+      lines.push('출동 접수 1599-4984.');
+    } else {
+      if (seg >= 0) {
+        lines.push('· 거리(km) 또는 출발~도착 장소를 알려주시면 실거리 기준으로 바로 계산해 드려요.');
+        lines.push('예) ' + q.ton + '톤 40km → ' + DS_SEGS[seg].label + ' ' + won(feeAmountFor(40, seg).amount) + ' · “' + q.ton + '톤 A에서 B까지 견적”처럼 말씀해 주세요.');
+      } else {
+        lines.push('· 차종(톤수)과 출발~도착 장소를 알려주시면 표준 요금표로 바로 계산해 드려요.');
+      }
+      lines.push(rkQuoteTimeLine(tm));
+      lines.push('출동 접수 1599-4984.');
     }
     return lines.join('\n');
   }
@@ -20201,6 +20532,7 @@
     matchMultiCmd: matchMultiCmd, applyMultiCmd: applyMultiCmd, openMulti: openMulti, multiReplyText: multiReplyText,
     matchShowAllCtxCmd: matchShowAllCtxCmd, rangeSpeakText: rangeSpeakText, rangeHourKo: rangeHourKo,
     quoteSurchargeLine: quoteSurchargeLine, quoteSeoulNow: quoteSeoulNow, icNormKey: icNormKey, IC_FIX: IC_FIX, PLACE_FIX: PLACE_FIX,
+    RK_SPECIAL_MASTER: RK_SPECIAL_MASTER, rkSpecialScan: rkSpecialScan, rkCraneEquipScan: rkCraneEquipScan, rkQuoteExtract: rkQuoteExtract, rkQuoteTimeMode: rkQuoteTimeMode, rkQuoteTimeLine: rkQuoteTimeLine, rkQuoteCalc: rkQuoteCalc, rkQuoteSegOf: rkQuoteSegOf, rkQuoteCleanPlace: rkQuoteCleanPlace, RK_QUOTE_TRIGGER_RE: RK_QUOTE_TRIGGER_RE,
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
     matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd, cctvPlaceOf: cctvPlaceOf, cctvApplyPlaceFilter: cctvApplyPlaceFilter, cctvKwCore: cctvKwCore,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,
