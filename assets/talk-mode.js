@@ -10663,6 +10663,108 @@
     try { syncDailyWeather(); syncDailyBubble(); } catch (e5) {}
   }
 
+  /* ══ v815p — ① 채널 전용 로딩 오버레이(#rkChanLoad) · ③ talk.html URL 자동 진입 ══════
+     ① v815o 공용 .rk-radar 를 채널 성격에 따라 분리: 노래방 = 음파 바 EQ 7막대 · 공식채널·숏폼 = 유리 쉬머 + ▶ 재생 펄스
+        (도로 CCTV·4+1 = 레이더 스캔 유지 · 공지 TV #reelLoad = ON AIR 전파 파동 — rk-v815p.css)
+        실제 플레이어(#rkyo·#rks)가 붙는 즉시 숨긴다. */
+  var rkChanLoadState = { kind: '', text: '', shown: false, at: 0 };
+  function rkChanLoaderShow(kind, text) {
+    var el = document.getElementById('rkChanLoad'); if (!el) return false;
+    var k = (kind === 'yt') ? 'yt' : 'karaoke';
+    el.setAttribute('data-kind', k);
+    el.hidden = false;
+    var tx = document.getElementById('rkChanLoadTx');
+    if (tx) tx.textContent = text || (k === 'karaoke' ? '레키 노래방 무대 준비 중…' : '공식채널 · 숏폼 불러오는 중…');
+    try { rkChanLoadState = { kind: k, text: (tx ? tx.textContent : ''), shown: true, at: Date.now() }; window.__talkChanLoad = rkChanLoadState; } catch (e0) {}
+    return true;
+  }
+  function rkChanLoaderHide(why) {
+    var el = document.getElementById('rkChanLoad'); if (!el) return false;
+    if (!el.hidden) el.hidden = true;
+    try { rkChanLoadState = { kind: rkChanLoadState.kind, text: rkChanLoadState.text, shown: false, at: Date.now(), why: why || 'done' }; window.__talkChanLoad = rkChanLoadState; } catch (e1) {}
+    return true;
+  }
+  /* 노래방 모드(#rkyo.rkk-on)에서 유튜브 모니터 로딩(#rkyo-load)에도 음파 바 EQ 7막대를 붙여 둔다 */
+  function rk815pHookRkyoLoad() {
+    try {
+      var l = document.getElementById('rkyo-load');
+      if (!l) return false;
+      if (l.__rk815pEq) return true;
+      l.__rk815pEq = 1;
+      var eq = document.createElement('span');
+      eq.className = 'rk-eq rk-eq-sm';
+      eq.setAttribute('aria-hidden', 'true');
+      eq.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><i></i>';
+      l.insertBefore(eq, l.firstChild);
+      return true;
+    } catch (e0) { return false; }
+  }
+  /* ③ talk.html URL 자동 진입 — ?dispatch=코드 · ?driver=코드 · ?control=1
+     onelink-v614 번들을 자동 로드한 야 해당 화면을 즉시 연다 · extPush(rkStack) 로 뒤로가기 1번 = 닫고 홈 복귀 */
+  function rk815pParseUrlEntry() {
+    var out = { mode: '', code: '', control: false };
+    try {
+      var sp = new URLSearchParams(location.search || '');
+      var d = String(sp.get('dispatch') || '').trim();
+      var r = String(sp.get('driver') || '').trim();
+      var c = String(sp.get('control') || '').trim();
+      if (/^\d{4,6}$/.test(d)) { out.mode = 'cust'; out.code = d; }
+      else if (/^\d{4,6}$/.test(r)) { out.mode = 'drv'; out.code = r; }
+      else if (c === '1') { out.mode = 'nc'; out.control = true; }
+    } catch (e0) {}
+    return out;
+  }
+  function rk815pOpenUrlEntry(ent) {
+    var st = { mode: ent.mode, code: ent.code, state: 'pending', at: Date.now() };
+    try { window.__talkUrlEntry = st; } catch (e0) {}
+    if (!ent.mode) return st;
+    var run = function () {
+      if (ent.mode === 'nc' && !isOwnerAdmin()) {
+        try { openGlassPanel(4); } catch (eL) {}
+        st.state = 'locked'; st.locked = true; st.at = Date.now(); try { window.__talkUrlEntry = st; } catch (eL2) {}
+        return;
+      }
+      st.state = 'loading'; st.at = Date.now(); try { window.__talkUrlEntry = st; } catch (e1) {}
+      talkBundleLoadPromise('onelink').then(function () {
+        try {
+          if (ent.mode === 'nc') {
+            if (typeof window.rkNcOpen !== 'function') { st.state = 'fail'; try { window.__talkUrlEntry = st; } catch (eFa) {} return; }
+            var mic0 = document.getElementById('rk-all-mic');
+            if (mic0) { mic0.style.display = 'none'; mic0.setAttribute('aria-hidden', 'true'); }
+            window.rkNcOpen();
+            extPush('rk-nc', function () { try { if (typeof window.rkNcClose === 'function') window.rkNcClose(); } catch (eC) {} });
+            try { window.__talkBundleOpened = { key: 'onelink', sub: 'nc', via: 'url-auto' }; } catch (e2b) {}
+          } else if (ent.mode === 'drv') {
+            if (typeof window.rkOlOpen !== 'function') { st.state = 'fail'; try { window.__talkUrlEntry = st; } catch (eFb) {} return; }
+            window.rkOlOpen('drv', ent.code);
+            /* olDriver 는 아직 데이터가 없으면 코드 입력 칸만 그린다 — 코드를 채워 바로 연결(rkOlCodeGoDrv → olRefresh) */
+            var inp = document.getElementById('ol-code-in');
+            if (inp) inp.value = ent.code;
+            if (typeof window.rkOlCodeGoDrv === 'function') window.rkOlCodeGoDrv();
+            extPush('rk-ol', function () { try { if (typeof window.rkOlClose === 'function') window.rkOlClose(); } catch (eC2) {} });
+            try { window.__talkBundleOpened = { key: 'onelink', sub: 'drv', via: 'url-auto', code: ent.code }; } catch (e2c) {}
+          } else {
+            if (typeof window.rkOlOpen !== 'function') { st.state = 'fail'; try { window.__talkUrlEntry = st; } catch (eFc) {} return; }
+            window.rkOlOpen('cust', ent.code);
+            extPush('rk-ol', function () { try { if (typeof window.rkOlClose === 'function') window.rkOlClose(); } catch (eC3) {} });
+            try { window.__talkBundleOpened = { key: 'onelink', sub: 'cust', via: 'url-auto', code: ent.code }; } catch (e2d) {}
+          }
+          st.state = 'opened'; st.at = Date.now(); st.depth = rkStackDepth();
+          try { window.__talkUrlEntry = st; } catch (e3) {}
+        } catch (e4) { st.state = 'err'; st.err = String(e4); try { window.__talkUrlEntry = st; } catch (e5) {} }
+      });
+    };
+    setTimeout(run, 220);
+    return st;
+  }
+  function init815p() {
+    var ent = rk815pParseUrlEntry();
+    if (ent.mode) rk815pOpenUrlEntry(ent);
+    /* #rkyo(유튜브·노래방 모니터)는 나중에 생기므로 주기적으로 #rkyo-load EQ 부착 */
+    setInterval(function () { if (document.getElementById('rkyo-load')) rk815pHookRkyoLoad(); }, 800);
+    try { window.__talk815p = { url: ent, chanLoad: function () { return rkChanLoadState; } }; } catch (e6) {}
+  }
+
   function init() {
     syncViewportH();
     try { rkDotAutoContrastInit(); } catch (eDotI) {}   /* v815k ② — 배경색별 라이브 점 자동 대비 */
@@ -10719,6 +10821,7 @@
     try { pfLoad(); regLoad(); } catch (ePfI) {}
     try { syncVolBar(); } catch (eSvI) {}
     try { init815o(); } catch (e815oI) {}   /* v815o — 공지 TV 송출 · 비례 확장 · 레키 반응/날씨 · 영상 비율 */
+    try { init815p(); } catch (e815pI) {}   /* v815p — 채널별 4종 로딩 · talk.html URL 자동 진입(?dispatch= ?driver= ?control=1) */
     try { filmApply(); requestAnimationFrame(filmApply); } catch (eFmI) {}
   }
 
@@ -19194,19 +19297,19 @@
     karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
       js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
-    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815o'], js: ['assets/rk-life-v731.js?v=815o'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815o'], js: ['assets/rk-docscan-v655.js?v=815o'] },
+    life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815p'], js: ['assets/rk-life-v731.js?v=815p'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815p'], js: ['assets/rk-docscan-v655.js?v=815p'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815o', 'assets/rk-cctv-v812.css?v=815o', 'assets/rk-cctv-v813.css?v=815o', 'assets/rk-cctv-v815f.css?v=815o', 'assets/rk-cctv-v815h.css?v=815o', 'assets/rk-cctv-v815n.css?v=815o'],
-      js: ['assets/boot/m73327.js?v=815o', 'assets/boot/m85025.js?v=815o', 'assets/boot/m85914.js?v=815o', 'assets/boot/m85303.js?v=815o',
-        'assets/rk-cctv-v783.js?v=815o', 'assets/rk-cctv-more-v789.js?v=815o', 'assets/rk-cctv-fix-v787.js?v=815o', 'assets/rk-room-v773.js?v=815o',
-        'assets/rk-cctv-v812.js?v=815o', 'assets/rk-cctv-v813.js?v=815o', 'assets/rk-cctv-v815f.js?v=815o', 'assets/rk-cctv-v815h.js?v=815o'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815o', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815p', 'assets/rk-cctv-v812.css?v=815p', 'assets/rk-cctv-v813.css?v=815p', 'assets/rk-cctv-v815f.css?v=815p', 'assets/rk-cctv-v815h.css?v=815p', 'assets/rk-cctv-v815n.css?v=815p'],
+      js: ['assets/boot/m73327.js?v=815p', 'assets/boot/m85025.js?v=815p', 'assets/boot/m85914.js?v=815p', 'assets/boot/m85303.js?v=815p',
+        'assets/rk-cctv-v783.js?v=815p', 'assets/rk-cctv-more-v789.js?v=815p', 'assets/rk-cctv-fix-v787.js?v=815p', 'assets/rk-room-v773.js?v=815p',
+        'assets/rk-cctv-v812.js?v=815p', 'assets/rk-cctv-v813.js?v=815p', 'assets/rk-cctv-v815f.js?v=815p', 'assets/rk-cctv-v815h.js?v=815p'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=815p', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -19452,9 +19555,15 @@
   function openTalkBundle(key, sub) {
     /* v809 — 노래방도 포함해 모든 정품 묶음은 누를 때만 지연 로딩(첫 화면 0ms 유지) */
     if (!TALK_BUNDLES[key]) return false;
+    /* v815p ① — 채널 전용 로더: 노래방 = 음파 바 EQ · 공식채널·숏폼(tv/shorts) = 유리 쉬머 + ▶ (플레이어가 붙는 즉시 숨김) */
+    var chanK = (key === 'karaoke') ? 'karaoke' : ((key === 'tv' && (!sub || sub === 'shorts')) ? 'yt' : '');
+    if (chanK) { try { rkChanLoaderShow(chanK, chanK === 'karaoke' ? '레키 노래방 무대 준비 중…' : '공식채널 · 숏폼 불러오는 중…'); } catch (eCL0) {} }
     var p = talkBundleLoadPromise(key);
     try { window.__talkBundleLast = { key: key, sub: sub || '' }; } catch (e0) {}
-    p.then(function () { try { talkBundleOpenNow(key, sub || ''); } catch (e1) { try { console.log('[talk] bundle open err ' + e1.message); } catch (e2) {} } });
+    p.then(function () {
+      try { talkBundleOpenNow(key, sub || ''); } catch (e1) { try { console.log('[talk] bundle open err ' + e1.message); } catch (e2) {} }
+      if (chanK) { setTimeout(function () { try { rkChanLoaderHide('opened'); } catch (eCL1) {} }, 30); }
+    });
     return true;
   }
   /* ══ v807b — 내장 경로 지도 직통 매칭: 노선지도 · 위치노선 · 위치 노선 · 경로 · 길안내 · 길 안내 · 길찾기 ══ */
@@ -22778,7 +22887,11 @@
     openTvCastPanel: openTvCastPanel, closeTvCastPanel: closeTvCastPanel, tvCastDo: tvCastDo, tvCastClear: tvCastClear, tvCastLoad: tvCastLoad, tvCastItems: tvCastItems,
     tvCastState: function () { return window.__talkTvCast || null; },
     rk815oScale: rk815oScale, rk815oRatioCat: rk815oRatioCat, rk815oMarkVideoRatio: rk815oMarkVideoRatio,
-    rk815oScaleState: function () { return window.__talkScale || null; }
+    rk815oScaleState: function () { return window.__talkScale || null; },
+    /* v815p — 채널별 4종 로딩 · talk.html URL 자동 진입(?dispatch= ?driver= ?control=1) */
+    rkChanLoaderShow: rkChanLoaderShow, rkChanLoaderHide: rkChanLoaderHide,
+    rkChanLoadState: function () { return rkChanLoadState; }, rkUrlEntryState: function () { return window.__talkUrlEntry || null; },
+    rk815pParseUrlEntry: rk815pParseUrlEntry
   };
 
   init();
