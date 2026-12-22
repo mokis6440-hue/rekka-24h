@@ -991,13 +991,13 @@ def make_shots(br, out):
             except Exception:
                 pass
         items02 = [(RAW + '/s02_ar_rightcap.png', '만능 카메라 분석 완료 · 우측 세로 자막'),
-                   (RAW + '/ui_bigfont_412.png', '말로 «큰글씨 모드로 바꿔줘» → 큰글씨 전환 · 상단 ↻ 새로고침 캡슐'),
+                   (RAW + '/ui_bigfont_412.png', '말로 «큰글씨 모드로 바꿔줘» → 큰글씨 전환 · 상단 새로고침 캡슐'),
                    (RAW + '/ui_dark_412.png', '말로 «다크 모드로 바꿔줘» → 실제 다크 전환')]
         items02 = [(p, c) for p, c in items02 if os.path.exists(p)]
         if items02:
             W2 = len(items02) * pw + (len(items02) + 1) * 10; H2 = 92 + ph + 54 + 30
             c2 = Image.new('RGB', (W2, H2), (241, 245, 249)); d2 = ImageDraw.Draw(c2)
-            t2 = 'v816l ② 만능 카메라 우측 자막 · 상단 ↻ 새로고침 캡슐 · 말로 «큰글씨/다크 모드» 즉시 전환 · LIVE'
+            t2 = 'v816l ② 만능 카메라 우측 자막 · 상단 새로고침 캡슐 · 말로 «큰글씨/다크 모드» 즉시 전환 · LIVE'
             d2.text((14, 12), t2, font=fit_text_font(d2, t2, W2 - 28, 21), fill=(11, 37, 64))
             t2b = '실서버 https://rekka24h.kr/rekka-24h/talk.html?v=816l · 412×900 · 자동 열기·우측 자막·리더 기능 · API 응답은 모의 치환'
             d2.text((14, 46), t2b, font=fit_text_font(d2, t2b, W2 - 28, 13, 9), fill=(51, 65, 85))
