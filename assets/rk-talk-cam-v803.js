@@ -238,7 +238,7 @@
 
   /* ── 플래시(torch) ────────────────────────────────────────────────────── */
   /* v805 — ⚡ 자동(기본) → ⚡ ON → ⚡ OFF 3단계 플래시 */
-  function flashModeLabel(m) { return m === 'on' ? '⚡ ON' : (m === 'off' ? '⚡ OFF' : '⚡ 자동'); }
+  function flashModeLabel(m) { return m === 'on' ? 'ON' : (m === 'off' ? 'OFF' : '자동'); }   /* v816q — 버튼 안 번개 SVG 와 ⚡ 이모지 중복 제거(번개 1개) */
   function syncFlashBtn() {
     if (!flashBtn) return;
     var mode = S.flashMode || 'auto';
@@ -246,7 +246,7 @@
     try { ctCam.setAttribute('data-flash', mode); } catch (eF0) {}
     flashBtn.setAttribute('aria-pressed', S.torchOn ? 'true' : 'false');
     if (flashTx) flashTx.textContent = flashModeLabel(mode);
-    flashBtn.setAttribute('aria-label', '플래시 ' + flashModeLabel(mode).replace('⚡ ', '')
+    flashBtn.setAttribute('aria-label', '플래시 ' + flashModeLabel(mode).replace('⚡ ', '')   
       + (S.torch === false ? ' — 이 기기는 손전등 제어를 지원하지 않아요' : ' — 누르면 자동 → ON → OFF'));
     try { window.__talkFlashMode = mode; window.__talkTorchOn = !!S.torchOn; } catch (eF1) {}
   }

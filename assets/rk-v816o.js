@@ -150,7 +150,7 @@
     } else if (s === 'cam') {
       var row = document.querySelector('#ctCam .ct-top-row');
       var top = q('ctCamTop');
-      if (top) markHd(top);
+      if (top) { markHd(top); top.classList.add('rk-o-hd'); }   /* v816q — .rk-o-hd 누락 보정(40px 상단 바 적용) */
       if (row) { row.insertBefore(crumb, q('ctCamBack') || null); row.insertBefore(extra, q('ctCamBack') || null); }
     } else if (s === 'cctvfull') {
       var hd = q('cctv-hd782');

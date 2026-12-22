@@ -11712,7 +11712,7 @@
     var lbl = k.label, ico = k.ico;
     if (kind === 'hwcctv' || kind === 'rdcctv') {
       var csubS = Number(tile.getAttribute('data-csub') || 0);
-      lbl = (kind === 'hwcctv' ? '고속도로 CCTV ' : '국도 CCTV ') + (csubS + 1);
+      lbl = (kind === 'hwcctv' ? '고속 CCTV ' : '국도 CCTV ') + (csubS + 1);   /* v816q — 412 큰글씨에서도 1줄 잘림 0 */
     }
     if (kind === 'youtube' || kind === 'news') {
       var vid = tile.getAttribute('data-vid') || tile._mmId || '';
@@ -11986,7 +11986,7 @@
       + '<div class="tr-mm-kar-line"><span>♪</span><i>유튜브에서 노래를 찾아 반주·가사·녹음까지</i></div></div>';
     else if (kind === 'life') body = mmLifeTileHtml(i);   /* v815f — 모니터 배경 위 AR 투명 유리 글씨(보험사 번호·휴게소) */
     else if (kind === 'night') body = mmNightHtml(i);   /* v816h ① — 전국 야간 관제 · 출동 현황 */
-    var kLabel = (kind === 'hwcctv') ? ('고속도로 CCTV ' + (csub + 1)) : (kind === 'rdcctv' ? ('국도 CCTV ' + (csub + 1)) : k.label);
+    var kLabel = (kind === 'hwcctv') ? ('고속 CCTV ' + (csub + 1)) : (kind === 'rdcctv' ? ('국도 CCTV ' + (csub + 1)) : k.label);   /* v816q — 1줄 잘림 0 */
     return '<div class="tr-mm-tile' + (i === mm.audio ? ' is-audio' : '') + '" data-kind="' + kind + '" data-i="' + i + '"' + ((kind === 'hwcctv' || kind === 'rdcctv') ? (' data-csub="' + csub + '" data-ccls="' + (kind === 'hwcctv' ? 'hw' : 'rd') + '"') : '') + '>'
       + '<div class="tr-mm-cap"><span class="tr-mm-ico" aria-hidden="true">' + k.ico + '</span><b>' + esc(kLabel) + '</b>'
       + '<button type="button" class="tr-mm-snd" data-mm-snd="' + i + '" aria-pressed="' + (i === mm.audio ? 'true' : 'false') + '" aria-label="' + esc(k.label) + ' 소리 켜기·끄기">' + (i === mm.audio ? '🔊' : '🔇') + '</button>'
@@ -14008,6 +14008,18 @@
   var RK_TV_DEFAULT = {
     version: 'v815h', updated: '2026-12-21', urgent: [], weather: [],
     updates: [
+      /* v816q — 37차 미리보기: 업데이트 탭 최신화(v816p·v816o·v816m·n) */
+      { id: 'u-v816p', ver: 'v816p', date: '2026-12-23', title: '외국인 대화 11/11 신설 · QR 2폰 실시간 연동 · «전화걸려구» 되묻기',
+        items: ['«외국인 대화» 11/11 신설 — 1폰 마주보기 180° · QR 2폰 연동 · 8개국어 · 현장 1탭 문구',
+                '«전화걸려구» 되묻기 · [연락처 가져오기(.vcf)] 1탭 · 멀티 반투명 말풍선',
+                'QR·링크 2폰 연동 — 서로 다른 폰에서 실시간 서버 폴링으로 양방향 통역'] },
+      { id: 'u-v816o', ver: 'v816o', date: '2026-12-22', title: '전 화면 40px 슬림 상단 바 · 메뉴 화면 하단 입력창 제거 · 홈 EL-LED 이퀄라이저',
+        items: ['전 화면 40px 슬림 상단 바 · 메뉴 화면 하단 입력창 제거(본문 72~96%)',
+                '홈 전용 EL-LED 이퀄라이저 · [🟢 투명]/내 위치 전송 GPS 녹색불 · 파스텔 ①②③',
+                '노래방 에코 5% · 내 말풍선 흰 글씨(7.2:1) · LIFO 강화'] },
+      { id: 'u-v816mn', ver: 'v816m·n', date: '2026-12-22', title: '첫 방문 3.0초/재방문 1.5초 오프닝 인트로 · 사용설명서 공개 21개 + 🔒 관리자 잠금',
+        items: ['첫 방문 3.0초 · 재방문 1.5초 오프닝 인트로 — 어디든 톡 하면 즉시 건너뛰기',
+                '사용설명서 공개 21개 + 🔒 관리자 잠금 · 홈페이지 상세 가이드 24쪽'] },
       { id: 'u-v815h', ver: 'v815h', date: '2026-12-21', title: '공지사항 TV · 4+1 CCTV 지도 확대 · 구난동의서 서명칸 강조',
         items: ['홈 3/20 카드가 «공지사항 TV»가 됐어요 — 위 긴급공지 박스 + 아래 4탭(긴급공지 · 업데이트 · 기상·특보 · 이용안내)',
                 '4+1 CCTV 하단 지도를 더 크게 · 경로 줄과 [경로 검색]을 1줄로 합치고 [전국 관제 실행] 바로가기를 넣었어요',

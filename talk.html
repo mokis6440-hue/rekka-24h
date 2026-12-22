@@ -92,6 +92,8 @@
 <link rel="stylesheet" href="assets/rk-v816o.css?v=816o">
 <!-- v816p — 36차 미리보기(로컬 전용·배포 보류): ① 홈 11/11 «외국인 대화»(3D 지구본+말풍선 WebP · 1폰 마주보기 180° 분할 + QR/링크 2폰 연동 · 8개국어 · 현장 1탭 문구 5종 · /api/tr 번역+내장 사전 폴백) ② #722 «전화걸려구» 오인식 수정 + 연락처 못 찾음 말풍선 안 [연락처 가져오기(.vcf)] 1탭 ③ 멀티 지도 «누르면 바로 출동합니다» 맑은 반투명 유리 → rk-v816p.css · rk-v816p.js -->
 <link rel="stylesheet" href="assets/rk-v816p.css?v=816p">
+<!-- v816q — 37차 미리보기(로컬 전용·배포 보류): ① 공지사항 TV — 어제(v816n) 구성 유지 + 닫기를 긴급공지 줄에 · 맑은 반투명 유리(공지·업데이트 카드·탭) + 네이비 헤일로 글씨 · 빈 카드 축소 · 업데이트 최신화(v816p·o·m·n) · 우측 음량 화면 안으로 ② 멀티 모니터 — 미수신 안내 세로 정렬·제목 잘림 0 ③ 만능 카메라 — 40px 상단 바·크럼/날짜바/HUD/도구 겹침 0·⚡ 1개·맑은 유리 ④ 외국인 대화 2폰 실시간 서버 폴링 + 연결 뱃지 → rk-v816q.css · rk-v816q.js -->
+<link rel="stylesheet" href="assets/rk-v816q.css?v=816q">
 </head>
 <body>
 <!-- v816n — 오프닝 인트로(첫 방문 3.0초 / 재방문 1.5초 · 어디든 톡·[건너뛰기 ›] 즉시 페이드아웃). 기존 .rk-intro 없음(v815d 제거) → 중복 2중 인트로 0. 뒤의 talk.html 홈은 그대로 백그라운드 로딩 -->
@@ -1242,7 +1244,7 @@
         </div>
         <button type="button" class="ct-gbtn ct-flash" id="ctCamFlash" aria-pressed="false" aria-label="플래시(손전등) 켜기·끄기">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.4 2.6 5.2 13.5h5.6l-1 7.9 8.2-11h-5.6l1-7.8z" fill="currentColor" fill-opacity=".2"/></svg>
-          <span id="ctCamFlashTx">⚡ 자동</span>
+          <span id="ctCamFlashTx">자동</span>
         </button>
       </div>
     </div>
@@ -1354,8 +1356,10 @@
 <!-- v816n — 34차 미리보기 보조(오프닝 인트로: 첫 방문 3.0초·재방문 1.5초 타이머 · 진행 게이지 · 어디든 톡/건너뛰기 즉시 페이드아웃 · 인트로 동안 홈 백그라운드 로딩) -->
 <script src="assets/rk-v816n.js?v=816n"></script>
 <!-- v816o — 35차 미리보기 보조(공통 상단 바 크럼 · 메뉴 화면 전체화면 · 홈 EL-LED 이퀄 · LIFO 시트/음성방 · 멀티 미수신 안내 · GPS 불) -->
-<script src="assets/rk-v816o.js?v=816p"></script>
+<script src="assets/rk-v816o.js?v=816q"></script>
 <!-- v816p — 36차 미리보기 보조(외국인 대화 양방향 통역 · QR 2폰 연동 · QR 인코더 · 연락처 가져오기 말풍선 보강) -->
 <script src="assets/rk-v816p.js?v=816p"></script>
+<!-- v816q — 37차 미리보기 보조(공지 TV 닫기 합치기 · 멀티 미수신 세로 정렬 · 외국인 대화 2폰 서버 폴링/연결 뱃지) -->
+<script src="assets/rk-v816q.js?v=816q"></script>
 </body>
 </html>

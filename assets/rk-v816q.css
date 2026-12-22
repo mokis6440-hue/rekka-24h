@@ -1,0 +1,534 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v816q.css — 37차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시 금지)
+     ① 공지사항 TV (reel) — 37차(v816q) 레이아웃 유지 + 색상만 어제(v816n) 그대로 복원
+        · 닫기 버튼을 «긴급공지» 줄 오른쪽에 나란히(위 40px 빈 줄 제거 → 영상이 위로)
+        · 바닥 = 어제(v816n) 깊은 밤하늘 남색 #04101c (라이트·다크 동일)
+        · 어두운 유리 — 긴급공지 rgba(15,23,42,.42) · 4탭 rgba(8,20,36,.36) · 패널 rgba(8,20,36,.56)
+          · 업데이트 카드 rgba(255,255,255,.06) · 빈 카드 rgba(255,255,255,.045)
+          + 얇은 하늘빛/흰 테두리 rgba(148,197,255,.26) / rgba(255,255,255,.22) + blur(10px) saturate(1.2)
+        · 글씨 = 선명한 흰 글씨 #f1f5f9 · 보조 #b8cde2 · 헤일로 0
+        · 활성 탭 = 어제(v816n) 하늘빛 그라디언트(rgba(56,189,248,.96)→rgba(2,132,199,.94)) + 진한 남색 글씨 #04182b
+        · 다크 모드(@media / html.rk816l-dark)도 같은 깊은 남색 팔레트 (라이트·다크 동일)
+        · «긴급공지 없음» 빈 카드는 높이를 내용만큼 줄여 영상(레키 얼굴·1599-4984)을 덮지 않음
+        · 우측 음량 막대(#musicBar)를 화면 안쪽(right:10px)으로 · 어두운 유리 · 영상 오른쪽 위
+     ② 멀티 모니터 — 제목 잘림 0(고속 CCTV 1·2) · 아이콘 28px · 미수신 안내 세로 정렬 겹침 0
+     ③ 만능 카메라 — 40px 상단 바(크럼 «만능 카메라» 잘림 0) · 날짜·주소 바·⚡ 자동·도구·
+        하단 바(초기화·저장·분석) 맑은 반투명 유리 + 대비 4.5:1 이상 · SYS.VISION 겹침 0 ·
+        HUD 아래쪽을 도구 줄 위로 올려 겹침 0 · ⚡ 번개 1개 · [저장·분석] 비활성 글씨 #1e293b
+     ④ 외국인 대화 연결 뱃지 (#rktConn) — 🟢 실시간 연결됨 / 🟡 재연결 중 / ⚪ 오프라인(사전 모드)
+     ⑤ 전 화면 412×900 큰글씨 라이트 회귀 보정 (겹침·잘림·삐져나옴 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 공지사항 TV (reel) ══════════════════════════════════════════════════ */
+
+/* ── 테마 변수 — 어제(v816n) 깊은 밤하늘 남색 + 어두운 유리 + 흰 글씨 (라이트·다크 동일) ── */
+html[data-rko="reel"] .tr-root[data-view="reel"],
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"]{
+  --tv-sky:#04101c;                         /* v816n 실제 바닥 rgb(4,16,28) */
+  --tv-ink:#f1f5f9; --tv-ink2:#b8cde2;      /* 선명한 흰 글씨 · 보조 하늘빛 회색 */
+  --tv-g-notice:rgba(15,23,42,.42);         /* 긴급공지 줄 어두운 유리 */
+  --tv-g-notice-empty:linear-gradient(180deg,rgba(30,58,86,.46),rgba(15,35,56,.46));
+  --tv-g-tabs:rgba(8,20,36,.36);            /* 4탭 바 */
+  --tv-g-tab:rgba(255,255,255,.08);         /* 비활성 탭 */
+  --tv-g-panel:rgba(8,20,36,.56);           /* 공지 패널 */
+  --tv-g-item:rgba(255,255,255,.06);        /* 업데이트 카드 */
+  --tv-g-empty:rgba(255,255,255,.045);      /* 빈 카드 */
+  --tv-g-mb:rgba(8,24,42,.62);              /* 우측 음량 막대 */
+  --tv-line:rgba(148,197,255,.26);          /* 긴급공지·닫기 얇은 하늘빛 테두리 */
+  --tv-line-2:rgba(255,255,255,.22);        /* 탭 바·패널 테두리 */
+  --tv-line-tab:rgba(255,255,255,.16);      /* 비활성 탭 테두리 */
+  --tv-line-item:rgba(148,197,233,.22);
+  --tv-line-empty:rgba(148,197,233,.32);
+  --tv-blur:blur(10px) saturate(1.2);
+  --tv-blur-tabs:blur(9px) saturate(1.2);
+  --tv-halo:none;
+  --tv-sh:0 6px 18px rgba(0,0,0,.34);
+  --tv-sh-notice:0 2px 8px rgba(2,8,20,.28);
+  --tv-sh-tabs:0 4px 16px rgba(0,0,0,.26);
+  --tv-inset:inset 0 1px 0 rgba(255,255,255,.08);
+  --tv-gauge-track:rgba(255,255,255,.22);
+  --tv-knob-sh:0 0 5px rgba(56,189,248,.95);
+  --tv-tab-on:linear-gradient(180deg,rgba(56,189,248,.96),rgba(2,132,199,.94));
+  --tv-tab-on-line:rgba(125,211,252,.95);
+  --tv-tab-on-ink:#04182b;
+}
+
+/* 배경 바닥 — 어제(v816n) 깊은 밤하늘 남색 #04101c (영상 wrap 은 원본 그대로) */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel{
+  background:var(--tv-sky) !important;
+}
+
+/* rk-v816q.js 가 #tvNotice + #reelClose 를 한 줄(.rkq-tv-row)로 합친다 → 기존 헤드 줄은 숨김 */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{
+  display:none !important;
+}
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row{
+  position:relative !important; flex:0 0 auto !important; align-self:stretch !important;
+  display:flex !important; align-items:center !important; gap:6px !important;
+  height:44px !important; min-height:44px !important; max-height:44px !important;
+  margin:2px 8px 4px !important; padding:0 !important; z-index:16 !important;
+  box-sizing:border-box !important;
+}
+
+/* 긴급공지 줄 — 어두운 유리 + 흰 글씨 */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  flex:1 1 auto !important; min-width:0 !important; width:auto !important; align-self:auto !important;
+  height:44px !important; min-height:44px !important; max-height:44px !important;
+  margin:0 !important; padding:0 10px 0 7px !important; border-radius:14px !important;
+  background:var(--tv-g-notice) !important;
+  border:1px solid var(--tv-line) !important;
+  box-shadow:var(--tv-sh-notice), var(--tv-inset) !important;
+  -webkit-backdrop-filter:var(--tv-blur) !important; backdrop-filter:var(--tv-blur) !important;
+  color:var(--tv-ink) !important;
+}
+/* «긴급공지 없음» — v816n 어두운 유리 그라디언트 */
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.is-empty,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.is-empty{
+  background:var(--tv-g-notice-empty) !important;
+  border-color:var(--tv-line) !important;
+}
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice .tv-notice-txt,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice .tv-notice-txt{
+  color:var(--tv-ink) !important; font-size:13.5px !important; font-weight:900 !important;
+  text-shadow:var(--tv-halo) !important;
+}
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.is-empty .tv-notice-txt{ color:var(--tv-ink) !important; }
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice .tv-notice-badge,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice .tv-notice-badge{
+  height:28px !important; font-size:12px !important; background:rgba(148,197,233,.18) !important; color:#cfe6f7 !important;
+  text-shadow:none !important; box-shadow:none !important;
+}
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.has-urgent .tv-notice-badge,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.has-urgent .tv-notice-badge{
+  background:#ef4444 !important; color:#ffffff !important;
+}
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.has-urgent,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice.has-urgent{
+  background:linear-gradient(180deg,rgba(153,27,27,.72),rgba(127,29,29,.56)) !important;
+  border-color:rgba(248,113,113,.9) !important;
+}
+html[data-rko="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice .tv-notice-go,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > .tv-notice .tv-notice-go{
+  color:var(--tv-ink2) !important; font-size:15px !important; opacity:1 !important; text-shadow:none !important;
+}
+
+/* 닫기 버튼 — 긴급공지 줄 오른쪽에 나란히 (44px 터치) */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > #reelClose,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .rkq-tv-row > #reelClose{
+  flex:0 0 auto !important; height:44px !important; min-height:44px !important; max-height:44px !important;
+  padding:0 14px !important; border-radius:14px !important; margin:0 !important;
+  border:1px solid var(--tv-line) !important;
+  background:var(--tv-g-notice) !important; color:var(--tv-ink) !important;
+  font-size:13px !important; font-weight:900 !important; letter-spacing:-.2px !important;
+  text-shadow:var(--tv-halo) !important;
+  box-shadow:var(--tv-sh-notice), var(--tv-inset) !important;
+  -webkit-backdrop-filter:var(--tv-blur) !important; backdrop-filter:var(--tv-blur) !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+}
+
+/* 영상 감싸개 — v816n 그대로(16:9 · 56.25vw/42vh) */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-wrap,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-wrap{
+  position:relative !important; flex:0 0 auto !important; align-self:stretch !important;
+  width:100% !important; height:min(56.25vw,42vh) !important; margin:0 !important; padding:0 !important; overflow:hidden !important;
+}
+/* v816n 구성 그대로: 긴급공지 줄 → 영상 → 4탭 → 공지 패널(남은 높이를 꽉 채움 · 덮지 않음) */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  flex:0 0 auto !important; align-self:stretch !important; z-index:14 !important;
+  height:44px !important; min-height:44px !important; max-height:44px !important;
+  margin:5px 8px 0 !important; padding:4px !important; gap:4px !important; border-radius:14px !important;
+  background:var(--tv-g-tabs) !important;
+  border:1px solid var(--tv-line-2) !important;
+  box-shadow:var(--tv-sh-tabs) !important;
+  -webkit-backdrop-filter:var(--tv-blur-tabs) !important; backdrop-filter:var(--tv-blur-tabs) !important;
+}
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab{
+  background:var(--tv-g-tab) !important; border:1.5px solid var(--tv-line-tab) !important;
+  color:#f1f8ff !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.5) !important;
+}
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab.on,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs .tv-tab.on{
+  background:var(--tv-tab-on) !important; border-color:var(--tv-tab-on-line) !important; color:var(--tv-tab-on-ink) !important;
+  text-shadow:none !important; box-shadow:0 2px 8px rgba(2,132,199,.4) !important;
+}
+
+/* 가운데 공지 패널 · 업데이트 카드 — 어두운 유리 + 흰 글씨 */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel,
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  flex:1 1 auto !important; align-self:stretch !important; z-index:13 !important;
+  height:auto !important; min-height:54px !important; max-height:none !important;
+  margin:5px 8px 6px !important; padding:8px 10px !important; display:block !important;
+  border-radius:16px !important;
+  background:var(--tv-g-panel) !important;
+  border:1px solid var(--tv-line-2) !important;
+  box-shadow:var(--tv-sh) !important;
+  -webkit-backdrop-filter:var(--tv-blur) !important; backdrop-filter:var(--tv-blur) !important;
+  color:var(--tv-ink) !important;
+  overflow-y:auto !important; overflow-x:hidden !important;
+}
+html[data-rko="reel"] .tr-view-reel > .tv-panel.is-empty,
+html[data-rko="reel"] .tr-view-reel > .tv-panel:empty{ display:none !important; }
+/* «긴급공지 없음» · «기상·특보 없음» 빈 카드 — 내용 높이만큼만(영상 얼굴·번호판을 가리지 않음) */
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-empty,
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card{
+  min-height:0 !important; width:100% !important; box-sizing:border-box !important;
+  padding:14px 10px !important; gap:4px !important;
+  border:1px dashed var(--tv-line-empty) !important; border-radius:12px !important;
+  background:var(--tv-g-empty) !important;
+  align-items:center !important; text-align:center !important; justify-content:center !important;
+  margin:0 !important;
+}
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty b,
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card b{
+  color:var(--tv-ink) !important; font-size:16px !important; font-weight:900 !important;
+  text-shadow:var(--tv-halo) !important;
+}
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty span,
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card span{
+  color:var(--tv-ink2) !important; font-size:13px !important; font-weight:800 !important;
+  text-shadow:var(--tv-halo) !important;
+}
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card b{ font-size:17.5px !important; color:var(--tv-ink) !important; }
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card span{ font-size:14px !important; color:var(--tv-ink2) !important; }
+
+/* 업데이트·긴급공지·이용안내 카드 — 어두운 유리 위 유리 */
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item{
+  background:var(--tv-g-item) !important;
+  border:1px solid var(--tv-line-item) !important;
+  border-radius:12px !important;
+  padding:8px 10px !important; margin:0 0 6px !important;
+  box-shadow:none !important;
+}
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item:last-child{ margin-bottom:0 !important; }
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item b,
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item strong,
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item span,
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item em{
+  color:var(--tv-ink) !important;
+  text-shadow:var(--tv-halo) !important;
+}
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item b{ font-size:15.5px !important; font-weight:900 !important; }
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item b em{ font-size:12px !important; font-weight:800 !important; color:var(--tv-ink2) !important; }
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item strong{ font-size:15px !important; font-weight:900 !important; }
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item span{ font-size:13.5px !important; font-weight:800 !important; line-height:1.42 !important; }
+html[data-rko="reel"] .tr-view-reel > .tv-panel .tv-item.is-urgent b{ color:#fecaca !important; }
+
+/* 우측 음량 막대 — 화면 밖으로 삐져나오지 않게 화면 안쪽(right:10px) · 어두운 유리 · 영상 오른쪽 위 */
+.tr-root[data-view="reel"] .tr-musicbar#musicBar,
+html.rk-big .tr-root[data-view="reel"] .tr-musicbar#musicBar{
+  right:10px !important; top:96px !important; transform:none !important;
+  width:30px !important; padding:5px 0 6px !important; gap:2px !important;
+  border-radius:15px !important;
+  border:1px solid var(--tv-line-2) !important;
+  background:var(--tv-g-mb) !important;
+  -webkit-backdrop-filter:var(--tv-blur) !important; backdrop-filter:var(--tv-blur) !important;
+  box-shadow:var(--tv-sh-notice), var(--tv-inset) !important;
+  opacity:1 !important;
+}
+.tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-vol,
+html.rk-big .tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-vol{
+  width:22px !important; height:22px !important; font-size:13px !important; opacity:1 !important; color:var(--tv-ink) !important;
+}
+.tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gauge,
+html.rk-big .tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gauge{
+  width:22px !important; height:118px !important; opacity:1 !important; margin:0 auto !important;
+}
+.tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gauge::before,
+html.rk-big .tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gauge::before{
+  width:5px !important; margin-left:-2.5px !important; background:var(--tv-gauge-track) !important;
+}
+.tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gfill,
+html.rk-big .tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gfill{
+  width:5px !important; margin-left:-2.5px !important;
+  background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 60%,#0ea5e9 100%) !important;
+  box-shadow:0 0 5px rgba(56,189,248,.85) !important;
+}
+.tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gknob,
+html.rk-big .tr-root[data-view="reel"] .tr-musicbar#musicBar .tr-mb-gknob{
+  width:9px !important; height:9px !important; margin-left:-4.5px !important;
+  background:#ffffff !important; border:1.5px solid #38bdf8 !important;
+  box-shadow:var(--tv-knob-sh) !important;
+}
+
+/* ── 공지사항 TV 다크 모드 — 어제(v816n) 깊은 남색 팔레트 그대로 (시스템 다크 자동) ── */
+@media (prefers-color-scheme: dark){
+  html[data-rko="reel"] .tr-root[data-view="reel"],
+  html.rk-big[data-rko="reel"] .tr-root[data-view="reel"]{
+    --tv-sky:#04101c;
+    --tv-ink:#f1f5f9; --tv-ink2:#b8cde2;
+    --tv-g-notice:rgba(15,23,42,.42);
+    --tv-g-tabs:rgba(8,20,36,.36);
+    --tv-g-tab:rgba(255,255,255,.08);
+    --tv-g-panel:rgba(8,20,36,.56);
+    --tv-g-item:rgba(255,255,255,.06);
+    --tv-g-empty:rgba(255,255,255,.045);
+    --tv-g-mb:rgba(8,24,42,.62);
+    --tv-line:rgba(148,197,255,.26);
+    --tv-line-2:rgba(255,255,255,.22);
+    --tv-line-tab:rgba(255,255,255,.16);
+    --tv-line-item:rgba(148,197,233,.22);
+    --tv-line-empty:rgba(148,197,233,.32);
+    --tv-blur:blur(10px) saturate(1.2);
+    --tv-blur-tabs:blur(9px) saturate(1.2);
+    --tv-halo:none;
+    --tv-sh:0 6px 18px rgba(0,0,0,.34);
+    --tv-sh-notice:0 2px 8px rgba(2,8,20,.28);
+    --tv-sh-tabs:0 4px 16px rgba(0,0,0,.26);
+    --tv-inset:inset 0 1px 0 rgba(255,255,255,.08);
+    --tv-gauge-track:rgba(255,255,255,.22);
+    --tv-knob-sh:0 0 5px rgba(56,189,248,.95);
+    --tv-tab-on:linear-gradient(180deg,rgba(56,189,248,.96),rgba(2,132,199,.94));
+    --tv-tab-on-line:rgba(125,211,252,.95);
+    --tv-tab-on-ink:#04182b;
+  }
+}
+/* ── 공지사항 TV 다크 모드 — 말로 «다크 모드» 강제 전환 (html.rk816l-dark) ── */
+html.rk816l-dark[data-rko="reel"] .tr-root[data-view="reel"],
+html.rk816l-dark.rk-big[data-rko="reel"] .tr-root[data-view="reel"]{
+  --tv-sky:#04101c;
+  --tv-ink:#f1f5f9; --tv-ink2:#b8cde2;
+  --tv-g-notice:rgba(15,23,42,.42);
+  --tv-g-tabs:rgba(8,20,36,.36);
+  --tv-g-tab:rgba(255,255,255,.08);
+  --tv-g-panel:rgba(8,20,36,.56);
+  --tv-g-item:rgba(255,255,255,.06);
+  --tv-g-empty:rgba(255,255,255,.045);
+  --tv-g-mb:rgba(8,24,42,.62);
+  --tv-line:rgba(148,197,255,.26);
+  --tv-line-2:rgba(255,255,255,.22);
+  --tv-line-tab:rgba(255,255,255,.16);
+  --tv-line-item:rgba(148,197,233,.22);
+  --tv-line-empty:rgba(148,197,233,.32);
+  --tv-blur:blur(10px) saturate(1.2);
+  --tv-blur-tabs:blur(9px) saturate(1.2);
+  --tv-halo:none;
+  --tv-sh:0 6px 18px rgba(0,0,0,.34);
+  --tv-sh-notice:0 2px 8px rgba(2,8,20,.28);
+  --tv-sh-tabs:0 4px 16px rgba(0,0,0,.26);
+  --tv-inset:inset 0 1px 0 rgba(255,255,255,.08);
+  --tv-gauge-track:rgba(255,255,255,.22);
+  --tv-knob-sh:0 0 5px rgba(56,189,248,.95);
+  --tv-tab-on:linear-gradient(180deg,rgba(56,189,248,.96),rgba(2,132,199,.94));
+  --tv-tab-on-line:rgba(125,211,252,.95);
+  --tv-tab-on-ink:#04182b;
+}
+
+/* ══ ② 멀티 모니터 — 타일 제목 잘림 0 · 미수신 안내 겹침 0 ════════════════════ */
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile .tr-mm-cap{
+  height:34px !important; min-height:34px !important; padding:0 5px !important; gap:4px !important;
+}
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile .tr-mm-cap b{
+  flex:1 1 auto !important; min-width:0 !important;
+  font-size:12px !important; letter-spacing:-.4px !important;
+  white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+}
+html.rk-big .tr-root[data-view="multi"] #mmGrid .tr-mm-tile .tr-mm-cap b{ font-size:12.5px !important; }
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile .tr-mm-snd,
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile .tr-mm-full{
+  width:28px !important; height:28px !important; min-width:28px !important;
+  border-radius:9px !important; font-size:14px !important;
+}
+/* v816o 의 ::after 빨간 뱃지 · 절대배치 [다시 시도] 는 끄고 rk-v816q.js 의 세로 정렬 안내(.rkq-stale-ov)만 */
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rko-stale::after{ content:none !important; display:none !important; }
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile .rk-o-retry{ display:none !important; }
+.tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rko-stale .tr-mm-thumbwrap{ visibility:hidden !important; }
+.tr-mm-tile > .rkq-stale-ov,
+html.rk-big .tr-mm-tile > .rkq-stale-ov{
+  position:absolute !important; left:0 !important; right:0 !important; top:34px !important; bottom:0 !important; z-index:9 !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important;
+  gap:6px !important; padding:6px 8px !important; box-sizing:border-box !important; text-align:center !important;
+  background:rgba(9,22,40,.78) !important;
+  -webkit-backdrop-filter:blur(2px) !important; backdrop-filter:blur(2px) !important;
+}
+.rkq-stale-badge{
+  display:inline-block; max-width:100%; padding:3px 10px; border-radius:999px;
+  background:rgba(220,38,38,.96); color:#ffffff; font-size:11px; font-weight:900; line-height:1.4;
+  letter-spacing:-.2px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.rkq-stale-retry{
+  height:34px; min-height:34px; padding:0 14px; border-radius:999px; margin:0;
+  border:1.5px solid #ffffff; background:#146dc7; color:#ffffff;
+  font-family:inherit; font-size:12.5px; font-weight:900; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.35); cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.rkq-stale-retry:active{ transform:scale(.96); }
+html.rk-big .rkq-stale-badge{ font-size:12px; padding:3px 11px; }
+html.rk-big .rkq-stale-retry{ height:38px; min-height:38px; font-size:13.5px; padding:0 16px; }
+
+/* ══ ③ 만능 카메라 (cam) — 40px 상단 바 · 잘림·겹침 0 · 맑은 유리 ══════════════ */
+/* 상단 40px 공통 바 (rk-v816o.js 의 .rk-o-hd 누락 보정으로 적용) — 맑은 유리 */
+#ctCam .ct-cam-top.rk-o-hd{
+  background:rgba(255,255,255,.55) !important;
+  border-bottom:1px solid rgba(255,255,255,.65) !important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.2) !important; backdrop-filter:blur(8px) saturate(1.2) !important;
+  box-shadow:0 2px 10px rgba(6,22,40,.16) !important;
+}
+/* 크럼 «만능 카메라» 잘림 0 — 배지·간격 슬림 */
+#ctCam #rkOCrumb{
+  gap:4px !important; padding:0 6px !important;
+  background:rgba(255,255,255,.62) !important; border:1px solid rgba(255,255,255,.8) !important;
+}
+#ctCam #rkOCrumb small{
+  font-size:9.5px !important; padding:1px 5px !important; line-height:1.45 !important;
+  background:#e6f0fa !important; border-color:#bcd6ef !important; color:#2a6693 !important;
+}
+#ctCam #rkOCrumb b{
+  flex:1 1 auto !important; min-width:0 !important; font-size:12px !important; letter-spacing:-.45px !important;
+  color:#061f38 !important; overflow:visible !important; text-overflow:clip !important; white-space:nowrap !important;
+}
+#ctCam .ct-count{
+  height:30px !important; background:rgba(255,255,255,.62) !important;
+  border:1px solid rgba(255,255,255,.82) !important; color:#061f38 !important;
+}
+#ctCam .ct-count b, #ctCam .ct-count .ct-count-max{ color:#061f38 !important; }
+#ctCam .ct-count .ct-live-red, #ctCam .ct-count[data-live="1"] .ct-livedot{ }
+#ctCam .ct-back.ct-close{
+  background:rgba(255,255,255,.62) !important; border:1.5px solid rgba(255,255,255,.82) !important; color:#061f38 !important;
+}
+#ctCam .ct-top-row .rk-o-extra .rk-o-mode{ background:rgba(255,255,255,.62) !important; border-color:rgba(255,255,255,.82) !important; color:#061f38 !important; }
+#ctCam .ct-top-row .rk-o-extra .rk-o-refresh{ background:rgba(255,255,255,.62) !important; border-color:rgba(255,255,255,.82) !important; color:#061f38 !important; }
+@media (max-width:390px){
+  #ctCam #rkOCrumb small{ display:none !important; }
+}
+
+/* 날짜·주소 바 · 플래시(⚡ 자동) — 맑은 반투명 유리 (rk-v816q.js 가 #ctCamFrame 바로 아래로 옮겨 상단 바 overflow:hidden 바깥에 배치) */
+#ctCam .ct-top-meta{
+  position:absolute !important; left:8px !important; right:8px !important; top:calc(env(safe-area-inset-top,0px) + 44px) !important;
+  height:34px !important; z-index:55 !important;
+}
+#ctCam .ct-stamp{
+  background:rgba(255,255,255,.52) !important; border:1px solid rgba(255,255,255,.68) !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.15) !important; backdrop-filter:blur(6px) saturate(1.15) !important;
+  box-shadow:0 2px 8px rgba(6,22,40,.18), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  color:#061f38 !important;
+}
+#ctCam .ct-stamp b{ color:#061f38 !important; text-shadow:none !important; }
+#ctCam .ct-stamp span, #ctCam .ct-stamp #ctCamStampLoc{ color:#1e3a5a !important; opacity:1 !important; text-shadow:none !important; }
+#ctCam .ct-flash{
+  background:rgba(255,255,255,.52) !important; border:1.5px solid rgba(255,255,255,.72) !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.15) !important; backdrop-filter:blur(6px) saturate(1.15) !important;
+  box-shadow:0 2px 8px rgba(6,22,40,.18), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  color:#061f38 !important;
+}
+#ctCam .ct-flash svg{ color:#b45309 !important; }
+#ctCam .ct-flash span{ color:#061f38 !important; }
+#ctCam .ct-flash[data-flash="on"]{ background:rgba(254,240,138,.72) !important; border-color:#f59e0b !important; }
+
+/* HUD — 날짜 바 아래 여백 · 도구 줄 위로 올려 겹침 0 */
+#ctCam .ct-hud-tel.tl,
+html.rk-big #ctCam .ct-hud-tel.tl{
+  top:calc(env(safe-area-inset-top,0px) + 112px) !important;
+}
+#ctCam .ct-hud-br.tl, #ctCam .ct-hud-br.tr,
+html.rk-big #ctCam .ct-hud-br.tl, html.rk-big #ctCam .ct-hud-br.tr{
+  top:calc(env(safe-area-inset-top,0px) + 112px) !important;
+}
+#ctCam .ct-hud-tel.br,
+html.rk-big #ctCam .ct-hud-tel.br{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 212px) !important;
+}
+#ctCam .ct-hud-br.bl, #ctCam .ct-hud-br.br,
+html.rk-big #ctCam .ct-hud-br.bl, html.rk-big #ctCam .ct-hud-br.br{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 212px) !important;
+}
+#ctCam[data-shots]:not([data-shots="0"]) .ct-hud-tel.br,
+html.rk-big #ctCam[data-shots]:not([data-shots="0"]) .ct-hud-tel.br{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 244px) !important;
+}
+#ctCam[data-shots]:not([data-shots="0"]) .ct-hud-br.bl,
+#ctCam[data-shots]:not([data-shots="0"]) .ct-hud-br.br,
+html.rk-big #ctCam[data-shots]:not([data-shots="0"]) .ct-hud-br.bl,
+html.rk-big #ctCam[data-shots]:not([data-shots="0"]) .ct-hud-br.br{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 244px) !important;
+}
+
+/* 도구(계속 말로 · 작게 보기) — 맑은 반투명 유리 */
+#ctCam .ct-cam-tools .ct-tool,
+html.rk-big #ctCam .ct-cam-tools .ct-tool{
+  background:rgba(255,255,255,.52) !important;
+  border:1.5px solid rgba(255,255,255,.72) !important;
+  color:#061f38 !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.15) !important; backdrop-filter:blur(6px) saturate(1.15) !important;
+  box-shadow:0 2px 8px rgba(6,22,40,.18), inset 0 1px 0 rgba(255,255,255,.5) !important;
+  text-shadow:none !important;
+}
+#ctCam .ct-cam-tools .ct-tool svg{ color:#061f38 !important; }
+#ctCam .ct-cam-tools .ct-mic[aria-pressed="true"]{
+  background:rgba(254,202,202,.72) !important; border-color:#ef4444 !important; color:#7f1d1d !important;
+}
+#ctCam .ct-cam-tools .ct-pipbtn[aria-pressed="true"]{
+  background:rgba(186,230,253,.72) !important; border-color:#0284c7 !important; color:#0b3a5c !important;
+}
+
+/* 하단 실행 바(초기화 · 셔터 · 저장·분석) — 맑은 반투명 유리 */
+#ctCam .ct-cam-bot,
+html.rk-big #ctCam .ct-cam-bot{
+  background:rgba(255,255,255,.46) !important;
+  border:1px solid rgba(255,255,255,.68) !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.15) !important; backdrop-filter:blur(6px) saturate(1.15) !important;
+  box-shadow:0 6px 18px rgba(6,22,40,.2), inset 0 1px 0 rgba(255,255,255,.5) !important;
+}
+#ctCam .ct-cam-bot .ct-act,
+html.rk-big #ctCam .ct-cam-bot .ct-act{
+  background:rgba(255,255,255,.58) !important;
+  border:1.5px solid rgba(255,255,255,.85) !important;
+  color:#061f38 !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.15) !important; backdrop-filter:blur(6px) saturate(1.15) !important;
+  box-shadow:0 2px 8px rgba(6,22,40,.18), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+#ctCam .ct-cam-bot .ct-act[aria-disabled="true"],
+#ctCam .ct-cam-bot .ct-save[data-live="0"],
+html.rk-big #ctCam .ct-cam-bot .ct-act[aria-disabled="true"],
+html.rk-big #ctCam .ct-cam-bot .ct-save[data-live="0"]{
+  background:#cbd5e1 !important; border-color:#64748b !important;
+  color:#1e293b !important; opacity:1 !important; text-shadow:none !important;
+}
+#ctCam .ct-cam-bot .ct-act[aria-disabled="true"] span,
+#ctCam .ct-cam-bot .ct-save[data-live="0"] span,
+#ctCam .ct-cam-bot .ct-save[data-live="0"] .ct-livedot{ color:#1e293b !important; }
+
+/* ══ ④ 외국인 대화 — 실시간 연결 뱃지 ════════════════════════════════════════ */
+#rkTr816p .rkt-conn-row{
+  flex:0 0 auto; display:flex; justify-content:flex-end; align-items:center;
+  padding:4px 12px 0; min-height:0;
+}
+#rkTr816p .rkt-conn{
+  display:inline-flex; align-items:center; gap:4px; max-width:100%;
+  height:24px; padding:0 10px; border-radius:999px; white-space:nowrap;
+  font-size:11.5px; font-weight:900; letter-spacing:-.2px; line-height:1;
+  border:1px solid rgba(127,168,204,.55); background:rgba(255,255,255,.86); color:#0b3a5c;
+}
+#rkTr816p .rkt-conn.is-live{ border-color:#16a34a; background:#dcfce7; color:#14532d; }
+#rkTr816p .rkt-conn.is-retry{ border-color:#d97706; background:#fef3c7; color:#78350f; }
+#rkTr816p .rkt-conn.is-off{ border-color:#9fc0dc; background:#eef5fc; color:#274b6b; }
+
+/* ══ ⑤ 전 화면 회귀 보정 (412×900 큰글씨 라이트 — 겹침·잘림·삐져나옴 0) ═══════ */
+/* 유튜브공식채널 — v816o 가 헤드 오른쪽 여백을 12px 로 줄이면서 우측 음량 아이콘(26px)과 «2분할» 버튼이 겹침 → 34px 복원 */
+.tr-root[data-view="youtube"] .tr-view-youtube .tr-view-head,
+html.rk-big .tr-root[data-view="youtube"] .tr-view-youtube .tr-view-head{
+  padding-right:36px !important; gap:6px !important;
+}
+/* 멀티 모니터 머리줄 부제 — «…좌우로 넘기기» 가 잘리던 것: 핵심만 (JS 도 함께 짧게 유지) */
+.tr-root[data-view="multi"] .tr-mm-head .tr-mm-sub{
+  font-size:10.5px !important; letter-spacing:-.35px !important; white-space:nowrap !important;
+  overflow:visible !important; text-overflow:clip !important;
+}
+
+/* 레키 노래방 — v816o 가 .rkk-quick 버튼 전체를 min-height 36px 로 키워 칩(24px 칸)이 아래 검색줄을 12px 덮던 것 복원 */
+#rkyo.rkk-on .rkk-quick .rkk-chips{ height:24px !important; min-height:24px !important; }
+#rkyo.rkk-on .rkk-quick .rkk-chip,
+html.rk-big #rkyo.rkk-on .rkk-quick .rkk-chip{
+  min-height:0 !important; height:24px !important; padding:0 8px !important; font-size:9.4px !important; line-height:1 !important;
+}
+html.rk-big #rkyo.rkk-on .rkk-quick .rkk-chip{ font-size:10px !important; }
