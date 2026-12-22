@@ -15,16 +15,15 @@
   'use strict';
   var LS_INS = 'rk_my_car_ins_v1', LS_LANG = 'rk_815u_lang_v1', LS_DRIVE = 'rk_815u_drive_v1', LS_NP = 'rk_815u_np_v1';
   var TEL = '1599-4984', SMS_TEL = '010-8753-4982';
-  var INSURERS = [
-    { name: '삼성화재', tel: '1588-5114' },
-    { name: '현대해상', tel: '1588-5656' },
-    { name: 'DB손해보험', tel: '1588-0100' },
-    { name: 'KB손해보험', tel: '1544-0114' },
-    { name: '메리츠화재', tel: '1566-7711' },
-    { name: '한화손해보험', tel: '1566-8000' },
-    { name: '롯데손해보험', tel: '1588-3344' },
-    { name: '흥국화재', tel: '1688-1688' },
-    { name: '하나손해보험', tel: '1566-3000' }
+  /* v816e C5 — 보험사 공용 목록 1곳(talk-mode.js window.RK_INSURERS_SHARED) · 가입 폼 #su-ins 와 같은 목록
+     기존 9개 + 화물공제조합·AXA손해보험·캐롯손해보험·NH농협손해보험 + 기타(직접 입력) */
+  var INSURERS = (typeof window !== 'undefined' && window.RK_INSURERS_SHARED) ? window.RK_INSURERS_SHARED : [
+    { name: '삼성화재', tel: '1588-5114' }, { name: '현대해상', tel: '1588-5656' }, { name: 'DB손해보험', tel: '1588-0100' },
+    { name: 'KB손해보험', tel: '1544-0114' }, { name: '메리츠화재', tel: '1566-7711' }, { name: '한화손해보험', tel: '1566-8000' },
+    { name: '롯데손해보험', tel: '1588-3344' }, { name: '흥국화재', tel: '1688-1688' }, { name: '하나손해보험', tel: '1566-3000' },
+    { name: '화물공제조합', tel: '1577-8278' }, { name: 'AXA손해보험', tel: '1566-1566' },
+    { name: '캐롯손해보험', tel: '1566-0300' }, { name: 'NH농협손해보험', tel: '1644-9000' },
+    { name: '기타', tel: '' }
   ];
   var LANGS = [['ko', 'KO'], ['en', 'EN'], ['zh', 'ZH'], ['ja', 'JA'], ['vi', 'VI']];
   var WX = { rain: { ko: '🌧️ 폭우 특보', en: '🌧️ Heavy rain alert', zh: '🌧️ 暴雨预警', ja: '🌧️ 大雨警報', vi: '🌧️ Cảnh báo mưa lớn' },
@@ -34,7 +33,7 @@
   var I18N = {
     ko: {
       send: '내 위치 전송', nav: '내비 실행', sim: '1차→2차→3차 시뮬레이션',
-      step1: '위치·전송', step2: '주변 CCTV', step3: '실시간 관제', step4: '사고대응·보험', step4s: '보험사',
+      step1: '위치·전송', step2: '주변 CCTV', step3: '실시간 관제', step4: '사고대응·보험', step4s: '사고·보험',
       sheetTtl: '내 위치 전송', sheetSub: '누구에게 어떻게 보낼까요?',
       ch1b: '친구·가족에게 보내기', ch1i: '010-XXXX-XXXX 직접 입력 → 위치 + 내비 링크 문자',
       ch2b: '렉카연대 접수 (출동 요청)', ch2i: '비회원 010 필수 · 증상 1탭 · 접수번호·관제 링크 발급',
@@ -49,7 +48,7 @@
       insHead: '내 차 가입 보험사', insLbl: '가입 보험사', insGo: '내 보험사 긴급접수', copySum: '요약 복사', smsBtn: '문자',
       insNote: '보험사 내부 전산 자동 접수는 미지원 — 요약 복사·문자 + 해당 보험사 사고부서 전화 연결',
       riseHead: '기상 · 시간 자동 할증', npHead: '국가지점번호', npShot: '📷 표지판', npHint: '표지판을 찍거나 번호를 입력하면 요약·접수에 함께 들어가요',
-      drvHead: '기사 출동 체크리스트', drvSub: '라이드 표준 슬롯 · JSON', trHead: '양방향 자동 번역', trSub: '고객 ↔ 기사·상황실 · 모의 API',
+      drvHead: '출동 체크리스트', drvSub: '라이드 표준 슬롯 · JSON', trHead: '자동 번역', trSub: '고객 ↔ 기사·상황실 · 모의 API',
       trSend: '번역·전송', trInPh: '메시지 입력 (KO/EN/ZH/JA/VI)', trNote: '원문 작은 글씨 + 상대 언어 자동 번역 카드 · 모의 번역 API(미리보기)',
       tm: '타임마크', tmNote: '원본 유지 · 사본에만 날짜·시각·GPS', driveKm: '실주행 km', exportJson: 'JSON 내보내기', reset: '초기화',
       go: '출발', arrive: '도착', done: '완료', done2: '완료됨', goWait: '기사 배정 · 출발', waitAsg: '기사님 배정 대기 중…',
@@ -297,7 +296,7 @@
     try { localStorage.setItem(LS_INS, v); } catch (e0) {}
     try { var c = savedCarObj(); if (c && (c.car || c.model || c.tel)) { c.ins = v; localStorage.setItem('rk_cust_car_v1', JSON.stringify(c)); } } catch (e1) {}
     var ins = insSel(); var go = $('dvInsGo');
-    if (go) { if (ins) { go.setAttribute('href', 'tel:' + ins.tel.replace(/-/g, '')); go.classList.remove('is-off'); } else { go.setAttribute('href', '#'); go.classList.add('is-off'); } }
+    if (go) { if (ins && ins.tel) { go.setAttribute('href', 'tel:' + ins.tel.replace(/-/g, '')); go.classList.remove('is-off'); } else if (ins) { go.setAttribute('href', '#'); go.classList.remove('is-off'); } else { go.setAttribute('href', '#'); go.classList.add('is-off'); } }
     updateSummary();
   }
   function loadIns() {
@@ -314,6 +313,7 @@
   function insGoTap(e) {
     var ins = insSel();
     if (!ins) { if (e) e.preventDefault(); toast(t('insLbl') + ' — ' + (U.lang === 'ko' ? '가입 보험사를 먼저 선택해 주세요' : 'select insurer first')); return false; }
+    if (!ins.tel) { if (e) e.preventDefault(); copyText(summaryText(), 'ins'); toast(U.lang === 'ko' ? '기타 보험사 — 사고접수 번호를 직접 확인하거나 요약을 복사해 전달해 주세요' : 'Other insurer — enter hotline yourself or copy summary'); try { window.__rk815uInsOther = { at: Date.now(), summaryCopied: true }; } catch (eO0) {} return false; }
     copyText(summaryText(), 'ins');
     U.lastInsCall = { insurer: ins.name, tel: ins.tel, href: 'tel:' + ins.tel.replace(/-/g, ''), at: Date.now(), summaryCopied: true };
     try { window.__rk815uInsCall = U.lastInsCall; } catch (e0) {}
@@ -792,7 +792,7 @@
      DOM 생성
      ═══════════════════════════════════════════════════════════════════════ */
   function p4Html() {
-    var insOpts = '<option value="">' + esc(t('insLbl')) + ' — ' + (U.lang === 'ko' ? '선택 안 함' : 'none') + '</option>' + INSURERS.map(function (i) { return '<option value="' + esc(i.name) + '">' + esc(i.name) + ' · ' + esc(i.tel) + '</option>'; }).join('');
+    var insOpts = '<option value="">' + esc(t('insLbl')) + ' — ' + (U.lang === 'ko' ? '선택 안 함' : 'none') + '</option>' + INSURERS.map(function (i) { return '<option value="' + esc(i.name) + '">' + esc(i.name) + ' · ' + esc(i.tel || (U.lang === 'ko' ? '직접 입력' : 'custom')) + '</option>'; }).join('');
     return ''
       + '<section class="dv-pane dv-p4" id="dvP4" hidden aria-label="4화면 — 사고대응 · 보험사">'
       + '  <div class="dv-pane-in">'
@@ -908,7 +908,7 @@
       var link = document.createElement('span'); link.className = 'dv-steplink'; link.setAttribute('aria-hidden', 'true'); link.textContent = '→';
       var b4 = document.createElement('button'); b4.type = 'button'; b4.className = 'dv-step'; b4.setAttribute('data-dvstep', '4'); b4.setAttribute('role', 'tab'); b4.setAttribute('aria-selected', 'false');
       b4.setAttribute('aria-label', '④ 사고대응 · 보험사');
-      b4.innerHTML = '<i>④</i><span class="dv-s4-full">사고대응·보험</span><span class="dv-s4-short">보험사</span>';
+      b4.innerHTML = '<i>④</i><span class="dv-s4-full">사고대응·보험</span><span class="dv-s4-short">사고·보험</span>';
       if (arrow) { steps.insertBefore(link, arrow); steps.insertBefore(b4, arrow); } else { steps.appendChild(link); steps.appendChild(b4); }
     }
 

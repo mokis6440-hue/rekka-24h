@@ -287,7 +287,7 @@ html.rk-big .gn-root.dv-on .dv-chiprow .dv-fold-toggle b{ font-size:12.5px; }
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
   box-shadow:0 8px 18px -8px rgba(11,45,77,.35), inset 0 1px 0 rgba(255,255,255,.7) !important;
 }
-.gn-root.dv-on .dv-submit{
+.gn-root.dv-on .dv-submit:not(:disabled):not(.is-off){
   border-radius:16px !important; min-height:52px;
   background:linear-gradient(135deg,#0ea5e9 0%,#2563eb 58%,#1d4ed8 100%) !important;
   box-shadow:0 10px 20px -8px rgba(37,99,235,.5), inset 0 1px 0 rgba(255,255,255,.35) !important;
@@ -525,4 +525,14 @@ html.rk-big #talkRoot .sf-sum.total b{ font-size:clamp(15px, 4.7vw, 21px) !impor
 .tr-root:not([data-view="home"]):not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]):not([data-size="big"]):not([data-size="normal"]):not([data-size="small"]):not([data-size="hide"]):not([data-size="full"]) .tr-bubbles,
 .tr-root:not([data-view="home"]):not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]):not([data-size="big"]):not([data-size="normal"]):not([data-size="small"]):not([data-size="hide"]):not([data-size="full"]) .tr-foam{
   display:none !important;
+}
+
+/* v816e C4 — 바로출동 비활성 버튼 대비(그라데이션 !important 가 :disabled 를 덮지 않게) */
+.gn-root.dv-on .dv-submit:disabled,
+.gn-root.dv-on .dv-submit[disabled],
+.gn-root.dv-on .dv-submit.is-off{ background:#cbd5e1 !important; color:#475569 !important; box-shadow:none !important; text-shadow:none !important; opacity:1 !important; }
+.gn-root.dv-on .dv-submit:disabled *, .gn-root.dv-on .dv-submit.is-off *{ color:#475569 !important; }
+@media (prefers-color-scheme: dark){
+  .gn-root.dv-on .dv-submit:disabled, .gn-root.dv-on .dv-submit[disabled], .gn-root.dv-on .dv-submit.is-off{ background:#334155 !important; color:#e2e8f0 !important; }
+  .gn-root.dv-on .dv-submit:disabled *, .gn-root.dv-on .dv-submit.is-off *{ color:#e2e8f0 !important; }
 }

@@ -139,7 +139,7 @@ html.rk-big .tr-root[data-view="home"] .tr-pf-card{width:42%!important;max-width
 .tr-root[data-view="reel"] .tr-view-reel video.tr-reel-video{
   position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;inset:0!important;
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
-  aspect-ratio:auto!important;object-fit:cover!important;object-position:50% 50%!important;
+  aspect-ratio:auto!important;object-fit:contain!important;object-position:center center!important;object-position:50% 50%!important;
   background:#04101c!important;border-radius:0!important;
 }
 
@@ -243,7 +243,7 @@ html.rk-big .tr-root[data-view="home"] .tr-pf-card{width:42%!important;max-width
 /* 자동 축소(미니 바)에서도 영상 원본 비율 유지 — 찌그러짐·늘어짐 0 (균일 scale + 16:9 썸네일) */
 .tr-root.tr-mini[data-view="reel"] .tr-app-views > .tr-view-reel{background:#04101c!important}
 .tr-root.tr-mini[data-view="reel"] .tr-app-views > .tr-view-reel .tr-reel-wrap .tr-reel-video{
-  object-fit:cover!important;object-position:50% 50%!important;
+  object-fit:contain!important;object-position:center center!important;object-position:50% 50%!important;
 }
 /* 큰글씨 — 공지 TV 플로팅 유리 */
 html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{height:36px!important;min-height:36px!important;max-height:36px!important}
