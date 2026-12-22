@@ -58,7 +58,7 @@
     var d = document.createElement('div');
     d.className = 'cctv-pane1-fallback';
     d.innerHTML = (t ? ('<img src="' + t + '" alt="">') : '')
-      + '<div class="rk813-fb-box"><p>' + (msg || '이 창의 실시간 영상이 지금은 어렵습니다.<br>아래 [다시 찾기]를 누르거나 2-1 목록에서 다른 CCTV를 골라 주세요.') + '</p>'
+      + '<div class="rk813-fb-box"><p>' + (msg || '실시간 영상이 지금은 어렵습니다') + '</p>'
       + '<button type="button" class="rk813-fb-again" aria-label="실시간 영상 다시 찾기 — 주변 CCTV를 다시 요청합니다" onclick="try{if(typeof rkCctvAgain===\'function\')rkCctvAgain();}catch(e){}return false;">↻ 다시 찾기</button></div>';
     /* v812 — 폴백은 «1번 창 영상 무대(#cctv-stage) 안»에만 붙인다.
        예전엔 2-1 의 #cctv-pane1 바로 밑에 붙어, 2-2 설명서로 arrange() 가 옮겨 가

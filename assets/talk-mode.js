@@ -10882,7 +10882,7 @@
       + (cms.length ? cms.slice(-20).map(function (c) { return '<div class="tr-off-cm-i"><b>' + esc(c.n || '현장 목격') + '</b><span>' + esc(c.t || '') + '</span><em>' + esc(c.at || '') + '</em></div>'; }).join('') : '<span class="tr-off-cm-empty">첫 댓글을 남겨 보세요.</span>')
       + '</div>'
       + '<div class="tr-off-cm-in"><input id="rkOffCmName" type="text" maxlength="16" placeholder="이름(선택)" autocomplete="off" aria-label="댓글 이름(선택)" value="' + esc(prevName) + '">'
-      + '<input id="rkOffCmText" type="text" data-no-timelimit="1" placeholder="현장 상황 한 줄 — 시간 제한 없이 천천히 쓰세요" autocomplete="off" aria-label="댓글 내용 — 글 쓰는 시간 제한 없음" value="' + esc(prevText) + '">'
+      + '<input id="rkOffCmText" type="text" data-no-timelimit="1" placeholder="현장 상황 한 줄" autocomplete="off" aria-label="댓글 내용 — 글 쓰는 시간 제한 없음" value="' + esc(prevText) + '">'
       + '<button type="button" id="rkOffCmSend" data-off-send="1">올리기</button></div>'
       + '<div class="tr-off-cm-note">전송을 누르면 0.3초 욕설·스팸 검사를 거쳐 바로 올라가요. 쓰는 시간은 제한이 없어요.</div>'
       + '<div class="tr-off-cm-status" id="rkOffCmStat" role="status" aria-live="polite"></div>'
@@ -17793,9 +17793,9 @@
   function dsFullIsOpen() { return !!dsf.open; }
   function dsFullPaperOf(kind) { return kind === 'consent' ? (dsEls && dsEls.consPaper) : (kind === 'fee' ? (dsEls && dsEls.feeWrap) : (dsEls && dsEls.invPaper)); }
   function dsFullTexts(kind) {
-    if (kind === 'consent') return { title: '구난동의서 · 별지 제15호서식', sub: '100% 가로 폭 · 14~16px 큰 글씨 입력·서명 · 핀치 100~400%' };
-    if (kind === 'fee') return { title: '표준 요금표 · 1 견인 / 2 구난·실비', sub: '100% 가로 폭 · 큰 글씨 · 핀치 100~400%' };
-    return { title: '표준요금 계산서', sub: '100% 가로 폭 · 14~16px 큰 글씨 · 핀치 100~400%' };
+    if (kind === 'consent') return { title: '구난동의서 · 별지 제15호서식', sub: '손가락으로 바로 서명해요 · 두 손가락으로 확대해요' };
+    if (kind === 'fee') return { title: '표준 요금표 · 1 견인 / 2 구난·실비', sub: '금액 칸을 톡 누르면 계산돼요 · 두 손가락으로 확대해요' };
+    return { title: '표준요금 계산서', sub: '완성된 계산서를 확인해요 · 두 손가락으로 확대해요' };
   }
   /* 전면 개방 작성: --dsf 15px(14~16) · 가로 넘침은 14px 하한까지 미세 축소 · 세로는 A4 제한 없이 스크롤 */
   function dsFitFullPaper(paper) {

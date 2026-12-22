@@ -94,6 +94,8 @@
 <link rel="stylesheet" href="assets/rk-v816p.css?v=816p">
 <!-- v816q — 37차 미리보기(로컬 전용·배포 보류): ① 공지사항 TV — 어제(v816n) 구성 유지 + 닫기를 긴급공지 줄에 · 맑은 반투명 유리(공지·업데이트 카드·탭) + 네이비 헤일로 글씨 · 빈 카드 축소 · 업데이트 최신화(v816p·o·m·n) · 우측 음량 화면 안으로 ② 멀티 모니터 — 미수신 안내 세로 정렬·제목 잘림 0 ③ 만능 카메라 — 40px 상단 바·크럼/날짜바/HUD/도구 겹침 0·⚡ 1개·맑은 유리 ④ 외국인 대화 2폰 실시간 서버 폴링 + 연결 뱃지 → rk-v816q.css · rk-v816q.js -->
 <link rel="stylesheet" href="assets/rk-v816q.css?v=816q">
+<!-- v816r — 38차 미리보기(로컬 전용·배포 보류): ① 공식채널·제보영상 맑은 유리/흰 카드 + 댓글 입력란 정렬·placeholder 잘림 0 ② CCTV 전체화면 3겹(어렵습니다+연결 중+다시 찾기) 해소·상태 1개·세로 정렬·밝은 유리 상태/[2창·1창·4+1]·상단 목록 버튼 포인트 색 ③ 3장 세트 [크게 보기] 녹색/빨강 라이브빛 신호등·요금표 선택 탭 진한 파랑·구난동의서 고객 안내 문구·우측 › 정렬 ④ 외국인 대화 2폰 헤더 2줄 분리 ⑤ 320×568·344×882(Z폴드 커버)·6규격 유연 비율 → rk-v816r.css · rk-v816r.js -->
+<link rel="stylesheet" href="assets/rk-v816r.css?v=816r">
 </head>
 <body>
 <!-- v816n — 오프닝 인트로(첫 방문 3.0초 / 재방문 1.5초 · 어디든 톡·[건너뛰기 ›] 즉시 페이드아웃). 기존 .rk-intro 없음(v815d 제거) → 중복 2중 인트로 0. 뒤의 talk.html 홈은 그대로 백그라운드 로딩 -->
@@ -616,7 +618,7 @@
                     <label class="ds-if"><span>견인시작일시</span><input id="dsTowStart" data-dssync="towStart" type="text" autocomplete="off" placeholder="예: 2026-12-19 10:30"></label>
                     <label class="ds-if"><span>견인도착일시</span><input id="dsTowEnd" data-dssync="towEnd" type="text" autocomplete="off" placeholder="예: 2026-12-19 11:10"></label>
                     <label class="ds-if"><span>차량중량(공차) t</span><input id="dsWeight" data-dssync="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="비우면 차종의 톤수"></label>
-                    <label class="ds-if"><span>하체작업 내용</span><input id="dsBodyMemo" data-dssync="bodyMemo" type="text" autocomplete="off" placeholder="예: 하체작업(고정핀 탈착)"></label>
+                    <label class="ds-if"><span>하체작업 내용</span><input id="dsBodyMemo" data-dssync="bodyMemo" type="text" autocomplete="off" placeholder="예: 고정핀 탈착"></label>
                     <label class="ds-if"><span>안전조치 내용</span><input id="dsSafetyMemo" data-dssync="safetyMemo" type="text" autocomplete="off" placeholder="예: 불꽃신호기"></label>
                     <label class="ds-if"><span>윈치 작업내용</span><input id="dsWinchMemo" data-dssync="winchMemo" type="text" autocomplete="off" placeholder="예: 윈치 견인"></label>
                     <label class="ds-if"><span>입고일시</span><input id="dsStoreIn" data-dssync="storeIn" type="text" autocomplete="off" placeholder="비우면 구난 일시"></label>
@@ -1361,5 +1363,7 @@
 <script src="assets/rk-v816p.js?v=816p"></script>
 <!-- v816q — 37차 미리보기 보조(공지 TV 닫기 합치기 · 멀티 미수신 세로 정렬 · 외국인 대화 2폰 서버 폴링/연결 뱃지) -->
 <script src="assets/rk-v816q.js?v=816q"></script>
+<!-- v816r — 38차 미리보기 보조(CCTV 3겹 해소 상태 1개 · 댓글 placeholder · 크게 보기 라이브빛 신호등 · 2폰 헤더 2줄) -->
+<script src="assets/rk-v816r.js?v=816r"></script>
 </body>
 </html>
