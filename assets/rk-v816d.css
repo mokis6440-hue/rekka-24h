@@ -1,0 +1,118 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816d — 24차 미리보기(로컬 전용·배포 보류·커밋/푸시 안 함·worker.js 무수정)
+   레키 노래방 마감 3종:
+     ① 상단 «< 대문으로 · 레키 노래방» 바를 화면 맨 위에 밀착(여백 최소화) + 옆에 반쯤 잘려 보이던
+        닫기(✕) 칩 제거 · 영상(iframe/video) 컨테이너를 16:9 · 화면 폭 100% 로 꽉 채워 좌우 검은 여백 0
+     ② 맨 아래 «이어폰이나 차량 블루투스를 권장해요 …» 문장 끝 잘림 0 — 노래방 화면 세로 스크롤 +
+        padding-bottom(safe-area-inset-bottom 포함) 여유
+     ③ 에코 기본값 «원음 8 : 에코 2 (20%)» 표시 · «모니터링 꺼짐» 안내 칩(누르면 모니터링 켜기)
+   ※ 노래방 색·기존 레이아웃·다른 화면은 바꾸지 않는다(스코프: #rkyo.rkk-on · #rkk-mon-hint).
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 상단 바 밀착 ─────────────────────────────────────────────────────── */
+body #rkyo.rkk-on .rkyo-hd {
+  flex: 0 0 auto !important;
+  padding: calc(2px + env(safe-area-inset-top, 0px)) 10px 6px !important;
+  min-height: 0 !important;
+  gap: 6px !important;
+}
+body #rkyo.rkk-on .rkyo-hd #rkyo-back,
+body #rkyo.rkk-on .rkyo-hd #rkyo-karaoke {
+  height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+}
+/* 옆에 반쯤 잘려 보이던 닫기(✕) 칩 — 노래방에서는 [< 대문으로] 하나로 닫으므로 숨긴다 */
+body #rkyo.rkk-on #rkyo-x { display: none !important; }
+body #rkyo.rkk-on .rkyo-ttl { display: none !important; }
+
+/* ── ① 영상 꽉 채우기 — 16:9 비율 그대로 화면 폭 100% (찌그러짐 0 · 좌우 검은 여백 0) ── */
+body #rkyo.rkk-on .rkyo-stage {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  flex: 0 0 auto !important;
+  background: #000 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}
+body #rkyo.rkk-on .rkyo-stage iframe,
+body #rkyo.rkk-on .rkyo-stage > video {
+  position: absolute !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  display: block !important;
+  background: #000 !important;
+}
+body #rkyo.rkk-on .rkyo-stage > video { object-fit: contain !important; }
+/* aspect-ratio 를 모르는 아주 옛 브라우저용 16:9 높이 */
+@supports not (aspect-ratio: 16 / 9) {
+  body #rkyo.rkk-on .rkyo-stage { height: calc(100vw * 9 / 16) !important; }
+}
+
+/* ── ② 하단 문장 잘림 0 — 노래방 화면 세로 스크롤 + 아래 여유(safe-area 포함) ── */
+#rkyo.rkk-on:not(.rkk-kb) {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+body #rkyo.rkk-on #rkk-bar {
+  flex: 0 0 auto !important;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow: visible !important;
+}
+#rkyo.rkk-on #rkk-bar .rkk-warn {
+  flex: 0 0 auto !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.45 !important;
+  margin: 2px 0 0 !important;
+  padding: 0 1px 2px !important;
+}
+#rkyo.rkk-on #rkk-bar .rkk-warn > span { display: block; min-width: 0; }
+
+/* ── ③ 에코 «원음 8 : 에코 2 (20%)» 표시 ─────────────────────────────────── */
+#rkyo.rkk-on .rkk-echo-top { flex-wrap: nowrap; gap: 4px; }
+#rkyo.rkk-on .rkk-echo-top > span { flex: 0 0 auto; }
+#rkyo.rkk-on .rkk-echo-top b {
+  flex: 0 1 auto; min-width: 0;
+  font-size: 9.5px !important;
+  letter-spacing: -0.25px;
+  white-space: nowrap;
+}
+
+/* ── ③ «모니터링 꺼짐» 안내 칩(마이크 켰을 때만 JS가 hidden 해제) ────────── */
+#rkyo #rkk-bar #rkk-mon-hint {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; box-sizing: border-box; margin: 0;
+  padding: 6px 9px; border-radius: 10px;
+  border: 1px solid #fcd34d; background: #fffbeb; color: #92400e;
+  font-family: inherit; font-size: 10.5px; font-weight: 800; line-height: 1.35; letter-spacing: -0.2px;
+  text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#rkyo #rkk-bar #rkk-mon-hint[hidden] { display: none !important; }
+#rkyo #rkk-bar #rkk-mon-hint:active { transform: scale(0.99); }
+#rkyo #rkk-bar #rkk-mon-hint .rkk-mh-ico { flex: 0 0 auto; display: inline-flex; width: 14px; height: 14px; color: #b45309; }
+#rkyo #rkk-bar #rkk-mon-hint .rkk-mh-ico svg { width: 14px; height: 14px; display: block; }
+#rkyo #rkk-bar #rkk-mon-hint .rkk-mh-tx { flex: 1 1 auto; min-width: 0; }
+#rkyo #rkk-bar #rkk-mon-hint b { color: #b45309; font-weight: 900; white-space: nowrap; }
+
+/* ── 360 좁은 폰 보정 ─────────────────────────────────────────────────────── */
+@media (max-width: 370px) {
+  #rkyo.rkk-on #rkk-bar .rkk-warn { font-size: 9.5px !important; }
+  #rkyo #rkk-bar #rkk-mon-hint { font-size: 10px !important; padding: 6px 8px !important; }
+  #rkyo.rkk-on .rkk-echo-top b { font-size: 9px !important; }
+}

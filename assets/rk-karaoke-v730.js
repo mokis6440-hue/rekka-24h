@@ -33,19 +33,22 @@
   window.__rkKaraoke730 = 1;
 
   var ECHO_NAMES = ['끄기', '약', '중', '강'];
-  /* 에코 세기: delay(초) · feedback(0~1) · wet(되울림) · rev(리버브)
-     v813 (steering 정정) — 슬라이더 UI 크기는 그대로, 에코 «소리» 최대 출력(wet·feedback·rev)을 기존 최고값의 약 1/3 로 상한 축소 */
+  /* 에코 세기: delay(초) · feedback(0~1) · wet(에코 양) · rev(리버브) · dry(원음 양) · mix(화면 표시)
+     v816d (사장님 지시) — 기본(약) = 원음 8 : 에코 2 (약 20%) · 강/중/약 슬라이더는 그대로 유지 */
   var ECHO_CFG = [
-    { d: 0.12, fb: 0.00, wet: 0.00, rev: 0.00 },
-    { d: 0.13, fb: 0.05, wet: 0.09, rev: 0.00 },
-    { d: 0.19, fb: 0.10, wet: 0.15, rev: 0.03 },
-    { d: 0.25, fb: 0.14, wet: 0.20, rev: 0.07 }
+    { d: 0.12, fb: 0.00, wet: 0.00, rev: 0.00, dry: 1.00, mix: '원음 10 : 에코 0 (0%)' },
+    { d: 0.13, fb: 0.05, wet: 0.20, rev: 0.00, dry: 0.80, mix: '원음 8 : 에코 2 (20%)' },
+    { d: 0.19, fb: 0.10, wet: 0.30, rev: 0.03, dry: 0.70, mix: '원음 7 : 에코 3 (30%)' },
+    { d: 0.25, fb: 0.14, wet: 0.35, rev: 0.07, dry: 0.65, mix: '원음 6.5 : 에코 3.5 (35%)' }
   ];
+  var ECHO_DEFAULT = 1;   /* v816d — 기본 = 약 = 원음 8 : 에코 2 (20%) */
   var ECHO_KEY = 'rk_karaoke_echo_v1';
   var MR_VOL_KEY = 'rk_karaoke_mrvol_v1';   /* v757 — 노래방 반주(MR) 볼륨 (기본 35%) */
   var MR_VOL_DEFAULT = 35;
-  var MIC_VOL_KEY = 'rk_karaoke_micvol_v1';   /* v760 — 마이크 음량(목소리 크기) 100% 기준 */
-  var MIC_VOL_DEFAULT = 100;
+  var MIC_VOL_KEY = 'rk_karaoke_micvol_v1';   /* v760 — 마이크 음량(목소리 크기) */
+  var MIC_VOL_DEFAULT = 80;                   /* v816d — 하울링 방지 기본 80% (예전 100% · 사장님 폰 200% 저장값은 1회 80%로 정리) */
+  var MIC_VOL_SAFE = 80;
+  var MIC_VOL_MIGR_KEY = 'rk_karaoke_micvol_v816d';
   var MON_KEY = 'rk_karaoke_mon_v1';          /* v760 — 스피커 모니터링(이어폰·블루투스 전용) 기본 꺼짐 */
   var MIC_GAIN_DEFAULT = 3.6;              /* v760 — 내 목소리 증폭(한 단계 더) — 리미터가 찌그러짐을 막는다 */
   var MIC_POST_GAIN = 2.1;                 /* v760 — 컴프레서 뒤 후증폭 */
@@ -110,7 +113,7 @@
   var K = {
     on: false, built: false,
     mic: false, micBusy: false, micErr: '',
-    echo: 1,
+    echo: ECHO_DEFAULT,
     actx: null, bus: null, out: null, mon: null, recDest: null, ownNode: null,
     stream: null, src: null, dry: null, delay: null, fb: null, wet: null, conv: null, rev: null, lim: null, analyser: null, buf: null,
     micFrames: 0, singFrames: 0, energy: 0,
@@ -136,6 +139,14 @@
     var micv0 = parseInt(localStorage.getItem(MIC_VOL_KEY) || '', 10);
     if (isFinite(micv0) && micv0 >= 20 && micv0 <= 200) K.micVol = micv0;
   } catch (eRmv) {}
+  /* v816d — 하울링 방지: 예전 판에서 200% 등으로 저장된 마이크 음량은 이번 판에서 «한 번만» 80%로 내린다
+     (그 뒤 사용자가 슬라이더로 올린 값은 그대로 기억한다) */
+  try {
+    if (localStorage.getItem(MIC_VOL_MIGR_KEY) !== '1') {
+      if (K.micVol > MIC_VOL_SAFE) { K.micVol = MIC_VOL_SAFE; localStorage.setItem(MIC_VOL_KEY, String(MIC_VOL_SAFE)); }
+      localStorage.setItem(MIC_VOL_MIGR_KEY, '1');
+    }
+  } catch (eMig) {}
   /* v813 (steering) — 모니터링 기본 꺼짐: 저장값이 '1' 일 때만 켜짐(안내 문구 «끄고(기본)» 와 상태 일치) */
   try { var _mv = localStorage.getItem(MON_KEY); K.monOn = (_mv === '1'); } catch (eRmon) {}
 
@@ -204,7 +215,7 @@
       + '<div class="rkk-ctl">'
       +   '<button type="button" id="rkk-mic" aria-pressed="false">' + SVG_MIC + '<span id="rkk-mic-tx">마이크 켜기</span></button>'
       +   '<div class="rkk-echo">'
-      +     '<div class="rkk-echo-top"><span>에코</span><b id="rkk-echo-lv">' + ECHO_NAMES[K.echo] + '</b></div>'
+      +     '<div class="rkk-echo-top"><span>에코</span><b id="rkk-echo-lv">' + ECHO_NAMES[K.echo] + ' · ' + (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix + '</b></div>'
       +     '<input type="range" id="rkk-echo-range" min="0" max="3" step="1" value="' + K.echo + '" aria-label="에코 세기 — 끄기, 약, 중, 강">'
       +     '<div class="rkk-echo-ticks" aria-hidden="true"><span>끄기</span><span>약</span><span>중</span><span>강</span></div>'
       +   '</div>'
@@ -231,6 +242,11 @@
       +   '</div>'
       +   '<button type="button" class="rkk-mon-btn" id="rkk-mon" aria-pressed="false" aria-label="스피커 모니터링 켜기 — 이어폰·블루투스에서만 권장">' + SVG_SPK + '<span id="rkk-mon-tx">모니터링 꺼짐</span></button>'
       + '</div>'
+      /* v816d — 마이크를 켰는데 모니터링이 꺼져 있으면 짧은 안내 칩(누르면 모니터링 켜기 + 스피커 사용 시 음량 80%) */
+      + '<button type="button" class="rkk-mon-hint" id="rkk-mon-hint" hidden aria-label="내 목소리를 들으려면 모니터링 켜기 — 스피커 사용 시 음량 80% 권장">'
+      +   '<span class="rkk-mh-ico" aria-hidden="true">' + SVG_SPK + '</span>'
+      +   '<span class="rkk-mh-tx">내 목소리를 들으려면 <b>[모니터링 켜기]</b> (스피커 사용 시 음량 80% 권장)</span>'
+      + '</button>'
       + '<div class="rkk-rec" id="rkk-rec-row">'
       +   '<button type="button" id="rkk-rec-btn" aria-pressed="false" aria-label="노래 녹음 시작"><span class="rkk-rec-ic" id="rkk-rec-ic" aria-hidden="true">' + SVG_REC + '</span><span id="rkk-rec-tx">녹음</span></button>'
       +   '<span class="rkk-rec-st" id="rkk-rec-st" hidden><i aria-hidden="true"></i><span id="rkk-rec-time">0:00</span></span>'
@@ -273,6 +289,7 @@
     var mvr = $('rkk-mr-vol'); if (mvr) mvr.addEventListener('input', function () { setMrVol(mvr.value); });
     var micv = $('rkk-mic-vol'); if (micv) micv.addEventListener('input', function () { setMicVol(micv.value); });
     var monb = $('rkk-mon'); if (monb) monb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} toggleMon(); });
+    var monh = $('rkk-mon-hint'); if (monh) monh.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} hintMonOn(); });
     var sb = $('rkk-score-btn'); if (sb) sb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} showScore(true); });
     var rcb = $('rkk-rec-btn'); if (rcb) rcb.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} recToggle(); });
     var rcv = $('rkk-rec-audio'); if (rcv) rcv.addEventListener('error', function () { if (K.rec.url) setBubble('녹음한 소리를 불러오지 못했어요 — 다시 녹음해 보세요.'); });
@@ -956,8 +973,9 @@
     if (K.fb) { try { K.fb.gain.value = c.fb; } catch (e1) {} }
     if (K.wet) { try { K.wet.gain.value = c.wet; } catch (e2) {} }
     if (K.rev) { try { K.rev.gain.value = c.rev; } catch (e3) {} }
+    if (K.dryG) { try { K.dryG.gain.value = c.dry; } catch (e4) {} }
     var lb = $('rkk-echo-lv');
-    if (lb) lb.textContent = ECHO_NAMES[lv];
+    if (lb) lb.textContent = ECHO_NAMES[lv] + ' · ' + c.mix;
     var rg = $('rkk-echo-range');
     if (rg && String(rg.value) !== String(lv)) { try { rg.value = String(lv); } catch (e4) {} }
   }
@@ -968,7 +986,12 @@
     try { localStorage.setItem(ECHO_KEY, String(K.echo)); } catch (e0) {}
     applyEcho();
     paintAll();
-    if (K.mic) setBubble('에코 ' + ECHO_NAMES[K.echo] + (K.echo === 0 ? ' — 마이크 목소리만 나와요.' : '로 맞췄어요.'));
+    try {
+      var cm = ECHO_CFG[K.echo] || ECHO_CFG[0];
+      if (cm) { cm = { d: cm.d, fb: cm.fb, wet: cm.wet, rev: cm.rev, dry: cm.dry, mix: cm.mix }; }
+      window.__rkKaraEchoMix = { level: K.echo, name: ECHO_NAMES[K.echo], wet: (ECHO_CFG[K.echo] || ECHO_CFG[0]).wet, dry: (ECHO_CFG[K.echo] || ECHO_CFG[0]).dry, mix: (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix, at: Date.now() };
+    } catch (eMix0) {}
+    if (K.mic) setBubble('에코 ' + ECHO_NAMES[K.echo] + ' — ' + (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix + (K.echo === 0 ? ' — 마이크 목소리만 나와요.' : ' 로 맞췄어요.'));
   }
   /* ── v757 — 반주 볼륨(기본 35%) · 마이크 입력 레벨 · 음성 점유 해제 ──────── */
   function setMrVol(v) {
@@ -1124,15 +1147,19 @@
             post.connect(lim); K.lim = lim;
           } catch (eLim) { K.lim = null; lim = post; }
           var tail = lim || post;
-          tail.connect(bus);                    /* 녹음 버스(항상) */
-          if (K.mon) { try { tail.connect(K.mon); } catch (eMon0) {} }  /* 모니터링은 mon 게인(기본 0)이 막는다 */
+          /* v816d — 원음(dry)·에코(wet) 게인을 따로 둔다: 기본(약) = 원음 80% : 에코 20% (원음 8 : 에코 2) */
+          var cEcho0 = ECHO_CFG[Math.max(0, Math.min(3, K.echo | 0))] || ECHO_CFG[0];
+          var dryG = ctx.createGain(); dryG.gain.value = cEcho0.dry;
+          tail.connect(dryG);                   /* 원음 → dry 게인 → 녹음 버스(항상) + 모니터링 */
+          dryG.connect(bus);
+          if (K.mon) { try { dryG.connect(K.mon); } catch (eMon0) {} }  /* 모니터링은 mon 게인(기본 0)이 막는다 */
           /* 에코: 후증압 → delay → wet → (녹음 버스 + 모니터링), delay → fb → delay (피드백) */
           var delay = ctx.createDelay(1.2); delay.delayTime.value = 0.13;
-          var fb = ctx.createGain(); fb.gain.value = 0.05;
-          var wet = ctx.createGain(); wet.gain.value = 0.09;
+          var fb = ctx.createGain(); fb.gain.value = cEcho0.fb;
+          var wet = ctx.createGain(); wet.gain.value = cEcho0.wet;
           post.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(bus);
           if (K.mon) { try { wet.connect(K.mon); } catch (eMon1) {} }
-          K.delay = delay; K.fb = fb; K.wet = wet;
+          K.delay = delay; K.fb = fb; K.wet = wet; K.dryG = dryG;
           /* 가벼운 리버브(ConvolverNode) — 중/강에서만 */
           try {
             var conv = ctx.createConvolver();
@@ -1149,7 +1176,7 @@
           K.micFrames = 0; K.singFrames = 0;
           paintAll();
           paintLevel();
-          setBubble('마이크 켰어요! 목소리가 커졌어요. 스피커로 부를 때는 [모니터링]은 끄고(기본), 이어폰이면 켜면 내 목소리가 들려요.');
+          setBubble('마이크 켰어요! 내 목소리를 들으려면 아래 [모니터링 켜기]를 누르세요 — 스피커 사용 시 음량 80% 권장.');
         } catch (eBuild) {
           try { if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (eSt) {}
           micFail('마이크를 열지 못했어요 — 반주와 가사는 그대로 즐길 수 있어요.');
@@ -1187,7 +1214,7 @@
       K.stream = null;
     }
     /* AudioContext 는 닫지 않는다 — 자체곡 오디오·녹음 버스가 같은 ctx 를 계속 쓴다 */
-    K.src = null; K.dry = null; K.delay = null; K.fb = null; K.wet = null;
+    K.src = null; K.dry = null; K.delay = null; K.fb = null; K.wet = null; K.dryG = null;
     K.micGain = null; K.comp = null; K.post = null; K.lim = null;
     K.conv = null; K.rev = null; K.analyser = null; K.buf = null;
     K.energy = 0;
@@ -1282,12 +1309,29 @@
   }
   function paintMon() {
     var b = $('rkk-mon');
-    if (!b) return;
-    b.classList.toggle('on', !!K.monOn);
-    b.setAttribute('aria-pressed', K.monOn ? 'true' : 'false');
-    b.setAttribute('aria-label', K.monOn ? '스피커 모니터링 끄기 — 내 목소리가 스피커로 들립니다' : '스피커 모니터링 켜기 — 이어폰·블루투스에서만 권장');
-    var tx = $('rkk-mon-tx');
-    if (tx) tx.textContent = K.monOn ? '모니터링 ON' : '모니터링 꺼짐';
+    if (b) {
+      b.classList.toggle('on', !!K.monOn);
+      b.setAttribute('aria-pressed', K.monOn ? 'true' : 'false');
+      b.setAttribute('aria-label', K.monOn ? '스피커 모니터링 끄기 — 내 목소리가 스피커로 들립니다' : '스피커 모니터링 켜기 — 이어폰·블루투스에서만 권장');
+      var tx = $('rkk-mon-tx');
+      if (tx) tx.textContent = K.monOn ? '모니터링 ON' : '모니터링 꺼짐';
+    }
+    paintMonHint();
+  }
+  /* v816d — 마이크를 켰는데 «모니터링 꺼짐»이면 안내 칩 표시: 내 목소리를 들으려면 [모니터링 켜기] (스피커 사용 시 음량 80% 권장) */
+  function paintMonHint() {
+    var h = $('rkk-mon-hint');
+    if (!h) return;
+    var show = !!(K.on && K.mic && !K.monOn);
+    if (h.hidden === show) h.hidden = !show;
+    try { window.__rkKaraMonHint = { show: show, mic: !!K.mic, monOn: !!K.monOn, micVol: K.micVol, at: Date.now() }; } catch (e0) {}
+  }
+  function hintMonOn() {
+    var did = false;
+    if (!K.monOn) { toggleMon(); did = true; }
+    if (K.micVol > MIC_VOL_SAFE) { setMicVol(MIC_VOL_SAFE); did = true; }
+    if (did && K.on) setBubble('모니터링을 켰어요 — 스피커 사용 시 음량 80%를 권장해요. 이어폰·차량 블루투스가 더 안전해요.');
+    return true;
   }
   function applyMon() {
     var on = !!K.monOn;
@@ -1301,8 +1345,8 @@
     applyMon(true);
     if (K.on) {
       setBubble(K.monOn
-        ? '모니터링 켜짐 — 이어폰·차량 블루투스에서만 권장해요. 스피커에서는 하울링이 생길 수 있어요.'
-        : '모니터링 꺼짐 — 내 목소리는 녹음에만 담기고 스피커로는 나오지 않아요(울림 0).');
+        ? '모니터링 켜짐 — 이어폰·차량 블루투스에서만 권장해요. 스피커에서는 음량 80% 이하로 낮춰 주세요.'
+        : '모니터링 꺼짐 — 내 목소리는 녹음에만 담기고 스피커로는 나오지 않아요. 들으려면 [모니터링 켜기]를 누르세요.');
     }
     return K.monOn;
   }
@@ -1928,7 +1972,8 @@
       chipQ: K.chipQ, srOn: !!K.srOn,
       level: Math.round(micLevel() * 100) / 100, mrVol: K.mrVol, micGain: K.micGain ? K.micGain.gain.value : 0,
       micVol: K.micVol, monOn: !!K.monOn, monGain: K.mon ? K.mon.gain.value : -1,
-      wet: K.wet ? K.wet.gain.value : -1, fb: K.fb ? K.fb.gain.value : -1, rev: K.rev ? K.rev.gain.value : -1,
+      wet: K.wet ? K.wet.gain.value : -1, dry: K.dryG ? K.dryG.gain.value : -1, echoMix: (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix,
+      fb: K.fb ? K.fb.gain.value : -1, rev: K.rev ? K.rev.gain.value : -1,
       echoDelay: K.delay ? K.delay.delayTime.value : -1,
       comp: !!K.comp, compThreshold: K.comp ? K.comp.threshold.value : 0,
       postGain: K.post ? K.post.gain.value : 0, limiter: !!K.lim,

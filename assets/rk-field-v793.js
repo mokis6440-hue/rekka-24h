@@ -1115,6 +1115,10 @@
   var TAB_Q = '이 사진은 손글씨 장부·견적서·표입니다. 표를 원문 그대로 읽어 JSON 한 덩어리로만 답하세요: '
     + '{"cols":["열 이름들"],"rows":[["첫 행 값들"],["둘째 행 값들"]],"rawText":"표와 글자를 줄바꿈 그대로 옮긴 원문"}. '
     + '숫자·금액·차량번호·날짜는 한 글자도 바꾸지 말고, 읽기 어려운 글자는 [못 읽음]으로 적으세요.';
+  /* v816d — 4갈래 가입 세트 «자동차등록증» 구조화 질문(프론트 전용 · worker.js 무수정: /api/vision mode:'ask' 의 q 로 그대로 넘어간다) */
+  var CAR_Q = '이 사진은 자동차등록증입니다. 사진에 실제로 적힌 값만 골라 JSON 한 덩어리로만 답하세요: '
+    + '{"plate":"자동차등록번호","owner":"소유자 성명","model":"차명(차종)","year":"연식 4자리","address":"사용본거지(주소)","phone":"전화번호 또는 휴대전화","vin":"차대번호"}. '
+    + '사진에 없는 값은 빈 문자열로 두고 절대 추측하지 마세요.';
   var ODO_Q = '이 사진은 차량 계기판(주행거리계)입니다. 주행거리계(ODO)의 숫자만 쉼표·km 없이 숫자로 답하세요. '
     + 'JSON 한 덩어리로만: {"odometer":"123456"} — 못 읽으면 {"odometer":""}.';
   var PLATE_Q = '이 사진은 차량 번호판입니다. 번호판 글자를 띄어쓰기 없이 그대로 답하세요. '
@@ -1134,7 +1138,7 @@
     }).catch(function () { return null; });
   }
   global.rkCamOcrAsk = function (dataUrl, kind) {
-    var qText = (kind === 'biz') ? BIZ_Q : TAB_Q;
+    var qText = (kind === 'biz') ? BIZ_Q : (kind === 'car' ? CAR_Q : TAB_Q);
     return askVision(dataUrl, qText);
   };
   global.rkCamOcrKindOf = function (res) {

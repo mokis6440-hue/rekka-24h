@@ -456,9 +456,11 @@
         close();
         try {
           if (typeof window.rkSignupFillFromText === 'function') {
-            var okB = window.rkSignupFillFromText(all);
+            var okB = window.rkSignupFillFromText(all, memo);
             if (okB) {
-              try { window.__rkDocScanOpened = { kind: 'biz', target: 'signup-shop', hasText: hasText, memo: memo, at: Date.now() }; } catch (eB9) {}
+              /* v816d — 같은 사업자등록증으로 물류·법인 탭에도 나뉘어 채워 둔다(탭을 열면 미리 채워진 값이 그대로) */
+              try { if (typeof window.rkFleetFillFromText === 'function') window.rkFleetFillFromText(all, memo, { queue: true }); } catch (eFl0) {}
+              try { window.__rkDocScanOpened = { kind: 'biz', target: 'signup-shop', fleetQueued: !!(window.__talkSignupPrefill && window.__talkSignupPrefill.fleet), hasText: hasText, memo: memo, at: Date.now() }; } catch (eB9) {}
               return;
             }
           }
@@ -552,6 +554,8 @@
         close();
         var didCr = false;
         try { if (typeof window.rkCustFillFromText === 'function') didCr = !!window.rkCustFillFromText(raw, memo); } catch (e2) {}
+        /* v816d — 같은 자동차등록증으로 차주·기사 탭에도 나뉘어 채워 둔다(탭을 열면 미리 채워진 값이 그대로) */
+        try { if (didCr && typeof window.rkDriverFillFromText === 'function') window.rkDriverFillFromText(raw, memo, { queue: true }); } catch (eDr0) {}
         if (!didCr) { try { if (typeof window.openCustReg === 'function') { window.openCustReg(); didCr = true; } } catch (e2b) {} }
         if (!didCr) { try { if (window.__talk && typeof window.__talk.signupOpen === 'function') { window.__talk.signupOpen('customer', {}); didCr = true; } } catch (e2c) {} }
         setTimeout(function () {
@@ -563,7 +567,7 @@
           var model = $('cr-model');
           if (model && !model.value) model.value = L[0].slice(0, 40);
         }, 900);
-        try { window.__rkDocScanOpened = { kind: 'car', target: 'signup-customer', hasText: hasText, memo: memo, at: Date.now() }; } catch (eCr9) {}
+        try { window.__rkDocScanOpened = { kind: 'car', target: 'signup-customer', driverQueued: !!(window.__talkSignupPrefill && window.__talkSignupPrefill.driver), hasText: hasText, memo: memo, at: Date.now() }; } catch (eCr9) {}
         toast(hasText ? '내 차 등록에 넣었습니다 — 차량번호·연락처를 확인하세요' : '내 차 등록 화면을 열었어요 — 사진을 찍으면 차량번호가 저절로 채워져요');
         return;
       }

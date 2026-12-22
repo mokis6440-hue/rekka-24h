@@ -19073,7 +19073,7 @@
   function suOcrSync() {
     try {
       var o = suState.ocr;
-      window.__talkSignupOcr = o ? { kind: suState.kind, busy: !!o.busy, pct: o.pct || 0, msg: o.msg || '', label: o.label || '', err: o.err || '', doc: o.doc || '', filled: (o.filled || []).slice(), hit: Object.keys(suState.ocrHit || {}), at: o.at || 0 } : null;
+      window.__talkSignupOcr = o ? { kind: suState.kind, busy: !!o.busy, pct: o.pct || 0, msg: o.msg || '', label: o.label || '', err: o.err || '', doc: o.doc || '', engine: o.engine || '', filled: (o.filled || []).slice(), hit: Object.keys(suState.ocrHit || {}), at: o.at || 0 } : null;
     } catch (e0) {}
   }
   function suOcrBoxHtml() {
@@ -19108,7 +19108,8 @@
   function suOcrEndFail(kind, job, cause) {
     if (job !== suState.ocrJob || suState.kind !== kind || !suEl || suEl.hidden) return;
     var label = (suState.ocr && suState.ocr.label) || suOcrLabel(kind);
-    suState.ocr = { busy: false, pct: 100, label: label, msg: '', err: String(cause || '알 수 없음'), doc: (suState.ocr && suState.ocr.doc) || '', filled: [], at: Date.now() };
+    var engFail = (suState.ocr && suState.ocr.engine) || '';
+    suState.ocr = { busy: false, pct: 100, label: label, msg: '', err: String(cause || '알 수 없음'), doc: (suState.ocr && suState.ocr.doc) || '', engine: engFail, filled: [], at: Date.now() };
     suOcrSync();
     try { var old = suEl.querySelector('#suOcrBox'); if (old) old.outerHTML = suOcrBoxHtml(); } catch (e0) {}
     try { setToast('자동 판독 실패 (' + cause + ') — 사진은 첨부됐으니 빈 칸만 직접 입력해 주세요'); } catch (e1) {}
@@ -19132,16 +19133,17 @@
     } catch (e1) {}
     try { window.__talkSignup = { open: true, kind: kind, saved: false, local: false, server: 'idle', vals: suState.vals, missing: suState.miss.slice() }; } catch (e2) {}
   }
-  function suOcrDone(kind, text, job) {
-    if (job !== suState.ocrJob || suState.kind !== kind || !suEl || suEl.hidden) return;
+  function suOcrDone(kind, text, job, engineTag) {
+    if (job !== suState.ocrJob || suState.kind !== kind || !suEl || suEl.hidden) return false;
     var def = SU_KINDS[kind] || SU_KINDS.customer;
+    var engDone = engineTag || (suState.ocr && suState.ocr.engine) || '';
     var t = String(text || '');
-    if (!t.replace(/[^가-힣0-9A-Za-z]/g, '')) { suOcrEndFail(kind, job, '사진에서 글자를 찾지 못함'); return; }
+    if (!t.replace(/[^가-힣0-9A-Za-z]/g, '')) { suOcrEndFail(kind, job, '사진에서 글자를 찾지 못함'); return false; }
     var c = suOcrExtract(t, kind);
-    if (!c.doc) { suOcrEndFail(kind, job, '등록증 종류를 알아보지 못함'); return; }
+    if (!c.doc) { suOcrEndFail(kind, job, '등록증 종류를 알아보지 못함'); return false; }
     var label = suOcrLabel(kind, c.doc);
     if (suState.ocr) suState.ocr.doc = c.doc;
-    if ((kind === 'shop' || kind === 'fleet') && c.doc === 'car') { suOcrEndFail(kind, job, '자동차등록증으로 보여요 — 업체는 사업자등록증을 올려 주세요'); return; }
+    if ((kind === 'shop' || kind === 'fleet') && c.doc === 'car') { suOcrEndFail(kind, job, '자동차등록증으로 보여요 — 업체는 사업자등록증을 올려 주세요'); return false; }
     var mapped = suOcrValsFor(kind, c);
     var filled = [], labels = [];
     def.fields.forEach(function (f) {
@@ -19156,48 +19158,192 @@
     if (!filled.length) {
       var found = Object.keys(mapped).filter(function (k) { return mapped[k] && String(mapped[k]).trim(); });
       suOcrEndFail(kind, job, found.length ? '채울 칸을 찾지 못함' : '등록증 내용을 읽지 못함');
-      return;
+      return false;
     }
-    suState.ocr = { busy: false, pct: 100, label: label, msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: c.doc, filled: filled.slice(), labels: labels, at: Date.now() };
+    suState.ocr = { busy: false, pct: 100, label: label, msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: c.doc, engine: engDone, filled: filled.slice(), labels: labels, at: Date.now() };
     if (!suState.miss.length) suState.msg = '';
+    /* v816d — 같은 서류로 짝 탭(고객↔차주·기사 · 견인 업체↔물류·법인)에도 나뉘어 채워 둔다 */
+    try { var sib = SU_PAIR[kind]; if (sib) suPrefillTo(sib, suOcrValsFor(sib, c), c.doc); } catch (ePf0) {}
     suOcrSync();
     suOcrPaintDone(kind, filled);
     try { setToast('✅ ' + filled.length + '개 칸 자동 입력 완료'); } catch (e2) {}
+    return true;
+  }
+  /* ══ v816d — 4갈래 가입 «사진 → 자동 판독(OCR)»: AI 비전 먼저 → 실패·오프라인·미지원이면 현행 Tesseract.js 폴백 ══
+     ① window.rkCamOcrAsk (rk-field-v793.js · /api/vision mode:'ask') 로 구조화 JSON 을 먼저 묻는다
+        · 고객·차주·기사 탭 → 'car' (자동차등록증 질문 CAR_Q)
+        · 견인 업체·물류·법인 탭 → 'biz' (사업자등록증 질문 BIZ_Q)
+        · rk-field-v793.js 는 talk.html 에 없으면 이때 한 번만 지연 로딩한다
+     ② AI 응답이 없거나 비었거나 등록증으로 읽히지 않으면 → 기존 Tesseract.js(kor+eng) 경로로 자동 폴백 */
+  var SU_AI_FIELD_SRC = 'assets/rk-field-v793.js?v=816d';
+  var suAiLoadP = null;
+  var SU_PAIR = { customer: 'driver', driver: 'customer', shop: 'fleet', fleet: 'shop' };
+  var SU_PENDING = {};
+  function suOcrAiLoad(cb) {
+    if (typeof window.rkCamOcrAsk === 'function') { try { cb(true); } catch (e0) {} return; }
+    if (!suAiLoadP) {
+      suAiLoadP = new Promise(function (resolve) {
+        var done = false;
+        var fin = function (ok) { if (done) return; done = true; resolve(!!ok); };
+        try {
+          var sc = document.createElement('script');
+          sc.src = SU_AI_FIELD_SRC; sc.async = true; sc.setAttribute('data-rk-su-ai', '1');
+          sc.onload = function () { fin(typeof window.rkCamOcrAsk === 'function'); };
+          sc.onerror = function () { fin(false); };
+          document.head.appendChild(sc);
+          setTimeout(function () { fin(typeof window.rkCamOcrAsk === 'function'); }, 4500);
+        } catch (e1) { fin(false); }
+      });
+    }
+    suAiLoadP.then(cb, function () { try { cb(false); } catch (e2) {} });
+  }
+  function suOcrAiKind(kind) { return (kind === 'customer' || kind === 'driver') ? 'car' : 'biz'; }
+  function suOcrBlobDataUrl(img, cb) {
+    try {
+      if (img && typeof img === 'string') { cb(img); return; }
+      var rd = new FileReader();
+      rd.onload = function () { cb(String(rd.result || '')); };
+      rd.onerror = function () { cb(''); };
+      rd.readAsDataURL(img);
+    } catch (e0) { cb(''); }
+  }
+  /* AI 구조화 JSON → suOcrExtract 가 읽는 «등록증 줄글» 로 바꾼다(같은 파서·검증을 그대로 타게) */
+  function suOcrAiText(kind, j) {
+    var o = (j && typeof j === 'object') ? j : null;
+    if (!o) return '';
+    var g = function () { for (var i = 0; i < arguments.length; i++) { var v = o[arguments[i]]; if (v != null && String(v).trim()) return String(v).trim(); } return ''; };
+    var raw = g('rawText', 'text', 'originalText');
+    if (kind === 'shop' || kind === 'fleet') {
+      var bn = g('businessName', 'name', 'companyName'), no = g('bizNo', 'no', 'bizNumber'), rn = g('repName', 'ceo', 'representative');
+      var ad = g('address', 'addr'), bt = g('bizType', 'biztype', 'type'), bi = g('bizItem', 'item'), ph = g('phone', 'tel'), em = g('email');
+      if (!bn && !no && !rn && !ad && !bt && !bi && !ph && !em) return raw;
+      var L = ['사업자등록증'];
+      if (bn) L.push('법인명(단체명): ' + bn);
+      if (no) L.push('사업자등록번호: ' + no);
+      if (rn) L.push('대표자: ' + rn);
+      if (ad) L.push('사업장 소재지: ' + ad);
+      if (bt) L.push('업태: ' + bt);
+      if (bi) L.push('종목: ' + bi);
+      if (ph) L.push('대표 전화: ' + ph);
+      if (em) L.push('이메일: ' + em);
+      return L.join('\n');
+    }
+    var pl = g('plate', 'plateNumber', 'carNumber', 'car'), ow = g('owner', 'ownerName', 'name'), md = g('model', 'carName', 'carType');
+    var yr = g('year', 'modelYear'), ad2 = g('address', 'addr', 'usageBase'), ph2 = g('phone', 'tel'), vin = g('vin', 'vinNumber');
+    if (!pl && !ow && !md && !yr && !ad2 && !ph2 && !vin) return raw;
+    var L2 = ['자동차등록증'];
+    if (pl) L2.push('자동차등록번호: ' + pl);
+    if (ow) L2.push('소유자 성명: ' + ow);
+    if (md) L2.push('차명: ' + md);
+    if (yr) L2.push('연식: ' + (String(yr).replace(/[^0-9]/g, '') || yr) + '년식');
+    if (ad2) L2.push('사용본거지: ' + ad2);
+    if (ph2) L2.push('전화번호: ' + ph2);
+    if (vin) L2.push('차대번호: ' + vin);
+    return L2.join('\n');
+  }
+  function suOcrAiTry(img, kind, job, alive, cb) {
+    var started = Date.now();
+    var docKind = suOcrAiKind(kind);
+    suOcrAiLoad(function (ready) {
+      if (!alive()) { try { cb(false); } catch (e0) {} return; }
+      if (!ready || typeof window.rkCamOcrAsk !== 'function') {
+        try { window.__talkSignupOcrAi = { engine: 'none', kind: kind, docKind: docKind, ms: Date.now() - started, at: Date.now() }; } catch (e1) {}
+        try { cb(false); } catch (e2) {}
+        return;
+      }
+      suOcrBlobDataUrl(img, function (url) {
+        if (!alive()) return;
+        if (!url) { try { cb(false); } catch (e3) {} return; }
+        suOcrSetPct(18);
+        var settled = false;
+        var fin = function (ok) { if (settled) return; settled = true; try { cb(ok); } catch (e4) {} };
+        var to = setTimeout(function () {
+          if (!alive()) { fin(false); return; }
+          try { window.__talkSignupOcrAi = { engine: 'timeout', kind: kind, docKind: docKind, ms: Date.now() - started, at: Date.now() }; } catch (e5) {}
+          fin(false);
+        }, 16000);
+        var p = null;
+        try { p = window.rkCamOcrAsk(url, docKind); } catch (e6) {
+          clearTimeout(to);
+          try { window.__talkSignupOcrAi = { engine: 'error', err: 'throw', kind: kind, docKind: docKind, at: Date.now() }; } catch (e7) {}
+          fin(false); return;
+        }
+        if (!p || typeof p.then !== 'function') {
+          clearTimeout(to);
+          try { window.__talkSignupOcrAi = { engine: 'error', err: 'no-promise', kind: kind, docKind: docKind, at: Date.now() }; } catch (e8) {}
+          fin(false); return;
+        }
+        p.then(function (j) {
+          clearTimeout(to);
+          if (!alive()) { fin(true); return; }
+          var text = suOcrAiText(kind, j);
+          var fields = (j && typeof j === 'object') ? Object.keys(j).filter(function (k) { return j[k] != null && String(j[k]).trim(); }) : [];
+          try { window.__talkSignupOcrAi = { engine: 'ai', kind: kind, docKind: docKind, fields: fields, textLen: String(text || '').length, ms: Date.now() - started, at: Date.now() }; } catch (e9) {}
+          if (!text) { try { if (window.__talkSignupOcrAi) { window.__talkSignupOcrAi.engine = 'ai-empty'; window.__talkSignupOcrAi.fallbackAt = Date.now(); } } catch (e9b) {} fin(false); return; }
+          if (suState.ocr) suState.ocr.engine = 'ai';
+          suOcrSetPct(92);
+          var ok = false;
+          try { ok = !!suOcrDone(kind, text, job, 'ai'); } catch (e10) { ok = false; }
+          if (ok) { fin(true); return; }
+          /* AI 응답이 등록증으로 읽히지 않음 → 현행 Tesseract 로 폴백 */
+          try { if (window.__talkSignupOcrAi) { window.__talkSignupOcrAi.engine = 'ai-unparsed'; window.__talkSignupOcrAi.fallbackAt = Date.now(); } } catch (e11) {}
+          if (alive()) {
+            suState.ocr = { busy: true, pct: 12, label: suOcrLabel(kind), msg: '🔍 ' + suOcrLabel(kind) + ' 읽는 중...', err: '', doc: '', engine: 'tesseract', filled: [], at: Date.now() };
+            suOcrSync();
+            try { var old = suEl.querySelector('#suOcrBox'); if (old) old.outerHTML = suOcrBoxHtml(); } catch (e12) {}
+          }
+          fin(false);
+        })['catch'](function (e13) {
+          clearTimeout(to);
+          try { window.__talkSignupOcrAi = { engine: 'error', err: String((e13 && e13.message) || e13 || 'net').slice(0, 60), kind: kind, docKind: docKind, ms: Date.now() - started, at: Date.now() }; } catch (e14) {}
+          fin(false);
+        });
+      });
+    });
+  }
+  function suOcrTess(img, kind, job, alive) {
+    suOcrSetPct(10);
+    suOcrLoad(function (err) {
+      if (!alive()) return;
+      if (err) { suOcrEndFail(kind, job, err === 'timeout' ? '인터넷 연결 지연' : '판독 프로그램을 불러오지 못함(인터넷 확인)'); return; }
+      var run = null;
+      try {
+        if (suState.ocr) suState.ocr.engine = 'tesseract';
+        run = window.Tesseract.recognize(img, 'kor+eng', {
+          logger: function (m) {
+            if (!alive()) return;
+            var st = String((m && m.status) || ''), pr = (m && typeof m.progress === 'number') ? m.progress : 0;
+            if (/recognizing/i.test(st)) suOcrSetPct(26 + pr * 70);
+            else if (/traineddata|language/i.test(st)) suOcrSetPct(16);
+            else if (/initializing|loading|core/i.test(st)) suOcrSetPct(9);
+          }
+        });
+      } catch (e2) { suOcrEndFail(kind, job, '판독 실행 오류'); return; }
+      if (!run || !run.then) { suOcrEndFail(kind, job, '판독 응답 없음'); return; }
+      run.then(function (r) {
+        if (!alive()) return;
+        suOcrSetPct(100);
+        var text = (r && r.data && r.data.text) || '';
+        suOcrDone(kind, text, job, 'tesseract');
+      })['catch'](function (e3) {
+        if (!alive()) return;
+        suOcrEndFail(kind, job, '판독 오류(' + String((e3 && e3.message) || e3 || 'net').slice(0, 30) + ')');
+      });
+    });
   }
   function suOcrStart(file, kind) {
     var job = ++suState.ocrJob;
     var label = (suState.ocr && suState.ocr.label) || suOcrLabel(kind);
-    if (!suState.ocr || !suState.ocr.busy) suState.ocr = { busy: true, pct: 2, label: label, msg: '🔍 ' + label + ' 읽는 중...', err: '', doc: '', filled: [], at: Date.now() };
+    if (!suState.ocr || !suState.ocr.busy) suState.ocr = { busy: true, pct: 2, label: label, msg: '🔍 ' + label + ' 읽는 중...', err: '', doc: '', engine: '', filled: [], at: Date.now() };
     suOcrSync(); suOcrPaintBusy();
     var alive = function () { return job === suState.ocrJob && suState.kind === kind && suEl && !suEl.hidden; };
     suOcrShrink(file, function (img) {
       if (!alive()) return;
       suOcrSetPct(6);
-      suOcrLoad(function (err) {
-        if (!alive()) return;
-        if (err) { suOcrEndFail(kind, job, err === 'timeout' ? '인터넷 연결 지연' : '판독 프로그램을 불러오지 못함(인터넷 확인)'); return; }
-        var run = null;
-        try {
-          run = window.Tesseract.recognize(img, 'kor+eng', {
-            logger: function (m) {
-              if (!alive()) return;
-              var st = String((m && m.status) || ''), pr = (m && typeof m.progress === 'number') ? m.progress : 0;
-              if (/recognizing/i.test(st)) suOcrSetPct(26 + pr * 70);
-              else if (/traineddata|language/i.test(st)) suOcrSetPct(16);
-              else if (/initializing|loading|core/i.test(st)) suOcrSetPct(9);
-            }
-          });
-        } catch (e2) { suOcrEndFail(kind, job, '판독 실행 오류'); return; }
-        if (!run || !run.then) { suOcrEndFail(kind, job, '판독 응답 없음'); return; }
-        run.then(function (r) {
-          if (!alive()) return;
-          suOcrSetPct(100);
-          var text = (r && r.data && r.data.text) || '';
-          suOcrDone(kind, text, job);
-        })['catch'](function (e3) {
-          if (!alive()) return;
-          suOcrEndFail(kind, job, '판독 오류(' + String((e3 && e3.message) || e3 || 'net').slice(0, 30) + ')');
-        });
+      /* ① AI 비전(rkCamOcrAsk) 먼저 → ② 실패/오프라인/미지원이면 현행 Tesseract */
+      suOcrAiTry(img, kind, job, alive, function (okAi) {
+        if (!alive() || okAi) return;
+        suOcrTess(img, kind, job, alive);
       });
     });
   }
@@ -19241,7 +19387,7 @@
       if (t.closest('[data-supopx]')) { suPopClose(); return; }
       if (t.closest('#suPopSave')) { suPopSubmit(); return; }
       var k = t.closest('[data-sukind]');
-      if (k) { suState.kind = k.getAttribute('data-sukind'); suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle'; suState.pop = null; suState.popErr = ''; suState.vals = suValsFromSaved(suState.kind); suPhotoRestore(suState.kind); suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); renderSignup(); return; }
+      if (k) { suState.kind = k.getAttribute('data-sukind'); suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle'; suState.pop = null; suState.popErr = ''; suState.vals = suValsFromSaved(suState.kind); suPhotoRestore(suState.kind); suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); try { suApplyPending(suState.kind); } catch (ePd2) {} renderSignup(); return; }
       if (t.closest('#suCamBtn')) { suCamGuideOpen(); return; }
       if (t.closest('#suGalBtn')) { var fg = suEl.querySelector('#suGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
       if (t.closest('#suSave')) { suSubmit(); return; }
@@ -19572,6 +19718,38 @@
       window.__talkSignup = { open: true, kind: suState.kind, saved: true, local: true, server: suState.server, vals: suState.vals, missing: [] };
     } catch (e0) {}
   }
+  /* ══ v816d — 같은 서류로 4개 탭(고객·차주·기사·견인 업체·물류·법인)에 «나뉘어» 채우기 ══
+     · 짝 탭(고객↔차주·기사 · 견인 업체↔물류·법인)은 미리 채워 둔 값(SU_PENDING)을 탭을 열 때 그대로 적용한다
+     · rk-docscan-v655.js fillInto → rkSignupFillFromText(견인 업체) + rkFleetFillFromText(물류·법인)
+       · rkCustFillFromText(고객) + rkDriverFillFromText(차주·기사) 로 4개 탭이 모두 이어진다 */
+  function suPrefillTo(kind, mapped, doc) {
+    var def = SU_KINDS[kind]; if (!def || !mapped) return 0;
+    var clean = {}, n = 0;
+    def.fields.forEach(function (f) { var v = (mapped[f.id] == null ? '' : String(mapped[f.id]).trim()); if (v) { clean[f.id] = v; n++; } });
+    if (!n) return 0;
+    SU_PENDING[kind] = { mapped: clean, doc: doc || '', at: Date.now() };
+    try { window.__talkSignupPrefill = window.__talkSignupPrefill || {}; window.__talkSignupPrefill[kind] = { fields: Object.keys(clean), doc: doc || '', at: SU_PENDING[kind].at }; } catch (e0) {}
+    return n;
+  }
+  function suApplyPending(kind) {
+    var p = SU_PENDING[kind]; if (!p) return false;
+    delete SU_PENDING[kind];
+    var def = SU_KINDS[kind] || SU_KINDS.customer;
+    var filled = [], labels = [];
+    def.fields.forEach(function (f) {
+      var v = p.mapped[f.id]; if (!v) return;
+      var cur = String(suState.vals[f.id] == null ? '' : suState.vals[f.id]).trim();
+      if (cur && !suState.ocrAuto[f.id]) return;
+      suState.vals[f.id] = v; suState.ocrAuto[f.id] = 1; suState.ocrHit[f.id] = 1;
+      filled.push(f.id); labels.push([f.label.replace(/\(.*\)/, '').trim(), v]);
+      var mi = suState.miss.indexOf(f.id); if (mi >= 0) suState.miss.splice(mi, 1);
+    });
+    if (!filled.length) return false;
+    suState.ocr = { busy: false, pct: 100, label: suOcrLabel(kind, p.doc), msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: p.doc || '', engine: 'prefill', filled: filled.slice(), labels: labels, at: Date.now() };
+    suOcrSync();
+    try { window.__talkSignupPrefillApplied = window.__talkSignupPrefillApplied || {}; window.__talkSignupPrefillApplied[kind] = { filled: filled.slice(), doc: p.doc || '', at: Date.now() }; } catch (e1) {}
+    return true;
+  }
   function openSignup(kind, opts) {
     opts = opts || {};
     ensureSuDom();
@@ -19584,6 +19762,7 @@
     suPhotoRestore(suState.kind);
     suCamGuideClose();
     suEl.hidden = false;
+    try { suApplyPending(suState.kind); } catch (ePd0) {}
     renderSignup();
     try { window.__talkSignupOpen = suState.kind; } catch (eO0) {}
     rkStackPush('signup', function () { closeSignup(true); });   /* v815f — 내 차 정보·가입 패널 1겹 */
@@ -19591,6 +19770,7 @@
   }
   function closeSignup(silent) {
     if (suEl) suEl.hidden = true;
+    try { SU_PENDING = {}; } catch (ePd1) {}
     suState.pop = null; suState.popErr = '';
     try { suCamGuideClose(); } catch (eCg) {}
     suState.ocrJob++;
@@ -19673,10 +19853,15 @@
     var raw = String(text == null ? '' : text).trim();
     var mm = String(memo == null ? '' : memo).trim();
     try { openSignup('customer', {}); } catch (eCc0) { return false; }
+    /* v816d — 자동차등록증이면 suOcrExtract·suOcrValsFor 로 정확히 뽑는다
+       (예전 단순 정규식은 «차명: 포터2»·«자동차등록번호: …» 줄을 차종·지역으로 잘못 잡았다) */
+    var cEx = null, mapped = {};
+    try { cEx = suOcrExtract('자동차등록증\n' + raw, 'customer'); } catch (eEx0) { cEx = null; }
+    if (cEx && cEx.doc) { try { mapped = suOcrValsFor('customer', cEx) || {}; } catch (eEx1) { mapped = {}; } }
     var tel = (raw.match(/(01[016789]-?\d{3,4}-?\d{4})/) || [''])[0];
     var plate = (raw.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/) || [''])[0].replace(/\s+/g, '');
     var ls = raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-    var model = (ls.filter(function (x) { return /(톤|포터|봉고|마이티|노부스|메가트럭|파비스|카고|윙바디|탑차|승용|SUV|트럭|EV|전기)/i.test(x) && !/[가-힣]{1,2}\s?\d{2,4}|\d{2,3}[가-힣]\d{4}/.test(x); })[0] || '').slice(0, 30);
+    var model = (ls.filter(function (x) { return /(톤|포터|봉고|마이티|노부스|메가트럭|파비스|카고|윙바디|탑차|승용|SUV|트럭|EV|전기)/i.test(x) && !/[가-힣]{1,2}\s?\d{2,4}|\d{2,3}[가-힣]\d{4}/.test(x) && !/^\S+\s*[:：]/.test(x); })[0] || '').slice(0, 30);
     var area = (ls.filter(function (x) { return /(특별시|광역시|도|시|군|구)\s/.test(x) || /(경기|서울|인천|화성|안산|시흥|수원)/.test(x); })[0] || '').slice(0, 30);
     var name = '';
     var nm = raw.match(/(?:성명|이름|차주|대표자)\s*[:：]?\s*([가-힣]{2,6})/) || raw.match(/^([가-힣]{2,4})\s*$/);
@@ -19684,21 +19869,83 @@
     var def = SU_KINDS.customer;
     suState.ocrAuto = {}; suState.ocrHit = {}; suState.miss = []; suState.msg = '';
     var filled = [], labels = [];
-    var vals = { name: name, tel: tel, car: plate, model: model, area: area };
+    var guess = { name: name, tel: tel, car: plate, model: model, area: area };
+    var vals = {};
+    ['name', 'tel', 'car', 'model', 'area'].forEach(function (k) {
+      var v = (mapped && mapped[k] != null) ? String(mapped[k]).trim() : '';
+      if (!v) v = String(guess[k] || '').trim();
+      vals[k] = v;
+    });
     def.fields.forEach(function (f) {
       var v = String(vals[f.id] || '').trim(); if (!v) return;
       suState.vals[f.id] = v; suState.ocrAuto[f.id] = 1; suState.ocrHit[f.id] = 1;
       filled.push(f.id); labels.push([f.label.replace(/\(.*\)/, '').trim(), v]);
     });
-    if (filled.length) suState.ocr = { busy: false, pct: 100, label: '자동인식', msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: 'car', filled: filled.slice(), labels: labels, at: Date.now() };
+    var docOut = (cEx && cEx.doc) || 'car';
+    if (filled.length) suState.ocr = { busy: false, pct: 100, label: '자동인식', msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: docOut, engine: 'docscan', filled: filled.slice(), labels: labels, at: Date.now() };
     else suState.ocr = null;
     if (mm) suState.msg = '기타 사항: ' + mm;
     suOcrSync(); renderSignup();
-    try { window.__talkCustFromScan = { applied: filled.slice(), labels: labels.slice(), vals: JSON.parse(JSON.stringify(suState.vals)), memo: mm, at: Date.now() }; } catch (eCc1) {}
+    try { window.__talkCustFromScan = { applied: filled.slice(), labels: labels.slice(), vals: JSON.parse(JSON.stringify(suState.vals)), memo: mm, doc: docOut, at: Date.now() }; } catch (eCc1) {}
     try { setToast(filled.length ? ('✅ 내 차 등록 ' + filled.length + '칸을 채웠어요 — 확인 후 저장하세요') : '내 차 등록 화면을 열었어요 — 사진을 찍으면 차량번호가 저절로 채워져요'); } catch (eCc2) {}
     return true;
   }
   try { window.rkCustFillFromText = rkCustFillFromText; } catch (eCcf) {}
+
+  /* ══ v816d — 4탭 분배 훅: 견인 업체(signup)·고객(cust)에 이어 차주·기사·물류·법인도 서류 글자로 채운다 ══ */
+  function suFillTabFromText(kind, text, memo, opts) {
+    var raw = String(text == null ? '' : text).trim();
+    var mm = String(memo == null ? '' : memo).trim();
+    if (mm && raw.indexOf(mm) < 0) raw = (raw ? raw + '\n' : '') + '[기타 사항] ' + mm;
+    var doc0 = (kind === 'shop' || kind === 'fleet') ? 'biz' : 'car';
+    var c = null;
+    try { c = suOcrExtract(doc0 === 'biz' ? ('사업자등록증\n' + raw) : ('자동차등록증\n' + raw), kind); } catch (e0) { c = null; }
+    var mapped = (c && c.doc) ? suOcrValsFor(kind, c) : {};
+    var anyV = function (m) { return !!m && Object.keys(m).some(function (k) { return m[k] && String(m[k]).trim(); }); };
+    if (!anyV(mapped)) {
+      try {
+        var c2 = suOcrExtract(doc0 === 'biz' ? ('자동차등록증\n' + raw) : ('사업자등록증\n' + raw), kind);
+        if (c2 && c2.doc) { c = c2; mapped = suOcrValsFor(kind, c) || {}; }
+      } catch (e1) {}
+    }
+    if (opts && opts.queue) return suPrefillTo(kind, mapped, (c && c.doc) || doc0);
+    try { openSignup(kind, { info: true }); } catch (e2) { return false; }
+    suState.ocrAuto = {}; suState.ocrHit = {}; suState.miss = []; suState.msg = '';
+    var def = SU_KINDS[kind];
+    var filled = [], labels = [];
+    def.fields.forEach(function (f) {
+      var v = mapped[f.id]; v = (v == null ? '' : String(v).trim());
+      if (!v) return;
+      suState.vals[f.id] = v; suState.ocrAuto[f.id] = 1; suState.ocrHit[f.id] = 1;
+      filled.push(f.id); labels.push([f.label.replace(/\(.*\)/, '').trim(), v]);
+    });
+    if (filled.length) {
+      suState.ocr = { busy: false, pct: 100, label: suOcrLabel(kind, c && c.doc), msg: '✅ ' + filled.length + '개 칸 자동 입력 완료', err: '', doc: (c && c.doc) || '', engine: 'docscan', filled: filled.slice(), labels: labels, at: Date.now() };
+      var miss = [];
+      def.fields.forEach(function (f) { if (f.req && !String(suState.vals[f.id] == null ? '' : suState.vals[f.id]).trim()) miss.push(f.id); });
+      suState.miss = miss;
+    } else {
+      suState.ocr = null;
+    }
+    /* 같은 서류로 짝 탭(예: 견인 업체↔물류·법인 · 고객↔차주·기사)에도 나뉘어 채워 둔다 */
+    try { var sib = SU_PAIR[kind]; if (sib) suPrefillTo(sib, suOcrValsFor(sib, c || { doc: doc0 }), (c && c.doc) || doc0); } catch (eSib) {}
+    suOcrSync();
+    renderSignup();
+    try {
+      window.__talkFillFromScan = window.__talkFillFromScan || {};
+      window.__talkFillFromScan[kind] = { applied: filled.slice(), labels: labels.slice(), doc: (c && c.doc) || '', vals: JSON.parse(JSON.stringify(suState.vals)), at: Date.now() };
+    } catch (e3) {}
+    try {
+      setToast(filled.length
+        ? ('✅ ' + def.label + ' ' + filled.length + '칸을 스캔한 글자로 채웠어요 — 확인 후 저장하세요')
+        : (def.label + ' 화면을 열었어요 — 스캔한 글자에서 값을 찾지 못했어요. 칸을 직접 채워 주세요'));
+    } catch (e4) {}
+    return true;
+  }
+  function rkDriverFillFromText(text, memo, opts) { return suFillTabFromText('driver', text, memo, opts); }
+  function rkFleetFillFromText(text, memo, opts) { return suFillTabFromText('fleet', text, memo, opts); }
+  try { window.rkDriverFillFromText = rkDriverFillFromText; } catch (eDrF) {}
+  try { window.rkFleetFillFromText = rkFleetFillFromText; } catch (eFlF) {}
 
   /* ══════════════════════════════════════════════════════════════════════════
      v809 — 정품(index.html) 모듈 직통 지연 로딩 브리지 + UX 5종
@@ -20073,11 +20320,11 @@
        · onelink   원링크 고객 출동 상황실 · 기사 관제 (onelink-v614)
        · karaoke   레키 노래방 (yt-official-v622 + rk-karaoke-v730 + rk-kara-v796) */
   var TALK_BUNDLES = {
-    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=813c', 'assets/rk-kara-v796.css?v=813c'],
-      js: ['assets/yt-official-v622.js?v=813c', 'assets/rk-karaoke-v730.js?v=813c', 'assets/rk-kara-v796.js?v=813c'] },
+    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=816d', 'assets/rk-kara-v796.css?v=816d'],
+      js: ['assets/yt-official-v622.js?v=816d', 'assets/rk-karaoke-v730.js?v=816d', 'assets/rk-kara-v796.js?v=816d'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=815r'], js: ['assets/rk-docscan-v655.js?v=815r'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816d'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
