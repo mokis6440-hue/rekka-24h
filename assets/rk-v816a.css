@@ -1,0 +1,335 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816a — 2026-12-22 21차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
+   ① 홈 시작 화면(15장 위젯):
+      · 상단 빈 여백 축소 + 카드 스테이지 상향 · 실행선(3단 발광 손잡이 바) 상향
+      · 중앙 카드 조금 더 크게 / 양옆(사이드) 카드 폭 살짝 축소
+      · 15장 카드 하단 흰 제목 영역 높이·글자 크기·줄 간격 확대 (제목 잘림 0 · 2줄 허용)
+        (가운데 «공지사항 TV» 1599-4984 번호판·영상 아트 영역 유지)
+   ② 톡방 입력칸 왼쪽 [사진(갤러리)] 버튼 — <label for> 직접 연결(간접 .click() 금지)
+      · 입력 글씨·타자기 안내가 왼쪽 버튼 / 오른쪽 [투명]·[⋯]·[🔊] 를 가리지 않게
+        왼쪽 padding-left · 오른쪽 padding-right 동시 확보 (큰글씨 · 스마트 · ≤380)
+   ③ 도로 CCTV [+ 화면 추가] — 6칸 이후에도 실제 칸 추가(7·8·…·12) + 16:9 비율 유지
+      · 칸 수에 맞는 2열 그리드 자동 배치 · 칸 안에서 자연 스크롤(찌그러짐 0)
+   ④ 도로 CCTV 모든 탭·버튼 터치 반응 — :active / .rk-act scale(.95) + 밝기·배경 하이라이트
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ① 홈 위젯 — 시작 화면 기준선 상향 · 실행선 상향 · 카드 확대/축소 · 제목 확대
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ①-1 시작 화면(fresh) · 크게 보기(data-size="big") 홈 전용: 앱 높이를 살짝 줄여
+   손잡이 바(3단 발광 실행선)를 위로 끌어올린다 — 말림(collapsed)은 건드리지 않는다 */
+.tr-root[data-view="home"][data-mode="fresh"] .tr-app{ height:40.5%; }
+@media (max-height:700px){ .tr-root[data-view="home"][data-mode="fresh"] .tr-app{ height:39.5%; } }
+.tr-root[data-view="home"][data-size="big"]:not([data-mode="collapsed"]) .tr-app{ height:54%; }
+html.rk-big .tr-root[data-view="home"][data-size="big"]:not([data-mode="collapsed"]) .tr-app{ height:54%; }
+
+/* ①-2 스테이지 위쪽 여백 축소 — 카드 스테이지를 위로 끌어올린다 */
+.tr-root[data-view="home"] .tr-home.tr-home802{ padding-top:1px; }
+.tr-root[data-view="home"] .tr-pf{ padding-top:2px; }
+.tr-root[data-view="home"] .tr-pf-deck{ margin-top:0; }
+html.rk-big .tr-root[data-view="home"] .tr-home.tr-home802{ padding-top:1px !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf{ padding-top:2px !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-deck{ margin-top:0 !important; }
+/* 상단 칩 줄(tr-pf-top)도 조금 낮춰 카드가 위에서부터 시작하게 */
+.tr-root[data-view="home"] .tr-pf-top{ margin-bottom:0; }
+
+/* ①-3 카드 크기 — 가운데(선택) 카드 ↑ · 양옆 카드 살짝 ↓
+   (v815v: 트랙 38%/42%·높이 83%/81%, ≤400 큰글씨 45%·70%, max 168/188/172) */
+/* 스마트 모드 */
+.tr-root[data-view="home"] .tr-pf-card.is-c{ width:42% !important; max-width:176px !important; height:84% !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-l,
+.tr-root[data-view="home"] .tr-pf-card.is-r{ width:35% !important; max-width:140px !important; height:74% !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-l2,
+.tr-root[data-view="home"] .tr-pf-card.is-r2{ width:33% !important; max-width:130px !important; height:66% !important; }
+/* 큰글씨 모드 */
+html.rk-big .tr-root[data-view="home"] .tr-pf-card{ height:74% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c{ width:46% !important; max-width:196px !important; height:88% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r{ width:36% !important; max-width:152px !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l2,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r2{ width:32% !important; max-width:136px !important; }
+@media (max-width:400px){
+  /* 360 소형 폰 큰글씨 — 중앙 50% · 양옆 40% (전 v815v 45% 하나로 묶여 있던 것) */
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c{ width:50% !important; max-width:186px !important; height:86% !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l,
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r{ width:40% !important; max-width:150px !important; height:74% !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l2,
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r2{ width:35% !important; max-width:128px !important; height:66% !important; }
+}
+/* ①-4 양옆 카드 가로 위치 재조정 — 중앙이 넓어진 만큼 옆 카드가 자연스럽게 옆에 붙는다
+   (측정: 360 큰글씨 — 양옆 보이는 폭 85px · 412 큰글씨 90px · 스마트 70~88px) */
+.tr-root[data-view="home"] .tr-pf-card.is-l{ --pf-x:-86% !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-r{ --pf-x:86% !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-l2{ --pf-x:-115% !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-r2{ --pf-x:115% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l{ --pf-x:-87% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r{ --pf-x:87% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l2{ --pf-x:-120% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r2{ --pf-x:120% !important; }
+@media (max-width:400px){
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l{ --pf-x:-85% !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r{ --pf-x:85% !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l2{ --pf-x:-115% !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r2{ --pf-x:115% !important; }
+}
+
+/* ①-5 카드 제목 — 잘림 0(2줄 허용 · keep-all) + 넉넉한 높이/글자/줄 간격
+   (v815s: 큰글씨 중앙 제목·부제 nowrap/1줄 ellipsis → 2줄까지 허용으로 교체) */
+.tr-root[data-view="home"] .tr-pf-card .tr-pf-lb b,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card .tr-pf-lb b,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb b{
+  white-space:normal !important; word-break:keep-all; overflow-wrap:anywhere;
+  display:-webkit-box !important; -webkit-box-orient:vertical !important; -webkit-line-clamp:2 !important;
+  overflow:hidden !important; text-overflow:clip !important; max-width:100% !important;
+  line-height:1.2 !important;
+}
+.tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span{
+  display:-webkit-box !important; -webkit-box-orient:vertical !important; -webkit-line-clamp:2 !important;
+  white-space:normal !important; word-break:keep-all; overflow-wrap:anywhere;
+  overflow:hidden !important; text-overflow:clip !important; text-align:center !important;
+  max-width:100% !important; line-height:1.28 !important;
+}
+/* 스마트 모드 — 제목 줄 높이·가독성 업 */
+.tr-root[data-view="home"] .tr-pf-lb{ padding:6px 5px 7px; gap:3px; }
+.tr-root[data-view="home"] .tr-pf-lb em{ font-size:10px !important; line-height:17px !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb b{ font-size:17px !important; letter-spacing:-.5px !important; }
+.tr-root[data-view="home"] .tr-pf-card:not(.is-c) .tr-pf-lb b{ font-size:12.5px !important; letter-spacing:-.4px !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-l2 .tr-pf-lb b,
+.tr-root[data-view="home"] .tr-pf-card.is-r2 .tr-pf-lb b{ font-size:10.5px !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span{ font-size:12px !important; line-height:1.3 !important; font-weight:800 !important; color:#33597b !important; }
+/* 큰글씨 모드 — 더 크고 넉넉하게 */
+html.rk-big .tr-root[data-view="home"] .tr-pf-lb{ padding:7px 5px 8px !important; gap:3px !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-lb em{ font-size:11.5px !important; line-height:19px !important; margin-bottom:1px; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb b{ font-size:21px !important; letter-spacing:-.5px !important; line-height:1.2 !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card:not(.is-c) .tr-pf-lb b{ font-size:15.5px !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l2 .tr-pf-lb b,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r2 .tr-pf-lb b{ font-size:12.5px !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span{ font-size:14px !important; line-height:1.3 !important; }
+@media (max-width:400px){
+  html.rk-big .tr-root[data-view="home"] .tr-pf-lb{ padding:6px 4px 7px !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-lb em{ font-size:11px !important; line-height:18px !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb b{ font-size:19.5px !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card:not(.is-c) .tr-pf-lb b{ font-size:15px !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l2 .tr-pf-lb b,
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r2 .tr-pf-lb b{ font-size:12px !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span{ font-size:13px !important; letter-spacing:-.2px !important; }
+}
+/* 자동인식 카메라 카드(3줄 구성) — 하단 안내줄까지 쾌적하게 */
+html.rk-big .tr-root[data-view="home"] .tr-pf-card[data-pf="scan"].is-c .tr-pf-lb .tr-pf-foot2{ font-size:11px !important; line-height:1.2 !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card[data-pf="scan"]:not(.is-c) .tr-pf-lb .tr-pf-foot2{ display:none !important; }
+@media (max-width:400px){
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card[data-pf="scan"].is-c .tr-pf-lb .tr-pf-foot2{ font-size:10px !important; }
+}
+/* 양옆 카드 제목은 «보이는 부분» 안에 들어오게 폭 제한 — 중앙 카드 뒤로 글자가 가려져 잘려 보이지 않게 (360 실측: 보이는 부분 92px 중 글자영역 78px) */
+.tr-root[data-view="home"] .tr-pf-card.is-l .tr-pf-lb b,
+.tr-root[data-view="home"] .tr-pf-card.is-r .tr-pf-lb b{ max-width:70% !important; }
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l .tr-pf-lb b,
+html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r .tr-pf-lb b{ -webkit-line-clamp:3 !important; font-size:14.5px !important; max-width:70% !important; }
+.tr-root[data-view="home"] .tr-pf-card.is-l .tr-pf-lb b,
+.tr-root[data-view="home"] .tr-pf-card.is-r .tr-pf-lb b{ max-width:70% !important; -webkit-line-clamp:3 !important; }
+.tr-root[data-view="home"] .tr-pf-card[data-pf="cctv"]:not(.is-c) .tr-pf-lb b{ font-size:11px !important; letter-spacing:-.35px !important; }
+@media (max-width:400px){
+  .tr-root[data-view="home"] .tr-pf-card[data-pf="cctv"]:not(.is-c) .tr-pf-lb b{ font-size:11px !important; }
+}
+html.rk-big .tr-root[data-view="home"] .tr-pf-card[data-pf="cctv"]:not(.is-c) .tr-pf-lb b{ font-size:13px !important; letter-spacing:-.4px !important; max-width:70% !important; }
+@media (max-width:400px){
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-l .tr-pf-lb b,
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-r .tr-pf-lb b{ font-size:14.5px !important; }
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card[data-pf="cctv"]:not(.is-c) .tr-pf-lb b{ font-size:13px !important; }
+}
+/* 다크 모드 — 제목 판독성 유지 */
+@media (prefers-color-scheme: dark){
+  html.rk-big .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span,
+  .tr-root[data-view="home"] .tr-pf-card.is-c .tr-pf-lb span{ color:#cfe6fa !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ② 톡방 입력칸 왼쪽 [사진(갤러리)] 버튼 — <label for="chatGalleryInput">
+   ══════════════════════════════════════════════════════════════════════════════ */
+#talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn{
+  position:absolute; left:5px; top:50%; transform:translateY(-50%); z-index:4;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; min-width:30px; padding:0; margin:0; border-radius:50%;
+  border:1.5px solid #bae6fd; background:rgba(255,255,255,.96); color:#0369a1;
+  box-shadow:0 2px 8px rgba(26,105,170,.14); cursor:pointer;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  -webkit-user-select:none; user-select:none;
+  transition:transform .12s ease, background .18s ease, color .18s ease, border-color .18s ease;
+}
+#talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn svg{ display:block; width:17px; height:17px; pointer-events:none; }
+#talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn:active,
+#talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn.rk-act{
+  transform:translateY(-50%) scale(.92); background:#e0f2fe; border-color:#7dd3fc; color:#075985;
+}
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn{ width:34px; height:34px; min-width:34px; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn svg{ width:19px; height:19px; }
+@media (max-width:380px){
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn{ width:30px; height:30px; min-width:30px; left:4px; }
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn svg{ width:17px; height:17px; }
+}
+/* 앨범 선택 input — display:none 금지(라벨 직접 연결). 화면 밖 1px 로만 숨긴다 */
+.tr-galinput{
+  position:absolute !important; left:-9999px !important; top:auto !important;
+  width:1px !important; height:1px !important; padding:0 !important; margin:0 !important;
+  opacity:0 !important; overflow:hidden !important; border:0 !important; pointer-events:none;
+}
+/* 입력 글씨·타자기 안내 왼쪽 여백 — 사진 버튼(5..39/35..65)과 겹침 0 */
+#talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-left:38px !important; }
+#talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-left:38px !important; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-left:44px !important; }
+html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-left:44px !important; }
+@media (max-width:380px){
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-text{ padding-left:38px !important; padding-right:128px !important; }
+  html.rk-big #talkRoot .tr-inputbar .tr-typewrap .tr-typeph{ padding-left:38px !important; padding-right:128px !important; font-size:16px !important; }
+}
+/* 투명 모드(유리)에서도 사진 버튼이 또렷하게 */
+.tr-root[data-chat-trans="1"] .tr-typewrap > .tr-galbtn{
+  background:rgba(14,36,68,.42) !important; border-color:rgba(255,255,255,.42) !important; color:#f8fcff !important;
+  box-shadow:0 3px 10px rgba(0,8,20,.3) !important;
+}
+.tr-root[data-chat-trans="1"][data-bg-lum="light"] .tr-typewrap > .tr-galbtn{ color:#06203a !important; }
+/* 다크 모드 */
+@media (prefers-color-scheme: dark){
+  #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn{
+    background:rgba(13,32,49,.94) !important; border-color:rgba(125,211,252,.38) !important; color:#9bd8ff !important;
+    box-shadow:0 2px 8px rgba(0,0,0,.35) !important;
+  }
+  #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn:active,
+  #talkRoot .tr-inputbar .tr-typewrap > .tr-galbtn.rk-act{ background:rgba(14,58,96,.98) !important; color:#e0f2fe !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ③ 도로 CCTV [+ 화면 추가] — 6칸 이후(7·8·9·10·11·12)에도 실제 칸 추가 · 16:9 유지
+   (기존 v815h/v813: :not([data-wall="6"]) 에서 높이 162~190px 고정 + aspect-ratio:auto
+    → 7칸 이상이면 찌그러짐/빈틈. 같은 셀렉터보다 우선순위 높게(4중 id) 덮어쓴다)
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 899px){
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="6"],
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="7"],
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="8"],
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="9"],
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="10"],
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="11"],
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="12"]{
+    height: auto !important;
+    max-height: 30vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    grid-template-rows: none !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    gap: 4px !important;
+    padding: 1px 1px 2px !important;
+    scrollbar-width: thin;
+  }
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="6"] .rkc-rt,
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="7"] .rkc-rt,
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="8"] .rkc-rt,
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="9"] .rkc-rt,
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="10"] .rkc-rt,
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="11"] .rkc-rt,
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room[data-wall="12"] .rkc-rt{
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+  }
+  /* 새로 추가된 칸은 살짝 강조(어디에 생겼는지 한눈에) */
+  body #cctv-sheet #cctv-pane1 #cctv-player.room #cctv-room .rkc-rt.rk816-new{
+    animation: rk816NewCell 1.5s ease-out 1;
+  }
+  @keyframes rk816NewCell{
+    0%{ box-shadow: 0 0 0 3px #38bdf8, 0 0 18px rgba(56,189,248,.85); border-color:#38bdf8; }
+    100%{ box-shadow: 0 2px 10px rgba(2,8,20,.35); }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ④ 도로 CCTV 모든 탭·버튼 터치 반응 — scale(.95) + 밝기/배경 하이라이트
+   · :active 와 함께 JS(.rk-act, pointerdown 즉시)로 300ms 지연 없이 바로 반응
+   ══════════════════════════════════════════════════════════════════════════════ */
+body #cctv-sheet .rk782-tb,
+body #cctv-sheet .rk782-x,
+body #cctv-sheet .cctv-tab,
+body #cctv-sheet .cctv-favadd,
+body #cctv-sheet .cctv-mvbtn,
+body #cctv-sheet #cctv-duotoggle button,
+body #cctv-sheet .cctv-q-btn,
+body #cctv-sheet .cctv-mic,
+body #cctv-sheet #rk814-cctvtools .rk814-tbtn,
+body #cctv-sheet #cctv-bnav .cnvb,
+body #cctv-sheet #rk815hTools .rk815h-tg,
+body #cctv-sheet .cctv-mapbox > .cctv-more,
+body #cctv-sheet .cctv-mapbox > .rk815f-rb .rk815f-rb-search,
+body #cctv-sheet .rk815h-nation,
+body #cctv-sheet .cctv-chip,
+body #cctv-sheet .cctv-tab2,
+body #cctv-sheet [data-ctab]{
+  transition: transform .09s ease, filter .09s ease, background-color .14s ease, box-shadow .14s ease, color .14s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: manipulation;
+}
+body #cctv-sheet .rk782-tb:active,
+body #cctv-sheet .rk782-tb.rk-act,
+body #cctv-sheet .rk782-x:active,
+body #cctv-sheet .rk782-x.rk-act,
+body #cctv-sheet .cctv-tab:active,
+body #cctv-sheet .cctv-tab.rk-act,
+body #cctv-sheet .cctv-favadd:active,
+body #cctv-sheet .cctv-favadd.rk-act,
+body #cctv-sheet .cctv-mvbtn:active,
+body #cctv-sheet .cctv-mvbtn.rk-act,
+body #cctv-sheet #cctv-duotoggle button:active,
+body #cctv-sheet #cctv-duotoggle button.rk-act,
+body #cctv-sheet .cctv-q-btn:active,
+body #cctv-sheet .cctv-q-btn.rk-act,
+body #cctv-sheet #rk814-cctvtools .rk814-tbtn:active,
+body #cctv-sheet #rk814-cctvtools .rk814-tbtn.rk-act,
+body #cctv-sheet #cctv-bnav .cnvb:active,
+body #cctv-sheet #cctv-bnav .cnvb.rk-act,
+body #cctv-sheet #rk815hTools .rk815h-tg:active,
+body #cctv-sheet #rk815hTools .rk815h-tg.rk-act,
+body #cctv-sheet .cctv-mapbox > .cctv-more:active,
+body #cctv-sheet .cctv-mapbox > .cctv-more.rk-act,
+body #cctv-sheet .cctv-mapbox > .rk815f-rb .rk815f-rb-search:active,
+body #cctv-sheet .cctv-mapbox > .rk815f-rb .rk815f-rb-search.rk-act,
+body #cctv-sheet .rk815h-nation:active,
+body #cctv-sheet .rk815h-nation.rk-act,
+body #cctv-sheet .cctv-chip:active,
+body #cctv-sheet .cctv-chip.rk-act,
+body #cctv-sheet [data-ctab]:active,
+body #cctv-sheet [data-ctab].rk-act{
+  transform: scale(.95) !important;
+  filter: brightness(.9) saturate(1.18) !important;
+  box-shadow: inset 0 0 0 999px rgba(14,165,233,.14), 0 0 0 2px rgba(56,189,248,.45) !important;
+}
+/* 가운데 정렬(translateY(-50%))을 쓰는 검색 마이크 버튼 — 위치는 유지하고 크기만 */
+body #cctv-sheet .cctv-mic:active,
+body #cctv-sheet .cctv-mic.rk-act{ transform: translateY(-50%) scale(.95) !important; }
+/* 하단 5버튼은 아이콘까지 함께 눌리는 느낌(기존 .cnvb-ic scale .93 유지 + 전체 scale) */
+body #cctv-sheet #cctv-bnav .cnvb:active .cnvb-ic,
+body #cctv-sheet #cctv-bnav .cnvb.rk-act .cnvb-ic{ transform: scale(.88) !important; }
+/* 2-1 목록·2-2 설명서 안의 목록 항목·버튼도 동일하게 */
+body #cctv-sheet .cctv-listitem:active, body #cctv-sheet .cctv-listitem.rk-act,
+body #cctv-sheet .cctv-fav:active, body #cctv-sheet .cctv-fav.rk-act,
+body #cctv-sheet .cctv-copy:active, body #cctv-sheet .cctv-copy.rk-act,
+body #cctv-sheet .cctv-btn:active, body #cctv-sheet .cctv-btn.rk-act,
+body #cctv-sheet .cctv-again:active, body #cctv-sheet .cctv-again.rk-act,
+body #cctv-sheet .cctv-maptab:active, body #cctv-sheet .cctv-maptab.rk-act,
+body #cctv-sheet .cctv-mapbtn:active, body #cctv-sheet .cctv-mapbtn.rk-act,
+body #cctv-sheet .cctv-tool:active, body #cctv-sheet .cctv-tool.rk-act,
+body #cctv-sheet .cctv-rotbtn:active, body #cctv-sheet .cctv-rotbtn.rk-act,
+body #cctv-sheet .cctv-blank .cb-btn:active, body #cctv-sheet .cctv-blank .cb-btn.rk-act,
+body #cctv-sheet .rk782-pg + button:active, body #cctv-sheet .rk782-pg + button.rk-act{
+  transform: scale(.95) !important;
+  filter: brightness(.9) saturate(1.18) !important;
+  box-shadow: inset 0 0 0 999px rgba(14,165,233,.14) !important;
+}
+/* ⌘ 도로 CCTV 탭(모니터/2-1 목록/2-2 설명서)은 누르는 즉시 색 하이라이트 — 선택 상태(.on)는 유지 */
+body #cctv-sheet .rk782-tb.rk-act,
+body #cctv-sheet .rk782-tb:active{ outline: 2px solid rgba(56,189,248,.75); outline-offset: -2px; }

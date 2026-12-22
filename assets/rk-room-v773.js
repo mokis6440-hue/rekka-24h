@@ -40,7 +40,7 @@
     obs: 0, lastFit: 0, count: 0, cols: 2, pool: [], fetching: 0, queue: [], busy: 0,
     io: null, mask: 0, alerts: {}, alertSig: '', alertAt: 0, alertN: 0, liveSet: {}, inc: null,
     override: {}, failed: {}, swaps: 0, healthy: {}, mainAt: 0, pumpT: 0,
-    rotStep: 0, rotAt: 0, mirrorRaf: 0, mirrorWait: 0
+    rotStep: 0, rotAt: 0, mirrorRaf: 0, mirrorWait: 0, mobWant: 0
   };
   /* v813 — 4+1(모바일 4칸)에서는 4칸 모두 라이브 허용(넓은 상황실만 MAX_STREAM=3 유지)
      v815f — ＋화면(6칸)에서도 4채널은 꽉 채워 라이브 유지(5·6번은 썸네일/미리보기)
@@ -1293,7 +1293,7 @@
       if ((!mm || !mm.stream) && itemsAll().length && typeof window.rkCctvPlay === 'function') window.rkCctvPlay(0);
     } catch (eM0) {}
     R.count = defaultCount();
-    if (!wide()) R.count = 4;
+    if (!wide()) R.count = (R.mobWant && R.mobWant > 4) ? R.mobWant : 4;
     R.mainAt = Date.now();   /* v815h ③ — 메인 1화면 먼저(방 칸 라이브 승격은 700ms 뒤부터 순차) */
     buildGrid(R.count);
     R.sig = '';
@@ -1315,22 +1315,40 @@
     if (on === undefined) on = !R.on;
     return setRoom(on);
   }
-  /* v814 — [＋ 화면 추가] (CCTV 1줄 도구 바): 모바일 4→6칸(+2·최대 6) · 와이드 상황실은 다음 칸 수 단계로 */
+  /* v814 — [＋ 화면 추가] (CCTV 1줄 도구 바): 모바일 4→6칸(+2·최대 6) · 와이드 상황실은 다음 칸 수 단계로
+     v816a — 모바일도 6칸 이후 [＋ 화면 추가] 한 번에 +1칸(7·8·…·12) 실제 추가 · 16:9 비율 유지(CSS rk-v816a.css) */
   function rkRoomAdd() {
     ensureUI();
     if (!R.on) { setRoom(true, true); }
     if (!wide()) {
       var cur = R.cells.length || ($('cctv-room') ? $('cctv-room').querySelectorAll('.rkc-rt').length : 4);
-      if (cur >= 6) { toast('화면은 최대 6칸까지 추가할 수 있어요.'); return false; }
-      R.count = 6;
-      buildGrid(6);
+      var MOB_MAX = 12;
+      if (cur >= MOB_MAX) { toast('화면은 최대 ' + MOB_MAX + '칸까지 추가할 수 있어요.'); return false; }
+      var next = cur < 6 ? 6 : cur + 1;
+      R.count = next;
+      R.mobWant = next;
+      buildGrid(next);
       R.sig = '';
       paintRoom(true);
       startTimer();
       var note = $('cctv-room-note');
       if (note) note.textContent = noteText();
-      toast('화면을 6칸(2×3)으로 늘렸어요 — 칸을 톡 누르면 100% 크게 봅니다.');
-      try { window.__rkRoom814add = { n: 6, at: Date.now() }; } catch (eA0) {}
+      var g816 = $('cctv-room');
+      if (g816) { try { g816.scrollTop = g816.scrollHeight; } catch (eScr) {} }
+      /* 새로 붙은 칸은 잠깐 반짝 강조 — 어디에 추가됐는지 한눈에 */
+      try {
+        var cels816 = g816 ? g816.querySelectorAll('.rkc-rt') : [];
+        for (var ci = cur; ci < cels816.length; ci++) {
+          (function (el) {
+            if (!el) return;
+            el.classList.remove('rk816-new'); void el.offsetWidth; el.classList.add('rk816-new');
+            setTimeout(function () { try { el.classList.remove('rk816-new'); } catch (e0) {} }, 1700);
+          })(cels816[ci]);
+        }
+      } catch (eNw) {}
+      toast(next === 6 ? '화면을 6칸(2×3)으로 늘렸어요 — 칸을 톡 누르면 100% 크게 봅니다.'
+        : ('CCTV 칸을 ' + next + '칸으로 늘렸어요 — 새 칸은 아래로 스크롤해 볼 수 있어요.'));
+      try { window.__rkRoom814add = { n: next, at: Date.now(), prev: cur }; } catch (eA0) {}
       return true;
     }
     var idx = COUNTS.indexOf(R.count);

@@ -785,6 +785,22 @@
     return true;
   }
   /* [저장 · 분석]: 1장 = 기존 단일 분석+저장 · 2~25장 = 일괄 저장 + 여러 각도 종합 묶음 분석 */
+  /* v816a — 톡방 입력칸 왼쪽 [사진(갤러리)]로 고른 사진 → 기존 사진 판독 파이프라인
+     (1장: analyzeShot / 여러 장: analyzeBundle 종합 묶음 판독) — 카메라 앨범 선택과 같은 길 */
+  function pickGallery(urls) {
+    var list = (urls || []).filter(function (u) { return !!u; });
+    if (!list.length) return false;
+    var now = Date.now();
+    var shots = list.slice(0, 10).map(function (u, i) { return { dataUrl: u, at: now + i }; });
+    try { window.__talkGalleryPickStart = { n: shots.length, at: now }; } catch (eG0) {}
+    if (shots.length === 1) {
+      S.shotData = shots[0].dataUrl; S.shotAt = shots[0].at;
+      analyzeShot(shots[0].dataUrl, false);
+      return true;
+    }
+    analyzeBundle(shots);
+    return true;
+  }
   function saveAnalyze() {
     if (!S.open) return false;
     if (S.analyzing || S.bundleBusy) { showToast('판독 중이에요 · 잠시만 기다려 주세요'); return false; }
@@ -2010,7 +2026,7 @@
     /* v807d — 카메라 위 한 줄 안내 */
     setGuide: setGuide, getGuide: function () { return S.guide; },
     /* v815j ① — 연속 촬영 1~25장 버퍼 · × 삭제 · 초기화 · [저장 · 분석] */
-    saveAnalyze: saveAnalyze, removeShot: removeShot, clearShots: clearShots, doShoot: doShoot,
+    saveAnalyze: saveAnalyze, removeShot: removeShot, clearShots: clearShots, doShoot: doShoot, pickGallery: pickGallery,
     getShots: function () { return S.shots.slice(); },
     getShotCount: function () { return S.shots.length; },
     getBundleInfo: function () { return S.lastBundle; },
