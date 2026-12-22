@@ -405,6 +405,15 @@
     /* v815m — 홈 부채꼴 카드: #rkTabBar 노출·고정/말림·드래그 높이 변화에도 scale 축소 금지(가로 좁아지고 세로로 찌그러짐 0 · 좌우 여백 0) */
     var homeKeep = state.view === 'home';
     if (homeKeep) root.classList.remove('tr-film-shrink');
+    /* v816h ② — 접힌 유튜브(영상 + 검색 1줄 + 더보기): 표준 프레임 높이를 그대로 쓴다(scale 축소·필름 축소 금지) */
+    if (state.view === 'youtube' && root.classList.contains('rk816h-ytfold') && state.mode === 'expanded') {
+      root.classList.remove('tr-film-shrink');
+      root.style.removeProperty('--film-h');
+      root.style.removeProperty('--film-s');
+      try { window.__talkFilm = { base: filmBaseH, h: h, s: 1, shrink: false, ytFold: true }; } catch (eFfY) {}
+      try { if (typeof syncVolBar === 'function') syncVolBar(); } catch (eFfY2) {}
+      return;
+    }
     if (homeCompact) { try { if (viewsHost.scrollLeft) viewsHost.scrollLeft = 0; } catch (eHs0) {} }
     if (homeCompact) { try { if (typeof updateHomeMini === 'function') updateHomeMini(); } catch (eHm0) {} }
     if (state.mode === 'fresh') {
@@ -1530,8 +1539,12 @@
     rkTabPrevView = prevViewForDoc;
     if (!rkTabSuppress) { try { rkTabHookViewOpen(name, opts); } catch (eTbH) {} }
     if (changed && /^(youtube|reel|route|cctv|docset|fee|naver|main|multi|home|daily|docscan|simpfee)$/.test(name)) { try { blurInputForScreen('view:' + name); } catch (eBv0) {} }
-    /* v801y — 새 화면을 열거나 새 유튜브 영상을 틀면 위 화면을 기본 높이로 펼친다(자동 말림 29% 해소) */
-    if (changed || opts.query != null) ensureViewExpanded('open:' + name);
+    /* v801y — 새 화면을 열거나 새 유튜브 영상을 틀면 위 화면을 기본 높이로 펼친다(자동 말림 29% 해소)
+       v816h ④ — 노래·영상 재생 요청이면 접혀 있던 유튜브(전체화면 위 질문 ask-mode 포함)를 자동으로 펼쳐 보여 준다 */
+    if (changed || opts.query != null) {
+      if (state.askFull) { try { rk816fAskExit(); } catch (eAskO) {} }
+      ensureViewExpanded('open:' + name);
+    }
     var raw = opts.raw || '';
     if (changed) {
       /* v809 — 다른 화면으로 넘어가면 열려 있던 정품 오버레이(전국관제·CCTV·원링크·단톡방·노래방)는 닫아 잔상 0 */
@@ -1548,6 +1561,7 @@
       });
       state.view = name;
       root.setAttribute('data-view', name);
+      try { if (typeof ytSyncFold === 'function') ytSyncFold(); } catch (eYsF0) {}   /* v816h ② — 유튜브를 떠나면 목록 접힘 클래스·더보기 버튼 정리 */
       if (name !== 'multi') { try { if (typeof mm !== 'undefined' && mm) mm.keepOpen = false; } catch (eMoK) {} }
       /* v814b ⑤ — 투명 모드에서 화면이 바뀌면 새 배경 밝기를 바로 다시 샘플 */
       try { if (isChatTrans()) bgLumKick(); } catch (eBlv) {}
@@ -1597,6 +1611,7 @@
       else if (ytState.items.length) {
         if (ytFrame && ytFrame.getAttribute('data-blank') === '1') playYoutube(ytState.idx);
         cancelLoading();
+        try { ytSyncFold(); } catch (eYf0) {}
       } else cancelLoading();
     } else if (name === 'naver') {
       if (opts.query != null) setSearchPanel(opts.query, opts.engine);
@@ -1617,7 +1632,7 @@
       /* v815z — 단순 요금계산기: 열면 최대 확장 · dsCalc 엔진 공용 */
       try { cancelLoading(); sfOnOpen(opts); } catch (eSf0) {}
     } else if (name === 'main') ensureMainFrame(raw);
-    else if (name === 'reel') { try { syncReelAspect(); } catch (eRlA) {} try { rk815oScale(); rk815oHookVideos(); } catch (eRlS) {} try { tvCastSyncGet(); tvCastGlassPos(); } catch (eRlC) {} cancelLoading(); }
+    else if (name === 'reel') { try { syncReelAspect(); } catch (eRlA) {} try { rk815oScale(); rk815oHookVideos(); } catch (eRlS) {} try { tvCastSyncGet(); tvCastGlassPos(); } catch (eRlC) {} try { tvLoadData(); tvApply(); } catch (eTvR) {} cancelLoading(); }
     else if (name === 'multi') {
       /* v804 — 멀티 모니터 화면 진입: 아직 배치가 없으면 기본 4분할(혼합 추천 배치)로 */
       if (!mm.layout.length) { mm.n = 4; mm.layout = (MM_PRESET[4] || ['route', 'cctv', 'youtube', 'fee']).slice(); mm.audio = mmDefaultAudio(mm.layout); }
@@ -3313,7 +3328,7 @@
     return { kind: 'youtube', q: s };
   }
 
-  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0, listHidden: false, split: false, splitActive: 1, splitIdx2: -1 };   /* v801r — listHidden: “영상만 보여줘” 목록 숨김 · v811 2분할(활성 1칸만 소리 ON) */
+  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0, listHidden: false, fold: true, split: false, splitActive: 1, splitIdx2: -1 };   /* v801r — listHidden: “영상만 보여줘” 목록 숨김 · v811 2분할(활성 1칸만 소리 ON) · v816h fold: 검색 목록 기본 1줄(2개) + [더보기 ▾] */
   /* v801r (steering #415/#416) — 유튜브 목록 숨기기/다시 보기
      “유튜브 목록 지워줘” · “밑에 목록 지워줘” · “목록 치워줘” · “영상만 보여줘” → #ytList 숨겨 플레이어만
      “목록 다시 보여줘” → 다시 펌 */
@@ -3330,9 +3345,35 @@
     cmd = cmd || {};
     ytState.listHidden = !cmd.show;
     if (ytList) ytList.hidden = !!ytState.listHidden;
+    try { ytSyncFold(); } catch (eYlF) {}
     noteActivity(); updateAuto();
     try { console.log('[talk] ytlist ' + (cmd.show ? 'show' : 'hide')); } catch (eYl) {}
     return { kind: 'ytlist', show: !!cmd.show };
+  }
+  /* ══ v816h ② — 유튜브 검색 결과 목록: 기본 1줄(2개 카드) + [더보기 ▾] 펼침/접기 토글 ══ */
+  function ytSyncFold() {
+    var n = (ytState.items || []).length;
+    var folded = !!ytState.fold && !ytState.listHidden;
+    var more = document.getElementById('ytMore');
+    try { root.classList.toggle('rk816h-ytfold', state.view === 'youtube' && folded && n > 0); } catch (e0) {}
+    if (more) {
+      var show = state.view === 'youtube' && !ytState.listHidden && n > 2;
+      if (more.hidden === show) more.hidden = !show;
+      var tx = folded ? '더보기 ▾' : '접기 ▴';
+      if (more.textContent !== tx) more.textContent = tx;
+      more.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      more.setAttribute('aria-label', folded ? ('검색 결과 ' + n + '개 전체 보기 — 더보기') : '검색 결과 목록 접기');
+    }
+    try { window.__talkYtFold = { folded: folded, n: n, view: state.view, more: !!(more && !more.hidden), moreText: more ? more.textContent : '' }; } catch (e1) {}
+    return folded;
+  }
+  function ytSetFold(fold) {
+    ytState.fold = !!fold;
+    ytSyncFold();
+    try { if (typeof filmApply === 'function') filmApply(); } catch (eF0) {}
+    noteActivity();
+    try { window.__talkYtFoldToggle = (window.__talkYtFoldToggle || 0) + 1; } catch (eT0) {}
+    return ytState.fold;
   }
   function ytEmbedUrl(id) {
     return 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1';
@@ -3347,6 +3388,7 @@
         + '<span class="tr-yt-tx"><b>' + esc(it.title || '') + '</b><i>' + esc(it.ch || '') + '</i></span>'
         + '</button>';
     }).join('');
+    try { ytSyncFold(); } catch (eYf9) {}
   }
   function playYoutube(i) {
     var it = ytState.items[i];
@@ -3385,6 +3427,9 @@
       }
     } catch (eYsc) {}
     if (ytSub) ytSub.textContent = (it.ch ? it.ch + ' · ' : '') + (it.title || '');
+    /* v816h ④ — 새 곡 재생 즉시 접힘 미니 바·[복귀 ›] 바 제목도 새 곡으로 교체 */
+    try { if (typeof updateMiniInfo === 'function') updateMiniInfo(); } catch (eYhT0) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (eYhT1) {}
     /* v801q — 우측 볼륨 바 설정(음소거·볼륨)을 유튜브 플레이어에도 적용 */
     try { applyVolume(); setTimeout(applyVolume, 700); setTimeout(applyVolume, 1600); } catch (eYv) {}
     noteActivity(); updateAuto();
@@ -3536,12 +3581,27 @@
     }
     if (ytSub) ytSub.textContent = '영상을 불러오지 못했어요 · 아래 버튼으로 유튜브를 열 수 있어요';
   }
+  /* v816h ④ — 새 노래·영상 요청 즉시 이전 곡 정지·교체(재생·제목·미니 바·[복귀 ›] 바 알림까지 한 번에) */
+  function ytStopCurrent(why) {
+    try { if (ytFrame && ytFrame.getAttribute('data-vid') && ytFrame.getAttribute('data-blank') !== '1') ytFramePost(ytFrame, 'stopVideo', []); } catch (e0) {}
+    try { if (ytFrame) { ytFrame.hidden = true; try { ytFrame.src = 'about:blank'; } catch (e1a) {} ytFrame.removeAttribute('data-vid'); ytFrame.setAttribute('data-blank', '1'); } } catch (e1) {}
+    try { if (ytFrame2) { ytFramePost(ytFrame2, 'stopVideo', []); ytFrame2.hidden = true; ytFrame2.setAttribute('data-blank', '1'); try { ytFrame2.src = 'about:blank'; } catch (e2a) {} ytFrame2.removeAttribute('data-vid'); } } catch (e2) {}
+    try { state.lastYtVideoId = ''; state.lastYtVideoTitle = ''; } catch (e4) {}
+    try { if (ytList) ytList.innerHTML = ''; } catch (e5) {}
+    try { if (ytSub) ytSub.textContent = '‘' + (ytState.q || '') + '’ 영상 찾는 중…'; } catch (e3) {}
+    try { if (typeof updateMiniInfo === 'function') updateMiniInfo(); } catch (e6) {}
+    try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (e7) {}
+    try { window.__talkYtStop = { why: why || '', at: Date.now() }; } catch (e8) {}
+  }
   async function runYoutubeFromText(text, rawOpt) {
     var info = parseYoutubeQuery(text);
     var q = (info && info.q) || YT_DEFAULT_Q;
     var kw = (info && info.kw) || '';
     var seq = ++ytState.seq;
     ytState.q = q; ytState.kw = kw; ytState.items = []; ytState.idx = 0;
+    /* v816h ④ — 이전 곡(민해경 등) 즉시 정지·교체 + 새 검색은 기본 1줄(접힘)으로 */
+    try { ytStopCurrent('new-request'); } catch (eYh0) {}
+    try { ytState.fold = true; ytSyncFold(); } catch (eYh1) {}
     if (ytInput) ytInput.value = kw;
     if (ytList) ytList.innerHTML = '';
     /* v813b — 새로 찾는 동안은 빈 유리 판 + 인기 1터치 칩 보여 주기(검은 빈 네모 0) */
@@ -3575,6 +3635,12 @@
     var b = e.target && e.target.closest ? e.target.closest('.tr-yt-item') : null;
     if (!b) return;
     playYoutube(Number(b.getAttribute('data-i')) || 0);
+  });
+  /* v816h ② — [더보기 ▾] ↔ [접기 ▴] 토글 */
+  var ytMoreBtn = document.getElementById('ytMore');
+  if (ytMoreBtn) ytMoreBtn.addEventListener('click', function (e) {
+    try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+    ytSetFold(!ytState.fold);
   });
   /* v813b — 빈 영상 1터치 인기 칩(트로트 · 7080 발라드 · 렉카 뉴스 · 인기 쇼츠) → 바로 검색·재생 */
   if (ytEmptyChips) ytEmptyChips.addEventListener('click', function (e) {
@@ -6467,6 +6533,16 @@
           eqBars[i].style.transform = 'scaleY(' + Math.max(0.12, Math.min(1, v)).toFixed(3) + ')';
         }
       }
+      /* v816h — 레키 답변 중에도 황금 퍼짐 손잡이 파장이 음성에 맞춰 은은하게 물결치도록 --rk-mic-lv 갱신 */
+      try {
+        var lvS = 0.32 + 0.26 * Math.abs(Math.sin(ts * 0.0062));
+        if (spkAnalyser && spkFreq) {
+          var sumS = 0, cntS = 0;
+          for (var kS = 2; kS < 26 && kS < spkFreq.length; kS++) { sumS += (spkFreq[kS] || 0); cntS++; }
+          lvS = cntS ? Math.max(0.2, Math.min(1, (sumS / cntS) / 82)) : lvS;
+        }
+        chatPane.style.setProperty('--rk-mic-lv', lvS.toFixed(2));
+      } catch (eLvS) {}
     }
     rafEq = requestAnimationFrame(tickEq);
   }
@@ -11479,7 +11555,9 @@
     life:    { label: '보험사·휴게소', ico: '🏪', view: null, special: 1 },
     /* v816b ⑤ — 멀티 모니터 기본 «출동» 세트: 고속도로 CCTV 2 + 국도 CCTV 2 + 내 위치 지도(크게) */
     hwcctv:  { label: '고속도로 CCTV', ico: '📹', view: null, special: 1 },
-    rdcctv:  { label: '국도 CCTV', ico: '📹', view: null, special: 1 }
+    rdcctv:  { label: '국도 CCTV', ico: '📹', view: null, special: 1 },
+    /* v816h ① — 멀티 6분할 6번 칸: «네이버» → «전국 야간 관제 · 출동 현황»(다크 상황실 레이더 + 대기·출동중·완료 건수 + 지역 요약 · 개인정보 0) */
+    night:   { label: '전국 야간 관제', ico: '🌙', view: null, special: 1 }
   };
   /* v813 — 원터치 세트 4종 정의 + «+ 분할» 추가 순서(최대 6칸) */
   var HOME_SETS = {
@@ -11499,7 +11577,7 @@
     3: ['shorts', 'youtube', 'karaoke'],   /* v815o ① — 3분할 세로: 공식채널·제보영상 → 유튜브 → 노래방 */
     4: ['route', 'cctv', 'youtube', 'fee'],
     5: ['route', 'cctv', 'youtube', 'fee', 'news'],
-    6: ['route', 'cctv', 'youtube', 'fee', 'news', 'naver']
+    6: ['route', 'cctv', 'youtube', 'fee', 'news', 'night']   /* v816h ① — 6번 칸: 네이버 → 전국 야간 관제 · 출동 현황 */
   };
   var MM_YT4 = ['youtube', 'news', 'cctv', 'video'];
   var mmYtIdCache = {};
@@ -11713,6 +11791,77 @@
       + '<div class="tr-mm-off-ana"><b>레키 분석</b><span>' + esc(cur.line) + '</span><button type="button" data-mm-narr="1" aria-pressed="false" aria-label="레키 분석 나레이션 듣기">▶ 나레이션</button></div>'
       + '</div>';
   }
+  /* ══ v816h ① — 멀티 6분할 6번 칸 «전국 야간 관제 · 출동 현황» (네이버 타일 교체) ══════════
+     · 어두운 상황실 레이더/지도 미니 비주얼 + 실제 /api/admin/dispatch/requests 요약(관리자 4984)
+     · 화면에 보이는 정보는 «대기 · 출동중 · 완료 건수 + 지역 요약» 뿐 — 고객 전화번호·차량번호·상세주소·업체 단가 절대 비노출 */
+  function mmNightHtml(i) {
+    return '<div class="tr-mm-night" data-mm-night="1" role="group" aria-label="전국 야간 관제 · 출동 현황 — 톡 하면 실시간 관제">'
+      + '<div class="tr-mm-night-radar" aria-hidden="true"><i></i><i></i><i></i><b></b><b></b><b></b><span></span></div>'
+      + '<div class="tr-mm-night-hd"><b>전국 야간 관제</b><span> · 출동 현황</span></div>'
+      + '<div class="tr-mm-night-stats">'
+      +   '<span class="is-new"><b data-mmn="new">–</b><i>대기</i></span>'
+      +   '<span class="is-run"><b data-mmn="assigned">–</b><i>출동중</i></span>'
+      +   '<span class="is-done"><b data-mmn="done">–</b><i>완료</i></span>'
+      + '</div>'
+      + '<div class="tr-mm-night-reg" data-mmn="reg">출동 현황 불러오는 중…</div>'
+      + '</div>';
+  }
+  function mmNightSummary(items) {
+    var c = { 'new': 0, assigned: 0, done: 0, cancel: 0, total: 0, regions: [] };
+    var regs = {}, i;
+    (items || []).forEach(function (it) {
+      if (!it) return;
+      var st = String(it.status || 'new').toLowerCase();
+      if (st === 'new' || st === 'assigned' || st === 'done' || st === 'cancel') c[st]++;
+      c.total++;
+      var a = String(it.addr || '').replace(/\s+/g, ' ').trim();
+      var rg = '';
+      if (a) {
+        var tk = a.split(' ');
+        rg = tk[0] || '';
+        if (tk.length > 1 && /(시|군|구)$/.test(tk[0]) && !/(특별시|광역시|특별자치시)$/.test(tk[0])) rg = tk[0] + ' ' + tk[1];
+      }
+      if (rg) regs[rg] = (regs[rg] || 0) + 1;
+    });
+    var arr = Object.keys(regs).map(function (k) { return { name: k, n: regs[k] }; }).sort(function (a, b) { return b.n - a.n; });
+    c.regions = arr.slice(0, 3);
+    return c;
+  }
+  function mmNightPaint(tile, sm, mode) {
+    if (!tile || !tile.parentNode) return;
+    var el = tile.querySelector('.tr-mm-night'); if (!el) return;
+    var q = function (k) { return el.querySelector('[data-mmn="' + k + '"]'); };
+    ['new', 'assigned', 'done'].forEach(function (k) { var b = q(k); if (b) b.textContent = String(sm ? sm[k] : '–'); });
+    var rg = q('reg');
+    if (rg) {
+      if (sm && sm.regions && sm.regions.length) rg.textContent = '지역 ' + sm.regions.map(function (x) { return x.name + ' ' + x.n; }).join(' · ');
+      else if (sm) rg.textContent = sm.total ? '지역 미상' : '접수 0건 · 평온';
+      else rg.textContent = (mode === 'guest') ? '관리자 인증 후 실시간 현황' : (mode || '출동 현황 불러오는 중…');
+    }
+    el.classList.toggle('is-guest', mode === 'guest');
+    try {
+      window.__talkMmNight = { ok: !!(sm && sm.total != null), mode: mode || 'admin',
+        counts: sm ? { n: sm['new'], a: sm.assigned, d: sm.done, c: sm.cancel, t: sm.total } : null,
+        regions: sm ? sm.regions : [], at: Date.now() };
+    } catch (e0) {}
+  }
+  function mmNightLoad(tile) {
+    if (!tile || !tile.parentNode) return;
+    if (!isOwnerAdmin()) { mmNightPaint(tile, null, 'guest'); return; }   /* 관리자 잠금 해제 전에는 실서버 개인정보 조회 자체를 하지 않는다 */
+    fetchJSON(W + '/api/admin/dispatch/requests?limit=50', { method: 'GET', headers: { 'X-Rekka-Admin': ADMIN_PASS }, cache: 'no-store' }, 8000).then(function (j) {
+      if (!tile.parentNode) return;
+      if (!j || !j.ok || !Array.isArray(j.items)) { mmNightPaint(tile, null, '불러오지 못했어요'); return; }
+      mmNightPaint(tile, mmNightSummary(j.items), 'admin');
+    });
+    if (tile._mmNightT) { clearInterval(tile._mmNightT); tile._mmNightT = 0; }
+    tile._mmNightT = setInterval(function () {
+      if (!tile.parentNode || state.view !== 'multi') { clearInterval(tile._mmNightT); tile._mmNightT = 0; return; }
+      if (!isOwnerAdmin()) return;
+      fetchJSON(W + '/api/admin/dispatch/requests?limit=50', { method: 'GET', headers: { 'X-Rekka-Admin': ADMIN_PASS }, cache: 'no-store' }, 8000).then(function (j) {
+        if (tile.parentNode && j && j.ok && Array.isArray(j.items)) mmNightPaint(tile, mmNightSummary(j.items), 'admin');
+      });
+    }, 30000);
+  }
   function mmTileHtml(kind, i) {
     var k = MM_KINDS[kind] || MM_KINDS.youtube;
     var csub = 0;
@@ -11734,6 +11883,7 @@
       + '<div class="tr-mm-kar-chips"><b>가요</b><b>트로트</b><b>발라드</b><b>팝송</b></div>'
       + '<div class="tr-mm-kar-line"><span>♪</span><i>유튜브에서 노래를 찾아 반주·가사·녹음까지</i></div></div>';
     else if (kind === 'life') body = mmLifeTileHtml(i);   /* v815f — 모니터 배경 위 AR 투명 유리 글씨(보험사 번호·휴게소) */
+    else if (kind === 'night') body = mmNightHtml(i);   /* v816h ① — 전국 야간 관제 · 출동 현황 */
     var kLabel = (kind === 'hwcctv') ? ('고속도로 CCTV ' + (csub + 1)) : (kind === 'rdcctv' ? ('국도 CCTV ' + (csub + 1)) : k.label);
     return '<div class="tr-mm-tile' + (i === mm.audio ? ' is-audio' : '') + '" data-kind="' + kind + '" data-i="' + i + '"' + ((kind === 'hwcctv' || kind === 'rdcctv') ? (' data-csub="' + csub + '" data-ccls="' + (kind === 'hwcctv' ? 'hw' : 'rd') + '"') : '') + '>'
       + '<div class="tr-mm-cap"><span class="tr-mm-ico" aria-hidden="true">' + k.ico + '</span><b>' + esc(kLabel) + '</b>'
@@ -12092,6 +12242,7 @@
   function mmLoadTile(tile) {
     var kind = tile.getAttribute('data-kind');
     var body = $('.tr-mm-body', tile); if (!body) return;
+    if (kind === 'night') { mmNightLoad(tile); return; }   /* v816h ① — 전국 야간 관제 · 출동 현황(실서버 요약) */
     if (kind === 'gonow' || kind === 'consent' || kind === 'invoice' || kind === 'shorts' || kind === 'karaoke' || kind === 'life') return;
     if (kind === 'youtube' || kind === 'news') {
       tile._mmIt = null;   /* v814f — 유튜브 타일에 CCTV 항목이 스미는 것 완전 차단 */
@@ -12425,6 +12576,13 @@
     if (state.speaking) stopSpeak(false);
     /* v813 — 세트 전용 칸은 각각의 실제 화면으로 바로 */
     if (kind === 'gonow') { try { openGoNow({}); } catch (eG0) {} try { window.__talkMmExpand = kind; } catch (eG1) {} return; }
+    /* v816h ① — 전국 야간 관제 타일 톡 → «바로출동 ③ 실시간 관제» 화면으로 바로 확대 */
+    if (kind === 'night') {
+      try { openGoNow({}); } catch (eN0) {}
+      setTimeout(function () { try { if (window.__rk815t && typeof window.__rk815t.setStep === 'function') window.__rk815t.setStep(3); } catch (eN1) {} }, 160);
+      try { window.__talkMmExpand = kind; } catch (eN2) {}
+      return;
+    }
     if (kind === 'consent') { try { openDocSet('consent'); } catch (eC0) {} try { window.__talkMmExpand = kind; } catch (eC1) {} return; }
     if (kind === 'invoice') { try { openDocSet('invoice'); } catch (eI0) {} try { window.__talkMmExpand = kind; } catch (eI1) {} return; }
     if (kind === 'shorts') { try { openOffSheet('video'); } catch (eS0) {} try { window.__talkMmExpand = kind; } catch (eS1) {} return; }   /* v815o ② — 공식채널·제보영상 소통 창 */
@@ -13848,9 +14006,10 @@
                                   : '지금은 기상·특보가 없어요 · 결빙·폭설·안개 특보가 발표되면 여기에 표시돼요.';
       /* v815q ② — 송출 공지는 상단 배너 1줄 + 방송 화면 위 유리 자막에만. 하단 긴급공지 탭에 같은 문구를 또 넣지 않는다 */
       if (!arr.length && k === 'urgent' && tvCastActive()) emptyS = '송출 중인 공지는 위 상단 배너와 방송 화면 자막에만 표시돼요.';
-      /* v815r ③ — 공지 없음 2중 중복 박스 제거: 긴급공지가 없을 때는 위 상단 배너 1줄만 (하단 빈 박스는 숨김) */
-      if (!arr.length && k === 'urgent') h = '';
-      else if (!arr.length) h = '<div class="tv-empty"><b>' + emptyT + '</b><span>' + emptyS + '</span></div>';
+      /* v815r ③ — 공지 없음 2중 중복 박스 제거: 긴급공지가 없을 때는 위 상단 배너 1줄만 (하단 빈 박스는 숨김)
+         v816h ⑤ — 아래 빈 블러 공간을 없앤다: 빈 탭도 «빈 상태 카드»로 영상 아래 영역을 자연스럽게 채운다 */
+      if (!arr.length && k === 'urgent') h = '<div class="tv-empty tv-empty-card"><b>✅ 지금은 급한 공지가 없어요</b><span>사고·통제·점검이 생기면 여기에 바로 표시돼요.</span></div>';
+      else if (!arr.length) h = '<div class="tv-empty tv-empty-card"><b>' + emptyT + '</b><span>' + emptyS + '</span></div>';
       else h = arr.map(function (it, i) {
         return '<button type="button" class="tv-item is-urgent" data-tvfull="' + i + '"><b>' + tvEsc(it.title || '') + '</b>' + (it.time ? '<i>' + tvEsc(it.time) + '</i>' : '') + '<span>' + tvEsc(it.body || '') + '</span></button>';
       }).join('');
@@ -23099,6 +23258,7 @@
     } catch (e0) {}
     try {
       if (root.classList.contains('kb-open') || state.askFull) return '';
+      if (state.view === 'youtube' && root.classList.contains('rk816h-ytfold')) return '';   /* v816h ② — 접힌 유튜브(영상+1줄+더보기)는 전체화면이 아님 → 질문해도 채팅 자동 펼침·잔상 0 */
       if (state.view && state.view !== 'home') {
         var sz = root.getAttribute('data-size') || '';
         if (sz === 'full' || sz === 'big' || sz === 'hide') return state.view;
@@ -24886,6 +25046,8 @@
     routeHist: function () { return routeHist.slice(); }, routeApplyFee: routeApplyFee, routeHistActivate: routeHistActivate,
     mmAfterResize: mmAfterResize,
     ytState: ytState, parseYoutubeQuery: parseYoutubeQuery, runYoutubeFromText: runYoutubeFromText,
+    ytSyncFold: ytSyncFold, ytSetFold: ytSetFold, ytStopCurrent: ytStopCurrent,   /* v816h ②④ */
+    mmNightLoad: mmNightLoad, mmNightSummary: mmNightSummary,   /* v816h ① — 전국 야간 관제 타일 */
     /* v806 — 유튜브 임베드 차단 대응 · 지도 좌표/핀치 · 내 위치 좌표 안내 · 칩 필터 */
     typePhRestart: function () { try { typeState.done = {}; typePhStart(state.view); } catch (eTpR) {} },
     ytOnPlayerError: ytOnPlayerError, ytBlocked: ytBlocked, playYoutube: playYoutube, showYoutubeFallback: showYoutubeFallback,

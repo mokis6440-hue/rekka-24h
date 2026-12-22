@@ -1,0 +1,229 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816h — 28차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시·worker.js 배포 금지)
+     ① 멀티 6분할 6번 칸 «전국 야간 관제 · 출동 현황» — 네이버 타일 교체 · 다크 상황실 레이더
+     ② 유튜브 검색 결과 기본 1줄(2개) + [더보기 ▾] · 접힌 유튜브는 표준 프레임 + 아래 채팅
+     ③ 접힌 유튜브·홈 잔상 제거 — 채팅 자동 펼침(rk816f-ask) / 접힘 상태에서 home·youtube 뒤 화면 숨김
+        (사용자가 직접 켠 «투명» 모드의 지도·영상 은은한 비침은 그대로 유지)
+     ⑤ 공지사항 TV — 헤더·긴급공지·영상·4탭·카드 목록이 세로로 차곡차곡(빈 블러 덩어리 0 · 레키 안 가림)
+     ⑥ 멀티 바로출동 지도 — 말풍선·칩 겹침 0 (겹침 보정 레이아웃은 rk-v816h.js)
+     ⑦ 황금 퍼짐 손잡이 — ↕ 화살표만 위아래로 부드럽게 + 듣는 중/답변 중 양옆 가로선 음성 파장
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 멀티 6분할 6번 칸 «전국 야간 관제 · 출동 현황» ─────────────────────────── */
+.tr-mm-tile .tr-mm-body > .tr-mm-night{
+  position:absolute !important; inset:0 !important; overflow:hidden !important; color:#dbeafe; z-index:1;
+  background:radial-gradient(120% 120% at 50% 40%, #0f3b63 0%, #082744 46%, #03132a 100%);
+  display:block !important;
+}
+.tr-mm-night-radar{ position:absolute; left:50%; top:44%; width:132%; aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none; }
+.tr-mm-night-radar i{ position:absolute; inset:0; border-radius:50%; border:1px solid rgba(56,189,248,.26); }
+.tr-mm-night-radar i:nth-child(1){ inset:0; }
+.tr-mm-night-radar i:nth-child(2){ inset:15%; border-color:rgba(56,189,248,.22); }
+.tr-mm-night-radar i:nth-child(3){ inset:31%; border-color:rgba(56,189,248,.2); }
+.tr-mm-night-radar span{
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 0deg, rgba(56,189,248,0) 0deg, rgba(56,189,248,0) 292deg, rgba(56,189,248,.22) 338deg, rgba(125,211,252,.52) 358deg, rgba(56,189,248,0) 360deg);
+  animation:rk816hRadar 4.6s linear infinite;
+}
+.tr-mm-night-radar b{ position:absolute; width:6px; height:6px; border-radius:50%; background:#fbbf24; box-shadow:0 0 8px rgba(251,191,36,.95), 0 0 0 2px rgba(251,191,36,.2); }
+.tr-mm-night-radar b:nth-of-type(1){ left:34%; top:38%; }
+.tr-mm-night-radar b:nth-of-type(2){ left:60%; top:32%; background:#fda4af; box-shadow:0 0 8px rgba(253,164,175,.95); animation:rk816hBlip 2.6s ease-in-out infinite; }
+.tr-mm-night-radar b:nth-of-type(3){ left:52%; top:54%; background:#7dd3fc; box-shadow:0 0 8px rgba(125,211,252,.95); }
+@keyframes rk816hRadar{ 0%{ transform:rotate(0deg); } 100%{ transform:rotate(360deg); } }
+@keyframes rk816hBlip{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
+.tr-mm-night-hd{
+  position:relative; z-index:2; display:flex; align-items:baseline; padding:6px 8px 0;
+  font-size:10px; font-weight:900; letter-spacing:-.3px; line-height:1.15; white-space:nowrap;
+  text-shadow:0 1px 3px rgba(0,0,0,.65);
+}
+.tr-mm-night-hd b{ color:#7dd3fc; }
+.tr-mm-night-hd span{ color:#e0f2fe; }
+.tr-mm-night-stats{ position:absolute; z-index:2; left:6px; right:6px; bottom:24px; display:flex; gap:4px; }
+.tr-mm-night-stats span{
+  flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:42px; border-radius:9px; background:rgba(8,31,56,.66); border:1px solid rgba(125,211,252,.3);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+.tr-mm-night-stats b{ font-size:15px; font-weight:900; line-height:1; letter-spacing:-.3px; }
+.tr-mm-night-stats i{ font-style:normal; font-size:8.5px; font-weight:800; margin-top:2px; color:#9fc3dc; letter-spacing:-.2px; }
+.tr-mm-night-stats .is-new b{ color:#fda4af; }
+.tr-mm-night-stats .is-run b{ color:#fcd34d; }
+.tr-mm-night-stats .is-done b{ color:#86efac; }
+.tr-mm-night-reg{
+  position:absolute; z-index:2; left:8px; right:8px; bottom:7px; font-size:8.6px; font-weight:800; letter-spacing:-.2px;
+  color:#bae6fd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.55);
+}
+.tr-mm-night.is-guest .tr-mm-night-stats{ opacity:.72; }
+html.rk-big .tr-mm-night-hd{ font-size:10.5px; }
+html.rk-big .tr-mm-night-stats b{ font-size:16px; }
+html.rk-big .tr-mm-night-reg{ font-size:9px; }
+
+/* ── ② 유튜브 검색 결과 기본 1줄(2개) + [더보기 ▾] ─────────────────────────── */
+.tr-yt-more{
+  display:none; flex:0 0 auto; align-items:center; justify-content:center; gap:4px;
+  height:34px; margin:0 10px 6px; border-radius:11px; border:1px solid #bae6fd;
+  background:rgba(255,255,255,.94); color:#075985; font-family:inherit;
+  font-size:12px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  box-shadow:0 2px 6px rgba(26,105,170,.08); cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.tr-yt-more:active{ transform:scale(.985); background:#e0f2fe; }
+.tr-yt-more[hidden]{ display:none !important; }
+.tr-root[data-view="youtube"] .tr-yt-more:not([hidden]){ display:inline-flex; }
+html.rk-big .tr-yt-more{ height:38px; font-size:13.5px; }
+
+/* 접힌 유튜브 = 표준 프레임(영상 + 1줄 + 더보기) · 아래에 채팅이 다시 보인다 */
+.tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]) .tr-app{
+  flex:0 0 auto !important;
+  height:min(var(--frame-default), calc(100% - 190px)) !important;
+  max-height:calc(100% - 190px) !important;
+  min-height:0 !important;
+}
+.tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]) .tr-chat{
+  flex:1 1 auto !important; min-height:0 !important;
+}
+.tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]) .tr-chat-head{ display:flex !important; }
+.tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]) .tr-bubbles{ display:flex !important; }
+.tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]):not([data-pin="1"]) .tr-foam{ display:block !important; }
+.tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]) .tr-yt-list{
+  flex:0 0 auto !important; max-height:68px !important; overflow:hidden !important;
+}
+.tr-root[data-view="youtube"].rk816h-ytfold .tr-yt-list{padding-top:2px !important; padding-bottom:4px !important;}
+.tr-root[data-view="youtube"].rk816h-ytfold .tr-yt-list .tr-yt-item{ height:60px; }
+@media (max-width:380px){ .tr-root[data-view="youtube"].rk816h-ytfold .tr-yt-list .tr-yt-item{ height:56px; } }
+.tr-root[data-view="youtube"].rk816h-ytfold .tr-yt-list ~ .tr-yt-fallback{ display:none !important; }
+
+/* ── ③ 접힌 유튜브 · 접힌 홈 잔상 제거 (채팅 자동 펼침 rk816f-ask) ──────────── */
+.tr-root.rk816f-ask[data-ask-src="home"] .tr-app,
+.tr-root.rk816f-ask[data-ask-src="youtube"] .tr-app,
+.tr-root.rk816f-ask[data-view="home"] .tr-app,
+.tr-root.rk816f-ask[data-view="youtube"] .tr-app{ display:none !important; }
+.tr-root.rk816f-ask[data-ask-src="home"] #chatPane.tr-chat,
+.tr-root.rk816f-ask[data-ask-src="youtube"] #chatPane.tr-chat,
+.tr-root.rk816f-ask[data-view="home"] #chatPane.tr-chat,
+.tr-root.rk816f-ask[data-view="youtube"] #chatPane.tr-chat{
+  background:linear-gradient(180deg,#f4fbff 0%,#eef8ff 46%,#f4fbff 100%) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+/* 채팅 자동 펼침(접힘 미니 바)이 아닌 일반 «상단 접힘» 상태의 미니 프리뷰도 채팅 위로 비치지 않게 */
+.tr-root[data-mode="collapsed"].tr-mini:not(.rk816f-ask) .tr-app-views{ box-shadow:none; }
+/* «투명» 모드(사용자가 직접 켠 상태)의 지도·영상 은은한 비침은 그대로 둔다 */
+.tr-root[data-chat-trans="1"].rk816f-ask[data-view="home"] .tr-app,
+.tr-root[data-chat-trans="1"].rk816f-ask[data-view="youtube"] .tr-app{ display:flex !important; }
+
+/* ── ⑤ 공지사항 TV — 헤더가 영상 안 가림 + 아래 탭 카드 목록이 빈 공간을 채움 ── */
+.tr-root[data-view="reel"] .tr-view-reel{ display:flex !important; flex-direction:column !important; min-height:0; background:#04101c !important; }
+.tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important;
+  flex:0 0 auto !important; height:32px !important; min-height:32px !important; max-height:32px !important;
+  margin:0 !important; padding:0 10px 0 12px !important; border:0 !important; border-radius:0 !important;
+  background:linear-gradient(180deg,#08203a 0%,#061a30 100%) !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; z-index:2 !important;
+}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tr-reel-head{
+  height:36px !important; min-height:36px !important; max-height:36px !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-notice,
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-notice{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  flex:0 0 auto !important; align-self:stretch !important; z-index:2 !important;
+  height:30px !important; min-height:30px !important; max-height:30px !important;
+  margin:0 8px 5px !important; padding:0 8px 0 5px !important; transition:none !important;
+}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-notice{
+  height:34px !important; min-height:34px !important; max-height:34px !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tr-reel-wrap{
+  position:relative !important; flex:0 0 auto !important; min-height:0 !important;
+  width:100% !important; height:min(56.25vw, 42vh) !important;
+  margin:0 !important; padding:0 !important; overflow:hidden !important;
+}
+.tr-root[data-view="reel"]:not([data-reel-ratio="16x9"]) .tr-view-reel > .tr-reel-wrap{
+  height:auto !important; flex:1 1 auto !important; min-height:130px !important;
+  background:linear-gradient(90deg,#06182e 0%,#0a1c33 26%,#0a1c33 74%,#06182e 100%) !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video,
+.tr-root[data-view="reel"] .tr-view-reel video.tr-reel-video{
+  position:absolute !important; inset:0 !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important;
+  width:100% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  object-fit:contain !important; object-position:center center !important; background:transparent !important; z-index:1 !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-tabs,
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  flex:0 0 auto !important; align-self:stretch !important; z-index:2 !important;
+  height:38px !important; margin:5px 8px 0 !important; padding:4px !important; gap:4px !important;
+}
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-tabs{ height:44px !important; }
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel,
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-panel{
+  position:relative !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  flex:1 1 auto !important; align-self:stretch !important; z-index:2 !important;
+  height:auto !important; max-height:none !important; min-height:54px !important;
+  margin:5px 8px 6px !important; padding:8px 9px !important;
+  overflow-y:auto !important; overflow-x:hidden !important;
+  display:block !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel:empty{ display:none !important; }
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tv-cast-glass{
+  top:auto !important; bottom:10px !important; left:8px !important; right:8px !important; z-index:4 !important;
+}
+/* 탭 카드 목록 — 빈 공간을 자연스럽게 채우는 카드형 아이템 + 빈 상태 카드 */
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-item{
+  display:block; width:100%; box-sizing:border-box; text-align:left; font-family:inherit; color:inherit;
+  background:rgba(255,255,255,.06); border:1px solid rgba(148,197,233,.22); border-radius:11px;
+  padding:8px 10px; margin:0 0 6px; border-bottom:1px solid rgba(148,197,233,.22);
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-item:last-child{ margin-bottom:0; }
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  gap:4px; min-height:100%; padding:10px 8px; box-sizing:border-box;
+  border:1px dashed rgba(148,197,233,.32); border-radius:12px; background:rgba(255,255,255,.045);
+}
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card b{ font-size:12.5px; color:#e2effa; }
+.tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card span{ font-size:10.5px; color:#9fc3dc; line-height:1.4; }
+.tr-root[data-view="reel"]:not(.tr-mini):not([data-mode="collapsed"]) .tr-volbar{ top:116px !important; }   /* v816h ⑤ — 공지 TV 헤더/긴급공지 줄이 아닌 영상 오른쪽 위 모서리로 */
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card b{ font-size:15px; }
+html.rk-big .tr-root[data-view="reel"] .tr-view-reel > .tv-panel .tv-empty.tv-empty-card span{ font-size:12.5px; }
+
+/* ── ⑥ 멀티 바로출동 지도 — 말풍선·칩 겹침 0 (JS 레이아웃 보정용 상태 클래스) ── */
+.tr-mm-tile[data-kind="gonow"] .tr-mm-gonow-tag{ transition:left .12s ease, right .12s ease, top .12s ease; }
+.tr-mm-tile[data-kind="gonow"].rk816h-tag-right .tr-mm-gonow-tag{ left:auto !important; right:8px !important; }
+.tr-mm-tile[data-kind="gonow"].rk816h-bub-tight .tr-mm-pin-bubble{
+  font-size:9.6px !important; padding:2px 7px !important; letter-spacing:-.4px;
+}
+html.rk-big .tr-mm-tile[data-kind="gonow"].rk816h-bub-tight .tr-mm-pin-bubble{ font-size:10px !important; }
+/* tight: 자리가 좀 더 좁은 칸 — 칩을 살짝 올리고(top 8→5) 레키 핀도 살짝(30→26px) 줄여 말풍선 자리 확보 */
+.tr-mm-tile[data-kind="gonow"].rk816h-bub-tight .tr-mm-gonow-tag{ top:5px !important; }
+.tr-mm-tile[data-kind="gonow"].rk816h-bub-tight .tr-mm-map .tr-mm-pin{ width:26px !important; height:26px !important; }
+.tr-mm-tile[data-kind="gonow"].rk816h-bub-tight .tr-mm-map .tr-mm-pin img{ width:26px !important; height:26px !important; }
+.tr-mm-tile[data-kind="gonow"].rk816h-bub-below .tr-mm-pin-bubble{
+  transform:translate(-50%, 0) !important; top:auto !important; bottom:6px !important;
+}
+.tr-mm-tile[data-kind="gonow"].rk816h-bub-below .tr-mm-pin-bubble::after{
+  top:auto !important; bottom:100% !important; border-top:0 !important; border-bottom:4px solid rgba(255,255,255,.95) !important;
+}
+
+/* ── ⑦ 황금 퍼짐 손잡이 — 음성 파장(canvas · ↕ 양옆 가로선만 물결) ──────────── */
+#rk816hWave{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:86%; max-width:340px; height:28px; z-index:2; pointer-events:none;
+  opacity:0; transition:opacity .16s ease;
+}
+.tr-root.rk816h-voice #rk816hWave{ opacity:1; }
+/* 파장이 그려지는 동안에는 정적인 «황금 퍼짐» 가로선만 잠시 숨긴다(↕ 화살표 칩은 그대로) */
+.tr-root.rk816h-voice .tr-grabber .tr-grip#rkPaneHandle{
+  background:none !important; box-shadow:none !important; animation:none !important; filter:none !important;
+}
+/* ↕ 화살표만 위아래로 부드럽게 (글자 없음) */
+@keyframes rk816hArrowBob{
+  0%, 100%{ transform:translate(-50%, -76%); opacity:.82; }
+  50%{ transform:translate(-50%, -20%); opacity:1; }
+}
+.tr-root .tr-grabber .rk816f-grip-hint{ animation:rk816hArrowBob 2.6s ease-in-out infinite !important; }
+.tr-root.is-dragging .tr-grabber .rk816f-grip-hint,
+.tr-root .tr-grabber:active .rk816f-grip-hint,
+.tr-root .tr-grabber.is-down .rk816f-grip-hint{ animation:none !important; opacity:0; }
+@media (prefers-reduced-motion: reduce){
+  .tr-root .tr-grabber .rk816f-grip-hint{ animation:none !important; transform:translate(-50%,-50%) !important; }
+  .tr-mm-night-radar span{ animation:none !important; }
+}
