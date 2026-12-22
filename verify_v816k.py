@@ -220,11 +220,12 @@ def static_checks(out):
         mods = [l[3:].strip() for l in st.splitlines() if not l.startswith('??')]
         out['git_head'] = h
         if LIVE:
-            msg = subprocess.run(['git', 'log', '-1', '--format=%s'], cwd=ROOT, capture_output=True, text=True, timeout=15).stdout.strip()
-            cf = [f.strip() for f in subprocess.run(['git', 'show', '--name-only', '--format=', h], cwd=ROOT, capture_output=True, text=True, timeout=15).stdout.splitlines() if f.strip()]
-            out['commit_files'] = cf
-            check('A15 LIVE 배포 커밋 반영 — HEAD %s (%s) · 커밋 파일 정확히 19종' % (h, msg[:70]),
-                  ('v816k' in msg) and (h != HEAD_BEFORE) and sorted(cf) == sorted(NEED_FILES), {'msg': msg[:140], 'files': len(cf)})
+            depc = subprocess.run(['git', 'log', '-1', '--format=%h', '--', 'talk.html'], cwd=ROOT, capture_output=True, text=True, timeout=15).stdout.strip()
+            msg = subprocess.run(['git', 'log', '-1', '--format=%s', depc], cwd=ROOT, capture_output=True, text=True, timeout=15).stdout.strip()
+            cf = [f.strip() for f in subprocess.run(['git', 'show', '--name-only', '--format=', depc], cwd=ROOT, capture_output=True, text=True, timeout=15).stdout.splitlines() if f.strip()]
+            out['deploy_commit'] = depc; out['commit_files'] = cf
+            check('A15 LIVE 배포 커밋 반영 — %s (%s) · 커밋 파일 정확히 19종' % (depc, msg[:70]),
+                  ('v816k' in msg) and (depc != HEAD_BEFORE) and sorted(cf) == sorted(NEED_FILES), {'msg': msg[:140], 'files': len(cf)})
             check('A16 LIVE 커밋 파일 = 수정 7 + 신규 12(웹p 9 포함) · index.html·rk-dispatch-v815t.js·worker 없음 · 작업트리 추적 수정 0',
                   sorted(cf) == sorted(NEED_FILES) and len(mods) == 0
                   and not any(('index.html' in f or 'rk-dispatch-v815t.js' in f or 'worker' in f) for f in cf),
@@ -955,11 +956,15 @@ def live_checks(out):
     try: head = subprocess.check_output(['git', '-C', ROOT, 'log', '-1', '--format=%h %s'], text=True).strip()
     except Exception: head = '?'
     out['git_head'] = head
-    check('LIVE 커밋 반영 — HEAD %s' % head[:120], 'v816k' in head, head[:140])
     try:
-        cfiles = [f.strip() for f in subprocess.check_output(['git', '-C', ROOT, 'show', '--name-only', '--format=', 'HEAD'], text=True).splitlines() if f.strip()]
+        depc = subprocess.check_output(['git', '-C', ROOT, 'log', '-1', '--format=%h', '--', 'talk.html'], text=True).strip()
+        dmsg = subprocess.check_output(['git', '-C', ROOT, 'log', '-1', '--format=%s', depc], text=True).strip()
+    except Exception: depc, dmsg = '', ''
+    check('LIVE 배포 커밋 반영 — %s (%s) · HEAD %s' % (depc, dmsg[:60], head[:80]), 'v816k' in dmsg, dmsg[:140])
+    try:
+        cfiles = [f.strip() for f in subprocess.check_output(['git', '-C', ROOT, 'show', '--name-only', '--format=', depc], text=True).splitlines() if f.strip()]
     except Exception: cfiles = []
-    out['commit_files'] = cfiles
+    out['deploy_commit'] = depc; out['commit_files'] = cfiles
     check('LIVE 배포 커밋 파일 정확히 19종 (수정 7 + 신규 12) · index.html·rk-dispatch-v815t.js·worker 없음',
           sorted(cfiles) == sorted(NEED_FILES) and not any(('index.html' in f or 'rk-dispatch-v815t.js' in f or 'worker' in f) for f in cfiles), cfiles)
     try:
@@ -1021,52 +1026,51 @@ def main():
             out.update({k: v for k, v in prev.items() if k not in ('fails',)})
         except Exception:
             pass
+    if 'all' in mode or 'fails_by_part' not in out: out['fails_by_part'] = {}
     ensure_server()
     print('URL', VI.BASE_URL, ('| LIVE(실서버 rekka24h.kr 배포 검증)' if LIVE else '| LOCAL (로컬 미리보기)'), flush=True)
+    t0 = time.time()
     if mode in ('static', 'all'):
-        static_checks(out)
+        fails.clear(); static_checks(out); out['fails_by_part']['static'] = list(fails)
     if mode in ('all', 'home', 'eq', 'cctv', 'karaoke', 'nav', 'matrix', 'shots'):
         with sync_playwright() as p:
             br = _pw.launch(p, args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--autoplay-policy=no-user-gesture-required',
                                      '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
-            if mode in ('all', 'home'):
-                home_checks(br, out)
-            if mode in ('all', 'eq'):
-                eq_checks(br, out)
-            if mode in ('all', 'cctv'):
-                cctv_checks(br, out)
-            if mode in ('all', 'karaoke'):
-                karaoke_checks(br, out)
-            if mode in ('all', 'nav'):
-                nav_checks(br, out)
-            if mode in ('all', 'matrix'):
-                matrix(br, out)
-            if mode in ('all', 'shots'):
-                try:
-                    make_shots(br, out)
-                except Exception as e:
-                    check('H1 대표 캡처 저장', False, repr(e)[:200])
+            for key, fn in [('home', lambda: home_checks(br, out)), ('eq', lambda: eq_checks(br, out)), ('cctv', lambda: cctv_checks(br, out)),
+                            ('karaoke', lambda: karaoke_checks(br, out)), ('nav', lambda: nav_checks(br, out)), ('matrix', lambda: matrix(br, out)),
+                            ('shots', lambda: make_shots(br, out))]:
+                if mode == 'all' or mode == key:
+                    fails.clear()
+                    try: fn()
+                    except Exception as e:
+                        check('%s 실행' % key, False, repr(e)[:200])
+                    out['fails_by_part'][key] = list(fails)
             br.close()
     if mode in ('all', 'worker'):
-        worker_checks(out)
+        fails.clear(); worker_checks(out); out['fails_by_part']['worker'] = list(fails)
     if LIVE and mode in ('all', 'live'):
-        live_checks(out)
+        fails.clear(); live_checks(out); out['fails_by_part']['live'] = list(fails)
 
+    allfails = sorted(set(f for v in (out.get('fails_by_part') or {}).values() for f in v))
     if mode in ('all', 'matrix'):
         m = out.get('matrix') or []
         npass = sum(1 for r in m if r.get('ok'))
-        print('\n===== v816k 결과: 6규격 matrix %d/24 PASS · 전체 FAIL %d =====' % (npass, len(fails)), flush=True)
+        print('\n===== v816k 결과: 6규격 matrix %d/24 PASS · 전체 FAIL %d (%s) =====' % (npass, len(allfails), '%s %.1fs' % (mode, time.time() - t0)), flush=True)
     else:
-        print('\n===== v816k [%s] FAIL %d =====' % (mode, len(fails)), flush=True)
-    out['fails'] = fails
+        print('\n===== v816k [%s] FAIL %d · 전체 누적 FAIL %d =====' % (mode, len(fails), len(allfails)), flush=True)
+    out['fails'] = allfails
+    out['fails_total'] = len(allfails)
+    out['pass'] = (len(allfails) == 0)
     out['mode'] = 'LIVE(실서버)' if LIVE else 'LOCAL'
     out['at'] = time.strftime('%Y-%m-%d %H:%M KST')
+    out['elapsed_s'] = round(time.time() - t0, 1)
     try:
         io.open(rpath, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, indent=1, default=str))
     except Exception:
         pass
-    if fails:
-        for f in fails:
+    print('SECTION FAILS', {k: len(v) for k, v in out['fails_by_part'].items()}, flush=True)
+    if allfails:
+        for f in allfails:
             print('  FAILED:', f)
         sys.exit(1)
 
