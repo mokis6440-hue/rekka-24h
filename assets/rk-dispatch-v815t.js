@@ -198,6 +198,8 @@
     + '    <div class="dv-receipt-ttl">✅ 접수 완료 <span id="dvReceiptCode"></span></div>'
     + '    <p class="dv-receipt-tx" id="dvReceiptTx"></p>'
     + '    <div class="dv-links" id="dvReceiptLinks"></div>'
+    + '    <a class="dv-receipt-sms" id="dvReceiptSms" href="sms:01087534982" aria-label="사장님 폰 010-8753-4982로 접수 문자 보내기 — 위치·좌표·증상·차종·접수번호 자동 입력">📩 사장님 폰(010-8753-4982) 문자 보내기</a>'
+    + '    <p class="dv-receipt-smshint">1탭 → 문자창에 접수 내용이 자동으로 채워져요 · [보내기]만 누르면 돼요</p>'
     + '    <div class="dv-receipt-btns">'
     + '      <button type="button" class="dv-submit dv-receipt-go" id="dvReceiptGo">③ 실시간 관제 화면 열기 →</button>'
     + '    </div>'
@@ -283,7 +285,7 @@
     var rp = $('dvRekkaPhone'); if (rp) rp.addEventListener('input', function () { rp.value = fmtTel(rp.value); dvUpdateRekkaBtn(); });
     var rc = $('dvRekkaCar'); if (rc) rc.addEventListener('input', function () { var tag = $('dvCarTag'); if (tag && tag.textContent === '내 차 자동 채움') tag.textContent = '직접 입력'; });
     var fsend = $('dvFriendSend'); if (fsend) fsend.addEventListener('click', function (e) { e.preventDefault(); dvSendFriend(); });
-    var rsub = $('dvRekkaSubmit'); if (rsub) rsub.addEventListener('click', function (e) { e.preventDefault(); dvSubmitDispatch(); });
+    var rsub = $('dvRekkaSubmit'); if (rsub) rsub.addEventListener('click', function (e) { e.preventDefault(); dvSubmitDispatchReal(); });
     var sbtn = $('dvShareBtn'); if (sbtn) sbtn.addEventListener('click', function (e) { e.preventDefault(); dvDoShare(); });
     var scopy = $('dvShareCopy2'); if (scopy) scopy.addEventListener('click', function (e) { e.preventDefault(); var p = curPos(); dvCopyLink(locUrl(p.lat, p.lng), true); });
     var rgo = $('dvReceiptGo'); if (rgo) rgo.addEventListener('click', function (e) { e.preventDefault(); clearTimeout(V.autoAdvTimer); dvCloseSheet(true); dvSetStep(3); });
@@ -574,20 +576,23 @@
     var p = curPos();
     var btn = $('dvRekkaSubmit'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
     try { localStorage.setItem('rk_gonow_phone_v1', phone); } catch (e0) {}
-    var payload = { name: '', phone: phone, service: V.sym, symptom: V.sym, car: car, vehicle_no: car, lat: p.lat, lng: p.lng, addr: '', member: 0, src: 'gonow-v815u', radius_km: 5, photos: (window.__rk815uPhotoCount ? window.__rk815uPhotoCount() : 0) };
+    var photoN = (window.__rk815uPhotoCount ? window.__rk815uPhotoCount() : 0) || 0;
+    var payload = { name: '', phone: phone, service: V.sym, symptom: V.sym, car: car, vehicle_no: car, lat: p.lat, lng: p.lng, addr: (window.__goNowAddr || ''), member: 0, src: 'gonow-v816f', photos: photoN, radius_km: 5 };
     try { window.__rk815tLastPost = payload; } catch (e1) {}
     var finish = function (code, mock) {
       if (btn) { btn.disabled = false; btn.textContent = '렉카연대 접수하기'; }
       dvMakeReceipt(code, mock, phone, car, p);
       dvShowReceipt();
       clearTimeout(V.autoAdvTimer);
-      V.autoAdvTimer = setTimeout(function () {
-        if (!V.open || !V.sheet || V.sub !== 'receipt') return;
-        dvCloseSheet(true);
-        dvSetStep(2);
-        dvToast('접수 완료 · 접수번호 ' + V.receipt.code + ' — 주변 CCTV로 이동했어요', 3000);
-        try { window.__rk815tLastAdvance = { at: Date.now(), step: V.step, code: V.receipt.code, toast: V.lastToast }; } catch (e2) {}
-      }, 1600);
+      if (mock) {
+        V.autoAdvTimer = setTimeout(function () {
+          if (!V.open || !V.sheet || V.sub !== 'receipt') return;
+          dvCloseSheet(true);
+          dvSetStep(2);
+          dvToast('접수 완료 · 접수번호 ' + V.receipt.code + ' — 주변 CCTV로 이동했어요', 3000);
+          try { window.__rk815tLastAdvance = { at: Date.now(), step: V.step, code: V.receipt.code, toast: V.lastToast }; } catch (e2) {}
+        }, 1600);
+      }
       return true;
     };
     try {
@@ -601,6 +606,49 @@
           else finish(dvLocalCode(), true);
         })['catch'](function () { clearTimeout(to); finish(dvLocalCode(), true); });
     } catch (e2) { finish(dvLocalCode(), true); }
+    return true;
+  }
+  /* v816f ③ — 실서버 접수함 POST /api/dispatch/request (KV dispatch_requests_v1 · 접수번호 REQ-MMDD-NNN)
+     실패(오프라인) 시 기존 onelink → 그래도 안 되면 로컬 모의 접수로 안내(접수번호 815xxx · 미리보기 표시) */
+  function dvSubmitDispatchReal() {
+    var inp = $('dvRekkaPhone'); var phone = fmtTel(inp ? inp.value : '');
+    if (!validTel(phone)) { dvUpdateRekkaBtn(); dvToast('비회원 접수는 010-XXXX-XXXX 번호가 꼭 필요해요'); return false; }
+    var car = ($('dvRekkaCar') && $('dvRekkaCar').value || '').trim();
+    var p = curPos();
+    var btn = $('dvRekkaSubmit'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
+    try { localStorage.setItem('rk_gonow_phone_v1', phone); } catch (e0) {}
+    var photoN = (window.__rk815uPhotoCount ? window.__rk815uPhotoCount() : 0) || 0;
+    var payload = { phone: phone, symptom: V.sym || '출동', service: V.sym || '출동', car: car, vehicle_no: car, lat: p.lat, lng: p.lng,
+      addr: (window.__goNowAddr || ''), photos: photoN, member: 0, src: 'gonow-v816f', ver: '816f' };
+    try { window.__rk815tLastPost = payload; window.__rk816fDispatchPost = payload; } catch (e1) {}
+    var finish = function (code, mock) {
+      if (btn) { btn.disabled = false; btn.textContent = '렉카연대 접수하기'; }
+      dvMakeReceipt(code, mock, phone, car, p);
+      dvShowReceipt();
+      clearTimeout(V.autoAdvTimer);
+      return true;
+    };
+    var localFallback = function () {
+      try {
+        var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e0) {} }, 6000);
+        fetch(API + '/api/dispatch/onelink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { clearTimeout(to); if (j && j.ok && j.code) finish(String(j.code), false); else finish(dvLocalCode(), true); })
+          ['catch'](function () { clearTimeout(to); finish(dvLocalCode(), true); });
+      } catch (e2) { finish(dvLocalCode(), true); }
+    };
+    try {
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e0) {} }, 8000);
+      fetch(API + '/api/dispatch/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(to);
+          if (j && j.ok && j.code) finish(String(j.code), false);
+          else localFallback();
+        })['catch'](function () { clearTimeout(to); localFallback(); });
+    } catch (e3) { localFallback(); }
     return true;
   }
   function dvLocalCode() { return '815' + String(100 + (Math.floor(Date.now() / 1000) % 900)); }
@@ -635,6 +683,22 @@
     var codeEl = $('dvReceiptCode'); if (codeEl) codeEl.textContent = '접수번호 ' + (r.code || '');
     var txEl = $('dvReceiptTx');
     if (txEl) txEl.innerHTML = (r.sym || '출동') + ' 접수됐어요' + (r.mock ? ' <span class="dv-mock">(미리보기 모의 접수)</span>' : '') + '. 배정된 담당 기사님이 <b>' + TEL + '</b>로 연락드려요 · 접수 문자 <b>' + SMS_TEL + '</b>';
+    /* v816f ③ — [사장님 폰 010-8753-4982] 문자 1탭: 위치·좌표·증상·차종·접수번호 자동 채움 */
+    try {
+      var smsA = $('dvReceiptSms');
+      if (smsA) {
+        var bodySms = '[렉카연대 접수 ' + (r.code || '') + '] ' + (r.sym || '출동')
+          + (r.car ? (' · ' + r.car) : '')
+          + ' · 연락처 ' + (r.phone || '')
+          + ' · 위치 ' + Number(r.lat || 0).toFixed(5) + ', ' + Number(r.lng || 0).toFixed(5)
+          + (window.__goNowAddr ? (' (' + window.__goNowAddr + ')') : '')
+          + (r.mock ? ' · [미리보기 모의]' : '');
+        smsA.setAttribute('href', 'sms:01087534982?body=' + encodeURIComponent(bodySms));
+        smsA.textContent = '📩 사장님 폰(010-8753-4982) 문자 보내기';
+        window.__rk816fReceiptSms = { href: smsA.getAttribute('href'), body: bodySms, code: r.code || '' };
+      }
+    } catch (eSms0) {}
+    try { var hnt = rec && rec.querySelector('.dv-hint'); if (hnt) hnt.textContent = r.mock ? '잠시 후 자동으로 ② 주변 CCTV 화면으로 이동해요…' : '① [사장님 폰(010-8753-4982) 문자 보내기]를 누르면 접수 내용이 문자로도 전달돼요 · 이 화면은 닫아도 접수는 실시간 접수함에 남아요'; } catch (eH0) {}
     var links = $('dvReceiptLinks');
     if (links) {
       var base = 'https://rekka24h.kr/rekka-24h/talk.html';
