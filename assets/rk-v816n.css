@@ -1,0 +1,266 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816n — 34차 미리보기(로컬 전용 · 배포 보류 · 커밋·푸시·배포 금지)
+   오프닝 인트로 — 첫 방문 3.0초 · 재방문 1.5초 · 어디든 톡/건너뛰기 즉시 통과
+     · 밝은 고급 유리 톤 + «김나는 모드» 살아 움직이는 김 + 3D 레키 마스코트 + 공식 로고(logo-circle.webp)
+     · 상단 공식 로고 · 중앙 레키 + «렉카연대 24시» · 메인 슬로건 «미래를 보다, 현실을 산다. / 편리함을 내 손에.»
+     · 하단 «전국 24시간 · 1599-4984» + 진행 게이지 바(3.0s / 1.5s) + [건너뛰기 ›]
+     · 인트로가 도는 동안 홈(talk.html)은 백그라운드에서 그대로 로딩 → 끝나자마자 지연 0초 홈 표시
+     · 기존 인트로 없음(v815d에서 .rk-intro 완전 제거) → 중복 2중 인트로 0
+   ══════════════════════════════════════════════════════════════════════════════ */
+@font-face{font-family:'RK Pretendard';src:url('fonts/rk-pretendard-500.woff2') format('woff2');font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:'RK Pretendard';src:url('fonts/rk-pretendard-600.woff2') format('woff2');font-weight:600 600;font-style:normal;font-display:swap}
+@font-face{font-family:'RK Pretendard';src:url('fonts/rk-pretendard-700.woff2') format('woff2');font-weight:700 800;font-style:normal;font-display:swap}
+@font-face{font-family:'RK Pretendard';src:url('fonts/rk-pretendard-900.woff2') format('woff2');font-weight:900 900;font-style:normal;font-display:swap}
+
+html.rk816n-show, html.rk816n-show body{ overflow:hidden !important; }
+
+#rk816nIntro{
+  --ri-ink:#0a2748; --ri-ink2:#123a66; --ri-sub:#4f7096; --ri-blue:#1c6ef2; --ri-blue2:#1556cf; --ri-cyan:#38bdf8;
+  --ri-white:#ffffff; --ri-line:rgba(60,130,210,.18); --ri-soft:rgba(28,110,242,.09);
+  --ri-card: linear-gradient(158deg, rgba(255,255,255,.93) 0%, rgba(238,247,255,.82) 46%, rgba(214,235,255,.74) 100%);
+  --ri-glass-edge: rgba(255,255,255,.98);
+  --ri-steam: rgba(255,255,255,.92);
+  --ri-steam-glow: rgba(120,180,255,.42);
+  --ri-halo1: rgba(120,190,255,.46); --ri-halo2: rgba(255,214,140,.30); --ri-halo3: rgba(56,189,248,.26);
+  position:fixed; inset:0; z-index:2147483550; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'RK Pretendard','Pretendard','Pretendard Variable','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color:var(--ri-ink); letter-spacing:-.02em; word-break:keep-all;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(70% 46% at 8% -6%, rgba(125,211,252,.55), rgba(125,211,252,0) 62%),
+    radial-gradient(64% 44% at 106% 4%, rgba(186,230,253,.66), rgba(186,230,253,0) 62%),
+    radial-gradient(70% 50% at 50% 112%, rgba(147,197,253,.50), rgba(147,197,253,0) 64%),
+    linear-gradient(180deg,#eaf4ff 0%,#f6fbff 44%,#e4f1ff 100%);
+  cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  opacity:1; transition:opacity .30s ease;
+}
+#rk816nIntro *, #rk816nIntro *::before, #rk816nIntro *::after{ box-sizing:border-box; }
+#rk816nIntro[hidden]{ display:none !important; }
+#rk816nIntro.is-out{ opacity:0; }
+#rk816nIntro.is-out .ri-glass{ transform:scale(1.015); transition:transform .30s ease; }
+#rk816nIntro.is-done{ display:none !important; }
+
+/* ── 배경 유리 빛 · 김 ─────────────────────────────────────────────────── */
+#rk816nIntro .ri-bg{ position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+#rk816nIntro .ri-bg:before{ content:""; position:absolute; inset:0;
+  background-image:radial-gradient(rgba(40,110,200,.11) 1px, transparent 1.3px); background-size:20px 20px;
+  -webkit-mask-image:radial-gradient(70% 62% at 50% 46%, #000 0%, transparent 100%); mask-image:radial-gradient(70% 62% at 50% 46%, #000 0%, transparent 100%); opacity:.7; }
+#rk816nIntro .ri-glow{ position:absolute; border-radius:50%; filter:blur(6px); }
+#rk816nIntro .ri-glow.g1{ width:52vmin; height:52vmin; left:-14vmin; top:-12vmin; background:radial-gradient(circle, var(--ri-halo1), transparent 66%); animation:rk816nDrift 9s ease-in-out infinite alternate; }
+#rk816nIntro .ri-glow.g2{ width:46vmin; height:46vmin; right:-12vmin; top:16%; background:radial-gradient(circle, var(--ri-halo3), transparent 66%); animation:rk816nDrift 11s ease-in-out -3s infinite alternate-reverse; }
+#rk816nIntro .ri-glow.g3{ width:56vmin; height:56vmin; left:34%; bottom:-24vmin; background:radial-gradient(circle, var(--ri-halo2), transparent 66%); animation:rk816nDrift 12s ease-in-out -6s infinite alternate; }
+#rk816nIntro .ri-bg .ri-wisp{ position:absolute; width:30px; height:150px; border-radius:50%; pointer-events:none; opacity:0;
+  background:linear-gradient(to top, rgba(255,255,255,0) 0%, var(--ri-steam) 48%, rgba(255,255,255,0) 100%);
+  filter:blur(12px) drop-shadow(0 0 10px var(--ri-steam-glow)); animation:rk816nRise 6.5s ease-in-out infinite; }
+#rk816nIntro .ri-bg .ri-wisp.w1{ left:12%; top:64%; animation-delay:-.4s; }
+#rk816nIntro .ri-bg .ri-wisp.w2{ left:78%; top:58%; animation-delay:-2.4s; height:170px; }
+#rk816nIntro .ri-bg .ri-wisp.w3{ left:46%; top:70%; animation-delay:-4.4s; height:130px; }
+
+/* ── 유리 패널 ─────────────────────────────────────────────────────────── */
+#rk816nIntro .ri-glass{ position:absolute; inset:10px; z-index:1; overflow:hidden;
+  display:flex; flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));
+  border-radius:32px; border:1.5px solid var(--ri-glass-edge);
+  background:var(--ri-card);
+  box-shadow:0 24px 70px -18px rgba(30,90,170,.34), inset 0 1px 0 #fff, inset 0 -20px 40px -30px rgba(56,189,248,.35);
+  -webkit-backdrop-filter:blur(18px) saturate(135%); backdrop-filter:blur(18px) saturate(135%);
+  animation:rk816nGlassIn .38s cubic-bezier(.22,.9,.3,1) both;
+}
+#rk816nIntro .ri-glass:before{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:
+    radial-gradient(60% 42% at 50% -8%, rgba(255,255,255,.85), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 30%); }
+#rk816nIntro .ri-sheen{ position:absolute; top:-30%; left:-42%; width:36%; height:165%; pointer-events:none; z-index:2;
+  background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,.0) 30%, rgba(255,255,255,.62) 50%, rgba(255,255,255,.0) 70%, transparent 100%);
+  transform:skewX(-16deg); animation:rk816nSheen 3.1s cubic-bezier(.4,0,.2,1) .35s infinite; }
+
+/* ── 상단 바: 공식 로고 + 건너뛰기 ─────────────────────────────────────── */
+#rk816nIntro .ri-top{ position:relative; z-index:3; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#rk816nIntro .ri-logo{ position:relative; width:46px; height:46px; flex:0 0 46px; border-radius:50%; display:block; padding:2px;
+  background:conic-gradient(from 200deg, #7dd3fc, #ffffff, #ffd38a, #ffffff, #7dd3fc);
+  box-shadow:0 8px 18px rgba(28,110,242,.28), 0 0 0 1.5px #fff; animation:rk816nLogoIn .5s cubic-bezier(.2,.9,.3,1.15) .04s both; }
+#rk816nIntro .ri-logo img{ width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; background:#fff; }
+#rk816nIntro .ri-logo:after{ content:""; position:absolute; inset:-5px; border-radius:50%; border:1.5px solid rgba(56,189,248,.5); opacity:.7;
+  animation:rk816nRing 2.2s ease-out infinite; pointer-events:none; }
+#rk816nIntro .ri-skip{ position:relative; z-index:3; display:inline-flex; align-items:center; gap:4px; height:40px; padding:0 14px; margin:0 -2px 0 0;
+  border-radius:999px; border:1.5px solid rgba(255,255,255,.98);
+  background:linear-gradient(160deg, rgba(255,255,255,.96), rgba(226,242,255,.82));
+  color:var(--ri-ink2); font-family:inherit; font-size:14px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; cursor:pointer;
+  box-shadow:0 6px 16px rgba(30,90,170,.16), inset 0 1px 0 #fff; transition:transform .12s ease, box-shadow .12s ease;
+  animation:rk816nUp .42s cubic-bezier(.2,.9,.3,1) .06s both; }
+#rk816nIntro .ri-skip i{ font-style:normal; font-size:18px; line-height:1; font-weight:700; color:var(--ri-blue); margin-top:-1px; }
+#rk816nIntro .ri-skip:active{ transform:scale(.95); box-shadow:0 2px 8px rgba(30,90,170,.18); }
+
+/* ── 중앙: 레키 + 렉카연대 24시 + 슬로건 ──────────────────────────────── */
+#rk816nIntro .ri-mid{ position:relative; z-index:3; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+#rk816nIntro .ri-mascot{ position:relative; flex:0 0 auto; width:clamp(150px, min(44vw, 27vh), 290px); height:clamp(150px, min(44vw, 27vh), 290px);
+  display:flex; align-items:center; justify-content:center; margin-bottom:clamp(2px, 1.2vh, 10px); }
+#rk816nIntro .ri-halo{ position:absolute; inset:-16%; border-radius:50%; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.5) 30%, rgba(125,211,252,.34) 54%, rgba(125,211,252,0) 72%),
+    radial-gradient(circle at 62% 66%, rgba(255,210,130,.32), rgba(255,210,130,0) 56%);
+  animation:rk816nHaloPulse 2.8s ease-in-out infinite; }
+#rk816nIntro .ri-ring{ position:absolute; inset:2%; border-radius:50%; z-index:0; pointer-events:none;
+  border:1.5px solid rgba(56,189,248,.34);
+  box-shadow:0 0 0 12px rgba(125,211,252,.10), inset 0 0 34px rgba(125,211,252,.22); }
+#rk816nIntro .ri-rk{ position:relative; z-index:2; display:block; width:100%; height:100%; object-fit:contain; transform-origin:50% 72%;
+  filter:drop-shadow(0 16px 22px rgba(22,74,152,.30)) drop-shadow(0 0 12px rgba(125,211,252,.35));
+  animation:rk816nMascotPop .62s cubic-bezier(.2,.92,.28,1.18) both, rk816nBob 2.6s ease-in-out .62s infinite; }
+/* 김나는 모드 — 레키 머리 위로 모락모락 */
+#rk816nIntro .ri-steam{ position:absolute; z-index:3; bottom:70%; width:11%; height:48%; border-radius:50%; pointer-events:none; opacity:0;
+  background:linear-gradient(to top, rgba(56,130,230,0) 0%, rgba(196,226,255,.92) 26%, #ffffff 52%, rgba(255,255,255,0) 100%);
+  filter:blur(4px) drop-shadow(0 2px 5px rgba(56,130,230,.55)) drop-shadow(0 0 9px rgba(56,130,230,.38));
+  animation:rk816nSteam 2.5s ease-in-out infinite; }
+#rk816nIntro .ri-steam.s1{ left:30%; animation-delay:-.1s; }
+#rk816nIntro .ri-steam.s2{ left:42%; height:60%; animation-delay:-.7s; animation-duration:2.8s; }
+#rk816nIntro .ri-steam.s3{ left:54%; height:54%; animation-delay:-1.3s; animation-duration:2.4s; }
+#rk816nIntro .ri-steam.s4{ left:65%; height:44%; animation-delay:-1.9s; animation-duration:2.7s; }
+#rk816nIntro .ri-steam.s5{ left:37%; height:40%; animation-delay:-2.2s; animation-duration:2.3s; }
+
+#rk816nIntro .ri-brand{ position:relative; z-index:3; font-size:clamp(19px, min(5.6vw, 3.5vh), 34px); font-weight:900; letter-spacing:-.035em; line-height:1.1;
+  color:var(--ri-ink); animation:rk816nUp .5s cubic-bezier(.2,.9,.3,1) .12s both; }
+#rk816nIntro .ri-brand b{ font-weight:900;
+  background:linear-gradient(160deg, #0d3a74 0%, #1c6ef2 58%, #1a8fe8 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+#rk816nIntro .ri-brand span{ display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; vertical-align:middle;
+  font-size:.42em; font-weight:900; letter-spacing:.02em; color:#fff; background:linear-gradient(135deg,#46a4ff,#1c6ef2);
+  box-shadow:0 8px 18px rgba(28,110,242,.36), inset 0 1px 0 rgba(255,255,255,.45); -webkit-text-fill-color:#fff; }
+
+#rk816nIntro .ri-slogan{ position:relative; z-index:3; margin-top:clamp(8px, 1.8vh, 18px); display:flex; flex-direction:column; align-items:center; gap:clamp(2px, .5vh, 6px); }
+#rk816nIntro .ri-slogan p{ margin:0; white-space:nowrap; font-weight:900; color:var(--ri-ink);
+  font-size:clamp(21px, min(7.05vw, 6.0vh), 68px); line-height:1.16; letter-spacing:-.045em; }
+#rk816nIntro .ri-l1{ animation:rk816nUp .52s cubic-bezier(.2,.9,.3,1) .18s both; }
+#rk816nIntro .ri-l2{ animation:rk816nUp .52s cubic-bezier(.2,.9,.3,1) .30s both;
+  background:linear-gradient(100deg, #0d3a74 0%, #1c6ef2 48%, #109ce0 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+#rk816nIntro .ri-l1 em, #rk816nIntro .ri-l2 em{ font-style:normal; }
+#rk816nIntro .ri-l1 em{ color:var(--ri-blue); }
+
+/* ── 하단: 전화 안내 + 진행 게이지 바 ─────────────────────────────────── */
+#rk816nIntro .ri-foot{ position:relative; z-index:3; flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1.1vh, 12px);
+  animation:rk816nUp .5s cubic-bezier(.2,.9,.3,1) .34s both; }
+#rk816nIntro .ri-call{ display:inline-flex; align-items:center; gap:8px; padding:7px 14px 7px 11px; border-radius:999px; white-space:nowrap;
+  background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.99); box-shadow:0 6px 16px rgba(30,90,170,.12), inset 0 1px 0 #fff;
+  font-size:clamp(13px, min(3.7vw, 2.2vh), 21px); font-weight:800; letter-spacing:-.01em; color:var(--ri-ink2); }
+#rk816nIntro .ri-call .ri-live{ position:relative; width:8px; height:8px; border-radius:50%; background:#16c47f; box-shadow:0 0 0 4px rgba(22,196,127,.16); }
+#rk816nIntro .ri-call .ri-live:after{ content:""; position:absolute; inset:-4px; border-radius:50%; border:1.5px solid rgba(22,196,127,.55); animation:rk816nLive 1.5s ease-out infinite; }
+#rk816nIntro .ri-call b{ font-weight:900; color:var(--ri-ink); }
+#rk816nIntro .ri-call .ri-tel{ color:var(--ri-blue); letter-spacing:.01em; font-variant-numeric:tabular-nums; }
+#rk816nIntro .ri-bar{ position:relative; width:clamp(190px, 54vw, 420px); max-width:100%; height:7px; border-radius:999px; overflow:hidden;
+  background:rgba(28,110,242,.12); box-shadow:inset 0 1px 2px rgba(20,60,120,.14), 0 0 0 1px rgba(255,255,255,.85); }
+#rk816nIntro .ri-bar > i{ position:absolute; inset:0; display:block; border-radius:inherit; transform-origin:0 50%; transform:scaleX(0);
+  background:linear-gradient(90deg, #38bdf8 0%, #1c6ef2 58%, #1556cf 100%); box-shadow:0 0 12px rgba(56,189,248,.55); will-change:transform; }
+#rk816nIntro .ri-meta{ width:clamp(190px, 54vw, 420px); max-width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:clamp(10.5px, min(2.8vw, 1.65vh), 14px); font-weight:800; letter-spacing:-.005em; color:var(--ri-sub); white-space:nowrap; }
+#rk816nIntro .ri-dur{ color:var(--ri-blue); font-weight:900; font-variant-numeric:tabular-nums; }
+#rk816nIntro .ri-hint{ opacity:.92; }
+
+/* ── 재방문(1.5초) — 등장 모션을 앞당겨 바로 읽히게 ───────────────────── */
+html.rk816n-revisit #rk816nIntro .ri-brand{ animation-delay:.03s; animation-duration:.3s; }
+html.rk816n-revisit #rk816nIntro .ri-l1{ animation-delay:.06s; animation-duration:.32s; }
+html.rk816n-revisit #rk816nIntro .ri-l2{ animation-delay:.12s; animation-duration:.32s; }
+html.rk816n-revisit #rk816nIntro .ri-foot{ animation-delay:.15s; animation-duration:.32s; }
+html.rk816n-revisit #rk816nIntro .ri-rk{ animation-duration:.4s, 2.2s; animation-delay:0s, .4s; }
+html.rk816n-revisit #rk816nIntro .ri-skip{ animation-delay:.02s; animation-duration:.3s; }
+
+/* ── 큰글씨 모드 — 슬로건·안내를 한 단계 더 또렷하게 ──────────────────── */
+html.rk-big #rk816nIntro .ri-slogan p{ letter-spacing:-.05em; }
+html.rk-big #rk816nIntro .ri-slogan p em{ font-weight:900; }
+html.rk-big #rk816nIntro .ri-brand{ font-size:clamp(20px, min(5.9vw, 3.7vh), 36px); }
+html.rk-big #rk816nIntro .ri-call{ font-size:clamp(14px, min(3.9vw, 2.35vh), 22px); }
+html.rk-big #rk816nIntro .ri-meta{ font-size:clamp(11.5px, min(3.0vw, 1.8vh), 15px); }
+
+/* ── 다크(밤) — 깊은 남색 유리 + 아이스 김 ─────────────────────────────── */
+@media (prefers-color-scheme: dark){
+  #rk816nIntro{
+    --ri-ink:#eef7ff; --ri-ink2:#cfe4fb; --ri-sub:#8fb0d4; --ri-blue:#5db4ff; --ri-blue2:#8ecbff; --ri-cyan:#38bdf8;
+    --ri-line:rgba(120,180,255,.20); --ri-soft:rgba(56,189,248,.12);
+    --ri-card: linear-gradient(158deg, rgba(16,40,78,.90) 0%, rgba(10,28,58,.86) 46%, rgba(7,21,46,.90) 100%);
+    --ri-glass-edge: rgba(150,200,255,.26);
+    --ri-steam: rgba(214,238,255,.86);
+    --ri-steam-glow: rgba(125,211,252,.55);
+    --ri-halo1: rgba(56,140,255,.42); --ri-halo2: rgba(255,200,110,.20); --ri-halo3: rgba(56,189,248,.30);
+    background:
+      radial-gradient(70% 46% at 8% -6%, rgba(30,90,180,.55), rgba(30,90,180,0) 62%),
+      radial-gradient(64% 44% at 106% 4%, rgba(20,120,190,.42), rgba(20,120,190,0) 62%),
+      radial-gradient(70% 50% at 50% 112%, rgba(25,70,150,.55), rgba(25,70,150,0) 64%),
+      linear-gradient(180deg,#050f22 0%,#081833 46%,#050d1e 100%);
+  }
+  #rk816nIntro .ri-bg:before{ background-image:radial-gradient(rgba(160,200,255,.16) 1px, transparent 1.3px); }
+  #rk816nIntro .ri-glass{ box-shadow:0 28px 80px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(190,225,255,.20), inset 0 -24px 48px -30px rgba(56,189,248,.30); }
+  #rk816nIntro .ri-glass:before{ background:radial-gradient(60% 42% at 50% -8%, rgba(140,200,255,.20), transparent 70%), linear-gradient(180deg, rgba(160,210,255,.08), rgba(255,255,255,0) 30%); }
+  #rk816nIntro .ri-sheen{ background:linear-gradient(100deg, transparent 0%, rgba(160,215,255,.0) 30%, rgba(160,215,255,.18) 50%, rgba(160,215,255,.0) 70%, transparent 100%); }
+  #rk816nIntro .ri-logo{ box-shadow:0 8px 20px rgba(0,0,0,.5), 0 0 0 2px rgba(160,210,255,.4); }
+  #rk816nIntro .ri-skip{ background:linear-gradient(160deg, rgba(30,66,120,.92), rgba(16,44,88,.88)); border-color:rgba(150,200,255,.34); color:#dcecff;
+    box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 1px 0 rgba(190,225,255,.22); }
+  #rk816nIntro .ri-skip i{ color:#7cc4ff; }
+  #rk816nIntro .ri-brand b{ background:linear-gradient(160deg, #ffffff 0%, #8ecbff 58%, #5db4ff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #rk816nIntro .ri-brand span{ background:linear-gradient(135deg,#3a9bff,#1556cf); box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+  #rk816nIntro .ri-l2{ background:linear-gradient(100deg, #ffffff 0%, #8ecbff 48%, #5db4ff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #rk816nIntro .ri-l1 em{ color:#5db4ff; }
+  #rk816nIntro .ri-call{ background:rgba(14,36,72,.86); border-color:rgba(150,200,255,.28); box-shadow:0 6px 16px rgba(0,0,0,.36), inset 0 1px 0 rgba(190,225,255,.18); }
+  #rk816nIntro .ri-call .ri-tel{ color:#6cc0ff; }
+  #rk816nIntro .ri-bar{ background:rgba(120,180,255,.18); box-shadow:inset 0 1px 2px rgba(0,0,0,.4), 0 0 0 1px rgba(150,200,255,.22); }
+  #rk816nIntro .ri-bar > i{ background:linear-gradient(90deg,#38bdf8 0%,#4b9cff 58%,#8ecbff 100%); box-shadow:0 0 14px rgba(56,189,248,.65); }
+  #rk816nIntro .ri-ring{ border-color:rgba(93,180,255,.35); box-shadow:0 0 0 12px rgba(56,140,255,.10), inset 0 0 34px rgba(56,140,255,.20); }
+  #rk816nIntro .ri-halo{ background:
+    radial-gradient(circle at 50% 46%, rgba(160,210,255,.34) 0%, rgba(120,180,255,.18) 30%, rgba(56,140,255,.12) 54%, rgba(56,140,255,0) 72%),
+    radial-gradient(circle at 62% 66%, rgba(255,200,110,.16), rgba(255,200,110,0) 56%); }
+  #rk816nIntro .ri-rk{ filter:drop-shadow(0 18px 24px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(93,180,255,.4)); }
+}
+
+/* ── 넓은 화면: 떠 있는 유리 카드 (1280×720 · 1920×1080 · 가로 태블릿) ── */
+@media (min-width: 700px){
+  #rk816nIntro .ri-glass{ inset:auto; width:min(92vw, 1020px); height:min(92vh, 860px); border-radius:38px;
+    padding:24px 36px 26px; }
+  #rk816nIntro .ri-logo{ width:54px; height:54px; flex-basis:54px; }
+  #rk816nIntro .ri-skip{ height:44px; padding:0 18px; font-size:15px; }
+  #rk816nIntro .ri-mascot{ width:clamp(150px, min(30vw, 26vh), 300px); height:clamp(150px, min(30vw, 26vh), 300px); }
+  #rk816nIntro .ri-brand{ font-size:clamp(22px, min(3.4vw, 3.6vh), 36px); }
+  #rk816nIntro .ri-slogan{ margin-top:clamp(6px, 1.5vh, 16px); }
+  #rk816nIntro .ri-slogan p{ font-size:clamp(28px, min(5.0vw, 6.2vh), 72px); }
+  #rk816nIntro .ri-foot{ gap:clamp(7px, 1.2vh, 12px); }
+  #rk816nIntro .ri-call{ padding:8px 18px 8px 14px; font-size:clamp(14px, min(1.8vw, 2.2vh), 21px); }
+  #rk816nIntro .ri-bar{ width:clamp(240px, 36vw, 420px); height:8px; }
+  #rk816nIntro .ri-meta{ width:clamp(240px, 36vw, 420px); font-size:clamp(11px, min(1.2vw, 1.6vh), 14px); }
+}
+/* 아주 낮은 가로 화면(841×674 등) — 간격 압축 */
+@media (min-width: 700px) and (max-height: 720px){
+  #rk816nIntro .ri-glass{ padding:16px 30px 18px; height:min(90vh, 640px); }
+  #rk816nIntro .ri-mascot{ width:clamp(120px, min(24vw, 23vh), 220px); height:clamp(120px, min(24vw, 23vh), 220px); }
+  #rk816nIntro .ri-logo{ width:44px; height:44px; flex-basis:44px; }
+  #rk816nIntro .ri-skip{ height:38px; }
+}
+/* 소형 폰(360×800 이하) — 여백·글자 미세 조정 */
+@media (max-width: 380px){
+  #rk816nIntro .ri-glass{ inset:8px; padding-left:14px; padding-right:14px; border-radius:28px; }
+  #rk816nIntro .ri-logo{ width:40px; height:40px; flex-basis:40px; }
+  #rk816nIntro .ri-skip{ height:36px; padding:0 11px; font-size:13px; }
+  #rk816nIntro .ri-slogan p{ font-size:clamp(19px, 7.0vw, 28px); }
+  #rk816nIntro .ri-mascot{ width:min(42vw, 24vh); height:min(42vw, 24vh); }
+}
+
+/* ── 모션 ─────────────────────────────────────────────────────────────── */
+@keyframes rk816nFadeIn{ from{ opacity:0 } to{ opacity:1 } }
+@keyframes rk816nGlassIn{ from{ opacity:0; transform:scale(.965) translateY(10px) } to{ opacity:1; transform:none } }
+@keyframes rk816nLogoIn{ from{ opacity:0; transform:scale(.6) rotate(-14deg) } to{ opacity:1; transform:none } }
+@keyframes rk816nRing{ 0%{ transform:scale(.92); opacity:.75 } 70%{ transform:scale(1.22); opacity:0 } 100%{ transform:scale(1.22); opacity:0 } }
+@keyframes rk816nMascotPop{ 0%{ opacity:0; transform:translateY(26px) scale(.78) rotate(-3deg); filter:blur(9px) drop-shadow(0 12px 18px rgba(22,74,152,.2)) }
+  60%{ opacity:1; transform:translateY(-4px) scale(1.03) rotate(1deg); filter:blur(0) drop-shadow(0 16px 22px rgba(22,74,152,.30)) }
+  100%{ opacity:1; transform:translateY(0) scale(1) rotate(0) } }
+@keyframes rk816nBob{ 0%,100%{ transform:translateY(0) rotate(0) } 50%{ transform:translateY(-6px) rotate(-.8deg) } }
+@keyframes rk816nUp{ from{ opacity:0; transform:translateY(12px) } to{ opacity:1; transform:none } }
+@keyframes rk816nSheen{ 0%{ left:-42% } 55%,100%{ left:118% } }
+@keyframes rk816nDrift{ from{ transform:translate3d(0,0,0) scale(1) } to{ transform:translate3d(3vw,-2vh,0) scale(1.06) } }
+@keyframes rk816nHaloPulse{ 0%,100%{ transform:scale(1); opacity:.9 } 50%{ transform:scale(1.05); opacity:1 } }
+@keyframes rk816nLive{ 0%{ transform:scale(.7); opacity:.8 } 100%{ transform:scale(1.9); opacity:0 } }
+@keyframes rk816nSteam{ 0%{ transform:translate3d(0, 18px, 0) scaleX(.7) rotate(0deg); opacity:0 }
+  16%{ opacity:1 }
+  55%{ transform:translate3d(7px, -18px, 0) scaleX(1.12) rotate(5deg); opacity:.85 }
+  100%{ transform:translate3d(-8px, -70px, 0) scaleX(1.55) rotate(-9deg); opacity:0 } }
+@keyframes rk816nRise{ 0%{ transform:translate3d(0,26px,0) scaleX(.8); opacity:0 } 18%{ opacity:.55 } 60%{ transform:translate3d(10px,-40px,0) scaleX(1.15); opacity:.4 } 100%{ transform:translate3d(-10px,-120px,0) scaleX(1.4); opacity:0 } }
+
+@media (prefers-reduced-motion: reduce){
+  #rk816nIntro .ri-sheen{ animation:none; display:none; }
+  #rk816nIntro .ri-rk{ animation:none; }
+  #rk816nIntro .ri-logo:after{ animation:none; }
+}
