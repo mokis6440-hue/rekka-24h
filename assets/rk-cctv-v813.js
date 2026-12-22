@@ -349,17 +349,25 @@
       return;
     }
     if (geoFbTried) return;
-    if (Date.now() - geoOpenAt < 900) return;
+    /* v816k ④ — 예전엔 900ms 만에 안산(부곡동) 기본 좌표로 떨어졌다(평택 친구 폰에서도 안산 CCTV).
+       이제 GPS 응답을 충분히(6초) 기다리고, 정말 못 잡았을 때만 폴백하되 «기본 위치 기준» 임을 정직하게 표시한다. */
+    if (Date.now() - geoOpenAt < 6000) return;
+    if (C._geoBusy && (Date.now() - geoOpenAt) < 16000) return;   /* 위치 확인 중이면 더 기다린다 */
     geoFbTried = true;
     var last = null; try { last = JSON.parse(localStorage.getItem(LASTPOS_KEY) || 'null'); } catch (e1) {}
-    var p = posOk(last)
-      ? { lat: Number(last.lat), lng: Number(last.lng), label: last.label || '마지막 확인 위치' }
+    var lastFresh = !!(posOk(last) && last.at && (Date.now() - Number(last.at) < 30 * 60 * 1000));   /* 30분 이내 최근 위치만 */
+    var p = lastFresh
+      ? { lat: Number(last.lat), lng: Number(last.lng), label: (last.label || '마지막 확인 위치') }
       : { lat: DEFAULT_POS.lat, lng: DEFAULT_POS.lng, label: DEFAULT_POS.label };
     p.fallback = true;
     C.point = p;
     try { if (typeof window.rkCctvPaint === 'function') window.rkCctvPaint(); } catch (e2) {}
+    try {
+      var addrEl = $('cctv-addr'); if (addrEl) addrEl.textContent = p.label + ' · 기본 위치 기준';
+      if (typeof window.rkCctvListNote === 'function') window.rkCctvListNote((lastFresh ? '최근 확인 위치(' + p.label + ')' : '기본 위치(' + p.label + ')') + ' 기준으로 보여 드려요 — [현위치]를 눌러 지금 위치로 다시 찾아 주세요.');
+    } catch (e2b) {}
     try { if (typeof window.rkCctvLoad === 'function') window.rkCctvLoad({ restart: true, geoTried: 1 }); } catch (e3) {}
-    try { window.__rkCctvGeoFb = { at: Date.now(), lat: p.lat, lng: p.lng, label: p.label, saved: posOk(last) }; } catch (e4) {}
+    try { window.__rkCctvGeoFb = { at: Date.now(), lat: p.lat, lng: p.lng, label: p.label, saved: lastFresh, honest: true }; } catch (e4) {}
   }
 
   /* ══ v814 ④ 개별 CCTV 화면 톡 터치 → 100% 전체화면 확대 (구성·비율 그대로) ══════

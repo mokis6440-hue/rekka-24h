@@ -516,7 +516,8 @@
       if (same) continue;
       /* v796 — 라이브는 «보이는 칸 + 사고 칸» 중 상한까지만. 나머지는 경량 카드로 기다린다
          v815f — 검은 빈 칸 대신 썸네일/하늘빛 미리보기 카드(.is-wait)로 채운다 */
-      if (!R.liveSet[i]) { try { c.el.classList.add('is-wait'); } catch (eW0) {} if (c.st) { c.st.textContent = WAIT_TXT; c.st.hidden = false; } }
+      /* v816k ④ — CCTV 목록이 0곳(ITS 실패·재시도 중)이면 «다음 차례» 대신 정직하게 «다시 찾는 중» */
+      if (!R.liveSet[i]) { try { c.el.classList.add('is-wait'); } catch (eW0) {} if (c.st) { c.st.textContent = it ? WAIT_TXT : 'CCTV 목록 다시 찾는 중…'; c.st.hidden = false; } }
       c.queued = 0;
     }
     applyLive();

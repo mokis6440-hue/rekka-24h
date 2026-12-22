@@ -1607,7 +1607,8 @@
       /* v807c ④ — 높이 전환(0.46s)이 끝난 뒤 지도 크기를 다시 재서 타일을 다시 그린다(옛 크기·틈새 방지) */
       try { setTimeout(function () { if (state.view === 'route') rkRouteMapRefresh(); }, 500); } catch (eRtm) {}
     } else if (name === 'youtube') {
-      if (opts.query != null) state.ytPromise = runYoutubeFromText(opts.query, raw);
+      if (opts.live && LIVE_TV[opts.live]) { try { liveTvStart(opts.live); } catch (eLv0) {} cancelLoading(); }
+      else if (opts.query != null) state.ytPromise = runYoutubeFromText(opts.query, raw);
       else if (ytState.items.length) {
         if (ytFrame && ytFrame.getAttribute('data-blank') === '1') playYoutube(ytState.idx);
         cancelLoading();
@@ -3405,7 +3406,7 @@
     ytFrame.hidden = false;
     ytFrame.removeAttribute('data-blank');
     ytFrame.setAttribute('data-vid', String(it.id));
-    ytFrame.src = ytEmbedUrl(it.id);
+    ytFrame.src = it.liveChannel ? liveTvEmbed(it.liveChannel) : ytEmbedUrl(it.id);   /* v816k — 공식 채널 라이브 embed */
     /* v811 — 2분할이 켜져 있으면 두 번째 칸도 함께(다음 영상 · 자동 음소거) */
     if (ytState.split) { try { ytSplitLoadSecond(); ytSplitSyncUI(); } catch (eYs0) {} }
     renderYoutubeList();
@@ -3524,7 +3525,7 @@
   function ytBlockedPanel(it) {
     if (!ytPlayerWrap || !it) return;
     var old = ytPlayerWrap.querySelector('.tr-yt-blocked'); if (old) old.parentNode.removeChild(old);
-    var watch = 'https://www.youtube.com/watch?v=' + encodeURIComponent(it.id);
+    var watch = it.watch ? it.watch : ('https://www.youtube.com/watch?v=' + encodeURIComponent(it.id));
     var nextIdx = -1;
     for (var k = 0; k < ytState.items.length; k++) { var ii = (ytState.idx + 1 + k) % ytState.items.length; if (ii !== ytState.idx && !ytBlocked[ytState.items[ii].id]) { nextIdx = ii; break; } }
     var box = document.createElement('div'); box.className = 'tr-yt-blocked';
@@ -6485,6 +6486,7 @@
       var rms = 0;
       if (micAnalyser && micFreq && micTime) {
         try { micAnalyser.getByteFrequencyData(micFreq); micAnalyser.getByteTimeDomainData(micTime); } catch (e) {}
+        try { window.__rkMicSpec = micFreq; window.__rkMicSpecAt = Date.now(); } catch (eSpec) {}   /* v816k ② — 미세 세로 이퀄라이저 바 실시간 음량/대역 반응 */
         for (i = 0; i < micTime.length; i++) { var dv = (micTime[i] - 128) / 128; rms += dv * dv; }
         rms = Math.sqrt(rms / micTime.length);
         for (i = 0; i < N; i++) {
@@ -8153,8 +8155,11 @@
       ['사용설명서', '사용설명서 보여줘', 'gate:faq'],
       ['이용안내·FAQ', '이용안내 보여줘', 'gate:faq'],
       ['생활편의 통합', '생활편의 열어줘', 'fn:rkLifeOpen'],
-      ['레키 TV 채널', 'TV 채널 보여줘', 'tv:youtube'],
-      ['유튜브 바로보기', '유튜브 틀어줘', 'view:youtube'],
+      /* v816k — 중복 통합(유튜브 바로보기 · 레키 TV 채널 제거) + 실시간 티비방송(KBS·YTN·연합뉴스TV 공식 라이브) */
+      ['KBS 실시간', 'KBS 실시간 뉴스 틀어줘', 'live:kbs'],
+      ['YTN 실시간', 'YTN 실시간 뉴스 틀어줘', 'live:ytn'],
+      ['연합뉴스TV 실시간', '연합뉴스TV 실시간 뉴스 틀어줘', 'live:ytv'],
+      ['실시간 뉴스', '실시간 뉴스 보여줘', 'live:menu'],
       ['본 앱 열기', '본 앱 열어줘', 'view:main']
     ] }
   ];
@@ -8244,6 +8249,7 @@
     '내비게이션':['i-nav','amber'], '사고·돌발 정보':['i-siren','red'], '강수·레이더':['i-radar','cyan'], '도로 CCTV 지도':['i-map','blue'],
     /* TV·노래방·숏폼·정보 */
     '유튜브':['i-play','red'], '네이버':['i-globe','green'], '레키 TV':['i-film','indigo'], '노래방':['i-music','purple'],
+    'KBS 실시간':['i-film','red'], 'YTN 실시간':['i-film','blue'], '연합뉴스TV 실시간':['i-film','orange'], '실시간 뉴스':['i-film','red'],
     '라디오·음악':['i-radio','red'], '레키 숏폼':['i-play','pink'], '레키 메신저':['i-chat','amber'], '레키와 대화':['i-mic','blue'],
     '무료 입점':['i-shop','pink'], '광고·제휴 안내':['i-mega','orange'], '사용설명서':['i-book','amber'], '이용안내·FAQ':['i-faq','amber'],
     '생활편의 통합':['i-home','green'], '레키 TV 채널':['i-film','violet'], '유튜브 바로보기':['i-play','orange'], '본 앱 열기':['i-truck','blue'], '본 앱 열기(구버전)':['i-truck','slate'],
@@ -8276,7 +8282,9 @@
     { key:'media', name:'방송·정보', sub:'TV·유튜브·노래방·날씨', tone:'pink',
       preview:['유튜브','레키 TV','레키 숏폼','노래방'],
       groups:[
-        { name:'방송·노래', labels:['유튜브','유튜브 바로보기','레키 TV','레키 TV 채널','레키 숏폼','노래방','라디오·음악','레키 메신저'] },
+        /* v816k (#153463·#153473·#153487) — 실시간 티비방송: KBS · YTN · 연합뉴스TV 공식 유튜브 라이브 · 중복(유튜브 바로보기·레키 TV 채널) 통합 */
+        { name:'실시간 티비방송', labels:['KBS 실시간','YTN 실시간','연합뉴스TV 실시간'] },
+        { name:'방송·노래', labels:['실시간 뉴스','유튜브','레키 TV','레키 숏폼','노래방','라디오·음악','레키 메신저'] },
         { name:'정보·날씨', labels:['네이버','날씨','미세먼지','도로 노면·빙결','안개·시정','강수·레이더'] }
       ] },
     { key:'life', name:'생활·내차', sub:'내 차·생활편의·업체·안내', tone:'green',
@@ -8628,10 +8636,11 @@
   var ARC_CORE = {
     0: [ { lb: '전국 도로 CCTV', short: '도로 CCTV', src: 'glass' }, { lb: '경로 지도', src: 'glass' }, { lb: '멀티 모니터', short: '멀티 모니터', src: 'pf', key: 'multi' }, { lb: '내 위치', src: 'glass' }, { lb: '사고·돌발 정보', short: '사고·돌발', src: 'glass' } ],
     1: [ { lb: '표준요금계산서', short: '표준요금계산서', src: 'glass' }, { lb: '만능 카메라', src: 'glass' }, { lb: '문서 스캔', src: 'glass' }, { lb: '번호판 인식', src: 'glass' }, { lb: '구난동의서', src: 'glass' } ],
-    2: [ { lb: '유튜브', src: 'glass' }, { lb: '레키 TV', src: 'glass' }, { lb: '노래방', src: 'glass' }, { lb: '레키 숏폼', short: '레키 숏폼', src: 'glass' }, { lb: '날씨', src: 'glass' } ],
+    2: [ { lb: '유튜브', src: 'glass' }, { lb: '레키 TV', src: 'glass' }, { lb: '노래방', src: 'glass' }, { lb: '레키 숏폼', short: '레키 숏폼', src: 'glass' }, { lb: '날씨', src: 'glass' }, { lb: '실시간 뉴스', short: '실시간 뉴스', src: 'glass' } ],   /* v816k — 방송·정보 부채꼴에 «실시간 뉴스» 아이콘 노출 */
     3: [ { lb: '내 차 등록', src: 'glass' }, { lb: '내 차 정보', src: 'glass' }, { lb: '생활편의 통합', short: '생활편의', src: 'glass' }, { lb: '업체 검색', src: 'glass' }, { lb: '가족·모임방', short: '가족·모임방', src: 'glass' } ]
   };
   var ARC_POS = [[50, 22], [26, 31], [74, 31], [12.5, 64], [87.5, 64]];   /* v811b — 25% 낮춘 컴팩트 부채꼴 좌표 */
+  var ARC_POS6 = [[50, 16], [27, 29], [73, 29], [8, 55], [92, 55], [50, 55]];   /* v816k — 방송·정보 6아이콘(실시간 뉴스 포함) 겹침 0 좌표 */
   var arcState = { open: false, folder: null, items: [] };
   /* ══ v814h — 폴더 반원 아크: 정상 흐름(gap) 배치 + 좁은 높이 공간 확보 ══
      · 실폰 사진(폴드 세로): «만능·서류 · 더보기 ›» 검은 알약이 레키 아이콘·말풍선을 덮음
@@ -8712,7 +8721,7 @@
     if (folderArcMore) folderArcMore.setAttribute('aria-label', GLASS_FOLDERS[fi].name + ' 폴더 전체 목록 더보기');
     if (folderArcPanel) folderArcPanel.setAttribute('aria-label', GLASS_FOLDERS[fi].name + ' 반원 메뉴 — 핵심 5개');
     folderArcItems.innerHTML = list.map(function (it, i) {
-      var pos = ARC_POS[i] || [50, 50];
+      var pos = ((fi === 2 && list.length >= 6) ? ARC_POS6[i] : ARC_POS[i]) || [50, 50];
       return '<button type="button" class="tr-arc-item' + (i === 0 ? ' is-main' : '') + '" data-arc="' + i + '" style="left:' + pos[0] + '%;top:' + pos[1] + '%" aria-label="' + esc(it.lb) + '">'
         + '<span class="tr-arc-ico" style="--g1:' + it.g1 + ';--g2:' + it.g2 + '"><svg class="tr-ic" aria-hidden="true"><use href="#' + it.ico + '"/></svg></span>'
         + '<span class="tr-arc-lb">' + esc(it.short || it.lb) + '</span></button>';
@@ -9210,16 +9219,73 @@
   function closeAllMenu() { closeGlassPanel(); }
   function runGlassItem(label) {
     var it = GLASS_ITEM[label]; if (!it) return false;
-    closeGlassPanel(true);
+    /* v816k LIFO (#153445·#153450) — «방송·정보 · 더보기» 패널에서 항목을 열 때 패널을 먼저 닫지 않는다:
+       openView 가 직전 컨텍스트(rkViewCtxNow → ctx.glass)에 패널 폴더를 기억하므로
+       뒤로가기 1번 = 유튜브 → 더보기 → 방송·정보 부채꼴 → 홈 역순으로 한 단계씩 닫힌다.
+       (화면 전환이 없어 패널이 남아 있으면 runAction 뒤에 조용히 닫는다) */
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     runAction(it[2], it[0]);
+    try { if (glass.open) closeGlassPanel(true); } catch (eGlcK) {}
     noteActivity(); updateAuto();
+    return true;
+  }
+  /* ══ v816k — 실시간 티비방송 (#153473·#153487·#153507): KBS · YTN · 연합뉴스TV 공식 유튜브 라이브 ══
+     · 각 방송사 공식 유튜브 채널의 «현재 라이브»를 YouTube 공식 채널 라이브 embed(live_stream?channel=)로 바로 재생
+     · 같은 검색어로 /api/yt-search 결과도 함께 채워 임베드가 막히면 다음 영상으로 자동 전환 */
+  var LIVE_TV = {
+    kbs: { label: 'KBS 실시간', name: 'KBS News', ch: 'UCcQTRi69dsVYHN3exePtZ1A', q: 'KBS NEWS 24 실시간 뉴스 라이브', short: 'KBS' },
+    ytn: { label: 'YTN 실시간', name: 'YTN', ch: 'UChlgI3UHCOnwUGzWzbJ3H5w', q: 'YTN 24시간 뉴스 실시간 라이브', short: 'YTN' },
+    ytv: { label: '연합뉴스TV 실시간', name: '연합뉴스TV', ch: 'UCTHCOPwqNfZ0uiKOvFyhGwg', q: '연합뉴스TV 실시간 뉴스 라이브', short: '연합뉴스TV' }
+  };
+  function liveTvEmbed(ch) {
+    return 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch) + '&autoplay=1&playsinline=1&rel=0&enablejsapi=1';
+  }
+  function liveTvStart(key) {
+    var L = LIVE_TV[key]; if (!L) return false;
+    var seq = ++ytState.seq;
+    try { ytStopCurrent('live-tv'); } catch (e0) {}
+    ytState.q = L.q; ytState.kw = L.label;
+    ytState.items = [{ id: 'live:' + key, liveChannel: L.ch, live: 1, title: L.label + ' · ' + L.name + ' 공식 라이브', ch: L.name,
+                       watch: 'https://www.youtube.com/channel/' + L.ch + '/live', thumb: '' }];
+    ytState.idx = 0; ytState.fold = true; ytState.listHidden = false;
+    if (ytInput) ytInput.value = L.label;
+    if (ytSub) ytSub.textContent = '● LIVE · ' + L.name + ' 공식 유튜브 라이브 연결 중…';
+    try { window.__talkLiveTv = { key: key, label: L.label, name: L.name, channel: L.ch, embed: liveTvEmbed(L.ch), at: Date.now() }; } catch (e1) {}
+    try { playYoutube(0); } catch (e2) {}
+    /* 같은 방송사의 라이브·최신 뉴스 검색 결과를 아래 목록에 채워 둔다(임베드 차단 시 자동 다음·수동 선택) */
+    try {
+      fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(L.q) + '&n=6', { method: 'GET', cache: 'no-store' }, 9000).then(function (j) {
+        if (seq !== ytState.seq) return;
+        var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 6) : [];
+        if (!items.length) return;
+        var seen = {}; ytState.items.forEach(function (x) { seen[x.id] = 1; });
+        for (var i = 0; i < items.length; i++) { var it = items[i]; if (!it || !it.id || seen[it.id]) continue; if (i === 0) it.title = '● LIVE ' + (it.title || L.name); ytState.items.push(it); seen[it.id] = 1; }
+        try { renderYoutubeList(); } catch (e3) {}
+        try { window.__talkLiveTv.suggest = ytState.items.length - 1; } catch (e4) {}
+      }).catch(function () {});
+    } catch (e5) {}
+    return true;
+  }
+  function liveNewsMenuOpen() {
+    /* 실시간 뉴스 아이콘 · 실시간 티비방송 선택 — 방송·정보 «더보기» 패널의 실시간 티비방송 칸을 바로 띄운다 */
+    try { if (arcState.open) closeFolderArc(true); } catch (e0) {}
+    openGlassPanel(2, true);
+    try { if (glassPopBody) glassPopBody.scrollTop = 0; } catch (e1) {}
+    try { window.__talkLiveMenu = { at: Date.now(), folder: 2, labels: ['KBS 실시간', 'YTN 실시간', '연합뉴스TV 실시간'] }; } catch (e2) {}
     return true;
   }
   function runAction(act, name) {
     /* v805 — 레키 AI 카드 톡 → 60초 v2 풀버전(소리 ON) 재생 */
     if (act === 'reel:ad') { openReelAd(); return; }
+    /* v816k — 실시간 티비방송(KBS·YTN·연합뉴스TV 공식 라이브) */
+    if (act && act.indexOf('live:') === 0) {
+      var lk = act.slice(5);
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (lk === 'menu') { liveNewsMenuOpen(); return; }
+      if (LIVE_TV[lk]) { openView('youtube', { raw: LIVE_TV[lk].label, live: lk }); return; }
+    }
     /* v805 (P0) — 고객용 gate/fn/calc/box/docscan/tv 는 talk.html 직통 패널(0.1초) · 무거운 iframe 0 */
     if (act && act.indexOf('adm:') !== 0 && act.indexOf('view:') !== 0 && openDirectAction(act, name)) return;
     if (act.indexOf('view:') === 0) {
@@ -11400,7 +11466,8 @@
       for (var j = 0; j < 28; j++) h2 += '<i style="left:' + ((j * 47 + 11) % 97) + '%;animation-duration:' + (6.8 + (j % 4) * 1.5).toFixed(1) + 's;animation-delay:' + ((j % 7) * 0.7).toFixed(1) + 's"></i>';
       gtSnow.innerHTML = h2;
     }
-    if (wxBokeh && !wxBokeh.getAttribute('data-on')) {
+    /* v816k ③ (steering #153319·#153334 2안) — 배경 떠다니는 물방울(bokeh) 삭제: 깨끗한 하늘 유리 배경만 유지 */
+    if (false && wxBokeh && !wxBokeh.getAttribute('data-on')) {
       wxBokeh.setAttribute('data-on', '1');
       var cols = ['#fde68a', '#fca5a5', '#86efac', '#93c5fd', '#fbcfe8', '#fdba74'];
       var h3 = '';
@@ -21110,8 +21177,8 @@
        · onelink   원링크 고객 출동 상황실 · 기사 관제 (onelink-v614)
        · karaoke   레키 노래방 (yt-official-v622 + rk-karaoke-v730 + rk-kara-v796) */
   var TALK_BUNDLES = {
-    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=816d', 'assets/rk-kara-v796.css?v=816d'],
-      js: ['assets/yt-official-v622.js?v=816d', 'assets/rk-karaoke-v730.js?v=816d', 'assets/rk-kara-v796.js?v=816d'] },
+    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=816k', 'assets/rk-kara-v796.css?v=816k'],
+      js: ['assets/yt-official-v622.js?v=816k', 'assets/rk-karaoke-v730.js?v=816k', 'assets/rk-kara-v796.js?v=816k'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816j'] },
@@ -21121,11 +21188,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=815r', 'assets/rk-cctv-v812.css?v=815r', 'assets/rk-cctv-v813.css?v=815r', 'assets/rk-cctv-v815f.css?v=815r', 'assets/rk-cctv-v815h.css?v=815r', 'assets/rk-cctv-v815n.css?v=815r'],
-      js: ['assets/boot/m73327.js?v=815r', 'assets/boot/m85025.js?v=815r', 'assets/boot/m85914.js?v=815r', 'assets/boot/m85303.js?v=815r',
-        'assets/rk-cctv-v783.js?v=815r', 'assets/rk-cctv-more-v789.js?v=815r', 'assets/rk-cctv-fix-v787.js?v=815r', 'assets/rk-room-v773.js?v=815r',
-        'assets/rk-cctv-v812.js?v=815r', 'assets/rk-cctv-v813.js?v=815r', 'assets/rk-cctv-v815f.js?v=815r', 'assets/rk-cctv-v815h.js?v=815r'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=815r', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=816k', 'assets/rk-cctv-v812.css?v=816k', 'assets/rk-cctv-v813.css?v=816k', 'assets/rk-cctv-v815f.css?v=816k', 'assets/rk-cctv-v815h.css?v=816k', 'assets/rk-cctv-v815n.css?v=816k'],
+      js: ['assets/boot/m73327.js?v=816k', 'assets/boot/m85025.js?v=816k', 'assets/boot/m85914.js?v=816k', 'assets/boot/m85303.js?v=816k',
+        'assets/rk-cctv-v783.js?v=816k', 'assets/rk-cctv-more-v789.js?v=816k', 'assets/rk-cctv-fix-v787.js?v=816k', 'assets/rk-room-v773.js?v=816k',
+        'assets/rk-cctv-v812.js?v=816k', 'assets/rk-cctv-v813.js?v=816k', 'assets/rk-cctv-v815f.js?v=816k', 'assets/rk-cctv-v815h.js?v=816k'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=816k', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};

@@ -161,6 +161,11 @@
     } catch (e0) {}
     try { if (window.rkCmap && window.rkCmap.ringKm) rk = window.rkCmap.ringKm; } catch (e1) {}
     var t = 'CCTV ' + n + '곳 · 반경 ' + rk + 'km';
+    /* v816k ④ — 0곳이면 «다시 찾는 중», 폴백 좌표면 «기본 위치 기준» 정직 표시 */
+    if (n === 0) t = 'CCTV 목록 다시 찾는 중… · 반경 ' + rk + 'km';
+    else {
+      try { var Cp = window.rkCctv || {}; if (Cp.point && Cp.point.fallback) t += ' · 기본 위치 기준'; } catch (e1) {}
+    }
     if (sm.textContent !== t) sm.textContent = t;
   }
 

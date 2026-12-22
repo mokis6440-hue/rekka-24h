@@ -768,8 +768,8 @@ function rkCctvHereAgain() {
   try { if (typeof rkGeoNow === 'function') rkGeoNow(); } catch (e) {}
   rkCctvPaint();
   rkCctvListNote('현위치를 확인하는 중…');
-  rkCctvGeoNow();
-  setTimeout(function () { rkCctvLoad({ restart: true, geoTried: 1 }); }, 1200);
+  rkCctvGeoNow(true);
+  setTimeout(function () { if (rkCctv.point && rkCctv.point.lat != null) return; rkCctvLoad({ restart: true, geoTried: 1 }); }, 1200);
   try { rkCctvQExStart(); } catch (eQ) {}
 }
 var RK_CCTV_QEX = [
@@ -1070,22 +1070,35 @@ function rkCctvVoiceToggle() {
     } catch (e) {}
   });
 })();
-function rkCctvGeoNow() {
-  /* v556 — 앱에서 위치를 아직 안 눌렀어도, 권한이 있으면 지금 위치로 바로 찾는다 */
+function rkCctvGeoNow(fresh) {
+  /* v816k ④ — 평택 등 타 지역 현위치 GPS: 오래된 캐시(maximumAge 60000)를 쓰지 않고 새로 잡는다(fresh·기본 모두 0)
+     · 성공하면 이전 기본(안산) 폴백 좌표를 언제나 새 현위치로 덮는다
+     · 실패하면 원인별 정직 안내(권한 꺼짐/시간 초과/위치 사용 불가) */
   try {
-    if (!navigator.geolocation) return false;
+    if (!navigator.geolocation) { rkCctvListNote('이 기기에서는 위치 기능을 사용할 수 없습니다 — 지역 이름으로 찾아 주세요.'); return false; }
+    rkCctv._geoBusy = 1; rkCctv._geoAt = Date.now();
     rkCctvListNote('현위치를 확인하는 중…');
+    try { window.__rkCctvGeoAsk = { at: Date.now(), fresh: !!fresh, maximumAge: 0, enableHighAccuracy: true }; } catch (eG0) {}
     navigator.geolocation.getCurrentPosition(function (pos) {
+      rkCctv._geoBusy = 0;
       var la = Number(pos.coords.latitude), ln = Number(pos.coords.longitude);
-      if (!isFinite(la) || !isFinite(ln)) return;
-      rkCctv.point = { lat: la, lng: ln, label: '현위치' };
+      if (!isFinite(la) || !isFinite(ln) || Math.abs(la) < 0.001 || Math.abs(ln) < 0.001) return;
+      rkCctv.point = { lat: la, lng: ln, label: '현위치', fresh: 1 };
+      try { localStorage.setItem('rk_cctv_lastpos_v1', JSON.stringify({ lat: la, lng: ln, label: '현위치', at: Date.now() })); } catch (eLs) {}
+      try { window.__rkCctvGeoOk = { at: Date.now(), lat: la, lng: ln }; } catch (eG1) {}
       rkCctvPaint();
-      rkCctvLoad({ restart: true });
-    }, function () {
-      rkCctvListNote('위치 권한을 허용해 주세요 — 오른쪽 위 [현위치]를 눌러도 다시 시도합니다.');
-    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+      rkCctvLoad({ restart: true, geoTried: 1 });
+    }, function (err) {
+      rkCctv._geoBusy = 0;
+      var code = (err && err.code) || 0;
+      var msg = code === 1 ? '위치 권한이 꺼져 있어 현위치를 잡지 못했어요 — 주소창 자물쇠에서 위치를 허용하거나 [현위치]를 다시 눌러 주세요.'
+        : (code === 3 ? '현위치를 잡는 데 시간이 걸려요 — [현위치]를 한 번 더 눌러 주세요.'
+        : '현위치를 확인하지 못했어요 — [현위치]를 다시 눌러 주세요.');
+      rkCctvListNote(msg);
+      try { window.__rkCctvGeoErr = { at: Date.now(), code: code, msg: msg }; } catch (eG2) {}
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     return true;
-  } catch (e) { return false; }
+  } catch (e) { rkCctv._geoBusy = 0; return false; }
 }
 function rkCctvLoad(opts) {
   opts = opts || {};
@@ -1093,18 +1106,22 @@ function rkCctvLoad(opts) {
   if (h.lat == null || h.lng == null) {
     if (!opts.geoTried) {
       opts.geoTried = 1;
-      if (rkCctvGeoNow()) return;
+      if (rkCctvGeoNow(true)) return;
     }
+    /* v816k ④ — GPS 가 아직 응답 전이면 «확인 중» 으로 정직하게 표시(곧바로 실패문구로 덮지 않는다) */
+    if (rkCctv._geoBusy) { rkCctvListNote('현위치를 확인하는 중…'); rkCctvPaint(); return; }
     rkCctvListNote('현위치를 아직 확인하지 못했습니다 — [현위치]를 눌러 주세요.');
     rkCctvPaint();
     return;
   }
+  var _loadSeqK = (rkCctv._loadSeq = (rkCctv._loadSeq || 0) + 1);   /* v816k ④ — 늦게 도착한 옛 응답이 새 목록을 덮지 않게 순번 가드 */
   var url = RK_CCTV_API + '/api/cctv?lat=' + encodeURIComponent(h.lat.toFixed(5)) + '&lng=' + encodeURIComponent(h.lng.toFixed(5)) + '&radiusKm=15';
   rkCmap.ringKm = 15;
   if (!opts.silent) { rkCctvListNote(opts.restart ? '가까운 CCTV를 찾는 중…' : '새 영상 주소 확인 중…'); try { rkCctvBlank(false); } catch (eB0) {} }
   var done = false;
   var finish = function (j) {
     if (done) return;
+    if (_loadSeqK !== rkCctv._loadSeq) { return; }   /* v816k ④ — 더 새 조회가 있으면 옛 응답 무시(0곳 덮어쓰기 방지) */
     done = true;
     if (!j || !j.ok) {
       rkCctvListNote('CCTV 목록을 받지 못했습니다 — 잠시 뒤 [다시 찾기]를 눌러 주세요.');
@@ -1112,6 +1129,7 @@ function rkCctvLoad(opts) {
       return;
     }
     rkCctv.items = j.items || [];
+    if (rkCctv.items.length) { rkCctv._emptyRetry = 0; if (rkCctv._emptyRetryT) { try { clearTimeout(rkCctv._emptyRetryT); } catch (eRt0) {} rkCctv._emptyRetryT = 0; } }
     if (!rkCctv.items.length) {
       /* 국가교통정보센터 응답이 느려 빈 목록이 온 경우 — 조용히 두 번 더 시도한다 */
       var blocked = !!(j.quota && j.quota.blocked);
@@ -1140,6 +1158,21 @@ function rkCctvLoad(opts) {
       }
       rkCctvRender();
       try { var s2e = document.getElementById('cctv-slot2'); if (s2e) s2e.hidden = true; } catch (eS2e) {}   /* v620 — 빈 화면에 2번 창 검은 상자를 남기지 않는다 */
+      /* v816k ④ — ITS 응답 실패·빈 목록으로 «CCTV 0곳» 이 되면 6초마다 자동으로 다시 찾는다(최대 6회, 정직 안내) */
+      if (!(j.quota && j.quota.blocked)) {
+        rkCctv._emptyRetry = (rkCctv._emptyRetry || 0) + 1;
+        if (rkCctv._emptyRetry <= 6) {
+          var nTry = rkCctv._emptyRetry;
+          rkCctvListNote('CCTV 목록을 다시 찾는 중… (' + nTry + '/6) — 잠시만요');
+          try { if (rkCctv._emptyRetryT) clearTimeout(rkCctv._emptyRetryT); } catch (eRt1) {}
+          rkCctv._emptyRetryT = setTimeout(function () {
+            rkCctv._emptyRetryT = 0;
+            var shR = document.getElementById('cctv-sheet');
+            if (!shR || shR.hidden) return;
+            rkCctvLoad({ restart: true, retry: 0, autoRetry: nTry });
+          }, 6000);
+        }
+      }
       return;
     }
     rkCctvListNote(rkCctv.items.length + '곳 · 가까운 순 · 90초마다 자동 재연결');
