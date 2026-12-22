@@ -1,0 +1,339 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816g — 27차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시·worker.js 배포 금지)
+     ① 주소 복사 알림 띠 — 숫자 좌표 없는 주소(글)만 · 밝은 반투명 슬림 띠(대비 ≥4.5:1)
+     ② 홈 «공지사항 TV» 카드 — 옆(사이드)으로 밀려도 대표 포스터 <img> 선명 유지
+     ③ «바로출동요청» 카드 문구(원터치 / 바로출동요청 / 위치기반서비스) — talk-mode.js
+     ④ 멀티 고속도로 CCTV 1·2 중복 제거 — talk-mode.js
+     ⑤ 레키 핀 위 «누르면 바로 출동합니다» 말풍선 — 바로출동 지도 · 멀티 지도(항상 선명)
+     ⑥ 바로출동 모든 시트·팝업·오버레이·단계 화면 — 맑은 밝은 반투명 유리 + 연한 막(.08 이하)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 주소 복사 알림 띠 — 진한 검은 띠 → 밝은 반투명 유리 슬림 띠 ──────────── */
+.tr-route-toast{
+  left:12px; right:12px; bottom:48px;
+  padding:7px 12px; border-radius:14px;
+  background:rgba(248,252,255,.86) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.25); backdrop-filter:blur(14px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.96);
+  color:#06203a !important; font-size:11.5px; font-weight:900; line-height:1.35;
+  box-shadow:0 8px 20px rgba(2,24,48,.18), inset 0 1px 0 rgba(255,255,255,.9); text-shadow:none;
+}
+.tr-route-toast.rk816g-addr{
+  left:50%; right:auto; bottom:46px; transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 24px);
+  padding:6px 14px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tr-route-toast.rk816g-addr[hidden]{ display:none !important; }
+.tr-root[data-view="route"] .tr-route-toast,
+.tr-root[data-view="route"] .tr-route-toast.rk816g-addr{ bottom:48px; }
+
+/* ── ② 홈 «공지사항 TV» — 대표 포스터 <img> 항상 유지(옆 카드 blur 빈 박스 0) ── */
+#pfDeck .tr-pf-card .tr-pf-poster{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 55%;
+  display:block; z-index:0; pointer-events:none; border-radius:0; opacity:1 !important; filter:none !important;
+}
+#pfDeck .tr-pf-card[data-pf="ai"] .tr-pf-reel{ z-index:1; }
+#pfDeck .tr-pf-card[data-pf="ai"] .tr-pf-art.is-reel::after{ z-index:2; }
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-reel{ display:none !important; }
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-reelbg{ display:none !important; }
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-art.is-reel{ background-image:none !important; }
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-alt{ display:none !important; }
+
+/* ── ⑤ 레키 핀 위 «누르면 바로 출동합니다» 말풍선 ───────────────────────────── */
+.gn-map-inner .gn-pin-bubble{
+  position:absolute; left:50%; top:47%; z-index:9;
+  transform:translate(-50%, calc(-100% - 21px));
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:5px 11px; border-radius:999px; white-space:nowrap;
+  background:rgba(255,255,255,.94) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.25); backdrop-filter:blur(10px) saturate(1.25);
+  border:1.5px solid rgba(255,255,255,.98);
+  color:#06203a !important; font-size:12px; font-weight:900; letter-spacing:-.3px; line-height:1.15;
+  box-shadow:0 5px 14px rgba(2,24,48,.24), 0 0 0 1px rgba(56,189,248,.28);
+  pointer-events:none; transition:opacity .15s ease;
+}
+html.rk-big .gn-map-inner .gn-pin-bubble{ font-size:13px; padding:5px 12px; }
+.gn-map-inner .gn-pin-bubble::after{
+  content:""; position:absolute; left:50%; top:100%; margin-left:-5px;
+  border:5px solid transparent; border-top-color:rgba(255,255,255,.96); border-bottom:0;
+}
+.gn-map-pin#gnPin.is-wave + .gn-pin-bubble{ opacity:0; }
+.gn-map-inner .gn-pin-minitab{
+  left:50% !important; top:47% !important; bottom:auto !important; margin:0 !important;
+  transform:translate(-50%, calc(-100% - 22px)) !important;
+  background:rgba(255,255,255,.96) !important; border:1.5px solid rgba(251,113,133,.85) !important;
+  color:#9f1239 !important; z-index:10;
+}
+.gn-map-inner .gn-pin-minitab.is-on{ transform:translate(-50%, calc(-100% - 26px)) !important; }
+
+.tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{
+  position:absolute; left:50%; top:50%; z-index:4;
+  transform:translate(-50%, calc(-100% - 29px));
+  display:inline-block; padding:3px 9px; border-radius:999px; white-space:nowrap;
+  background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(10px) saturate(1.2); backdrop-filter:blur(10px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.98);
+  color:#06203a; font-size:10.5px; font-weight:900; letter-spacing:-.35px; line-height:1.2;
+  box-shadow:0 3px 9px rgba(2,24,48,.22), 0 0 0 1px rgba(56,189,248,.24);
+  pointer-events:none;
+}
+html.rk-big .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{ font-size:11px; }
+.tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble::after{
+  content:""; position:absolute; left:50%; top:100%; margin-left:-4px;
+  border:4px solid transparent; border-top-color:rgba(255,255,255,.95); border-bottom:0;
+}
+
+/* ── ⑥ 바로출동 — 모든 시트·팝업·오버레이·단계 화면 맑은 밝은 반투명 유리 ─────── */
+.gn-root.dv-on{
+  --dv-card:rgba(255,255,255,.66);
+  --dv-soft:rgba(255,255,255,.52);
+  --dv-softer:rgba(255,255,255,.46);
+  --dv-input:rgba(255,255,255,.68);
+  --dv-ink:#06203a;
+  --dv-ink2:#1b3a57;
+  --dv-ink3:#2c4a66;
+  --dv-line:rgba(255,255,255,.92);
+  --dv-blue:#0b4a77;
+  --dv-sh:0 6px 18px rgba(2,24,48,.14);
+}
+
+/* 시트 뒤 막 — 탁한 어둠 → 아주 옅은 막(rgba(15,35,60,.08) 이하) */
+.gn-root.dv-on .dv-sheet-bd{ background:rgba(15,35,60,.07) !important; }
+.dv-nav-bd{ background:rgba(15,35,60,.07) !important; }
+.dv-recv{ background:rgba(15,35,60,.07) !important; }
+
+/* 내 위치 전송 시트 + 하위 화면(친구·가족 / 렉카연대 접수 / 공유하기 / 접수 완료) */
+.gn-root.dv-on .dv-sheet,
+html.rk-big .gn-root.dv-on .dv-sheet{
+  background:rgba(248,252,255,.78) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.35) !important; backdrop-filter:blur(16px) saturate(1.35) !important;
+  border-top:1px solid rgba(255,255,255,.96) !important;
+  box-shadow:0 -14px 36px rgba(2,24,48,.22) !important;
+  color:#06203a !important;
+}
+.gn-root.dv-on .dv-sheet-hd b{ color:#06203a !important; }
+.gn-root.dv-on .dv-sheet-hd span{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-sheet-x{
+  background:rgba(255,255,255,.68) !important; border-color:rgba(255,255,255,.95) !important; color:#06203a !important;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.gn-root.dv-on .dv-choice{
+  background:rgba(255,255,255,.64) !important;
+  border-color:rgba(255,255,255,.95) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2); backdrop-filter:blur(10px) saturate(1.2);
+  box-shadow:0 4px 12px -6px rgba(2,24,48,.25) !important; color:#06203a !important;
+}
+.gn-root.dv-on .dv-choice:active{ background:rgba(255,255,255,.84) !important; }
+.gn-root.dv-on .dv-choice b{ color:#06203a !important; }
+.gn-root.dv-on .dv-choice i{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-chgo{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-choice em{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; color:#fff !important; }
+.gn-root.dv-on .dv-choice[data-dvch="rekka"] em{ background:linear-gradient(135deg,#dc2626,#b91c1c) !important; }
+.gn-root.dv-on .dv-choice[data-dvch="share"] em{ background:linear-gradient(135deg,#6d28d9,#5b21b6) !important; }
+
+.gn-root.dv-on .dv-backline button{ background:rgba(255,255,255,.6) !important; border-color:rgba(255,255,255,.92) !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-backline b{ color:#06203a !important; }
+.gn-root.dv-on .dv-fld>span{ color:#12324e !important; }
+.gn-root.dv-on .dv-fld input,
+.gn-root.dv-on .dv-fld select,
+.gn-root.dv-on .dv-np-row input,
+.gn-root.dv-on .dv-tr-in input,
+.gn-root.dv-on .dv-ds-km{
+  background-color:rgba(255,255,255,.68) !important; border-color:rgba(255,255,255,.92) !important; color:#06203a !important;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.gn-root.dv-on .dv-fld select{
+  background-image:linear-gradient(45deg,transparent 50%,#0b4a77 50%),linear-gradient(135deg,#0b4a77 50%,transparent 50%) !important;
+}
+.gn-root.dv-on .dv-fld input::placeholder{ color:#47637e !important; opacity:1; }
+.gn-root.dv-on .dv-chip{ background:rgba(255,255,255,.62) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+.gn-root.dv-on .dv-chip.on{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; border-color:#075985 !important; color:#fff !important; }
+.gn-root.dv-on .dv-hint{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-submit:not(:disabled):not(.is-off){
+  background:linear-gradient(135deg,#0369a1 0%,#1d4ed8 60%,#1e40af 100%) !important; color:#fff !important;
+}
+.gn-root.dv-on .dv-submit:disabled,
+.gn-root.dv-on .dv-submit[disabled],
+.gn-root.dv-on .dv-submit.is-off{
+  background:rgba(226,232,240,.72) !important; color:#334155 !important; box-shadow:none !important;
+  border:1px solid rgba(148,163,184,.5) !important;
+}
+.gn-root.dv-on .dv-submit:disabled *,
+.gn-root.dv-on .dv-submit.is-off *{ color:#334155 !important; }
+@media (prefers-color-scheme: dark){
+  .gn-root.dv-on .dv-submit:disabled, .gn-root.dv-on .dv-submit[disabled], .gn-root.dv-on .dv-submit.is-off{ background:rgba(226,232,240,.72) !important; color:#334155 !important; }
+  .gn-root.dv-on .dv-submit:disabled *, .gn-root.dv-on .dv-submit.is-off *{ color:#334155 !important; }
+}
+.gn-root.dv-on .dv-linkbox, .gn-root.dv-on .dv-linkrow{ background:rgba(255,255,255,.6) !important; border-color:rgba(255,255,255,.92) !important; }
+.gn-root.dv-on .dv-linkbox code, .gn-root.dv-on .dv-linkrow code{ color:#06203a !important; }
+.gn-root.dv-on .dv-linkbox button, .gn-root.dv-on .dv-linkrow button{ background:rgba(255,255,255,.72) !important; border-color:rgba(255,255,255,.95) !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-linkrow b{ color:#12324e !important; }
+.gn-root.dv-on .dv-receipt-ttl{ color:#065f46 !important; }
+.gn-root.dv-on .dv-receipt-ttl span{ color:#06203a !important; }
+.gn-root.dv-on .dv-receipt-tx{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-receipt-tx b{ color:#06203a !important; }
+.gn-root.dv-on .dv-mock{ color:#9a3412 !important; }
+.gn-root.dv-on .dv-receipt-sms{ background:linear-gradient(135deg,#0369a1 0%,#1d4ed8 60%,#1e40af 100%) !important; color:#fff !important; }
+.gn-root.dv-on .dv-receipt-smshint{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-toast{
+  background:rgba(248,252,255,.94) !important; color:#06203a !important; border:1px solid rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 8px 22px rgba(2,24,48,.2) !important;
+}
+
+/* 내비 시트(길찾기 · 내비 실행) */
+.dv-navsheet{
+  background:rgba(248,252,255,.78) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.35) !important; backdrop-filter:blur(16px) saturate(1.35) !important;
+  border-top:1px solid rgba(255,255,255,.96); box-shadow:0 -14px 36px rgba(2,24,48,.22) !important; color:#06203a !important;
+}
+.dv-navsheet .dv-sheet-hd b{ color:#06203a !important; }
+.dv-navsheet .dv-sheet-hd span{ color:#1b3a57 !important; }
+.dv-navsheet .dv-sheet-x{ background:rgba(255,255,255,.68) !important; border-color:rgba(255,255,255,.95) !important; color:#06203a !important; }
+.dv-navsheet .dv-hint{ color:#1b3a57 !important; }
+.dv-navopt span{ opacity:1 !important; }
+.dv-navopt.is-tmap{ background:linear-gradient(135deg,#1d4ed8,#1e40af) !important; color:#fff !important; }
+.dv-navopt.is-kakao{ background:#fee500 !important; color:#1f2937 !important; border-color:#ca8a04 !important; }
+.dv-navopt.is-kakao span{ color:#1f2937 !important; }
+.dv-navopt.is-naver{ background:#03c75a !important; color:#053b1b !important; border-color:#029e46 !important; }
+.dv-navopt.is-naver span{ color:#053b1b !important; }
+.dv-navsheet .dv-prevbtn{ background:rgba(255,255,255,.66) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+
+/* 받은 위치 카드(?loc=) */
+.dv-recv-card{
+  background:rgba(248,252,255,.8) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.35); backdrop-filter:blur(16px) saturate(1.35);
+  border:1px solid rgba(255,255,255,.96); color:#06203a !important; box-shadow:0 18px 44px rgba(2,24,48,.25) !important;
+}
+.dv-recv-ttl{ color:#06203a !important; }
+.dv-recv-sub{ color:#1b3a57 !important; }
+.dv-recv-coord{ background:rgba(255,255,255,.62) !important; border-color:rgba(255,255,255,.92) !important; color:#1b3a57 !important; }
+.dv-recv-go{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; color:#fff !important; }
+.dv-recv-foot a{ background:linear-gradient(135deg,#dc2626,#b91c1c) !important; color:#fff !important; }
+.dv-recv-foot button{ background:rgba(255,255,255,.66) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+
+/* 단계 화면(② 주변 CCTV · ③ 실시간 관제 · ④ 사고·보험) — 불투명 판 → 맑은 밝은 반투명 유리 */
+.gn-root.dv-on .dv-step.is-on{ background:linear-gradient(135deg,#0369a1 0%,#1d4ed8 100%) !important; color:#fff !important; }
+.gn-root.dv-on .dv-step.is-on i, .gn-root.dv-on .dv-step.is-on span{ color:#fff !important; }
+.gn-root.dv-on .dv-pane,
+.gn-root.dv-on .dv-p2,
+.gn-root.dv-on .dv-p3,
+.gn-root.dv-on .dv-p4{
+  background:rgba(240,248,255,.62) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.25); backdrop-filter:blur(14px) saturate(1.25);
+}
+.gn-root.dv-on .dv-pane-hd b{ color:#06203a !important; }
+.gn-root.dv-on .dv-pane-hd span{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-p2-info{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-nextbtn{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; color:#fff !important; }
+.gn-root.dv-on .dv-prevbtn{ background:rgba(255,255,255,.66) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+.gn-root.dv-on .dv-ctrl-sw{ background:rgba(255,255,255,.64) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+.gn-root.dv-on .dv-ctrl-sw[aria-pressed="true"]{ background:rgba(255,255,255,.82) !important; border-color:#ef4444 !important; color:#9f1239 !important; }
+.gn-root.dv-on .dv-track{
+  background:rgba(255,255,255,.5) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-color:rgba(255,255,255,.92) !important;
+}
+.gn-root.dv-on .dv-code{ background:rgba(255,255,255,.86) !important; border-color:rgba(255,255,255,.95) !important; color:#06203a !important; }
+.gn-root.dv-on .dv-stagechip{ background:rgba(29,78,216,.94) !important; color:#fff !important; }
+.gn-root.dv-on .dv-stagechip.is-orange{ background:rgba(154,52,18,.95) !important; }
+.gn-root.dv-on .dv-stagechip.is-teal{ background:rgba(15,118,110,.95) !important; }
+.gn-root.dv-on .dv-stagechip.is-red{ background:rgba(185,28,28,.95) !important; }
+.gn-root.dv-on .dv-stagechip.is-gray{ background:rgba(51,65,85,.94) !important; }
+.gn-root.dv-on .dv-eta-main b{ color:#06203a !important; }
+.gn-root.dv-on .dv-eta-main span, .gn-root.dv-on .dv-eta-gps span{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-eta-mid{ color:#1d4ed8 !important; }
+.gn-root.dv-on .dv-go{ background:linear-gradient(135deg,#166534,#14532d) !important; color:#fff !important; }
+.gn-root.dv-on .dv-go.is-arrive{ background:linear-gradient(135deg,#9a3412,#7c2d12) !important; }
+.gn-root.dv-on .dv-go.is-work{ background:linear-gradient(135deg,#0f766e,#115e59) !important; }
+.gn-root.dv-on .dv-go.is-done, .gn-root.dv-on .dv-go:disabled{ background:rgba(226,232,240,.72) !important; color:#334155 !important; }
+.gn-root.dv-on .dv-empty b{ color:#06203a !important; }
+.gn-root.dv-on .dv-empty span{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-ci-sym{ background:rgba(255,255,255,.66) !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-ci-st.live{ color:#b91c1c !important; }
+.gn-root.dv-on .dv-p3-foot a{ background:linear-gradient(135deg,#dc2626,#b91c1c) !important; color:#fff !important; }
+.gn-root.dv-on .dv-radar-status{
+  background:rgba(255,255,255,.72) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-color:#1d4ed8 !important; color:#0b3d6b !important;
+}
+.gn-root.dv-on .dv-radar-status.is-l2{ background:rgba(255,255,255,.72) !important; border-color:#dc2626 !important; color:#b91c1c !important; }
+.gn-root.dv-on .dv-radar-status.is-l3{ background:rgba(255,255,255,.72) !important; border-color:#c2410c !important; color:#9a3412 !important; }
+
+/* ④ 사고·보험 카드·버튼·체크리스트·번역 */
+.gn-root.dv-on .dv-card{
+  background:rgba(255,255,255,.64) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2); backdrop-filter:blur(10px) saturate(1.2);
+  border-color:rgba(255,255,255,.94) !important; box-shadow:0 4px 12px -6px rgba(2,24,48,.24) !important;
+}
+.gn-root.dv-on .dv-card-hd b{ color:#06203a !important; }
+.gn-root.dv-on .dv-card-hd span{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-ins-go{ background:linear-gradient(135deg,#dc2626 0%,#b91c1c 60%,#991b1b 100%) !important; color:#fff !important; }
+.gn-root.dv-on .dv-ins-go.is-off{ background:rgba(226,232,240,.72) !important; color:#334155 !important; box-shadow:none !important; }
+.gn-root.dv-on .dv-summary{ background:rgba(255,255,255,.56) !important; border-color:rgba(255,255,255,.92) !important; color:#1b3a57 !important; }
+.gn-root.dv-on .dv-summary b{ color:#06203a !important; }
+.gn-root.dv-on .dv-minirow button{ background:rgba(255,255,255,.64) !important; border-color:rgba(255,255,255,.92) !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-badge{ background:rgba(255,255,255,.56) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+.gn-root.dv-on .dv-badge.is-night.is-on{ background:rgba(224,231,255,.82) !important; border-color:#6366f1 !important; color:#312e81 !important; }
+.gn-root.dv-on .dv-badge.is-wx.is-on{ background:rgba(255,237,213,.86) !important; border-color:#ea580c !important; color:#9a3412 !important; }
+.gn-root.dv-on .dv-wxchips .dv-chip.on[data-wx="rain"]{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; }
+.gn-root.dv-on .dv-wxchips .dv-chip.on[data-wx="snow"]{ background:linear-gradient(135deg,#0369a1,#4338ca) !important; }
+.gn-root.dv-on .dv-wxchips .dv-chip.on[data-wx="typhoon"]{ background:linear-gradient(135deg,#9a3412,#b91c1c) !important; }
+.gn-root.dv-on .dv-np-row button, .gn-root.dv-on .dv-photo-btn{ background:rgba(255,255,255,.62) !important; border-color:#0ea5e9 !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-fold{ background:rgba(255,255,255,.6) !important; border-color:rgba(255,255,255,.92) !important; }
+.gn-root.dv-on .dv-fold-toggle{ color:#06203a !important; }
+.gn-root.dv-on .dv-fold-body{ border-top-color:rgba(255,255,255,.9) !important; }
+.gn-root.dv-on .dv-tm{ background:rgba(255,255,255,.52) !important; border-color:rgba(255,255,255,.92) !important; }
+.gn-root.dv-on .dv-tm em{ background:rgba(255,255,255,.66) !important; border-color:rgba(255,255,255,.92) !important; color:#1b3a57 !important; }
+.gn-root.dv-on .dv-ds.is-done{ background:rgba(236,253,245,.82) !important; }
+.gn-root.dv-on .dv-ds-n{ background:rgba(255,255,255,.7) !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-ds.is-done .dv-ds-n{ background:#166534 !important; color:#fff !important; }
+.gn-root.dv-on .dv-ds-btn, .gn-root.dv-on .dv-drv-acts button{ background:rgba(255,255,255,.64) !important; color:#0b3d6b !important; }
+.gn-root.dv-on .dv-ds.is-done .dv-ds-btn{ color:#065f46 !important; }
+.gn-root.dv-on .dv-tr-msg.is-cust{ background:rgba(255,255,255,.52) !important; }
+.gn-root.dv-on .dv-tr-msg.is-drv{ background:rgba(255,255,255,.66) !important; }
+.gn-root.dv-on .dv-tr-in button{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; color:#fff !important; }
+
+/* ── ⑥-d (다크 모드 포함 공통) 바로출동 UI 를 «맑은 밝은 반투명 유리 + 진한 잉크» 로 통일 ──
+   rk-v815t/u/v 의 prefers-color-scheme: dark 규칙(짙은 배경+흰 글씨)이 밝은 유리 위에 남지 않게
+   같은 선택자로 덮어쓴다(뒤에 로드되는 이 파일이 우선 · 대비 ≥4.5:1). */
+.gn-root.dv-on{ background:#eaf6ff !important; }
+.gn-root.dv-on .gn-map{ background:#dbeafe !important; }
+.gn-root.dv-on .gn-ttl b{ color:#06203a !important; }
+.gn-root.dv-on .gn-ttl span{ color:#1b3a57 !important; }
+.gn-root.dv-on .gn-back{ background:rgba(255,255,255,.72) !important; border-color:rgba(255,255,255,.95) !important; color:#06203a !important; }
+.gn-root.dv-on .gn-map-attr{ color:#12324e !important; background:rgba(255,255,255,.8) !important; }
+.gn-root.dv-on .dv-langbtn{ background:rgba(255,255,255,.72) !important; color:#0b3f6e !important; border-color:rgba(186,230,253,.95) !important; }
+.gn-root.dv-on .dv-lang{ color:#12324e !important; }
+.gn-root.dv-on .dv-steps{ background:rgba(255,255,255,.66) !important; border-color:rgba(255,255,255,.9) !important; }
+.gn-root.dv-on .dv-step{ color:#12324e !important; }
+.gn-root.dv-on .dv-stepar{ background:rgba(255,255,255,.72) !important; border-color:rgba(255,255,255,.92) !important; color:#06203a !important; }
+.gn-root.dv-on .dv-steplink{ color:#2c4a66 !important; }
+.gn-root.dv-on .dv-navbtn{ background:rgba(255,255,255,.82) !important; border-color:rgba(186,230,253,.95) !important; color:#0b3f6e !important; }
+.gn-root.dv-on .dv-sim{ background:rgba(255,251,235,.92) !important; border-color:#d97706 !important; color:#8a4b08 !important; }
+.gn-root.dv-on .dv-cctv-main .gn-cctv-card{ border-color:rgba(255,255,255,.95) !important; box-shadow:0 8px 20px rgba(2,24,48,.2) !important; }
+.gn-root.dv-on .dv-sector-chip{ background:rgba(255,247,237,.92) !important; border-color:#ea580c !important; color:#9a3412 !important; }
+.gn-root.dv-on .dv-pin-c{ fill:#ffffff !important; }
+.gn-root.dv-on .dv-pin-lb{ fill:#06203a !important; }
+.gn-root.dv-on .dv-cp-t{ fill:#06203a !important; }
+.gn-root.dv-on .dv-eta, .gn-root.dv-on .dv-ci{
+  background:rgba(255,255,255,.66) !important; border-color:rgba(255,255,255,.92) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2); backdrop-filter:blur(10px) saturate(1.2);
+  box-shadow:0 4px 12px -6px rgba(2,24,48,.24) !important;
+}
+.gn-root.dv-on .dv-ci-mid b{ color:#06203a !important; }
+.gn-root.dv-on .dv-ci-mid i{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-ci-st{ color:#12324e !important; }
+.gn-root.dv-on .dv-ci-st.live{ color:#b91c1c !important; }
+.gn-root.dv-on .dv-p3-foot button{ background:rgba(255,255,255,.64) !important; border-color:rgba(255,255,255,.92) !important; color:#12324e !important; }
+.gn-root.dv-on .dv-fold-toggle span, .gn-root.dv-on .dv-fold-toggle i{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-tm b{ color:#06203a !important; }
+.gn-root.dv-on .dv-tm span.dv-tm-note{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-ds{ background:rgba(255,255,255,.52) !important; border-color:rgba(255,255,255,.92) !important; }
+.gn-root.dv-on .dv-ds-mid b{ color:#06203a !important; }
+.gn-root.dv-on .dv-ds-mid i{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-drv-km{ background:rgba(255,255,255,.52) !important; color:#1b3a57 !important; }
+.gn-root.dv-on .dv-drv-km b{ color:#0b3d6b !important; }
+.gn-root.dv-on .dv-drv-km span{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-tr-role, .gn-root.dv-on .dv-tr-orig{ color:#1b3a57 !important; }
+.gn-root.dv-on .dv-tr-x{ color:#06203a !important; }
+.gn-root.dv-on .dv-tr-note{ background:rgba(255,251,235,.92) !important; border-color:#d97706 !important; color:#9a3412 !important; }
+.gn-root.dv-on .dv-photo-hint{ color:#1b3a57 !important; }

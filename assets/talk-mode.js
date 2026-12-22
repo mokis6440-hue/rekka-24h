@@ -8257,7 +8257,7 @@
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
-    { key:'set:dispatch', hset:'dispatch', label:'긴급출동 바로요청', sub:'견인·구난·사고·정비·빵구 / 위치기반 서비스', tag:'원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)', dlines:['견인·구난·사고','긴급출동 바로요청','정비·빵구','위치기반 서비스'] },   /* v816b ① — 카드 제목 «긴급출동 바로요청» / 부제 «견인·구난·사고·정비·빵구 / 위치기반 서비스» · 빨간 카드 본문 4줄 */
+    { key:'set:dispatch', hset:'dispatch', label:'바로출동요청', sub:'위치기반서비스', tag:'원터치', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)', dlines:['바로출동요청','위치기반서비스'] },   /* v816g ③ — 사용자 지정 3요소: 상단 배지 «원터치» · 제목 «바로출동요청» · 부제 «위치기반서비스» */
     { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'① 간편 계산기 · ② 전체 요금표', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
     { key:'set:rest',     hset:'rest',     label:'휴식', sub:'공식채널 · 유튜브 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
@@ -8362,8 +8362,10 @@
         art = '<span class="tr-pf-art is-set" style="background:' + it.grad + '"><span class="tr-pf-emoji" aria-hidden="true">' + it.emoji + '</span></span>';
       }
     } else if (it.video) {
-      /* v805 — 무음 자동재생 루프(카드용) · 소리 ON 풀버전은 위 모니터(reel 뷰)에서 */
+      /* v805 — 무음 자동재생 루프(카드용) · 소리 ON 풀버전은 위 모니터(reel 뷰)에서
+         v816g ② — 대표 썸네일 <img> 포스터를 항상 유지: 옆(사이드) 카드로 밀렸을 때 흐린 빈 박스 0 */
       art = '<span class="tr-pf-art is-reel" style="background:' + it.grad + '">'
+        + '<img class="tr-pf-poster" src="' + it.poster + '" alt="" draggable="false" aria-hidden="true">'
         + '<span class="tr-pf-reelbg" aria-hidden="true" style="background-image:url(\'' + it.poster + '\')"></span>'
         + '<video class="tr-pf-reel" muted autoplay loop playsinline preload="metadata" poster="' + it.poster + '" aria-hidden="true" tabindex="-1">'
         + '<source src="' + it.video + '" type="video/mp4"></video>'
@@ -11582,7 +11584,10 @@
       if (wy < 0 || wy >= n) continue;
       h += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + wy + '.png" style="left:calc(50% + ' + Math.round((tx + dx) * 256 - cx) + 'px);top:calc(50% + ' + Math.round((ty + dy) * 256 - cy) + 'px)">';
     }
-    h += '<span class="tr-mm-pin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span></div>';
+    h += '<span class="tr-mm-pin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+    /* v816g ⑤ — 멀티 «바로출동 지도» 레키 핀 바로 위 «누르면 바로 출동합니다» 말풍선(항상 선명) */
+    if (opts.bubble) h += '<span class="tr-mm-pin-bubble" aria-hidden="true">누르면 바로 출동합니다</span>';
+    h += '</div>';
     return h;
   }
   function mmFeeHtml() {
@@ -11718,7 +11723,7 @@
     else if (kind === 'naver') body = '<div class="tr-mm-naver"><span>네이버</span><button type="button" data-mm-full="' + i + '">열기</button></div>';
     else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-60s-ad-poster.jpg?v=805"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
     else if (kind === 'cctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
-    else if (kind === 'gonow') body = '<div class="tr-mm-ph tr-mm-gonow-load"><span class="tr-mm-loadtx">지도 불러오는 중...</span></div>' + mmMiniMapHtml(15, { big: true }) + '<span class="tr-mm-gonow-tag" aria-hidden="true"><i></i><b>바로출동</b> · 현위치</span>';   /* v816f ⑤ — 로딩 중 레이더+레키(ph) → 지도 타일 로드 완료 시 rk-v816f.js 가 .rk-gn-ready */
+    else if (kind === 'gonow') body = '<div class="tr-mm-ph tr-mm-gonow-load"><span class="tr-mm-loadtx">지도 불러오는 중...</span></div>' + mmMiniMapHtml(15, { big: true, bubble: true }) + '<span class="tr-mm-gonow-tag" aria-hidden="true"><i></i><b>바로출동</b> · 현위치</span>';   /* v816f ⑤ — 로딩 중 레이더+레키(ph) → 지도 타일 로드 완료 시 rk-v816f.js 가 .rk-gn-ready · v816g ⑤ 핀 위 말풍선 */
     else if (kind === 'hwcctv' || kind === 'rdcctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
     else if (kind === 'consent') body = '<div class="tr-mm-sp"><i aria-hidden="true">📄</i><b>구난동의서</b><span>별지 제15호 · <i class="tr-mm-nw">서명·저장</i></span><em>톡 하면 열려요</em></div>';
     else if (kind === 'invoice') body = '<div class="tr-mm-sp"><i aria-hidden="true">🧾</i><b>표준요금 계산서</b><span>공식 양식 · 1원 단위</span><em>톡 하면 열려요</em></div>';
@@ -11780,9 +11785,40 @@
     if (/고속|경부|서해안|영동|중부|호남|남해|중앙|동해|서울외곽|제2경인|인천대교|외곽순환|IC|JC|TG|휴게소|분기점|나들목/.test(s)) return 'hw';
     return '';
   }
+  /* v816g ④ — 같은 카메라(id · URL) / 같은 지점(이름 · 좌표) 중복 제거 키 */
+  function mmCctvNormName(n) { return String(n || '').replace(/[\[\]\(\)\/·\s]/g, '').replace(/\d+$/, '').toLowerCase(); }
+  function mmCctvKeysOf(it) {
+    if (!it) return [];
+    var ks = [];
+    if (it.id != null && String(it.id) !== '') ks.push('id:' + String(it.id));
+    if (it.cctvId != null && String(it.cctvId) !== '') ks.push('id:' + String(it.cctvId));
+    /* v816g ④ 실서버 보정(LIVE 검증) — worker 응답은 stream = '/api/cctv/stream?url=<카메라 원본 URL>' 이라
+       쿼리를 자르면 모든 카메라가 같은 키(st:.../api/cctv/stream)로 뭉쳐 1대만 남는다 → 쿼리 포함 전체 주소를 키로 쓴다 */
+    var st = String(it.stream || it.url || '');
+    if (st) ks.push('st:' + st);
+    var nm = mmCctvNormName(it.name);
+    if (nm) ks.push('nm:' + nm);
+    var la = Number(it.lat), ln = Number(it.lng);
+    if (isFinite(la) && isFinite(ln) && la && ln) ks.push('ll:' + la.toFixed(3) + ',' + ln.toFixed(3));
+    return ks;
+  }
+  function mmCctvUnique(list) {
+    /* v816g ④ — CCTV 1·2 가 같은 카메라/같은 지점을 고르지 않도록 중복 제거(앞 후보 우선 유지) */
+    var out = [], seen = {};
+    (list || []).forEach(function (it) {
+      if (!it || !it.stream) return;
+      var ks = mmCctvKeysOf(it), dup = false;
+      for (var i = 0; i < ks.length; i++) { if (seen[ks[i]]) { dup = true; break; } }
+      if (dup) return;
+      for (var j = 0; j < ks.length; j++) seen[ks[j]] = 1;
+      out.push(it);
+    });
+    return out;
+  }
   function mmCctvSplit(items, cls) {
-    /* v816f ⑤ — 다른 분류로 채우지 않는다(국도 칸에 고속도로가 중복으로 들어가던 버그 제거) */
-    return (items || []).filter(function (x) { return x && x.stream && mmCctvClassOf(x) === cls; });
+    /* v816f ⑤ — 다른 분류로 채우지 않는다(국도 칸에 고속도로가 중복으로 들어가던 버그 제거)
+       v816g ④ — 같은 카메라 · 같은 지점 중복 제거(고속도로 CCTV 1·2 / 국도 CCTV 1·2 서로 다른 카메라) */
+    return mmCctvUnique((items || []).filter(function (x) { return x && x.stream && mmCctvClassOf(x) === cls; }));
   }
   /* v816f ⑤ — 국도·지방도 전용 CCTV 목록(worker /api/cctv?...&road=rd) · 전 화면 공용 캐시 */
   var cctvRoadDoc = { rd: null, at: 0 };
@@ -11796,6 +11832,33 @@
       try { window.__talkCctvRoad = { n: doc.items.length, names: doc.items.map(function (x) { return x.name; }).slice(0, 6), at: Date.now() }; } catch (eCr0) {}
       return doc;
     }).catch(function () { return { ok: true, items: [] }; });
+  }
+  /* v816g ④ — 고속도로 전용 CCTV 후보(worker /api/cctv?...&road=hw · 넓은 반경 45km) · 전 화면 공용 캐시 */
+  var cctvHwDoc = { hw: null, at: 0 };
+  function fetchCctvHwDoc(force) {
+    if (cctvHwDoc.hw && !force && (Date.now() - cctvHwDoc.at) < 120000) return Promise.resolve(cctvHwDoc.hw);
+    var p0 = cctvFallbackPos();
+    var u = W + '/api/cctv?lat=' + Number(p0.lat).toFixed(5) + '&lng=' + Number(p0.lng).toFixed(5) + '&radiusKm=45&limit=24&road=hw';
+    return fetchJSON(u, { method: 'GET' }, 18000).then(function (j) {
+      var doc = (j && j.ok && j.items) ? j : { ok: true, items: [] };
+      cctvHwDoc.hw = doc; cctvHwDoc.at = Date.now();
+      try { window.__talkCctvHw = { n: doc.items.length, names: doc.items.map(function (x) { return x.name; }).slice(0, 8), at: Date.now() }; } catch (eHw0) {}
+      return doc;
+    }).catch(function () { return { ok: true, items: [] }; });
+  }
+  /* v816g ④ — 고속도로 CCTV 칸(csub 0,1…)에 서로 다른 카메라 배정: 후보가 0,1 중복이면 건너뛰고 road=hw 45km 목록으로 보강 */
+  function mmCctvHwPick(csub, seedItems) {
+    var pick = mmCctvSplit(seedItems || [], 'hw');
+    if (pick.length > csub) return Promise.resolve(pick);
+    var merge = function (extra) { return mmCctvUnique(pick.concat(mmCctvSplit(extra || [], 'hw'))); };
+    return fetchCctvHwDoc(false).then(function (hd) {
+      var m = merge((hd && hd.items) || []);
+      if (m.length > csub) return m;
+      var cache = cctvLastGoodDoc();
+      m = merge(cache && cache.items ? cache.items : []);
+      if (m.length > csub) return m;
+      return cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) { return merge((j2 && j2.items) || []); }).catch(function () { return m; });
+    });
   }
   function mmIsMediaKind(kind) { return kind === 'youtube' || kind === 'news' || kind === 'cctv' || kind === 'video' || kind === 'hwcctv' || kind === 'rdcctv'; }
   function mmIsLiveTile(tile) { return !!(tile && tile.classList.contains('is-live')); }
@@ -12002,13 +12065,14 @@
       return true;
     }
     if (kind === 'hwcctv' || kind === 'rdcctv') {
-      /* v816f ⑤ — 고속도로 칸은 고속도로만 · 국도 칸은 국도·지방도 전용 목록(road=rd)만 재생(중복 0) */
+      /* v816f ⑤ — 고속도로 칸은 고속도로만 · 국도 칸은 국도·지방도 전용 목록(road=rd)만 재생(중복 0)
+         v816g ④ — 고속도로 CCTV 1·2 는 mmCctvHwPick 으로 서로 다른 카메라 보장(road=hw 45km 보강) */
       if (tile._mmCctvItems && tile._mmCctvItems.length) { mmCctvPlayAt(tile, tile._mmCctvIdx || 0); return true; }
       var subL = Number(tile.getAttribute('data-csub') || 0), clsL = (kind === 'hwcctv') ? 'hw' : 'rd';
-      var pSrcL = (clsL === 'rd') ? fetchCctvRoadDoc(false) : fetchCctvDoc(false);
-      pSrcL.then(function (doc) {
+      var pPickL = (clsL === 'rd') ? fetchCctvRoadDoc(false).then(function (doc) { return mmCctvSplit((doc && doc.items) || [], 'rd'); })
+                                   : fetchCctvDoc(false).then(function (doc) { return mmCctvHwPick(subL, (doc && doc.items) || []); });
+      pPickL.then(function (pick) {
         if (!tile.parentNode) return;
-        var pick = mmCctvSplit((doc && doc.items) || [], clsL);
         if (!pick.length) { mmCctvFetchInto(tile, 1); return; }
         tile._mmCctvItems = pick; tile._mmCctvIdx = subL % pick.length;
         mmCctvPlayAt(tile, tile._mmCctvIdx);
@@ -12045,12 +12109,13 @@
         mmUpdateState();
       });
     } else if (kind === 'hwcctv' || kind === 'rdcctv') {
-      /* v816f ⑤ — 고속(hw) / 국도·지방도(rd) 완전 분리: 국도 칸은 국도 전용 목록(road=rd)만 · 고속도로 중복 0 */
+      /* v816f ⑤ — 고속(hw) / 국도·지방도(rd) 완전 분리: 국도 칸은 국도 전용 목록(road=rd)만 · 고속도로 중복 0
+         v816g ④ — 고속도로 CCTV 1·2 중복 제거: mmCctvHwPick(csub) 으로 index 0·1 이 같은 카메라/같은 지점이면 건너뛴다 */
       var ccls = (kind === 'hwcctv') ? 'hw' : 'rd';
       var csub = Number(tile.getAttribute('data-csub') || 0);
-      var cApply = function (items) {
+      var cApplyPick = function (pick) {
         if (!tile.parentNode) return false;
-        var pick = mmCctvSplit(items, ccls);
+        pick = mmCctvUnique((pick || []).filter(function (x) { return x && x.stream; }));
         if (!pick.length) return false;
         tile._mmCctvItems = pick;
         tile._mmCctvIdx = csub % pick.length;
@@ -12072,6 +12137,7 @@
         try { window.__talkMmCctv = { tile: Number(tile.getAttribute('data-i')), kind: kind, sub: csub, name: it.name || '', cls: mmCctvClassOf(it), ok: true, at: Date.now() }; } catch (eCk0) {}
         return true;
       };
+      var cApply = function (items) { return cApplyPick(mmCctvSplit(items, ccls)); };
       tile.classList.add('is-cctv-wait');
       if (ccls === 'rd') {
         fetchCctvRoadDoc(false).then(function (rdoc) {
@@ -12088,14 +12154,17 @@
         fetchCctvDoc(false).then(function (doc) {
           if (!tile.parentNode || mmIsLiveTile(tile)) return;
           var items = (doc && doc.items) || [];
-          if (items.length && cApply(items)) return;
-          var cache = cctvLastGoodDoc();
-          if (cache && cache.items && cache.items.length && cApply(cache.items)) return;
-          cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+          mmCctvHwPick(csub, items).then(function (pick) {
             if (!tile.parentNode || mmIsLiveTile(tile)) return;
-            var it2 = (j2 && j2.items) || [];
-            if (it2.length && cApply(it2)) return;
-            body.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>';
+            if (pick.length && cApplyPick(pick)) return;
+            var cache = cctvLastGoodDoc();
+            if (cache && cache.items && cache.items.length && cApply(cache.items)) return;
+            cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+              if (!tile.parentNode || mmIsLiveTile(tile)) return;
+              var it2 = (j2 && j2.items) || [];
+              if (it2.length && cApply(it2)) return;
+              body.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>';
+            }).catch(function () {});
           }).catch(function () {});
         }).catch(function () {});
       }
@@ -14315,16 +14384,56 @@
       var tx = document.getElementById('routeCoordTx');
       if (tx) tx.textContent = nm || (lat.toFixed(4) + ', ' + lng.toFixed(4));
       var btn = document.getElementById('routeCoord');
-      if (btn) { btn.setAttribute('aria-label', '현재 지도 위치 ' + (nm || '') + ' — 탭하면 좌표 복사 (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')'); btn.setAttribute('title', '탭하면 좌표 복사 (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')'); try { btn.setAttribute('data-coord', lat.toFixed(4) + ', ' + lng.toFixed(4)); } catch (eT) {} }
+      if (btn) { btn.setAttribute('aria-label', '현재 지도 위치 ' + (nm || '') + ' — 탭하면 주소 복사'); btn.setAttribute('title', '탭하면 주소 복사'); try { btn.setAttribute('data-coord', lat.toFixed(4) + ', ' + lng.toFixed(4)); } catch (eT) {} }
       try { window.__talkMapCoord = { lat: lat, lng: lng, name: nm }; } catch (e0) {}
     } catch (e1) {}
   }
+  /* v816g ① — 주소(글)만 알림 띠: 숫자 좌표 대신 역지오코딩 주소 «주소 복사됨 · 경기 화성시 봉담읍 …»
+     (역지오코딩 로딩 중/실패 시에만 «위치 복사됨» 짧은 안내) */
+  var rk816gAddrCache = {};
+  function rk816gAddrOf(lat, lng) {
+    return new Promise(function (res) {
+      var la = Number(lat), ln = Number(lng);
+      if (!isFinite(la) || !isFinite(ln)) { res(''); return; }
+      var key = la.toFixed(5) + ',' + ln.toFixed(5);
+      if (rk816gAddrCache[key]) { res(rk816gAddrCache[key]); return; }
+      var u = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ko&zoom=18&addressdetails=1&lat=' + encodeURIComponent(la) + '&lon=' + encodeURIComponent(ln);
+      rkFetchAbort(u, { headers: { 'Accept': 'application/json' } }, 6000).then(function (r) { return r.json(); }).then(function (j) {
+        var a = (j && j.address) || {};
+        var prov = a.province || a.state || a.region || '';
+        var city = a.city || a.county || a.town || '';
+        var gu = a.borough || a.city_district || a.district || '';
+        var dong = a.suburb || a.quarter || a.village || a.neighbourhood || '';
+        var parts = [];
+        [prov, city, (gu && gu !== city ? gu : ''), (dong && dong !== city && dong !== gu ? dong : '')].forEach(function (x) { x = String(x || '').trim(); if (x && parts.indexOf(x) < 0) parts.push(x); });
+        var area = parts.join(' ').trim();
+        var rn = a.road || a.pedestrian || a.footway || '';
+        var addr = [area, rn, (a.house_number || '')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        if (!addr && j && j.display_name) addr = String(j.display_name).split(',').slice(0, 3).join(' ').trim();
+        if (addr) rk816gAddrCache[key] = addr;
+        res(addr || '');
+      })['catch'](function () { res(''); });
+    });
+  }
   function copyMapCoord() {
     var mp = state.mapPos || DEFAULT_LOC;
-    var txt = Number(mp.lat).toFixed(5) + ', ' + Number(mp.lng).toFixed(5);
-    function done() { try { showRouteToast('좌표 복사됨 · ' + txt); } catch (e0) {} try { window.__talkMapCoordCopied = txt; } catch (e1) {} }
-    function fb() { try { var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch (e2) {} }
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done).catch(fb); return txt; } } catch (e3) {}
+    var lat = Number(mp.lat), lng = Number(mp.lng);
+    var txt = lat.toFixed(5) + ', ' + lng.toFixed(5);
+    var stamp = Date.now();
+    function done() {
+      try { showRouteToast('위치 복사됨', 'rk816g-addr'); } catch (e0) {}
+      try { window.__talkMapCoordCopied = txt; window.__talkMapCoordCopyAt = stamp; window.__talkMapCoordAddr = ''; } catch (e1) {}
+    }
+    function geo() {
+      try {
+        rk816gAddrOf(lat, lng).then(function (ad) {
+          if (!ad || Date.now() - stamp > 9000) return;
+          try { showRouteToast('주소 복사됨 · ' + ad, 'rk816g-addr'); window.__talkMapCoordAddr = ad; } catch (eA) {}
+        });
+      } catch (eG) {}
+    }
+    function fb() { try { var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); geo(); } catch (e2) { done(); geo(); } }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { done(); geo(); }).catch(fb); return txt; } } catch (e3) {}
     fb(); return txt;
   }
   function mapTouchDist(e) { try { var a = e.touches[0], b = e.touches[1]; if (!a || !b) return 0; return Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)); } catch (e0) { return 0; } }
@@ -14456,9 +14565,10 @@
     var bmr = state.baseMap || state.mapPos || DEFAULT_LOC; drawBaseMap(bmr.lat, bmr.lng, bmr.z || 11);
   }
   var routeToastT = 0;
-  function showRouteToast(msg) {
+  function showRouteToast(msg, cls) {
     if (!routeToast) return;
     routeToast.textContent = msg;
+    try { routeToast.className = 'tr-route-toast' + (cls ? (' ' + cls) : ''); } catch (eRtc) {}
     routeToast.hidden = false;
     clearTimeout(routeToastT);
     routeToastT = setTimeout(function () { routeToast.hidden = true; }, 3800);
@@ -22189,6 +22299,8 @@
       }
     }
     html += '<span class="gn-map-pin" id="gnPin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+    /* v816g ⑤ — 레키 핀 바로 위 «누르면 바로 출동합니다» 말풍선(항상 선명 · 탭 시 파장 변화색 + 출동합니다 미니 탭) */
+    html += '<span class="gn-pin-bubble" id="gnPinBubble" aria-hidden="true">누르면 바로 출동합니다</span>';
     html += '<span class="gn-map-tag" id="gnMapTag">레키 · 내 위치</span>';
     html += '</div>';
     var old = gnMap.querySelector('.gn-map-inner');
