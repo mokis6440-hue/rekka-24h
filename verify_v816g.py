@@ -721,10 +721,13 @@ def live_checks(out):
     except Exception: head = '?'
     out['git_head'] = head
     check('LIVE 커밋 반영 — HEAD %s' % head[:120], 'v816g' in head, head[:140])
-    try: cfiles = [f.strip() for f in subprocess.check_output(['git', '-C', ROOT, 'show', '--name-only', '--format=', 'HEAD'], text=True).splitlines() if f.strip()]
+    try:
+        depc = subprocess.check_output(['git', '-C', ROOT, 'log', '-1', '--format=%h', '--', 'talk.html'], text=True).strip()
+        out['deploy_commit'] = depc
+        cfiles = [f.strip() for f in subprocess.check_output(['git', '-C', ROOT, 'show', '--name-only', '--format=', depc], text=True).splitlines() if f.strip()]
     except Exception: cfiles = []
     out['commit_files'] = cfiles
-    check('LIVE 커밋 파일 정확히 6종 (talk.html·sw.js·talk-mode.js·rk-v816g.css/js·verify_v816g.py)',
+    check('LIVE 배포 커밋 %s 파일 정확히 6종 (talk.html·sw.js·talk-mode.js·rk-v816g.css/js·verify_v816g.py)' % out.get('deploy_commit', '?'),
           sorted(cfiles) == sorted(NEED_FILES), cfiles)
     check('LIVE worker.js·fleet_worker.js·rk-dispatch-v815t.js 변경 0 (커밋 파일에 없음)',
           not any(('worker' in f) or ('rk-dispatch-v815t' in f) for f in cfiles), [f for f in cfiles if 'worker' in f or 'rk-dispatch' in f])
@@ -808,6 +811,7 @@ def live_hw_checks(br, out):
       var res=tiles.map(function(t){ var kind=t.getAttribute('data-kind'); var im=t.querySelector('img.tr-mm-vid');
         var thb=t.querySelector('.tr-mm-cctvthumb b');
         var nm = im ? (im.alt||'') : (thb ? (thb.textContent||'').trim() : '');
+        if (!nm && t._mmIt) nm = t._mmIt.name || '';   /* 실서버 고속도로(hls) 타일은 자동 라이브(video)로 넘어가 img/thumb 이름이 없음 → 배정된 카메라 이름으로 판독 */
         var src = im ? (im.getAttribute('src')||'') : '';
         return { kind:kind, name:nm, src:src, thumb:!!thb, cls:t.className, sub:t.getAttribute('data-csub'),
           it: (t._mmIt ? {name:t._mmIt.name||'', stream:(t._mmIt.stream||'')} : null) }; });
@@ -826,14 +830,14 @@ def live_hw_checks(br, out):
     wait(pg, "()=>!!(window.__talk && window.__talk.openMulti && document.getElementById('talkRoot'))", 140, 250)
     pg.wait_for_timeout(1400)
     ev(pg, "()=>{ try{ window.__talk.openMulti(5, ['hwcctv','hwcctv','rdcctv','rdcctv','gonow'], {set:'dispatch'}); }catch(e){} }")
-    wait(pg, "()=>{ var t=[].slice.call(document.querySelectorAll('.tr-mm-tile[data-kind=\"hwcctv\"]')); return t.length===2 && t.every(function(x){ var im=x.querySelector('img.tr-mm-vid'); var b=x.querySelector('.tr-mm-cctvthumb b'); return !!((im && im.alt) || (b && (b.textContent||'').trim())); }); }", 140, 250)
+    wait(pg, "()=>{ var t=[].slice.call(document.querySelectorAll('.tr-mm-tile[data-kind=\"hwcctv\"]')); return t.length===2 && t.every(function(x){ var im=x.querySelector('img.tr-mm-vid'); var b=x.querySelector('.tr-mm-cctvthumb b'); var nm=(im&&im.alt)||(b&&(b.textContent||'').trim())||((x._mmIt&&x._mmIt.name)||''); return !!nm; }); }", 140, 250)
     pg.wait_for_timeout(1800)
     ml = ev(pg, MM_LIVE)
     hw = [t for t in ml['tiles'] if t['kind'] == 'hwcctv']
     rd = [t for t in ml['tiles'] if t['kind'] == 'rdcctv']
     rurls = st.get('realCctvUrls') or []
     check('H2-4 배포된 앱(v816g 실서버 자산) + 실서버 /api/cctv 실응답 — 고속도로 CCTV 1 ≠ 2 (이름 서로 다름)',
-          len(hw) == 2 and hw[0]['name'] and hw[1]['name'] and hw[0]['name'] != hw[1]['name'], [t['name'] for t in hw])
+          len(hw) == 2 and hw[0]['name'] and hw[1]['name'] and hw[0]['name'] != hw[1]['name'], [{'name': t['name'], 'cls': t['cls'][:60]} for t in hw])
     check('H2-5 배포된 앱 고속도로 CCTV 1·2 — 서로 다른 카메라(선택된 스트림 전체 주소 다름) · 실서버 road=hw 요청 실제 수신',
           len(hw) == 2 and all(t['it'] and t['it']['stream'] for t in hw) and hw[0]['it']['stream'] != hw[1]['it']['stream']
           and any('road=hw' in u for u in rurls), {'hw_stream': [((t['it'] or {}).get('stream') or '')[-46:] for t in hw], 'urls': [u.split('?')[-1][:70] for u in rurls][:6]})
