@@ -47,6 +47,7 @@
     d.innerHTML = '<div class="rkd-card">'
       + '<div class="rkd-hd"><b id="rkscan-ttl">' + HDR_TITLE + '</b>'
       + '<span id="rkscan-sub">' + HDR_SUB + '</span>'
+      + '<button type="button" class="rkd-fs" id="rkscan-fs" aria-pressed="false" aria-label="전체화면 확대 — 한 번 누르면 100% 전체화면, 다시 누르면 원래 크기">⤢ 전체화면</button>'
       + '<button type="button" class="rkd-x" id="rkscan-x" aria-label="닫기">×</button></div>'
       + '<div class="rkd-body" id="rkscan-body">'
       + '<div class="rkscan-btns">'
@@ -55,7 +56,7 @@
       + '</div>'
       + '<div class="rkscan-prev" id="rkscan-prev" hidden><img id="rkscan-img" alt="고른 사진"></div>'
       + '<p class="rkscan-state" id="rkscan-state">노트·서류를 반듯하게, 글자가 다 보이게 찍어 주세요.</p>'
-      + '<textarea id="rkscan-tx" class="rkscan-tx" rows="8" placeholder="옮겨 적은 글자가 여기에 나옵니다 — 직접 고칠 수도 있습니다."></textarea>'
+      + '<textarea id="rkscan-tx" class="rkscan-tx" rows="8" placeholder="옮겨적은 글자가 필요한 문서에 자동저장됩니다"></textarea>'
       /* v793 — 사업자등록증·표를 «칸»으로 나눠 보여 주고 그대로 채운다(요약 1줄만 넣지 않는다) */
       + '<div id="rkscan-fields" class="rkscan-fields" hidden></div>'
       + '<div class="rkscan-row"><button type="button" class="rkd-btn teal" id="rkscan-copy">전체 복사</button>'
@@ -125,8 +126,8 @@
     var b = $('rkscan-copy'); if (!b) return;
     b.classList.toggle('is-saved', !!on);
     b.setAttribute('data-saved', on ? '1' : '0');
-    if (on) b.innerHTML = '<i class="rkscan-savedot" aria-hidden="true"></i>자동 저장됨 · 전체 복사';
-    else b.textContent = '전체 복사';
+    if (on) b.innerHTML = '<i class="rkscan-savedot" aria-hidden="true"></i>자동 저장됨 · 복사';
+    else b.textContent = '복사';
   }
   function autoCopyAndSave(v) {
     saveDraft(v);
@@ -135,10 +136,10 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(v).then(function () {
           try { window.__rkDocScanClipOk = true; if (window.__rkDocScanAuto) window.__rkDocScanAuto.copied = true; } catch (eC0) {}
-          toast('자동 저장·복사됨 — [전체 복사]로 다시 복사할 수 있어요');
-        }, function () { legacyCopySilent(v); toast('자동 저장됨 — [전체 복사]로 복사해 주세요'); });
-      } else { legacyCopySilent(v); toast('자동 저장됨 — [전체 복사]로 복사해 주세요'); }
-    } catch (e0) { toast('자동 저장됨 — [전체 복사]로 복사해 주세요'); }
+          toast('자동 저장·복사됨 — [자동 저장됨 · 복사]로 다시 복사할 수 있어요');
+        }, function () { legacyCopySilent(v); toast('자동 저장됨 — [자동 저장됨 · 복사]로 복사해 주세요'); });
+      } else { legacyCopySilent(v); toast('자동 저장됨 — [자동 저장됨 · 복사]로 복사해 주세요'); }
+    } catch (e0) { toast('자동 저장됨 — [자동 저장됨 · 복사]로 복사해 주세요'); }
   }
   function legacyCopySilent(v) {
     try {
@@ -375,7 +376,9 @@
     p.setAttribute('data-kind', kind);
     p.innerHTML = '<div class="rkd-dp-card">'
       + '<div class="rkd-dp-hd"><b>렉카연대 24시 · ' + title + '</b><button type="button" class="rkd-dp-x" id="rkd-dp-x" aria-label="닫기">✕</button></div>'
-      + '<div class="rkd-dp-body"><div class="rkd-dp-grid">' + fh + '</div>'
+      + '<div class="rkd-dp-body">'
+      + (isTax ? '<button type="button" class="rkd-dp-paste" id="rkd-dp-paste">전체 붙여넣기 → 자동 채우기</button>' : '')
+      + '<div class="rkd-dp-grid">' + fh + '</div>'
       + '<label class="rkd-dp-f rkd-dp-memo"><b>기타 사항(직접 메모)</b><textarea id="rkd-dp-memo" rows="2" maxlength="300" placeholder="필요한 메모·특이사항을 직접 적어 주세요"></textarea></label>'
       + '<div class="rkd-dp-scan">' + esc(txt ? txt.slice(0, 300) : '아직 스캔한 글자가 없어요 — 사진을 찍으면 여기에 채워져요' + (plate ? ' · 차량번호 ' + plate : '')) + '</div></div>'
       + '<div class="rkd-dp-ft"><button type="button" class="rkd-dp-btn" id="rkd-dp-copy">내용 복사</button><button type="button" class="rkd-dp-btn" id="rkd-dp-close">닫기</button></div>'
@@ -388,6 +391,38 @@
     });
     document.getElementById('rkd-dp-x').onclick = function () { p.hidden = true; };
     document.getElementById('rkd-dp-close').onclick = function () { p.hidden = true; };
+    /* v816b ④ — 세금계산서: 클립보드에 복사해 둔 글자 «전체 붙여넣기 → 자동 채우기» */
+    var dpPaste = document.getElementById('rkd-dp-paste');
+    if (dpPaste) dpPaste.onclick = function () {
+      var applyPaste = function (txt) {
+        txt = String(txt || '').replace(/\r/g, '').trim();
+        if (!txt) { toast('붙여넣을 글자가 없어요 — 먼저 글자를 복사해 주세요'); return; }
+        var L2 = txt.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+        var grab = function (re) { var m = txt.match(re); return m ? (m[1] || m[0]) : ''; };
+        var first = L2[0] || '';
+        var vals2 = [
+          (grab(/(?:상호|상\s*호|사업자명|업체명)\s*[:：]?\s*([^\n|]{1,30})/) || first).replace(/^[\s:：-]+/, '').trim().slice(0, 30),
+          (grab(/(\d{3}-?\d{2}-?\d{5})/) || '').trim(),
+          (grab(/(?:대표자?|대\s*표)\s*[:：]?\s*([^\n|]{1,20})/) || (L2[1] || '')).replace(/^[\s:：-]+/, '').trim().slice(0, 20),
+          (grab(/(?:품목|품\s*명|내\s*역|항\s*목)\s*[:：]?\s*([^\n|]{1,30})/) || first).trim().slice(0, 30),
+          (grab(/(?:공급가액|공급가|합계금액|합\s*계)\D{0,6}([0-9][0-9,]{2,})/) || '').replace(/[^0-9]/g, ''),
+          (grab(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/) || '').trim(),
+          (grab(/(01[016789]-?\d{3,4}-?\d{4}|0\d{1,2}-?\d{3,4}-?\d{4})/) || '').trim()
+        ];
+        for (var k = 0; k < 7; k++) {
+          var inp = document.getElementById('rkd-dp-f' + k);
+          if (inp) inp.value = vals2[k] || inp.value || '';
+        }
+        var scEl = p.querySelector('.rkd-dp-scan'); if (scEl) scEl.textContent = txt.slice(0, 300);
+        try { window.__rkDocScanPaste = { kind: kind, len: txt.length, vals: vals2, at: Date.now() }; } catch (eP2) {}
+        toast('붙여넣은 글자로 칸을 자동으로 채웠어요');
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(applyPaste, function () { toast('클립보드를 읽지 못했어요 — 아래 칸에 직접 붙여넣어 주세요'); });
+        } else toast('클립보드를 읽지 못했어요 — 아래 칸에 직접 붙여넣어 주세요');
+      } catch (eP1) { toast('클립보드를 읽지 못했어요 — 아래 칸에 직접 붙여넣어 주세요'); }
+    };
     document.getElementById('rkd-dp-copy').onclick = function () {
       var vals = [title];
       Array.prototype.forEach.call(p.querySelectorAll('.rkd-dp-f input'), function (inp) {

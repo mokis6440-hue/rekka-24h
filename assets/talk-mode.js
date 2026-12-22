@@ -8195,7 +8195,7 @@
     { key:'naver',   label:'네이버',       sub:'검색 · 지도 · 날씨', tag:'검색·지도', ico:'i-globe',   grad:'linear-gradient(160deg,#4ade80 0%,#16a34a 58%,#15803d 100%)', act:'view:naver' },
     { key:'weather', label:'날씨',         sub:'기상 · 미세먼지', tag:'생활 기상',  ico:'i-cloud',   grad:'linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 58%,#0369a1 100%)', act:'gate:life' },
     /* v815x ① — 13/15 «내 차·편의» → «가입·등록하기» · 부제 «내 차·기사·업체·법인 등록» · 에메랄드→앰버 포인트(act: gate:carinfo 유지) */
-    { key:'car',     label:'가입·등록하기', sub:'내 차·기사·업체·법인 등록', tag:'4갈래 가입', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
+    { key:'car',     label:'가입·등록하기', sub:'내 차·기사·업체·법인', tag:'4갈래 가입', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
     { key:'life',    label:'생활편의',     sub:'생활편의 통합', tag:'편리함을 내 손에', ico:'i-home',    grad:'linear-gradient(160deg,#4ade80 0%,#059669 58%,#065f46 100%)', act:'fn:rkLifeOpen' },
     { key:'guide',   label:'사용설명서',   sub:'이용안내 · FAQ', tag:'안내',      ico:'i-book',    grad:'linear-gradient(160deg,#fbbf24 0%,#b45309 58%,#78350f 100%)', act:'gate:faq' },
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' }
@@ -8204,7 +8204,7 @@
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
-    { key:'set:dispatch', hset:'dispatch', label:'긴급출동서비스', sub:'실시간 위치·접수·관제', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)' },   /* v815t ① — 1/20 카드 제목 «긴급출동서비스» / «실시간 위치·접수·관제» */
+    { key:'set:dispatch', hset:'dispatch', label:'긴급출동 바로요청', sub:'견인·구난·사고·정비·빵구 / 위치기반 서비스', tag:'🚨 원터치 세트', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)', dlines:['견인·구난·사고','긴급출동 바로요청','정비·빵구','위치기반 서비스'] },   /* v816b ① — 카드 제목 «긴급출동 바로요청» / 부제 «견인·구난·사고·정비·빵구 / 위치기반 서비스» · 빨간 카드 본문 4줄 */
     { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'① 간편 계산기 · ② 전체 요금표', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
     { key:'set:rest',     hset:'rest',     label:'휴식', sub:'공식채널 · 유튜브 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
@@ -8212,9 +8212,11 @@
   var PF_INDEX = {}, PF_ORDER = [];
   PF_ITEMS.forEach(function (it, i) { PF_INDEX[it.key] = it; PF_ORDER.push(it.key); });
   var HOME_SET_INDEX = {}; HOME_SET_CARDS.forEach(function (it) { HOME_SET_INDEX[it.key] = it; });
-  /* 부채꼴 순서: [출동][서류] (←왼쪽 2장) · [레키 AI 60초] (정중앙) · [이동][휴식] (오른쪽 2장→) · 나머지 15카드 순서대로 */
-  var PF_DECK_ITEMS = [HOME_SET_INDEX['set:dispatch'], HOME_SET_INDEX['set:docs'], PF_INDEX['ai'], HOME_SET_INDEX['set:move'], HOME_SET_INDEX['set:rest']]
-    .concat(PF_ITEMS.filter(function (it) { return it.key !== 'ai'; }));
+  /* v816b ① — 홈 캐러셀 순서 재배열(첫 화면 기준 · 화면에 보이는 15장 순서):
+       [가입·등록하기] ← [공지사항 TV (첫 화면 중앙)] → [긴급출동 바로요청] → [만능 카메라] → 나머지 기존 카드들
+     1/15 가입·등록하기 · 2/15 공지사항 TV · 3/15 긴급출동 바로요청 · 4/15 만능 카메라 · 5/15 견인·구난 → 15/15 사용설명서 */
+  var PF_DECK_ITEMS = [PF_INDEX['car'], PF_INDEX['ai'], HOME_SET_INDEX['set:dispatch'], PF_INDEX['cam'], HOME_SET_INDEX['set:docs'], HOME_SET_INDEX['set:move'], HOME_SET_INDEX['set:rest']]
+    .concat(PF_ITEMS.filter(function (it) { return ['car', 'ai', 'cam'].indexOf(it.key) < 0; }));
   var PF_DECK_INDEX = {}, PF_DECK_ORDER = [];
   PF_DECK_ITEMS.forEach(function (it) { PF_DECK_INDEX[it.key] = it; PF_DECK_ORDER.push(it.key); });
   /* v815g ④ — 경로 지도 중복 노출만 정리(코드·데이터·개수 유지 · 화면 노출만 숨김):
@@ -8298,7 +8300,19 @@
     var art;
     if (it.hset) {
       /* v813b — 원터치 세트 카드(부채꼴 캐러셀 안) · 즐겨찾기 별 없이 큰 대표 이모지 */
-      art = '<span class="tr-pf-art is-set" style="background:' + it.grad + '"><span class="tr-pf-emoji" aria-hidden="true">' + it.emoji + '</span></span>';
+      if (it.key === 'set:dispatch' && it.dlines) {
+        /* v816b ① — 빨간 긴급출동 카드: 경광등(🚨) + 본문 4줄(견인·구난·사고 / 긴급출동 바로요청 / 정비·빵구 / 위치기반 서비스) — 겹침 0 */
+        art = '<span class="tr-pf-art is-set is-dispatch" style="background:' + it.grad + '">'
+          + '<span class="tr-pf-emoji tr-pf-siren" aria-hidden="true">' + it.emoji + '</span>'
+          + '<span class="tr-pf-dlines" aria-hidden="true">'
+          + '<span class="tr-pf-dl dl1">' + esc(it.dlines[0]) + '</span>'
+          + '<b class="tr-pf-dl dl2">' + esc(it.dlines[1]) + '</b>'
+          + '<span class="tr-pf-dl dl3">' + esc(it.dlines[2]) + '</span>'
+          + '<span class="tr-pf-dl dl4">' + esc(it.dlines[3]) + '</span>'
+          + '</span></span>';
+      } else {
+        art = '<span class="tr-pf-art is-set" style="background:' + it.grad + '"><span class="tr-pf-emoji" aria-hidden="true">' + it.emoji + '</span></span>';
+      }
     } else if (it.video) {
       /* v805 — 무음 자동재생 루프(카드용) · 소리 ON 풀버전은 위 모니터(reel 뷰)에서 */
       art = '<span class="tr-pf-art is-reel" style="background:' + it.grad + '">'
@@ -11388,17 +11402,20 @@
     invoice: { label: '표준요금 계산서', ico: '🧾', view: null, special: 1 },
     shorts:  { label: '공식채널 · 제보영상', ico: '▶', view: null, special: 1 },   /* v815o ① — 3분할 세로 1번 자리(소통 구성 포함) */
     karaoke: { label: '노래방', ico: '🎤', view: null, special: 1 },
-    life:    { label: '보험사·휴게소', ico: '🏪', view: null, special: 1 }
+    life:    { label: '보험사·휴게소', ico: '🏪', view: null, special: 1 },
+    /* v816b ⑤ — 멀티 모니터 기본 «출동» 세트: 고속도로 CCTV 2 + 국도 CCTV 2 + 내 위치 지도(크게) */
+    hwcctv:  { label: '고속도로 CCTV', ico: '📹', view: null, special: 1 },
+    rdcctv:  { label: '국도 CCTV', ico: '📹', view: null, special: 1 }
   };
   /* v813 — 원터치 세트 4종 정의 + «+ 분할» 추가 순서(최대 6칸) */
   var HOME_SETS = {
-    dispatch: { label: '출동', layout: ['gonow', 'cctv', 'consent'] },
+    dispatch: { label: '출동', layout: ['hwcctv', 'hwcctv', 'rdcctv', 'rdcctv', 'gonow'] },   /* v816b ⑤ — 1줄 고속도로 CCTV 2 · 2줄 국도 CCTV 2 · 3줄 내 위치 지도(크게) */
     docs:     { label: '서류', layout: null },
     move:     { label: '이동', layout: ['route', 'cctv', 'life'] },
     rest:     { label: '휴식', layout: ['shorts', 'youtube', 'karaoke'] }   /* v815o ① — 1 공식채널·제보영상 → 2 유튜브 → 3 노래방 */
   };
   var MM_SET_ADD = {
-    dispatch: ['cctv', 'route', 'consent', 'gonow', 'fee', 'youtube'],
+    dispatch: ['gonow', 'cctv', 'consent', 'fee', 'route', 'youtube'],
     move:     ['cctv', 'route', 'life', 'youtube', 'consent', 'fee'],
     rest:     ['shorts', 'youtube', 'karaoke', 'video', 'news', 'route'],
     docs:     ['consent', 'fee', 'invoice', 'route', 'youtube', 'cctv']
@@ -11439,6 +11456,10 @@
     var kind = tile.getAttribute('data-kind') || '';
     var k = MM_KINDS[kind] || MM_KINDS.youtube;
     var lbl = k.label, ico = k.ico;
+    if (kind === 'hwcctv' || kind === 'rdcctv') {
+      var csubS = Number(tile.getAttribute('data-csub') || 0);
+      lbl = (kind === 'hwcctv' ? '고속도로 CCTV ' : '국도 CCTV ') + (csubS + 1);
+    }
     if (kind === 'youtube' || kind === 'news') {
       var vid = tile.getAttribute('data-vid') || tile._mmId || '';
       var ttl = '';
@@ -11471,15 +11492,23 @@
       try { rk815oScale(); } catch (e815oS) {}
     } catch (e) {}
   }
-  function mmMiniMapHtml() {
-    var lat = DEFAULT_LOC.lat, lng = DEFAULT_LOC.lng, z = 12, world = 256 * Math.pow(2, z);
+  function mmMiniMapHtml(zOpt, opts) {
+    opts = opts || {};
+    var pos = (state && state.mapPos) || DEFAULT_LOC;   /* v816b — 내 위치(마지막 지도 좌표) 중심 */
+    var lat = (opts.lat != null) ? Number(opts.lat) : Number(pos.lat != null ? pos.lat : DEFAULT_LOC.lat);
+    var lng = (opts.lng != null) ? Number(opts.lng) : Number(pos.lng != null ? pos.lng : DEFAULT_LOC.lng);
+    if (!isFinite(lat)) lat = DEFAULT_LOC.lat; if (!isFinite(lng)) lng = DEFAULT_LOC.lng;
+    var z = zOpt || 12, world = 256 * Math.pow(2, z);
     var cx = (lng + 180) / 360 * world;
     var s = Math.sin(lat * Math.PI / 180); s = Math.max(-0.9999, Math.min(0.9999, s));
     var cy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world;
     var tx = Math.floor(cx / 256), ty = Math.floor(cy / 256);
-    var h = '<div class="tr-mm-map">';
+    var n = Math.pow(2, z);
+    var h = '<div class="tr-mm-map' + (opts.big ? ' is-big' : '') + '">';
     for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-      h += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + (tx + dx) + '/' + (ty + dy) + '.png" style="left:calc(50% + ' + Math.round((tx + dx) * 256 - cx) + 'px);top:calc(50% + ' + Math.round((ty + dy) * 256 - cy) + 'px)">';
+      var wx = ((tx + dx) % n + n) % n, wy = ty + dy;
+      if (wy < 0 || wy >= n) continue;
+      h += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + wy + '.png" style="left:calc(50% + ' + Math.round((tx + dx) * 256 - cx) + 'px);top:calc(50% + ' + Math.round((ty + dy) * 256 - cy) + 'px)">';
     }
     h += '<span class="tr-mm-pin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span></div>';
     return h;
@@ -11609,13 +11638,16 @@
   }
   function mmTileHtml(kind, i) {
     var k = MM_KINDS[kind] || MM_KINDS.youtube;
+    var csub = 0;
+    if (kind === 'hwcctv' || kind === 'rdcctv') { for (var cj = 0; cj < i; cj++) if (mm.layout[cj] === kind) csub++; }
     var body = '<div class="tr-mm-ph">불러오는 중…</div>';
     if (kind === 'fee') body = mmFeeHtml();
     else if (kind === 'route') body = mmMiniMapHtml();
     else if (kind === 'naver') body = '<div class="tr-mm-naver"><span>네이버</span><button type="button" data-mm-full="' + i + '">열기</button></div>';
     else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-60s-ad-poster.jpg?v=805"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
     else if (kind === 'cctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
-    else if (kind === 'gonow') body = mmMiniMapHtml() + '<span class="tr-mm-sp-badge">🚨 바로출동 지도 · 톡 하면 열려요</span>';
+    else if (kind === 'gonow') body = mmMiniMapHtml(15, { big: true }) + '<span class="tr-mm-gonow-tag" aria-hidden="true"><i></i><b>바로출동</b> · 현위치</span>';   /* v816b ⑤ — 중복 검은 띠 삭제 · 실지도(z15) + 레키 마커 크게 */
+    else if (kind === 'hwcctv' || kind === 'rdcctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
     else if (kind === 'consent') body = '<div class="tr-mm-sp"><i aria-hidden="true">📄</i><b>구난동의서</b><span>별지 제15호 · <i class="tr-mm-nw">서명·저장</i></span><em>톡 하면 열려요</em></div>';
     else if (kind === 'invoice') body = '<div class="tr-mm-sp"><i aria-hidden="true">🧾</i><b>표준요금 계산서</b><span>공식 양식 · 1원 단위</span><em>톡 하면 열려요</em></div>';
     else if (kind === 'shorts') body = mmOfficialHtml();   /* v815o ② — 공식채널·제보영상 소통 구성 */
@@ -11625,8 +11657,9 @@
       + '<div class="tr-mm-kar-chips"><b>가요</b><b>트로트</b><b>발라드</b><b>팝송</b></div>'
       + '<div class="tr-mm-kar-line"><span>♪</span><i>유튜브에서 노래를 찾아 반주·가사·녹음까지</i></div></div>';
     else if (kind === 'life') body = mmLifeTileHtml(i);   /* v815f — 모니터 배경 위 AR 투명 유리 글씨(보험사 번호·휴게소) */
-    return '<div class="tr-mm-tile' + (i === mm.audio ? ' is-audio' : '') + '" data-kind="' + kind + '" data-i="' + i + '">'
-      + '<div class="tr-mm-cap"><span class="tr-mm-ico" aria-hidden="true">' + k.ico + '</span><b>' + esc(k.label) + '</b>'
+    var kLabel = (kind === 'hwcctv') ? ('고속도로 CCTV ' + (csub + 1)) : (kind === 'rdcctv' ? ('국도 CCTV ' + (csub + 1)) : k.label);
+    return '<div class="tr-mm-tile' + (i === mm.audio ? ' is-audio' : '') + '" data-kind="' + kind + '" data-i="' + i + '"' + ((kind === 'hwcctv' || kind === 'rdcctv') ? (' data-csub="' + csub + '" data-ccls="' + (kind === 'hwcctv' ? 'hw' : 'rd') + '"') : '') + '>'
+      + '<div class="tr-mm-cap"><span class="tr-mm-ico" aria-hidden="true">' + k.ico + '</span><b>' + esc(kLabel) + '</b>'
       + '<button type="button" class="tr-mm-snd" data-mm-snd="' + i + '" aria-pressed="' + (i === mm.audio ? 'true' : 'false') + '" aria-label="' + esc(k.label) + ' 소리 켜기·끄기">' + (i === mm.audio ? '🔊' : '🔇') + '</button>'
       + '<button type="button" class="tr-mm-full" data-mm-full="' + i + '" aria-label="' + esc(k.label) + ' 크게 보기">⤢</button></div>'
       + '<div class="tr-mm-body" data-mm-body="' + i + '">' + body + '</div></div>';
@@ -11665,7 +11698,20 @@
   /* ══ v811 — 멀티 모니터 0.1초 썸네일 속도전 ══════════════════════════════
      · 기본 로드: 모든 칸이 정지 썸네일(유튜브 i.ytimg · CCTV 스틸/안내 · 영상 포스터) 우선 — 즉시 표시
      · 활성(소리) 칸 + 터치한 칸, 최대 2칸만 라이브(iframe/HLS) 전환 → 구형폰 발열·지연 최소화 */
-  function mmIsMediaKind(kind) { return kind === 'youtube' || kind === 'news' || kind === 'cctv' || kind === 'video'; }
+  /* v816b ⑤ — 멀티 CCTV 칸 분류: 고속도로(hw) / 국도(rd) */
+  function mmCctvClassOf(it) {
+    var s = String((it && (it.name || '')) + ' ' + (it && (it.road || '')) + ' ' + (it && (it.type || '')));
+    if (/국도|지방도|수인로|([0-9]{1,3}\s*호선)/.test(s)) return 'rd';
+    if (/고속|경부|서해안|영동|중부|호남|남해|중앙|동해|서울외곽|제2경인|인천대교|외곽순환|IC|JC|TG|휴게소|분기점|나들목/.test(s)) return 'hw';
+    return '';
+  }
+  function mmCctvSplit(items, cls) {
+    var all = (items || []).filter(function (x) { return x && x.stream; });
+    var hit = all.filter(function (x) { return mmCctvClassOf(x) === cls; });
+    var etc = all.filter(function (x) { return mmCctvClassOf(x) !== cls; });
+    return hit.concat(etc);   /* 부족하면 나머지로 채움 */
+  }
+  function mmIsMediaKind(kind) { return kind === 'youtube' || kind === 'news' || kind === 'cctv' || kind === 'video' || kind === 'hwcctv' || kind === 'rdcctv'; }
   function mmIsLiveTile(tile) { return !!(tile && tile.classList.contains('is-live')); }
   function mmUpdateState() {
     try {
@@ -11866,6 +11912,19 @@
       mmUpdateState();
       return true;
     }
+    if (kind === 'hwcctv' || kind === 'rdcctv') {
+      /* v816b ⑤ — 고속도로 / 국도 CCTV 전용 칸: 분류 목록에서 이 칸 번호(sub)의 카메라를 재생 */
+      if (tile._mmCctvItems && tile._mmCctvItems.length) { mmCctvPlayAt(tile, tile._mmCctvIdx || 0); return true; }
+      var subL = Number(tile.getAttribute('data-csub') || 0), clsL = (kind === 'hwcctv') ? 'hw' : 'rd';
+      fetchCctvDoc(false).then(function (doc) {
+        if (!tile.parentNode) return;
+        var pick = mmCctvSplit((doc && doc.items) || [], clsL);
+        if (!pick.length) return;
+        tile._mmCctvItems = pick; tile._mmCctvIdx = subL % pick.length;
+        mmCctvPlayAt(tile, tile._mmCctvIdx);
+      }).catch(function () {});
+      return true;
+    }
     if (kind === 'cctv') {
       /* v814f — 기본/인근 좌표로 실시간 고속도로 CCTV 자동 로드 · “불러오는 중...” · 실패 시 다음 채널 자동 전환 */
       if (tile._mmCctvItems && tile._mmCctvItems.length) { mmCctvPlayAt(tile, tile._mmCctvIdx || 0); return true; }
@@ -11895,6 +11954,48 @@
         mmSyncTileChrome(tile);
         mmUpdateState();
       });
+    } else if (kind === 'hwcctv' || kind === 'rdcctv') {
+      /* v816b ⑤ — 고속도로 CCTV 2칸 / 국도 CCTV 2칸: /api/cctv 목록을 분류해 서로 다른 카메라 배정 */
+      var ccls = (kind === 'hwcctv') ? 'hw' : 'rd';
+      var csub = Number(tile.getAttribute('data-csub') || 0);
+      var cApply = function (items) {
+        if (!tile.parentNode) return false;
+        var pick = mmCctvSplit(items, ccls);
+        if (!pick.length) return false;
+        tile._mmCctvItems = pick;
+        tile._mmCctvIdx = csub % pick.length;
+        tile._mmIt = pick[tile._mmCctvIdx];
+        if (mmIsLiveTile(tile)) { mmUpdateState(); return true; }
+        var it = tile._mmIt;
+        if (it.kind === 'img') {
+          body.innerHTML = '';
+          var im = document.createElement('img'); im.className = 'tr-mm-vid'; im.alt = it.name || '도로 CCTV';
+          im.src = it.stream + (it.stream.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+          body.appendChild(im);
+          tile.classList.add('is-thumb');
+        } else {
+          body.innerHTML = '<div class="tr-mm-thumbwrap tr-mm-cctvthumb"><span class="tr-mm-playbadge">📹</span><b>' + esc(it.name || '도로 CCTV') + '</b><i>탭하면 실시간</i></div>';
+          tile.classList.add('is-thumb');
+        }
+        tile.classList.remove('is-cctv-wait');
+        mmUpdateState();
+        try { window.__talkMmCctv = { tile: Number(tile.getAttribute('data-i')), kind: kind, sub: csub, name: it.name || '', cls: mmCctvClassOf(it), ok: true, at: Date.now() }; } catch (eCk0) {}
+        return true;
+      };
+      tile.classList.add('is-cctv-wait');
+      fetchCctvDoc(false).then(function (doc) {
+        if (!tile.parentNode || mmIsLiveTile(tile)) return;
+        var items = (doc && doc.items) || [];
+        if (items.length && cApply(items)) return;
+        var cache = cctvLastGoodDoc();
+        if (cache && cache.items && cache.items.length && cApply(cache.items)) return;
+        cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+          if (!tile.parentNode || mmIsLiveTile(tile)) return;
+          var it2 = (j2 && j2.items) || [];
+          if (it2.length && cApply(it2)) return;
+          body.innerHTML = '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>';
+        }).catch(function () {});
+      }).catch(function () {});
     } else if (kind === 'cctv') {
       /* v813b — 위치 미획득/지연·일시 실패로 빈 목록이 와도 빈 화면으로 굳지 않는다:
          최근 성공 캐시 → 부곡동 기본 좌표(37.3345, 126.8636) 직접 조회 → 짧은 간격 자동 재시도(최대 4회) */
@@ -18695,6 +18796,13 @@
       ] }
   };
   var SU_KEYS = { customer: 'rk_cust_car_v1', driver: 'rk_driver_reg_v1', shop: 'rk-partner-last-v1', fleet: 'rk_fleet_reg_v1' };
+  /* v816b ② — 4갈래 가입 세트 «탭별 이용 혜택 카드» (정보 저장하기 아래 · 빈 공간 해소) */
+  var SU_BENEFITS = {
+    customer: ['위치·차량 자동 접수', '보험사 1탭 연결', '견적/동의서 자동 저장'],
+    driver:   ['출동 지령 수신', '표준 사진·타임마크', '정산 내역 관리'],
+    shop:     ['무료 입점 노출', '지역 우선 배차', '업체 관제·정산'],
+    fleet:    ['전담 긴급출동', '기사 위치 연동', '세금계산서·청구 일괄 관리']
+  };
   var suEl = null, suState = { kind: 'customer', info: false, photo: '', photoName: '', vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {}, pop: null, popErr: '' };
   function suLoadSaved(kind) {
     try { var j = JSON.parse(localStorage.getItem(SU_KEYS[kind]) || 'null'); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
@@ -19259,6 +19367,13 @@
       h += '<p class="tr-su-miss" id="suMissNote" role="alert">' + esc(suMissText(kind)) + '</p>';
     }
     h += '<div class="tr-su-acts"><button type="button" class="tr-su-btn main" id="suSave"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-save"/></svg>정보 저장하기</button></div>';
+    /* v816b ② — [정보 저장하기] 아래 · 탭별 이용 혜택 카드(고객 · 차주·기사 · 견인 업체 · 물류·법인) */
+    var suBen = SU_BENEFITS[kind] || SU_BENEFITS.customer;
+    h += '<div class="tr-su-ben" id="suBenefit" data-kind="' + kind + '" aria-label="' + esc(def.label) + ' 이용 혜택">'
+      + '<div class="tr-su-ben-hd"><span class="tr-su-ben-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true"><use href="#' + def.ico + '"/></svg>' + esc(def.label) + ' 이용 혜택</span><i>4갈래 가입 세트</i></div>'
+      + '<ul class="tr-su-ben-list">'
+      + suBen.map(function (t) { return '<li><span class="tr-su-ben-ck" aria-hidden="true">✓</span><b>' + esc(t) + '</b></li>'; }).join('')
+      + '</ul></div>';
     h += '<p class="tr-su-priv">계정 없이 바로 가입 · 입력한 정보는 이 폰에만 보관하고, 가입 확인에만 서버로 보냅니다.</p>';
     body.innerHTML = h;
     suRenderPop();
