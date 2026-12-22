@@ -21177,8 +21177,8 @@
        · onelink   원링크 고객 출동 상황실 · 기사 관제 (onelink-v614)
        · karaoke   레키 노래방 (yt-official-v622 + rk-karaoke-v730 + rk-kara-v796) */
   var TALK_BUNDLES = {
-    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=816k', 'assets/rk-kara-v796.css?v=816k'],
-      js: ['assets/yt-official-v622.js?v=816k', 'assets/rk-karaoke-v730.js?v=816k', 'assets/rk-kara-v796.js?v=816k'] },
+    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=816l', 'assets/rk-kara-v796.css?v=816l'],
+      js: ['assets/yt-official-v622.js?v=816l', 'assets/rk-karaoke-v730.js?v=816l', 'assets/rk-kara-v796.js?v=816l'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816j'] },
@@ -21188,11 +21188,11 @@
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
-    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=816k', 'assets/rk-cctv-v812.css?v=816k', 'assets/rk-cctv-v813.css?v=816k', 'assets/rk-cctv-v815f.css?v=816k', 'assets/rk-cctv-v815h.css?v=816k', 'assets/rk-cctv-v815n.css?v=816k'],
-      js: ['assets/boot/m73327.js?v=816k', 'assets/boot/m85025.js?v=816k', 'assets/boot/m85914.js?v=816k', 'assets/boot/m85303.js?v=816k',
-        'assets/rk-cctv-v783.js?v=816k', 'assets/rk-cctv-more-v789.js?v=816k', 'assets/rk-cctv-fix-v787.js?v=816k', 'assets/rk-room-v773.js?v=816k',
-        'assets/rk-cctv-v812.js?v=816k', 'assets/rk-cctv-v813.js?v=816k', 'assets/rk-cctv-v815f.js?v=816k', 'assets/rk-cctv-v815h.js?v=816k'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=816k', id: 'cctv-sheet', cls: 'reg-sheet' } }
+    cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=816l', 'assets/rk-cctv-v812.css?v=816l', 'assets/rk-cctv-v813.css?v=816l', 'assets/rk-cctv-v815f.css?v=816l', 'assets/rk-cctv-v815h.css?v=816l', 'assets/rk-cctv-v815n.css?v=816l'],
+      js: ['assets/boot/m73327.js?v=816l', 'assets/boot/m85025.js?v=816l', 'assets/boot/m85914.js?v=816l', 'assets/boot/m85303.js?v=816l',
+        'assets/rk-cctv-v783.js?v=816l', 'assets/rk-cctv-more-v789.js?v=816l', 'assets/rk-cctv-fix-v787.js?v=816l', 'assets/rk-room-v773.js?v=816l',
+        'assets/rk-cctv-v812.js?v=816l', 'assets/rk-cctv-v813.js?v=816l', 'assets/rk-cctv-v815f.js?v=816l', 'assets/rk-cctv-v815h.js?v=816l'],
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=816l', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};

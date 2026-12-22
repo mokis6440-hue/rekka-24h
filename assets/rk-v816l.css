@@ -1,0 +1,341 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816l — 2026-12-22 32차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
+     ① 말로 다 한다 → 전면 레키 1:1 음성방 (#rk816lRoom · 맑고 밝은 하늘~화이트 유리)
+        · 공식 원조 파란 레키 + 파랑→금색 세로 이퀄라이저 + 최소 원형 종료 버튼만
+        · 자유 이동 무대: data-pos = center(기본) / bottom(지도·CCTV) / left · right(서류·견적 옆) / hidden(100% 집중)
+        · 작은 유리 미리보기 카드(약 40%) 우선 → [크게 보기] 100% · [줄이기] / × 복귀
+     ② 말로 카메라 자동 열기·닫기 멘트(우측 자막) — JS(rk-v816l.js) + 카드/자막 CSS
+     ③ 만능 카메라(AR 사진 판독)
+        ① 기타 사항(직접 메모) 가로 100% + 날짜·주소 타임마크와 겹침 0px
+        ② 일반 사물도 우측 세로 자막 나열 (.tr-par-cap · #photoAr.rk816l-rdone)
+        ③ [자막 포함 전송] / [원본만 전송] 선택 토글 (#rk816lSendToggle)
+     ④ 상단 오른쪽 ↻ 새로고침 → 넉넉한 캡슐 «↻ 새로고침»
+     ⑤ 카메라 · 마이크 · 위치 권한 친절 안내 유리 팝업 (#rk816lPerm)
+     ⑥ 다크/라이트 말로 전환 보조 (html.rk816l-dark / html.rk816l-light)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ④ 상단 오른쪽 «↻ 새로고침» 넉넉한 캡슐 ─────────────────────────────── */
+.tr-appbar > #refreshBtn.tr-refreshbtn{
+  flex:0 0 auto!important; width:auto!important; min-width:64px!important; max-width:none!important;
+  height:30px!important; padding:0 10px 0 8px!important; border-radius:999px!important;
+  display:inline-flex!important; align-items:center!important; justify-content:center!important; gap:3px!important;
+  font-size:11px!important; font-weight:900!important; letter-spacing:-.35px!important; line-height:1!important;
+  white-space:nowrap!important; overflow:hidden!important; box-sizing:border-box!important;
+}
+#refreshBtn.tr-refreshbtn .rk816l-rf-ico{ font-size:14px; line-height:1; font-weight:900; transform:translateY(-.3px) }
+#refreshBtn.tr-refreshbtn .rk816l-rf-tx{ font-size:11px; font-weight:900; letter-spacing:-.35px; line-height:1 }
+#refreshBtn.tr-refreshbtn.is-arm{ min-width:56px!important; padding:0 12px!important; font-size:12px!important }
+html.rk-big .tr-appbar > #refreshBtn.tr-refreshbtn{ height:34px!important; min-width:90px!important; padding:0 11px 0 9px!important }
+html.rk-big #refreshBtn.tr-refreshbtn .rk816l-rf-ico{ font-size:16px }
+html.rk-big #refreshBtn.tr-refreshbtn .rk816l-rf-tx{ font-size:13px }
+@media (max-width:380px){
+  .tr-appbar > #refreshBtn.tr-refreshbtn{ height:28px!important; min-width:58px!important; padding:0 8px 0 6px!important }
+  #refreshBtn.tr-refreshbtn .rk816l-rf-ico{ font-size:12.5px }
+  #refreshBtn.tr-refreshbtn .rk816l-rf-tx{ font-size:10px }
+  html.rk-big .tr-appbar > #refreshBtn.tr-refreshbtn{ height:30px!important; min-width:84px!important; padding:0 8px 0 6px!important }
+  html.rk-big #refreshBtn.tr-refreshbtn .rk816l-rf-tx{ font-size:11px }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ① 전면 레키 1:1 음성방 — 맑고 밝은 하늘~화이트 유리 톤
+   ══════════════════════════════════════════════════════════════════════════════ */
+#rk816lRoom{
+  position:fixed; inset:0; z-index:2147482000; display:none; overflow:hidden;
+  color:#12314f; font-family:Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+  background:
+    radial-gradient(120% 70% at 50% -8%, #ffffff 0%, rgba(255,255,255,0) 64%),
+    radial-gradient(64% 42% at 12% 16%, rgba(186,224,255,.72), rgba(186,224,255,0) 72%),
+    radial-gradient(66% 44% at 90% 24%, rgba(206,233,255,.7), rgba(206,233,255,0) 72%),
+    radial-gradient(70% 46% at 50% 108%, rgba(203,231,255,.75), rgba(203,231,255,0) 70%),
+    linear-gradient(180deg, #f6fbff 0%, #e9f4ff 36%, #eef7ff 62%, #fbfdff 100%);
+  -webkit-tap-highlight-color:transparent;
+}
+#rk816lRoom.is-on{ display:block; animation:rk816lRoomIn .32s ease both; }
+#rk816lRoom.is-away{ opacity:0!important; visibility:hidden!important; pointer-events:none!important; }
+@keyframes rk816lRoomIn{ from{ opacity:0 } to{ opacity:1 } }
+#rk816lRoom .rk816l-sky{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+#rk816lRoom .rk816l-sky i{
+  position:absolute; display:block; border-radius:50%; filter:blur(2px);
+  background:radial-gradient(closest-side, rgba(255,255,255,.96), rgba(255,255,255,0));
+}
+#rk816lRoom .rk816l-sky i:nth-child(1){ width:62vw; height:26vh; left:-14vw; top:6vh; opacity:.9 }
+#rk816lRoom .rk816l-sky i:nth-child(2){ width:52vw; height:22vh; right:-12vw; top:20vh; opacity:.8 }
+#rk816lRoom .rk816l-sky i:nth-child(3){ width:84vw; height:26vh; left:50%; transform:translateX(-50%); bottom:-6vh; opacity:.86 }
+
+/* 레키 무대 — transform 경량 60fps 자유 이동 */
+#rk816lRoom .rk816l-stage{
+  position:absolute; left:50%; top:50%; width:min(64vw, 300px); z-index:3;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.4vh;
+  transform:translate3d(calc(-50% + var(--rk816l-tx, 0px)), calc(-50% + var(--rk816l-ty, 0px)), 0) scale(var(--rk816l-sc, 1));
+  transition:transform .56s cubic-bezier(.22,.82,.24,1), opacity .34s ease;
+  will-change:transform, opacity; pointer-events:none;
+}
+#rk816lRoom[data-pos="center"] .rk816l-stage{ --rk816l-tx:0px; --rk816l-ty:-4vh; --rk816l-sc:1; opacity:1 }
+#rk816lRoom[data-pos="bottom"] .rk816l-stage{ --rk816l-tx:0px; --rk816l-ty:21vh; --rk816l-sc:.56; opacity:1 }
+#rk816lRoom[data-pos="left"]   .rk816l-stage{ --rk816l-tx:-30vw; --rk816l-ty:0vh; --rk816l-sc:.5; opacity:1 }
+#rk816lRoom[data-pos="right"]  .rk816l-stage{ --rk816l-tx:30vw; --rk816l-ty:0vh; --rk816l-sc:.5; opacity:1 }
+#rk816lRoom[data-pos="hidden"] .rk816l-stage{ --rk816l-tx:0px; --rk816l-ty:8vh; --rk816l-sc:.42; opacity:0 }
+@media (max-width:420px){
+  #rk816lRoom[data-pos="left"]  .rk816l-stage{ --rk816l-tx:-31vw; --rk816l-sc:.46 }
+  #rk816lRoom[data-pos="right"] .rk816l-stage{ --rk816l-tx:31vw; --rk816l-sc:.46 }
+  #rk816lRoom[data-pos="bottom"] .rk816l-stage{ --rk816l-ty:20vh; --rk816l-sc:.52 }
+}
+#rk816lRoom .rk816l-rekki{ position:relative; width:100%; aspect-ratio:1/1; display:grid; place-items:center; }
+#rk816lRoom .rk816l-glow{
+  position:absolute; inset:4%; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(125,196,255,.42), rgba(125,196,255,0) 72%);
+  filter:blur(4px); animation:rk816lGlow 3.4s ease-in-out infinite;
+}
+@keyframes rk816lGlow{ 0%,100%{ transform:scale(.94); opacity:.75 } 50%{ transform:scale(1.04); opacity:1 } }
+#rk816lRoom #rk816lRekkiImg{
+  position:relative; width:88%; height:88%; object-fit:contain; display:block;
+  border-radius:44px; background:#fff;
+  box-shadow:0 24px 52px rgba(35,101,170,.22), 0 6px 16px rgba(35,101,170,.14), 0 0 0 6px rgba(255,255,255,.72);
+  animation:rk816lFloat 3.6s ease-in-out infinite; will-change:transform;
+  -webkit-user-drag:none; user-select:none; pointer-events:none;
+}
+@keyframes rk816lFloat{
+  0%,100%{ transform:translate3d(0,0,0) rotate(0deg) scale(1) }
+  50%{ transform:translate3d(0,-1.4%,0) rotate(-.8deg) scale(1.015) }
+}
+#rk816lRoom.is-speaking #rk816lRekkiImg{ animation-duration:1.5s }
+#rk816lRoom.is-listening #rk816lRekkiImg{ box-shadow:0 24px 52px rgba(35,101,170,.22), 0 0 0 8px rgba(56,189,248,.42), 0 0 36px rgba(56,189,248,.5) }
+
+/* 파랑→금색 세로 이퀄라이저 */
+#rk816lRoom .rk816l-eq{
+  display:flex; align-items:center; justify-content:center; gap:clamp(2px, .8vw, 4px);
+  height:clamp(46px, 7.4vh, 72px); width:100%; max-width:min(78vw, 340px); padding:0 2px;
+}
+#rk816lRoom .rk816l-eq i{
+  display:block; flex:1 1 0; min-width:2px; max-width:6px; height:100%; border-radius:999px;
+  transform-origin:50% 50%; transform:scaleY(.42);
+  animation:rk816lEqPulse var(--d, 1.8s) ease-in-out infinite; animation-delay:var(--dl, 0s);
+  will-change:transform; opacity:.94;
+}
+@keyframes rk816lEqPulse{
+  0%,100%{ transform:scaleY(var(--h0, .3)) }
+  50%{ transform:scaleY(var(--h1, 1)) }
+}
+@media (prefers-reduced-motion: reduce){
+  #rk816lRoom #rk816lRekkiImg, #rk816lRoom .rk816l-glow, #rk816lRoom .rk816l-eq i{ animation:none!important }
+}
+
+/* 최소 원형 종료 버튼 (빨간 전화 끊기) */
+#rk816lRoom .rk816l-end{
+  position:absolute; left:50%; bottom:max(20px, 4.4vh); transform:translateX(-50%);
+  width:clamp(58px, 9.2vh, 70px); height:clamp(58px, 9.2vh, 70px); border-radius:50%; border:0; padding:0;
+  background:radial-gradient(circle at 34% 28%, #ff9c8e 0%, #f25b4c 46%, #dc3a2c 100%);
+  box-shadow:0 12px 26px rgba(220,58,44,.42), 0 0 0 5px rgba(255,255,255,.7), inset 0 2px 0 rgba(255,255,255,.4);
+  display:grid; place-items:center; cursor:pointer; z-index:6;
+  transition:transform .12s ease, box-shadow .2s ease; -webkit-tap-highlight-color:transparent;
+}
+#rk816lRoom .rk816l-end:active{ transform:translateX(-50%) scale(.93) }
+#rk816lRoom .rk816l-end svg{ width:46%; height:46%; display:block; pointer-events:none }
+
+/* 우측 자막 — 음성 + 눈으로 확인 (말하는 동안 세로 줄) */
+#rk816lRoom .rk816l-cap{
+  position:absolute; z-index:5; right:max(12px, 2.6vw); top:50%; transform:translateY(-50%);
+  width:min(36vw, 260px); max-height:66vh; overflow:hidden;
+  display:flex; flex-direction:column; gap:6px; pointer-events:none;
+  padding:10px 12px; border-radius:18px;
+  background:linear-gradient(160deg, rgba(255,255,255,.84), rgba(238,248,255,.62));
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 16px 40px rgba(41,98,160,.16), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+#rk816lRoom .rk816l-cap[hidden]{ display:none!important }
+#rk816lRoom .rk816l-cap b{ font-size:11px; font-weight:900; letter-spacing:-.3px; color:#1b5f9c; display:flex; align-items:center; gap:5px }
+#rk816lRoom .rk816l-cap b i{ width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,.9); display:inline-block }
+#rk816lRoom .rk816l-cap span{
+  display:block; font-size:clamp(11.5px, 1.5vh, 14px); font-weight:800; line-height:1.36; letter-spacing:-.3px;
+  color:#0d2b47; word-break:keep-all; overflow-wrap:break-word;
+}
+@media (max-width:420px){
+  #rk816lRoom .rk816l-cap{ width:42vw; padding:8px 10px; gap:4px; right:8px }
+  #rk816lRoom .rk816l-cap span{ font-size:11.5px }
+  #rk816lRoom[data-pos="left"] .rk816l-card{ width:min(52vw, 440px); transform:translate3d(calc(-50% + 18vw), calc(-50% - 2vh), 0) }
+  #rk816lRoom[data-pos="right"] .rk816l-card{ width:min(52vw, 440px); transform:translate3d(calc(-50% - 18vw), calc(-50% - 2vh), 0) }
+}
+#rk816lRoom .rk816l-cap.is-on span{ animation:rk816lCapIn .28s ease both }
+@keyframes rk816lCapIn{ from{ opacity:0; transform:translateY(4px) } to{ opacity:1; transform:translateY(0) } }
+
+/* 작은 유리 미리보기 카드 — 처음부터 100% 로 덮지 않는다(약 38~42%) */
+#rk816lRoom .rk816l-card{
+  position:absolute; z-index:4; left:50%; top:50%;
+  width:min(86vw, 460px); height:clamp(180px, 38vh, 360px);
+  transform:translate3d(-50%, calc(-50% - 19vh), 0);
+  display:flex; flex-direction:column; overflow:hidden;
+  border-radius:26px; border:1.5px solid rgba(255,255,255,.94);
+  background:linear-gradient(160deg, rgba(255,255,255,.86) 0%, rgba(232,245,255,.66) 100%);
+  box-shadow:0 26px 60px rgba(35,98,165,.22), 0 2px 8px rgba(35,98,165,.12), inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  transition:transform .46s cubic-bezier(.22,.82,.24,1), width .4s ease, height .4s ease, opacity .3s ease, border-radius .3s ease, top .4s ease;
+  will-change:transform;
+}
+#rk816lRoom .rk816l-card[hidden]{ display:none!important }
+#rk816lRoom[data-pos="left"] .rk816l-card{ transform:translate3d(calc(-50% + 17vw), calc(-50% - 2vh), 0); width:min(56vw, 440px) }
+#rk816lRoom[data-pos="right"] .rk816l-card{ transform:translate3d(calc(-50% - 17vw), calc(-50% - 2vh), 0); width:min(56vw, 440px) }
+#rk816lRoom[data-pos="left"] .rk816l-card-tx span,
+#rk816lRoom[data-pos="right"] .rk816l-card-tx span{ font-size:clamp(10.5px, 1.3vh, 12.5px) }
+#rk816lRoom[data-pos="left"] .rk816l-card-hd,
+#rk816lRoom[data-pos="right"] .rk816l-card-hd{ padding:10px 8px 8px; gap:5px }
+#rk816lRoom[data-pos="left"] .rk816l-card-hd b,
+#rk816lRoom[data-pos="right"] .rk816l-card-hd b{ font-size:12px }
+#rk816lRoom[data-pos="left"] .rk816l-cbtn,
+#rk816lRoom[data-pos="right"] .rk816l-cbtn{ padding:0 7px; font-size:10px; height:28px }
+#rk816lRoom[data-pos="left"] .rk816l-cx,
+#rk816lRoom[data-pos="right"] .rk816l-cx{ width:28px; height:28px }
+#rk816lRoom[data-pos="bottom"] .rk816l-card{ transform:translate3d(-50%, calc(-50% - 20vh), 0) }
+#rk816lRoom .rk816l-card.is-full{
+  left:3vw; right:3vw; top:3vh; bottom:3vh; width:auto!important; height:auto!important;
+  transform:none!important; border-radius:24px; z-index:5;
+}
+#rk816lRoom .rk816l-card-hd{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:10px 12px 8px; min-height:44px; box-sizing:border-box;
+}
+#rk816lRoom .rk816l-card-hd b{ flex:1 1 auto; min-width:0; font-size:clamp(12px, 1.6vh, 15px); font-weight:900; letter-spacing:-.4px; color:#0f3558; white-space:normal; line-height:1.12; word-break:keep-all; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+#rk816lRoom .rk816l-card-ic{ flex:0 0 auto; font-size:17px; line-height:1 }
+#rk816lRoom .rk816l-card-ctl{ flex:0 0 auto; display:flex; align-items:center; gap:5px }
+#rk816lRoom .rk816l-cbtn{
+  height:30px; padding:0 10px; border-radius:999px; border:1px solid rgba(56,145,220,.35);
+  background:rgba(255,255,255,.92); color:#0b4f86; font-family:inherit; font-size:11px; font-weight:900; letter-spacing:-.35px;
+  display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 3px 10px rgba(35,98,165,.12);
+}
+#rk816lRoom .rk816l-cbtn:active{ transform:scale(.95) }
+#rk816lRoom .rk816l-cbtn.is-off{ display:none!important }
+#rk816lRoom .rk816l-cx{
+  width:30px; height:30px; border-radius:50%; border:1px solid rgba(56,145,220,.28);
+  background:rgba(255,255,255,.94); color:#334e68; font-family:inherit; font-size:12px; font-weight:900; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+#rk816lRoom .rk816l-card-body{ flex:1 1 auto; min-height:0; display:flex; gap:10px; padding:0 12px 12px }
+#rk816lRoom .rk816l-card-art{
+  flex:0 0 42%; min-width:0; border-radius:16px; background-size:cover; background-position:center; background-color:#bcdcff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6), 0 6px 16px rgba(35,98,165,.16); position:relative; overflow:hidden;
+}
+#rk816lRoom .rk816l-card-art::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(11,45,84,.24)) }
+#rk816lRoom .rk816l-card-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:5px; overflow:hidden }
+#rk816lRoom .rk816l-card-tx span{
+  display:block; font-size:clamp(11px, 1.45vh, 13.5px); font-weight:800; line-height:1.32; letter-spacing:-.3px; color:#123a5f;
+  white-space:normal; word-break:keep-all; overflow:hidden; text-overflow:ellipsis;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+}
+#rk816lRoom .rk816l-card-tx span:first-child{ font-weight:900; color:#08345c }
+#rk816lRoom .rk816l-card.is-full .rk816l-card-body{ flex-direction:column }
+#rk816lRoom .rk816l-card.is-full .rk816l-card-art{ flex:1 1 auto; border-radius:18px }
+#rk816lRoom .rk816l-card.is-full .rk816l-card-tx{ flex:0 0 auto; gap:6px; padding:2px 2px 0 }
+#rk816lRoom .rk816l-card.is-full .rk816l-card-tx span{ font-size:clamp(13px, 1.9vh, 17px); -webkit-line-clamp:3 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ⑤ 카메라 · 마이크 · 위치 권한 친절 안내 팝업 (밝은 유리)
+   ══════════════════════════════════════════════════════════════════════════════ */
+#rk816lPerm{ position:fixed; inset:0; z-index:2147483000; display:none; align-items:center; justify-content:center; padding:18px; box-sizing:border-box }
+#rk816lPerm.is-on{ display:flex }
+#rk816lPerm .rkp-veil{ position:absolute; inset:0; background:rgba(7,26,48,.42); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px) }
+#rk816lPerm .rkp-card{
+  position:relative; width:min(92vw, 420px); max-height:88vh; overflow:auto; box-sizing:border-box;
+  border-radius:26px; padding:20px 18px 16px;
+  background:linear-gradient(165deg, #ffffff 0%, #eef8ff 64%, #e6f4ff 100%);
+  border:1.5px solid #ffffff; color:#0e2c49;
+  box-shadow:0 30px 70px rgba(10,42,82,.35), inset 0 1px 0 rgba(255,255,255,.9);
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  animation:rk816lPermIn .26s ease both;
+}
+@keyframes rk816lPermIn{ from{ opacity:0; transform:translateY(14px) scale(.97) } to{ opacity:1; transform:none } }
+#rk816lPerm .rkp-ico{ width:54px; height:54px; border-radius:18px; margin:0 auto 10px; display:grid; place-items:center; font-size:28px;
+  background:radial-gradient(circle at 32% 28%, #fff, #d8efff 70%); box-shadow:0 8px 20px rgba(35,98,165,.18), inset 0 0 0 1.5px #fff }
+#rk816lPerm h2{ margin:0 0 6px; text-align:center; font-size:19px; font-weight:900; letter-spacing:-.5px; color:#0a3558 }
+#rk816lPerm .rkp-sub{ margin:0 0 12px; text-align:center; font-size:12.5px; font-weight:800; color:#1b5f9c; line-height:1.4; word-break:keep-all }
+#rk816lPerm .rkp-why{ margin:0 0 12px; padding:11px 12px; border-radius:16px; background:rgba(255,255,255,.86);
+  border:1px solid #cfe7fb; font-size:12.5px; font-weight:800; line-height:1.5; color:#163e63; word-break:keep-all }
+#rk816lPerm .rkp-why b{ color:#0b6bcb }
+#rk816lPerm ol{ margin:0 0 12px; padding:0 0 0 20px; font-size:12.5px; font-weight:800; line-height:1.6; color:#163e63 }
+#rk816lPerm ol li::marker{ color:#0ea5e9; font-weight:900 }
+#rk816lPerm .rkp-kinds{ display:flex; gap:6px; justify-content:center; margin:0 0 12px; flex-wrap:wrap }
+#rk816lPerm .rkp-kind{ height:28px; padding:0 10px; border-radius:999px; display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; font-weight:900; letter-spacing:-.3px; background:#fff; border:1.5px solid #cfe7fb; color:#456 }
+#rk816lPerm .rkp-kind.is-need{ background:linear-gradient(135deg,#e0f2fe,#bae6fd); border-color:#7dd3fc; color:#075985 }
+#rk816lPerm .rkp-kind.is-ok{ background:linear-gradient(135deg,#dcfce7,#bbf7d0); border-color:#86efac; color:#166534 }
+#rk816lPerm .rkp-btns{ display:flex; gap:8px }
+#rk816lPerm .rkp-go{ flex:1 1 auto; height:48px; border:0; border-radius:16px; cursor:pointer; font-family:inherit;
+  font-size:15px; font-weight:900; letter-spacing:-.4px; color:#fff;
+  background:linear-gradient(135deg,#38bdf8 0%,#0b7fd6 60%,#075fae 100%);
+  box-shadow:0 10px 22px rgba(11,127,214,.4), inset 0 1px 0 rgba(255,255,255,.4) }
+#rk816lPerm .rkp-go:active{ transform:scale(.97) }
+#rk816lPerm .rkp-later{ flex:0 0 auto; height:48px; padding:0 16px; border-radius:16px; border:1.5px solid #cfe7fb; background:#fff;
+  color:#3b5c7c; font-family:inherit; font-size:13px; font-weight:900; cursor:pointer }
+#rk816lPerm .rkp-note{ margin:9px 2px 0; font-size:10.5px; font-weight:700; color:#5b7e9e; text-align:center; line-height:1.4 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ③ 만능 카메라(AR 사진 판독) 개선 3종
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* ① 기타 사항(직접 메모) — 가로 100% 전체 폭 · 타임마크 위로 분리(겹침 0px) */
+#photoAr .tr-par-memo{
+  left:8px!important; right:8px!important; width:auto!important; max-width:none!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--par-bot-h,108px) + var(--par-follow-h,0px) + var(--rk816l-stamp-h, 56px) + 8px)!important;
+  padding:6px 9px 7px!important; box-sizing:border-box!important;
+}
+#photoAr .tr-par-memo textarea{ width:100%!important; box-sizing:border-box!important; height:34px!important }
+#photoAr .tr-par-memo b{ display:flex; align-items:center; justify-content:space-between; gap:6px }
+#photoAr .tr-par-memo b em{ font-style:normal; font-size:8.6px; font-weight:800; color:rgba(186,230,253,.86); letter-spacing:-.2px }
+@media (max-width:380px){
+  #photoAr .tr-par-memo{ left:6px!important; right:6px!important; padding:5px 7px 6px!important }
+  #photoAr .tr-par-memo textarea{ height:30px!important; font-size:9.6px!important }
+}
+
+/* ② 일반 사물도 우측 세로 자막 나열 — #photoAr.rk816l-rdone (분석 완료 화면) */
+#photoAr.rk816l-rdone .tr-par-cap:not([hidden]){
+  display:flex!important; z-index:7;
+  animation:rk816lRightCapIn .34s cubic-bezier(.22,.9,.24,1.04) both;
+}
+@keyframes rk816lRightCapIn{ from{ opacity:0; transform:translateX(10px) } to{ opacity:1; transform:none } }
+#photoAr .tr-par-cap .tr-par-lines{ gap:3px }
+#photoAr.rk816l-rdone .tr-par-cap .tr-par-line{
+  display:block; opacity:1!important; transform:none!important; animation:none!important;
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+
+/* ③ 전송·저장 선택 토글 [자막 포함 전송] / [원본만 전송] */
+#rk816lSendToggle{
+  position:absolute; z-index:8; top:calc(env(safe-area-inset-top,0px) + 8px); right:10px;
+  display:flex; align-items:center; gap:4px; padding:3px; border-radius:999px;
+  background:rgba(6,18,36,.6); border:1px solid rgba(255,255,255,.34);
+  box-shadow:0 6px 16px rgba(0,0,0,.28); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+#rk816lSendToggle button{
+  height:30px; padding:0 10px; border-radius:999px; border:0; background:transparent; color:#dbeafe;
+  font-family:inherit; font-size:10.6px; font-weight:900; letter-spacing:-.35px; white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; gap:4px; -webkit-tap-highlight-color:transparent; transition:background .16s ease, color .16s ease;
+}
+#rk816lSendToggle button.is-on{ background:linear-gradient(135deg,#38bdf8 0%,#0284c7 100%); color:#fff; box-shadow:0 2px 8px rgba(56,189,248,.42) }
+#rk816lSendToggle button:active{ transform:scale(.96) }
+@media (max-width:380px){
+  #rk816lSendToggle{ top:calc(env(safe-area-inset-top,0px) + 40px); right:8px }
+  #rk816lSendToggle button{ height:27px; padding:0 8px; font-size:9.8px }
+}
+/* 분석 탭 버튼은 왼쪽 위 그대로 · 오른쪽 토글과 겹침 0 (좁은 화면에서는 토글을 아래 줄로 내림) */
+#photoAr .tr-par-anatab{ z-index:9 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ⑥ 말로 다크/라이트 전환 보조
+   ══════════════════════════════════════════════════════════════════════════════ */
+html.rk816l-light{ color-scheme:light }
+html.rk816l-light, html.rk816l-light body{ background:#eef6ff!important; color:#0c2c4a!important }
+html.rk816l-light :root{ --ink:#0c2c4a; --ink-2:#274e72; --ink-3:#476f93; --glass:rgba(255,255,255,.82); --line:rgba(148,196,236,.6); --eqA:#38bdf8; --eqB:#0ea5e9 }
+html.rk816l-light .tr-app{ background-color:#eef7ff!important; background-image:linear-gradient(180deg,#f4faff,#e7f2fd)!important; border-bottom-color:rgba(148,196,236,.5)!important; box-shadow:0 10px 26px rgba(49,108,170,.18)!important }
+html.rk816l-light .tr-appbar{ background:linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%)!important; color:#0c3a63!important }
+html.rk816l-light .tr-homebtn, html.rk816l-light .tr-refreshbtn{ color:#0c3a63!important }
+html.rk816l-light .tr-app-views{ background:#f4faff!important }
+html.rk816l-light .tr-chat{ background:#f6fbff!important; color:#0c2c4a!important }
+html.rk816l-light .tr-msg.ai .tr-bub{ background:rgba(255,255,255,.94)!important; color:#0c2c4a!important; border-color:#cfe4f7!important }
+
+/* 강제 다크 모드 — JS 가 @media(prefers-color-scheme: dark) 규칙을 html.rk816l-dark 아래로 복제 */
+html.rk816l-dark{ color-scheme:dark }
+html.rk816l-dark, html.rk816l-dark body{ background:#07111c!important }
+html.rk816l-dark .tr-appbar > #refreshBtn.tr-refreshbtn{ background:rgba(255,255,255,.12)!important; border-color:rgba(125,211,252,.4)!important; color:#dbeafe!important }
+
+/* 100% 전체화면 집중 — 종료 버튼·우측 자막은 카드 뒤로 숨김(카드의 [줄이기] / × 로 복귀) */
+#rk816lRoom .rk816l-card.is-full ~ .rk816l-end{ opacity:0!important; pointer-events:none!important }
+#rk816lRoom .rk816l-card.is-full ~ .rk816l-cap{ display:none!important }
