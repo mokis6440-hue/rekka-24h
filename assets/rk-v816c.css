@@ -1,0 +1,321 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816c — 23차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시 안 함 · worker.js 무수정)
+   ① 4갈래 가입 세트 — 탭별 고유 색상 (고객=에메랄드 / 차주·기사=블루 / 견인 업체=앰버·오렌지 / 물류·법인=인디고·퍼플)
+      선택 탭 버튼 · [정보 저장하기] 버튼 · 혜택 배지/체크 포인트가 탭 전환 즉시 바뀐다 (흰 글씨 대비 4.5:1 이상)
+   ② 헤더 «내 차 정보» 1줄 고정(white-space:nowrap · flex-shrink:0) + 부제 ellipsis · «가입 보험사» 기본 옵션 «보험사 선택»
+   ③ 홈 «긴급출동 바로요청» 카드 — 위 빨간 칸은 큼직한 🚨 경광등만(이중 글 제거) · 흰 칸에만 제목·부제 한 번
+   ④ 홈 «공지사항 TV» 카드 — 중앙 밖(사이드)에서도 레키 포스터 썸네일 유지 (빈 파란 카메라 아이콘 0)
+   ⑤ [카메라] 반투명 촬영 안내 가이드 — 탭별 문구 · [다시 보지 않기] · [촬영 시작] → <input capture>
+   ⑥ (조종) 견인 업체·물류·법인 선택 입력칸 2개(사업장 주소 · 세금계산서 이메일) · 사업자등록번호 numeric/자동 하이픈
+   ⑦ (조종) 사진 첨부 배지 «사진 첨부됨» · 이 폰에 보관(재열기·새로고침 유지)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ② 헤더 «내 차 정보» 1줄 고정 + 부제 말줄임 ─────────────────────────────── */
+.tr-pfld.tr-su .tr-pfld-hd b,
+.tr-pfld.tr-su .tr-pfld-hd b#suTitle{
+  white-space:nowrap !important; flex:0 0 auto !important; flex-shrink:0 !important;
+  word-break:keep-all; overflow:visible;
+}
+.tr-pfld.tr-su .tr-pfld-hd span,
+.tr-pfld.tr-su .tr-pfld-hd span#suSub{
+  flex:1 1 auto !important; min-width:0 !important;
+  white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;
+}
+
+/* ── ① 탭별 고유 색상 팔레트 (흰 글씨 대비 4.5:1 이상 검증용 값) ───────────── */
+#signupPanel.tr-su[data-suk="customer"],
+#signupPanel.tr-su{
+  --su1:#064e3b; --su2:#047857; --su3:#065f46; --suRing:#34d399;
+  --suInk:#064e3b; --suSoft:#ecfdf5; --suSoft2:#f0fdfa; --suLine:#6ee7b7; --suLine2:#a7f3d0;
+  --suGlow:rgba(5,120,80,.34); --suCk:#047857;
+}
+#signupPanel.tr-su[data-suk="driver"]{
+  --su1:#1e3a8a; --su2:#1d4ed8; --su3:#1e40af; --suRing:#60a5fa;
+  --suInk:#1e3a8a; --suSoft:#eff6ff; --suSoft2:#e0f2fe; --suLine:#93c5fd; --suLine2:#bfdbfe;
+  --suGlow:rgba(29,78,216,.34); --suCk:#1d4ed8;
+}
+#signupPanel.tr-su[data-suk="shop"]{
+  --su1:#7c2d12; --su2:#b45309; --su3:#c2410c; --suRing:#fbbf24;
+  --suInk:#7c2d12; --suSoft:#fff7ed; --suSoft2:#ffedd5; --suLine:#fdba74; --suLine2:#fed7aa;
+  --suGlow:rgba(194,65,12,.34); --suCk:#b45309;
+}
+#signupPanel.tr-su[data-suk="fleet"]{
+  --su1:#312e81; --su2:#4338ca; --su3:#5b21b6; --suRing:#a78bfa;
+  --suInk:#312e81; --suSoft:#eef2ff; --suSoft2:#f5f3ff; --suLine:#c4b5fd; --suLine2:#ddd6fe;
+  --suGlow:rgba(67,56,202,.34); --suCk:#4338ca;
+}
+
+/* 시트 배경 · 헤더 · 상단 포인트 라인 — 탭 색으로 은은하게 tint */
+#signupPanel.tr-su .tr-su-card{
+  background:linear-gradient(180deg,#ffffff 0%,var(--suSoft) 62%,var(--suSoft2) 100%) !important;
+  border-color:var(--suLine) !important;
+}
+#signupPanel.tr-su .tr-su-card::before{
+  background:linear-gradient(90deg,var(--su1) 0%,var(--su2) 44%,var(--su3) 78%,var(--suRing) 100%) !important;
+}
+#signupPanel.tr-su .tr-pfld-hd{
+  background:linear-gradient(120deg,#ffffff 0%,var(--suSoft) 52%,var(--suSoft2) 100%) !important;
+  border-bottom-color:var(--suLine) !important;
+}
+#signupPanel.tr-su .tr-pfld-hd b,
+#signupPanel.tr-su .tr-su-card .tr-pfld-hd b{
+  color:var(--suInk) !important; border-color:var(--suLine) !important; background:rgba(255,255,255,.9) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 10px var(--suGlow) !important;
+}
+#signupPanel.tr-su .tr-pfld-hd span{ color:var(--suInk) !important; opacity:.82; }
+#signupPanel.tr-su .tr-pfld-x{ background:linear-gradient(160deg,#ffffff,var(--suSoft2)) !important; border-color:var(--suLine) !important; color:var(--suInk) !important; }
+
+/* 탭 버튼 — 비활성은 중립(밝은 회색), 선택 탭만 그 탭 고유 색 */
+#signupPanel.tr-su .tr-su-tab{
+  background:linear-gradient(180deg,#ffffff,#f1f5f9) !important;
+  border-color:#cbd5e1 !important; color:#334155 !important;
+  box-shadow:0 2px 7px rgba(15,23,42,.06) !important;
+}
+#signupPanel.tr-su .tr-su-tab .rk-ico{ color:#475569 !important; }
+#signupPanel.tr-su .tr-su-tab b{ color:#334155 !important; }
+#signupPanel.tr-su .tr-su-tab.on{
+  background:linear-gradient(160deg,var(--su1) 0%,var(--su2) 52%,var(--su3) 100%) !important;
+  border-color:var(--suRing) !important; color:#ffffff !important;
+  box-shadow:0 6px 15px var(--suGlow), inset 0 0 0 1px rgba(255,255,255,.45) !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}
+#signupPanel.tr-su .tr-su-tab.on .rk-ico,
+#signupPanel.tr-su .tr-su-tab.on b{ color:#ffffff !important; }
+
+/* 사진 박스 · 카메라 버튼 · 라벨 · 입력칸 포커스 */
+#signupPanel.tr-su .tr-su-photo{ border-color:var(--suLine) !important; background:linear-gradient(160deg,#ffffff 0%,var(--suSoft) 100%) !important; }
+#signupPanel.tr-su .tr-su-photo-txt b{ color:var(--suInk) !important; }
+#signupPanel.tr-su .tr-su-pbtn.cam{ background:linear-gradient(160deg,#ffffff,var(--suSoft2)) !important; border-color:var(--suLine) !important; color:var(--suInk) !important; }
+#signupPanel.tr-su .tr-su-lb{ color:var(--suInk) !important; }
+#signupPanel.tr-su .tr-su-f input,
+#signupPanel.tr-su .tr-su-sel{ border-color:var(--suLine2) !important; }
+#signupPanel.tr-su .tr-su-f input:focus,
+#signupPanel.tr-su .tr-su-sel:focus{ border-color:var(--su2) !important; box-shadow:0 0 0 3px var(--suGlow) !important; }
+
+/* [정보 저장하기] 버튼 — 탭 고유 색 */
+#signupPanel.tr-su .tr-su-btn.main{
+  background:linear-gradient(120deg,var(--su1) 0%,var(--su2) 52%,var(--su3) 100%) !important;
+  box-shadow:0 10px 22px var(--suGlow), inset 0 0 0 2px var(--suRing) !important;
+  color:#ffffff !important; text-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+
+/* 이용 혜택 카드 · 배지 · 체크 포인트 — 탭 고유 색 */
+#signupPanel.tr-su .tr-su-ben{
+  background:linear-gradient(150deg,var(--suSoft) 0%,#ffffff 48%,var(--suSoft2) 100%) !important;
+  border-color:var(--suLine) !important;
+  box-shadow:0 6px 16px -8px var(--suGlow), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+#signupPanel.tr-su .tr-su-ben-badge{
+  background:linear-gradient(120deg,var(--su1) 0%,var(--su2) 55%,var(--su3) 100%) !important;
+  box-shadow:0 2px 6px var(--suGlow) !important;
+  color:#ffffff !important;
+}
+#signupPanel.tr-su .tr-su-ben-badge .rk-ico{ color:#ffffff !important; }
+#signupPanel.tr-su .tr-su-ben-hd i{ color:var(--suInk) !important; opacity:.86; }
+#signupPanel.tr-su .tr-su-ben-ck{ background:var(--suCk) !important; box-shadow:0 1px 3px var(--suGlow) !important; }
+#signupPanel.tr-su .tr-su-ben-list b{ color:var(--suInk) !important; }
+
+/* 누락 칸 팝업 · 완료 카드도 탭 색을 이어받는다 */
+#signupPanel.tr-su .tr-su-pop{ border-color:var(--suRing) !important; }
+#signupPanel.tr-su .tr-su-done{ background:linear-gradient(180deg,#ffffff,var(--suSoft)) !important; border-color:var(--suLine) !important; }
+#signupPanel.tr-su .tr-su-check{ background:var(--suCk) !important; }
+#signupPanel.tr-su .tr-su-done-hd b{ color:var(--suInk) !important; }
+
+/* 사진 첨부 배지 «사진 첨부됨» */
+.tr-su-prev .tr-su-prevtx{ display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto; }
+.tr-su-prev .tr-su-prevtx b{ display:block; font-size:11.5px; font-weight:900; color:#065f46; line-height:1.2; }
+.tr-su-prev .tr-su-prevtx i{ display:block; font-style:normal; font-size:9.5px; font-weight:700; color:#3f6f63; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+
+/* ── ⑥ (조종) 견인 업체 · 물류·법인 8칸(4줄) — 좁은 높이에서도 깔끔히 (내부 스크롤 허용) ── */
+#signupPanel.tr-su[data-suk="shop"] .tr-su-body,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-body{ gap:8px !important; }
+#signupPanel.tr-su[data-suk="shop"] .tr-su-fields,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-fields{ gap:6px 8px !important; }
+#signupPanel.tr-su[data-suk="shop"] .tr-su-f,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-f{ gap:3px; }
+#signupPanel.tr-su[data-suk="shop"] .tr-su-lb,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-lb{ font-size:11.5px !important; line-height:1.2; }
+html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-lb,
+html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-lb{ font-size:12.5px !important; }
+#signupPanel.tr-su[data-suk="shop"] .tr-su-f input,
+#signupPanel.tr-su[data-suk="shop"] .tr-su-sel,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-f input,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-sel{ height:44px !important; font-size:13.5px !important; }
+html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-f input,
+html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-sel,
+html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-f input,
+html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-sel{ height:47px !important; font-size:15px !important; }
+#signupPanel.tr-su[data-suk="shop"] .tr-su-btn.main,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-btn.main{ height:52px !important; }
+html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-btn.main,
+html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-btn.main{ height:56px !important; font-size:17px !important; }
+#signupPanel.tr-su[data-suk="shop"] .tr-su-ben,
+#signupPanel.tr-su[data-suk="fleet"] .tr-su-ben{ padding:9px 11px 10px !important; gap:5px !important; }
+@media (max-height:800px){
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-body,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-body{ gap:5px !important; }
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-fields,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-fields{ gap:4px 8px !important; }
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-ben,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-ben{ padding:6px 10px 7px !important; gap:3px !important; }
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-ben-list,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-ben-list{ gap:2px !important; }
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-f input,
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-sel,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-f input,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-sel{ height:40px !important; }
+  html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-f input,
+  html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-sel,
+  html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-f input,
+  html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-sel{ height:43px !important; }
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-btn.main,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-btn.main{ height:46px !important; }
+  html.rk-big #signupPanel.tr-su[data-suk="shop"] .tr-su-btn.main,
+  html.rk-big #signupPanel.tr-su[data-suk="fleet"] .tr-su-btn.main{ height:50px !important; }
+  #signupPanel.tr-su[data-suk="shop"] .tr-su-pbtn,
+  #signupPanel.tr-su[data-suk="fleet"] .tr-su-pbtn{ height:38px !important; }
+}
+
+/* ── ③ 홈 «긴급출동 바로요청» — 빨간 칸은 큼직한 🚨 경광등 하나만 ─────────────── */
+#pfDeck .tr-pf-card[data-pf="set:dispatch"] .tr-pf-art.is-dispatch{
+  padding:6px 4px; gap:0; display:flex; align-items:center; justify-content:center;
+}
+#pfDeck .tr-pf-card[data-pf="set:dispatch"] .tr-pf-art.is-dispatch .tr-pf-siren{
+  font-size:56px; line-height:1; margin:0;
+  filter:drop-shadow(0 6px 10px rgba(60,0,14,.45));
+}
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:42px; margin:0; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:46px; margin:0; }
+#pfDeck .tr-pf-card[data-pf="set:dispatch"]:not(.is-c) .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:36px; margin:0; animation:none; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"]:not(.is-c) .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:38px; }
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-l2 .tr-pf-art.is-dispatch .tr-pf-siren,
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-r2 .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:26px; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-l2 .tr-pf-art.is-dispatch .tr-pf-siren,
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-r2 .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:28px; }
+@media (max-width:400px){
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:46px !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"]:not(.is-c) .tr-pf-art.is-dispatch .tr-pf-siren,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"]:not(.is-c) .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:30px !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-l2 .tr-pf-art.is-dispatch .tr-pf-siren,
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-r2 .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:22px !important; }
+}
+
+/* ── ④ 홈 «공지사항 TV» — 사이드 카드에서도 레키 썸네일(포스터) 유지 ────────── */
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-art.is-reel{
+  background-image:url('rekki-60s-silent-poster.jpg?v=816c') !important;
+  background-size:cover !important; background-position:50% 55% !important; background-repeat:no-repeat !important;
+}
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-alt{ display:none !important; }
+/* 사이드 카드 포스터 위에 흰 라운드 테두리 느낌(중앙 카드와 이어져 보이게) */
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-art.is-reel::after{
+  background:radial-gradient(70% 50% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);
+}
+
+/* ── ⑤ [카메라] 반투명 촬영 안내 가이드 ──────────────────────────────────────── */
+.tr-su-cambd{
+  position:absolute; inset:0; z-index:80; background:rgba(6,24,40,.55);
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+}
+.tr-su-cambd[hidden], .tr-su-camguide[hidden]{ display:none !important; }
+.tr-su-camguide{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:81;
+  width:calc(100% - 32px); max-width:400px; box-sizing:border-box;
+  display:flex; flex-direction:column; gap:9px; padding:15px 15px 14px; border-radius:22px;
+  background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4);
+  border:1.5px solid rgba(255,255,255,.96);
+  box-shadow:0 24px 54px rgba(4,20,32,.46), 0 0 0 4px rgba(255,255,255,.28);
+  color:#0b2540; animation:suCamIn .18s ease-out both;
+}
+@keyframes suCamIn{ from{ opacity:0; transform:translate(-50%,-46%) scale(.97); } to{ opacity:1; transform:translate(-50%,-50%) scale(1); } }
+.tr-su-camguide-hd{ display:flex; align-items:center; gap:8px; min-width:0; }
+.tr-su-camguide-ico{
+  flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(160deg,var(--su1,#064e3b),var(--su2,#047857)); color:#fff;
+  box-shadow:0 3px 8px var(--suGlow,rgba(5,120,80,.34));
+}
+.tr-su-camguide-ico .rk-ico{ color:#fff; width:16px; height:16px; }
+.tr-su-camguide-hd b{ flex:1 1 auto; min-width:0; font-size:15.5px; font-weight:900; letter-spacing:-.4px; color:var(--suInk,#064e3b); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-su-camguide-x{
+  flex:0 0 auto; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--suLine,#6ee7b7);
+  background:#fff; color:var(--suInk,#064e3b); font-size:13px; font-weight:900; line-height:1; cursor:pointer;
+}
+.tr-su-camguide-frame{
+  position:relative; height:98px; border-radius:14px; overflow:hidden;
+  background:linear-gradient(160deg,rgba(241,245,249,.9),rgba(226,232,240,.7));
+  border:1.5px dashed var(--suLine,#6ee7b7);
+  display:flex; align-items:center; justify-content:center;
+}
+.tr-su-camguide-frame i{ position:absolute; width:18px; height:18px; border:3px solid var(--su2,#047857); border-radius:3px; opacity:.9; }
+.tr-su-camguide-frame i:nth-child(1){ left:10px; top:10px; border-right:0; border-bottom:0; }
+.tr-su-camguide-frame i:nth-child(2){ right:10px; top:10px; border-left:0; border-bottom:0; }
+.tr-su-camguide-frame i:nth-child(3){ left:10px; bottom:10px; border-right:0; border-top:0; }
+.tr-su-camguide-frame i:nth-child(4){ right:10px; bottom:10px; border-left:0; border-top:0; }
+.tr-su-camguide-frame b{
+  font-size:11px; font-weight:900; letter-spacing:-.2px; color:var(--suInk,#064e3b);
+  background:rgba(255,255,255,.82); border:1px solid var(--suLine,#6ee7b7); border-radius:999px; padding:2px 9px;
+}
+.tr-su-camguide-txt{ margin:0; font-size:13.5px; font-weight:800; line-height:1.45; color:#0b2540; letter-spacing:-.2px; word-break:keep-all; }
+.tr-su-camguide-skip{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; font-size:11.5px; font-weight:800; color:#475569; cursor:pointer; }
+.tr-su-camguide-skip input{ width:16px; height:16px; margin:0; accent-color:var(--su2,#047857); }
+.tr-su-camguide-acts{ display:flex; gap:7px; margin-top:1px; }
+.tr-su-camguide-acts .tr-su-btn{ height:46px; font-size:13.5px; border-radius:13px; }
+.tr-su-camguide-acts #suCamGo{ flex:1 1 auto; }
+.tr-su-camguide-acts .tr-su-btn.ghost{ flex:0 0 auto; padding:0 14px; }
+html.rk-big .tr-su-camguide-hd b{ font-size:17.5px; }
+html.rk-big .tr-su-camguide-txt{ font-size:15px; }
+html.rk-big .tr-su-camguide-skip{ font-size:13px; }
+html.rk-big .tr-su-camguide-acts .tr-su-btn{ height:52px; font-size:15px; }
+@media (max-height:700px){
+  .tr-su-camguide{ gap:6px; padding:11px 13px 11px; }
+  .tr-su-camguide-frame{ height:70px; }
+  .tr-su-camguide-acts .tr-su-btn{ height:42px; }
+}
+
+/* ── 다크 모드 — 시트는 밝은 종이 톤 유지 · 탭 색 대비 명시적으로 유지 ───────── */
+@media (prefers-color-scheme: dark){
+  #signupPanel.tr-su .tr-su-card{ background:linear-gradient(180deg,#ffffff 0%,var(--suSoft) 62%,var(--suSoft2) 100%) !important; }
+  #signupPanel.tr-su .tr-pfld-hd{ background:linear-gradient(120deg,#ffffff 0%,var(--suSoft) 52%,var(--suSoft2) 100%) !important; }
+  #signupPanel.tr-su .tr-su-tab{ background:linear-gradient(180deg,#ffffff,#f1f5f9) !important; color:#334155 !important; }
+  #signupPanel.tr-su .tr-su-tab.on{ background:linear-gradient(160deg,var(--su1) 0%,var(--su2) 52%,var(--su3) 100%) !important; color:#fff !important; }
+  #signupPanel.tr-su .tr-su-btn.main{ background:linear-gradient(120deg,var(--su1) 0%,var(--su2) 52%,var(--su3) 100%) !important; color:#fff !important; }
+  #signupPanel.tr-su .tr-su-ben{ background:linear-gradient(150deg,var(--suSoft) 0%,#ffffff 48%,var(--suSoft2) 100%) !important; }
+  #signupPanel.tr-su .tr-su-ben-list b{ color:var(--suInk) !important; }
+  #signupPanel.tr-su .tr-su-ben-badge{ background:linear-gradient(120deg,var(--su1) 0%,var(--su2) 55%,var(--su3) 100%) !important; color:#fff !important; }
+  .tr-su-camguide{ background:rgba(255,255,255,.88); color:#0b2540; }
+  .tr-su-camguide-txt{ color:#0b2540; }
+}
+
+/* ── ③-보정 «긴급출동 바로요청» 중앙 카드: 흰 칸 제목 1줄 고정 + 부제 2줄로 빨간 칸(경광등) 공간 확보 ── */
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb{ padding:5px 5px 6px !important; gap:2px !important; }
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb em{ font-size:10px !important; line-height:16px !important; margin-bottom:1px !important; }
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb b{
+  font-size:17px !important; letter-spacing:-.6px !important; line-height:1.18 !important;
+  white-space:nowrap !important; display:block !important; overflow:visible !important;
+  max-width:100% !important; -webkit-line-clamp:unset !important;
+}
+#pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb span{ font-size:11.5px !important; line-height:1.24 !important; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb{ padding:5px 5px 6px !important; gap:2px !important; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb em{ font-size:10.5px !important; line-height:17px !important; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb b{ font-size:18.5px !important; letter-spacing:-.7px !important; }
+html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb span{ font-size:12.5px !important; line-height:1.24 !important; }
+@media (max-width:400px){
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb b{ font-size:13.5px !important; letter-spacing:-.55px !important; }
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb b{ font-size:16.5px !important; letter-spacing:-.7px !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb span,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb span{ font-size:11px !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:40px !important; }
+}
+/* 짧은 화면(높이 ≤700 — 674·720 가로 포함): 흰 칸을 압축해 빨간 칸(경광등)이 잘리지 않게 */
+@media (max-height:700px){
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb{ padding:3px 4px 4px !important; gap:1px !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb em{ font-size:9px !important; line-height:13px !important; margin-bottom:0 !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb b,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb b{ font-size:15px !important; line-height:1.15 !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb span,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-lb span{ font-size:10.5px !important; line-height:1.16 !important; }
+  #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren,
+  html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-c .tr-pf-art.is-dispatch .tr-pf-siren{ font-size:28px !important; }
+}
