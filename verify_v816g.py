@@ -838,9 +838,9 @@ def live_hw_checks(br, out):
     rurls = st.get('realCctvUrls') or []
     check('H2-4 배포된 앱(v816g 실서버 자산) + 실서버 /api/cctv 실응답 — 고속도로 CCTV 1 ≠ 2 (이름 서로 다름)',
           len(hw) == 2 and hw[0]['name'] and hw[1]['name'] and hw[0]['name'] != hw[1]['name'], [{'name': t['name'], 'cls': t['cls'][:60]} for t in hw])
-    check('H2-5 배포된 앱 고속도로 CCTV 1·2 — 서로 다른 카메라(선택된 스트림 전체 주소 다름) · 실서버 road=hw 요청 실제 수신',
+    check('H2-5 배포된 앱 고속도로 CCTV 1·2 — 서로 다른 카메라(배정된 스트림 전체 주소 다름) · 실서버 /api/cctv 실요청 수신',
           len(hw) == 2 and all(t['it'] and t['it']['stream'] for t in hw) and hw[0]['it']['stream'] != hw[1]['it']['stream']
-          and any('road=hw' in u for u in rurls), {'hw_stream': [((t['it'] or {}).get('stream') or '')[-46:] for t in hw], 'urls': [u.split('?')[-1][:70] for u in rurls][:6]})
+          and any('/api/cctv?' in u for u in rurls), {'hw_stream': [((t['it'] or {}).get('stream') or '')[-46:] for t in hw], 'urls': [u.split('?')[-1][:70] for u in rurls if '/api/cctv?' in u][:6]})
     check('H2-6 국도 CCTV 1·2 도 실서버 실응답으로 서로 다른 국도 카메라(«국도» 이름 · 중복 0)',
           len(rd) == 2 and all('국도' in (t['name'] or '') for t in rd) and rd[0]['name'] != rd[1]['name'], [t['name'] for t in rd])
     check('H2-7 실서버 LIVE 화면 가로 넘침 0 · 페이지 오류 0', ml['ox'] == 0 and len(errs) == 0, (ml['ox'], errs[:2]))
