@@ -37,10 +37,11 @@
     multi:    { folder: '출동·CCTV', name: '멀티 모니터' },
     route:    { folder: '출동·CCTV', name: '경로·지도' },
     karaoke:  { folder: '방송·정보', name: '레키 노래방' },
-    voice:    { folder: '방송·정보', name: '말로 다 한다' }
+    voice:    { folder: '방송·정보', name: '말로 다 한다' },
+    tr:       { folder: '만능·서류', name: '외국인 대화' }   /* v816p — 36차 미리보기 오버레이(#rkTr816p) */
   };
-  var MENU = { reel: 1, simpfee: 1, docset: 1, youtube: 1, cctv: 1, cctvfull: 1, docscan: 1, multi: 1, route: 1, guide: 1, feedback: 1, signup: 1, karaoke: 1, cam: 1, gonow: 1 };
-  var INAPP = { home: 1, reel: 1, simpfee: 1, docset: 1, youtube: 1, cctv: 1, docscan: 1, multi: 1, route: 1 };
+  var MENU = { reel: 1, simpfee: 1, docset: 1, youtube: 1, cctv: 1, cctvfull: 1, docscan: 1, multi: 1, route: 1, guide: 1, feedback: 1, signup: 1, karaoke: 1, cam: 1, gonow: 1, tr: 1 };
+  var INAPP = { home: 1, reel: 1, simpfee: 1, docset: 1, youtube: 1, cctv: 1, docscan: 1, multi: 1, route: 1, tr: 1 };
 
   function q(id) { return document.getElementById(id); }
   function vis(el) {
@@ -52,6 +53,7 @@
     return r.width > 1 && r.height > 1;
   }
   function detect() {
+    if (vis(q('rkTr816p'))) return 'tr';   /* v816p — 36차 «외국인 대화» 오버레이(상단 40px 바 + 메뉴형 본문 95%) */
     if (vis(q('rk816lRoom'))) return 'voice';
     if (vis(q('goNow'))) return 'gonow';
     if (vis(q('ctCam'))) return 'cam';
@@ -207,6 +209,7 @@
       else if (s === 'signup') { var sx = document.querySelector('#signupPanel .tr-pfld-x'); if (sx) sx.click(); }
       else if (s === 'karaoke') { var kb = q('rkyo-back'); if (kb) kb.click(); }
       else if (s === 'voice') { var ve = q('rk816lRoomEnd'); if (ve) ve.click(); }
+      else if (s === 'tr') { try { if (typeof window.__rk816pTrClose === 'function') window.__rk816pTrClose(); } catch (eTrH) {} }
       var hb = q('homeBtn'); if (hb) hb.click();
       chatOpen = false;
     } catch (e0) {}

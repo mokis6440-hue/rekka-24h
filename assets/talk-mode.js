@@ -5629,6 +5629,21 @@
           try { window.__talkQuickTel = 'tel:15994984'; } catch (eQt0) {}
         } catch (eQt1) {}
       }
+      /* v816p (#722) — 저장된 연락처에서 이름을 못 찾았으면 그 말풍선 안에 [연락처 가져오기(.vcf)] 1탭 버튼을 바로 붙인다 */
+      if (phRes.missingName) {
+        try {
+          var wrapV = document.createElement('span'); wrapV.className = 'tr-phone-acts';
+          if (phDom0) wrapV.appendChild(phDom0);
+          var vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'tr-tel-btn tr-vcf-import';
+          vbtn.id = 'rkPhoneVcfBtn'; vbtn.setAttribute('data-phone-vcf', '1');
+          vbtn.setAttribute('aria-label', '연락처 가져오기(.vcf) — 내 폰 연락처 파일 불러오기');
+          vbtn.innerHTML = '<span class="tr-tel-ico" aria-hidden="true">📇</span><span>연락처 가져오기(.vcf)</span>';
+          vbtn.addEventListener('click', function (e) { e.preventDefault(); try { if (typeof window.rkVcfPick === 'function') window.rkVcfPick(); } catch (eV0) {} });
+          wrapV.appendChild(vbtn);
+          phDom0 = wrapV;
+          try { window.__talkPhoneMissing = { name: phRes.missingName, vcfBtn: true, at: Date.now() }; } catch (eVM) {}
+        } catch (eVb) {}
+      }
       finishWithReply(phRes.reply, { intent: 'phone', command: phCmd }, null, phDom0 ? { dom: phDom0 } : null);
       return;
     }
@@ -8338,7 +8353,9 @@
     { key:'guide',   label:'사용설명서',   sub:'이용안내 · FAQ', tag:'안내',      ico:'i-book',    grad:'linear-gradient(160deg,#fbbf24 0%,#b45309 58%,#78350f 100%)', act:'gate:faq' },
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' },
     /* v816e ⑦ — 홈 캐러셀 «피드백·개선 문의» 카드(16/16 · 찾기 쉽게 뚜렷한 아이콘·제목 · 탭 시 기존 피드백 시트 바로 열림) */
-    { key:'feedback', label:'피드백·개선 문의', sub:'불편한 점 · 개선 의견 보내기', tag:'의견 보내기', ico:'i-chat', grad:'linear-gradient(160deg,#fb7185 0%,#f97316 58%,#c2410c 100%)', act:'fn:openFeedback' }
+    { key:'feedback', label:'피드백·개선 문의', sub:'불편한 점 · 개선 의견 보내기', tag:'의견 보내기', ico:'i-chat', grad:'linear-gradient(160deg,#fb7185 0%,#f97316 58%,#c2410c 100%)', act:'fn:openFeedback' },
+    /* v816p — 36차 미리보기: 11/11 «외국인 대화»(양방향 실시간 통역 · 3D 지구본+말풍선 아트워크) — 1폰 마주보기 180° 분할 + QR 2폰 연동 */
+    { key:'tr', label:'외국인 대화', sub:'양방향 실시간 통역', tag:'통역 8개국어', ico:'i-globe', grad:'linear-gradient(160deg,#22d3ee 0%,#2563eb 58%,#1e3a8a 100%)', img:'assets/widgets/11_foreign_chat.webp', act:'fn:rk816pTrOpen' }
   ];
   var PF_ALIAS = { calc: 'fee', tv: 'youtube' };   /* v807f — 합쳐진 옛 카드 즐겨찾기를 새 카드로 이어 준다 */
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
@@ -10386,14 +10403,25 @@
     window.__talkOpenSpeedDial = openSpeedDial; window.__talkCloseSpeedDial = closeSpeedDial; window.__talkSpeedDialRender = renderSpeedDial;
   } catch (eW813c) {}
 
+  /* v816p (#722) — «전화걸려구·전화할래·전화 걸자·전화좀·통화할래» 처럼 이름·번호 없는 전화 의도 발화만 남았으면
+     그것을 사람 이름으로 착각해 연락처를 뒤지지 않는다 (누구한테 걸어 드릴까요? 로 되묻기) */
+  function rkPhoneIntentOnly(t) {
+    var s = String(t || '').replace(/\s+/g, '').replace(/[?!.,~'"“”‘’]/g, '');
+    if (!s) return false;
+    if (/^(?:전화|통화|콜)(?:를|을)?(?:좀|요|잠깐|한번|지금|빨리|바로)?(?:걸려구|걸려고|걸려는|걸자|걸게|걸게요|걸어|걸어줘|걸어주세요|걸어요|걸어봐|걸어라|걸까|걸까요|걸기|걸기요|할래|할래요|할게|할게요|할까|할까요|하려구|하려고|하려는|하려면|거야|거예요|줄래|줄래요|주실래|주실래요|할수있어|가능해|가능|돼|되나요|되나|해줘|해줘요|해|해요|해봐|연결해줘|연결해|연결|줘|주세요|대줘|대|놔|놓아)?$/.test(s)) return true;
+    if (/^(?:연락|번호|폰|다이얼)(?:좀|요)?(?:해줘|해|줘|할래|할게|걸어줘|연결해줘)?$/.test(s)) return true;
+    return false;
+  }
   /* v813 — “OOO 전화 걸어”에서 사람 이름만 뽑아낸다 (번호·장소 단어 제외) */
   function phoneContactQuery(s) {
     var t = String(s || '').replace(/\s+/g, ' ').trim();
     if (!t) return '';
     t = t.replace(/^(레키야|레키)[,，]?\s*/, '');
+    if (rkPhoneIntentOnly(t)) return '';   /* v816p (#722) — 이름 없는 전화 의도 발화는 이름 검색 금지 */
     t = t.replace(/(한테|에게|께)?\s*(전화(를)?\s*(걸어|걸|연결|해줘|해봐|해|줘|주세요|부탁|대줘|대|놔|놓아)?|통화(를)?\s*(해줘|해봐|해|연결|걸어|걸|줘|주세요)?|콜\s*(해줘|해|걸어|줘)?|다이얼|연결해\s*줘?)\s*(줘|주세요|해|해줘|해봐|부탁해?)?\s*$/, '');
     t = t.replace(/[?!.,~'"“”‘’]/g, '').replace(/\s+/g, ' ').trim();
     t = t.replace(/(한테|에게|께)$/, '').replace(/(님|씨)$/, '').trim();
+    if (rkPhoneIntentOnly(t)) return '';   /* v816p (#722) — 남은 말도 전화 의도뿐이면 이름 아님 */
     if (!t || t.length < 2 || t.length > 12) return '';
     if (/\d/.test(t)) return '';
     if (/^(지금|빨리|바로|좀|전화|통화|콜|문자|연락|번호|폰|내|우리|대표|비상)\b/.test(t) && t.length <= 3) return '';
@@ -10404,7 +10432,7 @@
     if (!s) return null;
     var t = s.replace(/\s+/g, '');
     var num = phoneDigitsOf(s);
-    var isCall = /(전화(를)?(걸어|걸|연결|해줘|해봐|해|줘|주세요|부탁)|통화(를)?(해줘|해봐|해|연결|걸어|걸|줘|주세요)?|콜(해줘|해|걸어|줘)|다이얼|tel:)/.test(t);
+    var isCall = /(전화(를)?(걸어|걸|걸려구|걸려고|걸자|걸게|걸까|걸기|연결|해줘|해봐|해|줘|주세요|부탁|할래|할게|할까|하려구|하려고|좀)|통화(를)?(해줘|해봐|해|연결|걸어|걸|줘|주세요|할래|할게|할까|좀)?|콜(해줘|해|걸어|줘|할래)?|다이얼|tel:)/.test(t);   /* v816p (#722) — 전화할래·전화좀·전화걸려구 등 이름 없는 전화 의도 포함 */
     var isSms = /(문자(를)?(보내줘|보내봐|보내|발송|전송|해줘|해|줘|주세요)|sms:)/.test(t);
     if (isCall && !isSms) {
       if (num) return { kind: 'phone', action: 'call', digits: num.digits, raw: num.raw };
@@ -10433,9 +10461,9 @@
       state.pendingPhoneAction = cmd.action;
       state.phonePrefix = '';
       var miss = state._phoneMissingName || ''; state._phoneMissingName = '';
-      var ask = cmd.action === 'sms' ? '어떤 번호로 문자 보내드릴까요?' : '어떤 번호로 전화 걸어드릴까요?';
-      if (miss) ask = '저장된 연락처에서 ‘' + miss + '’ 님을 찾지 못했어요. 다른 이름이나 전화번호를 말씀해 주세요. (전화·비상콜 시트의 .vcf 불러오기로 연락처를 한 번에 넣을 수 있어요)';
-      return { pending: true, action: cmd.action, reply: ask };
+      var ask = cmd.action === 'sms' ? '어떤 번호로 문자 보내드릴까요?' : '누구한테 걸어 드릴까요? 이름이나 전화번호를 말씀해 주세요.';   /* v816p (#722) — 이름·번호 없는 전화 의도는 되묻기 */
+      if (miss) ask = '저장된 연락처에서 ‘' + miss + '’ 님을 찾지 못했어요. 다른 이름이나 전화번호로 말씀해 주시거나, 아래 [연락처 가져오기(.vcf)] 버튼으로 연락처를 한 번에 불러와 주세요.';
+      return { pending: true, action: cmd.action, reply: ask, missingName: miss || '' };
     }
     var digits = String(cmd.digits).replace(/\D/g, '');
     /* v804 — 앞서 들은 앞자리 버퍼(예: 01094)에 이어 붙여 10~11자리 완성을 기다린다 */
@@ -15246,6 +15274,7 @@
     if (state.speaking) stopSpeak(false);
     if (key === 'cam') return openTalkCam();
     if (key === 'fn:openFeedback') { openFeedback(); return true; }   /* v816e ⑦ — 홈 «피드백·개선 문의» 카드 */
+    if (key === 'fn:rk816pTrOpen') { try { if (typeof window.rk816pTrOpen === 'function' && window.rk816pTrOpen()) return true; } catch (eTrP) {} return false; }   /* v816p — 홈 11/11 «외국인 대화» 카드 */
     if (key === 'consent') return openConsentPanel();
     if (key === 'fee' || key === 'calc') return openFeeCalcPanel();
     if (key === 'docs' || key === 'box') return openQuickSheet('docs', name);
