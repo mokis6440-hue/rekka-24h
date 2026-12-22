@@ -62,16 +62,17 @@
       + '<div class="rkscan-row"><button type="button" class="rkd-btn teal" id="rkscan-copy">자동 저장 · 복사</button>'
       + '<button type="button" class="rkd-btn ghost" id="rkscan-again">다시 찍기</button></div>'
       + '<div class="rkscan-fill" id="rkscan-fill">'
-      + '<div class="rkscan-fill-ttl">이 글자를 어느 문서에 넣을까요</div>'
-      /* v814k — 5열: 1열 위/아래 2분할(표준요금표 · 구난동의서) + 세금계산서 · 내 차 등록 · 명함 · 사업자등록증 */
-      + '<div class="rkscan-docgrid" role="group" aria-label="이 글자를 넣을 문서 고르기">'
-      + '<div class="rkscan-col1">'
-      + '<button type="button" class="rkd-btn ghost" data-fill="calc">표준요금표</button>'
-      + '<button type="button" class="rkd-btn ghost" data-fill="consent">구난동의서</button>'
-      + '</div>'
+      + '<div class="rkscan-fill-ttl">글자 인식·복사는 자동! 아래에서 적용할 곳을 눌러 주세요</div>'
+      /* v814k — 문서 버튼 그리드
+         v816j steering #152917 · #152935 · #152940 — ① 안내 문구 «적용할 위치를 선택해 주세요»
+         ② «표준요금표·구난동의서» 2버튼 → 1버튼 «구난동의서·표준요금표»(data-fill="docset" · 기존 docset 3장 서류 세트로 연결)
+         ③ «명함» → «연락처저장»(data-fill="card" 그대로)
+         총 5버튼: 1행 2칸(구난동의서·표준요금표 | 세금계산서) + 2행 3칸(내 차 등록 · 연락처저장 · 사업자등록증) */
+      + '<div class="rkscan-docgrid rkscan-docgrid-5" role="group" aria-label="이 글자를 적용할 위치 선택">'
+      + '<button type="button" class="rkd-btn ghost rkd-btn-wide" data-fill="docset">구난동의서·표준요금표</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="tax">세금계산서</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="car">내 차 등록</button>'
-      + '<button type="button" class="rkd-btn ghost" data-fill="card">명함</button>'
+      + '<button type="button" class="rkd-btn ghost" data-fill="card">연락처저장</button>'
       + '<button type="button" class="rkd-btn ghost" data-fill="biz">사업자등록증</button>'
       + '</div></div>'
       /* v815j — 기타 사항(직접 메모): 입력 즉시 localStorage 자동 저장 · 문서 전달 시 함께 붙어 넘어감 */
@@ -466,6 +467,22 @@
           }
         } catch (eB0) {}
         toast(hasText ? '사업자등록증 내용을 견인 업체 칸으로 옮기지 못했어요 — [내 차 정보]에서 직접 입력해 주세요' : '견인 업체(사업자등록증) 화면을 여는 중 문제가 있었어요');
+        return;
+      }
+      if (kind === 'docset') {
+        /* v816j steering #152940 — «구난동의서·표준요금표» 1버튼: 기존 3장 서류 세트(docset)로 연결
+           · 동의서 페이지 먼저 · rkDocFillText 가 공용 ds 상태(차량번호·차종·비고)에 스캔 글자를 넣는다 */
+        close();
+        var didDs = false;
+        try { if (typeof window.rkDocFillText === 'function') didDs = !!window.rkDocFillText('consent', raw, memo); } catch (eDs0) {}
+        if (!didDs) { try { if (window.__talk && typeof window.__talk.openDocSet === 'function') { window.__talk.openDocSet('consent'); didDs = true; } } catch (eDs1) {} }
+        setTimeout(function () {
+          try { if (typeof window.cnVoiceApplyText === 'function') window.cnVoiceApplyText(all); } catch (eDs2) {}
+          try { if (typeof window.calcVoiceApplyText === 'function') window.calcVoiceApplyText(all); } catch (eDs3) {}
+          try { if (typeof window.rkStdFillExtra === 'function') window.rkStdFillExtra(all); } catch (eDs4) {}
+        }, 700);
+        try { window.__rkDocScanOpened = { kind: 'docset', target: 'docset-consent+fee', hasText: hasText, memo: memo, at: Date.now() }; } catch (eDs5) {}
+        toast(hasText ? '구난동의서·표준요금표에 옮겨 적은 내용을 넣었습니다 — 차량번호·요금을 확인하세요' : '구난동의서·표준요금표를 열었어요 — 사진을 찍으면 글자가 저절로 채워져요');
         return;
       }
       if (kind === 'calc') {

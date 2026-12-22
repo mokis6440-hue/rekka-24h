@@ -8337,9 +8337,9 @@
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
     { key:'set:dispatch', hset:'dispatch', label:'바로출동요청', sub:'위치기반서비스', tag:'원터치', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)', dlines:['바로출동요청','위치기반서비스'] },   /* v816g ③ — 사용자 지정 3요소: 상단 배지 «원터치» · 제목 «바로출동요청» · 부제 «위치기반서비스» */
-    { key:'set:docs',     hset:'docs',     label:'견인·구난', sub:'① 간편 계산기 · ② 전체 요금표', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v815k ③ — 2/20 제목 «서류» → «견인·구난» */
+    { key:'set:docs',     hset:'docs',     label:'견인요금계산기', sub:'① 간편 계산기 · ② 전체 요금표', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v816j steering #152855 — 5/10 제목 «견인·구난» → «견인요금계산기» */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
-    { key:'set:rest',     hset:'rest',     label:'휴식', sub:'공식채널 · 유튜브 · 노래방', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }
+    { key:'set:rest',     hset:'rest',     label:'유튜브공식채널', sub:'공식채널 · 제보영상', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }   /* v816j steering #152886 — 6/10 제목 «휴식» → «유튜브공식채널» · 탭 시 «공식채널 · 제보영상» 단일 전체화면 */
   ];
   var PF_INDEX = {}, PF_ORDER = [];
   PF_ITEMS.forEach(function (it, i) { PF_INDEX[it.key] = it; PF_ORDER.push(it.key); });
@@ -11571,7 +11571,7 @@
     dispatch: { label: '출동', layout: ['hwcctv', 'hwcctv', 'rdcctv', 'rdcctv', 'gonow'] },   /* v816b ⑤ — 1줄 고속도로 CCTV 2 · 2줄 국도 CCTV 2 · 3줄 내 위치 지도(크게) */
     docs:     { label: '서류', layout: null },
     move:     { label: '이동', layout: ['route', 'cctv', 'life'] },
-    rest:     { label: '휴식', layout: ['shorts', 'youtube', 'karaoke'] }   /* v815o ① — 1 공식채널·제보영상 → 2 유튜브 → 3 노래방 */
+    rest:     { label: '유튜브공식채널', layout: ['shorts'] }   /* v816j steering #152886 — «휴식» 3분할(공식채널·제보영상 + 유튜브 + 노래방) → 공식채널·제보영상 단일 전체화면 */
   };
   var MM_SET_ADD = {
     dispatch: ['gonow', 'cctv', 'consent', 'fee', 'route', 'youtube'],
@@ -12654,11 +12654,22 @@
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     if (name === 'docs') {
-      /* v815z — 2/15 «견인·구난» 원터치 세트 → 단순 요금계산기 (값은 3장 서류 세트와 공용 · [표준 요금표 열기]로 전체 표) */
+      /* v815z — 5/10 «견인요금계산기» 원터치 세트 → 단순 요금계산기 (값은 3장 서류 세트와 공용 · [표준 요금표 열기]로 전체 표) */
       openSimpleFee();
       mm.set = 'docs'; mm.addOrder = MM_SET_ADD.docs.slice();
       setTimeout(function () { try { if (state.view === 'simpfee') sfMaxLock('docs'); } catch (eD) {} }, 40);
-      try { window.__talkHomeSet = { set: 'docs', label: '견인·구난', view: 'simpfee', at: Date.now() }; } catch (e2) {}
+      try { window.__talkHomeSet = { set: 'docs', label: '견인요금계산기', view: 'simpfee', at: Date.now() }; } catch (e2) {}
+      return true;
+    }
+    if (name === 'rest') {
+      /* v816j steering #152886 — 6/10 «유튜브공식채널» 카드:
+         기존 3분할(공식채널·제보영상 + 유튜브 + 노래방)에서 아래 2칸(유튜브·노래방)을 빼고
+         «공식채널 · 제보영상» 단일 전체화면(openOffSheet)으로 바로 연다.
+         · 상단 바 [노래방] 칩 · 방송·정보 폴더의 유튜브 진입은 그대로 유지(무수정) */
+      openOffSheet('video');
+      mm.set = 'rest'; mm.addOrder = MM_SET_ADD.rest.slice();
+      noteActivity(); updateAuto();
+      try { window.__talkHomeSet = { set: 'rest', label: '유튜브공식채널', view: 'offsheet', n: 1, layout: ['shorts'], at: Date.now() }; } catch (e4) {}
       return true;
     }
     var l = HOME_SETS[name].layout;
@@ -19361,7 +19372,7 @@
   };
   /* v816e ⑩ — 탭별 제목 개별화 («내 차 정보» 하나로 통일 금지) */
   var SU_TITLES = { customer: '내 차 정보', driver: '차주·기사 정보', shop: '견인 업체 정보', fleet: '물류·법인 정보' };
-  var suEl = null, suState = { kind: 'customer', info: false, photo: '', photoName: '', photoThumb: '', photoSaved: false, guide: false, vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {}, pop: null, popErr: '', geo: null };
+  var suEl = null, suState = { kind: 'customer', info: false, photo: '', photoName: '', photoThumb: '', photoSaved: false, photoErr: '', guide: false, vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {}, pop: null, popErr: '', geo: null };
   function suLoadSaved(kind) {
     try { var j = JSON.parse(localStorage.getItem(SU_KEYS[kind]) || 'null'); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
   }
@@ -19416,6 +19427,68 @@
     suState.photoName = (e && e.name) ? String(e.name) : '';
     suState.photoThumb = suState.photo;
     suState.photoSaved = !!(e && (e.data || e.metaOnly));
+    suState.photoErr = '';
+  }
+  /* ══ v816j ② — 사진을 고르는 «즉시» 이 폰(localStorage rk_su_photo_v1)에 탭별 자동 저장 ══════
+     · [정보 저장하기]를 누르지 않고 닫았다 다시 열거나 새로고침해도 그대로 유지
+     · 용량 초과 등으로 실패하면 메타만 남기지 않고 정직하게 «저장 실패 — 다시 시도해 주세요» 표시 */
+  function suPhotoStamp() {
+    var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
+  }
+  function suPhotoAutoSave() {
+    var kind = suState.kind;
+    if (!suState.photo) { suState.photoSaved = false; suState.photoErr = ''; return false; }
+    var pAt = Date.now();
+    var pData = suState.photoThumb || suState.photo;
+    var entry = { name: suState.photoName || '사진', at: pAt, data: pData, auto: 1, savedAt: suPhotoStamp() };
+    var ok = suPhotoSave(kind, entry);
+    if (!ok) {
+      suState.photoSaved = false; suState.photoErr = '저장 실패 — 다시 시도해 주세요';
+      try { window.__talkSignupPhotoAuto = { ok: false, kind: kind, at: pAt, err: 'storage' }; } catch (e0) {}
+      return false;
+    }
+    suState.photoSaved = true; suState.photoErr = '';
+    try { window.__talkSignupPhotoAuto = { ok: true, kind: kind, at: pAt, bytes: (pData || '').length, auto: true }; } catch (e1) {}
+    return true;
+  }
+  /* 저장된 사진 미리보기 줄 — «1. 사진으로 빠르게» 제목 바로 아래 · «저장됨» 배지 + 썸네일
+     · 썸네일 톡 → 100% 크게 보기 라이트박스(기존 openPhotoViewer .tr-photoview 재사용)
+     · ✕ → 화면 + localStorage 동시 삭제 · 실패 시 «저장 실패 — 다시 시도해 주세요» */
+  function suPhotoPrevHtml() {
+    if (!suState.photo) return '';
+    var name = suState.photoName || '사진';
+    var fail = !!suState.photoErr, saving = !fail && !suState.photoSaved;
+    var cls = fail ? ' is-fail' : (saving ? ' is-saving' : ' is-saved');
+    var h = '<div class="tr-su-prev' + cls + '" id="suPrev" data-kind="' + esc(suState.kind) + '" role="group" aria-label="' + (fail ? '사진 저장 실패' : (saving ? '사진 저장 중' : '저장된 사진 미리보기')) + '">'
+      + '<button type="button" class="tr-su-prev-thumb" id="suPhotoOpen" aria-label="' + (fail ? '사진 미리보기 크게 보기' : '저장된 사진 크게 보기 — 톡 하면 100% 크게') + '">'
+      + '<img src="' + esc(suState.photo) + '" alt="저장된 사진 썸네일">'
+      + '<span class="tr-su-prev-zoom" aria-hidden="true">⤢</span></button>';
+    if (fail) {
+      h += '<span class="tr-su-prevtx"><b id="suPhotoErrTx" role="alert">' + esc(suState.photoErr || '저장 실패 — 다시 시도해 주세요') + '</b><i>' + esc(name) + '</i></span>'
+        + '<button type="button" class="tr-su-prev-retry" id="suPhotoRetry">다시 시도</button>'
+        + '<button type="button" class="tr-su-prev-x" id="suPhotoX" aria-label="사진 삭제">✕</button>';
+    } else if (saving) {
+      h += '<span class="tr-su-prevtx"><b><span class="tr-su-prev-badge" id="suPhotoSaved">저장 중…</span></b><i>' + esc(name) + '</i></span>'
+        + '<button type="button" class="tr-su-prev-x" id="suPhotoX" aria-label="사진 삭제">✕</button>';
+    } else {
+      h += '<span class="tr-su-prevtx"><b><span class="tr-su-prev-badge" id="suPhotoSaved">✓ 저장됨</span></b><i>' + esc(name) + ' · 톡 하면 크게 보기</i></span>'
+        + '<button type="button" class="tr-su-prev-x" id="suPhotoX" aria-label="저장된 사진 삭제">✕</button>';
+    }
+    return h + '</div>';
+  }
+  function suPhotoView() {
+    var src = suState.photo || suState.photoThumb; if (!src) return false;
+    try { openPhotoViewer(src); } catch (e0) {}
+    try { window.__talkSignupPhotoView = { kind: suState.kind, open: !!(photoViewEl && photoViewEl.parentNode), len: String(src).length, at: Date.now() }; } catch (e1) {}
+    return true;
+  }
+  function suPhotoRetry() {
+    if (!suState.photo) return false;
+    suState.photoErr = '';
+    var ok = suPhotoAutoSave();
+    renderSignup();
+    return ok;
   }
   function suCamSkipOn() { try { return localStorage.getItem(SU_CAM_SKIP_KEY) === '1'; } catch (e) { return false; } }
   /* ══ v814i — 4갈래 가입 «사진 → 자동 판독(OCR)» : Tesseract.js 를 필요할 때만 CDN 에서 불러온다
@@ -19916,13 +19989,16 @@
       rd.onload = function () {
         if (suState.kind !== k0) return;
         suState.photo = String(rd.result || ''); suState.photoName = String(f.name || '사진');
-        suState.photoThumb = ''; suState.photoSaved = false;
-        renderSignup();   /* 작은 썸네일 미리보기 + «사진 첨부됨» 배지 + 진행 상자 */
+        suState.photoThumb = ''; suState.photoSaved = false; suState.photoErr = '';
+        renderSignup();   /* 사진 고르는 즉시 «1. 사진으로 빠르게» 아래 썬네일 + 저장 중… + 진행 상자 */
         try { window.__talkSignupPhoto = { size: f.size, name: f.name, at: Date.now(), busy: true, shown: true, attached: true, kind: k0, thumbReady: false }; } catch (eP1) {}
         suPhotoThumb(suState.photo, function (th, tw, thh) {
           if (suState.kind !== k0) return;
           suState.photoThumb = th || suState.photo;
-          try { window.__talkSignupPhoto = { size: f.size, name: f.name, at: Date.now(), busy: true, shown: true, attached: true, kind: k0, thumbReady: true, thumbLen: (suState.photoThumb || '').length, w: tw || 0, h: thh || 0 }; } catch (eP2) {}
+          /* v816j ② — [정보 저장하기] 없이 «즉시» 이 폰(localStorage rk_su_photo_v1)에 탭별 자동 저장 */
+          suPhotoAutoSave();
+          try { window.__talkSignupPhoto = { size: f.size, name: f.name, at: Date.now(), busy: true, shown: true, attached: true, kind: k0, thumbReady: true, thumbLen: (suState.photoThumb || '').length, w: tw || 0, h: thh || 0, saved: !!suState.photoSaved, auto: true, err: suState.photoErr || '' }; } catch (eP2) {}
+          if (suEl && !suEl.hidden) renderSignup();   /* «✓ 저장됨» 배지(또는 «저장 실패 — 다시 시도해 주세요») 로 갱신 */
         });
         suOcrStart(f, k0);
       };
@@ -20115,7 +20191,9 @@
       if (t.closest('#suEdit')) { suState.saved = null; renderSignup(); return; }
       if (t.closest('#suGoNow')) { closeSignup(true); try { openGoNow({}); } catch (eG0) {} return; }
       if (t.closest('#suConsent')) { closeSignup(true); try { openDocSet('consent'); } catch (eG1) {} return; }
-      if (t.closest('#suPhotoX')) { suState.photo = ''; suState.photoName = ''; suState.photoThumb = ''; suState.photoSaved = false; try { suPhotoSave(suState.kind, null); } catch (ePX) {} suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); renderSignup(); return; }
+      if (t.closest('#suPhotoOpen')) { suPhotoView(); return; }
+      if (t.closest('#suPhotoRetry')) { suPhotoRetry(); return; }
+      if (t.closest('#suPhotoX')) { var _dk = suState.kind; suState.photo = ''; suState.photoName = ''; suState.photoThumb = ''; suState.photoSaved = false; suState.photoErr = ''; try { suPhotoSave(_dk, null); } catch (ePX) {} try { closePhotoViewer(); } catch (ePV2) {} suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); try { window.__talkSignupPhotoDel = { kind: _dk, at: Date.now(), left: Object.keys(suPhotoMap()) }; } catch (ePD0) {} renderSignup(); return; }
     });
     suEl.addEventListener('change', function (e) {
       var t = e.target; if (!t) return;
@@ -20307,13 +20385,13 @@
     }
     h += '<div class="tr-su-photo">'
       + '<div class="tr-su-photo-txt"><b>1. 사진으로 빠르게</b><span>' + esc(def.photo) + ' — ' + esc(def.hint) + '</span></div>'
+      + suPhotoPrevHtml()   /* v816j ② — «1. 사진으로 빠르게» 바로 아래 «✓ 저장됨» 배지 + 썬네일(고르는 즉시 자동 저장 · 톡=크게 보기 · ✕=삭제) */
       + '<div class="tr-su-photo-btns">'
       + '<button type="button" class="tr-su-pbtn cam" id="suCamBtn" aria-label="카메라로 촬영"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-camera"/></svg>카메라</button>'
       + '<button type="button" class="tr-su-pbtn gal" id="suGalBtn" aria-label="갤러리에서 사진 고르기"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-image"/></svg>갤러리</button>'
       + '</div>'
       + '<input type="file" id="suCamFile" accept="image/*" capture="environment" hidden aria-label="카메라 촬영 사진">'
       + '<input type="file" id="suGalFile" accept="image/*" hidden aria-label="갤러리 사진">'
-      + (suState.photo ? '<div class="tr-su-prev"><img src="' + esc(suState.photo) + '" alt="첨부한 사진 미리보기"><button type="button" id="suPhotoX" aria-label="첨부 사진 빼기">✕</button><span class="tr-su-prevtx"><b>사진 첨부됨</b><i>' + esc(suState.photoName || '사진') + '</i></span></div>' : '')
       + suOcrBoxHtml()
       + '</div>';
     /* v816e ⑨ — [내 위치] GPS 1탭: 읍·면·동/도로명 상세 주소 자동 채움 + 위도·경도 좌표 저장 */
@@ -21036,7 +21114,7 @@
       js: ['assets/yt-official-v622.js?v=816d', 'assets/rk-karaoke-v730.js?v=816d', 'assets/rk-kara-v796.js?v=816d'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816i'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816j'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
