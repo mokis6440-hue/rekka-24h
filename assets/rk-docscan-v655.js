@@ -59,7 +59,7 @@
       + '<textarea id="rkscan-tx" class="rkscan-tx" rows="8" placeholder="옮겨적은 글자가 필요한 문서에 자동저장됩니다"></textarea>'
       /* v793 — 사업자등록증·표를 «칸»으로 나눠 보여 주고 그대로 채운다(요약 1줄만 넣지 않는다) */
       + '<div id="rkscan-fields" class="rkscan-fields" hidden></div>'
-      + '<div class="rkscan-row"><button type="button" class="rkd-btn teal" id="rkscan-copy">전체 복사</button>'
+      + '<div class="rkscan-row"><button type="button" class="rkd-btn teal" id="rkscan-copy">자동 저장 · 복사</button>'
       + '<button type="button" class="rkd-btn ghost" id="rkscan-again">다시 찍기</button></div>'
       + '<div class="rkscan-fill" id="rkscan-fill">'
       + '<div class="rkscan-fill-ttl">이 글자를 어느 문서에 넣을까요</div>'
@@ -127,7 +127,7 @@
     b.classList.toggle('is-saved', !!on);
     b.setAttribute('data-saved', on ? '1' : '0');
     if (on) b.innerHTML = '<i class="rkscan-savedot" aria-hidden="true"></i>자동 저장됨 · 복사';
-    else b.textContent = '복사';
+    else b.textContent = '자동 저장 · 복사';   /* v816i ④ — 빈 화면에도 [자동 저장 · 복사] 고정 */
   }
   function autoCopyAndSave(v) {
     saveDraft(v);

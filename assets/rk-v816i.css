@@ -1,0 +1,107 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816i — 29차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시·worker.js 배포 금지)
+     ① 요금계산기 — «② 전체 표준 요금표 ›» 버튼에 산뜻한 청록 구분 색상(흰 글씨 대비 ≥ 4.5:1)
+     ② 바로출동 → ② 렉카연대 접수 — 출동 증상 3×3 (잠금해제 · 비상급유 · 기타 추가)
+     ③ 홈 캐러셀 위젯 숨김(이동 · 멀티 모니터 · 노래방 · 네이버 · 생활편의 + 공식채널/옛 유튜브·레키 TV) → 16장 → 10장
+        (숨김 목록은 talk-mode.js PF_HIDDEN_KEYS · 상단 메뉴·음성 명령은 그대로 동작)
+        · 홈 카드 미니멀 통일: 상단 배지 알약·하단 부제 줄 제거 → 큼직한 비주얼 + 굵은 제목 1줄만
+     ④ 자동인식 카메라 — 빈 화면 [자동 저장 · 복사] / 저장 완료 [자동 저장됨 · 복사] 라벨 고정
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 요금계산기 : «② 전체 표준 요금표 ›» 버튼 — 청록 강조 ───────────────────
+   · ① 간편 계산기(지금 화면)는 파랑 그라데이션 그대로 · ②는 짙은 청록에 흰 글씨로 나란히 확 띄게
+   · 그라데이션 모든 색 정지점(#0f766e → #0c6a63 → #115e59) 흰 글씨 대비 ≥ 5.5:1 (≥ 4.5:1 요구 충족) */
+.sf-guide .sf-gopt.sf-gopt-2,
+.sf-guide .sf-gopt#sfGoptFull{
+  background:linear-gradient(160deg,#0f766e 0%,#0c6a63 58%,#115e59 100%) !important;
+  border-color:#0b5f59 !important;
+  color:#fff !important;
+  box-shadow:0 3px 10px rgba(15,118,110,.32), inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+.sf-guide .sf-gopt.sf-gopt-2 b,
+.sf-guide .sf-gopt#sfGoptFull b{ color:#fff !important; }
+.sf-guide .sf-gopt.sf-gopt-2 small,
+.sf-guide .sf-gopt#sfGoptFull small{ color:rgba(255,255,255,.94) !important; }
+.sf-guide .sf-gopt.sf-gopt-2:not(.on):active,
+.sf-guide .sf-gopt#sfGoptFull:not(.on):active{ transform:scale(.97); filter:brightness(.95); }
+@media (prefers-color-scheme: dark){
+  .sf-guide .sf-gopt.sf-gopt-2,
+  .sf-guide .sf-gopt#sfGoptFull{
+    background:linear-gradient(160deg,#0f766e 0%,#0c6a63 58%,#115e59 100%) !important;
+    border-color:#14b8a6 !important;
+    color:#fff !important;
+  }
+  .sf-guide .sf-gopt.sf-gopt-2 small,
+  .sf-guide .sf-gopt#sfGoptFull small{ color:rgba(255,255,255,.94) !important; }
+}
+
+/* ── ② 바로출동 → ② 렉카연대 접수 — 출동 증상 3×3 그리드 ───────────────────────
+   1행 견인·사고·구난 / 2행 빵구·방전·정비 / 3행 잠금해제·비상급유·기타
+   (버튼 9개는 assets/rk-dispatch-v815t.js SYMS 순서대로 3열 그리드에 자동 배치) */
+.gn-root.dv-on #dvSymChips{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 6px !important; }
+.gn-root.dv-on #dvSymChips .dv-chip{ width:100%; min-width:0; height:38px; padding:0 4px; letter-spacing:-.4px; }
+html.rk-big .gn-root.dv-on #dvSymChips .dv-chip{ height:40px; }
+/* 선택 표시(.on 파란 강조)는 기존 규칙 그대로 — 3행에서도 같은 파랑 그라데이션 */
+.gn-root.dv-on #dvSymChips .dv-chip[data-sym="잠금해제"],
+.gn-root.dv-on #dvSymChips .dv-chip[data-sym="비상급유"],
+.gn-root.dv-on #dvSymChips .dv-chip[data-sym="기타"]{ font-size:12.5px; letter-spacing:-.5px; }
+html.rk-big .gn-root.dv-on #dvSymChips .dv-chip[data-sym="잠금해제"],
+html.rk-big .gn-root.dv-on #dvSymChips .dv-chip[data-sym="비상급유"],
+html.rk-big .gn-root.dv-on #dvSymChips .dv-chip[data-sym="기타"]{ font-size:13px; letter-spacing:-.6px; }
+
+/* ── ③ 홈 캐러셀 숨김 카드 ────────────────────────────────────────────────────
+   talk-mode.js PF_HIDDEN_KEYS 에 set:move(이동) · multi(멀티 모니터) · karaoke(노래방) ·
+   naver(네이버) · life(생활편의) + youtube(공식채널, 옛 유튜브·레키 TV) 추가
+   → 화면에 보이는 카드 16장 → 10장 · 카운터 N / 10
+   숨김 카드는 display:none (부채꼴 배치·스와이프·점 인디케이터는 PF_VISIBLE_ORDER 로 건너뜀) */
+.tr-pf-card.is-hidden{ display:none !important; }
+
+/* ── ③-b 홈 카드 미니멀 통일 — 배지 알약(tag)·부제 줄(sub·foot) 없이 비주얼 + 굵은 제목 1줄만 ── */
+#pfDeck .tr-pf-card .tr-pf-lb{ padding:5px 4px 6px !important; justify-content:center !important; gap:0 !important; }
+#pfDeck .tr-pf-card .tr-pf-lb em,
+#pfDeck .tr-pf-card .tr-pf-lb > span,
+#pfDeck .tr-pf-card .tr-pf-lb .tr-pf-foot2{ display:none !important; }
+#pfDeck .tr-pf-card .tr-pf-lb b{
+  font-size:14px !important; font-weight:900 !important; letter-spacing:-.5px !important; line-height:1.16 !important;
+  color:#0b2540 !important; white-space:nowrap !important; max-width:100% !important; overflow:hidden !important; text-overflow:ellipsis !important;
+}
+/* 큰글씨 모드 — 제목을 더 굵고 선명하게 (카드 안에 꽉 차게 · 잘림은 JS 자동맞춤 rk816iFitTitles 가 0으로) */
+html.rk-big #pfDeck .tr-pf-card .tr-pf-lb b{
+  font-size:18px !important; letter-spacing:-.6px !important; line-height:1.14 !important;
+}
+html.rk-big #pfDeck .tr-pf-card:not(.is-c) .tr-pf-lb b{ font-size:13.5px !important; }
+#pfDeck .tr-pf-card:not(.is-c) .tr-pf-lb b{ font-size:11.5px !important; letter-spacing:-.45px !important; }
+/* 긴 제목 «전국고속도로 국도 CCTV» 만 예외: 읽기 좋은 크기로 2줄 균형 (말줄임 0) */
+#pfDeck .tr-pf-card[data-pf="cctv"] .tr-pf-lb b,
+html.rk-big #pfDeck .tr-pf-card[data-pf="cctv"] .tr-pf-lb b{
+  font-size:11px !important; letter-spacing:-.5px !important; line-height:1.14 !important;
+  white-space:normal !important; word-break:keep-all !important; text-align:center !important; overflow:visible !important; text-overflow:clip !important;
+  display:-webkit-box !important; -webkit-box-orient:vertical !important; -webkit-line-clamp:2 !important;
+}
+html.rk-big #pfDeck .tr-pf-card[data-pf="cctv"]:not(.is-c) .tr-pf-lb b{ font-size:10.5px !important; }
+/* 옆 카드의 좁은 제목 영역(70%)에서도 제목이 차지 않게 */
+#pfDeck .tr-pf-card.is-l .tr-pf-lb,
+#pfDeck .tr-pf-card.is-r .tr-pf-lb{ padding-left:7px !important; padding-right:7px !important; }
+#pfDeck .tr-pf-card.is-l .tr-pf-lb b,
+#pfDeck .tr-pf-card.is-r .tr-pf-lb b,
+html.rk-big #pfDeck .tr-pf-card.is-l .tr-pf-lb b,
+html.rk-big #pfDeck .tr-pf-card.is-r .tr-pf-lb b{ max-width:100% !important; }
+
+/* ── ④ 자동인식 카메라 — 복사 버튼 라벨 한 줄 고정 ──────────────────────────── */
+.tr-docscan-host #rkd-scan .rkscan-row #rkscan-copy,
+#rkd-scan .rkscan-row #rkscan-copy{ white-space:nowrap; }
+
+/* ── ⑤ 사고제보(steering #152507·#152517) — GPS 한글 주소 줄 · 빈 칸 안내 · AI 버튼 반응 ── */
+/* 빈 칸으로 포커스될 때 눈에 띄게 빨간 테두리 깜빡임 */
+#rkr-sheet input.rkr-need,
+#rkr-sheet textarea.rkr-need{
+  border-color:#f43f5e !important;
+  box-shadow:0 0 0 3px rgba(244,63,94,.24) !important;
+  animation:rkr816iNeed 1.3s ease-in-out 1;
+}
+@keyframes rkr816iNeed{ 0%,100%{ box-shadow:0 0 0 3px rgba(244,63,94,.24); } 50%{ box-shadow:0 0 0 6px rgba(244,63,94,.12); } }
+#rkr-sheet .rkr-ai-btn{ transition:transform .08s ease, background .12s ease; }
+#rkr-sheet .rkr-ai-btn:active{ transform:scale(.97); background:#dbeafe !important; }
+#rkr-sheet .rkr-ai[data-ai="pending"]{ border-style:dashed; }
+#rkr-sheet .rkr-ai[data-ai]{ animation:rkr816iAiIn .22s ease-out both; }
+@keyframes rkr816iAiIn{ from{ opacity:.4; transform:translateY(4px); } to{ opacity:1; transform:none; } }

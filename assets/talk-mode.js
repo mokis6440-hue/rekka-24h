@@ -8309,7 +8309,8 @@
     /* v815m ④ — 3/20 «공지사항 TV» 확정 문구: 상단 배지 삭제 · 제목 «공지사항 TV» · 부제 1줄 «긴급특보 · 업데이트안내» · 하단 안내 문구 삭제 (TV 화면 안 긴급공지 기능은 그대로 유지) */
     { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
-    { key:'cctv',    label:'전국고속도로 국도 CCTV', sub:'내주변 위치기반 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
+    /* v816i ③ — #152593: 홈 카드 제목 «전국고속도로 국도 CCTV» → «고속도로·국도 CCTV» (배지 «전국 관제» · 부제 «내주변 위치기반 영상» 삭제) */
+    { key:'cctv',    label:'고속도로·국도 CCTV', sub:'내주변 위치기반 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
     { key:'route',   label:'경로·지도',    sub:'IC 경로 · 내 위치', tag:'경로 안내', ico:'i-route',   grad:'linear-gradient(160deg,#fde68a 0%,#fbbf24 58%,#f59e0b 100%)', act:'view:route' },
     /* v815i ① — 9/20·10/20 통합: «견인 구난 · 표준요금계산서» 한 장(동의서·요금표·계산서 3장 세트) · 10/20 구난동의서 카드는 숨김(PF_HIDDEN_KEYS · 코드·기능 유지) */
     { key:'fee',     label:'견인 구난 · 표준요금계산서', sub:'동의서 · 요금표 · 계산기 3장 세트', tag:'요금·서류 3장', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#3b82f6 55%,#1d4ed8 100%)', act:'view:fee' },
@@ -8317,12 +8318,14 @@
     /* v815j ⑤ — «문서 스캔» 카드 → «자동인식 카메라»(제목·부제·하단 안내줄 변경 · act docscan 유지) */
     { key:'scan',    label:'자동인식 카메라', sub:'문서 · 번호판 인식', foot:'고객·요금표·사업자·세금계산서', tag:'스캔·인식', ico:'i-doc-up',  grad:'linear-gradient(160deg,#818cf8 0%,#4f46e5 58%,#3730a3 100%)', act:'docscan' },
     { key:'multi',   label:'멀티 모니터',  sub:'2·3·4·5·6분할', tag:'분할 화면', ico:'i-dispatch', grad:'linear-gradient(160deg,#22d3ee 0%,#0369a1 58%,#0c4a6e 100%)', act:'view:multi' },
-    { key:'youtube', label:'유튜브·레키 TV', sub:'유튜브 · TV · 숏폼', tag:'방송·숏폼', ico:'i-play', grad:'linear-gradient(160deg,#fb8fb4 0%,#e0447c 58%,#be185d 100%)', act:'view:youtube' },
+    /* v816i ③ — 홈 카드 제목 «유튜브·레키 TV» → «공식채널»(사용자 손글씨 지시) · 같은 v816i 에서 카드 자체는 숨김(PF_HIDDEN_KEYS) — 상단 «방송·정보» 폴더·음성·바로가기는 유지 */
+    { key:'youtube', label:'공식채널', sub:'유튜브 · TV · 숏폼', tag:'방송·숏폼', ico:'i-play', grad:'linear-gradient(160deg,#fb8fb4 0%,#e0447c 58%,#be185d 100%)', act:'view:youtube' },
     { key:'karaoke', label:'노래방',       sub:'반주 · 가사 무대', tag:'레키 노래방', ico:'i-music',   grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)', act:'fn:rkKaraokeOpen' },
     { key:'naver',   label:'네이버',       sub:'검색 · 지도 · 날씨', tag:'검색·지도', ico:'i-globe',   grad:'linear-gradient(160deg,#4ade80 0%,#16a34a 58%,#15803d 100%)', act:'view:naver' },
     { key:'weather', label:'날씨',         sub:'기상 · 미세먼지', tag:'생활 기상',  ico:'i-cloud',   grad:'linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 58%,#0369a1 100%)', act:'gate:life' },
     /* v815x ① — 13/15 «내 차·편의» → «가입·등록하기» · 부제 «내 차·기사·업체·법인 등록» · 에메랄드→앰버 포인트(act: gate:carinfo 유지) */
-    { key:'car',     label:'가입·등록하기', sub:'내 차·기사·업체·법인', tag:'4갈래 가입', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
+    /* v816i ③ — 홈 카드 제목 «가입·등록하기» → «가입하기»(#152556 간단명료) */
+    { key:'car',     label:'가입하기', sub:'내 차·기사·업체·법인', tag:'4갈래 가입', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
     { key:'life',    label:'생활편의',     sub:'생활편의 통합', tag:'편리함을 내 손에', ico:'i-home',    grad:'linear-gradient(160deg,#4ade80 0%,#059669 58%,#065f46 100%)', act:'fn:rkLifeOpen' },
     { key:'guide',   label:'사용설명서',   sub:'이용안내 · FAQ', tag:'안내',      ico:'i-book',    grad:'linear-gradient(160deg,#fbbf24 0%,#b45309 58%,#78350f 100%)', act:'gate:faq' },
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' },
@@ -8355,7 +8358,12 @@
      v815k ③ — 9/20 «견인 구난 · 표준요금계산서»(fee) 카드도 숨김(좌우 스와이프·화살표·점 인디케이터 건너뜀 · 내부 3장 세트 데이터·기능은 그대로 유지) */
   /* v815w ⑰차 — 중복 카드 추가 숨김: «날씨»(16/20 → 15/20 «네이버» 안에 이미 포함) · «레키와 대화»(20/20 → 하단 [톡으로 말하기]·[말로 다 한다] 버튼과 중복)
      → 화면에 보이는 카드 15장 (2026-12-22 · «견인 구난 · 표준요금계산서» fee는 v815k에 이미 숨김 · 카드 데이터·코드·음성·폴더·즐겨찾기·원터치 세트는 100% 유지) */
-  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1, weather: 1, talk: 1 };
+  /* v816i ③ — 29차 미리보기: 홈 캐러셀 위젯 숨김(사용자 확정 #152393 «5개» + #152580 «유튜브·레키 TV 도»)
+     · #152393: 이동(set:move) · 멀티 모니터(multi) · 노래방(karaoke) · 네이버(naver) · 생활편의(life)
+     · #152580: 공식채널(youtube, 옛 «유튜브·레키 TV») 추가 숨김 → 화면에 보이는 카드 16장 → 10장 (2026-12-22)
+     · 상단 가로 메뉴 줄(노래방·네이버·생활편의 칩 · «방송·정보» 유리 폴더)·음성 명령·즐겨찾기·원터치 세트는 100% 그대로 동작
+     (카드 데이터·기능은 PF_ITEMS·HOME_SET_CARDS 에 그대로 두고 화면 노출만 숨김) */
+  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1, weather: 1, talk: 1, 'set:move': 1, multi: 1, karaoke: 1, naver: 1, life: 1, youtube: 1 };
   /* v815w — 카운터·점·좌우 이웃 카드 계산은 «화면에 보이는 카드»만 순서대로(PF_VISIBLE_ORDER). 숨김 칸이 사이에 끼어도 번호가 끊기지 않는다 */
   var PF_VISIBLE_ORDER = PF_DECK_ORDER.filter(function (k) { return !PF_HIDDEN_KEYS[k]; });
   function pfVisIdxOf(deckIdx) { var k = PF_DECK_ORDER[deckIdx]; var i = k ? PF_VISIBLE_ORDER.indexOf(k) : -1; return i < 0 ? 0 : i; }
@@ -8456,9 +8464,8 @@
     return '<div class="tr-pf-card' + (it.hset ? ' is-set' : '') + (PF_HIDDEN_KEYS[it.key] ? ' is-hidden' : '') + '" role="button" tabindex="-1" data-pf="' + it.key + '"' + (it.hset ? (' data-hset="' + it.hset + '"') : '')
       + ' aria-label="' + esc(it.label) + ' — 톡 하면 ' + esc(it.sub) + '">'
       + art
-      + '<span class="tr-pf-lb">' + (it.tag ? ('<em>' + esc(it.tag) + '</em>') : '') + '<b>' + esc(it.label) + '</b><span>' + esc(it.sub) + '</span>'
-      + (it.foot ? ('<span class="tr-pf-foot2">' + esc(it.foot) + '</span>') : '')
-      + '</span>'
+      /* v816i ③ — 홈 카드 미니멀 통일: 상단 배지 알약(tag) · 하단 부제 줄(sub·foot) 제거 → 큼직한 비주얼 + 굵은 제목 1줄만 */
+      + '<span class="tr-pf-lb"><b>' + esc(it.label) + '</b></span>'
       + (it.hset ? '' : ('<button type="button" class="tr-pf-fav" data-pf="' + it.key + '" aria-pressed="false" aria-label="' + esc(it.label) + ' 즐겨찾기">☆</button>'))
       + '</div>';
   }
@@ -8467,7 +8474,7 @@
     var n = PF_DECK_ORDER.length, vn = PF_VISIBLE_ORDER.length; if (!n || !vn) return;
     var idx = Math.max(0, Math.min(n - 1, state.pfIdx | 0));
     var it = PF_DECK_INDEX[PF_DECK_ORDER[idx]] || PF_DECK_ITEMS[0];
-    var vi = pfVisIdxOf(idx);   /* v815w — 카운터는 화면에 보이는 카드 기준(1 / 15 ~ 15 / 15) */
+    var vi = pfVisIdxOf(idx);   /* v815w — 카운터는 화면에 보이는 카드 기준(v816i: 1 / 10 ~ 10 / 10) */
     var ico = document.getElementById('hmIco'), tt = document.getElementById('hmTitle'), ss = document.getElementById('hmSub'), cc = document.getElementById('hmCount');
     if (ico) { ico.style.background = it.grad; var u = ico.querySelector('use'); if (u) u.setAttribute('href', '#' + it.ico); }
     if (tt) tt.textContent = it.label;
@@ -21029,7 +21036,7 @@
       js: ['assets/yt-official-v622.js?v=816d', 'assets/rk-karaoke-v730.js?v=816d', 'assets/rk-kara-v796.js?v=816d'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816d'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816i'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },

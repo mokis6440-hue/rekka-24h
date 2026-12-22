@@ -252,7 +252,7 @@ html.rk-big .gn-root.dv-on .dv-toast{ top:calc(env(safe-area-inset-top,0px) + 16
 html.rk-big .gn-root.dv-on .dv-chiprow .dv-fold-toggle{ height:36px; }
 html.rk-big .gn-root.dv-on .dv-chiprow .dv-fold-toggle b{ font-size:12.5px; }
 
-/* ③ ② 렉카연대 접수 — 증상 버튼 3×2 정렬 (견인·사고·구난 / 빵구·방전·정비) */
+/* ③ ② 렉카연대 접수 — 증상 버튼 3×3 정렬 (v816i: 견인·사고·구난 / 빵구·방전·정비 / 잠금해제·비상급유·기타 · 9칸) */
 .gn-root.dv-on #dvSymChips{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .gn-root.dv-on #dvSymChips .dv-chip{ width:100%; min-width:0; height:38px; padding:0 4px; font-size:13px; border-radius:12px; }
 

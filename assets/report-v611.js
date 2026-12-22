@@ -135,7 +135,7 @@
       + '<span class="rkr-lb">사고 위치</span>'
       + '<div class="rkr-loc"><input id="rkr-place" type="text" placeholder="예) 경부고속도로 서울방향 17km · 안산 나들목" autocomplete="off" aria-label="사고 위치">'
       + '<button type="button" class="rkr-locbtn" id="rkr-loc">' + SVG.pin + '현재 위치</button></div>'
-      + '<span class="rkr-hint" id="rkr-lochint">GPS 를 누르면 위도·경도가 함께 실려 전국 관제와 정확히 맞습니다.</span>'
+      + '<span class="rkr-hint" id="rkr-lochint">GPS 를 누르면 현재 위치 한글 주소가 함께 실려 전국 관제와 정확히 맞습니다.</span>'
       + '</div>'
       /* 탭 1 — 영상 */
       + '<div class="rkr-pane" id="rkr-pane-video">'
@@ -166,7 +166,7 @@
       + '<div class="rkr-ai" id="rkr-ai" hidden></div>'
       + '<div class="rkr-act"><button type="button" class="rkr-ai-btn" id="rkr-aibt">AI 분석 · 안내방송 요약</button>'
       + '<button type="button" class="rkr-send" id="rkr-send">제보 올리기 — TV 1순위 송출</button></div>'
-      + '<p class="rkr-hint" id="rkr-msg"></p>'
+      + '<p class="rkr-hint" id="rkr-msg" role="status" aria-live="polite"></p>'
       + '</div>'
       /* 접수 완료 + 현장 댓글 */
       + '<div class="rkr-done" id="rkr-done" hidden></div>'
@@ -312,7 +312,38 @@
     } catch (e) {}
   }
 
-  /* ── GPS ───────────────────────────────────────────────────────────── */
+  /* ── GPS ─────────────────────────────────────────────────────────────
+     v816i ① — GPS 확인 줄은 숫자 위도·경도 대신 역지오코딩(Nominatim) 한글 주소만 표시
+     (예: «GPS 확인 · 경기 안산시 상록구 부곡동») · 사고 위치 입력칸이 비어 있으면 주소를 자동으로 채움.
+     위도·경도 숫자는 S.lat·S.lng 로만 서버에 실리고 화면에는 절대 적지 않는다. */
+  function reverseGeo(lat, lng, cb) {
+    var done = false;
+    function fin(area, road) { if (done) return; done = true; cb(area || '', road || ''); }
+    try {
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e0) {} fin('', ''); }, 7000);
+      var u = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ko&zoom=18&addressdetails=1&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+      fetch(u, { headers: { 'Accept': 'application/json' }, signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(to);
+          var a = (j && j.address) || {};
+          var prov = a.province || a.state || a.region || '';
+          var city = a.city || a.county || a.town || '';
+          var gu = a.borough || a.city_district || a.district || '';
+          var dong = a.suburb || a.quarter || a.village || a.neighbourhood || '';
+          var parts = [];
+          [prov, city, (gu && gu !== city ? gu : ''), (dong && dong !== city && dong !== gu ? dong : '')].forEach(function (x) {
+            x = String(x || '').trim(); if (x && parts.indexOf(x) < 0) parts.push(x);
+          });
+          var area = parts.join(' ').trim();
+          if (!area && j && j.display_name) area = String(j.display_name).split(',').slice(0, 3).join(' ').trim();
+          var rn = a.road || a.pedestrian || a.footway || '';
+          var road = (area + (rn ? (' ' + rn + (a.house_number ? (' ' + a.house_number) : '')) : '')).replace(/\s+/g, ' ').trim();
+          fin(area, road);
+        })['catch'](function () { clearTimeout(to); fin('', ''); });
+    } catch (e) { fin('', ''); }
+  }
   function locate() {
     var hint = $('rkr-lochint');
     if (hint) hint.textContent = '현재 위치를 확인하는 중…';
@@ -321,9 +352,22 @@
       navigator.geolocation.getCurrentPosition(function (p) {
         S.lat = Number(p.coords.latitude.toFixed(6));
         S.lng = Number(p.coords.longitude.toFixed(6));
-        if (hint) hint.textContent = 'GPS 확인 · 위도 ' + S.lat + ' · 경도 ' + S.lng;
+        if (hint) hint.textContent = 'GPS 확인 · 위치 주소를 찾는 중…';
         var inp = $('rkr-place');
         if (inp && !String(inp.value || '').trim()) inp.placeholder = '주소를 함께 적으면 관제가 더 빨리 찾습니다';
+        reverseGeo(S.lat, S.lng, function (area, road) {
+          var addr = area || '';
+          var filled = false;
+          if (addr) {
+            if (hint) hint.textContent = 'GPS 확인 · ' + addr;
+            if (inp && !String(inp.value || '').trim()) { inp.value = addr; filled = true; }
+          } else {
+            if (hint) hint.textContent = 'GPS 확인 · 주소를 찾지 못했어요 — 위치를 글로 적어 주세요.';
+          }
+          try {
+            window.__rkrGeo = { lat: S.lat, lng: S.lng, area: addr, road: road, filled: filled, hint: hint ? hint.textContent : '', at: Date.now() };
+          } catch (eG) {}
+        });
       }, function () {
         if (hint) hint.textContent = 'GPS 를 켤 수 없습니다. 위치를 글로 적어 주세요.';
       }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 120000 });
@@ -350,45 +394,97 @@
     };
   }
 
-  /* ── AI 분석 — 교통정보 안내방송 톤 요약 ───────────────────────────── */
+  /* ── AI 분석 — 교통정보 안내방송 톤 요약 ─────────────────────────────
+     v816i ② — «AI 분석 · 안내방송 요약» 버튼이 반응 없는 것처럼 보이던 문제 수정:
+      · 위치·내용이 둘 다 비었으면: 안내 토스트 + 빈 칸으로 포커스·스크롤 + 빨간 테두리 깜빡임(팝업이 바로 반응)
+      · 내용이 있으면: 탭 즉시 사고 위치·내용·유형(태그)으로 만든 안내방송 요약을 바로 표시(즉시 자동 요약) →
+        서버 /api/report/analyze 응답이 오면 AI 요약으로 교체 · 실패·시간초과면 즉시 요약을 그대로 유지 */
+  function localAnalyze(f) {
+    var tags = (f.tags && f.tags.length ? f.tags.slice() : []);
+    var tagTxt = tags.join('·');
+    var place = f.place || '사고 현장';
+    var memo = String(f.memo || '').replace(/\s+/g, ' ').trim();
+    var risk = 1;
+    if (/전복|화재/.test(tagTxt + ' ' + memo)) risk = 3;
+    else if (/추돌|정차|적재물|빙판|안개/.test(tagTxt + ' ' + memo)) risk = 2;
+    var kindTxt = tags.length ? tagTxt : '사고';
+    var head = '[' + (risk >= 3 ? '긴급' : '속보') + '] ' + place + ' ' + kindTxt + ' — 안전운전 안내';
+    var parts = ['교통정보 안내 말씀드립니다.', place + ' 부근에서 ' + (tags.length ? (tagTxt + ' ') : '') + '사고가 접수되었습니다.'];
+    if (memo) parts.push(memo.slice(0, 120) + (memo.length > 120 ? '…' : ''));
+    parts.push('지나가는 차량은 속도를 줄이고 안전거리를 충분히 둔 뒤 우회해 주시기 바랍니다.');
+    return { headline: head, summary: parts.join(' '), tags: tags, risk: risk, fallback: true, local: true };
+  }
+  function paintAiBox(a, pending) {
+    var box = $('rkr-ai');
+    if (!box) return;
+    if (!a) { box.hidden = true; return; }
+    box.hidden = false;
+    box.setAttribute('data-ai', a.local ? (pending ? 'pending' : 'local') : 'ai');
+    box.innerHTML = '<b>' + SVG.siren + '대문 TV 속보로 나갈 문장</b>'
+      + '<span class="rkr-ai-h">' + esc(a.headline || '') + '</span>'
+      + '<span>' + esc(a.summary || '') + '</span>'
+      + '<em>' + (a.risk ? '위험도 ' + a.risk + '단계' : '') + (a.tags && a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : '')
+      + (pending ? ' · 즉시 자동 요약 · AI 분석 중…' : (a.local ? ' · 즉시 자동 요약' : (a.fallback ? ' · 서버 요약' : ' · AI 요약'))) + '</em>';
+  }
+  function needFocus(el, m) {
+    try { if (m) toast(m); } catch (e0) {}
+    msg(m || '');
+    try {
+      if (el) {
+        el.focus();
+        try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e1) { try { el.scrollIntoView(); } catch (e2) {} }
+        el.classList.add('rkr-need');
+        setTimeout(function () { try { el.classList.remove('rkr-need'); } catch (e3) {} }, 1400);
+      }
+    } catch (e4) {}
+  }
   function analyze(manual) {
     var f = formVal();
-    if (!f.place && !f.memo) { msg('사고 위치나 사고 내용을 먼저 적어 주세요.'); return false; }
     var box = $('rkr-ai');
-    if (box) { box.hidden = false; box.innerHTML = '<b>AI 분석 중…</b><span>영상·사진과 위치를 함께 보고 교통정보 안내방송 톤 요약을 만듭니다.</span>'; }
-    msg('');
+    if (!f.place && !f.memo) {
+      var pIn = $('rkr-place'), mIn = $('rkr-memo');
+      var emptyP = !String((pIn || {}).value || '').trim();
+      S.ai = null;
+      if (box) box.hidden = true;
+      needFocus(emptyP ? (pIn || mIn) : mIn, '사고 위치나 사고 내용을 먼저 적어 주세요.');
+      return false;
+    }
+    var local = localAnalyze(f);
+    S.ai = local;
     S.busy = 1;
+    paintAiBox(local, true);   /* 탭 즉시 반응 — 위치·내용·유형으로 만든 안내방송 요약을 바로 보여 준다 */
+    msg('');
+    try { window.__rkrAi = { at: Date.now(), pending: true, place: f.place, tags: f.tags, local: local }; } catch (eW0) {}
+    var finish = function (j) {
+      S.busy = 0;
+      if (j && j.ok && (j.summary || j.headline)) {
+        j.local = false; S.ai = j;
+        paintAiBox(j, false);
+        try { window.__rkrAi = { at: Date.now(), pending: false, ok: true, ai: j }; } catch (eW1) {}
+      } else {
+        S.ai = local;
+        paintAiBox(local, false);
+        try { window.__rkrAi = { at: Date.now(), pending: false, ok: false, local: local }; } catch (eW2) {}
+      }
+    };
     var body = {
       place: f.place, text: f.memo, tags: f.tags,
       kind: S.tab === 'video' ? 'video' : 'text',
       lat: S.lat, lng: S.lng, thumb: S.thumb || ''
     };
     try {
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e0) {} finish(null); }, 8000);
       fetch(AI + '/api/report/analyze', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined
       }).then(function (r) { return r.json(); })
-        .then(function (j) {
-          S.busy = 0;
-          if (!j || !j.ok) { if (box) box.innerHTML = '<b>AI 분석을 하지 못했습니다</b><span>그대로 올리면 앱이 위치·내용만으로 요약을 만듭니다.</span>'; return; }
-          S.ai = j;
-          paintAi();
-        })['catch'](function () {
-          S.busy = 0;
-          if (box) box.innerHTML = '<b>AI 분석을 하지 못했습니다</b><span>그대로 올려도 됩니다 — 서버가 위치·내용으로 요약합니다.</span>';
-        });
-    } catch (e) { S.busy = 0; }
+        .then(function (j) { clearTimeout(to); finish(j); })
+        ['catch'](function () { clearTimeout(to); finish(null); });
+    } catch (e) { finish(null); }
     return true;
   }
   function paintAi() {
-    var box = $('rkr-ai');
-    if (!box) return;
-    if (!S.ai) { box.hidden = true; return; }
-    var a = S.ai;
-    box.hidden = false;
-    box.innerHTML = '<b>' + SVG.siren + '대문 TV 속보로 나갈 문장</b>'
-      + '<span class="rkr-ai-h">' + esc(a.headline || '') + '</span>'
-      + '<span>' + esc(a.summary || '') + '</span>'
-      + '<em>' + (a.risk ? '위험도 ' + a.risk + '단계' : '') + (a.tags && a.tags.length ? ' · ' + esc(a.tags.join(' · ')) : '') + (a.fallback ? ' · 서버 요약' : ' · AI 요약') + '</em>';
+    paintAiBox(S.ai, false);
   }
 
   /* ── 접수 ──────────────────────────────────────────────────────────── */
