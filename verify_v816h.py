@@ -520,10 +520,17 @@ def wave_checks(br, out):
     pg.wait_for_timeout(600)
     s2a = ev(pg, "()=>({voice:document.getElementById('talkRoot').classList.contains('rk816h-voice'), lv:document.getElementById('chatPane').style.getPropertyValue('--rk-mic-lv'), v:window.__rk816hVoice||null})")
     ev(pg, "()=>{ window.__talk.state.speaking=false; try{ window.__talk.speak('지금 확인 중이에요', {}); }catch(e){} }")
-    pg.wait_for_timeout(220)
-    s2 = ev(pg, "()=>({voice:document.getElementById('talkRoot').classList.contains('rk816h-voice'), lv:document.getElementById('chatPane').style.getPropertyValue('--rk-mic-lv'), v:window.__rk816hVoice||null})")
+    lv_max = 0.0; spk_seen = False; voice_seen = False; s2 = {}
+    for _ in range(45):   # LIVE 보강 — 실서버 TTS 가 빠르게 끝나도 tickEq 가 --rk-mic-lv 를 한 번 이상 갱신한 순간을 폴링으로 포착
+        pg.wait_for_timeout(40)
+        s2 = ev(pg, "()=>({voice:document.getElementById('talkRoot').classList.contains('rk816h-voice'), lv:document.getElementById('chatPane').style.getPropertyValue('--rk-mic-lv'), spk:!!window.__talk.state.speaking, v:window.__rk816hVoice||null})")
+        try: lv_max = max(lv_max, float(s2['lv'] or 0))
+        except Exception: pass
+        spk_seen = spk_seen or s2.get('spk') is True
+        voice_seen = voice_seen or s2.get('voice') is True or ((s2.get('v') or {}).get('wave') is True)
+        if lv_max > 0.05 and spk_seen: break
     check('F4 레키 «답변 중» — 파장 유지 · tickEq 가 --rk-mic-lv 를 갱신(말하기 시작 0.05↑)',
-          s2a['voice'] and s2['lv'] != '' and float(s2['lv'] or 0) > 0.05, (s2a, s2))
+          s2a['voice'] and lv_max > 0.05, {'s2a': s2a, 's2': s2, 'lv_max': lv_max, 'spk_seen': spk_seen, 'voice_seen': voice_seen})
     # 종료 → 원래 황금 가로선 복귀
     ev(pg, "()=>{ window.__talk.state.speaking=false; window.__talk.state.rec=false; window.__talk.state.thinking=false; window.__talk.state.busy=false; }")
     pg.wait_for_timeout(900)
