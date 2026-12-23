@@ -1,0 +1,212 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816u — 41차 미리보기 보조 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 금지)
+     ① 홈 무대 좌우 여백 0px — 39차 12s 오로라 층 이후 생긴 좌우 하늘/흰 여백 띠 제거
+        (홈 카드·오로라 배경이 412·390·360·344·320 화면 끝 0px 까지 꽉 차게 · overflow-x hidden)
+     ② «말로 다 한다» 밤하늘 오로라 +30% 밝게(먹색 제거) + 중앙 사파이어·하늘빛 Halo
+     ③ «말로 다 한다» 극심플 — 남는 요소 딱 3개(+상단 «✨ 말로 다 한다»):
+        ① 상단 «나 / 레키» 자막 박스(고대비) ② 테두리 없는 EL-LED 16×4 (좌우 92% 길게 · 낮고 차분)
+        ③ 중앙 3색 반투명 유리 원형 «레키» 톡마이크 — 유일한 컨트롤 (탭 = 말하기 토글 · 방 나가기 = 폰 뒤로가기 LIFO)
+        ([통화 종료] 버튼 삭제 → display:none!important · DOM·click 핸들러는 유지해 회귀 0)
+        (오늘의 레키 배지 · 인사 네모 액자 컷 · 힌트 칩 · 👂 듣고 있어요 상태 알약 전부 숨김/삭제)
+     ④ 3색 반투명 유리 원형 레키 톡마이크 — 🔵 파랑 대기 · 🟢 초록 듣고 있음 · 🔴 빨강 말하는 중
+        (40차 유튜브 원형 톡마이크 디자인 재사용 · 원 한가운데 미니 레키 얼굴 · 몸통 바운스 0)
+     ⑤ [통화 종료] 버튼 삭제 — 원+EL-LED 묶음을 화면 세로 정중앙에 재배치 (inset:0 · justify-content:center)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 홈 무대 좌우 여백 0px — 화면 끝까지 꽉 차게 ══════════════════════════════ */
+html body #talkRoot .tr-view[data-view="home"]{ overflow-x:hidden!important; }
+html body #talkRoot .tr-view[data-view="home"] .tr-home.tr-home802,
+html.rk-big body #talkRoot .tr-view[data-view="home"] .tr-home.tr-home802{
+  padding-left:0!important; padding-right:0!important;
+  margin-left:0!important; margin-right:0!important;
+  overflow-x:hidden!important;
+}
+html body #talkRoot .tr-view[data-view="home"] .tr-home.tr-home802 > .tr-pf,
+html.rk-big body #talkRoot .tr-view[data-view="home"] .tr-home.tr-home802 > .tr-pf{
+  width:100%!important; max-width:100%!important;
+  margin-left:0!important; margin-right:0!important;
+  padding-left:0!important; padding-right:0!important;
+  border-left:0!important; border-right:0!important;
+  border-radius:0!important;
+}
+html body #talkRoot .tr-view[data-view="home"] .tr-home.tr-home802 > .tr-pf > .tr-pf-deck,
+html body #talkRoot .tr-view[data-view="home"] #pfDeck{
+  width:100%!important;
+  margin-left:0!important; margin-right:0!important;
+}
+/* 홈 오로라 배경도 좌우 끝까지 — pf 유리 뒤로 비치는 12s 오로라가 화면 가장자리까지 이어짐 */
+html body #talkRoot .tr-view[data-view="home"] .tr-home.tr-home802{
+  background-size:150% 130%, 140% 130%, 160% 130%, 100% 100%!important;
+}
+
+/* ══ ② «말로 다 한다» — 밤하늘 오로라 +30% 밝게(먹색 제거) ═══════════════════════ */
+#rk816lRoom,
+html.rk816l-light #rk816lRoom{
+  background:
+    radial-gradient(120% 70% at 50% 110%, rgba(58,102,222,.62) 0%, rgba(8,12,34,0) 62%),
+    radial-gradient(90% 60% at 8% 8%, rgba(45,212,191,.30) 0%, rgba(8,12,34,0) 60%),
+    radial-gradient(85% 55% at 92% 14%, rgba(167,139,250,.32) 0%, rgba(8,12,34,0) 62%),
+    linear-gradient(180deg, #070a26 0%, #0e1642 34%, #18235f 60%, #0f173e 82%, #080b22 100%) !important;
+}
+#rk816lRoom .rk816s-aurora > i{
+  filter:blur(46px) saturate(1.22) brightness(1.12)!important;
+  opacity:.66;
+}
+#rk816lRoom .rk816s-aurora .au1{
+  background:linear-gradient(100deg, rgba(52,211,153,.96) 0%, rgba(56,189,248,.8) 42%, rgba(129,140,248,0) 88%)!important;
+  animation:rk816uAu1 19s ease-in-out infinite alternate!important;
+}
+#rk816lRoom .rk816s-aurora .au2{
+  background:linear-gradient(255deg, rgba(167,139,250,.96) 0%, rgba(244,114,182,.72) 44%, rgba(56,189,248,0) 88%)!important;
+  animation:rk816uAu2 23s ease-in-out infinite alternate!important;
+}
+#rk816lRoom .rk816s-aurora .au3{
+  background:linear-gradient(95deg, rgba(56,189,248,.47) 0%, rgba(52,211,153,.65) 40%, rgba(250,204,21,.39) 72%, rgba(167,139,250,0) 96%)!important;
+  animation:rk816uAu3 27s ease-in-out infinite alternate!important;
+}
+#rk816lRoom .rk816s-aurora .au4{
+  background:linear-gradient(250deg, rgba(56,189,248,.62) 0%, rgba(192,132,252,.57) 46%, rgba(244,114,182,.36) 72%, rgba(0,0,0,0) 96%)!important;
+  animation:rk816uAu4 21s ease-in-out infinite alternate!important;
+}
+#rk816lRoom .rk816s-aurora .au5{
+  background:radial-gradient(closest-side, rgba(167,243,208,.65), rgba(125,211,252,.29) 55%, rgba(0,0,0,0) 78%)!important;
+  animation:rk816uAu5 13s ease-in-out infinite alternate!important;
+}
+@keyframes rk816uAu1{ 0%{ transform:translate3d(-4%,0,0) rotate(-7deg) scale(1,.9); opacity:.44 } 100%{ transform:translate3d(10%,4vh,0) rotate(4deg) scale(1.14,1.06); opacity:.73 } }
+@keyframes rk816uAu2{ 0%{ transform:translate3d(5%,-2vh,0) rotate(6deg) scale(1.05,1); opacity:.42 } 100%{ transform:translate3d(-9%,5vh,0) rotate(-5deg) scale(1.16,.92); opacity:.73 } }
+@keyframes rk816uAu3{ 0%{ transform:translate3d(-3%,0,0) rotate(2deg) scale(1,.94); opacity:.29 } 100%{ transform:translate3d(4%,-3vh,0) rotate(-3deg) scale(1.08,1.08); opacity:.55 } }
+@keyframes rk816uAu4{ 0%{ transform:translate3d(3%,1vh,0) rotate(-3deg) scale(1,1); opacity:.39 } 100%{ transform:translate3d(-4%,-3vh,0) rotate(3deg) scale(1.12,1.04); opacity:.65 } }
+@keyframes rk816uAu5{ 0%{ transform:translate3d(0,0,0) scale(.86); opacity:.34 } 100%{ transform:translate3d(2vw,2vh,0) scale(1.18); opacity:.65 } }
+#rk816lRoom .rk816s-stars i{ box-shadow:0 0 7px rgba(200,235,255,.95); }
+
+/* ══ ③ «말로 다 한다» 극심플 — 무대(2D 레키·인사 네모 액자 컷·상태 알약) 숨김 ════════ */
+#rk816lRoom #rk816lStage{ display:none!important; }
+#rk816lRoom .rk816s-cut{ display:none!important; }
+#rk816lRoom .rk816s-hints,
+#rk816lRoom .rk816s-daily,
+#rk816lRoom #rk816sStatus{ display:none!important; }
+#rk816lRoom .rk816s-top{ justify-content:flex-end; }
+
+/* 상단 «나 / 레키» 자막 박스 — 고대비 또렷 (진한 남색 유리 + 순백 글씨 · 잘림 0 · 자동 확장·스크롤) */
+#rk816lRoom .rk816s-sub{
+  background:linear-gradient(165deg, rgba(10,22,64,.8) 0%, rgba(8,16,46,.64) 100%)!important;
+  border:1px solid rgba(255,255,255,.52)!important;
+  box-shadow:0 14px 36px rgba(2,6,26,.5), 0 0 0 1px rgba(255,255,255,.07) inset!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.35)!important; backdrop-filter:blur(16px) saturate(1.35)!important;
+}
+#rk816lRoom .rk816s-sub .rk816s-sub-k{ height:23px!important; padding:0 9px!important; font-size:11px!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-u .rk816s-sub-k{ background:rgba(52,211,153,.36)!important; border:1px solid rgba(110,231,183,.85)!important; color:#ecfdf5!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-a .rk816s-sub-k{ background:rgba(139,92,246,.42)!important; border:1px solid rgba(196,181,253,.85)!important; color:#ffffff!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-row span:last-child{ color:#ffffff!important; font-weight:900!important; text-shadow:0 1px 4px rgba(2,8,30,.6); }
+#rk816lRoom .rk816s-sub .rk816s-sub-u span:last-child{ font-size:13.5px!important; line-height:1.4!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child{ font-size:15px!important; line-height:1.42!important; color:#ffffff!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-a.is-wait span:last-child{ color:#dbeafe!important; }
+
+/* ══ ④ 중앙 3색 반투명 유리 원형 «레키» 톡마이크 + EL-LED(좌우 92%) ══════════════ */
+#rk816lRoom .rk816u-center{
+  --rk816u-d:clamp(120px, 42vw, 188px);
+  /* [통화 종료] 삭제로 생긴 여유 — 중앙 원 + EL-LED 묶음을 화면 세로 정중앙에 정확히 (top:0;bottom:0 + justify-content:center) */
+  position:absolute; inset:0;
+  z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:clamp(16px, 2.8vh, 28px);
+  pointer-events:none;
+  transition:opacity .3s ease;
+}
+#rk816lRoom:not([data-pos="center"]) .rk816u-center{ opacity:0!important; visibility:hidden!important; }
+#rk816lRoom .rk816u-micwrap{
+  position:relative; width:var(--rk816u-d); height:var(--rk816u-d);
+  display:grid; place-items:center;
+}
+/* 중앙 오브 뒤쪽에만 은은한 사파이어·하늘빛 발광(Halo) */
+#rk816lRoom .rk816u-halo{
+  position:absolute; left:50%; top:50%;
+  width:calc(var(--rk816u-d) * 2.5); height:calc(var(--rk816u-d) * 2.5);
+  transform:translate(-50%,-50%); border-radius:50%; pointer-events:none; z-index:0;
+  background:radial-gradient(closest-side, rgba(125,211,252,.58) 0%, rgba(56,189,248,.4) 28%, rgba(37,99,235,.22) 52%, rgba(37,99,235,0) 76%);
+  filter:blur(16px); opacity:.85;
+  animation:rk816uHalo 5.2s ease-in-out infinite; will-change:transform,opacity;
+}
+@keyframes rk816uHalo{
+  0%,100%{ transform:translate(-50%,-50%) scale(.94); opacity:.64 }
+  50%{ transform:translate(-50%,-50%) scale(1.06); opacity:.95 }
+}
+/* 반투명 유리 원형 톡마이크 (40차 유튜브 원형 톡마이크 디자인 재사용) */
+#rk816lRoom .rk816u-mic{
+  position:relative; z-index:2; width:100%; height:100%; border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:0; margin:0; cursor:pointer; pointer-events:auto; overflow:visible;
+  -webkit-tap-highlight-color:transparent;
+  border:1.5px solid rgba(147,197,253,.92);
+  background:radial-gradient(circle at 50% 40%, rgba(59,130,246,.34) 0%, rgba(56,189,248,.16) 48%, rgba(255,255,255,.13) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 16px 36px rgba(2,10,40,.46), 0 0 28px rgba(56,189,248,.55), 0 0 0 5px rgba(56,189,248,.14), inset 0 1px 0 rgba(255,255,255,.78);
+  transition:background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .16s ease;
+}
+#rk816lRoom .rk816u-mic:active{ transform:scale(.95); }
+/* 🔵 파랑 — 대기 */
+#rk816lRoom .rk816u-mic[data-st="idle"]{
+  border-color:rgba(125,211,252,.92);
+  background:radial-gradient(circle at 50% 40%, rgba(56,189,248,.34) 0%, rgba(59,130,246,.18) 48%, rgba(255,255,255,.12) 100%);
+  box-shadow:0 16px 36px rgba(2,10,40,.46), 0 0 30px rgba(56,189,248,.58), 0 0 0 5px rgba(56,189,248,.16), inset 0 1px 0 rgba(255,255,255,.78);
+}
+/* 🟢 초록 — 듣고 있음 */
+#rk816lRoom .rk816u-mic[data-st="listen"]{
+  border-color:rgba(110,231,183,.96);
+  background:radial-gradient(circle at 50% 40%, rgba(52,211,153,.4) 0%, rgba(16,185,129,.2) 48%, rgba(255,255,255,.12) 100%);
+  box-shadow:0 16px 36px rgba(2,34,26,.46), 0 0 32px rgba(52,211,153,.68), 0 0 0 5px rgba(52,211,153,.2), inset 0 1px 0 rgba(255,255,255,.78);
+}
+/* 🔴 빨강 — 말하는 중 / 종료·재시도 */
+#rk816lRoom .rk816u-mic[data-st="speak"]{
+  border-color:rgba(252,165,165,.96);
+  background:radial-gradient(circle at 50% 40%, rgba(248,113,113,.42) 0%, rgba(220,38,38,.2) 48%, rgba(255,255,255,.12) 100%);
+  box-shadow:0 16px 36px rgba(46,4,4,.46), 0 0 32px rgba(248,113,113,.7), 0 0 0 5px rgba(248,113,113,.2), inset 0 1px 0 rgba(255,255,255,.78);
+}
+#rk816lRoom .rk816u-ring{
+  position:absolute; inset:-8px; border-radius:50%; pointer-events:none; opacity:0;
+  border:2px solid rgba(56,189,248,.6);
+}
+#rk816lRoom .rk816u-mic[data-st="idle"] .rk816u-ring.r1{ animation:rk816uRing 2.6s ease-out infinite; }
+#rk816lRoom .rk816u-mic[data-st="listen"] .rk816u-ring.r1{ border-color:rgba(52,211,153,.72); animation:rk816uRing .95s ease-out infinite; }
+#rk816lRoom .rk816u-mic[data-st="listen"] .rk816u-ring.r2{ border-color:rgba(52,211,153,.5); animation:rk816uRing .95s ease-out .45s infinite; }
+#rk816lRoom .rk816u-mic[data-st="speak"] .rk816u-ring.r1{ border-color:rgba(248,113,113,.72); animation:rk816uRing .62s ease-out infinite; }
+#rk816lRoom .rk816u-mic[data-st="speak"] .rk816u-ring.r2{ border-color:rgba(248,113,113,.5); animation:rk816uRing .62s ease-out .3s infinite; }
+@keyframes rk816uRing{ 0%{ transform:scale(.92); opacity:.8 } 100%{ transform:scale(1.28); opacity:0 } }
+/* 원 한가운데 작고 귀여운 레키 미니 얼굴 — 몸통 흔들림·바운스 0 (정지) */
+#rk816lRoom .rk816u-av{
+  position:relative; z-index:1; width:58%; height:58%; border-radius:50%; overflow:hidden;
+  display:grid; place-items:center; background:#e9f5ff;
+  box-shadow:0 0 0 2.5px rgba(255,255,255,.92), 0 6px 16px rgba(2,10,40,.45);
+}
+#rk816lRoom .rk816u-av img{
+  width:100%; height:100%; object-fit:cover; object-position:50% 42%; display:block;
+  animation:none!important; transform:none!important; pointer-events:none; -webkit-user-drag:none;
+}
+#rk816lRoom .rk816u-mictx{
+  position:relative; z-index:1; display:block; margin-top:1px;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:clamp(10px, 2.5vw, 12px); font-weight:900; letter-spacing:-.25px; line-height:1.15;
+  color:#ffffff; text-shadow:0 1px 3px rgba(2,8,30,.8); white-space:nowrap; pointer-events:none;
+}
+/* EL-LED — 테두리 없는 16열×4칸 · 좌우 92% 시원하게 길게 · 낮고 차분한 파장 */
+#rk816lRoom .rk816u-center .rk816l-eq.rk816s-ledbox{
+  display:flex!important; align-items:stretch!important; justify-content:center!important;
+  width:92vw!important; max-width:min(92vw, 520px)!important;
+  height:clamp(30px, 4.7vh, 40px)!important;
+  gap:3px!important; padding:0!important;
+  background:transparent!important; border:0!important; border-radius:0!important;
+  box-shadow:none!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+}
+#rk816lRoom .rk816u-center .rk816l-eq .rk816s-led{ max-width:none!important; gap:2px!important; }
+
+/* ══ ⑤ [통화 종료] 버튼 삭제 — 원형 «레키» 톡마이크가 유일한 컨트롤 ══════════════
+   DOM·click 핸들러·#rk816lRoom 종료 로직은 그대로 두고 화면에서만 숨김(display:none) → 방 나가기 = 폰 뒤로가기(LIFO) · 회귀 0 */
+html body #rk816lRoom #rk816lRoomEnd,
+html body #rk816lRoom .rk816l-end{ display:none!important; }
+@media (max-height:640px){
+  #rk816lRoom .rk816u-center{ --rk816u-d:clamp(104px, 34vw, 132px); gap:14px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  #rk816lRoom .rk816s-aurora > i, #rk816lRoom .rk816u-halo, #rk816lRoom .rk816u-ring{ animation:none!important; }
+  #rk816lRoom .rk816u-ring{ opacity:.3!important; }
+}
