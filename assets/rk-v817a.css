@@ -1,0 +1,443 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v817a — 46차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시·배포 금지)
+     ① 멀티 모니터 — 고속 CCTV 1·2 / 국도 CCTV 1·2 영상 좌우 검은 띠 0 (object-fit: cover 꽉 채우기)
+     ② 공지사항 TV — 🔒 회원 전용 탭(긴급공지 · 업데이트 · 기상·특보) 코드/초대 입장 화면
+        · #04101c 어두운 유리 톤 유지 · 영상 가림 0px² · 인증 시 🟢 읽음 배지 · 레키 알림 배지/팝업
+     ③ 비밀방 — 900-렉카연대 정회원 밴드 (연대장 초대 전용 · 일반 고객 노출 0)
+        · 숨김 입장(로고 3초 꾹 · 레키에게 비밀방 호출) · ?invite=<code> 자동 초대 등록
+        · 1:1 정산 톡(충전 확인 · 출동 완료 10% 자동 차감 · 🟢/🔴) · 정보료(부과/면책/금액 조정) · 회원 관리
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 멀티 모니터 — CCTV 타일 영상 꽉 채우기 (좌우 검은 기둥 0px · 단독 전체화면은 기존 비율 유지) ══ */
+html body #mmGrid .tr-mm-tile .tr-mm-body video.tr-mm-vid,
+html body #mmGrid .tr-mm-tile .tr-mm-body img.tr-mm-vid,
+html body #mmGrid .tr-mm-tile .tr-mm-body .tr-mm-cctvthumb img.tr-mm-vid,
+html body #mmGrid .tr-mm-tile .tr-mm-body .tr-mm-thumbwrap img.tr-mm-thumb{
+  object-fit: cover !important;
+  object-position: center center !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  inset: 0 !important;
+}
+html body #mmGrid .tr-mm-tile[data-kind="hwcctv"] .tr-mm-body,
+html body #mmGrid .tr-mm-tile[data-kind="rdcctv"] .tr-mm-body{
+  background: #06182e !important;
+}
+
+/* ══ ② 공지사항 TV — 회원 전용 잠금 ════════════════════════════════════════════ */
+/* 잠금 표시(미인증 회원 전용 탭 3개 모서리에 작은 🔒 · 레이아웃 영향 0) */
+html[data-rko="reel"] .tr-view-reel > .tv-tabs .tv-tab{ position: relative !important; }
+html[data-rko="reel"] .tr-view-reel > .tv-tabs .tv-tab[data-rk817-lock="1"]::after{
+  content: '🔒';
+  position: absolute; top: -4px; right: -2px;
+  font-size: 8px; line-height: 1; pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.6));
+}
+
+/* 정회원 전용 입장 카드(#tvPanel 안 · #04101c 어두운 유리 톤 유지) */
+#tvPanel .rk817-tvlock{
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 2px 2px 2px; color: #f1f5f9; text-align: left;
+}
+#tvPanel .rk817-tvlock-hd{ display: flex; align-items: center; gap: 8px; min-width: 0; }
+#tvPanel .rk817-tvlock-ico{
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto;
+  display: grid; place-items: center; font-size: 16px;
+  background: rgba(56,189,248,.16); border: 1px solid rgba(125,211,252,.55);
+  box-shadow: inset 0 0 10px rgba(125,211,252,.18);
+}
+#tvPanel .rk817-tvlock-hd b{ font-size: 16.5px; font-weight: 900; letter-spacing: -.3px; color: #f8fafc; white-space: nowrap; }
+#tvPanel .rk817-tvlock-hd em{ font-style: normal; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #b8cde2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tvPanel .rk817-tvlock p{ margin: 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #cfe1f2; word-break: keep-all; }
+#tvPanel .rk817-tvlock-in{ display: flex; gap: 6px; }
+#tvPanel .rk817-tvlock-in input{
+  flex: 1 1 auto; min-width: 0; height: 40px; border-radius: 12px;
+  border: 1.5px solid rgba(148,197,233,.45); background: rgba(255,255,255,.08);
+  color: #f8fafc; font-size: 16px; font-weight: 900; padding: 0 12px; letter-spacing: 1px;
+  outline: none;
+}
+#tvPanel .rk817-tvlock-in input::placeholder{ color: #8fb3cf; font-weight: 700; letter-spacing: 0; }
+#tvPanel .rk817-tvlock-in input:focus{ border-color: rgba(125,211,252,.95); }
+#tvPanel .rk817-tvlock-in button{
+  flex: 0 0 auto; height: 40px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(125,211,252,.95);
+  background: linear-gradient(180deg, rgba(56,189,248,.96), rgba(2,132,199,.94));
+  color: #04182b; font-size: 14px; font-weight: 900;
+}
+#tvPanel .rk817-tvlock-err{ font-size: 12px; font-weight: 800; color: #fecaca; }
+#tvPanel .rk817-tvlock-demo{ font-size: 10.5px; font-weight: 800; color: #9ec0da; }
+#tvPanel .rk817-tvlock-demo b{ color: #cfe1f2; }
+
+/* 인증된 회원 열람 — 카드별 🟢 읽음 배지 + 1줄 안내 */
+#tvPanel .tv-item{ position: relative !important; }
+#tvPanel .rk817-readb{
+  position: absolute; top: 7px; right: 8px;
+  padding: 1px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 900; line-height: 1.5; white-space: nowrap;
+  color: #bbf7d0 !important; background: rgba(34,197,94,.18);
+  border: 1px solid rgba(134,239,172,.62);
+}
+#tvPanel .tv-item > b:first-child{ padding-right: 58px; }
+.rk817-tvnote{
+  margin: 4px 2px 0; font-size: 10.5px; font-weight: 800; line-height: 1.45;
+  color: #b8cde2; word-break: keep-all;
+}
+.rk817-tvnote b{ color: #fecaca; }
+
+/* 레키 알림 배지(앱 위 고정 · 미열람 공지가 있는 회원에게만) */
+#rk817Rekki{
+  position: fixed; z-index: 2147481300; left: 50%; transform: translateX(-50%);
+  top: 48px; max-width: calc(100vw - 24px);
+  display: flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 12px 0 6px; border-radius: 999px; cursor: pointer;
+  background: rgba(8,20,36,.86); color: #f8fafc;
+  border: 1px solid rgba(125,211,252,.55);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 8px 22px rgba(0,0,0,.34);
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk817Rekki[hidden]{ display: none !important; }
+#rk817Rekki img{ width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: #0b2540; }
+#rk817Rekki .rk817-rk-tx{ display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+#rk817Rekki .rk817-rk-tx b{ font-size: 11.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; }
+#rk817Rekki .rk817-rk-tx span{ font-size: 10px; font-weight: 800; color: #9fd4ff; white-space: nowrap; }
+#rk817Rekki .rk817-rk-dot{ width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.25); flex: 0 0 auto; }
+html[data-rko="reel"] #rk817Rekki{ display: none !important; }
+
+/* 레키 알림 팝업(회원 인증 직후 미열람 안내 · 어두운 유리) */
+#rk817AlertPop{
+  position: fixed; inset: 0; z-index: 2147481700; display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(2,10,20,.62);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+}
+#rk817AlertPop[hidden]{ display: none !important; }
+#rk817AlertPop .rk817-ap-card{
+  width: 100%; max-width: 360px; border-radius: 20px; padding: 18px 16px 14px;
+  background: linear-gradient(180deg, rgba(10,30,52,.97), rgba(4,16,28,.98));
+  border: 1px solid rgba(125,211,252,.4); box-shadow: 0 18px 50px rgba(0,0,0,.55);
+  color: #f1f5f9; display: flex; gap: 12px; align-items: flex-start;
+}
+#rk817AlertPop img{ width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; border: 2px solid rgba(125,211,252,.6); }
+#rk817AlertPop .rk817-ap-tx{ flex: 1 1 auto; min-width: 0; }
+#rk817AlertPop .rk817-ap-tx b{ display: block; font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: -.3px; }
+#rk817AlertPop .rk817-ap-tx p{ margin: 4px 0 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #cfe1f2; word-break: keep-all; }
+#rk817AlertPop .rk817-ap-tx small{ display: block; margin-top: 6px; font-size: 10px; font-weight: 800; color: #9ec0da; line-height: 1.4; }
+#rk817AlertPop .rk817-ap-btns{ display: flex; gap: 6px; margin-top: 10px; }
+#rk817AlertPop button{ height: 34px; padding: 0 14px; border-radius: 10px; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+#rk817AlertPop .rk817-ap-go{ border: 1px solid rgba(125,211,252,.95); background: linear-gradient(180deg, rgba(56,189,248,.96), rgba(2,132,199,.94)); color: #04182b; }
+#rk817AlertPop .rk817-ap-later{ border: 1px solid rgba(148,197,233,.4); background: rgba(255,255,255,.08); color: #e2eefb; }
+
+/* ══ ③ 비밀방 — 900-렉카연대 정회원 밴드 ═══════════════════════════════════════ */
+/* 입장 코드 화면 */
+#rk817Entry{
+  position: fixed; inset: 0; z-index: 2147481600;
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+  background: radial-gradient(120% 90% at 50% 0%, #0a2440 0%, #04101c 58%, #020a14 100%);
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif; color: #f1f5f9;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk817Entry[hidden], #rk817Secret[hidden]{ display: none !important; }
+#rk817Entry .rk817-en-card{
+  position: relative; width: 100%; max-width: 380px; border-radius: 22px; padding: 24px 18px 18px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(148,197,233,.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow: 0 18px 50px rgba(0,0,0,.45); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+#rk817Entry .rk817-en-x{
+  position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid rgba(148,197,233,.35); background: rgba(255,255,255,.08); color: #e2eefb;
+  font-size: 15px; font-weight: 900; cursor: pointer;
+}
+#rk817Entry .rk817-en-ic{
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 26px;
+  background: rgba(56,189,248,.14); border: 1px solid rgba(125,211,252,.5); margin-top: 2px;
+}
+#rk817Entry .rk817-en-ttl{ font-size: 22px; font-weight: 900; letter-spacing: -.5px; color: #f8fafc; }
+#rk817Entry .rk817-en-sub{ font-size: 12.5px; font-weight: 800; color: #b8cde2; word-break: keep-all; }
+#rk817Entry .rk817-en-body{ width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+#rk817Entry input, #rk817Entry select{
+  width: 100%; height: 46px; border-radius: 14px; box-sizing: border-box;
+  border: 1.5px solid rgba(148,197,233,.45); background: rgba(255,255,255,.08);
+  color: #f8fafc; font-size: 17px; font-weight: 800; padding: 0 14px; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+#rk817Entry input::placeholder{ color: #86a9c6; font-weight: 700; font-size: 14px; }
+#rk817Entry input:focus{ border-color: rgba(125,211,252,.95); }
+#rk817Entry select{ font-size: 14px; }
+#rk817Entry .rk817-en-go, #rk817Entry .rk817-en-alt{
+  height: 48px; border-radius: 14px; font-size: 16px; font-weight: 900; cursor: pointer;
+}
+#rk817Entry .rk817-en-go{
+  border: 1px solid rgba(125,211,252,.95);
+  background: linear-gradient(180deg, rgba(56,189,248,.96), rgba(2,132,199,.94)); color: #04182b;
+}
+#rk817Entry .rk817-en-alt{
+  border: 1px solid rgba(148,197,233,.45); background: rgba(255,255,255,.08); color: #e2eefb;
+  font-size: 13.5px;
+}
+#rk817Entry .rk817-en-err{ font-size: 12.5px; font-weight: 800; color: #fecaca; text-align: left; }
+#rk817Entry .rk817-en-hint{ margin: 0; font-size: 11px; font-weight: 700; line-height: 1.5; color: #9ec0da; word-break: keep-all; }
+#rk817Entry .rk817-en-demo{ font-size: 10.5px; font-weight: 800; color: #8fb3cf; line-height: 1.45; word-break: keep-all; }
+#rk817Entry .rk817-en-inv-hd{ font-size: 15px; font-weight: 900; color: #f8fafc; }
+#rk817Entry .rk817-en-inv-code{ font-size: 13px; font-weight: 900; color: #7dd3fc; letter-spacing: .5px; word-break: break-all; }
+
+/* 비밀방 본체 */
+#rk817Secret{
+  position: fixed; inset: 0; z-index: 2147481550;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #04101c 0%, #08223a 55%, #04101c 100%);
+  color: #f1f5f9; font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk817Secret .rk817-hd{
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 10px;
+  background: rgba(8,20,36,.74); border-bottom: 1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
+}
+#rk817Secret .rk817-icon{
+  width: 38px; height: 38px; flex: 0 0 auto; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(148,197,233,.4); background: rgba(255,255,255,.08); color: #e2eefb;
+  font-size: 16px; font-weight: 900; display: grid; place-items: center;
+}
+#rk817Secret .rk817-ttl{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+#rk817Secret .rk817-ttl b{ font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-ttl span{ font-size: 10.5px; font-weight: 800; color: #9fd4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-hbtn{
+  flex: 0 0 auto; height: 34px; padding: 0 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgba(125,211,252,.9); background: linear-gradient(180deg, rgba(56,189,248,.96), rgba(2,132,199,.94));
+  color: #04182b; font-size: 12px; font-weight: 900; white-space: nowrap;
+}
+#rk817Secret .rk817-hbtn[hidden]{ display: none !important; }
+#rk817Secret .rk817-tabbar{
+  flex: 0 0 auto; display: flex; gap: 5px; margin: 7px 10px 0; padding: 4px; height: 44px; box-sizing: border-box;
+  border-radius: 14px; background: rgba(8,20,36,.42); border: 1px solid rgba(255,255,255,.16);
+}
+#rk817Secret .rk817-tab{
+  flex: 1 1 0; min-width: 0; height: 36px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  border: 1.5px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07); color: #eaf4ff;
+  font-size: 12px; font-weight: 900; letter-spacing: -.3px;
+}
+#rk817Secret .rk817-tab.on{
+  border-color: rgba(125,211,252,.95);
+  background: linear-gradient(180deg, rgba(56,189,248,.96), rgba(2,132,199,.94)); color: #04182b;
+}
+#rk817Secret .rk817-tab[hidden]{ display: none !important; }
+#rk817Secret .rk817-main{
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+#rk817Secret .rk817-main.rk817-nopad{ padding: 0; gap: 0; }
+#rk817Secret .rk817-foot{
+  flex: 0 0 auto; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: rgba(4,14,26,.85); border-top: 1px solid rgba(255,255,255,.1);
+  font-size: 10px; font-weight: 800; line-height: 1.4; color: #9ec0da; text-align: center; word-break: keep-all;
+}
+
+/* 공용 카드·배지 */
+#rk817Secret .rk817-card{
+  background: rgba(255,255,255,.06); border: 1px solid rgba(148,197,233,.22);
+  border-radius: 16px; padding: 10px 12px; box-sizing: border-box;
+}
+#rk817Secret .rk817-sechd{ display: flex; align-items: center; gap: 6px; padding: 2px 2px 0; }
+#rk817Secret .rk817-sechd b{ font-size: 12.5px; font-weight: 900; color: #f8fafc; }
+#rk817Secret .rk817-sechd .rk817-cnt{
+  margin-left: auto; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 900;
+  background: rgba(239,68,68,.24); border: 1px solid rgba(252,165,165,.65); color: #fecaca;
+}
+#rk817Secret .rk817-bdg{
+  display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 900; white-space: nowrap; flex: 0 0 auto;
+}
+#rk817Secret .rk817-bdg.ok{ background: rgba(34,197,94,.18); border: 1px solid rgba(134,239,172,.62); color: #bbf7d0; }
+#rk817Secret .rk817-bdg.wait{ background: rgba(239,68,68,.2); border: 1px solid rgba(252,165,165,.65); color: #fecaca; }
+#rk817Secret .rk817-bdg.hold{ background: rgba(148,163,184,.2); border: 1px solid rgba(203,213,225,.55); color: #e2e8f0; }
+#rk817Secret .rk817-bdg.grade{
+  height: 20px; padding: 0 7px; font-size: 10px;
+  background: rgba(56,189,248,.16); border: 1px solid rgba(125,211,252,.5); color: #bae6fd;
+}
+#rk817Secret .rk817-bdg.grade.big{ background: rgba(251,191,36,.16); border-color: rgba(252,211,77,.55); color: #fde68a; }
+#rk817Secret .rk817-bdg.neg{ background: rgba(239,68,68,.24); border: 1px solid rgba(252,165,165,.7); color: #fecaca; }
+#rk817Secret .rk817-money{ font-weight: 900; color: #e6f3ff; font-variant-numeric: tabular-nums; }
+#rk817Secret .rk817-money.neg{ color: #fecaca; }
+#rk817Secret .rk817-btn{
+  height: 34px; padding: 0 12px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  font-size: 12px; font-weight: 900; border: 1px solid rgba(148,197,233,.42);
+  background: rgba(255,255,255,.08); color: #eaf4ff;
+}
+#rk817Secret .rk817-btn.pri{
+  border-color: rgba(125,211,252,.95);
+  background: linear-gradient(180deg, rgba(56,189,248,.96), rgba(2,132,199,.94)); color: #04182b;
+}
+#rk817Secret .rk817-btn.ok{ border-color: rgba(134,239,172,.7); background: rgba(34,197,94,.24); color: #dcfce7; }
+#rk817Secret .rk817-btn.warn{ border-color: rgba(252,165,165,.7); background: rgba(239,68,68,.22); color: #fee2e2; }
+#rk817Secret .rk817-btn.sm{ height: 28px; padding: 0 9px; font-size: 11px; border-radius: 8px; }
+#rk817Secret .rk817-btn:disabled{ opacity: .5; }
+
+/* 1:1 정산 톡 — 검색·미확인 대기·회원 목록 */
+#rk817Secret .rk817-search{ display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 14px;
+  background: rgba(255,255,255,.08); border: 1.5px solid rgba(148,197,233,.34); flex: 0 0 auto; }
+#rk817Secret .rk817-search span{ font-size: 14px; flex: 0 0 auto; }
+#rk817Secret .rk817-search input{ flex: 1 1 auto; min-width: 0; height: 40px; border: 0; outline: none; background: transparent; color: #f8fafc; font-size: 14px; font-weight: 800; }
+#rk817Secret .rk817-search input::placeholder{ color: #86a9c6; font-weight: 700; }
+#rk817Secret .rk817-pendcard{
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer;
+  background: rgba(239,68,68,.12); border: 1px solid rgba(252,165,165,.42); border-radius: 14px;
+  padding: 8px 10px; color: #f8fafc; box-sizing: border-box;
+}
+#rk817Secret .rk817-pendcard .rk817-pc-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+#rk817Secret .rk817-pendcard .rk817-pc-tx b{ font-size: 12.5px; font-weight: 900; color: #fecaca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-pendcard .rk817-pc-tx span{ font-size: 11px; font-weight: 800; color: #ffe4e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-pendcard .rk817-pc-go{ flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #04182b; background: #fecaca; border-radius: 8px; padding: 5px 8px; }
+
+#rk817Secret .rk817-row{
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  background: rgba(255,255,255,.055); border: 1px solid rgba(148,197,233,.18); border-radius: 16px;
+  padding: 9px 10px; color: #f1f5f9; box-sizing: border-box;
+}
+#rk817Secret .rk817-row.is-wait{ border-color: rgba(252,165,165,.42); background: rgba(239,68,68,.09); }
+#rk817Secret .rk817-av{
+  width: 42px; height: 42px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
+  font-size: 17px; font-weight: 900; color: #04101c;
+}
+#rk817Secret .rk817-row .rk817-r-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#rk817Secret .rk817-row .rk817-r-top{ display: flex; align-items: center; gap: 5px; min-width: 0; }
+#rk817Secret .rk817-row .rk817-r-nm{ font-size: 13.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-row .rk817-r-sub{ font-size: 11.5px; font-weight: 800; color: #b8cde2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-row .rk817-r-bal{ font-size: 11px; font-weight: 900; }
+#rk817Secret .rk817-row .rk817-r-bal.neg{ color: #fecaca; }
+#rk817Secret .rk817-row .rk817-r-bal.pos{ color: #bbf7d0; }
+#rk817Secret .rk817-empty{ text-align: center; padding: 18px 10px; font-size: 12.5px; font-weight: 800; color: #9ec0da; }
+
+/* 1:1 톡방 */
+#rk817Secret .rk817-room{ display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#rk817Secret .rk817-room-hd{
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  background: rgba(8,20,36,.6); border-bottom: 1px solid rgba(255,255,255,.1);
+}
+#rk817Secret .rk817-room-hd .rk817-icon{ width: 34px; height: 34px; border-radius: 10px; font-size: 15px; }
+#rk817Secret .rk817-room-hd .rk817-rh-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+#rk817Secret .rk817-room-hd .rk817-rh-tx b{ font-size: 13.5px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-room-hd .rk817-rh-tx span{ font-size: 10.5px; font-weight: 800; color: #9fd4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-balpill{
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15;
+  padding: 4px 10px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(148,197,233,.3);
+}
+#rk817Secret .rk817-balpill b{ font-size: 13px; font-weight: 900; color: #e6f3ff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#rk817Secret .rk817-balpill.neg{ background: rgba(239,68,68,.18); border-color: rgba(252,165,165,.65); }
+#rk817Secret .rk817-balpill.neg b{ color: #fecaca; }
+#rk817Secret .rk817-balpill span{ font-size: 9.5px; font-weight: 900; color: #b8cde2; white-space: nowrap; }
+#rk817Secret .rk817-balpill.neg span{ color: #fecaca; }
+#rk817Secret .rk817-thread{
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+#rk817Secret .rk817-msg{ max-width: 86%; padding: 8px 11px; border-radius: 14px; font-size: 13px; font-weight: 800; line-height: 1.45; word-break: keep-all; white-space: pre-wrap; }
+#rk817Secret .rk817-msg.member{ align-self: flex-start; background: rgba(255,255,255,.1); border: 1px solid rgba(148,197,233,.24); color: #f1f5f9; border-bottom-left-radius: 4px; }
+#rk817Secret .rk817-msg.leader{ align-self: flex-end; background: rgba(56,189,248,.24); border: 1px solid rgba(125,211,252,.5); color: #f0f9ff; border-bottom-right-radius: 4px; }
+#rk817Secret .rk817-msg.sys{ align-self: center; max-width: 96%; text-align: center; font-size: 11.5px; font-weight: 800; color: #cfe1f2; background: rgba(255,255,255,.05); border: 1px dashed rgba(148,197,233,.3); }
+#rk817Secret .rk817-msg .rk817-at{ display: block; margin-top: 2px; font-size: 9.5px; font-weight: 800; color: #9ec0da; text-align: right; }
+
+#rk817Secret .rk817-req{
+  align-self: stretch; max-width: 100%; box-sizing: border-box;
+  border-radius: 16px; padding: 10px 11px; display: flex; flex-direction: column; gap: 6px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(148,197,233,.28); color: #f1f5f9;
+}
+#rk817Secret .rk817-req.is-pending{ border-color: rgba(252,165,165,.55); background: rgba(239,68,68,.1); }
+#rk817Secret .rk817-req.is-done{ border-color: rgba(134,239,172,.5); background: rgba(34,197,94,.1); }
+#rk817Secret .rk817-req-hd{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#rk817Secret .rk817-req-hd b{ font-size: 12.5px; font-weight: 900; color: #f8fafc; }
+#rk817Secret .rk817-req-hd em{ font-style: normal; font-size: 12px; font-weight: 800; color: #d8e9f8; margin-left: auto; }
+#rk817Secret .rk817-req line{ display: block; }
+#rk817Secret .rk817-req .rk817-req-line{ font-size: 12.5px; font-weight: 900; }
+#rk817Secret .rk817-pend-tx{ font-size: 13px; font-weight: 900; color: #fecaca; }
+#rk817Secret .rk817-ok-tx{ font-size: 12.5px; font-weight: 900; color: #bbf7d0; }
+#rk817Secret .rk817-req-btns{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#rk817Secret .rk817-feeedit{ display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: #cfe1f2; flex-wrap: wrap; }
+#rk817Secret .rk817-feeedit input{
+  width: 96px; height: 34px; border-radius: 9px; border: 1.5px solid rgba(148,197,233,.5);
+  background: rgba(255,255,255,.09); color: #f8fafc; font-size: 13px; font-weight: 900; text-align: right; padding: 0 8px; outline: none;
+}
+#rk817Secret .rk817-feeedit b{ color: #fecaca; }
+#rk817Secret .rk817-thread-end{ flex: 0 0 auto; }
+
+#rk817Secret .rk817-compose-wrap{ flex: 0 0 auto; border-top: 1px solid rgba(255,255,255,.1); background: rgba(4,16,28,.78); padding: 7px 10px; }
+#rk817Secret .rk817-compose{ display: flex; gap: 6px; }
+#rk817Secret .rk817-compose .rk817-btn{ flex: 1 1 0; height: 40px; padding: 0 4px; font-size: 12px; white-space: nowrap; }
+#rk817Secret .rk817-compose-form{ display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+#rk817Secret .rk817-compose-form input{
+  flex: 1 1 auto; min-width: 0; height: 40px; border-radius: 10px; border: 1.5px solid rgba(148,197,233,.5);
+  background: rgba(255,255,255,.09); color: #f8fafc; font-size: 15px; font-weight: 900; text-align: right; padding: 0 10px; outline: none;
+}
+#rk817Secret .rk817-compose-form .rk817-cf-hint{ flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #cfe1f2; white-space: nowrap; }
+
+/* 정보료 탭 */
+#rk817Secret .rk817-feehd{ display: flex; flex-wrap: wrap; gap: 6px; }
+#rk817Secret .rk817-chips{ display: flex; gap: 5px; flex-wrap: wrap; }
+#rk817Secret .rk817-chip{
+  height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1.5px solid rgba(148,197,233,.35); background: rgba(255,255,255,.07); color: #eaf4ff;
+  font-size: 11.5px; font-weight: 900;
+}
+#rk817Secret .rk817-chip.on{ border-color: rgba(125,211,252,.95); background: rgba(56,189,248,.22); color: #e0f2fe; }
+#rk817Secret .rk817-fee-rate{ font-size: 10.5px; font-weight: 800; line-height: 1.45; color: #b8cde2; word-break: keep-all; }
+#rk817Secret .rk817-fee-rate b{ color: #f8fafc; }
+#rk817Secret .rk817-fcard{ display: flex; flex-direction: column; gap: 6px; }
+#rk817Secret .rk817-fc-top{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#rk817Secret .rk817-fc-nm{ font-size: 13.5px; font-weight: 900; color: #f8fafc; }
+#rk817Secret .rk817-fc-rec{ font-size: 11.5px; font-weight: 800; color: #cfe1f2; }
+#rk817Secret .rk817-fc-rec b{ color: #fde68a; }
+#rk817Secret .rk817-fc-now{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 900; color: #f8fafc; }
+#rk817Secret .rk817-fc-now .rk817-amt{ font-size: 15px; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; }
+#rk817Secret .rk817-fc-btns{ display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+#rk817Secret .rk817-fc-edit{ display: flex; gap: 5px; align-items: center; }
+#rk817Secret .rk817-fc-edit input{
+  width: 120px; height: 34px; border-radius: 9px; border: 1.5px solid rgba(148,197,233,.5);
+  background: rgba(255,255,255,.09); color: #f8fafc; font-size: 13px; font-weight: 900; text-align: right; padding: 0 8px; outline: none;
+}
+
+/* 회원 관리 탭 · 초대 시트 */
+#rk817Secret .rk817-mrow{ display: flex; align-items: center; gap: 8px; }
+#rk817Secret .rk817-mrow .rk817-r-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+#rk817Secret .rk817-mrow .rk817-r-nm{ font-size: 13px; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-mrow .rk817-r-sub{ font-size: 11px; font-weight: 800; color: #b8cde2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk817Secret .rk817-mrow.is-blocked{ opacity: .78; border-color: rgba(252,165,165,.5); background: rgba(239,68,68,.08); }
+#rk817Secret .rk817-sheet{
+  position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(2,10,20,.66); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+#rk817Secret .rk817-sheet[hidden]{ display: none !important; }
+#rk817Secret .rk817-sheet-card{
+  width: 100%; max-width: 460px; border-radius: 20px 20px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(10,30,52,.99), rgba(4,16,28,.99));
+  border: 1px solid rgba(125,211,252,.45); border-bottom: 0; color: #f1f5f9;
+  display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
+}
+#rk817Secret .rk817-sh-hd{ display: flex; align-items: center; gap: 8px; }
+#rk817Secret .rk817-sh-hd b{ flex: 1 1 auto; font-size: 16px; font-weight: 900; color: #f8fafc; }
+#rk817Secret .rk817-code-big{ font-size: 24px; font-weight: 900; letter-spacing: 2px; color: #7dd3fc; text-align: center; padding: 6px 0; }
+#rk817Secret .rk817-link{
+  font-size: 11.5px; font-weight: 800; color: #cfe1f2; background: rgba(255,255,255,.07); border: 1px solid rgba(148,197,233,.3);
+  border-radius: 10px; padding: 8px 10px; word-break: break-all;
+}
+#rk817Secret .rk817-sh-note{ font-size: 10.5px; font-weight: 800; color: #9ec0da; line-height: 1.45; word-break: keep-all; }
+#rk817Secret .rk817-sh-row{ display: flex; gap: 6px; align-items: center; }
+#rk817Secret .rk817-sh-row .rk817-btn{ flex: 1 1 0; }
+#rk817Secret .rk817-toast{
+  position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%);
+  z-index: 8; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 900;
+  background: rgba(8,20,36,.95); border: 1px solid rgba(125,211,252,.6); color: #f8fafc;
+  box-shadow: 0 8px 20px rgba(0,0,0,.4); white-space: nowrap;
+}
+#rk817Secret .rk817-toast[hidden]{ display: none !important; }
+
+/* 잠금 화면은 내용 높이만큼만 (빈 유리 여백 최소 · 영상 가림 0px² 유지) */
+html[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel[data-rk817-lock="1"],
+html.rk-big[data-rko="reel"] .tr-root[data-view="reel"] .tr-view-reel > .tv-panel[data-rk817-lock="1"]{
+  flex: 0 0 auto !important; min-height: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important;
+}
