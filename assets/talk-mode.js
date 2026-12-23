@@ -4335,7 +4335,10 @@
       if (kindWant && !/정비|공업사|카센|카센타|수리/.test(hay)) return false;
       if (tireWant && !/타이어/.test(hay)) return false;
       if (towWant && !/렉카|견인|구난|크레인|출동/.test(hay)) return false;
-      var areaTok = toks.filter(function (x) { return !/^(?:정비|공업사|타이어|렉카|견인|구난|추천|등록)$/.test(x); });
+      /* v816v — «팔탄에»·«목감동의»처럼 조사(에/의/에서/은/는…)가 붙은 지역 토큰도 매칭 (#743·#747 누락 원인) */
+      var areaTok = toks.filter(function (x) { return !/^(?:정비|공업사|타이어|렉카|견인|구난|추천|등록)$/.test(x); })
+        .map(function (x) { return String(x).replace(/(?:에서|으로|부터|까지|은|는|이|가|을|를|에|의|로)$/, ''); })
+        .filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x); });
       if (areaTok.length) {
         var hit = areaTok.some(function (x) { var y = x.replace(/(?:면|동|읍|리|시|군|구)$/, ''); return hay.indexOf(x) >= 0 || (y.length >= 2 && hay.indexOf(y) >= 0); });
         if (!hit) return false;
@@ -4343,16 +4346,42 @@
       return true;
     });
   }
-  function rkPartnerLookupReply(ask, hits) {
+  /* ══ v816v — 업체 조회 2단계 노출 규칙 ══
+     1순위(최상단 1등): 렉카연대 지정·선정 협력업체(RK_PARTNER_SHOPS·등록 DB 매칭) → 나중에 협력업체로 등록·선정되면 자동 1등 승격
+     2순위(빈 지역 보완): 지정 업체가 없거나 추가 필요 시 «없습니다»로 끝내지 않고 네이버·구글 지도 검색 링크로 주변 실제 업체 안내 */
+  function rkPartnerMapLinks(ask) {
+    var raw = String((ask && ask.text) || '').replace(/\s+/g, ' ').trim();
+    var q = raw.replace(/[?.!~…。]+$/g, '')
+      .replace(/\s*(?:좀\s*)?(?:알려\s*주세요|알려\s*줘|알려줘요|알려줘|알려|추천해\s*줘|추천해줘|추천|찾아\s*줘|찾아줘|보여\s*줘|보여줘|해\s*줘|해줘|주세요)\s*$/g, '').trim();
+    if (!q) q = ((ask && ask.area) ? ask.area + ' ' : '') + '렉카 정비 업체';
+    var enc = encodeURIComponent(q);
+    return { query: q, naver: 'https://map.naver.com/p/search/' + enc, google: 'https://www.google.com/maps/search/?api=1&query=' + enc };
+  }
+  function rkPartnerMapCard(links) {
+    if (!links) return null;
+    try {
+      var d = document.createElement('div');
+      d.className = 'rk-partner-links'; d.setAttribute('data-partner-links', '1');
+      d.innerHTML = '<a class="rk-partner-link nv" data-partner-map="naver" href="' + esc(links.naver) + '" target="_blank" rel="noopener">🟢 네이버 지도</a>'
+        + '<a class="rk-partner-link gg" data-partner-map="google" href="' + esc(links.google) + '" target="_blank" rel="noopener">📍 구글 지도</a>'
+        + '<span class="rk-partner-links-note">주변 실제 업체 검색 · 렉카연대 지정업체가 항상 1순위</span>';
+      return d;
+    } catch (e0) { return null; }
+  }
+  function rkPartnerLookupReply(ask, hits, links) {
     var area = (ask && ask.area) ? String(ask.area) : '';
     var where = area ? (area + ' 지역') : '이 지역';
-    if (!hits || !hits.length) return '현재 ' + where + '에 등록된 업체가 아직 없습니다.';
-    var L = [area ? ('네! ' + where + '에서 확인된 업체예요.') : '네! 확인된 업체예요.'];
+    var mapHint = '아래 [네이버 지도]·[구글 지도] 버튼으로 주변 실제 업체를 바로 찾아보세요.';
+    if (!hits || !hits.length) {
+      return where + '에는 아직 렉카연대 지정(등록) 업체가 없어요. ' + mapHint + ' 협력업체로 등록·선정되면 이 자리에 1순위로 자동 안내됩니다.';
+    }
+    var L = [area ? ('네! ' + where + '에서 확인된 렉카연대 지정 업체예요.') : '네! 확인된 렉카연대 지정 업체예요.'];
     hits.slice(0, 4).forEach(function (h) {
       var tag = h.src === 'builtin' ? '렉카연대 제휴 공업사' : '렉카연대 24시 등록 업체';
       L.push('• ' + h.name + ' (' + tag + ')' + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : '') + (h.fields ? ' · ' + h.fields : ''));
     });
     if (!hits.some(function (h) { return h.src === 'db'; })) L.push('등록 DB에는 ' + where + ' 업체가 아직 등록돼 있지 않아, 기본 내장 제휴 공업사로 안내해 드렸어요.');
+    L.push('주변 다른 업체가 더 필요하면 ' + mapHint + ' 대표님이 협력업체로 등록·선정하시면 이 목록 1순위에 자동으로 올라갑니다.');
     return L.join('\n');
   }
   async function rkPartnerLookupRun(text, cmd) {
@@ -4369,10 +4398,18 @@
       var _mpP815m = state.mapPos || DEFAULT_LOC;
       hits = rk815mSortPlaces(hits, { userLat: _mpP815m.lat, userLng: _mpP815m.lng, keywords: String(cmd.text || '').split(/[\s,]+/).filter(Boolean) });
     }
-    var reply = rkPartnerLookupReply(cmd, hits);
-    if (!hits.length && !dbOk) reply = '등록 업체 DB를 지금 불러오지 못했어요. 잠시 뒤 다시 말씀해 주세요.';
-    try { window.__talkPartnerLookup = { text: String(text || ''), area: cmd.area || '', dbOk: dbOk, dbCount: dbOk ? db.items.length : -1, hits: hits.map(function (h) { return { src: h.src, name: h.name, tel: h.tel }; }), reply: reply, at: Date.now() }; } catch (ePl0) {}
-    return { reply: reply, hits: hits, dbOk: dbOk };
+    /* v816v — 1순위(최상단): 내장 지정·선정 협력업체(RK_PARTNER_SHOPS) → 그 뒤 등록 DB */
+    if (hits.length > 1) {
+      var _desig = hits.filter(function (h) { return h && h.src === 'builtin'; });
+      var _others = hits.filter(function (h) { return !(h && h.src === 'builtin'); });
+      hits = _desig.concat(_others);
+    }
+    var links = rkPartnerMapLinks(cmd);
+    var dom = rkPartnerMapCard(links);
+    var reply = rkPartnerLookupReply(cmd, hits, links);
+    if (!dbOk && hits.length) reply += '\n※ 등록 DB를 지금 불러오지 못해 기본 내장 협력업체 기준으로 안내했어요.';
+    try { window.__talkPartnerLookup = { text: String(text || ''), area: cmd.area || '', dbOk: dbOk, dbCount: dbOk ? db.items.length : -1, hits: hits.map(function (h) { return { src: h.src, name: h.name, tel: h.tel }; }), map: links, designatedTop: hits.length ? (hits[0].src || '') : '', reply: reply, at: Date.now() }; } catch (ePl0) {}
+    return { reply: reply, hits: hits, dbOk: dbOk, links: links, dom: dom };
   }
   function matchShopRegCmd(text, act, cmd) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -5044,7 +5081,7 @@
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
       var plRes = await rkPartnerLookupRun(text, plCmd);
-      finishWithReply(plRes.reply, { intent: 'partnerlookup', command: '업체 조회' }, null);
+      finishWithReply(plRes.reply, { intent: 'partnerlookup', command: '업체 조회' }, null, plRes.dom ? { dom: plRes.dom } : null);
       return;
     }
     /* v814i (steering #544·#547·#548) — «출동 업체 등록»·«견인 업체 등록»·«업체 등록»·«○○렉카로 등록함» 말귀
@@ -21983,7 +22020,9 @@
      · 범위가 넓은 차종(파비스 5.5~8.5톤 · 맥쎈 5~9.5톤 · 노부스 4.5~25톤)은 대표 톤수로 계산하고 «차량등록증 톤수 확인» 안내를 함께 단다. */
   var RK_VEHICLE_MASTER = [
     { k: 'small',  label: '포터·봉고·라보·다마스',        range: '1톤 이하',     ton: 1,   seg: 0, names: ['라보', '다마스', '포터', '포터2', '포터II', '봉고', '봉고3'], note: '' },
+    { k: 'pass',   label: '승용·경차·SUV·스타렉스·그랜드스타렉스·스타리아·카니발', range: '2.5톤 미만', ton: 1, seg: 0, names: ['그랜드스타렉스', '그랜드 스타렉스', '스타렉스', '스타리아', '카니발', '승용차', '승용', '경차', 'SUV', '에스유브이', '세단', '아반떼', '소나타', '쏘나타', '그랜저', '제네시스', 'G80', 'G90', 'K5', 'K7', 'K8', 'K9', '모닝', '레이', '캐스퍼', '싼타페', '투싼', '스포티지', '쏘렌토', '셀토스', '코란도', '렉스턴', '토레스', '티볼리', '말리부', 'SM6', 'QM6', '아이오닉', 'EV6', 'EV9', '테슬라', '아우디', '포르쉐', '에쿠스', '체어맨'], note: '' },
     { k: 'mighty', label: '마이티·엘프·더쎈',             range: '2.5~3.5톤',    ton: 3.5, seg: 1, names: ['마이티', '엘프', '이스즈엘프', '더쎈', '카운티'], note: '' },
+    { k: 'midcargo', label: '중형화물(2.5~4톤)', range: '2.5~4톤', ton: 3.5, seg: 1, names: ['중형화물', '중형 화물'], note: '' },
     { k: 'mid',    label: '메가트럭·구쎈·중형트럭',       range: '4.5~5톤',      ton: 5,   seg: 2, names: ['메가트럭', '구쎈', '중형트럭'], note: '구쎈은 8.5톤 사양도 있어요 — 8.5톤이면 4구간(8~12톤), 차량등록증 톤수 확인' },
     { k: 'pavis',  label: '파비스',                       range: '5.5~8.5톤',    ton: 7,   seg: 2, names: ['파비스'], note: '파비스는 5.5~8.5톤 사양 — 8.5톤 고하중 사양은 4구간(8~12톤), 차량등록증 톤수 확인' },
     { k: 'maxen',  label: '맥쎈',                         range: '5~9.5톤',      ton: 8.5, seg: 3, names: ['맥쎈'], note: '맥쎈은 5~9.5톤 사양 — 5~7.5톤 사양은 3구간(4~8톤), 차량등록증 톤수 확인' },
@@ -21995,13 +22034,14 @@
   ];
   function rkVehicleScan(text) {
     var s = String(text == null ? '' : text);
+    var sl = s.toLowerCase();
     var hits = [], i, j, g, w;
     for (i = 0; i < RK_VEHICLE_MASTER.length; i++) {
       g = RK_VEHICLE_MASTER[i];
       var bi = -1, bw = '';
       for (j = 0; j < g.names.length; j++) {
         w = g.names[j];
-        var idx = s.indexOf(w);
+        var idx = sl.indexOf(String(w).toLowerCase());
         if (idx >= 0 && (bi < 0 || idx < bi)) { bi = idx; bw = w; }
       }
       if (bi >= 0) hits.push({ k: g.k, label: g.label, range: g.range, ton: g.ton, seg: g.seg, word: bw, note: g.note || '', at: bi });
@@ -22122,7 +22162,7 @@
       for (var j = 0; j < ws.length; j++) x = x.split(ws[j]).join(' ');
     }
     x = x.replace(/카고크레인|크레인|구난장비|기중기/g, ' ');
-    x = x.replace(/마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보\s*FH|볼보트럭|스카니아|벤츠\s*악트로스|악트로스|만\s*TGX|TGX|대형트럭/g, ' ');   /* v815g ② 차종명은 지명이 아니다 */
+    x = x.replace(/마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|중형\s*화물|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보\s*FH|볼보트럭|스카니아|벤츠\s*악트로스|악트로스|만\s*TGX|TGX|대형트럭|그랜드\s*스타렉스|스타렉스|스타리아|카니발|승용차|승용|경차|SUV|에스유브이|세단|아반떼|소나타|쏘나타|그랜저|제네시스|G80|G90|K5|K7|K8|K9|모닝|레이|캐스퍼|싼타페|투싼|스포티지|쏘렌토|셀토스|코란도|렉스턴|토레스|티볼리|말리부|SM6|QM6|아이오닉|EV6|EV9|테슬라|아우디|포르쉐|에쿠스|체어맨/gi, ' ');   /* v816v — 차종명은 지명이 아니다 */
     x = x.replace(/긴급출동|견인차비용|견인요금|견인비용|견인비|견인료|구난요금|구난비용|구난비|크레인요금|크레인비|레카비|레커비|렉카비|렉카차요금|렉카요금|토잉비용|토잉비|토잉|견적서?|계산서?|요금|비용|얼마(?:야|예요|에요|인가요|입니다)?|알려줘|알려|해줘|뭐야|어때|인가요|입니까|입니다|이에요|예요|이구요|구요|좀|약/g, ' ');
     x = x.replace(/견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서|끌고가는|운임|단가|출동비/g, ' ');
     var toks = x.split(/\s+/), out = [];
@@ -22300,6 +22340,8 @@
     if (mm) return ko[mm[1]] || 1;
     return 0;
   }
+  /* ══ v816v — 차종명(모델)이 있는데 마스터에 없을 때 이전 차(마이티 3.5톤 등)의 톤수를 메모·이력에서 물려받지 않는다 (#743 스타렉스 10km → 2구간 오계산 원인) ══ */
+  var RK816V_MODEL_GUARD_RE = /(스타렉스|스타리아|카니발|아반떼|소나타|쏘나타|그랜저|제네시스|g80|g90|k5|k7|k8|k9|모닝|레이|캐스퍼|싼타페|투싼|스포티지|쏘렌토|셀토스|코란도|렉스턴|토레스|티볼리|말리부|sm6|qm6|아이오닉|ev6|ev9|테슬라|벤츠|비엠더블유|bmw|아우디|볼보|포르쉐|미니|승용|세단|승합|에스유브이|suv|경차|전기차|캠핑카|카라반)/i;
   function matchQuoteEstimateCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
@@ -22310,10 +22352,13 @@
     var slots = rkQuoteExtract(s);
     /* ══ v816f ⑫ (steering #151488 · #151500) — «차종·톤수·특장·적재·위치» 5고정슬롯 조각조각 이어지는 문맥 누적 ══
        «25톤» → «냉탑» → «가득실림» → «15키로» → «얼마야» 처럼 슬롯만 말하는 턴이 이어져도 직전 슬롯을 유지·병합한다(30분 유효) */
+    var _newVehNoMatch = false;
+    try { _newVehNoMatch = !(slots.vehicleTon > 0) && RK816V_MODEL_GUARD_RE.test(s); } catch (eNv816v) {}
+    if (_newVehNoMatch) { try { state.rk816fMemo = null; } catch (eNvMem0) {} }
     try {
       var _M = state.rk816fMemo || null;
       var _mOk = !!(_M && _M.at && (Date.now() - _M.at) < 30 * 60 * 1000);
-      if (_mOk) {
+      if (_mOk && !_newVehNoMatch) {
         if (!(slots.vehicleTon > 0) && _M.ton > 0) { slots.vehicleTon = _M.ton; slots.vehicleRaw = _M.ton + '톤'; if (_M.vehicleHit) slots.vehicleHit = _M.vehicleHit; }
         if (!(slots.km > 0) && _M.km > 0) slots.km = _M.km;
         if (!slots.origin && _M.origin) slots.origin = _M.origin;
@@ -22341,7 +22386,7 @@
       }
     } catch (eMm0) {}
     /* v816e #686 — 차종 없이 거리·경로만 말한 후속 턴이면 직전 대화의 차종/톤수/적재를 이어 붙인다 */
-    if (!slots.vehicleTon && (slots.km > 0 || slots.origin || slots.dest) && !slots.craneOnly) {
+    if (!slots.vehicleTon && !_newVehNoMatch && (slots.km > 0 || slots.origin || slots.dest) && !slots.craneOnly) {
       var _carry = rkQuoteHistoryVeh();
       if (_carry && _carry.ton > 0) {
         slots.vehicleTon = _carry.ton; slots.vehicleRaw = _carry.ton + '톤';
@@ -22433,7 +22478,9 @@
       try { window.__talkCraneReceipt = { lines: gLines.slice(), total: totalG, base: baseG, extraN: extraN, extraAmt: extraAmtG, winchN: wn0, winchAmt: winchAmtG, otH: otH0, otUnit: otUnitG, otAmt: otAmtG, craneN: cn0, at: Date.now() }; } catch (eGr0) {}
       return gLines.join('\n');
     }
-    var seg = (q.ton > 0) ? rkQuoteSegOf(q.ton) : -1;
+    /* v816v — 트레일러·추레라는 톤수와 무관하게 5구간 (기존 주석 규칙을 실제 계산에도 반영) */
+    var _isTrailer = !!(q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0);
+    var seg = (q.ton > 0) ? rkQuoteSegOf(q.ton) : (_isTrailer ? 4 : -1);
     var lines = [];
     /* ══ v816f ⑧ (#151416) — 요금 설명은 «영수증형 5줄 핵심»만: 톤수·차종이 확인되면 장황한 반복 설명을 전부 뺀다 ══
        견인·구난 비용: {합계}원 (부가세 포함) / {N}구간: {기본요금}원 / 거리: {km}km / 하체작업: 유/무 ({하체금액}) / 할증: {내용} */
@@ -25443,7 +25490,7 @@
     /* v815g — 차종명 마스터 · «표로줘» 견적 표/표준 요금표 프리필 · 경로 지도 노출 정리 · 견적 표시 */
     RK_VEHICLE_MASTER: RK_VEHICLE_MASTER, rkVehicleScan: rkVehicleScan, matchQuoteTableCmd: matchQuoteTableCmd, rkQuoteTableHtml: rkQuoteTableHtml, rkQuoteTableRows: rkQuoteTableRows, rkQuoteApplyToDocSet: rkQuoteApplyToDocSet, rkQuoteCtxRecent: rkQuoteCtxRecent, PF_HIDDEN_KEYS: PF_HIDDEN_KEYS,
     /* v815k — 업체 DB 우회 조회(내장 협력 공업사 포함) · 배경색별 라이브 점 자동 대비 */
-    RK_PARTNER_SHOPS: RK_PARTNER_SHOPS, matchPartnerLookupCmd: matchPartnerLookupCmd, rkPartnerLookupRun: rkPartnerLookupRun, rkPartnerLookupFilter: rkPartnerLookupFilter, rkPartnerLookupReply: rkPartnerLookupReply, rkPartnerAreaOf: rkPartnerAreaOf, rkPartnerShopsBuiltin: rkPartnerShopsBuiltin, rkPartnerRecordsFromDb: rkPartnerRecordsFromDb,
+    RK_PARTNER_SHOPS: RK_PARTNER_SHOPS, matchPartnerLookupCmd: matchPartnerLookupCmd, rkPartnerLookupRun: rkPartnerLookupRun, rkPartnerLookupFilter: rkPartnerLookupFilter, rkPartnerLookupReply: rkPartnerLookupReply, rkPartnerMapLinks: rkPartnerMapLinks, rkPartnerAreaOf: rkPartnerAreaOf, rkPartnerShopsBuiltin: rkPartnerShopsBuiltin, rkPartnerRecordsFromDb: rkPartnerRecordsFromDb,
     rkDotAutoContrast: rkDotAutoContrast, rkDotAutoContrastInit: rkDotAutoContrastInit, RK_DOT_SEL: RK_DOT_SEL,
     /* v815l — 네이버 질문·사진 연관 순 추천 칩 · 업체 중복 제거(dedupe) */
     rkNaverChipsRender: rkNaverChipsRender, rkNaverChipsFor: rkNaverChipsFor, rkNaverCatOf: rkNaverCatOf, rkNaverNoteQuestion: rkNaverNoteQuestion, rkNaverNoteVision: rkNaverNoteVision, rkNaverCtxGet: function () { return rkNaverCtx; }, RK_NV_CHIP_RULES: RK_NV_CHIP_RULES, RK_NV_CHIPS_DEFAULT: RK_NV_CHIPS_DEFAULT,

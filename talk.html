@@ -102,6 +102,8 @@
 <link rel="stylesheet" href="assets/rk-v816t.css?v=816t">
 <!-- v816u — 41차 미리보기(로컬 전용·배포 보류): ① 홈 무대 좌우 여백 0px(화면 끝까지 꽉 차게 · overflow-x hidden) ② «말로 다 한다» 밤하늘 오로라 +30% 밝게 + 중앙 사파이어·하늘빛 Halo ③ 극심플 4요소(상단 «나/레키» 고대비 자막 · 테두리 없는 EL-LED 좌우 92% 길게 · 중앙 3색 유리 원형 레키 톡마이크 · 크고 위로 올린 [통화 종료]) — 오늘의 레키 배지·인사 네모 액자 컷·힌트 칩·👂 상태 알약 숨김/삭제 ④ 3색 상태(🔵 대기·🟢 듣고 있음·🔴 말하는 중 · 원 안 미니 레키 얼굴 · 바운스 0) → rk-v816u.css · rk-v816u.js -->
 <link rel="stylesheet" href="assets/rk-v816u.css?v=816u">
+<!-- v816v — 42차 미리보기(로컬 전용·배포 보류): ① 전 차종 계산기↔AI 1·2구간 통일(#743 스타렉스=1구간) ② 요금계산기 크레인·윈치 흰 숫자(대비≥7:1)+설명 잘림 0+합계 기준선 정렬 ③ 만능 카메라 30장+부드러운 글씨 ④ 업체 조회 2단계(지정 1순위+지도 링크) -->
+<link rel="stylesheet" href="assets/rk-v816v.css?v=816v">
 </head>
 <body>
 <!-- v816n — 오프닝 인트로(첫 방문 3.0초 / 재방문 1.5초 · 어디든 톡·[건너뛰기 ›] 즉시 페이드아웃). 기존 .rk-intro 없음(v815d 제거) → 중복 2중 인트로 0. 뒤의 talk.html 홈은 그대로 백그라운드 로딩 -->
@@ -804,9 +806,12 @@
           <div class="sf-bottom" id="sfBottom">
             <div class="sf-break" id="sfBreak"></div>
             <div class="sf-sums" aria-live="polite">
-              <span class="sf-sum"><i>공급가</i><b id="sfSupply">0원</b></span>
-              <span class="sf-sum"><i>부가세</i><b id="sfVat">0원</b></span>
-              <span class="sf-sum total"><i>합계</i><b id="sfTotal">0원</b></span>
+              <span class="sf-sum-lb"><i>공급가</i></span>
+              <span class="sf-sum-lb"><i>부가세</i></span>
+              <span class="sf-sum-lb total"><i>합계</i></span>
+              <span class="sf-sumc"><b id="sfSupply">0원</b></span>
+              <span class="sf-sumc"><b id="sfVat">0원</b></span>
+              <span class="sf-sumc total"><b id="sfTotal">0원</b></span>
             </div>
             <div class="sf-acts">
               <button type="button" class="sf-act main" id="sfOpenTable"><b>② 전체 표준 요금표 열기</b><small>3장 서류 세트</small></button>
@@ -1238,7 +1243,7 @@
     <!-- v815j — 상단 투명 유리 헤더(정교 배열): [● N/25] · [렉카연대 24시 · 사진판독 카메라 / 목적] · [닫기] + 둘째 줄 타임마크·플래시 -->
     <div class="ct-cam-top" id="ctCamTop">
       <div class="ct-top-row">
-        <span class="ct-count" id="ctCamCount" data-live="1" aria-label="연속 촬영 장수"><i class="ct-livedot" aria-hidden="true"></i><b id="ctCamCountN">0</b><span class="ct-count-max">/ 25</span></span>
+        <span class="ct-count" id="ctCamCount" data-live="1" aria-label="연속 촬영 장수"><i class="ct-livedot" aria-hidden="true"></i><b id="ctCamCountN">0</b><span class="ct-count-max">/ 30</span></span>
         <div class="ct-purpose" id="ctCamPurpose">
           <b id="ctCamPurposeMain">렉카연대 24시 · 사진판독 카메라</b>
           <span id="ctCamPurposeSub">무엇이든 자동 분류 · 일상·사물 · 서류 · 차량·부품</span>
@@ -1332,8 +1337,8 @@
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
 <script src="assets/boot/m56854.js?v=816l"></script>
 <script src="assets/report-v611.js?v=816l"></script>
-<script src="assets/talk-mode.js?v=816t"></script>
-<script src="assets/rk-talk-cam-v803.js?v=816l"></script>
+<script src="assets/talk-mode.js?v=816v"></script>
+<script src="assets/rk-talk-cam-v803.js?v=816v"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=816l"></script>
 <!-- v815u — 4화면 사고대응·보험사 · 기사 출동 체크리스트 · 현장사진 · 타임마크 · 양방향 다국어 -->
@@ -1377,5 +1382,7 @@
 <script src="assets/rk-v816t.js?v=816t"></script>
 <!-- v816u — 41차 미리보기 보조(홈 여백 0px · 밝은 오로라+Halo · 중앙 3색 유리 원형 레키 톡마이크 + EL-LED 좌우 92% + 큰 [통화 종료]) -->
 <script src="assets/rk-v816u.js?v=816u"></script>
+<!-- v816v — 42차 미리보기 보조(전 차종 구간 통일 검증 표시 · 업체 조회 2단계) -->
+<script src="assets/rk-v816v.js?v=816v"></script>
 </body>
 </html>

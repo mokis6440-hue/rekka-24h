@@ -24,7 +24,7 @@
   /* v815j ② — 옛 기본 위치 상수 폴백 제거: 신선한 GPS를 못 얻으면 «위치 확인 중 / 정확도 낮음»으로 솔직하게 표시 */
   var GEO_OPTS = { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 };
   var GEO_FRESH_MS = 60000;
-  var MAX_SHOTS = 25;
+  var MAX_SHOTS = 30;
   var LOC_PENDING = '위치 확인 중';
   var PHOTO_MEMO_KEY = 'rk_photo_memo_v1';
   var LOAD_TXT = '카메라 준비 중 · 현장/번호판/부품/문서 자동 판독';
@@ -77,7 +77,7 @@
     /* v807b — 사진 하단 반투명 라벨(캔버스 합성 · 원본 훼손 없음) */
     labelRes: null, labelText: '', labelMed: false, labelMode: 'label', labelCanvas: null, labelShot: '',
     guide: '',                                 /* v807d — 카메라 위 한 줄 안내(고장 부위 비춰 보기) */
-    /* v815j ① 연속 촬영 1~25장 버퍼 + ② 신선한 GPS 상태 */
+    /* v815j ① 연속 촬영 1~30장 버퍼 + ② 신선한 GPS 상태 */
     shots: [], capturing: false, bundleBusy: false,
     geoAt: 0, geoAcc: 0, geoName: null, geoStatus: 'idle', geoP: null,
     lastBundle: null, saves: 0
@@ -697,7 +697,7 @@
       flashFx.classList.remove('go'); void flashFx.offsetWidth; flashFx.classList.add('go');
     } catch (e) {}
   }
-  /* ══ v815j ① — 저장 없이 연속 촬영 1~25장: 셔터는 버퍼에 쌓고 [저장 · 분석]으로 한 번에 ══ */
+  /* ══ v815j ① — 저장 없이 연속 촬영 1~30장: 셔터는 버퍼에 쌓고 [저장 · 분석]으로 한 번에 ══ */
   function setPurpose(main, sub) {
     if (purposeMain && main) purposeMain.textContent = main;
     if (purposeSub && sub) purposeSub.textContent = sub;
@@ -751,7 +751,7 @@
   }
   function doShoot() {
     if (!S.open) return false;
-    if (S.shots.length >= MAX_SHOTS) { showToast('최대 25장까지 찍었어요 — [저장 · 분석]을 눌러 주세요'); return false; }
+    if (S.shots.length >= MAX_SHOTS) { showToast('최대 ' + MAX_SHOTS + '장까지 찍었어요 — [저장 · 분석]을 눌러 주세요'); return false; }
     if (!video.videoWidth || !video.videoHeight) { showToast('카메라 화면이 아직 준비 중이에요 · 잠시 뒤 다시 눌러 주세요'); return false; }
     var dataUrl = captureDataUrl();
     if (!dataUrl || dataUrl.length < 200) { showToast('사진을 찍지 못했어요 · 한 번 더 눌러 주세요'); return false; }
@@ -766,14 +766,14 @@
     updateShotUI();
     armIdle();
     try { window.__talkCamLastShot = { id: shot.id, at: shot.at, loc: shot.loc, len: dataUrl.length }; window.__talkCamShoots = (window.__talkCamShoots || 0) + 1; } catch (e0) {}
-    if (S.shots.length >= MAX_SHOTS) showToast('25 / 25장 가득 찼어요 — [저장 · 분석]을 눌러 주세요');
+    if (S.shots.length >= MAX_SHOTS) showToast(MAX_SHOTS + ' / ' + MAX_SHOTS + '장 가득 찼어요 — [저장 · 분석]을 눌러 주세요');
     else showToast(S.shots.length + ' / ' + MAX_SHOTS + '장 촬영됨 · 이어서 찍어도 돼요');
     return true;
   }
   function shoot() {
     if (!S.open) return false;
     if (!S.stream || !S.track) { showToast('카메라가 아직 준비 중이에요 · 잠시 뒤 다시 눌러 주세요'); return false; }
-    if (S.shots.length >= MAX_SHOTS) { showToast('최대 25장까지 찍었어요 — [저장 · 분석]을 눌러 주세요'); return false; }
+    if (S.shots.length >= MAX_SHOTS) { showToast('최대 ' + MAX_SHOTS + '장까지 찍었어요 — [저장 · 분석]을 눌러 주세요'); return false; }
     if (S.capturing) return true;
     /* v815j ② — 위치가 없거나 60초 넘은 캐시 좌표면 촬영 직전에 maximumAge:0 로 새로 조회 */
     if (geoFresh() && S.locName) return doShoot();
@@ -784,7 +784,7 @@
     locate(true).then(function () { S.capturing = false; if (S.open) doShoot(); });
     return true;
   }
-  /* [저장 · 분석]: 1장 = 기존 단일 분석+저장 · 2~25장 = 일괄 저장 + 여러 각도 종합 묶음 분석 */
+  /* [저장 · 분석]: 1장 = 기존 단일 분석+저장 · 2~30장 = 일괄 저장 + 여러 각도 종합 묶음 분석 */
   /* v816a — 톡방 입력칸 왼쪽 [사진(갤러리)]로 고른 사진 → 기존 사진 판독 파이프라인
      (1장: analyzeShot / 여러 장: analyzeBundle 종합 묶음 판독) — 카메라 앨범 선택과 같은 길 */
   function pickGallery(urls) {
@@ -2025,7 +2025,7 @@
     camLabelGet: function () { return { mode: S.labelMode, text: S.labelText, full: S.labelFull || '', med: S.labelMed, hasShot: !!S.labelShot, canvas: !!S.labelCanvas }; },
     /* v807d — 카메라 위 한 줄 안내 */
     setGuide: setGuide, getGuide: function () { return S.guide; },
-    /* v815j ① — 연속 촬영 1~25장 버퍼 · × 삭제 · 초기화 · [저장 · 분석] */
+    /* v815j ① — 연속 촬영 1~30장 버퍼 · × 삭제 · 초기화 · [저장 · 분석] */
     saveAnalyze: saveAnalyze, removeShot: removeShot, clearShots: clearShots, doShoot: doShoot, pickGallery: pickGallery,
     getShots: function () { return S.shots.slice(); },
     getShotCount: function () { return S.shots.length; },
