@@ -261,21 +261,22 @@
     }
   }
   function ledLevels(st, t) {
+    /* v816t — EL-LED 파장 차분하게: 최대 3칸 · 느린 주기 · 낮은 진폭 (테두리 0 유지) */
     var out = [];
     for (var c = 0; c < 16; c++) {
       var v;
       if (st === 'listening') {
-        v = Math.abs(0.5 + 0.5 * Math.sin(t * 8.4 + c * 0.9) * Math.sin(t * 3.6 + c * 0.41)) * 3.6 + ((c % 4 === 1) ? 0.75 : 0.15);
+        v = Math.abs(0.5 + 0.5 * Math.sin(t * 4.6 + c * 0.9) * Math.sin(t * 2.1 + c * 0.41)) * 3.0 + ((c % 4 === 1) ? 0.6 : 0.12);
         v = Math.max(1, Math.min(4, Math.round(v)));
       } else if (st === 'speaking') {
-        v = Math.abs(0.5 + 0.5 * Math.sin(t * 9.2 + c * 0.72) * Math.cos(t * 4.3 - c * 0.33)) * 4 + 0.3;
+        v = Math.abs(0.5 + 0.5 * Math.sin(t * 5.0 + c * 0.72) * Math.cos(t * 2.4 - c * 0.33)) * 3.1 + ((c % 4 === 2) ? 0.64 : 0.16);
         v = Math.max(1, Math.min(4, Math.round(v)));
       } else if (st === 'thinking') {
-        v = 0.5 + 0.5 * Math.sin(t * 4.6 + c * 0.6);
-        v = Math.max(1, Math.min(3, Math.round(v * 2 + 0.4)));
+        v = 0.5 + 0.5 * Math.sin(t * 2.6 + c * 0.6);
+        v = Math.max(1, Math.min(2, Math.round(v * 1.4 + 0.3)));
       } else {
-        v = 0.5 + 0.5 * Math.sin(t * 1.4 + c * 0.55);
-        v = Math.max(1, Math.min(2, Math.floor(v * 2) + 1));
+        v = 0.5 + 0.5 * Math.sin(t * 0.9 + c * 0.55);
+        v = Math.max(1, Math.min(2, Math.floor(v * 1.2) + 1));
       }
       out.push(v);
     }
@@ -505,8 +506,8 @@
     try { sub.classList.remove('is-flash'); void sub.offsetWidth; sub.classList.add('is-flash'); } catch (e) {}
   }
   function setSub(user, ai) {
-    if (user !== undefined && user !== null) RM.lastUser = clean(user).slice(0, 180);
-    if (ai !== undefined && ai !== null) RM.lastAi = clean(ai).slice(0, 240);
+    if (user !== undefined && user !== null) RM.lastUser = clean(user).slice(0, 240);   /* v816t — 자막 글씨 상단 배치·긴 답변 안 잘리게(최대 900자·스크롤) */
+    if (ai !== undefined && ai !== null) RM.lastAi = clean(ai).slice(0, 900);
     renderSub();
     log('Sub', { user: RM.lastUser, ai: RM.lastAi, at: now() });
   }
@@ -611,7 +612,7 @@
     if (!s) return;
     log('UserSaid', { text: s.slice(0, 100), at: now() });
     if (RM.on) {
-      RM.lastUser = s.slice(0, 180); RM.lastAi = '';
+      RM.lastUser = s.slice(0, 240); RM.lastAi = '';
       renderSub();
     }
     if (isNewsCmd(s)) { openLiveNews(); return; }
@@ -625,7 +626,7 @@
     var s = clean(txt);
     if (!s) return;
     if (RM.on) {
-      RM.lastAi = s.slice(0, 240);
+      RM.lastAi = s.slice(0, 900);
       renderSub();
     }
   }

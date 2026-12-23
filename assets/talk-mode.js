@@ -828,7 +828,7 @@
   function dragMoveH(clientY) {
     var r = root.getBoundingClientRect();
     var total = root.clientHeight || window.innerHeight;
-    var minH = Math.min(total * 0.14, 112);
+    var minH = (state.view === 'home') ? 40 : Math.min(total * 0.14, 112);   /* v816t ⑤ — 홈: 상단 슬림 바(40px)까지 밀어 올려 톡방 90%+ */
     var maxH = dragMaxPx();
     var h = Math.max(minH, Math.min(maxH, clientY - r.top));
     if (h > total - 190) syncDockMetrics();
@@ -850,7 +850,8 @@
   }
   function snapAutoDrag(d, curH, total) {
     var maxH = dragMaxPx();
-    var collapsedH = state.view === 'home' ? Math.round(total * 0.29) : 112;
+    var homeFold = (state.view === 'home');   /* v816t ⑤ — 홈은 항상 상단 슬림 바 40px(톡방 90%+)로 안착 */
+    var collapsedH = homeFold ? 40 : 112;
     var autoBaseH;
     if (isFreshScreen()) autoBaseH = Math.round(total * 0.43);
     else if (d.startMode && d.startMode !== 'collapsed' && d.startH > total * 0.30 && d.startH < total * 0.60) autoBaseH = Math.round(d.startH);
@@ -867,11 +868,13 @@
       var dd = Math.abs(curH - cands[i].h);
       if (dd < best) { best = dd; pick = cands[i]; }
     }
+    if (homeFold) pick = cands[0];   /* v816t — 홈 자동 드래그는 항상 40px 로 안착 */
     snapClassOn();
     if (pick.k === 'fold') {
       if (state.sizeLock) { state.sizeLock = ''; root.setAttribute('data-size', ''); }
       state.pin = true; root.setAttribute('data-pin', '1'); appPane.style.height = '';
       setMode('collapsed');
+      if (state.view === 'home' && collapsedH <= 40) { try { appPane.style.height = '40px'; } catch (eCt90) {} }
       if (state.view !== 'home') { try { window.__talkMiniFromDrag = (window.__talkMiniFromDrag || 0) + 1; } catch (eMd0) {} }
       noteActivity(); syncDeepClass(); updateGrabLabel();
     } else if (pick.k === 'base') {
@@ -3274,6 +3277,13 @@
       if (q === b) break;
     }
     q = q.replace(/\s+/g, ' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
+    /* v816t (#732) — «이선희 소녀의 기도 노래 틀어줘» 끝말 '노래/음악/곡/영상' 제거 → 순수 곡명·가수명으로 검색 */
+    for (var qn = 0; qn < 3; qn++) {
+      var qb = q;
+      q = q.replace(/(?:^|\s)(?:노래|음악|곡|영상|동영상|뮤직비디오|뮤비)\s*$/i, ' ').trim();
+      if (q === qb) break;
+    }
+    q = q.replace(/\s+/g, ' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
     /* 인사·연결어만 남은 경우는 검색어 없음으로 본다 */
     if (/^(영상|동영상|뮤직|음악|노래|유튜브|유투브|youtube|아무거나|아무\s*영상|인기\s*영상|인기\s*음악|뭐든|뭐든지)$/i.test(q)) q = '';
     return { raw: s, q: q || YT_DEFAULT_Q, kw: q, empty: !q };
@@ -3329,7 +3339,14 @@
     return { kind: 'youtube', q: s };
   }
 
-  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0, listHidden: false, fold: true, split: false, splitActive: 1, splitIdx2: -1 };   /* v801r — listHidden: “영상만 보여줘” 목록 숨김 · v811 2분할(활성 1칸만 소리 ON) · v816h fold: 검색 목록 기본 1줄(2개) + [더보기 ▾] */
+  /* v816t #733 — «노래가 안 나온다고»·«노래 안 나와»·«영상이 안 나와요» 재발화 감지 */
+  function isYtFailReask(s) {
+    var t = String(s || '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 40) return false;
+    if (!/(노래|영상|곡|음악|유튜브|유투브)/.test(t)) return false;
+    return /(안\s*(?:나와|나와요|나온다|나온다고|나오|나옴|나와서|들려|들려요|돌아|돌아와|돌아와요|찾아|찾아요|찾아져|되|돼|돼요)|못\s*(?:찾|들|나)|노래가\s*안|소리가\s*안|화면이\s*안|안\s*나온|않\s*나와)/.test(t);
+  }
+  var ytState = { q: '', kw: '', items: [], idx: 0, seq: 0, listHidden: false, fold: true, split: false, splitActive: 1, splitIdx2: -1, lastFail: null, _retryNext: false };   /* v801r — listHidden: “영상만 보여줘” 목록 숨김 · v811 2분할(활성 1칸만 소리 ON) · v816h fold: 검색 목록 기본 1줄(2개) + [더보기 ▾] · v816t lastFail: 직전 실패 곡(#733) */
   /* v801r (steering #415/#416) — 유튜브 목록 숨기기/다시 보기
      “유튜브 목록 지워줘” · “밑에 목록 지워줘” · “목록 치워줘” · “영상만 보여줘” → #ytList 숨겨 플레이어만
      “목록 다시 보여줘” → 다시 펌 */
@@ -3404,6 +3421,7 @@
     if (ytFallback) ytFallback.hidden = true;
     if (ytPlayerWrap) ytPlayerWrap.hidden = false;
     ytFrame.hidden = false;
+    try { root.classList.remove('rk816t-yt-fail'); } catch (eYtF4) {}
     ytFrame.removeAttribute('data-blank');
     ytFrame.setAttribute('data-vid', String(it.id));
     ytFrame.src = it.liveChannel ? liveTvEmbed(it.liveChannel) : ytEmbedUrl(it.id);   /* v816k — 공식 채널 라이브 embed */
@@ -3571,6 +3589,7 @@
     } catch (eM) {}
   });
   function showYoutubeFallback(q) {
+    try { root.classList.add('rk816t-yt-fail'); } catch (eYtF3) {}
     if (ytFrame) { try { ytFrame.src = 'about:blank'; } catch (eYf) {} ytFrame.removeAttribute('data-vid'); ytFrame.removeAttribute('data-blank'); ytFrame.hidden = true; }
     if (ytPlayerWrap) { ytPlayerWrap.hidden = true; try { ytPlayerWrap.classList.remove('is-empty'); } catch (eYe1) {} }
     if (ytEmpty) ytEmpty.hidden = true;
@@ -3600,6 +3619,7 @@
     var kw = (info && info.kw) || '';
     var seq = ++ytState.seq;
     ytState.q = q; ytState.kw = kw; ytState.items = []; ytState.idx = 0;
+    try { root.classList.remove('rk816t-yt-fail'); } catch (eYtF0) {}
     /* v816h ④ — 이전 곡(민해경 등) 즉시 정지·교체 + 새 검색은 기본 1줄(접힘)으로 */
     try { ytStopCurrent('new-request'); } catch (eYh0) {}
     try { ytState.fold = true; ytSyncFold(); } catch (eYh1) {}
@@ -3617,13 +3637,21 @@
     var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 12) : [];
     if (items.length) {
       ytState.items = items;
+      ytState.lastFail = null;
+      try { window.__talkYtFail = null; ytState._retryNext = false; } catch (eYtF1) {}
       playYoutube(0);
       hideLoading(tk);
       return { ok: true, q: q, kw: kw, title: items[0].title || '', n: items.length, empty: !kw };
     }
     showYoutubeFallback(q);
+    /* v816t #733 — 직전 실패 곡 기억(다음 «노래가 안 나온다고» 재발화에 사용) */
+    try {
+      var _rt816t = ytState._retryNext ? 2 : 0; ytState._retryNext = false;
+      ytState.lastFail = { kw: kw || q, q: q, at: Date.now(), retried: _rt816t };
+      window.__talkYtFail = ytState.lastFail;
+    } catch (eYtF2) {}
     hideLoading(tk);
-    return { ok: false, q: q, kw: kw, n: 0, empty: !kw };
+    return { ok: false, q: q, kw: kw, n: 0, empty: !kw, failed: true };
   }
   if (ytForm) ytForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -5783,6 +5811,31 @@
       finishWithReply(ksong0 ? ('네! 레키 노래방에서 ‘' + ksong0 + '’ 반주를 준비할게요.') : '네! 레키 노래방 무대를 열었어요. 곡 제목을 말하거나 인기 칩을 눌러 보세요.', { intent: 'karaoke', command: 'fn:rkKaraokeOpen' }, null);
       return;
     }
+    /* v816t #733 — «노래가 안 나온다고» 재발화: 직전 실패 곡을 기억 → 정제된 검색어로 한 번 재시도, 다시 실패하면 엉뚱한 가수 추천 대신 곡명 안내 */
+    if (ytState.lastFail && (Date.now() - (ytState.lastFail.at || 0)) < 30 * 60 * 1000 && isYtFailReask(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      var lf816t = ytState.lastFail;
+      if (!(lf816t.retried > 0)) {
+        lf816t.retried = 1; lf816t.at = Date.now(); ytState._retryNext = true;
+        openView('youtube', { query: '유튜브에서 ' + lf816t.kw + ' 틀어줘', raw: lf816t.kw });
+        var retryR816t = null;
+        try { retryR816t = await (state.ytPromise || null); } catch (eYtR0) {}
+        if (gen !== state.chatGen) return;
+        if (retryR816t && retryR816t.ok) {
+          finishWithReply('네! ‘' + lf816t.kw + '’ 영상을 다시 찾아서 위 화면에 틀었어요!', { intent: 'youtube', command: lf816t.kw }, null);
+        } else {
+          finishWithReply('죄송해요, \'' + lf816t.kw + '\'는 유튜브에서 바로 못 찾았어요. 제목이나 가수 이름을 한 번 더 말씀해 주세요.', { intent: 'chat', command: 'yt-fail-retry' }, null);
+        }
+      } else {
+        finishWithReply('죄송해요, \'' + lf816t.kw + '\'는 유튜브에서 바로 못 찾았어요. 제목이나 가수 이름을 한 번 더 말씀해 주세요.', { intent: 'chat', command: 'yt-fail-guide' }, null);
+      }
+      return;
+    }
     /* v816s (#728~#729) — «뉴스 틀어봐·뉴스 틀어줘·뉴스·실시간 뉴스»: 유튜브 검색·«찾지 못했어요»로 빠지지 않고 실시간 뉴스(KBS·YTN·연합뉴스TV) 라이브 직통 */
     if (typeof window !== 'undefined' && window.__rk816sNewsCmd && window.__rk816sNewsCmd(text)) {
       if (state.rec) stopRec('cancel');
@@ -5844,7 +5897,7 @@
 
     var pIntent = fetchJSON(W + '/api/intent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs() })
+      body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) })
     }, 8000);
     /* 분명한 앱 명령이면 레키 AI 호출을 건너뛰어 더 빠르게, 아니면 미리 병렬로 불러 둔다 */
     var locNow = state.mapPos || DEFAULT_LOC;
@@ -5860,6 +5913,13 @@
       /* v814j — 서버가 “내 말 들려?”·“레키야”·“안녕” 같은 일반 대화를 유튜브·탭 명령으로 오분류해도
          일반 AI 대화로 보낸다(#559·#560) */
       if (intent && intent.ok && isYtChatCheck(text)) intent = { ok: true, intent: 'chat', command: '', corrected: '', confidence: 1, needs_confirm: false };
+      /* v816t #734 — 견적 신호 없는 방송·뉴스 파편(«실천 428선 돌파…»)은 서버가 quote 로 보내도 chat 으로 (워커 가드와 2중) */
+      try {
+        if (intent && intent.ok && (intent.intent === 'quote' || intent.intent === 'calc' || intent.tool === 'quote') && !rk816tQuoteSignal(text)) {
+          intent = { ok: true, intent: 'chat', tool: 'none', command: '', corrected: text, confidence: 0.5, needs_confirm: false, candidates: [] };
+          try { window.__talkQuoteGuard816t = { text: text.slice(0, 80), at: Date.now(), n: ((window.__talkQuoteGuard816t && window.__talkQuoteGuard816t.n) || 0) + 1 }; } catch (eQg0) {}
+        }
+      } catch (eQg1) {}
       var act = null;
       if (intent && intent.ok) {
         if (!intent.needs_confirm) act = applyIntent(intent, intent.corrected || text) || applyLocalOnly(intent.corrected || text);
@@ -5919,6 +5979,14 @@
         } catch (eAiAct0) {}
       }
       if (preemptTk && loading.token === preemptTk) cancelLoading();
+      /* v816t #734 — AI 응답이 quote 로 와도 견적 신호 없는 방송 파편이면 chat 으로 */
+      try {
+        if (ai && (ai.intent === 'quote' || ai.intent === 'calc') && !rk816tQuoteSignal(text)) {
+          var _r0 = String(ai.reply || '');
+          ai = Object.assign({}, ai, { intent: 'chat', command: '' });
+          if (/견인·구난 비용|톤수·거리 확인|톤수·차종|표준 요금표/.test(_r0)) ai.reply = '네, 말씀 잘 들었어요. 혹시 차량 견인·출동이 필요하시면 말씀해 주세요.';
+        }
+      } catch (eQg2) {}
       /* v807i — 모델이 quote 로 돌려보낸 견적 질문은 금액이 적혀 있어도 앱 표준요금표로 다시 계산해 안내
          (모델이 160,300원 같은 잘못된 금액을 말하거나 대형차 하체작업비 기본 포함을 빠뜨리던 문제 수정) */
       if (ai && (ai.intent === 'quote' || /(견적|요금|견인비|견인료|구난비|레카비|레커비|렉카비|토잉|크레인비)/.test(String(ai.command || '')))) {
@@ -6414,9 +6482,13 @@
     if (!/[0-9]/.test(s)) return s;
     return s.replace(/1599\s*[-–—]?\s*4984/g, '일오구구, 사구팔사');
   }
+  /* v816t — TTS 발음: «렉카 연대»(띄어 쓴 두 낱말) → «렉카연대» 한 단어로 붙여 정확하게 읽힌다 (화면 글자는 그대로) */
+  function rk816tTtsText(t) {
+    return String(t == null ? '' : t).replace(/(렉카|레카)\s+연대/g, '렉카연대');
+  }
   function speak(text, opts) {
     opts = opts || {};
-    var clean = phoneSpeakText(koreanMoneyText(cleanSpeech(rangeSpeakText(text))));
+    var clean = phoneSpeakText(koreanMoneyText(cleanSpeech(rangeSpeakText(rk816tTtsText(text)))));
     stopSpeak(true);
     if (!clean) { try { if (typeof window.__rk816fOnAnswerDone === 'function') window.__rk816fOnAnswerDone(); } catch (eDnA) {} if (opts.onDone) opts.onDone(); return; }
     var seq = ++state.speakSeq;
@@ -6728,7 +6800,7 @@
   async function aiChatFetch(payload, timeoutMs, onDelta) {
     var tm = timeoutMs || 32000;
     /* v814e ① — 지금 열린 창 목록(openTabs)을 /api/chat(SSE 포함) 요청 바디에 실어 보낸다 */
-    try { payload = Object.assign({}, payload || {}, { openTabs: rkTabOpenTabs() }); } catch (eOT) {}
+    try { payload = Object.assign({}, payload || {}, { openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) }); } catch (eOT) {}
     /* v815i ③ — 4984 관리자 인증(잠금 해제) 상태에서만 worker 에 adminKey 를 실어 보낸다(타인 요청과 분리) */
     try { if (isOwnerAdmin()) payload = Object.assign({}, payload, { adminKey: ADMIN_PASS }); } catch (eAk815i) {}
     function plain() {
@@ -7277,6 +7349,44 @@
     finishWithReply(zr.reply, { intent: 'zero-' + zr.kind, command: 'zero-mode' }, null, zr.dom ? { dom: zr.dom } : null);
     return true;
   }
+  /* ══ v816t ④ 현장 소음 3중 필터 — ① 마이크 noiseSuppression/echo(기존) ② 짧은 무의미 조각·저신뢰(confidence)·반복 소음 컷 ③ 워커 #734 견적 오분류 가드 ══ */
+  var RK816T_FILLER_RE = /^(?:어+|아+|음+|으+|흐음+|그+|저+|뭐|야|응|흥|흠+|에+|에이+|헐|와|우+|쭈|쓰|읏)$/;
+  var rk816tNoiseRep = { last: '', at: 0, n: 0 };
+  function rk816tNoiseCheck(text, meta) {
+    meta = meta || {};
+    var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!s) return { drop: true, why: 'empty' };
+    var t = s.replace(/[\s.,!?~…。、"'“”‘’()\[\]\-]/g, '');
+    if (!t) return { drop: true, why: 'empty' };
+    if (t.length <= 1) return { drop: true, why: 'short' };
+    if (t.length <= 5 && RK816T_FILLER_RE.test(t)) return { drop: true, why: 'filler' };
+    if (/^(.)\1{2,}$/.test(t)) return { drop: true, why: 'repeat' };
+    if (/(.{1,3})\1{2,}/.test(t) && t.length <= 12) return { drop: true, why: 'repeat' };
+    var cf = (meta.confidence != null) ? Number(meta.confidence) : (meta.conf != null ? Number(meta.conf) : null);
+    if (cf != null && isFinite(cf) && cf < 0.35) return { drop: true, why: 'lowconf', conf: cf };
+    /* 반복 소음 — 같은 짧은 조각이 20초 안에 또 나오면 컷 (TV·팬 소리 반복) */
+    var nowT = Date.now();
+    if (t.length <= 6 && rk816tNoiseRep.last === s && (nowT - rk816tNoiseRep.at) < 20000) {
+      rk816tNoiseRep.n++;
+      return { drop: true, why: 'repeat-turn', n: rk816tNoiseRep.n };
+    }
+    rk816tNoiseRep.last = s; rk816tNoiseRep.at = nowT; rk816tNoiseRep.n = 0;
+    return { drop: false, why: '' };
+  }
+  /* v816t #734 — 견적 신호(차종·톤수·거리·견인·요금·출발/도착) 없이 «얼마나» 만 들어간 방송/뉴스 파편은 견적 아님 (워커 rk816tQuoteSignal 과 동일) */
+  function rk816tQuoteSignal(text) {
+    var s = String(text == null ? '' : text).replace(/\s+/g, '');
+    if (!s) return false;
+    if (/(견적|견인|구난|요금|운임|단가|비용|레카|렉카|레커|토잉|크레인|출동비|견인비|견인료|구난비|청구|정산|견인차|견인거리|하체작업|적재|총중량)/.test(s)) return true;
+    if (/\d+(?:\.\d+)?(?:톤|[tT](?![a-zA-Z가-힣]))/.test(s)) return true;
+    if (/\d+(?:\.\d+)?(?:km|키로미터|키로)/i.test(s)) return true;
+    if (/(포터|봉고|라보|다마스|마이티|메가트럭|파비스|노부스|엑시언트|프리마|추레라|트레일러|트랙터|구쎈|더쎈|카운티|스타렉스|스타리아|카니발|아반떼|그랜저|소나타|쏘나타|제네시스|스포티지|싼타페|투싼|모닝|프라이드|포니|테슬라|벤츠|bmw|아우디|포르쉐|수입차|외제차|SUV|승용|승합|트럭|화물|버스|캠핑카|덤프|윙바디|탑차|냉동|카고|경차|세단|전기차|아이오닉)/i.test(s)) return true;
+    if (/(에서|부터).{0,14}까지/.test(s) || /(출발|도착|경유)/.test(s)) return true;
+    var noAdverb = s.replace(/얼마나/g, '');
+    if (/(얼마|비싼|돈|가격)/.test(noAdverb) && /(나와|나오|들어|드는|겠|예요|이에요|인가|할까|정도|이야|야\?|야$|함|인지|원)/.test(noAdverb)) return true;
+    return false;
+  }
+  try { window.__rk816tTalk = { noiseCheck: rk816tNoiseCheck, quoteSignal: rk816tQuoteSignal, isYtFailReask: isYtFailReask, tts: rk816tTtsText }; } catch (e816tT) {}
   async function transcribe(blob) {
     var gen = state.chatGen;
     state.thinking = true; state.busy = true;
@@ -7324,6 +7434,17 @@
           finishTurn();
         }
         return;
+      }
+      /* v816t ④ 현장 소음 3중 필터 — 짧은 조각·저신뢰(confidence<0.35)·반복 소음 컷 (차·빗소리·바람·주변 TV) */
+      if (sttText) {
+        var ng816t = null;
+        try { ng816t = rk816tNoiseCheck(sttText, j); } catch (eNg0) {}
+        if (ng816t && ng816t.drop) {
+          try { window.__talkNoiseDrop = { text: sttText.slice(0, 80), why: ng816t.why, conf: (ng816t.conf != null ? ng816t.conf : (j && j.confidence)), at: Date.now(), n: ((window.__talkNoiseDrop && window.__talkNoiseDrop.n) || 0) + 1 }; } catch (eNg1) {}
+          if (state.continuous) contEmptyFail('noise-' + ng816t.why);
+          else { addBubble('sys', '주변 소음은 듣지 않았어요'); finishTurn(); }
+          return;
+        }
       }
       if (sttText) {
         state.contSilent = 0;   /* v810 — 실제 발화 인식 성공 → 빈 인식 연속 카운트 초기화 */
