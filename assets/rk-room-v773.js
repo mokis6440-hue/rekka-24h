@@ -978,6 +978,14 @@
       /* 미러가 살아 있으면 메인 자체 상태 문구(연결 중…/다시 연결 중…/어렵습니다)·빈 화면 카드는 숨긴다 */
       var stEl = $('cctv-state'); if (stEl && !stEl.hidden) { try { if (window.rkCctvState) window.rkCctvState(''); else stEl.hidden = true; } catch (e1) {} }
       var bl = $('cctv-blank'); if (bl && !bl.hidden) bl.hidden = true;
+      /* v818b — 미러가 그려졌는데도 메인의 자체 스트림 실패로 만들어진 «실시간 영상이 지금은 어렵습니다»
+         폴백 카드(.cctv-pane1-fallback, z3)가 캔버스(z1) 위를 덮어 타일은 LIVE인데 큰 창만 오류로 보였다(실폰 23:09 캡처).
+         미러가 살아 있는 동안은 폴백 카드를 들어낸다 */
+      try {
+        var fbs = st.querySelectorAll('.cctv-pane1-fallback');
+        for (var fbi = 0; fbi < fbs.length; fbi++) { if (fbs[fbi].parentNode) fbs[fbi].parentNode.removeChild(fbs[fbi]); }
+        st.classList.remove('rk816r-fb-on');
+      } catch (eFb) {}
       if (!window.__rkRoomMirror || !window.__rkRoomMirror.on || window.__rkRoomMirror.from !== c.item.name) {
         try { window.__rkRoomMirror = { on: true, from: c.item.name, cell: k, kind: c.item.kind || 'hls', at: Date.now(), w: sw, h: sh, srcW: vw, srcH: vh, frames: 1 }; } catch (e2) {}
       } else {
@@ -1323,7 +1331,7 @@
     wake();
     /* v815n ① — 메인 창이 방 칸과 같은 CCTV 면 새 연결 없이 그 칸 영상을 공유(미러) / 아니면 정리 */
     if (sameMainCell() >= 0) startMirror();
-    else if (window.__rkRoomMirror && window.__rkRoomMirror.on) mirrorStop();
+    else if (window.__rkRoomMirror && (window.__rkRoomMirror.on || window.__rkRoomMirror.waiting)) mirrorStop();
     /* 메인 1화면이 비어 있으면 가까운 CCTV를 한 번 올린다 */
     if (!mainItem() && itemsAll().length && !R.mainTried) {
       R.mainTried = 1;

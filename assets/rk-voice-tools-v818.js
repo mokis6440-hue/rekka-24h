@@ -486,15 +486,15 @@
     if (r && r.matched) { log('set_ui_color', r); return { reply: r.reply }; }
     return null;
   }
-  var BG_WORDS = /(배경|바탕|밤하늘|별밤|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|그라데이션|단색|어둡게|검정\s*배경|자동차\s*사진|크레인\s*사진|그라데이션으로)/;
+  var BG_WORDS = /(배경|바탕|밤하늘|별밤|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|그라데이션|단색|어둡게|검정\s*배경|자동차\s*사진|크레인\s*사진|그라데이션으로|겨울|눈\s*오|눈\s*내|설경|벚꽃|봄\s*풍경|봄\s*꽃|가을|단풍|숲|풍경\s*화면|풍경화면|원래화면|원래\s*화면|기본\s*배경|배경\s*(초기화|빼|지워|없애))/;
   function matchAppearance(text) {
     var s = stripWake(text); if (!s) return null;
     var t = s.replace(/\s+/g, '');
     /* 원래대로(외관 규칙이 있을 때) */
-    if (/(원래대로|원복|되돌려|초기화|리셋)/.test(s) && !/(배율|확대|축소|화면\s*크기)/.test(s)) return { raw: s };
+    if (/(원래대로|원복|되돌려|초기화|리셋|원래화면변경|원래화면|원래\s*화면|기본\s*배경|기본배경|배경\s*(초기화|빼|지워|없애))/.test(s) && !/(배율|확대|축소|화면\s*크기)/.test(s)) return { raw: s };
     if (BG_WORDS.test(s)) {
-      /* 프리셋에 없는 배경(예: “우주 성운 배경으로”)은 make_background 가 맡도록 양보 */
-      var _bgKnown = /(밤하늘|별밤|물방울|방울|이슬|시냇물|시넷물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|자동차|크레인|렉카\s*사진|도로|그라데이션|그라디언트|무지개|단색|검정|검은|블랙|어둡게|어두운|회색|그레이|파랑|파란|블루|흰색|하얀|화이트|원래대로|기본|초기)/;
+      /* 프리셋에 없는 배경(예: “우주 성운 배경으로”·“사막 풍경”)은 make_background 가 맡도록 양보 */
+      var _bgKnown = /(밤하늘|별밤|물방울|방울|이슬|시냇물|시넷물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|자동차|크레인|렉카\s*사진|도로|그라데이션|그라디언트|무지개|단색|검정|검은|블랙|어둡게|어두운|회색|그레이|파랑|파란|블루|흰색|하얀|화이트|원래대로|원복|되돌려|기본|초기|원래화면|원래\s*화면|겨울|눈\s*오|눈\s*내|설경|벚꽃|봄\s*꽃|봄\s*풍경|가을|단풍|숲)/;
       var _bgDesc = s.replace(/새\s*배경|배경|바탕|화면|월페이퍼|으로|로|바꿔\s*줘|바꿔|바꾸|변경|해\s*줘|해줘|해|줘|주세요|새로|만들어\s*줘|만들어|만들|그려\s*줘|그려|설정|좀|그리고|되게|하게/g, ' ').replace(/[\s.,!?~]+/g, '').trim();
       if (!_bgKnown.test(s) && _bgDesc.length >= 2) return null;
       if (/(배경|바탕|월페이퍼)/.test(s) && /(새로|만들|생성|그려)/.test(s) && !_bgKnown.test(s)) return null;
@@ -535,8 +535,108 @@
   function matchForwardW(text) { return exm('matchForwardRequest', text); }
   function runForwardW(args, text) { return ex('runForwardRequest', args, text); }
 
+  /* ── 19-b. v818b — 구난동의서(서류 3장) «작게 / 2분의1 비율» ↔ «크게/원래대로» 100% 복귀 ── */
+  function docRatioPct(text) {
+    var s = String(text || '');
+    var m;
+    if ((m = s.match(/(\d{1,2})\s*\/\s*(\d{1,2})/))) { var a = parseInt(m[1], 10), b = parseInt(m[2], 10); if (b > 0 && a > 0 && a < b) return Math.round(a / b * 100); }
+    if ((m = s.match(/(\d{1,2})\s*분의\s*(\d{1,2})/))) { var den = parseInt(m[1], 10), num = parseInt(m[2], 10); if (den > 0 && num > 0 && num < den) return Math.round(num / den * 100); }
+    if ((m = s.match(/(\d{1,3})\s*(?:%|퍼센트|프로)/))) { var p = parseInt(m[1], 10); if (p >= 15 && p <= 90) return p; }
+    if (/(반\s*비율|반비율|반으로|반만|절반)/.test(s)) return 50;
+    return 0;
+  }
+  function docPageOf(s) {
+    if (/(요금표|견인표|운임표|단가표)/.test(s)) return 'fee';
+    if (/(계산서|청구서|견적서)/.test(s)) return 'invoice';
+    return 'consent';
+  }
+  function docSmallOn() { try { return !!(window.__rkDocSmall && window.__rkDocSmall.on); } catch (e) { return false; } }
+  function matchDocSize(text) {
+    var s = stripWake(text); if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(유튜브|유투브|노래방|cctv|씨씨티비|네이버|지도|경로|날씨|카메라|사진|글자|글씨|폰트|자막|버튼|제목|탭|카드)/i.test(s)) return null;
+    var doc = /(동의서|요금표|견인표|운임표|단가표|계산서|청구서|견적서|서류|3장세트|삼장세트|서류세트)/.test(s);
+    var small = /(작게|작아|조그맣게|조그많게|조그마|조그많|줄여|줄여줘|미니|피피|pip|축소|반으로|절반|비율|\d+\s*분의\s*\d+|\d+\s*\/\s*\d+|\d{1,3}\s*(?:%|퍼센트|프로))/i.test(s);
+    var big = /(크게|키워|커지게|확대|전체화면|풀화면|원래대로|원상복구|초기화|되돌려)/.test(s);
+    var on = docSmallOn();
+    var pct = docRatioPct(s);
+    if (doc && small) {
+      if (!pct) pct = /(조그맣게|조그많게|조그마|조그많|미니|아주\s*작게)/.test(s) ? 35 : 50;
+      return { small: true, pct: pct, page: docPageOf(s) };
+    }
+    if (doc && big) return { small: false, page: docPageOf(s) };
+    if (on && big && !doc) return { small: false, page: null };
+    if (on && pct && !doc) return { small: true, pct: pct, page: null };
+    return null;
+  }
+  function runDocSize(args, text) {
+    var t = T(); if (!t) return null;
+    args = args || {};
+    var pg = args.page || null;
+    if (args.small === false) {
+      if (docSmallOn() && t.docSmallRestore) {
+        try { t.docSmallRestore(); } catch (e0) {}
+        log('doc_size', { small: false, pct: 100, restored: true, page: pg });
+        return { reply: '네! 서류를 다시 100% 전체 화면으로 크게 펼쳤어요.' };
+      }
+      try { if (t.openDocSet) t.openDocSet(pg || 'consent'); } catch (e1) {}
+      try { if (t.applySize) t.applySize('full'); } catch (e2) {}
+      try { if (t.dsOpenFull && t.state.view === 'docset') t.dsOpenFull(pg || 'consent'); } catch (e3) {}
+      log('doc_size', { small: false, pct: 100, page: pg });
+      return { reply: '네! 서류를 100% 전체 화면으로 크게 펼쳤어요.' };
+    }
+    var pct = Math.max(20, Math.min(85, Math.round(Number(args.pct) || 50)));
+    var label = pg === 'fee' ? '표준 요금표' : (pg === 'invoice' ? '표준요금 계산서' : '구난동의서');
+    function done() {
+      try { if (t.docSmallApply) t.docSmallApply(pct); } catch (e4) {}
+      log('doc_size', { small: true, pct: pct, page: pg || '' });
+      return { reply: label + '를 ' + pct + '% 비율로 작게 띄웠어요 — 아래 대화창이 함께 보여요. 다시 크게 보려면 “크게” 또는 “원래대로”라고 말씀해 주세요.' };
+    }
+    var cur = ''; try { cur = t.state.view; } catch (e5) {}
+    var curPg = null; try { curPg = t.dsState ? t.dsState.page : null; } catch (e6) {}
+    var want = pg === 'consent' ? 0 : (pg === 'invoice' ? 2 : (pg === 'fee' ? 1 : null));
+    if (cur !== 'docset' || (want != null && curPg != null && curPg !== want)) {
+      try { window.__rkDocSmall = { on: true, pct: pct, pending: true, page: want == null ? 0 : want, at: Date.now() }; } catch (e7) {}
+      try { document.documentElement.classList.add('rk-doc-small'); } catch (e8) {}
+      try { t.openView('docset', { raw: '', dsPage: pg || 'consent' }); } catch (e9) {}
+      return waitFor(function () { try { return t.state.view === 'docset'; } catch (e) { return false; } }, 4000, 60).then(function () {
+        return new Promise(function (res) { setTimeout(function () { var rr = done(); setTimeout(function () { try { if (docSmallOn()) t.docSmallApply(pct); } catch (e10) {} }, 180); res(rr); }, 140); });
+      });
+    }
+    var r = done();
+    setTimeout(function () { try { if (docSmallOn()) t.docSmallApply(pct); } catch (e11) {} }, 160);
+    return r;
+  }
+
+  /* ── 19-c. v818b — «처음화면/홈으로» → 홈 복귀 · «이전 화면/화면 이전으로/뒤로» → LIFO 1단계 복귀 ── */
+  function matchViewNav(text) {
+    var s = stripWake(text); if (!s) return null;
+    if (/(유튜브|유투브|노래방|cctv|씨씨티비|네이버|지도|경로|요금표|동의서|계산서|사진|날씨|주식|뉴스|볼륨|소리|음악|노래)/i.test(s)) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…]+$/g, '');
+    if (/^(처음|처음화면|첫화면|초기화면|홈|홈화면|홈스크린|메인화면)(으로|로|에)?(돌아가|돌아와|복귀|가|가줘|보여줘|보여|열어|열어줘|켜|켜줘|해|해줘|줘|줘요|주세요|부탁해|부탁)?(줘|줘요|주세요)?$/.test(t)) return { dir: 'home' };
+    if (/^(뒤로|뒤로가|뒤로가기|뒤로가줘|뒤로돌아가|뒤로돌아가기|되돌리기|백|백으로)(줘|줘요|주세요|가|가줘|해|해줘)?$/.test(t)) return { dir: 'back' };
+    if (/^(화면|창|페이지)?(을|를)?이전(화면|창|페이지|뷰|걸로|장)?(으로|로|에)?(돌아가|돌아와|복귀|되돌려|되돌아가|돌려|가|해줘|해|줘|줘요|주세요)?(줘|줘요|주세요)?$/.test(t) && /이전/.test(t) && /(화면|창|페이지|뷰|이전으로)/.test(t)) return { dir: 'back' };
+    return null;
+  }
+  function runViewNav(args, text) {
+    var t = T(); if (!t) return null;
+    var appearance = false;
+    try { var st = (window.RkAppearance && RkAppearance.state) ? RkAppearance.state() : null; appearance = !!(st && (st.bgTheme || (st.rules && st.rules.length))); } catch (e0) {}
+    if (args && args.dir === 'home') {
+      try { t.openView('home', { raw: '' }); } catch (e1) {}
+      log('view_nav', { dir: 'home', appearance: appearance });
+      return { reply: '네! 처음 화면(홈)으로 돌아왔어요.' };
+    }
+    var via = ''; try { via = (t.goBackView && t.goBackView()) || ''; } catch (e2) {}
+    log('view_nav', { dir: 'back', via: via, appearance: appearance });
+    if (via) return { reply: '네! 이전 화면으로 돌아갔어요.' + (appearance ? ' 바꾸신 배경·색은 그대로예요 — 되돌리려면 “원래대로”라고 말씀해 주세요.' : '') };
+    return { reply: '돌아갈 이전 화면이 없어요 — 지금 처음 화면(홈)이에요.' + (appearance ? ' 바꾸신 배경·외관을 되돌리려면 “원래대로”라고 말씀해 주세요.' : '') };
+  }
+
   /* ══ ② 도구 표 — 한 곳에서 관리 ══════════════════════════════════════════ */
   var TOOLS = [
+    { id: 'doc_size', label: '구난동의서 작게(비율)/크게', say: '구난동의서 작게띄어줘 · 구난동의서 2분의1 비율로 · 크게 · 원래대로', match: matchDocSize, run: runDocSize },
+    { id: 'view_nav', label: '처음화면(홈)/이전 화면 복귀', say: '처음화면 · 홈으로 · 이전 화면 · 화면 이전으로해줘 · 뒤로', match: matchViewNav, run: runViewNav },
     { id: 'room_wall', label: '상황실 모니터 월', say: '상황실 50칸 · 모니터 20칸 · CCTV 100개', match: matchRoomWall, run: runRoomWall },
     { id: 'room_page', label: '상황실 화면 넘기기', say: '다음 화면 · 앞 화면 · 2번째 화면', match: matchRoomPage, run: runRoomPage },
     { id: 'cctv_many', label: '도로 CCTV 여러 개', say: 'CCTV 6개 틀어줘', match: matchCctvMany, run: runCctvMany },
@@ -590,6 +690,8 @@
       if (matchEchoW(raw)) ov = true;
       /* 확장 도구가 더 구체적으로 잡는 말은 기존 엔진(업체검색·화면명령 등)보다 우선 */
       if (matchVehicleW(raw) || matchWarningW(raw) || matchPlacesW(raw) || matchLedgerW(raw) || matchHandDocW(raw) || matchMakeBgW(raw) || matchSizeW(raw) || matchForwardW(raw) || matchEmoFxW(raw)) ov = true;
+      if (matchDocSize(raw)) ov = true;   /* v818b — 서류 작게/비율/크게 는 기존 서류 열기·확대 보다 우선 */
+      if (matchViewNav(raw)) ov = true;   /* v818b — 처음화면/이전 화면 는 cycle·탭 전환보다 우선 */
       if (yieldTo === 'matchChatFontCmd' && matchAppearance(raw)) ov = true;
       if (yieldTo === 'matchCctvDirectCmd' || yieldTo === 'matchDirectModuleCmd' || yieldTo === 'matchCctvMapCmd' || yieldTo === 'matchSituationMonitorCmd') {
         if (matchRoomWall(raw) || matchCctvMany(raw)) ov = true;
@@ -735,7 +837,8 @@
     matchRouteShow: matchRouteShow, matchFeeCalc: matchFeeCalc, matchFeeTable: matchFeeTable,
     matchTextAlpha: matchTextAlpha, matchUiColor: matchUiColor, matchAppearance: matchAppearance,
     matchEcho: matchEchoW, matchVehicle: matchVehicleW, matchWarning: matchWarningW, matchPlaces: matchPlacesW,
-    matchLedger: matchLedgerW, matchHandDoc: matchHandDocW, matchMakeBg: matchMakeBgW, matchSize: matchSizeW, matchEmoFx: matchEmoFxW, matchForwardRequest: matchForwardW
+    matchLedger: matchLedgerW, matchHandDoc: matchHandDocW, matchMakeBg: matchMakeBgW, matchSize: matchSizeW, matchEmoFx: matchEmoFxW, matchForwardRequest: matchForwardW,
+    matchDocSize: matchDocSize, runDocSize: runDocSize, matchViewNav: matchViewNav, runViewNav: runViewNav
   };
   try { window.__rkVoiceTools818 = VERSION; } catch (e) {}
 })();

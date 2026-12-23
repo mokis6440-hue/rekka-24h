@@ -156,8 +156,9 @@
   function cctvWatchTick() {
     try {
       if (!sheetOn()) { W.since = 0; W.lastT = -1; return; }
-      /* v815n ① — 메인이 4+1 방 칸 영상을 공유(미러) 중이면 워치독이 다른 CCTV로 갈아타지 않는다 */
-      if (window.__rkRoomMirror && window.__rkRoomMirror.on) { W.since = 0; W.lastT = -1; return; }
+      /* v815n ① — 메인이 4+1 방 칸 영상을 공유(미러) 중이면 워치독이 다른 CCTV로 갈아타지 않는다
+         v818b — 칸 준비 대기(waiting) 중에도 갈아타지 않는다 */
+      if (window.__rkRoomMirror && (window.__rkRoomMirror.on || window.__rkRoomMirror.waiting)) { W.since = 0; W.lastT = -1; return; }
       var v = mainVid(); if (!v) return;
       var now = Date.now();
       /* v815f — 정지영상(img) 소스는 이미지 로드로 건강 판정 */

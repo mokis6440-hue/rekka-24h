@@ -192,9 +192,18 @@
   }
   function updateCrumb(s) {
     var m = SCREENS[s] || SCREENS.home;
+    var nm = m.name;
+    /* v818b — 홈 뷰라도 포트폴리오 무대가 안 보이고 채팅만 쓰는 중이면 상단 제목을 «레키와 대화» 로
+       (실폰 23:39 캡처: 채팅 화면인데 상단 제목 «포트폴리오 무대» 로 남아 어색) */
+    if (s === 'home') {
+      var chatOn = false, pfVis = false;
+      try { var st = window.__talk && window.__talk.state; chatOn = !!(st && (st.started || (st.turns || 0) > 0)); } catch (eC0) {}
+      try { var pf = q('pfStage'); if (pf && !pf.hidden) { var rr = pf.getBoundingClientRect(); pfVis = rr.width > 40 && rr.height > 40 && vis(pf); } } catch (eC1) {}
+      if (chatOn && !pfVis) nm = '레키와 대화';
+    }
     var sm = crumb.querySelector('small'), bb = crumb.querySelector('b');
-    if (sm) sm.textContent = m.folder;
-    if (bb) bb.textContent = m.name;
+    if (sm && sm.textContent !== m.folder) sm.textContent = m.folder;
+    if (bb && bb.textContent !== nm) bb.textContent = nm;
     crumb.setAttribute('data-screen', s);
   }
 
@@ -432,6 +441,7 @@
     if (s === 'gonow') { gpsPaint(); syncGonowSheet(); }
     if (s === 'voice' || !s || q('rk816lRoom')) syncVoiceRoom();
     syncModeBtn();
+    if (s === 'home') { try { updateCrumb('home'); } catch (eCrb0) {} }   /* v818b — 채팅 중 제목 «레키와 대화» 동기 */
   }
 
   /* ── 초기화 ──────────────────────────────────────────────────────────────── */

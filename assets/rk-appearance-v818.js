@@ -132,7 +132,12 @@
     white:    { label: '흰색', dark: false, css: '#ffffff' },
     drops:    { label: '물방울', dark: true, anim: 'drops', css: 'radial-gradient(120% 90% at 20% 0%, rgba(56,189,248,.55) 0%, rgba(14,116,144,0) 55%), linear-gradient(180deg, #0b3b5e 0%, #0e7490 55%, #155e75 100%)' },
     stream:   { label: '맑은 시냇물', dark: true, anim: 'stream', css: 'radial-gradient(120% 90% at 78% 4%, rgba(186,230,253,.5) 0%, rgba(14,165,233,0) 55%), linear-gradient(180deg, #0c4a6e 0%, #0e7490 50%, #0891b2 100%)' },
-    beach:    { label: '한여름 바닷가', dark: false, anim: 'beach', css: 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 34%, #38bdf8 44%, #0ea5e9 58%, #fde68a 61%, #fcd34d 100%)' }
+    beach:    { label: '한여름 바닷가', dark: false, anim: 'beach', css: 'linear-gradient(180deg, #7dd3fc 0%, #bae6fd 34%, #38bdf8 44%, #0ea5e9 58%, #fde68a 61%, #fcd34d 100%)' },
+    /* v818b — 계절 프리셋(실폰 #802 «겨울풍경화면» 요청): 가벼운 CSS 그라데이션 + 눈·꽃잎·단풍잎 떨어짐 */
+    winter:   { label: '겨울 풍경', dark: true, anim: 'snow', css: 'radial-gradient(90% 60% at 50% 100%, rgba(240,249,255,.55) 0%, rgba(240,249,255,0) 60%), linear-gradient(180deg, #0b1e3a 0%, #1d3b63 40%, #5b7fa6 74%, #dbeafe 100%)' },
+    spring:   { label: '봄 꽃길', dark: false, anim: 'petal', css: 'linear-gradient(180deg, #fde2ef 0%, #fbcfe8 30%, #f9a8d4 52%, #bbf7d0 74%, #86efac 100%)' },
+    autumn:   { label: '가을 단풍', dark: true, anim: 'leaf', css: 'linear-gradient(180deg, #7c2d12 0%, #c2410c 36%, #f59e0b 68%, #fde68a 100%)' },
+    forest:   { label: '숲', dark: true, anim: 'stream', css: 'radial-gradient(120% 80% at 70% 0%, rgba(190,242,100,.35) 0%, rgba(22,163,74,0) 55%), linear-gradient(180deg, #0f3d2e 0%, #166534 48%, #15803d 100%)' }
   };
   var S = { lastEl: null, lastSel: '', timer: 0, fsTimer: 0, colTimer: 0, ready: 0 };
 
@@ -260,7 +265,7 @@
     var bgt = (D.bgTheme && BG_THEMES[D.bgTheme]) ? BG_THEMES[D.bgTheme] : null;
     try {
       document.body.classList.toggle('rk-bg-theme-on', !!bgt); document.body.classList.toggle('rk-bg-dark', !!(bgt && bgt.dark)); document.body.setAttribute('data-rk-bg', D.bgTheme || 'default');
-      document.body.classList.remove('rk-bg-anim-drops', 'rk-bg-anim-stream', 'rk-bg-anim-beach');
+      document.body.classList.remove('rk-bg-anim-drops', 'rk-bg-anim-stream', 'rk-bg-anim-beach', 'rk-bg-anim-snow', 'rk-bg-anim-petal', 'rk-bg-anim-leaf');
       if (bgt && bgt.anim) document.body.classList.add('rk-bg-anim-' + bgt.anim);
     } catch (e2b) {}
     buildCss();
@@ -462,14 +467,15 @@
     var t = s.replace(/\s+/g, '');
     var lower = s.toLowerCase();
 
-    /* 0) "원래대로" — 외관 규칙이 있을 때만 가로챈다(확대·축소 원복 등 다른 도구는 양보) */
+    /* 0) "원래대로" — 외관 규칙이 있을 때만 가로챈다(확대·축소 원복 등 다른 도구는 양보)
+       v818b — 실폰 «원래화면변경»·«원래화면»·«기본배경»·«배경 빼줘/지워» 도 같은 초기화로 인식 */
     var hasRules = D.rules.length > 0 || D.textAlpha < 0.999 || D.videoAlpha < 0.999 || !!(D.bgTheme && D.bgTheme !== '');
-    if (/(원래대로|원복|되돌려|외관초기화|디자인초기화|리셋)/.test(s)) {
+    if (/(원래대로|원복|되돌려|외관초기화|디자인초기화|리셋|원래화면변경|원래화면|원래\s*화면|원래대로\s*돌려|기본\s*배경|기본배경|배경\s*초기화|배경\s*(빼|지워|없애|꺼|끄)|원래\s*배경)/.test(s)) {
       if (/(배율|확대|축소|화면크기|크기조절)/.test(s)) return { matched: false };
-      if (!hasRules && !/(외관|디자인|색|투명|글자|모양|크기)/.test(s)) return { matched: false };
+      if (!hasRules && !/(외관|디자인|색|투명|글자|모양|크기|배경|화면)/.test(s)) return { matched: false };
       if (!isAdmin()) return { matched: true, reply: '관리자만 바꿀 수 있어요. 관리자로 인증(4984)하시면 저장할 수 있어요. 한 번 인증하면 이 기기는 자동으로 기억해요.' };
       reset();
-      return { matched: true, reply: '외관 설정을 모두 원래대로 되돌렸어요. 색·투명도·크기·모양이 기본으로 돌아왔어요.' };
+      return { matched: true, reply: '외관 설정을 모두 원래대로 되돌렸어요. 배경·색·투명도·크기·모양이 기본으로 돌아왔어요.' };
     }
 
     var colorKey = detectColor(s);
@@ -485,6 +491,10 @@
     if (/물방울|방울|이슬|물\s*방울/.test(s)) bgPick = 'drops';
     else if (/시냇물|시넷물|냇물|시내|계곡|맑은\s*물/.test(s)) bgPick = 'stream';
     else if (/바닷가|바다|해수욕장|해변|파도|해수욕/.test(s)) bgPick = 'beach';
+    else if (/겨울|눈\s*오|눈\s*내|눈\s*풍경|설경|성탄|크리스마스|눈사람/.test(s)) bgPick = 'winter';
+    else if (/벚꽃|봄\s*꽃|봄\s*풍경|꽃\s*길|봄\s*화면|봄으로|봄\s*배경|^봄$|\s봄(으로|로|\s)/.test(s)) bgPick = 'spring';
+    else if (/가을|단풍|낙엽/.test(s)) bgPick = 'autumn';
+    else if (/숲|나무\s*숲|산림|숲속/.test(s)) bgPick = 'forest';
     else if (/밤하늘|별밤|밤\s*하늘|우주|별\s*보이/.test(s)) bgPick = 'night';
     else if (/자동차\s*사진|자동차|차\s*사진|도로\s*사진|도로|차\s*그림/.test(s) && (bgMention || /사진|그림/.test(s))) bgPick = 'car';
     else if (/크레인\s*사진|렉카\s*사진|크레인|렉카/.test(s) && (bgMention || /사진|그림/.test(s))) bgPick = 'crane';
@@ -494,7 +504,7 @@
     else if (/파랑|파란|블루/.test(s) && bgMention) bgPick = 'blue';
     else if (/흰색|하얀|화이트/.test(s) && bgMention) bgPick = 'white';
     else if (bgMention && /(바꿔|바꾸|변경|다른\s*걸로|다른\s*것으로|돌려|설정)/.test(s)) bgPick = 'night';
-    if (bgPick && BG_THEMES[bgPick] && (bgMention || /(밤하늘|그라데이션|단색|어둡게|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|자동차\s*사진|크레인\s*사진|렉카\s*사진|도로\s*사진|차\s*사진)/.test(s))) {
+    if (bgPick && BG_THEMES[bgPick] && (bgMention || /(밤하늘|그라데이션|단색|어둡게|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|자동차\s*사진|크레인\s*사진|렉카\s*사진|도로\s*사진|차\s*사진|겨울|눈\s*오|눈\s*내|설경|벚꽃|봄|가을|단풍|숲|풍경)/.test(s))) {
       if (!isAdmin()) return { matched: true, reply: '관리자만 바꿀 수 있어요. 관리자로 인증(4984)하시면 저장할 수 있어요. 한 번 인증하면 이 기기는 자동으로 기억해요.' };
       setBgTheme(bgPick);
       return { matched: true, reply: '배경 화면을 «' + BG_THEMES[bgPick].label + '»으로 바꿨어요.' + (BG_THEMES[bgPick].dark ? ' 어두운 배경이라 글자는 밝게 유지했어요.' : '') + ' 「원래대로」라고 하면 기본 하늘 배경으로 돌아가요.', bgTheme: bgPick };

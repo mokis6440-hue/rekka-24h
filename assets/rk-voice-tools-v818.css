@@ -109,3 +109,26 @@ body #cctv-sheet #cctv-stage > .cctv-tools { padding: 2px 3px !important; border
 }
 .rkc-pager .rkc-pg-dot.on { background: #0284c7; width: 16px; }
 .rkc-pager .rkc-pg-tx { font-weight: 700; white-space: nowrap; }
+
+/* ══ v818b — 구난동의서(서류 3장) «작게 / 2분의1 비율» 축소 미리보기 ══════════════
+   · 말로 «구난동의서 작게띄어줘»·«2분의1비율로» 하면 html.rk-doc-small + --rk-doc-h(비율%) 를 켠다
+   · 메뉴 화면 공통 틀(html[data-rko-kind="menu"] → tr-app 100% · #chatPane 숨김)을 이 화면에서만 되돌려
+     위에는 문서(비율 높이), 아래에는 대화창(말풍선·입력바)이 함께 보이게 한다
+   · «크게»·«원래대로» → 클래스가 빠지면 기존처럼 100% 전체화면(문서 크게 보기)으로 복귀 */
+html.rk-doc-small #talkRoot .tr-app{
+  flex: 0 0 auto !important;
+  height: var(--rk-doc-h, 50%) !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  border-radius: 0 0 18px 18px !important;
+  border-bottom: 1px solid rgba(125, 211, 252, .85) !important;
+  box-shadow: 0 10px 26px rgba(26, 105, 170, .16) !important;
+}
+html.rk-doc-small #talkRoot #chatPane{ display: flex !important; }
+html.rk-doc-small #talkRoot .tr-chat-head{ min-height: 34px !important; }
+html.rk-doc-small #talkRoot .tr-chat-head .tr-rekki{ width: 28px !important; height: 28px !important; }
+/* 작은 미리보기 — 문서 안 여백·하단 버튼을 조금 조여 종이 내용이 최대한 보이게 */
+html.rk-doc-small #talkRoot #dsWrap .ds-topbar{ padding-top: 2px !important; }
+html.rk-doc-small #talkRoot #dsWrap .ds-vehbar{ display: none !important; }
+html.rk-doc-small #talkRoot #dsWrap .ds-bottom{ display: none !important; }
+html.rk-doc-small #talkRoot #dsWrap .ds-sumcard{ display: none !important; }

@@ -193,6 +193,13 @@ body #cctv-sheet #cctv-pane2 .cctv-p2head span,
 body #cctv-sheet #cctv-pane2 .cctv-favhead span,
 body #cctv-sheet #cctv-pane2 .cctv-listhead span{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body #cctv-sheet #cctv-pane2 .cctv-list{ width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden !important; }
+/* v818b — 2-1 목록 20행이 세로로 압착돼 글자가 반 토막 나던 결함 수정(실폰 23:10 캡처):
+   #cctv-pane2 는 높이 100% flex-column(overflow-y:auto) 이라 자식이 flex-shrink:1 로 줄었다.
+   .cctv-row 는 overflow:hidden 이라 min-height:auto=0 → 행이 19px 로 찌그러짐.
+   → 목록·행·모든 자식은 «늘어난 대로 두고» 줄이지 않는다(넘치면 pane2 가 세로 스크롤) */
+body #cctv-sheet #cctv-pane2 > *{ flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane2 > .cctv-list{ flex: 0 0 auto; }
+body #cctv-sheet #cctv-pane2 .cctv-list > .cctv-row{ flex: 0 0 auto; }
 body #cctv-sheet #cctv-pane2 .cctv-row{ width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; overflow: hidden; gap: 6px; padding: 8px 9px; }
 body #cctv-sheet #cctv-pane2 .cctv-row-t{ flex: 1 1 auto; min-width: 0; overflow: hidden; }
 body #cctv-sheet #cctv-pane2 .cctv-row-t b{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -682,6 +682,12 @@
       if (DS.lastView !== 'docset') { DS.suppressReopen = false; DS.lastView = 'docset'; }
       ensureDsChrome();
       var open = false; try { open = !!(T() && T().dsFullIsOpen && T().dsFullIsOpen()); } catch (e0) { open = false; }
+      /* v818b — «구난동의서 작게/2분의1 비율로» 축소 중에는 자동 100% 전체화면(dsFull)을 열지 않고,
+         이미 열려 있으면 닫아 작은 미리보기(대화창 함께 보임)로 둔다 */
+      if (window.__rkDocSmall && window.__rkDocSmall.on) {
+        if (open) { try { T().dsCloseFull(true); } catch (eSm0) {} dropDsfLayer(); }
+        return;
+      }
       if (!open && !DS.suppressReopen) {
         try { if (T().dsOpenFull(curPageKind())) dropDsfLayer(); } catch (e1) {}
       }
@@ -694,6 +700,7 @@
       }
     } else if (DS.lastView === 'docset') {
       DS.lastView = ''; DS.suppressReopen = false;
+      try { if (window.__rkDocSmall && window.__rkDocSmall.on) { window.__rkDocSmall.on = false; document.documentElement.classList.remove('rk-doc-small'); } } catch (eSm1) {}
     }
   }
 

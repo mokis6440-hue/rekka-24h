@@ -1572,6 +1572,7 @@
       if (prevViewForDoc === 'docset' && name !== 'docset') {
         try { dsAutoRestore(); } catch (eDsAR) {}
         try { dsZoomResetAll(); } catch (eDsZ1) {}   /* v814g — 서류 세트를 떠나면 핀치 줌 1x 복원 */
+        try { if (window.__rkDocSmall && window.__rkDocSmall.on) docSmallClear('leave'); } catch (eDsSmL) {}   /* v818b — 서류를 떠나면 «작게» 잠금 해제 */
         /* v814 — 구난동의서 현장 동의 녹음(정품 m56854)은 서류 세트를 떠나면 안전하게 종료 */
         try { if (typeof window.rkConsentLeave === 'function') window.rkConsentLeave(); } catch (eCsLv) {}
       }
@@ -17957,6 +17958,8 @@
   function dsMaxLock(reason) {
     try {
       if (state.view !== 'docset') return false;
+      /* v818b — 음성 «구난동의서 작게/2분의1 비율로» 로 축소해 둔 동안에는 터치·자동 확장으로 되돌리지 않는다(크게/원래대로 로만 복귀) */
+      if (window.__rkDocSmall && window.__rkDocSmall.on) return false;
       if (root.classList.contains('is-doc-input')) return false;
       /* 바로가기 카드 «크게 보기» 등으로 이미 전체창(data-size=full)이면 그 최대 확장을 그대로 유지(덮어쓰지 않음) */
       if (state.sizeLock === 'full' || root.getAttribute('data-size') === 'full') {
@@ -17986,6 +17989,65 @@
       dv.addEventListener('touchstart', kick, { capture: true, passive: true });
     } catch (e0) {}
   })();
+
+  /* ══ v818b — 구난동의서(서류 3장) «작게 띄워 줘» / «2분의1 비율로» / «크게» 축소·복귀 ══════════
+     · 말한 비율(20~85%)로 위 화면(appPane) 높이를 줄여 아래 대화창이 함께 보이게 한다(기존 data-size=small 28% 와 같은 잠금 규칙 state.sizeLock='small')
+     · 축소 중에는 dsMaxLock·rk-v816b 전역 100% 확장·rk-v817c 자동 확대(dsFull)를 멈춘다(window.__rkDocSmall.on)
+     · «크게»·«원래대로» → 잠금 해제 + 기존처럼 100% 전체화면(applySize('full') + dsOpenFull) 복귀 */
+  function docSmallApply(pct) {
+    if (state.view !== 'docset') return false;
+    pct = Math.max(20, Math.min(85, Math.round(Number(pct) || 50)));
+    try { if (dsf.open) dsCloseFull(true); } catch (eDsS0) {}
+    try { dsAutoCancel(); } catch (eDsS1) {}
+    try { window.__rkDocSmall = { on: true, pct: pct, page: ds.page, at: Date.now() }; } catch (eDsS2) {}
+    try { document.documentElement.classList.add('rk-doc-small'); document.documentElement.style.setProperty('--rk-doc-h', pct + '%'); } catch (eDsS2b) {}
+    state.sizeLock = 'small';
+    state.pin = false;
+    try { root.setAttribute('data-pin', '0'); } catch (eDsS4) {}
+    try { root.setAttribute('data-size', 'small'); } catch (eDsS5) {}
+    try { appPane.style.height = pct + '%'; } catch (eDsS6) {}
+    try { if (typeof setMiniMode === 'function') setMiniMode(false); } catch (eDsS7) {}
+    try { syncDeepClass(); } catch (eDsS8) {}
+    filmAnimUntil = Date.now() + 340;
+    try { filmApply(); filmFollow(340); } catch (eDsS9) {}
+    try { updateGrabLabel(); updateAuto(); updateRekki(); } catch (eDsS10) {}
+    var hh = 0; try { hh = Math.round(appPane.getBoundingClientRect().height); } catch (eDsS11) {}
+    try { window.__talkDSMax = { reason: 'voice-small', h: hh, max: dragMaxPx(), pct: pct + '%', small: true, at: Date.now() }; } catch (eDsS12) {}
+    try { window.__talkDocSmall = { on: true, pct: pct, h: hh, page: ds.page, at: Date.now() }; } catch (eDsS13) {}
+    return true;
+  }
+  function docSmallClear(reason) {
+    var was = false;
+    try { was = !!(window.__rkDocSmall && window.__rkDocSmall.on); } catch (eDsC0) {}
+    try { if (window.__rkDocSmall) { window.__rkDocSmall.on = false; window.__rkDocSmall.cleared = String(reason || ''); } } catch (eDsC1) {}
+    try { document.documentElement.classList.remove('rk-doc-small'); document.documentElement.style.removeProperty('--rk-doc-h'); } catch (eDsC2) {}
+    if (was && state.sizeLock === 'small') {
+      state.sizeLock = '';
+      try { root.removeAttribute('data-size'); } catch (eDsC3) {}
+      try { appPane.style.height = ''; } catch (eDsC4) {}
+      try { syncDeepClass(); } catch (eDsC5) {}
+      try { filmApply(); } catch (eDsC6) {}
+      try { updateGrabLabel(); updateAuto(); } catch (eDsC7) {}
+    }
+    try { window.__talkDocSmall = { on: false, cleared: String(reason || ''), at: Date.now() }; } catch (eDsC8) {}
+    return was;
+  }
+  function docSmallRestore() {
+    if (!(window.__rkDocSmall && window.__rkDocSmall.on)) return false;
+    var pg = (ds && ds.page === 2) ? 'invoice' : ((ds && ds.page === 0) ? 'consent' : 'fee');
+    try { window.__rkDocSmall.on = false; } catch (eDsR0) {}
+    try { document.documentElement.classList.remove('rk-doc-small'); document.documentElement.style.removeProperty('--rk-doc-h'); } catch (eDsR1) {}
+    state.sizeLock = ''; state.pin = false;
+    try { root.setAttribute('data-pin', '0'); root.removeAttribute('data-size'); appPane.style.height = ''; } catch (eDsR2) {}
+    try { applySize('full'); } catch (eDsR3) {}
+    try { if (state.view === 'docset' && !dsf.open) dsOpenFull(pg); } catch (eDsR4) {}
+    try { window.__talkDocSmall = { on: false, restored: true, pct: 100, page: pg, at: Date.now() }; } catch (eDsR5) {}
+    return true;
+  }
+  function docSmallState() {
+    var st = null; try { st = window.__rkDocSmall || null; } catch (e0) {}
+    return { on: !!(st && st.on), pct: st && st.pct || 0, h: Math.round(appPane.getBoundingClientRect().height), view: state.view, sizeLock: state.sizeLock, sizeAttr: root.getAttribute('data-size') || '', page: (ds && ds.page) || 0 };
+  }
 
   /* ══ v814g (steering) «줌확대기능 ○» — 서류 3장(구난동의서·표준 요금표·표준요금계산서) 두 손가락 핀치 줌 1x~3x
      · 각 스크롤 컨테이너 내용을 .ds-zoomin 으로 감싸 CSS zoom 으로 확대(글씨 선명 · blur/transform 0 · 스크롤 그대로)
@@ -18887,8 +18949,8 @@
     dsSync();
     try { dsFitAll(); } catch (e0) {}
     /* v813 — 열리자마자 자동 100% 확장(입력창 위 경계) */
-    try { dsAutoExpand(); } catch (eAuto) {}
-    setTimeout(function () { try { if (state.view === 'docset' && dsAuto.active) dsAutoMax(); } catch (eAuto2) {} }, 30);
+    try { if (!(window.__rkDocSmall && window.__rkDocSmall.on)) dsAutoExpand(); } catch (eAuto) {}
+    setTimeout(function () { try { if (state.view === 'docset' && dsAuto.active && !(window.__rkDocSmall && window.__rkDocSmall.on)) dsAutoMax(); } catch (eAuto2) {} }, 30);
     setTimeout(function () { try { if (state.view === 'docset') { dsFitAll(); dsInitSign(); } } catch (e1) {} }, 60);
     setTimeout(function () { try { if (state.view === 'docset') dsGuideInit(); } catch (e2) {} }, 90);
     /* 밀려 있던 이전 '구난동의서·요금 계산기' 호환 플래그 */
@@ -18900,6 +18962,8 @@
     if (state.speaking) stopSpeak(false);
     closeQuickPanels(true);
     if (typeof closeGlassPanel === 'function') closeGlassPanel(true);
+    /* v818b — «작게» 로 줄여 둔 상태에서 다시 «동의서 열어·요금표 보여줘» 라고 하면 기본(100% 크게 보기)으로 연다 */
+    try { if (window.__rkDocSmall && window.__rkDocSmall.on) docSmallClear('reopen'); } catch (eDsClr0) {}
     var pg = page;
     if (pg === 'consent' || pg === 0) pg = 'consent'; else if (pg === 'invoice' || pg === 2) pg = 'invoice'; else pg = 'fee';
     openView('docset', { raw: '', dsPage: pg });
@@ -25699,6 +25763,8 @@
     dsAutoExpand: dsAutoExpand, dsAutoRestore: dsAutoRestore, dsAutoMax: dsAutoMax,
     dsExpandState: dsExpandState,
     dsMaxLock: dsMaxLock, dsZoomInit: dsZoomInit, dsZoomApply: dsZoomApply, dsZoomState: dsZoomState, dsZoomResetAll: dsZoomResetAll,
+    /* v818b — 서류 «작게/비율» 축소·«크게» 복귀 */
+    docSmallApply: docSmallApply, docSmallClear: docSmallClear, docSmallRestore: docSmallRestore, docSmallState: docSmallState,
     /* v814g ① — 서류 입력칸 포커스 가드(채팅 입력바·독 접힘 · 입력칸 가운데 스크롤 · focusout 복원) */
     docInputState: function () { return { active: !!docInputState.active, id: (docInputState.el && docInputState.el.id) || '', cls: root.classList.contains('is-doc-input'), restore: root.classList.contains('doc-input-restore'), scroll: window.__talkDocInputScroll || null }; },
     docIsEditEl: docIsEditEl, scrollDocInputIntoView: scrollDocInputIntoView, docInputLeave: docInputLeave,

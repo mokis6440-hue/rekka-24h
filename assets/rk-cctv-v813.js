@@ -563,8 +563,9 @@
       var sh = $('cctv-sheet');
       if (!sh || sh.hidden || !sheetOpen()) { autoCctv.since = 0; autoCctv.failed = {}; autoCctv.attempts = 0; return; }
       var C = window.rkCctv || null; if (!C) return;
-      /* v815n ① — 메인이 4+1 방 칸과 같은 영상을 공유(미러) 중이면 자동 교체하지 않는다 */
-      if (window.__rkRoomMirror && window.__rkRoomMirror.on) { autoCctv.since = 0; return; }
+      /* v815n ① — 메인이 4+1 방 칸과 같은 영상을 공유(미러) 중이면 자동 교체하지 않는다
+         v818b — 칸이 준비될 때까지 기다리는 중(waiting)에도 교체·오류 표시 금지 */
+      if (window.__rkRoomMirror && (window.__rkRoomMirror.on || window.__rkRoomMirror.waiting)) { autoCctv.since = 0; return; }
       var v = cctvMainVideo(), fb = cctvFallbackEl();
       var st = $('cctv-state');
       var tx = (st && !st.hidden) ? String((($('cctv-state-tx') || {}).textContent || '')) : '';

@@ -77,7 +77,35 @@ body.rk-bg-anim-beach .sky::after {
   animation: rkBgWaves 9s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  body.rk-bg-anim-drops .sky::after, body.rk-bg-anim-stream .sky::after, body.rk-bg-anim-beach .sky::after { animation: none; }
+  body.rk-bg-anim-drops .sky::after, body.rk-bg-anim-stream .sky::after, body.rk-bg-anim-beach .sky::after,
+  body.rk-bg-anim-snow .sky::after, body.rk-bg-anim-petal .sky::after, body.rk-bg-anim-leaf .sky::after { animation: none; }
+}
+/* v818b — 계절 프리셋 눈·꽃잎·단풍잎 떨어짐(가벼운 CSS 그라데이션 눈송이) */
+@keyframes rkBgSnow { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 90px 260px, -60px 320px, 40px 420px; } }
+body.rk-bg-anim-snow .sky::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .9;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.95) 0 2.2px, transparent 3.2px),
+    radial-gradient(circle at 65% 45%, rgba(255,255,255,.85) 0 1.6px, transparent 3px),
+    radial-gradient(circle at 40% 75%, rgba(255,255,255,.75) 0 1.2px, transparent 2.4px);
+  background-size: 120px 180px, 180px 240px, 90px 140px;
+  animation: rkBgSnow 12s linear infinite;
+}
+body.rk-bg-anim-petal .sky::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .85;
+  background-image:
+    radial-gradient(ellipse 3px 2px at 25% 30%, rgba(255,255,255,.95) 0 2px, rgba(251,207,232,.8) 3px, transparent 5px),
+    radial-gradient(ellipse 2px 2px at 70% 60%, rgba(255,255,255,.9) 0 1.5px, rgba(249,168,212,.8) 3px, transparent 5px);
+  background-size: 150px 200px, 210px 260px;
+  animation: rkBgSnow 14s linear infinite;
+}
+body.rk-bg-anim-leaf .sky::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .8;
+  background-image:
+    radial-gradient(ellipse 4px 2px at 20% 25%, rgba(254,215,170,.95) 0 2px, rgba(234,88,12,.85) 4px, transparent 6px),
+    radial-gradient(ellipse 3px 2px at 60% 55%, rgba(251,146,60,.9) 0 2px, rgba(180,83,9,.8) 4px, transparent 6px);
+  background-size: 170px 220px, 230px 280px;
+  animation: rkBgSnow 13s linear infinite;
 }
 
 /* ④ v818 추가 패널 — 주변 맛집 목록 · 출동 장부 표 · 사진 작게(미리보기) */

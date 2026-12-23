@@ -378,6 +378,8 @@
       if (root.getAttribute('data-size') === 'full' && st && st.sizeLock === 'full' && !st.pin) { try { ap(''); } catch (e0) {} }
       return;
     }
+    /* v818b — «구난동의서 작게/비율» 로 축소해 둔 서류 화면은 전역 100% 확장을 건너뛴다 */
+    if (v === 'docset' && window.__rkDocSmall && window.__rkDocSmall.on) return;
     if (root.getAttribute('data-size') !== 'full') { try { ap('full'); } catch (e1) {} }
     try { window.__rk816bFullView = { view: v, prev: prev, at: Date.now() }; } catch (e2) {}
   }

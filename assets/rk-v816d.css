@@ -40,7 +40,7 @@ body #rkyo.rkk-on .rkyo-stage {
   overflow: hidden !important;
 }
 body #rkyo.rkk-on .rkyo-stage iframe,
-body #rkyo.rkk-on .rkyo-stage > video {
+body #rkyo.rkk-on .rkyo-stage > video:not([hidden]) {
   position: absolute !important;
   inset: 0 !important;
   left: 0 !important;
@@ -51,6 +51,9 @@ body #rkyo.rkk-on .rkyo-stage > video {
   display: block !important;
   background: #000 !important;
 }
+/* v818b — 숨겨 둔 로컬 포스터 video#rkyo-loc[hidden] 이 display:block!important 특이도로 되살아나
+   유튜브 iframe 위를 덮던 결함 수정(실측 23:09 캡처): [hidden] 은 어떤 경우에도 숨긴다 */
+body #rkyo.rkk-on .rkyo-stage > video[hidden] { display: none !important; }
 body #rkyo.rkk-on .rkyo-stage > video { object-fit: contain !important; }
 /* aspect-ratio 를 모르는 아주 옛 브라우저용 16:9 높이 */
 @supports not (aspect-ratio: 16 / 9) {

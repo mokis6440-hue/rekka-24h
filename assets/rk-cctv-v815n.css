@@ -16,6 +16,10 @@ html body #cctv-stage > .cctv-mirror{
 html body #cctv-stage > .cctv-mirror[hidden]{ display: none !important; }
 html body #cctv-stage.rkc-mirrored > #cctv-state{ display: none !important; }
 html body #cctv-stage.rkc-mirrored > #cctv-blank{ display: none !important; }
+/* v818b — 미러(같은 CCTV 칸 영상 공유)가 살아 있으면 «실시간 영상이 지금은 어렵습니다» 폴백 카드(우하단 z3)가
+   유리처럼 위를 덮어 타일은 LIVE인데 큰 창만 오류로 보이던 결함(실폰 23:09 캡처) → 미러 중에는 폴백 카드를 숨김 */
+html body #cctv-stage.rkc-mirrored > .cctv-pane1-fallback{ display: none !important; }
+html body #cctv-stage.rkc-mirrored > .cctv-pane1-fallback *{ pointer-events: none !important; }
 
 /* ② — 4+1 모달 상·하단 여백 축소 (하단 5버튼 바 rk-cctv-nav-on 일 때) */
 html body.rk-cctv-nav-on #cctv-sheet .rg-card.cctv-card{

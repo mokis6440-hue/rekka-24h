@@ -623,10 +623,11 @@
     var pend0 = null; try { pend0 = window.__rk818PendingBg; } catch (e0b) {}
     if (pend0 && /(응|네|예|그래|만들어|만들어줘|만들어\s*줘|좋아|해줘|등록해|그렇게)/.test(s) && !/(취소|안\s*돼|안돼|싫|그만|마)/.test(s) && s.length <= 24) return { raw: s, confirm: true };
     var bg = /(배경|바탕|월페이퍼)/.test(s);
-    if (!bg) return null;
-    var known = /(밤하늘|별밤|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|자동차\s*사진|크레인\s*사진|그라데이션|단색|검정|회색|파랑|흰색|어둡게|원래대로)/.test(s);
+    var scenery = /(풍경|경치|전경|풍경\s*화면|풍경화면)/.test(s);   /* v818b — «겨울풍경화면» 처럼 «배경» 글자가 없어도 */
+    if (!bg && !scenery) return null;
+    var known = /(밤하늘|별밤|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|자동차\s*사진|크레인\s*사진|그라데이션|단색|검정|회색|파랑|흰색|어둡게|원래대로|원래화면|원래\s*화면|기본\s*배경|기본배경|겨울|눈\s*오|눈\s*내|설경|벚꽃|봄\s*풍경|봄\s*꽃|가을|단풍|숲)/.test(s);
     if (known) return null;
-    if (/(만들|생성|새로|새\s*배경|그려|작성|없는)/.test(s) || /(배경|바탕).*(으로|로)\s*(바꿔|해|설정|줘)/.test(s)) return { raw: s };
+    if (bg || /(풍경|경치|전경)/.test(s)) return { raw: s };
     return null;
   }
   function runMakeBg(args, text) {
@@ -643,23 +644,28 @@
       log('make_background', { key: key, label: pend.label });
       return { reply: '새 배경 «' + pend.label + '»을 배경 프리셋에 등록하고 적용했어요. 마음에 안 들면 “원래대로”라고 말씀해 주세요. (새 이미지 생성은 로컬 미리보기 승인 후에 진행돼요)', key: key };
     }
-    /* 프리셋에 없는 배경 → 가장 비슷한 기존 배경 제안 + "새로 만들까요?" 확인 */
+    /* 프리셋에 없는 배경 → 가장 비슷한 기존 배경 제안 + "새로 만들까요?" 확인
+       v818b — 절대 «바꿨어요» 라고 말하지 않는다(실폰 #802 «겨울풍경화면» → "바꿨어요" 거짓말) */
     var near = '밤하늘';
-    if (/(바다|해|물|강|호수|파도)/.test(s)) near = '한여름 바닷가';
-    else if (/(숲|나무|산|풀|계곡)/.test(s)) near = '맑은 시냇물';
+    if (/(겨울|눈|설경|성탄)/.test(s)) near = '겨울 풍경';
+    else if (/(벚꽃|봄|꽃)/.test(s)) near = '봄 꽃길';
+    else if (/(가을|단풍|낙엽)/.test(s)) near = '가을 단풍';
+    else if (/(숲|나무|산|풀|계곡)/.test(s)) near = '숲';
+    else if (/(바다|해|물|강|호수|파도)/.test(s)) near = '한여름 바닷가';
     else if (/(차|도로|트럭|렉카|고속도로)/.test(s)) near = '자동차 사진';
     else if (/(밤|별|우주|달)/.test(s)) near = '밤하늘';
     else if (/(어두|검|블랙)/.test(s)) near = '검정';
     else if (/(그라데이션|무지개)/.test(s)) near = '그라데이션';
-    var label = clean(s.replace(/^(?:레키야|레키)[,]?\s*/, '').replace(/배경|화면|바탕|으로|로|바꿔|해줘|해|줘|만들어|새로|그려/g, ' ')).trim() || '새 배경';
-    var base = '그 배경은 아직 프리셋에 없어요. 지금 있는 것 중에는 «' + near + '»가 가장 비슷해요 — “' + near + '으로”라고 하면 바로 바꿔 드려요. 새 «' + label + '» 배경을 새로 만들까요?';
+    var label = clean(s.replace(/^(?:레키야|레키)[,]?\s*/, '').replace(/배경|화면|바탕|으로|로|바꿔|해줘|해|줘|만들어|새로|그려|풍경/g, ' ')).trim() || '새 배경';
+    var LIST = '기본 · 밤하늘 · 물방울 · 맑은 시냇물 · 한여름 바닷가 · 겨울 풍경 · 봄 꽃길 · 가을 단풍 · 숲 · 자동차 사진 · 크레인 사진 · 그라데이션';
+    var base = '그 배경은 아직 프리셋에 없어요 — 바뀌지 않았어요. 지금 있는 배경: ' + LIST + '. 그중 «' + near + '»가 가장 비슷해요 — “' + near + '으로”라고 하면 바로 바꿔 드려요. 새 «' + label + '» 배경을 새로 만들까요?';
     if (!isAdmin()) {
       log('make_background', { ask: true, near: near, label: label, admin: false });
       return { reply: base + ' (새 배경 만들기·등록은 관리자만 할 수 있어요 — 관리자로 인증(4984)하시면 저장할 수 있어요. 한 번 인증하면 이 기기는 자동으로 기억해요.)' };
     }
     try { window.__rk818PendingBg = { label: label, asset: '', at: Date.now() }; } catch (e4) {}
     log('make_background', { ask: true, near: near, label: label });
-    return { reply: base + ' “만들어 줘”라고 하시면 만들어서 배경 목록에 등록할게요.' };
+    return { reply: base + ' “만들어 줘”라고 하시면 만들어서 배경 목록에 등록할게요.', near: near };
   }
 
   /* ══ 8. 사진·지도 크기 (조그맣게 ↔ 크게) ═══════════════════════════════════════ */

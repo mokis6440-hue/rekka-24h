@@ -80,6 +80,13 @@
     var p = $('cctv-pane1');
     var v = mainVideo();
     if (!p || !v) return;
+    /* v818b — 4+1 방 칸과 같은 CCTV 를 «공유(미러)» 중이거나 그 칸을 기다리는 중이면
+       메인의 자체 <video> 는 멈춰 있는 게 정상 → 폴백 카드를 만들지 않고, 이미 있으면 치운다 */
+    if (window.__rkRoomMirror && (window.__rkRoomMirror.on || window.__rkRoomMirror.waiting)) {
+      tries = {};
+      if (p.querySelector('.cctv-pane1-fallback')) clearFallback();
+      return;
+    }
     /* 포스터가 없으면 채널 썸네일을 깔아 «검은 화면» 대신 장면이 보이게
        v800u — 레키 그림이 포스터로 박혀 있으면 지운다(다크 모니터 바탕 + 안내문만) */
     try {
