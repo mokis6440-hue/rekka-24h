@@ -4542,6 +4542,11 @@
   function applyLocalOnly(q) {
     /* 모델 없이도 분명한 말은 바로 (속도) */
     var s = String(q || '').replace(/\s+/g, ' ').trim();
+    /* v816s (#728~#729) — «뉴스 틀어봐·뉴스 틀어줘·뉴스·실시간 뉴스» 는 유튜브 검색 실패가 아니라 실시간 뉴스(KBS·YTN·연합뉴스TV) 라이브 직통 */
+    if (typeof window !== 'undefined' && window.__rk816sNewsCmd && window.__rk816sNewsCmd(s)) {
+      openView('youtube', { raw: 'KBS 실시간 뉴스', live: 'kbs' });
+      return { kind: 'livenews', reply: '네! KBS·YTN·연합뉴스TV 실시간 뉴스를 틀어 드릴게요.' };
+    }
     /* v814i (steering #544·#547·#548) — «업체 등록» 계열은 모델 없이도 내 차 정보 → 견인 업체 직통 */
     var srL = matchShopRegCmd(s, '', '');
     if (srL) return { kind: 'shopreg', res: applyShopReg() };
@@ -4626,6 +4631,7 @@
     }, 6000).catch(function () {});
   }
   async function actionReply(act) {
+    if (act.kind === 'livenews') return act.reply || '네! KBS·YTN·연합뉴스TV 실시간 뉴스를 틀어 드릴게요.';
     if (act.kind === 'shopreg') return act.res || '네! 내 차 정보 → 견인 업체 화면을 열었어요.';
     if (act.kind === 'typesnd') return (act.res && act.res.reply) || '네!';
     if (act.kind === 'ytlist') return act.show ? '위 화면의 유튜브 추천 목록을 다시 보여드렸어요!' : '위 화면의 유튜브 추천 목록을 숨기고 영상만 남겼어요!';
@@ -5775,6 +5781,18 @@
       var ksong0 = text.replace(/(레키|렉키)?\s*노래방/g, '').replace(/(틀어줘|틀어|켜줘|켜|열어줘|열어|해줘|해|보여줘|보여|줘|주세요|시작|불러줘|불러|부탁해|부탁|좀)/g, '').replace(/[,.!?~]/g, ' ').replace(/\s+/g, ' ').trim();
       openTalkBundle('karaoke', ksong0);
       finishWithReply(ksong0 ? ('네! 레키 노래방에서 ‘' + ksong0 + '’ 반주를 준비할게요.') : '네! 레키 노래방 무대를 열었어요. 곡 제목을 말하거나 인기 칩을 눌러 보세요.', { intent: 'karaoke', command: 'fn:rkKaraokeOpen' }, null);
+      return;
+    }
+    /* v816s (#728~#729) — «뉴스 틀어봐·뉴스 틀어줘·뉴스·실시간 뉴스»: 유튜브 검색·«찾지 못했어요»로 빠지지 않고 실시간 뉴스(KBS·YTN·연합뉴스TV) 라이브 직통 */
+    if (typeof window !== 'undefined' && window.__rk816sNewsCmd && window.__rk816sNewsCmd(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      openView('youtube', { raw: 'KBS 실시간 뉴스', live: 'kbs' });
+      finishWithReply('네! KBS·YTN·연합뉴스TV 실시간 뉴스를 틀어 드릴게요.', { intent: 'ui', command: '실시간 뉴스' }, null);
       return;
     }
     /* v801m — 위 화면이 유튜브면 “임영웅 노래 틀어줘”처럼 유튜브를 안 붙여도 바로 그 화면에서 검색·재생

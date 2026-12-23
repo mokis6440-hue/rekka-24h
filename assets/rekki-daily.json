@@ -1,21 +1,21 @@
 {
-  "version": "v815z",
-  "date": "2026-12-22",
-  "weekday": "화",
-  "weekdayKo": "화요일",
-  "title": "동지 밤 붕어빵·군밤 간식 레키",
-  "badge": "12/22 화 · 동지",
-  "caption": "동지 밤, 붕어빵 한 봉지 들고 따뜻한 출동 준비!",
+  "version": "v816s",
+  "date": "2026-12-23",
+  "weekday": "수",
+  "weekdayKo": "수요일",
+  "title": "크리스마스 양말·유자차 겨울 아침 레키",
+  "badge": "12/23 수 · D-2",
+  "caption": "크리스마스 이틀 전 아침, 유자차 한 잔으로 따뜻하게 출동 준비!",
   "season": "겨울",
   "weather": "눈",
   "features": [
-    "김이 오르는 금빛 붕어빵 종이봉지",
-    "군밤 종이콘",
-    "눈 내린 겨울 밤 골목 · 초승달과 별",
-    "동지 밤 따뜻한 간식"
+    "빨간 크리스마스 양말 · 캔디케인",
+    "김이 오르는 유자차 머그컵",
+    "눈 덮인 창가 겨울 아침",
+    "크리스마스 D-2 따뜻한 출동 준비"
   ],
-  "image": "assets/rekki-daily.png?v815z",
-  "motion": "assets/rekki-daily-motion.mp4?v815z",
-  "poster": "assets/rekki-daily.png?v815z",
+  "image": "assets/rekki-daily.png?v=816s",
+  "motion": "assets/rekki-daily-motion.mp4?v=816s",
+  "poster": "assets/rekki-daily.png?v=816s",
   "maker": "haru-han-beon rekki transformation"
 }
