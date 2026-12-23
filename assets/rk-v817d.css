@@ -1,0 +1,52 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v817d — 49차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시 금지 · worker.js 무수정)
+     ① 멀티 모니터 진입 기본 = 2/3 중앙 «바로출동 지도 + [전국 관제]»
+        · 좌우 스와이프 구조 유지: 좌 1/3 CCTV 4칸 ↔ 중앙 기본 2/3 바로출동 지도 ↔ 우 3/3 6분할 CCTV 5·6
+        · 진입 기본 페이지 전환 로직은 rk-v817d.js
+     ② [전국 관제] 유리 알약 확대 — 글씨 12.5px 굵게 · 패딩 4px 11px · 빨간 점 8px
+        · 머리줄 25px 그대로(높이 늘림 0) 안에 알약 22.5px → 라벨·[⤢] 와 겹침 0
+     ③ 3/3 표준요금 계산서 «원본 표» 잘림 0 — 공급자(피견인차 옆) 칸 글씨·열 폭·좌우 여백 미세 조정
+        · 비고칸 «해당사항 체크» 줄바꿈 허용(2줄) · 공급자 마지막 칸 «구난형 특수자동차» 끝까지 표시
+        · A4 인쇄(@media print · dsRenderCanvases 캔버스)는 별도 렌더라 무수정
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ② [전국 관제] 유리 알약 — 한눈에 잘 보이게 확대 (머리줄 높이 25px 유지) ═══════════ */
+html body #mmGrid .tr-mm-tile .rk817c-nation {
+  height: auto; min-height: 0; padding: 4px 11px; gap: 4px;
+  font-size: 12.5px; font-weight: 900; line-height: 1; letter-spacing: -.25px;
+  border: 1px solid rgba(255,255,255,.95);
+  background: rgba(255,255,255,.72);
+  box-shadow: 0 1px 5px rgba(11,37,64,.22), inset 0 1px 0 rgba(255,255,255,.85);
+  color: #0b2540;
+}
+html body #mmGrid .tr-mm-tile .rk817c-nation::before {
+  width: 8px; height: 8px;
+  box-shadow: 0 0 0 2.5px rgba(239,68,68,.24);
+}
+html body #mmGrid .tr-mm-tile .rk817c-nation:active {
+  background: #1d6fd0; color: #fff; border-color: #1d6fd0;
+}
+
+/* ══ ③ 3/3 표준요금 계산서 원본 표 — 공급자 끝자 잘림 0 (412px 폭 안) ══════════════════ */
+/* 계산서 좌우 여백 미세 축소(.6em → .45em) · 피견인차/공급자 두 표 비율 33% : 1fr */
+html body #dsFullSlot #dsInvoicePaper { padding-left: .45em; padding-right: .45em; }
+html body #dsFullSlot #dsInvoicePaper .ds-iobx2 { grid-template-columns: 33% 1fr; }
+/* 피견인차·공급자 표 글씨: 두 표 같은 비율로 맞춤(412=11.12px · 좁은 폰은 2.7vw 상한) */
+html body #dsFull #dsInvOwnBox,
+html body #dsFull #dsInvSupBox { font-size: .75em !important; }
+html body #dsFull #dsInvOwnBox,
+html body #dsFull #dsInvSupBox { font-size: min(.75em, 2.7vw) !important; }
+/* 공급자 표 열 폭 — «사업장소재지»(ck1) · «○○렉카»(c3) · «대표자»(ck2) · «구난형 특수자동차»(c5-auto) */
+html body #dsFull #dsInvSupBox col.ck1 { width: 6.35em; }
+html body #dsFull #dsInvSupBox col.c3 { width: 4.35em; }
+html body #dsFull #dsInvSupBox col.ck2 { width: 3.5em; }
+/* 피견인차 표 라벨 칸 «차량번호 :»·«견인일자 :» 끝까지 표시 */
+html body #dsFull #dsInvOwnBox th.k { width: 5.3em; }
+/* 비고칸 «해당사항 체크» — 한 줄 고집(nowrap) 해제 → 2줄 줄바꿈 · 칸 폭 3.4em → 3.9em */
+html body #dsFull #dsInvTbl td.rm { white-space: normal; }
+html body #dsFull #dsInvTbl col.cr { width: 3.9em; }
+/* 좁은 폰(≤380px) — 두 표 비율·피견인차 라벨 칸 미세 보정(«차량번호 :» 잘림 0) */
+@media (max-width: 380px) {
+  html body #dsFullSlot #dsInvoicePaper .ds-iobx2 { grid-template-columns: 34.5% 1fr; }
+  html body #dsFull #dsInvOwnBox th.k { width: 5.45em; }
+}
