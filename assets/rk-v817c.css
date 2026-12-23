@@ -1,0 +1,439 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v817c — 48차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시 금지 · worker.js 무수정)
+     ① 3장 세트(구난동의서 · 표준요금표 · 계산서) 100% 크게 보기 개편
+        · 진입 기본 100% 풀화면(좌우 8px) · 양옆 파란 < > 화살표 제거 → 상단 고정 3탭 + 좌우 스와이프
+        · 구난동의서: 업체 정보 요약 바(탭하면 수정 + [📷 재촬영]) · 차주 서명 3요소 1줄 압축 +
+          슬림 서명 박스 + 우측 파란 › 박스 아래(2px) · 현장 동의 녹음 · 법령 박스 고대비
+        · 표준 요금표: 1~5구간 × 10~85km 구획 크게(가림 0) · 터치 → 동의서·계산서 자동 반영
+        · 표준요금 계산서: 피견인차·공급자·견인차·할증 적용/미적용 구획 크게 · 터치 수기 입력 · 실시간 연동
+        · [저장하기] [공유하기] [🖨️ A4 인쇄 / PDF] — 1/3·2/3·3/3 + 첫 페이지 계산기 어디에나
+        · @media print @page { size: A4 portrait; margin: 10mm; } → A4 1장 자동 맞춤
+     ② 첫 페이지 간편 요금계산기 업그레이드
+        · +/− 버튼 44~48px · 거리·합계 숫자 크게 · 접이식 [하체작업] · 접이식 [할증]
+     ③ 사업자등록증 · 차량등록증 촬영 + 내 서류함 1터치 불러오기 (이 기기에만 저장)
+     ④ 멀티 모니터
+        · 좌우 스와이프 3장: ① CCTV 4칸 → ② 바로출동 지도(+[전국 관제]) → ③ 6분할 CCTV(5·6 포함)
+        · 바로출동 지도 레이더 파장 회전/퍼짐 애니메이션 복원(prefers-reduced-motion 존중)
+        · 도로공사 지연 칩: 실제 영상 재생 중이면 즉시 숨김 · 썸네일 타일에서는 가운데 버튼 안 가리게 아래로
+        · 국도 CCTV 로딩 레이더·레키 4칸 모두 정중앙 정렬 · 전국 야간 관제 [🔇] 숨김
+        · 6분할 CCTV 5·6 타일 라벨 · 1칸 바로출동 지도 페이지
+     ⑤ 레키톡 바둑판 통화(3~5자) 가벼운 뼈대 — 오픈 준비 중 틀
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ①-1 3장 세트 100% 크게 보기 — 양옆 화살표 제거 · 상단 고정 3탭 ═══════════════ */
+html body .ds-full .ds-full-arrow,
+html body #dsFullPrev, html body #dsFullNext { display: none !important; }
+
+html body #dsFull .rk817c-dstabs {
+  flex: 0 0 auto; display: flex; align-items: stretch; gap: 4px;
+  padding: 5px 8px; background: #f3f9ff; border-bottom: 1px solid #cfe4f7;
+  position: relative; z-index: 5; box-sizing: border-box;
+}
+html body #dsFull .rk817c-dstab {
+  flex: 1 1 0; height: 40px; border-radius: 10px; border: 1px solid #cfe4f7;
+  background: #ffffff; color: #33506b; font-family: inherit; font-size: 13px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+}
+html body #dsFull .rk817c-dstab i {
+  font-style: normal; width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #e2eefb; color: #4b6b8a; font-size: 11px; font-weight: 900;
+}
+html body #dsFull .rk817c-dstab.is-on {
+  background: linear-gradient(160deg, #1d6fd0, #0b4a8a); border-color: #0b4a8a; color: #fff;
+  box-shadow: 0 2px 8px rgba(11,74,138,.28);
+}
+html body #dsFull .rk817c-dstab.is-on i { background: #ffffff; color: #0b4a8a; }
+html body #dsFull .rk817c-dstab-hint {
+  flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 800; color: #4b6b8a; line-height: 1.05; padding: 0 2px 0 4px; letter-spacing: -.2px;
+}
+html body #dsFull .rk817c-dstab-hint b { font-size: 13px; font-weight: 900; color: #1d6fd0; }
+
+/* 100% 크게 보기 칩 · 상단 헤더(시안: ✕ · 제목 · 1/3 · 100%) */
+html body #dsFull .ds-full-hd {
+  flex-wrap: nowrap; gap: 6px; padding: 7px 8px;
+  background: linear-gradient(120deg, #0b3f6e, #0e63a8);
+}
+html body #dsFull .ds-full-hd #dsFullTitle { font-size: 15px; font-weight: 900; letter-spacing: -.3px; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+html body #dsFull .ds-full-hd #dsFullSub { display: none !important; }
+html body #dsFull .ds-full-hd #dsFullPg {
+  flex: 0 0 auto; height: 24px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16); color: #fff;
+  font-size: 12px; font-weight: 900; display: inline-flex; align-items: center;
+}
+html body #dsFull .ds-full-hd #dsFullZoom {
+  flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1.5px solid rgba(255,255,255,.8); background: rgba(255,255,255,.14);
+  color: #fff; font-size: 11.5px; font-weight: 900;
+}
+html body #dsFull .ds-full-hd .ds-full-x { width: 32px; height: 32px; border-radius: 50% !important; font-size: 15px; }
+
+/* 하단 [저장하기] [공유하기] [🖨️ A4 인쇄 / PDF] — 3장 어디에서나 */
+html body #dsFull .rk817c-dsacts {
+  flex: 0 0 auto; display: flex; align-items: stretch; gap: 6px;
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  background: rgba(243,249,255,.96); border-top: 1px solid #cfe4f7;
+  position: relative; z-index: 6; box-sizing: border-box;
+}
+html body #dsFull .rk817c-dsact {
+  flex: 1 1 0; min-height: 46px; border-radius: 12px; border: 1px solid #bddaef;
+  background: #ffffff; color: #0b3f6e; font-family: inherit; font-size: 13px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+}
+html body #dsFull .rk817c-dsact.is-main { background: linear-gradient(160deg, #1d6fd0, #0b4a8a); border-color: #0b4a8a; color: #fff; }
+html body #dsFull .rk817c-dsact.is-print { background: #0b2540; border-color: #0b2540; color: #fff; }
+html body #dsFull .ds-full-body { padding-bottom: 10px; }
+
+/* 1/3 구난동의서 — 업체 정보 요약 바(탭하면 수정 + 📷 재촬영) */
+html body .rk817c-bizbar {
+  display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; padding: 7px 8px;
+  border-radius: 12px; border: 1.5px solid #9ec9ef; background: #f4faff;
+}
+html body .rk817c-bizbar .rk817c-bizbar-tx { flex: 1 1 auto; min-width: 0; cursor: pointer; }
+html body .rk817c-bizbar .rk817c-bizbar-hd { display: block; font-size: 10.5px; font-weight: 900; color: #1d6fd0; letter-spacing: -.2px; }
+html body .rk817c-bizbar .rk817c-bizbar-hd em { font-style: normal; font-weight: 800; color: #6b8aa6; margin-left: 4px; }
+html body .rk817c-bizbar .rk817c-bizbar-v { display: block; font-size: 12px; font-weight: 900; color: #0b2540; line-height: 1.3; word-break: keep-all; }
+html body .rk817c-bizbar .rk817c-bizbar-v small { display: block; font-weight: 700; color: #3d5b76; font-size: 11px; }
+html body .rk817c-bizbar .rk817c-bizre {
+  flex: 0 0 auto; height: 36px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #1d6fd0;
+  background: #fff; color: #0b3f6e; font-family: inherit; font-size: 12px; font-weight: 900; white-space: nowrap;
+}
+html body .rk817c-bizbar + .ds-csec { margin-top: 2px; }
+html body #dsConsentPaper section.ds-csec.rk817c-biz-hidden { display: none !important; }
+
+/* 1/3 구난동의서 — 차주(운전자) 서명 3요소 1줄 압축 + 슬림 서명 박스 + › 아래 2px */
+html body #dsConsentPaper section.rk817c-sigsec { padding: 7px 8px !important; border-radius: 12px; border: 1.5px solid #f0b6c0; background: #fff7f8; }
+html body #dsConsentPaper section.rk817c-sigsec > h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 5px !important; font-size: 13px !important; }
+html body #dsConsentPaper .rk817c-sigrow {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 5px; flex-wrap: nowrap;
+}
+html body #dsConsentPaper .rk817c-sigrow .rk817c-siglb { flex: 1 1 auto; font-size: 12px; font-weight: 900; color: #0b2540; }
+html body #dsConsentPaper .rk817c-sigpadbtn {
+  flex: 0 0 auto; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #1d6fd0;
+  background: linear-gradient(160deg, #1d6fd0, #0b4a8a); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900;
+}
+html body #dsConsentPaper #cnSignClear,
+html body #dsConsentPaper .rk817c-sigrow #cnSignClear {
+  flex: 0 0 auto; min-height: 40px; margin: 0 !important; padding: 0 12px !important; border-radius: 10px !important;
+  border: 1.5px solid #9ec9ef !important; background: #fff !important; color: #0b3f6e !important;
+  font-size: 12.5px !important; font-weight: 900 !important;
+}
+html body #dsConsentPaper #cnSignWrap {
+  display: block; width: 100%; min-height: 62px !important; height: 62px !important; margin: 0 !important;
+  border-radius: 12px !important; border: 2px solid #ef4444 !important; background: #fff !important;
+  position: relative; box-sizing: border-box;
+}
+html body #dsConsentPaper #cnSignWrap .ds-sigph { font-size: 12.5px; font-weight: 900; color: #d92626; }
+html body #dsConsentPaper .rk817c-sigmore-wrap { display: flex; justify-content: flex-end; margin: 2px 0 0; height: 30px; }
+html body #dsConsentPaper .rk817c-sigmore {
+  width: 34px; height: 30px; border-radius: 9px; border: 1.5px solid #1d6fd0;
+  background: linear-gradient(160deg, #1d6fd0, #0b4a8a); color: #fff; font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+html body #dsConsentPaper .rk817c-sigmore-wrap + .ds-csec { margin-top: 4px; }
+
+/* 1/3 구난동의서 — 현장 동의 녹음 · 법령 박스 고대비 가독성 */
+html body #dsConsentPaper #dsConsentRec { border: 1.5px solid #b9d6ee; border-radius: 12px; padding: 8px; background: #f6fbff; }
+html body #dsConsentPaper #dsConsentRec h4 { font-size: 13px; font-weight: 900; color: #0b2540; }
+html body #dsConsentPaper #dsConsentRec .ds-rec-guide { color: #1d3a55; font-weight: 800; }
+html body #dsConsentPaper #dsConsentRec .ds-rec-btn { min-height: 46px; font-size: 14px; font-weight: 900; }
+html body #dsConsentPaper .ds-cfoot {
+  background: #0b2540 !important; color: #f2f9ff !important; border-radius: 12px; padding: 9px 10px !important;
+  border: 1px solid #0b2540;
+}
+html body #dsConsentPaper .ds-cfoot p { color: #e6f3ff !important; font-size: 11.5px !important; font-weight: 800 !important; line-height: 1.5 !important; margin: 0 0 3px !important; }
+html body #dsConsentPaper .ds-cfoot .ds-law { color: #ffe08a !important; font-weight: 800 !important; }
+html body #dsConsentPaper .ds-cagree { color: #0b2540; font-weight: 700; }
+
+/* 2/3 표준 요금표 — 구획 크게(가림 0) · 셀 터치 → 1/3·3/3 자동 반영 */
+html body #dsFull .ds-feewrap { font-size: 1em; }
+html body #dsFull #dsFeeBody .ds-tbl { width: 100%; border-collapse: collapse; }
+html body #dsFull #dsFeeBody .ds-tbl th.ds-kmh { font-size: 11.5px; padding: 8px 2px; }
+html body #dsFull #dsFeeBody .ds-tbl td.ds-cell {
+  min-height: 40px !important; height: 40px !important; padding: 4px 1px !important;
+  font-size: 12px !important; font-weight: 900; line-height: 1.1;
+}
+html body #dsFull #dsFeeBody .ds-tbl td.ds-cell b { font-size: 11.5px !important; }
+html body #dsFull #dsFeeBody .ds-tbl thead th.ds-segh { min-height: 40px; padding: 6px 1px; }
+html body #dsFull #dsFeeBody .ds-tbl thead th.ds-segh b { font-size: 12.5px; }
+html body #dsFull #dsFeeBody .ds-tbl thead th.ds-segh small { font-size: 9.5px; }
+html body #dsFull #dsFeeBody .ds-kmchips .ds-kmchip { min-height: 40px; font-size: 12.5px; }
+html body #dsFull #dsFeeBody .ds-kmbar .ds-kmin { min-height: 44px; font-size: 22px; font-weight: 900; }
+html body #dsFull #dsFeeBody .ds-kmbar .ds-kmstep { min-width: 44px; min-height: 44px; font-size: 20px; }
+html body #dsFull #dsFeeBody .ds-kmbar .ds-kmamt { min-height: 44px; font-size: 20px; font-weight: 900; }
+html body #dsFull #dsFeeBody .ds-pick { font-size: 13px; font-weight: 900; }
+html body #dsFull .rk817c-fee-invgo {
+  width: 100%; min-height: 46px; margin: 8px 0 4px; border-radius: 12px;
+  border: 1.5px solid #6d5bd0; background: linear-gradient(160deg, #ede9fe, #ddd6fe); color: #312e81;
+  font-family: inherit; font-size: 13.5px; font-weight: 900;
+}
+html body #dsFull .ds-feewrap .ds-feetabs .ds-feetab { min-height: 42px; font-size: 14px; font-weight: 900; }
+
+/* 3/3 표준요금 계산서 — 피견인차·공급자·견인차·할증 적용/미적용 구획 크게 · 수기 입력 */
+html body #dsFull .rk817c-invedit {
+  margin: 0 0 8px; padding: 8px; border-radius: 12px; border: 1.5px solid #9ec9ef; background: #f4faff;
+}
+html body #dsFull .rk817c-invedit h5 { margin: 0 0 6px; font-size: 12.5px; font-weight: 900; color: #0b3f6e; }
+html body #dsFull .rk817c-ie-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 6px; }
+html body #dsFull .rk817c-ie-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html body #dsFull .rk817c-ie-f span { font-size: 10px; font-weight: 900; color: #4b6b8a; }
+html body #dsFull .rk817c-ie-f input {
+  height: 42px; border-radius: 9px; border: 1.5px solid #b9d6ee; background: #fff;
+  padding: 0 8px; font-family: inherit; font-size: 13px; font-weight: 800; color: #0b2540; box-sizing: border-box; width: 100%;
+}
+html body #dsFull .rk817c-ie-f.wide { grid-column: 1 / -1; }
+html body #dsFull .rk817c-invedit .rk817c-ie-sur { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+html body #dsFull .rk817c-invedit .rk817c-ie-chip {
+  height: 34px; padding: 0 9px; border-radius: 999px; border: 1.5px solid #cbd9e8; background: #fff;
+  color: #33506b; font-family: inherit; font-size: 11px; font-weight: 900;
+}
+html body #dsFull .rk817c-invedit .rk817c-ie-chip.is-on { background: #e11d48; border-color: #e11d48; color: #fff; }
+
+html body #dsFull #dsInvOwnBox, html body #dsFull #dsInvSupBox, html body #dsFull #dsInvTruckBox {
+  font-size: 1.02em !important;
+}
+html body #dsFull #dsInvOwnBox th.v, html body #dsFull #dsInvSupBox th.v, html body #dsFull #dsInvTruckBox th.v {
+  font-size: 1.12em !important; font-weight: 900;
+}
+html body #dsFull #dsInvOwnBox td.vl, html body #dsFull #dsInvSupBox td.vl, html body #dsFull #dsInvTruckBox td {
+  font-size: 1.02em !important; line-height: 1.5;
+}
+html body #dsFull #dsInvTbl { font-size: 0.93em !important; }
+html body #dsFull #dsInvTbl th.nm, html body #dsFull #dsInvTbl td.dt { line-height: 1.45; }
+html body #dsFull #dsInvTbl th.v.blue, html body #dsFull #dsInvTbl th.v.orange { font-size: 1.08em !important; font-weight: 900; }
+html body #dsFull #dsInvTbl td.am, html body #dsFull #dsInvTbl td.rm { white-space: nowrap; }
+
+/* ══ ② 첫 페이지 간편 요금계산기 업그레이드 ═════════════════════════════════════ */
+html body #sfWrap .sf-stepbtn {
+  min-width: 48px !important; min-height: 48px !important; border-radius: 14px !important;
+  font-size: 24px !important; font-weight: 900 !important; line-height: 1;
+}
+html body #sfWrap .sf-stepval { min-width: 42px; font-size: 26px !important; font-weight: 900 !important; }
+html body #sfWrap .sf-kmrow { align-items: center; gap: 8px; }
+html body #sfWrap .sf-kmrow .rk817c-sfkmstep {
+  flex: 0 0 auto; min-width: 48px; min-height: 48px; border-radius: 14px; border: 1.5px solid #90c4ec;
+  background: #fff; color: #0b4a8a; font-family: inherit; font-size: 24px; font-weight: 900; line-height: 1;
+}
+html body #sfWrap .sf-kmrow .sf-km {
+  flex: 1 1 auto; min-width: 0; height: 52px !important; min-height: 52px !important; text-align: center;
+  font-size: 32px !important; font-weight: 900 !important; border-radius: 14px !important; color: #0b2540;
+}
+html body #sfWrap .sf-kmrow .sf-kmunit { font-size: 18px; font-weight: 900; color: #1d6fd0; }
+html body #talkRoot #sfWrap .sf-sums .sf-sumc b { font-size: 21px !important; font-weight: 900 !important; line-height: 1 !important; }
+html body #talkRoot #sfWrap .sf-sums .sf-sumc.total b { font-size: 28px !important; color: #e11d48 !important; line-height: 1 !important; }
+
+html body #sfWrap .rk817c-sfsec { flex: 0 0 auto; margin-top: 8px; border-radius: 14px; border: 1.5px solid #b9d6ee; background: #fff; overflow: hidden; }
+html body #sfWrap .rk817c-sftoggle {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 7px; padding: 0 12px;
+  border: 0; background: #f4faff; font-family: inherit; font-size: 14.5px; font-weight: 900; color: #0b2540; text-align: left;
+}
+html body #sfWrap .rk817c-sftoggle .rk817c-sfcnt { margin-left: auto; font-size: 11px; font-weight: 900; color: #1d6fd0; }
+html body #sfWrap .rk817c-sftoggle .rk817c-sfchev { font-size: 12px; color: #4b6b8a; transition: transform .15s ease; }
+html body #sfWrap .rk817c-sftoggle[aria-expanded="true"] .rk817c-sfchev { transform: rotate(180deg); }
+html body #sfWrap .rk817c-sfsec > .rk817c-sfpanel { padding: 8px 10px 10px; border-top: 1px solid #dcebf8; }
+html body #sfWrap .rk817c-sfsec > .rk817c-sfpanel[hidden] { display: none !important; }
+html body #sfWrap .rk817c-sfpanel .rk817c-sfchips { display: flex; flex-wrap: wrap; gap: 6px; }
+html body #sfWrap .rk817c-sfchip {
+  min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #cbd9e8; background: #fff;
+  color: #33506b; font-family: inherit; font-size: 13px; font-weight: 900;
+}
+html body #sfWrap .rk817c-sfchip.is-on { background: linear-gradient(160deg, #1d6fd0, #0b4a8a); border-color: #0b4a8a; color: #fff; }
+html body #sfWrap .rk817c-sfchip small { font-size: 10px; font-weight: 800; opacity: .85; margin-left: 3px; }
+html body #sfWrap .rk817c-sfnote { margin: 6px 0 0; font-size: 10.5px; font-weight: 800; color: #4b6b8a; }
+
+/* 첫 페이지 계산기도 [저장하기] · [공유하기] 빠짐없이 */
+html body #sfWrap .rk817c-sf-acts { flex: 0 0 auto; display: flex; gap: 6px; margin: 8px 0 4px; }
+html body #sfWrap .rk817c-sf-acts button {
+  flex: 1 1 0; min-height: 46px; border-radius: 12px; border: 1.5px solid #bddaef; background: #fff;
+  color: #0b3f6e; font-family: inherit; font-size: 13.5px; font-weight: 900;
+}
+html body #sfWrap .rk817c-sf-acts button.is-main { background: linear-gradient(160deg, #1d6fd0, #0b4a8a); border-color: #0b4a8a; color: #fff; }
+
+/* ══ ③ 사업자 정보 등록 · 내 서류함 (시안 01) ══════════════════════════════════ */
+html body #rk817cBiz { position: fixed; inset: 0; z-index: 9200; display: flex; align-items: stretch; justify-content: center; background: #eef6fd; }
+html body #rk817cBiz[hidden] { display: none !important; }
+html body #rk817cBiz .rk817c-bx { width: 100%; max-width: 760px; height: 100%; display: flex; flex-direction: column; background: #f4f9ff; }
+html body #rk817cBiz .rk817c-bx-hd {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 10px;
+  background: linear-gradient(120deg, #0b3f6e, #0e63a8); color: #fff;
+}
+html body #rk817cBiz .rk817c-bx-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16); color: #fff; font-size: 15px; font-weight: 900; }
+html body #rk817cBiz .rk817c-bx-hd b { flex: 1 1 auto; font-size: 15.5px; font-weight: 900; letter-spacing: -.3px; }
+html body #rk817cBiz .rk817c-bx-hd span { font-size: 11px; font-weight: 800; color: #cfe9ff; }
+html body #rk817cBiz .rk817c-bx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px; }
+html body #rk817cBiz .rk817c-bx-hero { padding: 10px 12px; border-radius: 14px; background: #ffffff; border: 1.5px solid #cfe4f7; margin-bottom: 8px; }
+html body #rk817cBiz .rk817c-bx-hero i { display: block; font-style: normal; font-size: 11px; font-weight: 900; color: #1d6fd0; letter-spacing: -.2px; }
+html body #rk817cBiz .rk817c-bx-hero b { display: block; font-size: 19px; font-weight: 900; color: #0b2540; letter-spacing: -.5px; margin-top: 2px; }
+html body #rk817cBiz .rk817c-bx-hero p { margin: 4px 0 0; font-size: 11.5px; font-weight: 800; color: #3d5b76; line-height: 1.45; }
+html body #rk817cBiz .rk817c-bx-card { border-radius: 14px; border: 1.5px solid #9ec9ef; background: #fff; padding: 10px; margin-bottom: 8px; }
+html body #rk817cBiz .rk817c-bx-card-top { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 8px; }
+html body #rk817cBiz .rk817c-bx-ico { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; background: #eaf3fc; display: inline-flex; align-items: center; justify-content: center; font-size: 25px; }
+html body #rk817cBiz .rk817c-bx-card-top b { display: block; font-size: 14px; font-weight: 900; color: #0b2540; }
+html body #rk817cBiz .rk817c-bx-card-top b em { font-style: normal; font-size: 10.5px; font-weight: 900; color: #fff; background: #1d6fd0; padding: 1px 6px; border-radius: 999px; margin-right: 5px; }
+html body #rk817cBiz .rk817c-bx-card-top span { display: block; font-size: 10.5px; font-weight: 800; color: #4b6b8a; margin-top: 2px; line-height: 1.4; }
+html body #rk817cBiz .rk817c-bx-btns { display: flex; gap: 6px; }
+html body #rk817cBiz .rk817c-bx-btn {
+  flex: 1 1 0; min-height: 46px; border-radius: 12px; border: 1.5px solid #1d6fd0; background: #fff;
+  color: #0b3f6e; font-family: inherit; font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+html body #rk817cBiz .rk817c-bx-btn.is-main { background: linear-gradient(160deg, #1d6fd0, #0b4a8a); border-color: #0b4a8a; color: #fff; }
+html body #rk817cBiz .rk817c-bx-or { text-align: center; font-size: 11px; font-weight: 900; color: #6b8aa6; margin: 2px 0 8px; }
+html body #rk817cBiz .rk817c-bx-2hd { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+html body #rk817cBiz .rk817c-bx-2hd b { font-size: 14px; font-weight: 900; color: #0b2540; }
+html body #rk817cBiz .rk817c-bx-2hd b em { font-style: normal; font-size: 10.5px; color: #fff; background: #1d6fd0; padding: 1px 6px; border-radius: 999px; margin-right: 5px; }
+html body #rk817cBiz .rk817c-bx-2hd span { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #4b6b8a; }
+html body #rk817cBiz .rk817c-bx-f { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+html body #rk817cBiz .rk817c-bx-f span { flex: 0 0 86px; font-size: 12px; font-weight: 900; color: #33506b; }
+html body #rk817cBiz .rk817c-bx-f input {
+  flex: 1 1 auto; min-width: 0; height: 46px; border-radius: 11px; border: 1.5px solid #b9d6ee; background: #fff;
+  padding: 0 10px; font-family: inherit; font-size: 15px; font-weight: 800; color: #0b2540; box-sizing: border-box;
+}
+html body #rk817cBiz .rk817c-bx-f input:focus { outline: none; border-color: #1d6fd0; box-shadow: 0 0 0 3px rgba(29,111,208,.16); }
+html body #rk817cBiz .rk817c-bx-chk { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 900; color: #0b2540; margin: 4px 0 8px; }
+html body #rk817cBiz .rk817c-bx-chk input { width: 20px; height: 20px; }
+html body #rk817cBiz .rk817c-bx-chk span { margin-left: auto; font-size: 10.5px; font-weight: 800; color: #6b8aa6; }
+html body #rk817cBiz .rk817c-bx-go {
+  width: 100%; min-height: 54px; border-radius: 14px; border: 0; margin: 2px 0 8px;
+  background: linear-gradient(160deg, #1d6fd0, #0b4a8a); color: #fff; font-family: inherit; font-size: 17px; font-weight: 900;
+}
+html body #rk817cBiz .rk817c-bx-prev { border-radius: 12px; border: 1.5px solid #cfe4f7; background: #fff; padding: 8px 10px; margin-bottom: 8px; }
+html body #rk817cBiz .rk817c-bx-prev b { display: block; font-size: 11px; font-weight: 900; color: #1d6fd0; margin-bottom: 2px; }
+html body #rk817cBiz .rk817c-bx-prev span { display: block; font-size: 12px; font-weight: 800; color: #0b2540; line-height: 1.45; }
+html body #rk817cBiz .rk817c-bx-locker { border-radius: 14px; border: 1.5px solid #b7e2c8; background: #f2fbf6; padding: 10px; margin-bottom: 8px; }
+html body #rk817cBiz .rk817c-bx-locker h6 { margin: 0 0 6px; font-size: 13px; font-weight: 900; color: #065f46; display: flex; align-items: center; gap: 5px; }
+html body #rk817cBiz .rk817c-bx-locker h6 em { font-style: normal; font-size: 10px; font-weight: 800; color: #2f7a58; margin-left: auto; }
+html body #rk817cBiz .rk817c-bx-docrow { display: flex; gap: 6px; margin-bottom: 6px; }
+html body #rk817cBiz .rk817c-bx-docrow .rk817c-bx-btn { min-height: 44px; font-size: 12px; }
+html body #rk817cBiz .rk817c-bx-docprev { display: flex; gap: 6px; }
+html body #rk817cBiz .rk817c-bx-docprev figure { flex: 1 1 0; margin: 0; border-radius: 10px; border: 1px solid #cfe4f7; background: #fff; padding: 4px; text-align: center; }
+html body #rk817cBiz .rk817c-bx-docprev img { width: 100%; height: 54px; object-fit: cover; border-radius: 6px; display: block; }
+html body #rk817cBiz .rk817c-bx-docprev figcaption { font-size: 10px; font-weight: 900; color: #33506b; margin-top: 2px; }
+html body #rk817cBiz .rk817c-bx-veh { border-radius: 14px; border: 1.5px solid #f0d58c; background: #fffbf0; padding: 10px; margin-bottom: 8px; }
+html body #rk817cBiz .rk817c-bx-veh h6 { margin: 0 0 6px; font-size: 13px; font-weight: 900; color: #7a5b00; }
+html body #rk817cBiz .rk817c-bx-note { text-align: center; font-size: 10.5px; font-weight: 800; color: #4b6b8a; line-height: 1.45; padding: 4px 6px 10px; }
+html body #rk817cBiz .rk817c-bx-note b { color: #1d6fd0; }
+html body #rk817cBiz .rk817c-bx-docempty { margin: 0; padding: 2px 0; font-size: 10.5px; font-weight: 800; color: #4b6b8a; }
+html body #rk817cBiz.rk817c-biz-embed { position: fixed; }
+
+/* ══ ④ 멀티 모니터 ══════════════════════════════════════════════════════════════ */
+
+/* ④-1 바로출동 지도 레이더 파장 — 상시 부드럽게 회전/퍼짐 (prefers-reduced-motion 존중) */
+html body #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin { overflow: visible !important; }
+html body #mmGrid .tr-mm-tile[data-kind="gonow"] .rk817c-radar {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+}
+html body #mmGrid .tr-mm-tile[data-kind="gonow"] .rk817c-radar i {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid rgba(56,189,248,.72);
+  animation: rk817cRadarOut 2.4s ease-out infinite;
+}
+html body #mmGrid .tr-mm-tile[data-kind="gonow"] .rk817c-radar i:nth-child(2) { animation-delay: 1.2s; }
+html body #mmGrid .tr-mm-tile[data-kind="gonow"] .rk817c-radar b {
+  position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; margin: -50% 0 0 -50%;
+  border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(56,189,248,0), rgba(56,189,248,0) 290deg, rgba(125,211,252,.55) 360deg);
+  animation: rk817cRadarSpin 2.6s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 34%, #000 36%, #000 100%);
+  mask: radial-gradient(circle, transparent 34%, #000 36%, #000 100%);
+}
+@keyframes rk817cRadarOut {
+  0% { transform: scale(.55); opacity: .85; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes rk817cRadarSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html body #mmGrid .tr-mm-tile[data-kind="gonow"] .rk817c-radar i,
+  html body #mmGrid .tr-mm-tile[data-kind="gonow"] .rk817c-radar b { animation: none !important; }
+}
+
+/* ④-2 도로공사 지연 칩 — 실제 영상 재생 중이면 즉시 숨김 · 썸네일 타일에서는 가운데 버튼 안 가리게 아래로 */
+html body #mmGrid .rk816x-its-note.rk817c-chip-hide { display: none !important; }
+html body #mmGrid .tr-mm-tile.is-live .rk816x-its-note,
+html body #mmGrid .tr-mm-tile:has(video.tr-mm-vid) .rk816x-its-note,
+html body #mmGrid .tr-mm-tile:has(img.tr-mm-vid) .rk816x-its-note { display: none !important; }
+html body #mmGrid .tr-mm-tile.is-thumb .rk816x-its-note,
+html body #mmGrid .tr-mm-tile.is-cctv-wait .rk816x-its-note,
+html body #mmGrid .tr-mm-tile .tr-mm-thumbwrap ~ .rk816x-its-note {
+  top: auto !important; bottom: 6px !important; transform: translateX(-50%) !important;
+}
+
+/* ④-3 국도 CCTV 1~ 로딩 레이더·레키 정중앙 정렬 (4칸 모두 동일) */
+html body #mmGrid .tr-mm-tile .tr-mm-ph {
+  position: absolute !important; inset: 0 !important;
+  align-items: center !important; justify-content: center !important;
+  padding-top: 0 !important; gap: 4px !important; box-sizing: border-box !important;
+}
+html body #mmGrid .tr-mm-tile .tr-mm-ph::before {
+  top: 50% !important; left: 50% !important; margin: -28px 0 0 -19px !important;
+}
+html body #mmGrid .tr-mm-tile .tr-mm-ph::after {
+  top: 50% !important; left: 50% !important; margin: -12px 0 0 -3px !important;
+}
+html body #mmGrid .tr-mm-tile .tr-mm-ph .rk-ld-walk { margin: 0 !important; align-self: center !important; }
+html body #mmGrid .tr-mm-tile .tr-mm-ph .tr-mm-loadtx { margin-top: 0 !important; }
+
+/* ④-4 전국 야간 관제 타일 [🔇] 스피커 숨김 (소리 없는 관제 화면) */
+html body #mmGrid .tr-mm-tile[data-kind="night"] .tr-mm-snd { display: none !important; }
+
+/* ④-5 바로출동 지도 글자 옆 [전국 관제] 유리 알약 버튼 */
+html body #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap { gap: 4px; }
+html body #mmGrid .tr-mm-tile .rk817c-nation {
+  flex: 0 0 auto; height: 20px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.62);
+  -webkit-backdrop-filter: blur(8px) saturate(1.25); backdrop-filter: blur(8px) saturate(1.25);
+  color: #0b2540; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(11,37,64,.16);
+}
+html body #mmGrid .tr-mm-tile .rk817c-nation::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,.22);
+}
+html body #mmGrid .tr-mm-tile .rk817c-nation:active { background: #1d6fd0; color: #fff; border-color: #1d6fd0; }
+
+/* ④-6 바로출동 지도 1칸 페이지 (data-n=1 강제) · 6분할 CCTV 페이지 */
+html body #mmGrid.rk817c-single { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: minmax(0,1fr) !important; }
+html body #mmGrid.rk817c-single > .tr-mm-tile { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
+html body #mmGrid.rk817c-page6 .tr-mm-tile[data-csub="2"] .tr-mm-cap b { letter-spacing: -.4px; }
+
+/* ══ ⑤ 레키톡 바둑판 통화(3~5자) 가벼운 뼈대 — 오픈 준비 중 ═══════════════════════ */
+html body #rk817cBoard {
+  position: fixed; inset: 0; z-index: 9300; display: flex; align-items: center; justify-content: center;
+  background: rgba(6,18,34,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html body #rk817cBoard[hidden] { display: none !important; }
+html body #rk817cBoard .rk817c-bd-card {
+  width: min(94vw, 560px); max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 14px;
+  background: #f4f9ff; border: 1.5px solid #cfe4f7; box-sizing: border-box;
+}
+html body #rk817cBoard .rk817c-bd-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+html body #rk817cBoard .rk817c-bd-hd b { font-size: 17px; font-weight: 900; color: #0b2540; }
+html body #rk817cBoard .rk817c-bd-hd em { font-style: normal; font-size: 11px; font-weight: 900; color: #fff; background: #f59e0b; border-radius: 999px; padding: 2px 8px; }
+html body #rk817cBoard .rk817c-bd-hd button { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #bddaef; background: #fff; font-size: 14px; font-weight: 900; color: #0b3f6e; }
+html body #rk817cBoard .rk817c-bd-sub { margin: 0 0 10px; font-size: 12px; font-weight: 800; color: #3d5b76; line-height: 1.45; }
+html body #rk817cBoard .rk817c-bd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+html body #rk817cBoard .rk817c-bd-tile {
+  min-height: 96px; border-radius: 14px; border: 1.5px dashed #9ec9ef; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 900; color: #4b6b8a;
+}
+html body #rk817cBoard .rk817c-bd-tile b { font-size: 20px; }
+html body #rk817cBoard .rk817c-bd-note { margin: 10px 0 0; font-size: 10.5px; font-weight: 800; color: #6b8aa6; line-height: 1.45; }
+
+/* ══ ⑥ A4 인쇄 / PDF — @page A4 portrait 10mm · A4 1장 자동 맞춤 ═══════════════════ */
+html body #rk817cPrint { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body > *:not(#rk817cPrint) { display: none !important; }
+  html body #rk817cPrint { display: block !important; }
+  html body #rk817cPrint img {
+    display: block; width: 100%; height: auto; max-height: 277mm; object-fit: contain;
+    page-break-after: always; margin: 0 auto;
+  }
+  html body #rk817cPrint img:last-child { page-break-after: auto; }
+}
