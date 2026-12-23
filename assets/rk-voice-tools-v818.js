@@ -633,8 +633,31 @@
     return { reply: '돌아갈 이전 화면이 없어요 — 지금 처음 화면(홈)이에요.' + (appearance ? ' 바꾸신 배경·외관을 되돌리려면 “원래대로”라고 말씀해 주세요.' : '') };
   }
 
+  /* ── 19-d. v818c — «손글씨» «화면에 쓸게» «필기판» → 화면에 직접 쓰는 손글씨 필기판(#rk818cPad) ── */
+  function matchHandPad(text) {
+    var s = stripWake(text); if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…]+$/g, '');
+    /* 사진·촬영·종이·옮겨적기(사진 OCR)는 기존 hand_doc 에 양보 */
+    if (/(사진|찍어|찍|촬영|카메라|갤러리|노트|종이|옮겨|전사|판독|읽어|인식)/.test(s)) return null;
+    if (/(닫|꺼|끄|취소|그만|지워|지우)/.test(t)) return null;
+    if (/(화면에\s*(?:써|쓸|쓰|글씨|글자)|화면\s*글씨|화면\s*글자|필기판|필기\s*판|손글씨\s*판|손글씨\s*입력|손글씨로|손가락으로\s*(?:써|쓰|쓸)|직접\s*(?:써|쓰|쓸)|쓸게|쓸께|쓰는\s*판|글씨\s*판|글씨판)/.test(s)) return { open: true };
+    if (/^(?:손글씨|손글씨(?:켜|열어|보여|해|해줘|열어줘|켜줘|보여줘)|손글씨로(?:해|써|쓸래))$/.test(t)) return { open: true };
+    return null;
+  }
+  function runHandPad(args, text) {
+    var api = window.__rk818c;
+    if (!api || typeof api.open !== 'function') {
+      return { reply: '손글씨 필기판을 아직 불러오지 못했어요 — 잠시 뒤 다시 말씀해 주세요.' };
+    }
+    try { api.open(); } catch (e0) {}
+    log('hand_pad', { open: true });
+    return { reply: '네! 손글씨 필기판을 열었어요. 화면에 손가락으로 써서 [인식해서 입력]이나 [바로 전송]을 누르면 돼요.' };
+  }
+  function matchHandPadW(text) { return matchHandPad(text); }
+
   /* ══ ② 도구 표 — 한 곳에서 관리 ══════════════════════════════════════════ */
   var TOOLS = [
+    { id: 'hand_pad', label: '손글씨 필기판(화면에 직접 쓰기)', say: '손글씨 · 화면에 쓸게 · 필기판', match: matchHandPad, run: runHandPad },
     { id: 'doc_size', label: '구난동의서 작게(비율)/크게', say: '구난동의서 작게띄어줘 · 구난동의서 2분의1 비율로 · 크게 · 원래대로', match: matchDocSize, run: runDocSize },
     { id: 'view_nav', label: '처음화면(홈)/이전 화면 복귀', say: '처음화면 · 홈으로 · 이전 화면 · 화면 이전으로해줘 · 뒤로', match: matchViewNav, run: runViewNav },
     { id: 'room_wall', label: '상황실 모니터 월', say: '상황실 50칸 · 모니터 20칸 · CCTV 100개', match: matchRoomWall, run: runRoomWall },
@@ -689,7 +712,7 @@
       /* 에코 문장은 화면 크기 명령(‘기본으로’)보다 우선 — “에코 기본으로”가 화면 크기로 새지 않게 */
       if (matchEchoW(raw)) ov = true;
       /* 확장 도구가 더 구체적으로 잡는 말은 기존 엔진(업체검색·화면명령 등)보다 우선 */
-      if (matchVehicleW(raw) || matchWarningW(raw) || matchPlacesW(raw) || matchLedgerW(raw) || matchHandDocW(raw) || matchMakeBgW(raw) || matchSizeW(raw) || matchForwardW(raw) || matchEmoFxW(raw)) ov = true;
+      if (matchVehicleW(raw) || matchWarningW(raw) || matchPlacesW(raw) || matchLedgerW(raw) || matchHandDocW(raw) || matchMakeBgW(raw) || matchSizeW(raw) || matchForwardW(raw) || matchEmoFxW(raw) || matchHandPadW(raw)) ov = true;
       if (matchDocSize(raw)) ov = true;   /* v818b — 서류 작게/비율/크게 는 기존 서류 열기·확대 보다 우선 */
       if (matchViewNav(raw)) ov = true;   /* v818b — 처음화면/이전 화면 는 cycle·탭 전환보다 우선 */
       if (yieldTo === 'matchChatFontCmd' && matchAppearance(raw)) ov = true;
@@ -838,7 +861,8 @@
     matchTextAlpha: matchTextAlpha, matchUiColor: matchUiColor, matchAppearance: matchAppearance,
     matchEcho: matchEchoW, matchVehicle: matchVehicleW, matchWarning: matchWarningW, matchPlaces: matchPlacesW,
     matchLedger: matchLedgerW, matchHandDoc: matchHandDocW, matchMakeBg: matchMakeBgW, matchSize: matchSizeW, matchEmoFx: matchEmoFxW, matchForwardRequest: matchForwardW,
-    matchDocSize: matchDocSize, runDocSize: runDocSize, matchViewNav: matchViewNav, runViewNav: runViewNav
+    matchDocSize: matchDocSize, runDocSize: runDocSize, matchViewNav: matchViewNav, runViewNav: runViewNav,
+    matchHandPad: matchHandPad, runHandPad: runHandPad
   };
   try { window.__rkVoiceTools818 = VERSION; } catch (e) {}
 })();

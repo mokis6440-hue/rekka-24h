@@ -15799,9 +15799,11 @@
     c.turn = { on: !!ds.sur.turn, amount: ds.sur.turn ? Math.round((c.body.amount + DS_TOW[0][seg]) * 0.5) : 0 };
     /* v815k ① — 미체크 항목은 수량 0(표시·계산). 체크(on)된 항목만 1~99(보관일 1~365)로 정규화 */
     function qv(o) { if (!o || !o.on) return 0; var q = Number(o.qty) || 1; if (q < 1) q = 1; if (q > 99) q = 99; return q; }
-    var cq = qv(ds.crane), oq = qv(ds.craneOt), wq = qv(ds.winch), dq = qv(ds.dolly);
+    var cq = qv(ds.crane), oq = ds.crane.on ? qv(ds.craneOt) : 0, wq = qv(ds.winch), dq = qv(ds.dolly);
     c.crane = { on: !!ds.crane.on, qty: cq, unit: DS_CRANE[seg], amount: ds.crane.on ? DS_CRANE[seg] * cq : 0 };
-    c.craneOt = { on: !!ds.craneOt.on, qty: oq, unit: DS_CRANE_OT[seg], amount: ds.craneOt.on ? DS_CRANE_OT[seg] * oq : 0 };
+    /* v818c — 추가장비사용료(크레인 4시간 초과 추가 사용시간): 시간당 = 구간 크레인 기본 4시간 요금 ÷ 4 × 추가시간 × 크레인 대수 · 크레인 0대면 자동 0/숨김 */
+    var otOn = !!(ds.crane.on && ds.craneOt.on && oq > 0);
+    c.craneOt = { on: otOn, qty: oq, unit: DS_CRANE_OT[seg], craneQty: cq, amount: otOn ? DS_CRANE_OT[seg] * oq * Math.max(1, cq) : 0 };
     c.winch = { on: !!ds.winch.on, qty: wq, unit: DS_WINCH[seg], amount: ds.winch.on ? DS_WINCH[seg] * wq : 0 };
     c.dolly = { on: !!ds.dolly.on, qty: dq, unit: DS_DOLLY, amount: ds.dolly.on ? DS_DOLLY * dq : 0 };
     var days = ds.store.on ? (Number(ds.store.days) || 1) : 0; if (ds.store.on) { if (days < 1) days = 1; if (days > 365) days = 365; }
@@ -15863,7 +15865,7 @@
     if (c.turn.on) L.push('회차비(하체+10km 운임 50%) — ' + won(c.turn.amount));
     if (c.surAmt > 0) L.push('할증료 ' + c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join('·') + ' — ' + won(c.surAmt));
     if (c.crane.on) L.push('크레인(기본 4시간) × ' + c.crane.qty + '대 — ' + won(c.crane.amount));
-    if (c.craneOt.on) L.push('크레인 초과 × ' + c.craneOt.qty + '시간 — ' + won(c.craneOt.amount));
+    if (c.craneOt.on) L.push('추가장비사용료(크레인 추가 ' + c.craneOt.qty + '시간 × ' + c.crane.qty + '대) — ' + won(c.craneOt.amount));
     if (c.winch.on) L.push('윈치(크레인의 40%) × ' + c.winch.qty + '대 — ' + won(c.winch.amount));
     if (c.dolly.on) L.push('돌리 × ' + c.dolly.qty + '회 — ' + won(c.dolly.amount));
     if (c.store.on) L.push('보관료 ' + c.store.days + '일' + (c.store.capped ? ' (500,000원 상한)' : '') + ' — ' + won(c.store.amount));
@@ -15926,7 +15928,11 @@
     var craneHrs = c.crane.on ? ((4 * c.crane.qty) + '시간' + (c.craneOt.on ? ' 외 초과 ' + c.craneOt.qty + '시간' : '')) : '';
     g2.push({ cat: 'orange', name: '구난장비사용료(기본 4시간)', nameLines: ['구난장비사용료', '(기본 4시간)'],
       detail: '○ 구난상태 : [전복, 전도, 추락]' + (ds.craneState ? ' → ' + ds.craneState : '') + '\n○ 사용시간 : ' + craneHrs,
-      amount: c.crane.amount + c.craneOt.amount, note: '해당사항 체크' });
+      amount: c.crane.amount, note: '해당사항 체크' });
+    /* v818c — 추가장비사용료(크레인 4시간 초과 추가 N시간) 별도 행 — 구난장비사용료와 합산 연동 */
+    if (c.craneOt.on) g2.push({ cat: 'orange', name: '추가장비사용료(크레인 추가 ' + c.craneOt.qty + '시간)', nameLines: ['추가장비사용료', '(크레인 추가 ' + c.craneOt.qty + '시간)'],
+      detail: '○ 기본 4시간 초과 추가 사용시간 : ' + c.craneOt.qty + '시간 × 크레인 ' + c.crane.qty + '대\n○ 시간당 ' + cvMoney(c.craneOt.unit) + '원(구간 크레인 기본요금 ÷ 4) × ' + c.craneOt.qty + '시간 × ' + c.crane.qty + '대',
+      amount: c.craneOt.amount, note: '' });
     g2.push({ cat: 'orange', name: '윈치사용료(구난장비사용료의 40%)', nameLines: ['윈치사용료', '(구난장비사용료의 40%)'],
       detail: '○ 작업내용 : ' + dsInvWinchMemo(c), amount: c.winch.amount, note: '' });
     g2.push({ cat: 'orange', name: '견인장비사용료(돌리)', nameLines: ['견인장비사용료', '(돌리)'],
@@ -16067,7 +16073,7 @@
     h += '<div class="ds-nosur" id="dsNoSur">구난·윈치·돌리·보관료·추가 실비는 할증 미적용(협의 영역)</div>';
     h += '<section class="ds-cat ds-cat-orange"><h4><i class="ds-dot"></i>크레인 · 윈치 · 돌리</h4>';
     h += dsItemCard('crane', '크레인 (사용대수)', '구난장비 기본 4시간');
-    h += dsItemCard('craneOt', '크레인 초과', '매 1시간마다 가산');
+    h += dsItemCard('craneOt', '추가장비사용료(크레인 추가)', '4시간 초과 · 시간당(기본요금÷4) × 대수');
     h += dsItemCard('winch', '윈치', '크레인의 40%');
     h += dsItemCard('dolly', '돌리', '견인장비 · 1회 77,000원');
     h += '</section>';
@@ -16287,6 +16293,9 @@
     }
     card('crane', c.crane.on, c.crane.unit, c.crane.qty, 'unit');
     card('craneOt', c.craneOt.on, c.craneOt.unit, c.craneOt.qty, 'hour');
+    /* v818c — 추가장비사용료 합계 = 시간당 단가 × 추가시간 × 크레인 대수 */
+    var pOt818 = document.getElementById('dsP_craneOt'); if (pOt818) pOt818.textContent = c.craneOt.on ? won(c.craneOt.amount) : won(c.craneOt.unit) + '~';
+    var uOt818 = document.getElementById('dsU_craneOt'); if (uOt818) uOt818.textContent = '시간당 ' + cvMoney(c.craneOt.unit) + '원 × ' + (c.craneOt.on ? c.craneOt.qty : 0) + '시간 × 크레인 ' + (c.crane.on ? c.crane.qty : 0) + '대';
     card('winch', c.winch.on, c.winch.unit, c.winch.qty, 'unit');
     card('dolly', c.dolly.on, c.dolly.unit, c.dolly.qty, 'dolly');
     var bcard = document.getElementById('dsBodyCard');
@@ -16684,6 +16693,8 @@
       var nq = Math.max(0, Math.min(99, cq + d));
       if (nq <= 0) { ds[k].on = false; ds[k].qty = 0; }
       else { ds[k].on = true; ds[k].qty = nq; }
+      if (k === 'crane' && nq <= 0) { ds.craneOt.on = false; ds.craneOt.qty = 0; }   /* v818c — 크레인 0대 → 추가장비사용료 자동 숨김·초기화 */
+      if (k === 'craneOt' && nq > 0 && !ds.crane.on) { ds.craneOt.on = false; ds.craneOt.qty = 0; }   /* 크레인 없이는 추가 사용시간 없음 */
     }
     dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
@@ -25429,6 +25440,12 @@
     var wQEl = sfG('sfWinchQty'); if (wQEl) { wQEl.textContent = String(wQ); wQEl.classList.toggle('on', wQ > 0); }
     var crU = sfG('sfCraneUnit'); if (crU) crU.textContent = '기본 4시간 · ' + cvMoney(DS_CRANE[seg]) + '원/대' + (crQ ? (' · 합 ' + cvMoney(c.crane.amount) + '원') : '');
     var wU = sfG('sfWinchUnit'); if (wU) wU.textContent = '크레인의 40% · ' + cvMoney(DS_WINCH[seg]) + '원/대' + (wQ ? (' · 합 ' + cvMoney(c.winch.amount) + '원') : '');
+    /* v818c — 추가장비사용료(시간당 사용시간) — 크레인 1대 이상일 때만 자동 노출 · 0대면 숨김+초기화(금액 0) */
+    var otRow = sfG('sfCraneOtRow'); var otQ = c.craneOt.on ? c.craneOt.qty : 0;
+    if (otRow) { otRow.hidden = !(crQ > 0); otRow.classList.toggle('is-on', crQ > 0); }
+    var otQEl = sfG('sfCraneOtQty'); if (otQEl) { otQEl.textContent = String(crQ > 0 ? otQ : 0); otQEl.classList.toggle('on', otQ > 0); }
+    var otU = sfG('sfCraneOtUnit');
+    if (otU) otU.textContent = (crQ > 0) ? ('4시간 초과 · 시간당 ' + cvMoney(DS_CRANE_OT[seg]) + '원 × 크레인 ' + crQ + '대' + (otQ > 0 ? (' · 합 ' + cvMoney(c.craneOt.amount) + '원') : ' · 0시간(추가 없음)')) : ('4시간 초과 · 시간당 ' + cvMoney(DS_CRANE_OT[seg]) + '원');
     var tog = { body: !!ds.bodyOn, safety: !!ds.safetyOn, flame: !!(ds.safetyOn && ds.safetyFlame), dolly: !!(ds.dolly && ds.dolly.on) };
     $$$(wrap, '[data-sftog]').forEach(function (b) {
       var on = !!tog[b.getAttribute('data-sftog')];
@@ -25449,14 +25466,14 @@
     if (c.safety.on) bits.push('안전 ' + cvMoney(c.safety.amount));
     if (c.surAmt > 0) bits.push('할증' + c.pctSum + '% ' + cvMoney(c.surAmt));
     if (c.crane.on) bits.push('크레인' + c.crane.qty + ' ' + cvMoney(c.crane.amount));
-    if (c.craneOt.on) bits.push('초과' + c.craneOt.qty + 'h ' + cvMoney(c.craneOt.amount));
+    if (c.craneOt.on) bits.push('추가장비' + c.craneOt.qty + 'h ' + cvMoney(c.craneOt.amount));
     if (c.winch.on) bits.push('윈치' + c.winch.qty + ' ' + cvMoney(c.winch.amount));
     if (c.dolly.on) bits.push('돌리' + c.dolly.qty + ' ' + cvMoney(c.dolly.amount));
     if (c.store.on) bits.push('보관' + c.store.days + '일 ' + cvMoney(c.store.amount));
     if (c.turn.on) bits.push('회차비 ' + cvMoney(c.turn.amount));
     if (c.extrasTotal) bits.push('기타 ' + cvMoney(c.extrasTotal));
     var br = sfG('sfBreak'); if (br) br.textContent = bits.length ? bits.join(' · ') : '구간·견인거리를 넣으면 요금이 바로 계산돼요';
-    try { window.__talkSfState = { view: state.view, seg: seg, segLabel: sg.label + ' ' + sg.cap, km: Number(ds.km) || 0, towOn: !!ds.towOn, towAmount: c.tow.amount, towRounded: c.tow.rounded, sur: surOn, pctSum: c.pctSum, surAmt: c.surAmt, surBase: c.surBase, craneQty: crQ, craneAmount: c.crane.amount, winchQty: wQ, winchAmount: c.winch.amount, bodyOn: !!ds.bodyOn, bodyAmount: c.body.amount, safetyOn: !!ds.safetyOn, safetyFlame: !!(ds.safetyOn && ds.safetyFlame), safetyAmount: c.safety.amount, dollyOn: !!(ds.dolly && ds.dolly.on), dollyAmount: c.dolly.amount, storeDays: c.store.on ? c.store.days : 0, storeAmount: c.store.amount, total: tot, supply: sup, vat: vat, carNo: ds.carNo || '' }; } catch (e1) {}
+    try { window.__talkSfState = { view: state.view, seg: seg, segLabel: sg.label + ' ' + sg.cap, km: Number(ds.km) || 0, towOn: !!ds.towOn, towAmount: c.tow.amount, towRounded: c.tow.rounded, sur: surOn, pctSum: c.pctSum, surAmt: c.surAmt, surBase: c.surBase, craneQty: crQ, craneAmount: c.crane.amount, craneOtOn: !!c.craneOt.on, craneOtQty: otQ, craneOtUnit: DS_CRANE_OT[seg], craneOtAmount: c.craneOt.amount, craneOtVisible: crQ > 0, winchQty: wQ, winchAmount: c.winch.amount, bodyOn: !!ds.bodyOn, bodyAmount: c.body.amount, safetyOn: !!ds.safetyOn, safetyFlame: !!(ds.safetyOn && ds.safetyFlame), safetyAmount: c.safety.amount, dollyOn: !!(ds.dolly && ds.dolly.on), dollyAmount: c.dolly.amount, storeDays: c.store.on ? c.store.days : 0, storeAmount: c.store.amount, total: tot, supply: sup, vat: vat, carNo: ds.carNo || '' }; } catch (e1) {}
     return c;
   }
   function sfCopyFallback(text) {
@@ -25481,7 +25498,7 @@
     if (c.safety.on) L.push('안전조치비' + (c.safety.flame ? '(불꽃신호기)' : '') + ': ' + won(c.safety.amount));
     if (c.surAmt > 0) L.push('할증 ' + c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join(' + ') + ' (합산 ' + c.pctSum + '%): ' + won(c.surAmt));
     if (c.crane.on) L.push('크레인 × ' + c.crane.qty + '대: ' + won(c.crane.amount));
-    if (c.craneOt.on) L.push('크레인 초과 × ' + c.craneOt.qty + '시간: ' + won(c.craneOt.amount));
+    if (c.craneOt.on) L.push('추가장비사용료(크레인 추가 ' + c.craneOt.qty + '시간 × ' + c.crane.qty + '대): ' + won(c.craneOt.amount));
     if (c.winch.on) L.push('윈치 × ' + c.winch.qty + '대: ' + won(c.winch.amount));
     if (c.dolly.on) L.push('돌리 × ' + c.dolly.qty + '회: ' + won(c.dolly.amount));
     if (c.store.on) L.push('보관료 ' + c.store.days + '일: ' + won(c.store.amount));
@@ -25750,7 +25767,7 @@
     dsToggleSound: dsToggleSound, dsAttachInfo: dsAttachInfo, dsFitAll: dsFitAll, dsPreview: dsPreview, dsSavePng: dsSavePng,
     dsSavePdf: dsSavePdf, dsShare: dsShare, dsConsentCanvas: dsConsentCanvas, dsInvoiceCanvasPage1: dsInvoiceCanvasPage1,
     dsInvoiceCanvasAttach: dsInvoiceCanvasAttach, dsRenderCanvases: dsRenderCanvases, dsInvoiceRows: dsInvoiceRows,
-    dsSummaryLines: dsSummaryLines, matchDocSetCmd: matchDocSetCmd, applyDocSetCmd: applyDocSetCmd, dsFileBase: dsFileBase, dsInvoiceDry: dsInvoiceDry, dsFooterCheck: dsFooterCheck,
+    dsSummaryLines: dsSummaryLines, dsCalc: dsCalc, matchDocSetCmd: matchDocSetCmd, applyDocSetCmd: applyDocSetCmd, dsFileBase: dsFileBase, dsInvoiceDry: dsInvoiceDry, dsFooterCheck: dsFooterCheck,
     DS_BODY_CHIPS: DS_BODY_CHIPS, openFolderArc: openFolderArc, closeFolderArc: closeFolderArc, glassGoTab: glassGoTab, mmGoPage: mmGoPage, MM_PAGES: MM_PAGES,
     /* v807f — 뒤로가기 · 큰 서명 패드 모달 · 미리보기 핀치 줌 · 홈 컴팩트 바 */
     dsBack: dsBack, dsOpenSigModal: dsOpenSigModal, dsCloseSigModal: dsCloseSigModal, dsSigModalIsOpen: dsSigModalIsOpen,

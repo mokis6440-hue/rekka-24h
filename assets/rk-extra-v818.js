@@ -739,24 +739,35 @@
   var PUSH_URL = 'https://rekka-ai-proxy.mokis6440.workers.dev/api/admin-push';
   function ensurePushBtn() {
     try {
-      if (!isAdmin()) { var ob = $id('rk818-push-btn'); if (ob && ob.parentNode) ob.parentNode.removeChild(ob); return; }
+      /* v818c (사장님 2026-12-24 06:31~36) — 구석에 떠서 버튼(안전조치 15,000원 등)을 덮던 플로팅 칩(#rk818-push-btn) 완전 제거.
+         대신 홈 채팅 머리줄(.tr-chat-namerow) 안의 안 가리는 고정 자리에 «관리자 허용됨» / «관리자 알림 켜기»(밝은 반투명 유리)로 표시.
+         요금계산기·구난동의서·CCTV 등 서브 화면에서는 CSS 로 숨김(가림 0px²). */
+      var oldb = $id('rk818-push-btn');
+      if (oldb && oldb.parentNode) oldb.parentNode.removeChild(oldb);
+      var cur = $id('rk818c-notif');
+      if (!isAdmin()) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); try { document.documentElement.classList.remove('rk818c-notif-on'); } catch (e4) {} return; }
       var perm = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
       var granted = (perm === 'granted');
-      var cur = $id('rk818-push-btn');
+      var tx = granted ? '관리자 허용됨' : '관리자 알림 켜기';
+      var aria = granted ? '관리자 알림 허용됨 — 폰 알림이 켜져 있어요' : '관리자 알림 켜기 — 누르면 폰 알림 권한을 묻고, 허용하면 구독을 저장합니다';
       if (cur) {
-        /* 이미 허용돼 있으면 “알림 허용됨” 표시 — 다시 묻지 않는다 */
-        var tx = granted ? '🔔 알림 허용됨' : '🔔 알림 허용';
         if (cur.textContent !== tx) cur.textContent = tx;
-        cur.setAttribute('data-perm', perm);
+        cur.setAttribute('data-perm', perm); cur.setAttribute('data-granted', granted ? '1' : '0'); cur.setAttribute('aria-label', aria);
         return;
       }
+      /* 안 가리는 고정 자리 — 홈 상단 공통 바(#trAppbar · 40px) 안, 크럼과 [스마트] 사이. 메뉴 화면에서는 CSS 로 숨김 */
+      var host = $id('trAppbar') || document.querySelector('.tr-appbar');
+      if (!host) return;   /* 상단 바가 아직 없으면 다음 주기(3초)에 다시 시도 */
       var b = document.createElement('button');
-      b.type = 'button'; b.id = 'rk818-push-btn'; b.className = 'rk818-push-btn';
-      b.textContent = granted ? '🔔 알림 허용됨' : '🔔 알림 허용';
-      b.setAttribute('data-perm', perm);
-      b.setAttribute('aria-label', granted ? '관리자 알림 허용됨 — 폰 알림이 켜져 있어요' : '관리자 알림 허용 — 누르면 폰 알림 권한을 묻고, 허용하면 구독을 저장합니다');
-      b.onclick = function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } enableAdminPush(!granted); return false; };
-      (document.body || document.documentElement).appendChild(b);
+      b.type = 'button'; b.id = 'rk818c-notif'; b.className = 'rk818c-notif';
+      b.textContent = tx;
+      b.setAttribute('data-perm', perm); b.setAttribute('data-granted', granted ? '1' : '0');
+      b.setAttribute('aria-label', aria);
+      b.onclick = function (ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (!granted) { try { enableAdminPush(true); } catch (e0) {} setTimeout(function () { try { ensurePushBtn(); } catch (e1) {} }, 500); } return false; };
+      var mb = $id('uiModeBtn');
+      if (mb && mb.parentNode === host) host.insertBefore(b, mb); else host.appendChild(b);
+      try { document.documentElement.classList.add('rk818c-notif-on'); } catch (e3) {}
+      try { window.__rk818cNotif = { created: true, perm: perm, granted: granted, at: Date.now() }; } catch (e2) {}
     } catch (e0) {}
   }
   function enableAdminPush(interactive) {
@@ -800,7 +811,7 @@
     } catch (e3) {}
     return rec;
   }
-  try { setTimeout(ensurePushBtn, 1500); setInterval(ensurePushBtn, 3000); } catch (ePB) {}
+  try { setTimeout(ensurePushBtn, 1500); setTimeout(ensurePushBtn, 700); setInterval(ensurePushBtn, 3000); } catch (ePB) {}
 
   /* ══ 12. 감정 연출 — 슬픔·힘듦 → 화면에 빗방울(가랑비) · 기쁨·웃음 → 대화 창 밝아짐 ═══════════
      · 실제 날씨 모션(rkb-eager.js)과 별개 — 이건 대화 감정 연출(반투명·낮은 강도·대화 안 가림)

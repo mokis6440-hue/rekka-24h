@@ -1,0 +1,242 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v818c — 50차 미리보기 보조 (로컬 전용 · 배포 보류 · 커밋·푸시·배포 금지)
+     ① 화면에 직접 손가락으로 쓰는 «손글씨 필기판» (#rk818cPad)
+        · 입력줄 옆 [✍️] 버튼 · 말로 «손글씨» «화면에 쓸게» «필기판» → 반투명 유리 필기판 오버레이
+        · 도구: 펜(기본) · 지우개 · 전체 지우기 · 굵기(얇게/보통/굵게) · 닫기(LIFO 복귀)
+        · 하단: [인식해서 입력] [바로 전송] [이미지 첨부]  → /api/vision 손글씨 OCR
+        · 밝은 반투명 유리 · 둥근 버튼 · 큰 터치 영역 · 6규격 대응
+     ② 관리자 알림 상태 표시 (#rk818c-notif) — 구석 플로팅 칩 제거 → 홈 채팅 머리줄 안 고정 위치
+        · «관리자 허용됨» / «관리자 알림 켜기» · 밝은 반투명 유리(blur 8px)
+        · 요금계산기·구난동의서·CCTV 등 서브 화면에서는 표시하지 않음(가림 0px²)
+     ③ 요금계산기 «추가장비사용료(시간당 사용시간)» 주황/앰버 행 (#sfCraneOtRow)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 손글씨 필기판 ══════════════════════════════════════════════════════════ */
+html.rk818c-pad-on, html.rk818c-pad-on body { overflow: hidden !important; }
+#rk818cPad.rk818c-pad{
+  position: fixed; inset: 0; z-index: 2147483400;
+  display: flex; align-items: stretch; justify-content: center;
+  padding: 8px;
+  font-family: 'Pretendard','Pretendard Variable','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color: #0a2748; letter-spacing: -.02em;
+  background: rgba(6, 28, 56, .38);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  box-sizing: border-box;
+}
+#rk818cPad[hidden]{ display: none !important; }
+#rk818cPad *, #rk818cPad *::before, #rk818cPad *::after{ box-sizing: border-box; }
+#rk818cPad .rkc-sheet{
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px; border: 1.5px solid rgba(255,255,255,.98);
+  background: linear-gradient(160deg, rgba(255,255,255,.86) 0%, rgba(238,247,255,.78) 46%, rgba(214,235,255,.72) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%); backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: 0 22px 60px -16px rgba(10,40,90,.48), inset 0 1px 0 #fff;
+  animation: rkcIn .22s cubic-bezier(.2,.9,.3,1) both;
+  overflow: hidden;
+}
+@keyframes rkcIn{ from{ opacity: 0; transform: translateY(10px) scale(.985); } to{ opacity: 1; transform: none; } }
+#rk818cPad .rkc-x{
+  flex: 0 0 auto; width: 42px; height: 42px; min-width: 42px; padding: 0; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.98); background: rgba(255,255,255,.82); color: #0b3a5c;
+  font-size: 17px; font-weight: 900; line-height: 1; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22,78,140,.16), inset 0 1px 0 #fff;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+#rk818cPad .rkc-x:active{ transform: scale(.94); background: #e0f2fe; }
+#rk818cPad .rkc-hd{ flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+#rk818cPad .rkc-title{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#rk818cPad .rkc-title b{ font-size: 16px; font-weight: 900; letter-spacing: -.04em; line-height: 1.2; color: #0a2748; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk818cPad .rkc-title small{ font-size: 11px; font-weight: 700; color: #4f7096; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk818cPad .rkc-tools{ flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
+#rk818cPad .rkc-tool{
+  flex: 0 0 auto; height: 36px; min-width: 42px; padding: 0 10px; border-radius: 999px;
+  border: 1.5px solid #bae6fd; background: rgba(255,255,255,.9); color: #0b4a6f;
+  font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; line-height: 1;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  box-shadow: 0 2px 8px rgba(22,78,140,.10), inset 0 1px 0 #fff;
+  transition: transform .12s ease, background .15s ease, color .15s ease, border-color .15s ease;
+}
+#rk818cPad .rkc-tool:active{ transform: scale(.95); }
+#rk818cPad .rkc-tool.on{ background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,.32); }
+#rk818cPad .rkc-tool.rkc-clear{ border-color: #fecdd3; color: #be123c; background: rgba(255,241,242,.92); }
+#rk818cPad .rkc-tool.rkc-eraser.on{ background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%); box-shadow: 0 4px 12px rgba(234,88,12,.32); }
+#rk818cPad .rkc-sep{ flex: 0 0 auto; width: 1px; height: 22px; background: rgba(30,90,160,.18); margin: 0 2px; }
+#rk818cPad .rkc-stage{ position: relative; flex: 1 1 auto; min-height: 120px; display: flex; }
+#rk818cPad .rkc-canvas{
+  flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; display: block;
+  border-radius: 16px; border: 1.5px solid rgba(125,187,240,.9); background: #ffffff;
+  box-shadow: 0 6px 18px rgba(22,78,140,.14), inset 0 1px 2px rgba(20,60,120,.06);
+  touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none;
+}
+#rk818cPad .rkc-empty{
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; font-size: 14px; font-weight: 800; color: #9bb7d2; letter-spacing: -.02em;
+}
+#rk818cPad .rkc-empty[hidden]{ display: none !important; }
+#rk818cPad .rkc-msg{
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5;
+  margin: 0 auto; width: max-content; max-width: calc(100% - 16px);
+  padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.95);
+  background: rgba(9,40,72,.86); color: #eaf6ff; font-size: 12px; font-weight: 800; text-align: center;
+  box-shadow: 0 6px 16px rgba(2,14,30,.35);
+}
+#rk818cPad .rkc-msg[hidden]{ display: none !important; }
+#rk818cPad .rkc-msg.is-err{ background: rgba(159,18,57,.92); color: #fff1f2; }
+#rk818cPad .rkc-acts{ flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+#rk818cPad .rkc-act{
+  height: 52px; min-height: 48px; padding: 0 6px; border-radius: 16px; border: 1.5px solid #bae6fd;
+  background: rgba(255,255,255,.92); color: #0b4a6f;
+  font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; line-height: 1.1;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  box-shadow: 0 3px 10px rgba(22,78,140,.14), inset 0 1px 0 #fff;
+  transition: transform .12s ease, background .15s ease, opacity .15s ease;
+  display: inline-flex; align-items: center; justify-content: center; overflow: hidden; text-overflow: ellipsis;
+}
+#rk818cPad .rkc-act:active{ transform: scale(.96); }
+#rk818cPad .rkc-act.main{ background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(37,99,235,.32); }
+#rk818cPad .rkc-act.send{ background: linear-gradient(135deg, #0d9488 0%, #047857 100%); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(4,120,87,.3); }
+#rk818cPad .rkc-act[disabled]{ opacity: .55; pointer-events: none; }
+#rk818cPad.is-busy .rkc-act{ opacity: .6; }
+html.rk-big #rk818cPad .rkc-act{ font-size: 14px; }
+html.rk-big #rk818cPad .rkc-tool{ font-size: 13px; height: 38px; }
+@media (max-width: 380px){
+  #rk818cPad{ padding: 5px; }
+  #rk818cPad .rkc-sheet{ padding-left: 9px; padding-right: 9px; gap: 6px; border-radius: 20px; }
+  #rk818cPad .rkc-tool{ padding: 0 8px; min-width: 38px; height: 34px; font-size: 11px; }
+  #rk818cPad .rkc-sep{ margin: 0; }
+  #rk818cPad .rkc-act{ height: 48px; font-size: 12px; border-radius: 14px; }
+  #rk818cPad .rkc-title b{ font-size: 15px; }
+  #rk818cPad .rkc-title small{ font-size: 10.5px; }
+}
+@media (min-width: 900px){
+  #rk818cPad{ padding: 22px; }
+  #rk818cPad .rkc-sheet{ max-width: 980px; margin: 0 auto; padding: 16px 18px; gap: 10px; }
+  #rk818cPad .rkc-act{ height: 56px; font-size: 15px; }
+  #rk818cPad .rkc-tool{ height: 40px; font-size: 13px; padding: 0 15px; }
+  #rk818cPad .rkc-title b{ font-size: 19px; }
+}
+@media (prefers-color-scheme: dark){
+  #rk818cPad .rkc-sheet{
+    background: linear-gradient(160deg, rgba(16,40,78,.90) 0%, rgba(10,28,58,.86) 46%, rgba(7,21,46,.90) 100%);
+    border-color: rgba(150,200,255,.26);
+    box-shadow: 0 28px 80px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(190,225,255,.2);
+    color: #eef7ff;
+  }
+  #rk818cPad .rkc-title b{ color: #eef7ff; }
+  #rk818cPad .rkc-title small{ color: #8fb0d4; }
+  #rk818cPad .rkc-tool{ background: rgba(22,48,88,.9); border-color: rgba(125,211,252,.34); color: #cfe4fb; }
+  #rk818cPad .rkc-tool.rkc-clear{ background: rgba(90,20,40,.7); border-color: rgba(254,205,211,.4); color: #fecdd3; }
+  #rk818cPad .rkc-x{ background: rgba(22,48,88,.9); border-color: rgba(150,200,255,.34); color: #dcecff; }
+  #rk818cPad .rkc-act{ background: rgba(22,48,88,.9); border-color: rgba(125,211,252,.34); color: #dcecff; }
+  #rk818cPad .rkc-act.main{ background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); color: #fff; }
+  #rk818cPad .rkc-act.send{ background: linear-gradient(135deg, #0d9488 0%, #047857 100%); color: #fff; }
+  #rk818cPad .rkc-empty{ color: #6f93ba; }
+}
+
+/* 입력줄 [✍️] 손글씨 버튼 — 슬림 입력창 도구 묶음 안 (rk816s-tool 스타일 승계 + 살짝 포인트) */
+html body #talkRoot .tr-inputbar .rk816s-tools > #rk818cPadBtn.rk816s-tool{
+  border-color: #fcd34d !important; color: #92400e !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7dc 100%) !important;
+}
+html body #talkRoot .tr-inputbar .rk816s-tools > #rk818cPadBtn.rk816s-tool svg{ width: 18px !important; height: 18px !important; display: block !important; pointer-events: none; }
+@media (max-width: 380px){
+  html body #talkRoot .tr-inputbar .rk816s-tools > #rk818cPadBtn.rk816s-tool svg{ width: 16px !important; height: 16px !important; }
+}
+/* 슬림 입력창이 없는 환경(폴백 버튼) */
+#rk818cPadBtnFallback.rk818c-padbtn-fb{
+  flex: 0 0 auto; width: 30px; height: 30px; min-width: 30px; padding: 0; border-radius: 50%;
+  border: 1.5px solid #fcd34d; background: #fff7dc; color: #92400e;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+#rk818cPadBtnFallback svg{ width: 17px; height: 17px; display: block; pointer-events: none; }
+
+/* ══ ② 관리자 알림 상태 표시 — 홈 채팅 머리줄 안(안 가리는 자리) ══════════════════ */
+#talkRoot .tr-chat-namerow{ align-items: center; gap: 6px; min-width: 0; }
+#rk818c-notif.rk818c-notif{
+  flex: 0 1 auto; display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+  height: 22px; padding: 0 8px; margin-left: 2px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.92);
+  background: rgba(255,255,255,.52);
+  -webkit-backdrop-filter: blur(8px) saturate(140%); backdrop-filter: blur(8px) saturate(140%);
+  color: #0b3a5c; font-family: inherit; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; line-height: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 2px 8px rgba(22,78,140,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  cursor: default; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+#rk818c-notif.rk818c-notif::before{
+  content: ""; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8;
+  box-shadow: 0 0 0 2px rgba(148,163,184,.18);
+}
+#rk818c-notif.rk818c-notif[data-granted="1"]::before{ background: #16a34a; box-shadow: 0 0 0 2px rgba(22,163,74,.2); }
+#rk818c-notif.rk818c-notif[data-granted="0"]{
+  cursor: pointer; background: rgba(255,255,255,.5); border-color: rgba(255,255,255,.95); color: #9a3412;
+}
+#rk818c-notif.rk818c-notif[data-granted="0"]::before{ background: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,.2); }
+#rk818c-notif.rk818c-notif:active{ transform: scale(.96); }
+/* 메뉴(요금계산기·구난동의서·CCTV 등) 화면에서는 절대 표시하지 않는다 — 다른 버튼 가림 0px² */
+html[data-rko-kind="menu"] #rk818c-notif,
+html[data-rko="simpfee"] #rk818c-notif,
+html[data-rko="docset"] #rk818c-notif,
+html[data-rko="cctv"] #rk818c-notif,
+html[data-rko="cctvfull"] #rk818c-notif,
+html[data-rko="gonow"] #rk818c-notif,
+html[data-rko="cam"] #rk818c-notif,
+html[data-rko="multi"] #rk818c-notif,
+html[data-rko="route"] #rk818c-notif,
+html[data-rko="reel"] #rk818c-notif,
+html[data-rko="youtube"] #rk818c-notif,
+html[data-rko="tr"] #rk818c-notif,
+html[data-rko="guide"] #rk818c-notif,
+html[data-rko="feedback"] #rk818c-notif,
+html[data-rko="signup"] #rk818c-notif,
+html[data-rko="karaoke"] #rk818c-notif,
+html[data-rko="voice"] #rk818c-notif,
+html[data-rko="docscan"] #rk818c-notif,
+html[data-rko-kind="other"] #rk818c-notif{ display: none !important; }
+/* 홈 상단 바(#trAppbar) 안 고정 자리 — 크람과 [스마트] 사이 · 40px 바 안 26px 유리 알약 */
+#trAppbar #rk818c-notif.rk818c-notif{ flex: 0 0 auto; height: 26px; margin: 0; font-size: 10px; padding: 0 7px; gap: 4px; }
+#trAppbar #rk818c-notif.rk818c-notif::before{ width: 5px; height: 5px; }
+/* 상태 칩이 있는 관리자 홈에서도 크람 제목이 잘리지 않게 — 폴더 작은 배지 «홈» 숨기고 [↻ 새로고침]·칩을 슬림하게 */
+html.rk818c-notif-on .tr-appbar #rkOCrumb small{ display: none !important; }
+html.rk818c-notif-on .tr-appbar #rkOCrumb{ padding: 0 7px; }
+html.rk818c-notif-on .tr-appbar > #refreshBtn.tr-refreshbtn{ min-width: 0 !important; width: auto !important; padding: 0 6px !important; gap: 2px !important; font-size: 11px !important; white-space: nowrap; }
+html.rk818c-notif-on .tr-appbar #refreshBtn .rk816l-rf-ico{ font-size: 13px !important; }
+html.rk818c-notif-on .tr-appbar #refreshBtn .rk816l-rf-tx{ font-size: 10px !important; }
+@media (max-width: 380px){
+  #trAppbar #rk818c-notif.rk818c-notif{ font-size: 9.5px; padding: 0 5px; gap: 3px; }
+  html.rk818c-notif-on .tr-appbar #uiModeBtn{ padding: 0 7px !important; font-size: 11px !important; }
+}
+@media (prefers-color-scheme: dark){
+  #rk818c-notif.rk818c-notif{ background: rgba(24,52,92,.55); border-color: rgba(150,200,255,.34); color: #dcecff; }
+  #rk818c-notif.rk818c-notif[data-granted="0"]{ background: rgba(120,60,20,.55); color: #fde68a; }
+}
+
+/* ══ ③ 요금계산기 «추가장비사용료 · 시간당 사용시간» 주황/앰버 행 ═════════════════ */
+#sfWrap .sf-otrow{
+  margin-top: 8px; padding: 9px 10px 10px; border-radius: 16px;
+  background: #fff7ed; border: 1.5px solid #f59e0b;
+  box-shadow: 0 4px 12px rgba(245,158,11,.16), inset 0 1px 0 #fff;
+  animation: sfOtIn .2s ease both;
+}
+@keyframes sfOtIn{ from{ opacity: 0; transform: translateY(-4px); } to{ opacity: 1; transform: none; } }
+#sfWrap .sf-otrow[hidden]{ display: none !important; }
+#sfWrap .sf-otrow .sf-row-lb b{ color: #9a3412; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#sfWrap .sf-ot-badge{
+  font-style: normal; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; color: #7c2d12;
+  background: #ffedd5; border: 1px solid #fdba74; border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+}
+#sfWrap .sf-otrow .sf-row-lb small{ color: #b45309 !important; font-weight: 800; }
+#sfWrap .sf-otrow .sf-stepbtn{ background: #fff; border-color: #f59e0b; color: #9a3412; }
+#sfWrap .sf-otrow .sf-stepbtn.plus{ background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%); border-color: #d97706; color: #431407; }
+#sfWrap .sf-otrow .sf-stepbtn:active{ transform: scale(.94); }
+#sfWrap .sf-otrow .sf-stepval{ color: #9a3412; font-weight: 900; }
+#sfWrap .sf-otrow .sf-stepval.on{ background: #ffedd5; border-color: #f59e0b; color: #7c2d12; }
+@media (prefers-color-scheme: dark){
+  #sfWrap .sf-otrow{ background: rgba(120,53,15,.36); border-color: #f59e0b; }
+  #sfWrap .sf-otrow .sf-row-lb b{ color: #fde68a; }
+  #sfWrap .sf-ot-badge{ background: rgba(120,53,15,.7); border-color: #f59e0b; color: #fde68a; }
+  #sfWrap .sf-otrow .sf-row-lb small{ color: #fcd34d !important; }
+  #sfWrap .sf-otrow .sf-stepval{ color: #fde68a; }
+}

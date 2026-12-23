@@ -51,12 +51,10 @@ html.rk-cf-lock #rk-cf-splash { display: flex !important; visibility: visible !i
 <meta name="yetibot" content="index,follow">
 <meta name="theme-color" content="#EFF6FF">
 
-<!-- ══ v801z — 🎬 첫 화면 TV CF 시네마틱 슬로건 인트로 (1.4초) → talk.html 직통 ══
-     · 고객이 index.html(또는 PWA 아이콘)을 그날 처음 열면 기존 3버튼 대문(#rk800-gate) 대신
-       TV 광고 오프닝 느낌의 스플래시를 즉시(head 인라인) 띄우고 — 실제 레키 가족 주행 영상(3초 경량 클립 assets/rekki-cf-intro)
-       + 공식 슬로건 — 약 1.8초 뒤 ./talk.html?v=803 로 부드럽게 전환한다.
-     · 오늘 방문 기록(localStorage rk_cf_seen_date_v1 = YYYY-MM-DD)이 이미 오늘이면(같은 날 2회차부터) 대기 없이 바로 talk.html 로 통과.
-     · ?cf=1 · ?splash=1 을 붙이면 오늘 이미 봤어도 오프닝을 다시 재생한다(리플레이 링크).
+<!-- ══ v818c — 🎬 첫 화면 TV CF 시네마틱 슬로건 인트로 «3.0초» 단일화 (사장님 2026-12-24 06:28~29 지시) ══
+     · 앱 실행(첫 방문·재방문 모두) 때 이 첫 인트로 «1개만» 3.0초 동안 보여 주고 ./talk.html?v=803 로 전환.
+       talk.html 의 1.5초/3.0초 중간 인트로(#rk816nIntro · rk-v816n.js)는 v818c 에서 완전히 제거 → 인트로 횟수 1회.
+     · 진행 바·카운트다운(3.0초)을 정확히 3.0초에 맞추고, [바로 들어가기 ›] 또는 화면 아무 곳이나 톡(pointerdown)·Esc·Enter·Space 로 즉시 통과.
      · FOUC 0: html.rk-cf-lock 으로 body 의 옛 DOM·영상·구형 대문을 display:none 잠그고,
        전환도 잠금을 푼 채 가지 않고 곧바로 location.replace 로 나간다 → 옛 화면 1프레임 노출 없음.
      · index.html?app=1 · ?mode=full · ?open=… · ?gate=off · #해시 · iframe(talk.html 본 앱 프레임)이면
@@ -181,9 +179,11 @@ html #rk-cf-splash {
 #rk-cf-splash .cf-foot { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 #rk-cf-splash .cf-sig { margin: 0; font-size: clamp(10.5px, 3vw, 12.5px); font-weight: 800; letter-spacing: .32em; color: rgba(214, 236, 255, .92); text-shadow: 0 0 14px rgba(56, 189, 248, .38); animation: cfFadeUp .4s ease .56s both; }
 #rk-cf-splash .cf-prog { display: flex; align-items: center; gap: 9px; animation: cfFadeUp .4s ease .60s both; }
-#rk-cf-splash .cf-prog-tx { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: rgba(186, 230, 253, .84); white-space: nowrap; }
+#rk-cf-splash .cf-prog-tx { font-size: 11px; font-weight: 800; letter-spacing: .03em; color: rgba(186, 230, 253, .9); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#rk-cf-splash .cf-hint { margin: 0; font-size: clamp(10px, 2.8vw, 11.5px); font-weight: 700; letter-spacing: -.1px; color: rgba(186, 230, 253, .78); white-space: nowrap; animation: cfFadeUp .4s ease .62s both; }
+#rk-cf-splash .cf-hint b { color: #ffe08a; font-weight: 900; }
 #rk-cf-splash .cf-bar { position: relative; width: clamp(112px, 36vw, 176px); height: 3px; border-radius: 99px; background: rgba(125, 211, 252, .18); overflow: hidden; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .28); }
-#rk-cf-splash .cf-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8 0%, #7dd3fc 44%, #fde68a 84%, #fbbf24 100%); box-shadow: 0 0 10px rgba(125, 211, 252, .85), 0 0 6px rgba(251, 191, 36, .7); animation: cfBarFill 1.30s cubic-bezier(.28, .6, .3, 1) .04s forwards; }
+#rk-cf-splash .cf-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8 0%, #7dd3fc 44%, #fde68a 84%, #fbbf24 100%); box-shadow: 0 0 10px rgba(125, 211, 252, .85), 0 0 6px rgba(251, 191, 36, .7); }  /* v818c — 진행 바는 JS(rAF)가 정확히 3.0초에 맞춰 채운다 */
 #rk-cf-splash .cf-skip {
   margin-top: 5px; cursor: pointer; border: 1px solid rgba(186, 230, 253, .36); background: rgba(255, 255, 255, .07); color: #d8ecff;
   font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; padding: 8px 15px 9px; border-radius: 999px;
@@ -233,8 +233,9 @@ html #rk-cf-splash {
   </div>
   <div class="cf-foot">
     <p class="cf-sig">렉카연대 · 레키와 함께</p>
-    <div class="cf-prog"><span class="cf-prog-tx">레키 연결 중...</span><span class="cf-bar" aria-hidden="true"><i></i></span></div>
-    <button type="button" class="cf-skip" id="rkCfSkip" aria-label="바로 톡방으로 들어가기">바로 들어가기 <span aria-hidden="true">›</span></button>
+    <div class="cf-prog"><span class="cf-prog-tx" id="rkCfCount">3.0초</span><span class="cf-bar" id="rkCfBar" role="progressbar" aria-label="인트로 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-hidden="false"><i id="rkCfBarFill"></i></span></div>
+    <p class="cf-hint"><b>어디든 톡</b> — 바로 열기</p>
+    <button type="button" class="cf-skip" id="rkCfSkip" aria-label="인트로 건너뛰기 — 바로 톡방으로 들어가기">바로 들어가기 <span aria-hidden="true">›</span></button>
   </div>
 </div>
 </template>
@@ -242,6 +243,9 @@ html #rk-cf-splash {
 (function () {
   var d = document, h = d.documentElement;
   var q = location.search || '', hs = location.hash || '';
+  /* v818c — 검증용: 이번 실행의 인트로 시작·페이드·전환 시각을 sessionStorage 에 기록(talk.html 로 넘어가도 읽힌다) */
+  var CFLOG = function (ev) { try { var k = 'rk_cf_log_v818c'; var a = JSON.parse(sessionStorage.getItem(k) || '[]'); if (!Array.isArray(a)) a = []; a.push({ ev: ev, perf: Math.round((window.performance && performance.now) ? performance.now() : 0), wall: Date.now() }); sessionStorage.setItem(k, JSON.stringify(a.slice(-40))); } catch (e) {} };
+  try { sessionStorage.removeItem('rk_cf_log_v818c'); } catch (eCL) {}
   /* 무한 루프 방지 — 본 앱으로 바로 들어가야 하는 진입은 스플래시를 건너뛴다 */
   var skip = /[?&](app=1|mode=full|gate=off|nogate=1|skipgate=1|from=talk)(?:[=&]|$)/.test(q) || /[?&]open=/.test(q) || (hs && hs.length > 1) || (window.top !== window.self);
   if (skip) {
@@ -252,19 +256,14 @@ html #rk-cf-splash {
   }
   try { if (window.performance && performance.mark) performance.mark('rkcf-head'); } catch (eM) {}
   var TALK_URL = './talk.html?v=803';
-  /* v801z — 오늘 첫 방문(1회차)만 1.4초 TV CF 오프닝을 보여 주고, 같은 날 2회차부터는 대기 없이 곧바로 talk.html 로 통과.
-     하루가 지나면(날짜가 바뀌면) 그날 첫 방문에 다시 한 번 보여 준다. */
+  /* v818c (사장님 2026-12-24 06:28~29) — 이 첫 인트로 «1개만» 3.0초로 통일. 첫 방문·재방문(같은 날 2회차 포함) 모두 보여 준다.
+     talk.html 의 1.5초/3.0초 중간 인트로(#rk816nIntro)는 제거됐으므로 앱 실행 1회 = 인트로 1회(3.0초).
+     rk_cf_seen_date_v1 은 통계/호환용으로만 기록한다(건너뛰기 판정에 쓰지 않음). */
+  var INTRO_MS = 3000;   /* 3.0초 고정 */
+  var FADE_MS = 300;
   var _today = '';
   try { var _d = new Date(); _today = _d.getFullYear() + '-' + ('0' + (_d.getMonth() + 1)).slice(-2) + '-' + ('0' + _d.getDate()).slice(-2); } catch (eD) {}
-  var _seen = ''; try { _seen = localStorage.getItem('rk_cf_seen_date_v1') || ''; } catch (eS) {}
-  /* ?cf=1 · ?splash=1 — 오늘 이미 봤어도 TV CF 오프닝을 다시 보고 싶을 때(리플레이) */
   var _replay = /[?&](cf=1|splash=1)(?:[=&]|$)/.test(q);
-  if (_today && _seen === _today && !_replay) {
-    window.__rkCfSplash = 'pass';
-    h.classList.add('rk-cf-lock', 'rkcf-pass'); h.setAttribute('data-rkcf', 'pass');
-    try { location.replace(TALK_URL); } catch (eP) { try { location.href = TALK_URL; } catch (eP2) {} }
-    return;
-  }
   window.__rkCfSplash = 'play';
   h.classList.add('rk-cf-lock', 'rkcf-play'); h.setAttribute('data-rkcf', 'play');
   if (_replay) h.setAttribute('data-rkcf-replay', '1');
@@ -290,6 +289,7 @@ html #rk-cf-splash {
     var tpl = d.getElementById('rk-cf-tpl');
     if (tpl && tpl.content) { h.appendChild(tpl.content.cloneNode(true)); sp = d.getElementById('rk-cf-splash'); }
   } catch (eT) {}
+  CFLOG('shown');
   try { if (window.performance && performance.mark) performance.mark('rkcf-shown'); } catch (eM2) {}
   if (!sp) return;
   /* 다른 앱 모듈(레거시 TV 정지 가드 등)이 스플래시 주행 영상을 멈추지 못하게 pause() 를 잠시 막아 둔다 */
@@ -310,25 +310,54 @@ html #rk-cf-splash {
       /* 첫 프레임을 빨리 보여 주려고 currentTime 을 0 으로 (preload=auto · 3초 경량 클립 308KB) */
     }
   } catch (e1) {}
-  var done = false, started = 0, tFade = 0, tGo = 0;
+  var done = false, started = 0, tFade = 0, tGo = 0, rafId = 0;
+  var barFill = d.getElementById('rkCfBarFill'), barWrap = d.getElementById('rkCfBar'), countEl = d.getElementById('rkCfCount');
+  var ST = { ms: INTRO_MS, sWall: 0, sPerf: 0, elapsed: 0, reason: 'auto', progress: 0, visible: true };
   function nav(url) { try { location.replace(url); } catch (e2) { try { location.href = url; } catch (e3) {} } }
-  function addOut() { try { if (sp) sp.classList.add('is-out'); } catch (e4) {} }
-  function leave(delay) {
+  function addOut() { try { if (sp) sp.classList.add('is-out'); } catch (e4) {} ST.visible = false; CFLOG('fade'); }
+  function paint(p) {
+    p = Math.max(0, Math.min(1, p)); ST.progress = p;
+    try { if (barFill) barFill.style.width = (p * 100).toFixed(2) + '%'; } catch (e0) {}
+    try { if (barWrap) barWrap.setAttribute('aria-valuenow', String(Math.round(p * 100))); } catch (e1) {}
+    try { if (countEl) countEl.textContent = (INTRO_MS / 1000).toFixed(1) + '초'; } catch (e2) {}   /* v818c — 라벨 «3.0초» 고정(총 길이) · 진행률은 막대가 정확히 3.0초에 0→100% */
+  }
+  function leave(delay, reason) {
     if (done) return; done = true;
+    ST.reason = reason || 'auto';
+    CFLOG('leave:' + ST.reason);
+    ST.elapsed = ST.sWall ? Math.max(0, Date.now() - ST.sWall) : 0;
+    if (rafId) { try { cancelAnimationFrame(rafId); } catch (e0) {} rafId = 0; }
     clearTimeout(tFade); clearTimeout(tGo);
     addOut();
     if (delay > 0) setTimeout(function () { nav(TALK_URL); }, delay); else nav(TALK_URL);
   }
-  /* 첫 화면이 실제로 그려지는 순간(CSS 애니메이션 시작)에 맞춰 1.4초를 센다 — 스플래시가 보이자마자 fade → talk.html */
+  function tick() {
+    if (done || !started) return;
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var p = (now - ST.sPerf) / INTRO_MS;
+    if (p >= 1) { p = 1; }
+    paint(p);
+    if (p < 1) rafId = requestAnimationFrame(tick);
+  }
+  /* 첫 화면이 실제로 그려지는 순간에 맞춰 정확히 3.0초를 센다 — 진행 바·카운트다운 3.0초 → fade → talk.html */
   function startTimers() {
     if (started) return; started = 1;
-    tFade = setTimeout(addOut, 1550);
-    tGo = setTimeout(function () { leave(0); }, 1850);
+    ST.sWall = Date.now(); ST.sPerf = (window.performance && performance.now) ? performance.now() : ST.sWall;
+    CFLOG('start');
+    paint(0);
+    rafId = requestAnimationFrame(tick);
+    tFade = setTimeout(addOut, INTRO_MS);
+    tGo = setTimeout(function () { ST.visible = false; done = true; ST.elapsed = Math.max(0, Date.now() - ST.sWall); CFLOG('leave:auto'); nav(TALK_URL); }, INTRO_MS + FADE_MS);
   }
   try { requestAnimationFrame(function () { requestAnimationFrame(startTimers); }); } catch (eRf) {}
   setTimeout(startTimers, 900);   /* 탭이 숨겨져 rAF 가 늦어도 안전하게 */
   var btn = d.getElementById('rkCfSkip');
-  if (btn) btn.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e5) {} leave(110); });
+  if (btn) btn.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e5) {} leave(110, 'skip'); });
+  /* v818c — 화면 아무 곳이나 톡(pointerdown) · Esc/Enter/Space → 즉시 건너뛰기 */
+  try { sp.addEventListener('pointerdown', function (e) { if (done) return; try { e.preventDefault(); e.stopPropagation(); } catch (e6) {} var isSkip = false; try { isSkip = !!(e.target && e.target.closest && e.target.closest('.cf-skip, #rkCfSkip')); } catch (e8) {} leave(110, isSkip ? 'skip' : 'tap'); }, true); } catch (eP) {}
+  try { d.addEventListener('keydown', function (e) { if (done) return; var k = e.key || ''; if (k === 'Escape' || k === 'Enter' || k === ' ' || k === 'Spacebar') { try { e.preventDefault(); } catch (e7) {} leave(110, 'key'); } }, true); } catch (eK) {}
+  ST.since = function () { return ST.sWall ? Math.max(0, Date.now() - ST.sWall) : 0; };
+  window.__rkCfState = function () { return { ms: INTRO_MS, fadeMs: FADE_MS, started: !!started, done: !!done, visible: !!ST.visible, reason: ST.reason, elapsed: done ? ST.elapsed : ST.since(), progress: ST.progress, count: countEl ? countEl.textContent : '', barW: barFill ? barFill.style.width : '', dur: (window.performance && performance.now) ? Math.round(performance.now()) : 0 }; };
   /* 뒤로가기 bfcache 복원 시엔 처음부터 다시 재생 */
   try { window.addEventListener('pageshow', function (ev) { if (ev.persisted) { try { location.reload(); } catch (e6) {} } }); } catch (e7) {}
 })();
