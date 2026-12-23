@@ -2345,7 +2345,12 @@
     '화성IC':    { lat: 37.1882084, lng: 126.8119037, label: '경기 화성시 만세구 남양읍 신남리(화성남양IC)' },
     /* v814j — 발안IC(서해안고속도로 · “화란” STT 오인식 보정) · 청북IC(평택제천고속도로 · “청북IC 근처 CCTV”) */
     '발안IC':    { lat: 37.1275905, lng: 126.8807842, label: '서해안고속도로 발안IC (경기 화성시 만세구)' },
-    '청북IC':    { lat: 37.0487996, lng: 126.9220843, label: '평택제천고속도로 청북IC (경기 평택시 청북읍)' }
+    '청북IC':    { lat: 37.0487996, lng: 126.9220843, label: '평택제천고속도로 청북IC (경기 평택시 청북읍)' },
+    /* v816x — 43차: IC 지오코딩 보강 (광명·석수·목감·서평택). OSM Nominatim 에 없는 나들목을 고정 좌표로 */
+    '광명IC':    { lat: 37.4398, lng: 126.8500, label: '제2경인고속도로 광명IC (경기 광명시 노온사동)' },
+    '석수IC':    { lat: 37.42556, lng: 126.90417, label: '제2경인고속도로 석수IC (경기 안양시 만안구 석수동)' },
+    '목감IC':    { lat: 37.3967, lng: 126.8710, label: '서해안고속도로 목감IC (경기 시흥시 목감동)' },
+    '서평택IC':  { lat: 36.9983, lng: 126.8692, label: '서해안고속도로 서평택IC (경기 평택시 포승읍)' }
   };
   /* v815b — 흔한 단독 지명 고정: OSM 에서 «비봉» 은 북한산 봉우리(서울)·부안 봉우리만 나와 «봉담 → 비봉» 이 50.7km 북한산 오매칭되던 문제 → 화성시 비봉면(비봉IC) 고정
      · «봉담» → 경기도 화성시 봉담읍 · «매송» → 경기도 화성시 매송면(매송IC)
@@ -2366,7 +2371,10 @@
     /* v815g ③ — «양양» → 양양국제공항 오매칭 0 · 양양군청(양양읍) 고정 (실좌표: OSM/Nominatim 2026-12-21 확인) */
     '양양': { lat: 38.075494, lng: 128.619005, label: '강원 양양군 양양읍 양양군청', name: '양양군' },
     '양양읍': { lat: 38.080565, lng: 128.624068, label: '강원 양양군 양양읍', name: '양양읍' },
-    '양양군': { lat: 38.075494, lng: 128.619005, label: '강원 양양군 양양읍 양양군청', name: '양양군' }
+    '양양군': { lat: 38.075494, lng: 128.619005, label: '강원 양양군 양양읍 양양군청', name: '양양군' },
+    /* v816x — 43차 «평택·청북 좌표 점검»: 청북 단독 지명 → 평택시 청북읍(청북IC) 고정 */
+    '청북': { lat: 37.0488, lng: 126.9221, label: '경기 평택시 청북읍 (청북IC)', name: '청북읍' },
+    '청북읍': { lat: 37.0488, lng: 126.9221, label: '경기 평택시 청북읍', name: '청북읍' }
   };
   /* v815g ③ — Nominatim 이 별난 공식명을 돌려줄 때 자주 쓰는 지명으로 바로 잡기 */
   var RK_PLACE_ALIAS = { '전남광주통합특별시청 광주청사': '광주광역시청' };
@@ -3284,6 +3292,14 @@
       if (q === qb) break;
     }
     q = q.replace(/\s+/g, ' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
+    /* v816x — 43차: «유튜브 화면 좀 띄워주라고» 같은 명령·불평 말투를 검색어로 넘기지 않는다.
+       화면/띄워/보여/열어/틀어/켜/해/라고·라구·달라고 등 명령어 토큰을 걷어내고, 남는 게 없으면 검색어 없음(empty) */
+    var RK816X_YT_CMD = /^(?:실행|실행해|실행해줘|실행해라|틀어봐|열어봐|보여줘요|화면|영상|좀|한번|한\s*번|다시|제대로|빨리|어서|지금|당장|내놔|내놓아|띄워|띄워줘|띄워줘라|띄워라|띄워주라고|띄워주라|띄워달라고|띄워주세요|열어|열어줘|열어라|열어주라고|열어달라고|열어주세요|보여|보여줘|보여줘라|보여달라고|보여주세요|틀어|틀어줘|틀어줘라|틀어라|틀어달라고|틀어주세요|켜|켜줘|켜라|켜달라고|켜주세요|해|해줘|해줘라|해달라고|해주세요|라고|라구|라니까|달라고|주라고|주세요|줘|줘라|요|제발|좀요|그냥|진짜|아니|왜|뭐라구|뭐라고)$/;
+    if (q) {
+      var qtok = q.split(/\s+/).filter(function (tk) { return tk && !RK816X_YT_CMD.test(tk.replace(/[.!?~…]+$/g, '')); });
+      var q2 = qtok.join(' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
+      if (q2 !== q) q = q2;
+    }
     /* 인사·연결어만 남은 경우는 검색어 없음으로 본다 */
     if (/^(영상|동영상|뮤직|음악|노래|유튜브|유투브|youtube|아무거나|아무\s*영상|인기\s*영상|인기\s*음악|뭐든|뭐든지)$/i.test(q)) q = '';
     return { raw: s, q: q || YT_DEFAULT_Q, kw: q, empty: !q };
@@ -8351,6 +8367,8 @@
       ['YTN 실시간', 'YTN 실시간 뉴스 틀어줘', 'live:ytn'],
       ['연합뉴스TV 실시간', '연합뉴스TV 실시간 뉴스 틀어줘', 'live:ytv'],
       ['실시간 뉴스', '실시간 뉴스 보여줘', 'live:menu'],
+      /* v816x — 43차: 동영상 렉카 장터(오픈 예정 가벼운 틀) */
+      ['동영상 렉카 장터', '동영상 렉카 장터 열어줘', 'fn:rk816xMarketOpen'],
       ['본 앱 열기', '본 앱 열어줘', 'view:main']
     ] }
   ];
@@ -8442,7 +8460,7 @@
     '유튜브':['i-play','red'], '네이버':['i-globe','green'], '레키 TV':['i-film','indigo'], '노래방':['i-music','purple'],
     'KBS 실시간':['i-film','red'], 'YTN 실시간':['i-film','blue'], '연합뉴스TV 실시간':['i-film','orange'], '실시간 뉴스':['i-film','red'],
     '라디오·음악':['i-radio','red'], '레키 숏폼':['i-play','pink'], '레키 메신저':['i-chat','amber'], '레키와 대화':['i-mic','blue'],
-    '무료 입점':['i-shop','pink'], '광고·제휴 안내':['i-mega','orange'], '사용설명서':['i-book','amber'], '이용안내·FAQ':['i-faq','amber'],
+    '무료 입점':['i-shop','pink'], '광고·제휴 안내':['i-mega','orange'], '동영상 렉카 장터':['i-shop','amber'], '사용설명서':['i-book','amber'], '이용안내·FAQ':['i-faq','amber'],
     '생활편의 통합':['i-home','green'], '레키 TV 채널':['i-film','violet'], '유튜브 바로보기':['i-play','orange'], '본 앱 열기':['i-truck','blue'], '본 앱 열기(구버전)':['i-truck','slate'],
     /* 🔒 관리자 */
     '전국 관제':['i-shield-map','slate'], '전국 관제 상황실':['i-dispatch','dark'], '물류 관제':['i-fleet-map','cyan'],
@@ -8483,7 +8501,7 @@
       groups:[
         { name:'내 차', labels:['내 차 등록','내 차 정보','타이어·공기압','주변 유가 조회','부품 가격 조회'] },
         { name:'생활·가족', labels:['생활·기상 정보','생활편의 통합','가족·모임방','명함 저장'] },
-        { name:'업체·안내', labels:['업체·고객 등록','업체 검색','레키와 대화','무료 입점','광고·제휴 안내','사용설명서','이용안내·FAQ','본 앱 열기'] }
+        { name:'업체·안내', labels:['업체·고객 등록','업체 검색','레키와 대화','무료 입점','광고·제휴 안내','동영상 렉카 장터','사용설명서','이용안내·FAQ','본 앱 열기'] }
       ] }
   ];
   /* v813 — «본 앱 열기»는 4984 관리자 인증 시에만 노출·열림(일반 고객 숨김) */
@@ -8531,7 +8549,7 @@
     /* v816e ⑦ — 홈 캐러셀 «피드백·개선 문의» 카드(16/16 · 찾기 쉽게 뚜렷한 아이콘·제목 · 탭 시 기존 피드백 시트 바로 열림) */
     { key:'feedback', label:'피드백·개선 문의', sub:'불편한 점 · 개선 의견 보내기', tag:'의견 보내기', ico:'i-chat', grad:'linear-gradient(160deg,#fb7185 0%,#f97316 58%,#c2410c 100%)', act:'fn:openFeedback' },
     /* v816p — 36차 미리보기: 11/11 «외국인 대화»(양방향 실시간 통역 · 3D 지구본+말풍선 아트워크) — 1폰 마주보기 180° 분할 + QR 2폰 연동 */
-    { key:'tr', label:'외국인 대화', sub:'양방향 실시간 통역', tag:'통역 8개국어', ico:'i-globe', grad:'linear-gradient(160deg,#22d3ee 0%,#2563eb 58%,#1e3a8a 100%)', img:'assets/widgets/11_foreign_chat.webp', act:'fn:rk816pTrOpen' }
+    { key:'tr', label:'외국인 대화', sub:'양방향 실시간 통역', tag:'통역 8개국어', ico:'i-globe', grad:'linear-gradient(160deg,#22d3ee 0%,#2563eb 58%,#1e3a8a 100%)', img:'assets/widgets/11_foreign_chat.webp', act:'fn:rk816pTrOpen' },
   ];
   var PF_ALIAS = { calc: 'fee', tv: 'youtube' };   /* v807f — 합쳐진 옛 카드 즐겨찾기를 새 카드로 이어 준다 */
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
@@ -15499,6 +15517,7 @@
     /* v807 — 고객·업체·물류회사 2단계 빠른 등록(10초 입력 → 승인 대기 → 관리자 1터치 승인) */
     if (key === 'reg') { openSignup('shop'); return true; }
     /* v813 — 내 차 등록/내 차 정보 · 전화·비상콜 → 실제 가입 절차·단축번호 시트로 직통 */
+    if (key === 'fn:rk816xMarketOpen') { try { if (typeof window.rk816xMarketOpen === 'function' && window.rk816xMarketOpen()) return true; } catch (eMk0) {} return false; }   /* v816x — 동영상 렉카 장터 틀(오픈 예정) */
     if (key === 'carreg') { openSignup('customer', {}); return true; }
     if (key === 'carinfo') { openSignup('customer', { info: true }); return true; }
     if (key === 'call' || key === 'sos') { openSpeedDial(key === 'sos'); return true; }
@@ -19621,7 +19640,7 @@
         { id: 'kind', label: '업종(선택)', req: false, ph: '예) 렉카·견인' },
         /* v816c (조종) — 선택 입력칸 2개: 사업장 주소 · 세금계산서 이메일 (비어 있어도 저장 통과) */
         { id: 'addr', label: '사업장 주소 (선택)', req: false, ph: '예) 경기 안산시 상록구 …' },
-        { id: 'email', label: '세금계산서 이메일 (선택)', req: false, type: 'email', ph: '예) example@company.com' }
+        { id: 'email', label: '세금계산서 이메일 (선택)', req: false, type: 'email', ph: '예) tax@회사.kr' }
       ] },
     fleet: { label: '물류·법인', sub: '법인·물류 가입', ico: 'i-fleet-map', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 차량 목록',
       fields: [
@@ -19633,7 +19652,7 @@
         { id: 'cars', label: '보유 차량 수(선택)', req: false, ph: '예) 12대' },
         /* v816c (조종) — 선택 입력칸 2개: 사업장 주소 · 세금계산서 이메일 (비어 있어도 저장 통과) */
         { id: 'addr', label: '사업장 주소 (선택)', req: false, ph: '예) 경기 안산시 상록구 …' },
-        { id: 'email', label: '세금계산서 이메일 (선택)', req: false, type: 'email', ph: '예) example@company.com' }
+        { id: 'email', label: '세금계산서 이메일 (선택)', req: false, type: 'email', ph: '예) tax@회사.kr' }
       ] }
   };
   /* v816c ⑤ — [카메라] 반투명 촬영 안내 가이드 (탭별 문구 · [다시 보지 않기] 기억) */

@@ -1,0 +1,466 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v816x — 43차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 금지)
+     ① «말로 다 한다» 자막 — 어두운 네모 박스·테두리·높이 제한 제거 → 오로라 밤하늘 위
+        깨끗한 흰 글씨(은은한 그림자만)로 아래까지 잘림 없이 쭉 (HUD)
+     ③ 무중단 오로라 로딩(#appLoading) — 흰 화면 번쩍임 제거 · 박스 없는 자막만
+        EL-LED 상태별 색 테마 — 기본(파랑→민트→노랑→핑크) · 로딩(보라→시안) · 미디어(핑크→주황)
+        · 지도·CCTV·출동(에메랄드→하늘) · 실패(레드→앰버) · 다중 화면(빨간 포인트)
+     ④ 말로 2분할 «네이버 간편 검색 링크 카드» (X-Frame-Options 로 iframe 불가 명시)
+     ⑤ 경로·지도 — 실패 문구 외톨이 줄바꿈 제거 · 좌우 ‹ › 화살표와 겹침 0
+     ⑥ 멀티 모니터 5개 머리줄 슬림(24~26px) 맑은 밝은 반투명 유리 · «누르면 바로 출동합니다» 큰 글씨 + 중앙 파장 확장
+        · 외부 도로공사(ITS) 지연 안내 배지
+     ⑦ «내 차 정보» 4갈래 탭 연한 파스텔 색 구분(연민트·연하늘·연호박·연보라) + 선택 탭 + [정보 저장하기] 연동
+     ⑧ 채팅 내 말풍선 — 연한 반투명 하늘빛 유리 + 진네이비 글씨 #0b2540 (대비 ≥ 7:1)
+     ⑩ «동영상 렉카 장터» 오픈 예정 가벼운 틀 (카테고리 · 한바퀴 360° 영상 · 등록증 사진 · 직거래 안내)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① «말로 다 한다» 자막 HUD — 박스·테두리·높이 제한 없음 ═══════════════════════ */
+#rk816lRoom .rk816s-sub,
+html.rk-big #rk816lRoom .rk816s-sub{
+  top:calc(env(safe-area-inset-top, 0px) + 58px)!important;
+  bottom:auto!important;
+  left:50%!important;
+  width:min(94vw, 440px)!important;
+  max-height:calc(100dvh - 76px)!important;
+  height:auto!important;
+  padding:0 10px!important;
+  gap:8px!important;
+  background:none!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  pointer-events:auto;
+}
+#rk816lRoom .rk816s-sub.is-flash{ animation:none!important; }
+/* «나 / 레키» 이름표 — 박스·알약 제거, 글자만 */
+#rk816lRoom .rk816s-sub .rk816s-sub-k,
+#rk816lRoom .rk816s-sub .rk816s-sub-u .rk816s-sub-k,
+#rk816lRoom .rk816s-sub .rk816s-sub-a .rk816s-sub-k{
+  height:auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+  font-weight:900!important;
+  letter-spacing:-.2px!important;
+  line-height:1.45!important;
+  display:inline-flex!important;
+  align-items:center;
+}
+#rk816lRoom .rk816s-sub .rk816s-sub-u .rk816s-sub-k{ color:#6ee7b7!important; text-shadow:0 1px 3px rgba(2,8,26,.9)!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-a .rk816s-sub-k{ color:#c4b5fd!important; text-shadow:0 1px 3px rgba(2,8,26,.9)!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-row{ gap:7px!important; align-items:flex-start!important; }
+/* 깨끗한 흰 글씨 — 은은한 그림자만 · 줄 제한 없음 · 길면 화면 아래까지 쭉 */
+#rk816lRoom .rk816s-sub .rk816s-sub-row span:last-child,
+#rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child,
+html.rk-big #rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child{
+  display:block!important;
+  -webkit-line-clamp:unset!important;
+  -webkit-box-orient:unset!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  color:#ffffff!important;
+  font-weight:800!important;
+  text-shadow:0 1px 2px rgba(2,8,26,.95), 0 2px 12px rgba(2,8,26,.72), 0 0 2px rgba(2,8,26,.85)!important;
+}
+#rk816lRoom .rk816s-sub .rk816s-sub-u span:last-child{ font-size:14px!important; line-height:1.45!important; color:#eef6ff!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child,
+html.rk-big #rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child{ font-size:16.5px!important; line-height:1.48!important; color:#ffffff!important; }
+#rk816lRoom .rk816s-sub .rk816s-sub-a.is-wait span:last-child{ color:#dbeafe!important; font-weight:800!important; }
+@media (max-width:360px){
+  #rk816lRoom .rk816s-sub,
+  html.rk-big #rk816lRoom .rk816s-sub{ top:calc(env(safe-area-inset-top, 0px) + 46px)!important; max-height:calc(100dvh - 62px)!important; }
+  #rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child{ font-size:15.5px!important; }
+  #rk816lRoom .rk816s-sub .rk816s-sub-u span:last-child{ font-size:13px!important; }
+}
+
+/* ══ ③ EL-LED 상태별 색 테마 ════════════════════════════════════════════════════
+   기본(대화): 파랑→민트→노랑→핑크 (v816t 기본값 그대로) · 로딩·전환: 보라→시안
+   유튜브·미디어: 핑크→주황 · 지도·CCTV·출동: 에메랄드→하늘 · 실패·오류: 레드→앰버 · 다중 화면: 빨간 포인트 */
+#rk816lRoom[data-led-theme="loading"] .rk816l-eq .rk816s-led b.c1.on{ background:#a78bfa!important; box-shadow:0 0 5px rgba(167,139,250,.95), 0 0 12px rgba(167,139,250,.62)!important; }
+#rk816lRoom[data-led-theme="loading"] .rk816l-eq .rk816s-led b.c2.on{ background:#22d3ee!important; box-shadow:0 0 5px rgba(34,211,238,.95), 0 0 12px rgba(34,211,238,.62)!important; }
+#rk816lRoom[data-led-theme="loading"] .rk816l-eq .rk816s-led b.c3.on{ background:#a78bfa!important; box-shadow:0 0 5px rgba(167,139,250,.95), 0 0 12px rgba(167,139,250,.62)!important; }
+#rk816lRoom[data-led-theme="loading"] .rk816l-eq .rk816s-led b.c4.on{ background:#22d3ee!important; box-shadow:0 0 5px rgba(34,211,238,.95), 0 0 12px rgba(34,211,238,.62)!important; }
+#rk816lRoom[data-led-theme="media"] .rk816l-eq .rk816s-led b.c1.on{ background:#f472b6!important; box-shadow:0 0 5px rgba(244,114,182,.95), 0 0 12px rgba(244,114,182,.62)!important; }
+#rk816lRoom[data-led-theme="media"] .rk816l-eq .rk816s-led b.c2.on{ background:#fb923c!important; box-shadow:0 0 5px rgba(251,146,60,.95), 0 0 12px rgba(251,146,60,.62)!important; }
+#rk816lRoom[data-led-theme="media"] .rk816l-eq .rk816s-led b.c3.on{ background:#f472b6!important; box-shadow:0 0 5px rgba(244,114,182,.95), 0 0 12px rgba(244,114,182,.62)!important; }
+#rk816lRoom[data-led-theme="media"] .rk816l-eq .rk816s-led b.c4.on{ background:#fb923c!important; box-shadow:0 0 5px rgba(251,146,60,.95), 0 0 12px rgba(251,146,60,.62)!important; }
+#rk816lRoom[data-led-theme="map"] .rk816l-eq .rk816s-led b.c1.on{ background:#34d399!important; box-shadow:0 0 5px rgba(52,211,153,.95), 0 0 12px rgba(52,211,153,.62)!important; }
+#rk816lRoom[data-led-theme="map"] .rk816l-eq .rk816s-led b.c2.on{ background:#38bdf8!important; box-shadow:0 0 5px rgba(56,189,248,.95), 0 0 12px rgba(56,189,248,.62)!important; }
+#rk816lRoom[data-led-theme="map"] .rk816l-eq .rk816s-led b.c3.on{ background:#34d399!important; box-shadow:0 0 5px rgba(52,211,153,.95), 0 0 12px rgba(52,211,153,.62)!important; }
+#rk816lRoom[data-led-theme="map"] .rk816l-eq .rk816s-led b.c4.on{ background:#38bdf8!important; box-shadow:0 0 5px rgba(56,189,248,.95), 0 0 12px rgba(56,189,248,.62)!important; }
+#rk816lRoom[data-led-theme="fail"] .rk816l-eq .rk816s-led b.c1.on{ background:#ef4444!important; box-shadow:0 0 5px rgba(239,68,68,.95), 0 0 12px rgba(239,68,68,.62)!important; }
+#rk816lRoom[data-led-theme="fail"] .rk816l-eq .rk816s-led b.c2.on{ background:#f59e0b!important; box-shadow:0 0 6px rgba(245,158,11,.98), 0 0 14px rgba(245,158,11,.7)!important; }
+#rk816lRoom[data-led-theme="fail"] .rk816l-eq .rk816s-led b.c3.on{ background:#ef4444!important; box-shadow:0 0 5px rgba(239,68,68,.95), 0 0 12px rgba(239,68,68,.62)!important; }
+#rk816lRoom[data-led-theme="fail"] .rk816l-eq .rk816s-led b.c4.on{ background:#f59e0b!important; box-shadow:0 0 6px rgba(245,158,11,.98), 0 0 14px rgba(245,158,11,.7)!important; }
+/* 다중 화면(4분할·유튜브 추가 등 무거운 요청) = 빨간 포인트! */
+#rk816lRoom[data-led-theme="multi"] .rk816l-eq .rk816s-led b.c1.on{ background:#ef4444!important; box-shadow:0 0 6px rgba(239,68,68,1), 0 0 14px rgba(239,68,68,.8)!important; }
+#rk816lRoom[data-led-theme="multi"] .rk816l-eq .rk816s-led b.c2.on{ background:#f87171!important; box-shadow:0 0 6px rgba(248,113,113,1), 0 0 14px rgba(248,113,113,.8)!important; }
+#rk816lRoom[data-led-theme="multi"] .rk816l-eq .rk816s-led b.c3.on{ background:#ef4444!important; box-shadow:0 0 6px rgba(239,68,68,1), 0 0 14px rgba(239,68,68,.8)!important; }
+#rk816lRoom[data-led-theme="multi"] .rk816l-eq .rk816s-led b.c4.on{ background:#fca5a5!important; box-shadow:0 0 6px rgba(252,165,165,1), 0 0 14px rgba(252,165,165,.8)!important; }
+
+/* ══ ④ «말로 다 한다» 상단 미니탭 (1차 안내) → 탭하면 100% 전체화면 ═════════════════ */
+#rk816xMiniTab{
+  position:absolute; z-index:7; top:calc(env(safe-area-inset-top, 0px) + 8px); left:12px;
+  display:inline-flex; align-items:center; gap:7px; max-width:calc(100vw - 150px);
+  height:34px; padding:0 12px 0 10px; border-radius:999px; cursor:pointer;
+  background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px) saturate(1.35); backdrop-filter:blur(14px) saturate(1.35);
+  border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 6px 18px rgba(2,6,26,.34), inset 0 1px 0 rgba(255,255,255,.4);
+  color:#f2f8ff; font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:12px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+#rk816xMiniTab[hidden]{ display:none!important; }
+#rk816xMiniTab b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:900; }
+#rk816xMiniTab em{
+  font-style:normal; display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px;
+  background:rgba(56,189,248,.32); border:1px solid rgba(125,211,252,.8); color:#ffffff; font-size:11px; font-weight:900;
+}
+#rk816xMiniTab:active{ transform:scale(.97); }
+
+/* ══ ③-b 무중단 오로라 로딩 — 흰 화면 번쩍임 제거 · 오로라 밤하늘 + 박스 없는 자막 ══════ */
+#appLoading.tr-app-loading,
+html body #appLoading.tr-app-loading{
+  background:
+    radial-gradient(120% 70% at 50% 110%, rgba(30,58,138,.58) 0%, rgba(8,12,34,0) 62%),
+    radial-gradient(90% 60% at 8% 8%, rgba(45,212,191,.24) 0%, rgba(8,12,34,0) 60%),
+    radial-gradient(85% 55% at 92% 14%, rgba(167,139,250,.28) 0%, rgba(8,12,34,0) 62%),
+    linear-gradient(180deg, #070a26 0%, #0e1642 34%, #18235f 60%, #0f173e 82%, #080b22 100%)!important;
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  transition:opacity .24s ease, transform .24s ease;
+}
+#appLoading.tr-app-loading .tr-load-card,
+html body #appLoading.tr-app-loading .tr-load-card{
+  background:none!important; background-image:none!important;
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  width:min(92vw, 420px)!important; padding:0 14px!important; gap:8px!important;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+#appLoading.tr-app-loading .tr-load-rekki,
+#appLoading.tr-app-loading .rk-radar,
+#appLoading.tr-app-loading .tr-load-bar{ display:none!important; }
+#appLoading.tr-app-loading .tr-load-title{
+  font-size:clamp(19px, 5.2vw, 24px)!important; font-weight:900!important; color:#ffffff!important;
+  letter-spacing:-.4px!important; line-height:1.42!important; word-break:keep-all;
+  text-shadow:0 1px 3px rgba(2,8,26,.95), 0 2px 14px rgba(2,8,26,.72)!important;
+  animation:rk816xLoadIn .5s cubic-bezier(.22,.9,.3,1) both;
+}
+@keyframes rk816xLoadIn{ from{ opacity:0; transform:scale(.9) } to{ opacity:1; transform:scale(1) } }
+#appLoading.tr-app-loading .tr-load-sub{
+  font-size:12.5px!important; font-weight:800!important; color:#cfe0ff!important;
+  text-shadow:0 1px 2px rgba(2,8,26,.85)!important; white-space:normal; word-break:keep-all; line-height:1.4;
+  opacity:.94;
+}
+
+/* ══ ⑤ 경로·지도 — 실패 문구 외톨이 줄바꿈 제거 · 좌우 ‹ › 화살표 겹침 0 ══════════════ */
+.tr-route-map .tr-map-msg,
+.tr-route-map .tr-map-empty,
+.tr-view-route .tr-map-msg{
+  padding:14px 46px!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  font-size:12.5px!important; line-height:1.55!important; font-weight:800!important;
+  word-break:keep-all!important; overflow-wrap:normal!important; white-space:normal!important;
+  text-wrap:balance;
+}
+/* 지도 위 좌우 화면 넘김 화살표 — 경로 화면에서는 더 은은하고 작게(글씨와 겹침 0) */
+html .tr-root[data-view="route"].has-edge-nav .tr-edgehold{ opacity:.3!important; }
+html .tr-root[data-view="route"].has-edge-nav .tr-edgehold b{ width:22px; height:22px; font-size:14px; margin:0 2px; }
+.tr-route-sum .rs-loading.err{ word-break:keep-all; overflow-wrap:break-word; line-height:1.5; white-space:normal; }
+
+/* ══ ⑥-a 멀티 모니터 — 5개 머리줄 전부 슬림(25px) 맑은 밝은 반투명 유리 (영상·지도 확대) ══ */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-cap,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-cap{
+  height:25px!important; min-height:25px!important; max-height:25px!important;
+  padding:0 5px!important; gap:4px!important;
+  background:rgba(255,255,255,.34)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.4)!important; backdrop-filter:blur(12px) saturate(1.4)!important;
+  border-bottom:1px solid rgba(255,255,255,.72)!important;
+  color:#0b2540!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62), 0 2px 8px rgba(15,37,64,.10)!important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-cap b,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-cap b{
+  flex:1 1 auto!important; min-width:0!important;
+  font-size:11px!important; font-weight:900!important; letter-spacing:-.4px!important;
+  color:#0b2540!important; text-shadow:0 1px 0 rgba(255,255,255,.45)!important;
+  white-space:nowrap!important; overflow:visible!important; text-overflow:clip!important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-cap .tr-mm-ico{ display:none!important; }
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-snd,
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-full{
+  width:21px!important; height:21px!important; min-width:21px!important; max-width:21px!important;
+  border-radius:7px!important; font-size:12px!important; line-height:1!important;
+  background:rgba(255,255,255,.42)!important;
+  border:1px solid rgba(255,255,255,.8)!important; color:#0b2540!important;
+  box-shadow:0 1px 4px rgba(15,37,64,.14), inset 0 1px 0 rgba(255,255,255,.7)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.25)!important; backdrop-filter:blur(8px) saturate(1.25)!important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind] .tr-mm-snd[aria-pressed="true"]{
+  background:rgba(56,189,248,.55)!important; color:#0b2540!important; border-color:rgba(125,211,252,.9)!important;
+}
+/* 5분할 상단 4칸 머리줄도 같은 슬림 유리 (기존 18px 진한 남색 덮어쓰기) */
+html body .tr-root .tr-mm-grid[data-n="5"] > .tr-mm-tile[data-kind="hwcctv"] .tr-mm-cap,
+html body .tr-root .tr-mm-grid[data-n="5"] > .tr-mm-tile[data-kind="rdcctv"] .tr-mm-cap,
+html body .tr-root .tr-mm-grid[data-n="5"] > .tr-mm-tile[data-kind="gonow"] .tr-mm-cap{
+  background:rgba(255,255,255,.34)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.4)!important; backdrop-filter:blur(12px) saturate(1.4)!important;
+  border-bottom:1px solid rgba(255,255,255,.72)!important;
+  color:#0b2540!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62), 0 2px 8px rgba(15,37,64,.10)!important;
+}
+
+/* ══ ⑥-c «누르면 바로 출동합니다» 큰 글씨 + 중앙 파장 확장 ═══════════════════════ */
+#goNow .gn-map-inner .gn-pin-bubble,
+html.rk-big #goNow .gn-map-inner .gn-pin-bubble{
+  width:auto!important; min-width:0!important; max-width:calc(100vw - 28px)!important;
+  padding:9px 20px!important;
+  font-size:clamp(17px, 5vw, 22px)!important; font-weight:900!important; letter-spacing:-.5px!important;
+  line-height:1.2!important;
+  transform-origin:50% 130%;
+  animation:rk816xBubblePop 2.4s ease-in-out infinite;
+  box-shadow:0 6px 18px rgba(11,37,64,.22), 0 0 0 1px rgba(56,189,248,.4), inset 0 1px 0 rgba(255,255,255,.75)!important;
+}
+@keyframes rk816xBubblePop{
+  0%,100%{ transform:translate(-50%, calc(-100% - 30px)) scale(1) }
+  50%{ transform:translate(-50%, calc(-100% - 34px)) scale(1.055) }
+}
+/* 중앙 파장 확장 — 말풍선 둘레로 퍼지는 물결 */
+#goNow .gn-map-inner .gn-pin-bubble::before{
+  content:""; position:absolute; left:50%; top:50%; width:100%; height:100%;
+  border-radius:999px; border:2px solid rgba(248,113,113,.72);
+  transform:translate(-50%,-50%) scale(1); pointer-events:none;
+  animation:rk816xWaveRing 2.2s ease-out infinite;
+}
+@keyframes rk816xWaveRing{
+  0%{ transform:translate(-50%,-50%) scale(.82); opacity:.85 }
+  70%{ transform:translate(-50%,-50%) scale(1.42); opacity:0 }
+  100%{ transform:translate(-50%,-50%) scale(1.42); opacity:0 }
+}
+html.rk-big #goNow .gn-map-inner .gn-pin-bubble{ font-size:clamp(18px, 5.2vw, 23px)!important; }
+/* 멀티 «바로출동 지도» 타일 말풍선 — 같은 큰 글씨 + 파장 */
+.tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble,
+html.rk-big .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{
+  font-size:clamp(13px, 3.6vw, 16px)!important; font-weight:900!important;
+  padding:5px 13px!important; letter-spacing:-.4px!important;
+  transform:translate(-50%, calc(-100% - 32px));
+  transform-origin:50% 130%;
+  animation:rk816xTilePop 2.4s ease-in-out infinite;
+  background:rgba(255,255,255,.46)!important; color:#0b2540!important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.3)!important; backdrop-filter:blur(10px) saturate(1.3)!important;
+  border:1px solid rgba(255,255,255,.8)!important;
+}
+@keyframes rk816xTilePop{
+  0%,100%{ transform:translate(-50%, calc(-100% - 32px)) scale(1) }
+  50%{ transform:translate(-50%, calc(-100% - 35px)) scale(1.05) }
+}
+.tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble::after{ border-top-color:rgba(255,255,255,.62)!important; }
+
+/* ══ ⑥-d ITS 지연 안내 배지 (멀티 모니터) ══════════════════════════════════════ */
+.rk816x-its-note{
+  position:absolute; left:8px; right:8px; bottom:6px; z-index:9;
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  padding:4px 9px; border-radius:10px; pointer-events:none;
+  background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.8);
+  -webkit-backdrop-filter:blur(10px) saturate(1.3); backdrop-filter:blur(10px) saturate(1.3);
+  color:#7c2d12; font-size:10px; font-weight:900; letter-spacing:-.3px; line-height:1.25;
+  text-align:center; word-break:keep-all;
+  box-shadow:0 2px 8px rgba(11,37,64,.14);
+}
+.rk816x-its-note[hidden]{ display:none!important; }
+.tr-mm-tile{ position:relative; }
+
+/* 네이버 간편 검색 링크 카드 (멀티 2분할) */
+.tr-mm-naver{ display:flex; flex-direction:column; gap:6px; padding:8px; height:100%; box-sizing:border-box; }
+.tr-mm-naver .rk816x-nv-hd{ display:flex; align-items:center; gap:6px; font-size:12px; font-weight:900; color:#065f46; }
+.tr-mm-naver .rk816x-nv-hd i{ width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 2px rgba(34,197,94,.25); }
+.tr-mm-naver .rk816x-nv-q{
+  flex:0 0 auto; height:30px; padding:0 10px; border-radius:10px; border:1.5px solid #86efac;
+  background:rgba(255,255,255,.92); font-family:inherit; font-size:12px; font-weight:800; color:#0b2540; box-sizing:border-box; min-width:0;
+}
+.tr-mm-naver .rk816x-nv-go{
+  height:30px; border-radius:10px; border:1.5px solid #16a34a; background:linear-gradient(160deg,#bbf7d0,#86efac);
+  color:#065f46; font-family:inherit; font-size:12px; font-weight:900; cursor:pointer;
+}
+.tr-mm-naver .rk816x-nv-note{
+  margin:0; font-size:9.5px; font-weight:700; line-height:1.35; color:#3f6f63; word-break:keep-all;
+}
+.tr-mm-naver .rk816x-nv-links{ display:flex; flex-wrap:wrap; gap:4px; }
+.tr-mm-naver .rk816x-nv-links a{
+  display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:999px;
+  background:rgba(255,255,255,.85); border:1px solid #a7f3d0; color:#065f46; font-size:10.5px; font-weight:900; text-decoration:none;
+}
+
+/* ══ ⑦ «내 차 정보» 4갈래 탭 — 연한 파스텔 색 구분 (탭 + [정보 저장하기] 연동) ══════════ */
+#signupPanel.tr-su[data-suk="customer"]{ --x1:#d1fae5; --x2:#a7f3d0; --xLine:#6ee7b7; --xInk:#065f46; --xRing:rgba(16,185,129,.4); }
+#signupPanel.tr-su[data-suk="driver"]{ --x1:#e0f2fe; --x2:#bae6fd; --xLine:#7dd3fc; --xInk:#0c4a6e; --xRing:rgba(14,165,233,.4); }
+#signupPanel.tr-su[data-suk="shop"]{ --x1:#fef3c7; --x2:#fde68a; --xLine:#fcd34d; --xInk:#78350f; --xRing:rgba(245,158,11,.4); }
+#signupPanel.tr-su[data-suk="fleet"]{ --x1:#ede9fe; --x2:#ddd6fe; --xLine:#c4b5fd; --xInk:#4c1d95; --xRing:rgba(139,92,246,.4); }
+html body #signupPanel.tr-su .tr-su-tab.on,
+html.rk-big body #signupPanel.tr-su .tr-su-tab.on{
+  background:linear-gradient(160deg, var(--x1) 0%, var(--x2) 100%)!important;
+  border-color:var(--xLine)!important;
+  color:var(--xInk)!important;
+  box-shadow:0 4px 12px var(--xRing), inset 0 1px 0 rgba(255,255,255,.8)!important;
+  text-shadow:none!important;
+}
+html body #signupPanel.tr-su .tr-su-tab.on .rk-ico,
+html body #signupPanel.tr-su .tr-su-tab.on b,
+html.rk-big body #signupPanel.tr-su .tr-su-tab.on .rk-ico,
+html.rk-big body #signupPanel.tr-su .tr-su-tab.on b{ color:var(--xInk)!important; }
+html body #signupPanel.tr-su #suSave,
+html body #signupPanel.tr-su .tr-su-btn.main,
+html.rk-big body #signupPanel.tr-su #suSave,
+html.rk-big body #signupPanel.tr-su .tr-su-btn.main{
+  background:linear-gradient(160deg, var(--x1) 0%, var(--x2) 100%)!important;
+  border:1.5px solid var(--xLine)!important;
+  color:var(--xInk)!important;
+  box-shadow:0 6px 16px var(--xRing), inset 0 1px 0 rgba(255,255,255,.85)!important;
+  text-shadow:none!important;
+}
+html body #signupPanel.tr-su #suSave .rk-ico,
+html body #signupPanel.tr-su .tr-su-btn.main .rk-ico{ color:var(--xInk)!important; }
+/* 혜택 배지도 같은 탭 테마의 연한 파스텔로 연동 */
+html body #signupPanel.tr-su .tr-su-ben-badge{
+  background:linear-gradient(120deg, var(--x1) 0%, var(--x2) 100%)!important;
+  color:var(--xInk)!important; border:1px solid var(--xLine)!important; box-shadow:none!important;
+  text-shadow:none!important;
+}
+html body #signupPanel.tr-su .tr-su-ben-badge .rk-ico{ color:var(--xInk)!important; }
+/* 탭별 입력칸 focus·포커스 링도 연한 파스텔 테마 */
+#signupPanel.tr-su .tr-su-f input:focus,
+#signupPanel.tr-su .tr-su-sel:focus{ border-color:var(--xLine)!important; box-shadow:0 0 0 3px var(--xRing)!important; }
+/* 세금계산서 이메일 예시 — 잘림 0 (짧은 예시 + 작은 placeholder) */
+#signupPanel.tr-su .tr-su-f input::placeholder{ font-size:11px!important; letter-spacing:-.3px!important; }
+#signupPanel.tr-su .tr-su-f input{ text-overflow:ellipsis; }
+
+/* ══ ⑧ 채팅 내 말풍선 — 연한 반투명 하늘빛 유리 + 진네이비 글씨 #0b2540 (대비 ≥ 7:1) ══════ */
+html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo){
+  background:linear-gradient(160deg, rgba(214,238,255,.80) 0%, rgba(186,226,252,.62) 100%)!important;
+  color:#0b2540!important;
+  border:1px solid rgba(255,255,255,.86)!important;
+  box-shadow:0 4px 12px rgba(11,37,64,.14), inset 0 1px 0 rgba(255,255,255,.72)!important;
+  text-shadow:none!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.25)!important; backdrop-filter:blur(8px) saturate(1.25)!important;
+}
+html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span,
+html.rk-big body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span{ color:#0b2540!important; text-shadow:none!important; }
+html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) a{ color:#0b2540!important; text-decoration:underline; }
+@media (prefers-color-scheme: dark){
+  html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo){
+    background:linear-gradient(160deg, rgba(56,110,170,.55) 0%, rgba(30,70,120,.5) 100%)!important;
+    color:#f2f8ff!important; border-color:rgba(255,255,255,.28)!important;
+  }
+  html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span,
+  html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) a{ color:#f2f8ff!important; }
+}
+
+/* ══ ⑩ «동영상 렉카 장터» — 오픈 예정 가벼운 틀 (오버레이) ═════════════════════════ */
+#rk816xMkt{
+  position:fixed; inset:0; z-index:2147481500; display:none;
+  background:linear-gradient(180deg,#fffaf2 0%,#fff3e2 46%,#ffe9cf 100%);
+  color:#3a2410; font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#rk816xMkt.is-on{ display:flex; flex-direction:column; }
+#rk816xMkt .mkt-hd{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px; height:52px; padding:0 12px;
+  background:rgba(255,255,255,.62); -webkit-backdrop-filter:blur(12px) saturate(1.3); backdrop-filter:blur(12px) saturate(1.3);
+  border-bottom:1px solid rgba(252,211,77,.7);
+}
+#rk816xMkt .mkt-hd .mkt-back{
+  width:36px; height:36px; border-radius:12px; border:1.5px solid #fcd34d; background:rgba(255,255,255,.85);
+  color:#78350f; font-size:18px; font-weight:900; display:grid; place-items:center; cursor:pointer;
+}
+#rk816xMkt .mkt-hd b{ flex:1 1 auto; font-size:17px; font-weight:900; letter-spacing:-.4px; color:#78350f; }
+#rk816xMkt .mkt-hd .mkt-soon{
+  flex:0 0 auto; height:26px; padding:0 10px; border-radius:999px; display:inline-flex; align-items:center;
+  background:#fde68a; border:1px solid #f59e0b; color:#78350f; font-size:11.5px; font-weight:900;
+}
+#rk816xMkt .mkt-body{ flex:1 1 auto; overflow-y:auto; padding:12px 12px 26px; display:flex; flex-direction:column; gap:12px; }
+#rk816xMkt .mkt-hero{
+  position:relative; padding:14px 14px 12px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(160deg,#fbbf24 0%,#f97316 60%,#9a3412 100%); color:#ffffff;
+  box-shadow:0 10px 26px rgba(154,52,18,.26), inset 0 1px 0 rgba(255,255,255,.5);
+}
+#rk816xMkt .mkt-hero b{ display:block; font-size:19px; font-weight:900; letter-spacing:-.5px; }
+#rk816xMkt .mkt-hero p{ margin:5px 0 0; font-size:12.5px; font-weight:800; line-height:1.45; word-break:keep-all; opacity:.96; }
+#rk816xMkt .mkt-hero .mkt-hero-tag{ display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px; background:rgba(255,255,255,.24); border:1px solid rgba(255,255,255,.55); font-size:11px; font-weight:900; margin-bottom:6px; }
+#rk816xMkt .mkt-search{
+  display:flex; gap:6px; align-items:center;
+}
+#rk816xMkt .mkt-search input{
+  flex:1 1 auto; min-width:0; height:42px; padding:0 14px; border-radius:14px; border:1.5px solid #fcd34d;
+  background:rgba(255,255,255,.92); font-family:inherit; font-size:13.5px; font-weight:800; color:#3a2410;
+  box-sizing:border-box;
+}
+#rk816xMkt .mkt-search button{
+  flex:0 0 auto; height:42px; padding:0 16px; border-radius:14px; border:1.5px solid #f59e0b;
+  background:linear-gradient(160deg,#fde68a,#fbbf24); color:#78350f; font-family:inherit; font-size:13.5px; font-weight:900; cursor:pointer;
+}
+#rk816xMkt .mkt-cats{ display:flex; flex-wrap:wrap; gap:6px; }
+#rk816xMkt .mkt-cat{
+  height:34px; padding:0 13px; border-radius:999px; border:1.5px solid #fcd34d; background:rgba(255,255,255,.82);
+  color:#78350f; font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.3px; cursor:pointer;
+}
+#rk816xMkt .mkt-cat.on{ background:linear-gradient(160deg,#fde68a,#fbbf24); border-color:#f59e0b; color:#7c2d12; box-shadow:0 4px 12px rgba(245,158,11,.35); }
+#rk816xMkt .mkt-sec{ display:flex; align-items:center; justify-content:space-between; margin:2px 2px -4px; }
+#rk816xMkt .mkt-sec b{ font-size:14px; font-weight:900; color:#78350f; letter-spacing:-.3px; }
+#rk816xMkt .mkt-sec span{ font-size:11px; font-weight:800; color:#9a5b1a; }
+#rk816xMkt .mkt-items{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; }
+#rk816xMkt .mkt-item{
+  display:flex; flex-direction:column; border-radius:18px; overflow:hidden;
+  background:rgba(255,255,255,.9); border:1px solid #fde68a; box-shadow:0 4px 12px rgba(154,52,18,.10);
+}
+#rk816xMkt .mkt-item .mkt-thumb{
+  position:relative; aspect-ratio:16/10; display:grid; place-items:center;
+  background:linear-gradient(150deg,#fef3c7 0%,#fdba74 55%,#fb923c 100%); color:#7c2d12;
+  font-size:26px;
+}
+#rk816xMkt .mkt-item .mkt-thumb em{
+  position:absolute; left:8px; top:8px; font-style:normal; height:20px; padding:0 8px; border-radius:999px;
+  background:rgba(255,255,255,.85); border:1px solid #fcd34d; color:#78350f; font-size:10px; font-weight:900; display:inline-flex; align-items:center;
+}
+#rk816xMkt .mkt-item .mkt-thumb .mkt-play{
+  position:absolute; right:8px; bottom:8px; height:22px; padding:0 8px; border-radius:999px;
+  background:rgba(11,37,64,.62); color:#ffffff; font-size:10px; font-weight:900; display:inline-flex; align-items:center;
+}
+#rk816xMkt .mkt-item .mkt-tx{ padding:8px 10px 10px; display:flex; flex-direction:column; gap:3px; }
+#rk816xMkt .mkt-item .mkt-tx b{ font-size:12.5px; font-weight:900; color:#3a2410; line-height:1.3; word-break:keep-all; }
+#rk816xMkt .mkt-item .mkt-tx span{ font-size:11px; font-weight:800; color:#9a5b1a; }
+#rk816xMkt .mkt-item .mkt-won{ font-size:13px; font-weight:900; color:#c2410c; }
+#rk816xMkt .mkt-360{
+  display:flex; gap:10px; align-items:center; padding:11px 12px; border-radius:18px;
+  background:rgba(255,255,255,.86); border:1px solid #fcd34d; box-shadow:0 4px 12px rgba(154,52,18,.08);
+}
+#rk816xMkt .mkt-360 .mkt-360-art{
+  flex:0 0 auto; width:74px; height:56px; border-radius:12px; display:grid; place-items:center;
+  background:radial-gradient(circle at 50% 45%, #fde68a 0%, #f59e0b 70%, #9a3412 100%); color:#ffffff; font-size:24px;
+}
+#rk816xMkt .mkt-360 div b{ display:block; font-size:13px; font-weight:900; color:#78350f; }
+#rk816xMkt .mkt-360 div span{ display:block; font-size:11.5px; font-weight:800; line-height:1.4; color:#7c4a1a; word-break:keep-all; }
+#rk816xMkt .mkt-doc{
+  display:flex; gap:10px; align-items:center; padding:11px 12px; border-radius:18px;
+  background:rgba(255,255,255,.86); border:1px solid #fcd34d; box-shadow:0 4px 12px rgba(154,52,18,.08);
+}
+#rk816xMkt .mkt-doc .mkt-doc-art{ flex:0 0 auto; width:74px; height:56px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(150deg,#e0f2fe,#7dd3fc); color:#0c4a6e; font-size:24px; }
+#rk816xMkt .mkt-doc div b{ display:block; font-size:13px; font-weight:900; color:#78350f; }
+#rk816xMkt .mkt-doc div span{ display:block; font-size:11.5px; font-weight:800; line-height:1.4; color:#7c4a1a; word-break:keep-all; }
+#rk816xMkt .mkt-note{
+  margin:0; padding:11px 12px; border-radius:16px; background:rgba(255,255,255,.72); border:1px dashed #f59e0b;
+  font-size:11.5px; font-weight:800; line-height:1.5; color:#7c4a1a; word-break:keep-all;
+}
+#rk816xMkt .mkt-note b{ color:#9a3412; }
+#rk816xMkt .mkt-empty{ display:none; padding:10px 4px; font-size:12px; font-weight:800; color:#9a5b1a; text-align:center; }
+#rk816xMkt .mkt-empty.is-on{ display:block; }
