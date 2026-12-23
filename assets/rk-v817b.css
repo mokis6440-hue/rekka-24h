@@ -1,0 +1,151 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v817b — 47차 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시 금지)
+     ① 만능 카메라 사진 분석: 우상단 [자막 포함 전송][원본만 전송] 플로팅 바가
+        «분석 탭 · 판독 시각» 카드를 덮던 가림 해소 → 하단 «저장·전송» 바 안으로 편입 (겹침 0px²)
+     ② 저장·전송 정리: [원본만 저장] [분석글 포함 저장] [전체 요약 저장] + 전송(자막 포함/원본만) + 공유
+     ③ 만능 카메라 촬영 화면: [📷 사진] [🎥 영상] [📄 문서] 3탭 — 활성 모드를 색으로 크게 구분
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ①·② 사진 분석 화면 하단 도크 재배치 ─────────────────────────────────── */
+#photoAr.tr-par{ --par-bot-h:192px; --par-follow-h:0px; }
+#photoAr.tr-par.has-follow{ --par-follow-h:34px; }
+#photoAr .tr-par-modes{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 152px) !important;
+}
+#photoAr .tr-par-follow{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 196px) !important;
+}
+/* 분석 탭 카드는 그대로(우상단) · 이제 위를 덮는 플로팅 바가 없다 */
+#photoAr #photoArCap{ z-index:7; }
+#photoAr #photoArOvl{ z-index:7; }
+
+/* 저장·전송 바 — 하단 액션 줄 [한 장 더 찍기][저장][공유][닫기] 바로 위 */
+#rk817bSaveBar{
+  position:absolute; z-index:9; left:8px; right:8px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 70px);
+  display:flex; flex-direction:column; gap:4px;
+  padding:6px 7px; border-radius:16px;
+  background:rgba(6,16,32,.66); border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 10px 24px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.18);
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  box-sizing:border-box;
+}
+#rk817bSaveBar .rk817b-row{ display:flex; align-items:center; gap:4px; min-width:0; }
+#rk817bSaveBar .rk817b-lb{
+  flex:0 0 auto; width:22px; text-align:center;
+  font-size:9.2px; font-weight:900; letter-spacing:-.3px; color:#bae6fd; line-height:1.05;
+}
+#rk817bSaveBar .rk817b-lb i{ display:block; font-style:normal; font-size:8.2px; color:#7dd3fc; }
+.rk817b-sbtn{
+  flex:1 1 0; min-width:0; height:32px; padding:0 3px; border-radius:10px;
+  border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#f8fcff;
+  font-family:inherit; font-size:10.2px; font-weight:900; letter-spacing:-.45px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, background .15s ease;
+}
+.rk817b-sbtn:active{ transform:scale(.96); }
+.rk817b-sbtn[data-rk817b-save="orig"]{ border-color:rgba(125,211,252,.7); background:rgba(56,189,248,.22); }
+.rk817b-sbtn[data-rk817b-save="caption"]{ border-color:rgba(165,243,252,.75); background:rgba(14,165,233,.3); }
+.rk817b-sbtn[data-rk817b-save="summary"]{ border-color:rgba(253,230,138,.75); background:rgba(245,158,11,.24); color:#fff7e0; }
+.rk817b-sbtn.is-done{ background:rgba(34,197,94,.45) !important; border-color:#bbf7d0 !important; color:#fff !important; }
+.rk817b-sbtn.rk817b-share{
+  flex:0 0 52px; border-color:rgba(186,230,253,.6); background:rgba(56,189,248,.16);
+}
+/* 기존 [자막 포함 전송][원본만 전송] 토글 — 플로팅 해제하고 «전송» 줄 안으로 편입 */
+#rk817bSendRow #rk816lSendToggle.rk817b-inbar{
+  position:static !important; top:auto !important; right:auto !important; left:auto !important; z-index:auto !important;
+  flex:1 1 auto; min-width:0; margin:0; padding:2px; border-radius:999px; box-shadow:none;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22);
+  display:flex; align-items:center; gap:3px;
+}
+#rk817bSendRow #rk816lSendToggle.rk817b-inbar button{
+  flex:1 1 0; min-width:0; height:26px; padding:0 4px; font-size:9.8px; letter-spacing:-.45px;
+}
+@media (max-width:380px){
+  #photoAr.tr-par{ --par-bot-h:184px; }
+  #photoAr .tr-par-modes{ bottom:calc(env(safe-area-inset-bottom,0px) + 146px) !important; }
+  #photoAr .tr-par-follow{ bottom:calc(env(safe-area-inset-bottom,0px) + 188px) !important; }
+  #rk817bSaveBar{ bottom:calc(env(safe-area-inset-bottom,0px) + 66px); padding:5px 5px; gap:3px; }
+  .rk817b-sbtn{ height:30px; font-size:9.2px; letter-spacing:-.55px; padding:0 2px; }
+  #rk817bSaveBar .rk817b-lb{ width:18px; font-size:8.4px; }
+  #rk817bSendRow #rk816lSendToggle.rk817b-inbar button{ height:24px; font-size:9px; padding:0 2px; }
+}
+
+/* ── ③ 만능 카메라 촬영 화면 — [📷 사진] [🎥 영상] [📄 문서] 3탭 ───────────── */
+#rk817bCamTabs{
+  pointer-events:auto !important;
+  position:absolute; z-index:7; left:10px; right:10px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 196px);
+  display:flex; align-items:center; gap:6px; height:50px; padding:4px;
+  border-radius:18px; box-sizing:border-box;
+  background:rgba(6,16,32,.68); border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 10px 24px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+#ctCam[data-shots]:not([data-shots="0"]) #rk817bCamTabs{ bottom:calc(env(safe-area-inset-bottom,0px) + 236px); }
+.rk817b-camtab{
+  pointer-events:auto !important;
+  flex:1 1 0; min-width:0; height:40px; padding:0 4px; border-radius:14px;
+  border:1.5px solid rgba(255,255,255,.34); background:rgba(255,255,255,.09); color:#e6f4ff;
+  font-family:inherit; font-size:13.5px; font-weight:900; letter-spacing:-.4px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease, border-color .15s ease;
+}
+.rk817b-camtab:active{ transform:scale(.96); }
+.rk817b-camtab[data-rk817b-cam="photo"].is-on{
+  background:linear-gradient(135deg,#38bdf8 0%,#0284c7 100%); border-color:#e0f2fe; color:#fff;
+  box-shadow:0 0 14px rgba(56,189,248,.55);
+}
+.rk817b-camtab[data-rk817b-cam="video"].is-on{
+  background:linear-gradient(135deg,#fb7185 0%,#dc2626 100%); border-color:#ffe4e6; color:#fff;
+  box-shadow:0 0 14px rgba(239,68,68,.62);
+}
+.rk817b-camtab[data-rk817b-cam="doc"].is-on{
+  background:linear-gradient(135deg,#fbbf24 0%,#d97706 100%); border-color:#fef3c7; color:#331f00;
+  box-shadow:0 0 14px rgba(245,158,11,.6);
+}
+/* 녹화 중 표시 — 탭 위 중앙 빨간 REC 칩 */
+#rk817bRec{
+  position:absolute; z-index:8; left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 252px);
+  height:28px; padding:0 12px; border-radius:999px;
+  display:inline-flex; align-items:center; gap:5px;
+  background:rgba(127,29,29,.86); border:1.5px solid rgba(254,202,202,.9); color:#fff;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif; font-size:11.5px; font-weight:900; letter-spacing:-.2px;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+  box-shadow:0 6px 16px rgba(0,0,0,.4);
+}
+#rk817bRec[hidden]{ display:none !important; }
+#rk817bRec i{ width:8px; height:8px; border-radius:50%; background:#f87171; box-shadow:0 0 8px rgba(248,113,113,.95); animation:rk817bRecBlink .9s ease-in-out infinite; }
+@keyframes rk817bRecBlink{ 0%,100%{ opacity:1 } 50%{ opacity:.25 } }
+#ctCam[data-shots]:not([data-shots="0"]) #rk817bRec{ bottom:calc(env(safe-area-inset-bottom,0px) + 292px); }
+/* 녹화 중 셔터 = 빨간 정지 버튼 */
+#ctCam[data-rk817b-cam="video"] #ctCamShutter{
+  border-color:#fecaca !important;
+  box-shadow:0 0 0 2px rgba(239,68,68,.55), 0 0 16px rgba(239,68,68,.6), 0 0 24px rgba(239,68,68,.35), inset 0 1px 0 rgba(255,255,255,.3), 0 4px 14px rgba(0,0,0,.32) !important;
+}
+#ctCam[data-rk817b-cam="video"] #ctCamShutter .ct-shutter-core{
+  background:radial-gradient(circle at 35% 30%,#ffe4e6 0%,#fca5a5 55%,#ef4444 100%) !important;
+}
+#ctCam[data-rk817b-cam="video"] #ctCamShutter .ct-shutter-lb{ color:#7f1d1d !important; text-shadow:0 1px 0 rgba(255,255,255,.75) !important; }
+#ctCam.is-rec #ctCamShutter .ct-shutter-core{
+  background:radial-gradient(circle at 35% 30%,#fff 0%,#fecaca 40%,#dc2626 100%) !important;
+}
+/* 토스트는 3탭 위로 올려 겹침 0 */
+#ctCam .ct-cam-toast{ bottom:calc(env(safe-area-inset-bottom,0px) + 254px); }
+#ctCam[data-shots]:not([data-shots="0"]) .ct-cam-toast{ bottom:calc(env(safe-area-inset-bottom,0px) + 294px); }
+@media (max-width:380px){
+  /* 816o 가 #ctCam .ct-cam-tools 를 bottom 150px!important 로 고정 → 3탭은 그 바로 위에 그대로 둔다 */
+  #rk817bCamTabs{ left:8px; right:8px; height:46px; padding:3px; gap:4px; }
+  .rk817b-camtab{ height:38px; font-size:11.8px; gap:3px; }
+  #rk817bRec{ font-size:10.5px; height:26px; }
+}
+@media (prefers-reduced-motion: reduce){
+  #rk817bRec i{ animation:none !important; }
+  .rk817b-camtab, .rk817b-sbtn{ transition:none !important; }
+}

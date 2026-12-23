@@ -2534,6 +2534,18 @@
     }
     /* v807i — “목감 사거리”처럼 띄어쓴 지명은 Nominatim 이 못 찾는다: 붙여쓰기 변형까지 시도 */
     pushTry(clean); pushTry(noSp);
+    /* v817b (#765) — «구로사거리»처럼 OSM(Nominatim)에 없는 사거리·교차로 지명: 접미사를 떼고 동네·역 이름으로 재검색해 실거리를 살린다 */
+    try {
+      var _jM = clean.match(/^(.+?)\s*(사거리|교차로|네거리|삼거리|오거리|로터리|회전교차로)\s*$/);
+      if (_jM) {
+        var _jBase = String(_jM[1]).replace(/\s+/g, '').trim();
+        if (_jBase && _jBase.length >= 2) {
+          pushTry(_jBase);
+          pushTry(_jBase + '역');
+          pushTry(_jBase + '동');
+        }
+      }
+    } catch (eTryJ) {}
     /* v815e — 앞 도시명이 붙은 복합 지명(용인에버랜드·봉담장안대학교) 재시도 */
     try {
       if (/대학교$/.test(noSp) && noSp.length >= 5) pushTry(noSp.slice(-5));
@@ -21913,7 +21925,7 @@
   /* v814e ③ — 차종·브랜드·특장 토큰 제거(25톤 윙바디 벤츠 양산 → 양산 · 24톤 볼보덤프트럭 화성시청 → 화성시청)
      · 지명 접미사(터미널·입구·사거리·IC·시청·읍·면·동·리·역 등)로 끝나는 토큰은 건드리지 않는다. */
   function stripVehTokens(str) {
-    var VROOT = /(\d+(?:\.\d+)?톤|상승윙바디|상승윙|윙바디|카고크레인|크레인차|크레인|집게차|집게|덤프트럭|덤프|탑차|냉동탑차|냉동탑|냉장탑차|냉장탑|탱크로리|살수차|물차|청소차|노면청소차|음식물수거차|음식물차|진개차|압축진개|암롤|스크랩차|스크랩|폐기물차|분뇨차|준설차|리프트차|유압리프트|파워게이트|테일게이트|리프트|사다리차|사다리|바가지|고소작업차|고소작업|기중기|트레일러|추레라|렉카|레카|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보FH|볼보트럭|스카니아|벤츠악트로스|악트로스|만TGX|TGX|대형트럭|볼보|벤츠|메르세데스|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
+    var VROOT = /(\d+(?:\.\d+)?톤|상승윙바디|상승윙|윙바디|카고크레인|크레인차|크레인|집게차|집게|덤프트럭|덤프|탑차|냉동탑차|냉동탑|냉장탑차|냉장탑|탱크로리|살수차|물차|청소차|노면청소차|음식물수거차|음식물차|진개차|압축진개|암롤|스크랩차|스크랩|폐기물차|분뇨차|준설차|리프트차|유압리프트|파워게이트|테일게이트|리프트|사다리차|사다리|바가지|고소작업차|고소작업|기중기|트레일러|추레라|렉카|레카|버스|짐만차|짐만|만차|풀차|짐차|트럭|화물차|화물|특장|특수용도형|마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보FH|볼보트럭|스카니아|벤츠악트로스|악트로스|만TGX|TGX|대형트럭|포터2|포터II|포터|봉고3|봉고|라보|다마스|단바리|십바리|앞사바리|쓰리축차|쓰리축|축차|중형\s*화물|볼보|벤츠|메르세데스|현대|기아|대우|타타|카고|견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서)/;
     var PLACE = /(터미널|정류|입구|사거리|교차로|IC|ic|휴게소|시청|구청|군청|읍|면|동|리|역|도|시|군|구|로|길|교|산|강|천|호|원)$/;
     return String(str || '').split(/\s+/).filter(function (w) {
       var c = String(w).replace(/[,.!?~()\[\]]/g, '');
@@ -22181,7 +22193,7 @@
       for (var j = 0; j < ws.length; j++) x = x.split(ws[j]).join(' ');
     }
     x = x.replace(/카고크레인|크레인|구난장비|기중기/g, ' ');
-    x = x.replace(/마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|중형\s*화물|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보\s*FH|볼보트럭|스카니아|벤츠\s*악트로스|악트로스|만\s*TGX|TGX|대형트럭|그랜드\s*스타렉스|스타렉스|스타리아|카니발|승용차|승용|경차|SUV|에스유브이|세단|아반떼|소나타|쏘나타|그랜저|제네시스|G80|G90|K5|K7|K8|K9|모닝|레이|캐스퍼|싼타페|투싼|스포티지|쏘렌토|셀토스|코란도|렉스턴|토레스|티볼리|말리부|SM6|QM6|아이오닉|EV6|EV9|테슬라|아우디|포르쉐|에쿠스|체어맨/gi, ' ');   /* v816v — 차종명은 지명이 아니다 */
+    x = x.replace(/마이티|이스즈엘프|엘프|더쎈|카운티|메가트럭|구쎈|중형트럭|중형\s*화물|파비스|맥쎈|엑시언트|노부스|트라고|프리마|볼보\s*FH|볼보트럭|스카니아|벤츠\s*악트로스|악트로스|만\s*TGX|TGX|대형트럭|포터2|포터II|포터|봉고3|봉고|라보|다마스|단바리|십바리|앞사바리|쓰리축차|쓰리축|축차|그랜드\s*스타렉스|스타렉스|스타리아|카니발|승용차|승용|경차|SUV|에스유브이|세단|아반떼|소나타|쏘나타|그랜저|제네시스|G80|G90|K5|K7|K8|K9|모닝|레이|캐스퍼|싼타페|투싼|스포티지|쏘렌토|셀토스|코란도|렉스턴|토레스|티볼리|말리부|SM6|QM6|아이오닉|EV6|EV9|테슬라|아우디|포르쉐|에쿠스|체어맨/gi, ' ');   /* v816v — 차종명은 지명이 아니다 */
     x = x.replace(/긴급출동|견인차비용|견인요금|견인비용|견인비|견인료|구난요금|구난비용|구난비|크레인요금|크레인비|레카비|레커비|렉카비|렉카차요금|렉카요금|토잉비용|토잉비|토잉|견적서?|계산서?|요금|비용|얼마(?:야|예요|에요|인가요|입니다)?|알려줘|알려|해줘|뭐야|어때|인가요|입니까|입니다|이에요|예요|이구요|구요|좀|약/g, ' ');
     x = x.replace(/견인해서|견인하여|견인해|견인|구난해서|구난해|구난|끌고|싣고|태워서|옮겨서|끌고가는|운임|단가|출동비/g, ' ');
     var toks = x.split(/\s+/), out = [];
@@ -22522,7 +22534,7 @@
         try { window.__talkQuoteReceipt = { lines: rLines.slice(), total: calcR.total, seg: seg, km: km, body: bR, sur: surTx, at: Date.now() }; } catch (eR0) {}
         return rLines.join('\n');
       }
-      return ['견인·구난 비용: 거리 확인 필요', DS_SEGS[seg].label + ': 거리(km) 또는 출발~도착지를 알려주세요', '거리: 미확인', '하체작업: ' + (seg >= 2 ? ('유 (' + won(RK807I_BODY[seg]) + ')') : '무 (0원)'), '할증: ' + (rkQuoteTimeLine(tm) || '주간 · 없음')].join('\n');
+      return ['견인·구난 비용: 거리 확인 필요', DS_SEGS[seg].label + ': 거리(km) 또는 출발~도착지를 알려주세요', '거리: 미확인', '하체작업: ' + (seg >= 2 ? ('유 (' + won(RK807I_BODY[seg]) + ' · 대형차 기본 포함)') : '무 (0원)'), '할증: ' + (rkQuoteTimeLine(tm) || '주간 · 없음')].join('\n');
     }
     var _vhAsk = (q.slots && q.slots.vehicleHit && q.slots.vehicleHit.note) ? String(q.slots.vehicleHit.note) : '';
     if (km > 0) {
@@ -24045,8 +24057,14 @@
       out.lines = ls;
       if (!out.lines.length) out.lines.push('요약 정보가 없어요');
       out.followups = ['고장진단만', '견적산출', '원본 사진'];
+    } else if (mode === 'ana') {
+      /* v817b — «분석글 포함 저장»: 분석 탭 전체 글을 사진 자막으로 합성 */
+      out.title = '📋 분석';
+      try { out.lines = paAnalysisLines(res).filter(function (x) { return x && x !== badge; }); } catch (eAna0) { out.lines = []; }
+      if (!out.lines.length) out.lines.push('분석 정보가 없어요');
+      out.followups = [];
     }
-    out.lines = out.lines.map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean).slice(0, 10);
+    out.lines = out.lines.map(function (x) { return String(x).replace(/\s+/g, ' ').trim(); }).filter(Boolean).slice(0, mode === 'ana' ? 24 : 10);
     return out;
   }
   function paFollowKey(label) {
@@ -24060,7 +24078,7 @@
     return 'other';
   }
   function paSetMode(mode, byUser) {
-    mode = (mode === 'part' || mode === 'diag' || mode === 'estimate' || mode === 'summary') ? mode : 'orig';
+    mode = (mode === 'part' || mode === 'diag' || mode === 'estimate' || mode === 'summary' || mode === 'ana') ? mode : 'orig';
     photoAr.mode = mode;
     photoAr.anaOpen = false;
     try { rkStackRemove('pana'); } catch (eS0) {}
@@ -24497,6 +24515,16 @@
   function paSave() {
     paCanvasCompose(function (out) { if (out) paDownload(out, 'save'); });
     return true;
+  }
+  /* v817b — 저장 프리셋(원본만·분석글 포함·전체 요약): 화면 모드를 잠시 바꿔 합성·저장한 뒤 원본 보기로 복귀 */
+  function paSaveAs(mode, kind) {
+    if (photoAr.status !== 'done') return false;
+    var m = (mode === 'part' || mode === 'diag' || mode === 'estimate' || mode === 'summary' || mode === 'ana') ? mode : 'orig';
+    paSetMode(m, true);
+    try { if (kind === 'share') paShare(); else paSave(); } catch (e0) {}
+    try { window.__photoArSaveAs = { mode: m, kind: kind || 'save', at: Date.now() }; } catch (e1) {}
+    setTimeout(function () { try { if (photoAr.open && photoAr.mode === m) paSetMode('orig', false); } catch (e2) {} }, 1100);
+    return m;
   }
   function paShare() {
     paCanvasCompose(function (out) {
@@ -25662,6 +25690,7 @@
     rk815nCleanAddrReply: rk815nCleanAddrReply,
     /* v815m ① — 사진 분석 선택 오버레이(원본만·부품만·고장진단만·견적산출만·전체 요약) */
     setPhotoArMode: paSetMode, photoArToggleAna: paToggleAna, photoArFollow: paFollowAct, matchPhotoOverlayCmd: matchPhotoOverlayCmd,
+    photoArSaveAs: paSaveAs, photoArShareAs: function (m) { return paSaveAs(m, 'share'); },
     matchExpandViewCmd: matchExpandViewCmd, applyExpandViewCmd: applyExpandViewCmd,
     rkTabMuteKind: rkTabMuteKind, rkTabRender: rkTabRender,
     lastQuoteCtx: function () { return state.lastQuoteCtx || null; },
