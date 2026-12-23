@@ -357,9 +357,25 @@ function rkCctvState(txt) {
   if (t) t.textContent = txt;
   b.hidden = false;
 }
+function rkCctvDistTxt(km) {
+  /* v818-fix ② — 거리 표시는 유효한 숫자일 때만. undefined/null/NaN/빈값이면 조각 자체를 숨긴다 */
+  if (km === null || km === undefined || km === '') return '';
+  var v = Number(km);
+  if (!isFinite(v) || v <= 0) return '';
+  return (v < 1 ? Math.round(v * 1000) + 'm' : v.toFixed(1) + 'km');
+}
+function rkCctvLabel(name, km) {
+  var d = rkCctvDistTxt(km);
+  return String(name || 'CCTV') + (d ? ' · ' + d : '');
+}
 function rkCctvName(txt) {
   var n = document.getElementById('cctv-now-name');
-  if (n) n.textContent = txt || '—';
+  /* 최후 방어 — 어떤 경로로 들어와도 «· undefinedkm»·«· nullkm»·«· NaNkm»·«· ?km» 는 찍지 않는다 */
+  var t = String(txt == null ? '' : txt)
+    .replace(/\s*·\s*(?:undefined|null|NaN|\?)\s*(?:km)?/gi, '')
+    .replace(/(?:undefined|null|NaN)\s*km/gi, '')
+    .trim();
+  if (n) n.textContent = t || '—';
 }
 function rkCctvListNote(txt) {
   var n = document.getElementById('cctv-listnote');
@@ -1269,7 +1285,7 @@ function rkCctvRender() {
       var nm812 = document.getElementById('cctv-now-name');
       if (nm812 && /받지 못했|응답하지 않|한도|지연|고르는 중/.test(nm812.textContent || '')) {
         var it812 = rkCctv.sel || rkCctv.items[0];
-        if (it812) rkCctvName(it812.name + (it812.distKm != null ? ' · ' + it812.distKm + 'km' : ''));
+        if (it812) rkCctvName(rkCctvLabel(it812.name, it812.distKm));
       }
     } catch (eC812c) {}
     if (!rkCctv.sel) { try { rkCctvPlay(0); } catch (eC812d) {} }   /* 살아 있는 1번 카메라 자동 연결 */
@@ -1328,7 +1344,7 @@ function rkCctvStartSource(item, seamless) {
   rkCctv.sel = item;
   rkCctv.lastT = 0;
   rkCctv.lastMove = Date.now();
-  rkCctvName(item.name + ' · ' + item.distKm + 'km');
+  rkCctvName(rkCctvLabel(item.name, item.distKm));
   try { rkCmapSel(item); } catch (eMap1) {}   /* v577 — 지도 강조 핀 따라 이동 */
   if (!seamless) rkCctvState('');
   rkCctvWatchOn();

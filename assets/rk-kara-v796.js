@@ -36,7 +36,7 @@
   var FAM_NM = { dad: '아빠 레키', mom: '엄마 레키', son: '아들 레키', daughter: '막내 딸 레키' };
 
   var S = {
-    on: true, built: 0, timer: 0, key: '', lines: [], idx: -1, t0: 0, ct: -1,
+    on: true, prefOn: true, autoVidKey: '', built: 0, timer: 0, key: '', lines: [], idx: -1, t0: 0, ct: -1,
     playing: false, singer: -1, shake: 0, lastPaint: 0, editing: 0, autoVid: 0,
     times: [], dur: 0, anchor: 0, anchorAt: 0, raf: 0, offset: 0, prog: 0, famOn: true
   };
@@ -247,8 +247,8 @@
     box.innerHTML = '<div class="rkl796-bar">'
       + '<span class="rkl796-badge"><i aria-hidden="true"></i>가사 무대</span>'
       + '<b class="rkl796-song" id="rkl796-song"></b>'
-      + '<button type="button" class="rkl796-sync" id="rkl796-m05" aria-label="가사를 0.5초 앞당기기">−0.5</button>'
-      + '<button type="button" class="rkl796-sync" id="rkl796-p05" aria-label="가사를 0.5초 늦추기">+0.5</button>'
+      + '<button type="button" class="rkl796-sync" id="rkl796-m05" data-dir="-1" aria-label="가사를 0.5초 앞당기기">-0.5</button>'
+      + '<button type="button" class="rkl796-sync" id="rkl796-p05" data-dir="1" aria-label="가사를 0.5초 늦추기">+0.5</button>'
       + '<button type="button" class="rkl796-vid" id="rkl796-vid" aria-label="반주 영상 보기 — 유튜브 반주 영상 화면으로 돌아갑니다">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.6" y="4.4" width="18.8" height="15.2" rx="3"/><path d="M10 9.2l5.2 2.8L10 14.8z" fill="currentColor" stroke="none"/></svg><span>반주 영상 보기</span></button>'
       + '<button type="button" class="rkl796-add" id="rkl796-add" aria-label="가사 넣기 — 이 곡의 가사를 붙여 넣으면 다음부터 크게 보여 드립니다">가사 넣기</button>'
@@ -345,12 +345,17 @@
   }
 
   /* ── 켜고/끄기 ────────────────────────────────────────────────────────── */
+  function applyOnClass() {
+    try { document.body.classList.toggle('rk-lyr796', !!S.on); } catch (e0) {}
+    var rk = $('rkyo');
+    if (rk) { try { rk.classList.toggle('rkl796-on', !!S.on); } catch (e1) {} }
+  }
   function setOn(on, tell) {
     S.on = !!on;
+    S.prefOn = S.on;          /* 사장님이 직접 고른 값(저장) — 자동 전환은 prefOn 을 건드리지 않는다 */
     saveOn(S.on);
-    try { document.body.classList.toggle('rk-lyr796', S.on); } catch (e0) {}
-    var rk = $('rkyo');
-    if (rk) { try { rk.classList.toggle('rkl796-on', S.on); } catch (e1) {} }
+    if (!S.on) S.autoVidHandled = '';
+    applyOnClass();
     paint(true);
     if (tell) {
       toast(S.on
@@ -418,6 +423,27 @@
       S.dur = 0;
       S.offset = syncGet(key);
       renderLines(song);
+      /* v818-fix ④ — 가사가 없는 곡이면 «반주 영상» 탭으로 자동 전환해 반주 영상이 바로 보이게.
+         (가사가 있는 곡은 사장님 설정대로 가사무대 유지 · 자동 전환은 저장값 prefOn 을 바꾸지 않는다) */
+      if (key && !S.lines.length && S.on && S.autoVidHandled !== key) {
+        S.autoVidHandled = key;
+        S.autoVidKey = key;
+        S.on = false;
+        applyOnClass();
+        if (box) box.hidden = true;
+        frameOff(false);
+        famCheerStop();
+        stopAnim();
+        paintChips();
+        try { window.__rkKaraAutoVid = { key: key, at: Date.now(), to: 'video', prefOn: !!S.prefOn }; } catch (eAV) {}
+        toast('이 곡은 가사가 없어 반주 영상으로 바로 보여 드려요.');
+        return;
+      }
+      if (key && S.lines.length && S.prefOn && !S.on) {
+        S.on = true;
+        S.autoVidKey = '';
+        applyOnClass();
+      }
     }
     var nm = $('rkl796-song');
     if (nm) nm.textContent = song.title || '노래방 가사';
@@ -551,7 +577,12 @@
       if (tx) tx.textContent = S.on ? '가사 무대·켜짐' : '가사 무대';
     }
     var v = $('rkk-vid-btn');
-    if (v) v.hidden = !S.on;
+    if (v) {
+      v.hidden = false;
+      v.classList.toggle('on', !S.on);
+      v.setAttribute('aria-pressed', S.on ? 'false' : 'true');
+      v.setAttribute('aria-label', S.on ? '반주 영상으로 보기 — 가사 무대를 내리고 유튜브 반주 영상을 봅니다' : '반주 영상 보는 중 — 누르면 그대로 유지');
+    }
     var v2 = $('rkl796-vid');
     if (v2) {
       v2.classList.toggle('glow', !S.on || !S.lines.length);
@@ -659,6 +690,8 @@
 
   try {
     S.on = readOn();
+    S.prefOn = S.on;
+    try { var _av = window.__rkKaraAutoVid; if (_av && _av.key && _av.key === S.key) S.autoVidHandled = _av.key; } catch (ePX) {}
     S.famOn = readFamOn();
     if (document.body) document.body.classList.toggle('rk-lyr796', S.on);
   } catch (e0) {}
@@ -716,7 +749,7 @@
         prog: Math.round((S.prog || 0) * 100) / 100, dur: Math.round((S.dur || 0) * 10) / 10,
         offset: S.offset || 0, timed: !!(S.times && S.times.length && S.lines.length && S.lines[0].t != null),
         playing: S.playing, singer: S.singer, singerName: FAM[S.singer] ? FAM_NM[FAM[S.singer]] : '',
-        hasLyrics: !!S.lines.length, editing: !!S.editing,
+        hasLyrics: !!S.lines.length, editing: !!S.editing, prefOn: !!S.prefOn, autoVidKey: S.autoVidKey || '',
         overlay: !!($('rkk-lyr796') && !$('rkk-lyr796').hidden),
         frameOff: !!($('rkyo-frame') && $('rkyo-frame').classList.contains('rkl796-off')),
         chip: !!$('rkk-lyr-btn')

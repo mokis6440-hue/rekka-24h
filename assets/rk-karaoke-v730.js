@@ -33,15 +33,16 @@
   window.__rkKaraoke730 = 1;
 
   var ECHO_NAMES = ['끄기', '약', '중', '강'];
+  var ECHO_PCT = [0, 2, 5, 8];   /* v818-fix(steering) — 에코 퍼센트: 끄기 0% · 약 2% · 중 5% · 강 8% (최대 8%로 낮춤) */
   /* 에코 세기: delay(초) · feedback(0~1) · wet(에코 양) · rev(리버브) · dry(원음 양) · mix(화면 표시)
-     v816d (사장님 지시) — 기본(약) = 원음 8 : 에코 2 (약 20%) · 강/중/약 슬라이더는 그대로 유지 */
+     v818-fix (사장님 2026-12-23 22:16) — «에코 버튼이 너무 세다» → 기본 5%→2% · 한 칸 오르는 폭 5%→3% · 최대 15%→8% */
   var ECHO_CFG = [
-    { d: 0.12, fb: 0.00, wet: 0.00, rev: 0.00, dry: 1.00, mix: '원음 10 : 에코 0 (0%)' },
-    { d: 0.13, fb: 0.02, wet: 0.05, rev: 0.00, dry: 0.95, mix: '원음 9.5 : 에코 0.5 (5%)' },
-    { d: 0.17, fb: 0.04, wet: 0.10, rev: 0.01, dry: 0.90, mix: '원음 9 : 에코 1 (10%)' },
-    { d: 0.22, fb: 0.06, wet: 0.15, rev: 0.02, dry: 0.85, mix: '원음 8.5 : 에코 1.5 (15%)' }
+    { d: 0.12, fb: 0.00, wet: 0.00, rev: 0.000, dry: 1.00, pct: 0, mix: '원음 10 : 에코 0 (0%)' },
+    { d: 0.13, fb: 0.01, wet: 0.02, rev: 0.000, dry: 0.98, pct: 2, mix: '원음 9.8 : 에코 0.2 (2%)' },
+    { d: 0.16, fb: 0.02, wet: 0.05, rev: 0.005, dry: 0.95, pct: 5, mix: '원음 9.5 : 에코 0.5 (5%)' },
+    { d: 0.20, fb: 0.03, wet: 0.08, rev: 0.010, dry: 0.92, pct: 8, mix: '원음 9.2 : 에코 0.8 (8%)' }
   ];
-  var ECHO_DEFAULT = 1;   /* v816o — 기본 = 약 = 원음 9.5 : 에코 0.5 (5%) · 중 10% · 강 15% 순하게 */
+  var ECHO_DEFAULT = 1;   /* v818-fix — 기본 = 약 = 2% (원음 9.8 : 에코 0.2) */
   var ECHO_KEY = 'rk_karaoke_echo_v1';
   var MR_VOL_KEY = 'rk_karaoke_mrvol_v1';   /* v757 — 노래방 반주(MR) 볼륨 (기본 35%) */
   var MR_VOL_DEFAULT = 35;
@@ -216,7 +217,7 @@
       +   '<button type="button" id="rkk-mic" aria-pressed="false">' + SVG_MIC + '<span id="rkk-mic-tx">마이크 켜기</span></button>'
       +   '<div class="rkk-echo">'
       +     '<div class="rkk-echo-top"><span>에코</span><b id="rkk-echo-lv">' + ECHO_NAMES[K.echo] + ' · ' + (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix + '</b></div>'
-      +     '<input type="range" id="rkk-echo-range" min="0" max="3" step="1" value="' + K.echo + '" aria-label="에코 세기 — 끄기, 약, 중, 강">'
+      +     '<input type="range" id="rkk-echo-range" min="0" max="3" step="1" value="' + K.echo + '" aria-label="에코 세기 — 끄기(0%), 약(2%), 중(5%), 강(8%)">'
       +     '<div class="rkk-echo-ticks" aria-hidden="true"><span>끄기</span><span>약</span><span>중</span><span>강</span></div>'
       +   '</div>'
       +   '<button type="button" id="rkk-score-btn">' + SVG_STAR + '<span>노래 끝 · 점수</span></button>'
@@ -966,6 +967,15 @@
     }
     return buf;
   }
+  function echoPctOf(lv) { var c = ECHO_CFG[Math.max(0, Math.min(3, (lv | 0)))] || ECHO_CFG[0]; return c.pct; }
+  function nearestEchoLevel(pct) {
+    var p = Number(pct); if (!isFinite(p)) p = 0;
+    if (p <= 0) return 0;
+    var best = 1, bd = 1e9;
+    for (var i = 0; i < ECHO_PCT.length; i++) { var d = Math.abs(ECHO_PCT[i] - p); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  function setEchoPct(pct) { return setEcho(nearestEchoLevel(pct)); }
   function applyEcho() {
     var lv = Math.max(0, Math.min(3, K.echo | 0));
     var c = ECHO_CFG[lv] || ECHO_CFG[0];
@@ -989,7 +999,7 @@
     try {
       var cm = ECHO_CFG[K.echo] || ECHO_CFG[0];
       if (cm) { cm = { d: cm.d, fb: cm.fb, wet: cm.wet, rev: cm.rev, dry: cm.dry, mix: cm.mix }; }
-      window.__rkKaraEchoMix = { level: K.echo, name: ECHO_NAMES[K.echo], wet: (ECHO_CFG[K.echo] || ECHO_CFG[0]).wet, dry: (ECHO_CFG[K.echo] || ECHO_CFG[0]).dry, mix: (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix, at: Date.now() };
+      window.__rkKaraEchoMix = { level: K.echo, pct: echoPctOf(K.echo), name: ECHO_NAMES[K.echo], wet: (ECHO_CFG[K.echo] || ECHO_CFG[0]).wet, dry: (ECHO_CFG[K.echo] || ECHO_CFG[0]).dry, mix: (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix, at: Date.now() };
     } catch (eMix0) {}
     if (K.mic) setBubble('에코 ' + ECHO_NAMES[K.echo] + ' — ' + (ECHO_CFG[K.echo] || ECHO_CFG[0]).mix + (K.echo === 0 ? ' — 마이크 목소리만 나와요.' : ' 로 맞췄어요.'));
   }
@@ -1964,7 +1974,7 @@
   window.rkKaraokeState = function () {
     return {
       on: !!K.on, mic: !!K.mic, micBusy: !!K.micBusy, micErr: K.micErr || '',
-      echo: K.echo, echoName: ECHO_NAMES[K.echo] || '',
+      echo: K.echo, echoPct: echoPctOf(K.echo), echoName: ECHO_NAMES[K.echo] || '',
       song: K.song, now: K.nowSeen, scored: !!K.scored, score: K.lastScore, scoreShown: !!K.scoreShown,
       own: K.own.length, ownIx: K.ownIx, micFrames: K.micFrames, singFrames: K.singFrames, energy: Math.round(K.energy * 1000) / 1000,
       recOn: !!K.rec.on, recSecs: K.rec.secs || 0, recSize: K.rec.size || 0, recUrl: K.rec.url || '', recMime: K.rec.mime || '',
@@ -1998,6 +2008,9 @@
     ownSongs: K.own,
     searchSong: function (title) { return openKaraoke({ q: title }); },
     setEcho: setEcho,
+    setEchoPct: setEchoPct,
+    echoPcts: ECHO_PCT.slice(),
+    echoDefault: ECHO_DEFAULT,
     setMicVol: setMicVol,
     toggleMon: toggleMon,
     micOn: micStart,

@@ -2081,7 +2081,7 @@
     media.appendChild(makeVideo()); media.appendChild(load);
     var cap = document.createElement('span'); cap.className = 'tr-cctv-cap';
     var nm = document.createElement('span'); nm.className = 'tr-cctv-name'; nm.textContent = it.name || '도로 CCTV';
-    var d = document.createElement('span'); d.className = 'tr-cctv-d'; d.textContent = (it.distKm != null ? it.distKm : '') + 'km';
+    var d = document.createElement('span'); d.className = 'tr-cctv-d'; d.textContent = (it.distKm != null && isFinite(Number(it.distKm)) && it.distKm !== '' ? it.distKm + 'km' : '');
     cap.appendChild(nm); cap.appendChild(d);
     card.appendChild(media); card.appendChild(cap);
     card.addEventListener('click', function () { toggleCctvFocus(Number(card.getAttribute('data-idx'))); });
@@ -2095,7 +2095,7 @@
     if (cctvState.nextIdx < cctvState.all.length) {
       var it = cctvState.all[cctvState.nextIdx++];
       var nm = card.querySelector('.tr-cctv-name'); if (nm) nm.textContent = it.name || '도로 CCTV';
-      var d = card.querySelector('.tr-cctv-d'); if (d) d.textContent = (it.distKm != null ? it.distKm : '') + 'km';
+      var d = card.querySelector('.tr-cctv-d'); if (d) d.textContent = (it.distKm != null && isFinite(Number(it.distKm)) && it.distKm !== '' ? it.distKm + 'km' : '');
       card.classList.remove('is-dead');
       card._cctvTry = 0;
       startCctvStream(card, it);
@@ -4897,8 +4897,35 @@
       }
     });
   } catch (eScB0) {}
+  /* v818 (22:59) — 감정 공명: 슬픔·지침·화·기쁨·아픔을 먼저 읽어 준다(가벼운 농담·해결책보다 공감이 먼저) */
+  function rk818EmoOf(t) {
+    var s = String(t || '');
+    if (/(죽고\s*싶|자살|극단적|해치고\s*싶|살기\s*싫|사라지고\s*싶)/.test(s)) return 'crisis';
+    if (/(슬퍼|슬프|우울|눈물|속상|서럽|외로|힘들|지쳤|지쳐|지친|피곤|번아웃|포기하고\s*싶|위로)/.test(s)) return 'sad';
+    if (/(화나|화가\s*나|짜증|빡치|열받|분하|억울)/.test(s)) return 'angry';
+    if (/(아파|아프|병원|몸이\s*안|두통|머리\s*아프|감기|기침)/.test(s)) return 'sick';
+    if (/(기뻐|기쁘|행복|신나|좋아서|축하|성공했|됐다|잘\s*됐)/.test(s)) return 'happy';
+    return '';
+  }
+  function rk818EmoGuard(reply, userText) {
+    var emo = rk818EmoOf(userText);
+    if (!emo) { try { window.__rkEmoRead = null; if (typeof window.__rkEmoFx === 'function' && (document.body.classList.contains('rk818-emo-rain') || document.body.classList.contains('rk818-emo-bright'))) window.__rkEmoFx('clear'); } catch (eCl) {} return reply; }
+    try { window.__rkEmoRead = { emo: emo, at: Date.now(), text: String(userText || '').slice(0, 100) }; } catch (e0) {}
+    try { if (typeof window.__rkEmoFx === 'function') window.__rkEmoFx(emo); } catch (eFx) {}
+    var r = String(reply || '');
+    if (emo === 'crisis') {
+      if (r.indexOf('109') < 0 && r.indexOf('112') < 0) return '지금 마음이 많이 힘드신 것 같아요. 혼자 견디지 마시고 자살예방상담 109 또는 112에 바로 연락해 주세요. ' + r;
+      return r;
+    }
+    if (emo === 'sad' && !/(힘드셨|힘드시|위로|곁에|마음|천천히|괜찮|토닥|안아|애써|많이)/.test(r)) return '많이 힘드셨겠어요. ' + r;
+    if (emo === 'angry' && !/(화가\s*나시|화나시|속상|이해|그럴\s*만|화를|분하)/.test(r)) return '그거 정말 화나실 만했어요. ' + r;
+    if (emo === 'sick' && !/(아프|걱정|병원|쉬어|조심|괜찮)/.test(r)) return '많이 아프셨겠어요. ' + r;
+    if (emo === 'happy' && !/(축하|기쁘|잘\s*됐|좋았|다행|기뻐)/.test(r)) return '와, 정말 기쁘시겠어요! ' + r;
+    return r;
+  }
   function finishWithReply(reply, intent, ai, extra) {
     try { reply = rk815yToneFix(reply); } catch (eTf2) {}
+    try { reply = rk818EmoGuard(reply, state.lastUserText || ''); } catch (eEg) {}
     hideTyping();
     state.thinking = false; state.busy = false;
     var rowFin = addBubble('ai', reply, (extra && extra.dom) ? { dom: extra.dom } : undefined);
@@ -4913,6 +4940,21 @@
     saveMem(state.history[state.history.length - 2] ? state.history[state.history.length - 2].content : '', reply,
       logActText((intent && intent.intent) || (ai && ai.intent) || ''), logActText((intent && intent.command) || (ai && ai.command) || ''));
     try { if (!ai) talkLogTurn(state.lastUserText || '', reply, intent, state.lastVia || 'text'); } catch (eLog0) {}
+    /* v818 (steering 22:27) — 견인 요금 안내 시 요금표 100% 화면 동시 오픈(노선도 병렬 오픈이면 양보) */
+    try {
+      if (/견인[·\s]*구난 비용|견인 비용|견인운임/.test(reply) && !window.__rk818NoAutoFee) {
+        setTimeout(function () {
+          try {
+            if (!window.__talk || !window.__talk.state || window.__talk.state.view === 'route') return;
+            if (window.__talk.openDocSet) {
+              window.__talk.openDocSet('fee');
+              try { if (window.__talk.dsMaxLock) window.__talk.dsMaxLock('open'); } catch (eDm) {}
+              try { window.__rk818FeeAutoOpened = { at: Date.now(), view: window.__talk.state.view }; } catch (eFa) {}
+            }
+          } catch (e1) {}
+        }, 420);
+      }
+    } catch (eQ) {}
     speak(reply, { onDone: finishTurn });
   }
 
@@ -4946,6 +4988,30 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* v818 — 🎙 레키 음성 도구 전수 레지스트리(단일 관리 · assets/rk-voice-tools-v818.js)
+       · 말 한마디에 확인 버튼 없이 바로 실행하고 화면을 실제로 연다.
+       · 상황실 50칸 · 노래방 곡 찾기 · 유튜브 두 번째 칸 · 노선도 · 요금 계산기 등. */
+    try {
+      if (window.RkVoiceTools && typeof window.RkVoiceTools.tryHandle === 'function') {
+        var vtr818 = window.RkVoiceTools.tryHandle(text);
+        if (vtr818) {
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          try { state.lastUserText = text; } catch (eLut) {}
+          (function (vr) {
+            function vtDone(r) { finishWithReply((r && r.reply) || vr.reply || '네!', { intent: 'voicetool', command: vr.id }, null); }
+            if (vr.wait && typeof vr.wait.then === 'function') { vr.wait.then(vtDone, function () { vtDone(null); }); }
+            else vtDone(null);
+          })(vtr818);
+          return;
+        }
+      }
+    } catch (eVtr818) {}
     try { scPending = null; } catch (eScC) {}   /* v814f ② — 이번 턴에서 연 화면만 1줄 바로가기 카드로 */
     try { if (state.photoAnswer) setPhotoAnswer(false); } catch (ePaCh) {}   /* v809 — 새 대화가 시작되면 사진 판독 슬림 모드 해제 */
     try { if (typeof photoAr !== 'undefined' && photoAr && photoAr.open && !matchPhotoOverlayCmd(text)) closePhotoAr(false); } catch (ePaCh2) {}   /* v814b — 새 대화 시작 시 AR 사진 판독 집중 뷰 닫기 · v815m 선택 항목 말귀는 AR 유지 */
@@ -5334,7 +5400,9 @@
           state.lastQuoteCtx = { ton: q.ton, load: q.load || 0, specialPct: q.specialPct || 0, from: q.from || '', dest: q.dest || '', via: q.via || '', loaded: !!q.loaded, raw: q.raw || text, slots: q.slots || null, craneEquip: !!q.craneEquip, craneVehicle: !!q.craneVehicle, at: Date.now() };
           state.lastQuoteCtxAt = Date.now();
         } catch (ec) {}
-        if (!q.km && q.dest) {
+        /* v818 — “○○에서 △△까지 견인 비용 알려주고 노선도도 같이 보여줘”: 거리(km)를 말했어도 경로 지도를 함께 연다 */
+        var qWantRoute818 = !!(q.dest && /(노선|노선도|경로|지도|길\s*안내)/.test(text) && /(같이|함께|보여|띄워|열어|도\s*보여|도\s*띄워|도\s*열어|병행)/.test(text));
+        if (q.dest && (!q.km || qWantRoute818)) {
           /* 지도 경로도 함께 표시 — openView('route') 가 곧바로 runRouteFromText 로 state.routePromise 를 만든다 */
           var qFrom = q.from || '현재 위치';
           var qVia = q.via || '';
@@ -6075,6 +6143,7 @@
       }
       var reply = (ai && ai.reply) ? String(ai.reply).trim() : '';
       try { reply = rk815yToneFix(reply); } catch (eTf3) {}   /* v815y ⑤ — 콜센터 멘트 → 레키 톤 */
+      try { reply = rk818EmoGuard(reply, text); } catch (eEg3) {}   /* v818 — 일반 챗 응답에도 감정 공명·감정 연출 */
       /* v803fix(#434) — 빈 JSON «{}»·JSON 조각이 답변 말풍선으로 새어 나오지 않게 */
       if (/^\{\s*\}$/.test(reply) || /^[\[{][\s\S]*[\]}]$/.test(reply)) reply = '';
       if (!reply) reply = '연결이 잠시 흔들렸어요. 다시 한 번 말씀해 주세요.';
@@ -6325,6 +6394,13 @@
       state.continuous = false; state.contSilent = 0; clearContTimer(); syncContUI();
       try { releaseKeptMic('voice-fallback'); } catch (eAc0) {}
     }
+    /* v818 (steering 22:36) — 음성 실패 후 마이크·음성 버튼이 잠기지 않게: 남은 상태를 풀고 버튼을 바로 다시 누를 수 있게 */
+    try {
+      state.rec = false; state.thinking = false; state.busy = false; recState.stopping = false;
+      if (micBtn) { micBtn.disabled = false; micBtn.removeAttribute('disabled'); micBtn.setAttribute('aria-disabled', 'false'); }
+      if (typeof syncMicBtn === 'function') syncMicBtn();
+      window.__talkVoiceRetryReady = { at: Date.now(), reason: reason, cause: String(errName || ''), count: (vfbState.count || 0) + 1 };
+    } catch (eRe0) {}
     vfbState.count++;
     var first = !vfbState.shown;
     vfbState.shown = true; vfbState.reason = reason;
@@ -7594,6 +7670,14 @@
     e.preventDefault();
     /* v802 — [톡으로 말하기]는 말하기 전용(이미 적은 글은 자동으로 먼저 보낸 뒤 말한다) */
     if (state.rec) { stopRec('tap'); return; }
+    /* v818 — 직전 실패로 남은 «생각 중·바쁨·종료 중» 표시가 버튼을 막지 않게 즉시 풀고 다시 듣는다 */
+    try {
+      if (state.thinking || state.busy || recState.stopping) {
+        state.thinking = false; state.busy = false; recState.stopping = false;
+        try { hideUserTyping(); } catch (eHt) {}
+        try { if (typeof hideTyping === 'function') hideTyping(); } catch (eHt2) {}
+      }
+    } catch (eRe1) {}
     if (textInput.value.trim()) submitInput();
     else startRec();
   });
@@ -8416,12 +8500,40 @@
   var ADMIN_CAT = 4;
   function allMenuTotal() { var n = 0; ALL_MENU.forEach(function (c) { n += c.items.length; }); return n; }
   function adminTotal() { var n = 0; ADMIN_MENU.forEach(function (g) { n += g.items.length; }); return n; }
+  /* v818 (steering 22:44) — 관리자 기기 자동 인식: 이 폰에서 4984 인증을 한 번 하면 기기 토큰(rk_admin_device_v1)을
+     이 기기에만 저장하고, 다음부터 앱을 열면 관리자 모드가 자동으로 켜진다. 토큰 없는 다른 폰은 4984 없이 절대 관리자 못 됨 */
+  function rkAdminDeviceToken() {
+    try { var t = localStorage.getItem('rk_admin_device_v1'); if (t && String(t).length >= 8) return String(t); } catch (e0) {}
+    return '';
+  }
+  function rkAdminAutoRestore() {
+    try {
+      if (localStorage.getItem('rk_admin_key_v1') === ADMIN_PASS || rkAdminDeviceToken()) {
+        state.adminUnlocked = true;
+        try { window.__rkAdminDevice = { admin: true, token: rkAdminDeviceToken() ? 'device-token' : 'pin-saved', at: Date.now() }; } catch (e1) {}
+        return true;
+      }
+    } catch (e2) {}
+    return false;
+  }
   function unlockAdmin() {
     state.adminUnlocked = true;
     try { localStorage.setItem('rk_admin_key_v1', ADMIN_PASS); } catch (eAu) {}
+    try {
+      if (!rkAdminDeviceToken()) {
+        var tok = 'rkdev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('rk_admin_device_v1', tok);
+      }
+      window.__rkAdminDevice = { admin: true, token: 'device-token', registered: true, at: Date.now() };
+    } catch (eAuD) {}
     try { console.log('[talk] admin unlocked'); } catch (eAu2) {}
   }
-  function lockAdmin() { state.adminUnlocked = false; try { console.log('[talk] admin locked'); } catch (eAl) {} }
+  function lockAdmin() {
+    state.adminUnlocked = false;
+    try { localStorage.removeItem('rk_admin_key_v1'); localStorage.removeItem('rk_admin_device_v1'); } catch (eAl0) {}
+    try { console.log('[talk] admin locked'); } catch (eAl) {}
+  }
+  try { rkAdminAutoRestore(); } catch (eAd0) {}
   /* 말로: “관리자 열어줘” · “관리자” · “4984”(사천구백팔십사 포함) */
   function matchAdminCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
@@ -17011,24 +17123,27 @@
       x.strokeStyle = '#d7e6fb'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(P + labW, y + 8); x.lineTo(P + labW, y + tblH - 8); x.stroke();
     }
     y += tblH + gy;
-    /* 업체 정보 — 예시 문구·주소 줄바꿈 모두 그려 잘림 0% (v807g: 둘째 줄 «010-0000-0000» 잘림 수정) */
-    var bizLineH = Math.round(f * 0.78);
-    x.font = '700 ' + Math.round(f * 0.8) + 'px ' + FT;
+    /* 업체 정보 — v818(22:47 실폰 제보): 제목 «구난 업체 정보»와 예시 문구가 겹치지 않게 제목 줄 아래에 충분한 여백을 둔다 */
+    var bizTitleBase = Math.round(f * 0.95);
+    var bizEgFs = Math.round(f * 0.8), bizAdFs = Math.round(f * 0.72);
+    var bizLineH = Math.round(f * 0.8 * 1.42);
+    x.font = '700 ' + bizEgFs + 'px ' + FT;
     var egLs = cvWrap(x, DS_BIZ_EG_LINE, W - P * 2 - 28);
-    x.font = '700 ' + Math.round(f * 0.72) + 'px ' + FT;
+    x.font = '700 ' + bizAdFs + 'px ' + FT;
     var adLs = cvWrap(x, DS_BIZ_EG_ADDR, W - P * 2 - 28);
-    var bizTop = Math.round(f * 1.55 * vk);           /* 제목 줄 높이 */
-    var bizHs = bizTop + bizLineH * (egLs.length + adLs.length) + 14;
+    /* 첫 예시 줄 기준선: 제목 기준선 + (제목 아래 여유 f*0.45) + (예시 글자 높이 bizEgFs) */
+    var egY0 = bizTitleBase + Math.round(f * 0.45) + bizEgFs;
+    var bizHs = egY0 + bizLineH * Math.max(0, egLs.length + adLs.length - 1) + Math.round(bizAdFs * 0.6) + 16;
     if (!dry) {
       cvRR(x, P, y, W - P * 2, bizHs, 12); x.fillStyle = '#fffdfe'; x.fill(); x.strokeStyle = '#f2d3e0'; x.lineWidth = 1.4; x.stroke();
-      x.fillStyle = '#9d174d'; x.font = '900 ' + Math.round(f * 0.7) + 'px ' + FT; x.fillText('구난 업체 정보', P + 14, y + Math.round(f * 0.95));
+      x.fillStyle = '#9d174d'; x.font = '900 ' + Math.round(f * 0.7) + 'px ' + FT; x.fillText('구난 업체 정보', P + 14, y + bizTitleBase);
       /* v807c — 실정보 대신 가상 예시(옅은 회색) */
-      x.fillStyle = '#94a3b8'; x.font = '700 ' + Math.round(f * 0.8) + 'px ' + FT;
-      var egY0 = y + bizTop + Math.round(f * 0.3);
-      egLs.forEach(function (ln, i) { x.fillText(ln, P + 14, egY0 + i * bizLineH); });
-      x.fillStyle = '#94a3b8'; x.font = '700 ' + Math.round(f * 0.72) + 'px ' + FT;
-      adLs.forEach(function (ln, i) { x.fillText(ln, P + 14, egY0 + (egLs.length + i) * bizLineH); });
+      x.fillStyle = '#94a3b8'; x.font = '700 ' + bizEgFs + 'px ' + FT;
+      egLs.forEach(function (ln, i) { x.fillText(ln, P + 14, y + egY0 + i * bizLineH); });
+      x.fillStyle = '#94a3b8'; x.font = '700 ' + bizAdFs + 'px ' + FT;
+      adLs.forEach(function (ln, i) { x.fillText(ln, P + 14, y + egY0 + (egLs.length + i) * bizLineH); });
     }
+    try { window.__rk818ConsentGeom = { f: f, bizTitleBase: bizTitleBase, bizTitleFs: Math.round(f * 0.7), egFirstBase: egY0, egFs: bizEgFs }; } catch (eG0) {}
     y += bizHs + gy;
     /* 요금 및 세부 내역 */
     var sumLines = opt.summary || [];
@@ -17068,10 +17183,13 @@
     if (!dry) {
       cvRR(x, P, y, W - P * 2, signH, 12); x.fillStyle = '#ffffff'; x.fill(); x.strokeStyle = '#cbd5e1'; x.lineWidth = 1.4; x.stroke();
       x.strokeStyle = '#94a3b8'; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(P + 14, y + 14); x.lineTo(W - P - 14, y + 14); x.lineTo(W - P - 14, y + signH - 14); x.lineTo(P + 14, y + signH - 14); x.closePath(); x.stroke(); x.setLineDash([]);
-      x.fillStyle = '#54688a'; x.font = '900 ' + Math.round(f * 0.7) + 'px ' + FT; x.fillText('차주(운전자) 서명', P + 16, y + f * 1.3);
+      /* v818(22:47 실폰 제보) — 점선 박스 위 테두리와 «차주(운전자) 서명» 제목이 붙지 않게 안쪽 여백 확보 */
+      var signTitleBase = 14 + Math.round(f * 1.05);
+      x.fillStyle = '#54688a'; x.font = '900 ' + Math.round(f * 0.7) + 'px ' + FT; x.fillText('차주(운전자) 서명', P + 18, y + signTitleBase);
+      try { window.__rk818ConsentGeom = Object.assign(window.__rk818ConsentGeom || {}, { signDashTop: 14, signTitleBase: signTitleBase, signTitleFs: Math.round(f * 0.7), signH: signH }); } catch (eG1) {}
       var scv = document.getElementById('cnSign');
-      if (qdState.sigInk && scv) { try { x.drawImage(scv, P + 250, y + 22, W - P * 2 - 290, signH - 40); } catch (e2) {} }
-      else { x.fillStyle = '#94a3b8'; x.font = '800 ' + Math.round(f * 0.76) + 'px ' + FT; x.textAlign = 'center'; x.fillText('서명 미완료 — 서명판에서 차주 서명을 받아 주세요', W / 2, y + signH / 2 + f * 0.3); x.textAlign = 'left'; }
+      if (qdState.sigInk && scv) { try { x.drawImage(scv, P + 250, y + 26, W - P * 2 - 290, signH - 44); } catch (e2) {} }
+      else { x.fillStyle = '#94a3b8'; x.font = '800 ' + Math.round(f * 0.76) + 'px ' + FT; x.textAlign = 'center'; x.fillText('서명 미완료 — 서명판에서 차주 서명을 받아 주세요', W / 2, y + signH / 2 + f * 0.52); x.textAlign = 'left'; }
       /* v814 — 현장 동의 녹음 완료 시각 각인(정품 m56854 cnRec.endedAt) */
       if (opt.recAt) {
         x.fillStyle = '#0369a1'; x.font = '800 ' + Math.round(f * 0.66) + 'px ' + FT;
@@ -17257,16 +17375,9 @@
       });
       x.textBaseline = 'alphabetic';
     }
-    /* 공급자 가상 예시 줄 */
-    var exF = Math.round(valF * 0.6);
-    x.font = '700 ' + exF + 'px ' + FT;
-    var exTxt = '예: ○○렉카 · 대표 홍길동 · 사업자등록번호 000-00-00000 · 연락처 010-0000-0000 · 주소: ○○시 ○○구 ○○로 00';
-    var exLs = cvWrap(x, exTxt, rw - 4);
-    if (!dry) {
-      x.fillStyle = '#94a3b8'; x.font = '700 ' + exF + 'px ' + FT;
-      exLs.forEach(function (ln, j) { x.fillText(ln, P + lw + gap, y + bh1 + exF + j * Math.round(exF * 1.25)); });
-    }
-    y += bh1 + exLs.length * Math.round(exF * 1.25) + gy;
+    /* v818 (22:47 실폰 제보) — 저장·인쇄 이미지의 공급자 표 아래 중복 예시 줄 제거(표 안의 칸만 깔끔하게) */
+    y += bh1 + gy;
+    try { window.__rk818InvoiceNoExLine = true; } catch (eIx) {}
 
     /* ── 박스 2: 견인차 ── */
     var tF = Math.round(valF * 0.88);
@@ -22969,7 +23080,7 @@
       + '<span class="gn-cctv-grad"></span>'
       + '<span class="gn-cctv-live"><i></i>LIVE</span>'
       + '<span class="gn-cctv-tap">탭 = 라이브</span>'
-      + '<span class="gn-cctv-cap"><span class="gn-cctv-name">' + esc(it.name || '도로 CCTV') + '</span><span class="gn-cctv-d">' + (it.distKm != null ? esc(it.distKm) + 'km' : '') + '</span></span>'
+      + '<span class="gn-cctv-cap"><span class="gn-cctv-name">' + esc(it.name || '도로 CCTV') + '</span><span class="gn-cctv-d">' + (it.distKm != null && isFinite(Number(it.distKm)) && it.distKm !== '' ? esc(it.distKm) + 'km' : '') + '</span></span>'
       + '</button>';
   }
   function gnRenderCctv() {
@@ -25657,7 +25768,7 @@
     voiceYtResume: voiceYtResume, armListenGuard: armListenGuard, clearListenGuard: clearListenGuard,
     startSrOnlyFallback: startSrOnlyFallback, LISTEN_GUARD_MS: LISTEN_GUARD_MS, CONT_MAX_SILENT: CONT_MAX_SILENT,
     /* v811 — 유튜브 2분할 · 숏폼 직통 말귀 · VAD/0원 무료 음성 모드 · 멀티 썸네일 우선 · 바로출동 */
-    ytSplitSet: ytSplitSet, ytSplitActivate: ytSplitActivate, ytSplitSyncUI: ytSplitSyncUI,
+    ytSplitSet: ytSplitSet, ytSplitActivate: ytSplitActivate, ytSplitSyncUI: ytSplitSyncUI, ytSplitLoadSecond: ytSplitLoadSecond, ytEmbedUrl: ytEmbedUrl, ytEmbedUrlMuted: ytEmbedUrlMuted,
     matchShortsCmd: matchShortsCmd, zeroModeRule: zeroModeRule, finishZeroRule: finishZeroRule,
     enterZeroCost: enterZeroCost, exitZeroCost: exitZeroCost, zeroModeLoad: zeroModeLoad, ZERO_TXT: ZERO_TXT,
     fetchJSONSt: fetchJSONSt, isQuotaFailure: isQuotaFailure,

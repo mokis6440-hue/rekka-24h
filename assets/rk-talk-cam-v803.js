@@ -820,6 +820,27 @@
     analyzeBundle(shots);
     return true;
   }
+  /* v818 (steering 22:32) — 촬영 원본은 기기 보관, 업로드·AI 판독 전엔 긴 변 1024px·JPEG 0.8 경량본으로 */
+  function compressForSend(dataUrl, maxDim, quality) {
+    return new Promise(function (resolve) {
+      try {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || img.width || 1024, h = img.naturalHeight || img.height || 768;
+            var sc = Math.min(1, (maxDim || 1024) / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+            var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+            cv.getContext('2d').drawImage(img, 0, 0, cw, ch);
+            var out = cv.toDataURL('image/jpeg', quality || 0.8);
+            resolve({ dataUrl: out, w: cw, h: ch, origLen: dataUrl.length, sendLen: out.length });
+          } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0, origLen: dataUrl.length, sendLen: dataUrl.length }); }
+        };
+        img.onerror = function () { resolve({ dataUrl: dataUrl, w: 0, h: 0, origLen: dataUrl.length, sendLen: dataUrl.length }); };
+        img.src = dataUrl;
+      } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0, origLen: dataUrl.length, sendLen: dataUrl.length }); }
+    });
+  }
   function compressForApi(dataUrl, maxDim) {
     return new Promise(function (resolve) {
       try {
@@ -1695,7 +1716,11 @@
     try { t.showTyping && t.showTyping('레키가 사진을 판독 중'); } catch (e) {}
     try { t.scrollBottom && t.scrollBottom(); } catch (eSb) {}
     updatePipBadge('analyzing');
-    visionPost({ image: dataURL }, 45000).then(function (j) {
+    /* v818 — 판독 전에 경량본(1024·0.8)으로 압축해 보낸다. 원본은 S.shotData 에 그대로 남는다 */
+    compressForSend(dataURL, 1024, 0.8).then(function (comp) {
+      try { window.__talkCamCompressed = { origLen: comp.origLen, sendLen: comp.sendLen, w: comp.w, h: comp.h, at: Date.now() }; window.__talkCamOrig = { len: dataURL.length, at: Date.now() }; } catch (eC0) {}
+      return visionPost({ image: comp.dataUrl }, 45000);
+    }).then(function (j) {
       if (seq !== S.analyzeSeq) return;
       S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}

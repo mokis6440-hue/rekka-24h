@@ -1,0 +1,111 @@
+/* v818 — 레키 음성 도구 전수 확장: 상황실 모니터 월 페이징(한 화면 10칸 · 좌우 스와이프) */
+body #cctv-room.is-paged {
+  display: flex !important;
+  grid-template-columns: none !important;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+body #cctv-room.is-paged::-webkit-scrollbar { display: none; }
+body #cctv-room.is-paged > .rkc-page {
+  flex: 0 0 100%;
+  min-width: 100%;
+  scroll-snap-align: center;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+body #cctv-room.is-paged > .rkc-page .rkc-rt { width: 100%; }
+
+/* ── v818-fix ① 상황실 10칸 페이지 타일 세로 겹침 해소 ─────────────────────
+   원인: #cctv-pane1 #cctv-room 이 height(14.4vh≈130px)·grid-template-rows:1fr 1fr !important +
+         .rkc-rt{ aspect-ratio:auto !important; height:100% !important } 라서
+         한 화면 10칸(.rkc-page, 2열×5행)의 행이 130px÷5≈26px 로 눌렸고,
+         머리줄(13px)·가운데 제목·하단 «다음 차례» 문구가 같은 높이에서 겹쳤다.
+   해결: 페이징일 때 #cctv-room 높이 고정을 풀고, .rkc-page 안 타일은 16:9 비율을 지켜
+         높이를 스스로 잡게 한다. 10칸은 .rkc-page 안 세로 스크롤(최대 46vh)로 내려 본다. */
+body #cctv-sheet #cctv-pane1 #cctv-room.is-paged[data-wall],
+body #cctv-sheet #cctv-player.room #cctv-room.is-paged[data-wall] {
+  height: auto !important;
+  max-height: 46vh !important;
+  grid-template-rows: none !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+  align-items: stretch;
+}
+body #cctv-sheet #cctv-pane1 #cctv-room.is-paged[data-wall] > .rkc-page,
+body #cctv-sheet #cctv-player.room #cctv-room.is-paged[data-wall] > .rkc-page {
+  max-height: 46vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  grid-auto-rows: max-content;
+  align-content: start;
+  padding: 1px 1px 2px;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+body #cctv-sheet #cctv-pane1 #cctv-room.is-paged[data-wall] > .rkc-page .rkc-rt,
+body #cctv-sheet #cctv-player.room #cctv-room.is-paged[data-wall] > .rkc-page .rkc-rt {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 88px !important;
+  aspect-ratio: 16 / 9 !important;
+  content-visibility: visible !important;   /* 10칸만 그리므로 비율(16:9) 높이를 즉시 확정 */
+}
+/* 하단 «다음 차례» 문구와 번호 배지가 서로 밟지 않게 오른쪽 여백 확보 */
+body #cctv-room .rkc-rt-st { right: 24px !important; }
+/* 가운데 제목(.rkc-rt-big)은 머리줄·하단 문구 사이 안전 영역에만 */
+body #cctv-room .rkc-rt:not(:has(video[src])) .rkc-rt-big { top: 54%; }
+
+/* v818-fix ③ 메인 플레이어: talk.html 번들에는 크기 막대(cctv-vbar) 스타일(rk-fill-v775.css)이
+   로드되지 않아 스타일 없는 빈 div 가 무대 맨 위에 남는다 → 숨긴다. */
+body #cctv-sheet #cctv-stage > .cctv-vbar,
+body #cctv-sheet #cctv-stage2 > .cctv-vbar { display: none !important; }
+/* 컨트롤 바 아래 줄을 살짝 어둡게 받쳐 아이콘 가독성 확보 */
+body #cctv-sheet #cctv-stage > .cctv-tools { padding: 2px 3px !important; border-radius: 10px !important; background: rgba(2, 12, 26, .28) !important; }
+
+/* 노래방 — «반주 영상» 칩 활성 표시(가사 없는 곡 자동 전환 포함) */
+#rkk-bar #rkk-vid-btn.on {
+  background-image: linear-gradient(135deg, #818cf8, #4338ca);
+  border-color: #4338ca;
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(67, 56, 202, .32);
+}
+/* 노래방 상단 가사 싱크 버튼(±0.5초) — 412px 폰에서도 −/+ 가 또렷이 구분되게 */
+.rkk-lyr796 .rkl796-sync {
+  min-width: 34px;
+  font-size: 10.5px !important;
+  letter-spacing: -.2px;
+  color: #f0f9ff;
+}
+
+/* 페이저 바 — ‹ 앞 · ● ● ● · 1 / 3 화면 · 다음 › */
+.rkc-pager {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 4px 0 6px; padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  border: 1px solid rgba(125, 211, 252, .55);
+  box-shadow: 0 2px 10px rgba(2, 8, 20, .12);
+  font-size: 12px; color: #0b2540;
+}
+.rkc-pager[hidden] { display: none !important; }
+.rkc-pager .rkc-pg-b {
+  appearance: none; border: 0; border-radius: 999px; padding: 4px 10px;
+  background: rgba(56, 189, 248, .16); color: #0b4a6f; font-weight: 700; font-size: 12px;
+  cursor: pointer; touch-action: manipulation;
+}
+.rkc-pager .rkc-pg-b:active { background: rgba(56, 189, 248, .34); }
+.rkc-pager .rkc-pg-dots { display: inline-flex; gap: 4px; align-items: center; }
+.rkc-pager .rkc-pg-dot {
+  width: 8px; height: 8px; padding: 0; border-radius: 999px; border: 0;
+  background: rgba(11, 37, 64, .22); cursor: pointer;
+}
+.rkc-pager .rkc-pg-dot.on { background: #0284c7; width: 16px; }
+.rkc-pager .rkc-pg-tx { font-weight: 700; white-space: nowrap; }

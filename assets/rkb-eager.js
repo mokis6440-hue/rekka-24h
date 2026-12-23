@@ -2713,7 +2713,45 @@
       }
     } catch (e6) {}
     try { if (typeof global._rkVoiceMuted !== 'undefined') ctx.muted = !!global._rkVoiceMuted; } catch (e7) {}
+    try { if (S.lastHeard) ctx.lastHeard = txt(S.lastHeard).slice(0, 120); } catch (e8) {}
+    try {
+      var vb = voiceToolsBridge();
+      if (vb && typeof vb.context === 'function') ctx.app = vb.context();
+    } catch (e9) {}
     return ctx;
+  }
+
+  /* ══ v818 — 레키 음성 도구 전수 확장 ═══════════════════════════════════
+     · 이 앱(index.html)이 talk.html 안 iframe 이면 부모 창의 RkVoiceTools 를 빌려 쓴다.
+     · 도구 목록은 assets/rk-voice-tools-v818.js 한 곳(RK_VOICE_TOOLS)에서 온다. */
+  function voiceToolsBridge() {
+    try { if (global.RkVoiceTools) return global.RkVoiceTools; } catch (e0) {}
+    try { if (global.parent && global.parent !== global && global.parent.RkVoiceTools) return global.parent.RkVoiceTools; } catch (e1) {}
+    return null;
+  }
+  function bridgeRun(id, args, fallbackQuery) {
+    var b = voiceToolsBridge();
+    if (b && typeof b.runById === 'function') {
+      return b.runById(id, args || {}).then(function (r) {
+        return r && r.ok !== false ? r : { ok: false, error: (r && r.error) || 'tool_failed' };
+      })['catch'](function () { return { ok: false, error: 'tool_exception' }; });
+    }
+    return voiceCmd(fallbackQuery || '') ? { ok: true, ran: txt(fallbackQuery) } : { ok: false, error: 'not_ran', query: txt(fallbackQuery) };
+  }
+  /* 세션(session.update)에는 전체 도구 목록을 보내야 한다 — worker 기본 도구 + 확장 도구 */
+  var RT_BASE_TOOLS = [
+    { type: 'function', name: 'run_app_action', description: '24시 앱 기능을 실행한다(견적·요금·내비·날씨·전화·문자·유튜브·네이버·카메라·서류·홈·닫기 등).', parameters: { type: 'object', properties: { query: { type: 'string' }, action: { type: 'string' } }, required: ['query'] } },
+    { type: 'function', name: 'open_channel', description: '24시 앱 20개 채널 중 하나를 연다.', parameters: { type: 'object', properties: { channel: { type: 'integer' }, reason: { type: 'string' } }, required: ['channel'] } },
+    { type: 'function', name: 'call_phone', description: '전화를 바로 건다.', parameters: { type: 'object', properties: { number: { type: 'string' }, name: { type: 'string' } }, required: ['number'] } },
+    { type: 'function', name: 'open_nav', description: '길안내·거리·견인요금 계산.', parameters: { type: 'object', properties: { destination: { type: 'string' }, via: { type: 'string' }, mode: { type: 'string', enum: ['navi', 'distance', 'quote'] } }, required: ['destination'] } },
+    { type: 'function', name: 'open_doc', description: '서류·계산 창을 연다.', parameters: { type: 'object', properties: { doc: { type: 'string', enum: ['calc', 'consent', 'tax', 'bill', 'card', 'manual', 'customer_reg', 'partner_reg'] }, truck: { type: 'string' } }, required: ['doc'] } },
+    { type: 'function', name: 'set_rekki_motion', description: '레키 표정·몸짓을 움직인다.', parameters: { type: 'object', properties: { mood: { type: 'string' }, action: { type: 'string' }, intensity: { type: 'integer' }, speed: { type: 'string' }, text: { type: 'string' } }, required: ['mood'] } },
+    { type: 'function', name: 'get_app_context', description: '앱의 지금 상태(화면·상황실·유튜브·견적)를 돌려받는다.', parameters: { type: 'object', properties: {}, required: [] } }
+  ];
+  function extraRtTools() {
+    var b = voiceToolsBridge();
+    try { if (b && typeof b.list === 'function') return b.list(); } catch (e0) {}
+    return [];
   }
 
   /* Function Call 하나를 실행하고 결과(JSON)를 돌려준다 */
@@ -2730,6 +2768,14 @@
         if (txt(a.text)) sub(txt(a.text).slice(0, 24));
         break;
       case 'get_app_context': out = { ok: true, context: appContext() }; break;
+      /* v818 — 전수 확장 도구(talk.html RkVoiceTools 브리지) */
+      case 'open_room_wall': out = bridgeRun('open_room_wall', { count: a.count || 0 }, '상황실 ' + (a.count || 20) + '칸'); break;
+      case 'room_page': out = bridgeRun('room_page', { dir: a.dir || 1, go: a.go || 0 }, (a.dir === -1 ? '앞 화면' : '다음 화면')); break;
+      case 'cctv_many': out = bridgeRun('cctv_many', { n: a.n || 6 }, 'CCTV ' + (a.n || 6) + '개 틀어줘'); break;
+      case 'open_karaoke': out = bridgeRun('open_karaoke', { song: txt(a.song) }, (txt(a.song) ? txt(a.song) + ' 노래방' : '노래방')); break;
+      case 'youtube_second': out = bridgeRun('youtube_second', { query: txt(a.query) }, '두 번째 칸에 ' + (txt(a.query) || '다음 곡') + ' 틀어줘'); break;
+      case 'show_route': out = bridgeRun('show_route', { deictic: !!a.deictic }, '노선도 보여줘'); break;
+      case 'open_fee_calc': out = bridgeRun('open_fee_calc', {}, '요금 계산기 열어줘'); break;
       case 'run_app_action':
         out = voiceCmd(a.query) ? { ok: true, ran: txt(a.query) } : { ok: false, error: 'not_ran', query: txt(a.query), hint: '앱이 그 말을 실행하지 못했습니다. 짧고 확실한 말로 다시 부르세요.' };
         break;
@@ -3106,15 +3152,8 @@
     }
   }
 
-  function handleCall(callId, name, argsRaw) {
-    var id = txt(callId);
-    if (!id || S.calls[id]) return;
-    S.calls[id] = 1;
-    var args = {};
-    try { args = typeof argsRaw === 'string' ? JSON.parse(argsRaw || '{}') : (argsRaw || {}); } catch (e0) { args = {}; }
-    var out;
-    try { out = runTool(name, args); } catch (e1) { out = { ok: false, error: 'tool_exception' }; }
-    /* 결과를 레키에게 돌려준다 */
+  function finishCall(id, out) {
+    out = out || { ok: false, error: 'no_result' };
     try {
       S.dc.send(JSON.stringify({
         type: 'conversation.item.create',
@@ -3128,6 +3167,21 @@
       if (!S.on) return;
       try { S.dc.send(JSON.stringify({ type: 'response.create' })); } catch (e4) {}
     }, 320);
+  }
+  function handleCall(callId, name, argsRaw) {
+    var id = txt(callId);
+    if (!id || S.calls[id]) return;
+    S.calls[id] = 1;
+    var args = {};
+    try { args = typeof argsRaw === 'string' ? JSON.parse(argsRaw || '{}') : (argsRaw || {}); } catch (e0) { args = {}; }
+    var out;
+    try { out = runTool(name, args); } catch (e1) { out = { ok: false, error: 'tool_exception' }; }
+    /* v818 — 브리지 도구는 Promise 를 돌려준다. 한 응답의 여러 function_call 을 모두 실행·결과 전송한다 */
+    if (out && typeof out.then === 'function') {
+      out.then(function (o) { finishCall(id, o); }, function () { finishCall(id, { ok: false, error: 'tool_exception' }); });
+      return;
+    }
+    finishCall(id, out);
   }
 
   /* ══ ④ 시작·종료 ═══════════════════════════════════════════════════════ */
@@ -3262,7 +3316,15 @@
         updateToggle();
         stopTimers();
         S.tick = setInterval(tickFn, 2000);
-        emit('open', { model: S.model, voice: S.voice, tools: S.tools, maxMs: opts.maxMs });
+        /* v818 — 확장 도구(상황실·노래방·유튜브 두 번째 칸·노선도·요금 계산기)를 세션에 올린다 */
+        try {
+          var extraT818 = extraRtTools();
+          if (extraT818 && extraT818.length) {
+            S.dc.send(JSON.stringify({ type: 'session.update', session: { tools: RT_BASE_TOOLS.concat(extraT818), tool_choice: 'auto' } }));
+            S.extraTools = extraT818.length;
+          }
+        } catch (eUp818) {}
+        emit('open', { model: S.model, voice: S.voice, tools: S.tools, extraTools: S.extraTools || 0, maxMs: opts.maxMs });
       };
       dc.onclose = function () { if (S.on) stop('remote_close'); };
       dc.onerror = function () { emit('error', { message: 'data_channel_error' }); };

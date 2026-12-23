@@ -40,7 +40,7 @@
     obs: 0, lastFit: 0, count: 0, cols: 2, pool: [], fetching: 0, queue: [], busy: 0,
     io: null, mask: 0, alerts: {}, alertSig: '', alertAt: 0, alertN: 0, liveSet: {}, inc: null,
     override: {}, failed: {}, swaps: 0, healthy: {}, mainAt: 0, pumpT: 0,
-    rotStep: 0, rotAt: 0, mirrorRaf: 0, mirrorWait: 0, mobWant: 0
+    rotStep: 0, rotAt: 0, mirrorRaf: 0, mirrorWait: 0, mobWant: 0, paged: 0, page: 0, pages: 0, pageSize: 10, forced: 0
   };
   /* v813 — 4+1(모바일 4칸)에서는 4칸 모두 라이브 허용(넓은 상황실만 MAX_STREAM=3 유지)
      v815f — ＋화면(6칸)에서도 4채널은 꽉 채워 라이브 유지(5·6번은 썸네일/미리보기)
@@ -221,6 +221,7 @@
     n = parseInt(n, 10) || 20;
     if (COUNTS.indexOf(n) < 0) n = n >= 100 ? 100 : (n >= 50 ? 50 : (n >= 40 ? 40 : (n >= 30 ? 30 : (n >= 20 ? 20 : 8))));
     if (!wide()) n = 4;
+    R.forced = 0; R.page = 0;
     R.count = n;
     try { localStorage.setItem(COUNT_KEY, String(n)); } catch (e) {}
     paintBar();
@@ -269,8 +270,10 @@
   function buildGrid(n) {
     var g = $('cctv-room');
     if (!g) return;
+    R.paged = ((n | 0) > (R.pageSize || 10)) ? 1 : 0;   /* v818 — 10칸 넘으면 한 화면 10개씩 좌우 스와이프 페이지 */
+    if (R.paged || g.querySelector('.rkc-page')) unwrapPages(g);
     R.cols = colsFor(n);
-    try { g.style.gridTemplateColumns = 'repeat(' + R.cols + ', minmax(0, 1fr))'; } catch (e0) {}
+    if (!R.paged) { try { g.style.gridTemplateColumns = 'repeat(' + R.cols + ', minmax(0, 1fr))'; } catch (e0) {} }
     try {
       g.setAttribute('data-wall', String(n | 0));
       document.body.classList.toggle('rk-wall-lg', (n | 0) >= 50);
@@ -305,6 +308,115 @@
       cur--;
     }
     if (!R.cells.length) cellsInit();
+    if (R.paged) applyPaging(); else paintPager();
+  }
+  /* ══ v818 — 상황실 모니터 월 페이징: 한 화면 10칸(rkc-page) · 좌우 스와이프 · 페이저 바 ══ */
+  function pageColsFor() { return wide() ? 5 : 2; }
+  function unwrapPages(g) {
+    if (!g) return;
+    var pages = g.querySelectorAll('.rkc-page');
+    if (!pages.length) { try { g.classList.remove('is-paged'); } catch (e0) {} return; }
+    for (var i = 0; i < pages.length; i++) {
+      var kids = Array.prototype.slice.call(pages[i].children);
+      for (var j = 0; j < kids.length; j++) g.insertBefore(kids[j], pages[i]);
+      if (pages[i].parentNode) pages[i].parentNode.removeChild(pages[i]);
+    }
+    try { g.classList.remove('is-paged'); } catch (e1) {}
+  }
+  function applyPaging() {
+    var g = $('cctv-room'); if (!g) return;
+    var cells = Array.prototype.slice.call(g.querySelectorAll('.rkc-rt'));
+    unwrapPages(g);
+    var ps = R.pageSize || 10;
+    var total = cells.length;
+    var pages = Math.max(1, Math.ceil(total / ps));
+    R.pages = pages;
+    R.page = Math.max(0, Math.min(pages - 1, R.page || 0));
+    var pc = pageColsFor();
+    for (var p = 0; p < pages; p++) {
+      var wrap = document.createElement('div');
+      wrap.className = 'rkc-page'; wrap.setAttribute('data-page', String(p));
+      try { wrap.style.gridTemplateColumns = 'repeat(' + pc + ', minmax(0, 1fr))'; } catch (e0) {}
+      for (var k = p * ps; k < Math.min(total, (p + 1) * ps); k++) wrap.appendChild(cells[k]);
+      g.appendChild(wrap);
+    }
+    g.classList.add('is-paged');
+    try { g.style.gridTemplateColumns = ''; } catch (e1) {}
+    if (!g.__rkPgScroll) {
+      g.__rkPgScroll = 1;
+      g.addEventListener('scroll', function () {
+        if (!R.paged) return;
+        var w = (g.clientWidth || 1) + 8;
+        var p2 = Math.round(g.scrollLeft / w);
+        p2 = Math.max(0, Math.min((R.pages || 1) - 1, p2));
+        if (p2 !== R.page) { R.page = p2; paintPager(); try { window.__rkRoomPager = pageState(); } catch (eS) {} }
+      }, { passive: true });
+    }
+    paintPager();
+    goPage(R.page, true);
+  }
+  function pageState() {
+    return { ok: !!(R.paged && R.pages > 1), on: !!R.on, paged: !!R.paged, count: (R.cells && R.cells.length) || 0,
+      perPage: R.pageSize || 10, pages: R.pages || 1, page: (R.page || 0) + 1, index: R.page || 0, wide: wide(), forced: R.forced || 0 };
+  }
+  function paintPager() {
+    var g = $('cctv-room'); if (!g) return;
+    var bar = $('rkc-pager');
+    if (!R.paged || (R.pages || 1) <= 1) { if (bar) bar.hidden = true; return; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'rkc-pager'; bar.className = 'rkc-pager';
+      bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '상황실 화면 넘기기');
+      bar.innerHTML = '<button type="button" class="rkc-pg-b" data-dir="-1" aria-label="앞 화면">‹ 앞</button>'
+        + '<span class="rkc-pg-dots"></span>'
+        + '<span class="rkc-pg-tx"></span>'
+        + '<button type="button" class="rkc-pg-b" data-dir="1" aria-label="다음 화면">다음 ›</button>';
+      if (g.parentNode) g.parentNode.insertBefore(bar, g.nextSibling);
+      bar.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('.rkc-pg-b,.rkc-pg-dot') : null;
+        if (!b) return;
+        try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {}
+        if (b.classList.contains('rkc-pg-dot')) goPage(parseInt(b.getAttribute('data-p'), 10) || 0);
+        else goPage((R.page || 0) + (parseInt(b.getAttribute('data-dir'), 10) || 1));
+      });
+    }
+    bar.hidden = false;
+    var dots = '';
+    for (var i = 0; i < R.pages; i++) dots += '<button type="button" class="rkc-pg-dot' + (i === R.page ? ' on' : '') + '" data-p="' + i + '" aria-label="' + (i + 1) + '번째 화면"></button>';
+    var dl = bar.querySelector('.rkc-pg-dots'); if (dl) dl.innerHTML = dots;
+    var tx = bar.querySelector('.rkc-pg-tx'); if (tx) tx.textContent = (R.page + 1) + ' / ' + R.pages + ' 화면 · 전체 ' + ((R.cells && R.cells.length) || 0) + '개 (한 화면 ' + (R.pageSize || 10) + '개)';
+  }
+  function goPage(p, silent) {
+    var g = $('cctv-room'); if (!g) return null;
+    var pages = Math.max(1, R.pages || 1);
+    p = Math.max(0, Math.min(pages - 1, parseInt(p, 10) || 0));
+    R.page = p;
+    var w = g.clientWidth || 0;
+    try { if (g.scrollTo) g.scrollTo({ left: p * (w + 8), behavior: silent ? 'auto' : 'smooth' }); else g.scrollLeft = p * (w + 8); } catch (e1) { try { g.scrollLeft = p * (w + 8); } catch (e2) {} }
+    paintPager();
+    try { window.__rkRoomPager = pageState(); } catch (e3) {}
+    return pageState();
+  }
+  /* 음성 “상황실 50칸”·“모니터 20칸” — 와이드/폰 모두 요청 칸 수로 깔고 10칸 넘으면 페이지로 나눈다 */
+  function rkRoomWall(n) {
+    ensureUI();
+    n = parseInt(n, 10) || 10;
+    var okN = false; for (var i = 0; i < COUNTS.length; i++) if (COUNTS[i] === n) okN = true;
+    if (!okN && n >= 2 && n <= 12) okN = true;   /* v818 — “CCTV 6개 틀어줘” 같은 임의 칸 수(최대 12) 허용 */
+    if (!okN) n = n >= 100 ? 100 : (n >= 50 ? 50 : (n >= 40 ? 40 : (n >= 30 ? 30 : (n >= 20 ? 20 : 10))));
+    R.forced = n; R.mobWant = n; R.pageSize = 10; R.page = 0;
+    R.paged = (n > R.pageSize) ? 1 : 0;
+    if (!R.on) {
+      setRoom(true, true);
+    }
+    R.forced = n; R.count = n; R.paged = (n > R.pageSize) ? 1 : 0;
+    buildGrid(n);
+    R.sig = ''; paintRoom(true); startTimer();
+    if (wide() && needMore(n)) fetchMore(n);
+    var note = $('cctv-room-note');
+    if (note) note.textContent = n + '칸 · ' + ((R.pages > 1) ? (R.pages + '화면 · 한 화면 ' + R.pageSize + '개 · 좌우로 넘겨 보세요') : ('보이는 칸부터 연결 · 동시 최대 ' + liveCap() + '개'));
+    setTimeout(function () { try { hdFitAll(true); } catch (e0) {} }, 120);
+    try { window.__rkRoomPager = pageState(); } catch (e4) {}
+    return pageState();
   }
   function cellsInit() {
     R.cells = [];
@@ -900,7 +1012,7 @@
     mainStopOwn();
     if (C) {
       C.sel = it;
-      try { if (window.rkCctvName) window.rkCctvName(it.name + ' · ' + (it.distKm != null ? it.distKm : '?') + 'km'); } catch (e1) {}
+      try { if (window.rkCctvName) window.rkCctvName(window.rkCctvLabel ? window.rkCctvLabel(it.name, it.distKm) : (it.name + (distTxt(it.distKm) ? ' · ' + distTxt(it.distKm) : ''))); } catch (e1) {}
     }
     try { if (window.rkCctvState) window.rkCctvState(''); } catch (e2) {}
     try { var bl = $('cctv-blank'); if (bl) bl.hidden = true; } catch (e3) {}
@@ -1295,6 +1407,7 @@
     } catch (eM0) {}
     R.count = defaultCount();
     if (!wide()) R.count = (R.mobWant && R.mobWant > 4) ? R.mobWant : 4;
+    if (R.forced) R.count = R.forced;   /* v818 — 음성 “상황실 50칸” 등 */
     R.mainAt = Date.now();   /* v815h ③ — 메인 1화면 먼저(방 칸 라이브 승격은 700ms 뒤부터 순차) */
     buildGrid(R.count);
     R.sig = '';
@@ -1383,6 +1496,10 @@
     window.rkRoomSet = rkRoomSet;
     window.rkRoomCount = function (n) { return setCount(n); };
     window.rkRoomAdd = rkRoomAdd;
+    window.rkRoomWall = rkRoomWall;   /* v818 — 음성 상황실 모니터 월 */
+    window.rkRoomPage = function (d) { return goPage((R.page || 0) + (parseInt(d, 10) || 0)); };
+    window.rkRoomPageGo = function (p) { return goPage((parseInt(p, 10) || 1) - 1); };
+    window.rkRoomPageState = function () { return pageState(); };
     /* 사고 CCTV 칸을 레이저로 딱 조준한 뒤(1.2초) 메인 1화면으로 올린다 */
     window.rkRoomHighlight = function (name, opts) {
       opts = opts || {};
