@@ -335,8 +335,18 @@
       if (!r || !r.classList.contains('is-on')) return false;
       if (r.classList.contains('is-away')) return false;
       if (r.classList.contains('rk824-away')) return false;
+      if (r.classList.contains('rk825-away')) return false;
       var pos = r.getAttribute('data-pos') || 'center';
-      return pos === 'center';
+      if (pos !== 'center') return false;
+      /* v830 — 요금표·동의서·계산서·CCTV·유튜브·지도 등 다른 화면이 위에 열려 있으면 음성방이 남아 있어도 톡바를 최상단에 보여 준다 */
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) return false;
+        if (coverActive()) return false;
+        var g = id('goNow'); if (g && !g.hidden) return false;
+        var fs = id('rk826Fs'); if (fs && !fs.hidden) return false;
+        var pa = id('photoAr'); if (pa && !pa.hidden) return false;
+      } catch (eCv) {}
+      return true;
     } catch (e) { return false; }
   }
 

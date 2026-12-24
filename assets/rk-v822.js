@@ -5,7 +5,7 @@
        — 지도가 다시 그려져도(innerHTML 교체) 문구 유지
    ② 통합 버튼 실행 전 / 실행 후 구분 (두 화면 통일)
        — 실행 전: 초록 점 #16a34a + «내 위치 전송 · 바로 출동»
-       — 실행 후: 빨강/코랄 점 #dc2626 + «위치 전송됨 · 출동 요청 중»
+       — 실행 후: 빨강/코랄 점 #dc2626 + «위치전송 · 출동요청» (v830 간결 문구)
        — 실행 후 = 출동 시트가 열려 있거나 / 위치 전송·접수(접수번호 발급)가 진행 중일 때
        — 시트를 다시 닫으면(취소) 실행 전 초록으로 복귀 · 바로출동 화면을 닫거나 새로 열면 초기화
 */
@@ -14,7 +14,7 @@
   if (window.__rk822 && window.__rk822.ver === '822') return;
   var VER = '822';
   var TX_BEFORE = '내 위치 전송 · 바로 출동';
-  var TX_AFTER = '위치 전송됨 · 출동 요청 중';
+  var TX_AFTER = '위치전송 · 출동요청';
   var BUBBLE_TX = '레키 누르면 바로 출동';
   var S = { after: false, sent: false, gnWas: false, openAt: 0, lastAfterAt: 0, ticks: 0 };
 
@@ -82,7 +82,7 @@
       ub.classList.toggle('rk822-before', !after);
       ub.setAttribute('data-rk822-state', after ? 'after' : 'before');
       ub.setAttribute('aria-label', after
-        ? '위치 전송됨 · 출동 요청 중 — 렉카연대 출동 요청이 접수됐어요'
+        ? '위치전송 · 출동요청 — 렉카연대 출동 요청이 접수됐어요'
         : '내 위치 전송 · 바로 출동 — 누르면 내 위치를 보내고 렉카연대 출동을 요청합니다');
     }
   }

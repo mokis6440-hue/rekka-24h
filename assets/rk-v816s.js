@@ -90,11 +90,23 @@
     });
     var colB = $id('rk816sCollapse');
     if (colB) colB.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      IB.expanded = true;
-      try { colB.focus({ preventScroll: true }); } catch (e1) {}
-      syncInputState(true);
-      log('Expand', { expanded: true, at: now() });
+      /* v830 — 실폰 버그: 키보드 올라온 상태에서 왼쪽 «>» 를 누르면 화면이 튕겨나가던 문제.
+         현재 화면(요금표·CCTV·유튜브·채팅방 등)은 그대로 두고, 톡바만 옅은 막대로 접고 키보드만 내린다.
+         history·뷰 전환·포커스 이동을 절대 건드리지 않는다. */
+      try { e.preventDefault(); e.stopPropagation(); } catch (eP0) {}
+      var _ti = $id('textInput');
+      var _before = { view: (window.__talk && window.__talk.state && window.__talk.state.view) || '', hist: history.length, stack: ((window.__talk && window.__talk.rkStack) || []).map(function (x) { return x && x.key; }) };
+      try { if (_ti && document.activeElement === _ti) _ti.blur(); } catch (eB0) {}
+      try { var _ae = document.activeElement; if (_ae && _ae !== document.body && typeof _ae.blur === 'function') _ae.blur(); } catch (eB1) {}
+      try { var root = $id('talkRoot'); if (root) root.classList.remove('gkb-open', 'gkb-focus'); } catch (eB2) {}
+      IB.expanded = false; IB.typing = false;
+      try { closePlus(); } catch (eC0) {}
+      /* 전면 톡바(rk827)가 펼쳐져 있으면 옅은 막대로만 접는다(숨기지 않음 · 뷰·히스토리 무관) */
+      try { if (window.__rk827 && typeof window.__rk827.collapse === 'function') window.__rk827.collapse('collapseBtn'); } catch (eK0) {}
+      try { syncInputState(true); } catch (eS0) {}
+      setTimeout(function () { try { syncInputState(true); } catch (eS1) {} }, 70);
+      log('Collapse', { at: now() });
+      try { window.__rk816sCollapseTap = { at: now(), before: _before, view: (window.__talk && window.__talk.state && window.__talk.state.view) || '', hist: history.length, blurred: document.activeElement !== _ti, expanded: IB.expanded, typing: IB.typing }; } catch (eL0) {}
     });
     var pmX = $id('rk816sPmX');
     if (pmX) pmX.addEventListener('click', function (e) { e.preventDefault(); closePlus(); });
@@ -631,36 +643,117 @@
     }
   }
 
+  function bubbleTextOf(r) {
+    try {
+      if (!r) return '';
+      if (r.classList && r.classList.contains('tr-bub-photo')) return '';
+      var pv = r.querySelector('.tr-type-tx');
+      var tx = '';
+      if (pv) tx = clean(pv.textContent);
+      else {
+        var sps = r.querySelectorAll('span');
+        for (var i = 0; i < sps.length; i++) {
+          var sp = sps[i];
+          if (sp.classList.contains('tr-dots') || sp.classList.contains('tr-type-tx') || sp.classList.contains('tr-utype-tx')) continue;
+          var t2 = clean(sp.textContent);
+          if (t2) { tx = t2; break; }
+        }
+        if (!tx) tx = clean(r.textContent);
+      }
+      if (/^레키가 생각 중$|^레키가 답하는 중…$|^레키가 답하는 중$/.test(tx)) tx = '';
+      return tx.slice(0, 900);
+    } catch (e) { return ''; }
+  }
+  /* v830 — 마지막 버블 텍스트 갱신(characterData 포함)·스트리밍 문장을 매번 다시 읽어 자막(#rk816sSub)에 실시간 반영 */
+  function scanBubbles() {
+    var box = $id('bubbles'); if (!box) return;
+    try {
+      if (!RM.bl) RM.bl = { user: '', ai: '' };
+      var uRows = box.querySelectorAll('.tr-msg.user .tr-bub');
+      var u = '';
+      for (var i = uRows.length - 1; i >= 0; i--) { var tu = bubbleTextOf(uRows[i]); if (tu) { u = tu.slice(0, 240); break; } }
+      if (u && u !== RM.bl.user) {
+        RM.bl.user = u;
+        if (RM.on) { RM.lastUser = u; RM.lastAi = ''; renderSub(); log('SubLiveUser', { text: u.slice(0, 80), at: now() }); }
+      }
+      var aRows = box.querySelectorAll('.tr-msg.ai .tr-bub');
+      var a = '', pendingAi = false;
+      /* v830 — 실시간 음성 트랜스크립트(delta)가 방금 들어왔으면 그 문장을 우선 표시(앞 버블로 덮이지 않게) */
+      if (RM.liveAt && RM.liveText && (now() - RM.liveAt) < 4000) {
+        var _la = { user: RM.bl.user, ai: RM.liveText };
+        RM.bl.ai = RM.liveText;
+        if (RM.on && RM.lastAi !== RM.liveText) { RM.lastAi = RM.liveText.slice(0, 900); renderSub(); }
+        return;
+      }
+      for (var j = aRows.length - 1; j >= 0; j--) {
+        var row = aRows[j]; if (row.classList.contains('tr-bub-photo')) continue;
+        var tr = row.closest ? row.closest('.tr-msg') : null;
+        if (tr && tr.classList.contains('pending')) {
+          var stv = ''; try { stv = clean(window.__talkStreamShownText || ''); } catch (eS0) {}
+          var tv = bubbleTextOf(row);
+          a = stv || tv; pendingAi = true;
+          if (a) break;
+          continue;
+        }
+        var ta = bubbleTextOf(row);
+        if (ta) { a = ta; break; }
+      }
+      if (a && (pendingAi || a !== RM.bl.ai)) {
+        RM.bl.ai = a;
+        if (RM.on) { RM.lastAi = a.slice(0, 900); renderSub(); if (!pendingAi) log('SubLiveAi', { text: a.slice(0, 80), at: now() }); }
+      }
+    } catch (e1) {}
+  }
+  /* v830 — 실시간 음성 트랜스크립트(response.output_audio_transcript.delta/done)도 같은 자막으로 즉시 */
+  function liveSubAi(text, done) {
+    var t = clean(text).slice(0, 900);
+    if (!t) return false;
+    if (!RM.bl) RM.bl = { user: '', ai: '' };
+    RM.liveText = t; RM.liveAt = now();
+    RM.bl.ai = t;
+    if (RM.on) { RM.lastAi = t; renderSub(); }
+    log('SubRt', { done: !!done, len: t.length, at: now() });
+    try { window.__rk816sSubLive = { who: 'ai', text: t, done: !!done, at: now() }; } catch (e0) {}
+    return true;
+  }
+  function liveSubUser(text) {
+    var t = clean(text).slice(0, 240);
+    if (!t) return false;
+    if (!RM.bl) RM.bl = { user: '', ai: '' };
+    RM.liveAt = 0; RM.liveText = '';
+    RM.bl.user = t;
+    if (RM.on) { RM.lastUser = t; RM.lastAi = ''; renderSub(); }
+    return true;
+  }
   function installBubbleWatch() {
     var box = $id('bubbles');
     if (!box) return false;
-    if (RM.seen) { try { if (RM.mo) RM.mo.disconnect(); } catch (e0) {} }
+    if (RM.mo) { try { RM.mo.disconnect(); } catch (e0) {} }
     RM.seen = (typeof WeakSet !== 'undefined') ? new WeakSet() : null;
-    var old = box.querySelectorAll('.tr-msg.user .tr-bub, .tr-msg.ai .tr-bub');
-    for (var oi = 0; oi < old.length; oi++) { if (RM.seen) RM.seen.add(old[oi]); old[oi].setAttribute('data-rk816s-seen', '1'); }
+    RM.bl = { user: '', ai: '' };
     function scan() {
       try {
         var rows = box.querySelectorAll('.tr-msg.user .tr-bub, .tr-msg.ai .tr-bub');
         for (var i = 0; i < rows.length; i++) {
           var r = rows[i];
-          if (RM.seen && RM.seen.has(r)) continue;
           if (r.hasAttribute('data-rk816s-seen')) continue;
           if (RM.seen) RM.seen.add(r);
           r.setAttribute('data-rk816s-seen', '1');
-          if (r.classList && r.classList.contains('tr-bub-photo')) { continue; }
-          var sp = r.querySelector('span');
-          var tx = clean(sp ? sp.textContent : r.textContent);
+          if (r.classList && r.classList.contains('tr-bub-photo')) continue;
+          var tx = bubbleTextOf(r);
           if (!tx) continue;
           var isUser = !!(r.closest && r.closest('.tr-msg.user'));
+          RM.liveAt = 0; RM.liveText = '';
           if (isUser) onUserSaid(tx); else onAiSaid(tx);
         }
       } catch (e1) {}
+      scanBubbles();
     }
     try {
       RM.mo = new MutationObserver(function () { setTimeout(scan, 40); });
-      RM.mo.observe(box, { childList: true, subtree: true });
+      RM.mo.observe(box, { childList: true, subtree: true, characterData: true });
     } catch (e2) {}
-    log('BubbleWatch', { at: now() });
+    log('BubbleWatch', { at: now(), v830: 'characterData' });
     return true;
   }
 
@@ -751,7 +844,7 @@
     try { syncInputState(); } catch (e1) {}
     try { if (!$id('rk816sCallWrap')) buildCallCap(); else placeCallCap(); } catch (e2) {}
     try { syncRoom(); } catch (e3) {}
-    try { if (!RM.seen) installBubbleWatch(); } catch (e4) {}
+    try { if (!RM.seen) installBubbleWatch(); else if (RM.on) scanBubbles(); } catch (e4) {}
     try { watchCardTitles(); } catch (e5) {}
     try { if (TICK_N % 4 === 0) fixCardTitles(); } catch (e6) {}
   }
@@ -769,6 +862,7 @@
     log('Init', { at: now() });
   }
 
+  try { window.__rk816sLiveAi = function (t, done) { return liveSubAi(t, done); }; window.__rk816sLiveUser = function (t) { return liveSubUser(t); }; } catch (eLive0) {}
   window.__rk816s = {
     version: V,
     buildInputBar: buildInputBar,
@@ -780,7 +874,7 @@
     syncRoom: syncRoom,
     openPlus: openPlus, closePlus: closePlus,
     playCut: playCut, stopCut: stopCut,
-    setSub: setSub, clearSub: clearSub,
+    setSub: setSub, clearSub: clearSub, scanBubbles: scanBubbles, liveSubAi: liveSubAi, liveSubUser: liveSubUser,
     openLiveNews: openLiveNews, isNewsCmd: isNewsCmd,
     toggleDailyPop: toggleDailyPop,
     state: function () {

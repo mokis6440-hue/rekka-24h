@@ -4379,29 +4379,44 @@
      · 없는 지역이면 "현재 ○○ 지역에 등록된 업체가 아직 없습니다." 로 솔직하게 안내
      · 공개 데이터만 사용 — 대표번호만(개인 휴대폰 절대 금지) ══ */
   var RK_PARTNER_SHOPS = [{"id": "kumho1", "name": "(주)금호1급자동차정비공장", "addr": "경기도 화성시 팔탄면 무하로 234", "addr2": "하저리 1016-3", "tel": "031-357-7025", "fax": "031-357-7052", "lat": 37.180064, "lng": 126.865943, "fields": "1급 자동차종합정비 · 특장차/윙바디 수리·제작 · 판금·도색 · 타이어(금호타이어 대리점)", "keys": ["금호공업사", "금호 공업사", "금호1급", "금호 1급", "금호일급", "금호자동차", "금호자동차정비", "금호정비", "금호 정비", "금호타이어"]}];
-  var RK_PARTNER_LOOKUP_KIND_RE = /(정비\s*업체|정비\s*소|공업사|정비\s*공장|카\s*센터|카\s*센타|수리\s*업체|추천\s*업체|타이어\s*(?:점|매장|업체)?|렉카\s*업체|출동\s*업체|견인\s*업체|부품\s*상|세차장|폐차장)/;
+  var RK_PARTNER_LOOKUP_KIND_RE = /(정비\s*업체|정비\s*소|공업사|정비\s*공장|카\s*센터|카\s*센타|수리\s*업체|추천\s*업체|타이어\s*(?:점|매장|업체)|부품\s*상|세차장|폐차장|업체|매장)/;
   var RK_PARTNER_REG_ASK_RE = /(등록\s*(?:해\s*줘|해줘|할래|하려|하러|하는\s*법|방법|신청|창|화면|할|해)|업체\s*등록|가입|입점|신청)/;
-  var RK_PARTNER_STOP_RE = /^(?:내가|내|제|우리|저|그|그거|그것|그것을|그걸|그거를|거|걸|것|좀|다시|지금|현재|여기|저기|이거|이걸|저거|저걸|근처|주변|인근|동네|지역|쪽|혹시|한번|빨리|어디|어떻게|어떻|된|된거|거냐|됐|됐어|있어|있나|있냐|알려|알려줘|알려주세요|보여줘|찾아줘|추천|추천해줘|등록|등록한|등록해놓은|등록해둔|등록된|업체|업체가|업체를|업체는|정비|정비업체|정비소|공업사|카센터|카센타|수리|수리업체|추천업체|타이어|렉카|견인|구난|대형차|대형|소형|승용차|화물차|트럭|차량|차|매장|가게|현황|조회|확인|목록|뭐|뭐가|무슨|곳|데|중|해줘|해|주세요|요|까|나|는|은|이|가|을|를|에|에서|의|로|으로|어떻게된|된거냐|알려주고|알려줄래|알려줘요|전화번호|번호|전화|주소|위치|까지|부터|부터는)$/;
+  var RK_PARTNER_STOP_RE = /^(?:내가|내|제|우리|저|그|그거|그것|그것을|그걸|그거를|거|걸|것|좀|다시|지금|현재|여기|저기|이거|이걸|저거|저걸|근처|주변|인근|동네|지역|쪽|혹시|한번|빨리|어디|어떻게|어떻|된|된거|거냐|됐|됐어|있어|있나|있냐|알려|알려줘|알려주세요|보여줘|찾아줘|추천|추천해줘|등록|등록한|등록해놓은|등록해둔|등록된|업체|업체가|업체를|업체는|정비|정비업체|정비소|공업사|카센터|카센타|수리|수리업체|추천업체|타이어|렉카|견인|구난|대형차|대형|소형|승용차|화물차|트럭|차량|차|매장|가게|현황|조회|확인|목록|뭐|뭐가|무슨|곳|데|중|해줘|해|주세요|요|까|나|는|은|이|가|을|를|에|에서|의|로|으로|어떻게된|된거냐|알려주고|알려줄래|알려줘요|전화번호|번호|전화|주소|위치|까지|부터|부터는|레카|견인차|크레인|정보|소개|영업|검색|추천해)$/;
+  var RK_PARTNER_TOW_RE = /(렉카|레카|견인차|견인\s*(?:업체|기사|회사|차)|구난\s*(?:차|업체)|크레인|긴급\s*출동\s*업체)/;
+  var RK_PARTNER_ELEC_RE = /(전기\s*(?:공사|설비|기술|안전|공업|조명|배선|수리)?|누전|조명|설비|승압|분전반|콘센트|led\s*조명)/i;
+  var RK_PARTNER_NOT_ELEC_RE = /(전기차|전기요|전기밥솥|전기장판|전기세|전기료|전기포트|전기난로|전기모기|전기주전자|전기매트|전기자전거|전기킥보드)/;
+  var RK_PARTNER_ASKWORD_RE = /(알려|알려줘|알려주세요|찾아|추천|전화|번호|주소|위치|어디|있어|있나|있냐|영업|소개|정보|검색|목록|조회|현황|뭐가|무슨|보여|봐줘|어떻게\s*된)/;
   function matchPartnerLookupCmd(text) {
     var raw = String(text || '').replace(/\s+/g, ' ').trim();
     if (!raw) return null;
     var t = raw.toLowerCase().replace(/\s+/g, '');
     var regPast = /(등록해놓은|등록해둔|등록한|등록된|등록해놓고|등록해둔거)/.test(t);
-    var confirmAsk = /(어떻게된거|알려주|안알려|알려주지|있어|있나|있냐|보여줘|봐줘|찾아줘|조회|현황|목록)/.test(t);
+    var confirmAsk = /(어떻게된거|알려주|안알려|알려주지|있어|있나|있냐|보여줘|봐줘|찾아줘|조회|현황|목록|전화번호|번호|주소|위치|정보|소개|영업|검색|추천)/.test(t);
     if (RK_PARTNER_REG_ASK_RE.test(t) && !regPast && !confirmAsk) return null;   /* 신규 등록·가입 신청은 기존 shopreg 로 */
     var kind = RK_PARTNER_LOOKUP_KIND_RE.test(t);
-    if (regPast && /(업체|매장|공업사|정비|렉카|공장|가게)/.test(t)) kind = true;
+    var towHit = RK_PARTNER_TOW_RE.test(t);
+    var askWord = RK_PARTNER_ASKWORD_RE.test(t);
+    var compoundTow = /[가-힣a-z0-9]{2,}(?:렉카|레카|견인차|구난차|크레인)/.test(t);
+    var callVerb = /(불러|보내|요청|접수|필요|해줘|해주세요|와줘|가줘|출동해|모셔|잡아)/.test(t);
+    if (compoundTow && !askWord && callVerb) compoundTow = false;
+    if (towHit && (compoundTow || askWord)) kind = true;
+    if (!kind && RK_PARTNER_ELEC_RE.test(t) && !RK_PARTNER_NOT_ELEC_RE.test(t)) kind = true;
+    if (regPast && /(업체|매장|공업사|정비|렉카|레카|견인|구난|크레인|공장|가게|전기|누전|조명|설비)/.test(t)) kind = true;
     if (!kind) return null;
-    if (/요금|비용|얼마|금액|가격|견적/.test(t) && !/업체|공업사|정비소|정비업체/.test(t)) return null;
-    if (/(방법|사용법|뜻|비용|가격|수수료)/.test(t) && !confirmAsk && !regPast) return null;
+    if (/요금|비용|얼마|금액|가격|견적/.test(t) && !/업체|공업사|정비소|정비업체|전화|번호|주소/.test(t)) return null;
+    if (/(방법|사용법|뜻|수수료)/.test(t) && !confirmAsk && !regPast) return null;
     return { text: raw, area: rkPartnerAreaOf(raw) };
   }
   function rkPartnerAreaOf(raw) {
-    var toks = String(raw || '').toLowerCase().split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x) && !/(업체|공업사|정비소|정비업체|카센터|카센타|정비|타이어|렉카|공장)$/.test(x); });
+    var toks = String(raw || '').toLowerCase().split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x); });
     var out = [];
     for (var i = 0; i < toks.length && out.length < 2; i++) {
       var x = toks[i].replace(/(?:은|는|이|가|을|를|에|에서|의|로|으로)$/, '');
+      x = x.replace(/(?:렉카|레카|견인차|구난차|크레인)$/, '');
+      x = x.replace(/(?:대형|특수|소형|긴급)$/, '');
+      x = x.replace(/(?:에서|으로|부터|까지|은|는|이|가|을|를|에|의|로)$/, '');
       if (x.length < 2 || RK_PARTNER_STOP_RE.test(x)) continue;
+      if (/(알려|전화|번호|주소|위치|업체|정비|공업사|카센|타이어|렉카|견인|구난|크레인|매장|등록|추천|전기|누전|조명|설비|정보|검색|소개)/.test(x)) continue;
       out.push(x);
     }
     return out.join(' ');
@@ -4418,7 +4433,12 @@
       if (!it) return;
       var nm = String(it.name || '').trim(); if (!nm) return;
       if (/테스트|test/i.test(nm)) return;   /* 테스트 행은 추천에서 제외 */
-      out.push({ src: 'db', id: it.id || '', name: nm, tel: it.tel || '', addr: [it.addr, it.area].filter(Boolean).join(' · '), kind: it.kind || it.subcat || it.type || '', fields: [it.type, it.item, it.subcat].filter(Boolean).join(' · '), keys: [it.name, it.kind, it.subcat, it.item, it.type].filter(Boolean) });
+      var ph = (it.photos && it.photos.length) ? it.photos.slice(0, 10) : (it.photo ? [it.photo] : []);
+      ph = ph.filter(function (p) { return typeof p === 'string' && /^data:image\//.test(p); });
+      out.push({ src: 'db', id: it.id || '', name: nm, tel: it.tel || '', addr: [it.addr, it.area].filter(Boolean).join(' · '), kind: it.kind || it.subcat || it.type || '',
+        fields: [it.type, it.item, it.subcat, it.equip, it.vclass, it.ton].filter(Boolean).join(' · '),
+        keys: [it.name, it.kind, it.subcat, it.item, it.type, it.equip, it.vclass, it.ton, it.area, it.region].filter(Boolean),
+        photos: ph });
     });
     return out;
   }
@@ -4441,24 +4461,53 @@
     });
     return out;
   }
+  function rkPartnerTokCands(x) {
+    var y = String(x || '').toLowerCase().replace(/\s+/g, '');
+    var arr = [y];
+    var a = y.replace(/(?:에서|으로|부터|까지|은|는|이|가|을|를|에|의|로)$/, '');
+    if (arr.indexOf(a) < 0) arr.push(a);
+    var b = a.replace(/(?:렉카|레카|견인차|구난차|크레인|업체|공장|공업사|정비소|정비업체|카센터|카센타)$/, '');
+    if (b && arr.indexOf(b) < 0) arr.push(b);
+    var c = b.replace(/(?:대형|특수|소형|긴급)$/, '');
+    if (c.length >= 2 && arr.indexOf(c) < 0) arr.push(c);
+    var d = c.replace(/(?:면|동|읍|리|시|군|구)$/, '');
+    if (d.length >= 2 && arr.indexOf(d) < 0) arr.push(d);
+    var e = a.replace(/(?:면|동|읍|리|시|군|구)$/, '');
+    if (e.length >= 2 && arr.indexOf(e) < 0) arr.push(e);
+    return arr.filter(function (v) { return v.length >= 2 && !RK_PARTNER_STOP_RE.test(v); });
+  }
   function rkPartnerLookupFilter(recs, ask) {
     var raw = String((ask && ask.text) || '').toLowerCase().replace(/\s+/g, ' ');
-    var toks = raw.split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x) && !/(업체|공업사|정비소|정비업체|카센터|카센타|정비|타이어|렉카|공장)$/.test(x); });
+    var toks = raw.split(/[^\uAC00-\uD7A3a-z0-9]+/).filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x); });
     var kindWant = /(정비|공업사|카센|카센타|수리)/.test(raw);
     var tireWant = /타이어/.test(raw) && !/금호타이어/.test(raw);
-    var towWant = /(렉카|견인|구난|출동\s*업체)/.test(raw) && /(업체|추천|등록|알려|있나|있어)/.test(raw);
+    var towWant = /(렉카|레카|견인차?|구난|크레인)/.test(raw) && /(업체|알려|추천|등록|있나|있어|전화|번호|주소|위치|정보|소개|검색|조회|목록|어디|뭐)/.test(raw);
+    var elecWant = RK_PARTNER_ELEC_RE.test(raw) && !RK_PARTNER_NOT_ELEC_RE.test(raw);
     return (recs || []).filter(function (r) {
-      var hay = [r.name, r.kind, r.fields, r.addr, (r.keys || []).join(' ')].join(' ').toLowerCase().replace(/\s+/g, '');
+      var hayName = String(r.name || '').toLowerCase().replace(/\s+/g, '');
+      var hayKey = [r.kind, r.fields, (r.keys || []).join(' ')].join(' ').toLowerCase().replace(/\s+/g, '');
+      var hayAddr = String(r.addr || '').toLowerCase().replace(/\s+/g, '');
+      var hay = hayName + ' ' + hayKey + ' ' + hayAddr;
       if (kindWant && !/정비|공업사|카센|카센타|수리/.test(hay)) return false;
       if (tireWant && !/타이어/.test(hay)) return false;
-      if (towWant && !/렉카|견인|구난|크레인|출동/.test(hay)) return false;
-      /* v816v — «팔탄에»·«목감동의»처럼 조사(에/의/에서/은/는…)가 붙은 지역 토큰도 매칭 (#743·#747 누락 원인) */
-      var areaTok = toks.filter(function (x) { return !/^(?:정비|공업사|타이어|렉카|견인|구난|추천|등록)$/.test(x); })
-        .map(function (x) { return String(x).replace(/(?:에서|으로|부터|까지|은|는|이|가|을|를|에|의|로)$/, ''); })
-        .filter(function (x) { return x.length >= 2 && !RK_PARTNER_STOP_RE.test(x); });
-      if (areaTok.length) {
-        var hit = areaTok.some(function (x) { var y = x.replace(/(?:면|동|읍|리|시|군|구)$/, ''); return hay.indexOf(x) >= 0 || (y.length >= 2 && hay.indexOf(y) >= 0); });
-        if (!hit) return false;
+      if (towWant && !/렉카|레카|견인|구난|크레인|출동|긴급/.test(hay)) return false;
+      if (elecWant && !/전기|설비|누전|조명|승압/.test(hay)) return false;
+      r._rk830 = 0;
+      if (toks.length) {
+        var total = 0, any = false;
+        for (var ti = 0; ti < toks.length; ti++) {
+          var cands = rkPartnerTokCands(toks[ti]);
+          var best = 0;
+          for (var ci = 0; ci < cands.length; ci++) {
+            var c = cands[ci], w = (ci === 0 ? 12 : (ci === 1 ? 9 : 7));
+            if (hayName.indexOf(c) >= 0) best = Math.max(best, 20 + w);
+            else if (hayKey.indexOf(c) >= 0) best = Math.max(best, 10 + w);
+            else if (hayAddr.indexOf(c) >= 0) best = Math.max(best, 5 + w);
+          }
+          if (best) { any = true; total += best; }
+        }
+        if (!any) return false;
+        r._rk830 = total;
       }
       return true;
     });
@@ -4481,25 +4530,65 @@
       d.className = 'rk-partner-links'; d.setAttribute('data-partner-links', '1');
       d.innerHTML = '<a class="rk-partner-link nv" data-partner-map="naver" href="' + esc(links.naver) + '" target="_blank" rel="noopener">🟢 네이버 지도</a>'
         + '<a class="rk-partner-link gg" data-partner-map="google" href="' + esc(links.google) + '" target="_blank" rel="noopener">📍 구글 지도</a>'
-        + '<span class="rk-partner-links-note">주변 실제 업체 검색 · 렉카연대 지정업체가 항상 1순위</span>';
+        + '<span class="rk-partner-links-note">주변 실제 업체 검색 · 우리 목록에 있는 업체가 먼저 보여요</span>';
       return d;
     } catch (e0) { return null; }
   }
   function rkPartnerLookupReply(ask, hits, links) {
     var area = (ask && ask.area) ? String(ask.area) : '';
     var where = area ? (area + ' 지역') : '이 지역';
-    var mapHint = '아래 [네이버 지도]·[구글 지도] 버튼으로 주변 실제 업체를 바로 찾아보세요.';
+    var moreLine = '다른 업체는 네이버 지도에서 등록 순으로 이어서 볼 수 있어요 — ' + (links && links.naver ? links.naver : '네이버 지도');
     if (!hits || !hits.length) {
-      return where + '에는 아직 렉카연대 지정(등록) 업체가 없어요. ' + mapHint + ' 협력업체로 등록·선정되면 이 자리에 1순위로 자동 안내됩니다.';
+      return where + '에서 찾은 업체가 아직 없어요. ' + moreLine + ' · 등록되면 이 목록 맨 위에 바로 안내돼요.';
     }
-    var L = [area ? ('네! ' + where + '에서 확인된 렉카연대 지정 업체예요.') : '네! 확인된 렉카연대 지정 업체예요.'];
-    hits.slice(0, 4).forEach(function (h) {
-      var tag = h.src === 'builtin' ? '렉카연대 제휴 공업사' : '렉카연대 24시 등록 업체';
-      L.push('• ' + h.name + ' (' + tag + ')' + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : '') + (h.fields ? ' · ' + h.fields : ''));
+    var L = [area ? ('네! ' + where + '에서 찾았어요.') : '네! 찾았어요.'];
+    hits.slice(0, 4).forEach(function (h, i) {
+      L.push((i + 1) + '. ' + h.name + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : '') + (h.fields ? ' · ' + h.fields : ''));
     });
-    if (!hits.some(function (h) { return h.src === 'db'; })) L.push('등록 DB에는 ' + where + ' 업체가 아직 등록돼 있지 않아, 기본 내장 제휴 공업사로 안내해 드렸어요.');
-    L.push('주변 다른 업체가 더 필요하면 ' + mapHint + ' 대표님이 협력업체로 등록·선정하시면 이 목록 1순위에 자동으로 올라갑니다.');
+    L.push(moreLine);
     return L.join('\n');
+  }
+  /* v830 — 공개 업체 검색 카드: 대표(대문) 사진 1장만 노출 + [사진 더보기] 갤러리(최대 10장) */
+  function rkPartnerPhotoCard(h) {
+    var ph = (h && h.photos) ? h.photos.filter(Boolean) : [];
+    if (!ph.length) return null;
+    var d = document.createElement('div'); d.className = 'rk-partner-card'; d.setAttribute('data-partner-card', '1'); d.setAttribute('data-photo-count', String(ph.length));
+    var main = document.createElement('button'); main.type = 'button'; main.className = 'rk-partner-card-main'; main.setAttribute('aria-label', h.name + ' 업장 사진 크게 보기');
+    var img = document.createElement('img'); img.src = ph[0]; img.alt = h.name + ' 대표 사진'; img.setAttribute('data-partner-main-photo', '1'); img.loading = 'lazy';
+    var badge = document.createElement('span'); badge.className = 'rk-partner-card-badge'; badge.textContent = '대표 사진' + (ph.length > 1 ? (' 1/' + ph.length) : '');
+    main.appendChild(img); main.appendChild(badge);
+    var openG = function () {
+      try {
+        if (window.__rk830 && typeof window.__rk830.openGallery === 'function') window.__rk830.openGallery(ph, 0, h.name + ' 업장 사진');
+        else openPhotoViewer(ph[0]);
+      } catch (e0) {}
+    };
+    main.addEventListener('click', openG);
+    var bd = document.createElement('div'); bd.className = 'rk-partner-card-bd';
+    var nm = document.createElement('span'); nm.className = 'rk-partner-card-nm'; nm.textContent = h.name;
+    var sub = document.createElement('span'); sub.className = 'rk-partner-card-sub'; sub.textContent = [h.kind, h.tel, h.addr].filter(Boolean).join(' · ');
+    var acts = document.createElement('div'); acts.className = 'rk-partner-card-acts';
+    if (ph.length > 1) {
+      var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'rk-partner-more'; mb.setAttribute('data-partner-more', '1');
+      mb.textContent = '사진 더보기 (' + ph.length + '장)'; mb.setAttribute('aria-label', h.name + ' 사진 더보기 — ' + ph.length + '장 갤러리');
+      mb.addEventListener('click', openG); acts.appendChild(mb);
+    }
+    if (h.tel) {
+      var a = document.createElement('a'); a.className = 'rk-partner-tel'; a.href = 'tel:' + String(h.tel).replace(/[^0-9+]/g, '');
+      a.textContent = '📞 ' + h.tel; acts.appendChild(a);
+    }
+    bd.appendChild(nm); bd.appendChild(sub); if (acts.childNodes.length) bd.appendChild(acts);
+    d.appendChild(main); d.appendChild(bd);
+    return d;
+  }
+  function rkPartnerCardsDom(hits, links) {
+    try {
+      var wrap = document.createElement('div'); wrap.className = 'rk-partner-cards'; wrap.setAttribute('data-partner-cards', '1');
+      var withPh = (hits || []).filter(function (h) { return h && h.photos && h.photos.length; }).slice(0, 3);
+      withPh.forEach(function (h) { var c = rkPartnerPhotoCard(h); if (c) wrap.appendChild(c); });
+      var mc = rkPartnerMapCard(links); if (mc) wrap.appendChild(mc);
+      return wrap;
+    } catch (e) { return rkPartnerMapCard(links); }
   }
   async function rkPartnerLookupRun(text, cmd) {
     cmd = cmd || matchPartnerLookupCmd(text) || { text: String(text || ''), area: rkPartnerAreaOf(text) };
@@ -4508,24 +4597,25 @@
       db = await fetchJSON(W + '/api/partners', { method: 'GET', cache: 'no-store' }, 7000);
       dbOk = !!(db && db.ok !== false && Object.prototype.toString.call(db.items) === '[object Array]');
     } catch (eDb) { dbOk = false; }
-    var recs = rkPartnerDedupe(rkPartnerShopsBuiltin().concat(rkPartnerRecordsFromDb(db)));
+    var recs = rkPartnerDedupe(rkPartnerRecordsFromDb(db).concat(rkPartnerShopsBuiltin()));
     var hits = rkPartnerLookupFilter(recs, cmd);
-    /* v815m — 공통 정렬: 1순위 등록순(db·제휴) → 2순위 거리순 → 3순위 연관순 */
+    /* v830 — 우리 DB 등록 업체 최상단(1순위) · 질의 일치도 순 · 나머지는 네이버 등록 순 안내 */
     if (hits.length > 1) {
       var _mpP815m = state.mapPos || DEFAULT_LOC;
       hits = rk815mSortPlaces(hits, { userLat: _mpP815m.lat, userLng: _mpP815m.lng, keywords: String(cmd.text || '').split(/[\s,]+/).filter(Boolean) });
-    }
-    /* v816v — 1순위(최상단): 내장 지정·선정 협력업체(RK_PARTNER_SHOPS) → 그 뒤 등록 DB */
-    if (hits.length > 1) {
-      var _desig = hits.filter(function (h) { return h && h.src === 'builtin'; });
-      var _others = hits.filter(function (h) { return !(h && h.src === 'builtin'); });
-      hits = _desig.concat(_others);
+      hits.sort(function (a, b) {
+        var ad = (a && a.src === 'db') ? 0 : 1, bd = (b && b.src === 'db') ? 0 : 1;
+        if (ad !== bd) return ad - bd;
+        var as = Number(a && a._rk830) || 0, bs = Number(b && b._rk830) || 0;
+        if (as !== bs) return bs - as;
+        return 0;
+      });
     }
     var links = rkPartnerMapLinks(cmd);
-    var dom = rkPartnerMapCard(links);
+    var dom = rkPartnerCardsDom(hits, links);
     var reply = rkPartnerLookupReply(cmd, hits, links);
     if (!dbOk && hits.length) reply += '\n※ 등록 DB를 지금 불러오지 못해 기본 내장 협력업체 기준으로 안내했어요.';
-    try { window.__talkPartnerLookup = { text: String(text || ''), area: cmd.area || '', dbOk: dbOk, dbCount: dbOk ? db.items.length : -1, hits: hits.map(function (h) { return { src: h.src, name: h.name, tel: h.tel }; }), map: links, designatedTop: hits.length ? (hits[0].src || '') : '', reply: reply, at: Date.now() }; } catch (ePl0) {}
+    try { window.__talkPartnerLookup = { text: String(text || ''), area: cmd.area || '', dbOk: dbOk, dbCount: dbOk ? db.items.length : -1, hits: hits.map(function (h) { return { src: h.src, name: h.name, tel: h.tel, photos: (h.photos || []).length }; }), map: links, designatedTop: hits.length ? (hits[0].src || '') : '', reply: reply, at: Date.now() }; } catch (ePl0) {}
     return { reply: reply, hits: hits, dbOk: dbOk, links: links, dom: dom };
   }
   function matchShopRegCmd(text, act, cmd) {
@@ -20045,6 +20135,82 @@
     personal: 'rk_cust_car_v1', truck: 'rk_driver_reg_v1', tow: 'rk-partner-last-v1', logistics: 'rk_fleet_reg_v1',
     bodyshop: 'rk_bodyshop_reg_v1', fieldrepair: 'rk_fieldrepair_reg_v1', fieldtire: 'rk_fieldtire_reg_v1', other: 'rk_other_reg_v1'
   };
+  /* ══ v830 — 업장 사진 1~10장 (가입하기 모든 경로 공통 · 기본 접힘 · 별도 로컬 키 rk_su_photos_v1) ══
+     · 720px 원본 1장(사진으로 빠르게 · OCR)과 별도로, 검색 카드에 보여 줄 업장 사진을 최대 10장까지 압축 썸네일(≤9,000자)로 보관 */
+  var SU830_PHOTOS_KEY = 'rk_su_photos_v1';
+  var SU830_PHOTO_MAX = 10;
+  var SU830_PHOTO_CHARS = 8600;
+  var su830Open = false;
+  var su830Photos = (function () {
+    try {
+      var a = JSON.parse(localStorage.getItem(SU830_PHOTOS_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.data === 'string' && /^data:image\//.test(x.data); }).slice(0, 10) : [];
+    } catch (e) { return []; }
+  })();
+  function su830Store() { try { localStorage.setItem(SU830_PHOTOS_KEY, JSON.stringify(su830Photos)); return true; } catch (e) { return false; } }
+  function su830Compress(file, cb) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var side = 520, q = 0.66, out = '';
+            var sw = img.naturalWidth || img.width || 1, sh = img.naturalHeight || img.height || 1;
+            for (var k = 0; k < 9; k++) {
+              var sc = Math.min(1, side / Math.max(sw, sh));
+              var w = Math.max(1, Math.round(sw * sc)), h = Math.max(1, Math.round(sh * sc));
+              var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+              var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+              out = cv.toDataURL('image/jpeg', q);
+              if (out.length <= SU830_PHOTO_CHARS) break;
+              side = Math.round(side * 0.8); q = Math.max(0.38, q - 0.05);
+            }
+            cb(out && out.length <= 9000 ? out : '');
+          } catch (e1) { cb(''); }
+        };
+        img.onerror = function () { cb(''); };
+        img.src = String(fr.result || '');
+      };
+      fr.onerror = function () { cb(''); };
+      fr.readAsDataURL(file);
+    } catch (e) { cb(''); }
+  }
+  function su830AddFiles(files) {
+    var arr = Array.prototype.slice.call(files || []).filter(function (f) { return f && !(f.type && !/^image\//.test(f.type)); });
+    if (!arr.length) return;
+    arr = arr.slice(0, Math.max(0, SU830_PHOTO_MAX - su830Photos.length));
+    var i = 0;
+    (function next() {
+      if (i >= arr.length) {
+        su830Store(); renderSignup();
+        try { window.__talkSignupPhotos = { n: su830Photos.length, open: su830Open, bytes: su830Photos.reduce(function (a, p) { return a + p.data.length; }, 0), at: Date.now() }; } catch (e0) {}
+        return;
+      }
+      var f = arr[i++];
+      su830Compress(f, function (data) {
+        if (data && su830Photos.length < SU830_PHOTO_MAX) su830Photos.push({ name: String(f.name || ('사진' + (su830Photos.length + 1))), data: data, at: Date.now() });
+        next();
+      });
+    })();
+  }
+  function su830PhotosHtml() {
+    var n = su830Photos.length;
+    var h = '<div class="tr-su830-photos" id="suPhotosFold" data-open="' + (su830Open ? '1' : '0') + '">'
+      + '<button type="button" class="tr-su830-foldhd" id="suPhotosToggle" aria-expanded="' + (su830Open ? 'true' : 'false') + '" aria-controls="suPhotosBody">'
+      + '<span class="tr-su830-arrow" aria-hidden="true">' + (su830Open ? '▾' : '▸') + '</span> 업장 사진 (<span class="tr-su830-cnt" id="suPhotosCount">' + n + '</span>/10)<i>' + (su830Open ? '누르면 접기' : '눌러서 펼치기 · 첫 장이 대문 사진') + '</i></button>'
+      + '<div class="tr-su830-body" id="suPhotosBody"' + (su830Open ? '' : ' hidden') + '>'
+      + '<div class="tr-su830-grid" id="suPhotosGrid">';
+    su830Photos.forEach(function (p, i) {
+      h += '<button type="button" class="tr-su830-thumb" data-rsu830="view" data-idx="' + i + '" aria-label="업장 사진 ' + (i + 1) + ' 크게 보기"><img src="' + esc(p.data) + '" alt="업장 사진 ' + (i + 1) + '"><span class="tr-su830-x" data-rsu830="del" data-idx="' + i + '" role="button" aria-label="업장 사진 ' + (i + 1) + ' 삭제">✕</span></button>';
+    });
+    if (n < SU830_PHOTO_MAX) h += '<button type="button" class="tr-su830-add" id="su830AddBtn" aria-label="업장 사진 추가 — 최대 10장">＋</button>';
+    h += '</div>'
+      + '<input type="file" id="suPhotosFile" accept="image/*" multiple hidden aria-label="업장 사진 고르기 — 최대 10장">'
+      + '<p class="tr-su830-tip">가게·주차장·사무실·차량 등 업장을 잘 보여 주는 사진을 최대 10장까지 올려 주세요. 첫 번째 사진이 검색 카드의 대표(대문) 사진으로 보여요.</p>'
+      + '</div></div>';
+    return h;
+  }
   /* v816b ② — 가입 분류별 «이용 혜택 카드» (정보 저장하기 아래) · 미선택일 땐 중립 안내 */
   var SU_BENEFITS = {
     personal: ['위치·차량 자동 접수', '보험사 1탭 연결', '견적/동의서 자동 저장'],
@@ -20897,6 +21063,12 @@
       }
       if (t.closest('#suCamBtn')) { suCamGuideOpen(); return; }
       if (t.closest('#suGalBtn')) { var fg = suEl.querySelector('#suGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
+      if (t.closest('#suPhotosToggle')) { su830Open = !su830Open; renderSignup(); try { window.__talkSignupPhotos = { n: su830Photos.length, open: su830Open, at: Date.now() }; } catch (eP0) {} return; }
+      if (t.closest('#su830AddBtn')) { var f830 = suEl.querySelector('#suPhotosFile'); if (f830) { f830.value = ''; f830.click(); } return; }
+      var pdel830 = t.closest('[data-rsu830="del"]');
+      if (pdel830) { var di830 = Number(pdel830.getAttribute('data-idx')); if (isFinite(di830)) { su830Photos.splice(di830, 1); su830Store(); renderSignup(); try { window.__talkSignupPhotos = { n: su830Photos.length, open: su830Open, at: Date.now() }; } catch (eP1) {} } return; }
+      var pview830 = t.closest('[data-rsu830="view"]');
+      if (pview830) { var vi830 = Number(pview830.getAttribute('data-idx')) || 0; if (window.__rk830 && window.__rk830.openGallery) window.__rk830.openGallery(su830Photos.map(function (x) { return x.data; }), vi830, '업장 사진'); return; }
       if (t.closest('#suLocBtn')) { suLocFill(); return; }
       if (t.closest('#suLiveCamShot')) { suLiveCamCapture(); return; }
       if (t.closest('#suLiveCamBasic') || t.closest('#suLiveCamBasic2')) { suLiveCamStop(); suCamNative(); return; }
@@ -20915,6 +21087,7 @@
         var f = t.files && t.files[0]; if (!f) return;
         suProcessPhotoFile(f);
       }
+      if (t.id === 'suPhotosFile') { su830AddFiles(t.files); }
     });
     suEl.addEventListener('input', function (e) {
       var t = e.target; if (!t || !t.getAttribute) return;
@@ -21116,6 +21289,7 @@
       var sumRows = [];
       sumRows.push(['가입 분류', mlabel + (mcustom ? (' · ' + mcustom) : '')]);
       sumRows.push(['사진', suState.photo ? (suState.photoSaved ? '1장 첨부됨 · 이 폰에 보관' : '1장 첨부됨') : '첨부 안 함']);
+      sumRows.push(['업장 사진', su830Photos.length ? (su830Photos.length + '장 (최대 10장)') : '없음']);
       def.fields.forEach(function (f) { if (v[f.id] != null && String(v[f.id]).trim()) sumRows.push([f.label.replace(/\(선택\)$/, '').trim(), String(v[f.id]).trim()]); });
       var srvTxt = suState.server === 'ok' ? '✓ 서버 저장 확인됨' : (suState.server === 'fail' ? '· 서버는 지금 연결이 안 돼 이 폰에만 저장했어요' : '… 서버 저장 확인 중');
       h += '<div class="tr-su-done" id="suDone" role="status" aria-live="polite">'
@@ -21145,6 +21319,7 @@
       + '<input type="file" id="suGalFile" accept="image/*" hidden aria-label="갤러리 사진">'
       + suOcrBoxHtml()
       + '</div>';
+    h += su830PhotosHtml();   /* v830 — 가입하기 모든 경로: ▸ 업장 사진 (0/10) 기본 접힘 → 누르면 펼침 */
     h += '<div class="tr-su-fields">';
     def.fields.forEach(function (f) {
       var miss = suState.miss.indexOf(f.id) >= 0;
@@ -21237,6 +21412,8 @@
       lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp
     };
     if (isBiz) { obj.company = (kind === 'other' ? custom : ''); obj.ceo = vals.name || ''; }
+    /* v830 — 업장 사진 1~10장(압축 배열)을 로컬 레코드에도 함께 보관 · 첫 장 = photo(대표) */
+    try { obj.photos = su830Photos.map(function (p) { return p.data; }).slice(0, 10); if (obj.photos.length) obj.photo = obj.photos[0]; } catch (ePobj) {}
     var localKey = SU_KEYS[kind];
     var localOk = false, memberOk = false;
     try {
@@ -21266,7 +21443,7 @@
       } else { suPhotoSave(kind, null); }
     } catch (ePh) { photoStored = false; }
     suState.photoSaved = photoStored;
-    suState.saved = { kind: kind, vals: vals, memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom, local: localOk, key: localKey, memberKey: SU_MEMBER_KEY, at: Date.now(), photo: suState.photo ? { stored: photoStored, name: suState.photoName, at: (pEntry && pEntry.at) || Date.now() } : null };
+    suState.saved = { kind: kind, vals: vals, memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom, local: localOk, key: localKey, memberKey: SU_MEMBER_KEY, at: Date.now(), photo: suState.photo ? { stored: photoStored, name: suState.photoName, at: (pEntry && pEntry.at) || Date.now() } : null, photos: su830Photos.length };
     suState.server = 'pending';
     renderSignup();
     /* v821 — 서버 전송 payload: 8개 분류 코드(memberType) + 라벨 + 기타업체 수기작성(memberTypeCustom) 분리 */
@@ -21276,7 +21453,8 @@
       car: String(vals.car || '').replace(/\s+/g, ''), area: vals.area || '', model: vals.model || '',
       kind: def.label + (custom ? ' · ' + custom : ''),
       memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom,
-      lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp, branch: kind
+      lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp, branch: kind,
+      photosCount: su830Photos.length
     };
     try { window.__talkSignupPayload = payload; } catch (ePy) {}
     try {
@@ -21285,7 +21463,23 @@
         .then(function (j) { suState.server = (j && j.ok !== false) ? 'ok' : 'fail'; if (suState.saved) renderSignupServer(); try { window.__talkSignupServer = { ok: suState.server === 'ok', at: Date.now() }; } catch (eS0) {} })
         .catch(function () { suState.server = 'fail'; if (suState.saved) renderSignupServer(); try { window.__talkSignupServer = { ok: false, at: Date.now() }; } catch (eS1) {} });
     } catch (eF) { suState.server = 'fail'; try { window.__talkSignupServer = { ok: false, at: Date.now() }; } catch (eS2) {} }
-    try { window.__talkSignupLast = { kind: kind, memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom, key: localKey, memberKey: SU_MEMBER_KEY, local: localOk, vals: vals, payload: payload, photo: suState.saved ? suState.saved.photo : null, at: Date.now() }; } catch (eS3) {}
+    /* v830 — 사진 있는 업장은 공개 목록(/api/partners)에도 올린다(대표 사진 1장 + [사진 더보기] 검색 카드용 · 최대 10장 · 비공개 ceo/no 미포함) */
+    try {
+      if (isBiz && su830Photos.length) {
+        var prt830 = {
+          name: (vals.name || ((def.label + (custom ? ' ' + custom : '')) + ' 업장')).trim(),
+          tel: vals.tel || '', area: vals.area || '', addr: vals.area || '',
+          kind: def.label + (custom ? ' · ' + custom : ''), type: def.label, item: '',
+          photos: su830Photos.map(function (p) { return p.data; }).slice(0, 10)
+        };
+        window.__talkSignupPartnerPost = prt830;
+        fetch(W + '/api/partners', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(prt830) })
+          .then(function (r) { return r.ok ? r.json().catch(function () { return { ok: r.ok }; }) : null; })
+          .then(function (j) { suState.partner = (j && j.ok !== false) ? 'ok' : 'fail'; try { window.__talkSignupPartner = { ok: suState.partner === 'ok', id: (j && j.id) || '', n: prt830.photos.length, at: Date.now() }; } catch (eP2) {} })
+          .catch(function () { suState.partner = 'fail'; try { window.__talkSignupPartner = { ok: false, at: Date.now() }; } catch (eP3) {} });
+      }
+    } catch (ePr830) {}
+    try { window.__talkSignupLast = { kind: kind, memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom, key: localKey, memberKey: SU_MEMBER_KEY, local: localOk, vals: vals, payload: payload, photo: suState.saved ? suState.saved.photo : null, photos: su830Photos.length, at: Date.now() }; } catch (eS3) {}
     return localOk;
   }
   function renderSignupServer() {

@@ -1,0 +1,179 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v830 — 2026-12-24 (로컬 미리보기 전용 · 커밋/푸시/배포 보류)
+   ① 음성방 실시간 자막(글자 답변) 상시 노출 보강 · ② 요금표 위 톡바 최상단 · 뒤로가기 음성방 복귀
+   ③ (worker.js 로컬 패치) 업체 검색 1순위 자연 노출
+   ④ 가입하기 「▸ 업장 사진 (0/10)」 접힘/펼침 · 공개 검색 카드 대표 1장 + [사진 더보기] 갤러리
+   ⑤ 바로출동 · 멀티 모니터 · 내 위치 전송 시트 — 한 겹의 맑은 투명 유리(뿌연 blur 금지) + 2열 [👥 지인 연락처]·[📤 공유하기] + 스와이프
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 음성방 자막: 배경(z1)·스크림(z2) 위에 항상 ── */
+html body #rk816lRoom.is-on #rk816sSub,
+html body #rk816lRoom .rk816s-sub{ z-index: 14 !important; }
+html body #rk816lRoom.is-on.rk828-bg-on .rk816s-sub{ display: block !important; visibility: visible !important; opacity: 1 !important; }
+html body #rk816lRoom .rk816s-sub .rk816s-sub-a{ -webkit-line-clamp: 4; }
+html body #rk816lRoom .rk816s-sub #rk816sSubATx{ white-space: pre-wrap; word-break: break-word; }
+
+/* ── ⑤ 바로출동: 지도 하단 2열 [👥 지인 연락처] · [📤 공유하기] — 한 겹의 맑은 투명(blur 0) ── */
+html body #goNow.dv-on #rk830GonowQuick{
+  position: relative; z-index: 17; width: min(100%, 340px);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin: 0; padding: 0; pointer-events: auto;
+}
+html body #goNow.dv-on #rk830GonowQuick .rk830-gq{
+  -webkit-appearance: none; appearance: none;
+  min-height: 42px; padding: 0 8px; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 13px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; line-height: 1.1;
+  color: #0b2d4d;
+  /* 밝은 지도 바탕에 맞추는 은은한 한 겹 투명 — backdrop-filter blur 없음 */
+  background: rgba(255, 255, 255, .34) !important;
+  border: 1px solid rgba(255, 255, 255, .72) !important;
+  box-shadow: 0 2px 8px rgba(11, 45, 77, .10), inset 0 1px 0 rgba(255, 255, 255, .55) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, .75);
+  -webkit-tap-highlight-color: transparent;
+}
+html body #goNow.dv-on #rk830GonowQuick .rk830-gq:active{ transform: scale(.97); background: rgba(255, 255, 255, .48) !important; }
+html body #goNow.dv-on #rk830GonowQuick .rk830-gq .rk830-gq-ico{ font-size: 14px; line-height: 1; }
+@media (prefers-color-scheme: dark){
+  html body #goNow.dv-on #rk830GonowQuick .rk830-gq{
+    /* 어두운 바탕 위에서는 어두운 바탕에 녹아드는 맑은 틴트 */
+    color: #eaf4ff; background: rgba(8, 18, 32, .34) !important; border-color: rgba(180, 210, 240, .34) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .22) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  }
+}
+html.rk-big body #goNow.dv-on #rk830GonowQuick .rk830-gq{ min-height: 46px; font-size: 14px; }
+
+/* ── ⑤ 내 위치 전송 시트: 한 겹의 맑은 투명(지도가 잘 비침) · blur 금지 ── */
+html body #goNow.dv-on .dv-sheet-bd{ background: rgba(8, 20, 36, .08) !important; }
+html body #goNow.dv-on .dv-sheet{
+  background: linear-gradient(180deg, rgba(244, 250, 255, .58) 0%, rgba(232, 244, 255, .50) 100%) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-top: 1px solid rgba(255, 255, 255, .78);
+  box-shadow: 0 -10px 30px rgba(11, 45, 77, .16) !important;
+}
+html body #goNow.dv-on .dv-sheet .dv-choice,
+html body #goNow.dv-on .dv-sheet .dv-subcard{
+  background: rgba(255, 255, 255, .40) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, .66) !important;
+}
+html body #goNow.dv-on .dv-sheet input,
+html body #goNow.dv-on .dv-sheet select,
+html body #goNow.dv-on .dv-sheet textarea{
+  background: rgba(255, 255, 255, .46) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html body #goNow.dv-on .dv-sheet-x{ background: rgba(255, 255, 255, .42) !important; border-color: rgba(255, 255, 255, .7) !important; }
+@media (prefers-color-scheme: dark){
+  html body #goNow.dv-on .dv-sheet-bd{ background: rgba(0, 0, 0, .12) !important; }
+  html body #goNow.dv-on .dv-sheet{
+    background: linear-gradient(180deg, rgba(10, 22, 38, .56) 0%, rgba(8, 18, 32, .50) 100%) !important;
+    border-top-color: rgba(140, 180, 220, .30);
+  }
+  html body #goNow.dv-on .dv-sheet .dv-choice,
+  html body #goNow.dv-on .dv-sheet .dv-subcard{ background: rgba(20, 36, 56, .34) !important; border-color: rgba(140, 180, 220, .28) !important; }
+  html body #goNow.dv-on .dv-sheet input,
+  html body #goNow.dv-on .dv-sheet select,
+  html body #goNow.dv-on .dv-sheet textarea{ background: rgba(18, 34, 54, .40) !important; }
+}
+/* 내 위치 전송 시트 상단 «‹ 좌우 스와이프 ›» 글씨 알약 제거(✕) — 바로출동 화면 전체 힌트 알약 숨김 */
+html body #goNow .rk823-swhint,
+html body #goNow .rk824-swhint,
+html body #rk823HintGonow{ display: none !important; }
+
+/* ── ⑤ 멀티 모니터 2/3 바로출동 지도: «레키 누르면 바로 출동» 중복 말풍선 제거(✕) · 상단 알약 힌트 숨김 ── */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble,
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble::after,
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-pin-bubble,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{
+  display: none !important; visibility: hidden !important; opacity: 0 !important;
+}
+html body .tr-root[data-view="multi"] .tr-view-multi .rk820-swhint,
+html body .tr-root[data-view="multi"] .tr-view-multi #rk820SwipeHint,
+html.rk-big body .tr-root[data-view="multi"] .tr-view-multi #rk820SwipeHint,
+html body #rk820SwipeHint{ display: none !important; visibility: hidden !important; opacity: 0 !important; }
+
+/* ── ④ 가입하기 「▸ 업장 사진 (0/10)」 접힘/펼침 (표준요금표 접힘 방식) ── */
+html body .tr-su830-photos{
+  flex: 0 0 auto; min-height: 46px;
+  margin: 8px 0 4px; border-radius: 14px;
+  background: rgba(255, 255, 255, .52); border: 1px solid rgba(186, 230, 253, .9);
+  overflow: hidden;
+}
+html body .tr-su830-foldhd{
+  -webkit-appearance: none; appearance: none; width: 100%; min-height: 46px; padding: 8px 12px;
+  display: flex; align-items: center; gap: 6px; border: 0; background: transparent;
+  font-size: 14px; font-weight: 900; letter-spacing: -.3px; color: #0b2d4d; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+html body .tr-su830-foldhd .tr-su830-arrow{ display: inline-block; width: 14px; font-size: 13px; color: #0284c7; }
+html body .tr-su830-foldhd .tr-su830-cnt{ font-weight: 900; color: #0284c7; }
+html body .tr-su830-foldhd i{ margin-left: auto; font-style: normal; font-size: 11px; font-weight: 800; color: #6488a6; }
+html body .tr-su830-body{ padding: 0 12px 12px; }
+html body .tr-su830-body[hidden]{ display: none !important; }
+html body .tr-su830-grid{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+html body .tr-su830-thumb{
+  position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgba(186, 230, 253, .95); background: #e0f2fe; padding: 0;
+  -webkit-appearance: none; appearance: none;
+}
+html body .tr-su830-thumb img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+html body .tr-su830-thumb .tr-su830-x{
+  position: absolute; right: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid #fff; background: rgba(220, 38, 38, .9); color: #fff; font-size: 11px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 1;
+}
+html body .tr-su830-add{
+  aspect-ratio: 1; border-radius: 10px; border: 1.5px dashed #7dd3fc; background: rgba(239, 248, 255, .8);
+  color: #0369a1; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+html body .tr-su830-tip{ margin: 8px 0 0; font-size: 11.5px; font-weight: 700; color: #47708f; line-height: 1.45; }
+
+/* ── ④ 공개 업체 검색 카드: 대표(대문) 사진 1장 + [사진 더보기] ── */
+html body .rk-partner-cards{ display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+html body .rk-partner-card{
+  border-radius: 16px; overflow: hidden; border: 1px solid rgba(186, 230, 253, .95);
+  background: rgba(255, 255, 255, .86); box-shadow: 0 5px 14px rgba(11, 45, 77, .10);
+}
+html body .rk-partner-card-main{
+  position: relative; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #dbeafe;
+  display: block; overflow: hidden; -webkit-appearance: none; appearance: none;
+}
+html body .rk-partner-card-main img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+html body .rk-partner-card-main .rk-partner-card-badge{
+  position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, .78); color: #0b2d4d; font-size: 10.5px; font-weight: 900;
+}
+html body .rk-partner-card-bd{ padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 3px; }
+html body .rk-partner-card-nm{ font-size: 14.5px; font-weight: 900; color: #0b2d4d; letter-spacing: -.3px; }
+html body .rk-partner-card-sub{ font-size: 11.5px; font-weight: 700; color: #47708f; line-height: 1.4; word-break: break-word; }
+html body .rk-partner-card-acts{ display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+html body .rk-partner-more{
+  -webkit-appearance: none; appearance: none; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid #38bdf8; background: #eff9ff; color: #0369a1; font-size: 12px; font-weight: 900;
+}
+html body .rk-partner-more:active{ background: #dbeafe; }
+html body .rk-partner-tel{ -webkit-appearance: none; appearance: none; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid #bae6fd; background: #fff; color: #0b2d4d; font-size: 12px; font-weight: 900; text-decoration: none;
+  display: inline-flex; align-items: center; }
+
+/* ── ④ 사진 갤러리 뷰어 (최대 10장 · 좌우 스와이프 · [✕]) ── */
+html body #rk830Gallery{
+  position: fixed; inset: 0; z-index: 2147483000; display: none;
+  background: rgba(4, 12, 24, .86); color: #fff;
+  align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+  touch-action: none;
+}
+html body #rk830Gallery.is-on{ display: flex; }
+html body #rk830Gallery .rk830-g-top{ position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 10px);
+  display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+html body #rk830Gallery .rk830-g-ttl{ flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #rk830Gallery .rk830-g-cnt{ flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #bae6fd; }
+html body #rk830Gallery .rk830-g-x{ flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.45);
+  background: rgba(255, 255, 255, .12); color: #fff; font-size: 16px; font-weight: 900; }
+html body #rk830Gallery .rk830-g-img{ max-width: 94vw; max-height: 72vh; border-radius: 14px; object-fit: contain; background: #0b1c30; }
+html body #rk830Gallery .rk830-g-nav{ display: flex; gap: 14px; align-items: center; }
+html body #rk830Gallery .rk830-g-btn{ width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+  background: rgba(255, 255, 255, .12); color: #fff; font-size: 20px; font-weight: 900; }
+html body #rk830Gallery .rk830-g-btn[disabled]{ opacity: .3; }

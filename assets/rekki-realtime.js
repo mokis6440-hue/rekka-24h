@@ -1004,6 +1004,7 @@
       case 'response.audio_transcript.delta':
         S.curAi = txt(S.curAi) + txt(m.delta);
         ttPush(m.delta);              /* 소리에 맞춰 한 글자씩 */
+        try { if (typeof window !== 'undefined' && window.__rk816sLiveAi) window.__rk816sLiveAi(S.curAi, false); } catch (eL0r) {}
         break;
 
       case 'response.audio_transcript.done':
@@ -1014,18 +1015,23 @@
           ttDone(ai);                 /* 남은 글자는 오디오 끝에 맞춰 마무리 */
           bubble('ai', ai);
           autoMotion(ai);
+          try { if (typeof window !== 'undefined' && window.__rk816sLiveAi) window.__rk816sLiveAi(ai, true); } catch (eL1r) {}
         }
         break;
 
       case 'response.output_audio_transcript.delta':
         S.curAi = txt(S.curAi) + txt(m.delta);
         ttPush(m.delta);
+        try { if (typeof window !== 'undefined' && window.__rk816sLiveAi) window.__rk816sLiveAi(S.curAi, false); } catch (eL2r) {}
         break;
 
       case 'response.output_audio_transcript.done':
         var ai2 = txt(m.transcript || S.curAi).trim();
         S.curAi = '';
-        if (ai2) { S.said++; ttDone(ai2); bubble('ai', ai2); autoMotion(ai2); }
+        if (ai2) {
+          S.said++; ttDone(ai2); bubble('ai', ai2); autoMotion(ai2);
+          try { if (typeof window !== 'undefined' && window.__rk816sLiveAi) window.__rk816sLiveAi(ai2, true); } catch (eL3r) {}
+        }
         break;
 
       case 'response.function_call_arguments.done':
