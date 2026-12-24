@@ -1,0 +1,224 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v826.css — 53차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시 금지)
+    ① 상단 투명 유리 — 경로 지도 · 도로 CCTV 상단 헤더 + 옆 칸 [메인으로 끌어오기] 바
+       (밝은 반투명 유리 rgba(255,255,255,.30~.40) + blur 16px saturate → 뒤 지도가 시원하게 비침 · 글씨 대비 유지)
+    ② «‹ 좌우 스와이프 ›» 글씨 알약(#rk824ViewHint · #rk824CctvHint) 숨김
+       → 화면 좌우 가장자리의 은은한 반투명 화살표(‹ / ›)만 깔끔하게 유지
+    ③ 개별 화면 터치 → 100% 전체화면 확대 (#rk826Fs · LIFO 뒤로가기 1겹)
+       · 경로 지도(지도·헤더 탭) · 도로 CCTV 화면(헤더·안내 탭) · CCTV 6분할 개별 타일
+   → rk-v826.js · sw rekka-24h-v826 */
+html body { --rk826-glass-hi: rgba(255,255,255,.34); }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ①-1 경로 지도 상단 헤더 — 밝은 반투명 유리
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #talkRoot.tr-root .tr-view-route > .tr-view-head{
+  background: rgba(255,255,255,.30) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6) !important; backdrop-filter: blur(16px) saturate(1.6) !important;
+  border: 1px solid rgba(255,255,255,.74) !important;
+  box-shadow: 0 3px 14px rgba(10,50,95,.16), inset 0 1px 0 rgba(255,255,255,.62) !important;
+}
+html body #talkRoot.tr-root .tr-view-route > .tr-view-head b{
+  color: #0b2d4d !important; text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+html body #talkRoot.tr-root .tr-view-route > .tr-view-head .tr-sub{
+  color: #0b3556 !important; text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+html body #talkRoot.tr-root .tr-view-route > .tr-view-head .tr-mini-btn,
+html body #talkRoot.tr-root .tr-view-route > .tr-view-head #routeDemo{
+  background: rgba(255,255,255,.56) !important;
+  border: 1px solid rgba(255,255,255,.86) !important;
+  color: #0b4a73 !important;
+  box-shadow: 0 1px 4px rgba(10,50,95,.14) !important;
+}
+
+/* ①-2 도로 CCTV 상단 헤더 — 밝은 반투명 유리 알약 */
+html body #talkRoot.tr-root .tr-view-cctv > .tr-view-head{
+  background: rgba(255,255,255,.34) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.55) !important; backdrop-filter: blur(16px) saturate(1.55) !important;
+  border: 1px solid rgba(255,255,255,.74) !important;
+  border-radius: 14px !important;
+  margin: 4px 8px 2px !important;
+  padding: 4px 10px 4px 12px !important;
+  min-height: 40px !important;
+  box-shadow: 0 3px 12px rgba(10,50,95,.12), inset 0 1px 0 rgba(255,255,255,.62) !important;
+}
+html body #talkRoot.tr-root .tr-view-cctv > .tr-view-head b{ color: #0b2d4d !important; text-shadow: 0 1px 0 rgba(255,255,255,.85) !important; }
+html body #talkRoot.tr-root .tr-view-cctv > .tr-view-head .tr-sub{ color: #0b3556 !important; text-shadow: 0 1px 0 rgba(255,255,255,.8) !important; }
+html body #talkRoot.tr-root .tr-view-cctv > .tr-view-head .tr-mini-btn{
+  background: rgba(255,255,255,.56) !important; border: 1px solid rgba(255,255,255,.86) !important;
+  color: #0b4a73 !important; border-radius: 999px !important;
+}
+
+/* ①-3 옆 칸 [메인으로 끌어오기] 바 — 지도가 바 뒤까지 올라와 유리로 비침
+   (경로 지도 · 도로 CCTV 가 담긴 옆 칸에만 .rk826-glass — rk-v826.js 가 토글) */
+html body .tr-pane-in.is-view.rk826-glass{ position: relative !important; }
+html body .tr-pane-in.is-view.rk826-glass > .tr-pane-bar{
+  position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 30 !important;
+  background: rgba(255,255,255,.30) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6) !important; backdrop-filter: blur(16px) saturate(1.6) !important;
+  border-bottom: 1px solid rgba(255,255,255,.58) !important;
+  box-shadow: 0 2px 12px rgba(10,50,95,.14) !important;
+  padding-right: 10px !important;
+}
+html body .tr-pane-in.is-view.rk826-glass > .tr-pane-bar b{
+  color: #0b2d4d !important; text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+html body .tr-pane-in.is-view.rk826-glass > .tr-pane-bar .tr-pane-live{
+  color: #065f46 !important; background: rgba(236,253,245,.66) !important; border: 1px solid rgba(110,231,183,.88) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+/* 바가 지도 위에 겹치므로 경로 헤더를 바 바로 아래로 내림 · 지도는 바 뒤까지 꽉 채워 유리로 비침 */
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route{ overflow: hidden !important; }
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route > .tr-view-head{ top: 42px !important; }
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route > #routeMap{
+  position: absolute !important; inset: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+  z-index: 1 !important; min-height: 0 !important; width: auto !important; height: auto !important;
+}
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route > .tr-route-sum,
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route > #routeSum.rk816f-toast{
+  position: absolute !important; top: 88px !important; left: 8px !important; right: 8px !important; margin: 0 !important; z-index: 11 !important;
+}
+/* 도로 CCTV 가 옆 칸에 담긴 경우: 헤더가 바 아래에서 시작 */
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-cctv{ padding-top: 36px !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ② «‹ 좌우 스와이프 ›» 글씨 알약 숨김 — 좌우 가장자리 화살표만
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #rk824ViewHint, html body #rk824CctvHint, html body .rk824-swhint{ display: none !important; }
+
+/* 화면 좌우 가장자리 — 은은한 반투명 화살표(‹ / ›)만 (탭 = 이전/다음 화면 이동 동일) */
+html body .tr-root.has-edge-nav .tr-edgehold{ opacity: .52 !important; }
+html body .tr-root[data-view="route"].has-edge-nav .tr-edgehold,
+html body .tr-root[data-view="cctv"].has-edge-nav .tr-edgehold{ opacity: .58 !important; }
+html body .tr-root.has-edge-nav .tr-edgehold b,
+html.rk-big body .tr-root.has-edge-nav .tr-edgehold b{
+  width: 30px !important; height: 30px !important; font-size: 17px !important;
+  color: #0b3a5c !important;
+  background: rgba(255,255,255,.40) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4) !important; backdrop-filter: blur(10px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,.74) !important;
+  box-shadow: 0 2px 10px rgba(10,50,95,.16) !important;
+}
+html body .tr-root[data-view="route"].has-edge-nav .tr-edgehold b{ width: 26px !important; height: 26px !important; font-size: 15px !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ③ 100% 전체화면 레이어 (#rk826Fs) — 개별 화면 터치 확대 · LIFO 1겹
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #rk826Fs.rk826-fs{
+  position: fixed !important; inset: 0 !important; z-index: 9996 !important;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #f4fbff;
+}
+html body #rk826Fs.rk826-fs[hidden]{ display: none !important; }
+html body #rk826Fs.rk826-fs.is-tile{ background: #020a14 !important; }
+
+/* 상단 슬림 바 — 밝은 반투명 유리(화면) / 어두운 유리(영상 타일) */
+html body #rk826Fs .rk826-fs-bar{
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: 46px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 0 10px 0 8px;
+  background: rgba(255,255,255,.40);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
+  border-bottom: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 2px 14px rgba(10,50,95,.14);
+  color: #0b2d4d; font-family: inherit;
+}
+html body #rk826Fs.is-tile .rk826-fs-bar{
+  background: rgba(8,20,36,.66);
+  border-bottom-color: rgba(125,211,252,.36);
+  box-shadow: 0 2px 14px rgba(0,10,25,.42);
+  color: #f0f9ff;
+}
+html body #rk826Fs .rk826-fs-close{
+  flex: 0 0 auto; height: 32px; padding: 0 12px 0 7px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.74); background: rgba(255,255,255,.52);
+  color: #0b2d4d; font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.2px;
+  display: inline-flex; align-items: center; gap: 3px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html body #rk826Fs .rk826-fs-close .chev{ font-size: 20px; line-height: 1; margin-top: -2px; font-weight: 900; }
+html body #rk826Fs .rk826-fs-close:active{ transform: scale(.95); }
+html body #rk826Fs.is-tile .rk826-fs-close{
+  background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.42); color: #f0f9ff;
+}
+html body #rk826Fs .rk826-fs-ttl{
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px;
+}
+html body #rk826Fs .rk826-fs-ttl b{
+  font-size: 13.5px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7);
+}
+html body #rk826Fs.is-tile .rk826-fs-ttl b{ text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+html body #rk826Fs .rk826-fs-badge{
+  flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  padding: 2px 7px; border-radius: 999px;
+  background: rgba(56,189,248,.22); border: 1px solid rgba(56,189,248,.55); color: #075985;
+}
+html body #rk826Fs.is-tile .rk826-fs-badge{
+  background: rgba(125,211,252,.18); border-color: rgba(125,211,252,.5); color: #bae6fd;
+}
+
+/* 본문 호스트 — 바 아래부터 100% (바는 지도·영상 위에 겹침) */
+html body #rk826Fs .rk826-fs-host{ position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+html body #rk826Fs .rk826-fs-top{ position: absolute; inset: 0; z-index: 3; display: none; background: #020a14; overflow: hidden; }
+html body #rk826Fs .rk826-fs-top.is-on{ display: block; }
+
+/* ③-a 화면(경로 지도 · 도로 CCTV)이 통째로 100% 전체화면 */
+html body #rk826Fs .rk826-fs-host > .tr-view.rk826-fs-view{
+  position: absolute !important; inset: 0 !important;
+  display: flex !important; flex-direction: column !important;
+  width: auto !important; height: auto !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+  opacity: 1 !important; transform: none !important; pointer-events: auto !important; visibility: visible !important;
+  animation: none !important; z-index: 1 !important;
+}
+/* 경로 지도 — 지도가 바 뒤까지 100vw × 100dvh 꽉 채움 · 헤더는 바 아래 */
+html body #rk826Fs .tr-view-route.rk826-fs-view{ overflow: hidden !important; }
+html body #rk826Fs .tr-view-route.rk826-fs-view > #routeMap{
+  position: absolute !important; inset: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+  z-index: 1 !important; min-height: 0 !important; width: auto !important; height: auto !important;
+}
+html body #rk826Fs .tr-view-route.rk826-fs-view > .tr-view-head{
+  position: absolute !important; top: 52px !important; left: 8px !important; right: 8px !important; z-index: 12 !important;
+  height: 40px !important; min-height: 40px !important; margin: 0 !important; padding: 2px 10px !important;
+  border-radius: 14px !important;
+}
+html body #rk826Fs .tr-view-route.rk826-fs-view > .tr-view-head b{ font-size: 15px !important; }
+html body #rk826Fs .tr-view-route.rk826-fs-view > .tr-view-head .tr-sub{ font-size: 11.5px !important; }
+html body #rk826Fs .tr-view-route.rk826-fs-view > .tr-view-head .tr-mini-btn{ height: 26px !important; min-height: 26px !important; font-size: 11px !important; }
+html body #rk826Fs .tr-view-route.rk826-fs-view > .tr-route-sum,
+html body #rk826Fs .tr-view-route.rk826-fs-view > #routeSum.rk816f-toast{
+  position: absolute !important; top: 100px !important; left: 8px !important; right: 8px !important; margin: 0 !important; z-index: 12 !important;
+}
+html body #rk826Fs .tr-view-route.rk826-fs-view > .tr-route-bar{ z-index: 12 !important; bottom: 10px !important; left: 12px !important; right: 12px !important; }
+html body #rk826Fs .tr-view-route.rk826-fs-view .tr-route-loc{ bottom: 56px !important; }
+html body #rk826Fs .tr-view-route.rk826-fs-view .tr-route-toast{ bottom: 58px !important; }
+
+/* 도로 CCTV — 6분할 그리드가 100% 화면을 가득 채움 */
+html body #rk826Fs .tr-view-cctv.rk826-fs-view{ padding-top: 46px !important; }
+html body #rk826Fs .tr-view-cctv.rk826-fs-view > .tr-view-head{ margin: 4px 8px 2px !important; flex: 0 0 auto !important; }
+html body #rk826Fs .tr-view-cctv.rk826-fs-view > #cctvGrid{ padding: 2px 10px 4px !important; gap: 8px !important; }
+
+/* ③-b CCTV 개별 타일 — 그 타일 하나만 100% 전체화면(16:9 원본 비율 유지 · 검은 바탕) */
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile{
+  position: absolute !important; inset: 0 !important;
+  width: auto !important; height: auto !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: #020a14 !important; overflow: hidden !important; z-index: 1 !important;
+  display: flex !important; flex-direction: column !important;
+  padding-top: 46px !important; box-sizing: border-box !important;
+}
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-media{ flex: 1 1 auto !important; min-height: 0 !important; width: 100% !important; }
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-cap{ display: none !important; }
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile video,
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile .tr-cctv-img{
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: contain !important; object-position: center center !important; background: transparent !important;
+}
+
+/* 좁은 폰(≤380px) 보정 */
+@media (max-width: 380px){
+  html body #rk826Fs .rk826-fs-ttl b{ font-size: 12.5px; }
+  html body #rk826Fs .rk826-fs-badge{ font-size: 9px; padding: 2px 6px; }
+  html body #rk826Fs .rk826-fs-close{ height: 30px; padding: 0 10px 0 6px; font-size: 11.5px; }
+}
