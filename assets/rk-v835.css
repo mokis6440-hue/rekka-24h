@@ -1,0 +1,141 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v835.css — v835 로컬 미리보기 (커밋·푸시·배포 금지 · worker.js 무수정)
+     ① 음성 대화방(#rk816lRoom) 투명 «레키» 4상태 레이어(#rk835AlphaLayer)
+        · VP9 alpha .webm 4종(idle·listening·speaking·happy) 을 배경 영상 위에 배경 없이 띄운다
+        · 중앙 3색 유리 원형 톡마이크(#rk816uCenter)는 «하단 도크»로 내려가고
+          레키가 중앙 하단(실루엣 표시 폭 = 화면 폭 약 38% · 아담하게 · pointer-events:none)에 자유롭게 선다
+        · 위치·크기는 rk-v835.js 가 실측(--rk835-s · --rk835-bottom · --rk835-submax)으로 잡는다
+     ② 폴백(.rk835-fb) — VP9 alpha 미지원/디코드 실패 시 정적 투명 PNG(rk-alpha-idle.png)
+        · 검정 네모 절대 금지 — 알파 확인(canvas 픽셀) 통과 전에는 레이어를 아예 표시하지 않는다
+     ③ 긴급 실폰 버그 2건(2026-12-25 07:35)
+        · 다크모드 입력창 흰 배경 + 연한 글씨 → 글씨·커서·플레이스홀더 대비 확정
+        · 키보드 열림(.kb-open) 첫 인사 말풍선 숨김(v814 규칙) → 다시 보이게 (rk-v835.js 가 스크롤 맨 아래)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 투명 레키 4상태 레이어 ═══════════════════════════════════════════════ */
+html body #rk816lRoom #rk835AlphaLayer{
+  position:absolute; left:50%; z-index:5;
+  width:var(--rk835-s, 198px); height:var(--rk835-s, 198px);
+  max-width:48.5vw; /* 실루엣 79% × 48.5vw = 38% (JS layout() 상한 0.481W 와 같은 값) */
+  bottom:var(--rk835-bottom, 150px);
+  transform:translateX(-50%);
+  display:none; pointer-events:none;
+  transition:opacity .26s ease;
+}
+html body #rk816lRoom.rk835-on #rk835AlphaLayer,
+html body #rk816lRoom.rk835-fb #rk835AlphaLayer{ display:block; }
+
+/* 대화방 안 카드(지도·CCTV·문서 등)가 열리면 레키는 잠시 숨김 */
+html body #rk816lRoom .rk816l-card:not([hidden]) ~ #rk835AlphaLayer{
+  opacity:0 !important; visibility:hidden !important;
+}
+
+html body #rk816lRoom #rk835AlphaLayer .rk835-v{
+  position:absolute; inset:0; width:100%; height:100%;
+  display:block; object-fit:contain;
+  opacity:0; transition:opacity .36s ease;
+  background:transparent !important; border:0; outline:0;
+  pointer-events:none; -webkit-user-select:none; user-select:none;
+  -webkit-user-drag:none;
+  filter:drop-shadow(0 12px 18px rgba(2,8,24,.42));
+  will-change:opacity;
+}
+html body #rk816lRoom #rk835AlphaLayer .rk835-v.is-on{ opacity:1; }
+
+/* ── 폴백: 정적 투명 PNG (idle v2 프레임) ── */
+html body #rk816lRoom #rk835AlphaLayer #rk835AlphaImg{
+  position:absolute; inset:0; width:100%; height:100%;
+  display:none; object-fit:contain; pointer-events:none;
+  filter:drop-shadow(0 12px 18px rgba(2,8,24,.42));
+  animation:rk835FbBob 3.8s ease-in-out infinite; will-change:transform;
+}
+html body #rk816lRoom.rk835-fb #rk835AlphaLayer #rk835AlphaImg{ display:block; }
+html body #rk816lRoom.rk835-fb #rk835AlphaLayer .rk835-v{ display:none !important; }
+@keyframes rk835FbBob{
+  0%,100%{ transform:translate3d(0,0,0) scale(1) }
+  50%{ transform:translate3d(0,-1.2%,0) scale(1.012) }
+}
+
+/* ══ ② 중앙 톡마이크 → 하단 도크 (레키가 중앙 하단에 설 자리) ═══════════════ */
+html body #rk816lRoom.rk835-on .rk816u-center,
+html body #rk816lRoom.rk835-fb .rk816u-center{
+  inset:auto 0 0 0 !important; top:auto !important; height:auto !important;
+  justify-content:flex-end !important;
+  padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+  gap:10px !important; z-index:7 !important;
+  --rk816u-d:84px !important;
+}
+html body #rk816lRoom.rk835-on .rk816u-micwrap,
+html body #rk816lRoom.rk835-fb .rk816u-micwrap{
+  width:84px !important; height:84px !important;
+}
+html body #rk816lRoom.rk835-on .rk816u-halo,
+html body #rk816lRoom.rk835-fb .rk816u-halo{
+  width:calc(var(--rk816u-d) * 1.9) !important; height:calc(var(--rk816u-d) * 1.9) !important;
+  filter:blur(12px) !important; opacity:.58 !important;
+}
+/* 원 안은 «레키» 미니 얼굴 대신 마이크 글리프만 (레키 본체는 투명 레이어가 맡는다) */
+html body #rk816lRoom.rk835-on .rk816u-av,
+html body #rk816lRoom.rk835-fb .rk816u-av{
+  width:64% !important; height:64% !important;
+}
+html body #rk816lRoom.rk835-on .rk816u-av img,
+html body #rk816lRoom.rk835-fb .rk816u-av img{ opacity:0 !important; }
+html body #rk816lRoom.rk835-on .rk816u-av::after,
+html body #rk816lRoom.rk835-fb .rk816u-av::after{
+  content:'' !important; display:block !important;
+  position:absolute; left:50%; top:50%; width:72%; height:72%;
+  transform:translate(-50%,-50%);
+  background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 1px 4px rgba(2,8,36,.8));
+  opacity:.96; pointer-events:none;
+}
+html body #rk816lRoom.rk835-on .rk816u-mictx,
+html body #rk816lRoom.rk835-fb .rk816u-mictx{
+  font-size:10px !important; line-height:1.1 !important; margin-top:0 !important;
+  text-shadow:0 1px 3px rgba(2,8,30,.9) !important;
+}
+/* 하단 도크 EL-LED 는 그대로(좌우 92%) — 바닥 여유만 살짝 */
+
+/* ══ ③ 자막 박스는 레키 머리 위까지만 (겹침 0) ══════════════════════════════ */
+html body #rk816lRoom.rk835-on #rk816sSub,
+html body #rk816lRoom.rk835-fb #rk816sSub{
+  max-height:min(var(--rk816y-maxh, 100dvh), var(--rk835-submax, 100dvh)) !important;
+}
+
+/* ══ ④ 긴급 ① 다크모드 입력창 글씨 투명화 — 대비 확정 ═══════════════════════ */
+/* 라이트: 흰 알약 배경 + 진한 글씨 #0b2d4d (대비 13.9:1) · 커서 동일 */
+html body #talkRoot #textInput.tr-text{
+  color:#0b2d4d !important;
+  caret-color:#0b2d4d !important;
+}
+html body #talkRoot #textInput.tr-text::placeholder{
+  color:#54718b !important; opacity:1 !important;
+}
+@media (prefers-color-scheme: dark){
+  /* 다크: 흰 배경(rk-v816s .97)을 어두운 입력칸으로 되돌리고 밝은 글씨 #f1f5f9 (대비 14.9:1) */
+  html body #talkRoot .tr-inputbar.rk816s-slim .tr-typewrap > #textInput.tr-text{
+    background:#0f2238 !important;
+    color:#f1f5f9 !important;
+    caret-color:#f1f5f9 !important;
+    border-color:#4a7ba8 !important;
+    -webkit-text-fill-color:#f1f5f9;
+  }
+  html body #talkRoot .tr-inputbar.rk816s-slim .tr-typewrap > #textInput.tr-text:focus{
+    border-color:#7dd3fc !important;
+    box-shadow:0 0 0 3px rgba(56,189,248,.26) !important;
+  }
+  html body #talkRoot .tr-inputbar.rk816s-slim .tr-typewrap > #textInput.tr-text::placeholder{
+    color:#9ec5e4 !important; opacity:1 !important;
+    -webkit-text-fill-color:#9ec5e4;
+  }
+  html body #talkRoot .tr-inputbar.rk816s-slim .tr-typewrap > .tr-typeph{
+    color:#9ec5e4 !important;
+  }
+}
+
+/* ══ ⑤ 긴급 ② 키보드 열림(.kb-open) 첫 인사 말풍선 숨김(v814 규칙) 되돌림 ══ */
+/* v814: kb-open + 인사(data-greet)만 있을 때 display:none → 화면 위가 텅 빈 단색이 됨 */
+html body #talkRoot.kb-open .tr-bubbles .tr-msg[data-greet="1"]{
+  display:flex !important;
+}
