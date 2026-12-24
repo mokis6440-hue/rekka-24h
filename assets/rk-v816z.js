@@ -597,7 +597,11 @@
   }
 
   /* ── 픽셀 기반 4모서리 자동 감지 (밝기 Otsu → 가장 큰 덩어리 → 볼록껍질 → 최대 넓이 4각형) ── */
-  function detectQuadPixels(img) {
+  function detectQuadPixels(img, opts) {
+    opts = opts || {};
+    var minComp = (opts.minComp != null) ? Number(opts.minComp) : 0.05;
+    var minFrac = (opts.minFrac != null) ? Number(opts.minFrac) : 0.05;
+    var minRatio = (opts.minRatio != null) ? Number(opts.minRatio) : 0.80;
     try {
       var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
       if (!sw || !sh) return null;
@@ -649,7 +653,7 @@
           }
           if (area > bestArea) { bestArea = area; bestRoot = s; }
         }
-        if (bestRoot < 0 || bestArea < N * 0.05) return null;
+        if (bestRoot < 0 || bestArea < N * minComp) return null;
         /* 표시 다시 칠하기 + 경계점 수집 */
         var inComp = new Uint8Array(N); var sp2 = 0; stack[sp2++] = bestRoot; inComp[bestRoot] = 1;
         var bpts = [];
@@ -715,7 +719,7 @@
         var qa = quadArea(quad), ha = quadArea(hull);
         var ratio = ha > 0 ? qa / ha : 0;
         var frac = qa / (w * h);
-        var ok = ratio >= 0.80 && frac >= 0.05 && frac <= 0.985 && bestArea >= N * 0.05;
+        var ok = ratio >= minRatio && frac >= minFrac && frac <= 0.985 && bestArea >= N * minComp;
         return { ok: ok, quad: quad, ratio: ratio, areaFrac: frac, compFrac: bestArea / N, hullN: hull.length, w: w, h: h, sc: sc, thr: thr, borderMean: bm, inv: inv };
       }
 
@@ -953,6 +957,75 @@
     try { window.__rk816zToast = { msg: msg, at: now() }; } catch (e1) {}
   }
 
+  /* v820 — 사진 탭 [저장·분석] 자동 문서 펴기: 문서·명함이 뚜렷하게 감지되면(작은 명함 포함) 원근 보정본을 돌려준다
+     · 판형(세로 문서·명함 비율)과 모서리 기울기를 확인해 애매한 물체는 건드리지 않는다(안전 우선) */
+  /* v820 — 테두리(배경) 색과의 차이를 밝기로 바꾼 보조 캔버스: 색 맞춤 머리말이 있는 명함·문서도 한 덩어리로 잡는다 */
+  function borderDiffCanvas(im) {
+    try {
+      var sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height;
+      var maxD = 560, sc = Math.min(1, maxD / Math.max(sw, sh));
+      var w = Math.max(24, Math.round(sw * sc)), h = Math.max(24, Math.round(sh * sc));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(im, 0, 0, w, h);
+      var d = ctx.getImageData(0, 0, w, h).data;
+      var br = 0, bg = 0, bb = 0, n = 0;
+      function acc(x, y) { var i = (y * w + x) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; n++; }
+      for (var x = 0; x < w; x++) { acc(x, 0); acc(x, h - 1); }
+      for (var y = 0; y < h; y++) { acc(0, y); acc(w - 1, y); }
+      br /= n; bg /= n; bb /= n;
+      var out = ctx.createImageData(w, h), od = out.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb;
+        var g = Math.min(255, Math.round(Math.sqrt(dr * dr + dg * dg + db * db) * 0.62));
+        od[i] = od[i + 1] = od[i + 2] = g; od[i + 3] = 255;
+      }
+      ctx.putImageData(out, 0, 0);
+      return { img: cv, w: w, h: h };
+    } catch (e0) { return null; }
+  }
+  function autoFlatten(dataUrl) {
+    return loadImg(dataUrl).then(function (im) {
+      if (!im) return { ok: false, why: 'img' };
+      var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+      var optsD = { minComp: 0.012, minFrac: 0.012, minRatio: 0.84 };
+      function judge(det) {
+        if (!det || !det.corners) return null;
+        if (!det.ok) return { det: det, pass: false, why: 'weak' };
+        var c = det.corners;
+        var wTop = dist(c[0], c[1]), wBot = dist(c[3], c[2]), hL = dist(c[0], c[3]), hR = dist(c[1], c[2]);
+        var wAvg = (wTop + wBot) / 2, hAvg = (hL + hR) / 2;
+        var aspect = wAvg / hAvg;
+        var skew = Math.max(wTop / Math.max(1, wBot), wBot / Math.max(1, wTop), hL / Math.max(1, hR), hR / Math.max(1, hL));
+        var frac = (quadArea(c) / (W * H));
+        var why = '';
+        if (wAvg < 24 || hAvg < 24) why = 'small';
+        else if (aspect < 0.42 || aspect > 2.6) why = 'aspect';
+        else if (frac >= 0.88 && skew <= 1.06) why = 'flat';
+        return { det: det, corners: c, w: wAvg, h: hAvg, aspect: aspect, skew: skew, frac: frac, pass: !why, why: why };
+      }
+      var d0 = null, d1 = null;
+      try { d0 = judge(detectQuadPixels(im, optsD)); } catch (e0) {}
+      try {
+        var bd = borderDiffCanvas(im);
+        if (bd) {
+          var dc = detectQuadPixels(bd.img, optsD);
+          if (dc && dc.corners) {
+            var sx = W / bd.w, sy = H / bd.h;
+            dc.corners = dc.corners.map(function (p) { return { x: Math.round(p.x * sx), y: Math.round(p.y * sy) }; });
+            d1 = judge(dc);
+          }
+        }
+      } catch (e1) {}
+      var pick = (d1 && d1.pass) ? d1 : ((d0 && d0.pass) ? d0 : null);
+      if (!pick) {
+        var weak = (d0 && d0.why === 'weak') || (d1 && d1.why === 'weak');
+        return { ok: false, why: weak ? 'weak' : ((d1 && d1.why) || (d0 && d0.why) || 'none') };
+      }
+      var out = warpQuad(im, pick.corners, { maxSide: 1600 });
+      if (!out || !out.dataUrl) return { ok: false, why: 'warp' };
+      return { ok: true, url: out.dataUrl, w: out.w, h: out.h, det: { ratio: pick.det.ratio, areaFrac: pick.frac, skew: pick.skew, aspect: pick.aspect } };
+    });
+  }
   function docScanStart(dataUrl, opts) {
     opts = opts || {};
     var cam = null; try { cam = window.__talkCam || null; } catch (e0) {}
@@ -1127,6 +1200,7 @@
     ver: V,
     marketOpen: openMarketZ, marketClose: closeMarketZ, filterZkt: filterZkt,
     docScan: docScanStart, docApply: applyDoc, docUndo: undoDoc, docRedoAuto: redoAuto, docClose: closeDocOverlay,
+    autoFlatten: autoFlatten, showDocUndo: showDocUndo,
     docDetect: function (dataUrl) { return loadImg(dataUrl).then(function (im) { if (!im) return null; var d = detectQuadPixels(im); return d; }); },
     docWarp: function (dataUrl, corners) { return loadImg(dataUrl).then(function (im) { if (!im) return null; return warpQuad(im, corners, {}); }); },
     state: function () { return { ver: V, market: window.__rk816zMarket || null, reg: window.__rk816zReg || null, loc: window.__rk816zMktLoc || null, its: window.__rk816zIts || null, doc: window.__rk816zDoc || null }; }

@@ -217,13 +217,40 @@
   }
   function msg(t) { var m = $('rkr-msg'); if (m) m.textContent = t || ''; }
 
+  /* v820 (#164230) — 사고제보 창을 뒤로가기 LIFO 스택(qtalk.rkStack · key 'rkrep')에 올린다 */
+  var _rkRepOnStack = false;
+  function repStackPush() {
+    try {
+      var tk = window.__talk; if (!tk || !tk.rkStack) return;
+      var st = tk.rkStack; _rkRepOnStack = true;
+      for (var i = 0; i < st.length; i++) if (st[i].key === 'rkrep') { st[i].closeFn = function () { closeReport(true); }; return; }
+      st.push({ key: 'rkrep', closeFn: function () { closeReport(true); } });
+      try { history.pushState({ rkTalk: 1, d: st.length, k: 'rkrep' }, '', location.href); } catch (e0) {}
+      try { window.__talkNavDepth = st.length; window.__talkNavPath = st.map(function (x) { return x.key; }); } catch (e1) {}
+    } catch (e2) {}
+  }
+  function repStackRemove() {
+    try {
+      if (!_rkRepOnStack) return; _rkRepOnStack = false;
+      var tk = window.__talk; if (!tk || !tk.rkStack) return;
+      var st = tk.rkStack; var i = -1;
+      for (var k = 0; k < st.length; k++) if (st[k].key === 'rkrep') { i = k; break; }
+      if (i < 0) return;
+      var wasTop = (i === st.length - 1);
+      st.splice(i, 1);
+      try { window.__talkNavDepth = st.length; window.__talkNavPath = st.map(function (x) { return x.key; }); } catch (e1) {}
+      if (wasTop) { try { history.back(); } catch (e2) {} }
+    } catch (e3) {}
+  }
   function openReport(tab, id) {
     buildReport();
     var d = $('rkr-sheet');
     if (!d) return false;
     stopOthers();
+    var wasHidden = !!d.hidden;
     d.hidden = false;
     try { document.documentElement.classList.add('rkr-on'); } catch (e) {}
+    if (wasHidden) repStackPush();
     if (tab) setTab(tab);
     if (id) showDetail(id);
     else {
@@ -232,11 +259,13 @@
     }
     return true;
   }
-  function closeReport() {
+  function closeReport(fromBack) {
     var d = $('rkr-sheet');
+    var wasOpen = !!(d && !d.hidden);
     if (d) d.hidden = true;
-    try { if ($('rkr-sos') && !$('rkr-sos').hidden) return false; } catch (e) {}
+    try { if ($('rkr-sos') && !$('rkr-sos').hidden) { if (wasOpen && !fromBack) repStackRemove(); return false; } } catch (e) {}
     try { document.documentElement.classList.remove('rkr-on'); } catch (e2) {}
+    if (wasOpen && !fromBack) repStackRemove();
     return true;
   }
 

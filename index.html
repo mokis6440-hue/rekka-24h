@@ -137,7 +137,7 @@ html #rk-cf-splash {
 }
 #rk-cf-splash .cf-emblem .cf-ring { position: absolute; inset: -9px; border-radius: 50%; border: 1.2px dashed rgba(253, 224, 71, .5); animation: cfSpin 18s linear infinite; }
 
-/* 살아 움직이는 레키 주행 영상 — TV CF 화면 (3초 경량 클립 assets/rekki-cf-intro) */
+/* 살아 움직이는 레키 주행 영상 — TV CF 화면 (v820 — 레키가 추레라(세미 트레일러)를 끄는 2.0초 경량 클립 assets/rekki-cf-intro-semi) */
 #rk-cf-splash .cf-screen {
   position: relative; z-index: 2; width: clamp(268px, 84vw, 350px); aspect-ratio: 16 / 9; border-radius: 22px;
   overflow: hidden; background: #04102a; border: 1.5px solid rgba(253, 224, 71, .58);
@@ -220,9 +220,9 @@ html #rk-cf-splash {
       <img class="cf-logo" src="assets/logo-orb.png?v=800u" alt="렉카연대 공식 로고" width="66" height="66" decoding="async">
     </div>
     <div class="cf-screen">
-      <video class="cf-video" autoplay muted playsinline loop preload="auto" poster="assets/rekki-3d-base.png?v=800u" width="960" height="540" aria-label="달리는 렉카연대 레키 가족 주행 영상" tabindex="-1" disablepictureinpicture>
-        <source src="assets/rekki-cf-intro.webm?v=801z" type="video/webm">
-        <source src="assets/rekki-cf-intro.mp4?v=801z" type="video/mp4">
+      <video class="cf-video" autoplay muted playsinline loop preload="auto" poster="assets/rekki-cf-intro-semi.jpg?v=820" width="960" height="540" aria-label="렉카연대 레키가 추레라(세미 트레일러)를 끄는 영상" tabindex="-1" disablepictureinpicture>
+        <source src="assets/rekki-cf-intro-semi.webm?v=820" type="video/webm">
+        <source src="assets/rekki-cf-intro-semi.mp4?v=820" type="video/mp4">
       </video>
     </div>
     <div class="cf-slogan">
@@ -233,7 +233,7 @@ html #rk-cf-splash {
   </div>
   <div class="cf-foot">
     <p class="cf-sig">렉카연대 · 레키와 함께</p>
-    <div class="cf-prog"><span class="cf-prog-tx" id="rkCfCount">3.0초</span><span class="cf-bar" id="rkCfBar" role="progressbar" aria-label="인트로 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-hidden="false"><i id="rkCfBarFill"></i></span></div>
+    <div class="cf-prog"><span class="cf-prog-tx" id="rkCfCount">2.0초</span><span class="cf-bar" id="rkCfBar" role="progressbar" aria-label="인트로 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-hidden="false"><i id="rkCfBarFill"></i></span></div>
     <p class="cf-hint"><b>어디든 톡</b> — 바로 열기</p>
     <button type="button" class="cf-skip" id="rkCfSkip" aria-label="인트로 건너뛰기 — 바로 톡방으로 들어가기">바로 들어가기 <span aria-hidden="true">›</span></button>
   </div>
@@ -256,11 +256,11 @@ html #rk-cf-splash {
   }
   try { if (window.performance && performance.mark) performance.mark('rkcf-head'); } catch (eM) {}
   var TALK_URL = './talk.html?v=803';
-  /* v818c (사장님 2026-12-24 06:28~29) — 이 첫 인트로 «1개만» 3.0초로 통일. 첫 방문·재방문(같은 날 2회차 포함) 모두 보여 준다.
+  /* v818c (사장님 2026-12-24 06:28~29) — 이 첫 인트로 «1개만» 3.0초로 통일 → v820 (#164184) «레키 추레라 견인» 2.5초 → 2.0초. 첫 방문·재방문(같은 날 2회차 포함) 모두 보여 준다.
      talk.html 의 1.5초/3.0초 중간 인트로(#rk816nIntro)는 제거됐으므로 앱 실행 1회 = 인트로 1회(3.0초).
      rk_cf_seen_date_v1 은 통계/호환용으로만 기록한다(건너뛰기 판정에 쓰지 않음). */
-  var INTRO_MS = 3000;   /* 3.0초 고정 */
-  var FADE_MS = 300;
+  var INTRO_MS = 2000;   /* v820 (#164184) — 레키 추레라 견인 영상 2.0초 고정 */
+  var FADE_MS = 250;
   var _today = '';
   try { var _d = new Date(); _today = _d.getFullYear() + '-' + ('0' + (_d.getMonth() + 1)).slice(-2) + '-' + ('0' + _d.getDate()).slice(-2); } catch (eD) {}
   var _replay = /[?&](cf=1|splash=1)(?:[=&]|$)/.test(q);
@@ -319,7 +319,7 @@ html #rk-cf-splash {
     p = Math.max(0, Math.min(1, p)); ST.progress = p;
     try { if (barFill) barFill.style.width = (p * 100).toFixed(2) + '%'; } catch (e0) {}
     try { if (barWrap) barWrap.setAttribute('aria-valuenow', String(Math.round(p * 100))); } catch (e1) {}
-    try { if (countEl) countEl.textContent = (INTRO_MS / 1000).toFixed(1) + '초'; } catch (e2) {}   /* v818c — 라벨 «3.0초» 고정(총 길이) · 진행률은 막대가 정확히 3.0초에 0→100% */
+    try { if (countEl) countEl.textContent = (INTRO_MS / 1000).toFixed(1) + '초'; } catch (e2) {}   /* v820 — 라벨 «2.0초» 고정(총 길이) · 진행률은 막대가 정확히 2.0초에 0→100% */
   }
   function leave(delay, reason) {
     if (done) return; done = true;
@@ -339,7 +339,7 @@ html #rk-cf-splash {
     paint(p);
     if (p < 1) rafId = requestAnimationFrame(tick);
   }
-  /* 첫 화면이 실제로 그려지는 순간에 맞춰 정확히 3.0초를 센다 — 진행 바·카운트다운 3.0초 → fade → talk.html */
+  /* 첫 화면이 실제로 그려지는 순간에 맞춰 정확히 2.0초를 센다 — 진행 바·카운트다운 2.0초 → fade → talk.html */
   function startTimers() {
     if (started) return; started = 1;
     ST.sWall = Date.now(); ST.sPerf = (window.performance && performance.now) ? performance.now() : ST.sWall;

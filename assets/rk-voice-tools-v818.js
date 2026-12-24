@@ -452,10 +452,10 @@
   function runFeeCalc(args, text) {
     var t = T(); var pre = null;
     try { if (t.rkDocSetPrefillText) pre = t.rkDocSetPrefillText(text); } catch (e) {}
-    try { t.openSimpleFee(pre ? { prefill: pre } : {}); } catch (e) {}
-    try { if (t.sfMaxLock) t.sfMaxLock('open'); } catch (e2) {}
+    try { if (t.openDocSet) t.openDocSet('fee'); } catch (e) {}
+    try { if (pre && t.rkDocSetApplyPrefill) t.rkDocSetApplyPrefill(pre); } catch (e1) {}
     log('fee_calc', { prefill: !!pre });
-    return { reply: '네! 견인 요금 계산기를 열었어요. 차종과 거리, 짐 여부를 말씀하시면 표준요금표로 바로 계산해 드릴게요.' };
+    return { reply: '네! 2장 통합 세트의 2/2 표준요금 계산서를 열었어요. 차종과 거리, 짐 여부를 말씀하시면 표준요금표로 바로 계산해 드릴게요.' };
   }
 
   /* ── 8. 외관 변경 — 글자 투명도 · 색 · 크기 · 모양 · 배경(관리자 4984 인증에서만) ── */
@@ -465,6 +465,8 @@
   }
   function matchTextAlpha(text) {
     var s = stripWake(text); if (!s) return null;
+    /* v820 (#164292) — 외관(글자 투명도) 변경은 «관리자»가 명시된 문장에서만 */
+    if (!/관리자/.test(s)) return null;
     if (!/(글자|글씨|문구|텍스트|라벨|폰트)/.test(s)) return null;
     if (!/(투명|반투명|흐리|흐려|연하게|진하게|보이게|선명|원래대로)/.test(s)) return null;
     return { raw: s };
@@ -476,6 +478,8 @@
   }
   function matchUiColor(text) {
     var s = stripWake(text); if (!s) return null;
+    /* v820 (#164292) — 외관(버튼·글자 색) 변경은 «관리자»가 명시된 문장에서만 */
+    if (!/관리자/.test(s)) return null;
     var color = /(노란색|노란|노랗게|노랗|노랑|빨간색|빨간|빨강|빨갛게|빨갛|파란색|파란|파랑|파랗게|파랗|초록색|초록|검정색|검정|검은|흰색|하얀|하얗게|회색|주황색|주황|보라색|보라|하늘색|분홍색|분홍|핑크|남색|네이비|블랙|화이트|그레이|레드|블루|그린|옐로)/.test(s);
     if (!color) return null;
     if (!/(버튼|제목|탭|표|머리글|헤더|카드|소분류|글자|글씨|이거|방금|눌렀던|선택한|전체|메뉴|칩|시트|패널)/.test(s)) return null;
@@ -489,6 +493,11 @@
   var BG_WORDS = /(배경|바탕|밤하늘|별밤|물방울|시냇물|냇물|시내|계곡|바닷가|바다|해수욕장|해변|파도|그라데이션|단색|어둡게|검정\s*배경|자동차\s*사진|크레인\s*사진|그라데이션으로|겨울|눈\s*오|눈\s*내|설경|벚꽃|봄\s*풍경|봄\s*꽃|가을|단풍|숲|풍경\s*화면|풍경화면|원래화면|원래\s*화면|기본\s*배경|배경\s*(초기화|빼|지워|없애))/;
   function matchAppearance(text) {
     var s = stripWake(text); if (!s) return null;
+    /* v820 (#164265·#164292) — 전역 외관·화면·버튼 변경 가드는 문장에 «관리자»가 명시된 경우에만 동작 */
+    if (!/관리자/.test(s)) return null;
+    if (/(놔둬|놓아둬|그냥\s*둬|그대로\s*둬|유지해|건드리지\s*마)/.test(s)) return null;
+    /* «나 관리자인데 배경 바꿔» → «관리자» 호칭은 지우고 외관 명령 본문만 본다 */
+    s = s.replace(/(나\s*)?관리자인?데?|관리자/g, ' ').replace(/\s+/g, ' ').trim() || stripWake(text);
     var t = s.replace(/\s+/g, '');
     /* 원래대로(외관 규칙이 있을 때) */
     if (/(원래대로|원복|되돌려|초기화|리셋|원래화면변경|원래화면|원래\s*화면|기본\s*배경|기본배경|배경\s*(초기화|빼|지워|없애))/.test(s) && !/(배율|확대|축소|화면\s*크기)/.test(s)) return { raw: s };
@@ -526,7 +535,11 @@
   function runLedgerW(args, text) { return ex('runLedger', args, text); }
   function matchHandDocW(text) { return exm('matchHandDoc', text); }
   function runHandDocW(args, text) { return ex('runHandDoc', args, text); }
-  function matchMakeBgW(text) { return exm('matchMakeBg', text); }
+  function matchMakeBgW(text) {
+    /* v820 (#164292) — 새 배경 만들기도 «관리자» 명시 시에만 */
+    if (!/관리자/.test(String(text || ''))) return null;
+    return exm('matchMakeBg', text);
+  }
   function runMakeBgW(args, text) { return ex('runMakeBg', args, text); }
   function matchSizeW(text) { return exm('matchSize', text); }
   function runSizeW(args, text) { return ex('runSize', args, text); }

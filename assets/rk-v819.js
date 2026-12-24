@@ -117,8 +117,7 @@
       + '<div class="r819-tabrow">'
       + '  <div class="r819-tabs" role="tablist" aria-label="서류 3장 전환">'
       + '    <button type="button" class="r819-tab on" role="tab" data-r819tab="0" id="rk819Tab0" aria-selected="true"><i>1</i><span>동의서</span></button>'
-      + '    <button type="button" class="r819-tab" role="tab" data-r819tab="1" id="rk819Tab1" aria-selected="false"><i>2</i><span>요금표</span></button>'
-      + '    <button type="button" class="r819-tab" role="tab" data-r819tab="2" id="rk819Tab2" aria-selected="false"><i>3</i><span>계산서</span></button>'
+      + '    <button type="button" class="r819-tab" role="tab" data-r819tab="1" id="rk819Tab1" aria-selected="false"><i>2</i><span>계산서</span></button>'
       + '  </div>'
       + '  <button type="button" class="r819-swipe" id="rk819LookupBtn" aria-label="견적조회 — 지난 계산서·동의서·사진 검색"><em>⇄</em>견적조회</button>'
       + '</div>';
@@ -133,9 +132,10 @@
     var h = '';
     h += '<div class="r819-head-green"><div class="hg-l"><small>국토교통부 표준요금 기준 · 차량 구난</small><b>구난 동의서</b></div>'
       + '<div class="hg-r"><em>[별지 제15호서식]</em><span id="csWhen"></span></div></div>';
-    /* 좌우 2열 통합 카드 */
-    h += '<div class="r819-card" id="r819ConsentCar">'
-      + '<div class="r819-cols2">'
+    /* 좌우 2열 통합 카드 — v820 접이식(#164003·#164018): 미입력 시 펼침 · 채워지면 자동 접힘 · 탭하면 다시 펼쳐 수정 */
+    h += '<div class="r819-card rk820-fold open" id="r819ConsentCar" data-rk820fold="car">'
+      + '<button type="button" class="rk820-fold-h" id="rk820CarFoldH" aria-expanded="true"><span class="ic">🚗</span><b>사고 차량·공급자 정보</b><span class="sum" id="rk820CarSum">미입력</span><span class="cv">▾</span></button>'
+      + '<div class="rk820-fold-b"><div class="r819-cols2">'
       + ' <div class="col">'
       + '  <div class="r819-colhd"><span class="ic">🚗</span><b>사고 차량·운전자</b>'
       + '    <button type="button" class="tap" data-r819pick="own" aria-label="사고 차량·운전자 탭해서 입력 — 사진·갤러리·손글씨·문자">탭해서 입력 <i>📷 ✍️ ⌨️</i></button></div>'
@@ -154,9 +154,9 @@
       + kv('사업장소재지', 'r819biz-addr', 'biz.addr', '○○시 ○○구 ○○로 00')
       + kv('연락처', 'r819biz-tel', 'biz.tel', '010-0000-0000')
       + ' </div>'
-      + '</div></div>';
+      + '</div></div></div>';
     /* 구난 요금 및 세부 내역 */
-    h += '<div class="r819-feehd"><b>구난 요금 및 세부 내역</b><span class="sync">요금표 자동 동기화</span><span class="tot"><span id="r819CTot">0</span>원</span></div>';
+    h += '<div class="r819-feehd"><b>구난 요금 · 세부 내역</b><span class="sync">요금표 자동 동기화</span><span class="tot"><span id="r819CTot">0</span>원</span></div>';
     h += '<div class="r819-acc tow" data-r819acc="c-tow"><button type="button" class="acc-h"><span class="ic">🚛</span><span class="mid"><span class="nm">견인운임</span><span class="sub" id="r819CTowSub">—</span></span><b class="amt" id="r819CTowAmt">0원</b><span class="cv">▾</span></button>'
       + '<div class="acc-b"><div id="r819CTowLines"></div><button type="button" class="r819-chip" data-r819goto="1" style="margin-top:6px">요금표에서 수정 →</button></div></div>';
     h += '<div class="r819-acc crane" data-r819acc="c-crane"><button type="button" class="acc-h"><span class="ic">🏗️</span><span class="mid"><span class="nm">구난장비</span><span class="sub" id="r819CCraneSub">—</span></span><b class="amt" id="r819CCraneAmt">0원</b><span class="cv">▾</span></button>'
@@ -200,11 +200,10 @@
       + '<input id="' + id + '" data-r819f="' + field + '" type="text" autocomplete="off" placeholder="' + esc(ph) + '"></div>';
   }
 
-  /* ══ 2/3 표준요금표 ════════════════════════════════════════════════════ */
-  function feeHtml() {
+  /* ══ 계산서 페이지 — 요금 항목 접이식 입력(옛 2/3 표준요금표를 2/2 계산서 안으로 통합 #164082) ══ */
+  function feeAccHtml() {
     var t = T();
     var h = '';
-    h += '<div class="r819-feehead"><h3>표준 요금표 · 접이식 입력</h3><small>기본은 한 줄 접힘 · 누르면 펼쳐져요</small></div>';
     /* 견인운임 */
     h += '<div class="r819-acc tone-tow" data-r819acc="f-tow"><button type="button" class="acc-h"><span class="ic">🚛</span><span class="mid"><span class="nm">견인운임 <span class="autoChip">계산 자동</span></span><span class="sub" id="r819FTowSub">—</span></span><b class="amt" id="r819FTowAmt">0원</b><span class="cv">▾</span></button>'
       + '<div class="acc-b">'
@@ -249,14 +248,11 @@
       + '  <button type="button" class="r819-chip" id="r819SafetyOn" data-r819safety="1"><i>□</i>안전조치 15,000원</button>'
       + '  <button type="button" class="r819-chip" id="r819SafetyFlame" data-r819safety="flame"><i>□</i>불꽃신호기 +15,000원</button>'
       + '</div></div></div>';
-    /* 전체 표 구성 · 실시간 반영 확인 */
-    h += '<div class="r819-fulltbl"><div class="fhd"><i class="dot"></i><b>전체 표 구성</b><span class="live">실시간 반영 확인</span><span class="stamp off" id="r819Stamp">변경하면 바로 반영돼요</span></div>'
-      + '<table class="r819-tbl" id="r819FullTbl"><colgroup><col style="width:27%"><col style="width:43%"><col style="width:30%"></colgroup>'
-      + '<thead><tr><th>구분</th><th>선택 · 수량</th><th>금액</th></tr></thead><tbody id="r819FullBody"></tbody></table></div>';
+    /* (옛 2/3 «요금표» 페이지의 «전체 표 구성» 표는 2/2 계산서 아래 공식 [붙임 1] 전체 표로 통합 — 여기서는 더 이상 만들지 않는다) */
     return h;
   }
 
-  /* ══ 3/3 표준요금계산서 ════════════════════════════════════════════════ */
+  /* ══ 2/2 표준요금 계산서 (요금표 입력 + 계산서 입력 + 공식 전체 표 통합) ═════════ */
   function invoiceHtml() {
     var h = '';
     h += '<div class="r819-invhead"><small>국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</small><b>차량 견인·구난 운임 요금 표준계산서</b></div>';
@@ -296,12 +292,13 @@
       + ' <div class="trow"><label>일시</label><div class="via1"><span class="tag o">시작</span><input id="r819Start" data-r819f="towStart" type="text" autocomplete="off" placeholder="2026.12.24 06:40"></div></div>'
       + ' <div class="trow"><label></label><div class="via1"><span class="tag d">도착</span><input id="r819End" data-r819f="towEnd" type="text" autocomplete="off" placeholder="2026.12.24 07:05"></div></div>'
       + '</div></div>';
-    h += '<div class="r819-invnote">🖨 인쇄·PDF는 접혀 있어도 공식 양식 그대로 전체 표(경로·작업자 전원)가 펼쳐져 출력돼요 — 위 입력 바는 숨기고 아래 [붙임 1] 전체 표만 A4 1장.<span class="fit">📐 A4 1장 자동 맞춤 — 작업자 1~7명 · 경유지 복수 · 긴 주소도 글씨·줄 간격 자동 조절로 전부 표시</span></div>';
-    h += '<div class="r819-divider"><i></i><span>↑ 화면을 위로 쓸어 올리면 — 아래에 <b>작성된 완료표</b>가 이어져요</span><i></i></div>';
-    h += '<div class="r819-fulltbl"><div class="fhd"><i class="dot"></i><b>작성된 완료표 · 전체 표 구성</b><span class="live">실시간 반영 확인</span><span class="stamp off" id="r819InvStamp">변경하면 바로 반영돼요</span></div>'
-      + '<div class="r819-paper" id="r819Paper"><table class="pinv" id="r819InvTbl"><colgroup><col style="width:22px"><col style="width:23.5%"><col style="width:39%"><col style="width:18%"><col style="width:11.5%"></colgroup>'
-      + '<thead><tr><th></th><th>구분</th><th>산출내역</th><th>금액</th><th>비고</th></tr></thead><tbody id="r819InvBody"></tbody></table></div>'
-      + '<div class="r819-invnote" style="padding-top:6px">미적용(0원/없음) 항목은 출력 기준대로 숨겼어요 — 청구된 금액이 있는 항목만 보이고, 칸을 탭하면 📷 ✍️ ⌨️ 4갈래로 고칠 수 있어요.</div></div>';
+    /* 요금 항목 입력 (옛 2/3 표준요금표 — 미입력만 펼침·채워지면 자동 접힘) */
+    h += '<div class="rk820-subhd2" id="rk820FeeHead"><b>요금 항목</b><small>미입력만 펼침 · 채워지면 자동 접힘</small></div>';
+    h += feeAccHtml();
+    h += '<div class="rk820-sheetsec" id="rk820InvSec">'
+      + '<div class="rk820-sheethd"><i class="dot"></i><b>작성된 완료표 · 전체 표 구성</b><span class="live">실시간 반영 확인</span><span class="stamp off" id="r819InvStamp">변경하면 바로 반영돼요</span></div>'
+      + '<div class="rk820-official" id="rk820InvSheet" aria-label="차량 견인·구난 운임 요금 표준계산서 — 작성된 완료표 전체 표"></div>'
+      + '<div class="r819-invnote" style="padding-top:6px">완료·적용된 항목만 표시돼요 — 위 입력 바에서 채우거나 고치면 이 공식 전체 표에 바로 반영됩니다. (A4 인쇄·PDF·저장은 공식 양식 전체)</div></div>';
     return h;
   }
 
@@ -311,8 +308,7 @@
     host.id = 'rk819Host';
     host.innerHTML = ''
       + '<div class="r819-page on" data-rk819p="0"><div class="r819-scroll" id="r819Sc0">' + consentHtml() + '</div></div>'
-      + '<div class="r819-page" data-rk819p="1"><div class="r819-scroll" id="r819Sc1">' + feeHtml() + '</div></div>'
-      + '<div class="r819-page" data-rk819p="2"><div class="r819-scroll" id="r819Sc2">' + invoiceHtml() + '</div></div>';
+      + '<div class="r819-page" data-rk819p="1"><div class="r819-scroll" id="r819Sc1">' + invoiceHtml() + '</div></div>';
     var track = document.getElementById('dsTrack');
     if (track && track.parentNode === wrap) wrap.insertBefore(host, track); else wrap.appendChild(host);
     buildPick(wrap); buildPrintSheet(wrap); buildLookup(wrap);
@@ -748,8 +744,22 @@
     return rows;
   }
 
-  /* 화면 계산서 완성표 (청구된 금액이 있는 항목만 · 미적용/0원 숨김) */
+  /* 화면 계산서 완성표 — v820: 요약 몇 줄 대신 공식 [붙임 1] 전체 표(피견인차·공급자·견인차·경로·작업자 + 적용 항목 전부)를 그대로 렌더 */
   function paintInvoiceTable(c) {
+    var box = document.getElementById('rk820InvSheet'); if (!box) return;
+    var html = '';
+    try { html = printBodyHtml('invoice', 'calc'); } catch (e0) { html = ''; }
+    if (!html) html = '<div class="rk820-official-empty">2/3 요금표에서 구간·거리를 고르면 여기에 공식 표준계산서 전체 표가 채워집니다.</div>';
+    if (box.__last !== html) {
+      box.innerHTML = html; box.__last = html;
+      try {
+        var trs = box.querySelectorAll('.itbl tbody tr');
+        window.__rk820InvSheet = { len: html.length, rows: trs.length, hasBox: !!box.querySelector('.box'), at: Date.now() };
+      } catch (e1) {}
+    }
+  }
+  /* v820(옛 요약표) — 사용하지 않음(참고용으로 남김: 다른 헬퍼가 없으면 건드리지 않는다) */
+  function paintInvoiceTableOld(c) {
     var body = document.getElementById('r819InvBody'); if (!body) return;
     var d = S();
     var rows = invoiceTableRows(c);
@@ -1106,24 +1116,24 @@
     if (sFl) { sFl.classList.toggle('on', !!(d.safetyOn && d.safetyFlame)); var i2 = sFl.querySelector('i'); if (i2) i2.textContent = (d.safetyOn && d.safetyFlame) ? '☑' : '□'; }
     setTxt('r819FSafetySub', c.safety.on ? (c.safety.flame ? '불꽃신호기 포함' : '안전조치') : '없음');
     setTxt('r819FSafetyAmt', c.safety.on ? wonW(c.safety.amount) : '없음');
-    /* 전체 표 구성 */
+    /* 전체 표 구성 — v820(#164018): 완료·적용된 항목만 노출(0원·미적용·선택 없음 숨김) */
     var rows = [
-      ['견인운임', c.tow.on ? (segL + ' · ' + kmL) : '미선택', c.tow.on ? won(c.tow.amount) : '—', 'f-tow'],
-      ['하체작업', c.body.on ? ((c.body.items.length ? c.body.items.join(' · ') : '하체작업') + ' ' + c.body.count + '건') : '없음', c.body.on ? won(c.body.amount) : '—', 'f-body'],
-      ['크레인', (c.crane.on ? c.crane.qty : 0) + '대', c.crane.amount ? won(c.crane.amount) : '0', 'f-crane'],
-      ['윈치', (c.winch.on ? c.winch.qty : 0) + '대', c.winch.amount ? won(c.winch.amount) : '0', 'f-crane'],
-      ['추가장비사용료', (c.craneOt.on ? c.craneOt.qty : 0) + '시간', c.craneOt.amount ? won(c.craneOt.amount) : '0', 'r819OtRow'],
-      ['안전조치', c.safety.on ? (c.safety.flame ? '불꽃신호기' : '안전조치') : '없음', c.safety.on ? won(c.safety.amount) : '—', 'f-safety'],
-      ['할증적용', surNames.length ? (surNames.join('·') + ' ' + c.pctSum + '%') : '선택 없음', surTot ? won(surTot) : '—', 'f-sur'],
-      ['소계 ①', '견인운임 + 하체작업 + 안전조치 + 할증', won(c.sub1), 'sub'],
-      ['소계 ②', '크레인 + 윈치 + 추가장비 + 돌리·보관·실비 (할증 미적용)', won(c.sub2), 'sub'],
-      ['청구 합계', '소계 ① + ② (부가세 포함)', won(c.total) + '원', 'grand']
-    ];
-    var fh = rows.map(function (r) {
+      ['견인운임', c.tow.on ? (segL + ' · ' + kmL) : '미선택', c.tow.on ? won(c.tow.amount) : '—', 'f-tow', !!c.tow.on],
+      ['하체작업', c.body.on ? ((c.body.items.length ? c.body.items.join(' · ') : '하체작업') + ' ' + c.body.count + '건') : '없음', c.body.on ? won(c.body.amount) : '—', 'f-body', !!c.body.on],
+      ['크레인', (c.crane.on ? c.crane.qty : 0) + '대', c.crane.amount ? won(c.crane.amount) : '0', 'f-crane', !!(c.crane.on && c.crane.amount > 0)],
+      ['윈치', (c.winch.on ? c.winch.qty : 0) + '대', c.winch.amount ? won(c.winch.amount) : '0', 'f-crane', !!(c.winch.on && c.winch.amount > 0)],
+      ['추가장비사용료', (c.craneOt.on ? c.craneOt.qty : 0) + '시간', c.craneOt.amount ? won(c.craneOt.amount) : '0', 'r819OtRow', !!(c.craneOt.on && c.craneOt.amount > 0)],
+      ['안전조치', c.safety.on ? (c.safety.flame ? '불꽃신호기' : '안전조치') : '없음', c.safety.on ? won(c.safety.amount) : '—', 'f-safety', !!c.safety.on],
+      ['할증적용', surNames.length ? (surNames.join('·') + ' ' + c.pctSum + '%') : '선택 없음', surTot ? won(surTot) : '—', 'f-sur', surTot > 0],
+      ['소계 ①', '견인운임 + 하체작업 + 안전조치 + 할증', won(c.sub1), 'sub', c.sub1 > 0],
+      ['소계 ②', '크레인 + 윈치 + 추가장비 + 돌리·보관·실비 (할증 미적용)', won(c.sub2), 'sub', c.sub2 > 0],
+      ['청구 합계', '소계 ① + ② (부가세 포함)', won(c.total) + '원', 'grand', c.total > 0]
+    ].filter(function (r) { return r[4]; });
+    var fh = rows.length ? rows.map(function (r) {
       var cls = r[3] === 'grand' ? 'grand' : (r[3] === 'sub' ? 'sub' : '');
       var fl = R.lastFlash && R.lastFlash === r[3] ? ' flash' : '';
       return '<tr class="' + cls + fl + '" data-r819row="' + r[3] + '"><td class="nm">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="r">' + esc(r[2]) + '</td></tr>';
-    }).join('');
+    }).join('') : '<tr><td colspan="3" class="c muted" style="padding:12px 6px;font-size:11px">요금표에서 항목을 고르면 적용·완료된 항목만 여기에 표시됩니다.</td></tr>';
     setHtml('r819FullBody', fh);
     /* ── 3/3 계산서 ── */
     setVal('r819InsCo', d.insCo || ''); setVal('r819InsNo', d.insNo || '');
@@ -1177,23 +1187,28 @@
   }
 
   /* ══ PAGE / SYNC HOOKS ═════════════════════════════════════════════════ */
-  var TITLES = ['구난동의서 · 별지 제15호서식', '표준 요금표', '표준요금 계산서'];
+  var TITLES = ['구난동의서 · 별지 제15호서식', '표준요금 계산서'];
   function onSign() { try { paint(); } catch (e0) {} }
+  function visPageOf(p) { p = Number(p) || 0; return p >= 1 ? 1 : 0; }
   function onPage(p) {
     p = Math.max(0, Math.min(2, Number(p) || 0));
-    $$('#rk819Host .r819-page').forEach(function (el) { el.classList.toggle('on', Number(el.getAttribute('data-rk819p')) === p); });
-    for (var i = 0; i < 3; i++) { var tb = document.getElementById('rk819Tab' + i); if (tb) { tb.classList.toggle('on', i === p); tb.setAttribute('aria-selected', i === p ? 'true' : 'false'); } }
-    setTxt('rk819Title', TITLES[p]); setTxt('rk819PgChip', (p + 1) + '/3');
-    try { var sc = document.getElementById('r819Sc' + p); if (sc) sc.scrollTop = 0; } catch (e0) {}
-    try { window.__rk819Page = p; } catch (e1) {}
+    /* 2장 통합(#164082): 옛 3번째 페이지(2=계산서)로 들어오면 1(계산서)로 정규화 */
+    if (p === 2) { try { T().dsSetPage(1, { silent: true }); return; } catch (eN0) {} }
+    var vp = visPageOf(p);
+    R.visPage = vp;
+    $$('#rk819Host .r819-page').forEach(function (el) { el.classList.toggle('on', Number(el.getAttribute('data-rk819p')) === vp); });
+    for (var i = 0; i < 2; i++) { var tb = document.getElementById('rk819Tab' + i); if (tb) { tb.classList.toggle('on', i === vp); tb.setAttribute('aria-selected', i === vp ? 'true' : 'false'); } }
+    setTxt('rk819Title', TITLES[vp]); setTxt('rk819PgChip', (vp + 1) + '/2');
+    try { var sc = document.getElementById('r819Sc' + vp); if (sc) sc.scrollTop = 0; } catch (e0) {}
+    try { window.__rk819Page = vp; } catch (e1) {}
   }
   function onSync(c, att) {
     if (!R.mounted) return;
     paint(c);
     autoSaveSoon();
     var st = document.getElementById('r819Stamp'), ist = document.getElementById('r819InvStamp');
-    if (st && R._prevTotal !== undefined && R._prevTotal !== c.total) {
-      st.classList.remove('off'); st.textContent = '방금 반영됨 ✓';
+    if ((st || ist) && R._prevTotal !== undefined && R._prevTotal !== c.total) {
+      if (st) { st.classList.remove('off'); st.textContent = '방금 반영됨 ✓'; }
       if (ist) { ist.classList.remove('off'); ist.textContent = '방금 반영됨 ✓'; }
       clearTimeout(R._stampT); R._stampT = setTimeout(function () { if (st) { st.classList.add('off'); st.textContent = '변경하면 바로 반영돼요'; } if (ist) { ist.classList.add('off'); ist.textContent = '변경하면 바로 반영돼요'; } }, 2200);
     }
@@ -1266,7 +1281,7 @@
     wrap.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var b;
-      if ((b = t.closest('#rk819Close'))) { try { T().dsBack(); } catch (e0) {} return; }
+      if ((b = t.closest('#rk819Close'))) { try { if ((R.visPage || 0) > 0) T().dsSetPage(0); else T().dsBack(); } catch (e0) {} return; }
       if ((b = t.closest('#rk819ZoomBtn'))) { R.zoom = R.zoom >= 120 ? 100 : R.zoom + 10; var host = document.getElementById('rk819Host'); if (host) host.style.fontSize = (R.zoom === 100 ? '' : (R.zoom + '%')); b.textContent = R.zoom + '%'; return; }
       if ((b = t.closest('[data-r819tab]'))) { T().dsSetPage(Number(b.getAttribute('data-r819tab'))); return; }
       if ((b = t.closest('#rk819LookupBtn'))) { openLookup({}); return; }

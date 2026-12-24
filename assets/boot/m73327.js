@@ -1716,35 +1716,52 @@ var RK_CMAP_TILES = {
 };
 var rkCmap = {
   map: null, base: null, ref: null, ref2: null, traffic: null, pins: null, here: null, ring: null,
-  layer: 'normal', loading: 0, wait: [], fold: false, timer: 0, ptKey: '', fitKey: '', ringKm: 15
+  layer: 'normal', loading: 0, wait: [], fold: false, timer: 0, ptKey: '', fitKey: '', ringKm: 15, failAt: 0, srcIdx: 0
 };
+var RK_LEAF_SRC = ['assets/vendor/leaflet/leaflet.js?v=820', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
+var RK_LEAF_CSS = 'assets/vendor/leaflet/leaflet.css?v=820';
 var RK_CMAP_PIN_CAM = '<svg class="rk-ico" width="15" height="15" aria-hidden="true" focusable="false" style="display:block"><use href="#i-cctv"/></svg>';
 var RK_CMAP_PIN_CAM_BIG = '<svg class="rk-ico" width="18" height="18" aria-hidden="true" focusable="false" style="display:block"><use href="#i-cctv"/></svg>';
 function rkCmapLeaf(cb) {
   if (window.L && window.L.map) { cb(true); return; }
+  if (rkCmap.loading === 2 && (Date.now() - (rkCmap.failAt || 0)) < 3000) {
+    /* v820 (#164325) — 방금 실패한 뒤 3초 안이면 바로 false, 3초 지나면 다시 시도 */
+    try { cb(false); } catch (eW0) {}
+    return;
+  }
   rkCmap.wait.push(cb);
-  if (rkCmap.loading === 2) { var w0 = rkCmap.wait; rkCmap.wait = []; for (var i0 = 0; i0 < w0.length; i0++) { try { w0[i0](false); } catch (e0) {} } return; }
   if (rkCmap.loading === 1) return;
   rkCmap.loading = 1;
   if (!document.getElementById('rk-leaflet-css')) {
     var css = document.createElement('link');
     css.id = 'rk-leaflet-css'; css.rel = 'stylesheet';
-    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.href = RK_LEAF_CSS;
     document.head.appendChild(css);
   }
-  var js = document.createElement('script');
-  js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  js.async = true;
   var fin = function (ok) {
     var okk = !!(ok && window.L && window.L.map);
-    if (!okk) rkCmap.loading = 2;
+    rkCmap.loading = okk ? 3 : 2;
+    if (!okk) rkCmap.failAt = Date.now();
     var w = rkCmap.wait; rkCmap.wait = [];
     for (var i = 0; i < w.length; i++) { try { w[i](okk); } catch (e1) {} }
   };
-  js.onload = function () { fin(true); };
-  js.onerror = function () { fin(false); };
+  /* v820 (#164325) — 실서버에서 unpkg 가 막혀 «지도를 불러오지 못했습니다» 가 떴다.
+     로컬 동봉 Leaflet(assets/vendor/leaflet)을 먼저 쓰고, 실패하면 CDN 두 곳을 차례로 시도 */
+  var tryLoad = function (i) {
+    if (i >= RK_LEAF_SRC.length) { fin(false); return; }
+    rkCmap.srcIdx = i;
+    var js = document.createElement('script');
+    js.src = RK_LEAF_SRC[i];
+    js.async = true;
+    js.onload = function () {
+      if (window.L && window.L.map) fin(true);
+      else { try { js.parentNode && js.parentNode.removeChild(js); } catch (eR0) {} tryLoad(i + 1); }
+    };
+    js.onerror = function () { try { js.parentNode && js.parentNode.removeChild(js); } catch (eR1) {} tryLoad(i + 1); };
+    document.head.appendChild(js);
+  };
+  tryLoad(0);
   setTimeout(function () { if (rkCmap.loading === 1) fin(!!(window.L && window.L.map)); }, 8000);
-  document.head.appendChild(js);
 }
 function rkCmapMsg(txt) {
   var m = document.getElementById('cctv-mapmsg');

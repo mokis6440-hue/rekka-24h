@@ -169,7 +169,8 @@
   }
 
   /* ══ ② 공지사항 TV — 회원 전용 잠금 · 읽음 기록 · 레키 알림 ══════════════════════ */
-  var TV_MEMBER_TABS = { urgent: 1, updates: 1, weather: 1 };
+  /* v820 (제보 #163896·#163904) — 공지사항 TV 4탭(긴급공지·업데이트·기상·특보·이용안내) 전부 누구나 코드 없이 열람. 비밀방 잠금은 그대로 */
+  var TV_MEMBER_TABS = {};
   var TV_LABEL = { urgent: '긴급공지', updates: '업데이트', weather: '기상·특보', guide: '이용안내' };
   function tvDataNow() {
     try { var raw = localStorage.getItem('rk-tv-notice-v1'); if (raw) { var lo = JSON.parse(raw); if (lo && typeof lo === 'object') return lo; } } catch (e) {}
@@ -231,7 +232,7 @@
     var panel = id('tvPanel'); if (!panel) return;
     var k = curTvTab();
     updateTvTabLocks();
-    if (!TV_MEMBER_TABS[k]) { updateRekki(); return; }
+    if (!TV_MEMBER_TABS[k]) { try { panel.removeAttribute('data-rk817-lock'); } catch (eLk) {} updateRekki(); return; }
     if (!S) {
       /* 미인증 → 잠금 화면 (이미 잠금 화면이면 그대로) */
       if (panel.querySelector('.rk817-tvlock') && panel.getAttribute('data-rk817-lock') === '1') { updateRekki(); return; }
@@ -338,19 +339,8 @@
       if (!tabs.__rk817Bind) { tabs.__rk817Bind = 1; tabs.addEventListener('click', function () { setTimeout(function () { decorateTvPanel(); }, 0); }); }
     }
     var notice = id('tvNotice');
-    if (notice && !notice.__rk817Obs) {
-      notice.__rk817Obs = 1;
-      try {
-        new MutationObserver(function () {
-          if (!S && tvList('urgent').length > 0 && !(window.__talkTv && window.__talkTv.cast)) {
-            var tx = id('tvNoticeTxt'), bd = id('tvNoticeBadge');
-            var mask = '🔒 정회원 전용 · 긴급공지 ' + tvList('urgent').length + '건 (코드로 열람)';
-            if (tx && tx.textContent !== mask) tx.textContent = mask;
-            if (bd && bd.textContent !== '정회원 전용') bd.textContent = '정회원 전용';
-          }
-        }).observe(notice, { childList: true, subtree: true, characterData: true });
-      } catch (e) {}
-    }
+    /* v820 — 공지사항 TV 잠금 해제: 상단 긴급공지 배너를 «정회원 전용» 문구로 가리던 옛 처리 제거 */
+    if (notice && !notice.__rk817Obs) { notice.__rk817Obs = 1; }
   }
 
   /* ══ ③ 비밀방 — 입장 코드 화면 ════════════════════════════════════════════════ */
@@ -1019,16 +1009,7 @@
       if (e.key !== 'Enter') return;
       var t = e.target; if (t && t.id === 'rk817TvCode') { try { e.preventDefault(); e.stopImmediatePropagation(); } catch (e0) {} tvTryCode(); }
     }, true);
-    /* 잠금 상태에서 상단 긴급공지 배너를 눌러도 전체 공지(회원 전용 내용)가 열리지 않게 */
-    document.addEventListener('click', function (e) {
-      var n = e.target && e.target.closest ? e.target.closest('#tvNotice') : null;
-      if (!n) return;
-      if (!S && tvList('urgent').length > 0 && !(window.__talkTv && window.__talkTv.cast)) {
-        try { e.preventDefault(); e.stopImmediatePropagation(); } catch (e0) {}
-        try { window.__talk.tvSetTab('urgent'); } catch (e1) {}
-        decorateTvPanel();
-      }
-    }, true);
+    /* v820 — 공지사항 TV 잠금 해제: 상단 긴급공지 배너를 누르면 누구나 전체 공지를 연다(옛 가림 처리 제거) */
   }
 
   /* ══ 초기화 ═════════════════════════════════════════════════════════════════════ */

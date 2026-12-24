@@ -1183,10 +1183,10 @@ function dspLeaflet(cb) {
   if (rkDsp.leaflet === 2) return cb(false);
   rkDsp.leaflet = 1;
   var css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  css.rel = 'stylesheet'; css.href = 'assets/vendor/leaflet/leaflet.css?v=820';
   document.head.appendChild(css);
   var js = document.createElement('script');
-  js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  js.src = 'assets/vendor/leaflet/leaflet.js?v=820';
   js.onload = function () { cb(!!(window.L && window.L.map)); };
   js.onerror = function () { rkDsp.leaflet = 2; cb(false); };
   setTimeout(function () { if (!(window.L && window.L.map) && rkDsp.leaflet === 1) { rkDsp.leaflet = 2; cb(false); } }, 6000);

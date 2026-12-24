@@ -4606,8 +4606,8 @@
         openDocSet('consent'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp2) {}
         return { kind: 'docset', reply: rkDocSetOpenReply('consent', dfp) };
       }
-      openSimpleFee({ prefill: dfp });
-      return { kind: 'fee', reply: rkDocSetOpenReply('fee', dfp) };
+      openDocSet('fee'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp3) {}
+      return { kind: 'docset', reply: rkDocSetOpenReply('fee', dfp) };
     }
     /* 유튜브 — 말하면 위 화면에 플레이어를 바로 연다 (v801h)
        /api/intent 는 "유튜브에서 임영웅 틀어줘" 도 command 를 "유튜브 열어줘" 로 줄여 주므로
@@ -5301,8 +5301,7 @@
       noteActivity(); updateAuto(); updateRekki();
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
-      if (dsnRe.page === 'fee') { openSimpleFee(); try { sfMaxLock('reopen'); } catch (eRo0) {} }
-      else { var dsnRePg = openDocSet(dsnRe.page); try { dsMaxLock('reopen'); } catch (eRo1) {} }
+      var dsnRePg = openDocSet(dsnRe.page); try { dsMaxLock('reopen'); } catch (eRo1) {}
       try { window.__talkDocReopen = { page: dsnRe.page, view: state.view, at: Date.now(), h: Math.round(appPane.getBoundingClientRect().height) }; } catch (eRo2) {}
       finishWithReply(rkDocSetOpenReply(dsnRe.page, null), { intent: 'docset', command: { page: dsnRe.page, label: dsnRe.page === 'consent' ? '구난동의서' : (dsnRe.page === 'invoice' ? '표준요금 계산서' : '표준 요금표') } }, null);
       return;
@@ -5318,14 +5317,10 @@
       state.history.push({ role: 'user', content: text });
       /* v815z — #c586·#c589: 말한 차량번호·톤수→구간·거리·특장차를 그대로 채워서 연다 · 첫 턴에 실제로 바로 펼쳐 보여 준다 */
       var dsnPre = null; try { dsnPre = rkDocSetPrefillText(text); } catch (eDp0) { dsnPre = null; }
-      if (dsnCmd.page === 'fee') {
-        openSimpleFee({ prefill: dsnPre });
-        try { sfMaxLock('open'); } catch (eSfO0) {}
-      } else {
-        openDocSet(dsnCmd.page);
-        try { if (dsnPre) rkDocSetApplyPrefill(dsnPre); } catch (eDp1) {}
-        try { dsMaxLock('open'); } catch (eDsO1) {}
-      }
+      /* v820 — «견인요금계산기» 단독 화면 제거: 2장 세트(1 동의서 · 2 계산서)의 계산서 페이지로 바로 연다 */
+      openDocSet(dsnCmd.page);
+      try { if (dsnPre) rkDocSetApplyPrefill(dsnPre); } catch (eDp1) {}
+      try { dsMaxLock('open'); } catch (eDsO1) {}
       try { window.__talkDocOpen = { page: dsnCmd.page, view: state.view, pre: dsnPre, at: Date.now(), h: Math.round(appPane.getBoundingClientRect().height) }; } catch (eDo2) {}
       finishWithReply(rkDocSetOpenReply(dsnCmd.page, dsnPre), { intent: 'docset', command: dsnCmd }, null);
       return;
@@ -8681,7 +8676,7 @@
      기존 16카드는 같은 흐름 안에 그대로 유지(총 20장 · deck 배열) */
   var HOME_SET_CARDS = [
     { key:'set:dispatch', hset:'dispatch', label:'바로출동요청', sub:'위치기반서비스', tag:'원터치', emoji:'🚨', ico:'i-dispatch', grad:'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)', dlines:['바로출동요청','위치기반서비스'] },   /* v816g ③ — 사용자 지정 3요소: 상단 배지 «원터치» · 제목 «바로출동요청» · 부제 «위치기반서비스» */
-    { key:'set:docs',     hset:'docs',     label:'견인요금계산기', sub:'① 간편 계산기 · ② 전체 요금표', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v816j steering #152855 — 5/10 제목 «견인·구난» → «견인요금계산기» */
+    { key:'set:docs',     hset:'docs',     label:'견인요금계산기', sub:'1 동의서 · 2 계산서 (2장 통합 세트)', tag:'📄 원터치 세트', emoji:'📄', ico:'i-receipt', grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)' },   /* v820 */
     { key:'set:move',     hset:'move',     label:'이동', sub:'경로 · CCTV · 보험사', tag:'🛣️ 원터치 세트', emoji:'🛣️', ico:'i-route', grad:'linear-gradient(160deg,#5eead4 0%,#0d9488 58%,#115e59 100%)' },
     { key:'set:rest',     hset:'rest',     label:'유튜브공식채널', sub:'공식채널 · 제보영상', tag:'🎵 원터치 세트', emoji:'🎵', ico:'i-music', grad:'linear-gradient(160deg,#c084fc 0%,#7c3aed 58%,#5b21b6 100%)' }   /* v816j steering #152886 — 6/10 제목 «휴식» → «유튜브공식채널» · 탭 시 «공식채널 · 제보영상» 단일 전체화면 */
   ];
@@ -11138,7 +11133,7 @@
     if (cur.length) return cur;
     var seed = [
       { n: '도로지기', t: '빗길에 비상등 켜고 서 있던 차량 바로 앞까지 갔어요 — 안전 확보가 먼저!', at: '방금' },
-      { n: '렉카연대', t: '제보 영상은 확인 후 공식채널에 올라가요. 유튜브 자동 게시는 아직 연결 전이에요.', at: '1분 전' }
+      { n: '렉카연대', t: '제보 영상은 확인 후 공식채널에 게시됩니다.', at: '1분 전' }
     ];
     rkOffCommentsSave(seed); return seed;
   }
@@ -11193,7 +11188,7 @@
       + '<div class="tr-off-ana-line"><b>레키 분석</b><span id="rkOffAnaTx">' + esc(cur.line) + '</span></div>'
       + '<div class="tr-off-ana-row"><button type="button" class="tr-off-narr' + (rkOffNarrOn ? ' is-on' : '') + '" id="rkOffNarr" data-off-narr="1" aria-pressed="' + (rkOffNarrOn ? 'true' : 'false') + '">' + (rkOffNarrOn ? '■ 나레이션 정지' : '▶ 나레이션 듣기') + '</button>'
       + '<button type="button" class="tr-off-narr" id="rkOffShorts" data-off-shorts="1" style="background:rgba(255,255,255,.12);border:1px solid rgba(125,211,252,.45);color:#e0f2fe">▶ 레키 숏폼 전체 보기</button></div>'
-      + '<div class="tr-off-honest">※ 유튜브 자동 업로드(OAuth) 미연결 — 지금은 공식채널에 자동 게시되지 않고 제보 접수·분석·안내까지만 돼요.</div>'
+      + '<div class="tr-off-honest">제보 영상은 확인 후 공식채널에 게시됩니다.</div>'
       + '</div>'
       + '<div class="tr-off-cm" id="rkOffCm">'
       + '<div class="tr-off-cm-hd">💬 댓글 · 소통 창 <span>0.3초 욕설·스팸 검사 · 글 쓰기 시간 제한 없음</span></div>'
@@ -12078,7 +12073,8 @@
     var tx = Math.floor(cx / 256), ty = Math.floor(cy / 256);
     var n = Math.pow(2, z);
     var h = '<div class="tr-mm-map' + (opts.big ? ' is-big' : '') + '">';
-    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+    /* v820 — 세로로 긴 타일(2/3 바로출동 지도 전체 화면)에서도 위·아래 흰 띠 0: 위아래 타일 5줄(-2..2)로 덮는다 */
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -1; dx <= 1; dx++) {
       var wx = ((tx + dx) % n + n) % n, wy = ty + dy;
       if (wy < 0 || wy >= n) continue;
       h += '<img alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + wy + '.png" style="left:calc(50% + ' + Math.round((tx + dx) * 256 - cx) + 'px);top:calc(50% + ' + Math.round((ty + dy) * 256 - cy) + 'px)">';
@@ -13068,11 +13064,10 @@
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     if (name === 'docs') {
-      /* v815z — 5/10 «견인요금계산기» 원터치 세트 → 단순 요금계산기 (값은 3장 서류 세트와 공용 · [표준 요금표 열기]로 전체 표) */
-      openSimpleFee();
+      /* v820 — 5/10 «견인요금계산기» 원터치 세트 → 2장 통합 세트(1 동의서 · 2 계산서) 계산서 페이지로 바로 (#164052·#164058) */
+      try { openDocSet('fee'); } catch (eD0x) {}
       mm.set = 'docs'; mm.addOrder = MM_SET_ADD.docs.slice();
-      setTimeout(function () { try { if (state.view === 'simpfee') sfMaxLock('docs'); } catch (eD) {} }, 40);
-      try { window.__talkHomeSet = { set: 'docs', label: '견인요금계산기', view: 'simpfee', at: Date.now() }; } catch (e2) {}
+      try { window.__talkHomeSet = { set: 'docs', label: '견인요금계산기', view: 'docset', at: Date.now() }; } catch (e2) {}
       return true;
     }
     if (name === 'rest') {
@@ -21400,7 +21395,7 @@
       try {
         if (!document.getElementById('rk-leaflet-css')) {
           var lc = document.createElement('link'); lc.id = 'rk-leaflet-css'; lc.rel = 'stylesheet';
-          lc.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(lc);
+          lc.href = 'assets/vendor/leaflet/leaflet.css?v=820'; document.head.appendChild(lc);
         }
       } catch (e1) {}
       var finL = function (ok) {
@@ -21409,7 +21404,7 @@
         w.forEach(function (f) { try { f(!!(ok && window.L && window.L.map)); } catch (e2) {} });
       };
       try {
-        var sc = document.createElement('script'); sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; sc.async = true;
+        var sc = document.createElement('script'); sc.src = 'assets/vendor/leaflet/leaflet.js?v=820'; sc.async = true;
         sc.onload = function () { finL(!!(window.L && window.L.map)); };
         sc.onerror = function () { finL(false); };
         document.head.appendChild(sc);
@@ -25601,7 +25596,7 @@
     return pre;
   }
   function rkDocSetOpenReply(page, pre) {
-    var l = page === 'consent' ? '구난동의서' : (page === 'invoice' ? '표준요금 계산서' : '표준 요금표');
+    var l = page === 'consent' ? '구난동의서' : '표준요금 계산서';
     var preTxt = '';
     if (pre) {
       var ps = [];
@@ -25612,10 +25607,10 @@
       if (ps.length) preTxt = ' 말씀하신 값(' + ps.join(' · ') + ')도 미리 채워 두었어요.';
     }
     if (page === 'fee') {
-      return '네! 요금표 2가지 이용법 중 ① 간편 계산기(단순 요금계산기) 열었어요.' + preTxt + ' ② 전체 표준 요금표(3장 서류 세트: 동의서·요금표·계산서)는 맨 위 [② 전체 표준 요금표]나 아래 [② 전체 표준 요금표 열기]를 누르면 바로 열려요.';
+      return '네! 2장 통합 세트 — 2/2 표준요금 계산서를 바로 열었어요.' + preTxt + ' 요금 항목(견인운임·할증·하체작업·구난장비·안전조치)을 입력하면 아래 공식 [붙임 1] 전체 표에 바로 반영돼요. 맨 위 [1 동의서]를 누르면 구난동의서로 이어져요.';
     }
-    if (page === 'consent') return '네! 구난동의서 — 3장 컬러 서류 세트에서 바로 열었어요.' + preTxt + ' 오른쪽으로 넘기면 표준 요금표 · 표준요금 계산서로 이어져요.';
-    if (page === 'invoice') return '네! 표준요금 계산서 — 3장 컬러 서류 세트에서 바로 열었어요.' + preTxt + ' 왼쪽으로 넘기면 표준 요금표 · 구난동의서로 이어져요.';
+    if (page === 'consent') return '네! 구난동의서 — 2장 통합 세트 1/2에서 바로 열었어요.' + preTxt + ' 맨 위 [2 계산서]를 누르면 표준요금 계산서로 이어져요.';
+    if (page === 'invoice') return '네! 표준요금 계산서 — 2장 통합 세트 2/2에서 바로 열었어요.' + preTxt + ' 맨 위 [1 동의서]를 누르면 구난동의서로 이어져요.';
     return '네! ' + l + ' 열었어요.' + preTxt;
   }
   /* «열어줘»·«보여줘» 짧은 재요청 — 직전에 요금표/동의서/계산서를 연 직후(3분 이내)이면 그 화면을 바로 펼쳐 보여 준다 (#c591·#c596) */

@@ -724,11 +724,11 @@
     if (!document.getElementById('rk-leaflet-css') && !document.getElementById('rkpb-leaflet-css')) {
       var css = document.createElement('link');
       css.id = 'rk-leaflet-css'; css.rel = 'stylesheet';
-      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      css.href = 'assets/vendor/leaflet/leaflet.css?v=820';
       document.head.appendChild(css);
     }
     var js = document.createElement('script');
-    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.src = 'assets/vendor/leaflet/leaflet.js?v=820';
     js.onload = function () { fin(!!(global.L && global.L.map)); };
     js.onerror = function () { fin(false); };
     document.head.appendChild(js);

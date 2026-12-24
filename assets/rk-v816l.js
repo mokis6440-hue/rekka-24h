@@ -680,7 +680,7 @@
         case 'livenews': if (t && t.openView) t.openView('youtube', { raw: 'KBS 실시간 뉴스', live: 'kbs' }); break;
         case 'karaoke': if (t && t.openTalkBundle) t.openTalkBundle('karaoke', ''); break;
         case 'signup': if (t && t.signupOpen) t.signupOpen(); break;
-        case 'fee': if (t && t.openSimpleFee) t.openSimpleFee({}); break;
+        case 'fee': if (t && t.openDocSet) t.openDocSet('fee'); break;
         case 'camera': if (window.__talkCam && window.__talkCam.open) window.__talkCam.open('무엇이든 찍어 주세요'); break;
         case 'docscan': if (t && t.openDocScanView) t.openDocScanView('note'); break;
         case 'permission': showPerm('all', { reason: 'voice' }); break;
