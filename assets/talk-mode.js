@@ -1804,21 +1804,36 @@
   var CCTV_RETRY_MAX = 2;        /* 같은 카메라 자동 재시도 횟수 (총 3번 시도) */
   var CCTV_TRY_TIMEOUT = 8000;   /* 한 번 시도에 기다려 주는 시간(ms) */
 
+  /* v829 — getPos(): 권한이 prompt 여도 실제로 권한을 물어본다(permissions.query 게이트 제거) ·
+     실패/거부 시 «안산 부곡동 고정 좌표»로 대신하지 않고 null 을 돌려준다(정직한 위치 확인 필요 안내는 화면에서) */
   function getPos(allowPrompt) {
     return new Promise(function (resolve) {
       var done = false;
-      function fin(p) { if (!done) { done = true; resolve(p); } }
-      function fallback() { fin({ lat: DEFAULT_LOC.lat, lng: DEFAULT_LOC.lng, name: DEFAULT_LOC.name }); }
+      function fin(p) { if (!done) { done = true; resolve(p || null); } }
       try {
-        if (!navigator.geolocation || !navigator.permissions || !navigator.permissions.query) { fallback(); return; }
-        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
-          if (!st || st.state !== 'granted') { fallback(); return; }
-          navigator.geolocation.getCurrentPosition(function (p) {
-            fin({ lat: p.coords.latitude, lng: p.coords.longitude, name: '내 위치 주변' });
-          }, fallback, { timeout: 1800, maximumAge: 300000 });
-          setTimeout(fallback, 2200);
-        }).catch(fallback);
-      } catch (e) { fallback(); }
+        if (window.__rk829 && window.__rk829.pos) {
+          var rp = window.__rk829.pos;
+          fin({ lat: Number(rp.lat), lng: Number(rp.lng), name: '현위치' }); return;
+        }
+        if (!navigator.geolocation) {
+          try { window.__talkGeo = { ok: false, reason: 'unsupported', at: Date.now() }; } catch (e0) {}
+          fin(null); return;
+        }
+        navigator.geolocation.getCurrentPosition(function (p) {
+          var pos = { lat: p.coords.latitude, lng: p.coords.longitude, name: '현위치' };
+          try { window.__talkGeo = { ok: true, lat: pos.lat, lng: pos.lng, at: Date.now() }; } catch (e1) {}
+          try { cctvRememberPos(pos); } catch (e2) {}
+          try { if (window.__rk829 && window.__rk829.onGps) window.__rk829.onGps(pos.lat, pos.lng, 'getPos'); } catch (e3) {}
+          fin(pos);
+        }, function (err) {
+          var code = (err && err.code) || 0;
+          var rs = code === 1 ? 'denied' : (code === 3 ? 'timeout' : 'unavailable');
+          try { window.__talkGeo = { ok: false, code: code, reason: rs, at: Date.now() }; } catch (e4) {}
+          try { if (window.__rk829 && window.__rk829.onGeoFail) window.__rk829.onGeoFail(rs, code); } catch (e5) {}
+          fin(null);
+        }, { enableHighAccuracy: false, timeout: 5500, maximumAge: 60000 });
+        setTimeout(function () { fin(null); }, 6500);
+      } catch (e) { fin(null); }
     });
   }
 
@@ -1843,23 +1858,42 @@
     });
   }
 
-  /* v808 — 위치 조회 전/실패에도 기본 좌표(37.3345, 126.8636) 또는 마지막 좌표로 즉시 조회해 빈 화면 방지 */
+  /* v829 — 위치 확인: 확인된 «실제» 좌표만 사용한다 · 부곡동(37.3345,126.8636) 고정 폴백 저장·조회 금지 */
   var CCTV_POS_KEY = 'rk_cctv_pos_v1';
+  function cctvIsDefaultPos(p) {
+    return !!(p && isFinite(p.lat) && isFinite(p.lng) && Math.abs(Number(p.lat) - DEFAULT_LOC.lat) < 0.0004 && Math.abs(Number(p.lng) - DEFAULT_LOC.lng) < 0.0004);
+  }
+  function cctvPosKey(p) {
+    if (!p || !isFinite(p.lat) || !isFinite(p.lng)) return '';
+    return Math.round(Number(p.lat) * 20) + ',' + Math.round(Number(p.lng) * 20);   /* 0.05° 격자 키 */
+  }
+  function cctvSameArea(a, b) {
+    if (!a || !b || !isFinite(a.lat) || !isFinite(a.lng) || !isFinite(b.lat) || !isFinite(b.lng)) return false;
+    return haversineKm({ lat: Number(a.lat), lng: Number(a.lng) }, { lat: Number(b.lat), lng: Number(b.lng) }) <= 20;   /* 20km 이상 차이 = 다른 권역 */
+  }
   function cctvRememberPos(p) {
     if (!p || !isFinite(p.lat) || !isFinite(p.lng)) return;
+    /* 이름이 «현위치/내 위치» 가 아닌 부곡동 좌표(옛 기본값 폴백)는 저장하지 않는다 */
+    if (cctvIsDefaultPos(p) && p.name !== '현위치' && p.name !== '내 위치' && p.name !== '현재 위치') return;
     cctvState.lastPos = { lat: Number(p.lat), lng: Number(p.lng), name: p.name || '' };
     try { localStorage.setItem(CCTV_POS_KEY, JSON.stringify(cctvState.lastPos)); } catch (e) {}
   }
+  /* v829 — 확인된 현위치가 없으면 null (부곡동 고정 좌표를 쓰지 않는다) */
   function cctvFallbackPos() {
-    var p = cctvState.lastPos ? cctvState.lastPos : (cctvState.pos && cctvState.pos.lat != null ? cctvState.pos : null);
-    if (!p) { try { var j = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CCTV_POS_KEY)) || 'null'); if (j && isFinite(j.lat) && isFinite(j.lng)) p = j; } catch (e) {} }
-    if (p && isFinite(p.lat) && isFinite(p.lng) && Math.abs(p.lat) > 0.001 && Math.abs(p.lng) > 0.001) return { lat: Number(p.lat), lng: Number(p.lng), name: p.name || DEFAULT_LOC.name };
-    return { lat: DEFAULT_LOC.lat, lng: DEFAULT_LOC.lng, name: DEFAULT_LOC.name };
+    try { if (window.__rk829 && window.__rk829.pos) { var rp = window.__rk829.pos; return { lat: Number(rp.lat), lng: Number(rp.lng), name: '현위치' }; } } catch (e0) {}
+    var p = null;
+    try {
+      var j = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CCTV_POS_KEY)) || 'null');
+      if (j && isFinite(j.lat) && isFinite(j.lng) && Math.abs(j.lat) > 0.001 && Math.abs(j.lng) > 0.001 && !cctvIsDefaultPos(j)) p = j;
+    } catch (e) {}
+    if (!p && cctvState.lastPos && isFinite(cctvState.lastPos.lat) && isFinite(cctvState.lastPos.lng) && !cctvIsDefaultPos(cctvState.lastPos)) p = cctvState.lastPos;
+    if (p) return { lat: Number(p.lat), lng: Number(p.lng), name: p.name || '현위치' };
+    return null;
   }
   function cctvFetchAt(pos, limit, kw) {
     var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12)
       + (kw ? ('&kw=' + encodeURIComponent(kw)) : '');
-    return fetchJSON(url, { method: 'GET' }, 18000).catch(function () { return null; });
+    return fetchJSON(url, { method: 'GET' }, 25000).catch(function () { return null; });   /* v829 — 18s → 25s(서버 ITS 간헐 지연 22~44s 대응) */
   }
   /* v814j — “청북IC 근처 CCTV 영상 틀어줘”: 지역/IC 키워드 핵심어(“청북IC” → “청북”) + 이름 매칭 우선 정렬·필터 */
   function cctvKwCore(kw) {
@@ -1887,75 +1921,85 @@
     out.filter = { place: String(kw), core: core, matched: hit.length };
     return out;
   }
-  /* v813b — 마지막 성공 CCTV 목록 캐시(위치 미획득/지연·일시 실패 시 바로 라이브로 폴백) */
+  /* v829 — 마지막 성공 CCTV 목록 캐시: 좌표(_pos)를 함께 저장하고 현재 중심과 20km 이상 차이 나면 절대 재사용하지 않는다 */
   var CCTV_LAST_DOC_KEY = 'rk_cctv_last_doc_v1';
-  function cctvLastGoodDoc() {
-    if (cctvState.lastGood && cctvState.lastGood.items && cctvState.lastGood.items.length) return cctvState.lastGood;
+  function cctvLastGoodDoc(areaPos) {
+    var cur = areaPos || cctvFallbackPos() || cctvState.pos;
+    function usable(d) {
+      if (!d || !d.items || !d.items.length) return false;
+      if (!cur || !isFinite(cur.lat) || !isFinite(cur.lng)) return false;
+      if (!d._pos || !isFinite(d._pos.lat) || !isFinite(d._pos.lng)) return false;   /* 좌표 없는 옛 캐시 폐기 */
+      if (!d._key || d._key !== cctvPosKey(cur)) return false;   /* v829 — 0.05° 격자 키가 같은 권역만(안산↔수원 16km 같은 인접 지역 오재사용 금지) */
+      return cctvSameArea(d._pos, cur);
+    }
+    if (cctvState.lastGood && usable(cctvState.lastGood)) return cctvState.lastGood;
+    if (cctvState.lastGood && !usable(cctvState.lastGood)) cctvState.lastGood = null;
     try {
       var j = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CCTV_LAST_DOC_KEY)) || 'null');
-      if (j && j.items && j.items.length) { cctvState.lastGood = { ok: true, items: j.items }; return cctvState.lastGood; }
+      if (j && usable(j)) { cctvState.lastGood = j; return j; }
+      if (j) { try { localStorage.removeItem(CCTV_LAST_DOC_KEY); } catch (eRm) {} }   /* 다른 권역·좌표 없는 캐시는 폐기 */
     } catch (e) {}
     return null;
   }
-  function cctvRememberDoc(doc) {
+  function cctvRememberDoc(doc, pos) {
     if (!doc || !doc.items || !doc.items.length) return;
-    cctvState.lastGood = { ok: true, items: doc.items.slice(0, 12) };
-    try { localStorage.setItem(CCTV_LAST_DOC_KEY, JSON.stringify(cctvState.lastGood)); } catch (e) {}
+    var p = pos || cctvFallbackPos() || cctvState.pos;
+    if (!p || !isFinite(p.lat) || !isFinite(p.lng)) return;
+    var entry = { ok: true, items: doc.items.slice(0, 12), _pos: { lat: Number(p.lat), lng: Number(p.lng) }, _key: cctvPosKey(p), at: Date.now() };
+    cctvState.lastGood = entry;
+    try { localStorage.setItem(CCTV_LAST_DOC_KEY, JSON.stringify(entry)); } catch (e) {}
   }
+  /* v829 — 현위치(GPS) 먼저 → 실패면 부곡동 대신 «위치 확인 필요» · 검색어는 지오코딩한 곳 기준 */
   function fetchCctvDoc(force) {
     var kwNow = String(cctvState.place || '').trim();
     if (cctvState.doc && !force && !kwNow) return Promise.resolve(cctvState.doc);
     if (cctvState.loading && cctvState.loadingP) return cctvState.loadingP;
     cctvState.loading = true;
-    var basePos = cctvFallbackPos();
-    cctvState.pos = basePos;   /* 화면 좌표 표시는 즉시(기본/마지막 좌표) */
-    /* v814j — 지역·IC 키워드가 있으면 그 곳 좌표로 먼저 조회(키워드 인자 kw 동봉) */
-    var pPlace = kwNow ? geocodePlace(kwNow).catch(function () { return null; }) : Promise.resolve(null);
-    var pBase = pPlace.then(function (g) {
-      var p0 = basePos, fixed = false;
-      if (kwNow && g && isFinite(Number(g.lat)) && isFinite(Number(g.lng))) {
-        p0 = { lat: Number(g.lat), lng: Number(g.lng), name: g.name || kwNow };
-        fixed = true;
+    cctvState.pos = null;
+    var p;
+    if (kwNow) {
+      p = geocodePlace(kwNow).catch(function () { return null; }).then(function (g) {
+        if (!g || !isFinite(Number(g.lat)) || !isFinite(Number(g.lng))) return { ok: false, items: [], needPlace: true };
+        var p0 = { lat: Number(g.lat), lng: Number(g.lng), name: g.name || kwNow };
         cctvState.pos = p0;
-      }
-      return cctvFetchAt(p0, 12, kwNow).then(function (j0) { return { j: j0, fixed: fixed }; });
-    });
-    var p = pBase.then(function (r0) {
-      var jBase = r0.j;
-      if (kwNow && r0.fixed) return jBase;   /* 키워드 위치 기준 — 내 GPS 위치로 덮지 않는다 */
-      var okBase = !!(jBase && jBase.ok && jBase.items && jBase.items.length);
-      return getPos().then(function (pos) {
-        var moved = pos && isFinite(pos.lat) && isFinite(pos.lng) && (Math.abs(pos.lat - basePos.lat) > 0.0006 || Math.abs(pos.lng - basePos.lng) > 0.0006);
-        if (moved) {
-          return cctvFetchAt(pos, 12, kwNow).then(function (jReal) {
-            if (jReal && jReal.ok && jReal.items && jReal.items.length) { cctvRememberPos(pos); cctvState.pos = pos; return jReal; }
-            return okBase ? jBase : (jReal || jBase);
-          });
-        }
-        if (okBase) { cctvRememberPos(basePos); return jBase; }
-        return jBase || null;
+        return cctvFetchAt(p0, 12, kwNow).then(function (j0) {
+          if (j0 && j0.ok && j0.items && j0.items.length) { cctvState.pos = p0; return j0; }
+          return { ok: false, items: [], delayed: true };
+        });
       });
-    }).then(function (j) {
+    } else {
+      p = getPos().then(function (pos) {
+        if (!pos || !isFinite(pos.lat) || !isFinite(pos.lng)) { cctvState.pos = null; return { ok: false, items: [], needLoc: true }; }
+        cctvState.pos = pos;
+        return cctvFetchAt(pos, 12, '').then(function (j) {
+          if (j && j.ok && j.items && j.items.length) { cctvRememberPos(pos); return j; }
+          return { ok: false, items: [], delayed: true };
+        });
+      });
+    }
+    p = p.then(function (j) {
       cctvState.loading = false; cctvState.loadingP = null;
       if (kwNow) j = cctvApplyPlaceFilter(j, kwNow);
       var good = !!(j && j.ok && j.items && j.items.length);
       if (good) {
         cctvState.doc = j;
         cctvState.docAt = Date.now();
-        cctvRememberDoc(j);
+        cctvRememberDoc(j, cctvState.pos);
         try { window.__talkCctvPos = cctvState.pos; window.__talkCctvDoc = { q: kwNow, pos: cctvState.pos, n: j.items.length, at: Date.now() }; } catch (eCp) {}
         return j;
       }
-      /* v813b — 빈 목록·일시 실패는 캐시하지 않는다(다음 조회가 곧바로 재시도) · 마지막 성공 목록(캐시)으로 폴백 */
       cctvState.doc = null;
-      var lg = cctvLastGoodDoc();
-      try { window.__talkCctvPos = cctvState.pos; window.__talkCctvFallback = { at: Date.now(), cached: !!lg }; } catch (eCp2) {}
-      return lg || { ok: false, items: [] };
+      /* v829 — 다른 지역 옛 목록을 가짜 정상으로 보여 주지 않는다 · 같은 권역(≤20km) 캐시만 정직하게 폴백 */
+      var lg = (j && j.needLoc) ? null : cctvLastGoodDoc(cctvState.pos);
+      var out = (j && typeof j === 'object') ? j : { ok: false, items: [] };
+      if (!out.items) out.items = [];
+      if (lg) { out.ok = true; out.items = lg.items; out.stale = true; out.cached = true; }
+      try { window.__talkCctvPos = cctvState.pos; window.__talkCctvFallback = { at: Date.now(), cached: !!lg, needLoc: !!(j && j.needLoc), delayed: !!(j && j.delayed) }; } catch (eCp2) {}
+      return out;
     }).catch(function () {
       cctvState.loading = false; cctvState.loadingP = null;
       cctvState.doc = null;
-      var lg2 = cctvLastGoodDoc();
-      return lg2 || { ok: false, items: [] };
+      return { ok: false, items: [], delayed: true };
     });
     cctvState.loadingP = p;
     return p;
@@ -2132,16 +2176,32 @@
     cctvState.nextIdx = items.length;
     try { cctvGrid.style.setProperty('--cctv-rows', String(Math.max(1, Math.min(3, Math.ceil(items.length / 2))))); } catch (eR0) {}
     if (!items.length) {
-      cctvGrid.innerHTML = '<div class="tr-cctv-empty">주변 도로 CCTV가 없어요. 잠시 뒤 [새로고침]을 눌러 주세요.</div>';
-      cctvNote.textContent = '국토부 ITS 실시간 · 소리는 나오지 않아요';
+      var emptyTx = '주변 도로 CCTV가 없어요. 잠시 뒤 [새로고침]을 눌러 주세요.';
+      var noteTx = '국토부 ITS 실시간 · 소리는 나오지 않아요';
+      if (j && j.needLoc) {
+        emptyTx = '현재 위치를 확인할 수 없어요 — [현위치 허용]을 누르거나 지역 이름(예: 수원)으로 검색해 주세요.';
+        noteTx = '위치 확인 필요 · 부곡동 고정 좌표로 조회하지 않습니다';
+      } else if (j && j.delayed) {
+        emptyTx = '현재 위치 기준 CCTV 서버 응답 지연 — 잠시 후 [새로고침]을 눌러 주세요.';
+        noteTx = 'CCTV 서버 응답 지연 · [새로고침]으로 다시 시도';
+      } else if (j && j.needPlace) {
+        emptyTx = '지역 이름을 찾지 못했어요 — 동네 이름을 조금 더 정확히 적어 주세요.';
+        noteTx = '지역 검색';
+      }
+      cctvGrid.innerHTML = '<div class="tr-cctv-empty">' + emptyTx + '</div>';
+      cctvNote.textContent = noteTx;
+      cctvNote.classList.toggle('warn', !!(j && (j.needLoc || j.delayed || j.needPlace)));
+      cctvSub.textContent = (j && j.needLoc) ? '위치 확인 필요' : ((cctvState.pos && cctvState.pos.name ? cctvState.pos.name + ' · ' : '') + '0곳');
       cctvState.rendered = true;
       syncHistory();
       return;
     }
     items.forEach(function (it, i) { buildCctvCard(it, i); });
     cctvSub.textContent = (cctvState.pos && cctvState.pos.name ? cctvState.pos.name + ' · ' : '') + items.length + '곳';
-    cctvNote.textContent = '국토부 ITS 실시간 ' + items.length + '곳 · 카드를 톡 하면 크게 봐요 · 소리는 나오지 않아요';
-    cctvNote.classList.remove('warn');
+    cctvNote.textContent = (j && j.stale)
+      ? '도로공사 서버 일시 지연 — 같은 권역 마지막 정상 목록 표시 중 · 잠시 후 [새로고침]'
+      : ('국토부 ITS 실시간 ' + items.length + '곳 · 카드를 톡 하면 크게 봐요 · 소리는 나오지 않아요');
+    cctvNote.classList.toggle('warn', !!(j && j.stale));
     cctvState.rendered = true;
     /* 7초가 지나도 한 대도 재생되지 않으면 — 국토부 ITS 서버 지연 안내 */
     clearTimeout(cctvState.watchTimer);
@@ -2464,7 +2524,7 @@
     var clean = String(q || '').replace(/\s+/g, ' ').trim();
     if (!clean) return Promise.resolve(null);
     if (/^(현재\s*위치|내\s*위치|여기|현위치)$/.test(clean)) {
-      return getPos().then(function (p) { return { lat: p.lat, lng: p.lng, name: '현재 위치' }; });
+      return getPos().then(function (p) { return p ? { lat: p.lat, lng: p.lng, name: '현재 위치' } : null; });
     }
     /* v814e ③ — 차종·브랜드 토큰이 남아 있으면 먼저 제거(양산 등 지명만) */
     try { var _sv = stripVehTokens(clean); if (_sv) clean = _sv; } catch (eVg0) {}
@@ -12479,31 +12539,36 @@
        v816g ④ — 같은 카메라 · 같은 지점 중복 제거(고속도로 CCTV 1·2 / 국도 CCTV 1·2 서로 다른 카메라) */
     return mmCctvUnique((items || []).filter(function (x) { return x && x.stream && mmCctvClassOf(x) === cls; }));
   }
-  /* v816f ⑤ — 국도·지방도 전용 CCTV 목록(worker /api/cctv?...&road=rd) · 전 화면 공용 캐시 */
-  var cctvRoadDoc = { rd: null, at: 0 };
+  /* v816f ⑤ — 국도·지방도 전용 CCTV 목록(worker /api/cctv?...&road=rd) · 전 화면 공용 캐시
+     v829 — 캐시에 좌표 키(0.05° 격자)를 붙여 다른 권역(20km↑)이면 재사용하지 않고 · 실패(빈 목록)는 캐시하지 않는다 */
+  var cctvRoadDoc = { rd: null, at: 0, key: '' };
   function fetchCctvRoadDoc(force) {
-    if (cctvRoadDoc.rd && !force && (Date.now() - cctvRoadDoc.at) < 120000) return Promise.resolve(cctvRoadDoc.rd);
     var p0 = cctvFallbackPos();
+    if (!p0) return Promise.resolve({ ok: false, items: [], needLoc: true });
+    var k0 = cctvPosKey(p0);
+    if (cctvRoadDoc.rd && !force && cctvRoadDoc.key === k0 && (Date.now() - cctvRoadDoc.at) < 120000) return Promise.resolve(cctvRoadDoc.rd);
     var u = W + '/api/cctv?lat=' + Number(p0.lat).toFixed(5) + '&lng=' + Number(p0.lng).toFixed(5) + '&radiusKm=45&limit=24&road=rd';
-    return fetchJSON(u, { method: 'GET' }, 18000).then(function (j) {
-      var doc = (j && j.ok && j.items) ? j : { ok: true, items: [] };
-      cctvRoadDoc.rd = doc; cctvRoadDoc.at = Date.now();
-      try { window.__talkCctvRoad = { n: doc.items.length, names: doc.items.map(function (x) { return x.name; }).slice(0, 6), at: Date.now() }; } catch (eCr0) {}
-      return doc;
-    }).catch(function () { return { ok: true, items: [] }; });
+    return fetchJSON(u, { method: 'GET' }, 25000).then(function (j) {
+      var good = !!(j && j.ok && j.items && j.items.length);
+      try { window.__talkCctvRoad = { n: good ? j.items.length : 0, names: good ? j.items.map(function (x) { return x.name; }).slice(0, 6) : [], at: Date.now() }; } catch (eCr0) {}
+      if (good) { cctvRoadDoc.rd = j; cctvRoadDoc.at = Date.now(); cctvRoadDoc.key = k0; return j; }
+      return { ok: false, items: [], delayed: true };
+    }).catch(function () { return { ok: false, items: [], delayed: true }; });
   }
-  /* v816g ④ — 고속도로 전용 CCTV 후보(worker /api/cctv?...&road=hw · 넓은 반경 45km) · 전 화면 공용 캐시 */
-  var cctvHwDoc = { hw: null, at: 0 };
+  /* v816g ④ — 고속도로 전용 CCTV 후보(worker /api/cctv?...&road=hw · 넓은 반경 45km) · 전 화면 공용 캐시 (v829 좌표 키) */
+  var cctvHwDoc = { hw: null, at: 0, key: '' };
   function fetchCctvHwDoc(force) {
-    if (cctvHwDoc.hw && !force && (Date.now() - cctvHwDoc.at) < 120000) return Promise.resolve(cctvHwDoc.hw);
     var p0 = cctvFallbackPos();
+    if (!p0) return Promise.resolve({ ok: false, items: [], needLoc: true });
+    var k0 = cctvPosKey(p0);
+    if (cctvHwDoc.hw && !force && cctvHwDoc.key === k0 && (Date.now() - cctvHwDoc.at) < 120000) return Promise.resolve(cctvHwDoc.hw);
     var u = W + '/api/cctv?lat=' + Number(p0.lat).toFixed(5) + '&lng=' + Number(p0.lng).toFixed(5) + '&radiusKm=45&limit=24&road=hw';
-    return fetchJSON(u, { method: 'GET' }, 18000).then(function (j) {
-      var doc = (j && j.ok && j.items) ? j : { ok: true, items: [] };
-      cctvHwDoc.hw = doc; cctvHwDoc.at = Date.now();
-      try { window.__talkCctvHw = { n: doc.items.length, names: doc.items.map(function (x) { return x.name; }).slice(0, 8), at: Date.now() }; } catch (eHw0) {}
-      return doc;
-    }).catch(function () { return { ok: true, items: [] }; });
+    return fetchJSON(u, { method: 'GET' }, 25000).then(function (j) {
+      var good = !!(j && j.ok && j.items && j.items.length);
+      try { window.__talkCctvHw = { n: good ? j.items.length : 0, names: good ? j.items.map(function (x) { return x.name; }).slice(0, 8) : [], at: Date.now() }; } catch (eHw0) {}
+      if (good) { cctvHwDoc.hw = j; cctvHwDoc.at = Date.now(); cctvHwDoc.key = k0; return j; }
+      return { ok: false, items: [], delayed: true };
+    }).catch(function () { return { ok: false, items: [], delayed: true }; });
   }
   /* v816g ④ — 고속도로 CCTV 칸(csub 0,1…)에 서로 다른 카메라 배정: 후보가 0,1 중복이면 건너뛰고 road=hw 45km 목록으로 보강 */
   function mmCctvHwPick(csub, seedItems) {
@@ -12513,10 +12578,12 @@
     return fetchCctvHwDoc(false).then(function (hd) {
       var m = merge((hd && hd.items) || []);
       if (m.length > csub) return m;
-      var cache = cctvLastGoodDoc();
+      var area = cctvFallbackPos();
+      var cache = cctvLastGoodDoc(area);
       m = merge(cache && cache.items ? cache.items : []);
       if (m.length > csub) return m;
-      return cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) { return merge((j2 && j2.items) || []); }).catch(function () { return m; });
+      if (!area) return m;   /* v829 — 확인된 현위치가 없으면 부곡동 기본 좌표로 조회하지 않는다 */
+      return cctvFetchAt(area, 12).then(function (j2) { return merge((j2 && j2.items) || []); }).catch(function () { return m; });
     });
   }
   function mmIsMediaKind(kind) { return kind === 'youtube' || kind === 'news' || kind === 'cctv' || kind === 'video' || kind === 'hwcctv' || kind === 'rdcctv'; }
@@ -12657,13 +12724,16 @@
       var items = ((doc && doc.items) || []).filter(function (x) { return x && x.stream && mmCctvClassOf(x) === (isRdF ? 'rd' : 'hw'); });
       if (items.length) { tile._mmCctvItems = items; mmCctvPlayAt(tile, 0); return; }
       if (isRdF) { goNext(); return; }
-      var cache = cctvLastGoodDoc();
+      if (doc && doc.needLoc) { tile._mmCctvNeedLoc = true; goNext(); return; }
+      var areaF = cctvFallbackPos();
+      var cache = cctvLastGoodDoc(areaF);
       if (cache && cache.items && cache.items.length) { tile._mmCctvCached = true; tile._mmCctvItems = cache.items.filter(function (x) { return x && x.stream; }); if (tile._mmCctvItems.length) { mmCctvPlayAt(tile, 0); return; } }
-      /* 목록이 비어도 기본/인근 좌표(37.3345, 126.8636)로 직접 조회 */
-      cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+      /* v829 — 확인된 현위치 기준으로만 직접 조회(부곡동 고정 좌표 제거) */
+      if (!areaF) { goNext(); return; }
+      cctvFetchAt(areaF, 12).then(function (j2) {
         if (!tile.parentNode) return;
         var it2 = ((j2 && j2.items) || []).filter(function (x) { return x && x.stream; });
-        if (it2.length) { cctvState.doc = j2; cctvRememberDoc(j2); tile._mmCctvItems = it2; mmCctvPlayAt(tile, 0); return; }
+        if (it2.length) { cctvState.doc = j2; cctvRememberDoc(j2, areaF); tile._mmCctvItems = it2; mmCctvPlayAt(tile, 0); return; }
         goNext();
       }).catch(goNext);
     }).catch(goNext);
@@ -12817,9 +12887,11 @@
           mmCctvHwPick(csub, items).then(function (pick) {
             if (!tile.parentNode || mmIsLiveTile(tile)) return;
             if (pick.length && cApplyPick(pick)) return;
-            var cache = cctvLastGoodDoc();
+            var areaH = cctvFallbackPos();
+            var cache = cctvLastGoodDoc(areaH);
             if (cache && cache.items && cache.items.length && cApply(cache.items)) return;
-            cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+            if (!areaH) { body.innerHTML = (doc && doc.needLoc) ? '<div class="tr-mm-ph tr-mm-needloc">위치 확인 필요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>' : '<div class="tr-mm-ph">주변 도로 CCTV가 없어요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>'; return; }
+            cctvFetchAt(areaH, 12).then(function (j2) {
               if (!tile.parentNode || mmIsLiveTile(tile)) return;
               var it2 = (j2 && j2.items) || [];
               if (it2.length && cApply(it2)) return;
@@ -12872,13 +12944,15 @@
           if (!tile.parentNode || mmIsLiveTile(tile)) return;
           var items = (doc && doc.items) || [];
           if (items.length) { mmCctvApply(items); return; }
-          var cache = cctvLastGoodDoc();
+          if (doc && doc.needLoc) { tile._mmCctvNeedLoc = true; if (!mmIsLiveTile(tile)) body.innerHTML = '<div class="tr-mm-ph tr-mm-needloc">위치 확인 필요<em class="tr-mm-retry">톡 하면 다시 찾기</em></div>'; return; }
+          var areaC = cctvFallbackPos();
+          var cache = cctvLastGoodDoc(areaC);
           if (cache && cache.items && cache.items.length) { tile._mmCctvCached = true; mmCctvApply(cache.items); return; }
-          if (tr === 1) {
-            cctvFetchAt(DEFAULT_LOC, 12).then(function (j2) {
+          if (tr === 1 && areaC) {
+            cctvFetchAt(areaC, 12).then(function (j2) {
               if (!tile.parentNode || mmIsLiveTile(tile)) return;
               var it2 = (j2 && j2.items) || [];
-              if (it2.length) { cctvState.doc = j2; cctvRememberDoc(j2); mmCctvApply(it2); return; }
+              if (it2.length) { cctvState.doc = j2; cctvRememberDoc(j2, areaC); mmCctvApply(it2); return; }
               mmCctvLater();
             });
             return;
@@ -21844,7 +21918,7 @@
     cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=816l', 'assets/rk-cctv-v812.css?v=816l', 'assets/rk-cctv-v813.css?v=816l', 'assets/rk-cctv-v815f.css?v=816l', 'assets/rk-cctv-v815h.css?v=816l', 'assets/rk-cctv-v815n.css?v=816l'],
       js: ['assets/boot/m73327.js?v=816l', 'assets/boot/m85025.js?v=816l', 'assets/boot/m85914.js?v=816l', 'assets/boot/m85303.js?v=816l',
         'assets/rk-cctv-v783.js?v=816l', 'assets/rk-cctv-more-v789.js?v=816l', 'assets/rk-cctv-fix-v787.js?v=816l', 'assets/rk-room-v773.js?v=816l',
-        'assets/rk-cctv-v812.js?v=816l', 'assets/rk-cctv-v813.js?v=816l', 'assets/rk-cctv-v815f.js?v=816l', 'assets/rk-cctv-v815h.js?v=816l'],
+        'assets/rk-cctv-v812.js?v=816l', 'assets/rk-cctv-v813.js?v=829', 'assets/rk-cctv-v815f.js?v=816l', 'assets/rk-cctv-v815h.js?v=816l'],
       html: { url: 'assets/boot/h/cctv-sheet.html?v=816l', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};

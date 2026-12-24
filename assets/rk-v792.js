@@ -47,8 +47,9 @@
     var s = liveState();
     if (s && s.now && s.now.lat && s.now.lng) return { lat: s.now.lat, lng: s.now.lng };
     var la = parseFloat(ls('rk-loc-lat') || ''), ln = parseFloat(ls('rk-loc-lng') || '');
-    if (isFinite(la) && isFinite(ln) && la && ln) return { lat: la, lng: ln };
-    return { lat: 37.3345, lng: 126.8636 };
+    if (isFinite(la) && isFinite(ln) && la && ln && !(Math.abs(la - 37.3345) < 0.0004 && Math.abs(ln - 126.8636) < 0.0004)) return { lat: la, lng: ln };
+    try { if (window.__rk829 && window.__rk829.pos) return { lat: window.__rk829.pos.lat, lng: window.__rk829.pos.lng }; } catch (eP829) {}
+    return null;   /* v829 — 확인된 현위치가 없으면 부곡동 고정 좌표(37.3345,126.8636)를 쓰지 않는다 */
   }
 
   /* ── 1. 머리줄 — 지금 소리 켜진 칸 표시 + 전체 음소거 토글 ─────────────── */
@@ -530,11 +531,14 @@
   }
 
   /* ── 4. CCTV — 상황실처럼 끊김 없이 ────────────────────────────────── */
-  var CAM = { list: [], at: 0, inflight: 0 };
+  var CAM = { list: [], at: 0, inflight: 0, key: '' };
   function camList(force) {
-    if (!force && CAM.list.length && Date.now() - CAM.at < 120000) return Promise.resolve(CAM.list);
-    if (CAM.inflight) return CAM.inflight;
     var ll = pos();
+    if (!ll) { CAM.inflight = 0; CAM.list = []; CAM.key = ''; return Promise.resolve([]); }   /* v829 — 위치 확인 전에는 부곡동으로 조회하지 않는다 */
+    var ck = Math.round(ll.lat * 20) + ',' + Math.round(ll.lng * 20);   /* v829 — 0.05° 격자 키 */
+    if (!force && CAM.list.length && CAM.key === ck && Date.now() - CAM.at < 120000) return Promise.resolve(CAM.list);
+    if (CAM.inflight) return CAM.inflight;
+    CAM.key = ck;
     CAM.inflight = fetch(W + '/api/cctv?lat=' + ll.lat + '&lng=' + ll.lng, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {

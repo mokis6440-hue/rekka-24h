@@ -248,17 +248,17 @@
   function gpsFresh() { return !!(X.gps && (now() - X.gpsAt) < 15 * 60000); }
   var gpsWaiters = [];
   function flushGpsWaiters() { var ws = gpsWaiters.slice(); gpsWaiters = []; ws.forEach(function (fn) { try { fn(); } catch (e) {} }); }
-  /* CCTV 호출 전 GPS 확보 — 멀티/바로출동/CCTV 화면이면 최대 1.6초 기다려 현위치로 재작성 */
+  /* CCTV 호출 전 GPS 확보 — 멀티/바로출동/CCTV 화면이면 최대 4.5초 기다려 현위치로 재작성 (v829 1.6s→4.5s) */
   function ensureGpsForCctv() {
     if (gpsFresh()) return Promise.resolve(true);
     var t = T(); var v = (t && t.state && t.state.view) || '';
-    if (v !== 'multi' && v !== 'gonow' && v !== 'cctv') return Promise.resolve(false);
+    if (v !== 'multi' && v !== 'gonow' && v !== 'cctv' && v !== '') return Promise.resolve(false);
     startGpsWatch();
     return new Promise(function (resolve) {
       var done = false;
       var fin = function (ok) { if (done) return; done = true; resolve(!!ok); };
       gpsWaiters.push(function () { fin(gpsFresh()); });
-      setTimeout(function () { fin(gpsFresh()); }, 1600);
+      setTimeout(function () { fin(gpsFresh()); }, 4500);
     });
   }
   function applyGps(lat, lng, src) {
@@ -274,6 +274,14 @@
     if (moved && now() - X.gpsAppliedAt > 1500) {
       X.gpsAppliedAt = now(); X.gpsRenderCount++;
       try { var t = T(); if (t && t.state && t.state.view === 'multi' && t.mmRender) setTimeout(function () { try { t.mmRender(); afterMultiRender(); } catch (e3) {} }, 60); } catch (e4) {}
+      /* v829 — 늦은 GPS 도착: 도로 CCTV 화면도 즉시 새 현위치로 재조회(전에는 multi 만) */
+      try {
+        var t2 = T();
+        if (t2 && t2.state && t2.state.view === 'cctv' && t2.cctvState && !t2.cctvState.place) {
+          setTimeout(function () { try { var rb = document.getElementById('cctvRefresh'); if (rb) rb.click(); } catch (e6a) {} }, 90);
+        }
+      } catch (e6) {}
+      try { if (window.__rk829 && window.__rk829.onGps) window.__rk829.onGps(lat, lng, src || 'gps-watch'); } catch (e7) {}
       try { window.__rk816xMultiGps = { lat: lat, lng: lng, at: now(), renders: X.gpsRenderCount }; } catch (e5) {}
     }
     return true;
@@ -316,19 +324,44 @@
     }, 900);
   }
 
-  /* ── /api/cctv 캐시 폴백 + GPS 좌표 재작성 래퍼 ── */
+  /* ── /api/cctv 캐시 폴백 + GPS 좌표 재작성 래퍼 ──
+     v829 — 캐시를 «0.05° 격자 키 + road» 로 구분하고 현재 중심과 20km 이상 차이 나면 절대 재사용하지 않고 폐기한다 */
   var CCTX_KEY = 'rk816x_cctv_cache_v1';
   function cacheRead() { try { return JSON.parse(localStorage.getItem(CCTX_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function cacheWrite(o) { try { localStorage.setItem(CCTX_KEY, JSON.stringify(o)); } catch (e) {} }
   function roadKeyOf(u) { try { var p = new URL(u, location.href).searchParams; return p.get('road') || 'all'; } catch (e) { return 'all'; } }
-  function saveCctvCache(u, j) {
-    if (!j || !j.ok || !Array.isArray(j.items) || !j.items.length) return;
-    var c = cacheRead(); c[roadKeyOf(u)] = { at: now(), items: j.items.slice(0, 24) }; cacheWrite(c);
+  function gridKey829(ll) { return ll ? (Math.round(ll.lat * 20) + ',' + Math.round(ll.lng * 20)) : ''; }
+  function distKm829(a, b) {
+    if (!a || !b) return 1e9;
+    var R = 6371, p = Math.PI / 180, dLa = (b.lat - a.lat) * p, dLn = (b.lng - a.lng) * p;
+    var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
   }
-  function readCctvCache(u) {
-    var c = cacheRead(); var k = roadKeyOf(u);
-    var hit = c[k] || c['all'] || null;
-    return (hit && hit.items && hit.items.length) ? hit : null;
+  function cacheKeyOf(u, ll) { var rk = roadKeyOf(u); return ll ? (gridKey829(ll) + '|' + rk) : (rk + '|legacy'); }
+  function purgeOldRegionCache(ll) {
+    var c = cacheRead(), ch = false;
+    Object.keys(c).forEach(function (k) {
+      var hit = c[k];
+      if (!hit || !hit.items || !hit.items.length) { delete c[k]; ch = true; return; }
+      if (k.indexOf('|') < 0 || k.indexOf('|legacy') >= 0 || hit.lat == null || hit.lng == null) { delete c[k]; ch = true; return; }   /* 좌표 없는 옛 캐시 폐기 */
+      if (ll && distKm829({ lat: Number(hit.lat), lng: Number(hit.lng) }, ll) > 20) { delete c[k]; ch = true; }   /* 20km↑ 다른 지역 폐기 */
+    });
+    if (ch) cacheWrite(c);
+  }
+  function saveCctvCache(u, j, ll) {
+    if (!j || !j.ok || !Array.isArray(j.items) || !j.items.length) return;
+    if (!ll || !isFinite(ll.lat) || !isFinite(ll.lng)) return;   /* 좌표 없는 캐시는 저장하지 않는다 */
+    purgeOldRegionCache(ll);
+    var c = cacheRead(); c[cacheKeyOf(u, ll)] = { at: now(), items: j.items.slice(0, 24), lat: Number(ll.lat), lng: Number(ll.lng), grid: gridKey829(ll), road: roadKeyOf(u) }; cacheWrite(c);
+  }
+  function readCctvCache(u, ll) {
+    if (!ll || !isFinite(ll.lat) || !isFinite(ll.lng)) return null;
+    purgeOldRegionCache(ll);
+    var c = cacheRead(); var hit = c[cacheKeyOf(u, ll)] || null;   /* 같은 격자·같은 road 만 */
+    if (!hit || !hit.items || !hit.items.length) return null;
+    if (hit.lat == null || hit.lng == null) return null;
+    if (distKm829({ lat: Number(hit.lat), lng: Number(hit.lng) }, ll) > 20) return null;
+    return hit;
   }
   function jsonResp(obj, extra) {
     var h = Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, extra || {});
@@ -349,7 +382,11 @@
         var U = new URL(url, location.href);
         var oLat = parseFloat(U.searchParams.get('lat')), oLng = parseFloat(U.searchParams.get('lng'));
         qLat = oLat; qLng = oLng;
-        if (gpsFresh()) {
+        /* v829 — 검색(kw)·지역 부근(4+1 검색) 요청은 현위치 GPS로 덮지 않는다 */
+        var isSearchKw = !!U.searchParams.get('kw');
+        var Cpt = (window.rkCctv && window.rkCctv.point) || null;
+        var isPlaceSearch = !!(Cpt && Cpt.lat != null && !Cpt.fallback && /부근|검색|지도/.test(String(Cpt.label || '')));
+        if (gpsFresh() && !isSearchKw && !isPlaceSearch) {
           var v = (T() && T().state && T().state.view) || '';
           if (v === 'multi' || v === 'gonow' || v === 'cctv' || v === '') {
             if (isFinite(oLat) && isFinite(oLng) && (Math.abs(oLat - X.gps.lat) > 0.0005 || Math.abs(oLng - X.gps.lng) > 0.0005)) {
@@ -363,13 +400,14 @@
         try { X.cctvReqs.push({ url: url.slice(0, 160), lat: qLat, lng: qLng, rewritten: rewritten, toLat: qLat, toLng: qLng, at: now() }); if (X.cctvReqs.length > 16) X.cctvReqs.shift(); } catch (eR) {}
       } catch (eU) {}
       var inp2 = (u2 !== url) ? u2 : input;
+      var ll = (isFinite(qLat) && isFinite(qLng) && qLat && qLng) ? { lat: Number(qLat), lng: Number(qLng) } : null;
       var fallback = function (reason) {
-        var hit = readCctvCache(url);
+        var hit = readCctvCache(url, ll);   /* v829 — 같은 권역(≤20km) 캐시만 */
         if (hit) {
-          X.cctvFallback = { at: now(), reason: reason || 'fail', road: roadKeyOf(url), n: hit.items.length, cachedAt: hit.at };
+          X.cctvFallback = { at: now(), reason: reason || 'fail', road: roadKeyOf(url), n: hit.items.length, cachedAt: hit.at, lat: hit.lat, lng: hit.lng };
           try { window.__rk816xCctvFallback = X.cctvFallback; } catch (eF) {}
-          noteItsDelay();
-          var out = { ok: true, items: hit.items, cached: true, stale: true, rk816x: 'cache-fallback' };
+          noteItsDelay('현재 위치 기준 도로공사 서버 응답 지연 — 같은 권역 마지막 정상 목록 표시 중');
+          var out = { ok: true, items: hit.items, cached: true, stale: true, rk816x: 'cache-fallback', xlat: hit.lat, xlng: hit.lng };
           return jsonResp(out);
         }
         return null;
@@ -377,7 +415,7 @@
       return of(inp2, init).then(function (resp) {
         if (!resp.ok) { var fb = fallback('http_' + resp.status); if (fb) return fb; return resp; }
         return resp.clone().json().then(function (j) {
-          if (j && j.ok && Array.isArray(j.items) && j.items.length) { saveCctvCache(url, j); X.itsPending = ''; return resp; }
+          if (j && j.ok && Array.isArray(j.items) && j.items.length) { saveCctvCache(url, j, ll); X.itsPending = ''; return resp; }
           var fb2 = fallback('empty');
           if (fb2) return fb2;
           return resp;
@@ -538,11 +576,14 @@
       if (v !== lastView) {
         var prev = lastView; lastView = v;
         if (v === 'multi') { startGpsWatch(); setTimeout(function () { try { afterMultiRender(); enhanceNaverTiles(); } catch (eA) {} }, 120); }
+        else if (v === 'cctv' || v === 'gonow' || v === '') startGpsWatch();   /* v829 — 도로 CCTV·바로출동에서도 현위치 감시 */
         else stopGpsWatch();
         try { window.__rk816xViewLog = (window.__rk816xViewLog || []).concat([{ from: prev, to: v, at: now() }]).slice(-10); } catch (eV) {}
       }
-      if (v === 'multi') {
+      if (v === 'multi' || v === 'cctv' || v === 'gonow') {
         if (!gpsFresh() && (now() - X.gpsAppliedAt > 3000)) startGpsWatch();
+      }
+      if (v === 'multi') {
         if (X.itsPending) { try { noteItsDelay(X.itsPending); } catch (eIt) {} }
         $$('.tr-mm-tile[data-kind="naver"] .tr-mm-naver').forEach(function (h) { if (!h.getAttribute('data-rk816x')) enhanceNaverTiles(); });
       }
