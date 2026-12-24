@@ -1,0 +1,248 @@
+/*! rk-v823.css — v823 미리보기 (로컬 전용 · 커밋·푸시·배포 없음 · worker.js 무수정 · HEAD 5bd6cb6 유지)
+   ① 문서 세트(1 동의서 · 2 계산서[표준요금표 포함]) «처음엔 모든 메뉴/섹션 기본 접힘(▸) → 제목 누르면 부드럽게 펼침(▾)/접힘»
+       · #rk819Host 안 .r819-acc(요금 항목 아코디언) · .r819-big(피견인차·공급자·견인차) · .rk820-fold(사고 차량·공급자 정보)
+         세 종류 모두 max-height 애니메이션으로 부드럽게 여닫고, 화살표(▾)는 닫힘=▸(오른쪽) / 열림=▾(아래) 로 회전
+       · «작성된 완료표»(#rk820InvSec) 영역은 그대로 유지(접지 않음)
+   ② 전역 좌우 스와이프 공통 레이어 — 은은하고 얇은 «‹ 좌우 스와이프 ›» 힌트(.rk823-swhint)
+       · 문서 세트(.ds-wrap) · 견적조회(#rk819Lookup) · 공지사항 TV(.tr-view-reel) · 바로출동(#goNow) ·
+         공식채널·제보영상(#rkOffSheet) · CCTV 4+1(#cctv-sheet) — (멀티 모니터는 기존 #rk820SwipeHint 유지)
+       · pointer-events:none · 기존 버튼/탭/입력칸과 겹침 0px
+   ③ 홈 «▦ 전체» 칩(전화 캡슐 1599-4984 ● 24시 | 접수 › 바로 오른쪽) + 100% 전체화면 «전체메뉴 바둑판»(#rk823All)
+       · 가로 3칸 × 세로 5줄 = 15개 묶음 · 묶음 사이 뚜렷한 간격(margin-top 20px)·연한 묶음 제목/구분선
+       · 밝은 반투명 유리 타일 · 아이콘 + 짧은 한글 라벨 · 충분한 터치 높이 · LIFO 뒤로가기 닫기
+*/
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ① 문서 세트 — 기본 접힘 + 부드러운 펼침/접힘
+   ══════════════════════════════════════════════════════════════════════════ */
+html body #rk819Host .r819-acc > .acc-b,
+html body #rk819Host .r819-big > .bb,
+html body #rk819Host .rk820-fold > .rk820-fold-b{
+  display:block !important;
+  max-height:0 !important;
+  opacity:0;
+  overflow:hidden;
+  padding-top:0 !important;
+  padding-bottom:0 !important;
+  border-top-width:0 !important;
+  transition:max-height .30s cubic-bezier(.22,.85,.3,1), opacity .22s ease,
+             padding-top .28s ease, padding-bottom .28s ease, border-top-width .28s ease;
+}
+html body #rk819Host .r819-acc.open > .acc-b{
+  max-height:2200px !important; opacity:1;
+  padding-top:6px !important; padding-bottom:10px !important; border-top-width:1px !important;
+}
+html body #rk819Host .r819-big.open > .bb{
+  max-height:1500px !important; opacity:1;
+  padding-top:2px !important; padding-bottom:8px !important; border-top-width:1px !important;
+}
+html body #rk819Host .rk820-fold.open > .rk820-fold-b{ max-height:1200px !important; opacity:1; }
+
+/* 화살표 — 닫힘 ▸(오른쪽으로 회전) / 열림 ▾ */
+html body #rk819Host .r819-acc > .acc-h .cv,
+html body #rk819Host .r819-big > .bh .cv,
+html body #rk819Host .rk820-fold > .rk820-fold-h .cv{
+  display:inline-block; transform:rotate(-90deg) !important;
+  transition:transform .22s ease !important;
+}
+html body #rk819Host .r819-acc.open > .acc-h .cv,
+html body #rk819Host .r819-big.open > .bh .cv,
+html body #rk819Host .rk820-fold.open > .rk820-fold-h .cv{ transform:rotate(0deg) !important; }
+
+/* amber(추가장비사용료) 머리줄도 누를 수 있는 버튼처럼 */
+html body #rk819Host .r819-acc.amber > .acc-h{ cursor:pointer; }
+/* 접힌 상태에서도 머리줄 터치 높이 충분 */
+html body #rk819Host .r819-acc > .acc-h{ min-height:44px; }
+html body #rk819Host .r819-acc:not(.open) > .acc-h .cv,
+html body #rk819Host .r819-big:not(.open) > .bh .cv,
+html body #rk819Host .rk820-fold:not(.open) > .rk820-fold-h .cv{ opacity:.55; }
+
+/* 문서 세트 힌트가 하단 여백 위에 뜨므로 스크롤 끝 여백 확보(내용 가림 0) */
+html body #rk819Host .r819-scroll{ padding-bottom:38px !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ② «‹ 좌우 스와이프 ›» 얇은 반투명 유리 힌트 (공통)
+   ══════════════════════════════════════════════════════════════════════════ */
+html body .rk823-swhint{
+  position:absolute !important; left:50% !important;
+  transform:translateX(-50%) !important; z-index:7 !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  height:19px !important; max-width:calc(100% - 64px) !important;
+  padding:0 10px !important; box-sizing:border-box !important;
+  border-radius:999px !important; border:1px solid rgba(125,211,252,.72) !important;
+  background:rgba(9,26,46,.62) !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.2) !important; backdrop-filter:blur(6px) saturate(1.2) !important;
+  color:#ffffff !important; font-family:inherit !important; font-size:10.5px !important; font-weight:900 !important;
+  letter-spacing:-.2px !important; line-height:1 !important; white-space:nowrap !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.55) !important;
+  box-shadow:0 2px 8px rgba(2,12,26,.32), inset 0 1px 0 rgba(255,255,255,.22) !important;
+  pointer-events:none !important; user-select:none !important;
+}
+html.rk-big body .rk823-swhint{ font-size:11px !important; height:20px !important; }
+@media (max-width:340px){
+  html body .rk823-swhint{ font-size:9.5px !important; padding:0 7px !important; }
+}
+
+/* 문서 세트 — 탭 줄과 본문 사이 «전용 20px 띠»(내용 가림 0px · 스크롤 내용 밑으로 절대 안 겹침) */
+html body #rk823StripDocset,
+html body #rk823StripLookup{
+  flex:0 0 auto !important; display:flex !important; align-items:center !important; justify-content:center !important;
+  height:22px !important; min-height:22px !important; box-sizing:border-box !important;
+  background:linear-gradient(180deg,#f4f9ff 0%,#e9f3fd 100%) !important;
+  border-bottom:1px solid #d5e3f2 !important;
+}
+html body #rk823StripDocset .rk823-swhint,
+html body #rk823StripLookup .rk823-swhint{
+  position:static !important; left:auto !important; transform:none !important;
+  height:17px !important; font-size:10px !important; padding:0 9px !important;
+  background:rgba(9,26,46,.52) !important;
+}
+/* 공지사항 TV — 영상과 4탭 사이 전용 20px 띠(어두운 바탕) */
+html body #rk823StripReel{
+  flex:0 0 auto !important; display:flex !important; align-items:center !important; justify-content:center !important;
+  height:22px !important; min-height:22px !important; box-sizing:border-box !important;
+  background:rgba(8,20,36,.42) !important;
+  border-top:1px solid rgba(125,211,252,.16) !important;
+  border-bottom:1px solid rgba(125,211,252,.22) !important;
+}
+html body #rk823StripReel .rk823-swhint{ position:static !important; left:auto !important; transform:none !important; height:17px !important; font-size:10px !important; padding:0 9px !important; }
+/* 바로출동 — 4탭 바(#dvSteps) 바로 아래 중앙 (t≈100 · 오른쪽 «실시간 접수함» 과 겹침 0) */
+html body #rk823HintGonow{ top:100px !important; bottom:auto !important; }
+/* 공식채널·제보영상 — 카드 맨 아래 흐름(본문 아래 · 기존 버튼과 겹침 0) */
+html body #rk823HintOff{
+  position:static !important; left:auto !important; transform:none !important;
+  flex:0 0 auto !important; align-self:center !important; margin:6px auto 4px !important; height:19px !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ③ 홈 «▦ 전체» 칩 — 전화 캡슐 바로 오른쪽 (한 줄 정렬)
+   ══════════════════════════════════════════════════════════════════════════ */
+html body #talkRoot .rk816s-callwrap .rk823-allsep{
+  flex:0 0 auto; width:1px; height:17px; margin:0 1px 0 0;
+  background:rgba(11,37,64,.16); box-shadow:1px 0 0 rgba(255,255,255,.5);
+}
+html body #talkRoot .rk816s-callwrap .rk823-allbtn{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  height:100%; padding:0 10px 0 7px; border:0; background:rgba(56,189,248,.16);
+  color:#0b3a5e; font:inherit; font-size:12px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), background .2s ease;
+}
+html body #talkRoot .rk816s-callwrap .rk823-allbtn .ic{ font-size:12px; line-height:1; transform:translateY(-.5px); }
+html body #talkRoot .rk816s-callwrap .rk823-allbtn:active{ transform:scale(.96); background:rgba(56,189,248,.34); }
+@media (max-width:380px){
+  html body #talkRoot .rk816s-callwrap .rk823-allbtn{ padding:0 7px 0 6px; font-size:11px; }
+  html body #talkRoot .rk816s-callwrap .rk823-allbtn .ic{ font-size:11px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ③ 100% 전체화면 «전체메뉴 바둑판» 시트 (#rk823All)
+   ══════════════════════════════════════════════════════════════════════════ */
+html body #rk823All{
+  position:fixed !important; inset:0 !important; z-index:9300 !important;
+  display:flex !important; flex-direction:column !important;
+  width:100vw !important; height:100vh !important; height:100dvh !important;
+  background:linear-gradient(180deg,#f3f9ff 0%,#e7f1fd 100%) !important;
+  color:#0b3a5e;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+html body #rk823All[hidden]{ display:none !important; }
+html body #rk823All .rk823-all-hd{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px; height:52px; padding:0 10px;
+  padding-top:env(safe-area-inset-top,0px);
+  background:linear-gradient(120deg,#0a3f76 0%,#0d5792 55%,#0b7fc4 100%);
+  color:#fff; box-shadow:0 4px 14px rgba(10,63,118,.28);
+}
+html body #rk823All .rk823-all-x{
+  flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+  border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.16);
+  color:#fff; font-size:15px; font-weight:900; line-height:1;
+}
+html body #rk823All .rk823-all-ttl{ flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:7px; overflow:hidden; }
+html body #rk823All .rk823-all-ttl b{ font-size:18px; font-weight:900; letter-spacing:-.5px; white-space:nowrap; }
+html body #rk823All .rk823-all-ttl span{ font-size:10.5px; font-weight:800; color:#cfe8ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #rk823All .rk823-all-body{
+  flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:12px 10px calc(26px + env(safe-area-inset-bottom,0px));
+}
+html body #rk823All .rk823-grp{ padding:0; }
+html body #rk823All .rk823-grp + .rk823-grp{
+  margin-top:20px; padding-top:16px;
+  border-top:1.5px dashed rgba(29,78,216,.24);
+}
+html body #rk823All .rk823-grphd{
+  display:flex; align-items:center; gap:7px; margin:0 2px 9px; min-width:0;
+}
+html body #rk823All .rk823-grphd .no{
+  flex:0 0 auto; min-width:22px; height:22px; padding:0 6px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#1d4ed8,#3b82f6); color:#fff;
+  font-size:11px; font-weight:900; font-variant-numeric:tabular-nums;
+}
+html body #rk823All .rk823-grphd b{
+  flex:1 1 auto; min-width:0; font-size:14px; font-weight:900; letter-spacing:-.4px; color:#0b3a5e;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html body #rk823All .rk823-grphd em{
+  flex:0 0 auto; font-style:normal; font-size:10.5px; font-weight:900; color:#2563eb;
+  background:rgba(37,99,235,.10); border:1px solid rgba(37,99,235,.22);
+  padding:2px 7px; border-radius:999px; white-space:nowrap;
+}
+html body #rk823All .rk823-grid{
+  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:8px !important; align-items:stretch;
+}
+html body #rk823All .rk823-tile{
+  display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+  min-height:74px; padding:7px 5px 6px; box-sizing:border-box;
+  border-radius:14px; border:1px solid rgba(160,200,235,.78);
+  background:rgba(255,255,255,.86);
+  box-shadow:0 2px 7px rgba(22,78,140,.08), inset 0 1px 0 rgba(255,255,255,.95);
+  color:#0b3a5e; font-family:inherit; text-align:center;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, background .12s ease;
+}
+html body #rk823All .rk823-tile:active{ transform:scale(.965); background:#e3f2ff; }
+html body #rk823All .rk823-tile .ic{ font-size:21px; line-height:1; font-style:normal; }
+html body #rk823All .rk823-tile .lb{
+  font-size:11.5px; font-weight:900; letter-spacing:-.4px; line-height:1.22;
+  word-break:keep-all; overflow-wrap:anywhere; color:#0b3a5e;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  max-width:100%;
+}
+html body #rk823All .rk823-tile .sub{
+  font-size:9px; font-weight:800; color:#5a7b98; letter-spacing:-.3px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; max-width:100%;
+}
+html body #rk823All .rk823-tile.is-adm{ background:rgba(241,245,249,.9); border-color:rgba(148,163,184,.6); }
+html body #rk823All .rk823-tile.is-adm .lb{ color:#334155; }
+html body #rk823All .rk823-foot{
+  flex:0 0 auto; padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  font-size:10px; font-weight:800; color:#5a7b98; text-align:center;
+}
+@media (max-width:380px){
+  html body #rk823All .rk823-tile{ min-height:68px; padding:6px 3px 5px; }
+  html body #rk823All .rk823-tile .ic{ font-size:19px; }
+  html body #rk823All .rk823-tile .lb{ font-size:10.5px; }
+  html body #rk823All .rk823-grid{ gap:6px !important; }
+}
+html.rk-big body #rk823All .rk823-tile{ min-height:82px; }
+html.rk-big body #rk823All .rk823-tile .lb{ font-size:12.5px; }
+html.rk-big body #rk823All .rk823-tile .ic{ font-size:23px; }
+
+@media (prefers-color-scheme: dark){
+  html body #rk823All{ background:linear-gradient(180deg,#0a1c30 0%,#071626 100%) !important; color:#e0f2fe; }
+  html body #rk823All .rk823-all-hd{ background:linear-gradient(120deg,#062a4d 0%,#0a3f76 55%,#0b6aa8 100%); }
+  html body #rk823All .rk823-grphd b{ color:#e0f2fe; }
+  html body #rk823All .rk823-grphd em{ color:#93c5fd; background:rgba(56,189,248,.14); border-color:rgba(125,211,252,.35); }
+  html body #rk823All .rk823-grp + .rk823-grp{ border-top-color:rgba(125,211,252,.28); }
+  html body #rk823All .rk823-tile{ background:rgba(255,255,255,.09); border-color:rgba(125,211,252,.34); color:#e0f2fe;
+    box-shadow:0 2px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+  html body #rk823All .rk823-tile .lb{ color:#e8f4ff; }
+  html body #rk823All .rk823-tile .sub{ color:#9fc3e4; }
+  html body #rk823All .rk823-tile.is-adm{ background:rgba(148,163,184,.14); border-color:rgba(148,163,184,.4); }
+  html body #rk823All .rk823-tile.is-adm .lb{ color:#cbd5e1; }
+  html body #rk823All .rk823-foot{ color:#8fb4d6; }
+  html body #rk823All .rk823-all-x{ border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.12); }
+}
