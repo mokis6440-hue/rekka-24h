@@ -43,20 +43,20 @@
   'meteor': ["meteor-1"],
   'aurora': ["aurora-1", "aurora-2"],
   'nightsea': ["nightsea-1", "nightsea-2"],
-  'nightcity': ["nightcity-1", "nightcity-2", "nightcity-3"],
+  'nightcity': ["nightcity-3"],   /* v834 — 야간 도로 위 차가 지나가는 클립 제외: nightcity-1(교차로 차량·버스·오토바이 궤적) · nightcity-2(횡단보도 위 차량 헤드라이트) · 보케 nightcity-3 만 유지 */
   'snow-night': ["snow-night", "snow-night-2", "snow-night-3", "snow-night-4"],
   'snow-day': ["snow", "snow-day-2", "snow-day-3", "snow-day-4"],
   'snow-walk': ["snow-walk-1", "snow-walk-2", "snow-walk-3"],
   'snow-sled': ["snow-sled-1", "snow-sled-2"],
   'snow-storm': ["snow-storm-1", "snow-storm-2"],
-  'christmas': ["xmas-1", "xmas-3", "xmas-4", "xmas-5"],   /* v832 — 눈 아픈 야간 도로·헤드라이트 번쩍임 xmas-2 삭제(차분한 트리·눈송이만 유지) */
+  'christmas': ["xmas-1", "xmas-3", "xmas-5"],   /* v834 — 가로수 꼬마전구 도로 위 붉은/흰 차량 불빛 궤적 xmas-4 제외 · v832 의 xmas-2 제외 유지 · 차분한 보케·트리·눈길만 */
   'beach': ["beach-1", "beach-2", "beach-3", "beach-4", "beach-5"],
   'dawn': ["dawn", "dawn-2", "dawn-3", "dawn-4"],
   'sunset': ["sunset", "sunset-alt", "sunset-2", "sunset-3", "sunset-4"],
   'cloudy': ["cloudy", "cloudy-2"],
   'fog': ["fog-1", "fog-2", "fog-3"],
-  'rain-day': ["rain-day", "rainday-2", "rainday-3", "rainday-4", "rainday-5"],
-  'rain-heavy': ["heavyrain-1", "heavyrain-2", "heavyrain-3", "heavyrain-4"],
+  'rain-day': ["rain-day", "rainday-2", "rainday-3", "rainday-5"],   /* v834 — 도로 위 차·버스·택시가 지나가는 rainday-4 제외 */
+  'rain-heavy': ["heavyrain-1", "heavyrain-2", "heavyrain-4"],   /* v834 — 교차로 차량이 지나가며 불빛 비추는 heavyrain-3 제외 */
   'storm': ["storm-1", "storm-2"],
   'wind': ["wind-1", "wind-2"],
   'autumn': ["autumn-1", "autumn-2", "autumn-3"],
