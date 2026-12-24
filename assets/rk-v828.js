@@ -135,6 +135,7 @@
 
   /* ── 영상 전환(교차 페이드) ─────────────────────────────────────────── */
   function showClip(slot, why, depth) {
+    if (window.__rk831) return false;   /* v831 배경 레이어가 대신함 */
     depth = depth || 0;
     var room = id('rk816lRoom');
     if (!room) return false;
@@ -325,6 +326,7 @@
   }
 
   function onOpen() {
+    if (window.__rk831) return;   /* v831 배경 레이어가 대신함 */
     ensureLayer();
     S.openAt = now();
     S.band = bandNow();
@@ -337,6 +339,7 @@
   }
 
   function tick() {
+    if (window.__rk831) return;   /* v831 배경 레이어가 대신함 */
     try {
       S.tick++;
       var vis = roomVisible();

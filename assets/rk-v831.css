@@ -1,0 +1,110 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v831.css — 음성 대화방 배경 영상 v831 (로컬 미리보기 · 커밋/푸시/배포 금지)
+     · #rk831Bg (배경 영상 2겹 교차 페이드 + 스크림 + 정보 한 줄 + 위험 안내 배너)
+     · v828 배경 레이어(#rk828Bg)·장식은 v831 이 켜지면 숨김 (.rk831-on)
+     · 정보 줄(.rk831-info): 위 제목 아래 작은 반투명 한 줄 — 누르면 끄기/켜기
+     · 위험 배너(.rk831-alert): 정보 줄 아래 — 10초 뒤 자동 사라짐(누르면 닫힘)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #rk816lRoom #rk831Bg{
+  position:absolute; inset:0; z-index:1;
+  overflow:hidden; pointer-events:none;
+  display:none; background:#04101c; border-radius:0;
+}
+html body #rk816lRoom.rk831-on #rk831Bg{ display:block; }
+/* v828 레이어는 v831 이 대신하므로 숨김 */
+html body #rk816lRoom.rk831-on #rk828Bg{ display:none !important; }
+
+html body #rk816lRoom #rk831Bg .rk831-v{
+  position:absolute; inset:0; width:100%; height:100%;
+  display:block; object-fit:cover; object-position:50% 50%;
+  opacity:0; transition:opacity .9s ease;
+  background:#04101c; border:0; outline:0;
+  -webkit-user-select:none; user-select:none; pointer-events:none;
+}
+html body #rk816lRoom #rk831Bg .rk831-v.is-on{ opacity:1; }
+html body #rk816lRoom #rk831Bg .rk831-v::-webkit-media-controls{ display:none !important; }
+
+/* 가독성 스크림 — v828 과 같은 결 (위·아래 어둡게 + 가운데 딥네이비 베일) */
+html body #rk816lRoom #rk831Bg .rk831-scrim{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:
+    linear-gradient(180deg,
+      rgba(2,8,20,.66) 0%,
+      rgba(2,8,20,.44) 6%,
+      rgba(2,8,20,.20) 13%,
+      rgba(2,8,20,0) 22%,
+      rgba(2,8,20,0) 56%,
+      rgba(2,8,20,.26) 72%,
+      rgba(2,8,20,.58) 100%),
+    radial-gradient(78% 46% at 50% 45%, rgba(2,10,26,.38) 0%, rgba(2,10,26,.18) 52%, rgba(2,10,26,0) 78%),
+    linear-gradient(180deg, rgba(4,12,26,.16) 0%, rgba(4,12,26,.16) 100%);
+}
+
+/* 작은 정보 한 줄 (일출·일몰 단계 · 해안 물때) — 제목 아래 */
+html body #rk816lRoom #rk831Bg .rk831-info{
+  position:absolute; z-index:3; left:50%; transform:translateX(-50%);
+  top:max(150px, calc(env(safe-area-inset-top, 0px) + 146px));   /* 자막 박스(58~139) 아래 */
+  max-width:calc(100% - 20px); box-sizing:border-box;
+  padding:4px 11px; border-radius:999px;
+  background:rgba(4,12,26,.44); border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(8px) saturate(1.2); -webkit-backdrop-filter:blur(8px) saturate(1.2);
+  color:#eaf2ff; font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:11px; font-weight:700; letter-spacing:-.2px; line-height:1.35;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+html body #rk816lRoom #rk831Bg .rk831-info[hidden]{ display:none !important; }
+html body #rk816lRoom #rk831Bg .rk831-info.is-off{ opacity:.78; padding:3px 9px; font-size:10.5px; }
+html body #rk816lRoom #rk831Bg .rk831-info:active{ transform:translateX(-50%) scale(.98); }
+@media (max-width:380px){
+  html body #rk816lRoom #rk831Bg .rk831-info{ font-size:10px; padding:3px 9px; top:max(150px, calc(env(safe-area-inset-top, 0px) + 146px)); }
+}
+
+/* 위험 안내 배너 — 정보 줄 아래, 10초 뒤 자동 사라짐 */
+html body #rk816lRoom #rk831Bg .rk831-alert{
+  position:absolute; z-index:4; left:50%; transform:translateX(-50%);
+  top:max(184px, calc(env(safe-area-inset-top, 0px) + 180px));
+  max-width:calc(100% - 24px); box-sizing:border-box;
+  padding:6px 12px; border-radius:14px;
+  background:rgba(120,53,15,.62); border:1px solid rgba(253,186,116,.55);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  color:#fff7e6; font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:11.5px; font-weight:800; letter-spacing:-.25px; line-height:1.4;
+  text-align:center; white-space:normal;
+  box-shadow:0 6px 18px rgba(2,6,20,.4);
+  pointer-events:auto; cursor:pointer;
+  animation:rk831AlertIn .28s ease both;
+}
+html body #rk816lRoom #rk831Bg .rk831-alert[hidden]{ display:none !important; }
+html body #rk816lRoom #rk831Bg .rk831-alert[data-rk831-alert="typhoon"],
+html body #rk816lRoom #rk831Bg .rk831-alert[data-rk831-alert="wind"]{
+  background:rgba(30,58,138,.66); border-color:rgba(147,197,253,.6); color:#eef5ff;
+}
+html body #rk816lRoom #rk831Bg .rk831-alert[data-rk831-alert="heat"]{
+  background:rgba(153,27,27,.66); border-color:rgba(252,165,165,.6); color:#fff1f1;
+}
+@keyframes rk831AlertIn{ from{ opacity:0; transform:translateX(-50%) translateY(-4px); } to{ opacity:1; transform:translateX(-50%) translateY(0); } }
+
+/* 영상 배경이 켜지면 기존 장식 배경(하늘·오로라·별·빛방울·별똥별)은 숨김 */
+html body #rk816lRoom.rk831-on > .rk816l-sky,
+html body #rk816lRoom.rk831-on > .rk816s-aurora,
+html body #rk816lRoom.rk831-on > .rk816s-stars,
+html body #rk816lRoom.rk831-on > #rk824Aurora,
+html body #rk816lRoom.rk831-on > #rk824Dust,
+html body #rk816lRoom.rk831-on > #rk824Meteors{ display:none !important; }
+
+html body #rk816lRoom.rk831-on{
+  background:var(--rk831-fb, #04101c) !important;
+  background-image:none !important;
+}
+html body #rk816lRoom.rk831-on > .rk816l-cap,
+html body #rk816lRoom .rk816l-room.rk831-on .rk816l-end{ text-shadow:0 1px 6px rgba(0,0,0,.45); }
+html body #rk816lRoom.rk831-on .rk816u-center .rk816l-eq.rk816s-ledbox{
+  filter:drop-shadow(0 2px 6px rgba(2,8,24,.55));
+}
+
+@media (prefers-reduced-motion: reduce){
+  html body #rk816lRoom #rk831Bg .rk831-v{ transition:none; }
+  html body #rk816lRoom #rk831Bg .rk831-alert{ animation:none; }
+}
