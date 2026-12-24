@@ -358,7 +358,7 @@
     if (adminNow && SYNC_ADMIN) add(SYNC_ADMIN);   /* 4984 인증 세션에만 관리자 규칙 합침 */
     if (!out.length) return '';
     var s2 = ' ' + out.join(' ');
-    return long ? s2.slice(0, adminNow ? 12000 : 7200) : s2.slice(0, 300);   /* 공개 실시간 지침 7,200자 · 관리자(공개+비공개) 12,000자, 글 대화는 300자만 */
+    return long ? s2.slice(0, adminNow ? 13500 : 9500) : s2.slice(0, 300);   /* v834 P2 — 공개 실시간 지침 9,500자(39규칙 약 8.3천자) · 관리자(공개+비공개) 13,500자, 글 대화는 300자만 */
   }
 
   /* v801t — 레키교육(사장님 지시 2026-12-19): 하루 동안 새로 배운 규칙·현장 사례(이력의 education)를 말귀 통로에 넣는다 */

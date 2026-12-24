@@ -894,6 +894,7 @@
     if (t.DS_CRANE) L.push('구난장비 크레인 기본 4시간(1~5구간): ' + t.DS_CRANE.map(function (v) { return Number(v).toLocaleString('en-US'); }).join(' / ') + ' · 시간 초과분은 4시간으로 나눈 시간당 요금');
     if (t.DS_WINCH) L.push('윈치(크레인의 40%): ' + t.DS_WINCH.map(function (v) { return Number(v).toLocaleString('en-US'); }).join(' / '));
     L.push('할증(기본요금에 합산해 1회 곱셈 · 복리 금지): 야간 20:00~06:00 30% · 휴일·일요일·공휴일 30% · 기상특보 30% · 특수용도형(특장) 30% · 고속도로 본선 10% · 위험물 100% · 화약류 200% · 방사선 300%.');
+    L.push('부대규칙(부가세 포함): 금액은 10원 단위 4사5입(반올림) · 현행 2020.10.1 요금표에 고정 대기료 조항 없음(사전 협의·구난동의서 기재) · 회차비는 견인운임과 상호 배타이며 작업 없이 회차한 경우에만 별도 줄로 표기.');
     return L.join('\n');
   }
 

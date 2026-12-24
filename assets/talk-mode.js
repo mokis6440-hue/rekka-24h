@@ -16710,7 +16710,7 @@
     if (m) {
       var ton = Number(m[1]); if (!(ton > 0)) ton = 0;
       if (ton > 0) {
-        nat = ton < 2.5 ? 0 : (ton <= 4 ? 1 : (ton <= 8 ? 2 : (ton <= 12 ? 3 : 4)));
+        nat = ton < 2.5 ? 0 : (ton < 4 ? 1 : (ton < 8 ? 2 : (ton < 12 ? 3 : 4)));
         who = m[1] + '톤';
       }
     }
@@ -18857,7 +18857,7 @@
       var mk = s.match(/(\d+(?:\.\d+)?)\s*(?:km|키로미터|키로)/);
       if (mk) {
         km = Number(mk[1]);
-        if (seg < 0 && m2) { var t = Number(m2[1]); seg = t < 2.5 ? 0 : (t <= 4 ? 1 : (t <= 8 ? 2 : (t <= 12 ? 3 : 4))); }
+        if (seg < 0 && m2) { var t = Number(m2[1]); seg = t < 2.5 ? 0 : (t < 4 ? 1 : (t < 8 ? 2 : (t < 12 ? 3 : 4))); }
       }
     }
     if (km > 0) { if (seg < 0) seg = ds.seg; return { type: 'tow', km: km, seg: Math.max(0, Math.min(4, seg)) }; }
@@ -22795,7 +22795,7 @@
   /* 구간 — 차량 톤수만으로 결정(적재물 무게 합산 금지). 트레일러·추레라는 톤수와 무관하게 5구간. */
   function rkQuoteSegOf(ton) {
     if (!(ton > 0)) return -1;
-    return ton < 2.5 ? 0 : (ton <= 4 ? 1 : (ton <= 8 ? 2 : (ton <= 12 ? 3 : 4)));
+    return ton < 2.5 ? 0 : (ton < 4 ? 1 : (ton < 8 ? 2 : (ton < 12 ? 3 : 4)));
   }
   /* 시간계산 의무 — 문장 내 심야/야간/주간/휴일 우선, 없으면 현재 KST 시각 자동 적용
      주간 06:00~20:00 · 야간 20:00~24:00 · 심야 00:00~06:00(야간 20:00~06:00 중) · 휴일 = 일요일·법정공휴일 */

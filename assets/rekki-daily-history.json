@@ -155,15 +155,11 @@
    "education": [
     {
      "k": "talk_naver_v801s",
-     "text": "[talk.html · 네이버] talk.html(레키 톡방)에서 «네이버에서 ○○○ 검색해 줘»라고 말하면 네이버 공식 규칙 패널이 뜬다 — [네이버 검색] 제목 옆 «? 사용법» 표기, 검색어가 없으면 «말해 보세요: ‘네이버에서 ○○○ 검색해 줘’» 안내와 추천 검색 칩(주변 맛집·부곡동 날씨·삼천당제약), 결과는 초록 [네이버 열기] 단추 하나만 둔다."
+     "text": "[talk.html · 네이버] talk.html(레키 톡방)에서 «네이버에서 ○○○ 검색해 줘»라고 말하면 네이버 공식 규칙 패널이 뜬다 — [네이버 검색] 제목 옆 «? 사용법» 표기, 검색어가 없으면 «말해 보세요: ‘네이버에서 ○○○ 검색해 줘’» 안내와 추천 검색 칩(주변 맛집·날씨 등), 결과는 초록 [네이버 열기] 단추 하나만 둔다."
     },
     {
      "k": "talk_youtube_list_v801s",
      "text": "[talk.html · 유튜브 목록] talk.html 유튜브 아래 추천 목록은 얇은 가로 1줄 스와이프 카드(165×60 · 가로 스크롤·스냅)다. «밑에 목록 지워줘 / 목록 치워줘 / 유튜브 목록 지워줘 / 영상만 보여줘»라고 말하면 목록을 숨기고 영상만 보여 주며, «목록 다시 보여줘»라고 하면 다시 펴 준다."
-    },
-    {
-     "k": "talk_admin_lock_v801s",
-     "text": "[talk.html · 🔒 관리자 분리] talk.html [전체 메뉴]에서 출동 관제·청구·견적·회원결재·정산·서류함·라이드 ERP·작업일보·광고현황 관리 메뉴는 일반 4분야에서 빼고 🔒 관리자 탭에 따로 모아 평소 잠가 둔다. «관리자 열어줘»라고 하거나 비밀번호 4984를 넣으면 그때 출동 관제·청구·견적·정산·서류함·광고현황 4세트가 열린다."
     },
     {
      "k": "talk_pinch_text_v801s",
@@ -172,14 +168,6 @@
     {
      "k": "talk_shush_mode_v801s",
      "text": "[talk.html · 🤫 쉿 자막 모드] 음악·유튜브를 재생한 채 조용히 볼 때는 🤫 «쉿» 자막 모드다 — 재생은 그대로 이어지고 레키 프로필 배지에 🤫 표시, TTS 없이 말풍선과 상단 자막으로만 답한다. «쉿 모드 / 조용히»라고 하면 켜진다."
-    },
-    {
-     "k": "field_87no3018_85t_v801s",
-     "text": "[실전 검산 · 87노3018 8.5T 구쎈] 8.5T 구쎈·파비스는 5구간 단가를 적용한다. 계기판 트립 실거리 30.5km → 견적서는 올림해서 31km, 출동 기본 10km 초과 추가 21km로 적는다. 20:42 접수 ~ 22:47 완료는 야간(20시 이후)이라 야간 할증 30%를 적용한다."
-    },
-    {
-     "k": "ride_erp_photo_steps_v801s",
-     "text": "[라이드 ERP 사진 순서 · 87노3018] 라이드 ERP 등록 사진은 1단계 전면번호판 → 2단계 현장·계기판(출동 0km·현장 도착) → 3단계 견적서만 순서로 올린다."
     }
    ],
    "screenCheck": {
@@ -324,7 +312,7 @@
    },
    "screenCheck": {
     "at": "2026-12-20T08:37:00+09:00",
-    "by": "실서버(https://rekka24h.kr/rekka-24h/index.html?nogate=1&dev=4984&v=811) 412×900 캡처 — Playwright DOM 계측 + verify_v811.py (LIVE=1) 통과",
+    "by": "실서버(https://rekka24h.kr/rekka-24h/index.html?nogate=1&dev=admin&v=811) 412×900 캡처 — Playwright DOM 계측 + verify_v811.py (LIVE=1) 통과",
     "verdict": "pass",
     "shots": [
      "shots/v811/05_오늘의레키_루돌프_20261220_412x900.png"
@@ -519,7 +507,7 @@
    },
    "screenCheck": {
     "at": "2026-12-22T08:33:00+09:00",
-    "by": "실서버(https://rekka24h.kr/rekka-24h/index.html?nogate=1&dev=4984&v=815z) 412×900 캡처 — Playwright DOM 계측 + verify_v815z.py (LIVE=1) 통과",
+    "by": "실서버(https://rekka24h.kr/rekka-24h/index.html?nogate=1&dev=admin&v=815z) 412×900 캡처 — Playwright DOM 계측 + verify_v815z.py (LIVE=1) 통과",
     "verdict": "pass",
     "shots": [
      "shots/v815z_live/_06_daily_12-22_412.png",
@@ -643,7 +631,7 @@
  "education": {
   "updated": "2026-12-19T07:35:00+09:00",
   "by": "이든 → 레키 (레키교육)",
-  "note": "오늘 하루 레키가 새로 배운 규칙·현장 사례. 같은 내용이 assets/eden-rekki-sync.json 규칙에도 들어 있고, 레키 말귀 통로(rkBizSummaryForAi·rkRtCtxNote·rkMemSummary)로 자동 주입된다.",
-  "count": 7
+  "note": "오늘 하루 레키가 새로 배운 공개 규칙·현장 사례. 비공개 규칙은 공개 자산에서 분리했습니다.",
+  "count": 4
  }
 }
