@@ -1,0 +1,243 @@
+/*! rk-v822.css — v822 미리보기 (로컬 전용 · 배포 보류 · 커밋·푸시 금지 · worker.js 무수정)
+   ① 레키 핀 위 안내 1줄 «레키 누르면 바로 출동» — rk-v820 이 숨긴 #gnPinBubble · .tr-mm-pin-bubble 복원
+      · 바로출동 단독(#goNow) · 멀티 모니터 2/3(바로출동 지도) 모두 처음부터 항상 또렷하게
+      · rk-v816t «점→말풍선» 축소(rk816t-gn-dot) · rk-v816g is-wave 숨김도 무력화 → 처음부터 표시
+      · 단독 화면은 통합 버튼(#dvSendBtn)을 말풍선 위로 올려 겹침 0px
+   ② 통합 버튼 «실행 전 / 실행 후» 명확 구분 — 두 화면 100% 통일
+      · 실행 전(rk822-before): 초록 점 #16a34a + 연한 초록 테두리/유리 틴트 + «내 위치 전송 · 바로 출동»
+      · 실행 후(rk822-after) : 빨강/코랄 점 #dc2626 + 연한 빨강 테두리/글로우 + «위치 전송됨 · 출동 요청 중»
+*/
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ① 레키 핀 위 안내 1줄 — 바로출동 단독 화면 (#gnPinBubble)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #goNow .gn-map-inner .gn-pin-bubble,
+html.rk-big body #goNow .gn-map-inner .gn-pin-bubble{
+  display:inline-flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  position:absolute !important;
+  left:50% !important; top:47% !important;
+  transform:translate(-50%, calc(-100% - 18px)) !important;
+  animation:none !important;
+  width:auto !important; min-width:0 !important; max-width:calc(100vw - 28px) !important;
+  height:24px !important; min-height:24px !important; max-height:24px !important;
+  box-sizing:border-box !important;
+  padding:0 11px !important;
+  align-items:center !important; justify-content:center !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.96) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.25) !important;
+  backdrop-filter:blur(10px) saturate(1.25) !important;
+  border:1.5px solid rgba(22,163,74,.56) !important;
+  color:#06203a !important;
+  font-size:12.5px !important; font-weight:900 !important; letter-spacing:-.3px !important; line-height:1 !important;
+  white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+  text-shadow:none !important;
+  box-shadow:0 4px 12px rgba(2,24,48,.22), inset 0 1px 0 rgba(255,255,255,.85) !important;
+  pointer-events:none !important;
+  z-index:15 !important;
+}
+html.rk-big body #goNow .gn-map-inner .gn-pin-bubble{ font-size:13px !important; }
+/* 옛 파장 링(::before) · 팝 애니메이션 제거, 꼬리(::after)는 슬림하게 */
+html body #goNow .gn-map-inner .gn-pin-bubble::before{
+  content:none !important; display:none !important; animation:none !important; border:0 !important;
+}
+html body #goNow .gn-map-inner .gn-pin-bubble::after{
+  content:"" !important;
+  position:absolute !important; left:50% !important; top:100% !important;
+  width:auto !important; height:auto !important;
+  margin:0 0 0 -5px !important;
+  border:5px solid transparent !important;
+  border-top-color:rgba(255,255,255,.96) !important; border-bottom:0 !important;
+  transform:none !important; animation:none !important; opacity:1 !important;
+}
+/* 레키 핀 탭 파장(is-wave) 중에도 안내 글씨 항상 유지 */
+html body #goNow .gn-map-pin#gnPin.is-wave + .gn-pin-bubble,
+html body #goNow .gn-map-pin#gnPin.is-wave + .gn-pin-bubble#gnPinBubble{
+  opacity:1 !important; display:inline-flex !important; visibility:visible !important;
+}
+/* 옛 «🚨출동합니다» 미니 탭(rk-v816e)은 안내 말풍선과 같은 자리에서 겹치므로 숨김 — 안내는 항상 표시 중 */
+html body #goNow .gn-map-inner .gn-pin-minitab{ display:none !important; }
+/* 바로출동 단독 — 통합 버튼을 말풍선 위로 (겹침 0px · 말풍선 top 388 ~ 412 / 버튼 bottom 382) */
+html body #goNow.dv-on #dvSendBtn,
+html.rk-big body #goNow.dv-on #dvSendBtn{
+  transform:translate(-50%, calc(-100% - 48px)) !important;
+}
+html body #goNow.dv-on #dvSendBtn:active,
+html.rk-big body #goNow.dv-on #dvSendBtn:active{
+  transform:translate(-50%, calc(-100% - 48px)) scale(.97) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ① 레키 핀 위 안내 1줄 — 멀티 모니터 2/3 «바로출동 지도» (.tr-mm-pin-bubble)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{
+  display:inline-flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  position:absolute !important;
+  left:50% !important; top:50% !important;
+  transform:translate(-50%, calc(-100% - 28px)) !important;
+  animation:none !important;
+  width:auto !important; min-width:0 !important; max-width:none !important;
+  height:24px !important; min-height:24px !important; max-height:24px !important;
+  box-sizing:border-box !important;
+  padding:0 11px !important;
+  align-items:center !important; justify-content:center !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.96) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(1.25) !important;
+  backdrop-filter:blur(10px) saturate(1.25) !important;
+  border:1.5px solid rgba(22,163,74,.56) !important;
+  color:#06203a !important;
+  font-size:12px !important; font-weight:900 !important; letter-spacing:-.3px !important; line-height:1 !important;
+  white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+  text-shadow:none !important;
+  box-shadow:0 4px 12px rgba(2,24,48,.24), inset 0 1px 0 rgba(255,255,255,.85) !important;
+  pointer-events:none !important;
+  z-index:6 !important;
+}
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{
+  font-size:12.5px !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble::after{
+  content:"" !important;
+  position:absolute !important; left:50% !important; top:100% !important;
+  width:auto !important; height:auto !important;
+  margin:0 0 0 -5px !important;
+  border:5px solid transparent !important;
+  border-top-color:rgba(255,255,255,.96) !important; border-bottom:0 !important;
+  transform:none !important; opacity:1 !important;
+}
+/* rk-v816t «점 → 말풍선» 축소 상태(rk816t-gn-dot)에서도 처음부터 그대로 표시 + 점(rk816t-gndot) 숨김 */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"].rk816t-gn-dot .tr-mm-pin-bubble{
+  transform:translate(-50%, calc(-100% - 28px)) !important;
+  opacity:1 !important; display:inline-flex !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"].rk816t-gn-dot .tr-mm-pin-bubble::after{ opacity:1 !important; }
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .rk816t-gndot{ display:none !important; }
+/* 좁은 타일 보정(rk816h-bub-tight/below)에서도 같은 자리·크기 유지 */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"].rk816h-bub-tight .tr-mm-pin-bubble,
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"].rk816h-bub-below .tr-mm-pin-bubble{
+  transform:translate(-50%, calc(-100% - 28px)) !important;
+  top:50% !important; bottom:auto !important;
+  font-size:12px !important; padding:0 11px !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ② 통합 버튼 — 바로출동 단독 (#dvSendBtn) 실행 전 초록 / 실행 후 빨강
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #goNow.dv-on #dvSendBtn,
+html.rk-big body #goNow.dv-on #dvSendBtn{
+  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(232,250,240,.94)) !important;
+  border:2px solid rgba(22,163,74,.58) !important;
+  color:#0b2540 !important;
+  box-shadow:0 0 0 3px rgba(22,163,74,.15), 0 10px 24px rgba(21,128,61,.20) !important;
+  animation:rk822BeforePulse 2.2s ease-in-out infinite !important;
+  transition:background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease !important;
+}
+html body #goNow.dv-on #dvSendBtn::before,
+html body #goNow.dv-on #dvSendBtn.is-gps-on::before{
+  background:#16a34a !important;
+  box-shadow:0 0 0 3px rgba(22,163,74,.24), 0 0 8px rgba(22,163,74,.80) !important;
+  transition:background .2s ease, box-shadow .2s ease !important;
+}
+@keyframes rk822BeforePulse{
+  0%,100%{ box-shadow:0 0 0 3px rgba(22,163,74,.15), 0 10px 24px rgba(21,128,61,.20); }
+  50%{ box-shadow:0 0 0 3px rgba(22,163,74,.15), 0 0 0 9px rgba(22,163,74,.10), 0 10px 24px rgba(21,128,61,.20); }
+}
+/* 실행 후 — 선명한 빨강/코랄 점 + 연한 빨강 테두리/글로우 */
+html body #goNow.dv-on #dvSendBtn.rk822-after,
+html.rk-big body #goNow.dv-on #dvSendBtn.rk822-after{
+  background:linear-gradient(180deg, rgba(255,255,255,.97), rgba(255,236,236,.95)) !important;
+  border-color:rgba(220,38,38,.62) !important;
+  color:#7f1d1d !important;
+  box-shadow:0 0 0 3px rgba(220,38,38,.17), 0 10px 24px rgba(185,28,28,.24) !important;
+  animation:rk822AfterPulse 1.5s ease-in-out infinite !important;
+}
+html body #goNow.dv-on #dvSendBtn.rk822-after::before,
+html body #goNow.dv-on #dvSendBtn.is-gps-on.rk822-after::before{
+  background:#dc2626 !important;
+  box-shadow:0 0 0 3px rgba(220,38,38,.25), 0 0 9px rgba(220,38,38,.85) !important;
+}
+@keyframes rk822AfterPulse{
+  0%,100%{ box-shadow:0 0 0 3px rgba(220,38,38,.17), 0 10px 24px rgba(185,28,28,.24); }
+  50%{ box-shadow:0 0 0 3px rgba(220,38,38,.17), 0 0 0 9px rgba(220,38,38,.12), 0 10px 24px rgba(185,28,28,.24); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ② 통합 버튼 — 멀티 모니터 2/3 제목 줄 (#rk820UniTile) 실행 전 초록 / 실행 후 빨강
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile{
+  border:1px solid rgba(22,163,74,.60) !important;
+  background:rgba(240,253,244,.96) !important;
+  color:#0b2540 !important;
+  box-shadow:0 1px 4px rgba(21,128,61,.22), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  transition:background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile i{
+  background:#16a34a !important;
+  box-shadow:0 0 0 2px rgba(22,163,74,.24) !important;
+  transition:background .2s ease, box-shadow .2s ease !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile.rk822-after,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile.rk822-after{
+  border-color:rgba(220,38,38,.66) !important;
+  background:rgba(254,242,242,.97) !important;
+  color:#7f1d1d !important;
+  box-shadow:0 0 0 2px rgba(220,38,38,.18), 0 2px 8px rgba(185,28,28,.28) !important;
+  animation:rk822TilePulse 1.5s ease-in-out infinite !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile.rk822-after i{
+  background:#dc2626 !important;
+  box-shadow:0 0 0 2px rgba(220,38,38,.26), 0 0 6px rgba(220,38,38,.75) !important;
+}
+@keyframes rk822TilePulse{
+  0%,100%{ box-shadow:0 0 0 2px rgba(220,38,38,.18), 0 2px 8px rgba(185,28,28,.28); }
+  50%{ box-shadow:0 0 0 2px rgba(220,38,38,.18), 0 0 0 5px rgba(220,38,38,.12), 0 2px 8px rgba(185,28,28,.28); }
+}
+/* 아주 좁은 타일 축약 라벨도 상태별 문구 유지 */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile.rk822-after.is-compact span::before{
+  content:"전송됨·요청중" !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   다크 모드 — 같은 초록/빨강 구분 유지
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (prefers-color-scheme: dark){
+  html body #goNow .gn-map-inner .gn-pin-bubble,
+  html.rk-big body #goNow .gn-map-inner .gn-pin-bubble,
+  html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble,
+  html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{
+    background:rgba(15,34,54,.93) !important; color:#f1f7ff !important; border-color:rgba(34,197,94,.62) !important;
+    box-shadow:0 4px 12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18) !important;
+  }
+  html body #goNow .gn-map-inner .gn-pin-bubble::after,
+  html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble::after{
+    border-top-color:rgba(15,34,54,.93) !important;
+  }
+  html body #goNow.dv-on #dvSendBtn,
+  html.rk-big body #goNow.dv-on #dvSendBtn{
+    background:linear-gradient(180deg, rgba(15,34,54,.96), rgba(11,26,42,.94)) !important; color:#f1f7ff !important;
+  }
+  html body #goNow.dv-on #dvSendBtn.rk822-after,
+  html.rk-big body #goNow.dv-on #dvSendBtn.rk822-after{ color:#ffe4e6 !important; border-color:rgba(248,113,113,.72) !important; }
+  html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile,
+  html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile{
+    background:rgba(15,34,54,.92) !important; color:#f1f7ff !important; border-color:rgba(34,197,94,.62) !important;
+  }
+  html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile.rk822-after,
+  html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile.rk822-after{
+    color:#ffe4e6 !important; border-color:rgba(248,113,113,.72) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  html body #goNow.dv-on #dvSendBtn,
+  html.rk-big body #goNow.dv-on #dvSendBtn,
+  html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap #rk820UniTile{
+    animation:none !important;
+  }
+}
