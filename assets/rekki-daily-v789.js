@@ -36,7 +36,22 @@
   var H = { items: [] };
   var EL = {};               /* 붙인 요소들 */
   var built = 0;             /* 0 없음 · 1 알약/칩 · 2 시트 */
-  var SYNC = null;           /* 이든↔레키 공유 지식(assets/eden-rekki-sync.json) */
+  var SYNC = null;           /* 이든↔레키 공유 지식(assets/eden-rekki-sync.json) — 공개(scope:'public') 규칙만 */
+  var SYNC_ADMIN = null;     /* P1 ② — 관리자 전용 공유 지식(worker /api/rk-sync-admin · 4984 인증 시에만 응답) */
+  var ADMIN_SYNC_URL = 'https://rekka-ai-proxy.mokis6440.workers.dev/api/rk-sync-admin';
+  function adminKey() { try { return String(localStorage.getItem('rk_admin_key_v1') || '').trim(); } catch (eA0) { return ''; } }
+  function isAdmin() { return adminKey() === '4984'; }
+  function isAdminRule(r) { return !!(r && (r.scope === 'admin' || r.admin === true)); }   /* 비공개 표시된 규칙은 인증 없이 절대 주입 금지 */
+  function loadAdminSync() {
+    var k = adminKey();
+    if (!k) return;                       /* 비인증 일반 세션은 관리자 경로를 아예 부르지 않는다 */
+    try {
+      fetch(ADMIN_SYNC_URL, { cache: 'no-store', headers: { 'X-Rekka-Key': k } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && j.ok && j.rules && j.rules.length) SYNC_ADMIN = j; })
+        ['catch'](function () {});
+    } catch (eA1) {}
+  }
   var hooked = {};           /* 자기학습 주입 완료 표시 */
   var hookTries = 0;
 
@@ -65,6 +80,7 @@
         .then(function (j) { if (j && j.rules) { SYNC = j; } })
         ['catch'](function () {});
     } catch (eS) {}
+    loadAdminSync();   /* 4984 인증 세션일 때만 관리자 규칙을 따로 받는다 */
     try {
       fetch(HIST_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
@@ -322,20 +338,27 @@
   }
 
   /* ── ⑤ 레키 자기학습 — 말귀 통로 세 곳에 오늘 변신·이력을 넣는다 ────── */
-  /* 이든이 갱신한 공유 지식 — 레키 말귀 세 곳에 함께 들어간다 */
+  /* 이든이 갱신한 공유 지식 — 레키 말귀 세 곳에 함께 들어간다
+     P1 ② — 공개 규칙(SYNC)만 일반 세션에 주입. 비공개(scope:'admin') 규칙은 4984 인증 세션에서 worker 가 돌려준 SYNC_ADMIN 으로만 합친다. */
   function syncLine(long) {
-    if (!SYNC || !SYNC.rules || !SYNC.rules.length) return '';
+    var adminNow = isAdmin();                /* 주입 시점에 다시 확인 — 비인증 세션에는 비공개 규칙 0 */
     var out = [];
-    for (var i = 0; i < SYNC.rules.length; i++) {
-      var r = SYNC.rules[i] || {};
-      var t = String(r.text || '').trim();
-      if (!t) continue;
-      out.push(t);
-      if (!long) break;                     /* 글 대화는 예산이 좁아 첫 규칙까지만 */
+    function add(sr) {
+      if (!sr || !sr.rules || !sr.rules.length) return;
+      for (var i = 0; i < sr.rules.length; i++) {
+        var r = sr.rules[i] || {};
+        if (isAdminRule(r) && !adminNow) continue;   /* 방어 가드 — 비인증 일반 세션에 비공개 규칙 절대 주입 금지 */
+        var t = String(r.text || '').trim();
+        if (!t) continue;
+        out.push(t);
+        if (!long) break;                 /* 글 대화는 예산이 좁아 첫 규칙까지만 */
+      }
     }
+    add(SYNC);
+    if (adminNow && SYNC_ADMIN) add(SYNC_ADMIN);   /* 4984 인증 세션에만 관리자 규칙 합침 */
     if (!out.length) return '';
     var s2 = ' ' + out.join(' ');
-    return long ? s2.slice(0, 7200) : s2.slice(0, 300);   /* v801t — 실시간 지침은 규칙 전체(41개·약 6.4천자)까지, 글 대화는 300자만 */
+    return long ? s2.slice(0, adminNow ? 12000 : 7200) : s2.slice(0, 300);   /* 공개 실시간 지침 7,200자 · 관리자(공개+비공개) 12,000자, 글 대화는 300자만 */
   }
 
   /* v801t — 레키교육(사장님 지시 2026-12-19): 하루 동안 새로 배운 규칙·현장 사례(이력의 education)를 말귀 통로에 넣는다 */

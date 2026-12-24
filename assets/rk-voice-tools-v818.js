@@ -889,7 +889,8 @@
       for (var i = 0; i < ks.length; i++) row.push(ks[i] + 'km ' + Number(t.DS_TOW[i][seg]).toLocaleString('en-US'));
       L.push((t.DS_SEGS[seg] ? t.DS_SEGS[seg].label : (seg + 1) + '구간') + ': ' + row.join(', ') + ' (100km 초과 10km마다 +' + Number(t.DS_TOW_INC[seg]).toLocaleString('en-US') + ')');
     }
-    if (t.DS_BODY) L.push('하체작업비 기본 포함(2~5구간): ' + [2, 3, 4, 5].map(function (s) { return (t.DS_SEGS[s] ? t.DS_SEGS[s].label : s) + ' ' + Number(t.DS_BODY[s]).toLocaleString('en-US'); }).join(' · '));
+    /* P1 ① — DS_BODY 는 0-based(1~5구간) · 기본 포함은 3~5구간(인덱스 2,3,4) → [2,3,4,5] 밀림·NaN 수정 */
+    if (t.DS_BODY) L.push('하체작업비 기본 포함(3~5구간): ' + [2, 3, 4].map(function (s) { return (t.DS_SEGS[s] ? t.DS_SEGS[s].label : (s + 1) + '구간') + ' ' + Number(t.DS_BODY[s]).toLocaleString('en-US'); }).join(' · '));
     if (t.DS_CRANE) L.push('구난장비 크레인 기본 4시간(1~5구간): ' + t.DS_CRANE.map(function (v) { return Number(v).toLocaleString('en-US'); }).join(' / ') + ' · 시간 초과분은 4시간으로 나눈 시간당 요금');
     if (t.DS_WINCH) L.push('윈치(크레인의 40%): ' + t.DS_WINCH.map(function (v) { return Number(v).toLocaleString('en-US'); }).join(' / '));
     L.push('할증(기본요금에 합산해 1회 곱셈 · 복리 금지): 야간 20:00~06:00 30% · 휴일·일요일·공휴일 30% · 기상특보 30% · 특수용도형(특장) 30% · 고속도로 본선 10% · 위험물 100% · 화약류 200% · 방사선 300%.');
