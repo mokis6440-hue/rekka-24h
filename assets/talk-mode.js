@@ -4462,7 +4462,7 @@
     try { if (quickPanelIsOpen()) closeQuickPanels(true); } catch (e2) {}
     try { openSignup('shop', { info: true }); } catch (e3) {}
     var saved = '';
-    try { var j = JSON.parse(localStorage.getItem(SU_KEYS.shop) || 'null'); if (j) saved = String(j.name || j.company || '').trim(); } catch (e4) {}
+    try { var j = JSON.parse(localStorage.getItem(SU_KEYS.tow) || 'null'); if (j) saved = String(j.name || j.company || '').trim(); } catch (e4) {}
     try { window.__talkShopRegOpen = { at: Date.now(), saved: saved, kind: suState.kind, info: !!suState.info }; } catch (e5) {}
     return saved
       ? ('네! 내 차 정보 → 견인 업체 화면을 열었어요. 저장된 업체 «' + saved + '» 정보가 보여요 — 고쳐 저장하거나 사업자등록증 사진을 올리면 자동으로 채워 드려요.')
@@ -8662,7 +8662,7 @@
     { key:'weather', label:'날씨',         sub:'기상 · 미세먼지', tag:'생활 기상',  ico:'i-cloud',   grad:'linear-gradient(160deg,#7dd3fc 0%,#0ea5e9 58%,#0369a1 100%)', act:'gate:life' },
     /* v815x ① — 13/15 «내 차·편의» → «가입·등록하기» · 부제 «내 차·기사·업체·법인 등록» · 에메랄드→앰버 포인트(act: gate:carinfo 유지) */
     /* v816i ③ — 홈 카드 제목 «가입·등록하기» → «가입하기»(#152556 간단명료) */
-    { key:'car',     label:'가입하기', sub:'내 차·기사·업체·법인', tag:'4갈래 가입', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
+    { key:'car',     label:'가입하기', sub:'개인·화물차·업체·물류회사', tag:'8개 분류', ico:'i-car',     grad:'linear-gradient(160deg,#047857 0%,#10b981 46%,#f59e0b 100%)', act:'gate:carinfo' },
     { key:'life',    label:'생활편의',     sub:'생활편의 통합', tag:'편리함을 내 손에', ico:'i-home',    grad:'linear-gradient(160deg,#4ade80 0%,#059669 58%,#065f46 100%)', act:'fn:rkLifeOpen' },
     { key:'guide',   label:'사용설명서',   sub:'이용안내 · FAQ', tag:'안내',      ico:'i-book',    grad:'linear-gradient(160deg,#fbbf24 0%,#b45309 58%,#78350f 100%)', act:'gate:faq' },
     { key:'talk',    label:'레키와 대화',  sub:'음성으로 말로 다 한다', tag:'음성 대화', ico:'i-mic',     grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 58%,#1e3a8a 100%)', act:'gate:talk' },
@@ -15541,7 +15541,7 @@
     if (k === 'feeview') { closeQuickPanels(true); openView('fee', { raw: '' }); return; }
     if (k === 'cam') { closeQuickPanels(true); openTalkCam(); return; }
     if (k === 'youtube') { closeQuickPanels(true); openView('youtube', { raw: '' }); return; }
-    if (k === 'reg') { closeQuickPanels(true); openSignup('customer'); return; }
+    if (k === 'reg') { closeQuickPanels(true); openSignup(''); return; }
     /* v807g ③ — «본 앱 새 창에서 열기»는 관리자(4984) 잠금 해제 상태에서만 허용(일반 고객 누출 0) */
     if (k === 'openapp') { if (!state.adminUnlocked) return; try { window.open('./index.html?app=1', '_blank', 'noopener'); } catch (eQa0) {} try { window.__talkOpenApp = (window.__talkOpenApp || 0) + 1; } catch (eQa1) {} return; }
     if (k.indexOf('tel:') === 0) { try { window.location.href = k; } catch (eQa2) {} return; }
@@ -15635,11 +15635,11 @@
     if (key === 'fn:rkLifeOpen') { openTalkBundle('life'); return true; }
     if (key === 'grp') { openTalkBundle('room'); return true; }   /* v809 — 가족·모임방 정품(m76033) 직통 지연 로드 */
     /* v807 — 고객·업체·물류회사 2단계 빠른 등록(10초 입력 → 승인 대기 → 관리자 1터치 승인) */
-    if (key === 'reg') { openSignup('shop'); return true; }
+    if (key === 'reg') { openSignup(''); return true; }
     /* v813 — 내 차 등록/내 차 정보 · 전화·비상콜 → 실제 가입 절차·단축번호 시트로 직통 */
     if (key === 'fn:rk816xMarketOpen') { try { if (typeof window.rk816xMarketOpen === 'function' && window.rk816xMarketOpen()) return true; } catch (eMk0) {} return false; }   /* v816x — 동영상 렉카 장터 틀(오픈 예정) */
     if (key === 'carreg') { openSignup('customer', {}); return true; }
-    if (key === 'carinfo') { openSignup('customer', { info: true }); return true; }
+    if (key === 'carinfo') { openSignup('', { info: true }); return true; }
     if (key === 'call' || key === 'sos') { openSpeedDial(key === 'sos'); return true; }
     if (key === 'search') { openView('naver', { query: '네이버에서 주변 정비소 검색해 줘', raw: '업체 검색' }); return true; }
     if (key.indexOf('tv:') === 0) { openTalkBundle('tv', 'live'); return true; }
@@ -19696,7 +19696,7 @@
   /* ── ⑤ 고객·업체·물류회사 2단계 빠른 등록 — 승인 대기 → 🔒 관리자 1터치 승인·반려 (허위·스팸 방어 · 개인정보 최소) ── */
   var REG_PENDING_KEY = 'rk_reg_pending_v1';
   var REG_APPROVED_KEY = 'rk_reg_approved_v1';
-  var REG_KINDS = { customer: '고객', shop: '업체', logistics: '물류회사' };
+  var REG_KINDS = { customer: '개인·화물차', shop: '업체', logistics: '물류회사' };
   var regPending = [], regApproved = [], regState = { kind: 'customer', mode: 'form', msg: '' }, regEl = null;
   function regLoad() {
     try { regPending = JSON.parse(localStorage.getItem(REG_PENDING_KEY) || '[]') || []; } catch (e) { regPending = []; }
@@ -19829,80 +19829,94 @@
     { name: '기타', tel: '' }
   ];
   try { window.RK_INSURERS_SHARED = RK_INSURERS_SHARED; } catch (eIns0) {}
+  /* ══ v821 — 8개 가입 분류 (2행 × 4열 균형 그리드 · 기본값 «선택 없음») ═══════════
+     · 개인 · 화물차 · 견인업체 · 물류회사  /  공업사 · 출장정비 · 출장빵구 · 기타업체(수기작성)
+     · 필수: 연락처(전화번호) · 가입 분류 (+ 기타업체일 때만 수기작성)
+     · 선택: 성함 · 차량번호 · 차종/톤수 · 운행 지역 · 가입 보험사
+     · 저장: localStorage(rk_member_reg_v1 + 분류별 키) · 서버 payload(memberType · memberTypeLabel · memberTypeCustom) */
+  var SU_FIELDS = [
+    { id: 'name', label: '성함', req: false, ph: '예) 홍길동', ac: 'name' },
+    { id: 'tel', label: '연락처(전화번호)', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
+    { id: 'car', label: '차량번호', req: false, ph: '예) 12가3456' },
+    { id: 'model', label: '차종 / 톤수', req: false, ph: '예) 5톤 메가트럭' },
+    { id: 'area', label: '운행 지역', req: false, ph: '예) 경기 안산·시흥' },
+    { id: 'ins', label: '가입 보험사', req: false, type: 'select', opts: RK_INSURERS_SHARED.map(function (x) { return x.name; }) }
+  ];
   var SU_KINDS = {
-    customer: { label: '고객', sub: '내 차 등록', ico: 'i-car', hint: '자동차등록증을 찍으면 더 빨라요', photo: '자동차등록증 · 내 차 사진',
-      fields: [
-        { id: 'name', label: '성함', req: false, ph: '예) 홍길동', ac: 'name' },
-        { id: 'tel', label: '연락처(전화번호)', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
-        { id: 'car', label: '차량번호', req: false, ph: '예) 12가3456' },
-        { id: 'model', label: '차종 / 톤수', req: false, ph: '예) 5톤 메가트럭' },
-        { id: 'area', label: '운행 지역', req: false, ph: '예) 경기 안산·시흥' },
-        { id: 'ins', label: '가입 보험사', req: false, type: 'select', opts: RK_INSURERS_SHARED.map(function (x) { return x.name; }) }   /* v815u — 내 차 등록 ↔ ④ 사고대응·보험사 연동 · v816e 공용 목록C5 */
-      ] },
-    driver: { label: '차주·기사', sub: '출동기사 가입', ico: 'i-truck', hint: '자동차등록증·자격증을 찍으면 더 빨라요', photo: '자동차등록증 · 자격·면허',
-      fields: [
-        { id: 'name', label: '성함', req: true, ph: '예) 홍길동', ac: 'name' },
-        { id: 'tel', label: '연락처(전화번호)', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
-        { id: 'car', label: '차량번호', req: true, ph: '예) 12가3456' },
-        { id: 'model', label: '차종 / 톤수', req: false, ph: '예) 5톤 윙바디' },
-        { id: 'lic', label: '자격·면허 정보(선택)', req: false, ph: '예) 화물운송자격증' },
-        { id: 'area', label: '활동 지역', req: true, ph: '예) 경기 안산·시흥' }
-      ] },
-    shop: { label: '견인 업체', sub: '사업자·견인업체 가입', ico: 'i-shop', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 자동차등록증',
-      fields: [
-        { id: 'name', label: '업체명(상호)', req: true, ph: '예) 행복렉카' },
-        { id: 'ceo', label: '대표자·담당자', req: true, ph: '예) 홍길동' },
-        { id: 'tel', label: '대표 연락처', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
-        { id: 'area', label: '지역', req: true, ph: '예) 경기 안산·화성' },
-        { id: 'no', label: '사업자등록번호(선택)', req: false, ph: '000-00-00000', mode: 'numeric', maxlength: 12, fmt: 'bizno' },
-        { id: 'kind', label: '업종(선택)', req: false, ph: '예) 렉카·견인' },
-        /* v816c (조종) — 선택 입력칸 2개: 사업장 주소 · 세금계산서 이메일 (비어 있어도 저장 통과) */
-        { id: 'addr', label: '사업장 주소 (선택)', req: false, ph: '예) 경기 안산시 상록구 …' },
-        { id: 'email', label: '세금계산서 이메일 (선택)', req: false, type: 'email', ph: '예) tax@회사.kr' }
-      ] },
-    fleet: { label: '물류·법인', sub: '법인·물류 가입', ico: 'i-fleet-map', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 차량 목록',
-      fields: [
-        { id: 'name', label: '회사명', req: true, ph: '예) 한진물류' },
-        { id: 'ceo', label: '담당자', req: true, ph: '예) 홍길동' },
-        { id: 'tel', label: '담당자 연락처', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
-        { id: 'area', label: '본사·지역', req: true, ph: '예) 경기 안산' },
-        { id: 'no', label: '사업자등록번호(선택)', req: false, ph: '000-00-00000', mode: 'numeric', maxlength: 12, fmt: 'bizno' },
-        { id: 'cars', label: '보유 차량 수(선택)', req: false, ph: '예) 12대' },
-        /* v816c (조종) — 선택 입력칸 2개: 사업장 주소 · 세금계산서 이메일 (비어 있어도 저장 통과) */
-        { id: 'addr', label: '사업장 주소 (선택)', req: false, ph: '예) 경기 안산시 상록구 …' },
-        { id: 'email', label: '세금계산서 이메일 (선택)', req: false, type: 'email', ph: '예) tax@회사.kr' }
-      ] }
+    personal: { label: '개인', sub: '내 차 등록', ico: 'i-person', hint: '자동차등록증을 찍으면 더 빨라요', photo: '자동차등록증 · 내 차 사진', fields: SU_FIELDS },
+    truck: { label: '화물차', sub: '화물차·기사 가입', ico: 'i-truck', hint: '자동차등록증을 찍으면 더 빨라요', photo: '자동차등록증 · 화물차 사진', fields: SU_FIELDS },
+    tow: { label: '견인업체', sub: '사업자·견인업체 가입', ico: 'i-tow', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 견인차량 사진', fields: SU_FIELDS },
+    logistics: { label: '물류회사', sub: '물류·법인 가입', ico: 'i-fleet-map', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 차량 목록', fields: SU_FIELDS },
+    bodyshop: { label: '공업사', sub: '정비·공업사 가입', ico: 'i-shop', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 공업사 사진', fields: SU_FIELDS },
+    fieldrepair: { label: '출장정비', sub: '출장 정비 가입', ico: 'i-wrench', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 출장정비 사진', fields: SU_FIELDS },
+    fieldtire: { label: '출장빵구', sub: '출장 타이어·빵구 가입', ico: 'i-tire', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 출장빵구 사진', fields: SU_FIELDS },
+    other: { label: '기타업체', sub: '직접 입력해 가입', ico: 'i-plus', hint: '사업자등록증을 찍으면 더 빨라요', photo: '사업자등록증 · 업체 사진', fields: SU_FIELDS }
   };
-  /* v816c ⑤ — [카메라] 반투명 촬영 안내 가이드 (탭별 문구 · [다시 보지 않기] 기억) */
+  var SU_KIND_ORDER = ['personal', 'truck', 'tow', 'logistics', 'bodyshop', 'fieldrepair', 'fieldtire', 'other'];
+  var SU_ALIAS = { customer: 'personal', driver: 'truck', shop: 'tow', fleet: 'logistics' };
+  var SU_DEF = { label: '가입 분류', sub: '8개 분류 중 1개 선택', ico: 'i-tag', hint: '사진을 찍으면 칸을 자동으로 채워요', photo: '자동차등록증 · 사업자등록증 · 명함', fields: SU_FIELDS };
+  function suIsBizKind(kind) { return (kind === 'tow' || kind === 'logistics' || kind === 'bodyshop' || kind === 'fieldrepair' || kind === 'fieldtire' || kind === 'other'); }
+  function suKindLabel(kind) { return (SU_KINDS[kind] && SU_KINDS[kind].label) || '가입 분류'; }
+  /* v821 — 기존 4갈래 호출(customer/driver/shop/fleet)은 새 8개 분류로 자동 연결 · 빈값/'알 수 없음'은 «선택 없음» */
+  function suResolveKind(kind) { var k = SU_ALIAS[kind] || kind; return SU_KINDS[k] ? k : ''; }
+  /* v816c ⑤ — [카메라] 반투명 촬영 안내 가이드 (분류별 문구 · [다시 보지 않기] 기억) */
   var SU_CAM_GUIDE = {
-    customer: '자동차등록증 네 모서리가 다 보이게 정면으로 찍어 주세요.',
-    driver: '차량번호판 또는 운전자 등록 서류가 선명하게 보이게 찍어 주세요.',
-    shop: '사업자등록증 네 모서리가 다 보이게 밝은 곳에서 찍어 주세요.',
-    fleet: '사업자등록증 또는 제휴 담당 서류를 정면으로 찍어 주세요.'
+    personal: '자동차등록증 네 모서리가 다 보이게 정면으로 찍어 주세요.',
+    truck: '자동차등록증 또는 차량번호판이 선명하게 보이게 찍어 주세요.',
+    tow: '사업자등록증 네 모서리가 다 보이게 밝은 곳에서 찍어 주세요.',
+    logistics: '사업자등록증 또는 제휴 담당 서류를 정면으로 찍어 주세요.',
+    bodyshop: '사업자등록증 네 모서리가 다 보이게 밝은 곳에서 찍어 주세요.',
+    fieldrepair: '사업자등록증 네 모서리가 다 보이게 밝은 곳에서 찍어 주세요.',
+    fieldtire: '사업자등록증 네 모서리가 다 보이게 밝은 곳에서 찍어 주세요.',
+    other: '사업자등록증 네 모서리가 다 보이게 밝은 곳에서 찍어 주세요.'
   };
   var SU_CAM_SKIP_KEY = 'rk_su_camguide_skip_v1';
-  /* v816c — 첨부 사진을 이 폰에 보관(닫았다 다시 열거나 새로고침해도 유지) */
+  /* v816c — 첨부 사진을 이 폰에 보관(닫았다 다시 열거나 새로고침해도 유지) · v821 사진 슬롯 1곳(분류 선택 전에도 유지) */
   var SU_PHOTO_KEY = 'rk_su_photo_v1';
-  var SU_KEYS = { customer: 'rk_cust_car_v1', driver: 'rk_driver_reg_v1', shop: 'rk-partner-last-v1', fleet: 'rk_fleet_reg_v1' };
-  /* v816b ② — 4갈래 가입 세트 «탭별 이용 혜택 카드» (정보 저장하기 아래 · 빈 공간 해소) */
-  var SU_BENEFITS = {
-    customer: ['위치·차량 자동 접수', '보험사 1탭 연결', '견적/동의서 자동 저장'],
-    driver:   ['출동 지령 수신', '표준 사진·타임마크', '정산 내역 관리'],
-    shop:     ['무료 입점 노출', '지역 우선 배차', '업체 관제·정산'],
-    fleet:    ['전담 긴급출동', '기사 위치 연동', '세금계산서·청구 일괄 관리']
+  var SU_PHOTO_SLOT = 'member';
+  var SU_MEMBER_KEY = 'rk_member_reg_v1';
+  var SU_KEYS = {
+    personal: 'rk_cust_car_v1', truck: 'rk_driver_reg_v1', tow: 'rk-partner-last-v1', logistics: 'rk_fleet_reg_v1',
+    bodyshop: 'rk_bodyshop_reg_v1', fieldrepair: 'rk_fieldrepair_reg_v1', fieldtire: 'rk_fieldtire_reg_v1', other: 'rk_other_reg_v1'
   };
-  /* v816e ⑩ — 탭별 제목 개별화 («내 차 정보» 하나로 통일 금지) */
-  var SU_TITLES = { customer: '내 차 정보', driver: '차주·기사 정보', shop: '견인 업체 정보', fleet: '물류·법인 정보' };
-  var suEl = null, suState = { kind: 'customer', info: false, photo: '', photoName: '', photoThumb: '', photoSaved: false, photoErr: '', guide: false, vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {}, pop: null, popErr: '', geo: null };
+  /* v816b ② — 가입 분류별 «이용 혜택 카드» (정보 저장하기 아래) · 미선택일 땐 중립 안내 */
+  var SU_BENEFITS = {
+    personal: ['위치·차량 자동 접수', '보험사 1탭 연결', '견적/동의서 자동 저장'],
+    truck: ['출동 지령 수신', '표준 사진·타임마크', '정산 내역 관리'],
+    tow: ['무료 입점 노출', '지역 우선 배차', '업체 관제·정산'],
+    logistics: ['전담 긴급출동', '기사 위치 연동', '세금계산서·청구 일괄 관리'],
+    bodyshop: ['무료 입점 노출', '지역 정비 수요 연결', '회원 결제·정산'],
+    fieldrepair: ['지역 출장 수요 연결', '무료 입점 노출', '회원 결제·정산'],
+    fieldtire: ['긴급 빵구 수요 연결', '무료 입점 노출', '회원 결제·정산'],
+    other: ['무료 입점 노출', '업종 맞춤 분류', '회원 결제·정산']
+  };
+  var SU_BENEFIT_NONE = ['8개 분류 중 1개만 고르면 가입', '연락처만 있으면 바로 저장', '선택 항목은 나중에 고쳐 저장'];
+  /* v816e ⑩ — 분류별 제목 개별화 */
+  var SU_TITLES = {
+    personal: '내 차 정보', truck: '화물차 정보', tow: '견인업체 정보', logistics: '물류회사 정보',
+    bodyshop: '공업사 정보', fieldrepair: '출장정비 정보', fieldtire: '출장빵구 정보', other: '기타업체 정보'
+  };
+  var suEl = null, suState = { kind: '', info: false, photo: '', photoName: '', photoThumb: '', photoSaved: false, photoErr: '', guide: false, vals: {}, miss: [], msg: '', saved: null, server: 'idle', ocr: null, ocrJob: 0, ocrAuto: {}, ocrHit: {}, pop: null, popErr: '', geo: null };
+  function suMemberLoad() {
+    try { var j = JSON.parse(localStorage.getItem(SU_MEMBER_KEY) || 'null'); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
+  }
   function suLoadSaved(kind) {
-    try { var j = JSON.parse(localStorage.getItem(SU_KEYS[kind]) || 'null'); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
+    try {
+      if (!kind) { var mm = suMemberLoad(); if (mm) return mm; kind = 'personal'; }
+      var key = SU_KEYS[kind] || 'rk_cust_car_v1';
+      var j = JSON.parse(localStorage.getItem(key) || 'null');
+      return (j && typeof j === 'object') ? j : null;
+    } catch (e) { return null; }
   }
   function suValsFromSaved(kind) {
-    var j = suLoadSaved(kind); if (!j) return {};
-    if (kind === 'customer') return { name: j.name || '', tel: j.tel || '', car: j.car || '', model: j.model || '', area: j.area || '', ins: j.ins || '' };
-    if (kind === 'driver') return { name: j.name || '', tel: j.tel || '', car: j.car || '', model: j.model || '', lic: j.lic || '', area: j.area || '' };
-    if (kind === 'shop') return { name: j.name || '', ceo: j.ceo || j.mgr || '', tel: j.tel || j.mobile || '', area: j.area || j.addr || '', no: j.no || '', kind: j.type || j.kind || '', addr: j.addr || '', email: j.email || '' };
-    return { name: j.company || j.name || '', ceo: j.mgr || j.ceo || '', tel: j.tel || '', area: j.area || '', no: j.no || '', cars: j.cars || '', addr: j.addr || '', email: j.email || '' };
+    var m = suMemberLoad();
+    var j = m || suLoadSaved(kind) || null;
+    if (!j) return {};
+    return {
+      name: j.name || j.ceo || j.mgr || '', tel: j.tel || j.mobile || '', car: j.car || '', model: j.model || '',
+      area: j.area || j.addr || '', ins: j.ins || '',
+      custom: (kind === 'other' && m && m.memberType === 'other') ? (m.memberTypeCustom || '') : ''
+    };
   }
   /* ══ v816c — 사진 첨부 보관(localStorage rk_su_photo_v1 · 탭별) ══════════════════
      · [카메라]/[갤러리] 사진을 고르면 썸네일 + «사진 첨부됨» 배지가 즉시 보인다
@@ -19912,13 +19926,15 @@
     try { var m = JSON.parse(localStorage.getItem(SU_PHOTO_KEY) || '{}'); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; } catch (e) { return {}; }
   }
   function suPhotoLoad(kind) {
-    var m = suPhotoMap(); var e = m && m[kind];
+    var m = suPhotoMap(); var e = m && m[SU_PHOTO_SLOT];
+    if ((!e || typeof e !== 'object') && kind) e = m && m[kind];
     return (e && typeof e === 'object') ? e : null;
   }
   function suPhotoSave(kind, entry) {
     try {
       var m = suPhotoMap();
-      if (entry) m[kind] = entry; else delete m[kind];
+      if (entry) m[SU_PHOTO_SLOT] = entry; else delete m[SU_PHOTO_SLOT];
+      if (!entry && kind) { try { delete m[kind]; } catch (eD) {} }
       localStorage.setItem(SU_PHOTO_KEY, JSON.stringify(m));
       var rb = suPhotoLoad(kind);
       return entry ? !!(rb && rb.at === entry.at) : !rb;
@@ -20193,21 +20209,17 @@
   }
   function suOcrValsFor(kind, c) {
     if (!c || !c.doc) return {};
-    if (kind === 'shop') {
+    if (suIsBizKind(kind)) {
       if (c.doc === 'car') return {};
-      return { name: c.name, ceo: c.ceo, tel: c.tel, area: c.area, no: c.no, kind: c.kind, addr: c.addr, email: c.email };
+      return { name: c.ceo || c.name || '', tel: c.tel, area: c.area };
     }
-    if (kind === 'fleet') {
-      if (c.doc === 'car') return {};
-      return { name: c.name, ceo: c.ceo, tel: c.tel, area: c.area, no: c.no, addr: c.addr, email: c.email };
-    }
-    if (c.doc === 'biz') return { name: c.ceo, tel: c.tel, area: c.area };
+    if (c.doc === 'biz') return { name: c.ceo || c.name || '', tel: c.tel, area: c.area };
     return { name: c.name, tel: c.tel, car: c.car, model: c.model, area: c.area };
   }
   function suOcrLabel(kind, doc) {
     if (doc === 'car') return '자동차등록증';
     if (doc === 'biz') return '사업자등록증';
-    var def = SU_KINDS[kind] || SU_KINDS.customer;
+    var def = SU_KINDS[kind] || SU_DEF;
     var p = String(def.photo || '').split('·')[0].trim();
     return p || '등록증';
   }
@@ -20247,7 +20259,7 @@
     suOcrSync(); suOcrPaintBusy();
   }
   function suOcrEndFail(kind, job, cause) {
-    if (job !== suState.ocrJob || suState.kind !== kind || !suEl || suEl.hidden) return;
+    if (job !== suState.ocrJob || !suEl || suEl.hidden) return;
     var label = (suState.ocr && suState.ocr.label) || suOcrLabel(kind);
     var engFail = (suState.ocr && suState.ocr.engine) || '';
     suState.ocr = { busy: false, pct: 100, label: label, msg: '', err: String(cause || '알 수 없음'), doc: (suState.ocr && suState.ocr.doc) || '', engine: engFail, filled: [], at: Date.now() };
@@ -20256,8 +20268,8 @@
     try { setToast('자동 판독 실패 (' + cause + ') — 사진은 첨부됐으니 빈 칸만 직접 입력해 주세요'); } catch (e1) {}
   }
   function suOcrPaintDone(kind, filled) {
-    if (!suEl || suState.kind !== kind) return;
-    var def = SU_KINDS[kind] || SU_KINDS.customer;
+    if (!suEl) return;
+    var def = SU_KINDS[kind] || SU_DEF;
     try {
       def.fields.forEach(function (f) {
         if (filled.indexOf(f.id) < 0) return;
@@ -20275,8 +20287,8 @@
     try { window.__talkSignup = { open: true, kind: kind, saved: false, local: false, server: 'idle', vals: suState.vals, missing: suState.miss.slice() }; } catch (e2) {}
   }
   function suOcrDone(kind, text, job, engineTag) {
-    if (job !== suState.ocrJob || suState.kind !== kind || !suEl || suEl.hidden) return false;
-    var def = SU_KINDS[kind] || SU_KINDS.customer;
+    if (job !== suState.ocrJob || !suEl || suEl.hidden) return false;
+    var def = SU_KINDS[kind] || SU_DEF;
     var engDone = engineTag || (suState.ocr && suState.ocr.engine) || '';
     var t = String(text || '');
     if (!t.replace(/[^가-힣0-9A-Za-z]/g, '')) { suOcrEndFail(kind, job, '사진에서 글자를 찾지 못함'); return false; }
@@ -20284,7 +20296,7 @@
     if (!c.doc) { suOcrEndFail(kind, job, '등록증 종류를 알아보지 못함'); return false; }
     var label = suOcrLabel(kind, c.doc);
     if (suState.ocr) suState.ocr.doc = c.doc;
-    if ((kind === 'shop' || kind === 'fleet') && c.doc === 'car') { suOcrEndFail(kind, job, '자동차등록증으로 보여요 — 업체는 사업자등록증을 올려 주세요'); return false; }
+    if (suIsBizKind(kind) && c.doc === 'car') { suOcrEndFail(kind, job, '자동차등록증으로 보여요 — 업체는 사업자등록증을 올려 주세요'); return false; }
     var mapped = suOcrValsFor(kind, c);
     var filled = [], labels = [];
     def.fields.forEach(function (f) {
@@ -20318,7 +20330,7 @@
      ② AI 응답이 없거나 비었거나 등록증으로 읽히지 않으면 → 기존 Tesseract.js(kor+eng) 경로로 자동 폴백 */
   var SU_AI_FIELD_SRC = 'assets/rk-field-v793.js?v=816d';
   var suAiLoadP = null;
-  var SU_PAIR = { customer: 'driver', driver: 'customer', shop: 'fleet', fleet: 'shop' };
+  var SU_PAIR = {};   /* v821 — 통합 폼(1개 분류)이라 짝 탭 미리 채우기 없음 */
   var SU_PENDING = {};
   function suOcrAiLoad(cb) {
     if (typeof window.rkCamOcrAsk === 'function') { try { cb(true); } catch (e0) {} return; }
@@ -20338,7 +20350,7 @@
     }
     suAiLoadP.then(cb, function () { try { cb(false); } catch (e2) {} });
   }
-  function suOcrAiKind(kind) { return (kind === 'customer' || kind === 'driver') ? 'car' : 'biz'; }
+  function suOcrAiKind(kind) { return suIsBizKind(kind) ? 'biz' : 'car'; }
   function suOcrBlobDataUrl(img, cb) {
     try {
       if (img && typeof img === 'string') { cb(img); return; }
@@ -20354,7 +20366,7 @@
     if (!o) return '';
     var g = function () { for (var i = 0; i < arguments.length; i++) { var v = o[arguments[i]]; if (v != null && String(v).trim()) return String(v).trim(); } return ''; };
     var raw = g('rawText', 'text', 'originalText');
-    if (kind === 'shop' || kind === 'fleet') {
+    if (suIsBizKind(kind)) {
       var bn = g('businessName', 'name', 'companyName'), no = g('bizNo', 'no', 'bizNumber'), rn = g('repName', 'ceo', 'representative');
       var ad = g('address', 'addr'), bt = g('bizType', 'biztype', 'type'), bi = g('bizItem', 'item'), ph = g('phone', 'tel'), em = g('email');
       if (!bn && !no && !rn && !ad && !bt && !bi && !ph && !em) return raw;
@@ -20477,7 +20489,7 @@
     var label = (suState.ocr && suState.ocr.label) || suOcrLabel(kind);
     if (!suState.ocr || !suState.ocr.busy) suState.ocr = { busy: true, pct: 2, label: label, msg: '🔍 ' + label + ' 읽는 중...', err: '', doc: '', engine: '', filled: [], at: Date.now() };
     suOcrSync(); suOcrPaintBusy();
-    var alive = function () { return job === suState.ocrJob && suState.kind === kind && suEl && !suEl.hidden; };
+    var alive = function () { return job === suState.ocrJob && suEl && !suEl.hidden; };
     suOcrShrink(file, function (img) {
       if (!alive()) return;
       suOcrSetPct(6);
@@ -20489,10 +20501,11 @@
     });
   }
   function suMissText(kind) {
-    var def = SU_KINDS[kind] || SU_KINDS.customer;
     if (suState.msg) return suState.msg;
-    var missNames = suState.miss.map(function (id) { var f = def.fields.filter(function (x) { return x.id === id; })[0]; return f ? f.label.replace(/\(.*\)/, '').trim() : id; });
-    return '빠진 항목: ' + missNames.join(' · ') + ' — 빨간 칸을 채워 주세요.';
+    var names = suState.miss.map(function (id) {
+      return id === 'memberType' ? '가입 분류' : (id === 'custom' ? '기타업체 수기작성' : (id === 'tel' ? '연락처(전화번호)' : id));
+    });
+    return '빠진 필수 항목: ' + names.join(' · ') + ' — 빨간 칸을 채워 주세요.';
   }
   /* v816e ⑧ — 사진 파일 처리 1곳(기본 카메라·갤러리·앱 카메라 촬영 공용) */
   function suProcessPhotoFile(f) {
@@ -20500,6 +20513,7 @@
     var k0 = suState.kind, lb0 = suOcrLabel(k0);
     suState.msg = ''; suState.miss = []; suState.saved = null;
     suState.ocrJob++;   /* 이전 판독이 아직 돌고 있으면 무시되게 한다 */
+    var job0 = suState.ocrJob;
     suState.ocrAuto = {}; suState.ocrHit = {};
     suState.ocr = { busy: true, pct: 2, label: lb0, msg: '🔍 ' + lb0 + ' 읽는 중...', err: '', doc: '', filled: [], at: Date.now() };
     suOcrSync();
@@ -20508,13 +20522,13 @@
       renderSignup();   /* 사진을 고르는 즉시 «🔍 … 읽는 중...» 진행 상자를 먼저 띄운다 */
       var rd = new FileReader();
       rd.onload = function () {
-        if (suState.kind !== k0) return;
+        if (suState.ocrJob !== job0) return;
         suState.photo = String(rd.result || ''); suState.photoName = String(f.name || '사진');
         suState.photoThumb = ''; suState.photoSaved = false; suState.photoErr = '';
         renderSignup();   /* 사진 고르는 즉시 «1. 사진으로 빠르게» 아래 썬네일 + 저장 중… + 진행 상자 */
         try { window.__talkSignupPhoto = { size: f.size, name: f.name, at: Date.now(), busy: true, shown: true, attached: true, kind: k0, thumbReady: false }; } catch (eP1) {}
         suPhotoThumb(suState.photo, function (th, tw, thh) {
-          if (suState.kind !== k0) return;
+          if (suState.ocrJob !== job0) return;
           suState.photoThumb = th || suState.photo;
           /* v816j ② — [정보 저장하기] 없이 «즉시» 이 폰(localStorage rk_su_photo_v1)에 탭별 자동 저장 */
           suPhotoAutoSave();
@@ -20548,7 +20562,7 @@
     var el = suLiveCamEls();
     if (!el.box || !el.v || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { suCamNative(); return false; }
     var kind = suState.kind;
-    var ttl = (SU_KINDS[kind] || SU_KINDS.customer).label;
+    var ttl = (SU_KINDS[kind] || SU_DEF).label;
     var tip = el.box.querySelector('#suLiveCamTip');
     if (tip) tip.textContent = (SU_CAM_GUIDE[kind] || '서류를 네 모서리 안에 맞춰 주세요').slice(0, 28);
     if (el.ttl) el.ttl.textContent = ttl + ' 앱 카메라 · 네 모서리 안에 맞춰 주세요';
@@ -20602,7 +20616,7 @@
   }
   function suLocApplyGeo(lat, lng, area, road) {
     suState.geo = { lat: Number(lat), lng: Number(lng), area: area || '', road: road || '', at: Date.now() };
-    var def = SU_KINDS[suState.kind] || SU_KINDS.customer;
+    var def = SU_KINDS[suState.kind] || SU_DEF;
     var hasArea = def.fields.some(function (f) { return f.id === 'area'; });
     if (hasArea && area) {
       suState.vals.area = area; var ia = suEl && suEl.querySelector('#su-area'); if (ia) { ia.value = area; ia.classList.remove('is-miss'); ia.removeAttribute('aria-invalid'); }
@@ -20659,7 +20673,7 @@
     suEl = document.createElement('div');
     suEl.className = 'tr-pfld tr-su'; suEl.id = 'signupPanel'; suEl.hidden = true;
     suEl.innerHTML = '<div class="tr-pfld-bd" data-sux="1"></div><div class="tr-pfld-card tr-su-card">'
-      + '<div class="tr-pfld-hd"><b id="suTitle">가입 · 등록</b><span id="suSub">4갈래 가입 세트</span><button type="button" class="tr-pfld-x" data-sux="1" aria-label="닫기">✕</button></div>'
+      + '<div class="tr-pfld-hd"><b id="suTitle">가입 · 등록</b><span id="suSub">8개 분류 가입</span><button type="button" class="tr-pfld-x" data-sux="1" aria-label="닫기">✕</button></div>'
       + '<div class="tr-pfld-body tr-su-body" id="suBody"></div></div>'
       /* v815x ② — 누락 칸 전용 팝업: 비어 있는 필수 칸만 모아 이 팝업에서 바로 입력 → [입력 후 바로 저장] 1탭 */
       + '<div class="tr-su-popbd" id="suPopBd" hidden data-supopx="1"></div>'
@@ -20701,7 +20715,20 @@
       if (t.closest('[data-supopx]')) { suPopClose(); return; }
       if (t.closest('#suPopSave')) { suPopSubmit(); return; }
       var k = t.closest('[data-sukind]');
-      if (k) { suState.kind = k.getAttribute('data-sukind'); suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle'; suState.pop = null; suState.popErr = ''; suState.vals = suValsFromSaved(suState.kind); suPhotoRestore(suState.kind); suState.ocr = null; suState.ocrJob++; suState.ocrAuto = {}; suState.ocrHit = {}; suOcrSync(); try { suApplyPending(suState.kind); } catch (ePd2) {} renderSignup(); return; }
+      if (k) {
+        /* v821 — 가입 분류 선택(8개 중 1개). 입력값·사진·OCR 결과는 그대로 두고 분류만 바꾼다 */
+        var nk = k.getAttribute('data-sukind');
+        if (!SU_KINDS[nk]) return;
+        try { suEl.querySelectorAll('[data-suf]').forEach(function (i) { var fid0 = i.getAttribute('data-suf'); var v0 = String(i.value || ''); if (fid0 !== 'tel' || v0 !== '010-') suState.vals[fid0] = v0; }); } catch (eSy0) {}
+        suState.kind = nk; suState.saved = null; suState.server = 'idle'; suState.msg = ''; suState.pop = null; suState.popErr = '';
+        var miK = suState.miss.indexOf('memberType'); if (miK >= 0) suState.miss.splice(miK, 1);
+        if (nk !== 'other') { var miC = suState.miss.indexOf('custom'); if (miC >= 0) suState.miss.splice(miC, 1); }
+        if (nk === 'other' && suState.vals.custom == null) suState.vals.custom = '';
+        try { suApplyPending(nk); } catch (ePd2) {}
+        renderSignup();
+        try { window.__talkSignupClass = { kind: nk, label: suKindLabel(nk), at: Date.now() }; } catch (eCk) {}
+        return;
+      }
       if (t.closest('#suCamBtn')) { suCamGuideOpen(); return; }
       if (t.closest('#suGalBtn')) { var fg = suEl.querySelector('#suGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
       if (t.closest('#suLocBtn')) { suLocFill(); return; }
@@ -20751,7 +20778,15 @@
         return;
       }
       suState.vals[fid] = t.value;
-      if (suState.miss.indexOf(fid) >= 0 && String(t.value || '').trim()) { t.classList.remove('is-miss'); }
+      if (String(t.value || '').trim()) {
+        try {
+          var wrapF = t.closest ? t.closest('.tr-su-f') : null; if (wrapF) wrapF.classList.remove('is-miss');
+          t.classList.remove('is-miss'); t.removeAttribute('aria-invalid');
+          var miF = suState.miss.indexOf(fid); if (miF >= 0) suState.miss.splice(miF, 1);
+          var noteF = suEl.querySelector('#suMissNote');
+          if (noteF) { if (suState.miss.length) { suState.msg = ''; noteF.textContent = suMissText(suState.kind); } else if (noteF.parentNode) noteF.parentNode.removeChild(noteF); }
+        } catch (eClr) {}
+      }
     });
     return suEl;
   }
@@ -20789,9 +20824,9 @@
     }
     var g = suEl && suEl.querySelector('#suCamGuide'), b = suEl && suEl.querySelector('#suCamBd');
     if (!g || !b) return;
-    var kind = suState.kind, txt = SU_CAM_GUIDE[kind] || SU_CAM_GUIDE.customer;
+    var kind = suState.kind, txt = SU_CAM_GUIDE[kind] || SU_CAM_GUIDE.personal;
     var t = suEl.querySelector('#suCamGuideTxt'); if (t) t.textContent = txt;
-    var ttl = suEl.querySelector('#suCamGuideTtl'); if (ttl) ttl.textContent = (SU_KINDS[kind] || SU_KINDS.customer).label + ' 촬영 안내';
+    var ttl = suEl.querySelector('#suCamGuideTtl'); if (ttl) ttl.textContent = (SU_KINDS[kind] || SU_DEF).label + ' 촬영 안내';
     var ck = suEl.querySelector('#suCamGuideSkip'); if (ck) ck.checked = false;
     try { suEl.setAttribute('data-suk', kind); } catch (eA1) {}
     b.hidden = false; g.hidden = false; suState.guide = true;
@@ -20816,7 +20851,7 @@
     var pop = suEl.querySelector('#suMissPop'), bd = suEl.querySelector('#suPopBd');
     if (!pop || !bd) return;
     if (!suState.pop || !suState.pop.length) { pop.hidden = true; bd.hidden = true; suPopSync(); return; }
-    var kind = suState.kind, def = SU_KINDS[kind] || SU_KINDS.customer;
+    var kind = suState.kind, def = SU_KINDS[kind] || SU_DEF;
     var flds = def.fields.filter(function (f) { return suState.pop.indexOf(f.id) >= 0; });
     var h = '';
     flds.forEach(function (f) {
@@ -20835,7 +20870,7 @@
   }
   function suPopSubmit() {
     if (!suEl || !suState.pop) return false;
-    var kind = suState.kind, def = SU_KINDS[kind] || SU_KINDS.customer;
+    var kind = suState.kind, def = SU_KINDS[kind] || SU_DEF;
     var ins = suEl.querySelectorAll('#suMissPop [data-supf]');
     var left = [];
     for (var i = 0; i < ins.length; i++) {
@@ -20866,25 +20901,54 @@
     try { window.__talkSignupPopSave = { kind: kind, ok: !!ok, at: Date.now(), saved: !!(suState.saved) }; } catch (ePs0) {}
     return ok;
   }
+  function suClassHtml(kind) {
+    var missCls = suState.miss.indexOf('memberType') >= 0;
+    var h = '<div class="tr-su-class' + (missCls ? ' is-miss' : '') + '" id="suClass" role="group" aria-label="가입 분류 — 8개 중 1개 선택">'
+      + '<div class="tr-su-class-hd"><span class="tr-su-lb">가입 분류 <em class="tr-su-req">필수</em></span><i>8개 중 1개 선택</i></div>'
+      + '<div class="tr-su-tabs tr-su-classgrid" role="radiogroup" aria-label="가입 분류 8개 — 개인·화물차·견인업체·물류회사·공업사·출장정비·출장빵구·기타업체">';
+    SU_KIND_ORDER.forEach(function (k) {
+      var d = SU_KINDS[k];
+      h += '<button type="button" class="tr-su-tab su-cls' + (k === kind ? ' on' : '') + '" role="radio" aria-checked="' + (k === kind ? 'true' : 'false') + '" data-sukind="' + k + '" aria-label="' + esc(d.label) + ' — ' + esc(d.sub) + '">'
+        + '<svg class="rk-ico" width="14" height="14" aria-hidden="true"><use href="#' + d.ico + '"/></svg><b>' + esc(d.label) + '</b></button>';
+    });
+    h += '</div>';
+    if (kind === 'other') {
+      var missC = suState.miss.indexOf('custom') >= 0;
+      var cv = (suState.vals.custom != null ? suState.vals.custom : '');
+      h += '<div class="tr-su-f tr-su-custom' + (missC ? ' is-miss' : '') + '" data-suf-l="custom" id="suCustomWrap">'
+        + '<label class="tr-su-lb" for="su-custom">수기작성 <em class="tr-su-req">필수</em></label>'
+        + '<input id="su-custom" data-suf="custom" type="text" autocomplete="off" aria-required="true" placeholder="예) 부품상 · 세차장 · 보험사" value="' + esc(cv) + '"' + (missC ? ' aria-invalid="true"' : '') + '></div>';
+    }
+    return h + '</div>';
+  }
+  function suScrollToMiss() {
+    if (!suEl) return;
+    var miss = suState.miss || [];
+    var target = null, focusEl = null;
+    if (miss.indexOf('tel') >= 0) { target = suEl.querySelector('#su-tel'); focusEl = target; }
+    else if (miss.indexOf('memberType') >= 0) { target = suEl.querySelector('#suClass'); focusEl = null; /* 분류 버튼은 포커스 링이 선택처럼 보여 안 함 */ }
+    else if (miss.indexOf('custom') >= 0) { target = suEl.querySelector('#suCustomWrap'); focusEl = suEl.querySelector('#su-custom'); }
+    if (!target) return;
+    try { if (target.scrollIntoView) target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS0) {}
+    try { if (focusEl && focusEl.focus) focusEl.focus({ preventScroll: true }); } catch (eF0) {}
+    try { window.__talkSignupScroll = { miss: miss.slice(), target: target.id || (target.className || ''), at: Date.now() }; } catch (eSs) {}
+  }
   function renderSignup() {
     ensureSuDom();
     var body = suEl.querySelector('#suBody'); if (!body) return;
-    var kind = suState.kind, def = SU_KINDS[kind] || SU_KINDS.customer;
-    try { suEl.setAttribute('data-suk', kind); } catch (eSk0) {}
+    var kind = suState.kind, hasKind = !!(kind && SU_KINDS[kind]);
+    var def = hasKind ? SU_KINDS[kind] : SU_DEF;
+    var prevScroll = 0; try { prevScroll = body.scrollTop || 0; } catch (eSc0) {}
+    try { suEl.setAttribute('data-suk', hasKind ? kind : 'none'); } catch (eSk0) {}
     var title = suEl.querySelector('#suTitle'), sub = suEl.querySelector('#suSub');
-    if (title) title.textContent = (suState.info ? (SU_TITLES[kind] || '내 차 정보') : '가입 · 등록');   /* v816e ⑩ 탭별 제목 */
-    if (sub) sub.textContent = '4갈래 가입 세트 · ' + def.label + ' — ' + def.sub;
-    var h = '<div class="tr-su-tabs" role="tablist" aria-label="4갈래 가입 세트 — 고객 · 차주/기사 · 견인 업체 · 물류/법인">';
-    Object.keys(SU_KINDS).forEach(function (k) {
-      var d = SU_KINDS[k];
-      h += '<button type="button" class="tr-su-tab' + (k === kind ? ' on' : '') + '" role="tab" aria-selected="' + (k === kind ? 'true' : 'false') + '" data-sukind="' + k + '" aria-label="' + esc(d.label) + ' — ' + esc(d.sub) + '">'
-        + '<svg class="rk-ico" width="13" height="13" aria-hidden="true"><use href="#' + d.ico + '"/></svg><b>' + esc(d.label) + '</b></button>';
-    });
-    h += '</div>';
-    /* v815x ② — 상단 3개 알약 안내줄(① 📷 카메라/🖼️ 갤러리 · ② 빠진 칸 빨간 안내 · ③ 저장 확인) 삭제 — 글씨 잘림·버튼 착각 제거 */
+    if (title) title.textContent = (suState.info ? (hasKind ? (SU_TITLES[kind] || '내 차 정보') : '내 차 정보') : '가입 · 등록');
+    if (sub) sub.textContent = hasKind ? (def.label + ' — ' + def.sub + ' · 가입 분류 8개') : '가입 분류 8개 중 1개를 고르고 연락처만 있으면 바로 가입';
+    var h = '';
     if (suState.saved) {
       var s = suState.saved, v = s.vals;
+      var mtype = s.memberType || kind, mlabel = s.memberTypeLabel || suKindLabel(mtype), mcustom = s.memberTypeCustom || '';
       var sumRows = [];
+      sumRows.push(['가입 분류', mlabel + (mcustom ? (' · ' + mcustom) : '')]);
       sumRows.push(['사진', suState.photo ? (suState.photoSaved ? '1장 첨부됨 · 이 폰에 보관' : '1장 첨부됨') : '첨부 안 함']);
       def.fields.forEach(function (f) { if (v[f.id] != null && String(v[f.id]).trim()) sumRows.push([f.label.replace(/\(선택\)$/, '').trim(), String(v[f.id]).trim()]); });
       var srvTxt = suState.server === 'ok' ? '✓ 서버 저장 확인됨' : (suState.server === 'fail' ? '· 서버는 지금 연결이 안 돼 이 폰에만 저장했어요' : '… 서버 저장 확인 중');
@@ -20897,16 +20961,16 @@
         + '</div>';
       body.innerHTML = h;
       suRenderPop();
-      try { window.__talkSignup = { open: true, kind: kind, saved: true, local: !!s.local, server: suState.server, vals: v, missing: [], photo: suState.photo ? { attached: true, name: suState.photoName, stored: suState.photoSaved, saved: !!(s.photo && s.photo.stored) } : null }; } catch (eW0) {}
+      try { window.__talkSignup = { open: true, kind: mtype, memberType: mtype, memberTypeLabel: mlabel, memberTypeCustom: mcustom, saved: true, local: !!s.local, server: suState.server, vals: v, missing: [], photo: suState.photo ? { attached: true, name: suState.photoName, stored: suState.photoSaved, saved: !!(s.photo && s.photo.stored) } : null }; } catch (eW0) {}
       return;
     }
-    var savedOld = suLoadSaved(kind);
+    var savedOld = suMemberLoad() || suLoadSaved(kind);
     if (savedOld && !suState.msg) {
-      h += '<div class="tr-su-saved" role="status"><b>이미 저장된 정보가 있어요</b><span>' + esc(savedOld.savedAt || '이 폰에 저장됨') + ' · 아래에서 고쳐 저장할 수 있어요</span></div>';
+      h += '<div class="tr-su-saved" role="status"><b>이미 저장된 정보가 있어요</b><span>' + esc(savedOld.savedAt || '이 폰에 저장됨') + (savedOld.memberTypeLabel ? (' · ' + esc(savedOld.memberTypeLabel) + (savedOld.memberTypeCustom ? (' ' + esc(savedOld.memberTypeCustom)) : '')) : '') + ' · 아래에서 고쳐 저장할 수 있어요</span></div>';
     }
     h += '<div class="tr-su-photo">'
       + '<div class="tr-su-photo-txt"><b>1. 사진으로 빠르게</b><span>' + esc(def.photo) + ' — ' + esc(def.hint) + '</span></div>'
-      + suPhotoPrevHtml()   /* v816j ② — «1. 사진으로 빠르게» 바로 아래 «✓ 저장됨» 배지 + 썬네일(고르는 즉시 자동 저장 · 톡=크게 보기 · ✕=삭제) */
+      + suPhotoPrevHtml()   /* v816j ② — «1. 사진으로 빠르게» 바로 아래 «✓ 저장됨» 배지 + 썬네일 */
       + '<div class="tr-su-photo-btns">'
       + '<button type="button" class="tr-su-pbtn cam" id="suCamBtn" aria-label="카메라로 촬영"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-camera"/></svg>카메라</button>'
       + '<button type="button" class="tr-su-pbtn gal" id="suGalBtn" aria-label="갤러리에서 사진 고르기"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-image"/></svg>갤러리</button>'
@@ -20915,83 +20979,116 @@
       + '<input type="file" id="suGalFile" accept="image/*" hidden aria-label="갤러리 사진">'
       + suOcrBoxHtml()
       + '</div>';
-    /* v816e ⑨ — [내 위치] GPS 1탭: 읍·면·동/도로명 상세 주소 자동 채움 + 위도·경도 좌표 저장 */
-    var _g = suState.geo;
-    h += '<div class="tr-su-locrow">'
-      + '<button type="button" class="tr-su-locbtn" id="suLocBtn" aria-label="내 위치로 주소와 좌표 자동 채우기">📍 내 위치</button>'
-      + '<span class="tr-su-locinfo' + (_g ? ' is-ok' : '') + '" id="suLocInfo">' + (_g ? ('📍 ' + esc(_g.area || '내 위치') + ' · 좌표 저장됨 (' + Number(_g.lat).toFixed(4) + ', ' + Number(_g.lng).toFixed(4) + ')') : '내 위치로 읍·면·동 주소와 좌표를 채워요') + '</span>'
-      + '</div>';
     h += '<div class="tr-su-fields">';
     def.fields.forEach(function (f) {
       var miss = suState.miss.indexOf(f.id) >= 0;
       var hit = !!(suState.ocrHit && suState.ocrHit[f.id]);
       var val = (suState.vals[f.id] != null ? suState.vals[f.id] : '');
+      if (f.id === 'area') {
+        /* v821 — 📍 내 위치를 «운행 지역» 칸 옆 같은 줄로 · 좌표 문구는 아래 전체 폭으로 잘림 없이 */
+        var _g = suState.geo;
+        var locTxt = _g ? ('📍 ' + esc(_g.area || '내 위치') + ' · 좌표 저장됨 (' + Number(_g.lat).toFixed(4) + ', ' + Number(_g.lng).toFixed(4) + ')') : '내 위치로 읍·면·동 주소와 좌표를 채워요';
+        h += '<div class="tr-su-f tr-su-f-wide tr-su-f-area' + (miss ? ' is-miss' : '') + (hit ? ' is-ocr' : '') + '" data-suf-l="area">'
+          + '<label class="tr-su-lb" for="su-area">' + esc(f.label) + '</label>'
+          + '<div class="tr-su-arearow">'
+          + '<input id="su-area" data-suf="area" type="text" autocomplete="off" placeholder="' + esc(f.ph || '') + '" value="' + esc(val) + '"' + (miss ? ' aria-invalid="true"' : '') + '>'
+          + '<button type="button" class="tr-su-locbtn" id="suLocBtn" aria-label="내 위치로 주소와 좌표 자동 채우기">📍 내 위치</button>'
+          + '</div>'
+          + '<span class="tr-su-locinfo' + (_g ? ' is-ok' : '') + '" id="suLocInfo">' + locTxt + '</span>'
+          + '</div>';
+        return;
+      }
       if (f.type === 'select') {
         var sopts = '<option value="">보험사 선택</option>' + (f.opts || []).map(function (o) { return '<option value="' + esc(o) + '"' + (String(val) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
-        h += '<label class="tr-su-f' + (miss ? ' is-miss' : '') + '" data-suf-l="' + f.id + '"><span class="tr-su-lb">' + esc(f.label) + (f.req ? ' <em class="tr-su-req">필수</em>' : '') + '</span>'
-          + '<select id="su-' + f.id + '" data-suf="' + f.id + '" class="tr-su-sel"' + (f.req ? ' aria-required="true"' : '') + '>' + sopts + '</select></label>';
+        h += '<div class="tr-su-f tr-su-f-wide' + (miss ? ' is-miss' : '') + '" data-suf-l="' + f.id + '"><label class="tr-su-lb" for="su-' + f.id + '">' + esc(f.label) + (f.req ? ' <em class="tr-su-req">필수</em>' : '') + '</label>'
+          + '<select id="su-' + f.id + '" data-suf="' + f.id + '" class="tr-su-sel"' + (f.req ? ' aria-required="true"' : '') + '>' + sopts + '</select></div>';
       } else {
-      var inx = '';
-      if (f.type === 'tel') inx += ' inputmode="tel"';
-      if (f.mode) inx += ' inputmode="' + f.mode + '"';
-      if (f.maxlength) inx += ' maxlength="' + f.maxlength + '"';
-      if (f.fmt) inx += ' data-sufmt="' + f.fmt + '"';
-      h += '<label class="tr-su-f' + (miss ? ' is-miss' : '') + (hit ? ' is-ocr' : '') + '" data-suf-l="' + f.id + '"><span class="tr-su-lb">' + esc(f.label) + (f.req ? ' <em class="tr-su-req">필수</em>' : '') + '</span>'
-        + '<input id="su-' + f.id + '" data-suf="' + f.id + '" type="' + (f.type || 'text') + '"' + inx + (f.ac ? ' autocomplete="' + f.ac + '"' : ' autocomplete="off"') + (f.req ? ' aria-required="true"' : '') + ' placeholder="' + esc(f.ph || '') + '" value="' + esc(val) + '"' + (miss ? ' aria-invalid="true"' : '') + '></label>';
+        var inx = '';
+        if (f.type === 'tel') inx += ' inputmode="tel"';
+        h += '<label class="tr-su-f' + (miss ? ' is-miss' : '') + (hit ? ' is-ocr' : '') + '" data-suf-l="' + f.id + '"><span class="tr-su-lb">' + esc(f.label) + (f.req ? ' <em class="tr-su-req">필수</em>' : '') + '</span>'
+          + '<input id="su-' + f.id + '" data-suf="' + f.id + '" type="' + (f.type || 'text') + '"' + inx + (f.ac ? ' autocomplete="' + f.ac + '"' : ' autocomplete="off"') + (f.req ? ' aria-required="true"' : '') + ' placeholder="' + esc(f.ph || '') + '" value="' + esc(val) + '"' + (miss ? ' aria-invalid="true"' : '') + '></label>';
       }
     });
     h += '</div>';
+    /* v821 — 상단에 있던 «가입 분류»를 [정보 저장하기] 바로 위로 이동 (화면을 열면 «1. 사진으로 빠르게»부터) */
+    h += suClassHtml(kind);
     if (suState.miss.length || suState.msg) {
       h += '<p class="tr-su-miss" id="suMissNote" role="alert">' + esc(suMissText(kind)) + '</p>';
     }
     h += '<div class="tr-su-acts"><button type="button" class="tr-su-btn main" id="suSave"><svg class="rk-ico" width="15" height="15" aria-hidden="true"><use href="#i-save"/></svg>정보 저장하기</button></div>';
-    /* v816b ② — [정보 저장하기] 아래 · 탭별 이용 혜택 카드(고객 · 차주·기사 · 견인 업체 · 물류·법인) */
-    var suBen = SU_BENEFITS[kind] || SU_BENEFITS.customer;
-    h += '<div class="tr-su-ben" id="suBenefit" data-kind="' + kind + '" aria-label="' + esc(def.label) + ' 이용 혜택">'
-      + '<div class="tr-su-ben-hd"><span class="tr-su-ben-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true"><use href="#' + def.ico + '"/></svg>' + esc(def.label) + ' 이용 혜택</span><i>4갈래 가입 세트</i></div>'
+    /* v821 — 이용 혜택 카드: 선택된 분류에 맞게 · 미선택일 땐 중립 안내 */
+    var suBen = hasKind ? (SU_BENEFITS[kind] || SU_BENEFIT_NONE) : SU_BENEFIT_NONE;
+    var benLabel = hasKind ? (def.label + ' 이용 혜택') : '가입 안내';
+    var benIco = hasKind ? def.ico : 'i-tag';
+    h += '<div class="tr-su-ben" id="suBenefit" data-kind="' + esc(hasKind ? kind : 'none') + '" aria-label="' + esc(benLabel) + '">'
+      + '<div class="tr-su-ben-hd"><span class="tr-su-ben-badge"><svg class="rk-ico" width="13" height="13" aria-hidden="true"><use href="#' + benIco + '"/></svg>' + esc(benLabel) + '</span><i>' + (hasKind ? '8개 분류' : '분류 미선택') + '</i></div>'
       + '<ul class="tr-su-ben-list">'
       + suBen.map(function (t) { return '<li><span class="tr-su-ben-ck" aria-hidden="true">✓</span><b>' + esc(t) + '</b></li>'; }).join('')
       + '</ul></div>';
     h += '<p class="tr-su-priv">계정 없이 바로 가입 · 입력한 정보는 이 폰에만 보관하고, 가입 확인에만 서버로 보냅니다.</p>';
     body.innerHTML = h;
+    try { body.scrollTop = prevScroll; } catch (eSc1) {}
     suRenderPop();
-    try { window.__talkSignup = { open: true, kind: kind, saved: false, local: false, server: 'idle', vals: suState.vals, missing: suState.miss.slice(), photo: suState.photo ? { attached: true, name: suState.photoName, stored: suState.photoSaved } : null }; } catch (eW1) {}
-    if (suState.miss.length && !suState.pop) { setTimeout(function () { try { var f0 = suEl.querySelector('.tr-su-f.is-miss input'); if (f0) { f0.focus({ preventScroll: false }); } } catch (eF0) {} }, 30); }
+    try { window.__talkSignup = { open: true, kind: kind, memberType: kind, memberTypeLabel: hasKind ? def.label : '', memberTypeCustom: (kind === 'other' ? (suState.vals.custom || '') : ''), saved: false, local: false, server: 'idle', vals: suState.vals, missing: suState.miss.slice(), photo: suState.photo ? { attached: true, name: suState.photoName, stored: suState.photoSaved } : null }; } catch (eW1) {}
+    if (suState.miss.length && !suState.pop) { setTimeout(function () { suScrollToMiss(); }, 30); }
   }
   function suSubmit() {
-    var kind = suState.kind, def = SU_KINDS[kind];
+    var kind = suState.kind, hasKind = !!(kind && SU_KINDS[kind]);
+    var def = hasKind ? SU_KINDS[kind] : SU_DEF;
     var vals = {}; try { suEl.querySelectorAll('[data-suf]').forEach(function (i) { vals[i.getAttribute('data-suf')] = String(i.value || '').trim(); }); } catch (e0) {}
+    if (vals.tel === '010-') vals.tel = '';
     suState.vals = vals;
-    var miss = [];
-    def.fields.forEach(function (f) { if (f.req && !String(vals[f.id] || '').replace(/\s/g, '')) miss.push(f.id); });
-    if (vals.tel && String(vals.tel).replace(/\D/g, '').length < 8) { if (miss.indexOf('tel') < 0) miss.push('tel'); }
+    var custom = (kind === 'other') ? String(vals.custom || '').trim() : '';
+    var miss = [], msg = '';
+    var telDigits = String(vals.tel || '').replace(/\D/g, '');
+    if (telDigits.length < 8) miss.push('tel');
+    if (!hasKind) miss.push('memberType');
+    if (kind === 'other' && !custom) miss.push('custom');
     if (miss.length) {
+      /* v821 — 필수 누락: 저장 차단 · 빨간 테두리 · 해당 칸으로 스크롤 · 구체적 안내 */
       suState.miss = miss;
-      var first = def.fields.filter(function (f) { return miss.indexOf(f.id) >= 0; })[0];
-      suState.msg = (first ? first.label.replace(/\(.*\)/, '').trim() + ' 필수 칸이 비어 있어요' : '필수 칸이 비어 있어요') + ' — 빨간 칸을 채워 주세요.';
-      suState.pop = miss.slice();   /* v815x ② — 비어 있는 칸만 모은 전용 팝업 */
-      suState.popErr = '';
+      var missNames = miss.map(function (id) { return id === 'memberType' ? '가입 분류' : (id === 'custom' ? '기타업체 수기작성' : '연락처(전화번호)'); });
+      if (miss.length === 1 && miss[0] === 'memberType') msg = '가입 분류를 선택해 주세요 — 아래 8개 중 1개를 눌러 주세요.';
+      else if (miss.length === 1 && miss[0] === 'custom') msg = '기타업체 수기작성을 입력해 주세요 — 예) 부품상 · 세차장 · 보험사';
+      else if (miss.length === 1 && miss[0] === 'tel') msg = telDigits.length ? '연락처(전화번호)는 숫자 8자리 이상 입력해 주세요.' : '연락처(전화번호)를 입력해 주세요.';
+      else msg = '빠진 필수 항목: ' + missNames.join(' · ') + ' — 빨간 칸을 채운 뒤 다시 눌러 주세요.';
+      suState.msg = msg; suState.pop = null; suState.popErr = '';
       renderSignup();
-      try { window.__talkSignupMiss = { kind: kind, missing: miss.slice(), msg: suState.msg, popup: true }; } catch (eM0) {}
+      try { window.__talkSignupMiss = { kind: kind, missing: miss.slice(), msg: msg, popup: false, at: Date.now() }; } catch (eM0) {}
       return false;
     }
     suState.miss = []; suState.msg = ''; suState.pop = null; suState.popErr = '';
     var now = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
     var stamp = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate()) + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
-    var obj, localKey = SU_KEYS[kind], pendingKind = 'customer';
     /* v816e ⑨ — [내 위치] GPS 좌표(위도·경도) 저장 */
     var _geo = suState.geo || null;
     var _lat = _geo ? Number(_geo.lat) : '', _lng = _geo ? Number(_geo.lng) : '';
     var _garea = _geo ? String(_geo.area || '') : '', _groad = _geo ? String(_geo.road || '') : '';
-    if (kind === 'customer') { obj = { name: vals.name || '', tel: vals.tel || '', car: (vals.car || '').replace(/\s+/g, ''), model: vals.model || '', area: vals.area || '', ins: vals.ins || '', memo: '', lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp }; pendingKind = 'customer'; }
-    else if (kind === 'driver') { obj = { name: vals.name || '', tel: vals.tel || '', car: (vals.car || '').replace(/\s+/g, ''), model: vals.model || '', lic: vals.lic || '', area: vals.area || '', lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp }; pendingKind = 'customer'; }
-    else if (kind === 'shop') { obj = { name: vals.name || '', ceo: vals.ceo || '', mgr: vals.ceo || '', tel: vals.tel || '', area: vals.area || '', no: vals.no || '', type: vals.kind || '', addr: vals.addr || '', email: vals.email || '', lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp }; pendingKind = 'shop'; }
-    else { obj = { company: vals.name || '', name: vals.name || '', mgr: vals.ceo || '', ceo: vals.ceo || '', tel: vals.tel || '', area: vals.area || '', no: vals.no || '', cars: vals.cars || '', addr: vals.addr || '', email: vals.email || '', lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp }; pendingKind = 'logistics'; }
-    var localOk = false;
-    try { localStorage.setItem(localKey, JSON.stringify(obj)); var rb = JSON.parse(localStorage.getItem(localKey) || 'null'); localOk = !!(rb && rb.savedAt === stamp); } catch (eL) { localOk = false; }
-    try { regLoad(); regSubmit({ kind: pendingKind, name: vals.name || vals.car || (def.label + ' 가입'), phone: vals.tel || '', region: vals.area || '' }); } catch (eP) {}
-    try { if (rkContactAutoBackupOn() && String(vals.tel || '').replace(/\D/g, '').length >= 8) { rkMyContactSave(vals.name || vals.ceo || vals.car || (def.label + ' 고객'), vals.tel); } } catch (eC) {}
-    /* v816c — 첨부 사진을 이 폰(localStorage rk_su_photo_v1)에 함께 보관: 닫았다 다시 열거나 새로고침해도 유지 */
+    var isBiz = suIsBizKind(kind);
+    var obj = {
+      memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom,
+      name: vals.name || '', tel: vals.tel || '', car: (vals.car || '').replace(/\s+/g, ''), model: vals.model || '', area: vals.area || '', ins: vals.ins || '',
+      lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp
+    };
+    if (isBiz) { obj.company = (kind === 'other' ? custom : ''); obj.ceo = vals.name || ''; }
+    var localKey = SU_KEYS[kind];
+    var localOk = false, memberOk = false;
+    try {
+      localStorage.setItem(localKey, JSON.stringify(obj));
+      var rb = JSON.parse(localStorage.getItem(localKey) || 'null');
+      localOk = !!(rb && rb.savedAt === stamp && rb.memberType === kind && String(rb.memberTypeCustom || '') === custom);
+    } catch (eL) { localOk = false; }
+    try {
+      localStorage.setItem(SU_MEMBER_KEY, JSON.stringify(obj));
+      var rb2 = JSON.parse(localStorage.getItem(SU_MEMBER_KEY) || 'null');
+      memberOk = !!(rb2 && rb2.savedAt === stamp && rb2.memberType === kind && String(rb2.memberTypeCustom || '') === custom);
+    } catch (eL2) { memberOk = false; }
+    localOk = localOk && memberOk;
+    var pendingKind = (kind === 'logistics') ? 'logistics' : ((kind === 'personal' || kind === 'truck') ? 'customer' : 'shop');
+    var dispName = vals.name || vals.car || ((def.label + (custom ? ' ' + custom : '')) + ' 가입');
+    try { regLoad(); regSubmit({ kind: pendingKind, name: dispName, phone: vals.tel || '', region: vals.area || '' }); } catch (eP) {}
+    try { if (rkContactAutoBackupOn() && String(vals.tel || '').replace(/\D/g, '').length >= 8) { rkMyContactSave(dispName, vals.tel); } } catch (eC) {}
+    /* v816c — 첨부 사진을 이 폰(localStorage rk_su_photo_v1)에 함께 보관 */
     var photoStored = false, pEntry = null;
     try {
       if (suState.photo) {
@@ -21003,17 +21100,26 @@
       } else { suPhotoSave(kind, null); }
     } catch (ePh) { photoStored = false; }
     suState.photoSaved = photoStored;
-    suState.saved = { kind: kind, vals: vals, local: localOk, key: localKey, at: Date.now(), photo: suState.photo ? { stored: photoStored, name: suState.photoName, at: (pEntry && pEntry.at) || Date.now() } : null };
+    suState.saved = { kind: kind, vals: vals, memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom, local: localOk, key: localKey, memberKey: SU_MEMBER_KEY, at: Date.now(), photo: suState.photo ? { stored: photoStored, name: suState.photoName, at: (pEntry && pEntry.at) || Date.now() } : null };
     suState.server = 'pending';
     renderSignup();
-    var payload = { type: (kind === 'shop' ? 'partner' : kind), name: (vals.ceo || vals.name || ''), phone: vals.tel || '', company: (kind === 'shop' || kind === 'fleet') ? (vals.name || '') : '', car: String(vals.car || '').replace(/\s+/g, ''), area: vals.area || '', model: vals.model || '', kind: vals.kind || '', lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp, branch: kind };
+    /* v821 — 서버 전송 payload: 8개 분류 코드(memberType) + 라벨 + 기타업체 수기작성(memberTypeCustom) 분리 */
+    var payload = {
+      type: isBiz ? 'partner' : 'customer',
+      name: vals.name || '', phone: vals.tel || '', company: '',
+      car: String(vals.car || '').replace(/\s+/g, ''), area: vals.area || '', model: vals.model || '',
+      kind: def.label + (custom ? ' · ' + custom : ''),
+      memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom,
+      lat: _lat, lng: _lng, geoArea: _garea, geoRoad: _groad, savedAt: stamp, branch: kind
+    };
+    try { window.__talkSignupPayload = payload; } catch (ePy) {}
     try {
       fetch(W + '/api/reg/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
         .then(function (r) { return r.ok ? r.json().catch(function () { return { ok: r.ok }; }) : null; })
         .then(function (j) { suState.server = (j && j.ok !== false) ? 'ok' : 'fail'; if (suState.saved) renderSignupServer(); try { window.__talkSignupServer = { ok: suState.server === 'ok', at: Date.now() }; } catch (eS0) {} })
         .catch(function () { suState.server = 'fail'; if (suState.saved) renderSignupServer(); try { window.__talkSignupServer = { ok: false, at: Date.now() }; } catch (eS1) {} });
     } catch (eF) { suState.server = 'fail'; try { window.__talkSignupServer = { ok: false, at: Date.now() }; } catch (eS2) {} }
-    try { window.__talkSignupLast = { kind: kind, key: localKey, local: localOk, vals: vals, photo: suState.saved ? suState.saved.photo : null, at: Date.now() }; } catch (eS3) {}
+    try { window.__talkSignupLast = { kind: kind, memberType: kind, memberTypeLabel: def.label, memberTypeCustom: custom, key: localKey, memberKey: SU_MEMBER_KEY, local: localOk, vals: vals, payload: payload, photo: suState.saved ? suState.saved.photo : null, at: Date.now() }; } catch (eS3) {}
     return localOk;
   }
   function renderSignupServer() {
@@ -21021,7 +21127,7 @@
       var el = suEl && suEl.querySelector('#suSrvState'); if (!el) return;
       el.textContent = suState.server === 'ok' ? '✓ 서버 저장 확인됨' : '· 서버는 지금 연결이 안 돼 이 폰에만 저장했어요';
       el.className = suState.server === 'ok' ? 'ok' : 'wait';
-      window.__talkSignup = { open: true, kind: suState.kind, saved: true, local: true, server: suState.server, vals: suState.vals, missing: [] };
+      window.__talkSignup = { open: true, kind: suState.kind, memberType: suState.kind, memberTypeLabel: suKindLabel(suState.kind), memberTypeCustom: (suState.saved && suState.saved.memberTypeCustom) || '', saved: true, local: true, server: suState.server, vals: suState.vals, missing: [] };
     } catch (e0) {}
   }
   /* ══ v816d — 같은 서류로 4개 탭(고객·차주·기사·견인 업체·물류·법인)에 «나뉘어» 채우기 ══
@@ -21040,7 +21146,7 @@
   function suApplyPending(kind) {
     var p = SU_PENDING[kind]; if (!p) return false;
     delete SU_PENDING[kind];
-    var def = SU_KINDS[kind] || SU_KINDS.customer;
+    var def = SU_KINDS[kind] || SU_DEF;
     var filled = [], labels = [];
     def.fields.forEach(function (f) {
       var v = p.mapped[f.id]; if (!v) return;
@@ -21059,7 +21165,7 @@
   function openSignup(kind, opts) {
     opts = opts || {};
     ensureSuDom();
-    suState.kind = SU_KINDS[kind] ? kind : 'customer';
+    suState.kind = suResolveKind(kind);
     suState.info = !!opts.info;
     suState.miss = []; suState.msg = ''; suState.saved = null; suState.server = 'idle';
     suState.pop = null; suState.popErr = '';
@@ -21067,7 +21173,7 @@
     suState.vals = suValsFromSaved(suState.kind);
     suPhotoRestore(suState.kind);
     try {
-      var _sj = JSON.parse(localStorage.getItem(SU_KEYS[suState.kind]) || 'null');
+      var _sj = suMemberLoad() || suLoadSaved(suState.kind);
       suState.geo = (_sj && _sj.lat && _sj.lng) ? { lat: Number(_sj.lat), lng: Number(_sj.lng), area: _sj.geoArea || _sj.area || '', road: _sj.geoRoad || _sj.addr || '', at: Date.now() } : null;
     } catch (eGeoR) { suState.geo = null; }
     suCamGuideClose();
@@ -21093,11 +21199,11 @@
     var raw = String(text == null ? '' : text).trim();
     var mm = String(memo == null ? '' : memo).trim();
     if (mm && raw.indexOf(mm) < 0) raw = (raw ? raw + '\n' : '') + '[기타 사항] ' + mm;
-    try { openSignup('shop', { info: true }); } catch (eOp0) { return false; }
+    try { openSignup('tow', { info: true }); } catch (eOp0) { return false; }
     var c = null;
-    try { c = suOcrExtract('사업자등록증\n' + raw, 'shop'); } catch (eEx0) { c = null; }
-    var mapped = (c && c.doc === 'biz') ? suOcrValsFor('shop', c) : {};
-    var def = SU_KINDS.shop;
+    try { c = suOcrExtract('사업자등록증\n' + raw, 'tow'); } catch (eEx0) { c = null; }
+    var mapped = (c && c.doc === 'biz') ? suOcrValsFor('tow', c) : {};
+    var def = SU_KINDS.tow;
     var filled = [], labels = [];
     suState.ocrAuto = {}; suState.ocrHit = {}; suState.miss = []; suState.msg = '';
     def.fields.forEach(function (f) {
@@ -21163,12 +21269,12 @@
   function rkCustFillFromText(text, memo) {
     var raw = String(text == null ? '' : text).trim();
     var mm = String(memo == null ? '' : memo).trim();
-    try { openSignup('customer', {}); } catch (eCc0) { return false; }
+    try { openSignup('personal', {}); } catch (eCc0) { return false; }
     /* v816d — 자동차등록증이면 suOcrExtract·suOcrValsFor 로 정확히 뽑는다
        (예전 단순 정규식은 «차명: 포터2»·«자동차등록번호: …» 줄을 차종·지역으로 잘못 잡았다) */
     var cEx = null, mapped = {};
-    try { cEx = suOcrExtract('자동차등록증\n' + raw, 'customer'); } catch (eEx0) { cEx = null; }
-    if (cEx && cEx.doc) { try { mapped = suOcrValsFor('customer', cEx) || {}; } catch (eEx1) { mapped = {}; } }
+    try { cEx = suOcrExtract('자동차등록증\n' + raw, 'personal'); } catch (eEx0) { cEx = null; }
+    if (cEx && cEx.doc) { try { mapped = suOcrValsFor('personal', cEx) || {}; } catch (eEx1) { mapped = {}; } }
     var tel = (raw.match(/(01[016789]-?\d{3,4}-?\d{4})/) || [''])[0];
     var plate = (raw.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/) || [''])[0].replace(/\s+/g, '');
     var ls = raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -21177,7 +21283,7 @@
     var name = '';
     var nm = raw.match(/(?:성명|이름|차주|대표자)\s*[:：]?\s*([가-힣]{2,6})/) || raw.match(/^([가-힣]{2,4})\s*$/);
     if (nm) name = nm[1];
-    var def = SU_KINDS.customer;
+    var def = SU_KINDS.personal;
     suState.ocrAuto = {}; suState.ocrHit = {}; suState.miss = []; suState.msg = '';
     var filled = [], labels = [];
     var guess = { name: name, tel: tel, car: plate, model: model, area: area };
@@ -21205,10 +21311,11 @@
 
   /* ══ v816d — 4탭 분배 훅: 견인 업체(signup)·고객(cust)에 이어 차주·기사·물류·법인도 서류 글자로 채운다 ══ */
   function suFillTabFromText(kind, text, memo, opts) {
+    kind = suResolveKind(kind) || kind;
     var raw = String(text == null ? '' : text).trim();
     var mm = String(memo == null ? '' : memo).trim();
     if (mm && raw.indexOf(mm) < 0) raw = (raw ? raw + '\n' : '') + '[기타 사항] ' + mm;
-    var doc0 = (kind === 'shop' || kind === 'fleet') ? 'biz' : 'car';
+    var doc0 = suIsBizKind(kind) ? 'biz' : 'car';
     var c = null;
     try { c = suOcrExtract(doc0 === 'biz' ? ('사업자등록증\n' + raw) : ('자동차등록증\n' + raw), kind); } catch (e0) { c = null; }
     var mapped = (c && c.doc) ? suOcrValsFor(kind, c) : {};
