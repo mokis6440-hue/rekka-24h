@@ -323,7 +323,10 @@
     function noSwipe(t) {
       try {
         if (!t || !t.closest) return false;
-        return !!t.closest('#cctv-map, #cctv-room, .cctv-vbar, .cctv-grip, .cctv-chips, input, textarea, select, .rkc-rt, #cctv-spot782');
+        /* v824 (#166130) — «지도 영역만» 스와이프 제외(실폰에서 지도·4+1 무대가 화면 대부분을 덮어 스와이프가 안 되던 것 보정).
+           나머지 화면(4+1 모니터 무대·칩·목록·설명서) 어디서 밀어도 모니터 ↔ 2-1 목록 ↔ 2-2 설명서 3탭 전환 */
+        if (t.closest('#cctv-map, .leaflet-container, .leaflet-pane, .leaflet-map-pane, input, textarea, select')) return true;
+        return !!t.closest('.cctv-vbar, .cctv-grip, .cctv-chips, #cctv-spot782, #cctv-mapbox .leaflet-control, #cctv-mapbox .cctv-map-toggle');   /* 4+1 모니터(.rkc-rt)에서도 스와이프 허용 */
       } catch (e) { return false; }
     }
     panes.addEventListener('touchstart', function (ev) {

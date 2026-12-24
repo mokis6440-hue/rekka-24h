@@ -382,7 +382,20 @@
      ③ 홈 «▦ 전체» 칩 + 100% 전체화면 «전체메뉴 바둑판»
      ══════════════════════════════════════════════════════════════════════════ */
   function runGlass(lb) { var t = T(); if (t && typeof t.runGlassItem === 'function') return t.runGlassItem(lb); return false; }
-  function isAdmin() { try { return !!(T() && T().state && T().state.adminUnlocked); } catch (e) { return false; } }
+  /* v824 — 관리자 인증(4984)된 기기에서만 «8 🔒 관리자 전용» 묶음을 렌더링한다.
+     · 기준: state.adminUnlocked(이 세션 잠금 해제) 또는 localStorage rk_admin_key_v1='4984' 또는 기기 토큰 rk_admin_device_v1
+     · 비관리자 기기에서는 8번 묶음(15타일 + 제목 + «4984 잠금» 문구)을 아예 만들지 않는다(1~7묶음만 노출) */
+  function isAdmin() {
+    try { if (T() && T().state && T().state.adminUnlocked) return true; } catch (e0) {}
+    try { if (localStorage.getItem('rk_admin_key_v1') === '4984') return true; } catch (e1) {}
+    try { var dt = localStorage.getItem('rk_admin_device_v1'); if (dt && String(dt).length >= 8) return true; } catch (e2) {}
+    return false;
+  }
+  function admGroups() {
+    var adm = isAdmin(), out = [];
+    for (var g = 0; g < GROUPS.length; g++) { if (GROUPS[g].adm && !adm) continue; out.push({ gi: g, grp: GROUPS[g] }); }
+    return out;
+  }
 
   function multiPage(n) {
     var t = T(); if (!t || !t.runHomeSet) return;
@@ -586,10 +599,11 @@
     ] }
   ];
 
-  var ALL = { open: false, built: false, sheet: null, count: 0 };
+  var ALL = { open: false, built: false, sheet: null, count: 0, adm: false, groups: 0 };
 
-  function buildSheet() {
-    if (ALL.built) return ALL.sheet;
+  function buildSheet(force) {
+    var admNow = isAdmin();
+    if (ALL.built && !force && ALL.adm === admNow) return ALL.sheet;
     var el = id('rk823All');
     if (!el) {
       el = document.createElement('div');
@@ -599,14 +613,15 @@
       document.body.appendChild(el);
     }
     var total = 0;
+    var vg = admGroups();
     var h = '<div class="rk823-all-hd">'
       + '<button type="button" class="rk823-all-x" id="rk823AllX" aria-label="전체 메뉴 닫기">✕</button>'
       + '<div class="rk823-all-ttl"><b>▦ 전체 메뉴</b><span>가로 3칸 × 세로 5줄 묶음 · 누르면 바로 열림</span></div>'
       + '</div><div class="rk823-all-body" id="rk823AllBody">';
-    for (var g = 0; g < GROUPS.length; g++) {
-      var grp = GROUPS[g]; total += grp.items.length;
+    for (var vi = 0; vi < vg.length; vi++) {
+      var g = vg[vi].gi, grp = vg[vi].grp; total += grp.items.length;
       h += '<section class="rk823-grp' + (grp.adm ? ' is-adm' : '') + '" data-rk823grp="' + g + '">'
-        + '<div class="rk823-grphd"><span class="no">' + (g + 1) + '</span><b>' + grp.title + '</b><em>' + grp.items.length + '개</em></div>'
+        + '<div class="rk823-grphd"><span class="no">' + (vi + 1) + '</span><b>' + grp.title + '</b><em>' + grp.items.length + '개</em></div>'
         + '<div class="rk823-grid">';
       for (var i = 0; i < grp.items.length; i++) {
         var it = grp.items[i];
@@ -622,7 +637,7 @@
     }
     h += '</div>';
     el.innerHTML = h;
-    ALL.sheet = el; ALL.built = true; ALL.count = total;
+    ALL.sheet = el; ALL.built = true; ALL.count = total; ALL.adm = admNow; ALL.groups = vg.length;
     el.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
@@ -655,17 +670,17 @@
   }
 
   function openAll() {
-    var el = buildSheet();
+    var el = buildSheet(false);
     if (!el.hidden) return true;
     el.hidden = false;
     ALL.open = true;
     try { document.documentElement.classList.add('rk823-all-open'); } catch (e0) {}
     try { var bd = id('rk823AllBody'); if (bd) bd.scrollTop = 0; } catch (e1) {}
     stackPush('rk823all', function () { closeAll(true); });
-    log('AllOpen', { at: now(), tiles: ALL.count });
+    log('AllOpen', { at: now(), tiles: ALL.count, groups: ALL.groups, admin: ALL.adm });
     return true;
   }
-  function closeAll(byBack) {
+  function closeAll(byBack) { 
     var el = id('rk823All'); if (!el || el.hidden) return false;
     el.hidden = true; ALL.open = false;
     try { document.documentElement.classList.remove('rk823-all-open'); } catch (e0) {}
@@ -743,15 +758,17 @@
       var hint = id('rk823HintDocset');
       return {
         view: view(), docsetOn: D.on, folds: folds, foldCount: els.length,
-        allOpen: !!(ALL.sheet && !ALL.sheet.hidden), allTiles: ALL.count,
+        allOpen: !!(ALL.sheet && !ALL.sheet.hidden), allTiles: ALL.count, allGroups: ALL.groups, allAdmin: ALL.adm,
         chip: !!id('rk823AllBtn'),
         hintDocset: hint ? { txt: hint.textContent, pe: getComputedStyle(hint).pointerEvents, vis: vis(hint) } : null,
         lastSwipe: window.__rk823LastSwipe || null
       };
     },
-    openAll: openAll, closeAll: closeAll,
+    openAll: openAll, closeAll: closeAll, rebuild: function () { ALL.built = false; return buildSheet(true); },
     collapseAll: function () { resetFoldTouched(); return collapseDocset(0); },
+    isAdmin: isAdmin,
     groups: function () { return GROUPS; },
-    allState: function () { return { open: !!(ALL.sheet && !ALL.sheet.hidden), tiles: ALL.count, groups: GROUPS.length }; }
+    visibleGroups: function () { return admGroups().map(function (x) { return x.grp.title; }); },
+    allState: function () { return { open: !!(ALL.sheet && !ALL.sheet.hidden), tiles: ALL.count, groups: ALL.groups, admin: ALL.adm, totalGroups: GROUPS.length }; }
   };
 })();

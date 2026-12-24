@@ -1119,17 +1119,28 @@
      v813b — 은성반주기(실폰에서 앱 안 재생 확인) 최우선 · 임베드 금지 채널은 제목까지 보고 맨 뒤로 */
   var KARA_BLOCK_CH = /(TJ\s*노래방|태진|금영|KY\s*노래방|KY\s*Karaoke|금영노래방|노래방\s*기계)/i;
   var KARA_GOOD_CH = /(은성\s*반주기|여기\s*MR|트로트\s*MR|MR\s*tv|Karaoke|노래방\s*MR|반주기)/i;
-  function karaokeRank(items) {
+  function karaokeRank(items, q) {
     if (!items || !items.length) return items;
+    /* v824 (#166071·#166080) — 사용자가 남자키/여자키를 명시하지 않으면 키 변형 MR(남자키G/-7·+3·반음 등)은 뒤로 미루고
+       원키·일반 반주(금영/TJ/노래방 MR)를 우선 정렬·선택한다 */
+    var wantKey = /(남자키|여자키|남키|여키|원키|반음|[+-]\s*\d+\s*(?:키|key)|\d+\s*키)/i.test(String(q || ''));
+    var KEYVAR = /(남자키|여자키|남키|여키|남자\s*키|여자\s*키|올림키|내림키|반음\s*(?:올|내|▲|▼)|[+-]\s*\d+\s*(?:키|key)?\b|[A-G]\s*[/\-]\s*[+-]?\d+\s*\))/i;
+    var NORMAL = /(원키|일반\s*(?:키|반주|MR)|금영|TJ|태진|노래방\s*MR)/i;
     var scored = items.map(function (it, i) {
       var ch = String((it && (it.ch || it.channel)) || '');
       var tt = String((it && it.title) || '');
       var s = 0;
-      if (KARA_BLOCK_CH.test(ch) || KARA_BLOCK_CH.test(tt)) s -= 200;   /* 임베드 금지로 알려진 채널 — 맨 뒤로 */
+      if (KARA_BLOCK_CH.test(ch) || (KARA_BLOCK_CH.test(tt) && !NORMAL.test(tt))) s -= 200;   /* 임베드 금지로 알려진 채널 — 맨 뒤로 (제목에 원키·일반·금영/TJ 표기된 일반 반주는 예외) */
       if (/은성\s*반주기/.test(ch)) s += 120;                          /* v813b — 앱 안 재생 가능 채널 최우선 */
       else if (KARA_GOOD_CH.test(ch)) s += 40;
       if (/(MR|반주|노래방|Karaoke|가사)/i.test(tt)) s += 20;
-      if (/(여자키|남자키|원키|악보)/i.test(tt)) s += 8;
+      if (!wantKey) {
+        if (KEYVAR.test(tt)) s -= 34;                                   /* 키 변형 MR — 명시 안 했으면 뒤로 */
+        if (NORMAL.test(tt)) s += 16;                                   /* 원키·일반·금영/TJ 우선 */
+        if (/(원키|일반)/.test(tt)) s += 8;
+      } else {
+        if (KEYVAR.test(tt)) s += 12;
+      }
       if (/(피아노|클래식|piano)/i.test(tt) && !/(MR|반주|노래방)/i.test(tt)) s -= 12;  /* 반주 아닌 연주곡 뒤로 */
       return { it: it, s: s, i: i };
     });
@@ -1173,7 +1184,7 @@
     search(q, function (items) {
       if (!S.open) return;                       /* 닫힌 화면에 늦게 온 응답은 버린다 */
       if (S.tab !== 'search' || S.q !== q) return;  /* 그새 다른 곡을 검색했으면 옛 결과로 덮지 않는다 */
-      if (S.karaoke) items = karaokeRank(items);   /* 노래방 — 막힌 채널 뒤로, 반주(MR) 앞으로 */
+      if (S.karaoke) items = karaokeRank(items, q);   /* 노래방 — 막힌 채널 뒤로, 반주(MR)·원키 앞으로, 키 변형 MR 뒤로 */
       S.items = items;
       paintGeneral(q);
       if (items.length) playAt(0);

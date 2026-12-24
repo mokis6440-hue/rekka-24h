@@ -696,8 +696,61 @@
     return { reply: head + '견적조회를 열었어요 — 카드를 누르면 계산서·동의서·그날 현장 사진이 한 묶음으로 열려요.' };
   }
 
+  /* ── 19-f. v824 (#165977·#165980) — «녹음시켜/녹음해/동의 녹음/현장 녹음» → 구난동의서 현장 동의 녹음 바로 연결 ── */
+  function matchConsentRecord(text) {
+    var s = stripWake(text); if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…]+$/g, '');
+    if (!/녹음|레코딩|record/i.test(s)) return null;
+    if (/(끈|꾼|중지|정지|멈쳐|그만|마무리|종료|끝)/.test(t) && !/(시작|켜줘|틀어)/.test(t)) return null;
+    if (/(유튜브|유훀브|노래|음악|노래방|영상\s*녹화|비디오)/i.test(s) && !/(동의|현장|구난)/.test(s)) return null;
+    var consent = /(동의|현장|구난|차주|고지)/.test(s);
+    var wants = /녹음\s*(?:시켜|시작|해|켜|틀어|해줘|켜줘|시켜봐)/.test(s) || /^(?:레키야?\s*)?(?:사란이?\s*)?녹음(?:을|\s*좍)?(?:\s*(?:시작해|시켜|시켜줘|시켜봐|해|해줘|켜|켜줘|틀어|틀어줘))?$/.test(t);
+    if (!consent && !wants) return null;
+    return { open: true, start: true, raw: s };
+  }
+  function runConsentRecord(args, text) {
+    var t = T(); if (!t) return null;
+    function clickRec() {
+      var btn = document.getElementById('rk819RecBtn') || document.getElementById('cs-rec-btn');
+      if (!btn) return false;
+      if (btn.id === 'rk819RecBtn') {
+        if (btn.classList.contains('stop')) { log('consent_record', { started: 'already' }); return true; }
+        try { btn.click(); } catch (e0) {}
+        try { if (btn.scrollIntoView) btn.scrollIntoView({ block: 'center' }); } catch (e1) {}
+        return true;
+      }
+      if (!btn || !btn.offsetParent) return false;
+      if (btn.classList.contains('on')) { log('consent_record', { started: 'already' }); return true; }
+      try { btn.click(); } catch (e0) {}
+      try { if (btn.scrollIntoView) btn.scrollIntoView({ block: 'center' }); } catch (e1) {}
+      setTimeout(function () { try { if (btn.scrollIntoView) btn.scrollIntoView({ block: 'center' }); } catch (e2) {} }, 500);
+      return true;
+    }
+    function go() {
+      var cur = ''; try { cur = t.state.view; } catch (e3) {}
+      var pg = null; try { pg = t.dsState ? t.dsState.page : null; } catch (e4) {}
+      if (cur !== 'docset' || pg !== 0) {
+        try { t.openDocSet('consent'); } catch (e5) {}
+      }
+      return waitFor(function () { return !!(document.getElementById('rk819RecBtn') || (document.getElementById('cs-rec-btn') && document.getElementById('cs-rec-btn').offsetParent)); }, 6000, 80).then(function () {
+        return new Promise(function (res) {
+          setTimeout(function () {
+            var ok = clickRec();
+            log('consent_record', { opened: true, clicked: ok });
+            res({ reply: ok
+              ? '네! 구난동의서 현장 동의 녹음을 바로 시작해 드릴게요 — 아래 고지 문구를 차주에게 읽어 주세요. (녹음 중에는 빨간 ● LIVE 표시)'
+              : '구난동의서를 열었어요 — [현장 동의 녹음 시작] 버튼을 누르면 녹음이 시작되어요.' });
+          }, 220);
+        });
+      });
+    }
+    var r = go();
+    return r;
+  }
+
   /* ══ ② 도구 표 — 한 곳에서 관리 ══════════════════════════════════════════ */
   var TOOLS = [
+    { id: 'consent_record', label: '구난동의서 현장 동의 녹음 시작', say: '녹음시켜 · 녹음 시작 · 녹음해 · 동의 녹음 · 현장 녹음', match: matchConsentRecord, run: runConsentRecord },
     { id: 'hand_pad', label: '손글씨 필기판(화면에 직접 쓰기)', say: '손글씨 · 화면에 쓸게 · 필기판', match: matchHandPad, run: runHandPad },
     { id: 'doc_size', label: '구난동의서 작게(비율)/크게', say: '구난동의서 작게띄어줘 · 구난동의서 2분의1 비율로 · 크게 · 원래대로', match: matchDocSize, run: runDocSize },
     { id: 'view_nav', label: '처음화면(홈)/이전 화면 복귀', say: '처음화면 · 홈으로 · 이전 화면 · 화면 이전으로해줘 · 뒤로', match: matchViewNav, run: runViewNav },

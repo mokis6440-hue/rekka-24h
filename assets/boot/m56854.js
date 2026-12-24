@@ -609,6 +609,8 @@ function consentRecToggle() {
 }
 function consentRecStart() {
   var btn = cnEl('cs-rec-btn');
+  /* v824 (#165918) — 녹음 시작 알림음(Web Audio 합성 · 사용자 클릭 안에서 재생 · 막히면 조용히 스킵) */
+  try { if (typeof window.rk824Beep === 'function') window.rk824Beep('start'); } catch (eBp0) {}
   cnRec.hadRec = !!cnRec.blob;          /* v55(#26216) — 이미 받은 녹음이 있으면 덮어쓰기 안내 */
   if (!cnRecSupported()) {
     consentState('이 브라우저에서는 녹음이 안 돼요. 핸드폰 기본 녹음 앱으로 녹음하시고, 특이사항 칸에 적어 주세요.', true);
@@ -645,8 +647,10 @@ function consentRecStart() {
     try { mr.start(1000); } catch (e4) { try { mr.start(); } catch (e5) {} }
     /* v815k ⑥ — 녹음 중 «녹음 중… (누르면 멈춤)» 화면이 핀치 줌 때문에 좌우로 잘려 보이지 않게 100% 로 되돌린다 */
     try { if (window.__talk && typeof window.__talk.dsZoomResetAll === 'function') { window.__talk.dsZoomResetAll(); window.__talkDSRecZoomReset = (window.__talkDSRecZoomReset || 0) + 1; } } catch (eZr815k) {}
-    if (btn) { btn.classList.add('on'); btn.textContent = ' 녹음 중… (누르면 멈춤)'; }
-    cnRecLive('<span class="dot"></span>녹음 중 · <span class="cs-elapsed">0:00</span> · 아래 고지 문구를 읽어 주세요');
+    /* v824 (#165902·#165907) — 녹음 중 눈에 확 띄게: 선명한 빨강 ● LIVE 녹음 중 + 경과 시간 */
+    if (btn) { btn.classList.add('on'); btn.textContent = '● LIVE 녹음 중 · 누르면 멈춤'; }
+    try { document.documentElement.classList.add('rk824-rec-live'); } catch (eRl0) {}
+    cnRecLive('<span class="dot"></span><b class="cs-live-tag">● LIVE 녹음 중</b> · <span class="cs-elapsed">0:00</span> · 아래 고지 문구를 읽어 주세요');
     cnRecTick();
     consentState('현장 동의를 녹음하고 있어요. 아래 고지 문구를 차주에게 읽어 주세요.');
     consentRecSpeechStart();
@@ -662,11 +666,14 @@ function cnRecTick() {
     var el = cnEl('cs-rec-live');
     var t = cnDur(Date.now() - cnRec.startedAt);
     if (el && el.innerHTML.indexOf('cs-elapsed') < 0) return;
-    cnRecLive('<span class="dot"></span>녹음 중 · <span class="cs-elapsed">' + t + '</span> · 아래 고지 문구를 읽어 주세요');
+    cnRecLive('<span class="dot"></span><b class="cs-live-tag">● LIVE 녹음 중</b> · <span class="cs-elapsed">' + t + '</span> · 아래 고지 문구를 읽어 주세요');
   }, 1000);
 }
 function consentRecStop() {
   var btn = cnEl('cs-rec-btn');
+  /* v824 (#165918) — 녹음 정지 알림음(짧은 하강 톤) */
+  try { if (typeof window.rk824Beep === 'function') window.rk824Beep('stop'); } catch (eBp1) {}
+  try { document.documentElement.classList.remove('rk824-rec-live'); } catch (eRl1) {}
   /* v55(#26216) — 앞서 받은 녹음이 있으면 '다시 녹음하기'로 돌아간다 */
   if (btn) {
     btn.classList.remove('on');

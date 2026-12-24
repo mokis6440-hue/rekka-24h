@@ -792,6 +792,7 @@
     if (!list.length) return false;
     var now = Date.now();
     var shots = list.slice(0, 10).map(function (u, i) { return { dataUrl: u, at: now + i }; });
+    S.galleryLast = { dataUrl: list[list.length - 1], at: now + list.length };   /* v824 — 갤러리 사진 우선순위 */
     try { window.__talkGalleryPickStart = { n: shots.length, at: now }; } catch (eG0) {}
     if (shots.length === 1) {
       S.shotData = shots[0].dataUrl; S.shotAt = shots[0].at;
@@ -1700,16 +1701,52 @@
     } catch (e) { try { t && t.finishTurn && t.finishTurn(); } catch (e2) {} }
   }
   var REPLY_FAIL = '사진 판독 응답이 잠시 지연됐어요. 다시 한 번 [사진 찍기]를 눌러 주세요.';
+  /* v824 (#165550·#165559) — 자동 원근 보정은 «문서/명함 신호»가 있을 때만.
+     차량·번호판·부품 사진을 문서로 잘못 펴는 오변형을 막는다. */
+  var CAM_DOC_DEFAULT_MAIN = '렉카연대 24시 · 사진판독 카메라';
+  var CAM_DOC_DEFAULT_SUB = '무엇이든 자동 분류 · 일상·사물 · 서류 · 차량·부품';
+  var CAM_DOC_RE = /(문서|명함|서류|영수증|계약서|동의서|등록증|사업자|종이|고지서|청구서|견적서|세금계산서|신분증|카드)/;
+  function camDocSignalNow() {
+    try {
+      var pm = (purposeMain && purposeMain.textContent) || '';
+      var ps = (purposeSub && purposeSub.textContent) || '';
+      if ((pm && pm !== CAM_DOC_DEFAULT_MAIN) || (ps && ps !== CAM_DOC_DEFAULT_SUB)) {
+        if (CAM_DOC_RE.test(pm + ' ' + ps)) return 'purpose';
+      }
+      var gd = (guideEl && (guideEl.textContent || '')) || '';
+      if (gd && CAM_DOC_RE.test(gd)) return 'guide';
+      if (S && S.docSignal) return 'hint';
+      var lr = null; try { lr = window.__talkCamLastRes || null; } catch (e0) {}
+      if (lr && (/document|card/i.test(String(lr.category || '')) || lr.docTitle || lr.docAmount || lr.cardName || lr.cardCompany)) return 'lastres';
+    } catch (e1) {}
+    return '';
+  }
+  function camDocShapeOk(fr) {
+    try {
+      if (!fr || !fr.ok || !fr.det) return false;
+      var a = Number(fr.det.aspect) || 0, f = Number(fr.det.areaFrac) || 0, sk = Number(fr.det.skew) || 0;
+      if (!(a >= 0.5 && a <= 2.05)) return false;      /* 번호판 같은 긴 띠(>2.05) 제외 */
+      if (!(f >= 0.045 && f <= 0.86)) return false;
+      if (!(sk <= 1.35)) return false;
+      return true;
+    } catch (e0) { return false; }
+  }
   function analyzeShot(dataURL, keepCam) {
-    /* v820 — 명함·문서 사진은 분석 전에 4모서리를 자동으로 펴서(원근 보정) 인식률을 높인다 */
+    /* v820 — 명함·문서 사진은 분석 전에 4모서리를 자동으로 펴서(원근 보정) 인식률을 높인다
+       v824 — 단, 문서/명함 신호(document/card)일 때만 적용(차량·번호판 오변형 방지) */
     try {
       var zf = window.__rk816z;
       if (!analyzeShot._flat && zf && typeof zf.autoFlatten === 'function') {
         analyzeShot._flat = 1;
+        var sig0 = camDocSignalNow();
         var flatDone = function (fr) {
           var useUrl = dataURL;
           try {
-            if (fr && fr.ok && fr.url) {
+            var allow = !!(fr && fr.ok && fr.url && (sig0 || camDocShapeOk(fr)));
+            if (fr && fr.ok && fr.url && !allow) {
+              try { window.__talkCamAutoFlat = { ok: false, why: 'nodoc', sig: sig0, det: fr.det || null, at: Date.now() }; } catch (eN0) {}
+            }
+            if (allow) {
               useUrl = fr.url;
               var list = (S && S.shots) || [];
               for (var fi = 0; fi < list.length; fi++) {
@@ -1721,10 +1758,11 @@
               if (S && S.shotData === dataURL) S.shotData = fr.url;
               try { var shImg = document.getElementById('ctCamShot'); if (shImg && !shImg.hidden && shImg.getAttribute('src') === dataURL) shImg.src = fr.url; } catch (eT0) {}
               try { showToast('문서 4모서리를 자동으로 펴서 분석했어요 · [원본] 되돌리기'); } catch (eS0) {}
-              try { window.__talkCamAutoFlat = { ok: true, w: fr.w, h: fr.h, det: fr.det, at: Date.now() }; } catch (eA0) {}
+              try { window.__talkCamAutoFlat = { ok: true, sig: sig0 || 'shape', w: fr.w, h: fr.h, det: fr.det, at: Date.now() }; } catch (eA0) {}
+              try { S.docSignal = ''; } catch (eSg) {}
               try { if (typeof zf.showDocUndo === 'function') zf.showDocUndo(true); } catch (eU0) {}
-            } else {
-              try { window.__talkCamAutoFlat = { ok: false, why: (fr && fr.why) || 'skip', at: Date.now() }; } catch (eA1) {}
+            } else if (!(fr && fr.ok && fr.url)) {
+              try { window.__talkCamAutoFlat = { ok: false, why: (fr && fr.why) || 'skip', sig: sig0, at: Date.now() }; } catch (eA1) {}
               if (fr && fr.why === 'weak') { try { showToast('문서가 기울어 보여요 · [문서 펴기]로 직접 맞춰 보세요'); } catch (eS1) {} }
             }
           } catch (e1) {}
@@ -2036,6 +2074,7 @@
       try { fileInput.value = ''; } catch (e) {}
       if (!u || !S.open) return;
       S.shotData = u; S.shotAt = Date.now();
+      S.galleryLast = { dataUrl: u, at: Date.now() };   /* v824 — 문서 펴기(docScanStart)가 갤러리 사진을 우선 선택 */
       if (shotImg) { shotImg.src = u; shotImg.hidden = false; }
       ctCam.setAttribute('data-shot', '1');
       setMode('pip');

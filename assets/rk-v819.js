@@ -1052,8 +1052,9 @@
       if (recTxt) recTxt.textContent = '● 녹음 완료 · 00:' + pad2(Math.round(d.rec.dur || 0)) + (d.rec.at ? ' · ' + d.rec.at : '');
       if (recBtn) { recBtn.textContent = d.rec.data ? '▶ 재생' : '다시 녹음'; recBtn.className = d.rec.data ? '' : ''; }
     } else if (R.recording) {
-      if (recTxt) recTxt.textContent = '● 녹음 중… (탭하면 멈춤)';
-      if (recBtn) { recBtn.textContent = '녹음 중지'; recBtn.className = 'stop'; }
+      if (recTxt) recTxt.textContent = '● LIVE 녹음 중 · ' + recFmt(nowMs() - (REC.t0 || nowMs())) + ' · 탭하면 멈춤';
+      if (recBtn) { recBtn.textContent = '● LIVE · 녹음 멈춤'; recBtn.className = 'stop'; }
+      var rrow = document.getElementById('r819RecRow'); if (rrow) rrow.classList.add('is-live');
     } else {
       if (recTxt) recTxt.textContent = '차주 목소리로 차량번호·금액·목적지';
       if (recBtn) { recBtn.textContent = '녹음 시작'; recBtn.className = 'go'; }
@@ -1403,9 +1404,24 @@
 
   /* ── 현장 동의 녹음 (MediaRecorder) ── */
   var REC = { mr: null, stream: null, chunks: [], t0: 0, timer: null };
+  /* v824 (#165902·#165907·#165918) — 녹음 시작/정지 알림음(Web Audio 합성) · ● LIVE 녹음 중 + 경과 시간 · 펄스 */
+  function recBeep(kind) { try { if (typeof window.rk824Beep === 'function') window.rk824Beep(kind); } catch (e0) {} }
+  function recFmt(ms) { var t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60); }
+  function recLive() {
+    var row = document.getElementById('r819RecRow'), txt = document.getElementById('r819RecTxt');
+    if (row) row.classList.add('is-live');
+    if (txt) txt.textContent = '● LIVE 녹음 중 · ' + recFmt(nowMs() - (REC.t0 || nowMs())) + ' · 탭하면 멈춤';
+  }
+  function recSetLive(on) {
+    var row = document.getElementById('r819RecRow');
+    if (REC.timer) { clearInterval(REC.timer); REC.timer = null; }
+    if (on) { recLive(); REC.timer = setInterval(function () { if (R.recording) recLive(); else { clearInterval(REC.timer); REC.timer = null; } }, 500); }
+    else if (row) row.classList.remove('is-live');
+    try { document.documentElement.classList.toggle('rk824-rec-live', !!on); } catch (e1) {}
+  }
   function recToggle() {
     var d = S(); if (!d) return;
-    if (R.recording) { try { REC.mr && REC.mr.stop(); } catch (e0) {} return; }
+    if (R.recording) { recBeep('stop'); recSetLive(false); try { REC.mr && REC.mr.stop(); } catch (e0) {} return; }
     if (d.rec && d.rec.data) { playRec(d.rec.data); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { toast('이 기기에서는 녹음을 지원하지 않아요'); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
@@ -1415,11 +1431,11 @@
       REC.mr.onstop = function () {
         var sec = Math.max(1, Math.round((nowMs() - REC.t0) / 1000));
         var blob = new Blob(REC.chunks, { type: (REC.mr && REC.mr.mimeType) || 'audio/webm' });
-        var fr = new FileReader(); fr.onload = function () { d.rec = { dur: sec, at: stamp(), data: String(fr.result || '') }; R.recording = false; sync(); toast('현장 동의 녹음 완료 · 00:' + pad2(sec)); };
+        var fr = new FileReader(); fr.onload = function () { d.rec = { dur: sec, at: stamp(), data: String(fr.result || '') }; R.recording = false; recSetLive(false); sync(); toast('현장 동의 녹음 완료 · 00:' + pad2(sec)); };
         fr.readAsDataURL(blob);
         try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) {}
       };
-      REC.mr.start(); R.recording = true; paint(); toast('현장 동의 녹음을 시작했어요 — 차주 목소리로 차량번호·금액·목적지를 말씀해 주세요');
+      recBeep('start'); REC.mr.start(); R.recording = true; recSetLive(true); paint(); toast('현장 동의 녹음을 시작했어요 — 차주 목소리로 차량번호·금액·목적지를 말씀해 주세요');
     })['catch'](function () { toast('마이크 권한이 필요해요 — 허용 후 다시 눌러 주세요'); });
   }
   function playRec(data) {

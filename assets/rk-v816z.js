@@ -983,11 +983,35 @@
       return { img: cv, w: w, h: h };
     } catch (e0) { return null; }
   }
+  /* v824 (#165550·#165559) — autoFlatten 과 docScanStart 가 같은 임계값을 쓰도록 한 곳에 둔다 */
+  var DOC_DET_OPTS = { minComp: 0.012, minFrac: 0.012, minRatio: 0.84 };
+  /* 직접 감지 → 안 되면 테두리(배경) 차이 캔버스로 한 번 더. 둘 중 pass 인 것을 고른다(없으면 가장 나은 후보) */
+  function docDetectBest(im, optsD) {
+    var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    var res = { d0: null, d1: null, pick: null, weak: false, best: null };
+    try { res.d0 = detectQuadPixels(im, optsD); } catch (e0) {}
+    try {
+      var bd = borderDiffCanvas(im);
+      if (bd) {
+        var dc = detectQuadPixels(bd.img, optsD);
+        if (dc && dc.corners) {
+          var sx = W / bd.w, sy = H / bd.h;
+          dc.corners = dc.corners.map(function (p) { return { x: Math.round(p.x * sx), y: Math.round(p.y * sy) }; });
+          res.d1 = dc;
+        }
+      }
+    } catch (e1) {}
+    var d0 = res.d0, d1 = res.d1;
+    res.pick = (d1 && d1.ok) ? d1 : ((d0 && d0.ok) ? d0 : null);
+    res.best = res.pick || ((d1 && d1.corners) ? d1 : ((d0 && d0.corners) ? d0 : null));
+    res.weak = !!((d0 && !d0.ok) || (d1 && !d1.ok));
+    return res;
+  }
   function autoFlatten(dataUrl) {
     return loadImg(dataUrl).then(function (im) {
       if (!im) return { ok: false, why: 'img' };
       var W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
-      var optsD = { minComp: 0.012, minFrac: 0.012, minRatio: 0.84 };
+      var optsD = DOC_DET_OPTS;
       function judge(det) {
         if (!det || !det.corners) return null;
         if (!det.ok) return { det: det, pass: false, why: 'weak' };
@@ -1004,18 +1028,9 @@
         return { det: det, corners: c, w: wAvg, h: hAvg, aspect: aspect, skew: skew, frac: frac, pass: !why, why: why };
       }
       var d0 = null, d1 = null;
-      try { d0 = judge(detectQuadPixels(im, optsD)); } catch (e0) {}
-      try {
-        var bd = borderDiffCanvas(im);
-        if (bd) {
-          var dc = detectQuadPixels(bd.img, optsD);
-          if (dc && dc.corners) {
-            var sx = W / bd.w, sy = H / bd.h;
-            dc.corners = dc.corners.map(function (p) { return { x: Math.round(p.x * sx), y: Math.round(p.y * sy) }; });
-            d1 = judge(dc);
-          }
-        }
-      } catch (e1) {}
+      var dbest = docDetectBest(im, optsD);
+      try { d0 = judge(dbest.d0); } catch (e0) {}
+      try { d1 = judge(dbest.d1); } catch (e1) {}
       var pick = (d1 && d1.pass) ? d1 : ((d0 && d0.pass) ? d0 : null);
       if (!pick) {
         var weak = (d0 && d0.why === 'weak') || (d1 && d1.why === 'weak');
@@ -1033,7 +1048,12 @@
     if (!dataUrl) {
       if (!cam || !cam.state) { camToast('만능 카메라를 먼저 열어 주세요'); return false; }
       var shots = cam.state.shots || [];
-      if (shots.length) {
+      /* v824 (#165550) — 갤러리 사진(S.galleryLast) 우선순위 보정: 갤러리 사진이 없거나 촬영 대기열보다 최신이면 갤러리 사진으로 */
+      var gl = cam.state.galleryLast;
+      var lastShotAt = shots.length ? (Number(shots[shots.length - 1].at) || 0) : 0;
+      if (gl && gl.dataUrl && (!shots.length || (Number(gl.at) || 0) >= lastShotAt)) {
+        dataUrl = gl.dataUrl; target = 'album'; D.fromCam = true;
+      } else if (shots.length) {
         shotIndex = shots.length - 1; shotId = shots[shotIndex].id || ''; dataUrl = shots[shotIndex].dataUrl; target = 'shot'; D.fromCam = true;
       } else if (cam.state.shotData) {
         dataUrl = cam.state.shotData; target = 'album'; D.fromCam = true;
@@ -1051,8 +1071,10 @@
     return loadImg(dataUrl).then(function (im) {
       if (!im) { setDocBadge('이미지를 열지 못했어요', true); return false; }
       D.img = im; D.natW = im.naturalWidth || im.width; D.natH = im.naturalHeight || im.height;
-      var det = detectQuadPixels(im);
+      /* v824 (#165550·#165559) — autoFlatten 과 동일한 임계값(DOC_DET_OPTS) + borderDiffCanvas 로 4모서리 감지 */
+      var det = docDetectBest(im, DOC_DET_OPTS).best;
       D.auto = det || { ok: false };
+      D.detOpts = { minComp: DOC_DET_OPTS.minComp, minFrac: DOC_DET_OPTS.minFrac, minRatio: DOC_DET_OPTS.minRatio, borderDiff: true };
       if (det && det.corners) {
         D.corners = det.corners.map(function (c) { return { x: c.x, y: c.y }; });
       } else {
@@ -1070,6 +1092,7 @@
       try {
         window.__rk816zDoc = {
           state: 'preview', target: D.target, shotIndex: D.shotIndex, natW: D.natW, natH: D.natH, autoOk: ok,
+          thr: D.detOpts, borderDiff: true,
           corners: D.corners.map(function (c) { return { x: c.x, y: c.y }; }), auto: det ? { ratio: det.ratio, areaFrac: det.areaFrac, thr: det.thr, borderMean: det.borderMean, inv: det.inv } : null, at: now()
         };
       } catch (e1) {}
@@ -1078,7 +1101,7 @@
   }
   function redoAuto() {
     if (!D.img) return false;
-    var det = detectQuadPixels(D.img);
+    var det = docDetectBest(D.img, DOC_DET_OPTS).best;
     D.auto = det || { ok: false };
     if (det && det.corners) { D.corners = det.corners.map(function (c) { return { x: c.x, y: c.y }; }); }
     else { D.corners = D.initial.map(function (c) { return { x: c.x, y: c.y }; }); }
@@ -1113,6 +1136,8 @@
       var cs2 = id('ctCamShot'); if (cs2) { cs2.src = out.dataUrl; cs2.hidden = false; }
       replaced = 'album';
     }
+    /* v824 — 문서스캔 사진에서 올라온 오버레이면 문서스캔 쪽에도 보정본을 반영 */
+    try { if (typeof window.__rkDocScanFlatApplied === 'function') window.__rkDocScanFlatApplied(out.dataUrl); } catch (eDSf) {}
     D.applied++;
     showDocUndo(true);
     closeDocOverlay();
@@ -1174,8 +1199,20 @@
       tools.appendChild(u);
     }
     var cam = null; try { cam = window.__talkCam || null; } catch (e0) {}
-    var has = !!(cam && cam.state && ((cam.state.shots && cam.state.shots.length) || cam.state.shotData));
-    var docb = id('ctDocScan'); if (docb) docb.classList.toggle('is-ready', has);
+    var has = !!(cam && cam.state && ((cam.state.shots && cam.state.shots.length) || cam.state.shotData || (cam.state.galleryLast && cam.state.galleryLast.dataUrl)));
+    var docb = id('ctDocScan');
+    if (docb) {
+      docb.classList.toggle('is-ready', has);
+      docb.classList.toggle('is-dim', !has);
+      /* v824 (#165550) — 0/30 촬영 전에는 흐리게 + «먼저 촬영» 안내 */
+      var wantHtml = has ? '<span aria-hidden="true">📄</span> 문서 펴기' : '<span aria-hidden="true">📄</span> 먼저 촬영';
+      if (docb.getAttribute('data-has') !== (has ? '1' : '0') || docb.innerHTML !== wantHtml) {
+        docb.setAttribute('data-has', has ? '1' : '0');
+        docb.innerHTML = wantHtml;
+      }
+      var wantAria = has ? '문서 펴기(자동) — 기울어져 찍힌 문서 4모서리를 자동으로 반듯하게 펴서 저장' : '먼저 촬영 — 촬영한 사진이 있어야 문서 펴기(자동)를 할 수 있어요';
+      if (docb.getAttribute('aria-label') !== wantAria) { docb.setAttribute('aria-label', wantAria); docb.title = has ? '문서 펴기(자동)' : '먼저 촬영'; }
+    }
     return true;
   }
 

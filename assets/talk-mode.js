@@ -3298,6 +3298,13 @@
       if (q === b) break;
     }
     q = q.replace(/\s+/g, ' ').replace(/^[,，·.\-~\s]+|[,，·.\-~\s]+$/g, '').trim();
+    /* v824 — «그리고 …» 뒤 절 분리: “유튜브에서 이선희 틀어줘 그리고 소리 좀 줄여줘” 처럼 이어 말한 다른 명령이
+       검색어에 붙어 오염되지 않게 첫 «그리고» 절부터 잘라낸다(앞 절이 비면 뒤 절을 쓴다). */
+    if (/\s+그리고\s+/.test(q)) {
+      var gparts = q.split(/\s+그리고\s+/);
+      var ghead = gparts[0].replace(/\s+/g, ' ').trim();
+      if (ghead) q = ghead;
+    }
     /* v816t (#732) — «이선희 소녀의 기도 노래 틀어줘» 끝말 '노래/음악/곡/영상' 제거 → 순수 곡명·가수명으로 검색 */
     for (var qn = 0; qn < 3; qn++) {
       var qb = q;
@@ -3429,8 +3436,11 @@
     if (!ytList) return;
     ytList.hidden = !!ytState.listHidden;
     ytList.innerHTML = ytState.items.map(function (it, i) {
+      var isLiveItem = String(it.id || '').indexOf('live:') === 0;
+      var th0 = it.thumb || (isLiveItem ? '' : ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg'));
+      if (!th0) th0 = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#0b2540"/><circle cx="32" cy="45" r="12" fill="#ef4444"/><text x="52" y="51" font-family="sans-serif" font-size="20" font-weight="700" fill="#fff">LIVE</text></svg>');
       return '<button type="button" class="tr-yt-item' + (i === ytState.idx ? ' on' : '') + '" data-i="' + i + '">'
-        + '<span class="tr-yt-thumb"><img src="' + esc(it.thumb || ('https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg')) + '" alt="" loading="lazy">'
+        + '<span class="tr-yt-thumb"><img src="' + esc(th0) + '" alt="" loading="lazy">'
         + (it.dur ? '<em>' + esc(it.dur) + '</em>' : '') + '</span>'
         + '<span class="tr-yt-tx"><b>' + esc(it.title || '') + '</b><i>' + esc(it.ch || '') + '</i></span>'
         + '</button>';
@@ -3441,6 +3451,7 @@
     var it = ytState.items[i];
     if (!it || !ytFrame) return;
     if (ytPlayerWrap) { var ob = ytPlayerWrap.querySelector('.tr-yt-blocked'); if (ob) ob.parentNode.removeChild(ob); }
+    if (String(it.id || '').indexOf('live:') === 0) { ytState.idx = i; ytFrame.hidden = true; ytFrame.removeAttribute('data-vid'); ytBlockedPanel(it); renderYoutubeList(); return; }   /* v824 — 채널 라이브 직접 임베드는 «볼 수 없습니다»가 되므로 앱 열기 폴백 */
     if (ytBlocked[it.id]) { ytState.idx = i; ytFrame.hidden = true; ytFrame.removeAttribute('data-vid'); ytBlockedPanel(it); renderYoutubeList(); return; }
     ensureViewExpanded('play:' + it.id);   /* v801y — 새 영상을 틀면 위 화면을 펼쳐서 */
     ytState.idx = i;
@@ -3576,8 +3587,8 @@
     var nextIdx = -1;
     for (var k = 0; k < ytState.items.length; k++) { var ii = (ytState.idx + 1 + k) % ytState.items.length; if (ii !== ytState.idx && !ytBlocked[ytState.items[ii].id]) { nextIdx = ii; break; } }
     var box = document.createElement('div'); box.className = 'tr-yt-blocked';
-    box.innerHTML = '<b>이 영상은 유튜브 앱에서만 볼 수 있어요</b><span>외부 재생(임베드)이 막힌 영상이에요</span>'
-      + '<a class="tr-yt-openapp" href="' + watch + '" target="_blank" rel="noopener">유튜브 앱에서 바로 열기</a>'
+    box.innerHTML = '<b>이 영상은 유튜브 앱에서만 볼 수 있어요</b><span>외부 재생(임베드)이 막힌 영상이에요 · 아래 버튼으로 유튜브 앱에서 바로 볼 수 있어요</span>'
+      + '<a class="tr-yt-openapp" href="' + watch + '" target="_blank" rel="noopener">▶ YouTube 앱에서 보기</a>'
       + (nextIdx >= 0 ? '<button type="button" class="tr-yt-next" data-ytnext="' + nextIdx + '">다음 영상 재생 ▶</button>' : '');
     ytPlayerWrap.appendChild(box);
     if (ytFrame) ytFrame.hidden = true;
@@ -3661,7 +3672,8 @@
     if (ytFallback) ytFallback.hidden = true;
     if (ytSub) ytSub.textContent = '‘' + q + '’ 영상 찾는 중…';
     var tk = showLoading(loadingLabel('youtube', kw ? q : ''), 280);
-    var j = await fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=12', { method: 'GET', cache: 'no-store' }, 9000);
+    /* v824 — 유튜브 검색 간헐 실패(타임아웃) 수정: 클라이언트 타임아웃 9초→18초 · 실패 시 1회 자동 재시도 */
+    var j = await ytSearchFetch(q, 12, seq);
     if (seq !== ytState.seq) return { ok: false, stale: true, q: q, kw: kw, empty: !kw };
     var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 12) : [];
     if (items.length) {
@@ -3676,11 +3688,27 @@
     /* v816t #733 — 직전 실패 곡 기억(다음 «노래가 안 나온다고» 재발화에 사용) */
     try {
       var _rt816t = ytState._retryNext ? 2 : 0; ytState._retryNext = false;
-      ytState.lastFail = { kw: kw || q, q: q, at: Date.now(), retried: _rt816t };
+      ytState.lastFail = { kw: kw || q, q: q, at: Date.now(), retried: _rt816t, net: !j };
       window.__talkYtFail = ytState.lastFail;
     } catch (eYtF2) {}
     hideLoading(tk);
-    return { ok: false, q: q, kw: kw, n: 0, empty: !kw, failed: true };
+    /* v824 — 통신 실패/타임아웃(j=null)과 검색 0건(ok:false 또는 빈 목록)을 구분해 답변 문구를 나눈다 */
+    if (!j) return { ok: false, q: q, kw: kw, n: 0, empty: !kw, failed: true, netFail: true };
+    return { ok: false, q: q, kw: kw, n: 0, empty: !kw, failed: true, zero: true };
+  }
+  /* v824 — /api/yt-search 클라이언트 조회: 18초 타임아웃 · 통신실패/오류면 0.35초 뒤 1회 자동 재시도 */
+  async function ytSearchFetch(q, n, seq) {
+    var url = W + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=' + (n || 12);
+    var j = await fetchJSON(url, { method: 'GET', cache: 'no-store' }, 18000);
+    if (seq != null && seq !== ytState.seq) return j;
+    if (j && j.ok && Array.isArray(j.items) && j.items.length) return j;
+    if (j && j.ok) return j;                 /* ok:true · 0건 = 진짜 검색 결과 없음(재시도 안 함) */
+    try { window.__talkYtSearchRetry = (window.__talkYtSearchRetry || 0) + 1; } catch (eR0) {}
+    await new Promise(function (res) { setTimeout(res, 350); });
+    if (seq != null && seq !== ytState.seq) return j;
+    var j2 = await fetchJSON(url, { method: 'GET', cache: 'no-store' }, 18000);
+    try { window.__talkYtSearchRetryLast = { first: j ? 'err' : 'null', second: j2 ? (j2.ok ? 'ok' : 'err') : 'null', q: q, at: Date.now() }; } catch (eR1) {}
+    return j2 || j;
   }
   if (ytForm) ytForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -4757,6 +4785,9 @@
         return '네! ‘' + yres.q + '’ 영상을 위 화면에 틀었어요!';
       }
       if (yres && yres.stale) return '네! 위 화면에 유튜브를 열었어요.';
+      /* v824 — 통신 실패/타임아웃과 검색 0건 문구 분리 */
+      if (yres && yres.netFail) return '유튜브 검색 연결이 잠시 느려서 답을 못 받았어요 — 한 번 더 말씀해 주시면 다시 찾아볼게요. 위 화면의 버튼으로 유튜브를 바로 열 수도 있어요.';
+      if (yres && yres.zero) return (yres.q ? ('‘' + yres.q + '’에 맞는') : '') + ' 유튜브 영상을 찾지 못했어요. 다른 곡명·가수명으로 말씀해 주시거나 위 화면의 버튼으로 유튜브를 열어 주세요.';
       return '유튜브 영상을 찾지 못했어요. 위 화면의 버튼으로 유튜브를 열어 드릴게요.';
     }
     if (act.kind === 'naver') {
@@ -5655,9 +5686,11 @@
         setStatus('관리자 열림');
         admReply = '네! 관리자 세트 — 출동 관제·청구·견적·정산·서류함·광고현황이에요.';
       } else {
+        /* v824 (#165849) — 비관리자가 말로 관리자 영역에 접근하면 «레키 접근 경고» 문구 + 잠금 비번코드 화면(번호 힌트 없음) */
+        adminAccessWarn('voice-admin', true);
         openAllMenu('admin');
-        setStatus('비밀번호 기다리는 중');
-        admReply = '네! 관리자 메뉴는 비밀번호 4자리가 필요해요. 화면에 넣어 주세요.';
+        setStatus('관리자 전용 · 비밀번호가 필요해요');
+        admReply = '잠깐! 여기는 관리자 전용 구역이에요! 비밀번호가 없으면 못 들어가요. 화면에 관리자 비밀번호 4자리를 넣어 주세요.';
       }
       finishWithReply(admReply, { intent: 'admin', command: admCmd }, null);
       return;
@@ -8204,7 +8237,8 @@
   function swipeBlocked(t) {
     if (!t || !t.closest) return false;
     /* v804 — 아래 빨간 띠(유리 폴더 마퀴) 가로 드래그·팝오버는 화면 넘김 몫이 아니다 */
-    if (t.closest('iframe, .tr-route-map, .tr-yt-player-wrap, .tr-yt-list, .tr-cctv-grid, input, textarea, select, .tr-app-loading, .tr-marquee, .tr-fpop, .tr-mm-grid')) return true;   /* v801s — 가로 스크롤 목록 안 드래그는 목록 몫 */
+    if (t.closest('iframe, .tr-yt-player-wrap, .tr-yt-list, input, textarea, select, .tr-app-loading, .tr-marquee, .tr-fpop, .tr-mm-grid')) return true;   /* v824 (#166130) — 도로 CCTV 6장 그리드(.tr-cctv-grid)에서도 좌우 스와이프로 인접 화면(경로 지도·멀티 등) 전환 */
+    if (state.view === 'route' && t.closest('.tr-route-map, .leaflet-container')) return true;   /* 지도 위 드래그는 지도 몫(경로 지도 화면에서만) */   /* v801s — 가로 스크롤 목록 안 드래그는 목록 몫 */
     return false;
   }
   function handleSwipe(dir) {
@@ -8494,6 +8528,25 @@
   ];
   var ADMIN_PASS = '4984';
   var ADMIN_CAT = 4;
+  /* v824 (#165849) — 비관리자가 말·검색 등으로 관리자 영역에 접근하면 레키 경고 문구를 띄운다.
+     · rk-admin-warn-v789.js 의 경고 배너(레키 얼굴 + «잠깐! 여기는 관리자 전용 구역이에요!»)를 그대로 쓰되
+       비번번호를 자동으로 여는 후속 동작은 하지 않는다(noop) · 잠금 비번코드 화면은 호출부에서 그대로 연다 */
+  function adminAccessWarn(why, noBubble) {
+    try { window.__talkAdminWarn = { why: why || '', at: Date.now(), n: ((window.__talkAdminWarn && window.__talkAdminWarn.n) || 0) + 1 }; } catch (e0) {}
+    try { if (typeof window.rkAdminWarn === 'function') window.rkAdminWarn(function () {}); } catch (e1) {}
+    if (!noBubble) {
+      try { addBubble('sys', '잠깐! 여기는 관리자 전용 구역이에요! 비밀번호가 없으면 못 들어가요.'); } catch (e2) {}
+    }
+    try { setStatus('관리자 전용 · 비밀번호가 필요해요'); } catch (e3) {}
+  }
+  var ADMIN_ONLY_LABELS = {};
+  try { ADMIN_MENU.forEach(function (g) { g.items.forEach(function (it) { ADMIN_ONLY_LABELS[it[0]] = 1; }); }); } catch (eAoL) {}
+  function isAdminOnlyLabel(label) { return !!ADMIN_ONLY_LABELS[String(label || '')]; }
+  function isAdminOnlyAct(act) {
+    act = String(act || '');
+    if (act.indexOf('adm:') === 0) return true;
+    return /^(?:gate:(?:bill|tax|erp|obs|meet)|box)$/.test(act);
+  }
   function allMenuTotal() { var n = 0; ALL_MENU.forEach(function (c) { n += c.items.length; }); return n; }
   function adminTotal() { var n = 0; ADMIN_MENU.forEach(function (g) { n += g.items.length; }); return n; }
   /* v818 (steering 22:44) — 관리자 기기 자동 인식: 이 폰에서 4984 인증을 한 번 하면 기기 토큰(rk_admin_device_v1)을
@@ -9550,6 +9603,12 @@
   function closeAllMenu() { closeGlassPanel(); }
   function runGlassItem(label) {
     var it = GLASS_ITEM[label]; if (!it) return false;
+    /* v824 — 비관리자가 관리자 전용 항목을 말로 열려고 하면 레키 경고 문구만 띄우고 열지 않는다 */
+    if (!isOwnerAdmin() && (isAdminOnlyLabel(label) || isAdminOnlyAct(it[2]))) {
+      adminAccessWarn('voice:' + label);
+      try { if (glass.open) closeGlassPanel(true); } catch (eAw0) {}
+      return false;
+    }
     /* v816k LIFO (#153445·#153450) — «방송·정보 · 더보기» 패널에서 항목을 열 때 패널을 먼저 닫지 않는다:
        openView 가 직전 컨텍스트(rkViewCtxNow → ctx.glass)에 패널 폴더를 기억하므로
        뒤로가기 1번 = 유튜브 → 더보기 → 방송·정보 부채꼴 → 홈 역순으로 한 단계씩 닫힌다.
@@ -9572,31 +9631,62 @@
   function liveTvEmbed(ch) {
     return 'https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(ch) + '&autoplay=1&playsinline=1&rel=0&enablejsapi=1';
   }
+  /* v824 (#165939) — YTN·KBS·연합뉴스TV 실시간: 고정 «live_stream?channel=» 임베드가 «이 동영상은 볼 수 없습니다»로
+     떠서 「/api/yt-search?q=YTN 실시간 라이브」로 동적 조회해 최신 임베드 가능(embed:true) 영상 ID 로 재생한다.
+     임베드 가능한 영상이 하나도 없으면 깨진 플레이어 대신 [유튜브 앱에서 보기] 버튼 폴백을 띄운다. */
   function liveTvStart(key) {
     var L = LIVE_TV[key]; if (!L) return false;
     var seq = ++ytState.seq;
     try { ytStopCurrent('live-tv'); } catch (e0) {}
     ytState.q = L.q; ytState.kw = L.label;
-    ytState.items = [{ id: 'live:' + key, liveChannel: L.ch, live: 1, title: L.label + ' · ' + L.name + ' 공식 라이브', ch: L.name,
-                       watch: 'https://www.youtube.com/channel/' + L.ch + '/live', thumb: '' }];
-    ytState.idx = 0; ytState.fold = true; ytState.listHidden = false;
+    ytState.items = []; ytState.idx = 0; ytState.fold = true; ytState.listHidden = false;
+    try { root.classList.remove('rk816t-yt-fail'); } catch (eF0) {}
     if (ytInput) ytInput.value = L.label;
-    if (ytSub) ytSub.textContent = '● LIVE · ' + L.name + ' 공식 유튜브 라이브 연결 중…';
-    try { window.__talkLiveTv = { key: key, label: L.label, name: L.name, channel: L.ch, embed: liveTvEmbed(L.ch), at: Date.now() }; } catch (e1) {}
-    try { playYoutube(0); } catch (e2) {}
-    /* 같은 방송사의 라이브·최신 뉴스 검색 결과를 아래 목록에 채워 둔다(임베드 차단 시 자동 다음·수동 선택) */
-    try {
-      fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(L.q) + '&n=6', { method: 'GET', cache: 'no-store' }, 9000).then(function (j) {
-        if (seq !== ytState.seq) return;
-        var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 6) : [];
-        if (!items.length) return;
-        var seen = {}; ytState.items.forEach(function (x) { seen[x.id] = 1; });
-        for (var i = 0; i < items.length; i++) { var it = items[i]; if (!it || !it.id || seen[it.id]) continue; if (i === 0) it.title = '● LIVE ' + (it.title || L.name); ytState.items.push(it); seen[it.id] = 1; }
-        try { renderYoutubeList(); } catch (e3) {}
-        try { window.__talkLiveTv.suggest = ytState.items.length - 1; } catch (e4) {}
-      }).catch(function () {});
-    } catch (e5) {}
+    if (ytPlayerWrap) { ytPlayerWrap.hidden = false; try { ytPlayerWrap.classList.add('is-empty'); } catch (eYe) {} }
+    if (ytEmpty) ytEmpty.hidden = true;
+    if (ytFallback) ytFallback.hidden = true;
+    if (ytList) ytList.innerHTML = '';
+    if (ytSub) ytSub.textContent = '● LIVE · ' + L.name + ' 공식 유튜브 라이브를 찾는 중…';
+    try { window.__talkLiveTv = { key: key, label: L.label, name: L.name, channel: L.ch, q: L.name + ' 실시간 라이브', mode: 'search', at: Date.now() }; } catch (e1) {}
+    liveTvFetch(key, seq);
     return true;
+  }
+  async function liveTvFetch(key, seq) {
+    var L = LIVE_TV[key]; if (!L) return false;
+    var q = L.name + ' 실시간 라이브';
+    var j = await ytSearchFetch(q, 8, seq);
+    if (seq !== ytState.seq) return false;
+    var raw = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+    var emb = raw.filter(function (x) { return x && x.id && x.embed !== false && String(x.id).indexOf('live:') !== 0; });
+    var chItem = { id: 'live:' + key, live: 1, title: '● ' + L.label + ' · ' + L.name + ' 공식 라이브', ch: L.name,
+                   watch: 'https://www.youtube.com/channel/' + L.ch + '/live', thumb: (emb[0] && emb[0].thumb) || '' };
+    var items = [];
+    if (emb.length) {
+      emb.slice(0, 7).forEach(function (x, i) {
+        var it = Object.assign({}, x);
+        if (i === 0) { it.title = '● LIVE ' + (x.title || L.name); it.liveTop = 1; }
+        items.push(it);
+      });
+    }
+    items.push(chItem);
+    ytState.items = items; ytState.idx = 0;
+    try {
+      window.__talkLiveTv = Object.assign({}, window.__talkLiveTv, {
+        mode: emb.length ? 'search' : 'fallback', vid: emb.length ? emb[0].id : '', n: emb.length,
+        embed: emb.length ? ytEmbedUrl(emb[0].id) : '', at: Date.now()
+      });
+    } catch (e3) {}
+    if (emb.length) {
+      playYoutube(0);
+      return true;
+    }
+    /* 임베드 가능한 영상 0건 → 깨진 플레이어 대신 [유튜브 앱에서 보기] 버튼 폴백 */
+    if (ytPlayerWrap) { try { ytPlayerWrap.classList.remove('is-empty'); } catch (eYe2) {} }
+    if (ytFrame) { ytFrame.hidden = true; ytFrame.removeAttribute('data-vid'); }
+    ytBlockedPanel(chItem);
+    try { renderYoutubeList(); } catch (e4) {}
+    if (ytSub) ytSub.textContent = '● LIVE ' + L.name + ' — 앱 안에서 바로 재생할 수 없어 유튜브 앱에서 여는 버튼을 띄웠어요';
+    return false;
   }
   function liveNewsMenuOpen() {
     /* 실시간 뉴스 아이콘 · 실시간 티비방송 선택 — 방송·정보 «더보기» 패널의 실시간 티비방송 칸을 바로 띄운다 */
@@ -9607,6 +9697,8 @@
     return true;
   }
   function runAction(act, name) {
+    /* v824 — 비관리자가 말로 관리자 전용 동작(청구·정산·관제·광고 등)을 시도하면 레키 경고 문구만 */
+    if (act && isAdminOnlyAct(act) && !isOwnerAdmin()) { adminAccessWarn('action:' + String(act)); return; }
     /* v805 — 레키 AI 카드 톡 → 60초 v2 풀버전(소리 ON) 재생 */
     if (act === 'reel:ad') { openReelAd(); return; }
     /* v816k — 실시간 티비방송(KBS·YTN·연합뉴스TV 공식 라이브) */
@@ -21738,11 +21830,11 @@
        · onelink   원링크 고객 출동 상황실 · 기사 관제 (onelink-v614)
        · karaoke   레키 노래방 (yt-official-v622 + rk-karaoke-v730 + rk-kara-v796) */
   var TALK_BUNDLES = {
-    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=816l', 'assets/rk-kara-v796.css?v=816l'],
-      js: ['assets/yt-official-v622.js?v=816l', 'assets/rk-karaoke-v730.js?v=816l', 'assets/rk-kara-v796.js?v=816l'] },
+    karaoke: { name: '레키 노래방', css: ['assets/rk-karaoke-v730.css?v=824', 'assets/rk-kara-v796.css?v=824'],
+      js: ['assets/yt-official-v622.js?v=824', 'assets/rk-karaoke-v730.js?v=824', 'assets/rk-kara-v796.js?v=824'] },
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
-    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=816j'] },
+    docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=824'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
       js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },

@@ -445,6 +445,22 @@
         applyOnClass();
       }
     }
+    /* v824 (#166071) — 키 변경 시점 뿐 아니라 그리기 매 틱마다: 가사 없는 곡이면 «가사 무대»를 즉시 닫고
+       반주 영상으로 자동 전환한다(곡 로딩 직후 S.on 이 늦게 켜진 경우에도 바로 반주 영상이 보이게) */
+    if (key && !S.lines.length && S.on && S.autoVidHandled !== key) {
+      S.autoVidHandled = key;
+      S.autoVidKey = key;
+      S.on = false;
+      applyOnClass();
+      if (box) box.hidden = true;
+      frameOff(false);
+      famCheerStop();
+      stopAnim();
+      paintChips();
+      try { window.__rkKaraAutoVid = { key: key, at: Date.now(), to: 'video', prefOn: !!S.prefOn, via: 'paint-tick' }; } catch (eAV2) {}
+      toast('이 곡은 가사가 없어 반주 영상으로 바로 보여 드려요.');
+      return;
+    }
     var nm = $('rkl796-song');
     if (nm) nm.textContent = song.title || '노래방 가사';
     if ($('rkl796-none')) $('rkl796-none').hidden = !!S.lines.length;

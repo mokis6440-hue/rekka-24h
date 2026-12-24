@@ -206,14 +206,59 @@
   }
   function state(t) { var el = $('rkscan-state'); if (el) el.textContent = t; }
 
+  /* v824 (#165550·#165559) — 문서·명함 테두리 맞춤(문서 펴기) 연결:
+     · 사진을 고르면(S.img 저장 직후) window.__rk816z.autoFlatten(S.img) 로 4모서리 자동 감지·원근 보정
+       → 보정본이 나오면 그 이미지로 미리보기·글자 인식을 바로 이어간다
+     · 감지 실패(weak)이면 docScanStart(S.img, {target:'album'}) 4꼭짓점 오버레이를 자동으로 띄워 손으로 맞출 수 있게 한다 */
+  function docScanFlattenThenRead(orig) {
+    var zf = null; try { zf = window.__rk816z || null; } catch (e0) {}
+    if (!zf || typeof zf.autoFlatten !== 'function') { read(); return; }
+    S.flatBusy = true;
+    var done = function (fr) {
+      S.flatBusy = false;
+      try { window.__rkDocScanFlat = { ok: !!(fr && fr.ok), why: (fr && fr.why) || '', at: Date.now(), det: (fr && fr.det) || null }; } catch (e1) {}
+      if (fr && fr.ok && fr.url) {
+        S.docOrig = S.docOrig || orig || S.img;
+        S.img = fr.url;
+        var pv = $('rkscan-prev'); if (pv) { pv.hidden = false; var im = $('rkscan-img'); if (im) im.src = S.img; }
+        toast('문서 테두리를 자동으로 반듯하게 폈어요 — 4모서리 보정됨');
+        read();
+        return;
+      }
+      var why = (fr && fr.why) || 'none';
+      if (why === 'weak') {
+        toast('문서 테두리가 넘어가요 — 4꼭짓점을 직접 끌어 맞춰 주세요');
+        try { if (typeof zf.docScan === 'function') zf.docScan(S.img, { target: 'album' }); } catch (e2) {}
+      } else {
+        toast('문서 테두리를 자동으로 맞추지 못했어요 — [문서 펴기]에서 직접 맞출 수 있어요');
+      }
+      read();
+    };
+    try {
+      zf.autoFlatten(S.img).then(function (fr) { done(fr); }, function () { done(null); });
+    } catch (e3) { S.flatBusy = false; read(); }
+  }
+  /* v824 — [문서 펴기] 오버레이에서 [반듯하게 저장]을 누르면(rk-v816z applyDoc) 이 문서스캔 사진에도 보정본을 반영 */
+  window.__rkDocScanFlatApplied = function (url) {
+    try {
+      if (!url) return false;
+      S.docOrig = S.docOrig || S.img;
+      S.img = url;
+      var pv = $('rkscan-prev'); if (pv) { pv.hidden = false; var im = $('rkscan-img'); if (im) im.src = S.img; }
+      try { window.__rkDocScanFlat = { ok: true, why: 'manual', at: Date.now() }; } catch (e0) {}
+      read();
+      return true;
+    } catch (e1) { return false; }
+  };
   function onFile(inp) {
     var f = inp && inp.files && inp.files[0];
     if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
       S.img = String(rd.result || '');
+      S.docOrig = '';
       var pv = $('rkscan-prev'); if (pv) { pv.hidden = false; $('rkscan-img').src = S.img; }
-      read();
+      docScanFlattenThenRead(S.img);
     };
     rd.readAsDataURL(f);
   }
