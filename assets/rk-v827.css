@@ -1,0 +1,345 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v827.css — 54차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시 금지)
+     ① 만능 카메라 하단 통합 유리 독 — 아이콘/이모지 전부 제거 · 활성 시 불빛 점등(글로우 점)
+        · [원본] 유리 통일 · 빈 세로 여백 0 · 3줄 전체 하나의 반투명 유리 박스(#rk827DockBox) + 얇은 유리 테두리
+     ② 경로 지도 [일반 | 위성] 1탭 유리 버튼(#rk827MapLayer) — 무료 타일(Esri World Imagery)
+     ③ 최상위 전면 톡바(#rk827Talk, z 2147483600) — 평소 15% 옅은 막대 → 톡 = 마이크 + 채팅 입력창 → 3초 뒤 가라앉음
+     ④ 문서 표(테이블) 자동 인식 표시(#rk827TblBadge) · 문서스캔 말로 버튼(#rk827DsVoice)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ① 만능 카메라 — 통합 유리 독
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 3줄 전체를 감싸는 단일 반투명 유리 박스 + 얇은 유리 테두리 (위치·높이는 rk-v827.js 가 측정해 맞춘다) */
+html body #ctCam #rk827DockBox{
+  position:absolute; z-index:3; left:6px; right:6px; top:auto; bottom:0;
+  pointer-events:none; box-sizing:border-box;
+  border-radius:28px;
+  background:linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.11) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.50);
+  box-shadow:0 10px 26px rgba(2,12,36,.28), inset 0 1px 0 rgba(255,255,255,.58);
+}
+html body #ctCam[data-mode="pip"] #rk827DockBox{ display:none !important; }
+
+/* 각 줄은 박스 안에서 투명 — 자기 배경/테두리/그림자 없음 */
+html body #ctCam#ctCam #rk817bCamTabs{
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html body #ctCam#ctCam .ct-cam-tools,
+html body #ctCam#ctCam .ct-cam-bot{
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+/* 썸네일 스트립도 통합 박스 안 — 자기 배경 없이 옅은 유리 띠 */
+html body #ctCam#ctCam .ct-shotstrip{
+  background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.30) !important;
+  box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+
+/* 이모지·아이콘 전부 숨김 (텍스트만) */
+html body #ctCam#ctCam #ctCamVoice .ct-mic-wave,
+html body #ctCam#ctCam #ctCamPipBtn > svg,
+html body #ctCam#ctCam #ctDocScan > span,
+html body #ctCam#ctCam #ctDocUndo > span,
+html body #ctCam#ctCam .ct-cam-tools .ct-tool > svg{ display:none !important; }
+
+/* 모드 버튼 3탭 — 평소 옅은 유리 · 활성 = 불빛 점 + 글로우 테두리 */
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab,
+html.rk-big body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab{
+  background:rgba(255,255,255,.20) !important;
+  border:1px solid rgba(255,255,255,.40) !important;
+  color:#0b2540 !important; text-shadow:none !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45) !important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.25) !important; backdrop-filter:blur(8px) saturate(1.25) !important;
+  gap:5px !important;
+}
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on,
+html.rk-big body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on{
+  background:rgba(255,255,255,.30) !important;
+  color:#06182a !important;
+}
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on[data-rk817b-cam="photo"]{
+  border-color:rgba(56,189,248,.98) !important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.55), 0 0 16px rgba(56,189,248,.85), inset 0 0 12px rgba(56,189,248,.28) !important;
+  background:linear-gradient(160deg, rgba(186,230,253,.72), rgba(125,211,252,.48)) !important;
+}
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on[data-rk817b-cam="video"]{
+  border-color:rgba(248,113,113,.98) !important;
+  box-shadow:0 0 0 1px rgba(248,113,113,.55), 0 0 16px rgba(239,68,68,.85), inset 0 0 12px rgba(239,68,68,.26) !important;
+  background:linear-gradient(160deg, rgba(254,202,202,.72), rgba(252,165,165,.46)) !important;
+}
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on[data-rk817b-cam="doc"]{
+  border-color:rgba(251,191,36,.98) !important;
+  box-shadow:0 0 0 1px rgba(251,191,36,.55), 0 0 16px rgba(245,158,11,.85), inset 0 0 12px rgba(245,158,11,.26) !important;
+  background:linear-gradient(160deg, rgba(253,230,138,.74), rgba(252,211,77,.48)) !important;
+}
+/* 활성 불빛 점 (글로우 도트) */
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on::before{
+  content:''; display:inline-block; flex:0 0 auto; width:8px; height:8px; border-radius:50%;
+  background:#fff; box-shadow:0 0 8px 2px currentColor;
+}
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on[data-rk817b-cam="photo"]::before{ background:#0ea5e9; color:#38bdf8; }
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on[data-rk817b-cam="video"]::before{ background:#ef4444; color:#f87171; }
+html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab.is-on[data-rk817b-cam="doc"]::before{ background:#d97706; color:#fbbf24; }
+
+/* 보조 도구 [계속 말로 · 작게 보기 · 먼저 촬영/문서 펴기 · 원본] — 전부 같은 반투명 유리(원본 포함) */
+html body #ctCam#ctCam .ct-cam-tools .ct-tool,
+html.rk-big body #ctCam#ctCam .ct-cam-tools .ct-tool,
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docbtn,
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docundo{
+  background:rgba(255,255,255,.20) !important;
+  border:1px solid rgba(255,255,255,.40) !important;
+  color:#0b2540 !important; text-shadow:none !important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.25) !important; backdrop-filter:blur(8px) saturate(1.25) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45) !important;
+  gap:5px !important;
+}
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docbtn.is-dim,
+html.rk-big body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docbtn.is-dim{
+  opacity:.5 !important; filter:grayscale(.3) !important;
+  background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.28) !important;
+}
+/* 활성 상태 — 불빛 점 + 글로우 테두리 */
+html body #ctCam#ctCam .ct-cam-tools .ct-mic[aria-pressed="true"]{
+  background:linear-gradient(160deg, rgba(254,202,202,.72), rgba(252,165,165,.46)) !important;
+  border-color:rgba(248,113,113,.98) !important; color:#7f1d1d !important;
+  box-shadow:0 0 0 1px rgba(248,113,113,.5), 0 0 16px rgba(239,68,68,.85), inset 0 0 10px rgba(239,68,68,.24) !important;
+}
+html body #ctCam#ctCam .ct-cam-tools .ct-pipbtn[aria-pressed="true"]{
+  background:linear-gradient(160deg, rgba(186,230,253,.72), rgba(125,211,252,.46)) !important;
+  border-color:rgba(56,189,248,.98) !important; color:#08243f !important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.5), 0 0 16px rgba(56,189,248,.85), inset 0 0 10px rgba(56,189,248,.24) !important;
+}
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docbtn.is-ready{
+  background:linear-gradient(160deg, rgba(253,230,138,.72), rgba(252,211,77,.46)) !important;
+  border-color:rgba(251,191,36,.98) !important; color:#422006 !important;
+  box-shadow:0 0 0 1px rgba(251,191,36,.5), 0 0 16px rgba(245,158,11,.8), inset 0 0 10px rgba(245,158,11,.22) !important;
+  opacity:1 !important; filter:none !important;
+}
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docundo:not(.is-hide){
+  background:linear-gradient(160deg, rgba(253,230,138,.60), rgba(251,191,36,.34)) !important;
+  border-color:rgba(251,191,36,.92) !important; color:#422006 !important;
+  box-shadow:0 0 0 1px rgba(251,191,36,.42), 0 0 14px rgba(245,158,11,.7), inset 0 0 10px rgba(245,158,11,.2) !important;
+}
+html body #ctCam#ctCam .ct-cam-tools .ct-mic[aria-pressed="true"]::before,
+html body #ctCam#ctCam .ct-cam-tools .ct-pipbtn[aria-pressed="true"]::before,
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docbtn.is-ready::before,
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docundo:not(.is-hide)::before{
+  content:''; display:inline-block; flex:0 0 auto; width:7px; height:7px; border-radius:50%;
+  background:#fff;
+}
+html body #ctCam#ctCam .ct-cam-tools .ct-mic[aria-pressed="true"]::before{ background:#dc2626; box-shadow:0 0 8px 2px rgba(239,68,68,.95), 0 0 0 2px rgba(255,255,255,.75); }
+html body #ctCam#ctCam .ct-cam-tools .ct-pipbtn[aria-pressed="true"]::before{ background:#0284c7; box-shadow:0 0 8px 2px rgba(56,189,248,.95), 0 0 0 2px rgba(255,255,255,.75); }
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docbtn.is-ready::before{ background:#d97706; box-shadow:0 0 8px 2px rgba(245,158,11,.95), 0 0 0 2px rgba(255,255,255,.75); }
+html body #ctCam#ctCam .ct-cam-tools .ct-tool.ct-docundo:not(.is-hide)::before{ background:#d97706; box-shadow:0 0 8px 2px rgba(245,158,11,.95), 0 0 0 2px rgba(255,255,255,.75); }
+
+/* 하단 독 [초기화 · 촬영 · 저장·분석] — 같은 반투명 유리 · 활성 = 불빛 점 */
+html body #ctCam#ctCam .ct-cam-bot .ct-act,
+html.rk-big body #ctCam#ctCam .ct-cam-bot .ct-act{
+  background:rgba(255,255,255,.20) !important;
+  border:1px solid rgba(255,255,255,.40) !important;
+  color:#0b2540 !important; text-shadow:none !important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.25) !important; backdrop-filter:blur(8px) saturate(1.25) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45) !important;
+}
+html body #ctCam#ctCam .ct-cam-bot .ct-act[aria-disabled="true"],
+html.rk-big body #ctCam#ctCam .ct-cam-bot .ct-act[aria-disabled="true"],
+html body #ctCam#ctCam .ct-cam-bot .ct-save[data-live="0"]{
+  background:rgba(255,255,255,.12) !important; border-color:rgba(255,255,255,.28) !important; color:#33506a !important;
+}
+html body #ctCam#ctCam .ct-cam-bot .ct-save[data-live="1"]{
+  background:linear-gradient(160deg, rgba(186,230,253,.76), rgba(125,211,252,.5)) !important;
+  border-color:rgba(56,189,248,.98) !important; color:#04263f !important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.5), 0 0 16px rgba(56,189,248,.88), inset 0 0 10px rgba(56,189,248,.24) !important;
+}
+html body #ctCam#ctCam .ct-cam-bot .ct-save .ct-livedot{
+  background:#94a3b8; box-shadow:none; opacity:.65;
+}
+html body #ctCam#ctCam .ct-cam-bot .ct-save[data-live="1"] .ct-livedot{
+  background:#0284c7 !important; opacity:1 !important;
+  box-shadow:0 0 8px 2px rgba(56,189,248,.95), 0 0 0 2px rgba(255,255,255,.8) !important;
+  animation:none !important;
+}
+html body #ctCam#ctCam .ct-cam-bot .ct-act:active{ transform:scale(.96); }
+html body #ctCam#ctCam .ct-cam-bot .ct-shutter-round{ border-color:rgba(255,255,255,.9) !important; }
+
+/* 문서 표 자동 인식 배지 (카메라 독 위 / 문서스캔 안내) */
+html body #rk827TblBadge{
+  position:absolute; z-index:8; left:50%; transform:translateX(-50%);
+  display:none; align-items:center; gap:5px; white-space:nowrap;
+  height:30px; padding:0 12px; border-radius:999px;
+  background:rgba(255,255,255,.34); border:1px solid rgba(251,191,36,.95);
+  color:#3b2400; font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:11.5px; font-weight:900; letter-spacing:-.2px;
+  -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 0 14px rgba(245,158,11,.55), inset 0 1px 0 rgba(255,255,255,.6);
+  pointer-events:none;
+}
+html body #rk827TblBadge.is-on{ display:inline-flex; }
+html body #rk827TblBadge::before{
+  content:''; width:7px; height:7px; border-radius:50%; background:#d97706;
+  box-shadow:0 0 8px 2px rgba(245,158,11,.95);
+}
+/* 문서스캔 시트 — 말로 버튼 · 표 감지 안내 */
+html body #rkd-scan #rk827DsVoice{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  flex:1 1 100% !important; height:36px !important; min-height:36px !important; padding:0 10px !important;
+  border:1.5px solid rgba(56,189,248,.9) !important; background:rgba(255,255,255,.72) !important;
+  background-image:none !important; color:#0b2540 !important; box-shadow:none !important;
+  font-weight:900;
+}
+html body #rkd-scan .rkscan-btns{ flex-wrap:wrap !important; }
+html body #rkd-scan #rk827DsVoice::before{
+  content:''; width:8px; height:8px; border-radius:50%; background:#94a3b8;
+}
+html body #rkd-scan #rk827DsVoice.is-live{
+  border-color:rgba(248,113,113,.98) !important; background:linear-gradient(160deg, rgba(254,202,202,.9), rgba(252,165,165,.7)) !important;
+  color:#7f1d1d !important; box-shadow:0 0 14px rgba(239,68,68,.6) !important;
+}
+html body #rkd-scan #rk827DsVoice.is-live::before{
+  background:#dc2626; box-shadow:0 0 8px 2px rgba(239,68,68,.95); animation:rk827Pulse 1s ease-in-out infinite;
+}
+@keyframes rk827Pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
+html body #rkd-scan #rk827DsFlat{
+  display:none; margin:6px 0 2px; padding:7px 10px; border-radius:12px;
+  background:rgba(255,255,255,.6); border:1px solid rgba(251,191,36,.9); color:#3b2400;
+  font-size:12px; font-weight:900; line-height:1.4;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+html body #rkd-scan #rk827DsFlat.is-on{ display:block; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ② 경로 지도 — [일반 | 위성] 1탭 유리 전환 버튼
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #rk827MapLayer{
+  position:absolute; z-index:9; right:10px;
+  top:calc(env(safe-area-inset-top, 0px) + 78px);
+  display:inline-flex; align-items:center; gap:2px; padding:3px; margin:0;
+  border-radius:999px; pointer-events:auto;
+  background:rgba(255,255,255,.32);
+  -webkit-backdrop-filter:blur(16px) saturate(1.5); backdrop-filter:blur(16px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 6px 16px rgba(2,12,36,.22), inset 0 1px 0 rgba(255,255,255,.7);
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+html body #rk827MapLayer button{
+  appearance:none; -webkit-appearance:none; margin:0; cursor:pointer;
+  height:30px; padding:0 13px; border-radius:999px; border:1px solid transparent;
+  background:transparent; color:#0b2540; font-family:inherit;
+  font-size:12.5px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk827MapLayer button.is-on[data-rk827-layer="normal"]{
+  background:rgba(255,255,255,.5); border-color:rgba(255,255,255,.7); color:#0b2540;
+}
+html body #rk827MapLayer button.is-on[data-rk827-layer="sat"]{
+  background:linear-gradient(160deg, rgba(56,189,248,.9), rgba(2,132,199,.86));
+  border-color:rgba(186,230,253,.95); color:#fff;
+  box-shadow:0 0 12px rgba(56,189,248,.65), inset 0 1px 0 rgba(255,255,255,.55);
+}
+html body #rk827MapLayer button.is-on::before{
+  content:''; width:7px; height:7px; border-radius:50%; background:#0284c7;
+  box-shadow:0 0 8px 2px rgba(56,189,248,.95);
+}
+html body #rk827MapLayer button.is-on[data-rk827-layer="sat"]::before{ background:#fff; box-shadow:0 0 8px 2px rgba(255,255,255,.95); }
+/* 위성 모드: 지도 타일을 살짝 어둡게 눌러 핀·경로가 잘 보이게 */
+html body .tr-view-route.rk827-sat #routeMap .tr-map-inner img.tr-tile{ filter:brightness(.94) saturate(1.05); }
+html body .tr-view-route.rk827-sat .tr-map-attr{ color:#fff; background:rgba(2,12,30,.55); border-radius:6px; padding:0 5px; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ③ 최상위 전면 톡바 — 옅은 유리 막대(15%) → 톡 = 마이크 + 채팅 입력창 → 3초 뒤 가라앉음
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #rk827Talk{
+  position:fixed !important; z-index:2147483600 !important;
+  inset:0; pointer-events:none;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk827Talk[hidden]{ display:none !important; }
+html body #rk827Talk .rk827-talk-faint{
+  position:absolute; left:0; top:32%; transform:translateY(-50%);
+  width:16px; height:58px; padding:0; margin:0; cursor:pointer; pointer-events:auto;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:0 12px 12px 0; border:1px solid rgba(255,255,255,.34); border-left:0;
+  background:rgba(255,255,255,.15);            /* 투명도 약 15% */
+  -webkit-backdrop-filter:blur(8px) saturate(1.2); backdrop-filter:blur(8px) saturate(1.2);
+  box-shadow:0 4px 12px rgba(2,12,36,.18);
+  -webkit-tap-highlight-color:transparent;
+  transition:background .2s ease, box-shadow .2s ease;
+}
+html body #rk827Talk .rk827-talk-faint::before{
+  content:''; width:5px; height:26px; border-radius:6px;
+  background:rgba(255,255,255,.85);
+  box-shadow:0 0 6px 1px rgba(186,230,253,.8);
+}
+html body #rk827Talk.is-open .rk827-talk-faint{ display:none !important; }
+
+/* 펼친 패널 — 마이크 + 채팅 입력창 */
+html body #rk827Talk .rk827-talk-panel{
+  display:none; position:absolute; right:8px;
+  top:calc(env(safe-area-inset-top, 0px) + 54px);
+  width:min(340px, calc(100vw - 16px)); box-sizing:border-box;
+  padding:6px; gap:6px; align-items:center; pointer-events:auto;
+  border-radius:22px;
+  background:linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.20) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:0 12px 28px rgba(2,12,36,.34), inset 0 1px 0 rgba(255,255,255,.75);
+}
+html body #rk827Talk.is-open .rk827-talk-panel{ display:flex; }
+/* 만능 카메라 · 문서스캔 처럼 위쪽에 조작 바가 있는 화면에서는 패널을 그 아래로 내려 겹침 0 */
+html body #rk827Talk[data-ctx="cam"] .rk827-talk-panel{ top:calc(env(safe-area-inset-top, 0px) + 176px); }
+html body #rk827Talk[data-ctx="doc"] .rk827-talk-panel{ top:calc(env(safe-area-inset-top, 0px) + 176px); }
+html body #rk827Talk[data-ctx="doc"] .rk827-talk-faint{ top:32%; }
+html body #rk827Talk #rk827Mic{
+  flex:0 0 auto; width:46px; height:46px; padding:0; margin:0; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:50%; border:1.5px solid rgba(255,255,255,.75);
+  background:rgba(255,255,255,.36); color:#0b2540;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 4px 10px rgba(2,12,36,.22);
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk827Talk #rk827Mic svg{ width:20px; height:20px; display:block; }
+html body #rk827Talk #rk827Mic[aria-pressed="true"]{
+  background:linear-gradient(160deg, rgba(239,68,68,.92), rgba(185,28,28,.88));
+  border-color:rgba(254,202,202,.98); color:#fff;
+  box-shadow:0 0 0 3px rgba(239,68,68,.28), 0 0 20px rgba(239,68,68,.9);
+  animation:rk827MicLive 1s ease-in-out infinite;
+}
+@keyframes rk827MicLive{
+  0%,100%{ box-shadow:0 0 0 3px rgba(239,68,68,.28), 0 0 16px rgba(239,68,68,.75) }
+  50%{ box-shadow:0 0 0 7px rgba(239,68,68,.18), 0 0 28px rgba(239,68,68,1) }
+}
+html body #rk827Talk #rk827ChatIn{
+  flex:1 1 auto; min-width:0; height:40px; padding:0 12px; margin:0; box-sizing:border-box;
+  border-radius:14px; border:1px solid rgba(255,255,255,.6);
+  background:rgba(255,255,255,.56); color:#08192b;
+  font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.3px;
+  outline:none;
+}
+html body #rk827Talk #rk827ChatIn::placeholder{ color:#3d5873; font-weight:700; }
+html body #rk827Talk #rk827Send{
+  flex:0 0 auto; height:40px; padding:0 12px; margin:0; cursor:pointer;
+  border-radius:14px; border:1px solid rgba(56,189,248,.95);
+  background:linear-gradient(160deg, rgba(56,189,248,.95), rgba(2,132,199,.92)); color:#fff;
+  font-family:inherit; font-size:13px; font-weight:900; letter-spacing:-.2px; white-space:nowrap;
+  box-shadow:0 0 12px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.5);
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk827Talk #rk827Send:active, html body #rk827Talk #rk827Mic:active{ transform:scale(.95); }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   좁은 폰(≤380) — 독 버튼 글씨 축소 · 톡바 폭 맞춤
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width:380px){
+  html body #ctCam#ctCam .ct-cam-tools .ct-tool{ padding:0 9px !important; font-size:11.2px !important; }
+  html body #ctCam#ctCam #rk817bCamTabs .rk817b-camtab{ font-size:12.4px !important; }
+  html body #rk827Talk .rk827-talk-panel{ right:6px; width:calc(100vw - 12px); }
+}
+@media (prefers-reduced-motion: reduce){
+  html body #rk827Talk #rk827Mic[aria-pressed="true"],
+  html body #rkd-scan #rk827DsVoice.is-live::before{ animation:none !important; }
+}
