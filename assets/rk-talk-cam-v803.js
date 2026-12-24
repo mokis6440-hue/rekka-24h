@@ -1725,6 +1725,7 @@
       S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       var res = (j && j.ok && j.result) ? j.result : null;
+      try { if (res) window.__talkCamLastRes = res; } catch (eR819) {}   /* v819 — 명함·문서 결과를 docscan 명함 패널이 그대로 이어받는다 */
       /* v806 — 번호판 찍기([📷 번호판 찍기]) 등 외부 결과 훅 */
       try { if (window.__talkCamOnResult) window.__talkCamOnResult(res); } catch (eOr) {}
       var reply = res ? formatVision(res) : '';

@@ -655,6 +655,34 @@
   }
   function matchHandPadW(text) { return matchHandPad(text); }
 
+  /* ── 19-e. v819 — «12가3456 동의서랑 사진 보여 줘» «어제 견적조회» → 견적조회(doc_lookup) ── */
+  function matchDocLookup(text) {
+    var s = stripWake(text); if (!s) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(닫|꺼|끄|취소|그만)/.test(t) && !/(조회|검색)/.test(t)) return null;
+    var explicit = /(견적\s*조회|견적조회|견적\s*검색|견적\s*찾아|지난\s*견적|어제\s*(?:견적|작업|출동)|그제\s*(?:견적|작업|출동)|그저께\s*(?:견적|작업|출동)|오늘\s*(?:견적|작업|출동)|현장\s*사진\s*(?:보여|열어)|동의서랑\s*사진|사진이랑\s*동의서)/.test(s);
+    var carM = s.match(/([가-힣]{1,2}\s*\d{2,3}\s*[가-힣]\s*\d{4})/) || s.match(/(\d{2,3}\s*[가-힣]\s*\d{4})/);
+    var docWord = /(동의서|계산서|견적|사진|서류)/.test(s);
+    var showWord = /(보여|열어|찾아|불러|꺼내|조회|검색|봐|줘)/.test(s);
+    if (!explicit && !(carM && docWord)) return null;
+    if (carM && !showWord && !explicit) return null;
+    var dayM = /(어제|그저께|그제|오늘)/.exec(s);
+    return { carNo: carM ? carM[1].replace(/\s+/g, '') : '', day: dayM ? dayM[1] : '', raw: s };
+  }
+  function runDocLookup(args, text) {
+    args = args || {};
+    var t = T(); if (!t) return null;
+    var fn = t.openQuoteLookup || (window.__rk819 && window.__rk819.openLookup) || null;
+    if (!fn) return { reply: '견적조회를 아직 불러오지 못했어요 — 잠시 뒤 다시 말씀해 주세요.' };
+    var opts = {};
+    if (args.carNo) { opts.carNo = args.carNo; opts.q = args.carNo; opts.autoFirst = true; }
+    if (args.day) { opts.day = args.day; opts.autoFirst = true; }
+    try { fn(opts); } catch (e) {}
+    log('doc_lookup', { carNo: args.carNo || '', day: args.day || '' });
+    var head = args.carNo ? (args.carNo + ' ') : (args.day ? (args.day + ' ') : '');
+    return { reply: head + '견적조회를 열었어요 — 카드를 누르면 계산서·동의서·그날 현장 사진이 한 묶음으로 열려요.' };
+  }
+
   /* ══ ② 도구 표 — 한 곳에서 관리 ══════════════════════════════════════════ */
   var TOOLS = [
     { id: 'hand_pad', label: '손글씨 필기판(화면에 직접 쓰기)', say: '손글씨 · 화면에 쓸게 · 필기판', match: matchHandPad, run: runHandPad },
@@ -681,6 +709,7 @@
     { id: 'forward_request', label: '이든 전달 요청 접수', say: '이든한테 전달해 줘 · 서버 바꿔 줘 · 새 상품 등록해 줘', match: matchForwardW, run: runForwardW },
     { id: 'fee_table', label: '요금표·계산서 펼치기', say: '요금표 보여줘 · 견인표 띄워줘 · 계산서 보여줘', match: matchFeeTable, run: runFeeTable },
     { id: 'fee_calc', label: '견인 요금 계산기', say: '요금 계산해줘 · 계산기 열어줘', match: matchFeeCalc, run: runFeeCalc },
+    { id: 'doc_lookup', label: '견적조회(계산서·동의서·현장 사진)', say: '12가3456 동의서랑 사진 보여 줘 · 어제 견적조회 · 지난 견적 찾아줘', match: matchDocLookup, run: runDocLookup },
   ];
 
   /* 기존 앱 엔진이 이미 잘하는 것은 양보한다(중복·오발동 0) */
@@ -714,6 +743,7 @@
       /* 확장 도구가 더 구체적으로 잡는 말은 기존 엔진(업체검색·화면명령 등)보다 우선 */
       if (matchVehicleW(raw) || matchWarningW(raw) || matchPlacesW(raw) || matchLedgerW(raw) || matchHandDocW(raw) || matchMakeBgW(raw) || matchSizeW(raw) || matchForwardW(raw) || matchEmoFxW(raw) || matchHandPadW(raw)) ov = true;
       if (matchDocSize(raw)) ov = true;   /* v818b — 서류 작게/비율/크게 는 기존 서류 열기·확대 보다 우선 */
+      if (matchDocLookup(raw)) ov = true;   /* v819 — 견적조회(차량번호·어제) 는 기존 서류 열기 보다 우선 */
       if (matchViewNav(raw)) ov = true;   /* v818b — 처음화면/이전 화면 는 cycle·탭 전환보다 우선 */
       if (yieldTo === 'matchChatFontCmd' && matchAppearance(raw)) ov = true;
       if (yieldTo === 'matchCctvDirectCmd' || yieldTo === 'matchDirectModuleCmd' || yieldTo === 'matchCctvMapCmd' || yieldTo === 'matchSituationMonitorCmd') {
@@ -822,13 +852,15 @@
       { type: 'function', name: 'make_background', description: '프리셋에 없는 배경을 제안하거나 확인 후 새로 만들어 등록한다.', parameters: { type: 'object', properties: { raw: { type: 'string' } }, required: [] } },
       { type: 'function', name: 'set_photo_map_size', description: '사진·지도를 조그맣게(PIP) 또는 크게 띄운다.', parameters: { type: 'object', properties: { kind: { type: 'string' }, small: { type: 'boolean' } }, required: [] } },
       { type: 'function', name: 'set_emo_fx', description: '감정 연출(슬픔→빗방울, 기쁨→대화 창 밝아짐)을 켜거나 끈다.', parameters: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] } },
-      { type: 'function', name: 'forward_request', description: '레키가 혼자 못 하는 요청(서버·코드·배포·새 상품 등)을 이든 전달 대기열에 접수한다.', parameters: { type: 'object', properties: { text: { type: 'string' }, kind: { type: 'string' } }, required: ['text'] } }
+      { type: 'function', name: 'forward_request', description: '레키가 혼자 못 하는 요청(서버·코드·배포·새 상품 등)을 이든 전달 대기열에 접수한다.', parameters: { type: 'object', properties: { text: { type: 'string' }, kind: { type: 'string' } }, required: ['text'] } },
+      { type: 'function', name: 'doc_lookup', description: '견적조회를 연다. 저장된 계산서·구난동의서·현장 사진을 차량번호나 날짜(어제·오늘·그제)로 찾는다. “12가3456 동의서랑 사진 보여 줘”, “어제 견적조회”.', parameters: { type: 'object', properties: { car_no: { type: 'string', description: '차량번호(예: 12가3456)' }, day: { type: 'string', description: '오늘|어제|그제' } }, required: [] } }
     ];
   }
   function runById(id, args) {
     var map = { open_room_wall: 'room_wall', room_page: 'room_page', cctv_many: 'cctv_many', open_karaoke: 'karaoke_song', youtube_second: 'youtube_second', show_route: 'route_show', open_fee_calc: 'fee_calc',
       set_echo: 'set_echo', set_text_alpha: 'set_text_alpha', set_ui_color: 'set_ui_color', set_appearance: 'set_appearance', vehicle_spec: 'vehicle_spec', warning_light: 'warning_light',
-      nearby_food: 'nearby_food', ledger_make: 'ledger_make', hand_doc: 'hand_doc', make_background: 'make_background', set_photo_map_size: 'set_photo_map_size', set_emo_fx: 'set_emo_fx', forward_request: 'forward_request' };
+      nearby_food: 'nearby_food', ledger_make: 'ledger_make', hand_doc: 'hand_doc', make_background: 'make_background', set_photo_map_size: 'set_photo_map_size', set_emo_fx: 'set_emo_fx', forward_request: 'forward_request', doc_lookup: 'doc_lookup' };
+    if (id === 'doc_lookup') a = { carNo: clean(a.car_no || a.carNo || ''), day: clean(a.day || '') };
     var tid = map[id] || id; var a = args || {};
     if (id === 'open_room_wall') a = { count: a.count || 0 };
     if (id === 'open_karaoke') a = { song: clean(a.song || '') };
@@ -862,7 +894,8 @@
     matchEcho: matchEchoW, matchVehicle: matchVehicleW, matchWarning: matchWarningW, matchPlaces: matchPlacesW,
     matchLedger: matchLedgerW, matchHandDoc: matchHandDocW, matchMakeBg: matchMakeBgW, matchSize: matchSizeW, matchEmoFx: matchEmoFxW, matchForwardRequest: matchForwardW,
     matchDocSize: matchDocSize, runDocSize: runDocSize, matchViewNav: matchViewNav, runViewNav: runViewNav,
-    matchHandPad: matchHandPad, runHandPad: runHandPad
+    matchHandPad: matchHandPad, runHandPad: runHandPad,
+    matchDocLookup: matchDocLookup, runDocLookup: runDocLookup
   };
   try { window.__rkVoiceTools818 = VERSION; } catch (e) {}
 })();

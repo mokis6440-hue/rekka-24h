@@ -15710,7 +15710,8 @@
     { k: 'turn', label: '회차비(하체+10km 운임 50%)', short: '회차비', pct: 0, kind: 'turn' },
     { k: 'haz', label: '위험물 100%', short: '위험물', pct: 100, kind: 'haz' },
     { k: 'exp', label: '화약류 200%', short: '화약류', pct: 200, kind: 'haz' },
-    { k: 'rad', label: '방사선 물질 300%', short: '방사선', pct: 300, kind: 'haz' }
+    { k: 'rad', label: '방사선 물질 300%', short: '방사선', pct: 300, kind: 'haz' },
+    { k: 'load30', label: '12t 30% 적재', short: '30%적재', pct: 30, kind: 'pct' }   /* v819 — 12톤 30% 적재 할증(위험물과 중복 방지) */
   ];
   var DS_EXTRAS = [
     { cat: 'special', label: '특수장비', ph: '예: 에어백' },
@@ -15795,33 +15796,47 @@
     /* v815b — 금액 칸 직접 입력(협의 금액): 자동 계산 금액 대신 입력값으로 견인운임을 덮어쓴다(총액·동의서·계산서에 그대로 반영) */
     if (tow.on && ds.amtManual && ds.amtManualVal > 0) { tow.autoAmount = tow.amount; tow.manual = true; tow.amount = Math.round(ds.amtManualVal); }
     c.tow = tow;
-    c.body = { on: !!ds.bodyOn, unit: DS_BODY[seg], amount: ds.bodyOn ? DS_BODY[seg] : 0 };
-    c.turn = { on: !!ds.sur.turn, amount: ds.sur.turn ? Math.round((c.body.amount + DS_TOW[0][seg]) * 0.5) : 0 };
+    /* v819 — 하체작업 5종 소분류(여러 개 선택 · 건수만큼 금액 합산) */
+    var bodyItems = (Object.prototype.toString.call(ds.bodyItems) === '[object Array]') ? ds.bodyItems.filter(function (x) { return !!x; }) : [];
+    var bodyOn = !!ds.bodyOn || bodyItems.length > 0;
+    var bodyCnt = bodyOn ? Math.max(1, bodyItems.length) : 0;
+    c.body = { on: bodyOn, unit: DS_BODY[seg], count: bodyCnt, items: bodyItems.slice(), amount: bodyOn ? DS_BODY[seg] * bodyCnt : 0 };
+    c.turn = { on: !!ds.sur.turn, amount: ds.sur.turn ? Math.round(((c.body.amount + DS_TOW[0][seg]) * 0.5) / 100) * 100 : 0 };
     /* v815k ① — 미체크 항목은 수량 0(표시·계산). 체크(on)된 항목만 1~99(보관일 1~365)로 정규화 */
     function qv(o) { if (!o || !o.on) return 0; var q = Number(o.qty) || 1; if (q < 1) q = 1; if (q > 99) q = 99; return q; }
     var cq = qv(ds.crane), oq = ds.crane.on ? qv(ds.craneOt) : 0, wq = qv(ds.winch), dq = qv(ds.dolly);
     c.crane = { on: !!ds.crane.on, qty: cq, unit: DS_CRANE[seg], amount: ds.crane.on ? DS_CRANE[seg] * cq : 0 };
-    /* v818c — 추가장비사용료(크레인 4시간 초과 추가 사용시간): 시간당 = 구간 크레인 기본 4시간 요금 ÷ 4 × 추가시간 × 크레인 대수 · 크레인 0대면 자동 0/숨김 */
-    var otOn = !!(ds.crane.on && ds.craneOt.on && oq > 0);
-    c.craneOt = { on: otOn, qty: oq, unit: DS_CRANE_OT[seg], craneQty: cq, amount: otOn ? DS_CRANE_OT[seg] * oq * Math.max(1, cq) : 0 };
+    /* v818c — 추가장비사용료(크레인 4시간 초과 추가 사용시간): 시간당 = 구간 크레인 기본 4시간 요금 ÷ 4 × 추가시간 × 크레인 대수 · 크레인 0대면 자동 0/숨김
+       v819 — 국토교통부 규칙 ④: 승용·12인승 이하 승합(1구간 포함)은 크레인 초과시간 불인정 */
+    var carStr = String(ds.carType || '');
+    var otBlocked = (seg === 0) || /(승용|승합|세단|SUV|경차|인승)/i.test(carStr);
+    var otOn = !!(ds.crane.on && ds.craneOt.on && oq > 0) && !otBlocked;
+    c.craneOt = { on: otOn, qty: oq, unit: DS_CRANE_OT[seg], craneQty: cq, blocked: otBlocked, amount: otOn ? DS_CRANE_OT[seg] * oq * Math.max(1, cq) : 0 };
     c.winch = { on: !!ds.winch.on, qty: wq, unit: DS_WINCH[seg], amount: ds.winch.on ? DS_WINCH[seg] * wq : 0 };
     c.dolly = { on: !!ds.dolly.on, qty: dq, unit: DS_DOLLY, amount: ds.dolly.on ? DS_DOLLY * dq : 0 };
     var days = ds.store.on ? (Number(ds.store.days) || 1) : 0; if (ds.store.on) { if (days < 1) days = 1; if (days > 365) days = 365; }
     var sraw = DS_STORE[seg] * days;
     c.store = { on: !!ds.store.on, days: days, unit: DS_STORE[seg], raw: sraw, amount: ds.store.on ? Math.min(sraw, DS_STORE_CAP) : 0, capped: !!ds.store.on && sraw > DS_STORE_CAP };
+    c.safety = { on: !!ds.safetyOn, flame: !!ds.safetyFlame, amount: ds.safetyOn ? (15000 + (ds.safetyFlame ? 15000 : 0)) : 0 };
     c.surList = []; c.pctSum = 0;
+    /* v819 — 규칙 ②: 위험물(4) ↔ 12t 30% 적재(5) 중복 방지(위험물류를 골랐으면 30% 적재는 제외) */
+    var hazOn = !!(ds.sur.haz || ds.sur.exp || ds.sur.rad);
+    c.surConflict = false;
     DS_SURS.forEach(function (s) {
       if (!ds.sur[s.k]) return;
-      if (s.kind === 'pct' || s.kind === 'haz') { c.pctSum += s.pct; c.surList.push({ k: s.k, short: s.short, pct: s.pct }); }
+      if (s.kind === 'pct' || s.kind === 'haz') {
+        if (s.k === 'load30' && hazOn) { c.surConflict = true; return; }
+        c.pctSum += s.pct; c.surList.push({ k: s.k, short: s.short, pct: s.pct });
+      }
     });
-    c.surBase = c.tow.amount + c.body.amount;
+    /* v819 — 규칙 ①: 할증은 견인운임 + 하체작업비 + 안전조치비에만 적용(크레인·윈치 제외) · 규칙 ③: 소계 ① 100원 단위 반올림 */
+    c.surBase = c.tow.amount + c.body.amount + c.safety.amount;
     c.surAmt = Math.round(c.surBase * c.pctSum / 100);
     var ex = [];
     ds.extras.forEach(function (e) { ex.push({ id: e.id, cat: e.cat, name: e.name || '', amount: Math.max(0, Number(e.amount) || 0), receipt: e.receipt || '' }); });
     c.extras = ex;
     c.extrasTotal = ex.reduce(function (a, e) { return a + (e.amount || 0); }, 0);
-    c.safety = { on: !!ds.safetyOn, flame: !!ds.safetyFlame, amount: ds.safetyOn ? (15000 + (ds.safetyFlame ? 15000 : 0)) : 0 };
-    c.sub1 = c.surBase + c.surAmt + c.turn.amount + c.safety.amount;
+    c.sub1 = Math.floor((c.surBase + c.surAmt + c.turn.amount) / 100) * 100;   /* v819 — 소계 ① 100원 단위 절사(100원 미만 단수) */
     c.sub2 = c.crane.amount + c.craneOt.amount + c.winch.amount + c.dolly.amount + c.store.amount + c.extrasTotal;
     c.total = c.sub1 + c.sub2;
     return c;
@@ -15860,7 +15875,7 @@
   function dsSummaryLines(c) {
     var L = [];
     if (c.tow.on) L.push('견인운임 · ' + c.segLabel + ' · ' + dsKmText(c) + ' — ' + won(c.tow.amount));
-    if (c.body.on) L.push('하체작업비 — ' + won(c.body.amount));
+    if (c.body.on) L.push('하체작업비 ' + (c.body.count > 1 ? ('× ' + c.body.count + '건 ') : '') + (c.body.items && c.body.items.length ? ('(' + c.body.items.join(' · ') + ') ') : '') + '— ' + won(c.body.amount));
     if (c.safety && c.safety.on) L.push('안전조치비' + (c.safety.flame ? '(불꽃신호기)' : '') + ' — ' + won(c.safety.amount));
     if (c.turn.on) L.push('회차비(하체+10km 운임 50%) — ' + won(c.turn.amount));
     if (c.surAmt > 0) L.push('할증료 ' + c.surList.map(function (q) { return q.short + ' ' + q.pct + '%'; }).join('·') + ' — ' + won(c.surAmt));
@@ -15881,7 +15896,11 @@
     var m = String(ds.carType || '').match(/(\d+(?:\.\d+)?)\s*톤/);
     return m ? m[1] : '';
   }
-  function dsInvBodyMemo(c) { return String(ds.bodyMemo || '').trim() || (c.body.on ? '하체작업' : ''); }
+  function dsInvBodyMemo(c) {
+    var its = (c && c.body && c.body.items) ? c.body.items : [];
+    if (its.length) return '하체작업 (' + its.join(' · ') + ')';
+    return String(ds.bodyMemo || '').trim() || (c.body.on ? '하체작업' : '');
+  }
   function dsInvSafetyMemo(c) { return String(ds.safetyMemo || '').trim() || (c.safety.on ? (c.safety.flame ? '불꽃신호기' : '안전조치') : ''); }
   function dsInvWinchMemo(c) { return String(ds.winchMemo || '').trim() || (c.winch.on ? '윈치 작업' : ''); }
   function dsInvExtrasDetail(c, att) {
@@ -16509,6 +16528,7 @@
     try { dsRenderSums(c); } catch (eSum0) {}
     try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, amtManual: !!ds.amtManual, amtManualVal: ds.amtManualVal, towAuto: (c.tow.autoAmount != null ? c.tow.autoAmount : c.tow.amount), carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts }; } catch (e1) {}
     try { sfRender(c); } catch (eSfR) {}   /* v815z — 단순 요금계산기 실시간 동기화 */
+    try { if (window.__rk819 && window.__rk819.onSync) window.__rk819.onSync(c, att); } catch (e819) {}
     return c;
   }
   function $$$(r, sel) { return Array.prototype.slice.call(r.querySelectorAll(sel)); }
@@ -16539,6 +16559,7 @@
       if (state.view === 'docset') { try { dsFitAll(); } catch (e0) {} }
     }
     try { window.__talkDSPage = p; window.__talkDSPager = { page: p, num: (p + 1) + '/3', prevOff: p <= 0, nextOff: p >= 2 }; } catch (e1) {}
+    try { if (window.__rk819 && window.__rk819.onPage) window.__rk819.onPage(p); } catch (e819p) {}
     /* v815f — 서류 세트 탭 전환도 1겹: 뒤로가기 1번 = 직전에 보던 장으로 복귀 */
     if (!opts.silent && state.view === 'docset' && !rkReverting && dsPrevPageForZoom !== p) {
       (function (prevP) {
@@ -16810,6 +16831,7 @@
       window.__talkDSSignBtn = btn ? { disabled: !!btn.disabled, cls: btn.className, alpha: getComputedStyle(btn).opacity } : null;
     } catch (e0) {}
     try { dsRenderSums(); } catch (eSumS) {}
+    try { if (window.__rk819 && window.__rk819.onSign) window.__rk819.onSign(); } catch (e819s) {}
   }
 
   function dsInitSign(force) {
@@ -17857,6 +17879,7 @@
     return pages;
   }
   async function dsPreview(kind) {
+    if (window.__rk819 && window.__rk819.preview) { try { var p819 = window.__rk819.preview(kind); if (p819) return p819; } catch (e819pv) {} }
     kind = kind || dsKindForPage();
     var pages = await dsRenderCanvases(kind);
     var stage = document.getElementById('dsPrevStage');
@@ -18514,6 +18537,7 @@
     return ds.lastExport;
   }
   async function dsSavePdf(kind) {
+    if (window.__rk819 && window.__rk819.printNow) { try { var r819 = await window.__rk819.printNow(kind); if (r819) return r819; } catch (e819pr) {} }
     kind = kind || dsKindForPage();
     var pages = await dsRenderCanvases(kind);
     var title = dsFileBase(kind === 'consent' ? '구난동의서' : '표준요금계산서');
@@ -18958,6 +18982,7 @@
     dsSetPage(pg, { silent: true });
     dsSetFeeTab(ds.feeTab || 1);
     dsSync();
+    try { if (window.__rk819 && window.__rk819.ensure) window.__rk819.ensure(); } catch (e819e) {}
     try { dsFitAll(); } catch (e0) {}
     /* v813 — 열리자마자 자동 100% 확장(입력창 위 경계) */
     try { if (!(window.__rkDocSmall && window.__rkDocSmall.on)) dsAutoExpand(); } catch (eAuto) {}

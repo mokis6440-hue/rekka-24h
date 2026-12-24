@@ -21,7 +21,7 @@
   if (!root) return;
 
   var SCREENS = {
-    home:     { folder: '홈',        name: '포트폴리오 무대' },
+    home:     { folder: '홈',        name: '레키와 대화' },   /* v819(제보 #163211) — 홈 상단 기본값 «홈 · 레키와 대화» */
     reel:     { folder: '방송·정보', name: '공지사항 TV' },
     gonow:    { folder: '출동·CCTV', name: '바로출동' },
     cam:      { folder: '만능·서류', name: '만능 카메라' },
@@ -78,7 +78,7 @@
   var HOME_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>';
   var crumb = document.createElement('div');
   crumb.id = 'rkOCrumb';
-  crumb.innerHTML = '<small>홈</small><b>포트폴리오 무대</b>';
+  crumb.innerHTML = '<small>홈</small><b>레키와 대화</b>';
 
   var extra = document.createElement('span');
   extra.id = 'rkOExtra'; extra.className = 'rk-o-extra';

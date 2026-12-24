@@ -349,7 +349,38 @@
     return String(raw || '') + (m ? ((raw ? '\n' : '') + '[기타 사항] ' + m) : '');
   }
   /* ── v815j — talk.html 에 세금계산서/명함 패널이 없을 때 자체 문서 패널을 연다 ── */
-  function showDocSheet(kind, raw, memo) {
+  function vcardEscape(v) { return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\r?\n/g, '\\n'); }
+  function vcardBuild(fields, memo) {
+    var g = function (nm) { for (var i = 0; i < fields.length; i++) if (fields[i][0] === nm) return String(fields[i][1] || '').trim(); return ''; };
+    var fn = g('이름') || '이름없음', org = g('회사·상호'), title = g('직책'), tel = g('전화'), mail = g('이메일'), addr = g('주소');
+    var L = ['BEGIN:VCARD', 'VERSION:3.0', 'N;CHARSET=UTF-8:' + vcardEscape(fn) + ';;;;', 'FN;CHARSET=UTF-8:' + vcardEscape(fn)];
+    if (org) L.push('ORG;CHARSET=UTF-8:' + vcardEscape(org));
+    if (title) L.push('TITLE;CHARSET=UTF-8:' + vcardEscape(title));
+    if (tel) L.push('TEL;TYPE=CELL:' + teleClean(tel));
+    if (mail) L.push('EMAIL;TYPE=WORK:' + mail);
+    if (addr) L.push('ADR;TYPE=WORK;CHARSET=UTF-8:;;' + vcardEscape(addr) + ';;;;');
+    if (memo) L.push('NOTE;CHARSET=UTF-8:' + vcardEscape(memo));
+    L.push('END:VCARD');
+    return L.join('\r\n') + '\r\n';
+  }
+  function teleClean(t) { return String(t || '').replace(/[^0-9+\-]/g, ''); }
+  function vcardDownload(fields, memo) {
+    try {
+      var fn = '명함';
+      for (var i = 0; i < fields.length; i++) if (fields[i][0] === '이름' && fields[i][1]) { fn = String(fields[i][1]).trim().replace(/[\\/:*?"<>|]/g, '') || '명함'; break; }
+      var txt = vcardBuild(fields, memo);
+      var blob = new Blob([txt], { type: 'text/vcard;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = fn + '.vcf'; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.parentNode.removeChild(a); URL.revokeObjectURL(url); } catch (e0) {} }, 1200);
+      try { window.__rkCardVcf = { name: fn, len: txt.length, hasOrg: /ORG/.test(txt), hasTitle: /TITLE/.test(txt), hasTel: /TEL/.test(txt), hasMail: /EMAIL/.test(txt), hasAddr: /ADR/.test(txt), at: Date.now() }; } catch (e1) {}
+      toast('연락처 파일(.vcf)을 내려받았어요 — 열면 연락처 앱에 바로 저장됩니다');
+      return txt;
+    } catch (e2) { toast('연락처 파일을 만들지 못했어요'); return ''; }
+  }
+
+  function showDocSheet(kind, raw, memo, pf) {
     close();
     var p = document.getElementById('rkd-docpanel');
     if (!p) {
@@ -359,7 +390,7 @@
       document.body.appendChild(p);
     }
     var txt = String(raw || '');
-    var tel = (txt.match(/(01[016789]-?\d{3,4}-?\d{4})/) || [''])[0];
+    var tel = (txt.match(/(01[016789]-?\d{3,4}-?\d{4})/) || txt.match(/(0\d{1,2}-\d{3,4}-\d{4})/) || [''])[0];
     var mail = (txt.match(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/) || [''])[0];
     var plate = (txt.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/) || [''])[0].replace(/\s+/g, '');
     var amt = (txt.match(/([0-9][0-9,]{2,})\s*원/) || ['', ''])[1].replace(/[^0-9]/g, '');
@@ -367,9 +398,10 @@
     var first = lines0[0] || '';
     var isTax = kind === 'tax';
     var title = isTax ? '세금계산서' : '명함';
+    pf = pf || null;
     var flds = isTax
       ? [['상호', first.slice(0, 30)], ['사업자등록번호', (txt.match(/(\d{3}-?\d{2}-?\d{5})/) || [''])[0]], ['대표자', lines0[1] || ''], ['품목', first.slice(0, 30)], ['공급가액(원)', amt], ['이메일', mail], ['연락처', tel]]
-      : [['이름', first.slice(0, 20)], ['회사·상호', lines0[1] || ''], ['전화', tel], ['이메일', mail], ['주소', lines0[2] || '']];
+      : [['이름', (pf && pf.name) || first.slice(0, 20)], ['회사·상호', (pf && pf.company) || lines0[1] || ''], ['직책', (pf && pf.title) || ''], ['전화', (pf && pf.tel) || tel], ['이메일', (pf && pf.email) || mail], ['주소', (pf && pf.addr) || (lines0[2] && !/^\d{2,3}-/.test(lines0[2]) ? lines0[2] : '')]];
     var fh = '';
     flds.forEach(function (f, i) {
       fh += '<label class="rkd-dp-f"><b>' + esc(f[0]) + '</b><input id="rkd-dp-f' + i + '" type="text" value="' + esc(f[1]) + '" placeholder="' + esc(f[0]) + '"></label>';
@@ -382,7 +414,7 @@
       + '<div class="rkd-dp-grid">' + fh + '</div>'
       + '<label class="rkd-dp-f rkd-dp-memo"><b>기타 사항(직접 메모)</b><textarea id="rkd-dp-memo" rows="2" maxlength="300" placeholder="필요한 메모·특이사항을 직접 적어 주세요"></textarea></label>'
       + '<div class="rkd-dp-scan">' + esc(txt ? txt.slice(0, 300) : '아직 스캔한 글자가 없어요 — 사진을 찍으면 여기에 채워져요' + (plate ? ' · 차량번호 ' + plate : '')) + '</div></div>'
-      + '<div class="rkd-dp-ft"><button type="button" class="rkd-dp-btn" id="rkd-dp-copy">내용 복사</button><button type="button" class="rkd-dp-btn" id="rkd-dp-close">닫기</button></div>'
+      + '<div class="rkd-dp-ft">' + (isTax ? '' : '<button type="button" class="rkd-dp-btn vcf" id="rkd-dp-vcf">연락처 저장 .vcf</button>') + '<button type="button" class="rkd-dp-btn" id="rkd-dp-copy">내용 복사</button><button type="button" class="rkd-dp-btn" id="rkd-dp-close">닫기</button></div>'
       + '</div>';
     p.hidden = false;
     try { document.getElementById('rkd-dp-memo').value = String(memo || ''); } catch (eM0) {}
@@ -392,6 +424,16 @@
     });
     document.getElementById('rkd-dp-x').onclick = function () { p.hidden = true; };
     document.getElementById('rkd-dp-close').onclick = function () { p.hidden = true; };
+    var vcfBtn = document.getElementById('rkd-dp-vcf');
+    if (vcfBtn) vcfBtn.onclick = function () {
+      var vals = [];
+      Array.prototype.forEach.call(p.querySelectorAll('.rkd-dp-f'), function (lb) {
+        var inp = lb.querySelector('input'); var b = lb.querySelector('b');
+        vals.push([b ? b.textContent : '', inp ? inp.value : '']);
+      });
+      var mv = document.getElementById('rkd-dp-memo');
+      vcardDownload(vals, mv ? mv.value : '');
+    };
     /* v816b ④ — 세금계산서: 클립보드에 복사해 둔 글자 «전체 붙여넣기 → 자동 채우기» */
     var dpPaste = document.getElementById('rkd-dp-paste');
     if (dpPaste) dpPaste.onclick = function () {
@@ -589,6 +631,17 @@
         return;
       }
       if (kind === 'card') {
+        /* v819(제보 #163205) — 만능 카메라 «사진 탭 저장·분석»이 읽은 명함 결과를 그대로 채운다 */
+        if (!hasText && window.__talkCamLastRes) {
+          var cr = window.__talkCamLastRes;
+          if (cr && (cr.cardName || cr.cardCompany || /명함|card/i.test(String(cr.kind || cr.name || '')))) {
+            var cT = [cr.cardName, cr.cardCompany, cr.cardTitle, (cr.cardPhone || cr.phone), (cr.cardEmail || cr.email), (cr.cardAddr || cr.address), cr.summary].filter(Boolean).join('\n');
+            if (cT) { raw = cT; all = withMemo(raw); hasText = true; }
+            showDocSheet('card', raw, memo, { name: cr.cardName || '', company: cr.cardCompany || '', title: cr.cardTitle || '', tel: cr.cardPhone || cr.phone || '', email: cr.cardEmail || cr.email || '', addr: cr.cardAddr || cr.address || '' });
+            try { window.__rkDocScanOpened = { kind: 'card', target: 'docpanel-card-cam', hasText: hasText, memo: memo, at: Date.now() }; } catch (eCd8) {}
+            return;
+          }
+        }
         if (typeof window.rkCardOpen === 'function') {
           close();
           try { window.rkCardOpen(); } catch (e0) {}

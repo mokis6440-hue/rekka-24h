@@ -677,6 +677,11 @@
     } catch (e) { return false; }
   }
   function tickDocsetView() {
+    /* v819 — 3장 세트 개편(#rk819Top/#rk819Host/#rk819Bottom)이 열려 있으면 옛 dsFull(전면 개방) 자동 열기 금지 */
+    if (window.__rk819 && window.__rk819.ownsDocset && window.__rk819.ownsDocset()) {
+      try { if (window.__talk && window.__talk.dsFullIsOpen && window.__talk.dsFullIsOpen()) window.__talk.dsCloseFull(true); } catch (e819c) {}
+      return;
+    }
     var v = view();
     if (v === 'docset') {
       if (DS.lastView !== 'docset') { DS.suppressReopen = false; DS.lastView = 'docset'; }
