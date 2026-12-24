@@ -633,7 +633,7 @@
     /* 일반 방문자 — 개선·피드백 접수창(대문 위로 띄운다) */
     try { document.body.classList.add('rk-fb-over-gate'); } catch (eO0) {}
     if (call(function () { return window.openFeedback ? window.openFeedback(true) : false; })) {
-      try { say('개선할 부분이나 불편한 점을 적어 주세요. 보내기를 누르면 사장님께 바로 접수됩니다.'); } catch (e0) {}
+      try { say('개선할 부분이나 불편한 점을 적어 주세요. 보내기를 누르면 관리자에게 바로 접수됩니다.'); } catch (e0) {}
       return;
     }
     gateLockShow();
@@ -3522,7 +3522,7 @@
   /* ── 명령 사전 — 말·글 어느 쪽이든 같은 표로 알아본다 ─────────────────── */
   var MOODS = [
     { a: 'clap', ms: 3400, re: /박수|짝짝|짝짝짝|짝\s*짝|clap|손뼉/i,
-      tx: '짝짝짝! 박수 보내 드립니다, 사장님!', fx: clapFx },
+      tx: '짝짝짝! 박수 보내 드립니다, 관리자!', fx: clapFx },
     { a: 'cry', ms: 4200, re: /눈물|울어|울어봐|울지|울고|엉엉|흐엉|훌쩍|cry|sad|슬퍼|슬픈|슬프|서러|속상|시무룩/i,
       tx: '흑… 마음이 짠하네요. 제가 옆에 있을게요.', fx: cryFx },
     { a: 'laugh', ms: 3400, re: /웃어|웃어봐|웃음|하하|호호|히히|ㅋㅋ|기뻐|기쁨|행복|신나서\s*웃|해피|happy|laugh/i,
@@ -3534,7 +3534,7 @@
     { a: 'greet', ms: 3000, re: /인사|안녕|하이|반가|hello|hi\b/i,
       tx: '안녕하세요! 레키예요!', fx: greetFx },
     { a: 'heart', ms: 3400, re: /하트|사랑|러브|love|애정/i,
-      tx: '사랑해요, 사장님!', fx: heartFx },
+      tx: '사랑해요, 관리자!', fx: heartFx },
     { a: 'angry', ms: 3000, re: /화내|화나|화난|짜증|분노|열받|빡치|으르렁|angry/i,
       tx: '으으… 같이 화내 드릴게요!', fx: angryFx },
     { a: 'surprise', ms: 2600, re: /놀라|깜짝|헉|어머|놀래|surprise/i,
@@ -3542,7 +3542,7 @@
     { a: 'sleepy', ms: 3200, re: /졸려|졸음|졸리|잘래|자자|피곤|sleepy/i,
       tx: '하암… 저도 잠깐 졸려 오네요.', fx: sleepyFx },
     { a: 'thumb', ms: 2800, re: /엄지|따봉|최고야|멋져|멋있|잘했|칭찬/i,
-      tx: '최고입니다, 사장님!', fx: thumbFx }
+      tx: '최고입니다, 관리자!', fx: thumbFx }
   ];
 
   /* ── 효과 그림 ────────────────────────────────────────────────────────── */
@@ -3905,9 +3905,9 @@
     /* v731 (사장님 지시) — 「생활편의」 통합 배너: 운전·차량 7 + 주부·생활·2040·매장 7 = 14가지 */
     var lifeB = el('div', 'rka-life');
     lifeB.innerHTML =
-      '<button type="button" class="rka-life-btn" id="rka-life" aria-label="생활편의 — 운전·차량·주부·생활·2040·사장님 14가지 통합 메뉴 열기">'
+      '<button type="button" class="rka-life-btn" id="rka-life" aria-label="생활편의 — 운전·차량·주부·생활·2040·관리자 14가지 통합 메뉴 열기">'
       + '<span class="rka-life-ico" aria-hidden="true">' + ICON('i-sparkle', 20) + '</span>'
-      + '<span class="rka-life-tx"><b>생활편의</b><i>운전·차량 · 주부·생활 · 2040 · 사장님 — 14가지 원터치</i></span>'
+      + '<span class="rka-life-tx"><b>생활편의</b><i>운전·차량 · 주부·생활 · 2040 · 관리자 — 14가지 원터치</i></span>'
       + '<span class="rka-life-go">열기</span></button>';
     inner.appendChild(lifeB);
 

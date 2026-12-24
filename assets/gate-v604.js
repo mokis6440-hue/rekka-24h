@@ -130,7 +130,7 @@
     /* 일반 방문자 — 개선·피드백 접수창(대문 위로 띄운다) */
     try { document.body.classList.add('rk-fb-over-gate'); } catch (eO0) {}
     if (call(function () { return window.openFeedback ? window.openFeedback(true) : false; })) {
-      try { say('개선할 부분이나 불편한 점을 적어 주세요. 보내기를 누르면 사장님께 바로 접수됩니다.'); } catch (e0) {}
+      try { say('개선할 부분이나 불편한 점을 적어 주세요. 보내기를 누르면 관리자에게 바로 접수됩니다.'); } catch (e0) {}
       return;
     }
     gateLockShow();

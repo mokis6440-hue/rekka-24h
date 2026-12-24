@@ -124,7 +124,7 @@
       + '<div class="rkt-stage" id="rktStage">'
       +   '<section class="rkt-side rkt-them" id="rktThem" aria-label="상대방 말풍선 — 상대 언어">'
       +     '<div class="rkt-sidehd"><span class="rkt-who" id="rktThemLang">🇻🇳 Tiếng Việt</span><span class="rkt-badge">상대방</span></div>'
-      +     '<div class="rkt-bubble" id="rktThemBubble" aria-live="polite"><span class="rkt-ph is-empty" id="rktThemText"></span></div>'
+      +     '<div class="rkt-bubble" id="rktThemBubble" aria-live="polite"><span class="rkt-live" aria-hidden="true"><span class="rkt-lamp rkt-lamp-listen"><i></i>듣기</span><span class="rkt-lamp rkt-lamp-speak"><i></i>말하기</span></span><span class="rkt-ph is-empty" id="rktThemText"></span></div>'
       +     '<div class="rkt-sub" id="rktThemSub"></div>'
       +     '<div class="rkt-row">'
       +       '<button type="button" class="rkt-mic" id="rktThemMic" aria-label="상대방 말하기 — 누르고 상대 언어로 말하면 한국어로 통역">🎤 상대방 말하기</button>'
@@ -139,7 +139,7 @@
       +   '</div>'
       +   '<section class="rkt-side rkt-me" id="rktMe" aria-label="내 말풍선 — 한국어">'
       +     '<div class="rkt-sidehd"><span class="rkt-who">🇰🇷 한국어 · 나</span><span class="rkt-badge">나</span></div>'
-      +     '<div class="rkt-bubble" id="rktMeBubble" aria-live="polite"><span class="rkt-ph is-empty" id="rktMeText"></span></div>'
+      +     '<div class="rkt-bubble" id="rktMeBubble" aria-live="polite"><span class="rkt-live" aria-hidden="true"><span class="rkt-lamp rkt-lamp-listen"><i></i>듣기</span><span class="rkt-lamp rkt-lamp-speak"><i></i>말하기</span></span><span class="rkt-ph is-empty" id="rktMeText"></span></div>'
       +     '<div class="rkt-sub" id="rktMeSub"></div>'
       +     '<div class="rkt-row">'
       +       '<button type="button" class="rkt-mic" id="rktMeMic" aria-label="내 말하기 — 누르고 한국어로 말하면 상대 언어로 통역">🎤 내 말하기</button>'
@@ -153,7 +153,7 @@
       +   '<div class="rkt-room-hd"><span class="rkt-room-pill" id="rktRoomStat">📱 2폰 연동 중</span>'
       +     '<button type="button" class="rkt-room-btn" id="rktRoomQr">QR·링크</button>'
       +     '<button type="button" class="rkt-room-btn" id="rktRoomSingle">1폰 모드</button></div>'
-      +   '<div class="rkt-room-bub" id="rktRoomBub" aria-live="polite"><span class="rkt-ph is-empty" id="rktRoomText"></span></div>'
+      +   '<div class="rkt-room-bub" id="rktRoomBub" aria-live="polite"><span class="rkt-live" aria-hidden="true"><span class="rkt-lamp rkt-lamp-listen"><i></i>듣기</span><span class="rkt-lamp rkt-lamp-speak"><i></i>말하기</span></span><span class="rkt-ph is-empty" id="rktRoomText"></span></div>'
       +   '<div class="rkt-sub" id="rktRoomSub"></div>'
       +   '<div class="rkt-row">'
       +     '<button type="button" class="rkt-mic" id="rktRoomMic" aria-label="내 말하기 — 누르고 내 언어로 말하면 상대 폰에 상대 언어로 통역">🎤 내 말하기</button>'
@@ -253,10 +253,9 @@
   }
 
   /* ── 상태를 화면에 그리기 ─────────────────────────────────────────────────── */
+  /* ── v832 — 큰 박스는 번역 글씨 전용 TV 모니터: 빈 화면 안내는 «말하기» 버튼처럼 보이지 않게 중립 문구 ── */
   function placeholderFor(side) {
-    if (side === 'them') return '🎤 상대방 말하기 — ' + (LANG[trState.lang] ? LANG[trState.lang].name : '') + '로 말해요';
-    if (side === 'room') return '🎤 ' + langLabel(trState.myLang).replace(/^[^\s]+ /, '') + '로 말해요';
-    return '🎤 내 말하기 — 한국어로 말해요';
+    return '통역 문장이 여기에 표시돼요';
   }
   function setPh(node, text, empty) {
     if (!node) return;
@@ -336,12 +335,20 @@
   function speakTTS(text, lang, side) {
     text = String(text || ''); if (!text) return;
     trState.lastSpoken = { text: text, lang: lang, side: side || '', at: Date.now(), count: (trState.lastSpoken ? trState.lastSpoken.count : 0) + 1 };
+    /* v832 — 말하기(TTS) 2상태 점등: 말하는 동안 data-speak-side → 초록/민트 펄스 */
+    try {
+      el.setAttribute('data-speak-side', side || '');
+      clearTimeout(speakTTS._t);
+      var _dur = Math.max(1600, Math.min(12000, text.length * 190));
+      speakTTS._t = setTimeout(function () { try { if (el.getAttribute('data-speak-side') === (side || '')) el.removeAttribute('data-speak-side'); } catch (eT1) {} }, _dur);
+    } catch (eSp0) {}
     try {
       var syn = window.speechSynthesis;
       if (!syn || typeof SpeechSynthesisUtterance === 'undefined') return;
       try { syn.cancel(); } catch (e0) {}
       var u = new SpeechSynthesisUtterance(text);
       u.lang = speechCode(lang); u.rate = 0.95; u.pitch = 1;
+      u.onend = function () { try { if (el.getAttribute('data-speak-side') === (side || '')) el.removeAttribute('data-speak-side'); } catch (eE1) {} };
       syn.speak(u);
     } catch (e1) {}
   }
@@ -512,6 +519,7 @@
     try { if (trState.rec) { trState.rec.onend = null; trState.rec.onresult = null; trState.rec.onerror = null; trState.rec.stop(); } } catch (e0) {}
     trState.rec = null; trState.recSide = '';
     try { els.meMic.classList.remove('is-rec'); els.themMic.classList.remove('is-rec'); els.roomMic.classList.remove('is-rec'); } catch (e1) {}
+    try { el.removeAttribute('data-rec-side'); } catch (e2) {}
   }
   function toggleRec(side) {
     if (trState.recSide === side && trState.rec) { stopRec(); toast('듣기를 멈췄어요'); return; }
@@ -539,6 +547,7 @@
       trState.rec = rec; trState.recSide = side;
       var btn = side === 'them' ? els.themMic : (side === 'room' ? els.roomMic : els.meMic);
       if (btn) btn.classList.add('is-rec');
+      try { el.setAttribute('data-rec-side', side); } catch (eR0) {}
       rec.start();
       toast('듣고 있어요 — 말해 주세요');
     } catch (e2) { toast('마이크를 시작하지 못했어요 — 아래 칸에 직접 입력해 주세요'); stopRec(); }

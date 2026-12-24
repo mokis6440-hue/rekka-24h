@@ -161,9 +161,9 @@
     /* v731 (사장님 지시) — 「생활편의」 통합 배너: 운전·차량 7 + 주부·생활·2040·매장 7 = 14가지 */
     var lifeB = el('div', 'rka-life');
     lifeB.innerHTML =
-      '<button type="button" class="rka-life-btn" id="rka-life" aria-label="생활편의 — 운전·차량·주부·생활·2040·사장님 14가지 통합 메뉴 열기">'
+      '<button type="button" class="rka-life-btn" id="rka-life" aria-label="생활편의 — 운전·차량·주부·생활·2040·관리자 14가지 통합 메뉴 열기">'
       + '<span class="rka-life-ico" aria-hidden="true">' + ICON('i-sparkle', 20) + '</span>'
-      + '<span class="rka-life-tx"><b>생활편의</b><i>운전·차량 · 주부·생활 · 2040 · 사장님 — 14가지 원터치</i></span>'
+      + '<span class="rka-life-tx"><b>생활편의</b><i>운전·차량 · 주부·생활 · 2040 · 관리자 — 14가지 원터치</i></span>'
       + '<span class="rka-life-go">열기</span></button>';
     inner.appendChild(lifeB);
 

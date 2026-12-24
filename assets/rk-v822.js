@@ -87,31 +87,10 @@
     }
   }
 
-  /* ── 레키 핀 위 안내 문구 ──────────────────────────────────────────────── */
+  /* ── 레키 핀 위 안내 문구 — v832: «레키 누르면 바로 출동» 말풍선 완전 제거 (단독 바로출동·멀티 2/3 전체) ── */
   function applyBubbles() {
-    var list = qa('#gnPinBubble, .gn-pin-bubble, .tr-mm-pin-bubble');
-    for (var i = 0; i < list.length; i++) {
-      var b = list[i];
-      if (!b) continue;
-      if (norm(b.textContent) !== BUBBLE_TX) b.textContent = BUBBLE_TX;
-      if (b.getAttribute('data-rk822-bubble') !== '1') b.setAttribute('data-rk822-bubble', '1');
-    }
-    /* 지도가 다시 그려지며 말풍선이 잠시 사라졌으면 보강 (rk-v816g 와 같은 방식) */
-    var pin = id('gnPin');
-    if (pin && pin.parentNode && !pin.parentNode.querySelector('.gn-pin-bubble')) {
-      var nb = document.createElement('span');
-      nb.className = 'gn-pin-bubble'; nb.id = 'gnPinBubble'; nb.setAttribute('aria-hidden', 'true');
-      nb.setAttribute('data-rk822-bubble', '1'); nb.textContent = BUBBLE_TX;
-      if (pin.nextSibling) pin.parentNode.insertBefore(nb, pin.nextSibling); else pin.parentNode.appendChild(nb);
-    }
-    qa('.tr-mm-tile[data-kind="gonow"] .tr-mm-map').forEach(function (m) {
-      if (!m.querySelector('.tr-mm-pin-bubble')) {
-        var pb = document.createElement('span');
-        pb.className = 'tr-mm-pin-bubble'; pb.setAttribute('aria-hidden', 'true');
-        pb.setAttribute('data-rk822-bubble', '1'); pb.textContent = BUBBLE_TX;
-        m.appendChild(pb);
-      }
-    });
+    /* v832 — 말풍선을 새로 만들지 않고, 남아 있는 것도 모두 제거 */
+    qa('#gnPinBubble, .gn-pin-bubble, .tr-mm-pin-bubble').forEach(function (b) { try { if (b && b.parentNode) b.parentNode.removeChild(b); } catch (e0) {} });
   }
 
   /* ── 상태 동기화 (50ms 틱) ─────────────────────────────────────────────── */

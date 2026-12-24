@@ -4946,7 +4946,7 @@
       if (kw) return '네! ' + nm + '에서 ‘' + kw + '’ 검색을 준비했어요. 위 화면의 버튼을 누르면 바로 열려요.';
       return '네! ' + nm + ' 화면을 위에 열었어요.';
     }
-    if (act.kind === 'main') return isOwnerAdmin() ? '네! 본 앱을 위 화면에 열게요.' : '본 앱은 사장님 전용 화면이에요. 고객은 톡방 안 기능을 바로 쓸 수 있어요.';
+    if (act.kind === 'main') return isOwnerAdmin() ? '네! 본 앱을 위 화면에 열게요.' : '본 앱은 관리자 전용 화면이에요. 고객은 톡방 안 기능을 바로 쓸 수 있어요.';
     if (act.kind === 'home') return '네, 처음 화면으로 돌아왔어요.';
     if (act.kind === 'glassmenu') return '네! 유리 폴더 전체 메뉴를 폈어요. 폴더를 톡 하면 그 자리에서 아이콘이 펼쳐져요.';
     if (act.kind === 'bgfx') return act.res && act.res.reply ? act.res.reply : '네!';
@@ -11371,19 +11371,14 @@
   function rkOffComments() { try { var a = JSON.parse(localStorage.getItem(RK_OFF_CM_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e0) { return []; } }
   function rkOffCommentsSave(a) { try { localStorage.setItem(RK_OFF_CM_KEY, JSON.stringify((a || []).slice(-40))); } catch (e0) {} }
   function rkOffSeedComments() {
-    var cur = rkOffComments();
-    if (cur.length) return cur;
-    var seed = [
-      { n: '도로지기', t: '빗길에 비상등 켜고 서 있던 차량 바로 앞까지 갔어요 — 안전 확보가 먼저!', at: '방금' },
-      { n: '렉카연대', t: '제보 영상은 확인 후 공식채널에 게시됩니다.', at: '1분 전' }
-    ];
-    rkOffCommentsSave(seed); return seed;
+    /* v832 — 예시(가짜) 댓글(도로지기·렉카연대) 제거: 저장된 실제 댓글만 반환 → 없으면 "첫 댓글을 남겨 보세요" 안내 */
+    return rkOffComments();
   }
   function rkOffCurVid() { return RK_OFF_VIDS.filter(function (x) { return x.id === offPick; })[0] || RK_OFF_VIDS[0]; }
   function rkOffPaintComments() {
     var l = document.getElementById('rkOffCmList'); if (!l) return;
     var cms = rkOffSeedComments();
-    if (!cms.length) { l.innerHTML = '<span class="tr-off-cm-empty">첫 댓글을 남겨 보세요.</span>'; return; }
+    if (!cms.length) { l.innerHTML = '<span class="tr-off-cm-empty">첫 댓글을 남겨 보세요</span>'; return; }
     l.innerHTML = cms.slice(-20).map(function (c) { return '<div class="tr-off-cm-i"><b>' + esc(c.n || '현장 목격') + '</b><span>' + esc(c.t || '') + '</span><em>' + esc(c.at || '') + '</em></div>'; }).join('');
     l.scrollTop = l.scrollHeight;
   }
@@ -11433,14 +11428,13 @@
       + '<div class="tr-off-honest">제보 영상은 확인 후 공식채널에 게시됩니다.</div>'
       + '</div>'
       + '<div class="tr-off-cm" id="rkOffCm">'
-      + '<div class="tr-off-cm-hd">💬 댓글 · 소통 창 <span>0.3초 욕설·스팸 검사 · 글 쓰기 시간 제한 없음</span></div>'
+      + '<div class="tr-off-cm-hd">💬 댓글 · 소통 창 <span>0.3초 욕설·스팸 검사</span></div>'
       + '<div class="tr-off-cm-list" id="rkOffCmList">'
-      + (cms.length ? cms.slice(-20).map(function (c) { return '<div class="tr-off-cm-i"><b>' + esc(c.n || '현장 목격') + '</b><span>' + esc(c.t || '') + '</span><em>' + esc(c.at || '') + '</em></div>'; }).join('') : '<span class="tr-off-cm-empty">첫 댓글을 남겨 보세요.</span>')
+      + (cms.length ? cms.slice(-20).map(function (c) { return '<div class="tr-off-cm-i"><b>' + esc(c.n || '현장 목격') + '</b><span>' + esc(c.t || '') + '</span><em>' + esc(c.at || '') + '</em></div>'; }).join('') : '<span class="tr-off-cm-empty">첫 댓글을 남겨 보세요</span>')
       + '</div>'
       + '<div class="tr-off-cm-in"><input id="rkOffCmName" type="text" maxlength="16" placeholder="이름(선택)" autocomplete="off" aria-label="댓글 이름(선택)" value="' + esc(prevName) + '">'
       + '<input id="rkOffCmText" type="text" data-no-timelimit="1" placeholder="현장 상황 한 줄" autocomplete="off" aria-label="댓글 내용 — 글 쓰는 시간 제한 없음" value="' + esc(prevText) + '">'
       + '<button type="button" id="rkOffCmSend" data-off-send="1">올리기</button></div>'
-      + '<div class="tr-off-cm-note">전송을 누르면 0.3초 욕설·스팸 검사를 거쳐 바로 올라가요. 쓰는 시간은 제한이 없어요.</div>'
       + '<div class="tr-off-cm-status" id="rkOffCmStat" role="status" aria-live="polite"></div>'
       + '</div>'
       + '<div class="tr-off-foot"><button type="button" data-off-gotv="1">📢 공지사항 TV 열기</button><button type="button" data-off-close="1">닫기</button></div>'
@@ -11492,7 +11486,7 @@
     var text = String(inp.value || '').trim();
     if (!text) { if (st) { st.classList.remove('is-block'); st.textContent = '댓글 내용을 적어 주세요.'; } return false; }
     rkOffCmBusy = true;
-    if (st) { st.classList.remove('is-block'); st.textContent = '0.3초 욕설·스팸 검사 중…'; }
+    if (st) { st.classList.remove('is-block'); st.textContent = '검사 중…'; }
     try { window.__rkOffModCheck = { text: text, at: Date.now(), chars: text.length }; } catch (e0) {}
     rkOffModCheck(text).then(function (r) {
       rkOffCmBusy = false;
@@ -11506,7 +11500,7 @@
       rkOffCommentsSave(arr);
       if (inp) inp.value = '';
       rkOffPaintComments();
-      if (st) { st.classList.remove('is-block'); st.textContent = '올라갔어요 · 검사 ' + r.ms + 'ms (0.3초 기준) · 글 쓰기 시간 제한 없음'; }
+      if (st) { st.classList.remove('is-block'); st.textContent = '올라갔어요 · 0.3초 검사 통과 (' + r.ms + 'ms)'; }
       try { window.__rkOffComment = { ok: true, blocked: false, ms: r.ms, text: text, total: arr.length, at: Date.now() }; } catch (e2) {}
     });
     return true;
@@ -14346,7 +14340,7 @@
       + '<div class="tr-fb-card">'
       + '<div class="tr-fb-hd"><span class="tr-fb-ico" aria-hidden="true">💬</span><b>피드백·개선 문의</b>'
       + '<button type="button" class="tr-fb-x" data-fbx="1" aria-label="닫기">✕</button></div>'
-      + '<p class="tr-fb-sub">불편한 점이나 개선할 점을 편하게 적어 주세요. 사장님께 바로 접수돼요.</p>'
+      + '<p class="tr-fb-sub">불편한 점이나 개선할 점을 편하게 적어 주세요. 관리자에게 바로 접수돼요.</p>'
       + '<textarea id="talkFbText" class="tr-fb-ta" rows="4" maxlength="600" placeholder="예: 유리 폴더 글씨가 조금 작아요 · 이 버튼이 안 눌러져요"></textarea>'
       + '<div class="tr-fb-chips">'
       + '<button type="button" class="tr-fb-chip" data-fbq="화면 글씨가 작아요">글씨 작아요</button>'
@@ -15746,7 +15740,7 @@
   var QUICK_INFO = {
     docs: { t: '만능 문서·동의서', d: '현장에서 바로 쓰는 서류를 골라 주세요.', btns: [['구난동의서 열기', 'consent'], ['요금 계산기 열기', 'fee'], ['표준 요금표 보기', 'feeview']] },
     box: { t: '만능 문서함(서류함)', d: '현장에서 바로 쓰는 서류를 골라 주세요.', btns: [['구난동의서 열기', 'consent'], ['요금 계산기 열기', 'fee'], ['표준 요금표 보기', 'feeview']] },
-    reg: { t: '업체·고객 등록', d: '업체·고객·물류회사를 10초 입력으로 접수하고 사장님 1터치 승인으로 연결해요.', btns: [['업체·고객 등록 열기', 'reg']] },
+    reg: { t: '업체·고객 등록', d: '업체·고객·물류회사를 10초 입력으로 접수하고 관리자 1터치 승인으로 연결해요.', btns: [['업체·고객 등록 열기', 'reg']] },
     carreg: { t: '내 차 등록', d: '내 차 등록은 오픈 준비 중이에요. 지금은 요금 계산기로 바로 견적을 내 볼 수 있어요.', soon: true, btns: [['요금 계산기 열기', 'fee']] },
     carinfo: { t: '내 차 정보', d: '내 차 정보는 오픈 준비 중이에요. 지금은 요금 계산기로 바로 견적을 내 볼 수 있어요.', soon: true, btns: [['요금 계산기 열기', 'fee']] },
     grp: { t: '가족·모임방', d: '가족·모임방은 준비하고 있어요.', soon: true, btns: [] },
@@ -15756,7 +15750,7 @@
     promo: { t: '광고·제휴 안내', d: '렉카연대 광고·제휴 문의는 1599-4984로 연락해 주세요.', btns: [['1599-4984 전화 걸기', 'tel:15994984']] },
     radio: { t: '라디오·음악', d: '유튜브에서 음악·라디오를 바로 틀어 드려요.', btns: [['유튜브 열기', 'youtube']] },
     'fn:rkMsgOpen': { t: '레키 메신저', d: '레키 메신저는 준비하고 있어요.', soon: true, btns: [] },
-    mainapp: { t: '본 앱', d: '본 앱은 사장님 전용 화면이에요. 고객은 톡방 안에서 바로 쓸 수 있어요.', soon: true, btns: [] },
+    mainapp: { t: '본 앱', d: '본 앱은 관리자 전용 화면이에요. 고객은 톡방 안에서 바로 쓸 수 있어요.', soon: true, btns: [] },
     karaoke: { t: '레키 노래방', d: '노래방 무대 오픈 준비 중이에요. 곧 톡방 안에서 바로 열려요.', soon: false, btns: [] },
     'fn:rkShortsOpen': { t: '레키 숏폼', d: '짧은 현장 영상을 유튜브에서 바로 볼 수 있어요.', btns: [['유튜브 열기', 'youtube']] }
   };
@@ -15984,7 +15978,7 @@
     seg: 0, km: 0, towOn: false,
     /* v815k ① — 구난·실비 수량형 항목은 미체크(기본값)일 때 수량 0 (안 골랐는데 1로 보이던 혼동 제거) */
     crane: { on: false, qty: 0 }, craneOt: { on: false, qty: 0 }, winch: { on: false, qty: 0 }, dolly: { on: false, qty: 0 },
-    bodyOn: false, store: { on: false, days: 0 },
+    bodyOn: false, bodyCount: 1, store: { on: false, days: 0 },
     safetyOn: false, safetyFlame: false,   /* v807d — 안전조치비 15,000원 / 불꽃신호기 +15,000원 */
     sur: {}, extras: [], note: '',
     sndOn: true, guideSeen: false,
@@ -16047,12 +16041,17 @@
     /* v815b — 금액 칸 직접 입력(협의 금액): 자동 계산 금액 대신 입력값으로 견인운임을 덮어쓴다(총액·동의서·계산서에 그대로 반영) */
     if (tow.on && ds.amtManual && ds.amtManualVal > 0) { tow.autoAmount = tow.amount; tow.manual = true; tow.amount = Math.round(ds.amtManualVal); }
     c.tow = tow;
-    /* v819 — 하체작업 5종 소분류(여러 개 선택 · 건수만큼 금액 합산) */
+    /* v819 — 하체작업 5종 소분류(여러 개 선택 · 건수만큼 금액 합산)
+       v832 — 세부 작업 칩을 여러 개 골라도 1건이 기본 · 건수는 ds.bodyCount 로 명시 선택(1~99) */
     var bodyItems = (Object.prototype.toString.call(ds.bodyItems) === '[object Array]') ? ds.bodyItems.filter(function (x) { return !!x; }) : [];
     var bodyOn = !!ds.bodyOn || bodyItems.length > 0;
-    var bodyCnt = bodyOn ? Math.max(1, bodyItems.length) : 0;
+    var bodyCnt = bodyOn ? Math.max(1, Math.min(99, Number(ds.bodyCount) || 1)) : 0;
     c.body = { on: bodyOn, unit: DS_BODY[seg], count: bodyCnt, items: bodyItems.slice(), amount: bodyOn ? DS_BODY[seg] * bodyCnt : 0 };
-    c.turn = { on: !!ds.sur.turn, amount: ds.sur.turn ? Math.round(((c.body.amount + DS_TOW[0][seg]) * 0.5) / 100) * 100 : 0 };
+    /* v832 — 회차비 ↔ 견인운임 상호 배타: 견인 작업(견인운임 적용) 중이면 회차비 자동 해제 */
+    var turnAutoOff = false;
+    if (tow.on && ds.sur.turn) { ds.sur.turn = false; turnAutoOff = true; }
+    var turnOn = !!ds.sur.turn && !tow.on;
+    c.turn = { on: turnOn, autoOff: turnAutoOff, amount: turnOn ? Math.round(((c.body.amount + DS_TOW[0][seg]) * 0.5) / 100) * 100 : 0 };
     /* v815k ① — 미체크 항목은 수량 0(표시·계산). 체크(on)된 항목만 1~99(보관일 1~365)로 정규화 */
     function qv(o) { if (!o || !o.on) return 0; var q = Number(o.qty) || 1; if (q < 1) q = 1; if (q > 99) q = 99; return q; }
     var cq = qv(ds.crane), oq = ds.crane.on ? qv(ds.craneOt) : 0, wq = qv(ds.winch), dq = qv(ds.dolly);
@@ -16087,7 +16086,7 @@
     ds.extras.forEach(function (e) { ex.push({ id: e.id, cat: e.cat, name: e.name || '', amount: Math.max(0, Number(e.amount) || 0), receipt: e.receipt || '' }); });
     c.extras = ex;
     c.extrasTotal = ex.reduce(function (a, e) { return a + (e.amount || 0); }, 0);
-    c.sub1 = Math.floor((c.surBase + c.surAmt + c.turn.amount) / 100) * 100;   /* v819 — 소계 ① 100원 단위 절사(100원 미만 단수) */
+    c.sub1 = Math.round((c.surBase + c.surAmt + c.turn.amount) / 100) * 100;   /* v832 — 소계 ① 100원 미만 4사5입(반올림) — 현행 2020.10.1 요금표 라. 조항 */
     c.sub2 = c.crane.amount + c.craneOt.amount + c.winch.amount + c.dolly.amount + c.store.amount + c.extrasTotal;
     c.total = c.sub1 + c.sub2;
     return c;
@@ -16190,10 +16189,13 @@
     g1.push({ cat: 'green', name: '안전조치비', nameLines: ['안전조치비'],
       detail: '○ 내용 : ' + dsInvSafetyMemo(c), amount: c.safety ? c.safety.amount : 0, note: '' });
     var surNames = c.surList.map(function (q) { return q.short; });
-    if (c.turn.on) surNames.push('회차비');
     g1.push({ cat: 'red', name: '할증료', nameLines: ['할증료'],
-      detail: '○ 할증 항목 : ' + surNames.join(' · ') + '\n○ 할증률 : ' + (c.pctSum ? c.pctSum + '%' : ''),
-      amount: c.surAmt + c.turn.amount, note: '' });
+      detail: '○ 할증 항목 : ' + (surNames.length ? surNames.join(' · ') : '없음') + '\n○ 할증률 : ' + (c.pctSum ? c.pctSum + '%' : '없음'),
+      amount: c.surAmt, note: '' });
+    /* v832 — 회차비는 할증료 칸에 합산하지 않고 별도 행으로 분리 */
+    if (c.turn.on) g1.push({ cat: 'red', name: '회차비', nameLines: ['회차비'],
+      detail: '○ 회차 작업 — 하체작업비 + 10km 운임의 50%\n○ 계산 : (' + cvMoney(c.body.amount) + '원 + ' + cvMoney(DS_TOW[0][c.seg]) + '원) × 50%',
+      amount: c.turn.amount, note: '' });
     var g2 = [];
     var craneHrs = c.crane.on ? ((4 * c.crane.qty) + '시간' + (c.craneOt.on ? ' 외 초과 ' + c.craneOt.qty + '시간' : '')) : '';
     g2.push({ cat: 'orange', name: '구난장비사용료(기본 4시간)', nameLines: ['구난장비사용료', '(기본 4시간)'],
@@ -16451,7 +16453,7 @@
           + '<td class="am' + (it.amount ? '' : ' zero') + '">' + (it.amount ? won(it.amount) : '') + '</td>'
           + '<td class="rm">' + esc(it.note || '') + '</td></tr>';
       });
-      h += '<tr class="sub"><td class="sub-l" colspan="2">' + g.sub.label + '</td><td class="am">' + cvMoney(g.sub.amount) + '원</td><td class="rm"></td></tr>';
+      h += '<tr class="sub"><td class="sub-l" colspan="2">' + g.sub.label + '</td><td class="am">' + cvMoney(g.sub.amount) + '원</td><td class="rm">' + (g.sub.label === '소계 ①' ? '100원 미만 4사5입' : '') + '</td></tr>';
     });
     h += '<tr class="grand"><td class="nm" colspan="3">청구 합계 <small>(소계 ①+②)</small></td><td class="am">' + cvMoney(rd.total) + '원</td><td class="rm"></td></tr>';
     h += '</tbody></table>';
@@ -16977,6 +16979,10 @@
     if (s.kind === 'haz' && !ds.sur[k]) { ['haz', 'exp', 'rad'].forEach(function (x) { ds.sur[x] = false; }); }
     ds.sur[k] = !ds.sur[k];
     if (ds.sur[k] && s.kind === 'turn' && !ds.bodyOn) { /* 회차비는 하체작업 없이도 계산 가능 */ }
+    /* v832 — 회차비 ↔ 견인운임 상호 배타: 견인 작업 중이면 회차비 자동 해제 + 안내 (dsCalc 가 해제·autoOff 표시) */
+    if (s.kind === 'turn' && ds.sur[k] && ds.towOn && Number(ds.km) > 0) {
+      try { dsToast('견인 작업을 진행 중에는 회차비가 자동 해제돼요 — 회차 단독 작업은 견인운임을 비워 주세요'); } catch (eT0) {}
+    }
     dsClearAmtManual();
     dsClick('tok'); dsGuideFirstTap();
     return dsSync();
@@ -20008,7 +20014,7 @@
       if (t.closest('#regSubmit')) {
         var nm = regEl.querySelector('#regName'), ph = regEl.querySelector('#regPhone'), rg = regEl.querySelector('#regRegion');
         var r = regSubmit({ kind: regState.kind, name: nm ? nm.value : '', phone: ph ? ph.value : '', region: rg ? rg.value : '' });
-        regState.msg = r.ok ? '접수됐어요 — 승인 대기 중입니다. 사장님 확인 뒤 1터치로 승인돼요.' : r.msg;
+        regState.msg = r.ok ? '접수됐어요 — 승인 대기 중입니다. 관리자 확인 뒤 1터치로 승인돼요.' : r.msg;
         renderRegPanel();
         try { window.__talkRegSubmit = r; } catch (e0) {}
         return;
@@ -20042,7 +20048,7 @@
       return;
     }
     if (title) title.textContent = '빠른 등록 — ' + (REG_KINDS[regState.kind] || '고객');
-    if (sub) sub.textContent = '10초 입력 → 승인 대기 → 사장님 1터치 승인';
+    if (sub) sub.textContent = '10초 입력 → 승인 대기 → 관리자 1터치 승인';
     var hf = '<div class="tr-pfld-card2"><div class="tr-pfld-top"><b>1단계 · 내 정보 입력</b><em>10초</em></div>'
       + '<div class="tr-reg-kinds">' + ['customer', 'shop', 'logistics'].map(function (k) { return '<button type="button" class="tr-reg-kind' + (regState.kind === k ? ' on' : '') + '" data-regkind="' + k + '">' + REG_KINDS[k] + '</button>'; }).join('') + '</div>'
       + '<label class="tr-reg-field">이름(상호)<input id="regName" type="text" placeholder="예: 홍길동 / 행복렉카" autocomplete="off"></label>'
@@ -20053,7 +20059,7 @@
       + '</div>';
     var my = regPending.filter(function (r) { return r.status === 'pending'; });
     hf += '<div class="tr-pfld-card2"><div class="tr-pfld-top"><b>2단계 · 승인 대기</b><em>' + my.length + '건</em></div>';
-    if (!my.length) hf += '<p class="tr-pfld-note">접수한 등록이 오면 여기에 [승인 대기]로 표시돼요. 사장님이 확인하고 1터치로 승인·반려해요.</p>';
+    if (!my.length) hf += '<p class="tr-pfld-note">접수한 등록이 오면 여기에 [승인 대기]로 표시돼요. 관리자가 확인하고 1터치로 승인·반려해요.</p>';
     my.forEach(function (r) {
       hf += '<div class="tr-reg-row" data-regid="' + esc(r.id) + '"><div class="tx"><b>' + esc(r.name) + ' · ' + esc(REG_KINDS[r.kind] || '고객') + '</b><span>' + esc(r.phone) + (r.region ? ' · ' + esc(r.region) : '') + ' · ' + esc(pfTimeHM(r.t)) + '</span></div><span class="tr-reg-badge">승인 대기</span></div>';
     });

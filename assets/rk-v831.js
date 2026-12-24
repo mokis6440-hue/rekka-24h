@@ -49,7 +49,7 @@
   'snow-walk': ["snow-walk-1", "snow-walk-2", "snow-walk-3"],
   'snow-sled': ["snow-sled-1", "snow-sled-2"],
   'snow-storm': ["snow-storm-1", "snow-storm-2"],
-  'christmas': ["xmas-1", "xmas-2", "xmas-3", "xmas-4", "xmas-5"],
+  'christmas': ["xmas-1", "xmas-3", "xmas-4", "xmas-5"],   /* v832 — 눈 아픈 야간 도로·헤드라이트 번쩍임 xmas-2 삭제(차분한 트리·눈송이만 유지) */
   'beach': ["beach-1", "beach-2", "beach-3", "beach-4", "beach-5"],
   'dawn': ["dawn", "dawn-2", "dawn-3", "dawn-4"],
   'sunset': ["sunset", "sunset-alt", "sunset-2", "sunset-3", "sunset-4"],

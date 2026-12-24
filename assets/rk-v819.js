@@ -219,9 +219,11 @@
     /* 할증적용 */
     h += '<div class="r819-acc tone-sur" data-r819acc="f-sur"><button type="button" class="acc-h"><span class="ic">⚡</span><span class="mid"><span class="nm">할증적용 <small>9가지 중 선택</small></span><span class="sub" id="r819FSurSub">선택 없음</span></span><span class="subtle" id="r819FSurAmt">선택 없음</span><span class="cv">▾</span></button>'
       + '<div class="acc-b"><div class="r819-subhd">할증적용 · 소계 ① <small>견인운임 + 하체작업비 + 안전조치비 + 할증</small></div><div class="r819-chips" id="r819SurChips"></div><div class="r819-note" id="r819SurNote"></div></div></div>';
-    /* 하체작업 */
+    /* 하체작업 — v832(#168640): 세부 작업 칩을 여러 개 골라도 1건이 기본 · 건수는 [−][+] 로 명시 선택 */
     h += '<div class="r819-acc tone-body" data-r819acc="f-body"><button type="button" class="acc-h"><span class="ic">🔧</span><span class="mid"><span class="nm">하체작업</span><span class="sub" id="r819FBodySub">—</span></span><b class="amt" id="r819FBodyAmt">0원</b><span class="cv">▾</span></button>'
-      + '<div class="acc-b"><div class="r819-subhd">하체작업 · 소분류 5종 <small>여러 개 선택 · 금액 자동 합산 (1건 = ' + (t ? won(t.DS_BODY[0]) : '') + '~구간별 하체작업비)</small></div><div class="r819-chips" id="r819BodyChips"></div></div></div>';
+      + '<div class="acc-b"><div class="r819-subhd">하체작업 · 세부 작업 5종 <small>여러 개 골라도 1건이 기본 · 건수는 아래에서 직접 늘려요 (1건 = ' + (t ? won(t.DS_BODY[0]) : '') + '~구간별 하체작업비)</small></div><div class="r819-chips" id="r819BodyChips"></div>'
+      + '  <div class="r819-qtyrow r819-bcntrow"><span class="qlb">하체작업 건수 <small>기본 1건 · 실제 작업 건수만 [＋]</small></span><span class="r819-qty"><button type="button" data-r819bcnt="-1" aria-label="하체작업 건수 줄이기">−</button><span id="r819Q_bcnt">1건</span><button type="button" data-r819bcnt="1" aria-label="하체작업 건수 늘리기">+</button></span><span class="qamt" id="r819A_bcnt">0원</span></div>'
+      + '</div></div>';
     /* 구난장비 */
     h += '<div class="r819-acc tone-crane" data-r819acc="f-crane"><button type="button" class="acc-h"><span class="ic">🏗️</span><span class="mid"><span class="nm">구난장비</span><span class="sub" id="r819FCraneSub">—</span></span><b class="amt" id="r819FCraneAmt">0원</b><span class="cv">▾</span></button>'
       + '<div class="acc-b" id="r819CraneBody">'
@@ -248,6 +250,15 @@
       + '  <button type="button" class="r819-chip" id="r819SafetyOn" data-r819safety="1"><i>□</i>안전조치 15,000원</button>'
       + '  <button type="button" class="r819-chip" id="r819SafetyFlame" data-r819safety="flame"><i>□</i>불꽃신호기 +15,000원</button>'
       + '</div></div></div>';
+    /* 기타 신고요금 — v832(#168908): 안전조치 아래 6번째 아코디언 (협의 대기료·도선료·통행료·특수장비·실비 → 소계 ② · 표 «기타 신고요금» 행 연동) */
+    h += '<div class="r819-acc tone-etc" data-r819acc="f-etc"><button type="button" class="acc-h"><span class="ic">🧾</span><span class="mid"><span class="nm">기타 신고요금</span><span class="sub" id="r819FEtcSub">없음</span></span><span class="subtle" id="r819FEtcAmt">없음</span><span class="cv">▾</span></button>'
+      + '<div class="acc-b"><div class="r819-subhd">기타 신고요금 · 협의 항목 <small>대기료 · 도선료 · 통행료 · 특수장비 · 실비 (사전 협의 후 입력 · 소계 ② 합산)</small></div>'
+      + '  <div class="r819-chips" id="r819EtcQuick">'
+      + ['대기료', '도선료', '통행료', '특수장비', '실비'].map(function (x) { return '<button type="button" class="r819-chip" data-r819etc="' + x + '"><i>＋</i>' + x + '</button>'; }).join('')
+      + '  </div>'
+      + '  <div class="r819-etclist" id="r819EtcRows"></div>'
+      + '  <div class="r819-note">협의한 항목만 이름·금액을 적어 주세요 — 소계 ② 와 공식 표 «기타 신고요금» 행에 바로 반영됩니다.</div>'
+      + '</div></div>';
     /* (옛 2/3 «요금표» 페이지의 «전체 표 구성» 표는 2/2 계산서 아래 공식 [붙임 1] 전체 표로 통합 — 여기서는 더 이상 만들지 않는다) */
     return h;
   }
@@ -725,9 +736,10 @@
     var sm = String(d.safetyMemo || '').trim() || (c.safety.on ? (c.safety.flame ? '불꽃신호기' : '안전조치') : '');
     rows.push({ grp: '할증적용', key: 'safety', nm: '안전조치비', dt: '내용 : ' + (c.safety.on ? (sm || '안전조치') : '없음'), am: c.safety.amount, rm: c.safety.on ? '1식' : '—' });
     var sn = c.surList.map(function (q) { return q.short; });
-    if (c.turn.on) sn.push('회차비');
-    rows.push({ grp: '할증적용', key: 'sur', nm: '할증료', dt: '할증 항목 : ' + (sn.length ? sn.join(' · ') : '없음') + '\n할증률 : ' + (c.pctSum ? c.pctSum + '%' : '없음'), am: c.surAmt + c.turn.amount, rm: '' });
-    rows.push({ grp: '할증적용', key: 'sub1', sub: true, nm: '소계 ① (할증적용 합)', am: c.sub1 });
+    rows.push({ grp: '할증적용', key: 'sur', nm: '할증료', dt: '할증 항목 : ' + (sn.length ? sn.join(' · ') : '없음') + '\n할증률 : ' + (c.pctSum ? c.pctSum + '%' : '없음'), am: c.surAmt, rm: '' });
+    /* v832 — 회차비는 할증료 칸에 합산하지 않고 별도 줄로 분리 */
+    if (c.turn.on) rows.push({ grp: '할증적용', key: 'turn', nm: '회차비', dt: '회차 작업 — 하체작업비 + 10km 운임의 50%', am: c.turn.amount, rm: '' });
+    rows.push({ grp: '할증적용', key: 'sub1', sub: true, nm: '소계 ① (할증적용 합)', am: c.sub1, rm: '100원 미만 4사5입' });
     var otHrs = 4 + (c.craneOt.on ? c.craneOt.qty : 0);
     var craneDetail = '';
     if (c.crane.on) {
@@ -875,7 +887,7 @@
           if (i === 0) h += '<th class="grp ' + (g.tone === 'orange' ? 'mi' : '') + '" rowspan="' + n + '">' + esc(g.group) + '</th>';
           h += '<th class="nm">' + esc(it.nameLines ? it.nameLines.join(' ') : it.name) + '</th><td class="dt">' + esc(it.detail || '').replace(/\n/g, '<br>') + '</td><td class="am">' + won(it.amount) + '</td><td class="rm">' + esc(it.note && it.note !== '—' ? it.note : '') + '</td></tr>';
         });
-        h += '<tr class="sub"><td colspan="2">' + esc(g.sub.label) + '</td><td class="am">' + won(g.sub.amount) + '</td><td class="rm">—</td></tr>';
+        h += '<tr class="sub"><td colspan="2">' + esc(g.sub.label) + '</td><td class="am">' + won(g.sub.amount) + '</td><td class="rm">' + (g.sub.label === '소계 ①' ? '100원 미만 4사5입' : '—') + '</td></tr>';
       });
       h += '<tr class="grand"><td colspan="3">청구 합계 (소계 ① + ② · 부가세 포함)</td><td class="big">' + won(total) + '원</td><td class="rm"></td></tr></tbody></table>';
     } else {
@@ -891,7 +903,7 @@
           if (i === 0) h += '<th class="grp ' + G.tone + '" rowspan="' + n + '">' + G.g + '</th>';
           h += '<th class="nm">' + esc(r.nm).replace(/\n/g, '<br>') + '</th><td class="dt">' + esc(r.dt).replace(/\n/g, '<br>') + '</td><td class="am">' + won(r.am) + '</td><td class="rm">' + esc(r.rm && r.rm !== '—' ? r.rm : '') + '</td></tr>';
         });
-        h += '<tr class="sub"><td colspan="2">' + esc(sub.nm) + '</td><td class="am">' + won(sub.am) + '</td><td class="rm">—</td></tr>';
+        h += '<tr class="sub"><td colspan="2">' + esc(sub.nm) + '</td><td class="am">' + won(sub.am) + '</td><td class="rm">' + esc(sub.rm && sub.rm !== '—' ? sub.rm : '—') + '</td></tr>';
       });
       h += '<tr class="grand"><td colspan="3">청구 합계 (소계 ① + ② · 부가세 포함)</td><td class="big">' + won(total) + '원</td><td class="rm"></td></tr></tbody></table>';
     }
@@ -994,6 +1006,25 @@
   function setHtml(id, s) { var e = document.getElementById(id); if (e && e.innerHTML !== s) e.innerHTML = s; }
   function setVal(id, v) { var e = document.getElementById(id); if (e && document.activeElement !== e && e.value !== v) e.value = v; }
 
+  /* ══ v832 — 기타 신고요금 입력 행 (협의 대기료·도선료·통행료·특수장비·실비 → ds.extras → 소계 ② · 표 연동) ══ */
+  function paintEtcRows(c) {
+    var box = document.getElementById('r819EtcRows'); if (!box) return;
+    var d = S(); if (!d) return;
+    /* 입력 중인 칸은 건드리지 않는다 */
+    var act = document.activeElement;
+    if (act && box.contains(act) && act.getAttribute && act.getAttribute('data-r819etcf')) return;
+    var list = d.extras || [];
+    if (!list.length) { box.innerHTML = '<div class="r819-etc-empty">아직 없음 — 위 항목을 누르면 바로 추가돼요.</div><button type="button" class="r819-chip" id="r819EtcAdd" data-r819etcadd="1"><i>＋</i>직접 추가</button>'; return; }
+    var h = '';
+    list.forEach(function (e, i) {
+      h += '<div class="r819-etcrow" data-r819etci="' + e.id + '">'
+        + '<input class="etcn" data-r819etcf="name" data-r819etci="' + e.id + '" type="text" placeholder="항목명 (예: 대기료)" autocomplete="off" aria-label="기타 신고요금 항목명" value="' + esc(e.name || '') + '">'
+        + '<input class="etca" data-r819etcf="amount" data-r819etci="' + e.id + '" type="text" inputmode="numeric" placeholder="금액" autocomplete="off" aria-label="기타 신고요금 금액" value="' + (e.amount ? won(e.amount) : '') + '">'
+        + '<button type="button" class="etcdel" data-r819etcdel="' + e.id + '" aria-label="이 기타 신고요금 행 삭제">×</button></div>';
+    });
+    h += '<button type="button" class="r819-chip" id="r819EtcAdd" data-r819etcadd="1"><i>＋</i>직접 추가</button>';
+    if (box.innerHTML !== h) box.innerHTML = h;
+  }
   function paint(c) {
     var t = T(), d = S(); if (!t || !d) return;
     c = c || C(); if (!c) return;
@@ -1028,11 +1059,12 @@
     setTxt('r819CBodySub', c.body.on ? (c.body.count + '건 · ' + (c.body.items.length ? c.body.items.join(', ') : '하체작업')) : '없음');
     setTxt('r819CBodyAmt', c.body.on ? wonW(c.body.amount) : '없음');
     setHtml('r819CBodyLines', c.body.on ? ('<div class="ln">' + esc(d.bodyMemo || (c.body.items.join(' · ') || '하체작업')) + ' × ' + c.body.count + '건 = <b>' + wonW(c.body.amount) + '</b> (1건 ' + wonW(c.body.unit) + ')</div>') : '<div class="ln">하체작업 소분류를 고르면 건수만큼 자동 합산돼요.</div>');
-    var surNames = c.surList.map(function (q) { return q.short; }); if (c.turn.on) surNames.push('회차비');
-    setTxt('r819CSurSub', surNames.length ? (surNames.join('·') + ' (총 ' + c.pctSum + '%)') : '선택 없음');
+    /* v832 — 회차비는 할증료에 합산하지 않고 별도 줄로 분리 (견인운임이 있으면 자동 해제) */
+    var surNames = c.surList.map(function (q) { return q.short; });
+    setTxt('r819CSurSub', (surNames.length ? (surNames.join('·') + ' (총 ' + c.pctSum + '%)') : (c.turn.on ? '' : '선택 없음')) + (c.turn.on ? (surNames.length ? ' + ' : '') + '회차비' : ''));
     var surTot = c.surAmt + c.turn.amount;
     setTxt('r819CSurAmt', surTot ? wonW(surTot) : '선택 없음');
-    setHtml('r819CSurLines', surNames.length ? ('<div class="ln">' + esc(surNames.join(' · ')) + ' · 할증률 ' + c.pctSum + '% × 기준액 ' + wonW(c.surBase) + ' = <b>' + wonW(c.surAmt) + '</b></div>' + (c.turn.on ? '<div class="ln">회차비 — ' + wonW(c.turn.amount) + '</div>' : '') + (c.surConflict ? '<div class="ln">※ 위험물 ↔ 12t 30% 적재는 중복 적용하지 않아요.</div>' : '')) : '<div class="ln">기상특보·야간·휴일·특수용도형·고속도로·회차·위험물·화약류·방사선·30% 적재 중 고르면 자동 계산돼요.</div>');
+    setHtml('r819CSurLines', (surNames.length ? '<div class="ln">' + esc(surNames.join(' · ')) + ' · 할증률 ' + c.pctSum + '% × 기준액 ' + wonW(c.surBase) + ' = <b>' + wonW(c.surAmt) + '</b></div>' : '') + (c.turn.on ? '<div class="ln">회차비 별도 — <b>' + wonW(c.turn.amount) + '</b></div>' : '') + (c.surConflict ? '<div class="ln">※ 위험물 ↔ 12t 30% 적재는 중복 적용하지 않아요.</div>' : '') + ((!surNames.length && !c.turn.on) ? '<div class="ln">기상특보·야간·휴일·특수용도형·고속도로·회차·위험물·화약류·방사선·30% 적재 중 고르면 자동 계산돼요.</div>' : ''));
     setTxt('r819CExtraSub', c.extras.length ? (c.extras.map(function (e) { return e.name || '실비'; }).join(' · ')) : '없음');
     setTxt('r819CExtraAmt', c.extrasTotal ? wonW(c.extrasTotal) : '없음');
     setHtml('r819CExtraLines', c.extras.length ? c.extras.map(function (e) { return '<div class="ln">' + esc(e.name || '실비') + ' — ' + wonW(e.amount) + '</div>'; }).join('') : '<div class="ln">요금표에서 추가 실비(특수장비·적재물·인력·기타)를 입력할 수 있어요.</div>');
@@ -1080,9 +1112,9 @@
       R._surChipsBuilt = true;
     }
     $$('#r819SurChips [data-r819sur]').forEach(function (b) { var k = b.getAttribute('data-r819sur'); var on = !!d.sur[k]; b.classList.toggle('on', on); var i = b.querySelector('i'); if (i) i.textContent = on ? '☑' : '□'; });
-    setTxt('r819FSurSub', surNames.length ? (surNames.join('·') + ' (총 ' + c.pctSum + '%)') : '선택 없음');
+    setTxt('r819FSurSub', (surNames.length ? (surNames.join('·') + ' (총 ' + c.pctSum + '%)') : (c.turn.on ? '' : '선택 없음')) + (c.turn.on ? (surNames.length ? ' + ' : '') + '회차비' : ''));
     setTxt('r819FSurAmt', surTot ? wonW(surTot) : '선택 없음');
-    setTxt('r819SurNote', c.surConflict ? '⚠ 위험물 ↔ 12t 30% 적재는 중복 적용되지 않아요(위험물류 선택 시 30% 적재 제외).' : '※ 할증은 견인운임 + 하체작업비 + 안전조치비에만 적용 · 크레인·윈치 제외 · 소계 ① 100원 단위 반올림');
+    setTxt('r819SurNote', c.surConflict ? '⚠ 위험물 ↔ 12t 30% 적재는 중복 적용되지 않아요(위험물류 선택 시 30% 적재 제외).' : (c.turn.autoOff ? '⚠ 견인운임이 적용된 작업에서는 회차비가 자동 해제돼요 — 회차 단독 작업은 견인운임을 비워 주세요.' : '※ 할증은 견인운임 + 하체작업비 + 안전조치비에만 적용 · 크레인·윈치 제외 · 소계 ① 100원 미만 4사5입(반올림)'));
     /* 하체 chips */
     if (!R._bodyChipsBuilt) {
       var bc = document.getElementById('r819BodyChips');
@@ -1093,6 +1125,8 @@
     $$('#r819BodyChips [data-r819body]').forEach(function (b) { var on = bi.indexOf(b.getAttribute('data-r819body')) >= 0; b.classList.toggle('on', on); var i = b.querySelector('i'); if (i) i.textContent = on ? '☑' : '□'; });
     setTxt('r819FBodySub', c.body.on ? (c.body.count + '건 · ' + (bi.length ? bi.join(', ') : '하체작업')) : '없음');
     setTxt('r819FBodyAmt', c.body.on ? wonW(c.body.amount) : '0원');
+    setTxt('r819Q_bcnt', (c.body.on ? c.body.count : 1) + '건');
+    setTxt('r819A_bcnt', wonW(c.body.unit * (c.body.on ? c.body.count : 1)));
     /* 구난장비 qty */
     ['crane', 'winch', 'dolly'].forEach(function (k) { setTxt('r819Q_' + k, String(c[k].qty)); setTxt('r819A_' + k, wonW(c[k].amount)); setTxt('r819Q_' + k, String(c[k].qty)); });
     setTxt('r819Q_store', (c.store.on ? c.store.days : 0) + '일'); setTxt('r819A_store', wonW(c.store.amount));
@@ -1117,6 +1151,11 @@
     if (sFl) { sFl.classList.toggle('on', !!(d.safetyOn && d.safetyFlame)); var i2 = sFl.querySelector('i'); if (i2) i2.textContent = (d.safetyOn && d.safetyFlame) ? '☑' : '□'; }
     setTxt('r819FSafetySub', c.safety.on ? (c.safety.flame ? '불꽃신호기 포함' : '안전조치') : '없음');
     setTxt('r819FSafetyAmt', c.safety.on ? wonW(c.safety.amount) : '없음');
+    /* 기타 신고요금 — v832 6번째 아코디언 (소계 ② · 공식 표 «기타 신고요금» 행 연동) */
+    var exList = c.extras.filter(function (e) { return e.name || e.amount > 0; });
+    setTxt('r819FEtcSub', exList.length ? exList.map(function (e) { return e.name || '실비'; }).join(' · ') : '없음');
+    setTxt('r819FEtcAmt', c.extrasTotal ? wonW(c.extrasTotal) : '없음');
+    paintEtcRows(c);
     /* 전체 표 구성 — v820(#164018): 완료·적용된 항목만 노출(0원·미적용·선택 없음 숨김) */
     var rows = [
       ['견인운임', c.tow.on ? (segL + ' · ' + kmL) : '미선택', c.tow.on ? won(c.tow.amount) : '—', 'f-tow', !!c.tow.on],
@@ -1125,8 +1164,10 @@
       ['윈치', (c.winch.on ? c.winch.qty : 0) + '대', c.winch.amount ? won(c.winch.amount) : '0', 'f-crane', !!(c.winch.on && c.winch.amount > 0)],
       ['추가장비사용료', (c.craneOt.on ? c.craneOt.qty : 0) + '시간', c.craneOt.amount ? won(c.craneOt.amount) : '0', 'r819OtRow', !!(c.craneOt.on && c.craneOt.amount > 0)],
       ['안전조치', c.safety.on ? (c.safety.flame ? '불꽃신호기' : '안전조치') : '없음', c.safety.on ? won(c.safety.amount) : '—', 'f-safety', !!c.safety.on],
-      ['할증적용', surNames.length ? (surNames.join('·') + ' ' + c.pctSum + '%') : '선택 없음', surTot ? won(surTot) : '—', 'f-sur', surTot > 0],
-      ['소계 ①', '견인운임 + 하체작업 + 안전조치 + 할증', won(c.sub1), 'sub', c.sub1 > 0],
+      ['기타 신고요금', exList.length ? exList.map(function (e) { return (e.name || '실비') + ' ' + won(e.amount); }).join(' · ') : '없음', c.extrasTotal ? won(c.extrasTotal) : '—', 'f-etc', c.extrasTotal > 0],
+      ['할증적용', surNames.length ? (surNames.join('·') + ' ' + c.pctSum + '%') : '선택 없음', c.surAmt ? won(c.surAmt) : '—', 'f-sur', c.surAmt > 0],
+      ['회차비', c.turn.on ? '하체작업비 + 10km 운임의 50%' : '없음', c.turn.on ? won(c.turn.amount) : '—', 'f-sur', !!c.turn.on],
+      ['소계 ①', '견인운임 + 하체작업 + 안전조치 + 할증 · 100원 미만 4사5입', won(c.sub1), 'sub', c.sub1 > 0],
       ['소계 ②', '크레인 + 윈치 + 추가장비 + 돌리·보관·실비 (할증 미적용)', won(c.sub2), 'sub', c.sub2 > 0],
       ['청구 합계', '소계 ① + ② (부가세 포함)', won(c.total) + '원', 'grand', c.total > 0]
     ].filter(function (r) { return r[4]; });
@@ -1269,6 +1310,20 @@
     wrap.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.getAttribute) return;
+      if (t.hasAttribute('data-r819etcf')) {
+        var eid = Number(t.getAttribute('data-r819etci')); var dd = S();
+        var ex = (dd.extras || []).filter(function (x) { return x.id === eid; })[0];
+        if (ex) {
+          if (t.getAttribute('data-r819etcf') === 'name') ex.name = String(t.value || '').slice(0, 40);
+          else {
+            var nv = Number(String(t.value || '').replace(/[^0-9]/g, '')) || 0; ex.amount = nv;
+            var fm = nv ? won(nv) : '';
+            if (String(t.value) !== fm) { t.value = fm; try { t.setSelectionRange(fm.length, fm.length); } catch (eFm0) {} }
+          }
+          sync();
+        }
+        return;
+      }
       if (t.hasAttribute('data-r819f') || t.hasAttribute('data-r819via')) readField(t);
       else if (t.id === 'r819Km') readField(t);
       else if (t.id === 'r819LkQ') renderLookupList();
@@ -1298,9 +1353,20 @@
         var ix = arr.indexOf(lb);
         if (ix >= 0) { arr.splice(ix, 1); d2.bodyOn = arr.length > 0 || !!String(d2.bodyMemo || '').trim(); }
         else { arr.push(lb); d2.bodyOn = true; }
+        if (!d2.bodyCount) d2.bodyCount = 1;   /* v832 — 세부 작업을 여러 개 골라도 건수는 1건 기본 */
         d2.bodyMemo = arr.join(' · ');
         sync(); flash('f-body'); return;
       }
+      if ((b = t.closest('[data-r819bcnt]'))) {
+        var dbc = S(); var dbdir = Number(b.getAttribute('data-r819bcnt')) || 0;
+        var dbcur = Math.max(1, Math.min(99, Number(dbc.bodyCount) || 1));
+        dbc.bodyCount = Math.max(1, Math.min(99, dbcur + dbdir));
+        if (!dbc.bodyOn && !((dbc.bodyItems || []).length)) dbc.bodyOn = true;
+        sync(); flash('f-body'); return;
+      }
+      if ((b = t.closest('[data-r819etc]'))) { var nmE = b.getAttribute('data-r819etc'); if (typeof T().dsAddExtra === 'function') { T().dsAddExtra('etc', nmE, 0); flash('f-etc'); } return; }
+      if ((b = t.closest('[data-r819etcadd]'))) { if (typeof T().dsAddExtra === 'function') { T().dsAddExtra('etc', '', 0); flash('f-etc'); } return; }
+      if ((b = t.closest('[data-r819etcdel]'))) { var didE = Number(b.getAttribute('data-r819etcdel')); if (typeof T().dsDelExtra === 'function') { T().dsDelExtra(didE); flash('f-etc'); } return; }
       if ((b = t.closest('[data-r819qty]'))) { var pr = b.getAttribute('data-r819qty').split(':'); T().dsQtyStep(pr[0], Number(pr[1])); flash('f-crane'); return; }
       if ((b = t.closest('[data-r819ot]'))) {
         var dir = Number(b.getAttribute('data-r819ot')); var d3 = S();
@@ -1316,7 +1382,9 @@
       }
       if ((b = t.closest('[data-r819trip]'))) {
         var d5 = S(); var ty = b.getAttribute('data-r819trip'); d5.tripType = (d5.tripType === ty) ? '' : ty;
-        if (d5.tripType === '회차' && !d5.sur.turn) { d5.sur.turn = true; }
+        /* v832 — 회차비 ↔ 견인운임 상호 배타 */
+        if (d5.tripType === '회차') { d5.sur.turn = true; d5.towOn = false; if (Number(d5.km) > 0) d5.km = 0; }
+        if (d5.tripType && d5.tripType !== '회차') { d5.sur.turn = false; }
         if (d5.tripType === '견인(구난 없음)') { d5.crane.on = false; d5.crane.qty = 0; d5.craneOt.on = false; d5.craneOt.qty = 0; d5.winch.on = false; d5.winch.qty = 0; }
         if (d5.tripType === '구난(견인 없음)') { d5.towOn = false; }
         sync(); return;
@@ -1491,6 +1559,10 @@
     if (k.owner != null) d.owner = k.owner; if (k.place != null) d.place = k.place; if (k.truck != null) d.truck = k.truck;
     if (k.when) d.when = k.when;
     if (k.bodyItems) { d.bodyItems = k.bodyItems.slice(); d.bodyOn = d.bodyItems.length > 0; d.bodyMemo = d.bodyItems.join(' · '); } else if (k.bodyOn === false) { d.bodyItems = []; d.bodyOn = false; }
+    if (k.bodyCount != null) d.bodyCount = Math.max(1, Math.min(99, Number(k.bodyCount) || 1));   /* v832 — 하체작업 건수 명시 선택(기본 1건) */
+    if (k.extras != null && Object.prototype.toString.call(k.extras) === '[object Array]') {
+      d.extras = k.extras.map(function (e, i) { return { id: 9000 + i, cat: e.cat || 'etc', name: e.name || '', amount: Math.max(0, Number(e.amount) || 0), receipt: e.receipt || '' }; });
+    }
     if (k.sur) { d.sur = {}; k.sur.forEach(function (x) { d.sur[x] = true; }); }
     if (k.crane) { d.crane.on = (k.crane.qty || 0) > 0; d.crane.qty = k.crane.qty || 0; }
     if (k.craneOt) { d.craneOt.on = !!k.craneOt.on && (k.craneOt.qty || 0) > 0; d.craneOt.qty = k.craneOt.qty || 0; }
