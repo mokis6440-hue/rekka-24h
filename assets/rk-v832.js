@@ -1,17 +1,17 @@
-/*! rk-v832.js — v832 미리보기 (로컬 전용 · 커밋·푸시·실서버 배포 금지 · worker.js 무수정)
-   ① 홈 카드 파도 — 어두운 이퀄라이저(#rkOEq) 제거 후 3겹 반투명 블루 파도(.rk832-wave) 밀려왔다 빠짐 (카드 글씨 위층 유지)
+/*! rk-v832.js — v832 미리보기 (v833 로컬 수정: ① 홈 카드 파도 원복 · 로컬 전용 · 커밋·푸시·실서버 배포 금지 · worker.js 무수정)
+   ① (v833 원복) 홈 카드 파도 — v832 의 ensureHomeWave(homeLayer·.rk832-wave 생성 · 카드 라벨 z-index 3 인라인) 완전 제거 → ea1c3ba(v831) 원래 홈 카드 그대로
    ② 레키와 대화 톡방 파도 — 동심원 파장(#rkListenWave)·답변끝 파장(#rkDoneWave)·물방울(.tr-foam) 제거 후
       #rk832TalkWave (평소 잔잔 · 듣는 중/말하는 중 출렁임 · 높이 상한 = 마지막 말풍선 아래까지만)
    ③ 바로출동 — 관제 배지 3단계 불빛(#rk832Lights: 1파랑→2황색→3빨강) · «레키 누르면 바로 출동» 말풍선 제거 ·
       내 위치 전송 시트 열림 중 뒤 버튼(지인 연락처·공유하기·내비 실행) 숨김(#goNow.rk832-sheet-open)
    ④ 외국인 대화 — TV 모니터·2상태 점등은 CSS(rk-v832.css) + rk-v816p.js 상태값(data-rec-side·data-speak-side)
    ⑤ 댓글 · 소통 창 — visualViewport 높이(--rk832-vvh·--rk832-vvtop) 실시간 반영 (자판 바로 위까지 빈 공간 0)
-   검증용 API: window.__rk832.state() · sync() · waveColors
+   검증용 API: window.__rk832.state() · sync()
 */
 (function () {
   'use strict';
-  if (window.__rk832 && window.__rk832.ver === '832') return;
-  var VER = '832';
+  if (window.__rk832 && window.__rk832.ver === '833') return;
+  var VER = '833';
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -22,12 +22,6 @@
   var D_FILL = 'M0 58 C100 20 300 96 400 58 C500 20 700 96 800 58 L800 100 L0 100 Z';
   var D_FOAM = 'M0 58 C100 20 300 96 400 58 C500 20 700 96 800 58';
 
-  function homeLayer(n) {
-    var fill = 'sw-fill-' + (n === 1 ? 'back' : (n === 2 ? 'mid' : 'front'));
-    var foam = n === 1 ? '' : ('<path class="' + (n === 2 ? 'sw-foam sw-foam-mid' : 'sw-foam') + '" d="' + D_FOAM + '" vector-effect="non-scaling-stroke"/>');
-    return '<span class="rk832-swl swl' + n + '"><svg viewBox="0 0 800 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
-      + '<path class="' + fill + '" d="' + D_FILL + '"/>' + foam + '</svg></span>';
-  }
   function talkLayer(n) {
     var fill = 'tw-fill-' + (n === 1 ? 'back' : (n === 2 ? 'mid' : 'front'));
     var foam = n === 1 ? '' : ('<path class="tw-foam" d="' + D_FOAM + '" vector-effect="non-scaling-stroke"/>');
@@ -35,25 +29,7 @@
       + '<path class="' + fill + '" d="' + D_FILL + '"/>' + foam + '</svg></span>';
   }
 
-  /* ══ ① 홈 카드 파도 ═══════════════════════════════════════════════════════ */
-  function ensureHomeWave() {
-    var deck = id('pfDeck'); if (!deck) return 0;
-    var n = 0;
-    qa('.tr-pf-card', deck).forEach(function (card) {
-      var w = q(':scope > .rk832-wave', card);
-      if (!w) {
-        w = document.createElement('div');
-        w.className = 'rk832-wave'; w.setAttribute('aria-hidden', 'true'); w.setAttribute('data-rk832-wave', '1');
-        w.innerHTML = '<div class="rk832-wave-in">' + homeLayer(1) + homeLayer(2) + homeLayer(3) + '</div>';
-        card.appendChild(w);
-      }
-      /* 파도 위층 글씨 — .tr-pf-lb 는 CSS 로 z-index 3 · 배경 투명 */
-      var lb = q(':scope > .tr-pf-lb', card);
-      if (lb && lb.style.zIndex !== '3') lb.style.zIndex = '3';
-      n++;
-    });
-    return n;
-  }
+  /* ══ ① 홈 카드 파도 — v833 원복(제거됨 · ea1c3ba 원래 홈 카드 그대로) ═══════════ */
 
   /* ══ ② 레키와 대화 톡방 파도 ═══════════════════════════════════════════════ */
   function ensureTalkWave() {
@@ -154,7 +130,6 @@
   var ticks = 0, lastAt = 0;
   function sync() {
     try { ticks++; lastAt = now(); } catch (e0) {}
-    try { ensureHomeWave(); } catch (e1) {}
     try { layoutTalkWave(); } catch (e2) {}
     try { syncDispatch(); } catch (e3) {}
     try { syncVV(); } catch (e4) {}
@@ -173,7 +148,7 @@
       }
     } catch (e3) {}
     try { if (window.MutationObserver) { var mo = new MutationObserver(function () { try { sync(); } catch (e4) {} }); mo.observe(document.body, { childList: true, subtree: true }); } } catch (e5) {}
-    try { window.__rkVersion = '832'; } catch (e6) {}
+    try { window.__rkVersion = '833'; } catch (e6) {}
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -207,7 +182,6 @@
         vv: { h: document.documentElement.style.getPropertyValue('--rk832-vvh'), top: document.documentElement.style.getPropertyValue('--rk832-vvtop'), vh: window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight },
         ticks: ticks, at: lastAt
       };
-    },
-    waveColors: { back: 'rgba(10,88,205,.20)', mid: 'rgba(0,158,224,.18)', front: 'rgba(70,200,250,.20)', title: '#0b2540', cardBg: '#ffffff' }
+    }
   };
 })();

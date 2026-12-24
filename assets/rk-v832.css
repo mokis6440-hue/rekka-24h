@@ -1,8 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════════
-   rk-v832.css — v832 미리보기 (로컬 전용 · 커밋·푸시·실서버 배포 금지 · worker.js 무수정)
-     ① 홈 카드 파도 — 하단 어두운 이퀄라이저 바(#rkOEq) 제거 → 3겹 반투명 블루 파도
-        · 카드 하단 흰 영역 전체(글씨 뒤층)로 밀려왔다가 빠짐 · 카드 글씨는 파도 위층
-        · 가벼운 CSS transform(SVG/CSS 애니메이션) · pointer-events:none · 다크/라이트 자동 · prefers-reduced-motion 존중
+   rk-v832.css — v832 미리보기 (v833 로컬 수정: ① 홈 카드 파도 원복 · 커밋·푸시·실서버 배포 금지 · worker.js 무수정)
+     ① (v833 원복) 홈 카드 파도 — v832 에서 넣은 3겹 SVG 파도(.rk832-wave) · #rkOEq 이퀄라이저 숨김 · grabber 투명 · 카드 라벨 z-index/배경 조정을 모두 제거
+        → ea1c3ba(v831) 원래 모습 그대로: 하단 어두운 이퀄라이저 바(#rkOEq) · grabber 원래 배경 · 카드 라벨 원래 유리 배경/다크 색상
      ② 레키와 대화 톡방 파도 — 가운데 동심원 파장(#rkListenWave)·답변끝 파장(#rkDoneWave)·작은 물방울(.tr-foam) 제거
         → 음성 반응 파도(평소 잔잔 · 듣는 중/말하는 중 출렁임) · 높이 상한: 글씨(말풍선) 있는 곳 아래까지만
      ③ 바로출동 관제 배지 — 1줄 nowrap · 한 겹 맑은 투명 · 정회원 제거 · 3단계 불빛(1 파랑→2 황색→3 빨강)
@@ -12,85 +11,11 @@
      ⑥ 표준요금 계산서 — 계산서 상단 «‹ 좌우 스와이프 ›» 알약 제거 · 기타 신고요금 입력 행 · 하체작업 건수 줄
    ══════════════════════════════════════════════════════════════════════════════ */
 
-/* ══ ① 홈 — 어두운 이퀄라이저 바 제거 + 카드 파도 ═══════════════════════════ */
-html[data-rko="home"] #talkRoot .tr-grabber,
-html body #grabber.tr-grabber{
-  background:transparent !important;
-  border-top:0 !important;
-  box-shadow:none !important;
-}
-html[data-rko="home"] #grabber #rkOEq,
-html body #grabber #rkOEq,
-html body #grabber #rk816kEq,
-html body #grabber #rk816hWave{
-  display:none !important; opacity:0 !important; visibility:hidden !important; height:0 !important; min-height:0 !important;
-  animation:none !important; pointer-events:none !important;
-}
-#pfDeck .tr-pf-card{ isolation:isolate; }
-html body #talkRoot #pfDeck .tr-pf-card > .tr-pf-lb,
-html body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb{
-  position:relative !important; z-index:3 !important;
-  background:transparent !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  border-top-color:transparent !important; box-shadow:none !important;
-}
-html body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb::after{ display:none !important; }
-#pfDeck .tr-pf-card > .tr-pf-lb{
-  position:relative !important; z-index:3 !important;
-  background:transparent !important;
-}
-#pfDeck .tr-pf-card > .tr-pf-art{ position:relative; z-index:1; }
-
-/* 파도 레이어 — 카드 하단(흰 영역 포함) 밀려왔다 빠짐 · 글씨 뒤층 */
-#pfDeck .rk832-wave{
-  position:absolute; left:-10%; right:-10%; bottom:0; height:48%;
-  z-index:2; pointer-events:none; overflow:hidden;
-  -webkit-user-select:none; user-select:none;
-  contain:layout paint;
-}
-#pfDeck .rk832-wave .rk832-wave-in{
-  position:absolute; left:0; right:0; bottom:0; height:100%;
-  transform:translateY(104%);
-  animation:rk832Swell 4.6s cubic-bezier(.42,0,.32,1) infinite;
-  will-change:transform;
-}
-#pfDeck .rk832-wave .rk832-swl{
-  position:absolute; left:0; width:200%; bottom:-2%;
-  display:block; pointer-events:none;
-  will-change:transform;
-}
-#pfDeck .rk832-wave .rk832-swl svg{ display:block; width:100%; height:100%; }
-#pfDeck .rk832-wave .swl1{ height:70%; bottom:12%; animation:rk832Drift 13s linear infinite; }
-#pfDeck .rk832-wave .swl2{ height:66%; bottom:5%;  animation:rk832Drift 9.5s linear infinite reverse; }
-#pfDeck .rk832-wave .swl3{ height:60%; bottom:-2%; animation:rk832Drift 7.2s linear infinite; }
-/* 3겹 반투명 블루: back rgb(10,88,205) → mid rgb(0,158,224) → front rgb(70,200,250) [wave_render.py 기준] */
-#pfDeck .rk832-wave .sw-fill-back{ fill:rgba(10,88,205,.20); }
-#pfDeck .rk832-wave .sw-fill-mid{ fill:rgba(0,158,224,.18); }
-#pfDeck .rk832-wave .sw-fill-front{ fill:rgba(70,200,250,.20); }
-#pfDeck .rk832-wave .sw-foam{ fill:none; stroke:rgba(255,255,255,.62); stroke-width:2.2; vector-effect:non-scaling-stroke; }
-#pfDeck .rk832-wave .sw-foam-mid{ stroke:rgba(255,255,255,.42); stroke-width:1.6; }
-
-@keyframes rk832Swell{
-  0%   { transform:translateY(104%); }
-  30%  { transform:translateY(2%); }
-  52%  { transform:translateY(8%); }
-  100% { transform:translateY(104%); }
-}
+/* v833 — ① 홈 카드 파도 원복: ① 섹션(3겹 파도 · #rkOEq 숨김 · grabber 투명 · 카드 라벨 조정 · rk832Swell · 홈 다크/reduced-motion) 전부 제거.
+   rk832Drift 는 ② 톡방 파도(.rk832-tw-l)가 쓰므로 여기서 유지한다. */
 @keyframes rk832Drift{
   from { transform:translateX(0); }
   to   { transform:translateX(-50%); }
-}
-@media (prefers-color-scheme: dark){
-  /* 다크에서도 카드·제목 판은 흰색 고정 → 파도 위 진한 제목 대비 ≥7:1 유지 */
-  html body #talkRoot #pfDeck .tr-pf-card{ background:#fff !important; }
-  #pfDeck .rk832-wave .sw-fill-back{ fill:rgba(37,99,235,.30); }
-  #pfDeck .rk832-wave .sw-fill-mid{ fill:rgba(14,165,233,.26); }
-  #pfDeck .rk832-wave .sw-fill-front{ fill:rgba(56,189,248,.28); }
-  #pfDeck .rk832-wave .sw-foam{ stroke:rgba(224,242,254,.55); }
-}
-@media (prefers-reduced-motion: reduce){
-  #pfDeck .rk832-wave .rk832-wave-in{ animation:none !important; transform:translateY(6%); }
-  #pfDeck .rk832-wave .rk832-swl{ animation:none !important; }
 }
 
 /* ══ ② 레키와 대화 톡방 — 동심원 파장·물방울 제거 → 음성 반응 파도 ═══════════ */
