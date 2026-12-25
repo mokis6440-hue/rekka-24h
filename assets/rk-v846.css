@@ -1,0 +1,873 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v846.css — v846 로컬 미리보기 (커밋·푸시·실서버 배포 금지 · worker.js 무수정)
+     [1] 렉카연대만의 3대 시그니처 (홈 화면 · 낮/밤 듀얼 테마)
+         ① 살아있는 현장 카드 — 낮(06:00~17:59) 아이스 블루 입체 유리 독 + 파란 포인트 테두리 + 맑은 2안 유리 카드
+                               밤(18:00~05:59 · 시스템 다크모드) 화사한 딥 네이비 유리(#132238~#1d3252) 독/카드
+                               + 스카이/민트/로즈 은은한 림 + 흐르는 다층 실크 물결
+         ② 수동 테마 토글 (상단 우측 ☀/🌙 · 자동 → 낮 → 밤)
+         ③ 레키 한마디 미니 상태 칩 (12자 이내 · 위치/시간/날씨 연동 · 가짜 수치 0)
+         ④ 날씨 경량 효과 — 실제 앱 날씨 상태(rain/snow)일 때만 카드 위 빗방울·눈송이 (pointer-events:none · transform/opacity만)
+         ⑤ 진짜 현장 신호등 띠 — 바로출동요청 앰버·레드 경광등 호흡 림 / CCTV 카드는 실데이터 소통색 있을 때만
+     [2] 공식채널 · 제보영상 (#rkOffSheet) 빨간펜 정리 5건
+     [3] 표준요금 계산서 9개 행 불빛 점 → 신호등 체계 라이브 불빛 (빨강 미입력 pulse · 주황 작성 중 · 초록 완료 정적)
+     [4] 만능 카메라 — 좌측 세로 줌 바 삭제 · 위치안내 박스 우측 순수 줌 숫자(1.0× 흰색 / 1.1~2.9× 스카이 / 3.0×+ 앰버골드)
+     [5] 멀티 모니터 — 머리줄 제목 잘림 0(좁은 칸 2행 · 고속도로/국도 풀 단어) · CCTV 영상 contain(지역명 잘림 0)
+     [6] 다크모드 텍스트 대비 전수 보정 (사용자 말풍선 #f8fafc ≥7:1 · 유튜브공식채널 · 입력창 · 버튼)
+     [7] 내 위치 전송 시트(#dvSheet) — 화사한 딥 네이비 유리(#172944~#203759) + 스카이 림 (100dvh · 고대비 유지)
+   저사양 폰 배터리·발열: blur 중첩 절제 · 그라데이션 중심 · 애니메이션은 transform/opacity/box-shadow 1겹만
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ② 테마 토글 버튼 (상단 우측 · 자동/낮/밤)
+   ────────────────────────────────────────────────────────────────────────────── */
+#talkRoot #trAppbar #rk846ThemeBtn{
+  flex:0 0 auto; display:none; align-items:center; justify-content:center; gap:3px;
+  height:34px; min-width:46px; padding:0 8px; margin:0 0 0 5px;
+  border-radius:13px; border:1px solid rgba(255,255,255,.98);
+  background:linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.66) 100%);
+  box-shadow:0 5px 14px -6px rgba(17,46,86,.24), inset 0 1px 0 #fff;
+  color:#0f2238; font-family:inherit; font-size:11px; font-weight:900; letter-spacing:-.3px; line-height:1;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer;
+}
+#talkRoot #trAppbar #rk846ThemeBtn:active{ transform:scale(.95); }
+#talkRoot #trAppbar #rk846ThemeBtn .rk846-tb-ic{ display:inline-flex; width:15px; height:15px; flex:0 0 auto; }
+#talkRoot #trAppbar #rk846ThemeBtn .rk846-tb-ic svg{ width:15px; height:15px; display:block; }
+#talkRoot #trAppbar #rk846ThemeBtn .rk846-tb-tx{ display:block; white-space:nowrap; }
+html[data-rko="home"] #talkRoot #trAppbar #rk846ThemeBtn{ display:inline-flex !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ③ 레키 한마디 미니 상태 칩 (홈 카드 상단 빈 자리 · 우측)
+   ────────────────────────────────────────────────────────────────────────────── */
+#pfStage #rk846Say{
+  position:absolute; top:2px; right:6px; z-index:7;
+  display:none; align-items:center; gap:4px; height:20px; max-width:62%;
+  padding:0 8px 0 6px; border-radius:999px; box-sizing:border-box;
+  font-size:9.5px; font-weight:900; letter-spacing:-.2px; line-height:1; white-space:nowrap;
+  pointer-events:none; overflow:hidden;
+}
+html[data-rko="home"] #pfStage #rk846Say{ display:inline-flex; }
+#pfStage #rk846Say .rk846-say-ic{ display:inline-flex; width:11px; height:11px; flex:0 0 auto; }
+#pfStage #rk846Say .rk846-say-ic svg{ width:11px; height:11px; display:block; }
+#pfStage #rk846Say .rk846-say-tx{ display:block; white-space:nowrap; }
+
+html[data-rko="home"][data-rk846-theme="day"] #pfStage #rk846Say{
+  background:linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(219,239,255,.90) 100%);
+  border:1px solid rgba(56,189,248,.68); color:#0b3a5c;
+  box-shadow:0 4px 10px -5px rgba(14,116,180,.35), inset 0 1px 0 #fff;
+}
+html[data-rko="home"][data-rk846-theme="day"] #pfStage #rk846Say .rk846-say-ic{ color:#0369a1; }
+html[data-rko="home"][data-rk846-theme="night"] #pfStage #rk846Say{
+  background:linear-gradient(180deg, rgba(32,55,89,.96) 0%, rgba(23,41,68,.94) 100%);
+  border:1px solid rgba(56,189,248,.55); color:#e2e8f0;
+  box-shadow:0 0 12px -4px rgba(56,189,248,.60), inset 0 1px 0 rgba(255,255,255,.12);
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfStage #rk846Say .rk846-say-ic{ color:#7dd3fc; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ④ 날씨 경량 효과 — 카드 위 빗방울·눈송이 (transform/opacity만 · pointer-events:none)
+   ────────────────────────────────────────────────────────────────────────────── */
+#pfDeck .rk846-wx{ position:absolute; inset:0; z-index:3; display:none; pointer-events:none !important; overflow:hidden; }
+html[data-rko="home"] #pfDeck .tr-pf-card.is-c > .rk846-wx{ display:block; }
+#pfDeck .rk846-wx i{ position:absolute; display:block; pointer-events:none; will-change:transform,opacity; }
+#pfDeck .rk846-wx-rain i{
+  top:-26px; width:1.6px; height:var(--h,16px); border-radius:1px;
+  background:linear-gradient(180deg, rgba(224,244,255,0), rgba(226,244,255,.86));
+  animation-name:rk846Rain; animation-timing-function:linear; animation-iteration-count:infinite;
+}
+@keyframes rk846Rain{
+  0%{ transform:translate3d(0,-30px,0) rotate(12deg); opacity:0; }
+  12%{ opacity:.78; }
+  100%{ transform:translate3d(-26px, var(--fall,440px), 0) rotate(12deg); opacity:0; }
+}
+#pfDeck .rk846-wx-snow i{
+  top:-12px; width:var(--s,4px); height:var(--s,4px); border-radius:50%;
+  background:#ffffff; box-shadow:0 0 4px rgba(224,244,255,.85);
+  animation-name:rk846Snow; animation-timing-function:linear; animation-iteration-count:infinite;
+}
+@keyframes rk846Snow{
+  0%{ transform:translate3d(0,-12px,0); opacity:0; }
+  10%{ opacity:.9; }
+  50%{ transform:translate3d(12px, calc(var(--fall,440px) * .5), 0); opacity:.85; }
+  100%{ transform:translate3d(-10px, var(--fall,440px), 0); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce){
+  #pfDeck .rk846-wx i{ animation:none !important; display:none !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ⑤-A 바로출동요청 카드 — 은은한 앰버·레드 경광등 호흡 림
+        카드 자체 box-shadow 는 !important(기존 rk-big)라 애니메이션이 막힘 → ::before 안쪽 링 + 카드 filter drop-shadow 로 호흡
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:dispatch"],
+html.rk-big[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:dispatch"]{
+  animation:rk846BeaconGlow 2.6s ease-in-out infinite !important;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:dispatch"]::before{
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:4;
+  animation:rk846BeaconRing 2.6s ease-in-out infinite;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfDeck .tr-pf-card[data-pf="set:dispatch"],
+html.rk-big[data-rko="home"][data-rk846-theme="night"] #pfDeck .tr-pf-card[data-pf="set:dispatch"]{
+  animation-name:rk846BeaconGlowN !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfDeck .tr-pf-card[data-pf="set:dispatch"]::before{
+  animation-name:rk846BeaconRingN;
+}
+@keyframes rk846BeaconRing{
+  0%, 100%{ box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.55), inset 0 0 12px 0 rgba(251,146,60,.30), inset 0 0 16px 0 rgba(239,68,68,.24); }
+  50%{ box-shadow:inset 0 0 0 2.2px rgba(251,191,36,.98), inset 0 0 22px 2px rgba(251,146,60,.62), inset 0 0 28px 4px rgba(239,68,68,.52); }
+}
+@keyframes rk846BeaconGlow{
+  0%, 100%{ filter:drop-shadow(0 0 5px rgba(251,146,60,.42)) drop-shadow(0 0 9px rgba(239,68,68,.30)); }
+  50%{ filter:drop-shadow(0 0 12px rgba(251,146,60,.78)) drop-shadow(0 0 18px rgba(239,68,68,.62)); }
+}
+@keyframes rk846BeaconRingN{
+  0%, 100%{ box-shadow:inset 0 0 0 1.6px rgba(251,191,36,.66), inset 0 0 14px 0 rgba(251,146,60,.44), inset 0 0 20px 0 rgba(239,68,68,.38); }
+  50%{ box-shadow:inset 0 0 0 2.4px rgba(251,191,36,1), inset 0 0 24px 3px rgba(251,146,60,.78), inset 0 0 32px 6px rgba(239,68,68,.66); }
+}
+@keyframes rk846BeaconGlowN{
+  0%, 100%{ filter:drop-shadow(0 0 7px rgba(251,146,60,.55)) drop-shadow(0 0 12px rgba(239,68,68,.45)); }
+  50%{ filter:drop-shadow(0 0 15px rgba(251,146,60,.92)) drop-shadow(0 0 22px rgba(239,68,68,.78)); }
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:dispatch"],
+  html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:dispatch"]::before{ animation:none !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] 05-B 고속도로·국도 CCTV 카드 — 실제 도로 소통 API 값이 있을 때만 초록/노랑/빨강 림
+        (값 없으면 아무 색도 입히지 않는다 · 가짜·고정 수치 금지 · data-rk846-traffic="none")
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-good{
+  box-shadow:0 0 0 2px rgba(34,197,94,.92), 0 0 18px -2px rgba(34,197,94,.66), 0 10px 22px -12px rgba(15,40,80,.45) !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-slow{
+  box-shadow:0 0 0 2px rgba(245,158,11,.94), 0 0 18px -2px rgba(245,158,11,.66), 0 10px 22px -12px rgba(15,40,80,.45) !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-jam{
+  box-shadow:0 0 0 2px rgba(239,68,68,.94), 0 0 18px -2px rgba(239,68,68,.66), 0 10px 22px -12px rgba(15,40,80,.45) !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-none{ animation:none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ① 흐르는 다층 실크형 물결 파장 (밤 모드 · #rk840Eq 안 레이어 · transform만)
+   ────────────────────────────────────────────────────────────────────────────── */
+#rk840Eq .rk846-silk{
+  display:none; position:absolute; left:-30%; top:50%; width:160%; height:16px; margin-top:-8px;
+  pointer-events:none; opacity:.9;
+  animation:rk846Silk 7.6s ease-in-out infinite;
+}
+#rk840Eq .rk846-silk svg{ width:100%; height:100%; display:block; overflow:visible; }
+#rk840Eq .rk846-silk.s2{ top:40%; height:12px; margin-top:-6px; opacity:.52; animation-duration:10.4s; animation-direction:reverse; }
+#rk840Eq .rk846-silk.s3{ top:68%; height:9px; margin-top:-4.5px; opacity:.40; animation-duration:13.2s; }
+@keyframes rk846Silk{
+  0%{ transform:translate3d(-18%,0,0) rotate(-1.8deg) scaleY(1); }
+  50%{ transform:translate3d(2%,0,0) rotate(1.4deg) scaleY(1.25); }
+  100%{ transform:translate3d(-18%,0,0) rotate(-1.8deg) scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce){
+  #rk840Eq .rk846-silk{ animation:none !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [보정 10] 홈 카드 위젯 비율 — v845 2안(사진 82% 확대 · 제목 둥근 박스 추가 높이) 되돌림
+        → v844 원본 65:35 그대로 (사진 65% · 하단 흰 여백 35% · 제목이 하단 여백 정중앙)
+        테두리 둥근 유리 박스 라인만 크기 변화 0px 로 유지
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-art{
+  flex:0 0 65% !important; height:65% !important; max-height:65% !important; min-height:0 !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb{
+  flex:0 0 35% !important; height:35% !important; max-height:35% !important; min-height:0 !important;
+  padding:2px 5px !important; gap:0 !important; justify-content:center !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb b{
+  padding:4px 13px !important; border-radius:999px !important; box-sizing:border-box !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-l .tr-pf-lb b,
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-r .tr-pf-lb b{ padding:3px 9px !important; }
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-l2 .tr-pf-lb b,
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-r2 .tr-pf-lb b{ font-size:8.5px !important; padding:2px 7px !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ① 살아있는 현장 카드 — 낮 모드 (기본 06:00~17:59)
+        밝은 아이스 블루 입체 유리 독 + 파란 포인트 테두리 + 맑고 청량한 2안 유리 카드
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"][data-rk846-theme="day"] body{ background:#e6f3ff !important; }
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar{
+  background:linear-gradient(180deg, rgba(236,248,255,.97) 0%, rgba(212,237,255,.92) 100%) !important;
+  box-shadow:0 2px 12px rgba(14,116,180,.12) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar .tr-homebtn,
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar #rkOCrumb,
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar #uiModeBtn,
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar #refreshBtn,
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar #rk846ThemeBtn{
+  background:linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(226,244,255,.92) 100%) !important;
+  border-color:rgba(56,189,248,.60) !important;
+  color:#0b3a5c !important;
+  box-shadow:0 5px 14px -6px rgba(14,116,180,.35), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar #refreshBtn span{ color:#0369a1 !important; }
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #trAppbar #uiModeBtn{ background:linear-gradient(180deg,#ffffff 0%,#d6ecff 100%) !important; }
+
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #appPane{
+  background:radial-gradient(120% 55% at 50% -12%, rgba(255,255,255,.94), rgba(226,244,255,0) 60%),
+             linear-gradient(180deg, #eff8ff 0%, #d8ecff 100%) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] #talkRoot #pfStage{
+  background:linear-gradient(160deg, rgba(255,255,255,.92) 0%, rgba(226,244,255,.84) 56%, rgba(196,229,255,.80) 100%) !important;
+  border-color:rgba(125,211,252,.65) !important;
+  box-shadow:0 8px 22px rgba(14,116,180,.16), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{
+  background:linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(222,243,255,.88) 100%) !important;
+  border-color:rgba(56,189,248,.62) !important;
+  box-shadow:0 12px 26px -10px rgba(14,116,180,.34), 0 0 0 1px rgba(255,255,255,.85) inset, 0 2px 5px rgba(17,46,86,.06) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot .rk816s-callwrap .rk823-allbtn{
+  background:linear-gradient(180deg, rgba(224,242,254,.98) 0%, rgba(186,230,253,.88) 100%) !important;
+  border-color:rgba(56,189,248,.62) !important; color:#0369a1 !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-c:not([data-pf="set:dispatch"]):not([data-pf="cctv"]){
+  box-shadow:0 0 0 2px rgba(56,189,248,.66), 0 0 24px -2px rgba(56,189,248,.42), 0 14px 30px -12px rgba(14,116,180,.45) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{
+  background:linear-gradient(180deg, rgba(240,250,255,.96) 0%, rgba(216,238,255,.92) 100%) !important;
+  border-top:1px solid rgba(125,211,252,.70) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb b,
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+  background:linear-gradient(180deg, #ffffff 0%, #e2f3ff 100%) !important;
+  border:1.5px solid rgba(56,189,248,.82) !important;
+  color:#0b3a5c !important;
+  box-shadow:0 3px 10px -4px rgba(14,116,180,.32), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-fav{
+  background:rgba(255,255,255,.95) !important; border-color:rgba(56,189,248,.55) !important; color:#0369a1 !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-l .tr-pf-lb,
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-r .tr-pf-lb,
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-l2 .tr-pf-lb,
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDeck .tr-pf-card.is-r2 .tr-pf-lb{
+  background:linear-gradient(180deg, rgba(248,252,255,.96) 0%, rgba(222,242,255,.92) 100%) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDots{
+  background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(222,243,255,.82) 100%) !important;
+  border-color:rgba(56,189,248,.55) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfDots i.on{ background:linear-gradient(90deg,#0369a1,#38bdf8) !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #pfCount{
+  background:linear-gradient(180deg, #ffffff 0%, #e2f3ff 100%) !important;
+  border-color:rgba(56,189,248,.62) !important; color:#0369a1 !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] #pfStage .tr-pf-foot .tr-pf-hint{ color:#3f6f96 !important; }
+html[data-rko="home"][data-rk846-theme="day"] #pfStage .tr-pf-top .tr-pf-chip{ background:rgba(255,255,255,.78) !important; border-color:rgba(56,189,248,.5) !important; color:#0b4a8a !important; }
+html[data-rko="home"][data-rk846-theme="day"] #pfStage .tr-pf-top .tr-pf-chip.brand{ background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; border-color:transparent !important; color:#fff !important; }
+
+html[data-rko="home"][data-rk846-theme="day"] body #rk840Eq{
+  background:linear-gradient(180deg, rgba(224,244,255,.92) 0%, rgba(186,230,253,.62) 100%) !important;
+  border-color:rgba(56,189,248,.55) !important;
+  box-shadow:0 4px 12px -6px rgba(14,116,180,.22), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #rk840Eq i{ background:linear-gradient(180deg,#0369a1 0%,#38bdf8 100%) !important; opacity:.78; }
+
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar.tr-inputbar{
+  background:linear-gradient(180deg, rgba(232,246,255,.95) 0%, rgba(190,226,255,.84) 100%) !important;
+  border-color:rgba(56,189,248,.82) !important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.35), 0 20px 44px -16px rgba(14,116,180,.50), 0 8px 18px -6px rgba(14,116,180,.16), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .tr-bar-top{
+  background:linear-gradient(180deg, #ffffff 0%, #e9f6ff 100%) !important;
+  border-color:rgba(56,189,248,.45) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .tr-typewrap > .tr-text{
+  background:linear-gradient(180deg, #ffffff 0%, #eef8ff 100%) !important;
+  border:1px solid rgba(56,189,248,.58) !important;
+  color:#0b3a5c !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .tr-typewrap > .tr-text::placeholder{ color:#3f6f96 !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .tr-typewrap > .tr-typeph{ color:#3f6f96 !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .rk816s-tool{
+  background:linear-gradient(180deg, rgba(56,189,248,.20) 0%, rgba(56,189,248,.07) 100%) !important;
+  color:#0369a1 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(56,189,248,.30) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .rk816s-tool.rk816s-plus{ background:linear-gradient(180deg, rgba(56,189,248,.20) 0%, rgba(56,189,248,.07) 100%) !important; color:#0369a1 !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar #photoBtn.tr-ibtn,
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  background:linear-gradient(180deg, #ffffff 0%, #e2f3ff 100%) !important;
+  border-color:rgba(56,189,248,.60) !important;
+  color:#0369a1 !important;
+  box-shadow:0 10px 20px -10px rgba(14,116,180,.36), 0 2px 5px rgba(17,46,86,.05), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ color:#0b3a5c !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar #contBtn.tr-contbtn{ color:#0b3a5c !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar #micBtn.tr-mic{
+  background:linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0369a1 100%) !important;
+  border-color:rgba(125,211,252,.88) !important;
+  color:#ffffff !important;
+  box-shadow:0 16px 28px -8px rgba(14,116,180,.60), 0 4px 10px rgba(14,116,180,.20), 0 0 18px -4px rgba(56,189,248,.65),
+             inset 0 1px 0 rgba(255,255,255,.48), inset 0 -3px 6px rgba(0,0,0,.14) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar .rk816s-voice,
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #inputBar #rk816sVoiceBtn{
+  background:linear-gradient(145deg, #1e4e86 0%, #13345a 52%, #0f2a48 100%) !important;
+  border-color:rgba(125,211,252,.70) !important;
+  box-shadow:0 10px 20px -6px rgba(14,60,110,.55), 0 0 14px -4px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+html[data-rko="home"][data-rk846-theme="day"] body #rk840Handle{ background:rgba(3,105,161,.26) !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] ① 살아있는 현장 카드 — 밤 모드 (18:00~05:59 · 시스템 다크모드)
+        "화사한 야간 유리 테마" — 칙칙한 검정 대신 딥 네이비/블루 슬레이트 유리(#132238~#1d3252)
+        + 스카이/시안 · 민트 · 로즈 림 광채 + 흐르는 실크 물결 · 글씨 #f8fafc/#e2e8f0
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"][data-rk846-theme="night"],
+html[data-rko="home"][data-rk846-theme="night"] body{ background:#132238 !important; }
+html[data-rko="home"][data-rk846-theme="night"] .sky{ display:none !important; }
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #appPane{
+  background:radial-gradient(120% 55% at 50% -12%, rgba(56,189,248,.22) 0%, rgba(19,34,56,0) 62%),
+             linear-gradient(180deg, #1a2d4a 0%, #16273f 46%, #1d3252 100%) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #chatPane{
+  background:linear-gradient(180deg, rgba(23,41,68,.96) 0%, rgba(19,34,56,.98) 100%) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar{
+  background:linear-gradient(180deg, rgba(29,50,82,.97) 0%, rgba(19,34,56,.95) 100%) !important;
+  box-shadow:0 2px 14px rgba(8,16,30,.45) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar .tr-homebtn,
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #rkOCrumb,
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #uiModeBtn,
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #refreshBtn,
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #rk846ThemeBtn{
+  background:linear-gradient(180deg, rgba(32,55,89,.96) 0%, rgba(23,41,68,.92) 100%) !important;
+  border-color:rgba(56,189,248,.48) !important;
+  color:#f8fafc !important;
+  box-shadow:0 5px 14px -6px rgba(8,16,30,.55), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #rkOCrumb b{ color:#f8fafc !important; }
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #refreshBtn span{ color:#7dd3fc !important; }
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #rk846ThemeBtn{ border-color:rgba(125,211,252,.62) !important; color:#f8fafc !important; }
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #trAppbar #rk846ThemeBtn .rk846-tb-ic{ color:#7dd3fc; }
+
+html[data-rko="home"][data-rk846-theme="night"] #talkRoot #pfStage{
+  background:linear-gradient(160deg, rgba(29,50,82,.94) 0%, rgba(23,41,68,.94) 56%, rgba(19,34,56,.96) 100%) !important;
+  border-color:rgba(56,189,248,.34) !important;
+  box-shadow:0 8px 24px rgba(8,16,30,.45), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfStage .tr-pf-top .tr-pf-chip{
+  background:rgba(29,50,82,.92) !important; border-color:rgba(56,189,248,.45) !important; color:#e2e8f0 !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfStage .tr-pf-top .tr-pf-chip.brand{
+  background:linear-gradient(135deg,#0369a1,#1d4ed8) !important; border-color:transparent !important; color:#fff !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{
+  background:linear-gradient(180deg, rgba(29,50,82,.96) 0%, rgba(23,41,68,.93) 100%) !important;
+  border-color:rgba(56,189,248,.52) !important;
+  box-shadow:0 12px 26px -10px rgba(8,16,30,.55), 0 0 18px -8px rgba(56,189,248,.60), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk816s-call-ic{
+  background:linear-gradient(145deg, #2a4e82 0%, #1d3a63 55%, #17304f 100%) !important;
+  box-shadow:0 0 0 1px rgba(125,211,252,.55), 0 6px 12px -4px rgba(8,16,30,.55) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk816s-call-num{ color:#f8fafc !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk816s-call-24{
+  background:linear-gradient(180deg, rgba(16,185,129,.34) 0%, rgba(16,185,129,.20) 100%) !important;
+  border-color:rgba(52,211,153,.60) !important; color:#a7f3d0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 0 10px -4px rgba(16,185,129,.6) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk816s-call-sep,
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk823-allsep{ background:rgba(148,197,233,.34) !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk816s-call-go{
+  background:linear-gradient(180deg, rgba(56,189,248,.36) 0%, rgba(14,165,233,.22) 100%) !important;
+  border-color:#38bdf8 !important; color:#f8fafc !important;
+  box-shadow:0 0 14px -4px rgba(56,189,248,.70), inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk816s-call-go b{ color:#f8fafc !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot .rk816s-callwrap .rk823-allbtn{
+  background:rgba(56,189,248,.14) !important; border-color:rgba(56,189,248,.42) !important; color:#e2e8f0 !important;
+}
+
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card{
+  background:rgba(29,50,82,.90) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfDeck .tr-pf-card:not(.is-c) .tr-pf-art{ filter:brightness(.62) saturate(.9); }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card.is-c:not([data-pf="set:dispatch"]):not([data-pf="cctv"]){
+  box-shadow:0 0 0 1.5px rgba(56,189,248,.72), 0 0 22px -2px rgba(56,189,248,.55), 0 0 30px -6px rgba(251,113,133,.50),
+             0 16px 34px -12px rgba(8,16,30,.45) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfDeck .tr-pf-card.is-c:not([data-pf="set:dispatch"]):not([data-pf="cctv"])::after{
+  content:''; position:absolute; left:0; right:0; top:0; bottom:35%; z-index:2; pointer-events:none;
+  background:linear-gradient(180deg, rgba(19,34,56,.36) 0%, rgba(19,34,56,.06) 26%, rgba(19,34,56,0) 54%, rgba(19,34,56,.58) 100%);
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb{
+  background:linear-gradient(180deg, rgba(29,50,82,.97) 0%, rgba(19,34,56,.96) 100%) !important;
+  border-top:1px solid rgba(56,189,248,.44) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb::after{ display:none !important; animation:none !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-lb b,
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+  background:linear-gradient(180deg, rgba(32,55,89,.98) 0%, rgba(23,41,68,.97) 100%) !important;
+  border:1.5px solid rgba(56,189,248,.62) !important;
+  color:#f8fafc !important;
+  box-shadow:0 0 12px -4px rgba(56,189,248,.50), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+  border-color:rgba(125,211,252,.80) !important;
+  box-shadow:0 0 16px -4px rgba(56,189,248,.65), 0 0 18px -8px rgba(251,113,133,.50), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDeck .tr-pf-card .tr-pf-fav{
+  background:rgba(29,50,82,.92) !important; border-color:rgba(56,189,248,.50) !important; color:#e2e8f0 !important;
+  box-shadow:0 2px 6px rgba(8,16,30,.45) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDots{
+  background:linear-gradient(180deg, rgba(29,50,82,.94) 0%, rgba(19,34,56,.88) 100%) !important;
+  border-color:rgba(56,189,248,.42) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDots i{ background:rgba(148,197,233,.50) !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfDots i.on{ background:linear-gradient(90deg,#38bdf8 0%,#a78bfa 55%,#fb7185 100%) !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #pfCount{
+  background:linear-gradient(180deg, rgba(29,50,82,.94) 0%, rgba(19,34,56,.90) 100%) !important;
+  border-color:rgba(56,189,248,.48) !important; color:#e2e8f0 !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] #pfStage .tr-pf-foot .tr-pf-hint{ color:#b6cbe4 !important; }
+
+html[data-rko="home"][data-rk846-theme="night"] body #rk840Eq{
+  background:linear-gradient(180deg, rgba(29,50,82,.90) 0%, rgba(19,34,56,.80) 100%) !important;
+  border-color:rgba(56,189,248,.38) !important;
+  box-shadow:0 0 16px -6px rgba(56,189,248,.55), 0 0 18px -8px rgba(251,113,133,.45), inset 0 1px 0 rgba(255,255,255,.10) !important;
+  height:24px !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #rk840Eq i{ display:none !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #rk840Eq .rk846-silk{ display:block; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #grabber{ background:transparent !important; }
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #grabber{ background:transparent !important; }
+html[data-rko="home"][data-rk846-theme="night"] #pfDeck .tr-pf-card:not(.is-c)::after{
+  content:''; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:inherit;
+  background:rgba(19,34,56,.56);
+}
+
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar.tr-inputbar{
+  background:linear-gradient(180deg, rgba(29,50,82,.96) 0%, rgba(19,34,56,.94) 100%) !important;
+  border-color:rgba(56,189,248,.56) !important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.22), 0 0 26px -8px rgba(56,189,248,.60), 0 0 34px -10px rgba(251,113,133,.50),
+             0 26px 50px -16px rgba(8,16,30,.50), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  -webkit-backdrop-filter:blur(10px) saturate(125%) !important;
+  backdrop-filter:blur(10px) saturate(125%) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .tr-bar-top{
+  background:linear-gradient(180deg, rgba(32,55,89,.98) 0%, rgba(23,41,68,.97) 100%) !important;
+  border-color:rgba(56,189,248,.34) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px rgba(56,189,248,.12) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .tr-typewrap > .tr-text{
+  background:rgba(19,34,56,.92) !important;
+  border:1.5px solid rgba(56,189,248,.62) !important;
+  color:#f8fafc !important;
+  box-shadow:0 0 12px -4px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .tr-typewrap > .tr-text::placeholder{ color:#b6cbe4 !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .tr-typewrap > .tr-typeph{ color:#b6cbe4 !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .rk816s-tool{
+  background:rgba(56,189,248,.14) !important; color:#7dd3fc !important;
+  border:1px solid rgba(56,189,248,.55) !important;
+  box-shadow:0 0 10px -4px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .rk816s-tool.rk816s-plus{ background:rgba(56,189,248,.14) !important; color:#7dd3fc !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #photoBtn.tr-ibtn,
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  background:linear-gradient(180deg, rgba(32,55,89,.98) 0%, rgba(23,41,68,.97) 100%) !important;
+  color:#7dd3fc !important;
+  box-shadow:0 10px 20px -10px rgba(8,16,30,.55), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .rk816s-tool.rk816s-gal{ background:rgba(56,189,248,.16) !important; border-color:rgba(56,189,248,.62) !important; color:#7dd3fc !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .rk816s-tool.rk818c-padbtn{ background:rgba(251,191,36,.16) !important; border-color:rgba(251,191,36,.62) !important; color:#fcd34d !important; box-shadow:0 0 10px -4px rgba(251,191,36,.55), inset 0 1px 0 rgba(255,255,255,.10) !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .rk816s-tool.rk816s-plus{ background:rgba(52,211,153,.16) !important; border-color:rgba(52,211,153,.62) !important; color:#6ee7b7 !important; box-shadow:0 0 10px -4px rgba(52,211,153,.50), inset 0 1px 0 rgba(255,255,255,.10) !important; }
+/* [보더 라인] 만능 카메라 = 민트 · 말로 다 한다 = 보라-로즈 */
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #photoBtn.tr-ibtn{
+  border:1.5px solid rgba(52,211,153,.58) !important; color:#6ee7b7 !important;
+  box-shadow:0 0 12px -4px rgba(52,211,153,.50), 0 10px 20px -10px rgba(8,16,30,.55), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  border:1.5px solid rgba(192,132,252,.58) !important; color:#d8b4fe !important;
+  box-shadow:0 0 12px -4px rgba(192,132,252,.52), 0 10px 20px -10px rgba(8,16,30,.55), inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ color:#f8fafc !important; }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #contBtn.tr-contbtn{ }
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #micBtn.tr-mic{
+  background:linear-gradient(135deg, #1d4ed8 0%, #1e40af 46%, #4c1d95 100%) !important;
+  border:1.5px solid rgba(56,189,248,.78) !important;
+  color:#f8fafc !important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.30), 0 0 22px -6px rgba(56,189,248,.75), 0 0 26px -10px rgba(251,113,133,.65),
+             0 14px 24px -10px rgba(8,16,30,.55), inset 0 1px 0 rgba(255,255,255,.24) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar .rk816s-voice,
+html[data-rko="home"][data-rk846-theme="night"] body #talkRoot #inputBar #rk816sVoiceBtn{
+  background:linear-gradient(145deg, #2a4e82 0%, #1d3a63 55%, #17304f 100%) !important;
+  border:1.5px solid rgba(192,132,252,.62) !important;
+  box-shadow:0 0 0 1px rgba(192,132,252,.26), 0 0 16px -4px rgba(192,132,252,.55), 0 0 14px -6px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.26) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] body #rk840Handle{ background:rgba(226,232,240,.30) !important; }
+
+/* 밤 모드 홈 톡방 말풍선 대비 — 사용자 말풍선 #f8fafc (배경 대비 ≥7:1) · 레키 말풍선 #f8fafc */
+html[data-rko="home"][data-rk846-theme="night"] .tr-msg.user > .tr-bub:not(.tr-bub-photo){
+  background:linear-gradient(160deg, #1b47c4 0%, #172f86 100%) !important;
+  color:#f8fafc !important; border-color:rgba(125,211,252,.60) !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span,
+html[data-rko="home"][data-rk846-theme="night"].rk-big .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span{
+  color:#f8fafc !important;
+}
+html[data-rko="home"][data-rk846-theme="night"] .tr-msg.ai .tr-bub{ background:#1d3252 !important; color:#f8fafc !important; border-color:rgba(56,189,248,.46) !important; }
+html[data-rko="home"][data-rk846-theme="night"].rk-big .tr-msg.ai .tr-bub{ background:#1d3252 !important; color:#f8fafc !important; }
+html[data-rko="home"][data-rk846-theme="night"] .tr-msg.sys .tr-bub{ background:rgba(23,41,68,.90) !important; color:#7dd3fc !important; border-color:rgba(56,189,248,.48) !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [3] 표준요금 계산서 9행 불빛 점 → 신호등 체계 라이브 불빛
+        빨강(#ef4444) 미입력·호흡 pulse / 주황(#f59e0b) 작성 중 / 초록(#10b981) 완료·정적
+        (v845 .rk845-glow-ic·.rk845-glow-dot 구조 유지 — 색·halo 변수만 교체)
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #rk819Host .rk845-glow-ic.rk845-glow-ic[data-rk846-live="red"]{
+  --rk845-g:#ef4444; --rk845-gh:rgba(239,68,68,.28); --rk845-gg:rgba(239,68,68,.28);
+}
+html body #rk819Host .rk845-glow-ic.rk845-glow-ic[data-rk846-live="amber"]{
+  --rk845-g:#f59e0b; --rk845-gh:rgba(245,158,11,.28); --rk845-gg:rgba(245,158,11,.28);
+}
+html body #rk819Host .rk845-glow-ic.rk845-glow-ic[data-rk846-live="green"]{
+  --rk845-g:#10b981; --rk845-gh:rgba(16,185,129,.28); --rk845-gg:rgba(16,185,129,.28);
+}
+html body #rk819Host .rk845-glow-ic[data-rk846-live="red"] .rk845-glow-dot{
+  animation:rk846DotPulse 1.9s ease-in-out infinite;
+}
+html body #rk819Host .rk845-glow-ic[data-rk846-live="amber"] .rk845-glow-dot,
+html body #rk819Host .rk845-glow-ic[data-rk846-live="green"] .rk845-glow-dot{
+  animation:none !important; opacity:1; transform:none;
+}
+@keyframes rk846DotPulse{
+  0%, 100%{ opacity:.58; transform:scale(.88); }
+  50%{ opacity:1; transform:scale(1.10); }
+}
+@media (prefers-reduced-motion: reduce){
+  html body #rk819Host .rk845-glow-ic[data-rk846-live="red"] .rk845-glow-dot{ animation:none !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [2] 공식채널 · 제보영상 (#rkOffSheet) 빨간펜 정리 5건
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #rkOffSheet .rk846-vids-hd{
+  display:flex; align-items:center; gap:5px; margin:1px 2px -4px;
+  font-size:11.5px; font-weight:900; letter-spacing:-.2px; color:#0369a1 !important;
+}
+html body #rkOffSheet .tr-off-vids{ margin-top:2px !important; }
+html body #rkOffSheet .tr-off-v{ overflow:hidden !important; border-radius:14px !important; }
+html body #rkOffSheet .tr-off-v img{ display:block !important; width:100% !important; aspect-ratio:16/9 !important; height:auto !important; }
+html body #rkOffSheet .tr-off-v b{
+  display:block !important; padding:6px 8px 8px !important; line-height:1.35 !important;
+  font-size:12px !important; font-weight:900 !important; letter-spacing:-.3px !important;
+  white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+  color:#0b3a5c !important; background:#ffffff !important;
+}
+html body #rkOffSheet .tr-off-v em{ font-size:9px !important; }
+html body #rkOffSheet .tr-off-v em{ display:inline-flex !important; align-items:center !important; gap:2px !important; }
+html body #rkOffSheet .tr-off-v em svg{ width:9px !important; height:9px !important; flex:0 0 auto !important; }
+
+html body #rkOffSheet .tr-off-acts button{
+  display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:center !important;
+  gap:7px !important; padding:0 10px !important; white-space:nowrap !important;
+}
+html body #rkOffSheet .tr-off-acts .rk846-btn-tx{ display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:1px !important; line-height:1.05 !important; }
+html body #rkOffSheet .tr-off-acts .rk846-btn-lb{ font-size:14px !important; font-weight:900 !important; letter-spacing:-.3px !important; }
+html body #rkOffSheet .tr-off-acts .rk846-btn-sub{ font-style:normal !important; font-size:10px !important; font-weight:800 !important; letter-spacing:-.2px !important; opacity:.96 !important; }
+html body #rkOffSheet .tr-off-acts svg{ width:18px !important; height:18px !important; flex:0 0 auto !important; }
+html body #rkOffSheet .tr-off-acts .tr-off-rep{
+  background:linear-gradient(135deg, #be123c 0%, #881337 100%) !important;
+  border-color:#fda4af !important; color:#ffffff !important;
+  box-shadow:0 6px 14px -6px rgba(136,19,55,.55) !important;
+}
+html body #rkOffSheet .tr-off-acts .tr-off-cm{
+  background:linear-gradient(135deg, #0369a1 0%, #075985 100%) !important;
+  border-color:#7dd3fc !important; color:#ffffff !important;
+  box-shadow:0 6px 14px -6px rgba(3,105,161,.55) !important;
+}
+html body #rkOffSheet .tr-off-narr{
+  background:linear-gradient(135deg, #0f766e 0%, #115e59 100%) !important;
+  border:1px solid #5eead4 !important; color:#ffffff !important;
+  box-shadow:0 6px 14px -6px rgba(15,118,110,.50) !important;
+  display:inline-flex !important; align-items:center !important; gap:5px !important;
+}
+html body #rkOffSheet .tr-off-narr svg{ width:15px !important; height:15px !important; flex:0 0 auto !important; }
+html body #rkOffSheet .tr-off-narr.is-on{
+  background:linear-gradient(135deg, #b45309 0%, #92400e 100%) !important;
+  border-color:#fcd34d !important; color:#ffffff !important;
+}
+html body #rkOffSheet #rkOffShorts{ display:inline-flex !important; align-items:center !important; gap:5px !important; }
+html body #rkOffSheet #rkOffShorts svg{ width:14px !important; height:14px !important; flex:0 0 auto !important; }
+html body #rkOffSheet .tr-off-cm-in button,
+html body #rkOffSheet #rkOffCmSend{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:4px !important;
+  background:linear-gradient(135deg, #5b21b6 0%, #4c1d95 100%) !important;
+  border-color:#c4b5fd !important; color:#ffffff !important;
+  box-shadow:0 6px 14px -6px rgba(76,29,149,.50) !important;
+  padding:0 12px !important; min-width:66px !important;
+}
+html body #rkOffSheet .tr-off-cm-in button svg{ width:14px !important; height:14px !important; flex:0 0 auto !important; }
+html body #rkOffSheet .tr-off-foot button[data-off-gotv]{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:6px !important;
+  background:linear-gradient(135deg, #312e81 0%, #1e1b4b 100%) !important;
+  border-color:#a5b4fc !important; color:#ffffff !important;
+  box-shadow:0 6px 14px -6px rgba(49,46,129,.50) !important;
+}
+html body #rkOffSheet .tr-off-foot button[data-off-gotv] svg{ width:16px !important; height:16px !important; flex:0 0 auto !important; }
+html body #rkOffSheet .tr-off-foot button[data-off-close]{ background:#ffffff !important; }
+
+html body #rkOffSheet .tr-off-cm.rk846-cm-empty .tr-off-cm-list{
+  flex:0 0 auto !important; min-height:0 !important; height:auto !important;
+  margin-top:auto !important; padding:0 !important; background:transparent !important;
+  border-radius:0 !important; overflow:visible !important;
+}
+html body #rkOffSheet .tr-off-cm .tr-off-cm-empty{
+  flex:0 0 auto !important; display:flex !important; align-items:center !important; justify-content:flex-start !important;
+  gap:6px !important; min-height:0 !important; padding:9px 12px !important; margin:0 !important;
+  font-size:13px !important; font-weight:800 !important; letter-spacing:-.2px !important;
+  color:#3f6480 !important; text-align:left !important;
+  background:#f2f9ff !important; border:1.5px dashed #bfe0f8 !important; border-radius:11px !important;
+}
+html body #rkOffSheet .tr-off-cm .tr-off-cm-empty svg{ width:15px !important; height:15px !important; flex:0 0 auto !important; color:#0369a1 !important; }
+html body #rkOffSheet .tr-off-cm-in{
+  grid-template-columns:minmax(92px,.82fr) minmax(0,1.5fr) auto !important; gap:6px !important;
+}
+html body #rkOffSheet .tr-off-cm-in input{
+  height:44px !important; padding:0 10px !important; font-size:14px !important;
+  text-align:left !important; box-sizing:border-box !important;
+}
+html body #rkOffSheet .tr-off-cm-in input::placeholder{ font-size:12px !important; font-weight:800 !important; }
+html body #rkOffSheet .tr-off-cm-in input#rkOffCmText{ border-color:rgba(56,189,248,.75) !important; }
+
+html body #rkOffSheet .tr-off-hd b{ display:flex !important; align-items:center !important; gap:6px !important; }
+html body #rkOffSheet .tr-off-hd b .rk846-hd-tx{ display:inline !important; font-size:clamp(15px, 4.4vw, 19px) !important; font-weight:900 !important; letter-spacing:-.4px !important; color:#0b3a5c !important; white-space:nowrap !important; }
+html body #rkOffSheet .tr-off-hd b svg{ width:18px !important; height:18px !important; flex:0 0 auto !important; color:#0b4a8a !important; }
+html body #rkOffSheet .tr-off-cm-hd svg{ width:16px !important; height:16px !important; flex:0 0 auto !important; color:#0369a1 !important; }
+html body #rkOffSheet .tr-off-cm-hd .rk846-cm-hd-tx{
+  margin-left:0 !important; font-size:15.5px !important; font-weight:900 !important; color:#0b3a5c !important;
+}
+html body #rkOffSheet .tr-off-cm-hd .rk846-cm-hd-sub{
+  margin-left:auto !important; font-size:11px !important; font-weight:800 !important; color:#0369a1 !important;
+}
+html body #rkOffSheet .tr-off-cm{ border-color:#a9d8f8 !important; }
+html body #rkOffSheet .tr-off-cm-hd{ padding-bottom:2px !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [4] 만능 카메라 — 좌측 세로 줌 바 삭제 · 위치안내 박스 우측 순수 줌 숫자
+        (탭 순환 금지 · pointer-events:none · 핀치 줌에만 실시간 갱신)
+        1.0× = 화이트/은빛 #f8fafc · 1.1~2.9× = 스카이 #38bdf8 · 3.0×+ = 앰버골드 #fbbf24
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #ctCam #rk845Zoom{ display:none !important; }
+html body #ctCam .ct-stamp{ position:relative !important; }
+html body #ctCam #rk846ZoomNum{
+  position:absolute !important; right:10px !important; top:50% !important; transform:translateY(-50%) !important;
+  display:block !important; margin:0 !important; padding:0 !important;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:15px !important; font-weight:900 !important; letter-spacing:.01em !important; line-height:1 !important;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+  pointer-events:none !important; user-select:none !important; -webkit-user-select:none !important;
+  z-index:3;
+}
+html body #ctCam #rk846ZoomNum.is-wide{ color:#f8fafc !important; text-shadow:0 1px 3px rgba(8,20,36,.65) !important; }
+html body #ctCam #rk846ZoomNum.is-mid{ color:#38bdf8 !important; text-shadow:0 0 8px rgba(56,189,248,.60), 0 1px 2px rgba(8,20,36,.55) !important; }
+html body #ctCam #rk846ZoomNum.is-high{ color:#fbbf24 !important; text-shadow:0 0 8px rgba(251,191,36,.60), 0 1px 2px rgba(8,20,36,.55) !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [5] 멀티 모니터 — 머리줄 제목 잘림 0 · CCTV 영상 contain (지역명 잘림 0)
+   ────────────────────────────────────────────────────────────────────────────── */
+/* 영상은 잘라내지 않고(crop ✕) 통째로 — 영상 속 하단 지역명·좌우 도로가 한 글자도 안 잘림 */
+html body #mmGrid .tr-mm-tile .tr-mm-body video.tr-mm-vid,
+html body #mmGrid .tr-mm-tile .tr-mm-body img.tr-mm-vid,
+html body #mmGrid .tr-mm-tile .tr-mm-body .tr-mm-cctvthumb img.tr-mm-vid,
+html body #mmGrid .tr-mm-tile video.tr-mm-vid,
+html body #mmGrid .tr-mm-tile img.tr-mm-vid{
+  object-fit:contain !important; object-position:center center !important;
+  width:100% !important; height:100% !important; background:#0b1220 !important;
+}
+/* 좁은 칸(4·6분할) — 머리줄 2행: 1행 제목(풀 글씨 · 말줄임 0) + 소리/확대 · 2행 [고속도로|국도] 풀 단어 토글 */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .tr-mm-cap,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .tr-mm-cap{
+  display:flex !important; flex-wrap:wrap !important; align-items:center !important; align-content:center !important;
+  height:auto !important; min-height:32px !important; max-height:none !important;
+  padding:4px 4px 4px 6px !important; gap:2px 4px !important;
+  white-space:normal !important; overflow:visible !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .tr-mm-cap b,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .tr-mm-cap b{
+  flex:1 1 auto !important; min-width:0 !important; max-width:none !important;
+  font-size:12px !important; line-height:1.2 !important; letter-spacing:-.3px !important;
+  white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .rk845-cctv-seg,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .rk845-cctv-seg{
+  order:10 !important; flex:1 0 100% !important; width:100% !important; box-sizing:border-box !important;
+  justify-content:center !important; margin:1px 0 1px !important; padding:2px 3px !important; gap:3px !important;
+}
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .rk845-cctv-seg button,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-cap2 .rk845-cctv-seg button{
+  height:22px !important; padding:0 12px !important; font-size:11px !important; letter-spacing:-.2px !important;
+}
+html body #mmGrid .tr-mm-tile.rk846-cap2 .tr-mm-full,
+html body #mmGrid .tr-mm-tile.rk846-cap2 .tr-mm-snd{ flex:0 0 auto !important; }
+/* 우측 흰 손잡이(.rk840-side)가 머리줄과 겹치면 오른쪽 여백 확보 — 확대 아이콘 가림 0 */
+html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-hpad .tr-mm-cap,
+html.rk-big body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile.rk846-hpad .tr-mm-cap{ padding-right:30px !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [7] 내 위치 전송 시트(#dvSheet) — v845 100dvh·고대비·손잡이 비킴 유지 + 화사한 딥 네이비 유리
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #goNow.rk845-gnsheet .dv-sheet,
+html body #goNow.rk845-gnsheet .dv-navsheet{
+  background:linear-gradient(180deg, rgba(23,41,68,.95) 0%, rgba(32,55,89,.93) 100%) !important;
+  color:#f8fafc !important;
+  border:1px solid rgba(56,189,248,.50) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.25) !important; backdrop-filter:blur(20px) saturate(1.25) !important;
+  box-shadow:0 24px 60px rgba(8,16,30,.50), 0 0 22px -10px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+html body #goNow.rk845-gnsheet .dv-sheet-bd,
+html body #goNow.rk845-gnsheet .dv-nav-bd{ background:rgba(10,18,32,.46) !important; }
+html body #goNow.rk845-gnsheet .dv-sheet .dv-choice{
+  background:rgba(56,189,248,.10) !important; border-color:rgba(56,189,248,.34) !important;
+}
+html body #goNow.rk845-gnsheet .dv-sheet .dv-fld input{ background:rgba(19,34,56,.80) !important; }
+html body #goNow.rk845-gnsheet .dv-sheet .dv-chip{ background:rgba(56,189,248,.14) !important; border-color:rgba(125,211,252,.55) !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [6] 다크모드(prefers-color-scheme: dark) — 화사한 딥 네이비 유리 + 글씨 대비 전수 보정
+       (칙칙한 #07111c 검정 → #132238~#1d3252 네이비 유리 · 스카이/민트/로즈 림)
+   ────────────────────────────────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark){
+  html, body{ background:#132238 !important; color:#f8fafc !important; }
+  .sky::before{ background:
+      radial-gradient(1100px 780px at 8% -12%, rgba(56,189,248,.22), rgba(56,189,248,0) 58%),
+      radial-gradient(980px 700px at 108% 4%, rgba(99,102,241,.20), rgba(99,102,241,0) 60%),
+      radial-gradient(880px 640px at 50% 118%, rgba(251,113,133,.14), rgba(251,113,133,0) 64%),
+      linear-gradient(180deg, #1a2d4a 0%, #132238 48%, #172944 100%) !important; }
+  .tr-root{ color:#f8fafc; }
+  .tr-app{ background-color:#132238 !important; background-image:linear-gradient(180deg, #1a2d4a 0%, #16273f 60%, #1d3252 100%) !important;
+    border-bottom-color:rgba(56,189,248,.42) !important; }
+  .tr-appbar{ background:linear-gradient(180deg, #1d3252 0%, #172944 100%) !important; color:#f8fafc !important; }
+  .tr-chat{ background:linear-gradient(180deg, rgba(23,41,68,.96) 0%, rgba(19,34,56,.98) 100%) !important; }
+
+  /* 톡방 말풍선 — 사용자(파란 유리 + #f8fafc ≥7:1) · 레키(#1d3252 + #f8fafc) · 안내 */
+  html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo){
+    background:linear-gradient(160deg, #1b47c4 0%, #172f86 100%) !important;
+    color:#f8fafc !important; border:1px solid rgba(125,211,252,.60) !important;
+    box-shadow:0 4px 12px rgba(8,16,30,.45), inset 0 1px 0 rgba(255,255,255,.22) !important;
+    text-shadow:none !important;
+  }
+  html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span,
+  html.rk-big body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) > span,
+  html body .tr-root .tr-msg.user > .tr-bub:not(.tr-bub-photo) a{ color:#f8fafc !important; text-shadow:none !important; }
+  html body .tr-root .tr-msg.ai > .tr-bub,
+  html.rk-big body .tr-root .tr-msg.ai > .tr-bub{ background:#1d3252 !important; color:#f8fafc !important; border-color:rgba(56,189,248,.46) !important; }
+  html.rk-big body .tr-root .tr-msg:not(.sys) > .tr-bub{ color:#f8fafc !important; }
+  html body .tr-root .tr-msg.sys > .tr-bub{ background:rgba(23,41,68,.90) !important; color:#7dd3fc !important; border-color:rgba(56,189,248,.48) !important; }
+  html body .tr-root .tr-msg.user.pending > .tr-bub{ background:rgba(27,71,196,.55) !important; color:#f8fafc !important; border-color:rgba(125,211,252,.62) !important; }
+
+  /* 하단 입력창 (홈 유리 독 포함) — 네이비 유리 · 글씨 #f8fafc · placeholder #cbd5e1 */
+  html[data-rko="home"] #inputBar.tr-inputbar{
+    background:linear-gradient(180deg, rgba(29,50,82,.96) 0%, rgba(19,34,56,.94) 100%) !important;
+    border-color:rgba(56,189,248,.50) !important;
+    box-shadow:0 16px 38px -14px rgba(8,16,30,.55), 0 0 22px -10px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  }
+  html[data-rko="home"] #inputBar .tr-bar-top{ background:linear-gradient(180deg, rgba(32,55,89,.98) 0%, rgba(23,41,68,.97) 100%) !important; border-color:rgba(56,189,248,.34) !important; }
+  html[data-rko="home"] #inputBar .tr-typewrap > .tr-text{ color:#f8fafc !important; }
+  html[data-rko="home"] #inputBar .tr-typewrap > .tr-text::placeholder,
+  html[data-rko="home"] #inputBar .tr-typewrap > .tr-typeph{ color:#cbd5e1 !important; }
+  html[data-rko="home"] #inputBar .rk816s-tool{ background:rgba(56,189,248,.14) !important; color:#7dd3fc !important; border:1px solid rgba(56,189,248,.55) !important; }
+  html[data-rko="home"] #inputBar .rk816s-tool.rk818c-padbtn{ background:rgba(251,191,36,.16) !important; border-color:rgba(251,191,36,.62) !important; color:#fcd34d !important; }
+  html[data-rko="home"] #inputBar .rk816s-tool.rk816s-plus{ background:rgba(52,211,153,.16) !important; border-color:rgba(52,211,153,.62) !important; color:#6ee7b7 !important; }
+  html[data-rko="home"] #inputBar #photoBtn.tr-ibtn, html[data-rko="home"] #inputBar #contBtn.tr-contbtn{
+    background:linear-gradient(180deg, rgba(32,55,89,.98) 0%, rgba(23,41,68,.97) 100%) !important; color:#f8fafc !important; border:1.5px solid rgba(56,189,248,.58) !important;
+  }
+  html[data-rko="home"] #inputBar #photoBtn.tr-ibtn{ border-color:rgba(52,211,153,.58) !important; color:#6ee7b7 !important; box-shadow:0 0 12px -4px rgba(52,211,153,.50), inset 0 1px 0 rgba(255,255,255,.10) !important; }
+  html[data-rko="home"] #inputBar #contBtn.tr-contbtn{ border-color:rgba(192,132,252,.58) !important; color:#d8b4fe !important; box-shadow:0 0 12px -4px rgba(192,132,252,.52), inset 0 1px 0 rgba(255,255,255,.10) !important; }
+  html[data-rko="home"] #inputBar #photoBtn .tr-ibtn-lb{ color:#f8fafc !important; }
+  html[data-rko="home"] #inputBar #micBtn.tr-mic{
+    background:linear-gradient(135deg, #1d4ed8 0%, #1e40af 46%, #4c1d95 100%) !important; color:#f8fafc !important; border:1.5px solid rgba(56,189,248,.78) !important;
+    box-shadow:0 0 22px -6px rgba(56,189,248,.75), 0 0 26px -10px rgba(251,113,133,.65), inset 0 1px 0 rgba(255,255,255,.24) !important;
+  }
+  html[data-rko="home"] #inputBar .rk816s-voice{ background:linear-gradient(145deg, #2a4e82 0%, #1d3a63 55%, #17304f 100%) !important; border:1.5px solid rgba(192,132,252,.62) !important; box-shadow:0 0 16px -4px rgba(192,132,252,.55), inset 0 1px 0 rgba(255,255,255,.26) !important; }
+  html[data-rko="home"] #inputBar .tr-typewrap > .tr-text{ border:1.5px solid rgba(56,189,248,.62) !important; box-shadow:0 0 12px -4px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.08) !important; }
+  html body #talkRoot .tr-inputbar, html body #talkRoot .tr-inputbar .tr-bar-top{ border-color:rgba(56,189,248,.34) !important; }
+  html body #talkRoot .tr-inputbar .tr-typewrap > .tr-text{ background:rgba(19,34,56,.90) !important; color:#f8fafc !important; border-color:rgba(56,189,248,.48) !important; }
+  html body #talkRoot .tr-inputbar .tr-typewrap > .tr-text::placeholder{ color:#cbd5e1 !important; }
+  html body #talkRoot .tr-chat-head > .tr-clearbtn{ color:#e2e8f0 !important; }
+
+  /* 공통 글씨 — 어두운 배경 위 어두운 남색(#0b2540·#0b3a5c·#10243a 등) 금지 */
+  html body #talkRoot .tr-view-head b, html body #talkRoot .tr-view-head .tr-sub,
+  html body #talkRoot .tr-view-head > span, html body #talkRoot .tr-view-head small{ color:#e2e8f0 !important; }
+  html body #talkRoot .tr-view-head #ytSub.tr-sub{ color:#7dd3fc !important; font-weight:900 !important; }
+
+  /* 유튜브공식채널 — 상단 배지·제목 밝게 · 가운데 빈 박스 → 딥 네이비 유리 + 스카이 림 + 로딩 안내 */
+  html body #talkRoot .tr-view-youtube .tr-view-head b{ color:#7dd3fc !important; font-weight:900 !important; }
+  html body #talkRoot .tr-view-youtube #ytSub.tr-sub{ color:#f8fafc !important; font-weight:900 !important; }
+  html body #talkRoot .tr-view-youtube #ytSplitBtn{
+    background:linear-gradient(180deg, rgba(56,189,248,.34) 0%, rgba(29,50,82,.94) 100%) !important;
+    border:1px solid rgba(56,189,248,.62) !important; color:#f8fafc !important;
+  }
+  html body #talkRoot #ytPlayerWrap.tr-yt-player-wrap,
+  html body #talkRoot #ytPlayerWrap.is-empty{
+    background:linear-gradient(160deg, #132238 0%, #1d3252 60%, #172944 100%) !important;
+    border:1px solid rgba(56,189,248,.48) !important;
+    box-shadow:0 10px 26px rgba(8,16,30,.45), 0 0 18px -8px rgba(56,189,248,.45), inset 0 1px 0 rgba(255,255,255,.10) !important;
+  }
+  html body #talkRoot .tr-view-youtube #ytPlayerWrap .tr-yt-empty,
+  html body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .tr-yt-empty,
+  html body #talkRoot #ytPlayerWrap.is-empty .tr-yt-empty{
+    background:linear-gradient(180deg, rgba(23,41,68,.94) 0%, rgba(29,50,82,.92) 100%) !important;
+    border:1px solid rgba(56,189,248,.42) !important; border-radius:16px !important;
+    color:#f8fafc !important;
+  }
+  html body #talkRoot #ytPlayerWrap.is-empty .tr-yt-empty::before{ opacity:.18 !important; animation:none !important; }
+  html body #talkRoot #ytPlayerWrap.is-empty .tr-yt-empty::after{
+    background-color:#1d3252 !important;
+    background-image:var(--rk-play-svg), radial-gradient(circle at 38% 32%, #2a4e82 0%, #1d3252 60%, #132238 100%) !important;
+    border-color:rgba(56,189,248,.85) !important;
+    box-shadow:0 0 0 4px rgba(56,189,248,.16), 0 4px 14px rgba(8,16,30,.45) !important;
+  }
+  html body #talkRoot #ytPlayerWrap.is-empty .tr-yt-empty-cap,
+  html body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .tr-yt-empty-cap{ color:#cbd5e1 !important; }
+  html body #talkRoot .rk846-ytload{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:6px 14px; border-radius:999px; font-size:12px; font-weight:900; letter-spacing:-.2px;
+    color:#e2e8f0 !important; background:rgba(56,189,248,.16) !important; border:1px solid rgba(56,189,248,.45) !important;
+  }
+  html body #talkRoot .tr-yt-chip{
+    background:rgba(29,50,82,.94) !important; color:#e0f2fe !important; border:1px solid rgba(56,189,248,.55) !important;
+  }
+  html body #talkRoot #rk816tYtMic.rk816t-ytmic,
+  html body #talkRoot .rk816t-ytmic.is-on{
+    background:rgba(56,189,248,.24) !important; color:#f8fafc !important; border-color:rgba(56,189,248,.62) !important;
+  }
+  html body #talkRoot #rk816tYtMicTx.rk816t-ytm-tx{
+    background:rgba(19,34,56,.85) !important; color:#f8fafc !important;
+  }
+  /* 유튜브 하단 썸네일 카드·제목 */
+  html body #talkRoot .tr-yt-item{ background:linear-gradient(180deg, #1d3252 0%, #172944 100%) !important; border-color:rgba(56,189,248,.42) !important; }
+  html body #talkRoot .tr-yt-item b, html body #talkRoot .tr-yt-item .tr-yt-ttl{ color:#f8fafc !important; }
+  html body #talkRoot .tr-yt-item span, html body #talkRoot .tr-yt-item em{ color:#b6cbe4 !important; }
+
+  /* 멀티 모니터 머리줄 — 유지(밝은 유리 판) + 글씨 #0b2540 그대로 → 대비 OK. 재생 안내 밝게 */
+  html body .tr-root[data-view="multi"] #mmGrid .tr-mm-tile .tr-mm-body .tr-mm-ph,
+  html body #mmGrid .tr-mm-tile .tr-mm-loadtx{ color:#e2e8f0 !important; }
+  html body #mmGrid .tr-mm-tile .tr-mm-retry{ color:#7dd3fc !important; }
+  html body #mmGrid .tr-mm-tile[data-kind="gonow"] .tr-mm-cap b{ color:#f8fafc !important; }
+
+  /* 멀티 모니터 4분할 전환 토글 — 활성 알약 밝은색 → 대비 확보(흰 글씨 ≥4.5) */
+  html body #mmGrid .tr-mm-tile .rk845-cctv-seg button.is-on{ background:linear-gradient(135deg,#0369a1 0%,#1d4ed8 100%) !important; color:#ffffff !important; }
+  html body #mmGrid .tr-mm-tile[data-rk845-cctv="rd"] .rk845-cctv-seg button[data-rk845-road="rd"].is-on{ background:linear-gradient(135deg,#15803d 0%,#166534 100%) !important; color:#ffffff !important; }
+  html body #mmGrid .tr-mm-tile .rk845-cctv-seg{ background:rgba(255,255,255,.86) !important; }
+
+  /* 문서 세트(계산서)는 흰 종이 그대로 — 다만 종이 밖 안내 글씨는 밝게 */
+  html body .tr-view-docset .rk819-topbar b, html body .tr-view-docset .rk819-topbar span{ color:#f8fafc !important; }
+}
