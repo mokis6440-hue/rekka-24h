@@ -227,7 +227,7 @@
         if (s && s.length <= 40) {
           if (YT_RUN_RE.test(s)) {
             try { if (window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end(); } catch (e0a) {}
-            try { t.openView('youtube', { raw: s }); } catch (e0b) {}
+            try { t.openView('youtube', { query: s, raw: s }); } catch (e0b) {}   /* v837 — 검색어 없는 «유튜브보여줘»도 기본(최근 시청/최신 라이브 뉴스) 검색이 실제로 돌게 query 전달 */
             try { if (t.applyExpandViewCmd) t.applyExpandViewCmd({}, s); } catch (e0c) {}
             try { window.__rk816xYtFull = { text: s, full: true, at: now() }; } catch (e0d) {}
             return Promise.resolve('youtube-full');

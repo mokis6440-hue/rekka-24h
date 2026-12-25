@@ -14,7 +14,10 @@
   var REKKI_PIN_IMG = 'assets/opt/rekki-3d-pin-160.webp?v=600';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
-  var YT_DEFAULT_Q = '긴급출동 렉카';     /* "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천 검색어 */
+  var YT_DEFAULT_Q = '실시간 인기 뉴스 라이브';     /* v837 — "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천: 비난 영상(긴급출동 렉카) 대신 최신 라이브 뉴스 */
+  var YT_DEFAULT_Q_ALT = '오늘 최신 실시간 라이브';  /* v837 — 기본 검색 결과가 부정 제목 필터로 모두 걸러지면 2차 기본 검색어 */
+  var RK837_YT_RECENT_KEY = 'rk837_yt_recent_v1';   /* v837 — 본인 최근 시청·검색 기록(이 폰 localStorage 전용) */
+  var RK837_YT_NEG_RE = /(행세|불법|질주|민폐|논란|폭로|신고|적발|혐의)/;  /* v837 — 검색어 없는 기본/추천 목록에서 비난·논란 제목 제외 */
   /* v801n — 말로/버튼으로 채팅방 글 지우기 */
   var CLEAR_NOTICE = '채팅방 글을 깨끗이 지웠어요!';
   var DEFAULT_CHIPS = ['CCTV 보여줘', '매송 IC에서 천안 IC까지', '표준 요금표 띄워줘'];
@@ -3352,6 +3355,8 @@
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!/(유튜브|유투브|youtube)/i.test(s)) return null;
     var q = s.replace(/^(?:레키야|레키)\s*[,，]?\s*/i, '');
+    /* v837 — 붙여쓰기 «유튜브보여줘·유튜브틀어줘·유튜브켜줘·유튜브열어줘»도 명령으로 인식(검색어 없음 → 최근 시청/최신 라이브 기본) */
+    q = q.replace(/^(?:레키야?\s*[,，]?\s*)?(?:유튜브|유투브|youtube)\s*(?:에서|에|로|쪽으로)?\s*(?=검색|찾아|틀어|열어|보여|켜|재생|들려|실행|전체\s*화면|전체화면|크게|풀\s*화면)/i, '유튜브 ');
     for (var n = 0; n < 4; n++) {
       var b = q;
       q = q.replace(YT_HEAD_RE, ' ').replace(YT_VERB_RE, ' ');
@@ -3464,14 +3469,20 @@
     try { console.log('[talk] ytlist ' + (cmd.show ? 'show' : 'hide')); } catch (eYl) {}
     return { kind: 'ytlist', show: !!cmd.show };
   }
-  /* ══ v816h ② — 유튜브 검색 결과 목록: 기본 1줄(2개 카드) + [더보기 ▾] 펼침/접기 토글 ══ */
+  /* ══ v816h ② — 유튜브 검색 결과 목록: 기본 1줄(2개 카드) + [더보기 ▾] 펼침/접기 토글 ══
+     v837 — 메뉴 화면(html[data-rko-kind="menu"] · 채팅 숨김 전체 화면)에서는 접지 않고 남는 높이를 목록이 꽉 채운다(빈 여백 0).
+             채팅이 함께 보이는 화면에서는 기존 1줄(2개) + [더보기 ▾] 접힘 그대로. */
+  function yt837FillMode() {
+    try { return document.documentElement.getAttribute('data-rko-kind') === 'menu' && state.view === 'youtube'; } catch (e0) { return false; }
+  }
   function ytSyncFold() {
     var n = (ytState.items || []).length;
-    var folded = !!ytState.fold && !ytState.listHidden;
+    var fill = yt837FillMode();
+    var folded = !!ytState.fold && !ytState.listHidden && !fill;
     var more = document.getElementById('ytMore');
     try { root.classList.toggle('rk816h-ytfold', state.view === 'youtube' && folded && n > 0); } catch (e0) {}
     if (more) {
-      var show = state.view === 'youtube' && !ytState.listHidden && n > 2;
+      var show = state.view === 'youtube' && !ytState.listHidden && n > 2 && !fill;
       if (more.hidden === show) more.hidden = !show;
       var tx = folded ? '더보기 ▾' : '접기 ▴';
       if (more.textContent !== tx) more.textContent = tx;
@@ -3522,6 +3533,8 @@
     if (ytPlayerWrap) ytPlayerWrap.hidden = false;
     ytFrame.hidden = false;
     try { root.classList.remove('rk816t-yt-fail'); } catch (eYtF4) {}
+    /* v837 — 본인 최근 시청 기록(localStorage): 다음 «유튜브보여줘» 때 이 검색어/영상과 연관된 영상부터 연다 */
+    try { var _rk837rq = String(ytState.kw || '').replace(/\s+/g, ' ').trim() || String(it.title || '').replace(/\s+/g, ' ').trim(); if (_rk837rq) yt837RecentPush(_rk837rq, it); } catch (eRc837) {}
     ytFrame.removeAttribute('data-blank');
     ytFrame.setAttribute('data-vid', String(it.id));
     ytFrame.src = it.liveChannel ? liveTvEmbed(it.liveChannel) : ytEmbedUrl(it.id);   /* v816k — 공식 채널 라이브 embed */
@@ -3713,10 +3726,45 @@
     try { if (typeof syncCollapseBar === 'function') syncCollapseBar(); } catch (e7) {}
     try { window.__talkYtStop = { why: why || '', at: Date.now() }; } catch (e8) {}
   }
+  /* ══ v837 — 유튜브 기본 열기 개선 ══════════════════════════════════════════
+     · «유튜브보여줘»처럼 검색어가 없을 때: ① 본인 최근 시청 기록(rk837_yt_recent_v1)이 있으면 그 검색어/제목으로 연관 영상
+                                              ② 기록이 없으면 최신 라이브 뉴스(YT_DEFAULT_Q) — 비난 영상 기본 노출 0
+     · 검색어 없는 기본/추천 목록은 부정 제목(RK837_YT_NEG_RE) 영상 제외(사용자가 직접 검색한 검색어는 그대로) */
+  function yt837RecentLoad() {
+    try {
+      var a = JSON.parse(localStorage.getItem(RK837_YT_RECENT_KEY) || '[]');
+      if (!Array.isArray(a)) return [];
+      return a.filter(function (x) { return x && typeof x.q === 'string' && x.q.trim(); });
+    } catch (e) { return []; }
+  }
+  function yt837RecentPush(q, it) {
+    q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!q) return false;
+    var a = yt837RecentLoad().filter(function (x) { return String(x.q || '').trim() !== q; });
+    a.unshift({ q: q, title: String((it && it.title) || '').slice(0, 120), ch: String((it && it.ch) || '').slice(0, 60), id: String((it && it.id) || ''), at: Date.now() });
+    a = a.slice(0, 12);
+    try { localStorage.setItem(RK837_YT_RECENT_KEY, JSON.stringify(a)); } catch (e) {}
+    try { window.__talkYt837Recent = a.slice(0, 5); } catch (e1) {}
+    return true;
+  }
+  function yt837RecentTop() {
+    var a = yt837RecentLoad();
+    return a.length ? a[0] : null;
+  }
+  function yt837FilterNeg(items, bucket) {
+    return (items || []).filter(function (it) {
+      var tt = String((it && it.title) || '');
+      if (RK837_YT_NEG_RE.test(tt)) { if (bucket) bucket.push(tt); return false; }
+      return true;
+    });
+  }
   async function runYoutubeFromText(text, rawOpt) {
     var info = parseYoutubeQuery(text);
-    var q = (info && info.q) || YT_DEFAULT_Q;
     var kw = (info && info.kw) || '';
+    var isEmpty = !!(info && info.empty);
+    var rec = isEmpty ? yt837RecentTop() : null;
+    var qSource = isEmpty ? (rec ? 'recent' : 'default') : 'explicit';
+    var q = isEmpty ? (rec ? String(rec.q) : YT_DEFAULT_Q) : ((info && info.q) || YT_DEFAULT_Q);
     var seq = ++ytState.seq;
     ytState.q = q; ytState.kw = kw; ytState.items = []; ytState.idx = 0;
     try { root.classList.remove('rk816t-yt-fail'); } catch (eYtF0) {}
@@ -3736,6 +3784,24 @@
     var j = await ytSearchFetch(q, 12, seq);
     if (seq !== ytState.seq) return { ok: false, stale: true, q: q, kw: kw, empty: !kw };
     var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 12) : [];
+    var beforeN = items.length, negFiltered = [];
+    if (isEmpty) {
+      items = yt837FilterNeg(items, negFiltered);
+      /* 기본 검색어 결과가 전부 부정 제목으로 걸러졌으면 2차 기본 검색어(오늘 최신 라이브)로 한 번 더 */
+      if (!items.length && q !== YT_DEFAULT_Q_ALT) {
+        q = YT_DEFAULT_Q_ALT; ytState.q = q;
+        try { if (ytSub) ytSub.textContent = '‘' + q + '’ 영상 찾는 중…'; } catch (eAlt0) {}
+        var j2 = await ytSearchFetch(q, 12, seq);
+        if (seq !== ytState.seq) return { ok: false, stale: true, q: q, kw: kw, empty: true };
+        j = j2; beforeN = 0;
+        items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 12) : [];
+        beforeN = items.length;
+        items = yt837FilterNeg(items, negFiltered);
+      }
+      try { window.__talkYt837 = { text: String(text || ''), q: q, qSource: qSource, rec: rec ? { q: rec.q, title: rec.title || '' } : null, before: beforeN, after: items.length, filtered: negFiltered.slice(0, 8), empty: true, at: Date.now() }; } catch (eDb0) {}
+    } else {
+      try { window.__talkYt837 = { text: String(text || ''), q: q, qSource: 'explicit', kw: kw, before: beforeN, after: items.length, filtered: [], empty: false, at: Date.now() }; } catch (eDb1) {}
+    }
     if (items.length) {
       ytState.items = items;
       ytState.lastFail = null;
@@ -5170,6 +5236,14 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* v837 — 내 연락처(IndexedDB · 이 폰 전용) + 음성/톡/글 «OOO 전화» 즉시 연결
+       (우선순위 ① 내 폰 연락처 → ② 공개 업체 명부 · 외부 서버 전송 0건 · assets/rk-v837.js) */
+    try {
+      if (window.__rk837 && typeof window.__rk837.tryHandle === 'function') {
+        var rk837h = window.__rk837.tryHandle(text, opts);
+        if (rk837h) return rk837h;
+      }
+    } catch (e837h) {}
     /* v818 — 🎙 레키 음성 도구 전수 레지스트리(단일 관리 · assets/rk-voice-tools-v818.js)
        · 말 한마디에 확인 버튼 없이 바로 실행하고 화면을 실제로 연다.
        · 상황실 50칸 · 노래방 곡 찾기 · 유튜브 두 번째 칸 · 노선도 · 요금 계산기 등. */
@@ -12248,7 +12322,7 @@
     }
     var key = (kind === 'news') ? 'news' : 'youtube';
     if (mmYtIdCache[key]) return mmYtIdCache[key];
-    var q = key === 'news' ? 'YTN 뉴스' : '긴급출동 렉카';
+    var q = key === 'news' ? 'YTN 뉴스' : YT_DEFAULT_Q;   /* v837 — 멀티 유튜브 타일 기본 영상도 최신 라이브 뉴스(비난 영상 0) */
     mmYtIdCache[key] = fetchJSON(W + '/api/yt-search?q=' + encodeURIComponent(q) + '&n=1', { method: 'GET', cache: 'no-store' }, 8000)
       .then(function (j) { return (j && j.ok && j.items && j.items[0] && j.items[0].id) ? j.items[0].id : ''; })
       .catch(function () { return ''; });

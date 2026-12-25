@@ -1,0 +1,270 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v837.css — v837 로컬 미리보기 (커밋·푸시·배포 금지 · worker.js 무수정)
+     ① ▦ 전체 › «내 연락처 (내 폰 전용)» 100% 전체화면 시트 (#rk837Sheet)
+        · 초간단 3줄 안내 · «내 폰에만 저장 · 서버 전송 0» 배지 · .vcf 선택 · 저장 건수 · [내 연락처 비우기]
+     ② 전화 결과 카드 (.rk837-call) — 톡방 말풍선 안 + 음성방(#rk816lRoom) 안 (#rk837RoomCard)
+        · 1명: 큼직한 [📞 전화 걸기](tel:...) · 복수: 후보 버튼 목록 · 미일치: [📇 내 연락처 열기]
+     ③ 유튜브 2분할(세로폰) 하단 카드 안 잘림(제목 2줄 + 채널명) + [더보기 ▾] 아래 빈 여백 제거
+        · 메뉴 전체화면(html[data-rko-kind="menu"])에서는 목록이 남는 높이를 꽉 채우고 [더보기] 숨김(JS ytSyncFold)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 내 연락처 시트 ═══════════════════════════════════════════════════════ */
+html body #rk837Sheet{
+  position:fixed !important; inset:0 !important; z-index:9450 !important;
+  display:flex !important; flex-direction:column !important;
+  width:100vw !important; height:100vh !important; height:100dvh !important;
+  margin:0 !important; padding:0 !important; box-sizing:border-box !important;
+  background:linear-gradient(180deg,#f3f9ff 0%,#e7f1fd 100%) !important;
+  color:#0b3a5e; font-family:'Pretendard','Noto Sans KR',-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk837Sheet[hidden]{ display:none !important; }
+html body #rk837Sheet *{ box-sizing:border-box; }
+html body #rk837Sheet .rk837-sh-hd{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px; min-height:54px;
+  padding:4px 10px; padding-top:calc(4px + env(safe-area-inset-top,0px));
+  background:linear-gradient(120deg,#0a3f76 0%,#0d5792 55%,#0b7fc4 100%);
+  color:#fff;
+}
+html body #rk837Sheet .rk837-sh-back{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:1px; height:38px; padding:0 11px 0 7px;
+  border-radius:12px; border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.16);
+  color:#fff; font-family:inherit; font-size:13px; font-weight:900; cursor:pointer;
+}
+html body #rk837Sheet .rk837-sh-back .chev{ font-size:20px; line-height:1; font-weight:900; margin-top:-2px; }
+html body #rk837Sheet .rk837-sh-back:active{ transform:scale(.96); }
+html body #rk837Sheet .rk837-sh-ttl{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; overflow:hidden; }
+html body #rk837Sheet .rk837-sh-ttl b{ font-size:16.5px; font-weight:900; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15; }
+html body #rk837Sheet .rk837-sh-ttl b small{ font-size:11.5px; font-weight:800; color:#cfe8ff; }
+html body #rk837Sheet .rk837-sh-ttl em{ font-style:normal; font-size:10px; font-weight:800; color:#cfe8ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+html body #rk837Sheet .rk837-sh-body{
+  flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  display:flex; flex-direction:column; gap:10px;
+  padding:12px 12px calc(22px + env(safe-area-inset-bottom,0px));
+}
+html body #rk837Sheet .rk837-sh-badge{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:6px;
+  min-height:32px; padding:5px 10px; border-radius:999px;
+  background:linear-gradient(135deg,#dcfce7,#cffafe); border:1px solid #34d399; color:#065f46;
+  font-size:12px; font-weight:900; letter-spacing:-.3px; text-align:center;
+}
+html body #rk837Sheet .rk837-sh-badge b{ font-size:14px; line-height:1; }
+html body #rk837Sheet .rk837-guide{
+  display:flex; flex-direction:column; align-items:stretch; gap:4px;
+  background:#fff; border:1px solid #cbe7fb; border-radius:16px; padding:10px 10px;
+  box-shadow:0 4px 14px rgba(26,105,170,.08);
+}
+html body #rk837Sheet .rk837-gstep{ display:flex; align-items:center; gap:8px; min-width:0; }
+html body #rk837Sheet .rk837-gstep .num{
+  flex:0 0 auto; min-width:30px; height:28px; padding:0 7px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#0b74d1,#0a5bb0); color:#fff; font-size:12.5px; font-weight:900; line-height:1;
+}
+html body #rk837Sheet .rk837-gstep > div{ display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto; }
+html body #rk837Sheet .rk837-gstep > div b{ font-size:14px; font-weight:900; letter-spacing:-.3px; color:#0b3a5e; line-height:1.25; word-break:keep-all; }
+html body #rk837Sheet .rk837-gstep > div em{ font-style:normal; font-size:11px; font-weight:800; color:#3f6d94; line-height:1.25; word-break:keep-all; }
+html body #rk837Sheet .rk837-garrow{ align-self:center; font-size:15px; font-weight:900; color:#0b74d1; line-height:1; }
+html body #rk837Sheet .rk837-guide-line{
+  margin:0; text-align:center; font-size:12.5px; font-weight:900; letter-spacing:-.3px; color:#0a4a86;
+  padding:8px 10px; border-radius:12px; background:#eaf4ff; border:1px dashed #7fb4e0; word-break:keep-all;
+}
+html body #rk837Sheet .rk837-pick{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:58px; padding:0 16px; border-radius:16px; border:0; cursor:pointer;
+  background:linear-gradient(160deg,#0b74d1,#0a5bb0); color:#fff;
+  font-family:inherit; font-size:18px; font-weight:900; letter-spacing:-.4px;
+  box-shadow:0 10px 22px rgba(10,91,176,.28);
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk837Sheet .rk837-pick b{ font-size:20px; line-height:1; }
+html body #rk837Sheet .rk837-pick:active{ transform:scale(.975); }
+html body #rk837Sheet .rk837-count-card{
+  flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:12px 12px 10px; border-radius:16px; background:#fff; border:1px solid #cbe7fb;
+  box-shadow:0 4px 14px rgba(26,105,170,.08);
+}
+html body #rk837Sheet .rk837-count-main{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; justify-content:center; }
+html body #rk837Sheet .rk837-count-main em{ font-style:normal; font-size:13px; font-weight:900; color:#35536e; }
+html body #rk837Sheet .rk837-count-main b{ font-size:34px; font-weight:900; color:#0b5cb1; letter-spacing:-1px; line-height:1.05; font-variant-numeric:tabular-nums; }
+html body #rk837Sheet .rk837-count-main i{ font-style:normal; font-size:15px; font-weight:900; color:#0b3a5e; }
+html body #rk837Sheet .rk837-count-card small{ font-size:10.5px; font-weight:800; color:#3f6d94; text-align:center; word-break:keep-all; }
+html body #rk837Sheet .rk837-status{
+  flex:0 0 auto; min-height:0; padding:0; border-radius:12px;
+  font-size:12.5px; font-weight:900; color:#0b3a5e; text-align:center; word-break:keep-all; line-height:1.4;
+}
+html body #rk837Sheet .rk837-status:empty{ display:none; }
+html body #rk837Sheet .rk837-status.is-busy{ background:#fff7d6; border:1px solid #f5c542; color:#7a4b00; padding:8px 10px; }
+html body #rk837Sheet .rk837-status.is-ok{ background:#dcfce7; border:1px solid #34d399; color:#065f46; padding:8px 10px; }
+html body #rk837Sheet .rk837-status.is-err{ background:#fee2e2; border:1px solid #f87171; color:#7f1d1d; padding:8px 10px; }
+html body #rk837Sheet .rk837-clear{
+  flex:0 0 auto; min-height:48px; padding:0 14px; border-radius:14px; cursor:pointer;
+  border:1.5px solid #fca5a5; background:#fff; color:#b91c1c;
+  font-family:inherit; font-size:14.5px; font-weight:900; letter-spacing:-.3px;
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk837Sheet .rk837-clear:active{ transform:scale(.975); background:#fef2f2; }
+html body #rk837Sheet .rk837-clear:disabled{ opacity:.45; cursor:default; }
+html body #rk837Sheet .rk837-note{ margin:2px 0 0; font-size:10.5px; font-weight:800; color:#3f6d94; text-align:center; line-height:1.45; word-break:keep-all; }
+
+/* ══ ② 전화 결과 카드 (톡방 말풍선 안 + 음성방) ═══════════════════════════════ */
+.rk837-call{ display:flex; flex-direction:column; gap:8px; width:100%; max-width:272px; margin:2px 0 6px; box-sizing:border-box; }
+.rk837-cb-hd{ display:flex; align-items:center; gap:8px; min-width:0; }
+.rk837-cb-ic{
+  flex:0 0 auto; width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(160deg,#3b82f6,#1d4ed8); color:#fff; font-size:19px; line-height:1;
+  box-shadow:0 4px 10px rgba(29,78,216,.28);
+}
+.rk837-cb-who{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.rk837-cb-name{ font-size:19px; font-weight:900; letter-spacing:-.5px; color:#0b2b47; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rk837-cb-num{ font-style:normal; font-size:14.5px; font-weight:900; color:#0b5cb1; letter-spacing:.2px; font-variant-numeric:tabular-nums; line-height:1.25; }
+.rk837-cb-src{
+  flex:0 0 auto; font-style:normal; font-size:9.5px; font-weight:900; letter-spacing:-.2px; line-height:1.2;
+  padding:4px 7px; border-radius:999px; background:#e0f2fe; color:#075985; border:1px solid #7dd3fc; white-space:nowrap;
+}
+.rk837-cb-more{ font-style:normal; font-size:10.5px; font-weight:800; color:#3f6d94; line-height:1.2; padding-left:2px; }
+.rk837-call-btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  min-height:58px; width:100%; border-radius:16px; text-decoration:none;
+  background:linear-gradient(160deg,#10b981,#059669); color:#fff !important;
+  font-size:19px; font-weight:900; letter-spacing:-.4px;
+  box-shadow:0 10px 22px rgba(5,150,105,.32), inset 0 1px 0 rgba(255,255,255,.35);
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.rk837-call-btn:active{ transform:scale(.975); }
+.rk837-cb-hd--multi{ display:block; }
+.rk837-cb-title{ display:block; font-size:13.5px; font-weight:900; letter-spacing:-.35px; color:#0b2b47; line-height:1.3; word-break:keep-all; }
+.rk837-cands{ display:flex; flex-direction:column; gap:6px; }
+.rk837-cand{
+  display:flex; align-items:center; gap:8px; min-width:0;
+  min-height:54px; padding:7px 10px 7px 12px; border-radius:14px; text-decoration:none;
+  background:#eef7ff; border:1.5px solid #7dd3fc; color:#0b2b47 !important;
+  box-shadow:0 2px 8px rgba(26,105,170,.1);
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.rk837-cand:active{ transform:scale(.985); background:#dbeafe; }
+.rk837-cand-name{ flex:0 0 auto; font-size:16.5px; font-weight:900; letter-spacing:-.4px; color:#0b2b47; line-height:1.2; }
+.rk837-cand-num{ flex:1 1 auto; min-width:0; font-style:normal; font-size:14px; font-weight:900; color:#0b5cb1; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rk837-cand-go{ flex:0 0 auto; font-style:normal; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(160deg,#10b981,#059669); font-size:16px; line-height:1; box-shadow:0 3px 8px rgba(5,150,105,.3); }
+.rk837-open-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 14px;
+  border-radius:13px; border:1.5px solid #7dd3fc; background:#eef7ff; color:#075985;
+  font-family:inherit; font-size:14px; font-weight:900; letter-spacing:-.3px; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.rk837-open-btn:active{ transform:scale(.975); }
+
+/* 음성방 안 카드 */
+html body #rk837RoomCard{
+  position:absolute; z-index:24; left:50%; transform:translateX(-50%);
+  bottom:max(96px, calc(env(safe-area-inset-bottom,0px) + 90px));
+  width:min(92vw, 420px); max-height:54vh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  box-sizing:border-box; display:flex; flex-direction:column; gap:8px;
+  padding:10px 12px 12px; border-radius:22px;
+  background:linear-gradient(165deg, rgba(255,255,255,.96) 0%, rgba(232,244,255,.93) 100%);
+  border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 18px 46px rgba(10,40,80,.32), inset 0 1px 0 rgba(255,255,255,.95);
+  color:#0b2b47; font-family:'Pretendard','Noto Sans KR',-apple-system,sans-serif;
+  animation:rk837RIn .24s cubic-bezier(.22,.9,.3,1) both;
+}
+@keyframes rk837RIn{ from{ opacity:0; transform:translateX(-50%) translateY(8px) scale(.97); } to{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+html body #rk837RoomCard .rk837-rc-hd{ display:flex; align-items:center; gap:6px; min-width:0; }
+html body #rk837RoomCard .rk837-rc-badge{ flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:900; letter-spacing:-.3px; color:#0a4a86; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #rk837RoomCard .rk837-rc-x{
+  flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid #bae6fd; background:#fff;
+  color:#0b3a5e; font-size:14px; font-weight:900; line-height:1; cursor:pointer; display:grid; place-items:center;
+}
+html body #rk837RoomCard .rk837-rc-reply{ margin:0; font-size:13px; font-weight:900; letter-spacing:-.3px; color:#0b3a5e; line-height:1.35; word-break:keep-all; }
+html body #rk837RoomCard .rk837-call{ max-width:none; margin:0; }
+html body #rk837RoomCard .rk837-call-btn{ min-height:62px; font-size:20px; }
+html body #rk837RoomCard .rk837-cand{ min-height:58px; }
+html body #rk837RoomCard .rk837-cb-name{ font-size:20px; }
+html body #rk837RoomCard .rk837-cb-num{ font-size:15.5px; }
+html body #rk837RoomCard .rk837-cb-title{ font-size:14.5px; }
+
+/* 음성방 카드가 떠 있는 동안 하단 자막·힌트 겹침 숨김 (방 닫히면 JS 가 클래스 제거) */
+html body #rk816lRoom.rk837-room-card-on .rk816s-sub,
+html body #rk816lRoom.rk837-room-card-on .rk816s-hints{ display:none !important; }
+@media (max-height:640px){
+  html body #rk837RoomCard{ bottom:max(74px, calc(env(safe-area-inset-bottom,0px) + 68px)); max-height:50vh; padding:8px 10px 10px; gap:6px; }
+  html body #rk837RoomCard .rk837-call-btn{ min-height:52px; font-size:18px; }
+  html body #rk837RoomCard .rk837-cand{ min-height:48px; padding:5px 9px 5px 11px; }
+  html body #rk837RoomCard .rk837-rc-reply{ font-size:12px; }
+}
+
+/* 다크 모드(톡방 말풍선 카드·시트) */
+@media (prefers-color-scheme: dark){
+  html body #rk837Sheet{ background:linear-gradient(180deg,#0a1c30 0%,#071626 100%) !important; color:#e0f2fe; }
+  html body #rk837Sheet .rk837-sh-hd{ background:linear-gradient(120deg,#062a4d 0%,#0a3f76 55%,#0b6aa8 100%); }
+  html body #rk837Sheet .rk837-guide,
+  html body #rk837Sheet .rk837-count-card{ background:rgba(255,255,255,.08); border-color:rgba(125,211,252,.38); box-shadow:none; }
+  html body #rk837Sheet .rk837-gstep > div b{ color:#e0f2fe; }
+  html body #rk837Sheet .rk837-gstep > div em{ color:#9fc3e4; }
+  html body #rk837Sheet .rk837-guide-line{ background:rgba(14,165,233,.16); border-color:rgba(125,211,252,.6); color:#bae6fd; }
+  html body #rk837Sheet .rk837-count-main em{ color:#9fc3e4; }
+  html body #rk837Sheet .rk837-count-main b{ color:#7dd3fc; }
+  html body #rk837Sheet .rk837-count-main i{ color:#e0f2fe; }
+  html body #rk837Sheet .rk837-count-card small{ color:#9fc3e4; }
+  html body #rk837Sheet .rk837-clear{ background:rgba(127,29,29,.35); border-color:#f87171; color:#fecaca; }
+  html body #rk837Sheet .rk837-note{ color:#9fc3e4; }
+  html body #rk837Sheet .rk837-sh-badge{ background:rgba(6,95,70,.42); border-color:#34d399; color:#bbf7d0; }
+  .rk837-cb-name{ color:#eaf4ff; }
+  .rk837-cb-num{ color:#7dd3fc; }
+  .rk837-cb-src{ background:rgba(8,47,73,.9); color:#bae6fd; border-color:rgba(125,211,252,.6); }
+  .rk837-cb-more{ color:#9fc3e4; }
+  .rk837-cb-title{ color:#eaf4ff; }
+  .rk837-cand{ background:rgba(12,34,60,.85); border-color:rgba(125,211,252,.55); color:#eaf4ff !important; }
+  .rk837-cand-name{ color:#eaf4ff; }
+  .rk837-cand-num{ color:#7dd3fc; }
+  .rk837-open-btn{ background:rgba(12,34,60,.85); border-color:rgba(125,211,252,.55); color:#bae6fd; }
+}
+
+/* ══ ③ 유튜브 목록 카드 — 제목 2줄 + 채널명 안 잘림 ═══════════════════════════ */
+html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-item{
+  height:auto !important; min-height:66px !important; padding:6px !important;
+  align-items:center !important; overflow:visible !important; box-sizing:border-box;
+}
+html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-thumb{ width:64px !important; height:36px !important; flex:0 0 64px !important; }
+html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx{ overflow:visible !important; gap:2px !important; min-height:0; justify-content:center; }
+html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx b{
+  font-size:12.5px !important; line-height:1.3 !important; letter-spacing:-.25px;
+  display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important;
+  overflow:hidden !important; word-break:keep-all; padding-top:1px;
+}
+html.rk-big body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx b{ font-size:13.5px !important; line-height:1.32 !important; }
+html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx i{ font-size:10px !important; line-height:1.3 !important; }
+html.rk-big body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx i{ font-size:11.5px !important; }
+
+/* 접힘(채팅 함께 보임) 상태 — 1줄 2개 높이를 카드에 맞춰 조금 키움(잘림 0) */
+html body .tr-root[data-view="youtube"].rk816h-ytfold:not(.tr-mini):not([data-mode="collapsed"]) .tr-yt-list{
+  max-height:80px !important; padding-top:2px !important; padding-bottom:4px !important;
+}
+html body .tr-root[data-view="youtube"].rk816h-ytfold .tr-yt-list .tr-yt-item{ min-height:64px !important; }
+
+/* 메뉴 전체화면(채팅 숨김) — 플레이어는 16:9 균형, 목록이 남는 높이를 꽉 채운다 · [더보기] 숨김 */
+html[data-rko-kind="menu"] body .tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{
+  flex:0 1 auto !important; width:calc(100% - 20px) !important; height:auto !important;
+  aspect-ratio:16 / 9 !important; max-height:52vh !important; min-height:0 !important;
+  margin:0 10px 6px !important;
+}
+html[data-rko-kind="menu"] body .tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap.is-split{
+  display:flex; flex-direction:row; gap:3px; padding:0;
+}
+html[data-rko-kind="menu"] body .tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-list{
+  flex:1 1 auto !important; min-height:0 !important; max-height:none !important;
+  overflow-y:auto !important; overflow-x:hidden !important;
+  align-content:start !important; grid-auto-rows:min-content !important;
+}
+html[data-rko-kind="menu"] body .tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-more{ display:none !important; }
+
+/* ══ 다크 모드(유튜브 목록 카드 글자) ═══════════════════════════════════════ */
+@media (prefers-color-scheme: dark){
+  html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-item{ background:rgba(255,255,255,.1); border-color:rgba(125,211,252,.4); color:#e0f2fe; }
+  html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx b{ color:#eaf4ff; }
+  html body .tr-root[data-view="youtube"] .tr-yt-list .tr-yt-tx i{ color:#9fc3e4; }
+}
+
+/* ══ 모션 최소화 ══════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce){
+  html body #rk837RoomCard{ animation:none !important; }
+  .rk837-call-btn:active, .rk837-cand:active, .rk837-pick:active, .rk837-clear:active, .rk837-open-btn:active{ transform:none !important; }
+}

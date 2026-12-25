@@ -839,6 +839,7 @@
       ROOM_SEEN.add(r);
       if (!roomActive() || S.on || ANIM.mode !== 'tow') continue;
       if (r.classList.contains('tr-bub-photo')) continue;
+      if (r.hasAttribute('data-rk837call')) continue;   /* v837 — 내 연락처 «OOO 전화» 결과 카드는 견인 연출로 가로채지 않는다 */
       var sp = r.querySelector('span');
       var tx = (sp ? sp.textContent : r.textContent) || '';
       tx = tx.replace(/\s+/g, ' ').trim();
