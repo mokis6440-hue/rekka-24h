@@ -108,6 +108,7 @@
      안드로이드 Chrome 주소창·내비게이션 바·키보드가 바뀌어도
      맨 아래 [사진][입력][말하기] 입력바가 화면 밖으로 밀리지 않게
      window.visualViewport.height(없으면 innerHeight)를 --root-h 로 실시간 반영한다. */
+  var rk838TopLockUntil = 0;   /* v838 — --root-top 폭주 감지 후 잠금 시각(ms) */
   function syncViewportH() {
     try {
       var vv = window.visualViewport;
@@ -117,7 +118,23 @@
         root.style.setProperty('--root-h', h + 'px');
         document.documentElement.style.setProperty('--root-h', h + 'px');
       }
-      root.style.setProperty('--root-top', (top > 0 ? top : 0) + 'px');
+      /* v838 — 빈 하늘색 먹통/밀림 화면 근본 수정 (#172632·#172643):
+         안드로이드 키보드가 시각 뷰포트를 밀어 올리면 visualViewport.offsetTop > 0 → 그 값을 그대로 .tr-root{top} 에 넣으면
+         루트가 아래로 밀림 → 포커스 칸이 화면 밖 → 브라우저가 다시 더 밀어 올림 → offsetTop 이 화면 높이만큼 커져
+         루트(.tr-root)가 화면 밖으로 사라져 «빈 하늘색 + 톡 마이크» 만 남는다(키보드가 닫혀도 잔존 → 손으로 밀어 올려야 돌아옴).
+         → 키보드가 «진짜» 열려 있고(간격 > 80px) 입력칸에 포커스가 있을 때만, 키보드 간격(kbGap) 이내로만 반영한다. 아니면 0 + scrollTo(0,0). */
+      var kbGap = Math.max(0, Math.round((window.innerHeight || 0) - h));
+      var ae0 = document.activeElement;
+      var editable0 = !!(ae0 && ae0 !== document.body && ae0 !== document.documentElement
+        && (ae0.tagName === 'INPUT' || ae0.tagName === 'TEXTAREA' || ae0.tagName === 'SELECT' || ae0.isContentEditable === true));
+      var allowTop = editable0 && kbGap > 80 && top > 0 && top <= kbGap && top < h && Date.now() >= rk838TopLockUntil;
+      /* 폭주 감지(top > kbGap) → 1.2초 잠금(재발 방지) */
+      if (editable0 && top > kbGap && kbGap > 0) { try { rk838TopLockUntil = Date.now() + 1200; allowTop = false; } catch (eLk0) {} }
+      var useTop = allowTop ? top : 0;
+      if (!allowTop && top > 0) { try { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); } catch (eSc0) {} }
+      root.style.setProperty('--root-top', useTop + 'px');
+      if (root.classList) { try { root.classList.toggle('rk838-top0', !allowTop); } catch (eCl0) {} }
+      try { window.__talkRootTop = { top: useTop, raw: top, kbGap: kbGap, editable: editable0, at: Date.now() }; } catch (eRt0) {}
       try { if (typeof detectKbMode === 'function') detectKbMode(h); } catch (eKb0) {}
       try { if (typeof syncDocInputViewport === 'function') syncDocInputViewport(); } catch (eKbD) {}
       try { if (typeof state !== 'undefined' && state && state.view === 'multi') mmAfterResize(); } catch (eKb1) {}
@@ -3414,6 +3431,7 @@
   function isYoutubeInViewCmd(text) {
     var t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return false;
+    if (typeof window !== 'undefined' && window.__rk838 && window.__rk838.isGesture && window.__rk838.isGesture(t)) return false;   /* v838 — 동작·제스처 요청은 유튜브 검색 금지 */
     if (isYtChatCheck(t)) return false;   /* v814j — 일반 대화·확인 질문은 유튜브 검색 0 */
     /* v804 (steering) — “전국 관제 · 관제 지도 · 관제 화면 · 전국 지도” 는 유튜브로 가로채지 않는다 */
     if (matchNationwideCmd(t)) return false;
@@ -3427,6 +3445,7 @@
   function matchYoutubePlayCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
+    if (typeof window !== 'undefined' && window.__rk838 && window.__rk838.isGesture && window.__rk838.isGesture(s)) return null;   /* v838 — «손 흔들어봐» 속 «들어봐» 오인 → 유튜브 금지 */
     if (isYtChatCheck(s)) return null;   /* v814j — #559·#560 “내 말 들려?”·“레키야” 등 대화 가로채기 0 */
     if (/(유튜브|유투브|youtube)/i.test(s)) return null;     /* 유튜브를 직접 말한 경우는 기존 isYoutubeCommand 경로 */
     /* v804 (steering) — “전국 관제 · 관제 지도 · 관제 화면 · 전국 지도” 는 유튜브로 가로채지 않는다 */
@@ -5244,6 +5263,14 @@
         if (rk837h) return rk837h;
       }
     } catch (e837h) {}
+    /* v838 — 동작·표정·제스처 발화(«손 흔들어봐»·«윙크»·«인사해»·«춤춰»·«점프»·«박장대소»·«웃어»·«반가워» …)
+       → 유튜브 오실행 차단(#172290 «손흔들라고 했는데 유튜브 열고 …») · 화면 이동 없이 그 자리에서 투명 레키 happy 로 반응 + 재치 답변 (assets/rk-v838.js) */
+    try {
+      if (window.__rk838 && typeof window.__rk838.tryHandle === 'function') {
+        var rk838h = window.__rk838.tryHandle(text, opts);
+        if (rk838h) return rk838h;
+      }
+    } catch (e838h) {}
     /* v818 — 🎙 레키 음성 도구 전수 레지스트리(단일 관리 · assets/rk-voice-tools-v818.js)
        · 말 한마디에 확인 버튼 없이 바로 실행하고 화면을 실제로 연다.
        · 상황실 50칸 · 노래방 곡 찾기 · 유튜브 두 번째 칸 · 노선도 · 요금 계산기 등. */

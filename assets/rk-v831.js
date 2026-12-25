@@ -49,7 +49,8 @@
   'snow-walk': ["snow-walk-1", "snow-walk-2", "snow-walk-3"],
   'snow-sled': ["snow-sled-1", "snow-sled-2"],
   'snow-storm': ["snow-storm-1", "snow-storm-2"],
-  'christmas': ["xmas-1", "xmas-3", "xmas-5"],   /* v834 — 가로수 꼬마전구 도로 위 붉은/흰 차량 불빛 궤적 xmas-4 제외 · v832 의 xmas-2 제외 유지 · 차분한 보케·트리·눈길만 */
+  'christmas': ["xmas-3", "xmas-5"],   /* v834 — 가로수 꼬마전구 도로 위 붉은/흰 차량 불빛 궤적 xmas-4 제외 · v832 의 xmas-2 제외 유지 · 차분한 보케·트리·눈길만 */
+                                       /* v838 — xmas-1(붉은·노란 번쩍이는 보케) 완전 삭제(#172276·#172310 «지금 보여지는 영상 삭제») · christmas 그룹 전체(xmas-3·xmas-5)는 밤 장면이라 일몰~일출(band=night)에만 */
   'beach': ["beach-1", "beach-2", "beach-3", "beach-4", "beach-5"],
   'dawn': ["dawn", "dawn-2", "dawn-3", "dawn-4"],
   'sunset': ["sunset", "sunset-alt", "sunset-2", "sunset-3", "sunset-4"],
@@ -65,7 +66,7 @@
   'day-clear': ["day-clear"],
   'rain-night': ["rain-night", "rain"]
   };
-  /* 그룹별 대체 바탕색(로드 전 번쩍임 방지) */
+  /* 그룹별 대체 창색(로드 전 번쩍임 방지) */
   var FB = {
     moon: '#04070f', star: '#05070f', startrail: '#040814', meteor: '#06101f', aurora: '#05110d', nightsea: '#071019', nightcity: '#0b0a12',
     'snow-night': '#0a1019', 'snow-day': '#5a6470', 'snow-walk': '#66707a', 'snow-sled': '#6b7480', 'snow-storm': '#77818c',
@@ -73,6 +74,22 @@
     'rain-day': '#1d2c3c', 'rain-heavy': '#0c1826', 'rain-night': '#070d18', storm: '#05070c', wind: '#2f3e3c',
     autumn: '#3a1a10', spring: '#3a2430', dust: '#4d4232', 'day-clear': '#123c63'
   };
+  /* v838 — 야간(일몰~일출 · band=night) 전용 그룹 — 낮(일출~일몰)에는 절대 선택 금지! ("낮이잖아" #172328)
+     · 달·별·유성·오로라·밤바다·밤도시·밤 눈·밤 비·크리스마스(밤 보케·밤 눈 트리) — 모두 밤 장면 클립 */
+  var NIGHT_GROUPS = { moon: 1, star: 1, startrail: 1, meteor: 1, aurora: 1, nightsea: 1, nightcity: 1, 'snow-night': 1, 'rain-night': 1, christmas: 1 };
+  function isNightGroup(g) { return !!NIGHT_GROUPS[g]; }
+  function isNightSlug(slug) { return isNightGroup(groupOf(slug)); }
+  /* 낮에 야간 클립·그룹이 요청되면 반드시 이 주간 그룹으로 바꿔 재생 */
+  function dayFallbackClip() {
+    var c = ctxNow();
+    var pools = poolGroups(c);
+    for (var i = 0; i < pools.length; i++) {
+      var g = pools[i];
+      if (isNightGroup(g)) continue;
+      var arr = GROUPS[g]; if (arr && arr.length) return arr[Math.floor(Math.random() * arr.length)];
+    }
+    return 'day-clear';
+  }
   /* 그룹별 대체 그룹(영상 오류 시) */
   var ALT = { meteor: 'star', startrail: 'star', aurora: 'star', nightsea: 'star', 'snow-walk': 'snow-day', 'snow-sled': 'snow-day', 'snow-storm': 'snow-day', 'rain-heavy': 'rain-day', storm: 'rain-heavy', wind: 'cloudy', dust: 'fog', 'day-clear': 'beach' };
   /* v828 옛 슬롯 이름 → v831 그룹 */
@@ -174,11 +191,15 @@
   function poolGroups(c) {
     var season = c.season, band = c.band, wx = c.wx, holiday = c.holiday;
     var pools = [];
-    function add(g) { if (GROUPS[g] && pools.indexOf(g) < 0) pools.push(g); }
     var night = (band === 'night');
+    function add(g) {
+      /* v838 — 낮(일몰~일출 밖)에는 야간 클립 그룹 절대 금지 */
+      if (!night && isNightGroup(g)) return;
+      if (GROUPS[g] && pools.indexOf(g) < 0) pools.push(g);
+    }
     if (wx === 'storm') { add('storm'); add('rain-heavy'); add('rain-night'); add('fog'); }
     else if (wx === 'heavyrain') { add('rain-heavy'); add(night ? 'rain-night' : 'rain-day'); add('storm'); }
-    else if (wx === 'rain') { if (night) { add('rain-night'); add('rain-heavy'); add('rain-day'); } else { add('rain-day'); add('rain-heavy'); add('rain-night'); } }
+    else if (wx === 'rain') { if (night) { add('rain-night'); add('rain-heavy'); add('rain-day'); } else { add('rain-day'); add('rain-heavy'); } }
     else if (wx === 'snow' || wx === 'heavysnow') {
       if (wx === 'heavysnow') add('snow-storm');
       if (night) { add('snow-night'); add('snow-day'); add('snow-walk'); add('snow-sled'); }
@@ -194,7 +215,7 @@
       else { add('cloudy'); add(season === 'summer' ? 'beach' : (season === 'spring' ? 'spring' : (season === 'autumn' ? 'autumn' : 'snow-day'))); }
     }
     else if (wx === 'cloudy') {
-      if (night) { add('nightcity'); add('cloudy'); add('star'); add('moon'); }
+      if (night) { add('nightcity'); add('star'); add('moon'); add('cloudy'); }
       else if (band === 'sunset') { add('cloudy'); add('sunset'); }
       else if (band === 'dawn') { add('fog'); add('cloudy'); add('dawn'); }
       else { add('cloudy'); add('fog'); if (season === 'summer') add('beach'); }
@@ -210,15 +231,20 @@
         else { add('snow-day'); add('snow-walk'); add('snow-sled'); add('day-clear'); }
       }
     }
+    /* v838 최종 필터 — 낮에는 야간 그룹을 하나도 남기지 않는다 */
+    if (!night) pools = pools.filter(function (g) { return !isNightGroup(g); });
     return pools;
   }
 
   /* 로테이션 재생목록 — 1순위 그룹 클립을 먼저(그룹 안은 섞음), 나머지 그룹은 번갈아 끼워넣기
-     · 크리스마스(12/24~12/25)는 christmas 그룹이 1순위 */
+     · 크리스마스(12/24~12/25)는 «밤(band=night)에만» christmas 그룹 1순위 — 낮에는 christmas(밤 보케·밤 눈 트리) 금지 (v838 #172328) */
   function buildPlaylist(c, avoidFirst) {
     c = c || ctxNow();
     var pools = poolGroups(c);
-    var order = (c.holiday === 'christmas') ? ['christmas'].concat(pools.filter(function (g) { return g !== 'christmas'; })) : pools;
+    var night = (c.band === 'night');
+    var xmasOn = night && c.holiday === 'christmas' && GROUPS['christmas'] && GROUPS['christmas'].length > 0;
+    var order = xmasOn ? ['christmas'].concat(pools.filter(function (g) { return g !== 'christmas'; })) : pools;
+    if (!night) order = order.filter(function (g) { return !isNightGroup(g); });
     var per = order.map(function (g) { return shuffle(GROUPS[g] || []).map(function (s) { return { slug: s, group: g }; }); });
     var out = (per[0] || []).slice();
     var rest = per.slice(1);
@@ -276,6 +302,14 @@
     depth = depth || 0;
     var room = id('rk816lRoom'); if (!room) return false;
     if (allSlugs().indexOf(slug) < 0) slug = 'milky-1';
+    /* v838 — 낮(일몰~일출 밖)에는 야간 클립 절대 금지: 자동·수동·오류 폴백 어느 경로로 들어와도 주간 클립으로 교체 (#172328 «낮이잖아») */
+    try {
+      if (ctxNow().band !== 'night' && isNightSlug(slug)) {
+        var dfb = dayFallbackClip();
+        try { window.__rk831NightBlocked = { slug: slug, to: dfb, why: why || '', at: now() }; } catch (eNb0) {}
+        slug = dfb;
+      }
+    } catch (eNb1) {}
     ensureLayer();
     var grp = groupOf(slug) || 'star';
     var orient = orientNow();
