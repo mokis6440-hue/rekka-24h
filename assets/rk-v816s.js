@@ -212,10 +212,9 @@
   try { window.__rk816sNewsCmd = isNewsCmd; } catch (eNc0) {}   /* talk-mode.js «#728~#729» 직통 가드가 호출 */
   function openLiveNews() {
     var t = T();
-    var room = $id('rk816lRoom');
-    if (room && room.classList.contains('is-on')) {
-      try { var e = $id('rk816lRoomEnd'); if (e) e.click(); } catch (e0) {}
-    }
+    /* v836 fix — 음성방에서 «뉴스 틀어봐»: 방을 강제 종료(방 종료 버튼 클릭)하지 않고
+       다른 화면(유튜브·서류 등)처럼 화면 겹만 올린다 → 뒤로가기 1번 = 뉴스 닫고 음성방 복귀(LIFO)
+       (예전엔 방을 먼저 끝내 버려 뒤로가기가 음성방이 아니라 홈/밖으로 튕겼다) */
     try { if (t && t.openView) t.openView('youtube', { raw: 'KBS 실시간 뉴스', live: 'kbs' }); } catch (e1) {}
     log('LiveNews', { at: now() });
     return true;

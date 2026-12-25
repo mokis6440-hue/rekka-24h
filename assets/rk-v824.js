@@ -539,9 +539,13 @@
       /* 방 상태 전이 */
       if (rOn && !F.prevRoomOn) { F.session = true; F.endedBy = ''; F.noSpeechRun = 0; }
       if (F.prevRoomOn && !rOn) {
-        var byUser = (now() - F.userEndAt) < 1200;
+        /* v836 fix — 홈 화면에서(화면 전환 없이) 방이 꺼졌으면 사용자가 뒤로가기·종료로 직접 닫은 것.
+           예전엔 viewAt 1.8초 창 때문에 «뒤로가기로 닫은 방»을 «화면이 덮은 것»으로 오인해
+           420ms 뒤 스스로 다시 열어(뒤로가기가 안 먹히고 튕기는 것처럼 보임) → 세션 종료 처리 */
+        var byBackOnHome = (view === 'home' && !viewChanged);
+        var byUser = (now() - F.userEndAt) < 1200 || byBackOnHome;
         var byView = (viewChanged || (now() - F.viewAt) < 1800);
-        if (byUser) { F.session = false; F.endedBy = 'user'; }
+        if (byUser) { F.session = false; F.endedBy = byBackOnHome ? 'back' : 'user'; }
         else if (byView || st.continuous) { /* 전면 화면이 음성방을 덮음 → 세션 유지(플로팅 버튼) */ }
         else { F.session = false; F.endedBy = 'closed'; }
       }

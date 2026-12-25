@@ -178,8 +178,13 @@
     setTimeout(function () {
       try {
         if (ST.voiceActive && ST.fromVoice && view() !== 'home') {
-          /* 바로 전에 보던 화면이 음성방 위에 겹친 화면이었으면 → 중간 화면 건너뛰고 음성방 */
-          forceVoiceHome();
+          var vNow = view();
+          var stk = (T() && T().rkStack) || [];
+          var topK = stk.length ? String(stk[stk.length - 1].key || '') : '';
+          /* v836 fix — 지금 화면이 자기 겹('view:화면')을 스택 맨 위에 그대로 두고 있으면
+             정상 LIFO(예: 음성방에서 연 서류 화면 안의 시트·미리보기를 닫은 것) → 끌어내리지 않는다.
+             스택과 화면이 어긋난 «경유 화면»에 떨어진 popstate 만 음성방으로 정리한다. */
+          if (topK !== 'view:' + vNow) forceVoiceHome();
         }
       } catch (e0) {}
     }, 35);

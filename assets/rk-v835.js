@@ -9,7 +9,7 @@
      ② 폴백: idle 영상을 24×24 canvas 로 그려 모서리 알파=0 확인(VP9 alpha 재생 가능 판정)
         · 실패/오류(구형 iOS Safari 등) → 정적 투명 PNG(rk-alpha-idle.png) · 그래도 실패 → 기존 화면 유지
         · 알파 확인 전에는 레이어를 표시하지 않는다 → 깨진 검정 네모 0
-     ③ 크기·배치: layout() 실측 — 실루엣 표시 폭 = 화면 폭 약 38%(캔버스 48.1% × 실루엣 79% · max 0.481W) · 중앙 하단
+     ③ 크기·배치: layout() 실측 — 실루엣 표시 폭 = 화면 폭 약 28%(캔버스 35.4% × 실루엣 79% · max 0.354W · v836 28% 축소) · 중앙 하단
         · 상단 자막/헤더/정보줄 · 하단 톡마이크·EL-LED 와 겹침 0 · pointer-events:none
      ④ 긴급 실폰 버그(2026-12-25 07:35)
         · 다크모드 입력창 글씨·커서는 rk-v835.css ④ + 여기서는 대비 실측용 아님
@@ -170,6 +170,7 @@
   function startLoad() {
     if (S.started) return;
     S.started = true;
+    if (window.__rk836 && window.__rk836.lowNet && window.__rk836.lowNet()) { enterFallback('low-net'); return; }   /* v836 — saveData/2G 는 webm 다운로드 없이 정지 PNG */
     var v = loadState('idle');
     if (!v) return;
     function probeNow() { verifyAlpha(v, function (ok) { if (ok) enterAlpha(); else enterFallback('alpha-unsupported'); }); }
@@ -329,8 +330,8 @@
     });
     topLimit += 10;
 
-    /* 2026-12-25 08:14 사용자 확정 «아담하게 · 폭 38%» — 실루엣(80%×79%)이 화면 폭의 38%가 되도록 캔버스 폭 상한 0.38/0.79 = 0.481W */
-    var sByW = Math.min(0.481 * W, 0.62 * H, 720);
+    /* v836 — 사용자 확정 «28%»: 실루엣(79%)이 화면 폭의 28%가 되도록 캔버스 폭 상한 0.28/0.79 = 0.354W (rk-v835 0.481W → 0.354W 한 줄 조정) */
+    var sByW = Math.min(0.354 * W, 0.62 * H, 720);
     var avail = Math.max(100, controlsTop - 8 - topLimit);
     var sByH = avail / FH;
     var size = Math.max(110, Math.min(sByW, sByH));

@@ -1,0 +1,238 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v836.css — v836 로컬 미리보기 (커밋·푸시·배포 금지 · worker.js 무수정)
+     ① 오른쪽 → 왼쪽 «견인» → 중앙 확 펴짐 오버레이 (#rk836Tow)
+        · .rk836-rig   : VP9 alpha 견인 클립(rk-alpha-doc-pull.webm) — 오른쪽 바깥에서
+                         바퀴 굴리며 왼쪽으로 진입 → 중앙 정차(0.75~0.95s)
+        · .rk836-cargo : tv·youtube·cctv — 크레인 금색 후크 자리에 매달려 함께 오는 미니 모니터
+        · .rk836-pop   : 중앙에서 스프링 스케일(0.22 → 1.0)로 확 펴지는 서류 카드 / 미니 모니터
+        · .rk836-call  : call — rk-alpha-calling.webm 4초 재생 (대화방 레키 자리)
+        · transform·opacity GPU 가속만 · pointer-events:none · reduced-motion 폴백은 JS
+     ② 글자 톡방 레키 아바타 (.tr-msg.ai .tr-av)
+        · 최신 AI 말풍선 딱 1곳만 살아 움직이는 투명 <video>(idle/speaking/happy)
+        · 이전 AI 말풍선은 가벼운 신규 투명 정지 PNG(rk-alpha-idle.png) — 옛 흰 원·구형 엠블럼 제거
+        · 라이트·다크 모두 또렷한 하늘 그라데이션 원 + 흰 링
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 견인 → 중앙 확 펴짐 오버레이 ═══════════════════════════════════════ */
+html body #rk836Tow{
+  position:fixed; inset:0; z-index:2147482500; display:none; pointer-events:none; overflow:hidden;
+}
+html body #rk836Tow.is-on{ display:block; }
+
+/* 견인 연출 중 · 중앙 팝업 확 펴짐 중에는 대화방의 상시 레키 레이어/미니 카드를 숨긴다 */
+html body #rk816lRoom.rk836-tow-on #rk835AlphaLayer,
+html body #rk816lRoom.rk836-tow-on #rk816lCard{
+  opacity:0 !important; visibility:hidden !important;
+}
+
+html body #rk836Tow .rk836-rig{
+  position:absolute; left:50%; top:0; width:255px; height:255px;
+  transform:translate3d(0,0,0); transform-origin:50% 50%;
+  will-change:transform, opacity;
+}
+html body #rk836Tow .rk836-vid{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  background:transparent !important; border:0; outline:0;
+  opacity:0; transition:opacity .16s ease;
+  pointer-events:none; -webkit-user-select:none; user-select:none; -webkit-user-drag:none;
+  filter:drop-shadow(0 16px 22px rgba(2,8,24,.45));
+  will-change:opacity;
+}
+html body #rk836Tow.is-vid .rk836-vid{ opacity:1; }
+
+/* call 모드 — rig 가 대화방 레키 자리(왼쪽·위·크기 JS 실측)에 고정되어 calling 클립을 재생 */
+html body #rk836Tow .rk836-rig.is-call{ left:0; top:0; }
+
+/* 크레인 후크에 매달린 미니 모니터 (tv·youtube·cctv) — 견인 클립의 서류 묶음 자리 */
+html body #rk836Tow .rk836-cargo{
+  position:absolute; left:75.5%; top:43%; width:25%; aspect-ratio:5 / 4; display:none;
+  transform-origin:50% 0; will-change:transform, opacity; transition:opacity .2s ease;
+}
+html body #rk836Tow.is-cargo .rk836-cargo{ display:block; }
+html body #rk836Tow .rk836-hang{
+  position:absolute; left:46%; top:-24%; width:2px; height:26%;
+  background:linear-gradient(180deg,#8a6516,#f2c14e); border-radius:2px;
+  transform:rotate(14deg); transform-origin:50% 100%;
+}
+html body #rk836Tow .rk836-cargo-scr{
+  position:absolute; inset:0; border-radius:14%; overflow:hidden;
+  background:#081426 center/cover no-repeat;
+  border:1.5px solid #dbeafe; box-shadow:0 6px 14px rgba(2,8,24,.45);
+}
+html body #rk836Tow .rk836-cargo-scr::after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(3,12,28,.02) 42%,rgba(3,12,28,.72) 100%);
+}
+html body #rk836Tow .rk836-cargo-lb{
+  position:relative; z-index:1; display:inline-block; margin:5% 0 0 6%; padding:1px 5px; border-radius:999px;
+  background:rgba(220,38,38,.93); color:#fff; font-size:8px; font-weight:900; letter-spacing:-.2px; line-height:1.3;
+  font-family:'Pretendard','Noto Sans KR',sans-serif;
+}
+html body #rk836Tow .rk836-cargo.is-swing{ animation:rk836Swing .2s ease-in-out; }
+@keyframes rk836Swing{
+  0%{ transform:rotate(0deg) } 35%{ transform:rotate(-5deg) } 70%{ transform:rotate(4deg) } 100%{ transform:rotate(0deg) }
+}
+
+/* 중앙 팝업 — 서류 미니 카드 / 미니 모니터 */
+html body #rk836Tow .rk836-pop{
+  position:fixed; left:50%; top:50%; width:320px; height:auto;
+  transform:translate(-50%,-50%) scale(.22); opacity:0; display:none;
+  transform-origin:50% 50%; will-change:transform, opacity;
+}
+html body #rk836Tow.is-pop .rk836-pop{ display:block; }
+html body #rk836Tow .rk836-pop.is-go{
+  transition:transform .40s cubic-bezier(.34,1.56,.64,1), opacity .12s ease;
+}
+html body #rk836Tow .rk836-pop-in{ width:100%; height:100%; }
+html body #rk836Tow .rk836-pop.is-out{ opacity:0 !important; transition:opacity .16s ease !important; }
+
+/* ── 서류(동의서·계산서·견적서) 미니 카드 ── */
+html body #rk836Tow .rk836-doc{
+  width:100%; height:100%; box-sizing:border-box; border-radius:18px; overflow:hidden;
+  background:#ffffff; color:#0b2d4d; border:2px solid #dbeafe;
+  box-shadow:0 18px 38px rgba(2,8,24,.5), 0 0 0 4px rgba(255,255,255,.22);
+  display:flex; flex-direction:column; font-family:'Pretendard','Noto Sans KR',sans-serif;
+}
+html body #rk836Tow .rk836-doc-band{
+  display:flex; align-items:center; gap:10px; padding:14px 16px 12px;
+  background:linear-gradient(135deg,#0ea5e9,#2563eb); color:#fff;
+}
+html body #rk836Tow .rk836-doc-ic{
+  flex:0 0 auto; width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+  background:rgba(255,255,255,.22); font-size:18px;
+}
+html body #rk836Tow .rk836-doc-band b{ display:block; font-size:18px; font-weight:900; letter-spacing:-.4px; line-height:1.15; }
+html body #rk836Tow .rk836-doc-band i{ display:block; font-style:normal; font-size:11.5px; font-weight:700; opacity:.9; margin-top:2px; }
+html body #rk836Tow .rk836-doc-band em{
+  margin-left:auto; font-style:normal; font-size:10.5px; font-weight:900; letter-spacing:.6px;
+  padding:3px 8px; border-radius:999px; background:rgba(255,255,255,.2);
+}
+html body #rk836Tow .rk836-doc-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:12px 16px 0; padding:10px 12px; border-radius:12px; background:#f0f9ff; border:1px solid #dbeafe;
+}
+html body #rk836Tow .rk836-doc-row span{ font-size:12px; font-weight:800; color:#0369a1; white-space:nowrap; }
+html body #rk836Tow .rk836-doc-row b{ font-size:12.5px; font-weight:800; color:#0b2d4d; text-align:right; }
+html body #rk836Tow .rk836-doc-lines{ margin:14px 18px 0; display:flex; flex-direction:column; gap:8px; }
+html body #rk836Tow .rk836-doc-lines i{ display:block; height:7px; border-radius:99px; background:#e2eef8; }
+html body #rk836Tow .rk836-doc-lines i.s{ width:46%; }
+html body #rk836Tow .rk836-doc-foot{
+  margin-top:auto; display:flex; align-items:center; justify-content:space-between;
+  padding:12px 18px 16px; border-top:1px dashed #cfe4f5; margin-left:0; margin-right:0;
+}
+html body #rk836Tow .rk836-doc-sign{
+  display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:900; color:#0b2d4d;
+  padding:6px 12px; border-radius:10px; border:1.5px solid #93c5fd; background:#eff6ff;
+}
+html body #rk836Tow .rk836-doc-stamp{
+  display:grid; place-items:center; width:58px; height:58px; border-radius:50%;
+  border:2.5px solid #ef4444; color:#dc2626; font-size:11px; font-weight:900; letter-spacing:-.3px;
+  transform:rotate(-10deg); opacity:.86;
+}
+
+/* ── 미니 모니터 (공지TV · 유튜브 · CCTV) ── */
+html body #rk836Tow .rk836-tv{
+  width:100%; height:100%; box-sizing:border-box; padding:2.2%; border-radius:16px;
+  background:#081426; border:2px solid #dbeafe;
+  box-shadow:0 18px 38px rgba(2,8,24,.55), 0 0 0 4px rgba(125,211,252,.18);
+  display:flex; flex-direction:column; gap:2.2%; font-family:'Pretendard','Noto Sans KR',sans-serif;
+}
+html body #rk836Tow .rk836-tv-scr{
+  position:relative; flex:1 1 auto; min-height:0; border-radius:9px; overflow:hidden;
+  background:#0b1a2f center/cover no-repeat;
+}
+html body #rk836Tow .rk836-tv-shade{
+  position:absolute; inset:0; display:block;
+  background:linear-gradient(180deg,rgba(3,12,28,0) 30%,rgba(3,12,28,.82) 100%);
+}
+html body #rk836Tow .rk836-tv-badge{
+  position:absolute; left:10px; top:10px; display:inline-flex; align-items:center; gap:4px;
+  padding:4px 10px; border-radius:999px; background:rgba(220,38,38,.94); color:#fff;
+  font-size:11.5px; font-weight:900; letter-spacing:.2px; box-shadow:0 3px 10px rgba(0,0,0,.3);
+}
+html body #rk836Tow .rk836-tv-badge.is-yt{ background:rgba(239,68,68,.96); }
+html body #rk836Tow .rk836-tv-badge.is-cctv{ background:rgba(2,132,199,.95); }
+html body #rk836Tow .rk836-tv-title{
+  position:absolute; left:14px; right:14px; bottom:12px; color:#fff; display:flex; flex-direction:column; gap:2px;
+  text-shadow:0 2px 8px rgba(0,0,0,.6);
+}
+html body #rk836Tow .rk836-tv-title b{ font-size:20px; font-weight:900; letter-spacing:-.5px; line-height:1.15; }
+html body #rk836Tow .rk836-tv-title i{ font-style:normal; font-size:12px; font-weight:700; opacity:.92; }
+html body #rk836Tow .rk836-tv-bar{
+  flex:0 0 auto; height:11%; min-height:20px; display:flex; align-items:center; gap:5px; padding:0 6px;
+}
+html body #rk836Tow .rk836-tv-bar i{ width:6px; height:6px; border-radius:50%; background:#334f6e; display:block; }
+html body #rk836Tow .rk836-tv-bar i.on{ background:#38bdf8; box-shadow:0 0 6px rgba(56,189,248,.9); }
+html body #rk836Tow .rk836-tv-bar span{
+  margin-left:6px; font-size:10.5px; font-weight:800; color:#cfe4f5; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html body #rk836Tow .rk836-tv-bar em{
+  margin-left:auto; font-style:normal; font-size:10px; font-weight:900; color:#7dd3fc;
+  border:1px solid rgba(125,211,252,.6); border-radius:6px; padding:1px 6px;
+}
+
+/* ══ ② 글자 톡방 레키 아바타 ════════════════════════════════════════════ */
+html body #bubbles .tr-msg.ai .tr-av{
+  background:radial-gradient(circle at 50% 36%, #ffffff 0%, #e0f2fe 58%, #bae6fd 100%) !important;
+  object-fit:cover; object-position:50% 50%; overflow:hidden;
+}
+html body #bubbles .tr-msg.ai .tr-av[hidden]{ display:none !important; }
+html body #bubbles .tr-msg.ai video.tr-av{
+  display:block; pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(2,8,24,.25));
+}
+html body #bubbles .tr-msg.ai img.rk836-av-static{
+  filter:saturate(1.04) contrast(1.02);
+}
+@media (prefers-color-scheme: dark){
+  html body #bubbles .tr-msg.ai .tr-av{
+    background:radial-gradient(circle at 50% 36%, #ffffff 0%, #dbeafe 56%, #93c5fd 100%) !important;
+    box-shadow:0 4px 12px rgba(2,8,30,.55), 0 0 0 2px rgba(125,211,252,.55) !important;
+  }
+}
+
+/* ══ ③ 레키 애니메이션 3단 선택 — ▦ 전체 › «홈 위젯 · 메뉴 바꾸기» 시트 맨 위 ══ */
+html body #rk834Hw .rk836-an{
+  margin:2px auto 10px; max-width:980px; padding:10px 11px 11px; border-radius:16px;
+  background:linear-gradient(135deg, rgba(14,165,233,.14), rgba(37,99,235,.12));
+  border:1.5px solid rgba(37,99,235,.4);
+  box-shadow:0 3px 10px rgba(22,78,140,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+html body #rk834Hw .rk836-an-hd{ display:flex; align-items:center; gap:8px; margin-bottom:8px; min-width:0; }
+html body #rk834Hw .rk836-an-ic{
+  flex:0 0 auto; width:30px; height:30px; border-radius:10px; display:grid; place-items:center;
+  background:linear-gradient(135deg,#0ea5e9,#2563eb); font-size:16px; box-shadow:0 2px 6px rgba(37,99,235,.32);
+}
+html body #rk834Hw .rk836-an-ttl{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+html body #rk834Hw .rk836-an-ttl b{ font-size:14px; font-weight:900; letter-spacing:-.4px; color:#0b3a5e; line-height:1.15; }
+html body #rk834Hw .rk836-an-ttl span{ font-size:10px; font-weight:800; color:#3f6d94; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+html body #rk834Hw .rk836-an-hd em{
+  flex:0 0 auto; font-style:normal; font-size:10.5px; font-weight:900; color:#1d4ed8;
+  padding:3px 9px; border-radius:999px; background:rgba(255,255,255,.9); border:1px solid rgba(37,99,235,.35);
+}
+html body #rk834Hw .rk836-an-seg{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:5px; }
+html body #rk834Hw .rk836-an-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  min-height:48px; padding:5px 4px; border-radius:12px;
+  border:1.5px solid rgba(160,200,235,.9); background:rgba(255,255,255,.66);
+  color:#0b3a5e; font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+html body #rk834Hw .rk836-an-btn b{ font-size:13px; font-weight:900; letter-spacing:-.3px; line-height:1.15; }
+html body #rk834Hw .rk836-an-btn i{ font-style:normal; font-size:9.5px; font-weight:800; color:#5a7b98; line-height:1.2; white-space:nowrap; }
+html body #rk834Hw .rk836-an-btn.is-on{
+  background:linear-gradient(135deg,#0ea5e9,#2563eb); border-color:transparent; color:#fff;
+  box-shadow:0 4px 12px rgba(37,99,235,.36);
+}
+html body #rk834Hw .rk836-an-btn.is-on i{ color:#dbeafe; }
+html body #rk834Hw .rk836-an-btn:active{ transform:scale(.97); }
+@media (prefers-color-scheme: dark){
+  html body #rk834Hw .rk836-an{ background:linear-gradient(135deg, rgba(14,165,233,.24), rgba(37,99,235,.24)); border-color:rgba(125,211,252,.55); }
+  html body #rk834Hw .rk836-an-ttl b{ color:#e0f2fe; }
+  html body #rk834Hw .rk836-an-ttl span{ color:#9fc3e4; }
+  html body #rk834Hw .rk836-an-hd em{ background:rgba(8,28,52,.8); color:#93c5fd; border-color:rgba(125,211,252,.5); }
+  html body #rk834Hw .rk836-an-btn{ background:rgba(12,34,60,.72); border-color:rgba(125,211,252,.4); color:#e0f2fe; }
+  html body #rk834Hw .rk836-an-btn i{ color:#9fc3e4; }
+  html body #rk834Hw .rk836-an-btn.is-on{ background:linear-gradient(135deg,#0ea5e9,#2563eb); border-color:transparent; color:#fff; }
+  html body #rk834Hw .rk836-an-btn.is-on i{ color:#e0f2fe; }
+}

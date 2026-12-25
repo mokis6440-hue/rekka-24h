@@ -3,7 +3,7 @@
      ① 음성 대화방(#rk816lRoom) 투명 «레키» 4상태 레이어(#rk835AlphaLayer)
         · VP9 alpha .webm 4종(idle·listening·speaking·happy) 을 배경 영상 위에 배경 없이 띄운다
         · 중앙 3색 유리 원형 톡마이크(#rk816uCenter)는 «하단 도크»로 내려가고
-          레키가 중앙 하단(실루엣 표시 폭 = 화면 폭 약 38% · 아담하게 · pointer-events:none)에 자유롭게 선다
+          레키가 중앙 하단(실루엣 표시 폭 = 화면 폭 약 28% · v836 축소 · pointer-events:none)에 자유롭게 선다
         · 위치·크기는 rk-v835.js 가 실측(--rk835-s · --rk835-bottom · --rk835-submax)으로 잡는다
      ② 폴백(.rk835-fb) — VP9 alpha 미지원/디코드 실패 시 정적 투명 PNG(rk-alpha-idle.png)
         · 검정 네모 절대 금지 — 알파 확인(canvas 픽셀) 통과 전에는 레이어를 아예 표시하지 않는다
@@ -16,7 +16,7 @@
 html body #rk816lRoom #rk835AlphaLayer{
   position:absolute; left:50%; z-index:5;
   width:var(--rk835-s, 198px); height:var(--rk835-s, 198px);
-  max-width:48.5vw; /* 실루엣 79% × 48.5vw = 38% (JS layout() 상한 0.481W 와 같은 값) */
+  max-width:35.4vw; /* v836 — 실루엣 79% × 35.4vw = 28% (JS layout() 상한 0.354W 와 같은 값) */
   bottom:var(--rk835-bottom, 150px);
   transform:translateX(-50%);
   display:none; pointer-events:none;

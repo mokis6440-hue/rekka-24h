@@ -289,6 +289,25 @@
     var on = (cur === 'home') && !chatOpen;
     html.classList.toggle('rko-home-full', on);
   }
+  /* v836 fix — 「톡방」도 뒤로가기 1겹('x:rk816ochat') : 뒤로가기 1번 = 톡방 닫고 홈 캐러셀(홈 위젯 화면)
+     · rkHistPushFn(extPush) 를 쓰지 않는다 — talk-mode 의 rkTabCloseNonTabExts 가 화면 전환 때
+       talkExt 오버레이를 전부 닫아(closeFn 실행) 톡방이 «튕기듯» 닫히던 원인. rkStack 에 직접 1겹만 얹는다. */
+  var CHAT_KEY = 'rk816ochat';
+  function chatLayerSync() {
+    try {
+      if (cur !== 'home') return;
+      var key = 'x:' + CHAT_KEY;
+      var has = false;
+      try { has = ((window.__talk && window.__talk.rkStack) || []).some(function (x) { return x && x.key === key; }); } catch (e0) {}
+      if (chatOpen && !has) {
+        if (rkDirectPush(key, function () { chatOpen = false; applyHomeFull(); try { window.__rk816oChatBack = { at: Date.now(), via: 'back' }; } catch (e1) {} })) {
+          try { window.__rk816oChatLayer = { on: true, at: Date.now() }; } catch (e2) {}
+        }
+      } else if (!chatOpen && has) {
+        if (rkDirectRemove(key)) { try { window.__rk816oChatLayer = { on: false, at: Date.now() }; } catch (e3) {} }
+      }
+    } catch (e) {}
+  }
   function bindChatOpen() {
     try {
       var ib = q('inputBar');
@@ -315,6 +334,35 @@
   function lifoWithdraw(id) {
     try { if (stackHas(id) && typeof window.rkHistWithdraw === 'function') window.rkHistWithdraw(id); } catch (e0) {}
   }
+  /* v836 fix — talkExt(extPush)를 거치지 않는 «직접 LIFO 겹».
+     talk-mode 의 rkTabCloseNonTabExts 가 화면을 바꿀 때 talkExt 오버레이를 전부 closeFn 실행(겹은 유령으로 남김)
+     → 음성방이 화면 전환에서 끝나고 뒤로가기가 유령 겹을 만나 먹통/튕김 되던 문제. 직접 rkStack 에만 얹는다. */
+  function rkDirectPush(key, closeFn) {
+    try {
+      var t = window.__talk; if (!t || !t.rkStack || !(t.hal && t.hal.ready)) return false;
+      var st = t.rkStack;
+      for (var i = 0; i < st.length; i++) if (st[i] && st[i].key === key) return false;
+      st.push({ key: key, closeFn: (typeof closeFn === 'function') ? closeFn : function () {} });
+      try { history.pushState({ rkTalk: 1, d: st.length, k: key }, '', location.href); } catch (e0) {}
+      try { t.__talkNavDepth = st.length; window.__talkNavDepth = st.length; window.__talkNavPath = st.map(function (x) { return x.key; }); } catch (e1) {}
+      return true;
+    } catch (e2) { return false; }
+  }
+  function rkDirectRemove(key) {
+    try {
+      var t = window.__talk; if (!t || !t.rkStack) return false;
+      var st = t.rkStack; var idx = -1;
+      for (var i = 0; i < st.length; i++) if (st[i] && st[i].key === key) { idx = i; break; }
+      if (idx < 0) return false;
+      if (t.hal && t.hal.reverting > 0) return false;
+      var wasTop = (idx === st.length - 1);
+      st.splice(idx, 1);
+      try { window.__talkNavDepth = st.length; window.__talkNavPath = st.map(function (x) { return x.key; }); } catch (e0) {}
+      if (wasTop) { try { history.back(); } catch (e1) {} }
+      else { try { history.replaceState({ rkTalk: 1, d: st.length, k: st.length ? String(st[st.length - 1].key || '') : '' }, '', location.href); } catch (e2) {} }
+      return true;
+    } catch (e3) { return false; }
+  }
 
   /* ④ 바로출동 «내 위치 전송» 시트 — 뒤로가기 1번 = 시트만 닫힘 */
   var GN_SHEET_ID = 'rko-gnsheet';
@@ -339,11 +387,12 @@
     var open = !!(rm && rm.classList.contains('is-on'));
     var has = stackHas(ROOM_ID);
     if (open && !has) {
-      lifoPush(ROOM_ID, function () {
+      /* v836 fix — 직접 LIFO 겹(화면 전환 때 talkExt 정리로 유령 겹이 되지 않게) */
+      rkDirectPush('x:' + ROOM_ID, function () {
         try { if (window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end(); else { var e = q('rk816lRoomEnd'); if (e) e.click(); } } catch (e0) {}
       });
     } else if (!open && has) {
-      lifoWithdraw(ROOM_ID);
+      rkDirectRemove('x:' + ROOM_ID);
     }
   }
 
@@ -431,7 +480,9 @@
       html.setAttribute('data-rko', s);
       html.setAttribute('data-rko-kind', MENU[s] ? 'menu' : (s === 'home' ? 'home' : 'other'));
       root.classList.toggle('rko-menu', !!MENU[s]);
-      if (s === 'home' && prev !== 'home') chatOpen = false;
+      /* v836 fix — 화면에서 홈으로 돌아올 때 chatOpen 을 강제로 끄지 않는다.
+         (예전: 톡방에서 모니터·카드를 열고 뒤로가기 → chatOpen=false → 톡방이 닫히고 메인 캐러셀로 «튕김»)
+         chatOpen 은 사용자가 [홈]을 누르거나(closeChat) 톡방 뒤로가기 겹('x:rk816ochat')으로만 닫힌다. */
       mountTopbar(s);
       bindExtra();
       applyHomeFull();
@@ -439,6 +490,7 @@
       if (s === 'multi') setTimeout(mmMarkStale, 200); else resetMm();
     }
     if (s === 'gonow') { gpsPaint(); syncGonowSheet(); }
+    try { chatLayerSync(); } catch (eChatS) {}
     if (s === 'voice' || !s || q('rk816lRoom')) syncVoiceRoom();
     syncModeBtn();
     if (s === 'home') { try { updateCrumb('home'); } catch (eCrb0) {} }   /* v818b — 채팅 중 제목 «레키와 대화» 동기 */
@@ -485,8 +537,8 @@
     },
     setGps: function (v) { gpsForced = (v == null) ? null : !!v; gpsPaint(); return window.__rk816o.state().gps; },
     eqTest: function (levels) { eqForced = levels || null; if (levels) paintEq(levels); return eqLevels.slice(); },
-    openChat: function () { chatOpen = true; applyHomeFull(); },
-    closeChat: function () { chatOpen = false; applyHomeFull(); },
+    openChat: function () { chatOpen = true; applyHomeFull(); try { chatLayerSync(); } catch (eOc) {} },
+    closeChat: function () { chatOpen = false; applyHomeFull(); try { chatLayerSync(); } catch (eCc) {} },
     sync: sync
   };
 })();
