@@ -9040,7 +9040,7 @@
      · 카드의 act 는 기존 runAction/GLASS 항목 그대로, 🔒 관리자 절대 제외 */
   var PF_ITEMS = [
     /* v815m ④ — 3/20 «공지사항 TV» 확정 문구: 상단 배지 삭제 · 제목 «공지사항 TV» · 부제 1줄 «긴급특보 · 업데이트안내» · 하단 안내 문구 삭제 (TV 화면 안 긴급공지 기능은 그대로 유지) */
-    { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=805', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
+    { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=842p', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
     /* v816i ③ — #152593: 홈 카드 제목 «전국고속도로 국도 CCTV» → «고속도로·국도 CCTV» (배지 «전국 관제» · 부제 «내주변 위치기반 영상» 삭제) */
     { key:'cctv',    label:'고속도로·국도 CCTV', sub:'내주변 위치기반 영상', tag:'전국 관제',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
