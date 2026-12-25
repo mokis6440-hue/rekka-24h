@@ -21,7 +21,7 @@
   if (!root) return;
 
   var SCREENS = {
-    home:     { folder: '홈',        name: '레키와 대화' },   /* v819(제보 #163211) — 홈 상단 기본값 «홈 · 레키와 대화» */
+    home:     { folder: '홈',        name: '홈' },   /* v840 — 상단 바 «홈 · 레키와 대화» → «홈» 로 통일(승인 시안: [홈] · 홈 · [스마트] · [새로고침]) */
     reel:     { folder: '방송·정보', name: '공지사항 TV' },
     gonow:    { folder: '출동·CCTV', name: '바로출동' },
     cam:      { folder: '만능·서류', name: '만능 카메라' },

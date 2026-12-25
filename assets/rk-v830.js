@@ -53,8 +53,8 @@
       box = document.createElement('div');
       box.id = 'rk830GonowQuick'; box.className = 'rk830-gq-row';
       box.setAttribute('role', 'group'); box.setAttribute('aria-label', '빠른 연락 · 공유');
-      box.innerHTML = '<button type="button" class="rk830-gq" id="rk830GnFriend" aria-label="👥 지인 연락처 — 내 위치를 지인에게 전송"><span class="rk830-gq-ico" aria-hidden="true">👥</span> 지인 연락처</button>'
-        + '<button type="button" class="rk830-gq" id="rk830GnShare" aria-label="📤 공유하기 — 내 위치 공유"><span class="rk830-gq-ico" aria-hidden="true">📤</span> 공유하기</button>';
+      box.innerHTML = '<button type="button" class="rk830-gq" id="rk830GnFriend" aria-label="지인 연락처 — 내 위치를 지인에게 전송"><span class="rk830-gq-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.4 19.4c0-3.1 2.5-5.4 5.6-5.4s5.6 2.3 5.6 5.4"/><path d="M16 5.4a3.1 3.1 0 0 1 0 5.6M17.8 14.4c1.9.7 3 2.5 3 5"/></svg></span> 지인 연락처</button>'
+        + '<button type="button" class="rk830-gq" id="rk830GnShare" aria-label="공유하기 — 내 위치 공유"><span class="rk830-gq-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.6V3.4"/><path d="m8 7.2 4-4 4 4"/><path d="M5.2 12.2v6.6a1.4 1.4 0 0 0 1.4 1.4h10.8a1.4 1.4 0 0 0 1.4-1.4v-6.6"/></svg></span> 공유하기</button>';
       var nav = id('dvNavBtn');
       if (nav && nav.parentNode === acts) acts.insertBefore(box, nav);   /* 내비 실행 바로 위 */
       else acts.insertBefore(box, acts.firstChild);

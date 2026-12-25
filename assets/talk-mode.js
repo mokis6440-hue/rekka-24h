@@ -9005,6 +9005,8 @@
     { key:'feedback', label:'피드백·개선 문의', sub:'불편한 점 · 개선 의견 보내기', tag:'의견 보내기', ico:'i-chat', grad:'linear-gradient(160deg,#fb7185 0%,#f97316 58%,#c2410c 100%)', act:'fn:openFeedback' },
     /* v816p — 36차 미리보기: 11/11 «외국인 대화»(양방향 실시간 통역 · 3D 지구본+말풍선 아트워크) — 1폰 마주보기 180° 분할 + QR 2폰 연동 */
     { key:'tr', label:'외국인 대화', sub:'양방향 실시간 통역', tag:'통역 8개국어', ico:'i-globe', grad:'linear-gradient(160deg,#22d3ee 0%,#2563eb 58%,#1e3a8a 100%)', img:'assets/widgets/11_foreign_chat.webp', act:'fn:rk816pTrOpen' },
+    /* v840 — 67차 미리보기: 신규 «스마트 차량 연결»(블루투스 · 진단 · 긴급 SOS) — 내 차 등록(12V/24V) · 원터치 SOS · BLE OBD-II 시험 연결 */
+    { key:'smartcar', label:'스마트 차량 연결', sub:'블루투스 · 진단 · 긴급 SOS', tag:'내 차 · SOS', ico:'i-smartcar', grad:'linear-gradient(160deg,#34d399 0%,#0f766e 56%,#134e4a 100%)', act:'fn:rk840SmartOpen' },
   ];
   var PF_ALIAS = { calc: 'fee', tv: 'youtube' };   /* v807f — 합쳐진 옛 카드 즐겨찾기를 새 카드로 이어 준다 */
   /* v813b (steering) — 홈 부채꼴 캐러셀 안 원터치 세트 4종: 정중앙 «레키 AI 60초» 고정 · 왼쪽 2장(출동·서류) · 오른쪽 2장(이동·휴식)
@@ -9037,7 +9039,8 @@
      · #152580: 공식채널(youtube, 옛 «유튜브·레키 TV») 추가 숨김 → 화면에 보이는 카드 16장 → 10장 (2026-12-22)
      · 상단 가로 메뉴 줄(노래방·네이버·생활편의 칩 · «방송·정보» 유리 폴더)·음성 명령·즐겨찾기·원터치 세트는 100% 그대로 동작
      (카드 데이터·기능은 PF_ITEMS·HOME_SET_CARDS 에 그대로 두고 화면 노출만 숨김) */
-  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1, weather: 1, talk: 1, 'set:move': 1, multi: 1, karaoke: 1, naver: 1, life: 1, youtube: 1 };
+  /* v840 ③ — 홈 캐러셀 기본값 10장: 중복 «만능 카메라» 대문 카드(cam) 기본 제외(▦ 전체 › 홈 위젯 ON/OFF 에서 다시 ON 가능) · 신규 «스마트 차량 연결»(smartcar)은 기본 OFF(목록에서 켜기) */
+  var PF_HIDDEN_KEYS = { route: 1, consent: 1, fee: 1, weather: 1, talk: 1, 'set:move': 1, multi: 1, karaoke: 1, naver: 1, life: 1, youtube: 1, cam: 1, smartcar: 1 };
   /* v815w — 카운터·점·좌우 이웃 카드 계산은 «화면에 보이는 카드»만 순서대로(PF_VISIBLE_ORDER). 숨김 칸이 사이에 끼어도 번호가 끊기지 않는다 */
   var PF_VISIBLE_ORDER = PF_DECK_ORDER.filter(function (k) { return !PF_HIDDEN_KEYS[k]; });
   function pfVisIdxOf(deckIdx) { var k = PF_DECK_ORDER[deckIdx]; var i = k ? PF_VISIBLE_ORDER.indexOf(k) : -1; return i < 0 ? 0 : i; }
@@ -15983,6 +15986,7 @@
     if (key === 'cam') return openTalkCam();
     if (key === 'fn:openFeedback') { openFeedback(); return true; }   /* v816e ⑦ — 홈 «피드백·개선 문의» 카드 */
     if (key === 'fn:rk816pTrOpen') { try { if (typeof window.rk816pTrOpen === 'function' && window.rk816pTrOpen()) return true; } catch (eTrP) {} return false; }   /* v816p — 홈 11/11 «외국인 대화» 카드 */
+    if (key === 'fn:rk840SmartOpen') { try { if (typeof window.rk840SmartOpen === 'function' && window.rk840SmartOpen()) return true; } catch (eSmP) {} return false; }   /* v840 — 신규 «스마트 차량 연결» 카드 */
     if (key === 'consent') return openConsentPanel();
     if (key === 'fee' || key === 'calc') return openFeeCalcPanel();
     if (key === 'docs' || key === 'box') return openQuickSheet('docs', name);

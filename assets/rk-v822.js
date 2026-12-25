@@ -13,8 +13,8 @@
   'use strict';
   if (window.__rk822 && window.__rk822.ver === '822') return;
   var VER = '822';
-  var TX_BEFORE = '내 위치 전송 · 바로 출동';
-  var TX_AFTER = '위치전송 · 출동요청';
+  var TX_BEFORE = '위치전송·출동요청';   /* v840 — 버튼 문구 통일(실행 전 초록 점 / 실행 후 빨간 점으로 구분) */
+  var TX_AFTER = '위치전송·출동요청';
   var BUBBLE_TX = '레키 누르면 바로 출동';
   var S = { after: false, sent: false, gnWas: false, openAt: 0, lastAfterAt: 0, ticks: 0 };
 
@@ -82,8 +82,8 @@
       ub.classList.toggle('rk822-before', !after);
       ub.setAttribute('data-rk822-state', after ? 'after' : 'before');
       ub.setAttribute('aria-label', after
-        ? '위치전송 · 출동요청 — 렉카연대 출동 요청이 접수됐어요'
-        : '내 위치 전송 · 바로 출동 — 누르면 내 위치를 보내고 렉카연대 출동을 요청합니다');
+        ? '위치전송·출동요청 — 렉카연대 출동 요청이 접수됐어요'
+        : '위치전송·출동요청 — 누르면 내 위치를 보내고 렉카연대 출동을 요청합니다');
     }
   }
 

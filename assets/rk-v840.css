@@ -1,0 +1,580 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v840.css — v840 로컬 미리보기 (커밋·푸시·실서버 배포 금지 · worker.js 무수정)
+   ① 바로출동 + 멀티 모니터 2/3 단일 화면 통합 — 양옆 작은 ‹ › · 미니 [일반|위성] ·
+      ●○○ 3색 점등 관제 배지 · [● 전국 관제] · [● 위치전송·출동요청] · ①~④ 탭 ·
+      하단 지인 연락처 · 공유하기 · 내비 실행 얇은 라인 SVG · 중복 헤더/버튼 0
+   ② 고품격 홈 + 하단 유리 독 — 상단 [홈] · 홈 · [스마트] · [새로고침] · 대표번호 캡슐
+      [접수 ›] 칩 통일 · 기본 10장 캐러셀 · 얇은 유리 파형 띠 · 떠 있는 유리 독(36px)
+   ③ 도로 CCTV 6분할 — 카드 16:9 가로 비율(위·아래 검은 레터박스 0) · 중복 헤더 제거 ·
+      하단 바 선명 표시 · ‹ › 화살표 외곽 정리 · 카드 터치 100% 전체화면
+   ④ 스마트 차량 연결 — 고품격 유리 시트(내 차 등록 12V/24V · 원터치 SOS · BLE OBD-II)
+   ⑤ 마감 — 만능 카메라 토스트 1줄 · 음성방 일몰·물때 우측 상단 콤팩트
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ① 바로출동 + 멀티 2/3 통합 화면
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 멀티 2/3(통합 바로출동 임베드) — 멀티 자체 머리줄·스와이프 바·화살표·타일 캡(중복 «바로출동 지도»·«6분할 CCTV ›»·«내 위치 전송·바로 출동»·«전국 관제»·«⤢»)을 남김없이 숨긴다 */
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .tr-mm-head,
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #rk820Swipe,
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .rk820-edge,
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #rk820SwipeHint,
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .tr-mm-note,
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #mmGrid .tr-mm-cap,
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #mmGrid { display:none !important; }
+
+/* 통합 화면 양옆 작은 ‹ › 버튼 — 지도 드래그와 충돌하지 않는 가장자리 화살표 */
+html body #goNow .rk840-side{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:19;
+  width:24px; height:52px; padding:0; margin:0; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  color:#0b3a5c;
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 2px 8px rgba(11,45,77,.18);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+html body #goNow .rk840-side-prev{ left:0; border-radius:0 14px 14px 0; border-left:0; }
+html body #goNow .rk840-side-next{ right:0; border-radius:14px 0 0 14px; border-right:0; }
+html body #goNow .rk840-side svg{ display:block; width:16px; height:16px; }
+html body #goNow .rk840-side:active{ transform:translateY(-50%) scale(.94); background:rgba(255,255,255,.82); }
+html[data-rk840-sheet="1"] body #goNow .rk840-side{ opacity:0; pointer-events:none; }
+
+/* [● 전국 관제] 미니 유리 알약 — [일반|위성] 바로 오른쪽 */
+html body #goNow .rk840-pill{
+  position:absolute; top:calc(env(safe-area-inset-top,0px) + 104px); z-index:16;
+  display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 10px 0 8px;
+  border-radius:999px; border:1px solid rgba(8,30,52,.55);
+  background:rgba(255,255,255,.20);
+  -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none;
+  font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size:11.5px; font-weight:900; letter-spacing:-.3px; line-height:1; white-space:nowrap;
+  color:#06233c; text-shadow:0 0 2px rgba(255,255,255,.95), 0 1px 2px rgba(255,255,255,.95);
+  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+html body #goNow .rk840-pill.rk840-nation{ left:93px; }
+html body #goNow .rk840-pill i{ width:7px; height:7px; border-radius:50%; background:#dc2626; box-shadow:0 0 0 2.5px rgba(220,38,38,.22); display:block; flex:0 0 auto; animation:rk840DotPulse 1.3s ease-in-out infinite; }
+html body #goNow .rk840-pill:active{ transform:scale(.96); }
+@keyframes rk840DotPulse{ 0%,100%{ box-shadow:0 0 0 2px rgba(220,38,38,.28) } 50%{ box-shadow:0 0 0 5px rgba(220,38,38,0) } }
+html.rk-big body #goNow .rk840-pill{ height:26px; font-size:13px; }
+html.rk-big body #goNow .rk840-pill.rk840-nation{ left:96px; }
+
+/* 3색 점등 관제 배지 — 항상 표시(1차 = 첫 점 파랑) · 아담한 맑은 투명 */
+html body #goNow.dv-on .dv-radar-status{ top:calc(env(safe-area-inset-top,0px) + 136px); }
+html.rk-big body #goNow.dv-on .dv-radar-status{ top:calc(env(safe-area-inset-top,0px) + 142px); }
+
+/* [● 위치전송·출동요청] — 메인 캡슐 앞 점등 */
+html body #goNow #dvSendBtn.rk840-send{ gap:7px; }
+html body #goNow #dvSendBtn.rk840-send::before{
+  content:''; display:inline-block; width:9px; height:9px; border-radius:50%; flex:0 0 auto;
+  background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.22);
+}
+html body #goNow #dvSendBtn.rk840-send.rk822-after::before{ background:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.24); }
+
+/* 하단 지인 연락처 · 공유하기 · 내비 실행 — 구형 이모지 0 · 얇은 라인 SVG */
+html body #goNow.dv-on #rk830GonowQuick .rk830-gq{ gap:6px; }
+html body #goNow.dv-on #rk830GonowQuick .rk830-gq .rk830-gq-ico{
+  display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; font-size:0; line-height:0;
+}
+html body #goNow.dv-on #rk830GonowQuick .rk830-gq .rk830-gq-ico svg{ width:18px; height:18px; display:block; }
+html body #goNow.dv-on .dv-navbtn svg{ width:18px; height:18px; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ② 고품격 홈 + 하단 유리 독
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 상단 바 — [홈] · 홈 · [스마트] · [새로고침] (밝은 유리 알약) */
+html[data-rko="home"] #trAppbar{ gap:6px !important; padding:3px 8px !important; }
+html[data-rko="home"] #trAppbar .tr-homebtn,
+html[data-rko="home"] #trAppbar #rkOCrumb,
+html[data-rko="home"] #trAppbar #uiModeBtn,
+html[data-rko="home"] #trAppbar #refreshBtn{
+  height:34px !important; border-radius:13px !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.66) 100%) !important;
+  border:1px solid rgba(255,255,255,.98) !important;
+  box-shadow:0 5px 14px -6px rgba(17,46,86,.24), inset 0 1px 0 #fff !important;
+  color:#0f2238 !important;
+}
+html[data-rko="home"] #trAppbar .tr-homebtn{ width:34px !important; padding:0 !important; display:flex; align-items:center; justify-content:center; }
+html[data-rko="home"] #trAppbar #rkOCrumb{ flex:0 0 auto !important; padding:0 15px !important; gap:0 !important; overflow:visible !important; }
+html[data-rko="home"] #trAppbar #rkOCrumb small{ display:none !important; }
+html[data-rko="home"] #trAppbar #rkOCrumb b{ font-size:14.5px !important; font-weight:900 !important; letter-spacing:-.4px !important; color:#0f2238 !important; }
+html[data-rko="home"] #trAppbar #uiModeBtn{ margin-left:auto !important; padding:0 13px !important; font-size:12.5px !important; font-weight:900 !important; }
+html[data-rko="home"] #trAppbar #refreshBtn{ width:auto !important; padding:0 12px !important; font-size:12px !important; font-weight:900 !important; display:inline-flex; align-items:center; gap:4px; }
+html[data-rko="home"] #trAppbar #refreshBtn span{ font-size:14px; line-height:1; color:#0f2238 !important; }
+
+/* 브랜드 행 — «손끝에서 켜지는 포트폴리오 무대» 삭제 */
+html[data-rko="home"] #pfStage .tr-pf-ttl{ display:none !important; }
+html[data-rko="home"] #pfStage .tr-pf-top{ height:20px !important; min-height:20px !important; max-height:20px !important; overflow:hidden; }
+html[data-rko="home"] #pfStage .tr-pf-top .tr-pf-chip{ height:18px !important; padding:0 7px !important; font-size:9.5px !important; line-height:1 !important; }
+
+/* 대표번호 캡슐 — 1599-4984 · ● 24시 · [접수 ›] 칩 통일(연한 네이비/화이트) · ▦ 전체 */
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{
+  height:42px !important; top:24px !important;
+  padding:4px 5px 4px 4px !important; gap:0 !important;
+  border-radius:22px !important; max-width:calc(100% - 16px) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.72) 100%) !important;
+  border:1px solid rgba(255,255,255,.98) !important;
+  box-shadow:0 12px 26px -10px rgba(17,46,86,.28), 0 2px 5px rgba(17,46,86,.06), inset 0 1px 0 #fff !important;
+}
+html body #talkRoot .rk816s-callwrap::after{ display:none !important; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-tel{ padding:0 8px 0 0 !important; gap:7px !important; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-ic{
+  width:34px !important; height:34px !important; border-radius:50% !important;
+  background:linear-gradient(145deg,#1b365d 0%,#173145 55%,#173125 100%) !important;
+  box-shadow:0 6px 12px -4px rgba(17,40,64,.45), inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-ic svg{ width:15px !important; height:15px !important; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-num{ font-size:16px !important; font-weight:900 !important; letter-spacing:.01em !important; color:#0f2238 !important; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-24{
+  height:24px !important; padding:0 8px 0 7px !important; border-radius:999px !important;
+  background:linear-gradient(180deg, rgba(222,250,236,.95), rgba(207,244,225,.9)) !important;
+  border:1px solid rgba(255,255,255,.9) !important; color:#12805a !important;
+  font-size:11.5px !important; font-weight:900 !important; gap:5px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 2px 5px rgba(18,128,90,.10) !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-24 i{ width:6.5px !important; height:6.5px !important; background:#22c55e !important; box-shadow:0 0 0 2.5px rgba(34,197,94,.20), 0 0 6px rgba(34,197,94,.55) !important; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-sep,
+html body #talkRoot .rk816s-callwrap .rk823-allsep{ width:1px !important; height:18px !important; background:rgba(23,49,83,.13) !important; box-shadow:none !important; margin:0 6px !important; flex:0 0 auto; }
+/* [접수 ›] · [▦ 전체] — 같은 칩/배지 버튼으로 통일 (연한 네이비/화이트 칩) */
+html body #talkRoot .rk816s-callwrap .rk816s-call-go,
+html body #talkRoot .rk816s-callwrap .rk823-allbtn{
+  flex:0 0 auto; display:inline-flex !important; align-items:center; justify-content:center; gap:3px;
+  height:34px !important; padding:0 11px !important; margin:0 !important;
+  border-radius:17px !important;
+  background:linear-gradient(180deg, rgba(23,49,83,.10), rgba(23,49,83,.06)) !important;
+  border:1px solid rgba(255,255,255,.9) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(23,49,83,.05) !important;
+  color:#173153 !important; text-shadow:none !important;
+  font-family:inherit; font-size:13px !important; font-weight:900 !important; letter-spacing:-.3px !important; line-height:1 !important;
+  white-space:nowrap;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-go b{ font-size:14px !important; font-weight:900 !important; transform:translateY(-.5px); }
+html body #talkRoot .rk816s-callwrap .rk823-allbtn .ic{ font-size:12px !important; transform:none !important; }
+
+/* 캐러셀 — 기본 10장(만능 카메라 대문 카드 제외 · ▦ 전체 위젯 설정에서 다시 ON) */
+html.rko-home-full .tr-root[data-view="home"]{
+  --rk816f-card-w: min(58vw, 258px) !important;
+  --rk816f-card-h: clamp(230px, calc(100dvh - 398px), 560px) !important;
+}
+/* 낮은 화면(가로 폰·PC 720) — 캡슐을 한 단 낮춤 */
+@media (max-height:740px){
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{ height:36px !important; top:22px !important; }
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-ic{ width:28px !important; height:28px !important; }
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-ic svg{ width:13px !important; height:13px !important; }
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-go,
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk823-allbtn{ height:28px !important; border-radius:14px !important; }
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-24{ height:20px !important; }
+}
+html[data-rko="home"] #pfStage .tr-pf-top{ min-height:18px; }
+html[data-rko="home"] .tr-pf-foot{ align-items:center; gap:8px; }
+html[data-rko="home"] #pfDots{ display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 9px; border-radius:11px; background:rgba(255,255,255,.58); border:1px solid rgba(255,255,255,.9); box-shadow:0 5px 12px -6px rgba(17,46,86,.18), inset 0 1px 0 rgba(255,255,255,.9); }
+html[data-rko="home"] #pfDots i{ width:5.5px; height:5.5px; }
+html[data-rko="home"] #pfDots i.is-hidden{ display:none; }
+html[data-rko="home"] #pfDots i.on{ width:18px; height:6px; border-radius:3px; background:linear-gradient(90deg,#173153,#173125); }
+html[data-rko="home"] #pfCount{ display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:11px; background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.95); box-shadow:0 5px 12px -6px rgba(17,46,86,.2), inset 0 1px 0 #fff; font-size:11.5px; font-weight:900; color:#173153; }
+html[data-rko="home"] .tr-pf-foot .tr-pf-hint{ font-size:10px; color:rgba(23,49,83,.45); font-weight:700; }
+
+/* 이퀄라이저 — 두꺼운 검정 막대(#rkOEq) → 얇은 유리 파형 띠(#rk840Eq) */
+html[data-rko="home"] #grabber{ height:30px !important; min-height:30px !important; background:transparent !important; border-top:0 !important; }
+html body #rkOEq, html body #rkOEq.rk-o-eled{ display:none !important; }
+html body #rk840Eq{
+  display:flex !important; align-items:center; justify-content:center; gap:3px;
+  position:relative; width:min(76vw, 306px); height:18px; padding:0 2px; border-radius:9px; overflow:hidden;
+  background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.40));
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 12px -6px rgba(17,46,86,.16), inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+          mask-image:linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  pointer-events:none;
+}
+html body #rk840Eq i{ display:block; flex:0 0 auto; width:2px; border-radius:1px; height:6px; background:linear-gradient(180deg,#173153 0%,#3c84d6 100%); opacity:.6; transform-origin:center; animation:rk840EqWave 2.6s ease-in-out infinite; }
+@keyframes rk840EqWave{ 0%,100%{ transform:scaleY(.55) } 50%{ transform:scaleY(1.6) } }
+@media (prefers-reduced-motion: reduce){ html body #rk840Eq i{ animation:none !important; } }
+html[data-rko="home"] #grabber > #rk840Eq{ display:flex !important; }
+
+/* 하단 고품격 유리 독(Dock) — 바닥에서 띄우고(36px) 둥근 유리 카드 1장 · 1줄 입력 캡슐 · 2줄 3대 메인 독 */
+html[data-rko="home"] #inputBar.tr-inputbar{
+  position:relative !important;
+  margin:0 10px 36px !important;
+  padding:14px 12px 14px !important;
+  gap:10px !important;
+  border-radius:34px !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.86) 0%, rgba(255,255,255,.62) 100%) !important;
+  border:1px solid rgba(255,255,255,.98) !important;
+  border-top:1px solid rgba(255,255,255,.98) !important;
+  box-shadow:0 28px 55px -16px rgba(13,38,74,.36), 0 8px 18px -4px rgba(13,38,74,.10), inset 0 1px 0 rgba(255,255,255,1) !important;
+  -webkit-backdrop-filter:blur(30px) saturate(170%) !important; backdrop-filter:blur(30px) saturate(170%) !important;
+  width:auto !important;
+}
+html[data-rko="home"] #inputBar .tr-bar-top{
+  height:62px !important; padding:0 7px 0 6px !important; gap:2px !important;
+  border-radius:31px !important;
+  background:linear-gradient(180deg,#ffffff 0%,#f6faff 100%) !important;
+  border:1px solid rgba(23,49,83,.10) !important;
+  box-shadow:0 6px 14px -8px rgba(17,46,86,.18), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(23,49,83,.03) !important;
+}
+/* 중복 작은 카메라 아이콘 제거 · 남은 도구는 원형 유리 버튼 */
+html[data-rko="home"] #inputBar #rk816sCamBtn{ display:none !important; }
+html[data-rko="home"] #inputBar .tr-bar-top .rk816s-tools{ gap:4px !important; }
+html[data-rko="home"] #inputBar .rk816s-tool{
+  width:42px !important; height:42px !important; min-width:42px !important; max-width:42px !important;
+  border-radius:50% !important; border:0 !important;
+  background:linear-gradient(180deg, rgba(23,49,83,.065), rgba(23,49,83,.035)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(23,49,83,.05) !important;
+  color:#173153 !important;
+}
+html[data-rko="home"] #inputBar .rk816s-tool.rk816s-plus{ background:linear-gradient(180deg, rgba(23,49,83,.065), rgba(23,49,83,.035)) !important; color:#173153 !important; border:0 !important; }
+html[data-rko="home"] #inputBar .rk816s-tool svg{ width:19px !important; height:19px !important; }
+html[data-rko="home"] #inputBar .tr-typewrap{ padding-left:4px; }
+html[data-rko="home"] #inputBar .tr-typewrap > .tr-text{
+  height:46px !important; min-height:46px !important; border:0 !important; border-radius:23px !important;
+  background:transparent !important; box-shadow:none !important;
+  padding:0 4px !important; font-size:15px !important; font-weight:700 !important; color:#0f2238 !important;
+}
+html[data-rko="home"] #inputBar .tr-typewrap > .tr-text::placeholder{ font-size:14px !important; color:#7c8ea5 !important; font-weight:600 !important; }
+html[data-rko="home"] #inputBar .tr-typewrap > .tr-typeph{ font-size:14px !important; color:#7c8ea5 !important; }
+html[data-rko="home"] #inputBar .rk816s-voice,
+html[data-rko="home"] #inputBar #rk816sVoiceBtn{
+  width:46px !important; height:46px !important; min-width:46px !important; border-radius:50% !important;
+  background:linear-gradient(145deg,#1f3b63 0%,#173145 52%,#173125 100%) !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  box-shadow:0 10px 20px -6px rgba(15,34,56,.52), inset 0 1px 0 rgba(255,255,255,.30), inset 0 -2px 4px rgba(0,0,0,.16) !important;
+  color:#fff !important;
+}
+html[data-rko="home"] #inputBar .rk816s-voice svg{ width:20px !important; height:20px !important; }
+html[data-rko="home"] #inputBar .tr-send{ height:46px !important; min-width:46px !important; border-radius:23px !important; }
+
+/* 2줄 3대 메인 독 — [만능 카메라] · [톡으로 말하기](딥 네이비 강조) · [말로 다 한다] */
+html[data-rko="home"] #inputBar .tr-bar-btns{ gap:7px !important; height:70px !important; grid-template-columns:104px minmax(0,1fr) 104px !important; }
+html[data-rko="home"] #inputBar .tr-bar-btns > button{
+  height:70px !important; min-height:70px !important; border-radius:23px !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:6px !important;
+  padding:0 6px !important; font-size:12.5px !important; font-weight:900 !important; letter-spacing:-.4px !important; white-space:nowrap !important;
+  line-height:1.1 !important;
+}
+html[data-rko="home"] #inputBar #photoBtn.tr-ibtn,
+html[data-rko="home"] #inputBar #contBtn.tr-contbtn{
+  color:#0f2238 !important;
+  background:linear-gradient(180deg,#ffffff 0%,#f1f8ff 100%) !important;
+  border:1px solid rgba(23,49,83,.10) !important;
+  box-shadow:0 10px 20px -10px rgba(17,46,86,.26), 0 2px 5px rgba(17,46,86,.05), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"] #inputBar #photoBtn .tr-ibtn-lb{ font-size:12.5px !important; font-weight:900 !important; color:#0f2238 !important; }
+html[data-rko="home"] #inputBar #photoBtn svg{ width:19px !important; height:19px !important; flex:0 0 auto !important; }
+html[data-rko="home"] #inputBar #contBtn .tr-contwave{ display:none !important; }
+html[data-rko="home"] #inputBar #contBtn::before{
+  content:''; width:19px; height:19px; flex:0 0 auto; display:block;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'><path d='M4 10v4'/><path d='M8 6.5v11'/><path d='M12 3.8v16.4'/><path d='M16 7.5v9'/><path d='M20 10.2v3.6'/></svg>") center/contain no-repeat;
+          mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'><path d='M4 10v4'/><path d='M8 6.5v11'/><path d='M12 3.8v16.4'/><path d='M16 7.5v9'/><path d='M20 10.2v3.6'/></svg>") center/contain no-repeat;
+}
+html[data-rko="home"] #inputBar #micBtn.tr-mic{
+  color:#fff !important; font-size:13px !important;
+  background:linear-gradient(135deg,#1b365d 0%,#173145 50%,#173125 100%) !important;
+  border:1px solid rgba(255,255,255,.20) !important;
+  box-shadow:0 16px 28px -8px rgba(13,36,62,.58), 0 4px 8px rgba(13,36,62,.16), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -3px 6px rgba(0,0,0,.18) !important;
+}
+html[data-rko="home"] #inputBar #micBtn svg{ width:19px !important; height:19px !important; }
+/* 아래 홈 인디케이터 손잡이 */
+html body #rk840Handle{
+  position:fixed; left:50%; bottom:12px; width:124px; height:4px; margin-left:-62px; border-radius:2px;
+  background:rgba(23,49,83,.22); z-index:3; pointer-events:none; display:none;
+}
+html[data-rko="home"] #rk840Handle{ display:block; }
+
+/* 다크 모드 — 유리 독·캡슐·칩 대비 유지 */
+@media (prefers-color-scheme: dark){
+  html[data-rko="home"] #inputBar.tr-inputbar{
+    background:linear-gradient(180deg, rgba(18,32,52,.90) 0%, rgba(12,22,38,.82) 100%) !important;
+    border-color:rgba(120,150,190,.42) !important;
+    box-shadow:0 28px 55px -16px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  }
+  html[data-rko="home"] #inputBar .tr-bar-top{ background:linear-gradient(180deg,#16263e 0%,#101c2e 100%) !important; border-color:rgba(120,150,190,.36) !important; }
+  html[data-rko="home"] #inputBar .rk816s-tool{ background:rgba(255,255,255,.10) !important; color:#e8f2ff !important; }
+  html[data-rko="home"] #inputBar .tr-typewrap > .tr-text{ color:#f1f8ff !important; }
+  html[data-rko="home"] #inputBar #photoBtn.tr-ibtn, html[data-rko="home"] #inputBar #contBtn.tr-contbtn{
+    background:linear-gradient(180deg,#1a2c46 0%,#12203a 100%) !important; color:#f1f8ff !important; border-color:rgba(120,150,190,.4) !important;
+  }
+  html[data-rko="home"] #inputBar #photoBtn .tr-ibtn-lb{ color:#f1f8ff !important; }
+  html[data-rko="home"] #trAppbar .tr-homebtn, html[data-rko="home"] #trAppbar #rkOCrumb,
+  html[data-rko="home"] #trAppbar #uiModeBtn, html[data-rko="home"] #trAppbar #refreshBtn{
+    background:linear-gradient(180deg, rgba(24,42,66,.92), rgba(15,28,46,.78)) !important;
+    border-color:rgba(120,150,190,.45) !important; color:#e8f2ff !important;
+  }
+  html[data-rko="home"] #trAppbar #rkOCrumb b, html[data-rko="home"] #trAppbar #refreshBtn span{ color:#e8f2ff !important; }
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{
+    background:linear-gradient(180deg, rgba(22,38,60,.92), rgba(14,26,44,.78)) !important; border-color:rgba(120,150,190,.45) !important;
+  }
+  html body #talkRoot .rk816s-callwrap .rk816s-call-num{ color:#f1f8ff !important; }
+  html body #talkRoot .rk816s-callwrap .rk816s-call-go,
+  html body #talkRoot .rk816s-callwrap .rk823-allbtn{ color:#e8f2ff !important; background:rgba(255,255,255,.12) !important; }
+  html body #talkRoot .rk816s-callwrap .rk816s-call-24{ background:rgba(16,185,129,.22) !important; color:#a7f3d0 !important; }
+  html body #rk840Eq{ background:rgba(20,34,54,.6) !important; border-color:rgba(120,150,190,.4) !important; }
+  html body #rk840Eq i{ background:linear-gradient(180deg,#8ec5ff 0%,#3b82f6 100%) !important; }
+  html body #goNow .rk840-side{ background:rgba(12,24,40,.62) !important; border-color:rgba(120,150,190,.5) !important; color:#e8f2ff !important; }
+  html body #goNow .rk840-pill{ background:rgba(15,26,42,.4) !important; border-color:rgba(160,190,225,.55) !important; color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.9) !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ③ 도로 CCTV 6분할 — 16:9 카드 · 중복 헤더 제거 · 하단 바 선명 · 화살표 외곽
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body .tr-view-cctv .tr-view-head{ display:flex !important; align-items:center; gap:8px; height:30px !important; min-height:30px !important; padding:2px 12px 0 !important; }
+html body .tr-view-cctv .tr-view-head b{ display:none !important; }         /* 중복 «도로 CCTV» 제목 제거(상단 바 크럼에만 1개) */
+html body .tr-view-cctv .tr-view-head #cctvRefresh{ display:none !important; }  /* 중복 [새로고침] 제거(맨 위 [↻] 1개만) */
+html body .tr-view-cctv .tr-view-head #cctvSub{
+  flex:1 1 auto; min-width:0; text-align:center;
+  font-size:12px !important; font-weight:900 !important; letter-spacing:-.3px;
+  color:#0b3a5c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.9); border-radius:999px;
+  padding:4px 12px; box-shadow:0 4px 10px -6px rgba(17,46,86,.2);
+}
+/* 슬림 표기 «안산 인근 6곳» — 원문 텍스트는 그대로 두고 화면 글자만 attr 로 대체(talk-mode 가 다시 써도 유지) */
+html body .tr-view-cctv .tr-view-head #cctvSub.rk840-slim{ font-size:0 !important; }
+html body .tr-view-cctv .tr-view-head #cctvSub.rk840-slim::after{
+  content: attr(data-rk840-slim);
+  font-size:12px !important; font-weight:900 !important; letter-spacing:-.3px; line-height:1.2;
+  color:#0b3a5c;
+}
+html body .tr-view-cctv .tr-view-head #cctvAll6{ display:inline-flex; }
+html body .tr-view-cctv .tr-view-head #cctvAll6[hidden]{ display:none !important; }
+
+/* 그리드 — 2열 × 16:9 카드(미디어) + 하단 캡션 바 · 위·아래 검은 레터박스 0 */
+html body .tr-view-cctv #cctvGrid.tr-cctv-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2, minmax(0,1fr)) !important;
+  grid-template-rows:none !important;
+  grid-auto-rows:auto !important;
+  align-content:start !important;
+  gap:8px !important;
+  padding:4px 8px 6px !important;
+  overflow-y:auto !important;
+  flex:0 0 auto !important;
+  height:auto !important;
+}
+html body .tr-view-cctv #cctvGrid .tr-cctv-card{
+  height:auto !important; min-height:0 !important; aspect-ratio:auto !important;
+  display:flex !important; flex-direction:column !important;
+  border-radius:14px !important; border:1px solid rgba(255,255,255,.9) !important;
+  background:#0b1220 !important;
+  box-shadow:0 5px 12px -4px rgba(11,45,77,.28) !important;
+  overflow:hidden !important;
+}
+html body .tr-view-cctv #cctvGrid .tr-cctv-card::before{ display:none !important; }   /* 흐린 배경 제거 — 레터박스 자리 없음 */
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media{
+  flex:0 0 auto !important; width:100% !important; height:auto !important;
+  aspect-ratio:16 / 9 !important; min-height:0 !important; overflow:hidden; position:relative; display:block;
+}
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media video,
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media .tr-cctv-img{
+  position:absolute !important; inset:0 !important; width:100% !important; height:100% !important;
+  object-fit:cover !important; object-position:center center !important; background:#0b1220 !important;
+}
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-cap{
+  flex:0 0 auto !important; display:flex !important; align-items:center !important; justify-content:space-between !important;
+  position:relative !important; z-index:2 !important;
+  height:auto !important; min-height:24px !important; max-height:none !important;
+  padding:3px 9px !important; gap:4px 6px !important;
+  background:rgba(9,22,40,.94) !important; color:#f5faff !important;
+  font-size:11px !important; font-weight:900 !important; line-height:1.15 !important; letter-spacing:-.2px !important;
+}
+/* 이름은 카드 폭에 맞춰 줄바꿈 허용(잘림 0 · 거리 배지는 오른쪽 고정) */
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-name{
+  flex:1 1 auto; min-width:0; color:#f5faff !important; font-size:11px !important; font-weight:900 !important; line-height:1.15 !important;
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important; word-break:keep-all; overflow-wrap:anywhere; text-shadow:none !important;
+}
+@media (max-width:380px){
+  html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-cap{ padding:3px 7px !important; }
+  html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-name{ font-size:10px !important; letter-spacing:-.3px !important; }
+  html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-d{ font-size:9px !important; padding:1px 5px !important; }
+}
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-d{
+  flex:0 0 auto; padding:1px 6px !important; border-radius:999px !important;
+  background:rgba(56,189,248,.28) !important; color:#e6f6ff !important;
+  font-size:10px !important; font-weight:900 !important; line-height:1.25 !important;
+}
+/* 넓은 화면(가로폰·PC·TV) — 3열×2줄이라 6장이 한 화면에 들어가 화살표가 카드를 안 가린다 */
+@media (min-width:700px){
+  html body .tr-view-cctv #cctvGrid.tr-cctv-grid{ grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+}
+/* 1+5 확대(.focus) 규칙은 기존 그대로 두되 캡션 잘림 0 */
+html body .tr-view-cctv #cctvGrid.focus .tr-cctv-card.focused{ aspect-ratio:auto !important; }
+html body .tr-view-cctv #cctvGrid.focus .tr-cctv-card.focused .tr-cctv-media{ flex:1 1 auto !important; aspect-ratio:auto !important; height:auto !important; }
+html body .tr-view-cctv #cctvGrid.focus .tr-cctv-card:not(.focused) .tr-cctv-media{ aspect-ratio:16/10 !important; }
+
+/* 도로 CCTV 뷰의 좌우 ‹ › 화살표 — 영상 핵심 영역을 가리지 않게 카드 아래 빈 영역 가장자리로 슬림 정리 */
+html body .tr-root[data-view="cctv"].has-edge-nav .tr-edgehold{
+  top:auto !important; bottom:30px !important; height:44px !important;
+  align-items:center !important; width:14% !important;
+  background:none !important;
+}
+html body .tr-root[data-view="cctv"].has-edge-nav .tr-edgehold b{
+  width:26px !important; height:26px !important; font-size:15px !important;
+}
+
+/* 도로 CCTV 카드 터치 → 100% 전체화면 (rk-v826 타일) — 16:9 영상 + 하단 제목·거리 바 */
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile{
+  justify-content:center !important; padding:46px 0 0 !important;
+  background:#020a14 !important;
+}
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-media{
+  flex:0 0 auto !important; width:100% !important; height:auto !important; aspect-ratio:16 / 9 !important; min-height:0 !important;
+  border-radius:0 !important; overflow:hidden !important;
+}
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile video,
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile .tr-cctv-img{
+  object-fit:cover !important; object-position:center center !important;
+}
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile::before{ display:none !important; }   /* 블러 배경 레이어가 캡션을 가리지 않게 */
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-cap{
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  position:relative !important; z-index:3 !important;
+  flex:0 0 auto !important; height:38px !important; padding:0 16px !important; gap:10px !important;
+  background:rgba(9,22,40,.96) !important; color:#f5faff !important;
+}
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-cap .tr-cctv-name{ font-size:15px !important; font-weight:900 !important; color:#f5faff !important; }
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-cap .tr-cctv-d{ font-size:13px !important; padding:2px 9px !important; border-radius:999px !important; background:rgba(56,189,248,.28) !important; color:#e6f6ff !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ④ 스마트 차량 연결 — 고품격 유리 시트
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #rk840Smart{
+  position:fixed; inset:0; z-index:9600; display:flex; flex-direction:column;
+  background:
+    radial-gradient(120% 70% at 8% -8%, #ffffff 0%, rgba(255,255,255,0) 58%),
+    radial-gradient(90% 60% at 104% 4%, #d3e8ff 0%, rgba(211,232,255,0) 62%),
+    linear-gradient(180deg, #f6fbff 0%, #e4f0ff 100%);
+  color:#0f2238; font-family:Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+html body #rk840Smart[hidden]{ display:none !important; }
+html body #rk840Smart *{ box-sizing:border-box; }
+html body #rk840Smart .s-hd{
+  flex:0 0 auto; display:flex; align-items:center; gap:8px; min-height:52px; padding:0 10px;
+  padding-top:env(safe-area-inset-top,0px);
+  background:linear-gradient(120deg,#123a63 0%,#173145 52%,#173125 100%);
+  color:#fff; box-shadow:0 4px 14px rgba(10,40,70,.28);
+}
+html body #rk840Smart .s-back{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:2px; height:34px; padding:0 11px 0 7px;
+  border-radius:999px; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.16);
+  color:#fff; font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.3px; line-height:1; cursor:pointer;
+}
+html body #rk840Smart .s-back .chev{ font-size:20px; line-height:1; font-weight:900; margin-top:-2px; }
+html body #rk840Smart .s-ttl{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; overflow:hidden; }
+html body #rk840Smart .s-ttl b{ font-size:16.5px; font-weight:900; letter-spacing:-.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #rk840Smart .s-ttl span{ font-size:10.5px; font-weight:800; color:#cfe8ff; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #rk840Smart .s-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:12px 12px 24px; display:flex; flex-direction:column; gap:10px; }
+html body #rk840Smart .s-card{
+  border-radius:22px; padding:14px; display:flex; flex-direction:column; gap:10px;
+  background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.66) 100%);
+  border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 14px 30px -14px rgba(17,46,86,.28), 0 2px 6px rgba(17,46,86,.05), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%);
+}
+html body #rk840Smart .s-card-hd{ display:flex; align-items:center; gap:8px; }
+html body #rk840Smart .s-card-hd .no{
+  flex:0 0 auto; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,#1b365d,#173145 55%,#173125); color:#fff; font-size:12px; font-weight:900;
+}
+html body #rk840Smart .s-card-hd b{ font-size:14.5px; font-weight:900; letter-spacing:-.4px; color:#0f2238; }
+html body #rk840Smart .s-card-hd small{ margin-left:auto; font-size:10.5px; font-weight:800; color:#6f8299; }
+html body #rk840Smart .s-fld{ display:flex; flex-direction:column; gap:5px; }
+html body #rk840Smart .s-fld > span{ font-size:11px; font-weight:900; color:#46607e; letter-spacing:-.2px; }
+html body #rk840Smart .s-fld input{
+  height:46px; border-radius:14px; border:1px solid rgba(23,49,83,.12); background:#fff; padding:0 13px;
+  font-family:inherit; font-size:14.5px; font-weight:800; color:#0f2238; outline:none; width:100%;
+}
+html body #rk840Smart .s-fld input:focus{ border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.16); }
+html body #rk840Smart .s-seg{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+html body #rk840Smart .s-seg button{
+  height:46px; border-radius:14px; border:1px solid rgba(23,49,83,.12); background:rgba(255,255,255,.8);
+  font-family:inherit; font-size:13.5px; font-weight:900; color:#173153; cursor:pointer;
+}
+html body #rk840Smart .s-seg button.is-on{ background:linear-gradient(135deg,#1b365d 0%,#173145 55%,#173125 100%); color:#fff; border-color:transparent; box-shadow:0 8px 16px -8px rgba(13,36,62,.6); }
+html body #rk840Smart .s-note{ margin:0; font-size:11px; font-weight:700; color:#5b7896; line-height:1.45; word-break:keep-all; }
+html body #rk840Smart .s-go{
+  height:46px; border-radius:14px; border:0; cursor:pointer;
+  background:linear-gradient(135deg,#1b365d 0%,#173145 55%,#173125 100%); color:#fff;
+  font-family:inherit; font-size:14px; font-weight:900; letter-spacing:-.3px;
+  box-shadow:0 10px 20px -8px rgba(13,36,62,.5), inset 0 1px 0 rgba(255,255,255,.25);
+}
+html body #rk840Smart .s-go:active{ transform:scale(.98); }
+html body #rk840Smart .s-sos{
+  height:64px; border-radius:20px; border:0; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  background:linear-gradient(135deg,#ef4444 0%,#dc2626 55%,#991b1b 100%); color:#fff;
+  font-family:inherit; font-size:18px; font-weight:900; letter-spacing:-.4px;
+  box-shadow:0 16px 28px -10px rgba(153,27,27,.6), inset 0 1px 0 rgba(255,255,255,.3);
+}
+html body #rk840Smart .s-sos:active{ transform:scale(.98); }
+html body #rk840Smart .s-sos svg{ width:22px; height:22px; }
+html body #rk840Smart .s-row2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+html body #rk840Smart .s-btn2{
+  height:46px; border-radius:14px; border:1px solid rgba(23,49,83,.12); background:rgba(255,255,255,.86); color:#173153;
+  font-family:inherit; font-size:13px; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+}
+html body #rk840Smart .s-btn2:disabled{ opacity:.45; }
+html body #rk840Smart .s-warn{
+  margin:0; padding:9px 12px; border-radius:12px; font-size:11.5px; font-weight:900; line-height:1.4; letter-spacing:-.2px;
+  background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.35); color:#b91c1c;
+}
+html body #rk840Smart .s-ble{
+  margin:0; min-height:38px; padding:9px 11px; border-radius:12px; background:rgba(23,49,83,.06);
+  font-size:11.5px; font-weight:800; color:#35557a; line-height:1.45; word-break:keep-all;
+}
+html body #rk840Smart .s-status{ font-size:12px; font-weight:900; color:#0f766e; min-height:16px; }
+@media (prefers-color-scheme: dark){
+  html body #rk840Smart{ background:linear-gradient(180deg,#0c1a2c 0%,#0a1524 100%); color:#eaf4ff; }
+  html body #rk840Smart .s-card{ background:linear-gradient(180deg, rgba(24,40,62,.92), rgba(15,27,45,.82)); border-color:rgba(120,150,190,.4); }
+  html body #rk840Smart .s-card-hd b{ color:#eaf4ff; }
+  html body #rk840Smart .s-fld > span{ color:#9db8d6; }
+  html body #rk840Smart .s-fld input{ background:#101f33; border-color:rgba(120,150,190,.4); color:#eaf4ff; }
+  html body #rk840Smart .s-seg button{ background:rgba(255,255,255,.08); color:#dcebff; border-color:rgba(120,150,190,.4); }
+  html body #rk840Smart .s-btn2{ background:rgba(255,255,255,.1); color:#dcebff; border-color:rgba(120,150,190,.4); }
+  html body #rk840Smart .s-ble{ background:rgba(255,255,255,.08); color:#bcd3ee; }
+  html body #rk840Smart .s-note{ color:#9db8d6; }
+  html body #rk840Smart .s-warn{ background:rgba(239,68,68,.16); color:#fca5a5; border-color:rgba(248,113,113,.5); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ⑤ 마감 — 만능 카메라 토스트 1줄 · 음성방 일몰·물때 우측 상단 콤팩트
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body .ct-cam-toast{ white-space:nowrap !important; max-width:calc(100% - 16px) !important; }
+@media (max-width:380px){ html body .ct-cam-toast{ font-size:10.5px !important; padding:8px 11px !important; } }
+
+/* 음성방 상단 일몰·물때 — 왼쪽 2줄 → «✦ 말로 다 한다» 바로 아래 우측 한쪽 · 콤팩트 투명 · 우측 정렬 */
+html body #rk816lRoom #rk831Bg .rk831-info{
+  top:46px !important; left:auto !important; right:10px !important;
+  max-width:64% !important; min-height:0 !important;
+  justify-content:flex-end !important;
+  text-align:right !important;
+  font-size:10px !important; line-height:1.32 !important; letter-spacing:-.25px !important;
+  padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important;
+}
+html body #rk816lRoom #rk831Bg .rk831-info.is-off{ font-size:9.5px !important; }
+html body #rk816lRoom.rk839-warn #rk831Bg .rk831-info{ display:none !important; }
+/* 일몰·물때가 «말로 다 한다» 바로 아래 우측 두 줄을 차지하므로 자막 박스는 그 아래부터(하늘·바다 배경 넓게) */
+html body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub,
+html.rk-big body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub{
+  top:calc(env(safe-area-inset-top, 0px) + 80px) !important;
+}
+@media (max-width:360px){
+  html body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub,
+  html.rk-big body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub{ top:calc(env(safe-area-inset-top, 0px) + 82px) !important; }
+}
+
+/* 중복 [6분할 CCTV ›] 상단 버튼 숨김(아래 스와이프 바에 1개만) */
+html body #mmAddPane[data-rk840dup="1"]{ display:none !important; }
+
+/* ▦ 전체 메뉴 «스마트 차량 연결» 타일 — 최신 SVG 라인 아이콘 · 고품격 유리 스타일 */
+html body #rk823All .rk823-tile[data-rk840tile="1"]{
+  background:linear-gradient(180deg, rgba(236,253,245,.96) 0%, rgba(222,244,240,.86) 100%) !important;
+  border:1px solid rgba(15,118,110,.22) !important;
+  box-shadow:0 6px 16px -10px rgba(15,118,110,.4), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+html body #rk823All .rk823-tile[data-rk840tile="1"] .ic{
+  display:inline-flex !important; align-items:center; justify-content:center; width:30px; height:30px; border-radius:10px;
+  background:linear-gradient(160deg,#34d399 0%,#0f766e 56%,#134e4a 100%); color:#fff; font-style:normal;
+  box-shadow:0 4px 10px -4px rgba(15,118,110,.55);
+}
+html body #rk823All .rk823-tile[data-rk840tile="1"] .ic svg{ width:20px; height:20px; display:block; }

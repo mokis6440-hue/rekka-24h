@@ -108,7 +108,7 @@
     + '  <div class="dv-radar-status" id="dvRadarStatus" hidden role="status" aria-live="polite"><i class="dv-dot"></i><span id="dvRadarTx"></span></div>'
     + '  <button type="button" class="dv-sendbtn" id="dvSendBtn" aria-label="내 위치 전송 — 친구·가족 · 렉카연대 접수 · 공유하기">내 위치 전송</button>'
     + '  <div class="dv-p1-actions">'
-    + '    <button type="button" class="dv-navbtn" id="dvNavBtn" aria-label="내비 실행 — 티맵·카카오내비·네이버지도"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 3.4 3.6 10.9l7.2 2.4 2.4 7.2z"/><path d="M20.6 3.4 9.4 13"/></svg>내비 실행</button>'
+    + '    <button type="button" class="dv-navbtn" id="dvNavBtn" aria-label="내비 실행 — 티맵·카카오내비·네이버지도"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 3.4 3.4 10.9l7.4 2.4 2.4 7.4z"/><path d="M20.6 3.4 9.6 13"/></svg>내비 실행</button>'
     + '    <button type="button" class="dv-sim" id="dvSimBtn" aria-label="미리보기 — 3차 반경 확대 1차→2차→3차 시뮬레이션">1차→2차→3차 시뮬레이션</button>'
     + '  </div>'
     + '</div>';

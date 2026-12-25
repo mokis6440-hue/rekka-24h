@@ -12,7 +12,7 @@
   'use strict';
   if (window.__rk820) return;
   var V = '820';
-  var UNI_TEXT = '내 위치 전송 · 바로 출동';
+  var UNI_TEXT = '위치전송·출동요청';   /* v840 — 승인 시안: [● 위치전송·출동요청] */
   var PAGE_SHORT = ['CCTV 4칸', '바로출동', '6분할 CCTV'];
   var PAGE_LABEL = ['1/3 · CCTV 4칸', '2/3 · 바로출동', '3/3 · 6분할 CCTV'];
   var S = { lastView: '', page: -1, bypass: false, t: 0 };

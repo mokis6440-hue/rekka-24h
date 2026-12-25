@@ -767,7 +767,7 @@
     armIdle();
     try { window.__talkCamLastShot = { id: shot.id, at: shot.at, loc: shot.loc, len: dataUrl.length }; window.__talkCamShoots = (window.__talkCamShoots || 0) + 1; } catch (e0) {}
     if (S.shots.length >= MAX_SHOTS) showToast(MAX_SHOTS + ' / ' + MAX_SHOTS + '장 가득 찼어요 — [저장 · 분석]을 눌러 주세요');
-    else showToast(S.shots.length + ' / ' + MAX_SHOTS + '장 촬영됨 · 이어서 찍어도 돼요');
+    else showToast('촬영 ' + S.shots.length + '/' + MAX_SHOTS + ' · 이어서 찍어도 돼요');   /* v840 — 1줄 줄바꿈 0 간결 문구 */
     return true;
   }
   function shoot() {
