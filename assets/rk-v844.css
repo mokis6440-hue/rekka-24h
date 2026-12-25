@@ -1,0 +1,371 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v844.css — v844 로컬 미리보기(커밋·푸시·서버 배포 금지 · worker.js 무수정)
+     1. 만능 카메라 대청소 — 영문 HUD 제거 · 하단 3줄 10버튼 → 핵심 1줄
+        [갤러리 · ● 촬영 · 저장/다음] + [더보기] · 토스트 문구 명확화
+     2. 문서/명함 민트색 사각 추적선(#rk844Quad) + 안내 칩 · 어두울 때 자동 플래시
+     3. 촬영 후 ① 분석 → ② 저장 → ③ 분류별 자동 이동 배너 + «쓰임 고르기» 밝은 유리 카드
+     4. 도장 모드(온디바이스 투명 PNG) · 문서 [도장] 날인(드래그·크기) · 도장 선택 시트
+     5. 가입 분류 앱 카메라 [기본 카메라] 중복 1개로 · 결과 창 좌측 여백
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ 1. 만능 카메라 대청소 ═══════════════════════════════════════════════════ */
+html body #ctCam#ctCam .ct-hud,
+html body #ctCam#ctCam #ctCamHud{ display:none !important; }
+html body #ctCam#ctCam .ct-pipscan{ display:none !important; }
+html body #ctCam#ctCam #rk817bCamTabs{ display:none !important; }
+html body #ctCam#ctCam .ct-cam-tools{ display:none !important; }
+html body #ctCam#ctCam .ct-cam-bot{ display:none !important; }
+html body #ctCam#ctCam .ct-cam-album{ display:none !important; }
+html body #ctCam#ctCam.rk844-noflash #ctCamFlash{ display:none !important; }
+html body #ctCam#ctCam[data-mode="pip"] #rk844Bar,
+html body #ctCam#ctCam[data-mode="pip"] #rk844More,
+html body #ctCam#ctCam[data-mode="pip"] #rk844Quad,
+html body #ctCam#ctCam[data-mode="pip"] #rk844QuadChip{ display:none !important; }
+/* 상단 목적줄은 한 줄로 슬림하게 (시야 확보) */
+html body #ctCam#ctCam .ct-purpose span{ display:none !important; }
+html body #ctCam#ctCam .ct-purpose b{ font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* 하단 핵심 1줄 바 */
+html body #ctCam#ctCam #rk844Bar{
+  position:absolute; z-index:4; left:10px; right:10px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 12px);
+  display:flex; align-items:center; gap:7px; padding:7px 8px; border-radius:24px;
+  background:rgba(8,20,36,.36); border:1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(16px) saturate(1.25); backdrop-filter:blur(16px) saturate(1.25);
+  box-shadow:0 10px 26px rgba(2,10,22,.32), inset 0 1px 0 rgba(255,255,255,.32);
+  color:#fff; pointer-events:auto;
+}
+html body #ctCam#ctCam #rk844Bar button{ font-family:inherit; -webkit-tap-highlight-color:transparent; cursor:pointer; }
+html body #ctCam#ctCam #rk844Bar .rk844-core{
+  flex:1 1 0; min-width:0; height:46px; padding:0 4px; border-radius:15px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.13); color:#fff;
+  font-size:12.4px; font-weight:900; letter-spacing:-.35px; white-space:nowrap;
+  text-shadow:0 1px 4px rgba(0,0,0,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .12s ease, background .18s ease;
+}
+html body #ctCam#ctCam #rk844Bar .rk844-core:active{ transform:scale(.96); background:rgba(255,255,255,.22); }
+html body #ctCam#ctCam #rk844Bar #rk844Gallery svg{ width:15px; height:15px; flex:0 0 auto; }
+html body #ctCam#ctCam #rk844Bar #rk844ShutterSlot{ flex:0 0 64px; display:flex; align-items:center; justify-content:center; }
+html body #ctCam#ctCam #rk844Bar #rk844SaveSlot{ flex:1 1 0; min-width:0; display:flex; }
+html body #ctCam#ctCam #rk844Bar #rk844SaveSlot > #ctCamSave{ width:100%; }
+html body #ctCam#ctCam #rk844Bar #ctCamShutter.ct-shutter.ct-shutter-round{
+  flex:0 0 64px; width:64px; min-width:64px; height:64px; padding:0; border-radius:50%; margin:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.16); background-image:none; border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 0 0 3px rgba(125,211,252,.24), inset 0 1px 0 rgba(255,255,255,.5);
+  animation:none; overflow:visible;
+}
+html body #ctCam#ctCam #rk844Bar #ctCamShutter .ct-shutter-wave{ display:none !important; }
+html body #ctCam#ctCam #rk844Bar #ctCamShutter.ct-shutter.ct-shutter-round .ct-shutter-lb{
+  font-size:12.6px; font-weight:900; color:#fff !important; letter-spacing:-.3px; text-shadow:0 1px 4px rgba(0,0,0,.65) !important;
+  position:relative; z-index:4;
+}
+html body #ctCam#ctCam #rk844Bar #ctCamShutter .ct-shutter-ring{ inset:5px; border-radius:50%; border:1px solid rgba(186,230,253,.7) !important; z-index:2; }
+html body #ctCam#ctCam #rk844Bar #ctCamShutter .ct-shutter-core{
+  width:52px; height:52px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(14,116,199,.86) !important; -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 2px 8px rgba(2,12,36,.3) !important;
+}
+html body #ctCam#ctCam #rk844Bar #ctCamSave{
+  flex:1 1 0; min-width:0; width:auto; height:46px; padding:0 4px; border-radius:15px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  font-size:12.4px; font-weight:900; letter-spacing:-.35px; white-space:nowrap;
+  border:1px solid rgba(186,230,253,.6); background:rgba(56,189,248,.2); color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+html body #ctCam#ctCam #rk844Bar #ctCamSave[data-live="1"]{
+  background:linear-gradient(180deg, rgba(52,211,153,.55), rgba(16,185,129,.42));
+  border-color:rgba(167,243,208,.9); box-shadow:0 0 14px rgba(52,211,153,.35), inset 0 1px 0 rgba(255,255,255,.45);
+}
+html body #ctCam#ctCam #rk844Bar #ctCamSave.is-off{ opacity:.5; }
+html body #ctCam#ctCam #rk844Bar #rk844MoreBtn{
+  flex:0 0 58px; height:46px; padding:0; border-radius:15px; display:inline-flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:1px;
+  border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.09); color:#e0f2fe;
+  font-size:9.6px; font-weight:900; letter-spacing:-.3px; text-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+html body #ctCam#ctCam #rk844Bar #rk844MoreBtn svg{ width:14px; height:14px; }
+html body #ctCam#ctCam #rk844Bar #rk844MoreBtn[aria-expanded="true"]{ background:rgba(56,189,248,.3); border-color:rgba(186,230,253,.8); }
+
+/* 썸네일 스트립 위치 — 새 바 위로 */
+html body #ctCam#ctCam .ct-shotstrip{ bottom:calc(env(safe-area-inset-bottom,0px) + 92px) !important; }
+
+/* [더보기] 시트 */
+html body #ctCam#ctCam #rk844More{
+  position:absolute; z-index:6; left:10px; right:10px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 96px);
+  padding:10px; border-radius:20px;
+  background:rgba(8,20,36,.62); border:1px solid rgba(255,255,255,.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 14px 34px rgba(2,10,22,.42), inset 0 1px 0 rgba(255,255,255,.3);
+  color:#fff; pointer-events:auto;
+}
+html body #ctCam#ctCam #rk844More[hidden]{ display:none !important; }
+html body #ctCam#ctCam #rk844More .rk844-mh{ display:flex; align-items:center; justify-content:space-between; padding:0 4px 7px; }
+html body #ctCam#ctCam #rk844More .rk844-mh b{ font-size:11.5px; font-weight:900; letter-spacing:-.3px; color:#bae6fd; }
+html body #ctCam#ctCam #rk844More .rk844-mh button{ border:0; background:transparent; color:#e0f2fe; font-size:10.5px; font-weight:800; }
+html body #ctCam#ctCam #rk844More .rk844-mgrid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+html body #ctCam#ctCam #rk844More .rk844-mbtn{
+  min-height:46px; padding:5px 4px; border-radius:13px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:2px; border:1px solid rgba(255,255,255,.24); background:rgba(255,255,255,.1);
+  color:#fff; font-size:10.4px; font-weight:900; letter-spacing:-.3px; line-height:1.2; text-align:center;
+  white-space:normal; word-break:keep-all;
+}
+html body #ctCam#ctCam #rk844More .rk844-mbtn small{ font-size:8.6px; font-weight:700; color:#bae6fd; }
+html body #ctCam#ctCam #rk844More .rk844-mbtn:active{ background:rgba(255,255,255,.2); }
+html body #ctCam#ctCam #rk844More .rk844-mbtn.is-on{ background:rgba(52,211,153,.3); border-color:rgba(167,243,208,.85); }
+
+/* 민트색 문서 테두리 추적 캔버스 */
+html body #ctCam#ctCam #rk844Quad{
+  position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; display:block;
+}
+html body #ctCam#ctCam #rk844QuadChip{
+  position:absolute; z-index:3; left:50%; top:calc(env(safe-area-inset-top,0px) + 142px); transform:translateX(-50%);
+  display:inline-flex; align-items:center; gap:6px; max-width:calc(100% - 30px);
+  padding:6px 12px; border-radius:999px; pointer-events:none; white-space:nowrap;
+  background:rgba(6,28,24,.62); border:1px solid rgba(52,211,153,.7); color:#d1fae5;
+  font-size:10.8px; font-weight:900; letter-spacing:-.3px;
+  box-shadow:0 6px 18px rgba(2,20,16,.35), 0 0 14px rgba(52,211,153,.25);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+html body #ctCam#ctCam #rk844QuadChip[hidden]{ display:none !important; }
+html body #ctCam#ctCam #rk844QuadChip i{ width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399; flex:0 0 auto; }
+html body #ctCam#ctCam #rk844QuadChip b{ color:#6ee7b7; font-weight:900; }
+
+/* ══ 3. 단계 배너 · 쓰임 고르기 카드 ═══════════════════════════════════════ */
+#rk844Steps{
+  position:fixed; z-index:66; left:50%; top:calc(env(safe-area-inset-top,0px) + 70px); transform:translateX(-50%);
+  display:inline-flex; align-items:center; gap:5px; max-width:calc(100vw - 16px);
+  padding:7px 12px; border-radius:999px; pointer-events:none; white-space:nowrap;
+  background:rgba(8,20,36,.72); border:1px solid rgba(255,255,255,.32); color:#e2e8f0;
+  font-size:11.2px; font-weight:900; letter-spacing:-.35px;
+  box-shadow:0 8px 22px rgba(2,10,22,.36); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+#rk844Steps[hidden]{ display:none !important; }
+#rk844Steps .rk844-st{ display:inline-flex; align-items:center; gap:3px; opacity:.62; transition:opacity .2s, color .2s; }
+#rk844Steps .rk844-st i{ font-style:normal; font-size:11px; }
+#rk844Steps .rk844-st.is-on{ opacity:1; color:#6ee7b7; text-shadow:0 0 10px rgba(52,211,153,.6); }
+#rk844Steps .rk844-st.is-done{ opacity:.92; color:#bae6fd; }
+#rk844Steps .rk844-sa{ opacity:.55; font-weight:800; }
+
+#rk844Use{
+  position:fixed; inset:0; z-index:65; display:flex; align-items:center; justify-content:center;
+  padding:12px; background:rgba(4,14,28,.34);
+}
+#rk844Use[hidden]{ display:none !important; }
+#rk844Use .rk844u-card{
+  width:min(100%, 420px); max-height:calc(100vh - 24px); display:flex; flex-direction:column; gap:8px;
+  padding:14px 12px 12px; border-radius:24px;
+  background:rgba(255,255,255,.86); border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 18px 46px rgba(4,20,40,.4), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter:blur(10px) saturate(1.15); backdrop-filter:blur(10px) saturate(1.15);
+  color:#0b2540;
+}
+#rk844Use .rk844u-hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 4px; }
+#rk844Use .rk844u-hd b{ font-size:17px; font-weight:900; letter-spacing:-.5px; }
+#rk844Use .rk844u-hd span{ font-size:11px; font-weight:900; color:#0369a1; background:rgba(14,165,233,.12); padding:3px 8px; border-radius:999px; }
+#rk844Use .rk844u-multi{
+  display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:12px;
+  background:rgba(250,204,21,.2); border:1px solid rgba(245,158,11,.5); color:#92400e;
+  font-size:11.4px; font-weight:900; letter-spacing:-.3px;
+}
+#rk844Use .rk844u-multi[hidden]{ display:none !important; }
+#rk844Use .rk844u-opts{ display:flex; flex-direction:column; gap:6px; }
+#rk844Use .rk844u-opt{
+  width:100%; min-height:52px; display:flex; align-items:center; gap:9px; text-align:left;
+  padding:8px 11px; border-radius:16px; cursor:pointer;
+  border:1px solid rgba(14,116,144,.22); background:rgba(255,255,255,.9);
+  box-shadow:0 2px 8px rgba(10,40,70,.08);
+}
+#rk844Use .rk844u-opt:active{ transform:scale(.985); background:#f0f9ff; }
+#rk844Use .rk844u-opt .ic{ flex:0 0 32px; width:32px; height:32px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg,#e0f2fe,#bae6fd); color:#075985; }
+#rk844Use .rk844u-opt .ic svg{ width:17px; height:17px; }
+#rk844Use .rk844u-opt .tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+#rk844Use .rk844u-opt .tx b{ font-size:14.6px; font-weight:900; letter-spacing:-.4px; color:#0b2540; white-space:nowrap; }
+#rk844Use .rk844u-opt .tx small{ font-size:10.8px; font-weight:800; color:#475569; letter-spacing:-.25px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rk844Use .rk844u-opt .rec{
+  flex:0 0 auto; padding:3px 7px; border-radius:999px; font-size:10px; font-weight:900; color:#fff;
+  background:linear-gradient(180deg,#10b981,#059669); box-shadow:0 2px 8px rgba(5,150,105,.35);
+}
+#rk844Use .rk844u-ft{ display:flex; gap:6px; padding-top:2px; }
+#rk844Use .rk844u-ft button{
+  flex:1 1 0; height:42px; border-radius:14px; font-family:inherit; font-size:12.4px; font-weight:900; letter-spacing:-.35px; cursor:pointer;
+}
+#rk844Use #rk844uOther{ flex:1.5 1 0; border:1px solid #0ea5e9; background:#eff9ff; color:#075985; }
+#rk844Use #rk844uCancel{ border:1px solid #cbd5e1; background:#fff; color:#475569; }
+
+/* 중복 제외 · 실제 투입 대수 확인 */
+#rk844Dedupe{
+  position:fixed; inset:0; z-index:67; display:flex; align-items:center; justify-content:center; padding:12px;
+  background:rgba(4,14,28,.42);
+}
+#rk844Dedupe[hidden]{ display:none !important; }
+#rk844Dedupe .rk844d-card{
+  width:min(100%,420px); max-height:calc(100vh - 24px); overflow:auto; display:flex; flex-direction:column; gap:8px;
+  padding:14px 12px 12px; border-radius:24px; background:rgba(255,255,255,.9); border:1px solid #fff;
+  box-shadow:0 18px 46px rgba(4,20,40,.4); color:#0b2540;
+}
+#rk844Dedupe .rk844d-hd b{ font-size:16.5px; font-weight:900; letter-spacing:-.4px; display:block; }
+#rk844Dedupe .rk844d-hd span{ font-size:11.2px; font-weight:800; color:#475569; }
+#rk844Dedupe .rk844d-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+#rk844Dedupe .rk844d-th{ position:relative; border-radius:12px; overflow:hidden; border:2px solid #cbd5e1; background:#0b2540; cursor:pointer; }
+#rk844Dedupe .rk844d-th img{ display:block; width:100%; aspect-ratio:1; object-fit:cover; }
+#rk844Dedupe .rk844d-th b{ position:absolute; left:3px; top:3px; padding:1px 5px; border-radius:6px; font-size:9px; font-weight:900; background:rgba(0,0,0,.55); color:#fff; }
+#rk844Dedupe .rk844d-th.is-on{ border-color:#10b981; box-shadow:0 0 0 2px rgba(16,185,129,.3); }
+#rk844Dedupe .rk844d-th.is-on::after{ content:"포함"; position:absolute; right:3px; bottom:3px; padding:1px 5px; border-radius:6px; font-size:9px; font-weight:900; background:#059669; color:#fff; }
+#rk844Dedupe .rk844d-th:not(.is-on){ opacity:.5; }
+#rk844Dedupe .rk844d-th:not(.is-on)::after{ content:"중복 제외"; position:absolute; right:3px; bottom:3px; padding:1px 5px; border-radius:6px; font-size:9px; font-weight:900; background:#64748b; color:#fff; }
+#rk844Dedupe .rk844d-cnt{ font-size:14px; font-weight:900; color:#0f766e; }
+#rk844Dedupe .rk844d-note{ font-size:10.4px; font-weight:800; color:#92400e; background:rgba(250,204,21,.18); border:1px solid rgba(245,158,11,.42); border-radius:10px; padding:6px 9px; line-height:1.35; word-break:keep-all; }
+#rk844Dedupe .rk844d-ft{ display:flex; gap:6px; }
+#rk844Dedupe .rk844d-ft button{ flex:1 1 0; height:42px; border-radius:14px; font-family:inherit; font-size:12.6px; font-weight:900; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#475569; }
+#rk844Dedupe .rk844d-ft #rk844dGo{ flex:1.6 1 0; border-color:#059669; background:linear-gradient(180deg,#10b981,#059669); color:#fff; }
+
+/* 사진 결과 카드에 [갤러리 저장/공유] 버튼 */
+.tr-photo-note-acts .rk844-gsave{
+  color:#0c4a6e !important; background:rgba(224,242,254,.92) !important; border:1px solid rgba(125,211,252,.85) !important;
+  font-weight:900 !important;
+}
+
+/* ══ 4. 도장 편집기 ══════════════════════════════════════════════════════════ */
+#rk844Stamp{
+  position:fixed; inset:0; z-index:88; display:flex; align-items:center; justify-content:center; padding:8px;
+  background:rgba(4,14,28,.5);
+}
+#rk844Stamp[hidden]{ display:none !important; }
+#rk844Stamp .rk844st-card{
+  width:min(100%,440px); max-height:calc(100vh - 16px); display:flex; flex-direction:column;
+  border-radius:24px; overflow:hidden; background:#fff; border:1px solid #dbeafe;
+  box-shadow:0 20px 50px rgba(4,20,40,.45); color:#0b2540;
+}
+#rk844Stamp .rk844st-hd{ display:flex; align-items:center; gap:8px; padding:11px 12px; background:linear-gradient(180deg,#0b4a86,#0a3d70); color:#fff; flex:0 0 auto; }
+#rk844Stamp .rk844st-hd b{ font-size:15px; font-weight:900; letter-spacing:-.4px; }
+#rk844Stamp .rk844st-hd span{ flex:1 1 auto; min-width:0; font-size:10px; font-weight:800; color:#bae6fd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rk844Stamp .rk844st-hd button{ flex:0 0 auto; width:30px; height:30px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:#fff; font-size:15px; font-weight:900; cursor:pointer; }
+#rk844Stamp .rk844st-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 12px 14px; display:flex; flex-direction:column; gap:8px; }
+#rk844Stamp .rk844st-stage{
+  position:relative; width:100%; height:210px; border-radius:16px; overflow:hidden;
+  background:repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%) 50% / 18px 18px;
+  border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+}
+#rk844Stamp .rk844st-stage video{ width:100%; height:100%; object-fit:cover; display:block; }
+#rk844Stamp .rk844st-stage video[hidden]{ display:none !important; }
+#rk844Stamp .rk844st-stage img{ max-width:86%; max-height:86%; object-fit:contain; display:block; }
+#rk844Stamp .rk844st-stage img[hidden]{ display:none !important; }
+#rk844Stamp .rk844st-empty{ position:absolute; left:50%; bottom:12px; transform:translateX(-50%); padding:5px 11px; border-radius:999px; background:rgba(8,20,36,.68); color:#fff; font-size:10.6px; font-weight:900; white-space:nowrap; }
+#rk844Stamp .rk844st-empty[hidden]{ display:none !important; }
+#rk844Stamp .rk844st-guide{ position:absolute; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center; }
+#rk844Stamp .rk844st-guide i{ width:150px; height:150px; border-radius:50%; border:2px dashed rgba(52,211,153,.9); box-shadow:0 0 0 999px rgba(4,14,28,.18); }
+#rk844Stamp .rk844st-guide[hidden]{ display:none !important; }
+#rk844Stamp .rk844st-acts{ display:flex; gap:6px; }
+#rk844Stamp .rk844st-acts button{ flex:1 1 0; height:42px; border-radius:13px; font-family:inherit; font-size:12.6px; font-weight:900; cursor:pointer; border:1px solid #0ea5e9; background:#eff9ff; color:#075985; }
+#rk844Stamp .rk844st-acts #rk844stShoot{ border-color:#0369a1; background:linear-gradient(180deg,#0ea5e9,#0369a1); color:#fff; }
+#rk844Stamp .rk844st-ctl{ display:flex; flex-direction:column; gap:6px; }
+#rk844Stamp .rk844st-ctl label{ display:flex; align-items:center; gap:8px; font-size:11.4px; font-weight:900; color:#0b3a53; }
+#rk844Stamp .rk844st-ctl input[type="range"]{ flex:1 1 auto; accent-color:#0ea5e9; }
+#rk844Stamp .rk844st-seg{ display:flex; gap:5px; }
+#rk844Stamp .rk844st-seg button{ flex:1 1 0; height:36px; border-radius:11px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-family:inherit; font-size:11.6px; font-weight:900; cursor:pointer; }
+#rk844Stamp .rk844st-seg button.is-on{ border-color:#0ea5e9; background:#e0f2fe; color:#075985; }
+#rk844Stamp .rk844st-save{ display:flex; gap:6px; }
+#rk844Stamp .rk844st-save input{ flex:1 1 auto; min-width:0; height:42px; padding:0 10px; border-radius:12px; border:1px solid #cbd5e1; font-family:inherit; font-size:12.4px; font-weight:800; color:#0b2540; }
+#rk844Stamp .rk844st-save button{ flex:0 0 auto; height:42px; padding:0 12px; border-radius:12px; border:1px solid #059669; background:linear-gradient(180deg,#10b981,#059669); color:#fff; font-family:inherit; font-size:12.4px; font-weight:900; cursor:pointer; white-space:nowrap; }
+#rk844Stamp .rk844st-sec{ margin:0; padding:7px 9px; border-radius:11px; background:#f0f9ff; border:1px solid #bae6fd; color:#075985; font-size:10.4px; font-weight:800; line-height:1.4; word-break:keep-all; }
+#rk844Stamp .rk844st-list{ display:flex; flex-direction:column; gap:6px; }
+#rk844Stamp .rk844st-item{ display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; }
+#rk844Stamp .rk844st-item img{ flex:0 0 42px; width:42px; height:42px; object-fit:contain; border-radius:8px; background:#fff; border:1px solid #e2e8f0; }
+#rk844Stamp .rk844st-item b{ flex:1 1 auto; min-width:0; font-size:12px; font-weight:900; color:#0b2540; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rk844Stamp .rk844st-item button{ flex:0 0 auto; height:32px; padding:0 9px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-family:inherit; font-size:10.6px; font-weight:900; cursor:pointer; }
+#rk844Stamp .rk844st-item button.rk844st-del{ border-color:#fca5a5; color:#b91c1c; }
+#rk844Stamp .rk844st-listft{ display:flex; justify-content:flex-end; }
+#rk844Stamp .rk844st-listft button{ height:34px; padding:0 11px; border-radius:10px; border:1px solid #fca5a5; background:#fff; color:#b91c1c; font-family:inherit; font-size:10.8px; font-weight:900; cursor:pointer; }
+
+/* 도장 선택 시트 (문서 [도장]) */
+#rk844StampPick{ position:fixed; inset:0; z-index:87; display:flex; align-items:flex-end; justify-content:center; background:rgba(4,14,28,.42); }
+#rk844StampPick[hidden]{ display:none !important; }
+#rk844StampPick .rk844p-card{ width:min(100%,440px); max-height:80vh; overflow:auto; padding:12px; border-radius:22px 22px 0 0; background:#fff; display:flex; flex-direction:column; gap:8px; box-shadow:0 -12px 34px rgba(4,20,40,.35); }
+#rk844StampPick .rk844p-hd{ display:flex; align-items:center; gap:8px; }
+#rk844StampPick .rk844p-hd b{ flex:1 1 auto; font-size:15px; font-weight:900; color:#0b2540; letter-spacing:-.4px; }
+#rk844StampPick .rk844p-hd button{ height:32px; padding:0 9px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-family:inherit; font-size:11px; font-weight:900; cursor:pointer; }
+#rk844StampPick .rk844p-list{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#rk844StampPick .rk844p-item{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 6px; border-radius:14px; border:1px solid #dbeafe; background:#f8fbff; cursor:pointer; }
+#rk844StampPick .rk844p-item img{ width:64px; height:64px; object-fit:contain; }
+#rk844StampPick .rk844p-item b{ font-size:10.8px; font-weight:900; color:#0b2540; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rk844StampPick .rk844p-empty{ padding:14px 6px; text-align:center; font-size:12px; font-weight:800; color:#475569; }
+#rk844StampPick .rk844p-new{ height:44px; border-radius:13px; border:1px solid #0369a1; background:linear-gradient(180deg,#0ea5e9,#0369a1); color:#fff; font-family:inherit; font-size:12.8px; font-weight:900; cursor:pointer; }
+#rk844StampPick .rk844p-sec{ margin:0; font-size:10px; font-weight:800; color:#64748b; text-align:center; }
+
+/* 문서 도장 버튼 + 날인 레이어 */
+#rk819Top .r819-toprow .rk844-dsbtn{
+  flex:0 0 auto; height:28px; padding:0 10px; border-radius:999px; margin-right:4px;
+  border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.16); color:#fff;
+  font-family:inherit; font-size:11.2px; font-weight:900; letter-spacing:-.2px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:4px;
+}
+#rk819Top .r819-toprow .rk844-dsbtn:active{ background:rgba(255,255,255,.28); }
+#rk844DocLayer{ position:fixed; z-index:70; pointer-events:none; }
+#rk844DocStamp{
+  position:absolute; pointer-events:auto; cursor:move; touch-action:none;
+  background-size:contain; background-repeat:no-repeat; background-position:center;
+  filter:drop-shadow(0 2px 6px rgba(4,20,40,.25)); opacity:.94;
+  border:1.5px dashed rgba(14,165,233,.85); border-radius:6px;
+}
+#rk844DocStamp::before{
+  content:"도장"; position:absolute; left:-1px; top:-17px; font-size:9px; font-weight:900; color:#0369a1;
+  background:rgba(224,242,254,.95); padding:0 4px; border-radius:5px 5px 0 0; pointer-events:none;
+}
+#rk844DocStamp .rk844-dh{
+  position:absolute; right:-9px; bottom:-9px; width:22px; height:22px; border-radius:50%;
+  background:#0ea5e9; border:2px solid #fff; color:#fff; font-size:11px; font-weight:900;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(4,20,40,.35); cursor:nwse-resize;
+}
+#rk844DocBar{
+  position:fixed; z-index:71; left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 66px);
+  display:flex; align-items:center; gap:5px; max-width:calc(100vw - 16px);
+  padding:6px 8px; border-radius:999px; background:rgba(8,20,36,.82); border:1px solid rgba(255,255,255,.3);
+  color:#e0f2fe; font-size:10.4px; font-weight:900; box-shadow:0 8px 22px rgba(2,10,22,.4);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+}
+#rk844DocBar span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:42vw; }
+#rk844DocBar button{ flex:0 0 auto; height:28px; padding:0 8px; border-radius:999px; border:1px solid rgba(255,255,255,.36); background:rgba(255,255,255,.14); color:#fff; font-family:inherit; font-size:10.2px; font-weight:900; cursor:pointer; white-space:nowrap; }
+
+/* 게임·공통 토스트 */
+#rk844Toast{
+  position:fixed; z-index:99; left:50%; bottom:110px; transform:translateX(-50%);
+  max-width:calc(100vw - 24px); padding:9px 14px; border-radius:14px;
+  background:rgba(8,25,46,.92); color:#fff; font-size:12px; font-weight:900; text-align:center;
+  letter-spacing:-.3px; line-height:1.35; box-shadow:0 10px 26px rgba(2,10,22,.4);
+  opacity:0; pointer-events:none; transition:opacity .18s; word-break:keep-all;
+}
+#rk844Toast.is-on{ opacity:1; }
+
+/* ══ 5. 가입 분류 앱 카메라 + 결과 창 여백 ════════════════════════════════════ */
+html body #suLiveCam #suLiveCamBasic{ display:none !important; }
+html body .tr-su .tr-su-ocr{ padding-left:14px !important; padding-right:12px !important; }
+html body .tr-su .tr-su-ocr b{ line-height:1.4; }
+html body .tr-docscan-host #rkd-scan .rkd-body{ padding-left:16px !important; padding-right:16px !important; }
+html body .tr-docscan-host #rkd-scan .rkscan-state{ padding-left:2px !important; margin-left:0 !important; }
+html body .tr-docscan-host #rkd-scan .rkscan-fields{ padding-left:2px; }
+
+/* 사용설명서 도장 카드 */
+#talkGuideList .rk844-gd .tr-gd-ic{ background:linear-gradient(180deg,#ffe4e6,#fecdd3) !important; color:#9f1239 !important; }
+
+/* 사용설명서(전체 공개 목차) 도장 안내 카드 */
+#rk816mScroll .rk844-gcard{
+  margin:10px 12px 4px; padding:12px 13px; border-radius:16px;
+  background:linear-gradient(180deg,#fff5f5,#ffe4e6); border:1px solid #fda4af; color:#7f1d1d;
+  display:flex; flex-direction:column; gap:6px;
+}
+#rk816mScroll .rk844-gcard > b{ font-size:13.5px; font-weight:900; letter-spacing:-.35px; color:#9f1239; }
+#rk816mScroll .rk844-gcard ol{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px; }
+#rk816mScroll .rk844-gcard li{ font-size:11.2px; font-weight:800; line-height:1.42; word-break:keep-all; color:#7f1d1d; }
+#rk816mScroll .rk844-gcard .rk844-gsec{
+  margin:2px 0 0; padding:7px 9px; border-radius:10px; background:rgba(255,255,255,.75); border:1px solid #fecdd3;
+  font-size:10.4px; font-weight:800; line-height:1.4; color:#9f1239; word-break:keep-all;
+}
+#rk816mScroll .rk844-gcard #rk844GuideOpen{
+  align-self:flex-start; height:34px; padding:0 12px; border-radius:999px; border:1px solid #be123c;
+  background:linear-gradient(180deg,#e11d48,#be123c); color:#fff; font-family:inherit; font-size:11.4px; font-weight:900; cursor:pointer;
+}
