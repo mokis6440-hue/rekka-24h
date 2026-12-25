@@ -343,8 +343,10 @@
 
     var subTopY = sr ? (sr.top - rr.top) : 58;
     var subMax = Math.max(96, Math.floor(visualTop - 10 - subTopY));
-    if (ir) subMax = Math.min(subMax, Math.max(60, Math.floor((ir.top - rr.top) - 10 - subTopY)));
-    if (ar) subMax = Math.min(subMax, Math.max(60, Math.floor((ar.top - rr.top) - 10 - subTopY)));
+    /* v839 — 일몰·물때 정보·경고를 화면 맨 위(자막 «위»)로 올림 → 자막 아래에 있을 때만 높이 제한(위에 있으면 제한하지 않음) */
+    var subBotAbs = sr ? sr.bottom : 0;
+    if (sr && ir && ir.top >= subBotAbs - 2) subMax = Math.min(subMax, Math.max(60, Math.floor((ir.top - rr.top) - 10 - subTopY)));
+    if (sr && ar && ar.top >= subBotAbs - 2) subMax = Math.min(subMax, Math.max(60, Math.floor((ar.top - rr.top) - 10 - subTopY)));
 
     room.style.setProperty('--rk835-s', Math.round(size) + 'px');
     room.style.setProperty('--rk835-bottom', Math.round(bottomOff) + 'px');

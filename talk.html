@@ -162,6 +162,8 @@
 <link rel="stylesheet" href="assets/rk-v837.css?v=837">
 <!-- v838 — 미리보기(로컬 전용·배포 보류): ① 빈 하늘색 먹통/밀림 화면 근본 수정(--root-top 폭주 가드 · scrollTo(0,0) · 최상단 보장) ② «손 흔들어봐» 등 동작·제스처 발화 유튜브 오실행 차단 + 투명 레키 happy 즉시 반응 ③ voice-bg-xmas-1 삭제 ④ 낮(일출~일몰) 밤 영상 금지 — christmas·night* 는 일몰~일출에만 → rk-v838.css?v=838 · rk-v838.js?v=838 -->
 <link rel="stylesheet" href="assets/rk-v838.css?v=838">
+<!-- v839 — 미리보기(로컬 전용·배포 보류): ① 음성방 ↓ 더 보기 알약 겹침 0 ② 유튜브 1/2/3분할 순환 + [더보기] 1행 가로 스와이프 + 화면자동맞춤 ③ 노래방 구형 레키 삭제 → 투명 레키 v2 ④ 음성방 상단 일몰·물때 맑은 투명 · 경고 연한 빨강 ⑤ 경로·지도 상단 한 줄 슬림 맑은 투명 + 미니 [일반|위성] + fitBounds 여백 + 투명 레키 핀 ⑥ 문서 [저장하기]/[공유하기] 공식 서류표만 고화질 PNG ⑦ 만능 카메라 [문서] 초점 → 레이저 스캔 → 자동 촬영 먼저 + 다중 스캔 PNG/PDF → rk-v839.css?v=839 · rk-v839.js?v=839 -->
+<link rel="stylesheet" href="assets/rk-v839.css?v=839">
 </head>
 <body>
 <!-- v818c — 중간 인트로 DOM 완전 제거 -->
@@ -532,8 +534,11 @@
           <iframe id="ytFrame" class="tr-yt-frame" title="유튜브 플레이어" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
           <!-- v811 — 2분할 두 번째 칸(기본 숨김 · 터치/활성 1칸만 소리 ON, 나머지는 자동 음소거) -->
           <iframe id="ytFrame2" class="tr-yt-frame tr-yt-frame2" title="유튜브 플레이어 2" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+          <!-- v839 — 3분할 세 번째 칸(항상 음소거로 시작 · 터치/칩으로 소리 칸 이동) -->
+          <iframe id="ytFrame3" class="tr-yt-frame tr-yt-frame3" title="유튜브 플레이어 3" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
           <button type="button" class="tr-yt-snd" id="ytSnd1" aria-label="첫 번째 칸 소리 켜기" aria-pressed="true" hidden>🔊</button>
           <button type="button" class="tr-yt-snd tr-yt-snd2" id="ytSnd2" aria-label="두 번째 칸 소리 켜기" aria-pressed="false" hidden>🔇</button>
+          <button type="button" class="tr-yt-snd tr-yt-snd3" id="ytSnd3" aria-label="세 번째 칸 소리 켜기" aria-pressed="false" hidden>🔇</button>
         </div>
         <div class="tr-yt-fallback" id="ytFallback" hidden>
           <a class="tr-naver-open" id="ytFallbackLink" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브에서 검색 열기</a>
@@ -1377,7 +1382,7 @@
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=820"></script>
-<script src="assets/talk-mode.js?v=838"></script>
+<script src="assets/talk-mode.js?v=839"></script>
 <script src="assets/rk-talk-cam-v803.js?v=824"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=832"></script>
@@ -1469,12 +1474,14 @@
 <script src="assets/rk-v832.js?v=834"></script>
 <script src="assets/rk-v834.js?v=834"></script>
 <!-- v835 — 미리보기 보조 레이어(음성방 투명 레키 4상태 · 다크 입력칸 대비 · kb-open 인사 말풍선) -->
-<script src="assets/rk-v835.js?v=836"></script>
+<script src="assets/rk-v835.js?v=839"></script>
 <!-- v836 — 미리보기 보조 레이어(견인 → 중앙 확 펴짐 · 글자 톡방 레키 아바타 최신 1곳 라이브) -->
 <script src="assets/rk-v836.js?v=836"></script>
 <!-- v837 — 미리보기 보조 레이어(내 연락처 .vcf IndexedDB · 음성/톡/글 전화 즉시 연결 · 유튜브 2분할 레이아웃) -->
 <script src="assets/rk-v837.js?v=837"></script>
 <!-- v838 — 미리보기 보조 레이어(빈 하늘색 화면 가드 · 동작/제스처 발화 유튜브 차단 + 투명 레키 happy) -->
 <script src="assets/rk-v838.js?v=838"></script>
+<!-- v839 — 미리보기 보조 레이어(유튜브 3분할·1행 스와이프·자동맞춤 · 노래방 투명 레키 v2 · 음성방 상단 정보 투명 · 경로지도 정돈/미니토글/핀 · 문서표만 PNG · 만능카메라 문서 레이저 스캔·다중 PDF) -->
+<script src="assets/rk-v839.js?v=839"></script>
 </body>
 </html>

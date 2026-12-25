@@ -1,0 +1,461 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v839.css — v839 로컬 미리보기 (커밋·푸시·배포 금지)
+     ① 음성방 «↓ 더 보기» 알약 — 하단 전용 패딩 줄(겹침 0)
+     ② 유튜브 1/2/3분할 — 화면자동맞춤 · [더보기] 1행 가로 스와이프(스크롤 스냅)
+     ③ 노래방 — 구형 레키 삭제 · 투명 레키 v2(idle/happy/speaking)
+     ④ 음성방 상단 — 일몰·물때 맑은 투명 · 경고 연한 투명 빨강
+     ⑤ 경로·지도 상단 한 줄 슬림 맑은 투명 · 미니 [일반|위성] · 투명 레키 핀
+     ⑦ 만능 카메라 [문서] — 초점 · 레이저 스캔 · 자동 촬영 + 다중 스캔 바
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① 음성방 ↓ 더 보기 알약 — 말풍선 하단 전용 줄 ═══════════════════════════ */
+html body #rk816lRoom #rk816sSub.rk816y-more .rk816y-scroll{
+  margin-bottom:0 !important;
+}
+/* 넘칠 때: 말풍선 아래 «전용 패딩 줄»(+19px)을 만들어 알약 자리를 확보 — JS 가 스크롤 높이를 그만큼(19px) 줄인다 */
+html body #rk816lRoom #rk816sSub.rk816y-more{
+  padding-bottom:32px !important;
+}
+html body #rk816lRoom #rk816sSub .rk816y-down{
+  bottom:5px !important; height:20px !important;
+}
+html body #rk816lRoom #rk816sSub .rk816y-fade{
+  bottom:26px !important; height:26px !important;
+  border-radius:0 0 12px 12px !important;
+  background:linear-gradient(to top, rgba(8,12,36,.66) 0%, rgba(8,12,36,.30) 55%, rgba(8,12,36,0) 100%) !important;
+}
+
+/* ══ ④ 음성방 상단 — 일몰·물때(맑은 투명) · 경고(연한 투명 빨강) ══════════════ */
+html body #rk816lRoom #rk831Bg .rk831-info{
+  top:10px !important; left:10px !important; right:auto !important;
+  transform:none !important;
+  max-width:calc(100% - 132px) !important;
+  min-height:32px !important;
+  display:flex !important; align-items:center !important;
+  padding:0 !important; border-radius:0 !important;
+  background:none !important; border:0 !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  color:#f8fbff !important;
+  font-size:10.5px !important; font-weight:900 !important; letter-spacing:-.2px !important;
+  line-height:1.3 !important;
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 0 8px rgba(0,0,0,.72) !important;
+  text-align:left !important;
+}
+html body #rk816lRoom #rk831Bg .rk831-info.is-off{
+  opacity:.86 !important; padding:0 !important; font-size:10px !important;
+}
+html body #rk816lRoom #rk831Bg .rk831-info:active{ transform:none !important; }
+
+html body #rk816lRoom #rk831Bg .rk831-alert{
+  top:8px !important; left:10px !important; right:122px !important;
+  transform:none !important; max-width:none !important;
+  padding:5px 10px !important; border-radius:12px !important;
+  background:rgba(220,38,38,.22) !important;
+  border:1px solid rgba(248,113,113,.62) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  box-shadow:none !important;
+  color:#fff !important;
+  font-size:10.5px !important; font-weight:900 !important; line-height:1.3 !important; letter-spacing:-.2px !important;
+  text-align:left !important; white-space:normal !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 0 8px rgba(0,0,0,.72) !important;
+  max-height:46px !important; overflow:hidden !important;
+}
+html body #rk816lRoom #rk831Bg .rk831-alert[hidden]{ display:none !important; }
+/* 경고 표시 중에는 일반 정보 줄을 잠시 숨김 — 상단 한 곳만 깔끔하게 (겹침 0) */
+html body #rk816lRoom.rk839-warn #rk831Bg .rk831-info{ display:none !important; }
+
+/* ══ ③ 노래방 — 구형 레키 삭제 · 투명 레키 v2 ════════════════════════════════ */
+html body #rk816kStage .rk816k-rekki,
+html body #rkyo #rk816kStage .rk816k-rekki{ display:none !important; }
+html body #rk816kStage #rk839KaraRekki.rk839-kara-rk{
+  position:absolute; left:0; right:0; margin:0 auto;
+  top:5%; width:56%; max-width:320px; aspect-ratio:1 / 1;
+  z-index:6; pointer-events:none; display:block;
+}
+html body #rk839KaraRekki .rk839-kv{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:contain; opacity:0; transition:opacity .35s ease;
+  pointer-events:none; background:transparent; border:0;
+}
+html body #rk839KaraRekki .rk839-kv.is-on{ opacity:1; }
+html body #rk839KaraRekki .rk839-kimg{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  display:none; pointer-events:none;
+}
+html body #rk839KaraRekki.rk839-kfb .rk839-kimg{ display:block; }
+html body #rk839KaraRekki.rk839-kfb .rk839-kv{ display:none; }
+/* 구형 레키 로고에서 바꾼 상단 20px 아이콘 · 점수판 아이콘은 같은 비율(정사각) */
+html body #rkyo img[data-rk839-swap="1"]{ object-fit:contain !important; }
+@media (prefers-reduced-motion: reduce){
+  html body #rk839KaraRekki .rk839-kv{ transition:none; }
+}
+
+/* ══ ⑤ 경로·지도 — 상단 한 줄 슬림 맑은 투명 크롬 ═════════════════════════════ */
+/* 경로 지도(메인·옆 칸 공통): 상단 줄 = [경로 지도] + [● 경로 완료 · 출발→도착 · km·분 · 요금표] + [일반|위성] */
+html body #talkRoot.tr-root .tr-view-route.rk839-route{ overflow:hidden !important; }
+html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head{
+  position:absolute !important; top:4px !important; left:10px !important; right:auto !important; z-index:14 !important;
+  height:28px !important; min-height:0 !important; max-height:28px !important;
+  padding:0 !important; margin:0 !important; width:auto !important;
+  display:flex !important; align-items:center !important; gap:4px !important;
+  background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  pointer-events:none;
+}
+html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head b{
+  font-size:10.5px !important; font-weight:900 !important; letter-spacing:-.3px !important;
+  color:#06233c !important;
+  text-shadow:0 0 2px rgba(255,255,255,.96), 0 1px 2px rgba(255,255,255,.96) !important;
+  white-space:nowrap !important;
+}
+html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head .tr-sub{
+  display:none !important;
+}
+html body #talkRoot.tr-root .tr-view-route.rk839-route.rk839-noroute > .tr-view-head .tr-sub{
+  display:block !important; flex:0 1 auto !important; min-width:0 !important; max-width:200px !important;
+  font-size:10px !important; font-weight:800 !important; color:#123a57 !important;
+  text-shadow:0 0 2px rgba(255,255,255,.96), 0 1px 2px rgba(255,255,255,.96) !important;
+  white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;
+}
+/* 고정 예시 칩 «매송IC→천안IC» 제거 */
+html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head #routeDemo,
+html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head .tr-mini-btn{ display:none !important; }
+
+/* 경로 완료 요약(#routeSum) → 상단 한 줄 맑은 투명 */
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum:not([hidden]):not(.rk816f-toast){
+  position:absolute !important; top:4px !important; left:64px !important; right:90px !important;
+  margin:0 !important; padding:0 !important;
+  height:28px !important; min-height:0 !important; max-height:28px !important;
+  display:flex !important; flex-direction:row !important; align-items:center !important; gap:5px !important;
+  background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  z-index:13 !important; overflow:visible !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-head{
+  flex:0 0 auto !important; display:inline-flex !important; align-items:center !important;
+  padding:0 !important; margin:0 !important; gap:4px !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-sub{ display:none !important; }
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-tx{
+  font-size:10.5px !important; font-weight:900 !important; letter-spacing:-.3px !important;
+  color:#06233c !important;
+  text-shadow:0 0 2px rgba(255,255,255,.96), 0 1px 2px rgba(255,255,255,.96) !important;
+  white-space:nowrap !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-dot{
+  width:6px !important; height:6px !important; box-shadow:0 0 5px rgba(56,189,248,.95) !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-tabs{
+  flex:1 1 auto !important; min-width:0 !important;
+  display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; gap:4px !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-chip{
+  flex:1 1 auto !important; min-width:0 !important;
+  display:flex !important; align-items:center !important; gap:4px !important;
+  height:26px !important; min-height:0 !important; padding:0 3px 0 7px !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.16) !important;
+  border:1px solid rgba(8,30,52,.38) !important;
+  box-shadow:none !important;
+  overflow:hidden !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-chip.on{
+  background:rgba(255,255,255,.24) !important; border-color:rgba(8,30,52,.5) !important; box-shadow:none !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-route{
+  font-size:10px !important; font-weight:900 !important; color:#06233c !important;
+  text-shadow:0 0 2px rgba(255,255,255,.9) !important;
+  white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-route i{ color:#2d5474 !important; margin:0 2px !important; }
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-role{ font-size:8px !important; padding:0 3px !important; }
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta{
+  font-size:9.5px !important; font-weight:900 !important; color:#123a57 !important; white-space:nowrap !important;
+  text-shadow:0 0 2px rgba(255,255,255,.9) !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta b{ font-size:10px !important; color:#06233c !important; }
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-fee{
+  flex:0 0 auto !important; height:22px !important; padding:0 6px !important; border-radius:999px !important;
+  font-size:9.5px !important; font-weight:900 !important;
+  background:rgba(255,255,255,.22) !important; border:1px solid rgba(8,30,52,.5) !important;
+  color:#06233c !important; box-shadow:none !important;
+}
+/* 안내 토스트(도착지 위치 안내·오류)는 상단에 맑은 반투명 1줄 토스트로 유지 */
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum.rk816f-toast{
+  position:absolute !important; top:4px !important; left:64px !important; right:90px !important; z-index:14 !important;
+  margin:0 !important; padding:3px 24px 3px 9px !important; border-radius:999px !important;
+  min-height:0 !important; height:28px !important; max-height:28px !important;
+  display:flex !important; align-items:center !important;
+  background:rgba(255,255,255,.78) !important;
+  border:1px solid rgba(56,189,248,.55) !important;
+  box-shadow:0 2px 8px rgba(2,20,40,.16) !important;
+  -webkit-backdrop-filter:blur(4px) !important; backdrop-filter:blur(4px) !important;
+  overflow:hidden !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum.rk816f-toast .rs-loading{
+  padding:0 !important; font-size:10.5px !important; line-height:1.25 !important; color:#0b2d4d !important;
+  white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;
+  display:block !important;
+}
+html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum.rk816f-toast .rs-x{ right:3px !important; width:20px !important; height:20px !important; }
+
+/* 옆 칸(rk826-glass)에 있는 경로 지도 — 옆 칸 바(0~40) 아래에서 같은 슬림 투명 스타일 */
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route.rk839-route > .tr-view-head{ top:42px !important; }
+html body .tr-pane-in.is-view.rk826-glass .tr-pane-host .tr-view-route.rk839-route > #routeSum:not([hidden]){
+  top:72px !important; left:8px !important; right:8px !important;
+}
+
+/* 100% 확대 레이어(#rk826Fs) 안의 경로 지도 — 맨 위(top 0)에서 한 줄 */
+html body #rk826Fs .tr-view-route.rk839-route > .tr-view-head{ top:4px !important; }
+
+/* ── [일반|위성] — 경로·바로출동·도로 CCTV 전부 작고 아담한 맑은 투명 미니 토글 ── */
+html body #rk827MapLayer{
+  top:4px !important; right:8px !important; z-index:15 !important;
+  height:22px !important; padding:1px !important; gap:0 !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.10) !important;
+  border:1px solid rgba(8,30,52,.42) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  box-shadow:none !important;
+}
+html body #rk827MapLayer button{
+  height:20px !important; padding:0 7px !important; font-size:9.5px !important; gap:3px !important;
+  letter-spacing:-.3px !important; color:#06233c !important; border-radius:999px !important;
+  text-shadow:0 0 2px rgba(255,255,255,.95), 0 1px 2px rgba(255,255,255,.95) !important;
+}
+html body #rk827MapLayer button.is-on[data-rk827-layer="normal"]{
+  background:rgba(255,255,255,.22) !important; border-color:rgba(8,30,52,.45) !important; color:#06233c !important;
+}
+html body #rk827MapLayer button.is-on[data-rk827-layer="sat"]{
+  background:rgba(56,189,248,.86) !important; border-color:rgba(186,230,253,.95) !important;
+  color:#04223a !important; box-shadow:none !important; text-shadow:none !important;
+}
+html body #rk827MapLayer button.is-on::before{ width:4px !important; height:4px !important; box-shadow:none !important; }
+html body #rk827MapLayer button.is-on[data-rk827-layer="sat"]::before{ background:#04223a !important; box-shadow:none !important; }
+
+html body .rk834-mapsat{
+  height:22px !important; padding:0 !important; gap:0 !important;
+  border-radius:999px !important;
+  border:1px solid rgba(8,30,52,.42) !important;
+  background:rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  box-shadow:none !important;
+}
+html body .rk834-mapsat button{
+  height:20px !important; padding:0 7px !important; font-size:9.5px !important; gap:2px !important;
+  letter-spacing:-.3px !important; border-radius:999px !important;
+}
+html body .rk834-mapsat button.is-on{
+  background:rgba(255,255,255,.22) !important;
+  box-shadow:inset 0 0 0 1px rgba(8,30,52,.8) !important;
+}
+html body .rk834-mapsat button.is-on::before{ width:4px !important; height:4px !important; }
+
+/* 다크 모드 — 미니 토글 글씨 반전 */
+@media (prefers-color-scheme: dark){
+  html body #rk827MapLayer{ border-color:rgba(255,255,255,.55) !important; background:rgba(15,23,42,.24) !important; }
+  html body #rk827MapLayer button{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95) !important; }
+  html body #rk827MapLayer button.is-on[data-rk827-layer="normal"]{ background:rgba(255,255,255,.16) !important; border-color:rgba(255,255,255,.6) !important; color:#fff !important; }
+  html body #rk827MapLayer button.is-on[data-rk827-layer="sat"]{ color:#04223a !important; text-shadow:none !important; }
+  html body .rk834-mapsat{ border-color:rgba(255,255,255,.55) !important; background:rgba(15,23,42,.24) !important; }
+  html body .rk834-mapsat button{ color:#f1f8ff !important; }
+  html body .rk834-mapsat button.is-on{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.9) !important; }
+  html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head b,
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-tx{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8) !important; }
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-route,
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta b{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95) !important; }
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta{ color:#cfe3f7 !important; text-shadow:0 1px 2px rgba(0,0,0,.95) !important; }
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-chip{ background:rgba(15,23,42,.28) !important; border-color:rgba(255,255,255,.4) !important; }
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-fee{ background:rgba(15,23,42,.28) !important; border-color:rgba(255,255,255,.55) !important; color:#f1f8ff !important; }
+}
+
+/* ── 도착 핀 포함 모든 지도 핀 — 흰 원 제거 · 투명 레키(깔끔한 실루엣) ── */
+html body .tr-root .tr-map-pin.rk839-pin{
+  background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important;
+  width:46px !important; height:46px !important; margin:-38px 0 0 -23px !important;
+  overflow:visible !important;
+}
+html body .tr-root .tr-map-pin.rk839-pin::before,
+html body .tr-root .tr-map-pin.rk839-pin::after{ display:none !important; content:none !important; border:0 !important; }
+html body .tr-root .tr-map-pin.rk839-pin img{
+  width:100% !important; height:100% !important; border-radius:0 !important; object-fit:contain !important;
+  background:transparent !important; display:block !important;
+}
+html body .tr-root .tr-map-pin.rk839-pin.start{ filter:drop-shadow(0 0 3px rgba(37,99,235,.95)) drop-shadow(0 2px 2px rgba(2,20,36,.55)); }
+html body .tr-root .tr-map-pin.rk839-pin.end{ filter:drop-shadow(0 0 3px rgba(239,68,68,.95)) drop-shadow(0 2px 2px rgba(2,20,36,.55)); }
+html body .tr-root .tr-map-pin.rk839-pin.via{ filter:drop-shadow(0 0 3px rgba(245,158,11,.95)) drop-shadow(0 2px 2px rgba(2,20,36,.55)); }
+
+/* ══ ② 유튜브 — 1/2/3분할 · 1행 가로 스와이프 목록 · 화면자동맞춤 ═════════════ */
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap,
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{
+  display:block !important; position:relative !important; overflow:hidden !important;
+  padding:0 !important; gap:0 !important; border-radius:14px !important;
+  flex:0 0 auto !important;
+  width:calc(100% - 20px) !important;
+  height:var(--rk839-h, auto) !important;
+  aspect-ratio:auto !important;
+  max-height:none !important;
+  min-height:0 !important;
+  margin:0 10px 0 !important;
+}
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap .tr-yt-frame{
+  position:absolute !important; display:block !important;
+  border:0 !important; background:#000 !important;
+}
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap .tr-yt-frame[hidden]{ display:none !important; }
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd{
+  width:30px !important; height:30px !important; font-size:13px !important; bottom:auto !important;
+}
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd[hidden]{ display:none !important; }
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap.is-split .tr-yt-snd{ display:flex !important; }
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap.is-split:not(.is-playing) .tr-yt-snd{ display:none !important; }
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap.is-split .tr-yt-empty{ display:none !important; }
+
+/* [더보기] 목록 — 모든 모드에서 1행 가로 스와이프(스크롤 스냅 · 제목 2줄 · 채널명 안 잘림) */
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-list{
+  flex:0 0 auto !important; display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+  align-items:stretch !important;
+  height:auto !important; max-height:none !important; min-height:0 !important;
+  grid-template-columns:none !important; grid-auto-rows:auto !important; align-content:stretch !important;
+  gap:8px !important; padding:2px 10px 4px !important;
+  overflow-x:auto !important; overflow-y:hidden !important;
+  -webkit-overflow-scrolling:touch !important;
+  scroll-snap-type:x mandatory !important; scroll-padding:0 10px !important;
+  touch-action:pan-x !important;
+}
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-list .tr-yt-item{
+  flex:0 0 auto !important;
+  width:min(62vw, 250px) !important; min-width:min(62vw, 250px) !important;
+  height:auto !important; min-height:70px !important;
+  scroll-snap-align:start !important; scroll-snap-stop:always !important;
+}
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-list .tr-yt-tx b{
+  display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+}
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-list .tr-yt-tx i{
+  white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; flex:0 0 auto !important;
+}
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube #ytMore{ display:none !important; }
+
+/* ══ ⑦ 만능 카메라 [문서] — 초점 · 레이저 스캔 · 자동 촬영 + 다중 스캔 바 ══════ */
+html body #ctCam[data-rk839-doc="1"] #rk839DocFx{ display:block; }
+html body #ctCam .rk839-docfx{
+  position:absolute; inset:0; z-index:40; pointer-events:none; display:none;
+}
+html body #ctCam .rk839-docfx .rk839-dcorner{
+  position:absolute; width:30px; height:30px; border:3px solid rgba(125,211,252,.95);
+  filter:drop-shadow(0 0 5px rgba(56,189,248,.85));
+}
+html body #ctCam .rk839-docfx .rk839-dcorner.tl{ left:9%; top:15%; border-right:0; border-bottom:0; border-top-left-radius:9px; }
+html body #ctCam .rk839-docfx .rk839-dcorner.tr{ right:9%; top:15%; border-left:0; border-bottom:0; border-top-right-radius:9px; }
+html body #ctCam .rk839-docfx .rk839-dcorner.bl{ left:9%; bottom:24%; border-right:0; border-top:0; border-bottom-left-radius:9px; }
+html body #ctCam .rk839-docfx .rk839-dcorner.br{ right:9%; bottom:24%; border-left:0; border-top:0; border-bottom-right-radius:9px; }
+html body #ctCam .rk839-docfx .rk839-dfocus{
+  position:absolute; left:50%; top:42%; width:118px; height:118px; margin:-59px 0 0 -59px;
+  border:2px solid rgba(250,204,21,.95); border-radius:12px; opacity:0;
+  box-shadow:0 0 12px rgba(250,204,21,.55);
+}
+html body #ctCam .rk839-docfx[data-phase="focus"] .rk839-dfocus{ opacity:1; animation:rk839Focus .42s ease both; }
+html body #ctCam .rk839-docfx[data-phase="scan"] .rk839-dfocus{ opacity:.55; }
+@keyframes rk839Focus{
+  0%{ transform:scale(1.4); opacity:.15; }
+  60%{ transform:scale(.93); opacity:1; }
+  100%{ transform:scale(1); opacity:1; }
+}
+html body #ctCam .rk839-docfx .rk839-dfocus span{
+  position:absolute; left:50%; bottom:-21px; transform:translateX(-50%);
+  font-size:10.5px; font-weight:900; color:#fde68a; white-space:nowrap;
+  text-shadow:0 1px 3px rgba(0,0,0,.95);
+}
+html body #ctCam .rk839-docfx .rk839-dlaser{
+  position:absolute; left:9%; right:9%; top:15%; height:3px; border-radius:3px; opacity:0;
+  background:linear-gradient(90deg, rgba(56,189,248,0), rgba(125,211,252,.95) 16%, #fff 50%, rgba(125,211,252,.95) 84%, rgba(56,189,248,0));
+  box-shadow:0 0 14px 4px rgba(56,189,248,.78);
+}
+html body #ctCam .rk839-docfx .rk839-dlaser.run{ opacity:1; animation:rk839Laser .9s cubic-bezier(.4,0,.6,1) 1 both; }
+@keyframes rk839Laser{
+  0%{ top:15%; opacity:0; }
+  8%{ opacity:1; }
+  90%{ opacity:1; }
+  100%{ top:76%; opacity:.15; }
+}
+html body #ctCam .rk839-docfx .rk839-dtx{
+  position:absolute; left:50%; bottom:13%; transform:translateX(-50%);
+  padding:4px 11px; border-radius:999px; white-space:nowrap;
+  background:rgba(8,20,40,.50); border:1px solid rgba(125,211,252,.55);
+  color:#eaf6ff; font-size:11px; font-weight:900; letter-spacing:-.2px;
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+}
+html body #ctCam .rk839-docbar{
+  position:absolute; left:8px; right:8px; z-index:70;
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 262px);
+  display:flex; align-items:center; gap:5px;
+  padding:6px 7px; border-radius:14px;
+  background:rgba(8,20,40,.56); border:1px solid rgba(125,211,252,.5);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  box-shadow:0 6px 18px rgba(2,10,26,.4);
+}
+html body #ctCam .rk839-docbar[hidden]{ display:none !important; }
+html body #ctCam .rk839-docbar .rk839-dcnt{
+  flex:0 0 auto; padding:0 4px; font-size:10.5px; font-weight:900; color:#bae6fd; white-space:nowrap;
+}
+html body #ctCam .rk839-docbar .rk839-dbtn{
+  flex:1 1 0; min-width:0; height:30px; padding:0 4px; border-radius:9px;
+  border:1px solid rgba(125,211,252,.55); background:rgba(255,255,255,.10);
+  color:#eaf6ff; font-family:inherit; font-size:10px; font-weight:900; letter-spacing:-.3px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html body #ctCam .rk839-docbar .rk839-dbtn.is-main{
+  background:rgba(56,189,248,.30); border-color:rgba(186,230,253,.9); color:#fff;
+}
+html body #ctCam .rk839-docbar .rk839-dbtn[disabled]{ opacity:.45; }
+html body #ctCam .rk839-docbar .rk839-dbtn:active{ transform:scale(.97); }
+html body #ctCam[data-rk839-doc="1"] #rk817bCamTabs [data-rk817b-cam="doc"]{ background:rgba(56,189,248,.34); }
+
+
+/* ══ ⑤-b 하단 견적 바 — 전체화면(경로·지도) 위 질문 채팅(rk816f-ask) : 맑은 투명 · 잘림 없는 2줄 요약 ══ */
+html[data-rko-kind="menu"] #talkRoot.tr-root.rk816f-ask #chatPane.tr-chat{ display:flex !important; }
+/* 전체화면 앱(경로·지도) 이 채팅 뒤로 꽉 차게(메뉴 모드의 «접힌» tr-app 덮어쓰기) → 지도가 맑게 비치는 하단 견적 바 */
+html[data-rko-kind="menu"] #talkRoot.tr-root.rk816f-ask .tr-app{
+  position:absolute !important; inset:0 !important; height:100% !important; max-height:none !important; flex:none !important;
+  background:transparent !important; border-radius:0 !important;
+}
+html[data-rko-kind="menu"] #talkRoot.tr-root.rk816f-ask .tr-app-views{
+  position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-height:none !important; flex:none !important;
+  background:transparent !important;
+}
+/* 메뉴 모드 «접힘 썸네일» 로 축소된 화면(transform scale)을 100% 로 펴서 지도가 채팅 뒤에 맑게 비치게 */
+html[data-rko-kind="menu"] #talkRoot.tr-root.rk816f-ask .tr-app-views > .tr-view.is-on{
+  transform:none !important; opacity:1 !important; pointer-events:none !important; width:100% !important; height:100% !important;
+}
+html body #talkRoot.tr-root.rk816f-ask #chatPane.tr-chat{
+  background:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html body #talkRoot.tr-root.rk816f-ask .tr-chat-head{
+  background:rgba(255,255,255,.16) !important; border:0 !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html body #talkRoot.tr-root.rk816f-ask .tr-msg.ai > .tr-bub{
+  background:rgba(244,251,255,.74) !important;
+  border:1px solid rgba(255,255,255,.88) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  color:#06203a !important;
+  box-shadow:0 4px 14px rgba(2,24,48,.18) !important;
+}
+/* 견적 요약(2줄 · 말줄임 없음) — .tr-bub 자체에 data-rk839-qsum="1" */
+html body #talkRoot.tr-root.rk816f-ask .tr-msg.ai > .tr-bub[data-rk839-qsum="1"],
+html body #talkRoot.tr-root #bubbles .tr-msg.ai > .tr-bub[data-rk839-qsum="1"]{
+  font-size:12.8px !important; line-height:1.42 !important; padding:7px 11px !important;
+  white-space:normal !important; overflow:visible !important;
+  -webkit-line-clamp:unset !important; max-height:none !important;
+  max-width:86% !important;
+}
+html body #talkRoot.tr-root .tr-msg.ai > .tr-bub[data-rk839-qsum="1"] .rk839-qs-l{
+  display:block !important; white-space:nowrap !important; overflow:visible !important;
+}
+html body #talkRoot.tr-root .tr-msg.ai > .tr-bub[data-rk839-qsum="1"] .rk839-qs-l + .rk839-qs-l{ margin-top:1px; }
+html body #talkRoot.tr-root .tr-msg.ai > .tr-bub[data-rk839-qsum="1"] .rk839-qs-l b{ font-weight:900; }
