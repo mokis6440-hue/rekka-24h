@@ -1,0 +1,290 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v842.css — v842 로컬 미리보기 (커밋·푸시·실서버 배포 금지 · worker.js 무수정)
+     ① 홈: 1599-4984 캡슐 ↔ 공지사항 TV 카드 윗테두리 숨통 +12px (rk-v816s.js placeCallCap 계산)
+     ② 톡방: 원형 프레임은 그대로, 투명 레키 몸체만 원 밖(위·옆)으로 빼꼼 (overflow visible)
+     ③ 경로·지도: 실패 시 빈 화면 대신 출발지·도착지 입력 칸 + [현위치] · 상단 1줄 견적 요약
+     ④ 도로 CCTV: 검색창 placeholder · 파란 마이크 겹침 · 하단 홈 라인 아이콘 · 녹화 중 빨간 테두리 + ● REC 00:00
+     ⑤ 사용설명서: 전화걸기 1줄 안내 · [내 연락처 불러오기(.vcf)] · 갤럭시 3줄 안내 · 권한 미허용 시 발광 스윕
+     ⑥ 자동인식 카메라(→ 만능 카메라) 영상 크기 상한 · 컨트롤 상시 표시
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 홈 전화 캡슐 — 높이 42→36: 상단 «렉카연대 · 24시» 칩과 겹치지 않게 덱 위로 올라가지 않고도 공지사항 TV 카드와 12px 숨통 확보 ── */
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{
+  height: 35px !important; padding: 2px 5px 2px 3px !important;
+}
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-ic{ width: 28px !important; height: 28px !important; }
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-ic svg{ width: 13px !important; height: 13px !important; }
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-num{ font-size: 15px !important; }
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-24{ height: 22px !important; padding: 0 7px 0 6px !important; font-size: 11px !important; }
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-go,
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk823-allbtn{
+  height: 28px !important; padding: 0 9px !important; border-radius: 14px !important; font-size: 12px !important;
+}
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-go b{ font-size: 13px !important; }
+
+/* ── ② 톡방 레키 프로필 — 원(프레임)은 그대로, 투명 레키 몸체만 원 밖으로 빼꼼 ── */
+html body #bubbles .tr-msg.ai{ position: relative; }
+html body #bubbles .tr-msg.ai > .rk842-avring{
+  position: absolute; left: 0; bottom: 2px; width: 50px; height: 50px; border-radius: 50%;
+  box-sizing: border-box; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle at 50% 36%, #ffffff 0%, #e0f2fe 58%, #bae6fd 100%);
+  border: 2.5px solid #fff;
+  box-shadow: 0 4px 12px rgba(14,165,233,.34), 0 0 0 2px rgba(125,211,252,.5);
+}
+html.rk-big body #bubbles .tr-msg.ai > .rk842-avring{ width: 56px; height: 56px; }
+html body #bubbles .tr-msg.ai > .tr-av{
+  position: relative; z-index: 1;
+  width: 50px !important; height: 50px !important; min-width: 50px !important; max-width: 50px !important;
+  object-fit: contain !important; object-position: 50% 50% !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; overflow: visible !important;
+  transform-origin: 50% 100% !important;
+  transform: translate(3%, -1%) scale(1.42) !important;
+  margin-bottom: 2px !important; will-change: transform;
+}
+html.rk-big body #bubbles .tr-msg.ai > .tr-av{
+  width: 56px !important; height: 56px !important; min-width: 56px !important; max-width: 56px !important;
+}
+html body #bubbles .tr-msg.ai > .tr-av[hidden]{ display: none !important; }
+html body #bubbles .tr-msg.ai video.tr-av{ display: block; filter: drop-shadow(0 2px 4px rgba(2,8,24,.22)); }
+@keyframes rk842AvSpeak{ 0%,100%{ transform: translate(3%, -1%) scale(1.42) rotate(0deg); } 50%{ transform: translate(3%, -1%) scale(1.5) rotate(-2deg); } }
+@keyframes rk842AvThink{ 0%,100%{ transform: translate(3%, -1%) scale(1.42); } 50%{ transform: translate(3%, -2.5%) scale(1.46); } }
+@keyframes rk842AvListen{ 0%,100%{ transform: translate(3%, -1%) scale(1.42); } 50%{ transform: translate(3%, -1%) scale(1.48); } }
+html body #bubbles .tr-chat.is-speaking .tr-msg.ai:last-child > .tr-av{ animation: rk842AvSpeak .62s ease-in-out infinite !important; }
+html body #bubbles .tr-chat.is-thinking .tr-msg.ai:last-child > .tr-av{ animation: rk842AvThink 1.1s ease-in-out infinite !important; }
+html body #bubbles .tr-chat.is-rec .tr-msg.ai:last-child > .tr-av{ animation: rk842AvListen .9s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce){
+  html body #bubbles .tr-msg.ai:last-child > .tr-av{ animation: none !important; }
+}
+@media (prefers-color-scheme: dark){
+  html body #bubbles .tr-msg.ai > .rk842-avring{
+    background: radial-gradient(circle at 50% 36%, #ffffff 0%, #dbeafe 56%, #93c5fd 100%) !important;
+    box-shadow: 0 4px 12px rgba(2,8,30,.55), 0 0 0 2px rgba(125,211,252,.55) !important;
+  }
+  html body #bubbles .tr-msg.ai > .tr-av{ background: transparent !important; box-shadow: none !important; }
+}
+
+/* ── ②-b «녹음된 소리가 없어요» 연속 도배 — 1줄로 접기 ───────────────────── */
+.tr-msg.rk842-miss-fold{ display: none !important; }
+
+/* ── ③ 경로·지도 — 상단 1줄 견적 요약 · 실패 시 입력 칸 ───────────────────── */
+html.rk842-routeq #hudSub{ display: none !important; }
+#rk842QTop{
+  position: absolute; left: 8px; right: 8px; top: 36px; z-index: 16;
+  display: none; align-items: center; gap: 6px; min-width: 0; height: 30px; padding: 0 10px;
+  border-radius: 999px; box-sizing: border-box;
+  background: rgba(255,255,255,.86);
+  border: 1px solid rgba(56,189,248,.55);
+  box-shadow: 0 3px 12px rgba(2,20,40,.16);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-family: Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  pointer-events: none;
+}
+html.rk842-routeq #rk842QTop{ display: flex; }
+#rk842QTop .rk842-qt-route{
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 11.5px; font-weight: 900; letter-spacing: -.35px; color: #06233c;
+}
+#rk842QTop .rk842-qt-route b{ color: #0b56a8; font-weight: 900; }
+#rk842QTop .rk842-qt-note{
+  flex: 0 0 auto; white-space: nowrap; font-size: 9px; font-weight: 800; color: #2f6ea8;
+  padding: 1px 5px; border-radius: 999px; background: rgba(56,189,248,.16); border: 1px solid rgba(56,189,248,.4);
+}
+@media (prefers-color-scheme: dark){
+  #rk842QTop{ background: rgba(18,32,52,.86); border-color: rgba(125,211,252,.45); }
+  #rk842QTop .rk842-qt-route{ color: #eaf4ff; }
+  #rk842QTop .rk842-qt-route b{ color: #8ecbff; }
+  #rk842QTop .rk842-qt-note{ color: #bfe3ff; background: rgba(56,189,248,.2); }
+}
+
+/* 실패(위치 못 찾음) — 빈 지도 대신 출발지·도착지 입력 칸 + [현위치] */
+html.rk842-routeform .tr-view-route #routeMap{ display: none !important; }
+html.rk842-routeform .tr-view-route #rk827MapLayer{ display: none !important; }
+#rk842RouteForm{
+  position: absolute; left: 10px; right: 10px; top: 44px; bottom: 14px; z-index: 13;
+  display: none; flex-direction: column; justify-content: center; gap: 9px; box-sizing: border-box;
+  padding: 14px 12px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(238,247,255,.9) 100%);
+  border: 1px solid rgba(125,176,222,.55);
+  box-shadow: 0 12px 30px -14px rgba(11,44,84,.35);
+  font-family: Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+html.rk842-routeform #rk842RouteForm{ display: flex; }
+#rk842RouteForm .rk842-rf-hd{ display: flex; flex-direction: column; gap: 2px; }
+#rk842RouteForm .rk842-rf-hd b{ font-size: 15px; font-weight: 900; color: #0b2d4d; letter-spacing: -.4px; }
+#rk842RouteForm .rk842-rf-hd span{ font-size: 11.5px; font-weight: 700; color: #4a6c8c; }
+#rk842RouteForm .rk842-rf-row{
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  height: 46px; padding: 0 6px 0 10px; border-radius: 14px; background: #fff;
+  border: 1.5px solid #9fc0dc;
+}
+#rk842RouteForm .rk842-rf-row > span{ flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #146dc7; min-width: 26px; }
+#rk842RouteForm .rk842-rf-row input{
+  flex: 1 1 auto; min-width: 0; height: 40px; border: 0 !important; outline: none; background: transparent !important;
+  font-family: inherit; font-size: 15px; font-weight: 800; color: #0b2d4d; padding: 0 2px;
+}
+#rk842RouteForm .rk842-rf-row input::placeholder{ color: #8aa2b8; font-weight: 700; }
+#rk842RouteForm .rk842-rf-here{
+  flex: 0 0 auto; height: 34px; padding: 0 10px; border-radius: 999px; border: 1.5px solid #7fb6e8;
+  background: #eaf5ff; color: #0b56a8; font-family: inherit; font-size: 11.5px; font-weight: 900; white-space: nowrap; cursor: pointer;
+}
+#rk842RouteForm .rk842-rf-go{
+  height: 50px; border-radius: 15px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg,#1d8bf1 0%,#0f62c4 100%); color: #fff;
+  font-family: inherit; font-size: 15.5px; font-weight: 900; letter-spacing: -.3px;
+  box-shadow: 0 10px 20px -10px rgba(15,98,196,.65);
+}
+#rk842RouteForm .rk842-rf-go:active{ transform: scale(.98); }
+@media (prefers-color-scheme: dark){
+  #rk842RouteForm{ background: linear-gradient(180deg, rgba(18,32,52,.95) 0%, rgba(12,24,42,.92) 100%); border-color: rgba(125,176,222,.4); }
+  #rk842RouteForm .rk842-rf-hd b{ color: #eaf4ff; }
+  #rk842RouteForm .rk842-rf-hd span{ color: #a9c4dd; }
+  #rk842RouteForm .rk842-rf-row{ background: #10233a; border-color: rgba(125,176,222,.45); }
+  #rk842RouteForm .rk842-rf-row input{ color: #eaf4ff; }
+}
+
+/* ── ④ 도로 CCTV — 검색창 placeholder · 파란 마이크 · 홈 라인 아이콘 ──────── */
+body #cctv-sheet .cctv-search .cctv-q::placeholder{
+  color: #7c93aa !important; opacity: 1 !important; font-weight: 700 !important;
+}
+body #cctv-sheet .cctv-search .cctv-qbox .cctv-q{ padding-right: 42px !important; }
+body #cctv-sheet .cctv-search .cctv-mic{
+  width: 30px !important; height: 30px !important; min-width: 30px !important; min-height: 30px !important; max-height: 30px !important;
+  right: 4px !important; top: 50% !important; transform: translateY(-50%) !important;
+  padding: 0 !important; border-radius: 50% !important; border: 0 !important;
+  background-image: linear-gradient(140deg,#38bdf8 0%,#0284c7 52%,#0369a1 100%) !important;
+  box-shadow: 0 2px 9px rgba(2,132,199,.42), inset 0 0 0 1px rgba(255,255,255,.6) !important;
+}
+body #cctv-sheet .cctv-search .cctv-mic:active{ transform: translateY(-50%) scale(.94) !important; }
+body #cctv-sheet .cctv-search .cctv-mic.on{
+  background-image: linear-gradient(140deg,#fb7185 0%,#e11d48 55%,#9f1239 100%) !important;
+}
+body #cctv-sheet .cctv-search .cctv-mic .rk-ico{ width: 15px !important; height: 15px !important; }
+/* 하단 «홈» — 구형 사각 레키 아이콘 → 다른 버튼과 같은 라인 홈 아이콘 */
+body #cctv-sheet #cctv-bnav .cnvb.home .cnvb-ic{
+  width: 38px !important; height: 38px !important; min-height: 38px !important; min-width: 38px !important; border-radius: 12px !important;
+  background: #ffffff !important; background-image: none !important; color: #0369a1 !important;
+  box-shadow: inset 0 0 0 1.5px rgba(2,132,199,.26), 0 2px 7px rgba(2,40,70,.1) !important;
+  overflow: visible !important;
+}
+body #cctv-sheet #cctv-bnav .cnvb.home .cnvb-ic svg{ width: 20px !important; height: 20px !important; display: block; }
+body #cctv-sheet #cctv-bnav .cnvb.home .cnvb-ic img{ display: none !important; }
+@media (max-width: 380px){
+  body #cctv-sheet #cctv-bnav .cnvb.home .cnvb-ic{ width: 36px !important; height: 36px !important; }
+}
+
+/* 녹화 중인 칸 — 빨간 테두리 + 좌상단 ● REC 00:00 (빨간 점 깜빡임) */
+.rkc-rt, #cctv-stage, #cctv-stage2{ position: relative; }
+.rkc-rt.rk842-rec-on,
+#cctv-stage.rk842-rec-on,
+#cctv-stage2.rk842-rec-on{
+  outline: 2.5px solid #ef4444 !important; outline-offset: -2.5px !important;
+  box-shadow: 0 0 0 2px rgba(239,68,68,.45), 0 0 14px rgba(239,68,68,.5) !important;
+}
+.rk842-rec{
+  position: absolute !important; left: 6px !important; top: 6px !important; z-index: 9 !important;
+  display: inline-flex; align-items: center; gap: 4px; height: 21px; padding: 0 8px 0 6px;
+  border-radius: 999px; background: rgba(185,28,28,.94); color: #fff;
+  font-family: Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+  font-size: 10px; font-weight: 900; letter-spacing: .2px; line-height: 1;
+  pointer-events: none; box-shadow: 0 2px 8px rgba(127,29,29,.55), 0 0 0 1px rgba(255,255,255,.4) inset;
+}
+.rk842-rec i{ width: 7px; height: 7px; border-radius: 50%; background: #fff; display: inline-block; animation: rk842RecBlink 1s steps(1,end) infinite; }
+.rk842-rec em{ font-style: normal; font-variant-numeric: tabular-nums; }
+@keyframes rk842RecBlink{ 0%, 49%{ opacity: 1; } 50%, 100%{ opacity: .12; } }
+@media (prefers-reduced-motion: reduce){ .rk842-rec i{ animation: none !important; } }
+
+/* 녹화 종료 배너 — [녹화 검색에서 바로 보기] + 폰 다운로드 폴더 안내 */
+#rk842RecDone{
+  position: fixed; left: 10px; right: 10px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 220;
+  display: none; align-items: center; gap: 8px; padding: 9px 10px 9px 12px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(236,247,255,.94) 100%);
+  border: 1.5px solid rgba(56,189,248,.65);
+  box-shadow: 0 14px 30px -12px rgba(6,42,82,.45);
+  font-family: Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+html.rk842-rec-done #rk842RecDone{ display: flex; }
+#rk842RecDone .rk842-rd-tx{ flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 800; color: #0b2d4d; line-height: 1.35; }
+#rk842RecDone .rk842-rd-tx b{ color: #0b56a8; }
+#rk842RecDone .rk842-rd-go{
+  flex: 0 0 auto; height: 38px; padding: 0 11px; border-radius: 12px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg,#1d8bf1 0%,#0f62c4 100%); color: #fff;
+  font-family: inherit; font-size: 11.5px; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 8px 16px -8px rgba(15,98,196,.65);
+}
+#rk842RecDone .rk842-rd-x{
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; border: 1.5px solid #9fc0dc; background: #fff; color: #0b3a5c;
+  font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+}
+@media (prefers-color-scheme: dark){
+  #rk842RecDone{ background: linear-gradient(180deg, rgba(18,32,52,.97) 0%, rgba(12,24,42,.94) 100%); border-color: rgba(125,211,252,.5); }
+  #rk842RecDone .rk842-rd-tx{ color: #eaf4ff; }
+  #rk842RecDone .rk842-rd-x{ background: #12283f; border-color: rgba(125,176,222,.5); color: #dff0ff; }
+}
+
+/* ── ⑤ 사용설명서 — 전화걸기 1줄 안내 · .vcf · 갤럭시 3줄 안내 · 권한 발광 ── */
+#rk816mManual .rk842-perm-line{
+  margin: 6px 2px 0; font-size: 11.5px; font-weight: 800; color: #1c5f93; letter-spacing: -.2px;
+  display: flex; align-items: center; gap: 5px;
+}
+#rk816mManual .rk842-perm-line i{ font-style: normal; }
+#rk816mManual .rk842-perm-vcf{ display: flex; align-items: center; gap: 6px; margin: 8px 0 0; flex-wrap: wrap; }
+#rk816mManual .rk842-vcf-btn{
+  flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 12px; border-radius: 13px; cursor: pointer;
+  border: 1.5px solid #7fb6e8; background: linear-gradient(180deg,#ffffff 0%,#eaf5ff 100%); color: #0b56a8;
+  font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px -6px rgba(17,46,86,.28);
+}
+#rk816mManual .rk842-vcf-btn:active{ transform: scale(.98); }
+#rk816mManual .rk842-gal-link{
+  flex: 0 0 auto; height: 42px; padding: 0 10px; border-radius: 13px; cursor: pointer;
+  border: 1.5px dashed #9fc0dc; background: #f6fbff; color: #1c5f93;
+  font-family: inherit; font-size: 11.5px; font-weight: 900; white-space: nowrap;
+}
+#rk816mManual .rk842-gal-steps{
+  margin: 8px 0 0; padding: 9px 10px 9px 26px; border-radius: 13px; background: #f2f9ff; border: 1px solid #cbe4f8;
+  font-size: 11.5px; font-weight: 700; color: #173f63; line-height: 1.55;
+}
+#rk816mManual .rk842-gal-steps[hidden]{ display: none !important; }
+#rk816mManual .rk842-gal-steps b{ color: #0b56a8; font-weight: 900; }
+#rk816mManual .m-perm-btn.rk842-glow{
+  position: relative !important; overflow: hidden !important;
+  animation: rk842PermPulse 1.9s ease-in-out infinite !important;
+}
+#rk816mManual .m-perm-btn.rk842-glow::after{
+  content: ""; position: absolute; top: -40%; bottom: -40%; left: 0; width: 38%; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.6) 48%, rgba(255,255,255,0) 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: rk842PermSweep 2.6s ease-in-out infinite;
+}
+@keyframes rk842PermPulse{
+  0%, 100%{ box-shadow: 0 0 0 0 rgba(56,189,248,0), 0 8px 18px -8px rgba(2,132,199,.55); }
+  50%{ box-shadow: 0 0 0 5px rgba(56,189,248,.30), 0 8px 22px -6px rgba(2,132,199,.72); }
+}
+@keyframes rk842PermSweep{
+  0%{ transform: translateX(-160%) skewX(-18deg); }
+  55%{ transform: translateX(300%) skewX(-18deg); }
+  100%{ transform: translateX(300%) skewX(-18deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  #rk816mManual .m-perm-btn.rk842-glow{ animation: none !important; }
+  #rk816mManual .m-perm-btn.rk842-glow::after{ animation: none !important; opacity: 0; }
+}
+.rk842-gal-sheet{
+  margin: 8px 0 2px; padding: 9px 11px; border-radius: 13px; background: #f2f9ff; border: 1.5px solid #cbe4f8;
+  font-family: Pretendard,"Noto Sans KR",-apple-system,sans-serif;
+}
+.rk842-gal-sheet > b{ display: block; font-size: 12px; font-weight: 900; color: #0b56a8; margin-bottom: 4px; }
+.rk842-gal-sheet ol{ margin: 0; padding-left: 18px; font-size: 11.5px; font-weight: 700; color: #173f63; line-height: 1.55; }
+.rk842-gal-sheet ol b{ color: #0b56a8; }
+
+/* ── ⑥ 만능 카메라 — 영상 크기 상한 · 컨트롤 상시 표시 ─────────────────────── */
+#ctCam{ position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: 100vw !important; max-height: 100dvh !important; overflow: hidden !important; }
+#ctCam .ct-cam-frame{ position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; max-width: 100% !important; max-height: 100% !important; overflow: hidden !important; z-index: 1 !important; }
+#ctCam .ct-cam-video, #ctCam video, #ctCam #ctCamShot, #ctCam img{ max-width: 100% !important; max-height: 100% !important; }
+#ctCam .ct-cam-video{ position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; }
+#ctCam .ct-cam-shot{ object-fit: contain !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+#ctCam .ct-cam-top, #ctCam .ct-cam-bot, #ctCam .ct-cam-tools, #ctCam #rk817bCamTabs, #ctCam .ct-cam-guide, #ctCam .ct-cam-toast{ z-index: 58 !important; }
+#ctCam[data-mode="full"] .ct-cam-top{ position: absolute !important; top: env(safe-area-inset-top, 0px) !important; left: 0 !important; right: 0 !important; }
+#ctCam[data-mode="full"] .ct-cam-bot{ position: absolute !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important; }
+#ctCam[data-mode="full"] .ct-cam-tools{ position: absolute !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 112px) !important; }

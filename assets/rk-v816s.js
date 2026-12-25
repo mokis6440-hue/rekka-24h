@@ -800,12 +800,34 @@
     var bandTop = dr.top, bandBottom = (cr && cr.top > dr.top) ? cr.top : dr.top + 44;
     var h = w.offsetHeight || 34;
     var gap = bandBottom - bandTop;
-    var top = (gap >= h + 2) ? (bandTop + (gap - h) / 2 - pr.top) : (bandTop - pr.top - 2);
-    if (top < 2) top = 2;
-    w.style.top = Math.round(top) + 'px';
+    /* v842 — 캡슐 아래·카드 윗테두리 사이 숨통 +12px: 덱 위쪽 여유를 최대 16px까지 써서 캡슐을 살짝 올린다(겹침 0 유지)
+     · top 은 «실제 offsetParent» 기준 (pfStage) → 뷰포트 좌표로 계산한 뒤 offsetParent.top 을 뺀다 */
+    var EXTRA = 13;
+    var op = w.offsetParent || pf;
+    var opTop = (op && op.getBoundingClientRect) ? op.getBoundingClientRect().top : pr.top;
+    var upMax = Math.min(16, Math.max(0, bandTop - pr.top - 2));
+    var topBound = bandTop - upMax;
+    /* v842 — 상단 «렉카연대 · 24시» 칩과 가로로 겹치는 자리면 칩 아래로: 캡슐이 칩을 덮지 않게 */
     try {
+      var chipEl = pf.querySelector('.tr-pf-top .tr-pf-chip');
+      if (chipEl && chipEl.offsetParent !== null) {
+        var cpr = chipEl.getBoundingClientRect(), wpr = w.getBoundingClientRect();
+        if (cpr.width > 1 && cpr.bottom > pr.top && cpr.right > wpr.left - 4 && cpr.left < wpr.right + 4) topBound = Math.max(topBound, cpr.bottom + 1);
+      }
+    } catch (eCh) {}
+    var gap2 = bandBottom - topBound;
+    var wantVp = (gap2 >= h + EXTRA) ? (topBound + (gap2 - h - EXTRA) / 2)
+      : (topBound + Math.max(0, gap2 - h - 13));
+    if (wantVp < pr.top + 2) wantVp = pr.top + 2;
+    var top = wantVp - opTop;
+    if (top < 2) top = 2;
+    /* rk-v840.css 의 `top:24px !important` 를 이기려면 인라인 !important 로 넣어야 실제로 움직인다 (v842) */
+    try { w.style.setProperty('top', Math.round(top) + 'px', 'important'); } catch (eSI) { w.style.top = Math.round(top) + 'px'; }
+    try {
+      var _wr = w.getBoundingClientRect();
       window.__rk816sCallPos = { top: Math.round(top), h: h, gap: Math.round(gap), bandTop: Math.round(bandTop), bandBottom: Math.round(bandBottom),
-        cardTop: cr ? Math.round(cr.top) : null, overlapCard: cr ? Math.max(0, Math.round(w.getBoundingClientRect().bottom - cr.top)) : 0 };
+        cardTop: cr ? Math.round(cr.top) : null, overlapCard: cr ? Math.max(0, Math.round(_wr.bottom - cr.top)) : 0,
+        bottomGap: cr ? Math.round(cr.top - _wr.bottom) : null, topGap: Math.round(_wr.top - pr.top) };
     } catch (e0) {}
   }
 

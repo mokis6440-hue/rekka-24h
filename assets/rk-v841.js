@@ -22,7 +22,8 @@
   var SIZE_KEY = 'rk841_card_size_v1';
   var SIZES = ['sm', 'md', 'lg'];
   var SIZE_LB = { sm: '작게', md: '보통', lg: '크게' };
-  var MISS_RE = /잘 못 들었어요|주변 소음은 듣지 않았어요/;
+  var MISS_RE = /잘 못 들었어요|주변 소음은 듣지 않았어요|녹음된 소리가 없어요/;
+  var NOAUDIO_RE = /녹음된 소리가 없어요/;
   var HINT_2 = '마이크 버튼 누르고 말씀해 주세요';
   var HINT_3 = '아직 안 들렸어요 — 마이크 버튼 누르고 말씀해 주세요';
 
@@ -41,7 +42,7 @@
     eqTop: false, eqMoves: 0, eqRect: null, eqGap: 0,
     kbHome: false, kbRuns: 0, kbOnCount: 0,
     baseH: 0, baseW: 0,
-    miss: 0, missRewrites: 0, missLog: [],
+    miss: 0, missRewrites: 0, missLog: [], noAudioRows: [], missFolded: 0,
     icons: { cam: 0, cont: 0, led: 0 },
     ticks: 0, last: null
   };
@@ -303,17 +304,31 @@
   function onBubbleAdded(node) {
     if (!node || node.nodeType !== 1 || !node.classList || !node.classList.contains('tr-msg')) return;
     if (node.classList.contains('user')) {
-      if (!node.classList.contains('tr-utype') && String(node.textContent || '').trim().length > 0) S.miss = 0;
+      if (!node.classList.contains('tr-utype') && String(node.textContent || '').trim().length > 0) { S.miss = 0; S.noAudioRows = []; }
       return;
     }
     if (node.classList.contains('ai') || node.classList.contains('sys')) {
       var tx = bubbleText(node);
       if (MISS_RE.test(tx)) {
         S.miss++;
-        if (S.miss >= 2) { try { rewriteMiss(node, S.miss); } catch (e0) {} }
+        if (NOAUDIO_RE.test(tx)) {
+          /* v842 — «녹음된 소리가 없어요» 연속 도배 방지: 1줄만 남기고 접아서 친절 힌트로 교체(내 발화 후 초기화) */
+          S.noAudioRows.push(node);
+          var nn = S.noAudioRows.length;
+          if (nn >= 2) {
+            for (var ii = 1; ii < nn; ii++) {
+              try { S.noAudioRows[ii].classList.add('rk842-miss-fold'); S.noAudioRows[ii].setAttribute('aria-hidden', 'true'); } catch (eFold) {}
+            }
+            var first = S.noAudioRows[0];
+            if (first.getAttribute('data-rk841-hint') !== String(nn)) { try { rewriteMiss(first, nn); } catch (eFold2) {} }
+            S.missFolded = nn - 1;
+          }
+        } else if (S.miss >= 2) {
+          try { rewriteMiss(node, S.miss); } catch (e0) {}
+        }
         /* 3회째부터도 짧은 힌트 (2회째: HINT_2 · 3회+: HINT_3) */
       } else if (node.classList.contains('ai') && tx.trim().length > 0) {
-        S.miss = 0;
+        S.miss = 0; S.noAudioRows = [];
       }
     }
   }
@@ -378,7 +393,7 @@
         eqParent: eq && eq.parentNode ? (eq.parentNode.id || eq.parentNode.className || '') : '',
         eqR: R(eq),
         kbHome: S.kbHome, kbRuns: S.kbRuns, kbOnCount: S.kbOnCount, last: S.last,
-        miss: S.miss, missRewrites: S.missRewrites, missLog: S.missLog.slice(),
+        miss: S.miss, missRewrites: S.missRewrites, missLog: S.missLog.slice(), missFolded: S.missFolded, noAudioRows: S.noAudioRows.length,
         icons: { cam: S.icons.cam, cont: S.icons.cont, led: S.icons.led },
         htmlClass: htmlEl().className, htmlCard: htmlEl().getAttribute('data-rk841-card'), htmlMic: htmlEl().getAttribute('data-rk841-mic'),
         ticks: S.ticks
