@@ -130,7 +130,7 @@ html #rk-cf-splash {
 #rk-cf-splash .cf-center { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
 /* 공식 원형 로고 */
-#rk-cf-splash .cf-emblem { position: relative; z-index: 3; width: clamp(54px, 15.5vw, 66px); aspect-ratio: 1; margin-bottom: -16px; animation: cfPop .5s cubic-bezier(.2, .9, .3, 1.1) .04s both; }
+#rk-cf-splash .cf-emblem { position: relative; z-index: 3; width: clamp(54px, 15.5vw, 66px); aspect-ratio: 1; margin-top: clamp(58px, 11vh, 108px); margin-bottom: 0; animation: cfPop .5s cubic-bezier(.2, .9, .3, 1.1) .04s both; }   /* v843 — «편리함을 내 손에»와 «렉카연대 · 레키와 함께» 정중앙 빈 공간으로 이동 */
 #rk-cf-splash .cf-emblem .cf-logo {
   position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff;
   box-shadow: 0 0 0 2px rgba(253, 224, 71, .78), 0 0 0 5px rgba(125, 211, 252, .16), 0 10px 28px rgba(2, 10, 30, .58), 0 0 34px rgba(56, 189, 248, .5);
@@ -215,10 +215,6 @@ html #rk-cf-splash {
   <i class="cf-frame" aria-hidden="true"></i>
   <div class="cf-top" aria-hidden="true"><i></i><span>REKKA YEONDAE · 24H</span><i></i></div>
   <div class="cf-center">
-    <div class="cf-emblem">
-      <span class="cf-ring" aria-hidden="true"></span>
-      <img class="cf-logo" src="assets/logo-orb.png?v=800u" alt="렉카연대 공식 로고" width="66" height="66" decoding="async">
-    </div>
     <div class="cf-screen">
       <video class="cf-video" autoplay muted playsinline loop preload="auto" poster="assets/rekki-cf-intro-semi.jpg?v=820" width="960" height="540" aria-label="렉카연대 레키가 추레라(세미 트레일러)를 끄는 영상" tabindex="-1" disablepictureinpicture>
         <source src="assets/rekki-cf-intro-semi.webm?v=820" type="video/webm">
@@ -229,6 +225,11 @@ html #rk-cf-splash {
       <p class="cf-l1"><span class="w">미래를 보다,</span> <span class="g">현실을 산다.</span></p>
       <p class="cf-l2">편리함을 내 손에</p>
       <i class="cf-rule" aria-hidden="true"></i>
+    </div>
+    <!-- v843 — 원형 렉카연대 로고: 이미지 위 테두리 → «편리함을 내 손에» 문구 아래 빈 중앙 공간 -->
+    <div class="cf-emblem">
+      <span class="cf-ring" aria-hidden="true"></span>
+      <img class="cf-logo" src="assets/logo-orb.png?v=800u" alt="렉카연대 공식 로고" width="66" height="66" decoding="async">
     </div>
   </div>
   <div class="cf-foot">

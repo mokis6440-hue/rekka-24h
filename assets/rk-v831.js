@@ -49,8 +49,8 @@
   'snow-walk': ["snow-walk-1", "snow-walk-2", "snow-walk-3"],
   'snow-sled': ["snow-sled-1", "snow-sled-2"],
   'snow-storm': ["snow-storm-1", "snow-storm-2"],
-  'christmas': ["xmas-3", "xmas-5"],   /* v834 — 가로수 꼬마전구 도로 위 붉은/흰 차량 불빛 궤적 xmas-4 제외 · v832 의 xmas-2 제외 유지 · 차분한 보케·트리·눈길만 */
-                                       /* v838 — xmas-1(붉은·노란 번쩍이는 보케) 완전 삭제(#172276·#172310 «지금 보여지는 영상 삭제») · christmas 그룹 전체(xmas-3·xmas-5)는 밤 장면이라 일몰~일출(band=night)에만 */
+  'christmas': [],   /* v843 — xmas-3·xmas-5(붉은·초록·노란 보케)까지 완전 제외(#174300 «보케 배경영상 삭제»): 크리스마스 기간에도 깔끔한 겨울 밤/바다뷰·한강뷰만 재생 */
+                     /* (v834 xmas-4 · v832 xmas-2 · v838 xmas-1 제외에 이어 크리스마스 그룹 빈 배열 → buildPlaylist 의 xmasOn=false 로 일반 밤 그룹 사용) */
   'beach': ["beach-1", "beach-2", "beach-3", "beach-4", "beach-5"],
   'dawn': ["dawn", "dawn-2", "dawn-3", "dawn-4"],
   'sunset': ["sunset", "sunset-alt", "sunset-2", "sunset-3", "sunset-4"],
