@@ -7069,7 +7069,10 @@
       audioUrl = url; audioEl = a;
       try {
         var ctx = ensureCtx();
-        if (ctx) {
+        /* v845 (#177523) — Android Chrome 은 AudioContext 가 suspended 인 상태에서 createMediaElementSource 로
+           <audio> 를 연결하면 그 소리가 통째로 무음 재생된다. ctx.state === 'running' 일 때만 그래프에 연결하고,
+           그 외에는 기본 <audio> 직접 재생(실패 시 speechSynthesis 폴백 유지). */
+        if (ctx && ctx.state === 'running') {
           var src = ctx.createMediaElementSource(a);
           var an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.68;
           src.connect(an); an.connect(ctx.destination);

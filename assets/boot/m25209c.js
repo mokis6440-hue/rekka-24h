@@ -158,7 +158,10 @@ function rkLoudBoost(el) {
     if (!window._rkAC) window._rkAC = new AC();
     var ac = window._rkAC;
     try { if (ac.state !== 'running') ac.resume(); } catch (e0) {}
-    /* 아직 잠들어 있으면(제스처 전) 실시간 목소리는 그래프에 넣지 않고 요소 그대로 재생한다 */
+    /* v845 (#177523) — Android Chrome 에서 AudioContext 가 suspended 인 상태로 <audio> 를 createMediaElementSource
+       에 연결하면 소리가 통째로 무음 재생된다. running 일 때만 그래프에 연결하고, 그 외에는 기본 <audio> 직접 재생.
+       (아직 잠들어 있으면 실시간 목소리·TTS 모두 그래프에 넣지 않고 요소 그대로 재생한다) */
+    if (ac.state !== 'running') return false;
     if (el.id === 'rk-rt-audio' && ac.state !== 'running') return false;
     var src = ac.createMediaElementSource(el);
     /* v578 — 안드로이드 크롬에서 실시간 목소리가 수화기 쪽에서 새어 나오는 것처럼 작게 들리던 문제:
