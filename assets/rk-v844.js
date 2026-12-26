@@ -185,7 +185,15 @@
       gallerySaveOrShare(shots[shots.length - 1].dataUrl, '렉카연대_촬영_' + ymd() + '_' + hms() + '.jpg', true);
       return;
     }
-    if (k === 'rk844MDoc') { var d = id('ctDocScan'); if (d) { d.click(); setMore(false); } else { var td = q('#rk817bCamTabs [data-rk817b-cam="doc"]'); if (td) td.click(); setMore(false); } return; }
+    /* v858 — «문서 스캔» 은 촬영 모드 [문서] 탭으로(자동인식 카메라·문서 모드). v816z 가 #ctDocScan 을 «문서 펴기»로 바꿔서
+       탭(#rk817bCamTabs [data-rk817b-cam="doc"])을 먼저 누르고, 탭이 없을 때만 #ctDocScan 으로 폴백한다 */
+    if (k === 'rk844MDoc') {
+      var dtab = q('#rk817bCamTabs [data-rk817b-cam="doc"]');
+      setMore(false);
+      if (dtab) { dtab.click(); return; }
+      var d = id('ctDocScan'); if (d) d.click();
+      return;
+    }
     if (k === 'rk844MUndo') { var u = id('ctDocUndo'); if (u) u.click(); setMore(false); return; }
     if (k === 'rk844MMode') {
       var tabs = qa('#rk817bCamTabs [data-rk817b-cam]');

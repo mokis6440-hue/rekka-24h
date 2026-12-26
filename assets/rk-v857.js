@@ -82,7 +82,10 @@
       var b = out;
       if (RE_CMD_TAIL.test(out)) {
         var body = out.replace(RE_CMD_TAIL, '').replace(/\s+/g, ' ').trim();
-        out = body ? (body + ' 틀어줘') : '';
+        /* v858 — 남는 검색어가 없는 명령(«노래를 틀어주라고?»·«다시 틀어줘»)은 빈 문자열로 뭉개지 않고 원문 그대로
+           /api/intent 로 보낸다 → 유튜브 resume(이어 재생) 판정과 두 번 처리(이중 꼬리 제거) 0 */
+        if (!body) { out = s; break; }
+        out = body + ' 틀어줘';
       } else if (RE_RANIKKA.test(out)) {
         var cand = out.replace(RE_RANIKKA, '').replace(/\s+/g, ' ').trim();
         if (cand.length >= 2) out = cand;

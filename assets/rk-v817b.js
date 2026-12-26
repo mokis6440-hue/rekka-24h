@@ -69,10 +69,13 @@
 
   function syncCamTabs() {
     var cam = camEl(); if (!cam) return;
-    cam.setAttribute('data-rk817b-cam', CAM.mode);
+    /* v858 — 문서 스캔 모드(rk839 data-rk839-doc=1) 동안에는 아래 탭도 «문서» 가 켜져 보이게 */
+    var eff = CAM.mode;
+    try { if (cam.getAttribute && cam.getAttribute('data-rk839-doc') === '1') eff = 'doc'; } catch (eM858) {}
+    cam.setAttribute('data-rk817b-cam', eff);
     var list = document.querySelectorAll('#rk817bCamTabs [data-rk817b-cam]');
     Array.prototype.forEach.call(list, function (b) {
-      var on = b.getAttribute('data-rk817b-cam') === CAM.mode;
+      var on = b.getAttribute('data-rk817b-cam') === eff;
       b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     var rec = document.getElementById('rk817bRec');

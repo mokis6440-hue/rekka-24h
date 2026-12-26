@@ -9,7 +9,7 @@
   'use strict';
 
   var W = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var REKKI_IMG = 'assets/opt/rekki-video-v848-448.webp?v=848';   /* v802s4 — 말풍선 옆 미니 아바타는 영상 속 레키 모습(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대), 움직임은 rk-v848.css에서 눈 깜빡임·입 움직임만 작게 */
+  var REKKI_IMG = 'assets/opt/rekki-mascot-224.webp?v=858';   /* v802s4 — 말풍선 옆 미니 아바타는 영상 속 레키 모습(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대), 움직임은 rk-v848.css에서 눈 깜빡임·입 움직임만 작게 */
   /* v813d — 지도 핀 1규칙: 4+1 CCTV 지도의 동그란 파란 «레키 핀»(흰 테두리·원형·깔끔한 그림자)과 같은 3D 레키 컷 */
   var REKKI_PIN_IMG = 'assets/opt/rekki-3d-pin-160.webp?v=600';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
@@ -4823,8 +4823,132 @@
       ? ('네! 내 차 정보 → 견인 업체 화면을 열었어요. 저장된 업체 «' + saved + '» 정보가 보여요 — 고쳐 저장하거나 사업자등록증 사진을 올리면 자동으로 채워 드려요.')
       : '네! 내 차 정보 → 견인 업체 화면을 열었어요. 사업자등록증 사진을 카메라·갤러리로 올리면 상호·대표자·등록번호·지역·업종을 자동으로 채워 드려요.';
   }
+  /* ══════════════════════════════════════════════════════════════════════════
+     v858 — /api/intent 구조화 params 최우선 처리
+       · 유튜브 3분류: play(검색·재생) / resume(이어 재생 · 빈 검색 금지) / open(화면만 · stopMusic 절대 금지)
+       · 견적: quote_calc(채팅에 항목별 원(₩)만 · 화면 전환·요금표 자동 열기 0 · reset_vehicle 특장 누수 0 · usePrevious 즉시 계산)
+       · open_sheet 는 기존 표준요금표/계산서 열기 경로에 맡긴다(undefined).
+     ══════════════════════════════════════════════════════════════════════════ */
+  function rk858YtLoaded() {
+    try {
+      if (ytState && ytState.items && ytState.items.length) return true;
+      if (ytFrame && ytFrame.getAttribute && ytFrame.getAttribute('data-vid')) return true;
+    } catch (e0) {}
+    return false;
+  }
+  function rk858YtActionOf(intent, p) {
+    if (!intent || !p || typeof p !== 'object') return '';
+    if (String(intent.intent || '') !== 'youtube') return '';
+    var a = String(p.ytAction || p.action || intent.action || '').trim();
+    return (a === 'play' || a === 'resume' || a === 'open') ? a : '';
+  }
+  function rk858QuoteFromParams(p, text) {
+    var ton = Number(p.tonnage) > 0 ? Number(p.tonnage) : 0;
+    var loadTon = Number(p.loadTon) > 0 ? Number(p.loadTon) : 0;
+    var km = Number(p.km) > 0 ? Number(p.km) : 0;
+    var origin = String(p.origin || '').trim();
+    var dest = String(p.dest || '').trim();
+    var labels = [];
+    try { if (p.specialLabels && p.specialLabels.length) labels = p.specialLabels.filter(function (x) { return !!x; }).map(String); } catch (eL0) { labels = []; }
+    if (!ton && !loadTon && !km && !origin && !dest) return null;
+    var slots = null;
+    try { slots = rkQuoteExtract(text); } catch (eS0) { slots = null; }
+    if (!slots) slots = {};
+    var specialPct = labels.length ? 30 : 0;
+    slots.vehicleTon = ton || 0;
+    slots.cargoTon = loadTon || 0;
+    slots.loaded = loadTon > 0;
+    slots.km = km;
+    slots.origin = origin;
+    slots.dest = dest;
+    slots.via = '';
+    slots.specialLabels = labels.slice();
+    slots.specialPct = specialPct;
+    if (!slots.specialTypes) slots.specialTypes = [];
+    var conds = [];
+    try { conds = (slots.conditions || []).filter(function (c) { return c && c.k !== 'highway'; }); } catch (eC0) { conds = []; }
+    if (p.isHighway) conds.push({ k: 'highway', label: '고속도로 본선', pct: 10 });
+    slots.conditions = conds;
+    slots.v858BodyWork = !!p.bodyWork;
+    return {
+      kind: 'quote_est', ton: ton, load: loadTon, km: km,
+      specialPct: specialPct, from: origin, dest: dest, via: '',
+      loaded: loadTon > 0, raw: text, slots: slots,
+      craneEquip: false, craneVehicle: false, craneOnly: false, craneN: 0,
+      specialLabels: labels, v858: true
+    };
+  }
+  function rk858QuoteFromCtx(c, text) {
+    if (!c) return null;
+    var tmRaw = /(주간|야간|심야|휴일|공휴일|주말|평일)/.test(text) ? text : (c.raw || text);
+    return {
+      kind: 'quote_est', ton: c.ton || 0, load: c.load || 0,
+      km: ((c.slots && c.slots.km) || c.km || 0),
+      specialPct: c.specialPct || 0, from: c.from || '', dest: c.dest || '', via: c.via || '',
+      loaded: !!c.loaded, followup: true, raw: tmRaw, slots: c.slots || null,
+      craneEquip: !!c.craneEquip, craneVehicle: !!c.craneVehicle, craneOnly: false,
+      specialLabels: (c.slots && c.slots.specialLabels) || [], v858: true
+    };
+  }
+  function rk858StructuredIntent(intent, q) {
+    if (!intent || !intent.params || typeof intent.params !== 'object') return undefined;
+    var p = intent.params;
+    var it = String(intent.intent || ''), tool = String(intent.tool || '');
+    var text = String(q || intent.corrected || intent.command || '').replace(/\s+/g, ' ').trim();
+    /* A. 유튜브 3분류 */
+    var ya = rk858YtActionOf(intent, p);
+    if (ya === 'play') {
+      var pq = String(p.query || intent.query || '').trim();
+      if (!pq) return undefined;
+      openView('youtube', { query: '유튜브에서 ' + pq + ' 틀어줘', raw: pq });
+      return { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null, v858: 'play', query: pq };
+    }
+    if (ya === 'resume') {
+      if (!rk858YtLoaded()) return { kind: 'v858ytresume', loaded: false };
+      if (state.view !== 'youtube') openView('youtube', { raw: '' });
+      var rk858go = function () {
+        try {
+          if (ytIsActive()) ytCmdPost('playVideo', []);
+          else if (ytState.items && ytState.items.length && ytState.idx >= 0) playYoutube(ytState.idx);
+        } catch (eR858) {}
+      };
+      rk858go();
+      setTimeout(rk858go, 140);
+      return { kind: 'v858ytresume', loaded: true };
+    }
+    if (ya === 'open') {
+      openView('youtube', { raw: '' });
+      return { kind: 'v858ytopen' };
+    }
+    /* B. 견적 구조화 */
+    var pa = String(p.action || intent.action || '').trim();
+    var isQuote = (it === 'quote' || tool === 'quote' || it === 'calc' || pa === 'quote_calc' || !!p.quoteAction);
+    if (isQuote && pa === 'quote_calc') {
+      if (p.reset_vehicle) {
+        try { state.rk816fMemo = null; window.__rk816fMemo = null; } catch (eR0) {}
+        try {
+          if (state.lastQuoteCtx) {
+            state.lastQuoteCtx.specialPct = 0; state.lastQuoteCtx.specialLabels = [];
+            if (state.lastQuoteCtx.slots) { state.lastQuoteCtx.slots.specialLabels = []; state.lastQuoteCtx.slots.specialPct = 0; }
+          }
+        } catch (eR1) {}
+      }
+      if (p.usePrevious) {
+        var c858 = state.lastQuoteCtx || null;
+        var fresh858 = !!(c858 && (Date.now() - (state.lastQuoteCtxAt || 0)) < 30 * 60 * 1000 && (c858.ton > 0 || c858.km > 0 || (c858.slots && c858.slots.km > 0) || c858.from || c858.dest));
+        if (!fresh858) return { kind: 'v858quote', q: null, usePrevious: true };
+        return { kind: 'v858quote', q: rk858QuoteFromCtx(c858, text), usePrevious: true };
+      }
+      var qq858 = rk858QuoteFromParams(p, text);
+      if (!qq858) return undefined;
+      return { kind: 'v858quote', q: qq858, resetVehicle: !!p.reset_vehicle };
+    }
+    return undefined;
+  }
   function applyIntent(intent, q) {
     if (!intent) return null;
+    var rk858si = rk858StructuredIntent(intent, q);
+    if (rk858si !== undefined) return rk858si;
     var it = String(intent.intent || ''), tool = String(intent.tool || '');
     var cmd = String(intent.command || '').trim();
     var actStr = String(intent.action || '').trim();   /* v804 — 서버가 action:'전국관제 사용법' 등도 내려준다 */
@@ -4951,7 +5075,7 @@
       return { kind: 'route', cmd: routeCmd, promise: state.routePromise || null };
     }
     /* 표준 요금표 — v815z: 단순 요금계산기(simpfee) 우선 · 계산서/동의서는 3장 서류 세트 그대로 (+ 말한 값 자동 기입 #c586·#c589) */
-    if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all)) {
+    if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all) && !(intent && intent.params && intent.params.action === 'quote_calc')) {
       var dfp = null; try { dfp = rkDocSetPrefillText(text || q || cmd || ''); } catch (eDfp0) { dfp = null; }
       if (/(계산서|청구서)/.test(all) && !/요금표/.test(all)) {
         openDocSet('invoice'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp1) {}
@@ -5080,6 +5204,34 @@
     }, 6000).catch(function () {});
   }
   async function actionReply(act) {
+    /* v858 — /api/intent 구조화: 유튜브 open/resume · 견적 quote_calc */
+    if (act.kind === 'v858ytopen') return '네! 유튜브 화면을 열었어요. 어떤 노래나 영상을 틀어 드릴까요?';
+    if (act.kind === 'v858ytresume') {
+      if (!act.loaded) return '아직 이어서 재생할 곡이 없어요. “이선희 소녀의 기도 틀어줘”처럼 곡명을 말씀해 주세요.';
+      return '네! 아까 그 곡 이어서 틀어 드릴게요.';
+    }
+    if (act.kind === 'v858quote') {
+      var q858 = act.q;
+      if (!q858) return '직전에 계산한 견적이 없어요. 차량 톤수와 거리(또는 출발지·도착지)를 말씀해 주시면 바로 계산해 드려요.';
+      var rt858 = null;
+      if (!q858.km && q858.dest) {
+        try { rt858 = await computeRoute(q858.from || '현재 위치', q858.dest, q858.via || ''); } catch (e858r) { rt858 = null; }
+        if (rt858 && rt858.ok && rt858.km > 0) {
+          q858.km = rt858.km;
+          if (q858.slots) q858.slots.km = q858.km;
+        }
+      }
+      var txt858 = quoteEstimateReply(q858, rt858);
+      try {
+        state.lastQuoteCtx = { ton: q858.ton || 0, load: q858.load || 0, specialPct: q858.specialPct || 0, from: q858.from || '', dest: q858.dest || '', via: q858.via || '', loaded: !!q858.loaded, raw: q858.raw || '', slots: q858.slots || null, craneEquip: false, craneVehicle: false, km: q858.km || 0, at: Date.now() };
+        state.lastQuoteCtxAt = Date.now();
+      } catch (e858c) {}
+      try {
+        window.__talkQuoteLast = { q: q858, rt: (rt858 && rt858.ok) ? { km: rt858.km, min: rt858.min, o: (rt858.o && rt858.o.name) || '', d: (rt858.d && rt858.d.name) || '' } : null, reply: txt858, via: 'v858-qintent', slots: q858.slots || null, time: q858._time || null, calc: q858._calc || null, at: Date.now() };
+        window.__rk858Quote = { q: q858, reply: txt858, calc: q858._calc || null, at: Date.now() };
+      } catch (e858l) {}
+      return txt858;
+    }
     if (act.kind === 'livenews') return act.reply || '네! KBS·YTN·연합뉴스TV 실시간 뉴스를 틀어 드릴게요.';
     if (act.kind === 'shopreg') return act.res || '네! 내 차 정보 → 견인 업체 화면을 열었어요.';
     if (act.kind === 'typesnd') return (act.res && act.res.reply) || '네!';
@@ -5368,6 +5520,9 @@
     try {
       if (window.RkCommandRouter && typeof window.RkCommandRouter.tryHandle === 'function') {
         var rcr848 = window.RkCommandRouter.tryHandle(text);
+        /* v858 — 견적·요금 발화는 명령 라우터의 견적 응답(rcr848.quote)을 건너뛰고 /api/intent 구조화 quote_calc 를 먼저 받는다
+           (화면 전환 0 · 항목별 원(₩) 답변 · 윙바디 누수 0) */
+        if (rcr848 && rcr848.quote) rcr848 = null;
         if (rcr848 && (rcr848.act || rcr848.quote || rcr848.id === 'phone' || rcr848.id === 'help' || rcr848.id === 'location' || rcr848.id === 'feedback')) {
           if (state.rec) stopRec('cancel');
           if (state.speaking) stopSpeak(false);
@@ -5780,7 +5935,8 @@
       finishWithReply(qtbReply, { intent: 'quote', command: '견적 표' }, null, qdom ? { dom: qdom } : undefined);
       return;
     }
-    var qeCmd = (typeof matchQuoteEstimateCmd === 'function') ? matchQuoteEstimateCmd(text) : null;
+    /* v858 — 견적은 /api/intent 구조화 quote_calc 를 먼저 받는다(화면 전환 0 · 특장 누수 0). 로컬 정규식은 /api/intent 실패 시 AI 보정 경로가 받는다 */
+    var qeCmd = null;   /* v858 — 로컬 견적 정규식 선점 해제 */
     if (qeCmd) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
@@ -6383,31 +6539,9 @@
       finishWithReply('네! KBS·YTN·연합뉴스TV 실시간 뉴스를 틀어 드릴게요.', { intent: 'ui', command: '실시간 뉴스' }, null);
       return;
     }
-    /* v801m — 위 화면이 유튜브면 “임영웅 노래 틀어줘”처럼 유튜브를 안 붙여도 바로 그 화면에서 검색·재생
-       v801q — 다른 화면이어도 “이선희 소녀의 기도 들어줘”처럼 재생 요청이면 유튜브를 바로 연다 */
-    if (!matchNationwideCmd(text) && ((state.view === 'youtube' && isYoutubeInViewCmd(text)) || matchYoutubePlayCmd(text))) {
-      if (state.rec) stopRec('cancel');
-      if (state.speaking) stopSpeak(false);
-      state.busy = true; state.thinking = true; state.turns++;
-      noteActivity(); updateAuto(); updateRekki();
-      addBubble('user', text);
-      state.history.push({ role: 'user', content: text });
-      setStatus('레키가 생각 중…');
-      showTyping('유튜브에서 찾는 중');
-      var ytSrcText = '유튜브에서 ' + text;
-      openView('youtube', { query: ytSrcText, raw: text });
-      var ytAct = { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
-      try {
-        var ytReply = await actionReply(ytAct);
-        if (gen !== state.chatGen) return;     /* v801n — 그사이 채팅방을 지웠으면 늦은 답을 버린다 */
-        finishWithReply(ytReply, { intent: 'youtube', command: ytState.kw || text }, null);
-      } catch (eYc) {
-        if (gen !== state.chatGen) return;
-        hideTyping(); state.thinking = false; state.busy = false;
-        finishWithReply('유튜브 영상을 찾지 못했어요. 다시 한 번 말씀해 주세요.', { intent: 'youtube' }, null);
-      }
-      return;
-    }
+    /* v858 — /api/intent 유튜브 3분류(play/resume/open) 최우선. 아래 로컬 유튜브 정규식(matchYoutubePlayCmd/isYoutubeInViewCmd)은
+       /api/intent 실패(네트워크·5xx) 때만 폴백으로 쓰고, 정상 때는 선점하지 않는다 */
+    var rk858YtPre = !matchNationwideCmd(text) && ((state.view === 'youtube' && isYoutubeInViewCmd(text)) || matchYoutubePlayCmd(text));
     /* v805 — 하단 통합 입력창: 지금 열린 탭(경로 지도·네이버·유튜브)에 맞는 검색을 동사 없이도 바로 */
     if (await handleViewQuickInput(text)) return;
     if (state.rec) stopRec('cancel');
@@ -6445,6 +6579,19 @@
     try {
       var intent = await pIntent;
       if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
+      /* v858 — /api/intent 실패 시에만 로컬 유튜브 정규식 폴백 */
+      if (rk858YtPre && (!intent || !intent.ok)) {
+        if (preemptTk && loading.token === preemptTk) cancelLoading();
+        showTyping('유튜브에서 찾는 중');
+        var ytSrcTextF = '유튜브에서 ' + text;
+        openView('youtube', { query: ytSrcTextF, raw: text });
+        var ytActF = { kind: 'youtube', q: ytState.q || '', promise: state.ytPromise || null };
+        var ytReplyF = null;
+        try { ytReplyF = await actionReply(ytActF); } catch (eYcF) { ytReplyF = '유튜브 영상을 찾지 못했어요. 다시 한 번 말씀해 주세요.'; }
+        if (gen !== state.chatGen) return;
+        finishWithReply(ytReplyF, { intent: 'youtube', command: ytState.kw || text }, null);
+        return;
+      }
       /* v814j — 서버가 “내 말 들려?”·“레키야”·“안녕” 같은 일반 대화를 유튜브·탭 명령으로 오분류해도
          일반 AI 대화로 보낸다(#559·#560) */
       if (intent && intent.ok && isYtChatCheck(text)) intent = { ok: true, intent: 'chat', command: '', corrected: '', confidence: 1, needs_confirm: false };
@@ -6463,6 +6610,8 @@
         act = applyLocalOnly(text);
       }
       if (act) {
+        /* v858 — 구조화 견적·유튜브 제어는 화면 전환이 없어 선점 로딩 카드를 여기서 닫는다 */
+        if (act.kind === 'v858quote' || act.kind === 'v858ytresume' || act.kind === 'v858ytopen') { try { if (preemptTk) cancelLoading(); } catch (eCl858) {} }
         /* 위 화면 명령은 결과까지 확인해서 또박또박 답한다 */
         var replyAct = await actionReply(act);
         if (gen !== state.chatGen) return;
@@ -8888,8 +9037,7 @@
     { name: '청구·견적', items: [
       ['청구서·견적서', '청구 견적 열어줘', 'gate:bill'],
       ['라이드 청구·정산', '라이드 청구 열어줘', 'gate:bill'],
-      ['세금계산서·홈택스', '세금계산서 열어줘', 'gate:tax'],
-      ['표준요금계산서', '표준요금계산서 만들어줘', 'calc']
+      ['세금계산서·홈택스', '세금계산서 열어줘', 'gate:tax']
     ] },
     { name: '정산·서류함', items: [
       ['회원결재·정산', '회원결재 열어줘', 'adm:settle'],
@@ -10320,8 +10468,8 @@
     if (!s) return null;
     /* v804 (steering) — “소리 꺼 줘 · 음소거 · 볼륨 0” 은 음악 정지가 아니라 볼륨 0% (matchVolumeCmd) 몫 */
     if (/(볼륨|음량|음소거|무음)/.test(s)) return null;
-    if (/(음악|노래|유튜브|유투브|영상|미디어)/i.test(s) && /(꺼|끄|꺼줘|꺼버려|정지|멈춰|멈춰줘|멈춤|스톱|중지|그만)/.test(s)) return { kind: 'stopmusic' };
-    if (/^\s*(소리|음악)?\s*(꺼|끄|꺼줘|정지|멈춰)(\s*줘)?\s*$/.test(s) && !/소리|볼륨|음량/.test(s)) return { kind: 'stopmusic' };
+    if (/(음악|노래|유튜브|유투브|영상|미디어)/i.test(s) && /(꺼(?!내)|끄|꺼줘|꺼버려|정지|멈춰|멈춰줘|멈춤|스톱|중지|그만)/.test(s)) return { kind: 'stopmusic' };
+    if (/^\s*(소리|음악)?\s*(꺼(?!내)|끄|꺼줘|정지|멈춰)(\s*줘)?\s*$/.test(s) && !/소리|볼륨|음량/.test(s)) return { kind: 'stopmusic' };
     return null;
   }
   function stopMusic() {
@@ -15907,6 +16055,10 @@
     /* 유튜브 탭: 재생 동사 없이 제목만 적어도 바로 검색·재생 */
     if (v === 'youtube') {
       if (isYtChatCheck(text)) return false;   /* v814j — “내 말 들려?”·“레키야” 등 일반 대화는 유튜브 검색 0 */
+      /* v858 — 견적·요금 발화(RK_QUOTE_TRIGGER_RE)는 유튜브 제목 검색으로 먹지 않고 /api/intent quote_calc 로 */
+      if (RK_QUOTE_TRIGGER_RE.test(text)) return false;
+      /* v858 — «틀어줘/재생/다시/꺼내/열어/멈춰…» 처럼 조작 동사가 있으면 바로 검색하지 않고 /api/intent 3분류(play/resume/open)에 먼저 맡긴다 */
+      if (/(틀어|재생|들려|들어\s*줘|들어\s*봐|다시\s*(?:틀|재생|들려)|꺼내|열어|켜\s*줘|멈춰|멈춤|정지|그만|꺼\s*줘|이어\s*서?|계속\s*(?:틀|재생)|일시\s*정지)/.test(text)) return false;
       if (isOtherTopicQ(text) && !/(틀어|재생|노래|영상|들려|듣|찾아)/.test(text)) return false;
       if (/(cctv|씨씨티브이|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|카메라|사진|지도|경로|관제|멀티|분할|볼륨|소리|화면|지워|관리자)/i.test(text)) return false;
       if (state.rec) stopRec('cancel');
@@ -23591,7 +23743,7 @@
         var calcR = rkQuoteCalc(km, seg, q, tm);
         q._calc = calcR;
         var bR = (seg >= 2) ? RK807I_BODY[seg] : 0;
-        var surParts = calcR.items.map(function (it) { return it.label + ' ' + it.pct + '%'; });
+        var surParts = calcR.items.map(function (it) { return ((it.k === 'special' && q.specialLabels && q.specialLabels.length) ? ('특장차(' + q.specialLabels.join('·') + ')') : it.label) + ' ' + it.pct + '%'; });
         var surTx = surParts.length ? (surParts.join(' + ') + (surParts.length > 1 ? (' 합산 ' + calcR.pctSum + '%') : '')) : ((tm && tm.dayPart && tm.dayPart !== '주간') ? tm.dayPart : '주간 · 없음');
         var rLines;
         if (rk842QuoteStyle) {

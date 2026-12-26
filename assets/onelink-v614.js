@@ -221,7 +221,7 @@
      · 지도 필터 칩·[내 위치로]·[내비]는 레키 얼굴 + 작은 기능 배지
      · 카메라·기사·고객 핀은 원래 그림을 남기고 오른쪽 아래 레키 배지로 ‘레키 지도’임을 밝힌다 */
   function rkBadge() {
-    return '<em class="pin-rk"><img src="assets/opt/rekki-main-v848-448.webp?v=848" alt="" width="28" height="28" decoding="async"></em>';
+    return '<em class="pin-rk"><img src="assets/opt/rekki-mascot-224.webp?v=858" alt="" width="28" height="28" decoding="async"></em>';
   }
   window.rkDuoBadge = rkBadge;
   var BI = {
@@ -233,12 +233,12 @@
     navi: '<path d="M4 20 20 4l-5.5 16-3.4-6.6z"/>'
   };
   function rkIcoHtml(badge, cls) {
-    return '<span class="rkbtn-rk ' + (cls || '') + '"><img src="assets/opt/rekki-main-v848-448.webp?v=848" alt="" width="24" height="24" decoding="async">'
+    return '<span class="rkbtn-rk ' + (cls || '') + '"><img src="assets/opt/rekki-mascot-224.webp?v=858" alt="" width="24" height="24" decoding="async">'
       + '<i class="rkbtn-bb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + badge + '</svg></i></span>';
   }
   function rkMicIcon(on) {
     return '<span class="rkmic' + (on ? ' on' : '') + '" aria-hidden="true">'
-      + '<img src="assets/opt/rekki-main-v848-448.webp?v=848" alt="" width="30" height="30" decoding="async">'
+      + '<img src="assets/opt/rekki-mascot-224.webp?v=858" alt="" width="30" height="30" decoding="async">'
       + '<i class="rkmic-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></i>'
       + '</span>';
