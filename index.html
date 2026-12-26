@@ -255,6 +255,18 @@ html #rk-cf-splash {
     try { h.style.background = ''; } catch (eBg) {}   /* 본 앱은 원래 자기 배경으로 */
     return;
   }
+  /* v853 (사장님 #182767) — 앱 시작 인트로/스플래시 완전 제거: 누르자마자 즉시 첫 화면(홈 = talk.html) */
+  try {
+    var _rp853 = /[?&](cf=1|splash=1)(?:[=&]|$)/.test(q);
+    if (!_rp853) {
+      window.__rkCfSplash = 'skip853';
+      h.classList.add('rkcf-skip'); h.setAttribute('data-rkcf', 'skip');
+      try { h.style.background = ''; } catch (eBg853) {}
+      try { sessionStorage.setItem('rk_cf_log_v853', JSON.stringify([{ ev: 'intro-removed-skip', perf: Math.round((window.performance && performance.now) ? performance.now() : 0), wall: Date.now() }])); } catch (eL853) {}
+      try { location.replace('./talk.html?v=803'); } catch (eR853) { try { location.href = './talk.html?v=803'; } catch (eR853b) {} }
+      return;
+    }
+  } catch (eV853) {}
   try { if (window.performance && performance.mark) performance.mark('rkcf-head'); } catch (eM) {}
   var TALK_URL = './talk.html?v=803';
   /* v818c (사장님 2026-12-24 06:28~29) — 이 첫 인트로 «1개만» 3.0초로 통일 → v820 (#164184) «레키 추레라 견인» 2.5초 → 2.0초. 첫 방문·재방문(같은 날 2회차 포함) 모두 보여 준다.
