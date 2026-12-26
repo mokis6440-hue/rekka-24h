@@ -508,8 +508,8 @@
     mic: { ico: '🎙️', title: '마이크 권한이 필요해요', sub: '「말로 다 한다」 · 「톡으로 말하기」에 써요',
       why: '말로 레키에게 <b>질문하고 앱을 조종</b>하려면 마이크가 필요해요. 듣는 동안에만 마이크를 쓰고, 레키가 대답할 때는 꺼져요.',
       kinds: ['mic'] },
-    location: { ico: '📍', title: '위치 권한이 필요해요', sub: '내 주변 CCTV · 경로 지도 · 위치 전송에 써요',
-      why: '지금 계신 곳 기준으로 <b>주변 도로 CCTV · 경로 · 출동 위치</b>를 찾아 드리려면 위치가 필요해요. 위치는 이 기능을 쓸 때만 확인해요.',
+    location: { ico: '📍', title: '위치를 허용할까요?', sub: '내 주변 CCTV 보기 · 출발지 넣고 요금 보기에 써요',
+      why: '위치는 <b>내 주변 CCTV를 찾고, 지금 계신 곳을 출발지로 넣어 가는 길·거리·요금을 볼 때</b>만 확인해요. <b>거부해도 괜찮아요.</b> 출발지 주소를 직접 넣으면 요금과 가는 길을 그대로 볼 수 있고, CCTV는 지역 이름으로 찾을 수 있어요.',
       kinds: ['location'] },
     all: { ico: '🛡️', title: '렉카연대 24시에 필요한 권한', sub: '카메라 · 마이크 · 위치 3가지만 허용하면 다 돼요',
       why: '이 앱은 <b>사진 판독(카메라)</b> · <b>말로 대화(마이크)</b> · <b>내 주변 CCTV·경로(위치)</b>를 쓰기 위해 이 3가지 권한만 사용해요. 나머지 권한은 쓰지 않아요.',
@@ -579,7 +579,8 @@
       }).join('');
     }
     var note = document.getElementById('rkpNote');
-    if (note) note.textContent = '한 번 허용하면 다음부터는 묻지 않고 바로 열려요 · 거부했다면 주소창 🔒 → 권한 → 허용';
+    if (note) note.textContent = kind === 'location' ? '거부해도 주소 직접 입력으로 계속할 수 있어요 · 나중에 허용하려면 주소창 🔒 → 권한 → 위치 허용' : '한 번 허용하면 다음부터는 묻지 않고 바로 열려요 · 거부했다면 주소창 🔒 → 권한 → 허용';
+    var laterBtn = document.getElementById('rk816lPermLater'); if (laterBtn) laterBtn.textContent = kind === 'location' ? '주소 직접 넣을게요' : '나중에';
     permEl.classList.add('is-on');
     log('Perm', { kind: kind, shown: true, reason: opts.reason || '', at: now() });
     return true;
@@ -879,8 +880,8 @@
       if (!t || !t.GUIDE_CARDS || !t.GUIDE_CARDS.length) return false;
       for (var i = 0; i < t.GUIDE_CARDS.length; i++) if (t.GUIDE_CARDS[i].key === 'perm') return true;
       t.GUIDE_CARDS.push({ key: 'perm', ico: 'i-bell', title: '앱에 필요한 권한 (카메라 · 마이크 · 위치)',
-        desc: '사진 판독·촬영=카메라 / 말로 대화=마이크 / 내 주변 CCTV·경로·위치 전송=위치. 허용하면 바로 열려요.',
-        tip: '크롬 주소창 🔒 자물쇠 → 권한 → 허용 · 누르면 [지금 허용하기] 안내', act: 'perm' });
+        desc: '카메라는 사진 보기, 마이크는 말로 대화하기, 위치는 내 주변 CCTV와 출발지 요금 보기에 써요. 위치를 거부해도 주소를 직접 넣으면 계속할 수 있어요.',
+        tip: '위치를 나중에 허용하려면 주소창 🔒 자물쇠 → 권한 → 위치 허용', act: 'perm' });
       try { if (t.renderGuide) t.renderGuide(); } catch (e0) {}
       log('GuidePermCard', { added: true, at: now() });
       return true;

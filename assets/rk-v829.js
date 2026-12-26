@@ -96,6 +96,14 @@
   function setGeoFail(kind, code) {
     V.geoState = kind || 'unavailable'; V.geoErr = code || 0; V.geoAt = now();
     if (!V.pos) V.lastNeedLocAt = now();
+    /* 자기학습 후보: 좌표·주소는 남기지 않고 실패 종류만 기록한다. 승인 전에는 동작을 바꾸지 않는다. */
+    try {
+      if (window.RkCommandRouter && window.RkCommandRouter.recordLearningEvent) {
+        var type = kind === 'denied' ? 'geo-denied' : 'geo-stale-or-weak';
+        var text = kind === 'denied' ? 'CCTV 위치 권한 거부' : 'CCTV 위치 확인 실패';
+        window.RkCommandRouter.recordLearningEvent(type, text, { expected: { id: 'location' }, regression: { input: '위치 권한 거부했어', expected: { id: 'location' } } });
+      }
+    } catch (eLearn) {}
   }
   function askGeo(fresh) {
     if (V.geoPromise) return V.geoPromise;
@@ -362,8 +370,8 @@
         host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite');
         if (head && head.parentNode === sec) sec.insertBefore(host, head.nextSibling); else sec.insertBefore(host, sec.firstChild);
         host.innerHTML = '<span class="rk829-locbar-ic" aria-hidden="true">📍</span><span class="rk829-locbar-tx"></span>'
-          + '<span class="rk829-locbar-acts"><button type="button" class="rk829-lb-btn rk829-lb-go" data-rk829="geo">현위치 허용/재시도</button>'
-          + '<button type="button" class="rk829-lb-btn" data-rk829="search">지역 검색</button>'
+          + '<span class="rk829-locbar-acts"><button type="button" class="rk829-lb-btn rk829-lb-go" data-rk829="geo">위치 허용하고 다시 찾기</button>'
+          + '<button type="button" class="rk829-lb-btn" data-rk829="search">지역 이름으로 찾기</button>'
           + '<button type="button" class="rk829-lb-btn rk829-lb-retry" data-rk829="retry">다시 시도</button></span>';
       }
       return host;
@@ -376,7 +384,7 @@
         h2 = document.createElement('div'); h2.id = 'rk829LocSheet'; h2.className = 'rk829-locbar rk829-locbar-sheet'; h2.hidden = true;
         h2.setAttribute('role', 'status'); h2.setAttribute('aria-live', 'polite');
         h2.innerHTML = '<span class="rk829-locbar-ic" aria-hidden="true">📍</span><span class="rk829-locbar-tx"></span>'
-          + '<span class="rk829-locbar-acts"><button type="button" class="rk829-lb-btn rk829-lb-go" data-rk829="geo">현위치 허용/재시도</button>'
+          + '<span class="rk829-locbar-acts"><button type="button" class="rk829-lb-btn rk829-lb-go" data-rk829="geo">위치 허용하고 다시 찾기</button>'
           + '<button type="button" class="rk829-lb-btn" data-rk829="retry">다시 시도</button></span>';
         var rgHead = qs('.rg-head', card);
         if (rgHead && rgHead.parentNode === card) card.insertBefore(h2, rgHead.nextSibling);
@@ -391,7 +399,7 @@
         h3 = document.createElement('div'); h3.id = 'rk829LocMulti'; h3.className = 'rk829-locbar rk829-locbar-multi'; h3.hidden = true;
         h3.setAttribute('role', 'status'); h3.setAttribute('aria-live', 'polite');
         h3.innerHTML = '<span class="rk829-locbar-ic" aria-hidden="true">📍</span><span class="rk829-locbar-tx"></span>'
-          + '<span class="rk829-locbar-acts"><button type="button" class="rk829-lb-btn rk829-lb-go" data-rk829="geo">현위치 허용/재시도</button>'
+          + '<span class="rk829-locbar-acts"><button type="button" class="rk829-lb-btn rk829-lb-go" data-rk829="geo">위치 허용하고 다시 찾기</button>'
           + '<button type="button" class="rk829-lb-btn rk829-lb-retry" data-rk829="retry">다시 시도</button></span>';
         var mn = id('mmNote');
         if (mn && mn.parentNode === msec) msec.insertBefore(h3, mn); else msec.appendChild(h3);
@@ -405,9 +413,9 @@
     var tx = qs('.rk829-locbar-tx', host);
     var bGo = qs('.rk829-lb-go', host), bSearch = qs('[data-rk829="search"]', host), bRetry = qs('.rk829-lb-retry', host);
     var msg = '';
-    if (mode === 'need') msg = '위치 확인 필요 — 현재 위치를 확인할 수 없어요. [현위치 허용/재시도] 또는 지역 이름(예: 수원)으로 검색해 주세요.';
-    else if (mode === 'delay-stale') msg = '현재 위치 기준 도로공사 서버 응답 지연 — 같은 권역 마지막 정상 목록 표시 중 · 잠시 후 [다시 시도]';
-    else msg = '현재 위치 기준 CCTV 서버 응답 지연 — 잠시 후 [다시 시도]';
+    if (mode === 'need') msg = '지금 위치를 확인하지 못했어요. 위치를 거부해도 괜찮아요. [지역 이름으로 찾기]에서 수원처럼 지역 이름을 넣어 주세요.';
+    else if (mode === 'delay-stale') msg = 'CCTV 목록이 늦게 오고 있어요. 마지막으로 확인한 목록을 보여드리는 중이에요. 잠시 후 [다시 시도]를 눌러 주세요.';
+    else msg = 'CCTV 목록이 늦게 오고 있어요. 잠시 후 [다시 시도]를 눌러 주세요.';
     if (tx && tx.textContent !== msg) tx.textContent = msg;
     if (bGo) bGo.hidden = !(mode === 'need');
     if (bSearch) bSearch.hidden = !(mode === 'need');
@@ -435,9 +443,9 @@
     var sub = id('cctvSub'), note = id('cctvNote');
     var need = needLocNow() && !cs.place;
     if (need) {
-      if (sub) sub.textContent = '위치 확인 필요';
+      if (sub) sub.textContent = '지역 이름을 넣어 주세요';
       showLocBar('road', 'need');
-      if (note) { note.textContent = '위치 확인 필요 · 부곡동 고정 좌표로 조회하지 않습니다'; note.classList.add('warn'); }
+      if (note) { note.textContent = '위치를 거부해도 지역 이름으로 CCTV를 찾을 수 있어요'; note.classList.add('warn'); }
       return;
     }
     var all = (cs.doc && cs.doc.items) ? cs.doc.items : [];
@@ -460,7 +468,7 @@
       }
     }
     if (note && n > 0 && (isStale || staleNow())) {
-      note.textContent = '현재 위치 기준 도로공사 서버 응답 지연 — 같은 권역 마지막 정상 목록 표시 중 · 잠시 후 [다시 시도]';
+      note.textContent = 'CCTV 목록이 늦게 오고 있어요. 마지막으로 확인한 목록을 보여드리는 중이에요.';
       note.classList.add('warn');
     }
   }
@@ -473,7 +481,7 @@
     var need = needLocNow() && (!C.point || C.point.lat == null || C.point.fallback);
     if (need) {
       var addr0 = id('cctv-addr');
-      if (addr0 && !/위치 확인 필요/.test(addr0.textContent || '')) addr0.textContent = '위치 확인 필요';
+      if (addr0 && !/위치 확인 필요/.test(addr0.textContent || '')) addr0.textContent = '지역 이름을 넣어 주세요';
       showLocBar('sheet', 'need');
       return;
     }
@@ -503,10 +511,10 @@
     var delaying = delayNow() || staleNow();
     if (need) {
       showLocBar('multi', 'need');
-      if (note) { note.textContent = '위치 확인 필요 — [현위치 허용/재시도]를 눌러 주세요'; note.classList.add('warn'); }
+      if (note) { note.textContent = '위치를 거부해도 지역 이름으로 CCTV를 찾을 수 있어요'; note.classList.add('warn'); }
     } else if (delaying) {
       showLocBar('multi', 'delay');
-      if (note) { note.textContent = '현재 위치 기준 CCTV 서버 응답 지연 — 잠시 후 [다시 시도]'; note.classList.add('warn'); }
+      if (note) { note.textContent = 'CCTV 목록이 늦게 오고 있어요. 잠시 후 다시 시도해 주세요.'; note.classList.add('warn'); }
     } else {
       hideLocBar('multi');
       if (note) { if (MM_NOTE_ORIG) note.textContent = MM_NOTE_ORIG; note.classList.remove('warn'); }

@@ -284,6 +284,164 @@
     return out.join(' / ');
   }
 
+
+  /* 국토교통부 고시 기준: 일반 고객 표준요금은 「구난형 특수자동차 운임·요금표」의
+     기존 FEE 데이터만 사용한다. 고시/기존 데이터에 없는 단가·할증률은 만들지 않는다. */
+  var STANDARD_BASIS = '국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준';
+  var SURCHARGE_RATES = { night: 30, holiday: 30, rain: 30, snow: 30, highway: 10, special: 30 };
+  var KR_HOLIDAYS = {
+    '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴',
+    '2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날',
+    '2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일',
+    '2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴',
+    '2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일',
+    '2026-10-09':'한글날','2026-12-25':'성탄절',
+    '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴',
+    '2027-03-01':'삼일절','2027-05-05':'어린이날','2027-06-06':'현충일','2027-08-15':'광복절',
+    '2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절',
+    '2027-10-09':'한글날','2027-12-25':'성탄절'
+  };
+  /* 특장 차량 사전(2026-12-26 목인수님 승인 주입): 말한 일부만이 아니라 폭넓게 넣는다.
+     일반 승용·SUV·일반 카고는 넣지 않는다. 카고크레인처럼 복합어를 먼저 본다. */
+  var SPECIAL_VEHICLE_TYPES = [
+    { key:'wingbody', label:'윙바디', re:/윙\s*바디|윙탑|윙\s*트럭/ },
+    { key:'reefer', label:'냉장·냉동탑차', re:/냉장\s*탑차|냉동\s*탑차|냉장차|냉동차|냉장\s*트럭|냉동\s*트럭/ },
+    { key:'box', label:'탑차', re:/탑차|박스차|박스\s*트럭|내장탑|알루미늄탑/ },
+    { key:'tanker', label:'탱크로리', re:/탱크로리|탱크차|탱크\s*트럭|유조차|화학\s*탱크|우유\s*탱크|LPG\s*탱크|고압가스\s*운반/ },
+    { key:'sewage', label:'방통차', re:/방통차|분뇨\s*(?:수거)?차|정화조\s*(?:청소)?차|오수\s*수거차/ },
+    { key:'grapple', label:'집게차', re:/집게차|집게\s*트럭|그래플\s*(?:차|트럭)?/ },
+    { key:'sky', label:'스카이·고소작업차', re:/스카이\s*(?:차|작업차|트럭)|고소\s*작업차|고소차|항공작업차/ },
+    { key:'cargo-crane', label:'카고크레인', re:/카고\s*크레인|크레인\s*카고|붐\s*트럭/ },
+    { key:'dump', label:'덤프', re:/덤프\s*(?:트럭|차)?|덤프트럭/ },
+    { key:'mixer', label:'믹서·레미콘', re:/믹서\s*(?:트럭|차)?|레미콘\s*(?:차|트럭)?|콘크리트\s*믹서/ },
+    { key:'lowbed', label:'저상트레일러', re:/저상\s*(?:트레일러|추레라)|로베드|로우베드/ },
+    { key:'trailer', label:'트레일러', re:/트레일러|추레라|평판\s*트레일러|컨테이너\s*트레일러|윙\s*트레일러/ },
+    { key:'car-carrier', label:'카캐리어', re:/카\s*캐리어|차량\s*운반차|자동차\s*운반차|캐리어\s*트럭/ },
+    { key:'cleaning', label:'청소차', re:/청소차|노면\s*청소차|진공\s*청소차|압축\s*진개차|진개차|쓰레기\s*수거차|재활용\s*수거차/ },
+    { key:'water', label:'살수차', re:/살수차|물\s*뿌리는\s*차|제설차|염수\s*살포차/ },
+    { key:'fire-ems', label:'소방·구급 특수차', re:/소방차|소방\s*특수차|구급차|응급\s*구조차|구조공작차|화학소방차/ },
+    { key:'camper', label:'캠핑카', re:/캠핑카|캠퍼\s*밴|모터홈|카라반\s*견인차/ },
+    { key:'food', label:'푸드트럭', re:/푸드\s*트럭|이동\s*음식차|밥차/ },
+    { key:'mobile-repair', label:'이동정비차', re:/이동\s*정비차|이동\s*수리차|정비\s*트럭|이동\s*서비스차/ },
+    { key:'tow-truck', label:'견인차', re:/(?:내\s*차|차량|차종|대상\s*차량|사고\s*차량|고장\s*차량)[^.!?]{0,12}견인차|견인차를\s*(?:견인|구난|실어|끌어)|렉카차(?:를|가)\s*(?:견인|구난|고장|사고)/ },
+    { key:'crane', label:'크레인', re:/크레인차|이동식\s*크레인|차량\s*탑재형\s*크레인|크레인\s*차량/ },
+    { key:'forklift', label:'지게차·지게차 운반', re:/지게차\s*(?:운반|실어|견인|구난|고장)?|포크리프트/ },
+    { key:'multi-axle', label:'축차', re:/축차|다축\s*(?:차|트럭)|가변축\s*(?:차|트럭)/ },
+    { key:'bulk', label:'벌크차', re:/벌크차|벌크\s*트럭|시멘트\s*벌크|분체\s*운반차/ },
+    { key:'ladder', label:'사다리차', re:/사다리차|고가\s*사다리차|이삿짐\s*사다리/ },
+    { key:'live-fish', label:'활어차', re:/활어차|활어\s*운반차|수산물\s*운반차/ },
+    { key:'livestock', label:'가축운반차', re:/가축\s*운반차|축산차|가축차|동물\s*운반차/ },
+    { key:'armroll', label:'암롤·후크리프트', re:/암롤\s*(?:차|트럭)?|후크\s*리프트|롤온\s*롤오프/ },
+    { key:'special-general', label:'특장차', re:/특장차|특수용도형\s*화물차|특수용도\s*(?:차|트럭|화물차)|특장\s*(?:차|트럭)/ }
+  ];
+  function detectSpecialVehicle(text, opts) {
+    var t = String(text || '');
+    var vehicleContext = !!(opts && opts.vehicleContext) || /(견인|구난|요금|얼마|견적|톤|차량|차종|트럭|화물차|에서|까지|출발|도착|고장|사고|실어|끌어)/.test(t);
+    var found = [];
+    SPECIAL_VEHICLE_TYPES.forEach(function (v) {
+      var m = t.match(v.re);
+      if (!m) return;
+      /* 스카이·덤프·믹서처럼 일상어로도 쓰이는 말은 차량 맥락이 있을 때만 특장으로 본다. */
+      if (!vehicleContext && !/(차|트럭|탑차|트레일러|캐리어|캠핑카|푸드트럭)/.test(m[0])) return;
+      found.push({ key: v.key, label: v.label, matched: m[0] });
+    });
+    /* 카고크레인을 일반 카고로, 냉장탑차를 일반 탑차로 중복 계산하지 않는다. */
+    if (found.some(function (x) { return x.key === 'cargo-crane'; })) found = found.filter(function (x) { return x.key !== 'crane'; });
+    if (found.some(function (x) { return x.key === 'reefer'; })) found = found.filter(function (x) { return x.key !== 'box'; });
+    if (found.some(function (x) { return x.key === 'lowbed'; })) found = found.filter(function (x) { return x.key !== 'trailer'; });
+    return { special: found.length > 0, type: found.length ? found[0].key : '', label: found.length ? found[0].label : '', types: found };
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function locationBasis(input) {
+    input = input || {};
+    var loc = input.location || {};
+    var region = String(loc.region || loc.address || input.region || input.address || input.from || '').trim();
+    var tz = String(loc.timeZone || loc.timezone || input.timeZone || input.timezone || '').trim();
+    var lat = Number(loc.lat != null ? loc.lat : loc.latitude), lng = Number(loc.lng != null ? loc.lng : loc.longitude);
+    var inKoreaCoords = isFinite(lat) && isFinite(lng) && lat >= 33 && lat <= 39.5 && lng >= 124 && lng <= 132;
+    var koreanRegion = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충청|충북|충남|전라|전북|전남|경상|경북|경남|제주|수원|성남|용인|고양|화성|안산|안양|평택|의정부|시흥|파주|김포|광명|군포|하남|오산|이천|양주|구리|안성|포천|의왕|양평|여주|동두천|과천|가평|연천|청주|충주|제천|천안|공주|보령|아산|서산|논산|계룡|당진|매송|청북|전주|군산|익산|정읍|남원|김제|목포|여수|순천|나주|광양|포항|경주|김해|진주|양산|거제|통영|사천|밀양|창원|춘천|원주|강릉|동해|태백|속초|삼척|IC|톨게이트|휴게소)/.test(region);
+    if (!tz && (inKoreaCoords || koreanRegion || input.originCurrent)) tz = 'Asia/Seoul';
+    if (!tz) { try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul'; } catch (e) { tz = 'Asia/Seoul'; } }
+    return { region: region, timeZone: tz, isKorea: tz === 'Asia/Seoul' || inKoreaCoords || koreanRegion,
+      source: loc.region || loc.address ? '현재 위치 지역' : (region ? '주소·지역 이름' : (input.originCurrent ? '현재 위치 시간대' : '기기 시간대')),
+      hasLocation: !!(loc.region || loc.address || inKoreaCoords || input.originCurrent) };
+  }
+  function zonedParts(date, tz) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23', weekday:'short' }).formatToParts(date);
+      var o = {}; parts.forEach(function (x) { o[x.type] = x.value; });
+      var dowMap = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+      return { y:Number(o.year), m:Number(o.month), d:Number(o.day), h:Number(o.hour), min:Number(o.minute), dow:dowMap[o.weekday] };
+    } catch (e) {
+      return { y:date.getFullYear(), m:date.getMonth()+1, d:date.getDate(), h:date.getHours(), min:date.getMinutes(), dow:date.getDay() };
+    }
+  }
+  function weatherState(input, text) {
+    input = input || {};
+    var w = input.weather;
+    var raw = '';
+    if (typeof w === 'string') raw = w;
+    else if (w && typeof w === 'object') raw = String(w.kind || w.weather || w.condition || w.text || '');
+    if (!raw && typeof window !== 'undefined') {
+      try { var ov = window.__rekkiWeather || window.__rkWeather; raw = typeof ov === 'string' ? ov : String((ov && (ov.kind || ov.weather || ov.condition)) || ''); } catch (e) {}
+    }
+    var t = String(text || '');
+    var explicitRain = /(비\s*(?:와|오|오는|내리|내리는)|우천|빗길|비\s*맞|호우|폭우|장마)/.test(t);
+    var explicitSnow = /(눈\s*(?:와|오|오는|내리|내리는)|폭설|눈길|설경)/.test(t);
+    var explicitClear = /(맑|비\s*(?:안|없)|눈\s*(?:안|없)|건조)/.test(t);
+    if (explicitRain) return { known:true, rain:true, snow:false, basis:'말씀하신 우천' };
+    if (explicitSnow) return { known:true, rain:false, snow:true, basis:'말씀하신 눈' };
+    if (explicitClear) return { known:true, rain:false, snow:false, basis:'말씀하신 맑음' };
+    if (/rain|shower|storm|thunder|비|우천|호우/.test(raw)) return { known:true, rain:true, snow:false, basis:'현재 위치 날씨' };
+    if (/snow|눈|폭설/.test(raw)) return { known:true, rain:false, snow:true, basis:'현재 위치 날씨' };
+    if (/clear|partly|cloudy|fog|wind|맑|흐림|안개/.test(raw)) return { known:true, rain:false, snow:false, basis:'현재 위치 날씨' };
+    return { known:false, rain:false, snow:false, basis:'날씨 확인 필요' };
+  }
+  /* 할증 자동판단: 위치의 시간대·지역, 현재 시각/날짜, 날씨, 특장차 여부를 항목별로 나눈다.
+     위치 좌표는 판단에만 쓰고 저장하지 않는다. 토요일은 기존 표준 기준대로 휴일 할증으로
+     단정하지 않고 주말 확인 항목으로 남긴다(일요일·법정공휴일은 휴일 30%). */
+  function autoSurcharge(input) {
+    input = input || {};
+    var text = String(input.text || '');
+    var loc = locationBasis(input);
+    var at = input.at || input.date || input.now || null;
+    var date = at instanceof Date ? at : (at ? new Date(at) : new Date());
+    if (!isFinite(date.getTime())) date = new Date();
+    var z = zonedParts(date, loc.timeZone);
+    var ds = z.y + '-' + pad2(z.m) + '-' + pad2(z.d);
+    var f0 = input.f || {};
+    var explicitNight = /야간|심야|밤\s*(?:작업|견인|출동|시간)/.test(text) ? true : (/주간|낮\s*(?:작업|견인|출동|시간)/.test(text) ? false : null);
+    var explicitHoliday = /휴일|공휴일|일요일/.test(text) ? true : (/평일/.test(text) ? false : null);
+    var night = f0.night != null ? !!f0.night : (explicitNight != null ? explicitNight : (z.h >= 20 || z.h < 6));
+    var holidayName = loc.isKorea ? (KR_HOLIDAYS[ds] || (z.dow === 0 ? '일요일' : '')) : '';
+    var holiday = f0.holiday != null ? !!f0.holiday : (explicitHoliday != null ? explicitHoliday : !!holidayName);
+    var weekend = z.dow === 0 || z.dow === 6;
+    var wx = weatherState(input, text);
+    var rain = f0.rain != null ? !!f0.rain : wx.rain;
+    var snow = f0.snow != null ? !!f0.snow : wx.snow;
+    var specialInfo = detectSpecialVehicle(text || input.vehicle || input.carType || '', { vehicleContext: true });
+    var special = f0.special != null ? !!f0.special : specialInfo.special;
+    var items = [];
+    if (night) items.push({ k:'night', label:'야간', pct:SURCHARGE_RATES.night, basis:loc.source + ' ' + loc.timeZone + ' ' + pad2(z.h) + ':' + pad2(z.min) });
+    if (holiday) items.push({ k:'holiday', label:'휴일', pct:SURCHARGE_RATES.holiday, basis:(holidayName || '휴일') + ' · ' + ds });
+    if (rain) items.push({ k:'rain', label:'우천', pct:SURCHARGE_RATES.rain, basis:wx.basis });
+    if (snow) items.push({ k:'snow', label:'눈', pct:SURCHARGE_RATES.snow, basis:wx.basis });
+    if (f0.highway) items.push({ k:'highway', label:'고속도로 본선', pct:SURCHARGE_RATES.highway, basis:'고속도로 본선 작업' });
+    if (special) items.push({ k:'special', label:'특장차' + (specialInfo.label ? '(' + specialInfo.label + ')' : ''), pct:SURCHARGE_RATES.special, basis:'특장 차량 자동분리' });
+    var pct = items.reduce(function (a, x) { return a + x.pct; }, 0);
+    return {
+      basis: STANDARD_BASIS, standardBasis: STANDARD_BASIS,
+      f: { night:night, holiday:holiday, rain:rain, snow:snow, highway:!!f0.highway, special:special },
+      items: items, pct: pct, weekend: weekend, saturday: z.dow === 6,
+      holidayName: holidayName, date: ds, time: pad2(z.h) + ':' + pad2(z.min), dow: z.dow,
+      location: { region: loc.region, timeZone: loc.timeZone, source: loc.source, hasLocation: loc.hasLocation, stored: false },
+      weather: wx, needsWeatherQuestion: !wx.known && f0.rain == null && f0.snow == null,
+      weatherQuestion: (!wx.known && f0.rain == null && f0.snow == null) ? '지금 현장에 비나 눈이 오고 있나요?' : '',
+      specialVehicle: specialInfo,
+      note: '할증은 시간·날짜·날씨·특장차 여부를 항목별로 자동 적용합니다. 위치 개인정보는 동의 없이 저장하지 않습니다.'
+    };
+  }
+
   /* 작업 종류 */
   function isCallWork(w) { return /긴출|배터리|충전|잠금|시동|서비스|에어/.test(String(w || '')); }
   function isTireWork(w) { return /타이어|펑크/.test(String(w || '')); }
@@ -300,12 +458,35 @@
     var out = [];
     if (f.night) out.push('야간 30%');
     if (f.holiday) out.push('휴일 30%');
-    if (f.rain) out.push('비 30%');
+    if (f.rain) out.push('우천 30%');
     if (f.snow) out.push('눈 30%');
     if (f.highway) out.push('고속도로 10%');
-    if (f.special) out.push('특장 30%');
+    if (f.special) out.push('특장차 30%');
     if (over12) out.push('12톤이상 30%');
     return out;
+  }
+
+  function surchargeLines(base, f, over12, pctUse, pctRaw, autoSur, roundFn) {
+    var items = (autoSur && autoSur.items && autoSur.items.length) ? autoSur.items.slice() : [];
+    if (!items.length) {
+      if (f.night) items.push({ k:'night', label:'야간', pct:30 });
+      if (f.holiday) items.push({ k:'holiday', label:'휴일', pct:30 });
+      if (f.rain) items.push({ k:'rain', label:'우천', pct:30 });
+      if (f.snow) items.push({ k:'snow', label:'눈', pct:30 });
+      if (f.highway) items.push({ k:'highway', label:'고속도로 본선', pct:10 });
+      if (f.special) items.push({ k:'special', label:'특장차', pct:30 });
+    }
+    if (over12 && !items.some(function (x) { return x.k === 'over12'; })) items.push({ k:'over12', label:'12톤이상', pct:30 });
+    var total = roundFn(base * pctUse / 100);
+    var used = 0;
+    var lines = items.map(function (it, idx) {
+      var share = pctRaw > 0 ? (it.pct / pctRaw) : 0;
+      var v = idx === items.length - 1 ? (total - used) : roundFn(total * share);
+      used += v;
+      return { k:'할증 · ' + it.label, s:it.pct + '%', q:1, u:v, v:v,
+        note:(it.basis || '') + (pctRaw > pctUse ? (' · 합산 상한 ' + pctUse + '% 적용') : '') };
+    });
+    return { lines: lines, total: total, items: items };
   }
   function calcPlan(p) {
     p = p || {};
@@ -313,7 +494,19 @@
     /* 손님 모드 — 계약단가를 보여 주지 않고 국토부 표준요금으로만 계산한다 */
     if (role.role === 'guest') p.company = 'std';
     var co = companyOf(p.company);
-    var f = p.f || {};
+    var f = Object.assign({}, p.f || {});
+    var autoSur = null;
+    if (p.autoSurcharge || p.at || p.date || p.now || p.weather || p.location || p.region || p.address) {
+      autoSur = autoSurcharge({ text: p.text || p.vehicle || p.carType || '', f: f, at: p.at || p.date || p.now,
+        weather: p.weather, location: p.location, region: p.region, address: p.address, from: p.from,
+        originCurrent: p.originCurrent, timeZone: p.timeZone });
+      Object.keys(autoSur.f).forEach(function (k) { if (f[k] == null) f[k] = autoSur.f[k]; });
+      if (autoSur.specialVehicle.special) f.special = true;
+    } else {
+      var _sv = detectSpecialVehicle(p.text || p.vehicle || p.carType || '', { vehicleContext: true });
+      if (_sv.special && f.special == null) f.special = true;
+      autoSur = { basis: STANDARD_BASIS, standardBasis: STANDARD_BASIS, items: [], pct: 0, specialVehicle: _sv, needsWeatherQuestion: false, weatherQuestion: '' };
+    }
     var work = p.work || '견인';
     var km = num(p.km), empty = num(p.empty), load = num(p.load), toll = num(p.toll), etc = num(p.etc);
     /* v788 — 적재물 수습·캠프 하차는 시간당 단가 × 시간. 0.5시간(30분)도 받는다 */
@@ -376,12 +569,16 @@
         if (load > 0) lines.push({ k: '적재 ' + load + '톤', v: 0, note: '표준표 0원·현장 협의' });
       }
       if (pctUse > 0) {
-        var sv = round100(raw * pctUse / 100);
-        lines.push({ k: '할증 ' + pctUse + '%', v: sv });
-        raw += sv;
+        var _sl = surchargeLines(raw, f, false, pctUse, pct, autoSur, round100);
+        _sl.lines.forEach(function (l) { lines.push(l); });
+        raw += _sl.total;
       }
       /* v788 — 캠프 적재물 하차는 국토부 표준요금표에 없는 현장 작업비 — 표준요금에는 할증을 붙이지 않는다 */
       if (unloadAmt) { lines.push({ k: unloadPlace + ' 적재물 하차 ' + unload + '시간', v: unloadAmt, note: '표준요금 외 현장 작업비' }); raw += unloadAmt; }
+      /* 크레인 투입대수는 표준요금계산서·구난동의서 장비 항목에 그대로 적용한다.
+         국토부 표준요금표에 크레인 대당 단가가 없어 숫자를 지어내지 않고 현장 확인 후 확정으로 남긴다. */
+      if (crane > 0) lines.push({ k: '구난장비,크레인', s: crane + '대', q: crane, u: 0, v: 0, note: '투입대수 적용 · 장비 단가는 현장 확인 후 확정' });
+      if (winch > 0) lines.push({ k: '구난장비,윈치', s: winch + '대', q: winch, u: 0, v: 0, note: '투입대수 적용 · 장비 단가는 현장 확인 후 확정' });
       if (toll) { raw += toll; lines.push({ k: '실비(통행료)', v: toll }); }
       if (etc) { raw += etc; lines.push({ k: '기타 추가', v: etc }); }
       var sSupply = round100(raw);
@@ -389,11 +586,12 @@
         ver: VER, company: co, companyId: co.id, mode: 'standard', sec: sec, work: work,
         km: km, empty: empty, load: load, pct: pctUse,
         unload: unload, unloadPlace: unloadPlace, unloadAmt: unloadAmt,
+        crane: crane, craneUnit: craneUnit, winch: winch, winchUnit: winchUnit,
         est: { supply: sSupply, vat: Math.round(sSupply * num(co.vat, 10) / 100), total: sSupply + Math.round(sSupply * num(co.vat, 10) / 100), lines: lines },
         ride: { supply: sSupply, vat: Math.round(sSupply * num(co.vat, 10) / 100), total: sSupply + Math.round(sSupply * num(co.vat, 10) / 100), off: 0, lines: deep(lines) },
         payout: { amount: 0, raw: 0, lines: [], note: '일반 고객 — 회원 정산 없음' },
         sales: { tax: 0, net: Math.round(sSupply * 0.95), note: '종소세 5% 공제 후' },
-        warn: ''
+        warn: '', surcharge: autoSur, standardBasis: STANDARD_BASIS, specialVehicle: autoSur.specialVehicle
       };
     }
 
@@ -403,7 +601,7 @@
       var cb = num(isCall ? co.callBase : (co.tireBase || co.callBase), 0);
       lines.push({ k: (isCall ? '긴출' : '타이어') + ' 기본', v: cb });
       raw += cb;
-      if (pctUse > 0) { var cv = Math.round(raw * pctUse / 100); lines.push({ k: '할증 ' + pctUse + '%', v: cv }); raw += cv; }
+      if (pctUse > 0) { var _cl = surchargeLines(raw, f, false, pctUse, pct, autoSur, Math.round); _cl.lines.forEach(function (l) { lines.push(l); }); raw += _cl.total; }
       if (km > 0) { var ck = Math.round(km * num(csec.km, 0)); if (ck) { lines.push({ k: '이동 ' + km + 'km', v: ck }); raw += ck; } }
     } else {
       /* v791c — 품목 줄은 실제 현장 작업 흐름 순서(사장님 확정: 견인 후 하체작업 → 구난장비):
@@ -461,10 +659,9 @@
         lines.push({ k: '위험할증(후방견인)', s: '100%', q: 1, u: rrv, v: rrv }); raw += rrv;
       }
       if (pctUse > 0) {
-        var sv2 = Math.round(raw * pctUse / 100);
-        lines.push({ k: '할증', s: pctUse + '%' + (pct > cap ? ('(상한 ' + cap + '%)') : ''), q: 1, u: sv2, v: sv2,
-          note: surParts(f, over12).join(' + ') });
-        raw += sv2;
+        var _ml = surchargeLines(raw, f, over12, pctUse, pct, autoSur, Math.round);
+        _ml.lines.forEach(function (l) { lines.push(l); });
+        raw += _ml.total;
       }
     }
     if (toll) { raw += toll; lines.push({ k: '실비(통행료)', v: toll }); }
@@ -513,7 +710,7 @@
       ride: { supply: charge, vat: Math.round(charge * vatRate / 100), total: charge + Math.round(charge * vatRate / 100), off: off, lines: deep(lines) },
       payout: { amount: payout, raw: roundTo(praw, 1), lines: pl, rate: mrate },
       sales: { tax: tax, net: net, note: '청구 − 종소세 5% − 회원지급' },
-      warn: warn
+      warn: warn, surcharge: autoSur, standardBasis: STANDARD_BASIS, specialVehicle: autoSur.specialVehicle
     };
   }
 
@@ -526,7 +723,7 @@
       unload: e.unload, unloadPlace: e.unloadPlace,
       undercar: e.undercar, undercarName: e.undercarName, crane: e.crane, craneUnit: e.craneUnit,
       winch: e.winch, assist: e.assist, towingbar: e.towingbar, rearAssist: e.rearAssist,
-      debris: e.debris, rearRisk: e.rearRisk, over12: e.over12, gross: e.gross,
+      debris: e.debris, rearRisk: e.rearRisk, over12: e.over12, gross: e.gross, text: e.text, vehicle: e.vehicle, carType: e.carType, autoSurcharge: e.autoSurcharge, at: e.at, date: e.date, weather: e.weather, location: e.location, region: e.region, address: e.address, from: e.from, originCurrent: e.originCurrent, timeZone: e.timeZone,
       toll: e.toll, etc: e.etc, memberRate: e.memberRate, f: e.f || {}
     });
     var supply = plan.ride.supply;
@@ -577,10 +774,11 @@
     if (plan.load) cond.push('적재 ' + plan.load + '톤');
     if (plan.unload) cond.push(plan.unloadPlace + ' 하차 ' + plan.unload + '시간');
     if (plan.pct) cond.push('할증 ' + plan.pct + '%');
+    if (plan.surcharge && plan.surcharge.items && plan.surcharge.items.length) cond.push(plan.surcharge.items.map(function (x) { return x.label + ' ' + x.pct + '%'; }).join(' + '));
     if (cond.length) L.push('조건 — ' + cond.join(' · '));
     if (plan.mode === 'standard') {
-      L.push('국토부 표준요금으로 견적 ' + won(plan.est.supply) + '원(부가세 별도, 합계 ' + won(plan.est.total) + '원)입니다.');
-      L.push('법정 표준요금이라 업체 공제 없이 그대로 안내합니다.');
+      L.push(STANDARD_BASIS + '으로 견적 ' + won(plan.est.supply) + '원(부가세 별도, 합계 ' + won(plan.est.total) + '원)입니다.');
+      L.push('법정 표준요금이라 업체 공제 없이 그대로 안내합니다. 할증은 시간·날짜·날씨·특장차 여부를 항목별로 자동 적용했어요.');
     } else {
       var _ord = [];
       for (var _oi = 0; _oi < (plan.est.lines || []).length; _oi++) {
@@ -923,10 +1121,12 @@
     /* 할증 */
     if (/야간|심야|밤/.test(t)) p.f.night = true;
     if (/휴일|공휴일|일요일/.test(t)) p.f.holiday = true;
-    if (/비|우천|빗길/.test(t)) p.f.rain = true;
-    if (/눈|설경|폭설/.test(t)) p.f.snow = true;
+    if (/비\s*(?:와|오|오는|내리|내리는)|우천|빗길|호우|폭우/.test(t)) p.f.rain = true;
+    if (/눈\s*(?:와|오|오는|내리|내리는)|눈길|설경|폭설/.test(t)) p.f.snow = true;
     if (/고속도로|하이패스/.test(t)) p.f.highway = true;
-    if (/특장|특수용도|윙|탑차|크레인차/.test(t)) p.f.special = true;
+    var _svq = detectSpecialVehicle(t, { vehicleContext: true });
+    if (_svq.special) { p.f.special = true; p.specialVehicle = _svq; p.vehicle = _svq.label; }
+    p.autoSurcharge = true; p.text = t;
     /* v791c — 12톤이상(적재 포함) 할증 30% · 후방견인 위험할증 100% */
     if (/12\s*톤\s*(?:이상|초과)|적재\s*(?:포함|중량)?\s*12\s*톤|총\s*중량\s*12\s*톤|적재\s*포함\s*12/.test(t)) { p.f.over12 = true; p.over12 = true; }
     if (/후방\s*견인[^\n]{0,10}위험|위험\s*할증/.test(t)) { p.f.rearRisk = true; p.rearRisk = true; }
@@ -1366,7 +1566,7 @@
     return false;
   };
   window.rkRateStdTable = function () {
-    var L = ['국토교통부 「구난형 특수자동차 운임·요금표」'];
+    var L = [STANDARD_BASIS, '할증: 야간·휴일·우천·눈·특장차 각 30%, 고속도로 본선 10% (기존 데이터 기준, 항목별 자동 적용)'];
     for (var i = 0; i < FEE.length; i++) {
       var s = FEE[i];
       L.push(s.name + '(' + s.range + ') 10km ' + won(s.d10) + ' · 20km ' + won(s.d20) + ' · 50km ' + won(s.d50) + ' · 100km ' + won(s.d100));
@@ -1502,9 +1702,11 @@
       sec: plan.sec, model: p.tons ? (p.tons + '톤') : '', carNo: String(p.plate || ''),
       route: (p.from || '') + (p.to ? (' → ' + p.to) : ''),
       km: plan.km || 0, load: (p.load == null ? '' : String(p.load)),
-      hbN: 0, note: p.memo || '', etcCost: num(p.etc, 0), extras: [],
+      hbN: 0, note: [p.memo || '', num(p.crane || plan.crane, 0) ? ('구난장비·크레인 ' + num(p.crane || plan.crane, 0) + '대 투입 · 확정 대수와 요금은 현장 확인 후 정합니다.') : ''].filter(Boolean).join(' '),
+      etcCost: num(p.etc, 0), extras: [],
       night: !!f.night, holi: !!f.holiday, hwy: !!f.highway, wx: !!(f.rain || f.snow), special: !!f.special,
-      crane: false, craneN: 0, winch: false, winchN: 0, handle: false
+      crane: num(p.crane || plan.crane, 0) > 0, craneN: num(p.crane || plan.crane, 0),
+      winch: num(p.winch || plan.winch, 0) > 0, winchN: num(p.winch || plan.winch, 0), handle: false
     };
   }
   function makeDoc(kind, p) {
@@ -1865,7 +2067,7 @@
     pay: { summary: paySummary, set: paySet, text: payText },
     erp: { text: erpText, open: window.rkRateErp, html: erpGuideHtml },
     sync: { pull: pullDoc, push: function () { saveDoc(); }, event: pushEvent },
-    stdFee: stdFee, FEE: FEE, last: function () { return LAST; },
+    stdFee: stdFee, FEE: FEE, standardBasis: STANDARD_BASIS, surchargeRates: SURCHARGE_RATES, holidays: KR_HOLIDAYS, specialVehicleTypes: SPECIAL_VEHICLE_TYPES, detectSpecialVehicle: detectSpecialVehicle, autoSurcharge: autoSurcharge, last: function () { return LAST; },
     unload: { perHour: 50000, of: function (co) { return num((co || activeCompany()).unloadPerHour, 50000); } },
     items: function (co) { var c = co || activeCompany(); return (c && c.items) ? c.items : rideCompany().items; }
   };

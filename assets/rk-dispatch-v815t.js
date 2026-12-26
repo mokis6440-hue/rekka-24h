@@ -64,19 +64,34 @@
     try { var m = window.__goNowMap; if (m && isFinite(m.lat) && isFinite(m.lng)) return { lat: Number(m.lat), lng: Number(m.lng) }; } catch (e1) {}
     return { lat: 37.3345, lng: 126.8636 };
   }
+  /* v848 — 가입 차량등록증(내 차 정보) 불러오기: 개인·화물차·회원 기록에서 본인 차량을 읽어
+     출동 접수·관제·기사 배정에 자동 채운다. 현장 피견인차(rk_ds_car_v1)는 내 차가 없을 때만 참고. */
+  function savedCarObj() {
+    var keys = ['rk_cust_car_v1', 'rk_driver_reg_v1', 'rk_member_reg_v1'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var j = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        if (!j || typeof j !== 'object') continue;
+        var v = (j.vals && typeof j.vals === 'object') ? j.vals : j;
+        var car = String(v.car || v.plate || v.carNo || '').trim();
+        var model = String(v.model || v.carType || '').trim();
+        if (!car && !model) continue;
+        return { name: String(v.name || '').trim(), tel: String(v.tel || '').trim(), car: car, model: model,
+          ins: String(v.ins || '').trim(), member: 1 };
+      } catch (e) {}
+    }
+    return null;
+  }
   function savedCar() {
+    var mine = savedCarObj();
+    if (mine) return [mine.model, mine.car].filter(Boolean).join(' · ');
     try {
-      var c = JSON.parse(localStorage.getItem('rk_cust_car_v1') || 'null');
-      if (c && (c.car || c.model)) return [c.model, c.car].filter(Boolean).join(' · ');
       var d = JSON.parse(localStorage.getItem('rk_ds_car_v1') || 'null');
       if (d && (d.carNo || d.carType)) return [d.carType, d.carNo].filter(Boolean).join(' · ');
     } catch (e) {}
     return '';
   }
-  function savedTel() {
-    try { var c = JSON.parse(localStorage.getItem('rk_cust_car_v1') || 'null'); if (c && c.tel) return c.tel; } catch (e) {}
-    return '';
-  }
+  function savedTel() { var mine = savedCarObj(); return mine ? mine.tel : ''; }
   function shortCoord(lat, lng) { return num(lat, 0).toFixed(5) + ', ' + num(lng, 0).toFixed(5); }
 
   /* ── 상태 ─────────────────────────────────────────────────────────────── */
@@ -578,7 +593,7 @@
     var btn = $('dvRekkaSubmit'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
     try { localStorage.setItem('rk_gonow_phone_v1', phone); } catch (e0) {}
     var photoN = (window.__rk815uPhotoCount ? window.__rk815uPhotoCount() : 0) || 0;
-    var payload = { name: '', phone: phone, service: V.sym, symptom: V.sym, car: car, vehicle_no: car, lat: p.lat, lng: p.lng, addr: (window.__goNowAddr || ''), member: 0, src: 'gonow-v816f', photos: photoN, radius_km: 5 };
+    var mineD = savedCarObj(); var payload = { name: (mineD && mineD.name) || '', phone: phone, service: V.sym, symptom: V.sym, car: car, vehicle_no: (mineD && mineD.car) || car, car_model: (mineD && mineD.model) || '', fee_basis: (mineD && mineD.model) || car, ins: (mineD && mineD.ins) || '', lat: p.lat, lng: p.lng, addr: (window.__goNowAddr || ''), member: mineD ? 1 : 0, src: 'gonow-v816f', photos: photoN, radius_km: 5 };
     try { window.__rk815tLastPost = payload; } catch (e1) {}
     var finish = function (code, mock) {
       if (btn) { btn.disabled = false; btn.textContent = '렉카연대 접수하기'; }
@@ -619,8 +634,8 @@
     var btn = $('dvRekkaSubmit'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }
     try { localStorage.setItem('rk_gonow_phone_v1', phone); } catch (e0) {}
     var photoN = (window.__rk815uPhotoCount ? window.__rk815uPhotoCount() : 0) || 0;
-    var payload = { phone: phone, symptom: V.sym || '출동', service: V.sym || '출동', car: car, vehicle_no: car, lat: p.lat, lng: p.lng,
-      addr: (window.__goNowAddr || ''), photos: photoN, member: 0, src: 'gonow-v816f', ver: '816f' };
+    var mineD2 = savedCarObj(); var payload = { name: (mineD2 && mineD2.name) || '', phone: phone, symptom: V.sym || '출동', service: V.sym || '출동', car: car, vehicle_no: (mineD2 && mineD2.car) || car, car_model: (mineD2 && mineD2.model) || '', fee_basis: (mineD2 && mineD2.model) || car, ins: (mineD2 && mineD2.ins) || '', lat: p.lat, lng: p.lng,
+      addr: (window.__goNowAddr || ''), photos: photoN, member: mineD2 ? 1 : 0, src: 'gonow-v816f', ver: '816f' };
     try { window.__rk815tLastPost = payload; window.__rk816fDispatchPost = payload; } catch (e1) {}
     var finish = function (code, mock) {
       if (btn) { btn.disabled = false; btn.textContent = '렉카연대 접수하기'; }

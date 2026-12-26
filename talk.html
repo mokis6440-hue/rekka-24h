@@ -183,6 +183,7 @@
 <!-- v847 — 미리보기(로컬 전용·배포 보류): 라이트 고정(폰 강제 다크 차단·채팅방에서만 밤 테마) · 레키 한마디 칩 캡슐 위 빈 줄 · 채팅 글씨 작게/보통/크게 · 카메라 48px 스택·가로 막대 메모·황금 빛 띠 · 듣는 중 2버튼 색 분리/녹색 LED · 도로 CCTV 고속·국도 10곳(2×5)·1탭 녹화·캡처·저장·2탭 전체화면 · 경로 지도 5버튼·영상 추가 · 댓글 스크롤/확대 → rk-v847.css?v=847 · rk-v847.js?v=847 -->
 <link rel="stylesheet" href="assets/rk-v847.css?v=847">
 <!-- v848 — 미리보기(로컬 전용·배포 보류): ① 홈 카드 9장 공통(캡슐 제거 → 카드 안 3칸 탭 바 C안 · 레키 한마디 좌상단 · 제목 30% 축소 · 안내문 삭제 · 홈 중복 마이크 삭제 · 독 여백 5px · 마이크 LED 3상태 · 반응형 멀티 이퀄라이저) ② 톡방 상단 한 줄 슬림 통화 카드(톡=파란 렉키/말=보라 이든 · «말로 다 한다»=톡방 그대로 · 얼굴 28px · 사진 왼쪽 썸네일) ③ 유튜브 «3박자 반반»(위 영상 고정+중간 대화+아래 입력 · [전체|반반] · PIP ⏸/✕) → rk-v848.css?v=848 · rk-v848.js?v=848 -->
+<!-- v848 — 가입하기 카드 동그라미 3곳 보강: 위치·날씨 알약 배지 · 가입하기 제목 확대+한 줄 설명 · 전화 바 분리(전화번호 최대·전체 버튼) → rk-v848.css -->
 <link rel="stylesheet" href="assets/rk-v848.css?v=848">
 </head>
 <body>
@@ -409,19 +410,26 @@
           <button type="button" class="hm-big" id="hmBig" aria-label="홈 포트폴리오 크게 보기">크게 ⤢</button>
         </div>
         <div class="tr-home tr-home802">
-          <section class="tr-pf" id="pfStage" aria-label="포트폴리오 무대">
+          <section class="tr-pf" id="pfStage" aria-label="레키 기능 한눈에 보기">
             <div class="tr-pf-top">
               <span class="tr-pf-chip brand">렉카연대 · 24시</span>
               <span class="tr-pf-chip"><i></i>1 메인 모니터</span>
               <span class="tr-pf-chip b"><i></i>포트폴리오 LIVE</span>
-              <span class="tr-pf-ttl">손끝에서 켜지는 <b>포트폴리오 무대</b></span>
+              <span class="tr-pf-ttl">손끝에서 켜지는 <b>레키 기능 한눈에 보기</b></span>
             </div>
             <!-- v804 — 카드 전부(v807f 16장)는 talk-mode.js 가 그린다(🔒 관리자 메뉴는 절대 넣지 않음) · 각 카드 모서리 ☆/★ 즐겨찾기 -->
             <div class="tr-pf-deck" id="pfDeck" role="group" aria-label="포트폴리오 카드 — 좌우로 넘기거나 가운데 카드를 톡 하면 위 화면에서 바로 열려요"></div>
             <div class="tr-pf-foot">
               <span class="tr-pf-dots" id="pfDots" aria-hidden="true"></span>
               <span class="tr-pf-count" id="pfCount">1 / 16</span>
-              <span class="tr-pf-hint">좌우 스와이프 · 가운데 톡</span>
+              <span class="tr-pf-hint">‹ 좌우로 넘겨 보세요 · 가운데 톡 ›</span>
+            </div>
+            <!-- v848 보강 — 핵심 버튼은 넘기지 않아도 첫 화면에 보이게 고정 -->
+            <div class="tr-home-quick" id="homeQuick" role="group" aria-label="핵심 바로가기">
+              <a class="tr-home-quick-btn call" href="tel:15994984" aria-label="1599-4984 전화 걸기">📞 전화하기</a>
+              <button type="button" class="tr-home-quick-btn" id="hqTalk" aria-label="레키 상담 시작">레키 상담</button>
+              <button type="button" class="tr-home-quick-btn" id="hqFee" aria-label="표준요금표 보기">표준요금</button>
+              <button type="button" class="tr-home-quick-btn join" id="hqJoin" aria-label="가입하기">가입하기</button>
             </div>
           </section>
         </div>
@@ -502,10 +510,10 @@
         </div>
         <div class="tr-route-toast" id="routeToast" role="status" hidden></div>
         <!-- v807h (steering) — 지도 모니터 안쪽 하단 투명 유리 슬림 가로 탭 한 줄: [도로 CCTV] · [전국 관제] · [📍 위도, 경도] (지도 밖 두꺼운 녹색·빨간 버튼 줄 제거 · «본 앱» 표현 0) -->
-        <div class="tr-route-bar" id="routeBar" role="group" aria-label="지도 위 투명 탭 — 도로 CCTV · 전국 관제 · 현재 좌표">
+        <div class="tr-route-bar" id="routeBar" role="group" aria-label="지도 위 탭 — 내 주변 CCTV 보기 · 전국 도로 보기 · 현재 위치">
           <div class="tr-route-links" id="routeLinks"></div>
           <a class="tr-rb-chip tr-rb-nv" id="routeBarCctv" href="#" data-nw="cctv" role="button">도로 CCTV</a>
-          <a class="tr-rb-chip tr-rb-tm" id="routeBarObs" href="#" data-nw="obs" role="button">전국 관제</a>
+          <a class="tr-rb-chip tr-rb-tm" id="routeBarObs" href="#" data-nw="obs" role="button">전국 도로 보기</a>
           <button type="button" class="tr-rb-chip tr-rb-coord" id="routeCoord" aria-label="현재 지도 좌표 복사" title="탭하면 좌표 복사"><span id="routeCoordTx">37.3345, 126.8636</span></button>
         </div>
       </section>
@@ -1412,6 +1420,7 @@
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=820"></script>
+<script src="assets/rk-command-router-v848.js?v=848"></script>
 <script src="assets/talk-mode.js?v=840"></script>
 <script src="assets/rk-talk-cam-v803.js?v=840"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->

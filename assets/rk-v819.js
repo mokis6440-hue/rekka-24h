@@ -22,7 +22,24 @@
     '적재물 수습 인력·크레인 작업·폐기물 처리',
     '특수 상황 후방견인 (차량 전도 및 위험 노출) 가중'
   ];
-  var BIZ_MINE = { name: '렉카연대 긴급출동 서비스', ceo: '목인수', reg: '348-12-03479', addr: '경기도 안산시 상록구 부곡동', tel: '1599-4984', uptae: '운송업', jongmok: '구난형 특수자동차' };
+  /* v848 — 공급자 기본값에 특정 업체 정보를 박지 않는다. 가입·저장한 본인 정보만 불러온다. */
+  function savedOwnBiz819() {
+    var keys = ['rk_member_reg_v1', 'rk-partner-last-v1', 'rk_fleet_reg_v1', 'rk_biz_stamp', 'rk817c_biz_v1'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var j = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        if (!j || typeof j !== 'object') continue;
+        var b = { name: String(j.company || j.name || ''), ceo: String(j.ceo || ''), reg: String(j.bizNo || j.no || j.reg || ''),
+          addr: String(j.bizAddr || j.addr || ''), tel: String(j.tel || ''), uptae: String(j.bizType || j.type || j.uptae || ''),
+          jongmok: String(j.bizItem || j.item || j.jongmok || '') };
+        if (b.name === '○○렉카') b.name = '';
+        if (b.ceo === '홍길동') b.ceo = '';
+        if (b.reg === '000-00-00000') b.reg = '';
+        if (b.name || b.reg) return b;
+      } catch (e) {}
+    }
+    return null;
+  }
   var R = { mounted: false, pick: null, printOpt: 'calc', lookup: null, detailId: '', zoom: 100, lastSync: 0, lastFlash: '', autoSaved: '' };
 
   function T() { return window.__talk || null; }
@@ -72,6 +89,14 @@
   /* ── 상태 확장 필드 ─────────────────────────────────────────────────────── */
   function loadBiz() {
     var b = loadJSON(K_BIZ, null);
+    /* v848 긴급수정 — 계산서 편집 기록이 비면 가입·서류함 기록의 본인 사업자 정보를 읽는다 */
+    if (!b || !(b.name || b.reg || b.ceo)) {
+      var m = loadJSON('rk_member_reg_v1', null) || loadJSON('rk-partner-last-v1', null) || {};
+      var c = loadJSON('rk817c_biz_v1', null) || {};
+      b = { name: m.company || c.name || '', ceo: m.ceo || c.ceo || '', reg: m.bizNo || c.no || '',
+        addr: m.bizAddr || m.addr || c.addr || '', tel: m.tel || c.tel || '',
+        uptae: m.bizType || '', jongmok: m.bizItem || '' };
+    }
     if (b && typeof b === 'object') return { name: b.name || '', ceo: b.ceo || '', reg: b.reg || '', addr: b.addr || '', tel: b.tel || '', uptae: b.uptae || '운송업', jongmok: b.jongmok || '구난형 특수자동차' };
     return { name: '', ceo: '', reg: '', addr: '', tel: '', uptae: '운송업', jongmok: '구난형 특수자동차' };
   }
@@ -148,11 +173,11 @@
       + ' </div>'
       + ' <div class="col">'
       + '  <div class="r819-colhd"><span class="ic">🏢</span><b>구난 업체 정보·공급자</b></div>'
-      + kv('상호', 'r819biz-name', 'biz.name', '○○렉카')
-      + kv('대표자', 'r819biz-ceo', 'biz.ceo', '홍길동')
-      + kv('등록번호', 'r819biz-reg', 'biz.reg', '000-00-00000')
-      + kv('사업장소재지', 'r819biz-addr', 'biz.addr', '○○시 ○○구 ○○로 00')
-      + kv('연락처', 'r819biz-tel', 'biz.tel', '010-0000-0000')
+      + kv('상호', 'r819biz-name', 'biz.name', '본인 상호')
+      + kv('대표자', 'r819biz-ceo', 'biz.ceo', '본인 대표자')
+      + kv('등록번호', 'r819biz-reg', 'biz.reg', '본인 등록번호')
+      + kv('사업장소재지', 'r819biz-addr', 'biz.addr', '본인 사업장 주소')
+      + kv('연락처', 'r819biz-tel', 'biz.tel', '본인 연락처')
       + ' </div>'
       + '</div></div></div>';
     /* 구난 요금 및 세부 내역 */
@@ -1185,7 +1210,7 @@
     setVal('r819TrkNo', d.truck || '');
     setVal('r819From', d.towFrom || ''); setVal('r819To', d.towTo || ''); setVal('r819Start', d.towStart || ''); setVal('r819End', d.towEnd || '');
     setTxt('r819OwnSum', (d.carNo || '—') + ' · ' + (d.carType || '차종 미입력'));
-    setTxt('r819SupSum', (d.biz.name || '○○렉카') + ' · ' + (d.biz.reg || '000-00-00000'));
+    setTxt('r819SupSum', (d.biz.name || d.biz.reg) ? ((d.biz.name || '') + ' · ' + (d.biz.reg || '')) : '사업자 정보가 아직 없어요 — 가입하기에서 등록해 주세요');
     var wl = workerList();
     setTxt('r819TrkSum', (d.truck || '—') + ' · 작업자 ' + wl.length + '명');
     /* 작업구분 */
@@ -1395,7 +1420,7 @@
       if ((b = t.closest('[data-r819viadel]'))) { var d8 = S(); var i8 = Number(b.getAttribute('data-r819viadel')); d8.viaList.splice(i8, 1); d8.via = d8.viaList.join(' · '); sync(); return; }
       if ((b = t.closest('[data-r819cstate]'))) { var d9 = S(); var stv = b.getAttribute('data-r819cstate'); d9.craneState = (d9.craneState === stv) ? '' : stv; sync(); return; }
       if ((b = t.closest('[data-r819law]'))) { var ln = document.getElementById('r819LawNote'); if (ln) { ln.hidden = !ln.hidden; b.setAttribute('aria-expanded', ln.hidden ? 'false' : 'true'); b.textContent = ln.hidden ? '법령 예외 안내 ▾' : '법령 예외 안내 ▴'; } return; }
-      if ((b = t.closest('#r819MyBiz'))) { var d10 = S(); d10.biz = JSON.parse(JSON.stringify(BIZ_MINE)); persistBiz(); sync(); toast('내 사업자 정보를 불러왔어요'); return; }
+      if ((b = t.closest('#r819MyBiz'))) { var mine819 = savedOwnBiz819(); if (!mine819) { toast('아직 저장된 내 사업자 정보가 없어요 — 가입하기에서 사업자등록증을 찍어 저장해 주세요'); return; } var d10 = S(); d10.biz = mine819; persistBiz(); sync(); toast('내 사업자 정보를 불러왔어요'); return; }
       if ((b = t.closest('#rk819SaveBtn'))) { saveRecord(true); return; }
       if ((b = t.closest('#rk819ShareBtn'))) { shareCurrent(); return; }
       if ((b = t.closest('#rk819PrintBtn'))) { openPrint(); return; }

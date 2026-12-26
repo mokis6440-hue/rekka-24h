@@ -39,6 +39,7 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
   }
   var IC = {
+    pin: svg('<path d="M12 21s-6.5-5.6-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/>', 2),
     bubble: svg('<path d="M4.4 6.2a2.6 2.6 0 0 1 2.6-2.6h10a2.6 2.6 0 0 1 2.6 2.6v7.6a2.6 2.6 0 0 1-2.6 2.6H10l-4.4 3.6v-3.6h-.6a.6.6 0 0 1-.6-.6z"/>', 1.9),
     chat: svg('<path d="M4.4 6.2a2.6 2.6 0 0 1 2.6-2.6h10a2.6 2.6 0 0 1 2.6 2.6v7.6a2.6 2.6 0 0 1-2.6 2.6H10l-4.4 3.6v-3.6h-.6a.6.6 0 0 1-.6-.6z"/>', 1.9),
     sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/>', 2),
@@ -189,12 +190,15 @@
     if (!el) {
       el = document.createElement('div'); el.id = 'rk846Say'; el.className = 'rk846-say';
       el.setAttribute('role', 'status'); el.setAttribute('aria-label', '레키 한마디');
-      el.innerHTML = '<span class="rk846-say-ic" aria-hidden="true">' + IC.bubble + '</span><span class="rk846-say-tx"></span>';
+      el.innerHTML = '<span class="rk846-say-ic" aria-hidden="true">' + IC.pin + '</span><span class="rk846-say-tx"></span><span class="rk846-say-wx" aria-hidden="true"></span>';
       stage.appendChild(el);
     }
     var info = sayText();
     var tx = el.querySelector('.rk846-say-tx');
     if (tx && tx.textContent !== info.text) tx.textContent = info.text;
+    var wxEl = el.querySelector('.rk846-say-wx');
+    var wxIc = info.fx === 'rain' ? '☂' : (info.fx === 'snow' ? '❄' : (info.eff === 'night' ? '☾' : '☀'));
+    if (wxEl && wxEl.textContent !== wxIc) wxEl.textContent = wxIc;
     if (el.getAttribute('data-rk846-text') !== info.text) el.setAttribute('data-rk846-text', info.text);
     if (el.getAttribute('data-rk846-eff') !== info.eff) el.setAttribute('data-rk846-eff', info.eff);
     S.say = info;

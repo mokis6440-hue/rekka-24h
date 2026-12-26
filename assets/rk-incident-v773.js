@@ -237,7 +237,7 @@
     box.hidden = true;
     box.setAttribute('role', 'status');
     box.setAttribute('aria-live', 'polite');
-    box.innerHTML = '<img class="rkl-inc-rk" src="assets/rekki-mascot.png?v=618" alt="" width="30" height="30" decoding="async" data-rkw="1">'
+    box.innerHTML = '<img class="rkl-inc-rk" src="assets/opt/rekki-main-v848-448.webp?v=848" alt="" width="30" height="30" decoding="async" data-rkw="1">'
       + '<span class="rkl-inc-tx"><b>돌발 소식이 있어요</b><i></i></span>'
       + '<button type="button" class="rkl-inc-go">CCTV 보기</button>'
       + '<button type="button" class="rkl-inc-x" aria-label="알림 닫기"><svg class="rk-ico" width="12" height="12" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>';

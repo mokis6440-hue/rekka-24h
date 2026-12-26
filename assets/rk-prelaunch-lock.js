@@ -10,7 +10,7 @@
        6) 그 밖의 외부 웹 방문자(일반 브라우저 탭 · 리퍼러 없음/검색·틱톡 등)는 1~5 에 해당하지 않아 그대로 잠금 화면만
    · 미통과 외부인: <head> 에서 document.write(잠금 화면) + <plaintext> —
        뒤따르는 앱 HTML 전체가 글자로만 소비되어 앱 스크립트·오디오·마이크·대화가 전혀 실행되지 않는다
-       · 딥 네이비 배경 + logo-orb.png + 「12월 26일 정식 오픈 준비 중」 + 📞 1599-4984 바로 전화하기
+       · 딥 네이비 배경 + logo-orb.png + 「앱은 아직 다듬는 중입니다」 + 📞 1599-4984 바로 전화하기
        · 화면 맨 아래 아주 작고 은은한 「사장님 테스트 입장」 → 4자리 PIN 4984 → 저장 후 바로 정상 앱/톡방 열림
    · terms.html · privacy.html · robots.txt · sitemap.xml · .well-known/assetlinks.json 은 이 스크립트를 넣지 않는다(잠그지 않음) */
 (function () {
@@ -129,6 +129,13 @@
     + '.rkpre-call:active{transform:scale(.985)}'
     + '@keyframes rkpreRing{0%,100%{box-shadow:0 16px 34px -14px rgba(225,29,72,.85),inset 0 1px 0 rgba(255,255,255,.30),0 0 0 0 rgba(244,63,94,.42)}'
     + '50%{box-shadow:0 16px 34px -14px rgba(225,29,72,.85),inset 0 1px 0 rgba(255,255,255,.30),0 0 0 10px rgba(244,63,94,0)}}'
+    + '.rkpre-signup{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:330px;min-height:54px;margin-top:12px;padding:13px 18px;'
+    + 'border-radius:18px;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;border:0;cursor:pointer;font-family:inherit;'
+    + 'font-size:16.5px;font-weight:900;letter-spacing:-.02em;box-shadow:0 14px 30px -14px rgba(2,132,199,.8),inset 0 1px 0 rgba(255,255,255,.3)}'
+    + '.rkpre-signup:active{transform:scale(.985)}'
+    + '.rkpre-feat{margin:16px 0 0;max-width:330px;font-size:12.5px;font-weight:700;line-height:1.65;color:#9db2d6;text-align:left}'
+    + '.rkpre-feat b{color:#cfe6ff}'
+    + '.rkpre-signup-note{margin:10px 0 0;max-width:330px;font-size:12.5px;font-weight:800;line-height:1.55;color:#8fe4ff}'
     + '.rkpre-sig{margin:16px 0 0;font-size:12px;font-weight:800;letter-spacing:.04em;color:#7f93b8}'
     + '.rkpre-admin{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;'
     + 'appearance:none;-webkit-appearance:none;background:transparent;border:0;margin:0;padding:10px 16px;cursor:pointer;'
@@ -161,10 +168,13 @@
     + '<div id="rkpre" role="dialog" aria-modal="true" aria-labelledby="rkpreTitle">'
     + '<div class="rkpre-card">'
     + '<div class="rkpre-logo"><img src="' + logoSrc + '" alt="렉카연대 로고" width="106" height="106"></div>'
-    + '<span class="rkpre-badge"><i aria-hidden="true"></i>COMING SOON · 12.26</span>'
-    + '<h1 class="rkpre-title" id="rkpreTitle"><span class="rkpre-nw">12월 26일</span> <span class="rkpre-nw">정식 오픈 준비 중</span></h1>'
-    + '<p class="rkpre-desc">더 편리하고 정확한 레키로 찾아뵙기 위해 마지막 점검 중입니다.</p>'
+    + '<span class="rkpre-badge"><i aria-hidden="true"></i>앱 다듬는 중</span>'
+    + '<h1 class="rkpre-title" id="rkpreTitle"><span class="rkpre-nw">앱은 아직</span> <span class="rkpre-nw">다듬는 중입니다</span></h1>'
+    + '<p class="rkpre-desc">지금은 앱 화면이 바로 열리지 않아요. 급한 출동·요금 상담은 전화로 바로 도와드릴게요.</p>'
     + '<a class="rkpre-call" id="rkpreCall" href="tel:1599-4984">📞 1599-4984 바로 전화하기</a>'
+    + '<button type="button" class="rkpre-signup" id="rkpreSignup">가입하기 (오픈 준비 중)</button>'
+    + '<p class="rkpre-signup-note" id="rkpreSignupNote" hidden>가입 화면은 오픈과 함께 바로 열립니다. 지금 가입·입점을 도와드리려면 1599-4984로 전화해 주세요.</p>'
+    + '<p class="rkpre-feat"><b>사진 한 장 무료 입점</b> — 등록증을 찍으면 가입 정보가 자동으로 채워지고, <b>명함을 찍으면 연락처에 저장</b>되며, 가입하면 <b>표준요금표가 자동으로 실립니다</b>.</p>'
     + '<p class="rkpre-sig">렉카연대 · 레키와 함께</p>'
     + '</div>'
     + '<button type="button" class="rkpre-admin" id="rkpreAdmin">사장님 테스트 입장</button>'
@@ -182,7 +192,7 @@
 
   var HEAD_HTML = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
     + '<meta name="theme-color" content="#050b1f">'
-    + '<title>렉카연대 24시 — 12월 26일 정식 오픈 준비 중</title>'
+    + '<title>렉카연대 24시 — 앱 다듬는 중</title>'
     + '<style>' + CSS + '</style>';
 
   /* 여기서 document.write 한 번으로 잠금 화면을 그리고 <plaintext> 로 뒤따르는 앱 HTML 전체를 글자 처리 */
@@ -223,6 +233,9 @@
     function hidePin() { pin.hidden = true; }
 
     admin.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} showPin(); });
+    var signupBtn = document.getElementById('rkpreSignup');
+    var signupNote = document.getElementById('rkpreSignupNote');
+    if (signupBtn) signupBtn.addEventListener('click', function () { if (signupNote) signupNote.hidden = false; });
     cancelBtn && cancelBtn.addEventListener('click', function (e) { try { e.preventDefault(); } catch (x) {} hidePin(); });
     pin.addEventListener('click', function (e) { if (e.target === pin) hidePin(); });
     input.addEventListener('input', function () {

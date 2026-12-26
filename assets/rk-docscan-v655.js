@@ -296,13 +296,21 @@
   /* ── v793 — 2차 구조화: 사업자등록증이면 상호·번호·대표자·주소·업태·종목,
      손글씨·견적서 표면 열/행 원문을 그대로 받아 칸으로 보여 준다. ── */
   var BIZ_WORD = /사업자\s*등록증|사업자\s*등록\s*번호|법인명|업\s*태|종\s*목/;
+  var CAR_WORD = /자동차\s*등록\s*증|자동차\s*등록\s*번호|차대\s*번호/;
+  function isCarReg(tx) { return CAR_WORD.test(String(tx || '')) && !BIZ_WORD.test(String(tx || '')); }
   function structured(tx) {
-    var kind = BIZ_WORD.test(String(tx || '')) ? 'biz' : 'table';
+    var kind = BIZ_WORD.test(String(tx || '')) ? 'biz' : (isCarReg(tx) ? 'car' : 'table');
     var api = (typeof window.rkCamOcrAsk === 'function') ? window.rkCamOcrAsk : null;
     if (!api) { S.struct = null; paintFields(); return; }
     api(S.img, kind).then(function (j) {
       if (!j || typeof j !== 'object') { S.struct = null; paintFields(); return; }
       var o = { kind: kind };
+      if (kind === 'biz' && isCarReg(raw)) {
+        state('이건 자동차등록증으로 보여요 — 현장 피견인차인가요, 내 차인가요? 위 버튼으로 골라 주세요.');
+        toast('자동차등록증이에요 — 피견인차인지 내 차인지 골라 주세요');
+        if (!S.struct || S.struct.kind !== 'car') { S.struct = { kind: 'car', plate: (raw.match(/(\d{2,3}\s?[가-힣]\s?\d{4})/) || [''])[0].replace(/\s+/g, ''), owner: '', model: '', phone: '' }; paintFields(); }
+        return;
+      }
       if (kind === 'biz') {
         o.businessName = String(j.businessName || '').trim();
         o.bizNo = String(j.bizNo || '').replace(/\s+/g, '');
@@ -312,6 +320,11 @@
         o.bizItem = String(j.bizItem || '').trim();
         o.phone = String(j.phone || '').trim();
         o.email = String(j.email || '').trim();
+      } else if (kind === 'car') {
+        o.plate = String(j.plate || '').replace(/\s+/g, '');
+        o.owner = String(j.owner || '').trim();
+        o.model = String(j.model || '').trim();
+        o.phone = String(j.phone || '').trim();
       } else {
         o.cols = Array.isArray(j.cols) ? j.cols.map(String).slice(0, 10) : [];
         o.rows = Array.isArray(j.rows) ? j.rows.slice(0, 30).map(function (r) {
@@ -341,6 +354,17 @@
       });
       h += '</div>';
       if (!any) h += '<p class="rksf-hint">사진에서 사업자 정보를 찾지 못했습니다 — 글자가 잘 보이게 다시 찍어 주세요.</p>';
+    } else if (o.kind === 'car') {
+      h += '<div class="rksf-ttl">자동차등록증 — 차량번호 ' + esc(o.plate || '못 읽음') + (o.model ? ' · ' + esc(o.model) : '') + (o.owner ? ' · ' + esc(o.owner) : '') + '</div>';
+      if (S.kind === 'calc' || S.kind === 'consent' || S.kind === 'docset') {
+        h += '<p class="rksf-hint">현장 서류라 피견인차 정보로 넣습니다 — 아래 [구난동의서·표준요금표]를 눌러 주세요. 공급자 칸은 바뀌지 않아요.</p>';
+      } else if (S.kind === 'car') {
+        h += '<p class="rksf-hint">내 차 등록이라 가입 정보로 넣습니다 — 아래 [내 차 등록]을 눌러 주세요.</p>';
+      } else {
+        h += '<p class="rksf-hint">레키가 물어봐요 — 이 차량등록증은 현장 피견인차인가요, 내 차인가요?</p>'
+          + '<div class="rkscan-row"><button type="button" class="rkd-btn teal" data-carctx="towed">피견인차예요</button>'
+          + '<button type="button" class="rkd-btn ghost" data-carctx="mycar">내 차예요</button></div>';
+      }
     } else {
       var rows = o.rows || [], cols = o.cols || [];
       h += '<div class="rksf-ttl">표 — 원문 그대로 ' + rows.length + '행</div>';
@@ -361,6 +385,9 @@
     }
     box.innerHTML = h;
     box.hidden = false;
+    box.querySelectorAll('[data-carctx]').forEach(function (b) {
+      b.addEventListener('click', function () { fillInto(b.getAttribute('data-carctx') === 'towed' ? 'docset' : 'car'); });
+    });
     box.querySelectorAll('input[data-rksf]').forEach(function (inp) {
       inp.addEventListener('input', function () {
         if (S.struct) S.struct[inp.getAttribute('data-rksf')] = String(inp.value || '').trim();
@@ -420,10 +447,54 @@
       document.body.appendChild(a); a.click();
       setTimeout(function () { try { a.parentNode.removeChild(a); URL.revokeObjectURL(url); } catch (e0) {} }, 1200);
       try { window.__rkCardVcf = { name: fn, len: txt.length, hasOrg: /ORG/.test(txt), hasTitle: /TITLE/.test(txt), hasTel: /TEL/.test(txt), hasMail: /EMAIL/.test(txt), hasAddr: /ADR/.test(txt), at: Date.now() }; } catch (e1) {}
-      toast('연락처 파일(.vcf)을 내려받았어요 — 열면 연락처 앱에 바로 저장됩니다');
+      toast('앱 내 연락처에 저장하고 연락처 파일(.vcf)을 내려받았어요 — 파일을 열면 폰 연락처에 저장됩니다');
       return txt;
     } catch (e2) { toast('연락처 파일을 만들지 못했어요'); return ''; }
   }
+
+  /* v848 보강 — 명함 이름·회사·직책·전화 추출 개선 + 앱 내 연락처 자동 저장 */
+  var CARD_TITLE_RE = /(대표이사|대표|사장|부사장|전무|상무|이사|본부장|부장|차장|과장|대리|주임|사원|팀장|실장|점장|소장|원장|기사|상담원|매니저|회장|총괄)/;
+  var CARD_COMPANY_RE = /(주식회사|\(주\)|렉카|정비|공업사|물류|센터|상사|기업|서비스|모터스|타이어|카센타|카센터|자동차|운수|화물|견인|구난|보험|은행|병원|약국|식당|카페|마트|상회|공장|산업|테크|시스템|솔루션|네트웍|네트워크)/;
+  function cardParse(txt) {
+    var raw = String(txt || '');
+    var ls = raw.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var tel = (raw.match(/(01[016789][-\s]?\d{3,4}[-\s]?\d{4})/) || raw.match(/(0\d{1,2}[-\s]\d{3,4}[-\s]\d{4})/) || [''])[0].replace(/\s/g, '');
+    var mail = (raw.match(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/) || [''])[0];
+    var name = '', company = '', title = '', addr = '';
+    ls.forEach(function (ln) {
+      var clean = ln.replace(/^(이름|성명|회사|상호|직책|전화|휴대폰|이메일|주소)\s*[:：]\s*/, '');
+      var tm = clean.match(CARD_TITLE_RE);
+      if (tm && !title) title = tm[1];
+      if (!addr && /(특별시|광역시|특별자치|도\s|시\s|군\s|구\s|로\s?\d|길\s?\d|동\s?\d)/.test(clean) && clean.length >= 8 && !/@/.test(clean)) addr = clean;
+      if (!company && CARD_COMPANY_RE.test(clean) && !/\d{3,}/.test(clean.replace(/\(주\)/g, ''))) company = clean.replace(CARD_TITLE_RE, '').trim().slice(0, 40);
+      if (!name) {
+        var nm = clean.match(/^([가-힣]{2,4})(?:\s|$)/) || clean.match(/([가-힣]{2,4})\s+(?:대표|사장|이사|부장|과장|대리|팀장|실장|점장|기사)/);
+        if (nm && !CARD_COMPANY_RE.test(nm[1]) && !CARD_TITLE_RE.test(nm[1]) && !/(전화|주소|이메일|홈페이지)/.test(nm[1])) name = nm[1];
+      }
+    });
+    if (company && name && company.indexOf(name) >= 0) company = company.replace(name, '').trim();
+    return { name: name, company: company, title: title, tel: tel, email: mail, addr: addr };
+  }
+  function cardSaveAppContact(f) {
+    /* 앱 내 연락처(rk-my-contacts-v1 · 이름→전화)와 명함 상세(rk-card-contacts-v1)에 함께 저장 */
+    var name = String((f && f.name) || '').trim(), tel = String((f && f.tel) || '').replace(/[^0-9]/g, '');
+    if (!name || tel.length < 8) return false;
+    try {
+      var o = JSON.parse(localStorage.getItem('rk-my-contacts-v1') || '{}');
+      if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+      o[name.replace(/\s+/g, '')] = tel;
+      localStorage.setItem('rk-my-contacts-v1', JSON.stringify(o));
+      var arr = JSON.parse(localStorage.getItem('rk-card-contacts-v1') || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      arr = arr.filter(function (x) { return !(x && x.name === name && String(x.tel || '').replace(/[^0-9]/g, '') === tel); });
+      arr.unshift({ name: name, company: f.company || '', title: f.title || '', tel: f.tel || tel, email: f.email || '', addr: f.addr || '', at: Date.now() });
+      localStorage.setItem('rk-card-contacts-v1', JSON.stringify(arr.slice(0, 200)));
+      try { window.__rkCardAppSaved = { name: name, tel: tel, company: f.company || '', at: Date.now() }; } catch (e0) {}
+      return true;
+    } catch (e1) { return false; }
+  }
+  window.rkCardParse = cardParse;
+  window.rkCardSaveAppContact = cardSaveAppContact;
 
   function showDocSheet(kind, raw, memo, pf) {
     close();
@@ -446,7 +517,7 @@
     pf = pf || null;
     var flds = isTax
       ? [['상호', first.slice(0, 30)], ['사업자등록번호', (txt.match(/(\d{3}-?\d{2}-?\d{5})/) || [''])[0]], ['대표자', lines0[1] || ''], ['품목', first.slice(0, 30)], ['공급가액(원)', amt], ['이메일', mail], ['연락처', tel]]
-      : [['이름', (pf && pf.name) || first.slice(0, 20)], ['회사·상호', (pf && pf.company) || lines0[1] || ''], ['직책', (pf && pf.title) || ''], ['전화', (pf && pf.tel) || tel], ['이메일', (pf && pf.email) || mail], ['주소', (pf && pf.addr) || (lines0[2] && !/^\d{2,3}-/.test(lines0[2]) ? lines0[2] : '')]];
+      : (function () { var cp = cardParse(txt); return [['이름', (pf && pf.name) || cp.name], ['회사·상호', (pf && pf.company) || cp.company], ['직책', (pf && pf.title) || cp.title], ['전화', (pf && pf.tel) || cp.tel || tel], ['이메일', (pf && pf.email) || cp.email || mail], ['주소', (pf && pf.addr) || cp.addr]]; })();
     var fh = '';
     flds.forEach(function (f, i) {
       fh += '<label class="rkd-dp-f"><b>' + esc(f[0]) + '</b><input id="rkd-dp-f' + i + '" type="text" value="' + esc(f[1]) + '" placeholder="' + esc(f[0]) + '"></label>';
@@ -459,7 +530,8 @@
       + '<div class="rkd-dp-grid">' + fh + '</div>'
       + '<label class="rkd-dp-f rkd-dp-memo"><b>기타 사항(직접 메모)</b><textarea id="rkd-dp-memo" rows="2" maxlength="300" placeholder="필요한 메모·특이사항을 직접 적어 주세요"></textarea></label>'
       + '<div class="rkd-dp-scan">' + esc(txt ? txt.slice(0, 300) : '아직 스캔한 글자가 없어요 — 사진을 찍으면 여기에 채워져요' + (plate ? ' · 차량번호 ' + plate : '')) + '</div></div>'
-      + '<div class="rkd-dp-ft">' + (isTax ? '' : '<button type="button" class="rkd-dp-btn vcf" id="rkd-dp-vcf">연락처 저장 .vcf</button>') + '<button type="button" class="rkd-dp-btn" id="rkd-dp-copy">내용 복사</button><button type="button" class="rkd-dp-btn" id="rkd-dp-close">닫기</button></div>'
+      + (isTax ? '' : '<p class="rkd-dp-note">먼저 앱 내 연락처에 저장하고, 폰 연락처에도 넣으려면 연락처 파일(.vcf)을 내려받아 열어 주세요.</p>')
+      + '<div class="rkd-dp-ft">' + (isTax ? '' : '<button type="button" class="rkd-dp-btn vcf" id="rkd-dp-appsave">앱 내 연락처에 저장</button><button type="button" class="rkd-dp-btn vcf" id="rkd-dp-vcf">폰 연락처에 넣기 (.vcf)</button>') + '<button type="button" class="rkd-dp-btn" id="rkd-dp-copy">내용 복사</button><button type="button" class="rkd-dp-btn" id="rkd-dp-close">닫기</button></div>'
       + '</div>';
     p.hidden = false;
     try { document.getElementById('rkd-dp-memo').value = String(memo || ''); } catch (eM0) {}
@@ -469,8 +541,23 @@
     });
     document.getElementById('rkd-dp-x').onclick = function () { p.hidden = true; };
     document.getElementById('rkd-dp-close').onclick = function () { p.hidden = true; };
+    var readCardFields = function () {
+      var m = {};
+      Array.prototype.forEach.call(p.querySelectorAll('.rkd-dp-f'), function (lb) {
+        var inp = lb.querySelector('input'); var b = lb.querySelector('b');
+        if (b && inp) m[b.textContent] = inp.value;
+      });
+      return { name: m['이름'] || '', company: m['회사·상호'] || '', title: m['직책'] || '', tel: m['전화'] || '', email: m['이메일'] || '', addr: m['주소'] || '' };
+    };
+    var appSaveBtn = document.getElementById('rkd-dp-appsave');
+    if (appSaveBtn) appSaveBtn.onclick = function () {
+      var cf = readCardFields();
+      if (cardSaveAppContact(cf)) toast('앱 내 연락처에 저장했어요 — 이름으로 전화할 수 있어요');
+      else toast('이름과 전화번호를 확인해 주세요');
+    };
     var vcfBtn = document.getElementById('rkd-dp-vcf');
     if (vcfBtn) vcfBtn.onclick = function () {
+      cardSaveAppContact(readCardFields());
       var vals = [];
       Array.prototype.forEach.call(p.querySelectorAll('.rkd-dp-f'), function (lb) {
         var inp = lb.querySelector('input'); var b = lb.querySelector('b');
@@ -606,6 +693,7 @@
           try { if (typeof window.cnVoiceApplyText === 'function') window.cnVoiceApplyText(all); } catch (e) {}
           /* 사업자 정보가 적혀 있으면 업체 정보 칸에도 · 차량번호가 보이면 사고 차량 번호에 */
           try {
+            if (isCarReg(all)) throw new Error('car-reg-towed-only');
             var bzS = bizNow();
             var bp = (typeof window.bizVoiceParse === 'function') ? window.bizVoiceParse(all) : null;
             if (bp) {
@@ -687,21 +775,10 @@
             return;
           }
         }
-        if (typeof window.rkCardOpen === 'function') {
-          close();
-          try { window.rkCardOpen(); } catch (e0) {}
-          setTimeout(function () {
-            if (!hasText) return;
-            var tel3 = findNum(/(01[016789]-?[0-9]{3,4}-?[0-9]{4})/);
-            if (tel3 && $('rkd-cd-mobile') && !$('rkd-cd-mobile').value) $('rkd-cd-mobile').value = tel3;
-            var mail3 = findNum(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/);
-            if (mail3 && $('rkd-cd-email') && !$('rkd-cd-email').value) $('rkd-cd-email').value = mail3;
-            if ($('rkd-cd-name') && !$('rkd-cd-name').value) $('rkd-cd-name').value = L[0].slice(0, 20);
-          }, 900);
-          try { window.__rkDocScanOpened = { kind: 'card', target: 'rkCardOpen', hasText: hasText, memo: memo, at: Date.now() }; } catch (eCd9) {}
-          toast(hasText ? '명함 칸에 넣었습니다 — 이름·전화를 확인하세요' : '명함 저장 화면을 열었어요 — 사진을 찍으면 이름·전화가 채워져요');
-          return;
-        }
+        /* v848 보강 — 명함 파서로 이름·회사·직책·전화를 나눠 채우고 앱 내 연락처 저장으로 연결 */
+        showDocSheet('card', raw, memo, cardParse(raw));
+        try { window.__rkDocScanOpened = { kind: 'card', target: 'docpanel-card', hasText: hasText, memo: memo, at: Date.now() }; } catch (eCd9) {}
+        return;
         showDocSheet('card', raw, memo);
         return;
       }
@@ -710,6 +787,13 @@
   window.rkDocScanSum = function () { return window.rkDocScanSum; };
 
   /* ── 밖에서 부르는 이름들 ────────────────────────────────────────────── */
+  if (typeof window.rkCardOpen !== 'function') {
+    window.rkCardOpen = function () {
+      var raw = '';
+      try { raw = String((JSON.parse(localStorage.getItem(LAST_KEY) || 'null') || {}).text || ''); } catch (e0) {}
+      return showDocSheet('card', raw, memoNow());
+    };
+  }
   window.rkDocScan = open;
   window.rkDocScanClose = close;
   window.rkHandwrite = function () { return open('note'); };

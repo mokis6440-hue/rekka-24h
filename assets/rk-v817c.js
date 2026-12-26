@@ -53,7 +53,10 @@
     return { carNo: String(v.carNo || ''), carType: String(v.carType || ''), owner: String(v.owner || ''), truck: String(v.truck || '') };
   }
   function getDocs() { var d = lsGet(K_DOCS) || {}; return { biz: d.biz || '', vehicle: d.vehicle || '' }; }
-  function saveBiz(b) { lsSet(K_BIZ, b); try { window.__rk817cBizSaved = { biz: b, at: now() }; } catch (e) {} applyBizToDocs(); }
+  function saveBiz(b) { lsSet(K_BIZ, b);
+    /* v848 긴급수정 — 서류함 저장도 가입 기록·계산서 편집 기록과 같은 본인 정보로 맞춘다 */
+    try { var m = lsGet('rk_member_reg_v1') || {}; m.company = b.name || m.company || ''; m.ceo = b.ceo || m.ceo || ''; m.bizNo = b.no || m.bizNo || ''; m.tel = b.tel || m.tel || ''; m.bizAddr = b.addr || m.bizAddr || ''; m.addr = m.bizAddr; lsSet('rk_member_reg_v1', m); } catch (eSb1) {}
+    try { var q = lsGet('rk819_biz_v1') || {}; q.name = b.name || q.name || ''; q.ceo = b.ceo || q.ceo || ''; q.reg = b.no || q.reg || ''; q.tel = b.tel || q.tel || ''; q.addr = b.addr || q.addr || ''; lsSet('rk819_biz_v1', q); } catch (eSb2) {} try { window.__rk817cBizSaved = { biz: b, at: now() }; } catch (e) {} applyBizToDocs(); }
   function saveVeh(v) { lsSet(K_VEH, v); try { window.__rk817cVehSaved = { veh: v, at: now() }; } catch (e) {} applyVehToDocs(); }
   function saveDocImg(kind, dataUrl) {
     if (!dataUrl) return;
@@ -148,7 +151,7 @@
       +     '<label class="rk817c-bx-chk"><input type="checkbox" id="rk817cBizAuto" checked><b style="font-weight:900">이 정보로 다음에도 자동 채우기</b><span>언제든 수정 가능</span></label>'
       +   '</div>'
       +   '<button type="button" class="rk817c-bx-go" id="rk817cBizGo">저장하고 동의서 작성 ›</button>'
-      +   '<div class="rk817c-bx-prev"><b>저장 후 공급자 칸 미리보기</b><span id="rk817cBizPrev">상호 ○○렉카 · 대표 홍길동 · 등록번호 000-00-00000</span><span id="rk817cBizPrev2">연락처 010-0000-0000 · 주소 ○○시 ○○구 ○○로 00</span></div>'
+      +   '<div class="rk817c-bx-prev"><b>저장 후 공급자 칸 미리보기</b><span id="rk817cBizPrev">사업자등록증을 찍거나 직접 입력하면 본인 정보가 여기에 들어갑니다</span><span id="rk817cBizPrev2"></span></div>'
       +   '<div class="rk817c-bx-locker"><h6>🗂 내 서류함 <em>1터치 보관 · 불러오기</em></h6>'
       +     '<div class="rk817c-bx-docrow">'
       +       '<button type="button" class="rk817c-bx-btn" id="rk817cDocBizLoad">📄 사업자등록증 불러오기</button>'
@@ -192,10 +195,10 @@
 
   function paintBizPreview() {
     function v(x) { var e = id('rk817cBiz' + x); return e ? String(e.value || '').trim() : ''; }
-    var name = v('Name') || '○○렉카', ceo = v('Ceo') || '홍길동', no = normBizNo(v('No')) || '000-00-00000', tel = v('Tel') || '010-0000-0000', addr = v('Addr') || '○○시 ○○구 ○○로 00';
+    var name = v('Name'), ceo = v('Ceo'), no = normBizNo(v('No')), tel = v('Tel'), addr = v('Addr');
     var p1 = id('rk817cBizPrev'), p2 = id('rk817cBizPrev2');
-    if (p1) p1.textContent = '상호 ' + name + ' · 대표 ' + ceo + ' · 등록번호 ' + no;
-    if (p2) p2.textContent = '연락처 ' + tel + ' · 주소 ' + addr;
+    if (p1) p1.textContent = (name || ceo || no) ? ('상호 ' + name + ' · 대표 ' + ceo + ' · 등록번호 ' + no) : '사업자등록증을 찍거나 직접 입력하면 본인 정보가 여기에 들어갑니다';
+    if (p2) p2.textContent = (tel || addr) ? ('연락처 ' + tel + ' · 주소 ' + addr) : '';
   }
   function fillBizForm(b) {
     b = b || getBiz();
@@ -563,7 +566,7 @@
     var b = getBiz();
     h += '<div class="rk817c-ie-f wide" style="margin-top:6px"><span>공급자 (내 서류함 · 사업자 정보)</span>'
       + '<div id="rk817cInvBiz" style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:900;color:#0b2540;padding:6px 2px">'
-      + esc([b.name || '○○렉카', b.ceo ? '대표 ' + b.ceo : '', b.no || '000-00-00000', b.addr || ''].filter(Boolean).join(' · '))
+      + esc([b.name, b.ceo ? '대표 ' + b.ceo : '', b.no, b.addr || ''].filter(Boolean).join(' · ') || '사업자 정보가 아직 없어요 — 수정에서 등록해 주세요')
       + '<button type="button" class="rk817c-ie-chip" id="rk817cInvBizEdit" style="margin-left:auto">수정</button></div></div>';
     h += '<div class="rk817c-ie-sur" id="rk817cInvSur">';
     el.innerHTML = h;
@@ -596,7 +599,7 @@
     });
     var b = getBiz(); var bizEl = id('rk817cInvBiz');
     if (bizEl) {
-      var txt = [b.name || '○○렉카', b.ceo ? '대표 ' + b.ceo : '', b.no || '000-00-00000', b.addr || ''].filter(Boolean).join(' · ');
+      var txt = [b.name, b.ceo ? '대표 ' + b.ceo : '', b.no, b.addr || ''].filter(Boolean).join(' · ') || '사업자 정보가 아직 없어요 — 수정에서 등록해 주세요';
       var btn = bizEl.querySelector('#rk817cInvBizEdit');
       if (!btn) {
         btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rk817c-ie-chip'; btn.id = 'rk817cInvBizEdit';

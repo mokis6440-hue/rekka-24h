@@ -574,7 +574,7 @@
   /* ── 빠른 실행 줄 (v783f) ────────────────────────────────────────────────
      사장님 실기기 캡처(19:24): 떠 있던 [레키에게·정산·서류·4984] 바와 🌐 ENG 가
      «상황별 멀티 모니터» 15·16번 카드 제목을 덮던 것 → 모니터 «바로 아래» 일반 블록 줄로.
-     [4채널 멀티] = 앱의 4분할 TV · [4+1 상황실] = CCTV 관제판 메인 1 + 4채널 */
+     [4채널 멀티] = 앱의 4분할 TV · [CCTV 5칸 보기] = 큰 화면 1 + 작은 화면 4 */
   function quadView() {
     var b = $('gt-b-multi');
     if (b) { try { b.click(); return true; } catch (e) {} }
@@ -587,7 +587,7 @@
     return false;
   }
   function roomView() {
-    /* 4+1 상황실 — 01 고속도로 CCTV 관제판(메인 1 + 4채널)으로 바로 */
+    /* CCTV 5칸 보기 — 큰 화면 1 + 작은 화면 4로 바로 */
     try { if (global.rkGateHold) global.rkGateHold(2600); } catch (e0) {}
     var opened = false;
     try { if (global.rkCctvOpen) { global.rkCctvOpen({}); opened = true; } } catch (e) {}
@@ -613,10 +613,10 @@
       row = document.createElement('div');
       row.id = 'rkh3-qrow';
       row.setAttribute('role', 'group');
-      row.setAttribute('aria-label', '빠른 실행 — 4채널 멀티 · 4+1 상황실 · 레키에게 · 정산 · 서류 · 4984');
+      row.setAttribute('aria-label', '빠른 실행 — CCTV 여러 칸 보기 · CCTV 5칸 보기 · 레키에게 · 정산 · 서류 · 4984');
       row.innerHTML =
           '<button type="button" class="rkh3-q" data-rkh3q="multi">4채널 멀티</button>'
-        + '<button type="button" class="rkh3-q" data-rkh3q="room">4+1 상황실</button>';
+        + '<button type="button" class="rkh3-q" data-rkh3q="room">CCTV 5칸 보기</button>';
       row.addEventListener('click', function (ev) {
         var t = ev.target; if (!t || !t.closest) return;
         var b = t.closest('[data-rkh3q]'); if (!b) return;

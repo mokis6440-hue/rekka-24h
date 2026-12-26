@@ -21,11 +21,26 @@
   window.__rkStdForm669 = 1;
 
   var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var OUR_BIZ = {
-    no: '348-12-03479', name: '렉카연대 긴급출동 서비스', ceo: '목인수',
-    addr: '경기도 안산시 상록구 정재로1길 14, 402호',
-    type: '정보통신업', item: '응용 소프트웨어 개발 및 공급업', tel: '1599-4984'
-  };
+  /* v848 — 공급자 기본값에 특정 업체 정보를 박지 않는다. 처음에는 빈칸/안내(샘플 표시),
+     가입·저장한 본인 사업자 정보가 있을 때만 그 정보로 채운다. */
+  function savedOwnBiz() {
+    var keys = ['rk_member_reg_v1', 'rk-partner-last-v1', 'rk_fleet_reg_v1', 'rk_biz_stamp', 'rk817c_biz_v1', 'rk819_biz_v1'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var j = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        if (!j || typeof j !== 'object') continue;
+        var b = { no: String(j.bizNo || j.no || j.reg || ''), name: String(j.company || j.name || ''),
+          ceo: String(j.ceo || ''), addr: String(j.bizAddr || j.addr || ''),
+          type: String(j.bizType || j.type || j.uptae || ''), item: String(j.bizItem || j.item || j.jongmok || '') };
+        if (b.name === '○○렉카') b.name = '';
+        if (b.ceo === '홍길동') b.ceo = '';
+        if (b.no === '000-00-00000') b.no = '';
+        if (b.name || b.no) return b;
+      } catch (e) {}
+    }
+    try { var bl = window.bizLoad ? window.bizLoad() : null; if (bl && (bl.name || bl.no)) return bl; } catch (e2) {}
+    return null;
+  }
   var SUPPLIER_KEYS = ['sno', 'sname', 'sceo', 'saddr', 'stype', 'sitem'];
   var CHK_OFF = String.fromCharCode(0x2610);
   var CHK_ON = String.fromCharCode(0x2611);
@@ -1126,16 +1141,14 @@
 
   /* ══ ⑧ 우리 사업자 정보 채우기 ═══════════════════════════════════════ */
   function fillOurBiz() {
+    var b = savedOwnBiz();
+    if (!b) { toast('아직 저장된 내 사업자 정보가 없어요 — 가입하기에서 사업자등록증을 찍어 저장하면 본인 정보가 여기에 들어갑니다'); return; }
     S.manual.supplier = true;
-    setVal('sno', OUR_BIZ.no);
-    setVal('sname', OUR_BIZ.name);
-    setVal('sceo', OUR_BIZ.ceo);
-    setVal('saddr', OUR_BIZ.addr);
-    setVal('stype', OUR_BIZ.type);
-    setVal('sitem', OUR_BIZ.item);
-    if (!val('worker')) setVal('worker', OUR_BIZ.ceo);
+    setVal('sno', b.no || ''); setVal('sname', b.name || ''); setVal('sceo', b.ceo || '');
+    setVal('saddr', b.addr || ''); setVal('stype', b.type || ''); setVal('sitem', b.item || '');
+    if (b.ceo && !val('worker')) setVal('worker', b.ceo);
     fitAll();
-    toast('우리 사업자 정보(348-12-03479 · 렉카연대 긴급출동 서비스)를 공급자 칸에 채웠습니다.');
+    toast('저장된 내 사업자 정보를 공급자 칸에 채웠습니다.');
   }
 
   /* ══ ⑨ 이벤트 ════════════════════════════════════════════════════════ */
@@ -1292,7 +1305,8 @@
             } else {
               var car = parseCarCert(ans);
               if (!car.car && !car.owner) { cnOcrState('자동차등록증에서 차량 정보를 찾지 못했습니다 — 다시 찍어 주세요.'); return; }
-              if (car.car) { var ec = $('cn-car'); if (ec) ec.value = car.car; }
+              if (car.car) { var ec = $('cn-car'); if (ec && !String(ec.value || '').trim()) ec.value = car.car; }
+              if (car.model) { var em = $('cn-cartype'); if (em && !String(em.value || '').trim()) em.value = car.model; }
               if (car.owner) { var eo = $('cn-owner'); if (eo && !String(eo.value || '').trim()) eo.value = car.owner; }
               try { if (typeof window.consentRefresh === 'function') window.consentRefresh(); } catch (e6) {}
               cnOcrState('구난동의서에 채웠습니다 — ' + [car.car, car.model, car.owner].filter(Boolean).join(' · '));

@@ -435,7 +435,7 @@
       + '<button type="button" class="gt-btn gt-b2" id="gt-b-home" aria-label="플랫폼 홈 — 렉카연대 대문으로 돌아와 레키 음성 호출">'
         + '<span class="gt-btn-ic gt-ic-2">'
         + '<img class="gt-ic-logo" src="assets/logo-orb.png" width="18" height="18" alt="" decoding="async">'
-        + '<img class="gt-ic-rk" src="assets/rekki-mascot.png" width="22" height="22" alt="" decoding="async">'
+        + '<img class="gt-ic-rk" src="assets/opt/rekki-main-v848-448.webp?v=848" width="22" height="22" alt="" decoding="async">'
         + '</span>플랫폼 홈</button>'
       + '<button type="button" class="gt-btn gt-b3" id="gt-b-back" aria-label="뒤로가기">'
         + '<span class="gt-btn-ic">' + SVG.back + '</span>뒤로가기</button>';

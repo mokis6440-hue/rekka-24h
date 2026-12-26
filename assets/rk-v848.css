@@ -696,3 +696,109 @@ html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-
 }
 html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd2{ right: auto !important; left: 50% !important; transform: translateX(-50%) !important; bottom: 6px !important; }
 html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd3{ right: 6px !important; left: auto !important; }
+
+/* ── 병합 보강: 가입하기 카드 동그라미 3곳 (위치·날씨 배지·제목 확대·전화 바) ── */
+/* rk-v848.css — 가입하기 카드 동그라미 3곳 보강 (로컬 전용 · 배포 보류)
+   ① '현장 오전 · 맑음' 알약 배지 분리·왼쪽 여백·대비
+   ② '가입하기' 제목 확대 + 한 줄 설명
+   ③ '24시 접수 · 1599-4984 · 전체' 바 분리·전화번호 최대·버튼 크기
+   좌우 넘김 카드 구성과 핵심 버튼 첫 화면 고정은 그대로 유지한다. */
+
+/* ① 위치·날씨 알약 배지 — 이미지 위에 얹혀 잘리지 않게 왼쪽 여백 확보 */
+html[data-rko="home"] #pfStage #rk846Say{
+  left:14px !important; right:auto !important; top:10px !important;
+  height:28px !important; max-width:calc(100% - 28px) !important;
+  padding:0 12px 0 9px !important; gap:6px !important;
+  font-size:12px !important; font-weight:900 !important; letter-spacing:-.2px !important;
+  color:#06324f !important;
+  background:rgba(255,255,255,.97) !important;
+  border:1.5px solid rgba(2,132,199,.55) !important;
+  border-radius:999px !important;
+  box-shadow:0 6px 16px -6px rgba(8,47,73,.45), inset 0 1px 0 #fff !important;
+  overflow:visible !important;
+}
+#pfStage #rk846Say .rk846-say-ic{ width:15px !important; height:15px !important; color:#0284c7 !important; }
+#pfStage #rk846Say .rk846-say-ic svg{ width:15px !important; height:15px !important; }
+#pfStage #rk846Say .rk846-say-tx{ white-space:nowrap !important; }
+#pfStage #rk846Say .rk846-say-wx{ font-size:13px !important; line-height:1 !important; color:#d97706 !important; }
+html[data-rko="home"][data-rk846-theme="night"] #pfStage #rk846Say{
+  color:#f0f9ff !important; background:rgba(12,38,66,.96) !important;
+  border-color:rgba(125,211,252,.7) !important;
+}
+
+/* ② 가입하기 카드 — 제목 크게, 한 줄 설명, 카드 전체 누르기 쉽게 */
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="car"]{ cursor:pointer !important; }
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="car"].is-c .tr-pf-lb{
+  padding:12px 14px 14px !important; gap:3px !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="car"].is-c .tr-pf-lb b{
+  font-size:21px !important; font-weight:900 !important; letter-spacing:-.5px !important;
+  line-height:1.15 !important; color:#052e22 !important; white-space:nowrap !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="car"].is-c .tr-pf-lb::after{
+  content:"사진 한 장이면 끝나요" !important;
+  display:block !important; font-size:12.5px !important; font-weight:700 !important;
+  line-height:1.3 !important; color:#047857 !important; white-space:nowrap !important;
+}
+
+/* ③ 전화 바 — 전화번호 가장 크게, 24시 접수는 점 표시, 전체는 버튼 모양으로 분리 */
+html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{
+  height:auto !important; min-height:52px !important;
+  padding:5px 6px !important; gap:6px !important;
+  max-width:calc(100% - 16px) !important; overflow:visible !important;
+  border-radius:18px !important;
+  background:rgba(255,255,255,.96) !important;
+  border:1.5px solid rgba(2,132,199,.45) !important;
+  box-shadow:0 10px 24px -10px rgba(8,47,73,.5), inset 0 1px 0 #fff !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-tel{
+  display:inline-flex !important; align-items:center !important; gap:7px !important;
+  min-height:44px !important; padding:0 10px 0 6px !important; border-radius:14px !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-num{
+  font-size:20px !important; font-weight:900 !important; letter-spacing:-.3px !important;
+  color:#075985 !important; white-space:nowrap !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-ic{ width:30px !important; height:30px !important; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-24{
+  display:inline-flex !important; align-items:center !important; gap:5px !important;
+  height:26px !important; padding:0 9px !important; font-size:11.5px !important; font-weight:900 !important;
+  color:#065f46 !important; background:rgba(16,185,129,.16) !important; border-radius:999px !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-go,
+html body #talkRoot .rk816s-callwrap .rk823-allbtn{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:4px !important;
+  min-width:64px !important; min-height:44px !important; height:44px !important;
+  padding:0 14px !important; font-size:14px !important; font-weight:900 !important;
+  color:#0c4a6e !important; background:linear-gradient(180deg,#e0f2fe,#bae6fd) !important;
+  border:1.5px solid rgba(2,132,199,.5) !important; border-radius:14px !important;
+  cursor:pointer !important; touch-action:manipulation !important;
+}
+html body #talkRoot .rk816s-callwrap .rk816s-call-sep,
+html body #talkRoot .rk816s-callwrap .rk823-allsep{ display:none !important; }
+@media (max-width:380px){
+  html body #talkRoot .rk816s-callwrap .rk816s-call-num{ font-size:17px !important; }
+  html body #talkRoot .rk816s-callwrap .rk816s-call-go,
+  html body #talkRoot .rk816s-callwrap .rk823-allbtn{ min-width:56px !important; padding:0 10px !important; font-size:13px !important; }
+  html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="car"].is-c .tr-pf-lb b{ font-size:19px !important; }
+}
+
+/* ── 레키 대표·영상 모습 움직임 (2026-12-26 목인수님 지시) ──────────────────
+   영상 속 레키(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대)를
+   대화 아바타로 쓰고, 움직임은 눈 깜빡임·입 움직임만 작게.
+   부자연스러운 바운스·흔들림(위아래/좌우 이동)은 넣지 않는다. */
+@keyframes rk848-rekki-alive{
+  0%, 88%, 100%{ transform: scale(1, 1); }
+  90%{ transform: scale(1.004, .986); }   /* 눈 깜빡임처럼 아주 짧고 작게 */
+  92%{ transform: scale(1, 1); }
+  95%{ transform: scale(1.002, .994); }   /* 입 움직임처럼 작게 */
+  97%{ transform: scale(1, 1); }
+}
+html body #bubbles .tr-msg.ai > .tr-av{
+  object-position: 50% 38% !important;    /* 영상 레키 얼굴이 원형 아바타에서 잘리지 않게 */
+  transform-origin: 50% 62%;
+  animation: rk848-rekki-alive 4.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce){
+  html body #bubbles .tr-msg.ai > .tr-av{ animation: none; }
+}

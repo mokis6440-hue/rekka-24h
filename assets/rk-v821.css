@@ -124,3 +124,39 @@ html.rk-big #signupPanel.tr-su .tr-su-f-area .tr-su-locbtn{ height:50px !importa
   #signupPanel.tr-su .tr-su-classgrid .tr-su-tab b{ font-size:10.5px !important; letter-spacing:-.5px; }
   #signupPanel.tr-su .tr-su-f-area .tr-su-locbtn{ padding:0 9px !important; font-size:11.5px !important; }
 }
+
+/* ── v848 보강 — 개인정보 동의 · 사진 전송 안내 · 요금표 자동 탑재 ─────────── */
+#signupPanel.tr-su .tr-su-photo-priv{ margin:6px 0 0; font-size:11px; font-weight:700; color:#35536e; line-height:1.5; word-break:keep-all; }
+#signupPanel.tr-su .tr-su-consent{
+  display:flex; flex-direction:column; gap:8px; margin:10px 0 0; padding:11px 12px;
+  border-radius:16px; background:#fffdf5; border:1.5px solid #e5cf8f; box-sizing:border-box;
+}
+#signupPanel.tr-su .tr-su-consent.is-miss{ border-color:#e11d48; background:#fff7f8; box-shadow:0 0 0 3px rgba(225,29,72,.16); }
+#signupPanel.tr-su .tr-su-consent-hd{ display:flex; align-items:center; gap:8px; }
+#signupPanel.tr-su .tr-su-consent-hd b{ font-size:12.5px; font-weight:900; color:#0b3a5c; }
+#signupPanel.tr-su .tr-su-consent-hd a{ margin-left:auto; font-size:11px; font-weight:800; color:#1d4ed8; }
+#signupPanel.tr-su .tr-su-consent-lb{ display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+#signupPanel.tr-su .tr-su-consent-lb input{ flex:0 0 auto; width:20px; height:20px; margin:1px 0 0; accent-color:#065f46; }
+#signupPanel.tr-su .tr-su-consent-lb span{ font-size:11.5px; font-weight:700; color:#263f57; line-height:1.55; word-break:keep-all; }
+#signupPanel.tr-su .tr-su-consent-note{ margin:0; font-size:11px; font-weight:700; color:#5b7186; line-height:1.5; }
+#signupPanel.tr-su .tr-su-feeauto{
+  display:flex; flex-direction:column; gap:3px; margin:10px 0; padding:11px 12px;
+  border-radius:16px; background:linear-gradient(160deg,#ecfdf5,#eff8ff); border:1.5px solid #6ee7b7;
+}
+#signupPanel.tr-su .tr-su-feeauto b{ font-size:13px; font-weight:900; color:#065f46; }
+#signupPanel.tr-su .tr-su-feeauto span{ font-size:11.5px; font-weight:700; color:#35536e; line-height:1.5; }
+#signupPanel.tr-su .tr-su-priv a{ color:#1d4ed8; font-weight:800; }
+
+/* ── v848 보강 — 홈 핵심 버튼(전화·레키 상담·표준요금·가입) 첫 화면 고정 ── */
+.tr-home-quick{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:8px 2px 2px; }
+.tr-home-quick-btn{
+  display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px 2px;
+  border-radius:14px; border:1.5px solid #7fa8cc; background:#ffffff; color:#0b3a5c;
+  font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.3px; text-decoration:none;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; box-shadow:0 2px 8px -4px rgba(26,105,170,.35);
+  white-space:nowrap; overflow:hidden;
+}
+.tr-home-quick-btn.call{ background:linear-gradient(180deg,#f43f5e,#be123c); border-color:#be123c; color:#fff; }
+.tr-home-quick-btn.join{ background:linear-gradient(160deg,#047857,#065f46); border-color:#065f46; color:#fff; }
+.tr-home-quick-btn:active{ transform:scale(.97); }
+@media (max-width:380px){ .tr-home-quick-btn{ font-size:11.5px; min-height:42px; } }
