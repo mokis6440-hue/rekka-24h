@@ -1,0 +1,413 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v854.css — v854 로컬 미리보기 (커밋·배포 금지 · worker.js 무수정)
+   [1] 대화방 1줄 입력 바 — [+ | 글로 적어도 됩니다 | 🎤] · 사진/연필/2버튼 줄 숨김
+   [2] 하늘색 동심원 글로우 마이크 (톡 마이크 글씨 없음) — 대기·듣기·말하기 반응형
+   [3] ＋ 4칸 슬림 팝업 (카메라 · 손글씨 · 갤러리 · 타건음)
+   [4] 통화 바 [≡ 기록] — 밝은 라벤더 유리 + 진한 보라 글씨 (대비 보정)
+   [5] 대화방에서 연 전체 화면 — 하단 입력 바 좌우 4px 대칭 상시 노출
+   [6] 우상단 미니 창 — 42% × 34% (유튜브만 16:9) · 키보드 열리면 자동 숨김
+   [7] 내 현장 사진첩 (IndexedDB) + 갤러리 자동 저장 토글
+   [8] 바로출동 상단 우측 레이더 상태 — 말줄임 해소
+   [9] 도로 CCTV 6곳(2×3) 페이지 · HLS 복구 보조
+   ══════════════════════════════════════════════════════════════════════════════ */
+:root{ color-scheme: light only; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] 대화방 초간단 1줄 입력 바
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854][data-rk854-bar4="1"] body #talkRoot #chatPane > #inputBar.tr-inputbar,
+html[data-rk854][data-rk854-bar4="1"] body #talkRoot #inputBar.tr-inputbar{
+  left: 0 !important; right: 0 !important; width: auto !important;
+  margin-left: 4px !important; margin-right: 4px !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar.tr-inputbar{
+  padding-bottom: 8px !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools .rk816s-tool,
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #typeGalBtn,
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk818cPadBtn,
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sCamBtn,
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sCollapse{ display: none !important; }
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools{ gap: 0 !important; }
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 40px !important; height: 40px !important; min-width: 40px !important; max-width: 40px !important;
+  padding: 0 !important; margin: 0 !important; border-radius: 50% !important;
+  background: linear-gradient(160deg, rgba(232,246,255,.96) 0%, rgba(186,230,253,.92) 100%) !important;
+  border: 1.5px solid rgba(56,189,248,.72) !important; color: #0369a1 !important;
+  box-shadow: 0 4px 12px -5px rgba(14,116,180,.45), inset 0 1px 0 rgba(255,255,255,.92) !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool svg{ width: 18px !important; height: 18px !important; }
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-btns{ display: none !important; }
+/* 옛 큰 더보기 팝업은 대화방에서 숨김 (4칸 슬림 팝업 #rk854PlusPop 사용) */
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sPlusMenu{ display: none !important; }
+/* 대화방 입력칸 — 알약(gap) 여백 정리 · 밤테마에서도 «글로 적어도 됩니다» 읽히게 흰 바탕 강제 */
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top{ gap: 6px !important; }
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #typeWrap{ flex: 1 1 auto !important; min-width: 0 !important; }
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar.tr-inputbar.tr-dock.rk816s-slim{
+  background: linear-gradient(180deg, rgba(238,248,255,.97) 0%, rgba(205,232,255,.95) 100%) !important;
+  border-color: rgba(125,211,252,.85) !important;
+  box-shadow: 0 10px 26px -10px rgba(2,80,140,.45), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top{
+  background: linear-gradient(180deg, #ffffff 0%, #e9f6ff 100%) !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-typewrap{
+  background: #ffffff !important; border-color: rgba(125,211,252,.9) !important;
+  box-shadow: inset 0 1px 2px rgba(2,60,110,.10) !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #textInput.tr-text{
+  background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%) !important;
+  color: #08192b !important; -webkit-text-fill-color: #08192b !important; caret-color: #0369a1 !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #textInput.tr-text::placeholder{
+  color: #4b7290 !important; -webkit-text-fill-color: #4b7290 !important; opacity: 1 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [2] 하늘색 동심원 글로우 마이크 — 순수 흰 마이크 아이콘 + 반투명 하늘색 겹 원형
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice{
+  position: relative !important; display: inline-flex !important; overflow: visible !important;
+  width: 46px !important; height: 46px !important; min-width: 46px !important; max-width: 46px !important;
+  padding: 0 !important; margin: 0 0 0 2px !important; border-radius: 50% !important;
+  align-items: center !important; justify-content: center !important;
+  border: 1.5px solid rgba(255,255,255,.95) !important;
+  background: radial-gradient(circle at 36% 30%, #e0f2fe 0%, #7dd3fc 32%, #38bdf8 62%, #0284c7 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.46), 0 0 0 8px rgba(186,230,253,.32), 0 6px 16px rgba(2,132,199,.45), 0 0 20px rgba(56,189,248,.6), inset 0 1px 0 rgba(255,255,255,.8) !important;
+  animation: rk854MicBreathe 2.9s ease-in-out infinite !important;
+  z-index: 3 !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice svg{
+  width: 22px !important; height: 22px !important; color: #fff !important;
+  filter: drop-shadow(0 1px 2px rgba(2,60,110,.35)) !important; pointer-events: none !important;
+}
+/* 꺾쇠 LED 점은 이 마이크 디자인에서 숨김 */
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice .rk841-led{ display: none !important; }
+/* 동심원 링 2겹 (반투명 하늘색) */
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before,
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{
+  content: '' !important; position: absolute !important; border-radius: 50% !important; pointer-events: none !important;
+  left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before{
+  width: 58px !important; height: 58px !important;
+  border: 1.5px solid rgba(125,211,252,.75) !important;
+  background: radial-gradient(circle, rgba(186,230,253,.30) 55%, rgba(186,230,253,0) 78%) !important;
+  animation: rk854HaloBreath 2.9s ease-in-out infinite !important;
+}
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{
+  width: 70px !important; height: 70px !important;
+  border: 1.5px solid rgba(186,230,253,.5) !important;
+  animation: rk854HaloBreath 2.9s ease-in-out .5s infinite !important;
+}
+@keyframes rk854MicBreathe{
+  0%,100%{ box-shadow: 0 0 0 4px rgba(255,255,255,.46), 0 0 0 8px rgba(186,230,253,.30), 0 6px 16px rgba(2,132,199,.42), 0 0 16px rgba(56,189,248,.5), inset 0 1px 0 rgba(255,255,255,.8); }
+  50%{ box-shadow: 0 0 0 4px rgba(255,255,255,.62), 0 0 0 10px rgba(186,230,253,.42), 0 6px 18px rgba(2,132,199,.5), 0 0 30px rgba(125,211,252,.95), inset 0 1px 0 rgba(255,255,255,.9); }
+}
+@keyframes rk854HaloBreath{
+  0%,100%{ opacity: .55; width: 56px !important; height: 56px !important; }
+  50%{ opacity: 1; width: 62px !important; height: 62px !important; }
+}
+
+/* 듣기(내 말) — 초록/에메랄드 동심원 파동 */
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="listen"]{
+  background: radial-gradient(circle at 36% 30%, #ecfdf5 0%, #6ee7b7 30%, #10b981 64%, #047857 100%) !important;
+  border-color: rgba(236,253,245,.96) !important;
+  animation: none !important;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.5), 0 0 0 9px rgba(167,243,208,.36), 0 6px 16px rgba(5,150,105,.45), 0 0 24px rgba(16,185,129,.8), inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="listen"]::before{
+  width: 46px !important; height: 46px !important; border: 2px solid rgba(52,211,153,.9) !important; background: transparent !important;
+  animation: rk854Wave 1.15s ease-out infinite !important;
+}
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="listen"]::after{
+  width: 46px !important; height: 46px !important; border: 2px solid rgba(16,185,129,.7) !important;
+  animation: rk854Wave 1.15s ease-out .48s infinite !important;
+}
+/* 말하기(레키) — 보라/주황 따뜻한 동심원 파동 */
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="speak"]{
+  background: radial-gradient(circle at 36% 30%, #fff7ed 0%, #fdba74 26%, #f59e0b 42%, #a855f7 78%, #6d28d9 100%) !important;
+  border-color: rgba(255,251,235,.96) !important;
+  animation: none !important;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.5), 0 0 0 9px rgba(253,186,116,.36), 0 6px 16px rgba(124,58,237,.42), 0 0 24px rgba(168,85,247,.8), inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="speak"]::before{
+  width: 46px !important; height: 46px !important; border: 2px solid rgba(251,146,60,.9) !important; background: transparent !important;
+  animation: rk854WaveWarm 1s ease-out infinite !important;
+}
+html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="speak"]::after{
+  width: 46px !important; height: 46px !important; border: 2px solid rgba(168,85,247,.75) !important;
+  animation: rk854WaveWarm 1s ease-out .42s infinite !important;
+}
+@keyframes rk854Wave{
+  0%{ transform: translate(-50%,-50%) scale(.95); opacity: .9; }
+  100%{ transform: translate(-50%,-50%) scale(1.55); opacity: 0; }
+}
+@keyframes rk854WaveWarm{
+  0%{ transform: translate(-50%,-50%) scale(.95); opacity: .92; }
+  100%{ transform: translate(-50%,-50%) scale(1.5); opacity: 0; }
+}
+/* 톡 마이크 글씨(플로팅 FAB 라벨)는 대화방에서 완전 제거 */
+html[data-rk854][data-rk854-chat="1"] body #rk824Fab .rk824-fab-lb,
+html[data-rk854][data-rk854-chat="1"] body #rk824Fab #rk824FabLb{ display: none !important; }
+@media (prefers-reduced-motion: reduce){
+  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice,
+  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before,
+  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{ animation: none !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [3] ＋ 4칸 슬림 팝업 — 카메라 · 손글씨 · 갤러리 · 타건음
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854] body #rk854PlusPop{
+  position: fixed !important; z-index: 2147481200 !important;
+  left: 8px !important; right: 8px !important; bottom: 120px;
+  display: flex !important; align-items: stretch !important; gap: 6px !important;
+  padding: 6px !important; box-sizing: border-box !important;
+  border-radius: 20px !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(226,244,255,.97) 100%) !important;
+  border: 1.5px solid rgba(255,255,255,.98) !important;
+  box-shadow: 0 16px 36px rgba(14,58,110,.28), 0 4px 10px rgba(14,58,110,.14), inset 0 1px 0 #fff !important;
+  -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important;
+}
+html[data-rk854] body #rk854PlusPop[hidden]{ display: none !important; }
+html[data-rk854] body #rk854PlusPop button.rk854-pp{
+  flex: 1 1 0 !important; min-width: 0 !important; height: 54px !important;
+  display: inline-flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+  padding: 0 2px !important; margin: 0 !important; border-radius: 14px !important; cursor: pointer !important;
+  border: 1px solid rgba(125,211,252,.75) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf6ff 100%) !important;
+  color: #0b3a5c !important; font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: -.3px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 3px 8px -4px rgba(14,116,180,.35), inset 0 1px 0 #fff !important;
+}
+html[data-rk854] body #rk854PlusPop button.rk854-pp b{ font-size: 17px !important; line-height: 1 !important; font-weight: 900 !important; }
+html[data-rk854] body #rk854PlusPop button.rk854-pp:active{ transform: scale(.95) !important; }
+html[data-rk854] body #rk854PlusPop button.rk854-pp[data-rk854-pp="camera"]{ border-color: rgba(56,189,248,.85) !important; color: #075985 !important; }
+html[data-rk854] body #rk854PlusPop button.rk854-pp[data-rk854-pp="pad"]{ border-color: rgba(251,191,36,.85) !important; color: #92400e !important; }
+html[data-rk854] body #rk854PlusPop button.rk854-pp[data-rk854-pp="gallery"]{ border-color: rgba(52,211,153,.85) !important; color: #065f46 !important; }
+html[data-rk854] body #rk854PlusPop button.rk854-pp[data-rk854-pp="sound"]{ border-color: rgba(167,139,250,.85) !important; color: #4c1d95 !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [4] 통화 바 [≡ 기록] — 밝은 라벤더 유리 + 진한 보라 글씨 (대비 보정)
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854][data-rk846-theme] body #talkRoot #chatPane > #rk848Call #rk850HistBtn.rk850-histbtn,
+html[data-rk854][data-rk846-theme] body #talkRoot #chatPane > #rk848Call #rk850HistBtn{
+  background: linear-gradient(180deg, #ffffff 0%, #f2ecff 100%) !important;
+  color: #3b0764 !important; -webkit-text-fill-color: #3b0764 !important;
+  border: 1px solid rgba(109,40,217,.62) !important;
+  box-shadow: 0 4px 12px -5px rgba(76,29,149,.42), inset 0 1px 0 #fff !important;
+  opacity: 1 !important; text-shadow: none !important; font-weight: 900 !important;
+}
+html[data-rk854] body #talkRoot #chatPane > #rk848Call #rk850HistBtn.rk850-histbtn span{ color: #3b0764 !important; -webkit-text-fill-color: #3b0764 !important; }
+html[data-rk854] body #talkRoot #chatPane > #rk848Call #rk850HistBtn.rk850-histbtn svg{ color: #3b0764 !important; stroke: #3b0764 !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [5] 대화방에서 연 전체 화면 — 하단 입력 바 좌우 4px 대칭 상시 노출 (비침 없음)
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-faint{ display: none !important; }
+html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk{
+  background: linear-gradient(180deg, rgba(8,18,34,0) 60%, rgba(8,18,34,.6) 100%) !important;
+  pointer-events: none !important;
+}
+html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel{
+  display: flex !important; visibility: visible !important; opacity: 1 !important;
+  left: 4px !important; right: 4px !important; width: auto !important; max-width: none !important; margin: 0 !important;
+  top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  height: 58px !important; box-sizing: border-box !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #f6fbff 0%, #dff1ff 100%) !important;
+  border: 1px solid rgba(15,23,42,.5) !important;
+  box-shadow: 0 10px 26px rgba(2,12,36,.4), inset 0 1px 0 #fff !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  pointer-events: auto !important;
+}
+html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel #rk827Mic{ background: rgba(255,255,255,.86) !important; border-color: rgba(125,211,252,.9) !important; color: #0b3a5c !important; }
+html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel #rk827ChatIn{ background: #ffffff !important; border-color: rgba(125,211,252,.8) !important; color: #08192b !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [6] 우상단 미니 창 — 42% × 34% (유튜브만 16:9) · 탭하면 100% 확대
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854] body #talkRoot .tr-view.rk854-mini,
+html[data-rk854] body #ctCam.rk854-mini{
+  position: fixed !important;
+  left: auto !important; right: 6px !important;
+  top: 52px !important; bottom: auto !important;
+  width: clamp(150px, 42vw, 420px) !important; max-width: calc(100vw - 12px) !important; min-width: 0 !important;
+  height: 34vh !important; max-height: 34vh !important; min-height: 0 !important;
+  border-radius: 16px !important; overflow: hidden !important;
+  border: 1px solid rgba(186,230,253,.85) !important;
+  box-shadow: 0 12px 30px rgba(2,12,36,.42), 0 0 0 1px rgba(125,211,252,.45), 0 0 18px rgba(56,189,248,.35) !important;
+  transform: none !important; opacity: 1 !important; animation: none !important; transition: none !important;
+  z-index: 960 !important; pointer-events: auto !important; contain: layout paint !important;
+}
+html[data-rk854] body #talkRoot .tr-view-youtube.rk854-mini{
+  height: auto !important; max-height: none !important; aspect-ratio: 16 / 9 !important;
+}
+html[data-rk854] body #talkRoot .tr-view.rk854-mini::after{
+  content: '탭하면 100% 크게' !important; position: absolute !important; right: 6px !important; bottom: 6px !important;
+  z-index: 30 !important; pointer-events: none !important;
+  padding: 2px 7px !important; border-radius: 999px !important;
+  background: rgba(15,23,42,.62) !important; color: #e0f2fe !important;
+  font-size: 9.5px !important; font-weight: 800 !important; letter-spacing: -.2px !important;
+  -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important;
+}
+/* 미니 카메라 — 영상 미리보기만 (탭 = 100% 확대) */
+html[data-rk854] body #ctCam.rk854-mini{ z-index: 970 !important; }
+html[data-rk854] body #ctCam.rk854-mini #rk853ModeTabs,
+html[data-rk854] body #ctCam.rk854-mini #rk853AnaTab,
+html[data-rk854] body #ctCam.rk854-mini #rk844Bar,
+html[data-rk854] body #ctCam.rk854-mini #rk847MemoBar,
+html[data-rk854] body #ctCam.rk854-mini #ctCamAnaPanel,
+html[data-rk854] body #ctCam.rk854-mini #ctCamBack,
+html[data-rk854] body #ctCam.rk854-mini #rkOExtra,
+html[data-rk854] body #ctCam.rk854-mini #ctCamTop .ct-top-meta,
+html[data-rk854] body #ctCam.rk854-mini #ctCamPurpose,
+html[data-rk854] body #ctCam.rk854-mini #rkOCrumb,
+html[data-rk854] body #ctCam.rk854-mini #ctCamShutter{ display: none !important; }
+html[data-rk854] body #ctCam.rk854-mini #ctCamTop{
+  top: 0 !important; left: 0 !important; right: 0 !important; height: 28px !important; min-height: 28px !important;
+  padding: 1px 5px !important; background: rgba(15,23,42,.42) !important; border-radius: 16px 16px 0 0 !important;
+}
+html[data-rk854] body #ctCam.rk854-mini::after{
+  content: '탭하면 크게' !important; position: absolute !important; left: 0 !important; right: 0 !important; bottom: 8px !important;
+  z-index: 80 !important; text-align: center !important; pointer-events: none !important;
+  font-size: 10.5px !important; font-weight: 900 !important; color: #fff !important;
+  text-shadow: 0 1px 4px rgba(2,12,36,.85) !important;
+}
+/* 키보드가 올라오면 미니 창 자동 숨김 */
+html[data-rk854][data-rk854-minikb="1"] body #talkRoot .tr-view.rk854-mini,
+html[data-rk854][data-rk854-minikb="1"] body #ctCam.rk854-mini{ visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [7] 내 현장 사진첩 (IndexedDB) — 바텀 시트
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854] body #rk854CamAlbum{
+  height: 26px !important; min-height: 26px !important; padding: 0 9px !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border-radius: 999px !important; border: 1px solid rgba(125,211,252,.5) !important;
+  background: linear-gradient(160deg, rgba(125,211,252,.85), rgba(14,165,233,.8)) !important; color: #fff !important;
+  font-size: 11.5px !important; font-weight: 900 !important; line-height: 1 !important; white-space: nowrap !important;
+  cursor: pointer !important; box-shadow: 0 3px 10px -3px rgba(2,132,199,.55) !important;
+}
+html[data-rk854] body #rk854CamAlbum b{ font-weight: 900 !important; opacity: .9 !important; margin-left: 3px !important; font-size: 10.5px !important; }
+
+html[data-rk854] body #rk854Album{
+  position: fixed !important; inset: 0 !important; z-index: 2147483000 !important;
+  display: flex !important; align-items: flex-end !important; justify-content: center !important;
+  background: rgba(8,18,34,.42) !important; -webkit-backdrop-filter: blur(3px) !important; backdrop-filter: blur(3px) !important;
+}
+html[data-rk854] body #rk854Album[hidden]{ display: none !important; }
+html[data-rk854] body #rk854Album .rk854-alb-card{
+  width: 100% !important; max-width: 520px !important; max-height: 82vh !important; box-sizing: border-box !important;
+  display: flex !important; flex-direction: column !important; gap: 6px !important;
+  padding: 12px 10px calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  border-radius: 22px 22px 0 0 !important;
+  background: linear-gradient(180deg, #f7fcff 0%, #e6f3ff 100%) !important;
+  border: 1px solid rgba(125,211,252,.8) !important; border-bottom: 0 !important;
+  box-shadow: 0 -12px 36px rgba(2,12,36,.4) !important;
+  color: #0b2540 !important;
+}
+html[data-rk854] body #rk854Album .rk854-alb-hd{ display: flex !important; align-items: center !important; gap: 8px !important; padding: 0 2px !important; }
+html[data-rk854] body #rk854Album .rk854-alb-hd b{ flex: 1 1 auto !important; font-size: 16.5px !important; font-weight: 900 !important; letter-spacing: -.4px !important; }
+html[data-rk854] body #rk854Album #rk854AlbN{ font-size: 12px !important; font-weight: 800 !important; color: #0369a1 !important; }
+html[data-rk854] body #rk854Album #rk854AlbX{
+  width: 32px !important; height: 32px !important; padding: 0 !important; border-radius: 50% !important;
+  border: 1px solid rgba(15,23,42,.25) !important; background: #fff !important; color: #0f172a !important;
+  font-size: 14px !important; font-weight: 900 !important; cursor: pointer !important;
+}
+html[data-rk854] body #rk854Album .rk854-alb-tog{
+  display: flex !important; align-items: center !important; gap: 8px !important;
+  padding: 8px 10px !important; border-radius: 14px !important;
+  background: rgba(255,255,255,.86) !important; border: 1px solid rgba(125,211,252,.6) !important;
+  font-size: 13px !important; font-weight: 800 !important; cursor: pointer !important;
+}
+html[data-rk854] body #rk854Album .rk854-alb-tog span{ flex: 1 1 auto !important; }
+html[data-rk854] body #rk854Album .rk854-alb-tog input{ width: 20px !important; height: 20px !important; accent-color: #0ea5e9 !important; }
+html[data-rk854] body #rk854Album .rk854-alb-note{ margin: 0 !important; padding: 0 2px !important; font-size: 11px !important; font-weight: 700 !important; line-height: 1.4 !important; color: #475569 !important; }
+html[data-rk854] body #rk854Album .rk854-alb-list{ flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 2px 0 4px !important; }
+html[data-rk854] body #rk854Album .rk854-alb-item{
+  display: flex !important; gap: 8px !important; padding: 8px !important; border-radius: 16px !important;
+  background: #fff !important; border: 1px solid rgba(125,211,252,.55) !important;
+  box-shadow: 0 4px 12px -8px rgba(14,116,180,.4) !important;
+}
+html[data-rk854] body #rk854Album .rk854-alb-item img{ width: 74px !important; height: 74px !important; object-fit: cover !important; border-radius: 12px !important; background: #dbeafe !important; flex: 0 0 auto !important; }
+html[data-rk854] body #rk854Album .rk854-alb-mid{ flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 3px !important; }
+html[data-rk854] body #rk854Album .rk854-alb-meta{ font-size: 11px !important; font-weight: 800 !important; color: #0369a1 !important; }
+html[data-rk854] body #rk854Album .rk854-alb-ana{ font-size: 12px !important; font-weight: 700 !important; line-height: 1.4 !important; color: #0f172a !important; white-space: pre-line !important; }
+html[data-rk854] body #rk854Album .rk854-alb-memo{ font-size: 11.5px !important; font-weight: 800 !important; color: #7c2d12 !important; }
+html[data-rk854] body #rk854Album .rk854-alb-acts{ display: flex !important; flex-wrap: wrap !important; gap: 4px !important; margin-top: 3px !important; }
+html[data-rk854] body #rk854Album .rk854-alb-acts button{
+  height: 28px !important; padding: 0 8px !important; border-radius: 9px !important; cursor: pointer !important;
+  border: 1px solid rgba(14,165,233,.6) !important; background: #f0f9ff !important; color: #075985 !important;
+  font-size: 11px !important; font-weight: 900 !important; white-space: nowrap !important;
+}
+html[data-rk854] body #rk854Album .rk854-alb-acts button[data-rk854-albact="del"]{ border-color: rgba(244,63,94,.55) !important; color: #9f1239 !important; background: #fff1f2 !important; }
+html[data-rk854] body #rk854Album .rk854-alb-empty{ padding: 22px 8px !important; text-align: center !important; font-size: 12.5px !important; font-weight: 800 !important; color: #64748b !important; }
+/* 촬영 직후 자동 저장 토스트 + [갤러리 저장] 1탭 보조 */
+html[data-rk854] body #rk854AlbToast{
+  position: fixed !important; left: 8px !important; right: 8px !important; bottom: 96px !important; z-index: 2147482000 !important;
+  display: none !important; align-items: center !important; gap: 6px !important;
+  padding: 7px 8px 7px 12px !important; border-radius: 16px !important;
+  background: rgba(15,23,42,.86) !important; color: #e0f2fe !important;
+  font-size: 12px !important; font-weight: 800 !important;
+  box-shadow: 0 8px 22px rgba(2,12,36,.4) !important;
+}
+html[data-rk854] body #rk854AlbToast.is-on{ display: flex !important; }
+html[data-rk854] body #rk854AlbToast span{ flex: 1 1 auto !important; min-width: 0 !important; }
+html[data-rk854] body #rk854AlbToast button{
+  flex: 0 0 auto !important; height: 30px !important; padding: 0 10px !important; border-radius: 10px !important; cursor: pointer !important;
+  border: 1px solid rgba(125,211,252,.7) !important; background: rgba(56,189,248,.9) !important; color: #fff !important;
+  font-size: 11.5px !important; font-weight: 900 !important; white-space: nowrap !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [8] 바로출동 상단 우측 — «실시간 접수함» 이 레이더 칸을 먹는 문제 + 말줄임 해소
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop > #rk816fInboxBtn{ display: none !important; }
+html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarStatus{
+  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important;
+  padding: 0 8px !important; gap: 4px !important; justify-content: center !important;
+}
+html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarTx{
+  overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important;
+  font-size: 11.5px !important; letter-spacing: -.3px !important;
+}
+@media (max-width: 380px){
+  html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarStatus{ padding: 0 5px !important; gap: 2px !important; }
+  html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarStatus .rk832-lights{ transform: scale(.82) !important; }
+  html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarTx{ font-size: 10.5px !important; letter-spacing: -.5px !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [9] 도로 CCTV — 6곳(2×3) 페이지 · ‹ › 화살표
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk854] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card.rk854-off{ display: none !important; }
+html[data-rk854] body #talkRoot .tr-view-cctv #cctvGrid{ grid-template-rows: repeat(3, minmax(0, 1fr)) !important; }
+html[data-rk854] body #talkRoot .tr-view-cctv #cctvGrid[data-rk854-page="1"]{ grid-template-rows: repeat(2, minmax(0, 1fr)) !important; }
+html[data-rk854] body .tr-view-cctv #rk854CctvPrev,
+html[data-rk854] body .tr-view-cctv #rk854CctvNext{
+  position: absolute !important; top: 46% !important; z-index: 60 !important;
+  width: 34px !important; height: 52px !important; padding: 0 !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border-radius: 12px !important; cursor: pointer !important;
+  border: 1px solid rgba(125,211,252,.7) !important;
+  background: rgba(15,23,42,.56) !important; color: #e0f2fe !important;
+  font-size: 24px !important; font-weight: 900 !important; line-height: 1 !important;
+  -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important;
+  box-shadow: 0 6px 16px rgba(2,12,36,.4) !important;
+}
+html[data-rk854] body .tr-view-cctv #rk854CctvPrev{ left: 4px !important; }
+html[data-rk854] body .tr-view-cctv #rk854CctvNext{ right: 4px !important; }
+html[data-rk854] body .tr-view-cctv #rk854CctvPage{
+  position: absolute !important; left: 50% !important; transform: translateX(-50%) !important;
+  bottom: 8px !important; z-index: 60 !important;
+  padding: 2px 10px !important; border-radius: 999px !important;
+  background: rgba(15,23,42,.62) !important; color: #e0f2fe !important;
+  font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: -.2px !important;
+  pointer-events: none !important;
+}
+html[data-rk854] body .tr-view-cctv #rk854CctvPrev[disabled],
+html[data-rk854] body .tr-view-cctv #rk854CctvNext[disabled]{ opacity: .35 !important; }
