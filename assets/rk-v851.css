@@ -1,0 +1,232 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v851.css — v851 로컬 미리보기 (커밋·푸시·서버 배포 금지 · worker.js 무수정 · v850/v849/v848/v847 무회귀)
+     [1] 홈 9장 카드 하단 구역(사진 아래 경계 ~ 3칸 바 끝선) — 카드 좌우 라인에 딱 맞는 1개 구역으로 정렬
+         · 3칸 바 5px 들뜬 별도 박스 → 카드 좌우·바닥 끝선 밀착(좌우 어긋남 0) · 카드 곡률 18px 하단 라운드
+         · «공지사항 TV» 등 9장 카드 제목 — 사진 아래 경계 ~ 3칸 바 위 사이 세로 정중앙
+     [2] 홈 이퀄라이저 «황금색» — 대기(idle) 파란 막대 → 빛나는 황금 그라데이션(#f59e0b → #fbbf24 → #fde047)
+         · 터치 빨강 / 듣기 초록 / 실행 주황 반응형 컬러 전환은 그대로 유지(v848)
+     [3] 입력칸 «글로 적어도 됩니다» 타자 + 깜빡이는 커서(|) — 오버레이 #rk851Ph (rk-v851.js 가 굴린다)
+         · 입력칸 터치/포커스·입력 중 즉시 숨김(html[data-rk851-ph] 로 네이티브 placeholder 투명)
+     [4] 홈 «가 작게 / 가 보통(중) / 가 크게(대)» 글씨 연동 확대 — html[data-rk847-txt="sm|md|lg"]
+         · 작게(sm) = 현행 기준 · 보통(md): 제목 20px · 크게(lg): 제목 24px
+         · 3칸 바(14/16px · 높이 46/52) · 하단 2버튼(15/18px) · 좌상단 날씨(16/19px) 도 함께 확대 · 1줄 유지·잘림 0
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] 홈 카드 하단 구역 정렬 + 제목 세로 정중앙
+   ────────────────────────────────────────────────────────────────────────────── */
+/* ① 3칸 바 감싼 #rk816sCallWrap — 카드 안 5px 들뜸 제거 → 카드 좌우·바닥 끝선에 정확히 밀착 */
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card > #rk816sCallWrap{
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: auto !important;
+}
+/* ② 3칸 바 — 따로 떠 있던 둥근 박스(전체 1.5px 테두리) → 카드 하단에 딱 붙은 한 구획
+      (좌우·바닥 테두리 0 · 위 구분선 1px 만 · 카드 곡률 18px 에 맞춘 하단 라운드) */
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar{
+  width: 100% !important;
+  height: 40px !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(56,189,248,.55) !important;
+  border-radius: 0 0 18px 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.80) !important;
+}
+/* ③ 낮 테마 — 하단 구역(제목 영역 + 3칸 바)이 한 겹의 유리로 이어져 보이게 바 배경을 옅게 덮는다 */
+html[data-rko="home"][data-rk846-theme="day"] #pfDeck .tr-pf-card.is-c #rk816sCallWrap > .rk848-bar{
+  background: linear-gradient(180deg, rgba(255,255,255,.46) 0%, rgba(232,246,255,.30) 100%) !important;
+  border-top-color: rgba(56,189,248,.50) !important;
+}
+/* ④ 제목 «공지사항 TV» 등 9장 카드 제목 — 사진 아래 경계 ~ 3칸 바 위 사이의 정중앙
+      (tr-pf-lb 는 카드 하단까지 35% · padding-bottom = 3칸 바 높이 + 위 구분선 1px → 남은 영역의 정중앙) */
+html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{
+  padding-top: 0 !important;
+  padding-bottom: 39px !important;   /* = 바 높이 40 - 2 (제목 translateY(-1px) 보정) */
+  justify-content: center !important;
+}
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{
+  padding-top: 0 !important;
+  padding-bottom: 39px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [2] 홈 이퀄라이저 «황금색» (대기 시) — 터치 빨강·듣기 초록·실행 주황은 v848 그대로
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"][data-rk846-theme="day"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i,
+html[data-rko="home"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i{
+  background: linear-gradient(180deg, #f59e0b 0%, #fbbf24 52%, #fde047 100%) !important;
+  opacity: .95 !important;
+  filter: drop-shadow(0 0 3px rgba(251,191,36,.90)) drop-shadow(0 0 6px rgba(245,158,11,.55)) !important;
+}
+/* 황금 빛 띠 트레이에도 은은한 온기 (대기일 때만) */
+html[data-rko="home"][data-rk846-theme="day"] body #rk840Eq[data-rk848-eq="idle"]{
+  background: linear-gradient(180deg, rgba(255,251,235,.94) 0%, rgba(254,236,178,.78) 100%) !important;
+  border-color: rgba(251,191,36,.68) !important;
+  box-shadow: 0 4px 12px -6px rgba(180,120,0,.34), inset 0 1px 0 rgba(255,255,255,.95), 0 0 14px -4px rgba(251,191,36,.70) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [3] 입력칸 «글로 적어도 됩니다» 타자 + 깜빡이는 커서(|)  (rk-v851.js 가 #rk851Ph 를 굴린다)
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #talkRoot #inputBar .tr-typewrap > .rk851-ph{
+  position: absolute; left: 11px; top: 0; height: 40px; max-width: 100%;
+  display: none; align-items: center;
+  pointer-events: none; z-index: 3;
+  white-space: nowrap; overflow: hidden;
+  font-family: inherit; line-height: 1;
+}
+html[data-rk851-ph="1"] body #talkRoot #inputBar .tr-typewrap > .rk851-ph{ display: inline-flex !important; }
+html body #rk851Ph .rk851-ph-tx{
+  display: inline-block; white-space: pre; letter-spacing: inherit; line-height: 1;
+}
+html body #rk851Ph .rk851-ph-caret{
+  display: inline-block; flex: 0 0 auto;
+  width: 2px; height: 1.12em; margin-left: 2px; border-radius: 1px;
+  background: currentColor; opacity: .9;
+  animation: rk851Caret 1.05s steps(1, end) infinite;
+}
+@keyframes rk851Caret{ 0%, 48%{ opacity: .92; } 49%, 100%{ opacity: 0; } }
+@media (prefers-reduced-motion: reduce){ html body #rk851Ph .rk851-ph-caret{ animation: none; } }
+/* 타자기가 도는 동안에는 네이티브 placeholder 를 투명하게 (겹침 0 · 포커스/입력 순간 즉시 네이티브로 복귀) */
+html[data-rk851-ph="1"] body #talkRoot #inputBar .tr-typewrap > #textInput.tr-text::placeholder{
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [4] 홈 글씨 «가 작게 / 가 보통(중) / 가 크게(대)» 연동 확대
+        작게(sm) = 현행 기준 · 보통(md) · 크게(lg) → html[data-rk847-txt]
+   ────────────────────────────────────────────────────────────────────────────── */
+
+/* ① 9장 카드 제목 — 작게 15.5px(현행) / 중 20px / 대 24px */
+html[data-rk847-txt="md"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
+html[data-rk847-txt="md"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+  font-size: 20px !important;
+  letter-spacing: -.55px !important;
+}
+html[data-rk847-txt="lg"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
+html[data-rk847-txt="lg"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+  font-size: 24px !important;
+  letter-spacing: -.65px !important;
+}
+
+/* ② 3칸 바 — 중: 높이 46 · 글씨 14px / 대: 높이 52 · 글씨 16px  (+ 제목 영역 padding-bottom 동반) */
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar{ height: 46px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar{ height: 52px !important; }
+html[data-rk847-txt="md"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{ padding-bottom: 45px !important; }
+html[data-rk847-txt="lg"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{ padding-bottom: 51px !important; }
+html[data-rk847-txt="md"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{ padding-bottom: 45px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{ padding-bottom: 51px !important; }
+
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell{ font-size: 14px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell{ font-size: 16px !important; }
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone{ width: 20px !important; height: 20px !important; }
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone svg{ width: 12px !important; height: 12px !important; }
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-dot{ width: 8px !important; height: 8px !important; }
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-menu{ width: 18px !important; height: 18px !important; }
+html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-menu svg{ width: 17px !important; height: 17px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone{ width: 22px !important; height: 22px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone svg{ width: 13px !important; height: 13px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-dot{ width: 9px !important; height: 9px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-menu{ width: 20px !important; height: 20px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-menu svg{ width: 19px !important; height: 19px !important; }
+
+/* ③ 하단 2버튼 [만능 카메라] | [톡으로 · 말로 다 한다] — 중 15px / 대 18px · 아이콘도 비례 */
+html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #photoBtn.tr-ibtn,
+html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #contBtn.tr-contbtn,
+html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 15px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #photoBtn.tr-ibtn,
+html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #contBtn.tr-contbtn,
+html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 18px !important; }
+html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #photoBtn #icoCam,
+html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #contBtn .rk841-cont-ico{ width: 21px !important; height: 21px !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #photoBtn #icoCam,
+html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #contBtn .rk841-cont-ico{ width: 24px !important; height: 24px !important; }
+
+/* ④ 좌상단 날씨 글씨 «맑음 3°» — 중 16px / 대 19px */
+html[data-rk847-txt="md"][data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-tx{ font-size: 16px !important; line-height: 1.12 !important; }
+html[data-rk847-txt="lg"][data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-tx{ font-size: 19px !important; line-height: 1.12 !important; }
+
+/* ⑤ 좁은 폰(≤479 · ≤400 · ≤380) — 잘림 0 · 1줄 유지 미세 조정 */
+@media (max-width: 479px){
+  html[data-rk847-txt="md"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
+  html[data-rk847-txt="md"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 20px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
+  html[data-rk847-txt="lg"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 24px !important; }
+}
+@media (max-width: 400px){
+  html[data-rk847-txt="md"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
+  html[data-rk847-txt="md"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 19px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
+  html[data-rk847-txt="lg"][data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 22.5px !important; }
+  html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell{ font-size: 13px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell{ font-size: 15px !important; }
+  html[data-rk847-txt="md"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone{ width: 18px !important; height: 18px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone{ width: 20px !important; height: 20px !important; }
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #photoBtn.tr-ibtn,
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #contBtn.tr-contbtn,
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 14px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #photoBtn.tr-ibtn,
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #contBtn.tr-contbtn,
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 16px !important; }
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #photoBtn #icoCam,
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #contBtn .rk841-cont-ico{ width: 19px !important; height: 19px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #photoBtn #icoCam,
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #contBtn .rk841-cont-ico{ width: 21px !important; height: 21px !important; }
+  html[data-rk847-txt="md"][data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-tx{ font-size: 15px !important; }
+  html[data-rk847-txt="lg"][data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-tx{ font-size: 17.5px !important; }
+}
+@media (max-width: 380px){
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #photoBtn.tr-ibtn,
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #contBtn.tr-contbtn,
+  html[data-rk847-txt="lg"][data-rko="home"] #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 15px !important; }
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #photoBtn.tr-ibtn,
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar .tr-bar-btns > #contBtn.tr-contbtn,
+  html[data-rk847-txt="md"][data-rko="home"] #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 13.5px !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [5] 홈 9장 카드 — «바로출동요청» 경량 호흡 발광(rk846Beacon)을 카드별 고유 시그니처 컬러로 전체 확장
+        · 0MB 경량 CSS · box-shadow(::before 안쪽 링) + filter drop-shadow 만 · prefers-reduced-motion 존중
+        · 바로출동요청 = 앰버/레드 (기존 rk846Beacon 그대로)
+        · 공지사항 TV = 골드/스카이 · 도로 CCTV = 에메랄드/시안 · 견인요금계산기(요금) = 퍼플/인디고
+        · 피드백 = 코랄 · 사용설명서 = 샴페인 골드 · 가입하기 = 민트/틸 · 유튜브공식채널 = 마젠타/로즈 · 외국인 대화 = 블루/시안
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="ai"]{ --rk851-g1: 251, 191, 36; --rk851-g2: 56, 189, 248; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="cctv"]{ --rk851-g1: 16, 185, 129; --rk851-g2: 34, 211, 238; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:docs"]{ --rk851-g1: 168, 85, 247; --rk851-g2: 99, 102, 241; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="feedback"]{ --rk851-g1: 251, 146, 60; --rk851-g2: 244, 114, 182; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="guide"]{ --rk851-g1: 250, 214, 140; --rk851-g2: 240, 171, 86; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="car"]{ --rk851-g1: 45, 212, 191; --rk851-g2: 110, 231, 183; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="set:rest"]{ --rk851-g1: 232, 121, 249; --rk851-g2: 244, 63, 94; }
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf="tr"]{ --rk851-g1: 59, 130, 246; --rk851-g2: 34, 211, 238; }
+
+/* 호흡 발광 — 보이는 카드(숨은 is-far 제외)만 · 바로출동요청은 기존 rk846Beacon 유지 */
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf]:not([data-pf="set:dispatch"]):not(.is-far){
+  animation: rk851CardGlow 3.2s ease-in-out infinite !important;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card[data-pf]:not([data-pf="set:dispatch"]):not(.is-far)::before{
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+  animation: rk851CardRing 3.2s ease-in-out infinite;
+}
+@keyframes rk851CardRing{
+  0%, 100%{ box-shadow: inset 0 0 0 1.5px rgba(var(--rk851-g1), .42), inset 0 0 12px 0 rgba(var(--rk851-g2), .24); }
+  50%{ box-shadow: inset 0 0 0 2.2px rgba(var(--rk851-g1), .95), inset 0 0 22px 2px rgba(var(--rk851-g2), .56); }
+}
+@keyframes rk851CardGlow{
+  0%, 100%{ filter: drop-shadow(0 0 5px rgba(var(--rk851-g1), .36)) drop-shadow(0 0 9px rgba(var(--rk851-g2), .24)); }
+  50%{ filter: drop-shadow(0 0 12px rgba(var(--rk851-g1), .78)) drop-shadow(0 0 18px rgba(var(--rk851-g2), .55)); }
+}
+/* 도로 CCTV — 교통 데이터 신호색(rk846-tf-good/slow/jam)이 있을 땐 그 발광을 따르고, 없을 때만 에메랄드/시안 발광 */
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-good,
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-slow,
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-jam{ animation: none !important; }
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-good::before,
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-slow::before,
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-jam::before{ animation: none !important; }
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card[data-pf="cctv"].rk846-tf-none{ animation: rk851CardGlow 3.2s ease-in-out infinite !important; }
+@media (prefers-reduced-motion: reduce){
+  html[data-rko="home"] #pfDeck .tr-pf-card[data-pf]:not([data-pf="set:dispatch"]):not(.is-far),
+  html[data-rko="home"] #pfDeck .tr-pf-card[data-pf]:not([data-pf="set:dispatch"]):not(.is-far)::before{ animation: none !important; }
+  html[data-rko="home"] #pfDeck .tr-pf-card[data-pf]:not([data-pf="set:dispatch"]):not(.is-far)::before{
+    box-shadow: inset 0 0 0 1.5px rgba(var(--rk851-g1), .70), inset 0 0 16px 1px rgba(var(--rk851-g2), .40);
+  }
+}
