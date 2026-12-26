@@ -1,0 +1,304 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v850.css — v850 로컬 미리보기 (커밋·푸시·서버 배포 금지 · worker.js 무수정 · v849/v848/v847 무회귀)
+     [1] 톡방 통화/듣는 중 «초슬림 전체화면»
+          · 평소(톡) 모드: 상단 2번째 슬림 통화 바(#rk848Call) 완전 숨김 (맨 위 헤더 + 말풍선 + 슬림 입력 바)
+          · 통화/듣는 중: ① 맨 위 헤더 줄(#trAppbar·#appPane) 숨김 · 보라 슬림 바 top:0 밀착
+                          ② 보라 바 안에 «보라 ㅇ 얼굴 + 0:09 타이머 + 우측 끝 [≡ 기록]» 만 (이름·스피커·빨간 전화·가 제거)
+                          ③ 홍보 슬로건/인사 말풍선 숨김 — 실제 질문·답변 1세트가 오갈 때만 크게 노출(대기: 하늘+구름+은은한 파장)
+                          ④ 맨 아래 3버튼 줄 숨김 — 슬림 1줄 입력 바만 (종료는 입력 바 마이크 버튼/뒤로가기)
+     [2] 음성 통화 상태 색 변화 — 입력 바·상단 바 박스가 상태 따라 부드럽게 전환
+          · 평소(톡): 맑은 유리 화이트/블루 · 듣는 중(listen): 은은한 에메랄드 유리 빛 · 말하는 중(think): 은은한 앰버/퍼플 유리 빛
+          · 합쳐진 하단 [톡으로 · 말로 다 한다] 버튼에도 같은 상태 빛 적용
+     [3] 톡방 키보드 열림 시 맨 위 헤더 줄 숨김 (키보드 닫히면 원복)
+     [4] 톡방 입력창 우측 버튼 1개 스마트 통합 — 빈칸 = 🎤 / 글자 있음 = 같은 자리에서 ↑ 전송 (입력칸 폭 확장)
+     [5] 만능 카메라 «이 사진, 어디에 쓸까요?» 카드 — [갤러리 저장] 항목 추가 (CSS)
+     [6] 홈 (#181216 · #181234)
+          · 카드 좌상단 한마디 «현장 오후 · 맑음» → 실시간 날씨 상태 + 기온 글씨만 (예: 맑음 3° · 비 5° · 눈 -2° · 흐림 1° · #181269 아이콘·이모지 없음)
+          · 카드 하단 3칸 바 «24시 접수 | 1599-4984 | 전체» 끝선 맞춤 (좌우·바닥 5px 미세 여백 · 하단 라운드 자연스럽게)
+          · 하단 버튼 2버튼 통합 (2번안) — [만능 카메라] | [톡으로 · 말로 다 한다](넓게 · 클릭 = 음성 대화 진입)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] 통화/듣는 중 초슬림 전체화면
+   ────────────────────────────────────────────────────────────────────────────── */
+
+/* 평소(톡) 모드 — 상단 2번째 슬림 통화 바(레키 · 빨간 통화 · 가) 완전 숨김 */
+html[data-rk848-call="0"] #rk848Call{ display: none !important; }
+
+/* 통화/듣는 중 — 맨 위 헤더 줄(#trAppbar 가 든 #appPane) + 손잡이(#grabber 10px) 숨기고 보라 슬림 바를 top:0 으로 */
+html[data-rk850-chat="1"][data-rk848-call="1"] #appPane{ display: none !important; }
+html[data-rk850-chat="1"][data-rk848-call="1"] #trAppbar{ display: none !important; }
+html[data-rk850-chat="1"][data-rk848-call="1"] #grabber{ display: none !important; }
+html[data-rk850-chat="1"][data-rk848-call="1"] #rk848Call{
+  margin: 0 8px 0 !important;
+  height: 42px !important; min-height: 42px !important;
+  padding: 4px 7px 4px 5px !important;
+}
+
+/* 보라 슬림 바 안 — «보라 ㅇ 얼굴 + 0:09 타이머 + 우측 끝 [≡ 기록]» 만 */
+html[data-rk848-call="1"] #rk848Call .rk848-name,
+html[data-rk848-call="1"] #rk848Call .rk848-sub{ display: none !important; }
+html[data-rk848-call="1"] #rk848Call .rk848-btns{ display: none !important; }
+html[data-rk848-call="1"] #rk848Call .rk848-meta{
+  flex: 0 0 auto !important; min-width: 0 !important; overflow: visible !important; gap: 0 !important;
+  align-items: center !important;
+}
+html[data-rk848-call="1"] #rk848Call .rk848-timer{
+  display: inline-block !important; font-size: 14.5px !important; font-weight: 900 !important;
+  letter-spacing: .2px !important; line-height: 1 !important; color: #4c1d95 !important;
+  font-variant-numeric: tabular-nums;
+}
+/* 아래 따로 떠 있던 v849 [≡ 기록] 버튼 — 보라 바 안으로 통합했으므로 숨김 */
+html[data-rk848-call="1"] #rk849HistBtn{ display: none !important; }
+/* 보라 바 안 통합 [≡ 기록] 버튼 */
+#rk848Call #rk850HistBtn{
+  flex: 0 0 auto; margin: 0 0 0 auto; padding: 0 12px 0 9px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border-radius: 999px; border: 1px solid rgba(139,92,246,.55);
+  background: rgba(255,255,255,.84); color: #4c1d95;
+  font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; line-height: 1;
+  box-shadow: 0 4px 10px -4px rgba(76,29,149,.36), inset 0 1px 0 rgba(255,255,255,.92);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; white-space: nowrap;
+}
+#rk848Call #rk850HistBtn svg{ width: 13px; height: 13px; display: block; }
+#rk848Call #rk850HistBtn:active{ transform: scale(.95); }
+html[data-rk846-theme="night"] #rk848Call #rk850HistBtn{
+  background: rgba(30,27,75,.78); color: #ede9fe; border-color: rgba(167,139,250,.62);
+  box-shadow: 0 4px 10px -4px rgba(2,10,24,.55), inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+/* ③ 홍보 슬로건·인사 말풍선 숨김 — 실제 질문·답변(set)이 오갈 때만 최신 1세트 크게 */
+html[data-rk850-chat="1"][data-rk848-call="1"][data-rk850-qa="0"] #bubbles > .tr-msg{ display: none !important; }
+html[data-rk848-call="1"] #bubbles > .tr-msg.rk850-promo{ display: none !important; }
+html[data-rk850-chat="1"][data-rk848-call="1"] #bubbles{
+  padding-top: 18px !important;
+}
+/* 대기 중엔 하늘 + 구름 + 은은한 파장만 — 듣는 중 파장을 통화 중엔 늘 잔잔하게 (rec 이면 기존 2.7s 유지) */
+html[data-rk850-chat="1"][data-rk848-call="1"] #rkListenWave i{
+  animation: rk816fListenWave 3.6s ease-out infinite;
+}
+html[data-rk850-chat="1"][data-rk848-call="1"] #rkListenWave i:nth-child(2){ animation-delay: 1.2s; }
+html[data-rk850-chat="1"][data-rk848-call="1"] #rkListenWave i:nth-child(3){ animation-delay: 2.4s; }
+@media (prefers-reduced-motion: reduce){
+  html[data-rk848-call="1"] #rkListenWave i{ animation: none !important; }
+}
+
+/* ④ 맨 아래 3버튼 줄(만능 카메라 · 듣는 중 · 대화 중) 숨김 — 슬림 1줄 입력 바만 */
+html[data-rk850-chat="1"][data-rk848-call="1"] #inputBar .tr-bar-btns{ display: none !important; }
+html[data-rk850-chat="1"][data-rk848-call="1"] body #talkRoot #inputBar.tr-inputbar{
+  padding-bottom: 8px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [2] 음성 통화 상태 색 변화 — 입력 바·상단 바 박스(부드럽게 전환)
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rko="home"][data-rk846-theme] body #talkRoot #inputBar.tr-inputbar,
+html[data-rko="home"][data-rk846-theme] body #talkRoot #inputBar .tr-bar-top,
+#rk848Call{
+  transition: background .45s ease, border-color .45s ease, box-shadow .45s ease, color .45s ease !important;
+}
+
+/* 듣는 중(listen) — 은은한 에메랄드(초록) 유리 빛 */
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="listen"] body #talkRoot #inputBar.tr-inputbar{
+  background: linear-gradient(180deg, rgba(226,252,242,.95) 0%, rgba(134,239,200,.86) 100%) !important;
+  border-color: rgba(16,185,129,.82) !important;
+  box-shadow: 0 0 0 1px rgba(16,185,129,.34), 0 20px 44px -16px rgba(5,150,105,.46), 0 8px 18px -6px rgba(5,150,105,.18), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="listen"] body #talkRoot #inputBar .tr-bar-top{
+  background: linear-gradient(180deg, #f3fff9 0%, #cdf7e3 100%) !important;
+  border-color: rgba(16,185,129,.58) !important;
+}
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="listen"] body #talkRoot #inputBar .tr-typewrap > .tr-text{
+  background: linear-gradient(180deg, #ffffff 0%, #e2fbf0 100%) !important;
+  border-color: rgba(16,185,129,.58) !important;
+}
+html[data-rk848-call="1"][data-rk850-voice="listen"] #rk848Call{
+  background: linear-gradient(135deg, #f0fdf6 0%, #c3f4dd 55%, #9ceec8 100%) !important;
+  border-color: rgba(16,185,129,.80) !important;
+  box-shadow: 0 5px 14px -7px rgba(5,150,105,.5), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+html[data-rk848-call="1"][data-rk850-voice="listen"] #rk848Call .rk848-timer{ color: #065f46 !important; }
+html[data-rk848-call="1"][data-rk850-voice="listen"] #rk848Call #rk850HistBtn{
+  border-color: rgba(16,185,129,.55); color: #065f46;
+}
+
+/* 말하는 중/생각 중(think) — 은은한 앰버/퍼플 유리 빛 */
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="think"] body #talkRoot #inputBar.tr-inputbar{
+  background: linear-gradient(180deg, rgba(255,246,230,.96) 0%, rgba(222,200,255,.88) 100%) !important;
+  border-color: rgba(168,85,247,.78) !important;
+  box-shadow: 0 0 0 1px rgba(245,158,11,.30), 0 20px 44px -16px rgba(124,58,237,.44), 0 8px 18px -6px rgba(180,120,20,.16), inset 0 1px 0 #fff !important;
+}
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="think"] body #talkRoot #inputBar .tr-bar-top{
+  background: linear-gradient(180deg, #fffbf2 0%, #eadcff 100%) !important;
+  border-color: rgba(192,132,252,.60) !important;
+}
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="think"] body #talkRoot #inputBar .tr-typewrap > .tr-text{
+  background: linear-gradient(180deg, #ffffff 0%, #f4ecff 100%) !important;
+  border-color: rgba(192,132,252,.60) !important;
+}
+html[data-rk848-call="1"][data-rk850-voice="think"] #rk848Call{
+  background: linear-gradient(135deg, #fff3dc 0%, #ecd9ff 55%, #d9c2fe 100%) !important;
+  border-color: rgba(168,85,247,.72) !important;
+  box-shadow: 0 5px 14px -7px rgba(124,58,237,.5), 0 0 0 1px rgba(245,158,11,.24), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+html[data-rk848-call="1"][data-rk850-voice="think"] #rk848Call .rk848-timer{ color: #6d28d9 !important; }
+html[data-rk848-call="1"][data-rk850-voice="think"] #rk848Call #rk850HistBtn{
+  border-color: rgba(168,85,247,.58); color: #6d28d9;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [3] 톡방 키보드 열림 시 맨 위 헤더 줄 숨김 (키보드 닫히면 원복)
+       + 입력 독을 «키보드 바로 위»에 고정(JS 실측 top) · 황금 띠 자동 숨김 (#181327)
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk850-chat="1"][data-rk850-kb="1"] #appPane{ display: none !important; }
+html[data-rk850-chat="1"][data-rk850-kb="1"] #trAppbar{ display: none !important; }
+html[data-rk850-chat="1"][data-rk850-kb="1"] #grabber{ display: none !important; }
+
+/* 황금 띠 — 입력창이 보이는 중(톡방 · 키보드 열림 중)은 자동 숨김 */
+html[data-rk850-chat="1"] #rk847Gold,
+html[data-rk850-kb="1"] #rk847Gold,
+html[data-rk850-kbpin="1"] #rk847Gold{ display: none !important; }
+
+/* 키보드 열림 — 입력 독을 키보드 바로 위에 고정 (JS 가 visualViewport 로 --rk850-kb-top 실시간 계산) */
+html body #talkRoot #inputBar.tr-inputbar.rk850-pinned{
+  position: fixed !important;
+  left: 5px !important; right: 5px !important;
+  top: var(--rk850-kb-top, 0px) !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  width: auto !important;
+  z-index: 60 !important;
+}
+html[data-rk850-kbpin="1"] #talkRoot #chatPane.tr-chat{
+  padding-bottom: var(--rk850-kb-pad, 68px) !important;
+}
+html[data-rk850-kbpin="1"] #talkRoot #chatPane.tr-chat > #rk848Call{ margin-top: 4px !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [4] 톡방 입력창 우측 버튼 1개 스마트 통합 — 빈칸 🎤 ↔ 글자 있음 ↑ (같은 자리)
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk850-send="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn{ display: none !important; }
+html[data-rk850-send="1"] body #talkRoot #inputBar .tr-bar-top #sendBtn.tr-send{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  order: 9; flex: 0 0 auto;
+  width: 46px !important; height: 46px !important; min-width: 46px !important; max-width: 46px !important;
+  padding: 0 !important; margin: 0 !important; border-radius: 50% !important;
+  background: linear-gradient(135deg, #1a7ad4, #1463b8) !important;
+  color: #fff !important; font-size: 19px !important; font-weight: 900 !important; line-height: 1 !important;
+  box-shadow: 0 6px 14px -2px rgba(20,99,184,.45), inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
+html[data-rk850-send="1"].rk845-writing body #talkRoot #inputBar .tr-bar-top #sendBtn.tr-send{
+  width: 40px !important; height: 40px !important; min-width: 40px !important; max-width: 40px !important;
+  font-size: 17px !important;
+}
+html[data-rk850-send="1"] body #talkRoot #inputBar .tr-bar-top #sendBtn.tr-send:active{ transform: scale(.94) !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [5] 만능 카메라 «이 사진, 어디에 쓸까요?» 카드 — [갤러리 저장] 항목 (JS 가 #rk844uOpts 에 넣는다)
+       + 카드(z 65) 위에서도 보이는 저장 토스트 #rk850Toast (카메라 토스트 #ctCamToast 는 카드 뒤에 가림)
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #rk850Toast{
+  position: fixed; left: 50%; top: 14%; transform: translate(-50%, -8px); z-index: 9999;
+  max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px;
+  background: rgba(15,23,42,.94); color: #f8fafc; border: 1px solid rgba(248,250,252,.26);
+  font-size: 13px; font-weight: 900; letter-spacing: -.25px; line-height: 1.25; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 12px 28px rgba(2,8,24,.45);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease, visibility .22s;
+}
+html body #rk850Toast.is-on{ opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#rk844Use .rk844u-opt.rk850-gsave .ic{
+  background: linear-gradient(180deg, #dcfce7, #bbf7d0) !important; color: #047857 !important;
+}
+#rk844Use .rk844u-opt.rk850-gsave .tx b{ color: #065f46 !important; }
+#rk844Use .rk844u-opt.rk850-gsave .rk850-gsave-n{
+  flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #065f46;
+  background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [6] 홈 — 날씨·기온 표기 · 3칸 바 5px 끝선 · 하단 2버튼 통합
+   ────────────────────────────────────────────────────────────────────────────── */
+/* ① 한마디 칩 — 「현장 오후 · 맑음」 → 실시간 날씨 상태 + 기온(«맑음 3°») · 순수 글씨만 (#181269: 아이콘·이모지·점 전부 제거) */
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-ic,
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-wx{ display: none !important; }
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-tx{
+  letter-spacing: -.35px !important;
+}
+
+/* ② 카드 하단 3칸 바 — 카드 좌우·바닥 테두리 끝선까지 거의 꽉 (5px 미세 여백) · 카드 곡률에 맞춘 하단 라운드 */
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card > #rk816sCallWrap{
+  left: 5px !important; right: 5px !important; bottom: 5px !important;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar{
+  border-radius: 0 0 19px 19px !important;
+  height: 40px !important;
+}
+
+/* ③ 하단 버튼 2버튼 통합 (2번안) — [만능 카메라] | [톡으로 · 말로 다 한다](넓게) */
+html[data-rko="home"] #talkRoot #inputBar .tr-bar-btns #micBtn.tr-mic{ display: none !important; }
+html[data-rko="home"] #talkRoot #inputBar .tr-bar-btns{
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) !important;
+}
+html[data-rko="home"] #talkRoot #inputBar #contBtn.tr-contbtn{
+  gap: 6px !important; padding: 0 8px !important; letter-spacing: -.65px !important;
+}
+html[data-rko="home"] #talkRoot #inputBar #contBtn.tr-contbtn #contLabel{
+  display: inline-block; white-space: nowrap !important; overflow: visible !important;
+}
+/* 합쳐진 [톡으로 · 말로 다 한다] — 상태 따라 같은 색 빛(듣기 = 에메랄드 · 말하는 중 = 앰버/퍼플) */
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="listen"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  border-color: rgba(16,185,129,.72) !important;
+  box-shadow: 0 0 0 1px rgba(16,185,129,.28), 0 10px 22px -10px rgba(5,150,105,.5), 0 0 18px -4px rgba(16,185,129,.62), inset 0 1.5px 0 rgba(255,255,255,1) !important;
+}
+html[data-rko="home"][data-rk846-theme][data-rk850-voice="think"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  border-color: rgba(168,85,247,.66) !important;
+  box-shadow: 0 0 0 1px rgba(245,158,11,.26), 0 10px 22px -10px rgba(124,58,237,.5), 0 0 18px -4px rgba(192,132,252,.62), inset 0 1.5px 0 rgba(255,255,255,1) !important;
+}
+@media (max-width: 479px){
+  html[data-rko="home"] #talkRoot #inputBar .tr-bar-btns{
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) !important;
+  }
+  html[data-rko="home"] #talkRoot #inputBar #contBtn.tr-contbtn{ padding: 0 6px !important; gap: 5px !important; letter-spacing: -.7px !important; }
+}
+@media (max-width: 380px){
+  html[data-rko="home"] #talkRoot #inputBar .tr-bar-btns{
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.72fr) !important;
+  }
+  html[data-rko="home"] #talkRoot #inputBar #contBtn.tr-contbtn{ padding: 0 5px !important; gap: 5px !important; }
+}
+/* 큰글씨(rk-big)에서도 «톡으로 · 말로 다 한다» 잘림 0 */
+html.rk-big[data-rko="home"] #talkRoot #inputBar #contBtn.tr-contbtn{ font-size: 15px !important; }
+@media (max-width: 400px){
+  html.rk-big[data-rko="home"] #talkRoot #inputBar #contBtn.tr-contbtn{ font-size: 13.6px !important; gap: 5px !important; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [7] 만능 카메라 하단 버튼 바(#rk844Bar) — 좌우 여백 3px 최소화 · 높이 +10px (#181350 · #181362)
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #ctCam#ctCam #rk844Bar{
+  left: 3px !important; right: 3px !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  padding: 8px 7px !important; gap: 6px !important; border-radius: 24px !important;
+}
+html body #ctCam#ctCam #rk844Bar .rk844-core,
+html body #ctCam#ctCam #rk844Bar #ctCamSave{
+  height: 56px !important; border-radius: 17px !important; padding: 0 6px !important;
+  font-size: 13.6px !important; gap: 6px !important;
+}
+html body #ctCam#ctCam #rk844Bar #rk844ShutterSlot{ flex: 0 0 70px !important; }
+html body #ctCam#ctCam #rk844Bar #ctCamShutter.ct-shutter.ct-shutter-round{
+  flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; height: 68px !important;
+}
+html body #ctCam#ctCam #rk844Bar #ctCamShutter .ct-shutter-core{ width: 56px !important; height: 56px !important; }
+html body #ctCam#ctCam #rk844Bar #ctCamShutter.ct-shutter.ct-shutter-round .ct-shutter-lb{ font-size: 13.2px !important; }
+html body #ctCam#ctCam #rk844Bar #rk844MoreBtn{
+  flex: 0 0 62px !important; height: 56px !important; border-radius: 17px !important; font-size: 10.4px !important;
+}
+html body #ctCam#ctCam #rk844Bar #rk844MoreBtn svg{ width: 16px !important; height: 16px !important; }
+html body #ctCam#ctCam #rk844Bar #rk844Gallery svg{ width: 17px !important; height: 17px !important; }
+/* 바가 높아진 만큼 썸네일 스트립·편집 바를 위로 */
+html body #ctCam#ctCam .ct-shotstrip{ bottom: calc(env(safe-area-inset-bottom, 0px) + 106px) !important; }
+html body #ctCam#ctCam #rk845CamEase{ bottom: calc(env(safe-area-inset-bottom, 0px) + 108px) !important; }
