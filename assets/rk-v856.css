@@ -1,0 +1,497 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v856.css — v856 로컬 미리보기 (커밋·푸시·배포 금지 · sw.js/worker.js 무수정 · talk.html +4줄)
+   v855 영구 고정핀(20:03 밤하늘 대화방 · 초슬림 헤더 · 하단 1줄 하늘색 글로우 마이크 바) 위에 얹는 보정 레이어.
+
+   [A] 통화·대화 중 — 중앙 레키 → 왼쪽 말풍선 옆(48~56px) 실시간 모션 · 오로라 링 삭제 · ••• 점 버블 삭제
+       · 상태 알약 좌하단(입력창 바로 위 왼쪽) 이동 · 옛 보라 ㅇ 얼굴 → 미니 레키 썸네일
+       · 통화 시간 0:0x → 하단 1줄 입력 박스 안쪽 통합(떠 있는 알약 숨김) · «받아쓰는 중» 글씨 밝은 흰색
+       · STT 2단계(2차 고속 기본 · 3차 정밀 승격) — 1차 0원 문구 없음
+   [B] 유튜브 반반 — 검은 창(915px 고정 탈출) 복구: 반반 컨테이너 안(위 절반)에 iframe 정확히 배치
+   [C] 전역 블러 로딩/지연 덮개(#appLoading) 완전 제거
+   [D] 도로 CCTV — 실시간(4+1) 우선 진입 · 레이더만 투명 회전(레키 제거) · 중복 지점 차단 · 검색창 이중 placeholder 제거
+       · [● 녹화|캡처|저장] 상단 반투명 이동 · 타일 16:9 여백 0 · 단일 ‹ › 한 쌍(1/1 숨김) · 하단 [홈] 잘림 0
+   [E] 공개 라이브 전국관제 — 내 위치 레키 마커 아담(≈38px) + 살아 움직이는 투명 레키 · 서울/경기 글씨 겹침 0
+       · CCTV 지도 카메라 N곳 숫자 일치
+   [F] 밤하늘 — 실제 달력 달 위상 자동 변형(삭·초승달·상현 반달·보름달·하현 반달·그믐달) + 보름달 높고 밝게 · 몽글몽글 구름
+   [G] 표준요금 계산서 — 기타 신고요금 ↔ 작성된 완료표 구분선 + 여백
+   [H] 내 위치 전송 접수 시트 — 밝은 흰 유리 톤 통일 · 출동 증상 1탭 맨 위 → 연락처 + 차종/번호판 연속
+   [I] 만능 카메라 — 뷰파인더 상단 [사진|영상|문서|도장] 알약 숨김(더보기 안에서 선택)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [C] 전역 블러 로딩/지연 덮개 완전 제거 — "영상을 찾는 중입니다…" · "연결 지연 · 다시 시도"
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk856] body #appLoading,
+html[data-rk856] body #appLoading.tr-app-loading,
+html[data-rk856] body #appLoading.rk853-load-delay{
+  display: none !important;
+  visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: transparent !important;
+  animation: none !important;
+}
+html[data-rk856] body #appLoading *{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-rk856] body #appLoading #rk853LoadDelay,
+html[data-rk856] body #appLoading.rk853-load-delay #rk853LoadDelay,
+html[data-rk856] body #rk853LoadDelay{ display: none !important; }
+/* 로딩 중 화면 전체에 걸던 흐림·어둠도 해제 (시원하게 열어 둔다) */
+html[data-rk856].rk816x-loading #talkRoot .tr-app-views,
+html[data-rk856].rk816x-loading body #talkRoot #appPane{ -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [A] 통화·대화 중 — 중앙 레키를 왼쪽 말풍선 옆(아바타 자리)으로 · 오로라 링·••• 점 버블 삭제
+   ────────────────────────────────────────────────────────────────────────────── */
+/* A1. 중앙 레키 원형 파장(오로라 링 4겹) 완전 삭제 — 투명 레키 차체만 깔끔하게 */
+html[data-rk856] body #rk855Stage .rk855-aurora,
+html[data-rk856] body #rk855Stage .rk855-aurora i{ display: none !important; animation: none !important; }
+/* A1-2. 옛 중앙 듣기 파장(#rkListenWave)도 함께 삭제 — 중앙에 원형 파장 없음 */
+html[data-rk856] body #rkListenWave,
+html[data-rk856] body #rkListenWave i{ display: none !important; animation: none !important; }
+/* A2. 입력창 위 ••• 뽀글뽀글 점 버블 완전 삭제 (빨간 X 표시 항목) */
+html[data-rk856] body #rk855Dots,
+html[data-rk856] body #rk855Dots i{ display: none !important; animation: none !important; }
+
+/* A4. 왼쪽 채팅 말풍선 옆(옛 작은 레키 얼굴 자리)으로 이동 · 48~56px · 실시간 모션이 그대로 재생 */
+html[data-rk856][data-rk856-side="1"] body #rk855Stage{
+  left: var(--rk856-sx, 8px) !important; top: var(--rk856-sy, 420px) !important;
+  transform: none !important; width: 56px !important; height: 56px !important;
+  z-index: 930 !important; overflow: visible !important;
+  filter: drop-shadow(0 4px 8px rgba(2, 16, 40, .35));
+}
+html[data-rk856][data-rk856-side="1"] body #rk855Stage #rk855StgVid{
+  width: 54px !important; height: 54px !important;
+  animation: none !important;
+}
+html[data-rk856][data-rk856-side="1"] body #rk855Stage .rk855-stg-tx,
+html[data-rk856][data-rk856-side="1"] body #rk855Stage .rk855-stg-badge{ display: none !important; }
+html[data-rk856][data-rk856-side="1"] body #rk855Stage::before{ display: none !important; }
+
+/* 고정된 말풍선(가운데 레키와 겹침 0) — 레키가 앉는 말풍선은 글자를 오른쪽으로 비켜 준다 */
+html[data-rk856] body #bubbles .tr-msg.ai.rk856-anchor > .rk848-eav{ display: none !important; }
+html[data-rk856] body #bubbles .tr-msg.ai.rk856-anchor > .tr-bub{ margin-left: var(--rk856-bubml, 50px) !important; }
+html[data-rk856] body #bubbles .tr-msg.ai.rk856-anchor{ margin-top: 2px !important; }
+
+/* A1-b. 옛 보라 ㅇ 얼굴(.rk848-eav) → 미니 레키 썸네일(파란 레키) */
+html[data-rk856] body #bubbles .tr-msg.ai > .rk848-eav{
+  background: #dbeafe url("rekki-avatar-blue-v802s4.webp") center / cover no-repeat !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 1px 5px rgba(37, 99, 235, .38) !important;
+}
+html[data-rk856] body #bubbles .tr-msg.ai > .rk848-eav svg{ display: none !important; }
+
+/* A3. 상태 알약(듣는 중… / 생각하는 중… | 2차 고속 · 3차 정밀) → 입력창 바로 위 왼쪽(좌하단)으로 이동 */
+html[data-rk856] body #rk856Status{
+  position: fixed !important; left: 10px !important; bottom: var(--rk856-pb, 86px) !important;
+  z-index: 946 !important; display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  height: 28px !important; padding: 0 6px 0 12px !important; box-sizing: border-box !important;
+  border-radius: 999px !important; white-space: nowrap !important; pointer-events: none !important;
+  background: rgba(15, 23, 42, .74) !important; color: #f0f9ff !important;
+  border: 1px solid rgba(125, 211, 252, .55) !important;
+  -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important;
+  box-shadow: 0 6px 16px rgba(2, 12, 36, .35) !important;
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -.2px !important;
+}
+html[data-rk856] body #rk856Status[hidden]{ display: none !important; }
+html[data-rk856] body #rk856Status b{ font-weight: 900 !important; color: #f0f9ff !important; }
+html[data-rk856] body #rk856Status .rk856-st-tier{
+  display: inline-flex !important; align-items: center !important; height: 19px !important;
+  padding: 0 8px !important; border-radius: 999px !important;
+  font-size: 10.5px !important; font-weight: 900 !important; color: #ffffff !important;
+  background: linear-gradient(160deg, #34d399, #0d9488) !important;
+}
+html[data-rk856][data-rk856-tier="3"] body #rk856Status .rk856-st-tier{
+  background: linear-gradient(160deg, #f59e0b, #dc2626) !important;
+}
+
+/* A5. «받아쓰는 중» 오른쪽 파란 말풍선 — 어두운 글씨 → 밝은 흰색(#f1f5f9) 대비 보정 */
+html[data-rk856] body #bubbles .tr-msg.user.pending .tr-utype-tx,
+html[data-rk856] body #bubbles .tr-msg.user.pending .tr-utype-wrap,
+html[data-rk856] body #bubbles .tr-msg.user.pending .tr-utype-wrap span{
+  color: #f1f5f9 !important; -webkit-text-fill-color: #f1f5f9 !important;
+  text-shadow: 0 1px 2px rgba(2, 12, 36, .45) !important;
+}
+html[data-rk856] body #bubbles .tr-msg.user.pending > .tr-bub{
+  background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border-color: rgba(191, 219, 254, .70) !important;
+  color: #f1f5f9 !important;
+}
+html[data-rk856] body #bubbles .tr-msg.user.pending > .tr-bub .tr-dots i{ background: #e0f2fe !important; }
+
+/* A-timer. 통화 시간 0:0x — 떠 있는 알약 숨김 → 하단 1줄 입력 박스 안쪽에 깔끔히 통합 */
+html[data-rk856] body #rk855CallTime{ display: none !important; }
+html[data-rk856] body #rk856CallMin{
+  flex: 0 0 auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  align-self: center !important; height: 26px !important; min-width: 40px !important; padding: 0 8px !important; box-sizing: border-box !important;
+  margin: 0 3px 0 0 !important; border-radius: 999px !important; white-space: nowrap !important;
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: .1px !important; line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+  background: linear-gradient(180deg, #ffffff 0%, #ede9fe 100%) !important; color: #4c1d95 !important;
+  border: 1.5px solid rgba(139, 92, 246, .62) !important;
+  box-shadow: 0 2px 6px -2px rgba(76, 29, 149, .40), inset 0 1px 0 #fff !important;
+  pointer-events: none !important; order: 3 !important;
+}
+html[data-rk856] body #rk856CallMin[hidden]{ display: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [B] 유튜브 반반 — 검은 창 복구: 뷰가 화면 전체(915px)로 탈출하던 것을 반반 패널 안으로
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk856][data-rk848-yt="banban"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on,
+html[data-rk856][data-rk848-yt="chat"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on{
+  position: absolute !important;
+  left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important;
+  width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+  height: 100% !important; max-height: none !important; min-height: 0 !important;
+  border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
+  z-index: 4 !important; overflow: hidden !important; pointer-events: auto !important;
+  aspect-ratio: auto !important; contain: layout paint !important;
+}
+html[data-rk856][data-rk848-yt="banban"] body #talkRoot .tr-view-youtube.rk854-mini::after,
+html[data-rk856][data-rk848-yt="chat"] body #talkRoot .tr-view-youtube.rk854-mini::after{ display: none !important; content: none !important; }
+html[data-rk856][data-rk848-yt="banban"] body #talkRoot .tr-view-youtube .tr-yt-player-wrap,
+html[data-rk856][data-rk848-yt="chat"] body #talkRoot .tr-view-youtube .tr-yt-player-wrap{
+  position: relative !important; height: auto !important; flex: 1 1 auto !important; min-height: 0 !important;
+  max-height: none !important; overflow: hidden !important; background: #05090f !important;
+}
+html[data-rk856][data-rk848-yt="banban"] body #talkRoot .tr-view-youtube .tr-yt-player-wrap .tr-yt-frame,
+html[data-rk856][data-rk848-yt="chat"] body #talkRoot .tr-view-youtube .tr-yt-player-wrap .tr-yt-frame{
+  display: block !important; visibility: visible !important; opacity: 1 !important;
+}
+/* 반반에서 영상 칸이 살아 있으면(재생 중) 폴백 안내 카드는 영상 위를 가리지 않는다 */
+html[data-rk856][data-rk848-yt="banban"] body #talkRoot #ytPlayerWrap.rk856-yt-live .rk852-panefb,
+html[data-rk856][data-rk848-yt="chat"] body #talkRoot #ytPlayerWrap.rk856-yt-live .rk852-panefb{ display: none !important; }
+/* [B2] #185723 «유튜브 까만부분 화면에맞춰» — 반반 패널 높이를 16:9 영상 높이(width*9/16) + 상단 1줄 컨트롤 바에 딱 맞춤
+   (rk-v856.js ytBanbanFit 이 --rk856-yt-h · data-rk856-ytfit 를 계산) → 위·아래 검은 여백 0 · 대화방은 그만큼 위로 확장 */
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root .tr-app,
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root #appPane.tr-app,
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root.rk816f-ask[data-view="youtube"] .tr-app,
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root[data-view="youtube"] #appPane{
+  height: var(--rk856-yt-h, 50dvh) !important;
+  max-height: none !important; min-height: 0 !important;
+}
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root #chatPane,
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root #chatPane.tr-chat,
+html[data-rk856][data-rk848-yt="banban"][data-rk856-ytfit="1"] body #talkRoot.tr-root.rk816f-ask[data-view="youtube"] #chatPane.tr-chat{
+  top: var(--rk856-yt-h, 50dvh) !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [D] 도로 CCTV — 실시간(4+1) 모니터 정리 · 6곳(2×3) 타일 정리
+   ────────────────────────────────────────────────────────────────────────────── */
+/* D-실시간①: «실시간 영상이 어렵습니다» 폴백 안내 박스 숨김 */
+html[data-rk856] body #cctv-sheet #cctv-stage .cctv-pane1-fallback,
+html[data-rk856] body #cctv-sheet #cctv-stage2 .cctv-pane1-fallback,
+html[data-rk856] body #cctv-sheet #cctv-stage.rk816r-fb-on .cctv-pane1-fallback,
+html[data-rk856] body #cctv-sheet .rk816r-fb{ display: none !important; }
+/* D-실시간②: 레이더 가운데 레키(걷기 핀) 제거 · 상태 글씨 숨김 · 배경 투명 → 순수 투명 레이더만 회전 */
+html[data-rk856] body #cctv-sheet #cctv-state .rk-ld-walk,
+html[data-rk856] body #cctv-sheet #cctv-state2 .rk-ld-walk{ display: none !important; }
+html[data-rk856] body #cctv-sheet #cctv-state.rk816k-conn > #cctv-state-tx,
+html[data-rk856] body #cctv-sheet #cctv-state2.rk816k-conn > #cctv-state2-tx{ display: none !important; }
+html[data-rk856] body #cctv-sheet #cctv-stage > .cctv-state.rk816k-conn,
+html[data-rk856] body #cctv-sheet #cctv-stage2 > .cctv-state.rk816k-conn{
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border: 0 !important; box-shadow: none !important;
+}
+html[data-rk856] body #cctv-sheet #cctv-state:not([hidden])::before,
+html[data-rk856] body #cctv-sheet #cctv-state2:not([hidden])::before{ opacity: .78 !important; }
+
+/* D-실시간③: 메인 영상 위 아이콘들 — 지점 글씨(.cctv-badges)·«연결 중» 자리 안 가리게 아래쪽으로 정리 */
+html[data-rk856] body #cctv-sheet #cctv-stage > .cctv-tools,
+html[data-rk856] body #cctv-sheet #cctv-stage2 > .cctv-tools{
+  top: auto !important; bottom: 4px !important; left: 50% !important; transform: translateX(-50%) !important;
+  height: 30px !important; padding: 0 4px !important; z-index: 9 !important;
+}
+html[data-rk856] body #cctv-sheet #cctv-stage > .cctv-tools button,
+html[data-rk856] body #cctv-sheet #cctv-stage2 > .cctv-tools button{ height: 26px !important; font-size: 10px !important; padding: 0 7px !important; }
+html[data-rk856] body #cctv-sheet #cctv-stage > .cctv-badges{ top: 4px !important; left: 4px !important; max-width: 140px !important; }
+
+/* D-실시간④: [● 녹화 | 캡처 | ＋ 화면 추가 | ↻ 새로고침] 가운데 진한 바 → 위쪽 은은한 반투명 유리로 이동 */
+html[data-rk856] body #cctv-sheet #cctv-pane1 #rk814-cctvtools.rk814-tb,
+html[data-rk856] body #cctv-sheet #rk814-cctvtools.rk814-tb{
+  position: absolute !important;
+  top: 66px !important; right: 6px !important; left: auto !important; bottom: auto !important;
+  width: auto !important; max-width: calc(100% - 12px) !important; height: 26px !important; min-height: 26px !important;
+  margin: 0 !important; padding: 2px 4px !important; box-sizing: border-box !important;
+  display: inline-flex !important; align-items: center !important; gap: 3px !important;
+  border-radius: 999px !important; background: rgba(8, 22, 40, .34) !important;
+  border: 1px solid rgba(186, 230, 253, .40) !important;
+  -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important;
+  box-shadow: 0 4px 14px -6px rgba(2, 12, 36, .45) !important;
+  z-index: 12 !important;
+}
+html[data-rk856] body #cctv-sheet #rk814-cctvtools.rk814-tb .rk814-tbtn{
+  height: 22px !important; min-height: 22px !important; padding: 0 7px !important;
+  font-size: 10px !important; font-weight: 900 !important; white-space: nowrap !important;
+  border-radius: 999px !important; background: rgba(15, 23, 42, .30) !important;
+  border: 1px solid rgba(186, 230, 253, .32) !important; color: #f0f9ff !important;
+  box-shadow: none !important;
+}
+html[data-rk856] body #cctv-sheet #rk814-cctvtools.rk814-tb .rk814-tbtn span{ font-size: 10px !important; }
+html[data-rk856] body #cctv-sheet #rk814-cctvtools.rk814-tb .rk814-dot{ width: 6px !important; height: 6px !important; }
+
+/* D-실시간⑤: 검색창 — 맨 앞 | / 고정 «예) 세류사거리 · 매송IC» 이중 겹침 제거 (타자형 오버레이 숨김 · 입력칸 placeholder 하나만) */
+html[data-rk856] body #cctv-sheet #cctv-qex,
+html[data-rk856] body #cctv-sheet #cctv-qex-line,
+html[data-rk856] body #cctv-sheet #cctv-qex-caret{ display: none !important; }
+html[data-rk856] body #cctv-sheet #cctv-q::placeholder{ color: #7c93a8 !important; opacity: 1 !important; font-weight: 800 !important; }
+
+/* D-실시간⑤-b: 중복 지점 타일(같은 이름 두 칸) 숨김 */
+html[data-rk856] body #cctv-sheet #cctv-room .rkc-rt.rk856-dup{ display: none !important; }
+
+/* D-실시간⑥: 하단 [홈] 글씨 잘림 해소 — 바를 4px 위로 */
+html[data-rk856] body #cctv-sheet #cctv-bnav{ bottom: 4px !important; height: 54px !important; padding-bottom: 1px !important; box-sizing: border-box !important; }
+html[data-rk856] body #cctv-sheet #cctv-bnav .cnvb{ height: 44px !important; }
+html[data-rk856] body #cctv-sheet #cctv-bnav .cnvb-lb{ line-height: 1.05 !important; }
+
+/* D-6곳(2×3)①: 타일 상하 검은 여백 0 — 영상 비율(16:9) 카드로 · 글씨 안 잘림(contain 유지) */
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid{
+  grid-template-rows: none !important; grid-auto-rows: max-content !important;
+  align-content: center !important; gap: 10px 3px !important;
+}
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card{
+  aspect-ratio: auto !important; height: auto !important; align-self: start !important;
+  display: flex !important; flex-direction: column !important;
+}
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media{
+  flex: 0 0 auto !important; min-height: 0 !important; height: auto !important; width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+}
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-cap{ height: 22px !important; min-height: 22px !important; padding: 0 6px !important; }
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-name{ font-size: 10px !important; }
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card{ position: relative !important; }
+/* D-6곳②: [● 녹화 | 캡처 | 저장] 가운데 가리는 진한 바 → 타일 위쪽 은은한 반투명 유리 한 줄로 이동 */
+html[data-rk856] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card .rk847-act,
+html[data-rk856] body #talkRoot #cctvGrid .tr-cctv-card .rk847-act{
+  left: 50% !important; top: 3px !important; transform: translateX(-50%) !important;
+  padding: 2px 3px !important; gap: 2px !important; border-radius: 999px !important;
+  background: rgba(8, 22, 40, .34) !important;
+  border: 1px solid rgba(186, 230, 253, .42) !important;
+  -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important;
+  box-shadow: 0 4px 12px -6px rgba(2, 12, 36, .45) !important;
+}
+html[data-rk856] body #talkRoot #cctvGrid .tr-cctv-card .rk847-act button{
+  height: 20px !important; min-height: 20px !important; padding: 0 6px !important;
+  font-size: 9.5px !important; font-weight: 900 !important; border-radius: 999px !important;
+  background: rgba(15, 23, 42, .30) !important; box-shadow: none !important;
+}
+html[data-rk856] body #talkRoot #cctvGrid .tr-cctv-card .rk847-act button i{ width: 5px !important; height: 5px !important; }
+/* D-6곳③: 좌우 ‹ › 2중 겹침 제거 — 페이지 화살표 한 쌍만 · 1 / 1 이면 숨김 */
+html[data-rk856] body .tr-root[data-view="cctv"] .tr-edgehold,
+html[data-rk856] body #talkRoot[data-view="cctv"] .tr-edgehold,
+html[data-rk856] body .tr-view-cctv ~ .tr-edgehold{ display: none !important; }
+html[data-rk856] body .tr-view-cctv #rk854CctvPrev,
+html[data-rk856] body .tr-view-cctv #rk854CctvNext{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 26px !important; height: 24px !important; border-radius: 999px !important;
+  background: rgba(15, 23, 42, .82) !important; color: #f0f9ff !important;
+  border: 1px solid rgba(125, 211, 252, .55) !important;
+}
+html[data-rk856][data-rk856-cctvpg="1"] body .tr-view-cctv #rk854CctvPrev,
+html[data-rk856][data-rk856-cctvpg="1"] body .tr-view-cctv #rk854CctvNext{ display: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [E] 공개 라이브 전국관제 — 내 위치 레키 마커 아담 + 살아 움직이는 투명 레키
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk856] body .rkpb-mewrap.rkh3-mewrap{ width: 46px !important; height: 56px !important; }
+html[data-rk856] body .rkh3-mepin{
+  width: 46px !important; height: 56px !important;
+  transform: scale(var(--rk856-mk, 1)) !important; transform-origin: 50% 100% !important;
+}
+html[data-rk856] body .rkh3-mepin > img{ display: none !important; }
+html[data-rk856] body .rkh3-mepin > video.rk856-mkvid{
+  position: absolute !important; left: 50% !important; top: 4px !important;
+  width: 44px !important; height: 44px !important; transform: translateX(-50%) !important;
+  object-fit: contain !important; background: transparent !important; pointer-events: none !important;
+  filter: drop-shadow(0 3px 6px rgba(2, 10, 30, .55));
+}
+html[data-rk856] body .rkh3-mepin .rkh3-cone{ display: none !important; }
+html[data-rk856] body .rkh3-mepin .rkh3-beacon{
+  left: 50% !important; top: 6px !important; width: 16px !important; height: 6px !important;
+  margin-left: -8px !important; opacity: .85 !important;
+}
+html[data-rk856] body .rkh3-mepin b{
+  top: auto !important; bottom: -12px !important; font-size: 10px !important; line-height: 16px !important;
+  padding: 0 6px !important;
+}
+/* 내 위치 옛 고정 큰 핀(다른 지도) 아담하게 — 홈 4분할 내 위치 지도 포함 */
+html[data-rk856] body .rkh3-mepin > img:not(.rk856-keep){ display: none !important; }
+
+/* 서울 ↔ 경기 등 시·도 글씨 겹침 0 — 라벨은 JS 가 옮기지만, 안전 여백 */
+html[data-rk856] body .rkpb-mini.big .rkpb-ab{ paint-order: stroke !important; stroke-width: .7 !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [F] 밤하늘 — 실제 달력 달 위상 자동 변형 + 몽글몽글 구름
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk856] body #rk849Sky .rk849-sky-moon{
+  right: 12% !important; top: 44% !important;
+  width: 44px !important; height: 44px !important; border-radius: 50% !important;
+  background: radial-gradient(circle at 36% 34%, #fffef4 0%, #f4f0d8 44%, #cdd8ea 78%, #b9c8e0 100%) !important;
+  box-shadow: none !important;
+  opacity: 0 !important; transition: opacity .9s ease, top .9s ease, transform .9s ease !important;
+  -webkit-mask: none; mask: none;
+}
+html[data-rk856] body #rk849Sky[data-sky="night"] .rk849-sky-moon{ opacity: .95 !important; }
+/* 위상 깎기 — 두 원의 차집합 마스크(배경과 무관 · 경량 CSS) */
+html[data-rk856] body #rk849Sky[data-rk856-moon="waxing-crescent"] .rk849-sky-moon{
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 30% 50%, #000 0 49%, transparent 50%) !important;
+  -webkit-mask-composite: source-out !important; mask-composite: subtract !important;
+  mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 30% 50%, #000 0 49%, transparent 50%) !important;
+  opacity: .86 !important;
+}
+html[data-rk856] body #rk849Sky[data-rk856-moon="first-quarter"] .rk849-sky-moon{
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 0% 50%, #000 0 49%, transparent 50%) !important;
+  -webkit-mask-composite: source-out !important; mask-composite: subtract !important;
+  mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 0% 50%, #000 0 49%, transparent 50%) !important;
+}
+html[data-rk856] body #rk849Sky[data-rk856-moon="last-quarter"] .rk849-sky-moon{
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 100% 50%, #000 0 49%, transparent 50%) !important;
+  -webkit-mask-composite: source-out !important; mask-composite: subtract !important;
+  mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 100% 50%, #000 0 49%, transparent 50%) !important;
+}
+html[data-rk856] body #rk849Sky[data-rk856-moon="waning-crescent"] .rk849-sky-moon{
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 70% 50%, #000 0 49%, transparent 50%) !important;
+  -webkit-mask-composite: source-out !important; mask-composite: subtract !important;
+  mask: radial-gradient(circle at 50% 50%, #000 0 49%, transparent 50%), radial-gradient(circle at 70% 50%, #000 0 49%, transparent 50%) !important;
+  opacity: .86 !important;
+}
+html[data-rk856] body #rk849Sky[data-rk856-moon="new"] .rk849-sky-moon{
+  opacity: .12 !important; box-shadow: 0 0 18px 6px rgba(226, 238, 255, .16) !important;
+}
+/* 보름달(대보름) — 더 높고 · 더 은은하게 밝게 */
+html[data-rk856] body #rk849Sky[data-rk856-moon="full"] .rk849-sky-moon{
+  top: 31% !important; width: 50px !important; height: 50px !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 26px 8px rgba(255, 251, 226, .55), 0 0 64px 24px rgba(226, 240, 255, .30), 0 0 120px 46px rgba(186, 220, 255, .14) !important;
+  filter: brightness(1.08) saturate(1.04);
+}
+
+/* 구름 — 각지거나 겹친 타원 → 부드러운 radial-gradient + 얇은 blur(0MB 경량 CSS) */
+html[data-rk856] body #rk849Sky .rk849-cloud{
+  height: calc(var(--h, 22px) * 1.7) !important;
+  border-radius: 999px !important;
+  background:
+    radial-gradient(58% 92% at 32% 66%, var(--cc, rgba(255,255,255,.88)) 0 58%, rgba(255,255,255,0) 76%),
+    radial-gradient(52% 100% at 52% 52%, var(--cc, rgba(255,255,255,.88)) 0 60%, rgba(255,255,255,0) 78%),
+    radial-gradient(50% 86% at 73% 68%, var(--cc, rgba(255,255,255,.88)) 0 58%, rgba(255,255,255,0) 76%),
+    radial-gradient(100% 60% at 50% 80%, var(--cc, rgba(255,255,255,.88)) 0 60%, rgba(255,255,255,0) 82%) !important;
+  filter: blur(3.2px) !important;
+  opacity: calc(var(--o, .8) * .96) !important;
+}
+html[data-rk856] body #rk849Sky .rk849-cloud::before,
+html[data-rk856] body #rk849Sky .rk849-cloud::after{ display: none !important; content: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [G] 표준요금 계산서 — 기타 신고요금 ↔ 작성된 완료표 사이 얇은 구분선 + 18~24px 여백
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk856] body #rk820InvSec.rk820-sheetsec,
+html[data-rk856] body .rk820-sheetsec#rk820InvSec{
+  margin-top: 22px !important; padding-top: 18px !important;
+  border-top: 1px solid rgba(14, 116, 180, .26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .70) !important;
+}
+html[data-rk856] body #rk820InvSec .rk820-sheethd{ padding-top: 2px !important; }
+
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet,
+html[data-rk856] body #goNow.rk845-gnsheet .dv-sheet#dvSheet{
+  background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(228,243,255,.96) 100%) !important;
+  color: #0b3a5c !important;
+  border: 0 !important; border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-hd{ background: transparent !important; border-bottom: 1px solid rgba(56,189,248,.35) !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-hd b,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-hd #dvSheetTtl{ color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important; font-weight: 900 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSheetSubTx{ color: #356585 !important; -webkit-text-fill-color: #356585 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-x{
+  background: #ffffff !important; color: #0b3a5c !important;
+  border: 1.5px solid #9fc0dc !important; border-radius: 50% !important;
+  box-shadow: 0 2px 6px rgba(26,105,170,.16) !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sub,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sub[hidden]{ display: block !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sub[hidden]{ display: none !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-backline{ color: #0b3a5c !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-backline button,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet [data-dvback]{
+  background: #ffffff !important; color: #146dc7 !important; -webkit-text-fill-color: #146dc7 !important;
+  border: 1.5px solid #9fc8ea !important; border-radius: 999px !important; font-weight: 900 !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-backline b{ color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-fld{
+  background: #ffffff !important; color: #0b3a5c !important;
+  border: 1.5px solid #bfe0f6 !important; border-radius: 16px !important;
+  box-shadow: 0 6px 16px -10px rgba(26,105,170,.45), inset 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-fld > span,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-fld > span > span{ color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important; font-weight: 900 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-fld em{
+  background: #e0f2fe !important; color: #0369a1 !important; -webkit-text-fill-color: #0369a1 !important;
+  border: 1px solid #7dd3fc !important; border-radius: 999px !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-fld input{
+  background: #f4faff !important; color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  border: 1.5px solid #c9e3f8 !important; border-radius: 12px !important; font-weight: 800 !important;
+  caret-color: #146dc7 !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-fld input::placeholder{ color: #7fa3bf !important; -webkit-text-fill-color: #7fa3bf !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-chips button,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSymChips button{
+  background: #ffffff !important; color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  border: 1.5px solid #bfe0f6 !important; border-radius: 12px !important; font-weight: 900 !important;
+  box-shadow: 0 2px 6px -4px rgba(26,105,170,.40) !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-chips button.is-on,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-chips button[aria-pressed="true"],
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSymChips button.is-on,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSymChips button.on{
+  background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 4px 12px -4px rgba(37,99,235,.65) !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-hint,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-note,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet p{ color: #356585 !important; -webkit-text-fill-color: #356585 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-submit,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvRekkaSend,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvFriendSend{
+  background: linear-gradient(135deg, #0ea5e9, #2563eb) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important; border-radius: 16px !important; font-weight: 900 !important;
+  box-shadow: 0 10px 22px -8px rgba(37,99,235,.65) !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-submit[disabled]{ opacity: .55 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-choice{
+  background: #ffffff !important; color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  border: 1.5px solid #bfe0f6 !important; border-radius: 16px !important;
+  box-shadow: 0 6px 16px -10px rgba(26,105,170,.45) !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-choice b{ color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-choice i{ color: #356585 !important; -webkit-text-fill-color: #356585 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-choice em{ background: #e0f2fe !important; color: #0369a1 !important; -webkit-text-fill-color: #0369a1 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-pick-btn,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvPhotoPick,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-photo button,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-photo-btn{
+  background: #ffffff !important; color: #146dc7 !important; -webkit-text-fill-color: #146dc7 !important;
+  border: 1.5px solid #9fc8ea !important; border-radius: 14px !important; font-weight: 900 !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-photo-btn .rk845-svg-ic{ color: #146dc7 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .rk825-rq-btn,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvRekkaFriend,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvRekkaShare{
+  background: #ffffff !important; color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  border: 1.5px solid #bfe0f6 !important; border-radius: 16px !important; font-weight: 900 !important;
+  box-shadow: 0 6px 16px -10px rgba(26,105,170,.45) !important;
+}
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .rk825-rq-btn .ic,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .rk825-rq-btn svg{ color: #146dc7 !important; }
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-rekka-quick button,
+html[data-rk856] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #rk853DvQuick[hidden]{ display: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [I] 만능 카메라 — 뷰파인더 상단 [사진|영상|문서|도장] 알약 숨김 (더보기 안에서 선택)
+   ────────────────────────────────────────────────────────────────────────────── */
+html[data-rk856] body #ctCam #rk853ModeTabs{ display: none !important; visibility: hidden !important; pointer-events: none !important; }
