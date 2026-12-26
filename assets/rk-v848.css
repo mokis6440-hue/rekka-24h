@@ -1,0 +1,698 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v848.css — v848 로컬 미리보기 (커밋·푸시·서버 배포 금지 · worker.js 무수정 · v847 무회귀)
+     [1] 홈 위젯 카드 9장 공통 — 상단 캡슐 제거 → 카드 안 떠 있는 3칸 탭 바(위 사각·아래 24px 라운드 · 아이콘 C안)
+         · 레키 한마디 «안산 오전 · 맑음» 카드 좌상단(알약 없이 검정+흰빛) · ☆ 같은 톤 · 제목 박스 제거·30% 축소
+         · «좌우 스와이프 · 가운데 톡» 삭제 · 홈 중복 원형 마이크 삭제(입력칸 확장) · 독 좌우 여백 5px
+     [2] 마이크 LED 3상태(대기 은빛 호흡 · 듣기 #10b981+흰링 · 실행 #f59e0b) — LED 점·아이콘·«말로 다 한다» 파형
+     [3] 홈 이퀄라이저 반응형 멀티 컬러 — 대기 잔잔 · 위젯 터치/스와이프 빨강 · 듣기 초록 · 실행 주황
+     [4] 톡방 상단 한 줄 슬림 통화 카드(#rk848Call) — 26~28px 얼굴(톡=파란 렉키 / 말=보라 이든 ㅇ) + 이름·타이머
+         + 스피커·빨간 통화·글씨 크기 · «말로 다 한다»=톡방 그대로(별도 음성방 #rk816lRoom 숨김)
+     [5] 톡방 — 말풍선 옆 얼굴 24px 슬림 · 말로 온 답변엔 이든 얼굴 · 사진은 왼쪽 작은 썸네일(+글과 분리) · 탭하면 그 사진만 확대
+     [6] 유튜브 «3박자 반반» — 위 영상 고정 + 중간 대화 독립 스크롤 + 아래 입력 독
+         · [전체 | 반반] 토글 · 영상 톡 = 100% 확장 · 채팅 톡 = 75~80% + 위 20~25% 미니 플레이어 · PIP(⏸/✕)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] 홈 위젯 카드 9장 공통
+   ────────────────────────────────────────────────────────────────────────────── */
+
+/* ① 1599-4984 캡슐 → 카드 안에 떠 있는 3칸 탭 바 (JS 가 활성 카드 안으로 옮겨 붙인다) */
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card > #rk816sCallWrap{
+  position: absolute !important;
+  left: var(--rk848-m, 30px) !important; right: var(--rk848-m, 30px) !important; bottom: var(--rk848-m, 30px) !important; top: auto !important;
+  margin: 0 !important; padding: 0 !important;
+  height: auto !important; min-height: 0 !important; max-height: none !important;
+  display: block !important;
+  border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  z-index: 9 !important; overflow: visible !important;
+  gap: 0 !important;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap > :not(.rk848-bar){ display: none !important; }
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar{
+  display: flex !important; align-items: stretch;
+  width: 100%; height: 42px; box-sizing: border-box;
+  border-radius: 0 0 24px 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,.90) 0%, rgba(232,246,255,.84) 100%);
+  border: 1.5px solid rgba(56,189,248,.70); border-top-width: 1.5px;
+  box-shadow: 0 8px 18px -8px rgba(14,116,180,.38), inset 0 1px 0 rgba(255,255,255,.9);
+  overflow: hidden;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell{
+  flex: 1 1 0; min-width: 0; height: 100%;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 2px; margin: 0; border: 0; background: transparent; cursor: pointer;
+  text-decoration: none; white-space: nowrap;
+  font-size: 12px; font-weight: 900; letter-spacing: -.4px;
+  color: #0f172a;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell:active{ background: rgba(186,230,253,.55); }
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-vsep{
+  flex: 0 0 1px; align-self: center; width: 1px; height: 60%;
+  background: linear-gradient(180deg, rgba(56,189,248,.10), rgba(56,189,248,.55), rgba(56,189,248,.10));
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-c1{ color: #0b5c4a; }
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-c1 .rk848-dot{
+  flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%;
+  background: #10b981; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9), 0 0 6px rgba(16,185,129,.75);
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-c2{ color: #0f172a; }
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone{
+  flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #0ea5e9; color: #fff;
+  box-shadow: 0 2px 5px rgba(14,165,233,.45), inset 0 1px 0 rgba(255,255,255,.4);
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone svg{ width: 11px; height: 11px; display: block; }
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-c3{ color: #0369a1; }
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-menu{
+  flex: 0 0 auto; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;
+  color: #0369a1;
+}
+html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-menu svg{ width: 15px; height: 15px; display: block; }
+@media (max-width: 400px){
+  html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-bar{ height: 38px; }
+  html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-cell{ font-size: 11px; gap: 3px; }
+  html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-phone{ width: 16px; height: 16px; }
+}
+
+/* ② 레키 한마디 «안산 오전 · 맑음» — 활성 카드 내부 좌상단 · 알약 없이 검정 글씨 + 흰빛 */
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say{
+  position: absolute !important;
+  left: 12px !important; top: 11px !important; right: auto !important; bottom: auto !important;
+  max-width: 62% !important;
+  display: inline-flex !important; align-items: center; gap: 5px;
+  margin: 0 !important; padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  z-index: 10 !important; pointer-events: none !important;
+}
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-ic{
+  flex: 0 0 auto; width: 8px !important; height: 8px !important; border-radius: 50% !important;
+  display: inline-block !important; background: #0ea5e9 !important; color: transparent !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 0 7px rgba(14,165,233,.75) !important;
+}
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-ic svg{ display: none !important; }
+html[data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say .rk846-say-tx{
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -.45px !important; line-height: 1.1 !important;
+  color: #0b1220 !important;
+  text-shadow: 0 0 3px #fff, 0 0 6px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.8), 0 1px 1px rgba(255,255,255,.95) !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+
+/* ③ 즐겨찾기 ☆ — 같은 톤(짙은 선 + 흰빛) */
+html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-fav{
+  color: #0f172a !important;
+  text-shadow: 0 0 4px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 12px rgba(255,255,255,.75) !important;
+  font-weight: 900 !important;
+}
+
+/* ④ 제목 «사용설명서» — 테두리 박스 없이 중앙 · 크기 30% 축소 */
+html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{
+  padding: 2px 10px 72px !important; justify-content: center !important;
+}
+html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+  background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  padding: 0 !important; margin: 0 !important;
+  font-size: 13.3px !important; letter-spacing: -.4px !important; line-height: 1.2 !important;
+  color: #0b1220 !important; text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+@media (max-width: 400px){
+  html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 12px !important; }
+  html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{ padding-bottom: 64px !important; }
+}
+@media (min-width: 700px){
+  html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 14px !important; }
+}
+
+/* ⑤ «좌우 스와이프 · 가운데 톡» 문구 삭제 */
+html[data-rko="home"] #talkRoot .tr-pf-hint{ display: none !important; }
+
+/* ⑥ 홈 중복 작은 원형 마이크(#rk816sVoiceBtn) 삭제 → 입력칸 가로 확장 (채팅방 안에는 유지) */
+html[data-rko="home"].rko-home-full #talkRoot #inputBar #rk816sVoiceBtn{ display: none !important; }
+html[data-rko="home"].rko-home-full #talkRoot #inputBar #typeWrap{ flex: 1 1 auto !important; min-width: 0 !important; }
+
+/* ⑦ 하단 유리 독 좌우 여백 축소(4~6px) */
+html body #talkRoot #chatPane > #inputBar.tr-inputbar{
+  margin-left: 5px !important; margin-right: 5px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [2] 마이크 LED 3상태 — 대기(은빛 느리게 호흡) · 듣기(#10b981+흰링) · 실행(#f59e0b+흰링)
+        LED 점(.rk841-led) · 마이크 아이콘 · «말로 다 한다» 파형까지
+   ────────────────────────────────────────────────────────────────────────────── */
+@keyframes rk848LedIdle{ 0%,100%{ opacity:.45; box-shadow:0 0 0 1px rgba(255,255,255,.85), 0 0 2px rgba(203,213,225,.7) } 50%{ opacity:1; box-shadow:0 0 0 1px #fff, 0 0 7px 1px rgba(226,232,240,.95) } }
+@keyframes rk848LedListen{ 0%,100%{ opacity:1; box-shadow:0 0 0 1.5px #fff, 0 0 6px 1px rgba(16,185,129,.85) } 50%{ opacity:.72; box-shadow:0 0 0 1.5px #fff, 0 0 12px 3px rgba(16,185,129,.7) } }
+@keyframes rk848LedRun{ 0%,100%{ opacity:1; box-shadow:0 0 0 1.5px #fff, 0 0 6px 1px rgba(245,158,11,.9) } 50%{ opacity:.7; box-shadow:0 0 0 1.5px #fff, 0 0 12px 3px rgba(245,158,11,.75) } }
+@keyframes rk848GlowIdle{ 0%,100%{ filter: drop-shadow(0 0 1px rgba(226,232,240,.8)) } 50%{ filter: drop-shadow(0 0 4px rgba(226,232,240,.95)) } }
+
+html[data-rk848-mic="idle"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-mic="idle"][data-rko="home"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-mic="idle"] body #talkRoot #inputBar .rk816s-voice .rk841-led,
+html[data-rk848-mic="idle"][data-rko="home"] body #talkRoot #inputBar .rk816s-voice .rk841-led{
+  background: #cbd5e1 !important; border: 1px solid #fff !important;
+  animation: rk848LedIdle 3.2s ease-in-out infinite !important;
+}
+html[data-rk848-mic="listen"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-mic="listen"][data-rko="home"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-mic="listen"] body #talkRoot #inputBar .rk816s-voice .rk841-led,
+html[data-rk848-mic="listen"][data-rko="home"] body #talkRoot #inputBar .rk816s-voice .rk841-led{
+  background: #10b981 !important; border: 1.5px solid #fff !important;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 10px 2px rgba(16,185,129,.9) !important;
+  animation: rk848LedListen 1.15s ease-in-out infinite !important;
+}
+html[data-rk848-mic="run"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-mic="run"][data-rko="home"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-mic="run"] body #talkRoot #inputBar .rk816s-voice .rk841-led,
+html[data-rk848-mic="run"][data-rko="home"] body #talkRoot #inputBar .rk816s-voice .rk841-led{
+  background: #f59e0b !important; border: 1.5px solid #fff !important;
+  box-shadow: 0 0 0 1.5px #fff, 0 0 10px 2px rgba(245,158,11,.9) !important;
+  animation: rk848LedRun .85s ease-in-out infinite !important;
+}
+
+/* 마이크 아이콘 자체에도 상태별 빛 */
+html[data-rk848-mic="idle"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="idle"][data-rko="home"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="idle"] body #talkRoot #inputBar .rk816s-voice > svg,
+html[data-rk848-mic="idle"][data-rko="home"] body #talkRoot #inputBar .rk816s-voice > svg{ animation: rk848GlowIdle 3.2s ease-in-out infinite !important; }
+html[data-rk848-mic="listen"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="listen"][data-rko="home"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="listen"] body #talkRoot #inputBar .rk816s-voice > svg,
+html[data-rk848-mic="listen"][data-rko="home"] body #talkRoot #inputBar .rk816s-voice > svg{ filter: drop-shadow(0 0 5px rgba(16,185,129,.95)) !important; color: #d1fae5 !important; }
+html[data-rk848-mic="run"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="run"][data-rko="home"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="run"] body #talkRoot #inputBar .rk816s-voice > svg,
+html[data-rk848-mic="run"][data-rko="home"] body #talkRoot #inputBar .rk816s-voice > svg{ filter: drop-shadow(0 0 6px rgba(245,158,11,.95)) !important; }
+html[data-rk848-mic="listen"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="listen"][data-rko="home"] body #talkRoot #inputBar #micBtn #icoMic{ color: #ecfdf5 !important; }
+html[data-rk848-mic="run"] body #talkRoot #inputBar #micBtn #icoMic,
+html[data-rk848-mic="run"][data-rko="home"] body #talkRoot #inputBar #micBtn #icoMic{ color: #fff7ed !important; }
+
+/* «말로 다 한다» 파형(.rk841-cont-ico svg · .tr-contwave i)에도 상태별 빛 */
+html[data-rk848-mic="idle"] body #talkRoot #inputBar #contBtn .rk841-cont-ico,
+html[data-rk848-mic="idle"][data-rko="home"] body #talkRoot #inputBar #contBtn .rk841-cont-ico{ opacity:.9; animation: rk848GlowIdle 3.2s ease-in-out infinite !important; }
+html[data-rk848-mic="listen"] body #talkRoot #inputBar #contBtn .rk841-cont-ico,
+html[data-rk848-mic="listen"][data-rko="home"] body #talkRoot #inputBar #contBtn .rk841-cont-ico{ filter: drop-shadow(0 0 5px rgba(16,185,129,.95)) !important; }
+html[data-rk848-mic="run"] body #talkRoot #inputBar #contBtn .rk841-cont-ico,
+html[data-rk848-mic="run"][data-rko="home"] body #talkRoot #inputBar #contBtn .rk841-cont-ico{ filter: drop-shadow(0 0 6px rgba(245,158,11,.95)) !important; }
+html[data-rk848-mic="listen"] body #talkRoot #inputBar #contBtn .tr-contwave i{ background: #10b981 !important; box-shadow: 0 0 6px rgba(16,185,129,.9) !important; }
+html[data-rk848-mic="run"] body #talkRoot #inputBar #contBtn .tr-contwave i{ background: #f59e0b !important; box-shadow: 0 0 6px rgba(245,158,11,.9) !important; }
+html[data-rk848-mic="idle"] body #talkRoot #inputBar #contBtn .tr-contwave i{ background: #cbd5e1 !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [3] 홈 이퀄라이저 반응형 멀티 컬러 — 대기 잔잔 / 터치·스와이프 빨강 / 듣기 초록 / 실행 주황
+   ────────────────────────────────────────────────────────────────────────────── */
+@keyframes rk848EqRed{ 0%,100%{ transform:scaleY(.7) } 50%{ transform:scaleY(2.15) } }
+@keyframes rk848EqFast{ 0%,100%{ transform:scaleY(.6) } 50%{ transform:scaleY(1.9) } }
+html body #talkRoot #rk840Eq[data-rk848-eq="idle"] i{ animation-duration: 3.4s !important; }
+html[data-rk848-eq="red"] body #talkRoot #grabber #rk840Eq i{
+  background: linear-gradient(180deg, #fecaca 0%, #f87171 50%, #dc2626 100%) !important;
+  filter: drop-shadow(0 0 4px rgba(239,68,68,.8)) !important;
+  animation-name: rk848EqRed !important; animation-duration: .48s !important;
+}
+html[data-rk848-eq="green"] body #talkRoot #grabber #rk840Eq i{
+  background: linear-gradient(180deg, #a7f3d0 0%, #34d399 55%, #059669 100%) !important;
+  filter: drop-shadow(0 0 4px rgba(16,185,129,.8)) !important;
+  animation-name: rk848EqFast !important; animation-duration: 1.05s !important;
+}
+html[data-rk848-eq="orange"] body #talkRoot #grabber #rk840Eq i{
+  background: linear-gradient(180deg, #fde68a 0%, #fbbf24 55%, #f59e0b 100%) !important;
+  filter: drop-shadow(0 0 4px rgba(245,158,11,.8)) !important;
+  animation-name: rk848EqFast !important; animation-duration: .78s !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [4] 톡방 상단 한 줄 슬림 통화 카드 — 화면 맨 위 아주 작게 · 손톱보다 조금 큰 얼굴
+   ────────────────────────────────────────────────────────────────────────────── */
+#rk848Call{ display: none; }
+html[data-rko="home"]:not(.rko-home-full) #talkRoot #chatPane > #rk848Call,
+html[data-rko="home"] #talkRoot.kb-open #chatPane > #rk848Call{ display: flex; }
+html[data-rko="home"]:not(.rko-home-full) #talkRoot #chatPane > .tr-chat-head,
+html[data-rko="home"] #talkRoot.kb-open #chatPane > .tr-chat-head{ display: none !important; }
+
+#rk848Call{
+  flex: 0 0 auto; position: relative; z-index: 7;
+  align-items: center; gap: 7px;
+  margin: 4px 8px 2px; padding: 3px 7px 3px 4px;
+  height: 42px; min-height: 42px; box-sizing: border-box;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(226,243,255,.90) 100%);
+  border: 1px solid rgba(125,211,252,.70);
+  box-shadow: 0 4px 12px -7px rgba(14,116,180,.42), inset 0 1px 0 rgba(255,255,255,.9);
+  transition: background .25s ease, border-color .25s ease;
+}
+#rk848Call[data-mode="call"]{
+  background: linear-gradient(135deg, #f5f0ff 0%, #e9dcff 55%, #e2d4fe 100%);
+  border-color: rgba(167,139,250,.75);
+  box-shadow: 0 5px 14px -7px rgba(109,40,217,.5), inset 0 1px 0 rgba(255,255,255,.85);
+}
+#rk848Call .rk848-face{
+  flex: 0 0 auto; position: relative; width: 28px; height: 28px; padding: 0; margin: 0;
+  border-radius: 50%; border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk848Call .rk848-fwrap{
+  position: relative; display: block; width: 28px; height: 28px; border-radius: 50%;
+  overflow: hidden; background: #eaf5ff; border: 1.5px solid #fff;
+  box-shadow: 0 1px 4px rgba(30,64,175,.28), 0 0 0 1.5px rgba(125,211,252,.65);
+}
+#rk848Call[data-mode="call"] .rk848-fwrap{
+  box-shadow: 0 1px 5px rgba(109,40,217,.4), 0 0 0 1.5px rgba(167,139,250,.85);
+  background: #ede9fe;
+}
+#rk848Call .rk848-fimg{ display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+#rk848Call .rk848-eden{ display: none; width: 100%; height: 100%; }
+#rk848Call .rk848-eden svg{ display: block; width: 100%; height: 100%; }
+#rk848Call[data-mode="call"] .rk848-fimg{ display: none; }
+#rk848Call[data-mode="call"] .rk848-eden{ display: block; }
+#rk848Call .rk848-fring{
+  position: absolute; inset: -3px; border-radius: 50%; pointer-events: none;
+  border: 2px solid transparent;
+}
+#rk848Call[data-rk848-talk="1"] .rk848-fring{ border-color: rgba(16,185,129,.85); animation: rk848FaceRing 1.1s ease-in-out infinite; }
+#rk848Call[data-rk848-think="1"] .rk848-fring{ border-color: rgba(245,158,11,.9); animation: rk848FaceRing .8s ease-in-out infinite; }
+@keyframes rk848FaceRing{ 0%,100%{ opacity:.35; transform:scale(1) } 50%{ opacity:1; transform:scale(1.12) } }
+
+#rk848Call .rk848-meta{ flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; }
+#rk848Call .rk848-name{ font-size: 13px; font-weight: 900; letter-spacing: -.35px; color: #0b3a5c; line-height: 1.1; white-space: nowrap; }
+#rk848Call[data-mode="call"] .rk848-name{ color: #4c1d95; }
+#rk848Call .rk848-sub{ font-size: 10.5px; font-weight: 800; color: #0369a1; letter-spacing: -.3px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk848Call[data-mode="call"] .rk848-sub{ color: #6d28d9; }
+#rk848Call .rk848-timer{ font-size: 12px; font-weight: 900; color: #4c1d95; font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+#rk848Call[data-mode="talk"] .rk848-timer{ display: none; }
+
+#rk848Call .rk848-btns{ flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+#rk848Call .rk848-b{
+  width: 28px; height: 28px; border-radius: 50%; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(148,163,184,.45); background: rgba(255,255,255,.92); color: #334155;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#rk848Call .rk848-b svg{ width: 15px; height: 15px; display: block; }
+#rk848Call .rk848-b:active{ transform: scale(.93); }
+#rk848Call #rk848Spk[aria-pressed="false"]{ color: #94a3b8; background: rgba(241,245,249,.85); }
+#rk848Call .rk848-hang{
+  background: linear-gradient(180deg, #f87171 0%, #ef4444 55%, #dc2626 100%);
+  border-color: rgba(220,38,38,.75); color: #fff;
+  box-shadow: 0 3px 8px -2px rgba(220,38,38,.55);
+}
+#rk848Call[data-mode="talk"] #rk848Spk{ display: none; }
+#rk848Call .rk848-size{ font-size: 13px; font-weight: 900; color: #0b3a5c; letter-spacing: -.5px; line-height: 1; }
+
+/* 키보드 열림 — 더 접혀 «글씨·내용·얼굴» 3박자 (kb-open · rk841-kbhome · rk845-writing 모두) */
+html[data-rko="home"] #talkRoot.kb-open #rk848Call,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call{ height: 34px; min-height: 34px; margin: 2px 8px 2px; padding: 2px 6px 2px 3px; gap: 5px; }
+html[data-rko="home"] #talkRoot.kb-open #rk848Call .rk848-fwrap,
+html[data-rko="home"] #talkRoot.kb-open #rk848Call .rk848-face,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call .rk848-fwrap,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call .rk848-face,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call .rk848-fwrap,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call .rk848-face{ width: 24px; height: 24px; }
+html[data-rko="home"] #talkRoot.kb-open #rk848Call .rk848-b,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call .rk848-b,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call .rk848-b{ width: 24px; height: 24px; }
+html[data-rko="home"] #talkRoot.kb-open #rk848Call .rk848-b svg,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call .rk848-b svg,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call .rk848-b svg{ width: 13px; height: 13px; }
+html[data-rko="home"] #talkRoot.kb-open #rk848Call .rk848-sub,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call .rk848-sub,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call .rk848-sub{ display: none; }
+html[data-rko="home"] #talkRoot.kb-open #rk848Call .rk848-name,
+html[data-rko="home"].rk841-kbhome #talkRoot #rk848Call .rk848-name,
+html[data-rko="home"].rk845-writing #talkRoot #rk848Call .rk848-name{ font-size: 12px; }
+
+/* 얼굴만 크게 보기 오버레이 */
+#rk848FaceBig{
+  position: fixed; inset: 0; z-index: 980; display: none; align-items: center; justify-content: center;
+  background: rgba(15,23,42,.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+#rk848FaceBig.is-on{ display: flex; }
+#rk848FaceBig .rk848-fb-card{
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 22px 14px; border-radius: 26px;
+  background: linear-gradient(135deg, #f8f5ff 0%, #ece1ff 60%, #e4d6fe 100%);
+  border: 1.5px solid rgba(167,139,250,.7);
+  box-shadow: 0 18px 44px -12px rgba(30,27,75,.55);
+  animation: rk848FbIn .18s ease both;
+}
+@keyframes rk848FbIn{ from{ opacity:0; transform: scale(.92) } to{ opacity:1; transform: scale(1) } }
+#rk848FaceBig .rk848-fb-face{ width: 132px; height: 132px; border-radius: 50%; overflow: hidden; border: 3px solid #fff; box-shadow: 0 6px 18px -4px rgba(109,40,217,.5); background: #ede9fe; }
+#rk848FaceBig .rk848-fb-face img, #rk848FaceBig .rk848-fb-face svg{ display: block; width: 100%; height: 100%; object-fit: cover; }
+#rk848FaceBig .rk848-fb-name{ font-size: 16px; font-weight: 900; color: #4c1d95; letter-spacing: -.4px; }
+#rk848FaceBig .rk848-fb-sub{ font-size: 11.5px; font-weight: 800; color: #6d28d9; }
+#rk848FaceBig .rk848-fb-x{ margin-top: 2px; font-size: 10.5px; font-weight: 800; color: #7c3aed; opacity: .8; }
+
+/* 말 모드에선 별도 음성방(#rk816lRoom · 숲 배경 전면 화면)을 띄우지 않고 톡방 그대로 */
+html[data-rk848-voice="1"] body #rk816lRoom{ display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [5] 톡방 — 말풍선 옆 얼굴 24px 슬림 · 말로 온 답변엔 보라 이든 얼굴 · 사진은 왼쪽 작은 썸네일
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #bubbles .tr-msg.ai > .tr-av{
+  width: 24px !important; height: 24px !important; min-width: 24px !important; max-width: 24px !important;
+  transform: none !important; border: 1.5px solid #fff !important; border-radius: 50% !important;
+  background: #eaf5ff !important; object-fit: cover !important; object-position: 50% 50% !important;
+  margin-bottom: 1px !important; box-shadow: 0 1px 4px rgba(14,165,233,.3) !important;
+}
+html body #bubbles .tr-msg.ai > .rk842-avring{ width: 24px !important; height: 24px !important; }
+html body #bubbles .tr-msg.ai{ gap: 4px !important; }
+html body #bubbles .tr-msg.ai > .tr-bub{ max-width: calc(100% - 30px) !important; }
+html body #bubbles .tr-msg.ai > .rk848-eav{
+  display: none; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; overflow: hidden;
+  border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(109,40,217,.35); background: #ede9fe; margin-bottom: 1px;
+}
+html body #bubbles .tr-msg.ai > .rk848-eav svg{ display: block; width: 100%; height: 100%; }
+html[data-rk848-call="1"] body #bubbles .tr-msg.ai > .tr-av,
+html[data-rk848-call="1"] body #bubbles .tr-msg.ai > .rk842-avring{ display: none !important; }
+html[data-rk848-call="1"] body #bubbles .tr-msg.ai > .rk848-eav{ display: block; }
+
+/* 사진 — 오른쪽 정렬 금지 · 왼쪽 일렬 작은 썸네일 · 글 말풍선과 분리 */
+html body #talkRoot #bubbles .tr-msg.user.rk848-photo{ justify-content: flex-start !important; }
+html body #talkRoot #bubbles .tr-msg.user.rk848-photo > .tr-bub.tr-bub-photo{
+  width: auto !important; max-width: none !important; min-width: 0 !important;
+  padding: 3px !important; border-radius: 14px !important; gap: 0 !important;
+  background: rgba(238,241,245,.96) !important; border: 1px solid rgba(148,163,184,.35) !important; color: #0f172a !important;
+  box-shadow: 0 3px 10px -2px rgba(15,23,42,.10) !important;
+  display: inline-flex !important; flex-direction: column; align-items: flex-start !important;
+}
+html body #talkRoot #bubbles .tr-msg.user.rk848-photo > .tr-bub.tr-bub-photo .tr-bub-img{
+  width: 108px !important; height: 81px !important; aspect-ratio: auto !important; max-width: none !important;
+  border-radius: 11px !important; object-fit: cover !important; margin: 0 !important; box-shadow: none !important;
+}
+html body #talkRoot #bubbles .tr-msg.user.rk848-photo > .tr-bub.tr-bub-photo > span{
+  font-size: 11px !important; padding: 3px 4px 1px !important; color: #0f172a !important; font-weight: 700 !important;
+}
+
+/* 내(사용자) 말풍선 — 🤍 1안 연한 그레이 유리 (일반 글·사진 캡션 분리 말풍선 모두 · 기존 파란/시안 배경 제거) */
+html body #talkRoot #bubbles .tr-msg.user:not(.pending) > .tr-bub:not(.tr-bub-photo),
+html body #talkRoot #bubbles .tr-msg.user.rk848-split > .tr-bub{
+  background: rgba(238, 241, 245, 0.96) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.70) !important;
+  text-shadow: none !important;
+}
+html body #talkRoot #bubbles .tr-msg.user:not(.pending) > .tr-bub:not(.tr-bub-photo) > span,
+html body #talkRoot #bubbles .tr-msg.user.rk848-split > .tr-bub > span{ color: #0f172a !important; text-shadow: none !important; }
+html body #talkRoot #bubbles .tr-msg.user:not(.pending) > .tr-bub:not(.tr-bub-photo) a,
+html body #talkRoot #bubbles .tr-msg.user.rk848-split > .tr-bub a{ color: #0f172a !important; text-decoration: underline; }
+
+/* 채팅방 밤 모드 — 딥 슬레이트 그레이 (가독성 · 흰 유리 레키 답변과 구분) */
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user:not(.pending) > .tr-bub:not(.tr-bub-photo),
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user.rk848-split > .tr-bub{
+  background: rgba(51, 65, 85, 0.92) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  box-shadow: 0 4px 12px rgba(2, 10, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  text-shadow: none !important;
+}
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user:not(.pending) > .tr-bub:not(.tr-bub-photo) > span,
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user.rk848-split > .tr-bub > span{ color: #f1f5f9 !important; text-shadow: none !important; }
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user:not(.pending) > .tr-bub:not(.tr-bub-photo) a,
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user.rk848-split > .tr-bub a{ color: #f1f5f9 !important; }
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user.rk848-photo > .tr-bub.tr-bub-photo{
+  background: rgba(51, 65, 85, 0.92) !important; border: 1px solid rgba(148, 163, 184, 0.35) !important; color: #f1f5f9 !important;
+}
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.user.rk848-photo > .tr-bub.tr-bub-photo > span{ color: #f1f5f9 !important; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [6] 유튜브 «3박자 반반» — 위 영상 고정 + 중간 대화 독립 스크롤 + 아래 입력 독
+   ────────────────────────────────────────────────────────────────────────────── */
+/* 상단 [전체 | 반반] 토글 */
+.rk848-ytmode{
+  display: inline-flex; align-items: center; margin-left: auto; padding: 2px; gap: 2px;
+  border-radius: 999px; background: rgba(224,242,254,.92); border: 1px solid rgba(56,189,248,.55);
+  flex: 0 0 auto;
+}
+.rk848-ytmode button{
+  height: 24px; padding: 0 10px; border-radius: 999px; border: 0; background: transparent;
+  font-size: 11px; font-weight: 900; letter-spacing: -.3px; color: #0369a1; cursor: pointer;
+  white-space: nowrap;
+}
+.rk848-ytmode button.is-on{ background: linear-gradient(135deg,#0ea5e9,#2563eb); color: #fff; box-shadow: 0 2px 6px -2px rgba(37,99,235,.6); }
+html[data-rko="youtube"] .tr-view-youtube .tr-view-head #ytSplitBtn{ margin-left: 4px !important; }
+html[data-rko="youtube"] .tr-view-youtube .tr-view-head .tr-sub{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 반반/채팅 집중 모드 — 공통(필름 축소 무력화 · 100% 폭 · 유튜브 뷰 = 위 패널만) ── */
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on{
+  display: flex !important; flex-direction: column !important;
+  inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  transform: none !important; opacity: 1 !important; animation: none !important; transition: none !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on .tr-view-head,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on .tr-view-head{
+  min-height: 30px !important; height: 30px !important; padding: 1px 6px 0 10px !important; gap: 4px !important;
+  flex: 0 0 auto !important; flex-wrap: nowrap !important; align-items: center !important;
+  background: linear-gradient(180deg, #ffffff 0%, #e9f6ff 100%) !important;
+  border-bottom: 1px solid rgba(56,189,248,.45) !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot .tr-view-youtube .tr-view-head b,
+html[data-rk848-yt="chat"] body #talkRoot .tr-view-youtube .tr-view-head b{ color: #0b3a5c !important; }
+html[data-rk848-yt="banban"] body #talkRoot #volBar,
+html[data-rk848-yt="chat"] body #talkRoot #volBar,
+html[data-rk848-yt="pip"] body #talkRoot #volBar,
+html[data-rk848-yt="banban"] body #talkRoot #musicBar,
+html[data-rk848-yt="chat"] body #talkRoot #musicBar,
+html[data-rk848-yt="pip"] body #talkRoot #musicBar,
+html[data-rk848-yt="pip"] body #talkRoot .tr-edgehold{ display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot .tr-view-youtube .tr-view-head .tr-mini-btn,
+html[data-rk848-yt="chat"] body #talkRoot .tr-view-youtube .tr-view-head .tr-mini-btn{
+  height: 24px !important; min-height: 24px !important; padding: 0 9px !important; font-size: 11px !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on .tr-view-head .tr-sub,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube.is-on .tr-view-head .tr-sub{ display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-view-youtube #ytList,
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-view-youtube #ytMore,
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-view-youtube #ytFallback,
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-view-youtube #rk816tYtMic,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-view-youtube #ytList,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-view-youtube #ytMore,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-view-youtube #ytFallback,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-view-youtube #rk816tYtMic{ display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot .tr-edgehold,
+html[data-rk848-yt="chat"] body #talkRoot .tr-edgehold,
+html[data-rk848-yt="banban"] body #talkRoot #grabber,
+html[data-rk848-yt="chat"] body #talkRoot #grabber{ display: none !important; }
+
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-app{
+  position: relative !important; height: 50dvh !important; max-height: none !important; min-height: 0 !important;
+  flex: 0 0 auto !important; border-radius: 0 0 18px 18px !important; z-index: 4 !important; margin: 0 !important;
+}
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-app{
+  position: relative !important; height: calc(40px + 16dvh) !important; max-height: none !important; min-height: 0 !important;
+  flex: 0 0 auto !important; border-radius: 0 0 14px 14px !important; z-index: 4 !important; margin: 0 !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot.tr-root .tr-app-views,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root .tr-app-views{ flex: 1 1 auto !important; min-height: 0 !important; background: #05090f !important; }
+html[data-rk848-yt="banban"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{
+  flex: 1 1 auto !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  aspect-ratio: auto !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important;
+  background: #05090f !important; position: relative !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-empty,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-empty{
+  border: 0 !important; border-radius: 0 !important; background: #05090f !important; color: #9fc4e3 !important;
+}
+
+/* ── 아래 채팅 = 중간 대화 독립 스크롤 + 아래 입력 독 (#chatPane 을 아래 칸에 그대로) ── */
+html[data-rk848-yt="banban"] body #talkRoot #chatPane,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane{
+  display: flex !important; position: absolute !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  flex-direction: column !important; min-height: 0 !important; max-height: none !important;
+  z-index: 6 !important; overflow: hidden !important;
+  background: linear-gradient(180deg, rgba(238,247,255,.98) 0%, rgba(227,240,253,.99) 100%) !important;
+  border-top: 1.5px solid rgba(56,189,248,.55) !important;
+  box-shadow: 0 -6px 18px -10px rgba(14,116,180,.45) !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #chatPane{ top: 50dvh !important; }
+html[data-rk848-yt="chat"] body #talkRoot #chatPane{ top: calc(40px + 16dvh) !important; }
+html[data-rk848-yt="banban"] body #talkRoot #chatPane > .tr-chat-head,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane > .tr-chat-head,
+html[data-rk848-yt="banban"] body #talkRoot #chatPane > #rk848Call,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane > #rk848Call,
+html[data-rk848-yt="banban"] body #talkRoot #chatPane > .tr-foam,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane > .tr-foam{ display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot #chatPane > #bubbles,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane > #bubbles{
+  display: flex !important; flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important; padding-top: 8px !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #chatPane > #inputBar,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane > #inputBar{ flex: 0 0 auto !important; margin-bottom: 6px !important; }
+
+/* ── 아래 입력 독 — 톡방과 같은 «현행 디자인 그대로» (data-rko=home 전용 독 스타일을 유튜브 반반에도) ── */
+html[data-rk848-yt="banban"] body #talkRoot #chatPane > #inputBar.tr-inputbar,
+html[data-rk848-yt="chat"] body #talkRoot #chatPane > #inputBar.tr-inputbar{
+  position: relative !important; padding: 5px 8px 7px !important; gap: 5px !important; border-radius: 34px !important;
+  background: linear-gradient(180deg, rgba(232,246,255,.95) 0%, rgba(190,226,255,.84) 100%) !important;
+  border: 1px solid rgba(56,189,248,.82) !important;
+  box-shadow: 0 0 0 1px rgba(56,189,248,.35), 0 20px 44px -16px rgba(14,116,180,.50), 0 8px 18px -6px rgba(14,116,180,.16), inset 0 1px 0 #fff !important;
+  width: auto !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-top,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-top{
+  height: 62px !important; padding: 0 7px 0 6px !important; gap: 2px !important; border-radius: 31px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #e9f6ff 100%) !important;
+  border: 1px solid rgba(56,189,248,.45) !important;
+  box-shadow: 0 6px 14px -8px rgba(17,46,86,.18), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(23,49,83,.03) !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #rk816sCamBtn,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #rk816sCamBtn{ display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar .rk816s-voice,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar .rk816s-voice{
+  width: 46px !important; height: 46px !important; min-width: 46px !important; border-radius: 50% !important;
+  background: linear-gradient(145deg, #1e4e86 0%, #13345a 52%, #0f2a48 100%) !important;
+  border: 1px solid rgba(125,211,252,.70) !important; color: #fff !important;
+  box-shadow: 0 10px 20px -6px rgba(14,60,110,.55), 0 0 14px -4px rgba(56,189,248,.55), inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar .rk816s-voice svg,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar .rk816s-voice svg{ width: 20px !important; height: 20px !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns{
+  gap: 8px !important; height: 70px !important;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.24fr) minmax(0,1fr) !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns > button,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns > button{
+  height: 70px !important; min-height: 70px !important; min-width: 0 !important; border-radius: 23px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  padding: 0 8px !important; font-size: 13px !important; font-weight: 900 !important; letter-spacing: -.4px !important;
+  white-space: nowrap !important; overflow: hidden !important; line-height: 1.1 !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #micBtn.tr-mic,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #micBtn.tr-mic{
+  font-size: 13.6px !important; gap: 6px !important; color: #fff !important; position: relative !important;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0369a1 100%) !important;
+  border: 1px solid rgba(125,211,252,.88) !important;
+  box-shadow: 0 16px 28px -8px rgba(14,116,180,.60), 0 4px 10px rgba(14,116,180,.20), 0 0 18px -4px rgba(56,189,248,.65),
+             inset 0 1px 0 rgba(255,255,255,.48), inset 0 -3px 6px rgba(0,0,0,.14) !important;
+  overflow: visible !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #photoBtn.tr-ibtn,
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn.tr-contbtn,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #photoBtn.tr-ibtn,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  position: relative !important; color: #0369a1 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #e2f3ff 100%) !important;
+  border: 1px solid rgba(56,189,248,.60) !important;
+  box-shadow: 0 10px 20px -10px rgba(14,116,180,.36), 0 2px 5px rgba(17,46,86,.05), inset 0 1px 0 #fff !important;
+}
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #photoBtn .tr-ibtn-lb,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 13px !important; font-weight: 900 !important; color: #0b3a5c !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #photoBtn #icoCam,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #photoBtn #icoCam{ width: 22px !important; height: 22px !important; flex: 0 0 auto !important; overflow: visible !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn .rk841-cont-ico,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn .rk841-cont-ico{ width: 22px !important; height: 22px !important; flex: 0 0 auto !important; overflow: visible !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn::before,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn::before{ content: none !important; display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn .tr-contwave,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn .tr-contwave{ display: none !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #micBtn svg,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #micBtn svg{ width: 19px !important; height: 19px !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #rk816sVoiceBtn .rk841-led,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #rk816sVoiceBtn .rk841-led{ position: absolute !important; top: 3px !important; right: 3px !important; width: 8px !important; height: 8px !important; }
+html[data-rk848-yt="banban"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led,
+html[data-rk848-yt="chat"] body #talkRoot #inputBar #micBtn.tr-mic .rk841-led{ position: absolute !important; top: 9px !important; right: 10px !important; }
+@media (max-width: 479px){
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns{ gap: 6px !important; grid-template-columns: minmax(0,1.02fr) minmax(0,1.2fr) minmax(0,1.02fr) !important; }
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns > button,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns > button{ padding: 0 5px !important; font-size: 12px !important; gap: 5px !important; }
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar #photoBtn .tr-ibtn-lb,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar #photoBtn .tr-ibtn-lb{ font-size: 12px !important; }
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar #micBtn.tr-mic,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar #micBtn.tr-mic{ font-size: 12.6px !important; }
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar #photoBtn #icoCam,
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn .rk841-cont-ico,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar #photoBtn #icoCam,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn .rk841-cont-ico{ width: 19px !important; height: 19px !important; }
+  html[data-rk848-yt="banban"] body #talkRoot #inputBar #micBtn svg,
+  html[data-rk848-yt="chat"] body #talkRoot #inputBar #micBtn svg{ width: 18px !important; height: 18px !important; }
+}
+
+/* ── 영상 위 톡 레이어(영상 톡 = 100% 확장) · 전체 모드에선 «⧉ 반반으로» 복귀 버튼 ── */
+#rk848YtTap{
+  position: absolute; inset: 0; z-index: 3; background: transparent; border: 0; padding: 0; margin: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; display: none;
+}
+html[data-rk848-yt="banban"] #rk848YtTap,
+html[data-rk848-yt="chat"] #rk848YtTap{ display: block; }
+#rk848YtTap .rk848-yttap-hint{
+  position: absolute; right: 8px; bottom: 8px;
+  display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px;
+  border-radius: 999px; background: rgba(8,15,28,.62); color: #fff; font-size: 10.5px; font-weight: 900;
+  border: 1px solid rgba(255,255,255,.35);
+}
+#rk848YtTap .rk848-yttap-hint svg{ width: 12px; height: 12px; }
+#rk848YtBack{
+  position: absolute; left: 8px; bottom: 8px; z-index: 8; display: none; align-items: center; gap: 4px;
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  background: rgba(8,15,28,.66); color: #fff; border: 1px solid rgba(255,255,255,.4);
+  font-size: 11px; font-weight: 900; cursor: pointer;
+}
+html[data-rk848-yt="full"] #rk848YtBack{ display: inline-flex; }
+html[data-rk848-yt="full"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{ position: relative !important; }
+html[data-rk848-yt="banban"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap,
+html[data-rk848-yt="chat"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{ position: relative !important; }
+
+/* ── PIP 미니 플레이어 — 다른 화면/채팅 전체 보기로 가도 영상이 따라다님 (⏸ · ✕ · 드래그 · 톡 = 확장) ── */
+html[data-rk848-yt="pip"] body #talkRoot #appPane{ z-index: 600 !important; pointer-events: none !important; }
+html[data-rk848-yt="pip"] body #talkRoot #appViews,
+html[data-rk848-yt="pip"] body #talkRoot.rk838-top0 #appViews.tr-app-views,
+html.rk816t-chat90[data-rk848-yt="pip"] body #talkRoot[data-view="home"] .tr-app-views{ isolation: auto !important; overflow: visible !important; opacity: 1 !important; visibility: visible !important; pointer-events: none !important; }
+html[data-rk848-yt="pip"] body #talkRoot #appPane #trAppbar{ pointer-events: auto !important; }
+html[data-rk848-yt="pip"] body #talkRoot #appPane #appViews > .tr-view.is-on{ pointer-events: auto !important; }
+html[data-rk848-yt="pip"] body #talkRoot.tr-root .tr-app-views > .tr-view-youtube{
+  display: block !important; position: fixed !important; inset: 0 !important; width: 100% !important; height: 0 !important;
+  pointer-events: none !important; background: transparent !important; z-index: 440 !important; transform: none !important;
+}
+html[data-rk848-yt="pip"] body #talkRoot .tr-view-youtube > :not(.tr-yt-player-wrap){ display: none !important; }
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > .tr-view-head,
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > #ytList,
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > #ytMore,
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > #ytFallback,
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > #rk816tYtMic,
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > #rk848YtTap,
+html[data-rk848-yt="pip"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube > #rk848YtBack{ display: none !important; }
+html[data-rk848-yt="pip"] body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap{
+  position: fixed !important; right: 10px !important; bottom: 199px !important; top: auto !important; left: auto !important;  /* v848 보정 — 입력 독 윗선(화면 바닥-187px) 위로 12px 여유 (164→199) */
+  width: 158px !important; height: 89px !important; min-height: 0 !important; max-height: none !important;
+  aspect-ratio: auto !important; margin: 0 !important; z-index: 441 !important;
+  border-radius: 12px !important; border: 1.5px solid rgba(125,211,252,.85) !important;
+  box-shadow: 0 10px 26px -6px rgba(2,10,24,.6) !important; overflow: hidden !important;
+  pointer-events: auto !important; background: #000 !important; visibility: visible !important;
+}
+html[data-rk848-yt="pip"] body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap .tr-yt-frame{
+  position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  border-radius: 0 !important; display: block !important;
+}
+#rk848PipTap{
+  display: none; position: absolute; inset: 0; z-index: 5; padding: 0; margin: 0; border: 0;
+  background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html[data-rk848-yt="pip"] #rk848PipTap{ display: block; }
+#rk848PipCtl{ display: none; position: absolute; right: 8px; top: 8px; z-index: 8; gap: 8px; }
+html[data-rk848-yt="pip"] #rk848PipCtl{ display: flex; }
+#rk848PipCtl button{
+  width: 26px; height: 26px; border-radius: 50%; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(8,15,28,.72); color: #fff; border: 1px solid rgba(255,255,255,.5);
+  font-size: 12px; font-weight: 900; cursor: pointer;
+}
+#rk848PipCtl button svg{ width: 13px; height: 13px; display: block; }
+#rk848PipDrag{
+  display: none; position: absolute; left: 0; right: 56px; top: 0; height: 16px; z-index: 7;
+  cursor: grab; touch-action: none;
+  background: linear-gradient(180deg, rgba(8,15,28,.55), rgba(8,15,28,0));
+}
+html[data-rk848-yt="pip"] #rk848PipDrag{ display: block; }
+
+/* 2분할/3분할 버튼과 소리 칩 #ytSnd1 겹침 정리 — 소리 칩은 플레이어 안 우하단으로 */
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd{
+  top: auto !important; bottom: 6px !important; right: 6px !important; z-index: 5 !important;
+}
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd2{ right: auto !important; left: 50% !important; transform: translateX(-50%) !important; bottom: 6px !important; }
+html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd3{ right: 6px !important; left: auto !important; }
