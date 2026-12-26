@@ -5381,6 +5381,10 @@
           if (rcr848.act) {
             try {
               if (rcr848.act.indexOf('view:') === 0) { var rcrCmd = text; if (rcr848.quote && rcr848.quote.from && rcr848.quote.to) rcrCmd = rcr848.quote.from + '에서 ' + (rcr848.quote.via && rcr848.quote.via.length ? rcr848.quote.via.join(' ') + ' 경유 ' : '') + rcr848.quote.to + '까지'; openView(rcr848.act.slice(5), { raw: text, cmd: rcrCmd }); }
+              else if (rcr848.camCmd && window.__talkCam && typeof window.__talkCam.voiceCommand === 'function') {
+                rcrOk = window.__talkCam.voiceCommand(rcr848.camCmd);
+                if (!rcrOk) rcrOk = openDirectAction(rcr848.act, rcr848.name);
+              }
               else rcrOk = openDirectAction(rcr848.act, rcr848.name);
             } catch (eRcr2) { rcrOk = false; }
           }

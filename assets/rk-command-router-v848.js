@@ -873,6 +873,38 @@
   }
   function quoteAct(q) { return q && q.readyForFee ? (q.originCurrent ? 'view:route' : 'gate:fee') : ''; }
 
+
+  /* ══ v848 — 카메라 음성 명령: 말로 다 한다 ══
+     "사진 찍어줘" "동영상 전환" "타임마크 실행" 같은 말·톡으로 카메라를 실행한다.
+     사투리 어미(찍어줘유·찍어데이·찍어인교·찍어봐라)도 같은 명령으로 본다.
+     요금·경유 문장("찍고 가")이나 일반대화("사진 얼마예요")는 건드리지 않는다. */
+  function parseCameraCommand(text) {
+    var raw = norm(text);
+    var c = raw.replace(/\s+/g, '').replace(/[!！?？.。~∼]+$/g, '');
+    if (!c) return null;
+    if (/찍고가|찍고들러|들렀다|경유/.test(c)) return null;
+    var end = '(줘|주라|주세요|주이소|줘유|줘여|데이|인교|봐|봐라|라|자|요|유|여)?';
+    if (/(동영상|영상|비디오|녹화)/.test(c) && /(정지|그만|멈춰|멈추|끝|종료|꺼)/.test(c))
+      return { camCmd: 'video-stop', reply: '네, 동영상 녹화를 정지할게요.' };
+    if (/(동영상|영상|비디오)/.test(c) && new RegExp('(전환|모드|으로|로|바꿔|켜)').test(c))
+      return { camCmd: 'video-mode', reply: '네, 동영상 모드로 전환할게요. “녹화 시작”이라고 말하면 찍기 시작해요.' };
+    if (/(동영상|영상|비디오|녹화)/.test(c) && new RegExp('(찍|녹화|시작|해)').test(c))
+      return { camCmd: 'video', reply: '네, 동영상으로 전환해서 녹화를 시작할게요. 그만 찍으려면 “녹화 정지”라고 말해 주세요.' };
+    if (/(타임마크|시간표시|날짜표시)/.test(c))
+      return { camCmd: 'timemark', reply: '네, 타임마크를 실행해서 날짜·시각·위치를 찍어 분석으로 넘길게요.' };
+    if (/문서자동촬영/.test(c) && /(꺼|끄|해제|오프)/.test(c))
+      return { camCmd: 'docauto-off', reply: '네, 문서 자동 촬영을 끌게요. 수동으로만 찍어요.' };
+    if (/문서자동촬영/.test(c) && /(켜|온|실행)/.test(c))
+      return { camCmd: 'docauto-on', reply: '네, 문서 자동 촬영을 켤게요. 문서를 비추면 초점 맞춰 자동으로 찍어요.' };
+    if (new RegExp('^(사진|촬영)?(찍어|찍자|찰칵)' + end + '$').test(c)
+        || new RegExp('(사진|카메라|현장|문서|등록증|명함).{0,8}(찍어|촬영해|찰칵)' + end + '$').test(c)
+        || /^(카메라|사진기)(열어|켜|실행)/.test(c))
+      return { camCmd: /^(카메라|사진기)(열어|켜|실행)/.test(c) ? 'open' : 'photo',
+               reply: /^(카메라|사진기)(열어|켜|실행)/.test(c) ? '네, 카메라를 열게요. 문서는 비추면 자동으로 찍고, 차량·사물은 “사진 찍어줘”라고 말해 주세요.'
+                     : '네, 사진을 찍어서 바로 분석할게요. 결과는 오른쪽에 보여드릴게요.' };
+    return null;
+  }
+
   function match(text) {
     var raw = norm(text);
     var t = normalizeDialect(text);
@@ -913,6 +945,12 @@
         reply: '그 위치는 믿지 않을게요. 터널·지하·고속도로에서는 위치가 늦거나 다른 곳으로 튈 수 있어요. 가까운 IC 이름이나 출발지 주소를 직접 말씀해 주세요. 그 주소로 가는 길·거리·요금을 다시 볼게요. 위치를 다시 잡으려면 밖으로 나온 뒤 내 주변 CCTV 보기에서 다시 시도해 주세요.' };
     }
 
+    /* 카메라 음성 명령: 사진 찍어줘·동영상 전환·타임마크 실행 (말·톡 공통) */
+    var camCmd = parseCameraCommand(raw);
+    if (camCmd) {
+      resetContext();
+      return { id: 'camera', name: '만능 카메라', act: 'gate:cam', camCmd: camCmd.camCmd, reply: camCmd.reply };
+    }
     /* 동일차량 분리 → 크레인 투입대수 확정 → 표준요금계산서·구난동의서 적용 */
     if (/(동일차량|차량.*분리|투입\s*대수|크레인.*확정|계산서.*적용|동의서.*적용|표준요금계산서|구난동의서.*(계산|적용|만들)|계산서.*만들|동의서.*만들)/.test(raw)) {
       var docs = buildRescueDocuments(raw);
@@ -1042,7 +1080,7 @@
     return r;
   }
 
-  var api = { registry: REGISTRY, match: match, tryHandle: tryHandle, parseQuoteRoute: parseQuoteRoute, normalizeDialect: normalizeDialect, resetContext: resetContext, getContext: function () { return liveContext(); }, recordLearningCandidate: recordLearningCandidate, recordLearningEvent: recordLearningEvent, getLearningCandidates: getLearningCandidates, approveLearningCandidate: approveLearningCandidate, runLearningRegression: runLearningRegression, analyzeDamagePuzzle: analyzeDamagePuzzle, analyzeWinchUse: analyzeWinchUse, analyzeRescueUnits: analyzeRescueUnits, analyzePhotoOverlap: analyzePhotoOverlap, identifyVehicles: identifyVehicles, compareVehicleObservation: compareVehicleObservation, vehicleIdentityFields: VEHICLE_IDENTITY_FIELDS, confirmCraneUnits: confirmCraneUnits, buildRescueDocuments: buildRescueDocuments, rescueUnitRange: RESCUE_UNIT_RANGE, damageParts: DAMAGE_PARTS, detectSpecialVehicle: detectSpecialVehicle, specialVehicleTypes: SPECIAL_VEHICLE_TYPES, autoSurchargeForQuote: autoSurchargeForQuote, standardBasis: STANDARD_BASIS, approveAndInject: approveAndInject, approvedInjections: APPROVED_INJECTIONS, getApprovedLearning: function () { return approvedMap; } };
+  var api = { registry: REGISTRY, match: match, parseCameraCommand: parseCameraCommand, tryHandle: tryHandle, parseQuoteRoute: parseQuoteRoute, normalizeDialect: normalizeDialect, resetContext: resetContext, getContext: function () { return liveContext(); }, recordLearningCandidate: recordLearningCandidate, recordLearningEvent: recordLearningEvent, getLearningCandidates: getLearningCandidates, approveLearningCandidate: approveLearningCandidate, runLearningRegression: runLearningRegression, analyzeDamagePuzzle: analyzeDamagePuzzle, analyzeWinchUse: analyzeWinchUse, analyzeRescueUnits: analyzeRescueUnits, analyzePhotoOverlap: analyzePhotoOverlap, identifyVehicles: identifyVehicles, compareVehicleObservation: compareVehicleObservation, vehicleIdentityFields: VEHICLE_IDENTITY_FIELDS, confirmCraneUnits: confirmCraneUnits, buildRescueDocuments: buildRescueDocuments, rescueUnitRange: RESCUE_UNIT_RANGE, damageParts: DAMAGE_PARTS, detectSpecialVehicle: detectSpecialVehicle, specialVehicleTypes: SPECIAL_VEHICLE_TYPES, autoSurchargeForQuote: autoSurchargeForQuote, standardBasis: STANDARD_BASIS, approveAndInject: approveAndInject, approvedInjections: APPROVED_INJECTIONS, getApprovedLearning: function () { return approvedMap; } };
   global.RkCommandRouter = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
