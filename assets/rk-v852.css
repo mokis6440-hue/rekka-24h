@@ -1,0 +1,422 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v852.css — v852 로컬 미리보기 (커밋·푸시·서버 배포 금지 · worker.js 무수정 · v847~v851 무회귀)
+     [1] 홈 이퀄라이저 — v851 황금 그라데이션/크림골드 트레이 삭제 → v850 파란 톤 복원
+         · 대기(idle) = 얌전히 멈춘 잔잔한 파란 막대 (들썩임 0)
+         · 위젯/화면 터치·스와이프·카드 전환 = 빨간색 활발 반응 (손 뗀 뒤 ~1.2초 유지 → 부드럽게 대기 복귀)
+         · 듣기(초록) / 말하기·실행(주황) 기존 상태 색 전환은 그대로
+     [2] 유튜브 & PIP 검은 박스 정비 — 1분할 버튼 안 가림 · 2분할 비겹침·폴백 · 반반 가로 100% 정중앙
+         · 통화 중 반반 영상 유지 · 키보드 열림 입력 독 고정 · 반반 2버튼 고정(통화 중 숨김 · 잘림 0)
+         · 검은 PIP 삭제 → «위쳇처럼 포개기» 카드 스택 (#rk852Stack)
+     [3] 공식채널 · 제보영상 (#rkOffSheet) — 1개 큰 공식 유튜브 모니터 · 내 댓글 삭제 · 파스텔 버튼 · 하단 버튼 이동
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [1] 홈 이퀄라이저 — 황금 삭제 · 대기 정지(잔잔) · 터치 빨강 활발
+   ────────────────────────────────────────────────────────────────────────────── */
+/* 크림골드 트레이(v851) → v850 맑은 하늘 트레이로 복원 */
+html[data-rk852][data-rko="home"][data-rk846-theme="day"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"]{
+  background: linear-gradient(180deg, rgba(224,244,255,.92) 0%, rgba(186,230,253,.62) 100%) !important;
+  border-color: rgba(56,189,248,.55) !important;
+  box-shadow: 0 4px 12px -6px rgba(14,116,180,.22), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+/* 황금 막대(v851) → v850 파란 막대(#0369a1 → #38bdf8) · 대기 = 정지(얌전한 잔잔 높이) */
+html[data-rk852][data-rko="home"][data-rk846-theme="day"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i,
+html[data-rk852][data-rko="home"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i{
+  background: linear-gradient(180deg, #0369a1 0%, #38bdf8 100%) !important;
+  opacity: .78 !important;
+  filter: none !important;
+  animation: none !important;
+  transform: scaleY(.78) !important;
+  transition: transform .26s ease, background .26s ease, opacity .26s ease, filter .26s ease !important;
+}
+html[data-rk852][data-rko="home"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i:nth-child(4n+1){ transform: scaleY(.58) !important; }
+html[data-rk852][data-rko="home"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i:nth-child(4n+2){ transform: scaleY(.86) !important; }
+html[data-rk852][data-rko="home"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i:nth-child(4n+3){ transform: scaleY(.68) !important; }
+html[data-rk852][data-rko="home"] body #talkRoot #grabber #rk840Eq[data-rk848-eq="idle"] i:nth-child(4n+4){ transform: scaleY(.92) !important; }
+
+/* 터치/스와이프 빨강 — 더 활발하게 (기존 rk848EqRed 유지 · 빠른 박동 + 막대별 위상차) */
+html[data-rk852][data-rk848-eq="red"] body #talkRoot #grabber #rk840Eq i{
+  transition: transform .12s ease, background .14s ease, filter .14s ease !important;
+  animation-duration: .34s !important;
+}
+html[data-rk852][data-rk848-eq="red"] body #talkRoot #grabber #rk840Eq i:nth-child(3n+2){ animation-delay: -.09s !important; }
+html[data-rk852][data-rk848-eq="red"] body #talkRoot #grabber #rk840Eq i:nth-child(3n+3){ animation-delay: -.18s !important; }
+html[data-rk852][data-rk848-eq="green"] body #talkRoot #grabber #rk840Eq i,
+html[data-rk852][data-rk848-eq="orange"] body #talkRoot #grabber #rk840Eq i{
+  transition: transform .16s ease, background .18s ease, filter .18s ease !important;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [2] 유튜브 & PIP 정비
+   ────────────────────────────────────────────────────────────────────────────── */
+/* ① 빈 영상 안내(.tr-yt-empty) — [hidden] 이면 반드시 숨김 (rk816o 의 display:flex !important 가 덮어
+     1분할에서 재생 중에도 «7080 발라드 · 인기 쇼츠» 칩이 남아 검은 박스와 겹치던 문제) */
+html[data-rk852] .tr-view-youtube .tr-yt-empty[hidden],
+html[data-rk852] body #talkRoot .tr-view-youtube #ytPlayerWrap .tr-yt-empty[hidden]{
+  display: none !important;
+}
+/* ② 빈 상태(is-empty · 재생 전/검색 중) — 프레임(검은 박스)은 절대 그리지 않고 1터치 칩 바만 분리 표시 */
+html[data-rk852] body #talkRoot #ytPlayerWrap.is-empty .tr-yt-frame,
+html[data-rk852] body #talkRoot #ytPlayerWrap[data-rk852-empty="1"] .tr-yt-frame,
+html[data-rk852] body #talkRoot #ytPlayerWrap[data-rk852-empty="1"] .rk852-panefb{
+  display: none !important;
+}
+html[data-rk852] body #talkRoot #ytPlayerWrap.is-empty .tr-yt-empty{
+  z-index: 1;
+}
+html[data-rk852] body #talkRoot #ytPlayerWrap.is-empty .tr-yt-chips{
+  position: relative; z-index: 6;
+  padding: 8px; border-radius: 16px;
+  background: rgba(255,255,255,.58);
+  border: 1px solid rgba(56,189,248,.45);
+  box-shadow: 0 8px 18px -12px rgba(14,116,180,.45), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+
+/* ③ 반반/채팅 집중 — 영상 칸 가로 100% 정중앙 (rk848 의 width:100%·margin:0 이 왼쪽 쏠림의 원인) */
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{
+  width: calc(100% - 20px) !important;
+  margin: 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* ④ 우측 세로 볼륨 바(#musicBar · #volBar) — 유튜브 화면에서 영상/분할 칸과 겹침 0 (소리는 각 칸 🔊 칩) */
+html[data-rk852] body #talkRoot[data-view="youtube"] #musicBar,
+html[data-rk852] body #talkRoot[data-view="youtube"] #volBar,
+html[data-rk852][data-rk852-ytview="1"] body #talkRoot #musicBar,
+html[data-rk852][data-rk852-ytview="1"] body #talkRoot #volBar{
+  display: none !important;
+}
+
+/* ⑤ 반반/채팅 집중 하단 — v850 2버튼 고정([만능 카메라] | [톡으로 · 말로 다 한다]) · 옛 [톡으로 말하기] 숨김 · 1줄 잘림 0 */
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns{
+  grid-template-columns: minmax(0, .90fr) minmax(0, 1.86fr) !important;
+  gap: 6px !important;
+  height: 62px !important;
+}
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns > #micBtn.tr-mic,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns > #micBtn.tr-mic{
+  display: none !important;
+}
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar .tr-bar-btns > button,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar .tr-bar-btns > button{
+  height: 62px !important; min-height: 62px !important;
+}
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn.tr-contbtn,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn.tr-contbtn{
+  font-size: 13.5px !important; gap: 5px !important; padding: 0 4px !important; letter-spacing: -.7px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn.tr-contbtn #contLabel,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn.tr-contbtn #contLabel{
+  display: inline-block !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+  max-width: none !important; flex: 0 0 auto !important;
+}
+@media (max-width: 400px){
+  html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn.tr-contbtn,
+  html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn.tr-contbtn{ font-size: 13px !important; gap: 5px !important; }
+}
+/* 분할 모드에서 숨긴 칸의 소리 칩(ytSnd3 등)은 숨김 (is-split 의 display:flex !important 덮어쓰기 방지) */
+html[data-rk852] body #talkRoot .tr-view-youtube .tr-yt-player-wrap.load-skip .tr-yt-snd[hidden],
+html[data-rk852] body #talkRoot .tr-view-youtube .tr-yt-player-wrap .tr-yt-snd[hidden]{
+  display: none !important;
+}
+@media (max-width: 479px){
+  html[data-rk852][data-rk848-yt="banban"] body #talkRoot #inputBar #contBtn.tr-contbtn,
+  html[data-rk852][data-rk848-yt="chat"] body #talkRoot #inputBar #contBtn.tr-contbtn{ font-size: 13px !important; letter-spacing: -.8px !important; padding: 0 3px !important; }
+}
+/* 통화/듣는 중엔 하단 버튼 줄 숨김 (v850 홈과 동일 규칙) */
+html[data-rk852][data-rk848-yt="banban"][data-rk848-call="1"] body #talkRoot #inputBar .tr-bar-btns,
+html[data-rk852][data-rk848-yt="chat"][data-rk848-call="1"] body #talkRoot #inputBar .tr-bar-btns{
+  display: none !important;
+}
+
+/* ⑥ 통화 중/질문 자동 펼침(rk816f-ask) 에서도 반반 = 위 영상 영역 유지 (빈 하늘색으로 사라짐 0) */
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot.tr-root.rk816f-ask[data-view="youtube"] .tr-app,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot.tr-root.rk816f-ask[data-view="youtube"] .tr-app,
+html[data-rk852][data-rk848-yt="banban"][data-rk850-chat="1"][data-rk848-call="1"] body #talkRoot #appPane,
+html[data-rk852][data-rk848-yt="chat"][data-rk850-chat="1"][data-rk848-call="1"] body #talkRoot #appPane{
+  display: flex !important;
+  position: relative !important;
+  inset: auto !important;
+  height: 50dvh !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  z-index: 4 !important;
+  pointer-events: auto !important;
+}
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot.rk816f-ask .tr-app-views,
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot.rk816f-ask .tr-app-views > .tr-view-youtube.is-on,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot.rk816f-ask .tr-app-views,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot.rk816f-ask .tr-app-views > .tr-view-youtube.is-on{
+  pointer-events: auto !important;
+  opacity: 1 !important; visibility: visible !important;
+}
+html[data-rk852][data-rk848-yt="banban"] body #talkRoot.rk816f-ask[data-view="youtube"] #chatPane.tr-chat,
+html[data-rk852][data-rk848-yt="chat"] body #talkRoot.rk816f-ask[data-view="youtube"] #chatPane.tr-chat{
+  position: absolute !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  top: 50dvh !important;
+  flex: none !important; min-height: 0 !important; max-height: none !important;
+  z-index: 6 !important;
+  background: linear-gradient(180deg, rgba(238,247,255,.98) 0%, rgba(227,240,253,.99) 100%) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* ⑥-b 키보드 열림(visualViewport) — 반반/채팅 집중에서도 입력 독을 키보드 바로 위에 고정 */
+html[data-rk852-kbpin="1"] body #talkRoot #chatPane > #inputBar.tr-inputbar.rk852-pinned,
+html body #talkRoot #chatPane > #inputBar.tr-inputbar.rk852-pinned{
+  position: fixed !important;
+  left: 5px !important; right: 5px !important;
+  top: var(--rk852-kb-top, 0px) !important;
+  bottom: auto !important;
+  margin: 0 !important; width: auto !important;
+  flex: none !important; flex-basis: auto !important;
+  z-index: 70 !important;
+  transform: none !important;
+}
+html[data-rk852-kbpin="1"] body #talkRoot #chatPane.tr-chat{
+  padding-bottom: var(--rk852-kb-pad, 82px) !important;
+}
+
+/* ⑦ 검은 PIP 미니 플레이어 폐지 — 어떤 상태에서도 떠 있는 검은 박스 0 (위쳇처럼 포개기 카드 스택이 대신) */
+html[data-rk852][data-rk848-yt="pip"] body #talkRoot #ytPlayerWrap,
+html[data-rk852][data-rk848-yt="pip"] body #talkRoot #rk848PipCtl,
+html[data-rk852][data-rk848-yt="pip"] body #talkRoot #rk848PipTap,
+html[data-rk852][data-rk848-yt="pip"] body #talkRoot #rk848PipDrag,
+html[data-rk852][data-rk848-yt="pip"] body #talkRoot #rk848YtTap{
+  display: none !important;
+}
+html[data-rk852][data-rk848-yt="pip"] body #talkRoot #appPane{
+  z-index: auto !important; pointer-events: auto !important;
+}
+
+/* ⑧ 유튜브 분할 칸 폴백 — 검은 빈 화면 대신 «불러오는 중 / YouTube에서 열기» 유리 판 (iframe 이 응답하면 자동 숨김) */
+html body #ytPlayerWrap .rk852-panefb{
+  position: absolute; z-index: 4; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 10px; border-radius: 10px; overflow: hidden; text-align: center;
+  background: linear-gradient(160deg, rgba(12,32,54,.90) 0%, rgba(6,18,34,.94) 100%);
+  color: #e0f2fe; border: 1px solid rgba(125,211,252,.35);
+  pointer-events: none;
+}
+html body #ytPlayerWrap .rk852-panefb[hidden]{ display: none !important; }
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-ic{
+  width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #f43f5e 0%, #dc2626 100%); color: #fff;
+  box-shadow: 0 6px 14px -6px rgba(220,38,38,.7);
+}
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-ic svg{ width: 15px; height: 15px; display: block; }
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-t{
+  font-size: 11px; font-weight: 900; letter-spacing: -.3px; line-height: 1.25;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-s{ font-size: 9.5px; font-weight: 800; opacity: .78; line-height: 1.2; }
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-go{
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  background: rgba(255,255,255,.96); color: #b91c1c; text-decoration: none;
+  font-size: 11px; font-weight: 900; letter-spacing: -.3px; border: 1px solid rgba(254,202,202,.95);
+  box-shadow: 0 4px 10px -5px rgba(2,10,24,.6);
+}
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-retry{
+  pointer-events: auto; height: 24px; padding: 0 10px; border-radius: 999px;
+  background: rgba(255,255,255,.10); color: #bae6fd; border: 1px solid rgba(125,211,252,.45);
+  font-size: 10px; font-weight: 900; cursor: pointer;
+}
+html body #ytPlayerWrap .rk852-panefb[data-phase="load"] .rk852-fb-go{ display: none; }
+html body #ytPlayerWrap .rk852-panefb[data-phase="fail"] .rk852-fb-spin{ display: none; }
+html body #ytPlayerWrap .rk852-panefb .rk852-fb-spin{
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(125,211,252,.35); border-top-color: #7dd3fc;
+  animation: rk852Spin .9s linear infinite;
+}
+html body #ytPlayerWrap .rk852-panefb[data-phase="fail"] .rk852-fb-ic{ display: inline-flex; }
+html body #ytPlayerWrap .rk852-panefb[data-phase="load"] .rk852-fb-ic{ display: none; }
+@keyframes rk852Spin{ to{ transform: rotate(360deg); } }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [3] «위쳇처럼 포개기» 카드 스택 — 채팅방에 포개진 미니 카드 (탭 = 복귀 · × = 닫기 · 스와이프 = 닫기)
+   ────────────────────────────────────────────────────────────────────────────── */
+html body #talkRoot #chatPane > #rk852Stack{
+  position: absolute; right: 8px; top: 8px; width: 152px; z-index: 14;
+  pointer-events: none; display: none;
+}
+html body #talkRoot #chatPane > #rk852Stack.is-on{ display: block; }
+#rk852Stack .rk852-card{
+  position: absolute; right: 0; width: 152px; height: 68px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 7px; padding: 8px 8px 8px 8px;
+  border-radius: 16px; border: 1px solid rgba(255,255,255,.88);
+  background: linear-gradient(160deg, #f0f9ff 0%, #e0f2fe 100%);
+  color: #0b3a5c; text-align: left; cursor: pointer; overflow: visible;
+  pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 8px 18px -9px rgba(15,23,42,.50), inset 0 1px 0 rgba(255,255,255,.92);
+  transition: transform .2s ease, opacity .2s ease;
+  touch-action: pan-y;
+}
+#rk852Stack .rk852-card:active{ transform: scale(.97); }
+#rk852Stack .rk852-card.is-out{ opacity: 0; transform: translateX(28px); }
+#rk852Stack .rk852-card[data-v="youtube"]{ background: linear-gradient(160deg, #fff1f2 0%, #ffe4e6 62%, #fecdd3 100%); border-color: #fecdd3; color: #881337; }
+#rk852Stack .rk852-card[data-v="docset"]{ background: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 62%, #ddd6fe 100%); border-color: #ddd6fe; color: #4c1d95; }
+#rk852Stack .rk852-card[data-v="naver"]{ background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 62%, #a7f3d0 100%); border-color: #a7f3d0; color: #065f46; }
+#rk852Stack .rk852-card[data-v="fee"]{ background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 62%, #fde68a 100%); border-color: #fde68a; color: #78350f; }
+#rk852Stack .rk852-card[data-v="route"]{ background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 62%, #bfdbfe 100%); border-color: #bfdbfe; color: #1e3a8a; }
+#rk852Stack .rk852-card[data-v="cctv"]{ background: linear-gradient(160deg, #ecfeff 0%, #cffafe 62%, #a5f3fc 100%); border-color: #a5f3fc; color: #155e75; }
+#rk852Stack .rk852-card[data-v="reel"]{ background: linear-gradient(160deg, #fdf2f8 0%, #fce7f3 62%, #fbcfe8 100%); border-color: #fbcfe8; color: #831843; }
+#rk852Stack .rk852-card .rk852-ic{
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.95);
+  box-shadow: 0 3px 8px -5px rgba(15,23,42,.4);
+}
+#rk852Stack .rk852-card .rk852-ic svg{ width: 16px; height: 16px; display: block; }
+#rk852Stack .rk852-card .rk852-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#rk852Stack .rk852-card .rk852-tx b{
+  font-size: 12px; font-weight: 900; letter-spacing: -.3px; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#rk852Stack .rk852-card .rk852-tx i{
+  font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: -.2px; line-height: 1.2;
+  opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#rk852Stack .rk852-card .rk852-x{
+  position: absolute; right: -5px; top: -5px; width: 22px; height: 22px; padding: 0; margin: 0;
+  border-radius: 50%; border: 1.5px solid #fff; background: rgba(15,23,42,.78); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900; line-height: 1; cursor: pointer;
+  box-shadow: 0 3px 8px -3px rgba(2,8,24,.55);
+}
+#rk852Stack .rk852-card .rk852-x svg{ width: 10px; height: 10px; display: block; }
+
+/* ──────────────────────────────────────────────────────────────────────────────
+   [4] 공식채널 · 제보영상 (#rkOffSheet) — 1개 큰 공식 유튜브 모니터 · 파스텔 버튼 · 댓글 삭제
+   ────────────────────────────────────────────────────────────────────────────── */
+/* 중앙 영상 3종(썸네일 3장) 삭제 → 1개 큰 모니터로 교체 */
+html[data-rk852] body #rkOffSheet .tr-off-vids,
+html[data-rk852] body #rkOffSheet #rk846VidsHd{
+  display: none !important;
+}
+/* 상단 빈 여백 축소 */
+html[data-rk852] body #rkOffSheet .tr-off-hd{ padding-top: 8px !important; padding-bottom: 8px !important; }
+html[data-rk852] body #rkOffSheet .tr-off-body{ padding-top: 6px !important; gap: 6px !important; padding-bottom: 8px !important; }
+html[data-rk852] body #rkOffSheet .tr-off-card{ max-height: 94vh !important; }
+
+/* 1) 1개 큰 공식채널 유튜브 모니터 */
+html body #rkOffSheet .rk852-offmon{
+  display: block !important; width: 100% !important; flex: 0 0 auto; position: relative;
+  padding: 0 !important; margin: 0 !important; border-radius: 16px; overflow: hidden;
+  border: 1.5px solid rgba(125,211,252,.72) !important; background: #0b1a2e !important;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 12px 26px -14px rgba(8,30,60,.6), inset 0 1px 0 rgba(255,255,255,.35);
+}
+html body #rkOffSheet .rk852-offmon:active{ transform: scale(.992); }
+html body #rkOffSheet .rk852-offmon .rk852-mon-v{
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  background: linear-gradient(150deg, #0b2a49 0%, #06182e 100%);
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-img{
+  display: block; width: 100% !important; height: 100% !important; aspect-ratio: auto !important;
+  object-fit: cover; opacity: .86;
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-shade{
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(4,14,28,.10) 0%, rgba(4,14,28,.20) 48%, rgba(4,14,28,.72) 100%);
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-play{
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  width: 58px; height: 58px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.94); color: #dc2626;
+  box-shadow: 0 10px 24px -8px rgba(2,10,24,.65), 0 0 0 6px rgba(255,255,255,.20);
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-play svg{ width: 26px; height: 26px; display: block; margin-left: 3px; }
+html body #rkOffSheet .rk852-offmon .rk852-mon-live{
+  position: absolute; left: 10px; top: 10px;
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px;
+  border-radius: 999px; background: rgba(220,38,38,.92); color: #fff;
+  font-size: 10px; font-weight: 900; letter-spacing: -.2px;
+  border: 1px solid rgba(255,255,255,.4);
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-cap{
+  display: flex; flex-direction: column; gap: 1px; padding: 6px 12px 8px;
+  background: #ffffff;
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-cap b{
+  font-size: 14.5px; font-weight: 900; letter-spacing: -.35px; color: #0b3a5c; line-height: 1.2;
+}
+html body #rkOffSheet .rk852-offmon .rk852-mon-cap i{
+  font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: -.2px; color: #0369a1;
+}
+
+/* 2) 진한 원색 무지개 버튼 → 연하고 차분한 밝은 유리 파스텔 톤 (연하늘 · 연민트 · 연그레이 + 선명한 진한 글씨) */
+html[data-rk852] body #rkOffSheet .tr-off-acts .tr-off-rep{
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  border: 1px solid #93c5fd !important; color: #075985 !important;
+  box-shadow: 0 5px 12px -8px rgba(2,132,199,.40), inset 0 1px 0 #fff !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-acts .tr-off-rep .rk846-btn-sub{ color: #0369a1 !important; opacity: .82 !important; }
+html[data-rk852] body #rkOffSheet .tr-off-acts .tr-off-cm{
+  background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%) !important;
+  border: 1px solid #5eead4 !important; color: #065f46 !important;
+  box-shadow: 0 5px 12px -8px rgba(13,148,136,.38), inset 0 1px 0 #fff !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-acts .tr-off-cm .rk846-btn-sub{ color: #0f766e !important; opacity: .82 !important; }
+html[data-rk852] body #rkOffSheet .tr-off-narr{
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+  border: 1px solid #cbd5e1 !important; color: #334155 !important;
+  box-shadow: 0 5px 12px -8px rgba(51,65,85,.35), inset 0 1px 0 #fff !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-narr.is-on{
+  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%) !important;
+  border: 1px solid #facc15 !important; color: #713f12 !important;
+}
+html[data-rk852] body #rkOffSheet #rkOffShorts{
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+  border: 1px solid #93c5fd !important; color: #0c4a6e !important;
+  box-shadow: 0 5px 12px -8px rgba(2,132,199,.35), inset 0 1px 0 #fff !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-cm-in button,
+html[data-rk852] body #rkOffSheet #rkOffCmSend{
+  background: linear-gradient(180deg, #f0fdfa 0%, #ccfbf1 100%) !important;
+  border: 1px solid #5eead4 !important; color: #065f46 !important;
+  box-shadow: 0 5px 12px -8px rgba(13,148,136,.38), inset 0 1px 0 #fff !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-foot button[data-off-gotv]{
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+  border: 1px solid #cbd5e1 !important; color: #334155 !important;
+  box-shadow: 0 5px 12px -8px rgba(51,65,85,.32), inset 0 1px 0 #fff !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-foot button[data-off-close]{
+  background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #334155 !important;
+}
+/* 레키 분석 상자 — 연한 유리 파스텔로 통일 */
+html[data-rk852] body #rkOffSheet .tr-off-ana-box{
+  background: linear-gradient(180deg, rgba(248,250,252,.96) 0%, rgba(239,246,255,.92) 100%) !important;
+  border-color: #cbdff5 !important; padding: 6px 10px !important; gap: 5px !important;
+}
+html[data-rk852] body #rkOffSheet .tr-off-ana-line b{ color: #1d4ed8 !important; }
+html[data-rk852] body #rkOffSheet .tr-off-honest{ color: #64748b !important; }
+
+/* 3) 내 댓글 삭제 버튼 */
+html body #rkOffSheet .tr-off-cm-i .rk852-cm-me{
+  flex: 0 0 auto; font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: -.2px;
+  padding: 1px 6px; border-radius: 999px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+}
+html body #rkOffSheet .tr-off-cm-i .rk852-cm-del{
+  flex: 0 0 auto; height: 24px; padding: 0 9px; margin-left: 4px; border-radius: 999px;
+  border: 1px solid #fecaca; background: #fff1f2; color: #b91c1c;
+  font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+html body #rkOffSheet .tr-off-cm-i .rk852-cm-del:active{ transform: scale(.95); background: #ffe4e6; }
+/* 댓글 목록 — 비어 있거나 적을 때 불필요하게 커진 빈 상자 줄임 */
+html body #rkOffSheet .tr-off-cm{ flex: 0 0 auto !important; }
+html body #rkOffSheet .tr-off-cm .tr-off-cm-list{ max-height: 168px !important; }
+
+/* 4) 하단으로 내려온 [영상 제보] · [댓글·소통] (댓글 상자 아래 · 공지사항 TV 버튼 위) */
+html[data-rk852] body #rkOffSheet .tr-off-body > .tr-off-acts{
+  margin-top: 0;
+}
