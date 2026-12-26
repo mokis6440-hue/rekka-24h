@@ -377,11 +377,49 @@
     setLoad(msg, true);
     if (albumBtn) albumBtn.hidden = false;
   }
+
+  /* v848 — 문서 자동초점: 지원 기기는 연속 자동초점, 화면 탭 시 그 지점 초점.
+     별도 설정 없이 카메라 열 때 자동 적용. 미지원 기기는 기본 카메라 초점 + 안내. */
+  function applyDocFocus() {
+    try {
+      if (!S.track || !S.track.getCapabilities || !S.track.applyConstraints) return false;
+      var cap = S.track.getCapabilities() || {};
+      var modes = cap.focusMode || [];
+      if (modes.indexOf('continuous') >= 0) {
+        S.track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){});
+        try { window.__talkCamFocus = 'continuous'; } catch(e){}
+        return true;
+      }
+      try { window.__talkCamFocus = 'default'; } catch(e2){}
+    } catch (e) {}
+    return false;
+  }
+  function tapFocus(ev) {
+    try {
+      if (!S.open || S.mode !== 'full') return;
+      var r = video.getBoundingClientRect();
+      var x = r.width ? (ev.clientX - r.left) / r.width : 0.5;
+      var y = r.height ? (ev.clientY - r.top) / r.height : 0.5;
+      var done = false;
+      if (S.track && S.track.getCapabilities && S.track.applyConstraints) {
+        var cap = S.track.getCapabilities() || {};
+        var modes = cap.focusMode || [];
+        var adv = {};
+        if (modes.indexOf('single-shot') >= 0) adv.focusMode = 'single-shot';
+        else if (modes.indexOf('continuous') >= 0) adv.focusMode = 'continuous';
+        if (cap.pointsOfInterest) adv.pointsOfInterest = [{ x: Math.max(0,Math.min(1,x)), y: Math.max(0,Math.min(1,y)) }];
+        if (Object.keys(adv).length) { S.track.applyConstraints({ advanced: [adv] }).catch(function(){}); done = true; }
+      }
+      showToast(done ? '초점을 맞추고 있어요 · 문서가 또렷해지면 찍어 주세요' : '문서를 테두리 안에 가득 채우고, 흔들리지 않게 잠시 멈춰 주세요');
+      try { window.__talkCamTapFocus = { x: x, y: y, applied: done }; } catch(e){}
+    } catch (e) {}
+  }
   function onLive() {
     if (!S.open) return;
     ctCam.classList.add('is-live');
     ctCam.classList.remove('is-err');
-    readTorchCap();
+    readTorchCap(); applyDocFocus();
+    showToast('문서는 테두리 안에 가득 채워 주세요 · 화면을 누르면 그곳에 초점을 맞춰요');
     if (S.flashMode === 'auto') startAutoFlashLoop();   /* v805 — ⚡ 자동이면 0.5초마다 밝기 감지 */
     updatePipBadge(S.mode === 'pip' ? (S.shotData ? 'analyzing' : 'live') : 'live');
   }
@@ -2045,7 +2083,8 @@
 
   /* ── 이벤트 ───────────────────────────────────────────────────────────── */
   if (backBtn) backBtn.addEventListener('click', function (e) { e.preventDefault(); close(); });
-  if (shutterBtn) shutterBtn.addEventListener('click', function (e) { e.preventDefault(); shoot(); });
+  if (shutterBtn) video.addEventListener('click', tapFocus);
+  shutterBtn.addEventListener('click', function (e) { e.preventDefault(); shoot(); });
   if (saveBtn) saveBtn.addEventListener('click', function (e) { e.preventDefault(); saveAnalyze(); });
   if (resetBtn) resetBtn.addEventListener('click', function (e) { e.preventDefault(); clearShots(); });
   if (stripEl) stripEl.addEventListener('click', function (e) {
