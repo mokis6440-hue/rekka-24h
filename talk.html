@@ -6,6 +6,8 @@
 <!-- 🔒 사전판 임시 잠금(12/26 정식 오픈 전) — 외부인은 잠금 화면만 · 사장님은 4984(PIN 또는 ?dev=4984) · 플레이스토어 테스터 TWA 앱은 자동 통과. rk-prelaunch-lock.js?v=3 -->
 <script src="./assets/rk-prelaunch-lock.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- v847 — 폰 자체 강제 다크 반전 차단: 라이트 고정(light only) -->
+<meta name="color-scheme" content="light only">
 <!-- v815y — 첫 접속 기본 글씨 모드 = 큰글씨(html.rk-big) · [스마트] 토글·localStorage rk_ui_mode_v1 기억은 그대로 -->
 <script>try{if(localStorage.getItem('rk_ui_mode_v1')!=='smart')document.documentElement.classList.add('rk-big');}catch(e){document.documentElement.classList.add('rk-big');}</script>
 <!-- v818c — talk.html 중간 인트로(1.5초/3.0초) 완전 제거(사장님 2026-12-24 06:28~29 «앱실행 중간 인트로 빼 / 처음것만 적용해 / 1.5초를 3초»): 첫 인트로는 index.html TV CF 스플래시 3.0초 1개만 -->
@@ -178,6 +180,8 @@
 <link rel="stylesheet" href="assets/rk-v845.css?v=845">
 <!-- v846 — 미리보기(로컬 전용·배포 보류): ① 홈 3대 시그니처(낮/밤 듀얼 테마 화사한 딥 네이비 유리 · 상단 우측 테마 토글 · 레키 한마디 12자 칩 · 실제 날씨 rain/snow 경량 빗방울·눈송이 · 바로출동 경광등 호흡 림 · CCTV 실데이터 소통색만) ② 공식채널·제보영상 빨간펜 5건 ③ 표준요금 계산서 9행 신호등 라이브 불빛(빨강 미입력·주황 작성 중·초록 완료) ④ 만능 카메라 좌측 줌 바 삭제 · 위치안내 우측 순수 줌 숫자(1.0× 흰색/1.1~2.9× 스카이/3.0×+ 앰버골드) ⑤ 멀티 모니터 제목 잘림 0·CCTV contain ⑥ 다크모드 글씨 대비·유튜브·내 위치 전송 시트 화사한 네이비 유리 → rk-v846.css?v=846 · rk-v846.js?v=846 -->
 <link rel="stylesheet" href="assets/rk-v846.css?v=846">
+<!-- v847 — 미리보기(로컬 전용·배포 보류): 라이트 고정(폰 강제 다크 차단·채팅방에서만 밤 테마) · 레키 한마디 칩 캡슐 위 빈 줄 · 채팅 글씨 작게/보통/크게 · 카메라 48px 스택·가로 막대 메모·황금 빛 띠 · 듣는 중 2버튼 색 분리/녹색 LED · 도로 CCTV 고속·국도 10곳(2×5)·1탭 녹화·캡처·저장·2탭 전체화면 · 경로 지도 5버튼·영상 추가 · 댓글 스크롤/확대 → rk-v847.css?v=847 · rk-v847.js?v=847 -->
+<link rel="stylesheet" href="assets/rk-v847.css?v=847">
 </head>
 <body>
 <!-- v818c — 중간 인트로 DOM 완전 제거 -->
@@ -1520,5 +1524,7 @@
 <script src="assets/rk-v845.js?v=845"></script>
 <!-- v846 — 미리보기 보조 레이어(홈 낮/밤 3대 시그니처 · 테마 토글 · 레키 한마디 · 날씨 경량 · 소식통 신호등 · 공식채널·제보영상 정리 · 계산서 신호등 불빛 · 카메라 숫자 줌 · 멀티 모니터 글 안 잘림) -->
 <script src="assets/rk-v846.js?v=846"></script>
+<!-- v847 — 미리보기 보조 레이어(라이트 고정 · 채팅방 전용 밤 테마 · 글씨 크기 3단계 · 카메라 스택/가로 막대 메모 · 황금 빛 띠 · 도로 CCTV 10곳 · 경로 지도 5버튼 · 댓글 확대) -->
+<script src="assets/rk-v847.js?v=847"></script>
 </body>
 </html>
