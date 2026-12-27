@@ -607,3 +607,99 @@ html[data-rk860] body .tr-view-docset #rk819Top .r819-toprow .rk844-dsbtn{
 }
 html[data-rk860] body .tr-view-docset.rk854-mini #rk819Top .r819-toprow .rk844-dsbtn{ padding: 0 6px !important; }
 html[data-rk860] body .tr-view-docset.rk854-mini #rk819Top .r819-zoom{ padding: 0 6px !important; }
+
+/* ══ N. 유튜브 빈 화면 정리 · 줌 바 영상 안쪽 · 반반→톡방 미니 카드 1줄 바
+     (#189312 · #189327 · #189329 · #189347) ═══════════════════════════════════════════════════ */
+
+/* N-1. 빈 화면은 깨끗하게: 주제 버튼 4개(«트로트·7080 발라드·렉카 뉴스·인기 쇼츠» + 회색 박스) ·
+       «영상이 여기에 재생돼요» 숨김 → 중앙 파란 마이크 + «영상을 불러오는 중…» 안내만 중앙 정렬 */
+html[data-rk860] body #talkRoot .tr-view-youtube #ytEmptyChips,
+html[data-rk860] body #talkRoot .tr-view-youtube #ytPlayerWrap .tr-yt-empty-cap{
+  display: none !important;
+}
+html[data-rk860] body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .tr-yt-empty{
+  justify-content: center !important; align-items: center !important;
+  padding: 0 !important; gap: 0 !important;
+}
+/* «영상을 불러오는 중…» — 중앙 파란 마이크(위) 캡션 바로 아래에 깔끔한 1줄 유리 알약 */
+html[data-rk860] body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .rk846-ytload{
+  position: absolute !important; left: 50% !important; top: calc(50% + 78px) !important; right: auto !important; bottom: auto !important;
+  transform: translateX(-50%) !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  white-space: nowrap !important; max-width: calc(100% - 24px);
+  padding: 6px 14px !important; border-radius: 999px !important;
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -.2px; line-height: 1.25 !important;
+  color: #0b3a5c !important; background: rgba(255,255,255,.78) !important; border: 1px solid rgba(125,211,252,.85) !important;
+  box-shadow: 0 4px 12px -6px rgba(14,116,180,.40);
+  z-index: 3 !important;
+}
+/* 반반(위 모니터 = 어두운 유리판) — 그 위에서도 또렷한 밝은 글씨 유리 알약
+   반반은 영상 칸이 232px(360폭은 203px)로 낮으므로 마이크 88px + 간격을 조여 한 화면 안에 넣는다 */
+html[data-rk860][data-rk848-yt="banban"] body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .rk846-ytload{
+  top: calc(50% + 52px) !important;
+  color: #e0f2fe !important; background: rgba(56,189,248,.20) !important; border-color: rgba(125,211,252,.60) !important;
+}
+html[data-rk860][data-rk848-yt="banban"] body #talkRoot.tr-root .tr-view-youtube #rk816tYtMic.rk816t-ytmic.is-on{
+  display: flex !important;
+  width: 88px !important; height: 88px !important; min-width: 88px !important;
+  top: calc(50% - 20px) !important;
+}
+/* 채팅 집중 모드(chat)는 영상 칸이 98~116px로 아주 낮다 → 마이크 없이 «영상을 불러오는 중…» 만 가운데 */
+html[data-rk860][data-rk848-yt="chat"] body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .rk846-ytload{
+  top: 50% !important; padding: 3px 10px !important; font-size: 11px !important; height: auto !important;
+  color: #e0f2fe !important; background: rgba(56,189,248,.20) !important; border-color: rgba(125,211,252,.60) !important;
+}
+@media (prefers-color-scheme: dark){
+  html[data-rk860] body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .rk846-ytload{
+    color: #e2e8f0 !important; background: rgba(56,189,248,.16) !important; border-color: rgba(56,189,248,.45) !important;
+  }
+  html[data-rk860][data-rk848-yt="banban"] body #talkRoot .tr-view-youtube #ytPlayerWrap.is-empty .rk846-ytload{
+    color: #e0f2fe !important; background: rgba(56,189,248,.20) !important; border-color: rgba(125,211,252,.60) !important;
+  }
+}
+
+/* N-2. 줌 바(＋ 1.0x － 1x)를 유튜브 영상 컨테이너(#ytPlayerWrap) 안쪽에 상대 배치
+       → 반반 화면에서 하단 채팅 말풍선을 절대 덮지 않는다 (빈 화면에서는 rk-v860.js 가 hidden) */
+html[data-rk860] body #talkRoot .tr-view-youtube #ytPlayerWrap > #rk860ZoomCtl{
+  position: absolute !important; right: 8px !important; top: 50% !important; bottom: auto !important; left: auto !important;
+  transform: translateY(-50%) !important; z-index: 45 !important;
+}
+
+/* N-3. 반반 → 톡방 복귀 때 뜨는 «위쳇 포개기» 미니 카드(#rk852Stack, 분홍 유튜브 카드 포함)
+       — 말풍선 위 겹침 0: 상단 바 바로 아래 얇은 1줄 바(누르면 크게 열기 · ✕ 닫기 그대로) */
+html[data-rk860] body #talkRoot #chatPane > #rk852Stack{
+  position: relative !important; order: -1 !important; flex: 0 0 auto !important;
+  left: auto !important; right: auto !important; top: auto !important; bottom: auto !important;
+  width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  display: none; flex-direction: row !important; align-items: stretch !important; gap: 4px !important;
+  margin: 5px 8px 2px !important; padding: 0 !important; box-sizing: border-box !important;
+  z-index: 14 !important; pointer-events: auto !important;
+}
+html[data-rk860] body #talkRoot #chatPane > #rk852Stack.is-on{ display: flex !important; }
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card{
+  position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
+  flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: 100% !important;
+  height: 34px !important; min-height: 34px !important; box-sizing: border-box !important;
+  padding: 0 30px 0 5px !important; gap: 5px !important; align-items: center !important;
+  border-radius: 999px !important; transform: none;
+}
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card:active{ transform: scale(.97); }
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-ic{
+  width: 24px !important; height: 24px !important; border-radius: 50% !important;
+}
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-ic svg{ width: 13px !important; height: 13px !important; }
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-tx{
+  flex: 1 1 auto !important; min-width: 0 !important; flex-direction: row !important; align-items: baseline !important; gap: 4px !important;
+  overflow: hidden !important; white-space: nowrap !important;
+}
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-tx b{ flex: 0 0 auto !important; font-size: 11.5px !important; line-height: 1.1 !important; }
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-tx i{
+  flex: 1 1 auto !important; min-width: 0 !important; font-size: 10px !important; line-height: 1.1 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-x{
+  position: absolute !important; right: 5px !important; top: 50% !important; bottom: auto !important;
+  width: 22px !important; height: 22px !important; margin: 0 !important;
+  transform: translateY(-50%) !important;
+}
+html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-x svg{ width: 10px !important; height: 10px !important; }

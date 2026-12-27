@@ -1032,14 +1032,26 @@
     } else { cat.hidden = true; }
     return cat;
   }
+  /* v860 1b (#189312) — 유튜브 iframe 이 «실제로 떠 있는지»: 숨김 아님 · 크기 있음 · src 가 youtube embed */
+  function ytFrameLive(f) {
+    if (!f || f.hidden || !(f.offsetWidth > 0)) return false;
+    return /^https?:\/\/(?:www\.|m\.)?youtube(?:-nocookie)?\.com\/embed\//i.test(String(f.src || ''));
+  }
+  function ytVideoLive() {
+    var w = id('ytPlayerWrap');
+    if (!w || w.hidden || w.classList.contains('is-empty')) return false;
+    var ids = ['ytFrame', 'ytFrame2', 'ytFrame3'];
+    for (var i = 0; i < ids.length; i++) { if (ytFrameLive(id(ids[i]))) return true; }
+    return false;
+  }
   /* 줌 컨트롤(＋ － 1x) — 유튜브·홍보영상(iframe·영상) 위에 떠서 확대/원복 */
   function activeZoomTarget() {
     var v = viewNow();
     if (v === 'youtube') {
+      /* v860 1b — 영상이 재생되기 전(빈 «영상을 불러오는 중…» 화면)에는 확대 대상 없음 */
       var ids = ['ytFrame', 'ytFrame2', 'ytFrame3'];
-      for (var i = 0; i < ids.length; i++) { var f = id(ids[i]); if (f && f.__rk860Zoom && f.offsetWidth > 0) return f.__rk860Zoom; }
-      /* 영상이 아직 안 떠 iframe 이 접혀 있어도(숨김) 첫 번째 유튜브 프레임에 확대·리셋은 걸린다 */
-      for (var j = 0; j < ids.length; j++) { var f2 = id(ids[j]); if (f2 && f2.__rk860Zoom) return f2.__rk860Zoom; }
+      for (var i = 0; i < ids.length; i++) { var f = id(ids[i]); if (f && f.__rk860Zoom && ytFrameLive(f)) return f.__rk860Zoom; }
+      return null;
     }
     if (v === 'reel') { var rv = id('reelVideo'); if (rv && rv.__rk860Zoom) return rv.__rk860Zoom; }
     if (v === 'cctv') { var cv = id('cctv-video'); if (cv && cv.__rk860Zoom && cv.__rk860Zoom.on) return cv.__rk860Zoom; }
@@ -1047,7 +1059,8 @@
   }
   function syncZoomCtl() {
     var v = viewNow();
-    var want = (v === 'youtube' || v === 'reel' || (v === 'cctv' && q('#cctv-player.rk-fs, #cctv-player.rk-rot')));
+    /* v860 1b — 유튜브는 실제 영상이 표시될 때만 줌 바를 보여 준다(빈 화면·로딩 중에는 숨김) */
+    var want = (v === 'youtube') ? ytVideoLive() : (v === 'reel' || (v === 'cctv' && q('#cctv-player.rk-fs, #cctv-player.rk-rot')));
     var ctl = id('rk860ZoomCtl');
     if (!want) { if (ctl) ctl.hidden = true; return; }
     if (!ctl) {
@@ -1064,6 +1077,11 @@
       });
       document.body.appendChild(ctl);
     }
+    /* v860 1b — 유튜브면 줌 바를 영상 컨테이너(#ytPlayerWrap) 안쪽에 상대 배치 → 반반 하단 채팅 영역을 절대 침범하지 않는다 */
+    var host = document.body;
+    if (v === 'youtube') { var wp = id('ytPlayerWrap'); if (wp) host = wp; }
+    if (ctl.parentNode !== host) { try { host.appendChild(ctl); } catch (eH0) {} }
+    ctl.classList.toggle('rk860-zctl-in', host !== document.body);
     ctl.hidden = false;
     var z = activeZoomTarget();
     var val = id('rk860ZoomVal'); if (val) val.textContent = (z ? z.z : 1).toFixed(1) + 'x';
@@ -1337,6 +1355,14 @@
       }
     } else { YT.in = 0; }
   }
+  /* v860 1b (#189327 · #189329) — 유튜브 빈 화면: 주제 버튼 4개·회색 박스는 CSS 로 숨기고,
+     «영상을 불러오는 중…» 안내 문구만 남긴다(뒤에 붙던 «아래 주제를 누르거나…» 제거) */
+  function ytEmptyClean() {
+    var hint = q('#ytEmpty .rk846-ytload') || q('#ytPlayerWrap .rk846-ytload');
+    if (hint && hint.textContent !== '영상을 불러오는 중…') hint.textContent = '영상을 불러오는 중…';
+    var chips = id('ytEmptyChips');
+    if (chips && chips.getAttribute('aria-hidden') !== 'true') chips.setAttribute('aria-hidden', 'true');
+  }
   function ytGoBack() {
     try { window.__rk860YtBack = { at: now(), n: ((window.__rk860YtBack && window.__rk860YtBack.n) || 0) + 1 }; } catch (e0) {}
     try {
@@ -1396,7 +1422,7 @@
       if (cam && !cam.hidden) ensureCamBar();
       if (viewNow() === 'cctv') ensureCctvBar();
       if (viewNow() === 'docset') { wrapDocsetOpen(); tickRoleBar(); docsetExpandNow('tick'); }
-      if (viewNow() === 'youtube') ytFullExpandNow();
+      if (viewNow() === 'youtube') { ytFullExpandNow(); ytEmptyClean(); }
       tickZoomTargets();
       bindMainSwipe();
       if (id('cctv-sheet')) { ensureSheetRoadTabs(); ensureCctvRefresh(); tickChipCount(); tickCctvRoomLayout(); }
