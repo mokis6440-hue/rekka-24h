@@ -142,7 +142,8 @@
       + '<div class="r819-tabrow">'
       + '  <div class="r819-tabs" role="tablist" aria-label="서류 3장 전환">'
       + '    <button type="button" class="r819-tab on" role="tab" data-r819tab="0" id="rk819Tab0" aria-selected="true"><i>1</i><span>동의서</span></button>'
-      + '    <button type="button" class="r819-tab" role="tab" data-r819tab="1" id="rk819Tab1" aria-selected="false"><i>2</i><span>계산서</span></button>'
+      + '    <button type="button" class="r819-tab" role="tab" data-r819tab="fee" id="rk819Tab2" aria-selected="false"><i>2</i><span>요금표</span></button>'
+      + '    <button type="button" class="r819-tab" role="tab" data-r819tab="1" id="rk819Tab1" aria-selected="false"><i>3</i><span>계산서</span></button>'
       + '  </div>'
       + '  <button type="button" class="r819-swipe" id="rk819LookupBtn" aria-label="견적조회 — 지난 계산서·동의서·사진 검색"><em>⇄</em>견적조회</button>'
       + '</div>';
@@ -289,12 +290,19 @@
   }
 
   /* ══ 2/2 표준요금 계산서 (요금표 입력 + 계산서 입력 + 공식 전체 표 통합) ═════════ */
+  /* v860 2차 (#189445) — 접수 번호 오늘 날짜 자동 생성 (YYYY-MMDD-0001) */
+  function rk860bTodayReceiptNo() {
+    try {
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2) + '-0001';
+    } catch (e0) { return ''; }
+  }
   function invoiceHtml() {
     var h = '';
     h += '<div class="r819-invhead"><small>국토교통부 고시 「구난형 특수자동차 운임·요금표」 기준</small><b>차량 견인·구난 운임 요금 표준계산서</b></div>';
     h += '<div class="r819-insrow">'
       + '<label><span>보험사 :</span><input id="r819InsCo" data-r819f="insCo" type="text" autocomplete="off" placeholder="○○손해보험"></label>'
-      + '<label><span>접수 번호 :</span><input id="r819InsNo" data-r819f="insNo" type="text" autocomplete="off" placeholder="2026-1224-0037"></label></div>';
+      + '<label><span>접수 번호 :</span><input id="r819InsNo" data-r819f="insNo" type="text" autocomplete="off" placeholder="' + esc(rk860bTodayReceiptNo()) + '"></label></div>';
     /* 3개 큰 제목 접고 펼치기 바 */
     h += '<div class="r819-big own" data-r819big="own"><button type="button" class="bh"><span class="ic">🚛</span><b>피견인차</b><span class="sum" id="r819OwnSum">—</span><span class="cv">▾</span></button>'
       + '<div class="bb">'
@@ -1262,12 +1270,27 @@
     /* 2장 통합(#164082): 옛 3번째 페이지(2=계산서)로 들어오면 1(계산서)로 정규화 */
     if (p === 2) { try { T().dsSetPage(1, { silent: true }); return; } catch (eN0) {} }
     var vp = visPageOf(p);
-    R.visPage = vp;
+    /* v860 2차 (#189470) — «요금표» 탭: 계산서 페이지 안의 요금 항목 구간으로 바로 이동 */
+    var feeMode = (vp === 1) && (window.__rk860bFeeTab === true);
+    R.visPage = vp; R.feeMode = feeMode;
     $$('#rk819Host .r819-page').forEach(function (el) { el.classList.toggle('on', Number(el.getAttribute('data-rk819p')) === vp); });
-    for (var i = 0; i < 2; i++) { var tb = document.getElementById('rk819Tab' + i); if (tb) { tb.classList.toggle('on', i === vp); tb.setAttribute('aria-selected', i === vp ? 'true' : 'false'); } }
-    setTxt('rk819Title', TITLES[vp]); setTxt('rk819PgChip', (vp + 1) + '/2');
-    try { var sc = document.getElementById('r819Sc' + vp); if (sc) sc.scrollTop = 0; } catch (e0) {}
-    try { window.__rk819Page = vp; } catch (e1) {}
+    var t0 = document.getElementById('rk819Tab0'), t1 = document.getElementById('rk819Tab1'), t2 = document.getElementById('rk819Tab2');
+    if (t0) { t0.classList.toggle('on', vp === 0); t0.setAttribute('aria-selected', vp === 0 ? 'true' : 'false'); }
+    if (t1) { t1.classList.toggle('on', vp === 1 && !feeMode); t1.setAttribute('aria-selected', (vp === 1 && !feeMode) ? 'true' : 'false'); }
+    if (t2) { t2.classList.toggle('on', feeMode); t2.setAttribute('aria-selected', feeMode ? 'true' : 'false'); }
+    setTxt('rk819Title', feeMode ? '표준 요금표' : TITLES[vp]); setTxt('rk819PgChip', feeMode ? '요금표' : ((vp + 1) + '/2'));
+    try {
+      var sc = document.getElementById('r819Sc' + vp);
+      if (sc) {
+        if (feeMode) {
+          var fh = document.getElementById('rk820FeeHead');
+          var top = fh ? Math.max(0, (fh.offsetTop - 8)) : 0;
+          sc.scrollTop = top;
+          try { window.__rk860bFeeScroll = { top: Math.round(sc.scrollTop), at: Date.now() }; } catch (eFs0) {}
+        } else sc.scrollTop = 0;
+      }
+    } catch (e0) {}
+    try { window.__rk819Page = vp; window.__rk860bFeeTabOn = feeMode; } catch (e1) {}
   }
   function onSync(c, att) {
     if (!R.mounted) return;
@@ -1362,9 +1385,14 @@
     wrap.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var b;
-      if ((b = t.closest('#rk819Close'))) { try { if ((R.visPage || 0) > 0) T().dsSetPage(0); else T().dsBack(); } catch (e0) {} return; }
+      if ((b = t.closest('#rk819Close'))) { try { if ((R.visPage || 0) > 0) { window.__rk860bFeeTab = false; T().dsSetPage(0, { silent: true }); } else T().dsBack(); } catch (e0) {} return; }
       if ((b = t.closest('#rk819ZoomBtn'))) { R.zoom = R.zoom >= 120 ? 100 : R.zoom + 10; var host = document.getElementById('rk819Host'); if (host) host.style.fontSize = (R.zoom === 100 ? '' : (R.zoom + '%')); b.textContent = R.zoom + '%'; return; }
-      if ((b = t.closest('[data-r819tab]'))) { T().dsSetPage(Number(b.getAttribute('data-r819tab'))); return; }
+      if ((b = t.closest('[data-r819tab]'))) {
+        var _tv = b.getAttribute('data-r819tab');
+        if (_tv === 'fee') { window.__rk860bFeeTab = true; try { T().dsSetPage(1, { silent: true }); } catch (eTb0) {} onPage(1); return; }
+        window.__rk860bFeeTab = false;
+        T().dsSetPage(Number(_tv)); return;
+      }
       if ((b = t.closest('#rk819LookupBtn'))) { openLookup({}); return; }
       if ((b = t.closest('[data-r819goto]'))) { T().dsSetPage(Number(b.getAttribute('data-r819goto'))); return; }
       if ((b = t.closest('.r819-acc > .acc-h'))) { toggleAcc(b); return; }

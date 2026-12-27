@@ -481,7 +481,7 @@
   }
   function renderStack() {
     var st = stackEl(); if (!st) return;
-    var show = isChatRoom() && S.cards.length > 0 && ytMode() !== 'banban' && ytMode() !== 'chat';
+    var show = isChatRoom() && S.cards.length > 0;   /* v860 2차 (#189850-3) — 반반→톡방 복귀 뒤에도 1줄 바 항상 보임 */
     var sig = show + '|' + S.cards.map(function (c) { return c.key + ':' + c.title + ':' + c.sub; }).join(',');
     if (sig !== S.stackSig) {
       S.stackSig = sig;

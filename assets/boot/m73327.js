@@ -2143,7 +2143,7 @@ try {
   });
 } catch (eR2) {}
 try {
-  window.rkCmapSetLayer = rkCmapSetLayer; window.rkCmapZoom = rkCmapZoom;
+  window.rkCmapSetLayer = rkCmapSetLayer; window.rkCmapZoom = rkCmapZoom; window.__rkCmap = rkCmap;
   window.rkCmapHere = rkCmapHere; window.rkCmapFold = rkCmapFold;
 } catch (eW) {}
 try {

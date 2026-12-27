@@ -505,7 +505,7 @@
     camera: { ico: '📷', title: '카메라 권한이 필요해요', sub: '사진 판독 · 차량 촬영 · 현장 기록에 써요',
       why: '레키가 <b>사진 판독</b>(번호판·부품·서류)을 찍어서 바로 읽어 드리기 위해 폰 카메라를 써요. 사진은 요청할 때만 찍고, 찍은 사진은 내 폰 안에만 있어요.',
       kinds: ['camera'] },
-    mic: { ico: '🎙️', title: '마이크 권한이 필요해요', sub: '「말로 다 한다」 · 「톡으로 말하기」에 써요',
+    mic: { ico: '🎙️', title: '마이크 권한이 필요해요', sub: '레키가 말을 들으려면 마이크만 허용해 주세요.\n카메라와 위치는 필요할 때 따로 여쭤볼게요.',
       why: '말로 레키에게 <b>질문하고 앱을 조종</b>하려면 마이크가 필요해요. 듣는 동안에만 마이크를 쓰고, 레키가 대답할 때는 꺼져요.',
       kinds: ['mic'] },
     location: { ico: '📍', title: '위치를 허용할까요?', sub: '내 주변 CCTV 보기 · 출발지 넣고 요금 보기에 써요',
@@ -569,6 +569,7 @@
     var P = PERM[kind];
     var set = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
     set('rkpIco', P.ico); set('rkpTitle', P.title); set('rkpSub', P.sub);
+    try { var _subEl = document.getElementById('rkpSub'); if (_subEl) _subEl.style.whiteSpace = (kind === 'mic') ? 'pre-line' : ''; } catch (eSub0) {}
     var why = document.getElementById('rkpWhy'); if (why) why.innerHTML = P.why;
     var kinds = document.getElementById('rkpKinds');
     if (kinds) {

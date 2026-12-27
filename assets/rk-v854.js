@@ -159,7 +159,7 @@
   /* ══════════════════════════════════════════════════════════════════════════
      [4] 우상단 미니 창 — 카메라 · 유튜브 · 네이버 · 문서 · 지도
      ══════════════════════════════════════════════════════════════════════════ */
-  var MINI_VIEWS = { youtube: 1, naver: 1, docset: 1, route: 1 };
+  var MINI_VIEWS = { youtube: 1, naver: 1, docset: 1 };   /* v860 2차 (#189702) — 경로 지도는 처음부터 100% 큰 화면(미니 창 제외) */
   function camOpenNow() { try { return !!(window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()); } catch (e) { return false; } }
   function miniEl(key) {
     if (key === 'camera') return id('ctCam');

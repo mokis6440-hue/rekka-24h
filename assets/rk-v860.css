@@ -703,3 +703,71 @@ html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-x{
   transform: translateY(-50%) !important;
 }
 html[data-rk860] body #talkRoot #rk852Stack > .rk852-card .rk852-x svg{ width: 10px !important; height: 10px !important; }
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v860 2차 — ① 스트리밍 말풍선 정상 폭 (#189570 · 1글자 세로 찌그러짐 0)
+             ② [← 뒤로] 버튼(서류 세트 · CCTV · 경로 지도) (#189429)
+             ③ 유튜브 미재생 안내 카드 (#189498)
+             ④ 구난동의서 서명 [지우기] 한 줄 고정 (#189470) · 만능 문서 3버튼 1줄 균형
+   ══════════════════════════════════════════════════════════════════════════ */
+html body #talkRoot #bubbles .tr-msg.tr-stream{ align-items: flex-end; }
+html body #talkRoot #bubbles .tr-msg.tr-stream > .tr-bub{
+  display: block; min-width: 120px; max-width: 86%; flex: 0 1 auto; width: auto;
+  white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; text-align: left;
+}
+html body #talkRoot #bubbles .tr-msg.tr-stream > .tr-bub > .tr-type-tx{
+  display: inline; font-size: inherit !important; font-weight: inherit !important; color: inherit !important;
+  line-height: inherit; letter-spacing: normal; white-space: pre-wrap;
+}
+
+.rk860b-back{
+  flex: 0 0 auto; white-space: nowrap; border: 1px solid rgba(11,45,77,.18); border-radius: 999px;
+  background: rgba(255,255,255,.86); color: #0b2d4d; font-weight: 800; font-size: 12.5px;
+  padding: 4px 10px; min-height: 28px; line-height: 1; display: inline-flex; align-items: center; gap: 4px;
+}
+#rk860bDsBack{ order: -1; margin-right: 2px; }
+#rk860bCctvBack, #rk860bRouteBack{ margin-right: 4px; }
+.tr-view-cctv .tr-view-head, .tr-view-route .tr-view-head{ flex-wrap: nowrap; gap: 4px; }
+.tr-view-cctv .tr-view-head > b, .tr-view-route .tr-view-head > b{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 구난동의서 서명 줄 — [지우기] »지우 / 기« 세로 줄바꿈 금지 */
+#cnSignClear, .r819-signclear, #rk819Host .r819-signclear{
+  white-space: nowrap !important; word-break: keep-all !important; flex: 0 0 auto !important;
+  writing-mode: horizontal-tb !important; min-width: 46px;
+}
+
+/* 만능 문서·동의서 팝업 — 닫기 중복 제거 후 3버튼 1줄 균형 */
+.talkRoot-classless .tr-qd-ft.tr-qd-btns{ display: flex; flex-wrap: nowrap; gap: 6px; }
+.tr-qd-ft.tr-qd-btns > button{ flex: 1 1 0; min-width: 0; white-space: nowrap; }
+
+/* 유튜브 미재생 안내 카드 */
+.rk860b-ytfb{
+  position: absolute; left: 10px; right: 10px; bottom: 46px; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 12px 12px 12px; border-radius: 14px; background: rgba(8,18,36,.82); color: #fff;
+  box-shadow: 0 10px 24px rgba(0,0,0,.32); text-align: center;
+}
+.rk860b-ytfb-tx{ font-size: 14px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.rk860b-ytfb-go{
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px;
+  border-radius: 999px; background: #fee500; color: #1a1a1a; font-weight: 900; font-size: 14px; text-decoration: none;
+}
+.rk860b-ytfb-again{
+  border: 1px solid rgba(255,255,255,.45); background: transparent; color: #fff; border-radius: 999px;
+  font-weight: 700; font-size: 12.5px; padding: 4px 12px; min-height: 28px;
+}
+
+/* ══ v860 2차 (#189377) — 도로 CCTV 목록 시트: 탭 1줄 통합(시트 탭 줄만) + 빠른 칩 줄바꿈(끝 잘림 0) ══ */
+html[data-rk860] .tr-view-cctv .rk860-cctv-quick{
+  flex-wrap: wrap; overflow-x: visible; row-gap: 5px;
+}
+html[data-rk860] .tr-view-cctv .rk860-cctv-quick .rk860-quickchip{ flex: 0 0 auto; max-width: 100%; white-space: nowrap; }
+/* 목록 시트(#cctv-sheet)가 열려 있으면 시트 자체 탭 줄(실시간·녹화·고속도로·일반국도·전용도로·시내도로)만 보여 → 위아래 2줄 중복 0 */
+html[data-rk860] body.rk860-sheet-on .tr-view-cctv .rk860-cctvbar{ display: none !important; }
+/* 1·2번 칸 ↔ «경로 없음» 줄 사이 빈 흰 여백 축소 */
+html[data-rk860] #cctv-sheet #cctv-duo{ margin-bottom: 2px !important; }
+html[data-rk860] #cctv-sheet #rk814-cctvtools{ margin: 2px 0 2px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+html[data-rk860] #cctv-sheet .rk842-route-none, html[data-rk860] #cctv-sheet #rk842RouteRow{ margin: 0 !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+html[data-rk860] #cctv-sheet #rk842RouteRow + *{ margin-top: 0 !important; }
+html[data-rk860] #cctv-sheet .rkc-rt-st{ min-height: 0 !important; }

@@ -92,7 +92,7 @@
   }
 
   function describe(kind) {
-    if (kind === 'mic') return '레키와 말로 대화하려면 마이크를 한 번만 허용해 주세요.';
+    if (kind === 'mic') return '레키가 말을 들으려면 마이크만 허용해 주세요.\n카메라와 위치는 필요할 때 따로 여쭤볼게요.';
     if (kind === 'cam') return '현장 사진·등록증을 찍으려면 카메라를 한 번만 허용해 주세요.';
     return '현위치·가까운 도로 CCTV를 보려면 위치를 한 번만 허용해 주세요.';
   }
@@ -113,7 +113,7 @@
     d.setAttribute('aria-label', TX[kind] + ' 허용 안내');
     d.innerHTML = '<div class="rkp-card">'
       + '<b class="rkp-ttl">' + TX[kind] + ' 허용이 필요해요</b>'
-      + '<p class="rkp-sub">' + describe(kind) + '</p>'
+      + '<p class="rkp-sub" style="white-space:pre-line">' + describe(kind) + '</p>'
       + '<div class="rkp-row"><span class="rkp-ico">' + iconOf(kind) + '</span>'
       + '<span class="rkp-tx"><b>' + TX[kind] + '</b><i>' + (kind === 'mic' ? '말로 묻기 · 음성 통화' : kind === 'cam' ? '현장 사진 · 등록증 자동 입력' : '현위치 · 가까운 도로 CCTV') + '</i></span>'
       + '<span class="rkp-st ' + (denied ? 'no' : 'wait') + '">' + (denied ? '차단됨' : '확인 필요') + '</span></div>'

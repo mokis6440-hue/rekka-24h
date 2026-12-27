@@ -26,6 +26,8 @@
     compound: { active: false, steps: [], baseDepth: 0, pushes: 0, doneAt: 0, block: false, blockUntil: 0, blocked: 0 },
     apply: { n: 0, last: null, log: [] },
     mic: { cur: 0, t0: 0, t1: 0, retries: 0, retryAt: 0 },
+    ytFb: { vid: '', since: 0, playing: false, shown: 0, ms: 5000 },
+    back: { doc: 0, cctv: 0, route: 0 },
     role: 'towed',
     log: []
   };
@@ -1420,12 +1422,20 @@
       if (S.compound.block && now() > S.compound.blockUntil) { S.compound.block = false; }
       var cam = id('ctCam');
       if (cam && !cam.hidden) ensureCamBar();
-      if (viewNow() === 'cctv') ensureCctvBar();
-      if (viewNow() === 'docset') { wrapDocsetOpen(); tickRoleBar(); docsetExpandNow('tick'); }
-      if (viewNow() === 'youtube') { ytFullExpandNow(); ytEmptyClean(); }
+      if (viewNow() === 'cctv') { ensureCctvBar(); ensureBackBtns(); }
+      if (viewNow() === 'docset') { wrapDocsetOpen(); tickRoleBar(); docsetExpandNow('tick'); ensureBackBtns(); }
+      else if (window.__rk860bFeeTab) { window.__rk860bFeeTab = false; window.__rk860bFeeScrolled = 0; }
+      if (viewNow() === 'route') ensureBackBtns();
+      if (viewNow() === 'youtube') { ytFullExpandNow(); ytEmptyClean(); tickYtFallback(); }
       tickZoomTargets();
       bindMainSwipe();
-      if (id('cctv-sheet')) { ensureSheetRoadTabs(); ensureCctvRefresh(); tickChipCount(); tickCctvRoomLayout(); }
+      if (id('cctv-sheet')) {
+        var shv = id('cctv-sheet');
+        var shOn = !!(shv && !shv.hidden);
+        if (document.body.classList.contains('rk860-sheet-on') !== shOn) document.body.classList.toggle('rk860-sheet-on', shOn);
+        ensureSheetRoadTabs(); ensureCctvRefresh(); tickChipCount(); tickCctvRoomLayout();
+        if (shOn) cctvLocFallbackTick();
+      } else if (document.body.classList.contains('rk860-sheet-on')) document.body.classList.remove('rk860-sheet-on');
       tickYoutube();
       tickMicBuffer();
       /* 복합 명령 레일: 포갠 화면을 모두 닫으면(baseDepth 이하) 숨김 */
@@ -1437,6 +1447,167 @@
       }
       if ((S.ticks % 10) === 1) markOutsideMenu();
     } catch (e) { log('tickErr', String(e)); }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     v860 2차 (#189429 · #189470) — [← 뒤로] 버튼 확보
+       · 서류 세트(구난동의서·요금표·계산서): 1페이지면 동의서, 2페이지(요금표/계산서)면 계산서→1페이지(동의서)
+         …가 아니라: 페이지가 있으면 첫 장(동의서)으로, 첫 장이면 홈으로 바로 나간다(dsBack — 루프 0)
+       · 도로 CCTV·경로 지도: ← 뒤로 = goBackView(직전 화면)
+     ══════════════════════════════════════════════════════════════════════════ */
+  function dsBackClick() {
+    var T0 = T(); if (!T0) return;
+    try {
+      var onPg = q('#rk819Host .r819-page.on');
+      var vp = onPg ? Number(onPg.getAttribute('data-rk819p') || 0) : 0;
+      if (vp > 0) { window.__rk860bFeeTab = false; if (T0.dsSetPage) T0.dsSetPage(0, { silent: true }); S.back.doc++; return; }
+      if (T0.dsBack) T0.dsBack(); else if (T0.openView) T0.openView('home', { raw: '' });
+      S.back.doc++;
+    } catch (e0) { log('dsBackClickErr', String(e0)); }
+  }
+  function viewBackClick() {
+    var T0 = T();
+    try { if (T0 && T0.goBackView && T0.goBackView()) return; } catch (e0) {}
+    try { if (T0 && T0.openView) T0.openView('home', { raw: '' }); } catch (e1) {}
+  }
+  function ensureBackBtns() {
+    var v = viewNow();
+    if (v === 'docset') {
+      /* 요금표 탭 직행 — 페이지가 그려진 뒤 요금 항목(#rk820FeeHead) 위치로 한 번만 스크롤 */
+      try {
+        if (window.__rk860bFeeTab === true && window.__rk860bFeeScrolled !== true) {
+          var sc = id('r819Sc1'), fh = id('rk820FeeHead');
+          if (sc && fh && fh.offsetTop > 0) {
+            sc.scrollTop = Math.max(0, fh.offsetTop - 8);
+            if (sc.scrollTop > 0 || fh.offsetTop <= 8) { window.__rk860bFeeScrolled = (window.__rk860bFeeScrolled || 0) + 1; try { window.__rk860bFeeScroll = { top: Math.round(sc.scrollTop), at: now() }; } catch (eFs1) {} }
+          }
+        }
+      } catch (eFs2) {}
+      var row = q('#rk819Top .r819-toprow');
+      if (row && !id('rk860bDsBack')) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.id = 'rk860bDsBack'; b.className = 'rk860b-back';
+        b.textContent = '← 뒤로'; b.setAttribute('aria-label', '뒤로 — 서류 세트에서 나가기');
+        b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); dsBackClick(); });
+        row.insertBefore(b, row.firstChild);
+        S.back.doc++;
+      }
+    } else if (v === 'cctv') {
+      var head = q('.tr-view-cctv .tr-view-head');
+      if (head && !id('rk860bCctvBack')) {
+        var b2 = document.createElement('button');
+        b2.type = 'button'; b2.id = 'rk860bCctvBack'; b2.className = 'tr-mini-btn rk860b-back';
+        b2.textContent = '← 뒤로'; b2.setAttribute('aria-label', '뒤로 — 도로 CCTV에서 나가기');
+        b2.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); S.back.cctv++; viewBackClick(); });
+        head.insertBefore(b2, head.firstChild);
+      }
+    } else if (v === 'route') {
+      var rhead = q('.tr-view-route .tr-view-head');
+      if (rhead && !id('rk860bRouteBack')) {
+        var b3 = document.createElement('button');
+        b3.type = 'button'; b3.id = 'rk860bRouteBack'; b3.className = 'tr-mini-btn rk860b-back';
+        b3.textContent = '← 뒤로'; b3.setAttribute('aria-label', '뒤로 — 경로 지도에서 나가기');
+        b3.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); S.back.route++; viewBackClick(); });
+        rhead.insertBefore(b3, rhead.firstChild);
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     v860 2차 (#189498 · steering #189850-1) — 유튜브 미재생(불러오는 중·검은 화면) 안내
+       · 영상이 열리고 5초 안에 재생 신호(playerState 1/3)가 없으면
+         «앱 안에서 재생이 막혔어요. 유튜브 앱으로 열까요?» + [유튜브 앱으로 열기]
+       · 재생 중이면 어떤 안내도 띄우지 않는다 · 영상이 바뀌면 다시 5초부터
+     ══════════════════════════════════════════════════════════════════════════ */
+  var YT_FB_MSG = '앱 안에서 재생이 막혔어요. 유튜브 앱으로 열까요?';
+  var YT_FB_BTN = '유튜브 앱으로 열기';
+  try {
+    window.addEventListener('message', function (e) {
+      try {
+        if (!e || !e.data) return;
+        if (e.origin && e.origin.indexOf('youtube') < 0) return;
+        var d = e.data; if (typeof d === 'string') { if (d.charAt(0) !== '{') return; d = JSON.parse(d); }
+        if (!d || typeof d !== 'object') return;
+        var st = null;
+        if (d.event === 'onStateChange') st = d.info;
+        else if (d.event === 'infoDelivery' && d.info && d.info.playerState != null) st = d.info.playerState;
+        if (st != null && (Number(st) === 1 || Number(st) === 3)) {
+          var fr = id('ytFrame'); var vid = fr ? (fr.getAttribute('data-vid') || '') : '';
+          if (d.vid && vid && String(d.vid) !== String(vid)) return;
+          S.ytFb.playing = true;
+          hideYtFallbackCard();
+        }
+      } catch (e0) {}
+    });
+  } catch (eW) {}
+  function hideYtFallbackCard() {
+    var c = id('rk860bYtFb'); if (c && c.parentNode) c.parentNode.removeChild(c);
+  }
+  function showYtFallbackCard(vid) {
+    if (id('rk860bYtFb')) return;
+    var wrapEl = id('ytPlayerWrap'); if (!wrapEl) return;
+    var url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid || '');
+    var box = document.createElement('div');
+    box.id = 'rk860bYtFb'; box.className = 'rk860b-ytfb'; box.setAttribute('role', 'alert');
+    box.innerHTML = '<b class="rk860b-ytfb-tx">' + esc(YT_FB_MSG) + '</b>'
+      + '<a class="rk860b-ytfb-go" id="rk860bYtGo" href="' + url + '" target="_blank" rel="noopener">' + esc(YT_FB_BTN) + '</a>'
+      + '<button type="button" class="rk860b-ytfb-again" id="rk860bYtAgain">다시 시도</button>';
+    wrapEl.appendChild(box);
+    var ag = box.querySelector('#rk860bYtAgain');
+    if (ag) ag.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var fr = id('ytFrame');
+      S.ytFb.playing = false; S.ytFb.since = now();
+      hideYtFallbackCard();
+      try { if (fr && fr.getAttribute('data-vid')) { var src = fr.src; fr.src = 'about:blank'; setTimeout(function () { try { fr.src = src; } catch (e0) {} }, 60); } } catch (e1) {}
+    });
+    S.ytFb.shown++;
+    try { window.__rk860bYtFb = { vid: vid, at: now(), msg: YT_FB_MSG, btn: YT_FB_BTN, shown: S.ytFb.shown }; } catch (e2) {}
+  }
+  function tickYtFallback() {
+    var fr = id('ytFrame');
+    var vid = (fr && !fr.hidden) ? String(fr.getAttribute('data-vid') || '') : '';
+    if (!vid) { S.ytFb.vid = ''; S.ytFb.since = 0; S.ytFb.playing = false; hideYtFallbackCard(); return; }
+    if (S.ytFb.vid !== vid) { S.ytFb.vid = vid; S.ytFb.since = now(); S.ytFb.playing = false; hideYtFallbackCard(); return; }
+    if (S.ytFb.playing) { hideYtFallbackCard(); return; }
+    if (S.ytFb.since && (now() - S.ytFb.since) >= S.ytFb.ms) showYtFallbackCard(vid);
+  }
+  function ytFbForce(vid) { S.ytFb = { vid: vid || 'test', since: now() - 6000, playing: false, shown: S.ytFb.shown, ms: S.ytFb.ms }; tickYtFallback(); return !!id('rk860bYtFb'); }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     v860 2차 (#189377) — 위치 권한 없는 브라우저에서도 «위치 확인 필요 — [현위치]» 검은 화면 대신
+       지도 중심 좌표 주변의 고속도로·국도 CCTV 로 자동 폴백
+       · 지도(rkCmap)가 있으면 그 중심 좌표, 없으면 지도 기본 중심(한반도 중앙 37.5, 127.0)
+       · 폴백으로 가져온 목록에는 label «지도 중심 주변» · 15초에 1번까지만 재시도
+     ══════════════════════════════════════════════════════════════════════════ */
+  function cctvMapCenter() {
+    try {
+      var cm = window.__rkCmap || window.rkCmap;
+      if (cm && cm.map && typeof cm.map.getCenter === 'function') {
+        var c = cm.map.getCenter();
+        if (c && isFinite(c.lat) && isFinite(c.lng)) return { lat: Number(c.lat), lng: Number(c.lng), src: 'map' };
+      }
+    } catch (e0) {}
+    return { lat: 37.5, lng: 127.0, src: 'default' };
+  }
+  function cctvLocFallbackTick() {
+    var C = window.rkCctv; if (!C) return;
+    var need = false;
+    try { var f = window.__rkCctvGeoFb; if (f && f.needLoc && (now() - f.at) < 9000) need = true; } catch (e1) {}
+    if (!need) {
+      var st = q('#cctv-sheet .rkc-rt-st, #cctv-sheet #cctv-listnote');
+      if (st && /위치 확인 필요/.test(String(st.textContent || ''))) need = true;
+    }
+    if (!need) return;
+    if (S.cctv.fbAt && (now() - S.cctv.fbAt) < 15000) return;
+    var ctr = cctvMapCenter();
+    S.cctv.fbAt = now(); S.cctv.fbN = (S.cctv.fbN || 0) + 1; S.cctv.fbSearchDone = false;
+    /* rk-v829 의 위치 게이트는 «지도·부근·검색» 라벨이 붙은 point 를 명시적 위치로 통과시킨다
+       (fallback:true 면 다시 막아 «위치 확인 필요»로 돌아가므로 center 표시 + 라벨에 «지도» 포함) */
+    try { C.point = { lat: ctr.lat, lng: ctr.lng, label: '지도 중심 주변', center: true }; } catch (e2) {}
+    try { window.__rk860bCctvFb = { lat: ctr.lat, lng: ctr.lng, src: ctr.src, at: now(), n: S.cctv.fbN, label: '지도 중심 주변' }; } catch (e3) {}
+    try { if (window.rkCctvBlank) window.rkCctvBlank(false); } catch (e4) {}
+    try { if (typeof window.rkCctvLoad === 'function') window.rkCctvLoad({ restart: true, silent: true, keep: true, geoFallback: true }); } catch (e5) {}
   }
 
   /* ══ exports ══ */
@@ -1458,6 +1629,9 @@
     zoom: { attach: zoomAttach, active: activeZoomTarget, state: function () { var z = activeZoomTarget(); return z ? z.state() : null; }, set: function (v, tx, ty) { var z = activeZoomTarget(); return z ? z.set(v, tx, ty) : null; }, zoomBy: function (d) { var z = activeZoomTarget(); return z ? z.zoomBy(d) : null; }, reset: function () { var z = activeZoomTarget(); return z ? z.reset() : null; }, list: function () { return MZ.list.map(function (z) { return z.state(); }); }, gestures: function () { return MZ.gestures; }, min: ZOOM_MIN, max: ZOOM_MAX },
     ytGoBack: ytGoBack, micBuffer: tickMicBuffer, sheetRoad: function () { return SR.road || 'hw'; }, setSheetRoad: setSheetRoad, refreshCctv: cctvRefreshAll,
     onVisionResult: onVisionResult, applyVisionToDocs: applyVisionToDocs, setCarRole: setCarRole, pickDocFields: pickDocFields, docsetExpandNow: docsetExpandNow,
+    cctvFallback: { tick: cctvLocFallbackTick, center: cctvMapCenter, state: function () { return { fbAt: S.cctv.fbAt, fbN: S.cctv.fbN, info: window.__rk860bCctvFb || null, point: (window.rkCctv && window.rkCctv.point) || null, n: (window.rkCctv && window.rkCctv.items || []).length }; } },
+    back: { ds: dsBackClick, view: viewBackClick, ensure: ensureBackBtns, state: function () { return { doc: S.back.doc, cctv: S.back.cctv, route: S.back.route, hasDs: !!id('rk860bDsBack'), hasCctv: !!id('rk860bCctvBack'), hasRoute: !!id('rk860bRouteBack') }; } },
+    ytFallback: { YT_FB_MSG: YT_FB_MSG, YT_FB_BTN: YT_FB_BTN, ms: function () { return S.ytFb.ms; }, state: function () { return { vid: S.ytFb.vid, playing: S.ytFb.playing, shown: S.ytFb.shown, card: !!id('rk860bYtFb'), msg: (id('rk860bYtFb') ? txt(q('.rk860b-ytfb-tx', id('rk860bYtFb'))) : ''), btn: (id('rk860bYtGo') ? txt(id('rk860bYtGo')) : ''), href: (id('rk860bYtGo') ? id('rk860bYtGo').getAttribute('href') : '') }; }, force: ytFbForce },
     CCTVS: CCTVS.slice(), QUICKS: QUICKS.slice(), CAM_CHIPS: CAM_CHIPS.slice(), CCTVS_MAP: CCTVS_MAP
   };
 
