@@ -40,6 +40,7 @@
     camClicks: 0, camOpens: 0, camFails: 0, camFbOpens: 0,
     admOpens: 0, admOk: 0, admFail: 0,
     roadDrops: 0, roadGuardHides: 0, roadNote: '', roadFetches: 0,
+    foldTaps: 0, foldSwipes: 0, sweepN: 0, radarHidden: 0, stateHidden: 0,
     err: ''
   };
   try { var fv = localStorage.getItem(FOLD_KEY); if (fv === '0' || fv === '1') S.fold = fv; } catch (eF0) {}
@@ -387,6 +388,144 @@
     return true;
   }
 
+  /* ══════════════════════════════════════════════════════════════════════════
+     ★ v860m 17번 — 하단 «▾ 펼치기 — 메뉴 · 검색 · 하단 버튼» 터치 보강
+       · 실폰 #195717: 손끝이 조금만 움직여도 클릭이 취소돼 «안 열림» → 터치 이동 12px 이내면 1회 토글
+       · 좌우로 밀면(≥ 40px) 페이지 전환(rkCctvPage)으로 넘겨 «펼치기» 와 부딪히지 않게
+     ══════════════════════════════════════════════════════════════════════════ */
+  function foldToggle() {
+    var f = window.__rk857 && typeof window.__rk857.fold === 'function' ? window.__rk857.fold : null;
+    if (f) { try { var v = f(); S.foldTaps++; try { window.__rk860mFold = { at: now(), fold: document.documentElement.getAttribute('data-rk857-fold'), n: S.foldTaps }; } catch (e0) {} return v; } catch (e1) {} }
+    return null;
+  }
+  function wireFoldTap() {
+    var btn = id('rk857CctvFoldBtn'); if (!btn || btn.__rk860mTap) return;
+    btn.__rk860mTap = 1;
+    var sx = 0, sy = 0, st = 0, moved = false;
+    btn.addEventListener('touchstart', function (e) {
+      var t = e.touches && e.touches[0]; if (!t) return;
+      sx = t.clientX; sy = t.clientY; st = now(); moved = false;
+    }, { passive: true });
+    btn.addEventListener('touchmove', function (e) {
+      var t = e.touches && e.touches[0]; if (!t) return;
+      if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) moved = true;
+    }, { passive: true });
+    btn.addEventListener('touchend', function (e) {
+      var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        /* 좌우 스와이프 — 모니터 ↔ 목록 ↔ 설명서 페이지 전환 (펼치기 토글과 안 부딪힘) */
+        try { e.preventDefault(); } catch (e0) {}
+        S.foldSwipes++;
+        var cur = (typeof window.rkCctvPageNow === 'function') ? Number(window.rkCctvPageNow()) || 1 : 1;
+        var nxt = dx < 0 ? Math.min(3, cur + 1) : Math.max(1, cur - 1);
+        if (typeof window.rkCctvPage === 'function') { try { window.rkCctvPage(nxt); } catch (e1) {} }
+        try { window.__rk860mFoldSwipe = { dir: dx < 0 ? 1 : -1, from: cur, to: nxt, at: now() }; } catch (e2) {}
+        return;
+      }
+      if (moved || now() - st > 900) return;
+      /* 탭 — 합성 click 을 막고 직접 1회 토글 (두 번 토글 0) */
+      try { e.preventDefault(); } catch (e3) {}
+      foldToggle();
+    }, { passive: false });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     ★ v860m 17번 ② [상황실] 멀티뷰 박스(#cctv-mv) — m73327.js rkCctvMvOpen 이 쓰는 컨테이너
+     ══════════════════════════════════════════════════════════════════════════ */
+  function ensureMvBox() {
+    var box = id('cctv-mv');
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'cctv-mv'; box.className = 'cctv-mv'; box.hidden = true;
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '상황실 멀티뷰 — 관심 CCTV 여러 칸');
+    box.innerHTML = '<div class="rk860m-mv-hd"><b id="cctv-mv-cnt">관심 CCTV 멀티뷰</b>'
+      + '<button type="button" id="cctv-mv-x" aria-label="상황실 멀티뷰 닫기">✕ 닫기</button></div>'
+      + '<div id="cctv-mv-grid"></div>';
+    document.body.appendChild(box);
+    var x = id('cctv-mv-x');
+    if (x) x.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} try { window.rkCctvMvClose(false); } catch (e1) {} });
+    return box;
+  }
+  try {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      if (t.closest('#cctv-mvbtn')) { try { ensureMvBox(); } catch (eM) {} }
+    }, true);
+  } catch (eMvC) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     ★ v860m 16번 ② 탭·카드·버튼 «빛 한 바퀴» 스윕 (#196127·#196137·#196158)
+       · 누를 때만 1회(0.85초) — 평소엔 아무 애니메이션 없음 (배터리·발열 0)
+     ══════════════════════════════════════════════════════════════════════════ */
+  var SWEEP_SEL = '.rk860h-roadbox, #cctv-sheet .cctv-tab, #goNow .dv-step, #rk834SatGo button, #pfDeck .tr-pf-card, #photoBtn, #contBtn, #rk860lReelBar button';
+  function sweepAt(t) {
+    try {
+      if (!t || !t.closest) return;
+      var el = t.closest(SWEEP_SEL); if (!el) return;
+      /* 화면에 떠 있는 한 겹(겹침 0) — 버튼이 잠시 뒤 다시 그려져도(도로 탭 전환 등) 같은 자리에서 1회 훑는다 */
+      var old = document.querySelector('.rk860m-sweepring'); if (old && old.parentNode) old.parentNode.removeChild(old);
+      var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
+      var cs = null; try { cs = getComputedStyle(el); } catch (e0) {}
+      var ring = document.createElement('i'); ring.className = 'rk860m-sweepring'; ring.setAttribute('aria-hidden', 'true');
+      ring.style.left = Math.round(r.left) + 'px'; ring.style.top = Math.round(r.top) + 'px';
+      ring.style.width = Math.round(r.width) + 'px'; ring.style.height = Math.round(r.height) + 'px';
+      ring.style.borderRadius = (cs && cs.borderRadius) || '10px';
+      document.body.appendChild(ring);
+      S.sweepN++;
+      try { window.__rk860mSweep = { at: now(), id: el.id || '', cls: String(el.className || '').slice(0, 40), n: S.sweepN, r: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }; } catch (e2) {}
+      setTimeout(function () { try { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); } catch (e3) {} }, 900);
+    } catch (e) {}
+  }
+  try { document.addEventListener('click', function (e) { sweepAt(e.target); }, true); } catch (eSw) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     ★ v860m 18번 — CCTV 영상 «실제 재생 중»이면 레이더 즉시 숨김 (6분할·1창·2창·4+1 공통)
+       · 실폰 #195768: 영상이 나오는데도 레이더 원이 남아 있음 → 재생 조건을 상태 클래스와 무관하게 직접 확인
+     ══════════════════════════════════════════════════════════════════════════ */
+  function playingNow(v) {
+    if (!v) return false;
+    try {
+      if (v.hidden) return false;
+      if (v.paused || v.ended) return false;
+      if (v.readyState < 2) return false;
+      if (v.videoWidth && v.videoWidth > 0) return true;      /* 실제 프레임 디코드 확인 */
+      return v.getClientRects().length > 0 && v.clientWidth > 8;
+    } catch (e0) { return false; }
+  }
+  function syncRadarPlay() {
+    try {
+      var grid = id('cctvGrid');
+      if (grid) {
+        qa('.tr-cctv-card', grid).forEach(function (card) {
+          var v = card.querySelector('video');
+          if (!playingNow(v)) return;
+          if (!card.classList.contains('rk860m-playing')) card.classList.add('rk860m-playing');
+          if (card.classList.contains('is-loading')) card.classList.remove('is-loading');
+          if (!card.classList.contains('is-ready')) card.classList.add('is-ready');
+          if (card.classList.contains('rk853-timeout')) card.classList.remove('rk853-timeout');
+          var r = card.querySelector('.rk853-radar');
+          if (r && r.style.display !== 'none') { r.style.display = 'none'; S.radarHidden++; }
+        });
+      }
+      /* 1창(#cctv-state) · 2창(#cctv-state2) — 재생 중이면 「다시 연결 중…」 레이더 덮개 숨김 */
+      [['cctv-state', 'cctv-video'], ['cctv-state2', 'cctv-video2']].forEach(function (p) {
+        var st = id(p[0]); if (!st || st.hidden) return;
+        var v = id(p[1]);
+        var altV = null;
+        if (!v) { var s2 = id(p[0] === 'cctv-state' ? 'cctv-stage' : 'cctv-stage2'); if (s2) altV = s2.querySelector('video'); }
+        if (playingNow(v || altV)) { st.hidden = true; S.stateHidden++; }
+      });
+      /* 4+1 상황실 타일 — 로딩 레이더(.tr-mm-ph)가 재생 중에 남아 있으면 숨김 */
+      qa('#cctv-room .rkc-rt, #cctv-room .tr-mm-tile').forEach(function (tile) {
+        var v = tile.querySelector('video');
+        if (!playingNow(v)) return;
+        var ph = tile.querySelector('.tr-mm-ph');
+        if (ph && ph.parentNode) { ph.style.display = 'none'; S.radarHidden++; }
+      });
+    } catch (e1) { S.err = String(e1); }
+  }
+
   /* 좁은 폭 — 상단 부제를 짧게 (1줄 잘림 0). 전문은 data-full 에 */
   var SHORT_SUB = { guest: '전국 렉카 관제', drv: '기사 모드', adm: '관리자 모드' };
   var FULL_HEAD = { guest: '전국 렉카 관제', drv: '기사 모드', adm: '관리자' };
@@ -417,6 +556,8 @@
       if (viewNow() === 'cctv') { ensureFoldBar(); roadGuard(); }
       applyFold();
       shortPubSub();
+      wireFoldTap();
+      syncRadarPlay();
     } catch (e) { S.err = String(e); }
   }
 
@@ -444,7 +585,9 @@
         camClicks: S.camClicks, camOpens: S.camOpens, camFails: S.camFails, camFbOpens: S.camFbOpens,
         admOpens: S.admOpens, admOk: S.admOk, admFail: S.admFail, admOpen: !!(adm && !adm.hidden),
         roadDrops: S.roadDrops, roadGuardHides: S.roadGuardHides, roadNote: S.roadNote, roadFetches: S.roadFetches,
-        road: cs.road || '', quick: cs.quick || ''
+        road: cs.road || '', quick: cs.quick || '',
+        foldTaps: S.foldTaps, foldSwipes: S.foldSwipes, sweepN: S.sweepN, radarHidden: S.radarHidden, stateHidden: S.stateHidden,
+        mvBox: !!id('cctv-mv'), mvOpen: !!(id('cctv-mv') && !id('cctv-mv').hidden)
       };
     }
   };

@@ -1046,6 +1046,19 @@
     for (var i = 0; i < ids.length; i++) { if (ytFrameLive(id(ids[i]))) return true; }
     return false;
   }
+  /* v860m 19번 — «앱 안에서 재생이 막혔어요» 안내가 떠 있으면(차단 패널·미재생 카드) 그 위에 줌 바를 얹지 않는다.
+     실폰 #195800: 우측 «+ 1.5x − 1x» 줌 바가 «열까요?» 글씨 끝을 가리던 겹침 제거 */
+  function ytBlockedNow() {
+    try {
+      var w = id('ytPlayerWrap'); if (!w) return false;
+      if (w.classList.contains('is-empty')) return true;
+      if (q('.tr-yt-blocked', w)) return true;
+      var fb = id('rk860bYtFb'); if (fb && !fb.hidden) return true;
+      if (q('.rk852-panefb:not([hidden])', w)) return true;
+      var pwb = q('.rk848-pip-err', w); if (pwb && !pwb.hidden) return true;
+    } catch (e0) {}
+    return false;
+  }
   /* 줌 컨트롤(＋ － 1x) — 유튜브·홍보영상(iframe·영상) 위에 떠서 확대/원복 */
   function activeZoomTarget() {
     var v = viewNow();
@@ -1066,7 +1079,7 @@
                    목록 글씨를 가리지 않는다 → 핀치로 확대(z > 1)했을 때만 영상(#reelWrap) 안쪽에 띄운다 */
     var reelZ = null;
     if (v === 'reel') { var rv0 = id('reelVideo'); reelZ = rv0 && rv0.__rk860Zoom; }
-    var want = (v === 'youtube') ? ytVideoLive()
+    var want = (v === 'youtube') ? (ytVideoLive() && !ytBlockedNow())
       : (v === 'reel') ? !!(reelZ && reelZ.on && reelZ.z > 1.001)
       : (v === 'cctv' && q('#cctv-player.rk-fs, #cctv-player.rk-rot'));
     var ctl = id('rk860ZoomCtl');
@@ -1574,6 +1587,7 @@
       try { if (fr && fr.getAttribute('data-vid')) { var src = fr.src; fr.src = 'about:blank'; setTimeout(function () { try { fr.src = src; } catch (e0) {} }, 60); } } catch (e1) {}
     });
     S.ytFb.shown++;
+    try { if (window.__talk && typeof window.__talk.ytBlockedReplyNote === 'function') window.__talk.ytBlockedReplyNote(); } catch (eFbN) {}
     try { window.__rk860bYtFb = { vid: vid, at: now(), msg: YT_FB_MSG, btn: YT_FB_BTN, shown: S.ytFb.shown }; } catch (e2) {}
   }
   function tickYtFallback() {
@@ -1854,6 +1868,7 @@
   }
 
   /* ══ exports ══ */
+  window.__rk860mYtBlocked = function () { return ytBlockedNow(); };
   window.__rk860 = {
     ver: V, tick: tick,
     state: function () {

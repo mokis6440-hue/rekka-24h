@@ -3549,10 +3549,33 @@
      → 유튜브/youtube 와 명령 동사를 걷어내고 검색어(q)만 남긴다. */
   var YT_HEAD_RE = /(?:^|\s)(?:유튜브|유투브|youtube)(?:에서|에다가|에다|에|로는|로|쪽으로|쪽|검색창)?(?=\s|$)/gi;
   var YT_VERB_RE = /(?:^|\s)(?:검색해\s*줘요?|검색해\s*줘|검색해|검색해서|검색|찾아\s*줘요?|찾아\s*줘|찾아봐\s*줘?|찾아봐|찾아서|찾아|틀어\s*줘요?|틀어\s*줘|틀어봐|틀어볼래|틀어서|틀어|열어\s*줘요?|열어\s*줘|열어서|열어봐|열어|보여\s*줘요?|보여\s*줘|보여줄래|보여봐|보여|켜\s*줘요?|켜\s*줘|켜봐|켜|재생해\s*줘요?|재생해\s*줘|재생해|재생|들려\s*줘요?|들려\s*줘|들려줘|들려|들어\s*줘요?|들어\s*줘|들어줘|들어|시작해\s*줘요?|시작해|시작|해\s*줘요?|해\s*줘|줘요?|볼래|볼까|보자|좀|한번|빨리|제발)(?=\s|$)/g;
+  /* ══ v860m — 유튜브 음성 오인식 보정 (실폰 #195800: «이선이 소녀 얘기도 좀 들어봐» → «이선희 소녀의 기도») ══
+     · 흔한 가수명·곡명 오인식과 «들어봐→틀어봐» 만 좁게 보정한다(검색어를 함부로 바꾸지 않음). */
+  function rkYtSpeechFix(q) {
+    var t = String(q || '').replace(/\s+/g, ' ').trim();
+    if (!t) return t;
+    /* 가수명 */
+    t = t.replace(/이선\s*(?:이|의|히|휘)(?=\s|$|의|가|를|노래|곡|소녀)/g, '이선희');
+    t = t.replace(/임\s*영\s*[운옹웡]/g, '임영웅');
+    t = t.replace(/이찬\s*[언얼]/g, '이찬원');
+    t = t.replace(/장윤\s*전/g, '장윤정');
+    t = t.replace(/김연\s*장/g, '김연자');
+    t = t.replace(/송가\s*린/g, '송가인');
+    t = t.replace(/나훈\s*가/g, '나훈아');
+    t = t.replace(/정동\s*원/g, '정동원');
+    /* 곡명 — «소녀 얘기도» · «소녀의 얘기도» → «소녀의 기도» */
+    t = t.replace(/소녀\s*(?:의\s*)?(?:얘기(?:도)?|이야기(?:도)?|기도)/g, '소녀의 기도');
+    /* 재생 동사 — «들어봐» → «틀어봐» */
+    t = t.replace(/들어\s*봐/g, '틀어봐');
+    return t.replace(/\s+/g, ' ').trim();
+  }
   function parseYoutubeQuery(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!/(유튜브|유투브|youtube)/i.test(s)) return null;
     var q = s.replace(/^(?:레키야|레키)\s*[,，]?\s*/i, '');
+    /* v860m — 음성 오인식 보정을 먼저: «이선이→이선희» · «소녀 얘기도→소녀의 기도» · «들어봐→틀어봐»
+       (뒤의 동사 토큰 제거 단계에서 «틀어봐» 가 정리되도록 맨 앞에서 바꾼다) */
+    try { var _qf0 = rkYtSpeechFix(q); if (_qf0 && _qf0 !== q) { try { window.__talkYtSpeechFix = { from: q, to: _qf0, at: Date.now() }; } catch (eYsf0) {} q = _qf0; } } catch (eYsf1) {}
     /* v837 — 붙여쓰기 «유튜브보여줘·유튜브틀어줘·유튜브켜줘·유튜브열어줘»도 명령으로 인식(검색어 없음 → 최근 시청/최신 라이브 기본) */
     q = q.replace(/^(?:레키야?\s*[,，]?\s*)?(?:유튜브|유투브|youtube)\s*(?:에서|에|로|쪽으로)?\s*(?=검색|찾아|틀어|열어|보여|켜|재생|들려|실행|전체\s*화면|전체화면|크게|풀\s*화면)/i, '유튜브 ');
     for (var n = 0; n < 4; n++) {
@@ -3901,6 +3924,7 @@
     if (nb) nb.addEventListener('click', function () { playYoutube(Number(nb.getAttribute('data-ytnext')) || 0); });
     if (ytSub) ytSub.textContent = '앱 안에서 재생이 막혔어요 · [유튜브 앱으로 열기]를 눌러 주세요';
     try { window.__talkYtBlocked = { id: it.id, next: nextIdx, watch: watch }; } catch (e0) {}
+    try { rkYtBlockedReplyNote(); } catch (eBn0) {}
   }
   function ytOnPlayerError(code, vid) {
     var it = ytState.items[ytState.idx]; if (!it) return false;
@@ -3945,6 +3969,21 @@
       ytFallbackLink.textContent = '유튜브에서 “' + q + '” 검색 열기';
     }
     if (ytSub) ytSub.textContent = '영상을 불러오지 못했어요 · 아래 버튼으로 유튜브를 열 수 있어요';
+    try { rkYtBlockedReplyNote(); } catch (eBn1) {}
+  }
+  /* v860m — 실제 임베드 재생이 막혔을 때 «틀었어요!» 거짓 단정 대신 정직한 안내로 바꾼다 */
+  function rkYtBlockedReplyNote() {
+    try {
+      var rows = document.querySelectorAll('#bubbles .tr-msg.ai .tr-bub');
+      var last = rows[rows.length - 1]; if (!last) return;
+      if (last.querySelector('.rk-yt-blocked-note')) return;
+      var t = String(last.textContent || '');
+      if (!/(위에 열었어요|위 화면에 열었어요|틀었어요|틀었어)/.test(t)) return;
+      var sp = document.createElement('span'); sp.className = 'rk-yt-blocked-note';
+      sp.textContent = ' 앱 안에서 재생이 막혀 유튜브 앱으로 열 수 있어요.';
+      last.appendChild(sp);
+      try { window.__talkYtBlockedNote = { at: Date.now(), text: sp.textContent.trim() }; } catch (eBn2) {}
+    } catch (eBn3) {}
   }
   /* v816h ④ — 새 노래·영상 요청 즉시 이전 곡 정지·교체(재생·제목·미니 바·[복귀 ›] 바 알림까지 한 번에) */
   function ytStopCurrent(why) {
@@ -4016,6 +4055,8 @@
     var j = await ytSearchFetch(q, 12, seq);
     if (seq !== ytState.seq) return { ok: false, stale: true, q: q, kw: kw, empty: !kw };
     var items = (j && j.ok && Array.isArray(j.items)) ? j.items.slice(0, 12) : [];
+    /* v860m — 퍼가기 가능(embed!==false) 영상을 항상 앞으로: 막힌 영상이 첫 곡이어도 바로 재생 가능한 곡부터 */
+    try { if (items.length > 1 && items.some(function (x) { return x && x.embed === false; })) { items = items.filter(function (x) { return x.embed !== false; }).concat(items.filter(function (x) { return x.embed === false; })); } } catch (eEmbOrder) {}
     var beforeN = items.length, negFiltered = [];
     if (isEmpty) {
       items = yt837FilterNeg(items, negFiltered);
@@ -5437,7 +5478,7 @@
       try { yres = act.promise ? await act.promise : null; } catch (eYt) {}
       if (yres && yres.ok) {
         if (yres.empty) return '네! 위 화면에 유튜브를 바로 열었어요!';
-        return '네! ‘' + yres.q + '’ 영상을 위 화면에 틀었어요!';
+        return '네! ‘' + yres.q + '’ 영상 화면을 위에 열었어요. 앱 안에서 재생이 막히면 유튜브 앱으로 열 수 있어요.';
       }
       if (yres && yres.stale) return '네! 위 화면에 유튜브를 열었어요.';
       /* v824 — 통신 실패/타임아웃과 검색 0건 문구 분리 */
@@ -5563,11 +5604,15 @@
       openView('cctv', { raw: '' }); try { openGenuineCctv(''); } catch (e2) {}
     } else if (view === 'youtube') {
       if (cur !== 'youtube') openView('youtube', { raw: '' });
+      /* v860m — 실폰 #195808 «유튜브 크게보기 터치안됨»: 반반(rk848) 모드에선 applySize('full') 로는 반반이 풀리지 않는다
+         → rk848 유튜브 모드를 'full'(100% 전체) 로 직접 전환한다 */
+      try { if (window.__rk848 && typeof window.__rk848.setYtMode === 'function') window.__rk848.setYtMode('full'); } catch (eYtB0) {}
     } else {
       openView(view, { raw: '' });
     }
     var exp = null;
     try { exp = applyExpandViewCmd({ kind: 'expand', target: target || '', view: view, text: '바로가기 크게 보기' }, '바로가기 크게 보기'); } catch (e3) {}
+    if (view === 'youtube') { try { if (window.__rk848 && window.__rk848.ytMode && window.__rk848.ytMode() === 'full') exp = Object.assign({}, exp || { view: 'youtube', kind: '' }, { full: true, ytFull: true }); } catch (eYtB1) {} }
     try { window.__talkShortcutTap = { view: view, target: target || '', ok: !!(exp && exp.full), at: Date.now(), activeView: state.view, expand: exp, full: window.__talkDSFull || null }; } catch (e4) {}
     try { noteActivity(); updateAuto(); } catch (e5) {}
     return exp;
@@ -6839,7 +6884,7 @@
         try { retryR816t = await (state.ytPromise || null); } catch (eYtR0) {}
         if (gen !== state.chatGen) return;
         if (retryR816t && retryR816t.ok) {
-          finishWithReply('네! ‘' + lf816t.kw + '’ 영상을 다시 찾아서 위 화면에 틀었어요!', { intent: 'youtube', command: lf816t.kw }, null);
+          finishWithReply('네! ‘' + lf816t.kw + '’ 영상을 다시 찾아 위 화면에 열었어요. 앱 안에서 재생이 막히면 유튜브 앱으로 열 수 있어요.', { intent: 'youtube', command: lf816t.kw }, null);
         } else {
           finishWithReply('죄송해요, \'' + lf816t.kw + '\'는 유튜브에서 바로 못 찾았어요. 제목이나 가수 이름을 한 번 더 말씀해 주세요.', { intent: 'chat', command: 'yt-fail-retry' }, null);
         }
@@ -24473,11 +24518,11 @@
            ② 차종/번호판(말했거나 사진 찍었으면 자동 채움) ③ 선택 현장 사진 1장 + 개인정보 이용 동의 1줄 필수
            (동의 문구: 배정된 담당 기사님 연락 연결에만 실번호 사용 · 외부 비공개 — 050 안심번호 안 씀)
        · 접수 완료 후: [구난동의서] · [표준 요금표] 조용히 표시 + 배정 기사 전용 연결 안내
-           (고객 대표전화 1599-4984 1터치 유지 · 접수 알림 문자 010-8753-4982)
+           (고객 대표전화 1599-4984 1터치 유지 · 개인번호 제거, 문자 대신 대표번호 tel: 링크)
      ══════════════════════════════════════════════════════════════════════════ */
   var GN_SYMS = ['견인', '사고', '구난', '빵구', '방전', '정비'];
   var GN_POS_KEY = 'rk_gonow_pos_v1', GN_PHONE_KEY = 'rk_gonow_phone_v1', GN_CONSENT_KEY = 'rk_gonow_consent_v1', GN_REC_KEY = 'rk_gonow_receipt_v1';
-  var GN_SMS = '01087534982', GN_TEL = '1599-4984';
+  var GN_SMS = '', GN_TEL = '1599-4984';   /* v860m — 개인번호 010-8753-4982 제거(대표번호 1599-4984 는 문자 수신 불가 → tel: 링크) */
   var GN = { open: false, lat: DEFAULT_LOC.lat, lng: DEFAULT_LOC.lng, z: 15, source: 'default', fromCache: true, sym: '', cctvItems: [], cctvLive: 0, photoData: '', receipt: null, chatOpen: false, sheetOpen: false, watchId: 0, userMoved: false };
   var gnRoot = document.getElementById('goNow'), gnMap = document.getElementById('gnMap'), gnBack = document.getElementById('gnBack');
   var gnZoomIn = document.getElementById('gnZoomIn'), gnZoomOut = document.getElementById('gnZoomOut');
@@ -24836,11 +24881,12 @@
       if (gnDone) gnDone.hidden = false;
       if (gnDoneCode) gnDoneCode.textContent = code ? ('· 접수번호 ' + code) : '';
       if (gnDoneTx) gnDoneTx.innerHTML = okNet
-        ? '접수됐어요. 배정된 담당 기사님이 <b>' + GN_TEL + '</b>로 연락드려요. 접수 알림 문자는 <b>010-8753-4982</b>로 보낼 수 있어요.'
-        : '접수 연결이 잠시 안 됐어요. <b>' + GN_TEL + '</b>로 바로 전화 주시면 담당 기사님을 배정해 드려요. 접수 알림 문자는 <b>010-8753-4982</b>로 보낼 수 있어요.';
+        ? '접수됐어요. 배정된 담당 기사님이 <b>' + GN_TEL + '</b>로 연락드려요. 접수 확인이 필요하면 대표번호 <b>' + GN_TEL + '</b>로 전화해 주세요.'
+        : '접수 연결이 잠시 안 됐어요. <b>' + GN_TEL + '</b>로 바로 전화 주시면 담당 기사님을 배정해 드려요. 접수 확인이 필요하면 대표번호 <b>' + GN_TEL + '</b>로 전화해 주세요.';
       if (gnDoneSms) {
-        var smsBody = '[' + (GN.sym || '출동') + ' 접수] 연락처 ' + phone + (car ? ' · ' + car : '') + ' · 위치 ' + Number(GN.lat).toFixed(4) + ',' + Number(GN.lng).toFixed(4);
-        gnDoneSms.href = 'sms:' + GN_SMS + '?body=' + encodeURIComponent(smsBody);
+        /* v860m — 대표번호는 문자 수신 불가 → 개인번호 sms: 제거, 대표번호 tel: 링크로 */
+        gnDoneSms.href = 'tel:' + GN_TEL.replace(/\D/g, '');
+        gnDoneSms.textContent = '📞 접수 확인 ' + GN_TEL;
       }
       try { window.__goNowReceipt = Object.assign(window.__goNowReceipt || {}, { done: true, ok: !!okNet, code: code || '', at: Date.now(), smsHref: gnDoneSms ? gnDoneSms.getAttribute('href') : '', telHref: 'tel:' + GN_TEL.replace(/\D/g, '') }); } catch (e8) {}
       try { window.__goNowDone = GN.receipt; } catch (e9) {}
@@ -27207,7 +27253,7 @@
     mmNightLoad: mmNightLoad, mmNightSummary: mmNightSummary,   /* v816h ① — 전국 야간 관제 타일 */
     /* v806 — 유튜브 임베드 차단 대응 · 지도 좌표/핀치 · 내 위치 좌표 안내 · 칩 필터 */
     typePhRestart: function () { try { typeState.done = {}; typePhStart(state.view); } catch (eTpR) {} },
-    ytOnPlayerError: ytOnPlayerError, ytBlocked: ytBlocked, playYoutube: playYoutube, showYoutubeFallback: showYoutubeFallback,
+    ytOnPlayerError: ytOnPlayerError, ytBlocked: ytBlocked, playYoutube: playYoutube, showYoutubeFallback: showYoutubeFallback, ytBlockedReplyNote: rkYtBlockedReplyNote,
     updateMapCoord: updateMapCoord, copyMapCoord: copyMapCoord, mapZoomStep: mapZoomStep, matchLocCoordCmd: matchLocCoordCmd,
     recState: recState,
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
@@ -27397,7 +27443,7 @@
     fetchJSONSt: fetchJSONSt, isQuotaFailure: isQuotaFailure,
     mmGoLive: mmGoLive, mmReleaseLive: mmReleaseLive, mmTrimLive: mmTrimLive, mmUpdateState: mmUpdateState,
     openGoNow: openGoNow, closeGoNow: closeGoNow, matchGoNowCmd: matchGoNowCmd, goNowSubmit: goNowSubmit,
-    goNowState: goNowState, GO_NOW_SMS: '01087534982', GO_NOW_TEL: '1599-4984',
+    goNowState: goNowState, GO_NOW_SMS: '', GO_NOW_TEL: '1599-4984',
     /* v812 — 캐릭터 'blue' 라이브 모션 슬롯 · 말풍선 파장 통합 · 전체 확장 */
     RK_CHARACTERS: RK_CHARACTERS, setCharacterState: setCharacterState, syncBlueChar: syncBlueChar,
     /* v813 — 뷔페집 원터치 세트 4종 · 4갈래 가입 · 단축번호/.vcf · 피드백 키보드 안전 · 지도 뒤로가기 */

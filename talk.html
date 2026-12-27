@@ -1295,12 +1295,12 @@
     </div>
     <div class="gn-done" id="gnDone" hidden>
       <p class="gn-done-ttl"><b>접수 완료</b> <span id="gnDoneCode"></span></p>
-      <p class="gn-done-tx" id="gnDoneTx">배정된 담당 기사님이 <b>1599-4984</b>로 연락드려요. 접수 알림 문자는 <b>010-8753-4982</b>로 보낼 수 있어요.</p>
+      <p class="gn-done-tx" id="gnDoneTx">배정된 담당 기사님이 <b>1599-4984</b>로 연락드려요. 접수 확인이 필요하면 대표번호 <b>1599-4984</b>로 전화해 주세요.</p>
       <div class="gn-done-btns">
         <button type="button" class="gn-done-btn" id="gnDocConsent">구난동의서</button>
         <button type="button" class="gn-done-btn" id="gnDocFee">표준 요금표</button>
         <a class="gn-done-btn gn-done-tel" href="tel:15994984">📞 1599-4984 전화</a>
-        <a class="gn-done-btn gn-done-sms" id="gnDoneSms" href="sms:01087534982">📩 접수 문자 010-8753-4982</a>
+        <a class="gn-done-btn gn-done-sms" id="gnDoneSms" href="tel:15994984">📞 접수 확인 1599-4984</a>
       </div>
     </div>
   </div>
@@ -1433,7 +1433,7 @@
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=820"></script>
 <script src="assets/rk-command-router-v848.js?v=848"></script>
-<script src="assets/talk-mode.js?v=860g"></script>
+<script src="assets/talk-mode.js?v=860m"></script>
 <script src="assets/rk-talk-cam-v803.js?v=860f"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=860e"></script>
@@ -1585,7 +1585,7 @@
 <script src="assets/rk-v859.js?v=859"></script>
 <!-- v860 1차: 복합명령 포개기(actions[]·LIFO 1겹씩) · 도로 CCTV 4구분(고속도로/일반국도/전용도로/시내도로·내 주변 위치 우선·정직한 빈 상태) · 2안 만능 카메라 판독 칩 mode(/api/vision mode 실제 전송·2단계 모델) · 번호판·차량등록증·명함·사업자등록증 → 구난동의서·표준요금계산서·내 위치 전송 빈 칸 자동삽입 · 실폰 09:40 긴급(상단 «1차 5km 관제 중» 안 잘림 · 하단 «내위치공유하기» 일관) → rk-v860.css/js -->
 <link rel="stylesheet" href="assets/rk-v860.css?v=860g">
-<script src="assets/rk-v860.js?v=860h"></script>
+<script src="assets/rk-v860.js?v=860m"></script>
 <!-- v860g 7번+7b 묶음(2026-12-27 실서버 배포): ① 대화방 상단 동그란 «이어폰+목도리+노트북» 레키 아바타 + 1줄 작업 상태 알약(8상태 자동 전환 · 평소 숨김 · 유튜브·영상 바 열리면 자동 숨김) ② 말풍선 길게 누르기(450ms) 복사 + «복사했어요!» 토스트 → rk-v860g.css · rk-v860g.js -->
 <link rel="stylesheet" href="assets/rk-v860g.css?v=860g">
 <script src="assets/rk-v860g.js?v=860g"></script>
@@ -1598,10 +1598,10 @@
 <!-- v860j [로컬 미리보기 — 커밋·배포 전용 아님] 눈 편한 파스텔 색상 통일(렉카연대 접수 활성 칩 의미별 틴트 · [공유하기] · 바로출동 [일반]/[▲ 사고]) + 밤 모드 액션 칩 대비 수정 → rk-v860j.css -->
 <link rel="stylesheet" href="assets/rk-v860j.css?v=860j">
 <!-- v860k [로컬 미리보기 — 커밋·배포 전용 아님] CCTV 전 화면 통합 정리(도로 CCTV 상단 접고 펼치기·4구분 연하늘·지난 녹화 영상 검색 모던 화이트 카드·지도 [일반] 점 제거) + 공개 라이브 전국관제(가로 막대·큰 탭·꽉 찬 하단 메뉴·우측 밀착·큰 범례·레키 중앙·카메라 버튼·관리자 인증 모달) → rk-v860k.css · rk-v860k.js -->
-<link rel="stylesheet" href="assets/rk-v860k.css?v=860k">
-<script src="assets/rk-v860k.js?v=860k"></script>
+<link rel="stylesheet" href="assets/rk-v860k.css?v=860m">
+<script src="assets/rk-v860k.js?v=860m"></script>
 <!-- v860l [로컬 미리보기 — 커밋·배포 전용 아님] 개인번호 기본값 제거(보안) · [위성] 지도 전용 다크 글래스 자동 전환 · 바로출동 연한 테두리 라인 · 내 위치 전송 입력 테두리 포인트 · 공지사항 TV 상단 1줄 36px 사각 박스+검정 투명 유리+하단 슬림 톡/마이크 · 홈 하단 독 밝은 연하늘빛 24시간 고정 · 내 차 정보 사각 (가+)·8개 분류 파스텔 아이콘 배지·호흡 글로우 → rk-v860l.css · rk-v860l.js -->
-<link rel="stylesheet" href="assets/rk-v860l.css?v=860l">
+<link rel="stylesheet" href="assets/rk-v860l.css?v=860m">
 <script src="assets/rk-v860l.js?v=860l"></script>
 </body>
 </html>
