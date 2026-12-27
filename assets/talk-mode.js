@@ -15305,6 +15305,18 @@
   var RK_TV_DEFAULT = {
     version: 'v815h', updated: '2026-12-21', urgent: [], weather: [],
     updates: [
+      /* v860g 7번 (#191482·#191495) — 공지사항 TV 목록에 «일반 AI·포털 4종 실측 비교» 안내 항목 + 신규 업데이트 내역 최상단 «2026-12-27 v860» 추가 */
+      { id: 'u-ai4-20261227', ver: '실측 비교', date: '2026-12-27',
+        title: '일반 AI·포털 4종 실측 비교 — 경유지 실거리 · 국토부 요금표 · 특장차·휴일·부가세 자동 계산 · 지도 100% 한 방에 묶는 건 레키뿐! (2026-12-27 실측)',
+        items: [] },
+      { id: 'u-v860', ver: 'v860', date: '2026-12-27', all: true,
+        title: '요금표 [← 뒤로] 1번 복귀 · 도로 CCTV 하단 3버튼 1줄 정리 · 만능 카메라 타임마크 유리 톤 · 정밀 사진 판독 5항목 보강 · 상단 레키 작업 상태 알약 + 말풍선 복사',
+        items: ['① 요금표 [← 뒤로] 1번 복귀',
+                '② 도로 CCTV 하단 3버튼 1줄 정리',
+                '③ 만능 카메라 타임마크 유리 톤 + 테두리 자동 유지',
+                '④ 정밀 사진 판독 5항목 보강(Worker #325) + 9장 묶음 병합 3대→1대',
+                '⑤ 일반·범용 AI·포털 4종 실측 비교(103.4km · 특장 분리 · 985,472원 · 지도 100%)',
+                '⑥ 상단 이어폰+목도리+노트북 레키 작업 상태 알약 + 말풍선 길게 누르기 복사'] },
       /* v816q — 37차 미리보기: 업데이트 탭 최신화(v816p·v816o·v816m·n) */
       { id: 'u-v816p', ver: 'v816p', date: '2026-12-23', title: '외국인 대화 11/11 신설 · QR 2폰 실시간 연동 · «전화걸려구» 되묻기',
         items: ['«외국인 대화» 11/11 신설 — 1폰 마주보기 180° · QR 2폰 연동 · 8개국어 · 현장 1탭 문구',
@@ -15438,7 +15450,7 @@
     } else if (k === 'updates') {
       if (!d.updates.length) h = '<div class="tv-empty"><b>업데이트 없음</b><span>새 버전이 나오면 여기에 정리돼요.</span></div>';
       else h = d.updates.map(function (u) {
-        var it = tvArr(u.items).slice(0, 3).map(function (s) { return tvEsc(s); }).join(' · ');
+        var it = tvArr(u.items).slice(0, u.all ? 99 : 3).map(function (s) { return tvEsc(s); }).join(' · ');
         return '<div class="tv-item"><b>' + tvEsc(u.ver || '') + ' <em>' + tvEsc(u.date || '') + '</em></b><strong>' + tvEsc(u.title || '') + '</strong>' + (it ? '<span>' + it + '</span>' : '') + '</div>';
       }).join('');
     } else {
@@ -24182,7 +24194,9 @@
         ].concat(itemLines).concat([
           '공급가액 합계: ' + won(supplyR),
           '부가세 10%: ' + won(vatR),
-          '합계(부가세 포함): ' + won(totalIncR)
+          '합계(부가세 포함): ' + won(totalIncR),
+          /* v860g 7번 (#191519) — 적재 무게가 없는 일반 견적 답변에도 총중량 구간 기준 1줄을 항상 보여 준다 */
+          '· 구간 기준: 1~5구간(총중량 기준 — 공차 12톤 미만 화물은 적재 무게 합산)'
         ]);
         if (!rk842QuoteStyle) {
           rLines = [rLines[rLines.length - 1]].concat(rLines.slice(0, rLines.length - 1));

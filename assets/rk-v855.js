@@ -658,6 +658,8 @@
         SW.lp = setTimeout(function () {
           SW.lp = 0;
           if (!SW.on || !SW.msg || SW.lock) return;
+          /* v860g 7번 (#191384·#191396) — 길게 누르기(450ms)는 카톡처럼 «복사»로 통일(rk-v860g.js). 답장 인용은 건너뛴다 */
+          if (window.__rk860g && window.__rk860g.lpCopy) return;
           SW.fired = true;
           if (setReply(SW.msg)) { S.longN = (S.longN || 0) + 1; log('LongPressReply', { n: S.longN, at: now() }); toast855('↩ 답장 — 입력창 위에 붙었어요'); }
         }, LP_MS);

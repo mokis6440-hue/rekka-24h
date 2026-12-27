@@ -1061,8 +1061,14 @@
   }
   function syncZoomCtl() {
     var v = viewNow();
-    /* v860 1b — 유튜브는 실제 영상이 표시될 때만 줌 바를 보여 준다(빈 화면·로딩 중에는 숨김) */
-    var want = (v === 'youtube') ? ytVideoLive() : (v === 'reel' || (v === 'cctv' && q('#cctv-player.rk-fs, #cctv-player.rk-rot')));
+    /* v860 1b — 유튜브는 실제 영상이 표시될 때만 줌 바를 보여 준다(빈 화면·로딩 중에는 숨김)
+       v860g 7b — 공지사항 TV(홍보영상 + 업데이트 목록)는 확대 전(1.0x)에는 줌 바를 깔끔히 숨겨
+                   목록 글씨를 가리지 않는다 → 핀치로 확대(z > 1)했을 때만 영상(#reelWrap) 안쪽에 띄운다 */
+    var reelZ = null;
+    if (v === 'reel') { var rv0 = id('reelVideo'); reelZ = rv0 && rv0.__rk860Zoom; }
+    var want = (v === 'youtube') ? ytVideoLive()
+      : (v === 'reel') ? !!(reelZ && reelZ.on && reelZ.z > 1.001)
+      : (v === 'cctv' && q('#cctv-player.rk-fs, #cctv-player.rk-rot'));
     var ctl = id('rk860ZoomCtl');
     if (!want) { if (ctl) ctl.hidden = true; return; }
     if (!ctl) {
@@ -1079,9 +1085,11 @@
       });
       document.body.appendChild(ctl);
     }
-    /* v860 1b — 유튜브면 줌 바를 영상 컨테이너(#ytPlayerWrap) 안쪽에 상대 배치 → 반반 하단 채팅 영역을 절대 침범하지 않는다 */
+    /* v860 1b — 유튜브면 줌 바를 영상 컨테이너(#ytPlayerWrap) 안쪽에 상대 배치 → 반반 하단 채팅 영역을 절대 침범하지 않는다
+       v860g 7b — 공지사항 TV(확대 중)도 영상 영역(#reelWrap) 안쪽에만 상대 배치 → 아래 목록(tvPanel) 위로 못 내려온다 */
     var host = document.body;
     if (v === 'youtube') { var wp = id('ytPlayerWrap'); if (wp) host = wp; }
+    else if (v === 'reel') { var rw = id('reelWrap'); if (rw) host = rw; }
     if (ctl.parentNode !== host) { try { host.appendChild(ctl); } catch (eH0) {} }
     ctl.classList.toggle('rk860-zctl-in', host !== document.body);
     ctl.hidden = false;

@@ -1,0 +1,540 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v860g.css — 7번 묶음 로컬 미리보기 (v860g · 커밋·배포 전용 아님)
+     ① 대화방 상단 동그란 「이어폰+목도리+노트북」 레키 아바타 + 1줄 작업 상태 알약
+        - 평소 숨김(opacity:0·visibility:hidden·pointer-events:none)
+        - 작업 중에만 8상태 자동 전환: 듣는 중… / 생각 중… / 분석 중… / 계산 중… /
+          고속엔진 처리 중… / 만드는 중… / 꺼내는 중… / 찾는 중…
+        - 유튜브·영상 바(#rk852Stack·유튜브·공지TV·CCTV 전체화면)가 열리면 자동 숨김
+        - 1글자 세로 줄바꿈 금지: white-space:nowrap · flex:0 0 auto
+     ② 말풍선 길게 누르기 복사 — 눌림 하이라이트 + «복사했어요!» 토스트
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 상단 작업 상태 알약 ──────────────────────────────────────────────── */
+#rk860gPill{
+  position: fixed; left: 50%; top: calc(40px + env(safe-area-inset-top, 0px)); z-index: 80;
+  transform: translate(-50%, -6px) scale(.94);
+  display: flex; flex-direction: column; align-items: center;
+  max-width: calc(100% - 12px);
+  pointer-events: none; opacity: 0; visibility: hidden;
+  filter: drop-shadow(0 6px 12px rgba(12, 74, 110, .22));
+  transition: opacity .16s ease, transform .18s ease, visibility 0s linear .16s;
+  will-change: opacity, transform;
+}
+#rk860gPill.is-on{
+  opacity: 1; visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  transition: opacity .16s ease, transform .18s ease;
+}
+.rk860g-ava{
+  position: relative; z-index: 1; flex: 0 0 auto;
+  width: 42px; height: 42px; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #fff; overflow: hidden;
+  background: radial-gradient(circle at 34% 26%, #f2fbff 0%, #ffffff 56%, #d9efff 100%);
+  box-shadow: 0 3px 10px rgba(14, 116, 144, .30), 0 0 0 2px rgba(125, 211, 252, .66);
+}
+.rk860g-ava img{
+  width: 106%; height: 106%; object-fit: contain; display: block;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+.rk860g-pill.is-on .rk860g-ava::after{
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, .60);
+  animation: rk860gPulse 1.35s ease-out infinite;
+}
+@keyframes rk860gPulse{
+  0%   { transform: scale(.94); opacity: .70; }
+  100% { transform: scale(1.30); opacity: 0; }
+}
+.rk860g-cap{
+  display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap;
+  white-space: nowrap; max-width: 100%; box-sizing: border-box;
+  height: 25px; padding: 0 12px; margin-top: -11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .95);
+  border: 1px solid rgba(125, 211, 252, .88);
+  box-shadow: 0 2px 8px rgba(14, 116, 144, .18), inset 0 1px 0 #fff;
+  font-size: 11.5px; font-weight: 800; line-height: 1; letter-spacing: -.25px;
+  color: #0c4a6e; overflow: hidden;
+}
+.rk860g-cap b{ flex: 0 0 auto; white-space: nowrap; font-weight: 900; color: #0369a1; }
+.rk860g-cap i{ flex: 0 0 auto; font-style: normal; font-weight: 900; color: #7dd3fc; }
+.rk860g-tx{
+  flex: 0 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 60vw;
+}
+.rk860g-pill[data-state="listen"]  .rk860g-tx{ color: #0369a1; }
+.rk860g-pill[data-state="calc"]    .rk860g-tx{ color: #b45309; }
+.rk860g-pill[data-state="fast"]    .rk860g-tx{ color: #1d4ed8; }
+.rk860g-pill[data-state="analyze"] .rk860g-tx{ color: #0e7490; }
+.rk860g-pill[data-state="make"]    .rk860g-tx{ color: #6d28d9; }
+.rk860g-pill[data-state="search"]  .rk860g-tx{ color: #0f766e; }
+.rk860g-pill[data-state="open"]    .rk860g-tx{ color: #be185d; }
+
+/* 알약이 떠 있는 동안 중복되는 «··· 레키가 생각 중» 점 말풍선 · 기존 좌하단 v856 상태 알약은 잠시 접는다 (스트리밍 글이 도착하면 말풍선은 그대로 표시) */
+html.rk860g-pill-on #bubbles .tr-msg.ai.pending:not(.tr-stream){ display: none !important; }
+html.rk860g-pill-on body #rk856Status{ display: none !important; }
+
+/* ── ② 말풍선 길게 누르기 복사 ──────────────────────────────────────────── */
+#bubbles .tr-msg.ai .tr-bub,
+#bubbles .tr-msg.user .tr-bub{
+  transition: transform .12s ease, filter .12s ease, box-shadow .16s ease;
+}
+#bubbles .tr-msg.rk860g-hold .tr-bub{
+  transform: scale(.975); filter: brightness(.93);
+}
+#bubbles .tr-msg.rk860g-copied .tr-bub{
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, .9), 0 4px 14px rgba(14, 116, 144, .22) !important;
+}
+
+/* «복사했어요!» 토스트 */
+.rk860g-toast{
+  position: fixed; left: 50%; bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 8px); z-index: 9999;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px;
+  background: rgba(15, 23, 42, .90); color: #fff;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.2px; line-height: 1;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; visibility: hidden;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, .34);
+  transition: opacity .16s ease, transform .18s ease, visibility 0s linear .16s;
+}
+.rk860g-toast.is-on{
+  opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition: opacity .16s ease, transform .18s ease;
+}
+.rk860g-toast .rk860g-toast-ic{
+  display: inline-block; width: 14px; height: 14px; flex: 0 0 auto;
+}
+@media (prefers-reduced-motion: reduce){
+  #rk860gPill,
+  .rk860g-toast,
+  #bubbles .tr-msg.ai .tr-bub,
+  #bubbles .tr-msg.user .tr-bub{ transition: none !important; }
+  .rk860g-pill.is-on .rk860g-ava::after{ animation: none !important; opacity: 0; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v860g 7b — 승인 #192255 · #192268 · #192271 · #192283 · #192294 · #192329
+              · #192353 · #192375  (로컬 미리보기 전용 · 커밋·배포 보류)
+   ① 상단 작업 상태 알약 — 불투명 화이트 + 선명한 글씨 + 대화 영역 padding-top 자동(첫 말풍선 겹침 0)
+   ② 공지사항 TV — 확대 중에만 줌 바를 영상(#reelWrap) 안쪽에 (1.0x 목록 보기에서는 숨김)
+   ③ 바로출동 — 하단 두 박스 규격 통일 · 상단 3조작 사각 탭 · [일반] 활성 가독성 · 초록불 라이브 펄스
+   ④ 내 위치 전송 › ② 렉카연대 접수 — 모던 화이트 UI · 라이브 불빛 · 동의 접힘 · 항상 터치 가능
+   ⑤ ① 지인 · 가족 · 회사 동료에게 위치 공유 — 전용 전체화면
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 상단 작업 상태 알약: 불투명 화이트 + 선명한 글씨 ── */
+.rk860g-cap{
+  height: 27px !important; padding: 0 14px !important;
+  background: rgba(255, 255, 255, .97) !important;
+  border: 1px solid #7cc4f8 !important;
+  box-shadow: 0 3px 12px rgba(14, 116, 144, .26), 0 0 0 1px rgba(255, 255, 255, .9) inset !important;
+  font-size: 13px !important; font-weight: 800 !important; letter-spacing: -.2px !important;
+  color: #0f172a !important;
+}
+.rk860g-cap b{ color: #0369a1 !important; font-weight: 900 !important; }
+.rk860g-cap i{ color: #38bdf8 !important; }
+.rk860g-tx{ font-size: 13px !important; font-weight: 800 !important; color: #0f172a !important; }
+.rk860g-pill[data-state="listen"]  .rk860g-tx{ color: #0369a1; }
+.rk860g-pill[data-state="calc"]    .rk860g-tx{ color: #b45309; }
+.rk860g-pill[data-state="fast"]    .rk860g-tx{ color: #1d4ed8; }
+.rk860g-pill[data-state="analyze"] .rk860g-tx{ color: #0e7490; }
+.rk860g-pill[data-state="make"]    .rk860g-tx{ color: #6d28d9; }
+.rk860g-pill[data-state="search"]  .rk860g-tx{ color: #0f766e; }
+.rk860g-pill[data-state="open"]    .rk860g-tx{ color: #be185d; }
+
+/* 알약이 활성(is-on)일 때만 대화 영역 padding-top 을 부드럽게 늘려 첫 말풍선 글씨 ↔ 알약 겹침 0
+   (알약이 꺼지면 rk860g-pad 클래스가 빠지며 원래 패딩으로 부드럽게 복귀) */
+html[data-rk860g] #bubbles.tr-bubbles{ transition: opacity .2s ease, padding-top .22s ease; }
+html[data-rk860g].rk860g-pill-on.rk860g-pad #bubbles.tr-bubbles{
+  padding-top: var(--rk860g-pt, 72px) !important;
+}
+
+/* ── ② 공지사항 TV — 확대 중에만 줌 바를 영상(#reelWrap) 안쪽에 ── */
+html[data-rk860] body #talkRoot .tr-view-reel #reelWrap > #rk860ZoomCtl{
+  position: absolute !important; right: 8px !important; top: 8px !important; left: auto !important; bottom: auto !important;
+  transform: none !important; z-index: 45 !important;
+}
+
+/* ══ ③ 바로출동 — 하단 두 박스(원터치 출동 접수 ↔ 내위치공유하기) 규격·톤 통일 ══ */
+html[data-rk860g] body #goNow #rk853DvQuick,
+html[data-rk860g] body #goNow #rk845GnDock{
+  left: 8px !important; right: 8px !important; box-sizing: border-box !important;
+  border-radius: 20px !important;
+  border: 1.5px solid #c9d8ec !important;
+  background: #ffffff !important;
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .32), 0 1px 0 rgba(255, 255, 255, .9) inset !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-rk860g] body #goNow #rk853DvQuick{
+  display: grid !important; visibility: visible !important; pointer-events: auto !important;
+  position: absolute !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important;
+  padding: 6px 6px 7px !important;
+  z-index: 46 !important;
+}
+html[data-rk860g] body #goNow #rk853DvQuick #rk853DvQuickHd{ grid-column: 1 / -1 !important; padding: 0 2px 1px !important; }
+html[data-rk860g] body #goNow #rk853DvQuick #rk853DvQuickHd b{ color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important; font-size: 15.5px !important; font-weight: 900 !important; }
+html[data-rk860g] body #goNow #rk853DvQuick #rk853DvQuickHd span{ color: #475569 !important; -webkit-text-fill-color: #475569 !important; font-size: 13px !important; font-weight: 700 !important; opacity: 1 !important; }
+html[data-rk860g] body #goNow #rk853DvQuick button{
+  height: 50px !important; min-height: 50px !important; padding: 0 2px !important;
+  border-radius: 14px !important; border: 1.5px solid #c9d8ec !important;
+  background: #f8fafc !important; color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important;
+  font-size: 15.5px !important; font-weight: 900 !important; box-shadow: none !important; text-shadow: none !important;
+}
+html[data-rk860g] body #goNow #rk853DvQuick button b{ color: #1d4ed8 !important; }
+html[data-rk860g] body #goNow #rk853DvQuick button.rk853-q-on{
+  background: #1d4ed8 !important; border-color: #1d4ed8 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+html[data-rk860g] body #goNow #rk853DvQuick button.rk853-q-on b{ color: #ffffff !important; }
+html[data-rk860g] body #goNow #rk845GnDock{ padding: 6px !important; gap: 0 !important; }
+html[data-rk860g] body #goNow #rk845GnDock #dvSendBtn{
+  height: 56px !important; min-height: 56px !important; width: 100% !important; margin: 0 !important;
+  border-radius: 14px !important; border: 1.5px solid #c9d8ec !important;
+  background: linear-gradient(180deg, #f5f9ff 0%, #e8f1ff 100%) !important;
+  color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important;
+  font-size: 19px !important; font-weight: 900 !important; gap: 8px !important;
+  box-shadow: 0 2px 6px -4px rgba(15, 23, 42, .20) !important;
+  animation: none !important;
+}
+/* 내위치공유하기 초록불 — 살아 숨 쉬는 라이브 펄스 (#192375) */
+html[data-rk860g] body #goNow #rk845GnDock #dvSendBtn::before{
+  width: 10px !important; height: 10px !important; margin: 0 !important;
+  background: #22c55e !important; box-shadow: 0 0 0 3px rgba(34, 197, 94, .24) !important;
+  animation: rk860gDotLive 1.5s ease-in-out infinite !important;
+}
+html[data-rk860g] body #goNow #rk845GnDock #dvSendBtn.rk822-after::before{ animation: none !important; background: #dc2626 !important; }
+@keyframes rk860gDotLive{
+  0%, 100%{ transform: scale(1); opacity: 1; box-shadow: 0 0 0 3px rgba(34, 197, 94, .26), 0 0 8px rgba(34, 197, 94, .55); }
+  50%{ transform: scale(.72); opacity: .5; box-shadow: 0 0 0 7px rgba(34, 197, 94, 0), 0 0 2px rgba(34, 197, 94, .25); }
+}
+
+/* ── ③-b 상단 3조작을 ①~④ 단계 탭과 같은 «사각 탭» 규격으로 (#192329 · #192353) ── */
+html[data-rk860g] body #goNow.dv-on #rk845GnTop{
+  top: calc(env(safe-area-inset-top, 0px) + 82px) !important;
+  left: var(--rk860g-topL, 125px) !important; right: 4px !important;
+  height: 34px !important; min-height: 34px !important;
+  display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 4px !important;
+}
+html[data-rk860g] body #goNow.dv-on #rk834SatGo{
+  height: 34px !important; min-height: 34px !important; padding: 0 !important; gap: 3px !important;
+  border-radius: 10px !important; border: 0 !important; background: transparent !important;
+  box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  z-index: 45 !important; align-items: center !important;
+}
+html[data-rk860g] body #goNow.dv-on #rk834SatGo button{
+  height: 34px !important; min-height: 34px !important; padding: 0 14px !important; margin: 0 !important;
+  border-radius: 10px !important; border: 1.5px solid #c9d8ec !important;
+  background: #ffffff !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important;
+  font-size: 13px !important; font-weight: 900 !important; letter-spacing: -.3px !important; line-height: 1 !important;
+  box-shadow: none !important; text-shadow: none !important;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+/* 활성 탭의 겹치는 점(●) 제거 */
+html[data-rk860g] body #goNow.dv-on #rk834SatGo button::before{ display: none !important; content: none !important; width: 0 !important; height: 0 !important; }
+/* 일반 / 위성 활성 = 선명한 딥블루(#1e3a8a) + 흰 글씨 (대비 10.3:1) · 비활성 = 흰 배경 + #334155 */
+html[data-rk860g] body #goNow.dv-on #rk834SatGo button.is-on{
+  background: #1e3a8a !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border-color: #1e3a8a !important; box-shadow: 0 2px 8px -2px rgba(30, 58, 138, .42) !important;
+}
+html[data-rk860g] body #goNow.dv-on #rk845GnTop #rk840Nation{
+  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: 170px !important;
+  height: 34px !important; min-height: 34px !important; padding: 0 12px !important; margin: 0 !important;
+  border-radius: 10px !important; border: 1.5px solid #c9d8ec !important; background: #ffffff !important;
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  font-size: 13px !important; font-weight: 800 !important; letter-spacing: -.2px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  box-shadow: none !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important;
+  transform: none !important;
+}
+html[data-rk860g] body #goNow.dv-on #rk845GnTop #rk840Nation i{ width: 7px !important; height: 7px !important; flex: 0 0 auto !important; margin: 0 !important; }
+html[data-rk860g][data-rk853-dv="1"] body #goNow.dv-on #rk845GnTop #dvRadarStatus{
+  flex: 0 0 auto !important; width: 150px !important; min-width: 150px !important; max-width: 150px !important;
+  height: 34px !important; min-height: 34px !important; padding: 0 5px !important; margin: 0 0 0 auto !important;
+  border-radius: 10px !important; border: 1.5px solid #c9d8ec !important; background: #ffffff !important;
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  box-sizing: border-box !important; overflow: hidden !important; justify-content: center !important;
+  transform: none !important; animation: none !important;
+}
+html[data-rk860g] body #goNow.dv-on #rk845GnTop #dvRadarStatus #dvRadarTx{ font-size: 12px !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk860g] body #goNow.dv-on #rk845GnTop #dvRadarStatus .rk832-lights{ flex: 0 0 auto !important; }
+@media (max-width: 380px){
+  html[data-rk860g] body #goNow.dv-on #rk834SatGo button{ padding: 0 9px !important; font-size: 12px !important; }
+  html[data-rk860g] body #goNow.dv-on #rk845GnTop #rk840Nation{ font-size: 12px !important; padding: 0 6px !important; gap: 5px !important; }
+  html[data-rk860g] body #goNow.dv-on #rk845GnTop #dvRadarStatus #dvRadarTx{ font-size: 11.5px !important; }
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld:has(#dvSymChips){ min-height: 170px !important; }
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend > .dv-backline b{ font-size: 13px !important; }
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-hd i{ font-size: 12px !important; }
+}
+
+/* ══ ④ 내 위치 전송 › ② 렉카연대 접수 — 토스/신한카드 풍 모던 화이트 UI ══ */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet{
+  background: #f8fafc !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-hd{ border-bottom: 1px solid #e2e8f0 !important; padding-bottom: 7px !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-hd b,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-hd #dvSheetTtl{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; font-weight: 900 !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSheetSubTx{ color: #64748b !important; -webkit-text-fill-color: #64748b !important; font-weight: 700 !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-sheet-x{
+  background: #ffffff !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  border: 1px solid #e2e8f0 !important; box-shadow: 0 1px 3px rgba(15, 23, 42, .08) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-backline button,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet [data-dvback]{
+  background: #ffffff !important; color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important;
+  border: 1px solid #cbd5e1 !important; font-weight: 800 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .dv-backline b{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+
+/* 두 폼(② 렉카연대 · ① 지인 공유) 모두 전체화면 높이를 flex 로 꽉 채움 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka.dv-sub:not([hidden]),
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend.dv-sub:not([hidden]){
+  display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; min-height: 0 !important;
+  gap: 6px !important; padding: 0 !important; overflow-y: auto !important;
+}
+
+/* ② 렉카연대 — 흰 카드 + 1px #e2e8f0 보더 · 내용 높이만큼(다음 칸 덮기 0) */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld{
+  flex: 0 0 auto !important; min-height: 0 !important;
+  background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 16px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04) !important;
+  padding: 5px 8px 6px !important; gap: 4px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld:has(#dvSymChips){
+  flex: 1 1 auto !important; min-height: 178px !important; overflow: visible !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld > span:first-child,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld > span:first-child > span{
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; font-weight: 800 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld > span:first-child em{
+  background: #eff6ff !important; color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important; border-radius: 999px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka input{
+  background: #f8fafc !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important;
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; box-shadow: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka input:focus{
+  background: #ffffff !important; border-color: #1d4ed8 !important; box-shadow: 0 0 0 3px rgba(29, 78, 216, .14) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka input::placeholder{
+  color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important;
+}
+/* 2모드 탭 — 개인(비회원) | 등록 고객 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk859ModeTabs button{
+  border: 1px solid #e2e8f0 !important; border-radius: 12px !important;
+  background: #ffffff !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important;
+  box-shadow: none !important; font-weight: 800 !important; position: relative !important; overflow: visible !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk859ModeTabs button.on{
+  background: #1d4ed8 !important; border-color: #1d4ed8 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 4px 12px -5px rgba(29, 78, 216, .55) !important;
+}
+/* 출동 증상 9종 칩 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvSymChips .dv-chip{
+  background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important;
+  color: #334155 !important; -webkit-text-fill-color: #334155 !important; box-shadow: none !important;
+  font-weight: 800 !important; position: relative !important; overflow: visible !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvSymChips .dv-chip.on{
+  background: #1d4ed8 !important; border-color: #1d4ed8 !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 4px 12px -5px rgba(29, 78, 216, .55) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvSymChips.dv-chips{
+  grid-auto-rows: minmax(42px, 1fr) !important;
+}
+/* 현장 사진 — 찍기·첨부 버튼이 동의 박스 위로 삐져나오지 않게 정상 높이 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvPhotoFld .dv-photo-row{
+  flex: 0 0 auto !important; height: 52px !important; min-height: 52px !important; align-items: center !important; gap: 8px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvPhotoAdd.dv-photo-btn{
+  height: 52px !important; min-height: 52px !important; max-height: 52px !important;
+  background: #f8fafc !important; border: 1px solid #cbd5e1 !important; border-radius: 12px !important;
+  color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important; box-shadow: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka .dv-photo-hint{
+  color: #64748b !important; -webkit-text-fill-color: #64748b !important; font-weight: 700 !important;
+}
+/* 개인정보 이용 동의 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaConsentLb{
+  background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important;
+  color: #334155 !important; -webkit-text-fill-color: #334155 !important;
+  margin: 0 !important; padding: 10px 12px !important; gap: 10px !important; align-items: center !important;
+  font-size: 12.5px !important; font-weight: 700 !important; line-height: 1.4 !important;
+  flex: 0 0 auto !important; min-height: 0 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaConsentLb input[type="checkbox"]{
+  flex: 0 0 auto !important; width: 22px !important; height: 22px !important; min-height: 0 !important; max-height: 22px !important;
+  padding: 0 !important; margin: 0 !important; accent-color: #1d4ed8 !important; border-radius: 6px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaConsentLb span{
+  color: #334155 !important; -webkit-text-fill-color: #334155 !important;
+}
+/* 체크 완료 → 슬림 1줄 «✅ 개인정보 이용 동의 완료 · 다시 보기» */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk860gConsentDone{
+  display: none; flex: 0 0 auto !important; align-items: center !important; gap: 8px !important;
+  width: 100% !important; min-height: 44px !important; height: 44px !important; padding: 0 14px !important; margin: 0 !important;
+  border-radius: 12px !important; border: 1px solid #bfdbfe !important; background: #eff6ff !important;
+  color: #1d4ed8 !important; font-family: inherit !important; font-size: 14px !important; font-weight: 800 !important;
+  text-align: left !important; cursor: pointer !important; box-sizing: border-box !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk860gConsentDone .rk860g-cd-ic{
+  flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk860gConsentDone b{
+  flex: 1 1 auto; min-width: 0; color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important; font-weight: 800 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk860gConsentDone i{
+  flex: 0 0 auto; font-style: normal; color: #64748b !important; font-weight: 700 !important; font-size: 13px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka.rk860g-consent-ok #rk860gConsentDone{ display: flex !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka.rk860g-consent-ok:not(.rk860g-consent-open) #dvRekkaConsentLb{ display: none !important; }
+/* 안내줄 · 빠른 3열 버튼 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaHint.dv-hint{
+  color: #64748b !important; -webkit-text-fill-color: #64748b !important; font-weight: 700 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaHint.dv-hint b{
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk825RekkaQuick .rk825-rq-btn{
+  background: #ffffff !important; border: 1px solid #e2e8f0 !important; border-radius: 12px !important;
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; box-shadow: none !important;
+}
+/* 렉카연대 접수하기 — 비활성 연회색(터치 가능) ↔ 필수 완료 딥블루 */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaSubmit.dv-submit{
+  flex: 0 0 auto !important; height: 60px !important; min-height: 60px !important; margin: 0 !important;
+  font-size: 19px !important; font-weight: 900 !important; letter-spacing: -.2px !important; border-radius: 14px !important;
+  background: #e2e8f0 !important; color: #64748b !important; -webkit-text-fill-color: #64748b !important;
+  border: 0 !important; opacity: 1 !important; filter: none !important;
+  box-shadow: none !important; text-shadow: none !important; position: relative !important; overflow: visible !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaSubmit.dv-submit.rk860g-sub-on,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaSubmit.dv-submit[aria-disabled="false"]{
+  background: #1d4ed8 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 8px 20px -10px rgba(29, 78, 216, .65) !important;
+}
+/* 라이브 불빛 — 선택된 항목(증상 칩 · 2모드 탭 · 활성 접수 버튼) 호흡 글로우 */
+@keyframes rk860gLiveRing{
+  0%, 100%{ opacity: .22; transform: scale(1); }
+  50%{ opacity: .95; transform: scale(1.05); }
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvSymChips .dv-chip.on::after,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk859ModeTabs button.on::after,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaSubmit.dv-submit.rk860g-sub-on::after{
+  content: ""; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none;
+  border: 2px solid rgba(56, 189, 248, .85);
+  animation: rk860gLiveRing 1.7s ease-in-out infinite;
+}
+/* 필수 항목 부족 안내 펄스 */
+@keyframes rk860gPulse{
+  0%{ box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); }
+  50%{ box-shadow: 0 0 0 7px rgba(220, 38, 38, .14); }
+  100%{ box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .rk860g-pulse{
+  animation: rk860gPulse .55s ease-out 2 !important; border-color: #dc2626 !important;
+}
+
+/* ══ ⑤ ① 지인 · 가족 · 회사 동료에게 위치 공유 — 전용 전체화면 ══ */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend.dv-sub:not([hidden]){ gap: 10px !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend > .dv-backline{ flex: 0 0 auto !important; margin: 0 !important; align-items: center !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend > .dv-backline b{
+  font-size: 14px !important; line-height: 1.22 !important; white-space: normal !important; word-break: keep-all !important;
+  overflow: visible !important; text-overflow: clip !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShAddr{
+  flex: 0 0 auto !important; margin: 0 !important; padding: 0 2px !important;
+  font-size: 13px !important; font-weight: 800 !important; color: #475569 !important; -webkit-text-fill-color: #475569 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; letter-spacing: -.2px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-card{
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
+  padding: 12px !important; border-radius: 18px !important; background: #ffffff !important; border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 6px 16px -12px rgba(15, 23, 42, .25) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShNear{ flex: 1.15 1 0 !important; min-height: 0 !important; justify-content: center !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShMy{ flex: 0.85 1 0 !important; min-height: 0 !important; justify-content: center !important; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-hd{ flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-hd .rk860g-sh-ic{
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #1d4ed8;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-hd b{ display: block; font-size: 18px; font-weight: 900; letter-spacing: -.3px; color: #0f172a; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-hd i{ display: block; font-style: normal; font-size: 12.5px; font-weight: 700; color: #64748b; margin-top: 1px; }
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShNear .dv-fld{
+  flex: 0 0 auto !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; gap: 4px !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+  border-radius: 0 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShNear .dv-fld > span{
+  font-size: 14px !important; font-weight: 800 !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShNear .dv-fld > span em{
+  background: #eff6ff !important; color: #1d4ed8 !important; -webkit-text-fill-color: #1d4ed8 !important; border: 1px solid #bfdbfe !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendPhone{
+  width: 100% !important; height: 56px !important; min-height: 56px !important; box-sizing: border-box !important;
+  font-size: 22px !important; font-weight: 800 !important; padding: 0 14px !important; border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important; background: #f8fafc !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  box-shadow: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendPhone:focus{
+  background: #ffffff !important; border-color: #1d4ed8 !important; box-shadow: 0 0 0 3px rgba(29, 78, 216, .14) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendSend{
+  flex: 0 0 auto !important; height: 58px !important; min-height: 58px !important; border-radius: 14px !important;
+  background: #1d4ed8 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important; font-size: 18px !important; font-weight: 900 !important; opacity: 1 !important;
+  box-shadow: 0 8px 18px -10px rgba(29, 78, 216, .60) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendSend.rk860g-sub-off{
+  background: #e2e8f0 !important; color: #64748b !important; -webkit-text-fill-color: #64748b !important; box-shadow: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gMyPhone{
+  width: 100% !important; height: 54px !important; min-height: 54px !important; box-sizing: border-box !important;
+  font-size: 21px !important; font-weight: 800 !important; padding: 0 14px !important; border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important; background: #f8fafc !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  box-shadow: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShActs{
+  flex: 0 0 auto !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShActs button{
+  height: 60px !important; min-height: 60px !important; border-radius: 14px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  font-size: 17px !important; font-weight: 900 !important; white-space: nowrap !important; cursor: pointer !important; font-family: inherit !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShShare{
+  background: #1d4ed8 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 1.5px solid #1d4ed8 !important; box-shadow: 0 8px 18px -10px rgba(29, 78, 216, .60) !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gShNav{
+  background: #ffffff !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendHint.dv-hint{
+  flex: 0 0 auto !important; margin: 0 !important; font-size: 12.5px !important; font-weight: 700 !important;
+  color: #64748b !important; -webkit-text-fill-color: #64748b !important; line-height: 1.35 !important;
+}
+
+@media (prefers-reduced-motion: reduce){
+  html[data-rk860g] body #goNow #rk845GnDock #dvSendBtn::before,
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvSymChips .dv-chip.on::after,
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #rk859ModeTabs button.on::after,
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka #dvRekkaSubmit.dv-submit.rk860g-sub-on::after,
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet .rk860g-pulse{ animation: none !important; }
+}
+
+/* 7b 좁은 화면(≤380px) 보정 — ④⑤ 기본 규칙 뒤에 와야 이김 */
+@media (max-width: 380px){
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka > .dv-fld:has(#dvSymChips){ min-height: 170px !important; }
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend > .dv-backline b{ font-size: 13px !important; }
+  html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend .rk860g-sh-hd i{ font-size: 12px !important; }
+}
