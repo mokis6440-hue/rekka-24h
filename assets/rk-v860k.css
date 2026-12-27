@@ -1,0 +1,555 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v860k.css — v860k 「CCTV 전 화면 통합 정리 + 지난 녹화 영상 검색 리디자인
+                         + 공개 라이브 전국관제 버그·레이아웃」
+                  (로컬 미리보기 전용 · 커밋·배포 전용 아님 · v860j 파스텔 톤 통일)
+
+   파스텔 기준 (v860j): 배경 #eaf2ff · 글씨 #1e3a8a · 테두리 #60a5fa
+
+   ① CCTV 4구분 활성 탭 · [검색] 버튼 → 연하늘 (#eaf2ff / #1e3a8a / #60a5fa)
+   ② 도로 CCTV 6분할 상단 접고/펼치기 (#rk860kFoldBar) — 접으면 제목 줄+검색 줄 숨겨 6칸 영상 크게
+   ③ 지난 녹화 영상 검색 (#cctv-arch) — 모던 화이트 카드 · 둥근 칩 · 날짜/시작/끝 그리드 · 전체 포맷 로즈
+   ④ 지도 [일반|위성] 까만 점 제거 + [일반] 연하늘
+   ⑤ 공개 라이브 전국관제 (#rkpb-root)
+        · 실시간 송출 · 관제망 거점 → 가로 막대
+        · 상단 헤더 1줄(잘림 0) + 고객/기사/관리자 탭 큰 버튼
+        · 하단 메뉴 5칸 좌우 꽉 차게 균등 · 큰 42px
+        · 우측 플로팅 아이콘 바 우측 벽 밀착(right 4px)
+        · 좌측 출동현황 범례 조금 더 크게
+        · 레키 + 내 위치 마커를 파란 동심원 정중앙에 딱
+        · 관리자 인증 모달 (#rk860kAdm) · 카메라 대체 시트 (#rk860kCamFb)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ ① CCTV 4구분 활성 탭 · [검색] 버튼 — 연하늘 파스텔 ═════════════════════ */html[data-rk860k] body .rk860h-roadbox.on,
+html[data-rk860k] body #cctv-sheet #cctv-tabs.rk860-tabs-4.rk860h-tabs .rk860h-roadbox.rk860h-roadbox.on{
+  background: #eaf2ff !important;
+  background-image: none !important;
+  border: 1.5px solid #60a5fa !important;
+  color: #1e3a8a !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  box-shadow: 0 3px 10px -6px rgba(96, 165, 250, .55), inset 0 1px 0 #ffffff !important;
+  text-shadow: none !important;
+}
+html[data-rk860k] body .rk860h-roadbox:not(.on),
+html[data-rk860k] body #cctv-sheet #cctv-tabs.rk860-tabs-4.rk860h-tabs .rk860h-roadbox.rk860h-roadbox:not(.on){
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1.5px solid #c7d7f5 !important;
+  color: #1e3a8a !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  box-shadow: none !important;
+}
+html[data-rk860k] body .tr-view-cctv #rk860CctvGo,
+html[data-rk860k] body .tr-view-cctv #rk860CctvBar .rk860-cctv-search button,
+html[data-rk860k] body .tr-view-cctv #rk860CctvBar #rk860CctvGo{
+  background: #eaf2ff !important;
+  background-image: none !important;
+  border: 1.5px solid #60a5fa !important;
+  color: #1e3a8a !important;
+  -webkit-text-fill-color: #1e3a8a !important;
+  box-shadow: 0 2px 6px -3px rgba(96, 165, 250, .5) !important;
+  font-weight: 900 !important;
+}
+html[data-rk860k] body .tr-view-cctv #rk860CctvGo:active{ background: #dbe9ff !important; }
+
+/* ══ ②-0 상단 버튼 사각 박스 통일 — [🏠 홈] · [가 크게] · [↻ 새로고침/되돌리기] ══════
+      (도로 CCTV 화면 — 아래 4칸 탭과 같은 10px 사각 · 동그라미/알약 반지름 덮음) */
+html[data-rk860k].rk860k-cctvview body #trAppbar > #homeBtn,
+html[data-rk860k].rk860k-cctvview body #trAppbar > #homeBtn.tr-homebtn,
+html[data-rk860k].rk860k-cctvview body #trAppbar > #uiModeBtn,
+html[data-rk860k].rk860k-cctvview body #trAppbar > #refreshBtn,
+html[data-rk860k].rk860k-cctvview body #trAppbar > #refreshBtn.tr-refreshbtn{
+  border-radius: 10px !important;
+}
+
+/* ══ ② 도로 CCTV 6분할 — 상단 접고/펼치기 ═══════════════════════════════════ */
+html[data-rk860k] body .tr-view-cctv #rk860kFoldBar{
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 4px 6px 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  z-index: 60 !important;
+}
+html[data-rk860k] body .tr-view-cctv #rk860kFoldBtn{
+  position: relative !important;
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+  width: 100% !important; height: 30px !important; min-height: 30px !important;
+  padding: 0 10px !important; margin: 0 !important;
+  border-radius: 10px !important;
+  border: 1.5px solid #60a5fa !important;
+  background: #eaf2ff !important;
+  color: #1e3a8a !important;
+  font-family: inherit !important; font-size: 12px !important; font-weight: 900 !important;
+  letter-spacing: -.3px !important; line-height: 1 !important; white-space: nowrap !important;
+  cursor: pointer !important; -webkit-tap-highlight-color: transparent !important;
+}
+html[data-rk860k] body .tr-view-cctv #rk860kFoldBtn:active{ transform: scale(.985) !important; background: #dbe9ff !important; }
+html[data-rk860k] body .tr-view-cctv #rk860kFoldBtn .rk860k-fa{ font-size: 12px !important; line-height: 1 !important; }
+html[data-rk860k] body .tr-view-cctv #rk860kFoldBtn .rk860k-rnote{
+  position: absolute !important; right: 6px !important; top: 50% !important; transform: translateY(-50%) !important;
+  max-width: 46% !important; overflow: hidden !important; text-overflow: ellipsis !important;
+  padding: 2px 8px !important; border-radius: 999px !important;
+  background: #fff1f2 !important; border: 1px solid #fecdd3 !important; color: #9f1239 !important;
+  font-size: 10px !important; font-weight: 900 !important; line-height: 1.2 !important;
+}
+html[data-rk860k] body .tr-view-cctv #rk860kFoldBtn .rk860k-rnote[hidden]{ display: none !important; }
+
+/* 펼친 상태 — 상단 스트립 대신 전역 앱바 오른쪽 끝에 작은 사각 «▴ 접기» 버튼 (추가 줄 0 · 영상 높이 그대로) */
+html[data-rk860k] body #trAppbar #rk860kFoldMini{
+  flex: 0 0 auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 30px !important; height: 30px !important; min-width: 30px !important; padding: 0 !important; margin: 0 !important;
+  border-radius: 10px !important; border: 1.5px solid #60a5fa !important; background: #eaf2ff !important;
+  color: #1e3a8a !important; font-family: inherit !important; font-size: 13px !important; font-weight: 900 !important;
+  line-height: 1 !important; cursor: pointer !important; box-sizing: border-box !important;
+}
+html[data-rk860k].rk-big body #trAppbar #rk860kFoldMini{
+  width: 34px !important; height: 34px !important; min-width: 34px !important; font-size: 15px !important;
+}
+html[data-rk860k] body #trAppbar #rk860kFoldMini:active{ background: #dbe9ff !important; }
+html[data-rk860k]:not(.rk860k-cctvview) body #trAppbar #rk860kFoldMini{ display: none !important; }
+html[data-rk860k].rk860k-cctvview:not(.rk860k-fold) body .tr-view-cctv #rk860kFoldBar{ display: none !important; }
+
+/* 접힌 상태 — 전역 앱바(도로 CCTV 제목 줄)와 지역 검색 줄을 숨겨 6칸 영상이 위에서부터 크게 */
+html[data-rk860k].rk860k-cctvview.rk860k-fold .tr-appbar{ display: none !important; }
+html[data-rk860k].rk860k-cctvview.rk860k-fold body .tr-view-cctv #rk860CctvBar,
+html[data-rk860k].rk860k-cctvview.rk860k-fold body .tr-view-cctv #rk853CctvChip,
+html[data-rk860k].rk860k-cctvview.rk860k-fold body .tr-view-cctv #rk847CctvHead,
+html[data-rk860k].rk860k-cctvview.rk860k-fold body .tr-view-cctv .tr-view-head{ display: none !important; }
+/* 접힌 상태 6칸 간격 — 영상 최대 */
+html[data-rk860k].rk860k-cctvview.rk860k-fold body .tr-view-cctv #cctvGrid.tr-cctv-grid{
+  padding-top: 4px !important;
+}
+/* 국도/고속도로가 섞여 들어온 카드(이전 필터·캐시 폴백)는 보이지 않게 (rk-v857 #talkRoot 규칙보다 우선) */
+html[data-rk860k] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card.rk860k-excl{ display: none !important; }
+
+/* ══ ③ 지난 녹화 영상 검색 (#cctv-arch) — 모던 화이트 카드 ═══════════════════ */
+html[data-rk860k] body #cctv-sheet .rk-arch#cctv-arch,
+html[data-rk860k] body .rk-arch#cctv-arch{
+  display: block !important;
+  box-sizing: border-box !important;
+  margin: 8px 4px 6px !important;
+  padding: 14px 14px 12px !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  border: 1px solid #dbe7fb !important;
+  box-shadow: 0 6px 18px -10px rgba(30, 58, 138, .22), 0 1px 0 rgba(255, 255, 255, .9) inset !important;
+  font-family: inherit !important;
+  color: #0f172a !important;
+  font-size: 12.5px !important; line-height: 1.45 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch[hidden]{ display: none !important; }
+html[data-rk860k] body .rk-arch#cctv-arch *{ box-sizing: border-box !important; font-family: inherit !important; }
+
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-head{
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
+  margin: 0 0 9px !important; padding: 0 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-head b{
+  display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  font-size: 15px !important; font-weight: 900 !important; letter-spacing: -.45px !important; color: #1e3a8a !important;
+  white-space: nowrap !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-head b .rk-ico{ color: #3b82f6 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-head > span{
+  font-size: 11.5px !important; font-weight: 800 !important; color: #64748b !important; letter-spacing: -.2px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important;
+}
+
+/* 저장 공간 막대 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-space{
+  position: relative !important; display: flex !important; align-items: center !important;
+  height: 24px !important; margin: 0 0 10px !important; padding: 0 10px !important;
+  border-radius: 999px !important; background: #eaf2ff !important; overflow: hidden !important;
+  box-shadow: inset 0 0 0 1px #dbe7fb !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-space i#cctv-arch-bar{
+  position: absolute !important; left: 0 !important; top: 0 !important; bottom: 0 !important;
+  display: block !important; min-width: 2px !important;
+  border-radius: 999px !important; background: linear-gradient(90deg, #93c5fd, #60a5fa) !important; opacity: .55 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-space b#cctv-arch-pct{
+  position: relative !important; z-index: 1 !important;
+  font-size: 11px !important; font-weight: 900 !important; color: #1e3a8a !important; line-height: 1 !important;
+}
+
+/* 경고 · 정리 안내 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-warn{
+  display: flex !important; align-items: center !important; gap: 5px !important;
+  margin: 0 0 8px !important; padding: 7px 10px !important; border-radius: 10px !important;
+  background: #fff1f2 !important; border: 1px solid #fecdd3 !important; color: #9f1239 !important;
+  font-size: 11.5px !important; font-weight: 800 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-warn[hidden],
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-trim[hidden]{ display: none !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-trim{
+  margin: 0 0 8px !important; font-size: 11.5px !important; color: #64748b !important;
+}
+
+/* 자동 정리 체크박스 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-auto{
+  display: flex !important; align-items: center !important; gap: 8px !important;
+  margin: 0 0 11px !important; padding: 9px 11px !important; border-radius: 12px !important;
+  background: #f8fbff !important; border: 1px solid #e2ecfb !important;
+  font-size: 12.5px !important; font-weight: 800 !important; color: #334155 !important; line-height: 1.35 !important;
+  word-break: keep-all !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-auto input[type="checkbox"]{
+  flex: 0 0 auto !important; width: 18px !important; height: 18px !important; margin: 0 !important;
+  accent-color: #3b82f6 !important; border-radius: 5px !important;
+}
+
+/* 날짜 / 시작 / 끝 — 날짜는 한 줄 전체, 시작·끝은 2칸 그리드 ("끝" 줄바꿈 0) */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-filters{
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important;
+  margin: 0 0 10px !important; padding: 0 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-filters > label{
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 4px !important;
+  margin: 0 !important; min-width: 0 !important;
+  font-size: 11px !important; font-weight: 900 !important; color: #64748b !important; letter-spacing: -.2px !important;
+  white-space: nowrap !important; line-height: 1.2 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-filters > label:first-child{ grid-column: 1 / -1 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-filters input[type="date"],
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-filters input[type="time"]{
+  width: 100% !important; min-width: 0 !important; height: 40px !important; min-height: 40px !important;
+  padding: 0 10px !important; margin: 0 !important;
+  border: 1.5px solid #dbe7fb !important; border-radius: 11px !important;
+  background: #f8fbff !important; color: #0f172a !important;
+  font-family: inherit !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: -.2px !important;
+  box-sizing: border-box !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-filters input:focus{
+  outline: none !important; border-color: #60a5fa !important; background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, .22) !important;
+}
+
+/* 검색 입력 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-q{
+  display: flex !important; align-items: center !important; gap: 7px !important;
+  height: 42px !important; margin: 0 0 10px !important; padding: 0 12px !important;
+  border: 1.5px solid #dbe7fb !important; border-radius: 12px !important; background: #f8fbff !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-q .rk-ico{ flex: 0 0 auto !important; color: #64748b !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-q input{
+  flex: 1 1 auto !important; min-width: 0 !important; height: 36px !important; padding: 0 !important; margin: 0 !important;
+  border: 0 !important; background: transparent !important; color: #0f172a !important;
+  font-family: inherit !important; font-size: 13px !important; font-weight: 700 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-q input::placeholder{ color: #94a3b8 !important; font-weight: 700 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-q input:focus{ outline: none !important; }
+
+/* 빠른 시간대 칩 + 전체 포맷(로즈 위험 버튼 분리) */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-quick{
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important;
+  margin: 0 0 11px !important; padding: 0 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-quick button{
+  flex: 0 0 auto !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+  height: 34px !important; min-height: 34px !important; padding: 0 12px !important; margin: 0 !important;
+  border-radius: 999px !important; border: 1.5px solid #dbe7fb !important; background: #ffffff !important;
+  color: #1e3a8a !important; font-family: inherit !important; font-size: 12px !important; font-weight: 900 !important;
+  letter-spacing: -.25px !important; line-height: 1 !important; white-space: nowrap !important;
+  box-shadow: none !important; cursor: pointer !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-quick button:active{ background: #eaf2ff !important; border-color: #60a5fa !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-quick button.fmt{
+  flex: 1 0 100% !important;
+  justify-content: center !important;
+  border: 1.5px solid #fda4af !important; background: #fff1f2 !important; color: #9f1239 !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-quick button.fmt:active{ background: #ffe4e6 !important; }
+
+/* 기기 저장 안내 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-note{
+  display: block !important;
+  margin: 0 0 10px !important; padding: 10px 2px 0 !important;
+  border-top: 1px dashed #e2e8f0 !important;
+  font-size: 11.5px !important; font-weight: 700 !important; color: #64748b !important; line-height: 1.55 !important;
+  word-break: keep-all !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-note b{ color: #1e3a8a !important; font-weight: 900 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-note .rk-ico{ display: inline-block !important; vertical-align: -2px !important; margin-right: 3px !important; color: #94a3b8 !important; }
+
+/* 빈 상태 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-empty{
+  margin: 0 0 11px !important; padding: 16px 12px !important;
+  border-radius: 13px !important; border: 1.5px dashed #bfdbfe !important; background: #f4f9ff !important;
+  color: #334155 !important; font-size: 12.5px !important; font-weight: 700 !important; line-height: 1.6 !important;
+  text-align: center !important; word-break: keep-all !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-empty b{ color: #1e3a8a !important; font-weight: 900 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-empty[hidden]{ display: none !important; }
+
+/* 녹화 목록 카드 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-list{ display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 0 11px !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item{
+  padding: 10px 11px !important; border-radius: 13px !important; background: #f8fbff !important; border: 1px solid #e2ecfb !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-top{ display: flex !important; align-items: center !important; gap: 6px !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-name{ flex: 1 1 auto !important; min-width: 0 !important; font-size: 12.5px !important; font-weight: 900 !important; color: #0f172a !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-kind{ flex: 0 0 auto !important; padding: 2px 7px !important; border-radius: 999px !important; font-size: 10px !important; font-weight: 900 !important; background: #eaf2ff !important; color: #1e3a8a !important; border: 1px solid #bfdbfe !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-meta{ display: flex !important; flex-wrap: wrap !important; gap: 3px 8px !important; margin: 5px 0 7px !important; font-size: 10.5px !important; font-weight: 800 !important; color: #64748b !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-btns{ display: flex !important; gap: 5px !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-btns button{
+  flex: 1 1 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+  height: 32px !important; border-radius: 10px !important; border: 1.5px solid #dbe7fb !important; background: #ffffff !important;
+  color: #1e3a8a !important; font-family: inherit !important; font-size: 11.5px !important; font-weight: 900 !important; cursor: pointer !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-btns button.play{ background: #eaf2ff !important; border-color: #60a5fa !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-item .ai-btns button.del{ background: #fff1f2 !important; border-color: #fda4af !important; color: #9f1239 !important; }
+
+/* 녹화 재생 상자 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-player{ margin: 0 0 11px !important; border-radius: 13px !important; overflow: hidden !important; border: 1.5px solid #dbe7fb !important; background: #0b1220 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-player[hidden]{ display: none !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-phead{ display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; padding: 7px 10px !important; background: #ffffff !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-phead b{ font-size: 12px !important; font-weight: 900 !important; color: #1e3a8a !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-phead button{ flex: 0 0 auto !important; height: 28px !important; padding: 0 10px !important; border-radius: 999px !important; border: 1.5px solid #dbe7fb !important; background: #f8fbff !important; color: #1e3a8a !important; font-family: inherit !important; font-size: 11px !important; font-weight: 900 !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-arch-player video{ display: block !important; width: 100% !important; max-height: 44vh !important; background: #000 !important; }
+
+/* 무료 입점 배너 — 카드 버튼 */
+html[data-rk860k] body .rk-arch#cctv-arch .rk-freejoin.in-arch{
+  display: flex !important; align-items: center !important; gap: 9px !important;
+  width: 100% !important; height: auto !important; min-height: 0 !important;
+  margin: 2px 0 0 !important; padding: 10px 12px !important;
+  border-radius: 14px !important; border: 1.5px solid #bfdbfe !important; background: #f0f9ff !important;
+  box-shadow: none !important; text-align: left !important; box-shadow: none !important;
+  font-family: inherit !important; cursor: pointer !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-freejoin.in-arch .fj-ico{
+  flex: 0 0 auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 32px !important; height: 32px !important; border-radius: 11px !important; background: #dbeafe !important; color: #1e3a8a !important;
+}
+html[data-rk860k] body .rk-arch#cctv-arch .rk-freejoin.in-arch .fj-tx{ flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 1px !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-freejoin.in-arch .fj-tx b{ font-size: 12.5px !important; font-weight: 900 !important; color: #1e3a8a !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-freejoin.in-arch .fj-tx i{ font-style: normal !important; font-size: 10.5px !important; font-weight: 700 !important; color: #64748b !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html[data-rk860k] body .rk-arch#cctv-arch .rk-freejoin.in-arch .fj-go{ flex: 0 0 auto !important; color: #3b82f6 !important; font-size: 16px !important; font-weight: 900 !important; }
+
+/* ══ ④ 지도 종류 [일반|위성] — 까만 점 제거 + [일반] 연하늘 ══════════════════ */
+/* ④-A 도로 CCTV 지도 안쪽 «[● 일반 | 위성]» (#cctv-map > #rk834SatCctv · rk-v834 의 ::before 까만 점)
+      → 점 제거 · [일반] 연하늘(#eaf2ff / #1e3a8a / #60a5fa) · [위성] 흰 배경 + 남색 글씨 */
+html[data-rk860k] body #cctv-map > #rk834SatCctv,
+html[data-rk860k] body #cctv-map.full > #rk834SatCctv{
+  border: 1px solid #bfdbfe !important;
+  background: rgba(255, 255, 255, .9) !important;
+  box-shadow: 0 2px 8px rgba(2, 20, 36, .12) !important;
+}
+html[data-rk860k] body #rk834SatCctv button{
+  color: #1e3a8a !important; text-shadow: none !important; font-weight: 900 !important;
+  padding: 0 10px !important; border-radius: 999px !important;
+  background: #ffffff !important; background-image: none !important;
+}
+html[data-rk860k] body #rk834SatCctv button.is-on::before,
+html[data-rk860k] body #rk834SatCctv button::before{ content: none !important; display: none !important; width: 0 !important; height: 0 !important; background: none !important; }
+html[data-rk860k] body #rk834SatCctv button.is-on,
+html[data-rk860k] body #rk834SatCctv.is-sat button.is-on{
+  background: #eaf2ff !important; background-image: none !important;
+  border: 1.5px solid #60a5fa !important;
+  box-shadow: none !important;
+  color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important;
+}
+html[data-rk860k] body #rk834SatCctv.is-sat button{ color: #1e3a8a !important; text-shadow: none !important; }
+
+/* ④-B 트레이 쪽 지도 종류 탭 ([일반|위성] — #rk815hMapSlot) 도 같은 연하늘 (높은 특이도로 덮음) */
+html[data-rk860k] body #cctv-sheet #rk815hTools #rk815hTray .cctv-maptabs .cctv-maptab.on,
+html[data-rk860k] body #cctv-sheet #rk815hTools .cctv-maptabs .cctv-maptab.on,
+html[data-rk860k] body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab.on,
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab.on{
+  background: #eaf2ff !important; background-image: none !important;
+  border: 1.5px solid #60a5fa !important; color: #1e3a8a !important;
+  -webkit-text-fill-color: #1e3a8a !important; box-shadow: none !important; font-weight: 900 !important;
+}
+html[data-rk860k] body #cctv-sheet #rk815hTools #rk815hTray .cctv-maptabs .cctv-maptab:not(.on),
+html[data-rk860k] body #cctv-sheet #rk815hTools .cctv-maptabs .cctv-maptab:not(.on),
+html[data-rk860k] body #cctv-sheet .cctv-map > .cctv-maptabs .cctv-maptab:not(.on),
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab:not(.on){
+  background: rgba(255, 255, 255, .92) !important; background-image: none !important;
+  border: 1px solid #c7d7f5 !important; color: #1e3a8a !important;
+  -webkit-text-fill-color: #1e3a8a !important; box-shadow: none !important; font-weight: 900 !important;
+}
+html[data-rk860k] body #cctv-sheet .cctv-maptabs{
+  border-radius: 999px !important;
+  border: 1px solid #bfdbfe !important;
+  background: rgba(255, 255, 255, .88) !important;
+  background-image: none !important;
+  box-shadow: 0 2px 8px rgba(2, 20, 36, .12) !important;
+}
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab{
+  border-radius: 999px !important; border: 1px solid transparent !important;
+  background: transparent !important; color: #1e3a8a !important; font-weight: 900 !important;
+}
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab::before,
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab::after{ content: none !important; display: none !important; background: none !important; }
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab .mt-rk,
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab i,
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab > b,
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab > span{ display: none !important; }
+html[data-rk860k] body #cctv-sheet .cctv-maptabs .cctv-maptab.on .mt-rk{ background: transparent !important; box-shadow: none !important; }
+
+/* ══ ⑤ 공개 라이브 전국관제 (#rkpb-root) ═══════════════════════════════════ */
+/* ⑤-1 실시간 송출 · 관제망 거점 → 가로 막대 */
+#rkpb-root .rkpb-status{
+  left: auto !important; right: 6px !important; top: 50px !important;
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important;
+  gap: 0 !important; max-width: calc(100% - 130px) !important;
+  padding: 5px 11px !important; border-radius: 999px !important;
+  background: rgba(2, 6, 23, .68) !important;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .28), 0 3px 10px rgba(2, 6, 23, .35) !important;
+  backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important;
+  white-space: nowrap !important; overflow: hidden !important;
+}
+#rkpb-root .rkpb-status span{
+  align-self: center !important; padding: 0 !important; margin: 0 !important;
+  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
+  font-size: 10.5px !important; font-weight: 900 !important; letter-spacing: -.2px !important;
+  line-height: 1.3 !important; white-space: nowrap !important;
+}
+#rkpb-root .rkpb-status span + span::before{
+  content: "·"; margin: 0 6px; color: #64748b; font-weight: 900;
+}
+
+/* ⑤-2 상단 헤더 — 잘림 없이 1줄 + 고객/기사/관리자 큰 탭 */
+#rkpb-root .rkpb-top{ gap: 5px !important; padding: 8px 6px 10px !important; align-items: center !important; }
+#rkpb-root .rkpb-top > .rkpb-ic{ width: 36px !important; height: 36px !important; border-radius: 11px !important; }
+#rkpb-root .rkpb-top > .rkpb-ic svg{ width: 19px !important; height: 19px !important; }
+#rkpb-root .rkpb-ttl{
+  flex-direction: row !important; align-items: baseline !important; gap: 6px !important;
+  overflow: hidden !important; white-space: nowrap !important;
+}
+#rkpb-root .rkpb-ttl b{
+  flex: 0 0 auto !important; font-size: 12.5px !important; letter-spacing: -.45px !important;
+  white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+}
+#rkpb-root .rkpb-ttl small{
+  flex: 0 1 auto !important; min-width: 0 !important; font-size: 9.5px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+#rkpb-root .rkpb-roles{ padding: 3px !important; gap: 2px !important; border-radius: 12px !important; }
+#rkpb-root .rkpb-roles button{
+  height: 34px !important; min-height: 34px !important; padding: 0 8px !important;
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -.35px !important;
+  border-radius: 9px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+#rkpb-root .rkpb-lang{ height: 36px !important; min-height: 36px !important; padding: 0 9px 0 7px !important; font-size: 12px !important; border-radius: 11px !important; }
+#rkpb-root .rkpb-lang svg{ width: 16px !important; height: 16px !important; }
+@media (max-width: 430px){
+  #rkpb-root .rkpb-lang{ width: 36px !important; padding: 0 !important; justify-content: center !important; }
+  #rkpb-root .rkpb-lang span{ display: none !important; }
+  #rkpb-root .rkpb-top > .rkpb-ic{ width: 34px !important; height: 34px !important; }
+}
+
+/* ⑤-3 하단 메뉴 바 — 5칸 좌우 꽉 차게 균등 · 큰 42px */
+#rkpb-root .rkpb-bottom{
+  display: flex !important; gap: 4px !important;
+  padding: 10px 6px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow: visible !important;
+}
+#rkpb-root .rkpb-bottom .rkpb-chip{
+  flex: 1 1 0 !important; min-width: 0 !important; width: auto !important;
+  height: 42px !important; min-height: 42px !important; padding: 0 2px !important;
+  justify-content: center !important; gap: 3px !important;
+  font-size: 11.5px !important; letter-spacing: -.45px !important;
+  border-radius: 12px !important; overflow: hidden !important; white-space: nowrap !important;
+}
+#rkpb-root .rkpb-bottom .rkpb-chip svg{ width: 15px !important; height: 15px !important; flex: 0 0 auto !important; }
+
+/* ⑤-4 우측 플로팅 아이콘 바 — 우측 벽에 밀착 */
+#rkpb-root .rkpb-tools{ right: 4px !important; gap: 5px !important; }
+#rkpb-root .rkpb-tools button{ width: 40px !important; height: 40px !important; border-radius: 12px !important; }
+#rkpb-root .rkpb-tools button svg{ width: 20px !important; height: 20px !important; }
+
+/* ⑤-5 좌측 출동현황 범례 — 조금 더 크게 (행간·글씨 여유) */
+#rkpb-root .rkpb-legend{
+  font-size: 11px !important; gap: 5px !important;
+  padding: 8px 10px !important; border-radius: 13px !important;
+  bottom: 88px !important;
+}
+#rkpb-root .rkpb-legend span{ gap: 6px !important; line-height: 1.2 !important; }
+#rkpb-root .rkpb-legend i{ width: 9px !important; height: 9px !important; }
+#rkpb-root.rkpb-drvmode .rkpb-legend{ bottom: 152px !important; }
+
+/* 기사 모드 하단 줄 — 커진 하단 메뉴 바 위로 */
+#rkpb-root .rkpb-drv{ bottom: 70px !important; }
+#rkpb-root.rkpb-drvmode .rkpb-toast{ bottom: 166px !important; }
+
+/* ⑤-6 레키 + 내 위치 마커 — 파란 동심원(레이더) 정중앙에 딱
+   · rk-v856 아담 레키: 마커 상자 46×56 · 캐릭터(video) 44×44 (상자 안 y 4..48, 중심 23,26)
+   · Leaflet 아이콘 기준점(iconAnchor [40,84]) = 동심원 중심 → 상자 좌표로는 (40,84)
+   · 부족한 이동량 = (40−23, 84−26) = (+17, +58) → translate 로 캐릭터 중심을 동심원 중심에 */
+#rkpb-root .rkh3-mewrap{ overflow: visible !important; }
+#rkpb-root .rkh3-mepin{
+  transform: translate(17px, 58px) scale(var(--rk856-mk, 1)) !important;
+  transform-origin: 50% 50% !important;
+}
+#rkpb-root .rkh3-mepin b{ top: auto !important; bottom: -12px !important; }
+
+/* ⑤-7 관리자 인증 모달 (#rk860kAdm) */
+#rk860kAdm{
+  position: fixed !important; inset: 0 !important; z-index: 100050 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  padding: 18px !important; box-sizing: border-box !important;
+  background: rgba(2, 6, 23, .66) !important;
+  backdrop-filter: blur(4px) !important; -webkit-backdrop-filter: blur(4px) !important;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+}
+#rk860kAdm[hidden]{ display: none !important; }
+#rk860kAdm .rk860k-adm-card{
+  width: min(360px, 100%) !important; box-sizing: border-box !important;
+  padding: 18px 16px 14px !important; border-radius: 18px !important;
+  background: linear-gradient(160deg, #0c1c36 0%, #061021 100%) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(96, 165, 250, .55), 0 18px 40px rgba(2, 6, 23, .7) !important;
+  color: #e0f2fe !important;
+}
+#rk860kAdm .rk860k-adm-hd{ display: flex !important; align-items: center !important; gap: 8px !important; }
+#rk860kAdm .rk860k-adm-hd b{ font-size: 16px !important; font-weight: 900 !important; color: #e0f2fe !important; letter-spacing: -.4px !important; }
+#rk860kAdm .rk860k-adm-hd button{
+  margin-left: auto !important; width: 32px !important; height: 32px !important; border: 0 !important; border-radius: 10px !important;
+  background: rgba(148, 163, 184, .18) !important; color: #cbd5e1 !important; font-size: 14px !important; font-weight: 900 !important; cursor: pointer !important;
+}
+#rk860kAdm .rk860k-adm-sub{ margin: 6px 0 12px !important; font-size: 12.5px !important; font-weight: 800 !important; color: #93c5fd !important; line-height: 1.45 !important; word-break: keep-all !important; }
+#rk860kAdm .rk860k-adm-row{ display: flex !important; gap: 6px !important; }
+#rk860kAdm input#rk860kAdmPin{
+  flex: 1 1 auto !important; min-width: 0 !important; height: 52px !important;
+  padding: 0 14px !important; box-sizing: border-box !important;
+  border-radius: 13px !important; border: 1.5px solid rgba(125, 211, 252, .45) !important;
+  background: rgba(2, 6, 23, .55) !important; color: #f0f9ff !important;
+  font-family: inherit !important; font-size: 22px !important; font-weight: 900 !important; letter-spacing: 10px !important; text-align: center !important;
+  outline: none !important;
+}
+#rk860kAdm input#rk860kAdmPin:focus{ border-color: #60a5fa !important; box-shadow: 0 0 0 3px rgba(96, 165, 250, .28) !important; }
+#rk860kAdm .rk860k-adm-go{
+  flex: 0 0 auto !important; height: 52px !important; padding: 0 18px !important; border: 0 !important; border-radius: 13px !important;
+  background: linear-gradient(140deg, #bae6fd, #38bdf8) !important; color: #04283f !important;
+  font-family: inherit !important; font-size: 14.5px !important; font-weight: 900 !important; cursor: pointer !important;
+}
+#rk860kAdm .rk860k-adm-err{ margin: 8px 2px 0 !important; font-size: 12px !important; font-weight: 900 !important; color: #fecdd3 !important; }
+#rk860kAdm .rk860k-adm-err[hidden]{ display: none !important; }
+#rk860kAdm .rk860k-adm-note{ margin: 10px 2px 0 !important; font-size: 10.5px !important; font-weight: 700 !important; color: #64748b !important; line-height: 1.5 !important; word-break: keep-all !important; }
+
+/* ⑤-8 카메라 열기 실패 시 대체 시트 (#rk860kCamFb) */
+#rk860kCamFb{
+  position: fixed !important; inset: 0 !important; z-index: 100040 !important;
+  display: flex !important; align-items: flex-end !important; justify-content: center !important;
+  background: rgba(2, 6, 23, .6) !important;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+}
+#rk860kCamFb[hidden]{ display: none !important; }
+#rk860kCamFb .rk860k-cfb-card{
+  width: 100% !important; max-width: 480px !important; box-sizing: border-box !important;
+  padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 20px 20px 0 0 !important; background: #0b1220 !important; color: #e0f2fe !important;
+  box-shadow: 0 -10px 30px rgba(2, 6, 23, .6), inset 0 1px 0 rgba(125, 211, 252, .25) !important;
+}
+#rk860kCamFb .rk860k-cfb-card h4{ margin: 0 0 4px !important; font-size: 15px !important; font-weight: 900 !important; color: #e0f2fe !important; }
+#rk860kCamFb .rk860k-cfb-card p{ margin: 0 0 12px !important; font-size: 12px !important; font-weight: 800 !important; color: #93c5fd !important; line-height: 1.5 !important; word-break: keep-all !important; }
+#rk860kCamFb .rk860k-cfb-btn{
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  width: 100% !important; height: 48px !important; margin: 0 0 7px !important; border-radius: 13px !important;
+  border: 1.5px solid rgba(125, 211, 252, .35) !important; background: rgba(15, 23, 42, .9) !important;
+  color: #e0f2fe !important; font-family: inherit !important; font-size: 13.5px !important; font-weight: 900 !important; cursor: pointer !important;
+}
+#rk860kCamFb .rk860k-cfb-btn.primary{ background: linear-gradient(140deg, #bae6fd, #38bdf8) !important; color: #04283f !important; border: 0 !important; }
+#rk860kCamFb .rk860k-cfb-btn input{ display: none !important; }
+#rk860kCamFb .rk860k-cfb-x{ margin-top: 4px !important; width: 100% !important; height: 40px !important; border-radius: 12px !important; border: 0 !important; background: rgba(148, 163, 184, .18) !important; color: #cbd5e1 !important; font-family: inherit !important; font-size: 12.5px !important; font-weight: 900 !important; cursor: pointer !important; }
