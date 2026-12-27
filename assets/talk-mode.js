@@ -4992,6 +4992,9 @@
     var syntheticPass = false;
     if (!ton && segHint >= 0) { ton = [1, 3, 5, 9, 15][segHint]; syntheticPass = true; }
     if (!ton && !loadTon && !km && !origin && !dest && segHint < 0) return null;
+    /* v860 2차 후속 — LIVE ① «일반 승용차 견인 비용»: 거리·출발·도착 없이 차종만 말한 문장은
+       앱이 «거리 확인 필요»로 막지 않고 워커 /api/chat 10km 기준 즉답(rk807dSimpleQuote · 72,200×1.3=93,860 · VAT 9,386 · 103,246)으로 답한다 */
+    if (syntheticPass && !km && !origin && !dest) return null;
     var slots = null;
     try { slots = rkQuoteExtract(text); } catch (eS0) { slots = null; }
     if (!slots) slots = {};
