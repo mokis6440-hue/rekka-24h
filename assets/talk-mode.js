@@ -1910,10 +1910,22 @@
     if (p) return { lat: Number(p.lat), lng: Number(p.lng), name: p.name || '현위치' };
     return null;
   }
+  /* v859 — 간헐 502 · ERR_ABORTED(탭 전환으로 요청이 끊김) 대응: 실패·빈 목록이면 1.2초 뒤 딱 1번만 자동 재시도 */
+  function cctvFetchRetryOnce(url, ms) {
+    function one() { return fetchJSON(url, { method: 'GET' }, 25000).catch(function () { return null; }); }
+    function good(j) { return !!(j && j.ok && Array.isArray(j.items) && j.items.length); }
+    return one().then(function (j) {
+      if (good(j)) return j;
+      return new Promise(function (res) { setTimeout(res, ms || 1200); }).then(one).then(function (j2) {
+        try { window.__talkCctvRetry = (window.__talkCctvRetry || 0) + 1; } catch (e0) {}
+        return good(j2) ? j2 : (j2 || j || { ok: false, items: [], delayed: true });
+      });
+    });
+  }
   function cctvFetchAt(pos, limit, kw) {
     var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12)
       + (kw ? ('&kw=' + encodeURIComponent(kw)) : '');
-    return fetchJSON(url, { method: 'GET' }, 25000).catch(function () { return null; });   /* v829 — 18s → 25s(서버 ITS 간헐 지연 22~44s 대응) */
+    return cctvFetchRetryOnce(url, 1200);   /* v829 — 18s → 25s(서버 ITS 간헐 지연 22~44s 대응) · v859 1회 자동 재시도 */
   }
   /* v814j — “청북IC 근처 CCTV 영상 틀어줘”: 지역/IC 키워드 핵심어(“청북IC” → “청북”) + 이름 매칭 우선 정렬·필터 */
   function cctvKwCore(kw) {
@@ -13020,7 +13032,7 @@
     var k0 = cctvPosKey(p0);
     if (cctvRoadDoc.rd && !force && cctvRoadDoc.key === k0 && (Date.now() - cctvRoadDoc.at) < 120000) return Promise.resolve(cctvRoadDoc.rd);
     var u = W + '/api/cctv?lat=' + Number(p0.lat).toFixed(5) + '&lng=' + Number(p0.lng).toFixed(5) + '&radiusKm=45&limit=24&road=rd';
-    return fetchJSON(u, { method: 'GET' }, 25000).then(function (j) {
+    return cctvFetchRetryOnce(u, 1200).then(function (j) {
       var good = !!(j && j.ok && j.items && j.items.length);
       try { window.__talkCctvRoad = { n: good ? j.items.length : 0, names: good ? j.items.map(function (x) { return x.name; }).slice(0, 6) : [], at: Date.now() }; } catch (eCr0) {}
       if (good) { cctvRoadDoc.rd = j; cctvRoadDoc.at = Date.now(); cctvRoadDoc.key = k0; return j; }
@@ -13035,7 +13047,7 @@
     var k0 = cctvPosKey(p0);
     if (cctvHwDoc.hw && !force && cctvHwDoc.key === k0 && (Date.now() - cctvHwDoc.at) < 120000) return Promise.resolve(cctvHwDoc.hw);
     var u = W + '/api/cctv?lat=' + Number(p0.lat).toFixed(5) + '&lng=' + Number(p0.lng).toFixed(5) + '&radiusKm=45&limit=24&road=hw';
-    return fetchJSON(u, { method: 'GET' }, 25000).then(function (j) {
+    return cctvFetchRetryOnce(u, 1200).then(function (j) {
       var good = !!(j && j.ok && j.items && j.items.length);
       try { window.__talkCctvHw = { n: good ? j.items.length : 0, names: good ? j.items.map(function (x) { return x.name; }).slice(0, 8) : [], at: Date.now() }; } catch (eHw0) {}
       if (good) { cctvHwDoc.hw = j; cctvHwDoc.at = Date.now(); cctvHwDoc.key = k0; return j; }
@@ -23329,7 +23341,8 @@
     var ds = d.getUTCFullYear() + '-' + qPad2(d.getUTCMonth() + 1) + '-' + qPad2(d.getUTCDate());
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: h, min: d.getUTCMinutes(), dow: d.getUTCDay(), ds: ds };
   }
-  /* 구간 — 차량 톤수만으로 결정(적재물 무게 합산 금지). 트레일러·추레라는 톤수와 무관하게 5구간. */
+  /* 구간 — 기본은 차량 톤수로 결정. v859: 공차 12톤 미만 화물차에 적재 톤수가 있으면
+     국토부 부대조항 (1)에 따라 «차량 톤수 + 화물 무게» 총중량으로 구간 적용(quoteEstimateReply 참고). 트레일러·추레라는 톤수와 무관하게 5구간. */
   function rkQuoteSegOf(ton) {
     if (!(ton > 0)) return -1;
     return ton < 2.5 ? 0 : (ton < 4 ? 1 : (ton < 8 ? 2 : (ton < 12 ? 3 : 4)));
@@ -23732,7 +23745,15 @@
     }
     /* v816v — 트레일러·추레라는 톤수와 무관하게 5구간 (기존 주석 규칙을 실제 계산에도 반영) */
     var _isTrailer = !!(q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0);
-    var seg = (q.ton > 0) ? rkQuoteSegOf(q.ton) : (_isTrailer ? 4 : -1);
+    /* v859 — 국토교통부 「구난형 특수자동차 운임·요금표」 3. 부대조항 (1):
+       차량중량(공차상태) 12톤 미만 화물자동차는 차량중량(공차상태)에 화물의 무게를 더한 중량을 기준으로 구간별 견인운임을 적용한다
+       (화물송장·계량증명서 등으로 화물 무게를 확인할 때). → 5톤 + 적재 5톤 = 총 10톤 → 4구간(8~12톤, 261,000원).
+       차량 12톤 이상은 기존대로 차량 톤수 구간(5구간). */
+    var _cargoTon = Number((q.slots && q.slots.cargoTon) || q.load || 0);
+    if (!(_cargoTon > 0)) _cargoTon = 0;
+    var _grossTon = (q.ton > 0 && _cargoTon > 0 && q.ton < 12) ? Math.round((Number(q.ton) + _cargoTon) * 10) / 10 : 0;
+    var seg = (q.ton > 0) ? (_grossTon > 0 ? rkQuoteSegOf(_grossTon) : rkQuoteSegOf(q.ton)) : (_isTrailer ? 4 : -1);
+    var _grossTx = (_grossTon > 0) ? (' · 총중량 ' + _grossTon + '톤(' + q.ton + '+적재 ' + _cargoTon + ')') : '';
     var lines = [];
     /* ══ v816f ⑧ (#151416) — 요금 설명은 «영수증형 5줄 핵심»만: 톤수·차종이 확인되면 장황한 반복 설명을 전부 뺀다 ══
        견인·구난 비용: {합계}원 (부가세 포함) / {N}구간: {기본요금}원 / 거리: {km}km / 하체작업: 유/무 ({하체금액}) / 할증: {내용} */
@@ -23750,7 +23771,7 @@
           /* v842 — 견적서 작성하듯 사족 없이 항목별 결과값만 정렬: 출발→도착 · km / 견인요금 / 하체작업 / 할증 / 합계 */
           var _qFrom = (rt && rt.o && rt.o.name) ? String(rt.o.name) : String(q.from || '');
           var _qTo = (rt && rt.d && rt.d.name) ? String(rt.d.name) : String(q.dest || '');
-          var _qHead = (_qFrom && _qTo) ? (_qFrom + ' → ' + _qTo + ' · ' + km + 'km') : ('거리: ' + km + 'km');
+          var _qHead = ((_qFrom && _qTo) ? (_qFrom + ' → ' + _qTo + ' · ' + km + 'km') : ('거리: ' + km + 'km')) + _grossTx;
           rLines = [
             _qHead,
             '견인요금: ' + DS_SEGS[seg].label + ' ' + won(fR.amount),
@@ -23762,12 +23783,12 @@
           rLines = [
             '견인·구난 비용: ' + won(calcR.total) + ' (부가세 포함)',
             DS_SEGS[seg].label + ': ' + won(fR.amount),
-            '거리: ' + km + 'km',
+            '거리: ' + km + 'km' + _grossTx,
             '하체작업: ' + (bR > 0 ? ('유 (' + won(bR) + ')') : '무 (0원)'),
             '할증: ' + surTx
           ];
         }
-        try { window.__talkQuoteReceipt = { lines: rLines.slice(), total: calcR.total, seg: seg, km: km, body: bR, sur: surTx, from: (rt && rt.o && rt.o.name) || q.from || '', to: (rt && rt.d && rt.d.name) || q.dest || '', at: Date.now() }; } catch (eR0) {}
+        try { window.__talkQuoteReceipt = { lines: rLines.slice(), total: calcR.total, seg: seg, km: km, body: bR, sur: surTx, gross: _grossTon, cargo: _cargoTon, from: (rt && rt.o && rt.o.name) || q.from || '', to: (rt && rt.d && rt.d.name) || q.dest || '', at: Date.now() }; } catch (eR0) {}
         return rLines.join('\n');
       }
       return ['견인·구난 비용: 거리 확인 필요', DS_SEGS[seg].label + ': 거리(km) 또는 출발~도착지를 알려주세요', '거리: 미확인', '하체작업: ' + (seg >= 2 ? ('유 (' + won(RK807I_BODY[seg]) + ' · 대형차 기본 포함)') : '무 (0원)'), '할증: ' + (rkQuoteTimeLine(tm) || '주간 · 없음')].join('\n');
@@ -23933,7 +23954,7 @@
       var ct = (D.ton ? (D.ton + '톤') : '') + (vh && vh.word ? (' ' + vh.word) : '');
       rows.push(['차종·구간', (ct || '차종') + ' · ' + DS_SEGS[D.seg].label + '(' + DS_SEGS[D.seg].cap + ')' + (vh && vh.range ? (' · ' + vh.range) : '')]);
     } else rows.push(['차종·구간', '톤수 미확인']);
-    if (Number(q.load) > 0) rows.push(['적재물', q.load + '톤 (차량 톤수와 별도)']);
+    if (Number(q.load) > 0) rows.push(['적재물', q.load + '톤' + ((D.ton > 0 && D.ton < 12) ? (' (공차 12톤 미만 → 총 ' + Math.round((D.ton + Number(q.load)) * 10) / 10 + '톤 구간 적용)') : ' (12톤 이상 차량 — 최대적재량 30% 이상 적재 시 30% 할증)')]);
     else if (q.loaded) rows.push(['적재물', '있음 (무게 미확인)']);
     var sp = (q.slots && q.slots.specialLabels) || [];
     rows.push(['특장', sp.length ? (sp.join(' · ') + ' · 특장차 ' + (q.specialPct || 30) + '% 할증') : (q.specialPct ? ('특장차 ' + q.specialPct + '% 할증') : '일반(특장 없음)')]);
@@ -26272,12 +26293,15 @@
     try {
       var j = await fetchJSON('https://rekka-fleet.mokis6440.workers.dev/api/geo/where?lat=' + info.lat.toFixed(5) + '&lng=' + info.lng.toFixed(5), { method: 'GET', cache: 'no-store' }, 2500);
       var addr = (j && j.ok) ? [j.city, j.gu, j.name].filter(Boolean).join(' ') : '';
+      /* v859 — 공용 역지오코딩(도로명 + 번지수) 우선 · 주소가 있으면 좌표 숫자는 빼고 지도 링크에만 */
+      try { if (window.__rk859 && typeof window.__rk859.addrFetch === 'function') { var _af = await window.__rk859.addrFetch(info.lat, info.lng); if (_af && _af.address) addr = _af.address; } } catch (eA859) {}
       if (addr) info.name = addr;
     } catch (e0) {}
+    var addrOk = !!(info.name && info.name !== DEFAULT_LOC.name && !/확인 필요|위치 확인/.test(String(info.name)));
     var mapUrl = 'https://map.kakao.com/link/map/' + encodeURIComponent(info.name || '현재 위치') + ',' + info.lat.toFixed(6) + ',' + info.lng.toFixed(6);
-    var bodyTxt = '[렉카연대 24시] 현재 위치를 보냅니다.\n주소: ' + info.name + '\n위도 ' + info.lat.toFixed(4) + ', 경도 ' + info.lng.toFixed(4) + '\n지도: ' + mapUrl;
+    var bodyTxt = '[렉카연대 24시] 현재 위치를 보냅니다.\n주소: ' + info.name + (addrOk ? '' : ('\n위도 ' + info.lat.toFixed(4) + ', 경도 ' + info.lng.toFixed(4))) + '\n지도: ' + mapUrl;
     var href = 'sms:' + digits + '?body=' + encodeURIComponent(bodyTxt);
-    var copyTxt = '현재 위치: ' + info.name + '\n좌표: ' + info.lat.toFixed(4) + ', ' + info.lng.toFixed(4) + '\n지도: ' + mapUrl;
+    var copyTxt = '현재 위치: ' + info.name + (addrOk ? '' : ('\n좌표: ' + info.lat.toFixed(4) + ', ' + info.lng.toFixed(4))) + '\n지도: ' + mapUrl;
     var guide = '아래 [문자 앱 열기]를 누르시면 문자 앱에 번호·위치·지도 링크가 바로 채워져요.';
     var card = document.createElement('div');
     card.className = 'rk-loc-card';
@@ -26285,7 +26309,7 @@
     card.setAttribute('data-loc-digits', digits);
     card.innerHTML = '<div class="rk-loc-hd"><span class="rk-loc-pin" aria-hidden="true">📍</span><b>현재 위치 문자 전송</b><span class="rk-loc-to">' + esc(fmt) + '</span></div>'
       + '<div class="rk-loc-addr">' + esc(info.name) + '</div>'
-      + '<div class="rk-loc-coord">위도 ' + info.lat.toFixed(4) + ' · 경도 ' + info.lng.toFixed(4) + '</div>'
+      + (addrOk ? '' : ('<div class="rk-loc-coord">위도 ' + info.lat.toFixed(4) + ' · 경도 ' + info.lng.toFixed(4) + '</div>'))
       + '<a class="rk-loc-sms" href="' + esc(href) + '" data-loc-sms="1" data-phone-digits="' + esc(digits) + '" aria-label="' + esc(fmt) + ' 번호로 문자 앱 열기 — 번호·위치·지도 링크가 채워져요">📩 문자 앱 열기 (' + esc(fmt) + ')</a>'
       + '<button type="button" class="rk-loc-copy" data-loc-copy="1" data-loc-copy-txt="' + esc(copyTxt) + '">📋 위치·링크 복사</button>'
       + '<p class="rk-loc-guide">' + esc(guide) + '</p>';

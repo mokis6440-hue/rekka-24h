@@ -1,0 +1,507 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v859.css — v859 로컬 미리보기 (v858 위에 얹음 · 커밋/푸시/배포 보류 · worker.js 무배포)
+   영구 고정핀(밤하늘 대화방 · 초슬림 헤더 · 하단 1줄 글로우 마이크 바) 위 보정 레이어.
+
+   [A] 바로출동(지도 메인)
+       A1. 단계 탭 바(#dvSteps) 위치 복구 — rk-v853 left/right 덮어쓰기 때문에 translateX(-50%) 가 두 번 걸려
+           탭이 화면 왼쪽 밖(-201px)으로 밀려 «③ 실시간 · ④ 사고·보험»만 보이던 버그 → left 4 / right 4 / transform none
+       A2. 단계 탭 ↔ [일반|위성 · 전국 관제 · 관제 중] 줄 사이 6px 숨통
+       A3. 중복 «원터치 출동 접수» 4버튼(#rk853DvQuick) 지도 메인에서 숨김 (증상 선택은 내 위치 전송 시트 1곳에서만)
+   [B] 내 위치 전송 시트(#dvSheet)
+       B1. 시트 배경 불투명도 ↑ (뒤 «출동 체크리스트 · 주변 CCTV · 1599-4984 전화» 비침 0)
+       B2. 여백 없이 화면 꽉 채움 — 좌우 8px · 세로 flex 분배(증상 그리드 2.2 : 연락처 1 : 차종 1 : 사진 1)
+       B3. 크게 — 증상 버튼·입력칸·사진 버튼·지인 연락처/공유하기·접수 버튼 확대
+       B4. 글씨 선명 — 사진 안내문(#334155 · shadow 없음) · 안내줄 굵은 글씨 흰색(#f8fafc) 버그 수정
+       B5. «렉카연대 접수하기» 대비 — 사용 가능: 진한 파랑(#1d4ed8→#2563eb)+흰 글씨 / 010 비어 비활성: 짙은 슬레이트(#475569)+흰 글씨
+       B6. 라벨 ↔ 입력칸 사이 숨통 4px
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── [A1] 상단 1줄 — 단계 탭(①~④) + [전국 관제] + [관제 중] 을 한 줄로 (좌표 밀림 복구) ── */
+html[data-rk859] body #goNow #dvSteps.dv-steps{
+  left: 4px !important; right: 4px !important; width: auto !important;
+  transform: none !important;
+  top: calc(env(safe-area-inset-top, 0px) + 38px) !important;
+  height: 40px !important; padding: 2px 3px !important; gap: 2px !important;
+  box-sizing: border-box !important;
+  justify-content: space-between !important;
+}
+html[data-rk859] body #goNow #dvSteps .dv-stepar{ display: none !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step{
+  flex: 1 1 0 !important; width: 0 !important; overflow: hidden !important;
+  height: 34px !important; min-width: 0 !important; padding: 0 3px !important;
+  font-size: 11.5px !important; letter-spacing: -.5px !important; gap: 1px !important;
+  white-space: nowrap !important;
+}
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="3"]{ flex: 1.05 1 0 !important; min-width: 0 !important; width: 0 !important; max-width: none !important; padding: 0 3px !important; letter-spacing: -.5px !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="4"]{ flex: 1.24 1 0 !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="4"] > span{ display: none !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="4"]::after{
+  content: "사고·보험"; font-size: 11px !important; font-weight: 900 !important; letter-spacing: -.6px !important; color: inherit !important;
+}
+html[data-rk859] body #goNow #dvSteps .dv-step i{ font-size: 11px !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step span{ min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="1"] > span,
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="2"] > span,
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="3"] > span{
+  font-size: 0 !important; overflow: visible !important; text-overflow: clip !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="1"] > span::after,
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="2"] > span::after,
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="3"] > span::after{
+  font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: -.4px !important; line-height: 1 !important; color: inherit !important;
+}
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="1"] > span::after{ content: "위치"; }
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="2"] > span::after{ content: "CCTV"; }
+html[data-rk859] body #goNow #dvSteps .dv-step[data-dvstep="3"] > span::after{ content: "실시간"; }
+
+/* ── [A2] [전국 관제] + [● 5km 관제 중] → 탭 줄 오른쪽으로 올림 · 아래엔 [일반|위성]만 ── */
+html[data-rk859] body #goNow.dv-on #rk845GnTop{
+  top: calc(env(safe-area-inset-top, 0px) + 82px) !important;
+  left: 110px !important; right: 4px !important;
+  height: 34px !important; min-height: 34px !important; width: auto !important; max-width: none !important;
+  display: flex !important; align-items: center !important; gap: 4px !important;
+  padding: 0 !important; margin: 0 !important; background: transparent !important;
+  border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  z-index: 44 !important; pointer-events: auto !important; overflow: visible !important;
+}
+html[data-rk859] body #goNow.dv-on #rk845GnTop > *{
+  height: 30px !important; min-height: 30px !important; font-size: 11px !important; padding: 0 8px !important;
+  flex: 0 0 auto !important; white-space: nowrap !important;
+}
+html[data-rk859] body #goNow.dv-on #rk845GnTop #rk840Nation{ order: 1 !important; }
+html[data-rk859] body #goNow.dv-on #rk845GnTop #dvRadarStatus{ order: 2 !important; flex: 0 1 auto !important; min-width: 0 !important; gap: 3px !important; }
+html[data-rk859] body #goNow.dv-on #rk845GnTop #dvRadarTx{ font-size: 11px !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html[data-rk859] body #goNow.dv-on #rk845GnTop #rk816fInboxBtn{ display: none !important; }
+/* 아래 줄 — [일반|위성] 하나만 (빈 지도 위 여유 확보) */
+html[data-rk859] body #goNow.dv-on #rk834SatGo{
+  top: calc(env(safe-area-inset-top, 0px) + 82px) !important;
+}
+
+/* ── [A3] 긴급출동요청하기 (파랑) — 사고·고장·배터리·타이어 4버튼, 내위치공유하기 바로 위 ── */
+html[data-rk859] body #goNow #rk853DvQuick{
+  display: grid !important; visibility: visible !important; pointer-events: auto !important;
+  position: absolute !important; left: 4px !important; right: 4px !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 154px) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 5px !important;
+  padding: 6px !important; border-radius: 18px !important;
+  background: linear-gradient(180deg, rgba(239, 246, 255, .95) 0%, rgba(219, 234, 254, .93) 100%) !important;
+  border: 1.5px solid #2563eb !important;
+  -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important;
+  box-shadow: 0 10px 22px -12px rgba(37, 99, 235, .55) !important;
+  z-index: 46 !important;
+}
+html[data-rk859] body #goNow #rk853DvQuick #rk853DvQuickHd{
+  grid-column: 1 / -1 !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
+  padding: 0 2px 1px !important;
+}
+html[data-rk859] body #goNow #rk853DvQuick #rk853DvQuickHd b{
+  font-size: 14px !important; font-weight: 900 !important; color: #1d4ed8 !important; letter-spacing: -.3px !important;
+}
+html[data-rk859] body #goNow #rk853DvQuick #rk853DvQuickHd span{
+  font-size: 12.5px !important; font-weight: 800 !important; color: #0f172a !important; opacity: 1 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; letter-spacing: -.3px !important;
+}
+html[data-rk859] body #goNow #rk853DvQuick button{
+  height: 50px !important; min-height: 50px !important; padding: 0 2px !important;
+  border-radius: 13px !important; border: 1.5px solid #2563eb !important;
+  background: #ffffff !important; color: #1e3a8a !important;
+  font-size: 14.5px !important; font-weight: 900 !important; white-space: nowrap !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+  box-shadow: 0 4px 10px -6px rgba(37, 99, 235, .45) !important;
+}
+html[data-rk859] body #goNow #rk853DvQuick button b{ font-size: 15px !important; }
+html[data-rk859] body #goNow #rk853DvQuick button.rk853-q-on{ background: linear-gradient(160deg, #2563eb, #1d4ed8) !important; color: #ffffff !important; border-color: #1d4ed8 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [B] 내 위치 전송 접수 시트 — 밝은 유리 · 화면 꽉 · 크게 · 선명
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* B1. 시트 배경 불투명 ↑ (뒤 글씨 비침 0) */
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet.dv-sheet,
+html[data-rk859] body #goNow.rk845-gnsheet .dv-sheet#dvSheet{
+  background: linear-gradient(180deg, rgba(255,255,255,.992) 0%, rgba(233,244,255,.985) 100%) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* B2. 여백 없이 — 좌우 8px · 상하 8px */
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet.dv-sheet:not([hidden]){
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 8px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 8px) !important;
+  gap: 0 !important;
+}
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd{ margin-bottom: 6px !important; gap: 8px !important; }
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd b,
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd #dvSheetTtl{ font-size: 19px !important; letter-spacing: -.4px !important; }
+html[data-rk859] body #goNow #dvSheet #dvSheetSubTx{ font-size: 12.5px !important; font-weight: 800 !important; }
+html[data-rk859] body #goNow #dvSheet .dv-sheet-x{ width: 38px !important; height: 38px !important; min-width: 38px !important; font-size: 18px !important; line-height: 1 !important; padding: 0 !important; }
+
+/* B2-b. #dvSubRekka(렉카연대 접수) — 남는 높이를 필드가 나눠 가져 빈 바닥 0 */
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubRekka.dv-sub:not([hidden]){
+  display: flex !important; flex-direction: column !important; flex: 1 1 auto !important;
+  min-height: 0 !important; gap: 7px !important; padding: 0 !important; overflow: hidden !important;
+}
+html[data-rk859] body #goNow #dvSubRekka > .dv-backline{ flex: 0 0 auto !important; margin: 0 !important; }
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld{
+  flex: 1 1 0 !important; min-height: 0 !important;
+  display: flex !important; flex-direction: column !important; gap: 4px !important;
+  padding: 5px 6px 6px !important; margin: 0 !important; box-sizing: border-box !important;
+}
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld:nth-child(2){ flex: 2.2 1 0 !important; }   /* 출동 증상 3×3 그리드 */
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld > span:first-child{
+  flex: 0 0 auto !important; margin: 0 !important; font-size: 13px !important; font-weight: 900 !important; letter-spacing: -.3px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld > span:first-child em{ font-size: 11px !important; padding: 1px 8px !important; }
+
+/* B3. 증상 3×3 그리드 — 칸을 꽉 채우고 크게 */
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips.dv-chips{
+  flex: 1 1 0 !important; min-height: 0 !important;
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(44px, 1fr) !important; gap: 5px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip{
+  width: 100% !important; height: auto !important; min-height: 44px !important; padding: 0 4px !important;
+  font-size: 17px !important; font-weight: 900 !important; letter-spacing: -.5px !important; border-radius: 14px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="잠금해제"],
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="비상급유"],
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="기타"]{ font-size: 15.5px !important; letter-spacing: -.6px !important; }
+
+/* B3-b. 입력칸(연락처 · 차종/번호판) — 크게 · 꽉 */
+html[data-rk859] body #goNow #dvSubRekka input{
+  flex: 1 1 0 !important; min-height: 52px !important; height: auto !important; width: 100% !important;
+  font-size: 21px !important; font-weight: 800 !important; padding: 0 14px !important; border-radius: 14px !important;
+  box-sizing: border-box !important;
+}
+html[data-rk859] body #goNow #dvSubRekka input::placeholder{ font-size: 18px !important; font-weight: 700 !important; color: #6b8ba6 !important; -webkit-text-fill-color: #6b8ba6 !important; }
+
+/* B3-c. 현장 사진 — 버튼 크게 + 안내문 선명 */
+html[data-rk859] body #goNow #dvSubRekka .dv-photo-row{ flex: 1 1 0 !important; min-height: 0 !important; align-items: stretch !important; gap: 8px !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvPhotoAdd.dv-photo-btn{
+  flex: 0 0 auto !important; height: auto !important; min-height: 48px !important; padding: 0 14px !important;
+  font-size: 15.5px !important; font-weight: 900 !important; border-radius: 14px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #dvPhotoAdd.dv-photo-btn .rk845-svg-ic{ width: 19px !important; height: 19px !important; }
+html[data-rk859] body #goNow #dvSubRekka .dv-photo-hint{
+  align-self: center !important;
+  color: #334155 !important; -webkit-text-fill-color: #334155 !important;
+  text-shadow: none !important; opacity: 1 !important;
+  font-size: 13px !important; font-weight: 800 !important; line-height: 1.25 !important; letter-spacing: -.3px !important;
+  white-space: normal !important; word-break: keep-all !important;
+}
+
+/* B4. 안내줄 — 흰 글씨(#f8fafc) 버그 수정 + 크게 */
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaHint.dv-hint{
+  flex: 0 0 auto !important; margin: 0 !important; font-size: 12.5px !important; line-height: 1.32 !important; font-weight: 700 !important;
+  color: #1e4b6b !important; -webkit-text-fill-color: #1e4b6b !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaHint.dv-hint b{
+  color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important; font-weight: 900 !important;
+}
+
+/* B3-d. 지인 연락처 · 공유하기 — 크게 */
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick.rk825-rekka-quick{
+  flex: 0 0 auto !important; gap: 7px !important; margin: 0 !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn{
+  height: 52px !important; min-height: 52px !important; font-size: 16.5px !important; border-radius: 16px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn .lb{ font-size: 16.5px !important; font-weight: 900 !important; }
+
+/* B5. «렉카연대 접수하기» — 선명한 대비 (비활성도 읽히게) */
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit{
+  flex: 0 0 auto !important; height: 60px !important; min-height: 60px !important; margin: 0 !important;
+  font-size: 19px !important; font-weight: 900 !important; letter-spacing: -.2px !important; border-radius: 18px !important;
+  background: linear-gradient(160deg, #1d4ed8 0%, #2563eb 100%) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important; opacity: 1 !important; filter: none !important;
+  box-shadow: 0 10px 22px -10px rgba(29, 78, 216, .70) !important;
+  text-shadow: 0 1px 1px rgba(15, 23, 42, .35) !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit[disabled]{
+  background: #475569 !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important; filter: none !important;
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, .55) !important;
+}
+
+/* 좁은 화면(360×800 급) — 넘침 없이 살짝만 줄임 */
+@media (max-width: 380px){
+  html[data-rk859] body #goNow #dvSubRekka{ gap: 6px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip{ font-size: 15.5px !important; min-height: 40px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="잠금해제"],
+  html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="비상급유"],
+  html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="기타"]{ font-size: 14px !important; }
+  html[data-rk859] body #goNow #dvSubRekka input{ font-size: 19px !important; min-height: 48px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvPhotoAdd.dv-photo-btn{ font-size: 14px !important; padding: 0 10px !important; }
+  html[data-rk859] body #goNow #dvSubRekka .dv-photo-hint{ font-size: 12px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn{ height: 48px !important; min-height: 48px !important; font-size: 15px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit{ height: 54px !important; min-height: 54px !important; font-size: 17.5px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [C] ④ 사고·보험 — [내 보험사 긴급접수] · [요약 복사] · [문자] 선명 대비
+       (보험사 선택 전/후 모두 읽히게 · [문자] 는 보험사와 무관하게 010-8753-4982 로)
+       ※ ④ 화면의 중복 «원터치 출동 접수» 4버튼(#rk853DvQuick)은 [A3] 규칙으로 #goNow 전체에서 이미 숨김
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rk859] body #dvP4 .dv-ins-go{
+  background: linear-gradient(160deg, #dc2626 0%, #b91c1c 100%) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important; opacity: 1 !important; filter: none !important;
+  font-size: 15.5px !important; font-weight: 900 !important; height: 50px !important;
+  text-shadow: 0 1px 1px rgba(80, 7, 7, .45) !important;
+  box-shadow: 0 8px 18px -8px rgba(185, 28, 28, .65) !important;
+}
+html[data-rk859] body #dvP4 .dv-ins-go.is-off{
+  background: #475569 !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important; opacity: 1 !important; filter: none !important;
+  text-shadow: none !important;
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, .55) !important;
+}
+html[data-rk859] body #dvP4 .dv-minirow{ gap: 8px !important; }
+html[data-rk859] body #dvP4 .dv-minirow button{
+  height: 46px !important; font-size: 13.5px !important; font-weight: 900 !important;
+  background: #ffffff !important; color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  border: 1.5px solid #9fc8ea !important; border-radius: 14px !important;
+  box-shadow: 0 6px 14px -10px rgba(26, 105, 170, .45) !important; opacity: 1 !important;
+  white-space: nowrap !important; padding: 0 4px !important;
+}
+html[data-rk859] body #dvP4 #dvAccSms::after{
+  content: " 010-8753-4982"; font-weight: 800; font-size: 11px; color: #1d4ed8; letter-spacing: -.3px;
+}
+@media (max-width: 380px){
+  html[data-rk859] body #dvP4 .dv-minirow button{ font-size: 12.5px !important; }
+  html[data-rk859] body #dvP4 #dvAccSms::after{ font-size: 10px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [E] 원터치 4버튼 → 내 위치 전송 시트 상단 «[개인 (비회원)] · [등록 고객]» 2모드 + 풀 주소(번지수)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rk859] body #goNow #dvSubRekka #rk859ModeTabs{
+  flex: 0 0 auto !important; display: flex !important; gap: 6px !important; padding: 0 !important; margin: 0 !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk859ModeTabs button{
+  flex: 1 1 0 !important; height: 46px !important; min-height: 46px !important; border-radius: 14px !important;
+  border: 1.5px solid #9fc8ea !important; background: #ffffff !important; color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  font-size: 15.5px !important; font-weight: 900 !important; padding: 0 4px !important; white-space: nowrap !important;
+  box-shadow: 0 4px 10px -8px rgba(26, 105, 170, .45) !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk859ModeTabs button.on{
+  background: linear-gradient(160deg, #1d4ed8 0%, #2563eb 100%) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border-color: #1d4ed8 !important;
+  box-shadow: 0 6px 14px -8px rgba(29, 78, 216, .65) !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk859AddrLine{
+  flex: 0 0 auto !important; margin: 0 !important; padding: 0 2px !important;
+  font-size: 12.5px !important; font-weight: 800 !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; letter-spacing: -.2px !important;
+}
+@media (max-width: 380px){
+  html[data-rk859] body #goNow #dvSubRekka #rk859ModeTabs button{ height: 42px !important; min-height: 42px !important; font-size: 14px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk859AddrLine{ font-size: 11.5px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [F] v859 전역 첫 화면 가독성 기준 (#187174)
+       · 잉크: 기본 #0f172a / 보조 #334155 · 시트 배경 불투명 ≥ .95
+       · 도우미·부제 ≥ 13px / 라벨·버튼 ≥ 15~16px bold / 주 CTA ≥ 18px
+       적용: 바로출동 · 내 위치 전송 · ④ 사고·보험 · 표준요금 계산서(docset) · 도로 CCTV
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 바로출동 — 상단 탭·캡슐 글씨 최소 12px · 보조 글씨 #334155 */
+html[data-rk859] body #goNow #dvSteps .dv-step{ color: #0f172a !important; }
+html[data-rk859] body #goNow #dvSteps .dv-step.is-on{ color: #0b2540 !important; }
+html[data-rk859] body #goNow.dv-on #rk845GnTop > *{ color: #0f172a !important; font-size: 12px !important; font-weight: 800 !important; }
+html[data-rk859] body #goNow.dv-on #rk845GnTop #dvRadarTx{ font-size: 12px !important; }
+html[data-rk859] body #goNow #rk853DvQuick #rk853DvQuickHd b{ font-size: 15.5px !important; color: #1d4ed8 !important; }
+html[data-rk859] body #goNow #rk853DvQuick #rk853DvQuickHd span{ font-size: 13px !important; color: #0f172a !important; }
+html[data-rk859] body #goNow #rk853DvQuick button{ font-size: 15.5px !important; color: #0f172a !important; border-color: #2563eb !important; }
+html[data-rk859] body #goNow #dvSendBtn{ font-size: 19px !important; font-weight: 900 !important; }
+html[data-rk859] body #goNow #dvSendBtn .rk840-dot, html[data-rk859] body #goNow #rk830GonowQuick button{ font-size: 15px !important; color: #0f172a !important; }
+html[data-rk859] body #goNow #dvNavBtn span, html[data-rk859] body #goNow #rk830GnFriend span, html[data-rk859] body #goNow #rk830GnShare span{ font-size: 14px !important; color: #0f172a !important; }
+
+/* 내 위치 전송 시트 — 라벨 15px · 도우미 13px · 안내문 #334155 */
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld > span:first-child{ font-size: 15px !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld > span:first-child em{ font-size: 12px !important; }
+html[data-rk859] body #goNow #dvSubRekka .dv-photo-hint{ font-size: 13px !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaHint.dv-hint{ font-size: 13px !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaHint.dv-hint b{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd span, html[data-rk859] body #goNow #dvSheet #dvSheetSubTx{ font-size: 13px !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
+html[data-rk859] body #goNow #dvSheet .dv-backline b{ font-size: 14px !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk859] body #goNow #dvSubRekka input::placeholder{ font-size: 18px !important; color: #475569 !important; -webkit-text-fill-color: #475569 !important; }
+
+/* ④ 사고·보험 — 부제·힌트 #334155 13px · 버튼 15px 이상 */
+html[data-rk859] body #dvP4 .dv-pane-hd b{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk859] body #dvP4 .dv-pane-hd span{ color: #334155 !important; -webkit-text-fill-color: #334155 !important; font-size: 12.5px !important; font-weight: 800 !important; }
+html[data-rk859] body #dvP4 .dv-hint{ color: #334155 !important; -webkit-text-fill-color: #334155 !important; font-size: 13px !important; line-height: 1.35 !important; font-weight: 700 !important; }
+html[data-rk859] body #dvP4 .dv-card-hd b{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; font-size: 15px !important; }
+html[data-rk859] body #dvP4 .dv-card-hd span{ color: #334155 !important; -webkit-text-fill-color: #334155 !important; font-size: 12.5px !important; }
+html[data-rk859] body #dvP4 .dv-summary{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; background: rgba(255,255,255,.92) !important; border: 1px solid rgba(159,200,234,.9) !important; font-size: 12.5px !important; }
+html[data-rk859] body #dvP4 .dv-summary b{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk859] body #dvP4 .dv-ins-go{ font-size: 17px !important; }
+html[data-rk859] body #dvP4 .dv-minirow button{ font-size: 15px !important; }
+html[data-rk859] body #dvP4 .dv-badge{ color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; font-size: 12.5px !important; }
+html[data-rk859] body #dvP4 .dv-p3-foot button, html[data-rk859] body #dvP4 .dv-p3-foot a{ font-size: 14px !important; }
+
+/* 표준요금 계산서(docset) — 보조 글씨 13px · 잉크 #334155 (과한 블러 그림자 제거) */
+html[data-rk859] body #talkRoot .tr-view-docset{ --rk-ds-ink: #0f172a; }
+html[data-rk859] body #talkRoot .tr-view-docset small,
+html[data-rk859] body #talkRoot .tr-view-docset .ds-note,
+html[data-rk859] body #talkRoot .tr-view-docset .ds-hint{ font-size: 13px !important; color: #334155 !important; text-shadow: none !important; }
+html[data-rk859] body #talkRoot .tr-view-docset label,
+html[data-rk859] body #talkRoot .tr-view-docset .ds-lbl{ color: #0f172a !important; font-size: 15px !important; font-weight: 800 !important; }
+
+/* 도로 CCTV — 도우미/안내 글씨 13px · #334155 / 어두운 바 위는 밝은 글씨 유지 */
+html[data-rk859] body #cctv-sheet .cctv-sub,
+html[data-rk859] body #cctv-sheet #cctv-listnote,
+html[data-rk859] body #cctv-sheet #cctvSub{ font-size: 13px !important; font-weight: 800 !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
+html[data-rk859] body #cctv-sheet .cctv-tab{ font-size: 13px !important; font-weight: 900 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [G] v859 마무리 — 바로출동 메인 하단 정리 (#187265 · #187276)
+       · 메인 지도 화면: «원터치 출동 접수» 카드 + «내위치공유하기» 버튼만
+       · 하단 [지인 연락처 | 공유하기 | 내비 실행] 줄과 [1차→2차→3차 시뮬레이션] 칩 숨김 (시트 안으로 이동)
+       · ④ 사고·보험 화면에서는 «원터치 출동 접수» 4버튼 카드 숨김 (보험 폼 정리)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rk859] body #goNow #rk845GnDock .dv-p1-actions{ display: none !important; }
+html[data-rk859] body #goNow #rk845GnDock{
+  gap: 0 !important; padding: 6px !important;
+}
+html[data-rk859] body #goNow #rk845GnDock #dvSendBtn{
+  height: 56px !important; min-height: 56px !important; font-size: 18.5px !important; border-radius: 17px !important;
+}
+/* 원터치 카드 — 독(버튼 56 + 패딩 12 + 바닥 8) 바로 위에 밀착 */
+html[data-rk859] body #goNow #rk853DvQuick{
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important;
+}
+html[data-rk859] body #goNow[data-dvstep="4"] #rk853DvQuick{
+  display: none !important; visibility: hidden !important; pointer-events: none !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [H] «내 위치 전송» 시트 — 전체 화면 100dvh · 가장자리까지 · 큼직하게 (#187284)
+       · 시트 안 3항목: 지인 연락처 · 공유하기 · 내비 실행 (3가지 선택 + 2모드 폼 3열 버튼)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet.dv-sheet:not([hidden]){
+  left: 0 !important; right: 0 !important; top: 0 !important; bottom: auto !important;
+  width: 100% !important; max-width: none !important; margin: 0 !important;
+  height: calc(100dvh - var(--dv-kb, 0px)) !important; max-height: calc(100dvh - var(--dv-kb, 0px)) !important;
+  border-radius: 0 !important; border: 0 !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) calc(env(safe-area-inset-right, 0px) + 8px) calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 8px) !important;
+  animation: none !important;
+  gap: 0 !important;
+}
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd{ margin-bottom: 4px !important; gap: 8px !important; min-height: 40px !important; }
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd b,
+html[data-rk859] body #goNow #dvSheet .dv-sheet-hd #dvSheetTtl{ font-size: 21px !important; letter-spacing: -.5px !important; }
+html[data-rk859] body #goNow #dvSheet #dvSheetSubTx{ font-size: 13.5px !important; font-weight: 800 !important; }
+html[data-rk859] body #goNow #dvSheet .dv-sheet-x{ width: 42px !important; height: 42px !important; min-width: 42px !important; font-size: 20px !important; }
+
+/* H2. 3가지 선택(landing) — 큼직한 카드 4장 (① 지인 연락처 · ② 렉카연대 접수 · ③ 공유하기 · ④ 내비 실행) */
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet #dvChoices:not([hidden]){
+  flex: 1 1 auto !important; display: flex !important; flex-direction: column !important;
+  justify-content: center !important; gap: 11px !important; padding: 4px 0 !important;
+}
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice{
+  flex: 0 1 auto !important; min-height: 88px !important; max-height: 124px !important;
+  padding: 12px 14px !important; gap: 12px !important; border-radius: 20px !important;
+  border: 1.5px solid #9fc8ea !important; background: #ffffff !important;
+  box-shadow: 0 10px 20px -14px rgba(26, 105, 170, .55) !important;
+}
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice em{
+  width: 42px !important; height: 42px !important; min-width: 42px !important; font-size: 18px !important;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice[data-dvch="rekka"] em{ background: linear-gradient(135deg, #ef4444, #dc2626) !important; }
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice[data-dvch="share"] em{ background: linear-gradient(135deg, #8b5cf6, #7c3aed) !important; }
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice[data-dvch="friend"] em{ background: linear-gradient(135deg, #0ea5e9, #0284c7) !important; }
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet #rk859ChoiceNav em{ background: linear-gradient(135deg, #f59e0b, #d97706) !important; }
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice b{ font-size: 19px !important; font-weight: 900 !important; color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice i{ font-size: 13.5px !important; font-weight: 700 !important; line-height: 1.35 !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
+html[data-rk859] body #goNow.rk845-gnsheet #dvSheet .dv-choice .dv-chgo{ font-size: 24px !important; color: #2563eb !important; }
+
+/* H3. 렉카연대 접수 2모드 폼 — 조금 더 큼직하게 */
+html[data-rk859] body #goNow #dvSubRekka > .dv-backline button{ height: 34px !important; font-size: 13px !important; padding: 0 12px !important; border-radius: 999px !important; }
+html[data-rk859] body #goNow #dvSubRekka > .dv-backline b{ font-size: 15.5px !important; }
+html[data-rk859] body #goNow #dvSubRekka #rk859ModeTabs button{ height: 52px !important; min-height: 52px !important; font-size: 17px !important; border-radius: 16px !important; }
+html[data-rk859] body #goNow #dvSubRekka #rk859AddrLine{ font-size: 13.5px !important; }
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld{ padding: 4px 6px 5px !important; gap: 3px !important; }
+/* 출동 증상 칸 — 실제 reorder 후 위치(:has) 기준으로 남는 높이를 넉넉히 (3줄 모두 잘림 없이) */
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld:has(#dvSymChips){ flex: 2.6 1 0 !important; }
+html[data-rk859] body #goNow #dvSubRekka > .dv-fld > span:first-child{ font-size: 15.5px !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips.dv-chips{ grid-auto-rows: minmax(46px, 1fr) !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip{ font-size: 18px !important; min-height: 44px !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="잠금해제"],
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="비상급유"],
+html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip[data-sym="기타"]{ font-size: 16.5px !important; }
+html[data-rk859] body #goNow #dvSubRekka input{ font-size: 22px !important; min-height: 54px !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvPhotoAdd.dv-photo-btn{ font-size: 16px !important; min-height: 52px !important; }
+html[data-rk859] body #goNow #dvSubRekka .dv-photo-hint{ font-size: 13.5px !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaHint.dv-hint{ font-size: 13px !important; line-height: 1.3 !important; }
+/* 빠른 3열 — 지인 연락처 | 공유하기 | 내비 실행 */
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick.rk825-rekka-quick{
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn{
+  height: 56px !important; min-height: 56px !important; font-size: 17px !important; border-radius: 16px !important; padding: 0 4px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+}
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn .lb{ font-size: 17px !important; font-weight: 900 !important; white-space: nowrap !important; }
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick #dvRekkaNav .ic{ display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick #dvRekkaNav .ic svg{ width: 18px !important; height: 18px !important; display: block !important; }
+html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit{ height: 64px !important; min-height: 64px !important; font-size: 21px !important; border-radius: 19px !important; }
+
+/* H4. 넓은 화면(태블릿·PC) — 시트는 전체 화면, 안쪽 폼만 560px 가운데 정렬 */
+@media (min-width: 620px){
+  html[data-rk859] body #goNow.rk845-gnsheet #dvSheet.dv-sheet:not([hidden]){ align-items: center !important; }
+  html[data-rk859] body #goNow.rk845-gnsheet #dvSheet.dv-sheet:not([hidden]) > *{ width: 100% !important; max-width: 560px !important; align-self: center !important; }
+}
+/* H5. 낮은 화면(가로 720 등) — 3줄 증상이 넘치지 않게 압축 + 세로 스크롤 안전 */
+@media (max-height: 780px) and (min-width: 360px){
+  html[data-rk859] body #goNow #dvSubRekka{ gap: 5px !important; overflow-y: auto !important; }
+  html[data-rk859] body #goNow #dvSubRekka > .dv-fld{ padding: 3px 6px 4px !important; }
+  html[data-rk859] body #goNow #dvSubRekka > .dv-fld > span:first-child{ font-size: 13px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvSymChips.dv-chips{ grid-auto-rows: minmax(34px, 1fr) !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvSymChips .dv-chip{ min-height: 34px !important; font-size: 15px !important; }
+  html[data-rk859] body #goNow #dvSubRekka input{ min-height: 42px !important; font-size: 18px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit{ height: 52px !important; min-height: 52px !important; font-size: 18px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn{ height: 46px !important; min-height: 46px !important; font-size: 15px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn .lb{ font-size: 15px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk859ModeTabs button{ height: 44px !important; min-height: 44px !important; font-size: 15px !important; }
+}
+@media (max-width: 380px){
+  html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn{ height: 50px !important; min-height: 50px !important; font-size: 15px !important; gap: 3px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick .rk825-rq-btn .lb{ font-size: 15px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #rk825RekkaQuick #dvRekkaNav .ic svg{ width: 15px !important; height: 15px !important; }
+  html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit{ height: 56px !important; min-height: 56px !important; font-size: 19px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   [I] ④ 사고·보험 — 부제 줄바꿈 허용(잘림 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rk859] body #dvP4 .dv-pane-hd{ flex-wrap: wrap !important; row-gap: 1px !important; min-height: 0 !important; }
+html[data-rk859] body #dvP4 .dv-pane-hd b{ flex: 0 0 auto !important; }
+html[data-rk859] body #dvP4 .dv-pane-hd span{
+  flex: 1 1 100% !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  line-height: 1.25 !important; letter-spacing: -.2px !important;
+}
+
+/* H6. 내비 시트(#dvNavSheet) — 시트 안 «내비 실행» → 전체 화면 100dvh · 큼직한 3개 (티맵·카카오내비·네이버지도) */
+html[data-rk859] body #dvNavHost .dv-navsheet:not([hidden]){
+  left: 0 !important; right: 0 !important; top: 0 !important; bottom: auto !important;
+  width: 100% !important; max-width: none !important; margin: 0 !important;
+  height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  gap: 10px !important; justify-content: center !important; overflow-y: auto !important;
+  background: linear-gradient(180deg, #ffffff 0%, #e9f4ff 100%) !important;
+}
+html[data-rk859] body #dvNavHost .dv-navsheet .dv-sheet-hd b{ font-size: 21px !important; }
+html[data-rk859] body #dvNavHost .dv-navsheet .dv-sheet-hd span{ font-size: 13.5px !important; }
+html[data-rk859] body #dvNavHost .dv-navsheet .dv-sheet-x{ width: 42px !important; height: 42px !important; font-size: 20px !important; }
+html[data-rk859] body #dvNavHost .dv-navsheet .dv-hint{ font-size: 13.5px !important; }
+html[data-rk859] body #dvNavHost .dv-navopt{ min-height: 78px !important; font-size: 20px !important; border-radius: 18px !important; padding: 10px 16px !important; }
+html[data-rk859] body #dvNavHost .dv-navopt span{ font-size: 13px !important; }
+html[data-rk859] body #dvNavHost .dv-navsheet .dv-prevbtn{ height: 54px !important; font-size: 16px !important; border-radius: 16px !important; }
+@media (min-width: 620px){
+  html[data-rk859] body #dvNavHost .dv-navsheet:not([hidden]){ align-items: center !important; }
+  html[data-rk859] body #dvNavHost .dv-navsheet:not([hidden]) > *{ width: 100% !important; max-width: 560px !important; align-self: center !important; }
+}

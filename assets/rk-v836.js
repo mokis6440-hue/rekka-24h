@@ -28,8 +28,13 @@
   var A = 'assets/rekki-alpha/';
   var SRC = {
     idle: A + 'rk-alpha-idle.webm', speaking: A + 'rk-alpha-speaking.webm', happy: A + 'rk-alpha-happy.webm',
+    earmuffs: A + 'rk-alpha-earmuffs-20261227.webm',   /* v859 — 귀마개+목도리 겨울 레키(인사·대기 투명 모션 · 붐대 복원 수정본) */
     docPull: A + 'rk-alpha-doc-pull.webm', calling: A + 'rk-alpha-calling.webm', png: A + 'rk-alpha-idle.png'
   };
+  /* v859 — 밤하늘 대화방 «귀마개·목도리 레키» 옵션: 기본 ON · localStorage '0' 또는 setEarmuffs(false) → 기존 idle/happy 클립 그대로 */
+  var EAR_KEY = 'rk859_earmuffs_v1';
+  function earmuffsOn() { try { return localStorage.getItem(EAR_KEY) !== '0'; } catch (e0) { return true; } }
+  function setEarmuffs(on) { try { localStorage.setItem(EAR_KEY, on ? '1' : '0'); } catch (e0) {} try { if (AV.vid) { AV.cur = ''; updateAvatarState(true); updateAvatarPlayback(); } } catch (e1) {} return earmuffsOn(); }
   /* 타임라인 (ms) — ① 진입 0.75s ② 정차 0.20s ③ 확 펴짐 0.40s → 완료 1.35s · 정리 1.60s */
   var T = { enter: 750, stop: 950, expand: 1350, cleanup: 1600, call: 4000, happyMs: 2600, callTarget: 900 };
   var POS_RE = /(고마워|고맙|감사|잘\s*했|완료|좋아|좋아요|굿|최고|반가워|반갑|안녕|축하|사랑|기뻐|신나|메리\s*크리스마스|준비\s*됐|접수\s*완료|처리\s*완료)/;
@@ -612,7 +617,7 @@
           updateAvatarPlayback();
           /* 나머지 상태는 브라우저 캐시만 미리 데워 둔다(영상 태그 추가 0) */
           setTimeout(function () {
-            try { fetch(SRC.speaking).catch(function () {}); fetch(SRC.happy).catch(function () {}); } catch (e1) {}
+            try { fetch(SRC.speaking).catch(function () {}); fetch(SRC.happy).catch(function () {}); if (earmuffsOn()) fetch(SRC.earmuffs).catch(function () {}); } catch (e1) {}
           }, 1200);
         } else {
           avatarFallback('alpha-unsupported');
@@ -645,11 +650,11 @@
       avLog('Happy', { why: 'done', at: t });
     }
     if (AV.happyUntil && t >= AV.happyUntil) { AV.happyUntil = 0; AV.happyWhy = ''; }
-    if (AV.happyUntil) return 'happy';
+    if (AV.happyUntil) return earmuffsOn() ? 'earmuffs' : 'happy';   /* v859 — 첫 인사·완료 기쁨 = 귀마개·목도리 레키(옵션 OFF 면 기존 happy) */
     if (speaking) return 'speaking';
     var st2 = (window.__talk && window.__talk.state) || {};
     if (st2.rec) return 'listening';
-    return 'idle';
+    return earmuffsOn() ? 'earmuffs' : 'idle';   /* v859 — 대화방 대기 자세 = 귀마개·목도리 레키(옵션 OFF 면 기존 idle) */
   }
 
   function updateAvatarState(force) {
@@ -660,7 +665,7 @@
     AV.cur = want;
     var v = AV.vid;
     v.loop = (want !== 'happy');
-    try { v.src = SRC[want]; v.load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e0) {}
+    try { v.src = SRC[want] || SRC.idle; v.load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e0) {}
     avLog('State', { st: want, at: now() });
   }
 
@@ -978,6 +983,7 @@
     animModes: ANIM_MODES.slice(),
     animMode: function () { return ANIM.mode; },
     setAnimMode: setAnimMode,
+    earmuffsOn: earmuffsOn, setEarmuffs: setEarmuffs, earmuffsKey: EAR_KEY,
     state: function () {
       var sc = 0;
       try {
@@ -1016,7 +1022,7 @@
       var box = id('bubbles');
       var rows = box ? Array.prototype.slice.call(box.querySelectorAll('.tr-msg.ai')) : [];
       return {
-        started: AV.started, alphaOK: AV.alphaOK, dead: !!AV.dead, cur: AV.cur, happyActive: !!(AV.happyUntil && now() < AV.happyUntil),
+        started: AV.started, alphaOK: AV.alphaOK, dead: !!AV.dead, cur: AV.cur, earmuffs: earmuffsOn(), happyActive: !!(AV.happyUntil && now() < AV.happyUntil),
         happyWhy: AV.happyWhy, pendingHappy: !!AV.pendingHappy, visible: avatarVisible(),
         vidCount: box ? box.querySelectorAll('video').length : 0,
         imgCount: box ? box.querySelectorAll('img.tr-av').length : 0,

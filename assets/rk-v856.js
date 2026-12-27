@@ -608,11 +608,12 @@
     var carBox = null;
     if (car) carBox = car.closest('.dv-fld');
     if (!carBox) { var ins = qa('.dv-fld', sub).filter(function (x) { return /(차종|번호판|차량)/.test(txt(x)); }); carBox = ins.length ? ins[0] : null; }
-    /* 순서: 증상(chipBox) → 연락처(phoneBox) → 차종/번호판(carBox) */
+    /* 순서: (v859 헤더·모드탭·주소줄) → 증상(chipBox) → 연락처(phoneBox) → 차종/번호판(carBox) */
     var back = q('.dv-backline', sub);
-    var anchor = back || sub.firstChild;
-    if (chipBox.previousElementSibling !== back && (back ? chipBox.previousElementSibling !== back : sub.firstElementChild !== chipBox)) {
-      if (back && back.nextSibling) sub.insertBefore(chipBox, back.nextSibling); else sub.insertBefore(chipBox, sub.firstChild);
+    var v859anchor = id('rk859AddrLine') || id('rk859ModeTabs');
+    var after = v859anchor || back;
+    if (chipBox.previousElementSibling !== after) {
+      if (after && after.nextSibling) sub.insertBefore(chipBox, after.nextSibling); else sub.insertBefore(chipBox, sub.firstChild);
       S.dv.moved++;
     }
     if (phoneBox.parentNode === sub && chips.closest && chipBox.parentNode === sub) {

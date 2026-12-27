@@ -39,6 +39,7 @@
     sirens: ALPHA + 'rk-alpha-sirens_alert.webm',
     docpull: ALPHA + 'rk-alpha-doc-pull.webm',
     calling: ALPHA + 'rk-alpha-calling.webm',
+    earmuffs: ALPHA + 'rk-alpha-earmuffs-20261227.webm',   /* v859 — 귀마개+목도리 겨울 레키(인사·대기 투명 모션) */
     png: ALPHA + 'rk-alpha-idle.png'
   };
 

@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    v815u — 2026-12-21 ⑮차 미리보기 (로컬 전용 · 배포 보류 · 커밋/푸시/배포 안 함)
      ① 4번째 화면 «④ 사고대응 · 보험사» + 내 차 가입 보험사 연동
-        · [내 보험사 긴급접수] 1탭(자동 요약 복사 + 해당 보험사 사고부서 tel: 직통)
+        · [보험사 전화 연결] 1탭(자동 요약 복사 + 해당 보험사 사고접수 번호 tel: 직통 · 전산 자동 접수 미지원 · 향후 API·EDI 제휴 연동 시 가능)
         · 기상·시간 자동 할증 배지(야간 20:00~06:00 +30% · 폭우/대설/태풍 시뮬레이션)
         · 국가지점번호 표지판 촬영/입력
      ② ② 렉카연대 접수 시트 — 현장 사진 1~5장 바로 찍기/첨부 · 미리보기 썸네일
@@ -44,9 +44,9 @@
       p2hd: '② 주변 도로 CCTV', toP3: '③ 실시간 관제 화면으로 이동 →', backP1: '← ① 위치·전송으로',
       p3hd: '③ 실시간 관제', ctrl: '상황실 4984', backCctv: '← 주변 CCTV', telBtn: '📞 1599-4984 전화',
       emptyT: '아직 접수된 출동이 없어요', emptyS: '① 위치·전송 화면에서 [내 위치 전송] → [렉카연대 접수]로 출동을 요청하세요.', toP1: '① 내 위치 전송으로 이동',
-      p4hd: '④ 사고대응 · 보험사', p4sub: '내 보험사 긴급접수 · 자동 요약',
-      insHead: '내 차 가입 보험사', insLbl: '가입 보험사', insGo: '내 보험사 긴급접수', copySum: '요약 복사', smsBtn: '문자',
-      insNote: '보험사 내부 전산 자동 접수는 미지원 — 요약 복사·문자 + 해당 보험사 사고부서 전화 연결',
+      p4hd: '④ 사고대응 · 보험사', p4sub: '현재 전산 자동 접수 미지원 · 향후 API·EDI 제휴 연동 시 가능',
+      insHead: '내 차 가입 보험사', insLbl: '가입 보험사', insGo: '보험사 전화 연결', copySum: '요약 복사', smsBtn: '문자 (대표폰)',
+      insNote: '현재 전산 자동 접수 미지원 · 향후 API·EDI 제휴 연동 시 가능 (지금은 전화 연결 + 풀 주소 요약 복사 지원)',
       riseHead: '기상 · 시간 자동 할증', npHead: '국가지점번호', npShot: '📷 표지판', npHint: '표지판을 찍거나 번호를 입력하면 요약·접수에 함께 들어가요',
       drvHead: '출동 체크리스트', drvSub: '라이드 표준 슬롯 · JSON', trHead: '자동 번역', trSub: '고객 ↔ 기사·상황실 · 모의 API',
       trSend: '번역·전송', trInPh: '메시지 입력 (KO/EN/ZH/JA/VI)', trNote: '원문 작은 글씨 + 상대 언어 자동 번역 카드 · 모의 번역 API(미리보기)',
@@ -72,9 +72,9 @@
       p2hd: '② Nearby Road CCTV', toP3: '③ Go to Live Control →', backP1: '← ① Location · Send',
       p3hd: '③ Live Control', ctrl: 'Control 4984', backCctv: '← Nearby CCTV', telBtn: '📞 Call 1599-4984',
       emptyT: 'No dispatch request yet', emptyS: 'On Location · Send, tap [Send My Location] → [Request Rekka24h dispatch].', toP1: '① Go to Send My Location',
-      p4hd: '④ Accident Response · Insurer', p4sub: '1-tap insurer emergency · auto summary',
-      insHead: 'My Insurer', insLbl: 'Insurance company', insGo: 'Call My Insurer', copySum: 'Copy Summary', smsBtn: 'SMS',
-      insNote: 'Auto submission to the insurer is not supported — copy/SMS the summary + call the insurer accident line',
+      p4hd: '④ Accident Response · Insurer', p4sub: 'No automatic claim submission · possible after API/EDI partnership',
+      insHead: 'My Insurer', insLbl: 'Insurance company', insGo: 'Call Insurer', copySum: 'Copy Summary', smsBtn: 'SMS (main phone)',
+      insNote: 'Automatic claim submission is not supported yet · possible after API/EDI partnership (now: call + copy full-address summary)',
       riseHead: 'Weather · Time Surcharge', npHead: 'National Grid Number', npShot: '📷 Sign', npHint: 'Photograph the sign or type the number to add it to the summary',
       drvHead: 'Driver Checklist', drvSub: 'Ride standard slots · JSON', trHead: 'Two-way Auto Translate', trSub: 'Customer ↔ Driver · Control · mock API',
       trSend: 'Translate & Send', trInPh: 'Type a message (KO/EN/ZH/JA/VI)', trNote: 'Original in small text + auto-translated card · Mock translation API (preview)',
@@ -100,9 +100,9 @@
       p2hd: '② 周边道路监控', toP3: '③ 进入实时调度 →', backP1: '← ① 位置·发送',
       p3hd: '③ 实时调度', ctrl: '调度室 4984', backCctv: '← 周边监控', telBtn: '📞 拨打1599-4984',
       emptyT: '暂无已受理的救援', emptyS: '在位置·发送画面点 [发送我的位置] → [申请 Rekka24h 救援派遣]。', toP1: '① 前往发送我的位置',
-      p4hd: '④ 事故应对 · 保险', p4sub: '一键联系保险公司 · 自动摘要',
-      insHead: '我的保险公司', insLbl: '保险公司', insGo: '联系我的保险公司', copySum: '复制摘要', smsBtn: '短信',
-      insNote: '不支持向保险公司内部系统自动提交 — 复制/短信摘要 + 拨打该保险公司事故电话',
+      p4hd: '④ 事故应对 · 保险', p4sub: '暂不支持自动报案 · 今后API·EDI合作对接后可实现',
+      insHead: '我的保险公司', insLbl: '保险公司', insGo: '拨打保险公司电话', copySum: '复制摘要', smsBtn: '短信 (主号)',
+      insNote: '暂不支持自动报案 · 今后API·EDI合作对接后可实现 (目前: 电话联系 + 复制完整地址摘要)',
       riseHead: '天气 · 时间自动加成', npHead: '国家地点编号', npShot: '📷 标牌', npHint: '拍摄标牌或输入编号，将一并写入摘要',
       drvHead: '司机出勤检查表', drvSub: 'Ride 标准槽位 · JSON', trHead: '双向自动翻译', trSub: '客户 ↔ 司机·调度室 · 模拟API',
       trSend: '翻译并发送', trInPh: '输入消息 (KO/EN/ZH/JA/VI)', trNote: '原文小字 + 对方语言自动翻译卡片 · 模拟翻译API(预览)',
@@ -128,9 +128,9 @@
       p2hd: '② 周辺道路CCTV', toP3: '③ リアルタイム管制へ →', backP1: '← ① 位置・送信',
       p3hd: '③ リアルタイム管制', ctrl: '管制室 4984', backCctv: '← 周辺CCTV', telBtn: '📞 1599-4984 に電話',
       emptyT: 'まだ受付された出動はありません', emptyS: '位置・送信画面で [現在地を送信] → [Rekka24h 出動依頼] から依頼してください。', toP1: '① 現在地を送信へ',
-      p4hd: '④ 事故対応 · 保険', p4sub: '加入保険へ1タップ緊急連絡 · 自動要約',
-      insHead: '加入している保険会社', insLbl: '保険会社', insGo: '加入保険へ緊急連絡', copySum: '要約コピー', smsBtn: 'SMS',
-      insNote: '保険会社の内部システムへの自動受付は未対応 — 要約コピー・SMS + 保険会社の事故受付へ電話接続',
+      p4hd: '④ 事故対応 · 保険', p4sub: '現在 自動受付未対応 · 今後API·EDI提携連携で可能',
+      insHead: '加入している保険会社', insLbl: '保険会社', insGo: '保険会社へ電話連絡', copySum: '要約コピー', smsBtn: 'SMS (代表番号)',
+      insNote: '現在 自動受付未対応 · 今後API·EDI提携連携で可能 (今は電話連絡 + フル住所要約コピー対応)',
       riseHead: '気象・時間の自動割増', npHead: '国家地点番号', npShot: '📷 標識', npHint: '標識を撮影するか番号を入力すると要約に含まれます',
       drvHead: 'ドライバー出動チェックリスト', drvSub: 'Ride 標準スロット · JSON', trHead: '双方向自動翻訳', trSub: '顧客 ↔ ドライバー・管制室 · 模擬API',
       trSend: '翻訳・送信', trInPh: 'メッセージ入力 (KO/EN/ZH/JA/VI)', trNote: '原文は小さく併記 + 相手言語の自動翻訳カード · 模擬翻訳API(プレビュー)',
@@ -156,9 +156,9 @@
       p2hd: '② CCTV đường gần đây', toP3: '③ Đến Điều hành trực tiếp →', backP1: '← ① Vị trí · Gửi',
       p3hd: '③ Điều hành trực tiếp', ctrl: 'Phòng điều hành 4984', backCctv: '← CCTV gần đây', telBtn: '📞 Gọi 1599-4984',
       emptyT: 'Chưa có yêu cầu điều xe nào', emptyS: 'Ở màn hình Vị trí · Gửi, nhấn [Gửi vị trí của tôi] → [Yêu cầu Rekka24h điều xe].', toP1: '① Đến Gửi vị trí của tôi',
-      p4hd: '④ Xử lý tai nạn · Bảo hiểm', p4sub: '1 chạm gọi bảo hiểm · tóm tắt tự động',
-      insHead: 'Công ty bảo hiểm của tôi', insLbl: 'Công ty bảo hiểm', insGo: 'Gọi bảo hiểm của tôi', copySum: 'Sao chép tóm tắt', smsBtn: 'SMS',
-      insNote: 'Không hỗ trợ tự động gửi vào hệ thống nội bộ của bảo hiểm — sao chép/SMS tóm tắt + gọi đường dây tai nạn của bảo hiểm',
+      p4hd: '④ Xử lý tai nạn · Bảo hiểm', p4sub: 'Chưa hỗ trợ tự động tiếp nhận · khả thi khi hợp tác API/EDI',
+      insHead: 'Công ty bảo hiểm của tôi', insLbl: 'Công ty bảo hiểm', insGo: 'Gọi bảo hiểm', copySum: 'Sao chép tóm tắt', smsBtn: 'SMS (số chính)',
+      insNote: 'Chưa hỗ trợ tự động tiếp nhận · khả thi khi hợp tác API/EDI (nay: gọi điện + sao chép tóm tắt đầy đủ địa chỉ)',
       riseHead: 'Phụ phí thời tiết · thời gian', npHead: 'Mã điểm quốc gia', npShot: '📷 Biển vị trí', npHint: 'Chụp biển hoặc nhập số để đưa vào tóm tắt',
       drvHead: 'Danh sách kiểm tra tài xế', drvSub: 'Slot chuẩn Ride · JSON', trHead: 'Dịch tự động hai chiều', trSub: 'Khách ↔ Tài xế·Điều hành · API mô phỏng',
       trSend: 'Dịch · Gửi', trInPh: 'Nhập tin nhắn (KO/EN/ZH/JA/VI)', trNote: 'Nguyên văn chữ nhỏ + thẻ dịch tự động · API dịch mô phỏng (xem trước)',
@@ -228,11 +228,25 @@
     return { lat: 37.3345, lng: 126.8636 };
   }
   function curAddr() {
-    try { var s = window.__talkCam && window.__talkCam.state; if (s && s.locName) return String(s.locName); } catch (e0) {}
-    try { var g = window.__talkCam && window.__talkCam.geoInfo && window.__talkCam.geoInfo(); if (g && g.name) return String(g.name); } catch (e1) {}
+    /* v859 — 공용 역지오코딩(도로명 + 번지수) 캐시 우선 */
+    try { var p0 = curPos(); if (window.__rk859 && window.__rk859.addrGet) { var a0 = window.__rk859.addrGet(p0.lat, p0.lng); if (a0 && a0.address) return String(a0.address); } } catch (e3) {}
+    try { var s = window.__talkCam && window.__talkCam.state; if (s && s.locName && !/일대|확인|권한|낮음/.test(s.locName)) return String(s.locName); } catch (e0) {}
+    try { var g = window.__talkCam && window.__talkCam.geoInfo && window.__talkCam.geoInfo(); if (g && g.name && !/일대|확인|권한|낮음/.test(g.name)) return String(g.name); } catch (e1) {}
     try { var n = window.__goNowAddr; if (n) return String(n); } catch (e2) {}
     return '경기 안산시 상록구 부곡동 일대';
   }
+  /* v859 — 공용 역지오코딩 주소(번지수 포함) 비동기 조회 → 요약 자동 갱신 */
+  function resolveAddr() {
+    try {
+      if (!window.__rk859 || typeof window.__rk859.addrFetch !== 'function') return;
+      var p = curPos(); var k = p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
+      if (U.addrTried === k) return; U.addrTried = k;
+      window.__rk859.addrFetch(p.lat, p.lng).then(function (f) {
+        if (f && f.address) { U.addr = f.address; try { window.__goNowAddr = f.address; } catch (e1) {} try { updateSummary(); } catch (e2) {} }
+      });
+    } catch (e0) {}
+  }
+  function addrReal(tx) { return !!(tx && tx !== '경기 안산시 상록구 부곡동 일대' && !/위치 확인|권한|확인 불가|낮음/.test(String(tx))); }
   function savedCarObj() { try { return JSON.parse(localStorage.getItem('rk_cust_car_v1') || 'null') || {}; } catch (e) { return {}; } }
   function carInfo() {
     var el = $('dvRekkaCar'); var v = el && el.value ? String(el.value).trim() : '';
@@ -257,7 +271,8 @@
     var p = curPos(); var ins = insSel(); var sym = curSym(); var np = npVal(); var d = new Date();
     var lines = ['[렉카연대 사고대응 긴급접수]'];
     lines.push('일시 ' + stamp(d));
-    lines.push('위치 ' + curAddr() + ' · ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5));
+    var _ad858 = curAddr();
+    lines.push('위치 ' + _ad858 + (addrReal(_ad858) ? '' : (' · ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5))));
     lines.push('차량 ' + carInfo());
     lines.push('상태 ' + sym + (['견인', '사고', '구난'].indexOf(sym) >= 0 ? ' · 긴급출동 요청' : ' · 출동 요청'));
     lines.push('보험사 ' + (ins ? (ins.name + ' (사고접수 ' + ins.tel + ')') : '가입 보험사 미선택'));
@@ -276,7 +291,7 @@
       return k > 0 ? ('<b>' + esc(l.slice(0, k)) + '</b> ' + esc(l.slice(k + 1))) : esc(l);
     }).join('\n');
   }
-  function updateSummary() { var el = $('dvAccSummary'); if (el) el.innerHTML = summaryHtml(); }
+  function updateSummary() { var el = $('dvAccSummary'); if (el) el.innerHTML = summaryHtml(); try { resolveAddr(); } catch (e0) {} }
   function updateRise() {
     var n = new Date(); var nb = $('dvNightBadge'), clk = $('dvRiseClock');
     if (clk) clk.textContent = hhmm(n) + (isNight(n) ? ' · 야간' : ' · 주간');
@@ -378,7 +393,8 @@
     try {
       var d = at ? new Date(at) : new Date();
       var p = curPos();
-      var l1 = stamp(d) + ' · ' + curAddr() + ' · ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5);
+      var l1 = stamp(d) + ' · ' + curAddr() + (addrReal(curAddr()) ? '' : (' · ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5)));
+      try { resolveAddr(); } catch (eR858) {}
       var l2 = '렉카연대 24시 사고대응 · 타임마크 ON (원본 유지 · 사본 저장)';
       var img = new Image();
       img.onload = function () {
@@ -796,15 +812,15 @@
     return ''
       + '<section class="dv-pane dv-p4" id="dvP4" hidden aria-label="4화면 — 사고대응 · 보험사">'
       + '  <div class="dv-pane-in">'
-      + '    <div class="dv-pane-hd"><b data-u18n="p4hd">④ 사고대응 · 보험사</b><span data-u18n="p4sub">내 보험사 긴급접수 · 자동 요약</span></div>'
+      + '    <div class="dv-pane-hd"><b data-u18n="p4hd">④ 사고대응 · 보험사</b><span data-u18n="p4sub">현재 전산 자동 접수 미지원 · 향후 API·EDI 제휴 연동 시 가능</span></div>'
       + '    <div class="dv-p4-scroll" id="dvP4Scroll">'
       + '      <div class="dv-card" id="dvInsCard">'
       + '        <div class="dv-card-hd"><b data-u18n="insHead">내 차 가입 보험사</b><span id="dvInsSavedTag">내 차 등록 연동</span></div>'
       + '        <label class="dv-fld"><span data-u18n="insLbl">가입 보험사</span><select id="dvInsSel" aria-label="가입 보험사 선택">' + insOpts + '</select></label>'
       + '        <p class="dv-summary" id="dvAccSummary" aria-live="polite"></p>'
-      + '        <a class="dv-ins-go is-off" id="dvInsGo" href="#" role="button"><span data-u18n="insGo">내 보험사 긴급접수</span></a>'
-      + '        <div class="dv-minirow"><button type="button" id="dvAccCopy" data-u18n="copySum">요약 복사</button><button type="button" id="dvAccSms" data-u18n="smsBtn">문자</button></div>'
-      + '        <p class="dv-hint" data-u18n="insNote">보험사 내부 전산 자동 접수는 미지원 — 요약 복사·문자 + 해당 보험사 사고부서 전화 연결</p>'
+      + '        <a class="dv-ins-go is-off" id="dvInsGo" href="#" role="button"><span data-u18n="insGo">보험사 전화 연결</span></a>'
+      + '        <div class="dv-minirow"><button type="button" id="dvAccCopy" data-u18n="copySum">요약 복사</button><button type="button" id="dvAccSms" data-u18n="smsBtn">문자 (대표폰)</button></div>'
+      + '        <p class="dv-hint" data-u18n="insNote">현재 전산 자동 접수 미지원 · 향후 API·EDI 제휴 연동 시 가능 (지금은 전화 연결 + 풀 주소 요약 복사 지원)</p>'
       + '      </div>'
       + '      <div class="dv-card" id="dvRiseCard">'
       + '        <div class="dv-card-hd"><b data-u18n="riseHead">기상 · 시간 자동 할증</b><span id="dvRiseClock">--:--</span></div>'

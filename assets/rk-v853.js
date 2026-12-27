@@ -570,19 +570,18 @@
     if (phone && !phone.value) { phone.value = p.phone || ''; }
     if (car && !car.value) { car.value = ((p.car || '') + (p.plate ? ' · ' + p.plate : '')).trim(); }
     qa('#rk853DvQuick [data-rk853-q]').forEach(function (b) { b.classList.toggle('rk853-q-on', b.getAttribute('data-rk853-q') === type); });
-    var sub = id('rk853DvQuickSub'); if (sub) sub.textContent = type + ' · 접수 준비';
-    /* ③ 실시간 출동위치 단계로 전환 */
-    var s3 = q('#dvSteps [data-dvstep="3"]');
-    if (s3) { try { s3.click(); } catch (e0) {} }
-    var hook = { ver: V, type: type, name: p.name, phone: p.phone, car: p.car, plate: p.plate || '', lat: null, lng: null, at: now(), sent: false, channel: 'solapi-hook-ready(무인 발송 없음)' };
+    var sub = id('rk853DvQuickSub'); if (sub) sub.textContent = type + ' 접수 준비';
+    var hook = { ver: V, type: type, name: p.name, phone: p.phone, car: p.car, plate: p.plate || '', lat: null, lng: null, at: now(), sent: false, channel: 'sheet-2mode' };
     try { var mp = talkState().mapPos; if (mp && isFinite(mp.lat)) { hook.lat = Number(mp.lat); hook.lng = Number(mp.lng); } } catch (e1) {}
     try {
       if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (pos) {
         if (pos && pos.coords) { hook.lat = pos.coords.latitude; hook.lng = pos.coords.longitude; window.__rk853DispatchHook = hook; }
       }, function () {}, { timeout: 4000, maximumAge: 30000 });
     } catch (e2) {}
-    S.dv.last = { type: type, at: hook.at }; S.dv.hook = hook; window.__rk853DispatchHook = hook;
-    log('QuickDispatch', { type: type, phone: p.phone, car: p.car, at: hook.at });
+    S.dv.last = { type: type, at: now() }; S.dv.hook = hook; window.__rk853DispatchHook = hook;
+    /* v859 — 사장님 지시(#187161): 4버튼 탭 → «[개인 (비회원)] · [등록 고객]» 2모드 전체화면 접수 시트 */
+    try { window.__rk859QuickTap = { type: type, at: Date.now() }; } catch (e3) {}
+    try { if (window.__rk815tOpenSheet) { window.__rk815tOpenSheet(type); log('QuickDispatchSheet', { type: type }); return; } } catch (e4) {}
     toast(type + ' 접수 준비 — 실시간 출동위치 관제로 연결했어요');
   }
   function dvTick() {

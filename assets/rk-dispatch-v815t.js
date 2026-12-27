@@ -529,7 +529,7 @@
     if (!/^010\d{8}$/.test(to)) { dvUpdateFriendBtn(); dvToast('받는 사람 번호를 010-XXXX-XXXX로 넣어 주세요'); return false; }
     try { localStorage.setItem(LS_FRIEND, fmtTel(to)); } catch (e0) {}
     var p = curPos(); var url = locUrl(p.lat, p.lng);
-    var body = '[렉카연대] 내 위치를 보냈어요. 아래 링크를 누르면 티맵·카카오내비·네이버지도로 바로 길찾기 돼요.\n' + url;
+    var body = '[렉카연대] 내 위치를 보냈어요.' + (window.__goNowAddr ? ('\n주소: ' + window.__goNowAddr) : '') + ' 아래 링크를 누르면 티맵·카카오내비·네이버지도로 바로 길찾기 돼요.\n' + url;
     var href = 'sms:' + to + '?body=' + encodeURIComponent(body);
     V.lastSms = href;
     try { window.__rk815tLastSms = href; } catch (e1) {}
@@ -706,8 +706,7 @@
         var bodySms = '[렉카연대 접수 ' + (r.code || '') + '] ' + (r.sym || '출동')
           + (r.car ? (' · ' + r.car) : '')
           + ' · 연락처 ' + (r.phone || '')
-          + ' · 위치 ' + Number(r.lat || 0).toFixed(5) + ', ' + Number(r.lng || 0).toFixed(5)
-          + (window.__goNowAddr ? (' (' + window.__goNowAddr + ')') : '')
+          + ' · 위치 ' + ((window.__goNowAddr) ? window.__goNowAddr : (Number(r.lat || 0).toFixed(5) + ', ' + Number(r.lng || 0).toFixed(5)))
           + (r.mock ? ' · [미리보기 모의]' : '');
         smsA.setAttribute('href', 'sms:01087534982?body=' + encodeURIComponent(bodySms));
         smsA.textContent = '📩 사장님 폰(010-8753-4982) 문자 보내기';

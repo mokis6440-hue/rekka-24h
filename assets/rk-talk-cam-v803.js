@@ -243,16 +243,28 @@
     return (nm || LOC_PENDING) + geoAccNote(acc);
   }
   function fetchGeoName(lat, lng) {
-    return fetch(GEO_URL + '?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.ok) {
-          var parts = [];
-          [j.city, j.gu, j.name].forEach(function (x) { x = String(x || '').trim(); if (x && parts.indexOf(x) < 0) parts.push(x); });
-          if (parts.length) return parts.join(' ');
-        }
-        return '';
-      }).catch(function () { return ''; });
+    function legacy() {
+      return fetch(GEO_URL + '?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) {
+            var parts = [];
+            [j.city, j.gu, j.name].forEach(function (x) { x = String(x || '').trim(); if (x && parts.indexOf(x) < 0) parts.push(x); });
+            if (parts.length) return parts.join(' ');
+          }
+          return '';
+        }).catch(function () { return ''; });
+    }
+    /* v859 — 공용 역지오코딩(도로명 + 번지수) 우선 → 없으면 기존 fleet API */
+    try {
+      if (window.__rk859 && typeof window.__rk859.addrFetch === 'function') {
+        return window.__rk859.addrFetch(lat, lng).then(function (a) {
+          if (a && a.address) return String(a.address);
+          return legacy();
+        }).catch(function () { return legacy(); });
+      }
+    } catch (e0) {}
+    return legacy();
   }
   function locate(force) {
     if (!force && geoFresh() && S.locName) return Promise.resolve({ ok: true, name: S.locName, geo: S.geo, cached: true });
@@ -1196,31 +1208,80 @@
         cost_range: one(v.cost_range || '', 40)
       };
     }
-    var vlist = [];
+    /* v859 — 다중 사진·청크에 «같은 차»가 여러 장 찍혀도 1대만 센다:
+       번호판 있으면 번호판, 없으면 차종명(공백·«카고·트럭·차량» 꼬리 제거)으로 대조.
+       단, 같은 청크 안에서 모델이 따로 나열한 차량은 다른 차로 보고 합치지 않는다. */
+    function camVehKey(v) {
+      var pl = String(v.plate || '').replace(/\s+/g, '').toLowerCase();
+      if (pl) return 'p:' + pl;
+      var ct = String(v.carType || '').replace(/\s+/g, '').toLowerCase()
+        .replace(/(카고트럭|카고|화물차|화물트럭|트럭|차량|승용차|suv)$/g, '');
+      return 'c:' + (ct || 'unknown');
+    }
+    var vmap = {}, vmerged = [], vseq = 0;
     outs.forEach(function (r) {
       var vs = Array.isArray(r.vehicles) ? r.vehicles.filter(Boolean) : [];
-      if (vs.length) { vs.forEach(function (v) { if (v && typeof v === 'object') vlist.push(normVeh(v)); }); return; }
-      var ct = one(r.carType || r.towedVehicle || '', 44);
-      var hasD = (Array.isArray(r.damaged_parts) && r.damaged_parts.length) || (Array.isArray(r.repair_items) && r.repair_items.length);
-      if (ct || hasD) vlist.push(normVeh({ carType: ct, plate: r.plateNumber, workType: r.workType, damaged_parts: r.damaged_parts, repair_items: r.repair_items, cost_range: r.cost_range }));
-    });
-    var vmap = {}, vmerged = [];
-    vlist.forEach(function (v) {
-      if (!v.carType && !v.damaged_parts.length && !v.repair_items.length) return;
-      var key = (String(v.carType || '').replace(/\s+/g, '').toLowerCase() || 'unknown') + '|' + (v.plate || '');
-      if (!vmap[key]) { vmap[key] = { label: '', carType: v.carType, plate: v.plate, workType: v.workType, damaged_parts: [], repair_items: [], cost_range: '' }; vmerged.push(vmap[key]); }
-      var t = vmap[key];
-      v.damaged_parts.forEach(function (x) { if (x && t.damaged_parts.indexOf(x) < 0) t.damaged_parts.push(x); });
-      v.repair_items.forEach(function (it) {
-        var kk = String(it.part || '') + '|' + String(it.damage || '');
-        if (it.part && !t.repair_items.some(function (y) { return (String(y.part || '') + '|' + String(y.damage || '')) === kk; })) t.repair_items.push(it);
+      var chunk = [];
+      if (vs.length) { vs.forEach(function (v) { if (v && typeof v === 'object') chunk.push(normVeh(v)); }); }
+      else {
+        var ct0 = one(r.carType || r.towedVehicle || '', 44);
+        var hasD0 = (Array.isArray(r.damaged_parts) && r.damaged_parts.length) || (Array.isArray(r.repair_items) && r.repair_items.length);
+        if (ct0 || hasD0) chunk.push(normVeh({ carType: ct0, plate: r.plateNumber, workType: r.workType, damaged_parts: r.damaged_parts, repair_items: r.repair_items, cost_range: r.cost_range }));
+      }
+      var localSeen = {};
+      chunk.forEach(function (v) {
+        if (!v.carType && !v.damaged_parts.length && !v.repair_items.length) return;
+        var key = camVehKey(v);
+        if (localSeen[key]) key = key + '#' + (++vseq);   /* 같은 청크 안의 별도 차량은 유지(다른 차로 센다) */
+        else localSeen[key] = 1;
+        if (!vmap[key]) { vmap[key] = { label: '', carType: v.carType, plate: v.plate, workType: v.workType, damaged_parts: [], repair_items: [], cost_range: '' }; vmerged.push(vmap[key]); }
+        var t = vmap[key];
+        v.damaged_parts.forEach(function (x) { if (x && t.damaged_parts.indexOf(x) < 0) t.damaged_parts.push(x); });
+        v.repair_items.forEach(function (it) {
+          var kk = String(it.part || '') + '|' + String(it.damage || '');
+          if (it.part && !t.repair_items.some(function (y) { return (String(y.part || '') + '|' + String(y.damage || '')) === kk; })) t.repair_items.push(it);
+        });
+        if (!t.cost_range && v.cost_range) t.cost_range = v.cost_range;
+        if (!t.workType && v.workType) t.workType = v.workType;
+        if (!t.plate && v.plate) t.plate = v.plate;
       });
-      if (!t.cost_range && v.cost_range) t.cost_range = v.cost_range;
-      if (!t.workType && v.workType) t.workType = v.workType;
-      if (!t.plate && v.plate) t.plate = v.plate;
     });
     vmerged.forEach(function (v, i) { v.label = '차량 ' + (i + 1); });
     base.vehicles = vmerged;
+    /* v859 — 구난차·크레인 대수 중복 제거(여러 장·여러 청크에 같은 차가 찍혀도 1대만 센다) */
+    function camCraneKey(c) {
+      var pl = String(c.plate || '').replace(/\s+/g, '').toLowerCase();
+      if (pl) return 'p:' + pl;
+      var kd = String(c.kind || '').replace(/\s+/g, '').toLowerCase();
+      var cue = String(c.cue || '').replace(/\s+/g, '').toLowerCase();
+      return 'k:' + kd + '|' + cue;
+    }
+    var cmap = {}, cmerged = [], craneSeen = 0, craneDup = false;
+    outs.forEach(function (r) {
+      var cl = Array.isArray(r.craneList) ? r.craneList.filter(Boolean) : [];
+      var localC = {};
+      cl.forEach(function (c, ci) {
+        var o = (typeof c === 'string') ? { kind: one(c, 30) } : {
+          label: one(c.label || '', 16), kind: one(c.kind || '', 30), plate: camCleanPlate(c.plate || ''),
+          cue: one(c.cue || '', 50), role: one(c.role || '', 70)
+        };
+        if (!o.kind && !o.plate && !o.cue) return;
+        craneSeen++;
+        var key = camCraneKey(o);
+        if (localC[key]) key = key + '#' + (ci + 1);   /* 같은 청크에서 따로 센 유닛은 유지 */
+        localC[key] = 1;
+        if (cmap[key]) { if (!o.plate) craneDup = true; return; }   /* 다른 청크의 같은 차 → 1대만 센다 */
+        cmap[key] = 1;
+        cmerged.push({ label: '', kind: o.kind, plate: o.plate, cue: o.cue, role: o.role });
+      });
+    });
+    cmerged = cmerged.slice(0, 6);
+    cmerged.forEach(function (c, i) { c.label = '구난차 ' + (i + 1); });
+    base.craneList = cmerged;
+    var cnumMax = 0; outs.forEach(function (r) { var v = parseInt(r.cranes, 10) || 0; if (v > cnumMax) cnumMax = v; });
+    base.cranes = cmerged.length ? cmerged.length : Math.min(6, cnumMax);
+    if (craneDup) base.craneDupCheck = '중복 여부 확인 필요';
+    if (!base.craneDupCheck) { for (var ci2 = 0; ci2 < outs.length; ci2++) { if (outs[ci2].craneDupCheck) { base.craneDupCheck = one(outs[ci2].craneDupCheck, 60); break; } } }
     /* v815l ③ — 이전 묶음(«사진 3장 종합 판독») 혼입 제거 · «정비소 실사 기준 추정…» 반복 제거 → 줄마다 깔끔하게 */
     var sums = [];
     outs.forEach(function (r) {
@@ -1470,6 +1531,16 @@
       var vs = Array.isArray(res.vehicles) ? res.vehicles.filter(Boolean) : [];
       if (isBundle) out.push('사진 ' + (Number(res.bundleCount) || '') + '장 종합 판독' + (vs.length ? (' · 차량 ' + vs.length + '대') : ''));
       if (vs.length) camVehicleLines(res).forEach(function (ln) { out.push(ln); });
+      /* v859 — 구난차·크레인 대수(중복 제거) · 피견인차/구난장비 구분 */
+      var clV = Array.isArray(res.craneList) ? res.craneList.filter(Boolean) : [];
+      var cnV = parseInt(res.cranes, 10) || 0;
+      if (clV.length || cnV > 0) {
+        out.push('🏗 구난차·크레인 ' + (clV.length || cnV) + '대 (여러 사진에 같은 차는 1대만 계산)');
+        clV.slice(0, 6).forEach(function (c, i) {
+          out.push('  · ' + one(c.label || ('구난차 ' + (i + 1)), 16) + (c.kind ? ' · ' + one(c.kind, 24) : '') + (c.plate ? ' · ' + one(c.plate, 14) : '') + (c.role ? ' — ' + one(c.role, 70) : '') + (c.cue ? ' (' + one(c.cue, 36) + ')' : ''));
+        });
+      }
+      if (res.craneDupCheck) out.push('⚠ ' + one(res.craneDupCheck, 80));
       if (res.towedVehicle && !vs.length) out.push('• 피견인 차량: ' + one(res.towedVehicle, 80));
       if (res.carType && !vs.length) out.push('• 추정 차종·톤수: ' + one(res.carType, 60) + ((Number(res.tier) >= 1 && Number(res.tier) <= 5) ? (' (' + res.tier + '구간)') : ''));
       var plv = camCleanPlate(res.plateNumber);
@@ -2156,6 +2227,8 @@
       if (res) {
         var vs = Array.isArray(res.vehicles) ? res.vehicles.filter(Boolean) : [];
         if (vs.length) lines.push('차량 대수: ' + vs.length + '대 (겹침·중복 구분 기준)');
+        var clA = Array.isArray(res.craneList) ? res.craneList.filter(Boolean) : [];
+        if (clA.length || (parseInt(res.cranes, 10) || 0) > 0) lines.push('구난차·크레인: ' + (clA.length || parseInt(res.cranes, 10)) + '대' + (res.craneDupCheck ? (' · ' + one(res.craneDupCheck, 40)) : ''));
         var dmg = Array.isArray(res.damaged_parts) ? res.damaged_parts.filter(Boolean) : [];
         if (dmg.length) lines.push('파손 부품: ' + dmg.slice(0, 6).join(', '));
         if (res.workType) lines.push('작업 형태: ' + one(res.workType, 60));
@@ -2518,7 +2591,7 @@
     state: S,
     open: open, close: close, toPip: toPip, toFull: toFull, shoot: shoot,
     toggleTorch: toggleTorch, handleTalkText: handleTalkText, analyzeShot: analyzeShot,
-    formatVision: formatVision, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
+    formatVision: formatVision, mergeBundleResults: mergeBundleResults, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
     camAutoCat: camAutoCat, camCatBadge: camCatBadge, camCleanPlate: camCleanPlate, camVehicleLines: camVehicleLines, CAM_CAT_BADGE: CAM_CAT_BADGE, CAM_REPAIR_NOTE: CAM_REPAIR_NOTE, camIsBundle: camIsBundle,
     getHudState: function () { return S.hudState; }, syncPipBox: syncPipBox,
     /* v805 — 계속 말로 · 자동 플래시 3단계 */

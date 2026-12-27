@@ -1607,7 +1607,8 @@
           center: start, zoom: S.me ? 12 : 7, zoomControl: false, attributionControl: false,
           doubleClickZoom: false, tap: true, preferCanvas: true, worldCopyJump: true
         });
-        /* 야간 관제판 바탕 — Esri 다크 캔버스(키 없이) · 안 되면 OSM 사본을 뒤집어 야간으로 */
+        /* v859 마무리 — CARTO dark_all 이 이제 API KEY REQUIRED 워터마크(200 · 2.5KB 플레이스홀더)를 돌려줘 지도가 안 보임(실측) →
+           키 없는 Esri Canvas/World_Dark_Gray_Base 로 복원(현재 200 정상 확인). 간헐 503 이면 4장 실패 시 OSM 야간 반전으로 자동 폴백 */
         var dark = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 18, crossOrigin: true
         }).addTo(m);
@@ -2346,15 +2347,17 @@
   }
   function nowAddr(lat, lng) {
     try {
-      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=19&accept-language=ko&lat=' + lat + '&lon=' + lng)
+      fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=19&accept-language=ko&addressdetails=1&lat=' + lat + '&lon=' + lng)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           var ad = (j && j.address) || {};
+          /* v859 — 도로명 + 번지수(house_number)까지 한 줄로 */
+          var roadNum = [ad.road || ad.pedestrian || '', ad.house_number || ''].filter(Boolean).join(' ');
           var parts = [ad.province || ad.state || '', ad.city || ad.municipality || '',
             ad.city_district || ad.borough || ad.county || ad.town || '',
-            ad.suburb || ad.quarter || ad.neighbourhood || ad.village || ad.hamlet || ''].filter(Boolean);
+            ad.suburb || ad.quarter || ad.neighbourhood || ad.village || ad.hamlet || '', roadNum].filter(Boolean);
           var nm = addrClean(parts);
-          if (!nm && j && j.display_name) nm = addrClean(String(j.display_name).split(',').slice(0, 3).reverse());
+          if (!nm && j && j.display_name) nm = addrClean(String(j.display_name).split(',').slice(0, 4).reverse());
           if (!nm) return;
           NM.addr = nm;
           var a = $('rkla-live-addr');

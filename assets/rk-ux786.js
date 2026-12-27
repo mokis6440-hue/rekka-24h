@@ -846,8 +846,15 @@
             center: [ll.la, ll.ln], zoom: 11, zoomControl: false, attributionControl: false,
             doubleClickZoom: false, tap: true, preferCanvas: true, worldCopyJump: true
           });
-          global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+          /* v859 마무리 — CARTO dark_all 은 API KEY REQUIRED 워터마크(200 플레이스홀더) → Esri World_Dark_Gray_Base 복원(200 확인) · 실패 시 OSM 폴백 */
+          var tl = global.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
             { maxZoom: 18, crossOrigin: true }).addTo(PMI.map);
+          var terrs788 = 0;
+          tl.on('tileerror', function () {
+            terrs788++;
+            if (terrs788 !== 4) return;
+            try { PMI.map.removeLayer(tl); global.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, crossOrigin: true }).addTo(PMI.map); } catch (eT788) {}
+          });
           drawPubProv();
           mapFitPub();
           setTimeout(function () { try { PMI.map.invalidateSize(); } catch (e) {} }, 220);

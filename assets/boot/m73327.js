@@ -1140,6 +1140,17 @@ function rkCctvLoad(opts) {
     if (_loadSeqK !== rkCctv._loadSeq) { return; }   /* v816k ④ — 더 새 조회가 있으면 옛 응답 무시(0곳 덮어쓰기 방지) */
     done = true;
     if (!j || !j.ok) {
+      /* v859 — 간헐 502 · ERR_ABORTED(탭 전환으로 요청이 끊김) 대응: 1.2초 뒤 딱 1번만 조용히 다시 시도 */
+      if ((opts.netRetry || 0) < 1) {
+        rkCctvListNote('연결이 잠시 끊겨 다시 불러오는 중…');
+        try { window.__rkCctvNetRetry = (window.__rkCctvNetRetry || 0) + 1; } catch (eNr0) {}
+        setTimeout(function () {
+          var shN = document.getElementById('cctv-sheet');
+          if (!shN || shN.hidden) return;
+          rkCctvLoad({ restart: opts.restart, silent: true, keep: opts.keep, retry: opts.retry, netRetry: (opts.netRetry || 0) + 1 });
+        }, 1200);
+        return;
+      }
       rkCctvListNote('CCTV 목록을 받지 못했습니다 — 잠시 뒤 [다시 찾기]를 눌러 주세요.');
       try { rkCctvBlank(true, 'CCTV 목록을 받지 못했습니다', '인터넷 연결을 확인하고 잠시 뒤 [다시 찾기]를 눌러 주세요.'); } catch (eB1) {}
       return;
