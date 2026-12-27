@@ -1240,7 +1240,7 @@
         .replace(/(카고트럭|카고|화물차|화물트럭|트럭|차량|승용차|suv)$/g, '');
       return 'c:' + (ct || 'unknown');
     }
-    var vmap = {}, vmerged = [], vseq = 0;
+    var vmap = {}, vmerged = [], vseq = 0, vnumMax = 0;
     outs.forEach(function (r) {
       var vs = Array.isArray(r.vehicles) ? r.vehicles.filter(Boolean) : [];
       var chunk = [];
@@ -1250,9 +1250,10 @@
         var hasD0 = (Array.isArray(r.damaged_parts) && r.damaged_parts.length) || (Array.isArray(r.repair_items) && r.repair_items.length);
         if (ct0 || hasD0) chunk.push(normVeh({ carType: ct0, plate: r.plateNumber, workType: r.workType, damaged_parts: r.damaged_parts, repair_items: r.repair_items, cost_range: r.cost_range }));
       }
-      var localSeen = {};
+      var localSeen = {}, chunkValid = 0;
       chunk.forEach(function (v) {
         if (!v.carType && !v.damaged_parts.length && !v.repair_items.length) return;
+        chunkValid++;
         var key = camVehKey(v);
         if (localSeen[key]) key = key + '#' + (++vseq);   /* 같은 청크 안의 별도 차량은 유지(다른 차로 센다) */
         else localSeen[key] = 1;
@@ -1267,7 +1268,17 @@
         if (!t.workType && v.workType) t.workType = v.workType;
         if (!t.plate && v.plate) t.plate = v.plate;
       });
+      if (chunkValid > vnumMax) vnumMax = chunkValid;   /* v860f — 청크별 최대 대수(번호판 없는 차 상한) */
     });
+    /* v860f — 번호판이 비어 있으면 청크마다 차종 문구가 조금씩 달라 같은 1대가 2~3대로 부풀려진다
+       → 번호판 없는 항목은 «청크별 최대 대수»로 상한(번호판이 서로 다른 실제 차량은 그대로 유지). */
+    var vplateN = 0; vmerged.forEach(function (v) { if (v.plate) vplateN++; });
+    var vcap = Math.max(vnumMax, vplateN);
+    if (vcap && vmerged.length > vcap) {
+      var vkeep = vmerged.filter(function (v) { return !!v.plate; });
+      for (var vj = 0; vj < vmerged.length && vkeep.length < vcap; vj++) { if (!vmerged[vj].plate) vkeep.push(vmerged[vj]); }
+      vmerged = vkeep.slice(0, vcap);
+    }
     vmerged.forEach(function (v, i) { v.label = '차량 ' + (i + 1); });
     base.vehicles = vmerged;
     /* v859 — 구난차·크레인 대수 중복 제거(여러 장·여러 청크에 같은 차가 찍혀도 1대만 센다) */
@@ -1297,11 +1308,25 @@
         cmerged.push({ label: '', kind: o.kind, plate: o.plate, cue: o.cue, role: o.role });
       });
     });
-    cmerged = cmerged.slice(0, 6);
+    /* v860f — 번호판이 비어 있으면 청크마다 cue 문구가 조금씩 달라 같은 크레인 1대가 2~3대로 부풀려진다
+       → 번호판 없는 항목은 «청크별 최대 대수»로 상한(번호판이 서로 다른 실제 장비는 그대로 유지). */
+    var cnumMax = 0;
+    outs.forEach(function (r) {
+      var v = parseInt(r.cranes, 10) || 0;
+      var cln = Array.isArray(r.craneList) ? r.craneList.filter(Boolean).length : 0;
+      var cc = Math.max(v, cln);
+      if (cc > cnumMax) cnumMax = cc;
+    });
+    var cplateN = 0; cmerged.forEach(function (c) { if (c.plate) cplateN++; });
+    var ccap = Math.max(cnumMax, cplateN);
+    if (ccap && cmerged.length > ccap) {
+      var ckeep = cmerged.filter(function (c) { return !!c.plate; });
+      for (var cj = 0; cj < cmerged.length && ckeep.length < ccap; cj++) { if (!cmerged[cj].plate) ckeep.push(cmerged[cj]); }
+      cmerged = ckeep.slice(0, 6);
+    } else cmerged = cmerged.slice(0, 6);
     cmerged.forEach(function (c, i) { c.label = '구난차 ' + (i + 1); });
     base.craneList = cmerged;
-    var cnumMax = 0; outs.forEach(function (r) { var v = parseInt(r.cranes, 10) || 0; if (v > cnumMax) cnumMax = v; });
-    base.cranes = cmerged.length ? cmerged.length : Math.min(6, cnumMax);
+    base.cranes = cmerged.length ? Math.min(cmerged.length, ccap || cmerged.length) : Math.min(6, cnumMax);
     if (craneDup) base.craneDupCheck = '중복 여부 확인 필요';
     if (!base.craneDupCheck) { for (var ci2 = 0; ci2 < outs.length; ci2++) { if (outs[ci2].craneDupCheck) { base.craneDupCheck = one(outs[ci2].craneDupCheck, 60); break; } } }
     /* v815l ③ — 이전 묶음(«사진 3장 종합 판독») 혼입 제거 · «정비소 실사 기준 추정…» 반복 제거 → 줄마다 깔끔하게 */
