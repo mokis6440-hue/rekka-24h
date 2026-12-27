@@ -543,7 +543,7 @@
       +   '<div class="rkp-kinds" id="rkpKinds"></div>'
       +   '<ol>'
       +     '<li>크롬 주소창 왼쪽 <b>🔒 자물쇠</b>(또는 ⓘ)를 눌러 주세요.</li>'
-      +     '<li><b>[권한]</b>에서 카메라 · 마이크 · 위치를 <b>[허용]</b>으로 바꿔 주세요.</li>'
+      +     '<li id="rkpStep2"><b>[권한]</b>에서 카메라 · 마이크 · 위치를 <b>[허용]</b>으로 바꿔 주세요.</li>'
       +     '<li>아래 <b>[지금 허용하기]</b>를 누르면 한 번에 확인해 드려요.</li>'
       +   '</ol>'
       +   '<div class="rkp-btns"><button type="button" class="rkp-go" id="rk816lPermGo">지금 허용하기</button>'
@@ -569,12 +569,21 @@
     var P = PERM[kind];
     var set = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
     set('rkpIco', P.ico); set('rkpTitle', P.title); set('rkpSub', P.sub);
+    /* v860 2b — 마이크 팝업 2번 줄도 «마이크만» 일관(카메라·위치 문구 잔존 0) */
+    try {
+      var _st2 = document.getElementById('rkpStep2');
+      if (_st2) {
+        var _one = { camera: '카메라만', mic: '마이크만', location: '위치만' };
+        _st2.innerHTML = (kind === 'all') ? '<b>[권한]</b>에서 카메라 · 마이크 · 위치를 <b>[허용]</b>으로 바꿔 주세요.' : ('<b>[권한]</b>에서 <b>' + _one[kind] + '</b> <b>[허용]</b>으로 바꿔 주세요.');
+      }
+    } catch (eSt2) {}
     try { var _subEl = document.getElementById('rkpSub'); if (_subEl) _subEl.style.whiteSpace = (kind === 'mic') ? 'pre-line' : ''; } catch (eSub0) {}
     var why = document.getElementById('rkpWhy'); if (why) why.innerHTML = P.why;
     var kinds = document.getElementById('rkpKinds');
     if (kinds) {
       var lab = { camera: '📷 카메라', mic: '🎙️ 마이크', location: '📍 위치' };
-      kinds.innerHTML = ['camera', 'mic', 'location'].map(function (k) {
+      var _ks = (kind === 'all') ? ['camera', 'mic', 'location'] : P.kinds;
+      kinds.innerHTML = _ks.map(function (k) {
         var need = P.kinds.indexOf(k) >= 0;
         return '<span class="rkp-kind ' + (need ? 'is-need' : '') + '">' + lab[k] + '</span>';
       }).join('');

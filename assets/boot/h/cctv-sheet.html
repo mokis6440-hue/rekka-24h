@@ -221,7 +221,8 @@
   <!-- ══ v620 (사장님 지시 2026-12-16) — 하단 시그니처 3버튼 복구: 4채널 · 홈 · 뒤로
        · 다른 화면과 같은 순서·같은 모양으로 01 고속도로 CCTV 아래에도 늘 보이게 둔다
        · 높이만큼 카드 아래 여백을 비워 플로팅 [레키] 단추와도 겹치지 않는다 ══ -->
-  <div class="cctv-bnav" id="cctv-bnav" role="group" aria-label="01 고속도로 CCTV — 4채널 · ＋화면 · 채팅 · 홈 · 뒤로">
+  <!-- v860 2b — 하단 1줄 바: 중복 «홈 · 뒤로» 제거(상단 뒤로·[홈]과 겹쳐 잘림) · 실제 작동 3버튼만 1줄 -->
+  <div class="cctv-bnav" id="cctv-bnav" role="group" aria-label="01 고속도로 CCTV — 4채널 · ＋화면 · 채팅">
     <button type="button" class="cnvb" id="cnvb-tv" onclick="return rkCctvNavGo('tv')" aria-label="4채널 — 4채널 멀티 화면으로 이동">
       <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="1.7"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="1.7"/></svg></span>
       <span class="cnvb-lb">4채널</span>
@@ -234,13 +235,5 @@
     <button type="button" class="cnvb" id="cnvb-chat" onclick="return rkCctvNavGo('chat')" aria-label="채팅 — CCTV를 접고 레키 채팅 입력칸으로 이동">
       <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.2A2.7 2.7 0 0 1 6.7 3.5h10.6A2.7 2.7 0 0 1 20 6.2v7.6a2.7 2.7 0 0 1-2.7 2.7H10l-4.6 3.9v-3.9A2.7 2.7 0 0 1 4 13.8z"/><path d="M8.3 9.8h.02M12 9.8h.02M15.7 9.8h.02" stroke-width="2.8"/></svg></span>
       <span class="cnvb-lb">채팅</span>
-    </button>
-    <button type="button" class="cnvb home" onclick="return rkCctvNavGo('home')" aria-label="홈 — 레키 대문 첫 화면으로">
-      <span class="cnvb-ic"><img src="assets/rekki-home-logo.png?v=618" width="42" height="42" alt="" decoding="async" loading="lazy" data-rkw="1"></span>
-      <span class="cnvb-lb">홈</span>
-    </button>
-    <button type="button" class="cnvb" onclick="return rkCctvNavGo('back')" aria-label="뒤로 — 이 CCTV 창을 닫고 이전 화면으로">
-      <span class="cnvb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 19v-6.4a4.1 4.1 0 0 0-4.1-4.1H4.6"/><path d="M8.6 4.6 4.4 8.5l4.2 3.9"/></svg></span>
-      <span class="cnvb-lb">뒤로</span>
     </button>
   </div>

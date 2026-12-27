@@ -5798,6 +5798,21 @@
         return;
       }
     } catch (eC860c) {}
+    /* v860 2b — «차종 구분해줘»: 승용 / 화물(톤수) / 특장차(윙바디·탱크로리·냉동탑 등)부터 묻는다 */
+    try {
+      var ctAsk = matchCarTypeAsk(text);
+      if (ctAsk) {
+        if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+        if (state.rec) stopRec('cancel');
+        if (state.speaking) stopSpeak(false);
+        state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+        noteActivity(); updateAuto(); updateRekki();
+        addBubble('user', text);
+        state.history.push({ role: 'user', content: text });
+        finishWithReply(ctAsk.reply, { intent: 'chat', command: 'cartype' }, null);
+        return;
+      }
+    } catch (eCtAsk) {}
     /* v837 — 내 연락처(IndexedDB · 이 폰 전용) + 음성/톡/글 «OOO 전화» 즉시 연결
        (우선순위 ① 내 폰 연락처 → ② 공개 업체 명부 · 외부 서버 전송 0건 · assets/rk-v837.js) */
     try {
@@ -6905,6 +6920,11 @@
       /* v814j — 서버가 “내 말 들려?”·“레키야”·“안녕” 같은 일반 대화를 유튜브·탭 명령으로 오분류해도
          일반 AI 대화로 보낸다(#559·#560) */
       if (intent && intent.ok && isYtChatCheck(text)) intent = { ok: true, intent: 'chat', command: '', corrected: '', confidence: 1, needs_confirm: false };
+      /* v860 2b — 비차량 일상 고장(냉장고·세탁기·에어컨·보일러·휴대폰)은 서버가 출동·정비로 보내도 일상 대화로 */
+      if (intent && intent.ok && isNonVehicleDailyFault(text) && intent.intent && intent.intent !== 'chat' && intent.intent !== 'unknown') {
+        intent = { ok: true, intent: 'chat', tool: 'none', command: '', corrected: text, confidence: 0.6, needs_confirm: false, candidates: [] };
+        try { window.__talkNonVehGuard = { text: text.slice(0, 80), at: Date.now(), n: ((window.__talkNonVehGuard && window.__talkNonVehGuard.n) || 0) + 1 }; } catch (eNv0) {}
+      }
       /* v816t #734 — 견적 신호 없는 방송·뉴스 파편(«실천 428선 돌파…»)은 서버가 quote 로 보내도 chat 으로 (워커 가드와 2중) */
       try {
         if (intent && intent.ok && (intent.intent === 'quote' || intent.intent === 'calc' || intent.tool === 'quote') && !rk816tQuoteSignal(text)) {
@@ -6960,7 +6980,7 @@
         ai = Object.assign({}, ai || {}, { reply: postTxt2, intent: 'quote', command: qfu815z, followups: [] });
       }
       var aiActRes = null;
-      if (!qfu815z) {
+      if (!qfu815z && !isNonVehicleDailyFault(text)) {
         if (ai && ai.intent && ai.intent !== 'chat' && ai.intent !== 'unknown') {
           aiActRes = applyIntent({ intent: ai.intent, tool: ai.intent, command: ai.command }, text);
         } else if (ai && ai.command) {
@@ -7133,6 +7153,8 @@
     try { voiceYtDuck(false); } catch (eRel2) {}
     setStatus('연속 대화 멈췄어요 · 톡으로 말하기');
     try { window.__talkContAutoOff = { reason: reason || '', at: Date.now(), count: (window.__talkContAutoOff && window.__talkContAutoOff.count ? window.__talkContAutoOff.count + 1 : 1) }; window.__talkContMusicLocked = false; } catch (eSt0) {}
+    /* v860 2b — 무음 15~20초 자동 종료: 마이크·세션은 이미 껐고(과금 0), 승인된 안내 후 톡방 유지 */
+    try { if (window.__rk860 && window.__rk860.silence && typeof window.__rk860.silence.stop === 'function') window.__rk860.silence.stop(reason || 'continuous-quiet'); } catch (eSil0) {}
     updateRekki(); updateAuto(); updateGrabLabel();
   }
   function contEmptyFail(reason) {
@@ -7630,8 +7652,9 @@
       var vadMax = state.continuous ? 60000 : 22000;   /* v811 — 연속 대화는 1분 컷 없이 말이 이어지는 대로(60초 세그먼트 후 자동 이어 듣기) */
       recState.vadSilenceMs = vadSil;
       try { window.__talkVad = { heard: !!recState.heard, thr: recState.thr, floor: Math.round((recState.floor || 0) * 10000) / 10000, rms: Math.round(rms * 10000) / 10000, silMs: vadSil, maxMs: vadMax, cont: !!state.continuous, peaks: recState.vadPeaks || 0, at: t }; } catch (eVad0) {}
+      var vadNoSpeech = (Number(window.__talkNospeechMs) > 0) ? Number(window.__talkNospeechMs) : 8000;   /* v860 2b — 무음 자동 종료 검증용 훅 */
       if (recState.heard && t - recState.lastLoud > vadSil) { stopRec('silence'); }
-      else if (!recState.heard && t - recState.startAt > 8000) { stopRec('nospeech'); }
+      else if (!recState.heard && t - recState.startAt > vadNoSpeech) { stopRec('nospeech'); }
       else if (t - recState.startAt > vadMax) { stopRec('max'); }
     } else if (state.speaking) {
       if (spkAnalyser && spkFreq) {
@@ -20042,13 +20065,12 @@
     return true;
   }
   function dsClose() { openView('home', { raw: '' }); }
-  /* v807f — 상단 [←] 뒤로가기: 열린 모달/미리보기/저장시트 → 닫고, 이전 장 → 한 장 뒤로, 첫 장이면 히스토리 뒤로(홈으로) */
-  function dsBack() {
+  /* v860 2b — 서류 세트를 한 번에 나간다(직행으로 연 탭은 [← 뒤로] 1번에 톡방 · 탭 왕복 없음) */
+  function dsLeave() {
     if (dsSigModalIsOpen()) { dsCloseSigModal(); return; }
     if (dsf.open) { dsCloseFull(); return; }
     var pv = document.getElementById('dsPrev'); if (pv && !pv.hidden) { dsClosePreview(); return; }
     var sh = document.getElementById('dsSheet'); if (sh && !sh.hidden) { dsCloseSheet(); return; }
-    if (ds.page > 0) { dsClick('tok'); dsSetPage(0, { silent: true }); return; }
     /* v860 2차 (#189429) — 서류 닫기 루프 제거: 스택 겹을 closeFn 복원 없이 조용히 비우고 홈으로 바로 나간다
        (예전: history.back() → 맨 위 겹 복원이 페이지를 되돌려 «닫아도 다시 열리는» 루프) */
     try {
@@ -20059,6 +20081,15 @@
       }
     } catch (eBk0) {}
     openView('home', { raw: '' }); noteActivity(); updateAuto();
+  }
+  /* v807f — 상단 [←] 뒤로가기: 열린 모달/미리보기/저장시트 → 닫고, 이전 장 → 한 장 뒤로, 첫 장이면 히스토리 뒤로(홈으로) */
+  function dsBack() {
+    if (dsSigModalIsOpen()) { dsCloseSigModal(); return; }
+    if (dsf.open) { dsCloseFull(); return; }
+    var pv = document.getElementById('dsPrev'); if (pv && !pv.hidden) { dsClosePreview(); return; }
+    var sh = document.getElementById('dsSheet'); if (sh && !sh.hidden) { dsCloseSheet(); return; }
+    if (ds.page > 0) { dsClick('tok'); dsSetPage(0, { silent: true }); return; }
+    dsLeave();
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -23009,7 +23040,7 @@
       js: ['assets/boot/m73327.js?v=816l', 'assets/boot/m85025.js?v=816l', 'assets/boot/m85914.js?v=816l', 'assets/boot/m85303.js?v=816l',
         'assets/rk-cctv-v783.js?v=816l', 'assets/rk-cctv-more-v789.js?v=816l', 'assets/rk-cctv-fix-v787.js?v=816l', 'assets/rk-room-v773.js?v=816l',
         'assets/rk-cctv-v812.js?v=816l', 'assets/rk-cctv-v813.js?v=829', 'assets/rk-cctv-v815f.js?v=816l', 'assets/rk-cctv-v815h.js?v=816l'],
-      html: { url: 'assets/boot/h/cctv-sheet.html?v=816l', id: 'cctv-sheet', cls: 'reg-sheet' } }
+      html: { url: 'assets/boot/h/cctv-sheet.html?v=860b', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
   window.__talkLazyBundles = {};
@@ -24445,6 +24476,25 @@
   var gnDone = document.getElementById('gnDone'), gnDoneCode = document.getElementById('gnDoneCode'), gnDoneTx = document.getElementById('gnDoneTx'), gnDocConsent = document.getElementById('gnDocConsent'), gnDocFee = document.getElementById('gnDocFee'), gnDoneSms = document.getElementById('gnDoneSms');
 
   /* ── 말귀: 내 위치·출동·견인·사고·구난·정비·긴출·빵구·펑크·방전 → 0.1초 즉시 풀스크린 직통 ── */
+  /* v860 2b — 비차량(가전·기기) 일상 고장은 바로출동(정비 접수 카드) 대상이 아니다 → 일상 대화 */
+  var RK860B_NONVEH = /(냉장고|세탁기|에어컨|보일러|휴대폰|핸드폰|스마트폰|컴퓨터|노트북|전자레인지|정수기|청소기|건조기|식기세척기|밥솥|선풍기|제습기|가습기|티비|tv|인터폰|변기|수도꼭지|전등|조명|공유기|와이파이|프린터|복합기|cctv|모니터|태블릿|충전기|드라이기|헤어드라이어|로봇청소기)/i;
+  var RK860B_VEHCTX = /(차량|자동차|트럭|화물차|화물|렉카|견인|구난|오토바이|이륜|픽업|승용|특장|윙바디|탱크로리|냉동탑|덤프|크레인|차에어컨|차시동|차배터리|차문|차키|타이어|바퀴|엔진|브레이크|라이트)/;
+  function isNonVehicleDailyFault(text) {
+    var t = String(text || '').replace(/\s+/g, '');
+    if (!t) return false;
+    if (!RK860B_NONVEH.test(t)) return false;
+    if (RK860B_VEHCTX.test(t)) return false;
+    return /(고장|안|못|않|깨|터|새|막혀|빠져|나와|꺼져|켜져|작동|소리|물이|바람|전원|에러|오류|느려|멈춰|멈췄|냄새|누수|샌다)/.test(t);
+  }
+  /* v860 2b — «차종 구분해줘»: 사진·차명만 묻지 않고 승용 / 화물(톤수) / 특장차(윙바디·탱크로리·냉동탑 등)부터 묻는다 */
+  function matchCarTypeAsk(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 28) return null;
+    var t = s.replace(/\s+/g, '');
+    if (/(견적|요금|비용|얼마|경로|출동|접수|견인요|구난요|계산)/.test(t)) return null;
+    if (!/^(?:레키야?,?|렉키야?,?)?(?:차종|차종류|차량종류|무슨차|어떤차|차가무슨)(?:을|를|이|가|은|는)?(?:구분|알려|뭐|뭔지|확인|판독|체크|보여|골라|잘알|말해|찾아)/.test(t)) return null;
+    return { reply: '승용 / 화물(톤수) / 특장차(윙바디·탱크로리·냉동탑 등) 중 어느 쪽인가요?\n화물이면 톤수(1톤·5톤·25톤 등)를, 특장차면 상체 종류를 알려 주시면 요금 구간까지 바로 맞춰 드려요. 사진을 찍어 보내셔도 판독해 드려요.' };
+  }
   function matchGoNowCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
@@ -24453,6 +24503,10 @@
     /* 다른 정품 직통은 그대로 양보(원링크 출동 상황실·기사 관제·전국 관제·메신저·모임방) */
     if (/(원링크|출동\s*접수|고객\s*출동|출동\s*상황실|출동\s*상황|온링크|기사\s*관제|기사관제|전국\s*관제|관제\s*지도|관제\s*화면|메신저|가족\s*모임|모임방|단톡방)/.test(s)) return null;
     var t = s.replace(/\s+/g, '').replace(/^(레키야|레키|렉키야|렉키)[,]?/, '');
+    /* v860 2b — 냉장고·세탁기·에어컨·보일러·휴대폰 등 비차량 고장은 일상 대화로 (정비 접수 카드 0) */
+    if (isNonVehicleDailyFault(s)) return null;
+    /* v860 2b — «구난 장비 분리해줘» 는 장비 안내이지 출동 요청이 아니다 */
+    if (/(구난장비|장비분리|장비구분|장비떼|장비빼|장비해체)/.test(t) && !/(출동|불러|요청|접수|보내)/.test(t)) return null;
     /* v814e ② — 위치·번호 문자 전송(“위치전송”·“010-…로 위치 보내”)은 바로출동(openGoNow)이 아니다: 위치 문자 카드가 최우선 */
     if (/(전송|보내|발송|공유|문자|sms)/.test(t) && /위치/.test(t)) return null;
     if (phoneDigitsOf(s)) return null;
@@ -27241,7 +27295,8 @@
     dsSummaryLines: dsSummaryLines, dsCalc: dsCalc, matchDocSetCmd: matchDocSetCmd, applyDocSetCmd: applyDocSetCmd, dsFileBase: dsFileBase, dsInvoiceDry: dsInvoiceDry, dsFooterCheck: dsFooterCheck,
     DS_BODY_CHIPS: DS_BODY_CHIPS, openFolderArc: openFolderArc, closeFolderArc: closeFolderArc, glassGoTab: glassGoTab, mmGoPage: mmGoPage, MM_PAGES: MM_PAGES,
     /* v807f — 뒤로가기 · 큰 서명 패드 모달 · 미리보기 핀치 줌 · 홈 컴팩트 바 */
-    dsBack: dsBack, dsOpenSigModal: dsOpenSigModal, dsCloseSigModal: dsCloseSigModal, dsSigModalIsOpen: dsSigModalIsOpen,
+    dsBack: dsBack, dsLeave: dsLeave, dsOpenSigModal: dsOpenSigModal, dsCloseSigModal: dsCloseSigModal, dsSigModalIsOpen: dsSigModalIsOpen,
+    matchCarTypeAsk: matchCarTypeAsk, isNonVehicleDailyFault: isNonVehicleDailyFault,
     /* v807h — 작성 화면 전면 개방(100% 가로 폭 · 14~16px 입력·서명 · 핀치 줌 100~400% · 더블탭) */
     dsOpenFull: dsOpenFull, dsCloseFull: dsCloseFull, dsFullIsOpen: dsFullIsOpen, dsFullZoomReset: dsFullZoomReset, dsFullZoomAt: dsFullZoomAt,
     dsFullZoomUi: dsFullZoomUi, dsFitLaw3: dsFitLaw3, dsLawLines: dsLawLines, dsRenderSums: dsRenderSums,

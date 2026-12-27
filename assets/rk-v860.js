@@ -1438,6 +1438,12 @@
       } else if (document.body.classList.contains('rk860-sheet-on')) document.body.classList.remove('rk860-sheet-on');
       tickYoutube();
       tickMicBuffer();
+      roomStayTick();
+      silenceTick();
+      camGuardTick();
+      tickTfsGuard();
+      dsTabTick();
+      cctvSheetExitTick();
       /* 복합 명령 레일: 포갠 화면을 모두 닫으면(baseDepth 이하) 숨김 */
       if (S.compound.doneAt && S.compound.active) {
         var d = stackDepth();
@@ -1456,14 +1462,8 @@
        · 도로 CCTV·경로 지도: ← 뒤로 = goBackView(직전 화면)
      ══════════════════════════════════════════════════════════════════════════ */
   function dsBackClick() {
-    var T0 = T(); if (!T0) return;
-    try {
-      var onPg = q('#rk819Host .r819-page.on');
-      var vp = onPg ? Number(onPg.getAttribute('data-rk819p') || 0) : 0;
-      if (vp > 0) { window.__rk860bFeeTab = false; if (T0.dsSetPage) T0.dsSetPage(0, { silent: true }); S.back.doc++; return; }
-      if (T0.dsBack) T0.dsBack(); else if (T0.openView) T0.openView('home', { raw: '' });
-      S.back.doc++;
-    } catch (e0) { log('dsBackClickErr', String(e0)); }
+    /* v860 2b — 직행으로 연 탭은 1번에 톡방 · 안에서 직접 탭을 옮겼을 때만 이전 탭 (dsBackSmart) */
+    try { return dsBackSmart(); } catch (e0) { log('dsBackClickErr', String(e0)); }
   }
   function viewBackClick() {
     var T0 = T();
@@ -1575,6 +1575,237 @@
   function ytFbForce(vid) { S.ytFb = { vid: vid || 'test', since: now() - 6000, playing: false, shown: S.ytFb.shown, ms: S.ytFb.ms }; tickYtFallback(); return !!id('rk860bYtFb'); }
 
   /* ══════════════════════════════════════════════════════════════════════════
+     v860 2b — 실폰 잔손질 묶음 (로컬 미리보기)
+      ① 대화방 이탈 방지 — 직접 [홈]/[뒤로] 전엔 톡방 유지 · 음성 무음 15~20초 자동 종료(과금 0)
+      ② 만능 카메라 — 미니 창 없이 항상 100%, 홈 복귀 때 미니 창 잔존 0
+      ③ 도로 CCTV — 개별 전체화면 «연결 중…» 멈춤 → 재연결/폴백 안내
+      ④ 서류 세트 [← 뒤로] — 직행으로 연 탭은 1번에 톡방 · 안에서 직접 탭을 옮겼을 때만 이전 탭
+     ══════════════════════════════════════════════════════════════════════════ */
+  var STAY = { on: false, allowHomeUntil: 0, restores: 0, last: null, wasChat: false, enabled: true };
+  var SIL = { ms: 18000, listeningSince: 0, lastAct: 0, lastSig: '', fires: 0, lastFire: null };
+  var DSB = { active: false, entryPage: -1, entryFee: false, curPage: -1, curFee: false, manual: 0, prevPage: -1, prevFee: false, session: 0 };
+  var TFSG = { ms: 7000, tile: null, since: 0, shown: false, retries: 0 };
+  var RK860B_SILENCE_MSG = '말씀이 없어서 마이크를 잠시 껐어요. 다시 누르시면 바로 들을게요!';
+
+  function chatOpenNow() { try { var s = window.__rk816o && window.__rk816o.state ? window.__rk816o.state() : null; return !!(s && s.chatOpen); } catch (e0) { return false; } }
+
+  /* ①-a 대화방 이탈 방지 — 직접 [홈]을 누르거나 [뒤로]로 채팅 겹을 닫기 전엔 홈(캐러셀)으로 튕기지 않는다 */
+  try {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      if (t.closest('#homeBtn, #rkOHomeBtn')) {
+        STAY.allowHomeUntil = now() + 1500; STAY.on = false;
+        STAY.last = { k: 'homeTap', at: now() };
+        try { window.__rk860RoomStay = { on: false, restores: STAY.restores, last: STAY.last }; } catch (e0) {}
+        /* 홈으로 돌아가면 떠 있던 만능 카메라 미니 창은 남기지 않는다 */
+        try { if (window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()) setTimeout(function () { try { window.__talkCam.close(); } catch (eC) {} }, 20); } catch (e1) {}
+      }
+    }, true);
+  } catch (eStay0) {}
+  try {
+    window.addEventListener('popstate', function () {
+      /* [뒤로]가 톡방 겹(x:rk816ochat)을 닫아 홈 캐러셀로 나간 경우 = 사용자가 직접 [뒤로] → 허용
+         (rk-v816o 의 채팅 겹 closeFn 은 __rk816oChatBack={via:'back'} 를 남긴다 — 코드가 closeChat() 으로 닫은 경우엔 없음) */
+      try {
+        var cb = window.__rk816oChatBack;
+        var fresh = !!(cb && (now() - (cb.at || 0)) < 500);
+        if (fresh && !chatOpenNow()) { STAY.allowHomeUntil = now() + 1500; STAY.on = false; STAY.last = { k: 'backTap', at: now() }; }
+      } catch (e0) {}
+    });
+  } catch (eStay1) {}
+  function roomStayTick() {
+    if (!STAY.enabled) return;
+    var o = window.__rk816o; if (!o || !o.state) return;
+    var s = null; try { s = o.state(); } catch (e0) { return; }
+    if (!s) return;
+    var chat = !!s.chatOpen;
+    /* 직접 [홈] 탭·[뒤로] 직후 창 — 이 사이 다른 모듈(카메라 복귀 등)이 톡방을 다시 열어도 홈 캐러셀을 지킨다 */
+    if (now() < STAY.allowHomeUntil) {
+      if (s.screen === 'home' && chat) { try { o.closeChat(); STAY.homeBlocks = (STAY.homeBlocks || 0) + 1; } catch (eb) {} }
+      STAY.wasChat = false; STAY.on = false;
+      return;
+    }
+    if (chat && !STAY.on) { STAY.on = true; STAY.onAt = now(); }
+    STAY.wasChat = chat;
+    if (!STAY.on) return;
+    if (s.screen !== 'home') return;
+    var hf = document.documentElement.classList.contains('rko-home-full');
+    if (chat && !hf) return;
+    /* 자동으로 홈 캐러셀로 튕겼다 → 톡방 유지로 되돌린다 */
+    try { o.openChat(); STAY.restores++; STAY.last = { k: 'restore', at: now(), homeFull: hf, chatWas: chat }; } catch (e1) {}
+    try { window.__rk860RoomStay = { on: true, restores: STAY.restores, last: STAY.last }; } catch (e2) {}
+    log('roomStay', STAY.last);
+  }
+
+  /* ①-b 음성 무음 자동 종료 — 15~20초 무음(발화·자막 활동 없음)이면 마이크/세션부터 끄고(과금 0) 안내 후 톡방 유지 */
+  function silenceMsNow() {
+    try { if (typeof window.__talkSilenceMs === 'number' && window.__talkSilenceMs > 0) return Number(window.__talkSilenceMs); } catch (e0) {}
+    try { if (typeof window.__rk860SilenceMs === 'number' && window.__rk860SilenceMs > 0) return Number(window.__rk860SilenceMs); } catch (e1) {}
+    return SIL.ms;
+  }
+  function silenceStop(why) {
+    var t = T(); if (!t || !t.state) return false;
+    var st = t.state;
+    var room = id('rk816lRoom'); var roomOn = !!(room && room.classList.contains('is-on'));
+    SIL.fires++; SIL.listeningSince = 0; SIL.lastAct = 0; SIL.lastSig = '';
+    SIL.lastFire = { at: now(), why: String(why || 'silence'), fires: SIL.fires };
+    try {
+      if (st.rec && t.stopRec) t.stopRec('cancel');
+      if (st.continuous && t.setContinuous) t.setContinuous(false);
+      try { st.continuous = false; } catch (eS0) {}
+      if (t.releaseKeptMic) t.releaseKeptMic('silence-auto');
+      if (roomOn && window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end();
+    } catch (e1) {}
+    /* 같은 안내가 마지막 말풍선에 이미 있으면 두 번 띄우지 않는다 */
+    var dup = false;
+    try { var rows = qa('#bubbles .tr-msg'); if (rows.length) dup = String(rows[rows.length - 1].innerText || '').indexOf(RK860B_SILENCE_MSG) >= 0; } catch (e2) {}
+    try { if (!dup && t.addBubble) t.addBubble('ai', RK860B_SILENCE_MSG); } catch (e3) {}
+    try { if (window.__rk816o && window.__rk816o.openChat) window.__rk816o.openChat(); } catch (e4) {}
+    try { if (t.setStatus) t.setStatus('준비됐어요 · 말씀해 보세요'); } catch (e5) {}
+    try { window.__rk860SilenceLast = SIL.lastFire; } catch (e6) {}
+    log('silenceStop', SIL.lastFire);
+    return true;
+  }
+  function silenceTick() {
+    var t = T(); if (!t || !t.state) return;
+    var st = t.state;
+    var room = id('rk816lRoom'); var roomOn = !!(room && room.classList.contains('is-on'));
+    var listening = !!(st.rec || st.continuous || roomOn);
+    if (!listening) { SIL.listeningSince = 0; SIL.lastAct = 0; SIL.lastSig = ''; return; }
+    var nn = now();
+    var rs = t.recState || {};
+    var ltx = (id('livePrevText') || {}).textContent || '';
+    var utx = (id('rk816sSubUTx') || {}).textContent || '';
+    var sig = [st.turns || 0, st.lastUserText || '', st.speaking ? 1 : 0, st.busy ? 1 : 0, st.thinking ? 1 : 0, ltx, utx, rs.heard ? 1 : 0].join('|');
+    if (!SIL.listeningSince) { SIL.listeningSince = nn; SIL.lastAct = nn; SIL.lastSig = sig; }
+    if (sig !== SIL.lastSig) { SIL.lastSig = sig; SIL.lastAct = nn; }
+    var loud = Number(rs.lastLoud) || 0;
+    if (loud && loud > SIL.lastAct) SIL.lastAct = loud;
+    if (nn - SIL.lastAct >= silenceMsNow()) silenceStop('silence');
+  }
+
+  /* ② 만능 카메라 — 미니 창 없이 항상 100% (탭하면 크게 미니 창이 홈·톡방 글을 덮지 않는다) */
+  function camGuardTick() {
+    if (document.documentElement.getAttribute('data-rk854-mini') === 'camera') {
+      try { if (window.__rk854 && window.__rk854.miniExpand) window.__rk854.miniExpand(); } catch (e0) {}
+      try { qa('.rk854-mini').forEach(function (e) { if (e.id === 'ctCam') e.classList.remove('rk854-mini'); }); } catch (e1) {}
+      try { window.__rk860CamMiniBlocked = (window.__rk860CamMiniBlocked || 0) + 1; } catch (e2) {}
+    }
+  }
+
+  /* ③ 개별 CCTV 전체화면 — «연결 중…» 검은 화면에서 멈추면 재연결/폴백 안내(영원히 멈춤 0) */
+  function tfsMsNow() {
+    try { if (typeof window.__rk860TfsMs === 'number' && window.__rk860TfsMs > 0) return Number(window.__rk860TfsMs); } catch (e0) {}
+    return TFSG.ms;
+  }
+  function tfsNoticeRemove(tile) {
+    var old = tile ? tile.querySelector('.rk860-tfs-notice') : null;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+  function tfsRetry(tile) {
+    TFSG.retries++; TFSG.since = now(); TFSG.shown = false;
+    tfsNoticeRemove(tile);
+    try { window.__rk860TfsRetry = { at: now(), n: TFSG.retries }; } catch (e0) {}
+    try { if (window.rkRoomReset) window.rkRoomReset(); } catch (e1) {}
+    try { if (window.rkRoomRefresh) window.rkRoomRefresh(); } catch (e2) {}
+    try { var v = tile && tile.querySelector('video'); if (v && v.load) v.load(); } catch (e4) {}
+    tickTfsGuard();
+  }
+  function tfsNoticeShow(tile, name) {
+    if (!tile || tile.querySelector('.rk860-tfs-notice')) return;
+    var box = document.createElement('div'); box.className = 'rk860-tfs-notice'; box.setAttribute('role', 'alert');
+    var hard = TFSG.retries >= 2;
+    box.innerHTML = '<b>' + (hard ? '이 CCTV는 지금 연결이 어려워요' : '영상을 불러오지 못했어요') + '</b>'
+      + '<span>' + (hard ? '다시 연결해도 응답이 없어요 — 잠시 뒤 다시 시도하거나 [✕]로 돌아가 주세요.' : '연결이 지연되고 있어요 — [다시 연결]을 눌러 주세요.') + '</span>'
+      + '<div class="rk860-tfs-btns"><button type="button" class="rk860-tfs-retry" data-rk860-tfsr="1">다시 연결</button></div>';
+    box.querySelector('[data-rk860-tfsr]').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tfsRetry(tile); });
+    tile.appendChild(box);
+    TFSG.shown = true;
+    try { window.__rk860TfsFail = { at: now(), name: name || '', retries: TFSG.retries, hard: hard }; } catch (e0) {}
+    log('tfsFail', { name: name || '', retries: TFSG.retries });
+  }
+  function tickTfsGuard() {
+    var ov = id('rk814-tilefs');
+    var on = !!(ov && !ov.hidden);
+    if (!on) { if (TFSG.tile) tfsNoticeRemove(TFSG.tile); TFSG.tile = null; TFSG.since = 0; TFSG.shown = false; TFSG.retries = 0; return; }
+    var tile = q('.rk814-in-fs'); if (!tile) return;
+    if (TFSG.tile !== tile) { if (TFSG.tile) tfsNoticeRemove(TFSG.tile); TFSG.tile = tile; TFSG.since = now(); TFSG.shown = false; TFSG.retries = 0; }
+    var live = tile.classList.contains('is-live') || tile.classList.contains('rk816k-live');
+    if (live) { if (TFSG.shown) tfsNoticeRemove(tile); TFSG.shown = false; TFSG.since = now(); TFSG.retries = 0; return; }
+    if (!TFSG.shown && TFSG.since && (now() - TFSG.since) >= tfsMsNow()) {
+      var nm = (tile.querySelector('.rkc-rt-nm') || {}).textContent || '';
+      tfsNoticeShow(tile, nm);
+    }
+  }
+
+  /* ④-b 도로 CCTV 뒤로가기 1번 = 원래 화면 — 「도로 CCTV 보여줘」로 목록 겹 위에 시트가 한 번에 뜬 경우
+       시트만 닫히면 뒤에 같은 요청으로 딸려 온 목록 화면(죽은 한 단계)이 남는다 → 시트가 바로 닫히면 그 목록 겹도 같이 닫는다 */
+  function cctvSheetExitTick() {
+    var v = viewNow();
+    if (v !== 'cctv') { if (S.cctvEnter) S.cctvEnter = null; return; }
+    var sh = id('cctv-sheet'); var sheetOn = !!(sh && !sh.hidden && sh.getBoundingClientRect().height > 0);
+    if (!S.cctvEnter) { S.cctvEnter = { at: now(), seen: false }; return; }
+    if (sheetOn) { S.cctvEnter.seen = true; return; }
+    if (S.cctvEnter.seen && (now() - S.cctvEnter.at) < 2600) {
+      S.cctvEnter = null;
+      try { window.__rk860CctvExit = { at: now() }; } catch (e0) {}
+      /* rk-v859 의 goBackView 래퍼는 «방금 시트가 닫혔을 때 view:cctv 추가 이탈»을 잠그므로
+         (전 디자인 이중 팝 방지용) 여기는 목록 겹이 맨 위이면 history.back() 을 직접 1회 호출한다 */
+      try {
+        var T0 = T(); var st = (T0 && T0.rkStack) || [];
+        var top = st.length ? st[st.length - 1] : null;
+        if (top && String(top.key || '') === 'view:cctv') history.back();
+        else if (T0 && T0.goBackView) T0.goBackView();
+      } catch (e1) {}
+    } else if (S.cctvEnter && (now() - S.cctvEnter.at) >= 2600) {
+      S.cctvEnter = null;
+    }
+  }
+
+  /* ④ 서류 세트 [← 뒤로] — 직행으로 연 탭(요금표·계산서·동의서)은 1번에 톡방 · 안에서 직접 탭을 옮겼을 때만 이전 탭 */
+  function dsPageNow() {
+    var onPg = q('#rk819Host .r819-page.on');
+    if (onPg) return Number(onPg.getAttribute('data-rk819p') || 0);
+    var st = T() && T().dsState; return st ? Number(st.page || 0) : 0;
+  }
+  function dsTabTick() {
+    if (viewNow() !== 'docset') { DSB.active = false; return; }
+    var pg = dsPageNow(); var fee = !!window.__rk860bFeeTab;
+    if (!DSB.active) {
+      DSB.active = true; DSB.session++;
+      DSB.entryPage = pg; DSB.entryFee = fee; DSB.curPage = pg; DSB.curFee = fee;
+      DSB.manual = 0; DSB.prevPage = -1; DSB.prevFee = false;
+      try { window.__rk860DocSession = { n: DSB.session, entry: pg, entryFee: fee, at: now() }; } catch (e0) {}
+      return;
+    }
+    if (pg !== DSB.curPage || fee !== DSB.curFee) {
+      DSB.prevPage = DSB.curPage; DSB.prevFee = DSB.curFee; DSB.curPage = pg; DSB.curFee = fee; DSB.manual++;
+      try { window.__rk860DocTab = { n: DSB.manual, page: pg, fee: fee, at: now() }; } catch (e1) {}
+    }
+  }
+  function dsBackSmart() {
+    var T0 = T(); if (!T0) return false;
+    if (DSB.active && DSB.manual > 0) {
+      var p = DSB.prevPage < 0 ? 0 : DSB.prevPage; var fee = DSB.prevFee;
+      DSB.manual = Math.max(0, DSB.manual - 1);
+      DSB.curPage = p; DSB.curFee = fee;
+      try { window.__rk860bFeeTab = fee; } catch (e0) {}
+      try { if (T0.dsSetPage) T0.dsSetPage(p, { silent: true }); } catch (e1) {}
+      try {
+        var st = T0.rkStack || []; var top = st.length ? st[st.length - 1] : null;
+        if (top && String(top.key || '').indexOf('dstab:') === 0) history.back();
+      } catch (e2) {}
+      S.back.doc++;
+      try { window.__rk860DocBack = { at: now(), step: 'tab', to: p, fee: fee, left: DSB.manual }; } catch (e3) {}
+      return true;
+    }
+    try { if (T0.dsLeave) T0.dsLeave(); else T0.dsBack(); } catch (e4) { try { T0.openView('home', { raw: '' }); } catch (e5) {} }
+    S.back.doc++;
+    try { window.__rk860DocBack = { at: now(), step: 'chat', left: 0 }; } catch (e6) {}
+    return true;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
      v860 2차 (#189377) — 위치 권한 없는 브라우저에서도 «위치 확인 필요 — [현위치]» 검은 화면 대신
        지도 중심 좌표 주변의 고속도로·국도 CCTV 로 자동 폴백
        · 지도(rkCmap)가 있으면 그 중심 좌표, 없으면 지도 기본 중심(한반도 중앙 37.5, 127.0)
@@ -1632,6 +1863,12 @@
     cctvFallback: { tick: cctvLocFallbackTick, center: cctvMapCenter, state: function () { return { fbAt: S.cctv.fbAt, fbN: S.cctv.fbN, info: window.__rk860bCctvFb || null, point: (window.rkCctv && window.rkCctv.point) || null, n: (window.rkCctv && window.rkCctv.items || []).length }; } },
     back: { ds: dsBackClick, view: viewBackClick, ensure: ensureBackBtns, state: function () { return { doc: S.back.doc, cctv: S.back.cctv, route: S.back.route, hasDs: !!id('rk860bDsBack'), hasCctv: !!id('rk860bCctvBack'), hasRoute: !!id('rk860bRouteBack') }; } },
     ytFallback: { YT_FB_MSG: YT_FB_MSG, YT_FB_BTN: YT_FB_BTN, ms: function () { return S.ytFb.ms; }, state: function () { return { vid: S.ytFb.vid, playing: S.ytFb.playing, shown: S.ytFb.shown, card: !!id('rk860bYtFb'), msg: (id('rk860bYtFb') ? txt(q('.rk860b-ytfb-tx', id('rk860bYtFb'))) : ''), btn: (id('rk860bYtGo') ? txt(id('rk860bYtGo')) : ''), href: (id('rk860bYtGo') ? id('rk860bYtGo').getAttribute('href') : '') }; }, force: ytFbForce },
+    /* v860 2b 훅 — 대화방 이탈 방지 · 음성 무음 자동 종료 · 카메라 미니 차단 · CCTV 전체화면 폴백 · 서류 뒤로 */
+    roomStay: { state: function () { return { on: STAY.on, restores: STAY.restores, last: STAY.last, allowHomeUntil: STAY.allowHomeUntil, enabled: STAY.enabled }; }, setEnabled: function (v) { STAY.enabled = !!v; }, allowHome: function (ms) { STAY.allowHomeUntil = now() + (Number(ms) || 1200); STAY.on = false; } },
+    silence: { MSG: RK860B_SILENCE_MSG, defaultMs: SIL.ms, ms: silenceMsNow, setMs: function (v) { window.__rk860SilenceMs = Number(v) || 0; }, stop: silenceStop, state: function () { return { ms: silenceMsNow(), fires: SIL.fires, lastFire: SIL.lastFire, listeningSince: SIL.listeningSince, lastAct: SIL.lastAct }; } },
+    camMini: { blocked: function () { return window.__rk860CamMiniBlocked || 0; } },
+    tfsGuard: { defaultMs: TFSG.ms, setMs: function (v) { window.__rk860TfsMs = Number(v) || 0; }, retry: function () { var t = q('.rk814-in-fs'); if (t) tfsRetry(t); return TFSG.retries; }, state: function () { return { on: !!id('rk814-tilefs') && !id('rk814-tilefs').hidden, since: TFSG.since, shown: TFSG.shown, retries: TFSG.retries, ms: tfsMsNow(), fail: window.__rk860TfsFail || null, notice: (function () { var n = q('.rk860-tfs-notice'); return n ? txt(n) : ''; })() }; } },
+    docBack: { smart: dsBackSmart, state: function () { return { active: DSB.active, entryPage: DSB.entryPage, entryFee: DSB.entryFee, curPage: DSB.curPage, curFee: DSB.curFee, manual: DSB.manual, prevPage: DSB.prevPage, prevFee: DSB.prevFee, session: DSB.session, last: window.__rk860DocBack || null, tab: window.__rk860DocTab || null }; } },
     CCTVS: CCTVS.slice(), QUICKS: QUICKS.slice(), CAM_CHIPS: CAM_CHIPS.slice(), CCTVS_MAP: CCTVS_MAP
   };
 

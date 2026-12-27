@@ -199,6 +199,7 @@
     + '    <label class="dv-fld"><span>내 연락처 (비회원 010 필수) <em>필수</em></span><input id="dvRekkaPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel" aria-required="true"></label>'
     + '    <div class="dv-fld"><span>출동 증상 <em>1탭</em></span><div class="dv-chips" id="dvSymChips" role="group" aria-label="출동 증상 선택"></div></div>'
     + '    <label class="dv-fld"><span>차종 / 번호판 <em class="opt" id="dvCarTag">선택</em></span><input id="dvRekkaCar" type="text" maxlength="40" placeholder="예: 5톤 메가트럭 · 82가0291" autocomplete="off"></label>'
+    + '    <label class="dv-consent" id="dvRekkaConsentLb"><input type="checkbox" id="dvRekkaConsent"><span>개인정보 이용 동의(출동 연결용) — 배정된 담당 기사님 연락 연결에만 실번호 사용 (외부 비공개)</span></label>'
     + '    <p class="dv-hint" id="dvRekkaHint">접수 즉시 <b>접수번호</b>와 <b>관제 링크</b>가 발급돼요 · 대표 <b>' + TEL + '</b> · 접수 문자 <b>' + SMS_TEL + '</b></p>'
     + '    <button type="button" class="dv-submit" id="dvRekkaSubmit" disabled>렉카연대 접수하기</button>'
     + '  </div>'
@@ -299,6 +300,7 @@
     });
     var fp = $('dvFriendPhone'); if (fp) fp.addEventListener('input', function () { fp.value = fmtTel(fp.value); dvUpdateFriendBtn(); });
     var rp = $('dvRekkaPhone'); if (rp) rp.addEventListener('input', function () { rp.value = fmtTel(rp.value); dvUpdateRekkaBtn(); });
+    var rck = $('dvRekkaConsent'); if (rck) rck.addEventListener('change', function () { try { localStorage.setItem('rk_gonow_consent_v1', rck.checked ? '1' : '0'); } catch (eCk0) {} var gc = document.getElementById('gnConsent'); if (gc) gc.checked = rck.checked; dvUpdateRekkaBtn(); try { window.__rk815tConsent = { on: rck.checked, at: Date.now() }; } catch (eCk1) {} });
     var rc = $('dvRekkaCar'); if (rc) rc.addEventListener('input', function () { var tag = $('dvCarTag'); if (tag && tag.textContent === '내 차 자동 채움') tag.textContent = '직접 입력'; });
     var fsend = $('dvFriendSend'); if (fsend) fsend.addEventListener('click', function (e) { e.preventDefault(); dvSendFriend(); });
     var rsub = $('dvRekkaSubmit'); if (rsub) rsub.addEventListener('click', function (e) { e.preventDefault(); dvSubmitDispatchReal(); });
@@ -478,6 +480,7 @@
     try {
       var fp = $('dvFriendPhone'); if (fp && !fp.value) fp.value = fmtTel(localStorage.getItem(LS_FRIEND) || savedTel() || '');
       var rp = $('dvRekkaPhone'); if (rp && !rp.value) rp.value = fmtTel(localStorage.getItem('rk_gonow_phone_v1') || savedTel() || '');
+      var rck = $('dvRekkaConsent'); if (rck) rck.checked = localStorage.getItem('rk_gonow_consent_v1') === '1';
       var rc = $('dvRekkaCar');
       if (rc) {
         if (!rc.value) rc.value = savedCar() || '';
@@ -519,8 +522,8 @@
     if (b && inp) b.disabled = !validTel(inp.value);
   }
   function dvUpdateRekkaBtn() {
-    var b = $('dvRekkaSubmit'), inp = $('dvRekkaPhone');
-    if (b && inp) b.disabled = !validTel(inp.value);
+    var b = $('dvRekkaSubmit'), inp = $('dvRekkaPhone'), ck = $('dvRekkaConsent');
+    if (b && inp) b.disabled = !validTel(inp.value) || !(ck && ck.checked);   /* v860 2b — 접수 동의 체크까지 해야 접수 버튼 활성 */
   }
 
   /* ① 친구·가족 — 위치 + 내비 링크 sms: */
@@ -629,6 +632,8 @@
   function dvSubmitDispatchReal() {
     var inp = $('dvRekkaPhone'); var phone = fmtTel(inp ? inp.value : '');
     if (!validTel(phone)) { dvUpdateRekkaBtn(); dvToast('비회원 접수는 010-XXXX-XXXX 번호가 꼭 필요해요'); return false; }
+    var ck = $('dvRekkaConsent');
+    if (!(ck && ck.checked)) { dvToast('개인정보 이용 동의(출동 연결용)에 체크해 주세요'); try { if (ck) ck.focus(); } catch (eCk2) {} return false; }
     var car = ($('dvRekkaCar') && $('dvRekkaCar').value || '').trim();
     var p = curPos();
     var btn = $('dvRekkaSubmit'); if (btn) { btn.disabled = true; btn.textContent = '접수 중…'; }

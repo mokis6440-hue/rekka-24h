@@ -543,13 +543,15 @@
       var kindLb = '';
       if (it && it._city) kindLb = '시내';
       else if (it) {
-        var kdLab = /국도/.test(String(it.road || '')) ? '국도' : '고속도로';
         var rnLab = roadName(it.name);
+        /* v860 2b — «고속도로 · 국도 43호선» 오표기 수정: 이름이 «국도…» 이면 road 필드가 비어도 국도 */
+        var isNatRd = /국도/.test(String(it.road || '')) || /국도/.test(rnLab) || /국도/.test(String(it.name || ''));
+        var kdLab = isNatRd ? '국도' : '고속도로';
         kindLb = kdLab + (rnLab ? (' · ' + rnLab) : '');
       }
       c.rd.textContent = kindLb;
       c.rd.hidden = !kindLb;
-      try { if (it) c.el.setAttribute('data-rk860-kind', it._city ? '시내' : (/국도/.test(String(it.road || '')) ? '국도' : '고속도로')); } catch (eKl) {}
+      try { if (it) c.el.setAttribute('data-rk860-kind', it._city ? '시내' : ((/국도/.test(String(it.road || '')) || /국도/.test(String(it.name || ''))) ? '국도' : '고속도로')); } catch (eKl) {}
     }
     /* v796 — 사고·IC통제(경광등 점멸) / 일반 돌발(조용한 표시) 배지 */
     var al = R.alerts[i];

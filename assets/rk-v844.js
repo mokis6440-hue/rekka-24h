@@ -121,12 +121,13 @@
         + '<button type="button" class="rk844-mbtn" id="rk844MStamp">도장 만들기<small>투명 PNG · 0원</small></button>'
         + '<button type="button" class="rk844-mbtn" id="rk844MQuad">테두리 자동<small>민트 추적선</small></button>'
         + '<button type="button" class="rk844-mbtn" id="rk844MShare">갤러리 저장<small>공유 시트 포함</small></button>'
-        + '<button type="button" class="rk844-mbtn" id="rk844MDoc">문서 스캔<small>자동인식 카메라</small></button>'
+        /* v860 2b — 자동 분류와 겹치는 «문서 스캔 / 촬영 모드»는 뺐다(연속 듣기·테두리 자동·원본 되돌리기 등은 그대로) */
         + '<button type="button" class="rk844-mbtn" id="rk844MUndo">원본 되돌리기<small>자동 펴기 취소</small></button>'
-        + '<button type="button" class="rk844-mbtn" id="rk844MMode">촬영 모드<small>사진 · 영상 · 문서</small></button>'
         + '</div>';
       frame.appendChild(more);
       more.addEventListener('click', onMoreClick);
+      /* v860 2b — «테두리 자동» 기본 켜짐 상태를 버튼에도 표시 */
+      var qb0 = id('rk844MQuad'); if (qb0 && S.quad.on) { qb0.classList.add('is-on'); qb0.innerHTML = '테두리 자동<small>켜짐 · 민트 추적선</small>'; }
     }
     if (!id('rk844Quad')) {
       var cv = document.createElement('canvas'); cv.id = 'rk844Quad'; cv.setAttribute('aria-hidden', 'true');

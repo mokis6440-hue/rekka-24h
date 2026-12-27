@@ -1385,7 +1385,7 @@
     wrap.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var b;
-      if ((b = t.closest('#rk819Close'))) { try { if ((R.visPage || 0) > 0) { window.__rk860bFeeTab = false; T().dsSetPage(0, { silent: true }); } else T().dsBack(); } catch (e0) {} return; }
+      if ((b = t.closest('#rk819Close'))) { try { if (window.__rk860 && window.__rk860.docBack && typeof window.__rk860.docBack.smart === 'function') { window.__rk860.docBack.smart(); } else if ((R.visPage || 0) > 0) { window.__rk860bFeeTab = false; T().dsSetPage(0, { silent: true }); } else T().dsBack(); } catch (e0) {} return; }
       if ((b = t.closest('#rk819ZoomBtn'))) { R.zoom = R.zoom >= 120 ? 100 : R.zoom + 10; var host = document.getElementById('rk819Host'); if (host) host.style.fontSize = (R.zoom === 100 ? '' : (R.zoom + '%')); b.textContent = R.zoom + '%'; return; }
       if ((b = t.closest('[data-r819tab]'))) {
         var _tv = b.getAttribute('data-r819tab');
