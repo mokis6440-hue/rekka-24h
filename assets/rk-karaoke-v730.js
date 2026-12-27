@@ -210,7 +210,7 @@
   function barHtml() {
     return ''
       + '<div class="rkk-top">'
-      +   '<div class="rkk-rekki" aria-hidden="true"><img src="assets/rekki-home-logo.png" alt="">' + SVG_NOTE + '</div>'
+      +   '<div class="rkk-rekki" aria-hidden="true"><img src="assets/rekki-alpha/rk-alpha-idle.png" alt="">' + SVG_NOTE + '</div>'
       +   '<div class="rkk-say" id="rkk-say" role="status" aria-live="polite">노래방 오픈! 가자~ 한 곡 신나게 불러 보세요!</div>'
       + '</div>'
       + '<div class="rkk-ctl">'
@@ -273,7 +273,7 @@
     return ''
       + '<div class="rkk-score-dim"></div>'
       + '<div class="rkk-score-card" role="document" aria-label="레키 노래방 점수">'
-      +   '<div class="rkk-score-rekki"><img src="assets/rekki-home-logo.png" alt=""></div>'
+      +   '<div class="rkk-score-rekki"><img src="assets/rekki-alpha/rk-alpha-idle.png" alt=""></div>'
       +   '<div class="rkk-score-num"><b id="rkk-score-n">94</b><span>점</span></div>'
       +   '<div class="rkk-score-grade" id="rkk-score-g"></div>'
       +   '<p class="rkk-score-say" id="rkk-score-say"></p>'

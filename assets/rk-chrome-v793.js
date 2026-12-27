@@ -381,7 +381,7 @@
     if (im && !im.__rkFall) {
       im.__rkFall = 1;
       im.addEventListener('error', function () {
-        try { im.src = 'assets/opt/rekki-mascot-224.webp?v=858'; } catch (e) {}
+        try { im.src = 'assets/rekki-alpha/rk-alpha-idle.png'; } catch (e) {}
       });
     }
     var b = q('.rkd-pill-tx b', pill), em = q('.rkd-pill-tx em', pill);

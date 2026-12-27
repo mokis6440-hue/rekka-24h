@@ -367,7 +367,7 @@
   function meIcon() {
     return L.divIcon({
       className: 'rmm-me-wrap',
-      html: '<span class="rmm-mepin"><img src="assets/opt/rekki-3d-pin-160.webp?v=676" width="26" height="26" alt=""><i></i></span>',
+      html: '<span class="rmm-mepin"><img src="assets/rekki-alpha/rk-alpha-idle.png" width="26" height="26" alt=""><i></i></span>',
       iconSize: [32, 32], iconAnchor: [16, 30]
     });
   }

@@ -863,7 +863,7 @@
         el.setAttribute('aria-live', 'polite');
         document.body.appendChild(el);
       }
-      el.innerHTML = '<img src="assets/opt/rekki-3d-pin-160.webp?v=600" alt="" aria-hidden="true" loading="lazy">'
+      el.innerHTML = '<img src="assets/rekki-alpha/rk-alpha-idle.png" alt="" aria-hidden="true" loading="lazy">'
         + '<span>' + esc(text) + '</span>'
         + '<button type="button" aria-label="안내 닫기"></button>';
       var btn = el.querySelector('button');

@@ -199,7 +199,7 @@
   };
   var STICKERS = {
     none: { lb: '없음' },
-    rekki: { lb: '레키', img: 'assets/opt/rekki-mascot-224.webp?v=858' },
+    rekki: { lb: '레키', img: 'assets/rekki-alpha/rk-alpha-idle.png' },
     logo: { lb: '렉카연대 로고', img: 'assets/logo.png' },
     mark: { lb: '1599-4984', text: '렉카연대 1599-4984' }
   };

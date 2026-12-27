@@ -9,9 +9,9 @@
   'use strict';
 
   var W = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var REKKI_IMG = 'assets/opt/rekki-mascot-224.webp?v=858';   /* v802s4 — 말풍선 옆 미니 아바타는 영상 속 레키 모습(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대), 움직임은 rk-v848.css에서 눈 깜빡임·입 움직임만 작게 */
+  var REKKI_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';   /* v802s4 — 말풍선 옆 미니 아바타는 영상 속 레키 모습(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대), 움직임은 rk-v848.css에서 눈 깜빡임·입 움직임만 작게 */
   /* v813d — 지도 핀 1규칙: 4+1 CCTV 지도의 동그란 파란 «레키 핀»(흰 테두리·원형·깔끔한 그림자)과 같은 3D 레키 컷 */
-  var REKKI_PIN_IMG = 'assets/opt/rekki-3d-pin-160.webp?v=600';
+  var REKKI_PIN_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '실시간 인기 뉴스 라이브';     /* v837 — "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천: 비난 영상(긴급출동 렉카) 대신 최신 라이브 뉴스 */

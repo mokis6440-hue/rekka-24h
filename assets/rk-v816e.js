@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  var REKKI_WALK_SRC = 'assets/opt/rekki-3d-pin-160.webp?v=600';
+  var REKKI_WALK_SRC = 'assets/rekki-alpha/rk-alpha-idle.png';
 
   function walkEl() {
     var s = document.createElement('span');

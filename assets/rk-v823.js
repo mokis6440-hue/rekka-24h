@@ -156,7 +156,7 @@
       if (tg.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""], canvas, video, audio')) return true;
       if (tg.closest('[type="range"]')) return true;
       if (tg.closest('[role="slider"], .tr-vol-track, .tr-mb-gauge, #volPop, #musicBar, .ds-kmbar, .ds-zoom, #dsZoomBar, .r819-kmrow')) return true;
-      if (tg.closest('.leaflet-container, .leaflet-pane, .leaflet-map-pane, #gnMap, .gn-map, #routeMap, .tr-route-map, .tr-mm-map, #dvMap, #cctv-map, #cctv-map2')) return true;
+      if (tg.closest('.leaflet-container, .leaflet-pane, .leaflet-map-pane, #gnMap, .gn-map, #dvTrack, #dvTrackMap, #dvRadarWrap, #routeMap, .tr-route-map, .tr-mm-map, #dvMap, #cctv-map, #cctv-map2')) return true;
       if (tg.closest('#cnSignWrap, #cnSign, .r819-signrow, #dsSigModal, #dsSigPad, #rk819Pick, #rk819Print, #dsSheet, #dsPrev, #dsFull, .ds-zoomin, .ds-zoomed, #rk819Pad, #r819Pad, #rk818cPad, #rk818cCanvas')) return true;
       if (tg.closest('[data-rk823-noswipe]')) return true;
       if (tg.closest('.rk820-cctvfull, .rk820-cfv-stage')) return true;
@@ -229,6 +229,8 @@
       id: 'gonow', rootSel: '#goNow',
       snap: function () { var g = id('goNow'); return { step: Number(g && g.getAttribute('data-dvstep')) || 1 }; },
       go: function (dir, snap) {
+        /* v860r — 바로출동 탭 전환은 상단 ①②③④ 버튼·양쪽 ‹ › 화살표로만 (스와이프 탭 튐 0) */
+        if (!window.__rk860rSwipeOn) return;
         var g = id('goNow'); if (!g) return;
         if (!(window.__goNow && window.__goNow.open) && g.hidden) return;
         if (id('dvSheet') && !id('dvSheet').hidden) return;

@@ -84,7 +84,7 @@
   /* ════════════════════════════════════════════════════════════════════════
      ③ 바로출동 — 실지도(타일) + 레키/사람 마커
      ════════════════════════════════════════════════════════════════════════ */
-  var REKKI_IMG = 'assets/opt/rekki-3d-pin-160.webp?v=600';
+  var REKKI_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';
   function trackPos() {
     try {
       if (window.__goNowPos && isFinite(window.__goNowPos.lat) && isFinite(window.__goNowPos.lng)) return { lat: +window.__goNowPos.lat, lng: +window.__goNowPos.lng };

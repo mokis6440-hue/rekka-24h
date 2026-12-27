@@ -500,7 +500,7 @@
     ];
   }
   function heroCardHtml(d, role, hi) {
-    var img = d.img ? '<img src="assets/rekki-home-logo.png" alt="레키" loading="lazy">' : '<span class="pc-ico" aria-hidden="true">' + svgIco(d.ico) + '</span>';
+    var img = d.img ? '<img src="assets/rekki-alpha/rk-alpha-idle.png" alt="레키" loading="lazy">' : '<span class="pc-ico" aria-hidden="true">' + svgIco(d.ico) + '</span>';
     var tag = role === 'main' ? '<em>' + esc(d.em || '지금 열림') + '</em>' : '';
     var attr = role === 'main' ? 'data-run="' + d.id + '"' : 'data-act="hero-pick" data-hi="' + hi + '"';
     return '<button type="button" class="rkla-pcard ' + role + '" ' + attr + ' aria-label="' + esc(d.big + ' — ' + (role === 'main' ? '바로 열기' : '가운데로 가져오기')) + '">'
@@ -603,7 +603,7 @@
     if (S.style === 'multi') { R_HOME.hidden = true; return; }
     var html = '<div class="rkla-wrap">'
       + '<header class="rkla-hd">'
-        + '<div class="rkla-brand"><img src="assets/rekki-home-logo.png" alt="렉카연대"><div><b>렉카연대</b><i>미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께</i></div></div>'
+        + '<div class="rkla-brand"><img src="assets/rekki-alpha/rk-alpha-idle.png" alt="렉카연대"><div><b>렉카연대</b><i>미래를 보다, 현실을 산다. 편리함을 내 손에. — 렉카연대 · 레키와 함께</i></div></div>'
         + '<div class="rkla-hd-r"><a class="rkla-tel" href="tel:15994984" aria-label="대표번호 1599-4984로 전화">' + sPhone() + '1599-4984</a></div>'
       + '</header>'
       + styleSwitchHtml('rkla-switch');

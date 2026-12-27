@@ -321,8 +321,11 @@
     var sw = null;
     gnRoot.addEventListener('touchstart', function (e) {
       if (!V.open || V.sheet || V.navOpen || !e.touches || e.touches.length !== 1) { sw = null; return; }
+      /* v860r — 바로출동 탭 전환은 상단 ①②③④ 버튼·양쪽 ‹ › 화살표로만 (스와이프 탭 튐 0) */
+      if (!window.__rk860rSwipeOn) { sw = null; return; }
       var tg = e.target;
-      try { if (tg && tg.closest && tg.closest('.dv-sheet,.dv-sheet-bd,.dv-ctrl-list,.dv-chips')) { sw = null; return; } } catch (e0) {}
+      /* v860r — 지도 영역 손가락 드래그 = 지도 이동 전용 (스와이프 탭 튐 0) */
+      try { if (tg && tg.closest && tg.closest('.dv-sheet,.dv-sheet-bd,.dv-ctrl-list,.dv-chips,#dvTrack,#dvTrackMap,#dvRadarWrap,#gnMap,.gn-map,.gn-map-inner,.leaflet-container')) { sw = null; return; } } catch (e0) {}
       var t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, horiz: null };
     }, true);
     gnRoot.addEventListener('touchmove', function (e) {
