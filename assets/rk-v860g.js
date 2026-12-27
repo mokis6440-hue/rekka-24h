@@ -605,7 +605,6 @@
       var my = document.createElement('div'); my.id = 'rk860gShMy'; my.className = 'rk860g-sh-card';
       var myVal = ''; try { myVal = localStorage.getItem('rk_gonow_phone_v1') || ''; } catch (e1) {}
       if (!myVal) { try { var pr = JSON.parse(localStorage.getItem('rk853_profile_v1') || 'null'); if (pr && pr.phone) myVal = pr.phone; } catch (e2) {} }
-      if (!myVal) myVal = '010-8753-4982';
       my.innerHTML = '<div class="rk860g-sh-hd"><span class="rk860g-sh-ic" aria-hidden="true">📞</span><span><b>내 연락처</b><i>문자에 «보내는 사람»으로 함께 적혀요</i></span></div>'
         + '<input id="rk860gMyPhone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" aria-label="내 연락처 — 보내는 사람 번호" placeholder="010-0000-0000">';
       sub.insertBefore(my, near.nextSibling);

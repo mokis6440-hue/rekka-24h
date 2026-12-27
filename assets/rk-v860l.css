@@ -1,0 +1,457 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v860l.css — v860l 「보안(개인번호 기본값 제거) · 위성 다크 글래스 · 테두리 ·
+                         공지사항 TV 상단 1줄 잘림 · 홈 하단 독 밝은 하늘 · 내 차 정보」
+                  (로컬 미리보기 전용 · 커밋·배포 전용 아님 · 기존 파일은 talk.html 연결과
+                   rk-v860g.js 1줄(개인번호 기본값 제거) 외 무수정)
+
+   QUEUE-v841 반영:
+     #9  [위성] 지도 전용 다크 글래스 자동 전환 — #goNow[data-rk860l-sat="1"] (rk-v860l.js)
+     #10 내 위치 전송 입력 박스 테두리 포인트 (흰 배경 + 1.5px #93c5fd + 포커스 #60a5fa 글로우)
+     #11 긴급 보안 — rk-v860g.js 개인번호 기본값 제거(본 CSS 아님 · rk-v860l.js 가 저장 보강)
+     #12 바로출동 ① 위치 — 의미별 1.5px 연한 컬러 테두리 · 카드 외곽·탭·내위치공유하기 부드러운 테두리
+     #13 공지사항 TV 상단 1줄 36px 사각 박스 통일 + 검정 투명 유리 + 흰 글씨 (360/412 좌우 잘림 0)
+         + 하단 빈 공간 슬림 [💬 톡] [🎙️ 마이크] (영상 안 가림 · flex 흐름 맨 아래)
+     #15 홈 하단 독 — 야간(🌙 자동)에도 환하고 맑은 연하늘빛 하늘 + 밝은 유리 테두리 (파동·글로우 유지)
+     #8  내 차 정보 — 상단 (가+) 동그라미 → 사각 박스 통일 · 8개 분류 파스텔 아이콘 배지 + 컬러 테두리
+         + 선택 시 은은한 라이브 불빛 호흡 글로우
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #10  내 위치 전송 — 입력 박스 테두리 포인트
+        ① 지인·가족·회사 동료 위치 공유 : 받는 사람 번호(#dvFriendPhone) · 내 연락처(#rk860gMyPhone)
+        ② 렉카연대 접수               : 내 연락처(#dvRekkaPhone) · 차종/번호판(#dvRekkaCar)
+        → 흰 배경(#fff) + 1.5px solid #93c5fd + 포커스 시 #60a5fa 부드러운 글로우
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendPhone,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gMyPhone,
+html[data-rk860g] body #goNow #dvSheet.dv-sheet #dvSubRekka #dvRekkaPhone,
+html[data-rk860g] body #goNow #dvSheet.dv-sheet #dvSubRekka #dvRekkaCar{
+  background: #ffffff !important;
+  border: 1.5px solid #93c5fd !important;
+  color: #0f172a !important; -webkit-text-fill-color: #0f172a !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .95), 0 3px 10px -6px rgba(96, 165, 250, .45) !important;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease !important;
+  outline: none !important;
+}
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #dvFriendPhone:focus,
+html[data-rk860g] body #goNow.rk845-gnsheet #dvSheet.dv-sheet #dvSubFriend #rk860gMyPhone:focus,
+html[data-rk860g] body #goNow #dvSheet.dv-sheet #dvSubRekka #dvRekkaPhone:focus,
+html[data-rk860g] body #goNow #dvSheet.dv-sheet #dvSubRekka #dvRekkaCar:focus{
+  background: #ffffff !important;
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, .22), 0 0 16px rgba(96, 165, 250, .42), 0 1px 0 rgba(255, 255, 255, .95) !important;
+}
+html[data-rk860g] body #goNow #dvSheet.dv-sheet #dvSubFriend input::placeholder,
+html[data-rk860g] body #goNow #dvSheet.dv-sheet #dvSubRekka input::placeholder{
+  color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #12  바로출동 · ① 위치 — 연한 테두리 라인 포인트
+        · 하단 원터치 출동 접수 4버튼 : 의미별 1.5px 연한 컬러 테두리 (비활성 상태)
+            사고 #fda4af · 고장 #93c5fd · 배터리 #fcd34d · 타이어 #cbd5e1
+        · 내위치공유하기(#dvSendBtn) · 하단 카드 외곽(#rk845GnDock · #rk853DvQuick)
+          · 상단 일반|위성(#rk834SatGo) | 전국 관제(#rk840Nation) | 1차 5km(#dvRadarStatus)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #goNow#goNow.dv-on #rk853DvQuick button[data-rk853-q="사고"]:not(.rk853-q-on){
+  border: 1.5px solid #fda4af !important;
+}
+html body #goNow#goNow.dv-on #rk853DvQuick button[data-rk853-q="고장"]:not(.rk853-q-on){
+  border: 1.5px solid #93c5fd !important;
+}
+html body #goNow#goNow.dv-on #rk853DvQuick button[data-rk853-q="배터리"]:not(.rk853-q-on){
+  border: 1.5px solid #fcd34d !important;
+}
+html body #goNow#goNow.dv-on #rk853DvQuick button[data-rk853-q="타이어"]:not(.rk853-q-on){
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+/* 카드 외곽 · 내위치공유하기 — 부드러운 1.5px 연하늘 테두리 라인 */
+html body #goNow#goNow.dv-on #rk853DvQuick{
+  border: 1.5px solid #bfdbfe !important;
+  box-shadow: 0 10px 22px -14px rgba(37, 99, 235, .40), inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+}
+html body #goNow#goNow.dv-on #rk845GnDock{
+  border: 1.5px solid #bfdbfe !important;
+  box-shadow: 0 14px 34px -14px rgba(11, 45, 77, .34), inset 0 1px 0 rgba(255, 255, 255, .95) !important;
+}
+html body #goNow#goNow.dv-on #rk845GnDock #dvSendBtn{
+  border: 1.5px solid #93c5fd !important;
+  box-shadow: 0 8px 18px -10px rgba(96, 165, 250, .55), inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+}
+
+/* 상단 사각 탭 — 1.5px 부드러운 테두리 라인 (활성 색은 rk-v860j 유지) */
+html body #goNow#goNow.dv-on #rk834SatGo button{
+  border-width: 1.5px !important;
+  border-style: solid !important;
+  border-color: #bfdbfe !important;
+}
+html body #goNow#goNow.dv-on #rk834SatGo button.is-on{
+  border-color: #60a5fa !important;
+}
+html body #goNow#goNow.dv-on #rk845GnTop #rk840Nation{
+  border: 1.5px solid #bfdbfe !important;
+}
+html body #goNow#goNow.dv-on #rk845GnTop #dvRadarStatus{
+  border: 1.5px solid #bfdbfe !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #9  [위성] 지도 전용 다크 글래스 자동 전환 — #goNow[data-rk860l-sat="1"]
+        · [일반] 은 기존 밝은 파스텔 그대로 (위 규칙은 sat="1" 이 없을 때 그대로 적용)
+        · 어두운 반투명 유리 rgba(15,23,42,.72) + blur(12px) + 선명한 흰 글씨
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 상단 — 일반|위성 · 전국 관제 · 1차 5km 관제 중 */
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk834SatGo button,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk834SatGo button.is-on,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnTop #rk840Nation,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnTop #dvRadarStatus,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnTop #dvRadarStatus.is-l1,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnTop #dvRadarStatus.is-l2,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnTop #dvRadarStatus.is-l3{
+  background: rgba(15, 23, 42, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, .26) !important;
+  box-shadow: 0 4px 14px -6px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+}
+/* [위성] 활성 표시 — 같은 다크 유리 + 하늘빛 얇은 선 */
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk834SatGo button.is-on{
+  border-color: rgba(186, 230, 253, .92) !important;
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, .35) inset, 0 4px 14px -6px rgba(2, 6, 23, .55) !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #dvRadarStatus #dvRadarTx,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnTop #rk840Nation span{
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45) !important;
+}
+
+/* 하단 — 원터치 출동 접수 카드 · 4버튼 · 내위치공유하기 */
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick{
+  background: rgba(15, 23, 42, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  border: 1.5px solid rgba(255, 255, 255, .24) !important;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick #rk853DvQuickHd b{
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick #rk853DvQuickHd span{
+  color: #e2e8f0 !important; -webkit-text-fill-color: #e2e8f0 !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button{
+  background: rgba(15, 23, 42, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 4px 12px -8px rgba(0, 0, 0, .60), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button b,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button b svg,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button.rk853-q-on b,
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button.rk853-q-on b svg{
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; stroke: currentColor !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button.rk853-q-on{
+  background: rgba(15, 23, 42, 0.88) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .20) inset, 0 6px 16px -8px rgba(0, 0, 0, .65) !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnDock{
+  background: rgba(15, 23, 42, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  border: 1.5px solid rgba(255, 255, 255, .24) !important;
+  box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnDock #dvSendBtn{
+  background: rgba(15, 23, 42, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  border: 1.5px solid rgba(255, 255, 255, .34) !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnDock #dvSendBtn span{
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #13  공지사항 TV — 상단 1줄 36px 사각 박스 통일 + 검정 투명 유리 + 흰 글씨
+        (전체화면에서 #trAppbar 가 body 로 옮겨져도 html[data-rko="reel"] 로 잡는다)
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rko="reel"] #trAppbar{
+  display: flex !important; align-items: center !important; gap: 4px !important;
+  height: calc(var(--rk-topbar-h, 40px) + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(var(--rk-topbar-h, 40px) + env(safe-area-inset-top, 0px)) !important;
+  max-height: calc(var(--rk-topbar-h, 40px) + env(safe-area-inset-top, 0px)) !important;
+  padding: calc(2px + env(safe-area-inset-top, 0px)) 6px 2px 6px !important;
+  box-sizing: border-box !important; overflow: hidden !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .16) !important;
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, .55) !important;
+  color: #ffffff !important;
+  border-radius: 0 0 14px 14px !important;
+}
+html[data-rko="reel"] #trAppbar #menuMarquee,
+html[data-rko="reel"] #trAppbar #rk855ClearAll,
+html[data-rko="reel"] #trAppbar #rkOCrumb small{ display: none !important; }
+
+/* [🏠] · [↻] — 36px 사각 박스 (동일 높이 · 10px 라운드) */
+html[data-rko="reel"] body #trAppbar > #homeBtn.tr-homebtn,
+html.rk-big[data-rko="reel"] body #trAppbar > #homeBtn.tr-homebtn,
+html[data-rko="reel"] body #trAppbar > #refreshBtn.tr-refreshbtn,
+html.rk-big[data-rko="reel"] body #trAppbar > #refreshBtn.tr-refreshbtn{
+  flex: 0 0 36px !important; width: 36px !important; min-width: 36px !important;
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  margin: 0 !important; padding: 0 !important; border-radius: 10px !important;
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important;
+  box-shadow: none !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-sizing: border-box !important; overflow: hidden !important;
+}
+html[data-rko="reel"] #trAppbar > #homeBtn svg{
+  width: 18px !important; height: 18px !important; color: #f8fafc !important;
+  stroke: currentColor !important; display: block !important;
+}
+html[data-rko="reel"] #trAppbar > #refreshBtn span,
+html[data-rko="reel"] #trAppbar > #refreshBtn .rk816l-rf-ico{ color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important; }
+html[data-rko="reel"] #trAppbar > #refreshBtn svg{ width: 17px !important; height: 17px !important; display: block !important; }
+
+/* [가 크게] — 36px 사각 박스 (알약 999px → 10px) */
+html[data-rko="reel"] body #trAppbar > #uiModeBtn.tr-uimodebtn,
+html.rk-big[data-rko="reel"] body #trAppbar > #uiModeBtn.tr-uimodebtn{
+  flex: 0 0 auto !important; width: auto !important; min-width: 0 !important;
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  margin: 0 !important; padding: 0 10px !important; border-radius: 10px !important;
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important;
+  font-size: 12px !important; font-weight: 900 !important; letter-spacing: -.3px !important; line-height: 1 !important;
+  white-space: nowrap !important; box-shadow: none !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+/* 가운데 [공지사항 TV] 제목 박스 — 남는 폭 전부, 1줄 말줄임 */
+html[data-rko="reel"] #trAppbar #rkOCrumb{
+  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important;
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  margin: 0 !important; padding: 0 10px !important; gap: 5px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, .08) !important;
+  border: 1px solid rgba(255, 255, 255, .22) !important;
+  color: #ffffff !important; box-shadow: none !important;
+  display: flex !important; align-items: center !important; overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+html[data-rko="reel"] #trAppbar #rkOCrumb b{
+  flex: 1 1 auto !important; min-width: 0 !important;
+  font-size: 15px !important; font-weight: 900 !important; letter-spacing: -.3px !important; line-height: 1.1 !important;
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+}
+
+/* [🌙 자동] — 슬림 가로 1줄 (세로 꺾임 제거 · 아이콘+글씨 나란히) */
+html[data-rko="reel"] #trAppbar #rk846ThemeBtn{
+  flex: 0 0 auto !important; display: inline-flex !important; flex-direction: row !important;
+  width: auto !important; min-width: 0 !important;
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  margin: 0 !important; padding: 0 10px !important; border-radius: 10px !important;
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important;
+  font-size: 12px !important; font-weight: 900 !important; letter-spacing: -.2px !important; line-height: 1 !important;
+  white-space: nowrap !important; box-shadow: none !important;
+  align-items: center !important; justify-content: center !important; gap: 4px !important;
+  box-sizing: border-box !important;
+}
+html[data-rko="reel"] #trAppbar #rk846ThemeBtn .rk846-tb-ic{
+  display: inline-flex !important; width: 15px !important; height: 15px !important; flex: 0 0 auto !important;
+  color: #fde68a !important;
+}
+html[data-rko="reel"] #trAppbar #rk846ThemeBtn .rk846-tb-ic svg{ width: 15px !important; height: 15px !important; display: block !important; }
+html[data-rko="reel"] #trAppbar #rk846ThemeBtn .rk846-tb-tx{
+  display: block !important; white-space: nowrap !important;
+  color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important;
+}
+
+/* 좁은 폰(360px 이하) — 좌우 잘림 0 보장 */
+@media (max-width: 372px){
+  html[data-rko="reel"] #trAppbar{ gap: 3px !important; padding-left: 5px !important; padding-right: 5px !important; }
+  html[data-rko="reel"] body #trAppbar > #uiModeBtn.tr-uimodebtn,
+  html.rk-big[data-rko="reel"] body #trAppbar > #uiModeBtn.tr-uimodebtn{ padding: 0 8px !important; font-size: 11.5px !important; }
+  html[data-rko="reel"] #trAppbar #rk846ThemeBtn{ padding: 0 8px !important; font-size: 11.5px !important; }
+  html[data-rko="reel"] #trAppbar #rkOCrumb{ padding: 0 8px !important; }
+  html[data-rko="reel"] #trAppbar #rkOCrumb b{ font-size: 14px !important; }
+}
+
+/* 하단 빈 공간 — 슬림 [💬 톡] [🎙️ 마이크] (flex 흐름 맨 아래 · 영상·탭·패널 절대 안 가림) */
+.tr-root[data-view="reel"] .tr-view-reel > #rk860lReelBar.rk860l-reelbar{
+  flex: 0 0 auto !important;
+  margin-top: auto !important;
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important; width: 100% !important;
+  position: static !important; z-index: 14 !important; pointer-events: auto !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > #rk860lReelBar.rk860l-reelbar button{
+  flex: 0 1 auto !important; height: 40px !important; min-height: 40px !important;
+  padding: 0 18px !important; margin: 0 !important; border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.62) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.2) !important; backdrop-filter: blur(10px) saturate(1.2) !important;
+  border: 1px solid rgba(255, 255, 255, .26) !important;
+  color: #f8fafc !important; -webkit-text-fill-color: #f8fafc !important;
+  font-family: inherit !important; font-size: 14px !important; font-weight: 900 !important; letter-spacing: -.2px !important; line-height: 1 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+  white-space: nowrap !important; cursor: pointer !important; -webkit-tap-highlight-color: transparent !important;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel > #rk860lReelBar.rk860l-reelbar button:active{ transform: scale(.96); }
+.tr-root[data-view="reel"] .tr-view-reel > #rk860lReelBar.rk860l-reelbar button span{ font-size: 15px !important; line-height: 1 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #15  홈 하단 독 — 08:59 밝은 연하늘빛 24시간 고정 (야간 🌙 자동 에서도 어두워지지 않음)
+        · 홈(캐러셀) 상태 = data-rko="home" & 채팅방 밤 테마 아님(data-rk847-chatnight="0")
+        · 하늘(#rk849Sky) 밤 모드의 짙은 청회색 → 환하고 맑은 연하늘빛 고정
+        · 카드 바뀔 때 파동·글로우 연출(rk846 silk · rk841 등)은 손대지 않는다
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="night"] .rk849-sky-grad,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="night"][data-dark="1"] .rk849-sky-grad,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="rain"][data-dark="1"] .rk849-sky-grad,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="snow"][data-dark="1"] .rk849-sky-grad,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="cloudy"][data-dark="1"] .rk849-sky-grad{
+  background: linear-gradient(180deg, #d6effd 0%, #c4e3fa 46%, #cfe7fa 78%, #dcefff 100%) !important;
+}
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="night"] .rk849-sky-stars,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="night"] .rk849-sky-moon,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-dark="1"] .rk849-sky-stars,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-dark="1"] .rk849-sky-moon{
+  opacity: 0 !important; visibility: hidden !important;
+}
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="night"] .rk849-sky-veil,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-dark="1"] .rk849-sky-veil{
+  background: linear-gradient(180deg, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, 0) 26%) !important;
+}
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-sky="night"] .rk849-sky-clouds,
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #rk849Sky[data-dark="1"] .rk849-sky-clouds{
+  opacity: .85 !important;
+}
+/* 홈 하단 독 밝은 유리 테두리 (야간에도 하늘빛 선명 유지) */
+html[data-rko="home"][data-rk847-chatnight="0"] #talkRoot #chatPane #inputBar.tr-inputbar{
+  border-color: rgba(125, 211, 252, .90) !important;
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, .40), 0 20px 44px -18px rgba(14, 116, 180, .38),
+              0 8px 18px -8px rgba(14, 116, 180, .14), inset 0 1px 0 rgba(255, 255, 255, .98) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #8  내 차 정보 — 상단 사각 박스 통일 + 8개 분류 파스텔 아이콘 배지·테두리·호흡 글로우
+   ══════════════════════════════════════════════════════════════════════════════ */
+/* 상단 (가+) 동그라미 → [🏠]·[↻]·[✕] 와 같은 10px 사각 박스 */
+html[data-rko="signup"] #signupPanel .tr-pfld-hd #rkOExtra{
+  flex: 0 0 auto !important; margin-left: auto !important;
+  display: inline-flex !important; align-items: center !important; gap: 4px !important; min-width: 0 !important;
+}
+html[data-rko="signup"] #signupPanel .tr-pfld-hd #rkOModeBtn,
+html[data-rko="signup"] #signupPanel .tr-pfld-hd #rkORefreshBtn{
+  flex: 0 0 auto !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important;
+  min-width: 32px !important; width: auto !important; padding: 0 9px !important; margin: 0 !important;
+  border-radius: 10px !important; box-sizing: border-box !important;
+  background: #ffffff !important; border: 1.5px solid #7fa8cc !important;
+  color: #0b3a5c !important; -webkit-text-fill-color: #0b3a5c !important;
+  font-size: 12px !important; font-weight: 900 !important; line-height: 1 !important; white-space: nowrap !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: 0 1px 4px rgba(26, 105, 170, .12) !important;
+}
+html[data-rko="signup"] #signupPanel .tr-pfld-hd #rkORefreshBtn{ width: 32px !important; padding: 0 !important; font-size: 16px !important; }
+
+/* 8개 가입 분류 — 카테고리별 파스텔 팔레트 */
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="personal"]{
+  --rk860l-bg1:#f2f8ff; --rk860l-bg2:#dbeafe; --rk860l-line:#93c5fd; --rk860l-ink:#1e3a8a;
+  --rk860l-badge:#bfdbfe; --rk860l-badge-ink:#1d4ed8; --rk860l-glow:rgba(96, 165, 250, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="truck"]{
+  --rk860l-bg1:#fffaeb; --rk860l-bg2:#fef3c7; --rk860l-line:#fcd34d; --rk860l-ink:#78350f;
+  --rk860l-badge:#fde68a; --rk860l-badge-ink:#b45309; --rk860l-glow:rgba(251, 191, 36, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="tow"]{
+  --rk860l-bg1:#fff5f7; --rk860l-bg2:#ffe4e6; --rk860l-line:#fda4af; --rk860l-ink:#881337;
+  --rk860l-badge:#fecdd3; --rk860l-badge-ink:#be123c; --rk860l-glow:rgba(251, 113, 133, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="logistics"]{
+  --rk860l-bg1:#f4f6ff; --rk860l-bg2:#e0e7ff; --rk860l-line:#a5b4fc; --rk860l-ink:#312e81;
+  --rk860l-badge:#c7d2fe; --rk860l-badge-ink:#4338ca; --rk860l-glow:rgba(129, 140, 248, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="bodyshop"]{
+  --rk860l-bg1:#f0fdf7; --rk860l-bg2:#d1fae5; --rk860l-line:#6ee7b7; --rk860l-ink:#064e3b;
+  --rk860l-badge:#a7f3d0; --rk860l-badge-ink:#047857; --rk860l-glow:rgba(52, 211, 153, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="fieldrepair"]{
+  --rk860l-bg1:#effcfd; --rk860l-bg2:#cffafe; --rk860l-line:#67e8f9; --rk860l-ink:#155e75;
+  --rk860l-badge:#a5f3fc; --rk860l-badge-ink:#0e7490; --rk860l-glow:rgba(34, 211, 238, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="fieldtire"]{
+  --rk860l-bg1:#f8feed; --rk860l-bg2:#ecfccb; --rk860l-line:#bef264; --rk860l-ink:#3f6212;
+  --rk860l-badge:#d9f99d; --rk860l-badge-ink:#4d7c0f; --rk860l-glow:rgba(163, 230, 53, .55);
+}
+#signupPanel .tr-su-classgrid .tr-su-tab.su-cls[data-sukind="other"]{
+  --rk860l-bg1:#f8fafc; --rk860l-bg2:#eef2f7; --rk860l-line:#cbd5e1; --rk860l-ink:#334155;
+  --rk860l-badge:#e2e8f0; --rk860l-badge-ink:#475569; --rk860l-glow:rgba(148, 163, 184, .55);
+}
+
+/* 버튼 공통 — 파스텔 그라데이션 + 컬러 테두리 + 원형 아이콘 배지 */
+html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls{
+  height: 54px !important; min-height: 54px !important;
+  gap: 3px !important; padding: 5px 2px 4px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(165deg, var(--rk860l-bg1) 0%, var(--rk860l-bg2) 100%) !important;
+  border: 1.5px solid var(--rk860l-line) !important;
+  color: var(--rk860l-ink) !important; -webkit-text-fill-color: var(--rk860l-ink) !important;
+  box-shadow: 0 2px 7px -3px var(--rk860l-glow), inset 0 1px 0 rgba(255, 255, 255, .92) !important;
+  transition: box-shadow .2s ease, transform .12s ease !important;
+}
+html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls .rk-ico{
+  width: 22px !important; height: 22px !important; padding: 4px !important; box-sizing: border-box !important;
+  border-radius: 50% !important; flex: 0 0 auto !important; margin: 0 !important;
+  background: var(--rk860l-badge) !important;
+  color: var(--rk860l-badge-ink) !important; -webkit-text-fill-color: var(--rk860l-badge-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 3px rgba(15, 23, 42, .10) !important;
+}
+html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls b{
+  color: var(--rk860l-ink) !important; -webkit-text-fill-color: var(--rk860l-ink) !important;
+  font-size: 11px !important; font-weight: 900 !important; line-height: 1.12 !important;
+}
+
+/* 선택 시 — 은은한 라이브 불빛 호흡 글로우 (같은 파스텔 톤 유지) */
+html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls.on{
+  background: linear-gradient(165deg, #ffffff 0%, var(--rk860l-bg2) 55%, var(--rk860l-badge) 100%) !important;
+  border-color: var(--rk860l-line) !important;
+  color: var(--rk860l-ink) !important; -webkit-text-fill-color: var(--rk860l-ink) !important;
+  animation: rk860lSuBreath 2.2s ease-in-out infinite !important;
+}
+html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls.on .rk-ico{
+  background: #ffffff !important;
+  color: var(--rk860l-badge-ink) !important; -webkit-text-fill-color: var(--rk860l-badge-ink) !important;
+  box-shadow: 0 0 10px 1px var(--rk860l-glow), inset 0 1px 0 #ffffff !important;
+}
+html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls.on b{
+  color: var(--rk860l-ink) !important; -webkit-text-fill-color: var(--rk860l-ink) !important;
+}
+@keyframes rk860lSuBreath{
+  0%, 100%{ box-shadow: 0 0 0 1px var(--rk860l-line), 0 0 5px 0 var(--rk860l-glow), inset 0 1px 0 #ffffff; }
+  50%{ box-shadow: 0 0 0 2px var(--rk860l-line), 0 0 16px 3px var(--rk860l-glow), inset 0 1px 0 #ffffff; }
+}
+/* 미선택 차단(빨간 테두리) 은 그대로 유지 */
+html body #signupPanel.tr-su .tr-su-class.is-miss .tr-su-classgrid .tr-su-tab.su-cls{
+  border-color: #e11d48 !important;
+}
+@media (prefers-reduced-motion: reduce){
+  html body #signupPanel.tr-su .tr-su-classgrid .tr-su-tab.su-cls.on{ animation: none !important; }
+  .tr-root[data-view="reel"] .tr-view-reel > #rk860lReelBar.rk860l-reelbar button{ transition: none !important; }
+}
