@@ -160,7 +160,7 @@ def static_checks():
     check("⑤ talk-mode.js — RK_PARTNER_SHOPS(kumho1 · (주)금호1급자동차정비공장 · 031-357-7025 · 화성시 팔탄면 무하로 234) 내장 · 개인 휴대폰 번호 0",
           '"id": "kumho1"' in tm and KUMHO_NAME in tm and KUMHO_TEL in tm and KUMHO_ADDR in tm
           and '1급 자동차종합정비 · 특장차/윙바디 수리·제작 · 판금·도색 · 타이어(금호타이어 대리점)' in tm
-          and '010-8753-4982' not in tm.split('var RK_PARTNER_SHOPS = ')[1].split('\n')[0]
+          and '1599-4984' not in tm.split('var RK_PARTNER_SHOPS = ')[1].split('\n')[0]
           and '010-' not in tm.split('var RK_PARTNER_SHOPS = ')[1].split('\n')[0])
     check("⑤ talk-mode.js — matchPartnerLookupCmd · rkPartnerLookupRun(GET /api/partners) · «등록된 업체가 아직 없습니다.» 솔직 안내 · 테스트 행 제외 · matchShopRegCmd 조회 문구 차단",
           'function matchPartnerLookupCmd(text)' in tm and "async function rkPartnerLookupRun(text, cmd)" in tm

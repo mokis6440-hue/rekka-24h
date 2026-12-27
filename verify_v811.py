@@ -2,7 +2,7 @@
 """v811 검증 — 5묶음
   ① 「바로출동」(위치기반 CCTV 관제) 풀스크린(100%) + 반투명 미니 채팅 오버레이
      — 내 위치·출동·견인·사고·구난·정비·긴출·빵구·펑크·방전 말귀·버튼 → 0.1초 즉시 · 캐시 지도→GPS 갱신 · 핀치/＋− · 상단 슬림 바 · 주변 도로 CCTV 2칸(거리순, 정지 썸네일→톡 라이브) · 증상 칩 6 · 미니 레키·마이크 바(채팅 펼침/접힘)
-     — 접수 카드(원링크 3칸): 연락처(tel·필수, 비면 차단+키패드 포커스) · 차종/번호판 자동 채움 · 현장 사진 1장 · 개인정보 동의 1줄(050 아님 · 배정 기사 연결에만 실번호) → 접수 완료 [구난동의서]·[표준 요금표]·1599-4984·접수 문자 010-8753-4982
+     — 접수 카드(원링크 3칸): 연락처(tel·필수, 비면 차단+키패드 포커스) · 차종/번호판 자동 채움 · 현장 사진 1장 · 개인정보 동의 1줄(050 아님 · 배정 기사 연결에만 실번호) → 접수 완료 [구난동의서]·[표준 요금표]·1599-4984·접수 문자 1599-4984
   ② 일반 손님 [말로 다 한다] Whisper + 자동 침묵 감지(VAD) 무끊김 연속 음성 · 1분 컷 없음 · 429/insufficient_quota·stt 장애 → 0원 무료 음성 모드 자동 전환(브라우저 무료 인식 + 규칙 직통)
   ③ 정품 레키 숏폼(rk-shorts-v736) 말귀 직통 지연 로딩 · 올리기/꾸미기 · 공유 4종 · 닫힘 잔상 0
   ④ 유튜브 2분할 토글(1칸만 소리 ON) + 멀티 모니터 정지 썸네일 0.1초 우선(활성/터치 1~2칸만 라이브)
@@ -295,10 +295,10 @@ def main():
               btns: Array.from(document.querySelectorAll('.gn-done-btn')).map(b => ({ t: b.textContent.trim(), href: b.getAttribute('href') })),
               telHref: tel ? tel.getAttribute('href') : '', smsHref: sms ? sms.getAttribute('href') : '', receipt: window.__goNowReceipt, storedPhone: localStorage.getItem('rk_gonow_phone_v1'), storedConsent: localStorage.getItem('rk_gonow_consent_v1') }; }""")
         ok_post = len(st['onelink']) >= 1 and st['onelink'][-1].get('phone') == '010-1234-5678' and st['onelink'][-1].get('symptom') == '사고' and st['onelink'][-1].get('service') == '사고' and abs((st['onelink'][-1].get('lat') or 0) - 37.3345) < 0.001
-        check('v811-2f [바로 접수] → 원링크 접수 POST(연락처·증상·차종·위치) · 완료 카드에 접수번호 7711 · [구난동의서]·[표준 요금표]·[📞 1599-4984 전화]·[📩 접수 문자 010-8753-4982] 조용히 표시',
-              dn['doneHidden'] is False and dn['bodyHidden'] is True and '7711' in dn['code'] and '1599-4984' in dn['tx'] and '010-8753-4982' in dn['tx']
+        check('v811-2f [바로 접수] → 원링크 접수 POST(연락처·증상·차종·위치) · 완료 카드에 접수번호 7711 · [구난동의서]·[표준 요금표]·[📞 1599-4984 전화]·[📩 접수 문자 1599-4984] 조용히 표시',
+              dn['doneHidden'] is False and dn['bodyHidden'] is True and '7711' in dn['code'] and '1599-4984' in dn['tx'] and '1599-4984' in dn['tx']
               and any(b['t'] == '구난동의서' for b in dn['btns']) and any(b['t'] == '표준 요금표' for b in dn['btns'])
-              and dn['telHref'] == 'tel:15994984' and dn['smsHref'].startswith('sms:01087534982') and ok_post
+              and dn['telHref'] == 'tel:15994984' and dn['smsHref'].startswith('sms:15994984') and ok_post
               and dn['storedPhone'] == '010-1234-5678' and dn['storedConsent'] == '1', (dn, st['onelink'][-1:]))
 
         # 완료 카드 → 표준 요금표 버튼 → 바로출동 닫히고 요금표(docset) 열림

@@ -29,12 +29,12 @@ VPS = [(360, 780), (412, 900), (674, 841), (841, 674), (1280, 720), (1920, 1080)
 FONT900 = '/workspace/fonts/NotoSansKR-900.ttf'
 FONT700 = '/workspace/fonts/NotoSansKR-700.ttf'
 PRE_INIT = ("try{localStorage.setItem('rk_admin_key_v1','4984');"
-            "localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+            "localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
 
 EXPECT_VISIBLE = ['set:dispatch', 'set:docs', 'ai', 'set:move', 'set:rest', 'cam', 'cctv', 'scan', 'multi', 'youtube', 'karaoke', 'naver', 'car', 'life', 'guide']
 KINDS = {
     'customer': {'label': '고객', 'missing': ['tel'], 'key': 'rk_cust_car_v1',
-                 'vals': {'tel': '010-8753-4982'}},
+                 'vals': {'tel': '1599-4984'}},
     'driver': {'label': '차주·기사', 'missing': ['name', 'tel', 'car', 'area'], 'key': 'rk_driver_reg_v1',
                'vals': {'name': '김기사', 'tel': '010-2222-3333', 'car': '82가0291', 'area': '경기 안산'}},
     'shop': {'label': '견인 업체', 'missing': ['name', 'ceo', 'tel', 'area'], 'key': 'rk-partner-last-v1',
@@ -511,7 +511,7 @@ def one_viewport(br, hnd, w, h, scheme='light', big=False):
         if not p['open'] or p['fids'] != ['tel']: issues.append('팝업 %s' % p['fids'])
         if r.get('l', -1) < 0 or r.get('r', 9999) > w or r.get('t', -1) < 0 or r.get('b', 9999) > h: issues.append('팝업 밖 %s' % r)
         if p['ox'] > 1: issues.append('팝업 가로 넘침 %d' % p['ox'])
-        ev("()=>{ var i=document.querySelector('#suPop-tel'); i.value='010-8753-4982'; i.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#suPopSave').click(); }")
+        ev("()=>{ var i=document.querySelector('#suPop-tel'); i.value='1599-4984'; i.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#suPopSave').click(); }")
         pg.wait_for_timeout(550)
         p2 = ev(POP_JS)
         rec['pop']['saved'] = bool((p2['signup'] or {}).get('saved'))
@@ -688,7 +688,7 @@ def compose_shots(card, sheet, popup, sos, lay):
         caps = [
             (SHOTS + '/_03a_tel_empty_412x900.png', '① 연락처(전화번호)를 비운 시트 — [정보 저장하기] 누르기 전', red),
             (SHOTS + '/_03b_popup_open_412x900.png', '② [정보 저장하기] → 빈 칸 1개만 모은 전용 팝업 열림', green),
-            (SHOTS + '/_03c_popup_typed_412x900.png', '③ 팝업에서 바로 입력(010-8753-4982)', green),
+            (SHOTS + '/_03c_popup_typed_412x900.png', '③ 팝업에서 바로 입력(1599-4984)', green),
             (SHOTS + '/_03d_done_412x900.png', '④ [입력 후 바로 저장] 1탭 → 저장 완료 ✓ (이 폰·서버 확인)', green),
         ]
         for i, (p, cap, col) in enumerate(caps):

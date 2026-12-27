@@ -580,3 +580,18 @@ html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk853DvQuick button.rk853-q-o
   html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #rk845GnDock #dvSendBtn:active,
   html body #goNow#goNow.dv-on[data-rk860l-sat="1"] #dvSteps .dv-step:active{ animation: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v860n — 05 접수 완료 시트(.gn-sheet) ↔ 하단 «내위치공유하기» 독(#rk845GnDock) 겹침 0
+   · 원인: .gn-sheet(z-index 8, bottom:0)가 하단 독(#rk845GnDock, z-index 18, 높이 70px) 아래에 깔려
+           [구난동의서]·[표준 요금표]·[1599-4984 전화]·[접수 확인 1599-4984] 하단을 독이 덮었다.
+   · 조치: gnSheet 가 열려 있을 때 시트를 독 바로 위로 올린다(독 높이 70 + 바닥 8 + 간격 6 = 84px).
+           독은 그대로 보이고 눌리며, 시트 버튼 4개도 100% 가려짐 0 · elementFromPoint 통과.
+   ══════════════════════════════════════════════════════════════════════════════ */
+html body #goNow:has(#gnSheet:not([hidden])):has(#rk845GnDock) #gnSheet{
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important;
+}
+/* 시트 뒤에 깔린 증상 칩·미니바(#gnBottom)가 시트↔독 6px 틈새로 비쳐 잘려 보이지 않게 시트가 열린 동안만 숨김 */
+html body #goNow:has(#gnSheet:not([hidden])) #gnBottom{
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+}

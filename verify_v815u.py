@@ -42,8 +42,8 @@ BEFORE_DARK = '/workspace/shots/v815u/_probe/dark_412.png'
 BEFORE_CAM = '/workspace/shots/v815u/_probe/cam_412.png'
 PH = [ROOT + '/assets/shorts/night-brake.jpg', ROOT + '/assets/shorts/road.jpg', ROOT + '/assets/shorts/crane.jpg']
 PRE_INIT = ("try{localStorage.setItem('rk_admin_key_v1','4984');"
-            "localStorage.setItem('rk_cust_car_v1',JSON.stringify({name:'목인수',tel:'01087534982',car:'82가0291',model:'5톤 메가트럭',area:'경기 안산·시흥',ins:'삼성화재',savedAt:'2026-12-21 10:00'}));"
-            "localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+            "localStorage.setItem('rk_cust_car_v1',JSON.stringify({name:'목인수',tel:'15994984',car:'82가0291',model:'5톤 메가트럭',area:'경기 안산·시흥',ins:'삼성화재',savedAt:'2026-12-21 10:00'}));"
+            "localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
 
 fails = []
 def check(name, cond, extra=''):

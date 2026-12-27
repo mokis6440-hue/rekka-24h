@@ -35,8 +35,8 @@ VPS = [(360, 780), (412, 900), (674, 841), (841, 674), (1280, 720), (1920, 1080)
 FONT900 = '/workspace/fonts/NotoSansKR-900.ttf'
 FONT700 = '/workspace/fonts/NotoSansKR-700.ttf'
 PRE_INIT = ("try{localStorage.setItem('rk_admin_key_v1','4984');"
-            "localStorage.setItem('rk_cust_car_v1',JSON.stringify({name:'목인수',tel:'01087534982',car:'82가0291',model:'5톤 메가트럭',area:'경기 안산·시흥',ins:'삼성화재',savedAt:'2026-12-21 10:00'}));"
-            "localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+            "localStorage.setItem('rk_cust_car_v1',JSON.stringify({name:'목인수',tel:'15994984',car:'82가0291',model:'5톤 메가트럭',area:'경기 안산·시흥',ins:'삼성화재',savedAt:'2026-12-21 10:00'}));"
+            "localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
 try:
     BB = json.load(io.open(BEFORE + '/before_v815v.json', encoding='utf-8'))
 except Exception:

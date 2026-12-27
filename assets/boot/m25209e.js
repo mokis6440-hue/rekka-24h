@@ -1781,9 +1781,8 @@ function appendRepairActions(bub, query, region) {
   body += '• 문의: ' + (askedLog.slice(-3).join(' | ') || '수리업체 안내') + '\n';
   body += '• 희망: 견인부터 협력 공업사 입고까지 원스톱\n';
   body += infoBlock() + '\n';
-  body += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  body += '• 접수: 1599-4984 | 010-4949-1079';
   appendSmsAction(bub, '01049491079', ' 010-4949-1079', body);
-  appendSmsAction(bub, '01087534982', ' 010-8753-4982', body);
 }
 function replyRepair(low) {
   var type = repairType(low);
@@ -2198,7 +2197,7 @@ function replyPartnerShop(s, call) {
     s.name + '입니다.',
     '주소는 ' + s.addr + ' (' + s.addr2 + '), 대표전화는 ' + tel + ', 팩스는 ' + s.fax + '입니다.',
     s.fields + '를 합니다.',
-    '수리 무료견적과 견인 입고 상담은 010-8753-4982로 받으실 수 있습니다.'
+    '수리 무료견적과 견인 입고 상담은 1599-4984로 받으실 수 있습니다.'
   ].join('\n');
   var full = headTxt + '\n' + tailTxt;
   document.body.classList.add('chatting');
@@ -2249,13 +2248,13 @@ function replyPartnerShop(s, call) {
   while (log.children.length > 14) log.removeChild(log.firstChild);
   /* 수리 무료견적 접수 — 웹은 문자 앱, 미니앱은 접수 내용 복사(appendSmsAction 이 둘을 갈라 준다).
      만든 버튼은 같은 폭 버튼 줄(telRow)로 옮겨 다른 버튼과 나란히 세운다. */
-  appendSmsAction(b, '01087534982', ' 수리 무료견적 010-8753-4982',
+  appendSmsAction(b, '01049491079', ' 수리 무료견적 010-4949-1079',
     ['[렉카연대 협력 공업사 수리 무료견적]',
      '• 업체: ' + s.name + ' (' + tel + ')',
      '• 주소: ' + s.addr,
      '• 문의: ' + (askedLog.slice(-3).join(' | ') || '수리 무료견적'),
      infoBlock(),
-     '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982'].join('\n'));
+     '• 접수: 1599-4984 | 010-4949-1079'].join('\n'));
   var smsAct = b.querySelector('.bub-sms-row .bub-act.sms') || b.querySelector('.bub-act.sms');
   if (smsAct) {
     telRow.appendChild(smsAct);
@@ -2556,7 +2555,7 @@ function rkPanelRun(kind) {
   }
   if (kind === 'call') {
     rkCloseOtherSheets('call');
-    bub = addBub('ai', ' 전화 연결 창을 열어 드렸습니다.\n네 · 전문상담 010-8753-4982 | 상담원 연결 | 아니오 · 대표번호 1599-4984 중에서 골라 주세요.');
+    bub = addBub('ai', ' 전화 연결 창을 열어 드렸습니다.\n전문상담 · 대표번호 1599-4984 | 상황실 010-4949-1079 중에서 골라 주세요.');
     say('전화 연결 창을 열어 드렸습니다.');
     setTimeout(function () { try { openCallAsk(); } catch (e) {} }, 40);
     return bub;
@@ -3141,7 +3140,7 @@ function rkSmsOpenBlank(body) {
     return true;
   } catch (e) { return false; }
 }
-var RK_COMPANY_TELS = {'01049491079': 1, '15994984': 1, '01087534982': 1, '18554983': 1, '15994906': 1};
+var RK_COMPANY_TELS = {'01049491079': 1, '15994984': 1, '18554983': 1, '15994906': 1};
 function rkKorDigits(t) {
   var map = {'영': '0', '공': '0', '일': '1', '이': '2', '삼': '3', '사': '4', '오': '5', '육': '6', '칠': '7', '팔': '8', '구': '9'};
   return String(t || '').replace(/[영공일이삼사오육칠팔구]/g, function (c) { return map[c]; });
@@ -5487,7 +5486,7 @@ function rkEmergRun(text) {
         && !/사진|전송|보내|찍/.test(String(text || ''))) {
       awaiting = '';
       var rkSpBub = addBub('ai', ' 상황실 010-4949-1079 입니다. 지금 바로 출동이 필요하시면 아래 번호를 눌러 주세요.'
-        + '\n대표 1599-4984 · 전문상담 010-8753-4982');
+        + '\n대표 · 전문상담 1599-4984');
       if (rkSpBub) {
         var rkSpRow = rkSpBub.querySelector('.bub-acts');
         if (!rkSpRow) { rkSpRow = document.createElement('div'); rkSpRow.className = 'bub-acts'; rkSpBub.appendChild(rkSpRow); }
@@ -5955,7 +5954,7 @@ function rkEmergRun(text) {
     return;
   }
 
-  /* 전화번호 일부만 말해도 바로 연결 안내 — 1599 | 4949 | 1079 | 8753 | 4982 */
+  /* 전화번호 일부만 말해도 바로 연결 안내 — 1599 | 4949 | 1079 | 4984 */
   var pn = phoneAsk(low);
   if (pn) { awaiting = ''; replyCall(pn); return; }
 
@@ -6227,9 +6226,9 @@ function rkEmergRun(text) {
   /* 전문 상담(담당자 직통) */
   if (/전문(?!\s*점)|특수\s*구난|협의|법인|물류|제휴|상세\s*견적|견적서|담당자|상담원|사장님/.test(low)) {   /* '전문점'은 상담이 아니라 주변 매장 */
     awaiting = '';
-    replyExpert('전문 상담은 렉카연대 회장 직통 ' + EXPERT + '로 바로 연결해 드립니다. 특수 구난 | 요금 협의 | 법인 물류 제휴 | 상세 견적은 이 번호로 상담받으실 수 있어요.'
+    replyExpert('전문 상담은 렉카연대 대표번호 ' + EXPERT + '로 바로 연결해 드립니다. 특수 구난 | 요금 협의 | 법인 물류 제휴 | 상세 견적은 이 번호로 상담받으실 수 있어요.'
       + ' ' + EQUIP_FEE_NOTE);
-    setTimeout(function () { window.location.href = 'tel:01087534982'; }, 1800);
+    setTimeout(function () { window.location.href = 'tel:15994984'; }, 1800);
     return;
   }
 
@@ -6320,7 +6319,6 @@ function rkEmergRun(text) {
       + '\n※ 출장비용 | 작업비는 현장 확인 후 출동 기사와 사전 협의로 확정합니다.';
     var lockBub = addBub('ai', lockText);
     appendSmsAction(lockBub, '01049491079', ' 010-4949-1079', smsBody('[렉카연대 잠금해제 출동 요청]'));
-    appendSmsAction(lockBub, '01087534982', ' 010-8753-4982', smsBody('[렉카연대 잠금해제 상담 접수]'));
     say(lockText);
     return;
   }
@@ -6479,7 +6477,7 @@ function rkEmergRun(text) {
   /* v293 — 연락처·전화번호 질문은 길안내가 아니라 렉카연대 연락처·저장 안내로 바로 응답 */
   if (/^(?:연락처|전화번호|번호|대표번호|상황실\s*번호|내\s*연락처|연락처\s*(?:알려|보여|저장|백업))/.test(low.replace(/[.!?]/g, '').trim())) {
     awaiting = '';
-    var bCt = addBub('ai', ' 렉카연대 연락처 안내\n• 대표번호: 1599-4984\n• 콜센터 · 상황실: 010-4949-1079\n• 관리자 직통: 010-8753-4982');
+    var bCt = addBub('ai', ' 렉카연대 연락처 안내\n• 대표번호 · 전문상담: 1599-4984\n• 콜센터 · 상황실: 010-4949-1079');
     if (bCt) {
       var barCt = document.createElement('div');
       barCt.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';

@@ -302,7 +302,7 @@ def ui_checks(br, hnd, st):
     rc = ev("()=>({st:window.__rk815t.state(), code:document.getElementById('dvReceiptCode').textContent, links:[].slice.call(document.querySelectorAll('#dvReceiptLinks code')).map(function(c){return c.textContent;})})")
     post = (st.get('dvPosts') or [{}])[-1]
     check('② 접수: 기존 /api/dispatch/onelink POST 구조 호출(phone·service·lat·lng·src) → 접수번호 19390 발급', post.get('phone') == '010-1234-5678' and post.get('service') == '사고' and abs((post.get('lat') or 0) - 37.3345) < 0.01 and abs((post.get('lng') or 0) - 126.8636) < 0.01 and rc['st']['code'] == '19390' and rc['st']['sub'] == 'receipt', {'post': post, 'state': rc['st']['receipt']})
-    check('② 접수 완료: 접수번호 + 관제 링크 3종(고객 dispatch · 기사 driver · 상황실 control=1) · 1599-4984/010-8753-4982 안내', '19390' in rc['code'] and len(rc['links']) == 3 and 'dispatch=19390' in rc['links'][0] and 'driver=19390' in rc['links'][1] and 'control=1' in rc['links'][2], rc['links'])
+    check('② 접수 완료: 접수번호 + 관제 링크 3종(고객 dispatch · 기사 driver · 상황실 control=1) · 1599-4984/1599-4984 안내', '19390' in rc['code'] and len(rc['links']) == 3 and 'dispatch=19390' in rc['links'][0] and 'driver=19390' in rc['links'][1] and 'control=1' in rc['links'][2], rc['links'])
     out['rekka'] = {'code': rc['st']['code'], 'links': rc['links'], 'post': post}
     pg.wait_for_timeout(1900)
     st2 = ev("()=>window.__rk815t.state()")

@@ -404,7 +404,7 @@ def main():
         # 표준요금계산서 입력칸 15개 (추가 입력 details 열기)
         pg.evaluate("() => window.__talk.dsSetPage(2)"); pg.wait_for_timeout(500)
         pg.evaluate("() => { const d = document.getElementById('dsInvAdd'); if (d) d.open = true; }"); pg.wait_for_timeout(300)
-        inv_fields = [('#dsInsCo', '○○손해보험'), ('#dsInsNo', '2026-1234'), ('#dsTowDate', '2026-12-20'), ('#dsOwnerTel', '010-8753-4982'),
+        inv_fields = [('#dsInsCo', '○○손해보험'), ('#dsInsNo', '2026-1234'), ('#dsTowDate', '2026-12-20'), ('#dsOwnerTel', '1599-4984'),
                       ('#dsWorker', '박기사'), ('#dsTowFrom', '부곡동'), ('#dsVia', '매송IC'), ('#dsTowTo', '안산공업사'), ('#dsTowStart', '2026-12-20 19:10'),
                       ('#dsTowEnd', '2026-12-20 19:40'), ('#dsWeight', '2.5'), ('#dsBodyMemo', '고정핀 탈착'), ('#dsSafetyMemo', '불꽃신호기'), ('#dsWinchMemo', '윈치 견인'), ('#dsStoreIn', '2026-12-20 20:00')]
         for sel, txt in inv_fields:

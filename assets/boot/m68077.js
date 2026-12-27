@@ -20,7 +20,7 @@ var rkFl = {
 var FL_STAGE_RULE = [{stage: 1, km: 15, label: '1차 · 15km · 0~3분'},
                      {stage: 2, km: 25, label: '2차 · 25km · 3~6분'},
                      {stage: 3, km: 35, label: '3차 · 35km · 6분~'}];
-var FL_ADMIN_PHONE = '010-8753-4982';
+var FL_ADMIN_PHONE = '010-4949-1079';   /* v860n — 개인번호 제거: 상황실(문자 수신) */
 function flE(id) { return document.getElementById(id); }
 function flSet(id, txt, err) {
   var e = flE(id);
@@ -1298,7 +1298,7 @@ function flDispatchBody(who) {
     L.push('• 접수·출동·완료 때마다 다시 알려 드립니다.');
   }
   L.push('• 회사: ' + (rkFl.name || '') + ' (' + (rkFl.code || '') + ')');
-  L.push('• 상황실 1599-4984 · 전문상담 010-8753-4982');
+  L.push('• 대표 1599-4984 · 상황실 010-4949-1079');
   return L.join(String.fromCharCode(10));
 }
 function flAdminBody() {
@@ -1364,7 +1364,7 @@ function flStagePaint(st) {
       al.textContent = state === 'completed' ? ' 출동 완료 — 사장님 알림은 울리지 않습니다.' : ' 출동기사 수락 완료 — 사장님 알림은 울리지 않습니다.';
     } else if (st && st.needs_admin) {
       al.className = 'fl-alert';
-      al.textContent = ' ' + (st.elapsed_min || 0) + '분째 수락이 없습니다 — 반경 ' + km + 'km로 넓혔고, 사장님(010-8753-4982) 알림 대상입니다.';
+      al.textContent = ' ' + (st.elapsed_min || 0) + '분째 수락이 없습니다 — 반경 ' + km + 'km로 넓혔고, 사장님 알림 대상입니다.';
     } else {
       al.className = 'fl-alert ok';
       al.textContent = '출동기사 수락을 기다리고 있어요. 수락되면 사장님 알림은 울리지 않습니다.';

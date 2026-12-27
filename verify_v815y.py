@@ -74,7 +74,7 @@ def new_page(br, hnd, w=412, h=900, scheme='light', mode=None, admin=True):
     ctx.route('https://api.open-meteo.com/**', _wx); ctx.route('https://air-quality-api.open-meteo.com/**', _wx)
     ctx.add_init_script(base.INIT_JS)
     if admin: ctx.add_init_script("try{localStorage.setItem('rk_admin_key_v1','4984');}catch(e){}")
-    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
     if mode in ('big', 'smart'):
         ctx.add_init_script("try{localStorage.setItem('rk_ui_mode_v1','%s');}catch(e){}" % mode)
     pg = ctx.new_page(); errs = []

@@ -1361,7 +1361,7 @@ function photoSmsBody(n, info) {
   }
   t += '• 접수 시각: ' + now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + ' '
     + p(now.getHours()) + ':' + p(now.getMinutes()) + ' | ' + timeContext().label + '\n';
-  t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  t += '• 접수: 1599-4984 | 010-4949-1079';
   return t;
 }
 var VEH_LINE = "현장 출동을 원하시면 아래 '차량 정보 입력'을 눌러 차종·차량번호·상황을 적어 상황실로 보내 주세요.";
@@ -1489,7 +1489,7 @@ function vehicleSmsBody(info) {
   }
   t += '• 접수 시각: ' + now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate()) + ' '
     + p(now.getHours()) + ':' + p(now.getMinutes()) + ' | ' + timeContext().label + '\n';
-  t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  t += '• 접수: 1599-4984 | 010-4949-1079';
   return t;
 }
 function addVehicleIntake(b) {
@@ -1586,7 +1586,7 @@ function addVehicleIntake(b) {
   form.appendChild(fbody);
   /* v44(#23690) — 말풍선 안 ' 추가질문' 알약 버튼은 걷어냈다(아래 고정 입력창으로 바로 쓰면 된다) */
 
-  /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
+  /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 1599-4984 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
   row.className = 'bub-acts ph-acts vh-acts';
   var vai = document.createElement('button');
@@ -1634,7 +1634,7 @@ function addVehicleIntake(b) {
   };
   pair.appendChild(cp);
   row.appendChild(pair);
-  vhConsultAction(row);          /* ④ 맨 아래 010-8753-4982 전문상담 (100% 막대) */
+  vhConsultAction(row);          /* ④ 맨 아래 1599-4984 전문상담 (100% 막대) */
   b.appendChild(form);
   b.appendChild(row);
   phLocAll();
@@ -3118,7 +3118,7 @@ function showPhotoBubble(list, stamped, partFail) {
   form.appendChild(fbody);
   /* v44(#23690) — 말풍선 안 ' 추가질문' 알약 버튼은 걷어냈다(아래 고정 입력창으로 바로 쓰면 된다) */
 
-  /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 010-8753-4982 전문상담 — 모두 100% 폭 */
+  /* ② 상황실전송 → ③ 공유 | 접수 내용 복사(반반) → ④ 1599-4984 전문상담 — 모두 100% 폭 */
   var row = document.createElement('div');
   row.className = 'bub-acts ph-acts vh-acts';
   var snd = document.createElement('button');
@@ -3146,7 +3146,7 @@ function showPhotoBubble(list, stamped, partFail) {
   };
   pair.appendChild(cp);
   row.appendChild(pair);
-  vhConsultAction(row);          /* ④ 맨 아래 010-8753-4982 전문상담 (100% 막대) */
+  vhConsultAction(row);          /* ④ 맨 아래 1599-4984 전문상담 (100% 막대) */
   b.appendChild(strip);
   b.appendChild(note);
   b.appendChild(form);
@@ -6206,7 +6206,7 @@ function renderAnswerCardPng(o) {
   x.fillStyle = '#9d174d'; x.font = '900 44px ' + FT;
   x.fillText('대표번호 1599-4984', P + 28, y + 86);
   x.fillStyle = '#7b6a72'; x.font = '700 20px ' + FT;
-  x.fillText('문자 010-4949-1079 | 전문상담 010-8753-4982', P + 28, y + 124);
+  x.fillText('문자 010-4949-1079 | 전문상담 1599-4984', P + 28, y + 124);
   return c;
 }
 function bubCardText(bub) {
@@ -6536,7 +6536,7 @@ function renderQuoteTablePng(o) {
   y += stampH + 16;
 
   /* 바닥 연락처 — 렉카연대 대표번호 (+ 기사님이 입력한 연락처가 있을 때만 그 번호), 가운데 정렬
-     사장님 개인번호(010-8753-4982)는 기사용 출력물에 절대 넣지 않는다 */
+     사장님 개인번호는 기사용 출력물에 절대 넣지 않는다 */
   x.fillStyle = '#7b6a72'; x.font = '700 18px ' + FT;
   x.fillText(o.footer || '국토교통부 고시 「구난형 특수자동차 운임 | 요금표」(2020.10.1 시행 | 부가세 포함) 기준', P + 2, y + 18);
   var footTel = bizGet('tel');

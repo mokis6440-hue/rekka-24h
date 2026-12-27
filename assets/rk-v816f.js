@@ -4,7 +4,7 @@
           + 하단 [■ 듣는 중] 물결 5줄(.rk-eq5, window.__talkMicLevel 연동)
        ② 전체화면 위 질문 → 채팅 자동 펼침 + [복귀 ›] → assets/talk-mode.js (rk816fAskEnter · collapseBar)
        ③ 관리자 실시간 접수함(#rk816fInbox · 12초 폴링 · 새 접수 띠링 + 빨간 배지 + 지도/전화/문자 1탭)
-          (고객 [렉카연대 접수하기] 실서버 연결 · [사장님 폰 010-8753-4982] 문자 버튼 → assets/rk-dispatch-v815t.js)
+          (고객 [렉카연대 접수하기] 실서버 연결 · 1599-4984 접수 확인 전화 버튼 → assets/rk-dispatch-v815t.js)
        ④ 피드백·개선 문의 100% 시트 + 사진 + 음성 → assets/talk-mode.js + rk-v816f.css
        ⑤ 멀티 바로출동 지도 타일 로딩 레이어(.tr-mm-ph) → 지도 타일 로드 완료 시 .rk-gn-ready
        ⑥ (steering) 황금 손잡이 바 ↕ 스와이프 힌트 · 지도 레키 마커 축소 → rk-v816f.css
@@ -179,7 +179,7 @@
       pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-modal', 'true'); pn.setAttribute('aria-label', '실시간 접수함');
       pn.innerHTML = '<div class="rk-ib-hd"><b>📥 실시간 접수함</b><span id="rk816fInboxSub">고객 [렉카연대 접수하기] 실서버 접수 · 12초마다 자동 확인</span>'
         + '<button type="button" class="rk-ib-x" id="rk816fInboxX" aria-label="실시간 접수함 닫기">✕</button></div>'
-        + '<p class="rk-ib-note">💡 앱이 닫혀 있거나 화면을 끄면 소리 알림은 울리지 않아요(열어 둔 동안만 띠링). 고객이 [사장님 폰 010-8753-4982 문자 보내기]를 누르면 문자로도 받아요 · 추후 1599-4984 솔라피 자동 문자 예정.</p>'
+        + '<p class="rk-ib-note">💡 앱이 닫혀 있거나 화면을 끄면 소리 알림은 울리지 않아요(열어 둔 동안만 띠링). 고객이 [렉카연대 접수하기]를 누르면 실시간 접수함에 바로 들어와요 · 접수 확인은 1599-4984 전화로 안내해요.</p>'
         + '<div class="rk-ib-bar"><b id="rk816fInboxSum">접수 0건</b><button type="button" id="rk816fInboxRefresh">↻ 지금 확인</button></div>'
         + '<div class="rk-ib-list" id="rk816fInboxList"><div class="rk-ib-empty">접수 내역을 불러오는 중…</div></div>';
       document.body.appendChild(pn);

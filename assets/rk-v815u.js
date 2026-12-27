@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   var LS_INS = 'rk_my_car_ins_v1', LS_LANG = 'rk_815u_lang_v1', LS_DRIVE = 'rk_815u_drive_v1', LS_NP = 'rk_815u_np_v1';
-  var TEL = '1599-4984', SMS_TEL = '010-8753-4982';
+  var TEL = '1599-4984', SMS_TEL = '010-4949-1079';   /* v860n — 개인번호 제거: 문자 수신은 상황실 번호 */
   /* v816e C5 — 보험사 공용 목록 1곳(talk-mode.js window.RK_INSURERS_SHARED) · 가입 폼 #su-ins 와 같은 목록
      기존 9개 + 화물공제조합·AXA손해보험·캐롯손해보험·NH농협손해보험 + 기타(직접 입력) */
   var INSURERS = (typeof window !== 'undefined' && window.RK_INSURERS_SHARED) ? window.RK_INSURERS_SHARED : [

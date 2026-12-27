@@ -526,7 +526,7 @@
   var PROFILE_KEY = 'rk853_profile_v1';
   function dvProfile() {
     try { var j = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); if (j && j.phone) return j; } catch (e) {}
-    return { name: '목인수', phone: '010-8753-4982', car: '2016 링컨 MKX', plate: '' };
+    return { name: '목인수', phone: '', car: '2016 링컨 MKX', plate: '' };
   }
   function dvBuildLine() {
     var gn = id('goNow'); if (!gn) return;

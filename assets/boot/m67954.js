@@ -75,7 +75,6 @@
     if (h.indexOf('tel:') === 0) {
       if (h.indexOf('15994984') > -1) send('call_1599');
       else if (h.indexOf('01049491079') > -1) send('call_1079');
-      else if (h.indexOf('01087534982') > -1) send('call_4982');
       else send('call_other');
     } else if (h.indexOf('sms:') === 0) {
       send('sms');

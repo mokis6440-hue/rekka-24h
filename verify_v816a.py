@@ -58,7 +58,7 @@ def _ctx(br, w, h, scheme, mode, mobile):
                                      if mobile else 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'))
     ctx.add_init_script(base.INIT_JS)
     ctx.add_init_script("try{localStorage.setItem('rk_admin_key_v1','4984');}catch(e){}")
-    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
     if mode in ('big', 'smart'):
         ctx.add_init_script("try{localStorage.setItem('rk_ui_mode_v1','%s');}catch(e){}" % mode)
     return ctx

@@ -933,10 +933,10 @@ function tipSend() {
         }, 60000);
       }
       var finalBody = summary + (m ? ('\n[자동지령 매칭: ' + m.name + (m.tel ? ' / ' + m.tel : '') + ']') : '');
-      var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(finalBody);
+      var smsHref = 'sms:01049491079' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(finalBody);
       try { location.href = smsHref; } catch (e2) {}
     })['catch'](function () {
-      var smsHref = 'sms:01087534982' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(summary);
+      var smsHref = 'sms:01049491079' + (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?') + 'body=' + encodeURIComponent(summary);
       try { location.href = smsHref; } catch (e2) {}
     });
   } catch (e3) {}

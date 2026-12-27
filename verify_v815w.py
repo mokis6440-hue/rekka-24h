@@ -31,8 +31,8 @@ VPS = [(360, 780), (412, 900), (674, 841), (841, 674), (1280, 720), (1920, 1080)
 FONT900 = '/workspace/fonts/NotoSansKR-900.ttf'
 FONT700 = '/workspace/fonts/NotoSansKR-700.ttf'
 PRE_INIT = ("try{localStorage.setItem('rk_admin_key_v1','4984');"
-            "localStorage.setItem('rk_cust_car_v1',JSON.stringify({name:'목인수',tel:'01087534982',car:'82가0291',model:'5톤 메가트럭',area:'경기 안산·시흥',ins:'삼성화재',savedAt:'2026-12-22 01:00'}));"
-            "localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+            "localStorage.setItem('rk_cust_car_v1',JSON.stringify({name:'목인수',tel:'15994984',car:'82가0291',model:'5톤 메가트럭',area:'경기 안산·시흥',ins:'삼성화재',savedAt:'2026-12-22 01:00'}));"
+            "localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
 
 # 화면에 보이는 카드 15장 (부채꼴 순서 그대로 · PF_VISIBLE_ORDER) — key, label, sub
 EXPECT_VISIBLE = [

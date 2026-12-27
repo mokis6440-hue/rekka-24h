@@ -2481,7 +2481,7 @@ function contactIn(low) {
   for (var i = 0; i < CONTACT_LIST.length; i++) if (CONTACT_LIST[i].re.test(s)) return CONTACT_LIST[i];
   return null;
 }
-var RK_OWN_TEL = {'15994984': 1, '01049491079': 1, '01087534982': 1};
+var RK_OWN_TEL = {'15994984': 1, '01049491079': 1};
 function appendTelAction(bub, tel, label) {
   if (!bub) return null;
   var digits = String(tel == null ? '' : tel).replace(/[^0-9]/g, '');
@@ -2865,28 +2865,28 @@ var LANGS = {
     + ' We handle passenger cars to heavy trucks and special vehicles: towing, accident recovery, on-site mobile repair, flat tire and battery service, anywhere in Korea, 24 hours a day all year.'
     + ' Please tell us your vehicle (car or truck tonnage), your location (road name, expressway direction, nearest IC or km marker) and what happened.'
     + ' Dispatch and work fees are agreed on site with the dispatched driver (night, weekend, expressway mainline and bad weather surcharges apply).'
-    + ' Call 1599-4984 or 010-4949-1079 (SMS accepted), or 010-8753-4982 for the president.'
+    + ' Call 1599-4984 or 010-4949-1079 (SMS accepted).'
     + '\nTap the SMS button below: your message and location are sent to our dispatcher in Korean, so our driver can read it.'},
   zh: {code: 'zh-CN', label: '중국어(中文)', text:
     '您好，这里是 Rekka Yeondae（렉카연대），韩国全国24小时大型拖车 | 紧急道路救援。'
     + '从轿车到大型货车、特殊车辆，拖车、事故救援、现场维修、爆胎与电瓶服务，韩国全国全年无休随时出车。'
     + '请告诉我们车型（轿车或货车吨位）、位置（道路名、高速方向、最近IC或公里标）和现场情况。'
     + '出车费与作业费由到场司机现场协商确定（夜间、周末节假日、高速公路主线、恶劣天气另计加收）。'
-    + '电话 1599-4984 | 010-4949-1079（可发短信）| 010-8753-4982（会长）。'
+    + '电话 1599-4984 | 010-4949-1079（可发短信）。'
     + '\n点击下方短信按钮，您的内容和位置会以韩语发送给我们调度。'},
   ja: {code: 'ja-JP', label: '일본어(日本語)', text:
     'こんにちは、韓国全国24時間の大型レッカー・緊急ロードサービス、Rekka Yeondae（렉카연대）です。'
     + '乗用車から大型トラック・特殊車両まで、レッカー、事故復旧、出張整備、パンク・バッテリー対応を年中無休で出動します。'
     + '車種（乗用車またはトラックのトン数）、場所（道路名・高速道路の方向・最寄りICやキロ標識）、状況をお知らせください。'
     + '出動費と作業費は現場でドライバーと相談のうえ確定します（夜間・休日・高速本線・悪天候は割増）。'
-    + '電話 1599-4984 | 010-4949-1079（SMS可）| 010-8753-4982（会長）。'
+    + '電話 1599-4984 | 010-4949-1079（SMS可）。'
     + '\n下のSMSボタンを押すと、内容と位置が韓国語で配車担当に届きます。'},
   vi: {code: 'vi-VN', label: '베트남어(Tiếng Việt)', text:
     'Xin chào, đây là Rekka Yeondae, dịch vụ cứu hộ và kéo xe hạng nặng 24/24 trên toàn Hàn Quốc.'
     + ' Chúng tôi xử lý từ xe con đến xe tải lớn và xe đặc chủng: kéo xe, cứu hộ tai nạn, sửa chữa lưu động, xử lý lốp và ắc quy, mọi nơi tại Hàn Quốc, 24/7/365.'
     + ' Vui lòng cho biết loại xe (xe con hoặc tải trọng xe tải), vị trí (tên đường, hướng cao tốc, IC hoặc cột km gần nhất) và tình trạng.'
     + ' Phí điều xe và phí công việc được thỏa thuận tại hiện trường với tài xế (phụ thu ban đêm, cuối tuần và ngày lễ, làn khẩn cấp trên cao tốc, thời tiết xấu).'
-    + ' Điện thoại 1599-4984 | 010-4949-1079 (có thể nhắn tin) | 010-8753-4982 (chủ tịch).'
+    + ' Điện thoại 1599-4984 | 010-4949-1079 (có thể nhắn tin).'
     + '\nBấm nút SMS bên dưới: nội dung và vị trí của bạn sẽ được gửi bằng tiếng Hàn đến bộ phận điều xe.'}
 };
 function detectLang(t) {
@@ -3157,7 +3157,7 @@ function foreignBody(orig, langLabel, lang) {
   if (window._lastKoSub) t += '• 답변 한국어 자막: ' + String(window._lastKoSub).replace(/\n/g, ' ') + '\n';
   t += infoBlock() + '\n';
   t += '• 요금: 출장비용 | 작업비 모두 현장 확인 후 출동 기사와 사전 협의\n';
-  t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  t += '• 접수: 1599-4984 | 010-4949-1079';
   return t;
 }
 function replyForeign(orig, lang) {
@@ -3536,7 +3536,7 @@ function speechFriendly(text) {
 }
 function splitForSpeech(t) {
   var src = String(t);
-  /* 전화번호는 끊지 않도록 잠시 표시해 둔다 (1599, 4984 / 010, 8753, 4982) */
+  /* 전화번호는 끊지 않도록 잠시 표시해 둔다 (1599, 4984 / 010, 4949, 1079) */
   var phones = [];
   src = src.replace(/\b\d{2,4}(?:, \d{3,4})(?:, \d{4})?\b/g, function (m) {
     phones.push(m);
@@ -5624,7 +5624,7 @@ function rkRtFixHeard(s) {
     .replace(/창\s*닷\s*아|창\s*닷\s*기/g, '창닫아');
 }
 window._rkUserHeard = window._rkUserHeard || [];
-var RK_COMPANY_DIGITS = { '15994984': 1, '01049491079': 1, '01087534982': 1, '18554983': 1, '15994906': 1 };
+var RK_COMPANY_DIGITS = { '15994984': 1, '01049491079': 1, '18554983': 1, '15994906': 1 };
 function rkNumFmt(d) {
   d = String(d || '').replace(/\D/g, '');
   if (d.length === 11) return d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3');

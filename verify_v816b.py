@@ -61,7 +61,7 @@ CCTV_RD = [
 ]
 CCTV_ITEMS = CCTV_HW + CCTV_RD
 PASTE_TXT = ('렉카연대 주식회사\n대표자: 목인수\n사업자등록번호: 348-12-03479\n품목: 긴급출동 견인 용역\n공급가액: 1,391,200원\n'
-             '이메일: mokis6440@gmail.com\n연락처: 010-8753-4982')
+             '이메일: mokis6440@gmail.com\n연락처: 1599-4984')
 
 fails = []
 def check(name, cond, extra=''):
@@ -103,7 +103,7 @@ def open_home(br, hnd, w=412, h=900, scheme='light', mode='big', extra_init=None
     for pat in VY.VX.T.PATTERNS: ctx.route(pat, hnd)
     ctx.add_init_script(base.INIT_JS)
     ctx.add_init_script("try{localStorage.setItem('rk_admin_key_v1','4984');}catch(e){}")
-    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
     if mode in ('big', 'smart'):
         ctx.add_init_script("try{localStorage.setItem('rk_ui_mode_v1','%s');}catch(e){}" % mode)
     if extra_init: ctx.add_init_script(extra_init)
@@ -490,7 +490,7 @@ def gonow_checks(br, out):
     ev(pg2, "()=>{ var i=document.getElementById('dvFriendPhone'); i.value='98765432'; i.dispatchEvent(new Event('input',{bubbles:true})); }"); pg2.wait_for_timeout(200)
     pf2 = ev(pg2, "()=>document.getElementById('dvFriendPhone').value")
     res['phone'] = {'rekka_after_clear_focus': ph1, 'rekka_typed': ph2, 'friend_focus': pf1, 'friend_typed': pf2, 'stored_prefill': ph0}
-    check('D7 전화 — 저장값 유지(010-8753-4982) · 빈 칸은 010- 시작 · 입력 → 010-XXXX-XXXX', saved_rekka_val == '010-8753-4982' and ph0 == '010-' and ph1 == '010-' and ph2 == '010-1012-3456' and pf1 == '010-' and pf2 == '010-9876-5432', {'saved': saved_rekka_val, **res['phone']})
+    check('D7 전화 — 저장값 유지(1599-4984) · 빈 칸은 010- 시작 · 입력 → 010-XXXX-XXXX', saved_rekka_val == '1599-4984' and ph0 == '010-' and ph1 == '010-' and ph2 == '010-1012-3456' and pf1 == '010-' and pf2 == '010-9876-5432', {'saved': saved_rekka_val, **res['phone']})
     # 키보드 보정 — visualViewport 높이 520(숫자 키보드 380 올라옴)
     ev(pg2, "()=>{ var i=document.getElementById('dvFriendPhone'); i.focus(); }")
     kb = ev(pg2, r"""()=>{ try{
@@ -584,7 +584,7 @@ def docscan_checks(br, out):
     gv = ev(pg, DOCSCAN_JS); res['tax_vals'] = gv['dpVals']
     pg.screenshot(path=SHOTS + '/_raw/docscan_tax_filled_412x900_big.png')
     v = gv['dpVals']
-    okv = (v[0] and '렉카연대' in v[0]) and (v[1] == '348-12-03479') and (v[2] == '목인수') and (v[4].replace(',', '') == '1391200') and (v[5] == 'mokis6440@gmail.com') and (v[6].replace('-', '').endswith('87534982') or v[6] == '010-8753-4982')
+    okv = (v[0] and '렉카연대' in v[0]) and (v[1] == '348-12-03479') and (v[2] == '목인수') and (v[4].replace(',', '') == '1391200') and (v[5] == 'mokis6440@gmail.com') and (v[6].replace('-', '').endswith('15994984') or v[6] == '1599-4984')
     check('E13 붙여넣기 → 7칸 자동 채움 (상호·사업자번호·대표자·공급가액·이메일·연락처)', okv and cl is True, {'clip': cl, 'vals': v})
     ev(pg, "()=>{ var x=document.getElementById('rkd-dp-close'); if(x) x.click(); }")
     ev(pg, "()=>{ try{ window.__talk.closeDocScan(true); }catch(e){} }"); pg.wait_for_timeout(400)

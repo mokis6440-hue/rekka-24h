@@ -100,7 +100,7 @@ def make_ctx(br, w=412, h=900, scheme='light', mode='big', st=None, init_extra=N
     for pat in VY.VX.T.PATTERNS: ctx.route(pat, hnd)
     ctx.add_init_script(base.INIT_JS)
     ctx.add_init_script("try{localStorage.setItem('rk_admin_key_v1','4984');}catch(e){}")
-    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
     if mode in ('big', 'smart'):
         ctx.add_init_script("try{localStorage.setItem('rk_ui_mode_v1','%s');}catch(e){}" % mode)
     if init_extra: ctx.add_init_script(init_extra)

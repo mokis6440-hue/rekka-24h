@@ -240,7 +240,7 @@ html[data-rk859] body #goNow #dvSubRekka #dvRekkaSubmit.dv-submit[disabled]{
 
 /* ══════════════════════════════════════════════════════════════════════════════
    [C] ④ 사고·보험 — [내 보험사 긴급접수] · [요약 복사] · [문자] 선명 대비
-       (보험사 선택 전/후 모두 읽히게 · [문자] 는 보험사와 무관하게 010-8753-4982 로)
+       (보험사 선택 전/후 모두 읽히게 · [문자] 는 보험사와 무관하게 상황실 010-4949-1079 로)
        ※ ④ 화면의 중복 «원터치 출동 접수» 4버튼(#rk853DvQuick)은 [A3] 규칙으로 #goNow 전체에서 이미 숨김
    ══════════════════════════════════════════════════════════════════════════════ */
 html[data-rk859] body #dvP4 .dv-ins-go{
@@ -267,7 +267,7 @@ html[data-rk859] body #dvP4 .dv-minirow button{
   white-space: nowrap !important; padding: 0 4px !important;
 }
 html[data-rk859] body #dvP4 #dvAccSms::after{
-  content: " 010-8753-4982"; font-weight: 800; font-size: 11px; color: #1d4ed8; letter-spacing: -.3px;
+  content: " 010-4949-1079"; font-weight: 800; font-size: 11px; color: #1d4ed8; letter-spacing: -.3px;
 }
 @media (max-width: 380px){
   html[data-rk859] body #dvP4 .dv-minirow button{ font-size: 12.5px !important; }

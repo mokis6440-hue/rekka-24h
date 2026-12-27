@@ -22,7 +22,7 @@
   'use strict';
   var API = 'https://rekka-fleet.mokis6440.workers.dev';
   var TEL = '1599-4984', TEL_HREF = 'tel:15994984';
-  var SMS_TEL = '010-8753-4982', SMS_HREF = 'sms:01087534982';
+  var SMS_TEL = '1599-4984', SMS_HREF = 'tel:15994984';   /* v860n — 개인번호 제거: 접수 확인은 대표번호 1599-4984 전화 */
   var LS_RECEIPT = 'rk_815t_receipt_v1', LS_FRIEND = 'rk_815t_friend_v1';
   /* v816i ② — 29차 미리보기: 출동 증상 3×3 그리드(9칸) — 1행 견인·사고·구난 / 2행 빵구·방전·정비 / 3행 잠금해제·비상급유·기타 */
   var SYMS = ['견인', '사고', '구난', '빵구', '방전', '정비', '잠금해제', '비상급유', '기타'];
@@ -200,7 +200,7 @@
     + '    <div class="dv-fld"><span>출동 증상 <em>1탭</em></span><div class="dv-chips" id="dvSymChips" role="group" aria-label="출동 증상 선택"></div></div>'
     + '    <label class="dv-fld"><span>차종 / 번호판 <em class="opt" id="dvCarTag">선택</em></span><input id="dvRekkaCar" type="text" maxlength="40" placeholder="예: 5톤 메가트럭 · 82가0291" autocomplete="off"></label>'
     + '    <label class="dv-consent" id="dvRekkaConsentLb"><input type="checkbox" id="dvRekkaConsent"><span>개인정보 이용 동의(출동 연결용) — 배정된 담당 기사님 연락 연결에만 실번호 사용 (외부 비공개)</span></label>'
-    + '    <p class="dv-hint" id="dvRekkaHint">접수 즉시 <b>접수번호</b>와 <b>관제 링크</b>가 발급돼요 · 대표 <b>' + TEL + '</b> · 접수 문자 <b>' + SMS_TEL + '</b></p>'
+    + '    <p class="dv-hint" id="dvRekkaHint">접수 즉시 <b>접수번호</b>와 <b>관제 링크</b>가 발급돼요 · 접수 확인은 대표 <b>' + TEL + '</b>로 전화해 주세요</p>'
     + '    <button type="button" class="dv-submit" id="dvRekkaSubmit" disabled>렉카연대 접수하기</button>'
     + '  </div>'
     + '  <!-- ③ 공유하기 -->'
@@ -215,8 +215,8 @@
     + '    <div class="dv-receipt-ttl">✅ 접수 완료 <span id="dvReceiptCode"></span></div>'
     + '    <p class="dv-receipt-tx" id="dvReceiptTx"></p>'
     + '    <div class="dv-links" id="dvReceiptLinks"></div>'
-    + '    <a class="dv-receipt-sms" id="dvReceiptSms" href="sms:01087534982" aria-label="사장님 폰 010-8753-4982로 접수 문자 보내기 — 위치·좌표·증상·차종·접수번호 자동 입력">📩 사장님 폰(010-8753-4982) 문자 보내기</a>'
-    + '    <p class="dv-receipt-smshint">1탭 → 문자창에 접수 내용이 자동으로 채워져요 · [보내기]만 누르면 돼요</p>'
+    + '    <a class="dv-receipt-sms" id="dvReceiptSms" href="tel:15994984" aria-label="1599-4984 전화 — 접수 확인">📞 1599-4984 접수 확인 전화</a>'
+    + '    <p class="dv-receipt-smshint">1탭 → 대표번호 1599-4984로 바로 연결돼요 · 접수 내용은 실시간 접수함에 남아요</p>'
     + '    <div class="dv-receipt-btns">'
     + '      <button type="button" class="dv-submit dv-receipt-go" id="dvReceiptGo">③ 실시간 관제 화면 열기 →</button>'
     + '    </div>'
@@ -703,8 +703,8 @@
     var r = V.receipt || {};
     var codeEl = $('dvReceiptCode'); if (codeEl) codeEl.textContent = '접수번호 ' + (r.code || '');
     var txEl = $('dvReceiptTx');
-    if (txEl) txEl.innerHTML = (r.sym || '출동') + ' 접수됐어요' + (r.mock ? ' <span class="dv-mock">(미리보기 모의 접수)</span>' : '') + '. 배정된 담당 기사님이 <b>' + TEL + '</b>로 연락드려요 · 접수 문자 <b>' + SMS_TEL + '</b>';
-    /* v816f ③ — [사장님 폰 010-8753-4982] 문자 1탭: 위치·좌표·증상·차종·접수번호 자동 채움 */
+    if (txEl) txEl.innerHTML = (r.sym || '출동') + ' 접수됐어요' + (r.mock ? ' <span class="dv-mock">(미리보기 모의 접수)</span>' : '') + '. 배정된 담당 기사님이 <b>' + TEL + '</b>로 연락드려요 · 접수 확인이 필요하면 <b>' + TEL + '</b>로 전화해 주세요';
+    /* v816f ③ — v860n: 개인번호 문자 링크 제거 → [📞 1599-4984 접수 확인 전화] tel: 1탭 */
     try {
       var smsA = $('dvReceiptSms');
       if (smsA) {
@@ -713,12 +713,12 @@
           + ' · 연락처 ' + (r.phone || '')
           + ' · 위치 ' + ((window.__goNowAddr) ? window.__goNowAddr : (Number(r.lat || 0).toFixed(5) + ', ' + Number(r.lng || 0).toFixed(5)))
           + (r.mock ? ' · [미리보기 모의]' : '');
-        smsA.setAttribute('href', 'sms:01087534982?body=' + encodeURIComponent(bodySms));
-        smsA.textContent = '📩 사장님 폰(010-8753-4982) 문자 보내기';
+        smsA.setAttribute('href', 'tel:15994984');
+        smsA.textContent = '📞 1599-4984 접수 확인 전화';
         window.__rk816fReceiptSms = { href: smsA.getAttribute('href'), body: bodySms, code: r.code || '' };
       }
     } catch (eSms0) {}
-    try { var hnt = rec && rec.querySelector('.dv-hint'); if (hnt) hnt.textContent = r.mock ? '잠시 후 자동으로 ② 주변 CCTV 화면으로 이동해요…' : '① [사장님 폰(010-8753-4982) 문자 보내기]를 누르면 접수 내용이 문자로도 전달돼요 · 이 화면은 닫아도 접수는 실시간 접수함에 남아요'; } catch (eH0) {}
+    try { var hnt = rec && rec.querySelector('.dv-hint'); if (hnt) hnt.textContent = r.mock ? '잠시 후 자동으로 ② 주변 CCTV 화면으로 이동해요…' : '① [📞 1599-4984 접수 확인 전화]를 누르면 바로 연결돼요 · 이 화면은 닫아도 접수는 실시간 접수함에 남아요'; } catch (eH0) {}
     var links = $('dvReceiptLinks');
     if (links) {
       var base = 'https://rekka24h.kr/rekka-24h/talk.html';

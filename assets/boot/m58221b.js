@@ -733,7 +733,7 @@ function rkFbSend() {
      관리자모드 [시스템] 화면의 '손님 개선·피드백' 목록이 이 값을 바로 읽는다. */
   try { rkFbServerSave(body); } catch (eFb1) {}
   /* @RKMINI-FB-BEGIN */
-  var url = 's' + 'ms:01087534982?body=' + encodeURIComponent(full);
+  var url = 's' + 'ms:01049491079?body=' + encodeURIComponent(full);
   try {
     var a = document.createElement('a');
     a.href = url;
@@ -741,8 +741,8 @@ function rkFbSend() {
     a.click();
     document.body.removeChild(a);
   } catch (e) {}
-  rkFbState(' 사장님 010-8753-4982 문자로 피드백을 담았어요. 보내기만 누르면 접수됩니다.');
-  try { setToast(' 010-8753-4982 문자로 담았어요. 보내기만 누르세요.'); } catch (e) {}
+  rkFbState(' 상황실 010-4949-1079 문자로 피드백을 담았어요. 보내기만 누르면 접수됩니다.');
+  try { setToast(' 010-4949-1079 문자로 담았어요. 보내기만 누르세요.'); } catch (e) {}
   /* @RKMINI-FB-END */
   if (window.__rkStat) { try { window.__rkStat('feedback_send', '피드백'); } catch (e) {} }
   return true;
@@ -794,7 +794,7 @@ function rkFbCopy() {
   var full = rkFbFull();
   if (!full) { rkFbState('복사할 내용을 먼저 적어 주세요.', true); return; }
   copyText(full, function (ok) {
-    rkFbState(ok ? ' 피드백 내용을 복사했어요. 문자·카톡에 붙여 넣어 010-8753-4982로 보내 주세요.' : '길게 눌러 복사해 주세요.', !ok);
+    rkFbState(ok ? ' 피드백 내용을 복사했어요. 문자·카톡에 붙여 넣어 010-4949-1079로 보내 주세요.' : '길게 눌러 복사해 주세요.', !ok);
   });
 }
 var fbRec = null, fbSaid = '', fbTimer = null, fbSession = 0, fbTick = null;
@@ -1715,14 +1715,14 @@ function rkRegsSmsNotify(manual) {
   /* @RKMINI-REGSMS-BEGIN */
   try {
     var a = document.createElement('a');
-    a.href = 's' + 'ms:01087534982?body=' + encodeURIComponent(body);
+    a.href = 's' + 'ms:01049491079?body=' + encodeURIComponent(body);
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   } catch (e) {}
   /* @RKMINI-REGSMS-END */
   if (manual) {
-    try { setToast(' 사장님 010-8753-4982 문자로 가입 정보를 담았어요. 보내기만 누르세요.'); } catch (e) {}
+    try { setToast(' 상황실 010-4949-1079 문자로 가입 정보를 담았어요. 보내기만 누르세요.'); } catch (e) {}
   }
   if (window.__rkStat) { try { window.__rkStat('partner_reg_sms', manual ? '직접' : '저장'); } catch (e) {} }
   return true;
@@ -2747,7 +2747,7 @@ function prtSave() {
   custState('pt-state', (rkMine
       ? ' 승인 없이 바로 등록됐어요 · 이 폰에 보관하고, 전국 공용 목록에도 올려 다른 폰에서도 검색됩니다.'
       : ' 전국 공용 업체·매장 목록에 등록했어요 · 다른 폰에서도 검색됩니다. (내 계산서·구난동의서 사업자 정보는 그대로)')
-    + ' 사장님 010-8753-4982로 가입 정보 문자를 담았습니다.'
+    + ' 상황실 010-4949-1079로 가입 정보 문자를 담았습니다.'
     + (kdSaved ? '  업체·매장 검색에서 ‘' + kdSaved + '’·상호·지역으로 찾으면 가장 먼저 나옵니다.' : '')
     + (rkMine && /렉카|견인|정비|카센터|타이어|폐차|렌트|탑송|열쇠|배터리|밧데리|셀프렉카|중고차|세차|화물/.test(kdSaved) ? ' 표준요금계산서·구난동의서에도 바로 반영됩니다.' : ''));
   try { rkRegsSmsNotify(false); } catch (eSms) {}
@@ -3797,7 +3797,7 @@ function rkVdFixedNum(txt) {
   var t = String(txt || '').replace(/\s+/g, '');
   if (/상황실|관제|긴급출동|출동접수|상담원|상담사|당직/.test(t)) return {num: '01049491079', name: '상황실'};
   if (/대표번호|대표전화|사무실|본사|회사/.test(t)) return {num: '15994984', name: '대표번호'};
-  if (/전문상담|사장님|사장|인수/.test(t)) return {num: '01087534982', name: '전문상담'};
+  if (/전문상담|사장님|사장|인수/.test(t)) return {num: '15994984', name: '전문상담'};
   return null;
 }
 function rkVdAfterSay(said) {

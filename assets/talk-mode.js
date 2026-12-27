@@ -24522,7 +24522,7 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var GN_SYMS = ['견인', '사고', '구난', '빵구', '방전', '정비'];
   var GN_POS_KEY = 'rk_gonow_pos_v1', GN_PHONE_KEY = 'rk_gonow_phone_v1', GN_CONSENT_KEY = 'rk_gonow_consent_v1', GN_REC_KEY = 'rk_gonow_receipt_v1';
-  var GN_SMS = '', GN_TEL = '1599-4984';   /* v860m — 개인번호 010-8753-4982 제거(대표번호 1599-4984 는 문자 수신 불가 → tel: 링크) */
+  var GN_SMS = '', GN_TEL = '1599-4984';   /* v860m — 개인번호 제거(대표번호 1599-4984 는 문자 수신 불가 → tel: 링크) */
   var GN = { open: false, lat: DEFAULT_LOC.lat, lng: DEFAULT_LOC.lng, z: 15, source: 'default', fromCache: true, sym: '', cctvItems: [], cctvLive: 0, photoData: '', receipt: null, chatOpen: false, sheetOpen: false, watchId: 0, userMoved: false };
   var gnRoot = document.getElementById('goNow'), gnMap = document.getElementById('gnMap'), gnBack = document.getElementById('gnBack');
   var gnZoomIn = document.getElementById('gnZoomIn'), gnZoomOut = document.getElementById('gnZoomOut');

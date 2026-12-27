@@ -159,7 +159,7 @@ function buildReport() {
   if (photoFiles.length) text += '\n• ' + photoLine();
   text += '\n' + infoBlock();
   text += '\n※ 고속도로 본선 | 적재 상태 | 위험지역 여부에 따라 추가 할증 | 협의가 적용됩니다.';
-  text += '\n• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  text += '\n• 접수: 1599-4984 | 010-4949-1079';
   return text;
 }
 function smsHref() {
@@ -192,7 +192,7 @@ function setLocLine(txt, isErr, mapUrl) {
   }
 }
 function findMyLocation(cb) {
-  var errTxt = '위치 권한을 허용하고 GPS를 켜 주세요. 전문상담 010-8753-4982로 전화 주시면 안내해 드립니다.';
+  var errTxt = '위치 권한을 허용하고 GPS를 켜 주세요. 대표번호 1599-4984로 전화 주시면 안내해 드립니다.';
 
   if (!navigator.geolocation) {
     setLocLine(errTxt, true);
@@ -263,7 +263,7 @@ function rescueHourFee(sec) { return CRANE_HOUR[sec - 1]; }
 function rescueCraneFee(sec) { return rescueWinchFee(sec); }
 var CAR_SEC = {'소형 | 승용': 1, 'SUV | 승합': 1, '1톤~3.5톤 화물': 2, '5톤 이상 대형트럭': 3,
                '수입차 | 전기차': 1, '버스 | 특수차': 5};
-var EXPERT = '010-8753-4982';
+var EXPERT = '1599-4984';   /* v860n — 개인번호 제거: 전문상담 = 대표번호 */
 var recog = null, listening = false, awaiting = '', priceCrane = false, priceRescue = false, pendingKm = 0;
 var voiceSessionId = 0, silenceTimer = null;
 var rkView = 'home', rkBackLock = false, rkGuardArmed = false, rkLeaving = false, rkCloseToBase = false;
@@ -882,7 +882,7 @@ var RK_HELP = [
   { k: 'doc', re: /계산서|동의서|요금표|표준요금/, guide: 'doc',
     say: '표준요금계산서와 구난동의서는 [렉카차 전용]에서 만듭니다. 출발지·도착지·차종·거리를 넣으면 국토교통부 표준요금으로 계산하고, 계산서와 동의서를 이미지나 피디에프로 저장해 보낼 수 있습니다.' },
   { k: 'call', re: /전화|출동\s*접수|상담/, guide: 'call',
-    say: '전화는 대표번호 1599-4984, 상황실 010-4949-1079, 전문상담 010-8753-4982로 24시간 연결됩니다. "1599-4984로 전화해줘"처럼 말해도 바로 걸 수 있어요.' },
+    say: '전화는 대표번호 1599-4984, 상황실 010-4949-1079로 24시간 연결됩니다. "1599-4984로 전화해줘"처럼 말해도 바로 걸 수 있어요.' },
   { k: 'voice', re: /음성|말로|대화|마이크/, guide: 'voice',
     say: '음성대화는 마이크 버튼을 누르고, "나랑 대화하자"라고 하면 끊김 없는 양방향 대화가 됩니다. 모드를 고르면 전체화면에 생활모드 실행중입니다 또는 견인차모드 실행중입니다 라는 대기 자막이 먼저 뜨고, 레키 음성 연결이 끝나 실제로 들리는 순간에만 듣고 있어요 편하게 말씀하세요 로 바뀝니다. 아래 이퀄라이저는 내가 말할 때는 무지개색, 레키가 대답할 때는 오렌지·로즈색으로 움직입니다. 견적·길안내·전화·문자·카메라·창 열기를 말로 시키면 그대로 실행하고, 앱 사용법을 물어도 화면과 함께 설명해 드려요.' },
   { k: 'trans', re: /번역|통역|외국/, guide: 'trans',
@@ -2376,7 +2376,7 @@ function feeSummary(sec, withCrane, risk) {
   t += ' 특장차(윙바디·탑차·특수차 등) 여부, 적재 여부(빈 차 / 적재 중량), 위험물 차량 여부, 그 외 빠진 조건이 있으면 말씀해 주세요.\n';
   if (photoFiles.length) t += '• ' + photoLine() + '\n';
   t += '— 접수 정보(사장님 전달) —\n' + infoBlock() + '\n';
-  t += '문의 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  t += '문의 1599-4984 | 010-4949-1079';
   return t;
 }
 function copyText(txt, cb) {
@@ -3257,9 +3257,9 @@ function replyExpert(text) {
   var body = '[렉카연대 전문상담 접수]\n';
   body += '• 문의: ' + (askedLog.slice(-3).join(' | ') || '전문 상담') + '\n';
   body += infoBlock() + '\n';
-  body += '• 상담: 렉카연대 회장 010-8753-4982 | 대표 1599-4984';
+  body += '• 상담: 렉카연대 대표 1599-4984';
   var bub = addBub('ai', text);
-  appendSmsAction(bub, '01087534982', ' 010-8753-4982', body);
+  appendSmsAction(bub, '01049491079', ' 010-4949-1079', body);
   say(text);
 }
 function smsBody(head) {
@@ -3268,7 +3268,7 @@ function smsBody(head) {
   t += '• 문의: ' + (askedLog.slice(-3).join(' | ') || '출장정비 | 타이어') + '\n';
   t += infoBlock() + '\n';
   t += '• 요금: 출장비용 | 정비 | 수리 | 타이어 작업비 모두 현장 확인 후 출동 기사와 사전 협의\n';
-  t += '• 접수: 1599-4984 | 010-4949-1079 | 010-8753-4982';
+  t += '• 접수: 1599-4984 | 010-4949-1079';
   return t;
 }
 function replyTire(low) {
@@ -3288,7 +3288,6 @@ function replyTire(low) {
   var bub = addBub('ai', brief);
   appendDetailButton(bub);
   appendSmsAction(bub, '01049491079', ' 010-4949-1079', smsBody('[렉카연대 출장정비 출동 요청]'));
-  appendSmsAction(bub, '01087534982', ' 010-8753-4982', smsBody('[렉카연대 출장정비 상담 접수]'));
   say(brief);
 }
 var BATTERY_CAT = null;
@@ -3384,7 +3383,7 @@ function replyPlan(low) {
     + ' 사고차량은 견인 후 협력 공업사 입고까지 연결하고, 수리비 무료견적을 받아 보실 수 있습니다.'
     + ' 폐차는 차량 견인과 폐차장 연계, 말소 등록 안내까지 진행합니다.'
     + ' 보험 접수와 사고 처리 서류도 함께 챙겨 드립니다.'
-    + ' 폐차 | 사고차량 수리 무료견적은 전문상담 010-8753-4982로 바로 연결해 드립니다.'
+    + ' 폐차 | 사고차량 수리 무료견적은 대표번호 1599-4984로 바로 연결해 드립니다.'
     + ' 차종과 차량 상태, 위치를 알려 주시면 바로 상담해 드립니다.'
     + '\n의뢰 시 준비사항 — 폐차는 자동차등록증 사진과 차량 전 | 후 | 좌 | 우 전체 사진을, 사고차량 수리 무료견적은 자동차등록증 사진과 사고 부위를 폭넓게 촬영한 차량 전체 사진을 준비해 주세요.'
     + ' 준비한 사진과 등록증을 아래 대표번호·문자 버튼으로 보내주시면 바로 안내해 드립니다.'
@@ -3399,7 +3398,6 @@ function replyPlan(low) {
   var bub = addBub('ai', brief);
   appendDetailButton(bub);
   /* v44(#23690) — 말풍선 안 개별 전화 버튼은 걷어냈다(대표번호 막대 | 첫 화면 버튼으로) */
-  appendSmsAction(bub, '01087534982', ' 010-8753-4982', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적 접수]') + '\n• 준비: 폐차는 자동차등록증+차량 전 | 후 | 좌 | 우 사진 | 사고차는 자동차등록증+사고 부위 폭넓은 차량 전체 사진 | 사진에 안 보이는 부분(하부 | 내부 | 엔진 | 시동 여부 등)은 별도 설명');
   appendSmsAction(bub, '01049491079', ' 010-4949-1079', smsBody('[렉카연대 폐차 | 사고차 수리 무료견적]'));
   try { nearbyStart(bub, '자동차 부품 공업사'); } catch(e) {}
   say(brief);
@@ -3420,10 +3418,8 @@ function phoneAsk(low) {
   var callish = /전화|번호|연결|콜|통화|상담|문의|직통|대표/.test(s);
   if (!shortAsk && !callish) return '';
   if (/1599/.test(d)) return 'main';
-  if (/8753/.test(d)) return 'expert';
   if (/4949/.test(d)) return 'direct';
   if (/4984$/.test(d)) return 'main';       /* 대표번호 뒷자리 */
-  if (/4982$/.test(d)) return 'expert';     /* 전문상담 뒷자리 */
   if (/1079$/.test(d)) return 'direct';     /* 폰 직통 뒷자리 */
   return '';
 }
@@ -3436,7 +3432,7 @@ function phoneAny(low) {
   var d = m[1].replace(/[^0-9]/g, '') + (m[2] ? m[2] : '');
   if (d.length < 8 || d.length > 11) return '';
   d = rkTel8To010(d);                    /* v75 — '4949-1079'처럼 8자리면 010-4949-1079 */
-  if (/^(15994984|01049491079|01087534982)$/.test(d)) return '';   /* 렉카연대 자체 번호 */
+  if (/^(15994984|01049491079)$/.test(d)) return '';   /* 렉카연대 자체 번호 */
   var num;
   if (d.length === 11) num = d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
   else if (d.length === 10) {
@@ -3468,8 +3464,8 @@ function replyCall(kind) {
     num = '1599-4984'; tel = 'tel:15994984';
     head = '대표번호 1599-4984입니다. 전국 24시 렉카연대 대표번호로 바로 연결해 드립니다.';
   } else if (kind === 'expert') {
-    num = '010-8753-4982'; tel = 'tel:01087534982';
-    head = '전문 상담 직통 010-8753-4982입니다. 특수 구난 | 요금 협의 | 법인 물류 제휴 | 상세 견적을 이 번호로 바로 상담받으실 수 있습니다.';
+    num = '1599-4984'; tel = 'tel:15994984';
+    head = '전문 상담 1599-4984입니다. 특수 구난 | 요금 협의 | 법인 물류 제휴 | 상세 견적을 이 번호로 바로 상담받으실 수 있습니다.';
   } else {
     num = '010-4949-1079'; tel = 'tel:01049491079';
     head = '폰 직통 010-4949-1079입니다. 위치 | 차량 접수와 출동 상담을 이 번호로 바로 받으실 수 있습니다.';
@@ -3485,8 +3481,8 @@ function replyCall(kind) {
     a.textContent = ' ' + num + ' 전화';
     row.appendChild(a);
   }
-  var smsNum = (kind === 'expert') ? '01087534982' : '01049491079';
-  appendSmsAction(bub, smsNum, ' ' + (kind === 'expert' ? '010-8753-4982' : '010-4949-1079'), smsBody('[렉카연대 전화 상담 접수]'));
+  var smsNum = '01049491079';
+  appendSmsAction(bub, smsNum, ' 010-4949-1079', smsBody('[렉카연대 전화 상담 접수]'));
   say(head);
 }
 var PLACE_RE = /잘하는|잘\s*하는|맛집|저렴한|싼곳|싼\s*곳|싼데|큰곳|큰\s*곳|대형|유명한|인기|추천|괜찮은|친절한|주변|내주변|근처|가까운|가까이|제일가까운|젤가까운|인근|인접한|인접|빠른곳|빠른\s*곳|빠른\s*데|커피|카페|편의점|식당|맛집|병원|약국|화장실|주유소|충전소|정비소|공업사|차량수리|수리|카센터|카센타|주차장|마트|은행|ATM|숙소|모텔|호텔|세차|빨래방|노래방|고속도로|휴게소|나들목|톨게이트|저수지|낚시터|철물점|공구상|공구점|자재|밧데리|배터리|인력|용역|사무실|업체|매장|\bIC\b|ic\b/i;

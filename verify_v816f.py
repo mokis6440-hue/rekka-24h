@@ -2,7 +2,7 @@
 """v816f 검증 — 26차 미리보기 (로컬 전용 · 커밋·푸시·worker.js 실서버 배포 0건)
    ① 듣는 중 채팅 중앙 파장 + 하단 물결 5줄(코랄/블루) + 답변 끝 파장 1회 + 띠링/띡 효과음 + 첫 말풍선 점선 제거
    ② 전체화면(바로출동·경로지도·CCTV·멀티) 위 질문 → 채팅 자동 펼침 + [복귀 ›] 미니 바
-   ③ [렉카연대 접수하기] 실서버 접수 + [사장님 폰 010-8753-4982] 1탭 문자 + 관리자 실시간 접수함(12초 폴링·띠링·배지)
+   ③ [렉카연대 접수하기] 실서버 접수 + [사장님 폰 1599-4984] 1탭 문자 + 관리자 실시간 접수함(12초 폴링·띠링·배지)
    ④ 피드백·개선 문의 100% 전체화면 + 캡처 사진 갤러리(최대 3장) + [🎤 말로 쓰기] + 서버 저장(worker 로컬 단위 테스트)
    ⑤ 멀티 모니터 국도 CCTV 분리(고속도로 중복 0) + 하단 바로출동 지도 타일 정상 표시(로딩 레이더+레키)
    ⑥ (steering) 지도 레키 마커·멀티 핀·로딩 레키 축소 · 홈 카드 16:9 컴팩트 · 황금 손잡이 ↕ 스와이프 힌트
@@ -130,7 +130,7 @@ def make_h(st):
             st.setdefault('inboxPolls', []).append(u)
             items = st.get('inboxItems')
             if items is None:
-                items = [{'code': 'REQ-1222-007', 'at': int(time.time() * 1000), 'phone': '01087534982', 'symptom': '견인', 'car': '5톤 82가0291',
+                items = [{'code': 'REQ-1222-007', 'at': int(time.time() * 1000), 'phone': '15994984', 'symptom': '견인', 'car': '5톤 82가0291',
                           'lat': 37.3345, 'lng': 126.8636, 'addr': '경기 안산시 상록구 부곡동', 'photos': 2, 'status': 'new'}]
             route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps({'ok': True, 'items': items, 'count': len(items), 'total': len(items), 'newCount': sum(1 for x in items if x['status'] == 'new')}, ensure_ascii=False)); return
         if '/api/learn/feedback' in u and m == 'POST':
@@ -187,7 +187,7 @@ def make_ctx(br, w=412, h=900, scheme='light', mode='big', st=None, admin=True):
     ctx.add_init_script(base.INIT_JS)
     ctx.add_init_script("window.T=function(e){return e?(e.textContent||'').replace(/\\s+/g,' ').trim():'';};window.R=function(e){if(!e)return null;var b=e.getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height};};")
     if admin: ctx.add_init_script("try{localStorage.setItem('rk_admin_key_v1','4984');}catch(e){}")
-    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','010-8753-4982');}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('rk_gonow_phone_v1','1599-4984');}catch(e){}")
     if mode in ('big', 'smart'): ctx.add_init_script("try{localStorage.setItem('rk_ui_mode_v1','%s');}catch(e){}" % mode)
     return ctx, st
 
@@ -220,8 +220,8 @@ def static_checks(out):
     check('A5 ② 전체화면 위 질문 → 채팅 자동 펼침(rk816fAskEnter/Exit · collapseBar 재사용) + CSS(.rk816f-ask)',
           all(x in tm for x in ['function rk816fAskEnter', 'function rk816fAskExit', 'function rk816fFullscreenSrc', "if (state.askFull) return true;", "rk816fAskEnter('text')", "rk816fAskEnter('rec')", "return rk816fAskExit()"])
           and all(x in cj for x in ['.tr-root.rk816f-ask .tr-app', '.tr-root.rk816f-ask .tr-bubbles', '#goNow.rk816f-gn-away']))
-    check('A6 ③ [렉카연대 접수하기] 실서버 POST /api/dispatch/request + [사장님 폰 010-8753-4982] 문자 1탭',
-          all(x in dp for x in ["API + '/api/dispatch/request'", 'function dvSubmitDispatchReal', 'dvReceiptSms', 'sms:01087534982?body=', 'dvSubmitDispatchReal();']) and '.dv-receipt-sms' in cj)
+    check('A6 ③ [렉카연대 접수하기] 실서버 POST /api/dispatch/request + [사장님 폰 1599-4984] 문자 1탭',
+          all(x in dp for x in ["API + '/api/dispatch/request'", 'function dvSubmitDispatchReal', 'dvReceiptSms', 'sms:15994984?body=', 'dvSubmitDispatchReal();']) and '.dv-receipt-sms' in cj)
     check('A7 ③ 관리자 실시간 접수함 — 12초 폴링 · X-Rekka-Admin 4984 · 새 접수 띠링/빨간 배지/지도·전화·문자 1탭 · 한계 안내',
           all(x in jj for x in ["var POLL_MS = 12000;", "'X-Rekka-Admin': ADMIN_PIN", "window.__rk816fSfx('ring')", 'rk816fInboxBadge', 'ib-map', 'ib-tel', 'ib-sms', '열어 둔 동안만']))
     check('A8 ④ 피드백 100% 전체화면 · 문구 정리 · <label for> 사진 갤러리(최대 3장) · 720px JPEG · 말로 쓰기 · /api/learn/feedback',
@@ -420,9 +420,9 @@ def dispatch_checks(br, out):
     href = rc['smsHref'] or ''
     from urllib.parse import unquote
     body = unquote(href.split('body=')[-1]) if 'body=' in href else ''
-    check('B3-3 완료 화면 [사장님 폰(010-8753-4982) 문자 보내기] 1탭 링크 — sms:01087534982?body= 자동 채움(접수번호·증상·차종·연락처·위치)',
-          href.startswith('sms:01087534982?body=') and all(x in body for x in ['REQ-1222-007', '견인', '82가0291', '010-1234-5678', '37.33450', '126.86360'])
-          and '사장님 폰(010-8753-4982)' in rc['smsTxt'] and rc['smsR'] and rc['smsR']['h'] >= 44 and rc['smsR']['w'] > 300, {'href': href[:90], 'body': body[:160], 'txt': rc['smsTxt']})
+    check('B3-3 완료 화면 [사장님 폰(1599-4984) 문자 보내기] 1탭 링크 — sms:15994984?body= 자동 채움(접수번호·증상·차종·연락처·위치)',
+          href.startswith('sms:15994984?body=') and all(x in body for x in ['REQ-1222-007', '견인', '82가0291', '010-1234-5678', '37.33450', '126.86360'])
+          and '사장님 폰(1599-4984)' in rc['smsTxt'] and rc['smsR'] and rc['smsR']['h'] >= 44 and rc['smsR']['w'] > 300, {'href': href[:90], 'body': body[:160], 'txt': rc['smsTxt']})
     pg.screenshot(path=RAW + '/receipt_sms_412x900.png')
     ev(pg, "()=>{ try{ window.__rk815t.closeSheet(); }catch(e){} }"); pg.wait_for_timeout(1500)
 
@@ -440,17 +440,17 @@ def dispatch_checks(br, out):
         btns: [].slice.call(bs).map(function(x){ return {t:T(x), st:x.getAttribute('data-ibst'), code:x.getAttribute('data-ibcode')}; }),
         note: T(q('#rk816fInbox .rk-ib-note')), badge: T(q('#rk816fInboxBadge')), state: window.__rk816fInbox, polls: window.__rk816fInboxPolls||0 }; }""" % R_JS)
     a_map = [x for x in ib1['links'] if x['cls'] == 'ib-map']; a_tel = [x for x in ib1['links'] if x['cls'] == 'ib-tel']; a_sms = [x for x in ib1['links'] if x['cls'] == 'ib-sms']
-    check('B3-6 실시간 접수함 열림(100% 시트) · 실접수 카드(REQ-1222-007 · 견인 · 연락처 · 위치 · 사진 2장)', ib1['open'] and ib1['cards'] >= 1 and all(x in ib1['txt'] for x in ['REQ-1222-007', '견인', '010-8753-4982', '37.33450, 126.86360', '사진 2장']), ib1['txt'][:140])
+    check('B3-6 실시간 접수함 열림(100% 시트) · 실접수 카드(REQ-1222-007 · 견인 · 연락처 · 위치 · 사진 2장)', ib1['open'] and ib1['cards'] >= 1 and all(x in ib1['txt'] for x in ['REQ-1222-007', '견인', '1599-4984', '37.33450, 126.86360', '사진 2장']), ib1['txt'][:140])
     check('B3-7 카드 1탭 버튼 — 🗺 지도(talk.html?loc=lat,lng&nav=1) · 📞 전화(tel:) · 📩 문자(sms:?body=) · [배정][완료] 상태 버튼',
-          a_map and a_map[0]['href'].startswith('https://rekka24h.kr/rekka-24h/talk.html?loc=37.33450,126.86360&nav=1') and a_tel and a_tel[0]['href'] == 'tel:01087534982'
-          and a_sms and a_sms[0]['href'].startswith('sms:01087534982?body=') and any(b['st'] == 'assigned' for b in ib1['btns']) and any(b['st'] == 'done' for b in ib1['btns']), ib1['links'])
+          a_map and a_map[0]['href'].startswith('https://rekka24h.kr/rekka-24h/talk.html?loc=37.33450,126.86360&nav=1') and a_tel and a_tel[0]['href'] == 'tel:15994984'
+          and a_sms and a_sms[0]['href'].startswith('sms:15994984?body=') and any(b['st'] == 'assigned' for b in ib1['btns']) and any(b['st'] == 'done' for b in ib1['btns']), ib1['links'])
     check('B3-8 한계 안내 문구 — «앱이 닫혀 있거나 화면을 끄면 소리 알림은 울리지 않아요(열어 둔 동안만 띠링)» · 솔라피 예정', ('열어 둔 동안만' in ib1['note']) and ('앱이 닫혀' in ib1['note']) and ('솔라피' in ib1['note']), ib1['note'][:120])
     pg.screenshot(path=RAW + '/admin_inbox_412x900.png')
     # 새 접수 도착 → 12초 폴링 1회에서 띠링 + 빨간 배지
     st['inboxItems'] = [{'code': 'REQ-1222-008', 'at': int(time.time() * 1000), 'phone': '010-9876-5432', 'symptom': '사고', 'car': '1톤 포터', 'lat': 37.3, 'lng': 126.8, 'addr': '경기 화성', 'photos': 1, 'status': 'new'}] + st.get('inboxItems', [])
     if not st.get('inboxItems') or len(st['inboxItems']) < 2:
         st['inboxItems'] = [{'code': 'REQ-1222-008', 'at': int(time.time() * 1000), 'phone': '010-9876-5432', 'symptom': '사고', 'car': '1톤 포터', 'lat': 37.3, 'lng': 126.8, 'addr': '경기 화성', 'photos': 1, 'status': 'new'},
-                            {'code': 'REQ-1222-007', 'at': int(time.time() * 1000), 'phone': '010-8753-4982', 'symptom': '견인', 'car': '5톤 82가0291', 'lat': 37.3345, 'lng': 126.8636, 'addr': '경기 안산시 상록구 부곡동', 'photos': 2, 'status': 'new'}]
+                            {'code': 'REQ-1222-007', 'at': int(time.time() * 1000), 'phone': '1599-4984', 'symptom': '견인', 'car': '5톤 82가0291', 'lat': 37.3345, 'lng': 126.8636, 'addr': '경기 안산시 상록구 부곡동', 'photos': 2, 'status': 'new'}]
     rng0 = ev(pg, "()=>({rings: (window.__rk816fInbox||{}).rings||0, n: (window.__rk816fSfxState||{}).n||0, badge: (window.__rk816fInbox||{}).badge||0})")
     ev(pg, "()=>{ try{ window.__rk816fInboxPoll(false); }catch(e){} }")
     pg.wait_for_timeout(900)
@@ -956,7 +956,7 @@ def compose_shots(out):
         (P('ask_gonow_412x900.png'), '② 바로출동 지도 위 질문 → 채팅 자동 펼침 + [복귀 ›] «바로출동 지도»', '2줄 검은 띠(HUD) 대신 말풍선 전체 표시'),
     ], 2)
     build('03_접수완료_010문자_관리자실시간접수함.png', [
-        (P('receipt_sms_412x900.png'), '③ [렉카연대 접수하기] → 실서버 접수 REQ-1222-007 + [사장님 폰(010-8753-4982) 문자 보내기]', 'sms:01087534982?body= 자동 채움'),
+        (P('receipt_sms_412x900.png'), '③ [렉카연대 접수하기] → 실서버 접수 REQ-1222-007 + [사장님 폰(1599-4984) 문자 보내기]', 'sms:15994984?body= 자동 채움'),
         (P('admin_inbox_412x900.png'), '③ 관리자 실시간 접수함 — 12초 폴링 · 지도/전화/문자 1탭 · 배정/완료', '열어 둔 동안만 띠링 한계 안내'),
         (P('admin_inbox_new_ring_412x900.png'), '③ 새 접수 도착 → «띠링» + 빨간 배지 + 카드 추가', 'REQ-1222-008 · badge 증가'),
     ], 3)

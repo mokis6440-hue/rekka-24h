@@ -49,7 +49,7 @@ ONELINK_VIEW = {
     'code': '19390', 'stage': 1, 'service': '견인', 'symptom': '25톤 카고 후륜 타이어 펑크',
     'addr': '경기도 화성시 팔탄면 서근리 1160', 'lat': 37.1667, 'lng': 126.8809,
     'name': '목*수', 'region': '경기 화성', 'wait_no': 0, 'radius_km': 10, 'open_to_all': False,
-    'recall': 0, 'phone': '010-8753-4982', 'has_photo': False,
+    'recall': 0, 'phone': '1599-4984', 'has_photo': False,
     'driver': {'name': '김기사', 'vehicle_no': '82가0291'}, 'driver_lat': 37.150, 'driver_lng': 126.860, 'eta_min': 12,
     'ai': {'note': '후륜 타이어 펑크 — 지렛대·예비타이어 확인 권장', 'at': '2026-12-21 17:10', 'plate': '경기82사1234', 'conf': 86},
 }
