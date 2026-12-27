@@ -1345,6 +1345,19 @@
       history.back();
     } catch (e1) { try { history.back(); } catch (e2) {} }
   }
+  /* 1차 잔손질(추가) — 대화방에서 «유튜브 전체»를 열면 rk854 미니 창 상태(rk854-mini)가 남아
+     뷰가 화면 위에 fixed 로 덮이면서 상단 바 크럼(방송·정보 유튜브공식채널)과 머리글 «← 뒤로» 가 겹치고
+     «탭하면 100% 크게» 안내가 붙는다 → 전체 모드일 땐 미니 상태를 바로 벗어나 일반 머리글 배치로 되돌린다 */
+  function ytFullExpandNow() {
+    var H = document.documentElement;
+    if (H.getAttribute('data-rk854-mini') !== 'youtube') return false;
+    var r854 = window.__rk854; if (!r854 || typeof r854.miniExpand !== 'function') return false;
+    var mode = ''; try { mode = (window.__rk848 && window.__rk848.ytMode) ? window.__rk848.ytMode() : ''; } catch (e0) {}
+    if (mode !== 'full') return false;
+    try { r854.miniExpand(); } catch (e1) { return false; }
+    try { window.__rk860YtMiniOut = { at: now(), n: ((window.__rk860YtMiniOut && window.__rk860YtMiniOut.n) || 0) + 1 }; } catch (e2) {}
+    return true;
+  }
   function tickMicBuffer() {
     var T0 = T(); if (!T0 || !T0.state) return;
     var rec = !!T0.state.rec;
@@ -1383,6 +1396,7 @@
       if (cam && !cam.hidden) ensureCamBar();
       if (viewNow() === 'cctv') ensureCctvBar();
       if (viewNow() === 'docset') { wrapDocsetOpen(); tickRoleBar(); docsetExpandNow('tick'); }
+      if (viewNow() === 'youtube') ytFullExpandNow();
       tickZoomTargets();
       bindMainSwipe();
       if (id('cctv-sheet')) { ensureSheetRoadTabs(); ensureCctvRefresh(); tickChipCount(); tickCctvRoomLayout(); }
