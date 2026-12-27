@@ -444,6 +444,8 @@
     qa('#cctv-room .rkc-rt').forEach(function (t) {
       var nm = txt(q('.rkc-rt-nm', t));
       var dupT = false;
+      /* v860(#188529 ②) — 로딩 중 빈 타일 이름 «—» 가 서로 같다고 중복으로 숨기면 1칸만 남고 흰 여백이 생긴다 → 플레이스홀더는 중복 판정 제외 */
+      if (nm === '—' || nm === '-' || nm === 'CCTV' || nm === '…' || nm === '') nm = '';
       if (nm) { if (seen2[nm]) dupT = true; else seen2[nm] = 1; }
       if (dupT && !t.classList.contains('rk856-dup')) { t.classList.add('rk856-dup'); S.cctv.dupDom++; }
       else if (!dupT && t.classList.contains('rk856-dup')) t.classList.remove('rk856-dup');

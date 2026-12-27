@@ -514,7 +514,7 @@
     for (i = 0; i < items.length; i++) {
       var it = items[i];
       if (!it || !it.stream) continue;
-      if (main && it.name === main.name) continue;
+      if (main && (it.name === main.name || (main.stream && it.stream === main.stream))) continue;
       uniq.push(it);
       out.push(it);
       if (out.length >= n) return out;
@@ -539,9 +539,17 @@
     var it = c.item;
     if (c.nm) c.nm.textContent = it ? shortName(it.name) : '—';
     if (c.rd) {
-      var rd = it ? roadName(it.name) : '';
-      c.rd.textContent = rd;
-      c.rd.hidden = !rd;
+      /* v860 #188561 — 각 칸 좌상단 얇은 구분 라벨: 고속도로 · 도로명 / 국도 · 도로명 / 시내 */
+      var kindLb = '';
+      if (it && it._city) kindLb = '시내';
+      else if (it) {
+        var kdLab = /국도/.test(String(it.road || '')) ? '국도' : '고속도로';
+        var rnLab = roadName(it.name);
+        kindLb = kdLab + (rnLab ? (' · ' + rnLab) : '');
+      }
+      c.rd.textContent = kindLb;
+      c.rd.hidden = !kindLb;
+      try { if (it) c.el.setAttribute('data-rk860-kind', it._city ? '시내' : (/국도/.test(String(it.road || '')) ? '국도' : '고속도로')); } catch (eKl) {}
     }
     /* v796 — 사고·IC통제(경광등 점멸) / 일반 돌발(조용한 표시) 배지 */
     var al = R.alerts[i];
@@ -604,13 +612,42 @@
     ensureUI();
     if (!R.cells.length) cellsInit();
     paintAlerts();
-    var want = candidates(R.cells.length);
     var main = mainItem();
-    /* v815n ① — 메인 창과 같은 CCTV(미러 공유 중인 칸)는 그 카메라를 그대로 유지한다(새 연결 0) */
-    var mkc = sameMainCell();
-    if (mkc >= 0 && R.cells[mkc] && R.cells[mkc].item && want.length > mkc && !R.override[mkc]) want[mkc] = R.cells[mkc].item;
+    var want = candidates(R.cells.length);
+    /* v860(실폰 09:53 긴급) — 메인 화면에 표시 중인 CCTV 는 아래 4칸 목록에서 제외한다(같은 곳 중복 노출 0).
+       메인과 같은 이름·같은 스트림이 남아 있으면 다른 인접 CCTV(spareItem)로 채운다. (v815n 미러 칸 유지 제거) */
+    function isMainIt(x) { return !!(x && main && (x.name === main.name || (main.stream && x.stream === main.stream))); }
+    var wi;
+    for (wi = 0; wi < R.cells.length; wi++) { if (want[wi] && isMainIt(want[wi])) want[wi] = null; }
+    for (wi = 0; wi < R.cells.length; wi++) {
+      if (R.override[wi] && isMainIt(R.override[wi])) R.override[wi] = null;
+      if (!want[wi] && !R.override[wi]) { var sp0 = null; try { sp0 = spareItem(wi); } catch (eSp0) { sp0 = null; } if (sp0 && !isMainIt(sp0)) want[wi] = sp0; }
+    }
+    /* v860(실폰 10:14 승인 #188553 · #188561) — 모바일 4+1 기본 배치:
+       상단 메인 = 고속도로(내 주변 1순위 · 메인과 중복 금지) / 1번 칸 = 국도 1순위 /
+       2번 칸 = 시내(UTIC 연동 전 정직한 빈 상태 — 다른 영상으로 채우지 않음) / 3·4번 칸 = 인접 고속도로·국도 */
+    var isMob4 = (!wide() && R.cells.length === 4);
+    if (isMob4) {
+      var allP = pool(), hwL = [], rdL = [], usedN = {};
+      if (main) usedN[main.name] = 1;
+      for (var pi = 0; pi < allP.length; pi++) {
+        var pit = allP[pi];
+        if (!pit || !pit.stream || pit._city) continue;
+        if (isMainIt(pit)) continue;
+        if (/국도/.test(String(pit.road || ''))) rdL.push(pit); else hwL.push(pit);
+      }
+      var pickL = function (arr) { for (var k = 0; k < arr.length; k++) { if (!usedN[arr[k].name]) { usedN[arr[k].name] = 1; return arr[k]; } } return null; };
+      var cityIt = { name: '시내도로', road: '시내도로', kind: 'city', stream: '', _city: 1, distKm: 0 };
+      var layM = [pickL(rdL) || pickL(hwL), cityIt, pickL(hwL) || pickL(rdL), pickL(hwL) || pickL(rdL)];
+      for (var li = 0; li < 4; li++) {
+        if (R.override[li]) continue;
+        if (li === 1) { want[li] = cityIt; continue; }
+        if (layM[li]) want[li] = layM[li];
+        else { var spL = null; try { spL = spareItem(li); } catch (eSpL) { spL = null; } want[li] = (spL && !isMainIt(spL)) ? spL : null; }
+      }
+    }
     var ovNames = Object.keys(R.override).map(function (k) { return (R.override[k] && R.override[k].name) || ''; }).join(',');
-    var sig = (main ? main.name : '') + '|' + want.map(function (x) { return x.name; }).join(',') + '|' + ovNames;
+    var sig = (main ? main.name : '') + '|' + want.map(function (x) { return x ? x.name : ''; }).join(',') + '|' + ovNames;
     if (!force && sig === R.sig) return;
     R.sig = sig;
     for (var i = 0; i < R.cells.length; i++) {
@@ -623,6 +660,16 @@
         c.tries = 0; c.errN = 0; c.lastT = 0; c.lastMove = 0;
         c.queued = 0;
       }
+      if (it && it._city) {
+        /* 시내도로 — UTIC(경찰청) 연동 전: 다른 영상으로 채우지 않고 정직한 빈 상태만 */
+        try { if (R.liveSet[i]) detach(i); } catch (eCty0) {}
+        try { c.el.classList.add('rkc-city-wait'); c.el.classList.remove('is-live', 'is-wait'); } catch (eCty1) {}
+        c.item = it;
+        cellPaint(c, i);
+        if (c.st) { c.st.textContent = '시내도로 연동 준비 중이에요 · 고속도로·일반국도를 확인하거나 지역 이름으로 검색해 주세요'; c.st.hidden = false; }
+        continue;
+      }
+      try { if (c.el && c.el.classList.contains('rkc-city-wait')) c.el.classList.remove('rkc-city-wait'); } catch (eCty2) {}
       cellPaint(c, i);
       queuePreview(c, i, it);   /* v815h ③ — 스틸·썸네일을 순차로 먼저(동시 요청 폭주 0) */
       if (same) continue;
@@ -704,6 +751,7 @@
     for (i = 0; i < R.cells.length; i++) {
       var c = R.cells[i];
       if (!c || !c.item) continue;
+      if (c.item._city) continue;
       var r = null;
       try { r = c.el.getBoundingClientRect(); } catch (e0) { continue; }
       if (!r || r.bottom < -40 || r.top > vh + 60) continue;
@@ -741,13 +789,24 @@
       var cc = R.cells[i];
       if (i !== forIdx && cc && cc.item) used[cc.item.name] = 1;
     }
+    /* v860(#188553) — 1번 칸 국도 / 3·4번 칸 고속도로 자리를 지킨다: 같은 도로 종류를 먼저 고름 */
+    var curIt = R.cells[forIdx] && R.cells[forIdx].item;
+    var curRoad = curIt ? String(curIt.road || '') : '';
+    if (curRoad) {
+      var sameR = [], otherR = [];
+      for (i = 0; i < items.length; i++) {
+        var xi = items[i]; if (!xi) continue;
+        if (String(xi.road || '') === curRoad) sameR.push(xi); else otherR.push(xi);
+      }
+      items = sameR.concat(otherR);
+    }
     var now = Date.now();
     /* v815h ③ — 정상 스트림 우선 교체: ① 최근 성공(healthy) 카메라 → ② 정지영상(img, 빠름) → ③ 나머지(실패 2분 제외) */
     for (pass = 0; pass < 3; pass++) {
       for (i = 0; i < items.length; i++) {
         var it = items[i];
         if (!it || !it.stream) continue;
-        if (main && it.name === main.name) continue;
+        if (main && (it.name === main.name || (main.stream && it.stream === main.stream))) continue;
         if (used[it.name]) continue;
         if (R.cells[forIdx] && R.cells[forIdx].item && it.name === R.cells[forIdx].item.name) continue;
         if (pass < 2 && R.failed[it.name] && (now - R.failed[it.name]) < 120000) continue;
@@ -761,7 +820,7 @@
     for (i = 0; i < items.length; i++) {
       var it2 = items[i];
       if (!it2 || !it2.stream) continue;
-      if (main && it2.name === main.name) continue;
+      if (main && (it2.name === main.name || (main.stream && it2.stream === main.stream))) continue;
       if (used[it2.name]) continue;
       if (R.cells[forIdx] && R.cells[forIdx].item && it2.name === R.cells[forIdx].item.name) continue;
       return it2;
@@ -818,6 +877,7 @@
     for (i = 0; i < want.length; i++) {
       var idx = want[i], c = R.cells[idx];
       if (!c || !c.item) continue;
+      if (c.item._city) continue;
       if (R.liveSet[idx]) continue;
       if (c.h) { R.liveSet[idx] = 1; continue; }
       if (!c.queued) { c.queued = 0; queueCell(idx); }
@@ -909,7 +969,7 @@
     var main = mainItem(); if (!main) return -1;
     for (var i = 0; i < R.cells.length; i++) {
       var c = R.cells[i];
-      if (c && c.item && c.item.name === main.name) return i;
+      if (c && c.item && (c.item.name === main.name || (main.stream && c.item.stream === main.stream))) return i;
     }
     return -1;
   }

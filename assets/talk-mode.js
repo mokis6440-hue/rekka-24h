@@ -1923,8 +1923,12 @@
     });
   }
   function cctvFetchAt(pos, limit, kw) {
+    /* v860 — 도로 CCTV 4구분: 고속도로(hw)·일반국도(rd) → /api/cctv road 파라미터(위치 주변 우선 정렬) */
+    var road860 = '';
+    try { if (window.__rk860 && window.__rk860.cctvRoad) road860 = window.__rk860.cctvRoad() || ''; } catch (eR860) {}
     var url = W + '/api/cctv?lat=' + Number(pos.lat).toFixed(5) + '&lng=' + Number(pos.lng).toFixed(5) + '&radiusKm=15&limit=' + (limit || 12)
-      + (kw ? ('&kw=' + encodeURIComponent(kw)) : '');
+      + (kw ? ('&kw=' + encodeURIComponent(kw)) : '')
+      + (road860 ? ('&road=' + encodeURIComponent(road860)) : '');
     return cctvFetchRetryOnce(url, 1200);   /* v829 — 18s → 25s(서버 ITS 간헐 지연 22~44s 대응) · v859 1회 자동 재시도 */
   }
   /* v814j — “청북IC 근처 CCTV 영상 틀어줘”: 지역/IC 키워드 핵심어(“청북IC” → “청북”) + 이름 매칭 우선 정렬·필터 */
@@ -1983,6 +1987,13 @@
   }
   /* v829 — 현위치(GPS) 먼저 → 실패면 부곡동 대신 «위치 확인 필요» · 검색어는 지오코딩한 곳 기준 */
   function fetchCctvDoc(force) {
+    /* v860 — 전용도로·시내도로: 공개 실시간 영상 API 없음 → 다른 영상으로 채우지 않고 정직한 빈 상태 */
+    try {
+      if (window.__rk860 && window.__rk860.cctvEmptyNow && window.__rk860.cctvEmptyNow()) {
+        cctvState.loading = false; cctvState.loadingP = null; cctvState.pos = null;
+        return Promise.resolve({ ok: true, items: [], empty: true, rk860Empty: true, rk860Road: window.__rk860.cctvFilterLabel ? window.__rk860.cctvFilterLabel() : '' });
+      }
+    } catch (e860e) {}
     var kwNow = String(cctvState.place || '').trim();
     if (cctvState.doc && !force && !kwNow) return Promise.resolve(cctvState.doc);
     if (cctvState.loading && cctvState.loadingP) return cctvState.loadingP;
@@ -2001,7 +2012,28 @@
       });
     } else {
       p = getPos().then(function (pos) {
-        if (!pos || !isFinite(pos.lat) || !isFinite(pos.lng)) { cctvState.pos = null; return { ok: false, items: [], needLoc: true }; }
+        if (!pos || !isFinite(pos.lat) || !isFinite(pos.lng)) {
+          /* v860(실폰 10:14 #188529 ①) — GPS 권한/응답 실패 시 «현재 위치를 확인할 수 없어요»로 멈추지 않고
+             지도 중심(지도가 이미 가진 좌표) → 직전 확인 좌표 순으로 즉시 폴백해 주변 CCTV를 불러온다.
+             둘 다 없을 때만 정직한 위치 안내(needLoc) + 지역 이름 검색 유도. */
+          var fb860 = null;
+          try { fb860 = cctvFallbackPos(); } catch (eFb0) { fb860 = null; }
+          if (!fb860) {
+            try {
+              var mp860 = (state && state.mapPos) || null;
+              if (mp860 && isFinite(mp860.lat) && isFinite(mp860.lng) && Math.abs(Number(mp860.lat)) > 0.001 && Math.abs(Number(mp860.lng)) > 0.001) {
+                fb860 = { lat: Number(mp860.lat), lng: Number(mp860.lng), name: mp860.name || '지도 중심' };
+              }
+            } catch (eFb1) { fb860 = null; }
+          }
+          if (!fb860) { cctvState.pos = null; return { ok: false, items: [], needLoc: true }; }
+          cctvState.pos = fb860;
+          try { window.__talkCctvPosFallback = { from: 'map-or-last', pos: fb860, at: Date.now() }; } catch (eFb2) {}
+          return cctvFetchAt(fb860, 12, '').then(function (j) {
+            if (j && j.ok && j.items && j.items.length) { cctvRememberPos(fb860); return j; }
+            return { ok: false, items: [], delayed: true };
+          });
+        }
         cctvState.pos = pos;
         return cctvFetchAt(pos, 12, '').then(function (j) {
           if (j && j.ok && j.items && j.items.length) { cctvRememberPos(pos); return j; }
@@ -2203,6 +2235,8 @@
     setCctvFocusUI(-1);
     try { if (rkStackHas('f')) rkStackDrop('f'); } catch (eFdr) {}
     var all = (j && j.items ? j.items : []);
+    /* v860 — 폰 위치 주변 우선(가까운 순) 정렬 */
+    try { if (window.__rk860 && window.__rk860.cctvSort) all = window.__rk860.cctvSort(all) || all; } catch (eSort860) {}
     var items = all.slice(0, 6);
     cctvState.all = all;
     cctvState.nextIdx = items.length;
@@ -2210,7 +2244,10 @@
     if (!items.length) {
       var emptyTx = '주변 도로 CCTV가 없어요. 잠시 뒤 [새로고침]을 눌러 주세요.';
       var noteTx = '국토부 ITS 실시간 · 소리는 나오지 않아요';
-      if (j && j.needLoc) {
+      if (j && j.rk860Empty) {
+        emptyTx = '현재 이 구역의 공개 실시간 영상이 없어요. 고속도로·일반국도를 확인하거나 지역 이름으로 검색해 주세요.';
+        noteTx = (j.rk860Road || '전용도로') + ' · 공개 실시간 영상 없음';
+      } else if (j && j.needLoc) {
         emptyTx = '현재 위치를 확인할 수 없어요 — [현위치 허용]을 누르거나 지역 이름(예: 수원)으로 검색해 주세요.';
         noteTx = '위치 확인 필요 · 부곡동 고정 좌표로 조회하지 않습니다';
       } else if (j && j.delayed) {
@@ -2220,10 +2257,10 @@
         emptyTx = '지역 이름을 찾지 못했어요 — 동네 이름을 조금 더 정확히 적어 주세요.';
         noteTx = '지역 검색';
       }
-      cctvGrid.innerHTML = '<div class="tr-cctv-empty">' + emptyTx + '</div>';
+      cctvGrid.innerHTML = '<div class="tr-cctv-empty' + ((j && j.rk860Empty) ? ' rk860-honest' : '') + '">' + emptyTx + '</div>';
       cctvNote.textContent = noteTx;
-      cctvNote.classList.toggle('warn', !!(j && (j.needLoc || j.delayed || j.needPlace)));
-      cctvSub.textContent = (j && j.needLoc) ? '위치 확인 필요' : ((cctvState.pos && cctvState.pos.name ? cctvState.pos.name + ' · ' : '') + '0곳');
+      cctvNote.classList.toggle('warn', !!(j && (j.needLoc || j.delayed || j.needPlace || j.rk860Empty)));
+      cctvSub.textContent = (j && j.rk860Empty) ? ((j.rk860Road || '') + ' · 0곳') : ((j && j.needLoc) ? '위치 확인 필요' : ((cctvState.pos && cctvState.pos.name ? cctvState.pos.name + ' · ' : '') + '0곳'));
       cctvState.rendered = true;
       syncHistory();
       return;
@@ -5497,6 +5534,92 @@
     return false;
   }
 
+  /* ══ v860 — 1안: 복합 명령 실행기 (worker /api/intent actions[] · 최대 3개 · 순서대로 포개기 · LIFO 1겹씩) ══ */
+  async function handleCompoundCmd(text) {
+    if (!window.__rk860) return false;
+    var localActs = null;
+    try { localActs = window.__rk860.localCompound(text); } catch (e0) { localActs = null; }
+    if (!localActs || localActs.length < 2) return false;
+    if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return true; }
+    /* 분리를 worker /api/intent 가 맡는다(actions[] · 실패 시 로컬 분리로 폴백) */
+    var intent = null;
+    try {
+      intent = await fetchJSON(W + '/api/intent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), compoundHint: true })
+      }, 8000);
+    } catch (e1) { intent = null; }
+    var fromWorker = !!(intent && intent.ok && Object.prototype.toString.call(intent.actions) === '[object Array]' && intent.actions.length >= 2);
+    var acts = (fromWorker ? intent.actions : localActs).slice(0, 3);
+    if (acts.length < 2) return false;
+    try { window.__rk860CompoundSource = fromWorker ? 'worker' : 'local'; } catch (e2) {}
+    if (state.rec) stopRec('cancel');
+    if (state.speaking) stopSpeak(false);
+    state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+    noteActivity(); updateAuto(); updateRekki();
+    try { if (window.__rk860 && window.__rk860.setCompoundBlock) window.__rk860.setCompoundBlock(true); } catch (eBlk0) {}
+    addBubble('user', text);
+    state.history.push({ role: 'user', content: text });
+    setStatus('복합 명령 실행 중…');
+    showTyping('차례대로 여는 중');
+    var res = await applyCompoundActions(acts, text);
+    hideTyping();
+    finishWithReply(res.reply, { intent: 'multi', command: '복합 명령 ' + res.applied.length + '개' }, null);
+    return true;
+  }
+  function rk860OneAction(a, aq, origText) {
+    var p = (a && a.params) || {};
+    /* ① 서류 세트 — 구난동의서 · 표준요금계산서 · 표준 요금표 */
+    if (p.docPage) {
+      openDocSet(p.docPage);
+      return { kind: 'docset', reply: (p.docPage === 'consent' ? '구난동의서' : (p.docPage === 'invoice' ? '표준요금 계산서' : '표준 요금표')) + '를 열었어요.' };
+    }
+    /* ② 도로 CCTV */
+    if (p.cctvFilter || (a && (a.intent === 'cctv' || a.tool === 'cctv'))) {
+      try { if (window.__rk860 && window.__rk860.prepareCctvStep) window.__rk860.prepareCctvStep(a); } catch (eC0) {}
+      var ccmd = matchCctvDirectCmd(aq);
+      if (!ccmd) ccmd = { kind: 'cctv', n: 0, over: false, requested: 6, place: '', raw: aq };
+      var cres = applyCctvDirectCmd(ccmd);
+      return { kind: 'cctv', res: cres, reply: '도로 CCTV를 열었어요.' };
+    }
+    /* ③ 내 위치(바로출동) */
+    if (a && a.intent === 'open_screen' && p.screen === 'now') {
+      openGoNow({});
+      return { kind: 'gonow', reply: '내 위치 지도를 열었어요.' };
+    }
+    /* ④ 만능 카메라 판독 칩 */
+    if (a && (a.intent === 'camera' || p.camMode)) {
+      var okc = false; try { okc = openTalkCam(); } catch (eC1) {}
+      if (okc) { try { window.__rk860.camSelect(p.camMode || 'auto'); } catch (eC2) {} return { kind: 'camera', reply: '만능 카메라 ' + (a.label || '') + ' 칩을 켰어요.' }; }
+    }
+    /* ⑤ 그 밖의 의도 → 기존 applyIntent / 로컬 규칙 */
+    var act = null;
+    try { act = applyIntent({ intent: (a && a.intent) || '', tool: (a && a.tool) || '', command: aq, params: p }, aq); } catch (eA0) { act = null; }
+    if (!act) { try { act = applyLocalOnly(aq); } catch (eA1) { act = null; } }
+    return act;
+  }
+  async function applyCompoundActions(acts, origText) {
+    var N = Math.min(3, acts.length), applied = [], replies = [], steps = [];
+    var r860 = window.__rk860 || null;
+    for (var i = 0; i < N; i++) {
+      var a = acts[i] || {};
+      var aq = String(a.command || '').trim() || origText;
+      var before = null;
+      try { if (r860 && r860.beforeStep) before = r860.beforeStep(i, a, acts); } catch (eB0) {}
+      var act = null, rep = '';
+      try { act = rk860OneAction(a, aq, origText); } catch (eS0) { act = null; }
+      if (act) { try { rep = await actionReply(act); } catch (eR0) { rep = ''; } replies.push(String(rep || '').trim()); }
+      applied.push({ i: i, intent: (a && a.intent) || '', command: aq, kind: (act && act.kind) || 'none', label: (a && a.label) || '' });
+      try { if (r860 && r860.afterStep) r860.afterStep(i, a, act, before, acts); } catch (eAft0) {}
+      steps.push(String((a && (a.label || aq)) || aq).replace(/^도로 CCTV\s*·\s*/, 'CCTV '));
+      if (i < N - 1) await new Promise(function (res) { setTimeout(res, 380); });
+    }
+    try { if (r860 && r860.finishCompound) r860.finishCompound(applied); } catch (eF0) {}
+    var reply = '네! ' + steps.length + '개를 차례대로 포개서 열었어요 — ' + steps.join(' → ') + '.\n뒤로가기를 누르면 한 겹씩 닫혀요.';
+    try { window.__talkCompoundLast = { text: origText, applied: applied.slice(), reply: reply, at: Date.now() }; } catch (eL0) {}
+    return { applied: applied, replies: replies, reply: reply };
+  }
+
   async function handleUserText(text, opts) {
     opts = opts || {};
     text = String(text || '').replace(/\s+/g, ' ').trim();
@@ -5511,6 +5634,32 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* ══ v860 — 1안: 복합 명령(한 문장에 2개 이상 실행 의도) → /api/intent actions[] 순서대로 포개기 ══
+       · 복합 문장으로 보일 때만 먼저 시도 — 아니면(단일 의도·일상 대화) 기존 흐름 100% 그대로(회귀 금지) */
+    try {
+      if (window.__rk860 && window.__rk860.looksCompound && window.__rk860.looksCompound(text)) {
+        var rk860Handled = await handleCompoundCmd(text);
+        if (rk860Handled) return;
+      }
+    } catch (eCmp860) {}
+    /* ══ v860 — 2안: 만능 카메라 판독 칩 이름(«번호판 읽어줘»·«명함 읽어줘»·«사업자등록증 읽어줘» …) → 그 칩 선택된 채 카메라 오픈 ══ */
+    try {
+      var rk860Cam = (window.__rk860 && window.__rk860.camCmdIntent) ? window.__rk860.camCmdIntent(text) : null;
+      if (rk860Cam) {
+        if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+        if (state.rec) stopRec('cancel');
+        if (state.speaking) stopSpeak(false);
+        state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+        noteActivity(); updateAuto(); updateRekki();
+        addBubble('user', text);
+        state.history.push({ role: 'user', content: text });
+        if (rk860Cam.outside) { finishWithReply(rk860Cam.reply, { intent: 'camera', command: rk860Cam.code }, null); return; }
+        var rk860CamOk = false; try { rk860CamOk = openTalkCam(); } catch (eC860o) {}
+        if (rk860CamOk) { try { window.__rk860.camSelect(rk860Cam.code); } catch (eC860s) {} }
+        finishWithReply(rk860CamOk ? ('네! 만능 카메라 ‘' + rk860Cam.label + '’ 칩을 켰어요. 찍으면 바로 판독해요.') : '만능 카메라를 열지 못했어요. 아래 [만능 카메라] 버튼을 눌러 주세요.', { intent: 'camera', command: rk860Cam.code }, null);
+        return;
+      }
+    } catch (eC860c) {}
     /* v837 — 내 연락처(IndexedDB · 이 폰 전용) + 음성/톡/글 «OOO 전화» 즉시 연결
        (우선순위 ① 내 폰 연락처 → ② 공개 업체 명부 · 외부 서버 전송 0건 · assets/rk-v837.js) */
     try {
@@ -14001,6 +14150,8 @@
     var place = String(cmd.place || '').trim();
     var prevPlace = String(cctvState.place || '');
     cctvState.place = place;
+    /* v860 — 말귀 → 도로 CCTV 4구분·빠른 필터 선택(고속도로/일반국도/전용도로/시내도로 · 내 주변 · 정체·소통 · 교통 정보 · 6곳 보기 · 사고·돌발 · 지도) */
+    try { if (window.__rk860 && window.__rk860.onCctvOpen) window.__rk860.onCctvOpen(cmd.raw || '', place); } catch (eC860) {}
     if (place || prevPlace) {
       cctvState.doc = null; cctvState.rendered = false;
       cctvState.loading = false; cctvState.loadingP = null;
@@ -14010,7 +14161,13 @@
       if (place) window.__talkCctvFilter = null;
     } catch (eCq0) {}
     openView('cctv', { raw: cmd.raw || '', place: place, kw: place });
-    try { openGenuineCctv(place ? ('place:' + place) : ''); } catch (eGcC) {}   /* v809 — 도로 CCTV 말귀 → 정품 4+1 실시간 CCTV (v814j: 지역 키워드 = 검색칸·중심 좌표) */
+    try {
+      /* v860 — 전용도로·시내도로(공개 영상 없음)는 4+1 실시간 시트를 다른 영상으로 채우지 않는다 */
+      if (window.__rk860 && window.__rk860.cctvEmptyNow && window.__rk860.cctvEmptyNow()) {
+        var _sh860 = document.getElementById('cctv-sheet');
+        if (_sh860 && !_sh860.hidden && typeof window.rkCctvClose === 'function') { try { window.rkCctvClose(); } catch (e860c) {} }
+      } else openGenuineCctv(place ? ('place:' + place) : '');
+    } catch (eGcC) {}   /* v809 — 도로 CCTV 말귀 → 정품 4+1 실시간 CCTV (v814j: 지역 키워드 = 검색칸·중심 좌표) */
     if (cmd.over) { try { showOverSixNotice('cctv', cmd.requested); } catch (e0) {} }
     noteActivity(); updateAuto();
     return { cctv6: true, n: 6, layout: ['cctv'], label: place ? (place + ' 주변 도로 CCTV') : '도로 CCTV', over: !!cmd.over, requested: cmd.requested || 6, place: place };
@@ -16252,7 +16409,12 @@
     else return false;
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
-    if (key === 'cam') return openTalkCam();
+    if (key === 'cam') {
+      /* v860 — 메뉴 이름이 판독 칩으로 연결(«번호판 인식» → 번호판 칩 · «주변 유가 조회» → 위치 조회 권고) */
+      var okc860 = openTalkCam();
+      try { if (okc860 && window.__rk860 && window.__rk860.camSelectByName) window.__rk860.camSelectByName(name || ''); } catch (eCam860) {}
+      return okc860;
+    }
     if (key === 'fn:openFeedback') { openFeedback(); return true; }   /* v816e ⑦ — 홈 «피드백·개선 문의» 카드 */
     if (key === 'fn:rk816pTrOpen') { try { if (typeof window.rk816pTrOpen === 'function' && window.rk816pTrOpen()) return true; } catch (eTrP) {} return false; }   /* v816p — 홈 11/11 «외국인 대화» 카드 */
     if (key === 'fn:rk840SmartOpen') { try { if (typeof window.rk840SmartOpen === 'function' && window.rk840SmartOpen()) return true; } catch (eSmP) {} return false; }   /* v840 — 신규 «스마트 차량 연결» 카드 */
@@ -22471,6 +22633,14 @@
     }
   } catch (eRdg0) {}
   function openGenuineCctv(sub) {
+    /* v860 — 전용도로·시내도로: 공개 실시간 영상이 없으므로 4+1 시트를 열지 않는다(빈 시트로 다른 영상 채움 금지) */
+    try {
+      if (!sub && window.__rk860 && window.__rk860.cctvEmptyNow && window.__rk860.cctvEmptyNow()) {
+        var _sh860g = document.getElementById('cctv-sheet');
+        if (_sh860g && !_sh860g.hidden && typeof window.rkCctvClose === 'function') { try { window.rkCctvClose(); } catch (e860cg) {} }
+        return true;
+      }
+    } catch (e860g0) {}
     if (state.rec) stopRec('cancel');
     if (state.speaking) stopSpeak(false);
     openTalkBundle('cctvroom', sub || '');

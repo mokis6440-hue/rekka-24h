@@ -120,9 +120,11 @@
     var tx = id('dvRadarTx');
     if (tx) {
       var s0 = String(tx.textContent || '').trim();
-      if (s0 && s0.indexOf('관제 중') >= 0 && !/^[\d.]+km 관제 중$/.test(s0)) {
+      /* v860(실폰 09:40 긴급) — 360~384dp 폭에서도 절대 안 잘리게 «1차 5km 관제 중» 으로 통일
+         (v840 틱이 /차\s/ 가 없으면 «1차 5km 반경 이내 관제 중» 으로 되돌리므로 차수 표기를 유지한다) */
+      if (s0 && s0.indexOf('관제 중') >= 0 && !/^\d차\s+[\d.]+km\s+관제 중$/.test(s0)) {
         var m = s0.match(/^(\d)차\s+([\d.]+)\s*km\s*(?:반경\s*이내\s*)?관제\s*중/);
-        if (m) { tx.setAttribute('data-rk859-full', s0); tx.textContent = m[2] + 'km 관제 중'; }
+        if (m) { tx.setAttribute('data-rk859-full', s0); tx.textContent = m[1] + '차 ' + m[2] + 'km 관제 중'; }
       }
     }
     var qs = id('rk853DvQuickSub');

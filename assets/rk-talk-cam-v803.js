@@ -159,7 +159,9 @@
     geoAt: 0, geoAcc: 0, geoName: null, geoStatus: 'idle', geoP: null,
     lastBundle: null, saves: 0,
     /* v848 — 문서 자동 촬영 */
-    docAutoOn: true, docAutoTimer: 0, docAutoState: null, docAutoCount: 0, docAutoPrev: null, docSignal: ''
+    docAutoOn: true, docAutoTimer: 0, docAutoState: null, docAutoCount: 0, docAutoPrev: null, docSignal: '',
+    /* v860 — 만능 카메라 판독 칩 mode (auto/accident/tow/plate/warning/card/carreg/bizreg/hand/tire/partprice/bundle4) */
+    visionMode: 'auto', visionModeAt: 0
   };
 
   /* ── 타임마크(날짜·시각·위치 요약) ────────────────────────────────────── */
@@ -880,7 +882,10 @@
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
     S.shots = []; S.capturing = false; S.bundleBusy = false; S.lastBundle = null;
-    setPurpose('렉카연대 24시 · 사진판독 카메라', '무엇이든 자동 분류 · 일상·사물 · 서류 · 차량·부품');
+    /* v860 — 대표 이름 «만능 카메라» + 안쪽 판독 칩(자동 분류 기본) */
+    S.visionMode = 'auto';
+    try { ctCam.setAttribute('data-vision-mode', 'auto'); } catch (eVm0) {}
+    setPurpose('만능 카메라', '판독 칩을 고르거나 그냥 찍으면 자동 분류');
     setGuide(typeof guide === 'string' ? guide : '');
     S.labelShot = ''; S.labelText = ''; S.labelMed = false; S.labelMode = 'label'; S.labelCanvas = null; S.labelRes = null;
     S.photoRow = null; S.photoMedia = null;
@@ -994,6 +999,23 @@
     if (purposeMain && main) purposeMain.textContent = main;
     if (purposeSub && sub) purposeSub.textContent = sub;
   }
+  /* v860 — 2안: 만능 카메라 판독 칩 mode 분리 연결 — visionPost 가 /api/vision 본문에 mode(·camMode) 를 실어 보낸다 */
+  var VISION_MODE_LABEL = { auto: '자동 분류', accident: '사고·부품', tow: '차량·특장', plate: '번호판', warning: '경고등', card: '명함', carreg: '차량등록증', bizreg: '사업자등록증', hand: '손글씨', tire: '타이어', partprice: '부품 가격', bundle4: '현장 4컷', fuel: '주변 유가' };
+  var VISION_PRECISE = { accident: 1, tow: 1, plate: 1, doc: 1, bizreg: 1, carreg: 1, card: 1 };
+  function setVisionMode(code, byUser) {
+    code = String(code || 'auto').trim().toLowerCase();
+    if (!VISION_MODE_LABEL[code]) code = 'auto';
+    S.visionMode = code; S.visionModeAt = Date.now();
+    var lb = VISION_MODE_LABEL[code] || '자동 분류';
+    if (purposeMain) purposeMain.textContent = '만능 카메라';
+    if (purposeSub) purposeSub.textContent = (code === 'auto') ? '판독 칩을 고르거나 그냥 찍으면 자동 분류' : ('판독 칩 · ' + lb + (VISION_PRECISE[code] ? ' · 정밀 판독' : ''));
+    if (code === 'bundle4') setGuide('현장 4컷 — 여러 각도로 4장 찍고 [저장 · 분석]을 누르면 종합 판독해요');
+    else if (S.guide && /^현장 4컷/.test(S.guide)) setGuide('');
+    try { window.__talkCamMode = S.visionMode; window.__talkCamModeAt = S.visionModeAt; ctCam.setAttribute('data-vision-mode', code); } catch (e0) {}
+    try { if (window.__rk860 && typeof window.__rk860.syncCamChips === 'function') window.__rk860.syncCamChips(); } catch (e1) {}
+    return S.visionMode;
+  }
+  function getVisionMode() { return S.visionMode || 'auto'; }
   function loadPhotoMemo() { try { return String(localStorage.getItem(PHOTO_MEMO_KEY) || '').slice(0, 300); } catch (e) { return ''; } }
   function savePhotoMemo(v) { try { localStorage.setItem(PHOTO_MEMO_KEY, String(v == null ? '' : v).slice(0, 300)); } catch (e) {} }
   function updateShotUI() {
@@ -1369,6 +1391,7 @@
       var merged = mergeBundleResults(outs, shots.length);
       if (!merged) { try { if (t.failPhotoAr) t.failPhotoAr(); } catch (e5) {} showAnaPanel('fail'); finishAi(t, REPLY_FAIL, false); return; }
       try { if (window.__talkCamOnResult) window.__talkCamOnResult(merged); } catch (e6) {}
+      try { if (window.__rk860 && window.__rk860.onVisionResult) window.__rk860.onVisionResult(merged, S.visionMode || 'auto'); } catch (eR860b) {}
       var reply = '📷 사진 ' + shots.length + '장 종합 묶음 판독\n' + formatVision(merged);
       if (memo) reply += '\n📝 기타 사항: ' + memo;
       showAnaPanel('done', merged, reply);
@@ -1425,6 +1448,16 @@
 
   /* ── 자동 판독(/api/vision) → talk 톡방 말풍선 ─────────────────────────── */
   function visionPost(payload, timeoutMs) {
+    /* v860 — /api/vision 요청 본문에 판독 칩 mode 실기: 단일 촬영=visionMode · 묶음=bundle+camMode · ask/table/translate 는 그대로 */
+    try {
+      if (payload) {
+        var m0 = String(payload.mode || '').trim();
+        if (!m0) payload.mode = (S.visionMode && S.visionMode !== 'auto') ? S.visionMode : 'auto';
+        else if (m0 !== 'ask' && m0 !== 'table' && m0 !== 'translate' && m0 !== 'bundle' && S.visionMode && S.visionMode !== 'auto') payload.mode = S.visionMode;
+        if (m0 === 'bundle' || payload.mode === 'bundle') payload.camMode = S.visionMode || 'auto';
+        try { window.__talkCamLastPayload = { mode: payload.mode, camMode: payload.camMode || '', at: Date.now() }; } catch (eM1) {}
+      }
+    } catch (eM0) {}
     return new Promise(function (resolve, reject) {
       var ctl = null; try { ctl = new AbortController(); } catch (e) {}
       var tm = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} reject(new Error('timeout')); }, timeoutMs || 45000);
@@ -2143,9 +2176,12 @@
     try { t.scrollBottom && t.scrollBottom(); } catch (eSb) {}
     updatePipBadge('analyzing');
     showAnaPanel('analyzing');   /* v848 — 오른쪽 분석 패널 자동 표시 */
-    /* v818 — 판독 전에 경량본(1024·0.8)으로 압축해 보낸다. 원본은 S.shotData 에 그대로 남는다 */
-    compressForSend(dataURL, 1024, 0.8).then(function (comp) {
-      try { window.__talkCamCompressed = { origLen: comp.origLen, sendLen: comp.sendLen, w: comp.w, h: comp.h, at: Date.now() }; window.__talkCamOrig = { len: dataURL.length, at: Date.now() }; } catch (eC0) {}
+    /* v818 — 판독 전에 경량본(1024·0.8)으로 압축해 보낸다. 원본은 S.shotData 에 그대로 남는다
+       v860 — 정밀 판독 칩(사고·부품·차량·번호판·정밀 문서)만 긴 변 1280px·0.82 로 올려 보낸다(max 1280px) */
+    var vmd0 = S.visionMode || 'auto';
+    var vPrec0 = !!(VISION_PRECISE[vmd0]);
+    compressForSend(dataURL, vPrec0 ? 1280 : 1024, vPrec0 ? 0.82 : 0.8).then(function (comp) {
+      try { window.__talkCamCompressed = { origLen: comp.origLen, sendLen: comp.sendLen, w: comp.w, h: comp.h, at: Date.now(), mode: vmd0, maxDim: vPrec0 ? 1280 : 1024 }; window.__talkCamOrig = { len: dataURL.length, at: Date.now() }; } catch (eC0) {}
       return visionPost({ image: comp.dataUrl }, 45000);
     }).then(function (j) {
       if (seq !== S.analyzeSeq) return;
@@ -2155,6 +2191,8 @@
       try { if (res) window.__talkCamLastRes = res; } catch (eR819) {}   /* v819 — 명함·문서 결과를 docscan 명함 패널이 그대로 이어받는다 */
       /* v806 — 번호판 찍기([📷 번호판 찍기]) 등 외부 결과 훅 */
       try { if (window.__talkCamOnResult) window.__talkCamOnResult(res); } catch (eOr) {}
+      /* v860 — 서류 칸 자동삽입 확대(번호판·차량등록증·명함·사업자등록증 → 구난동의서·표준요금계산서·내 위치 전송) */
+      try { if (window.__rk860 && window.__rk860.onVisionResult) window.__rk860.onVisionResult(res, S.visionMode || 'auto'); } catch (eR860) {}
       var reply = res ? formatVision(res) : '';
       if (reply) {
         var _memo = loadPhotoMemo();
@@ -2588,7 +2626,7 @@
 
   /* 검증용 핸들(읽기 성격) */
   window.__talkCam = {
-    state: S,
+    state: S, setVisionMode: setVisionMode, getVisionMode: getVisionMode,
     open: open, close: close, toPip: toPip, toFull: toFull, shoot: shoot,
     toggleTorch: toggleTorch, handleTalkText: handleTalkText, analyzeShot: analyzeShot,
     formatVision: formatVision, mergeBundleResults: mergeBundleResults, isOpen: function () { return !!S.open; }, getMode: function () { return S.mode; },
