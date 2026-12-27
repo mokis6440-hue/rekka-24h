@@ -504,16 +504,17 @@
     } catch (e0) {}
   }
 
-  /* ── ④ ② 렉카연대 접수 — 동의 접힘 · 접수 버튼 항상 터치 가능 · 필수 항목 안내 ── */
+  /* ── ④ ② 렉카연대 접수 — 동의 완료 1줄(보기 ▾ = 동의 문구만 펼침 · 큰 체크박스 박스는 숨김) · 접수 버튼 항상 터치 가능 · 필수 항목 안내 ── */
   function syncConsent() {
     var sub = id('dvSubRekka'); if (!sub) return;
     var ck = id('dvRekkaConsent'); if (!ck) return;
     var ok = !!ck.checked;
     if (sub.classList.contains('rk860g-consent-ok') !== ok) sub.classList.toggle('rk860g-consent-ok', ok);
-    if (!ok && sub.classList.contains('rk860g-consent-open')) {
-      sub.classList.remove('rk860g-consent-open');
+    if (sub.classList.contains('rk860g-consent-open')) sub.classList.remove('rk860g-consent-open');
+    if (!ok && sub.classList.contains('rk860o-cv-open')) {
+      sub.classList.remove('rk860o-cv-open');
       var done = id('rk860gConsentDone');
-      if (done) { done.setAttribute('aria-expanded', 'false'); var i = done.querySelector('i'); if (i) i.textContent = '다시 보기 ›'; }
+      if (done) { done.setAttribute('aria-expanded', 'false'); var i = done.querySelector('i'); if (i) i.textContent = '보기 ▾'; }
     }
   }
   function syncRekkaBtn() {
@@ -547,14 +548,21 @@
       var done = document.createElement('button');
       done.type = 'button'; done.id = 'rk860gConsentDone'; done.className = 'rk860g-consent-done';
       done.setAttribute('aria-expanded', 'false');
-      done.innerHTML = '<span class="rk860g-cd-ic" aria-hidden="true">✅</span><b>개인정보 이용 동의 완료</b><i>다시 보기 ›</i>';
+      done.innerHTML = '<span class="rk860g-cd-ic" aria-hidden="true">✅</span><b>개인정보 이용 동의 완료</b><i>보기 ▾</i>';
       done.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
-        var open = sub.classList.toggle('rk860g-consent-open');
-        done.setAttribute('aria-expanded', open ? 'true' : 'false');
-        var i = done.querySelector('i'); if (i) i.textContent = open ? '접기 ▴' : '다시 보기 ›';
         var c2 = id('dvRekkaConsent'); if (c2) c2.checked = true;
-        syncConsent();
+        var tx = id('rk860oConsentTx');
+        if (!tx && lbl) {
+          tx = document.createElement('div'); tx.id = 'rk860oConsentTx'; tx.className = 'rk860o-cv-tx';
+          var src = lbl.querySelector('span');
+          tx.textContent = String((src || lbl).textContent || '').replace(/\s+/g, ' ').trim();
+          if (done.parentNode) done.parentNode.insertBefore(tx, done.nextSibling);
+        }
+        if (!(c2 && c2.checked)) { syncConsent(); return; }
+        var open = sub.classList.toggle('rk860o-cv-open');
+        done.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var i = done.querySelector('i'); if (i) i.textContent = open ? '접기 ▴' : '보기 ▾';
       });
       if (lbl.parentNode) lbl.parentNode.insertBefore(done, lbl.nextSibling);
     }
@@ -612,7 +620,7 @@
       if (mi) { mi.value = telFmt(myVal); mi.addEventListener('input', function () { mi.value = telFmt(mi.value); }); }
       var acts = document.createElement('div'); acts.id = 'rk860gShActs';
       acts.innerHTML = '<button type="button" id="rk860gShShare" aria-label="공유하기 — 폰 기본 공유 시트로 내 위치 링크 공유"><span aria-hidden="true">📤</span>공유하기</button>'
-        + '<button type="button" id="rk860gShNav" aria-label="내비 실행 — 티맵·카카오내비·네이버지도로 길찾기"><span aria-hidden="true">✈</span>내비 실행</button>';
+        + '<button type="button" id="rk860gShNav" aria-label="내비 실행 — 티맵·카카오내비·네이버지도로 길찾기"><span class="rk860g-nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.6 3.4 3.4 10.9l7.4 2.4 2.4 7.4z"></path><path d="M20.6 3.4 9.6 13"></path></svg></span>내비 실행</button>';
       sub.insertBefore(acts, fhint || null);
       if (fhint) sub.appendChild(fhint);
       acts.addEventListener('click', function (e) {
