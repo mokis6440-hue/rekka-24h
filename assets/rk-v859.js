@@ -295,6 +295,16 @@
     try { window.__rk859Mode = { mode: m, phone: (id('dvRekkaPhone') || {}).value || '', car: (id('dvRekkaCar') || {}).value || '', at: Date.now() }; } catch (e1) {}
     tickRekkaModes();
   }
+  /* v860p — 주소 줄: 이모지(📍) 대신 «고정 SVG 핀 1개 + 주소 글자» 를 주소가 바뀔 때만 1회 렌더
+     (rk-v845 svgify 가 이모지를 SVG 로 바꾸며 textContent 비교가 매 tick 어긋나 빨간 📍 ↔ SVG 핀 무한 깜빡임 → 0) */
+  var RK859_PIN = '<span class="rk845-svg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21.2s6.7-6.6 6.7-10.9a6.7 6.7 0 1 0-13.4 0c0 4.3 6.7 10.9 6.7 10.9Z"></path><circle cx="12" cy="10.2" r="2.5"></circle></svg></span>';
+  function rk859AddrSet(al, text) {
+    if (!al) return;
+    var s = String(text == null ? '' : text);
+    if (al.__rk859Addr === s && al.firstChild) return;
+    al.__rk859Addr = s;
+    al.innerHTML = RK859_PIN + ' ' + s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
   function tickRekkaModes() {
     var sub = id('dvSubRekka'); if (!sub || !sub.offsetHeight) return;
     if (!id('rk859ModeTabs')) {
@@ -303,8 +313,9 @@
       box.innerHTML = '<button type="button" role="tab" data-rk859-mode="personal">개인 (비회원)</button><button type="button" role="tab" data-rk859-mode="member">등록 고객</button>';
       var addr = document.createElement('div'); addr.id = 'rk859AddrLine'; addr.className = 'rk859-addrline';
       var bl = sub.querySelector('.dv-backline');
-      if (bl && bl.nextSibling) sub.insertBefore(box, bl.nextSibling); else sub.insertBefore(box, sub.firstChild);
-      sub.insertBefore(addr, box.nextSibling);
+      /* v860p — ① 위치 공유와 동일: «‹ 3가지 선택으로» 바로 아래 주소 줄 → 그 아래 모드 탭 */
+      if (bl && bl.nextSibling) sub.insertBefore(addr, bl.nextSibling); else sub.insertBefore(addr, sub.firstChild);
+      sub.insertBefore(box, addr.nextSibling);
       box.addEventListener('click', function (e) {
         var b = e.target && e.target.closest ? e.target.closest('[data-rk859-mode]') : null; if (!b) return;
         e.preventDefault(); e.stopPropagation();
@@ -318,18 +329,19 @@
       try { window.__rk859Mode = { mode: want0, phone: (id('dvRekkaPhone') || {}).value || '', car: (id('dvRekkaCar') || {}).value || '', at: Date.now() }; } catch (e0) {}
     }
     var tabs = id('rk859ModeTabs');
-    /* 항상 헤더(backline) 바로 아래 — 출동 증상보다 위에 고정 */
+    /* v860p — 항상 헤더(backline) 바로 아래 = 주소 줄(children[1]) · 그 아래 모드 탭(children[2]) · 출동 증상보다 위 */
     try {
-      if (tabs && sub.children[1] !== tabs) sub.insertBefore(tabs, sub.children[1] || null);
       var adEl = id('rk859AddrLine');
-      if (adEl && sub.children[2] !== adEl) sub.insertBefore(adEl, sub.children[2] || null);
+      if (adEl && sub.children[1] !== adEl) sub.insertBefore(adEl, sub.children[1] || null);
+      if (tabs && sub.children[2] !== tabs) sub.insertBefore(tabs, sub.children[2] || null);
     } catch (ePos) {}
     var m = sub.getAttribute('data-rk859-mode') || 'personal';
     var bs = tabs.querySelectorAll('[data-rk859-mode]');
     for (var i = 0; i < bs.length; i++) {
       var on = bs[i].getAttribute('data-rk859-mode') === m;
       if (bs[i].classList.contains('on') !== on) bs[i].classList.toggle('on', on);
-      bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      /* v860p — 이미 맞는 aria-selected 를 매 tick 다시 쓰지 않음(무의미 DOM 변경 0) */
+      if (bs[i].getAttribute('aria-selected') !== (on ? 'true' : 'false')) bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     var al = id('rk859AddrLine');
     if (al) {
@@ -339,11 +351,11 @@
       if (!a) {
         if (!S.adrTryAt || (Date.now() - S.adrTryAt) > 15000) {
           S.adrTryAt = Date.now();
-          adrFetch(gp.lat, gp.lng).then(function (f) { if (f && f.address) { try { window.__goNowAddr = f.address; } catch (e1) {} var el = id('rk859AddrLine'); if (el) el.textContent = '📍 ' + f.address; } });
+          adrFetch(gp.lat, gp.lng).then(function (f) { if (f && f.address) { try { window.__goNowAddr = f.address; } catch (e1) {} rk859AddrSet(id('rk859AddrLine'), f.address); } });
         }
       }
-      var tx = a ? ('📍 ' + a) : ((S.adrTryAt && (Date.now() - S.adrTryAt) > 4000) ? ('📍 위치 확인 필요 · ' + Number(gp.lat).toFixed(4) + ', ' + Number(gp.lng).toFixed(4)) : '📍 위치 확인 중…');
-      if (al.textContent !== tx) al.textContent = tx;
+      var tx = a ? a : ((S.adrTryAt && (Date.now() - S.adrTryAt) > 4000) ? ('위치 확인 필요 · ' + Number(gp.lat).toFixed(4) + ', ' + Number(gp.lng).toFixed(4)) : '위치 확인 중…');
+      rk859AddrSet(al, tx);
     }
   }
 

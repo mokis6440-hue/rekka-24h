@@ -612,7 +612,8 @@
     if (!carBox) { var ins = qa('.dv-fld', sub).filter(function (x) { return /(차종|번호판|차량)/.test(txt(x)); }); carBox = ins.length ? ins[0] : null; }
     /* 순서: (v859 헤더·모드탭·주소줄) → 증상(chipBox) → 연락처(phoneBox) → 차종/번호판(carBox) */
     var back = q('.dv-backline', sub);
-    var v859anchor = id('rk859AddrLine') || id('rk859ModeTabs');
+    /* v860p — 주소 줄이 탭 «위» 로 올라가(v859) 증상 칸은 반드시 모드 탭 뒤에 — 앵커를 탭 우선으로 */
+    var v859anchor = id('rk859ModeTabs') || id('rk859AddrLine');
     var after = v859anchor || back;
     if (chipBox.previousElementSibling !== after) {
       if (after && after.nextSibling) sub.insertBefore(chipBox, after.nextSibling); else sub.insertBefore(chipBox, sub.firstChild);
