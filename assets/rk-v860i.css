@@ -1,0 +1,66 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v860i.css — v860i 로컬 미리보기 보조 레이어 (커밋·배포 전용 아님 · rk-v860h 무수정)
+   「클린 3총사」 맥락 반응 투명 모션 무대 (#rk860iStage)
+     · 비·우천·빗길·장마·소나기        → rk-alpha-rain-20261227.webm  (비 오는 날 레키)
+     · 눈·폭설·설경·겨울·블랙아이스·눈길 → rk-alpha-snow-20261227.webm  (눈 맞는 오! 레키)
+     · 맛집·치킨·배고파·닭다리·야식·점심·저녁·식사 → rk-alpha-yummy-20261227.webm (닭다리 별눈 레키)
+   원칙
+     · 투명 알파 그대로 — 배경·테두리·그림자 박스 0 (드롭섀도만)
+     · 대화방 오른쪽 아래(입력 바 바로 위) — 상단 50/50 작업 상태 알약(#rk860gPill)과 세로로 분리
+     · 반응이 떠 있는 동안 말풍선 영역(#bubbles) padding-bottom 을 무대 높이만큼 확보 → 말풍선 가림 0
+     · 유튜브·도로 CCTV·요금표·바로출동·미니 창 등 다른 화면이 열리면 JS 가 자동 숨김
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html body #rk860iStage{
+  position: fixed !important;
+  right: var(--rk860i-r, 10px) !important;
+  bottom: var(--rk860i-b, 84px) !important;
+  left: auto !important;
+  top: auto !important;
+  width: var(--rk860i-w, 111px) !important;
+  height: auto !important;
+  min-width: 0 !important; max-width: none !important;
+  margin: 0 !important; padding: 0 !important;
+  z-index: 60 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border: 0 !important; outline: 0 !important; box-shadow: none !important;
+  opacity: 0; visibility: hidden;
+  transform: translateY(10px) scale(.96);
+  transform-origin: 50% 100%;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2, .8, .25, 1), visibility 0s linear .22s;
+  will-change: opacity, transform;
+}
+html body #rk860iStage.is-on{
+  opacity: 1; visibility: visible;
+  transform: translateY(0) scale(1);
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2, .8, .25, 1);
+}
+html body #rk860iStage[hidden]{ display: none !important; }
+
+html body #rk860iStage .rk860i-vid{
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: none !important; min-width: 0 !important;
+  aspect-ratio: 512 / 910;
+  background: transparent !important;
+  border: 0 !important; outline: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  filter: drop-shadow(0 10px 16px rgba(2, 12, 36, .22));
+  transform: none !important;
+  pointer-events: none !important;
+  -webkit-user-drag: none; user-select: none;
+}
+
+/* 반응 무대가 떠 있는 동안 말풍선 스크롤 영역 아래 여유 — 마지막 말풍선이 무대 위에서 끝난다 */
+html[data-rk860i].rk860i-pad #bubbles.tr-bubbles{
+  padding-bottom: var(--rk860i-pb, 0px) !important;
+}
+
+@media (prefers-reduced-motion: reduce){
+  html body #rk860iStage,
+  html body #rk860iStage.is-on{ transition: none !important; transform: none !important; }
+}
