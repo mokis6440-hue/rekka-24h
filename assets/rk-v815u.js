@@ -275,7 +275,7 @@
     lines.push('위치 ' + _ad858 + (addrReal(_ad858) ? '' : (' · ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5))));
     lines.push('차량 ' + carInfo());
     lines.push('상태 ' + sym + (['견인', '사고', '구난'].indexOf(sym) >= 0 ? ' · 긴급출동 요청' : ' · 출동 요청'));
-    lines.push('보험사 ' + (ins ? (ins.name + ' (사고접수 ' + ins.tel + ')') : '가입 보험사 미선택'));
+    lines.push('보험사 ' + (ins ? (ins.name + (ins.tel ? (' (사고접수 ' + ins.tel + ')') : ' (직접 입력 · 번호는 직접 확인)')) : '가입 보험사 미선택'));   /* v860s — 직접 입력(번호 없음) 표시 */
     if (np) lines.push('국가지점번호 ' + np);
     var rises = [];
     if (isNight(d)) rises.push('야간(20~06시) +30%');

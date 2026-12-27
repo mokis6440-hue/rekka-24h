@@ -1,0 +1,563 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v860s.css — v860s [로컬 미리보기 전용 — 커밋·배포 전용 아님 · sw.js/worker.js 무수정]
+   이번 묶음: 28 · 29 · 32 · 33 · 34 · 35 · 36 + v860r < > 숨김
+    ① v860r 잔여 — 내 위치 전송 시트(data-rk860r-gosheet="1") 열림 → 좌우 ‹ ›(.rk840-side) 도 숨김
+    ② 28번 — ② 주변 CCTV: «원터치 출동 접수» 카드 숨김 · 영상 2칸 위~아래 꽉 채움 ·
+              [③ 실시간 관제 화면으로 이동] 겹침 0 하단 배치 · 가운데 이름 잘림(줄바꿈) 해소 ·
+              전체화면(100dvh)+핀치 줌 뷰어(#rk860sVfs · rk-v860.js zoom.attach 재사용)
+    ③ 29번 — ④ 사고·보험: «문자전용 / 010-4949-1079» 2줄 · [보험사 전화 연결] 밝은 파스텔
+              (#dbeafe / #1e3a8a / #93c5fd) · 하단 국가지점번호 안내 여백 확보 ·
+              ②·④ 상단 줄([● 전국 관제] [N차 관제 중]) 좌우 균등 꽉 채우기(.rk860s-topfill)
+    ④ 32번 — [위성] 중앙 레이더 링·파장: 파장 확대(.dv-wave)·두꺼운 면(.dv-sweep)·핀 링 파장
+              애니메이션 제거 → 항상 1~1.2px 얇은 파랑·빨강·주황 동심원 링 고정
+    ⑤ 35번 — LED 교차 & 단계별 투톤 발사:
+              [● 전국 관제](#rk840Nation>i) · [● 내위치공유하기](#dvSendBtn::before) 빨강↔녹색 교차
+              [● ● ● N차 관제 중](#rk832Lights) — 1차 빨강↔노랑 · 2차 노랑↔초록 · 3차 초록↔빨강
+              (코어+외곽 글로우 교차 · prefers-reduced-motion 존중)
+    ⑥ 33번 — 구난동의서: [등록증](연스카이) · [피견인차](연앰버) · [내 차](연민트) 3색 ·
+              상단 진파랑 바 · [저장하기](연하늘) · [A4 인쇄/PDF](연인디고) 파스텔 통일 ·
+              상단 중복 ✕ 정리 · 서명 안내 1줄(«탭하여 크게 서명») ·
+              피견인차 전용 정보/내 차 정보(피견인차 · 가입하기) 패널
+    ⑦ 34번 — 보험사 선택 전종(손해보험사·공제조합) + «물류회사 / 개인 회사 (직접 입력)» 입력칸
+    ⑧ 36번 — 선택된 탭에만 6px 글로우 LED 점(::before): ①~④ 단계탭 · 일반/위성 ·
+              사고/고장/배터리/타이어 · 구난동의서 상단 탭([등록증]/[피견인차]/[내 차] · 동의서/요금표/계산서)
+              (입력·접수 폼의 증상 9개 버튼은 점 없이 색·테두리 유지)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+:root { --rk860s-led: #34d399; }
+
+/* ── ① 내 위치 전송 시트 열림 → 좌우 ‹ › 숨김 (시트 닫으면 즉시 복귀) ───────── */
+html[data-rk860r-gosheet="1"] body #goNow .rk840-side,
+html[data-rk860r-gosheet="1"] body #rk840NavPrev,
+html[data-rk860r-gosheet="1"] body #rk840NavNext{
+  display: none !important; visibility: hidden !important; pointer-events: none !important;
+}
+
+/* ══ ⑧ 36번 — 선택된 탭에만 6px 글로우 LED 점 ───────────────────────────────── */
+@keyframes rk860sLedBreath{
+  0%, 100%{ opacity: 1; transform: scale(1); }
+  50%{ opacity: .62; transform: scale(.86); }
+}
+
+/* ①~④ 단계 탭 */
+html[data-rk860s] body #goNow #dvSteps .dv-step{ position: relative; }
+html[data-rk860s] body #goNow #dvSteps .dv-step.is-on::before{
+  content: "" !important; display: inline-block !important; flex: 0 0 auto !important;
+  width: 6px !important; height: 6px !important; min-width: 6px !important; border-radius: 50% !important;
+  margin: 0 1px 0 0 !important; padding: 0 !important; border: 0 !important;
+  background: var(--rk860s-led) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .30), 0 0 7px 1px rgba(52, 211, 153, .95) !important;
+  animation: rk860sLedBreath 1.9s ease-in-out infinite !important;
+}
+html[data-rk860s] body #goNow #dvSteps .dv-step:not(.is-on)::before{ content: none !important; display: none !important; }
+
+/* 일반 / 위성 */
+html[data-rk860s] body #goNow.dv-on #rk834SatGo button{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; padding: 0 10px !important;
+}
+html[data-rk860s] body #goNow.dv-on #rk834SatGo button.is-on::before{
+  content: "" !important; display: inline-block !important; flex: 0 0 auto !important;
+  width: 6px !important; height: 6px !important; min-width: 6px !important; border-radius: 50% !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  background: var(--rk860s-led) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .32), 0 0 7px 1px rgba(52, 211, 153, .95) !important;
+  animation: rk860sLedBreath 1.9s ease-in-out infinite !important;
+}
+html[data-rk860s] body #goNow.dv-on #rk834SatGo button:not(.is-on)::before{ content: none !important; display: none !important; }
+@media (max-width: 380px){
+  html[data-rk860s] body #goNow.dv-on #rk834SatGo button{ padding: 0 6px !important; gap: 3px !important; font-size: 12px !important; }
+}
+
+/* 원터치 출동 접수 — 사고 / 고장 / 배터리 / 타이어 (선택됐을 때만 점) */
+html[data-rk860s] body #goNow #rk853DvQuick button{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+}
+html[data-rk860s] body #goNow #rk853DvQuick button.rk853-q-on::before{
+  content: "" !important; display: inline-block !important; flex: 0 0 auto !important;
+  width: 6px !important; height: 6px !important; min-width: 6px !important; border-radius: 50% !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  background: var(--rk860s-led) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .34), 0 0 7px 1px rgba(52, 211, 153, .95) !important;
+  animation: rk860sLedBreath 1.9s ease-in-out infinite !important;
+}
+html[data-rk860s] body #goNow #rk853DvQuick button:not(.rk853-q-on)::before{ content: none !important; display: none !important; }
+@media (max-width: 380px){
+  html[data-rk860s] body #goNow #rk853DvQuick button{ gap: 2px !important; font-size: 15px !important; }
+}
+
+/* 구난동의서 — 상단 3버튼 [등록증] / [피견인차] / [내 차] (선택·등록 상태에만 점) */
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar > span,
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar > button{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; position: relative !important;
+  width: 100% !important; min-width: 0 !important;
+  height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 2px !important;
+  border-radius: 10px !important; border: 1.5px solid #cbd5e1 !important;
+  font-size: 14.5px !important; font-weight: 900 !important; letter-spacing: -.4px !important; line-height: 1 !important;
+  white-space: nowrap !important; overflow: visible !important;
+  box-shadow: none !important; text-shadow: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+/* 등록증 = 연스카이 / 피견인차 = 연앰버 / 내 차 = 연민트 */
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860s-doc],
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar > span{
+  background: #e0f2fe !important; color: #075985 !important; border-color: #7dd3fc !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role="towed"],
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role="towed"]:not(.on){
+  background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important;
+  box-shadow: none !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role="own"],
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role="own"]:not(.on){
+  background: #d1fae5 !important; color: #065f46 !important; border-color: #6ee7b7 !important;
+  box-shadow: none !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role="towed"].on{
+  background: #fef3c7 !important; color: #92400e !important; border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, .20) !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role="own"].on{
+  background: #d1fae5 !important; color: #065f46 !important; border-color: #10b981 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, .20) !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860s-doc].on{
+  border-color: #0ea5e9 !important; box-shadow: 0 0 0 2px rgba(14, 165, 233, .18) !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role].on::before,
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860s-doc].on::before{
+  content: "" !important; display: inline-block !important; flex: 0 0 auto !important;
+  width: 6px !important; height: 6px !important; min-width: 6px !important; border-radius: 50% !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  background: var(--rk860s-led) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .34), 0 0 7px 1px rgba(52, 211, 153, .95) !important;
+  animation: rk860sLedBreath 1.9s ease-in-out infinite !important;
+}
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role]:not(.on)::before,
+html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860s-doc]:not(.on)::before{ content: none !important; display: none !important; }
+@media (max-width: 380px){
+  html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar > span,
+  html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar > button{ font-size: 13.5px !important; gap: 3px !important; }
+}
+
+/* 구난동의서 상단 탭 (동의서 / 요금표 / 계산서) — 선택된 탭에만 점 */
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-tab{ position: relative; }
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-tab.on::before{
+  content: "" !important; display: inline-block !important; flex: 0 0 auto !important;
+  width: 6px !important; height: 6px !important; min-width: 6px !important; border-radius: 50% !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  background: var(--rk860s-led) !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .30), 0 0 7px 1px rgba(52, 211, 153, .95) !important;
+  animation: rk860sLedBreath 1.9s ease-in-out infinite !important;
+}
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-tab:not(.on)::before{ content: none !important; display: none !important; }
+@media (max-width: 380px){
+  html[data-rk860s] body .tr-view-docset #rk819Top .r819-tab{ gap: 3px !important; font-size: 12.5px !important; }
+}
+
+/* ══ ② 28번 — ② 주변 CCTV 꽉 채우기 + 겹침 0 + 이름 잘림 해소 ─────────────── */
+/* 원터치 출동 접수 카드 숨김 (②·④) — ②는 이번에 추가 */
+html[data-rk860s] body #goNow[data-dvstep="2"] #rk853DvQuick{
+  display: none !important; visibility: hidden !important; pointer-events: none !important;
+}
+/* ② pane: 하단 독(70) 위로 [실시간 관제 화면으로 이동] 버튼이 겹침 0로 내려앉는다 */
+html[data-rk860s] body #goNow #dvP2.dv-pane{
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important;
+}
+html[data-rk860s] body #goNow #dvP2 .dv-pane-in{ gap: 6px !important; }
+/* 영상 2칸이 남는 세로 공간 전부 차지 */
+html[data-rk860s] body #goNow #dvP2 .dv-cctv-main{
+  flex: 1 1 auto !important; min-height: 0 !important; display: flex !important;
+}
+html[data-rk860s] body #goNow #dvP2 #dvCctvMain #gnCctv.gn-cctv{
+  flex: 1 1 auto !important; width: 100% !important; height: 100% !important; min-height: 0 !important;
+  display: grid !important; grid-template-columns: 1fr !important; grid-template-rows: 1fr 1fr !important; gap: 8px !important;
+}
+html[data-rk860s] body #goNow #dvP2 #dvCctvMain #gnCctv .gn-cctv-card{
+  aspect-ratio: auto !important; width: 100% !important; height: 100% !important; min-height: 0 !important;
+}
+html[data-rk860s] body #goNow #dvP2 .dv-p2-spacer{ display: none !important; }
+/* ② 안내문·«← ①로» 은 ①탭·‹ 화살표와 중복 → 숨겨 영상에 자리를 내준다 */
+html[data-rk860s] body #goNow #dvP2 #dvP2Info,
+html[data-rk860s] body #goNow #dvP2 #dvP2Back{ display: none !important; }
+html[data-rk860s] body #goNow #dvP2 #dvToP3{ margin-top: 0 !important; }
+/* 가운데 카메라 이름 — 잘림 없이 줄바꿈 (예: [영동선] 반월터널(인천방향)) */
+html[data-rk860s] body #goNow #dvP2 .gn-cctv-card .gn-cctv-ph{
+  padding: 10px 14px !important; gap: 3px !important;
+  font-size: 14px !important; line-height: 1.3 !important; font-weight: 900 !important;
+  white-space: normal !important; word-break: keep-all !important; overflow-wrap: anywhere !important;
+  max-width: 100% !important; box-sizing: border-box !important; text-align: center !important;
+}
+html[data-rk860s] body #goNow #dvP2 .gn-cctv-card .gn-cctv-ph i{
+  display: block !important; font-style: normal !important; font-size: 11px !important; font-weight: 800 !important; opacity: .85;
+}
+html[data-rk860s] body #goNow #dvP2 .gn-cctv-card .gn-cctv-name{ font-size: 13.5px !important; }
+/* 전체화면 힌트 칩 (라이브 카드) */
+html[data-rk860s] body #goNow #dvP2 .gn-cctv-card .rk860s-fs{
+  position: absolute !important; right: 8px !important; top: 8px !important; z-index: 3 !important;
+  display: none; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: rgba(8, 20, 36, .66) !important; color: #ffffff !important;
+  font-size: 10px !important; font-weight: 900 !important; letter-spacing: -.2px; pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, .28);
+}
+html[data-rk860s] body #goNow #dvP2 .gn-cctv-card.is-live .rk860s-fs{ display: inline-flex !important; }
+html[data-rk860s] body #goNow #dvP2 .gn-cctv-card.is-live .gn-cctv-tap{ display: none !important; }
+
+/* ② 전체화면 뷰어 (100dvh + 핀치 줌·드래그 — rk-v860.js __rk860.zoom.attach 재사용) */
+#rk860sVfs{
+  position: fixed !important; inset: 0 !important; z-index: 9800 !important;
+  width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important;
+  display: flex !important; flex-direction: column !important;
+  background: #020617 !important; color: #ffffff !important;
+  margin: 0 !important; padding: 0 !important;
+}
+#rk860sVfs[hidden]{ display: none !important; }
+#rk860sVfs .rk860s-vfs-hd{
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  height: calc(env(safe-area-inset-top, 0px) + 46px);
+  padding: 0 10px; background: rgba(2, 6, 23, .86);
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+#rk860sVfs .rk860s-vfs-ttl{ flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 900; letter-spacing: -.3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk860sVfs .rk860s-vfs-z{ flex: 0 0 auto; height: 28px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .14); color: #fff;
+  font-size: 11.5px; font-weight: 900; white-space: nowrap; }
+#rk860sVfs .rk860s-vfs-x{ flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .12); color: #fff;
+  font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+#rk860sVfs .rk860s-vfs-stage{
+  flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; touch-action: none; background: #000;
+}
+#rk860sVfs .rk860s-vfs-stage > video,
+#rk860sVfs .rk860s-vfs-stage > img{
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: contain !important; background: #000 !important; display: block !important;
+  will-change: transform;
+}
+#rk860sVfs .rk860s-vfs-hint{
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  padding: 4px 10px; border-radius: 999px; background: rgba(2, 6, 23, .62);
+  font-size: 11px; font-weight: 800; color: #e2e8f0; white-space: nowrap; pointer-events: none;
+}
+
+/* ══ ③ 29번 — ④ 사고·보험 ──────────────────────────────────────────────────── */
+/* 상단 진한 먹색 [보험사 전화 연결] → 밝은 파스텔 (연하늘 #dbeafe / 진남색 #1e3a8a / 테두리 #93c5fd) */
+html[data-rk860s][data-rk859] body #goNow #dvP4 .dv-ins-go,
+html[data-rk860s][data-rk859] body #goNow #dvP4 .dv-ins-go.is-off{
+  background: #dbeafe !important; background-image: none !important;
+  color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important;
+  border: 1.5px solid #93c5fd !important; text-shadow: none !important;
+  box-shadow: 0 4px 10px -8px rgba(30, 58, 138, .38) !important;
+  opacity: 1 !important; filter: none !important;
+}
+/* 문자 (대표폰) 010-4949-1079 → 문자전용 / 010-4949-1079 2줄 (끝자리 잘림 0) */
+html[data-rk860s] body #dvP4 #dvAccSms::after{ content: none !important; display: none !important; }
+html[data-rk860s] body #dvP4 #dvAccSms.rk860s-sms{
+  display: inline-flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 0 !important; line-height: 1.18 !important; white-space: nowrap !important; padding: 0 4px !important;
+  overflow: visible !important; text-overflow: clip !important;
+}
+html[data-rk860s] body #dvP4 #dvAccSms .rk860s-sms1{ display: block; font-size: 11px !important; font-weight: 800 !important; color: #1d4ed8 !important; letter-spacing: -.2px; }
+html[data-rk860s] body #dvP4 #dvAccSms .rk860s-sms2{ display: block; font-size: 14px !important; font-weight: 900 !important; color: #0b3a5c !important; letter-spacing: -.3px; }
+/* 스크롤 하단 국가지점번호 안내 문구가 [● 내위치공유하기] 독 뒤에 가리지 않게 + 하단 발버튼도 독 위로 */
+html[data-rk860s] body #goNow #dvP4.dv-pane{
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important;
+}
+html[data-rk860s] body #goNow #dvP4 .dv-p4-scroll{ padding-bottom: 10px !important; }
+html[data-rk860s] body #goNow #dvP4 .dv-p3-foot{ flex: 0 0 auto !important; }
+/* ②·④ 상단 줄 — [● 전국 관제] [N차 관제 중] 좌우 균등 꽉 채우기 (일반/위성 없는 화면) */
+html[data-rk860s] body #goNow #rk845GnTop.rk860s-topfill{
+  left: 4px !important; right: 4px !important; width: auto !important;
+  gap: 4px !important; justify-content: stretch !important;
+}
+html[data-rk860s] body #goNow #rk845GnTop.rk860s-topfill > #rk840Nation,
+html[data-rk860s] body #goNow #rk845GnTop.rk860s-topfill > #dvRadarStatus,
+html[data-rk860s][data-rk860g] body #goNow.dv-on #rk845GnTop.rk860s-topfill #rk840Nation,
+html[data-rk860s][data-rk860g][data-rk853-dv="1"] body #goNow.dv-on #rk845GnTop.rk860s-topfill #dvRadarStatus{
+  flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important;
+  margin: 0 !important; padding: 0 8px !important; justify-content: center !important; box-sizing: border-box !important;
+}
+html[data-rk860s] body #goNow #rk845GnTop.rk860s-topfill > #rk816fInboxBtn{ display: none !important; }
+
+/* ④ 보험사 직접 입력 칸 (물류회사 / 개인 회사) */
+.rk860s-insCustom{
+  width: 100% !important; min-width: 0 !important; height: 42px !important; margin-top: 6px;
+  border-radius: 12px !important; border: 1.5px solid #93c5fd !important;
+  background: #ffffff !important; color: #0f172a !important; padding: 0 10px !important;
+  font-size: 14px !important; font-weight: 800 !important; outline: none;
+  box-sizing: border-box;
+}
+.rk860s-insCustom[hidden]{ display: none !important; }
+.rk860s-insCustom:focus{ border-color: #0ea5e9 !important; box-shadow: 0 0 0 3px rgba(14, 165, 233, .18); }
+
+/* ══ ④ 32번 — [위성] 중앙 레이더 링·파장 → 얇은 선 상태 고정 ──────────────── */
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-wave,
+html[data-rk860s] body #goNow #dvTrackRadar .dv-wave{ display: none !important; }
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-sweep,
+html[data-rk860s] body #goNow #dvTrackRadar .dv-sweep{ display: none !important; }
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-ring,
+html[data-rk860s] body #goNow #dvTrackRadar .dv-ring{
+  animation: none !important; opacity: 1 !important; filter: none !important;
+  stroke-width: 1.2px !important;
+}
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-mesh,
+html[data-rk860s] body #goNow #dvTrackRadar .dv-mesh{ animation: none !important; stroke-width: .9px !important; }
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-ring-1{ stroke: #38bdf8 !important; }
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-ring-2{ stroke: #f87171 !important; }
+html[data-rk860s] body #goNow .dv-radar-wrap .dv-ring-3{ stroke: #fb923c !important; }
+/* 레키 마커 주위 링 — 파장 확대(scale 2.4)·색 번쩍임 멈춤 → 얇은 링 고정 */
+html[data-rk860s] body #goNow #gnPin::before,
+html[data-rk860s] body #goNow #gnPin::after{
+  animation: none !important; transform: none !important; opacity: 1 !important;
+  border-width: 1.2px !important; border-color: rgba(56, 189, 248, .92) !important;
+  box-shadow: none !important; background: transparent !important;
+  width: 52px !important; height: 52px !important; margin: -26px 0 0 -26px !important;
+}
+html[data-rk860s] body #goNow #gnPin.is-wave{ animation: none !important; }
+
+/* ══ ⑤ 35번 — LED 교차 & 단계별 투톤 발사 ─────────────────────────────────── */
+/* [● 전국 관제] 빨강 ↔ 녹색 교차 + 은은한 할로 */
+@keyframes rk860sLedCross{
+  0%, 44%{ background-color: #ef4444; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, .26), 0 0 7px 1px rgba(239, 68, 68, .72); }
+  54%, 94%{ background-color: #10b981; box-shadow: 0 0 0 2.5px rgba(16, 185, 129, .26), 0 0 7px 1px rgba(16, 185, 129, .72); }
+  100%{ background-color: #ef4444; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, .26), 0 0 7px 1px rgba(239, 68, 68, .72); }
+}
+html[data-rk860s] body #goNow #rk840Nation > i{
+  width: 7px !important; height: 7px !important; border-radius: 50% !important;
+  animation: rk860sLedCross 2.4s ease-in-out infinite !important;
+}
+/* [● 내위치공유하기] 빨강 ↔ 녹색 교차 — 기본 ::before 점은 끄고 전용 LED 요소(.rk860s-sendled)를
+   맨 앞에 넣어 색·할로를 교차시킨다 (기본 CSS 의 !important 배경이 애니메이션을 막아서) */
+html[data-rk860s] body #goNow #rk845GnDock #dvSendBtn::before{ content: none !important; display: none !important; }
+@keyframes rk860sLedCrossBig{
+  0%, 44%{ background-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .26), 0 0 9px 1px rgba(239, 68, 68, .70); }
+  54%, 94%{ background-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .26), 0 0 9px 1px rgba(16, 185, 129, .70); }
+  100%{ background-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .26), 0 0 9px 1px rgba(239, 68, 68, .70); }
+}
+html[data-rk860s] body #goNow #rk845GnDock #dvSendBtn > .rk860s-sendled{
+  flex: 0 0 auto !important; display: inline-block !important; width: 10px !important; height: 10px !important; min-width: 10px !important;
+  border-radius: 50% !important; margin: 0 !important; pointer-events: none !important;
+  background-color: #10b981; animation: rk860sLedCrossBig 2.6s ease-in-out infinite !important;
+}
+html[data-rk860s] body #goNow #rk845GnDock #dvSendBtn.rk822-after > .rk860s-sendled{
+  animation: none !important; background-color: #dc2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, .24) !important;
+}
+/* [● ● ● N차 관제 중] — 투톤 발사 (코어 + 외곽 글로우 교차)
+   기본 i 의 !important 배경 위에 전용 .rk860s-fire 점을 덮어 씌워 교차시킨다. */
+@keyframes rk860sFireRY{
+  0%, 100%{ background-color: #ef4444; box-shadow: 0 0 0 2.5px rgba(250, 204, 21, .60), 0 0 7px 1px rgba(239, 68, 68, .95); }
+  50%{ background-color: #facc15; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, .60), 0 0 7px 1px rgba(250, 204, 21, .95); }
+}
+@keyframes rk860sFireYG{
+  0%, 100%{ background-color: #facc15; box-shadow: 0 0 0 2.5px rgba(16, 185, 129, .60), 0 0 7px 1px rgba(250, 204, 21, .95); }
+  50%{ background-color: #10b981; box-shadow: 0 0 0 2.5px rgba(250, 204, 21, .60), 0 0 7px 1px rgba(16, 185, 129, .95); }
+}
+@keyframes rk860sFireGR{
+  0%, 100%{ background-color: #10b981; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, .60), 0 0 7px 1px rgba(16, 185, 129, .95); }
+  50%{ background-color: #ef4444; box-shadow: 0 0 0 2.5px rgba(16, 185, 129, .60), 0 0 7px 1px rgba(239, 68, 68, .95); }
+}
+html[data-rk860s] body #goNow #dvRadarStatus .rk832-lights i{
+  position: relative !important;
+  width: 8px !important; height: 8px !important; min-width: 8px !important; border-radius: 50% !important;
+  border: 0 !important; animation: none !important;
+}
+html[data-rk860s] body #goNow #dvRadarStatus .rk832-lights i > .rk860s-fire{
+  position: absolute !important; inset: 0 !important; display: block !important; border-radius: 50% !important;
+  pointer-events: none !important; opacity: 0; background-color: transparent;
+}
+/* 1차 — 1번 점 빨강 ↔ 노랑 */
+html[data-rk860s] body #goNow #dvRadarStatus.is-l1 .rk832-lights i:nth-child(1) > .rk860s-fire{
+  opacity: 1 !important; animation: rk860sFireRY 1.5s ease-in-out infinite !important;
+}
+/* 2차 — 1번(지난 단계) 빨강 고정 · 2번 점 노랑 ↔ 초록 */
+html[data-rk860s] body #goNow #dvRadarStatus.is-l2 .rk832-lights i:nth-child(1){ background: #ef4444 !important; border-color: #ef4444 !important; opacity: .78 !important; box-shadow: none !important; }
+html[data-rk860s] body #goNow #dvRadarStatus.is-l2 .rk832-lights i:nth-child(2) > .rk860s-fire{
+  opacity: 1 !important; animation: rk860sFireYG 1.5s ease-in-out infinite !important;
+}
+/* 3차 — 1번 빨강 · 2번 노랑 고정 · 3번 점 초록 ↔ 빨강 */
+html[data-rk860s] body #goNow #dvRadarStatus.is-l3 .rk832-lights i:nth-child(1){ background: #ef4444 !important; border-color: #ef4444 !important; opacity: .78 !important; box-shadow: none !important; }
+html[data-rk860s] body #goNow #dvRadarStatus.is-l3 .rk832-lights i:nth-child(2){ background: #facc15 !important; border-color: #facc15 !important; opacity: .82 !important; box-shadow: none !important; }
+html[data-rk860s] body #goNow #dvRadarStatus.is-l3 .rk832-lights i:nth-child(3) > .rk860s-fire{
+  opacity: 1 !important; animation: rk860sFireGR 1.5s ease-in-out infinite !important;
+}
+
+/* reduced-motion — 점멸·교차 정지 (고정 색 유지) */
+@media (prefers-reduced-motion: reduce){
+  html[data-rk860s] body #goNow #dvSteps .dv-step.is-on::before,
+  html[data-rk860s] body #goNow.dv-on #rk834SatGo button.is-on::before,
+  html[data-rk860s] body #goNow #rk853DvQuick button.rk853-q-on::before,
+  html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860-role].on::before,
+  html[data-rk860s] body #dsWrap #rk860RoleBar.rk860-rolebar [data-rk860s-doc].on::before,
+  html[data-rk860s] body .tr-view-docset #rk819Top .r819-tab.on::before{ animation: none !important; }
+  html[data-rk860s] body #goNow #rk840Nation > i{ animation: none !important; background-color: #10b981 !important; box-shadow: 0 0 0 2.5px rgba(16, 185, 129, .26) !important; }
+  html[data-rk860s] body #goNow #rk845GnDock #dvSendBtn > .rk860s-sendled{ animation: none !important; background-color: #10b981 !important; }
+  html[data-rk860s] body #goNow #dvRadarStatus .rk832-lights i{ animation: none !important; }
+  html[data-rk860s] body #goNow #dvRadarStatus .rk832-lights i > .rk860s-fire{ animation: none !important; }
+  html[data-rk860s] body #goNow #dvRadarStatus.is-l1 .rk832-lights i:nth-child(1) > .rk860s-fire{ animation: none !important; background-color: #ef4444 !important; box-shadow: 0 0 0 2.5px rgba(250, 204, 21, .55) !important; }
+  html[data-rk860s] body #goNow #dvRadarStatus.is-l2 .rk832-lights i:nth-child(2) > .rk860s-fire{ animation: none !important; background-color: #facc15 !important; box-shadow: 0 0 0 2.5px rgba(16, 185, 129, .55) !important; }
+  html[data-rk860s] body #goNow #dvRadarStatus.is-l3 .rk832-lights i:nth-child(3) > .rk860s-fire{ animation: none !important; background-color: #10b981 !important; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, .55) !important; }
+}
+
+/* ══ ⑥ 33번 — 구난동의서 파스텔 통일 · 중복 정리 ─────────────────────────────── */
+/* 상단 진파랑 바 → 밝은 연하늘 파스텔 */
+html[data-rk860s] body .tr-view-docset #rk819Top{ background: #e0f2fe !important; color: #1e3a8a !important; }
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-toprow{
+  background: linear-gradient(120deg, #eff6ff 0%, #dbeafe 55%, #e0f2fe 100%) !important;
+  border-bottom: 1px solid #bfdbfe !important;
+}
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-ttl b{ color: #1e3a8a !important; font-size: 14px !important; letter-spacing: -.5px !important; }
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-ttl span{ color: #1e3a8a !important; border-color: #93c5fd !important; background: rgba(255, 255, 255, .78) !important; }
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-zoom,
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-toprow .rk844-dsbtn,
+html[data-rk860s] body .tr-view-docset #rk819Top .r819-x{
+  background: #ffffff !important; color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important;
+  border: 1px solid #93c5fd !important; box-shadow: none !important;
+}
+html[data-rk860s] body .tr-view-docset #rk819Top .rk860b-back{
+  background: #ffffff !important; color: #1e3a8a !important; border: 1px solid #93c5fd !important;
+}
+/* 상단에 [← 뒤로] 가 있으면 중복 ✕ 는 숨긴다 (JS 가 rk860s-hasback 클래스도 함께 부여) */
+html[data-rk860s] body .tr-view-docset #rk819Top.rk860s-hasback .r819-x,
+html[data-rk860s] body .tr-view-docset #rk819Top:has(#rk860bDsBack) .r819-x{ display: none !important; }
+
+/* 구난동의서 머리(초록 → 연하늘 파스텔) */
+html[data-rk860s] body #rk819Host .r819-head-green{
+  background: #e0f2fe !important; border-color: #7dd3fc !important; color: #0c4a6e !important;
+}
+html[data-rk860s] body #rk819Host .r819-head-green .hg-l small,
+html[data-rk860s] body #rk819Host .r819-head-green .hg-r em{ color: #0369a1 !important; }
+html[data-rk860s] body #rk819Host .r819-head-green .hg-r{ color: #075985 !important; }
+
+/* 하단 [저장하기] 연하늘 파스텔 · [A4 인쇄/PDF] 연인디고 파스텔 */
+html[data-rk860s] body .tr-view-docset #rk819Bottom button.save{
+  background: #dbeafe !important; background-image: none !important;
+  color: #1e3a8a !important; -webkit-text-fill-color: #1e3a8a !important;
+  border: 1.5px solid #93c5fd !important; box-shadow: none !important;
+}
+html[data-rk860s] body .tr-view-docset #rk819Bottom button.print{
+  background: #e0e7ff !important; background-image: none !important;
+  color: #3730a3 !important; -webkit-text-fill-color: #3730a3 !important;
+  border: 1.5px solid #a5b4fc !important; box-shadow: none !important;
+}
+html[data-rk860s] body .tr-view-docset #rk819Bottom button.save .rk845-svg-ic{ color: #1e3a8a !important; }
+html[data-rk860s] body .tr-view-docset #rk819Bottom button.print .rk845-svg-ic{ color: #3730a3 !important; }
+html[data-rk860s] body .tr-view-docset #rk819Bottom button:not(.save):not(.print){
+  background: #f4faff !important; color: #0b3a6e !important; -webkit-text-fill-color: #0b3a6e !important;
+  border: 1.5px solid #bfd8ee !important; box-shadow: none !important;
+}
+
+/* 서명 안내 — «탭하여 크게 서명» 한 줄 · 라벨 줄바꿈 정리 */
+html[data-rk860s] body #rk819Host .r819-signrow .sl{ flex: 0 0 76px !important; }
+html[data-rk860s] body #rk819Host .r819-signrow .sl b,
+html[data-rk860s] body #rk819Host .r819-signrow .sl small{ word-break: keep-all !important; overflow-wrap: normal !important; }
+html[data-rk860s] body #rk819Host .r819-signwrap .sigph{
+  white-space: nowrap !important; font-size: 12.5px !important; letter-spacing: -.2px !important;
+}
+
+/* 피견인차 전용 정보 스트립 (등록증 OCR — 총중량·공차중량·소유자) */
+#rk860sTowedInfo{
+  margin: 0 0 8px !important; padding: 9px 10px !important; border-radius: 12px !important;
+  background: #fffbeb !important; border: 1.5px solid #fcd34d !important; color: #78350f !important;
+  font-size: 12px !important; font-weight: 800 !important; line-height: 1.5 !important;
+}
+#rk860sTowedInfo .rk860s-ti-hd{ display: flex; align-items: center; gap: 6px; font-size: 12.5px !important; font-weight: 900 !important; color: #92400e !important; margin-bottom: 4px; }
+#rk860sTowedInfo .rk860s-ti-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; }
+#rk860sTowedInfo .rk860s-ti-k{ color: #a16207 !important; font-weight: 800 !important; }
+#rk860sTowedInfo .rk860s-ti-v{ color: #0f172a !important; font-weight: 900 !important; overflow-wrap: anywhere; }
+#rk860sTowedInfo .rk860s-ti-btns{ display: flex; gap: 6px; margin-top: 7px; }
+#rk860sTowedInfo .rk860s-ti-btns button{
+  flex: 1 1 0; height: 34px; border-radius: 10px; border: 1.5px solid #7dd3fc !important;
+  background: #e0f2fe !important; color: #075985 !important; font-size: 12px !important; font-weight: 900 !important; white-space: nowrap;
+}
+#rk860sTowedInfo .rk860s-ti-btns button.own{ border-color: #6ee7b7 !important; background: #d1fae5 !important; color: #065f46 !important; }
+#rk860sTowedInfo[hidden]{ display: none !important; }
+html[data-rk860s] body #rk819Host .r819-big[data-r819big="own"].rk860s-focus{
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .30) !important; border-color: #f59e0b !important;
+}
+
+/* 공용 시트(등록증 선택 · 내 차 정보) — 문서 세트 위 100dvh 레이어 */
+.rk860s-sheet{
+  position: fixed !important; inset: 0 !important; z-index: 9600 !important;
+  width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important;
+  background: rgba(8, 20, 36, .44) !important;
+  display: flex !important; align-items: flex-end !important; justify-content: center !important;
+  margin: 0 !important; padding: 0 !important;
+}
+.rk860s-sheet[hidden]{ display: none !important; }
+.rk860s-sheet .rk860s-card{
+  width: 100% !important; max-width: 520px !important; max-height: 92dvh !important; overflow-y: auto !important;
+  background: #ffffff !important; border-radius: 22px 22px 0 0 !important;
+  padding: 14px 12px calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+  box-shadow: 0 -12px 30px rgba(2, 6, 23, .28) !important;
+  display: flex !important; flex-direction: column !important; gap: 8px !important;
+  box-sizing: border-box !important; color: #0f172a !important;
+}
+.rk860s-sheet .rk860s-hd{ display: flex !important; align-items: center !important; gap: 8px !important; padding: 0 2px !important; }
+.rk860s-sheet .rk860s-hd b{ flex: 1 1 auto !important; min-width: 0 !important; font-size: 18px !important; font-weight: 900 !important; letter-spacing: -.4px !important; color: #0f172a !important; }
+.rk860s-sheet .rk860s-x{ flex: 0 0 auto !important; width: 38px !important; height: 38px !important; border-radius: 50% !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #334155 !important; font-size: 15px !important; font-weight: 900 !important; }
+.rk860s-sheet .rk860s-sub{ font-size: 12.5px !important; font-weight: 800 !important; color: #475569 !important; padding: 0 2px !important; }
+
+/* 등록증 선택(카메라/갤러리) */
+.rk860s-sheet .rk860s-way{
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  width: 100% !important; min-height: 62px !important; padding: 8px 12px !important;
+  border-radius: 16px !important; border: 1.5px solid #7dd3fc !important; background: #e0f2fe !important;
+  color: #075985 !important; text-align: left !important; box-sizing: border-box !important;
+}
+.rk860s-sheet .rk860s-way.gal{ border-color: #fcd34d !important; background: #fef3c7 !important; color: #92400e !important; }
+.rk860s-sheet .rk860s-way b{ display: block !important; font-size: 16px !important; font-weight: 900 !important; }
+.rk860s-sheet .rk860s-way small{ display: block !important; font-size: 11.5px !important; font-weight: 800 !important; opacity: .82; }
+.rk860s-sheet .rk860s-way .ic{ flex: 0 0 auto; font-size: 22px !important; line-height: 1 !important; }
+
+/* 내 차 정보 — 피견인차 / 가입하기 2방식 */
+.rk860s-sheet .rk860s-2way{ display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+.rk860s-sheet .rk860s-2way button{
+  height: 42px !important; border-radius: 12px !important; border: 1.5px solid #cbd5e1 !important;
+  background: #f8fafc !important; color: #334155 !important; font-size: 14px !important; font-weight: 900 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+}
+.rk860s-sheet .rk860s-2way button[data-rk860s-mytab="towed"]{ border-color: #fcd34d !important; background: #fef3c7 !important; color: #92400e !important; }
+.rk860s-sheet .rk860s-2way button[data-rk860s-mytab="join"]{ border-color: #6ee7b7 !important; background: #d1fae5 !important; color: #065f46 !important; }
+.rk860s-sheet .rk860s-2way button.on{ box-shadow: 0 0 0 2px rgba(52, 211, 153, .25) !important; }
+.rk860s-sheet .rk860s-2way button.on::before{
+  content: "" !important; display: inline-block !important; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--rk860s-led) !important; box-shadow: 0 0 0 2px rgba(52, 211, 153, .30), 0 0 7px 1px rgba(52, 211, 153, .95) !important;
+  flex: 0 0 auto;
+}
+.rk860s-sheet .rk860s-body{ display: flex; flex-direction: column; gap: 8px; }
+.rk860s-sheet .rk860s-body[hidden]{ display: none !important; }
+.rk860s-sheet .rk860s-sum{
+  border-radius: 14px; border: 1.5px solid #bfdbfe; background: #eff6ff; padding: 10px 12px;
+  font-size: 13px; font-weight: 800; color: #1e3a8a; line-height: 1.55;
+}
+.rk860s-sheet .rk860s-sum b{ font-weight: 900; color: #0f172a; }
+.rk860s-sheet .rk860s-fld{ display: flex; flex-direction: column; gap: 5px; }
+.rk860s-sheet .rk860s-fld > span{ font-size: 12.5px; font-weight: 900; color: #334155; }
+.rk860s-sheet .rk860s-fld > span em{ font-style: normal; color: #dc2626; font-weight: 900; margin-left: 3px; }
+.rk860s-sheet .rk860s-fld input[type="tel"]{
+  width: 100%; height: 50px; border-radius: 13px; border: 1.5px solid #93c5fd; background: #ffffff;
+  padding: 0 12px; font-size: 18px; font-weight: 900; color: #0f172a; outline: none; box-sizing: border-box;
+  letter-spacing: .3px;
+}
+.rk860s-sheet .rk860s-fld input[type="tel"]:focus{ border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, .18); }
+.rk860s-sheet .rk860s-consent{
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 13px;
+  border: 1.5px solid #6ee7b7; background: #f0fdf4; color: #065f46; font-size: 12.5px; font-weight: 800; line-height: 1.45;
+  cursor: pointer;
+}
+.rk860s-sheet .rk860s-consent input{ flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #10b981; }
+.rk860s-sheet .rk860s-consent b{ font-weight: 900; color: #047857; }
+.rk860s-sheet .rk860s-msg{ font-size: 12.5px; font-weight: 900; color: #dc2626; min-height: 17px; }
+.rk860s-sheet .rk860s-msg.ok{ color: #047857; }
+.rk860s-sheet .rk860s-go{
+  width: 100% !important; height: 54px !important; border-radius: 15px !important; border: 1.5px solid #6ee7b7 !important;
+  background: #d1fae5 !important; color: #065f46 !important; font-size: 17px !important; font-weight: 900 !important;
+  letter-spacing: -.2px !important;
+}
+.rk860s-sheet .rk860s-go[disabled]{ opacity: .55 !important; }
+.rk860s-sheet .rk860s-go.towed{ border-color: #fcd34d !important; background: #fef3c7 !important; color: #92400e !important; }
+.rk860s-sheet .rk860s-go.doc{ border-color: #7dd3fc !important; background: #e0f2fe !important; color: #075985 !important; }

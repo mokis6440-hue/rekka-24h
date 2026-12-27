@@ -206,7 +206,7 @@
       + ' <div class="sl"><b>차주(운전자) 서명</b><small>손가락 서명 · 원본 자동 저장</small></div>'
       + ' <button type="button" class="r819-signwrap" id="cnSignWrap" aria-label="차주 서명 — 탭하면 큰 서명 패드가 열려요">'
       + '   <canvas id="cnSign" aria-hidden="true"></canvas>'
-      + '   <span class="sigph" id="cnSignPh">✍️ 손가락으로 서명 — 탭하면 큰 패드</span>'
+      + '   <span class="sigph" id="cnSignPh">✍️ 탭하여 크게 서명</span>'
       + '   <span class="sigdone"><b>✓ 서명 완료</b><small id="r819SigAt"></small></span>'
       + ' </button>'
       + ' <button type="button" class="r819-signclear" id="cnSignClear" disabled aria-label="서명 지우기">지우기</button>'
@@ -511,6 +511,8 @@
       if (!d.biz.name && rest.length) d.biz.name = rest[0];
       persistBiz();
     } else {
+      /* v860s — 피견인차 등록증은 전용 파서(차량번호·차명·차종·소유자·총중량·공차중량·연식 + 오분류 차단)가 채운다 */
+      if (window.__rk860s && typeof window.__rk860s.applyCarRegOcr === 'function') { window.__rk860s.applyCarRegOcr(tx); return; }
       if (carM) { d.carNo = carM[0].replace(/\s+/g, ''); used[carM[0]] = 1; }
       var rest2 = lines.filter(function (l) { return !used[l] && !(carM && l.indexOf(carM[0]) >= 0) && !/등록증|자동차|차량등록/.test(l); });
       rest2.forEach(function (l) {
@@ -526,7 +528,7 @@
     var tg = R.pick ? R.pick.target : 'biz';
     readFileToDataUrl(file, 1000, 0.82).then(function (url) {
       var docs = loadJSON(K_DOCS, {}); docs[tg] = { url: url, at: nowMs(), name: file.name || '' }; saveJSON(K_DOCS, docs);
-      var body = { image: url, mode: way === 'cam' ? 'doc' : 'doc', prompt: tg === 'biz' ? '사업자등록증 사진에서 상호·대표자·등록번호(사업자번호)·사업장소재지·연락처를 읽어 줄별로 적어라.' : '자동차등록증 사진에서 차량번호·차명(차종)·소유자·주소를 읽어 줄별로 적어라.' };
+      var body = { image: url, mode: way === 'cam' ? 'doc' : 'doc', prompt: tg === 'biz' ? '사업자등록증 사진에서 상호·대표자·등록번호(사업자번호)·사업장소재지·연락처를 읽어 줄별로 적어라.' : '자동차등록증 사진에서 자동차등록번호(차량번호)·차명·차종·소유자 성명·총중량·공차중량·연식을 「항목: 값」 한 줄씩으로 적어라.' };
       return fetch(VISION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(body) })
         .then(function (r) { return r.json(); }).then(function (j) {
           var tx = '';
