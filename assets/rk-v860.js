@@ -1189,10 +1189,11 @@
     try {
       var exB = id('rk860CctvEx'), ctB = id('rk860CctvCity');
       var ord = [id('rk853CctvHw'), id('rk853CctvRd'), exB, ctB].filter(Boolean);
-      var cur = Array.prototype.slice.call(tabs.querySelectorAll('.cctv-tab'));
-      var tail = cur.slice(cur.length - ord.length);
-      var ok = tail.length === ord.length && tail.every(function (b, i) { return b === ord[i]; });
-      if (!ok) ord.forEach(function (b) { tabs.appendChild(b); });
+      /* v860h 7c — 4구분 도로 탭은 «사각 박스» 1줄(#rk860hRoadRow) 안에만 둔다 */
+      var holder = q('#cctv-tabs .rk860h-roadrow') || tabs;
+      var cur = Array.prototype.slice.call(holder.querySelectorAll('.cctv-tab'));
+      var ok = cur.length === ord.length && cur.every(function (b, i) { return b === ord[i]; });
+      if (!ok) ord.forEach(function (b) { holder.appendChild(b); });
     } catch (eOrd) {}
     syncSheetRoad();
   }
@@ -1432,7 +1433,7 @@
       if (cam && !cam.hidden) ensureCamBar();
       if (viewNow() === 'cctv') { ensureCctvBar(); ensureBackBtns(); }
       if (viewNow() === 'docset') { wrapDocsetOpen(); tickRoleBar(); docsetExpandNow('tick'); ensureBackBtns(); }
-      else if (window.__rk860bFeeTab) { window.__rk860bFeeTab = false; window.__rk860bFeeScrolled = 0; }
+      else if (window.__rk860bFeeTab) { window.__rk860bFeeTab = false; window.__rk860bFeeScrolled = false; }
       if (viewNow() === 'route') ensureBackBtns();
       if (viewNow() === 'youtube') { ytFullExpandNow(); ytEmptyClean(); tickYtFallback(); }
       tickZoomTargets();
@@ -1483,11 +1484,14 @@
     if (v === 'docset') {
       /* 요금표 탭 직행 — 페이지가 그려진 뒤 요금 항목(#rk820FeeHead) 위치로 한 번만 스크롤 */
       try {
+        /* v860h 7c — 스크롤 잠금 수정: 예전엔 __rk860bFeeScrolled 를 숫자(1)로 세어 «!== true» 가 계속 참이라
+           180ms 틱마다 scrollTop 을 276 으로 되돌려 위·아래 스크롤이 모두 막혔다. 이제 «한 번만» 불리언 true 로 잠근다. */
         if (window.__rk860bFeeTab === true && window.__rk860bFeeScrolled !== true) {
           var sc = id('r819Sc1'), fh = id('rk820FeeHead');
           if (sc && fh && fh.offsetTop > 0) {
             sc.scrollTop = Math.max(0, fh.offsetTop - 8);
-            if (sc.scrollTop > 0 || fh.offsetTop <= 8) { window.__rk860bFeeScrolled = (window.__rk860bFeeScrolled || 0) + 1; try { window.__rk860bFeeScroll = { top: Math.round(sc.scrollTop), at: now() }; } catch (eFs1) {} }
+            window.__rk860bFeeScrolled = true; window.__rk860bFeeScrollN = (window.__rk860bFeeScrollN || 0) + 1;
+            try { window.__rk860bFeeScroll = { top: Math.round(sc.scrollTop), at: now() }; } catch (eFs1) {}
           }
         }
       } catch (eFs2) {}
