@@ -1,0 +1,206 @@
+/*! rk-v860x.css — v860x (53·55·56·58·59·60·61 + 척척이 4항목 + #202636/#202683) 로컬 미리보기 전용 */
+
+/* ══ #202683 — 도로 CCTV 상단 5칸 3번째 «가 보통가+» 글자 붙음(0px) 수정:
+   ≤370px 미디어쿼리가 #uiModeBtn font-size 를 10.5px 로 되돌려 원문 글자(«가 보통»)가 ::after(«가+»)와
+   붙어 보이던 것. 버튼 원문은 항상 font-size:0 으로 숨기고 ::after 라벨 하나만 보여 준다. ══ */
+html[data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn,
+html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn{
+  font-size: 0 !important; gap: 0 !important; letter-spacing: 0 !important;
+}
+html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{
+  content: "가 보통"; font-size: 11px !important; font-weight: 900 !important; letter-spacing: -.5px !important;
+  display: inline-block !important; white-space: nowrap !important; line-height: 1 !important;
+}
+html[data-rk860x="860x"][data-rk860w-appbar="1"][data-rk847-txt="lg"] body #trAppbar > #uiModeBtn::after,
+html.rk-big[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{
+  content: "가 작게"; font-size: 11.5px !important; letter-spacing: -.5px !important;
+}
+@media (max-width: 370px){
+  html[data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn,
+  html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn{ font-size: 0 !important; letter-spacing: 0 !important; }
+  html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{ font-size: 10.5px !important; letter-spacing: -.6px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   55 — 도로 CCTV 상단 1줄 좌우 스크롤 통합 바 + 실행 중 불빛점 + 검색 슬라이드
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk860xCctvTopBar{
+  position: relative !important; z-index: 42 !important;
+  margin: 3px 6px 2px !important; padding: 0 !important;
+  display: block !important;
+}
+.rk860x-ctop-scroll{
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+  align-items: center !important; gap: 6px !important;
+  overflow-x: auto !important; overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x;
+  padding: 4px 4px 6px !important;
+  scrollbar-width: thin;
+}
+.rk860x-ctop-scroll::-webkit-scrollbar{ height: 4px; }
+.rk860x-ctop-scroll::-webkit-scrollbar-thumb{ background: rgba(125,211,252,.45); border-radius: 4px; }
+.rk860x-ctop-btn{
+  flex: 0 0 auto !important; white-space: nowrap !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+  height: 38px !important; min-height: 38px !important; padding: 0 11px !important; margin: 0 !important;
+  border-radius: 7px !important;                       /* 사각에 가까운 박스 */
+  border: 1px solid rgba(125,211,252,.5) !important;
+  background: rgba(10,26,52,.86) !important; color: #d9efff !important;
+  font-size: 12px !important; font-weight: 800 !important; letter-spacing: -.2px !important; line-height: 1 !important;
+  box-shadow: none !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rk860x-ctop-btn:active{ transform: scale(.97); }
+.rk860x-ctop-btn .rk860x-dot{
+  width: 7px !important; height: 7px !important; flex: 0 0 7px !important; border-radius: 50% !important;
+  background: rgba(255,255,255,.16) !important; box-shadow: none !important; display: inline-block !important;
+}
+.rk860x-ctop-btn.is-run{
+  border-color: rgba(52,245,197,.85) !important; background: rgba(6,44,42,.92) !important; color: #ddfff6 !important;
+}
+.rk860x-ctop-btn.is-run .rk860x-dot{
+  background: #34f5c5 !important;
+  box-shadow: 0 0 8px 2px rgba(52,245,197,.9), 0 0 2px 1px rgba(52,245,197,.9) !important;
+}
+@keyframes rk860xDotPulse{ 0%,100%{ opacity: 1; } 50%{ opacity: .55; } }
+.rk860x-ctop-btn.is-run .rk860x-dot{ animation: rk860xDotPulse 1.1s ease-in-out infinite; }
+.rk860x-ctop-btn .rk860x-cnt{
+  font-size: 10.5px !important; font-weight: 900 !important; padding: 1px 5px !important; border-radius: 999px !important;
+  background: rgba(125,211,252,.2) !important; color: #bae6fd !important;
+}
+.rk860x-ctop-btn .rk860x-cnt:empty{ display: none !important; }
+
+/* 검색 줄 — 평소 숨김, 🔍 검색 탭 시 위에서 슬라이드 오픈 */
+#rk860xSearchRow{
+  display: flex !important; align-items: center !important; gap: 6px !important;
+  margin: 2px 6px 6px !important; padding: 6px !important; border-radius: 12px !important;
+  background: rgba(8,24,48,.92) !important; border: 1px solid rgba(125,211,252,.5) !important;
+  animation: rk860xSlideDown .18s ease-out both;
+}
+#rk860xSearchRow[hidden]{ display: none !important; }
+@keyframes rk860xSlideDown{ from{ opacity: 0; transform: translateY(-8px); } to{ opacity: 1; transform: none; } }
+#rk860xSearchRow input{
+  flex: 1 1 auto !important; min-width: 0 !important; height: 38px !important;
+  border-radius: 9px !important; border: 1px solid rgba(125,211,252,.45) !important;
+  background: rgba(255,255,255,.08) !important; color: #eaf6ff !important;
+  padding: 0 10px !important; font-size: 13px !important; -webkit-text-fill-color: #eaf6ff !important;
+}
+#rk860xSearchRow input::placeholder{ color: rgba(219,238,255,.55) !important; }
+#rk860xSearchRow .rk860x-sbtn{
+  flex: 0 0 auto !important; height: 38px !important; padding: 0 12px !important; border-radius: 9px !important;
+  border: 1px solid rgba(125,211,252,.6) !important; background: rgba(14,116,180,.72) !important; color: #fff !important;
+  font-size: 12.5px !important; font-weight: 900 !important;
+}
+
+/* 하단 서랍(펼치기·하단 3버튼·2-1/2-2 설명줄)은 상단 바와 중복 → 숨김 */
+html[data-rk860x-cctv="1"] #rk857CctvFoldWrap,
+html[data-rk860x-cctv="1"] #cctv-bnav,
+html[data-rk860x-cctv="1"] #cctv-hd782,
+html[data-rk860x-cctv="1"] #rk860kFoldBar,
+/* rk860h 보조 줄(실시간·녹화 검색·관심·상황실)은 우리 1줄 바가 그대로 이어받는다 → 원본 숨김(중복 2줄 방지) */
+html[data-rk860x-cctv="1"] body #rk860hSubRow,
+html[data-rk860x-cctv="1"][data-rk860h] body #cctv-sheet #cctv-tabs.rk860-tabs-4.rk860h-tabs .rk860h-subrow#rk860hSubRow{
+  display: none !important;
+}
+/* 상단 바가 들어오면서 비는 세로칸을 모니터·4+1 그리드가 채우도록 */
+html[data-rk860x-cctv="1"] #cctv-sheet .rg-card.cctv-card{ padding-bottom: 6px !important; }
+
+/* «레키 · 꺼내는 중…» 알약이 떠 있는 동안 도로 CCTV 탭 줄을 알약 아래로 내려 겹침 0px² (척척이 4항목) */
+html[data-rk860x-pill="1"][data-rk860x-cctv="1"] body #cctv-sheet #cctv-pane1 #cctv-player #cctv-tabs.cctv-tabs.rk860-tabs-4.rk860h-tabs{
+  margin-top: 68px !important;
+}
+html[data-rk860x-pill="1"] body #cctv-sheet #cctv-tabs{
+  margin-top: 68px !important;
+}
+html[data-rk860x-pill="1"] body #rk860hRoadRow2{
+  margin-top: 82px !important;
+}
+
+/* 빈 탭 [전체 보기] 버튼 */
+.rk860x-allbtn{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  margin: 8px 6px !important; min-height: 38px !important; padding: 0 14px !important; border-radius: 10px !important;
+  border: 1px solid rgba(52,245,197,.8) !important; background: rgba(6,60,52,.9) !important; color: #ddfff6 !important;
+  font-size: 12.5px !important; font-weight: 900 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   56 — 톡 소리/진동 토글 (홈 상단 칩 옆)
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk860xSndBtn{
+  display: inline-flex !important; align-items: center !important; gap: 3px !important;
+  height: 26px !important; min-height: 26px !important; padding: 0 8px !important; margin: 0 0 0 4px !important;
+  border-radius: 999px !important; border: 1px solid rgba(125,211,252,.6) !important;
+  background: rgba(9,24,48,.62) !important; color: #e0f3ff !important;
+  font-size: 10px !important; font-weight: 800 !important; line-height: 1 !important; white-space: nowrap !important;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+#rk860xSndBtn[aria-pressed="false"]{ opacity: .62 !important; border-color: rgba(148,163,184,.5) !important; }
+#rk860xSndBtn span{ font-size: 10px !important; }
+html[data-rko="home"] body .tr-pf-top #rk860xSndBtn{ display: inline-flex !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   59 — 레키 최신 움직이는 투명 웹엠 아바타
+   ══════════════════════════════════════════════════════════════════════════ */
+.rk860x-av-v{
+  object-fit: contain !important;
+  background: transparent !important; pointer-events: none !important; border-radius: inherit !important;
+  display: block !important;
+}
+.rk860x-av-under{ position: absolute !important; opacity: 0 !important; width: 0 !important; height: 0 !important; }
+.rk816l-rekki{ position: relative; }
+.rk816l-rekki .rk860x-room-v{ position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 130%; height: 130%; max-width: none; }
+.rk816u-av{ position: relative; overflow: hidden; }
+.rk816u-av .rk860x-uav-v{ position: absolute; inset: 0; width: 100%; height: 100%; }
+.rk848-fwrap{ position: relative; overflow: hidden; }
+.rk848-fwrap .rk860x-fav-v{ position: absolute; inset: 0; width: 100%; height: 100%; }
+.rk860x-avwrap{ position: relative; display: inline-flex; width: 32px; height: 32px; flex: 0 0 32px; }
+.rk860x-avwrap .rk860x-bub-v{ position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   61 — 만능 카메라 [패스/취소] · [다시 찍기] · 단계 알약 겹침 해소
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk860xCamRow{
+  position: fixed !important; left: 10px !important; right: 10px !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 104px) !important;
+  z-index: 10050 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  pointer-events: none !important;
+}
+#rk860xCamRow[hidden]{ display: none !important; }
+#rk860xCamRow .rk860x-cst{
+  pointer-events: none !important; font-size: 11px !important; font-weight: 800 !important; line-height: 1 !important;
+  padding: 6px 9px !important; border-radius: 999px !important;
+  background: rgba(3,14,28,.78) !important; border: 1px solid rgba(255,255,255,.28) !important; color: #e0f2fe !important;
+  white-space: nowrap !important;
+}
+#rk860xCamRow.is-busy .rk860x-cst{ border-color: rgba(52,211,153,.8) !important; color: #bbf7d0 !important; }
+#rk860xCamRow button{
+  pointer-events: auto !important; height: 40px !important; min-height: 40px !important; padding: 0 13px !important;
+  border-radius: 999px !important; font-size: 12.5px !important; font-weight: 900 !important; color: #fff !important;
+  white-space: nowrap !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 6px 18px rgba(2,10,22,.4) !important;
+}
+#rk860xCamSkip{
+  background: rgba(124,45,18,.92) !important; border: 1px solid rgba(253,186,116,.9) !important;
+}
+#rk860xCamAgain{
+  background: rgba(6,78,59,.94) !important; border: 1px solid rgba(52,211,153,.9) !important;
+}
+/* 61 — 낱장 연속 촬영(카메라 라이브) 중에는 옛 사진 판독 패널이 카메라를 덮지 않는다 */
+html[data-rk860x-cam="1"] body #ctCam #ctCamAnaPanel,
+html[data-rk860x-cam="1"] body #ctCam #ctCamAnaPanel.rk853-open{
+  display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+}
+
+/* #202878 — 만능 카메라 분석 중 중복 알약 통합: 상단 «생각하는 중…» 미니 알약(rk855Mini)을 숨기고
+   «레키 · 분석 중…»(rk860gPill) 하나만 남긴다 (위치는 JS 가 ①→②→③ 알약·모드 탭 아래로 실측 배치) */
+html[data-rk860x-cam="1"][data-rk855] body #rk855Mini,
+html[data-rk860x-cam="1"] body #rk855Mini,
+html[data-rk860x-cam="1"] body #rk855Mini[hidden]{
+  display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+}
+
+/* ① 분석 → ② 저장 → ③ 분류별 자동 이동 알약은 만능 카메라 제목 아래 줄로 (겹침 0) — 좌표는 JS 가 실측 보정 */
+html[data-rk860x-cam="1"] #rk844Steps{
+  top: var(--rk860x-steps-top, 146px) !important;
+}

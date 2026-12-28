@@ -1118,20 +1118,23 @@
   }
   function saveAnalyze() {
     if (!S.open) return false;
-    if (S.analyzing || S.bundleBusy) { showToast('판독 중이에요 · 잠시만 기다려 주세요'); return false; }
+    if (S.bundleBusy) { showToast('판독 중이에요 · 잠시만 기다려 주세요'); return false; }
     if (!S.shots.length) { showToast('먼저 사진을 찍어 주세요'); return false; }
     if (S.capturing) { showToast('위치 확인 중이에요 · 잠시만 기다려 주세요'); return false; }
     var shots = S.shots.slice();
     S.shots = []; updateShotUI();
-    try { stopCamCont(); } catch (e0) {}
-    try { closeAfterShotDetached(); } catch (e1) {}
     S.saves = (S.saves || 0) + 1;
     try { window.__talkCamSaveAnalyze = { count: shots.length, at: Date.now(), mode: shots.length === 1 ? 'single' : 'bundle' }; } catch (e2) {}
     if (shots.length === 1) {
+      /* v860x 61 — 낱장 비동기 연속 촬영: 카메라 스트림·미리보기 유지 + 백그라운드 판독 큐에 넣고 즉시 반환 */
       S.shotData = shots[0].dataUrl; S.shotAt = shots[0].at;
-      analyzeShot(shots[0].dataUrl, false);
+      enqueueBg(shots[0].dataUrl, shots[0].at);
+      armIdle();
+      showToast('판독은 뒤에서 — 이어서 찍어도 돼요 · [패스/취소]로 건너뛰기');
       return true;
     }
+    try { stopCamCont(); } catch (e0) {}
+    try { closeAfterShotDetached(); } catch (e1) {}
     analyzeBundle(shots);
     return true;
   }
@@ -2100,11 +2103,11 @@
     try { if (t && t.scrollBottom) t.scrollBottom(); } catch (e4) {}
     return true;
   }
-  function finishAi(t, reply, ok) {
+  function finishAi(t, reply, ok, keepStream) {
     try { if (t && t.state) { t.state.thinking = false; t.state.busy = false; } } catch (e) {}
     try { if (t && t.addBubble) { t.addBubble('ai', reply); if (t.state && t.state.history) t.state.history.push({ role: 'assistant', content: reply }); } } catch (e) {}
     updatePipBadge(ok ? 'done' : 'err');
-    if (ok) { try { if (S.open) sleepStream(); } catch (eSl3) {} }   /* v807 — 판독 완료 표시 시 카메라 스트림 즉시 자동 OFF(이미 닫힌 1안은 그대로) */
+    if (ok && !keepStream) { try { if (S.open) sleepStream(); } catch (eSl3) {} }   /* v807 — 판독 완료 표시 시 카메라 스트림 즉시 자동 OFF(이미 닫힌 1안은 그대로) · v860x 61 — 백그라운드 낱장 판독(bg)은 스트림 유지(연속 촬영) */
     try {
       if (t && t.speak) {
         t.speak(reply, { onDone: function () { try { t.finishTurn && t.finishTurn(); } catch (e) {} } });
@@ -2142,7 +2145,10 @@
       return true;
     } catch (e0) { return false; }
   }
-  function analyzeShot(dataURL, keepCam) {
+  function analyzeShot(dataURL, keepCam, opts) {
+    opts = opts || {};
+    /* v860x 61 — 백그라운드 낱장 판독(bg): 카메라 스트림 유지 · 포토 AR 안 엶 · 연속 촬영 큐 */
+    var bg = !!opts.bg;
     /* v820 — 명함·문서 사진은 분석 전에 4모서리를 자동으로 펴서(원근 보정) 인식률을 높인다
        v824 — 단, 문서/명함 신호(document/card)일 때만 적용(차량·번호판 오변형 방지) */
     try {
@@ -2177,7 +2183,7 @@
               if (fr && fr.why === 'weak') { try { showToast('문서가 기울어 보여요 · [문서 펴기]로 직접 맞춰 보세요'); } catch (eS1) {} }
             }
           } catch (e1) {}
-          try { analyzeShot(useUrl, keepCam); } finally { analyzeShot._flat = 0; }
+          try { analyzeShot(useUrl, keepCam, opts); } finally { analyzeShot._flat = 0; }
         };
         try {
           zf.autoFlatten(dataURL).then(function (fr) { flatDone(fr); }, function () { flatDone(null); });
@@ -2186,11 +2192,16 @@
       }
     } catch (e0) {}
     var t = talk() || {};
-    var seq = ++S.analyzeSeq;
-    S.analyzing = true;
+    var seq = bg ? 0 : (++S.analyzeSeq);
+    var myCancel = S.cancelGen || 0;
+    var bgSettled = false;
+    function settleBg(ok) { if (!bg || bgSettled) return; bgSettled = true; bgJobEnd(ok); }
+    if (bg) { S.bgActive = 1; try { window.__talkCamBg = { queued: (S.bgQueue || []).length, active: 1, done: S.bgDone || 0, failed: S.bgFailed || 0, cancelled: S.bgCancelled || 0, last: 'analyzing', at: Date.now() }; } catch (eBg0) {} }
+    else S.analyzing = true;
     S.keepPipShot = !!keepCam;
-    /* v814b — AR 안경식 사진 판독 1화면 집중 뷰: 찍은 원본 사진 풀 화면 + 우측 상단 반투명 분석 자막 */
-    try { if (typeof t.openPhotoAr === 'function') t.openPhotoAr(dataURL); else if (window.__talk && window.__talk.openPhotoAr) window.__talk.openPhotoAr(dataURL); } catch (ePa0) {}
+    /* v814b — AR 안경식 사진 판독 1화면 집중 뷰: 찍은 원본 사진 풀 화면 + 우측 상단 반투명 분석 자막
+       v860x 61 — 백그라운드 판독(bg)은 카메라 라이브 화면을 가리지 않는다(포토 AR 안 엶) */
+    if (!bg) { try { if (typeof t.openPhotoAr === 'function') t.openPhotoAr(dataURL); else if (window.__talk && window.__talk.openPhotoAr) window.__talk.openPhotoAr(dataURL); } catch (ePa0) {} }
     try { if (t.state) { t.state.thinking = true; t.state.busy = true; } } catch (e) {}
     /* v807b 1안 — 채팅창 파란 사진 말풍선 위에서 레이더 스캔 HUD → 라벨 전환 */
     var row = null;
@@ -2200,7 +2211,7 @@
     try { t.showTyping && t.showTyping('레키가 사진을 판독 중'); } catch (e) {}
     try { t.scrollBottom && t.scrollBottom(); } catch (eSb) {}
     updatePipBadge('analyzing');
-    showAnaPanel('analyzing');   /* v848 — 오른쪽 분석 패널 자동 표시 */
+    if (!bg) showAnaPanel('analyzing');   /* v848 — 오른쪽 분석 패널 자동 표시 (v860x 61 — bg 판독은 카메라 화면을 가리지 않게 생략) */
     /* v818 — 판독 전에 경량본(1024·0.8)으로 압축해 보낸다. 원본은 S.shotData 에 그대로 남는다
        v860 — 정밀 판독 칩(사고·부품·차량·번호판·정밀 문서)만 긴 변 1280px·0.82 로 올려 보낸다(max 1280px) */
     var vmd0 = S.visionMode || 'auto';
@@ -2209,8 +2220,8 @@
       try { window.__talkCamCompressed = { origLen: comp.origLen, sendLen: comp.sendLen, w: comp.w, h: comp.h, at: Date.now(), mode: vmd0, maxDim: vPrec0 ? 1280 : 1024 }; window.__talkCamOrig = { len: dataURL.length, at: Date.now() }; } catch (eC0) {}
       return visionPost({ image: comp.dataUrl }, 45000);
     }).then(function (j) {
-      if (seq !== S.analyzeSeq) return;
-      S.analyzing = false;
+      if (bg ? (myCancel !== (S.cancelGen || 0)) : (seq !== S.analyzeSeq)) { settleBg(null); return; }
+      if (!bg) S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       var res = (j && j.ok && j.result) ? j.result : null;
       try { if (res) window.__talkCamLastRes = res; } catch (eR819) {}   /* v819 — 명함·문서 결과를 docscan 명함 패널이 그대로 이어받는다 */
@@ -2223,9 +2234,9 @@
         var _memo = loadPhotoMemo();
         if (_memo) reply += '\n📝 기타 사항: ' + _memo;
       }
-      if (!reply) { try { if (t.failPhotoAr) t.failPhotoAr(); } catch (ePaF0) {} showAnaPanel('fail'); finishAi(t, REPLY_FAIL, false); try { removePhotoHud(row); } catch (eRh0) {} return; }
-      showAnaPanel('done', res, reply);
-      finishAi(t, reply, true);
+      if (!reply) { if (!bg) { try { if (t.failPhotoAr) t.failPhotoAr(); } catch (ePaF0) {} showAnaPanel('fail'); } finishAi(t, REPLY_FAIL, false, true); try { removePhotoHud(row); } catch (eRh0) {} settleBg(false); return; }
+      if (!bg) showAnaPanel('done', res, reply);
+      finishAi(t, reply, true, bg);
       try { if (typeof t.updatePhotoAr === 'function') t.updatePhotoAr(res); else if (window.__talk && window.__talk.updatePhotoAr) window.__talk.updatePhotoAr(res); } catch (ePa1) {}   /* v814b — AR 자막에 순수 분석 글 표시 */
       /* v807 — 차량번호별 촬영 요약 폴더(rk_photo_folders) + 결과 말풍선 [📷 한 장 더 찍기] */
       try {
@@ -2235,15 +2246,65 @@
         try { addCamLabelCard(dataURL, res, row); } catch (eLb) {}
         try { addPhotoNote(dataURL, res, row); } catch (ePn) {}   /* v809 — 반투명 검정 유리 띠(요약 + 한 장 더 찍기) */
       } catch (ePf) {}
+      settleBg(true);
     }).catch(function () {
-      if (seq !== S.analyzeSeq) return;
-      S.analyzing = false;
+      if (bg ? (myCancel !== (S.cancelGen || 0)) : (seq !== S.analyzeSeq)) { settleBg(null); return; }
+      if (!bg) S.analyzing = false;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       try { removePhotoHud(row); } catch (eRh1) {}
       try { if (t.failPhotoAr) t.failPhotoAr(); } catch (ePaF1) {}   /* v814b — AR 자막 실패 안내 */
-      showAnaPanel('fail');
-      finishAi(t, REPLY_FAIL, false);
+      if (!bg) showAnaPanel('fail');
+      finishAi(t, REPLY_FAIL, false, true);
+      settleBg(false);
     });
+  }
+
+  /* ══ v860x 61 — 낱장 비동기 연속 촬영 큐 (백그라운드 판독 · 카메라 스트림 유지 · 패스/취소) ══ */
+  function bgJobEnd(ok) {
+    S.bgBusy = false; S.bgActive = 0;
+    if (ok === true) { S.bgDone = (S.bgDone || 0) + 1; S.bgLast = 'done'; }
+    else if (ok === false) { S.bgFailed = (S.bgFailed || 0) + 1; S.bgLast = 'fail'; }
+    try { window.__talkCamBg = { queued: (S.bgQueue || []).length, active: 0, done: S.bgDone || 0, failed: S.bgFailed || 0, cancelled: S.bgCancelled || 0, last: ok === true ? 'done' : (ok === false ? 'fail' : (S.bgLast || '')), at: Date.now() }; } catch (eBgE) {}
+    pumpBg();
+  }
+  function pumpBg() {
+    if (S.bgBusy) return;
+    var q = S.bgQueue || [];
+    if (!q.length) {
+      try { window.__talkCamBg = { queued: 0, active: 0, done: S.bgDone || 0, failed: S.bgFailed || 0, cancelled: S.bgCancelled || 0, last: S.bgLast || '', at: Date.now() }; } catch (eBgP0) {}
+      return;
+    }
+    var job = q.shift();
+    S.bgBusy = true; S.bgActive = 1;
+    try { window.__talkCamBg = { queued: q.length, active: 1, done: S.bgDone || 0, failed: S.bgFailed || 0, cancelled: S.bgCancelled || 0, last: 'analyzing', at: Date.now() }; } catch (eBgP1) {}
+    analyzeShot(job.dataUrl, true, { bg: true });
+  }
+  function enqueueBg(dataUrl, at) {
+    if (!dataUrl) return false;
+    S.bgQueue = S.bgQueue || [];
+    S.bgQueue.push({ dataUrl: dataUrl, at: at || Date.now() });
+    try { window.__talkCamBg = { queued: S.bgQueue.length, active: S.bgBusy ? 1 : 0, done: S.bgDone || 0, failed: S.bgFailed || 0, cancelled: S.bgCancelled || 0, last: S.bgLast || '', at: Date.now() }; } catch (eBgQ) {}
+    pumpBg();
+    return true;
+  }
+  /* [패스/취소] — 진행 중·대기 중 판독을 버리고 즉시 라이브 카메라로 복귀 (검은 화면 잠금 0) */
+  function cancelPending(opt) {
+    opt = opt || {};
+    var qn = (S.bgQueue || []).length, act = S.bgBusy ? 1 : 0;
+    S.bgQueue = [];
+    S.cancelGen = (S.cancelGen || 0) + 1;
+    S.bgCancelled = (S.bgCancelled || 0) + qn + act;
+    S.bgBusy = false; S.bgActive = 0;
+    S.analyzeSeq++;
+    S.analyzing = false;
+    try { hideAnaPanel(); } catch (eCn0) {}
+    try { if (window.__talk && typeof window.__talk.closePhotoAr === 'function') window.__talk.closePhotoAr(false); } catch (eCn1) {}
+    try { var ta = talk() || {}; if (ta.hideTyping) ta.hideTyping(); if (ta.state) { ta.state.thinking = false; ta.state.busy = false; } } catch (eCn2) {}
+    try { if (S.shots && S.shots.length) { S.shots = []; updateShotUI(); } } catch (eCn3) {}
+    try { if (!S.open) { var okOpen = open(); armIdle(); } else { reshoot(); } } catch (eCn4) {}
+    try { window.__talkCamCancel = { at: Date.now(), dropped: qn + act, opt: opt.kind || '', open: !!S.open }; } catch (eCn5) {}
+    try { window.__talkCamBg = { queued: 0, active: 0, done: S.bgDone || 0, failed: S.bgFailed || 0, cancelled: S.bgCancelled || 0, last: 'cancelled', at: Date.now() }; } catch (eCn6) {}
+    return true;
   }
 
   /* ══ v848 — 오른쪽 분석 패널: 찍고 분석에 들어가면 자동으로 오른쪽 배경에 분석값 표시 ══
@@ -2686,6 +2747,7 @@
     setGuide: setGuide, getGuide: function () { return S.guide; },
     /* v815j ① — 연속 촬영 1~30장 버퍼 · × 삭제 · 초기화 · [저장 · 분석] */
     saveAnalyze: saveAnalyze, removeShot: removeShot, clearShots: clearShots, doShoot: doShoot, pickGallery: pickGallery,
+    enqueueBg: enqueueBg, cancelPending: cancelPending, pumpBg: pumpBg, cancelAnalysis: function () { return cancelPending({ kind: 'cancel' }); },
     getShots: function () { return S.shots.slice(); },
     getShotCount: function () { return S.shots.length; },
     getBundleInfo: function () { return S.lastBundle; },

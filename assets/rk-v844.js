@@ -638,10 +638,9 @@
     setTimeout(function () {
       try {
         if (opt.k === 'doc' || opt.k === 'tax' || opt.k === 'hand' || opt.k === 'plate' || opt.k === 'part' || opt.k === 'dash' || opt.k === 'sign' || opt.k === 'every') {
-          /* 기존 사진 판독 파이프라인(/api/vision)으로 OCR·판독 → 대화방에 올라감 */
-          try { if (car && car.close) car.close(); } catch (eC0) {}
-          try { if (car && car.analyzeShot) car.analyzeShot(dataUrl, false); } catch (eA0) {}
-          uiToast('분석을 위해 대화방에 올렸어요');
+          /* v860x 61 — 카메라 닫지 않고 백그라운드 판독(연속 촬영 유지 · [패스/취소]·[다시 찍기]는 rk-v860x) */
+          try { if (car && car.saveAnalyze) car.saveAnalyze(); else if (car && car.enqueueBg) car.enqueueBg(dataUrl, shot && shot.at); } catch (eA0) {}
+          uiToast('뒤에서 판독 중 — 이어서 찍거나 [패스/취소]로 건너뛰세요');
         } else if (opt.k === 'fee') {
           try { if (car && car.close) car.close(); } catch (eC1) {}
           try { openFeeTarget(res); } catch (eF1) {}
@@ -722,7 +721,8 @@
     var car = cam(); if (!car || !car.isOpen || !car.isOpen()) return;
     var n = car.getShotCount ? car.getShotCount() : 0;
     if (n <= 0) return;                 /* 사진 0장이면 기존 안내 그대로 */
-    if (S.flowBusy || S.use.open) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; }
+    if (S.use.open) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; }
+    if (S.flowBusy) return;             /* v860x 61 — 흐름 정리 중에는 막지 않고 기존 saveAnalyze(백그라운드 큐)로 통과(연속 촬영) */
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     openUseCard();
   }, true);
