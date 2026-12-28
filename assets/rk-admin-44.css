@@ -1,0 +1,398 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-admin-44.css — 44번 관리자 대시보드 · 초간편 가입(업종 7종) UI 모듈
+   파스텔 톤 · 6규격(360×780 · 412×900 · 674×841 · 841×674 · 1280×720 · 1920×1080) 대응
+   모든 선택자는 .rk44 안에만 걸린다(기존 앱 CSS 와 충돌 0).
+   전화번호: 대표 1599-4984 · 문자전용 010-4949-1079 만 쓴다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.rk44, .rk44 * { box-sizing: border-box; }
+.rk44 {
+  --rk44-ink: #1e2942;
+  --rk44-ink2: #5f6b86;
+  --rk44-ink3: #8a95ad;
+  --rk44-line: #e3e9f5;
+  --rk44-card: #ffffff;
+  --rk44-sky: #e9f2ff;   --rk44-sky-ink: #3b6de0;   --rk44-sky-bd: #cfe0ff;
+  --rk44-mint: #e4f7ee;  --rk44-mint-ink: #1f8f66;  --rk44-mint-bd: #c5ecd9;
+  --rk44-lilac: #f0ecff; --rk44-lilac-ink: #6a55cf; --rk44-lilac-bd: #ddd4ff;
+  --rk44-peach: #fff0e3; --rk44-peach-ink: #cf6f24; --rk44-peach-bd: #ffdcc0;
+  --rk44-pink: #ffeef4;  --rk44-pink-ink: #cf4f7c;  --rk44-pink-bd: #ffd3e1;
+  --rk44-shadow: 0 8px 24px rgba(66, 96, 160, .10);
+  --rk44-sh: 0 2px 8px rgba(66, 96, 160, .08);
+  --rk44-r: 18px;
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+  color: var(--rk44-ink);
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: keep-all;
+  -webkit-text-size-adjust: 100%;
+}
+.rk44 [hidden] { display: none !important; }
+.rk44 button { font-family: inherit; cursor: pointer; }
+.rk44 input, .rk44 select { font-family: inherit; }
+
+/* ── 공통 카드·제목 ─────────────────────────────────────────────────────── */
+.rk44-card {
+  background: var(--rk44-card);
+  border: 1px solid var(--rk44-line);
+  border-radius: var(--rk44-r);
+  box-shadow: var(--rk44-shadow);
+}
+.rk44-mark {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--rk44-sky);
+  color: var(--rk44-sky-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.rk44-h1 { margin: 6px 0 2px; font-size: 21px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.rk44-sub { margin: 0; font-size: 13px; color: var(--rk44-ink2); }
+.rk44-lb { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--rk44-ink); }
+.rk44-lb em { font-style: normal; color: var(--rk44-sky-ink); font-weight: 700; margin-left: 4px; font-size: 11.5px; }
+.rk44-inp {
+  width: 100%;
+  height: 48px;
+  padding: 0 13px;
+  border: 1.5px solid var(--rk44-line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--rk44-ink);
+  font-size: 16px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.rk44-inp::placeholder { color: var(--rk44-ink3); }
+.rk44-inp:focus { border-color: #7fa6ff; box-shadow: 0 0 0 3px rgba(91, 140, 255, .16); }
+.rk44-inp.sm { height: 42px; font-size: 14px; }
+.rk44-sel {
+  height: 42px;
+  padding: 0 10px;
+  border: 1.5px solid var(--rk44-line);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--rk44-ink);
+  font-size: 13.5px;
+  outline: none;
+}
+.rk44-go {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #6b9bff, #8c7bff);
+  color: #fff;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  box-shadow: 0 6px 16px rgba(107, 155, 255, .32);
+  transition: transform .08s, opacity .15s;
+}
+.rk44-go:active { transform: scale(.985); }
+.rk44-go:disabled { opacity: .42; box-shadow: none; cursor: default; }
+.rk44-btn {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--rk44-line);
+  background: #fff;
+  color: var(--rk44-ink);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rk44-btn.ghost:hover { background: #f5f8fe; }
+.rk44-msg { min-height: 19px; margin: 8px 0 6px; font-size: 13px; font-weight: 600; color: #d0455c; }
+.rk44-msg.ok { color: var(--rk44-mint-ink); }
+.rk44-foot { margin: 12px 0 0; text-align: center; font-size: 11.5px; color: var(--rk44-ink3); line-height: 1.5; }
+.rk44-foot b { color: var(--rk44-ink2); font-weight: 700; }
+
+/* ── 색조 ──────────────────────────────────────────────────────────────── */
+.rk44 .tone-sky .rk44-cat-ico, .rk44 .rk44-cat-ico.tone-sky { background: var(--rk44-sky); }
+.rk44 .tone-mint .rk44-cat-ico, .rk44 .rk44-cat-ico.tone-mint { background: var(--rk44-mint); }
+.rk44 .tone-lilac .rk44-cat-ico, .rk44 .rk44-cat-ico.tone-lilac { background: var(--rk44-lilac); }
+.rk44 .tone-peach .rk44-cat-ico, .rk44 .rk44-cat-ico.tone-peach { background: var(--rk44-peach); }
+.rk44 .tone-pink .rk44-cat-ico, .rk44 .rk44-cat-ico.tone-pink { background: var(--rk44-pink); }
+
+/* ── 업종 7종 선택 타일 ─────────────────────────────────────────────────── */
+.rk44-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rk44-cat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 9px;
+  border: 1.5px solid var(--rk44-line);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--rk44-ink);
+  text-align: left;
+  transition: border-color .15s, box-shadow .15s, background .15s, transform .08s;
+}
+.rk44-cat:active { transform: scale(.985); }
+.rk44-cat-ico {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1;
+}
+.rk44-cat-tx { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk44-cat-tx b { font-size: 13.5px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.rk44-cat-tx small { font-size: 10.5px; color: var(--rk44-ink2); line-height: 1.25; overflow-wrap: anywhere; }
+.rk44-cat-ck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #6b9bff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .15s, transform .15s;
+}
+.rk44-cat[aria-pressed="true"] {
+  border-color: #6b9bff;
+  background: #f4f8ff;
+  box-shadow: 0 0 0 3px rgba(107, 155, 255, .17);
+}
+.rk44-cat[aria-pressed="true"] .rk44-cat-ck { opacity: 1; transform: scale(1); }
+
+/* ── 초간편 가입 ────────────────────────────────────────────────────────── */
+.rk44-signup { width: 100%; max-width: 600px; margin: 0 auto; }
+.rk44-su { padding: 20px 17px 16px; }
+.rk44-su-hero { margin-bottom: 14px; }
+.rk44-field { margin-bottom: 13px; }
+.rk44-etcwrap { margin-top: 8px; }
+.rk44-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 4px 0 4px;
+  padding: 10px 11px;
+  border: 1px solid var(--rk44-line);
+  border-radius: 13px;
+  background: #f8fafe;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--rk44-ink2);
+  cursor: pointer;
+}
+.rk44-consent input { flex: 0 0 auto; width: 19px; height: 19px; margin: 1px 0 0; accent-color: #6b9bff; }
+.rk44-consent b { color: var(--rk44-sky-ink); }
+.rk44-su-actions { margin-top: 2px; }
+.rk44-done { text-align: center; padding: 14px 6px 6px; }
+.rk44-done-ico {
+  width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 50%;
+  background: var(--rk44-mint); color: var(--rk44-mint-ink);
+  display: grid; place-items: center; font-size: 28px; font-weight: 800;
+}
+.rk44-done h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+.rk44-done p { margin: 0; font-size: 13.5px; color: var(--rk44-ink2); }
+.rk44-done-line {
+  margin: 12px auto 0; max-width: 380px; padding: 10px 12px;
+  border-radius: 13px; background: #f5f9ff; border: 1px solid var(--rk44-sky-bd);
+  font-size: 13.5px; color: var(--rk44-ink); line-height: 1.55;
+}
+.rk44-done-line b { font-weight: 800; }
+.rk44-done .rk44-btn { margin-top: 12px; }
+
+/* ── 관리자 — 잠금 화면 ────────────────────────────────────────────────── */
+.rk44-admin { width: 100%; max-width: 1180px; margin: 0 auto; }
+.rk44-lock { max-width: 430px; margin: 6vh auto 0; padding: 26px 18px 18px; text-align: center; }
+.rk44-lock-ico {
+  width: 58px; height: 58px; margin: 0 auto 8px; border-radius: 18px;
+  background: var(--rk44-lilac); color: var(--rk44-lilac-ink);
+  display: grid; place-items: center; font-size: 27px;
+}
+.rk44-lock .rk44-inp {
+  margin-top: 14px; height: 56px; text-align: center;
+  font-size: 26px; font-weight: 800; letter-spacing: 10px;
+}
+.rk44-lock .rk44-inp::placeholder { letter-spacing: 6px; font-weight: 600; }
+.rk44-lock .rk44-go { margin-top: 2px; }
+
+/* ── 관리자 — 대시보드 ─────────────────────────────────────────────────── */
+.rk44-dash { display: flex; flex-direction: column; gap: 12px; }
+.rk44-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px;
+  background: var(--rk44-card);
+  border: 1px solid var(--rk44-line);
+  border-radius: var(--rk44-r);
+  box-shadow: var(--rk44-sh);
+}
+.rk44-top-tx { min-width: 0; }
+.rk44-top-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+.rk44-errcard {
+  padding: 10px 12px; border-radius: 13px;
+  background: #fff1f3; border: 1px solid #ffd3da; color: #c23a52;
+  font-size: 13px; font-weight: 600;
+}
+
+/* 상단 요약 3칸 */
+.rk44-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rk44-sc {
+  min-width: 0;
+  padding: 11px 11px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--rk44-line);
+  background: #fff;
+  box-shadow: var(--rk44-sh);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.rk44-sc.tone-sky { background: linear-gradient(160deg, #eef5ff 0%, #ffffff 78%); border-color: var(--rk44-sky-bd); }
+.rk44-sc.tone-mint { background: linear-gradient(160deg, #e9f8f1 0%, #ffffff 78%); border-color: var(--rk44-mint-bd); }
+.rk44-sc.tone-lilac { background: linear-gradient(160deg, #f2eeff 0%, #ffffff 78%); border-color: var(--rk44-lilac-bd); }
+.rk44-sc-lb { font-size: 12px; font-weight: 800; color: var(--rk44-ink2); letter-spacing: -.01em; }
+.rk44-sc-n { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: var(--rk44-ink); font-variant-numeric: tabular-nums; }
+.rk44-sc-sub { font-size: 10.5px; color: var(--rk44-ink3); line-height: 1.3; }
+
+/* 섹션 머리 */
+.rk44-sechd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 2px 7px; }
+.rk44-sechd h2 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.rk44-hint { font-size: 11.5px; color: var(--rk44-ink3); }
+
+/* 업종별 현황 타일 */
+.rk44-catsec { padding: 12px 12px 12px; background: var(--rk44-card); border: 1px solid var(--rk44-line); border-radius: var(--rk44-r); box-shadow: var(--rk44-sh); }
+.rk44-cats7 .rk44-cat-count { padding-right: 8px; }
+.rk44-cat-n {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--rk44-ink);
+}
+.rk44-cat-count[aria-pressed="true"] .rk44-cat-n { color: var(--rk44-sky-ink); }
+
+/* 명단 */
+.rk44-listsec { padding: 12px 12px 12px; background: var(--rk44-card); border: 1px solid var(--rk44-line); border-radius: var(--rk44-r); box-shadow: var(--rk44-sh); }
+.rk44-filters { display: flex; gap: 7px; margin-bottom: 4px; }
+.rk44-filters .rk44-inp { flex: 1 1 auto; min-width: 0; }
+.rk44-filters .rk44-sel { flex: 0 0 auto; max-width: 110px; }
+.rk44-list { display: flex; flex-direction: column; }
+.rk44-row {
+  padding: 10px 11px 9px;
+  margin-top: 8px;
+  border: 1px solid var(--rk44-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.rk44-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rk44-row-tel { font-size: 15px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.rk44-pill {
+  display: inline-block; padding: 3px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.rk44-pill.tone-sky { background: var(--rk44-sky); color: var(--rk44-sky-ink); }
+.rk44-pill.tone-mint { background: var(--rk44-mint); color: var(--rk44-mint-ink); }
+.rk44-pill.tone-lilac { background: var(--rk44-lilac); color: var(--rk44-lilac-ink); }
+.rk44-pill.tone-peach { background: var(--rk44-peach); color: var(--rk44-peach-ink); }
+.rk44-pill.tone-pink { background: var(--rk44-pink); color: var(--rk44-pink-ink); }
+.rk44-org {
+  margin-left: auto;
+  padding: 2px 7px; border-radius: 999px;
+  background: #f1f4fa; color: var(--rk44-ink2);
+  font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+.rk44-row-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; font-size: 11.5px; color: var(--rk44-ink2); }
+.rk44-row-meta .rk44-ok { color: var(--rk44-mint-ink); font-weight: 700; }
+.rk44-row-memo { margin-top: 4px; font-size: 12.5px; color: var(--rk44-ink); }
+.rk44-row-memo.empty { color: var(--rk44-ink3); }
+.rk44-row-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.rk44-row-acts button {
+  height: 32px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--rk44-line); background: #f8fafe;
+  font-size: 12px; font-weight: 700; color: var(--rk44-ink2);
+}
+.rk44-row-acts button:hover { background: #eef3fc; }
+.rk44-row-acts button.danger { color: #c23a52; border-color: #ffd3da; background: #fff5f6; }
+.rk44-delask {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 7px; padding: 8px 10px;
+  border-radius: 11px; background: #fff2f4; border: 1px solid #ffd3da;
+  font-size: 12.5px; font-weight: 700; color: #a52d43;
+}
+.rk44-delask .rk44-delask-tx { flex: 1 1 auto; min-width: 0; }
+.rk44-delask button {
+  height: 32px; padding: 0 10px; border-radius: 10px; border: 1px solid #ffd3da;
+  background: #fff; color: #a52d43; font-size: 12px; font-weight: 800;
+}
+.rk44-delask button.go { background: #e25872; border-color: #e25872; color: #fff; }
+.rk44-memoedit { display: flex; gap: 6px; margin-top: 7px; }
+.rk44-memoedit .rk44-inp { flex: 1 1 auto; min-width: 0; height: 38px; font-size: 13.5px; }
+.rk44-memoedit button {
+  flex: 0 0 auto; height: 38px; padding: 0 10px; border-radius: 11px;
+  border: 1px solid var(--rk44-line); background: #f8fafe;
+  font-size: 12.5px; font-weight: 800; color: var(--rk44-ink2);
+}
+.rk44-memoedit button.go { background: #6b9bff; border-color: #6b9bff; color: #fff; }
+.rk44-empty { padding: 22px 10px 18px; text-align: center; color: var(--rk44-ink3); font-size: 13px; }
+.rk44-empty b { display: block; font-size: 22px; margin-bottom: 4px; }
+.rk44-footbar { padding: 2px 4px 6px; text-align: center; font-size: 11.5px; color: var(--rk44-ink3); line-height: 1.5; }
+
+/* ── 6규격 대응 ─────────────────────────────────────────────────────────── */
+/* 소형폰 360×780 — 여백·글자 살짝 줄여 가로 넘침 0 */
+@media (max-width: 379px) {
+  .rk44 { font-size: 14px; }
+  .rk44-su { padding: 16px 13px 13px; }
+  .rk44-h1 { font-size: 19px; }
+  .rk44-cat { gap: 6px; padding: 7px 7px; min-height: 54px; }
+  .rk44-cat-ico { width: 32px; height: 32px; font-size: 17px; }
+  .rk44-cat-tx b { font-size: 12.5px; }
+  .rk44-cat-tx small { font-size: 10px; }
+  .rk44-sc { padding: 9px 8px 8px; }
+  .rk44-sc-lb { font-size: 11px; }
+  .rk44-sc-n { font-size: 22px; }
+  .rk44-sc-sub { font-size: 9.5px; }
+  .rk44-cat-n { font-size: 18px; }
+  .rk44-cats7 .rk44-cat-tx small { display: none; }
+  .rk44-top { padding: 10px 11px; }
+  .rk44-top-btns .rk44-btn { padding: 0 8px; font-size: 12px; height: 36px; }
+}
+/* 폴드 세로 674 · 가로 841 — 타일 4열 */
+@media (min-width: 560px) {
+  .rk44-cats7 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rk44-top { padding: 14px 16px; }
+  .rk44-sc { padding: 13px 14px; }
+  .rk44-sc-n { font-size: 30px; }
+  .rk44-su { padding: 24px 22px 18px; }
+  .rk44-h1 { font-size: 23px; }
+}
+/* 674·841 — 4열 타일은 좁으니 아이콘·글자를 살짝 줄여 2줄까지 자연스럽게 */
+@media (min-width: 560px) and (max-width: 1079px) {
+  .rk44-cats7 .rk44-cat { padding: 8px 8px; gap: 7px; }
+  .rk44-cats7 .rk44-cat-ico { width: 32px; height: 32px; font-size: 17px; }
+  .rk44-cats7 .rk44-cat-tx b { font-size: 12.5px; }
+  .rk44-cats7 .rk44-cat-n { font-size: 19px; }
+}
+/* PC 1280×720 · TV 1920×1080 — 타일 7열 한 줄 */
+@media (min-width: 1080px) {
+  .rk44-cats7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .rk44-cat-count { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 104px; }
+  .rk44-cat-count .rk44-cat-n { margin: 2px 0 0; font-size: 26px; }
+  .rk44-cat-count .rk44-cat-ico { width: 38px; height: 38px; }
+  .rk44-dash { gap: 14px; }
+}
+@media (min-width: 1500px) {
+  .rk44-admin { max-width: 1380px; }
+  .rk44-sc-n { font-size: 34px; }
+  .rk44-row-tel { font-size: 16px; }
+}

@@ -1615,5 +1615,74 @@
 <!-- v860t [로컬 미리보기 — 커밋·배포 전용 아님] 실전 테스트 TOP5 버그(채팅바가 서명패드/A4 인쇄 덮음·유튜브 resume 오분류·질문 오답·진입 명령 오연결·요금 근거 1줄) + 37~42번(공개 라이브 전국관제 헤더·레키 1개·CCTV 재시도·카메라 PIP→현장사진 / 도로 CCTV +화면 분할·미니 톡방·깜빡임·하단 여백 / 홈 상단 5칸+중복 날씨 제거 / 외국인 대화 상대방 칸 다국어) → rk-v860t.css · rk-v860t.js -->
 <link rel="stylesheet" href="assets/rk-v860t.css?v=860t">
 <script src="assets/rk-v860t.js?v=860t"></script>
+<!-- v860u — 44번: 관리자 대시보드(전체 유저수·오늘 신규·누적 가입·업종 7종 명단)·초간편 가입(업종 7종)·익명 방문 집계 → 실서버 Cloudflare KV 연결 -->
+<link rel="stylesheet" href="assets/rk-admin-44.css?v=860u">
+<style>
+#rk860sMyJoin.rk44-wired > :not(#rk44HostSignup){display:none !important}
+#rk860sMyJoin.rk44-wired{padding-top:0}
+#rk44HostSignup .rk44-card{box-shadow:none;border:0;padding:0;background:transparent}
+#rk44HostAdmin{margin:2px 0 6px}
+#rk44HostAdmin .rk44-card{box-shadow:none}
+</style>
+<script>window.RK44_API_BASE='https://rekka-ai-proxy.mokis6440.workers.dev';</script>
+<div id="rk44HostSignup" data-rk44="signup" data-src="app" hidden></div>
+<div id="rk44HostAdmin" data-rk44="admin" hidden></div>
+<script src="assets/rk-admin-44.js?v=860u"></script>
+<script>
+/* v860u — 44번 컨테이너 연결: 초간편 가입(내 차 정보 > 가입하기 패널) · 관리자 진입(🔒 관리자 유리 패널) + 페이지 오픈 시 방문 집계 1회 */
+(function () {
+  function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
+  function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  var suHost = null, adHost = null;
+  /* 가입 컨테이너는 autoMount 대신 여기서 1회 마운트(visit:false) → 페이지 오픈 방문 집계는 start() 의 RKAdmin44.trackVisit() 1회만 */
+  try {
+    suHost = id('rk44HostSignup');
+    if (suHost && window.RKAdmin44 && typeof window.RKAdmin44.mountSignup === 'function') {
+      window.RKAdmin44.mountSignup(suHost, { src: 'app', visit: false });
+      suHost.setAttribute('data-mounted44', '1');
+    }
+  } catch (ePre) {}
+
+  function ensureMounted() {
+    try { if (window.RKAdmin44 && typeof window.RKAdmin44.autoMount === 'function') window.RKAdmin44.autoMount(); } catch (e) {}
+  }
+  /* ① 초간편 가입 — 기존 rk-v860s 「내 차 정보 > 가입하기」 패널(#rk860sMyJoin)에 44번 가입(업종 7종) 컨테이너 연결 */
+  function wireSignup() {
+    if (!suHost) suHost = id('rk44HostSignup');
+    if (!suHost) return;
+    var join = id('rk860sMyJoin');
+    if (!join) return;
+    if (suHost.parentNode !== join) { join.classList.add('rk44-wired'); join.appendChild(suHost); }
+    if (suHost.hidden) suHost.hidden = false;
+    ensureMounted();
+  }
+  /* ② 관리자 대시보드 — 기존 🔒 관리자 유리 패널(해제 후 .tr-adm-bar)에 44번 대시보드 컨테이너 연결 */
+  function wireAdmin() {
+    if (!adHost) adHost = id('rk44HostAdmin');
+    if (!adHost) return;
+    var body = id('glassPopBody');
+    if (!body) return;
+    var bar = q('.tr-adm-bar', body);
+    if (!bar) {
+      if (adHost.parentNode) { try { adHost.parentNode.removeChild(adHost); } catch (e0) {} }
+      return;
+    }
+    if (adHost.parentNode !== body) {
+      try { body.insertBefore(adHost, bar.nextSibling); } catch (e1) { body.insertBefore(adHost, bar); }
+      adHost.hidden = false;
+      ensureMounted();
+    } else if (adHost.hidden) adHost.hidden = false;
+  }
+  function tick() { try { wireSignup(); } catch (e0) {} try { wireAdmin(); } catch (e1) {} }
+  function start() {
+    try { if (window.RKAdmin44 && typeof window.RKAdmin44.trackVisit === 'function') window.RKAdmin44.trackVisit(); } catch (e0) {}
+    try { ensureMounted(); } catch (e1) {}
+    tick();
+    try { setInterval(tick, 220); } catch (e2) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
 </body>
 </html>
