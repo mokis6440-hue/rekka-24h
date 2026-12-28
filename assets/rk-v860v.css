@@ -1,0 +1,353 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v860v.css — v860v 「46번 + 47번」 로컬 미리보기 전용 (커밋·배포 전용 아님)
+
+   46) v860t LIVE 실전 버그 + 척척이 2차 검수
+     ② 도로 CCTV 2·3분할
+        · #cctv-sheet 상단을 #trAppbar(홈/가+/새로고침, 0~40px) 아래 42px 로 내림 —
+          최상단 4칸 도로 탭(고속도로/일반국도/전용도로/시내도로)이 홈·가 크게·새로고침을 덮지 않는다
+        · 분할 창(2분할·3분할의 하단 작은 창) «확대» 40px 흰 박스 세로 꺾임(확/대) →
+          아이콘+«확대» 1줄 콤팩트 배지(높이 20 · nowrap)
+        · 분할 창 «연결 중…» 알약이 오른쪽으로 밀려 › 화살표·확대를 덮고 잘리던 것 →
+          걷는 레키 스피너 숨김 + 가운데 1줄 콤팩트 알약
+        · 분할 창 이름(#cctv-now-name2/3) 잘림(폭 0 / ellipsis) → 좌우 여백 축소 + 2줄 허용
+        · 좌우 ‹ › 스와이프 화살표 → 더 작고 연하게 (분할 창 18×28 · opacity .4)
+     47) 홈 대문 «글 |» 입력창 오른쪽 끝 원형 레키(손 흔드는 공식 greet 에셋) + 지붕 경광등 회전·반짝임
+        · 빈 글 홈 대문(rko-home-full)에서만 표시 · 글자 입력·채팅 전환 시 전송 버튼과 자연스럽게 교체(겹침 0)
+        · prefers-reduced-motion 존중
+     47-④ 상단 5칸 «가 보통/가+» 360px 글자 붙음(«가 크게가 작게») 수정 — @media ≤370 에서 #uiModeBtn font-size:0 복원
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ 46②-A 도로 CCTV 시트 — #trAppbar 아래로 (최상단 도로 탭 줄이 홈/가 크게/새로고침을 덮지 않게) ══ */
+html[data-rk860v] body #cctv-sheet{
+  top: 42px !important;
+  bottom: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+html[data-rk860v] body #cctv-sheet > .cctv-card,
+html[data-rk860v][data-rk857-cctvopen="1"] body #cctv-sheet .rg-card.cctv-card{
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+}
+/* 차단 안내 칩(연결 지연 · ✕)이 어떤 탭 줄에도 가리지 않게 */
+html[data-rk860v] body .tr-view-cctv #rk853CctvChip{
+  position: relative !important;
+  z-index: 60 !important;
+}
+
+/* ══ 46②-B 분할 창(2분할 rk860t-split1 · 3분할 rk860t-split3) 하단 작은 창 정리 ══ */
+/* 이름 배지 — 좌우 46px 들여쓰기·폭 0 제거, 2줄 허용(잘림 0). 오른쪽은 1줄 확대 배지 자리(44px) 비움 */
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-badges,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-badges,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-badges{
+  left: 5px !important;
+  right: 46px !important;
+  top: auto !important;
+  bottom: 5px !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 16px !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-badges > b,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-badges > b,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-badges > b{
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  font-size: 9.5px !important;
+  line-height: 1.16 !important;
+  letter-spacing: -.2px !important;
+  word-break: keep-all !important;
+  overflow-wrap: anywhere !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-badges > .cctv-live,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-badges > .cctv-live,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-badges > .cctv-live{
+  display: none !important;
+}
+
+/* «확대» — 분할 창에선 1줄 콤팩트 배지(아이콘+확대 · nowrap · 높이 20) */
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-zoomin,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-zoomin,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-zoomin{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  left: auto !important;
+  top: auto !important;
+  right: 4px !important;
+  bottom: 4px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  padding: 0 5px !important;
+  border-radius: 6px !important;
+  background: rgba(8, 18, 36, .58) !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  opacity: 1 !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-zoomin .rk-ico,
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-zoomin svg,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-zoomin .rk-ico,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-zoomin svg,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-zoomin .rk-ico,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-zoomin svg{
+  width: 9px !important;
+  height: 9px !important;
+  flex: 0 0 auto !important;
+}
+
+/* «연결 중…» — 걷는 레키 스피너가 오른쪽으로 밀어내던 것 제거 → 가운데 1줄 콤팩트 알약 */
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-state:not([hidden]),
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-state:not([hidden]),
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-state:not([hidden]){
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  left: 4px !important;
+  right: 4px !important;
+  top: 50% !important;
+  bottom: auto !important;
+  height: auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-state .rk-ld-walk,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-state .rk-ld-walk,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-state .rk-ld-walk{
+  display: none !important;
+  margin: 0 !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-stage > .cctv-state > span:not(.rk-ld-walk),
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-stage > .cctv-state > span:not(.rk-ld-walk),
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-stage > .cctv-state > span:not(.rk-ld-walk){
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 좌우 ‹ › 스와이프 화살표 — 더 작고 연하게 (분할 창은 18×28 · opacity .40) */
+html[data-rk860v] body #cctv-sheet .cctv-nav,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 .cctv-nav{
+  width: 24px !important;
+  height: 38px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border-radius: 9px !important;
+  font-size: 15px !important;
+  opacity: .46 !important;
+  background: rgba(8, 18, 36, .24) !important;
+  border: 1px solid rgba(255, 255, 255, .26) !important;
+  box-shadow: none !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-nav,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-nav,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-nav{
+  width: 18px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+  opacity: .40 !important;
+  background: rgba(8, 18, 36, .20) !important;
+  border-color: rgba(255, 255, 255, .20) !important;
+}
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-nav.prev,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-nav.prev,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-nav.prev{ left: 3px !important; }
+html[data-rk860v] body #cctv-sheet #cctv-duo:not(.rk860t-split1) #cctv-slot2 .cctv-nav.next,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot2 .cctv-nav.next,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 #cctv-slot3 .cctv-nav.next{ right: 3px !important; }
+html[data-rk860v] body #cctv-sheet .cctv-nav i,
+html[data-rk860v] body #cctv-sheet #cctv-duo.rk860t-split3 .cctv-nav i{ font-size: inherit !important; opacity: .9 !important; margin-top: -1px !important; }
+
+/* 47) 홈 대문 «글 |» 입력창 오른쪽 끝 원형 레키 + 지붕 경광등 */
+#rk860vRekki{
+  display: none;
+  position: absolute !important;
+  right: 3px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  z-index: 6 !important;
+  overflow: visible !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html[data-rk860v][data-rko="home"].rko-home-full #typeWrap > #rk860vRekki:not([hidden]){
+  display: block !important;
+}
+html[data-rk860v][data-rko="home"].rko-home-full[data-rk860v-typed="0"] #textInput{
+  padding-right: 42px !important;
+}
+#rk860vRekki .rk860v-rk-img{
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  background: radial-gradient(circle at 50% 36%, #ffffff 0%, #e0f2fe 52%, #bae6fd 100%) !important;
+  box-shadow: inset 0 0 0 2px #38bdf8, 0 0 0 1.5px rgba(255, 255, 255, .92), 0 4px 12px rgba(2, 132, 199, .34) !important;
+  animation: rk860vHalo 1.7s ease-in-out infinite;
+}
+#rk860vRekki .rk860v-rk-img img{
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 122% !important;
+  max-width: none !important;
+  height: auto !important;
+  transform: translate(-52%, -44%) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  display: block !important;
+}
+/* 지붕 경광등 — 노란 불빛이 좌우로 돌고 반짝임 */
+#rk860vRekki .rk860v-beacon{
+  position: absolute !important;
+  left: 50% !important;
+  top: 4px !important;
+  width: 16px !important;
+  height: 6px !important;
+  margin-left: -8px !important;
+  border-radius: 999px !important;
+  background: radial-gradient(ellipse at 50% 50%, rgba(254, 249, 195, .98) 0%, rgba(253, 224, 71, .85) 38%, rgba(251, 191, 36, .38) 62%, rgba(251, 191, 36, 0) 80%) !important;
+  pointer-events: none !important;
+  animation: rk860vBeacon 1.25s ease-in-out infinite;
+}
+#rk860vRekki .rk860v-spark{
+  position: absolute !important;
+  right: 1px !important;
+  top: 0 !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 38%, rgba(253, 224, 71, 0) 72%) !important;
+  animation: rk860vSpark 1.25s ease-in-out infinite;
+}
+#rk860vRekki::after{
+  content: "" !important;
+  position: absolute !important;
+  inset: -3px !important;
+  border-radius: 999px !important;
+  pointer-events: none !important;
+  background: conic-gradient(from 0deg, rgba(253, 224, 71, 0) 0deg, rgba(254, 240, 138, .95) 34deg, rgba(251, 191, 36, 0) 86deg, rgba(251, 191, 36, 0) 360deg) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.4px)) !important;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.4px)) !important;
+  animation: rk860vSpin 2.1s linear infinite !important;
+  opacity: .9 !important;
+}
+#rk860vRekki:active{ transform: translateY(-50%) scale(.94) !important; }
+@keyframes rk860vSpin{ from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
+@keyframes rk860vBeacon{
+  0%, 100%{ opacity: .55; transform: scaleX(.86); }
+  50%{ opacity: 1; transform: scaleX(1.18); }
+}
+@keyframes rk860vHalo{
+  0%, 100%{ box-shadow: inset 0 0 0 2px #38bdf8, 0 0 0 1.5px rgba(255, 255, 255, .92), 0 4px 12px rgba(2, 132, 199, .30); }
+  50%{ box-shadow: inset 0 0 0 2px #7dd3fc, 0 0 0 1.5px rgba(255, 255, 255, .95), 0 0 16px rgba(251, 191, 36, .55); }
+}
+@keyframes rk860vSpark{
+  0%, 100%{ opacity: .2; transform: scale(.6) rotate(0deg); }
+  45%{ opacity: 1; transform: scale(1.15) rotate(24deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  #rk860vRekki .rk860v-rk-img{ animation: none !important; }
+  #rk860vRekki .rk860v-beacon{ animation: none !important; opacity: 1 !important; transform: none !important; }
+  #rk860vRekki .rk860v-spark{ animation: none !important; opacity: 1 !important; transform: none !important; }
+  #rk860vRekki::after{ animation: none !important; }
+}
+
+/* 47-④ 상단 5칸 «가 보통/가+» 글자 붙음 — ≤370px 에서 #uiModeBtn font-size:10.5px 가 원문(가 크게)까지 드러내던 것 수정 */
+@media (max-width: 370px){
+  html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn{ font-size: 0 !important; letter-spacing: 0 !important; }
+  html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ font-size: 10.5px !important; letter-spacing: -.6px !important; }
+  html[data-rk860t][data-rko="home"][data-rk847-txt="lg"] #trAppbar > #uiModeBtn::after,
+  html.rk-big[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ font-size: 10px !important; letter-spacing: -.7px !important; }
+}
+
+/* ══ 47 보완(steering) — 채팅 입력창 <textarea> 여러 줄 자동 확장 (1줄 → 최대 5줄, 그 이상 내부 스크롤) ══ */
+html[data-rk860v] body #talkRoot #inputBar #textInput.tr-text,
+html[data-rk860v][data-rk855-bar="1"] body #talkRoot #inputBar #textInput.tr-text{
+  display: block !important;
+  height: auto !important;            /* 줄 수만큼 JS 가 inline important px 로 세로 확장 */
+  min-height: 40px !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  line-height: 1.36 !important;
+  resize: none !important;
+  overflow-y: hidden !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  box-sizing: border-box !important;
+}
+html[data-rk860v][data-rk855-bar="1"] body #talkRoot #inputBar #textInput.tr-text{
+  min-height: 42px !important;
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
+}
+/* 입력바(줄)가 입력칸 높이만큼 함께 자라도록 고정 높이(54 / 44) 해제 */
+html[data-rk860v][data-rk855-bar="1"] body #talkRoot #inputBar .tr-bar-top{
+  height: auto !important;
+  min-height: 54px !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+}
+html[data-rk860v][data-rk855-bar="1"] body #talkRoot #inputBar #typeWrap,
+html[data-rk860v][data-rk855-bar="1"] body #talkRoot #inputBar .tr-typewrap{
+  height: auto !important;
+  min-height: 44px !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+}
+/* 2줄 이상일 때 — 왼쪽 도구·전송 버튼은 아래 줄에 붙여 자연스럽게 정렬 */
+html[data-rk860v][data-rk860v-multi="1"] body #talkRoot #inputBar .tr-bar-top{ align-items: flex-end !important; }
+html[data-rk860v][data-rk860v-multi="1"] body #talkRoot #inputBar #typeWrap{ align-items: flex-end !important; }

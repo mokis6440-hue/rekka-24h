@@ -33,9 +33,9 @@
     { c: 'id', name: 'Bahasa Indonesia',  flag: '🇮🇩', speech: 'id-ID' }
   ];
   var LANG = {}; LANGS.forEach(function (l) { LANG[l.c] = l; });
-  function normLang(c) { c = String(c || '').toLowerCase(); if (c === 'ko' || c === 'ko-kr') return 'ko'; return LANG[c] ? c : 'vi'; }
-  function langLabel(c) { if (c === 'ko') return '🇰🇷 한국어'; var l = LANG[c] || LANG.vi; return l.flag + ' ' + l.name; }
-  function speechCode(c) { if (c === 'ko') return 'ko-KR'; return (LANG[c] || LANG.vi).speech; }
+  function normLang(c) { c = String(c || '').toLowerCase(); if (c === 'ko' || c === 'ko-kr') return 'ko'; return LANG[c] ? c : 'en'; }
+  function langLabel(c) { if (c === 'ko') return '🇰🇷 한국어'; var l = LANG[c] || LANG.en; return l.flag + ' ' + l.name; }
+  function speechCode(c) { if (c === 'ko') return 'ko-KR'; return (LANG[c] || LANG.en).speech; }
 
   /* ── 현장 필수 1탭 문구 + 내장 사전 (오프라인 폴백) ──────────────────────────── */
   var PHRASES = [
@@ -81,7 +81,7 @@
 
   /* ── 상태 ─────────────────────────────────────────────────────────────────── */
   var trState = {
-    open: false, lang: 'vi', flip: true,
+    open: false, lang: 'en', flip: true,
     room: '', role: '', myLang: 'ko',
     meText: '', themText: '', meSub: '', themSub: '', roomText: '', roomSub: '',
     lastEngine: '', offline: false, apiBurst: 0,
@@ -123,7 +123,7 @@
       /* 모드① 1폰 마주보기 분할 */
       + '<div class="rkt-stage" id="rktStage">'
       +   '<section class="rkt-side rkt-them" id="rktThem" aria-label="상대방 말풍선 — 상대 언어">'
-      +     '<div class="rkt-sidehd"><span class="rkt-who" id="rktThemLang">🇻🇳 Tiếng Việt</span><span class="rkt-badge">상대방</span></div>'
+      +     '<div class="rkt-sidehd"><span class="rkt-who" id="rktThemLang">🇺🇸 English</span><span class="rkt-badge">상대방</span></div>'
       +     '<div class="rkt-bubble" id="rktThemBubble" aria-live="polite"><span class="rkt-live" aria-hidden="true"><span class="rkt-lamp rkt-lamp-listen"><i></i>듣기</span><span class="rkt-lamp rkt-lamp-speak"><i></i>말하기</span></span><span class="rkt-ph is-empty" id="rktThemText"></span></div>'
       +     '<div class="rkt-sub" id="rktThemSub"></div>'
       +     '<div class="rkt-row">'
@@ -835,7 +835,7 @@
     var code = qs.get('tr');
     if (!code) return;
     var role = qs.get('role') === 'host' ? 'host' : 'guest';
-    var lang = normLang(qs.get('lang') || 'vi');
+    var lang = normLang(qs.get('lang') || 'en');
     var tries = 0;
     function go() {
       tries++;

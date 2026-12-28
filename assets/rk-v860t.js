@@ -14,7 +14,7 @@
     pub: { fixShown: 0, retry: 0, camBlocked: 0, markerOne: 0 },
     trLang: '', fastHits: {}, splitAt: 0
   };
-  var BASIS_LINE = '근거: 국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행)';
+  var BASIS_LINE = '※ 견인·구난만 국토교통부 고시(2020.10.1 시행) 적용 / 출장정비·출장빵구는 법정 고시 없음(업체 시세 참고)';
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -42,7 +42,7 @@
     '· 현장 긴급 전기·에어·연료 응급(출장정비): 10만~15만 원 + 부품 실비',
     '· 야간·심야·휴일·고속도로 할증 +20~50% 협의 · 통행료 실비 별도',
     '출장정비는 국토교통부 법정 고시 요금표가 없어 업체 시세 기준이에요 — 정확한 금액은 출장 업체·현장 확인이 필요해요.',
-    BASIS_LINE + ' — 견인·구난 법정 요금표(출장정비는 해당 없음 · 시세 참고)'
+    BASIS_LINE
   ].join('\n');
   var REPLY_REGCAR = [
     '네! 내 차 등록증 올리는 칸을 열었어요.',
@@ -193,7 +193,22 @@
     };
   }
 
-  /* 38) 전국관제 CCTV 요청 — road=hw 빠른 경로 + 2.6초 타임아웃 → 캐시/빈 목록으로 즉시 풀어 «가까운 CCTV를 찾고 있어요…» 멈춤 0 */
+  /* 38) 전국관제 CCTV 요청 — road=hw 빠른 경로 + 8초 타임아웃 → 캐시/빈 목록으로 즉시 풀어 «가까운 CCTV를 찾고 있어요…» 멈춤 0
+     v860v — 실서버 1차 응답 3.05s 를 삼키던 2.6s → 8s 완화 · 타임아웃 뒤 늦게 도착한 응답도 버리지 않고
+     캐시 저장 + 공개관제 CCTV 칸 자동 다시 그리기(검은 화면 → 목록·영상 복구) */
+  var CAM_WAIT_MS = 8000;
+  function rerenderPublicCctv() {
+    try {
+      var root = id('rkpb-root'); if (!root || !root.classList.contains('on')) return false;
+      var cc = root.querySelector('#rkpb-cctv');
+      if (!cc || !(cc.classList.contains('on') || cc.getAttribute('data-open') === '1')) return false;
+      var btn = root.querySelector('.rkpb-tools [data-act="cctv"]') || root.querySelector('.rkpb-bottom [data-act="cctv"]') || root.querySelector('[data-act="cctv"]');
+      if (!btn) return false;
+      T.pub.lateRender = (T.pub.lateRender || 0) + 1;
+      try { btn.click(); } catch (e0) {}
+      return true;
+    } catch (e1) { return false; }
+  }
   function installFetch() {
     var orig = window.fetch;
     if (!orig || orig.__rk860t) return;
@@ -201,9 +216,19 @@
       var url = '';
       try { url = typeof input === 'string' ? input : ((input && input.url) || ''); } catch (e) {}
       if (/\/api\/cctv\?/.test(url) && !/[?&]road=/.test(url) && /radiusKm=20/.test(url) && /limit=12/.test(url)) {
+        /* 직전 타임아웃 뒤 늦은 응답으로 캐시가 막 채워졌으면 그 캐시로 즉시 재렌더 (30초 안) */
+        try {
+          if (T.pub.cacheBurstAt && (now() - T.pub.cacheBurstAt) < 30000) {
+            var c0 = loadCamCache();
+            if (c0 && c0.length) {
+              T.pub.cacheUsed = (T.pub.cacheUsed || 0) + 1;
+              return Promise.resolve(synthResp(JSON.stringify({ ok: true, items: c0, cached: 'rk860t-burst' })));
+            }
+          }
+        } catch (e0c) {}
         var u2 = url + '&road=hw';
         return new Promise(function (resolve) {
-          var done = false, ctl = null;
+          var done = false, timedOut = false, ctl = null;
           try { ctl = new AbortController(); } catch (e1) {}
           var opts = {};
           try { if (init) for (var k in init) opts[k] = init[k]; } catch (e2) {}
@@ -213,9 +238,9 @@
           });
           var tm = setTimeout(function () {
             if (done) return;
-            done = true;
+            done = true; timedOut = true;
             var cached = loadCamCache();
-            try { if (ctl) ctl.abort(); } catch (e3) {}
+            /* v860v — 타임아웃이어도 요청을 끊지 않는다: 늦게라도 응답이 오면 캐시 저장 + 자동 재렌더 */
             if (cached) {
               T.pub.cacheUsed = (T.pub.cacheUsed || 0) + 1;
               resolve(synthResp(JSON.stringify({ ok: true, items: cached, cached: 'rk860t' })));
@@ -223,11 +248,22 @@
               T.pub.timeout = (T.pub.timeout || 0) + 1;
               resolve(synthResp(JSON.stringify({ ok: true, items: [], timeout: true })));
             }
-          }, 2600);
+          }, CAM_WAIT_MS);
           real.then(function (res) {
+            var j = null;
+            try { j = JSON.parse(res.t); } catch (e4) {}
+            var items = (j && j.ok && j.items && j.items.length) ? j.items : null;
+            if (items) saveCamCache(items);
+            if (timedOut) {
+              if (items) {
+                T.pub.late = (T.pub.late || 0) + 1;
+                T.pub.cacheBurstAt = now();
+                setTimeout(rerenderPublicCctv, 60);
+              }
+              return;
+            }
             if (done) return;
             done = true; clearTimeout(tm);
-            try { var j = JSON.parse(res.t); if (j && j.ok && j.items && j.items.length) saveCamCache(j.items); } catch (e4) {}
             resolve(synthResp(res.t, res.s));
           }, function () {
             if (done) return;
@@ -247,7 +283,10 @@
     var msg = root.querySelector('#rkpb-ccmsg'); if (!msg) return;
     var cctv = root.querySelector('#rkpb-cctv');
     var open = !!(cctv && (cctv.classList.contains('on') || cctv.getAttribute('data-open') === '1') && !cctv.hidden);
-    if (!open || msg.hidden) { var old0 = msg.querySelector('#rk860tCcFix'); if (old0 && old0.parentNode) old0.parentNode.removeChild(old0); return; }
+    /* v860v — 8초 동안 «찾고 있어요» 로딩 중에는 다시 시도 버튼을 붙이지 않는다 (타임아웃/빈 목록 뒤에만) */
+    var lead0 = (msg.firstChild && msg.firstChild.nodeType === 3) ? String(msg.firstChild.textContent || '') : '';
+    var loading0 = /(찾고\s*있어요|Looking for nearby|正在查找|探しています|Đang tìm)/.test(lead0);
+    if (!open || msg.hidden || loading0) { var old0 = msg.querySelector('#rk860tCcFix'); if (old0 && old0.parentNode) old0.parentNode.removeChild(old0); return; }
     var fixing = msg.querySelector('#rk860tCcFix');
     if (fixing) return;
     var box = document.createElement('div');
@@ -723,7 +762,7 @@
     var tr = window.__rk816p; if (!tr || typeof tr.state !== 'function') return;
     var st = null; try { st = tr.state(); } catch (e) { return; }
     if (!st || !st.open) return;
-    var lang = String(st.lang || 'vi').toLowerCase();
+    var lang = String(st.lang || 'en').toLowerCase();
     var L = TR_L[lang]; if (!L) return;
     T.trLang = lang;
     var them = id('rktThem'); if (!them) return;
@@ -816,7 +855,7 @@
         favTxt: fav ? String(fav.textContent || '').trim() : null,
         slot3: R(id('cctv-slot3')), slot2: R(id('cctv-slot2')), slot1: R(id('cctv-slot1')),
         pip: { open: T.pip.open, opens: T.pip.opens, shots: T.pip.shots, attached: T.pip.attached, big: T.pip.big, lastShot: T.pip.lastShot || null },
-        pub: { fixShown: T.pub.fixShown, retry: T.pub.retry, camBlocked: T.pub.camBlocked, markerOne: T.pub.markerOne, timeout: T.pub.timeout || 0, cacheUsed: T.pub.cacheUsed || 0 },
+        pub: { fixShown: T.pub.fixShown, retry: T.pub.retry, camBlocked: T.pub.camBlocked, markerOne: T.pub.markerOne, timeout: T.pub.timeout || 0, cacheUsed: T.pub.cacheUsed || 0, late: T.pub.late || 0, lateRender: T.pub.lateRender || 0 },
         trLang: T.trLang, fastHits: T.fastHits
       }));
     }

@@ -1190,7 +1190,7 @@
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="8.6" cy="10.2" r="1.6"></circle><path d="M4.3 17.4 9.5 12.7l3.3 2.9 2.7-2.1 4.4 3.9"></path></svg>
           </label>
           <input id="chatGalleryInput" class="tr-galinput" type="file" accept="image/*" multiple aria-label="앨범에서 사진 선택 — 여러 장 고를 수 있어요">
-          <input id="textInput" class="tr-text" type="text" placeholder="글로 적어도 됩니다" enterkeyhint="send" aria-label="메시지 입력">
+          <textarea id="textInput" class="tr-text" rows="1" placeholder="글로 적어도 됩니다" enterkeyhint="enter" autocomplete="off" aria-label="메시지 입력"></textarea>
           <!-- v805 — 탭별 예시 안내 타자기(무음 시각 효과 전용 · 입력칸을 탭하거나 글씨를 쓰면 즉시 정지) · 초소형 꼬리표 [지도] 등 -->
           <span class="tr-typeph" id="typePh" aria-hidden="true"><span class="tr-typetag" id="typeTag" hidden></span><span class="tr-typetext" id="typeText"></span><span class="tr-typecaret" aria-hidden="true"></span></span>
           <!-- v814b (steering) — 유리 자판 입력 중 깜빡이는 커서 | (readOnly + blur 로 OS 자판 막아도 실제 입력 감각 유지) -->
@@ -1433,7 +1433,7 @@
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=820"></script>
 <script src="assets/rk-command-router-v848.js?v=848"></script>
-<script src="assets/talk-mode.js?v=860t"></script>
+<script src="assets/talk-mode.js?v=860v"></script>
 <script src="assets/rk-talk-cam-v803.js?v=860f"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=860n"></script>
@@ -1466,7 +1466,7 @@
 <!-- v816o — 35차 미리보기 보조(공통 상단 바 크럼 · 메뉴 화면 전체화면 · 홈 EL-LED 이퀄 · LIFO 시트/음성방 · 멀티 미수신 안내 · GPS 불) -->
 <script src="assets/rk-v816o.js?v=840"></script>
 <!-- v816p — 36차 미리보기 보조(외국인 대화 양방향 통역 · QR 2폰 연동 · QR 인코더 · 연락처 가져오기 말풍선 보강) -->
-<script src="assets/rk-v816p.js?v=832"></script>
+<script src="assets/rk-v816p.js?v=860v"></script>
 <!-- v816q — 37차 미리보기 보조(공지 TV 닫기 합치기 · 멀티 미수신 세로 정렬 · 외국인 대화 2폰 서버 폴링/연결 뱃지) -->
 <script src="assets/rk-v816q.js?v=816q"></script>
 <!-- v816r — 38차 미리보기 보조(CCTV 3겹 해소 상태 1개 · 댓글 placeholder · 크게 보기 라이브빛 신호등 · 2폰 헤더 2줄) -->
@@ -1613,8 +1613,11 @@
 <link rel="stylesheet" href="assets/rk-v860s.css?v=860s">
 <script src="assets/rk-v860s.js?v=860s"></script>
 <!-- v860t [로컬 미리보기 — 커밋·배포 전용 아님] 실전 테스트 TOP5 버그(채팅바가 서명패드/A4 인쇄 덮음·유튜브 resume 오분류·질문 오답·진입 명령 오연결·요금 근거 1줄) + 37~42번(공개 라이브 전국관제 헤더·레키 1개·CCTV 재시도·카메라 PIP→현장사진 / 도로 CCTV +화면 분할·미니 톡방·깜빡임·하단 여백 / 홈 상단 5칸+중복 날씨 제거 / 외국인 대화 상대방 칸 다국어) → rk-v860t.css · rk-v860t.js -->
-<link rel="stylesheet" href="assets/rk-v860t.css?v=860t">
-<script src="assets/rk-v860t.js?v=860t"></script>
+<link rel="stylesheet" href="assets/rk-v860t.css?v=860v">
+<script src="assets/rk-v860t.js?v=860v"></script>
+<!-- v860v [로컬 미리보기 — 커밋·배포 전용 아님] 46번(v860t LIVE 실전 버그·척척이 2차 검수): 공개관제 CCTV 8초 타임아웃+늦은 응답 재렌더 · 도로 CCTV 2·3분할 확대/연결중/이름/화살표 정리·상단바 아래로 · 출장정비 근거 분리 · 전 보험사·공제조합 긴급출동 번호 직답 · 구난동의서 겹침 재확인 · 외국인 대화 기본 English / 47번: 홈 대문 원형 레키+경광등→톡대화 · 가 보통/가+ 여백 → rk-v860v.css · rk-v860v.js -->
+<link rel="stylesheet" href="assets/rk-v860v.css?v=860v">
+<script src="assets/rk-v860v.js?v=860v"></script>
 <!-- v860u — 44번: 관리자 대시보드(전체 유저수·오늘 신규·누적 가입·업종 7종 명단)·초간편 가입(업종 7종)·익명 방문 집계 → 실서버 Cloudflare KV 연결 -->
 <link rel="stylesheet" href="assets/rk-admin-44.css?v=860u">
 <style>

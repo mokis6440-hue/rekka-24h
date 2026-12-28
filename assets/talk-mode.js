@@ -8606,7 +8606,13 @@
   }
   textInput.addEventListener('input', syncMicBtn);
   textInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submitInput(); }
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    /* v860v 47 보완 — textarea: Shift+Enter = 줄바꿈 / 데스크톱 PC Enter = 전송 / 터치폰 Enter(↵) = 줄바꿈(전송은 ↑ 버튼) */
+    if (e.shiftKey) return;
+    var _sendEnter860v = true;
+    try { _sendEnter860v = (window.__rk860v && typeof window.__rk860v.enterSends === 'function') ? !!window.__rk860v.enterSends() : true; } catch (eEn860) {}
+    if (!_sendEnter860v) return;
+    e.preventDefault(); submitInput();
   });
   /* v801m — 글자를 치려고 입력창을 잡으면 연속 대화의 듣기를 잠시 멈추고(방해 금지), 보낸 뒤 다시 듣는다 */
   textInput.addEventListener('focus', function () {
