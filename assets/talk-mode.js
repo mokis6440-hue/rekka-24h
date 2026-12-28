@@ -12750,6 +12750,19 @@
   function init815p() {
     var ent = rk815pParseUrlEntry();
     if (ent.mode) rk815pOpenUrlEntry(ent);
+    /* 31번 — 첫 화면 3버튼 직결: ?view=fee → 표준요금(openView('fee')) · ?view=join → 가입(openSignup('', {info:true})) */
+    try {
+      var rkVw = String(new URLSearchParams(location.search || '').get('view') || '').trim().toLowerCase();
+      try { window.__talkUrlView = rkVw; } catch (eVwS) {}
+      if (rkVw === 'fee' || rkVw === 'join') {
+        setTimeout(function () {
+          try {
+            if (rkVw === 'fee') openView('fee', { raw: '' });
+            else openSignup('', { info: true });
+          } catch (eVw0) {}
+        }, 350);
+      }
+    } catch (eVw) {}
     /* #rkyo(유튜브·노래방 모니터)는 나중에 생기므로 주기적으로 #rkyo-load EQ 부착 */
     setInterval(function () { if (document.getElementById('rkyo-load')) rk815pHookRkyoLoad(); }, 800);
     try { window.__talk815p = { url: ent, chanLoad: function () { return rkChanLoadState; } }; } catch (e6) {}
@@ -16557,7 +16570,7 @@
   var DS_LAW_FEE = '근거 법령: 「화물자동차 운수사업법」 제5조제1항 · 같은 법 시행규칙 제15조제1항·제2항제2호(운임·요금 신고, 구난장비 사용료 포함) · 제21조제5호·제6호(부당 운임 금지·환급)';
   var DS_LAW_CONSENT = '근거 법령: 「화물자동차 운수사업법」 제11조제1항·제12조제2항 · 같은 법 시행규칙 제21조제20호·제21호 · 제22조제4호·제5호 · [별지 제15호서식](사전 구난동의)';
   var QD_CONSENT_TEXT = '상기인은 위 차량의 구난을 위해 위 업체에서 구난하는 것에 동의하며, 현장 여건(특수작업·장비·대기·적재물 수습 등)에 따라 국토교통부 표준요금 외에 추가적인 요금이 발생될 수 있음을 안내받았고, 이 추가 요금에 대해 동의합니다.';
-  var QD_CONSENT_NOTE = '※ 차량 소유자·운전자가 사망·중상·119 병원 이송·현장 이탈 등으로 의사를 표현할 수 없는 경우에는 안내와 구난동의를 생략할 수 있으며, 현장 사진·경찰/119 확인 기록을 남깁니다.';
+  var QD_CONSENT_NOTE = '※ 차량 소유자·운전자가 사망·중상·119 병원 이송·현장 이탈 등으로 의사를 표현할 수 없는 경우에는 안내와 구난 동의를 생략할 수 있으며, 현장 사진·경찰/119 확인 기록을 남깁니다.';
   var qdState = { sigInk: false, drawing: false, last: null, lastPng: '' };
 
   /* v807g ③ — 일반 고객용 [본 앱 새 창에서 열기] 완전 제거(관리자 4984 전용 본 앱으로 새는 구멍 0)

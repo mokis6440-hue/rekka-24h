@@ -113,7 +113,7 @@
       var sp = q('#rk820FeeHead small');
       if (sp && sp.textContent !== '처음엔 접힘 · 제목 누르면 펼치기') sp.textContent = '처음엔 접힘 · 제목 누르면 펼치기';
       var inv = q('#r819Sc0 .r819-invnote');
-      if (inv && inv.textContent.indexOf('처음엔 접힘') < 0) inv.textContent = '처음엔 접힘 — 제목을 누르면 펼쳐서 넣고 뺍니다 · 총 금액은 자동 다시 계산';
+      if (inv && inv.textContent.indexOf('처음엔 접힘') < 0) inv.textContent = '제목을 누르면 펼쳐져요. 총 금액은 자동으로 다시 계산돼요.';
     } catch (e0) {}
   }
 
