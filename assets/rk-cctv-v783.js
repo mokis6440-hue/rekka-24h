@@ -220,7 +220,9 @@
         chips = $('cctv-chips'), favacts = q('.cctv-favacts', card),
         listhead = q('.cctv-listhead', card), list = $('cctv-list'),
         acts = q('.cctv-acts', card), copyb = $('cctv-copy');
-    [now, favhead, favacts, chips, listhead, list, acts, copyb].forEach(function (el) { moved += into(p2, el); });
+    /* v860w — rk860h 상단 탭(4구분·보조줄) 안으로 옮겨진 관심·상황실(.cctv-favacts)은 2-1 목록으로 되돌리지 않는다(무한 이동·깜빡임 제거) */
+    var favInTabs = !!(favacts && favacts.closest && favacts.closest('#cctv-tabs'));
+    [now, favhead, favInTabs ? null : favacts, chips, listhead, list, acts, copyb].forEach(function (el) { moved += into(p2, el); });
 
     /* 2-2 설명서 = 읽어 주기 · 안내 펼치기 · 녹화 설정 · 상세 안내 · 피드백 */
     var read = qa('.rk-read-bar', card)[0] || null,

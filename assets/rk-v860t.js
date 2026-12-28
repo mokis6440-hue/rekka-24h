@@ -684,7 +684,9 @@
     var fav = id('cctv-favadd');
     if (fav) {
       var want = fav.classList.contains('on') ? '− 관심 CCTV 해제' : '+ 관심 CCTV 추가';
-      if ((fav.textContent || '').trim() !== want) fav.textContent = want;
+      var ftx = fav.querySelector('.rk860w-fav-tx');
+      if (ftx) { if (ftx.textContent !== want) ftx.textContent = want; }
+      else if ((fav.textContent || '').trim() !== want) fav.textContent = want;
     }
     var mv = id('cctv-mvbtn');
     if (mv && !mv.querySelector('svg')) {

@@ -1233,7 +1233,8 @@
         if (!SR.road && (p[1] === 'hw' || p[1] === 'rd')) return;
         var on = (p[1] === SR.road);
         if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        var av = on ? 'true' : 'false';
+        if (b.getAttribute('aria-selected') !== av) b.setAttribute('aria-selected', av);
       });
     }
     var showWait = !!(sh && !sh.hidden && (SR.road === 'ex' || SR.road === 'city'));

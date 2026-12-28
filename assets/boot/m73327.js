@@ -2401,7 +2401,11 @@ function rkCctvFavRender() {
   var here = rkCctv.sel ? rkCctvFavIndex(rkCctv.sel.name) : -1;
   if (add) {
     add.classList.toggle('on', here >= 0);
-    add.innerHTML = (here >= 0 ? '− 관심 CCTV 해제' : '+ 관심 CCTV 추가');
+    /* v860w — 같은 글씨로 innerHTML 을 매번 다시 쓰면 관심 CCTV 버튼이 깜빡인다 → 글씨가 다를 때만 갱신 */
+    var favWant = (here >= 0 ? '− 관심 CCTV 해제' : '+ 관심 CCTV 추가');
+    var favTxEl = add.querySelector ? add.querySelector('.rk860w-fav-tx') : null;
+    if (favTxEl) { if (favTxEl.textContent !== favWant) favTxEl.textContent = favWant; }
+    else if ((add.textContent || '').trim() !== favWant) add.textContent = favWant;
   }
   if (!box) return;
   var out = [], i;
