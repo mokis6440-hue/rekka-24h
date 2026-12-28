@@ -1,0 +1,163 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v8681-hotfix.css — v868.1 핫픽스 10항목 (로컬 미리보기 전용 — 커밋·배포 금지)
+   ① 3/3 버튼 겹침 0 (본문 내부 스크롤 · 엄지 존 유지)
+   ② ← 뒤로 터치 불통 수정 (#rk67Back pointer-events:auto)
+   ③ 상단 사각 긴 막대 1개 통일 — [←] · 📍 주소 · [● LIVE] · [🔊]
+   ④ 효과 배경 산소방울 1개만 (눈·우주 제거 · 중복 산소방울 1겹)
+   ⑤ 알림·음성알림 텍스트 버튼 삭제 → [🔊] 아이콘 1개 (켤 때 미리듣기 1회)
+   ⑥ 1/3·2/3·3/3 제목 윗선 클리핑 해결 (무지개 물결을 카드 위로)
+   ⑦ 홈 고객|기사|전체 상황실 탭 ↔ 카드 여백
+   ⑧ 홈 입력창 우측 [마이크] (중앙 레키 오버레이 제거)
+   ⑨ 56번 촉각·사운드 훅 (69번 작은 칸 = role=button)
+   ⑩ 최신 이미지·아이콘 (상단 SVG · 증상 SVG · 투명 최신 레키 PNG)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ② ← 뒤로 — #rk67(pointer-events:none) 안에서도 터치가 닿게 */
+html[data-rk67="1"] #rk67Back { pointer-events: auto !important; }
+
+/* ① 3/3: 카드 전체(패딩 포함) 스크롤 → 본문만 스크롤. 버튼이 ← 뒤로 자리로 흘러내리지 않는다 */
+html[data-rk67="1"] #rk67Card { overflow: hidden !important; }
+html[data-rk67="1"] #rk67Body {
+  overflow-y: auto !important; overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html[data-rk67="1"] #rk67Body > * { flex-shrink: 0; }
+/* ① 키보드 ON(짧은 화면)에서도 주황 [렉카연대 접수하기]가 본문 하단에 붙어 ← 뒤로와 겹치지 않는다 */
+html[data-rk67="1"] #rk67Submit { position: sticky !important; bottom: 0 !important; z-index: 5; }
+
+/* ③ 상단 사각 긴 막대 1개 — [←] 📍주소 [● LIVE] [🔊] */
+html[data-rk67="1"] #rk67Top {
+  left: 8px !important; right: 8px !important; top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+  height: auto !important; min-height: 50px !important;
+  padding: 5px 7px !important; gap: 6px !important; border-radius: 13px !important;
+  display: flex !important; align-items: center !important;
+  background: rgba(7, 22, 44, .74) !important;
+  border: 1px solid rgba(170, 215, 255, .42) !important;
+  box-shadow: 0 6px 18px -8px rgba(2, 10, 24, .6) !important;
+}
+html[data-rk67="1"] #rk67Top > b { display: none !important; }
+html[data-rk67="1"] #rk67TopBack {
+  flex: 0 0 36px !important; width: 36px !important; height: 36px !important; min-width: 36px !important;
+  padding: 0 !important; border-radius: 10px !important; border: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(255, 255, 255, .13) !important; color: #ffffff !important;
+  font-size: 0 !important; line-height: 0 !important;
+}
+html[data-rk67="1"] #rk67TopBack svg { width: 21px; height: 21px; display: block; }
+html[data-rk67="1"] #rk67Loc {
+  position: static !important; left: auto !important; top: auto !important;
+  flex: 1 1 auto !important; min-width: 0 !important; width: auto !important; max-width: none !important;
+  display: block !important; margin: 0 !important; padding: 0 2px !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: #eef7ff !important; font-size: 13.5px !important; font-weight: 800 !important;
+  letter-spacing: -.2px !important; line-height: 1.18 !important;
+  white-space: normal !important; overflow: hidden !important; text-overflow: clip !important;
+  word-break: keep-all !important; overflow-wrap: anywhere !important;
+  max-height: 2.36em !important; pointer-events: none !important;
+}
+html[data-rk67="1"] #rk67Top #rk67LiveRow {
+  flex: 0 0 auto !important; margin: 0 !important; height: 26px !important;
+  padding: 0 8px !important; gap: 5px !important; font-size: 11px !important;
+  border-radius: 8px !important; letter-spacing: .2px !important;
+}
+html[data-rk67="1"] #rk67Top #rk67LiveRow i { width: 8px !important; height: 8px !important; flex: 0 0 8px !important; }
+html[data-rk8681="1"] #rk8681Snd, html[data-rk8681="1"] #rk8681CtrlSnd {
+  flex: 0 0 36px; width: 36px; height: 36px; padding: 0; border-radius: 10px;
+  display: inline-flex !important; align-items: center; justify-content: center;
+  border: 1px solid rgba(160, 215, 255, .38); background: rgba(255, 255, 255, .11);
+  color: #eaf6ff; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+html[data-rk8681="1"] #rk8681Snd svg, html[data-rk8681="1"] #rk8681CtrlSnd svg { width: 20px; height: 20px; display: block; }
+html[data-rk8681="1"] #rk8681Snd.is-off, html[data-rk8681="1"] #rk8681CtrlSnd.is-off { color: #8fa6bf; background: rgba(255, 255, 255, .04); }
+html[data-rk8681="1"] #rk8681Snd:active, html[data-rk8681="1"] #rk8681CtrlSnd:active { transform: scale(.94); }
+html[data-rk8681="1"] #rk8681CtrlSnd { height: 38px; }
+
+/* ③④⑤ 기존 «바로출동 글자 + 검은 유리 박스(산소방울·알림음성)» 삭제 · 배경 연출 토글 삭제 */
+html[data-rk8681="1"] #rk866TopBox,
+html[data-rk8681="1"] #rk866CtrlBg,
+html[data-rk8681="1"] #rk866CtrlAlertToggle,
+html[data-rk8681="1"] #rk67FxBtn,
+html[data-rk8681="1"] #rk860zAlertBar { display: none !important; }
+
+/* ④ 산소방울 1개만 — 옛 중복 산소방울 겹(#rk67Bubbles)은 숨기고 v867 산소방울 1겹만 */
+html[data-rk8681="1"] #rk67Bubbles { display: none !important; }
+
+/* ⑥ 무지개 물결을 카드 윗선 밖(위)으로 — 1/3·2/3·3/3 제목 윗선 클리핑 0 */
+html[data-rk67="1"] .rk867-wave { bottom: var(--rk866-card-h) !important; }
+
+/* ⑨⑩ 67번 증상 9칸 최신 SVG 라인 아이콘 · 위치 버튼 SVG */
+html[data-rk67="1"] #rk67SymGrid button i {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  width: 26px !important; height: 26px !important; font-style: normal !important; color: #0b4a78;
+}
+html[data-rk67="1"] #rk67SymGrid button i svg { width: 25px; height: 25px; display: block; }
+html[data-rk67="1"] #rk67SymGrid button.rk867-pick i,
+html[data-rk67="1"] #rk67SymGrid button:active i { color: #ffffff; }
+html[data-rk67="1"] #rk67Gps svg { width: 24px; height: 24px; display: block; color: #075985; }
+
+/* ①③ 360×800 · 짧은 화면(키보드 ON) 컴팩트 — 3/3 가 스크롤 없이 엄지 존에 들어오게 */
+@media (max-width: 380px), (max-height: 820px) {
+  html[data-rk67="1"] #rk67Card { padding-top: 10px !important; }
+  html[data-rk67="1"] #rk67Card .rk67-hd { margin-bottom: 2px !important; }
+  html[data-rk67="1"] #rk67Card .rk67-prog { font-size: 13px !important; padding: 3px 9px !important; }
+  html[data-rk67="1"] #rk67Card .rk67-ttl { font-size: 18.5px !important; }
+  html[data-rk67="1"] #rk67Sum { margin-bottom: 4px !important; gap: 4px !important; }
+  html[data-rk67="1"] #rk67Sum span { font-size: 11.5px !important; padding: 2px 7px !important; }
+  html[data-rk67="1"] #rk67Fields label { margin-bottom: 2px !important; }
+  html[data-rk67="1"] #rk67Fields label span { font-size: 11.5px !important; }
+  html[data-rk67="1"] #rk67Fields input[type="text"], html[data-rk67="1"] #rk67Fields input[type="tel"] { height: 38px !important; font-size: 15px !important; }
+  html[data-rk67="1"] #rk67ConsentLb { min-height: 32px !important; padding: 3px 8px !important; margin: 1px 0 3px !important; font-size: 11.5px !important; }
+  html[data-rk67="1"] #rk67Submit { height: 54px !important; min-height: 54px !important; font-size: 19px !important; }
+  html[data-rk67="1"] #rk866ModeNotice { margin-bottom: 3px !important; }
+  html[data-rk67="1"] .rk866-mnotice { padding: 4px 8px !important; gap: 2px 6px !important; font-size: 11.5px !important; }
+  html[data-rk67="1"] .rk866-mnotice b { font-size: 12.5px !important; }
+  html[data-rk67="1"] .rk866-gcall { min-height: 40px !important; font-size: 14px !important; border-radius: 11px !important; }
+  html[data-rk67="1"] #rk67Modes { gap: 8px !important; }
+  html[data-rk67="1"] #rk67ModeMember, html[data-rk67="1"] #rk67ModeGuest { width: 108px !important; height: 108px !important; }
+  html[data-rk67="1"] #rk67ModePersonal { width: 108px !important; height: 82px !important; }
+}
+
+
+/* ① 키보드 ON(매우 짧은 화면) — 3/3 모드 안내 상자는 접고 본문만 스크롤 → 고정 [접수하기] 뒤 겹침 0 */
+@media (max-height: 620px) {
+  html[data-rk67="1"] #rk866ModeNotice { display: none !important; }
+}
+
+/* ⑦ 홈 3모드 탭 ↔ 아래 카드 윗선 여백 (관리자 홈에서만 +14px) */
+html.rk8681-adminhome #pfDeck .tr-pf-card { top: calc(50% + 14px) !important; }
+
+/* ⑧ 홈 입력창 우측 [마이크] — 중앙 레키 마이크 오버레이(#rk860vRekki) 제거 */
+html[data-rk8681="1"] body #rk860vRekki,
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full #typeWrap > #rk860vRekki,
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full #typeWrap > #rk860vRekki:not([hidden]) { display: none !important; }
+html[data-rk8681="1"] #rk8681Mic {
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%; padding: 0;
+  border: 1.5px solid rgba(14, 165, 233, .55);
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+  color: #0369a1; z-index: 9; display: none;
+  align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 4px 10px -4px rgba(2, 100, 170, .45);
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-rk8681="1"] #rk8681Mic svg { width: 19px; height: 19px; display: block; }
+html[data-rk8681="1"] #rk8681Mic .rk8681-mic-stop { display: none; }
+html[data-rk8681="1"] #rk8681Mic.is-rec { background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: #ffffff; color: #ffffff; }
+html[data-rk8681="1"] #rk8681Mic.is-rec .rk8681-mic-on { display: none; }
+html[data-rk8681="1"] #rk8681Mic.is-rec .rk8681-mic-stop { display: block; }
+html:not(.rk71-min) #typeWrap #rk8681Mic { display: inline-flex !important; }
+html:not(.rk71-min) #typeWrap #textInput { padding-right: 42px !important; }
+
+/* ⑩ 71번 대화방 — 구형(흰 바탕/검은 원) 레키 → 최신 투명 알파 레키 PNG */
+html.rk71-min #chatPane .rk71-id img,
+html.rk71-min #chatPane .rk71-call-av img {
+  content: url("rekki-alpha/rk-alpha-idle.png");
+  object-fit: contain !important; background: #eaf3ff !important;
+}
+html.rk71-min #chatPane .rk71-call-av img { padding: 2px; }
+html.rk71-min #chatPane #bubbles .tr-msg.ai img.tr-av {
+  content: url("rekki-alpha/rk-alpha-idle.png") !important;
+  object-fit: contain !important; padding: 1px !important; background: #eaf3ff !important;
+}
+html.rk71-min #chatPane #bubbles .tr-msg.ai video { display: none !important; }
