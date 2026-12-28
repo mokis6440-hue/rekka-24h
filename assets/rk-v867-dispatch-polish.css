@@ -1,0 +1,257 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v867-dispatch-polish.css — 66·67번 출동 서비스 · 관제 마감 보정
+   [로컬 미리보기 전용 — 커밋·배포 전용 아님]  새 파일 독립 추가 (기존 파일 수정 0)
+   ──────────────────────────────────────────────────────────────────────────
+   ① 전체 상황실 헤더 «새 접수 빨간 알림 토스트»(#rk866Toast)를
+      «고객 | 기사 | 전체 상황실» 전환 탭(헤더 맨 아래 줄)보다 «아래»로 분리
+      → JS 가 헤더 실측 높이를 --rk867-toast-top 으로 넣어 준다.
+   ② 관제 PIP(#rk866Pip) — 완료(done) 카드 자동 내림 뒤 홈에 얹히는 깔끔한
+      한 줄 미니 알약(상단 «순서 바꾸기» 버튼과 카드 사이 빈 띠에 정확히 끼움).
+   ③ 67번 전체화면 출동 오버레이(#rk67)가 열려 있는 동안 관리자 3모드 탭
+      (#rk866ModeBar: 고객 | 기사 | 전체 상황실)을 완전히 숨김 — 주소 알약 뒤 겹침 0.
+   ④ 67번 단계 전환 모션 (0KB 순수 CSS):
+      · 나감(Exit)  = 유리 빛 분해 blur(8px) + scale(1.02) + opacity 0 (220ms)
+      · 들어옴(Enter) = 카펫/필름 펼침 clip-path inset(0 0 100% 0) → inset(0 0 0% 0)
+                        + opacity .85 → 1 (260ms cubic-bezier(.22,1,.36,1))
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 토스트 — 헤더(탭 포함) 아래로 내림 (탭 가림 0) */
+html[data-rk866-mode="control"] #rk866Toast {
+  top: var(--rk867-toast-top, 214px) !important;
+}
+
+/* ② 관제 PIP — 한 줄 컴팩트 알약 (탭하면 실시간 관제 화면) */
+#rk866Pip {
+  top: calc(env(safe-area-inset-top, 0px) + 86px) !important;
+  right: 8px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: 28px;
+  padding: 0 3px 0 9px !important;
+  gap: 5px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 10px 22px -12px rgba(2, 8, 20, .8) !important;
+}
+#rk866Pip.is-on { display: inline-flex !important; align-items: center; }
+#rk866Pip .rk866-pip-dot {
+  width: 7px !important; height: 7px !important; flex: 0 0 7px !important;
+  box-shadow: 0 0 0 2px rgba(52,211,153,.25) !important;
+}
+#rk866Pip b.rk867-pip-tx {
+  display: block; font-size: 12px !important; font-weight: 900 !important; line-height: 1;
+  color: #fff; letter-spacing: -.1px; white-space: nowrap;
+}
+#rk866Pip b.rk867-pip-tx i { font-style: normal; font-variant-numeric: tabular-nums; }
+#rk866Pip .rk866-pip-x {
+  width: 22px !important; height: 22px !important; flex: 0 0 22px !important;
+  border-radius: 999px !important; font-size: 10px !important; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ③ 67번 오버레이가 열려 있는 동안 관리자 3모드 탭 완전 숨김 (반투명 67 배경 뒤 비침 0)
+   · 고객 화면에서만 — 전체 상황실·기사용 화면 헤더 안 탭은 그대로 보여야 하므로 제외 */
+html[data-rk67="1"]:not([data-rk866-mode="control"]):not([data-rk866-mode="driver"]) #rk866ModeBar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ④ 67번 단계 전환 — 나감: 유리 빛 분해 (220ms) */
+@keyframes rk867GlassOut {
+  0% { opacity: 1; transform: scale(1); filter: blur(0); -webkit-filter: blur(0); }
+  100% { opacity: 0; transform: scale(1.02); filter: blur(8px); -webkit-filter: blur(8px); }
+}
+/* ④ 67번 단계 전환 — 들어옴: 카펫/필름 펼침 (위 → 아래, 260ms) */
+@keyframes rk867FilmUnroll {
+  0% { clip-path: inset(0 0 100% 0); -webkit-clip-path: inset(0 0 100% 0); opacity: .85; }
+  100% { clip-path: inset(0 0 0% 0); -webkit-clip-path: inset(0 0 0% 0); opacity: 1; }
+}
+html[data-rk67="1"] #rk67Body.rk867-in {
+  animation: rk867FilmUnroll 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path, opacity;
+}
+/* ④ 긴 막대·버튼(등록 고객·비회원·개인 3막대 · 렉카연대 접수하기) — 좌 → 우 필름 펼침 (40ms 시차) */
+@keyframes rk867BarUnroll {
+  0% { clip-path: inset(0 100% 0 0); -webkit-clip-path: inset(0 100% 0 0); opacity: .85; }
+  100% { clip-path: inset(0 0% 0 0); -webkit-clip-path: inset(0 0% 0 0); opacity: 1; }
+}
+html[data-rk67="1"] #rk67Body .rk867-bar {
+  animation: rk867BarUnroll 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path, opacity;
+}
+/* ④ 알림 토스트(가로 긴 막대) — 좌 → 우 필름 펼침 */
+html[data-rk866-mode="control"] #rk866Toast.is-on {
+  animation: rk867BarUnroll 260ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+/* 이전 단계 유령(스냅샷) — #rk67Card 안에서 같은 자리에 겹쳐 두고 분해 */
+.rk867-ghost {
+  position: absolute; display: flex; flex-direction: column; box-sizing: border-box;
+  pointer-events: none; z-index: 6; overflow: hidden; border-radius: 14px;
+  animation: rk867GlassOut 220ms cubic-bezier(.3, .1, .3, 1) both;
+  will-change: opacity, transform, filter;
+}
+/* 유령도 본문과 같은 «엄지 존» 배치를 유지 */
+html[data-rk67="1"] .rk867-ghost > #rk67Modes,
+html[data-rk67="1"] .rk867-ghost > #rk67SymGrid,
+html[data-rk67="1"] .rk867-ghost > #rk67Submit { margin-top: auto; }
+html[data-rk67="1"] .rk867-ghost > #rk67Wait { flex: 1 1 auto; justify-content: center; padding-bottom: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-rk67="1"] #rk67Body.rk867-in { animation: none !important; }
+  html[data-rk67="1"] #rk67Body .rk867-bar { animation: none !important; }
+  html[data-rk866-mode="control"] #rk866Toast.is-on { animation: none !important; }
+  .rk867-ghost { display: none !important; animation: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   72번 — 홈 캐러셀 [작업중] 출동접수 위젯 카드 (기존 바로출동요청 카드는 그대로)
+   ══════════════════════════════════════════════════════════════════════════ */
+.tr-pf-card[data-pf="wipdispatch"] .tr-pf-art {
+  background: linear-gradient(160deg, #38bdf8 0%, #0284c7 52%, #1e3a8a 100%) !important;
+}
+.tr-pf-card[data-pf="wipdispatch"] .rk867-wip-emoji {
+  position: relative; font-size: 54px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(2, 24, 46, .35));
+  animation: trPfFloat 3.6s ease-in-out infinite;
+}
+.tr-pf-card[data-pf="wipdispatch"]:not(.is-c) .rk867-wip-emoji { animation: none; font-size: 40px; }
+.tr-pf-card[data-pf="wipdispatch"] .rk867-wip-tag {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  font-size: 8.5px; font-weight: 900; letter-spacing: .2px; color: #fff; white-space: nowrap;
+  background: rgba(6, 20, 44, .42); border: 1px solid rgba(255, 255, 255, .6); padding: 1px 8px; border-radius: 999px;
+}
+.tr-pf-card[data-pf="wipdispatch"] .tr-pf-lb b {
+  font-size: 11.5px; letter-spacing: -.7px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-pf-card[data-pf="wipdispatch"] .rk867-wip-emoji { animation: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   [작업중] 출동접수 67번 — 비주얼 업그레이드 (사용자 시안 2장 · 0KB CSS+SVG)
+   ① 무지개 물결 유리 경계선 + 꼭대기 중앙 작은 원형 레키
+   ② 1단계 3버튼 입체 3D (등록 고객=파란 원형 · 비회원=주황빨강 사각 · 개인=초록 사각)
+   ③ 2단계 9칸 — 누른 버튼 파란 3D + 바깥 파동 링 글로우
+   ④ 은은한 산소방울 — 글씨 가림 0
+   (지도는 기존 실제 선명한 타일 그대로 — 건드리지 않음)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 카드 배경 — 진주빛 오로라 파스텔 */
+html[data-rk67="1"] #rk67Card {
+  background:
+    radial-gradient(120% 60% at 12% 8%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(120% 70% at 88% 22%, rgba(222, 237, 255, .92) 0%, rgba(222, 237, 255, 0) 60%),
+    radial-gradient(120% 80% at 24% 98%, rgba(255, 230, 244, .88) 0%, rgba(255, 230, 244, 0) 60%),
+    radial-gradient(110% 80% at 82% 96%, rgba(222, 247, 254, .9) 0%, rgba(222, 247, 254, 0) 60%),
+    linear-gradient(170deg, #f9fcff 0%, #eef4ff 42%, #f7f1ff 70%, #e9f8ff 100%) !important;
+  border-top: 0 !important;
+  border-radius: 30px 30px 0 0 !important;
+  box-shadow: 0 -10px 30px -14px rgba(30, 70, 130, .35) !important;
+}
+html[data-rk67="1"] #rk67Body { position: relative; z-index: 2; }
+
+/* ① 물결 유리 경계선 (무지개 오로라) + 꼭대기 중앙 작은 원형 레키 */
+.rk867-wave {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--rk866-card-h) - 28px); height: 76px;
+  pointer-events: none; z-index: 3;
+}
+.rk867-wave svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 -2px 7px rgba(170, 205, 255, .55)); }
+.rk867-wave-rekki {
+  position: absolute; left: 50%; top: 4px; transform: translateX(-50%);
+  width: 46px; height: 46px; object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(16, 56, 120, .35));
+  pointer-events: none;
+}
+html[data-rk67-stage="done"] .rk867-wave { display: none !important; }
+
+/* ④ 은은한 산소방울 (0KB) — 가장자리 중심 · 글씨 가림 0 */
+.rk867-bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; border-radius: 28px 28px 0 0; }
+.rk867-bubbles i {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 14%, rgba(191, 232, 255, .55) 32%, rgba(147, 197, 253, .26) 62%, rgba(147, 197, 253, 0) 100%);
+  border: 1px solid rgba(190, 225, 255, .7);
+  animation: rk867Bub var(--d) ease-in-out infinite alternate; animation-delay: var(--dl);
+  opacity: .65;
+}
+@keyframes rk867Bub { 0% { transform: translateY(0) scale(.92); opacity: .4; } 100% { transform: translateY(-12px) scale(1.08); opacity: .8; } }
+
+/* ② 1단계 3버튼 — 입체 3D (파란 원형 · 주황빨강 사각 · 초록 사각 아래 가운데) */
+html[data-rk67="1"] #rk67Modes {
+  display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px 16px !important;
+  align-items: center !important; justify-items: center !important; padding: 4px 0 4px !important;
+}
+html[data-rk67="1"] #rk67Modes button {
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 2px !important; padding: 0 8px !important; text-align: center !important; min-height: 0 !important;
+  border: 3px solid rgba(255, 255, 255, .82) !important;
+}
+html[data-rk67="1"] #rk67Modes button::after { content: none !important; display: none !important; }
+html[data-rk67="1"] #rk67Modes button span {
+  grid-column: auto !important; grid-row: auto !important;
+  font-size: 18px !important; font-weight: 900 !important; line-height: 1.15 !important; text-align: center !important;
+  color: #fff !important; text-shadow: 0 1px 2px rgba(0, 20, 60, .4);
+}
+html[data-rk67="1"] #rk67Modes button small {
+  grid-column: auto !important; grid-row: auto !important; margin-left: 0 !important;
+  font-size: 11.5px !important; font-weight: 800 !important; text-align: center !important;
+  color: rgba(255, 255, 255, .96) !important; opacity: .95 !important; text-shadow: 0 1px 1px rgba(0, 20, 60, .3);
+}
+html[data-rk67="1"] #rk67ModeMember {
+  grid-column: 1; width: 120px !important; height: 120px !important; border-radius: 50% !important;
+  background:
+    radial-gradient(110% 90% at 30% 18%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .22) 24%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(165deg, #5bc0ff 0%, #1e90ff 36%, #0066e0 66%, #004ea8 100%) !important;
+  box-shadow: 0 14px 24px -10px rgba(0, 90, 200, .8), inset 0 4px 10px rgba(255, 255, 255, .5),
+    inset 0 -8px 14px rgba(0, 28, 90, .4), 0 0 0 3px rgba(255, 255, 255, .5) !important;
+}
+html[data-rk67="1"] #rk67ModeGuest {
+  grid-column: 2; width: 120px !important; height: 120px !important; border-radius: 28px !important;
+  background:
+    radial-gradient(110% 90% at 30% 18%, rgba(255, 255, 255, .8) 0%, rgba(255, 255, 255, .2) 24%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(165deg, #ffb347 0%, #ff7a2e 38%, #f4472e 68%, #d61f4e 100%) !important;
+  box-shadow: 0 14px 24px -10px rgba(215, 60, 30, .8), inset 0 4px 10px rgba(255, 255, 255, .5),
+    inset 0 -8px 14px rgba(90, 12, 10, .35), 0 0 0 3px rgba(255, 255, 255, .5) !important;
+}
+html[data-rk67="1"] #rk67ModePersonal {
+  grid-column: 1 / span 2; width: 118px !important; height: 92px !important; border-radius: 24px !important;
+  background:
+    radial-gradient(110% 90% at 30% 18%, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .18) 24%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(165deg, #40e0a0 0%, #10b981 38%, #059669 68%, #036a4e 100%) !important;
+  box-shadow: 0 14px 24px -10px rgba(4, 120, 90, .75), inset 0 4px 10px rgba(255, 255, 255, .45),
+    inset 0 -8px 14px rgba(0, 40, 26, .35), 0 0 0 3px rgba(255, 255, 255, .5) !important;
+}
+
+/* ③ 2단계 9칸 — 유리/화이트 타일 · 누른/선택된 칸 = 파란 3D + 바깥 파동 링 글로우 */
+html[data-rk67="1"] #rk67SymGrid button {
+  border-radius: 18px !important;
+  background: linear-gradient(170deg, rgba(255, 255, 255, .96) 0%, rgba(238, 247, 255, .92) 100%) !important;
+  border: 1.5px solid rgba(165, 205, 245, .8) !important;
+  box-shadow: 0 6px 14px -10px rgba(30, 80, 150, .35), inset 0 1px 0 #fff !important;
+}
+html[data-rk67="1"] #rk67SymGrid button:active,
+html[data-rk67="1"] #rk67SymGrid button.rk867-pick {
+  background:
+    radial-gradient(110% 90% at 30% 18%, rgba(255, 255, 255, .72) 0%, rgba(255, 255, 255, .16) 26%, rgba(255, 255, 255, 0) 48%),
+    linear-gradient(165deg, #5bc0ff 0%, #1e90ff 38%, #0066e0 68%, #004ea8 100%) !important;
+  border-color: rgba(255, 255, 255, .92) !important;
+  transform: scale(1.05) !important; z-index: 3;
+  animation: rk867PickPulse .85s ease-out infinite !important;
+}
+html[data-rk67="1"] #rk67SymGrid button:active b,
+html[data-rk67="1"] #rk67SymGrid button.rk867-pick b { color: #fff !important; text-shadow: 0 1px 2px rgba(0, 20, 70, .4); }
+@keyframes rk867PickPulse {
+  0% { box-shadow: 0 12px 22px -8px rgba(0, 110, 230, .85), inset 0 3px 8px rgba(255, 255, 255, .5), 0 0 0 0 rgba(56, 180, 255, .55), 0 0 0 0 rgba(56, 180, 255, .3); }
+  100% { box-shadow: 0 12px 22px -8px rgba(0, 110, 230, .85), inset 0 3px 8px rgba(255, 255, 255, .5), 0 0 0 10px rgba(56, 180, 255, 0), 0 0 0 20px rgba(56, 180, 255, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk867-bubbles i { animation: none !important; opacity: .45 !important; }
+  html[data-rk67="1"] #rk67SymGrid button:active,
+  html[data-rk67="1"] #rk67SymGrid button.rk867-pick { animation: none !important; }
+}
+
+/* 67번 비주얼 업그레이드 보정 — 3D 버튼 설명글 줄바꿈 깔끔(단어 중간 잘림 0) · 상단 제목 «바로출동» 복원 */
+html[data-rk67="1"] #rk67Modes button small {
+  font-size: 10.5px !important; line-height: 1.2 !important;
+  word-break: keep-all; overflow-wrap: normal;
+}
+html[data-rk67="1"] #rk67Modes button span { word-break: keep-all; }
+html[data-rk67="1"] #rk67Top > b { display: block !important; }
