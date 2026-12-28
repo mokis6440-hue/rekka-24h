@@ -1,0 +1,270 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v870-control-3layer.css — 73번 전체 상황실 3층 세로 자석 스냅(폰) / 가로 3열 멀티뷰(PC·TV)
+   [로컬 미리보기 전용 — 커밋·배포 금지]
+
+   · 공통 틀은 rk-aurora-shell.css (.rk-shell · .rk-shell-topbar · .rk-shell-snap-stack
+     .rk-shell-layer · .rk-shell-hint · .rk-shell-dots · .rk-shell-foot/.rk-shell-back)
+   · 이 파일은 73번 전용 «내용»(층 머리·요약·접수 카드·기사 카드·고객 미리보기)과
+     ① 기존 전체 상황실(#rk866Control) 숨김 ② 71번 대화방 열림 중 3모드 탭 숨김 보정만 담당.
+   · 관리자(admin) + 전체 상황실 모드(control) 일 때만 html[data-rk870="1"] 가 붙는다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 켜짐 상태 — 기존 전체 상황실 화면은 v870 셸로 교체 ────────────────── */
+html[data-rk870="1"] #rk866Control { display: none !important; }
+#rk870Root[hidden] { display: none !important; }
+
+/* ── 2. 73번 함께 보정 — 71번 흰 대화방이 열려 있을 때 부유형 3모드 탭 숨김 ──
+   (첫 말풍선 «레키 여기 있어요!» 윗부분을 스치던 문제 → 겹침 0px²) */
+html.rk71-min #rk866ModeBar.is-float { display: none !important; }
+
+/* ── 3. 층 머리 ─────────────────────────────────────────────────────────── */
+.rk870-layer { min-width: 0; }
+.rk-shell-layer-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 8px; flex: 0 0 auto;
+}
+.rk870-floor {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+  border-radius: 8px; background: linear-gradient(135deg, #38bdf8, #2563eb);
+  color: #fff; font-size: 12.5px; font-weight: 900; letter-spacing: .2px; white-space: nowrap;
+  text-shadow: none;
+}
+.rk870-h2 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.4px; line-height: 1.15; white-space: nowrap; }
+.rk870-sub { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--rk-shell-muted); white-space: nowrap; }
+.rk870-sub.is-on { color: #86efac; }
+.rk870-only-wide { display: none; }
+@media (min-width: 1024px) {
+  .rk870-only-phone { display: none; }
+  .rk870-only-wide { display: inline; }
+  .rk870-h2 { font-size: 21px; }
+}
+
+/* ── 4. 1층 전체 상황실 — 요약 + 접수 카드 ──────────────────────────────── */
+.rk870-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; flex: 0 0 auto; }
+.rk870-pill {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px;
+  border-radius: 10px; font-size: 13px; font-weight: 800; color: #dbeafe;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--rk-shell-line);
+}
+.rk870-pill b { font-size: 16px; font-weight: 900; }
+.rk870-pill.is-new { border-color: rgba(251, 113, 133, .5); color: #ffd1da; }
+.rk870-pill.is-assign { border-color: rgba(251, 191, 36, .5); color: #fde68a; }
+.rk870-pill.is-done { border-color: rgba(52, 211, 153, .5); color: #a7f3d0; }
+
+.rk870-list {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+}
+.rk870-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
+@media (min-width: 1024px) {
+  .rk870-list { flex: 0 0 auto; overflow: visible; }
+}
+
+.rk870-card {
+  position: relative; margin: 0 0 8px; padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(18, 38, 72, .82) 0%, rgba(10, 22, 46, .82) 100%);
+  border: 1px solid var(--rk-shell-line);
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .8);
+}
+.rk870-card.is-new { border-left: 4px solid #fb7185; }
+.rk870-card.is-assigned { border-left: 4px solid #fbbf24; }
+.rk870-card.is-done { border-left: 4px solid #34d399; }
+.rk870-card.is-cancel { border-left: 4px solid #64748b; }
+
+.rk870-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; min-width: 0; }
+.rk870-badge {
+  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px;
+  border-radius: 8px; font-size: 12px; font-weight: 900; letter-spacing: .1px; white-space: nowrap;
+}
+.rk870-badge i { display: block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.rk870-badge.is-new { color: #ffd1da; background: rgba(251, 113, 133, .2); }
+.rk870-badge.is-assigned { color: #fde68a; background: rgba(251, 191, 36, .18); }
+.rk870-badge.is-done { color: #a7f3d0; background: rgba(52, 211, 153, .16); }
+.rk870-badge.is-cancel { color: #cbd5e1; background: rgba(148, 163, 184, .18); }
+.rk870-mode {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 7px;
+  font-size: 11.5px; font-weight: 800; color: #bcd4f2; background: rgba(255, 255, 255, .08); white-space: nowrap;
+}
+.rk870-mode.is-member { color: #c7d2fe; background: rgba(99, 102, 241, .24); }
+.rk870-mode.is-guest { color: #fed7aa; background: rgba(249, 115, 22, .22); }
+.rk870-mode.is-personal { color: #a7f3d0; background: rgba(16, 185, 129, .22); }
+.rk870-code { margin-left: auto; font-size: 13px; font-weight: 900; color: #dbeafe; letter-spacing: .2px; white-space: nowrap; }
+.rk870-time { font-size: 12px; font-weight: 800; color: var(--rk-shell-muted); white-space: nowrap; }
+
+.rk870-card-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rk870-sym {
+  flex: 0 0 28px; width: 28px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 9px; background: rgba(56, 189, 248, .14); color: #7dd3fc;
+}
+.rk870-sym svg { width: 18px; height: 18px; display: block; }
+.rk870-sym-tx { font-size: 17px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; }
+.rk870-addr {
+  flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 800; color: #c7dcf6;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk870-card-meta {
+  margin: 4px 0 0 36px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 12.5px; font-weight: 800; color: #9fc3e6; min-width: 0;
+}
+.rk870-tel { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
+.rk870-tel svg { width: 14px; height: 14px; display: block; }
+.rk870-tel.is-nophone { color: #8fa6bf; }
+
+.rk870-actions { display: flex; gap: 8px; margin-top: 8px; }
+.rk870-btn {
+  flex: 1 1 0; min-width: 0; min-height: 56px; padding: 0 10px;
+  border-radius: 14px; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: -.2px; color: #fff;
+  touch-action: manipulation; transition: transform .08s ease;
+}
+.rk870-btn:active { transform: scale(.965); }
+.rk870-btn.is-assign { background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); box-shadow: 0 10px 20px -12px rgba(2, 100, 170, .9); }
+.rk870-btn.is-done { background: linear-gradient(135deg, #10b981 0%, #047857 100%); box-shadow: 0 10px 20px -12px rgba(4, 120, 87, .9); }
+.rk870-btn.is-cancel { background: rgba(255, 255, 255, .08); border: 1px solid var(--rk-shell-line-strong); color: #dbeafe; }
+.rk870-btn.is-take { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 10px 20px -12px rgba(180, 83, 9, .9); }
+.rk870-btn.is-go { background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); box-shadow: 0 10px 20px -12px rgba(2, 100, 170, .9); }
+
+/* ── 5. 빈 상태 ─────────────────────────────────────────────────────────── */
+.rk870-empty { text-align: center; padding: 34px 12px 20px; }
+.rk870-empty-ico {
+  width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, rgba(56, 189, 248, .3), rgba(10, 25, 50, .6) 70%);
+  border: 1px solid rgba(125, 200, 255, .35); color: #93c5fd;
+}
+.rk870-empty-ico svg { width: 36px; height: 36px; display: block; }
+.rk870-empty b { display: block; font-size: 18px; font-weight: 900; letter-spacing: -.3px; }
+.rk870-empty p { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: var(--rk-shell-muted); line-height: 1.45; }
+
+/* ── 6. 2층 출동 기사 ───────────────────────────────────────────────────── */
+.rk870-drvloc {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 8px 10px;
+  border-radius: 12px; background: rgba(56, 189, 248, .1); border: 1px solid rgba(56, 189, 248, .3);
+  font-size: 13.5px; font-weight: 800; color: #cfe8ff; min-width: 0;
+}
+.rk870-drvloc svg { flex: 0 0 16px; width: 16px; height: 16px; display: block; }
+.rk870-drvloc span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rk870-dcard.is-move { border-left-color: #38bdf8; }
+
+/* ── 7. 3층 고객 화면 미리보기 ──────────────────────────────────────────── */
+.rk870-cust { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.rk870-cust::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.rk870-phone {
+  flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f8ff 100%);
+  color: #0b2a45; text-shadow: none;
+  border: 1px solid rgba(150, 200, 240, .7);
+  box-shadow: 0 18px 40px -22px rgba(0, 30, 70, .55);
+  min-width: 0;
+}
+.rk870-phone-top { display: flex; align-items: center; gap: 8px; }
+.rk870-brand { font-size: 16px; font-weight: 900; letter-spacing: -.3px; color: #0b3f6e; }
+.rk870-phone-live {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 8px; border-radius: 8px;
+  background: rgba(16, 185, 129, .14); border: 1px solid rgba(16, 185, 129, .4);
+  color: #067a55; font-size: 11px; font-weight: 900; letter-spacing: .2px;
+}
+.rk870-phone-live i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: block; }
+.rk870-cust-title { font-size: 19px; font-weight: 900; letter-spacing: -.4px; color: #0b2a45; }
+
+.rk870-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.rk870-steps li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #7b93ad; }
+.rk870-steps li i {
+  width: 26px; height: 26px; border-radius: 50%; font-style: normal;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 900; background: #e6f0fa; color: #6b8aa8; border: 1px solid #cfe2f3;
+}
+.rk870-steps li.is-on { color: #0369a1; }
+.rk870-steps li.is-on i { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border-color: transparent; box-shadow: 0 0 0 4px rgba(56, 189, 248, .2); }
+.rk870-steps li.is-done { color: #047857; }
+.rk870-steps li.is-done i { background: #10b981; color: #fff; border-color: transparent; }
+
+.rk870-cust-card {
+  padding: 10px 12px; border-radius: 14px; background: #eef6ff; border: 1px solid #cfe4f7;
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+.rk870-cust-card b { font-size: 15.5px; font-weight: 900; }
+.rk870-cust-card span { font-size: 13px; font-weight: 700; color: #3f6285; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk870-cust-card .rk870-cust-state { font-weight: 900; color: #0b6aa8; white-space: normal; }
+
+.rk870-pip {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-radius: 12px; background: #0e2a4c; color: #e6f4ff;
+}
+.rk870-pip i { flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .22); }
+.rk870-pip span { display: block; min-width: 0; }
+.rk870-pip b { display: block; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk870-pip em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #9fc3e6; }
+
+.rk870-call {
+  margin-top: auto; min-height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+  color: #fff !important; text-decoration: none; font-size: 18px; font-weight: 900;
+  box-shadow: 0 10px 20px -12px rgba(5, 150, 105, .8);
+}
+.rk870-call svg { width: 20px; height: 20px; display: block; }
+.rk870-call:active { transform: scale(.97); }
+
+.rk870-cust-empty {
+  flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 16px 8px; text-align: center;
+}
+.rk870-cust-empty-ico {
+  width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #e6f2ff; border: 1px solid #cfe4f7; color: #2563eb;
+}
+.rk870-cust-empty-ico svg { width: 30px; height: 30px; display: block; }
+.rk870-cust-empty b { font-size: 16px; font-weight: 900; letter-spacing: -.3px; }
+.rk870-cust-empty p { margin: 0; font-size: 12.5px; font-weight: 700; color: #4b6f8f; line-height: 1.45; }
+
+/* ── 8. 밝은 테마(.rk-shell-light)에서의 73번 내용 보정 (재사용 데모용) ── */
+.rk-shell-light .rk870-card {
+  background: var(--rk-shell-surface);
+  border-color: var(--rk-shell-line);
+  box-shadow: 0 10px 24px -20px rgba(10, 45, 90, .4);
+}
+.rk-shell-light .rk870-addr { color: #274b6c; }
+.rk-shell-light .rk870-card-meta { color: #4b6f8f; }
+.rk-shell-light .rk870-code { color: #0b2a45; }
+.rk-shell-light .rk870-sub { color: var(--rk-shell-muted); }
+.rk-shell-light .rk-shell-hint { color: var(--rk-shell-muted); }
+
+/* ── 9. 좁은 폰 (360px) — 4장 카드가 한 화면에 안전히 들어가게 컴팩트 보정 ──
+   터치 버튼은 56px+ 그대로 유지하고 여백·그림자만 줄인다. */
+@media (max-width: 400px) {
+  .rk-shell-layer { padding: 8px 38px 6px 8px; }
+  .rk-shell-layer-head { margin-bottom: 6px; }
+  .rk870-h2 { font-size: 19px; }
+  .rk870-sub { font-size: 11.5px; }
+  .rk870-summary { gap: 5px; margin-bottom: 6px; }
+  .rk870-pill { height: 28px; padding: 0 8px; font-size: 12.5px; }
+  .rk870-pill b { font-size: 15px; }
+  .rk870-card { padding: 6px 10px; margin-bottom: 4px; border-radius: 14px; }
+  .rk870-card-top { margin-bottom: 1px; }
+  .rk870-badge { height: 22px; padding: 0 7px; font-size: 11.5px; }
+  .rk870-mode { height: 20px; padding: 0 6px; font-size: 11px; }
+  .rk870-code { font-size: 12.5px; }
+  .rk870-card-main { gap: 6px; }
+  .rk870-sym { flex-basis: 24px; width: 24px; height: 24px; border-radius: 8px; }
+  .rk870-sym svg { width: 16px; height: 16px; }
+  .rk870-sym-tx { font-size: 16px; }
+  .rk870-addr { font-size: 12.5px; }
+  .rk870-card-meta { margin: 0 0 0 30px; font-size: 12px; line-height: 1.1; }
+  .rk870-actions { margin-top: 4px; gap: 6px; }
+  .rk870-btn { min-height: 56px; border-radius: 13px; font-size: 16.5px; }
+  .rk870-drvloc { margin-bottom: 6px; padding: 6px 9px; font-size: 12.5px; }
+  .rk-shell-hint { padding: 6px 0 2px; font-size: 12.5px; }
+  .rk-shell-hint span { padding: 5px 12px; }
+  .rk870-phone { padding: 10px; gap: 6px; }
+  .rk870-cust-title { font-size: 18px; }
+  .rk870-empty { padding: 24px 10px 12px; }
+  .rk870-empty-ico { width: 64px; height: 64px; margin-bottom: 10px; }
+  .rk870-empty b { font-size: 17px; }
+}

@@ -1,0 +1,294 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-aurora-shell.css — 렉카연대 공통 «오로라 크리스탈 셸» (80 / 15 / 5) [로컬 미리보기 전용]
+
+   · 80% 선명하고 단단한 바탕  · 15% 시그니처 투명 유리(상단 사각 긴 막대·층 패널)  · 5% 살아있는 포인트 모션(산소방울 1겹)
+   · 73번 전체 상황실 3층이 첫 사용자. 다음 메뉴(만능 카메라 · 가입/내 차 · 요금표 · 정산/관리자)에
+     같은 클래스·변수만 그대로 씌우면 «위로 올려보기» 세로 자석 스냅이 자동으로 붙는다.
+
+   ── 재사용 클래스 계약 ─────────────────────────────────────────────────────
+     .rk-shell               루트 (position:fixed inset 0 · flex column · 오로라 배경 · z-index 100400)
+     .rk-shell-bubbles       배경 산소방울 1겹 (JS: RkAuroraShell.bubbles(el, 26))
+     .rk-shell-topbar        상단 «50px 사각 긴 막대 1개»  [←] · 제목/현재위치 · [● LIVE] · [🔊]
+       .rk-shell-backbtn     [←] 36×36
+       .rk-shell-title       제목 (폰 숨김 · ≥1024px 표시)
+       .rk-shell-loc         현재위치 (📍 + 주소)
+       .rk-shell-live        [● LIVE] (오류 시 .is-err)
+       .rk-shell-snd         [🔊] 스피커 토글 (.is-off)
+     .rk-shell-stage         가운데 무대 (남는 높이 전부)
+     .rk-shell-snap-stack    세로 자석 스냅 컨테이너 (scroll-snap-type: y mandatory)
+                             ≥1024px: 가로 3열 그리드 (각 열 독립 스크롤)
+     .rk-shell-layer         1개 층 (폰 = 한 화면 가득 · scroll-snap-align: start · stop: always)
+     .rk-shell-layer-head    층 번호 + 제목 + 보조 상태
+     .rk-shell-hint          다음 층으로 올려보기 힌트 (폰 전용 · ≥1024px 숨김)
+     .rk-shell-dots          오른쪽 가장자리 «얇은 점 인디케이터» (폰 전용)
+       .rk-shell-dot         <button data-...> — 터치로 해당 층 즉시 점프 (aria-selected)
+     .rk-shell-foot / .rk-shell-back  하단 고정 «← 뒤로» 56px (48px+)
+   ── 테마 변수 ───────────────────────────────────────────────────────────────
+     --rk-shell-bg · --rk-shell-bg-solid · --rk-shell-surface · --rk-shell-surface-2
+     --rk-shell-line · --rk-shell-line-strong · --rk-shell-ink · --rk-shell-muted
+     --rk-shell-accent · --rk-shell-accent-2 · --rk-shell-good · --rk-shell-warn · --rk-shell-danger
+     --rk-shell-radius · --rk-shell-topbar-h · --rk-shell-back-h · --rk-shell-pad · --rk-shell-font
+     .rk-shell-light 를 루트에 더하면 밝은 메뉴(가입/내 차 · 요금표 등)용 변수로 자동 전환.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.rk-shell,
+.rk-shell * { box-sizing: border-box; }
+
+.rk-shell {
+  /* ── 80 / 15 / 5 오로라 크리스탈 변수 ── */
+  --rk-shell-bg: radial-gradient(120% 70% at 50% -10%, #1c3f72 0%, #0c1c3a 46%, #060c1a 100%);
+  --rk-shell-bg-solid: #070d1b;
+  --rk-shell-surface: rgba(13, 28, 56, .72);
+  --rk-shell-surface-2: rgba(255, 255, 255, .06);
+  --rk-shell-line: rgba(140, 200, 255, .2);
+  --rk-shell-line-strong: rgba(150, 210, 255, .42);
+  --rk-shell-ink: #eef5ff;
+  --rk-shell-muted: #9db8d8;
+  --rk-shell-accent: #38bdf8;
+  --rk-shell-accent-2: #2563eb;
+  --rk-shell-good: #34d399;
+  --rk-shell-warn: #fbbf24;
+  --rk-shell-danger: #fb7185;
+  --rk-shell-radius: 16px;
+  --rk-shell-topbar-h: 50px;
+  --rk-shell-back-h: 56px;
+  --rk-shell-pad: 10px;
+  --rk-shell-font: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  position: fixed; inset: 0; z-index: 100400;
+  display: flex; flex-direction: column;
+  background: var(--rk-shell-bg);
+  background-color: var(--rk-shell-bg-solid);
+  color: var(--rk-shell-ink);
+  font-family: var(--rk-shell-font);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
+}
+.rk-shell[hidden] { display: none !important; }
+
+/* ── 밝은 메뉴용 테마 (가입/내 차 · 요금표 · 만능 카메라 · 정산/관리자) ──── */
+.rk-shell.rk-shell-light {
+  --rk-shell-bg: linear-gradient(180deg, #eaf4ff 0%, #f6fbff 55%, #eef6ff 100%);
+  --rk-shell-bg-solid: #f2f8ff;
+  --rk-shell-surface: rgba(255, 255, 255, .88);
+  --rk-shell-surface-2: rgba(14, 90, 150, .06);
+  --rk-shell-line: rgba(90, 150, 205, .22);
+  --rk-shell-line-strong: rgba(90, 150, 205, .45);
+  --rk-shell-ink: #0b2a45;
+  --rk-shell-muted: #4b6f8f;
+  --rk-shell-accent: #0ea5e9;
+  --rk-shell-accent-2: #0369a1;
+  text-shadow: none;
+}
+.rk-shell.rk-shell-light .rk-shell-topbar {
+  background: rgba(255, 255, 255, .9);
+  border-color: var(--rk-shell-line-strong);
+  box-shadow: 0 8px 22px -12px rgba(10, 45, 90, .45);
+}
+.rk-shell.rk-shell-light .rk-shell-backbtn { background: rgba(14, 90, 150, .08); color: #0b2a45; }
+.rk-shell.rk-shell-light .rk-shell-live { color: #067a55; background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .4); }
+.rk-shell.rk-shell-light .rk-shell-snd { background: rgba(14, 90, 150, .08); border-color: var(--rk-shell-line-strong); color: #0b2a45; }
+.rk-shell.rk-shell-light .rk-shell-bubbles { display: none; }
+.rk-shell.rk-shell-light .rk-shell-back {
+  background: linear-gradient(135deg, #1d7fe0 0%, #0f55b4 100%);
+  border-color: transparent; color: #fff;
+}
+
+/* ── 배경: 산소방울 1겹 (5% 포인트 모션) ─────────────────────────────────── */
+.rk-shell-bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.rk-shell-bubbles .b {
+  position: absolute; left: var(--x); bottom: -40px;
+  width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 14%, rgba(191, 232, 255, .55) 30%, rgba(96, 180, 255, .2) 62%, rgba(56, 189, 248, .06) 100%);
+  border: 1px solid rgba(190, 230, 255, .55);
+  animation: rkShellBubble var(--d) linear infinite;
+  animation-delay: var(--dl);
+}
+@keyframes rkShellBubble {
+  0% { transform: translate3d(0, 0, 0) scale(.85); opacity: 0; }
+  12% { opacity: .82; }
+  60% { opacity: .55; }
+  100% { transform: translate3d(14px, -108vh, 0) scale(1.08); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk-shell-bubbles .b { animation: none; opacity: .3; }
+  .rk-shell-hint span { animation: none !important; }
+}
+
+/* ── 상단 «50px 사각 긴 막대 1개» ────────────────────────────────────────── */
+.rk-shell-topbar {
+  position: relative; z-index: 3; flex: 0 0 auto;
+  height: var(--rk-shell-topbar-h); min-height: var(--rk-shell-topbar-h);
+  margin: 8px 8px 0; padding: 0 7px;
+  display: flex; align-items: center; gap: 6px;
+  border-radius: 13px;
+  background: rgba(7, 22, 44, .74);
+  border: 1px solid var(--rk-shell-line-strong);
+  box-shadow: 0 6px 18px -8px rgba(2, 10, 24, .6);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.rk-shell-backbtn {
+  flex: 0 0 36px; width: 36px; height: 36px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; border: 0; background: rgba(255, 255, 255, .13); color: #fff;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk-shell-backbtn svg { width: 21px; height: 21px; display: block; }
+.rk-shell-backbtn:active { transform: scale(.94); }
+.rk-shell-title {
+  display: none; flex: 0 0 auto; align-items: center; height: 32px; padding: 0 10px;
+  border-radius: 9px; background: var(--rk-shell-surface-2); border: 1px solid var(--rk-shell-line);
+  font-size: 13.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+}
+.rk-shell-loc {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13.5px; font-weight: 800; letter-spacing: -.2px; line-height: 1.18;
+  color: var(--rk-shell-ink);
+}
+.rk-shell-loc svg { flex: 0 0 16px; width: 16px; height: 16px; }
+.rk-shell-loc b { min-width: 0; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-shell-live {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  height: 26px; padding: 0 8px; border-radius: 8px;
+  font-size: 11px; font-weight: 900; letter-spacing: .2px; color: #c7f9e4;
+  background: rgba(16, 185, 129, .18); border: 1px solid rgba(52, 211, 153, .45);
+}
+.rk-shell-live i {
+  width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, .25);
+  animation: rkShellLive 1.4s ease-in-out infinite;
+}
+.rk-shell-live.is-err { color: #ffd1da; background: rgba(251, 113, 133, .16); border-color: rgba(251, 113, 133, .5); }
+.rk-shell-live.is-err i { background: #fb7185; box-shadow: 0 0 0 3px rgba(251, 113, 133, .25); animation: none; }
+@keyframes rkShellLive { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+.rk-shell-snd {
+  flex: 0 0 36px; width: 36px; height: 36px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; border: 1px solid rgba(160, 215, 255, .38);
+  background: rgba(255, 255, 255, .11); color: #eaf6ff;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk-shell-snd svg { width: 20px; height: 20px; display: block; }
+.rk-shell-snd.is-off { color: #8fa6bf; background: rgba(255, 255, 255, .04); }
+.rk-shell-snd:active { transform: scale(.94); }
+
+/* ── 무대 + 세로 자석 스냅 컨테이너 ─────────────────────────────────────── */
+.rk-shell-stage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; }
+.rk-shell-snap-stack {
+  flex: 1 1 auto; min-width: 0; height: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.rk-shell-snap-stack::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.rk-shell-layer {
+  position: relative; height: 100%; min-height: 0;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column;
+  /* 오른쪽 38px = 가장자리 점 인디케이터 자리 (카드·버튼과 겹침 0) */
+  padding: 10px 38px 8px 10px;
+}
+
+/* ── 다음 층으로 «위로 올려» 힌트 ───────────────────────────────────────── */
+.rk-shell-hint {
+  margin-top: auto; padding: 10px 0 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--rk-shell-muted); font-size: 13px; font-weight: 800; letter-spacing: -.1px;
+  text-align: center;
+}
+.rk-shell-hint span {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  background: var(--rk-shell-surface-2); border: 1px solid var(--rk-shell-line);
+  animation: rkShellHintBob 1.8s ease-in-out infinite;
+}
+@keyframes rkShellHintBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* ── 오른쪽 가장자리 얇은 3층 점 인디케이터 (1 · 2 · 3층) ──────────────── */
+.rk-shell-dots {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 4px 2px; border-radius: 999px;
+  background: rgba(6, 16, 34, .58); border: 1px solid var(--rk-shell-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.rk-shell-dot {
+  width: 26px; height: 30px; padding: 0; margin: 0; border: 0; border-radius: 999px;
+  background: transparent; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk-shell-dot span {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 999px;
+  background: rgba(255, 255, 255, .08); color: rgba(210, 230, 255, .72);
+  font-family: inherit; font-size: 11px; font-weight: 900; line-height: 1;
+  transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.rk-shell-dot[aria-selected="true"] span {
+  background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .22); transform: scale(1.06);
+}
+.rk-shell-dot:active span { transform: scale(.92); }
+
+/* ── 하단 고정 «← 뒤로» (48px+ · 56px) ──────────────────────────────────── */
+.rk-shell-foot {
+  position: relative; z-index: 3; flex: 0 0 auto;
+  display: flex; justify-content: center;
+  padding: 4px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.rk-shell-back {
+  flex: 1 1 auto; width: 100%; max-width: 560px;
+  height: var(--rk-shell-back-h); min-height: var(--rk-shell-back-h);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--rk-shell-radius); border: 1px solid rgba(150, 210, 255, .42);
+  background: linear-gradient(135deg, #1d7fe0 0%, #0f55b4 100%);
+  color: #fff; font-family: inherit; font-size: 19px; font-weight: 900; letter-spacing: -.2px;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 10px 22px -12px rgba(2, 60, 140, .9);
+}
+.rk-shell-back:active { transform: scale(.975); }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   큰 화면 (PC 1280×720 · TV 1920×1080) — 가로 3열 나란히 멀티뷰 · 상단 막대 1개 공유
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  .rk-shell-topbar { margin: 8px 12px 0; padding: 0 9px; gap: 8px; }
+  .rk-shell-title { display: inline-flex; }
+  .rk-shell-loc { font-size: 14px; }
+
+  .rk-shell-snap-stack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px 12px 6px;
+    height: 100%;
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
+  .rk-shell-layer {
+    min-height: 0; height: 100%;
+    overflow-y: auto; overflow-x: hidden;
+    padding: 12px 12px 10px;
+    border-radius: 18px;
+    background: var(--rk-shell-surface);
+    border: 1px solid var(--rk-shell-line);
+    box-shadow: 0 14px 34px -22px rgba(0, 0, 0, .7);
+    scroll-snap-align: none; scroll-snap-stop: normal;
+  }
+  .rk-shell-layer::-webkit-scrollbar { width: 6px; }
+  .rk-shell-layer::-webkit-scrollbar-thumb { background: rgba(140, 200, 255, .22); border-radius: 999px; }
+  .rk-shell-layer::-webkit-scrollbar-track { background: transparent; }
+
+  .rk-shell-dots,
+  .rk-shell-hint { display: none !important; }
+
+  .rk-shell-foot { padding: 6px 12px 8px; }
+  .rk-shell-back { max-width: 520px; }
+}
