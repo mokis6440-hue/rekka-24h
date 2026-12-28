@@ -647,7 +647,7 @@
     if (/(?:꺼(?!내)|끄|닫|종료|멈춰|정지|그만|지워|삭제|취소)/.test(t)) return null;
     if (/동의서/.test(t)) return { intent: 'open_doc', tool: 'open_doc', command: '구난동의서 열어줘', params: { docPage: 'consent' }, label: '구난동의서' };
     if (/(?:표준)?(?:요금)?계산서|청구서/.test(t)) return { intent: 'open_doc', tool: 'open_doc', command: '표준요금계산서 열어줘', params: { docPage: 'invoice' }, label: '표준요금계산서' };
-    if (/요금표|운임표/.test(t)) return { intent: 'open_doc', tool: 'open_doc', command: '표준 요금표 열어줘', params: { docPage: 'fee' }, label: '표준 요금표' };
+    if (/요금표|운임표/.test(t) && /(보여|열어|띄워|켜|꺼내|보자|볼래|화면|창|팝업|크게|열람)/.test(t)) return { intent: 'open_doc', tool: 'open_doc', command: '표준 요금표 열어줘', params: { docPage: 'fee' }, label: '표준 요금표' };   /* v860z 70 — 명시 요청만 */
     if (/(?:유튜브|유투브|youtube)/.test(t) && /(?:틀어|재생|들려|켜|보여|열어|찾아|들어)/.test(t)) return { intent: 'youtube', tool: 'youtube', command: c, params: {}, label: '유튜브' };   /* v860 #188893 */
     var cm = camModeInClause(c);
     if (cm) return { intent: 'camera', tool: 'camera', command: cm.command, params: { camMode: cm.code }, label: cm.label };

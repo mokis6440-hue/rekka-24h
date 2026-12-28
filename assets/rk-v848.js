@@ -85,7 +85,16 @@
       + '<span class="rk848-vsep" aria-hidden="true"></span>'
       + '<button type="button" class="rk848-cell rk848-c3" id="rk848CellAll" aria-label="전체 메뉴 — 앱의 모든 메뉴와 기능"><span class="rk848-menu" aria-hidden="true">' + IC.menu3 + '</span><span>전체</span></button>';
     w.appendChild(bar);
-    var go = q('#rk848CellGo', bar), all = q('#rk848CellAll', bar);
+    var go = q('#rk848CellGo', bar), all = q('#rk848CellAll', bar), tel = q('#rk848CellTel', bar);
+    if (tel && !tel.__rkTelKeep) {
+      /* v860z #203514 — 홈 카드 전화 링크: 부모 카드 클릭 가로채기 차단(e.preventDefault 금지 → tel:15994984 기본 동작 유지) */
+      tel.__rkTelKeep = 1;
+      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (ev) {
+        tel.addEventListener(ev, function (e) { try { e.stopPropagation(); } catch (e0) {} }, false);
+      });
+      tel.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (e0) {} });
+      tel.addEventListener('touchend', function (e) { try { e.stopPropagation(); } catch (e0) {} });
+    }
     if (go) go.addEventListener('click', function (e) {
       try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
       var g = id('rk816sCallGo'); if (g) g.click();

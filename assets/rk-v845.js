@@ -228,7 +228,8 @@
     var sub = id('rk816sSub');
     var al = id('rk835AlphaLayer');
     var hasSub = !!(sub && !sub.hidden && sub.offsetHeight > 2);
-    if (hasSub) {
+    var rk860zBig = !!window.__rk860z;   /* v860z 63 — 음성방에서 투명 레키를 자막칸 44px 로 줄이지 않고 방 중앙 하단에 크게 */
+    if (hasSub && !rk860zBig) {
       if (al && al.parentNode !== sub) {
         try { sub.appendChild(al); } catch (eA0) {}
         /* DOM 이동으로 <video> 가 리셋되므로 다시 재생 */
@@ -241,7 +242,7 @@
       S.voice.sub = { l: 8, t: t, s: size };
       room.style.setProperty('--rk845-sub-t', t + 'px');
       room.style.setProperty('--rk845-sub-s', size + 'px');
-    } else if (al && al.parentNode !== room) {
+    } else if (al && al.parentNode !== room && (rk860zBig || !hasSub)) {
       try { room.insertBefore(al, id('rk816uCenter') || null); } catch (eA1) {}
       try { if (window.__rk835 && window.__rk835.sync) setTimeout(function () { try { window.__rk835.sync(); } catch (eS2) {} }, 50); } catch (eS3) {}
     }

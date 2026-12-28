@@ -697,10 +697,18 @@
         }
         if (!(ck && ck.checked)) {
           stop();
-          pulseEl(id('dvRekkaConsentLb'), 'rk860g-pulse');
+          var lblC = id('dvRekkaConsentLb');
+          pulseEl(lblC, 'rk860g-pulse');
+          try { if (lblC) lblC.classList.add('rk860z-consent-hl'); } catch (eHl) {}
+          try { if (lblC && lblC.scrollIntoView) lblC.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eSc) {}
+          var hintC = id('rk860zConsentHint');
+          if (!hintC && rsub.parentNode) {
+            hintC = document.createElement('div'); hintC.id = 'rk860zConsentHint'; hintC.className = 'rk860z-consent-hint'; hintC.setAttribute('role', 'status'); hintC.setAttribute('aria-live', 'polite');
+            rsub.parentNode.insertBefore(hintC, rsub);
+          }
+          if (hintC) { hintC.textContent = '☝ 개인정보 이용 동의에 체크하시면 바로 접수돼요'; hintC.hidden = false; hintC.classList.remove('is-on'); void hintC.offsetWidth; hintC.classList.add('is-on'); }
           try { if (ck) ck.focus(); } catch (e5) {}
-          toastMain('개인정보 이용 동의를 체크해 주세요!', 2600);
-          try { window.__rk860g7bLast = { kind: 'needConsent', at: now() }; } catch (e6) {}
+          try { window.__rk860g7bLast = { kind: 'needConsent', at: now(), hint: true, scrolled: true }; } catch (e6) {}
           return;
         }
         try { window.__rk860g7bLast = { kind: 'submit', at: now() }; } catch (e7) {}

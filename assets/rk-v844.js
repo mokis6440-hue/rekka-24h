@@ -394,7 +394,7 @@
         S.quad.ref = cs; S.quad.stableSince = Date.now();
       }
       var held = Date.now() - S.quad.stableSince;
-      if (held >= 1000) {
+      if (held >= 1000 && !window.__rk860z) {   /* v860z 64 — 최종 UI 는 [● 촬영] 수동 1회만 · 문서 자동 촬영 중복 방지 */
         setQuadChip('ready', '문서 인식 완료 · <b>자동 촬영</b>');
         if (Date.now() - S.quad.lastShoot > 1600 && !st.capturing && (st.shots || []).length < 30) {
           S.quad.lastShoot = Date.now();
@@ -405,7 +405,7 @@
           setTimeout(function () { S.quad.stableSince = Date.now(); S.quad.ref = null; }, 400);
         }
       } else {
-        setQuadChip('hold', '문서 테두리 감지 · <b>1초 유지 시 자동 촬영</b>');
+        setQuadChip('hold', window.__rk860z ? '문서 테두리 감지 · <b>[● 촬영]을 눌러 주세요</b>' : '문서 테두리 감지 · <b>1초 유지 시 자동 촬영</b>');
       }
       log('Quad', { ok: true, frac: qd.areaFrac, aspect: qd.aspect, held: held, at: Date.now() });
     } else {

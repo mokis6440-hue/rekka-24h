@@ -671,10 +671,12 @@
       rows.forEach(function (row, i) {
         var vid = row.querySelector('video.tr-av');
         if (vid) {
+          var wantSrc = REKKI_ROOM_WEBM;
+          try { if (typeof window.__rk860zBubbleSrc === 'function') wantSrc = window.__rk860zBubbleSrc(row, i) || REKKI_ROOM_WEBM; } catch (eZb0) {}
           var vs = vid.getAttribute('src') || '';
-          if (!/rekki-3d-perk-up\.webm/.test(vs)) {
+          if (vs !== wantSrc) {
             try {
-              vid.setAttribute('src', REKKI_ROOM_WEBM);
+              vid.setAttribute('src', wantSrc);
               vid.setAttribute('poster', REKKI_PNG);
               vid.muted = true; vid.loop = true; vid.setAttribute('muted', ''); vid.setAttribute('playsinline', '');
               var pp = vid.play && vid.play(); if (pp && pp.catch) pp.catch(function () {});
@@ -693,7 +695,9 @@
           var img = row.querySelector('img.tr-av');
           if (img && !alphaOk()) return;
           try {
-            var vv = makeAvVideo('rk860x-bub-v', REKKI_ROOM_WEBM);
+            var bsrc = REKKI_ROOM_WEBM;
+            try { if (typeof window.__rk860zBubbleSrc === 'function') bsrc = window.__rk860zBubbleSrc(row, i) || REKKI_ROOM_WEBM; } catch (eZb1) {}
+            var vv = makeAvVideo('rk860x-bub-v', bsrc);
             vv.classList.add('tr-av', 'rk836-av-vid');
             img.parentNode.insertBefore(vv, img.nextSibling);
             img.classList.add('rk860x-av-under'); img.hidden = true;

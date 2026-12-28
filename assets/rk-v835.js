@@ -24,8 +24,31 @@
     idle: BASE + 'rk-alpha-idle.webm',
     listening: BASE + 'rk-alpha-listening.webm',
     speaking: BASE + 'rk-alpha-speaking.webm',
-    happy: BASE + 'rk-alpha-happy.webm'
+    happy: BASE + 'rk-alpha-happy.webm',
+    /* v860z 63 — 누적 투명 VP9 alpha .webm 12편(rain_drops·searching 포함) 상황별 반응 */
+    rain: BASE + 'rk-alpha-rain_drops.webm',
+    snow: BASE + 'rk-alpha-snow-20261227.webm',
+    searching: BASE + 'rk-alpha-searching.webm',
+    calc: BASE + 'rk-alpha-thinking.webm',
+    cheer: BASE + 'rk-alpha-cheer.webm',
+    empathy: BASE + 'rk-alpha-sad_empathy.webm',
+    alert: BASE + 'rk-alpha-sirens_alert.webm',
+    peek: BASE + 'rk-alpha-mic_peek_out.webm',
+    brake: BASE + 'rk-alpha-mic_dive_brake.webm',
+    earmuffs: BASE + 'rk-alpha-earmuffs-20261227.webm'
   };
+  var SIT_STATES = ['rain', 'snow', 'searching', 'calc', 'cheer', 'empathy', 'alert', 'peek', 'brake'];
+  var SIT_KW = [
+    ['alert', /(사고|긴급|위험|경고|조심|구난|전복|화재|폭발|큰일|응급)/],
+    ['empathy', /(힘들|아휴|슬퍼|슬프|위로|괜찮|걱정|죄송|미안|아쉽|속상)/],
+    ['cheer', /(화이팅|응원|잘\s*했|수고했|최고|축하|성공|완료|해냈|잘\s*됐|멋져)/],
+    ['rain', /(비\s*(?:가\s*)?(?:오|와|내리)|우산|장마|소나기|폭우)/],
+    ['snow', /(눈\s*(?:이\s*)?(?:오|와|내리)|빙판|제설|눈길|대설|폭설)/],
+    ['calc', /(요금|견적|계산|얼마|비용|운임|단가|할증)/],
+    ['searching', /(위치|어디|찾아|검색|주소|경로|길\s*안내|CCTV|씨씨티브이)/],
+    ['brake', /(정지|멈춰|멈춰요|잠깐|정차|대기해)/],
+    ['peek', /(뭐야|뭐지|궁금|혹시|어떻게|왜\s*그래)/]
+  ];
   var FB_IMG = BASE + 'rk-alpha-idle.png';
   var HAPPY_MS = 4000;
   /* 실루엣 bbox 비율 (1024² 캔버스 실측 · 4종 합집합: x 10.5~89.5% · y 16.2~82.8%) */
@@ -40,6 +63,7 @@
     happyUntil: 0, happyWhy: '',
     roomOn: false, openHappyDone: false,
     lastUser: '', lastAi: '',
+    sit: '', sitUntil: 0, sitWhy: '',
     failed: {},
     lay: {}, logs: []
   };
@@ -63,6 +87,9 @@
       ['idle', 'listening', 'speaking', 'happy'].forEach(function (st) {
         h += '<video class="rk835-v" id="rk835V_' + st + '" data-state="' + st + '" muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>';
       });
+      SIT_STATES.forEach(function (st) {
+        h += '<video class="rk835-v" id="rk835V_' + st + '" data-state="' + st + '" muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>';
+      });
       h += '<img id="rk835AlphaImg" alt="" draggable="false" decoding="async">';
       lay.innerHTML = h;
       var center = id('rk816uCenter'), end = id('rk816lRoomEnd');
@@ -73,7 +100,7 @@
     S.layer = lay;
     S.img = id('rk835AlphaImg');
     S.vids = {};
-    ['idle', 'listening', 'speaking', 'happy'].forEach(function (st) {
+    ['idle', 'listening', 'speaking', 'happy'].concat(SIT_STATES).forEach(function (st) {
       var v = id('rk835V_' + st);
       S.vids[st] = v;
       if (v && !v.__rk835E) {
@@ -239,6 +266,15 @@
     return true;
   }
 
+  function sitMatch(txt) {
+    var s = String(txt || ''); if (!s) return '';
+    for (var i = 0; i < SIT_KW.length; i++) if (SIT_KW[i][1].test(s)) return SIT_KW[i][0];
+    return '';
+  }
+  function sitWeather() {
+    try { var w = window.__rekkiWeatherState || null; if (w && w.kind === 'rain') return 'rain'; if (w && w.kind === 'snow') return 'snow'; } catch (e0) {}
+    return '';
+  }
   function sync(force) {
     var room = S.room || id('rk816lRoom');
     if (!room) return;
@@ -270,11 +306,15 @@
           var du = u.indexOf(S.lastUser) === 0 ? u.slice(S.lastUser.length) : u;
           if (S.lastUser === '' && S.lastAi === '' && du && du === u && POS_RE.test(du) && !S.openHappyDone) { /* 첫 인사 중복 방지 */ }
           else if (du && POS_RE.test(du)) triggerHappy(HAPPY_MS, 'kw-user');
+          var su = du ? sitMatch(du) : '';
+          if (su) { S.sit = su; S.sitWhy = 'user'; S.sitUntil = now() + 4500; log('Sit', { st: su, why: 'user', at: now() }); }
           S.lastUser = u;
         }
         if (a !== S.lastAi) {
           var da = a.indexOf(S.lastAi) === 0 ? a.slice(S.lastAi.length) : a;
           if (da && POS_RE.test(da)) triggerHappy(HAPPY_MS, 'kw-ai');
+          var sa = da ? sitMatch(da) : '';
+          if (sa) { S.sit = sa; S.sitWhy = 'ai'; S.sitUntil = now() + 4500; log('Sit', { st: sa, why: 'ai', at: now() }); }
           S.lastAi = a;
         }
       }
@@ -282,7 +322,14 @@
 
     var t = now();
     if (S.happyUntil && t >= S.happyUntil) S.happyUntil = 0;
-    var want = S.happyUntil ? 'happy' : baseState();
+    if (S.sitUntil && t >= S.sitUntil) { S.sit = ''; S.sitUntil = 0; }
+    var base = baseState();
+    var want;
+    if (base === 'speaking' || base === 'listening') want = base;
+    else if (S.happyUntil) want = 'happy';
+    else if (sitWeather()) want = sitWeather();
+    else if (S.sit && S.sitUntil) want = S.sit;
+    else want = base;
     if (want !== S.cur || force) setDesired(want);
   }
 
@@ -417,7 +464,7 @@
 
   window.__rk835 = {
     version: V,
-    src: SRC, fbImg: FB_IMG, happyMs: HAPPY_MS,
+    src: SRC, srcAll: SRC, srcCount: Object.keys(SRC).length, sitStates: SIT_STATES.slice(), fbImg: FB_IMG, happyMs: HAPPY_MS,
     triggerHappy: function (ms) { return triggerHappy(ms || HAPPY_MS, 'api'); },
     layout: layout,
     sync: function () { sync(true); },
@@ -437,6 +484,7 @@
       var vis = lr ? { l: Math.round(lr.left + FX * lr.width), t: Math.round(lr.top + FY * lr.height), r: Math.round(lr.left + FX2 * lr.width), b: Math.round(lr.top + FY2 * lr.height), w: Math.round((FX2 - FX) * lr.width), h: Math.round((FY2 - FY) * lr.height) } : null;
       return {
         roomOn: S.roomOn, alphaOK: S.alphaOK, fb: S.fb, ready: S.ready, cur: S.cur,
+        sit: S.sit, sitUntil: S.sitUntil, sitWhy: S.sitWhy, sitStates: SIT_STATES.slice(), srcCount: Object.keys(SRC).length,
         base: baseState(), happyActive: !!(S.happyUntil && now() < S.happyUntil), happyLeft: S.happyUntil ? Math.max(0, S.happyUntil - now()) : 0, happyWhy: S.happyWhy,
         vids: vr, layerRect: lr ? { l: Math.round(lr.left), t: Math.round(lr.top), w: Math.round(lr.width), h: Math.round(lr.height) } : null,
         visualRect: vis,
