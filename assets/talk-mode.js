@@ -5636,7 +5636,13 @@
     if (/(슬퍼|슬프|우울|눈물|속상|서럽|외로|힘들|지쳤|지쳐|지친|피곤|번아웃|포기하고\s*싶|위로)/.test(s)) return 'sad';
     if (/(화나|화가\s*나|짜증|빡치|열받|분하|억울)/.test(s)) return 'angry';
     if (/(아파|아프|병원|몸이\s*안|두통|머리\s*아프|감기|기침)/.test(s)) return 'sick';
-    if (/(기뻐|기쁘|행복|신나|좋아서|축하|성공했|됐다|잘\s*됐)/.test(s)) return 'happy';
+    if (/(기뻐|기쁘|행복|신나|좋아서|축하|성공했|됐다|잘\s*됐)/.test(s)) {
+      /* v860t — «트로트 신나는 노래 틀어줘» 같은 곡 장르·분위기 수식어 «신나는» 은 기쁨 감정이 아니다 (과잉 공감 «와, 정말 기쁘시겠어요!» 차단) */
+      var onlySongMood = /신나/.test(s) && /(노래|음악|곡|트로트|발라드|댄스|가요|메들리|팝송|유튜브|틀어|재생|들려)/.test(s)
+        && !/(기뻐|기쁘|행복|축하|성공|고마|감사)/.test(s);
+      if (onlySongMood) return '';
+      return 'happy';
+    }
     return '';
   }
   function rk818EmoGuard(reply, userText) {
@@ -5817,6 +5823,25 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* ══ v860t — 실전 TOP5 직답 고속 패스(출장정비 기본요금 · 내 차 등록증 올리기 · 피견인차↔가입하기 차이 · 외국인 대화 · 공지사항 TV) ══ */
+    try {
+      if (window.__rk860t && typeof window.__rk860t.fast === 'function') {
+        var ft860 = window.__rk860t.fast(text);
+        if (ft860) {
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          try { state.lastUserText = text; } catch (eFtL) {}
+          if (typeof ft860.run === 'function') { try { ft860.run(text); } catch (eFtR) {} }
+          finishWithReply(ft860.reply, { intent: ft860.intent || 'chat', command: ft860.command || 'rk860t' }, null);
+          return;
+        }
+      }
+    } catch (eFt860) {}
     /* ══ v860 — 1안: 복합 명령(한 문장에 2개 이상 실행 의도) → /api/intent actions[] 순서대로 포개기 ══
        · 복합 문장으로 보일 때만 먼저 시도 — 아니면(단일 의도·일상 대화) 기존 흐름 100% 그대로(회귀 금지) */
     try {
@@ -24168,7 +24193,8 @@
         '기본: ' + won(baseG),
         '장비 추가(' + extraN + '대): ' + won(extraAmtG),
         '윈치(' + wn0 + '): ' + won(winchAmtG),
-        '추가 사용시간(' + otH0 + '시간): ' + won(otAmtG)
+        '추가 사용시간(' + otH0 + '시간): ' + won(otAmtG),
+        '근거: 국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행)'
       ];
       try { window.__talkCraneReceipt = { lines: gLines.slice(), total: totalG, base: baseG, extraN: extraN, extraAmt: extraAmtG, winchN: wn0, winchAmt: winchAmtG, otH: otH0, otUnit: otUnitG, otAmt: otAmtG, craneN: cn0, at: Date.now() }; } catch (eGr0) {}
       return gLines.join('\n');
@@ -24241,7 +24267,9 @@
           '부가세 10%: ' + won(vatR),
           '합계(부가세 포함): ' + won(totalIncR),
           /* v860g 7번 (#191519) — 적재 무게가 없는 일반 견적 답변에도 총중량 구간 기준 1줄을 항상 보여 준다 */
-          '· 구간 기준: 1~5구간(총중량 기준 — 공차 12톤 미만 화물은 적재 무게 합산)'
+          '· 구간 기준: 1~5구간(총중량 기준 — 공차 12톤 미만 화물은 적재 무게 합산)',
+          /* v860t — 요금 답변 근거 1줄 (TOP5 #5) */
+          '근거: 국토교통부 고시 「구난형 특수자동차 운임·요금표」(2020.10.1 시행)'
         ]);
         if (!rk842QuoteStyle) {
           rLines = [rLines[rLines.length - 1]].concat(rLines.slice(0, rLines.length - 1));
