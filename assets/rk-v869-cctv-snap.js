@@ -1,0 +1,801 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v869-cctv-snap.js — 69번 도로 CCTV 세로 자석 스냅 5분할 (로컬 미리보기 전용)
+
+   · 도로 CCTV 화면(state.view === 'cctv')일 때만 html.rk869-on + #rk869Root 를 띄운다.
+     다른 화면(홈 · 67번 출동접수 · 71번 대화방 · 바로출동 · 66번 관제)은 건드리지 않는다.
+   · 세로 자석 스냅(scroll-snap-type: y mandatory) — 한 구간 = 한 화면
+       0) 고속도로  5분할  →  위로 스크롤 →  1) 전용도로 5분할  →  2) 시내도로 5분할
+     · 상단 1줄: ‹ 뒤로 · 현재 구간 이름 · 점 인디케이터 3개
+     · 보이는 구간만 영상 로딩 (다른 구간 영상은 즉시 정지)
+   · 큰 1 + 작은 4 (2×2) 5분할
+     · 작은 칸 1탭 = 위 큰 메인 화면과 즉시 로테이션 교대 (전체화면 아님!)
+     · 전체화면은 각 칸 전용 ⤢ 버튼을 눌렀을 때만
+   · 녹화 — 칸마다 ● 버튼, 기본 1칸 · 최대 2칸 동시 (빨간 ● REC mm:ss 배지)
+     · 3번째 칸 시도 → 시작 막고 «최대 2칸까지 동시 녹화할 수 있어요.» 토스트
+   · 빈 슬롯·전용도로·시내도로(미연동) → «이 구간은 영상이 없어요.»
+
+   검증 API: window.__rk869 = { version, state(), activate, deactivate, rotate(slot),
+              toggleRec(slot, sec), openFs(slot), closeFs(), gotoSection(i), reload() }
+   ══════════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.__rk869 && window.__rk869.version === '869') return;
+
+  var VERSION = '869';
+  var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var SECS = [
+    { k: 'hw', name: '고속도로' },
+    { k: 'ex', name: '전용도로' },
+    { k: 'city', name: '시내도로' }
+  ];
+  var EMPTY_MSG = '이 구간은 영상이 없어요.';
+  var REC_BLOCK_MSG = '최대 2칸까지 동시 녹화할 수 있어요.';
+  var MAX_REC = 2;
+  var MAX_SLOTS = 5;
+  var FRESH_MS = 120000;
+
+  var html = document.documentElement;
+
+  /* ── 0. 작은 도구 ─────────────────────────────────────────────────────── */
+  function now() { return Date.now(); }
+  function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
+  function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(secs) { var s = Math.max(0, Math.floor(secs || 0)); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); }
+
+  /* ── 1. 상태 ──────────────────────────────────────────────────────────── */
+  var S = {
+    built: false,
+    on: false, secIdx: 0,
+    loading: false, fetching: false, fetched: 0, lastFetchAt: 0, lastUrl: '', err: '',
+    secItems: { hw: [], ex: [], city: [] },   /* 불러온 항목 (최대 5) */
+    order: { hw: initOrder(0), ex: initOrder(0), city: initOrder(0) }, /* 칸(0=메인) → 항목 번호, -1 = 빈 칸 */
+    tilesBySec: { hw: [], ex: [], city: [] },
+    rec: {},                                   /* 'sec:slot' → 진행 중 녹화 */
+    recs: [], recDoneCount: 0, recBlocked: 0,
+    fs: { open: false, sec: '', slot: -1, name: '', hls: null },
+    rotates: 0, opens: 0, closes: 0, fsOpens: 0, fsCloses: 0, secChanges: 0,
+    toastTimer: 0, scrollRaf: 0
+  };
+
+  function initOrder(n) {
+    var o = [];
+    for (var i = 0; i < MAX_SLOTS; i++) o.push(i < n ? i : -1);
+    return o;
+  }
+  function curSec() { return SECS[S.secIdx].k; }
+  function recKey(sec, slot) { return sec + ':' + slot; }
+  function tileEl(sec, slot) { return (S.tilesBySec[sec] && S.tilesBySec[sec][slot]) || null; }
+  function secEl(sec) { return q('#rk869Snap .rk869-sec[data-rk869-sec="' + sec + '"]'); }
+  function fsEl() { return id('rk869Fs'); }
+
+  /* ── 2. DOM 만들기 ────────────────────────────────────────────────────── */
+  function tileHtml(slot) {
+    return '<div class="rk869-tile" data-rk869-slot="' + slot + '" data-empty="1" role="group" aria-label="' + (slot === 0 ? '메인 화면' : '작은 화면 ' + slot) + '">'
+      + '<div class="rk869-media">'
+      + '<video class="rk869-vid" muted playsinline loop preload="metadata" aria-hidden="true"></video>'
+      + '<img class="rk869-img" alt="" hidden>'
+      + '</div>'
+      + '<div class="rk869-wait" hidden>불러오는 중…</div>'
+      + '<div class="rk869-empty"><span>' + esc(EMPTY_MSG) + '</span></div>'
+      + '<div class="rk869-cap" hidden><span class="rk869-name"></span><span class="rk869-dist"></span></div>'
+      + '<span class="rk869-recbadge" hidden><i></i><b>REC 00:00</b></span>'
+      + '<button type="button" class="rk869-expand" data-rk869-expand="1" aria-label="전체화면으로 보기" hidden>⤢</button>'
+      + '<button type="button" class="rk869-recbtn" data-rk869-recbtn="1" aria-label="이 칸 녹화" hidden>●</button>'
+      + '</div>';
+  }
+
+  function buildDom() {
+    if (S.built) return;
+    S.built = true;
+
+    var root = document.createElement('div');
+    root.id = 'rk869Root';
+    root.className = 'rk869-root';
+    root.hidden = true;
+    root.setAttribute('data-rk869-sec', 'hw');
+    root.setAttribute('role', 'region');
+    root.setAttribute('aria-label', '도로 CCTV 세로 스냅 5분할');
+
+    var dots = SECS.map(function (s, i) {
+      return '<button type="button" class="rk869-dot" data-rk869-dot="' + i + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '" aria-label="' + esc(s.name) + ' 구간으로 이동"></button>';
+    }).join('');
+
+    var secs = SECS.map(function (s, i) {
+      var tiles = '';
+      for (var t = 0; t < MAX_SLOTS; t++) tiles += tileHtml(t);
+      return '<section class="rk869-sec" data-rk869-sec="' + s.k + '" data-rk869-idx="' + i + '" aria-label="' + esc(s.name) + ' 5분할">'
+        + '<div class="rk869-grid">' + tiles + '</div></section>';
+    }).join('');
+
+    root.innerHTML = '<header class="rk869-head">'
+      + '<button type="button" class="rk869-back" id="rk869Back" aria-label="뒤로 — 도로 CCTV 닫기">‹</button>'
+      + '<div class="rk869-titlewrap"><b class="rk869-secname" id="rk869SecName">고속도로</b>'
+      + '<span class="rk869-dots" id="rk869Dots" role="tablist" aria-label="도로 구간">' + dots + '</span></div>'
+      + '<span class="rk869-headspace" aria-hidden="true"></span>'
+      + '</header>'
+      + '<div class="rk869-snap" id="rk869Snap" tabindex="-1">' + secs + '</div>'
+      + '<div class="rk869-toast" id="rk869Toast" role="status" aria-live="polite"></div>';
+
+    var fs = document.createElement('div');
+    fs.id = 'rk869Fs';
+    fs.className = 'rk869-fs';
+    fs.hidden = true;
+    fs.setAttribute('role', 'dialog');
+    fs.setAttribute('aria-modal', 'true');
+    fs.setAttribute('aria-label', 'CCTV 전체화면');
+    fs.innerHTML = '<video id="rk869FsVid" class="rk869-fs-vid" muted playsinline loop preload="auto"></video>'
+      + '<img id="rk869FsImg" class="rk869-fs-img" alt="" hidden>'
+      + '<div class="rk869-fs-top"><span class="rk869-fs-name" id="rk869FsName"></span>'
+      + '<button type="button" class="rk869-fs-x" id="rk869FsClose" aria-label="전체화면 닫기">✕</button></div>'
+      + '<span class="rk869-fs-hint">화면을 탭하면 닫혀요</span>';
+
+    document.body.appendChild(root);
+    document.body.appendChild(fs);
+
+    /* 타일 목록·영상 이벤트 연결 */
+    SECS.forEach(function (s) {
+      S.tilesBySec[s.k] = qa('.rk869-tile', secEl(s.k));
+      S.tilesBySec[s.k].forEach(function (tile) {
+        var v = q('video', tile);
+        if (v) {
+          v.addEventListener('loadeddata', function () { if (tile.getAttribute('data-ready') !== '1' && tile.__item) tile.setAttribute('data-ready', '1'); });
+          v.addEventListener('playing', function () { if (tile.__item) tile.setAttribute('data-ready', '1'); });
+          v.addEventListener('error', function () { if (tile.__item) tile.setAttribute('data-dead', '1'); });
+        }
+        var im = q('img', tile);
+        if (im) im.addEventListener('load', function () { if (tile.__item) tile.setAttribute('data-ready', '1'); });
+      });
+    });
+
+    /* 클릭 위임: ‹ 뒤로 · 점 · ⤢ 전체화면 · ● 녹화 · 작은 칸 1탭 = 로테이션 */
+    root.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      if (t.closest('#rk869Back')) { e.preventDefault(); e.stopPropagation(); goBack(); return; }
+
+      var dot = t.closest('[data-rk869-dot]');
+      if (dot) { e.preventDefault(); e.stopPropagation(); gotoSection(Number(dot.getAttribute('data-rk869-dot'))); return; }
+
+      var eco = t.closest('[data-rk869-expand]');
+      if (eco) {
+        e.preventDefault(); e.stopPropagation();
+        var tileE = eco.closest('.rk869-tile');
+        if (tileE) openFs(tileSec(tileE), Number(tileE.getAttribute('data-rk869-slot')));
+        return;
+      }
+
+      var rco = t.closest('[data-rk869-recbtn]');
+      if (rco) {
+        e.preventDefault(); e.stopPropagation();
+        var tileR = rco.closest('.rk869-tile');
+        if (tileR) toggleRec(tileSec(tileR), Number(tileR.getAttribute('data-rk869-slot')));
+        return;
+      }
+
+      var tile = t.closest('.rk869-tile');
+      if (tile) {
+        var slot = Number(tile.getAttribute('data-rk869-slot'));
+        if (slot > 0) { e.preventDefault(); rotate(tileSec(tile), slot); } /* 작은 칸 1탭 = 위 큰 화면과 교대 */
+        return;
+      }
+    });
+
+    /* 스냅 스크롤 → 현재 구간 갱신 */
+    var snap = id('rk869Snap');
+    snap.addEventListener('scroll', function () {
+      if (S.scrollRaf) return;
+      S.scrollRaf = (window.requestAnimationFrame || setTimeout)(function () {
+        S.scrollRaf = 0;
+        syncFromScroll();
+      }, 16);
+    }, { passive: true });
+
+    /* 전체화면 닫기 */
+    var fsClose = id('rk869FsClose');
+    if (fsClose) fsClose.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeFs(); });
+    fs.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('#rk869FsClose')) return;
+      closeFs();
+    });
+  }
+
+  function tileSec(tile) {
+    var sec = tile && tile.closest ? tile.closest('.rk869-sec') : null;
+    return sec ? sec.getAttribute('data-rk869-sec') : '';
+  }
+
+  /* ── 3. 위치 ──────────────────────────────────────────────────────────── */
+  function curPos() {
+    try {
+      var mp = window.__talk && window.__talk.state && window.__talk.state.mapPos;
+      if (mp && isFinite(Number(mp.lat)) && isFinite(Number(mp.lng))) return { lat: Number(mp.lat), lng: Number(mp.lng) };
+    } catch (e0) {}
+    try {
+      var j = JSON.parse(localStorage.getItem('rk_cctv_pos_v1') || 'null');
+      if (j && isFinite(Number(j.lat)) && isFinite(Number(j.lng))) return { lat: Number(j.lat), lng: Number(j.lng) };
+    } catch (e1) {}
+    return { lat: 37.3345, lng: 126.8636 };
+  }
+
+  /* ── 4. 고속도로 목록 불러오기 (전용도로·시내도로 = 공개 영상 API 없음 → 정직 빈 상태) ── */
+  function loadHw() {
+    if (S.fetching) return;
+    S.fetching = true; S.loading = true; S.err = '';
+    renderSection('hw');
+    var p = curPos();
+    var u = API + '/api/cctv?lat=' + Number(p.lat).toFixed(5) + '&lng=' + Number(p.lng).toFixed(5)
+      + '&radiusKm=45&limit=24&road=hw';
+    S.lastUrl = u;
+    fetch(u, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        S.fetching = false; S.loading = false; S.lastFetchAt = now();
+        var items = (j && j.items) ? j.items.slice(0, MAX_SLOTS) : [];
+        S.secItems.hw = items;
+        S.order.hw = initOrder(items.length);
+        S.fetched++;
+        renderSection('hw');
+        applyPlayback();
+      })
+      .catch(function (e) {
+        S.fetching = false; S.loading = false; S.err = String(e || 'fetch');
+        S.secItems.hw = [];
+        S.order.hw = initOrder(0);
+        renderSection('hw');
+      });
+  }
+
+  /* ── 5. 타일 렌더 ─────────────────────────────────────────────────────── */
+  function renderSection(sec) {
+    for (var i = 0; i < MAX_SLOTS; i++) renderTile(sec, i);
+  }
+
+  function renderTile(sec, slot) {
+    var tile = tileEl(sec, slot);
+    if (!tile) return;
+    var ord = S.order[sec] || [];
+    var idx = ord[slot] == null ? -1 : ord[slot];
+    var it = idx >= 0 ? (S.secItems[sec] || [])[idx] : null;
+
+    var waitEl = q('.rk869-wait', tile);
+    var emptyEl = q('.rk869-empty', tile);
+    var capEl = q('.rk869-cap', tile);
+    var nameEl = q('.rk869-name', tile);
+    var distEl = q('.rk869-dist', tile);
+    var recBtn = q('.rk869-recbtn', tile);
+    var expBtn = q('.rk869-expand', tile);
+
+    if (!it) {
+      tile.setAttribute('data-empty', '1');
+      tile.removeAttribute('data-ready');
+      tile.removeAttribute('data-dead');
+      if (capEl) capEl.hidden = true;
+      if (nameEl) nameEl.textContent = '';
+      if (distEl) distEl.textContent = '';
+      if (recBtn) recBtn.hidden = true;
+      if (expBtn) expBtn.hidden = true;
+      detachTile(tile);
+      tile.__item = null;
+      var loading = (sec === 'hw' && S.loading);
+      if (waitEl) waitEl.hidden = !loading;
+      if (emptyEl) emptyEl.hidden = !!loading;
+      return;
+    }
+
+    tile.setAttribute('data-empty', '0');
+    if (waitEl) waitEl.hidden = true;
+    if (emptyEl) emptyEl.hidden = true;
+    if (capEl) capEl.hidden = false;
+    if (nameEl) nameEl.textContent = it.name || '도로 CCTV';
+    if (distEl) distEl.textContent = (it.distKm != null && it.distKm !== '' && isFinite(Number(it.distKm))) ? (Number(it.distKm) + 'km') : '';
+    if (recBtn) { recBtn.hidden = false; recBtn.setAttribute('aria-label', '이 칸 녹화'); }
+    if (expBtn) expBtn.hidden = false;
+    /* 보이는 구간만 영상 로딩 */
+    if (S.on && sec === curSec()) attachTile(tile, it);
+  }
+
+  function detachTile(tile) {
+    try { if (tile.__hls) { tile.__hls.destroy(); tile.__hls = null; } } catch (e0) {}
+    var v = q('video', tile);
+    if (v) {
+      try { v.pause(); } catch (e1) {}
+      try { v.removeAttribute('src'); } catch (e2) {}
+      v.hidden = false;
+    }
+    var im = q('img', tile);
+    if (im) { try { im.removeAttribute('src'); } catch (e3) {} im.hidden = true; }
+    tile.__srcKey = '';
+  }
+
+  function attachTile(tile, it) {
+    tile.__item = it;
+    var key = (it.kind || '') + '|' + (it.stream || '');
+    if (tile.__srcKey === key) return;
+    detachTile(tile);
+    tile.__srcKey = key;
+    tile.removeAttribute('data-ready');
+    tile.removeAttribute('data-dead');
+    var v = q('video', tile), im = q('img', tile);
+    if (it.kind === 'img') {
+      if (v) v.hidden = true;
+      if (im) { im.hidden = false; try { im.src = it.stream; } catch (e0) {} }
+      return;
+    }
+    if (im) im.hidden = true;
+    if (v) {
+      v.hidden = false;
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      /* 녹화(캔버스 캡처)가 막히지 않게 CORS 로 읽는다 — 워커 스트림은 Access-Control-Allow-Origin: * 를 준다 */
+      try { v.crossOrigin = 'anonymous'; } catch (eC) {}
+      if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+        try {
+          var h = new window.Hls({ capLevelToPlayerSize: true });
+          h.loadSource(it.stream); h.attachMedia(v);
+          tile.__hls = h;
+        } catch (eH) { try { v.src = it.stream; } catch (eH2) {} }
+      } else {
+        try { v.src = it.stream; } catch (eV) {}
+      }
+      try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
+    }
+  }
+
+  /* 보이는 구간만 재생 — 다른 구간은 즉시 일시정지 (발열·데이터 0) */
+  function applyPlayback() {
+    if (!S.on) return;
+    var cur = curSec();
+    SECS.forEach(function (s) {
+      (S.tilesBySec[s.k] || []).forEach(function (tile) {
+        var v = q('video', tile);
+        if (!v) return;
+        var it = tile.__item;
+        var play = !S.fs.open && s.k === cur && !!it && it.kind !== 'img' && !v.hidden;
+        if (play) {
+          try { if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e0) {}
+        } else {
+          try { if (!v.paused) v.pause(); } catch (e1) {}
+        }
+      });
+    });
+    if (S.fs.open) {
+      var fv = id('rk869FsVid');
+      if (fv) { try { if (fv.paused && id('rk869FsImg') && id('rk869FsImg').hidden) { var p2 = fv.play(); if (p2 && p2.catch) p2.catch(function () {}); } } catch (e2) {} }
+    }
+  }
+
+  /* ── 6. 구간 전환 (세로 자석 스냅) ────────────────────────────────────── */
+  function syncFromScroll() {
+    var snap = id('rk869Snap');
+    if (!snap) return;
+    var h = snap.clientHeight || 1;
+    var idx = Math.round(snap.scrollTop / h);
+    if (idx < 0) idx = 0;
+    if (idx > SECS.length - 1) idx = SECS.length - 1;
+    if (idx !== S.secIdx) setActiveSection(idx);
+  }
+
+  function setActiveSection(idx) {
+    if (idx < 0) idx = 0;
+    if (idx > SECS.length - 1) idx = SECS.length - 1;
+    S.secIdx = idx;
+    S.secChanges++;
+    updateHead();
+    var sec = SECS[idx].k;
+    renderSection(sec);      /* 이제 보이는 구간의 영상만 붙인다 */
+    applyPlayback();
+  }
+
+  function gotoSection(i) {
+    var snap = id('rk869Snap');
+    if (!snap) return;
+    var idx = Math.max(0, Math.min(SECS.length - 1, Number(i) || 0));
+    try { snap.scrollTo({ top: idx * snap.clientHeight, behavior: 'smooth' }); }
+    catch (e0) { snap.scrollTop = idx * snap.clientHeight; }
+    /* 부드러운 스크롤이 안 되는 환경(모션 최소화 등)에서도 확실히 반영 */
+    setTimeout(function () {
+      var want = idx * snap.clientHeight;
+      if (Math.abs(snap.scrollTop - want) > 2) { try { snap.scrollTop = want; } catch (e1) {} syncFromScroll(); }
+    }, 380);
+  }
+
+  function updateHead() {
+    var sec = SECS[S.secIdx];
+    var nameEl = id('rk869SecName');
+    if (nameEl) nameEl.textContent = sec.name;
+    qa('.rk869-dot').forEach(function (b, i) { b.setAttribute('aria-selected', i === S.secIdx ? 'true' : 'false'); });
+    var root = id('rk869Root');
+    if (root) root.setAttribute('data-rk869-sec', sec.k);
+    var snap = id('rk869Snap');
+    if (snap) snap.setAttribute('data-rk869-sec', sec.k);
+  }
+
+  /* ── 7. 로테이션 — 작은 칸 1탭 = 위 큰 메인 화면과 교대 ────────────────── */
+  function rotate(sec, slot) {
+    if (sec !== curSec()) return false;
+    if (!(slot > 0)) return false;
+    var ord = S.order[sec];
+    if (!ord) return false;
+    if (ord[slot] < 0 || ord[0] < 0) return false;   /* 빈 칸은 교대 불가 */
+    var tmp = ord[0]; ord[0] = ord[slot]; ord[slot] = tmp;
+    renderTile(sec, 0);
+    renderTile(sec, slot);
+    applyPlayback();
+    S.rotates++;
+    var tile0 = tileEl(sec, 0);
+    if (tile0 && tile0.classList) {
+      tile0.classList.remove('rk869-pop');
+      void tile0.offsetWidth;
+      tile0.classList.add('rk869-pop');
+    }
+    return true;
+  }
+
+  /* ── 8. 녹화 — 칸마다 ●, 최대 2칸 동시 ─────────────────────────────────── */
+  var REC_MIMES = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm', 'video/mp4'];
+  function pickMime() {
+    try {
+      if (!window.MediaRecorder || typeof window.MediaRecorder.isTypeSupported !== 'function') return '';
+      for (var i = 0; i < REC_MIMES.length; i++) if (window.MediaRecorder.isTypeSupported(REC_MIMES[i])) return REC_MIMES[i];
+    } catch (e) {}
+    return '';
+  }
+
+  function toggleRec(sec, slot) {
+    var k = recKey(sec, slot);
+    if (S.rec[k]) { stopRec(k); return 'stopped'; }
+    if (sec !== curSec()) return 'other-sec';
+    var ord = S.order[sec];
+    if (!ord || ord[slot] < 0) return 'empty';
+    if (Object.keys(S.rec).length >= MAX_REC) {
+      S.recBlocked++;
+      toast(REC_BLOCK_MSG);
+      return 'blocked';
+    }
+    startRec(sec, slot);
+    return 'started';
+  }
+
+  function startRec(sec, slot) {
+    var tile = tileEl(sec, slot);
+    if (!tile || !tile.__item) return null;
+    var v = q('video', tile);
+    var second = Object.keys(S.rec).length >= 1;
+    var rec = {
+      key: recKey(sec, slot), sec: sec, slot: slot, startedAt: now(),
+      chunks: [], size: 0, frames: 0, mime: '', timerOnly: false, done: false,
+      recorder: null, drawTimer: null, canvas: null
+    };
+    try {
+      var vw = (v && v.videoWidth) || 480, vh = (v && v.videoHeight) || 270;
+      var cw = Math.min(640, vw || 640);
+      var ch = Math.max(2, Math.round((vh || 270) * cw / (vw || 480)));
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var g = cv.getContext('2d');
+      rec.canvas = cv;
+      rec.drawTimer = setInterval(function () {
+        try {
+          if (v && v.readyState >= 2 && v.videoWidth) { g.drawImage(v, 0, 0, cw, ch); rec.frames++; }
+        } catch (e0) {}
+      }, 125);
+      var stream = null;
+      if (cv.captureStream) { try { stream = cv.captureStream(8); } catch (e1) { stream = null; } }
+      if (stream && window.MediaRecorder) {
+        var mime = pickMime();
+        var opts = { videoBitsPerSecond: second ? 220000 : 380000 };   /* 2번째 칸은 저비트레이트 */
+        if (mime) opts.mimeType = mime;
+        var mr = new window.MediaRecorder(stream, opts);
+        rec.mime = mime || mr.mimeType || '';
+        mr.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size) { rec.chunks.push(ev.data); rec.size += ev.data.size; }
+        };
+        mr.onstop = function () { finishRec(rec); };
+        mr.start(500);
+        rec.recorder = mr;
+      } else {
+        rec.timerOnly = true;
+      }
+    } catch (eR) {
+      rec.timerOnly = true;
+      rec.recorder = null;
+    }
+    if (rec.timerOnly && rec.drawTimer) { clearInterval(rec.drawTimer); rec.drawTimer = null; }
+
+    S.rec[recKey(sec, slot)] = rec;
+    tile.setAttribute('data-rk869-rec', '1');
+    var badge = q('.rk869-recbadge', tile);
+    if (badge) badge.hidden = false;
+    var rb = q('.rk869-recbtn', tile);
+    if (rb) { rb.textContent = '■'; rb.setAttribute('aria-label', '녹화 정지'); }
+    updateRecBadges();
+    return rec;
+  }
+
+  function stopRec(k) {
+    var rec = S.rec[k];
+    if (!rec) return false;
+    delete S.rec[k];
+    if (rec.drawTimer) { clearInterval(rec.drawTimer); rec.drawTimer = null; }
+    var tile = tileEl(rec.sec, rec.slot);
+    if (tile) {
+      tile.setAttribute('data-rk869-rec', '0');
+      var badge = q('.rk869-recbadge', tile);
+      if (badge) badge.hidden = true;
+      var rb = q('.rk869-recbtn', tile);
+      if (rb) { rb.textContent = '●'; rb.setAttribute('aria-label', '이 칸 녹화'); }
+    }
+    try {
+      if (rec.recorder && rec.recorder.state !== 'inactive') rec.recorder.stop();
+      else finishRec(rec);
+    } catch (e0) { finishRec(rec); }
+    return true;
+  }
+
+  function finishRec(rec) {
+    if (rec.done) return;
+    rec.done = true;
+    try {
+      if (rec.recorder && rec.recorder.stream) {
+        rec.recorder.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e0) {} });
+      }
+    } catch (eS) {}
+    var dur = Math.max(0, Math.round((now() - rec.startedAt) / 100) / 10);
+    S.recs.push({
+      sec: rec.sec, slot: rec.slot, dur: dur, size: rec.size, frames: rec.frames,
+      mime: rec.mime, timerOnly: !!rec.timerOnly
+    });
+    if (S.recs.length > 12) S.recs.shift();
+    S.recDoneCount++;
+    if (S.on) toast('녹화 저장됨 · ' + clock(dur) + (rec.size ? ' · ' + Math.max(1, Math.round(rec.size / 1024)) + 'KB' : ''));
+  }
+
+  function stopAllRec() {
+    Object.keys(S.rec).forEach(function (k) { stopRec(k); });
+  }
+
+  function updateRecBadges() {
+    Object.keys(S.rec).forEach(function (k) {
+      var rec = S.rec[k];
+      var secs = Math.floor((now() - rec.startedAt) / 1000);
+      rec.elapsedSec = secs;
+      var tile = tileEl(rec.sec, rec.slot);
+      if (!tile) return;
+      var b = q('.rk869-recbadge b', tile);
+      var txt = 'REC ' + clock(secs);
+      if (b && b.textContent !== txt) b.textContent = txt;
+    });
+  }
+
+  /* ── 9. 크리스탈 토스트 ───────────────────────────────────────────────── */
+  function toast(text) {
+    var el = id('rk869Toast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2500);
+  }
+  function hideToast() {
+    var el = id('rk869Toast');
+    if (el) el.classList.remove('is-on');
+    clearTimeout(S.toastTimer);
+  }
+
+  /* ── 10. ⤢ 전체화면 (이 버튼을 눌렀을 때만) ─────────────────────────────── */
+  function openFs(sec, slot) {
+    if (sec !== curSec()) return false;
+    var ord = S.order[sec];
+    if (!ord || ord[slot] < 0) return false;
+    var it = (S.secItems[sec] || [])[ord[slot]];
+    if (!it) return false;
+    ensureFsDom();
+    var fs = fsEl();
+    var v = id('rk869FsVid'), im = id('rk869FsImg');
+    var nameEl = id('rk869FsName');
+    if (nameEl) nameEl.textContent = it.name || '도로 CCTV';
+    S.fs.open = true; S.fs.sec = sec; S.fs.slot = slot; S.fs.name = it.name || '';
+    S.fsOpens++;
+    fs.hidden = false;
+    fs.setAttribute('data-rk869-sec', sec);
+
+    if (it.kind === 'img') {
+      if (v) { try { v.pause(); } catch (e0) {} v.hidden = true; }
+      if (im) { im.hidden = false; try { im.src = it.stream; } catch (e1) {} }
+    } else {
+      if (im) im.hidden = true;
+      if (v) {
+        v.hidden = false;
+        try { v.crossOrigin = 'anonymous'; } catch (eC0) {}
+        try { if (S.fs.hls) { S.fs.hls.destroy(); S.fs.hls = null; } } catch (e2) {}
+        if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+          try {
+            S.fs.hls = new window.Hls({ capLevelToPlayerSize: true });
+            S.fs.hls.loadSource(it.stream); S.fs.hls.attachMedia(v);
+          } catch (eH) { try { v.src = it.stream; } catch (eH2) {} }
+        } else {
+          try { v.src = it.stream; } catch (e3) {}
+        }
+        try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+      }
+    }
+    applyPlayback();  /* 뒤 타일은 잠시 정지 (같은 영상 이중 로딩 방지) */
+    return true;
+  }
+
+  function ensureFsDom() {
+    if (fsEl()) return;
+    buildDom();
+  }
+
+  function closeFs() {
+    if (!S.fs.open) return false;
+    var fs = fsEl();
+    var v = id('rk869FsVid'), im = id('rk869FsImg');
+    try { if (S.fs.hls) { S.fs.hls.destroy(); S.fs.hls = null; } } catch (e0) {}
+    if (v) { try { v.pause(); v.removeAttribute('src'); } catch (e1) {} }
+    if (im) { try { im.removeAttribute('src'); } catch (e2) {} }
+    if (fs) fs.hidden = true;
+    S.fs.open = false; S.fs.sec = ''; S.fs.slot = -1; S.fs.name = '';
+    S.fsCloses++;
+    applyPlayback();
+    return true;
+  }
+
+  /* ── 11. 켜기 / 끄기 ──────────────────────────────────────────────────── */
+  function goBack() {
+    /* 스냅 페이지는 한 겹뿐 — 바로 홈으로(앱 상단 「홈」 버튼과 같은 경로) */
+    try {
+      var T = window.__talk;
+      if (T && T.openView) {
+        T.openView('home', { raw: '' });
+        if (T.state && T.state.view === 'home') return;
+      }
+    } catch (e0) {}
+    try { if (window.__talk && window.__talk.goBackView) window.__talk.goBackView(); } catch (e1) {}
+  }
+
+  function activate() {
+    if (S.on) return;
+    buildDom();
+    S.on = true; S.opens++;
+    html.classList.add('rk869-on');
+    var root = id('rk869Root');
+    if (root) root.hidden = false;
+    var snap = id('rk869Snap');
+    try { if (snap) snap.scrollTop = 0; } catch (e0) {}
+    S.secIdx = 0;
+    updateHead();
+    var fresh = !S.lastFetchAt || (now() - S.lastFetchAt) > FRESH_MS;
+    if (!S.secItems.hw.length || fresh) {
+      if (!S.fetching) loadHw(); else renderSection('hw');
+    } else {
+      renderSection('hw');
+    }
+    applyPlayback();
+  }
+
+  function deactivate() {
+    if (!S.on) return;
+    if (S.fs.open) closeFs();
+    stopAllRec();
+    S.on = false; S.closes++;
+    hideToast();
+    html.classList.remove('rk869-on');
+    var root = id('rk869Root');
+    if (root) root.hidden = true;
+    SECS.forEach(function (s) {
+      (S.tilesBySec[s.k] || []).forEach(function (tile) {
+        var v = q('video', tile);
+        if (v) { try { v.pause(); } catch (e0) {} }
+      });
+    });
+  }
+
+  /* ── 12. 150ms 틱 — 화면(뷰) 전환 감지 + REC 타이머 ────────────────────── */
+  function tick() {
+    try {
+      var T = window.__talk;
+      var view = (T && T.state && T.state.view) || '';
+      if (view === 'cctv' && !S.on) activate();
+      else if (view !== 'cctv' && S.on) deactivate();
+      if (S.on) updateRecBadges();
+    } catch (e) { S.tickErr = String(e); }
+  }
+
+  /* ── 13. 검증용 상태 ──────────────────────────────────────────────────── */
+  function snapshot() {
+    var out = {
+      on: S.on, sec: curSec(), secIdx: S.secIdx, secName: SECS[S.secIdx].name,
+      secNames: SECS.map(function (s) { return s.name; }),
+      loading: !!S.loading, fetched: S.fetched || 0, err: S.err || '', lastUrl: S.lastUrl || '',
+      orders: clone(S.order), items: {}, tiles: {},
+      recCount: Object.keys(S.rec).length, recs: [],
+      recBlocked: S.recBlocked || 0, recDone: S.recDoneCount || 0, recSaved: clone(S.recs),
+      fs: { open: !!S.fs.open, slot: S.fs.slot, name: S.fs.name || '' },
+      toast: (function () { var t = id('rk869Toast'); return { on: !!(t && t.classList.contains('is-on')), text: t ? (t.textContent || '') : '' }; })(),
+      rotates: S.rotates || 0, opens: S.opens || 0, closes: S.closes || 0,
+      fsOpens: S.fsOpens || 0, fsCloses: S.fsCloses || 0, secChanges: S.secChanges || 0,
+      scrollTop: 0, secH: 0, snapType: '', snapAlign: '', snapStop: '',
+      htmlCls: html.className
+    };
+    try {
+      var snap = id('rk869Snap');
+      if (snap) {
+        out.scrollTop = Math.round(snap.scrollTop);
+        out.secH = snap.clientHeight;
+        var cs = getComputedStyle(snap);
+        out.snapType = cs.scrollSnapType;
+      }
+      var sec0 = q('#rk869Snap .rk869-sec');
+      if (sec0) { var scs = getComputedStyle(sec0); out.snapAlign = scs.scrollSnapAlign; out.snapStop = scs.scrollSnapStop; }
+    } catch (e0) {}
+    SECS.forEach(function (s) {
+      out.items[s.k] = (S.secItems[s.k] || []).map(function (it) { return (it && it.name) || ''; });
+      out.tiles[s.k] = (S.tilesBySec[s.k] || []).map(function (tile, i) {
+        var v = q('video', tile);
+        var it = tile.__item;
+        var rec = S.rec[recKey(s.k, i)];
+        var badge = q('.rk869-recbadge', tile);
+        var wait = q('.rk869-wait', tile);
+        var emp = q('.rk869-empty', tile);
+        var expb = q('.rk869-expand', tile);
+        var rb = q('.rk869-recbtn', tile);
+        return {
+          slot: i, empty: tile.getAttribute('data-empty') === '1', name: it ? (it.name || '') : '',
+          ready: tile.getAttribute('data-ready') === '1', dead: tile.getAttribute('data-dead') === '1',
+          paused: v ? v.paused : null, rec: !!rec,
+          recText: badge ? String(badge.textContent || '').trim() : '',
+          recBadgeHidden: badge ? badge.hidden : null,
+          waitShown: wait ? !wait.hidden : false,
+          emptyShown: emp ? !emp.hidden : false,
+          emptyText: emp ? String((q('span', emp) || {}).textContent || '').trim() : '',
+          expandHidden: expb ? expb.hidden : null, recBtnHidden: rb ? rb.hidden : null
+        };
+      });
+    });
+    Object.keys(S.rec).forEach(function (k) {
+      var r = S.rec[k];
+      var secs = Math.floor((now() - r.startedAt) / 1000);
+      out.recs.push({ key: k, sec: r.sec, slot: r.slot, secs: secs, clock: clock(secs), timerOnly: !!r.timerOnly, mime: r.mime || '', frames: r.frames });
+    });
+    return out;
+  }
+
+  window.__rk869 = {
+    version: VERSION,
+    state: snapshot,
+    activate: activate,
+    deactivate: deactivate,
+    rotate: rotate,
+    toggleRec: toggleRec,
+    openFs: openFs,
+    closeFs: closeFs,
+    gotoSection: gotoSection,
+    reload: loadHw,
+    curSec: curSec,
+    EMPTY_MSG: EMPTY_MSG,
+    REC_BLOCK_MSG: REC_BLOCK_MSG,
+    MAX_REC: MAX_REC,
+    MAX_SLOTS: MAX_SLOTS
+  };
+
+  /* ── 14. 시작 ─────────────────────────────────────────────────────────── */
+  function boot() {
+    buildDom();
+    tick();
+    setInterval(tick, 150);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+})();

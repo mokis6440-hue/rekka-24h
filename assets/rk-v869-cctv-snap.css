@@ -1,0 +1,316 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v869-cctv-snap.css — 69번 도로 CCTV 세로 자석 스냅 5분할 (로컬 미리보기 전용)
+
+   80 / 15 / 5 크리스탈 균형 — 80% 영상 · 15% 다크 크리스탈 바탕 · 5% 포인트(파랑 링·빨강 REC)
+   · html.rk869-on 일 때만 도로 CCTV 화면(.tr-view-cctv · #cctv-sheet) 위를 덮는다.
+   · 다른 화면(홈 · 67번 출동접수 · 71번 대화방 · 바로출동)은 전혀 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0. 켜짐 상태 — 도로 CCTV 기존 레이어 숨김 + 전용 루트 ─────────────────── */
+html.rk869-on .tr-view-cctv > *{ display: none !important; }
+html.rk869-on body #talkRoot .tr-view-cctv > *{ display: none !important; }
+/* rk840 의 «html body .tr-view-cctv #cctvGrid.tr-cctv-grid{display:grid !important}» 보다 더 높은 특이도 */
+html.rk869-on body #talkRoot .tr-view-cctv > #cctvGrid.tr-cctv-grid{ display: none !important; }
+html.rk869-on #cctv-sheet{ display: none !important; }
+html.rk869-on body #cctv-sheet{ display: none !important; }
+
+#rk869Root[hidden]{ display: none !important; }
+#rk869Root [hidden]{ display: none !important; }
+
+.rk869-root{
+  position: fixed; inset: 0; z-index: 100000;
+  display: flex; flex-direction: column;
+  background: #070c16;
+  color: #eef4ff;
+  font-family: inherit;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* ── 1. 상단 1줄 머리 — ‹ · 현재 구역 이름 · 점 인디케이터 ────────────────── */
+.rk869-head{
+  flex: 0 0 46px; height: 46px;
+  display: flex; align-items: center; gap: 2px;
+  padding: 0 4px;
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: content-box;
+  background: linear-gradient(to bottom, rgba(11,18,32,.98), rgba(7,12,22,.92));
+}
+.rk869-back{
+  flex: 0 0 40px; width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+  color: #eef4ff; font-size: 24px; line-height: 1; font-weight: 700;
+  padding: 0 0 3px 0; cursor: pointer;
+}
+.rk869-back:active{ background: rgba(255,255,255,.14); transform: scale(.96); }
+.rk869-headspace{ flex: 0 0 40px; width: 40px; }
+.rk869-titlewrap{
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.rk869-secname{
+  font-size: 16.5px; font-weight: 900; letter-spacing: -.3px; line-height: 1;
+  color: #f8fbff; white-space: nowrap;
+}
+.rk869-dots{ display: flex; align-items: center; gap: 2px; }
+.rk869-dot{
+  width: 22px; height: 22px; padding: 0; margin: 0;
+  border: 0; background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.rk869-dot::before{
+  content: ''; display: block;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255,255,255,.26);
+  transition: width .18s ease, background .18s ease, border-radius .18s ease;
+}
+.rk869-dot[aria-selected="true"]::before{
+  width: 18px; border-radius: 999px; background: #60a5fa;
+}
+
+/* ── 2. 세로 자석 스냅 스크롤 (한 구간 = 한 화면) ─────────────────────────── */
+.rk869-snap{
+  flex: 1 1 auto; min-height: 0;
+  height: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.rk869-snap::-webkit-scrollbar{ display: none; width: 0; height: 0; }
+
+.rk869-sec{
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  box-sizing: border-box;
+  padding: 6px 6px 8px;
+}
+
+/* 큰 1 + 작은 4 (2×2) — 화면을 빈 여백 없이 가득 채운다 */
+.rk869-grid{
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.55fr 1fr 1fr;
+  gap: 6px;
+}
+.rk869-tile[data-rk869-slot="0"]{ grid-column: 1 / -1; }
+
+/* ── 3. 타일 (유리 모서리 · 그림자 · 포커스 없음) ─────────────────────────── */
+.rk869-tile{
+  position: relative;
+  min-width: 0; min-height: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1320;
+  border: 1px solid rgba(255,255,255,.07);
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.rk869-tile[data-rk869-slot="0"]{
+  border-color: rgba(96,165,250,.42);
+  box-shadow: 0 8px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(96,165,250,.18);
+}
+.rk869-tile:active{ transform: scale(.992); }
+.rk869-tile.rk869-pop{ animation: rk869Pop .22s ease; }
+@keyframes rk869Pop{ 0%{ box-shadow: 0 0 0 2px rgba(96,165,250,.75), 0 8px 26px rgba(0,0,0,.45); } 100%{ box-shadow: 0 8px 26px rgba(0,0,0,.45); } }
+.rk869-tile[data-empty="1"]{ cursor: default; }
+.rk869-tile[data-empty="1"]:active{ transform: none; }
+
+.rk869-media{ position: absolute; inset: 0; background: #0b1320; }
+.rk869-media video,
+.rk869-media img{
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #0b1320;
+}
+.rk869-tile::after{
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
+  background: linear-gradient(to top, rgba(2,6,14,.78) 0%, rgba(2,6,14,0) 100%);
+  pointer-events: none;
+}
+.rk869-tile[data-empty="1"]::after{ display: none; }
+
+/* 빈 구간 — «이 구간은 영상이 없어요.» */
+.rk869-empty{
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px; text-align: center;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(30,48,80,.55) 0%, rgba(11,19,32,0) 68%),
+    #0b1320;
+}
+.rk869-empty span{
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.2px; line-height: 1.35;
+  color: rgba(186,203,228,.72);
+}
+.rk869-tile[data-rk869-slot="0"] .rk869-empty span{ font-size: 15px; }
+.rk869-wait{
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 800; color: rgba(186,203,228,.62);
+  background: #0b1320;
+}
+.rk869-wait::before{
+  content: ''; width: 14px; height: 14px; margin-right: 7px;
+  border-radius: 50%; border: 2px solid rgba(186,203,228,.25); border-top-color: #60a5fa;
+  animation: rk869Spin .8s linear infinite;
+}
+@keyframes rk869Spin{ to{ transform: rotate(360deg); } }
+
+/* 이름 띠 (하단 왼쪽 유리) */
+.rk869-cap{
+  position: absolute; z-index: 3; left: 8px; right: 52px; bottom: 8px;
+  display: flex; align-items: baseline; gap: 6px;
+  pointer-events: none;
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.2px;
+  color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.85);
+  white-space: nowrap;
+}
+.rk869-tile[data-rk869-slot="0"] .rk869-cap{ font-size: 14.5px; left: 10px; bottom: 10px; right: 58px; }
+.rk869-name{ overflow: hidden; text-overflow: ellipsis; }
+.rk869-dist{ flex: 0 0 auto; font-size: 11px; font-weight: 800; color: rgba(210,224,247,.85); }
+.rk869-dist:empty{ display: none; }
+
+/* ── 4. ⤢ 전체화면 — 이 버튼을 눌렀을 때만 열림 ───────────────────────────── */
+.rk869-expand{
+  position: absolute; z-index: 5; top: 6px; right: 6px;
+  width: 34px; height: 34px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.18); border-radius: 50%;
+  background: rgba(8,14,26,.56);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #fff; font-size: 15px; line-height: 1; font-weight: 800;
+  cursor: pointer;
+}
+.rk869-tile[data-rk869-slot="0"] .rk869-expand{ width: 38px; height: 38px; font-size: 17px; }
+.rk869-expand:active{ background: rgba(96,165,250,.55); transform: scale(.94); }
+
+/* ── 5. 녹화 — 칸마다 ● 버튼 · 최대 2칸 동시 · 빨간 ● REC 00:00 배지 ─────── */
+.rk869-recbtn{
+  position: absolute; z-index: 5; right: 6px; bottom: 6px;
+  width: 34px; height: 34px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.20); border-radius: 50%;
+  background: rgba(8,14,26,.56);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #f87171; font-size: 14px; line-height: 1; font-weight: 900;
+  cursor: pointer;
+}
+.rk869-tile[data-rk869-slot="0"] .rk869-recbtn{ width: 38px; height: 38px; font-size: 16px; }
+.rk869-recbtn:active{ transform: scale(.94); }
+.rk869-tile[data-rk869-rec="1"] .rk869-recbtn{
+  background: rgba(220,38,38,.92); border-color: transparent; color: #fff;
+  box-shadow: 0 0 14px rgba(220,38,38,.55);
+}
+
+.rk869-recbadge{
+  position: absolute; z-index: 4; top: 8px; left: 8px;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 24px; padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: rgba(220,38,38,.94);
+  color: #fff; font-size: 11.5px; font-weight: 900; letter-spacing: .2px;
+  box-shadow: 0 2px 12px rgba(220,38,38,.5);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.rk869-recbadge i{
+  width: 7px; height: 7px; border-radius: 50%; background: #fff; display: block;
+  animation: rk869Pulse 1.1s ease-in-out infinite;
+}
+@keyframes rk869Pulse{ 0%,100%{ opacity: 1; } 50%{ opacity: .25; } }
+
+/* ── 6. 안내 토스트 ──────────────────────────────────────────────────────── */
+.rk869-toast{
+  position: absolute; z-index: 30; left: 50%; bottom: 22px;
+  transform: translate(-50%, 12px);
+  opacity: 0; pointer-events: none;
+  max-width: 92%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(15,23,42,.94);
+  border: 1px solid rgba(255,255,255,.16);
+  color: #fff; font-size: 13px; font-weight: 800; letter-spacing: -.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  transition: opacity .16s ease, transform .16s ease;
+}
+.rk869-toast.is-on{ opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 7. 전체화면 (⤢ 전용) ────────────────────────────────────────────────── */
+#rk869Fs[hidden]{ display: none !important; }
+#rk869Fs [hidden]{ display: none !important; }
+.rk869-fs{
+  position: fixed; inset: 0; z-index: 100010;
+  background: #000;
+  color: #fff;
+}
+.rk869-fs-vid, .rk869-fs-img{
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  background: #000;
+  display: block;
+}
+.rk869-fs-top{
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  display: flex; align-items: center; gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px 0 12px;
+  pointer-events: none;
+}
+.rk869-fs-name{
+  flex: 1 1 auto; min-width: 0;
+  font-size: 14px; font-weight: 900; letter-spacing: -.2px;
+  text-shadow: 0 1px 8px rgba(0,0,0,.95);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk869-fs-x{
+  flex: 0 0 44px; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(255,255,255,.22); border-radius: 50%;
+  background: rgba(8,14,26,.62);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #fff; font-size: 17px; font-weight: 800; line-height: 1;
+  pointer-events: auto; cursor: pointer;
+}
+.rk869-fs-x:active{ background: rgba(220,38,38,.8); }
+.rk869-fs-hint{
+  position: absolute; z-index: 2; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%);
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(8,14,26,.55);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.12);
+  font-size: 11.5px; font-weight: 800; color: rgba(226,236,252,.85);
+  pointer-events: none;
+}
+
+/* ── 8. 360px 좁은 폰 보정 ───────────────────────────────────────────────── */
+@media (max-width: 372px){
+  .rk869-secname{ font-size: 15.5px; }
+  .rk869-cap{ font-size: 11.5px; }
+  .rk869-tile[data-rk869-slot="0"] .rk869-cap{ font-size: 13px; }
+  .rk869-expand, .rk869-recbtn{ width: 31px; height: 31px; font-size: 13px; }
+  .rk869-tile[data-rk869-slot="0"] .rk869-expand, .rk869-tile[data-rk869-slot="0"] .rk869-recbtn{ width: 35px; height: 35px; }
+}
+
+/* ── 9. 모션 최소화 ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce){
+  .rk869-recbadge i{ animation: none; }
+  .rk869-wait::before{ animation: none; }
+  .rk869-tile{ transition: none; }
+  .rk869-tile.rk869-pop{ animation: none; }
+  .rk869-toast{ transition: none; }
+}
