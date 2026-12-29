@@ -562,7 +562,7 @@ function rkPromoAdOf(r) {
   var id = 'promo-' + file.replace(/[^A-Za-z0-9]/g, '').slice(-20);
   var pf = rkAdPubFull(r.pub);
   RK_PROMO_ADS[id] = { id: id, base: 1, ord: 0, tag: '홍보영상',
-    name: String(r.name || '렌카연대 홍보영상'),
+    name: String(r.name || '렉카연대 홍보영상'),
     kind: String(r.len || '홍보영상') + (pf ? (' · ' + pf + ' 발행') : ''),
     desc: '', tel: '1599-4984', video: file };
   return RK_PROMO_ADS[id];

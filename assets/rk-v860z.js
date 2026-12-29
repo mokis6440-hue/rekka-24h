@@ -1198,7 +1198,7 @@
         + fields
         + '<label id="rk67ConsentLb"><input type="checkbox" id="rk67Consent"><span><b>[필수]</b> 개인정보 이용 동의 — 배정된 기사님 연락처에만 사용해요</span></label>'
         + '<p id="rk67Err" hidden role="alert"></p>'
-        + '<button type="button" id="rk67Submit">렌카연대 접수하기</button>';
+        + '<button type="button" id="rk67Submit">렉카연대 접수하기</button>';
     } else if (st === 3) {
       var steps = ['위치 확인', '관제 연결', '레키 깨우는 중'];
       var sh = '';

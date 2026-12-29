@@ -1,0 +1,45 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v871-home-rekki.css — v871 마감 보정 ①
+   홈 대문 «중앙 레키» 원형 오브 원상 복귀 (v868.1 이 숨긴 #rk860vRekki)
+   + 제작해 둔 투명 VP9 alpha 모션(.rk871-hv) 반응·순환 연결
+   ──────────────────────────────────────────────────────────────────────────
+   · 우측 [마이크](#rk8681Mic · right 3px · 36px)는 그대로 유지
+   · 레키 오브는 [마이크] 왼쪽에 7px 간격(right 46px) → 겹침 0px²
+   · 입력 글자가 레키·마이크 밑으로 들어가지 않게 미입력 상태에서 오른쪽 여백 86px
+   · 레키 오브는 홈 대문 빈 입력(rko-home-full · data-rk860v-typed="0")에서만 표시
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full body #typeWrap > #rk860vRekki:not([hidden]) {
+  display: block !important;
+  right: 46px !important;             /* [마이크] right 3px + 36px 왼쪽에 7px 간격 */
+  z-index: 9 !important;
+  pointer-events: auto !important;
+}
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full[data-rk860v-typed="0"] body #talkRoot #inputBar #typeWrap #textInput.tr-text,
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full[data-rk860v-typed="0"] body #typeWrap #textInput {
+  padding-right: 86px !important;     /* 레키(34) + 간격(7) + 마이크(36) + 여백(9) */
+}
+/* 타자기 안내(#typePh)도 레키·마이크 왼쪽에서 끊기게 */
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full body #talkRoot #inputBar #typeWrap > .tr-typeph {
+  padding-right: 94px !important;
+}
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full body #talkRoot #inputBar #typeWrap > .tr-typeph .tr-typetext {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 제작해 둔 투명 alpha 모션 — 기본(손 흔들기·경광등 rekki-3d-perk-up) 위에 겹쳐 재생 */
+html[data-rk8681="1"] body #rk860vRekki .rk871-hv {
+  position: absolute !important;
+  left: 50% !important; top: 50% !important;
+  width: 150% !important; max-width: none !important; height: auto !important;
+  transform: translate(-50%, -52%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important; user-select: none !important;
+  display: block !important;
+  background: transparent !important;
+  z-index: 2 !important;
+  transition: opacity .14s linear !important;
+}
+html[data-rk8681="1"] body #rk860vRekki.rk871-react .rk871-hv { opacity: 1 !important; }
+/* 반응 모션 재생 중엔 기본 영상(rk860w)을 잠시 숨긴다 */
+html[data-rk8681="1"][data-rk860w] body #rk860vRekki.rk860w-vok.rk871-react .rk860w-rk-vid { opacity: 0 !important; }
