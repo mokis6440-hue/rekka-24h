@@ -5876,6 +5876,37 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* v880 (90번 · 19:56 통화) — «출동 불러줘» 미니 팝업 확인: «예/응/접수해»라고 답하면 그때 접수 화면을 키운다 */
+    try {
+      if (window.__rkFieldDispAsk && (Date.now() - window.__rkFieldDispAsk.at) < 60000) {
+        var da880 = window.__rkFieldDispAsk;
+        var dAns880 = text.replace(/\s+/g, '').replace(/[.!?~…]+$/g, '');
+        if (/^(예|예요|예스|응|응응|어|어어|네|넹|데|그래|그래요|좋아|좋아요|ㅇㅇ|오케이|ok|콜|접수|접수해|접수해줘|접수할게|불러|불러줘|해|해줘|할게|해줄래|열어|열어줘|키워|키워줘|보여|보여줘|부탁해|부탁해요)$/.test(dAns880)) {
+          window.__rkFieldDispAsk = null; try { rkFieldDispAskClose(); } catch (eDaC) {}
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          openGoNow({ sym: da880.sym || '' });
+          finishWithReply('네! 출동 접수 화면을 열었어요. 위치·연락처만 넣으면 바로 접수돼요.', { intent: 'gonow', command: 'openGoNow' }, null);
+          return;
+        } else if (/^(아니|아니요|아뇨|아니야|됐어|됐어요|괜찮아|괜찮아요|취소|노|ㄴㄴ|아직|나중에|생각해볼게)$/.test(dAns880)) {
+          window.__rkFieldDispAsk = null; try { rkFieldDispAskClose(); } catch (eDaC2) {}
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          finishWithReply('알겠어요. 필요할 때 다시 “출동 불러줘”라고 말해 주세요.', { intent: 'chat', command: '' }, null);
+          return;
+        } else { window.__rkFieldDispAsk = null; try { rkFieldDispAskClose(); } catch (eDaC3) {} }
+      }
+    } catch (eDispA880) {}
     /* ══ v860t — 실전 TOP5 직답 고속 패스(출장정비 기본요금 · 내 차 등록증 올리기 · 피견인차↔가입하기 차이 · 외국인 대화 · 공지사항 TV) ══ */
     try {
       if (window.__rk860t && typeof window.__rk860t.fast === 'function') {
@@ -6207,11 +6238,9 @@
       noteActivity(); updateAuto(); updateRekki();
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
-      openGoNow({ sym: gnCmd.sym || '' });
-      var gnReply = gnCmd.sym
-        ? ('네! 바로출동 열었어요. ' + gnCmd.sym + ' 접수 카드에 연락처만 넣고 동의에 체크하면 바로 접수돼요.')
-        : '네! 바로출동 — 내 위치 핀 지도에 주변 도로 CCTV를 바로 열었어요. 증상 칩을 고르면 접수 카드가 열려요.';
-      finishWithReply(gnReply, { intent: 'gonow', command: 'openGoNow' }, null);
+      /* v880 (90번 · 19:56 통화) — «출동 불러줘»는 크게 열지 않고 작은 미니 팝업 «출동 접수 도와드릴까요?»만 띄운다 · 확인(예/응) 때 그때 접수 화면을 키운다 */
+      showFieldDispAsk(gnCmd.sym || '');
+      finishWithReply('출동 접수 도와드릴까요? 아래 작은 창에서 [예, 접수할게요]를 누르거나 “응”이라고 말하면 접수 화면으로 바로 넘어갈게요.', { intent: 'gonow_ask', command: 'field_disp_ask' }, null);
       return;
     }
     /* v811 — 정품 «레키 숏폼»(rk-shorts-v736) 직통: 말귀·카드·폴더가 유튜브 검색으로 새지 않고 정품 모듈을 지연 로딩으로 바로 연다 */
@@ -16984,9 +17013,10 @@
     var seg = Math.max(0, Math.min(4, ds.seg | 0));
     var sg = DS_SEGS[seg];
     var c = { seg: seg, segLabel: sg.label + ' · ' + sg.cap };
-    var tow = { on: !!ds.towOn && Number(ds.km) > 0, km: Number(ds.km) || 0, rounded: 0, base: 0, incAmt: 0, units: 0, amount: 0, row: -1 };
-    if (tow.on) { var t = dsTowFor(tow.km, seg); tow.rounded = t.rounded; tow.base = t.base; tow.incAmt = t.incAmt; tow.units = t.units; tow.amount = t.total; tow.row = t.row; }
-    /* v815b — 금액 칸 직접 입력(협의 금액): 자동 계산 금액 대신 입력값으로 견인운임을 덮어쓴다(총액·동의서·계산서에 그대로 반영) */
+    var tow = { on: (!!ds.towOn && Number(ds.km) > 0) || (!!ds.amtManual && Number(ds.amtManualVal) > 0), km: Number(ds.km) || 0, rounded: 0, base: 0, incAmt: 0, units: 0, amount: 0, row: -1 };
+    if (tow.on && tow.km > 0) { var t = dsTowFor(tow.km, seg); tow.rounded = t.rounded; tow.base = t.base; tow.incAmt = t.incAmt; tow.units = t.units; tow.amount = t.total; tow.row = t.row; }
+    /* v815b — 금액 칸 직접 입력(협의 금액): 자동 계산 금액 대신 입력값으로 견인운임을 덮어쓴다(총액·동의서·계산서에 그대로 반영)
+       v880 — 거리(km) 없이 «750만 원에 하기로 했어» 라고만 해도 협의 금액만으로 견인운임이 잡힌다 */
     if (tow.on && ds.amtManual && ds.amtManualVal > 0) { tow.autoAmount = tow.amount; tow.manual = true; tow.amount = Math.round(ds.amtManualVal); }
     c.tow = tow;
     /* v819 — 하체작업 5종 소분류(여러 개 선택 · 건수만큼 금액 합산)
@@ -17060,13 +17090,14 @@
   /* ── 내역 문구 ── */
   function dsKmText(c) {
     var t = c.tow; if (!t.on) return '—';
-    if (t.manual) return t.km + 'km · 협의금액';
+    if (t.manual) return (t.km > 0 ? (t.km + 'km · ') : '') + '협의금액';
     if (t.km <= 100) return t.km + 'km' + (t.rounded !== t.km ? ' → ' + t.rounded + 'km 올림' : '');
     return t.km + 'km (100km + ' + t.units + 'km 추가)';
   }
   function dsTowDetail(c) {
     var s = DS_SEGS[c.seg], t = c.tow;
     if (!t.on) return '미선택';
+    if (t.manual && !(t.km > 0)) return '협의금액';
     if (t.km <= 100) return s.label + '(' + s.cap + ') · ' + t.km + 'km' + (t.rounded !== t.km ? ' → ' + t.rounded + 'km 기준' : '') + ' · 기본요금';
     return s.label + '(' + s.cap + ') · ' + t.km + 'km = 100km ' + cvMoney(t.base) + '원 + 초과 ' + t.units + 'km × ' + cvMoney(dsOverPerKm(c.seg)) + '원/km (' + cvMoney(t.incAmt) + '원)';
   }
@@ -17125,7 +17156,7 @@
   function dsInvoiceRows(c, att) {
     var seg = DS_SEGS[c.seg];
     var wt = dsInvWeight();
-    var kmTxt = c.tow.on ? String(c.tow.rounded || c.tow.km) : '';
+    var kmTxt = (c.tow.on && (c.tow.rounded || c.tow.km)) ? String(c.tow.rounded || c.tow.km) : '';
     var when = ds.towDate || ds.when || dsStamp();
     var storeIn = ds.storeIn || ds.when || dsStamp();
     var g1 = [];
@@ -17850,7 +17881,7 @@
     var fmt = n ? cvMoney(n) : '';
     if (el && String(el.value) !== fmt) { try { el.value = fmt; el.setSelectionRange(fmt.length, fmt.length); } catch (e0) {} }
     ds.amtManualVal = n;
-    ds.amtManual = n > 0 && !!ds.towOn;
+    ds.amtManual = n > 0;
     dsClick('tak');
     dsSync();
     try { var st0 = window.__talkDSState || {}; window.__talkDSAmt = { manual: !!ds.amtManual, val: n, input: (el && el.value) || '', tow: st0.towAmount, total: st0.total }; } catch (e1) {}
@@ -17863,7 +17894,7 @@
   function dsSetAmtManual(v) {
     var n = Math.round(Number(String(v == null ? '' : v).replace(/[^0-9]/g, '')) || 0);
     if (n <= 0) { dsClearAmtManual(); return dsSync(); }
-    ds.amtManualVal = n; ds.amtManual = !!ds.towOn;
+    ds.amtManualVal = n; ds.amtManual = true;   /* v880 — 거리 없이도 협의 금액만으로 반영 */
     return dsSync();
   }
   function dsStepKm(dir) {
@@ -24858,6 +24889,46 @@
     if (!/^(?:레키야?,?|렉키야?,?)?(?:차종|차종류|차량종류|무슨차|어떤차|차가무슨)(?:을|를|이|가|은|는)?(?:구분|알려|뭐|뭔지|확인|판독|체크|보여|골라|잘알|말해|찾아)/.test(t)) return null;
     return { reply: '승용 / 화물(톤수) / 특장차(윙바디·탱크로리·냉동탑 등) 중 어느 쪽인가요?\n화물이면 톤수(1톤·5톤·25톤 등)를, 특장차면 상체 종류를 알려 주시면 요금 구간까지 바로 맞춰 드려요. 사진을 찍어 보내셔도 판독해 드려요.' };
   }
+  /* ══ v880 (90번 · 19:56 통화) — «출동 불러줘» 작은 미니 팝업 «출동 접수 도와드릴까요?» ══════════
+     크게 화면 전환하지 않고 작은 확인 팝업만 띄운다 · 고객이 [예, 접수할게요]를 누르거나 “응”이라고 답할 때만 접수 화면(openGoNow)을 키운다. */
+  var RK_FIELD_DISP_SYM = { '견인': '견인', '사고': '사고', '구난': '구난', '빵구': '타이어 펑크', '방전': '배터리 방전', '정비': '출장정비' };
+  function rkFieldDispAskClose() {
+    try { var el = document.getElementById('rkFieldDispAsk'); if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e0) {}
+  }
+  function showFieldDispAsk(sym) {
+    try { rkFieldDispAskClose(); } catch (e0) {}
+    var lb = RK_FIELD_DISP_SYM[sym || ''] || '긴급출동';
+    var box = document.createElement('div');
+    box.id = 'rkFieldDispAsk';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', '출동 접수 확인');
+    box.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:rgba(255,255,255,.97);border:1px solid rgba(14,116,144,.3);border-radius:18px;box-shadow:0 14px 40px rgba(15,23,42,.3);padding:13px 14px 12px;font-family:"Pretendard","Noto Sans KR",sans-serif;color:#0f172a;';
+    box.innerHTML = '<div style="font-weight:800;font-size:15px;letter-spacing:-.2px;">출동 접수 도와드릴까요?</div>'
+      + '<div style="margin-top:4px;font-size:12.5px;color:#475569;">' + (sym ? (lb + ' 접수 · ') : '') + '작은 창이에요. 확인하면 접수 화면을 열게요.</div>'
+      + '<div style="display:flex;gap:8px;margin-top:11px;">'
+      + '<button type="button" id="rkFieldDispYes" style="flex:1;height:42px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;">예, 접수할게요</button>'
+      + '<button type="button" id="rkFieldDispNo" style="flex:0 0 84px;height:42px;border:1px solid rgba(100,116,139,.35);border-radius:12px;background:#fff;color:#334155;font-weight:700;font-size:14px;cursor:pointer;">아니요</button>'
+      + '</div>';
+    try { document.body.appendChild(box); } catch (eB0) {}
+    window.__rkFieldDispAsk = { sym: sym || '', at: Date.now() };
+    try { window.__rkFieldDispAskCount = (window.__rkFieldDispAskCount || 0) + 1; } catch (eC0) {}
+    try { if (typeof keyClickSound === 'function') keyClickSound(); } catch (eH) {}
+    var yes = document.getElementById('rkFieldDispYes'), no = document.getElementById('rkFieldDispNo');
+    if (yes) yes.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      window.__rkFieldDispAsk = null; rkFieldDispAskClose();
+      try { openGoNow({ sym: sym || '' }); } catch (eY0) {}
+      try { if (window.__talk && window.__talk.addBubble) window.__talk.addBubble('sys', '출동 접수 화면을 열었어요 — 위치·연락처만 넣으면 돼요.'); } catch (eY1) {}
+      try { window.__rkFieldDispYes = { at: Date.now(), sym: sym || '' }; } catch (eY2) {}
+    }, false);
+    if (no) no.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      window.__rkFieldDispAsk = null; rkFieldDispAskClose();
+      try { if (window.__talk && window.__talk.addBubble) window.__talk.addBubble('sys', '알겠어요. 필요할 때 다시 “출동 불러줘”라고 말해 주세요.'); } catch (eN1) {}
+      try { window.__rkFieldDispNo = { at: Date.now() }; } catch (eN2) {}
+    }, false);
+    return lb;
+  }
   function matchGoNowCmd(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
@@ -27352,7 +27423,7 @@
     var eVat = sfG('sfVat'); if (eVat) eVat.textContent = won(vat);
     var eTot = sfG('sfTotal'); if (eTot) eTot.textContent = won(tot);
     var bits = [];
-    if (c.tow.on) bits.push(sg.label + ' ' + (c.tow.km > 100 ? c.tow.km : c.tow.rounded) + 'km ' + cvMoney(c.tow.amount));
+    if (c.tow.on) bits.push(sg.label + ' ' + (c.tow.km > 0 ? ((c.tow.km > 100 ? c.tow.km : c.tow.rounded) + 'km ') : (c.tow.manual ? '협의 ' : '')) + cvMoney(c.tow.amount));
     if (c.body.on) bits.push('하체 ' + cvMoney(c.body.amount));
     if (c.safety.on) bits.push('안전 ' + cvMoney(c.safety.amount));
     if (c.surAmt > 0) bits.push('할증' + c.pctSum + '% ' + cvMoney(c.surAmt));
@@ -27749,6 +27820,7 @@
     fetchJSONSt: fetchJSONSt, isQuotaFailure: isQuotaFailure,
     mmGoLive: mmGoLive, mmReleaseLive: mmReleaseLive, mmTrimLive: mmTrimLive, mmUpdateState: mmUpdateState,
     openGoNow: openGoNow, closeGoNow: closeGoNow, matchGoNowCmd: matchGoNowCmd, goNowSubmit: goNowSubmit,
+    showFieldDispAsk: showFieldDispAsk, rkFieldDispAskClose: rkFieldDispAskClose,
     goNowState: goNowState, GO_NOW_SMS: '', GO_NOW_TEL: '1599-4984',
     /* v812 — 캐릭터 'blue' 라이브 모션 슬롯 · 말풍선 파장 통합 · 전체 확장 */
     RK_CHARACTERS: RK_CHARACTERS, setCharacterState: setCharacterState, syncBlueChar: syncBlueChar,

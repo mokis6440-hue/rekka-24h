@@ -684,6 +684,8 @@
       case 'youtube_second': out = bridgeRun('youtube_second', { query: txt(a.query) }, '두 번째 칸에 ' + (txt(a.query) || '다음 곡') + ' 틀어줘'); break;
       case 'show_route': out = bridgeRun('show_route', { deictic: !!a.deictic }, '노선도 보여줘'); break;
       case 'open_fee_calc': out = bridgeRun('open_fee_calc', {}, '요금 계산기 열어줘'); break;
+      case 'field_sign': out = bridgeRun('field_sign', {}, '사인해야 돼'); break;
+      case 'field_agree_amount': out = bridgeRun('field_agree_amount', { amount: a.amount || 0 }, (a.amount ? (String(a.amount) + '원에 하기로 했어') : '')); break;
       case 'run_app_action':
         out = voiceCmd(a.query) ? { ok: true, ran: txt(a.query) } : { ok: false, error: 'not_ran', query: txt(a.query), hint: '앱이 그 말을 실행하지 못했습니다. 짧고 확실한 말로 다시 부르세요.' };
         break;

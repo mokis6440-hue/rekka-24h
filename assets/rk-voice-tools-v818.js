@@ -748,8 +748,123 @@
     return r;
   }
 
+  /* ── 19-g. v880 (90번 · 2026-12-29 19:48 통화) — 현장 즉시응대 ─────────────
+     사장님 지시: “레키도 똑똑이처럼 현장 말을 탁탁 알아듣게 해 달라”
+     · “빨리 창 열어, 사인해야 돼” → 구난동의서 + 큰 서명 패드(서명창)를 바로 연다(되묻기 0).
+     · “750만 원에 하기로 했어” → 방금 보고 있는 동의서·계산서의 협의 금액으로 바로 반영한다.
+     · “서명 난 창 띄워줘” → 서명 패드(서명 캔버스)를 즉시 띄운다. */
+  function matchFieldSign(text) {
+    var s = stripWake(text); if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…。！？]+$/g, '');
+    if (!/(사인|싸인|서명)/.test(t)) return null;
+    if (/(유튜브|노래|음악|카드|결제|공인인증서|금융인증서|은행|대출|보험료|청약|매매계약|임대차|근로계약)/.test(t)) return null;
+    /* 닫기·지우기·취소는 여는 말이 아니다 */
+    if (/(지워|지우|취소|닫아|닫어|꺼줘|꺼|끄|그만|초기화)/.test(t) && !/(열어|열|띄워|띄|보여|켜|새로)/.test(t)) return null;
+    /* 이미 끝난 서명을 되묻는 말(«서명 완료했어?»·«서명 됐어?»)은 연다로 가지 않는다 */
+    if (/(사인|서명)(완료|됐|된|한|끝난|남|있|했)/.test(t) && !/(해야|할게|할거|할거야|하러|받아야|받을게|열어|열|띄워|띄|창|화면|판|패드|칸|란)/.test(t)) return null;
+    /* 순수 질문(«서명이 뭐야»·«서명 어떻게 해»)은 양보 */
+    if (/(뭐야|뭐지|뭐예요|뭐에요|무슨|어떻게|왜|언제|어디|가능해|되나|하나요|인가요|있어\?|있나)/.test(t) && !/(열어|열|띄워|띄|보여|켜|해야|하러|받아야|하자)/.test(t)) return null;
+    var ask = /(열어|열|띄워|띄우|띄|보여|켜|펼쳐|꺼내|올려|나와|줘|주라|주세요|주쇼|하자|합시다)/.test(t);
+    var need = /(해야|해야돼|해야지|해야되|해야해|하러|할게|할거|할거야|받아야|받을게|받자|준비|필요)/.test(t);
+    var about = /(창|화면|판|패드|칸|란|캔버스|동의서|구난|견인|서류|여기|이거|그거|서명|사인)/.test(t);
+    if (!(ask || need || about)) return null;
+    return { open: true, raw: s };
+  }
+  function runFieldSign(args, text) {
+    var t = T(); if (!t) return null;
+    function padOpen() { try { return !!(t.dsSigModalIsOpen && t.dsSigModalIsOpen()); } catch (e0) { return false; } }
+    function ensureConsent() {
+      var cur = ''; try { cur = t.state.view; } catch (e1) {}
+      var pg = null; try { pg = t.dsState ? t.dsState.page : null; } catch (e2) {}
+      if (cur !== 'docset' || pg !== 0) { try { t.openDocSet('consent'); } catch (e3) {} }
+      return waitFor(function () { try { return t.state.view === 'docset' && !!document.getElementById('dsSigModal') && !!document.getElementById('cnSign'); } catch (e4) { return false; } }, 5000, 60);
+    }
+    if (padOpen()) { log('field_sign', { opened: 'already' }); return { reply: '서명창은 이미 열려 있어요 — 손가락으로 서명하고 [서명 완료]를 누르면 돼요.' }; }
+    return ensureConsent().then(function (ok) {
+      if (!ok) return { reply: '구난동의서 서명창을 열지 못했어요 — 잠시 뒤 다시 말씀해 주세요.' };
+      return new Promise(function (res) {
+        setTimeout(function () {
+          var opened = false; try { opened = !!(t.dsOpenSigModal && t.dsOpenSigModal()); } catch (e5) { opened = false; }
+          log('field_sign', { opened: opened });
+          res({ reply: opened ? '네! 구난동의서 서명창 바로 열었어요 — 손가락으로 서명하고 [서명 완료]를 누르면 돼요.' : '구난동의서는 열었어요 — 서명란을 톡 누르면 큰 서명창이 열려요.' });
+        }, 140);
+      });
+    });
+  }
+
+  /* 한국어 금액(«750만 원»·«칠백오십만원»·«7,500,000원»·«1억 2천만 원») → 원 단위 정수 */
+  function rkFieldWon(numStr) {
+    var s = String(numStr || '').replace(/,/g, '').replace(/\s+/g, '');
+    if (!s) return 0;
+    var KO = { '영': 0, '공': 0, '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9 };
+    var U = { '십': 10, '백': 100, '천': 1000 };
+    var total = 0, section = 0, number = 0, has = false;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c >= '0' && c <= '9') { number = number * 10 + (c.charCodeAt(0) - 48); has = true; }
+      else if (c === '.') { /* 소수점은 금액에서 버림 */ }
+      else if (KO[c] != null) { number = KO[c]; has = true; }
+      else if (U[c]) { section += (number || 1) * U[c]; number = 0; has = true; }
+      else if (c === '만') { section += number; number = 0; total += (section || 1) * 10000; section = 0; has = true; }
+      else if (c === '억') { section += number; number = 0; total += (section || 1) * 100000000; section = 0; has = true; }
+      else if (c === '원') break;
+      else break;
+    }
+    if (!has) return 0;
+    total += section + number;
+    return Math.round(total);
+  }
+  function extractFieldWon(text) {
+    var s = String(text || '').replace(/\s+/g, ' ');
+    var m = s.match(/(?:[0-9][0-9,]*(?:\.[0-9]+)?|[영공일이삼사오육칠팔구])\s*(?:억|만)/);
+    if (m) {
+      var tail = s.slice(m.index);
+      var mm = tail.match(/^[0-9,.\s영공일이삼사오육칠팔구십백천만억원]+/);
+      if (mm) { var v1 = rkFieldWon(mm[0]); if (v1 >= 1000) return v1; }
+    }
+    var k = s.match(/[영공일이삼사오육칠팔구십백천만억]{2,}\s*원?/);
+    if (k) { var v2 = rkFieldWon(k[0]); if (v2 >= 1000) return v2; }
+    var w = s.match(/([0-9][0-9,]*(?:\.[0-9]+)?)\s*원/);
+    if (w) { var v3 = rkFieldWon(w[1]); if (v3 >= 1000) return v3; }
+    return 0;
+  }
+  function matchFieldAmount(text) {
+    var s = stripWake(text); if (!s) return null;
+    var t = s.replace(/\s+/g, '').replace(/[.!?~…。！？]+$/g, '');
+    if (/(견인비|구난비|작업비|요금|견적서|요금표|계산서|동의서)/.test(t) && !/(하기로|합의|결정|확정)/.test(t)) return null;
+    var n = extractFieldWon(s);
+    if (!(n >= 1000)) return null;
+    var strong = /(하기로|하기루|합의|결정|확정|해줘|해줘요|해놔|해놓|으로해|으로하|에해|에하|로해|로하|넣어|기입|입력|찍어|적어|반영|바꿔|맞춰|할게|할래|하자|했어|했어요|했다)/.test(t);
+    var weak = /(금액|총액|협의금액|합의금|얘기했|이야기했|말했|약속|됐어|됐다|이야|이지|이에요|예요)/.test(t);
+    var isQ = /(얼마|가능|되나|될까|어때|인가|나와|나오|인지|할까|맞나|맞아|어떻|있어|있나)/.test(t);
+    if (!strong && !(weak && !isQ)) return null;
+    return { amount: n, raw: s };
+  }
+  function runFieldAmount(args) {
+    var t = T(); if (!t) return null;
+    args = args || {};
+    var n = Math.round(Number(args.amount) || 0);
+    if (!(n > 0)) return { reply: '금액을 못 알아들었어요 — “750만 원에 하기로 했어”처럼 한 번만 다시 말씀해 주세요.' };
+    function ensureView() {
+      var cur = ''; try { cur = t.state.view; } catch (e0) {}
+      if (cur !== 'docset' && cur !== 'simpfee') { try { t.openDocSet('consent'); } catch (e1) {} }
+      return waitFor(function () { try { var v = t.state.view; return (v === 'docset' || v === 'simpfee') && !!document.getElementById('dsTotal'); } catch (e2) { return false; } }, 5000, 60);
+    }
+    return ensureView().then(function (ok) {
+      if (!ok) return { reply: '금액을 넣을 구난동의서를 열지 못했어요 — 잠시 뒤 다시 말씀해 주세요.' };
+      try { t.dsSetAmtManual(n); } catch (e3) {}
+      var st = {}; try { st = window.__talkDSState || {}; } catch (e4) {}
+      log('field_amount', { amount: n, total: st.total || 0, manual: !!st.amtManual });
+      var wonTxt = n.toLocaleString('ko-KR');
+      var extra = (st.total && Number(st.total) !== n) ? (' · 총액 ' + Number(st.total).toLocaleString('ko-KR') + '원') : '';
+      return { reply: '네! 방금 서류에 협의 금액 ' + wonTxt + '원을 바로 넣었어요' + extra + '. 서명하고 저장하면 돼요.' };
+    });
+  }
+
   /* ══ ② 도구 표 — 한 곳에서 관리 ══════════════════════════════════════════ */
   var TOOLS = [
+    { id: 'field_sign', label: '현장 즉시 서명창(구난동의서 서명 패드) 열기', say: '빨리 창 열어 사인해야 돼 · 서명창 열어 · 서명 난 창 띄워줘', match: matchFieldSign, run: runFieldSign },
+    { id: 'field_amount', label: '현장 즉시 협의 금액 반영', say: '750만 원에 하기로 했어 · 금액 750만원으로 해', match: matchFieldAmount, run: runFieldAmount },
     { id: 'consent_record', label: '구난동의서 현장 동의 녹음 시작', say: '녹음시켜 · 녹음 시작 · 녹음해 · 동의 녹음 · 현장 녹음', match: matchConsentRecord, run: runConsentRecord },
     { id: 'hand_pad', label: '손글씨 필기판(화면에 직접 쓰기)', say: '손글씨 · 화면에 쓸게 · 필기판', match: matchHandPad, run: runHandPad },
     { id: 'doc_size', label: '구난동의서 작게(비율)/크게', say: '구난동의서 작게띄어줘 · 구난동의서 2분의1 비율로 · 크게 · 원래대로', match: matchDocSize, run: runDocSize },
@@ -809,6 +924,7 @@
       /* 확장 도구가 더 구체적으로 잡는 말은 기존 엔진(업체검색·화면명령 등)보다 우선 */
       if (matchVehicleW(raw) || matchWarningW(raw) || matchPlacesW(raw) || matchLedgerW(raw) || matchHandDocW(raw) || matchMakeBgW(raw) || matchSizeW(raw) || matchForwardW(raw) || matchEmoFxW(raw) || matchHandPadW(raw)) ov = true;
       if (matchDocSize(raw)) ov = true;   /* v818b — 서류 작게/비율/크게 는 기존 서류 열기·확대 보다 우선 */
+      if (matchFieldSign(raw) || matchFieldAmount(raw)) ov = true;   /* v880 — 현장 즉시 서명창·협의금액 은 화면 크기 명령(«창 열어»)보다 우선 */
       if (matchDocLookup(raw)) ov = true;   /* v819 — 견적조회(차량번호·어제) 는 기존 서류 열기 보다 우선 */
       if (matchViewNav(raw)) ov = true;   /* v818b — 처음화면/이전 화면 는 cycle·탭 전환보다 우선 */
       if (yieldTo === 'matchChatFontCmd' && matchAppearance(raw)) ov = true;
@@ -921,15 +1037,19 @@
       { type: 'function', name: 'set_photo_map_size', description: '사진·지도를 조그맣게(PIP) 또는 크게 띄운다.', parameters: { type: 'object', properties: { kind: { type: 'string' }, small: { type: 'boolean' } }, required: [] } },
       { type: 'function', name: 'set_emo_fx', description: '감정 연출(슬픔→빗방울, 기쁨→대화 창 밝아짐)을 켜거나 끈다.', parameters: { type: 'object', properties: { on: { type: 'boolean' } }, required: ['on'] } },
       { type: 'function', name: 'forward_request', description: '레키가 혼자 못 하는 요청(서버·코드·배포·새 상품 등)을 이든 전달 대기열에 접수한다.', parameters: { type: 'object', properties: { text: { type: 'string' }, kind: { type: 'string' } }, required: ['text'] } },
-      { type: 'function', name: 'doc_lookup', description: '견적조회를 연다. 저장된 계산서·구난동의서·현장 사진을 차량번호나 날짜(어제·오늘·그제)로 찾는다. “12가3456 동의서랑 사진 보여 줘”, “어제 견적조회”.', parameters: { type: 'object', properties: { car_no: { type: 'string', description: '차량번호(예: 12가3456)' }, day: { type: 'string', description: '오늘|어제|그제' } }, required: [] } }
+      { type: 'function', name: 'doc_lookup', description: '견적조회를 연다. 저장된 계산서·구난동의서·현장 사진을 차량번호나 날짜(어제·오늘·그제)로 찾는다. “12가3456 동의서랑 사진 보여 줘”, “어제 견적조회”.', parameters: { type: 'object', properties: { car_no: { type: 'string', description: '차량번호(예: 12가3456)' }, day: { type: 'string', description: '오늘|어제|그제' } }, required: [] } },
+      { type: 'function', name: 'field_sign', description: '현장 즉시응대 — «빨리 창 열어, 사인해야 돼»·«서명 난 창 띄워줘»·«서명창 열어»처럼 짧게 말하면 구난동의서와 큰 서명창(서명 패드)을 되묻지 않고 바로 연다.', parameters: { type: 'object', properties: { reason: { type: 'string' } }, required: [] } },
+      { type: 'function', name: 'field_agree_amount', description: '현장 즉시응대 — «750만 원에 하기로 했어»·«금액 750만원으로 해»처럼 합의 금액을 말하면 지금 떠 있는 구난동의서·계산서의 협의 금액으로 되묻지 않고 바로 반영한다.', parameters: { type: 'object', properties: { amount: { type: 'integer', description: '합의 금액(원 단위 정수 · 예: 750만 원 → 7500000)' } }, required: ['amount'] } }
     ];
   }
   function runById(id, args) {
     var map = { open_room_wall: 'room_wall', room_page: 'room_page', cctv_many: 'cctv_many', open_karaoke: 'karaoke_song', youtube_second: 'youtube_second', show_route: 'route_show', open_fee_calc: 'fee_calc',
       set_echo: 'set_echo', set_text_alpha: 'set_text_alpha', set_ui_color: 'set_ui_color', set_appearance: 'set_appearance', vehicle_spec: 'vehicle_spec', warning_light: 'warning_light',
-      nearby_food: 'nearby_food', ledger_make: 'ledger_make', hand_doc: 'hand_doc', make_background: 'make_background', set_photo_map_size: 'set_photo_map_size', set_emo_fx: 'set_emo_fx', forward_request: 'forward_request', doc_lookup: 'doc_lookup' };
+      nearby_food: 'nearby_food', ledger_make: 'ledger_make', hand_doc: 'hand_doc', make_background: 'make_background', set_photo_map_size: 'set_photo_map_size', set_emo_fx: 'set_emo_fx', forward_request: 'forward_request', doc_lookup: 'doc_lookup',
+      field_sign: 'field_sign', field_agree_amount: 'field_amount' };
     if (id === 'doc_lookup') a = { carNo: clean(a.car_no || a.carNo || ''), day: clean(a.day || '') };
     var tid = map[id] || id; var a = args || {};
+    if (id === 'field_agree_amount') a = { amount: Math.round(Number(a.amount != null ? a.amount : a.value) || 0) };
     if (id === 'open_room_wall') a = { count: a.count || 0 };
     if (id === 'open_karaoke') a = { song: clean(a.song || '') };
     if (id === 'youtube_second') a = { query: clean(a.query || '') };
@@ -963,7 +1083,9 @@
     matchLedger: matchLedgerW, matchHandDoc: matchHandDocW, matchMakeBg: matchMakeBgW, matchSize: matchSizeW, matchEmoFx: matchEmoFxW, matchForwardRequest: matchForwardW,
     matchDocSize: matchDocSize, runDocSize: runDocSize, matchViewNav: matchViewNav, runViewNav: runViewNav,
     matchHandPad: matchHandPad, runHandPad: runHandPad,
-    matchDocLookup: matchDocLookup, runDocLookup: runDocLookup
+    matchDocLookup: matchDocLookup, runDocLookup: runDocLookup,
+    matchFieldSign: matchFieldSign, runFieldSign: runFieldSign, matchFieldAmount: matchFieldAmount, runFieldAmount: runFieldAmount,
+    parseFieldWon: rkFieldWon, extractFieldWon: extractFieldWon
   };
   try { window.__rkVoiceTools818 = VERSION; } catch (e) {}
 })();
