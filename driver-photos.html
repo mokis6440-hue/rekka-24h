@@ -1412,7 +1412,7 @@
         var specTxt = specLine(rec);
         var specLines = certWrap(ctx, specTxt, cardW - 56, 900, 22, 1);
         var specY = 316 + addrLines.length * 32 + 6;
-        var kmTop = specY + 18;
+        var kmTop = specY + 18 + 16;   /* v874 — «차량·특장·적재» 줄(specY+18 기준선)과 아래 출발/도착 박스 윗선 사이 6px 이상 여백 */
         var kmH = brk ? 54 : 88;
         var distBTop = kmTop + kmH + 10, distBH = 80;
         var row4Label = distBTop + distBH + 34, row4Val = distBTop + distBH + 70;

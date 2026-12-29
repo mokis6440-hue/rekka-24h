@@ -1,0 +1,245 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v874-portal-pins.css — 80번 레키로드뷰 «화물·렉카 알짜 특화 포털» 레이어 (로컬 미리보기)
+   · 독립 레이어(#rk874Root) — 레키로드뷰(#rk872Root) 위에 겹쳐 열림 · 광고·잡기능 0%
+   · [화물 | 승용] 1탭 토글(저장값 즉시 반영) · 핀 1탭 = 기본 내비 1터치 직행 · 영업중·주차 가능 1줄 · 1탭 위치 공유 · 음성 검색
+   · 80/15/5 오로라 크리스탈 톤 · reduced-motion 폴백
+   ═════════════════════════════════════════════════════════════════════════ */
+.rk874-root.rk-shell.rk-shell-light {
+  --rk874-ink: #0b2a45;
+  --rk874-muted: #4b6f8f;
+  --rk874-line: rgba(90, 150, 205, .28);
+  --rk874-line-strong: rgba(90, 150, 205, .45);
+  --rk874-accent: #0ea5e9;
+  --rk874-accent-2: #0369a1;
+  z-index: 100540;   /* rk872 레이어(100520) 위 · 전체화면(100600) 아래 */
+  color: var(--rk874-ink);
+  text-shadow: none;
+}
+.rk874-root[hidden] { display: none !important; }
+.rk874-root [hidden] { display: none !important; }
+.rk874-root * { box-sizing: border-box; }
+
+/* ── 상단 50px 막대 (rk-shell-topbar 공통 계약) ──────────────────────────── */
+.rk874-top.rk-shell-topbar { gap: 6px; }
+.rk874-id {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+  line-height: 1.12; white-space: nowrap; overflow: hidden;
+}
+.rk874-id b { font-size: 15px; font-weight: 900; letter-spacing: -.3px; color: var(--rk874-ink); }
+.rk874-id span { font-size: 10.5px; font-weight: 800; color: #2f7a9c; overflow: hidden; text-overflow: ellipsis; }
+.rk874-navbtn {
+  flex: 0 0 auto; height: 32px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid rgba(14, 90, 150, .28); background: rgba(255, 255, 255, .88);
+  font-size: 11px; font-weight: 800; color: #0b3a5c; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer; touch-action: manipulation;
+}
+.rk874-navbtn b { font-weight: 900; color: var(--rk874-accent-2); }
+.rk874-navbtn:active { transform: scale(.96); }
+
+/* ── 도구줄: [화물 | 승용] 1탭 토글 + 음성 검색 ─────────────────────────── */
+.rk874-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; }
+.rk874-veh {
+  flex: 0 0 auto; display: inline-flex; gap: 2px; padding: 3px;
+  background: rgba(255, 255, 255, .78); border: 1px solid var(--rk874-line-strong); border-radius: 13px;
+}
+.rk874-vehbtn {
+  height: 34px; padding: 0 11px; border-radius: 9px; border: 0; background: transparent;
+  font-size: 12.5px; font-weight: 900; color: var(--rk874-muted); white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk874-vehbtn.is-on {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(3, 105, 161, .85);
+}
+.rk874-vehbtn:active { transform: scale(.97); }
+.rk874-searchwrap {
+  flex: 1 1 auto; min-width: 0; height: 42px; display: flex; align-items: center; gap: 4px;
+  padding: 0 4px 0 10px; border-radius: 13px;
+  background: rgba(255, 255, 255, .84); border: 1px solid var(--rk874-line-strong);
+}
+.rk874-search {
+  flex: 1 1 auto; min-width: 0; height: 34px; border: 0; outline: 0; background: transparent;
+  font-size: 12px; font-weight: 700; color: var(--rk874-ink);
+  font-family: inherit;
+}
+.rk874-search::placeholder { color: #6f8fae; font-weight: 700; }
+.rk874-mic {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; border: 0;
+  background: rgba(14, 165, 233, .14); color: var(--rk874-accent-2);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
+}
+.rk874-mic svg { width: 18px; height: 18px; display: block; }
+.rk874-mic.is-listen { background: rgba(16, 185, 129, .2); color: #067a55; animation: rk874Mic 1.1s ease-in-out infinite; }
+@keyframes rk874Mic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* ── 지도 무대 (OSM 타일 + 5종 핀) ───────────────────────────────────────── */
+.rk874-stage {
+  position: relative; flex: 0 0 auto; height: 186px; margin: 8px 8px 0;
+  border-radius: 16px; overflow: hidden;
+  background: linear-gradient(180deg, #e8f3ff 0%, #d7e9fb 100%);
+  border: 1px solid var(--rk874-line);
+  box-shadow: 0 12px 26px -18px rgba(10, 45, 90, .55);
+}
+.rk874-map { position: absolute; inset: 0; overflow: hidden; }
+.rk874-map .rk874-tile {
+  position: absolute; width: 256px; height: 256px; max-width: none;
+  user-select: none; -webkit-user-drag: none; pointer-events: none; opacity: .96;
+}
+.rk874-mapattr {
+  position: absolute; right: 5px; bottom: 4px; z-index: 4;
+  font-size: 8px; font-weight: 700; color: rgba(11, 42, 69, .55); pointer-events: none;
+}
+.rk874-me {
+  position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: #0ea5e9; border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(14, 165, 233, .2); z-index: 1; pointer-events: none;
+}
+.rk874-pin {
+  position: absolute; z-index: 3; transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.rk874-pinb {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; line-height: 1;
+  background: #fff; border: 2px solid var(--rk874-accent);
+  box-shadow: 0 8px 14px -8px rgba(4, 25, 60, .7);
+}
+.rk874-pin.is-live .rk874-pinb { border-color: #16a34a; }
+.rk874-pinlb {
+  font-size: 8.5px; font-weight: 900; letter-spacing: -.2px; color: #0b3a5c;
+  background: rgba(255, 255, 255, .9); border-radius: 6px; padding: 1px 4px; white-space: nowrap;
+  box-shadow: 0 2px 6px -3px rgba(4, 25, 60, .45);
+}
+.rk874-pin.is-dim { opacity: .42; }
+.rk874-pin:active .rk874-pinb { transform: scale(.92); }
+
+/* ── 핀 종류 칩 (필터) ───────────────────────────────────────────────────── */
+.rk874-chips {
+  flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 8px 0;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.rk874-chips::-webkit-scrollbar { display: none; }
+.rk874-chip {
+  flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--rk874-line-strong); background: rgba(255, 255, 255, .82);
+  font-size: 11.5px; font-weight: 800; color: #2f5a80; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk874-chip.is-on { background: var(--rk874-accent-2); border-color: transparent; color: #fff; }
+.rk874-chip:active { transform: scale(.97); }
+
+/* ── 핀 카드 목록 ────────────────────────────────────────────────────────── */
+.rk874-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px 8px 8px; display: flex; flex-direction: column; gap: 7px;
+  -webkit-overflow-scrolling: touch;
+}
+.rk874-card {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  border-radius: 14px; background: rgba(255, 255, 255, .92);
+  border: 1px solid var(--rk874-line);
+  box-shadow: 0 8px 18px -14px rgba(6, 40, 90, .55);
+  cursor: pointer; touch-action: manipulation;
+}
+.rk874-card:active { transform: scale(.995); background: #fff; }
+.rk874-cic {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 19px; line-height: 1; background: rgba(14, 165, 233, .12);
+}
+.rk874-card.is-live .rk874-cic { background: rgba(22, 163, 74, .12); }
+.rk874-cmain { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk874-cat { font-size: 10px; font-weight: 900; color: #2f7a9c; letter-spacing: -.1px; }
+.rk874-name {
+  font-size: 13px; font-weight: 900; color: var(--rk874-ink); letter-spacing: -.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk874-name em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--rk874-muted); margin-left: 4px; }
+.rk874-info {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; font-weight: 900; color: #067a55;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk874-info i { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+.rk874-info.is-live { color: #b91c1c; }
+.rk874-info.is-live i { background: #ef4444; animation: rk874Live 1.3s ease-in-out infinite; }
+@keyframes rk874Live { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.rk874-sub { font-size: 10.5px; font-weight: 700; color: var(--rk874-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk874-cside { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.rk874-share {
+  height: 28px; padding: 0 9px; border-radius: 9px;
+  border: 1px solid rgba(14, 90, 150, .3); background: rgba(255, 255, 255, .92);
+  font-size: 10.5px; font-weight: 900; color: #0b3a5c; white-space: nowrap;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk874-share:active { transform: scale(.95); background: rgba(14, 165, 233, .14); }
+.rk874-go { font-size: 10.5px; font-weight: 900; color: var(--rk874-accent-2); white-space: nowrap; }
+.rk874-empty { padding: 22px 10px; text-align: center; font-size: 12px; font-weight: 800; color: var(--rk874-muted); }
+
+/* ── 하단 안내 + ← 뒤로 56px (rk-shell-foot 공통 계약) ───────────────────── */
+.rk874-foot { flex: 0 0 auto; padding: 2px 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rk874-foottx { font-size: 10.5px; font-weight: 800; color: var(--rk874-muted); text-align: center; line-height: 1.3; }
+.rk874-foottx b { color: var(--rk874-accent-2); font-weight: 900; }
+.rk874-fb { font-size: 11px; font-weight: 900; color: var(--rk874-accent-2); text-decoration: underline; }
+.rk874-foot .rk-shell-back { width: 100%; }
+
+/* ── 기본 내비 선택 시트 (상단 [기본 내비] 1탭에서만 변경) ──────────────── */
+.rk874-sheet {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 30;
+  display: flex; flex-direction: column; gap: 7px; padding: 14px 12px 12px;
+  border-radius: 18px; background: rgba(255, 255, 255, .98);
+  border: 1px solid var(--rk874-line-strong);
+  box-shadow: 0 -16px 40px -14px rgba(6, 40, 90, .55);
+}
+.rk874-sheettl { display: flex; flex-direction: column; gap: 1px; padding: 0 2px 2px; }
+.rk874-sheettl b { font-size: 14.5px; font-weight: 900; color: var(--rk874-ink); }
+.rk874-sheettl span { font-size: 11px; font-weight: 700; color: var(--rk874-muted); }
+.rk874-sheetopt {
+  height: 46px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--rk874-line-strong); background: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13.5px; font-weight: 900; color: var(--rk874-ink);
+  cursor: pointer; touch-action: manipulation;
+}
+.rk874-sheetopt small { font-size: 10.5px; font-weight: 800; color: var(--rk874-muted); }
+.rk874-sheetopt.is-on { border-color: var(--rk874-accent); background: rgba(14, 165, 233, .1); color: var(--rk874-accent-2); }
+.rk874-sheetx {
+  height: 42px; border-radius: 12px; border: 0;
+  background: rgba(14, 90, 150, .1); font-size: 12.5px; font-weight: 900; color: #0b3a5c;
+  cursor: pointer; touch-action: manipulation;
+}
+
+/* ── 토스트 ──────────────────────────────────────────────────────────────── */
+.rk874-toast {
+  position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 40;
+  max-width: 92%; padding: 9px 14px; border-radius: 999px;
+  background: rgba(8, 30, 60, .9); color: #fff;
+  font-size: 12px; font-weight: 800; text-align: center;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .5);
+}
+
+/* ── 레키로드뷰 상단 헤더 안 «알짜 포털» 입구 ───────────────────────────── */
+.rk874-entry {
+  flex: 0 0 auto; height: 26px; padding: 0 9px; border-radius: 8px;
+  border: 1px solid rgba(14, 165, 233, .5);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  color: #fff; font-size: 11px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 3px;
+  box-shadow: 0 6px 12px -8px rgba(3, 105, 161, .9);
+  cursor: pointer; touch-action: manipulation;
+}
+.rk874-entry:active { transform: scale(.95); }
+
+@media (max-width: 380px) {
+  .rk874-entry { padding: 0 8px; }
+  .rk874-entrytx { display: none; }
+  .rk874-vehbtn { padding: 0 9px; font-size: 12px; }
+  .rk874-stage { height: 164px; }
+  .rk874-go { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk874-mic.is-listen, .rk874-info.is-live i { animation: none; }
+}

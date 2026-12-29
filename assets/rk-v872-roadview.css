@@ -110,6 +110,8 @@
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; display: block; background: #0c1b2e;
 }
+/* v874 — 1·2순위 병렬 프리로드: 2순위는 숨은 채 미리 재생, 1순위가 늦으면 그대로 승격 */
+.rk872-vid.rk872-vidpre { opacity: 0 !important; visibility: hidden; pointer-events: none; }
 .rk872-expand {
   position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 8px;
   display: inline-flex; align-items: center; justify-content: center;

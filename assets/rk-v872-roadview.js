@@ -50,6 +50,7 @@
     healthTimer: 0, retryTimer: 0, reorderTimer: 0, mapRetry: 0,
     histPushed: false, fsPushed: false,
     lastRetryAt: 0, attachCount: 0,
+    pre: null, preCount: 0, preWins: 0, lastPre: null,   /* v874 — 1·2순위 병렬 프리로드 */
     geoId: 0, toastTimer: 0, fbTimer: 0,
     widget: { added: false }
   };
@@ -202,6 +203,7 @@
     +   '<div class="rk872-layer" id="rk872Layer">'
     +     '<div class="rk872-mini" id="rk872Mini" role="button" tabindex="0" aria-label="앞길 실시간 CCTV — 탭하면 전체화면" hidden>'
     +       '<video class="rk872-vid" id="rk872Vid" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
+    +       '<video class="rk872-vid rk872-vidpre" id="rk872PreVid" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
     +       '<img class="rk872-img" id="rk872Img" alt="" hidden>'
     +       '<span class="rk872-expand" aria-hidden="true">⤢</span>'
     +       '<div class="rk872-cap">'
@@ -348,6 +350,8 @@
     var wc = t.closest('#pfDeck .tr-pf-card[data-pf="' + WIP_KEY + '"]');
     if (!wc) return;
     if (t.closest('.tr-pf-fav')) return;
+    /* v874 — 카드 안 3칸 바(24시 접수·전화·▦ 전체)는 v848 이 카드로 옮겨 놓은 공용 컨트롤 → 가로채지 않는다(전체 메뉴 진입 복구) */
+    if (t.closest('#rk816sCallWrap') || t.closest('.rk848-bar')) return;
     try { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } catch (e0) {}
     if (!wc.classList.contains('is-c')) {
       try { window.__talk.setPfIdx(window.__talk.PF_DECK_ORDER.indexOf(WIP_KEY)); } catch (e1) {}
@@ -528,10 +532,100 @@
   }
 
   function teardownAttempt() {
+    teardownPre();
     try { if (S.hls) { S.hls.destroy(); S.hls = null; } } catch (e0) {}
     var v = id('rk872Vid'), im = id('rk872Img');
     if (v) { try { v.pause(); } catch (e1) {} try { v.removeAttribute('src'); } catch (e2) {} }
     if (im) { im.hidden = true; try { im.removeAttribute('src'); } catch (e3) {} }
+  }
+
+  /* v874 — 1·2순위 병렬 프리로드 (1순위 대기 중 2순위를 숨은 영상으로 동시에 연결) ── */
+  function teardownPre() {
+    var p = S.pre; if (!p) return;
+    S.pre = null;
+    try { if (p.hls) p.hls.destroy(); } catch (e0) {}
+    if (p.el) {
+      try { p.el.pause(); } catch (e1) {}
+      try { p.el.removeAttribute('src'); } catch (e2) {}
+    }
+    if (p.isImg && p.img) { try { p.img.src = ''; } catch (e3) {} }
+  }
+  function nextAfterCurrent() {
+    expireBad(now());
+    var curId = S.cur ? S.cur.id : null, start = 0, i, j;
+    if (curId) { for (i = 0; i < S.orderList.length; i++) if (S.orderList[i].id === curId) { start = i + 1; break; } }
+    for (j = start; j < S.orderList.length; j++) {
+      var it = S.orderList[j];
+      if (!it) continue;
+      if (curId && it.id === curId) continue;
+      if (!S.bad[it.id]) return it;
+    }
+    return null;
+  }
+  function startPreload() {
+    if (S.pre || !S.open || S.fs) return null;
+    if (S.phase !== 'connecting' && S.phase !== 'pill') return null;
+    var it = nextAfterCurrent(); if (!it) return null;
+    var t = now();
+    if (it.kind === 'img') {
+      var im = new Image();
+      S.pre = { it: it, kind: 'img', isImg: true, img: im, hls: null, startedAt: t, aliveSince: 0, lastT: -1, lastAdv: 0 };
+      try { im.src = it.stream; } catch (eI) {}
+      S.preCount++; S.lastPre = { id: it.id, name: it.name, at: t };
+      return S.pre;
+    }
+    var v = id('rk872PreVid'); if (!v) return null;
+    try { v.pause(); } catch (eP) {}
+    if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+      var h = null;
+      try {
+        h = new window.Hls({ capLevelToPlayerSize: true, liveSyncDurationCount: 2 });
+        h.loadSource(it.stream); h.attachMedia(v);
+      } catch (eH) { h = null; }
+      S.pre = { it: it, kind: 'video', isImg: false, el: v, hls: h, startedAt: t, aliveSince: 0, lastT: -1, lastAdv: 0 };
+      if (!h) { try { v.src = it.stream; } catch (eH2) {} }
+    } else {
+      try { v.src = it.stream; } catch (eS) {}
+      S.pre = { it: it, kind: 'video', isImg: false, el: v, hls: null, startedAt: t, aliveSince: 0, lastT: -1, lastAdv: 0 };
+    }
+    try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP2) {}
+    S.preCount++; S.lastPre = { id: it.id, name: it.name, at: t };
+    return S.pre;
+  }
+  function preAlive() {
+    var p = S.pre; if (!p) return false;
+    var t = now();
+    if (p.isImg) return !!(p.img && p.img.complete && p.img.naturalWidth > 0);
+    var v = p.el; if (!v || v.error) return false;
+    if (v.currentTime !== p.lastT) { p.lastT = v.currentTime; p.lastAdv = t; }
+    if (!p.lastAdv) p.lastAdv = p.startedAt;
+    return (v.readyState >= 2) && ((t - p.lastAdv) < 900);
+  }
+  function promotePreload(why) {
+    var p = S.pre; if (!p) return false;
+    S.pre = null;
+    var it = p.it;
+    teardownAttempt();   /* S.pre 는 이미 비웠으니 1순위만 정리되고 프리로드 영상은 살아 있다 */
+    if (p.isImg) {
+      var v0 = id('rk872Vid'), im = id('rk872Img');
+      if (v0) v0.hidden = true;
+      if (im) { im.hidden = false; try { im.src = it.stream; } catch (e0) {} }
+      S.cur = it;
+      S.attempt = { it: it, startedAt: p.startedAt, deadSince: 0, aliveSince: p.aliveSince || now(), needsHold: false, kind: 'img', lastT: -1, lastAdv: 0 };
+    } else {
+      var mainV = id('rk872Vid'), pv = p.el;
+      if (mainV) { mainV.id = 'rk872PreVid'; mainV.classList.add('rk872-vidpre'); }
+      if (pv) { pv.id = 'rk872Vid'; pv.classList.remove('rk872-vidpre'); }
+      var im2 = id('rk872Img'); if (im2) im2.hidden = true;
+      S.hls = p.hls || null;
+      S.cur = it;
+      S.attempt = { it: it, startedAt: p.startedAt, deadSince: 0, aliveSince: p.aliveSince || now(), needsHold: false, kind: 'video', lastT: p.lastT, lastAdv: p.lastAdv };
+    }
+    S.attachCount++; S.preWins++; S.counters.switch++;
+    S.lastAttach = { id: it.id, name: it.name, at: now(), needsHold: false, via: 'parallel' };
+    updateCaption(it);
+    if (S.phase !== 'mini') setPhase('mini', why || 'parallel-first');
+    return true;
   }
 
   function attach(it, needsHold) {
@@ -563,6 +657,7 @@
       try { v.src = it.stream; } catch (e3) {}
     }
     try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+    startPreload();   /* v874 — 1순위가 첫 프레임을 잡는 동안 2순위도 동시에 연결 */
   }
 
   function aliveNow() {
@@ -588,12 +683,15 @@
     if (aliveNow()) {
       a.deadSince = 0;
       if (!a.aliveSince) a.aliveSince = t;
+      teardownPre();   /* 1순위가 살아 있음 → 2순위 프리로드 정리 */
       if (S.phase === 'mini') return;
       if (!a.needsHold) { setPhase('mini', S.phase === 'pill' ? 'manual-reconnect' : 'first-frame'); return; }
       if (t - a.aliveSince >= HYST) { setPhase('mini', S.phase === 'pill' ? 'reconnect-3s' : 'stable-3s'); return; }
     } else {
       a.aliveSince = 0;
       if (!a.deadSince) a.deadSince = t;
+      /* v874 — 연결 대기 중이면 1순위 3초를 기다리지 않고, 먼저 살아난 2순위를 바로 표시 */
+      if (S.phase !== 'mini' && preAlive()) { promotePreload('parallel-first'); return; }
       if (t - a.deadSince >= HYST) failCurrent('signal-lost');
     }
   }
@@ -784,6 +882,7 @@
     S.bad = {}; S.fails = {};
     S.phase = 'idle'; S.attempt = null; S.cur = null; S.items = []; S.orderList = []; S.orderIds = [];
     S.fetchErr = ''; S.fetching = false; S.http = 0; S.fs = false; S.lastRetryAt = 0;
+    teardownPre();
     S.reorderKey = ''; S.lastTransition = null; S.lastFail = null; S.lastAttach = null;
     S.pos = curPos(); S.headingNow = curHeading();
     var root = id('rk872Root'); if (root) root.hidden = false;
@@ -829,6 +928,8 @@
       nav: S.nav, href: navHref(S.nav), dest: dest(), web: webHref(S.nav), lastNavTry: S.lastNavTry || null,
       lastTransition: S.lastTransition ? clone(S.lastTransition) : null, lastFail: S.lastFail ? clone(S.lastFail) : null,
       lastAttach: S.lastAttach ? clone(S.lastAttach) : null,
+      pre: S.pre ? { id: S.pre.it.id, name: S.pre.it.name, alive: preAlive(), startedAt: S.pre.startedAt, readyState: S.pre.el ? S.pre.el.readyState : 0, kind: S.pre.kind, isImg: !!S.pre.isImg } : null,
+      preCount: S.preCount, preWins: S.preWins, lastPre: S.lastPre ? clone(S.lastPre) : null,
       mini: { shown: !!(mini && !mini.hidden), rect: rectOf(mini), anim: mini ? getComputedStyle(mini).animationName : '', srcKind: mini ? (mini.getAttribute('data-src-kind') || '') : '' },
       pill: { shown: !!(pill && !pill.hidden), rect: rectOf(pill), text: clean(pill ? pill.textContent : ''), wait: !!(pill && pill.classList.contains('is-wait')) },
       video: v ? { ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, err: !!v.error, src: shortSrc(v.currentSrc || v.src || '') } : null,
