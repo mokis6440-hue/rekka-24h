@@ -1,0 +1,889 @@
+/*! rk-v872-roadview.js — 78번 [작업중] 레키로드뷰 (로컬 미리보기 전용)
+   ──────────────────────────────────────────────────────────────────────────
+   · 홈 캐러셀 [작업중] 레키로드뷰 위젯(wiproadview) 1장 추가 → 탭 시 레키로드뷰 오버레이(#rk872Root) 오픈.
+     기존 위젯 11장·순서는 그대로(새 카드는 가시 순서 맨 끝에만 추가).
+   · 상단 중앙 고정 실시간 CCTV 레이어 (기존 내비·음성·길안내 구조 0수정):
+       1화면 #rk872Mini  16:9 둥근 미니 창 (가로 210px · 위→아래 카펫 펼침) — 1탭 전체화면 ↔ 재탭 미니 복귀
+       2화면 #rk872Pill  슬림 가로 알약 «● 영상 대기 중 · 재시도» (검은 박스 0) — 1탭 수동 재시도
+     · 자동 2화면 전환: 3초 히스테리시스. 끊김 3초 지속 → 다음 CCTV 자동 전환 → 모두 없으면 알약 축소.
+     · 자동 복귀: 재연결이 3초 유지되면 다시 1화면 자동 펼침.
+   · 실서버 CCTV 목록 재사용: GET {API}/api/cctv?lat&lng&radiusKm=45&limit=40&road=  (고속도로·전용도로·시내도로 통합)
+     · heading 유효(주행 중) 시 전방 ±60° 이내 가까운 실영상 CCTV 1순위 / 정차 중엔 최단 거리순 (뒤쪽 제외)
+   · 하단: [TMAP](기본 · 화물차) · [카카오] · [네이버] 칩(localStorage 기억) + [길안내 시작] → 외부 내비 앱 링크
+   · 56번 8ms 진동·톡(전역 훅) · ← 뒤로 56px · 안드로이드 뒤로가기 LIFO(전체화면 → 오버레이)
+   검증 API: window.__rk872 = { version, state(), open(), close(), openFs(), closeFs(), refresh(), retry(),
+              selectNav(k), navHref(k), setMotion(m), order(items, pos, heading), ensureWidget() }
+   ────────────────────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  if (window.__rk872 && window.__rk872.version === '872') return;
+
+  var VERSION = '872';
+  var WIP_KEY = 'wiproadview';
+  var HYST = 3000;            /* 3초 히스테리시스 (끊김 → 축소 / 재연결 유지 → 펼침) */
+  var BAD_TTL = 12000;        /* 실패 칸 재시도 유예 */
+  var FWD_DEG = 60;           /* 주행 중 전방 ±60° */
+  var TICK_MS = 200;
+  var NAV_KEY = 'rk872_nav_app_v1';
+  var API = String(window.RK44_API_BASE || 'https://rekka-ai-proxy.mokis6440.workers.dev').replace(/\/+$/, '');
+  var REKKI_PIN = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var NAV_DEFS = {
+    tmap: { label: 'TMAP', sub: '화물차' },
+    kakao: { label: '카카오', sub: '내비' },
+    naver: { label: '네이버', sub: '지도' }
+  };
+  var DAY_NAMES = null;
+
+  var S = {
+    built: false, open: false, opens: 0, closes: 0,
+    phase: 'idle',                    /* idle | connecting | mini | pill */
+    fs: false,
+    items: [], orderList: [], orderIds: [],
+    bad: {}, fails: {},
+    attempt: null, cur: null, hls: null, fsHls: null,
+    fetching: false, fetchCount: 0, lastFetchAt: 0, fetchErr: '', http: 0,
+    posOverride: null, headingOverride: null, geoHeading: null, destOverride: null,
+    nav: 'tmap', reorderKey: '',
+    retries: 0, manualRetries: 0, pillTaps: 0, miniTaps: 0,
+    counters: { expand: 0, collapse: 0, switch: 0, fsOpen: 0, fsClose: 0, navStarts: 0 },
+    lastTransition: null, lastFail: null, lastAttach: null,
+    healthTimer: 0, retryTimer: 0, reorderTimer: 0, mapRetry: 0,
+    histPushed: false, fsPushed: false,
+    lastRetryAt: 0, attachCount: 0,
+    geoId: 0, toastTimer: 0, fbTimer: 0,
+    widget: { added: false }
+  };
+
+  /* ── 0. 작은 도구 ──────────────────────────────────────────────────────── */
+  function now() { return Date.now(); }
+  function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
+  function qsel(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function qall(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
+  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function shortSrc(s) { s = String(s || ''); return s.length > 90 ? s.slice(0, 90) + '…' : s; }
+  function rectOf(el) {
+    if (!el) return null;
+    try {
+      var r = el.getBoundingClientRect();
+      return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) };
+    } catch (e) { return null; }
+  }
+  function fmtDist(d) {
+    d = Number(d) || 0;
+    if (d < 1) return Math.max(0, Math.round(d * 1000)) + 'm';
+    return Math.round(d * 10) / 10 + 'km';
+  }
+  function pulse() {
+    try { if (window.RkAuroraShell && window.RkAuroraShell.pulse) return window.RkAuroraShell.pulse(); } catch (e0) {}
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(8); } catch (e1) {}
+    return false;
+  }
+
+  /* ── 1. 거리·방위 계산 (전방 ±60° 우선 선택) ────────────────────────────── */
+  function rad(d) { return d * Math.PI / 180; }
+  function haversine(a, b) {
+    var R = 6371, dLa = rad(b.lat - a.lat), dLn = rad(b.lng - a.lng);
+    var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLn / 2) * Math.sin(dLn / 2);
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+  function bearingTo(a, b) {
+    var p1 = rad(a.lat), p2 = rad(b.lat), dl = rad(b.lng - a.lng);
+    var y = Math.sin(dl) * Math.cos(p2);
+    var x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  function angDiff(b, h) { return ((b - h + 540) % 360) - 180; }
+
+  function catOf(it) {
+    var nm = String((it && it.name) || '');
+    var rd = String((it && it.road) || '').toLowerCase();
+    if (rd === 'hw' || /고속|경부|서해안|영동|중부|호남|남해|중앙|동해|서울외곽|제2경인|인천대교|외곽순환|수원광명|IC|JC|TG|휴게소|분기점|나들목/.test(nm)) return { k: 'hw', label: '고속도로' };
+    if (/전용도로|자동차전용|도시고속|올림픽대로|강변북로|내부순환|북부간선|분당수서|수서간선|경인로|제물포|노들로/.test(nm)) return { k: 'ex', label: '전용도로' };
+    if (rd === 'rd' || /국도|지방도|호선/.test(nm)) return { k: 'rd', label: '일반국도' };
+    return { k: 'city', label: '시내도로' };
+  }
+
+  /* 목록 → 통합 후보 정리 (실영상/데모 구분 · 거리 · 방위각) */
+  function normalize(arr, pos) {
+    var out = [], i;
+    for (i = 0; i < (arr || []).length; i++) {
+      var it = arr[i] || {};
+      var la = Number(it.lat), ln = Number(it.lng);
+      var stream = String(it.stream || '');
+      if (!stream) stream = String(it.url || '');
+      if (!isFinite(la) || !isFinite(ln) || !stream) continue;
+      var dist = (it.distKm != null && isFinite(Number(it.distKm))) ? Number(it.distKm) : haversine(pos, { lat: la, lng: ln });
+      var demo = (it.demo === true) || /mockcam|demo/i.test(stream);
+      out.push({
+        id: String(it.id || ('c' + i) + '_' + la.toFixed(3) + '_' + ln.toFixed(3)),
+        name: clean(it.name || '도로 CCTV'), lat: la, lng: ln,
+        distKm: Math.round(dist * 10) / 10,
+        kind: String(it.kind || 'mp4'),
+        stream: stream,
+        srcKind: demo ? 'demo' : 'live',
+        cat: catOf(it).k, catLabel: catOf(it).label,
+        bearing: Math.round(bearingTo(pos, { lat: la, lng: ln }) * 10) / 10
+      });
+    }
+    return out;
+  }
+
+  /* 전방 우선 정렬: heading 유효 → ±60° 이내만(뒤쪽 제외) 거리순 / 정차 → 최단 거리순 */
+  function orderCandidates(items, pos, heading) {
+    var list = [];
+    for (var i = 0; i < (items || []).length; i++) {
+      var it = items[i];
+      if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
+      list.push({ it: it, d: haversine(pos, it), b: bearingTo(pos, it) });
+    }
+    if (heading !== null && heading !== undefined && isFinite(Number(heading))) {
+      var h = Number(heading);
+      list = list.filter(function (x) { return Math.abs(angDiff(x.b, h)) <= FWD_DEG; });
+    }
+    list.sort(function (a, b) { return a.d - b.d; });
+    return list.map(function (x) { return x.it; });
+  }
+  function orderIdsOf(items, pos, heading) {
+    return orderCandidates(items, pos, heading).map(function (x) { return x.id; });
+  }
+
+  /* ── 2. 위치·방향 ──────────────────────────────────────────────────────── */
+  function curPos() {
+    if (S.posOverride) return S.posOverride;
+    try {
+      var mp = window.__talk && window.__talk.state && window.__talk.state.mapPos;
+      if (mp && isFinite(Number(mp.lat)) && isFinite(Number(mp.lng))) return { lat: Number(mp.lat), lng: Number(mp.lng), name: String(mp.name || '') };
+    } catch (e0) {}
+    try {
+      var j = JSON.parse(localStorage.getItem('rk_cctv_pos_v1') || 'null');
+      if (j && isFinite(Number(j.lat)) && isFinite(Number(j.lng))) return { lat: Number(j.lat), lng: Number(j.lng), name: String(j.name || '') };
+    } catch (e1) {}
+    return { lat: 37.3345, lng: 126.8636, name: '' };
+  }
+  function curHeading() {
+    if (S.headingOverride !== null && S.headingOverride !== undefined && isFinite(Number(S.headingOverride))) return Number(S.headingOverride);
+    try {
+      var h = window.__talk && window.__talk.state && window.__talk.state.heading;
+      if (h !== null && h !== undefined && isFinite(Number(h))) return Number(h);
+    } catch (e0) {}
+    if (S.geoHeading !== null && S.geoHeading !== undefined && isFinite(Number(S.geoHeading))) return Number(S.geoHeading);
+    return null;
+  }
+  function startGeoWatch() {
+    if (S.geoId) return;
+    try {
+      if (!navigator.geolocation || !navigator.geolocation.watchPosition) return;
+      S.geoId = navigator.geolocation.watchPosition(function (p) {
+        try {
+          var c = p && p.coords; if (!c) return;
+          if (c.heading !== null && c.heading !== undefined && isFinite(c.heading) && (Number(c.speed) || 0) > 1.5) S.geoHeading = Number(c.heading);
+          else S.geoHeading = null;
+        } catch (e0) {}
+      }, function () {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 9000 });
+    } catch (e1) {}
+  }
+  function stopGeoWatch() {
+    try { if (S.geoId && navigator.geolocation && navigator.geolocation.clearWatch) navigator.geolocation.clearWatch(S.geoId); } catch (e0) {}
+    S.geoId = 0; S.geoHeading = null;
+  }
+
+  /* ── 3. DOM 만들기 ─────────────────────────────────────────────────────── */
+  var ROOT_HTML = ''
+    + '<header class="rk-shell-topbar rk872-top" id="rk872Top">'
+    +   '<button type="button" class="rk-shell-backbtn" id="rk872TopBack" aria-label="뒤로 — 레키로드뷰 닫기">'
+    +     '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5 8.5 12 15 18.5"/></svg>'
+    +   '</button>'
+    +   '<div class="rk872-id"><b class="rk872-tit">레키로드뷰</b><span class="rk872-sub">실시간 앞길 CCTV</span></div>'
+    +   '<span class="rk872-loc" id="rk872Loc">현위치</span>'
+    + '</header>'
+    + '<div class="rk872-stage" id="rk872Stage">'
+    +   '<div class="rk872-map" id="rk872Map" aria-hidden="true"></div>'
+    +   '<div class="rk872-layer" id="rk872Layer">'
+    +     '<div class="rk872-mini" id="rk872Mini" role="button" tabindex="0" aria-label="앞길 실시간 CCTV — 탭하면 전체화면" hidden>'
+    +       '<video class="rk872-vid" id="rk872Vid" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
+    +       '<img class="rk872-img" id="rk872Img" alt="" hidden>'
+    +       '<span class="rk872-expand" aria-hidden="true">⤢</span>'
+    +       '<div class="rk872-cap">'
+    +         '<b class="rk872-name" id="rk872Name">도로 CCTV</b>'
+    +         '<span class="rk872-meta"><i class="rk872-livedot" aria-hidden="true"></i><span>LIVE</span>'
+    +           '<span class="rk872-cat" id="rk872Cat">고속도로</span>'
+    +           '<span class="rk872-dist" id="rk872Dist">0km</span>'
+    +           '<span class="rk872-srcbadge" id="rk872Src">실영상</span></span>'
+    +       '</div>'
+    +     '</div>'
+    +     '<button type="button" class="rk872-pill" id="rk872Pill" aria-label="영상 대기 중 — 탭하면 다시 연결" hidden>'
+    +       '<i class="rk872-pilldot" aria-hidden="true"></i><span id="rk872PillTx">영상 대기 중 · 재시도</span>'
+    +     '</button>'
+    +   '</div>'
+    +   '<div class="rk872-toast" id="rk872Toast" role="status" aria-live="polite" hidden></div>'
+    +   '<a class="rk872-fb" id="rk872Fb" href="#" hidden>내비 앱이 안 열리면 · 웹 지도로 열기 →</a>'
+    + '</div>'
+    + '<footer class="rk872-dock" aria-label="기본 내비 연동">'
+    +   '<div class="rk872-navrow" id="rk872NavRow" role="tablist" aria-label="기본 내비 앱">'
+    +     '<button type="button" class="rk872-navchip is-on" data-nav="tmap" role="tab" aria-selected="true">TMAP<small>화물차</small></button>'
+    +     '<button type="button" class="rk872-navchip" data-nav="kakao" role="tab" aria-selected="false">카카오<small>내비</small></button>'
+    +     '<button type="button" class="rk872-navchip" data-nav="naver" role="tab" aria-selected="false">네이버<small>지도</small></button>'
+    +   '</div>'
+    +   '<div class="rk872-destline">목적지 · <b id="rk872Dest">현재 위치</b></div>'
+    +   '<a class="rk872-navi" id="rk872NavGo" href="#" role="button" aria-label="선택한 내비 앱으로 길안내 시작">길안내 시작 <span aria-hidden="true">→</span></a>'
+    +   '<div class="rk-shell-foot rk872-foot"><button type="button" class="rk-shell-back" id="rk872Back">← 뒤로</button></div>'
+    + '</footer>'
+    + '<div class="rk872-fs" id="rk872Fs" hidden role="dialog" aria-modal="true" aria-label="앞길 CCTV 전체화면">'
+    +   '<video class="rk872-fs-vid" id="rk872FsVid" muted playsinline loop preload="auto"></video>'
+    +   '<img class="rk872-fs-img" id="rk872FsImg" alt="" hidden>'
+    +   '<div class="rk872-fs-top"><i class="rk872-livedot" aria-hidden="true"></i><b id="rk872FsName">도로 CCTV</b>'
+    +     '<button type="button" class="rk872-fs-x" id="rk872FsX" aria-label="전체화면 닫기">✕</button></div>'
+    +   '<span class="rk872-fs-hint">탭하면 미니창으로 돌아가요</span>'
+    + '</div>';
+
+  function buildDom() {
+    if (S.built) return;
+    S.built = true;
+    var root = document.createElement('div');
+    root.id = 'rk872Root';
+    root.className = 'rk-shell rk-shell-light rk872-root';
+    root.hidden = true;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', '레키로드뷰 — 실시간 앞길 CCTV');
+    root.innerHTML = ROOT_HTML;
+    document.body.appendChild(root);
+
+    var topBack = id('rk872TopBack'), bottomBack = id('rk872Back');
+    if (topBack) topBack.addEventListener('click', function (e) { e.preventDefault(); close(); });
+    if (bottomBack) bottomBack.addEventListener('click', function (e) { e.preventDefault(); close(); });
+
+    var mini = id('rk872Mini');
+    if (mini) {
+      mini.addEventListener('click', function (e) { e.preventDefault(); openFs(); });
+      mini.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFs(); } });
+    }
+    var pill = id('rk872Pill');
+    if (pill) pill.addEventListener('click', function (e) { e.preventDefault(); pillClick(); });
+
+    var fs = id('rk872Fs');
+    if (fs) fs.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('#rk872FsX')) { e.preventDefault(); e.stopPropagation(); closeFs(); return; }
+      e.preventDefault(); closeFs();
+    });
+    var fsX = id('rk872FsX');
+    if (fsX) fsX.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeFs(); });
+
+    var navrow = id('rk872NavRow');
+    if (navrow) navrow.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.rk872-navchip') : null;
+      if (!b) return;
+      e.preventDefault();
+      selectNav(b.getAttribute('data-nav'));
+    });
+    var go = id('rk872NavGo');
+    if (go) go.addEventListener('click', function () { onNavGo(); });
+
+    window.addEventListener('resize', function () { if (S.open) renderMap(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !S.open) return;
+      if (S.fs) closeFs(); else close();
+    });
+  }
+
+  /* ── 4. 홈 [작업중] 레키로드뷰 위젯 (12번째 슬롯 · 기존 11장 순서 무변경) ── */
+  var WIP_ITEM = {
+    key: WIP_KEY, label: '[작업중] 레키로드뷰', sub: '실시간 앞길 CCTV · 내비 연동', tag: '작업중',
+    emoji: '📹', ico: 'i-route',
+    grad: 'linear-gradient(160deg,#22d3ee 0%,#0ea5e9 46%,#1e3a8a 100%)', act: ''
+  };
+  function wipCardHtml() {
+    return '<div class="tr-pf-card is-wip" role="button" tabindex="-1" data-pf="' + WIP_KEY + '" aria-label="작업중 레키로드뷰 — 톡 하면 레키로드뷰 열기">'
+      + '<span class="tr-pf-art" style="background:linear-gradient(160deg,#22d3ee 0%,#0ea5e9 46%,#1e3a8a 100%)">'
+      + '<span class="rk872-wip-emoji" aria-hidden="true">📹</span>'
+      + '<span class="rk872-wip-tag" aria-hidden="true">NEW · 작업중</span>'
+      + '</span>'
+      + '<span class="tr-pf-lb"><b>[작업중] 레키로드뷰</b></span>'
+      + '<button type="button" class="tr-pf-fav" data-pf="' + WIP_KEY + '" aria-pressed="false" aria-label="[작업중] 레키로드뷰 즐겨찾기">☆</button>'
+      + '</div>';
+  }
+  function ensureWidget() {
+    try {
+      var T = window.__talk;
+      if (!T || !T.PF_DECK_ORDER || !T.PF_DECK_ITEMS || !T.PF_VISIBLE_ORDER || !T.PF_DECK_INDEX || !T.PF_INDEX) return false;
+      var deck = id('pfDeck'); if (!deck) return false;
+      var ord = T.PF_DECK_ORDER, items = T.PF_DECK_ITEMS, vis = T.PF_VISIBLE_ORDER;
+      if (!T.PF_DECK_INDEX[WIP_KEY]) T.PF_DECK_INDEX[WIP_KEY] = WIP_ITEM;
+      if (!T.PF_INDEX[WIP_KEY]) T.PF_INDEX[WIP_KEY] = WIP_ITEM;
+      var changed = false;
+      if (ord.indexOf(WIP_KEY) < 0) { ord.push(WIP_KEY); changed = true; }
+      var hasItem = false;
+      for (var i = 0; i < items.length; i++) if (items[i] && items[i].key === WIP_KEY) { hasItem = true; break; }
+      if (!hasItem) { items.push(WIP_ITEM); changed = true; }
+      if (vis.indexOf(WIP_KEY) < 0) { vis.push(WIP_KEY); changed = true; }
+      var card = deck.querySelector('.tr-pf-card[data-pf="' + WIP_KEY + '"]');
+      if (!card) {
+        var wrap = document.createElement('div');
+        wrap.innerHTML = wipCardHtml();
+        card = wrap.firstChild;
+        deck.appendChild(card);
+        changed = true;
+      }
+      if (card.classList.contains('is-hidden')) { card.classList.remove('is-hidden'); changed = true; }
+      var dots = id('pfDots');
+      if (dots) {
+        if (dots.children.length === ord.length - 1) {
+          var di = document.createElement('i');
+          var idx = ord.indexOf(WIP_KEY);
+          dots.insertBefore(di, dots.children[idx] || null); changed = true;
+        } else if (dots.children.length !== ord.length) {
+          dots.innerHTML = ord.map(function () { return '<i></i>'; }).join(''); changed = true;
+        }
+      }
+      if (changed && typeof T.renderPf === 'function') { try { T.renderPf(); } catch (eR) {} }
+      S.widget.added = !!deck.querySelector('.tr-pf-card[data-pf="' + WIP_KEY + '"]');
+      return changed;
+    } catch (e0) { return false; }
+  }
+  function onDocClickCapture(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var wc = t.closest('#pfDeck .tr-pf-card[data-pf="' + WIP_KEY + '"]');
+    if (!wc) return;
+    if (t.closest('.tr-pf-fav')) return;
+    try { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } catch (e0) {}
+    if (!wc.classList.contains('is-c')) {
+      try { window.__talk.setPfIdx(window.__talk.PF_DECK_ORDER.indexOf(WIP_KEY)); } catch (e1) {}
+      return;
+    }
+    open();
+  }
+
+  /* ── 5. 지도 (OSM 타일 · 현재 위치 핀) ──────────────────────────────────── */
+  function mercX(lng, world) { return ((lng + 180) / 360) * world; }
+  function mercY(lat, world) {
+    var s = Math.sin(rad(lat)); s = Math.max(-0.9999, Math.min(0.9999, s));
+    return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world;
+  }
+  function renderMap() {
+    var host = id('rk872Map'); if (!host) return;
+    var W = host.clientWidth, H = host.clientHeight;
+    if (W < 40 || H < 40) {
+      if (!S.mapRetry) S.mapRetry = setTimeout(function () { S.mapRetry = 0; renderMap(); }, 140);
+      return;
+    }
+    var p = curPos(), z = 13;
+    var world = 256 * Math.pow(2, z);
+    var cx = mercX(p.lng, world), cy = mercY(p.lat, world);
+    var left = cx - W / 2, top = cy - H / 2;
+    var tx0 = Math.floor(left / 256), tx1 = Math.floor((left + W) / 256);
+    var ty0 = Math.floor(top / 256), ty1 = Math.floor((top + H) / 256);
+    var n = Math.pow(2, z), html = '';
+    for (var ty = ty0; ty <= ty1; ty++) {
+      if (ty < 0 || ty >= n) continue;
+      for (var tx = tx0; tx <= tx1; tx++) {
+        var wx = ((tx % n) + n) % n;
+        var lx = tx * 256 - left - 0.5, ly = ty * 256 - top - 0.5;
+        html += '<img class="rk872-tile" alt="" draggable="false" src="https://tile.openstreetmap.org/' + z + '/' + wx + '/' + ty + '.png" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px">';
+      }
+    }
+    html += '<span class="rk872-pinring" aria-hidden="true"></span>';
+    html += '<img class="rk872-pin" alt="" draggable="false" src="' + REKKI_PIN + '">';
+    html += '<span class="rk872-mapattr">© OpenStreetMap</span>';
+    host.innerHTML = html;
+    S.mapTiles = (html.match(/rk872-tile/g) || []).length;
+  }
+
+  /* ── 6. 캡션·상태 표시 ─────────────────────────────────────────────────── */
+  function updateCaption(it) {
+    if (!it) return;
+    var nm = id('rk872Name'), cat = id('rk872Cat'), dist = id('rk872Dist'), src = id('rk872Src'), mini = id('rk872Mini');
+    if (nm) nm.textContent = it.name;
+    if (cat) cat.textContent = it.catLabel || catOf(it).label;
+    if (dist) dist.textContent = fmtDist(it.distKm);
+    if (src) {
+      var demo = it.srcKind === 'demo';
+      src.textContent = demo ? '데모 스트림' : '실영상';
+      src.classList.toggle('is-demo', demo);
+    }
+    if (mini) { mini.setAttribute('data-src-kind', it.srcKind); mini.setAttribute('data-cat', it.cat || ''); }
+    var fsn = id('rk872FsName');
+    if (fsn) fsn.textContent = it.name + ' · ' + fmtDist(it.distKm) + ' · ' + (it.catLabel || catOf(it).label) + (it.srcKind === 'demo' ? ' · 데모 스트림' : ' · 실영상');
+  }
+  function updateLoc() {
+    var el = id('rk872Loc'); if (!el) return;
+    var p = curPos();
+    el.textContent = (p && p.name) ? p.name : '현위치';
+  }
+  function dest() {
+    try {
+      var st = window.__talk && window.__talk.state;
+      var r = st && st.route;
+      if (r && r.d && isFinite(Number(r.d.lat)) && isFinite(Number(r.d.lng))) return { name: String(r.d.name || '도착지'), lat: Number(r.d.lat), lng: Number(r.d.lng) };
+    } catch (e0) {}
+    if (S.destOverride) return S.destOverride;
+    var p = curPos();
+    return { name: (p && p.name) ? p.name : '현재 위치', lat: p.lat, lng: p.lng };
+  }
+  function updateDest() {
+    var el = id('rk872Dest'); if (el) el.textContent = dest().name;
+    var go = id('rk872NavGo');
+    if (go) { go.setAttribute('href', navHref(S.nav)); go.setAttribute('data-nav', S.nav); }
+    var fb = id('rk872Fb');
+    if (fb) fb.setAttribute('href', webHref(S.nav));
+  }
+
+  /* ── 7. 기본 내비 3칩 (localStorage 기억) + 길안내 시작 링크 ────────────── */
+  function loadNav() {
+    var v = '';
+    try { v = String(localStorage.getItem(NAV_KEY) || ''); } catch (e) {}
+    S.nav = NAV_DEFS[v] ? v : 'tmap';
+    return S.nav;
+  }
+  function selectNav(k) {
+    if (!NAV_DEFS[k]) return S.nav;
+    S.nav = k;
+    try { localStorage.setItem(NAV_KEY, k); } catch (e) {}
+    updateNavUI(); updateDest();
+    return S.nav;
+  }
+  function updateNavUI() {
+    qall('#rk872NavRow .rk872-navchip').forEach(function (b) {
+      var on = b.getAttribute('data-nav') === S.nav;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  function navHref(k) {
+    k = k || S.nav; var d = dest();
+    var nm = encodeURIComponent(d.name);
+    var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
+    if (k === 'kakao') return 'kakaonavi://navi?destination=' + la + ',' + ln + '&dest_name=' + nm;
+    if (k === 'naver') return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
+    return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la;
+  }
+  function webHref(k) {
+    k = k || S.nav; var d = dest();
+    var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
+    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name) + ',' + la + ',' + ln;
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln + '&travelmode=driving';
+  }
+  function onNavGo() {
+    S.counters.navStarts++;
+    S.lastNavTry = { k: S.nav, href: navHref(S.nav), at: now() };
+    /* 폴백: 1.6초 뒤에도 화면이 그대로면 내비 앱이 안 열린 것 → 웹 지도 링크 안내 */
+    clearTimeout(S.fbTimer);
+    var fb = id('rk872Fb');
+    if (fb) { fb.hidden = true; fb.setAttribute('href', webHref(S.nav)); }
+    S.fbTimer = setTimeout(function () {
+      if (!S.open || document.visibilityState === 'hidden') return;
+      if (fb) fb.hidden = false;
+    }, 1600);
+  }
+  function toast(msg, ms) {
+    var el = id('rk872Toast'); if (!el) return;
+    el.textContent = msg; el.hidden = false;
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(function () { try { el.hidden = true; } catch (e0) {} }, ms || 2200);
+  }
+
+  /* ── 8. 상태 전환 (1화면 미니 ↔ 2화면 알약) ─────────────────────────────── */
+  function paintPhase() {
+    var mini = id('rk872Mini'), pill = id('rk872Pill'), tx = id('rk872PillTx');
+    if (mini) {
+      if (S.phase === 'mini') {
+        var wasHidden = mini.hidden;
+        mini.hidden = false;
+        if (wasHidden) { mini.classList.remove('is-unfold'); void mini.offsetWidth; mini.classList.add('is-unfold'); }
+      } else if (!mini.hidden) { mini.hidden = true; mini.classList.remove('is-unfold'); }
+    }
+    if (pill) {
+      var wantPill = (S.phase === 'pill' || S.phase === 'connecting');
+      pill.hidden = !wantPill;
+      if (wantPill) {
+        pill.classList.toggle('is-wait', S.phase === 'connecting');
+        if (tx) tx.textContent = S.phase === 'connecting' ? '영상 연결 중…' : '영상 대기 중 · 재시도';
+        pill.setAttribute('aria-label', S.phase === 'connecting' ? '앞길 영상 연결 중' : '영상 대기 중 — 탭하면 다시 연결');
+      }
+    }
+  }
+  function setPhase(ph, why) {
+    var prev = S.phase;
+    if (prev === ph) { paintPhase(); return; }
+    S.phase = ph;
+    S.lastTransition = { from: prev, to: ph, why: why || '', at: now() };
+    if (ph === 'mini') S.counters.expand++;
+    if (prev === 'mini' && ph === 'pill') S.counters.collapse++;
+    if (ph === 'pill') S.lastRetryAt = now();
+    paintPhase();
+  }
+
+  function expireBad(t) {
+    for (var k in S.bad) { if (S.bad.hasOwnProperty(k) && (t - S.bad[k]) > BAD_TTL) delete S.bad[k]; }
+  }
+  function nextCandidate() {
+    expireBad(now());
+    for (var i = 0; i < S.orderList.length; i++) {
+      var it = S.orderList[i];
+      if (!S.bad[it.id]) return it;
+    }
+    return null;
+  }
+
+  function teardownAttempt() {
+    try { if (S.hls) { S.hls.destroy(); S.hls = null; } } catch (e0) {}
+    var v = id('rk872Vid'), im = id('rk872Img');
+    if (v) { try { v.pause(); } catch (e1) {} try { v.removeAttribute('src'); } catch (e2) {} }
+    if (im) { im.hidden = true; try { im.removeAttribute('src'); } catch (e3) {} }
+  }
+
+  function attach(it, needsHold) {
+    teardownAttempt();
+    S.cur = it;
+    S.attempt = { it: it, startedAt: now(), deadSince: 0, aliveSince: 0, needsHold: !!needsHold, kind: it.kind === 'img' ? 'img' : 'video', lastT: -1, lastAdv: 0 };
+    S.attachCount++;
+    S.lastAttach = { id: it.id, name: it.name, at: now(), needsHold: !!needsHold };
+    updateCaption(it);
+    var v = id('rk872Vid'), im = id('rk872Img');
+    if (it.kind === 'img') {
+      if (v) v.hidden = true;
+      if (im) { im.hidden = false; try { im.src = it.stream; } catch (e0) {} }
+      return;
+    }
+    if (im) im.hidden = true;
+    if (!v) return;
+    v.hidden = false;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
+    try { v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('loop', ''); } catch (e1) {}
+    try { v.crossOrigin = 'anonymous'; } catch (e2) {}
+    if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+      try {
+        var h = new window.Hls({ capLevelToPlayerSize: true, liveSyncDurationCount: 2 });
+        h.loadSource(it.stream); h.attachMedia(v);
+        S.hls = h;
+      } catch (eH) { try { v.src = it.stream; } catch (eH2) {} }
+    } else {
+      try { v.src = it.stream; } catch (e3) {}
+    }
+    try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+  }
+
+  function aliveNow() {
+    var a = S.attempt; if (!a) return false;
+    var t = now();
+    if (a.kind === 'img') {
+      var im = id('rk872Img');
+      return !!(im && !im.hidden && im.complete && im.naturalWidth > 0);
+    }
+    var v = id('rk872Vid');
+    if (!v || v.hidden) return false;
+    if (v.error) return false;
+    if (v.currentTime !== a.lastT) { a.lastT = v.currentTime; a.lastAdv = t; }
+    if (!a.lastAdv) a.lastAdv = a.startedAt;
+    return (v.readyState >= 2) && ((t - a.lastAdv) < 900);
+  }
+
+  function healthTick() {
+    if (!S.open || S.fs || document.hidden) return;
+    var t = now();
+    var a = S.attempt;
+    if (!a) return;
+    if (aliveNow()) {
+      a.deadSince = 0;
+      if (!a.aliveSince) a.aliveSince = t;
+      if (S.phase === 'mini') return;
+      if (!a.needsHold) { setPhase('mini', S.phase === 'pill' ? 'manual-reconnect' : 'first-frame'); return; }
+      if (t - a.aliveSince >= HYST) { setPhase('mini', S.phase === 'pill' ? 'reconnect-3s' : 'stable-3s'); return; }
+    } else {
+      a.aliveSince = 0;
+      if (!a.deadSince) a.deadSince = t;
+      if (t - a.deadSince >= HYST) failCurrent('signal-lost');
+    }
+  }
+
+  function failCurrent(reason) {
+    var a = S.attempt; if (!a) return;
+    var it = a.it;
+    S.bad[it.id] = now();
+    S.fails[it.id] = (S.fails[it.id] || 0) + 1;
+    S.lastFail = { id: it.id, name: it.name, reason: reason || '', at: now() };
+    teardownAttempt();
+    S.attempt = null;
+    var prev = S.phase;
+    var c = nextCandidate();
+    if (c) {
+      if (prev === 'mini') { S.counters.switch++; setPhase('connecting', 'switch-next'); }
+      attach(c, prev === 'pill');
+      return;
+    }
+    setPhase('pill', 'all-failed');
+  }
+
+  /* ── 9. 실서버 CCTV 목록 재사용 (고속도로·전용도로·시내도로 통합) ───────── */
+  function fetchCandidates(reason) {
+    if (S.fetching) return;
+    var p = curPos();
+    S.fetching = true; S.fetchErr = ''; S.http = 0; S.lastFetchAt = now(); S.fetchCount++;
+    S.lastFetchReason = reason || '';
+    var u = API + '/api/cctv?lat=' + Number(p.lat).toFixed(5) + '&lng=' + Number(p.lng).toFixed(5) + '&radiusKm=45&limit=40&road=&_=' + now();
+    S.lastUrl = u;
+    fetch(u, { cache: 'no-store' }).then(function (r) {
+      S.http = r.status;
+      if (!r.ok) { var er = new Error('http ' + r.status); er.http = r.status; throw er; }
+      return r.json();
+    }).then(function (j) {
+      S.fetching = false;
+      if (j && j.ok === false && !(j.items && j.items.length)) {
+        var code = j.needLoc ? 'needLoc' : (j.timeout ? 'timeout' : String(j.error || (j.delayed ? 'delayed' : 'fail')));
+        S.fetchErr = code;
+        onItems([], code);
+        return;
+      }
+      if (j && j.needLoc) { S.fetchErr = 'needLoc'; onItems([], 'needLoc'); return; }
+      onItems((j && j.items) || [], '');
+    })['catch'](function (e) {
+      S.fetching = false;
+      S.fetchErr = (e && e.http) ? ('http' + e.http) : String((e && e.message) || e || 'fetch');
+      onItems([], S.fetchErr);
+    });
+  }
+
+  function onItems(list, err) {
+    var p = curPos();
+    S.pos = p; S.headingNow = curHeading();
+    S.items = normalize(list, p);
+    S.orderList = orderCandidates(S.items, p, S.headingNow);
+    S.orderIds = S.orderList.map(function (x) { return x.id; });
+    S.reorderKey = p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',' + (S.headingNow == null ? '-' : Math.round(S.headingNow / 10));
+    updateDest();
+    if (err === 'needLoc') toast('위치 권한을 허용하면 주변 CCTV를 찾을 수 있어요');
+    if (S.phase === 'idle') return;
+    if (S.attempt) return;
+    if (S.phase === 'connecting' || S.phase === 'pill') {
+      var c = nextCandidate();
+      if (c) attach(c, S.phase === 'pill');
+      else setPhase('pill', err || 'empty');
+    }
+  }
+
+  function pillRetryTick() {
+    if (!S.open || S.fs || S.phase !== 'pill' || S.attempt || S.fetching) return;
+    var t = now();
+    if (t - S.lastRetryAt < HYST) return;
+    S.lastRetryAt = t; S.retries++;
+    if (!S.items.length || (t - S.lastFetchAt) > 15000) { fetchCandidates('pill-retry'); return; }
+    expireBad(t);
+    var c = nextCandidate();
+    if (!c) { S.bad = {}; c = nextCandidate(); }
+    if (c) attach(c, true);
+    else if ((t - S.lastFetchAt) > 15000) fetchCandidates('pill-retry');
+  }
+
+  function pillClick() {
+    S.pillTaps++;
+    if (!S.open) return;
+    if (S.phase === 'connecting') {
+      if (!S.fetching && !S.attempt) fetchCandidates('pill-tap');
+      return;
+    }
+    if (S.phase !== 'pill') return;
+    S.manualRetries++;
+    if (S.fetching) return;
+    if (S.attempt && aliveNow()) { setPhase('mini', 'pill-tap'); return; }
+    S.bad = {};
+    var c = nextCandidate();
+    if (c) { attach(c, false); S.lastRetryAt = now(); }
+    else { S.lastRetryAt = 0; fetchCandidates('manual'); }
+  }
+
+  /* ── 10. 위치·방향 변화 시 재정렬 ───────────────────────────────────────── */
+  function reorder(reason) {
+    if (!S.open) return;
+    var p = curPos(), h = curHeading();
+    var key = p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',' + (h == null ? '-' : Math.round(h / 10));
+    if (reason !== 'force' && key === S.reorderKey) return;
+    S.reorderKey = key; S.pos = p; S.headingNow = h;
+    S.orderList = orderCandidates(S.items, p, h);
+    S.orderIds = S.orderList.map(function (x) { return x.id; });
+    updateLoc(); updateDest();
+    if (!S.orderList.length) {
+      /* 전방 ±60° 안에 실영상 CCTV가 없다 → 2화면 알약 */
+      if (S.attempt) {
+        teardownAttempt(); S.attempt = null;
+        setPhase('pill', 'no-forward');
+      }
+      return;
+    }
+    var top1 = S.orderList[0];
+    if (S.attempt) {
+      var curId = S.attempt.it.id;
+      var stillIn = false;
+      for (var i = 0; i < S.orderList.length; i++) if (S.orderList[i].id === curId) { stillIn = true; break; }
+      var mustSwitch = (reason === 'force') ? (top1.id !== curId) : (!stillIn);
+      if (mustSwitch) {
+        S.counters.switch++;
+        teardownAttempt(); S.attempt = null;
+        if (S.phase === 'mini') setPhase('connecting', 'heading-switch');
+        attach(top1, S.phase === 'pill');
+      }
+    } else if (reason === 'force' && (S.phase === 'pill' || S.phase === 'connecting') && S.items.length) {
+      attach(top1, false);
+    }
+  }
+
+  /* ── 11. 전체화면 확대 ↔ 재탭 복귀 ──────────────────────────────────────── */
+  function openFs() {
+    if (!S.open || S.fs || !S.cur) return;
+    S.miniTaps++;
+    S.fs = true; S.counters.fsOpen++;
+    var fs = id('rk872Fs'); if (!fs) return;
+    var fv = id('rk872FsVid'), fi = id('rk872FsImg');
+    updateCaption(S.cur);
+    try { if (S.fsHls) { S.fsHls.destroy(); S.fsHls = null; } } catch (e0) {}
+    if (S.cur.kind === 'img') {
+      if (fv) fv.hidden = true;
+      if (fi) { fi.hidden = false; try { fi.src = S.cur.stream; } catch (e1) {} }
+    } else {
+      if (fi) fi.hidden = true;
+      if (fv) {
+        fv.hidden = false; fv.muted = true; fv.playsInline = true; fv.loop = true;
+        try { fv.crossOrigin = 'anonymous'; } catch (e2) {}
+        if (S.cur.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+          try {
+            var h = new window.Hls({ capLevelToPlayerSize: true });
+            h.loadSource(S.cur.stream); h.attachMedia(fv); S.fsHls = h;
+          } catch (eH) { try { fv.src = S.cur.stream; } catch (eH2) {} }
+        } else { try { fv.src = S.cur.stream; } catch (e3) {} }
+        try { var pr = fv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+      }
+    }
+    var mv = id('rk872Vid'); if (mv) { try { mv.pause(); } catch (e5) {} }
+    fs.hidden = false;
+    fs.classList.remove('is-unfold'); void fs.offsetWidth; fs.classList.add('is-unfold');
+  }
+  function closeFs(fromPop) {
+    if (!S.fs) return;
+    S.fs = false; S.counters.fsClose++;
+    try { if (S.fsHls) { S.fsHls.destroy(); S.fsHls = null; } } catch (e0) {}
+    var fv = id('rk872FsVid'), fi = id('rk872FsImg'), fs = id('rk872Fs');
+    if (fv) { try { fv.pause(); } catch (e1) {} try { fv.removeAttribute('src'); } catch (e2) {} try { fv.load(); } catch (e3b) {} }
+    if (fi) { fi.hidden = true; try { fi.removeAttribute('src'); } catch (e3) {} }
+    if (fs) { fs.hidden = true; fs.classList.remove('is-unfold'); }
+    var mv = id('rk872Vid');
+    if (mv && S.phase === 'mini') {
+      try { var pr = mv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+      if (S.attempt) S.attempt.lastAdv = now();
+    }
+    paintPhase();
+    if (S.open) renderMap();
+  }
+
+  /* ── 12. 열기 / 닫기 (← 뒤로 LIFO) ───────────────────────────────────────── */
+  function open() {
+    buildDom();
+    if (S.open) return;
+    loadNav();
+    S.open = true; S.opens++;
+    S.bad = {}; S.fails = {};
+    S.phase = 'idle'; S.attempt = null; S.cur = null; S.items = []; S.orderList = []; S.orderIds = [];
+    S.fetchErr = ''; S.fetching = false; S.http = 0; S.fs = false; S.lastRetryAt = 0;
+    S.reorderKey = ''; S.lastTransition = null; S.lastFail = null; S.lastAttach = null;
+    S.pos = curPos(); S.headingNow = curHeading();
+    var root = id('rk872Root'); if (root) root.hidden = false;
+    document.documentElement.classList.add('rk872-on');
+    updateLoc(); updateNavUI(); updateDest();
+    S.phase = 'connecting'; paintPhase();
+    renderMap(); updateDest();
+    fetchCandidates('open');
+    if (!S.healthTimer) S.healthTimer = setInterval(healthTick, TICK_MS);
+    if (!S.retryTimer) S.retryTimer = setInterval(pillRetryTick, 700);
+    if (!S.reorderTimer) S.reorderTimer = setInterval(function () { if (S.open) reorder('watch'); }, 1200);
+    startGeoWatch();
+  }
+  function close(fromPop) {
+    if (!S.open) return;
+    if (S.fs) closeFs(true);
+    S.open = false; S.closes++;
+    clearInterval(S.healthTimer); S.healthTimer = 0;
+    clearInterval(S.retryTimer); S.retryTimer = 0;
+    clearInterval(S.reorderTimer); S.reorderTimer = 0;
+    stopGeoWatch();
+    teardownAttempt(); S.attempt = null; S.cur = null;
+    S.phase = 'idle'; paintPhase();
+    clearTimeout(S.fbTimer);
+    var fb = id('rk872Fb'); if (fb) fb.hidden = true;
+    var root = id('rk872Root'); if (root) root.hidden = true;
+    document.documentElement.classList.remove('rk872-on');
+  }
+
+  /* ── 13. 검증 API ──────────────────────────────────────────────────────── */
+  function state() {
+    var root = id('rk872Root'), top = id('rk872Top'), mini = id('rk872Mini'), pill = id('rk872Pill'), fs = id('rk872Fs'), v = id('rk872Vid');
+    var T = window.__talk || {};
+    var wc = null;
+    try { wc = document.querySelector('#pfDeck .tr-pf-card[data-pf="' + WIP_KEY + '"]'); } catch (e0) {}
+    return {
+      version: VERSION, open: S.open, opens: S.opens, closes: S.closes, phase: S.phase, fs: S.fs,
+      heading: curHeading(), pos: curPos(), orderIds: S.orderIds.slice(), items: S.items.length,
+      cur: S.cur ? { id: S.cur.id, name: S.cur.name, distKm: S.cur.distKm, cat: S.cur.cat, catLabel: S.cur.catLabel, srcKind: S.cur.srcKind, kind: S.cur.kind, stream: shortSrc(S.cur.stream), bearing: S.cur.bearing } : null,
+      attempt: S.attempt ? { id: S.attempt.it.id, name: S.attempt.it.name, needsHold: S.attempt.needsHold, kind: S.attempt.kind, aliveSince: S.attempt.aliveSince, deadSince: S.attempt.deadSince } : null,
+      fetch: { count: S.fetchCount, loading: S.fetching, err: S.fetchErr, http: S.http, lastUrl: shortSrc(S.lastUrl || '') },
+      counters: clone(S.counters), retries: S.retries, manualRetries: S.manualRetries, pillTaps: S.pillTaps, miniTaps: S.miniTaps,
+      nav: S.nav, href: navHref(S.nav), dest: dest(), web: webHref(S.nav), lastNavTry: S.lastNavTry || null,
+      lastTransition: S.lastTransition ? clone(S.lastTransition) : null, lastFail: S.lastFail ? clone(S.lastFail) : null,
+      lastAttach: S.lastAttach ? clone(S.lastAttach) : null,
+      mini: { shown: !!(mini && !mini.hidden), rect: rectOf(mini), anim: mini ? getComputedStyle(mini).animationName : '', srcKind: mini ? (mini.getAttribute('data-src-kind') || '') : '' },
+      pill: { shown: !!(pill && !pill.hidden), rect: rectOf(pill), text: clean(pill ? pill.textContent : ''), wait: !!(pill && pill.classList.contains('is-wait')) },
+      video: v ? { ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, err: !!v.error, src: shortSrc(v.currentSrc || v.src || '') } : null,
+      fsEl: fs ? { hidden: fs.hidden } : null,
+      rootHidden: root ? root.hidden : null,
+      top: top ? { h: Math.round(top.getBoundingClientRect().height), disp: getComputedStyle(top).display } : null,
+      stage: rectOf(id('rk872Stage')),
+      toast: (function () { var t = id('rk872Toast'); return t ? { hidden: t.hidden, text: clean(t.textContent) } : null; })(),
+      fb: (function () { var a = id('rk872Fb'); return a ? { hidden: a.hidden, href: a.getAttribute('href') } : null; })(),
+      navGoHref: (function () { var a = id('rk872NavGo'); return a ? a.getAttribute('href') : ''; })(),
+      widget: (function () {
+        try {
+          var c = wc;
+          return { added: !!c, inOrder: (T.PF_DECK_ORDER || []).indexOf(WIP_KEY), inVis: (T.PF_VISIBLE_ORDER || []).indexOf(WIP_KEY), centered: !!(c && c.classList.contains('is-c')), rect: rectOf(c), dots: document.querySelectorAll('#pfDots i').length, visOrder: (T.PF_VISIBLE_ORDER || []).slice() };
+        } catch (e2) { return { added: false }; }
+      })(),
+      mapTiles: S.mapTiles || 0, attachCount: S.attachCount
+    };
+  }
+
+  /* ── 14. 시작 ───────────────────────────────────────────────────────────── */
+  function init() {
+    loadNav();
+    try { document.addEventListener('click', onDocClickCapture, true); } catch (e0) {}
+    ensureWidget();
+    setTimeout(ensureWidget, 350);
+    setTimeout(ensureWidget, 1100);
+    setInterval(function () { if (!S.widget.added) ensureWidget(); }, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  window.__rk872 = {
+    version: VERSION, WIP_KEY: WIP_KEY, HYST: HYST, FWD_DEG: FWD_DEG, NAV_KEY: NAV_KEY, NAV_DEFS: NAV_DEFS,
+    open: open, close: close, ensureWidget: ensureWidget, buildDom: buildDom,
+    openFs: openFs, closeFs: closeFs,
+    selectNav: selectNav, navHref: navHref, webHref: webHref,
+    refresh: function (why) { reorder('force'); renderMap(); if (S.open && !S.attempt && S.phase !== 'mini') { if (S.items.length) { var c = nextCandidate(); if (c) attach(c, S.phase === 'pill'); } else fetchCandidates(why || 'refresh'); } return state(); },
+    retry: function () { pillClick(); return state(); },
+    simulateFetch: function () { fetchCandidates('api'); },
+    setMotion: function (m) {
+      m = m || {};
+      if (m.lat != null && m.lng != null && isFinite(Number(m.lat)) && isFinite(Number(m.lng))) S.posOverride = { lat: Number(m.lat), lng: Number(m.lng), name: String(m.name || '') };
+      if ('heading' in m) S.headingOverride = (m.heading == null ? null : Number(m.heading));
+      if (m.dest) S.destOverride = { name: String(m.dest.name || '도착지'), lat: Number(m.dest.lat), lng: Number(m.dest.lng) };
+      if (m.clearDest) S.destOverride = null;
+      if (S.open) { reorder('force'); renderMap(); updateDest(); }
+      return state();
+    },
+    order: function (items, pos, heading) {
+      var list = (items || []).map(function (it, i) {
+        return { id: String(it.id || ('c' + i)), name: it.name || '', lat: Number(it.lat), lng: Number(it.lng), distKm: it.distKm, road: it.road || '', kind: it.kind || 'mp4', stream: it.stream || 'x' };
+      });
+      return orderIdsOf(list, { lat: Number(pos.lat), lng: Number(pos.lng) }, (heading === undefined ? null : heading));
+    },
+    state: state
+  };
+})();

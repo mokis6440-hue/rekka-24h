@@ -1,0 +1,294 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v872-roadview.css — 78번 [작업중] 레키로드뷰 (로컬 미리보기 전용)
+
+   · 홈 캐러셀 [작업중] 레키로드뷰 위젯 → 새 오버레이 (#rk872Root) — 기존 내비·지도·음성 0수정.
+   · 공통 rk-aurora-shell 재사용: .rk-shell.rk-shell-light(80/15/5 오로라 크리스탈)
+     · 80% 단단한 밝은 바탕(지도·독) · 15% 유리(상단 50px 막대·캡션·알약) · 5% 살아있는 모션(라이브 점·카펫 펼침)
+   · 상단 중앙 고정 실시간 CCTV 레이어:
+       1화면  #rk872Mini  16:9 둥근 미니 창 (가로 약 210px · 위→아래 카펫 펼침) — 1탭 전체화면
+       2화면  #rk872Pill  채팅 입력바만한 슬림 가로 알약 (● 영상 대기 중 · 재시도) — 검은 박스 0
+   · 하단: 기본 내비 3칩 [TMAP](기본·화물차) · [카카오] · [네이버] · [길안내 시작] · [← 뒤로 56px]
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.rk872-root,
+.rk872-root * { box-sizing: border-box; }
+
+.rk872-root.rk-shell.rk-shell-light {
+  --rk872-ink: #0b2a45;
+  --rk872-muted: #4b6f8f;
+  --rk872-line: rgba(90, 150, 205, .24);
+  --rk872-line-strong: rgba(90, 150, 205, .45);
+  --rk872-accent: #0ea5e9;
+  --rk872-accent-2: #0369a1;
+  --rk872-glass: rgba(255, 255, 255, .86);
+  --rk872-shadow: 0 14px 30px -14px rgba(6, 40, 90, .55);
+  --rk872-mini-w: 210px;
+  position: fixed; inset: 0; z-index: 100520;
+  display: flex; flex-direction: column;
+  overflow: hidden; overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--rk872-ink);
+}
+.rk872-root[hidden] { display: none !important; }
+.rk872-root [hidden] { display: none !important; }
+
+/* ── 상단 50px 유리 막대 (rk-shell-topbar 공통 계약) ─────────────────────── */
+.rk872-top.rk-shell-topbar { gap: 6px; }
+.rk872-id {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: baseline; gap: 7px;
+  white-space: nowrap; overflow: hidden;
+}
+.rk872-tit { font-size: 16px; font-weight: 900; letter-spacing: -.3px; color: #0b2a45; flex: 0 0 auto; }
+.rk872-sub { font-size: 11px; font-weight: 800; color: #2f7a9c; letter-spacing: -.1px; overflow: hidden; text-overflow: ellipsis; }
+.rk872-loc {
+  flex: 0 0 auto; max-width: 38%; height: 26px; padding: 0 9px;
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 8px; background: rgba(14, 90, 150, .08); border: 1px solid var(--rk872-line);
+  font-size: 11px; font-weight: 900; color: #0b3a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk872-loc::before { content: ""; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #0ea5e9; box-shadow: 0 0 0 2px rgba(14, 165, 233, .2); }
+
+/* ── 지도 무대 ────────────────────────────────────────────────────────────── */
+.rk872-stage {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  margin: 8px 8px 0; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, #e8f3ff 0%, #d7e9fb 100%);
+  border: 1px solid var(--rk872-line);
+  box-shadow: 0 12px 28px -18px rgba(10, 45, 90, .55);
+}
+.rk872-map { position: absolute; inset: 0; overflow: hidden; }
+.rk872-map .rk872-tile {
+  position: absolute; width: 256px; height: 256px; max-width: none;
+  user-select: none; -webkit-user-drag: none; pointer-events: none;
+  opacity: .96;
+}
+.rk872-mapattr { position: absolute; right: 5px; bottom: 4px; font-size: 8px; font-weight: 700; color: rgba(11, 42, 69, .55); pointer-events: none; }
+.rk872-pin {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px;
+  transform: translate(-50%, -62%);
+  filter: drop-shadow(0 5px 6px rgba(10, 45, 90, .35));
+  pointer-events: none; z-index: 2;
+}
+.rk872-pinring {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; background: rgba(14, 165, 233, .28); border: 2px solid rgba(14, 165, 233, .55);
+  animation: rk872PinPulse 1.9s ease-out infinite; pointer-events: none; z-index: 1;
+}
+@keyframes rk872PinPulse {
+  0% { transform: scale(.7); opacity: .9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* ── 상단 중앙 CCTV 레이어 (미니 16:9 ↔ 슬림 알약) ───────────────────────── */
+.rk872-layer {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 20; width: calc(100% - 12px);
+  display: flex; justify-content: center; pointer-events: none;
+}
+.rk872-mini {
+  pointer-events: auto; position: relative;
+  width: min(var(--rk872-mini-w), 60vw); aspect-ratio: 16 / 9;
+  border-radius: 16px; overflow: hidden;
+  background: #0c1b2e;
+  border: 1px solid rgba(150, 205, 250, .65);
+  box-shadow: 0 14px 30px -12px rgba(4, 25, 60, .62), 0 0 0 1px rgba(255, 255, 255, .35) inset;
+  cursor: pointer; touch-action: manipulation;
+  transform-origin: 50% 0%;
+  -webkit-user-select: none; user-select: none;
+}
+.rk872-mini:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+/* 「카펫 펼침」 — 위→아래로 스르륵 내려오는 통일 모션 */
+.rk872-mini.is-unfold { animation: rk872Carpet .42s cubic-bezier(.2, .82, .22, 1) both; }
+@keyframes rk872Carpet {
+  0%   { opacity: 0; transform: translateY(-26px) scaleY(.82); }
+  60%   { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+.rk872-vid, .rk872-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; background: #0c1b2e;
+}
+.rk872-expand {
+  position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(6, 20, 40, .42); border: 1px solid rgba(255, 255, 255, .5);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #fff; font-size: 13px; font-weight: 900; line-height: 1;
+  pointer-events: none;
+}
+.rk872-cap {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 16px 8px 5px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: linear-gradient(180deg, rgba(4, 16, 34, 0) 0%, rgba(4, 16, 34, .76) 100%);
+  color: #fff; pointer-events: none;
+}
+.rk872-name { font-size: 11px; font-weight: 800; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk872-meta { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; letter-spacing: -.1px; white-space: nowrap; }
+.rk872-livedot {
+  width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #ff3b5c;
+  box-shadow: 0 0 0 2px rgba(255, 59, 92, .26); animation: rk872LivePulse 1.25s ease-in-out infinite;
+}
+@keyframes rk872LivePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.78); } }
+.rk872-cat { padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); }
+.rk872-srcbadge {
+  margin-left: auto; padding: 0 5px; border-radius: 5px;
+  font-size: 8px; font-weight: 900; letter-spacing: .1px;
+  background: rgba(52, 211, 153, .92); color: #04331f;
+}
+.rk872-srcbadge.is-demo { background: rgba(251, 191, 36, .95); color: #3b2500; }
+
+/* 2화면 — 슬림 가로 알약 (검은 박스 금지 · 입력바 높이 정도) */
+.rk872-pill {
+  pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; max-width: 86%; padding: 0 16px; margin: 0;
+  border-radius: 999px; border: 1px solid var(--rk872-line-strong);
+  background: var(--rk872-glass);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: var(--rk872-ink); font-family: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.2px;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 8px 20px -10px rgba(6, 40, 90, .55);
+}
+.rk872-pill:active { transform: scale(.97); }
+.rk872-pilldot {
+  width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%;
+  background: #ff3b5c; box-shadow: 0 0 0 3px rgba(255, 59, 92, .18);
+  animation: rk872LivePulse 1.25s ease-in-out infinite;
+}
+.rk872-pill.is-wait .rk872-pilldot { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, .2); }
+
+/* 웹 지도 폴백 링크 (내비 앱이 안 열렸을 때만) */
+.rk872-fb {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  z-index: 40; max-width: 92%; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); border: 1px solid var(--rk872-line-strong);
+  color: #0b3a5c !important; font-size: 12px; font-weight: 900; text-decoration: none !important; white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(6, 40, 90, .6); cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 토스트 */
+.rk872-toast {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  z-index: 30; max-width: 88%; padding: 7px 12px; border-radius: 999px;
+  background: rgba(8, 27, 52, .88); color: #eaf6ff; font-size: 11.5px; font-weight: 800;
+  box-shadow: 0 8px 20px -10px rgba(2, 12, 30, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── 하단 독: 내비 3칩 · 길안내 시작 · ← 뒤로 ─────────────────────────────── */
+.rk872-dock {
+  position: relative; z-index: 3; flex: 0 0 auto;
+  padding: 8px 10px 0;
+  display: flex; flex-direction: column; gap: 5px;
+  background: linear-gradient(180deg, rgba(246, 251, 255, 0) 0%, rgba(246, 251, 255, .9) 26%);
+}
+.rk872-navrow { display: flex; gap: 6px; }
+.rk872-navchip {
+  flex: 1 1 0; min-width: 0; height: 40px; padding: 0 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border-radius: 12px; border: 1px solid var(--rk872-line-strong);
+  background: rgba(255, 255, 255, .78);
+  color: #2a567a; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.2px; line-height: 1.05;
+  cursor: pointer; touch-action: manipulation;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease, transform .1s ease;
+}
+.rk872-navchip small { font-size: 9px; font-weight: 800; opacity: .8; letter-spacing: 0; }
+.rk872-navchip:active { transform: scale(.97); }
+.rk872-navchip.is-on {
+  background: linear-gradient(135deg, #38bdf8 0%, #1d6fe0 62%, #0f55b4 100%);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 8px 18px -9px rgba(2, 60, 140, .9);
+}
+.rk872-navchip.is-on small { opacity: .92; }
+.rk872-destline {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: 11px; font-weight: 800; color: var(--rk872-muted); line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk872-destline b { color: #0b3a5c; font-weight: 900; }
+.rk872-navi {
+  height: 48px; margin: 0; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: linear-gradient(135deg, #06b6d4 0%, #0e7490 55%, #155e75 100%);
+  color: #fff !important; text-decoration: none !important;
+  font-size: 17px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: 0 10px 22px -12px rgba(2, 60, 140, .9);
+  cursor: pointer; touch-action: manipulation;
+}
+.rk872-navi:active { transform: scale(.985); }
+.rk872-navi span[aria-hidden] { font-size: 18px; line-height: 1; }
+.rk872-foot.rk-shell-foot { padding: 2px 0 calc(6px + env(safe-area-inset-bottom, 0px)); }
+.rk872-foot .rk-shell-back { max-width: none; }
+
+/* ── 전체화면 확대 (미니 1탭 ↔ 재탭 복귀) ─────────────────────────────────── */
+.rk872-fs {
+  position: fixed; inset: 0; z-index: 100600;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(3, 8, 18, .97);
+  cursor: pointer;
+}
+.rk872-fs.is-open { animation: rk872FsIn .22s ease-out both; }
+@keyframes rk872FsIn { 0% { opacity: 0; transform: scale(.97); } 100% { opacity: 1; transform: scale(1); } }
+.rk872-fs-vid, .rk872-fs-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.rk872-fs-top {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 26px;
+  display: flex; align-items: center; gap: 8px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .66) 0%, rgba(0, 0, 0, 0) 100%);
+  color: #fff; pointer-events: none;
+}
+.rk872-fs-top b { font-size: 13px; font-weight: 900; letter-spacing: -.2px; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rk872-fs-x {
+  pointer-events: auto; margin-left: auto; width: 36px; height: 36px; flex: 0 0 36px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(255, 255, 255, .16); color: #fff; font-size: 15px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit;
+}
+.rk872-fs-x:active { transform: scale(.94); }
+.rk872-fs-hint {
+  position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 2; padding: 6px 12px; border-radius: 999px;
+  background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .16);
+  color: #dbeafe; font-size: 11.5px; font-weight: 800; white-space: nowrap; pointer-events: none;
+}
+.rk872-fs.is-unfold { animation: rk872FsUnfold .28s cubic-bezier(.2, .82, .22, 1) both; }
+@keyframes rk872FsUnfold { 0% { opacity: 0; transform: translateY(-14px) scaleY(.2); } 100% { opacity: 1; transform: none; } }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   홈 캐러셀 [작업중] 레키로드뷰 위젯 카드 (기존 카드·순서 무변경)
+   ══════════════════════════════════════════════════════════════════════════ */
+.tr-pf-card[data-pf="wiproadview"] .tr-pf-art {
+  background: linear-gradient(160deg, #22d3ee 0%, #0ea5e9 46%, #1e3a8a 100%) !important;
+}
+.tr-pf-card[data-pf="wiproadview"] .rk872-wip-emoji {
+  position: relative; font-size: 54px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(2, 24, 46, .35));
+  animation: trPfFloat 3.6s ease-in-out infinite;
+}
+.tr-pf-card[data-pf="wiproadview"]:not(.is-c) .rk872-wip-emoji { animation: none; font-size: 40px; }
+.tr-pf-card[data-pf="wiproadview"] .rk872-wip-tag {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  font-size: 8.5px; font-weight: 900; letter-spacing: .2px; color: #fff; white-space: nowrap;
+  background: rgba(6, 20, 44, .42); border: 1px solid rgba(255, 255, 255, .6); padding: 1px 8px; border-radius: 999px;
+}
+.tr-pf-card[data-pf="wiproadview"] .tr-pf-lb b { font-size: 11.5px; letter-spacing: -.7px; }
+
+/* ── 360 좁은 폰 컴팩트 ──────────────────────────────────────────────────── */
+@media (max-width: 380px) {
+  .rk872-root.rk-shell.rk-shell-light { --rk872-mini-w: 198px; }
+  .rk872-tit { font-size: 15px; }
+  .rk872-sub { font-size: 10px; }
+  .rk872-navi { height: 46px; font-size: 16px; }
+}
+@media (min-width: 1024px) {
+  .rk872-stage { margin: 8px 12px 0; }
+  .rk872-dock { padding: 8px 12px 0; }
+  .rk872-root.rk-shell.rk-shell-light { --rk872-mini-w: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-pf-card[data-pf="wiproadview"] .rk872-wip-emoji { animation: none !important; }
+  .rk872-mini.is-unfold, .rk872-fs.is-unfold, .rk872-fs.is-open { animation: none !important; }
+  .rk872-pinring, .rk872-livedot, .rk872-pilldot { animation: none !important; }
+}
