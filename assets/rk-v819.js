@@ -758,7 +758,7 @@
   function invoiceTableRows(c) {
     var d = S();
     var rows = [];
-    var kmT = c.tow.on ? (c.tow.manual ? (c.tow.km + 'km · 협의금액') : String(c.tow.rounded || c.tow.km) + 'km') : '—';
+    var kmT = c.tow.on ? (c.tow.manual ? ((c.tow.km > 0 ? c.tow.km + 'km · ' : '') + '협의금액') : String(c.tow.rounded || c.tow.km) + 'km') : '—';
     var towNote = '';
     if (c.tow.on) {
       if (c.tow.manual) towNote = '협의';
@@ -1074,7 +1074,7 @@
     setVal('r819biz-addr', d.biz.addr || ''); setVal('r819biz-tel', d.biz.tel || '');
     /* 동의서 요금 5행 */
     var segL = segOf(c.seg).label;
-    var kmL = c.tow.on ? (c.tow.manual ? (c.tow.km + 'km · 협의') : ((c.tow.rounded || c.tow.km) + 'km')) : '—';
+    var kmL = c.tow.on ? (c.tow.manual ? ((c.tow.km > 0 ? c.tow.km + 'km · ' : '') + '협의') : ((c.tow.rounded || c.tow.km) + 'km')) : '—';
     setTxt('r819CTowSub', c.tow.on ? (segL + ' · ' + kmL) : '미선택');
     setTxt('r819CTowAmt', c.tow.on ? wonW(c.tow.amount) : '미선택');
     setHtml('r819CTowLines', c.tow.on ? [('<div class="ln">' + esc(c.segLabel) + ' · ' + esc(kmL) + ' → <b>' + wonW(c.tow.amount) + '</b></div>'), (c.tow.manual ? '<div class="ln">협의 금액 직접 입력 (자동 ' + wonW(c.tow.autoAmount || 0) + ')</div>' : '')].join('') : '<div class="ln">요금표에서 구간·거리를 고르면 자동으로 들어와요.</div>');
