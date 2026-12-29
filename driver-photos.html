@@ -214,9 +214,15 @@
     rec.weatherNow = j.weatherNow || '기상 확인 중';
     return rec;
   }
-  function reloadFromApi() {
+  function reloadFromApi(tries) {
+    tries = (tries === undefined) ? 1 : tries;
     return apiJson('GET', S.token).then(function (r) {
-      if (r.status === 404 || !r.json || r.json.ok !== true) { showBlock(); return null; }
+      if (r.status === 404) { showBlock(); return null; }
+      if (r.status >= 500 && tries > 0) {
+        /* 일시적 서버 오류는 한 번 더 시도 (바로 차단 화면으로 보내지 않는다) */
+        return new Promise(function (res) { setTimeout(res, 500); }).then(function () { return reloadFromApi(tries - 1); });
+      }
+      if (!r.json || r.json.ok !== true) { showBlock(); return null; }
       var rec = recFromDto(r.json);
       if (!rec) { showBlock(); return null; }
       S.rec = rec; S.ready = true; S.blocked = false;
