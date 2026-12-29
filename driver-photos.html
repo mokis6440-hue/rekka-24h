@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef6ff">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>기사님 사진 4단계 · 렉카연대</title>
+<link rel="stylesheet" href="assets/rk-v873-driver-photos.css?v=873">
+</head>
+<body class="rk873-body" data-rk873-page="driver">
+<div class="rk873-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<main id="rk873App" class="rk873-app" hidden>
+  <header class="rk873-top" id="rk873Top">
+    <div class="rk873-caserow">
+      <span class="rk873-brand">렉카연대</span>
+      <span class="rk873-no" id="rk873No"></span>
+      <span class="rk873-car" id="rk873Car"></span>
+    </div>
+    <div class="rk873-addrrow">
+      <span aria-hidden="true">📍</span>
+      <span class="rk873-addr" id="rk873Addr"></span>
+    </div>
+    <div class="rk873-whenrow">
+      <span class="rk873-when">📅 <b id="rk873WhenTx">—</b></span>
+      <span class="rk873-wx">🌤 <b id="rk873WeatherTx">기상 확인 중</b></span>
+    </div>
+    <div class="rk873-toprow">
+      <a class="rk873-tmap" id="rk873Tmap" href="#" data-rk873-tap="1" aria-label="TMAP 길안내 열기">🧭 TMAP 길안내</a>
+      <div class="rk873-prog" aria-live="polite">
+        <div class="rk873-progbar" id="rk873ProgBar" role="progressbar" aria-label="사진 4단계 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="rk873ProgFill"></i></div>
+        <b class="rk873-progtx" id="rk873ProgTx">0/4</b>
+      </div>
+    </div>
+  </header>
+  <div class="rk873-banner" id="rk873Banner" hidden></div>
+  <div class="rk873-certwrap" id="rk873CertWrap"></div>
+  <div class="rk873-metawrap" id="rk873Meta"></div>
+  <div class="rk873-nophotowrap" id="rk873NoPhotoWrap"></div>
+  <section class="rk873-steps" id="rk873Steps" aria-label="사진 4단계"></section>
+  <div class="rk873-signwrap" id="rk873SignWrap"></div>
+  <footer class="rk873-foot" id="rk873Foot"></footer>
+</main>
+
+<!-- v873c — 담당자 사인 전용 창 -->
+<div id="rk873SignModal" class="rk873-signmodal" hidden role="dialog" aria-modal="true" aria-label="현장 담당자 서명">
+  <header class="rk873-signtop"><b>✍️ 현장 담당자 서명</b><span class="rk873-signsub" id="rk873SignModalSub">손가락으로 크게 사인해 주세요</span></header>
+  <div class="rk873-signstage" id="rk873SignStage">
+    <canvas id="rk873SignCanvas" class="rk873-signcanvas" aria-label="현장 담당자 손가락 서명"></canvas>
+    <span class="rk873-signph" id="rk873SignPh">✍ 손가락으로 서명해 주세요</span>
+  </div>
+  <p class="rk873-signhint" id="rk873SignHint">담당자 서명은 현장 확인의 필수 항목이에요 · 저장 후 확인서에 바로 합성됩니다</p>
+  <footer class="rk873-signmodalbtns">
+    <button type="button" class="rk873-mbtn" id="rk873SignClear" data-rk873-tap="1">↺ 다시 쓰기</button>
+    <button type="button" class="rk873-mbtn" id="rk873SignClose" data-rk873-tap="1">닫기</button>
+    <button type="button" class="rk873-mbtn is-main" id="rk873SignSave" data-rk873-tap="1">💾 서명 저장</button>
+  </footer>
+</div>
+
+<!-- v873c — 확인서 문서 미리보기 (제출 전/후 공용) -->
+<div id="rk873CertPrevModal" class="rk873-certmodal" hidden role="dialog" aria-modal="true" aria-label="현장 출동·인수 확인서 미리보기">
+  <header class="rk873-cmtop"><b>📄 라이드·쿠팡 현장 출동·인수 확인서</b><span class="rk873-cmtag" id="rk873CertPrevTag">미리보기</span></header>
+  <div class="rk873-cmbody" id="rk873CertPrevBody">
+    <span class="rk873-cmload" id="rk873CertPrevLoad">확인서를 만드는 중…</span>
+    <img id="rk873CertPrevImg" class="rk873-cmimg" alt="현장 출동·인수 확인서 미리보기" hidden draggable="false">
+  </div>
+  <footer class="rk873-cmfoot">
+    <button type="button" class="rk873-mbtn" id="rk873CertPrevSign" data-rk873-tap="1">✍️ 서명 열기</button>
+    <button type="button" class="rk873-mbtn" id="rk873CertPrevClose" data-rk873-tap="1">닫기</button>
+    <button type="button" class="rk873-mbtn is-main" id="rk873CertPrevSubmit" data-rk873-tap="1">이대로 제출</button>
+  </footer>
+</div>
+
+<div id="rk873Block" class="rk873-block" hidden>
+  <div class="rk873-block-ico" aria-hidden="true">🔒</div>
+  <b>이 링크는 사용할 수 없어요</b>
+  <p>만료됐거나 잘못된 링크예요.<br>담당자에게 새 링크를 받아 주세요.</p>
+</div>
+
+<div id="rk873Toast" class="rk873-toast" role="status" aria-live="assertive"></div>
+
+<script>
+/* driver-photos.html — 79번 기사용 4단계 사진 수집 + 자동 확인서 (v873c — LIVE 는 Worker API · 로컬 http 는 localStorage 모의)
+   · 링크 토큰 ?t=XXXX 하나로 그 접수의 자료만 다룬다.
+   · 이 화면에는 금액·요율 정보가 전달되지 않는다 (기록 자체에 없다).
+   · 톤수 1탭 칩 · 적재물 없음/있음(+사진 2장) · 특이사항 3분류 칩 · 담당자 손가락 서명
+   · 제출 순간 일자·시각 · 기상(Open-Meteo 조회, 실패 시 기상 확인 중)을 붙여 현장 출동·인수 확인서 PNG 자동 생성.
+   · 로컬 모의 저장소(localStorage) + BroadcastChannel 로 상황실 관리자 탭과 실시간 동기화. */
+(function () {
+  'use strict';
+  if (window.__rk873Driver && window.__rk873Driver.version === '873') return;
+
+  var VERSION = '873';
+  var SKEY = 'rk873_dp_store_v1';
+  var BCH = 'rk873_dp';
+  var TOKEN_RE = /^[A-Z0-9]{6,24}$/;
+  var STEPS = [
+    { n: 1, key: 's1', title: '출발 계기판', tip: '계기판 사진 1~3장 · 출발 km 입력', num: '①' },
+    { n: 2, key: 's2', title: '현장 도착', tip: '현장에 도착한 모습 사진 1~3장', num: '②' },
+    { n: 3, key: 's3', title: '작업 중', tip: '상차·견인 작업 모습 사진 1~3장', num: '③' },
+    { n: 4, key: 's4', title: '하차 완료', tip: '하차를 마친 모습 · 도착 km 입력', num: '④' }
+  ];
+  var TONES = [
+    { key: '1t', label: '1t' }, { key: '2.5t', label: '2.5t' }, { key: '3.5t', label: '3.5t' },
+    { key: '5t', label: '5t' }, { key: '8.5t', label: '8.5t' }, { key: '11t', label: '11t' },
+    { key: 'etc', label: '기타' }
+  ];
+  /* v873c (#209809) — 특장 구분 1탭 칩 */
+  var EXTRAS = [
+    { key: 'cargo', label: '일반카고' }, { key: 'wing', label: '윙바디' }, { key: 'top', label: '탑차' },
+    { key: 'reefer', label: '냉동/냉장' }, { key: 'dump', label: '덤프' }, { key: 'tank', label: '탱크로리' },
+    { key: 'etc', label: '특수/기타' }
+  ];
+  /* v873c (#209877) — 촬영 불가 사유 1탭 칩 */
+  var NOPHOTO_REASONS = [
+    { key: 'weather', label: '폭우·폭설(악천후)' }, { key: 'night', label: '야간·어두움' },
+    { key: 'camfail', label: '카메라 고장·배터리' }, { key: 'danger', label: '위험 구간·안전상' }
+  ];
+  /* v873c (#209809) — 하체·제동 세부 칩 · 액슬샤프트탈착으로 통일 · 기타(직접입력) 추가 */
+  var NOTES = [
+    { key: 'rear', label: '후방견인', cat: 'A' },
+    { key: 'national', label: '국도견인', cat: 'A' },
+    { key: 'lower', label: '하체작업', cat: 'B' },
+    { key: 'air', label: '에어공급', cat: 'B' },
+    { key: 'chamber', label: '챔버해제', cat: 'B' },
+    { key: 'axleshaft', label: '액슬샤프트탈착', cat: 'B' },
+    { key: 'subetc', label: '기타', cat: 'B', inp: 'subetc', sub: '내용', ph: '예: 에어호스 교체' },
+    { key: 'cancel', label: '현장도착후취소', cat: 'C' },
+    { key: 'wait', label: '장거리대기', cat: 'C' },
+    { key: 'detour', label: '진입불가/우회', cat: 'C' },
+    { key: 'camp', label: '적재물캠프하차', cat: 'D' },
+    { key: 'via', label: '경유지추가', cat: 'D' },
+    { key: 'drop', label: '하차지변경', cat: 'D' },
+    { key: 'overload', label: '과적', cat: 'D' },
+    { key: 'load12', label: '적재 12톤 이상', cat: 'D' },
+    { key: 'crane', label: '구난장비(크레인/윈치)', cat: 'E', inp: 'crane', sub: '사용 대수', ph: '예: 1대', suffix: '대' },
+    { key: 'people', label: '추가 인력', cat: 'E', inp: 'people', sub: '명 수', ph: '예: 2명', suffix: '명' },
+    { key: 'tool', label: '특수 공구', cat: 'E' },
+    { key: 'battery', label: '배터리 교체', cat: 'E', inp: 'battery', sub: '규격', ph: '예 24V 200AH' },
+    { key: 'tire', label: '타이어 교체', cat: 'E', inp: 'tire', sub: '규격', ph: '예 11R22.5' }
+  ];
+  var NOTE_CATS = [
+    { id: 'A', name: '견인·작업' },
+    { id: 'B', name: '하체·제동' },
+    { id: 'C', name: '현장·대기' },
+    { id: 'D', name: '적재·경유' },
+    { id: 'E', name: '장비·인력·부품' }
+  ];
+  var NOTE_VAL_KEYS = ['crane', 'people', 'battery', 'tire', 'subetc'];
+  var CERT_W = 900;
+
+  var LIVE = (location.protocol === 'https:');
+  var API_BASE = 'https://rekka-ai-proxy.mokis6440.workers.dev';
+  var S = {
+    token: '', rec: null, blocked: false, ready: false, built: false,
+    sound: { vibs: 0, toks: 0 }, errors: [], saves: 0, submits: 0, fileAdds: 0,
+    lastToast: '', toastTimer: 0, actx: null, bc: null,
+    weather: '기상 확인 중', weatherSrc: '', certBusy: false, certTexts: [], signTouches: 0, signDrawing: false,
+    apiOn: false, bound: false, signOpen: false, certPrevOpen: false, certPrevSeq: 0, certPrev: null,
+    saveTimer: 0, saveBusy: false, saveDirty: false, suppressPop: false, signDirty: false
+  };
+
+  function $(x) { try { return document.getElementById(x); } catch (e) { return null; } }
+  function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
+  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function now() { return Date.now(); }
+  function fmt(n) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function p2(x) { return (x < 10 ? '0' : '') + x; }
+  function toKm(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var s = String(v).replace(/[^0-9]/g, '');
+    if (!s) return null;
+    var n = Number(s);
+    if (!isFinite(n) || n < 0) return null;
+    return Math.floor(n);
+  }
+  function fmtTime(ms) {
+    if (!ms) return '';
+    var d = new Date(ms);
+    return p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function fmtFull(ms) {
+    var d = new Date(ms || now());
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+
+  /* ── 실서버 API 어댑터 (LIVE=https → Worker /api/driver-photos) · 로컬(http)은 localStorage 모의 ── */
+  function apiUrl(p) { return API_BASE + '/api/driver-photos/' + p; }
+  function apiJson(method, path, body) {
+    var opt = { method: method, cache: 'no-store', headers: {} };
+    if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    return fetch(apiUrl(path), opt).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, json: j }; });
+    });
+  }
+  function mapPhoto(p) { return { id: p.id, at: p.at, w: p.w, h: p.h, thumb: p.thumbUrl, data: p.fullUrl }; }
+  function recFromDto(j) {
+    var rec = pickRec(j); if (!rec) return null;
+    rec.token = S.token;
+    rec.cargoPhotos = (j.cargoPhotos || []).map(mapPhoto);
+    ['s1', 's2', 's3', 's4'].forEach(function (k) { rec.photos[k] = ((j.photos && j.photos[k]) || []).map(mapPhoto); });
+    rec.sign = j.signed ? (j.signUrl || '') : '';
+    rec.signed = !!j.signed; rec.signAt = Number(j.signedAt || 0) || 0;
+    rec.cert = j.cert ? { data: j.cert.url, w: j.cert.w, h: j.cert.h, at: j.cert.at } : null;
+    rec.weatherNow = j.weatherNow || '기상 확인 중';
+    return rec;
+  }
+  function reloadFromApi() {
+    return apiJson('GET', S.token).then(function (r) {
+      if (r.status === 404 || !r.json || r.json.ok !== true) { showBlock(); return null; }
+      var rec = recFromDto(r.json);
+      if (!rec) { showBlock(); return null; }
+      S.rec = rec; S.ready = true; S.blocked = false;
+      S.weather = rec.weatherNow || '기상 확인 중'; S.weatherSrc = 'server';
+      try { $('rk873App').hidden = false; } catch (e) {}
+      render();
+      try { window.__rk873Driver.ready = true; } catch (e2) {}
+      return rec;
+    }).catch(function (e) { S.errors.push('reload:' + ((e && e.message) || e)); return null; });
+  }
+  function apiFields() {
+    var r = S.rec;
+    return { tonKey: r.tonKey, tonEtc: r.tonEtc, extraKey: r.extraKey, extraEtc: r.extraEtc, cargo: r.cargo, cargoWeight: r.cargoWeight, cargoMemo: r.cargoMemo,
+      notes: r.notes, noteEtc: r.noteEtc, noteVals: r.noteVals, load12Auto: r.load12Auto, meterBroken: r.meterBroken,
+      tripKm: r.tripKm, viaKm: r.viaKm, destKm: r.destKm, kmStart: r.kmStart, kmEnd: r.kmEnd,
+      noPhoto: r.noPhoto, noPhotoReason: r.noPhotoReason, noPhotoMemo: r.noPhotoMemo, signName: r.signName };
+  }
+  function scheduleApiSave() { if (!S.rec || S.rec.submitted) return; S.saveDirty = true; try { clearTimeout(S.saveTimer); } catch (e) {} S.saveTimer = setTimeout(flushApiSave, 450); }
+  function flushApiSave() {
+    try { clearTimeout(S.saveTimer); } catch (e) {}
+    if (!S.rec || S.rec.submitted || !S.saveDirty || S.saveBusy) return Promise.resolve();
+    S.saveDirty = false; S.saveBusy = true;
+    return apiJson('POST', S.token, { action: 'save', data: apiFields() }).then(function (r) {
+      if (r.status === 409) return reloadFromApi();
+      return null;
+    }).catch(function () {}).then(function () { S.saveBusy = false; if (S.saveDirty) scheduleApiSave(); });
+  }
+  function downloadUrl(url, fn) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('dl'); return r.blob(); }).then(function (b) {
+      var u = URL.createObjectURL(b);
+      var a = document.createElement('a'); a.href = u; a.download = fn;
+      a.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(u); } catch (e0) {} }, 1500);
+      return true;
+    });
+  }
+
+  /* ── 로컬 모의 저장소 (기사용 레코드만 — 관리자 비공개 칸은 다른 키에 따로) ── */
+  function readStore() {
+    try {
+      var j = JSON.parse(localStorage.getItem(SKEY) || 'null');
+      if (j && j.records && typeof j.records === 'object') return j;
+    } catch (e) {}
+    return { v: 1, records: {} };
+  }
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  }
+  function weightOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    if (!isFinite(n) || n < 0 || n > 99.9) return null;
+    return Math.round(n * 10) / 10;
+  }
+  function pickPhotoArr(a, max, pre) {
+    var out = [];
+    a = Array.isArray(a) ? a : [];
+    for (var i = 0; i < a.length && out.length < max; i++) {
+      var p = a[i] || {};
+      var th = String(p.thumb || ''), fu = String(p.data || p.thumb || '');
+      if (!th && !fu) continue;
+      out.push({
+        id: String(p.id || ((pre || 'p') + i)), at: Number(p.at) || 0,
+        w: Number(p.w) || 0, h: Number(p.h) || 0,
+        thumb: th || fu, data: fu || th
+      });
+    }
+    return out;
+  }
+  function validNote(k) { for (var i = 0; i < NOTES.length; i++) if (NOTES[i].key === k) return true; return false; }
+  function pickNoteVals(v) {
+    var out = { crane: '', people: '', battery: '', tire: '', subetc: '' };
+    if (v && typeof v === 'object') {
+      NOTE_VAL_KEYS.forEach(function (k) {
+        var s = String(v[k] == null ? '' : v[k]);
+        out[k] = (k === 'crane' || k === 'people') ? s.replace(/[^0-9]/g, '').slice(0, 4) : s.slice(0, 24);
+      });
+    }
+    return out;
+  }
+  /* 허용 항목만 골라 담는다 (모르는 항목은 화면으로 나가지 않는다) */
+  function pickRec(r) {
+    if (!r || typeof r !== 'object') return null;
+    var out = {
+      token: String(r.token || ''), no: String(r.no || ''), car: String(r.car || ''), addr: String(r.addr || ''),
+      lat: Number(r.lat) || 0, lng: Number(r.lng) || 0,
+      kmStart: numOrNull(r.kmStart), kmEnd: numOrNull(r.kmEnd),
+      submitted: !!r.submitted, submittedAt: Number(r.submittedAt) || 0, updatedAt: Number(r.updatedAt) || 0,
+      photos: { s1: [], s2: [], s3: [], s4: [] },
+      tonKey: String(r.tonKey || ''), tonEtc: String(r.tonEtc || ''),
+      extraKey: String(r.extraKey || ''), extraEtc: String(r.extraEtc || ''),
+      cargo: String(r.cargo || ''), cargoWeight: weightOrNull(r.cargoWeight), cargoMemo: String(r.cargoMemo || ''),
+      cargoPhotos: pickPhotoArr(r.cargoPhotos, 2, 'c'),
+      notes: Array.isArray(r.notes) ? r.notes.filter(validNote).slice(0, NOTES.length) : [],
+      noteEtc: String(r.noteEtc || ''),
+      noteVals: pickNoteVals(r.noteVals),
+      load12Auto: !!r.load12Auto,
+      meterBroken: !!r.meterBroken,
+      tripKm: numOrNull(r.tripKm), viaKm: numOrNull(r.viaKm), destKm: numOrNull(r.destKm),
+      noPhoto: !!r.noPhoto, noPhotoReason: String(r.noPhotoReason || ''), noPhotoMemo: String(r.noPhotoMemo || ''),
+      signName: String(r.signName || ''), sign: String(r.sign || ''), signed: !!(r.signed || r.sign),
+      signAt: Number(r.signAt) || 0,
+      weather: String(r.weather || ''), whenText: String(r.whenText || ''),
+      cert: (r.cert && r.cert.data) ? { data: String(r.cert.data), w: Number(r.cert.w) || 0, h: Number(r.cert.h) || 0, at: Number(r.cert.at) || 0 } : null
+    };
+    ['s1', 's2', 's3', 's4'].forEach(function (k) { out.photos[k] = pickPhotoArr(r.photos && r.photos[k], 3, 'p' + k); });
+    return out;
+  }
+  function loadRec() {
+    var st = readStore();
+    if (!Object.prototype.hasOwnProperty.call(st.records, S.token)) return null;
+    var rec = pickRec(st.records[S.token]);
+    if (!rec) return null;
+    rec.token = S.token;
+    return rec;
+  }
+  function save() {
+    if (!S.rec) return false;
+    S.rec.updatedAt = now();
+    if (S.apiOn) { S.saves++; scheduleApiSave(); return true; }
+    var st = readStore();
+    st.records[S.rec.token] = S.rec;
+    st.v = 1; st.updated = now();
+    try {
+      localStorage.setItem(SKEY, JSON.stringify(st));
+      S.saves++;
+    } catch (e) {
+      S.errors.push('save:' + ((e && e.message) || e));
+      toast('저장 공간이 부족해요. 사진 수를 줄여 주세요.');
+      return false;
+    }
+    bcPost();
+    return true;
+  }
+  function bcPost() {
+    if (!S.bc) return;
+    try { S.bc.postMessage({ t: BCH, token: S.token, kind: 'driver', at: now() }); } catch (e) {}
+  }
+  function openChannel() {
+    try {
+      S.bc = new BroadcastChannel(BCH);
+      S.bc.onmessage = function (ev) { var d = ev.data || {}; if (d && d.t === BCH) onRemote(); };
+    } catch (e) { S.bc = null; }
+    try { window.addEventListener('storage', function (ev) { if (ev.key === SKEY) onRemote(); }); } catch (e2) {}
+  }
+  function onRemote() {
+    if (!S.ready || S.blocked) return;
+    var rec = loadRec();
+    if (!rec) return;
+    S.rec = rec;
+    var ae = document.activeElement;
+    if (ae && ae.id && (ae.id === 'rk873KmStart' || ae.id === 'rk873KmEnd')) { paintLive(rec, recState(rec), !!rec.submitted); return; }
+    if (S.signDrawing) return;
+    render();
+  }
+
+  /* ── 허용 항목 계산 ──────────────────────────────────────────────────── */
+  function tonOk(rec) {
+    if (!rec || !rec.tonKey) return false;
+    if (rec.tonKey === 'etc') return clean(rec.tonEtc).length > 0;
+    for (var i = 0; i < TONES.length; i++) if (TONES[i].key === rec.tonKey) return true;
+    return false;
+  }
+  function tonLabel(rec) {
+    if (!rec || !rec.tonKey) return '';
+    if (rec.tonKey === 'etc') { var e = clean(rec.tonEtc); return e ? ('기타 · ' + e) : '기타'; }
+    return rec.tonKey;
+  }
+  function extraLabel(rec) {
+    if (!rec || !rec.extraKey) return '';
+    if (rec.extraKey === 'etc') { var e = clean(rec.extraEtc); return e ? ('특수/기타 · ' + e) : '특수/기타'; }
+    for (var i = 0; i < EXTRAS.length; i++) if (EXTRAS[i].key === rec.extraKey) return EXTRAS[i].label;
+    return '';
+  }
+  function wText(w) { return String(Math.round(Number(w) * 10) / 10); }
+  function cargoOk(rec) { return !!rec && (rec.cargo === 'none' || rec.cargo === 'yes'); }
+  function cargoLabel(rec) {
+    if (!rec || !rec.cargo) return '';
+    if (rec.cargo === 'none') return '없음';
+    var m = clean(rec.cargoMemo);
+    return m ? ('있음 · ' + m) : '있음';
+  }
+  function cargoWeightLabel(rec) {
+    if (!rec || !rec.cargo) return '';
+    if (rec.cargo === 'none') return '적재 없음';
+    return (rec.cargoWeight !== null && rec.cargoWeight !== undefined) ? ('적재 ' + wText(rec.cargoWeight) + 't') : '적재 미기재';
+  }
+  /* 차량 2.5t · 특장 윙바디 · 적재 1.8t (#209809) */
+  function specLine(rec) {
+    return '차량 ' + (tonLabel(rec) || '미기재') + ' · 특장 ' + (extraLabel(rec) || '미기재') + ' · ' + (cargoWeightLabel(rec) || '적재 미기재');
+  }
+  function npReasonLabel(rec) {
+    if (!rec || !rec.noPhotoReason) return '';
+    for (var i = 0; i < NOPHOTO_REASONS.length; i++) if (NOPHOTO_REASONS[i].key === rec.noPhotoReason) return NOPHOTO_REASONS[i].label;
+    return '';
+  }
+  function noPhotoOk(rec) { return !rec || !rec.noPhoto || !!npReasonLabel(rec); }
+  /* 촬영 불가(사유) — 현장 담당자 서명 확인 (#209877) */
+  function noPhotoLine(rec) {
+    if (!rec || !rec.noPhoto) return '';
+    var lb = npReasonLabel(rec) || '사유 미선택';
+    var s0 = '촬영 불가(' + lb + ') — 현장 담당자 서명 확인';
+    var m = clean(rec.noPhotoMemo);
+    return m ? (s0 + ' · ' + m) : s0;
+  }
+  function noteLabels(rec) {
+    var out = [];
+    if (!rec) return out;
+    (rec.notes || []).forEach(function (k) {
+      for (var i = 0; i < NOTES.length; i++) {
+        if (NOTES[i].key !== k) continue;
+        var n = NOTES[i], lb = n.label;
+        if (n.inp) {
+          var v = clean(rec.noteVals && rec.noteVals[n.inp]);
+          if (v) lb = lb + ' ' + v + (n.suffix || '');
+        }
+        out.push(lb);
+      }
+    });
+    var e = clean(rec.noteEtc);
+    if (e) out.push(e);
+    return out;
+  }
+  function signOk(rec) { return !!rec && !!rec.sign && (rec.signed || rec.sign.indexOf('data:image/png') === 0 || rec.sign.indexOf('/api/driver-photos/') >= 0); }
+
+  /* ── 상태 계산 ───────────────────────────────────────────────────────── */
+  function recState(rec) {
+    var p = rec.photos;
+    var kS = rec.kmStart, kE = rec.kmEnd;
+    var kSok = (kS !== null && kS !== undefined && isFinite(kS) && kS >= 0);
+    var kEok = (kE !== null && kE !== undefined && isFinite(kE) && kE >= 0);
+    var broken = !!rec.meterBroken;
+    var np = !!rec.noPhoto;
+    var trip = numOrNull(rec.tripKm), via = numOrNull(rec.viaKm), dest = numOrNull(rec.destKm);
+    var d = (!broken && kSok && kEok) ? (kE - kS) : null;
+    var neg = (!broken && d !== null && d < 0);
+    var done1, done2, done3, done4;
+    if (np) {
+      done1 = broken ? (trip !== null) : kSok;
+      done2 = true;
+      done3 = true;
+      done4 = broken ? (dest !== null) : (kEok && (kSok ? kE >= kS : true));
+    } else if (broken) {
+      done1 = trip !== null;
+      done2 = p.s2.length > 0;
+      done3 = p.s3.length > 0;
+      done4 = p.s4.length > 0 && dest !== null;
+    } else {
+      done1 = p.s1.length > 0 && kSok;
+      done2 = p.s2.length > 0;
+      done3 = p.s3.length > 0;
+      done4 = p.s4.length > 0 && kEok && (kSok ? kE >= kS : true);
+    }
+    var done = [done1, done2, done3, done4];
+    var n = 0; for (var i = 0; i < 4; i++) if (done[i]) n++;
+    var tOk = tonOk(rec), cOk = cargoOk(rec), sOk = signOk(rec), npOk = noPhotoOk(rec);
+    var photoReady = np ? (broken ? (trip !== null && dest !== null) : (kSok && kEok && !neg)) : (n === 4 && !neg);
+    return {
+      kSok: kSok, kEok: kEok, diff: d, neg: neg, broken: broken, noPhoto: np, npOk: npOk,
+      tripKm: trip, viaKm: via, destKm: dest, distDest: broken ? dest : d,
+      done: done, n: n, tonOk: tOk, cargoOk: cOk, signOk: sOk,
+      ready: (photoReady && tOk && cOk && sOk && npOk)
+    };
+  }
+  function diffText(st) {
+    if (st.broken) return '계기판 고장 — 수기/내비 거리 기재';
+    if (st.neg) return '도착 km가 출발보다 작아요';
+    if (st.diff !== null) return fmt(st.diff) + ' km';
+    if (!st.kSok) return '출발 km 입력 후 자동 계산';
+    if (!st.kEok) return '도착 km 입력 대기';
+    return '—';
+  }
+  function hintText(st, rec) {
+    if (!rec.noPhoto) {
+      if (st.n === 4 && st.neg) return '도착 km를 확인해 주세요';
+      if (st.n < 4) {
+        var miss = [];
+        for (var i = 0; i < 4; i++) if (!st.done[i]) miss.push(STEPS[i].num);
+        return '남은 단계: ' + miss.join(' ');
+      }
+    } else if (st.neg) {
+      return '도착 km를 확인해 주세요';
+    }
+    var m = [];
+    if (rec.noPhoto) {
+      if (st.broken) { if (st.tripKm === null) m.push('출동거리'); if (st.destKm === null) m.push('도착지(견인) 거리'); }
+      else { if (!st.kSok) m.push('출발 km'); if (!st.kEok) m.push('도착 km'); }
+      if (!st.npOk) m.push('촬영 불가 사유');
+    }
+    if (!tonOk(rec)) m.push('톤수');
+    if (!cargoOk(rec)) m.push('적재물');
+    if (!signOk(rec)) m.push('담당자 서명');
+    if (m.length) return '남은 항목: ' + m.join(' · ') + ' 후 제출';
+    return '모든 항목이 준비됐어요. 제출하기를 눌러 주세요';
+  }
+
+  /* ── 화면 → 글자 ──────────────────────────────────────────────────────── */
+  function stepHtml(sp, rec, st, locked) {
+    var arr = rec.photos[sp.key];
+    var done = st.done[sp.n - 1];
+    var h = '<section class="rk873-step' + (done ? ' is-done' : '') + (locked ? ' is-locked' : '') + '" id="rk873Step' + sp.n + '" data-rk873-step="' + sp.n + '">';
+    h += '<div class="rk873-shead"><span class="rk873-snum" aria-hidden="true">' + sp.num + '</span>'
+      + '<h2 class="rk873-stitle">' + esc(sp.title) + '</h2>'
+      + '<span class="rk873-sbadge" id="rk873Badge' + sp.n + '">' + (done ? '완료' : '미완료') + '</span></div>';
+    h += '<div class="rk873-thumbs" id="rk873Thumbs' + sp.n + '">' + arr.map(function (p, i) {
+      return '<div class="rk873-thumb"><img src="' + esc(p.thumb) + '" alt="' + esc(sp.title) + ' 사진 ' + (i + 1) + '" draggable="false">'
+        + (locked ? '' : '<button type="button" class="rk873-rm" data-rk873-rm="' + sp.n + ':' + i + '" aria-label="' + esc(sp.title) + ' 사진 ' + (i + 1) + ' 삭제">✕</button>')
+        + '</div>';
+    }).join('') + '</div>';
+    if (!locked) {
+      h += '<label class="rk873-addbtn' + (arr.length >= 3 ? ' is-full' : '') + '" for="rk873File' + sp.n + '" role="button" tabindex="0" data-rk873-tap="1">📷 사진 추가 <em>' + arr.length + '/3</em></label>';
+      h += '<input class="rk873-file" id="rk873File' + sp.n + '" type="file" accept="image/*" multiple tabindex="-1" aria-label="' + esc(sp.title) + ' 사진 선택" data-rk873-file="' + sp.n + '">';
+    }
+    if (sp.n === 1) {
+      if (rec.meterBroken) {
+        h += '<div class="rk873-kmrow is-ro"><span class="rk873-kmlabel">출발 계기판</span><b class="rk873-kmval is-note" id="rk873KmStartVal">계기판 고장 · 거리 입력 카드에 기재</b></div>';
+      } else if (locked) {
+        h += '<div class="rk873-kmrow is-ro"><span class="rk873-kmlabel">출발 km</span><b class="rk873-kmval" id="rk873KmStartVal">' + (st.kSok ? fmt(rec.kmStart) + ' km' : '—') + '</b></div>';
+      } else {
+        h += '<div class="rk873-kmrow"><label class="rk873-kmlabel" for="rk873KmStart">출발 km</label>'
+          + '<input class="rk873-kminput" id="rk873KmStart" type="number" inputmode="numeric" min="0" step="1" placeholder="숫자 입력" autocomplete="off" value="' + (st.kSok ? rec.kmStart : '') + '">'
+          + '<span class="rk873-kmunit">km</span></div>';
+      }
+    }
+    if (sp.n === 4) {
+      if (rec.meterBroken) {
+        h += '<div class="rk873-kmrow is-ro"><span class="rk873-kmlabel">도착 km</span><b class="rk873-kmval is-note" id="rk873KmEndVal">계기판 고장 · 도착지 거리로 기재</b></div>';
+      } else {
+        if (locked) {
+          h += '<div class="rk873-kmrow is-ro"><span class="rk873-kmlabel">도착 km</span><b class="rk873-kmval" id="rk873KmEndVal">' + (st.kEok ? fmt(rec.kmEnd) + ' km' : '—') + '</b></div>';
+        } else {
+          h += '<div class="rk873-kmrow"><label class="rk873-kmlabel" for="rk873KmEnd">도착 km</label>'
+            + '<input class="rk873-kminput" id="rk873KmEnd" type="number" inputmode="numeric" min="0" step="1" placeholder="숫자 입력" autocomplete="off" value="' + (st.kEok ? rec.kmEnd : '') + '">'
+            + '<span class="rk873-kmunit">km</span></div>';
+        }
+        h += '<div class="rk873-diff' + (st.neg ? ' is-warn' : (st.diff === null ? ' is-idle' : '')) + '" id="rk873Diff">'
+          + '<span>순수 주행/견인 km</span><b id="rk873DiffKm">' + esc(diffText(st)) + '</b></div>';
+      }
+    }
+    h += '</section>';
+    return h;
+  }
+  function footHtml(st, locked) {
+    if (locked) {
+      return '<button type="button" class="rk873-submit is-done" id="rk873Submit" disabled>✅ 4/4 제출 완료</button>'
+        + '<p class="rk873-foothint" id="rk873Hint">제출 후에는 수정할 수 없어요 · 기사님이 올린 사진만 표시됩니다</p>';
+    }
+    var ok = st.ready;
+    return '<button type="button" class="rk873-submit' + (ok ? '' : ' is-off') + '" id="rk873Submit" data-rk873-tap="1"' + (ok ? '' : ' disabled') + '>4단계 제출하기</button>'
+      + '<p class="rk873-foothint" id="rk873Hint">' + esc(hintText(st, S.rec)) + '</p>';
+  }
+
+  /* ── 메타 카드: 톤수 선택 · 특장 구분 · 적재물(적재 중량 t) ──────────────── */
+  function renderMeta(rec, locked) {
+    var box = $('rk873Meta'); if (!box) return;
+    var tOk = tonOk(rec), cOk = cargoOk(rec);
+    var h = '';
+    h += '<section class="rk873-meta' + (tOk ? ' is-ok' : '') + '" id="rk873ToneCard">'
+      + '<div class="rk873-metahead"><b>톤수 선택</b><span class="rk873-req">' + (tOk ? '완료' : '필수') + '</span></div>'
+      + '<div class="rk873-chips" id="rk873ToneChips" role="radiogroup" aria-label="톤수 선택">'
+      + TONES.map(function (t) {
+        var on = rec.tonKey === t.key;
+        return '<button type="button" class="rk873-chip' + (on ? ' is-on' : '') + '" data-rk873-ton="' + esc(t.key) + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + esc(t.label) + '</button>';
+      }).join('')
+      + '</div>';
+    if (rec.tonKey === 'etc' && !locked) {
+      h += '<div class="rk873-etcwrap" id="rk873ToneEtcWrap"><input class="rk873-etcinput" id="rk873ToneEtc" type="text" maxlength="12" placeholder="직접 입력 (예: 4.5t)" autocomplete="off" value="' + esc(rec.tonEtc) + '"></div>';
+    }
+    h += '</section>';
+
+    /* v873c (#209809) — 특장 구분 1탭 칩 */
+    h += '<section class="rk873-meta' + (rec.extraKey ? ' is-ok' : '') + '" id="rk873ExtraCard">'
+      + '<div class="rk873-metahead"><b>특장 구분</b><span class="rk873-opt">' + (rec.extraKey ? '선택됨' : '선택') + '</span></div>'
+      + '<div class="rk873-chips" id="rk873ExtraChips" role="radiogroup" aria-label="특장 구분">'
+      + EXTRAS.map(function (t) {
+        var on = rec.extraKey === t.key;
+        return '<button type="button" class="rk873-chip' + (on ? ' is-on' : '') + '" data-rk873-extra="' + esc(t.key) + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + esc(t.label) + '</button>';
+      }).join('')
+      + '</div>';
+    if (rec.extraKey === 'etc' && !locked) {
+      h += '<div class="rk873-etcwrap" id="rk873ExtraEtcWrap"><input class="rk873-etcinput" id="rk873ExtraEtc" type="text" maxlength="12" placeholder="직접 입력 (예: 크레인·암롤)" autocomplete="off" value="' + esc(rec.extraEtc) + '"></div>';
+    }
+    if (locked && rec.extraKey === 'etc' && clean(rec.extraEtc)) {
+      h += '<div class="rk873-lockrow"><span class="rk873-lockchip">특장 · ' + esc(extraLabel(rec)) + '</span></div>';
+    }
+    h += '</section>';
+
+    h += '<section class="rk873-meta' + (cOk ? ' is-ok' : '') + '" id="rk873CargoCard">'
+      + '<div class="rk873-metahead"><b>적재물</b><span class="rk873-req">' + (cOk ? '완료' : '필수') + '</span></div>'
+      + '<div class="rk873-seg" id="rk873CargoSeg" role="radiogroup" aria-label="적재물 유무">'
+      + '<button type="button" class="rk873-segbtn' + (rec.cargo === 'none' ? ' is-on' : '') + '" data-rk873-cargo="none" role="radio" aria-checked="' + (rec.cargo === 'none' ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>없음</button>'
+      + '<button type="button" class="rk873-segbtn' + (rec.cargo === 'yes' ? ' is-on' : '') + '" data-rk873-cargo="yes" role="radio" aria-checked="' + (rec.cargo === 'yes' ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>있음</button>'
+      + '</div>';
+    if (rec.cargo === 'yes') {
+      var cp = rec.cargoPhotos || [];
+      h += '<div class="rk873-cargobody" id="rk873CargoBody">';
+      /* v873c (#209790·#209796) — 적재 중량(t) 전용 숫자칸 (inputmode=decimal · 선택) */
+      h += '<div class="rk873-weightrow" id="rk873CargoWeightRow"><label class="rk873-weightlabel" for="rk873CargoWeight">적재 중량(t)</label>'
+        + '<span class="rk873-weightwrap"><input class="rk873-weightinput" id="rk873CargoWeight" type="text" inputmode="decimal" maxlength="5" placeholder="예: 1.8" autocomplete="off" value="' + (rec.cargoWeight !== null && rec.cargoWeight !== undefined ? wText(rec.cargoWeight) : '') + '"' + (locked ? ' disabled' : '') + '><em>t</em></span></div>'
+        + '<p class="rk873-weighthint" id="rk873WeightHint">' + (rec.cargoWeight !== null && rec.cargoWeight !== undefined && rec.cargoWeight >= 12 ? '12톤 이상 — 특이사항 «적재 12톤 이상» 자동 선택' : '선택 · 12톤 이상이면 «적재 12톤 이상» 자동 체크') + '</p>';
+      h += '<div class="rk873-thumbs" id="rk873CargoThumbs">' + cp.map(function (p, i) {
+        return '<div class="rk873-thumb"><img src="' + esc(p.thumb) + '" alt="적재물 사진 ' + (i + 1) + '" draggable="false">'
+          + (locked ? '' : '<button type="button" class="rk873-rm" data-rk873-crm="' + i + '" aria-label="적재물 사진 ' + (i + 1) + ' 삭제">✕</button>')
+          + '</div>';
+      }).join('') + '</div>';
+      if (!locked) {
+        h += '<label class="rk873-addbtn' + (cp.length >= 2 ? ' is-full' : '') + '" id="rk873CargoAdd" for="rk873CargoFile" role="button" tabindex="0" data-rk873-tap="1">📦 적재물 사진 추가 <em id="rk873CargoCnt">' + cp.length + '/2</em></label>'
+          + '<input class="rk873-file" id="rk873CargoFile" type="file" accept="image/*" multiple tabindex="-1" aria-label="적재물 사진 선택" data-rk873-cargo-file="1">'
+          + '<input class="rk873-memoinput" id="rk873CargoMemo" type="text" maxlength="40" placeholder="적재 메모 (예: 파렛트 3개) — 선택" autocomplete="off" value="' + esc(rec.cargoMemo) + '">';
+      } else if (clean(rec.cargoMemo)) {
+        h += '<div class="rk873-lockrow"><span class="rk873-lockchip">적재 메모 · ' + esc(clean(rec.cargoMemo)) + '</span></div>';
+      }
+      h += '</div>';
+    }
+    h += '</section>';
+
+    /* 거리 입력 (계기판 정상 / 고장) */
+    var brk = !!rec.meterBroken;
+    h += '<section class="rk873-meta rk873-dist' + (brk ? ' is-broken' : '') + '" id="rk873DistCard">'
+      + '<div class="rk873-metahead"><b>거리 입력</b>'
+      + '<button type="button" class="rk873-meterbtn' + (brk ? ' is-on' : '') + '" id="rk873MeterBtn" aria-pressed="' + (brk ? 'true' : 'false') + '" data-rk873-tap="1"' + (locked ? ' disabled' : '') + '>계기판 고장 / 확인 불가</button></div>';
+    if (brk) h += '<div class="rk873-meternote" id="rk873MeterNote">계기판 고장 — 수기/내비 거리 기재</div>';
+    h += '<div class="rk873-distgrid">'
+      + distFieldHtml('trip', '출동거리(km)', rec.tripKm, locked, brk)
+      + distFieldHtml('via', '경유지 거리(km, 선택)', rec.viaKm, locked, false)
+      + (brk ? distFieldHtml('dest', '도착지(견인) 거리(km)', rec.destKm, locked, true) : '')
+      + '</div>';
+    h += brk
+      ? '<p class="rk873-disthint" id="rk873DistHint">계기판 사진·km 필수 해제 · 출동거리와 도착지 거리를 직접 기재</p>'
+      : '<p class="rk873-disthint" id="rk873DistHint">순수 주행/견인 km = ① 출발 km → ④ 도착 km 자동 계산 · 출동·경유지는 선택 입력</p>';
+    h += '</section>';
+    box.innerHTML = h;
+  }
+  function distFieldHtml(k, label, val, locked, req) {
+    var idv = (k === 'trip') ? 'rk873TripKm' : (k === 'via' ? 'rk873ViaKm' : 'rk873DestKm');
+    return '<label class="rk873-distfield' + (req ? ' is-req' : '') + '" for="' + idv + '"><span class="rk873-distlabel">' + esc(label) + '</span>'
+      + '<span class="rk873-distinputwrap"><input class="rk873-distinput" id="' + idv + '" type="number" inputmode="numeric" min="0" step="1" placeholder="숫자 입력" autocomplete="off" value="' + (val !== null && val !== undefined ? val : '') + '"' + (locked ? ' disabled' : '') + '><em>km</em></span></label>';
+  }
+
+  /* ── v873c (#209877) 촬영 불가 카드 (①~④ 위) ─────────────────────────── */
+  function renderNoPhoto(rec, locked) {
+    var box = $('rk873NoPhotoWrap'); if (!box) return;
+    var on = !!rec.noPhoto;
+    var h = '<section class="rk873-meta rk873-nophoto' + (on ? ' is-on is-ok' : '') + '" id="rk873NoPhotoCard">';
+    h += '<div class="rk873-metahead"><b>사진 촬영 가능 여부</b>'
+      + '<button type="button" class="rk873-nphotobtn' + (on ? ' is-on' : '') + '" id="rk873NoPhotoBtn" aria-pressed="' + (on ? 'true' : 'false') + '" data-rk873-tap="1"' + (locked ? ' disabled' : '') + '>📷 촬영 불가 (악천후·야간·고장)</button></div>';
+    if (on) {
+      h += '<div class="rk873-nphotobody" id="rk873NoPhotoBody"><div class="rk873-chips rk873-npreasons" id="rk873NoPhotoReasons" role="radiogroup" aria-label="촬영 불가 사유">'
+        + NOPHOTO_REASONS.map(function (r) {
+          var onr = rec.noPhotoReason === r.key;
+          return '<button type="button" class="rk873-chip rk873-npchip' + (onr ? ' is-on' : '') + '" data-rk873-npreason="' + esc(r.key) + '" role="radio" aria-checked="' + (onr ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + esc(r.label) + '</button>';
+        }).join('')
+        + '</div>';
+      if (!locked) h += '<input class="rk873-etcinput" id="rk873NoPhotoMemo" type="text" maxlength="60" placeholder="사유 메모 (선택) 예: 폭우로 촬영 불가" autocomplete="off" value="' + esc(rec.noPhotoMemo) + '">';
+      else if (clean(rec.noPhotoMemo)) h += '<div class="rk873-lockrow"><span class="rk873-lockchip">' + esc(clean(rec.noPhotoMemo)) + '</span></div>';
+      h += '<p class="rk873-npnote" id="rk873NoPhotoLine">' + esc(noPhotoLine(rec)) + ' <b>· 서명 필수</b></p></div>';
+    }
+    h += '</section>';
+    box.innerHTML = h;
+  }
+
+  /* ── 특이사항 + 담당자 서명 카드 ─────────────────────────────────────────── */
+  function noteChipsHtml(rec, locked) {
+    var h = '';
+    NOTE_CATS.forEach(function (cat) {
+      h += '<div class="rk873-notegroup" data-cat="' + cat.id + '"><span class="rk873-notecat">' + esc(cat.name) + '</span><div class="rk873-chips rk873-notechips" data-rk873-notecat="' + cat.id + '">';
+      NOTES.filter(function (n) { return n.cat === cat.id; }).forEach(function (n) {
+        var on = (rec.notes || []).indexOf(n.key) >= 0;
+        h += '<button type="button" class="rk873-chip' + (on ? ' is-on' : '') + '" data-rk873-note="' + esc(n.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + '>' + esc(n.label) + '</button>';
+      });
+      h += '</div></div>';
+    });
+    return h;
+  }
+  function renderSign(rec, locked) {
+    var box = $('rk873SignWrap'); if (!box) return;
+    var sOk = signOk(rec);
+    var h = '<section class="rk873-sign' + (sOk ? ' is-ok' : '') + '" id="rk873SignCard">';
+    h += '<div class="rk873-metahead"><b>특이사항</b><span class="rk873-opt">선택 · 여러 개 가능</span></div>';
+    h += noteChipsHtml(rec, locked);
+    if (locked) {
+      var nl0 = noteLabels(rec);
+      h += '<div class="rk873-lockrow" id="rk873NoteSummary">' + (nl0.length ? nl0.map(function (x) { return '<span class="rk873-lockchip">' + esc(x) + '</span>'; }).join('') : '<span class="rk873-lockchip">특이사항 없음</span>') + '</div>';
+    } else {
+      h += '<div class="rk873-notevals" id="rk873NoteVals"></div>';
+      h += '<input class="rk873-etcinput" id="rk873NoteEtc" type="text" maxlength="60" placeholder="예: 지하주차장 진입 불가, 후방견인 진행" autocomplete="off" value="' + esc(rec.noteEtc) + '">';
+    }
+    h += '<div class="rk873-signdiv"></div>';
+    h += '<div class="rk873-metahead"><b>현장 담당자 서명</b><span class="rk873-req">' + (sOk ? '완료' : '필수') + '</span></div>';
+    if (locked) {
+      h += '<div class="rk873-lockrow"><span class="rk873-lockchip">담당자 · ' + esc(clean(rec.signName) || '이름 없음') + '</span></div>';
+      h += '<img class="rk873-signimg" id="rk873SignImg" src="' + esc(rec.sign) + '" alt="현장 담당자 서명">';
+    } else {
+      h += '<input class="rk873-nameinput" id="rk873SignName" type="text" maxlength="20" placeholder="담당자 이름 (선택)" autocomplete="off" value="' + esc(rec.signName) + '">';
+      if (sOk) {
+        h += '<div class="rk873-signprevwrap" id="rk873SignPrevWrap">'
+          + '<img class="rk873-signimg" id="rk873SignPrev" src="' + esc(rec.sign) + '" alt="저장된 서명 미리보기">'
+          + '<div class="rk873-signprevfoot"><span class="rk873-signstate is-on" id="rk873SignState">서명 저장 완료 · 언제든 수정할 수 있어요</span>'
+          + '<button type="button" class="rk873-signeditbtn" id="rk873SignEdit" data-rk873-tap="1">✏️ 수정</button></div>'
+          + '</div>';
+      } else {
+        h += '<button type="button" class="rk873-signopenbtn" id="rk873SignOpen" data-rk873-tap="1">✍️ 담당자 사인 열기</button>';
+      }
+      h += '<div class="rk873-certprevrow"><button type="button" class="rk873-certpreviewbtn" id="rk873CertPreviewBtn" data-rk873-tap="1">📄 확인서 미리보기</button></div>';
+    }
+    h += '</section>';
+    box.innerHTML = h;
+    if (!locked) syncNoteInputs(rec);
+  }
+  function syncNoteInputs(rec) {
+    var box = $('rk873NoteVals'); if (!box) return;
+    var h = '';
+    NOTES.forEach(function (n) {
+      if (!n.inp) return;
+      if ((rec.notes || []).indexOf(n.key) < 0) return;
+      var v = (rec.noteVals && rec.noteVals[n.inp]) || '';
+      var isNum = (n.inp === 'crane' || n.inp === 'people');
+      h += '<label class="rk873-noterow" for="rk873NoteVal-' + n.inp + '"><span class="rk873-noterowlabel">' + esc(n.label + ' · ' + (n.sub || '')) + '</span>'
+        + '<input class="rk873-noteinput" id="rk873NoteVal-' + n.inp + '" data-rk873-noteval="' + n.inp + '" type="' + (isNum ? 'number' : 'text') + '"'
+        + (isNum ? ' inputmode="numeric" min="0" max="99"' : ' maxlength="24"') + ' autocomplete="off" placeholder="' + esc(n.ph || '') + '" value="' + esc(v) + '"></label>';
+    });
+    box.innerHTML = h;
+  }
+  function syncNoteChips(rec) {
+    qa('[data-rk873-note]').forEach(function (b) {
+      var k = b.getAttribute('data-rk873-note');
+      var on = (rec.notes || []).indexOf(k) >= 0;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    syncNoteInputs(rec);
+  }
+
+  /* ── v873c (#209823·#209847·#209859) 전용 사인 창 + 확인서 문서 미리보기 ──── */
+  function openSignModal() {
+    var rec = S.rec; if (!rec || rec.submitted) return false;
+    if (S.signOpen) return true;
+    var m = $('rk873SignModal'); if (!m) return false;
+    S.signOpen = true; S.signDirty = false;
+    m.hidden = false;
+    try { document.documentElement.classList.add('rk873-signlock'); } catch (e) {}
+    setupSignModalCanvas(rec);
+    try { history.pushState({ rk873: 'sign' }, ''); } catch (e2) {}
+    temporal_tap();
+    return true;
+  }
+  function closeSignModal(fromPop) {
+    if (!S.signOpen) return false;
+    S.signOpen = false; S.signDrawing = false;
+    var m = $('rk873SignModal'); if (m) m.hidden = true;
+    try { document.documentElement.classList.remove('rk873-signlock'); } catch (e) {}
+    if (!fromPop) {
+      try { if (history.state && history.state.rk873 === 'sign') { S.suppressPop = true; history.back(); } } catch (e2) {}
+    }
+    return true;
+  }
+  function setupSignModalCanvas(rec) {
+    var c = $('rk873SignCanvas'); if (!c) return;
+    var stage = $('rk873SignStage');
+    var r = stage ? stage.getBoundingClientRect() : c.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.max(320, Math.round((r.width || 360) * dpr));
+    c.height = Math.max(200, Math.round((r.height || 260) * dpr));
+    var x = c.getContext('2d');
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = Math.max(4, c.width / 120); x.strokeStyle = '#0b2a45';
+    var ph = $('rk873SignPh'); if (ph) ph.style.display = 'flex';
+    if (rec.sign) {
+      var im = new Image();
+      if (/^https?:/i.test(rec.sign)) { try { im.crossOrigin = 'anonymous'; } catch (e0) {} }
+      im.onload = function () {
+        try {
+          var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+          if (iw && ih) {
+            var sc = Math.min((c.width * 0.72) / iw, (c.height * 0.72) / ih);
+            var dw = iw * sc, dh = ih * sc;
+            x.drawImage(im, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+            if (ph) ph.style.display = 'none';
+            S.signDirty = false;
+          }
+        } catch (e1) {}
+      };
+      im.src = rec.sign;
+    }
+    var down = false, last = null;
+    function pt(e) {
+      var b = c.getBoundingClientRect();
+      return { x: (e.clientX - b.left) * (c.width / Math.max(1, b.width)), y: (e.clientY - b.top) * (c.height / Math.max(1, b.height)) };
+    }
+    c.onpointerdown = function (e) {
+      if (!S.rec || S.rec.submitted) return;
+      e.preventDefault();
+      try { c.setPointerCapture(e.pointerId); } catch (e0) {}
+      down = true; S.signDrawing = true; last = pt(e);
+      if (ph) ph.style.display = 'none';
+      x.beginPath(); x.arc(last.x, last.y, Math.max(0.5, x.lineWidth * 0.35), 0, Math.PI * 2); x.fillStyle = '#0b2a45'; x.fill();
+      S.signDirty = true;
+      tactile();
+    };
+    c.onpointermove = function (e) {
+      if (!down) return;
+      e.preventDefault();
+      var p = pt(e);
+      x.beginPath(); x.moveTo(last.x, last.y); x.lineTo(p.x, p.y); x.stroke();
+      last = p;
+    };
+    function up(e) {
+      if (!down) return;
+      down = false; S.signDrawing = false;
+      S.signTouches++;
+      try { c.releasePointerCapture(e.pointerId); } catch (e0) {}
+    }
+    c.onpointerup = up; c.onpointercancel = up;
+  }
+  function clearSignCanvas() {
+    var c = $('rk873SignCanvas'); if (!c) return;
+    try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {}
+    var ph = $('rk873SignPh'); if (ph) ph.style.display = 'flex';
+    S.signDirty = false;
+  }
+  function saveSignFromModal() {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var c = $('rk873SignCanvas'); if (!c) return;
+    var d = cropSign(c);
+    if (!d) {
+      if (!rec.sign) { toast('서명을 먼저 써 주세요'); return; }
+      closeSignModal(false);
+      openCertPreview();
+      return;
+    }
+    var w = c.width, h = c.height;
+    function done(url, at) {
+      rec.sign = url; rec.signed = true; rec.signAt = at || now();
+      S.signOpen = false; S.signDrawing = false;
+      var m = $('rk873SignModal'); if (m) m.hidden = true;
+      try { document.documentElement.classList.remove('rk873-signlock'); } catch (e) {}
+      try { if (history.state && history.state.rk873 === 'sign') { S.suppressPop = true; history.back(); } } catch (e2) {}
+      save();
+      render();
+      toast('서명을 저장했어요');
+      /* #209859 — 서명 저장 즉시 방금 서명이 합성된 확인서 문서 미리보기 자동 열기 */
+      openCertPreview();
+    }
+    if (S.apiOn) {
+      apiJson('POST', S.token + '/sign', { dataUrl: d, w: w, h: h }).then(function (r) {
+        if (r.status === 200 && r.json && r.json.signUrl) done(r.json.signUrl, r.json.at);
+        else if (r.status === 409) { toast('이미 제출된 접수예요'); closeSignModal(false); reloadFromApi(); }
+        else toast('서명을 저장하지 못했어요. 다시 시도해 주세요.');
+      }).catch(function () { toast('서명을 저장하지 못했어요. 다시 시도해 주세요.'); });
+    } else {
+      done(d, now());
+    }
+  }
+  function cropSign(c) {
+    try {
+      var w = c.width, h = c.height;
+      var d = c.getContext('2d').getImageData(0, 0, w, h).data;
+      var minX = w, minY = h, maxX = -1, maxY = -1;
+      for (var y = 0; y < h; y += 2) {
+        for (var x = 0; x < w; x += 2) {
+          if (d[(y * w + x) * 4 + 3] > 12) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+        }
+      }
+      if (maxX < 0 || maxY < 0) return '';
+      var pad = Math.round(w / 60);
+      minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+      maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+      var cw = maxX - minX + 1, ch = maxY - minY + 1;
+      var t = document.createElement('canvas'); t.width = cw; t.height = ch;
+      t.getContext('2d').drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+      var url = t.toDataURL('image/png');
+      return (url && url.length > 400) ? url : '';
+    } catch (e) { return ''; }
+  }
+  function openCertPreview() {
+    var rec = S.rec; if (!rec) return false;
+    var m = $('rk873CertPrevModal'); if (!m) return false;
+    var was = S.certPrevOpen;
+    if (!was) { S.certPrevOpen = true; m.hidden = false; try { history.pushState({ rk873: 'certprev' }, ''); } catch (e) {} }
+    refreshCertPreview();
+    return true;
+  }
+  function refreshCertPreview() {
+    var rec = S.rec; if (!rec || !S.certPrevOpen) return;
+    var seq = ++S.certPrevSeq;
+    var img = $('rk873CertPrevImg'), ld = $('rk873CertPrevLoad'), tag = $('rk873CertPrevTag');
+    if (tag) tag.textContent = rec.submitted ? '제출 완료' : '제출 전 미리보기';
+    var sb = $('rk873CertPrevSign');
+    if (sb) sb.textContent = signOk(rec) ? '✏️ 서명 수정' : '✍️ 서명 열기';
+    var st = recState(rec);
+    var sub = $('rk873CertPrevSubmit');
+    if (sub) { sub.classList.toggle('is-off', !st.ready); sub.disabled = !!rec.submitted; }
+    if (rec.submitted && rec.cert && rec.cert.data) {
+      if (img) { img.src = rec.cert.data; img.hidden = false; }
+      if (ld) ld.hidden = true;
+      S.certPrev = { w: rec.cert.w, h: rec.cert.h, len: String(rec.cert.data).length, preview: false };
+      return;
+    }
+    if (ld) { ld.hidden = false; ld.textContent = '확인서를 만드는 중…'; }
+    if (img) img.hidden = true;
+    buildCert(rec, st, { preview: true }).then(function (cert) {
+      if (seq !== S.certPrevSeq || !S.certPrevOpen) return;
+      if (img) { img.src = cert.data; img.hidden = false; }
+      if (ld) ld.hidden = true;
+      S.certPrev = { w: cert.w, h: cert.h, len: String(cert.data).length, preview: true };
+    }).catch(function (e) {
+      if (ld) ld.textContent = '확인서를 만들지 못했어요. 다시 시도해 주세요.';
+      S.errors.push('prev:' + ((e && e.message) || e));
+    });
+  }
+  function closeCertPreview(fromPop) {
+    if (!S.certPrevOpen) return false;
+    S.certPrevOpen = false;
+    var m = $('rk873CertPrevModal'); if (m) m.hidden = true;
+    var img = $('rk873CertPrevImg'); if (img) { img.hidden = true; try { img.removeAttribute('src'); } catch (e) {} }
+    if (!fromPop) {
+      try { if (history.state && history.state.rk873 === 'certprev') { S.suppressPop = true; history.back(); } } catch (e2) {}
+    }
+    return true;
+  }
+  function temporal_tap() { try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(8); } catch (e) {} }
+
+  function toggleNote(key) {
+    var rec = S.rec; if (!rec || rec.submitted || !validNote(key)) return;
+    var i = rec.notes.indexOf(key);
+    if (i >= 0) { rec.notes.splice(i, 1); if (key === 'load12') rec.load12Auto = false; }
+    else rec.notes.push(key);
+    save();
+    syncNoteChips(rec);
+  }
+  function toggleMeter() {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    rec.meterBroken = !rec.meterBroken;
+    save(); render();
+    toast(rec.meterBroken ? '계기판 고장 — 거리 직접 입력' : '계기판 정상 — 출발/도착 km 자동 계산');
+  }
+  function pickTone(key) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var ok = false; for (var i = 0; i < TONES.length; i++) if (TONES[i].key === key) ok = true;
+    if (!ok) return;
+    rec.tonKey = key;
+    save(); renderMeta(rec, false); paintLive(rec, recState(rec), false);
+    if (key === 'etc') { var inp = $('rk873ToneEtc'); if (inp) { try { inp.focus(); } catch (e) {} } }
+  }
+  function pickExtra(key) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var ok = false; for (var i = 0; i < EXTRAS.length; i++) if (EXTRAS[i].key === key) ok = true;
+    if (!ok) return;
+    rec.extraKey = key;
+    save(); renderMeta(rec, false); paintLive(rec, recState(rec), false);
+    if (key === 'etc') { var inp = $('rk873ExtraEtc'); if (inp) { try { inp.focus(); } catch (e) {} } }
+  }
+  function pickCargo(v) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    if (v !== 'none' && v !== 'yes') return;
+    rec.cargo = v;
+    if (v === 'none' && rec.load12Auto) {
+      var i = rec.notes.indexOf('load12');
+      if (i >= 0) rec.notes.splice(i, 1);
+      rec.load12Auto = false;
+    }
+    if (v === 'yes') applyLoad12Auto(rec);
+    save(); renderMeta(rec, false); paintLive(rec, recState(rec), false);
+  }
+  function applyLoad12Auto(rec) {
+    var want = rec.cargo === 'yes' && rec.cargoWeight !== null && rec.cargoWeight !== undefined && rec.cargoWeight >= 12;
+    var has = rec.notes.indexOf('load12') >= 0;
+    if (want && !has) { rec.notes.push('load12'); rec.load12Auto = true; toast('적재 12톤 이상 — 특이사항 «적재 12톤 이상» 자동 선택'); }
+    else if (!want && has && rec.load12Auto) { rec.notes = rec.notes.filter(function (k) { return k !== 'load12'; }); rec.load12Auto = false; }
+    syncNoteChips(rec);
+  }
+  function setCargoWeight(raw) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var s0 = String(raw == null ? '' : raw).replace(',', '.').replace(/[^0-9.]/g, '');
+    var n = (s0 === '' || s0 === '.') ? null : Number(s0);
+    if (n !== null && (!isFinite(n) || n < 0 || n > 99.9)) n = null;
+    rec.cargoWeight = (n === null) ? null : Math.round(n * 10) / 10;
+    applyLoad12Auto(rec);
+    paintLive(rec, recState(rec), false);
+  }
+  function toggleNoPhoto() {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    rec.noPhoto = !rec.noPhoto;
+    save(); render();
+    toast(rec.noPhoto ? '촬영 불가 — 사진 없이 제출 가능 (서명 필수)' : '촬영 가능 — ①~④ 사진 필수');
+  }
+  function pickNoPhotoReason(key) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var ok = false; for (var i = 0; i < NOPHOTO_REASONS.length; i++) if (NOPHOTO_REASONS[i].key === key) ok = true;
+    if (!ok) return;
+    rec.noPhotoReason = key;
+    save(); render();
+  }
+
+  function renderCert(rec) {
+    var box = $('rk873CertWrap'); if (!box) return;
+    if (!rec.submitted || !rec.cert || !rec.cert.data) { box.innerHTML = ''; return; }
+    var fn = '확인서_접수' + String(rec.no || '').replace(/[^0-9A-Za-z]/g, '') + '.png';
+    box.innerHTML = '<section class="rk873-certcard" id="rk873CertCard">'
+      + '<div class="rk873-certhead"><b>📄 현장 출동·인수 확인서</b><span class="rk873-certtag">자동 생성</span></div>'
+      + '<div class="rk873-certprev"><img id="rk873CertImg" src="' + esc(rec.cert.data) + '" alt="현장 출동·인수 확인서" draggable="false"></div>'
+      + '<a class="rk873-savebtn" id="rk873CertSave" href="' + esc(rec.cert.data) + '" download="' + esc(fn) + '" data-rk873-tap="1">💾 PNG 저장</a>'
+      + '<button type="button" class="rk873-certpreviewbtn" id="rk873CertViewBtn" data-rk873-tap="1">📄 확인서 전체 보기</button>'
+      + '</section>';
+  }
+
+  function render() {
+    var rec = S.rec; if (!rec) return;
+    var st = recState(rec);
+    $('rk873No').textContent = '접수 #' + rec.no;
+    $('rk873Car').textContent = rec.car || '차량번호 확인 중';
+    $('rk873Addr').textContent = rec.addr || '현장 주소 확인 중';
+    var la = Number(rec.lat), ln = Number(rec.lng);
+    var tmap = $('rk873Tmap');
+    if (tmap) {
+      if (isFinite(la) && isFinite(ln) && (la || ln)) {
+        tmap.setAttribute('href', 'tmap://route?goalname=' + encodeURIComponent(rec.addr || ('접수 ' + rec.no)) + '&goalx=' + ln.toFixed(5) + '&goaly=' + la.toFixed(5));
+      } else {
+        tmap.setAttribute('href', '#');
+      }
+    }
+    var locked = !!rec.submitted;
+    var banner = $('rk873Banner');
+    if (banner) {
+      banner.hidden = !locked;
+      banner.innerHTML = locked ? ('<b>✅ 4/4 제출 완료</b><span>' + esc(fmtTime(rec.submittedAt)) + '</span>') : '';
+    }
+    renderMeta(rec, locked);
+    renderNoPhoto(rec, locked);
+    $('rk873Steps').innerHTML = STEPS.map(function (sp) { return stepHtml(sp, rec, st, locked); }).join('');
+    renderSign(rec, locked);
+    renderCert(rec);
+    $('rk873Foot').innerHTML = footHtml(st, locked);
+    paintWhen(rec);
+    paintLive(rec, st, locked);
+  }
+
+  function paintWhen(rec) {
+    var wt = (rec && rec.submitted && rec.whenText) ? rec.whenText : fmtFull(now());
+    var wb = $('rk873WhenTx'); if (wb) wb.textContent = wt;
+    var wx = (rec && rec.submitted && rec.weather) ? rec.weather : (S.weather || '기상 확인 중');
+    var wxb = $('rk873WeatherTx'); if (wxb) wxb.textContent = wx;
+  }
+
+  function paintLive(rec, st, locked) {
+    var n = st.n;
+    var fill = $('rk873ProgFill'); if (fill) fill.style.width = (n * 25) + '%';
+    var ptx = $('rk873ProgTx'); if (ptx) ptx.textContent = n + '/4';
+    var pb = $('rk873ProgBar'); if (pb) pb.setAttribute('aria-valuenow', String(n));
+    STEPS.forEach(function (sp) {
+      var sec = $('rk873Step' + sp.n); if (!sec) return;
+      sec.classList.toggle('is-done', !!st.done[sp.n - 1]);
+      var b = $('rk873Badge' + sp.n); if (b) b.textContent = st.done[sp.n - 1] ? '완료' : '미완료';
+    });
+    var d = $('rk873Diff');
+    if (d) {
+      d.classList.toggle('is-warn', st.neg);
+      d.classList.toggle('is-idle', st.diff === null && !st.neg);
+      var km = $('rk873DiffKm'); if (km) km.textContent = diffText(st);
+    }
+    function mark(cardId, ok) {
+      var c = $(cardId); if (!c) return;
+      c.classList.toggle('is-ok', !!ok);
+      var r = c.querySelector('.rk873-req'); if (r) r.textContent = ok ? '완료' : '필수';
+    }
+    if (!locked) {
+      mark('rk873ToneCard', tonOk(rec)); mark('rk873CargoCard', cargoOk(rec)); mark('rk873SignCard', signOk(rec));
+      var ec = $('rk873ExtraCard'); if (ec) ec.classList.toggle('is-ok', !!rec.extraKey);
+      var wh = $('rk873WeightHint');
+      if (wh) wh.textContent = (rec.cargoWeight !== null && rec.cargoWeight !== undefined && rec.cargoWeight >= 12) ? '12톤 이상 — 특이사항 «적재 12톤 이상» 자동 선택' : '선택 · 12톤 이상이면 «적재 12톤 이상» 자동 체크';
+      var sb = $('rk873Submit');
+      var ok = !!st.ready;
+      if (sb) { sb.disabled = !ok || S.certBusy; sb.classList.toggle('is-off', !ok); }
+      var h = $('rk873Hint'); if (h) h.textContent = hintText(st, rec);
+      var psb = $('rk873CertPrevSubmit'); if (psb) { psb.classList.toggle('is-off', !ok); psb.disabled = false; }
+    }
+  }
+
+  /* ── 사진 넣기 / 빼기 / 제출 ─────────────────────────────────────────── */
+  function drawMax(img, max) {
+    var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+    var r = Math.min(1, max / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * r)), ch = Math.max(1, Math.round(h * r));
+    var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    var x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch);
+    x.drawImage(img, 0, 0, cw, ch);
+    return c.toDataURL('image/jpeg', max > 400 ? 0.8 : 0.72);
+  }
+  function compressFile(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var full = drawMax(img, 1024);
+            var thumb = drawMax(img, 320);
+            resolve({
+              id: 'p' + now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+              at: now(), w: img.naturalWidth || 0, h: img.naturalHeight || 0,
+              data: full, thumb: thumb
+            });
+          } catch (e) { reject(e); }
+        };
+        img.onerror = function () { reject(new Error('image decode')); };
+        img.src = fr.result;
+      };
+      fr.onerror = function () { reject(new Error('file read')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function uploadPhoto(stepKey, p) {
+    var rec = S.rec;
+    if (!S.apiOn) { (stepKey === 'cargo' ? rec.cargoPhotos : rec.photos[stepKey]).push(p); return Promise.resolve(p); }
+    return apiJson('POST', S.token + '/photo', { step: stepKey, full: { data: p.data, w: p.w, h: p.h }, thumb: { data: p.thumb, w: p.w, h: p.h } })
+      .then(function (r) {
+        if (r.status !== 200 || !r.json || !r.json.photo) {
+          if (r.status === 409 && r.json && r.json.error === 'too_many') { toast(stepKey === 'cargo' ? '적재물 사진은 최대 2장까지예요' : '사진은 단계마다 최대 3장까지예요'); throw new Error('too_many'); }
+          if (r.status === 409 && r.json && r.json.error === 'locked') reloadFromApi();
+          throw new Error('upload:' + ((r.json && r.json.error) || r.status));
+        }
+        var ph = mapPhoto(r.json.photo);
+        (stepKey === 'cargo' ? rec.cargoPhotos : rec.photos[stepKey]).push(ph);
+        return ph;
+      });
+  }
+  function addFiles(stepN, fileList) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var sp = STEPS[stepN - 1]; if (!sp) return;
+    var arr = rec.photos[sp.key];
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var room = 3 - arr.length;
+    if (files.length > room) toast('사진은 단계마다 최대 3장까지예요');
+    files = files.slice(0, room);
+    if (!files.length) return;
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return compressFile(f).then(function (p) { return uploadPhoto(sp.key, p).then(function () { S.fileAdds++; }); });
+      });
+    });
+    chain.then(function () { save(); render(); toast('사진 ' + rec.photos[sp.key].length + '/3장'); })
+      .catch(function (e) {
+        S.errors.push('file:' + ((e && e.message) || e));
+        if (String((e && e.message) || '').indexOf('too_many') < 0) toast('사진을 읽지 못했어요. 다시 선택해 주세요.');
+      });
+  }
+  function removePhoto(spec) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var parts = String(spec || '').split(':');
+    var n = Number(parts[0]) || 0, i = Number(parts[1]);
+    var sp = STEPS[n - 1]; if (!sp) return;
+    var arr = rec.photos[sp.key];
+    if (i < 0 || i >= arr.length) return;
+    var ph = arr[i];
+    if (S.apiOn && ph && ph.id) {
+      apiJson('DELETE', S.token + '/photo/' + encodeURIComponent(ph.id)).then(function (r) {
+        if (r.status === 200) { arr.splice(i, 1); render(); toast('사진을 삭제했어요'); }
+        else if (r.status === 409) reloadFromApi();
+      }).catch(function () {});
+      return;
+    }
+    arr.splice(i, 1);
+    save(); render(); toast('사진을 삭제했어요');
+  }
+  function addCargoFiles(fileList) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var room = 2 - rec.cargoPhotos.length;
+    if (files.length > room) toast('적재물 사진은 최대 2장까지예요');
+    files = files.slice(0, room);
+    if (!files.length) return;
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () { return compressFile(f).then(function (p) { return uploadPhoto('cargo', p).then(function () { S.fileAdds++; }); }); });
+    });
+    chain.then(function () { save(); renderMeta(rec, false); paintLive(rec, recState(rec), false); toast('적재물 사진 ' + rec.cargoPhotos.length + '/2장'); })
+      .catch(function (e) {
+        S.errors.push('cargo:' + ((e && e.message) || e));
+        if (String((e && e.message) || '').indexOf('too_many') < 0) toast('사진을 읽지 못했어요. 다시 선택해 주세요.');
+      });
+  }
+  function removeCargoPhoto(i) {
+    var rec = S.rec; if (!rec || rec.submitted) return;
+    i = Number(i);
+    if (!(i >= 0 && i < rec.cargoPhotos.length)) return;
+    var ph = rec.cargoPhotos[i];
+    if (S.apiOn && ph && ph.id) {
+      apiJson('DELETE', S.token + '/photo/' + encodeURIComponent(ph.id)).then(function (r) {
+        if (r.status === 200) { rec.cargoPhotos.splice(i, 1); renderMeta(rec, false); paintLive(rec, recState(rec), false); toast('적재물 사진을 삭제했어요'); }
+        else if (r.status === 409) reloadFromApi();
+      }).catch(function () {});
+      return;
+    }
+    rec.cargoPhotos.splice(i, 1);
+    save(); renderMeta(rec, false); paintLive(rec, recState(rec), false);
+    toast('적재물 사진을 삭제했어요');
+  }
+
+  /* ── 기상 (Open-Meteo 조회 · 실패/오프라인 시 «기상 확인 중») ────────────── */
+  function wmoText(code) {
+    if (code === 0) return '맑음';
+    if (code === 1 || code === 2) return '구름조금';
+    if (code === 3) return '흐림';
+    if (code === 45 || code === 48) return '안개';
+    if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return '비';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '눈';
+    if (code >= 95) return '뇌우';
+    return '';
+  }
+  function fetchWeather() {
+    var rec = S.rec; if (!rec) return;
+    var la = Number(rec.lat), ln = Number(rec.lng);
+    if (!(la || ln) || typeof fetch !== 'function') { S.weather = '기상 확인 중'; paintWhen(rec); return; }
+    var ctl = null;
+    try { if (typeof AbortController !== 'undefined') ctl = new AbortController(); } catch (e) {}
+    var tm = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 4500);
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + la.toFixed(4) + '&longitude=' + ln.toFixed(4) + '&current=temperature_2m,weather_code';
+    fetch(url, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        clearTimeout(tm);
+        var cur = j && j.current ? j.current : null;
+        if (!cur || typeof cur.temperature_2m !== 'number') throw new Error('wx');
+        var tx = wmoText(Number(cur.weather_code));
+        S.weather = (tx ? tx + ' ' : '') + Math.round(Number(cur.temperature_2m)) + '°C';
+        S.weatherSrc = 'open-meteo';
+        if (S.rec && !S.rec.submitted) { S.rec.weather = S.weather; save(); paintWhen(S.rec); }
+      })
+      .catch(function () {
+        clearTimeout(tm);
+        S.weatherSrc = 'offline';
+        S.weather = '기상 확인 중';
+        if (S.rec) paintWhen(S.rec);
+      });
+  }
+
+  /* ── 자동 확인서 문서(PNG) 생성 ─────────────────────────────────────────── */
+  var CERT_FONT = '"RK873 PT", Pretendard, "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+  function certFont(w, sz) { return (w || 700) + ' ' + sz + 'px ' + CERT_FONT; }
+  function certTxt(ctx, s, x, y, font, color, align) {
+    s = String(s == null ? '' : s);
+    if (!s) return;
+    ctx.font = font; ctx.fillStyle = color || '#0b2a45'; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(s, x, y);
+    if (S.certTexts.length < 600) S.certTexts.push(s);
+  }
+  function certFit(ctx, s, maxW, weight, size) {
+    var sz = size;
+    s = String(s == null ? '' : s);
+    while (sz > 12) { ctx.font = certFont(weight, sz); if (ctx.measureText(s).width <= maxW) break; sz -= 1; }
+    return certFont(weight, sz);
+  }
+  function certWrap(ctx, s, maxW, weight, size, maxLines) {
+    ctx.font = certFont(weight, size);
+    var txt = String(s == null ? '' : s).trim();
+    if (!txt) return [];
+    var words = txt.split(/\s+/);
+    var lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      var test = cur ? (cur + ' ' + w) : w;
+      if (ctx.measureText(test).width <= maxW) { cur = test; continue; }
+      if (cur) { lines.push(cur); cur = ''; }
+      if (ctx.measureText(w).width <= maxW) { cur = w; continue; }
+      var chunk = '';
+      for (var k = 0; k < w.length; k++) {
+        if (ctx.measureText(chunk + w[k]).width > maxW && chunk) { lines.push(chunk); chunk = w[k]; }
+        else chunk += w[k];
+      }
+      cur = chunk;
+    }
+    if (cur) lines.push(cur);
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      var last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+  }
+  function rrPath(ctx, x, y, w, h, r) {
+    var rad = Math.min(r || 0, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function rr(ctx, x, y, w, h, r, fill, stroke, lw) {
+    rrPath(ctx, x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+  }
+  function loadCertImg(src) {
+    return new Promise(function (res) {
+      if (!src) { res(null); return; }
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { res(null); };
+      im.src = src;
+    });
+  }
+  function drawCover(ctx, im, x, y, w, h, radius) {
+    if (!im) return;
+    var iw = im.naturalWidth || im.width || 1, ih = im.naturalHeight || im.height || 1;
+    var sc = Math.max(w / iw, h / ih);
+    var sw = w / sc, sh = h / sc;
+    var sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+    ctx.save();
+    rrPath(ctx, x, y, w, h, radius || 0); ctx.clip();
+    ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h);
+    ctx.restore();
+  }
+  function drawContain(ctx, im, x, y, w, h) {
+    if (!im) return;
+    var iw = im.naturalWidth || im.width || 1, ih = im.naturalHeight || im.height || 1;
+    var sc = Math.min(w / iw, h / ih);
+    var dw = Math.max(1, iw * sc), dh = Math.max(1, ih * sc);
+    ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
+  function buildCert(rec, st, opts) {
+    opts = opts || {};
+    S.certTexts = [];
+    var list = [];
+    STEPS.forEach(function (sp) {
+      var arr = rec.photos[sp.key] || [];
+      arr.forEach(function (p, i) { list.push({ label: sp.num + ' ' + sp.title + (arr.length > 1 ? ' ' + (i + 1) : ''), src: p.thumb || p.data }); });
+    });
+    if (rec.cargo === 'yes') {
+      (rec.cargoPhotos || []).forEach(function (p, i) { list.push({ label: '적재물 사진 ' + (i + 1), src: p.thumb || p.data }); });
+    }
+    var imgPromises = list.map(function (x) { return loadCertImg(x.src); });
+    imgPromises.push(loadCertImg(rec.sign || ''));
+    return Promise.all(imgPromises).then(function (loaded) {
+      var signImg = loaded[loaded.length - 1];
+      var photos = loaded.slice(0, loaded.length - 1);
+      var fp = (document.fonts && document.fonts.load)
+        ? Promise.all([
+            document.fonts.load('900 40px "RK873 PT"'), document.fonts.load('800 28px "RK873 PT"'),
+            document.fonts.load('700 22px "RK873 PT"'), document.fonts.load('600 20px "RK873 PT"')
+          ]).then(function () { return document.fonts.ready; }).catch(function () {})
+        : Promise.resolve();
+      return fp.then(function () {
+        var W = CERT_W, PAD = 40, CW = W - PAD * 2;
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = 2900;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, cv.height);
+        var whenTx = rec.whenText || fmtFull(rec.submittedAt || now());
+        var wxTx = rec.weather || S.weather || '기상 확인 중';
+
+        /* 헤더 */
+        var hg = ctx.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, '#0b3a6b'); hg.addColorStop(1, '#0369a1');
+        ctx.fillStyle = hg; ctx.fillRect(0, 0, W, 136);
+        certTxt(ctx, '렉카연대', PAD, 42, certFont(800, 22), 'rgba(255,255,255,.82)');
+        var title = '라이드·쿠팡 현장 출동·인수 확인서';
+        certTxt(ctx, title, PAD, 98, certFit(ctx, title, W - PAD * 2 - 190, 900, 34), '#ffffff');
+        var pill = '접수 #' + (rec.no || '—');
+        ctx.font = certFont(900, 24);
+        var pw = ctx.measureText(pill).width + 40;
+        rr(ctx, W - PAD - pw, 24, pw, 48, 24, 'rgba(255,255,255,.18)', 'rgba(255,255,255,.55)', 1.5);
+        certTxt(ctx, pill, W - PAD - pw / 2, 57, certFont(900, 24), '#ffffff', 'center');
+
+        function line(x1, yy, x2) {
+          ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy);
+          ctx.strokeStyle = 'rgba(90,150,205,.28)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        function secTitle(txt, yy, right) {
+          rr(ctx, PAD, yy - 22, 7, 26, 3.5, '#0ea5e9');
+          certTxt(ctx, txt, PAD + 18, yy, certFont(900, 25), '#0b2a45');
+          if (right) certTxt(ctx, right, W - PAD, yy, certFont(700, 18), '#4b6f8f', 'right');
+        }
+
+        /* 정보 카드 — 접수번호·차량번호·톤수 / 주소 / 차량·특장·적재 한 줄 (#209809) */
+        var cardX = 28, cardW = W - 56, infoTop = 158;
+        var addrLines = certWrap(ctx, rec.addr || '—', cardW - 56, 800, 24, 2);
+        var brk = !!rec.meterBroken;
+        var specTxt = specLine(rec);
+        var specLines = certWrap(ctx, specTxt, cardW - 56, 900, 22, 1);
+        var specY = 316 + addrLines.length * 32 + 6;
+        var kmTop = specY + 18;
+        var kmH = brk ? 54 : 88;
+        var distBTop = kmTop + kmH + 10, distBH = 80;
+        var row4Label = distBTop + distBH + 34, row4Val = distBTop + distBH + 70;
+        var infoH = (row4Val + 24) - infoTop;
+        rr(ctx, cardX, infoTop, cardW, infoH, 20, '#f4f9ff', 'rgba(90,150,205,.35)', 1.5);
+        var ix = cardX + 26, colW = (cardW - 52) / 3;
+        certTxt(ctx, '접수번호', ix, 196, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, '#' + (rec.no || '—'), ix, 232, certFont(900, 27), '#0b2a45');
+        certTxt(ctx, '차량번호', ix + colW, 196, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, rec.car || '—', ix + colW, 232, certFit(ctx, rec.car || '—', colW - 14, 900, 27), '#0b2a45');
+        certTxt(ctx, '톤수', ix + colW * 2, 196, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, tonLabel(rec) || '—', ix + colW * 2, 232, certFit(ctx, tonLabel(rec) || '—', colW - 14, 900, 27), '#0b2a45');
+        line(ix, 252, cardX + cardW - 26);
+        certTxt(ctx, '현장 주소', ix, 284, certFont(700, 17), '#4b6f8f');
+        addrLines.forEach(function (ln, i) { certTxt(ctx, ln, ix, 316 + i * 32, certFont(800, 24), '#0b2a45'); });
+        certTxt(ctx, specLines[0] || specTxt, ix, specY + 18, certFont(900, 22), '#0369a1');
+
+        /* 계기판 정상: 출발/도착/순수 주행·견인 km 박스 · 고장: 수기/내비 안내 박스 */
+        var kx = cardX + 34;
+        if (brk) {
+          rr(ctx, cardX + 18, kmTop, cardW - 36, kmH, 16, '#fff7ed', 'rgba(217,119,6,.55)', 1.5);
+          certTxt(ctx, '계기판 고장 — 수기/내비 거리 기재', cardX + cardW / 2, kmTop + 35, certFont(900, 22), '#9a5b00', 'center');
+        } else {
+          rr(ctx, cardX + 18, kmTop, cardW - 36, kmH, 16, '#e0f2fe', 'rgba(14,165,233,.5)', 1.5);
+          certTxt(ctx, '출발 km', kx, kmTop + 30, certFont(700, 16), '#4b6f8f');
+          certTxt(ctx, (st.kSok ? fmt(rec.kmStart) : '—') + ' km', kx, kmTop + 66, certFont(900, 27), '#0b2a45');
+          certTxt(ctx, '→', kx + 170, kmTop + 60, certFont(900, 25), '#6d95bd');
+          certTxt(ctx, '도착 km', kx + 214, kmTop + 30, certFont(700, 16), '#4b6f8f');
+          certTxt(ctx, (st.kEok ? fmt(rec.kmEnd) : '—') + ' km', kx + 214, kmTop + 66, certFont(900, 27), '#0b2a45');
+          ctx.beginPath(); ctx.moveTo(kx + 388, kmTop + 14); ctx.lineTo(kx + 388, kmTop + kmH - 14);
+          ctx.strokeStyle = 'rgba(14,165,233,.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+          certTxt(ctx, '순수 주행/견인 km', kx + 410, kmTop + 30, certFont(700, 16), '#0b5a8a');
+          certTxt(ctx, (st.diff !== null && !st.neg ? fmt(st.diff) : '—') + ' km', kx + 410, kmTop + 68, certFont(900, 33), '#0369a1');
+        }
+
+        /* 거리 3종 — 출동거리 · 경유지 거리 · 도착지(견인) 거리 */
+        var bx0 = cardX + 18, bw = cardW - 36, c3 = bw / 3;
+        var distVals = [numOrNull(rec.tripKm), numOrNull(rec.viaKm), brk ? numOrNull(rec.destKm) : (st.diff !== null && !st.neg ? st.diff : null)];
+        var distLabels = ['출동거리', '경유지 거리', '도착지(견인) 거리'];
+        rr(ctx, bx0, distBTop, bw, distBH, 16, '#ffffff', 'rgba(90,150,205,.4)', 1.5);
+        for (var di = 0; di < 3; di++) {
+          var dcx = bx0 + di * c3;
+          if (di > 0) {
+            ctx.beginPath(); ctx.moveTo(dcx, distBTop + 12); ctx.lineTo(dcx, distBTop + distBH - 12);
+            ctx.strokeStyle = 'rgba(90,150,205,.3)'; ctx.lineWidth = 1; ctx.stroke();
+          }
+          certTxt(ctx, distLabels[di], dcx + 18, distBTop + 30, certFont(700, 16), '#4b6f8f');
+          certTxt(ctx, (distVals[di] !== null ? fmt(distVals[di]) + ' km' : '—'), dcx + 18, distBTop + 66, certFont(900, 27), '#0b2a45');
+        }
+
+        /* 적재물 · 제출 일시 · 기상 */
+        certTxt(ctx, '적재물', ix, row4Label, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, cargoLabel(rec) || '—', ix, row4Val, certFit(ctx, cargoLabel(rec) || '—', 376, 900, 25), '#0b2a45');
+        certTxt(ctx, '제출 일시', ix + 392, row4Label, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, whenTx, ix + 392, row4Val, certFont(900, 24), '#0b2a45');
+        certTxt(ctx, '기상', ix + 662, row4Label, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, wxTx, ix + 662, row4Val, certFit(ctx, wxTx, 150, 900, 25), '#0b2a45');
+
+        /* 현장 사진 ①~④ + 적재물 사진 */
+        var y = infoTop + infoH + 50;
+        secTitle('현장 사진 ①~④', y, '총 ' + list.length + '장');
+        var gridTop = y + 16;
+        var cols = 3, g = 14, cw = (CW - g * (cols - 1)) / cols, ih = Math.round(cw * 0.66);
+        var capH = 32, rowH = ih + capH + 12;
+        for (var i = 0; i < list.length; i++) {
+          var rw = Math.floor(i / cols), cc = i % cols;
+          var px = PAD + cc * (cw + g), py = gridTop + rw * rowH;
+          rr(ctx, px, py, cw, ih, 14, '#e2efff', null, 0);
+          drawCover(ctx, photos[i], px, py, cw, ih, 14);
+          rr(ctx, px, py, cw, ih, 14, null, 'rgba(90,150,205,.45)', 1.5);
+          certTxt(ctx, list[i].label, px + 2, py + ih + 22, certFont(800, 16), '#3d5f7f');
+        }
+        var rows = Math.ceil(Math.max(1, list.length) / cols);
+        y = gridTop + rows * rowH + 14;
+
+        /* v873c (#209877) — 촬영 불가(사유) — 현장 담당자 서명 확인 배너 */
+        if (rec.noPhoto) {
+          var npTxt = noPhotoLine(rec);
+          var npLines = certWrap(ctx, npTxt, CW - 44, 900, 21, 2);
+          var npBoxH = 22 + npLines.length * 30 + 14;
+          rr(ctx, PAD, y + 6, CW, npBoxH, 16, '#fff7ed', 'rgba(217,119,6,.65)', 2);
+          npLines.forEach(function (ln, i2) { certTxt(ctx, ln, PAD + 22, y + 6 + 34 + i2 * 30, certFont(900, 21), '#9a5b00'); });
+          y = y + 6 + npBoxH + 16;
+        }
+
+        /* 특이사항 — 담당자 서명 바로 위 */
+        secTitle('특이사항', y + 26, '');
+        y += 26 + 18;
+        var nl = noteLabels(rec);
+        if (nl.length) {
+          var pillX = PAD, pillY = y, pillH = 44, pillGap = 10;
+          for (var q = 0; q < nl.length; q++) {
+            var fs = 20, tw = 0;
+            while (fs > 12) { ctx.font = certFont(800, fs); tw = ctx.measureText(nl[q]).width; if (tw <= CW - 36) break; fs -= 1; }
+            var pw2 = Math.min(CW, tw + 34);
+            if (pillX + pw2 > PAD + CW) { pillX = PAD; pillY += pillH + pillGap; }
+            rr(ctx, pillX, pillY, pw2, pillH, 12, '#e0f2fe', 'rgba(14,165,233,.55)', 1.5);
+            certTxt(ctx, nl[q], pillX + pw2 / 2, pillY + 29, certFont(800, fs), '#0b3a5c', 'center');
+            pillX += pw2 + pillGap;
+          }
+          y = pillY + pillH + 18;
+        } else {
+          certTxt(ctx, '특이사항 없음', PAD + 2, y + 26, certFont(700, 20), '#6b87a3');
+          y += 44;
+        }
+
+        /* 담당자 서명 + 문서 상태 */
+        if (brk) {
+          rr(ctx, cardX, y, cardW, 46, 14, '#fff7ed', 'rgba(217,119,6,.55)', 1.5);
+          certTxt(ctx, '계기판 고장 — 수기/내비 거리 기재', cardX + cardW / 2, y + 31, certFont(900, 20), '#9a5b00', 'center');
+          y += 56;
+        }
+        var sigTop = y + 4, sigH = 216;
+        rr(ctx, cardX, sigTop, cardW, sigH, 20, '#f4f9ff', 'rgba(90,150,205,.35)', 1.5);
+        certTxt(ctx, '현장 담당자 서명', cardX + 26, sigTop + 36, certFont(900, 22), '#0b2a45');
+        certTxt(ctx, '담당자 이름 · ' + (clean(rec.signName) || '미입력'), cardX + 26, sigTop + 64, certFont(700, 19), '#4b6f8f');
+        var sbx = cardX + 26, sby = sigTop + 78, sbw = 470, sbh = 116;
+        rr(ctx, sbx, sby, sbw, sbh, 14, '#ffffff', 'rgba(90,150,205,.45)', 1.5);
+        if (signImg) drawContain(ctx, signImg, sbx + 10, sby + 6, sbw - 20, sbh - 12);
+        else certTxt(ctx, '서명 없음', sbx + sbw / 2, sby + sbh / 2 + 8, certFont(700, 20), '#8ea9c2', 'center');
+        var rbx = cardX + cardW - 26 - 280, rby = sigTop + 30, rbw = 280, rbh = 156;
+        rr(ctx, rbx, rby, rbw, rbh, 16, '#ffffff', 'rgba(90,150,205,.45)', 1.5);
+        certTxt(ctx, '문서 상태', rbx + 18, rby + 34, certFont(700, 17), '#4b6f8f');
+        certTxt(ctx, opts.preview ? '제출 전 미리보기' : '제출 완료', rbx + 18, rby + 76, certFont(900, 30), opts.preview ? '#b45309' : '#059669');
+        certTxt(ctx, '자동 생성 확인서', rbx + 18, rby + 108, certFont(700, 18), '#4b6f8f');
+        certTxt(ctx, whenTx, rbx + 18, rby + 138, certFont(800, 19), '#0b2a45');
+        y = sigTop + sigH;
+
+        /* 바닥 안내 */
+        y += 34;
+        line(PAD, y - 12, W - PAD);
+        certTxt(ctx, '본 확인서는 라이드·쿠팡 현장 출동·인수 확인용으로 기사님 제출 자료에서 자동 생성됐습니다.', W / 2, y + 12, certFont(700, 16), '#6b87a3', 'center');
+        certTxt(ctx, '렉카연대 · 24시 긴급출동', W / 2, y + 38, certFont(800, 15), '#8ea9c2', 'center');
+        var outH = Math.min(cv.height, Math.ceil(y + 58));
+        var out = document.createElement('canvas'); out.width = W; out.height = outH;
+        out.getContext('2d').drawImage(cv, 0, 0, W, outH, 0, 0, W, outH);
+        var data = out.toDataURL('image/png');
+        return { data: data, w: W, h: outH, at: rec.submittedAt || now() };
+      });
+    });
+  }
+
+  function doSubmit() {
+    var rec = S.rec; if (!rec || rec.submitted || S.certBusy) return;
+    var st = recState(rec);
+    if (!st.tonOk) { toast('톤수를 선택해 주세요'); return; }
+    if (!st.cargoOk) { toast('적재물 없음/있음을 선택해 주세요'); return; }
+    if (rec.noPhoto && !st.npOk) { toast('촬영 불가 사유를 선택해 주세요'); return; }
+    if (!st.signOk) { toast('현장 담당자 서명을 받아 주세요'); return; }
+    if (!st.ready) { toast(hintText(st, rec)); return; }
+    S.certBusy = true;
+    var sb = $('rk873Submit'); if (sb) sb.disabled = true;
+    var ps = S.apiOn
+      ? flushApiSave().then(function () { return apiJson('POST', S.token, { action: 'submit', data: apiFields() }); })
+          .then(function (r) {
+            if (r.status !== 200 || !r.json || r.json.submitted !== true) throw new Error('submit:' + ((r.json && r.json.error) || r.status));
+            rec.submittedAt = r.json.submittedAt; rec.whenText = r.json.whenText; rec.weather = r.json.weather;
+          })
+      : Promise.resolve();
+    ps.then(function () {
+      if (!rec.submittedAt) rec.submittedAt = now();
+      if (!rec.whenText) rec.whenText = fmtFull(rec.submittedAt);
+      rec.weather = rec.weather || S.weather || '기상 확인 중';
+      return buildCert(rec, recState(rec), { preview: false });
+    }).then(function (cert) {
+      if (!S.apiOn) {
+        rec.cert = cert; rec.submitted = true; S.certBusy = false;
+        if (!save()) { rec.submitted = false; render(); return null; }
+        finishSubmit();
+        return null;
+      }
+      return apiJson('POST', S.token + '/cert', { dataUrl: cert.data, w: cert.w, h: cert.h }).then(function (r) {
+        if (r.status !== 200 || !r.json || !r.json.certUrl) throw new Error('cert:' + ((r.json && r.json.error) || r.status));
+        rec.cert = { data: r.json.certUrl, w: r.json.w, h: r.json.h, at: r.json.at };
+        rec.submitted = true; S.certBusy = false;
+        finishSubmit();
+      });
+    }).catch(function (e) {
+      S.certBusy = false;
+      if (!S.apiOn) { rec.submitted = false; rec.submittedAt = 0; }
+      S.errors.push('cert:' + ((e && e.message) || e));
+      render();
+      toast('확인서를 만들지 못했어요. 다시 시도해 주세요.');
+      if (S.apiOn) reloadFromApi();
+    });
+  }
+  function finishSubmit() {
+    S.submits++; S.certBusy = false;
+    if (S.certPrevOpen) closeCertPreview(true);
+    if (S.signOpen) closeSignModal(true);
+    render();
+    toast('4/4 제출 완료');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  /* ── 56번 터치감: 누를 때마다 8ms 진동 + 짧은 톡 ──────────────────────── */
+  function tactile() {
+    S.sound.vibs++;
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(8); } catch (e) {}
+    try {
+      if (!S.actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) S.actx = new AC();
+      }
+      if (S.actx) {
+        if (S.actx.state === 'suspended') { try { S.actx.resume(); } catch (e0) {} }
+        var t0 = S.actx.currentTime;
+        var o = S.actx.createOscillator(), g = S.actx.createGain();
+        o.type = 'sine'; o.frequency.value = 760;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+        o.connect(g); g.connect(S.actx.destination);
+        o.start(t0); o.stop(t0 + 0.05);
+        S.sound.toks++;
+      }
+    } catch (e1) {}
+  }
+
+  function toast(msg) {
+    S.lastToast = String(msg || '');
+    var t = $('rk873Toast'); if (!t) return;
+    t.textContent = S.lastToast;
+    t.classList.add('is-on');
+    try { clearTimeout(S.toastTimer); } catch (e) {}
+    S.toastTimer = setTimeout(function () { try { t.classList.remove('is-on'); } catch (e2) {} }, 1900);
+  }
+
+  function showBlock() {
+    S.blocked = true; S.ready = false;
+    var app = $('rk873App'); if (app) app.hidden = true;
+    var b = $('rk873Block'); if (b) b.hidden = false;
+    try { document.documentElement.setAttribute('data-rk873-block', '1'); } catch (e) {}
+    try { document.title = '링크 확인 · 렉카연대'; } catch (e2) {}
+  }
+
+  /* ── 이벤트 연결 ─────────────────────────────────────────────────────── */
+  function bind() {
+    if (S.bound) return; S.bound = true;
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var rm = t.closest('[data-rk873-rm]');
+      if (rm) { e.preventDefault(); removePhoto(rm.getAttribute('data-rk873-rm')); return; }
+      var crm = t.closest('[data-rk873-crm]');
+      if (crm) { e.preventDefault(); removeCargoPhoto(crm.getAttribute('data-rk873-crm')); return; }
+      var tn = t.closest('[data-rk873-ton]');
+      if (tn) { e.preventDefault(); if (!tn.disabled) pickTone(tn.getAttribute('data-rk873-ton')); return; }
+      var ex = t.closest('[data-rk873-extra]');
+      if (ex) { e.preventDefault(); if (!ex.disabled) pickExtra(ex.getAttribute('data-rk873-extra')); return; }
+      var cg = t.closest('[data-rk873-cargo]');
+      if (cg) { e.preventDefault(); if (!cg.disabled) pickCargo(cg.getAttribute('data-rk873-cargo')); return; }
+      var nt = t.closest('[data-rk873-note]');
+      if (nt) { e.preventDefault(); if (!nt.disabled) toggleNote(nt.getAttribute('data-rk873-note')); return; }
+      var mb = t.closest('#rk873MeterBtn');
+      if (mb) { e.preventDefault(); if (!mb.disabled) toggleMeter(); return; }
+      var nb = t.closest('#rk873NoPhotoBtn');
+      if (nb) { e.preventDefault(); if (!nb.disabled) toggleNoPhoto(); return; }
+      var nr = t.closest('[data-rk873-npreason]');
+      if (nr) { e.preventDefault(); if (!nr.disabled) pickNoPhotoReason(nr.getAttribute('data-rk873-npreason')); return; }
+      if (t.closest('#rk873SignOpen') || t.closest('#rk873SignEdit') || t.closest('#rk873CertPrevSign')) { e.preventDefault(); openSignModal(); return; }
+      if (t.closest('#rk873SignClear')) { e.preventDefault(); clearSignCanvas(); toast('서명을 지웠어요'); return; }
+      if (t.closest('#rk873SignClose')) { e.preventDefault(); closeSignModal(false); return; }
+      if (t.closest('#rk873SignSave')) { e.preventDefault(); saveSignFromModal(); return; }
+      if (t.closest('#rk873CertPreviewBtn') || t.closest('#rk873CertViewBtn')) { e.preventDefault(); openCertPreview(); return; }
+      if (t.closest('#rk873CertPrevClose')) { e.preventDefault(); closeCertPreview(false); return; }
+      if (t.closest('#rk873CertPrevSubmit')) { e.preventDefault(); doSubmit(); return; }
+      if (t.closest('#rk873CertSave') && S.apiOn) {
+        e.preventDefault();
+        var r0 = S.rec;
+        if (r0 && r0.cert && r0.cert.data) {
+          var fn0 = '확인서_접수' + String(r0.no || '').replace(/[^0-9A-Za-z]/g, '') + '.png';
+          downloadUrl(r0.cert.data, fn0).then(function () { toast('확인서 PNG 저장 · ' + fn0); }).catch(function () { toast('저장하지 못했어요'); });
+        }
+        return;
+      }
+      var sb = t.closest('#rk873Submit');
+      if (sb) { e.preventDefault(); doSubmit(); return; }
+    });
+    document.addEventListener('change', function (e) {
+      var t = e.target; if (!t || !t.getAttribute) return;
+      if (t.getAttribute('data-rk873-file')) {
+        var n = Number(t.getAttribute('data-rk873-file')) || 0;
+        addFiles(n, t.files);
+        try { t.value = ''; } catch (e1) {}
+        return;
+      }
+      if (t.getAttribute('data-rk873-cargo-file')) {
+        addCargoFiles(t.files);
+        try { t.value = ''; } catch (e2) {}
+        return;
+      }
+      var rec = S.rec; if (!rec || rec.submitted) return;
+      if (t.getAttribute('data-rk873-noteval')) {
+        var nk = t.getAttribute('data-rk873-noteval');
+        rec.noteVals[nk] = (nk === 'crane' || nk === 'people') ? String(t.value).replace(/[^0-9]/g, '').slice(0, 4) : String(t.value).slice(0, 24);
+        save();
+        return;
+      }
+      if (t.id === 'rk873TripKm' || t.id === 'rk873ViaKm' || t.id === 'rk873DestKm') {
+        if (t.id === 'rk873TripKm') rec.tripKm = toKm(t.value);
+        else if (t.id === 'rk873ViaKm') rec.viaKm = toKm(t.value);
+        else rec.destKm = toKm(t.value);
+        save(); paintLive(rec, recState(rec), false);
+        return;
+      }
+      if (t.id === 'rk873KmStart' || t.id === 'rk873KmEnd') {
+        if (t.id === 'rk873KmStart') rec.kmStart = toKm(t.value); else rec.kmEnd = toKm(t.value);
+        save(); paintLive(rec, recState(rec), false);
+        return;
+      }
+      if (t.id === 'rk873CargoWeight') {
+        setCargoWeight(t.value);
+        try { t.value = (rec.cargoWeight !== null && rec.cargoWeight !== undefined) ? wText(rec.cargoWeight) : ''; } catch (e3) {}
+        save();
+        return;
+      }
+      if (t.id === 'rk873ToneEtc' || t.id === 'rk873ExtraEtc' || t.id === 'rk873CargoMemo' || t.id === 'rk873NoteEtc' || t.id === 'rk873SignName' || t.id === 'rk873NoPhotoMemo') {
+        if (t.id === 'rk873ToneEtc') rec.tonEtc = t.value;
+        else if (t.id === 'rk873ExtraEtc') rec.extraEtc = t.value;
+        else if (t.id === 'rk873CargoMemo') rec.cargoMemo = t.value;
+        else if (t.id === 'rk873NoteEtc') rec.noteEtc = t.value;
+        else if (t.id === 'rk873NoPhotoMemo') rec.noPhotoMemo = t.value;
+        else rec.signName = t.value;
+        save();
+      }
+    });
+    document.addEventListener('input', function (e) {
+      var t = e.target; if (!t || !t.id) return;
+      var rec = S.rec; if (!rec || rec.submitted) return;
+      if (t.id === 'rk873KmStart' || t.id === 'rk873KmEnd') {
+        var k = toKm(t.value);
+        if (t.id === 'rk873KmStart') rec.kmStart = k; else rec.kmEnd = k;
+        paintLive(rec, recState(rec), false);
+        return;
+      }
+      if (t.id === 'rk873ToneEtc') { rec.tonEtc = t.value; paintLive(rec, recState(rec), false); return; }
+      if (t.id === 'rk873ExtraEtc') { rec.extraEtc = t.value; return; }
+      if (t.id === 'rk873CargoWeight') { setCargoWeight(t.value); return; }
+      if (t.id === 'rk873CargoMemo') { rec.cargoMemo = t.value; return; }
+      if (t.id === 'rk873NoteEtc') { rec.noteEtc = t.value; return; }
+      if (t.id === 'rk873SignName') { rec.signName = t.value; return; }
+      if (t.id === 'rk873NoPhotoMemo') { rec.noPhotoMemo = t.value; return; }
+      if (t.getAttribute('data-rk873-noteval')) {
+        var nv = t.getAttribute('data-rk873-noteval');
+        rec.noteVals[nv] = (nv === 'crane' || nv === 'people') ? String(t.value).replace(/[^0-9]/g, '').slice(0, 4) : String(t.value).slice(0, 24);
+        return;
+      }
+      if (t.id === 'rk873TripKm') { rec.tripKm = toKm(t.value); paintLive(rec, recState(rec), false); return; }
+      if (t.id === 'rk873ViaKm') { rec.viaKm = toKm(t.value); return; }
+      if (t.id === 'rk873DestKm') { rec.destKm = toKm(t.value); paintLive(rec, recState(rec), false); return; }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (S.signOpen) { closeSignModal(false); e.preventDefault(); return; }
+        if (S.certPrevOpen) { closeCertPreview(false); e.preventDefault(); return; }
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target; if (!t || !t.classList || !t.classList.contains('rk873-addbtn')) return;
+      e.preventDefault();
+      var f = t.getAttribute('for'); var inp = f ? $(f) : null;
+      if (inp) inp.click();
+    });
+    window.addEventListener('popstate', function (ev) {
+      try {
+        if (S.suppressPop) { S.suppressPop = false; return; }
+        var stt = ev && ev.state ? ev.state : null;
+        if (S.signOpen && (!stt || stt.rk873 !== 'sign')) closeSignModal(true);
+        if (S.certPrevOpen && (!stt || stt.rk873 !== 'certprev')) closeCertPreview(true);
+      } catch (e0) {}
+    });
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('.rk873-tmap, .rk873-addbtn, .rk873-rm, .rk873-chip, .rk873-segbtn, .rk873-clearbtn, .rk873-savebtn, .rk873-mbtn, .rk873-signopenbtn, .rk873-signeditbtn, .rk873-certpreviewbtn, .rk873-nphotobtn, #rk873Submit:not(:disabled), [data-rk873-tap]')) tactile();
+    }, { capture: true, passive: true });
+  }
+
+  /* ── 시작 ────────────────────────────────────────────────────────────── */
+  function init() {
+    var sp = null;
+    try { sp = new URLSearchParams(location.search || ''); } catch (e) { sp = null; }
+    var t = sp ? String(sp.get('t') || '').toUpperCase() : '';
+    S.token = t;
+    S.apiOn = LIVE && TOKEN_RE.test(t) && !/^DEMO/i.test(t);
+    if (S.apiOn) {
+      bind();
+      reloadFromApi();
+      return;
+    }
+    var rec = TOKEN_RE.test(t) ? loadRec() : null;
+    if (!rec) { showBlock(); return; }
+    S.rec = rec; S.ready = true;
+    bind();
+    try { $('rk873App').hidden = false; } catch (e2) {}
+    render();
+    openChannel();
+    fetchWeather();
+    try { setInterval(function () { if (S.rec) paintWhen(S.rec); }, 20000); } catch (e4) {}
+    try { window.__rk873Driver.ready = true; } catch (e3) {}
+  }
+
+  window.__rk873Driver = {
+    version: VERSION, ready: false,
+    state: function () {
+      var rec = S.rec || null;
+      var st = rec ? recState(rec) : null;
+      var h = function (sel) { var e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
+      var sb = $('rk873Submit');
+      return {
+        ver: VERSION, apiOn: S.apiOn, token: S.token, blocked: S.blocked, ready: S.ready,
+        no: rec ? rec.no : '', car: rec ? rec.car : '', addr: rec ? rec.addr : '',
+        kmStart: rec ? rec.kmStart : null, kmEnd: rec ? rec.kmEnd : null,
+        diff: st ? st.diff : null, neg: st ? st.neg : false,
+        done: st ? st.done : [false, false, false, false], prog: st ? st.n : 0,
+        counts: rec ? { s1: rec.photos.s1.length, s2: rec.photos.s2.length, s3: rec.photos.s3.length, s4: rec.photos.s4.length } : null,
+        submitted: rec ? !!rec.submitted : false, submittedAt: rec ? rec.submittedAt : 0,
+        tonKey: rec ? rec.tonKey : '', tonLabel: rec ? tonLabel(rec) : '', tonOk: st ? st.tonOk : false,
+        tonEtc: rec ? rec.tonEtc : '',
+        extraKey: rec ? rec.extraKey : '', extraEtc: rec ? rec.extraEtc : '', extraLabel: rec ? extraLabel(rec) : '',
+        cargoWeight: rec ? rec.cargoWeight : null, cargoWeightLabel: rec ? cargoWeightLabel(rec) : '',
+        specLine: rec ? specLine(rec) : '', load12Auto: rec ? !!rec.load12Auto : false,
+        noPhoto: rec ? !!rec.noPhoto : false, noPhotoReason: rec ? rec.noPhotoReason : '', noPhotoLabel: rec ? npReasonLabel(rec) : '',
+        noPhotoMemo: rec ? rec.noPhotoMemo : '', noPhotoLine: rec ? noPhotoLine(rec) : '', noPhotoOk: st ? st.npOk : false,
+        meterBroken: rec ? !!rec.meterBroken : false, tripKm: rec ? rec.tripKm : null, viaKm: rec ? rec.viaKm : null, destKm: rec ? rec.destKm : null,
+        distDest: st ? st.distDest : null, noteVals: rec ? rec.noteVals : null,
+        distHint: (function () { var e = $('rk873DistHint'); return e ? clean(e.textContent) : ''; })(),
+        meterNote: (function () { var e = $('rk873MeterNote'); return e ? clean(e.textContent) : ''; })(),
+        cargo: rec ? rec.cargo : '', cargoLabel: rec ? cargoLabel(rec) : '', cargoOk: st ? st.cargoOk : false,
+        cargoMemo: rec ? rec.cargoMemo : '', cargoCount: rec ? (rec.cargoPhotos || []).length : 0,
+        notes: rec ? (rec.notes || []).slice() : [], noteEtc: rec ? rec.noteEtc : '', noteLabels: rec ? noteLabels(rec) : [],
+        signName: rec ? rec.signName : '', signLen: rec && rec.sign ? rec.sign.length : 0, signOk: st ? st.signOk : false,
+        signSigned: rec ? !!rec.signed : false, signSrcHead: rec && rec.sign ? String(rec.sign).slice(0, 22) : '',
+        signTouches: S.signTouches, signModalOpen: S.signOpen,
+        certPreviewOpen: S.certPrevOpen, certPreview: S.certPrev || null,
+        readyToSubmit: st ? !!st.ready : false, submitDisabled: sb ? !!sb.disabled : null,
+        hint: (function () { var e = $('rk873Hint'); return e ? clean(e.textContent) : ''; })(),
+        whenText: (function () { var e = $('rk873WhenTx'); return e ? clean(e.textContent) : ''; })(),
+        weather: (function () { var e = $('rk873WeatherTx'); return e ? clean(e.textContent) : ''; })(),
+        weatherSrc: S.weatherSrc,
+        cert: (rec && rec.cert && rec.cert.data) ? { w: rec.cert.w, h: rec.cert.h, len: String(rec.cert.data).length, at: rec.cert.at, prefix: String(rec.cert.data).slice(0, 22) } : null,
+        certTexts: S.certTexts.slice(0, 600),
+        certBusy: S.certBusy,
+        saves: S.saves, submits: S.submits, fileAdds: S.fileAdds,
+        sound: { vibs: S.sound.vibs, toks: S.sound.toks },
+        lastToast: S.lastToast, errors: S.errors.slice(0, 8),
+        tmapHref: (function () { var a = $('rk873Tmap'); return a ? a.getAttribute('href') : ''; })(),
+        progText: (function () { var e = $('rk873ProgTx'); return e ? e.textContent : ''; })(),
+        diffText: (function () { var e = $('rk873DiffKm'); return e ? e.textContent : ''; })(),
+        appHidden: (function () { var e = $('rk873App'); return e ? e.hidden : null; })(),
+        blockShown: (function () { var e = $('rk873Block'); return e ? !e.hidden : null; })(),
+        btnHeights: { tmap: h('#rk873Tmap'), add: h('#rk873Step1 .rk873-addbtn'), submit: h('#rk873Submit'), km: h('.rk873-kminput'),
+                      chip: h('.rk873-chip'), seg: h('.rk873-segbtn'), signClear: h('#rk873SignClear'), save: h('#rk873CertSave'),
+                      signOpen: h('#rk873SignOpen'), signSave: h('#rk873SignSave'), signClose: h('#rk873SignClose'), signEdit: h('#rk873SignEdit'),
+                      certPrevBtn: h('#rk873CertPreviewBtn'), certPrevSign: h('#rk873CertPrevSign'), certPrevClose: h('#rk873CertPrevClose'), certPrevSubmit: h('#rk873CertPrevSubmit'),
+                      nphoto: h('#rk873NoPhotoBtn'), weight: h('#rk873CargoWeight'), npchip: h('.rk873-npchip'), extraChip: h('#rk873ExtraChips .rk873-chip') }
+      };
+    },
+    reload: function () { if (S.apiOn) { reloadFromApi(); return true; } if (S.token) { var rec = loadRec(); if (rec) { S.rec = rec; render(); } } return true; },
+    openSign: function () { return openSignModal(); },
+    closeSign: function () { return closeSignModal(false); },
+    openCertPreview: function () { return openCertPreview(); },
+    closeCertPreview: function () { return closeCertPreview(false); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
