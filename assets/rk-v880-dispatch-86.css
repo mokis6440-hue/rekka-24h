@@ -1,0 +1,256 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v880-dispatch-86.css — 86번 [작업중] 출동접수 지도 UI 리디자인 + 접수 완료 겹침/번호 수리
+   [로컬 미리보기 전용 — 커밋·배포 전용 아님]  새 파일 독립 추가 (기존 파일 수정 0)
+   ──────────────────────────────────────────────────────────────────────────
+   ① 좌상단 빨간 📍 핀 삭제 → ● 초록 점등(실시간 GPS 수신 펄스)
+   ② 우상단 스피커 → 부드러운 파장(웨이브) 아이콘 (ON 파동 · OFF 잔잔한 음소거)
+   ③ 우하단 현위치 버튼 → 레이더 스캔 파동 원형 버튼 (0KB CSS · 평소 은은한 링 · 탭 1회 스캔)
+   ④ 상세주소 1줄(도로명·지번) — 말줄임 · 탭 시 전체 확인/수정 팝오버
+   ⑤ 글씨 대비 3곳 — 비회원 버튼 진한 주황(4.5:1↑) · LIVE · 상세주소 배지
+   ⑥ 아주 연한 투명 유리(#213471) — LIVE · 상세주소 배지 (낮은 opacity + 얇은 blur)
+   ⑦ 연락처 010- 기본값 + 자동 하이픈 · 동의 문구 1줄
+   ⑧ 시트 열림 중 지도 핀치 줌·드래그 (touch-action / pointer-events)
+   ⑨ 접수 완료 겹침 0 · 접수번호 단일화 · 빈 공간 0
+   ⑩ 1/3 [← 뒤로] → 전체 지도 → 다시 [← 뒤로] → 홈 (JS 와 함께)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ①④⑥ 상세주소 배지 — 아주 연한 투명 유리(#213471) + ● 초록 점등 + 1줄 말줄임 ── */
+html[data-rk86="1"][data-rk67="1"] #rk67Top {
+  pointer-events: none !important;      /* ⑧ 빈 틈은 지도로 터치 통과 */
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top > * {
+  pointer-events: auto !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67Loc {
+  display: inline-flex !important; align-items: center !important; gap: 5px !important;
+  flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important; width: auto !important;
+  height: 32px !important; max-height: none !important;
+  padding: 0 8px 0 7px !important; margin: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(33, 52, 113, .13) !important;              /* #213471 아주 연한 유리 */
+  border: 1px solid rgba(33, 52, 113, .22) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(1.08) !important;
+  backdrop-filter: blur(5px) saturate(1.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 8px -4px rgba(16, 32, 80, .22) !important;
+  color: #0b2242 !important;
+  -webkit-text-fill-color: #0b2242 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .55) !important;
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -.3px !important; line-height: 1.15 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important;
+  word-break: normal !important; overflow-wrap: normal !important;
+  cursor: pointer !important; touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67Loc .rk86-gpsdot {
+  display: inline-block; flex: 0 0 9px; width: 9px; height: 9px; border-radius: 50%;
+  background: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, .22);
+  animation: rk86GpsPulse 1.7s ease-out infinite;
+  -webkit-text-fill-color: initial;
+}
+@keyframes rk86GpsPulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .62), 0 0 0 2px rgba(16, 185, 129, .22); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0), 0 0 0 2px rgba(16, 185, 129, .22); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 0 0 2px rgba(16, 185, 129, .22); }
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67Loc .rk86-loc-tx {
+  flex: 1 1 auto; min-width: 0; display: block;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ── ⑤⑥ LIVE 배지 — 같은 아주 연한 투명 유리 + 진한 빨강 글씨(대비 4.5:1↑) ── */
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67LiveRow {
+  flex: 0 0 auto !important; height: 32px !important;
+  padding: 0 8px !important; gap: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(33, 52, 113, .13) !important;
+  border: 1px solid rgba(33, 52, 113, .22) !important;
+  -webkit-backdrop-filter: blur(5px) saturate(1.08) !important;
+  backdrop-filter: blur(5px) saturate(1.08) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 8px -4px rgba(16, 32, 80, .22) !important;
+  color: #991b1b !important;
+  -webkit-text-fill-color: #991b1b !important;
+  text-shadow: none !important;
+  font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: .6px !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67LiveRow i {
+  width: 8px !important; height: 8px !important; flex: 0 0 8px !important;
+}
+
+/* ── ② 우상단 스피커 — 파장(웨이브) 아이콘 ─────────────────────────────── */
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd {
+  width: 36px !important; height: 36px !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  flex: 0 0 36px !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd .rk86-snd-svg {
+  width: 23px; height: 23px; display: block; overflow: visible;
+}
+.rk86-snd-svg .rk86-spk { fill: currentColor; }
+.rk86-snd-svg .rk86-wv {
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;
+  opacity: .22; transform-origin: 13px 12px;
+  animation: rk86Wave 2.3s ease-in-out infinite;
+}
+.rk86-snd-svg .rk86-wv.w1 { animation-delay: -.1s; }
+.rk86-snd-svg .rk86-wv.w2 { animation-delay: .22s; }
+.rk86-snd-svg .rk86-wv.w3 { animation-delay: .54s; }
+@keyframes rk86Wave {
+  0%, 100% { opacity: .2; }
+  45% { opacity: .96; }
+  75% { opacity: .42; }
+}
+.rk86-snd-svg .rk86-mute { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; opacity: 0; }
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd.is-off .rk86-wv { animation: none !important; opacity: .14 !important; }
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd.is-off .rk86-mute { opacity: .9; }
+
+/* ── ③ 우하단 현위치 — 레이더 스캔 파동 원형 버튼 ──────────────────────── */
+html[data-rk86="1"][data-rk67="1"] #rk67Gps {
+  width: 56px !important; height: 56px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #e0f4ff 46%, #8fd3fb 100%) !important;
+  border: 2px solid rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 8px 22px -8px rgba(2, 70, 130, .6), inset 0 1px 0 rgba(255, 255, 255, .85) !important;
+  overflow: visible !important; z-index: 6 !important;
+  touch-action: manipulation !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Gps .rk86-radar-svg { width: 46px; height: 46px; display: block; }
+.rk86-radar-svg .rk86-rring { fill: none; stroke: #0a7cc4; stroke-width: 1.5; opacity: .26; }
+.rk86-radar-svg .rk86-rring.r2 { opacity: .42; }
+.rk86-radar-svg .rk86-rsweep { transform-origin: 24px 24px; animation: rk86Sweep 3.4s linear infinite; }
+.rk86-radar-svg .rk86-rdot { fill: #0ea5e9; }
+@keyframes rk86Sweep { to { transform: rotate(360deg); } }
+html[data-rk86="1"][data-rk67="1"] #rk67Gps::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgba(14, 165, 233, .34);
+  animation: rk86IdleRing 2.8s ease-out infinite;
+}
+@keyframes rk86IdleRing {
+  0% { transform: scale(.92); opacity: .6; }
+  70% { transform: scale(1.12); opacity: 0; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Gps.is-scan::after {
+  content: ''; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(14, 165, 233, .78);
+  animation: rk86ScanWave .95s cubic-bezier(.2, .7, .3, 1) 1 forwards;
+}
+@keyframes rk86ScanWave {
+  0% { transform: scale(1); opacity: .9; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+
+/* ── ⑤ 주황 «비회원» 버튼 — 원래 밝은 그라데이션 유지 + 글씨에 살짝 그림자만(20:02 지시) ── */
+html[data-rk86="1"][data-rk67="1"] #rk67ModeGuest span,
+html[data-rk86="1"][data-rk67="1"] #rk67ModeGuest small {
+  color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-stroke: .4px rgba(80, 25, 0, .38) !important;
+  text-shadow: 0 1px 1.5px rgba(70, 20, 0, .26) !important;
+}
+
+/* ── ⑦ 동의 문구 1줄 ───────────────────────────────────────────────────── */
+html[data-rk86="1"][data-rk67="1"] #rk67ConsentLb {
+  white-space: nowrap !important; gap: 6px !important; padding: 5px 8px !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67ConsentLb > span {
+  flex: 1 1 auto !important; min-width: 0 !important; display: block !important;
+  font-size: 12px !important; letter-spacing: -.4px !important; line-height: 1.25 !important;
+  white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+}
+@media (max-width: 380px) {
+  html[data-rk86="1"][data-rk67="1"] #rk67ConsentLb > span { font-size: 10.4px !important; letter-spacing: -.35px !important; }
+}
+
+/* ── ⑧ 시트 열림 중 지도 핀치 줌·드래그 허용 ──────────────────────────── */
+html[data-rk86="1"][data-rk67="1"] #goNow .gn-map,
+html[data-rk86="1"][data-rk67="1"] #goNow .gn-map-inner,
+html[data-rk86="1"][data-rk67="1"] #goNow .gn-map * {
+  touch-action: none !important;
+  pointer-events: auto !important;
+}
+
+/* ── ⑨ 접수 완료 겹침 0 — 접수중·완료 동안 옛 접수 시트·옛 관제 알약 숨김 ── */
+html[data-rk86="1"][data-rk67="1"] body #goNow #dvSheet.dv-sheet,
+html[data-rk86="1"][data-rk67="1"] body #goNow #dvSheet { display: none !important; }
+html[data-rk86="1"][data-rk67="1"] body #goNow #dvSheetBd { display: none !important; }
+html[data-rk86="1"][data-rk67="1"] #rk866Pip { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67Gps { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* 연결 중(wait) — 하단 카드 안에 3단계·안내문이 잘리지 않게 컴팩트 */
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67Wait { gap: 8px !important; padding: 4px 4px 2px !important; }
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67WaitRing { width: 76px !important; height: 76px !important; }
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67WaitRing b { font-size: 18px !important; }
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67WaitSteps { gap: 2px !important; }
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67WaitSteps span { padding: 4px 10px !important; font-size: 13.5px !important; }
+html[data-rk86="1"][data-rk67-stage="wait"] #rk67Wait .rk67-sub { font-size: 13px !important; line-height: 1.35 !important; white-space: normal !important; }
+
+/* 접수 완료(done) — 위쪽 60% 빈 공간 제거: 지도 유지(투명) + 같은 카드 */
+html[data-rk86="1"][data-rk67-stage="done"] #rk67 { background: transparent !important; }
+html[data-rk86="1"][data-rk67-stage="done"] #rk67 #rk67Card {
+  background:
+    radial-gradient(120% 60% at 12% 8%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(120% 70% at 88% 22%, rgba(222, 237, 255, .92) 0%, rgba(222, 237, 255, 0) 60%),
+    radial-gradient(120% 80% at 24% 98%, rgba(255, 230, 244, .88) 0%, rgba(255, 230, 244, 0) 60%),
+    radial-gradient(110% 80% at 82% 96%, rgba(222, 247, 254, .9) 0%, rgba(222, 247, 254, 0) 60%),
+    linear-gradient(170deg, #f9fcff 0%, #eef4ff 42%, #f7f1ff 70%, #e9f8ff 100%) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, .96) !important;
+}
+html[data-rk86="1"][data-rk67-stage="done"] #rk67Wait { gap: 6px !important; }
+html[data-rk86="1"][data-rk67-stage="done"] #rk67WaitRing { width: 84px !important; height: 84px !important; }
+html[data-rk86="1"][data-rk67-stage="done"] .rk866-done-live { font-size: 12.5px !important; gap: 4px !important; }
+
+/* 접수 완료 · 번호 — 어색한 줄바꿈 정리(라벨 + 큰 번호 2줄 구조) */
+html[data-rk86="1"] #rk67DoneCode.rk86-donecode {
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 3px !important;
+  font-size: 15px !important; letter-spacing: normal !important; line-height: 1.1 !important;
+  color: #0b3a5c !important; margin: 2px 0 0 !important;
+}
+html[data-rk86="1"] #rk67DoneCode .rk86-dc-lb {
+  font-size: 14px !important; font-weight: 900 !important; color: #41688a !important;
+  letter-spacing: -.2px !important; line-height: 1.2 !important; white-space: nowrap !important;
+}
+html[data-rk86="1"] #rk67DoneCode .rk86-dc-no {
+  font-size: 54px !important; font-weight: 900 !important; color: #0b3a5c !important;
+  letter-spacing: 3px !important; line-height: 1.02 !important; white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── ④ 상세주소 전체 확인·수정 팝오버 ──────────────────────────────────── */
+#rk86AddrPop {
+  position: fixed; z-index: 100140; left: 12px; right: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 68px);
+  display: none; box-sizing: border-box; padding: 14px 14px 12px;
+  border-radius: 18px; border: 1px solid rgba(33, 52, 113, .22);
+  background: rgba(255, 255, 255, .96);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 16px 40px -12px rgba(8, 25, 70, .45);
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  color: #0b2242;
+}
+#rk86AddrPop.is-on { display: block; }
+#rk86AddrPop .rk86-ap-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#rk86AddrPop .rk86-ap-hd b { font-size: 15px; font-weight: 900; color: #0b2242; }
+#rk86AddrPop #rk86AddrClose {
+  width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(33, 52, 113, .2);
+  background: rgba(33, 52, 113, .06); color: #213471; font-size: 14px; font-weight: 900; cursor: pointer;
+}
+#rk86AddrPop .rk86-ap-full { font-size: 15px; font-weight: 900; color: #0b2242; line-height: 1.35; margin-bottom: 8px; word-break: keep-all; }
+#rk86AddrPop .rk86-ap-lb { display: block; font-size: 12px; font-weight: 800; color: #41688a; margin-bottom: 4px; }
+#rk86AddrPop #rk86AddrInput {
+  width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px;
+  border: 1.5px solid rgba(33, 52, 113, .22); background: #ffffff; color: #0b2242;
+  font-family: inherit; font-size: 14.5px; font-weight: 800;
+}
+#rk86AddrPop .rk86-ap-btns { display: flex; gap: 8px; margin-top: 10px; }
+#rk86AddrPop .rk86-ap-btns button {
+  flex: 1 1 0; min-height: 46px; border-radius: 12px; border: 0; cursor: pointer;
+  font-family: inherit; font-size: 14.5px; font-weight: 900;
+}
+#rk86AddrPop #rk86AddrSave { background: linear-gradient(135deg, #0b7fd6 0%, #0b5fa8 100%); color: #fff; }
+#rk86AddrPop #rk86AddrGps { background: rgba(14, 165, 233, .14); color: #075985; border: 1px solid rgba(14, 165, 233, .4) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rk86-snd-svg .rk86-wv, .rk86-radar-svg .rk86-rsweep,
+  html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67Loc .rk86-gpsdot,
+  html[data-rk86="1"][data-rk67="1"] #rk67Gps::before { animation: none !important; }
+  .rk86-snd-svg .rk86-wv { opacity: .7 !important; }
+}
