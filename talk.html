@@ -196,8 +196,28 @@
 <link rel="stylesheet" href="assets/rk-v853.css?v=853">
 <!-- v854 — 미리보기(로컬 전용·배포 보류): ① 대화방 1줄 입력 바 [+|글로 적어도 됩니다|하늘색 동심원 글로우 마이크(대기·듣기·말하기 반응형)] · ＋ 4칸 슬림 팝업(카메라·손글씨·갤러리·타건음) ② 통화 바 [≡ 기록] 대비 보정 ③ 대화방에서 연 전체 화면 하단 입력 바 좌우 4px 상시 노출 ④ 우상단 미니 창(42%×34%·유튜브 16:9·탭=100%·키보드=숨김) ⑤ 내 현장 사진첩(IndexedDB 자동 저장·갤러리 자동 저장 토글) ⑥ 유튜브 392px 충돌·«꺼내» 오인식·헛검색 방지 ⑦ 표준요금 계산서 전 항목 자동 입력 ⑧ 바로출동 말줄임 해소 ⑨ 도로 CCTV 6곳(2×3)·HLS 복구 → rk-v854.css?v=854 · rk-v854.js?v=854 -->
 <link rel="stylesheet" href="assets/rk-v854.css?v=854">
+<!-- v887 — 콜드부팅 깜빡임 완전 차단: 인라인 부팅 커튼(밝은 하늘 그라데이션 + 중앙 원형 레키 배지 · 최대 3.0초 안전 해제) → 홈 카드 스테이지(#pfDeck)와 rk-home103 하단 바(#rk103Bar)가 제자리(하단 고정 · rect.top > 500)에 자리 잡으면 0.2s fade-out 후 remove() -->
+<style id="rkBootCurtainCss">
+html.rk-booting,html.rk-booting body{overflow:hidden!important;background:#e8f5ff!important}
+#rkBootCurtain{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#e8f5ff 0%,#d6edff 52%,#bfe3ff 100%);opacity:1;transition:opacity .2s ease;pointer-events:auto;-webkit-tap-highlight-color:transparent;animation:rkbcSafety .01s linear 3s forwards}
+#rkBootCurtain.is-out{opacity:0;pointer-events:none}
+#rkBootCurtain .rkbc-badge{width:64px;height:64px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#ffffff 0%,#e0f2fe 60%,#bae6fd 100%);box-shadow:inset 0 0 0 2px #38bdf8,0 0 0 2px rgba(255,255,255,.92),0 8px 24px rgba(2,132,199,.30);animation:rkbcPulse 1.15s ease-in-out infinite}
+#rkBootCurtain .rkbc-badge img{display:block;width:84%;height:84%;object-fit:contain}
+@keyframes rkbcPulse{0%,100%{transform:scale(1);opacity:.94}50%{transform:scale(1.06);opacity:1}}
+@keyframes rkbcSafety{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){#rkBootCurtain .rkbc-badge{animation:none}}
+</style>
 </head>
 <body>
+<!-- v887 — 부팅 커튼: 첫 페인트부터 최종 홈이 자리 잡을 때까지 옛 DOM(가+ 큰글씨 · 1/16 · 초대형 검은 .0 SVG · 상단으로 튀는 «말로 다 한다»)을 가린다 -->
+<div id="rkBootCurtain" role="status" aria-live="polite" aria-label="레키 불러오는 중"><span class="rkbc-badge"><img src="assets/rekki-3d-base.png" alt="" decoding="async"></span></div>
+<script>(function(){var c=document.getElementById('rkBootCurtain'),H=document.documentElement,t0=Date.now(),done=false,out=false;try{H.classList.add('rk-booting');}catch(e){}
+function ready(){try{if(H.getAttribute('data-rko')!=='home'||!H.classList.contains('rko-home-full'))return false;if(!window.__rk103||!window.__rk104||!window.__rk86)return false;if(!document.getElementById('rk104Root'))return false;if(H.getAttribute('data-rk848-eq')!=='idle')return false;var d=document.getElementById('pfDeck');if(!d||d.children.length<10)return false;var b=document.getElementById('rk103Bar');if(!b)return false;var r=b.getBoundingClientRect();if(r.height<40)return false;var lowOK=(r.top>500)||(r.bottom>=innerHeight-28&&r.top>innerHeight*0.55);if(!lowOK||r.bottom<innerHeight-48)return false;var s=document.getElementById('pfStage');if(!s)return false;var sr=s.getBoundingClientRect();return sr.height>=200&&sr.width>0&&sr.top>=0;}catch(e){return false;}}
+function reveal(){if(out)return;out=true;try{c.classList.add('is-out');H.classList.remove('rk-booting');}catch(e){}setTimeout(function(){try{if(c&&c.parentNode)c.parentNode.removeChild(c);}catch(e){}},240);}
+var lastHeal=0;
+function heal(){try{var T=window.__talk,R=document.getElementById('talkRoot'),d=document.getElementById('pfDeck');if(!T||!R||typeof T.setMode!=='function'||!d||d.children.length<10)return;if(R.getAttribute('data-view')!=='home')return;if(R.classList.contains('kb-open'))return;if(T.state.pin||T.state.sizeLock)return;var now=Date.now();if(now-lastHeal<120)return;lastHeal=now;T.syncDockMetrics();T.holdViewExpanded();if(R.getAttribute('data-mode')==='collapsed')T.setMode('expanded');if(T.filmApply)T.filmApply();}catch(e){}}
+function tick(){if(done)return;heal();if(Date.now()-t0>=3000||ready()){done=true;reveal();return;}(window.requestAnimationFrame||function(f){setTimeout(f,50);})(tick);}
+tick();})();</script>
 <!-- v818c — 중간 인트로 DOM 완전 제거 -->
 <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
 <!-- v802 — 유리 폴더·포트폴리오 무대 아이콘(본 앱 SVG 그림문자 53종 발췌) -->
@@ -1780,7 +1800,7 @@
 <link rel="stylesheet" href="assets/rk-voice104.css?v=104">
 <script src="assets/rk-voice104.js?v=104"></script>
 <!-- v886 — 86번 [작업중] 출동접수 지도 UI 리디자인 + 접수 완료 겹침/번호 수리: ① 빨간 핀→● 초록 GPS 점등 펄스 ② 파장 스피커 ③ 레이더 스캔 파동 버튼 ④ 도로명·지번 상세주소 1줄(탭 전체 확인/수정) ⑤ 비회원 버튼·LIVE·주소 배지 대비 4.5:1↑ ⑥ 아주 연한 투명 유리 #213471 ⑦ 010- 기본값+자동 하이픈·동의 1줄 ⑧ 시트 열림 중 지도 핀치·드래그 ⑨ 접수 완료 겹침 0·접수번호 단일화·빈 공간 0 ⑩ 1/3 뒤로→전체 지도→다시 뒤로→홈 → rk-v880-dispatch-86.css · js / v886.1 — 110번 잔손질 3종(상단 ←·🔊 유리 원형 판 · 360 긴 주소 #rk67Sum 한 줄 말줄임 · 비회원 흰 글씨 대비) → rk-v880-dispatch-86.css ?v=8861 -->
-<link rel="stylesheet" href="assets/rk-v880-dispatch-86.css?v=8861">
+<link rel="stylesheet" href="assets/rk-v880-dispatch-86.css?v=887">
 <script src="assets/rk-v880-dispatch-86.js?v=880"></script>
 </body>
 </html>
