@@ -1321,6 +1321,8 @@
     return new Promise(function (res) {
       if (!src) { res(null); return; }
       var im = new Image();
+      /* LIVE — Worker API 사진·서명 URL(교차 출처)을 캔버스에 그려 확인서 PNG를 만들려면 CORS anonymous 필요 (응답 ACAO:* 확인됨) */
+      if (/^https?:/i.test(String(src))) { try { im.crossOrigin = 'anonymous'; } catch (e0) {} }
       im.onload = function () { res(im); };
       im.onerror = function () { res(null); };
       im.src = src;
