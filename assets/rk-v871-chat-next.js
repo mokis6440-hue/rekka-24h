@@ -86,6 +86,156 @@
   var ICO_MENU = '<svg class="rk871-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4.6 7.2h14.8M4.6 12h14.8M4.6 16.8h14.8"/></svg>';
   var ICO_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.6 5.2 7.8 12l6.8 6.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
+  /* ── 0. 엔진 상태 배지 (98번) — 🟡 고속엔진 ↔ 기본 모드 자동 전환 ───────────
+     · /api/chat(루트 POST): fallback:true · HTTP 429 → 기본 모드 / 정상 reply → 고속엔진
+     · /api/intent: ok:false(intent_failed·http_429) → 기본 모드 / ok:true → 고속엔진
+     · /api/tts: HTTP 502·429 → 기본 모드 / HTTP 200 audio → 고속엔진
+     · fetch 결과만 엿본다(응답 본문은 clone 으로 읽어 앱 흐름·비용에 영향 0) */
+  var ENG_KEY = 'rk882_engine_v1', ENG_TTL = 10 * 60 * 1000;
+  var ENG = { mode: 'fast', reason: '', at: 0, seen: 0, basic: 0, fast: 0, last: null };
+  var engineEl = null;
+  function engineLoad() {
+    try {
+      var j = JSON.parse(localStorage.getItem(ENG_KEY) || 'null');
+      if (j && j.mode === 'basic' && j.at && (now() - j.at) < ENG_TTL) { ENG.mode = 'basic'; ENG.reason = j.reason || 'saved'; ENG.at = j.at; }
+    } catch (e) {}
+  }
+  function enginePaint() {
+    if (!engineEl) engineEl = id('rk871Engine');
+    if (!engineEl) return;
+    var basic = ENG.mode === 'basic';
+    engineEl.innerHTML = '<i></i>' + (basic ? '기본 모드' : '고속엔진');
+    engineEl.classList.toggle('is-basic', basic);
+    engineEl.setAttribute('data-mode', ENG.mode);
+    engineEl.setAttribute('title', basic ? '기본 모드 — 무료 기본 음성으로 응답 중 (고속엔진 대기)' : '고속엔진 — OpenAI 정상 응답');
+    try { window.__rk882Engine = { mode: ENG.mode, reason: ENG.reason, at: ENG.at, basic: ENG.basic, fast: ENG.fast, seen: ENG.seen, last: ENG.last }; } catch (e) {}
+  }
+  function engineSet(mode, why, detail) {
+    var t = now();
+    ENG.seen++;
+    if (mode === 'basic') ENG.basic++; else ENG.fast++;
+    ENG.last = { why: why || '', detail: String(detail == null ? '' : detail).slice(0, 120), at: t };
+    ENG.mode = mode; ENG.reason = why || ''; ENG.at = t;
+    try { localStorage.setItem(ENG_KEY, JSON.stringify({ mode: mode, reason: ENG.reason, at: t })); } catch (e) {}
+    enginePaint();
+  }
+  function engKind(url, method) {
+    if (method !== 'POST') return '';
+    var p = '';
+    try { var s = String(url || ''); var i = s.indexOf('?'); p = i >= 0 ? s.slice(0, i) : s; } catch (e) { return ''; }
+    if (/\/api\/tts$/.test(p)) return 'tts';
+    if (/\/api\/intent$/.test(p)) return 'intent';
+    if (/\/api\/chat$/.test(p)) return 'chat';
+    /* talk-mode.js 의 레키 AI 답변은 워커 루트 POST (W + '/') */
+    if (/rekka-ai-proxy\.mokis6440\.workers\.dev\/?$/.test(p)) return 'chat';
+    return '';
+  }
+  function engInspect(kind, res, failed) {
+    try {
+      if (failed) { engineSet('basic', kind + '_network'); return; }
+      var st = res.status;
+      if (kind === 'tts') {
+        if (res.ok) engineSet('fast', 'tts_200');
+        else engineSet('basic', 'tts_' + st);
+        return;
+      }
+      var ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (kind === 'intent') {
+        if (!res.ok) { engineSet('basic', 'intent_http_' + st); return; }
+        if (typeof res.clone === 'function') {
+          res.clone().text().then(function (txt) {
+            var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = null; }
+            if (j && j.ok === true) engineSet('fast', 'intent_ok');
+            else if (j && j.ok === false) engineSet('basic', 'intent_failed', (j.error || '') + ' ' + (j.detail || j.message || ''));
+            else engineSet('basic', 'intent_bad_' + st, txt);
+          })['catch'](function () {});
+        }
+        return;
+      }
+      /* chat: JSON 또는 SSE(event-stream) */
+      if (!res.ok) { engineSet('basic', 'chat_http_' + st); return; }
+      if (ct.indexOf('event-stream') >= 0) {
+        try {
+          res.clone().text().then(function (t) {
+            if (/"fallback"\s*:\s*true/.test(t)) engineSet('basic', 'chat_fallback_sse', t.slice(-160));
+            else if (/event:\s*done/.test(t) || /"reply"\s*:/.test(t)) engineSet('fast', 'chat_ok_sse');
+          })['catch'](function () {});
+        } catch (e) {}
+        return;
+      }
+      if (typeof res.clone === 'function') {
+        res.clone().text().then(function (txt) {
+          var j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = null; }
+          if (j && j.fallback === true) engineSet('basic', 'chat_fallback', (j.reason || '') + ' ' + (j.detail || ''));
+          else if (j && (j.reply || j.intent)) engineSet('fast', 'chat_ok');
+          else engineSet('basic', 'chat_bad_' + st, txt);
+        })['catch'](function () {});
+      }
+    } catch (e) {}
+  }
+  function installEngineWatch() {
+    try {
+      if (typeof window.fetch !== 'function' || window.fetch.__rk882) return;
+      var of = window.fetch;
+      var wrapped = function (input, init) {
+        var url = '', method = 'GET';
+        try {
+          url = (typeof input === 'string') ? input : ((input && input.url) || '');
+          method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        } catch (e) {}
+        var kind = engKind(url, method);
+        var p = of.apply(this, arguments);
+        if (!kind) return p;
+        return p.then(function (res) { try { engInspect(kind, res, false); } catch (e) {} return res; },
+                      function (err) { try { engInspect(kind, null, true); } catch (e) {} throw err; });
+      };
+      wrapped.__rk882 = 1;
+      window.fetch = wrapped;
+    } catch (e) {}
+  }
+
+  /* ── 0-b. 터치 세로 스크롤 안전망 (98번 #214469) ─────────────────────────
+     · 넘치는 내용(scrollHeight > clientHeight)이 있을 때만 동작
+     · 네이티브 스크롤이 시작되면(pointercancel · scrollTop 변화) 즉시 손을 뗀다 → 중복 스크롤 0
+     · 네이티브가 2번 연속 아무 움직임이 없을 때만 JS 가 대신 scrollTop 을 옮긴다 */
+  var touchScr = { on: false, y0: 0, lastY: 0, lastTop: 0, stuck: 0, native: false, used: 0 };
+  function onTouchScrollStart(e) {
+    if (!e.touches || e.touches.length !== 1) { touchScr.on = false; return; }
+    var t = e.touches[0];
+    touchScr.on = true; touchScr.native = false; touchScr.stuck = 0;
+    touchScr.y0 = touchScr.lastY = t.clientY;
+    touchScr.lastTop = bubblesEl.scrollTop;
+  }
+  function onTouchScrollMove(e) {
+    if (!touchScr.on || !e.touches || e.touches.length !== 1) return;
+    var max = bubblesEl.scrollHeight - bubblesEl.clientHeight;
+    if (max <= 1) return;                                  /* 넘치는 내용 없음 — 스크롤할 것 없음 */
+    var t = e.touches[0], cur = bubblesEl.scrollTop;
+    if (Math.abs(cur - touchScr.lastTop) > 1) {            /* scrollTop 이 실제로 움직였다 = 네이티브 스크롤 작동 중 */
+      touchScr.native = true; touchScr.lastTop = cur; touchScr.lastY = t.clientY; return;
+    }
+    if (touchScr.native) return;
+    if (Math.abs(t.clientY - touchScr.y0) < 6) return;
+    var dy = touchScr.lastY - t.clientY;                   /* + = 손가락 위로 → 아래로 스크롤 */
+    if (Math.abs(dy) < 1) return;
+    touchScr.stuck++;
+    if (touchScr.stuck >= 2) {                             /* 네이티브가 두 번 연속 안 움직임 → JS 대신 이동 */
+      touchScr.used++;
+      bubblesEl.scrollTop = Math.max(0, Math.min(max, cur + dy));
+    }
+    touchScr.lastY = t.clientY; touchScr.lastTop = bubblesEl.scrollTop;
+  }
+  function onTouchScrollEnd() { touchScr.on = false; }
+  function installTouchScroll() {
+    try {
+      bubblesEl.addEventListener('touchstart', onTouchScrollStart, { passive: true });
+      bubblesEl.addEventListener('touchmove', onTouchScrollMove, { passive: true });
+      bubblesEl.addEventListener('touchend', onTouchScrollEnd, { passive: true });
+      bubblesEl.addEventListener('touchcancel', onTouchScrollEnd, { passive: true });
+      bubblesEl.addEventListener('pointercancel', function () { touchScr.native = true; }, { passive: true });
+    } catch (e) {}
+  }
+
   /* ── 1. 방 DOM 만들기 ──────────────────────────────────────────────────── */
   function ensureDom() {
     if (S.built) return;
@@ -199,6 +349,9 @@
     fullClock = id('rk871FullClock'); cbClock = id('rk871CbClock');
     callFull = id('rk871CallFull'); callBar = id('rk871CallBar'); headerCall = id('rk871Call');
     recTime = id('rk871RecTime'); waveCanvas = id('rk871Wave'); stageWrap = id('rk871Chat');
+    engineEl = id('rk871Engine');
+    enginePaint();
+    installTouchScroll();
 
     bindEvents();
     bindAvatars();
@@ -1015,6 +1168,8 @@
 
   /* ── 12. 시작 ──────────────────────────────────────────────────────────── */
   function init() {
+    try { engineLoad(); } catch (eE0) {}
+    try { installEngineWatch(); } catch (eE1) {}
     try { document.addEventListener('click', onDocClickCapture, true); } catch (e0) {}
     ensureWidget();
     setTimeout(ensureWidget, 350);
@@ -1045,6 +1200,9 @@
     closeReply: closeReply,
     addReactionById: function (idv, em) { var r = rowById(idv); if (r) addReaction(r, em); },
     dbgPtr: function () { return ptr ? { mode: ptr.mode, armed: ptr.armed, id: ptr.id, x: ptr.x, y: ptr.y } : null; },
+    engine: function () { return { mode: ENG.mode, reason: ENG.reason, at: ENG.at, seen: ENG.seen, basic: ENG.basic, fast: ENG.fast, last: ENG.last }; },
+    touch: function () { return { used: touchScr.used, native: touchScr.native, on: touchScr.on }; },
+    scroll: function () { try { return { top: bubblesEl.scrollTop, height: bubblesEl.scrollHeight, client: bubblesEl.clientHeight }; } catch (e) { return null; } },
     state: function () {
       var rr = room ? room.getBoundingClientRect() : null;
       var top = id('rk871Top'), cb = id('rk871CallBar'), ch = id('rk871Chat'), bdg = id('rk871Badge'), line = id('rk871BadgeLine');
