@@ -601,6 +601,12 @@
     sh.classList.toggle('is-analyzing', s === 'analyzing');
     Z.cam.sheetState = s;
   }
+  function sheetNoTxt(idx, total) {
+    /* 112번 #217188 — 실제 총 장수가 0으로 들어와도 «(1 / 0)» 금지 → Math.max(total, current) */
+    var cur = (Number(idx) || 0) + 1;
+    var tot = Math.max(Number(total) || 0, cur, 1);
+    return '(' + cur + ' / ' + tot + ')';
+  }
   function openCut(idx) {
     var tc = window.__talkCam; if (!tc) return false;
     var shots = tc.getShots ? tc.getShots() : [];
@@ -610,7 +616,7 @@
     var sheet = id('rk860zSheet'); if (!sheet) return false;
     sheet.hidden = false;
     requestAnimationFrame(function () { try { sheet.classList.add('is-open'); } catch (e0) {} });
-    var no = id('rk860zSheetNo'); if (no) no.textContent = '(' + (idx + 1) + ' / ' + shots.length + ')';
+    var no = id('rk860zSheetNo'); if (no) no.textContent = sheetNoTxt(idx, shots.length);
     stackPush('rk860z-sheet', function () { closeSheet(true); });
     refreshCurTray();
     var cached = Z.cam.results[sh.id];
@@ -627,7 +633,7 @@
     sheetStateCls('analyzing');
     var body = id('rk860zSheetBody');
     if (body) body.innerHTML = '<div class="z-wait"><span class="z-spin" aria-hidden="true"></span><span>레키가 사진을 판독하고 있어요…</span></div><div class="z-line" style="opacity:.65">문서 판독값 · 차량 대수 · 파손 부품 · 요금 조건이 여기에 정리돼요.</div>';
-    var no = id('rk860zSheetNo'); if (no) no.textContent = '(' + (idx + 1) + ' / ' + ((window.__talkCam.getShotCount && window.__talkCam.getShotCount()) || 1) + ')';
+    var no = id('rk860zSheetNo'); if (no) no.textContent = sheetNoTxt(idx, (window.__talkCam.getShotCount && window.__talkCam.getShotCount()) || 0);
     try { window.__rk860zSheet = { open: true, idx: idx, id: sh.id, state: 'analyzing', at: now() }; } catch (e0) {}
     var mode = 'auto'; try { mode = window.__talkCam.getVisionMode ? window.__talkCam.getVisionMode() : 'auto'; } catch (e1) {}
     compressForVision(sh.dataUrl).then(function (img) {
@@ -663,7 +669,7 @@
     }
     var no = id('rk860zSheetNo');
     var shots = (window.__talkCam.getShots && window.__talkCam.getShots()) || [];
-    if (no) no.textContent = '(' + (idx + 1) + ' / ' + shots.length + ')';
+    if (no) no.textContent = sheetNoTxt(idx, shots.length);
     try { window.__rk860zSheet = { open: true, idx: idx, id: sh.id, state: 'done', lines: lines.slice(), reply: reply, at: now() }; } catch (e1) {}
     if (Z.cam.tts && Z.cam.spokenId !== sh.id) speakResult(sh.id, reply);
   }

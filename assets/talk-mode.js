@@ -5980,6 +5980,40 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* ══ 112번 초고속 1단계 기본 모드 — 카메라 단순 제어는 서버 왕복(2·3단계) 없이 0.05초 로컬 직행 ══
+       · 1단계(여기 · rk-cam112.js): “사진 좀 찍어 봐/카메라 열어/비춰 봐” → 즉시 오픈(+계속 말로 자동 ON) · “찍어/촬영/찰칵” → 즉시 셔터 · “닫아/창 닫아/분석창 닫아/그만” → 분석결과→메뉴→카메라 순 즉시 닫기
+       · 2단계 연동 포인트: rk-command-router-v848.parseCameraCommand(짧은 멘트) · /api/intent (복합 명령)
+       · 3단계 연동 포인트: /api/vision 판독 · AI 대화 — 고속엔진 실패/소진/타임아웃 시 아래 applyLocalOnly 로 즉시 1단계 폴백(멈춤 0) */
+    try {
+      if (window.__rkCam112 && typeof window.__rkCam112.fastVoice === 'function') {
+        var fv112 = window.__rkCam112.fastVoice(text);
+        if (fv112) {
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          state.contSilent = 0;
+          if (fv112.act === 'shoot') {
+            /* 이미 열려 있을 때 “찍어” — 안내 멘트·TTS 없이 즉시 셔터 클릭(0ms) */
+            state.turns++; noteActivity(); updateAuto(); updateRekki();
+            addBubble('user', text);
+            state.history.push({ role: 'user', content: text });
+            try { state.lastUserText = text; } catch (e112a) {}
+            try { window.__rkCam112.runFast(fv112, text); } catch (e112b) {}
+            finishTurn();
+            return;
+          }
+          state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          try { state.lastUserText = text; } catch (e112c) {}
+          var fr112 = null;
+          try { fr112 = window.__rkCam112.runFast(fv112, text); } catch (e112d) { fr112 = null; }
+          finishWithReply((fr112 && fr112.reply) || '바로 열었어요!', { intent: 'cam112', command: fv112.act, tier: 1 }, null);
+          return;
+        }
+      }
+    } catch (eCam112) {}
     /* v880 (90번 · 19:56 통화) — «출동 불러줘» 미니 팝업 확인: «예/응/접수해»라고 답하면 그때 접수 화면을 키운다 */
     try {
       if (window.__rkFieldDispAsk && (Date.now() - window.__rkFieldDispAsk.at) < 60000) {

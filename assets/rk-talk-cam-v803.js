@@ -2516,6 +2516,8 @@
     if (!s) return false;
     var t = s.replace(/\s+/g, '').replace(/[!！?？.。~∼]+$/g, '');
     try { window.__talkCamLastCmd = s; } catch (eCh0) {}
+    /* 112번 — 초고속 1단계 기본 모드: 분석결과 닫기 → 즉시 셔터(찍어) → 카메라 닫기(닫아/그만) → 영상 녹화/정지 (0ms 로컬) */
+    try { if (window.__rkCam112 && typeof window.__rkCam112.camCont === 'function' && window.__rkCam112.camCont(s)) return true; } catch (e112cc) {}
     if (isCamCloseCmd(s, false) || /^(돌아가기|돌아가|뒤로|뒤로가기|닫아|닫아줘|카메라닫아|종료|나가기|나가)$/.test(t)) {
       camCloseNow('cont'); return true;
     }
@@ -2619,6 +2621,8 @@
     if (!S.open) return false;
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return false;
+    /* 112번 — 1단계 기본 모드 훅(분석결과 닫기·즉시 셔터·카메라 닫기·영상) */
+    try { if (window.__rkCam112 && typeof window.__rkCam112.camCont === 'function' && window.__rkCam112.camCont(s)) return true; } catch (e112ht) {}
     try { armIdle(); } catch (eAi0) {}
     if (S.mode === 'pip' && !S.shotData) {
       /* 카메라를 켠 채 작게 보기(PiP) — 말로 촬영·닫기 (v806 steering: 자연어 닫기 통일) */
