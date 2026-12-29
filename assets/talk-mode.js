@@ -2558,7 +2558,12 @@
     '양양군': { lat: 38.075494, lng: 128.619005, label: '강원 양양군 양양읍 양양군청', name: '양양군' },
     /* v816x — 43차 «평택·청북 좌표 점검»: 청북 단독 지명 → 평택시 청북읍(청북IC) 고정 */
     '청북': { lat: 37.0488, lng: 126.9221, label: '경기 평택시 청북읍 (청북IC)', name: '청북읍' },
-    '청북읍': { lat: 37.0488, lng: 126.9221, label: '경기 평택시 청북읍', name: '청북읍' }
+    '청북읍': { lat: 37.0488, lng: 126.9221, label: '경기 평택시 청북읍', name: '청북읍' },
+    /* v881 (95번) — «시흥 목감동» 이 OSM 에서 휴게소로 잡히던 것 방지 · «목감동»·«부곡동» 단독 지명 고정 */
+    '목감동': { lat: 37.3820885, lng: 126.8516086, label: '경기 시흥시 목감동', name: '시흥시 목감동' },
+    '시흥목감동': { lat: 37.3820885, lng: 126.8516086, label: '경기 시흥시 목감동', name: '시흥시 목감동' },
+    '부곡동': { lat: 37.3297885, lng: 126.8630566, label: '경기 안산시 상록구 부곡동', name: '안산시 상록구 부곡동' },
+    '안산부곡동': { lat: 37.3297885, lng: 126.8630566, label: '경기 안산시 상록구 부곡동', name: '안산시 상록구 부곡동' }
   };
   /* v815g ③ — Nominatim 이 별난 공식명을 돌려줄 때 자주 쓰는 지명으로 바로 잡기 */
   var RK_PLACE_ALIAS = { '전남광주통합특별시청 광주청사': '광주광역시청' };
@@ -5072,11 +5077,21 @@
     var vias = [];
     try { if (p.vias && p.vias.length) vias = p.vias.map(String).filter(Boolean); } catch (eV0) { vias = []; }
     if (!vias.length && viaStr) vias = viaStr.split(/\s+/).filter(Boolean);
-    /* v879 — params 에 출발·도착·경유·거리가 전부 비어 있으면 경유지 문장에서 현지 보완 */
-    if (!origin && !dest && !km && !vias.length) {
+    /* v881 (95번) — worker 가 «…에서 … 들려서 …» 문장의 출발 자리에 «5톤» 같은 차량 토큰을 넣거나
+       출발·경유·도착을 모두 놓치는 경우가 있어, 지명으로 정리되지 않는 값은 버린다 */
+    try { if (origin && !rkQuoteCleanPlace(origin)) origin = ''; } catch (eO95) {}
+    try { if (dest && !rkQuoteCleanPlace(dest)) dest = ''; } catch (eD95) {}
+    /* v881 (95번) — «들려서·거쳐서·경유» 문장은 빠진 출발·경유·도착을 문장에서 현지 보완.
+       예) «5톤 윙바디 청북 들려서 당진IC 견인요금» → dest=당진IC · vias=[청북] · origin='' (출발지는 되물음)
+           «시흥 목감동에서 5톤 윙바디 청북 들려서 당진IC 견인요금» → origin=시흥 목감동 · vias=[청북] · dest=당진IC */
+    if (/(들려서|들러서|들렀다가|들려|들러|거쳐서|거쳐|경유)/.test(String(text || '')) && (!dest || !vias.length || !origin)) {
       try {
         var _lv858 = rk858LocalViaPlaces(text);
-        if (_lv858 && _lv858.dest) { origin = _lv858.origin || ''; dest = _lv858.dest; vias = _lv858.vias.slice(); viaStr = vias.join(' '); }
+        if (_lv858 && _lv858.dest) {
+          if (!dest) dest = _lv858.dest;
+          if (!vias.length && _lv858.vias && _lv858.vias.length) { vias = _lv858.vias.slice(); viaStr = vias.join(' '); }
+          if (!origin && _lv858.origin) origin = _lv858.origin;
+        }
       } catch (eVp0) {}
     }
     var labels = [];
@@ -5125,6 +5140,79 @@
       craneEquip: false, craneVehicle: false, craneOnly: false, craneN: 0,
       specialLabels: labels, v858: true, segHint: segHint
     };
+  }
+  /* ══ v881 (95번) — 출발지 없는 경유지 견인요금: 0원 요금표 대신 출발지 되물음 → 다음 턴 출발지로 이어 계산 ══
+     · 1턴: «5톤 윙바디 청북 들려서 당진IC 견인요금» 에서 출발지도 유효 GPS 도 없으면 0원 요금표를 열지 않고 짧게 묻는다.
+     · 2턴: «시흥 목감동에서 출발»·«부곡동» 처럼 알려 준 출발지로 경로를 계산해 차종·출발·경유·도착·거리·합계를 요금표에 그대로 채운다. */
+  function rk95CloneQuote(q) {
+    try {
+      return JSON.parse(JSON.stringify({ ton: q.ton || 0, load: q.load || 0, km: q.km || 0, specialPct: q.specialPct || 0, from: '', dest: q.dest || '', via: q.via || '', vias: (q.vias || []).slice(), loaded: !!q.loaded, raw: q.raw || '', slots: q.slots || null, craneEquip: !!q.craneEquip, craneVehicle: !!q.craneVehicle, specialLabels: (q.specialLabels || []).slice(), segHint: (q.segHint != null ? q.segHint : -1), v858: true, at: Date.now() }));
+    } catch (e0) { return null; }
+  }
+  function rk95OriginAsk(q) {
+    var vias = (q.vias && q.vias.length) ? q.vias.slice() : String(q.via || '').split(/\s+/).filter(Boolean);
+    var viaTx = vias.length ? (vias.join(' ') + ' 들러서 ') : '';
+    var destTx = q.dest ? (q.dest + '까지 ') : '';
+    var carTx = (q.ton ? (q.ton + '톤 ') : '') + ((q.specialLabels && q.specialLabels.length) ? (q.specialLabels.join('·') + ' ') : '');
+    return '어디서 출발하세요? 출발지 알려주시면 ' + viaTx + destTx + carTx + '견인요금 바로 계산해 드려요.';
+  }
+  function rk95ClearPending() {
+    try { state.rk95PendingQuote = null; window.__rk95PendingQuote = null; } catch (e0) {}
+  }
+  function rk95PendingAlive() {
+    var p = state.rk95PendingQuote || null;
+    if (!p || !p.dest) return null;
+    if (Date.now() - (p.at || 0) > 30 * 60 * 1000) { rk95ClearPending(); return null; }
+    return p;
+  }
+  function rk95OriginFromText(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 30) return '';
+    if (/(유튜브|유투브|노래|틀어|날씨|주식|뉴스|사진|카메라|cctv|씨씨티비|동의서|계산서|요금표|출동|불러|접수|서명|공업사|용품점|검사소|화면|크게|닫아|볼륨|소리|전화|문자|경로|지도|길안내|네이버|검색|견적서)/i.test(s)) return '';
+    var place = '';
+    try { var oc = rkQuoteExtractPlaces(s); if (oc) place = oc.origin || oc.dest || ''; } catch (e0) {}
+    if (!place) {
+      /* «부곡동» 처럼 표시 없이 지명만 말한 경우 — 지명 꼬리(동·읍·면·리·IC·역 등)가 있을 때만 출발지로 본다 */
+      var t = s.replace(/^(레키야?|렉키야?)[,\s]*/, '').replace(/[.!?~]+$/, '').trim();
+      if (/(출발|에서|부터|까지|도착)/.test(t)) return '';
+      if (/^[가-힣A-Za-z0-9]{2,14}(동|읍|면|리|IC|ic|역|터미널|사거리|교차로|로|길|구|시|군)$/.test(t)
+        && !/^(네|응|아니|아니요|그래|맞아|알겠어|고마워|잠깐|취소|그만|닫아|처음|여기|저기|거기|현재위치|내위치|모르겠어|글쎄)$/.test(t)) place = t;
+    }
+    if (!place) return '';
+    try { place = rkQuoteCleanPlace(place) || ''; } catch (e1) {}
+    return String(place || '').trim();
+  }
+  /* 2턴: 직전 출발지 되물음에 대한 답(«시흥 목감동에서 출발»·«부곡동»)을 받으면 그 자리에서 경로·요금을 계산한다 */
+  async function rk95TryPendingOrigin(text) {
+    var p = rk95PendingAlive(); if (!p) return false;
+    var place = rk95OriginFromText(text); if (!place) return false;
+    var q = null; try { q = JSON.parse(JSON.stringify(p)); } catch (e0) { q = null; }
+    if (!q) return false;
+    q.from = place;
+    try { showTyping('출발지 확인 중'); } catch (e1) {}
+    var rt = null;
+    try { rt = await computeRoute(place, q.dest, (q.vias && q.vias.length ? q.vias : (q.via || ''))); } catch (e2) { rt = null; }
+    try { hideTyping(); } catch (e3) {}
+    if (!(rt && rt.ok && rt.km > 0)) {
+      rk95ClearPending();
+      finishWithReply('‘' + place + '’ 출발지로 ' + q.dest + '까지 경로를 찾지 못했어요. 동·읍면이나 IC 이름으로 조금 더 정확히 말씀해 주세요.', { intent: 'quote', command: place + ' 출발' }, null);
+      return true;
+    }
+    q.km = rt.km; if (q.slots) q.slots.km = q.km;
+    var txt = quoteEstimateReply(q, rt);
+    try {
+      state.lastQuoteCtx = { ton: q.ton || 0, load: q.load || 0, specialPct: q.specialPct || 0, from: q.from || '', dest: q.dest || '', via: q.via || '', vias: (q.vias || []).slice(), loaded: !!q.loaded, raw: q.raw || text, slots: q.slots || null, craneEquip: false, craneVehicle: false, km: q.km || 0, at: Date.now() };
+      state.lastQuoteCtxAt = Date.now();
+    } catch (e4) {}
+    try {
+      window.__talkQuoteLast = { q: q, rt: { km: rt.km, min: rt.min, o: (rt.o && rt.o.name) || place, d: (rt.d && rt.d.name) || q.dest }, reply: txt, via: 'v881-pending-origin', slots: q.slots || null, time: q._time || null, calc: q._calc || null, at: Date.now() };
+      window.__rk858Quote = { q: q, reply: txt, calc: q._calc || null, at: Date.now() };
+      window.__rk95Filled = { at: Date.now(), origin: place, dest: q.dest || '', vias: (q.vias || []).slice(), km: q.km || 0 };
+    } catch (e5) {}
+    try { window.__rk95Prefill = rkQuoteApplyToDocSet(); } catch (e6) {}
+    rk95ClearPending();
+    finishWithReply(txt, { intent: 'quote', command: q }, null);
+    return true;
   }
   function rk858QuoteFromCtx(c, text) {
     if (!c) return null;
@@ -5487,6 +5575,15 @@
           } catch (eRo858) {}
         }
       }
+      /* v881 (95번) — 출발지가 문장에도 없고 유효 GPS 도 없으면 0원 요금표를 열지 않고 출발지를 먼저 짧게 묻는다.
+         (예: «5톤 윙바디 청북 들려서 당진IC 견인요금» → «어디서 출발하세요? 출발지 알려주시면 청북 들러서 당진IC까지 5톤 윙바디 견인요금 바로 계산해 드려요.»)
+         알려 준 출발지는 rk95PendingQuote 에 담아 두었다가 다음 턴 «시흥 목감동에서 출발»·«부곡동» 에서 이어 계산한다. */
+      if (!q858.km && q858.dest && !q858.from) {
+        var ask95 = rk95OriginAsk(q858);
+        try { state.rk95PendingQuote = rk95CloneQuote(q858); window.__rk95PendingQuote = state.rk95PendingQuote; } catch (eP95) {}
+        try { window.__rk95Ask = { at: Date.now(), ask: ask95, dest: q858.dest || '', vias: (q858.vias || []).slice(), ton: q858.ton || 0, labels: (q858.specialLabels || []).slice() }; window.__talkQuoteLast = null; } catch (eP97) {}
+        return ask95;
+      }
       var txt858 = quoteEstimateReply(q858, rt858);
       try {
         state.lastQuoteCtx = { ton: q858.ton || 0, load: q858.load || 0, specialPct: q858.specialPct || 0, from: q858.from || '', dest: q858.dest || '', via: q858.via || '', vias: (q858.vias || []).slice(), loaded: !!q858.loaded, raw: q858.raw || '', slots: q858.slots || null, craneEquip: false, craneVehicle: false, km: q858.km || 0, at: Date.now() };
@@ -5496,6 +5593,11 @@
         window.__talkQuoteLast = { q: q858, rt: (rt858 && rt858.ok) ? { km: rt858.km, min: rt858.min, o: (rt858.o && rt858.o.name) || '', d: (rt858.d && rt858.d.name) || '' } : null, reply: txt858, via: 'v858-qintent', slots: q858.slots || null, time: q858._time || null, calc: q858._calc || null, at: Date.now() };
         window.__rk858Quote = { q: q858, reply: txt858, calc: q858._calc || null, at: Date.now() };
       } catch (e858l) {}
+      /* v881 (95번) — 실거리·합계가 나온 견적은 표준 요금표 칸(차종·출발·경유·도착·거리·합계)에 그대로 채워 바로 연다(0원 빈 요금표 0). */
+      if (q858.km > 0) {
+        try { rk95ClearPending(); } catch (eC95) {}
+        try { window.__rk95Prefill = rkQuoteApplyToDocSet(); } catch (ePf95) {}
+      }
       return txt858;
     }
     if (act.kind === 'livenews') return act.reply || '네! KBS·YTN·연합뉴스TV 실시간 뉴스를 틀어 드릴게요.';
@@ -5731,9 +5833,11 @@
     saveMem(state.history[state.history.length - 2] ? state.history[state.history.length - 2].content : '', reply,
       logActText((intent && intent.intent) || (ai && ai.intent) || ''), logActText((intent && intent.command) || (ai && ai.command) || ''));
     try { if (!ai) talkLogTurn(state.lastUserText || '', reply, intent, state.lastVia || 'text'); } catch (eLog0) {}
-    /* v818 (steering 22:27) — 견인 요금 안내 시 요금표 100% 화면 동시 오픈(노선도 병렬 오픈이면 양보) */
+    /* v818 (steering 22:27) — 견인 요금 안내 시 요금표 100% 화면 동시 오픈(노선도 병렬 오픈이면 양보)
+       v881 (95번) — 실거리·합계가 나온 견적 답변만 연다. «견인·구난 비용: 거리 확인 필요» 같은 미산정 답변에서는
+       0원 빈 요금표가 자동으로 열리지 않게 막는다. */
     try {
-      if (/견인[·\s]*구난 비용|견인 비용|견인운임/.test(reply) && !window.__rk818NoAutoFee) {
+      if (/견인[·\s]*구난 비용|견인 비용|견인운임/.test(reply) && /합계\(부가세 포함\)/.test(reply) && !/거리\s*확인\s*필요|거리:\s*미확인/.test(reply) && !window.__rk818NoAutoFee) {
         setTimeout(function () {
           try {
             if (!window.__talk || !window.__talk.state || window.__talk.state.view === 'route') return;
@@ -7036,6 +7140,8 @@
       finishWithReply('지금은 무료 간편 모드예요. CCTV·지도·요금표·전화 1599-4984·서류·날씨는 말로 바로 돼요.', { intent: 'zero', command: 'zero-mode' }, null);
       return;
     }
+    /* v881 (95번) — 직전에 출발지를 되물었으면 이번 발화(«시흥 목감동에서 출발»·«부곡동»)를 출발지로 이어 계산 */
+    if (await rk95TryPendingOrigin(text)) return;
     var preemptTk = preemptLoading(text);
     var prior = state.history.slice(0, -1).slice(-12).map(function (h) { return { role: h.role, content: h.content }; });
 
@@ -24731,9 +24837,9 @@
       ton: Number(q.ton) || 0,
       seg: (calc && typeof calc.seg === 'number' && calc.seg >= 0) ? calc.seg : ((Number(q.ton) || 0) > 0 ? rkQuoteSegOf(Number(q.ton)) : -1),
       km: (calc && calc.km) || (sr && sr.km) || (rt && rt.km) || q.km || 0,
-      oName: (sr && sr.o && sr.o.name) || (rt && rt.o && rt.o.name) || (q.slots && q.slots.origin) || q.from || '',
-      dName: (sr && sr.d && sr.d.name) || (rt && rt.d && rt.d.name) || (q.slots && q.slots.dest) || q.dest || '',
-      viaName: (sr && sr.via && sr.via.name) || (rt && rt.via && rt.via.name) || (q.slots && q.slots.via) || q.via || '',
+      oName: (sr && sr.o && sr.o.name) || (rt && rt.o && (rt.o.name || (typeof rt.o === 'string' ? rt.o : ''))) || (q.slots && q.slots.origin) || q.from || '',
+      dName: (sr && sr.d && sr.d.name) || (rt && rt.d && (rt.d.name || (typeof rt.d === 'string' ? rt.d : ''))) || (q.slots && q.slots.dest) || q.dest || '',
+      viaName: (sr && sr.via && sr.via.name) || (rt && rt.via && rt.via.name) || (q.vias && q.vias.length ? q.vias.join(' ') : '') || (q.slots && q.slots.via) || q.via || '',
       min: (sr && sr.min) || (rt && rt.min) || 0
     };
     if (calc && data.seg >= 0 && q.slots && q.slots.specialLabels && q.slots.specialLabels.indexOf('트레일러') >= 0 && data.seg < 4) data.seg = 4;
@@ -24797,7 +24903,7 @@
       for (var i = 0; i < cs.length; i++) { if (cs[i].k === 'weather') ds.sur.wx = true; else if (cs[i].k === 'highway') ds.sur.hwy = true; }
       var hz = (q.slots && q.slots.hazard) || [];
       for (var j = 0; j < hz.length; j++) { if (hz[j].k === 'haz') ds.sur.haz = true; else if (hz[j].k === 'exp') ds.sur.exp = true; else if (hz[j].k === 'rad') ds.sur.rad = true; }
-      if (D.ton > 0) ds.carType = D.ton + '톤' + (vh && vh.word ? (' ' + vh.word) : '');
+      if (D.ton > 0) ds.carType = D.ton + '톤' + (vh && vh.word ? (' ' + vh.word) : ((q.specialLabels && q.specialLabels.length) ? (' ' + q.specialLabels.join(' ')) : ''));
       if (Number(q.load) > 0) ds.weight = String(q.load);
       if (D.oName) { ds.towFrom = String(D.oName); ds.place = String(D.oName); }
       if (D.dName) ds.towTo = String(D.dName);
@@ -24894,6 +25000,7 @@
   var RK_FIELD_DISP_SYM = { '견인': '견인', '사고': '사고', '구난': '구난', '빵구': '타이어 펑크', '방전': '배터리 방전', '정비': '출장정비' };
   function rkFieldDispAskClose() {
     try { var el = document.getElementById('rkFieldDispAsk'); if (el && el.parentNode) el.parentNode.removeChild(el); } catch (e0) {}
+    try { document.documentElement.classList.remove('rk-disp-ask-on'); } catch (e1) {}
   }
   function showFieldDispAsk(sym) {
     try { rkFieldDispAskClose(); } catch (e0) {}
@@ -24902,14 +25009,17 @@
     box.id = 'rkFieldDispAsk';
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', '출동 접수 확인');
-    box.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:rgba(255,255,255,.97);border:1px solid rgba(14,116,144,.3);border-radius:18px;box-shadow:0 14px 40px rgba(15,23,42,.3);padding:13px 14px 12px;font-family:"Pretendard","Noto Sans KR",sans-serif;color:#0f172a;';
+    /* v881 (97번) — 바닥 밀착 → 화면 중앙 부근(입력바와 넉넉히 띄운 위치)으로 올려 뒤쪽 «답변 쓰는 중» 알약과 겹침 0 */
+    box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:#ffffff;border:1px solid rgba(14,116,144,.28);border-radius:18px;box-shadow:0 18px 48px rgba(15,23,42,.32);padding:14px 15px 13px;font-family:"Pretendard","Noto Sans KR",sans-serif;color:#0f172a;';
     box.innerHTML = '<div style="font-weight:800;font-size:15px;letter-spacing:-.2px;">출동 접수 도와드릴까요?</div>'
-      + '<div style="margin-top:4px;font-size:12.5px;color:#475569;">' + (sym ? (lb + ' 접수 · ') : '') + '작은 창이에요. 확인하면 접수 화면을 열게요.</div>'
-      + '<div style="display:flex;gap:8px;margin-top:11px;">'
+      + '<div style="margin-top:5px;font-size:12.5px;line-height:1.45;color:#475569;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (sym ? (lb + ' 접수 · ') : '') + '확인하면 접수 화면을 열어요.</div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px;">'
       + '<button type="button" id="rkFieldDispYes" style="flex:1;height:42px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:800;font-size:14.5px;cursor:pointer;">예, 접수할게요</button>'
       + '<button type="button" id="rkFieldDispNo" style="flex:0 0 84px;height:42px;border:1px solid rgba(100,116,139,.35);border-radius:12px;background:#fff;color:#334155;font-weight:700;font-size:14px;cursor:pointer;">아니요</button>'
       + '</div>';
     try { document.body.appendChild(box); } catch (eB0) {}
+    /* 미니 팝업이 떠 있는 동안 뒤쪽 «답변 쓰는 중» 알약(#rk856Status)·음성 상태 알약을 숨긴다 */
+    try { document.documentElement.classList.add('rk-disp-ask-on'); } catch (eB1) {}
     window.__rkFieldDispAsk = { sym: sym || '', at: Date.now() };
     try { window.__rkFieldDispAskCount = (window.__rkFieldDispAskCount || 0) + 1; } catch (eC0) {}
     try { if (typeof keyClickSound === 'function') keyClickSound(); } catch (eH) {}

@@ -300,3 +300,32 @@ html.rk878-on, html.rk878-on body { overflow: hidden !important; }
   .tr-pf-card[data-pf="wipcost83"] .rk878-wip-emoji { animation: none !important; }
   .rk878-chip, .rk878-addbtn, .rk878-a { transition: none !important; }
 }
+
+/* ══ v881 (95·97번) — 채팅 말풍선 왼쪽 작은 레키 아이콘 제거(상단 헤더 레키 하나만 · 94번 한 화면에 레키 하나 원칙)
+   · 출동 접수 미니 팝업(#rkFieldDispAsk)이 떠 있는 동안 뒤쪽 «답변 쓰는 중» 알약(#rk856Status) 숨김 ══ */
+html body #bubbles .tr-msg.ai > .tr-av,
+html body #bubbles .tr-msg.ai > video.tr-av,
+html body #bubbles .tr-msg.ai > .rk860x-av-under,
+html.rk71-min #chatPane #bubbles .tr-msg.ai img.tr-av,
+html.rk71-min #chatPane #bubbles .tr-msg.ai img.tr-av[hidden],
+html.rk71-min #chatPane #bubbles .tr-msg.ai video.tr-av,
+html.rk71-min #chatPane #bubbles .tr-msg.ai .rk836-av-vid,
+html.rk71-min #chatPane #bubbles .tr-msg.ai .rk860x-av-under,
+html.rk71-min #chatPane #bubbles .tr-msg.ai .rk860x-av-v { display: none !important; }
+html.rk71-min #chatPane #bubbles .tr-msg.ai { padding-left: 0 !important; }
+html.rk-disp-ask-on #rk856Status,
+html.rk-disp-ask-on #rk855Stage,
+html.rk-disp-ask-on #rk855Dots,
+html.rk-disp-ask-on #rk855Mini { display: none !important; visibility: hidden !important; }
+html.rk-disp-ask-on #rkFieldDispAsk { background: #ffffff !important; }
+/* v881 (97번) — 말풍선 옆에 붙어 글씨를 덮던 «옆자리 작은 레키»(rk-v856 side stage)도 숨긴다.
+   상단 헤더 레키 하나만 남기고, 말풍선 왼쪽 62px 여백(--rk856-bubml)도 0으로 되돌린다. */
+html[data-rk856][data-rk856-side="1"] body #rk855Stage{
+  display: none !important;
+}
+html[data-rk856][data-rk856-side="1"] body #bubbles .tr-msg.ai.rk856-anchor > .tr-bub{
+  margin-left: 0 !important;
+}
+html[data-rk856] body #bubbles .tr-msg.ai.rk856-anchor{
+  margin-top: 4px !important;
+}

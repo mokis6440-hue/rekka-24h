@@ -90,6 +90,7 @@
       + '</div>'
       + '<div class="rk869-wait" hidden>불러오는 중…</div>'
       + '<div class="rk869-empty"><span>' + esc(EMPTY_MSG) + '</span></div>'
+      + '<div class="rk869-dead" hidden role="status"><span class="rk869-deadtx">영상이 나오지 않아요</span><button type="button" class="rk869-vretry" data-rk869-vretry="1">↻ 다시 시도</button></div>'
       + '<div class="rk869-cap" hidden><span class="rk869-name"></span><span class="rk869-dist"></span></div>'
       + '<span class="rk869-recbadge" hidden><i></i><b>REC 00:00</b></span>'
       + '<button type="button" class="rk869-expand" data-rk869-expand="1" aria-label="전체화면으로 보기" hidden>⤢</button>'
@@ -152,12 +153,16 @@
       S.tilesBySec[s.k].forEach(function (tile) {
         var v = q('video', tile);
         if (v) {
-          v.addEventListener('loadeddata', function () { if (tile.getAttribute('data-ready') !== '1' && tile.__item) tile.setAttribute('data-ready', '1'); });
-          v.addEventListener('playing', function () { if (tile.__item) tile.setAttribute('data-ready', '1'); });
-          v.addEventListener('error', function () { if (tile.__item) tile.setAttribute('data-dead', '1'); });
+          v.addEventListener('loadeddata', function () { if (tile.__item) { tile.setAttribute('data-ready', '1'); if (v.videoWidth > 0) { paintTileDead(tile, false); clearTileWatch(tile); } } });
+          v.addEventListener('playing', function () { if (tile.__item) { tile.setAttribute('data-ready', '1'); paintTileDead(tile, false); clearTileWatch(tile); } });
+          v.addEventListener('error', function () { if (tile.__item) { clearTileWatch(tile); paintTileDead(tile, true, 'error'); } });
+          v.addEventListener('stalled', function () { if (tile.__item && S.on && v.readyState < 2) armTileWatch(tile, v, 2600); });
         }
         var im = q('img', tile);
-        if (im) im.addEventListener('load', function () { if (tile.__item) tile.setAttribute('data-ready', '1'); });
+        if (im) {
+          im.addEventListener('load', function () { if (tile.__item) { tile.setAttribute('data-ready', '1'); paintTileDead(tile, false); } });
+          im.addEventListener('error', function () { if (tile.__item) paintTileDead(tile, true, 'error'); });
+        }
       });
     });
 
@@ -169,6 +174,13 @@
       if (t.closest('#rk869Back')) { e.preventDefault(); e.stopPropagation(); goBack(); return; }
 
       if (t.closest('#rk869Retry')) { e.preventDefault(); e.stopPropagation(); if (!S.fetching) { S.hwRetry = 0; loadHw(); } return; }
+
+      if (t.closest('[data-rk869-vretry]')) {
+        e.preventDefault(); e.stopPropagation();
+        var tileD = t.closest('.rk869-tile');
+        if (tileD) retryTile(tileD);
+        return;
+      }
 
       var dot = t.closest('[data-rk869-dot]');
       if (dot) { e.preventDefault(); e.stopPropagation(); gotoSection(Number(dot.getAttribute('data-rk869-dot'))); return; }
@@ -392,8 +404,48 @@
     if (S.on && sec === curSec()) attachTile(tile, it);
   }
 
+  /* ══ v881 (95번) — CCTV 검은 화면 폴백: 타일이 에러·무프레임(검정)으로 멈추면
+     무한 검정 대신 «영상이 나오지 않아요» + [↻ 다시 시도] 를 즉시 보여 준다 ══ */
+  function paintTileDead(tile, dead, why) {
+    if (!tile) return;
+    var d = q('.rk869-dead', tile);
+    if (dead) { tile.setAttribute('data-dead', '1'); if (why) tile.setAttribute('data-dead-why', why); }
+    else { tile.removeAttribute('data-dead'); tile.removeAttribute('data-dead-why'); }
+    if (d) d.hidden = !dead;
+    if (dead) { try { window.__rk869Dead = { name: (tile.__item && tile.__item.name) || '', why: why || '', at: now() }; } catch (eDd0) {} }
+  }
+  function clearTileWatch(tile) { if (tile && tile.__wd) { clearTimeout(tile.__wd); tile.__wd = 0; } }
+  function armTileWatch(tile, v, ms) {
+    clearTileWatch(tile);
+    if (!tile || !v) return;
+    tile.__wd = setTimeout(function () {
+      tile.__wd = 0;
+      if (!S.on || !tile.__item || tile.getAttribute('data-empty') === '1') return;
+      try {
+        var ok = !!(v.readyState >= 2 && v.videoWidth > 0 && !v.paused && v.currentTime > (tile.__ct0 || 0));
+        if (!ok) paintTileDead(tile, true, (v.error ? 'error' : 'stall'));
+      } catch (eWd) {}
+    }, ms || 7000);
+  }
+  function retryTile(tile) {
+    if (!tile || !tile.__item) return false;
+    var it = tile.__item;
+    var sec = tileSec(tile), slot = Number(tile.getAttribute('data-rk869-slot'));
+    paintTileDead(tile, false);
+    tile.__srcKey = '';
+    var stream2 = String(it.stream || '');
+    stream2 += ((stream2.indexOf('?') >= 0) ? '&' : '?') + '_r=' + now();
+    attachTile(tile, { kind: it.kind, stream: stream2, name: it.name, distKm: it.distKm });
+    applyPlayback();
+    S.retries = (S.retries || 0) + 1;
+    try { window.__rk869Retry = { sec: sec, slot: slot, name: it.name || '', n: S.retries, at: now() }; } catch (eRt0) {}
+    try { toast('다시 연결하는 중이에요…'); } catch (eRt1) {}
+    return true;
+  }
   function detachTile(tile) {
     try { if (tile.__hls) { tile.__hls.destroy(); tile.__hls = null; } } catch (e0) {}
+    clearTileWatch(tile);
+    paintTileDead(tile, false);
     var v = q('video', tile);
     if (v) {
       try { v.pause(); } catch (e1) {}
@@ -413,6 +465,7 @@
     tile.__srcKey = key;
     tile.removeAttribute('data-ready');
     tile.removeAttribute('data-dead');
+    paintTileDead(tile, false);
     var v = q('video', tile), im = q('img', tile);
     if (it.kind === 'img') {
       if (v) v.hidden = true;
@@ -435,6 +488,9 @@
         try { v.src = it.stream; } catch (eV) {}
       }
       try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
+      try { tile.__ct0 = v.currentTime || 0; } catch (eCt0) {}
+      /* v881 (95번) — 7초 안에 첫 프레임(videoWidth>0·재생 진행)이 없으면 검은 화면 폴백 */
+      armTileWatch(tile, v, 7000);
     }
   }
 
@@ -815,7 +871,8 @@
       recBlocked: S.recBlocked || 0, recDone: S.recDoneCount || 0, recSaved: clone(S.recs),
       fs: { open: !!S.fs.open, slot: S.fs.slot, name: S.fs.name || '' },
       toast: (function () { var t = id('rk869Toast'); return { on: !!(t && t.classList.contains('is-on')), text: t ? (t.textContent || '') : '' }; })(),
-      rotates: S.rotates || 0, opens: S.opens || 0, closes: S.closes || 0,
+      rotates: S.rotates || 0, opens: S.opens || 0, closes: S.closes || 0, retries: S.retries || 0,
+      deadN: qa('.rk869-sec[data-rk869-sec="hw"] .rk869-tile[data-dead="1"]').length,
       fsOpens: S.fsOpens || 0, fsCloses: S.fsCloses || 0, secChanges: S.secChanges || 0,
       scrollTop: 0, secH: 0, snapType: '', snapAlign: '', snapStop: '',
       htmlCls: html.className
@@ -845,6 +902,8 @@
         return {
           slot: i, empty: tile.getAttribute('data-empty') === '1', name: it ? (it.name || '') : '',
           ready: tile.getAttribute('data-ready') === '1', dead: tile.getAttribute('data-dead') === '1',
+          deadWhy: tile.getAttribute('data-dead-why') || '', deadShown: (function () { var d = q('.rk869-dead', tile); return d ? !d.hidden : false; })(),
+          vw: v ? (v.videoWidth || 0) : 0, rs: v ? (v.readyState || 0) : 0, ct: v ? Math.round((v.currentTime || 0) * 10) / 10 : 0,
           paused: v ? v.paused : null, rec: !!rec,
           recText: badge ? String(badge.textContent || '').trim() : '',
           recBadgeHidden: badge ? badge.hidden : null,

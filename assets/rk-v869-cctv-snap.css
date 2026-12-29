@@ -143,14 +143,14 @@ html.rk869-on body #cctv-sheet{ display: none !important; }
 .rk869-tile[data-empty="1"]{ cursor: default; }
 .rk869-tile[data-empty="1"]:active{ transform: none; }
 
-.rk869-media{ position: absolute; inset: 0; background: #0b1320; }
+.rk869-media{ position: absolute; inset: 0; background: #070d18; }
 .rk869-media video,
 .rk869-media img{
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
-  background: #0b1320;
+  background: #070d18;
 }
 .rk869-tile::after{
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
@@ -188,16 +188,16 @@ html.rk869-on body #cctv-sheet{ display: none !important; }
 
 /* 이름 띠 (하단 왼쪽 유리) */
 .rk869-cap{
-  position: absolute; z-index: 3; left: 8px; right: 52px; bottom: 8px;
-  display: flex; align-items: baseline; gap: 6px;
+  position: absolute; z-index: 3; left: 6px; right: 44px; bottom: 6px;
+  display: flex; align-items: baseline; gap: 4px;
   pointer-events: none;
-  font-size: 12.5px; font-weight: 800; letter-spacing: -.2px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.3px;
   color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.85);
   white-space: nowrap;
 }
-.rk869-tile[data-rk869-slot="0"] .rk869-cap{ font-size: 14.5px; left: 10px; bottom: 10px; right: 58px; }
+.rk869-tile[data-rk869-slot="0"] .rk869-cap{ font-size: 13px; left: 10px; bottom: 10px; right: 54px; }
 .rk869-name{ overflow: hidden; text-overflow: ellipsis; }
-.rk869-dist{ flex: 0 0 auto; font-size: 11px; font-weight: 800; color: rgba(210,224,247,.85); }
+.rk869-dist{ flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: rgba(210,224,247,.85); }
 .rk869-dist:empty{ display: none; }
 
 /* ── 4. ⤢ 전체화면 — 이 버튼을 눌렀을 때만 열림 ───────────────────────────── */
@@ -277,7 +277,7 @@ html.rk869-on body #cctv-sheet{ display: none !important; }
 .rk869-fs-vid, .rk869-fs-img{
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   background: #000;
   display: block;
 }
@@ -330,3 +330,33 @@ html.rk869-on body #cctv-sheet{ display: none !important; }
   .rk869-tile.rk869-pop{ animation: none; }
   .rk869-toast{ transition: none; }
 }
+
+/* ── v881 (95번) — 검은 화면 폴백: 안내 문구 + [↻ 다시 시도] (무한 검정 대신 즉시 표시) ── */
+.rk869-dead{
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px; text-align: center;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(40,64,104,.72) 0%, rgba(11,19,32,0) 70%),
+    #0d1728;
+  color: #dbe7fb;
+}
+.rk869-dead[hidden]{ display: none !important; }
+.rk869-deadtx{
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.2px; line-height: 1.3;
+  color: rgba(219,231,251,.92); text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.rk869-vretry{
+  pointer-events: auto; cursor: pointer;
+  height: 30px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid rgba(125,211,252,.55);
+  background: rgba(56,189,248,.18); color: #e0f2fe;
+  font-weight: 800; font-size: 12.5px; letter-spacing: -.2px;
+  font-family: inherit;
+}
+.rk869-vretry:active{ transform: scale(.97); background: rgba(56,189,248,.32); }
+.rk869-tile[data-rk869-slot="0"] .rk869-deadtx{ font-size: 15px; }
+.rk869-tile[data-rk869-slot="0"] .rk869-vretry{ height: 36px; padding: 0 16px; font-size: 14px; }
+.rk869-tile[data-dead="1"] .rk869-expand,
+.rk869-tile[data-dead="1"] .rk869-recbtn{ visibility: hidden; }
+.rk869-tile[data-dead="1"] .rk869-cap{ z-index: 6; }
