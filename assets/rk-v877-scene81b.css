@@ -1,0 +1,323 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v877-scene81b.css — 81b 현장 원스톱 풀세트 (로컬 미리보기 전용 · 커밋·배포 금지)
+
+   · 81번 사건 보관함(#rk876AlbumScroll) 최상단 «사진 유형» 카드 + 4갈래 칩 + 유형별 패널
+     - 일반 사진 / 정상 차량(중립 안내 칩 8종) / 구난·빵구·정비 / 사업자·서류
+   · 별첨 내역표 편집·PNG 미리보기 오버레이(#rk877Root, .rk-shell.rk-shell-light 재사용)
+   · 동명이인·복수 후보 1탭 확인 카드(#rk877PickerWrap) · 토스트(#rk877Toast)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+.rk877-top,
+.rk877-top * { box-sizing: border-box; }
+
+/* ── 1. 사진 유형 카드 (사건 보관함 최상단) ─────────────────────────────────── */
+.rk877-top { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.rk877-typecard {
+  background: #fff; border: 1px solid #cfe0f0; border-radius: 16px; padding: 10px 11px 11px;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 10px 24px -22px rgba(8, 45, 100, .4);
+}
+.rk877-typehd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rk877-typehd b { font-size: 14.5px; font-weight: 900; color: #0b2a45; letter-spacing: -.2px; }
+.rk877-autobadge {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px;
+  background: #e0f2fe; border: 1px solid #7dd3fc; color: #075985;
+  font-size: 11.5px; font-weight: 900; white-space: nowrap;
+}
+.rk877-mockbadge {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 7px;
+  background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+  font-size: 11px; font-weight: 900; white-space: nowrap;
+}
+.rk877-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rk877-chip {
+  min-height: 44px; padding: 4px 6px; border-radius: 12px; border: 1.5px solid #cfe0f0;
+  background: #f8fbff; color: #28536f; font: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation; line-height: 1.15; word-break: keep-all;
+}
+.rk877-chip.is-on {
+  background: linear-gradient(135deg, #1d7fe0, #0f55b4); border-color: transparent; color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(15, 85, 180, .75);
+}
+
+/* ── 2. 유형별 패널 (공통 카드) ─────────────────────────────────────────────── */
+.rk877-card {
+  background: #fff; border: 1px solid #d9e3f0; border-radius: 16px; padding: 12px 13px;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 10px 24px -20px rgba(8, 45, 100, .35);
+}
+.rk877-cardhd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rk877-cardhd b { font-size: 15px; font-weight: 900; color: #0b2a45; letter-spacing: -.2px; }
+.rk877-soft { font-size: 11.5px; font-weight: 800; color: #4b6f8f; }
+.rk877-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: #3e6285; font-weight: 600; word-break: keep-all; }
+
+/* 일반 사진 */
+.rk877-field-lb { font-size: 12px; font-weight: 800; color: #3e6285; }
+.rk877-memo {
+  width: 100%; border-radius: 12px; border: 1.5px solid #cfe0f0; padding: 8px 11px;
+  font: inherit; font-size: 15px; font-weight: 600; color: #0f1d33; background: #fff; resize: vertical; min-height: 60px;
+}
+.rk877-qa, .rk877-nask { display: flex; gap: 6px; }
+.rk877-qa input, .rk877-nask input {
+  flex: 1 1 auto; min-width: 0; height: 44px; border-radius: 11px; border: 1.5px solid #cfe0f0; padding: 0 11px;
+  font: inherit; font-size: 15px; font-weight: 700; color: #0f1d33; background: #fff;
+}
+.rk877-qa input:focus, .rk877-nask input:focus, .rk877-memo:focus { outline: none; border-color: #0b66d6; box-shadow: 0 0 0 3px rgba(11, 102, 214, .14); }
+.rk877-askbtn {
+  flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 11px; border: 0;
+  background: #0b66d6; color: #fff; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; touch-action: manipulation;
+}
+.rk877-answer {
+  background: #f8fafc; border: 1px solid #d9e3f0; border-radius: 12px; padding: 10px 11px;
+  font-size: 13px; font-weight: 700; line-height: 1.55; color: #1e293b; word-break: keep-all;
+}
+
+/* 정상 차량 — 중립 안내 칩 8종 */
+.rk877-nchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rk877-nchip {
+  min-height: 44px; padding: 4px 6px; border-radius: 12px; border: 1.5px solid #cfe0f0;
+  background: #f8fbff; color: #0b3a5c; font: inherit;
+  font-size: clamp(11px, 3.05vw, 13px); font-weight: 900; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation; line-height: 1.15; word-break: keep-all;
+}
+.rk877-nchip.is-on { background: #0b66d6; border-color: #0b66d6; color: #fff; box-shadow: 0 6px 14px -8px rgba(15, 85, 180, .7); }
+.rk877-nanswer {
+  background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 10px 11px;
+  font-size: 13px; font-weight: 700; line-height: 1.55; color: #0c4a6e; word-break: keep-all;
+}
+
+/* 구난·빵구·정비 */
+.rk877-subseg { display: flex; gap: 6px; }
+.rk877-sub {
+  flex: 1 1 0; min-height: 42px; border-radius: 11px; border: 1.5px solid #cfe0f0;
+  background: #f8fbff; color: #28536f; font: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer; touch-action: manipulation;
+}
+.rk877-sub.is-on { background: #e0f2fe; border-color: #0ea5e9; color: #075985; }
+.rk877-quickrow { display: flex; gap: 6px; }
+.rk877-qbtn {
+  flex: 1 1 0; min-height: 44px; padding: 0 8px; border-radius: 12px; border: 1.5px solid #9dc6fb;
+  background: #fff; color: #0b4f9c; font: inherit; font-size: 13px; font-weight: 900; line-height: 1.15;
+  cursor: pointer; touch-action: manipulation; word-break: keep-all;
+}
+.rk877-qbtn:active, .rk877-bigbtn:active, .rk877-chip:active, .rk877-nchip:active, .rk877-preset:active { transform: scale(.985); }
+.rk877-qbtn-pri { background: linear-gradient(135deg, #1d7fe0, #0f55b4); border-color: transparent; color: #fff; box-shadow: 0 8px 18px -10px rgba(8, 60, 140, .8); }
+
+/* 사업자·서류 */
+.rk877-privacy-row { display: flex; }
+.rk877-privacy {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 8px;
+  background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 11.5px; font-weight: 900; white-space: nowrap;
+}
+.rk877-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 8px; }
+.rk877-fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rk877-fld span { font-size: 11px; font-weight: 800; color: #3e6285; letter-spacing: -.1px; }
+.rk877-fld input {
+  width: 100%; min-width: 0; height: 42px; border-radius: 11px; border: 1.5px solid #cfe0f0; padding: 0 10px;
+  font: inherit; font-size: 13.5px; font-weight: 800; color: #0f1d33; background: #fff;
+}
+.rk877-fld input:focus { outline: none; border-color: #0b66d6; box-shadow: 0 0 0 3px rgba(11, 102, 214, .14); }
+.rk877-fld-wide { grid-column: 1 / -1; }
+.rk877-supplier { border-top: 1px dashed #cfe0f0; padding-top: 9px; display: flex; flex-direction: column; gap: 7px; }
+.rk877-subhd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rk877-subhd b { font-size: 13.5px; font-weight: 900; color: #0b2a45; }
+.rk877-supplier-empty {
+  background: #fffbeb; border: 1px dashed #fcd34d; border-radius: 12px; padding: 9px 10px;
+  font-size: 12px; font-weight: 700; line-height: 1.5; color: #92400e; word-break: keep-all;
+}
+.rk877-supplier-sel { background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
+.rk877-supplier-nm b { font-size: 15px; font-weight: 900; color: #074699; }
+.rk877-supplier-nm em { font-style: normal; font-size: 12px; font-weight: 800; color: #4b6f8f; }
+.rk877-supplier-nm i { font-style: normal; font-size: 11.5px; font-weight: 900; color: #fff; background: #0b66d6; border-radius: 6px; padding: 1px 7px; margin-left: 4px; }
+.rk877-supplier-line { font-size: 11.5px; font-weight: 700; color: #28536f; word-break: keep-all; }
+.rk877-pickrow { display: flex; gap: 6px; flex-wrap: wrap; }
+.rk877-pickrow .rk877-qbtn { flex: 1 1 140px; }
+.rk877-bigbtn {
+  min-height: 50px; padding: 0 12px; border-radius: 14px; border: 0;
+  background: linear-gradient(135deg, #1d7fe0, #0f55b4); color: #fff;
+  font: inherit; font-size: 15px; font-weight: 900; letter-spacing: -.2px; cursor: pointer; touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; white-space: nowrap;
+  box-shadow: 0 8px 18px -10px rgba(8, 60, 140, .8);
+}
+.rk877-addbtn {
+  margin-left: auto; height: 34px; padding: 0 11px; border-radius: 999px; border: 1px dashed #7fb2e8;
+  background: #fff; color: #0b66d6; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.rk877-consentbar { display: flex; gap: 6px; flex: 0 0 auto; }
+
+/* 유형별 숨김 — 일반 사진·정상 차량·사업자·서류에서는 81번 사고 전용 폼/버튼을 자동 노출하지 않음 */
+.rk877-t-general .rk876-view-album .rk877-aidraft,
+.rk877-t-normal .rk876-view-album .rk877-aidraft,
+.rk877-t-docs .rk876-view-album .rk877-aidraft { display: none !important; }
+.rk877-t-general .rk876-view-album > .rk876-actions,
+.rk877-t-normal .rk876-view-album > .rk876-actions,
+.rk877-t-docs .rk876-view-album > .rk876-actions { display: none !important; }
+
+/* ── 3. 별첨 내역표 · 견적서·청구서 PNG 오버레이 ─────────────────────────────── */
+.rk877-root, .rk877-root * { box-sizing: border-box; }
+.rk877-root {
+  position: fixed; inset: 0; z-index: 100570;
+  display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0b2a45;
+}
+.rk877-root[hidden] { display: none !important; }
+.rk877-root [hidden] { display: none !important; }
+.rk877-ovtop.rk-shell-topbar { gap: 6px; }
+.rk877-ovtitle { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 7px; white-space: nowrap; overflow: hidden; }
+.rk877-ovtitle b { font-size: 16px; font-weight: 900; color: #0b2a45; letter-spacing: -.3px; flex: 0 0 auto; }
+.rk877-ovtitle span { font-size: 11px; font-weight: 800; color: #2f7a9c; letter-spacing: -.1px; overflow: hidden; text-overflow: ellipsis; }
+.rk877-ovtag {
+  flex: 0 0 auto; height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 8px;
+  background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-size: 10.5px; font-weight: 900; white-space: nowrap;
+}
+.rk877-ovstage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; padding: 6px 8px 0; }
+.rk877-ovview { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
+.rk877-ovscroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 2px 12px;
+  display: flex; flex-direction: column; gap: 9px; scrollbar-width: none;
+}
+.rk877-ovscroll::-webkit-scrollbar { display: none; }
+.rk877-ovactions { flex: 0 0 auto; display: flex; gap: 8px; align-items: stretch; }
+.rk877-ovactions .rk877-bigbtn { flex: 1.4 1 0; }
+.rk877-ovactions .rk877-qbtn { flex: 1 1 0; min-height: 50px; border-radius: 14px; font-size: 14px; }
+.rk877-savebtn { background: linear-gradient(135deg, #0e8a64, #0a6e50); box-shadow: 0 8px 18px -10px rgba(10, 110, 80, .8); }
+.rk877-ovfoot { padding: 4px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
+
+.rk877-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rk877-preset {
+  min-height: 44px; padding: 4px 8px; border-radius: 12px; border: 1.5px solid #cfe0f0;
+  background: #f8fbff; color: #28536f; font: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation; word-break: keep-all; line-height: 1.15;
+}
+.rk877-preset.is-on { background: #0b66d6; border-color: #0b66d6; color: #fff; box-shadow: 0 6px 14px -8px rgba(15, 85, 180, .7); }
+.rk877-presetnote { margin: 0; font-size: 12px; line-height: 1.5; color: #3e6285; font-weight: 600; word-break: keep-all; }
+.rk877-tire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+
+.rk877-rows { display: flex; flex-direction: column; gap: 7px; }
+.rk877-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; padding: 8px;
+  border-radius: 12px; border: 1px solid #d9e3f0; background: #f8fbff;
+}
+.rk877-rowno {
+  order: 1; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #0b66d6; color: #fff;
+  font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+}
+.rk877-rowmain { order: 2; flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rk877-ri-del {
+  order: 3; flex: 0 0 auto; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #fecaca;
+  background: #fef2f2; color: #b91c1c; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; touch-action: manipulation;
+}
+.rk877-rowamt { order: 4; flex: 1 1 100%; display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-left: 28px; }
+.rk877-ri {
+  width: 100%; min-width: 0; height: 40px; border-radius: 10px; border: 1.5px solid #cfe0f0; padding: 0 9px;
+  font: inherit; color: #0f1d33; background: #fff;
+}
+.rk877-ri:focus { outline: none; border-color: #0b66d6; box-shadow: 0 0 0 3px rgba(11, 102, 214, .14); }
+.rk877-ri-name { font-size: 14px; font-weight: 800; }
+.rk877-ri-spec { font-size: 12.5px; font-weight: 600; color: #3e6285; }
+.rk877-rowamt input { width: 128px; text-align: right; font-size: 15px; font-weight: 900; }
+.rk877-rowamt span { font-size: 12.5px; font-weight: 800; color: #4b6f8f; }
+.rk877-empty {
+  padding: 16px 12px; border: 1.5px dashed #9dc6fb; border-radius: 14px; background: rgba(255, 255, 255, .7);
+  text-align: center; font-size: 13px; font-weight: 700; color: #3e6285; line-height: 1.5;
+}
+
+.rk877-sumcard { gap: 4px; }
+.rk877-sumrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; font-weight: 800; color: #334155; padding: 3px 0; }
+.rk877-sumrow b { font-size: 17px; font-weight: 900; color: #0f1d33; }
+.rk877-sumtot { border-top: 1px solid #d9e3f0; margin-top: 3px; padding-top: 8px; }
+.rk877-sumtot b { font-size: 24px; color: #074699; letter-spacing: -.3px; }
+.rk877-notice {
+  margin: 6px 0 0; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 8px 10px;
+  font-size: 12px; font-weight: 800; line-height: 1.5; color: #9a3412; word-break: keep-all;
+}
+
+.rk877-pngstage {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, #dceeff, #c9e2fb); border: 1px solid rgba(90, 150, 205, .45);
+}
+.rk877-pngscroll { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 10px; }
+.rk877-pngscroll img {
+  display: block; width: 100%; max-width: 430px; height: auto; border-radius: 12px; background: #fff;
+  box-shadow: 0 12px 30px -16px rgba(4, 30, 80, .6); cursor: zoom-in;
+}
+.rk877-pngscroll.is-zoom img { width: 190%; max-width: none; cursor: zoom-out; }
+.rk877-pngmeta {
+  flex: 0 0 auto; text-align: center; font-size: 11.5px; font-weight: 800; color: #3e6285;
+  padding: 5px 6px 6px; background: rgba(255, 255, 255, .72);
+}
+
+/* ── 4. 동명이인·복수 후보 1탭 확인 카드 ─────────────────────────────────────── */
+.rk877-pickerwrap {
+  position: fixed; inset: 0; z-index: 100585; background: rgba(4, 12, 26, .58);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.rk877-pickerwrap[hidden] { display: none !important; }
+.rk877-picker-card {
+  width: 100%; max-width: 400px; max-height: 92vh; overflow-y: auto;
+  background: #fff; border-radius: 20px; border: 1px solid #cfe0f0; padding: 14px 14px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 24px 60px -20px rgba(2, 20, 50, .65); color: #0b2a45;
+}
+.rk877-picker-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.rk877-picker-hd b { font-size: 18px; font-weight: 900; color: #074699; letter-spacing: -.3px; }
+.rk877-picker-sub { margin: 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #3e6285; word-break: keep-all; }
+.rk877-picker-kind {
+  align-self: flex-start; font-size: 11.5px; font-weight: 900; color: #075985;
+  background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 8px; padding: 3px 8px;
+}
+.rk877-picker-list { display: flex; flex-direction: column; gap: 8px; }
+.rk877-cand {
+  width: 100%; text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 11px 12px;
+  border-radius: 14px; border: 1.5px solid #9dc6fb; background: #f8fbff; cursor: pointer; font: inherit; color: inherit; touch-action: manipulation;
+}
+.rk877-cand:active { transform: scale(.985); }
+.rk877-cand-top { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+.rk877-cand-top b { font-size: 17px; font-weight: 900; color: #0f1d33; }
+.rk877-cand-top em { font-style: normal; font-size: 12px; font-weight: 800; color: #64748b; }
+.rk877-cand-region { font-style: normal; font-size: 12px; font-weight: 900; color: #fff; background: #0b66d6; border-radius: 7px; padding: 2px 8px; margin-left: auto; }
+.rk877-cand-line { font-size: 12px; font-weight: 700; color: #28536f; word-break: keep-all; }
+.rk877-cand-cta { margin-top: 2px; font-size: 12.5px; font-weight: 900; color: #0b66d6; }
+.rk877-picker-foot { margin: 0; font-size: 11px; font-weight: 700; color: #64748b; }
+.rk877-picker-x {
+  min-height: 44px; border-radius: 12px; border: 1.5px solid #cfe0f0; background: #f8fbff;
+  color: #28536f; font: inherit; font-size: 14px; font-weight: 900; cursor: pointer; touch-action: manipulation;
+}
+
+/* ── 5. 토스트 ──────────────────────────────────────────────────────────────── */
+.rk877-toast {
+  position: fixed; left: 50%; top: 60px; transform: translateX(-50%); z-index: 100595;
+  max-width: 92%; padding: 9px 14px; border-radius: 12px; background: rgba(6, 18, 38, .9); color: #fff;
+  font-size: 12.5px; font-weight: 800; text-align: center; line-height: 1.4;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  font-family: Pretendard, "Noto Sans KR", sans-serif;
+}
+.rk877-toast[hidden] { display: none !important; }
+
+/* ── 6. 가로 회전 · 좁은 폰 ──────────────────────────────────────────────────── */
+@media (orientation: landscape) and (max-height: 560px) {
+  .rk877-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rk877-nchips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rk877-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rk877-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rk877-ovtop.rk-shell-topbar { height: 40px; min-height: 40px; margin: 4px 8px 0; }
+  .rk877-ovfoot { padding: 2px 8px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .rk877-ovfoot .rk-shell-back { height: 46px; min-height: 46px; font-size: 17px; }
+  .rk877-ovstage { padding: 4px 8px 0; }
+}
+@media (max-width: 380px) {
+  .rk877-typehd b { font-size: 14px; }
+  .rk877-chip { font-size: 12.5px; }
+  .rk877-fields { gap: 6px; }
+  .rk877-fld input { font-size: 13px; padding: 0 8px; }
+  .rk877-bigbtn { font-size: 14.5px; }
+  .rk877-ri-name { font-size: 13.5px; }
+  .rk877-rowamt input { width: 116px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk877-root *, .rk877-pickerwrap * { transition: none !important; animation: none !important; }
+}
