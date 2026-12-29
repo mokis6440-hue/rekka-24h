@@ -1,4 +1,5 @@
 /*! rk-cam112.js — 📸 112번 만능 카메라 «원핸드 촬영 UI + 음성 초고속 1단계 기본 모드» (로컬 미리보기 전용 · 커밋·푸시·배포 전용 아님)
+   ★ 112b (v888.1) — 위 작은 레키 배지 제거 → 중앙 86px 원형 셔터 = 살아 움직이는 레키 그 자체 (대기 눈 깜빡임 · 촬영/녹화 라이트+경광등 · 영상 빨간 링 · 음성 ON 파동 링 · 길게 누르기=음성 토글 · rk-v827 래퍼보다 먼저 «찍어» 훅)
     · 하단 4버튼 탭 줄 제거 → [좌하단 둥근 사각 갤러리] · [중앙 원형 셔터] · [우측 동영상] · [셔터 위 메뉴 =] · [셔터 바로 위 레키 원형 파동 링]
     · 중앙 셔터: 탭 = 사진 촬영(흰/파랑) / 오른쪽으로 슬라이드(→ 동영상) = 동영상 녹화(빨간 셔터 + 시간/정지) / 우측 [동영상] 보조 버튼 직접 탭도 같은 전환
     · 좌하단 갤러리 칩 = border-radius 12px 둥근 사각(중앙 원형 셔터와 모양 대비) — 기존 #rk860zGal 재배치
@@ -18,13 +19,19 @@
   'use strict';
   if (window.__rkCam112 && window.__rkCam112.version === '112') return;
   var VER = '112';
+  var SUB = '112b';
   var H = document.documentElement;
+  var RK_FACE_PNG = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var RK_IDLE_WEBM = 'assets/rekki-alpha/rk-alpha-idle.webm';
+  var RK_SIREN_WEBM = 'assets/rekki-alpha/rk-alpha-sirens_alert.webm';
   var S = {
     built: 0, ticks: 0, mode: 'photo', rec: false,
     swipes: 0, videoTaps: 0, rekkiTaps: 0, recToggles: 0,
     suppressClick: 0, lastDup: null, dedupes: 0,
     log: [], toasts: 0, fastCount: 0, fastLast: null, misheard: 0,
-    rekkiBound: false, shutterBound: false
+    rekkiBound: false, shutterBound: false,
+    snaps: 0, snapUntil: 0, lp: 0, outerWrap: 0, shBuilt: 0,
+    vokIdle: false, vokSiren: false, face: ''
   };
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
@@ -268,6 +275,99 @@
     }
   }
 
+  /* ── 112b — 86px 셔터 = 살아 움직이는 레키 (알파 영상 · 폴백 PNG+CSS 눈꺼풀 · 라이트/경광등) ── */
+  function reduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function tryPlayV(v) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function tryPauseV(v) { try { if (v && !v.paused) v.pause(); } catch (e) {} }
+  function alphaOkV(v) {
+    try {
+      var vw = v.videoWidth | 0, vh = v.videoHeight | 0;
+      if (!vw || !vh) return false;
+      var c = document.createElement('canvas'); c.width = 24; c.height = 24;
+      var x = c.getContext('2d', { willReadFrequently: true });
+      if (!x) return false;
+      x.clearRect(0, 0, 24, 24);
+      x.drawImage(v, 0, 0, 24, 24);
+      var d1 = x.getImageData(0, 0, 1, 1).data, d2 = x.getImageData(23, 23, 1, 1).data,
+          d3 = x.getImageData(23, 0, 1, 1).data, d4 = x.getImageData(0, 23, 1, 1).data;
+      return Math.max(d1[3], d2[3], d3[3], d4[3]) <= 16;
+    } catch (e) { return false; }
+  }
+  function checkFaceVideo(sh, v, kind) {
+    if (!sh || !v || reduced()) return false;
+    var key = kind === 'idle' ? 'rk112-vok-idle' : 'rk112-vok-siren';
+    if (sh.classList.contains(key)) return true;
+    if (alphaOkV(v)) {
+      sh.classList.add(key);
+      if (kind === 'idle') S.vokIdle = true; else S.vokSiren = true;
+      log('face-vok', kind);
+      return true;
+    }
+    return false;
+  }
+  function ensureShutterRekki() {
+    var sh = id('rk860zShoot');
+    if (!sh) return null;
+    if (sh.querySelector && sh.querySelector('.rk112-rk')) return sh;
+    sh.innerHTML = '<span class="rk112-rk" aria-hidden="true">'
+      + '<span class="rk112-wave w1"></span><span class="rk112-wave w2"></span><span class="rk112-wave w3"></span>'
+      + '<span class="rk112-clip">'
+      + '<img class="rk112-rk-img" src="' + RK_FACE_PNG + '" alt="" draggable="false" decoding="async">'
+      + '<video class="rk112-vid rk112-vid-idle" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1"><source src="' + RK_IDLE_WEBM + '" type="video/webm"></video>'
+      + '<video class="rk112-vid rk112-vid-siren" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"><source src="' + RK_SIREN_WEBM + '" type="video/webm"></video>'
+      + '<span class="rk112-eyes"></span>'
+      + '</span>'
+      + '<span class="rk112-lights"><i class="l1"></i><i class="l2"></i></span>'
+      + '<span class="rk112-beacon"><i class="bk-ring"></i><i class="bk-top"></i></span>'
+      + '<span class="rk112-glass"></span>'
+      + '<span class="rk112-redring"></span>'
+      + '<span class="rk112-flash"></span>'
+      + '</span>';
+    sh.setAttribute('data-rkcr-icon', '1');   /* rk-camrekki-v884 ensureIcons 재주입 차단 */
+    sh.classList.add('rk112-rkbtn');
+    S.shBuilt = (S.shBuilt || 0) + 1;
+    [['idle', sh.querySelector('.rk112-vid-idle')], ['siren', sh.querySelector('.rk112-vid-siren')]].forEach(function (pair) {
+      var kind = pair[0], v = pair[1];
+      if (!v) return;
+      var chk = function () { checkFaceVideo(sh, v, kind); };
+      v.addEventListener('loadeddata', chk);
+      v.addEventListener('playing', chk);
+      v.addEventListener('error', function () { sh.classList.remove(kind === 'idle' ? 'rk112-vok-idle' : 'rk112-vok-siren'); }, true);
+      if (v.readyState >= 2) chk();
+    });
+    log('shutter-rekki', null);
+    return sh;
+  }
+  function snapPulse() {
+    S.snaps++;
+    S.snapUntil = now() + 950;
+    try { var sh = id('rk860zShoot'); if (sh) { sh.classList.remove('is-tap'); void sh.offsetWidth; sh.classList.add('is-tap'); setTimeout(function () { try { sh.classList.remove('is-tap'); } catch (e0) {} }, 520); } } catch (e1) {}
+    log('snap', { n: S.snaps });
+    sync();
+  }
+
+  /* ── 112b 보너스 — rk-v827 래퍼보다 cam112 «찍어» 훅이 먼저 타게 (분석결과 시트가 열려 있으면 먼저 닫고 재촬영) ── */
+  function hookOuter() {
+    try {
+      var cam = window.__talkCam;
+      if (!cam) return false;
+      ['camContHandle', 'handleTalkText'].forEach(function (fn) {
+        var cur = cam[fn];
+        if (typeof cur !== 'function' || cur.__rk112Outer) return;
+        var prev = cur;
+        var wrapped = function (text) {
+          try { if (camOpen() && window.__rkCam112 && window.__rkCam112.camCont(text)) return true; } catch (e0) {}
+          return prev.apply(cam, arguments);
+        };
+        wrapped.__rk112Outer = 1;
+        cam[fn] = wrapped;
+        S.outerWrap = (S.outerWrap || 0) + 1;
+        log('outer-hook', { fn: fn, n: S.outerWrap });
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
   /* ── UI 만들기/동기화 ───────────────────────────────────────────────────── */
   function ensure() {
     var bar = id('rk860zBar');
@@ -295,6 +395,7 @@
     }
     /* 아이콘 전수 교체(#217822·#217833) + 분석결과 말풍선 래퍼(#217789·#217811) */
     ensureIcons112();
+    ensureShutterRekki();
     ensureSheetBubble();
     /* 셔터 제스처 (한 번만) */
     var sh = id('rk860zShoot');
@@ -315,16 +416,32 @@
     }
   }
 
-  var drag = null;
+  var drag = null, lpTimer = 0;
+  function clearLp() { try { clearTimeout(lpTimer); } catch (e0) {} lpTimer = 0; }
   function bindShutter(sh) {
     sh.addEventListener('pointerdown', function (e) {
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
       try { sh.classList.add('is-press'); } catch (e0) {}
       try { if (sh.setPointerCapture && e.pointerId != null) sh.setPointerCapture(e.pointerId); } catch (e1) {}
+      /* 112b — 레키 셔터 길게 누르기(0.62초) = 음성 ON/OFF (탭은 촬영) */
+      clearLp();
+      lpTimer = setTimeout(function () {
+        if (!drag || drag.moved) return;
+        drag.long = true;
+        S.lp = (S.lp || 0) + 1;
+        S.suppressClick = now() + 480;
+        try {
+          if (window.__talkCam && typeof window.__talkCam.toggleCont === 'function') window.__talkCam.toggleCont();
+          toast(voiceOn() ? '● 음성 듣는 중 — “찍어”라고 말해 보세요' : '음성 껐어요');
+        } catch (eLp) {}
+        sync();
+        log('long-press-voice', { on: voiceOn(), n: S.lp });
+      }, 620);
     }, { passive: true });
     sh.addEventListener('pointermove', function (e) {
       if (!drag || drag.moved || (drag.id != null && e.pointerId != null && e.pointerId !== drag.id)) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (dx > 10 || dy > 10) clearLp();
       if (dx > 36 && dx > Math.abs(dy) * 1.15) {
         drag.moved = true;
         S.swipes++;
@@ -335,6 +452,7 @@
       }
     }, { passive: true });
     function endDrag(e) {
+      clearLp();
       if (!drag) return;
       if (drag.moved) { S.suppressClick = now() + 520; }
       drag = null;
@@ -352,7 +470,8 @@
         toggleRec();
         return;
       }
-      /* 사진 모드 = 기존 v860z 버블 핸들러(__talkCam.shoot) 그대로 */
+      /* 사진 모드 = 기존 v860z 버블 핸들러(__talkCam.shoot) 그대로 + 112b 찰칵 연출(라이트·경광등·플래시) */
+      snapPulse();
     }, true);
   }
 
@@ -410,6 +529,37 @@
         var shN = id('rk860zSheet'); if (shN && shN.classList.contains('is-expanded')) setExpanded(false);
         try { var bdN = id('rk860zSheetBody'); if (bdN) bdN.scrollTop = 0; } catch (eBd) {}
       }
+    }
+
+    /* 112b — 86px 레키 셔터 상태: 대기 눈 깜빡임 / 촬영·녹화 라이트·경광등 / 영상 빨간 링 / 음성 파동 링 */
+    var voOn = open && voiceOn();
+    try { if (voOn) H.setAttribute('data-rk-cam112-voice', '1'); else H.removeAttribute('data-rk-cam112-voice'); } catch (eVo) {}
+    var shR = id('rk860zShoot');
+    if (shR && shR.querySelector && shR.querySelector('.rk112-rk')) {
+      var snapOn = !!(open && now() < S.snapUntil);
+      try { if (snapOn) H.setAttribute('data-rk-cam112-snap', '1'); else if (H.hasAttribute('data-rk-cam112-snap')) H.removeAttribute('data-rk-cam112-snap'); } catch (eSn) {}
+      var lightsOn = !!(open && (rec || snapOn));
+      var st = !open ? 'idle' : (rec ? 'rec' : (snapOn ? 'snap' : (md === 'video' ? 'video' : 'idle')));
+      if (shR.classList.contains('rk112-lights') !== lightsOn) shR.classList.toggle('rk112-lights', lightsOn);
+      if (shR.classList.contains('rk112-snap') !== snapOn) shR.classList.toggle('rk112-snap', snapOn);
+      if (shR.classList.contains('rk112-rec') !== rec) shR.classList.toggle('rk112-rec', rec);
+      if (shR.classList.contains('rk112-video') !== (md === 'video')) shR.classList.toggle('rk112-video', md === 'video');
+      if (shR.getAttribute('data-rk112-st') !== st) shR.setAttribute('data-rk112-st', st);
+      var lt = shR.querySelector('.rk112-lights');
+      if (lt && lt.classList.contains('is-on') !== lightsOn) lt.classList.toggle('is-on', lightsOn);
+      var bc = shR.querySelector('.rk112-beacon');
+      if (bc && bc.classList.contains('is-on') !== lightsOn) bc.classList.toggle('is-on', lightsOn);
+      var vi = shR.querySelector('.rk112-vid-idle'), vs = shR.querySelector('.rk112-vid-siren');
+      if (vi && vi.readyState >= 2 && !S.vokIdle) checkFaceVideo(shR, vi, 'idle');
+      if (vs && vs.readyState >= 2 && !S.vokSiren) checkFaceVideo(shR, vs, 'siren');
+      /* 얼굴 영상 재생 전환: 평소 = 알파 idle(눈 깜빡임) / 라이트·경광등 = 알파 siren(전조등·경광등) */
+      var faceWant = (!open || reduced()) ? 'off' : ((lightsOn && S.vokSiren) ? 'siren' : 'idle');
+      if (faceWant !== S.face) {
+        var prevFace = S.face; S.face = faceWant;
+        if (faceWant === 'siren') { tryPauseV(vi); if (vs) { try { if (prevFace !== 'siren') vs.currentTime = 0; } catch (eVs) {} tryPlayV(vs); } }
+        else if (faceWant === 'idle') { tryPauseV(vs); tryPlayV(vi); }
+        else { tryPauseV(vi); tryPauseV(vs); }
+      } else if (faceWant === 'idle' && vi && vi.paused && S.vokIdle) { tryPlayV(vi); }
     }
 
     /* 레키 접근성 라벨 + 오버레이(분석결과·메뉴·트레이·오류) 위에서는 자동 숨김
@@ -602,13 +752,15 @@
   /* ── 틱 ─────────────────────────────────────────────────────────────── */
   function tick() {
     S.ticks++;
+    hookOuter();
     var open = camOpen();
     if (open) ensure();
     sync();
   }
 
   function init() {
-    try { window.__rkCam112Hook = { ver: VER }; } catch (e0) {}
+    try { window.__rkCam112Hook = { ver: VER, sub: SUB }; } catch (e0) {}
+    hookOuter();
     tick();
     try { setInterval(tick, 130); } catch (e1) {}
   }
@@ -617,17 +769,33 @@
 
   window.__rkCam112 = {
     version: VER,
+    sub: SUB,
+    snapPulse: snapPulse,
+    hookOuter: hookOuter,
     setExpanded: setExpanded,
     toggleExpanded: toggleExpanded,
     state: function () {
       var shE = id('rk860zSheet');
+      var shR = id('rk860zShoot');
+      var qR = function (sel) { try { return shR ? shR.querySelector(sel) : null; } catch (e0) { return null; } };
+      var viR = qR('.rk112-vid-idle'), vsR = qR('.rk112-vid-siren'), ltR = qR('.rk112-lights'), bcR = qR('.rk112-beacon'), eyR = qR('.rk112-eyes'), bkR = qR('.bk-ring');
       return {
-        version: VER, ticks: S.ticks, mode: S.mode, rec: S.rec, curMode: curMode(), isRec: isRec(),
+        version: VER, sub: SUB, ticks: S.ticks, mode: S.mode, rec: S.rec, curMode: curMode(), isRec: isRec(),
         expanded: !!(shE && shE.classList.contains('is-expanded')), bubbleBuilt: S.bubbleBuilt || 0, icons: S.icons || 0,
         camOpen: camOpen(), sheetOpen: sheetOpen(), menuOpen: menuOpen(), voiceOn: voiceOn(),
         swipes: S.swipes, videoTaps: S.videoTaps, rekkiTaps: S.rekkiTaps, recToggles: S.recToggles,
         dedupes: S.dedupes, misheard: S.misheard, built: S.built,
-        fastCount: S.fastCount, fastLast: S.fastLast, log: S.log.slice(-12)
+        fastCount: S.fastCount, fastLast: S.fastLast, log: S.log.slice(-12),
+        shutter: shR ? {
+          built: !!qR('.rk112-rk'), w: Math.round(shR.getBoundingClientRect().width * 10) / 10,
+          st: shR.getAttribute('data-rk112-st') || '',
+          lightsCls: !!(ltR && ltR.classList.contains('is-on')), beaconCls: !!(bcR && bcR.classList.contains('is-on')),
+          lightsOn: shR.classList.contains('rk112-lights'), snap: shR.classList.contains('rk112-snap'), recCls: shR.classList.contains('rk112-rec'), videoCls: shR.classList.contains('rk112-video'),
+          vokIdle: shR.classList.contains('rk112-vok-idle'), vokSiren: shR.classList.contains('rk112-vok-siren'),
+          idlePlaying: !!(viR && !viR.paused), sirenPlaying: !!(vsR && !vsR.paused),
+          eyesAnim: eyR ? getComputedStyle(eyR).animationName : '', beaconAnim: bkR ? getComputedStyle(bkR).animationName : '',
+          snaps: S.snaps, lp: S.lp || 0, voiceAttr: H.getAttribute('data-rk-cam112-voice') || '', outerWrap: S.outerWrap || 0, shBuilt: S.shBuilt || 0
+        } : null
       };
     },
     fastVoice: fastVoice,

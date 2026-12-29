@@ -1,14 +1,16 @@
 /* ══════════════════════════════════════════════════════════════════════════════
-   rk-cam112.css — 📸 112번 만능 카메라 «원핸드 촬영 UI» (로컬 미리보기 전용)
+   rk-cam112.css — 📸 112b번 만능 카메라 «원핸드 촬영 UI + 살아 움직이는 레키 셔터» (v888.1)
 
-   [하단 모드 탭 줄 삭제 → 원핸드 5점]
-     · 좌하단  #rk860zGal        : 둥근 사각(12px) 갤러리 사진 칩 — 중앙 원형 셔터와 모양 대비
-     · 중앙    #rk860zShoot      : 원형 셔터(흰/파랑) — 탭 = 사진 / 오른쪽 슬라이드 = 동영상 녹화
+   [112b — 2중 원 제거: 위 작은 레키 배지(#rkCamRekki) 없음 · 중앙 86px 원형 셔터 = 레키 그 자체]
+     · 중앙    #rk860zShoot      : 86px 원형 레키 셔터 — 탭 = 사진 / 오른쪽 슬라이드(→) = 동영상 녹화 · 길게 누르면 음성 ON/OFF
+         - 대기(IDLE)        : 레키 눈 깜빡깜빡 (투명 알파 rk-alpha-idle.webm · 미지원 기기 CSS 눈꺼풀 폴백 3.2s)
+         - 촬영(SNAP)·녹화(REC): 헤드라이트 번쩍(.rk112-lights.is-on) + 경광등 빙글빙글(.rk112-beacon.is-on · 호박/파랑·빨강 회전 링)
+         - 영상 모드          : 테두리 빨간 링 + 녹화 중 라이트·경광등 활성
+         - 음성 ON            : 레키 셔터 둘레 이중 대비 파동 링 3겹 (.rk112-wave)
+     · 좌하단  #rk860zGal        : 둥근 사각(12px) 갤러리 사진 칩 — 중앙 원형 레키 셔터와 모양 대비
      · 우측    #rkCam112VideoBtn : [동영상] 보조 버튼(빗길·장갑 대비 직접 탭) — 영상 모드에선 [사진]
      · 셔터 위 오른쪽 #rk860zMenuBtn : [메뉴 =] — 격자·수평계·플래시·문서 등 16칸 메뉴 수납
-     · 셔터 바로 위 중앙 #rkCamRekki : 레키 원형 파동 링(rk-camrekki-v884 자산) — 대기=잔잔한 링, 음성 ON=파동 3겹 · 탭=음성 ON/OFF
-   · 영상 모드: 빨간 셔터 + 상단 중앙 REC 시간/정지(#rkCam112Rec) · 녹화 중이면 셔터 안 흰 사각(정지)
-   · #rk860zVoice(구 4버튼의 음성)는 숨김 — 레키 링이 음성 토글을 겸한다
+   · #rk860zVoice(구 4버튼의 음성)는 숨김 — 레키 셔터 길게 누르기(또는 음성 오픈 자동 ON·메뉴 «말로 촬영»)가 음성 토글
    ══════════════════════════════════════════════════════════════════════════════ */
 
 /* ── 0) 하단 바 = 배경 그라데이션만 남기고 탭 줄 제거 ─────────────────────── */
@@ -48,39 +50,194 @@ html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk8
   filter: drop-shadow(0 1px 2px rgba(2, 8, 20, .55)) !important; pointer-events: none !important;
 }
 
-/* ── 2) 중앙 원형 셔터 (사진: 흰/파랑) ──────────────────────────────────────── */
+/* ── 2) 중앙 86px 원형 셔터 = 살아 움직이는 레키 그 자체 (112b) ───────────── */
 html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot {
   position: absolute !important; left: 50% !important; right: auto !important; bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
   width: 86px !important; height: 86px !important; min-width: 0 !important; flex: none !important; max-width: none !important;
   margin: 0 !important; padding: 0 !important;
   border-radius: 50% !important;
-  border: 4px solid #38bdf8 !important;
-  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #eaf6ff 58%, #bae6fd 100%) !important;
+  border: 3.5px solid #38bdf8 !important;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e0f2fe 55%, #bae6fd 100%) !important;
   color: transparent !important;
-  box-shadow: 0 0 0 2px rgba(7, 13, 24, .55), 0 0 18px rgba(56, 189, 248, .48), 0 6px 18px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .92), 0 0 0 3.5px rgba(7, 13, 24, .72), 0 0 20px rgba(56, 189, 248, .5), 0 6px 18px rgba(0, 0, 0, .42) !important;
   transform: translateX(-50%) !important;
-  touch-action: none !important;   /* 세로 스크롤 대신 가로 슬라이드(→ 동영상) */
+  touch-action: none !important;   /* 세로 스크롤 대신 가로 슬라이드(→ 동영상) · 길게 누르기 = 음성 토글 */
   transition: transform .12s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease !important;
   overflow: visible !important;
+  isolation: isolate;
 }
 html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot > svg,
-html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot > span { display: none !important; }
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot > span:not(.rk112-rk),
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot > b { display: none !important; }
 html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot:active,
 html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot.is-press { transform: translateX(-50%) scale(.94) !important; }
-html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot.is-swiped { box-shadow: 0 0 0 2px rgba(7, 13, 24, .55), 0 0 0 7px rgba(239, 68, 68, .38), 0 0 24px rgba(239, 68, 68, .55) !important; }
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot.is-swiped { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .92), 0 0 0 3.5px rgba(7, 13, 24, .72), 0 0 0 8px rgba(239, 68, 68, .45), 0 0 26px rgba(239, 68, 68, .65) !important; }
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zShoot.is-tap { animation: rk112Tap .5s ease-out 1 !important; }
+@keyframes rk112Tap { 0% { transform: translateX(-50%) scale(.94); } 45% { transform: translateX(-50%) scale(1.07); } 100% { transform: translateX(-50%) scale(1); } }
 
-/* 영상 모드: 빨간 셔터 */
-html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam[data-rk-cam112-mode="video"] #ctCamFrame #rk860zBar #rk860zShoot {
-  border-color: #fca5a5 !important;
-  background: radial-gradient(circle at 50% 40%, #ff7a7a 0%, #ef4444 58%, #b91c1c 100%) !important;
-  box-shadow: 0 0 0 2px rgba(7, 13, 24, .55), 0 0 20px rgba(239, 68, 68, .6), 0 6px 18px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .45) !important;
+/* 레키 셔터 내부 레이어 (전부 장식 · 클릭은 버튼이 받는다) */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-rk,
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-rk * { pointer-events: none !important; -webkit-user-select: none; user-select: none; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-rk {
+  position: absolute !important; inset: 0 !important; display: block !important; border-radius: 50% !important;
+  z-index: 1 !important; margin: 0 !important; padding: 0 !important;
 }
-/* 녹화 중: 빨간 셔터 안 흰 사각(정지 버튼) */
-html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam[data-rk-cam112-rec="1"] #ctCamFrame #rk860zBar #rk860zShoot::after {
-  content: "" !important; position: absolute !important; left: 50% !important; top: 50% !important;
-  width: 30px !important; height: 30px !important; margin: -15px 0 0 -15px !important;
-  border-radius: 8px !important; background: #ffffff !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .35) !important; pointer-events: none !important;
+/* 원형 클립 = 레키 얼굴 (흰→하늘 유리 판 + 투명 알파 영상/폴백 PNG) */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-clip {
+  position: absolute !important; inset: 0 !important; display: block !important; border-radius: 50% !important;
+  overflow: hidden !important; z-index: 2 !important;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e0f2fe 55%, #bae6fd 100%) !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-rk-img,
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-vid {
+  position: absolute !important; left: 50% !important; top: 50% !important;
+  width: 118% !important; height: auto !important; max-width: none !important; display: block !important;
+  background: transparent !important; transform: translate(-50%, -52%) !important; margin: 0 !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-rk-img { opacity: 1 !important; z-index: 1 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-vid { opacity: 0 !important; z-index: 2 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-vok-idle .rk112-vid-idle { opacity: 1 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-vok-idle .rk112-rk-img { opacity: 0 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-lights.rk112-vok-siren .rk112-vid-siren { opacity: 1 !important; z-index: 3 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-lights.rk112-vok-siren .rk112-vid-idle { opacity: 0 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-lights.rk112-vok-siren .rk112-rk-img { opacity: 0 !important; }
+
+/* 대기 눈 깜빡임 — 알파 영상 미지원(또는 움직임 줄이기) 기기용 CSS 눈꺼풀 폴백 (3.2s 주기) */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-eyes {
+  position: absolute !important; left: 23% !important; top: 22% !important; width: 33% !important; height: 15% !important;
+  z-index: 3 !important; display: none !important; opacity: 0; border-radius: 50% / 46% !important;
+  background: linear-gradient(180deg, #3273dc 0%, #1f58c4 62%, #1748a8 100%) !important;
+  transform-origin: 50% 0%; transform: scaleY(0);
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot:not(.rk112-vok-idle) .rk112-eyes { display: block !important; animation: rk112Blink 3.2s ease-in-out infinite !important; }
+@keyframes rk112Blink {
+  0%, 84%, 100% { transform: scaleY(0); opacity: 0; }
+  87% { transform: scaleY(.62); opacity: .93; }
+  90% { transform: scaleY(1); opacity: .97; }
+  93% { transform: scaleY(.5); opacity: .9; }
+  96% { transform: scaleY(0); opacity: 0; }
+}
+
+/* 유리 링 하이라이트 (레키 위 산뜻한 광택) */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-glass {
+  position: absolute !important; inset: 0 !important; display: block !important; border-radius: 50% !important; z-index: 5 !important;
+  box-shadow: inset 0 0 0 2px rgba(56, 189, 248, .96), inset 0 2px 3px rgba(255, 255, 255, .85), inset 0 -4px 8px rgba(2, 132, 199, .26) !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-glass::before {
+  content: "" !important; position: absolute !important; left: 12% !important; top: 6% !important; width: 44% !important; height: 22% !important;
+  border-radius: 50% !important; background: linear-gradient(165deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, 0) 78%) !important;
+  transform: rotate(-18deg) !important; display: block !important;
+}
+
+/* 헤드라이트 번쩍 (SNAP·REC) — 흰·노랑 빛 번짐, 레키 셔터 밖으로 살짝 퍼짐 */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights {
+  position: absolute !important; inset: 0 !important; display: block !important; z-index: 6 !important; opacity: 0 !important;
+  transition: opacity .1s ease !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights.is-on { opacity: 1 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights > i {
+  position: absolute !important; display: block !important; width: 34% !important; height: 34% !important; border-radius: 50% !important;
+  margin: -17% 0 0 -17% !important; background: radial-gradient(ellipse at 50% 55%, rgba(255, 255, 255, .99) 0%, rgba(255, 251, 214, .95) 24%, rgba(253, 224, 71, .66) 48%, rgba(253, 224, 71, 0) 76%) !important;
+  mix-blend-mode: screen !important;
+  animation: rk112Beam .6s steps(1, end) infinite !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights > i.l1 { left: 11% !important; top: 56% !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights > i.l2 { left: 47% !important; top: 59% !important; animation-delay: .1s !important; }
+@keyframes rk112Beam {
+  0%, 100% { opacity: .3; transform: scale(.82); }
+  18% { opacity: 1; transform: scale(1.22); }
+  42% { opacity: .45; transform: scale(.96); }
+  66% { opacity: 1; transform: scale(1.15); }
+}
+
+/* 경광등 빙글빙글 (SNAP·REC) — 호박·주황 + 파랑·빨강 회전 링 글로우 + 위쪽 경광등 번쩍 */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon {
+  position: absolute !important; inset: -7px !important; display: block !important; border-radius: 50% !important; z-index: 7 !important;
+  opacity: 0 !important; transition: opacity .12s ease !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon.is-on { opacity: 1 !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon .bk-ring {
+  position: absolute !important; inset: 0 !important; display: block !important; border-radius: 50% !important;
+  background: conic-gradient(from 0deg,
+    rgba(253, 224, 71, 0) 0deg, rgba(254, 240, 138, .98) 34deg, rgba(251, 146, 60, .97) 74deg, rgba(251, 146, 60, 0) 122deg,
+    rgba(59, 130, 246, 0) 142deg, rgba(96, 165, 250, .98) 196deg, rgba(37, 99, 235, .97) 238deg, rgba(37, 99, 235, 0) 286deg,
+    rgba(239, 68, 68, 0) 304deg, rgba(248, 113, 113, .97) 336deg, rgba(220, 38, 38, .96) 360deg) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6.4px)) !important;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6.4px)) !important;
+  animation: rk112Spin .95s linear infinite !important;
+  filter: drop-shadow(0 0 5px rgba(253, 224, 71, .85)) !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon .bk-top {
+  position: absolute !important; left: 50% !important; top: -8px !important; width: 52% !important; height: 26% !important;
+  margin-left: -26% !important; display: block !important; border-radius: 50% !important;
+  background: radial-gradient(ellipse at 50% 62%, rgba(255, 251, 214, .99) 0%, rgba(253, 224, 71, .82) 32%, rgba(251, 146, 60, .32) 62%, rgba(251, 146, 60, 0) 80%) !important;
+  animation: rk112Siren .42s ease-in-out infinite alternate !important;
+}
+@keyframes rk112Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes rk112Siren { 0% { opacity: .32; transform: translateX(-2px) scale(.86, .9); } 100% { opacity: 1; transform: translateX(2px) scale(1.12, 1.05); } }
+
+/* 찰칵 플래시 (SNAP) — 흰 빛이 원 안을 한 번 훑고 사라짐 */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-flash {
+  position: absolute !important; inset: 0 !important; display: block !important; border-radius: 50% !important; z-index: 8 !important; opacity: 0;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .99) 0%, rgba(255, 255, 255, .92) 44%, rgba(224, 242, 254, .5) 76%, rgba(224, 242, 254, 0) 100%) !important;
+}
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-snap .rk112-flash { animation: rk112Flash .85s ease-out 1 !important; }
+@keyframes rk112Flash {
+  0% { opacity: 0; } 6% { opacity: .96; } 22% { opacity: .26; } 36% { opacity: .7; } 60% { opacity: .1; } 100% { opacity: 0; }
+}
+
+/* 음성 ON — 레키 셔터 둘레 이중 대비 파동 링 3겹 (하늘 선 + 어두운 외곽선) */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave {
+  position: absolute !important; inset: 0 !important; display: none !important; border-radius: 999px !important;
+  border: 2.5px solid #38bdf8 !important;
+  box-shadow: 0 0 0 1.5px rgba(7, 13, 24, .72), 0 0 12px rgba(56, 189, 248, .62), 0 2px 8px rgba(7, 13, 24, .5) !important;
+  opacity: 0; transform: scale(1.02); z-index: 0 !important;
+}
+html[data-rk-cam112="1"][data-rk-cam112-voice="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave {
+  display: block !important; animation: rk112Wave 2.4s cubic-bezier(.25, .55, .45, 1) infinite !important;
+}
+html[data-rk-cam112="1"][data-rk-cam112-voice="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave.w2 { animation-delay: .8s !important; }
+html[data-rk-cam112="1"][data-rk-cam112-voice="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave.w3 { animation-delay: 1.6s !important; }
+@keyframes rk112Wave {
+  0% { transform: scale(1.02); opacity: .95; }
+  55% { opacity: .42; }
+  100% { transform: scale(1.62); opacity: 0; }
+}
+
+/* 영상 모드: 테두리 빨간 링 (레키 얼굴은 유지) + 안쪽 빨간 링 글로우 */
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam[data-rk-cam112-mode="video"] #ctCamFrame #rk860zBar #rk860zShoot {
+  border-color: #ef4444 !important;
+  background: radial-gradient(circle at 50% 42%, #fff1f1 0%, #fee2e2 55%, #fecaca 100%) !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9), 0 0 0 3.5px rgba(7, 13, 24, .72), 0 0 0 6.5px rgba(239, 68, 68, .55), 0 0 24px rgba(239, 68, 68, .66), 0 6px 18px rgba(0, 0, 0, .42) !important;
+}
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam[data-rk-cam112-mode="video"] #ctCamFrame #rk860zBar #rk860zShoot .rk112-glass {
+  box-shadow: inset 0 0 0 2.5px rgba(239, 68, 68, .96), inset 0 2px 3px rgba(255, 255, 255, .85), inset 0 -4px 8px rgba(185, 28, 28, .3) !important;
+}
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam[data-rk-cam112-mode="video"] #ctCamFrame #rk860zBar #rk860zShoot .rk112-redring { display: block !important; }
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-redring {
+  position: absolute !important; inset: -3px !important; display: none !important; border-radius: 50% !important; z-index: 4 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, .85), 0 0 12px rgba(239, 68, 68, .7) !important;
+  animation: rk112RedPulse 1.1s ease-in-out infinite !important;
+}
+@keyframes rk112RedPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* 움직임 줄이기 — 영상 정지(정적 PNG) · 회전·번쩍임 정지 · 파동은 옅은 링만 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-vid { display: none !important; }
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-rk-img { opacity: 1 !important; }
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-redring,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot.rk112-snap .rk112-flash { animation: none !important; }
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights.is-on,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon.is-on { opacity: .88 !important; }
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon .bk-ring,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-beacon .bk-top,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-lights > i,
+  html[data-rk-cam112="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-eyes { animation: none !important; }
+  html[data-rk-cam112="1"][data-rk-cam112-voice="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave { animation: none !important; transform: scale(1.06); opacity: .7; }
+  html[data-rk-cam112="1"][data-rk-cam112-voice="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave.w2 { transform: scale(1.24); opacity: .34; }
+  html[data-rk-cam112="1"][data-rk-cam112-voice="1"] body #ctCam #ctCamFrame #rk860zBar #rk860zShoot .rk112-wave.w3 { opacity: 0 !important; }
 }
 
 /* ── 3) 우측 [동영상] 보조 버튼 (직접 탭 · 영상 모드에선 [사진]) ────────── */
@@ -142,30 +299,14 @@ html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk8
 }
 html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zMenuBtn:active { transform: scale(.95) !important; }
 
-/* ── 5) 레키 원형 파동 링 — 셔터 바로 위 중앙 (rk-camrekki-v884 자산 유지) ── */
-html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam #ctCamFrame > #rkCamRekki {
-  bottom: calc(128px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 50% !important;
-  z-index: 33 !important;
-}
-/* 대기(음성 OFF): 잔잔한 링만 표시 — 탭하면 음성 ON */
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki { display: block !important; opacity: .92 !important; }
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki .rkcr-wave,
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki .rkcr-halo,
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki .rkcr-siren,
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki .rkcr-beam { display: none !important; }
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki::before {
-  animation: none !important;
-  box-shadow: inset 0 0 0 2.5px #38bdf8, 0 0 0 1.5px rgba(255, 255, 255, .9), 0 0 0 3px rgba(7, 13, 24, .72), 0 4px 12px rgba(7, 13, 24, .5) !important;
-  filter: saturate(.88);
-}
-html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki .rkcr-ring::after { animation: none !important; opacity: .28 !important; }
-/* 음성 ON: 파동 3겹 그대로 (v884) — 셔터 바로 위 중앙에서 확산 */
-html[data-rk-camrekki="1"][data-rk-cam112="1"][data-rk-camrekki-voice="1"] body #ctCam #ctCamFrame > #rkCamRekki { display: block !important; }
-/* 오버레이(트레이·메뉴·결과 시트·오류 카드)가 뜨면 숨김 — 대기/음성 공통으로 최우선 */
+/* ── 5) 112b — 위 작은 레키 배지(#rkCamRekki) 제거: 셔터가 레키 그 자체 ─────
+   rk-camrekki-v884.js 는 그대로 두되(음성 상태 attr·아이콘 sprite 공급원) 이 화면에서는 절대 표시하지 않는다. */
+html[data-rk-cam112="1"] body #ctCam #ctCamFrame > #rkCamRekki,
+html[data-rk-camrekki="1"][data-rk-cam112="1"] body #ctCam #ctCamFrame > #rkCamRekki,
+html[data-rk-camrekki="1"][data-rk-cam112="1"][data-rk-camrekki-voice="1"] body #ctCam #ctCamFrame > #rkCamRekki,
+html[data-rk-camrekki="1"][data-rk-cam112="1"]:not([data-rk-camrekki-voice="1"]) body #ctCam #ctCamFrame > #rkCamRekki,
 html[data-rk-camrekki="1"][data-rk-cam112="1"] body #ctCam #ctCamFrame > #rkCamRekki.is-hide,
-html[data-rk-camrekki="1"][data-rk-cam112="1"][data-rk-camrekki-voice="1"] body #ctCam #ctCamFrame > #rkCamRekki.is-hide { display: none !important; }
-/* rk-cam112.js 가 매 틱 기록하는 숨김 사유(data-rk112-hide) — v884 paint 이 음성 OFF 에서 .is-hide 를 지워도 이 규칙으로 확실히 숨김 */
+html[data-rk-camrekki="1"][data-rk-cam112="1"][data-rk-camrekki-voice="1"] body #ctCam #ctCamFrame > #rkCamRekki.is-hide,
 html[data-rk-camrekki="1"][data-rk-cam112="1"] body #ctCam #ctCamFrame > #rkCamRekki[data-rk112-hide]:not([data-rk112-hide=""]) { display: none !important; }
 
 /* ── 6) 영상 모드 상단 중앙 REC 시간/정지 알약 ─────────────────────────────── */
@@ -207,7 +348,6 @@ html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #rk860zAutoChip 
   html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zGal { left: 12px !important; width: 50px !important; height: 50px !important; bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important; }
   html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rkCam112VideoBtn { right: 12px !important; min-width: 62px !important; height: 44px !important; font-size: 14px !important; bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important; }
   html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zMenuBtn { right: 12px !important; bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important; height: 40px !important; min-width: 78px !important; font-size: 14px !important; }
-  html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam #ctCamFrame > #rkCamRekki { bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important; }
   html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #rk860zAutoChip { bottom: calc(172px + env(safe-area-inset-bottom, 0px)) !important; }
 }
 
@@ -343,6 +483,15 @@ html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"] body #ct
 html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"] body #ctCam#ctCam #ctCamFrame > #rkCamRekki,
 html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"] body #ctCam#ctCam #rkCam112Rec { display: none !important; }
 html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"] body #ctCam#ctCam #ctCamFrame #rk845CamEase { display: none !important; }
+
+/* 112b — 찰칵(SNAP) 0.95초 동안은 분석결과 시트가 떠도 레키 셔터가 라이트·경광등을 켠다 (하단 4버튼은 잠시 숨김) */
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar { display: block !important; }
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zGal,
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rkCam112VideoBtn,
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zMenuBtn,
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #rk860zAutoChip,
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #rkCam112Rec { display: none !important; }
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk-cam112-snap="1"] body #ctCam#ctCam #ctCamFrame #rk860zSheet .z-sheet-ft { opacity: 0 !important; pointer-events: none !important; }
 
 /* ── #217833 — 112번 카메라 화면 아이콘 전수 미니멀 라인 SVG 통일 ── */
 /* 상단 × 닫기 */
