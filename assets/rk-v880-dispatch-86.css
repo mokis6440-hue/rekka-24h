@@ -139,12 +139,13 @@ html[data-rk86="1"][data-rk67="1"] #rk67Gps.is-scan::after {
   100% { transform: scale(2.35); opacity: 0; }
 }
 
-/* ── ⑤ 주황 «비회원» 버튼 — 원래 밝은 그라데이션 유지 + 글씨에 살짝 그림자만(20:02 지시) ── */
+/* ── ⑤ 주황 «비회원» 버튼 — 원래 밝은 그라데이션 유지 + 글씨에 살짝 그림자만(20:02 지시) ──
+   v886.1(110번) — 흰 글씨(«비회원» · «전화번호로 접수 ·» · «1599-4984 통화 접수») 가독성 미세 보강 */
 html[data-rk86="1"][data-rk67="1"] #rk67ModeGuest span,
 html[data-rk86="1"][data-rk67="1"] #rk67ModeGuest small {
   color: #ffffff !important; -webkit-text-fill-color: #ffffff !important;
-  -webkit-text-stroke: .4px rgba(80, 25, 0, .38) !important;
-  text-shadow: 0 1px 1.5px rgba(70, 20, 0, .26) !important;
+  -webkit-text-stroke: .55px rgba(96, 26, 0, .55) !important;
+  text-shadow: 0 1px 3px rgba(120, 24, 0, .55), 0 0 1px rgba(120, 24, 0, .65) !important;
 }
 
 /* ── ⑦ 동의 문구 1줄 ───────────────────────────────────────────────────── */
@@ -247,6 +248,60 @@ html[data-rk86="1"] #rk67DoneCode .rk86-dc-no {
 }
 #rk86AddrPop #rk86AddrSave { background: linear-gradient(135deg, #0b7fd6 0%, #0b5fa8 100%); color: #fff; }
 #rk86AddrPop #rk86AddrGps { background: rgba(14, 165, 233, .14); color: #075985; border: 1px solid rgba(14, 165, 233, .4) !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v886.1 (110번) — 실폰 지적 잔손질 3종 (추가 CSS만 · 기존 86 규칙 값만 최소 보정)
+   ⑪ 상단 [←] · [🔊] 밝은 반투명 유리 원형 판 — 지도 도로·글씨와 또렷이 구분
+   ⑫ 360×800 + 긴 도로명 주소 — #rk67Sum 한 줄 고정 + 주소 칩 말줄임 (겹침 0)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ⑪ 상단 뒤로(←) · 스피커(🔊) — 밝은 반투명 유리 원형 판 ────────────── */
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67TopBack,
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd {
+  width: 36px !important; height: 36px !important; min-width: 36px !important; flex: 0 0 36px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .72) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.1) !important;
+  backdrop-filter: blur(8px) saturate(1.1) !important;
+  border: 1px solid rgba(255, 255, 255, .88) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .12), inset 0 1px 0 rgba(255, 255, 255, .7) !important;
+  color: #0b2242 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  filter: none !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk67TopBack svg,
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd svg {
+  color: #0b2242 !important;
+  filter: none !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd.is-off {
+  color: #64748b !important;
+  background: rgba(255, 255, 255, .6) !important;
+}
+
+/* ── ⑫ 360×800 긴 도로명 주소 — #rk67Sum 한 줄 고정 · 주소 칩 말줄임 ────── */
+html[data-rk86="1"][data-rk67="1"] #rk67Sum {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+  align-items: center !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Sum > span {
+  flex: 0 0 auto !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+html[data-rk86="1"][data-rk67="1"] #rk67Sum > span:last-child {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .rk86-snd-svg .rk86-wv, .rk86-radar-svg .rk86-rsweep,
