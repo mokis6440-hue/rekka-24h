@@ -19,6 +19,10 @@ html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full[data-rk860v-ty
 html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full[data-rk860v-typed="0"] body #typeWrap #textInput {
   padding-right: 86px !important;     /* 레키(34) + 간격(7) + 마이크(36) + 여백(9) */
 }
+/* 타자기 안내(#rk851Ph «글로 적어도 됩니다»)도 레키·마이크 왼쪽에서 끊기게 */
+html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full body #talkRoot #inputBar .tr-typewrap > .rk851-ph {
+  max-width: calc(100% - 92px) !important;
+}
 /* 타자기 안내(#typePh)도 레키·마이크 왼쪽에서 끊기게 */
 html[data-rk8681="1"][data-rk860v][data-rko="home"].rko-home-full body #talkRoot #inputBar #typeWrap > .tr-typeph {
   padding-right: 94px !important;
