@@ -33,6 +33,10 @@
   var MAX_REC = 2;
   var MAX_SLOTS = 5;
   var FRESH_MS = 120000;
+  /* v879 — 고속도로 CCTV 「불러오는 중…」 멈춤 수리: ITS 응답 지연 시 10초 타임아웃 → 자동 1회 재시도 → 저장된 목록/다시 시도 안내 */
+  var HW_CACHE_KEY = 'rk869_hw_cache_v1';
+  var HW_FETCH_TIMEOUT = 10000;
+  var HW_CACHE_MAX_AGE = 10 * 60 * 1000;
 
   var html = document.documentElement;
 
@@ -55,6 +59,7 @@
     built: false,
     on: false, secIdx: 0,
     loading: false, fetching: false, fetched: 0, lastFetchAt: 0, lastUrl: '', err: '',
+    hwStale: false, hwSlow: false, hwRetry: 0, hwAbort: null, hwTimer: 0, hwSlowTimer: 0,
     secItems: { hw: [], ex: [], city: [] },   /* 불러온 항목 (최대 5) */
     order: { hw: initOrder(0), ex: initOrder(0), city: initOrder(0) }, /* 칸(0=메인) → 항목 번호, -1 = 빈 칸 */
     tilesBySec: { hw: [], ex: [], city: [] },
@@ -121,6 +126,7 @@
       + '<span class="rk869-dots" id="rk869Dots" role="tablist" aria-label="도로 구간">' + dots + '</span></div>'
       + '<span class="rk869-headspace" aria-hidden="true"></span>'
       + '</header>'
+      + '<div class="rk869-errbar" id="rk869ErrBar" hidden role="status" aria-live="polite"><span id="rk869ErrTxt"></span><button type="button" class="rk869-retry" id="rk869Retry">↻ 다시 시도</button></div>'
       + '<div class="rk869-snap" id="rk869Snap" tabindex="-1">' + secs + '</div>'
       + '<div class="rk869-toast" id="rk869Toast" role="status" aria-live="polite"></div>';
 
@@ -161,6 +167,8 @@
       if (!t || !t.closest) return;
 
       if (t.closest('#rk869Back')) { e.preventDefault(); e.stopPropagation(); goBack(); return; }
+
+      if (t.closest('#rk869Retry')) { e.preventDefault(); e.stopPropagation(); if (!S.fetching) { S.hwRetry = 0; loadHw(); } return; }
 
       var dot = t.closest('[data-rk869-dot]');
       if (dot) { e.preventDefault(); e.stopPropagation(); gotoSection(Number(dot.getAttribute('data-rk869-dot'))); return; }
@@ -228,30 +236,101 @@
   }
 
   /* ── 4. 고속도로 목록 불러오기 (전용도로·시내도로 = 공개 영상 API 없음 → 정직 빈 상태) ── */
+  function hwCacheGet() {
+    try {
+      var j = JSON.parse(localStorage.getItem(HW_CACHE_KEY) || 'null');
+      if (j && j.at && (now() - j.at) < HW_CACHE_MAX_AGE && j.items && j.items.length) return j;
+    } catch (e0) {}
+    return null;
+  }
+  function hwCacheSet(items) {
+    try { localStorage.setItem(HW_CACHE_KEY, JSON.stringify({ at: now(), items: (items || []).slice(0, MAX_SLOTS) })); } catch (e0) {}
+  }
+  function hwSetWaitText(slow) {
+    qa('.rk869-sec[data-rk869-sec="hw"] .rk869-wait').forEach(function (w) {
+      w.textContent = slow ? '불러오는 중… (서버 응답이 늦어요)' : '불러오는 중…';
+    });
+  }
+  function paintErrBar() {
+    var bar = id('rk869ErrBar'), tx = id('rk869ErrTxt'), rb = id('rk869Retry');
+    var show = !!(S.on && curSec() === 'hw' && S.err && !(S.secItems.hw && S.secItems.hw.length));
+    if (bar) bar.hidden = !show;
+    if (tx) tx.textContent = show ? ((S.err === 'timeout') ? '고속도로 CCTV 목록 응답이 늦어지고 있어요' : '고속도로 CCTV 목록을 불러오지 못했어요') : '';
+    if (rb) rb.disabled = !!S.loading;
+  }
   function loadHw() {
     if (S.fetching) return;
-    S.fetching = true; S.loading = true; S.err = '';
+    S.fetching = true; S.loading = true; S.err = ''; S.hwStale = false; S.hwSlow = false;
+    /* v879 — 지난 성공 목록(10분)이 있으면 «불러오는 중»으로 멈추지 않고 먼저 보여 준다 */
+    if (!(S.secItems.hw && S.secItems.hw.length)) {
+      var hc = hwCacheGet();
+      if (hc) { S.secItems.hw = hc.items.slice(0, MAX_SLOTS); S.order.hw = initOrder(S.secItems.hw.length); S.hwStale = true; }
+    }
     renderSection('hw');
+    paintErrBar();
+    if (S.hwStale) { try { toast('저장된 목록을 먼저 보여 드려요 — 최신 목록을 확인하는 중이에요'); } catch (eSt0) {} }
     var p = curPos();
     var u = API + '/api/cctv?lat=' + Number(p.lat).toFixed(5) + '&lng=' + Number(p.lng).toFixed(5)
       + '&radiusKm=45&limit=24&road=hw';
     S.lastUrl = u;
-    fetch(u, { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+    var ctl = null;
+    try { if (typeof AbortController === 'function') ctl = new AbortController(); } catch (eC) { ctl = null; }
+    S.hwAbort = ctl;
+    S.hwTimer = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (eT) {} }, HW_FETCH_TIMEOUT);
+    S.hwSlowTimer = setTimeout(function () {
+      if (!S.loading) return;
+      S.hwSlow = true; hwSetWaitText(true);
+      try { toast('고속도로 CCTV 목록 응답이 늦어지고 있어요 — 잠시만 기다려 주세요'); } catch (eSl) {}
+    }, 4500);
+    function clearHwTimers() {
+      if (S.hwTimer) { clearTimeout(S.hwTimer); S.hwTimer = 0; }
+      if (S.hwSlowTimer) { clearTimeout(S.hwSlowTimer); S.hwSlowTimer = 0; }
+      S.hwAbort = null;
+    }
+    /* v879 — rk860x fetch 래퍼는 signal 을 넘기지 않아 10초 타임아웃이 무력화됨 → 원본 fetch 를 써서 abort 를 살린다 */
+    var _of = (typeof window.__rk860xOrigFetch === 'function') ? window.__rk860xOrigFetch : window.fetch;
+    _of.call(window, u, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('http_' + (r ? r.status : '0'));
+        return r.json();
+      })
       .then(function (j) {
-        S.fetching = false; S.loading = false; S.lastFetchAt = now();
+        clearHwTimers();
+        S.fetching = false; S.loading = false; S.lastFetchAt = now(); S.hwSlow = false; S.hwRetry = 0;
+        if (j && j.ok === false) throw new Error(String(j.error || 'api_error'));
         var items = (j && j.items) ? j.items.slice(0, MAX_SLOTS) : [];
         S.secItems.hw = items;
         S.order.hw = initOrder(items.length);
         S.fetched++;
+        if (items.length) hwCacheSet(items);
+        S.err = '';
+        hwSetWaitText(false);
         renderSection('hw');
+        paintErrBar();
         applyPlayback();
       })
       .catch(function (e) {
-        S.fetching = false; S.loading = false; S.err = String(e || 'fetch');
-        S.secItems.hw = [];
-        S.order.hw = initOrder(0);
+        clearHwTimers();
+        S.fetching = false; S.loading = false; S.hwSlow = false;
+        var timedOut = !!(e && (e.name === 'AbortError' || /abort/i.test(String(e.message || e))));
+        S.err = timedOut ? 'timeout' : String((e && e.message) || e || 'fetch');
+        hwSetWaitText(false);
+        /* 자동 재시도 1회 — ITS 서버가 잠깐 응답을 끊은 경우 다음 요청은 이어질 때가 많다 */
+        if (timedOut && (S.hwRetry || 0) < 1) {
+          S.hwRetry = (S.hwRetry || 0) + 1;
+          try { toast('응답이 없어 다시 불러오는 중이에요…'); } catch (eR) {}
+          setTimeout(function () { if (S.on) loadHw(); }, 600);
+          return;
+        }
+        if (!(S.secItems.hw && S.secItems.hw.length)) {
+          S.secItems.hw = [];
+          S.order.hw = initOrder(0);
+        } else {
+          S.hwStale = true;
+          try { toast('서버 응답이 늦어 저장된 목록을 보여 드려요 — ↻ 다시 시도해 주세요'); } catch (eR2) {}
+        }
         renderSection('hw');
+        paintErrBar();
       });
   }
 
@@ -287,8 +366,17 @@
       detachTile(tile);
       tile.__item = null;
       var loading = (sec === 'hw' && S.loading);
-      if (waitEl) waitEl.hidden = !loading;
-      if (emptyEl) emptyEl.hidden = !!loading;
+      if (waitEl) {
+        waitEl.hidden = !loading;
+        if (loading) waitEl.textContent = S.hwSlow ? '불러오는 중… (서버 응답이 늦어요)' : '불러오는 중…';
+      }
+      if (emptyEl) {
+        emptyEl.hidden = !!loading;
+        var spE = q('span', emptyEl);
+        if (spE) spE.textContent = (sec === 'hw' && S.err)
+          ? ((S.err === 'timeout') ? '목록 응답이 늦어요 — ↻ 다시 시도' : '목록을 불러오지 못했어요 — ↻ 다시 시도')
+          : EMPTY_MSG;
+      }
       return;
     }
 
@@ -410,6 +498,7 @@
 
   function updateHead() {
     var sec = SECS[S.secIdx];
+    try { paintErrBar(); } catch (eEb0) {}
     var nameEl = id('rk869SecName');
     if (nameEl) nameEl.textContent = sec.name;
     qa('.rk869-dot').forEach(function (b, i) { b.setAttribute('aria-selected', i === S.secIdx ? 'true' : 'false'); });
@@ -689,6 +778,7 @@
     if (S.fs.open) closeFs();
     stopAllRec();
     S.on = false; S.closes++;
+    try { paintErrBar(); } catch (eEb1) {}
     hideToast();
     html.classList.remove('rk869-on');
     var root = id('rk869Root');
@@ -718,6 +808,8 @@
       on: S.on, sec: curSec(), secIdx: S.secIdx, secName: SECS[S.secIdx].name,
       secNames: SECS.map(function (s) { return s.name; }),
       loading: !!S.loading, fetched: S.fetched || 0, err: S.err || '', lastUrl: S.lastUrl || '',
+      hwStale: !!S.hwStale, hwSlow: !!S.hwSlow, hwRetry: S.hwRetry || 0,
+      errBar: (function () { var b = id('rk869ErrBar'); return !!(b && !b.hidden); })(), errTxt: (function () { var e = id('rk869ErrTxt'); return e ? (e.textContent || '') : ''; })(),
       orders: clone(S.order), items: {}, tiles: {},
       recCount: Object.keys(S.rec).length, recs: [],
       recBlocked: S.recBlocked || 0, recDone: S.recDoneCount || 0, recSaved: clone(S.recs),

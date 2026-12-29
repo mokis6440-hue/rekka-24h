@@ -52,7 +52,7 @@
     cam: {
       prepared: false, livestream: 'none', fallbackReason: '', stream: null, track: null,
       mode: 'photo', grid: true, levelOn: true, levelMode: 'waiting', tilt: null, tiltSim: null,
-      zoom: 1, zoomMode: 'sw', torch: false, torchSupported: false, zoomCap: null,
+      zoom: 1, zoomMode: 'sw', torch: false, torchSupported: false, zoomCap: null, rot: false,
       recording: false, recStart: 0, recDur: 0, recTimer: 0,
       rafOn: false, raf: 0, frames: 0, busy: false, lastShutter: null, orientSeen: 0, tiltTimer: 0
     },
@@ -191,6 +191,7 @@
     +           '<button type="button" class="rk876-tog is-on" id="rk876GridBtn" aria-pressed="true"><em>' + SVG_GRID + '</em><span>격자</span></button>'
     +           '<button type="button" class="rk876-tog is-on" id="rk876LevelBtn" aria-pressed="true"><em>' + SVG_LEVEL + '</em><span>수평계</span></button>'
     +           '<button type="button" class="rk876-tog" id="rk876TorchBtn" aria-pressed="false"><em>' + SVG_FLASH + '</em><span id="rk876TorchLb">플래시</span></button>'
+    +           '<button type="button" class="rk876-tog rk876-rotbtn" id="rk876RotBtn" aria-pressed="false" aria-label="가로 촬영 모드 — 화면을 90도 돌려 가로 프로 카메라로 봅니다"><em>↔</em><span id="rk876RotLb">가로</span></button>'
     +         '</div>'
     +         '<div class="rk876-rail-row rk876-rail-c">'
     +           '<button type="button" class="rk876-shutter" id="rk876Shutter" aria-label="촬영"><span class="rk876-shutter-in" id="rk876ShutterIn"></span></button>'
@@ -345,6 +346,7 @@
     var gb = id('rk876GridBtn'); if (gb) gb.addEventListener('click', function (e) { e.preventDefault(); toggleGrid(); });
     var lb = id('rk876LevelBtn'); if (lb) lb.addEventListener('click', function (e) { e.preventDefault(); toggleLevel(); });
     var tcb = id('rk876TorchBtn'); if (tcb) tcb.addEventListener('click', function (e) { e.preventDefault(); toggleTorch(); });
+    var rtb = id('rk876RotBtn'); if (rtb) rtb.addEventListener('click', function (e) { e.preventDefault(); toggleRot(); });
     var th = id('rk876Thumb'); if (th) th.addEventListener('click', function (e) { e.preventDefault(); goto('album'); });
 
     /* 1탭 버튼 */
@@ -520,7 +522,8 @@
     stopCamera(); stopLoop();
     closeLightbox();
     S.nav = ['camera'];
-    var root = id('rk876Root'); if (root) root.hidden = true;
+    if (S.cam.rot) { S.cam.rot = false; paintRot(); }
+    var root = id('rk876Root'); if (root) { root.classList.remove('rk876-forceland'); root.hidden = true; }
     try { document.documentElement.classList.remove('rk876-on'); } catch (e0) {}
     S.view = 'camera';
     setAct('close', { reason: reason || '' });
@@ -529,6 +532,8 @@
 
   function showView(v) {
     S.view = v;
+    /* v879 — 가로 촬영 모드(화면 90도 회전)는 카메라 뷰 전용 — 다른 화면으로 가면 자동 해제 */
+    if (v !== 'camera' && S.cam.rot) { S.cam.rot = false; var r0 = id('rk876Root'); if (r0) r0.classList.remove('rk876-forceland'); paintRot(); }
     qall('.rk876-view').forEach(function (el) { el.hidden = el.getAttribute('data-view') !== v; });
     var sub = id('rk876Sub'); if (sub) sub.textContent = S.subByView[v] || '';
     closeLightbox();
@@ -830,6 +835,25 @@
     var b = id('rk876TorchBtn'), lb = id('rk876TorchLb');
     if (b) { b.classList.toggle('is-on', !!S.cam.torch); b.setAttribute('aria-pressed', S.cam.torch ? 'true' : 'false'); }
     if (lb) lb.textContent = S.cam.torch ? '플래시 켜짐' : (S.cam.torchSupported ? '플래시' : '플래시');
+  }
+  /* v879 — [↔ 가로] 토글: 412×915 세로 화면에서도 가로 프로 카메라 UI(915×412 레이아웃)를 90도 회전해 바로 쓴다 */
+  function paintRot() {
+    var root = id('rk876Root'); if (root) root.classList.toggle('rk876-forceland', !!S.cam.rot);
+    try { document.documentElement.classList.toggle('rk876-forceland-on', !!S.cam.rot); } catch (eRc) {}
+    var b = id('rk876RotBtn'), lb = id('rk876RotLb');
+    if (b) {
+      b.classList.toggle('is-on', !!S.cam.rot); b.setAttribute('aria-pressed', S.cam.rot ? 'true' : 'false');
+      b.setAttribute('aria-label', S.cam.rot ? '세로 촬영으로 되돌리기' : '가로 촬영 모드 — 화면을 90도 돌려 가로 프로 카메라로 봅니다');
+    }
+    if (lb) lb.textContent = S.cam.rot ? '세로' : '가로';
+  }
+  function toggleRot(force) {
+    S.cam.rot = (typeof force === 'boolean') ? force : !S.cam.rot;
+    paintRot(); pulse();
+    try { window.__rk876Rot = { rot: !!S.cam.rot, at: now(), innerW: window.innerWidth, innerH: window.innerHeight }; } catch (e0) {}
+    setAct('rotate', { rot: !!S.cam.rot });
+    setTimeout(function () { try { if (S.view === 'camera') { syncCanvasSize(); paintLevel(); } } catch (e1) {} }, 70);
+    return S.cam.rot;
   }
   function toggleTorch() {
     S.counts.torchTaps++;
@@ -1495,7 +1519,7 @@
       cam: {
         prepared: S.cam.prepared, livestream: S.cam.livestream, fallbackReason: S.cam.fallbackReason, mode: S.cam.mode,
         grid: S.cam.grid, levelOn: S.cam.levelOn, levelMode: S.cam.levelMode, tilt: S.cam.tilt, levelSeen: S.cam.orientSeen,
-        zoom: S.cam.zoom, zoomMode: S.cam.zoomMode, torch: S.cam.torch, torchSupported: S.cam.torchSupported,
+        zoom: S.cam.zoom, zoomMode: S.cam.zoomMode, torch: S.cam.torch, torchSupported: S.cam.torchSupported, rot: !!S.cam.rot,
         recording: S.cam.recording, recDur: S.cam.recDur, frames: S.cam.frames, rafOn: S.cam.rafOn,
         canvasW: cv ? cv.width : 0, canvasH: cv ? cv.height : 0, canvasHidden: cv ? cv.hidden : null,
         videoHidden: vid ? vid.hidden : null, videoTransform: vid ? (vid.style.transform || '') : '',
@@ -1529,7 +1553,7 @@
     open: open, close: close, goto: goto, back: requestBack,
     takePhoto: function () { onShutter(); return state(); },
     setMode: setMode, setZoom: setZoom,
-    toggleGrid: toggleGrid, toggleLevel: toggleLevel, toggleTorch: toggleTorch,
+    toggleGrid: toggleGrid, toggleLevel: toggleLevel, toggleTorch: toggleTorch, toggleRot: toggleRot,
     simTilt: simTilt, clearTilt: clearTilt,
     newCase: function () { newCase(); return state(); }, selectCase: selectCase,
     setAmount: setAmount, setVat: setVat,

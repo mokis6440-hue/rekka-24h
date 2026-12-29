@@ -69,6 +69,8 @@
       window.addEventListener('error', function (ev) {
         try {
           var m = (ev && (ev.message || (ev.error && ev.error.message))) || 'error';
+          /* v879 — ResizeObserver 루프 알림은 브라우저 경고(실제 JS 오류 아님) → js_error 수집기에서 무시 */
+          if (/ResizeObserver loop (?:completed with undelivered notifications|limit exceeded)/i.test(String(m))) return;
           var src = (ev && ev.filename) ? (' @ ' + String(ev.filename).split('/').pop() + ':' + (ev.lineno || 0)) : '';
           logUiErr('js_error', String(m) + src);
         } catch (e0) {}

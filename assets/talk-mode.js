@@ -1494,6 +1494,12 @@
     }
     if (/네이버/i.test(s) && /(검색|찾아|열어|보여|지도|날씨|블로그)/.test(s)) return showLoading(loadingLabel('naver', s), 280);
     if (/(본\s*앱|앱\s*열어|24시\s*앱)/.test(s)) return showLoading(loadingLabel('main', s), 300);
+    /* v879 — 경유지 포함 견적 문장(«5톤 윙바디 청북 들려서 당진IC 견인요금»)은 구조화 quote_calc(rule)만으로 답한다.
+       AI 를 병렬로 부르지 않아 같은 문장이 «거리 확인 필요»+AI 답변으로 중복 기록되는 일을 없앤다. */
+    var _qPlace879 = /(\d+(?:\.\d+)?\s*톤|윙바디|탑차|트레일러|승용|포터|봉고|마이티|크레인|구난장비)/.test(s)
+      && (/(견인|구난|레카|렉카).{0,8}(요금|견적|비용|얼마|견인료|견인비|구난비)/.test(s) || /(요금|견적|비용|얼마).{0,8}(견인|구난)/.test(s))
+      && /(에서|부터|까지|들려서|들러서|거쳐서|경유)/.test(s);
+    if (_qPlace879) return showLoading('견인 요금 계산 중이에요...', 300);
     return null;
   }
   function waitCctvReady(maxMs) {
@@ -5033,6 +5039,29 @@
     var a = String(p.ytAction || p.action || intent.action || '').trim();
     return (a === 'play' || a === 'resume' || a === 'open') ? a : '';
   }
+  /* v879 — worker /api/intent quote_calc 가 출발·도착·경유를 못 뽑은 «… 들려서 …»·«… 거쳐서 …» 문장 보정.
+     예) «5톤 윙바디 청북 들려서 당진IC 견인요금» → params origin·dest·via 가 모두 빈값
+     → 문장에서 경유지(청북)와 도착지(당진IC)를 뽑아 «현재 위치 → 청북 경유 → 당진IC»로 실제 거리·요금을 계산한다. */
+  function rk858LocalViaPlaces(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s || !/(들려서|들러서|들렀다가|들려|들러|거쳐서|거쳐|경유)/.test(s)) return null;
+    var parts = s.split(/\s*(?:들려서|들러서|들렀다가|들려|들러|거쳐서|거쳐|경유해서|경유하여|경유해|경유로|경유하는|경유한|경유)\s*/)
+      .map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+    if (parts.length < 2) return null;
+    var origin = '', vias = [];
+    var first = parts[0];
+    var m0 = first.match(/^(.*?)\s*(?:에서|부터)\s*(.+)$/);
+    var viaFirst = first;
+    if (m0) { origin = rkQuoteCleanPlace(m0[1]); viaFirst = m0[2]; }
+    var v0 = rkQuoteCleanPlace(viaFirst);
+    if (v0) vias.push(v0);
+    for (var i = 1; i < parts.length - 1; i++) { var vm = rkQuoteCleanPlace(parts[i]); if (vm) vias.push(vm); }
+    var last = parts[parts.length - 1];
+    var mn = last.match(/^(.+?)\s*까지\s*(.*)$/);
+    var dest = rkQuoteCleanPlace(mn ? mn[1] : last);
+    if (!dest) return null;
+    return { origin: origin || '', dest: dest, vias: vias.filter(Boolean) };
+  }
   function rk858QuoteFromParams(p, text) {
     var ton = Number(p.tonnage) > 0 ? Number(p.tonnage) : 0;
     var loadTon = Number(p.loadTon) > 0 ? Number(p.loadTon) : 0;
@@ -5043,6 +5072,13 @@
     var vias = [];
     try { if (p.vias && p.vias.length) vias = p.vias.map(String).filter(Boolean); } catch (eV0) { vias = []; }
     if (!vias.length && viaStr) vias = viaStr.split(/\s+/).filter(Boolean);
+    /* v879 — params 에 출발·도착·경유·거리가 전부 비어 있으면 경유지 문장에서 현지 보완 */
+    if (!origin && !dest && !km && !vias.length) {
+      try {
+        var _lv858 = rk858LocalViaPlaces(text);
+        if (_lv858 && _lv858.dest) { origin = _lv858.origin || ''; dest = _lv858.dest; vias = _lv858.vias.slice(); viaStr = vias.join(' '); }
+      } catch (eVp0) {}
+    }
     var labels = [];
     try { if (p.specialLabels && p.specialLabels.length) labels = p.specialLabels.filter(function (x) { return !!x; }).map(String); } catch (eL0) { labels = []; }
     /* v860 2차 (#1039) — «승용차»→1구간(2.5톤 미만): 톤수 대신 worker 가 준 구간(p.seg)을 그대로 쓴다 */

@@ -350,6 +350,42 @@ html.rk876-on, html.rk876-on body { overflow: hidden !important; }
   .rk876-consent-hd h2 { font-size: 17px; }
 }
 
+/* ══ v879 — [↔ 가로] 토글: 412×915 세로 화면에서도 가로 프로 카메라 UI(915×412)를 90도 회전해 그대로 쓴다 ══ */
+.rk876-rotbtn em { font-style: normal; font-size: 16px; line-height: 1; display: block; font-weight: 900; }
+html.rk876-forceland-on body #rk827Talk { display: none !important; }
+.rk876-root.rk876-forceland .rk876-stage { z-index: 90; }
+.rk876-root.rk876-forceland .rk876-view-camera {
+  position: fixed; left: 0; top: 0;
+  width: 100vh; height: 100vw;
+  width: 100dvh; height: 100vw;
+  max-width: none; max-height: none;
+  transform-origin: top left;
+  transform: translateX(100vw) rotate(90deg);
+  z-index: 60;
+  padding: 6px 10px 8px;
+  background: linear-gradient(180deg, #eef7ff 0%, #e0f2fe 100%);
+  box-shadow: 0 0 0 120vmax #eef7ff;
+  overflow: hidden;
+  gap: 4px;
+}
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-camwrap { flex-direction: row; gap: 8px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-finder { flex: 1 1 auto; min-height: 0; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-rail { flex: 0 0 286px; width: 286px; justify-content: space-between; gap: 5px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-rail-row { gap: 5px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-rail-c { flex-direction: row; gap: 8px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-shutter { width: 66px; height: 66px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-shutter-in { width: 52px; height: 52px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-shutter.is-rec .rk876-shutter-in { width: 22px; height: 22px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-tog { min-height: 42px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-zoom { height: 36px; min-width: 44px; padding: 0 7px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-mode { height: 32px; min-width: 52px; padding: 0 9px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-rail-a { gap: 4px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-a { min-height: 42px; font-size: 13.5px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-finder-top { top: 7px; left: 7px; right: 7px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-finder-bot { bottom: 7px; left: 7px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-thumb { width: 50px; height: 50px; right: 7px; bottom: 7px; }
+.rk876-root.rk876-forceland .rk876-view-camera .rk876-thumb-cnt { right: 2px; bottom: 50px; }
+
 /* ══ 360 좁은 폰 컴팩트 ══════════════════════════════════════════════════════ */
 @media (max-width: 380px) {
   .rk876-tit { font-size: 15px; }

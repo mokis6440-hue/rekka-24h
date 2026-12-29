@@ -308,10 +308,14 @@
   }
 
   /* ══ 4. 주변 맛집·장소 — 지도 + 목록 동시 오픈 (기본 크게 · ‘조그맣게’) ══════════════ */
+  /* v879 — 차량 정비·부품·특장 업종은 «주변 맛집·장소»(nearby_food)가 절대 가로채지 않는다.
+     공업사·정비소 조회는 기존 업체 조회(등록 DB + 협력 공업사 + 네이버/구글 지도 링크) 경로가 답한다. */
+  var RK818_REPAIR_KW_RE = /(공업사|정비\s*소|정비\s*업체|정비\s*공장|카\s*센터|카\s*센타|폐차장|검사소|dpf|세차장|타이어|빵구|빵꾸|부품|특장|유압|윙바디)/i;
   function matchPlaces(text) {
     var s = stripWake(text); if (!s) return null;
+    if (RK818_REPAIR_KW_RE.test(s)) return null;
     var t = s.replace(/\s+/g, '');
-    if (!/(맛집|음식점|식당|먹을\s*곳|뭐\s*먹|밥집|카페|국밥|치킨|고기집|횟집|분식|중국집|피자|버거|편의점|약국|주유소|주차장|세차장|정비소|공업사)/.test(s)) return null;
+    if (!/(맛집|음식점|식당|먹을\s*곳|뭐\s*먹|밥집|카페|국밥|치킨|고기집|횟집|분식|중국집|피자|버거|편의점|약국|주유소|주차장)/.test(s)) return null;
     if (/(견인|요금|경고등|에코|노래방|장부|손글씨|동의서|요금표|계산서)/.test(s)) return null;
     var cat = '';
     if (/맛집|음식점|식당|먹을\s*곳|뭐\s*먹|밥집/.test(s)) cat = 'restaurant';
@@ -321,13 +325,29 @@
     else if (/고기/.test(s)) cat = '고기';
     else if (/약국/.test(s)) cat = '약국';
     else if (/주유소/.test(s)) cat = '주유소';
-    else if (/정비소|공업사/.test(s)) cat = '정비소';
     else cat = 'restaurant';
     if (!/(근처|주변|가까운|어디|궁금|알려|추천|찾아|보여|어때|있어|뭐가|어디가)/.test(s)) return null;
     return { cat: cat };
   }
   function nearbyFetch(lat, lng, cat) {
     /* 기존 앱의 Overpass 경로 재사용 — 없으면 Overpass 공개 API 직접 */
+    var repair = (cat === '정비소' || cat === '정비업체' || cat === '공업사');
+    if (repair) {
+      /* v879 — 정비소·공업사는 음식점(amenity=restaurant)으로 찾지 않는다: OSM shop=car_repair */
+      var qr = '[out:json][timeout:12];(node["shop"="car_repair"](around:4000,' + lat + ',' + lng + ');way["shop"="car_repair"](around:4000,' + lat + ',' + lng + ');node["amenity"="car_repair"](around:4000,' + lat + ',' + lng + ');way["amenity"="car_repair"](around:4000,' + lat + ',' + lng + '););out center 20;';
+      var urlR = 'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(qr);
+      return fetch(urlR, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var elsR = (j && j.elements) || []; var outR = [];
+        for (var iR = 0; iR < elsR.length; iR++) {
+          var eR = elsR[iR]; var tgR = eR.tags || {};
+          var laR = eR.lat != null ? eR.lat : (eR.center && eR.center.lat); var loR = eR.lon != null ? eR.lon : (eR.center && eR.center.lon);
+          if (!tgR.name || laR == null || loR == null) continue;
+          outR.push({ name: tgR.name, at: (tgR['addr:street'] ? (tgR['addr:street'] + ' ') : '') + (tgR['addr:housenumber'] || ''), lat: laR, lng: loR, km: haversineKm(lat, lng, laR, loR), phone: tgR.phone || '', open: tgR.opening_hours || '' });
+        }
+        outR.sort(function (a, b) { return a.km - b.km; });
+        return { ok: true, items: outR.slice(0, 8), via: 'overpass' };
+      })['catch'](function () { return { ok: false, items: [] }; });
+    }
     var amen = (cat === '약국') ? '"amenity"="pharmacy"' : (cat === '주유소' ? '"amenity"="fuel"' : (cat === '카페' ? '"amenity"="cafe"' : '"amenity"~"restaurant|fast_food"'));
     var extra = (cat === '국밥' || cat === '치킨' || cat === '고기' || cat === '정비소') ? '["name"~"' + cat + '"]' : '';
     var q = '[out:json][timeout:12];(node[' + amen + ']' + extra + '(around:1500,' + lat + ',' + lng + ');way[' + amen + ']' + extra + '(around:1500,' + lat + ',' + lng + '););out center 20;';
@@ -371,6 +391,8 @@
   function runPlaces(args, text) {
     var t = talk() || {};
     var cat = args.cat || 'restaurant';
+    /* v879 — 실시간 function-call 로 정비소·공업사가 들어와도 음식점(restaurant)으로 떨어지지 않게 */
+    if (RK818_REPAIR_KW_RE.test(String(text || '')) || cat === '정비소' || cat === '정비업체' || cat === '공업사') cat = '정비소';
     function getPos() {
       return new Promise(function (resolve) {
         try {
@@ -399,11 +421,12 @@
         var lines = [];
         if (pos.fallback) lines.push('위치를 잡지 못해 기본 위치(경기 군포 부근) 기준이에요.');
         else lines.push('지금 계신 곳 주변 1.5km 안 ' + (cat === 'restaurant' ? '맛집' : cat) + '을 찾아 지도에 핀과 목록을 함께 띄웠어요.');
+        var catKo = (cat === 'restaurant') ? '음식점' : cat;
         if (items.length) {
           lines.push('가까운 곳: ' + items.slice(0, 3).map(function (x) { var d = x.km < 1 ? Math.round(x.km * 1000) + 'm' : x.km.toFixed(1) + 'km'; return x.name + '(' + d + ')'; }).join(', ') + '.');
           lines.push('평점·영업 여부는 네이버지도·카카오맵에서 확인하세요. 지도가 크면 “지도 조그맣게”라고 말씀하시면 작게 띄워요.');
         } else {
-          lines.push('주변에서 음식점이 잡히지 않았어요 — 조금 넓혀 다시 찾거나 “네이버지도에서 맛집”처럼 검색해 볼 수 있어요.');
+          lines.push('주변에서 ' + catKo + '이 잡히지 않았어요 — 조금 넓혀 다시 찾거나 “네이버지도에서 ' + catKo + '”처럼 검색해 볼 수 있어요.');
         }
         log('nearby_food', { cat: cat, n: items.length, fallback: !!pos.fallback });
         return { reply: lines.join(' '), count: items.length, cat: cat };

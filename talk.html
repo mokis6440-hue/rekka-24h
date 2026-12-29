@@ -1432,7 +1432,7 @@
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=820"></script>
 <script src="assets/rk-command-router-v848.js?v=848"></script>
-<script src="assets/talk-mode.js?v=860z"></script>
+<script src="assets/talk-mode.js?v=879"></script>
 <script src="assets/rk-talk-cam-v803.js?v=860x"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=860n"></script>
@@ -1493,7 +1493,7 @@
 <script src="assets/rk-v817d.js?v=817d"></script>
 <!-- v818 — 레키 음성 도구 전수 레지스트리(단일 관리): 말 한마디에 실제 화면이 열린다 -->
 <script src="assets/rk-appearance-v818.js?v=818"></script>
-<script src="assets/rk-extra-v818.js?v=818"></script>
+<script src="assets/rk-extra-v818.js?v=879"></script>
 <!-- v818c — 손글씨 필기판 + 입력줄 [✍️] 버튼 (말로 «손글씨» «화면에 쓸게» «필기판» → RkVoiceTools hand_pad) -->
 <script src="assets/rk-v818c.js?v=818c"></script>
 <script src="assets/rk-voice-tools-v818.js?v=824"></script>
@@ -1622,7 +1622,7 @@
 <script src="assets/rk-v860w.js?v=860w"></script>
 <!-- v860x [로컬 미리보기 — 커밋·배포 전용 아님] 53·55·56·58·59·60·61번 + 척척이 4항목 + #202614/#202636/#202683: 내 주변 CCTV 고속도로 기본·반경15→45 확장·홈 주소목록 프리페치 · 도로 CCTV 상단 1줄 좌우 스크롤 통합 바(실행 중 불빛점·검색 슬라이드) · 전역 8ms 진동+작은 톡 소리(무음 토글) · 톡방 홈 튕김 차단(LIFO) · 레키 최신 움직이는 투명 아이콘 전수 교체 · 만능 카메라 낱장 연속 촬영([패스/취소]·[다시 찍기])·제목 알약 겹침 해소 -->
 <link rel="stylesheet" href="assets/rk-v860x.css?v=860x">
-<script src="assets/rk-v860x.js?v=860z"></script>
+<script src="assets/rk-v860x.js?v=879"></script>
 <!-- v860u — 44번: 관리자 대시보드(전체 유저수·오늘 신규·누적 가입·업종 7종 명단)·초간편 가입(업종 7종)·익명 방문 집계 → 실서버 Cloudflare KV 연결 -->
 <link rel="stylesheet" href="assets/rk-admin-44.css?v=860u">
 <style>
@@ -1705,8 +1705,9 @@
 <link rel="stylesheet" href="assets/rk-v868-chat-minimal.css?v=868">
 <script src="assets/rk-v868-chat-minimal.js?v=868"></script>
 <!-- v869 — 69번 도로 CCTV 세로 자석 스냅 5분할: 고속도로→전용도로→시내도로 한 화면 한 구간(scroll-snap-type:y mandatory) · 큰1+작은4(작은 칸 1탭=메인 교대 · ⤢ 전용 버튼만 전체화면) · 최대 2칸 동시 녹화(빨간 ● REC 타이머 · 3번째 제한 토스트) · 빈 칸 «이 구간은 영상이 없어요.» → rk-v869-cctv-snap.css · rk-v869-cctv-snap.js -->
-<link rel="stylesheet" href="assets/rk-v869-cctv-snap.css?v=869">
-<script src="assets/rk-v869-cctv-snap.js?v=869"></script>
+<link rel="stylesheet" href="assets/rk-v869-cctv-snap.css?v=879">
+<script src="assets/rk-v869-cctv-snap.js?v=879"></script>
+<!-- v879 — 도로 CCTV 5분할 고속도로 「불러오는 중…」 멈춤 수리: 10초 타임아웃 + 자동 재시도 1회 + 최근 성공 목록(10분) localStorage 선표시 + [↻ 다시 시도] 안내 띠 -->
 <!-- v868.1 — 핫픽스 10항목: ① 3/3 겹침 0 ② ← 뒤로 터치 ③ 상단 사각 긴 막대 1개([←]📍[●LIVE][🔊]) ④ 산소방울 1개만 ⑤ 🔊 아이콘 토글(켤 때 미리듣기 1회) ⑥ 제목 윗선 클리핑 ⑦ 홈 3모드 탭 여백 ⑧ 홈 입력창 우측 [마이크] ⑨ 56번 진동·소리 훅 ⑩ 최신 아이콘·이미지 → rk-v8681-hotfix.css · rk-v8681-hotfix.js (로컬 미리보기 전용) -->
 <link rel="stylesheet" href="assets/rk-v8681-hotfix.css?v=8681">
 <script src="assets/rk-v8681-hotfix.js?v=8681"></script>
@@ -1736,8 +1737,9 @@
 <link rel="stylesheet" href="assets/rk-v875-chat77.css?v=875">
 <script src="assets/rk-v875-chat77.js?v=875"></script>
 <!-- v876 — 81번 [작업중] 현장 원스톱(로컬 미리보기 전용): 연속 촬영 프로 카메라(가로 레일·수평계·3×3 격자·0.6×/1×/2× 줌·플래시·사진/동영상·우하단 최근 썸네일·모의 스트림 폴백) → 사건별 자동 보관함 + AI 판독 초안(모의 판독 배지·직접 수정) → [요금표 연결] → 구난·특수작업 동의서(파손 면책·부가세 토글·손가락 서명) → 완성 PNG 자동 합성(확대 미리보기·이미지 저장·공유) → rk-v876-scene81.css · rk-v876-scene81.js -->
-<link rel="stylesheet" href="assets/rk-v876-scene81.css?v=876">
-<script src="assets/rk-v876-scene81.js?v=876"></script>
+<link rel="stylesheet" href="assets/rk-v876-scene81.css?v=879">
+<script src="assets/rk-v876-scene81.js?v=879"></script>
+<!-- v879 — 긴급 수리: 근처 공업사/정비소가 주변 맛집·장소(nearby_food)로 오판되던 라우팅 차단(파트너 DB+네이버/구글 지도 안내) · «… 들려서 …» 경유지 견적 rule 실거리·실요금 계산 보정 · ResizeObserver 경고 js_error 무시 · 현장 원스톱 카메라 [↔ 가로] 토글(412×915 세로에서도 915×412 가로 프로 카메라) -->
 <!-- v877 — 81b 현장 원스톱 풀세트(로컬 미리보기 전용): 81번 사건 보관함 상단 «사진 유형» 4갈래 자동 분류(일반 사진 / 정상 차량 중립 안내 칩 8종 — 차종·연식·차량가액(시세)·부품 정보·전기계통·배선·윙유압·특장업체·서비스센터·정비소·검사소·폐차·조기폐차·직접 질문 / 구난·빵구·정비 / 사업자·서류 주민등록번호 자동 제외) + 동적 별첨 내역표 PNG(900×1140) + 동명이인·복수 후보 1탭 확인 카드 + 사업자등록증 → 정식 견적서·청구서 PNG(960×1340) → rk-v877-scene81b.css · rk-v877-scene81b.js -->
 <link rel="stylesheet" href="assets/rk-v877-scene81b.css?v=877">
 <script src="assets/rk-v877-scene81b.js?v=877"></script>
