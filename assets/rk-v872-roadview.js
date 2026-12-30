@@ -530,8 +530,10 @@
       var p0 = curPos();
       S.lastNavBlocked = { why: why, at: now(), dest: d ? String(d.name || '') : '', distKm: d ? Math.round(haversine(p0, { lat: Number(d.lat), lng: Number(d.lng) }) * 1000) / 1000 : null, nav: S.nav };
       var goEl = id('rk872NavGo'); if (goEl) goEl.setAttribute('href', '#');
-      try { if (window.__rk891 && typeof window.__rk891.guardPrompt === 'function') window.__rk891.guardPrompt(why); } catch (eG0) {}
-      toast('목적지를 먼저 입력하거나 레키 마이크로 말씀해 주세요', 2600);
+      try {
+        if (window.__rk891 && typeof window.__rk891.guardPrompt === 'function') window.__rk891.guardPrompt(why);
+        else toast('목적지를 먼저 입력하거나 레키 마이크로 말씀해 주세요', 2600);   /* v891 모듈이 없을 때만 자체 토스트(문구 중복 0) */
+      } catch (eG0) { toast('목적지를 먼저 입력하거나 레키 마이크로 말씀해 주세요', 2600); }
       return false;
     }
     S.counters.navStarts++;
