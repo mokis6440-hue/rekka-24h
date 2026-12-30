@@ -752,6 +752,44 @@
     renderProfile();
     return clone(S.profile);
   }
+  /* v903 (65번) — 원터치 서류 스캔(사업자등록증·자동차등록증·명함·손글씨) 결과를 내 정보에 1탭 저장.
+     · kind: 'biz' | 'car' | 'card' | 'note' · vals: { name, regNo, ceo, addr, email, phone, plate, model, year, ton }
+     · 저장 뒤 writeHubCompat 으로 호환 키(rk_member_reg_v1 · rk_cust_car_v1 · rk_ds_car_v1)도 같이 갱신 */
+  function applyScan(kind, vals, img) {
+    try {
+      vals = vals || {};
+      var p = clone(S.profile || pfDefault()) || pfDefault();
+      if (kind === 'biz') {
+        if (vals.name) p.biz.name = String(vals.name).slice(0, 40);
+        if (vals.regNo) p.biz.regNo = String(vals.regNo).slice(0, 14);
+        if (vals.ceo) p.biz.ceo = String(vals.ceo).slice(0, 24);
+        if (vals.addr) p.biz.addr = String(vals.addr).slice(0, 80);
+        if (vals.email) p.biz.email = String(vals.email).slice(0, 60);
+        if (vals.phone) p.phone = fmtHubPhone(vals.phone);
+        if (typeof img === 'string' && /^data:image\//.test(img)) p.docs.biz = img;
+        p.biz.category = classifyHubBiz((p.biz.uptae || '') + ' ' + (p.biz.jongmok || '') + ' ' + (vals.name || ''));
+      } else if (kind === 'car') {
+        if (vals.plate) p.vehicle.plate = String(vals.plate).replace(/\s+/g, '').slice(0, 16);
+        if (vals.model) p.vehicle.model = String(vals.model).slice(0, 24);
+        if (vals.year) p.vehicle.year = String(vals.year).slice(0, 6);
+        if (vals.ton) p.vehicle.ton = String(vals.ton).slice(0, 6);
+        p.car = { model: p.vehicle.model, ton: p.vehicle.ton, plate: p.vehicle.plate };
+        if (typeof img === 'string' && /^data:image\//.test(img)) p.docs.car = img;
+      } else if (kind === 'card') {
+        if (vals.name) { p.name = String(vals.name).slice(0, 24); p.nick = p.nick || p.name; }
+        if (vals.phone) p.phone = fmtHubPhone(vals.phone);
+        if (vals.email && !p.biz.email) p.biz.email = String(vals.email).slice(0, 60);
+      } else return false;
+      p.updatedAt = now();
+      try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e1) { S.errors.push('pf:' + String(e1)); return false; }
+      S.profile = normalizeProfile(p); S.pfEdit = clone(S.profile);
+      try { writeHubCompat(S.profile); } catch (e2) {}
+      S.lastAct = { type: 'scan-save', kind: kind, at: now() };
+      S.events.profiles++;
+      try { renderProfile(); } catch (e3) {}
+      return true;
+    } catch (e0) { return false; }
+  }
 
   /* ── 필터 / 목록 ────────────────────────────────────────────────────────── */
   function filtered() {
@@ -2681,6 +2719,7 @@
     simulateUsed: function (bytes) { S.simUsed = Math.max(0, Number(bytes) || 0); renderVault(); return { used: totalDisplayUsed(), warn: warnOn() }; },
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,
+    applyScan: applyScan,
     profile: function () { return JSON.parse(JSON.stringify(S.profile)); },
     /* v900 (51·52번) 내 정보 단일 허브 API */
     openJoin: openJoin,

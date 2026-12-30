@@ -1,0 +1,315 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v903-docs1touch.css — 65번 남은 모든 문서·서류 양식 원터치 3단계 (로컬 미리보기 · v903)
+   ──────────────────────────────────────────────────────────────────────────────
+   122번 구난동의서(rk-v122-consent.css) 골든 규격 그대로 —
+   견적서 · 청구서 · 별첨 내역표 · 출동·사고 보고서 · 서류 스캔
+   ① 전면 100% 확장(#rk903Root · fixed inset 0 · 100dvh flex column · z 100530)
+   ② 6규격 고정핀: 폰 412×915 · 412×790 · 360×800 · 360×700 / PC 1280×720 / TV 1920×1080
+   ③ 1탭 자동 넘김(업무 유형·프리셋·현장 유형·서류 종류) · LIFO 뒤로가기 · 짧은 화면 자동 축소(fit)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#rk903Root {
+  position: fixed; inset: 0; z-index: 100610;
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background:
+    radial-gradient(80% 34% at 12% 0%, rgba(255, 255, 255, .96) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(60% 34% at 92% 12%, rgba(191, 219, 254, .72) 0%, rgba(191, 219, 254, 0) 72%),
+    linear-gradient(180deg, #eef6ff 0%, #dcecff 55%, #e8f3ff 100%);
+  color: #0b2a45;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+#rk903Root[hidden] { display: none !important; }
+#rk903Root *, #rk903Root *::before, #rk903Root *::after { box-sizing: border-box; }
+
+/* ── 상단 줄: 뒤로 · 제목 · 단계 알약 ─────────────────────────────────────── */
+.rk903-top { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; width: 100%; max-width: 560px; margin: 0 auto; height: clamp(42px, 6.2dvh, 54px); }
+.rk903-topback {
+  flex: 0 0 auto; width: clamp(38px, 5.4dvh, 46px); height: clamp(38px, 5.4dvh, 46px);
+  border-radius: 13px; border: 1.5px solid #bfdbfe; background: #ffffff; color: #0b3a5c;
+  font-family: inherit; font-size: clamp(18px, 2.6dvh, 22px); font-weight: 900; line-height: 1;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 10px -6px rgba(10, 45, 90, .35); touch-action: manipulation;
+}
+.rk903-topback:active { transform: scale(.94); }
+.rk903-toptt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk903-toptt b { font-size: clamp(15px, 2.3dvh, 19px); font-weight: 900; color: #0b2a45; letter-spacing: -.4px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-toptt span { font-size: clamp(10px, 1.4dvh, 12px); font-weight: 700; color: #557a9e; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-prog {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  height: clamp(26px, 3.6dvh, 34px); padding: 0 11px; border-radius: 999px;
+  background: #ffffff; border: 1.5px solid #93c5fd; color: #0b5fa8;
+  font-size: clamp(12px, 1.7dvh, 15px); font-weight: 900; letter-spacing: .2px;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+
+/* ── 본문 카드 ───────────────────────────────────────────────────────────── */
+.rk903-main { flex: 1 1 auto; min-height: 0; display: flex; width: 100%; max-width: 560px; margin: clamp(4px, 1dvh, 8px) auto 0; }
+.rk903-card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 22px; background: #ffffff; border: 1px solid #dbeafe; box-shadow: 0 12px 30px -18px rgba(10, 45, 90, .5); padding: clamp(9px, 1.8dvh, 16px) clamp(10px, 3vw, 16px); overflow: hidden; }
+.rk903-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.rk903-step { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(5px, 1.1dvh, 10px); word-break: keep-all; overflow-wrap: anywhere; }
+.rk903-hd { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.rk903-ttl { font-size: clamp(17px, 2.5dvh, 22px); font-weight: 900; color: #0b2a45; letter-spacing: -.4px; line-height: 1.2; white-space: nowrap; }
+.rk903-hint { font-size: clamp(10.5px, 1.5dvh, 13px); font-weight: 700; color: #6b8aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* 2열(폰: 세로 / PC·TV: 가로) */
+.rk903-grid2 { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(5px, 1.1dvh, 10px); }
+.rk903-col { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(5px, 1.1dvh, 10px); }
+.rk903-col-hero { flex: 1 1 auto; justify-content: center; }
+.rk903-grid2 > .rk903-col:not(.rk903-col-hero) { justify-content: center; }
+
+/* ── 내 정보 자동 채움 박스 ─────────────────────────────────────────────── */
+.rk903-auto { flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px; padding: clamp(7px, 1.2dvh, 10px) clamp(9px, 2.4vw, 12px); border-radius: 15px; background: #eff6ff; border: 1.5px solid #bfdbfe; }
+.rk903-auto-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rk903-auto-hd b { font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 900; color: #0b5fa8; letter-spacing: -.2px; }
+.rk903-mini { flex: 0 0 auto; height: clamp(36px, 4.8dvh, 42px); padding: 0 11px; border-radius: 11px; border: 1.5px solid #93c5fd; background: #ffffff; color: #0b5fa8; font-family: inherit; font-size: clamp(11px, 1.5dvh, 12.5px); font-weight: 800; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk903-mini:active { transform: scale(.96); }
+.rk903-auto-r { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.rk903-tag { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 22px; padding: 0 7px; border-radius: 7px; background: #1b84ff; color: #ffffff; font-size: clamp(10px, 1.35dvh, 11.5px); font-weight: 900; letter-spacing: -.2px; }
+.rk903-af-l { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.rk903-af-l b { font-size: clamp(13px, 1.9dvh, 17px); font-weight: 900; color: #0b2a45; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-af-l span { font-size: clamp(10.5px, 1.5dvh, 13px); font-weight: 700; color: #48617e; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-af-l.is-empty b { color: #7b93aa; }
+.rk903-af-l.is-empty span { color: #8aa2b8; }
+
+/* ── 업무 유형 · 현장 유형 3×2 칩 ──────────────────────────────────────── */
+.rk903-lb { flex: 0 0 auto; font-size: clamp(11px, 1.55dvh, 13.5px); font-weight: 800; color: #164463; margin: 0; line-height: 1.25; }
+.rk903-kinds { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rk903-kind {
+  height: clamp(44px, 6.4dvh, 60px); border-radius: 14px; border: 1.5px solid #bfdbfe; background: #f8fbff;
+  font-family: inherit; font-size: clamp(14px, 2.0dvh, 18px); font-weight: 900; color: #0b3a5c;
+  cursor: pointer; white-space: nowrap; touch-action: manipulation;
+  box-shadow: 0 4px 10px -8px rgba(10, 45, 90, .4);
+}
+.rk903-kind:active { transform: scale(.96); }
+.rk903-kind.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; box-shadow: 0 6px 14px -8px rgba(27, 132, 255, .9); }
+
+.rk903-presets { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rk903-preset {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  height: clamp(50px, 7.4dvh, 68px); padding: 2px 6px; border-radius: 14px; border: 1.5px solid #bfdbfe; background: #f8fbff;
+  font-family: inherit; color: #0b2a45; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 4px 10px -8px rgba(10, 45, 90, .4);
+}
+.rk903-preset b { font-size: clamp(12.5px, 1.8dvh, 16px); font-weight: 900; letter-spacing: -.3px; white-space: nowrap; }
+.rk903-preset small { font-size: clamp(9.5px, 1.3dvh, 11.5px); font-weight: 700; color: #6b8aa6; white-space: nowrap; }
+.rk903-preset.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; }
+.rk903-preset.is-on small { color: rgba(255, 255, 255, .88); }
+.rk903-preset:active { transform: scale(.97); }
+
+/* ── 입력칸 · 2열 필드 · 세그먼트 ───────────────────────────────────────── */
+.rk903-2col { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rk903-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rk903-field span { font-size: clamp(10.5px, 1.5dvh, 12.5px); font-weight: 800; color: #164463; line-height: 1.2; }
+.rk903-inp {
+  flex: 0 0 auto; width: 100%; height: clamp(40px, 5.8dvh, 56px); padding: 0 11px; border-radius: 13px;
+  border: 1.5px solid #bfdbfe; background: #ffffff; font-family: inherit;
+  font-size: clamp(14px, 2.1dvh, 19px); font-weight: 800; color: #0b2a45; outline: none; margin: 0; min-width: 0;
+}
+.rk903-field .rk903-inp { height: clamp(38px, 5.4dvh, 52px); font-size: clamp(13px, 1.85dvh, 17px); padding: 0 10px; }
+.rk903-inp::placeholder { color: #9bb6cf; font-weight: 700; }
+.rk903-inp:focus { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14, 165, 233, .15); }
+.rk903-amtinp { text-align: right; font-variant-numeric: tabular-nums; font-weight: 900; }
+.rk903-seg { flex: 0 0 auto; display: flex; gap: 6px; }
+.rk903-seg button {
+  flex: 1 1 0; height: clamp(40px, 5.6dvh, 54px); border-radius: 13px; border: 1.5px solid #bfdbfe;
+  background: #ffffff; font-family: inherit; font-size: clamp(13px, 1.9dvh, 17px); font-weight: 800;
+  color: #1e3a8a; cursor: pointer; white-space: nowrap; touch-action: manipulation;
+}
+.rk903-seg button.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; box-shadow: 0 6px 14px -8px rgba(27, 132, 255, .9); }
+.rk903-seg button:active { transform: scale(.97); }
+
+/* ── 2/3 항목·금액 ──────────────────────────────────────────────────────── */
+.rk903-total { flex: 1 1 auto; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; padding: 7px 10px; border-radius: 16px; background: #eff6ff; border: 1.5px solid #bfdbfe; }
+.rk903-total .lb { font-size: clamp(11.5px, 1.7dvh, 14px); font-weight: 800; color: #3b6ea5; }
+.rk903-total .amt { font-size: clamp(28px, 5.2dvh, 54px); font-weight: 900; color: #0b3a5c; line-height: 1.06; font-variant-numeric: tabular-nums; letter-spacing: -.5px; white-space: nowrap; }
+.rk903-total .sub { font-size: clamp(10.5px, 1.55dvh, 13.5px); font-weight: 800; color: #48617e; line-height: 1.3; white-space: nowrap; }
+.rk903-kmrow { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.rk903-kmbtn { flex: 0 0 auto; height: clamp(38px, 5.2dvh, 50px); padding: 0 10px; border-radius: 12px; border: 1.5px solid #bfdbfe; background: #ffffff; color: #0b5fa8; font-family: inherit; font-size: clamp(12px, 1.7dvh, 15px); font-weight: 900; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk903-kmbtn:active { transform: scale(.96); }
+.rk903-kmlb { flex: 1 1 auto; min-width: 0; text-align: center; font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 900; color: #0b3a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-tiers { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.rk903-tier { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: clamp(44px, 6.3dvh, 58px); padding: 0 1px; border-radius: 12px; border: 1.5px solid #bfdbfe; background: #f8fbff; font-family: inherit; color: #0b3a5c; cursor: pointer; touch-action: manipulation; }
+.rk903-tier b { font-size: clamp(10.5px, 1.45dvh, 12.5px); font-weight: 900; letter-spacing: -.3px; white-space: nowrap; }
+.rk903-tier small { font-size: clamp(8.5px, 1.2dvh, 10.5px); font-weight: 800; color: #48617e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk903-tier.is-on { background: #1b84ff; border-color: #1b84ff; }
+.rk903-tier.is-on b, .rk903-tier.is-on small { color: #ffffff; }
+.rk903-tier:active { transform: scale(.96); }
+.rk903-surs { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 5px; }
+.rk903-sur { flex: 0 0 auto; height: clamp(36px, 5.0dvh, 46px); padding: 0 10px; border-radius: 999px; border: 1.5px solid #bfdbfe; background: #f8fbff; color: #0b3a5c; font-family: inherit; font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 800; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk903-sur.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; }
+.rk903-sur:active { transform: scale(.96); }
+
+/* 별첨 내역표 행 */
+.rk903-rows { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
+.rk903-rowitem { display: flex; align-items: center; gap: 5px; }
+.rk903-rowitem .rk903-inp { height: clamp(34px, 4.6dvh, 44px); font-size: clamp(12.5px, 1.75dvh, 16px); padding: 0 8px; border-radius: 11px; }
+.rk903-rname { flex: 1 1 auto; }
+.rk903-ramt { flex: 0 0 92px; width: 92px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 900; }
+.rk903-rdel { flex: 0 0 auto; width: clamp(32px, 4.4dvh, 40px); height: clamp(34px, 4.6dvh, 44px); border-radius: 11px; border: 1.5px solid #fecaca; background: #fff1f2; color: #b91c1c; font-family: inherit; font-size: 18px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
+.rk903-addrow { flex: 0 0 auto; height: clamp(36px, 4.9dvh, 46px); border-radius: 12px; border: 1.5px dashed #93c5fd; background: #f8fbff; color: #0b5fa8; font-family: inherit; font-size: clamp(12.5px, 1.8dvh, 15px); font-weight: 900; cursor: pointer; touch-action: manipulation; }
+
+/* ── 보고서 사진 · 증상 ─────────────────────────────────────────────────── */
+.rk903-photo { flex: 1 1 auto; min-height: 86px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 15px; border: 1.5px dashed #93c5fd; background: #f8fbff; overflow: hidden; }
+.rk903-phthumb { flex: 0 0 auto; width: clamp(64px, 17vw, 100px); height: clamp(64px, 17vw, 100px); border-radius: 11px; overflow: hidden; border: 1.5px solid #bfdbfe; background: #ffffff; }
+.rk903-phthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rk903-ph-empty { font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 800; color: #7b93aa; text-align: center; line-height: 1.3; padding: 0 8px; }
+.rk903-phbtns { flex: 0 0 auto; display: flex; gap: 6px; }
+.rk903-phbtn { flex: 1 1 0; height: clamp(40px, 5.6dvh, 52px); border-radius: 13px; border: 1.5px solid #93c5fd; background: #eff6ff; color: #0b5fa8; font-family: inherit; font-size: clamp(13px, 1.85dvh, 16px); font-weight: 900; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk903-phbtn.rk903-phclr { flex: 0 0 34%; border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
+.rk903-phbtn:active { transform: scale(.97); }
+
+/* ── 서류 스캔 ─────────────────────────────────────────────────────────── */
+.rk903-scangrid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; }
+.rk903-scank { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: clamp(64px, 9.6dvh, 92px); padding: 4px 6px; border-radius: 16px; border: 1.5px solid #bfdbfe; background: #f8fbff; font-family: inherit; color: #0b2a45; cursor: pointer; touch-action: manipulation; box-shadow: 0 4px 12px -9px rgba(10, 45, 90, .45); }
+.rk903-scank b { font-size: clamp(14px, 2.0dvh, 18px); font-weight: 900; letter-spacing: -.3px; white-space: nowrap; }
+.rk903-scank small { font-size: clamp(10px, 1.4dvh, 12px); font-weight: 700; color: #6b8aa6; white-space: nowrap; }
+.rk903-scank.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; }
+.rk903-scank.is-on small { color: rgba(255, 255, 255, .88); }
+.rk903-scank:active { transform: scale(.97); }
+.rk903-scanlead { flex: 0 0 auto; font-size: clamp(11.5px, 1.6dvh, 14px); font-weight: 700; color: #48617e; line-height: 1.4; text-align: center; padding: 0 4px; }
+.rk903-scanimg { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 15px; border: 1.5px dashed #93c5fd; background: #f8fbff; overflow: hidden; }
+.rk903-scanimg.is-empty { padding: 10px; }
+.rk903-scanimg.is-empty span { font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 800; color: #7b93aa; text-align: center; line-height: 1.3; }
+.rk903-scanimg img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.rk903-scanbtn { flex: 0 0 auto; height: clamp(48px, 6.6dvh, 60px); border-radius: 15px; border: 0; background: linear-gradient(135deg, #1b84ff 0%, #0b5fc4 60%, #0b4d9c 100%); color: #ffffff; font-family: inherit; font-size: clamp(15px, 2.1dvh, 19px); font-weight: 900; cursor: pointer; box-shadow: 0 10px 22px -10px rgba(8, 70, 140, .8), inset 0 1px 0 rgba(255, 255, 255, .35); touch-action: manipulation; }
+.rk903-scanbtn.rk903-scanbtn-2 { background: #e0f2fe; color: #075985; border: 1.5px solid #bae6fd; box-shadow: none; }
+.rk903-scanbtn:active { transform: scale(.97); }
+.rk903-scanmsg { flex: 0 0 auto; font-size: clamp(11.5px, 1.6dvh, 14px); font-weight: 800; color: #0b5fa8; line-height: 1.3; text-align: center; }
+.rk903-scanmsg[hidden] { display: none !important; }
+.rk903-scanfields { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; align-content: center; }
+.rk903-scanfields .rk903-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.rk903-scanfields .rk903-field .rk903-inp { font-size: clamp(12px, 1.65dvh, 15px); padding: 0 8px; }
+
+/* ── 3/3 확인·저장·전송 ────────────────────────────────────────────────── */
+.rk903-thumb { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 1.5px solid #bfdbfe; background: #f1f7ff; overflow: hidden; cursor: zoom-in; }
+.rk903-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.rk903-pbox2 { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rk903-pbox { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: clamp(5px, 0.9dvh, 8px) clamp(7px, 2vw, 10px); border-radius: 12px; border: 1.5px solid #bfdbfe; background: #f8fbff; }
+.rk903-pbox-t { font-size: clamp(9.5px, 1.3dvh, 11px); font-weight: 900; color: #1b84ff; letter-spacing: -.2px; white-space: nowrap; }
+.rk903-pbox b { font-size: clamp(12px, 1.7dvh, 15px); font-weight: 900; color: #0b2a45; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-pbox span:not(.rk903-pbox-t) { font-size: clamp(10px, 1.45dvh, 12.5px); font-weight: 700; color: #48617e; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-pbox span.rk903-paddr { white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip; line-height: 1.25; }
+.rk903-sumbox { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; padding: clamp(5px, 0.9dvh, 8px) 8px; border-radius: 13px; background: #eff6ff; border: 1.5px solid #bfdbfe; }
+.rk903-sumbox span { font-size: clamp(10.5px, 1.45dvh, 12.5px); font-weight: 800; color: #3b6ea5; }
+.rk903-sumbox b { font-size: clamp(19px, 3.1dvh, 30px); font-weight: 900; color: #0b3a5c; line-height: 1.12; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.rk903-sumbox small { font-size: clamp(10px, 1.4dvh, 12.5px); font-weight: 800; color: #48617e; line-height: 1.3; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.rk903-symsum { flex: 0 0 auto; font-size: clamp(11.5px, 1.6dvh, 14px); font-weight: 800; color: #164463; line-height: 1.35; text-align: center; }
+.rk903-status { flex: 0 0 auto; font-size: clamp(10.5px, 1.5dvh, 13px); font-weight: 800; color: #047857; text-align: center; line-height: 1.3; }
+.rk903-acts { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.rk903-acts2 { grid-template-columns: 1fr 1fr; }
+.rk903-act { height: clamp(40px, 5.6dvh, 52px); border-radius: 13px; border: 1.5px solid #93c5fd; background: #eff6ff; color: #0b5fa8; font-family: inherit; font-size: clamp(12px, 1.7dvh, 15px); font-weight: 900; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk903-act.rk903-act-send { background: linear-gradient(135deg, #1b84ff 0%, #0b5fc4 100%); border-color: #1b84ff; color: #ffffff; }
+.rk903-act:active { transform: scale(.96); }
+
+/* ── 하단 큰 버튼 줄 (38% : 62%) ─────────────────────────────────────────── */
+.rk903-row { flex: 0 0 auto; display: flex; gap: 8px; width: 100%; max-width: 560px; margin: clamp(6px, 1.2dvh, 10px) auto 0; height: clamp(48px, 6.7dvh, 62px); }
+.rk903-row button { border: 0; cursor: pointer; font-family: inherit; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; border-radius: 16px; font-size: clamp(16px, 2.2dvh, 20px); display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; }
+.rk903-row button:active { transform: scale(.965); }
+.rk903-row .rk903-back { flex: 0 0 38%; height: 100%; background: #e0f2fe; color: #075985; border: 1.5px solid #bae6fd; font-size: clamp(14.5px, 2.0dvh, 18px); }
+.rk903-row .rk903-pri { flex: 1 1 62%; height: 100%; background: linear-gradient(135deg, #1b84ff 0%, #0b5fc4 60%, #0b4d9c 100%); color: #ffffff; box-shadow: 0 10px 22px -10px rgba(8, 70, 140, .8), inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+/* ── 음성 직행 자동 저장 카운트다운 ([취소] 가능) ─────────────────────────── */
+.rk903-autobar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 13px; background: #fff7ed; border: 1.5px solid #fdba74; }
+.rk903-autobar[hidden] { display: none !important; }
+.rk903-autobar span { flex: 1 1 auto; min-width: 0; font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 900; color: #9a3412; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk903-autocancel { flex: 0 0 auto; height: clamp(36px, 4.9dvh, 44px); padding: 0 14px; border-radius: 11px; border: 1.5px solid #fca5a5; background: #ffffff; color: #b91c1c; font-family: inherit; font-size: clamp(12.5px, 1.75dvh, 15px); font-weight: 900; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk903-autocancel:active { transform: scale(.96); }
+
+/* ── 크게 보기 모달 ──────────────────────────────────────────────────────── */
+.rk903-zoom { position: fixed; inset: 0; z-index: 100615; display: flex; flex-direction: column; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 10px); background: rgba(6, 18, 36, .92); }
+.rk903-zoom[hidden] { display: none !important; }
+.rk903-zoom-in { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.rk903-zoom-in img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; background: #ffffff; }
+.rk903-zoom-btns { flex: 0 0 auto; display: flex; gap: 8px; height: 52px; max-width: 560px; width: 100%; margin: 0 auto; }
+.rk903-zoom-btns a, .rk903-zoom-btns button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; border: 0; font-family: inherit; font-size: 16px; font-weight: 900; text-decoration: none; cursor: pointer; }
+.rk903-zoom-btns a { background: linear-gradient(135deg, #1b84ff 0%, #0b5fc4 100%); color: #ffffff; }
+.rk903-zoom-btns button { background: #e0f2fe; color: #075985; }
+
+/* ── v903 «+» 서랍 10버튼 정렬 (65번) — 2열 × 5줄 짝 배열: 카메라·사진 / 요금표·동의서 / 견적서·청구서 / 별첨·보고서 / 스캔·현장 사진 ── */
+html.rk71-min #chatPane .rk71-plus-grid { grid-template-columns: repeat(2, 1fr); gap: 2px 8px; }
+html.rk71-min #chatPane .rk71-plus-grid.rk897-grid { gap: 2px 8px !important; }
+html.rk71-min #chatPane .rk71-plus-grid.rk897-grid > .rk71-plus-item { flex: 0 0 calc(50% - 4px) !important; max-width: calc(50% - 4px) !important; }
+html.rk71-min #chatPane .rk71-plus-item[data-kind="invoice"] .rk71-plus-ico { background: #e8f2ff; color: #1b84ff; }
+html.rk71-min #chatPane .rk71-plus-item[data-kind="annex"] .rk71-plus-ico { background: #e6fbf7; color: #0d9488; }
+html.rk71-min #chatPane .rk71-plus-item[data-kind="report"] .rk71-plus-ico { background: #fdecef; color: #e11d48; }
+html.rk71-min #chatPane .rk71-plus-item[data-kind="scan"] .rk71-plus-ico { background: #ede9fe; color: #6d28d9; }
+
+/* 원터치 3단계가 떠 있는 동안 뒤쪽 토스트 숨김 — 안내는 단계 안 문구로 대신한다 */
+html[data-rk903-open="1"] #rk101Toast,
+html[data-rk903-open="1"] #rk71-toast { display: none !important; }
+
+/* ── PC 1280×720 · TV 1920×1080 넓은 화면 — 2열 가로 배치로 꽉 채움 ─────── */
+@media (min-width: 900px) {
+  #rk903Root { padding-left: 24px; padding-right: 24px; }
+  .rk903-top, .rk903-main, .rk903-row { max-width: 1040px; }
+  .rk903-grid2 { flex-direction: row; gap: 16px; }
+  .rk903-grid2 > .rk903-col { flex: 1 1 0; min-width: 0; }
+  .rk903-grid2 > .rk903-col:not(.rk903-col-hero) { justify-content: center; }
+  .rk903-total { min-height: 140px; }
+  .rk903-total .amt { font-size: 60px; }
+  .rk903-toptt b { font-size: 24px; }
+  .rk903-toptt span { font-size: 14px; }
+  .rk903-ttl { font-size: 24px; }
+  .rk903-hint { font-size: 14px; }
+  .rk903-lb { font-size: 15px; }
+  .rk903-inp { height: 60px; font-size: 22px; }
+  .rk903-field .rk903-inp { height: 54px; font-size: 18px; }
+  .rk903-seg button { height: 56px; font-size: 18px; }
+  .rk903-kind { height: 64px; font-size: 20px; }
+  .rk903-preset { height: 76px; }
+  .rk903-preset b { font-size: 19px; }
+  .rk903-preset small { font-size: 13px; }
+  .rk903-tier { height: 64px; }
+  .rk903-tier b { font-size: 14px; }
+  .rk903-tier small { font-size: 12px; }
+  .rk903-sur { height: 50px; font-size: 15px; padding: 0 14px; }
+  .rk903-kmbtn { height: 52px; font-size: 16px; }
+  .rk903-kmlb { font-size: 16px; }
+  .rk903-rowitem .rk903-inp { height: 46px; font-size: 17px; }
+  .rk903-ramt { flex: 0 0 130px; width: 130px; }
+  .rk903-rdel { width: 44px; height: 46px; }
+  .rk903-addrow { height: 46px; font-size: 16px; }
+  .rk903-phbtn { height: 54px; font-size: 17px; }
+  .rk903-photo { min-height: 180px; }
+  .rk903-phthumb { width: 112px; height: 112px; }
+  .rk903-ph-empty { font-size: 16px; }
+  .rk903-scank { min-height: 110px; }
+  .rk903-scank b { font-size: 21px; }
+  .rk903-scank small { font-size: 14px; }
+  .rk903-scanlead { font-size: 16px; }
+  .rk903-scanbtn { height: 64px; font-size: 20px; }
+  .rk903-scanmsg { font-size: 15px; }
+  .rk903-pbox b { font-size: 17px; }
+  .rk903-pbox span:not(.rk903-pbox-t) { font-size: 14px; }
+  .rk903-pbox-t { font-size: 12.5px; }
+  .rk903-sumbox b { font-size: 32px; }
+  .rk903-sumbox span, .rk903-sumbox small { font-size: 14px; }
+  .rk903-status { font-size: 14px; }
+  .rk903-act { height: 54px; font-size: 17px; }
+  .rk903-symsum { font-size: 16px; }
+  .rk903-auto-hd b { font-size: 15px; }
+  .rk903-af-l b { font-size: 19px; }
+  .rk903-af-l span { font-size: 14px; }
+  .rk903-mini { height: 36px; font-size: 13px; }
+  .rk903-scanfields .rk903-field .rk903-inp { font-size: 17px; }
+  .rk903-autobar span { font-size: 16px; }
+  .rk903-autocancel { height: 46px; font-size: 16px; }
+  .rk903-row { height: 64px; }
+  .rk903-row button { font-size: 21px; }
+  .rk903-row .rk903-back { font-size: 19px; }
+}
+
+@media (max-width: 380px) {
+  .rk903-hint { display: none; }
+  .rk903-pbox2 { gap: 4px; }
+  .rk903-act { font-size: 11.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk903-kind, .rk903-sur, .rk903-tier { transition: none !important; }
+}

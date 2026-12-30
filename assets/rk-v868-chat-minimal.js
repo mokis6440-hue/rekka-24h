@@ -410,6 +410,12 @@
     { key: 'gallery', label: '사진', icon: '#i-image', act: function () { fireClick('typeGalBtn'); } },
     { kind: 'fee', label: '표준 요금표', icon: '#i-calc' },
     { kind: 'consent', label: '구난동의서', icon: '#i-doc' },
+    /* v903 (65번) — 남은 모든 문서 원터치 3단계(1/3→2/3→3/3) 1탭 진입: 견적서·청구서·별첨 내역표·출동·사고 보고서·서류 스캔 */
+    { kind: 'estimate', label: '견적서', icon: '#i-doc' },
+    { kind: 'invoice', label: '청구서', icon: '#i-doc' },
+    { kind: 'annex', label: '별첨 내역표', icon: '#i-doc' },
+    { kind: 'report', label: '출동·사고 보고서', icon: '#i-doc' },
+    { kind: 'scan', label: '서류 스캔', icon: '#i-doc' },
     { kind: 'photo', label: '현장 사진', icon: '#i-image' }
   ];
   (function buildPlus() {
