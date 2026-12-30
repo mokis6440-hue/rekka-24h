@@ -8,7 +8,7 @@
    · #rk101Vault  — 자체 보관함 화면(IndexedDB · 500MB 안전 한도 · 90% 경고 · 종류/사건/기간 필터)
    · #rk101Detail — 항목 상세 보기(어두운 유리 · LIFO)
    · #rk101Profile— 내 정보 허브(프로필·차량정보·.vcf·보관함 바로가기)
-   · #rk101Dim    — 자동 야간(한국시간 18:30~06:00) 12~15% 소프트 딤(딥 네이비 0 · 글자 선명 유지)
+   · #rk101Dim    — 자동 야간(한국시간 18:30~06:00) 10% 소프트 딤(딥 네이비 0 · 글자 선명 유지 · v899e 10%)
    · html.rk101-tlift — v895 카메라 저장 안내바 ↔ 레키톡 스택 토스트 세로 분리(겹침 0)
    밝은 반투명 유리 고정 톤 · word-break: keep-all · 라인 SVG 아이콘(이모지 0)
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -368,7 +368,7 @@ html[data-rko="home"].rko-home-full:not(.rk841-kbhome) .tr-root[data-view="home"
 #rk101AddPop button:active { background: rgba(186,230,253,.8); }
 #rk101AddPop p { margin: 3px 4px 2px; font-size: 10px; font-weight: 700; line-height: 1.4; color: #6b88a3; word-break: keep-all; }
 
-/* ── ⑨ 토스트 · 자동 야간 12~15% 소프트 딤 ───────────────────────────────── */
+/* ── ⑨ 토스트 · 자동 야간 10% 소프트 딤 (v899e) ──────────────────────────── */
 #rk101Toast {
   position: fixed; left: 50%; bottom: calc(var(--rk101-tabh) + 16px); transform: translate(-50%, 8px);
   z-index: 2147482000; max-width: calc(100% - 32px); padding: 9px 15px; border-radius: 999px;
