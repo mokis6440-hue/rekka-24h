@@ -269,59 +269,68 @@
   /* ── 3. 문서 카드 종류 (요금표·동의서·견적서·현장 사진) ───────────────── */
   var CARD_KINDS = {
     fee: {
-      tag: '요금표', title: '표준 요금표', sub: '렉카연대 24시 · 차종별 기본요금', icon: '#i-calc',
+      tag: '요금표', title: '표준 요금표', sub: '국토교통부 고시 · 표준 견인요금', icon: '#i-calc',
       body:
-        '<div class="rk71-doc-h">표준 요금표 · 렉카연대 24시 (예시)</div>' +
-        '<table class="rk71-tbl"><thead><tr><th>구분</th><th>기본 (5km)</th></tr></thead><tbody>' +
-        '<tr><td>승용 · SUV</td><td>55,000원~</td></tr>' +
-        '<tr><td>1톤 ~ 3.5톤</td><td>80,000원~</td></tr>' +
-        '<tr><td>5톤</td><td>110,000원~</td></tr>' +
-        '<tr><td>11톤 이상</td><td>180,000원~</td></tr>' +
+        '<div class="rk71-doc-h">국토교통부 표준 견인요금표 · 10km 기본 (부가세 포함)</div>' +
+        '<table class="rk897-fee-tbl"><thead><tr><th>구간 · 차종</th><th>10km 기본</th><th>초과 10km당</th></tr></thead><tbody>' +
+        '<tr><td><b>1구간</b>2.5톤 미만<small>승용 · 1톤 · 전기</small></td><td class="num">72,200원</td><td class="num">23,500원</td></tr>' +
+        '<tr><td><b>2구간</b>2.5~4톤 미만</td><td class="num">100,300원</td><td class="num">33,500원</td></tr>' +
+        '<tr><td><b>3구간</b>4~8톤 미만<small>5톤 공차</small></td><td class="num">128,000원</td><td class="num">39,200원</td></tr>' +
+        '<tr><td><b>4구간</b>8~12톤 미만</td><td class="num">154,400원</td><td class="num">50,000원</td></tr>' +
+        '<tr><td><b>5구간</b>12톤 이상<small>트랙터 · 버스</small></td><td class="num">174,500원</td><td class="num">61,500원</td></tr>' +
         '</tbody></table>' +
-        '<p class="rk71-doc-note">야간·심야(22~06시) 20% 할증 · 고속도로 통행료 별도 · 실제 거리·차종·상황에 따라 달라져요.</p>'
+        '<p class="rk897-fee-surch"><b>할증</b> · 야간(20~06시) 30% · 휴일 30%(합산 최대 60%) · 악천후 30% · 특수차 30% · 고속도로 본선 10% · 부가세 포함</p>'
     },
     consent: {
-      tag: '동의서', title: '구난동의서', sub: '견인 전 서명 1장', icon: '#i-doc',
+      tag: '동의서', title: '구난동의서', sub: '견인 전 서명 1장 · 전자 서명', icon: '#i-doc',
       body:
-        '<div class="rk71-doc-h">구난동의서 · 견인 전 1장</div>' +
-        '<div class="rk71-doc-line"><b>제1조 (차량 인도)</b>차량 인도 전 외관 상태를 함께 확인했습니다.</div>' +
-        '<div class="rk71-doc-line"><b>제2조 (견인 작업)</b>구난·견인 중 발생할 수 있는 미세 흠집에 동의합니다.</div>' +
-        '<div class="rk71-doc-line"><b>제3조 (차량 보관)</b>보관 장소와 인수 예정 시간을 안내받았습니다.</div>' +
-        '<div class="rk71-doc-sign"><span>서명</span><i></i></div>'
-    },
-    estimate: {
-      tag: '견적서', title: '자동차 견적서', sub: '시흥 목감동 → 안산 부곡동 · 10km', icon: '#i-receipt',
-      body:
-        '<div class="rk71-doc-h">자동차 견적서 (예시)</div>' +
-        '<table class="rk71-tbl"><thead><tr><th>항목</th><th>금액</th></tr></thead><tbody>' +
-        '<tr><td>출동 · 시흥 목감동 → 안산 부곡동 (10km)</td><td>130,000원</td></tr>' +
-        '<tr><td>야간 할증</td><td>0원</td></tr>' +
-        '<tr><td>통행료</td><td>별도</td></tr>' +
-        '<tr class="is-total"><td>합계</td><td>130,000원</td></tr>' +
-        '</tbody></table>' +
-        '<p class="rk71-doc-note">견적 금액은 현장 확인 후 달라질 수 있어요.</p>'
+        '<div class="rk897-cn" id="rk897Consent">' +
+          '<div class="rk897-cn-hd"><b>구난·특수작업 동의서</b><span>전국렉카연대 · 현장 전자 서명</span></div>' +
+          '<div class="rk897-cn-price">' +
+            '<span class="lb">사전 합의 총 작업 비용</span>' +
+            '<b class="amt" id="rk897CnAmt">000원</b>' +
+            '<span class="sub" id="rk897CnVatDisp">부가세 별도</span>' +
+          '</div>' +
+          '<label class="rk897-cn-lb" for="rk897CnAmount">총 작업 비용 (원) — 입력 전에는 000원</label>' +
+          '<input class="rk897-inp" id="rk897CnAmount" type="text" inputmode="numeric" placeholder="예: 7500000" autocomplete="off">' +
+          '<div class="rk897-seg" role="group" aria-label="부가세 기준">' +
+            '<button type="button" id="rk897VatEx" class="is-on" aria-pressed="true">부가세 별도</button>' +
+            '<button type="button" id="rk897VatIn" aria-pressed="false">부가세 포함</button>' +
+          '</div>' +
+          '<div class="rk897-waiver" id="rk897Waiver">' +
+            '<b>작업 중 파손 면책 동의</b>' +
+            '<p>구난·크레인 인양 작업 특성상 불가피하게 발생할 수 있는 피견인 차량 및 적재물의 추가 파손(외판·범퍼·하체·서스펜션·액슬·적재물 등)에 대하여 당사의 고의 또는 중대한 과실이 없는 한 책임을 지지 않으며, 이의를 제기하지 않음에 동의합니다.</p>' +
+          '</div>' +
+          '<label class="rk897-chk" id="rk897CnAgreeLb"><input type="checkbox" id="rk897CnAgree"><span>위 내용과 <b>작업 중 파손 면책</b>에 동의합니다</span></label>' +
+          '<label class="rk897-cn-lb" for="rk897CnName">성명 (선택)</label>' +
+          '<input class="rk897-inp" id="rk897CnName" type="text" placeholder="예: 홍길동 (차주)" autocomplete="off">' +
+          '<label class="rk897-cn-lb" for="rk897CnPhone">연락처 (선택)</label>' +
+          '<input class="rk897-inp" id="rk897CnPhone" type="tel" placeholder="예: 010-0000-0000" autocomplete="off">' +
+          '<label class="rk897-cn-lb">전자 서명란</label>' +
+          '<div class="rk897-sigwrap"><canvas id="rk897Sig"></canvas><div class="rk897-sighint" id="rk897SigHint">여기에 손가락으로 서명하세요</div></div>' +
+          '<div class="rk897-cn-btns">' +
+            '<button type="button" class="sec" id="rk897SigClear">다시 쓰기</button>' +
+            '<button type="button" class="ok" id="rk897SigSave">서명 완료 · 확인서 저장</button>' +
+          '</div>' +
+          '<div class="rk897-cert" id="rk897CertBox" hidden></div>' +
+          '<div class="rk897-err" id="rk897CnErr" role="alert" hidden></div>' +
+          '<button type="button" class="rk897-voiceopen" id="rk897VoiceOpen">🎙️ 105번 음성 녹음 동의 열기</button>' +
+        '</div>'
     },
     photo: {
-      tag: '사진', title: '현장 사진', sub: '경기 시흥시 목감동 · 2장', icon: '#i-image',
+      tag: '사진', title: '현장 사진', sub: '자체 보관함 · 사진 스택', icon: '#i-image',
       body:
-        '<div class="rk71-doc-photo">' +
-        '<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="현장 사진 예시">' +
-        '<defs><linearGradient id="rk71Sky" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#f8fbff"/></linearGradient>' +
-        '<linearGradient id="rk71Road" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs>' +
-        '<rect width="360" height="200" fill="url(#rk71Sky)"/>' +
-        '<rect x="0" y="128" width="360" height="72" fill="url(#rk71Road)"/>' +
-        '<path d="M0 152h360" stroke="#f8fafc" stroke-width="3" stroke-dasharray="22 18"/>' +
-        '<path d="M20 128l30-24h44l26 24z" fill="#cbd5e1"/><rect x="72" y="106" width="12" height="22" fill="#e2e8f0"/>' +
-        '<rect x="238" y="86" width="66" height="42" rx="8" fill="#1b84ff"/>' +
-        '<rect x="248" y="94" width="22" height="14" rx="3" fill="#dbeafe"/>' +
-        '<rect x="286" y="112" width="16" height="10" rx="3" fill="#0b63ce"/>' +
-        '<circle cx="256" cy="130" r="9" fill="#1e293b"/><circle cx="256" cy="130" r="4" fill="#cbd5e1"/>' +
-        '<circle cx="294" cy="130" r="9" fill="#1e293b"/><circle cx="294" cy="130" r="4" fill="#cbd5e1"/>' +
-        '<rect x="262" y="80" width="18" height="8" rx="3" fill="#f59e0b"/>' +
-        '</svg></div>' +
-        '<p class="rk71-doc-caption">현장 사진 예시 · 경기 시흥시 목감동 · 2장 중 1장</p>'
+        '<div class="rk897-ph-wrap">' +
+          '<button type="button" class="rk897-ph-btn" data-rk897-open="vault">' +
+            '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="4.4" width="16.8" height="4.6" rx="1.6"/><path d="M5.2 9v9a1.6 1.6 0 0 0 1.6 1.6h10.4a1.6 1.6 0 0 0 1.6-1.6V9"/><path d="M9.8 13.2h4.4"/></svg></span>' +
+            '<span class="tx"><b>자체 보관함 열기</b><small>만능 카메라로 찍은 사진 · 영상 · 음성 · 서류 (500MB)</small></span>' +
+          '</button>' +
+          '<button type="button" class="rk897-ph-btn is-stack" data-rk897-open="stack">' +
+            '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.6" y="3.6" width="12.8" height="12.8" rx="2.4"/><path d="M15.6 20.4H6a2.4 2.4 0 0 1-2.4-2.4V8.4"/></svg></span>' +
+            '<span class="tx"><b>사진 스택 열기</b><small>레키톡 우상단 사진 스택 · 동의서 첨부 · 말풍선에 올리기</small></span>' +
+          '</button>' +
+          '<p class="rk897-ph-note">가짜 그림 대신, 실제로 찍어 담아 둔 현장 사진을 바로 열어요.</p>' +
+        '</div>'
     }
   };
 
@@ -399,10 +408,9 @@
   var PLUS_ITEMS = [
     { key: 'camera', label: '만능 카메라', icon: '#i-camera', act: function () { fireClick('photoBtn'); } },
     { key: 'gallery', label: '사진', icon: '#i-image', act: function () { fireClick('typeGalBtn'); } },
-    { kind: 'fee', label: '요금표 카드', icon: '#i-calc' },
-    { kind: 'consent', label: '동의서 카드', icon: '#i-doc' },
-    { kind: 'estimate', label: '견적서 카드', icon: '#i-receipt' },
-    { kind: 'photo', label: '현장 사진 카드', icon: '#i-image' }
+    { kind: 'fee', label: '표준 요금표', icon: '#i-calc' },
+    { kind: 'consent', label: '구난동의서', icon: '#i-doc' },
+    { kind: 'photo', label: '현장 사진', icon: '#i-image' }
   ];
   (function buildPlus() {
     var h = '<div class="rk71-plus-hd">기능은 그대로 · 문서·사진은 채팅 안 카드로 열어요</div><div class="rk71-plus-grid">';
@@ -799,6 +807,8 @@
     expandCard(id);
   });
   on(expandEl, 'click', function (e) {
+    /* v897 — 구난동의서 실서명 카드(서명·다시 쓰기·저장·음성 동의·토글) 안 조작은 카드를 접지 않는다 */
+    if (e.target && e.target.closest && e.target.closest('#rk897Consent')) return;
     if (e.target.closest('[data-rk71-xclose]')) {
       e.preventDefault(); e.stopPropagation();
       if (expandedId) removeCard(expandedId);

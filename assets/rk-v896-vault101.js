@@ -100,7 +100,7 @@
     profile: null, pfEdit: null,
     rec: null, recUI: 0,
     simNight: null, dimOn: false,
-    lastAct: null, lastToast: '', toastT: 0,
+    lastAct: null, lastToast: '', toastT: 0, holdScreen: false,
     lastBlobUrl: '', chain: Promise.resolve(),
     db: null, errors: [], events: { tabs: 0, vaults: 0, profiles: 0, saves: 0, deletes: 0, downloads: 0, shares: 0, links: 0, warnBtn: 0 }
   };
@@ -826,7 +826,7 @@
     if (p) p.hidden = true;
     if (d) d.hidden = true;
     if (S.lastBlobUrl) { try { URL.revokeObjectURL(S.lastBlobUrl); } catch (e0) {} S.lastBlobUrl = ''; }
-    S.screen = null; S.detail = null;
+    S.screen = null; S.detail = null; S.holdScreen = false;
     H().classList.remove('rk101-screen-open');
     hideAddPop();
     syncBar(); renderTab();
@@ -900,8 +900,9 @@
     var show = barVisible();
     if (tab.hidden === show) tab.hidden = !show;
     H().classList.toggle('rk101-bar-on', show);
-    if (!show && S.screen) {
-      /* 홈 밖으로 나가면(대화방·카메라 등) 화면도 조용히 닫는다 */
+    if (!show && S.screen && !S.holdScreen) {
+      /* 홈 밖으로 나가면(대화방·카메라 등) 화면도 조용히 닫는다
+         — v897: + 서랍 «현장 사진» 카드에서 «자체 보관함 열기» 로 연 경우(holdScreen)는 유지 */
       if (S.detail) { S.detail = null; }
       var v = id('rk101Vault'), p = id('rk101Profile'), d = id('rk101Detail');
       if (v) v.hidden = true; if (p) p.hidden = true; if (d) d.hidden = true;
@@ -1551,8 +1552,15 @@
     clearSel: function () { S.sel = {}; renderVault(); return true; },
     openDetail: openDetail,
     act: act,
+    holdScreen: function (on) { S.holdScreen = !!on; return S.holdScreen; },
     addTestItem: addTestItem,
     addTestFromUrl: addTestFromUrl,
+    /* v897 — 구난동의서 확인서 PNG 등 서류(Blob)를 자체 보관함(서류)에 실제 저장 */
+    addDocBlob: function (name, blob, note) {
+      if (!blob) return Promise.resolve(null);
+      var rec = { kind: 'doc', name: String(name || '서류'), bytes: blob.size || 0, mime: blob.type || 'image/png', ts: now(), event: '동의서', note: String(note || ''), dur: 0, thumb: '', blob: blob, source: 'doc' };
+      return putItem(rec, {});
+    },
     simulateUsed: function (bytes) { S.simUsed = Math.max(0, Number(bytes) || 0); renderVault(); return { used: totalDisplayUsed(), warn: warnOn() }; },
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,

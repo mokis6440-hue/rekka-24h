@@ -125,7 +125,7 @@
   function loadNav() {
     var v = '';
     try { v = String(localStorage.getItem(NAV_KEY) || ''); } catch (e0) {}
-    S.nav = NAV_LABEL[v] ? v : 'tmap';
+    S.nav = NAV_LABEL[v] ? v : 'kakao';   /* v897 — 첫 사용자 기본은 카카오맵(지도) */
     return S.nav;
   }
   function setVeh(v) {
@@ -142,17 +142,30 @@
   }
 
   /* ── 기본 내비 링크 (rk872 와 같은 스킴 · 저장값 기준) ─────────────────── */
+  /* v897 (1c) — rk872 와 같은 Android intent:// 정석 스킴 (앱 없으면 웹 폴백) */
+  function isAndroid() { try { return /Android/i.test(String(navigator.userAgent || '')); } catch (e0) { return false; } }
   function navHref(k, place) {
     k = (k && NAV_LABEL[k]) ? k : S.nav;
     var la = Number(place.lat).toFixed(5), ln = Number(place.lng).toFixed(5), nm = encodeURIComponent(place.name);
-    if (k === 'kakao') return 'kakaonavi://navi?destination=' + la + ',' + ln + '&dest_name=' + nm;
-    if (k === 'naver') return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
+    var web = encodeURIComponent(webHref(k, place));
+    var and = isAndroid();
+    if (k === 'kakao') {
+      if (and) return 'intent://route?ep=' + la + ',' + ln + '&by=car#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url=' + web + ';end';
+      return 'kakaomap://route?ep=' + la + ',' + ln + '&by=car';
+    }
+    if (k === 'naver') {
+      if (and) return 'intent://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' + web + ';end';
+      return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
+    }
+    if (and) return 'intent://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' + web + ';end';
     return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la;
   }
   function webHref(k, place) {
     k = (k && NAV_LABEL[k]) ? k : S.nav;
     var la = Number(place.lat).toFixed(5), ln = Number(place.lng).toFixed(5);
-    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + encodeURIComponent(place.name) + ',' + la + ',' + ln;
+    var nm = encodeURIComponent(place.name);
+    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + nm + ',' + la + ',' + ln;
+    if (k === 'naver') return 'https://map.naver.com/v5/directions/-/-/' + ln + ',' + la + ',' + nm + '/-/car';
     return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln + '&travelmode=driving';
   }
   function selectNav(k) {

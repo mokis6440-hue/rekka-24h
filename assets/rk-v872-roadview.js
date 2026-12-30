@@ -33,9 +33,11 @@
   var REKKI_PIN = 'assets/rekki-alpha/rk-alpha-idle.png';
   var NAV_DEFS = {
     tmap: { label: 'TMAP', sub: '화물차' },
-    kakao: { label: '카카오', sub: '내비' },
+    kakao: { label: '카카오', sub: '지도' },
     naver: { label: '네이버', sub: '지도' }
   };
+  /* v897 (1c · #221434·#221446) — Android 는 intent:// 정석 스킴(앱 없으면 웹 폴백), iOS·기타는 앱 스킴 */
+  function isAndroid() { try { return /Android/i.test(String(navigator.userAgent || '')); } catch (e0) { return false; } }
   var DAY_NAMES = null;
 
   var S = {
@@ -235,8 +237,8 @@
     +   '<div class="rk891-card" id="rk891RouteCard" hidden>'
     +     '<div class="rk891-card-head"><span class="rk891-card-k">도착지</span><b class="rk891-card-name" id="rk872Dest">목적지</b><span class="rk891-card-meta" id="rk891Meta"></span></div>'
     +     '<div class="rk872-navrow" id="rk872NavRow" role="tablist" aria-label="기본 내비 앱">'
-    +       '<button type="button" class="rk872-navchip is-on" data-nav="tmap" role="tab" aria-selected="true">TMAP<small>화물차</small></button>'
-    +       '<button type="button" class="rk872-navchip" data-nav="kakao" role="tab" aria-selected="false">카카오<small>내비</small></button>'
+    +       '<button type="button" class="rk872-navchip" data-nav="tmap" role="tab" aria-selected="false">TMAP<small>화물차</small></button>'
+    +       '<button type="button" class="rk872-navchip is-on" data-nav="kakao" role="tab" aria-selected="true">카카오<small>지도</small></button>'
     +       '<button type="button" class="rk872-navchip" data-nav="naver" role="tab" aria-selected="false">네이버<small>지도</small></button>'
     +     '</div>'
     +     '<a class="rk872-navi" id="rk872NavGo" href="#" role="button" aria-label="선택한 내비 앱으로 길안내 시작">길안내 시작 <span aria-hidden="true">→</span></a>'
@@ -487,7 +489,7 @@
   function loadNav() {
     var v = '';
     try { v = String(localStorage.getItem(NAV_KEY) || ''); } catch (e) {}
-    S.nav = NAV_DEFS[v] ? v : 'tmap';
+    S.nav = NAV_DEFS[v] ? v : 'kakao';   /* v897 — 첫 사용자 기본은 광고 적은 카카오맵(지도) */
     return S.nav;
   }
   function selectNav(k) {
@@ -504,20 +506,36 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
   }
+  /* v897 (1c) — 내비 3사 Android intent:// 정석 교체
+     · 카카오맵  : intent://route?ep={lat},{lng}&by=car#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url={web};end
+     · 네이버지도: intent://route/car?dlat=..&dlng=..&dname=..&appname=kr.rekka24h.rekka24h#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url={web};end
+     · TMAP      : intent://route?goalname=..&goalx={lng}&goaly={lat}#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url={web};end
+     iOS·비Android → kakaomap://route?ep=..&by=car / nmap://route/car?... / tmap://route?... + 웹 폴백 */
   function navHref(k) {
     k = k || S.nav; var d = dest();
     if (!d) return '#';
     var nm = encodeURIComponent(d.name);
     var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
-    if (k === 'kakao') return 'kakaonavi://navi?destination=' + la + ',' + ln + '&dest_name=' + nm;
-    if (k === 'naver') return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
+    var web = encodeURIComponent(webHref(k));
+    var and = isAndroid();
+    if (k === 'kakao') {
+      if (and) return 'intent://route?ep=' + la + ',' + ln + '&by=car#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url=' + web + ';end';
+      return 'kakaomap://route?ep=' + la + ',' + ln + '&by=car';
+    }
+    if (k === 'naver') {
+      if (and) return 'intent://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' + web + ';end';
+      return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
+    }
+    if (and) return 'intent://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' + web + ';end';
     return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la;
   }
   function webHref(k) {
     k = k || S.nav; var d = dest();
     if (!d) return '#';
     var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
-    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name) + ',' + la + ',' + ln;
+    var nm = encodeURIComponent(d.name);
+    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + nm + ',' + la + ',' + ln;
+    if (k === 'naver') return 'https://map.naver.com/v5/directions/-/-/' + ln + ',' + la + ',' + nm + '/-/car';
     return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln + '&travelmode=driving';
   }
   function onNavGo(ev) {
