@@ -13565,7 +13565,7 @@
     if (kind === 'fee') body = mmFeeHtml();
     else if (kind === 'route') body = mmMiniMapHtml();
     else if (kind === 'naver') body = '<div class="tr-mm-naver"><span>네이버</span><button type="button" data-mm-full="' + i + '">열기</button></div>';
-    else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-60s-ad-poster.jpg?v=805"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
+    else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-notice-tv-v889.png?v=890"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
     else if (kind === 'cctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
     else if (kind === 'gonow') body = '<div class="tr-mm-ph tr-mm-gonow-load"><span class="tr-mm-loadtx">지도 불러오는 중...</span></div>' + mmMiniMapHtml(15, { big: true, bubble: true }) + '<span class="tr-mm-gonow-tag" aria-hidden="true"><i></i><b>바로출동</b> · 현위치</span>';   /* v816f ⑤ — 로딩 중 레이더+레키(ph) → 지도 타일 로드 완료 시 rk-v816f.js 가 .rk-gn-ready · v816g ⑤ 핀 위 말풍선 */
     else if (kind === 'hwcctv' || kind === 'rdcctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
@@ -15620,8 +15620,36 @@
        · 데이터: assets/rk-tv-notice-v815h.json (fetch) → localStorage 'rk-tv-notice-v1' 우선 → 내장 기본값
      ══════════════════════════════════════════════════════════════════════════ */
   var RK_TV_DEFAULT = {
-    version: 'v815h', updated: '2026-12-21', urgent: [], weather: [],
+    version: 'v890', updated: '2026-12-30', urgent: [], weather: [],
     updates: [
+      /* v890(124번) — 공지사항 TV «업데이트» 탭 최신화: 2026-12-30 v889·v888.1·v888·v887·v886.1·v886·v885 · v884·v883 핵심 요약 */
+      { id: "u-v889", ver: "v889", date: "2026-12-30",
+        title: "홈 7:3 · 레키톡 단일 진입 · 촬영 자동저장 파일명 중복 0 · 공지사항 TV 클린 순찰 레키",
+        items: ["홈 정확한 7:3 — 위 카드 70% · 아래 [말로 다 한다 + 122px 원형 레키] · [카메라 | 로드뷰 | 레키톡] 3칸 30%", "레키톡 단일 진입 — 자동 자판 0 · 말풍선 keep-all · «꺼내는 중» 중복 배지 제거 · + 서랍 6버튼(3×2)", "레키톡 상단 «레키» 손글씨 로고체 · [작업중] 대화방·로드뷰 카드 숨겨 홈 11장 고정", "만능 카메라 자동 저장 파일명 렉카연대_현장_YYYYMMDD_HHMMSS_01.jpg — 같은 초 중복 팝업 0", "공지사항 TV 썸네일 → 클린 도로주행 순찰 레키"] },
+      { id: "u-v888-1", ver: "v888.1", date: "2026-12-30",
+        title: "살아 움직이는 레키 셔터 — 눈 깜빡임 · 촬영 헤드라이트+경광등 · 빨간 영상 링",
+        items: ["2중 원 제거 — 중앙 86px 원형 셔터 = 레키 그 자체", "대기 때 눈 깜빡깜빡 · 촬영/녹화 때 헤드라이트 번쩍 + 경광등 빙글빙글", "영상 모드는 빨간 링 · 음성 ON 파동 링 · «찍어» 말하면 바로 재촬영"] },
+      { id: "u-v888", ver: "v888", date: "2026-12-30",
+        title: "만능 카메라 한 손 UI · 음성 빠른 열기 · 우상단 6:4 분석 말풍선",
+        items: ["한 손 만능 카메라 UI — 최신 라인 SVG 아이콘 정리", "«카메라» 말하면 바로 열리는 음성 빠른 열기", "분석 결과는 우상단 6:4 말풍선 · 탭 100% 확대/복귀"] },
+      { id: "u-v887", ver: "v887", date: "2026-12-30",
+        title: "콜드부팅 부팅 커튼 · 비회원 순백 글씨 · 홈 상단 대비",
+        items: ["앱 켤 때 하늘색 부팅 커튼 — 옛 화면 깜빡임 0 (최대 3초 자동 해제)", "«비회원» 순백 글씨 · 홈 상단 «가 보통/새로고침» 대비 정리"] },
+      { id: "u-v886-1", ver: "v886.1", date: "2026-12-30",
+        title: "출동접수 86 잔손질 — 상단 유리 원형 판 · 360px 주소 1줄 · 비회원 대비",
+        items: ["상단 ← 뒤로 · 🔊 스피커 — 밝은 반투명 유리 원형 판", "360px 긴 주소 한 줄 말줄임 — 아래 버튼 가림 0", "비회원 글씨 대비 보강"] },
+      { id: "u-v886", ver: "v886", date: "2026-12-30",
+        title: "출동접수 86 지도 UI 리디자인 + 접수 완료 겹침·접수번호 수리",
+        items: ["빨간 핀 → 초록 GPS 점등 펄스 · 파장 스피커 · 레이더 스캔 파동 버튼 · 상세주소 1줄", "접수 완료 화면 겹침·접수번호 표시 수리"] },
+      { id: "u-v885", ver: "v885", date: "2026-12-30",
+        title: "104 말로 다 한다 — 하이브리드 8:2 라이브 음성 무대",
+        items: ["위 80% 레키 무대 + 2줄 자막 · 아래 20% 파형 · 카메라 | 음소거 | 종료", "견적·요금표 등을 말로 부르면 무대 위에서 바로 패널 전환"] },
+      { id: "u-v884", ver: "v884", date: "2026-12-29",
+        title: "103 홈 하단 깔끔한 3버튼",
+        items: ["홈 하단 [말로 다 한다 + 레키] · [카메라 | 레키톡] 두 줄로 정리"] },
+      { id: "u-v883", ver: "v883", date: "2026-12-29",
+        title: "102b 만능 카메라 최신 4아이콘 + 음성 ON 중앙 56px 레키",
+        items: ["만능 카메라 최신 라인 아이콘 4종 · 음성 ON일 때 중앙 56px 원형 레키 + 파동 링"] },
       /* v860g 7번 (#191482·#191495) — 공지사항 TV 목록에 «일반 AI·포털 4종 실측 비교» 안내 항목 + 신규 업데이트 내역 최상단 «2026-12-27 v860» 추가 */
       { id: 'u-ai4-20261227', ver: '실측 비교', date: '2026-12-27',
         title: '일반 AI·포털 4종 실측 비교 — 경유지 실거리 · 국토부 요금표 · 특장차·휴일·부가세 자동 계산 · 지도 100% 한 방에 묶는 건 레키뿐! (2026-12-27 실측)',
@@ -25816,7 +25844,7 @@
         badge = '유튜브';
       } else if (v === 'reel') {
         ico = '#i-film'; title = '공지사항 TV'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
-        thumb = 'assets/rekki-60s-ad-poster.jpg?v=805'; badge = '60초';
+        thumb = 'assets/rekki-notice-tv-v889.png?v=890'; badge = '공지';
       } else if (v === 'cctv') {
         /* v815h ② — kb-open 미니 «도로 CCTV LIVE»: 텅 빈 파란 네모 대신 활성 CCTV 실제 영상/스틸 썸네일
            · 로딩·대기 중에도 하늘빛 레이더 스캔 + 깜박이는 ● LIVE 빨간 점(data-scan=1) */

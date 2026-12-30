@@ -631,9 +631,9 @@ tick();})();</script>
           <span class="tv-notice-go" aria-hidden="true">›</span>
         </button>
         <div class="tr-reel-wrap" id="reelWrap">
-          <video id="reelVideo" class="tr-reel-video" controls playsinline preload="metadata" poster="assets/rekki-60s-ad-poster.jpg?v=805" aria-label="레키 사계절 전천후 60초 영상">
-            <source src="assets/rekki-60s-ad.mp4?v=842p" type="video/mp4">
-          </video>
+          <!-- v890(124번) — 불량 0:59 영상(앞바퀴 이탈·눈 깨짐) 완전 제거: 클린 순찰 레키 스틸(rekki-notice-tv-v889.png · 4바퀴 온전)로 교체.
+               video 태그는 비율 계산(syncReelAspect) 호환용 껍데기만 두고 source 없음 · 재생 없음 · v890 CSS 가 클린 스틸을 채운다 -->
+          <video id="reelVideo" class="tr-reel-video" playsinline preload="none" poster="assets/rekki-notice-tv-v889.png?v=890" aria-label="공지사항 TV — 클린 순찰 레키"></video>
           <!-- v815o ③ — 관리자(4984)가 송출한 공지 TV 투명 유리 자막(탭): 영상 위에 반투명 유리로만 얹혀 영상 안 가림 -->
           <button type="button" class="tv-cast-glass" id="tvCastGlass" hidden aria-live="polite" aria-label="공지 TV 투명 유리 자막 — 톡 하면 전체 공지">
             <span class="tv-cast-tag" id="tvCastTag">📢 공지</span>
@@ -1479,7 +1479,7 @@ tick();})();</script>
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=820"></script>
 <script src="assets/rk-command-router-v848.js?v=848"></script>
-<script src="assets/talk-mode.js?v=881"></script>
+<script src="assets/talk-mode.js?v=890"></script>
 <script src="assets/rk-talk-cam-v803.js?v=860x"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=860n"></script>
@@ -1610,7 +1610,7 @@ tick();})();</script>
 <!-- v854 — 미리보기 보조 레이어: 대화방 1줄+글로우 마이크 · ＋ 4칸 팝업 · 화면 하단 바 · 우상단 미니 창 · 내 현장 사진첩 · 유튜브 가드/«꺼내» · 계산서 자동 입력 · CCTV 6곳/HLS → rk-v854.js?v=854 -->
 <script src="assets/rk-v854.js?v=889"></script>
 <!-- v855 — 미리보기(로컬 전용·배포 보류): 4앱합체 1줄 오로라 입력창·컬러 점 파형 바·아담 레키 중앙↔상단 미니 2단계·실시간 상태 글씨·••• 점 버블·스와이프 답장·↓·3단계 STT 승격 → rk-v855.css -->
-<link rel="stylesheet" href="assets/rk-v855.css?v=855">
+<link rel="stylesheet" href="assets/rk-v855.css?v=890">
 <!-- v855 — 미리보기 보조 레이어: v854 실폰 보강(카메라 분석 패널 닫기·유튜브 반반 1줄 바 통일·[+] SVG 아이콘·황금 바 제거·미니 창 z·CCTV 칩 위치·유튜브 명령 꼬리) + 통화 중 상단 보라 바 단순화 · 야간 로딩 말풍선 대비 → rk-v855.js -->
 <script src="assets/rk-v855.js?v=860g"></script>
 <!-- v856 — 미리보기(로컬 전용·배포 보류): 통화·대화 레키 왼쪽 말풍선 옆·오로라 링/••• 점 버블 삭제·상태 알약 좌하단·통화 시간 입력칸 통합·STT 2단계(2차 고속/3차 정밀)·유튜브 반반 검은 창 복구·전역 블러 덮개 제거·도로 CCTV 실시간 우선/LIFO/중복 차단·전국관제 아담 레키·달 위상/몽글 구름·계산서 구분선·내 위치 전송 밝은 유리 시트·카메라 모드 알약 숨김 → rk-v856.css -->
@@ -1644,8 +1644,8 @@ tick();})();</script>
 <!-- v860j [로컬 미리보기 — 커밋·배포 전용 아님] 눈 편한 파스텔 색상 통일(렉카연대 접수 활성 칩 의미별 틴트 · [공유하기] · 바로출동 [일반]/[▲ 사고]) + 밤 모드 액션 칩 대비 수정 → rk-v860j.css -->
 <link rel="stylesheet" href="assets/rk-v860j.css?v=860j">
 <!-- v860k [로컬 미리보기 — 커밋·배포 전용 아님] CCTV 전 화면 통합 정리(도로 CCTV 상단 접고 펼치기·4구분 연하늘·지난 녹화 영상 검색 모던 화이트 카드·지도 [일반] 점 제거) + 공개 라이브 전국관제(가로 막대·큰 탭·꽉 찬 하단 메뉴·우측 밀착·큰 범례·레키 중앙·카메라 버튼·관리자 인증 모달) → rk-v860k.css · rk-v860k.js -->
-<link rel="stylesheet" href="assets/rk-v860k.css?v=860m">
-<script src="assets/rk-v860k.js?v=860m"></script>
+<link rel="stylesheet" href="assets/rk-v860k.css?v=890">
+<script src="assets/rk-v860k.js?v=890"></script>
 <!-- v860l [로컬 미리보기 — 커밋·배포 전용 아님] 개인번호 기본값 제거(보안) · [위성] 지도 전용 다크 글래스 자동 전환 · 바로출동 연한 테두리 라인 · 내 위치 전송 입력 테두리 포인트 · 공지사항 TV 상단 1줄 36px 사각 박스+검정 투명 유리+하단 슬림 톡/마이크 · 홈 하단 독 밝은 연하늘빛 24시간 고정 · 내 차 정보 사각 (가+)·8개 분류 파스텔 아이콘 배지·호흡 글로우 → rk-v860l.css · rk-v860l.js -->
 <link rel="stylesheet" href="assets/rk-v860l.css?v=860o">
 <script src="assets/rk-v860l.js?v=860l"></script>
@@ -1812,5 +1812,8 @@ tick();})();</script>
 <!-- v889 — 112c + 109 + 119 묶음: ① 112c 촬영 자동저장 파일명 _YYYYMMDD_HHMMSS_NN.jpg(중복 팝업 0) ② 109 레키톡 단일 진입(자동 자판 0 · visualViewport 연동 · keep-all · 부유 «꺼내는 중» 제거 · + 서랍 6버튼 3×2 · 레키 필기체 로고) ③ 119 홈 7:3(상단 70% : 하단 30% · 말로 다 한다 + 큰 원형 레키 · 카메라|로드뷰|레키톡 3칸 · [작업중] 대화방·로드뷰 카드 숨김 11장 · 공지사항 TV 클린 순찰 레키 썸네일) → rk-v889-home119.css · js ?v=889 -->
 <link rel="stylesheet" href="assets/rk-v889-home119.css?v=889">
 <script src="assets/rk-v889-home119.js?v=889"></script>
+<!-- v890 — 123번 + 124번 + 전역 회전 실선 차단: ① 레키톡 상단 «2안 캘리그래피 서명» 로고(Nanum Brush Script «레키» 서브셋 + 딥네이비→스카이 그라데이션) + «● 온라인» 옆 «● 고속모드/● 기본모드» 실시간 점등(98b 연동) + 홈 «🔔 톡» 칩 여백 보강 ② 공지사항 TV 내부 불량 0:59 영상 → 클린 순찰 레키 스틸 교체 + «업데이트» 탭 12-30 v889 최신화 ③ rk-v855 오로라·rk-v860k «빛 한 바퀴» conic-gradient 회전 실선 완전 차단 → rk-v890-123.css · js ?v=890 -->
+<link rel="stylesheet" href="assets/rk-v890-123.css?v=890">
+<script src="assets/rk-v890-123.js?v=890"></script>
 </body>
 </html>

@@ -459,23 +459,13 @@
        · 누를 때만 1회(0.85초) — 평소엔 아무 애니메이션 없음 (배터리·발열 0)
      ══════════════════════════════════════════════════════════════════════════ */
   var SWEEP_SEL = '.rk860h-roadbox, #cctv-sheet .cctv-tab, #goNow .dv-step, #rk834SatGo button, #pfDeck .tr-pf-card, #photoBtn, #contBtn, #rk860lReelBar button';
+  /* v890 (123·전역 실선 제거 #219267·#219270·#219287) — 화면 진입 시 시계 방향으로 한 바퀴 휙 도는
+     얇은 세로/가로 conic-gradient «빛 한 바퀴» 스윕 실선(.rk860m-sweepring)을 완전 차단(무동작).
+     · 카드를 톡 해 화면(공지사항 TV · CCTV)이 열리는 순간, 옛 카드 자리 둘레를 0.85초 돌던 얇은 실선의 주범.
+     · DOM 생성 자체를 하지 않고, 혹시 남아 있으면 즉시 제거한다. */
   function sweepAt(t) {
-    try {
-      if (!t || !t.closest) return;
-      var el = t.closest(SWEEP_SEL); if (!el) return;
-      /* 화면에 떠 있는 한 겹(겹침 0) — 버튼이 잠시 뒤 다시 그려져도(도로 탭 전환 등) 같은 자리에서 1회 훑는다 */
-      var old = document.querySelector('.rk860m-sweepring'); if (old && old.parentNode) old.parentNode.removeChild(old);
-      var r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return;
-      var cs = null; try { cs = getComputedStyle(el); } catch (e0) {}
-      var ring = document.createElement('i'); ring.className = 'rk860m-sweepring'; ring.setAttribute('aria-hidden', 'true');
-      ring.style.left = Math.round(r.left) + 'px'; ring.style.top = Math.round(r.top) + 'px';
-      ring.style.width = Math.round(r.width) + 'px'; ring.style.height = Math.round(r.height) + 'px';
-      ring.style.borderRadius = (cs && cs.borderRadius) || '10px';
-      document.body.appendChild(ring);
-      S.sweepN++;
-      try { window.__rk860mSweep = { at: now(), id: el.id || '', cls: String(el.className || '').slice(0, 40), n: S.sweepN, r: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] }; } catch (e2) {}
-      setTimeout(function () { try { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); } catch (e3) {} }, 900);
-    } catch (e) {}
+    try { var old = document.querySelectorAll('.rk860m-sweepring'); for (var i = 0; i < old.length; i++) { if (old[i].parentNode) old[i].parentNode.removeChild(old[i]); } } catch (e0) {}
+    return false;
   }
   try { document.addEventListener('click', function (e) { sweepAt(e.target); }, true); } catch (eSw) {}
 

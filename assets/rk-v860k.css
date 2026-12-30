@@ -572,16 +572,15 @@ html[data-rk860k] body #cctv-sheet #cctv-tabs.rk860-tabs-4.rk860h-tabs .rk860h-s
   animation: rk860mLiveGlow 2.2s ease-in-out infinite !important;
 }
 /* ── 16번 ② 탭·카드·버튼 테두리 «빛 한 바퀴» 스윕 (#196127·#196137·#196158)
-      평소엔 완전 정지 — 누를 때만 rk860k.js 가 .rk860m-sweepring 자식을 0.85초(1회) 붙였다 뗀다 (배터리·발열 0) ── */
+      ★ v890 (123·전역 실선 제거 #219267·#219270·#219287) — 완전 차단/제거.
+      화면 진입 순간 옛 카드 자리 둘레를 시계 방향으로 한 바퀴 휙 도는 얇은 세로/가로 conic-gradient 실선의 주범이라
+      conic-gradient 배경·회전 애니메이션·keyframes 를 모두 없애고 어떤 경우에도 보이지 않게 한다. ── */
 @keyframes rk860mRingSweep{ from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
 html[data-rk860k] body .rk860m-sweepring{
-  position: fixed !important; z-index: 2147483000 !important;
-  border-radius: inherit !important; padding: 1.5px !important; box-sizing: border-box !important;
-  pointer-events: none !important; margin: 0 !important;
-  background: conic-gradient(from 0deg, rgba(125, 211, 252, 0) 0deg, rgba(224, 242, 254, .95) 42deg, rgba(56, 189, 248, .6) 70deg, rgba(125, 211, 252, 0) 118deg, rgba(125, 211, 252, 0) 360deg) !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important;
-  -webkit-mask-composite: xor !important; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0) !important; mask-composite: exclude !important;
-  animation: rk860mRingSweep .85s linear 1 both !important;
+  display: none !important; visibility: hidden !important; opacity: 0 !important;
+  background: none !important; animation: none !important;
+  -webkit-mask: none !important; mask: none !important;
+  pointer-events: none !important;
 }
 @media (prefers-reduced-motion: reduce){
   html[data-rk860k] body .rk860h-roadbox.on,
