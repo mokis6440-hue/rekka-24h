@@ -57,6 +57,7 @@
     histPushed: false, fsPushed: false,
     lastRetryAt: 0, attachCount: 0,
     pre: null, preCount: 0, preWins: 0, lastPre: null,   /* v874 — 1·2순위 병렬 프리로드 */
+    split: null, splitSwitches: 0, splitStartAt: 0,      /* v899 — hw+rd 동시 감지 시 2분할(50:50) */
     geoId: 0, toastTimer: 0, fbTimer: 0,
     widget: { added: false }
   };
@@ -227,6 +228,29 @@
     +           '<span class="rk872-cat" id="rk872Cat">고속도로</span>'
     +           '<span class="rk872-dist" id="rk872Dist">0km</span>'
     +           '<span class="rk872-srcbadge" id="rk872Src">실영상</span></span>'
+    +       '</div>'
+    /* v899 — 상단 CCTV 2분할(50:50): 반경 내 고속·전용도로(hw) + 국도(rd) CCTV 가 둘 다 잡히면 가로 나란히 */
+    +       '<div class="rk899-split" id="rk872Split" hidden>'
+    +         '<div class="rk899-spl" data-spl="hw" id="rk872SplA">'
+    +           '<video class="rk899-spl-vid" id="rk872SplVidA" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
+    +           '<img class="rk899-spl-img" id="rk872SplImgA" alt="" hidden>'
+    +           '<div class="rk899-spl-cap">'
+    +             '<b class="rk899-spl-chip" id="rk872SplChipA">도로 CCTV</b>'
+    +             '<span class="rk899-spl-meta"><i class="rk872-livedot" aria-hidden="true"></i><span>LIVE</span>'
+    +               '<span class="rk872-cat" id="rk872SplCatA">고속도로</span>'
+    +               '<span id="rk872SplDistA"></span></span>'
+    +           '</div>'
+    +         '</div>'
+    +         '<div class="rk899-spl" data-spl="rd" id="rk872SplB">'
+    +           '<video class="rk899-spl-vid" id="rk872SplVidB" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
+    +           '<img class="rk899-spl-img" id="rk872SplImgB" alt="" hidden>'
+    +           '<div class="rk899-spl-cap">'
+    +             '<b class="rk899-spl-chip" id="rk872SplChipB">도로 CCTV</b>'
+    +             '<span class="rk899-spl-meta"><i class="rk872-livedot" aria-hidden="true"></i><span>LIVE</span>'
+    +               '<span class="rk872-cat" id="rk872SplCatB">일반국도</span>'
+    +               '<span id="rk872SplDistB"></span></span>'
+    +           '</div>'
+    +         '</div>'
     +       '</div>'
     +     '</div>'
     +     '<button type="button" class="rk872-pill" id="rk872Pill" aria-label="영상 대기 중 — 탭하면 다시 연결" hidden>'
@@ -617,6 +641,158 @@
     return null;
   }
 
+  /* ── 8b. v899 — 상단 CCTV 2분할(50:50) ──────────────────────────────────────
+     현 위치 반경 내 hw(고속·전용도로: cat hw/ex) + rd(국도: cat rd) 가 둘 다 잡히면
+     상단 CCTV 미니를 가로 50:50 두 칸(각 도로명/카메라명 칩 · object-fit: cover)으로.
+     한 종류만 잡히면 기존 1화면 풀폭 그대로. */
+  function splitGroupOf(it) {
+    if (!it) return '';
+    if (it.cat === 'hw' || it.cat === 'ex') return 'hw';
+    if (it.cat === 'rd') return 'rd';
+    return '';
+  }
+  function pickSplit() {
+    var list = (S.items || []).slice().sort(function (a, b) { return (a.distKm || 0) - (b.distKm || 0); });
+    var a = null, b = null;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (S.bad[it.id]) continue;
+      var g = splitGroupOf(it);
+      if (g === 'hw' && !a) a = it;
+      else if (g === 'rd' && !b) b = it;
+      if (a && b) break;
+    }
+    if (a && b) return { a: a, b: b };
+    return null;
+  }
+  function splitActive() { return !!(S.split && S.split.on); }
+  function splitTileEls(which) {
+    if (which === 'a') return { vid: id('rk872SplVidA'), img: id('rk872SplImgA'), chip: id('rk872SplChipA'), cat: id('rk872SplCatA'), dist: id('rk872SplDistA') };
+    return { vid: id('rk872SplVidB'), img: id('rk872SplImgB'), chip: id('rk872SplChipB'), cat: id('rk872SplCatB'), dist: id('rk872SplDistB') };
+  }
+  function splitLoadTile(which, it) {
+    var el = splitTileEls(which);
+    if (S.split && S.split.hls && S.split.hls[which]) { try { S.split.hls[which].destroy(); } catch (e0) {} S.split.hls[which] = null; }
+    var att = { it: it, startedAt: now(), aliveSince: 0, lastT: -1, lastAdv: 0, deadSince: 0, kind: it.kind === 'img' ? 'img' : 'video' };
+    if (it.kind === 'img') {
+      if (el.vid) { try { el.vid.pause(); } catch (e1) {} el.vid.hidden = true; try { el.vid.removeAttribute('src'); } catch (e1b) {} }
+      if (el.img) { el.img.hidden = false; try { el.img.src = it.stream; } catch (e2) {} }
+    } else {
+      if (el.img) { el.img.hidden = true; try { el.img.removeAttribute('src'); } catch (e3) {} }
+      var v = el.vid;
+      if (v) {
+        v.hidden = false;
+        v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = true;
+        try { v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('loop', ''); } catch (e4) {}
+        try { v.crossOrigin = 'anonymous'; } catch (e4b) {}
+        try { v.pause(); } catch (e5) {}
+        if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+          try {
+            var h = new window.Hls({ capLevelToPlayerSize: true, liveSyncDurationCount: 2 });
+            h.loadSource(it.stream); h.attachMedia(v);
+            S.split.hls[which] = h;
+          } catch (eH) { try { v.src = it.stream; } catch (eH2) {} }
+        } else {
+          try { v.src = it.stream; } catch (e6) {}
+        }
+        try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e7) {}
+      }
+    }
+    if (el.chip) el.chip.textContent = it.name;
+    if (el.cat) el.cat.textContent = it.catLabel || catOf(it).label;
+    if (el.dist) el.dist.textContent = fmtDist(it.distKm);
+    return att;
+  }
+  function splitApplyDom(on) {
+    var mini = id('rk872Mini'), sp = id('rk872Split');
+    if (mini) mini.classList.toggle('is-split', !!on);
+    if (sp) sp.hidden = !on;
+  }
+  function startSplit(sp) {
+    if (!S.open || !sp) return false;
+    if (!S.split) S.split = { on: false, a: null, b: null, att: { a: null, b: null }, hls: {} };
+    if (splitActive() && S.split.a && S.split.b && S.split.a.id === sp.a.id && S.split.b.id === sp.b.id) { splitApplyDom(true); return true; }
+    if (splitActive()) S.splitSwitches = (S.splitSwitches || 0) + 1;
+    S.split.on = true;
+    S.split.a = sp.a; S.split.b = sp.b;
+    S.attempt = null;
+    teardownAttempt();
+    teardownPre();
+    S.cur = sp.a;
+    S.split.att.a = splitLoadTile('a', sp.a);
+    S.split.att.b = splitLoadTile('b', sp.b);
+    S.splitStartAt = now();
+    splitApplyDom(true);
+    updateCaption(sp.a);
+    if (S.phase !== 'mini') setPhase('mini', 'split-both');
+    S.counters.split = (S.counters.split || 0) + 1;
+    S.lastAttach = { id: sp.a.id, name: sp.a.name, at: now(), needsHold: false, via: 'split' };
+    try { window.__rk899Split = { a: sp.a.id, b: sp.b.id, at: now() }; } catch (eS) {}
+    return true;
+  }
+  function stopSplit() {
+    if (!S.split) return;
+    for (var k in (S.split.hls || {})) { try { S.split.hls[k].destroy(); } catch (e0) {} }
+    S.split.hls = {};
+    ['a', 'b'].forEach(function (w) {
+      var el = splitTileEls(w);
+      if (el.vid) { try { el.vid.pause(); } catch (e1) {} try { el.vid.removeAttribute('src'); } catch (e2) {} try { el.vid.load(); } catch (e2b) {} }
+      if (el.img) { el.img.hidden = true; try { el.img.removeAttribute('src'); } catch (e3) {} }
+    });
+    S.split.on = false; S.split.a = null; S.split.b = null; S.split.att = { a: null, b: null };
+    splitApplyDom(false);
+  }
+  function splitTileAlive(w, att) {
+    if (!att) return false;
+    var el = splitTileEls(w), t = now();
+    if (att.kind === 'img') return !!(el.img && !el.img.hidden && el.img.complete && el.img.naturalWidth > 0);
+    var v = el.vid;
+    if (!v || v.hidden) return false;
+    if (v.error) return false;
+    if (v.currentTime !== att.lastT) { att.lastT = v.currentTime; att.lastAdv = t; }
+    if (!att.lastAdv) att.lastAdv = att.startedAt;
+    return (v.readyState >= 2) && ((t - att.lastAdv) < 1200);
+  }
+  function splitNextOf(group, excludeId) {
+    var list = (S.items || []).slice().sort(function (a, b) { return (a.distKm || 0) - (b.distKm || 0); });
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (it.id === excludeId) continue;
+      if (splitGroupOf(it) !== group) continue;
+      if (S.bad[it.id]) continue;
+      return it;
+    }
+    return null;
+  }
+  function splitHealth() {
+    if (!splitActive()) return;
+    var t = now();
+    var ws = ['a', 'b'];
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i], att = S.split.att[w];
+      if (!att) continue;
+      if (splitTileAlive(w, att)) { att.deadSince = 0; att.aliveSince = att.aliveSince || t; continue; }
+      if (!att.deadSince) att.deadSince = t;
+      if (t - att.deadSince < HYST) continue;
+      var grp = splitGroupOf(att.it);
+      S.bad[att.it.id] = t;
+      var nx = splitNextOf(grp, att.it.id);
+      if (nx) {
+        if (w === 'a') S.split.a = nx; else S.split.b = nx;
+        S.split.att[w] = splitLoadTile(w, nx);
+        S.splitSwitches = (S.splitSwitches || 0) + 1;
+        S.cur = S.split.a;
+        updateCaption(S.cur);
+      } else {
+        /* 더 이상 그 분류 후보가 없다 → 1화면 풀폭으로 폴백 */
+        stopSplit();
+        var c = nextCandidate();
+        if (c) attach(c, false); else setPhase('pill', 'split-fail');
+        return;
+      }
+    }
+  }
+
   function teardownAttempt() {
     teardownPre();
     try { if (S.hls) { S.hls.destroy(); S.hls = null; } } catch (e0) {}
@@ -715,6 +891,7 @@
   }
 
   function attach(it, needsHold) {
+    if (splitActive()) stopSplit();
     teardownAttempt();
     S.cur = it;
     S.attempt = { it: it, startedAt: now(), deadSince: 0, aliveSince: 0, needsHold: !!needsHold, kind: it.kind === 'img' ? 'img' : 'video', lastT: -1, lastAdv: 0 };
@@ -763,6 +940,7 @@
 
   function healthTick() {
     if (!S.open || S.fs || document.hidden) return;
+    if (splitActive()) { splitHealth(); return; }
     var t = now();
     var a = S.attempt;
     if (!a) return;
@@ -839,6 +1017,16 @@
     updateDest();
     if (err === 'needLoc') toast('위치 권한을 허용하면 주변 CCTV를 찾을 수 있어요');
     if (S.phase === 'idle') return;
+    var spI = pickSplit();
+    if (spI) { startSplit(spI); return; }
+    if (splitActive()) {
+      stopSplit();
+      if (S.phase === 'mini' && S.items.length) {
+        var cS = nextCandidate();
+        if (cS) { attach(cS, false); return; }
+        setPhase('pill', 'split-off'); return;
+      }
+    }
     if (S.attempt) return;
     if (S.phase === 'connecting' || S.phase === 'pill') {
       var c = nextCandidate();
@@ -887,6 +1075,12 @@
     S.orderList = orderCandidates(S.items, p, h);
     S.orderIds = S.orderList.map(function (x) { return x.id; });
     updateLoc(); updateDest();
+    var spR = pickSplit();
+    if (spR) { startSplit(spR); return; }
+    if (splitActive()) {
+      stopSplit();
+      if (S.phase === 'mini' && S.orderList.length) { attach(S.orderList[0], false); return; }
+    }
     if (!S.orderList.length) {
       /* 전방 ±60° 안에 실영상 CCTV가 없다 → 2화면 알약 */
       if (S.attempt) {
@@ -967,6 +1161,7 @@
     S.open = true; S.opens++;
     S.bad = {}; S.fails = {};
     S.phase = 'idle'; S.attempt = null; S.cur = null; S.items = []; S.orderList = []; S.orderIds = [];
+    stopSplit(); S.split = null; splitApplyDom(false); S.splitSwitches = 0;
     S.fetchErr = ''; S.fetching = false; S.http = 0; S.fs = false; S.lastRetryAt = 0;
     S.destOverride = null; S.lastNavBlocked = null; S.forwardFallbackUsed = false;   /* v891 — 열 때마다 목적지 초기화 */
     teardownPre();
@@ -986,6 +1181,7 @@
   function close(fromPop) {
     if (!S.open) return;
     if (S.fs) closeFs(true);
+    if (splitActive()) stopSplit();
     S.open = false; S.closes++;
     clearInterval(S.healthTimer); S.healthTimer = 0;
     clearInterval(S.retryTimer); S.retryTimer = 0;
@@ -1018,7 +1214,10 @@
       lastAttach: S.lastAttach ? clone(S.lastAttach) : null,
       pre: S.pre ? { id: S.pre.it.id, name: S.pre.it.name, alive: preAlive(), startedAt: S.pre.startedAt, readyState: S.pre.el ? S.pre.el.readyState : 0, kind: S.pre.kind, isImg: !!S.pre.isImg } : null,
       preCount: S.preCount, preWins: S.preWins, lastPre: S.lastPre ? clone(S.lastPre) : null,
-      mini: { shown: !!(mini && !mini.hidden), rect: rectOf(mini), anim: mini ? getComputedStyle(mini).animationName : '', srcKind: mini ? (mini.getAttribute('data-src-kind') || '') : '' },
+      mini: { shown: !!(mini && !mini.hidden), rect: rectOf(mini), anim: mini ? getComputedStyle(mini).animationName : '', srcKind: mini ? (mini.getAttribute('data-src-kind') || '') : '', split: !!(mini && mini.classList.contains('is-split')) },
+      split: { on: splitActive(), switches: S.splitSwitches || 0, rect: rectOf(id('rk872Split')),
+        a: (S.split && S.split.a) ? { id: S.split.a.id, name: S.split.a.name, cat: S.split.a.cat, catLabel: S.split.a.catLabel, distKm: S.split.a.distKm, stream: shortSrc(S.split.a.stream) } : null,
+        b: (S.split && S.split.b) ? { id: S.split.b.id, name: S.split.b.name, cat: S.split.b.cat, catLabel: S.split.b.catLabel, distKm: S.split.b.distKm, stream: shortSrc(S.split.b.stream) } : null },
       pill: { shown: !!(pill && !pill.hidden), rect: rectOf(pill), text: clean(pill ? pill.textContent : ''), wait: !!(pill && pill.classList.contains('is-wait')) },
       video: v ? { ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, err: !!v.error, src: shortSrc(v.currentSrc || v.src || '') } : null,
       fsEl: fs ? { hidden: fs.hidden } : null,

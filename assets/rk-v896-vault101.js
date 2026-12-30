@@ -1632,6 +1632,16 @@
       var rec = { kind: 'doc', name: String(name || '서류'), bytes: blob.size || 0, mime: blob.type || 'image/png', ts: now(), event: '동의서', note: String(note || ''), dur: 0, thumb: '', blob: blob, source: 'doc' };
       return putItem(rec, {});
     },
+    /* v899 — 카메라 영상 녹화(Blob)를 자체 보관함(영상)에 조용히 저장 — 자동 다운로드(크롬 배너) 0.
+       내려받기는 사용자가 보관함에서 [폰에 저장]을 직접 누를 때만. */
+    addVideoBlob: function (name, blob, ms, fileName) {
+      if (!blob || !blob.size) return null;
+      var dur = Math.round((Number(ms) || 0) / 1000);
+      if (dur > VIDEO_MAX_SEC + 0.5) { toast('영상은 ' + VIDEO_MAX_SEC + '초까지 보관할 수 있어요 · 나눠서 촬영해 주세요'); return null; }
+      var rec = { kind: 'video', name: String(name || '영상 촬영'), bytes: blob.size || 0, mime: blob.type || 'video/webm', ts: now(), event: '현장', dur: dur, thumb: '', blob: blob, source: 'record', note: String(fileName || '').slice(0, 200) };
+      putItem(rec, { silent: true });
+      return rec;
+    },
     simulateUsed: function (bytes) { S.simUsed = Math.max(0, Number(bytes) || 0); renderVault(); return { used: totalDisplayUsed(), warn: warnOn() }; },
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,

@@ -26,7 +26,7 @@
     plusOpen: false, plusOpens: 0,
     mic: 'idle', micChanges: 0,
     viewbar: false, viewbarView: '',
-    album: { saved: 0, autoSaved: 0, auto: true, open: false, count: 0, reana: 0, invoiceN: 0, deleted: 0, errors: [] },
+    album: { saved: 0, autoSaved: 0, auto: false, open: false, count: 0, reana: 0, invoiceN: 0, deleted: 0, errors: [] },
     seen: {}, albumItems: [], wasAnalyzing: false, reanaWait: null, analyzingSeen: false, lastAnaAt: 0, pendingAna: null,
     yt: { rectPatch: 0, widthFix: 0, interceptOpen: 0, interceptSearch: 0, interceptAsk: 0, expanded: 0, lastText: '' },
     invoice: { fills: 0, last: null },
@@ -263,8 +263,19 @@
       });
     });
   }
+  var AUTO_OFF_MIG = 'rk899_autodl_off_v1';
   function galAutoLoad() {
-    /* v896(101번) — 기본 OFF: 촬영본은 자체 보관함(rk101_vault)에 자동 저장되고 폰 갤러리 자동 다운로드(크롬 배너)는 사용자가 켤 때만 */
+    /* v896(101번) — 기본 OFF: 촬영본은 자체 보관함(rk101_vault)에 자동 저장되고 폰 갤러리 자동 다운로드(크롬 배너)는 사용자가 켤 때만
+       v899(#222911·#222922) — «다운로드 안뜨게해» «모든 사용자 안뜨게해»: 모든 사용자 자동 다운로드 기본 OFF.
+       이전 버전에서 ON('1')으로 저장돼 있던 값도 v899 최초 진입 1회 강제로 OFF('0')로 마이그레이션한다.
+       이후 사용자가 «내 현장 사진첩» 설정에서 직접 다시 켜면(galAutoSave(true)) 그 선택은 존중한다. */
+    try {
+      if (!localStorage.getItem(AUTO_OFF_MIG)) {
+        localStorage.setItem(GAL_KEY, '0');
+        localStorage.setItem(AUTO_OFF_MIG, '1');
+        try { window.__rk899AutoDlMig = { from: '1?', to: '0', at: now() }; } catch (eM0) {}
+      }
+    } catch (eM) {}
     try { var v = localStorage.getItem(GAL_KEY); if (v == null) return false; return v === '1'; } catch (e) { return false; }
   }
   function galAutoSave(on) {
@@ -328,6 +339,9 @@
     }
     S.albumItems.unshift(rec); S.album.count = S.albumItems.length;
     idbPut(rec).then(function () { S.album.saved++; log('AlbumSave', { id: rec.id, n: S.album.saved, at: now() }); }, function (e) { S.album.errors.push('put:' + String(e)); });
+    /* v899 — 자동 다운로드 기본 OFF: 조용히 자체 보관함(IndexedDB)에만 저장.
+       사용자가 «내 현장 사진첩»에서 «찍을 때 갤러리 자동 저장»을 직접 켠 경우에만 다운로드(허용된 선택).
+       기본 상태에서는 [갤러리 저장] 버튼을 직접 누를 때만 내려받는다. */
     if (S.album.auto) {
       var ok = triggerGallerySave(rec);
       albToast('자동 저장됨' + (ok ? ' · 갤러리 자동 저장 시도' : ''), !ok);
@@ -402,7 +416,7 @@
     a.setAttribute('role', 'dialog'); a.setAttribute('aria-modal', 'true'); a.setAttribute('aria-label', '내 현장 사진첩');
     a.innerHTML = '<div class="rk854-alb-card">'
       + '<div class="rk854-alb-hd"><b>내 현장 사진첩</b><span id="rk854AlbN">0장</span><button type="button" id="rk854AlbX" aria-label="사진첩 닫기">✕</button></div>'
-      + '<label class="rk854-alb-tog"><span>찍을 때 갤러리 자동 저장</span><input type="checkbox" id="rk854AlbAuto" checked></label>'
+      + '<label class="rk854-alb-tog"><span>찍을 때 갤러리 자동 저장</span><input type="checkbox" id="rk854AlbAuto"></label>'
       + '<p class="rk854-alb-note">이 사진첩은 이 폰(IndexedDB)에만 저장돼요 — 서버비 0원 · 브라우저 캐시·데이터를 전체 삭제하면 사진첩도 같이 지워져요.</p>'
       + '<div class="rk854-alb-list" id="rk854AlbList"></div></div>';
     (document.body || H).appendChild(a);

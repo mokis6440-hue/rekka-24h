@@ -98,8 +98,14 @@
       +       '<video class="rk104-hero-vid" id="rk104HeroVid" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="assets/rekki-3d-perk-up.webm?v=104" type="video/webm"></video>'
       +       '<span class="rk104-hero-floor"></span>'
       +     '</div>'
+      +     '<div class="rk104-ledbar" id="rk104LedBar" role="status" aria-live="polite" aria-label="레키 상태: 듣는 중">'
+      +       '<b class="rk104-led-k">레키</b>'
+      +       '<span class="rk104-led" data-led="listen"><i aria-hidden="true"></i>듣는중</span>'
+      +       '<span class="rk104-led" data-led="think"><i aria-hidden="true"></i>생각중</span>'
+      +       '<span class="rk104-led" data-led="speak"><i aria-hidden="true"></i>실행중</span>'
+      +     '</div>'
       +     '<div class="rk104-caps" id="rk104Caps" aria-live="polite">'
-      +       '<div class="rk104-cap1" id="rk104Cap1">말씀해 주세요</div>'
+      +       '<div class="rk104-cap1" id="rk104Cap1" hidden></div>'
       +       '<div class="rk104-cap2" id="rk104Cap2">듣고 있어요 · 편하게 말씀해 주세요</div>'
       +     '</div>'
       +   '</div>'
@@ -157,7 +163,7 @@
     R.root = id('rk104Root'); R.stage = id('rk104Stage'); R.top = id('rk104Top'); R.voice = id('rk104Voice');
     R.back = id('rk104Back'); R.status = id('rk104Status'); R.statusTx = id('rk104StatusTx'); R.eng = id('rk104Eng'); R.engTx = id('rk104EngTx');
     R.hist = id('rk104HistoryBtn'); R.mini = id('rk104Mini'); R.hero = id('rk104Hero'); R.heroVid = id('rk104HeroVid'); R.heroFb = id('rk104HeroFb');
-    R.caps = id('rk104Caps'); R.cap1 = id('rk104Cap1'); R.cap2 = id('rk104Cap2');
+    R.caps = id('rk104Caps'); R.cap1 = id('rk104Cap1'); R.cap2 = id('rk104Cap2'); R.ledbar = id('rk104LedBar');
     R.panel = id('rk104Panel'); R.toVoice = id('rk104ToVoice'); R.chips = id('rk104Chips');
     R.surTx = id('rk104SurTx'); R.surVal = id('rk104SurVal'); R.total = id('rk104Total'); R.note = id('rk104Note');
     R.actSend = id('rk104ActSend'); R.actDoc = id('rk104ActDoc');
@@ -399,9 +405,16 @@
 
   function applyCaps() {
     var c = readCaps();
-    var u = c.u || '말씀해 주세요';
+    /* v899 — 기본 «나 말씀해 주세요» 빈 자막 제거: 실제 내가 한 말이 있을 때만 cap1 표시 */
+    var u = c.u || '';
     var a = c.a || '듣고 있어요 · 편하게 말씀해 주세요';
-    if (u !== S.lastU) { S.lastU = u; if (R.cap1) R.cap1.textContent = u; }
+    if (u !== S.lastU) {
+      S.lastU = u;
+      if (R.cap1) {
+        R.cap1.textContent = u;
+        R.cap1.hidden = !u;
+      }
+    }
     if (a !== S.lastA) { S.lastA = a; if (R.cap2) R.cap2.textContent = a; }
     var sig = u.length + '|' + a.length + '|' + (window.innerWidth | 0);
     if (sig !== S.lastFit) { S.lastFit = sig; fitCaps(); }
@@ -439,6 +452,7 @@
     if (vs !== S.lastState) {
       S.lastState = vs; R.root.setAttribute('data-state', vs);
       if (R.statusTx) R.statusTx.textContent = ST_TX[vs];
+      if (R.ledbar) R.ledbar.setAttribute('aria-label', '레키 상태: ' + (vs === 'think' ? '생각 중' : (vs === 'speak' ? '실행 중' : '듣는 중')));
     }
     var eng = readEngine();
     if (eng !== S.lastEngine) {

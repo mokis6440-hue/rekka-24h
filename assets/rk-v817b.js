@@ -172,12 +172,13 @@
       var d = new Date(), p = pad2;
       var name = '렉카연대_영상촬영_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + ext;
       var url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { try { a.parentNode && a.parentNode.removeChild(a); } catch (e0) {} }, 800);
-      CAM.lastRec = { ok: true, name: name, bytes: blob.size, ms: ms, mime: mime, url: url, at: nowMs() };
+      /* v899(#222911·#222922) — 녹화 정지 시 자동 <a download> 다운로드(크롬 배너) OFF.
+         기본은 자체 보관함(IndexedDB · 영상)에 조용히 저장. 내려받기는 사용자가 보관함에서 [폰에 저장]을 누를 때만. */
+      var vaultRec = null;
+      try { if (window.__rk101 && typeof window.__rk101.addVideoBlob === 'function') vaultRec = window.__rk101.addVideoBlob('현장 영상 촬영', blob, ms, name); } catch (eV) {}
+      CAM.lastRec = { ok: true, name: name, bytes: blob.size, ms: ms, mime: mime, url: url, at: nowMs(), vault: !!vaultRec, autoDownload: false };
       log('RecDone', CAM.lastRec);
-      camToast('영상 저장 완료 · ' + (Math.round(ms / 100) / 10) + '초 (' + Math.max(1, Math.round(blob.size / 1024)) + 'KB)');
+      camToast((vaultRec ? '영상 저장 완료 · 자체 보관함에 저장했어요 · ' : '영상 저장 완료 · ') + (Math.round(ms / 100) / 10) + '초 (' + Math.max(1, Math.round(blob.size / 1024)) + 'KB)');
     } catch (e1) {
       CAM.lastRec = { ok: false, ms: ms, err: String(e1) };
       log('RecDone', CAM.lastRec);

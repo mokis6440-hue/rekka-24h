@@ -1,0 +1,208 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v899-fixes.css — v899 묶음 (실폰 지적 4 + 음성 화면 3)
+   ──────────────────────────────────────────────────────────────────────────────
+   1) 출동접수 3/3 «접수 확인» 하단 [← 뒤로] | [접수하기] 버튼 크게
+        · 50:50 경계선(#rk67Card 50dvh) 유지 · 38% : 62% 가로 1줄 유지
+        · 높이 clamp(48px, 6.7dvh, 62px) → 412×915 61.3px · 글씨 20px 볼드
+        · «전화로 접수 1599-4984» 초록 박스 패딩/높이 살짝 다듬고, 연락처·이름 간격 살짝 조임
+   2) 내 정보 프로필 아바타 선택 링 ↔ 라벨 겹침 0
+        · .rk101-av-opt gap 10px → 링(3px 바깥) 아래 7px 여유
+   3) 홈 전용 «⇄ 순서 바꾸기» 배지 — 홈 루트 카드 뷰가 아닐 때(음성 화면·레키톡·로드뷰·
+      보관함·내 정보 등) 무조건 display:none
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ A. 3/3 «접수 확인» — 하단 [← 뒤로] | [접수하기] 크게 (20px 볼드) ══════════ */
+html[data-rk67="1"][data-rk67-stage="2"] #rk897Row {
+  gap: 8px !important;
+  margin: 4px 0 0 !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Back {
+  height: clamp(48px, 6.7dvh, 62px) !important;
+  min-height: clamp(48px, 6.7dvh, 62px) !important;
+  font-size: clamp(17px, 2.18dvh, 20px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -.4px !important;
+  border-radius: clamp(13px, 1.7dvh, 17px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Submit {
+  height: clamp(48px, 6.7dvh, 62px) !important;
+  min-height: clamp(48px, 6.7dvh, 62px) !important;
+  font-size: clamp(17px, 2.18dvh, 20px) !important;
+  font-weight: 900 !important;
+  letter-spacing: -.4px !important;
+  border-radius: clamp(13px, 1.7dvh, 17px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Submit::before { width: 11px !important; height: 11px !important; }
+
+/* «전화로 접수 1599-4984» 초록 박스 — 패딩/높이 살짝 다듬기 (버튼보다 작게 유지) */
+html[data-rk67="1"][data-rk67-stage="2"] .rk866-mnotice {
+  padding: clamp(4px, 0.85dvh, 8px) clamp(8px, 1.3dvh, 12px) !important;
+  gap: clamp(3px, 0.55dvh, 5px) clamp(6px, 0.9dvh, 8px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] .rk866-gcall {
+  height: clamp(42px, 5.75dvh, 53px) !important;
+  min-height: clamp(42px, 5.75dvh, 53px) !important;
+  font-size: clamp(15px, 2.15dvh, 20px) !important;
+  margin-top: clamp(2px, 0.45dvh, 4px) !important;
+}
+/* 연락처 · 이름 입력칸 간격 살짝 조임 */
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields {
+  gap: clamp(4px, 0.85dvh, 8px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields label {
+  gap: clamp(6px, 0.8dvh, 8px) !important;
+}
+@media (max-width: 380px) {
+  html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Back,
+  html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Submit { font-size: clamp(17px, 2.18dvh, 20px) !important; }
+}
+@media (max-height: 700px) {
+  html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Back,
+  html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Submit { height: clamp(48px, 6.7dvh, 62px) !important; min-height: clamp(48px, 6.7dvh, 62px) !important; }
+}
+
+/* ══ B. 내 정보 프로필 아바타 — 선택 링 ↔ 라벨 겹침 0 (라벨 위 7px 여유) ═════ */
+html body #rk101Profile .rk101-avgrid .rk101-av-opt {
+  gap: 10px !important;
+}
+html body #rk101Profile .rk101-avgrid .rk101-av-lb {
+  margin-top: 0 !important;
+  line-height: 1.15 !important;
+}
+
+/* ══ C. 홈 전용 «⇄ 순서 바꾸기» — 홈 루트 카드 뷰가 아닐 때 무조건 숨김 ══════ */
+html.rk104-on #rk860zOrderBtn,
+html.rk872-on #rk860zOrderBtn,
+html.rk101-screen-open #rk860zOrderBtn,
+html.rk71-min #rk860zOrderBtn,
+html.rk876-on #rk860zOrderBtn,
+html:not([data-rko="home"]) #rk860zOrderBtn,
+html[data-rko="home"]:not(.rko-home-full) #rk860zOrderBtn {
+  display: none !important;
+}
+
+/* ══ D. 레키로드뷰 상단 CCTV 2분할 (50:50) — hw(고속·전용) + rd(국도) 둘 다 잡힐 때 ══ */
+#rk872Root .rk872-mini.is-split .rk872-vid,
+#rk872Root .rk872-mini.is-split .rk872-img,
+#rk872Root .rk872-mini.is-split .rk872-cap {
+  display: none !important;
+}
+#rk872Root .rk872-mini .rk899-split {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  z-index: 2 !important;
+}
+#rk872Root .rk872-mini .rk899-split[hidden] { display: none !important; }
+#rk872Root .rk872-mini .rk899-spl {
+  position: relative !important;
+  flex: 1 1 50% !important;
+  width: 50% !important;
+  max-width: 50% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background: #0c1b2e !important;
+}
+#rk872Root .rk872-mini .rk899-spl + .rk899-spl {
+  border-left: 0 !important;
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, .85) !important;
+}
+#rk872Root .rk872-mini .rk899-spl-vid,
+#rk872Root .rk872-mini .rk899-spl-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: 50% 50% !important;
+  display: block !important;
+  background: #0c1b2e !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+#rk872Root .rk872-mini .rk899-spl-img[hidden] { display: none !important; }
+#rk872Root .rk872-mini .rk899-spl-cap {
+  position: absolute !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  padding: 22px 7px 7px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  background: linear-gradient(180deg, rgba(4,16,34,0) 0%, rgba(4,16,34,.42) 42%, rgba(4,16,34,.88) 100%) !important;
+  color: #fff !important;
+  pointer-events: none !important;
+}
+#rk872Root .rk872-mini .rk899-spl-chip {
+  display: block !important;
+  max-width: 100% !important;
+  padding: 2px 8px !important;
+  border-radius: 7px !important;
+  background: rgba(6, 20, 40, .62) !important;
+  border: 1px solid rgba(255, 255, 255, .42) !important;
+  -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important;
+  font-size: 12.5px !important; font-weight: 800 !important; letter-spacing: -.25px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important; text-overflow: ellipsis !important;
+  line-height: 1.4 !important;
+  color: #fff !important;
+  box-sizing: border-box !important;
+}
+#rk872Root .rk872-mini .rk899-spl-meta {
+  display: flex !important; align-items: center !important; gap: 4px !important;
+  padding-left: 2px !important;
+  font-size: 10px !important; font-weight: 800 !important; white-space: nowrap !important;
+  color: #eaf6ff !important;
+  overflow: hidden !important;
+}
+#rk872Root .rk872-mini .rk899-spl-meta .rk872-cat { padding: 0 5px !important; border-radius: 5px !important; }
+@media (max-width: 380px) {
+  #rk872Root .rk872-mini .rk899-spl-chip { font-size: 11.5px !important; padding: 1px 7px !important; }
+  #rk872Root .rk872-mini .rk899-spl-meta { font-size: 9px !important; }
+}
+
+/* ══ E. 레키로드뷰 상단 헤더 — «알짜 포털» 버튼 글자 잘림 0 (#222900) ══════════
+   360px/412px 모두: 알짜 포털(🧭 + 글자) · 현위치 버튼이 잘리지 않고,
+   부제목(실시간 앞길 CCTV)만 줄어들며 말줄임 처리된다. */
+#rk872Root .rk872-top.rk-shell-topbar { min-width: 0 !important; }
+#rk872Root .rk872-top .rk872-id {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+#rk872Root .rk872-top .rk872-tit { flex: 0 0 auto !important; white-space: nowrap !important; }
+#rk872Root .rk872-top .rk872-sub {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#rk872Root .rk872-top .rk874-entry {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+#rk872Root .rk872-top .rk874-entry .rk874-entrytx {
+  display: inline !important;
+  white-space: nowrap !important;
+}
+#rk872Root .rk872-top .rk872-loc {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 380px) {
+  #rk872Root .rk872-top.rk-shell-topbar { gap: 5px !important; padding: 0 6px !important; }
+  #rk872Root .rk872-top .rk872-tit { font-size: 15.5px !important; }
+  #rk872Root .rk872-top .rk872-sub { font-size: 10.5px !important; }
+  #rk872Root .rk872-top .rk874-entry { padding: 0 8px !important; font-size: 11px !important; }
+  #rk872Root .rk872-top .rk872-loc { padding: 0 8px !important; font-size: 11px !important; }
+}
