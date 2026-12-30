@@ -206,3 +206,63 @@ html[data-rko="home"]:not(.rko-home-full) #rk860zOrderBtn {
   #rk872Root .rk872-top .rk874-entry { padding: 0 8px !important; font-size: 11px !important; }
   #rk872Root .rk872-top .rk872-loc { padding: 0 8px !important; font-size: 11px !important; }
 }
+
+/* ══ F. 2분할 CCTV 칸별 상태 안내 + 다시 시도 (v899b — 검은 화면 대신 안내 · 자동 재연결) ══ */
+#rk872Root .rk872-mini .rk899-spl-st {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 3 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 6px 8px !important;
+  background: rgba(6, 18, 36, .74) !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  pointer-events: none !important;
+}
+#rk872Root .rk872-mini .rk899-spl-st[hidden] { display: none !important; }
+#rk872Root .rk872-mini .rk899-spl-st.is-dead { background: rgba(6, 18, 36, .90) !important; }
+#rk872Root .rk872-mini .rk899-spl-st b {
+  display: block !important;
+  font-size: 12.5px !important; font-weight: 800 !important; letter-spacing: -.2px !important;
+  color: #ffffff !important; line-height: 1.25 !important;
+}
+#rk872Root .rk872-mini .rk899-spl-st span {
+  display: block !important;
+  font-size: 10px !important; font-weight: 700 !important; letter-spacing: -.1px !important;
+  color: #cfe6ff !important; line-height: 1.3 !important;
+}
+#rk872Root .rk872-mini .rk899-spl-spin {
+  display: block !important;
+  width: 18px !important; height: 18px !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(255, 255, 255, .28) !important;
+  border-top-color: #7dd3fc !important;
+  animation: rk899Spin .9s linear infinite !important;
+}
+#rk872Root .rk872-mini .rk899-spl-st.is-dead .rk899-spl-spin { display: none !important; }
+#rk872Root .rk872-mini .rk899-spl-st .rk899-spl-retry {
+  pointer-events: auto !important;
+  margin-top: 3px !important;
+  height: 28px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .6) !important;
+  background: rgba(255, 255, 255, .18) !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 11px !important; font-weight: 800 !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+#rk872Root .rk872-mini .rk899-spl-st .rk899-spl-retry[hidden] { display: none !important; }
+#rk872Root .rk872-mini .rk899-spl-st .rk899-spl-retry:active { transform: scale(.95) !important; }
+@media (prefers-reduced-motion: reduce) {
+  #rk872Root .rk872-mini .rk899-spl-spin { animation: none !important; }
+}
+@keyframes rk899Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

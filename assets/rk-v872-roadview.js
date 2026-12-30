@@ -24,6 +24,7 @@
 
   var VERSION = '872';
   var WIP_KEY = 'wiproadview';
+  var RKV899DBG = []; function dbg899(k, v) { try { RKV899DBG.push([now(), k, v || '']); if (RKV899DBG.length > 80) RKV899DBG.shift(); window.__rk872Dbg = RKV899DBG; } catch (e0) {} }
   var HYST = 3000;            /* 3초 히스테리시스 (끊김 → 축소 / 재연결 유지 → 펼침) */
   var BAD_TTL = 12000;        /* 실패 칸 재시도 유예 */
   var FWD_DEG = 60;           /* 주행 중 전방 ±60° */
@@ -234,6 +235,7 @@
     +         '<div class="rk899-spl" data-spl="hw" id="rk872SplA">'
     +           '<video class="rk899-spl-vid" id="rk872SplVidA" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
     +           '<img class="rk899-spl-img" id="rk872SplImgA" alt="" hidden>'
+    +           '<div class="rk899-spl-st" id="rk872SplStA" hidden><i class="rk899-spl-spin" aria-hidden="true"></i><b id="rk872SplStTxA">영상 연결 중…</b><span id="rk872SplStSubA">잠시만 기다려 주세요</span><button type="button" class="rk899-spl-retry" id="rk872SplRetryA" hidden>↻ 다시 시도</button></div>'
     +           '<div class="rk899-spl-cap">'
     +             '<b class="rk899-spl-chip" id="rk872SplChipA">도로 CCTV</b>'
     +             '<span class="rk899-spl-meta"><i class="rk872-livedot" aria-hidden="true"></i><span>LIVE</span>'
@@ -244,6 +246,7 @@
     +         '<div class="rk899-spl" data-spl="rd" id="rk872SplB">'
     +           '<video class="rk899-spl-vid" id="rk872SplVidB" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
     +           '<img class="rk899-spl-img" id="rk872SplImgB" alt="" hidden>'
+    +           '<div class="rk899-spl-st" id="rk872SplStB" hidden><i class="rk899-spl-spin" aria-hidden="true"></i><b id="rk872SplStTxB">영상 연결 중…</b><span id="rk872SplStSubB">잠시만 기다려 주세요</span><button type="button" class="rk899-spl-retry" id="rk872SplRetryB" hidden>↻ 다시 시도</button></div>'
     +           '<div class="rk899-spl-cap">'
     +             '<b class="rk899-spl-chip" id="rk872SplChipB">도로 CCTV</b>'
     +             '<span class="rk899-spl-meta"><i class="rk872-livedot" aria-hidden="true"></i><span>LIVE</span>'
@@ -320,8 +323,24 @@
 
     var mini = id('rk872Mini');
     if (mini) {
-      mini.addEventListener('click', function (e) { e.preventDefault(); openFs(); });
+      /* v899b — 2분할 상태에선 «누른 칸»의 카메라를 100% 전체화면으로 확장 (다시 터치 → 원복) */
+      mini.addEventListener('click', function (e) {
+        var t = e.target;
+        try {
+          if (t && t.closest && t.closest('.rk899-spl-retry')) return;   /* 다시 시도 버튼은 자체 처리 */
+          var tile = (t && t.closest) ? t.closest('.rk899-spl') : null;
+          if (tile && splitActive()) {
+            S.cur = (tile.getAttribute('data-spl') === 'rd') ? S.split.b : S.split.a;
+            updateCaption(S.cur);
+          }
+        } catch (eT) {}
+        e.preventDefault(); openFs();
+      });
       mini.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFs(); } });
+      ['a', 'b'].forEach(function (w) {
+        var rb = id(w === 'a' ? 'rk872SplRetryA' : 'rk872SplRetryB');
+        if (rb) rb.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} splitSkip(w); });
+      });
     }
     var pill = id('rk872Pill');
     if (pill) pill.addEventListener('click', function (e) { e.preventDefault(); pillClick(); });
@@ -710,6 +729,7 @@
   }
   function startSplit(sp) {
     if (!S.open || !sp) return false;
+    dbg899('startSplit', (sp.a ? sp.a.id : '') + '/' + (sp.b ? sp.b.id : ''));
     if (!S.split) S.split = { on: false, a: null, b: null, att: { a: null, b: null }, hls: {} };
     if (splitActive() && S.split.a && S.split.b && S.split.a.id === sp.a.id && S.split.b.id === sp.b.id) { splitApplyDom(true); return true; }
     if (splitActive()) S.splitSwitches = (S.splitSwitches || 0) + 1;
@@ -732,6 +752,7 @@
   }
   function stopSplit() {
     if (!S.split) return;
+    dbg899('stopSplit', (S.split.a ? S.split.a.id : '') + '/' + (S.split.b ? S.split.b.id : '') + ' why=' + (S.lastTransition ? S.lastTransition.why : ''));
     for (var k in (S.split.hls || {})) { try { S.split.hls[k].destroy(); } catch (e0) {} }
     S.split.hls = {};
     ['a', 'b'].forEach(function (w) {
@@ -764,6 +785,48 @@
     }
     return null;
   }
+  /* v899b — 검은 화면 대신 상태 안내(+다시 시도)·자동 재연결 */
+  function splitPaintStatus() {
+    if (!splitActive()) return;
+    var t = now();
+    ['a', 'b'].forEach(function (w) {
+      var att = S.split.att[w];
+      var st = id(w === 'a' ? 'rk872SplStA' : 'rk872SplStB');
+      if (!st || !att) return;
+      var alive = splitTileAlive(w, att);
+      if (alive) { if (!st.hidden) st.hidden = true; return; }
+      var dead = att.deadSince ? (t - att.deadSince) : 0;
+      var waiting = dead < 2200;
+      var tx = id(w === 'a' ? 'rk872SplStTxA' : 'rk872SplStTxB');
+      var sb = id(w === 'a' ? 'rk872SplStSubA' : 'rk872SplStSubB');
+      var rb = id(w === 'a' ? 'rk872SplRetryA' : 'rk872SplRetryB');
+      if (tx) tx.textContent = waiting ? '영상 연결 중…' : '영상이 나오지 않아요';
+      if (sb) sb.textContent = waiting ? '잠시만 기다려 주세요' : '다음 카메라로 자동 재연결 중…';
+      if (rb) rb.hidden = waiting;
+      st.classList.toggle('is-dead', !waiting);
+      if (st.hidden) st.hidden = false;
+    });
+  }
+  function splitSkip(w) {
+    if (!splitActive()) return;
+    dbg899('splitSkip', w);
+    var att = S.split.att[w]; if (!att) return;
+    var grp = splitGroupOf(att.it);
+    S.bad[att.it.id] = now();
+    var nx = splitNextOf(grp, att.it.id);
+    if (nx) {
+      if (w === 'a') S.split.a = nx; else S.split.b = nx;
+      S.split.att[w] = splitLoadTile(w, nx);
+      S.splitSwitches = (S.splitSwitches || 0) + 1;
+      S.cur = S.split.a;
+      updateCaption(S.cur);
+      splitPaintStatus();
+    } else {
+      stopSplit();
+      var c = nextCandidate();
+      if (c) attach(c, false); else setPhase('pill', 'split-fail');
+    }
+  }
   function splitHealth() {
     if (!splitActive()) return;
     var t = now();
@@ -791,6 +854,7 @@
         return;
       }
     }
+    splitPaintStatus();
   }
 
   function teardownAttempt() {
@@ -1008,6 +1072,7 @@
   }
 
   function onItems(list, err) {
+    dbg899('onItems', (list ? list.length : 0) + ' err=' + (err || ''));
     var p = curPos();
     S.pos = p; S.headingNow = curHeading();
     S.items = normalize(list, p);
@@ -1068,6 +1133,7 @@
   /* ── 10. 위치·방향 변화 시 재정렬 ───────────────────────────────────────── */
   function reorder(reason) {
     if (!S.open) return;
+    dbg899('reorder', reason || '');
     var p = curPos(), h = curHeading();
     var key = p.lat.toFixed(4) + ',' + p.lng.toFixed(4) + ',' + (h == null ? '-' : Math.round(h / 10));
     if (reason !== 'force' && key === S.reorderKey) return;
