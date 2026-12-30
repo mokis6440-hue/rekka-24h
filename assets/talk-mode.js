@@ -6290,6 +6290,23 @@
       finishWithReply(backVia0 ? '네! 이전 화면으로 돌아갔어요.' : '돌아갈 이전 화면이 없어요. 지금 홈 화면이에요.', { intent: 'back', command: 'goBackView' }, null);
       return;
     }
+    /* v903 69번 — 말로 출동접수: 증상+접수 의도 → 3/3 [접수하기] 직행(3초 자동 접수·[취소]) → 접수 즉시 실시간 관제 자동 연결 */
+    if (window.__rk903v && typeof window.__rk903v.match === 'function') {
+      var v69 = null; try { v69 = window.__rk903v.match(text); } catch (eV69) { v69 = null; }
+      if (v69) {
+        if (state.rec) stopRec('cancel');
+        if (state.speaking) stopSpeak(false);
+        if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+        state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+        noteActivity(); updateAuto(); updateRekki();
+        addBubble('user', text);
+        state.history.push({ role: 'user', content: text });
+        var v69res = null; try { v69res = window.__rk903v.open({ code: v69.code, label: v69.label, text: text }); } catch (eV69b) { v69res = null; }
+        var v69ok = !!(v69res && v69res.ok);
+        finishWithReply(v69ok ? (v69res.reply || ('네! ' + v69.label + ' 접수 화면으로 바로 갑니다.')) : '출동 접수 화면을 열지 못했어요 — 잠시 뒤 다시 말해 주세요.', { intent: 'dispatch69', command: 'voice_dispatch_69' }, null);
+        return;
+      }
+    }
     /* v809 — 정품 모듈 직통 말귀(단톡방·원링크 출동 상황실·기사 관제·CCTV 4+1/녹화/카메라 지도) */
     var dmCmd0 = matchDirectModuleCmd(text);
     if (dmCmd0) {

@@ -1,0 +1,68 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v903-voice69.css — v903 69번 «말로 출동접수 → 3/3 직행 → 3초 자동 접수(취소 가능) → 실시간 관제»
+   ──────────────────────────────────────────────────────────────────────────
+   · 3/3(#rk67 stage 2)에서만 보이는 큰 3초 카운트다운 바(#rk903Cd) + [취소]
+   · 69번 음성 직행(data-rk903cd="1") 동안에는 기존 «회원 확인» 안내 박스(#rk866ModeNotice)를
+     같은 자리에서 카운트다운 바로 교체 — 높이·여백 그대로(스크롤 0 · 겹침 0)
+   · 기존 수동 1/3 → 2/3 → 3/3 화면은 data-rk903cd 가 없으면 1px도 바뀌지 않는다
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk903Cd { display: none; }
+
+html[data-rk903cd="1"] #rk67 #rk866ModeNotice { display: none !important; }
+
+html[data-rk903cd="1"] #rk67 #rk903Cd {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; box-sizing: border-box;
+  margin: 0 0 4px; padding: 6px 8px 6px 9px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff8e1 0%, #ffe4b8 100%);
+  border: 1.5px solid #f59e0b;
+  color: #7c2d12;
+  box-shadow: 0 8px 18px -12px rgba(180, 83, 9, .7), inset 0 1px 0 rgba(255, 255, 255, .7);
+  flex: 0 0 auto;
+}
+html[data-rk67-stage="2"] #rk67 #rk67Body > #rk903Cd { margin-top: auto; }
+
+#rk903Cd .rk903cd-ring { position: relative; flex: 0 0 auto; width: 42px; height: 42px; }
+#rk903Cd .rk903cd-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+#rk903Cd .rk903cd-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
+#rk903Cd .rk903cd-bg { stroke: rgba(245, 158, 11, .28); }
+#rk903Cd .rk903cd-fg { stroke: #ea580c; stroke-dasharray: 113.1; stroke-dashoffset: 0; }
+#rk903Cd.is-run .rk903cd-fg { animation: rk903Ring 3s linear forwards; }
+@keyframes rk903Ring { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 113.1; } }
+#rk903Cd .rk903cd-num {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  font-size: 23px; font-weight: 900; line-height: 1; color: #c2410c; font-variant-numeric: tabular-nums;
+}
+#rk903Cd .rk903cd-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+#rk903Cd .rk903cd-tx b { font-size: 14.5px; font-weight: 900; letter-spacing: -.3px; color: #9a3412; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk903Cd .rk903cd-tx span { font-size: 11.5px; font-weight: 800; color: #b45309; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk903Cd .rk903cd-cancel {
+  flex: 0 0 auto; min-width: 60px; height: 44px; padding: 0 12px;
+  border-radius: 12px; border: 1.5px solid #dc2626; background: #fff; color: #dc2626;
+  font-family: inherit; font-size: 15.5px; font-weight: 900; letter-spacing: -.2px; cursor: pointer;
+}
+#rk903Cd .rk903cd-cancel:active { transform: scale(.96); background: #fee2e2; }
+
+/* [취소] 이후 — 자동 접수만 멈추고 3/3 수동 확인 화면은 그대로 */
+html[data-rk903cd="1"] #rk67 #rk903Cd.is-cancel {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  border-color: #94a3b8; box-shadow: none;
+}
+#rk903Cd.is-cancel .rk903cd-ring { display: none; }
+#rk903Cd.is-cancel .rk903cd-tx b { color: #334155; }
+#rk903Cd.is-cancel .rk903cd-tx span { color: #475569; }
+#rk903Cd.is-cancel .rk903cd-cancel { display: none; }
+
+/* 좁은 폰(360) — 한 줄 유지 + 넘침 0 */
+@media (max-width: 380px) {
+  #rk903Cd .rk903cd-ring { width: 36px; height: 36px; }
+  #rk903Cd .rk903cd-num { font-size: 20px; }
+  #rk903Cd .rk903cd-tx b { font-size: 13px; }
+  #rk903Cd .rk903cd-tx span { font-size: 10.5px; }
+  #rk903Cd .rk903cd-cancel { min-width: 54px; height: 40px; font-size: 14.5px; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk903Cd.is-run .rk903cd-fg { animation: none; }
+}
