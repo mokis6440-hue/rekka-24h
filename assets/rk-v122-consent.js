@@ -856,6 +856,8 @@
   window.__rk122 = {
     version: VERSION, WAIVER: { title: WAIVER_TITLE, body: WAIVER_BODY },
     open: open, close: closeAll, back: requestBack, next: goNext, save: save, fit: fit,
+    /* v904 (72번 · #227362) — «동의서 싸인 띄워 줘» 음성 직행: 1/3·2/3 건너뛰고 3/3 전자서명란으로 바로 */
+    openSign: function (opts) { open(opts || { from: 'voice904' }); if (S.step !== 2) advance(2); return state(); },
     setAmount: function (v) { S.amount = digits(v); var a = id('rk122Amount'); if (a) a.value = S.amount; paintAmt(); return S.amount; },
     setVat: function (m) { S.vat = (m === 'in') ? 'in' : 'ex'; paintAmt(); return S.vat; },
     state: state

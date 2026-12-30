@@ -5982,6 +5982,27 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* ══ v904 — 70~74번 통합 음성 명령 허브(채팅·음성 «말로 다 한다» 공통 한 줄 입력 → 즉시 매칭·실행)
+       · 70 CCTV N개 멀티뷰 · 71 레키로드뷰+도착지 · 72 동의서 서명 직행 / 내역표·견적표 자동 생성
+       · 73 단일 조각 분리 팝업(요금표 구간 체크·서명란·견적 금액·내 정보 칸) → rk-v904-hub.js */
+    try {
+      if (window.__rk904Hub && typeof window.__rk904Hub.tryHandle === 'function') {
+        var h904 = window.__rk904Hub.tryHandle(text, opts);
+        if (h904) {
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          try { state.lastUserText = text; } catch (e904a) {}
+          try { if (typeof h904.run === 'function') h904.run(text); } catch (e904b) { try { window.__rk904Hub.errors.push('run:' + e904b); } catch (e904c) {} }
+          finishWithReply(h904.reply || '네!', { intent: h904.intent || 'rk904', command: h904.command || 'rk904' }, null);
+          return;
+        }
+      }
+    } catch (e904) { try { window.__rk904Hub.errors.push('hook:' + e904); } catch (e904d) {} }
     /* ══ 112번 초고속 1단계 기본 모드 — 카메라 단순 제어는 서버 왕복(2·3단계) 없이 0.05초 로컬 직행 ══
        · 1단계(여기 · rk-cam112.js): “사진 좀 찍어 봐/카메라 열어/비춰 봐” → 즉시 오픈(+계속 말로 자동 ON) · “찍어/촬영/찰칵” → 즉시 셔터 · “닫아/창 닫아/분석창 닫아/그만” → 분석결과→메뉴→카메라 순 즉시 닫기
        · 2단계 연동 포인트: rk-command-router-v848.parseCameraCommand(짧은 멘트) · /api/intent (복합 명령)

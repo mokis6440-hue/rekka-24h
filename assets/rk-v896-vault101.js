@@ -1777,10 +1777,10 @@
     } else if (it.blob && it.blob.size && (it.kind === 'video' || it.kind === 'voice')) {
       /* 비디오·음성은 썸네일 우선, 없으면 아이콘 */
     }
-    if (src && it.thumb) {
-      img.src = src; img.hidden = false; if (ph) ph.hidden = true;
-    } else if (it.thumb) {
-      img.src = it.thumb; img.hidden = false; if (ph) ph.hidden = true;
+    /* v904 (#227519) — blob(원본 사진)만 있고 thumb 가 비어도 사진을 그대로 보여 준다(placeholder 오판 0) */
+    if (src) {
+      if (img.getAttribute('src') !== src) img.src = src;
+      img.hidden = false; if (ph) ph.hidden = true;
     } else {
       img.hidden = true; if (ph) {
         ph.hidden = false;
@@ -2696,6 +2696,13 @@
     select: toggleSel,
     clearSel: function () { S.sel = {}; renderVault(); return true; },
     openDetail: openDetail,
+    /* v904 — 74번 전체보기 라이트박스/분리 조각이 항목 원본(blob·치수·안내문)을 읽는 공식 통로 */
+    getItem: function (x) {
+      var it = itemById(x); if (!it) return null;
+      return { id: it.id, kind: it.kind, name: it.name, ts: it.ts, bytes: it.bytes, w: it.w || 0, h: it.h || 0, dur: it.dur || 0,
+        mime: it.mime || '', note: it.note || '', event: eventOf(it), thumb: it.thumb || '',
+        blob: (it.blob && it.blob.size) ? it.blob : null, sim: !!it.sim, source: it.source || '' };
+    },
     act: act,
     holdScreen: function (on) { S.holdScreen = !!on; return S.holdScreen; },
     addTestItem: addTestItem,

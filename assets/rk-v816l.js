@@ -817,6 +817,9 @@
   function onUserBubbleText(text) {
     var s = clean(text);
     if (!s) return;
+    /* v904 — 70~74번 통합 음성 허브(window.__rk904Hub)가 맡은 한 줄은 여기서 또 열지 않는다
+       («CCTV 10개 틀어» → 허브 CCTV 그리드와 동시에 옛 4+1 CCTV 화면이 겹쳐 열리던 중복 0) */
+    try { if (window.__rk904Hub && typeof window.__rk904Hub.ownsText === 'function' && window.__rk904Hub.ownsText(s)) return; } catch (e904g) {}
     log('UserSaid', { text: s.slice(0, 120), at: now() });
     /* ① 음성방 안에서의 말 */
     if (roomState.open) {

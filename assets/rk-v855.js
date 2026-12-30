@@ -975,6 +975,9 @@
     var T = window.__talk; if (!T) return false;
     var s = String(txt || '').replace(/\s+/g, ' ').trim();
     if (!s) return false;
+    /* v904 — 72번 «동의서 싸인 띄워 줘» 는 통합 음성 허브(window.__rk904Hub → 122번 3/3 서명란 직행)가 맡는다.
+       옛 서명 경로가 같이 열어 구난동의서 문서 세트·옛 서명 패드를 이중으로 띄우지 않게 */
+    try { if (window.__rk904Hub && typeof window.__rk904Hub.ownsText === 'function' && window.__rk904Hub.ownsText(s)) return false; } catch (e904g) {}
     if (!/(서명|싸인|사인)/.test(s)) return false;
     if (!/동의서/.test(s)) return false;
     if (/(지워|지우|삭제|비워|빼\s*줘|빼줘|취소)/.test(s)) return false;
