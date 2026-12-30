@@ -390,6 +390,15 @@
 @media (max-width: 380px) {
   .rk891-now { left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); height: 54px; font-size: 17.5px; border-radius: 16px; }
 }
+/* v904 — PC/TV(≥900) 넓은 화면에서 등장 팝 애니메이션 scale(1.04)가 좌우 끝을 넘어가던 것 보정 (화면 밖 -14px 잘림 0) */
+@media (min-width: 900px) {
+  .rk891-now.is-in { animation: rk891NowPopPc .34s cubic-bezier(.2, 1.35, .4, 1) both; }
+}
+@keyframes rk891NowPopPc {
+  0% { opacity: 0; transform: translateY(16px) scale(.94); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .rk891-now.is-in { animation: none !important; }
   .rk891-now::after { animation: none !important; opacity: 0 !important; }

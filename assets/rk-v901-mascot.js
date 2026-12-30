@@ -2,14 +2,15 @@
    ──────────────────────────────────────────────────────────────────────────────
    v904(75번) — shots/rekki_mascot_motions_v3/ 활동모션 10종 적용:
    58) 홈 «공지사항 TV»(#reelVideo) — 기존 2편(04_cheer_beacon ↔ 08_towing_red_car) 뒤에
-       v3 대표 4편(tire_puncture · engine_repair · mud_rescue · rockstar)을 이어 붙여
-       **총 6편 무한 루프** + 영상 탭 1회 = 다음 클립 스킵!
+       v3 대표 4편(tire_puncture · engine_repair · mud_rescue · rockstar) + 76번 최종 확정
+       로봇→트럭 변신( rekki_transform )을 이어 붙여 **총 7편 무한 루프** + 영상 탭 1회 = 다음 클립 스킵!
        · <video autoplay muted loop playsinline> 대신 «ended → 다음 편» 루프(무음 영상)
        · 포스터 = assets/rekki-mascot/tv_poster.webp (첫 프레임 · iOS 폴백)
    63) 출동접수 「어떤 증상인가요?」 9칸(#rk67SymGrid) + 렉카연대 접수 증상 칩(#dvSymChips)
        → v3 정지컷 320×320 WebP: 고장·정비 engine_repair · 타이어 펑크 tire_puncture ·
          연료·급유 fuel_delivery · 전복·구난 mud_rescue (배터리·견인은 v2 svc_battery/svc_tow 유지)
-       · 이모지/SVG 아이콘 대신 공식 레키 이미지 · 나머지 3칸(사고·잠김·기타)은 기존 유지
+       · 나머지 3칸(사고 accident_scene · 잠금·키 lock_key · 기타 etc_toolbox)도 공식 정지컷으로 채워 **9/9 풀하우스**
+       · 이모지/SVG 아이콘 대신 공식 레키 이미지
    64) 프로필 아바타 레일(#rk101PfIcons)은 rk-v896-vault101.js 가 3D 50종 + 레키 31종을 직접 그림
    59·60) 홈 «말로 다 한다» 배지·음성 화면 후광 정리는 rk-v901-mascot.css 담당
    검증 API: window.__rk901 = { ver, tv(), svc(), weather(), nextTv(), nextOnTap }
@@ -20,7 +21,7 @@
   var VER = '904';
   var BASE = 'assets/rekki-mascot/';
 
-  /* ── 58. 공지사항 TV 재생 목록 — v904: v901 2편 + v3 4편 = 총 6편 무한 루프 ── */
+  /* ── 58. 공지사항 TV 재생 목록 — v904: v901 2편 + v3 4편 + 76번 변신 1편 = 총 7편 무한 루프 ── */
   var TV = {
     clips: [
       BASE + '04_cheer_beacon.mp4?v=904',       /* 0 · v901 응원 경광등 */
@@ -28,7 +29,8 @@
       BASE + 'tire_puncture.mp4?v=904',          /* 2 · v3 타이어 펑크 긴급 수리 */
       BASE + 'engine_repair.mp4?v=904',          /* 3 · v3 엔진 정비 */
       BASE + 'mud_rescue.mp4?v=904',             /* 4 · v3 진흙탕 구난 */
-      BASE + 'rockstar.mp4?v=904'                /* 5 · v3 락스타 */
+      BASE + 'rockstar.mp4?v=904',               /* 5 · v3 락스타 */
+      BASE + 'rekki_transform.mp4?v=904'         /* 6 · 76번 최종 확정 로봇→트럭 변신(6초) */
     ],
     poster: BASE + 'tv_poster.webp?v=901',
     ix: 0, v: null, switches: 0, ends: 0, taps: 0, last: null
@@ -130,7 +132,10 @@
     '빵구': BASE + 'tire_puncture.webp?v=904',      /* 타이어 펑크 — v3 타이어 펑크 */
     '비상급유': BASE + 'fuel_delivery.webp?v=904',  /* 연료·급유 — v3 비상 급유 */
     '구난': BASE + 'mud_rescue.webp?v=904',         /* 전복·구난 — v3 진흙탕 구난 */
-    '견인': BASE + 'svc_tow.webp?v=901'             /* 견인 — v2 유지 */
+    '견인': BASE + 'svc_tow.webp?v=901',            /* 견인 — v2 유지 */
+    '사고': BASE + 'accident_scene.webp?v=904',     /* 사고 — 사고 현장 안전삼각대·손짓 레키 */
+    '잠금해제': BASE + 'lock_key.webp?v=904',       /* 잠금·키 — 문 열어 주는 레키 */
+    '기타': BASE + 'etc_toolbox.webp?v=904'         /* 기타 — 공구함 든 레키 */
   };
   var SV = { sym67: 0, dv: 0, ticks: 0, last: null };
   function svcApply() {
