@@ -234,17 +234,18 @@
     } catch (e0) {}
   }
 
-  /* ── 72번 [작업중] 출동접수 위젯 — 기존 «바로출동요청» 카드는 그대로 두고 별도 카드 추가 ── */
+  /* ── 72번 → v900(47번) 출동접수 위젯 — «바로출동요청» 카드 삭제 후 이 카드 하나로 통합 ──
+     망치·스패너 이모지/[작업중] 배지 제거 → 빨간 경광등·핀 이미지(assets/widgets/03_dispatch.webp) · 깔끔한 «출동접수» */
   var WIP_KEY = 'wipdispatch';
-  var WIP_ITEM = { key: WIP_KEY, label: '[작업중] 출동접수', sub: '지금 만드는 새 출동접수', tag: '작업중', emoji: '🛠️', ico: 'i-dispatch', grad: 'linear-gradient(160deg,#38bdf8 0%,#0284c7 52%,#1e3a8a 100%)', act: '' };
+  var WIP_ICON_SRC = 'assets/widgets/03_dispatch.webp';
+  var WIP_ITEM = { key: WIP_KEY, label: '출동접수', sub: '위치기반 원터치 접수', tag: '', emoji: '', ico: 'i-dispatch', grad: 'linear-gradient(160deg,#fb7185 0%,#e11d48 58%,#9f1239 100%)', act: '' };
   function wipCardHtml() {
-    return '<div class="tr-pf-card is-wip" role="button" tabindex="-1" data-pf="' + WIP_KEY + '" aria-label="작업중 출동접수 — 톡 하면 새 출동접수 열기">'
-      + '<span class="tr-pf-art" style="background:linear-gradient(160deg,#38bdf8 0%,#0284c7 52%,#1e3a8a 100%)">'
-      + '<span class="rk867-wip-emoji" aria-hidden="true">🛠️</span>'
-      + '<span class="rk867-wip-tag" aria-hidden="true">NEW · 작업중</span>'
+    return '<div class="tr-pf-card is-wip" role="button" tabindex="-1" data-pf="' + WIP_KEY + '" aria-label="출동접수 — 톡 하면 출동접수 열기">'
+      + '<span class="tr-pf-art rk867-wip-art">'
+      + '<img class="rk867-wip-img" src="' + WIP_ICON_SRC + '" alt="" draggable="false" aria-hidden="true">'
       + '</span>'
-      + '<span class="tr-pf-lb"><b>[작업중] 출동접수</b></span>'
-      + '<button type="button" class="tr-pf-fav" data-pf="' + WIP_KEY + '" aria-pressed="false" aria-label="[작업중] 출동접수 즐겨찾기">☆</button>'
+      + '<span class="tr-pf-lb"><b>출동접수</b></span>'
+      + '<button type="button" class="tr-pf-fav" data-pf="' + WIP_KEY + '" aria-pressed="false" aria-label="출동접수 즐겨찾기">☆</button>'
       + '</div>';
   }
   function ensureWip() {
@@ -397,7 +398,7 @@
       S.mo67.observe(b, { childList: true });
     } catch (e0) {}
   }
-  /* 72번 — 67 오버레이 열림 감시: [작업중] 출동접수 세션에서만 허용 · 옛 «바로출동» 경로는 즉시 닫아 원복 */
+  /* 72번 — 67 오버레이 열림 감시: 출동접수 위젯 세션에서만 허용 · 옛 «바로출동» 경로는 즉시 닫아 원복 */
   function onAttr67() {
     try {
       var open = htmlEl().getAttribute('data-rk67') === '1';
@@ -437,7 +438,7 @@
       }, 190);
       return;
     }
-    /* 72번 [작업중] 출동접수 위젯 카드 → 새 66·67번 출동접수 열기 */
+    /* v900(47번) 출동접수 위젯 카드 → 새 66·67번 출동접수 열기 */
     var wc = t.closest('#pfDeck .tr-pf-card[data-pf="' + WIP_KEY + '"]');
     if (wc) {
       if (t.closest('.tr-pf-fav')) return;   /* ☆ 즐겨찾기는 기본 동작 */

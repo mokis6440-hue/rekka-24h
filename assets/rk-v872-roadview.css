@@ -65,12 +65,19 @@
   opacity: .96;
 }
 .rk872-mapattr { position: absolute; right: 5px; bottom: 4px; font-size: 8px; font-weight: 700; color: rgba(11, 42, 69, .55); pointer-events: none; }
-.rk872-pin {
-  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px;
+.rk872-pin, .rk872-pinv {
+  position: absolute; left: 50%; top: 50%; width: 56px; height: 56px;
   transform: translate(-50%, -62%);
   filter: drop-shadow(0 5px 6px rgba(10, 45, 90, .35));
-  pointer-events: none; z-index: 2;
+  pointer-events: auto; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent;
 }
+.rk872-pin { object-fit: contain; opacity: 1; transition: opacity .16s linear; }
+/* v900(45번) — 레키로드뷰 현위치 핀: 살아 움직이는 투명 VP9 alpha 영상 + 정지 PNG 폴백 */
+.rk872-pinv {
+  object-fit: contain; background: transparent; opacity: 0; transition: opacity .16s linear;
+}
+.rk872-map.rk872-pin-vok .rk872-pinv { opacity: 1; }
+.rk872-map.rk872-pin-vok .rk872-pin { opacity: 0; }
 .rk872-pinring {
   position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
   border-radius: 50%; background: rgba(14, 165, 233, .28); border: 2px solid rgba(14, 165, 233, .55);

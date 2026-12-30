@@ -532,6 +532,12 @@
     setStage('voice');
     startLoop();
     tryPlay(R.heroVid);
+    /* v900 — 음성 무대 LIFO 1겹 등록: 하드웨어/브라우저 Back 1번 = 음성 화면 닫고 홈으로 */
+    try {
+      if (window.__talk && typeof window.__talk.voiceStackPush === 'function') {
+        window.__talk.voiceStackPush(function () { try { endToHome('back'); } catch (eVs0) {} });
+      }
+    } catch (eVs1) {}
     try { window.__rk104Shown = { at: now(), n: (window.__rk104Shown && window.__rk104Shown.n ? window.__rk104Shown.n + 1 : 1) }; } catch (e) {}
   }
   function hideStage() {
@@ -545,6 +551,8 @@
     if (R.panel) R.panel.setAttribute('aria-hidden', 'true');
     try { if (R.note) R.note.classList.remove('is-on'); } catch (e) {}
     try { if (S.heroVid || R.heroVid) { /* 영상은 계속 대기 */ } } catch (e2) {}
+    /* v900 — 음성 무대 닫힘 = LIFO 1겹 철회 */
+    try { if (window.__talk && typeof window.__talk.voiceStackRemove === 'function') window.__talk.voiceStackRemove(); } catch (eVs2) {}
   }
   function syncActive() {
     if (!R.root) return;

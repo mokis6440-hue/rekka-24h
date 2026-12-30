@@ -47,3 +47,32 @@ html[data-rk8681="1"] body #rk860vRekki .rk871-hv {
 html[data-rk8681="1"] body #rk860vRekki.rk871-react .rk871-hv { opacity: 1 !important; }
 /* 반응 모션 재생 중엔 기본 영상(rk860w)을 잠시 숨긴다 */
 html[data-rk8681="1"][data-rk860w] body #rk860vRekki.rk860w-vok.rk871-react .rk860w-rk-vid { opacity: 0 !important; }
+
+/* ══ v900(45번) — 홈 «말로 다 한다» 대문 레키(#rk103Badge) 모션 순환 겹침 ══
+   · 기본 clean main(assets/rekki-home-v899.webm · 흰 반짝임 0 · 정면 소프트 빔)은 그대로 두고
+     일정 간격으로 MOTIONS 풀(peek_a_boo 숨바꼭질 포함)을 한 겹 덮어 1회 재생 → 끝나면 clean main 복귀
+   · 투명 VP9 alpha 1024² 실루엣(가로 71.5% × 세로 59.5%)을 v899 실루엣(84.4% × 97.4%)과 같은 크기로 맞춤
+     → width 175% · translate(-52%, -50%) (가로 175%×0.715 ≈ 125% = 148%×0.844) */
+html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk900-bmv {
+  position: absolute !important; left: 50% !important; top: 50% !important;
+  width: 175% !important; max-width: none !important; height: auto !important;
+  transform: translate(-52%, -50%) !important;
+  opacity: 0 !important; pointer-events: none !important; user-select: none !important;
+  display: block !important; background: transparent !important;
+  z-index: 2 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  transition: opacity .14s linear !important;
+}
+html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk900-mv-on .rk900-bmv { opacity: 1 !important; }
+/* rk-home103.css 가 뒤에 로드되어 «.badge.is-vok .rk103-badge-vid{opacity:1}» 이 이기므로 한 클래스 더 붙여 특이도를 올린다 */
+html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk900-mv-on.is-vok .rk103-badge-vid,
+html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk900-mv-on.is-vok .rk103-badge-fb { opacity: 0 !important; }
+/* 밤 모드 — clean main 과 같은 빛 부스트 */
+html[data-rko="home"].rko-home-full[data-rk846-theme="night"] body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk900-bmv {
+  filter: brightness(1.10) contrast(1.03) saturate(1.18)
+          drop-shadow(0 0 5px rgba(255, 176, 64, .55))
+          drop-shadow(0 0 13px rgba(255, 138, 28, .32))
+          drop-shadow(0 4px 7px rgba(2, 40, 90, .42)) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk900-bmv { display: none !important; }
+}

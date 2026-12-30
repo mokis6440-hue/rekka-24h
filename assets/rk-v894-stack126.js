@@ -701,6 +701,18 @@
       });
     }
 
+    /* v900 — 새로고침 뒤 복원된 말풍선 사진 카드도 다시 «크게 보기» 가능하게 등록 */
+    try {
+      var rc = document.querySelectorAll('#rk871Bubbles .rk126-card[data-rk126-card]');
+      for (var ci = 0; ci < rc.length; ci++) {
+        var rpid = rc[ci].getAttribute('data-rk126-card');
+        if (!rpid || S.bubbles[rpid]) continue;
+        var rim = rc[ci].querySelector('img');
+        if (!rim || !rim.src) continue;
+        S.bubbles[rpid] = { id: rpid, thumb: rim.src, ts: now(), label: '사진', type: 'photo' };
+      }
+    } catch (eRh) {}
+
     S.built = true;
     renderStack(false);
     layout();

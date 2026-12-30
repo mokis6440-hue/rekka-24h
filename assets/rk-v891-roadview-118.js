@@ -597,8 +597,9 @@
       var foot = id('rk891Foot');
       var footH = 0;
       if (foot && getComputedStyle(foot).display !== 'none') footH = Math.round(foot.getBoundingClientRect().height) || 0;
-      var h = kb ? Math.max(120, Math.round(vh - stTop - mTop - searchH))
-                 : Math.max(160, Math.round(vh - stTop - mTop - searchH - footH));
+      /* v900 50번 — TMAP 100% 풀스크린: 지도 무대(#rk872Stage)가 보이는 화면(visualViewport)을
+         위~아래·좌~우 끝까지 덮는다(inset:0). 검색바·레키 마이크는 지도 위 플로팅이라 높이를 빼지 않는다. */
+      var h = Math.max(120, Math.round(vh));
       var prevH = S.mapH;
       root.style.setProperty('--rk891-vvh', vh + 'px');
       root.style.setProperty('--rk891-vvt', vt + 'px');

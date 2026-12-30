@@ -103,26 +103,20 @@ html[data-rk67="1"] .rk867-ghost > #rk67Wait { flex: 1 1 auto; justify-content: 
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   72번 — 홈 캐러셀 [작업중] 출동접수 위젯 카드 (기존 바로출동요청 카드는 그대로)
+   v900 (47번) — 홈 캐러셀 «출동접수» 위젯 카드
+     · «바로출동요청» 카드 삭제 후 이 카드 하나로 통합(11장 → 10장)
+     · 망치·스패너 이모지/«[작업중]» 배지 삭제 → 빨간 경광등·핀 이미지(03_dispatch.webp)
    ══════════════════════════════════════════════════════════════════════════ */
 .tr-pf-card[data-pf="wipdispatch"] .tr-pf-art {
-  background: linear-gradient(160deg, #38bdf8 0%, #0284c7 52%, #1e3a8a 100%) !important;
+  background: #1a0c10 !important;
 }
-.tr-pf-card[data-pf="wipdispatch"] .rk867-wip-emoji {
-  position: relative; font-size: 54px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(2, 24, 46, .35));
-  animation: trPfFloat 3.6s ease-in-out infinite;
-}
-.tr-pf-card[data-pf="wipdispatch"]:not(.is-c) .rk867-wip-emoji { animation: none; font-size: 40px; }
-.tr-pf-card[data-pf="wipdispatch"] .rk867-wip-tag {
-  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  font-size: 8.5px; font-weight: 900; letter-spacing: .2px; color: #fff; white-space: nowrap;
-  background: rgba(6, 20, 44, .42); border: 1px solid rgba(255, 255, 255, .6); padding: 1px 8px; border-radius: 999px;
+.tr-pf-card[data-pf="wipdispatch"] .tr-pf-art::after { display: none; }
+.tr-pf-card[data-pf="wipdispatch"] .rk867-wip-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  object-fit: cover; object-position: 50% 50%; pointer-events: none; user-select: none; -webkit-user-drag: none;
 }
 .tr-pf-card[data-pf="wipdispatch"] .tr-pf-lb b {
-  font-size: 11.5px; letter-spacing: -.7px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tr-pf-card[data-pf="wipdispatch"] .rk867-wip-emoji { animation: none !important; }
+  font-size: 12.5px; letter-spacing: -.5px;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

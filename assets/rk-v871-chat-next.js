@@ -19,6 +19,11 @@
 
   var VERSION = '871';
   var WIP_KEY = 'wipchat';
+  /* v900 (49번) — 레키톡 메시지·연결 사진·직전 대화 세션 영구 보관 (사용자가 직접 지울 때까지 유지) */
+  var CHAT_KEY = 'rk_talk_chat_871_v1';
+  var CHAT_CAP = 480000;          /* 스냅샷 HTML 상한(문자) — localStorage 안전 · 넘치면 오래된 줄부터 정리 */
+  var PERSIST = null;             /* 시작 시 chatLoad() 결과 */
+  var saveTimer = 0, SAVE_DEBOUNCE = 200;
   var SWIPE_PX = 45;          /* 오른쪽 당기기 답장 임계선 (px) */
   var LP_MS = 500;            /* 롱프레스 컨텍스트 메뉴 (ms) */
   var REKKI_AV = 'assets/rekki-alpha/rk-alpha-idle.png';
@@ -40,7 +45,9 @@
     swipeArms: 0, longPresses: 0, copyClicks: 0, pulses: 0,
     opens: 0, closes: 0, callCount: 0, lastDayKey: '', lastAct: null,
     widget: { added: false }, toastTimer: 0, aiTimers: [],
-    motion: 'idle', motionUntil: 0, motionReacts: 0, motionCycleN: 0, motionLast: null, motionSrc: '', motionHits: {}
+    motion: 'idle', motionUntil: 0, motionReacts: 0, motionCycleN: 0, motionLast: null, motionSrc: '', motionHits: {},
+    session: { startedAt: 0, lastAt: 0, turns: 0, lastUser: '', lastAi: '' },
+    persist: null, restored: 0
   };
 
   var room, bubblesEl, ta, typeWrap, inputBar, mainBtn, replyBar, replyTitle, replyPreview,
@@ -353,6 +360,14 @@
     enginePaint();
     installTouchScroll();
 
+    /* v900 — 저장된 대화·세션 복원 (있으면 seed 대신 복원 · 없으면 기존 seed) */
+    if (PERSIST) { try { chatRestore(); } catch (eRst0) {} }
+    /* 말풍선이 바뀔 때마다(전송·답장·반응·사진 카드) 자동 저장 */
+    try {
+      new MutationObserver(function () { chatScheduleSave(); })
+        .observe(bubblesEl, { childList: true, subtree: true, characterData: true });
+    } catch (eMO) {}
+
     bindEvents();
     bindAvatars();
     S.built = true;
@@ -502,6 +517,8 @@
     bubblesEl.appendChild(row);
     if (opts.voice) S.lastAct = { type: 'voice-bubble', id: idv, text: text, at: now() };
     try { reactText(text, isUser ? 'user' : 'ai'); } catch (eR) {}
+    try { sessionTouch(isUser ? 'user' : 'ai', text, ts); } catch (eS1) {}
+    try { chatScheduleSave(); } catch (eS2) {}
     scrollBottom();
     return row;
   }
@@ -527,11 +544,130 @@
       '<div class="rk871-bwrap"><div class="rk871-line"><div class="rk871-bub">' + esc(text) + '</div>' + timeHtml + '</div><div class="rk871-reacts"></div></div>' +
       '<span class="rk871-swipeico" aria-hidden="true">' + ICO_REPLY + '</span>';
     bubblesEl.appendChild(row);
+    try { sessionTouch(isUser ? 'user' : 'ai', text, ts); } catch (eS3) {}
     scrollBottom();
     return row;
   }
   function rowById(idv) {
     try { return bubblesEl.querySelector('.rk871-row[data-id="' + idv + '"]'); } catch (e) { return null; }
+  }
+
+  /* ── v900 (49번) — 대화·사진 연결·세션 영구 보관 ──────────────────────────
+     · 메시지 목록(말풍선 innerHTML · 사진 카드 dataURL 포함) + 메타(msgSeq·draft) +
+       직전 대화 맥락(session: 시작·마지막 시각 · turns · lastUser · lastAi) + 사진 스택 스냅샷
+     · localStorage 'rk_talk_chat_871_v1' (talk-mode «대화 지워» clearChatStorage 정규식에 일치)
+     · 톡방 닫기 · 새로고침 · 앱 종료(pagehide/visibilitychange) 때마다 저장 · 실패해도 크래시 0 */
+  function sessionTouch(role, text, ts) {
+    try {
+      if (!S.session.startedAt) S.session.startedAt = ts || now();
+      S.session.lastAt = ts || now();
+      S.session.turns = (S.session.turns || 0) + 1;
+      var t = String(text == null ? '' : text).slice(0, 200);
+      if (role === 'user') S.session.lastUser = t; else S.session.lastAi = t;
+    } catch (e) {}
+  }
+  function chatBuildSnapshot() {
+    var html = bubblesEl ? (bubblesEl.innerHTML || '') : '';
+    if (html.length > CHAT_CAP && bubblesEl) {
+      var cl = bubblesEl.cloneNode(true);
+      while (cl.children.length > 2 && cl.innerHTML.length > CHAT_CAP) cl.removeChild(cl.firstChild);
+      html = cl.innerHTML;
+    }
+    var stackSnap = null;
+    try {
+      var st = window.__rk126 && window.__rk126.state ? window.__rk126.state() : null;
+      if (st) stackSnap = { n: st.n, items: (st.items || []).map(function (x) { return { id: x.id, label: x.label, ts: x.ts }; }) };
+    } catch (eSt) {}
+    return {
+      v: 1, at: now(), key: CHAT_KEY,
+      html: html,
+      meta: {
+        msgSeq: S.msgSeq, aiSeq: S.aiSeq, sent: S.sent, lastDayKey: S.lastDayKey,
+        draft: ta ? String(ta.value || '').slice(0, 2000) : '',
+        rows: bubblesEl ? bubblesEl.querySelectorAll('.rk871-row').length : 0
+      },
+      session: clone(S.session),
+      stack: stackSnap
+    };
+  }
+  function chatPersist() {
+    try {
+      if (!bubblesEl) return false;
+      var snap = chatBuildSnapshot();
+      var raw = JSON.stringify(snap);
+      var ok = false, tries = 0;
+      while (!ok && tries < 4) {
+        tries++;
+        try { localStorage.setItem(CHAT_KEY, raw); ok = true; }
+        catch (eq) {
+          /* 용량 초과 → 오래된 줄부터 덜어 재시도(최근 대화는 최대한 보존) */
+          var cl = bubblesEl.cloneNode(true);
+          var drop = Math.max(1, Math.ceil(cl.children.length * 0.25));
+          for (var i = 0; i < drop && cl.children.length > 1; i++) cl.removeChild(cl.firstChild);
+          snap.html = cl.innerHTML;
+          snap.meta.trimmed = (snap.meta.trimmed || 0) + drop;
+          snap.meta.rows = cl.querySelectorAll('.rk871-row').length;
+          raw = JSON.stringify(snap);
+        }
+      }
+      S.persist = { ok: ok, at: now(), bytes: raw.length, rows: snap.meta.rows, key: CHAT_KEY, attempts: tries };
+      return ok;
+    } catch (e) {
+      S.persist = { ok: false, at: now(), err: String(e).slice(0, 120), key: CHAT_KEY };
+      return false;
+    }
+  }
+  function chatScheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { try { chatPersist(); } catch (e) {} }, SAVE_DEBOUNCE);
+  }
+  function chatLoad() {
+    try {
+      var raw = localStorage.getItem(CHAT_KEY) || '';
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      if (!j || typeof j.html !== 'string') return null;
+      return j;
+    } catch (e) { return null; }
+  }
+  function chatRestore() {
+    if (!PERSIST || !bubblesEl) return false;
+    try {
+      bubblesEl.innerHTML = String(PERSIST.html || '');
+      /* 반응 맵 복원 */
+      S.reactions = {};
+      var reacts = bubblesEl.querySelectorAll('.rk871-react');
+      for (var i = 0; i < reacts.length; i++) {
+        var rid = reacts[i].getAttribute('data-rid'), em = reacts[i].getAttribute('data-react');
+        if (rid && em) { (S.reactions[rid] = S.reactions[rid] || []).push(em); }
+      }
+      /* 메시지 id 시퀀스 복원 — 새 메시지·재시드 충돌 0 */
+      var maxN = 0, rows = bubblesEl.querySelectorAll('.rk871-row');
+      for (var k = 0; k < rows.length; k++) {
+        var mm = /^m(\d+)$/.exec(rows[k].getAttribute('data-id') || '');
+        if (mm) maxN = Math.max(maxN, parseInt(mm[1], 10));
+      }
+      var meta = PERSIST.meta || {};
+      S.msgSeq = Math.max(maxN, Number(meta.msgSeq) || 0);
+      S.aiSeq = Number(meta.aiSeq) || 0;
+      S.sent = Number(meta.sent) || 0;
+      S.lastDayKey = meta.lastDayKey || '';
+      if (PERSIST.session) { for (var p in PERSIST.session) S.session[p] = PERSIST.session[p]; }
+      if (ta && meta.draft) { ta.value = String(meta.draft); try { autoGrow(); updateMainBtn(); } catch (e1) {} }
+      S.restored++;
+      S.persist = { ok: true, at: PERSIST.at || 0, bytes: String(PERSIST.html || '').length, rows: rows.length, key: CHAT_KEY, restored: true };
+      try { window.__rk871Restored = { rows: rows.length, turns: S.session.turns, lastUser: S.session.lastUser, at: now() }; } catch (e2) {}
+      return true;
+    } catch (e) {
+      try { S.persist = { ok: false, err: 'restore:' + String(e).slice(0, 80), key: CHAT_KEY }; } catch (e2) {}
+      return false;
+    }
+  }
+  function chatForget() {
+    try { localStorage.removeItem(CHAT_KEY); } catch (e) {}
+    S.persist = { ok: true, cleared: true, at: now(), key: CHAT_KEY };
+    S.session = { startedAt: 0, lastAt: 0, turns: 0, lastUser: '', lastAi: '' };
+    return true;
   }
 
   /* ── 3. 답장 미리보기 바 ───────────────────────────────────────────────── */
@@ -952,7 +1088,8 @@
     S.open = true; S.opens++;
     room.hidden = false;
     layoutCallH();
-    if (!S.msgSeq) seedConversation();
+    if (!S.msgSeq && !S.restored) seedConversation();
+    if (S.restored && ta && ta.value) { try { autoGrow(); updateMainBtn(); } catch (eDraft0) {} }
     S.call.on = false; clearInterval(S.call.timer); S.call.timer = 0; S.call.secs = 0;
     if (headerCall) { headerCall.classList.remove('is-on'); headerCall.setAttribute('aria-pressed', 'false'); }
     paintCallControls();
@@ -976,6 +1113,7 @@
     if (callFull) callFull.hidden = true;
     if (callBar) callBar.hidden = true;
     updateBadge();
+    try { chatPersist(); } catch (ePc) {}
     S.lastAct = { type: 'close', at: now() };
   }
   function openArch() { if (archEl) archEl.hidden = false; S.lastAct = { type: 'arch-open', at: now() }; }
@@ -1038,7 +1176,7 @@
     id('rk871ReplyX').addEventListener('click', function (e) { e.preventDefault(); closeReply(); S.lastAct = { type: 'reply-cancel', at: now() }; });
 
     /* 입력 · 마이크 */
-    ta.addEventListener('input', function () { autoGrow(); updateMainBtn(); });
+    ta.addEventListener('input', function () { autoGrow(); updateMainBtn(); chatScheduleSave(); });
     ta.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
@@ -1168,9 +1306,16 @@
 
   /* ── 12. 시작 ──────────────────────────────────────────────────────────── */
   function init() {
+    try { PERSIST = chatLoad(); } catch (eP0) { PERSIST = null; }
     try { engineLoad(); } catch (eE0) {}
     try { installEngineWatch(); } catch (eE1) {}
     try { document.addEventListener('click', onDocClickCapture, true); } catch (e0) {}
+    /* v900 — 앱 종료·백그라운드 전환·새로고침 직전에도 즉시 저장 */
+    try {
+      window.addEventListener('pagehide', function () { try { chatPersist(); } catch (e1) {} });
+      window.addEventListener('beforeunload', function () { try { chatPersist(); } catch (e2) {} });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) { try { chatPersist(); } catch (e3) {} } });
+    } catch (ePE) {}
     ensureWidget();
     setTimeout(ensureWidget, 350);
     setTimeout(ensureWidget, 1100);
@@ -1195,6 +1340,7 @@
     startRec: function () { if (!S.open) openRoom(); startRec(); },
     stopRec: stopRec,
     sendMessage: sendMessage,
+    persist: chatPersist, restore: chatRestore, forget: chatForget, session: function () { return clone(S.session); },
     motionFor: motionFor, setMotion: setMotion, MOTIONS: MOTIONS, MOTION_RULES: MOTION_RULES, reactText: reactText,
     openReplyById: function (idv) { return openReply(rowById(idv)); },
     closeReply: closeReply,
@@ -1250,7 +1396,8 @@
           last: S.motionLast, src: S.motionSrc, hits: clone(S.motionHits),
           vids: avVideos().map(function (v) { return { src: String(v.currentSrc || v.src || '').split('/').pop(), ready: v.readyState, paused: v.paused, w: v.videoWidth, t: Math.round((v.currentTime || 0) * 100) / 100, host: v.parentNode ? v.parentNode.className : '' }; })
         },
-        lastAct: S.lastAct
+        lastAct: S.lastAct,
+        restored: !!S.restored, persist: clone(S.persist), session: clone(S.session), chatKey: CHAT_KEY
       };
     }
   };

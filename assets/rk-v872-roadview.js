@@ -61,6 +61,7 @@
     lastRetryAt: 0, attachCount: 0,
     pre: null, preCount: 0, preWins: 0, lastPre: null,   /* v874 — 1·2순위 병렬 프리로드 */
     split: null, splitSwitches: 0, splitStartAt: 0,      /* v899 — hw+rd 동시 감지 시 2분할(50:50) */
+    cctvHidden: false, lastGlitch: null,                 /* v900 50번 — 뒤로가기로 CCTV 접음 · 글리치 프레임 감지 기록 */
     geoId: 0, toastTimer: 0, fbTimer: 0,
     widget: { added: false }
   };
@@ -89,6 +90,194 @@
     try { if (window.RkAuroraShell && window.RkAuroraShell.pulse) return window.RkAuroraShell.pulse(); } catch (e0) {}
     try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(8); } catch (e1) {}
     return false;
+  }
+
+  /* ── v900 50번 → 55번 — 역순(LIFO) 뒤로가기 ─────────────────────────────────
+     talk-mode 공통 스택(window.__talk.rkStack)에 «ro» 1겹만 올린다.
+     뒤로가기(상단 < 칩 · Esc · 브라우저/안드로이드 back → popstate → rkOnPop)가 오면
+     깊은 레이어부터 딱 1개씩 역순으로 되감고, 아직 레이어가 남아 있으면 «ro» 겹을 다시 세운다:
+       ① CCTV 100% 확장(#rk872Fs) → 닫고 2분할/1화면으로
+       ② 2분할/1화면(미니창 표시) → 접어서(앞길 CCTV 다시 보기 알약) 칩/기본 화면으로
+       ③ 목적지 검색(검색어 입력값·포커스) → 검색어만 비우고 길안내(목적지·경로 카드)는 유지
+       ④ 길안내(목적지 확정·경로 노선·도착지 카드) → 지우고 레키로드뷰 기본 화면으로
+       ⑤ 레키로드뷰 → 닫고 홈으로
+     55번 — 50번은 ③+④(검색·도착지)를 한 단계로 합쳤으나, 브리프의
+       «CCTV 100% → 2분할/1화면/칩 → 목적지 검색 → 길안내 → 레키로드뷰 닫기 → 홈» 5단계에 맞춰 분리.
+     상단 < 칩(goBack)과 브라우저 뒤로가기(onRoPop)는 같은 unwindOneLayer() 를 쓴다. */
+  var RO_KEY = 'ro';
+  function rkStackArr() { try { return (window.__talk && window.__talk.rkStack) || null; } catch (e0) { return null; } }
+  function roStackIndex() {
+    var st = rkStackArr(); if (!st) return -1;
+    for (var i = 0; i < st.length; i++) if (st[i] && st[i].key === RO_KEY) return i;
+    return -1;
+  }
+  function roStackSync() {
+    try {
+      var st = rkStackArr(); if (!st) return;
+      window.__talkNavDepth = st.length;
+      window.__talkNavPath = st.map(function (x) { return x.key; });
+    } catch (e0) {}
+  }
+  function roStackPush() {
+    var st = rkStackArr(); if (!st) return false;
+    var i0 = roStackIndex();
+    if (i0 >= 0) { st[i0].closeFn = onRoPop; roStackSync(); return true; }
+    st.push({ key: RO_KEY, closeFn: onRoPop });
+    try { history.pushState({ rkTalk: 1, d: st.length, k: RO_KEY }, '', location.href); } catch (e0) {}
+    roStackSync();
+    return true;
+  }
+  function roStackRemove() {
+    var st = rkStackArr(); if (!st) return false;
+    var i = roStackIndex(); if (i < 0) return false;
+    var wasTop = (i === st.length - 1);
+    st.splice(i, 1);
+    roStackSync();
+    if (wasTop) { try { history.back(); } catch (e0) {} }
+    else {
+      var top = st.length ? st[st.length - 1].key : '';
+      try { history.replaceState({ rkTalk: 1, d: st.length, k: top }, '', location.href); } catch (e1) {}
+    }
+    return true;
+  }
+  function cctvExpanded() {
+    var mini = id('rk872Mini');
+    return !!(S.phase === 'mini' && mini && !mini.hidden);
+  }
+  function searchQueryActive() {
+    /* ③ 목적지 검색 레이어 — 검색어 입력값이 있거나 입력칸에 포커스 */
+    var q = id('rk891Q');
+    if (q && (document.activeElement === q || String(q.value || '').length)) return true;
+    return false;
+  }
+  function guideLayerActive() {
+    /* ④ 길안내 레이어 — 목적지 확정(경로 노선·도착지 카드·[길안내 시작]) */
+    return !!dest();
+  }
+  /* 현재 되감을 수 있는 레이어 목록(깊은 순) — 검증 state() 용 */
+  function layersNow() {
+    var a = [];
+    if (S.fs) a.push('fs');
+    if (cctvExpanded()) a.push('cctv');
+    if (searchQueryActive()) a.push('search');
+    if (guideLayerActive()) a.push('guide');
+    return a;
+  }
+  function clearSearchQuery() {
+    /* ③ 목적지 검색 → 검색어만 비운다: 도착지·경로 노선·카드(길안내 레이어)는 그대로 유지 */
+    var q = id('rk891Q');
+    if (q) { try { q.value = ''; q.blur(); } catch (e0) {} }
+    var clr = id('rk891Clear'); if (clr) clr.hidden = true;
+    if (S.destOverride) updateDest();
+    return true;
+  }
+  function collapseCctv() {
+    /* ② 2분할/미니 → 접힘: 스트림 정리 + 알약 «앞길 CCTV 다시 보기» (자동 재펼침·자동 재시도 멈춤) */
+    S.cctvHidden = true;
+    teardownPre();
+    if (splitActive()) stopSplit();
+    if (S.attempt) { teardownAttempt(); S.attempt = null; }
+    setPhase('pill', 'back-collapse');
+    paintPhase();
+    return true;
+  }
+  function clearSearchLayer() {
+    /* ④ 길안내(목적지 확정·경로 노선·도착지 카드) → 레키로드뷰 기본 화면 */
+    var hadDest = !!dest();
+    var q = id('rk891Q');
+    if (q) { try { q.value = ''; q.blur(); } catch (e0) {} }
+    var clr = id('rk891Clear'); if (clr) clr.hidden = true;
+    if (window.__rk891 && typeof window.__rk891.clear === 'function') {
+      try { window.__rk891.clear(!hadDest); } catch (e1) {}
+    } else {
+      S.destOverride = null; updateDest();
+    }
+    return true;
+  }
+  /* 1개 레이어만 되감는다. 되감았으면 true · 레키로드뷰 자체를 닫을 차례면 false */
+  function unwindOneLayer() {
+    if (S.fs) { closeFs(); return true; }                        /* ① CCTV 100% 확장 닫기 → 2분할/1화면 */
+    if (cctvExpanded()) return collapseCctv();                    /* ② 2분할/1화면 → 접힘 알약 «앞길 CCTV 다시 보기» */
+    if (searchQueryActive()) return clearSearchQuery();           /* ③ 목적지 검색(검색어·포커스) → 비움(길안내 유지) */
+    if (guideLayerActive()) return clearSearchLayer();            /* ④ 길안내(목적지·경로 카드) → 기본 로드뷰 */
+    return false;                                                 /* ⑤ 레키로드뷰 닫기 → 홈 */
+  }
+  /* talk-mode rkOnPop → rkStackPop 이 «ro» 겹을 꺼내며 부른다 */
+  function onRoPop() {
+    if (!S.open) return;
+    if (unwindOneLayer()) { roStackPush(); return; }   /* 레이어가 남음 → 다음 뒤로가기를 위해 «ro» 겹 다시 세움 */
+    closeInternal();
+  }
+  /* 상단 < 유리 칩 · Esc — 브라우저 뒤로가기와 완전히 같은 역순 동작 */
+  function goBack() {
+    if (!S.open) return false;
+    if (unwindOneLayer()) return true;
+    roStackRemove();
+    closeInternal();
+    return true;
+  }
+
+  /* ── v900 50번 — CCTV 글리치 프레임(보라색 세로줄) 감지 ──────────────────────
+     v899 LIVE 캡처: 2분할 우측 국도 화면이 보라색 세로줄 반복 프레임으로 깨짐.
+     현재 프레임을 32×18 로 축소 복사해 ① 고채도 보라/자홍 비율 ② 이웃 열 평균색 차이(세로줄)
+     ③ 열 안 세로 균일도 를 재서 «보라 세로줄» 패턴일 때만 glitch=true.
+     · 캔버스가 오염(tainted)·영상 준비 전이면 null → 판정하지 않음(오탐 0).
+     · 같은 칸에서 2회 연속 glitch 일 때만 불량 처리(일시적 한 프레임 오탐 0). */
+  var glitchCanvas = null;
+  function frameGlitch(v) {
+    try {
+      if (!v) return null;
+      var vw = (v.videoWidth || v.naturalWidth) | 0, vh = (v.videoHeight || v.naturalHeight) | 0;
+      if (vw < 16 || vh < 16 || (v.readyState !== undefined && v.readyState < 2) || v.error) return null;
+      if (!glitchCanvas) glitchCanvas = document.createElement('canvas');
+      var CW = 96, CH = 54;
+      if (glitchCanvas.width !== CW) { glitchCanvas.width = CW; glitchCanvas.height = CH; }
+      var g = glitchCanvas.getContext('2d', { willReadFrequently: true });
+      if (!g) return null;
+      g.drawImage(v, 0, 0, CW, CH);
+      var d = g.getImageData(0, 0, CW, CH).data;
+      var colR = [], colG = [], colB = [];
+      var purple = 0, total = CW * CH, x, y;
+      for (x = 0; x < CW; x++) {
+        var sr = 0, sg = 0, sb = 0;
+        for (y = 0; y < CH; y++) {
+          var i = (y * CW + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2];
+          sr += r; sg += gg; sb += b;
+          var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+          var sat = mx ? (mx - mn) / mx : 0;
+          /* 자홍·보라 계열(v899 LIVE 글리치 프레임 실측 R≈170 G≈140 B≈178): R·B가 G보다 크고 B가 R에 가깝다 */
+          if (mx >= 70 && sat >= 0.12 && r >= gg * 1.08 && b >= gg * 1.08 && b >= r * 0.85) purple++;
+        }
+        colR.push(sr / CH); colG.push(sg / CH); colB.push(sb / CH);
+      }
+      var purpleRatio = purple / total;
+      /* 이웃 열 평균색 차이(세로줄) — 정상 영상 실측 2.8~3.3 · 글리치 실측 13.1 */
+      var colDiff = 0, rowVar = 0;
+      for (x = 1; x < CW; x++) {
+        colDiff += Math.abs(colR[x] - colR[x - 1]) + Math.abs(colG[x] - colG[x - 1]) + Math.abs(colB[x] - colB[x - 1]);
+      }
+      colDiff = colDiff / ((CW - 1) * 3);          /* 0~255 */
+      /* 열 안 위→아래 편차 (정상 22~56 · 글리치 5.5 — 낮을수록 세로줄) */
+      for (x = 0; x < CW; x++) {
+        var sd = 0;
+        for (y = 0; y < CH; y++) {
+          var j = (y * CW + x) * 4;
+          sd += Math.abs(d[j] - colR[x]) + Math.abs(d[j + 1] - colG[x]) + Math.abs(d[j + 2] - colB[x]);
+        }
+        rowVar += sd / (CH * 3);
+      }
+      rowVar = rowVar / CW;
+      var purpleStripe = purpleRatio >= 0.50 && colDiff >= 8 && rowVar <= 24;
+      var solidPurple = purpleRatio >= 0.78;
+      var glitch = purpleStripe || solidPurple;
+      return {
+        glitch: glitch,
+        purpleRatio: Math.round(purpleRatio * 100) / 100,
+        colDiff: Math.round(colDiff * 10) / 10,
+        rowVar: Math.round(rowVar * 10) / 10,
+        w: vw, h: vh
+      };
+    } catch (e0) { return null; }
   }
 
   /* ── 1. 거리·방위 계산 (전방 ±60° 우선 선택) ────────────────────────────── */
@@ -321,8 +510,9 @@
     document.body.appendChild(root);
 
     var topBack = id('rk872TopBack'), bottomBack = id('rk872Back');
-    if (topBack) topBack.addEventListener('click', function (e) { e.preventDefault(); close(); });
-    if (bottomBack) bottomBack.addEventListener('click', function (e) { e.preventDefault(); close(); });
+    /* v900 50번 — 상단 < 칩 · (숨긴) 하단 ← 뒤로 모두 역순(LIFO) 1단계 되감기 */
+    if (topBack) topBack.addEventListener('click', function (e) { e.preventDefault(); goBack(); });
+    if (bottomBack) bottomBack.addEventListener('click', function (e) { e.preventDefault(); goBack(); });
 
     var mini = id('rk872Mini');
     if (mini) {
@@ -371,7 +561,7 @@
     window.addEventListener('resize', function () { if (S.open) renderMap(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !S.open) return;
-      if (S.fs) closeFs(); else close();
+      goBack();
     });
   }
 
@@ -445,6 +635,118 @@
     open();
   }
 
+  /* ══ v900(45번) — 레키로드뷰 지도 «현위치» 레키 핀도 살아 움직이는 투명 모션 핀 ══
+     · 기존 46px 정지 PNG(rk-alpha-idle.png) → 56px 투명 VP9 alpha <video> + 정지 PNG 폴백
+     · 22종 행동 모션(peek_a_boo 숨바꼭질 포함) 순환 · 핀 탭 = 다음 모션 + 짧은 진동 · 영상 1개만 */
+  var RP = {
+    BASE: 'assets/rekki-alpha/',
+    POOL: [
+      'idle', 'peek_a_boo', 'happy', 'phone_call', 'thinking', 'earphone_listen', 'cheer', 'open_car',
+      'searching', 'sirens_alert', 'listening', 'calling', 'speaking', 'doc-pull', 'mic_peek_out',
+      'mic_dive_brake', 'sad_empathy', 'rain_drops', 'earmuffs-20261227', 'snow-20261227',
+      'rain-20261227', 'yummy-20261227'
+    ].map(function (n) { return 'rk-alpha-' + n + '.webm'; }),
+    host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0, log: []
+  };
+  function rvPinState() {
+    var v = RP.v, host = RP.host;
+    var R = function (el) { if (!el) return null; var r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top) }; };
+    return {
+      on: !!host, ok: RP.ok, cur: RP.cur, ix: RP.ix, changes: RP.changes, taps: RP.taps, vib: RP.vib, running: !!RP.timer,
+      log: RP.log.slice(-12), box: R(host),
+      video: v ? { w: v.videoWidth, h: v.videoHeight, ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, rect: R(v), src: String(v.getAttribute('data-src') || '') } : null
+    };
+  }
+  function rvPinAlphaOk(v) {
+    try {
+      if (!v || v.readyState < 2 || !v.videoWidth) return false;
+      var c = document.createElement('canvas'); c.width = 24; c.height = 24;
+      var x = c.getContext('2d', { willReadFrequently: true }); if (!x) return false;
+      x.clearRect(0, 0, 24, 24); x.drawImage(v, 0, 0, 24, 24);
+      var p = x.getImageData(0, 0, 1, 1).data, q = x.getImageData(23, 23, 1, 1).data, r = x.getImageData(23, 0, 1, 1).data, s = x.getImageData(0, 23, 1, 1).data;
+      var z = 0, a = [p[3], q[3], r[3], s[3]]; for (var i = 0; i < 4; i++) if (a[i] <= 16) z++;
+      return z >= 2;
+    } catch (e) { return false; }
+  }
+  function rvPinVibrate() {
+    try { if (navigator && typeof navigator.vibrate === 'function') { navigator.vibrate(12); RP.vib++; } } catch (e) {}
+  }
+  function rvPinPlay(file, byTap) {
+    var v = RP.v; if (!v || !file) return;
+    RP.cur = file;
+    if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
+    try { v.setAttribute('data-src', file); v.src = RP.BASE + file; v.load(); } catch (e) {}
+    var p = null; try { p = v.play(); } catch (e2) {}
+    if (p && p.catch) p.catch(function () {});
+    RP.log.push({ f: file, at: Date.now(), tap: byTap ? 1 : 0 });
+    if (RP.log.length > 30) RP.log.shift();
+    RP.changes++;
+  }
+  function rvPinKeep(file) {
+    var v = RP.v; if (!v || !file) return;
+    RP.cur = file;
+    if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
+    try { v.setAttribute('data-src', file); v.src = RP.BASE + file; v.load(); } catch (e) {}
+    var p = null; try { p = v.play(); } catch (e2) {}
+    if (p && p.catch) p.catch(function () {});
+  }
+  function rvPinNext(byTap) {
+    if (!RP.host || !RP.v) return '';
+    RP.ix = (RP.ix + 1) % RP.POOL.length;
+    rvPinPlay(RP.POOL[RP.ix], byTap);
+    return RP.cur;
+  }
+  function rvPinArm(v) {
+    if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
+    var dur = 5;
+    try { if (isFinite(v.duration) && v.duration > 0) dur = v.duration; } catch (e0) {}
+    var ms = Math.min(Math.max(dur * 1000 + 700, 3000), 12000);
+    RP.timer = setTimeout(function () {
+      if (RP.v !== v) return;
+      if (document.hidden || !S.open) { RP.timer = setTimeout(rvPinNext, 1500); return; }
+      rvPinNext(false);
+    }, ms);
+  }
+  function rvPinStop() {
+    if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
+    try { if (RP.v) RP.v.pause(); } catch (e) {}
+  }
+  function rvPinMount() {
+    var host = id('rk872Map'); if (!host) return;
+    var v = host.querySelector('.rk872-pinv'); if (!v) return;
+    if (RP.host === host && RP.v === v) { if (!RP.timer) rvPinArm(v); return; }
+    rvPinStop();
+    var first = RP.ix < 0;
+    RP.host = host; RP.v = v; RP.ok = false;
+    host.classList.remove('rk872-pin-vok');
+    v.addEventListener('loadeddata', function () {
+      if (RP.v !== v) return;
+      if (rvPinAlphaOk(v)) { RP.ok = true; host.classList.add('rk872-pin-vok'); }
+      else { RP.ok = false; host.classList.remove('rk872-pin-vok'); }
+    });
+    v.addEventListener('error', function () {
+      if (RP.v !== v) return;
+      RP.ok = false; try { host.classList.remove('rk872-pin-vok'); } catch (e) {}
+      if (RP.timer) clearTimeout(RP.timer);
+      RP.timer = setTimeout(function () { if (RP.v === v) rvPinNext(false); }, 1200);
+    });
+    v.addEventListener('loadedmetadata', function () { if (RP.v === v) rvPinArm(v); });
+    if (first) { RP.ix = -1; rvPinNext(false); }
+    else { rvPinKeep(RP.POOL[RP.ix]); }
+  }
+  try {
+    document.addEventListener('pointerdown', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('#rk872Map .rk872-pin, #rk872Map .rk872-pinv') : null;
+      if (t) { try { ev.stopPropagation(); } catch (e0) {} }
+    }, true);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('#rk872Map .rk872-pin, #rk872Map .rk872-pinv') : null;
+      if (!t) return;
+      ev.preventDefault(); ev.stopPropagation();
+      RP.taps++; rvPinVibrate(); rvPinNext(true);
+    }, true);
+  } catch (eRP) {}
+
   /* ── 5. 지도 (OSM 타일 · 현재 위치 핀) ──────────────────────────────────── */
   function mercX(lng, world) { return ((lng + 180) / 360) * world; }
   function mercY(lat, world) {
@@ -474,10 +776,13 @@
       }
     }
     html += '<span class="rk872-pinring" aria-hidden="true"></span>';
+    html += '<video class="rk872-pinv" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>';
     html += '<img class="rk872-pin" alt="" draggable="false" src="' + REKKI_PIN + '">';
     html += '<span class="rk872-mapattr">© OpenStreetMap</span>';
     host.innerHTML = html;
     S.mapTiles = (html.match(/rk872-tile/g) || []).length;
+    try { rvPinMount(); } catch (ePM) {}
+    setTimeout(function () { try { rvPinMount(); } catch (ePM2) {} }, 140);
   }
 
   /* ── 6. 캡션·상태 표시 ─────────────────────────────────────────────────── */
@@ -635,9 +940,11 @@
       var wantPill = (S.phase === 'pill' || S.phase === 'connecting');
       pill.hidden = !wantPill;
       if (wantPill) {
+        var hiddenC = (!!S.cctvHidden && S.phase === 'pill');
         pill.classList.toggle('is-wait', S.phase === 'connecting');
-        if (tx) tx.textContent = S.phase === 'connecting' ? '영상 연결 중…' : '영상 대기 중 · 재시도';
-        pill.setAttribute('aria-label', S.phase === 'connecting' ? '앞길 영상 연결 중' : '영상 대기 중 — 탭하면 다시 연결');
+        pill.classList.toggle('is-hidden-cctv', hiddenC);
+        if (tx) tx.textContent = S.phase === 'connecting' ? '영상 연결 중…' : (hiddenC ? '앞길 CCTV 다시 보기' : '영상 대기 중 · 재시도');
+        pill.setAttribute('aria-label', S.phase === 'connecting' ? '앞길 영상 연결 중' : (hiddenC ? '앞길 CCTV 다시 보기 — 탭하면 다시 연결' : '영상 대기 중 — 탭하면 다시 연결'));
       }
     }
   }
@@ -841,7 +1148,43 @@
     for (var i = 0; i < ws.length; i++) {
       var w = ws[i], att = S.split.att[w];
       if (!att) continue;
-      if (splitTileAlive(w, att)) { att.deadSince = 0; att.everAlive = 1; att.aliveSince = att.aliveSince || t; continue; }
+      if (splitTileAlive(w, att)) {
+        att.deadSince = 0; att.everAlive = 1; att.aliveSince = att.aliveSince || t;
+        /* v900 — 보라색 세로줄 글리치 프레임: 1초 간격 샘플 · 2회 연속이면 그 칸만 다음 후보로 교체 */
+        if (!att.gAt || (t - att.gAt) >= 1000) {
+          att.gAt = t;
+          var elG = splitTileEls(w), vG = elG && elG.vid;
+          var gf = (vG && !vG.hidden) ? frameGlitch(vG) : null;
+          if (gf && gf.glitch) {
+            att.gHits = (att.gHits || 0) + 1;
+            if (att.gHits >= 2) {
+              att.gHits = 0;
+              S.counters.glitch = (S.counters.glitch || 0) + 1;
+              S.lastGlitch = { w: w, id: att.it.id, name: att.it.name, at: t, info: gf };
+              dbg899('glitch-split', w + ' ' + att.it.id + ' p=' + gf.purpleRatio + ' cd=' + gf.colDiff + ' rv=' + gf.rowVar);
+              S.bad[att.it.id] = t;
+              var grpG = splitGroupOf(att.it);
+              var nxG = splitNextOf(grpG, att.it.id);
+              if (nxG) {
+                if (w === 'a') S.split.a = nxG; else S.split.b = nxG;
+                S.split.att[w] = splitLoadTile(w, nxG);
+                S.splitSwitches = (S.splitSwitches || 0) + 1;
+                S.cur = S.split.a;
+                updateCaption(S.cur);
+                splitPaintStatus();
+                continue;
+              }
+              stopSplit();
+              var cG = nextCandidate();
+              if (cG) attach(cG, false); else setPhase('pill', 'split-glitch');
+              return;
+            }
+          } else {
+            att.gHits = 0;
+          }
+        }
+        continue;
+      }
       if (!att.deadSince) att.deadSince = t;
       var elS = splitTileEls(w), errS = !!(elS.vid && elS.vid.error);
       var graceS = att.everAlive ? HYST : (errS ? 2500 : FIRST_HYST);
@@ -1036,6 +1379,21 @@
     dbg899('fsRetry', S.cur.id);
     return true;
   }
+  /* v900 — 전체화면 글리치 프레임: 전체화면을 닫고 그 카메라를 건너뛴다 */
+  function fsGlitchSkip() {
+    var c = S.cur; if (!c) { closeFs(true); return; }
+    var w = null;
+    if (splitActive()) {
+      if (S.split.a && S.split.a.id === c.id) w = 'a';
+      else if (S.split.b && S.split.b.id === c.id) w = 'b';
+    }
+    closeFs(true);
+    S.bad[c.id] = now();
+    if (w) { splitSkip(w); return; }
+    if (S.attempt && S.attempt.it && S.attempt.it.id === c.id) { failCurrent('glitch-frame'); return; }
+    var nx = nextAfterCurrent();
+    if (nx) attach(nx, false);
+  }
   function fsHealth() {
     if (!S.fs) return;
     var fv = id('rk872FsVid');
@@ -1051,6 +1409,22 @@
     if (alive) {
       S.fsDeadSince = 0; S.fsEverAlive = 1;
       if (st && !st.hidden) st.hidden = true;
+      /* v900 — 전체화면 글리치 프레임(보라 세로줄): 2회 연속이면 닫고 그 카메라를 건너뛴다 */
+      if (!S.fsGAt || (t - S.fsGAt) >= 1200) {
+        S.fsGAt = t;
+        var gfF = frameGlitch(fv);
+        if (gfF && gfF.glitch) {
+          S.fsGHits = (S.fsGHits || 0) + 1;
+          if (S.fsGHits >= 2) {
+            S.fsGHits = 0;
+            S.counters.glitch = (S.counters.glitch || 0) + 1;
+            S.lastGlitch = { w: 'fs', id: S.cur ? S.cur.id : '', name: S.cur ? S.cur.name : '', at: t, info: gfF };
+            dbg899('glitch-fs', (S.cur ? S.cur.id : '') + ' p=' + gfF.purpleRatio + ' cd=' + gfF.colDiff);
+            fsGlitchSkip();
+            return;
+          }
+        } else { S.fsGHits = 0; }
+      }
       return;
     }
     if (!S.fsDeadSince) S.fsDeadSince = t;
@@ -1086,6 +1460,23 @@
       a.deadSince = 0; a.everAlive = 1;
       if (!a.aliveSince) a.aliveSince = t;
       teardownPre();   /* 1순위가 살아 있음 → 2순위 프리로드 정리 */
+      /* v900 — 보라색 세로줄 글리치 프레임 가드 (1.2초 간격 샘플 · 2회 연속이면 다음 후보) */
+      if (!a.gAt || (t - a.gAt) >= 1200) {
+        a.gAt = t;
+        var vG1 = id('rk872Vid');
+        var gf1 = (vG1 && !vG1.hidden && a.kind === 'video') ? frameGlitch(vG1) : null;
+        if (gf1 && gf1.glitch) {
+          a.gHits = (a.gHits || 0) + 1;
+          if (a.gHits >= 2) {
+            a.gHits = 0;
+            S.counters.glitch = (S.counters.glitch || 0) + 1;
+            S.lastGlitch = { w: 'main', id: a.it.id, name: a.it.name, at: t, info: gf1 };
+            dbg899('glitch-main', a.it.id + ' p=' + gf1.purpleRatio + ' cd=' + gf1.colDiff + ' rv=' + gf1.rowVar);
+            failCurrent('glitch-frame');
+            return;
+          }
+        } else { a.gHits = 0; }
+      }
       if (S.phase === 'mini') return;
       if (!a.needsHold) { setPhase('mini', S.phase === 'pill' ? 'manual-reconnect' : 'first-frame'); return; }
       if (t - a.aliveSince >= HYST) { setPhase('mini', S.phase === 'pill' ? 'reconnect-3s' : 'stable-3s'); return; }
@@ -1159,6 +1550,7 @@
     updateDest();
     if (err === 'needLoc') toast('위치 권한을 허용하면 주변 CCTV를 찾을 수 있어요');
     if (S.phase === 'idle') return;
+    if (S.cctvHidden) return;   /* v900 — 뒤로 접힘 상태: 자동 재펼침 0 */
     var spI = pickSplit();
     if (spI) { startSplit(spI); return; }
     if (splitActive()) {
@@ -1179,6 +1571,7 @@
 
   function pillRetryTick() {
     if (!S.open || S.fs || S.phase !== 'pill' || S.attempt || S.fetching) return;
+    if (S.cctvHidden) return;   /* v900 — 뒤로가기로 접어 둔 CCTV 는 사용자가 알약을 탭할 때만 다시 펻침 */
     var t = now();
     if (t - S.lastRetryAt < HYST) return;
     S.lastRetryAt = t; S.retries++;
@@ -1193,6 +1586,20 @@
   function pillClick() {
     S.pillTaps++;
     if (!S.open) return;
+    if (S.cctvHidden && S.phase === 'pill') {
+      /* v900 — 뒤로가기로 접어 둔 CCTV 다시 펼치기 (검색 결과/입력 화면에서 알약 탭) */
+      S.cctvHidden = false;
+      S.manualRetries++;
+      S.bad = {};
+      S.lastRetryAt = now();
+      var spH = pickSplit();
+      if (spH) { startSplit(spH); return; }
+      var cH = nextCandidate();
+      if (cH) { attach(cH, false); return; }
+      setPhase('connecting', 'pill-tap');
+      fetchCandidates('manual');
+      return;
+    }
     if (S.phase === 'connecting') {
       if (!S.fetching && !S.attempt) fetchCandidates('pill-tap');
       return;
@@ -1218,6 +1625,7 @@
     S.orderList = orderCandidates(S.items, p, h);
     S.orderIds = S.orderList.map(function (x) { return x.id; });
     updateLoc(); updateDest();
+    if (S.cctvHidden) return;   /* v900 — 뒤로 접힘 상태: 위치 갱신만 하고 자동 재펼침 0 */
     var spR = pickSplit();
     if (spR) { startSplit(spR); return; }
     if (splitActive()) {
@@ -1255,6 +1663,7 @@
     S.miniTaps++;
     S.fs = true; S.counters.fsOpen++;
     S.fsDeadSince = 0; S.fsEverAlive = 0; S.fsLastT = -1; S.fsLastAdv = 0; S.fsRetryAt = 0;
+    S.fsGAt = 0; S.fsGHits = 0;
     var fs = id('rk872Fs'); if (!fs) return;
     var fst = id('rk872FsSt'); if (fst) { fst.hidden = true; fst.classList.remove('is-dead'); }
     var fv = id('rk872FsVid'), fi = id('rk872FsImg');
@@ -1279,6 +1688,7 @@
     }
     var mv = id('rk872Vid'); if (mv) { try { mv.pause(); } catch (e5) {} }
     fs.hidden = false;
+    var rootFs = id('rk872Root'); if (rootFs) rootFs.classList.add('rk872-fs-on');   /* v900 — 100% 확장 위로 상단 < 칩(뒤로) 유지 */
     fs.classList.remove('is-unfold'); void fs.offsetWidth; fs.classList.add('is-unfold');
   }
   function closeFs(fromPop) {
@@ -1289,8 +1699,10 @@
     if (fv) { try { fv.pause(); } catch (e1) {} try { fv.removeAttribute('src'); } catch (e2) {} try { fv.load(); } catch (e3b) {} }
     if (fi) { fi.hidden = true; try { fi.removeAttribute('src'); } catch (e3) {} }
     if (fs) { fs.hidden = true; fs.classList.remove('is-unfold'); }
+    var rootFs2 = id('rk872Root'); if (rootFs2) rootFs2.classList.remove('rk872-fs-on');
     var fst2 = id('rk872FsSt'); if (fst2) { fst2.hidden = true; fst2.classList.remove('is-dead'); }
     S.fsDeadSince = 0; S.fsLastT = -1; S.fsLastAdv = 0;
+    S.fsGAt = 0; S.fsGHits = 0;
     var mv = id('rk872Vid');
     if (mv && S.phase === 'mini') {
       try { var pr = mv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
@@ -1311,6 +1723,7 @@
     stopSplit(); S.split = null; splitApplyDom(false); S.splitSwitches = 0;
     S.fetchErr = ''; S.fetching = false; S.http = 0; S.fs = false; S.lastRetryAt = 0;
     S.destOverride = null; S.lastNavBlocked = null; S.forwardFallbackUsed = false;   /* v891 — 열 때마다 목적지 초기화 */
+    S.cctvHidden = false; S.lastGlitch = null;   /* v900 — 열 때마다 CCTV 펼침 상태로 */
     teardownPre();
     S.reorderKey = ''; S.lastTransition = null; S.lastFail = null; S.lastAttach = null;
     S.pos = curPos(); S.headingNow = curHeading();
@@ -1324,12 +1737,14 @@
     if (!S.retryTimer) S.retryTimer = setInterval(pillRetryTick, 700);
     if (!S.reorderTimer) S.reorderTimer = setInterval(function () { if (S.open) reorder('watch'); }, 1200);
     startGeoWatch();
+    roStackPush();   /* v900 — 공통 LIFO 스택에 «ro» 1겹 (뒤로가기 역순 복귀) */
   }
-  function close(fromPop) {
+  function closeInternal() {
     if (!S.open) return;
     if (S.fs) closeFs(true);
     if (splitActive()) stopSplit();
     S.open = false; S.closes++;
+    S.cctvHidden = false;
     clearInterval(S.healthTimer); S.healthTimer = 0;
     clearInterval(S.retryTimer); S.retryTimer = 0;
     clearInterval(S.reorderTimer); S.reorderTimer = 0;
@@ -1340,6 +1755,13 @@
     var fb = id('rk872Fb'); if (fb) fb.hidden = true;
     var root = id('rk872Root'); if (root) root.hidden = true;
     document.documentElement.classList.remove('rk872-on');
+    try { rvPinStop(); } catch (ePS) {}
+  }
+  function close(fromPop) {
+    if (!S.open) return;
+    /* v900 — 코드·UI 로 직접 닫을 때(기본)만 스택 겹을 정리한다. onRoPop/goBack 는 이미 정리됨 */
+    if (fromPop !== 'back' && fromPop !== true) roStackRemove();
+    closeInternal();
   }
 
   /* ── 13. 검증 API ──────────────────────────────────────────────────────── */
@@ -1369,6 +1791,10 @@
       video: v ? { ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, w: v.videoWidth, h: v.videoHeight, err: !!v.error, src: shortSrc(v.currentSrc || v.src || '') } : null,
       fsEl: fs ? { hidden: fs.hidden } : null,
       rootHidden: root ? root.hidden : null,
+      cctvHidden: !!S.cctvHidden,
+      layers: layersNow(),
+      lastGlitch: S.lastGlitch ? clone(S.lastGlitch) : null,
+      stack: (function () { var st = rkStackArr(); return st ? st.map(function (x) { return x.key; }) : null; })(),
       top: top ? { h: Math.round(top.getBoundingClientRect().height), disp: getComputedStyle(top).display } : null,
       stage: rectOf(id('rk872Stage')),
       toast: (function () { var t = id('rk872Toast'); return t ? { hidden: t.hidden, text: clean(t.textContent) } : null; })(),
@@ -1398,7 +1824,8 @@
 
   window.__rk872 = {
     version: VERSION, WIP_KEY: WIP_KEY, HYST: HYST, FIRST_HYST: FIRST_HYST, FWD_DEG: FWD_DEG, NAV_KEY: NAV_KEY, NAV_DEFS: NAV_DEFS,
-    open: open, close: close, ensureWidget: ensureWidget, buildDom: buildDom,
+    pinState: rvPinState, pinNext: function () { RP.taps++; rvPinVibrate(); return rvPinNext(true); },
+    open: open, close: close, goBack: goBack, frameGlitch: frameGlitch, ensureWidget: ensureWidget, buildDom: buildDom,
     renderMap: renderMap,   /* v892 118b — 무대 크기 변할 때 지도 타일 재그리기 (rk-v891-roadview-118.js 가 Remize 후 호출) */
     openFs: openFs, closeFs: closeFs,
     selectNav: selectNav, navHref: navHref, webHref: webHref,

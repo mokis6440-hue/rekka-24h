@@ -9905,7 +9905,9 @@
      1/15 가입·등록하기 · 2/15 공지사항 TV · 3/15 긴급출동 바로요청 · 4/15 만능 카메라 · 5/15 견인·구난 → 15/15 사용설명서 */
   /* v842 — 기본 카드 순서(미리보기): 피드백(개선문의) → 사용설명서 → 가입하기 → 공지사항 TV(초기 중앙 첫 화면) → 바로출동요청 → 나머지 기존 순서.
      개인 설정(rk834_home_widgets_v1)을 저장한 사용자는 rk-v834 applyDeck 이 저장값을 그대로 적용한다(기본 배열만 변경) */
-  var PF_DECK_ITEMS = [PF_INDEX['feedback'], PF_INDEX['guide'], PF_INDEX['car'], PF_INDEX['ai'], HOME_SET_INDEX['set:dispatch'], PF_INDEX['cam'], HOME_SET_INDEX['set:docs'], HOME_SET_INDEX['set:move'], HOME_SET_INDEX['set:rest']]
+  /* v900 (47번) — 홈 캐러셀 «바로출동요청»(set:dispatch) 카드 삭제(11장 → 10장) · 카드 데이터/원터치 경로는 유지, 홈 목록에서만 제외.
+     출동접수는 rk-v867-dispatch-polish.js 의 깔끔한 «출동접수» 카드(wipdispatch · 03_dispatch.webp)로 통합 */
+  var PF_DECK_ITEMS = [PF_INDEX['feedback'], PF_INDEX['guide'], PF_INDEX['car'], PF_INDEX['ai'], PF_INDEX['cam'], HOME_SET_INDEX['set:docs'], HOME_SET_INDEX['set:move'], HOME_SET_INDEX['set:rest']]
     .concat(PF_ITEMS.filter(function (it) { return ['feedback', 'guide', 'car', 'ai', 'cam'].indexOf(it.key) < 0; }));
   var PF_DECK_INDEX = {}, PF_DECK_ORDER = [];
   PF_DECK_ITEMS.forEach(function (it) { PF_DECK_INDEX[it.key] = it; PF_DECK_ORDER.push(it.key); });
@@ -10091,7 +10093,7 @@
     var t = $('#hqTalk'), f = $('#hqFee'), j = $('#hqJoin');
     if (t && !t.__hqBound) { t.__hqBound = 1; t.addEventListener('click', function () { try { if (contBtn) contBtn.click(); } catch (e0) {} try { window.__talkHomeQuick = { act: 'talk', at: Date.now() }; } catch (e1) {} }); }
     if (f && !f.__hqBound) { f.__hqBound = 1; f.addEventListener('click', function () { try { openDocSet('fee'); } catch (e0) {} try { window.__talkHomeQuick = { act: 'fee', at: Date.now() }; } catch (e1) {} }); }
-    if (j && !j.__hqBound) { j.__hqBound = 1; j.addEventListener('click', function () { try { openSignup('', {}); } catch (e0) {} try { window.__talkHomeQuick = { act: 'join', at: Date.now() }; } catch (e1) {} }); }
+    if (j && !j.__hqBound) { j.__hqBound = 1; j.addEventListener('click', function () { try { if (window.__rkHub51 && typeof window.__rkHub51.openJoin === 'function') { window.__rkHub51.openJoin(); } else openSignup('', {}); } catch (e0) {} try { window.__talkHomeQuick = { act: 'join', at: Date.now() }; } catch (e1) {} }); }
   }
   function initPfDeck() {
     initHomeQuick();
@@ -12236,6 +12238,23 @@
     rkSyncVars();
     return true;
   }
+  /* v900 — «말로 다 한다» 음성 무대(rk-voice104) LIFO 1겹.
+     열릴 때 rkStackPush('voice104', closeFn) · 닫힐 때 rkStackRemove('voice104').
+     단, 음성 화면을 열면 뒤에서 자동으로 깔리는 채팅·음성방 겹(x:rk816ochat · x:rko-room)보다
+     음성 무대가 항상 먼저(Back 1번) 닫히도록 rkOnPop 에서 최상위 처리한다. */
+  function rkVoicePush(closeFn) {
+    if (!rkReady || rkReverting > 0) return -1;
+    var i = rkStackIndex('voice104');
+    if (i >= 0) {
+      if (typeof closeFn === 'function') rkStack[i].closeFn = closeFn;
+      rkSyncVars(); return i;
+    }
+    return rkStackPush('voice104', closeFn);
+  }
+  function rkVoiceRemove() {
+    if (rkStackHas('voice104')) return rkStackRemove('voice104');
+    return false;
+  }
   function rkOnPop(e) {
     if (!rkReady) return;
     var st = e && e.state;
@@ -12246,6 +12265,30 @@
         if (ix >= 0) { rkExpectDs.splice(ix, 1); return; }
       }
       rkExpectDs.length = 0;
+    }
+    /* v900 — 음성 화면이 켜져 있으면 Back 1번 = 음성 화면부터 닫고 홈으로.
+       맨 위 겹이 음성 무대이거나, 음성 열 때 자동으로 깔린 채팅·음성방 겹이면 바로 음성 닫기. */
+    if (st && st.rkTalk) {
+      try {
+        var vst = (window.__rk104 && window.__rk104.state) ? window.__rk104.state() : null;
+        if (vst && vst.on) {
+          var vtop = rkStackTop(), vtk = vtop ? vtop.key : '';
+          if (vtk === 'voice104' || vtk === 'x:rko-room' || vtk === 'x:rk816ochat') {
+            var vtd = st.d | 0, vvi = rkStackIndex('voice104'), vfn = null;
+            if (vvi >= 0) { vfn = rkStack[vvi].closeFn; rkStack.splice(vvi, rkStack.length - vvi); }
+            rkSyncVars(); rkReverting++;
+            try { if (typeof vfn === 'function') vfn(); else setContinuous(false); } catch (eVo0) {} finally { rkReverting--; }
+            for (var vk = rkStack.length - 1; vk >= 0; vk--) {
+              var kk = rkStack[vk] && rkStack[vk].key;
+              if (kk === 'x:rk816ochat' || kk === 'x:rko-room' || kk === 'voice104') rkStack.splice(vk, 1);
+            }
+            rkSyncVars();
+            try { if (vtd > 0) { rkExpectDs.push(0); history.go(-vtd); } else if (!rkStack.length) rkGuardPush(); } catch (eVo1) {}
+            try { console.log('[talk] back -> voice closed'); } catch (eVo2) {}
+            return;
+          }
+        }
+      } catch (eVo3) {}
     }
     if (st && st.rkTalk) {
       var td = st.d | 0;
@@ -16990,7 +17033,12 @@
     /* v813 — 내 차 등록/내 차 정보 · 전화·비상콜 → 실제 가입 절차·단축번호 시트로 직통 */
     if (key === 'fn:rk816xMarketOpen') { try { if (typeof window.rk816xMarketOpen === 'function' && window.rk816xMarketOpen()) return true; } catch (eMk0) {} return false; }   /* v816x — 동영상 렉카 장터 틀(오픈 예정) */
     if (key === 'carreg') { openSignup('customer', {}); return true; }
-    if (key === 'carinfo') { openSignup('', { info: true }); return true; }
+    /* v900 (51번) — 홈 «가입하기» 카드 · 내 차 정보 → 내 정보 단일 허브(원터치 3단계 등록) 직행.
+       별도 중복 폼 대신 내 정보 안에서 통합 등록(단일 데이터·단일 화면) · 브리지 없으면 옛 경로 유지 */
+    if (key === 'carinfo') {
+      try { if (window.__rkHub51 && typeof window.__rkHub51.openJoin === 'function') { window.__rkHub51.openJoin(); return true; } } catch (eHub51) {}
+      openSignup('', { info: true }); return true;
+    }
     if (key === 'call' || key === 'sos') { openSpeedDial(key === 'sos'); return true; }
     if (key === 'search') { openView('naver', { query: '네이버에서 주변 정비소 검색해 줘', raw: '업체 검색' }); return true; }
     if (key.indexOf('tv:') === 0) { openTalkBundle('tv', 'live'); return true; }
@@ -23595,8 +23643,8 @@
     onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
     cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=816l', 'assets/rk-cctv-v812.css?v=816l', 'assets/rk-cctv-v813.css?v=816l', 'assets/rk-cctv-v815f.css?v=816l', 'assets/rk-cctv-v815h.css?v=816l', 'assets/rk-cctv-v815n.css?v=816l'],
       js: ['assets/boot/m73327.js?v=816l', 'assets/boot/m85025.js?v=816l', 'assets/boot/m85914.js?v=816l', 'assets/boot/m85303.js?v=816l',
-        'assets/rk-cctv-v783.js?v=816l', 'assets/rk-cctv-more-v789.js?v=816l', 'assets/rk-cctv-fix-v787.js?v=816l', 'assets/rk-room-v773.js?v=816l',
-        'assets/rk-cctv-v812.js?v=816l', 'assets/rk-cctv-v813.js?v=829', 'assets/rk-cctv-v815f.js?v=816l', 'assets/rk-cctv-v815h.js?v=816l'],
+        'assets/rk-cctv-v783.js?v=816l', 'assets/rk-cctv-more-v789.js?v=816l', 'assets/rk-cctv-fix-v787.js?v=816l', 'assets/rk-room-v773.js?v=900',
+        'assets/rk-cctv-v812.js?v=816l', 'assets/rk-cctv-v813.js?v=900', 'assets/rk-cctv-v815f.js?v=816l', 'assets/rk-cctv-v815h.js?v=816l'],
       html: { url: 'assets/boot/h/cctv-sheet.html?v=860b', id: 'cctv-sheet', cls: 'reg-sheet' } }
   };
   var talkBundleState = {};
@@ -27807,7 +27855,7 @@
     updateMapCoord: updateMapCoord, copyMapCoord: copyMapCoord, mapZoomStep: mapZoomStep, matchLocCoordCmd: matchLocCoordCmd,
     recState: recState,
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
-    setContinuous: setContinuous, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
+    setContinuous: setContinuous, voiceStackPush: rkVoicePush, voiceStackRemove: rkVoiceRemove, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
     applySize: applySize, kbApply: applyKbOpen, isKbOpen: function () { return !!kbState; },
     matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
     matchChatRestoreCmd: matchChatRestoreCmd, restoreChatBackup: restoreChatBackup, saveChatBackup: saveChatBackup, CHAT_UNDO_KEY: CHAT_UNDO_KEY,

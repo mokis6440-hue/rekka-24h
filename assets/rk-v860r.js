@@ -22,7 +22,8 @@
   var ALPHA = 'assets/rekki-alpha/rk-alpha-idle.png';
   var WEBM = 'assets/rekki-alpha/rk-alpha-idle.webm';
   var OLD_RE = /(?:rekki-3d-pin-160\.webp|rekki-3d-pin\.png|rekki-mascot-224\.webp|rekki-home-logo\.png)/;
-  var HOSTS = '#gnPin, .tr-mm-map .tr-mm-pin, .rkh3-mepin, .rkpb-nowmark, .mx-pub-mepin, .rmm-mepin';
+  /* v900(45번) — .rmm-mepin(지도 «내 위치» 레키 핀)은 rk-map-v710.js 가 직접 모션 순환(56px)으로 담당한다 */
+  var HOSTS = '#gnPin, .tr-mm-map .tr-mm-pin, .rkh3-mepin, .rkpb-nowmark, .mx-pub-mepin';
 
   var S = {
     ticks: 0, sweepRuns: 0, swapped: 0, swappedSrc: {},
@@ -84,6 +85,7 @@
 
   function addHostVideo(host) {
     if (host.__rk860rHost) return false;
+    if (host.querySelector && host.querySelector('video')) return false;   /* 이미 살아 있는 영상이 있으면 건드리지 않는다 */
     var img = host.querySelector('img');
     if (!img) return false;
     var src = img.getAttribute('src') || '';

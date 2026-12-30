@@ -158,13 +158,18 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #rk-tv611 .rmm-msg span:empty { display: none; }
 
-/* 핀 — 내 위치(레키 핀) · 결과 번호 핀 · 주변 업체 점 */
+/* 핀 — 내 위치(레키 핀: v900 45번 살아 움직이는 투명 모션 핀 56px) · 결과 번호 핀 · 주변 업체 점 */
 #rk-tv611 .rmm-me-wrap, #rk-tv611 .rmm-pin-wrap, #rk-tv611 .rmm-shop-wrap { background: none !important; border: 0 !important; }
-#rk-tv611 .rmm-mepin { position: relative; display: block; width: 32px; height: 32px; }
-#rk-tv611 .rmm-mepin img { position: absolute; left: 50%; top: 0; width: 26px; height: 26px; margin-left: -13px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+#rk-tv611 .rmm-mepin { position: relative; display: block; width: 56px; height: 56px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+#rk-tv611 .rmm-mepin .rmm-mepin-v,
+#rk-tv611 .rmm-mepin .rmm-mepin-fb { position: absolute; left: 50%; top: 0; width: 56px; height: 56px; margin-left: -28px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .6)); pointer-events: none; background: transparent; transition: opacity .16s linear; }
+#rk-tv611 .rmm-mepin .rmm-mepin-v { opacity: 0; }
+#rk-tv611 .rmm-mepin .rmm-mepin-fb { opacity: 1; }
+#rk-tv611 .rmm-mepin.rk-pin-vok .rmm-mepin-v { opacity: 1; }
+#rk-tv611 .rmm-mepin.rk-pin-vok .rmm-mepin-fb { opacity: 0; }
 #rk-tv611 .rmm-mepin i {
-  position: absolute; left: 50%; bottom: 1px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%;
-  background: #0ea5e9; box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(56, 189, 248, .95);
+  position: absolute; left: 50%; bottom: 2px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+  background: #0ea5e9; box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(56, 189, 248, .95); pointer-events: none;
 }
 #rk-tv611 .rmm-pin {
   display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: 2px;
@@ -223,9 +228,10 @@
 #rk-tv611.big .rmm-msg { padding: 7px 14px; gap: 9px; }
 #rk-tv611.big .rmm-msg b { font-size: 14px; }
 #rk-tv611.big .rmm-msg span { font-size: 12px; }
-#rk-tv611.big .rmm-mepin { width: 42px; height: 42px; }
-#rk-tv611.big .rmm-mepin img { width: 36px; height: 36px; margin-left: -18px; }
-#rk-tv611.big .rmm-mepin i { width: 12px; height: 12px; margin-left: -6px; }
+#rk-tv611.big .rmm-mepin { width: 56px; height: 56px; }
+#rk-tv611.big .rmm-mepin .rmm-mepin-v,
+#rk-tv611.big .rmm-mepin .rmm-mepin-fb { width: 56px; height: 56px; margin-left: -28px; }
+#rk-tv611.big .rmm-mepin i { width: 11px; height: 11px; margin-left: -5.5px; bottom: 2px; }
 #rk-tv611.big .rmm-pin { width: 28px; height: 28px; font-size: 13px; }
 #rk-tv611.big .rmm-shop-pin { width: 14px; height: 14px; }
 

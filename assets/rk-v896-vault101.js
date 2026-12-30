@@ -7,9 +7,10 @@
        ③ 보관함   → 자체 보관함 화면(IndexedDB · 500MB)
        ④ 내 정보  → 내 정보 허브(프로필·차량·.vcf·보관함 바로가기)
      홈 7:3(70:30)에서만 보이고 카메라·로드뷰·대화방·자판·100% 확장에선 자동 숨김.
-   · v898 (#221779) — 내 정보 프로필 아바타 개편: 선 아이콘 6종 → 탭형 컬러 아바타 15종
-       [사람: 남자·여자·어른·아이·기사] [캐릭터: 레키·레키 트럭·레키 후크·레키 불빛·레키 스타] [차량·업무: 견인차·화물차·승용차·정비·안전]
-       기존 «내 차 색상» 6색 그라데이션 그대로 · localStorage rk101_profile_v1 저장 · 내부 정산/계좌 정보 0% 유지.
+   · v900 (40번) — 내 정보 프로필 아바타를 3D 아바타 50종(assets/avatars3d/ 01~50 WebP 256×256)으로 전면 교체
+       · «프로필 아바타» 라벨 아래 가로 스와이프 레일(1줄 · scroll-snap-type: x mandatory · 터치 드래그 · 선택 링)
+       · 옛 v898 탭형 선 아이콘 15종(사람·캐릭터·차량·업무) · «내 차 색상» 6색 전부 삭제 · 선택 즉시 미리보기 반영 + localStorage rk101_profile_v1 저장
+       · 내부 정산/계좌 정보 0% 유지.
    · 자체 보관함 — IndexedDB 'rk101_vault' · 500MB 안전 한도(450MB=90% 경고 배너)
        · 만능 카메라 촬영 사진 자동 저장(긴 변 1600px JPEG 최적화 · 폰 갤러리 자동 다운로드 0 → 크롬 배너 0)
        · 영상 720p·60초 가이드/상한 · 음성 메모 녹음(최대 60초) · 서류 추가
@@ -44,50 +45,74 @@
   var KL = { photo: '사진', video: '영상', voice: '음성', doc: '서류' };
   var KINDS = [{ k: 'all', t: '전체' }, { k: 'photo', t: '사진' }, { k: 'video', t: '영상' }, { k: 'voice', t: '음성' }, { k: 'doc', t: '서류' }];
   var DATES = [{ k: 'all', t: '전체 기간' }, { k: 'today', t: '오늘' }, { k: '7d', t: '7일' }, { k: '30d', t: '30일' }];
-  var PF_COLORS = ['#0ea5e9', '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#64748b'];
-  /* v898 — 탭형 컬러 아바타: 사람 / 캐릭터 / 차량·업무 (각 5종 · 15종) */
-  var PF_AVTABS = [
-    { k: 'people', t: '사람', items: ['man', 'woman', 'elder', 'kid', 'driver'] },
-    { k: 'char', t: '캐릭터', items: ['rekki', 'rekkitruck', 'rekkihook', 'rekkilight', 'rekkistar'] },
-    { k: 'work', t: '차량·업무', items: ['tow', 'truck', 'car', 'wrench', 'shield'] }
+  /* v900 — 프로필 3D 아바타 50종 (assets/avatars3d/ · 256×256 WebP) · 좌우 스와이프 레일
+     · 옛 v898 탭형 선 아이콘 아바타(사람·캐릭터·차량·업무 15종) · 내 차 색상 6색 전부 삭제 */
+  var PF_AV_DIR = 'assets/avatars3d/';
+  var PF_AV_FILES = [
+    '01_cheeky_wink_tongue.webp',
+    '02_cheeky_halfsmile_woman.webp',
+    '03_cheeky_grin_man.webp',
+    '04_cheeky_spiky_youth.webp',
+    '05_cheeky_shy_wink_woman.webp',
+    '06_cheeky_suit_man.webp',
+    '07_cheeky_sporty_woman.webp',
+    '08_cheeky_mischief_man.webp',
+    '09_cheeky_ponytail_woman.webp',
+    '10_cheeky_wink_man.webp',
+    '11_gentle_navy_suit.webp',
+    '12_gentle_glasses_intellect.webp',
+    '13_gentle_trenchcoat.webp',
+    '14_gentle_ivory_jacket_lady.webp',
+    '15_gentle_sage_glasses_lady.webp',
+    '16_gentle_graceful_lady.webp',
+    '17_gentle_navy_blazer.webp',
+    '18_gentle_pearl_smile_lady.webp',
+    '19_gentle_calm_cardigan_man.webp',
+    '20_gentle_wave_lady.webp',
+    '21_elem_wink_girl.webp',
+    '22_elem_twinbun_girl.webp',
+    '23_elem_tongue_boy.webp',
+    '24_elem_glasses_girl.webp',
+    '25_elem_spiky_boy.webp',
+    '26_elem_neat_boy.webp',
+    '27_elem_cardigan_girl.webp',
+    '28_elem_ribbonband_girl.webp',
+    '29_elem_neat_shirt_boy.webp',
+    '30_elem_lady_style_girl.webp',
+    '31_cheeky_freckle_buns_woman.webp',
+    '32_cheeky_baseball_cap_woman.webp',
+    '33_cheeky_teal_knit_woman.webp',
+    '34_cheeky_cap_man.webp',
+    '35_cheeky_city_man.webp',
+    '36_gentle_grey_suit.webp',
+    '37_gentle_trench_lady.webp',
+    '38_gentle_ivory_turtleneck_lady.webp',
+    '39_gentle_burgundy_blazer_lady.webp',
+    '40_gentle_linen_jacket.webp',
+    '41_elem_glasses_boy.webp',
+    '42_elem_braids_girl.webp',
+    '43_elem_big_toothy_grin_boy.webp',
+    '44_elem_sporty_cut_boy.webp',
+    '45_elem_hairband_girl.webp',
+    '46_elem_tomboy_girl.webp',
+    '47_elem_check_dress_girl.webp',
+    '48_elem_shirt_uniform_boy.webp',
+    '49_elem_ribbon_twintail_girl.webp',
+    '50_elem_hanbok_boy.webp'
   ];
-  var PF_AVLABEL = {
-    man: '남자', woman: '여자', elder: '어른', kid: '아이', driver: '기사',
-    rekki: '레키', rekkitruck: '레키 트럭', rekkihook: '레키 후크', rekkilight: '레키 불빛', rekkistar: '레키 스타',
-    tow: '견인차', truck: '화물차', car: '승용차', wrench: '정비', shield: '안전'
-  };
-  var PF_LEGACY = { person: 'man', star: 'rekkistar' };   /* v896 저장값 → v898 아바타 */
-  var PF_ICONS = (function () { var a = []; PF_AVTABS.forEach(function (t) { t.items.forEach(function (k) { a.push(k); }); }); return a; })();
-  /* 아바타 그림 — 컬러 원 위 흰색 픽토그램 (viewBox 0 0 48 48) */
-  var PF_AVSVG = {
-    man: '<circle cx="24" cy="17.6" r="8.2" fill="#fff"/><path d="M15.8 15.6c.7-4.8 4-7.6 8.2-7.6s7.5 2.8 8.2 7.6c-2.2-2.3-5-3.4-8.2-3.4s-6 1.1-8.2 3.4z" fill="rgba(10,26,50,.34)"/><path d="M7.2 42.5c.5-8.7 7.4-14.2 16.8-14.2s16.3 5.5 16.8 14.2z" fill="#fff"/>',
-    woman: '<path d="M11.6 21.5C11.6 13 16.9 7.2 24 7.2s12.4 5.8 12.4 14.3v9.2c0 2.3-1.8 4.1-4.1 4.1H15.7c-2.3 0-4.1-1.8-4.1-4.1z" fill="rgba(10,26,50,.34)"/><circle cx="24" cy="19" r="7.6" fill="#fff"/><path d="M8.4 42.5c.6-7.9 7-12.8 15.6-12.8s15 4.9 15.6 12.8z" fill="#fff"/>',
-    elder: '<circle cx="24" cy="8.4" r="3.4" fill="rgba(10,26,50,.34)"/><circle cx="24" cy="19" r="8" fill="#fff"/><path d="M16 15.8c.6-4.6 3.9-7.2 8-7.2s7.4 2.6 8 7.2c-2.2-2.2-4.9-3.2-8-3.2s-5.8 1-8 3.2z" fill="rgba(10,26,50,.34)"/><circle cx="20.4" cy="19.4" r="3.1" fill="none" stroke="rgba(10,26,50,.55)" stroke-width="1.6"/><circle cx="27.6" cy="19.4" r="3.1" fill="none" stroke="rgba(10,26,50,.55)" stroke-width="1.6"/><path d="M23.5 19.4h1" stroke="rgba(10,26,50,.55)" stroke-width="1.6"/><path d="M7.2 42.5c.5-8.7 7.4-14.2 16.8-14.2s16.3 5.5 16.8 14.2z" fill="#fff"/>',
-    kid: '<circle cx="24" cy="20" r="6.8" fill="#fff"/><path d="M17.4 18.4c.8-4.1 3.4-6.4 6.6-6.4s5.8 2.3 6.6 6.4c-1.6-1.6-3.8-2.4-6.6-2.4s-5 .8-6.6 2.4z" fill="rgba(10,26,50,.34)"/><path d="M20.6 10.6c1.2-2.6 5.6-2.6 6.8 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M10.2 42.5c.6-6.8 6-11 13.8-11s13.2 4.2 13.8 11z" fill="#fff"/>',
-    driver: '<circle cx="24" cy="19.4" r="7.6" fill="#fff"/><path d="M14.2 16.2c.8-4.8 4.3-8 9.8-8s9 3.2 9.8 8z" fill="rgba(10,26,50,.4)"/><rect x="12.4" y="15.2" width="23.2" height="2.6" rx="1.3" fill="rgba(10,26,50,.5)"/><path d="M7.2 42.5c.5-8.7 7.4-14.2 16.8-14.2s16.3 5.5 16.8 14.2z" fill="#fff"/>',
-    rekki: '<rect x="9" y="16" width="30" height="20" rx="8" fill="#fff"/><circle cx="19" cy="24.6" r="3.4" fill="rgba(10,30,60,.78)"/><circle cx="29" cy="24.6" r="3.4" fill="rgba(10,30,60,.78)"/><circle cx="20.2" cy="23.4" r="1.1" fill="#fff"/><circle cx="30.2" cy="23.4" r="1.1" fill="#fff"/><path d="M19 30.2c1.6 1.5 3.4 2.2 5 2.2s3.4-.7 5-2.2" fill="none" stroke="rgba(10,30,60,.78)" stroke-width="2" stroke-linecap="round"/><rect x="19.6" y="10" width="8.8" height="4.2" rx="2.1" fill="#fbbf24"/>',
-    rekkitruck: '<rect x="6.6" y="22" width="20.4" height="13" rx="3" fill="#fff"/><path d="M27 25h5.4l5.2 5v5H27z" fill="#fff"/><circle cx="14" cy="37" r="3.4" fill="#fff"/><circle cx="31" cy="37" r="3.4" fill="#fff"/><rect x="11" y="17" width="8.6" height="3.4" rx="1.7" fill="#fbbf24"/><circle cx="13" cy="28" r="1.7" fill="rgba(10,30,60,.72)"/><circle cx="18.6" cy="28" r="1.7" fill="rgba(10,30,60,.72)"/><path d="M13 31.4c1 .8 2.4 1.2 3.4 1.2s2.4-.4 3.4-1.2" fill="none" stroke="rgba(10,30,60,.72)" stroke-width="1.6" stroke-linecap="round"/>',
-    rekkihook: '<path d="M29 8v13.5a9 9 0 0 1-18 0v-1.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M11 20l-4.2 4.6L11 29.2l4.2-4.6z" fill="#fff"/><rect x="26" y="5.4" width="9" height="4.4" rx="2.2" fill="#fbbf24"/>',
-    rekkilight: '<rect x="10" y="24" width="28" height="9" rx="4.5" fill="#fff"/><path d="M12 19l-5-4.6M24 17v-6M36 19l5-4.6" fill="none" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="28.5" r="2.6" fill="rgba(10,30,60,.6)"/><circle cx="31" cy="28.5" r="2.6" fill="rgba(10,30,60,.6)"/>',
-    rekkistar: '<path d="M24 6.4l5.1 10.4 11.5 1.7-8.3 8.1 2 11.4L24 32.6 13.7 38l2-11.4-8.3-8.1 11.5-1.7z" fill="#fff"/>',
-    tow: '<rect x="6" y="24" width="22" height="12" rx="2.6" fill="#fff"/><path d="M28 26h5l5.4 5.4V36H28z" fill="#fff"/><circle cx="13" cy="37.5" r="3.6" fill="#fff"/><circle cx="32" cy="37.5" r="3.6" fill="#fff"/><path d="M9 24l6-8h12l3 5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 16v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
-    truck: '<rect x="5" y="19" width="26" height="15" rx="2.6" fill="#fff"/><path d="M31 23h6l5 5.4V34H31z" fill="#fff"/><circle cx="13" cy="36.5" r="3.6" fill="#fff"/><circle cx="33" cy="36.5" r="3.6" fill="#fff"/><rect x="19" y="21.4" width="10" height="2.2" rx="1.1" fill="rgba(10,30,60,.3)"/>',
-    car: '<path d="M7 31l2.6-8.2a4 4 0 0 1 3.8-2.8h13.2a4 4 0 0 1 3.1 1.5L33.4 26H37a3 3 0 0 1 3 3v3H7z" fill="#fff"/><circle cx="14.5" cy="34.5" r="4.2" fill="#fff"/><circle cx="31.5" cy="34.5" r="4.2" fill="#fff"/><circle cx="14.5" cy="34.5" r="1.8" fill="rgba(10,30,60,.5)"/><circle cx="31.5" cy="34.5" r="1.8" fill="rgba(10,30,60,.5)"/>',
-    wrench: '<path d="M29.4 6.8a10.6 10.6 0 0 0-9.8 14.6L7.4 33.6a4.4 4.4 0 0 0 6.2 6.2l12.2-12.2a10.6 10.6 0 0 0 14.6-9.8l-6 6-5.2-5.2z" fill="#fff"/>',
-    shield: '<path d="M24 5.6 10.8 10.8v9.6c0 8 5.4 15 13.2 17.4 7.8-2.4 13.2-9.4 13.2-17.4v-9.6z" fill="#fff"/><path d="m18.8 23.8 3.8 3.8 7-7.4" fill="none" stroke="rgba(10,30,60,.55)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
-  };
-  function AV(name) {
-    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + (PF_AVSVG[name] || PF_AVSVG.man) + '</svg>';
-  }
+  var PF_AVATARS = PF_AV_FILES.map(function (f, i) {
+    var id = (i < 9 ? '0' : '') + (i + 1);
+    return { id: id, n: i + 1, src: PF_AV_DIR + f };
+  });
+  var PF_AV_BY_ID = {};
+  PF_AVATARS.forEach(function (a) { PF_AV_BY_ID[a.id] = a; });
   function normIcon(k) {
     k = String(k || '');
-    if (PF_ICONS.indexOf(k) >= 0) return k;
-    if (PF_LEGACY[k]) return PF_LEGACY[k];
-    return 'man';
+    return PF_AV_BY_ID[k] ? k : '01';   /* 저장값이 없거나 옛 아이콘(man 등)이면 01번 3D 아바타 */
   }
-  function avTabOf(k) {
-    for (var i = 0; i < PF_AVTABS.length; i++) if (PF_AVTABS[i].items.indexOf(k) >= 0) return PF_AVTABS[i].k;
-    return PF_AVTABS[0].k;
+  function avSrc(k) {
+    var a = PF_AV_BY_ID[normIcon(k)];
+    return a ? a.src : PF_AVATARS[0].src;
   }
 
   /* ── 라인 SVG 아이콘(이모지 0) ──────────────────────────────────────────── */
@@ -123,7 +148,15 @@
     chevron: G('<path d="m9 5.5 6.5 6.5L9 18.5"/>', 2.2),
     save: G('<path d="M5 4.4h11.2L19 7.2V19.6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8.2 4.4v5h6.6v-5M8.6 20.6v-6.2h6.8v6.2"/>'),
     play: G('<path d="M8.4 5.6 18.6 12 8.4 18.4z"/>'),
-    stop: G('<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2"/>', 2)
+    stop: G('<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2"/>', 2),
+    /* v900 (51·52번) — 내 정보 단일 허브 아이콘 */
+    back: G('<path d="m15 5.5-6.5 6.5L15 18.5"/>', 2.2),
+    phone: G('<path d="M6.4 3.6h3.1l1.5 3.9-2 1.4a12.4 12.4 0 0 0 6.1 6.1l1.4-2 3.9 1.5v3.1a1.8 1.8 0 0 1-1.9 1.8C10.3 19.1 4.9 13.7 4.6 5.5a1.8 1.8 0 0 1 1.8-1.9z"/>'),
+    camera: G('<path d="M4.2 8.4a1.9 1.9 0 0 1 1.9-1.9h1.6l1-1.6h4.6l1 1.6h1.6a1.9 1.9 0 0 1 1.9 1.9v8.2a1.9 1.9 0 0 1-1.9 1.9H6.1a1.9 1.9 0 0 1-1.9-1.9z"/><circle cx="12" cy="12.4" r="3"/>'),
+    edit: G('<path d="M4.4 19.6h4l9.6-9.6-4-4-9.6 9.6z"/><path d="m12.6 7.4 4 4"/>'),
+    guide: G('<path d="M4.4 5.2A1.6 1.6 0 0 1 6 3.6h9.4a2 2 0 0 1 2 2v14.8H6a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M8 7.6h6.4M8 11.2h6.4M8 14.8h3.6"/>'),
+    biz: G('<rect x="4" y="7" width="16" height="12.4" rx="2"/><path d="M9 7V4.8h6V7M4 12.2h16M10.4 11v2.6h3.2V11"/>'),
+    pin: G('<path d="M12 21s5.6-5.2 5.6-9.6a5.6 5.6 0 1 0-11.2 0C6.4 15.8 12 21 12 21z"/><circle cx="12" cy="11.2" r="2"/>')
   };
   function KIC(k) { return IC[k] || IC.photo; }
 
@@ -141,10 +174,10 @@
   var S = {
     built: false, items: [], used: 0, simUsed: 0,
     screen: null, detail: null, sel: {}, filter: { kind: 'all', event: 'all', date: 'all' },
-    hist: { screen: false, detail: false },
+    hist: { screen: false, detail: false, hub: false },
     camSeen: {}, camScans: 0, camSaved: 0,
     storage: { quota: 0, usage: 0, ok: false },
-    profile: null, pfEdit: null, pfTab: 'people',
+    profile: null, pfEdit: null,
     rec: null, recUI: 0,
     simNight: null, dimOn: false,
     lastAct: null, lastToast: '', toastT: 0, holdScreen: false,
@@ -467,15 +500,17 @@
         '</div>' +
       '</div>' +
 
-      /* 내 정보 허브 */
+      /* 내 정보 허브 — v900 51·52번 단일 허브(가입 통합 · 차량+사업자+업장사진 · 아바타 사진줌) */
       '<section id="rk101Profile" class="rk101-screen" hidden role="dialog" aria-modal="true" aria-label="내 정보">' +
         '<div class="rk101-sheet">' +
           '<header class="rk101-hd">' +
-            '<span class="rk101-hd-ic">' + IC.person + '</span>' +
-            '<div class="rk101-hd-tx"><b>내 정보</b><span id="rk101PfSub">비회원 · 이 폰에만 저장</span></div>' +
+            '<button type="button" class="rk101-icbtn rkhub-back" id="rkHubBack" aria-label="이전 단계" hidden>' + IC.back + '</button>' +
+            '<span class="rk101-hd-ic" id="rkHubHdIc">' + IC.person + '</span>' +
+            '<div class="rk101-hd-tx"><b id="rk101PfTitle">내 정보</b><span id="rk101PfSub">비회원 · 이 폰에만 저장</span></div>' +
             '<button type="button" class="rk101-icbtn" id="rk101ProfileX" aria-label="내 정보 닫기">' + IC.x + '</button>' +
           '</header>' +
-          '<div class="rk101-pbody">' +
+          '<div class="rk101-pbody" id="rkHubHubBody">' +
+            /* ① 상단 — 프로필 · 닉네임 · 한 줄 상태메시지 · 전화번호 · 권한 배지(마이크/위치/카메라) */
             '<section class="rk101-pcard" aria-label="내 프로필">' +
               '<div class="rk101-pf-top">' +
                 '<span class="rk101-pf-av" id="rk101PfAv"></span>' +
@@ -485,24 +520,51 @@
                     '<button type="button" data-badge="member">정회원</button>' +
                   '</div></div>' +
                   '<input class="rk101-inp" id="rk101PfNick" type="text" maxlength="24" placeholder="레키톡 닉네임 (예: 목감 렉카 아저씨)" autocomplete="off" aria-label="레키톡 닉네임">' +
+                  '<input class="rk101-inp rkhub-status" id="rk101PfStatus" type="text" maxlength="40" placeholder="한 줄 상태메시지 (예: 24시간 긴급출동)" autocomplete="off" aria-label="한 줄 상태메시지">' +
                 '</div>' +
               '</div>' +
-              '<span class="rk101-lbl">프로필 아바타</span>' +
-              '<div class="rk101-avtabs" id="rk101PfAvTabs" role="tablist" aria-label="아바타 종류 — 사람 · 캐릭터 · 차량·업무"></div>' +
-              '<div class="rk101-ico-pick rk101-avgrid" id="rk101PfIcons" role="group" aria-label="프로필 아바타 고르기"></div>' +
-              '<span class="rk101-lbl" style="margin-top:9px">내 차 색상</span>' +
-              '<div class="rk101-sw-pick" id="rk101PfColors" role="group" aria-label="차 색상 고르기"></div>' +
-            '</section>' +
-            '<section class="rk101-pcard" aria-label="내 차량 정보">' +
-              '<div class="rk101-pcard-hd">' + IC.car + '<b>내 차량 정보</b><em>출동 · 요금 · 동의서 자동 채움</em></div>' +
-              '<div class="rk101-row3">' +
-                '<div><span class="rk101-lbl">차종</span><input class="rk101-inp" id="rk101PfCarModel" type="text" maxlength="24" placeholder="예: 렉카 5톤" autocomplete="off" aria-label="차종"></div>' +
-                '<div><span class="rk101-lbl">톤수</span><input class="rk101-inp" id="rk101PfCarTon" type="text" inputmode="decimal" maxlength="6" placeholder="예: 5" autocomplete="off" aria-label="톤수"></div>' +
-                '<div><span class="rk101-lbl">차량번호</span><input class="rk101-inp" id="rk101PfCarPlate" type="text" maxlength="16" placeholder="예: 12가 3456" autocomplete="off" aria-label="차량번호"></div>' +
+              '<div class="rkhub-phone-row">' +
+                '<span class="rkhub-phone-ic" aria-hidden="true">' + IC.phone + '</span>' +
+                '<span class="rkhub-phone-lb">전화번호</span>' +
+                '<input class="rk101-inp rkhub-phone-inp" id="rk101PfPhone" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="off" aria-label="전화번호">' +
+              '</div>' +
+              '<div class="rkhub-perms" id="rk101Perms" role="group" aria-label="권한 허용 상태 — 칩을 누를 때만 요청해요">' +
+                '<button type="button" class="rkhub-perm" data-perm="mic" aria-pressed="false"><span class="rkhub-perm-top"><i class="rkhub-perm-dot" aria-hidden="true"></i>마이크 허용</span><b class="rkhub-perm-v">OFF</b></button>' +
+                '<button type="button" class="rkhub-perm" data-perm="geo" aria-pressed="false"><span class="rkhub-perm-top"><i class="rkhub-perm-dot" aria-hidden="true"></i>위치 허용</span><b class="rkhub-perm-v">OFF</b></button>' +
+                '<button type="button" class="rkhub-perm" data-perm="cam" aria-pressed="false"><span class="rkhub-perm-top"><i class="rkhub-perm-dot" aria-hidden="true"></i>카메라 허용</span><b class="rkhub-perm-v">OFF</b></button>' +
               '</div>' +
               '<button type="button" class="rk101-btn is-primary is-wide" id="rk101PfSave">' + IC.save + '<span>내 정보 저장</span></button>' +
-              '<p class="rk101-pnote" style="margin-top:7px">저장한 차량 정보는 출동 접수 · 표준요금 계산서 · 동의서 칸에 자동으로 채워져요.</p>' +
             '</section>' +
+            /* ② 아바타 꾸미기 — 3D 아바타 50종 스와이프 레일 + 사진 촬영 / 갤러리(원형 줌 크롭) */
+            '<section class="rk101-pcard" aria-label="프로필 아바타 꾸미기">' +
+              '<div class="rkhub-av-hd">' +
+                '<span class="rk101-lbl rkhub-av-lbl">프로필 아바타</span>' +
+                '<div class="rkhub-av-pick">' +
+                  '<button type="button" class="rkhub-av-btn" id="rkHubAvCam">' + IC.camera + '<span>사진 촬영</span></button>' +
+                  '<button type="button" class="rkhub-av-btn" id="rkHubAvGal">' + IC.photo + '<span>갤러리</span></button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rk101-avs" id="rk101PfIcons" role="listbox" aria-label="프로필 아바타 고르기 — 좌우로 밀어서 고르세요"></div>' +
+              '<input type="file" id="rkHubAvCamFile" accept="image/*" capture="user" hidden>' +
+              '<input type="file" id="rkHubAvGalFile" accept="image/*" hidden>' +
+            '</section>' +
+            /* ③ 내 차량 + 내 사업자 + 업장 사진(1~10장) — 원터치 3단계 등록(가입 통합) */
+            '<section class="rk101-pcard" aria-label="내 차량과 내 사업자">' +
+              '<div class="rk101-pcard-hd rkhub-bizhd">' + IC.biz + '<b>내 차량 · 내 사업자</b><em>출동·동의서·견적·청구·세금계산서 자동 채움</em></div>' +
+              '<div class="rkhub-sum" id="rkHubSummary"></div>' +
+              '<button type="button" class="rk101-btn is-primary is-wide" id="rkHubOpenJoin">' + IC.edit + '<span id="rkHubOpenJoinTx">가입 · 내 차량·사업자 등록</span></button>' +
+            '</section>' +
+            /* ④ 핵심 사용법 딱 4줄 */
+            '<section class="rk101-pcard rkhub-use" aria-label="핵심 사용법">' +
+              '<div class="rk101-pcard-hd">' + IC.guide + '<b>핵심 사용법</b><em>딱 4줄</em></div>' +
+              '<ol class="rkhub-use-list">' +
+                '<li><span class="rkhub-use-n">1</span><div><b>카메라</b><p>촬영·판독·자동저장 → 톡방 3장 스택</p></div></li>' +
+                '<li><span class="rkhub-use-n">2</span><div><b>대화</b><p>말로 접수·견적·길 안내</p></div></li>' +
+                '<li><span class="rkhub-use-n">3</span><div><b>레키톡톡방</b><p>단톡·1:1 비밀대화·가족 안심</p></div></li>' +
+                '<li><span class="rkhub-use-n">4</span><div><b>위치 공유</b><p>기본 OFF · 켤 때만 ‘동·구’ 단위 표시</p></div></li>' +
+              '</ol>' +
+            '</section>' +
+            /* ⑤ 연락처 · 내 기록 */
             '<section class="rk101-pcard" aria-label="연락처 백업과 내 기록">' +
               '<div class="rk101-pcard-hd">' + IC.contacts + '<b>연락처 · 내 기록</b><em>이 폰에만</em></div>' +
               '<div class="rk101-pf-grid2">' +
@@ -514,10 +576,47 @@
                 '<span class="rk101-go" aria-hidden="true">›</span>' +
               '</button>' +
             '</section>' +
-            '<p class="rk101-pnote">내 정보 · 차량 정보 · 보관함은 이 폰에만 저장되고 외부로 보내지 않아요.</p>' +
+            '<p class="rk101-pnote">내 정보 · 차량 · 사업자 정보는 이 폰에만 저장되고 외부로 보내지 않아요. 내부 정산·회원결재·마진·계좌 번호는 표시하지 않아요.</p>' +
+          '</div>' +
+
+          /* 3단계 등록 흐름 — 홈 «가입하기» 단축 입구 → 내 정보 안에서 통합 등록 */
+          '<div class="rkhub-flow" id="rkHubFlow" hidden>' +
+            '<div class="rkhub-steps" id="rkHubSteps" role="tablist" aria-label="가입 단계">' +
+              '<span class="rkhub-step" data-step="1"><i>1</i>유형</span><span class="rkhub-step-ar" aria-hidden="true">›</span>' +
+              '<span class="rkhub-step" data-step="2"><i>2</i>서류·사진</span><span class="rkhub-step-ar" aria-hidden="true">›</span>' +
+              '<span class="rkhub-step" data-step="3"><i>3</i>정보 확인</span>' +
+            '</div>' +
+            '<div class="rkhub-fbody" id="rkHubFlowBody"></div>' +
+            '<div class="rkhub-fmsg" id="rkHubFlowMsg" role="alert" hidden></div>' +
+            '<div class="rkhub-facts" id="rkHubFlowActs"></div>' +
+            '<input type="file" id="rkHubDocFile" accept="image/*" multiple hidden>' +
           '</div>' +
         '</div>' +
       '</section>' +
+
+      /* 52번 — 아바타 사진 원형 줌 크롭 모달(드래그 + 슬라이더 + 핀치) */
+      '<div id="rkHubAvModal" class="rkhub-avmodal" hidden role="dialog" aria-modal="true" aria-label="프로필 사진 맞추기">' +
+        '<div class="rkhub-avcard">' +
+          '<header class="rkhub-avcard-hd"><b>프로필 사진 맞추기</b><button type="button" class="rk101-icbtn" id="rkHubAvX" aria-label="사진 맞추기 닫기">' + IC.x + '</button></header>' +
+          '<div class="rkhub-avstage-wrap">' +
+            '<div class="rkhub-avstage" id="rkHubAvStage" aria-label="원 안에서 드래그해 위치를 맞추세요">' +
+              '<img id="rkHubAvImg" alt="" draggable="false">' +
+              '<span class="rkhub-avring" aria-hidden="true"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="rkhub-avzoom">' +
+            '<span class="rkhub-avzoom-lb">축소</span>' +
+            '<input type="range" id="rkHubAvZoom" min="1" max="3" step="0.01" value="1" aria-label="사진 확대·축소">' +
+            '<span class="rkhub-avzoom-lb">확대</span>' +
+            '<b class="rkhub-avzoom-v" id="rkHubAvZoomV">1.0×</b>' +
+          '</div>' +
+          '<p class="rkhub-avtip">원 안에서 <b>손가락으로 끌어</b> 위치를 옮기고, <b>두 손가락(핀치) 또는 슬라이더</b>로 크기를 맞춰요. 저장하면 256×256으로 이 폰에만 저장돼요.</p>' +
+          '<div class="rkhub-avacts">' +
+            '<button type="button" class="rk101-btn" id="rkHubAvCancel">취소</button>' +
+            '<button type="button" class="rk101-btn is-primary" id="rkHubAvSave">' + IC.save + '<span>이 사진으로 저장</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
 
       /* 토스트 · 자동 야간 딤 */
       '<div id="rk101Toast" role="status" aria-live="polite"></div>' +
@@ -529,59 +628,88 @@
   }
 
   /* ── 프로필 ─────────────────────────────────────────────────────────────── */
-  function pfDefault() { return { nick: '', badge: 'guest', icon: 'man', color: '#0ea5e9', car: { model: '', ton: '', plate: '' }, updatedAt: 0 }; }
+  function pfDefault() {
+    return { nick: '', statusMsg: '', phone: '', name: '', badge: 'guest', icon: '01', avatarMode: 'avatar', avatarPhoto: '',
+      car: { model: '', ton: '', plate: '' }, vehicle: { plate: '', model: '', year: '', ton: '' },
+      biz: { name: '', regNo: '', ceo: '', uptae: '', jongmok: '', addr: '', email: '', category: '' },
+      docs: { car: '', biz: '' }, photos: [], regType: '', regLabel: '', consent: false, regDoneAt: 0, updatedAt: 0 };
+  }
+  function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; } }
+  function normalizeProfile(j) {
+    var p = pfDefault(); j = (j && typeof j === 'object') ? j : {};
+    p.nick = String(j.nick || '').slice(0, 24);
+    p.statusMsg = String(j.statusMsg || '').slice(0, 40);
+    p.phone = String(j.phone || j.tel || '').slice(0, 13);
+    p.name = String(j.name || '').slice(0, 24);
+    p.badge = j.badge === 'member' ? 'member' : 'guest';
+    p.icon = normIcon(j.icon);
+    p.avatarMode = j.avatarMode === 'photo' ? 'photo' : 'avatar';
+    p.avatarPhoto = (typeof j.avatarPhoto === 'string' && /^data:image\//.test(j.avatarPhoto)) ? j.avatarPhoto : '';
+    if (p.avatarMode === 'photo' && !p.avatarPhoto) p.avatarMode = 'avatar';
+    var c = (j.car && typeof j.car === 'object') ? j.car : {};
+    p.car = { model: String(c.model || '').slice(0, 24), ton: String(c.ton || '').slice(0, 6), plate: String(c.plate || '').slice(0, 16) };
+    var v = (j.vehicle && typeof j.vehicle === 'object') ? j.vehicle : {};
+    p.vehicle = { plate: String(v.plate || p.car.plate || '').slice(0, 16), model: String(v.model || p.car.model || '').slice(0, 24),
+      year: String(v.year || '').slice(0, 6), ton: String(v.ton || p.car.ton || '').slice(0, 6) };
+    var b = (j.biz && typeof j.biz === 'object') ? j.biz : {};
+    p.biz = { name: String(b.name || '').slice(0, 40), regNo: String(b.regNo || '').slice(0, 14), ceo: String(b.ceo || '').slice(0, 24),
+      uptae: String(b.uptae || '').slice(0, 30), jongmok: String(b.jongmok || '').slice(0, 40), addr: String(b.addr || '').slice(0, 80),
+      email: String(b.email || '').slice(0, 60), category: String(b.category || '').slice(0, 16) };
+    var d = (j.docs && typeof j.docs === 'object') ? j.docs : {};
+    p.docs = { car: /^data:image\//.test(String(d.car || '')) ? d.car : '', biz: /^data:image\//.test(String(d.biz || '')) ? d.biz : '' };
+    p.photos = Array.isArray(j.photos) ? j.photos.filter(function (x) { return typeof x === 'string' && /^data:image\//.test(x); }).slice(0, 10) : [];
+    p.regType = HUB_TYPES[j.regType] ? j.regType : '';
+    p.regLabel = String(j.regLabel || (HUB_TYPES[p.regType] ? HUB_TYPES[p.regType].label : '')).slice(0, 20);
+    p.consent = !!j.consent;
+    p.regDoneAt = Number(j.regDoneAt) || 0;
+    p.updatedAt = Number(j.updatedAt) || 0;
+    return p;
+  }
   function loadProfile() {
     var p = pfDefault();
     try {
       var j = JSON.parse(localStorage.getItem(PF_KEY) || 'null');
-      if (j && typeof j === 'object') {
-        p.nick = String(j.nick || '').slice(0, 24);
-        p.badge = j.badge === 'member' ? 'member' : 'guest';
-        p.icon = normIcon(j.icon);
-        p.color = PF_COLORS.indexOf(j.color) >= 0 ? j.color : '#0ea5e9';
-        p.car = { model: String((j.car && j.car.model) || '').slice(0, 24), ton: String((j.car && j.car.ton) || '').slice(0, 6), plate: String((j.car && j.car.plate) || '').slice(0, 16) };
-        p.updatedAt = Number(j.updatedAt) || 0;
-      }
+      if (j && typeof j === 'object') p = normalizeProfile(j);
     } catch (e) {}
-    S.profile = p; S.pfEdit = JSON.parse(JSON.stringify(p));
+    S.profile = p; S.pfEdit = clone(p);
+    S.hub.files = { car: p.docs.car ? [p.docs.car] : [], biz: p.docs.biz ? [p.docs.biz] : [], place: (p.photos || []).slice(0, 10) };
     /* 저장된 차량이 있고 출동접수 저장본이 없으면 훅으로 채워 둔다 */
     try {
-      if ((p.car.model || p.car.plate) && !localStorage.getItem('rk_ds_car_v1')) writeCarHook(p);
+      if ((p.vehicle.model || p.vehicle.plate) && !localStorage.getItem('rk_ds_car_v1')) writeCarHook(p);
     } catch (e1) {}
   }
   function writeCarHook(p) {
     try {
-      var carType = [p.car.model, p.car.ton ? (p.car.ton + '톤') : ''].filter(Boolean).join(' ').trim();
-      localStorage.setItem('rk_ds_car_v1', JSON.stringify({ carType: carType, carNo: p.car.plate, ton: p.car.ton }));
+      var v = (p && p.vehicle) || {};
+      var carType = [v.model, v.ton ? (v.ton + '톤') : ''].filter(Boolean).join(' ').trim();
+      localStorage.setItem('rk_ds_car_v1', JSON.stringify({ carType: carType, carNo: v.plate, ton: v.ton }));
       return true;
     } catch (e) { return false; }
   }
   function vehicle() {
     var p = S.profile || pfDefault();
-    var text = [p.car.model, p.car.ton ? (p.car.ton + '톤') : '', p.car.plate].filter(Boolean).join(' · ');
-    return { model: p.car.model, ton: p.car.ton, plate: p.car.plate, text: text };
+    var v = p.vehicle || {};
+    var text = [v.model, v.year ? (v.year + '년') : '', v.ton ? (v.ton + '톤') : '', v.plate].filter(Boolean).join(' · ');
+    return { model: v.model, ton: v.ton, year: v.year, plate: v.plate, text: text };
   }
+  /* v900 (51번) — 내 정보 저장: 닉네임 · 한 줄 상태메시지 · 전화번호 (+ 배지 · 아바타 모드) */
   function saveProfile() {
-    var p = pfDefault();
-    var nickEl = id('rk101PfNick'); var modelEl = id('rk101PfCarModel'); var tonEl = id('rk101PfCarTon'); var plateEl = id('rk101PfCarPlate');
+    var p = clone(S.profile || pfDefault()) || pfDefault();
+    var nickEl = id('rk101PfNick'), stEl = id('rk101PfStatus'), phEl = id('rk101PfPhone');
     p.nick = String((nickEl && nickEl.value) || '').trim().slice(0, 24);
+    p.statusMsg = String((stEl && stEl.value) || '').trim().slice(0, 40);
+    p.phone = fmtHubPhone((phEl && phEl.value) || '');
     p.badge = (S.pfEdit && S.pfEdit.badge === 'member') ? 'member' : 'guest';
     p.icon = normIcon(S.pfEdit && S.pfEdit.icon);
-    p.color = (S.pfEdit && PF_COLORS.indexOf(S.pfEdit.color) >= 0) ? S.pfEdit.color : '#0ea5e9';
-    p.car = {
-      model: String((modelEl && modelEl.value) || '').trim().slice(0, 24),
-      ton: String((tonEl && tonEl.value) || '').trim().slice(0, 6),
-      plate: String((plateEl && plateEl.value) || '').trim().slice(0, 16)
-    };
     p.updatedAt = now();
     try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e) { S.errors.push('pf:' + String(e)); }
-    S.profile = p; S.pfEdit = JSON.parse(JSON.stringify(p));
-    if (p.car.model || p.car.plate) writeCarHook(p);
-    S.lastAct = { type: 'profile-save', nick: p.nick, badge: p.badge, car: p.car, at: now() };
+    S.profile = normalizeProfile(p); S.pfEdit = clone(S.profile);
+    if (S.profile.vehicle.model || S.profile.vehicle.plate) writeCarHook(S.profile);
+    S.lastAct = { type: 'profile-save', nick: p.nick, statusMsg: p.statusMsg, phone: p.phone, badge: p.badge, at: now() };
     S.events.profiles++;
     toast('내 정보를 저장했어요');
     renderProfile();
-    return p;
+    return clone(S.profile);
   }
 
   /* ── 필터 / 목록 ────────────────────────────────────────────────────────── */
@@ -727,71 +855,829 @@
   function renderProfile() {
     var p = S.pfEdit || pfDefault();
     var curIcon = normIcon(p.icon);
-    if (!S.pfTab) S.pfTab = avTabOf(curIcon);
     var av = id('rk101PfAv');
     if (av) {
-      av.innerHTML = AV(curIcon);
-      av.style.background = 'linear-gradient(145deg, ' + lighten(p.color, .38) + ' 0%, ' + p.color + ' 60%, ' + darken(p.color, .22) + ' 100%)';
+      var usePhoto = (p.avatarMode === 'photo' && p.avatarPhoto);
+      var src = usePhoto ? p.avatarPhoto : avSrc(curIcon);
+      var avImg = av.querySelector('.rk101-pf-avimg');
+      if (!avImg) { av.innerHTML = '<img class="rk101-pf-avimg" src="' + src + '" alt="" draggable="false">'; }
+      else if (avImg.getAttribute('src') !== src) { avImg.src = src; }
       av.setAttribute('data-icon', curIcon);
+      av.setAttribute('data-mode', usePhoto ? 'photo' : 'avatar');
     }
-    var sub = id('rk101PfSub');
-    if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '') + ' · 이 폰에만 저장';
     qa('#rk101Profile [data-badge]').forEach(function (b) {
       var on = b.getAttribute('data-badge') === p.badge;
       b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var nick = id('rk101PfNick'); if (nick && document.activeElement !== nick) nick.value = p.nick || '';
-    var avt = id('rk101PfAvTabs');
-    if (avt) {
-      var curTab = S.pfTab || avTabOf(curIcon);
-      var tm = '';
-      for (var t = 0; t < PF_AVTABS.length; t++) {
-        var tb = PF_AVTABS[t], onT = (tb.k === curTab);
-        tm += '<button type="button" role="tab" class="rk101-avtab' + (onT ? ' is-on' : '') + '" data-avtab="' + tb.k + '" aria-selected="' + (onT ? 'true' : 'false') + '">' + tb.t + '</button>';
-      }
-      avt.innerHTML = tm;
-    }
-    var icons = id('rk101PfIcons');
-    if (icons) {
-      var curTab2 = S.pfTab || avTabOf(curIcon);
-      var group = PF_AVTABS[0];
-      for (var g = 0; g < PF_AVTABS.length; g++) if (PF_AVTABS[g].k === curTab2) group = PF_AVTABS[g];
-      var im = '';
-      for (var i = 0; i < group.items.length; i++) {
-        var k = group.items[i], onA = (curIcon === k);
-        im += '<button type="button" class="rk101-av-opt' + (onA ? ' is-on' : '') + '" data-icon="' + k + '" aria-label="프로필 아바타 ' + PF_AVLABEL[k] + '" aria-pressed="' + (onA ? 'true' : 'false') + '">' +
-          '<span class="rk101-av-circ" style="background:linear-gradient(145deg,' + lighten(p.color, .38) + ' 0%,' + p.color + ' 60%,' + darken(p.color, .22) + ' 100%)">' + AV(k) + '</span>' +
-          '<span class="rk101-av-lb">' + PF_AVLABEL[k] + '</span></button>';
-      }
-      icons.innerHTML = im;
-    }
-    var cols = id('rk101PfColors');
-    if (cols) {
-      var cm = '';
-      for (var c = 0; c < PF_COLORS.length; c++) cm += '<button type="button" class="rk101-sw' + (p.color === PF_COLORS[c] ? ' is-on' : '') + '" data-color="' + PF_COLORS[c] + '" style="background:' + PF_COLORS[c] + '" aria-label="차 색상 ' + PF_COLORS[c] + '" aria-pressed="' + (p.color === PF_COLORS[c] ? 'true' : 'false') + '"></button>';
-      cols.innerHTML = cm;
-    }
-    var mm = id('rk101PfCarModel'), tn = id('rk101PfCarTon'), pl = id('rk101PfCarPlate');
-    if (mm && document.activeElement !== mm) mm.value = p.car.model || '';
-    if (tn && document.activeElement !== tn) tn.value = p.car.ton || '';
-    if (pl && document.activeElement !== pl) pl.value = p.car.plate || '';
+    var stt = id('rk101PfStatus'); if (stt && document.activeElement !== stt) stt.value = p.statusMsg || '';
+    var ph = id('rk101PfPhone'); if (ph && document.activeElement !== ph) ph.value = p.phone || '';
+    renderAvatarRail(curIcon);
+    renderPerms();
+    renderHubSummary();
+    renderHubHeader();
     renderCap();
   }
-  function lighten(hex, amt) {
-    try {
-      var c = hex.replace('#', ''); var r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
-      r = Math.round(r + (255 - r) * amt); g = Math.round(g + (255 - g) * amt); b = Math.round(b + (255 - b) * amt);
-      return '#' + pad2hex(r) + pad2hex(g) + pad2hex(b);
-    } catch (e) { return hex; }
+  /* v900 — 3D 아바타 50종 좌우 스와이프 레일: 처음 한 번만 그리고, 선택 바뀔 때는 is-on 만 토글(스크롤 위치 유지) */
+  function renderAvatarRail(curId) {
+    var rail = id('rk101PfIcons');
+    if (!rail) return;
+    if (rail.getAttribute('data-count') !== String(PF_AVATARS.length)) {
+      var h = '';
+      for (var i = 0; i < PF_AVATARS.length; i++) {
+        var a = PF_AVATARS[i], on = (a.id === curId);
+        h += '<button type="button" class="rk101-avs-item' + (on ? ' is-on' : '') + '" data-icon="' + a.id + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="프로필 아바타 ' + a.n + '번">' +
+          '<img class="rk101-avs-img" src="' + a.src + '" alt="" width="72" height="72" ' + (i < 8 ? '' : 'loading="lazy" ') + 'decoding="async" draggable="false"></button>';
+      }
+      rail.innerHTML = h;
+      rail.setAttribute('data-count', String(PF_AVATARS.length));
+      rail.setAttribute('data-cur', curId);
+    } else if (rail.getAttribute('data-cur') !== curId) {
+      qa('.rk101-avs-item', rail).forEach(function (b) {
+        var on = b.getAttribute('data-icon') === curId;
+        b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      rail.setAttribute('data-cur', curId);
+    }
   }
-  function darken(hex, amt) {
-    try {
-      var c = hex.replace('#', ''); var r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
-      r = Math.round(r * (1 - amt)); g = Math.round(g * (1 - amt)); b = Math.round(b * (1 - amt));
-      return '#' + pad2hex(r) + pad2hex(g) + pad2hex(b);
-    } catch (e) { return hex; }
+  function centerAvatar(idv, raf) {
+    var rail = id('rk101PfIcons'); if (!rail) return false;
+    var it = rail.querySelector('.rk101-avs-item[data-icon="' + normIcon(idv) + '"]');
+    if (!it) return false;
+    var target = Math.max(0, it.offsetLeft - Math.round((rail.clientWidth - it.offsetWidth) / 2));
+    if (raf) { rail.scrollLeft = target; return true; }
+    try { rail.scrollTo({ left: target, behavior: 'smooth' }); } catch (e) { rail.scrollLeft = target; }
+    return true;
   }
-  function pad2hex(n) { var h = Math.max(0, Math.min(255, n)).toString(16); return h.length < 2 ? '0' + h : h; }
+  /* 아바타 선택 = 바로 이 폰에 저장 (미리보기 + localStorage 영구 저장 · «내 정보 저장» 안 눌러도 유지) */
+  function persistAvatar(idv) {
+    idv = normIcon(idv);
+    var p;
+    try { p = S.profile ? JSON.parse(JSON.stringify(S.profile)) : pfDefault(); } catch (e0) { p = pfDefault(); }
+    if (!p || typeof p !== 'object') p = pfDefault();
+    if (!p.car) p.car = { model: '', ton: '', plate: '' };
+    p.icon = idv; p.avatarMode = 'avatar'; p.updatedAt = now();
+    try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e1) { S.errors.push('pf:' + String(e1)); }
+    S.profile = normalizeProfile(p);
+    S.lastAct = { type: 'avatar-pick', icon: idv, at: now() };
+    return p;
+  }
+  function bindAvatarRail(rail) {
+    if (!rail || rail.__rkAvDrag) return;
+    rail.__rkAvDrag = true;
+    var down = null;
+    rail.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') return;            /* 터치는 기본 가로 스크롤(pan-x · scroll-snap) */
+      if (e.button != null && e.button !== 0) return;
+      down = { x: e.clientX, sl: rail.scrollLeft, moved: false, id: e.pointerId };
+    });
+    rail.addEventListener('pointermove', function (e) {
+      if (!down || e.pointerId !== down.id) return;
+      var dx = e.clientX - down.x;
+      if (!down.moved && Math.abs(dx) > 5) {
+        down.moved = true;
+        rail.classList.add('is-drag');
+        try { rail.setPointerCapture(e.pointerId); } catch (e0) {}
+      }
+      if (down.moved) { rail.scrollLeft = down.sl - dx; e.preventDefault(); }
+    });
+    function endDrag(e) {
+      if (!down) return;
+      var moved = down.moved, pid = down.id;
+      down = null;
+      rail.classList.remove('is-drag');
+      if (moved) {
+        rail.__rkSuppressClick = now();
+        try { rail.releasePointerCapture(pid); } catch (e0) {}
+      }
+    }
+    rail.addEventListener('pointerup', endDrag);
+    rail.addEventListener('pointercancel', endDrag);
+    rail.addEventListener('click', function (e) {
+      if (rail.__rkSuppressClick && (now() - rail.__rkSuppressClick) < 350) {
+        rail.__rkSuppressClick = 0;
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+  }
+  /* ══════════════════════════════════════════════════════════════════════════
+     v900 (51·52번) — 내 정보 단일 허브
+       · 51번: 홈 «가입하기» 단축 입구 → 내 정보 안 원터치 3단계 등록(단일 데이터·단일 화면)
+           1/3 유형 — 4대 카드(개인고객 · 차주·운전자 · 견인 업체 · 물류·법인) + 칩(탁송 · 공업사·정비소 · 기타)
+           2/3 서류·사진 — 자동차등록증 · 사업자등록증 · 회사(업장) 사진(기타는 1~10장) · ERP 차량등록
+           3/3 정보 확인·저장 — 내 차량 + 내 사업자(상호·사업자번호·대표자·업태·종목·주소·세금계산서 이메일) + 연락처 + 동의
+           → 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서 1탭 자동 채움 브리지 window.__rkHub51.getAutoFill()
+       · 52번: 아바타 «사진 촬영 / 갤러리» → 원형 마스크 안 드래그 · 슬라이더 · 핀치 → 256×256 JPEG 저장(이 폰에만)
+       · 권한 배지(마이크 · 위치 · 카메라)는 상태만 표시 — 자동 팝업 금지, 칩을 눌렀을 때만 요청
+       · 내부 정산 · 회원결재 · 마진 · 계좌 번호 0% · 외부 전송 0
+     ══════════════════════════════════════════════════════════════════════════ */
+  var HIST_AV = 'rk101av';
+  var HIST_HUB = 'rk101hub';
+  var HUB_PHOTO_MAX = 10;
+  var HUB_PHOTO_CHARS = 9000;
+  var HUB_TYPES = {
+    personal:    { id: 'personal',    label: '개인고객',      sub: '등록증',                   card: true,  docs: ['car'],           hasVehicle: true,  hasBiz: false, hasPlace: false, icon: 'car' },
+    ownerDriver: { id: 'ownerDriver', label: '차주 · 운전자', sub: '사업자 · 등록증',          card: true,  docs: ['biz', 'car'],    hasVehicle: true,  hasBiz: true,  hasPlace: false, icon: 'truck' },
+    tow:         { id: 'tow',         label: '견인 업체',     sub: '등록증 · 사업자',          card: true,  docs: ['car', 'biz'],    hasVehicle: true,  hasBiz: true,  hasPlace: false, icon: 'car' },
+    logistics:   { id: 'logistics',   label: '물류 · 법인',   sub: '사업자등록증 · ERP 차량등록', card: true, docs: ['biz'],          hasVehicle: true,  hasBiz: true,  hasPlace: false, erp: true, icon: 'truck' },
+    taksong:     { id: 'taksong',     label: '탁송',          sub: '이름 · 전화번호만',        chip: true,  docs: [],                hasVehicle: false, hasBiz: false, hasPlace: false, direct: true, icon: 'car' },
+    bodyshop:    { id: 'bodyshop',    label: '공업사 · 정비소', sub: '사업자등록증 · 회사 사진',  chip: true,  docs: ['biz', 'place'],  hasVehicle: false, hasBiz: true,  hasPlace: true, placeLabel: '회사(업장) 사진', icon: 'wrench' },
+    etc:         { id: 'etc',         label: '기타',          sub: '업종 자동분류 · 사진 1~10장', chip: true, docs: ['biz', 'place'], hasVehicle: false, hasBiz: true,  hasPlace: true, placeLabel: '업장 사진', icon: 'biz' }
+  };
+  var HUB_CARDS = ['personal', 'ownerDriver', 'tow', 'logistics'];
+  var HUB_CHIPS = ['taksong', 'bodyshop', 'etc'];
+  var HUB_DOC_LB = { car: '자동차등록증', biz: '사업자등록증', place: '업장 사진' };
+  var HUB_BIZ_CATS = [
+    { k: '중고차매장', re: /중고\s*차|중고차|매매업|자동차\s*매매|수출|수입/ },
+    { k: '폐차장', re: /폐차|해체|재활용|고철/ },
+    { k: '정비업체', re: /정비|수리|공업사|카센터|타이어|판금|도장|세차/ },
+    { k: '식당', re: /식당|음식|분식|휴게|카페|레스토랑|반점|치킨|제과/ },
+    { k: '전자', re: /전자|통신|컴퓨터|휴대폰|가전/ },
+    { k: '용품점', re: /용품|부품|오토|자동차용품/ },
+    { k: '일반매장', re: /소매|도매|매장|마트|상점|백화점|편의점|판매/ }
+  ];
+  S.hub = {
+    flow: { active: false, step: 1, type: '' }, files: { car: [], biz: [], place: [] },
+    ocr: null, vals: null, bizCat: '', erp: false, docSlot: '', docMode: 'gal', consent: false,
+    av: { open: false, iw: 0, ih: 0, zoom: 1, ox: 0, oy: 0, base: 1, stage: 0, ptrs: {}, pinch: null },
+    perms: { mic: 'prompt', geo: 'prompt', cam: 'prompt' }, permsOk: { mic: false, geo: false, cam: false }, permReq: 0, geo: null
+  };
+  function classifyHubBiz(text) {
+    var s = String(text || '');
+    if (!s.trim()) return '';
+    for (var i = 0; i < HUB_BIZ_CATS.length; i++) if (HUB_BIZ_CATS[i].re.test(s)) return HUB_BIZ_CATS[i].k;
+    return '기타';
+  }
+  function fmtHubPhone(v) {
+    var d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if (!d) return '';
+    if (d.indexOf('02') === 0) {
+      if (d.length <= 6) return d.slice(0, 2) + '-' + d.slice(2);
+      if (d.length <= 9) return d.slice(0, 2) + '-' + d.slice(2, d.length - 4) + '-' + d.slice(d.length - 4);
+      return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6, 10);
+    }
+    if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(d.length - 4);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7, 11);
+  }
+  function hubType() { return HUB_TYPES[S.hub.flow && S.hub.flow.type] || null; }
+  function hubFlowActive() { return !!(S.hub && S.hub.flow && S.hub.flow.active); }
+
+  /* ── 허브 헤더 · 요약 ──────────────────────────────────────────────────── */
+  function renderHubHeader() {
+    var f = S.hub.flow || {}, t = HUB_TYPES[f.type];
+    var title = id('rk101PfTitle'), sub = id('rk101PfSub'), back = id('rkHubBack'), body = id('rkHubHubBody'), flow = id('rkHubFlow');
+    if (flow) flow.hidden = !f.active;
+    /* 3단계 흐름에서는 하단 고정 [이전]/[저장] 바 위로 토스트를 올려 겹침 0 */
+    try { H().classList.toggle('rk101-hubflow', !!f.active); } catch (eHf) {}
+    if (body) body.hidden = !!f.active;
+    if (back) back.hidden = !f.active;
+    if (f.active) {
+      if (title) title.textContent = '가입하기';
+      if (sub) sub.textContent = f.step + '/3 ' + (f.step === 1 ? '가입 유형' : f.step === 2 ? '서류·사진' : '정보 확인') + (t ? (' · ' + t.label) : '');
+    } else {
+      if (title) title.textContent = '내 정보';
+      var p = S.pfEdit || pfDefault();
+      if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '') + ' · 이 폰에만 저장';
+    }
+  }
+  function renderHubSummary() {
+    var el = id('rkHubSummary'); if (!el) return;
+    var p = S.profile || pfDefault();
+    var t = HUB_TYPES[p.regType] || null;
+    var v = p.vehicle || {}, b = p.biz || {};
+    var hasV = !!(v.plate || v.model), hasB = !!(b.name || b.regNo), ph = (p.photos || []).length;
+    var btnTx = id('rkHubOpenJoinTx');
+    if (btnTx) btnTx.textContent = (t || hasV || hasB) ? '내 차량 · 사업자 수정' : '가입 · 내 차량·사업자 등록';
+    if (!t && !hasV && !hasB && !ph) {
+      el.innerHTML = '<div class="rkhub-sum-empty"><b>아직 등록한 차량 · 사업자 정보가 없어요</b><p>아래 버튼을 누르면 <b>1/3 유형 → 2/3 서류·사진 → 3/3 정보 확인</b> 순서로 5초 만에 끝나요.</p></div>';
+      return;
+    }
+    var h = '';
+    if (t) h += '<div class="rkhub-sum-type"><span class="rkhub-sum-badge">' + esc(t.label) + '</span><span class="rkhub-sum-meta">' + (p.regDoneAt ? (fmtWhenFull(p.regDoneAt) + ' 등록') : '') + '</span></div>';
+    if (p.name || p.phone) h += '<div class="rkhub-sum-row"><span class="rkhub-sum-k">이름 · 전화</span><span class="rkhub-sum-v">' + esc([p.name, p.phone].filter(Boolean).join(' · ')) + '</span></div>';
+    if (hasV) h += '<div class="rkhub-sum-row"><span class="rkhub-sum-k">내 차량</span><span class="rkhub-sum-v">' + esc([v.model, v.year ? (v.year + '년') : '', v.ton ? (v.ton + '톤') : '', v.plate].filter(Boolean).join(' · ')) + '</span></div>';
+    if (hasB) h += '<div class="rkhub-sum-row"><span class="rkhub-sum-k">내 사업자</span><span class="rkhub-sum-v">' + esc([b.name, b.regNo, b.ceo].filter(Boolean).join(' · ')) + (b.category ? ' <b class="rkhub-cat">' + esc(b.category) + '</b>' : '') + '</span></div>';
+    if (hasB && (b.uptae || b.jongmok)) h += '<div class="rkhub-sum-row"><span class="rkhub-sum-k">업태·종목</span><span class="rkhub-sum-v">' + esc([b.uptae, b.jongmok].filter(Boolean).join(' / ')) + '</span></div>';
+    if (hasB && b.addr) h += '<div class="rkhub-sum-row"><span class="rkhub-sum-k">사업장 주소</span><span class="rkhub-sum-v">' + esc(b.addr) + '</span></div>';
+    if (hasB && b.email) h += '<div class="rkhub-sum-row"><span class="rkhub-sum-k">세금계산서</span><span class="rkhub-sum-v">' + esc(b.email) + '</span></div>';
+    if (ph) {
+      h += '<div class="rkhub-sum-photos">';
+      for (var i = 0; i < Math.min(ph, 10); i++) h += '<span class="rkhub-sum-ph"><img src="' + p.photos[i] + '" alt="업장 사진 ' + (i + 1) + '" draggable="false"></span>';
+      h += '<em>업장 사진 ' + ph + '장</em></div>';
+    }
+    var docs = p.docs || {};
+    if (docs.car || docs.biz) {
+      h += '<div class="rkhub-sum-docs"><span class="rkhub-sum-docsk">첨부 서류</span>';
+      if (docs.car) h += '<span class="rkhub-sum-doc"><img src="' + docs.car + '" alt="자동차등록증" draggable="false">자동차등록증</span>';
+      if (docs.biz) h += '<span class="rkhub-sum-doc"><img src="' + docs.biz + '" alt="사업자등록증" draggable="false">사업자등록증</span>';
+      h += '</div>';
+    }
+    el.innerHTML = h;
+  }
+
+  /* ── 권한 배지 (자동 팝업 금지 · 칩을 눌렀을 때만 요청) ─────────────────── */
+  function renderPerms() {
+    qa('#rk101Perms .rkhub-perm').forEach(function (b) {
+      var k = b.getAttribute('data-perm'); var st = (S.hub.perms && S.hub.perms[k]) || 'prompt';
+      var on = st === 'granted';
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('data-state', st);
+      var v = b.querySelector('.rkhub-perm-v'); if (v) v.textContent = on ? 'ON' : 'OFF';
+    });
+  }
+  function refreshPerms() {
+    var map = { mic: 'microphone', geo: 'geolocation', cam: 'camera' };
+    ['mic', 'geo', 'cam'].forEach(function (k) {
+      try {
+        if (!navigator.permissions || !navigator.permissions.query) { S.hub.perms[k] = 'unsupported'; renderPerms(); return; }
+        navigator.permissions.query({ name: map[k] }).then(function (st) {
+          if (S.hub.permsOk && S.hub.permsOk[k]) { S.hub.perms[k] = 'granted'; renderPerms(); return; }
+          S.hub.perms[k] = st.state === 'granted' ? 'granted' : (st.state === 'denied' ? 'denied' : 'prompt');
+          try { st.onchange = function () { if (S.hub.permsOk && S.hub.permsOk[k]) return; S.hub.perms[k] = st.state === 'granted' ? 'granted' : (st.state === 'denied' ? 'denied' : 'prompt'); renderPerms(); }; } catch (e0) {}
+          renderPerms();
+        }, function () { renderPerms(); });
+      } catch (e) { renderPerms(); }
+    });
+  }
+  function requestPerm(k) {
+    S.hub.permReq++;
+    S.lastAct = { type: 'perm-request', k: k, at: now() };
+    if (S.hub.perms[k] === 'granted') { toast(k === 'mic' ? '마이크는 이미 허용돼 있어요' : k === 'geo' ? '위치는 이미 허용돼 있어요' : '카메라는 이미 허용돼 있어요'); return true; }
+    if (k === 'mic' || k === 'cam') {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('이 브라우저는 ' + (k === 'mic' ? '마이크' : '카메라') + ' 권한을 지원하지 않아요'); return false; }
+      navigator.mediaDevices.getUserMedia(k === 'mic' ? { audio: true } : { video: true }).then(function (stream) {
+        try { stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e0) {} }); } catch (e1) {}
+        S.hub.permsOk[k] = true; S.hub.perms[k] = 'granted'; renderPerms();
+        toast(k === 'mic' ? '마이크를 허용했어요' : '카메라를 허용했어요');
+      }, function () {
+        S.hub.permsOk[k] = false; S.hub.perms[k] = 'denied'; renderPerms();
+        toast((k === 'mic' ? '마이크' : '카메라') + ' 권한이 거부됐어요 · 폰 설정에서 허용해 주세요');
+      });
+      return true;
+    }
+    if (k === 'geo') {
+      if (!navigator.geolocation) { toast('이 브라우저는 위치 권한을 지원하지 않아요'); return false; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        S.hub.permsOk.geo = true; S.hub.perms.geo = 'granted'; S.hub.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        renderPerms(); toast('위치를 허용했어요');
+      }, function () {
+        S.hub.permsOk.geo = false; S.hub.perms.geo = 'denied'; renderPerms();
+        toast('위치 권한이 거부됐어요 · 폰 설정에서 허용해 주세요');
+      }, { timeout: 8000, maximumAge: 60000 });
+      return true;
+    }
+    return false;
+  }
+
+  /* ── 3단계 등록 흐름 ─────────────────────────────────────────────────────── */
+  function hubResetFilesFromProfile(p) {
+    S.hub.files = { car: (p && p.docs && p.docs.car) ? [p.docs.car] : [], biz: (p && p.docs && p.docs.biz) ? [p.docs.biz] : [], place: (p && p.photos ? p.photos : []).slice(0, HUB_PHOTO_MAX) };
+  }
+  function hubOpenFlow(startStep, typeId) {
+    var p = S.profile || pfDefault();
+    var type = HUB_TYPES[typeId] ? typeId : ((HUB_TYPES[p.regType] && startStep === 3) ? p.regType : '');
+    if (S.screen !== 'profile') openScreen('profile');
+    S.hub.flow = { active: true, step: startStep || 1, type: type };
+    S.hub.ocr = null; S.hub.vals = null; S.hub.bizCat = (p.biz && p.biz.category) || ''; S.hub.erp = false; S.hub.consent = !!p.consent;
+    hubResetFilesFromProfile(p);
+    renderFlow();
+    hubHistPush();
+    return hubState();
+  }
+  /* 홈 «가입하기» 단축 입구 → 내 정보 안 원터치 3단계 등록 직행 */
+  function openJoin() {
+    if (S.screen !== 'profile') openScreen('profile');
+    S.hub.flow = { active: true, step: 1, type: '' };
+    S.hub.ocr = null; S.hub.vals = null; S.hub.bizCat = ''; S.hub.erp = false; S.hub.consent = false;
+    S.hub.files = { car: [], biz: [], place: [] };
+    renderFlow();
+    hubHistPush();
+    var body = id('rkHubFlowBody'); if (body) body.scrollTop = 0;
+    S.lastAct = { type: 'hub-join-open', at: now() };
+    return hubState();
+  }
+  function hubBack() {
+    var f = S.hub.flow; if (!f || !f.active) return false;
+    if (f.step > 1) { f.step--; renderFlow(); }
+    else { f.active = false; renderFlow(); }
+    return true;
+  }
+  function hubPickType(tid) {
+    var t = HUB_TYPES[tid]; var f = S.hub.flow;
+    if (!t || !f || !f.active) return false;
+    if (f.type !== tid) { S.hub.files = { car: [], biz: [], place: [] }; S.hub.ocr = null; S.hub.vals = null; S.hub.bizCat = ''; S.hub.erp = false; S.hub.consent = false; }
+    f.type = tid;
+    f.step = t.direct ? 3 : 2;
+    renderFlow();
+    var body = id('rkHubFlowBody'); if (body) body.scrollTop = 0;
+    S.lastAct = { type: 'hub-type', type: tid, at: now() };
+    return true;
+  }
+  function hubValsInit() {
+    var p = S.profile || pfDefault(); var o = S.hub.ocr || {};
+    var base = {
+      name: o.name || p.name || p.nick || '', phone: o.phone || p.phone || '010-',
+      carPlate: o.carPlate || (p.vehicle && p.vehicle.plate) || '', carModel: o.carModel || (p.vehicle && p.vehicle.model) || '',
+      carYear: o.carYear || (p.vehicle && p.vehicle.year) || '', carTon: o.carTon || (p.vehicle && p.vehicle.ton) || '',
+      bizName: o.bizName || (p.biz && p.biz.name) || '', bizNo: o.bizNo || (p.biz && p.biz.regNo) || '', ceo: o.ceo || (p.biz && p.biz.ceo) || '',
+      uptae: o.uptae || (p.biz && p.biz.uptae) || '', jongmok: o.jongmok || (p.biz && p.biz.jongmok) || '',
+      addr: o.addr || (p.biz && p.biz.addr) || '', email: o.email || (p.biz && p.biz.email) || ''
+    };
+    if (!S.hub.vals) S.hub.vals = base;
+    else Object.keys(base).forEach(function (k) { if (S.hub.vals[k] == null || S.hub.vals[k] === '') S.hub.vals[k] = base[k]; });
+    return S.hub.vals;
+  }
+  function hubApplyOcr(obj) {
+    obj = obj || {};
+    S.hub.ocr = Object.assign({}, S.hub.ocr || {}, obj);
+    var f = S.hub.flow;
+    if (f && f.active) {
+      if (f.step < 3) f.step = 3;
+      var v = hubValsInit();
+      Object.keys(obj).forEach(function (k) { if (obj[k] != null && obj[k] !== '' && k in v) v[k] = obj[k]; });
+      S.hub.vals = v;
+      S.hub.bizCat = classifyHubBiz((v.uptae || '') + ' ' + (v.jongmok || ''));
+      renderFlow();
+    }
+    return clone(S.hub.ocr);
+  }
+  function hubStep1Html() {
+    var h = '<div class="rkhub-fhead"><b>어떤 분이세요?</b><span>한 번 누르면 바로 다음 단계로 넘어가요</span></div>';
+    h += '<div class="rkhub-cards" role="group" aria-label="가입 유형 4가지">';
+    HUB_CARDS.forEach(function (k) {
+      var t = HUB_TYPES[k];
+      h += '<button type="button" class="rkhub-tcard" data-type="' + k + '" aria-label="' + esc(t.label + ' — ' + t.sub) + '">' +
+        '<span class="rkhub-tcard-ic" aria-hidden="true">' + (IC[t.icon] || IC.car) + '</span>' +
+        '<span class="rkhub-tcard-tx"><b>' + esc(t.label) + '</b><em>' + esc(t.sub) + '</em></span>' +
+        '<i class="rkhub-tcard-go" aria-hidden="true">›</i></button>';
+    });
+    h += '</div>';
+    h += '<div class="rkhub-chips-hd">그 외</div><div class="rkhub-chips" role="group" aria-label="그 외 가입 유형">';
+    HUB_CHIPS.forEach(function (k) {
+      var t = HUB_TYPES[k];
+      h += '<button type="button" class="rkhub-tchip" data-type="' + k + '" aria-label="' + esc(t.label + ' — ' + t.sub) + '">' +
+        '<span class="rkhub-tchip-ic" aria-hidden="true">' + (IC[t.icon] || IC.biz) + '</span>' +
+        '<span class="rkhub-tchip-tx"><b>' + esc(t.label) + '</b><em>' + esc(t.sub) + '</em></span>' +
+        '<i class="rkhub-tchip-go" aria-hidden="true">›</i></button>';
+    });
+    h += '</div>';
+    h += '<p class="rkhub-fnote">고른 유형은 <b>내 정보</b>에 그대로 저장되고, 차량·사업자 정보는 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서에 자동으로 채워져요.</p>';
+    return h;
+  }
+  function hubStep2Html() {
+    var t = hubType(); if (!t) return '';
+    var h = '<div class="rkhub-fhead"><b>' + esc(t.label) + ' 서류·사진</b><span>' + esc(t.sub) + ' · 촬영하거나 갤러리에서 고르면 돼요</span></div><div class="rkhub-docs">';
+    t.docs.forEach(function (slot) {
+      var lb = slot === 'place' ? (t.placeLabel || '업장 사진') : HUB_DOC_LB[slot];
+      var arr = S.hub.files[slot] || [];
+      var max = slot === 'place' ? HUB_PHOTO_MAX : 1;
+      var ic = slot === 'car' ? IC.car : slot === 'biz' ? IC.biz : IC.photo;
+      h += '<div class="rkhub-doc" data-slot="' + slot + '">' +
+        '<div class="rkhub-doc-hd"><span class="rkhub-doc-ic" aria-hidden="true">' + ic + '</span><b>' + esc(lb) + '</b><em>' + arr.length + '/' + max + '</em></div>';
+      h += '<div class="rkhub-doc-body' + (arr.length ? '' : ' is-empty') + '">';
+      if (arr.length) {
+        h += '<div class="rkhub-doc-thumbs">';
+        arr.forEach(function (src, i) {
+          h += '<span class="rkhub-doc-th"><img src="' + src + '" alt="' + esc(lb) + ' ' + (i + 1) + '" draggable="false"><button type="button" class="rkhub-doc-x" data-rm="' + slot + '" data-idx="' + i + '" aria-label="' + esc(lb) + ' ' + (i + 1) + ' 삭제">×</button></span>';
+        });
+        h += '</div>';
+      } else {
+        h += '<span class="rkhub-doc-hint">' + ic + '<em>' + esc(lb) + ' 사진을 넣어 주세요</em></span>';
+      }
+      h += '<div class="rkhub-doc-btns">' +
+        '<button type="button" class="rkhub-doc-btn" data-pick="' + slot + '" data-mode="cam">' + IC.camera + '<span>촬영</span></button>' +
+        '<button type="button" class="rkhub-doc-btn" data-pick="' + slot + '" data-mode="gal">' + IC.photo + '<span>갤러리' + (slot === 'place' ? ' (최대 10장)' : '') + '</span></button>' +
+        '</div></div></div>';
+    });
+    if (t.erp) {
+      h += '<div class="rkhub-erp"><div class="rkhub-erp-tx"><b>ERP 차량등록</b><em>사업자등록증으로 등록한 차량을 ERP 차량 목록에도 올려요</em></div>' +
+        '<button type="button" class="rk101-btn' + (S.hub.erp ? ' is-primary' : '') + '" id="rkHubErpBtn" aria-pressed="' + (S.hub.erp ? 'true' : 'false') + '">' + (S.hub.erp ? 'ERP 등록 됨' : 'ERP 차량등록') + '</button></div>';
+    }
+    h += '</div><p class="rkhub-fnote">서류는 나중에 <b>내 정보</b>에서 다시 바꿀 수 있어요. 사진은 이 폰에만 저장돼요.</p>';
+    return h;
+  }
+  function hubStep3Html() {
+    var t = hubType(); if (!t) return '';
+    var v = hubValsInit();
+    var h = '<div class="rkhub-fhead"><b>' + esc(t.label) + ' · 정보 확인</b><span>' + (t.direct ? '이름과 전화번호만 넣으면 바로 가입 완료!' : '사진에서 읽은 정보가 자동으로 채워졌어요 · 고치고 저장하세요') + '</span></div>';
+    h += '<div class="rkhub-form">';
+    h += '<div class="rkhub-fgroup"><div class="rkhub-fgroup-hd">연락처</div><div class="rkhub-fgrid2">' +
+      '<label class="rkhub-field"><span>이름 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubName" data-f="name" type="text" maxlength="24" placeholder="예: 목인수" autocomplete="off" value="' + esc(v.name) + '"></label>' +
+      '<label class="rkhub-field"><span>전화번호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubPhone" data-f="phone" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="off" value="' + esc(v.phone) + '"></label>' +
+      '</div></div>';
+    if (t.hasVehicle) {
+      h += '<div class="rkhub-fgroup"><div class="rkhub-fgroup-hd">내 차량</div><div class="rkhub-fgrid2">' +
+        '<label class="rkhub-field"><span>차량번호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubCarPlate" data-f="carPlate" type="text" maxlength="16" placeholder="예: 12가 3456" autocomplete="off" value="' + esc(v.carPlate) + '"></label>' +
+        '<label class="rkhub-field"><span>차종</span><input class="rk101-inp" id="rkHubCarModel" data-f="carModel" type="text" maxlength="24" placeholder="예: 렉카 5톤" autocomplete="off" value="' + esc(v.carModel) + '"></label>' +
+        '<label class="rkhub-field"><span>연식</span><input class="rk101-inp" id="rkHubCarYear" data-f="carYear" type="text" inputmode="numeric" maxlength="6" placeholder="예: 2021" autocomplete="off" value="' + esc(v.carYear) + '"></label>' +
+        '<label class="rkhub-field"><span>톤수</span><input class="rk101-inp" id="rkHubCarTon" data-f="carTon" type="text" inputmode="decimal" maxlength="6" placeholder="예: 5" autocomplete="off" value="' + esc(v.carTon) + '"></label>' +
+        '</div></div>';
+    }
+    if (t.hasBiz) {
+      var cat = S.hub.bizCat || classifyHubBiz((v.uptae || '') + ' ' + (v.jongmok || '')) || (S.profile && S.profile.biz && S.profile.biz.category) || '';
+      h += '<div class="rkhub-fgroup"><div class="rkhub-fgroup-hd">내 사업자 <span class="rkhub-cat" id="rkHubBizCat"' + (cat ? '' : ' hidden') + '>' + (cat ? ('자동 분류 · ' + esc(cat)) : '') + '</span></div><div class="rkhub-fgrid2">' +
+        '<label class="rkhub-field"><span>상호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubBizName" data-f="bizName" type="text" maxlength="40" placeholder="예: 목감중고차" autocomplete="off" value="' + esc(v.bizName) + '"></label>' +
+        '<label class="rkhub-field"><span>사업자번호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubBizNo" data-f="bizNo" type="text" inputmode="numeric" maxlength="14" placeholder="000-00-00000" autocomplete="off" value="' + esc(v.bizNo) + '"></label>' +
+        '<label class="rkhub-field"><span>대표자</span><input class="rk101-inp" id="rkHubCeo" data-f="ceo" type="text" maxlength="24" placeholder="예: 목인수" autocomplete="off" value="' + esc(v.ceo) + '"></label>' +
+        '<label class="rkhub-field"><span>업태</span><input class="rk101-inp" id="rkHubUptae" data-f="uptae" type="text" maxlength="30" placeholder="예: 소매업" autocomplete="off" value="' + esc(v.uptae) + '"></label>' +
+        '<label class="rkhub-field"><span>종목</span><input class="rk101-inp" id="rkHubJongmok" data-f="jongmok" type="text" maxlength="40" placeholder="예: 중고자동차 매매업" autocomplete="off" value="' + esc(v.jongmok) + '"></label>' +
+        '<label class="rkhub-field"><span>세금계산서 이메일</span><input class="rk101-inp" id="rkHubEmail" data-f="email" type="email" maxlength="60" placeholder="예: tax@example.com" autocomplete="off" value="' + esc(v.email) + '"></label>' +
+        '<label class="rkhub-field rkhub-field-full"><span>사업장 주소</span><input class="rk101-inp" id="rkHubAddr" data-f="addr" type="text" maxlength="80" placeholder="예: 경기도 시흥시 목감대로 1" autocomplete="off" value="' + esc(v.addr) + '"></label>' +
+        '</div></div>';
+    }
+    if (t.hasPlace) {
+      var arr = S.hub.files.place || [];
+      h += '<div class="rkhub-fgroup"><div class="rkhub-fgroup-hd">' + esc(t.placeLabel || '업장 사진') + ' <span class="rkhub-cnt">' + arr.length + '/10장</span></div>';
+      h += '<div class="rkhub-doc-thumbs">';
+      arr.forEach(function (src, i) { h += '<span class="rkhub-doc-th"><img src="' + src + '" alt="업장 사진 ' + (i + 1) + '" draggable="false"><button type="button" class="rkhub-doc-x" data-rm="place" data-idx="' + i + '" aria-label="업장 사진 ' + (i + 1) + ' 삭제">×</button></span>'; });
+      h += '<button type="button" class="rkhub-doc-add" data-pick="place" data-mode="gal" aria-label="업장 사진 추가">＋</button></div>';
+      if (!arr.length) h += '<p class="rkhub-fnote">업장 사진을 1장 이상 올려 주세요 (최대 10장).</p>';
+      h += '</div>';
+    }
+    if (t.direct) {
+      h += '<div class="rkhub-tkinfo">' +
+        '<div class="rkhub-tkinfo-hd">' + IC.truck + '<b>탁송은 이렇게 가입해요</b><em>서류 0장</em></div>' +
+        '<ul class="rkhub-tkinfo-list">' +
+        '<li><i>1</i><div><b>전차종 운행</b><p>매일 다른 차를 몰아도 이름·전화번호만 있으면 접수돼요</p></div></li>' +
+        '<li><i>2</i><div><b>서류 없이 완료</b><p>자동차등록증·사업자등록증 없이 바로 가입 완료</p></div></li>' +
+        '<li><i>3</i><div><b>차량은 접수할 때</b><p>출동·탁송 접수 화면에서 그때그때 차량만 확인해요</p></div></li>' +
+        '</ul></div>';
+    }
+    h += '<label class="rkhub-consent"><input type="checkbox" id="rkHubConsent"' + (S.hub.consent ? ' checked' : '') + '><span>개인정보 수집·이용 및 서비스 이용에 동의해요 <b class="rkhub-req">*</b></span></label>';
+    h += '<p class="rkhub-fnote rkhub-priv">내 차량 · 사업자 정보는 이 폰에만 저장되고 외부로 보내지 않아요. 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서에 1탭 자동 채움으로 이어져요.</p>';
+    h += '</div>';
+    return h;
+  }
+  function renderFlow() {
+    var f = S.hub.flow || {};
+    var flowEl = id('rkHubFlow'), body = id('rkHubFlowBody'), acts = id('rkHubFlowActs'), msg = id('rkHubFlowMsg');
+    if (!flowEl || !body || !acts) return;
+    if (!f.active) { renderHubHeader(); return; }
+    renderHubHeader();
+    qa('#rkHubSteps .rkhub-step').forEach(function (s) {
+      var n = Number(s.getAttribute('data-step'));
+      s.classList.toggle('is-on', n === f.step);
+      s.classList.toggle('is-done', n < f.step);
+    });
+    if (msg) { msg.hidden = true; msg.textContent = ''; }
+    if (f.step === 1) {
+      body.innerHTML = hubStep1Html();
+      acts.innerHTML = '<button type="button" class="rk101-btn rkhub-hubclose" data-fact="hubclose">' + IC.back + '<span>내 정보로 돌아가기</span></button>';
+    } else if (f.step === 2) {
+      body.innerHTML = hubStep2Html();
+      acts.innerHTML = '<button type="button" class="rk101-btn rkhub-prev" data-fact="prev">' + IC.back + '<span>이전</span></button>' +
+        '<button type="button" class="rk101-btn is-primary rkhub-next" data-fact="next"><span>' + (hubType() && hubType().direct ? '다음' : '다음 · 정보 확인') + '</span>' + IC.chevron + '</button>';
+    } else {
+      body.innerHTML = hubStep3Html();
+      acts.innerHTML = '<button type="button" class="rk101-btn rkhub-prev" data-fact="prev">' + IC.back + '<span>이전</span></button>' +
+        '<button type="button" class="rk101-btn is-primary rkhub-next" data-fact="save">' + IC.save + '<span>' + (f.type === 'taksong' ? '가입 완료' : '저장 · 가입 완료') + '</span></button>';
+    }
+    body.scrollTop = 0;
+    /* 내용이 짧은 단계(1/3 · 2/3)는 남는 자리를 가운데로 모아 위·아래 빈 여백이 어색하지 않게 */
+    var sheetEl = flowEl ? flowEl.parentNode : null;
+    var centerIfShort = function () {
+      try {
+        if (!body || !sheetEl) return;
+        sheetEl.classList.remove('is-fit'); body.classList.remove('is-center');
+        var kids = body.children, last = kids[kids.length - 1];
+        if (!last) return;
+        var contentH = last.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 10;
+        var short = contentH <= body.clientHeight - 24;
+        if (short) { sheetEl.classList.add('is-fit'); body.classList.add('is-center'); }
+      } catch (eCc) {}
+    };
+    centerIfShort();
+    try { requestAnimationFrame(centerIfShort); } catch (eRaf) {}
+    setTimeout(centerIfShort, 260);
+  }
+  function hubSave() {
+    var f = S.hub.flow, t = hubType();
+    if (!f || !f.active || !t) return false;
+    var v = hubValsInit();
+    qa('#rkHubFlowBody [data-f]').forEach(function (el) { S.hub.vals[el.getAttribute('data-f')] = String(el.value || '').trim(); });
+    Object.keys(v).forEach(function (k) { if (S.hub.vals[k] == null) S.hub.vals[k] = v[k]; });
+    v = S.hub.vals;
+    var ck = id('rkHubConsent');
+    S.hub.consent = !!(ck && ck.checked);
+    v.phone = fmtHubPhone(v.phone);
+    var err = '';
+    if (!v.name) err = '이름을 입력해 주세요.';
+    else if (String(v.phone || '').replace(/\D/g, '').length < 9) err = '전화번호를 정확히 입력해 주세요. (예: 010-1234-5678)';
+    else if (t.hasVehicle && !v.carPlate) err = '차량번호를 입력해 주세요.';
+    else if (t.hasBiz && !v.bizName) err = '상호(업체명)를 입력해 주세요.';
+    else if (t.hasBiz && String(v.bizNo || '').replace(/\D/g, '').length < 10) err = '사업자등록번호 10자리를 입력해 주세요.';
+    else if (t.hasPlace && !(S.hub.files.place || []).length) err = (t.placeLabel || '업장 사진') + '을(를) 1장 이상 올려 주세요.';
+    else if (!S.hub.consent) err = '개인정보 수집·이용 동의에 체크해 주세요.';
+    if (err) {
+      var msg = id('rkHubFlowMsg'); if (msg) { msg.textContent = err; msg.hidden = false; }
+      try { msg.scrollIntoView({ block: 'nearest' }); } catch (eMv) {}
+      S.lastAct = { type: 'hub-validate-fail', msg: err, at: now() };
+      return false;
+    }
+    var p = clone(S.profile || pfDefault()) || pfDefault();
+    p.name = v.name.slice(0, 24); p.phone = v.phone; p.nick = p.nick || v.name.slice(0, 24);
+    p.regType = f.type; p.regLabel = t.label; p.regDoneAt = now(); p.consent = true; p.updatedAt = now();
+    if (t.hasVehicle) {
+      p.vehicle = { plate: String(v.carPlate || '').trim().slice(0, 16), model: String(v.carModel || '').trim().slice(0, 24), year: String(v.carYear || '').trim().slice(0, 6), ton: String(v.carTon || '').trim().slice(0, 6) };
+      p.car = { model: p.vehicle.model, ton: p.vehicle.ton, plate: p.vehicle.plate };
+    }
+    if (t.hasBiz) {
+      var cat = classifyHubBiz((v.uptae || '') + ' ' + (v.jongmok || ''));
+      p.biz = { name: String(v.bizName || '').trim().slice(0, 40), regNo: String(v.bizNo || '').trim().slice(0, 14), ceo: String(v.ceo || '').trim().slice(0, 24),
+        uptae: String(v.uptae || '').trim().slice(0, 30), jongmok: String(v.jongmok || '').trim().slice(0, 40), addr: String(v.addr || '').trim().slice(0, 80),
+        email: String(v.email || '').trim().slice(0, 60), category: cat };
+    }
+    p.docs = { car: (S.hub.files.car && S.hub.files.car[0]) || '', biz: (S.hub.files.biz && S.hub.files.biz[0]) || '' };
+    if (t.hasPlace) p.photos = (S.hub.files.place || []).slice(0, HUB_PHOTO_MAX);
+    try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e) { S.errors.push('pf:' + String(e)); toast('저장 공간이 부족해요 · 사진을 줄여 주세요'); return false; }
+    S.profile = normalizeProfile(p); S.pfEdit = clone(S.profile);
+    writeHubCompat(S.profile);
+    f.active = false;
+    hubHistDrop();
+    S.lastAct = { type: 'hub-save', regType: f.type, name: S.profile.name, at: now() };
+    S.events.profiles++;
+    renderProfile();
+    renderFlow();
+    toast(t.label + ' 가입 · 내 정보 저장 완료');
+    return true;
+  }
+  /* 다른 화면(출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서)이 읽는 자동 채움 호환 키 */
+  function writeHubCompat(p) {
+    try {
+      var v = (p && p.vehicle) || {}, b = (p && p.biz) || {};
+      var carType = [v.model, v.ton ? (v.ton + '톤') : ''].filter(Boolean).join(' ').trim();
+      if (v.plate || carType) localStorage.setItem('rk_ds_car_v1', JSON.stringify({ carNo: v.plate || '', carType: carType, ton: v.ton || '' }));
+      if (p.name || p.phone || v.plate) {
+        var prev = {}; try { prev = JSON.parse(localStorage.getItem('rk_cust_car_v1') || '{}') || {}; } catch (e0) {}
+        var cc = { memberType: p.regType || 'personal', memberTypeLabel: p.regLabel || '', name: p.name || prev.name || '', tel: p.phone || prev.tel || '',
+          car: v.plate || prev.car || '', model: carType || prev.model || '', area: b.addr || prev.area || '', ins: prev.ins || '', savedAt: now() };
+        localStorage.setItem('rk_cust_car_v1', JSON.stringify(cc));
+      }
+      if (b.name || b.regNo) {
+        var prevM = {}; try { prevM = JSON.parse(localStorage.getItem('rk_member_reg_v1') || '{}') || {}; } catch (e1) {}
+        var m = { memberType: p.regType || prevM.memberType || '', memberTypeLabel: p.regLabel || prevM.memberTypeLabel || '', memberTypeCustom: b.category || prevM.memberTypeCustom || '',
+          name: p.name || prevM.name || '', tel: p.phone || prevM.tel || '', company: b.name || prevM.company || '', ceo: b.ceo || prevM.ceo || '', bizNo: b.regNo || prevM.bizNo || '',
+          bizAddr: b.addr || prevM.bizAddr || '', addr: b.addr || prevM.addr || '', bizType: b.uptae || prevM.bizType || '', type: b.uptae || prevM.type || '',
+          bizItem: b.jongmok || prevM.bizItem || '', item: b.jongmok || prevM.item || '', email: b.email || prevM.email || '', savedAt: now() };
+        localStorage.setItem('rk_member_reg_v1', JSON.stringify(m));
+        var kmap = { personal: 'rk_cust_car_v1', ownerDriver: 'rk_driver_reg_v1', tow: 'rk-partner-last-v1', logistics: 'rk_fleet_reg_v1', bodyshop: 'rk_bodyshop_reg_v1', etc: 'rk_other_reg_v1', taksong: 'rk_taksong_reg_v1' };
+        var kk = kmap[p.regType]; if (kk && kk !== 'rk_cust_car_v1') localStorage.setItem(kk, JSON.stringify(m));
+      }
+    } catch (e) {}
+  }
+  /* 자동 채움 브리지 — 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서가 1탭으로 읽는다 */
+  function autoFill() {
+    var p = S.profile || pfDefault();
+    var v = p.vehicle || {}, b = p.biz || {};
+    var carType = [v.model, v.ton ? (v.ton + '톤') : ''].filter(Boolean).join(' ').trim();
+    var avSrcOut = (p.avatarMode === 'photo' && p.avatarPhoto) ? p.avatarPhoto : avSrc(p.icon);
+    var hasV = !!(v.plate || v.model), hasB = !!(b.name || b.regNo);
+    var ready = !!(hasV || hasB || (p.name && p.phone));
+    var nm = p.name || '', tel = p.phone || '';
+    return {
+      ready: ready, type: p.regType || '', typeLabel: p.regLabel || '',
+      name: nm, tel: tel, phone: tel, nickname: p.nick || '', statusMsg: p.statusMsg || '',
+      avatar: { mode: (p.avatarMode === 'photo' && p.avatarPhoto) ? 'photo' : 'avatar', icon: p.icon || '01', src: avSrcOut },
+      vehicle: { plate: v.plate || '', model: v.model || '', year: v.year || '', ton: v.ton || '', carType: carType, text: [v.model, v.year ? (v.year + '년') : '', v.ton ? (v.ton + '톤') : '', v.plate].filter(Boolean).join(' · ') },
+      biz: { name: b.name || '', regNo: b.regNo || '', ceo: b.ceo || '', uptae: b.uptae || '', jongmok: b.jongmok || '', addr: b.addr || '', email: b.email || '', category: b.category || '' },
+      photos: (p.photos || []).slice(0, 10),
+      docPhotos: { car: (p.docs && p.docs.car) || '', biz: (p.docs && p.docs.biz) || '' },
+      consent: !!p.consent, updatedAt: p.updatedAt || 0,
+      dispatch: { name: nm, tel: tel, carNo: v.plate || '', carType: carType, area: b.addr || '' },
+      consentDoc: { name: nm, tel: tel, carNo: v.plate || '', carType: carType, company: b.name || '', bizNo: b.regNo || '', addr: b.addr || '' },
+      estimate: { customerName: nm, tel: tel, carNo: v.plate || '', carModel: carType, company: b.name || '', bizNo: b.regNo || '', ceo: b.ceo || '', addr: b.addr || '', email: b.email || '' },
+      invoice: { customerName: nm, tel: tel, carNo: v.plate || '', carModel: carType, company: b.name || '', bizNo: b.regNo || '', ceo: b.ceo || '', addr: b.addr || '', email: b.email || '' },
+      taxInvoice: { company: b.name || '', bizNo: b.regNo || '', ceo: b.ceo || '', addr: b.addr || '', bizType: b.uptae || '', bizItem: b.jongmok || '', email: b.email || '', tel: tel }
+    };
+  }
+  function talkProfile() {
+    var af = autoFill();
+    return { avatar: af.avatar, nickname: af.nickname, statusMsg: af.statusMsg };
+  }
+
+  /* ── 51번: 서류·업장 사진 첨부 ─────────────────────────────────────────── */
+  function hubCompressImage(file, cb) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var side = 520, q = 0.66, out = '';
+            var sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
+            for (var k = 0; k < 9; k++) {
+              var sc = Math.min(1, side / Math.max(sw, sh));
+              var w = Math.max(1, Math.round(sw * sc)), h = Math.max(1, Math.round(sh * sc));
+              var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+              var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+              out = cv.toDataURL('image/jpeg', q);
+              if (out.length <= HUB_PHOTO_CHARS) break;
+              side = Math.round(side * 0.8); q = Math.max(0.38, q - 0.05);
+            }
+            cb(out);
+          } catch (e1) { cb(''); }
+        };
+        img.onerror = function () { cb(''); };
+        img.src = String(fr.result || '');
+      };
+      fr.onerror = function () { cb(''); };
+      fr.readAsDataURL(file);
+    } catch (e) { cb(''); }
+  }
+  function hubOpenDocPick(slot, mode) {
+    var inp = id('rkHubDocFile'); if (!inp) return false;
+    S.hub.docSlot = slot || 'place'; S.hub.docMode = mode || 'gal';
+    try {
+      inp.multiple = (slot === 'place');
+      if (mode === 'cam') inp.setAttribute('capture', 'environment'); else inp.removeAttribute('capture');
+    } catch (e0) {}
+    inp.value = '';
+    inp.click();
+    return true;
+  }
+  function hubHandleDocFiles(files) {
+    var slot = S.hub.docSlot || 'place';
+    var arr = Array.prototype.slice.call(files || []).filter(function (f) { return f && (!f.type || /^image\//.test(f.type)); });
+    if (!arr.length) return false;
+    var max = slot === 'place' ? HUB_PHOTO_MAX : 1;
+    if (slot !== 'place') S.hub.files[slot] = [];
+    if (!S.hub.files[slot]) S.hub.files[slot] = [];
+    var room = max - S.hub.files[slot].length;
+    arr = arr.slice(0, Math.max(0, room));
+    var i = 0;
+    (function next() {
+      if (i >= arr.length) { renderFlow(); return; }
+      var f = arr[i++];
+      hubCompressImage(f, function (data) {
+        if (data && S.hub.files[slot].length < max) S.hub.files[slot].push(data);
+        next();
+      });
+    })();
+    return true;
+  }
+  function hubRemovePhoto(slot, idx) {
+    var arr = S.hub.files[slot]; if (!arr) return false;
+    arr.splice(Number(idx) || 0, 1);
+    renderFlow();
+    return true;
+  }
+
+  /* ── 52번: 아바타 사진 — 원형 마스크 드래그 · 슬라이더 · 핀치 → 256×256 저장 ── */
+  function renderAvCrop() {
+    var a = S.hub.av; var img = id('rkHubAvImg'), st = id('rkHubAvStage');
+    if (!a || !a.iw || !img || !st) return;
+    var s = a.base * a.zoom;
+    var dw = a.iw * s, dh = a.ih * s, box = a.stage || 1;
+    img.style.width = dw.toFixed(2) + 'px'; img.style.height = dh.toFixed(2) + 'px';
+    img.style.left = (box / 2 - dw / 2 + a.ox).toFixed(2) + 'px';
+    img.style.top = (box / 2 - dh / 2 + a.oy).toFixed(2) + 'px';
+    var zv = id('rkHubAvZoomV'); if (zv) zv.textContent = a.zoom.toFixed(1) + '×';
+    var zr = id('rkHubAvZoom'); if (zr && Math.abs(Number(zr.value) - a.zoom) > 0.005) zr.value = String(a.zoom);
+  }
+  function avClamp() {
+    var a = S.hub.av; var s = a.base * a.zoom, box = a.stage || 1;
+    var dw = a.iw * s, dh = a.ih * s;
+    var mx = Math.max(0, (dw - box) / 2), my = Math.max(0, (dh - box) / 2);
+    a.ox = clamp(a.ox, -mx, mx); a.oy = clamp(a.oy, -my, my);
+  }
+  function avFit(reset) {
+    var st = id('rkHubAvStage'); if (!st) return;
+    var r = st.getBoundingClientRect(); var a = S.hub.av;
+    var box = Math.round(r.width || 280);
+    a.stage = box;
+    a.base = Math.max(box / (a.iw || 1), box / (a.ih || 1));
+    if (reset) { a.zoom = 1; a.ox = 0; a.oy = 0; }
+    avClamp(); renderAvCrop();
+  }
+  function setAvZoom(z) {
+    var a = S.hub.av; if (!a || !a.open) return false;
+    a.zoom = clamp(Number(z) || 1, 1, 3);
+    avClamp(); renderAvCrop();
+    return a.zoom;
+  }
+  function openAvPhoto(src) {
+    var modal = id('rkHubAvModal'), img = id('rkHubAvImg');
+    if (!modal || !img) return false;
+    if (!src) return false;
+    S.hub.av = { open: true, iw: 0, ih: 0, zoom: 1, ox: 0, oy: 0, base: 1, stage: 0, ptrs: {}, pinch: null };
+    modal.hidden = false;
+    img.onload = function () {
+      S.hub.av.iw = img.naturalWidth || img.width || 1;
+      S.hub.av.ih = img.naturalHeight || img.height || 1;
+      avFit(true);
+    };
+    img.onerror = function () { toast('사진을 읽지 못했어요'); closeAvPhoto(false); };
+    img.src = src;
+    try { histPush(HIST_AV, function () { closeAvPhoto(true); }); } catch (e0) {}
+    S.lastAct = { type: 'avatar-photo-open', at: now() };
+    return true;
+  }
+  function closeAvPhoto(fromPop) {
+    var modal = id('rkHubAvModal');
+    if (!modal || modal.hidden) return false;
+    modal.hidden = true;
+    S.hub.av.open = false; S.hub.av.ptrs = {}; S.hub.av.pinch = null;
+    if (!fromPop) histRemove(HIST_AV);
+    return true;
+  }
+  function avSave() {
+    var a = S.hub.av; if (!a || !a.open || !a.iw) return false;
+    var box = a.stage || 1, s = a.base * a.zoom;
+    var sx = (a.iw / 2) - (box / 2) / s - a.ox / s;
+    var sy = (a.ih / 2) - (box / 2) / s - a.oy / s;
+    var sw = box / s, sh = box / s;
+    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, 256, 256);
+    try { cx.drawImage(id('rkHubAvImg'), sx, sy, sw, sh, 0, 0, 256, 256); } catch (e) { toast('사진을 저장하지 못했어요'); return false; }
+    var data = ''; try { data = cv.toDataURL('image/jpeg', 0.86); } catch (e1) {}
+    if (!data) { toast('사진을 저장하지 못했어요'); return false; }
+    var p = clone(S.profile || pfDefault()) || pfDefault();
+    p.avatarMode = 'photo'; p.avatarPhoto = data; p.updatedAt = now();
+    try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e2) { S.errors.push('pf:' + String(e2)); toast('저장 공간이 부족해요'); return false; }
+    S.profile = normalizeProfile(p); S.pfEdit = clone(S.profile);
+    closeAvPhoto(false);
+    renderProfile();
+    toast('프로필 사진으로 저장했어요');
+    S.lastAct = { type: 'avatar-photo', at: now(), chars: data.length };
+    S.events.profiles++;
+    return true;
+  }
+  function bindAvStage() {
+    var st = id('rkHubAvStage'); if (!st || st.__rkAvBound) return; st.__rkAvBound = true;
+    st.addEventListener('pointerdown', function (e) {
+      if (!S.hub.av.open) return;
+      e.preventDefault();
+      try { st.setPointerCapture(e.pointerId); } catch (e0) {}
+      var a = S.hub.av; a.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ks = Object.keys(a.ptrs);
+      if (ks.length === 2) { var p0 = a.ptrs[ks[0]], p1 = a.ptrs[ks[1]]; a.pinch = { d: Math.hypot(p0.x - p1.x, p0.y - p1.y), z: a.zoom }; }
+    });
+    st.addEventListener('pointermove', function (e) {
+      var a = S.hub.av; if (!a.open || !a.ptrs[e.pointerId]) return;
+      e.preventDefault();
+      var prev = a.ptrs[e.pointerId];
+      var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      a.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ks = Object.keys(a.ptrs);
+      if (ks.length >= 2 && a.pinch) {
+        var p0 = a.ptrs[ks[0]], p1 = a.ptrs[ks[1]];
+        var d = Math.hypot(p0.x - p1.x, p0.y - p1.y);
+        if (a.pinch.d > 0) setAvZoom(a.pinch.z * (d / a.pinch.d));
+      } else {
+        a.ox += dx; a.oy += dy; avClamp(); renderAvCrop();
+      }
+    });
+    function endP(e) { var a = S.hub.av; if (!a || !a.ptrs) return; delete a.ptrs[e.pointerId]; if (Object.keys(a.ptrs).length < 2) a.pinch = null; }
+    st.addEventListener('pointerup', endP); st.addEventListener('pointercancel', endP);
+    st.addEventListener('wheel', function (e) { if (!S.hub.av.open) return; e.preventDefault(); setAvZoom(S.hub.av.zoom * (e.deltaY < 0 ? 1.08 : 0.925)); }, { passive: false });
+    var zr = id('rkHubAvZoom');
+    if (zr) zr.addEventListener('input', function () { setAvZoom(zr.value); });
+    window.addEventListener('resize', function () { if (S.hub.av.open && S.hub.av.iw) { var z = S.hub.av.zoom; avFit(false); S.hub.av.zoom = z; avClamp(); renderAvCrop(); } });
+  }
+  function hubPickAvFile(file) {
+    if (!file) return false;
+    try {
+      var fr = new FileReader();
+      fr.onload = function () { openAvPhoto(String(fr.result || '')); };
+      fr.onerror = function () { toast('사진을 읽지 못했어요'); };
+      fr.readAsDataURL(file);
+      return true;
+    } catch (e) { toast('사진을 읽지 못했어요'); return false; }
+  }
+  /* ── 3단계 흐름 LIFO — 안드로이드 뒤로가기·브라우저 Back: 3/3 → 2/3 → 1/3 → 내 정보 → 홈 ── */
+  function hubHistPush() {
+    if (S.hist.hub) return false;
+    S.hist.hub = histPush(HIST_HUB, function () { hubHistBack(); });
+    return true;
+  }
+  function hubHistDrop() {
+    if (!S.hist.hub) return false;
+    S.hist.hub = false;
+    histRemove(HIST_HUB);
+    return true;
+  }
+  function hubHistBack() {
+    S.hist.hub = false;
+    var f = S.hub.flow;
+    if (!f || !f.active) return false;
+    if (f.step > 1) { f.step--; renderFlow(); hubHistPush(); }
+    else { f.active = false; renderFlow(); }
+    return true;
+  }
+  function hubState() {
+    var f = S.hub.flow || {}, t = HUB_TYPES[f.type];
+    return {
+      active: !!f.active, step: f.step || 0, type: f.type || '', typeLabel: t ? t.label : '', direct: !!(t && t.direct),
+      files: { car: (S.hub.files.car || []).length, biz: (S.hub.files.biz || []).length, place: (S.hub.files.place || []).length },
+      ocr: S.hub.ocr ? clone(S.hub.ocr) : null, bizCat: S.hub.bizCat || '', erp: !!S.hub.erp,
+      perms: clone(S.hub.perms), permsOk: clone(S.hub.permsOk || {}), permReq: S.hub.permReq || 0, avOpen: !!S.hub.av.open, avZoom: S.hub.av.zoom || 1,
+      ready: !!autoFill().ready
+    };
+  }
+
   function renderDetail() {
     var d = id('rk101Detail'); if (!d) return;
     var it = S.detail ? itemById(S.detail) : null;
@@ -861,6 +1747,11 @@
     if (wasTop) { try { history.back(); } catch (e0) {} }
     return true;
   }
+  function histDropQuiet(key) {
+    var st = rkSt(); if (!Array.isArray(st)) return false;
+    for (var i = st.length - 1; i >= 0; i--) if (st[i] && st[i].key === key) { st.splice(i, 1); return true; }
+    return false;
+  }
   function histHas(key) {
     var st = rkSt(); if (!Array.isArray(st)) return false;
     for (var i = 0; i < st.length; i++) if (st[i] && st[i].key === key) return true;
@@ -882,7 +1773,12 @@
     if (d) d.hidden = true;
     hideAddPop();
     if (name === 'vault') { renderVault(); S.events.vaults++; }
-    else if (name === 'profile') { S.pfTab = avTabOf(normIcon(S.pfEdit && S.pfEdit.icon)); renderProfile(); }
+    if (name === 'profile') {
+      S.hub.vaultFrom = '';
+      bindAvatarRail(id('rk101PfIcons')); bindAvStage(); renderProfile(); renderFlow();
+      centerAvatar(S.pfEdit && S.pfEdit.icon, true);
+      try { refreshPerms(); } catch (eP0) {}
+    }
     H().classList.add('rk101-screen-open');
     S.lastAct = { type: 'screen-open', screen: name, at: now() };
     syncBar();
@@ -895,6 +1791,9 @@
     if (d) d.hidden = true;
     if (S.lastBlobUrl) { try { URL.revokeObjectURL(S.lastBlobUrl); } catch (e0) {} S.lastBlobUrl = ''; }
     S.screen = null; S.detail = null; S.holdScreen = false;
+    if (S.hub && S.hub.flow) S.hub.flow.active = false;
+    try { if (S.hist.hub) { S.hist.hub = false; histDropQuiet(HIST_HUB); } } catch (eHh) {}
+    try { if (S.hub && S.hub.av && S.hub.av.open) closeAvPhoto(true); } catch (eAvc) {}
     H().classList.remove('rk101-screen-open');
     hideAddPop();
     syncBar(); renderTab();
@@ -907,6 +1806,13 @@
   }
   function closeScreen(fromPop) {
     if (!S.screen) return false;
+    /* 내 정보 → 자체 보관함으로 들어온 경우: 닫으면 보관함만 닫고 내 정보로 복귀(LIFO 1겹) */
+    if (S.screen === 'vault' && S.hub && S.hub.vaultFrom === 'profile' && !fromPop) {
+      S.hub.vaultFrom = '';
+      S.screen = 'vault';
+      return openScreen('profile');
+    }
+    S.hub.vaultFrom = '';
     if (S.detail) { S.detail = null; var d0 = id('rk101Detail'); if (d0) d0.hidden = true; if (!fromPop) { histRemove(HIST_DETAIL); } S.hist.detail = false; }
     var was = S.screen;
     hideScreensDom();
@@ -1395,14 +2301,49 @@
       var t = e.target; if (!t || !t.closest) return;
       var bg = t.closest('[data-badge]');
       if (bg) { e.preventDefault(); S.pfEdit.badge = bg.getAttribute('data-badge'); renderProfile(); return; }
-      var avt = t.closest('[data-avtab]');
-      if (avt) { e.preventDefault(); S.pfTab = avt.getAttribute('data-avtab'); renderProfile(); return; }
-      var ic = t.closest('[data-icon]');
-      if (ic) { e.preventDefault(); S.pfEdit.icon = normIcon(ic.getAttribute('data-icon')); renderProfile(); return; }
-      var sw = t.closest('[data-color]');
-      if (sw) { e.preventDefault(); S.pfEdit.color = sw.getAttribute('data-color'); renderProfile(); return; }
+      var avo = t.closest('.rk101-avs-item');
+      if (avo) {
+        e.preventDefault();
+        var nid = normIcon(avo.getAttribute('data-icon'));
+        if (S.pfEdit) S.pfEdit.icon = nid;
+        renderProfile();
+        persistAvatar(nid);
+        return;
+      }
       if (t.closest('#rk101PfSave')) { e.preventDefault(); saveProfile(); return; }
-      if (t.closest('#rk101PfVault')) { e.preventDefault(); openScreen('vault'); return; }
+      /* v900 51·52번 — 권한 배지(누를 때만 요청) · 아바타 사진 · 3단계 등록 흐름 */
+      var pm = t.closest('[data-perm]');
+      if (pm) { e.preventDefault(); requestPerm(pm.getAttribute('data-perm')); return; }
+      if (t.closest('#rkHubAvCam')) { e.preventDefault(); var fc = id('rkHubAvCamFile'); if (fc) { fc.value = ''; fc.click(); } return; }
+      if (t.closest('#rkHubAvGal')) { e.preventDefault(); var fg = id('rkHubAvGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
+      if (t.closest('#rkHubOpenJoin')) {
+        e.preventDefault();
+        var pp = S.profile || pfDefault();
+        if (pp.regType && HUB_TYPES[pp.regType]) hubOpenFlow(3, pp.regType); else hubOpenFlow(1, '');
+        return;
+      }
+      if (t.closest('#rkHubBack')) { e.preventDefault(); hubBack(); return; }
+      var ty = t.closest('#rkHubFlow [data-type]');
+      if (ty) { e.preventDefault(); hubPickType(ty.getAttribute('data-type')); return; }
+      var pk = t.closest('[data-pick]');
+      if (pk) { e.preventDefault(); hubOpenDocPick(pk.getAttribute('data-pick'), pk.getAttribute('data-mode')); return; }
+      var rm = t.closest('[data-rm]');
+      if (rm) { e.preventDefault(); hubRemovePhoto(rm.getAttribute('data-rm'), rm.getAttribute('data-idx')); return; }
+      if (t.closest('#rkHubErpBtn')) {
+        e.preventDefault(); S.hub.erp = !S.hub.erp; renderFlow();
+        toast(S.hub.erp ? 'ERP 차량등록을 함께 켰어요' : 'ERP 차량등록을 껐어요'); return;
+      }
+      var fact = t.closest('[data-fact]');
+      if (fact) {
+        e.preventDefault();
+        var fa = fact.getAttribute('data-fact');
+        if (fa === 'prev') { hubBack(); return; }
+        if (fa === 'next') { if (S.hub.flow.step === 2) { S.hub.flow.step = 3; renderFlow(); } return; }
+        if (fa === 'save') { hubSave(); return; }
+        if (fa === 'hubclose') { S.hub.flow.active = false; renderFlow(); hubHistDrop(); return; }
+        return;
+      }
+      if (t.closest('#rk101PfVault')) { e.preventDefault(); S.hub.vaultFrom = 'profile'; openScreen('vault'); return; }
       if (t.closest('#rk101PfVcfBk')) {
         e.preventDefault();
         try {
@@ -1423,20 +2364,61 @@
     });
     var nick = id('rk101PfNick');
     if (nick) nick.addEventListener('input', function () { if (S.pfEdit) S.pfEdit.nick = String(nick.value || '').slice(0, 24); });
+    var stm = id('rk101PfStatus');
+    if (stm) stm.addEventListener('input', function () { if (S.pfEdit) S.pfEdit.statusMsg = String(stm.value || '').slice(0, 40); });
+    var phn = id('rk101PfPhone');
+    if (phn) phn.addEventListener('blur', function () { var f = fmtHubPhone(phn.value); if (f) phn.value = f; });
+    /* v900 51·52번 — 흐름 입력칸 · 동의 체크 · 분류 자동 반영 */
+    var flowBody = id('rkHubFlowBody');
+    if (flowBody) {
+      flowBody.addEventListener('input', function (e) {
+        var el = e.target; if (!el || !el.getAttribute) return;
+        var f = el.getAttribute('data-f'); if (!f) return;
+        if (!S.hub.vals) S.hub.vals = {};
+        S.hub.vals[f] = String(el.value || '');
+        if (f === 'uptae' || f === 'jongmok') {
+          var cat = classifyHubBiz((S.hub.vals.uptae || '') + ' ' + (S.hub.vals.jongmok || ''));
+          S.hub.bizCat = cat;
+          var bc = id('rkHubBizCat');
+          if (bc) { if (cat) { bc.textContent = '자동 분류 · ' + cat; bc.hidden = false; } else { bc.hidden = true; bc.textContent = ''; } }
+        }
+      });
+      flowBody.addEventListener('change', function (e) {
+        var el = e.target;
+        if (el && el.id === 'rkHubConsent') S.hub.consent = !!el.checked;
+      });
+    }
+    var avCamF = id('rkHubAvCamFile');
+    if (avCamF) avCamF.addEventListener('change', function () { if (avCamF.files && avCamF.files[0]) hubPickAvFile(avCamF.files[0]); try { avCamF.value = ''; } catch (e0) {} });
+    var avGalF = id('rkHubAvGalFile');
+    if (avGalF) avGalF.addEventListener('change', function () { if (avGalF.files && avGalF.files[0]) hubPickAvFile(avGalF.files[0]); try { avGalF.value = ''; } catch (e1) {} });
+    var docF = id('rkHubDocFile');
+    if (docF) docF.addEventListener('change', function () { if (docF.files && docF.files.length) hubHandleDocFiles(docF.files); try { docF.value = ''; } catch (e2) {} });
+    var avModal = id('rkHubAvModal');
+    if (avModal) avModal.addEventListener('click', function (e) {
+      if (e.target === avModal) { e.preventDefault(); closeAvPhoto(false); return; }
+      if (e.target && e.target.closest && e.target.closest('#rkHubAvX')) { e.preventDefault(); closeAvPhoto(false); return; }
+      if (e.target && e.target.closest && e.target.closest('#rkHubAvCancel')) { e.preventDefault(); closeAvPhoto(false); return; }
+      if (e.target && e.target.closest && e.target.closest('#rkHubAvSave')) { e.preventDefault(); avSave(); return; }
+    });
+    bindAvStage();
 
     /* Esc — 상세 → 화면 역순 닫기 (다른 레이어보다 먼저) */
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || (!S.detail && !S.screen)) return;
+      if (e.key !== 'Escape' || (!S.detail && !S.screen && !(S.hub && S.hub.av && S.hub.av.open))) return;
       try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
-      if (S.detail) closeDetail(false);
+      if (S.hub && S.hub.av && S.hub.av.open) closeAvPhoto(false);
+      else if (S.detail) closeDetail(false);
+      else if (S.hub && S.hub.flow && S.hub.flow.active) { S.hub.flow.active = false; renderFlow(); hubHistDrop(); }
       else if (S.screen) closeScreen(false);
     }, true);
 
     /* 뒤로가기 안전망 — talk-mode rkOnPop 이 못 닫은 stale 상태에서도 LIFO */
     window.addEventListener('popstate', function (e) {
-      if (!S.detail && !S.screen) return;
+      if (!S.detail && !S.screen && !(S.hub && S.hub.av && S.hub.av.open)) return;
       var st = e && e.state;
-      if (st && st.rkTalk && (st.k === HIST_DETAIL || st.k === HIST_SCREEN)) return;   /* 아직 우리 엔트리 · rkOnPop 이 pop */
+      if (st && st.rkTalk && (st.k === HIST_DETAIL || st.k === HIST_SCREEN || st.k === HIST_AV || st.k === HIST_HUB)) return;   /* 아직 우리 엔트리 · rkOnPop 이 pop */
+      if (S.hub && S.hub.av && S.hub.av.open) { closeAvPhoto(true); return; }
       if (S.detail) { detailFromPop(); if (S.hist.detail) histRemove(HIST_DETAIL); S.hist.detail = false; }
       else if (S.screen) { if (S.hist.screen) { S.hist.screen = false; } screenFromPop(); }
     });
@@ -1537,17 +2519,23 @@
         items: S.items.map(function (it) { return { id: it.id, kind: it.kind, name: it.name, event: eventOf(it), ts: it.ts, bytes: itemBytes(it), dur: it.dur || 0, hasThumb: !!it.thumb, hasBlob: !!(it.blob && it.blob.size), sim: !!it.sim }; })
       },
       profile: {
-        open: S.screen === 'profile', badge: S.pfEdit ? S.pfEdit.badge : '', icon: S.pfEdit ? S.pfEdit.icon : '', color: S.pfEdit ? S.pfEdit.color : '',
-        nick: (id('rk101PfNick') || {}).value || '', model: (id('rk101PfCarModel') || {}).value || '', ton: (id('rk101PfCarTon') || {}).value || '', plate: (id('rk101PfCarPlate') || {}).value || '',
-        saved: S.profile ? { nick: S.profile.nick, badge: S.profile.badge, icon: S.profile.icon, color: S.profile.color, car: S.profile.car, updatedAt: S.profile.updatedAt } : null,
+        open: S.screen === 'profile', badge: S.pfEdit ? S.pfEdit.badge : '', icon: S.pfEdit ? S.pfEdit.icon : '', color: '',
+        nick: (id('rk101PfNick') || {}).value || '', statusMsg: (id('rk101PfStatus') || {}).value || '', phone: (id('rk101PfPhone') || {}).value || '',
+        model: (S.profile && S.profile.vehicle && S.profile.vehicle.model) || '', ton: (S.profile && S.profile.vehicle && S.profile.vehicle.ton) || '', plate: (S.profile && S.profile.vehicle && S.profile.vehicle.plate) || '',
+        saved: S.profile ? { nick: S.profile.nick, statusMsg: S.profile.statusMsg, phone: S.profile.phone, name: S.profile.name, badge: S.profile.badge, icon: S.profile.icon, avatarMode: S.profile.avatarMode, avatarPhotoChars: (S.profile.avatarPhoto || '').length, car: S.profile.car, vehicle: S.profile.vehicle, biz: S.profile.biz, regType: S.profile.regType, regLabel: S.profile.regLabel, photos: (S.profile.photos || []).length, consent: S.profile.consent, updatedAt: S.profile.updatedAt } : null,
         sub: (id('rk101PfSub') || {}).textContent || '',
         vaultSub: (id('rk101PfVaultSub') || {}).textContent || '',
         hook: (function () { try { return JSON.parse(localStorage.getItem('rk_ds_car_v1') || 'null'); } catch (e) { return null; } })(),
-        icons: qa('#rk101PfIcons .rk101-av-opt').length, colors: qa('#rk101PfColors .rk101-sw').length,
-        avTab: S.pfTab || '', avTabs: qa('#rk101PfAvTabs .rk101-avtab').length, avTotal: PF_ICONS.length,
-        avGroups: PF_AVTABS.map(function (x) { return { k: x.k, t: x.t, n: x.items.length }; }),
-        avShown: qa('#rk101PfIcons .rk101-av-opt').map(function (b) { return b.getAttribute('data-icon'); })
+        icons: qa('#rk101PfIcons .rk101-avs-item').length, colors: 0,
+        avTab: '', avTabs: 0, avTotal: PF_AVATARS.length,
+        avGroups: [],
+        avSelected: (function () { var b = qa('#rk101PfIcons .rk101-avs-item.is-on')[0]; return b ? b.getAttribute('data-icon') : ''; })(),
+        avLoaded: qa('#rk101PfIcons .rk101-avs-img').filter(function (im) { return im.complete && im.naturalWidth > 0; }).length,
+        avRail: (function () { var r = id('rk101PfIcons'); return r ? { sl: Math.round(r.scrollLeft), sw: r.scrollWidth, cw: r.clientWidth } : null; })(),
+        avShown: qa('#rk101PfIcons .rk101-avs-item').map(function (b) { return b.getAttribute('data-icon'); }),
+        hub: hubState(), autoFill: autoFill()
       },
+      hub: hubState(),
       dim: { on: S.dimOn, sim: S.simNight, cls: H().classList.contains('rk101-dim'), overlay: !!id('rk101Dim') && !id('rk101Dim').hidden, mode: H().getAttribute('data-rk846-mode') || '', theme: H().getAttribute('data-rk846-theme') || '' },
       toast: { albOn: !!(a && a.classList.contains('is-on')), albRect: ar, stackOn: !!(t && t.classList.contains('is-on')), stackRect: tr, overlapArea: inter(ar, tr), lift: H().classList.contains('rk101-tlift'), last: S.lastToast },
       hist: (function () { var st = rkSt(); return st ? st.map(function (x) { return x.key; }) : []; })(),
@@ -1646,6 +2634,22 @@
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,
     profile: function () { return JSON.parse(JSON.stringify(S.profile)); },
+    /* v900 (51·52번) 내 정보 단일 허브 API */
+    openJoin: openJoin,
+    openHubFlow: hubOpenFlow,
+    hubState: hubState,
+    hubPickType: hubPickType,
+    hubBack: hubBack,
+    hubApplyOcr: hubApplyOcr,
+    hubSave: hubSave,
+    getAutoFill: autoFill,
+    talkProfile: talkProfile,
+    openAvPhoto: openAvPhoto,
+    closeAvPhoto: closeAvPhoto,
+    setAvZoom: setAvZoom,
+    avSave: avSave,
+    refreshPerms: refreshPerms,
+    requestPerm: requestPerm,
     pfEdit: function (patch) { if (patch && typeof patch === 'object') { for (var k in patch) S.pfEdit[k] = patch[k]; renderProfile(); } return JSON.parse(JSON.stringify(S.pfEdit)); },
     vehicle: vehicle,
     nightForMinutes: nightForMinutes,
@@ -1654,5 +2658,29 @@
     reload: reload,
     clearAll: function () { return idbClear().then(function () { S.sel = {}; S.simUsed = 0; return reload(); }); },
     toast: toast
+  };
+
+  /* v900 (51·52번) — 내 정보 단일 허브 공개 브리지
+     · getAutoFill() — 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서 1탭 자동 채움
+     · avatar · nickname · statusMsg — 레키톡톡방 프로필 연동 데이터 */
+  window.__rkHub51 = {
+    version: '51',
+    state: hubState,
+    openJoin: openJoin,
+    openFlow: hubOpenFlow,
+    openProfile: function () { return openScreen('profile'); },
+    pickType: hubPickType,
+    back: hubBack,
+    applyOcr: hubApplyOcr,
+    save: hubSave,
+    getAutoFill: autoFill,
+    talkProfile: talkProfile,
+    openPhoto: openAvPhoto,
+    closePhoto: closeAvPhoto,
+    setZoom: setAvZoom,
+    savePhoto: avSave,
+    refreshPerms: refreshPerms,
+    requestPerm: requestPerm,
+    TYPES: HUB_TYPES
   };
 })();

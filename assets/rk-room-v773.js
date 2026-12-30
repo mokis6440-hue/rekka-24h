@@ -49,7 +49,9 @@
   function liveCap() {
     var n = (R.cells && R.cells.length) || 0;
     if (wide()) return MAX_STREAM;
-    if (n >= 1 && n <= 6) return 2;
+    /* v900 — 4+1(모바일 4칸 · 시내 1칸 제외 3칸)은 3칸 모두 라이브(메인 포함 동시 4). 9초 순환 교체 제거는 chooseLive 참고 */
+    if (n === 4) return 4;
+    if (n >= 1 && n <= 6) return 4;
     return MAX_STREAM;
   }
 
@@ -291,6 +293,7 @@
         + '<span class="rkc-rt-hd"><i class="rkc-rt-live"><i aria-hidden="true"></i>LIVE</i><em class="rkc-rt-road"></em><b class="rkc-rt-nm">—</b></span>'
         + '<b class="rkc-rt-big" aria-hidden="true"></b>'
         + '<span class="rkc-rt-st" data-st hidden></span>'
+        + '<button type="button" class="rkc-rt-re" data-rk900-re hidden aria-label="이 칸 영상 다시 연결">↻ 다시 시도</button>'
         + '<span class="rkc-rt-num" aria-hidden="true">' + (cur + 1) + '</span>';
       g.appendChild(d);
       try { if (R.io) R.io.observe(d); } catch (eObs) {}
@@ -427,8 +430,9 @@
       R.cells.push({
         el: els[i], v: els[i].querySelector('.rkc-rt-v'),
         nm: els[i].querySelector('.rkc-rt-nm'), rd: els[i].querySelector('.rkc-rt-road'),
-        st: els[i].querySelector('[data-st]'), item: null, h: null,
-        lastT: 0, lastMove: 0, tries: 0, hook: 0, queued: 0, vis: 0
+        st: els[i].querySelector('[data-st]'), re: els[i].querySelector('[data-rk900-re]'), item: null, h: null,
+        lastT: 0, lastMove: 0, tries: 0, hook: 0, queued: 0, vis: 0,
+        deadSince: 0, deadRetryAt: 0, everAlive: 0
       });
     }
     R.liveSet = {};
@@ -545,13 +549,13 @@
       else if (it) {
         var rnLab = roadName(it.name);
         /* v860 2b — «고속도로 · 국도 43호선» 오표기 수정: 이름이 «국도…» 이면 road 필드가 비어도 국도 */
-        var isNatRd = /국도/.test(String(it.road || '')) || /국도/.test(rnLab) || /국도/.test(String(it.name || ''));
+        var isNatRd = String(it.road || '') === 'rd' || /국도/.test(String(it.road || '')) || /국도/.test(rnLab) || /국도/.test(String(it.name || ''));
         var kdLab = isNatRd ? '국도' : '고속도로';
         kindLb = kdLab + (rnLab ? (' · ' + rnLab) : '');
       }
       c.rd.textContent = kindLb;
       c.rd.hidden = !kindLb;
-      try { if (it) c.el.setAttribute('data-rk860-kind', it._city ? '시내' : ((/국도/.test(String(it.road || '')) || /국도/.test(String(it.name || ''))) ? '국도' : '고속도로')); } catch (eKl) {}
+      try { if (it) c.el.setAttribute('data-rk860-kind', it._city ? '시내' : ((String(it.road || '') === 'rd' || /국도/.test(String(it.road || '')) || /국도/.test(String(it.name || ''))) ? '국도' : '고속도로')); } catch (eKl) {}
     }
     /* v796 — 사고·IC통제(경광등 점멸) / 일반 돌발(조용한 표시) 배지 */
     var al = R.alerts[i];
@@ -660,12 +664,16 @@
         if (R.liveSet[i]) { try { detach(i); } catch (eD0) {} }
         c.item = it;
         c.tries = 0; c.errN = 0; c.lastT = 0; c.lastMove = 0;
-        c.queued = 0;
+        c.queued = 0; c.deadSince = 0; c.deadRetryAt = 0; c.everAlive = 0;
+        if (c.re) c.re.hidden = true;
+        try { c.el.classList.remove('rk900-dead'); } catch (eD1) {}
       }
       if (it && it._city) {
         /* 시내도로 — UTIC(경찰청) 연동 전: 다른 영상으로 채우지 않고 정직한 빈 상태만 */
         try { if (R.liveSet[i]) detach(i); } catch (eCty0) {}
-        try { c.el.classList.add('rkc-city-wait'); c.el.classList.remove('is-live', 'is-wait'); } catch (eCty1) {}
+        if (c.re) c.re.hidden = true;
+        c.deadSince = 0; c.deadRetryAt = 0;
+        try { c.el.classList.add('rkc-city-wait'); c.el.classList.remove('is-live', 'is-wait', 'rk900-dead'); } catch (eCty1) {}
         c.item = it;
         cellPaint(c, i);
         if (c.st) { c.st.textContent = '시내도로 연동 준비 중이에요 · 고속도로·일반국도를 확인하거나 지역 이름으로 검색해 주세요'; c.st.hidden = false; }
@@ -1107,6 +1115,32 @@
     s.onerror = cb;
     document.head.appendChild(s);
   }
+  /* v900 — 검은 화면 방치 0: 유예(첫 프레임 9초 · video.error 2.5초)를 넘기면 «영상이 나오지 않아요 · 자동 재연결» + [↻ 다시 시도]
+     같은 CCTV 를 6초마다 자동 재연결한다(예비 카메라로 몰래 바꾸지 않음) */
+  function markDead(c, now) {
+    if (!c) return false;
+    if (!c.deadSince) c.deadSince = now;
+    var err = !!(c.v && c.v.error);
+    var grace = c.everAlive ? 9000 : (err ? 2500 : 9000);
+    if ((now - c.deadSince) < grace) {
+      if (c.st && c.st.hidden) { c.st.textContent = '영상 연결 중…'; c.st.hidden = false; }
+      return false;
+    }
+    if (c.st) {
+      var t = '영상이 나오지 않아요 · 자동 재연결';
+      if (c.st.textContent !== t) c.st.textContent = t;
+      if (c.st.hidden) c.st.hidden = false;
+    }
+    try { c.el.classList.add('rk900-dead'); c.el.classList.remove('is-live'); } catch (e0) {}
+    if (c.re) c.re.hidden = false;
+    if (!c.deadRetryAt) c.deadRetryAt = now;
+    if ((now - c.deadRetryAt) >= 6000) {
+      c.deadRetryAt = now; c.tries = 0; c.errN = 0;
+      try { window.__rk900TileAuto = { k: R.cells.indexOf(c), at: now }; } catch (e1) {}
+      cellBind(c);
+    }
+    return true;
+  }
   function cellBind(c) {
     var v = c.v, it = c.item;
     var ix = R.cells.indexOf(c);
@@ -1120,8 +1154,10 @@
       if (c.st) { c.st.textContent = 'CCTV 없음'; c.st.hidden = false; }
       return;
     }
-    if (c.st) { c.st.textContent = '연결 중…'; c.st.hidden = false; }
-    try { c.el.classList.remove('is-live'); c.el.classList.remove('is-wait'); } catch (eLv0) {}
+    if (c.st) { c.st.textContent = '영상 연결 중…'; c.st.hidden = false; }
+    c.deadSince = 0; c.deadRetryAt = 0; c.bindAt = Date.now(); c.gAt = 0; c.gHits = 0;
+    if (c.re) c.re.hidden = true;
+    try { c.el.classList.remove('is-live'); c.el.classList.remove('is-wait'); c.el.classList.remove('rk900-dead'); } catch (eLv0) {}
     /* v815f — 정지영상(img) 소스: <img class="rkc-rt-img"> 로 즉시 표시 */
     var imEl = c.el.querySelector('.rkc-rt-img');
     if (it.kind === 'img') {
@@ -1151,23 +1187,22 @@
       c.hook = 1;
       v.addEventListener('playing', function () {
         if (c.st) c.st.hidden = true;
-        c.lastMove = Date.now(); c.tries = 0; c.errN = 0;
+        c.lastMove = Date.now(); c.tries = 0; c.errN = 0; c.deadSince = 0; c.deadRetryAt = 0; c.everAlive = 1;
+        if (c.re) c.re.hidden = true;
+        try { c.el.classList.remove('rk900-dead'); } catch (eLv1b) {}
         R.healthy[it.name] = Date.now(); try { window.__rkRoomHealthy = R.healthy; } catch (eH1) {}
         try { c.el.classList.add('is-live'); } catch (eLv1) {}
       });
-      v.addEventListener('canplay', function () { if (c.st) c.st.hidden = true; R.healthy[it.name] = Date.now(); try { window.__rkRoomHealthy = R.healthy; } catch (eH2) {} });
+      v.addEventListener('canplay', function () { if (c.st) c.st.hidden = true; c.deadSince = 0; R.healthy[it.name] = Date.now(); try { window.__rkRoomHealthy = R.healthy; } catch (eH2) {} });
       v.addEventListener('error', function () {
         var cur = c.item;
         c.errN = (c.errN || 0) + 1;
         c.lastMove = 0;
+        if (!c.deadSince) c.deadSince = Date.now();
         try { c.el.classList.remove('is-live'); } catch (eLv2) {}
-        if (c.st) { c.st.textContent = (c.errN >= 2) ? '예비 카메라 찾는 중…' : '다시 연결 중…'; c.st.hidden = false; }
-        if (c.errN === 1) setTimeout(function () { if (R.on && c.item === cur) cellBind(c); }, 2600);
-        else if (c.errN >= 2) {
-          /* v813 — 두 번 실패 → 예비 카메라 자동 교체(최대 3회) */
-          c.errN = 0;
-          setTimeout(function () { if (R.on && c.item === cur) swapCell(R.cells.indexOf(c), 'error'); }, 350);
-        }
+        if (c.st) { c.st.textContent = '영상이 나오지 않아요'; c.st.hidden = false; }
+        /* v900 — 예비 카메라 자동 교체 대신 같은 칸에서 재연결(2.6초 1회 → tick 이 6초마다 자동 재연결) */
+        if (c.errN === 1) setTimeout(function () { if (R.on && c.item === cur) { c.deadSince = 0; cellBind(c); } }, 2600);
       });
     }
     var src = it.stream;
@@ -1200,11 +1235,13 @@
         c.h = h;
         h.on(Hls.Events.ERROR, function (ev, d) {
           if (!(d && d.fatal)) return;
-          if (c.st) { c.st.textContent = '다시 연결 중…'; c.st.hidden = false; }
-          if (c.tries < 3 && R.on) {
+          if (!c.deadSince) c.deadSince = Date.now();
+          if (c.st) { c.st.textContent = '영상이 나오지 않아요'; c.st.hidden = false; }
+          /* v900 — 같은 칸에서 1.8초 1회 재연결 → 후에는 tick 의 markDead 가 6초마다 자동 재연결 */
+          if (c.tries < 1 && R.on) {
             c.tries++;
-            setTimeout(function () { if (R.on && c.item === it) cellBind(c); }, 1600 + c.tries * 900);
-          } else if (c.st) { c.st.textContent = '연결 실패 — 톡 누르면 크게'; }
+            setTimeout(function () { if (R.on && c.item === it) { c.deadSince = 0; cellBind(c); } }, 1800);
+          }
         });
         h.on(Hls.Events.MANIFEST_PARSED, function () { try { playSafe(v); } catch (e6) {} });
         h.attachMedia(v);
@@ -1281,6 +1318,7 @@
       if (st) { st.classList.remove('rkc-drop-on'); st.classList.remove('rkc-drop-hot'); }
     };
     g.addEventListener('pointerdown', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('[data-rk900-re]')) return;   /* v900 — 칸 [↻ 다시 시도] 버튼은 메인 승격 제외 */
       var el = ev.target && ev.target.closest ? ev.target.closest('.rkc-rt') : null;
       if (!el) return;
       R.drag = { k: parseInt(el.getAttribute('data-k'), 10) || 0, el: el, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, active: 0, over: 0 };
@@ -1316,6 +1354,20 @@
       if (!d || d.id !== ev.pointerId) return;
       R.drag = null;
       clear(d.el);
+    });
+    /* v900 — 칸 [↻ 다시 시도]: 같은 CCTV 로 즉시 재연결(100% 확장·메인 승격 아님) */
+    g.addEventListener('click', function (ev) {
+      var rb = ev.target && ev.target.closest ? ev.target.closest('[data-rk900-re]') : null;
+      if (!rb) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var tile = rb.closest('.rkc-rt'); if (!tile) return;
+      var k = parseInt(tile.getAttribute('data-k'), 10) || 0;
+      var c2 = R.cells[k]; if (!c2) return;
+      c2.deadSince = 0; c2.deadRetryAt = 0; c2.tries = 0; c2.errN = 0; c2.everAlive = 0;
+      if (c2.re) c2.re.hidden = true;
+      try { c2.el.classList.remove('rk900-dead'); } catch (eR0) {}
+      cellBind(c2);
+      try { window.__rk900TileManual = { k: k, at: Date.now(), n: ((window.__rk900TileManual && window.__rk900TileManual.n) || 0) + 1 }; } catch (eR1) {}
     });
     g.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
@@ -1362,7 +1414,10 @@
       try { if (c.h) { c.h.destroy(); c.h = null; } } catch (e0) {}
       try { c.v.pause(); c.v.removeAttribute('src'); c.v.load(); } catch (e1) {}
       c.item = null; c.queued = 0; c.errN = 0;
+      c.deadSince = 0; c.deadRetryAt = 0; c.everAlive = 0;
       if (c.st) c.st.hidden = true;
+      if (c.re) c.re.hidden = true;
+      try { c.el.classList.remove('rk900-dead'); } catch (eD2) {}
     }
     R.queue = []; R.busy = 0; R.sig = ''; R.liveSet = {};
     R.override = {}; R.failed = {}; R.healthy = {}; R.swaps = 0; R.mainAt = 0;
@@ -1416,26 +1471,35 @@
     for (var i = 0; i < R.cells.length; i++) {
       var c = R.cells[i];
       if (!c.item || !c.v) continue;
-      if (c.item.kind === 'img' && c.imgOn) { c.lastMove = now; continue; }   /* v815f — 정지영상 칸은 이미지 로드됨 */
-      if (c.v.readyState >= 3 && c.st && !c.st.hidden) c.st.hidden = true;
-      if (c.v.currentTime > c.lastT + 0.05) { c.lastT = c.v.currentTime; c.lastMove = now; c.tries = 0; continue; }
-      if (!c.lastMove) { c.lastMove = now; continue; }
-      /* v813 — 일정 시간 안에 연결 못 한 빈 대기 칸: 자동 재시도 → 예비 카메라 자동 교체
-         v815f — 9초 → 5.5초(실폰 091806: 4+1 전부 «연결 중…» 멈춤 사례) · 6초마다 재시도 */
-      if (R.liveSet[i] && c.v.readyState < 2 && now - c.lastMove > 5500 && now - (c.lastSwapTry || 0) > 6000) {
-        c.lastSwapTry = now;
-        if (swapCell(i, 'timeout')) continue;
-        c.lastMove = now - 1000;   /* 예비가 없으면 다시 연결 시도 */
-        c.lastT = c.v.currentTime || 0;
-        cellBind(c);
+      if (c.item.kind === 'img' && c.imgOn) { c.lastMove = now; c.deadSince = 0; continue; }   /* v815f — 정지영상 칸은 이미지 로드됨 */
+      if (Math.abs(c.v.currentTime - c.lastT) > 0.05) {
+        c.lastT = c.v.currentTime; c.lastMove = now; c.tries = 0; c.deadSince = 0; c.deadRetryAt = 0; c.everAlive = 1;
+        if (c.st && !c.st.hidden) c.st.hidden = true;
+        try { if (c.el.classList.contains('rk900-dead')) { c.el.classList.remove('rk900-dead'); if (c.re) c.re.hidden = true; } } catch (eD0) {}
+        /* v900 — 보라색 세로줄 글리치 프레임 가드(50번 rv50 과 같은 공통 감지 함수): 1.2초 간격 샘플 · 2회 연속이면 그 카메라를 건너뛰고 예비 카메라로 교체 */
+        if (c.item.kind !== 'img' && typeof window.__rk900Glitch === 'function') {
+          if (!c.gAt || (now - c.gAt) >= 1200) {
+            c.gAt = now;
+            var gf = null; try { gf = window.__rk900Glitch(c.v); } catch (eG0) {}
+            if (gf && gf.glitch) {
+              c.gHits = (c.gHits || 0) + 1;
+              if (c.gHits >= 2) {
+                c.gHits = 0;
+                try { window.__rk900TileGlitch = { k: i, id: c.item.id || '', name: c.item.name || '', at: now, info: gf }; } catch (eG1) {}
+                if (!swapCell(i, 'glitch')) { c.deadSince = now - 9000; markDead(c, now); }
+                continue;
+              }
+            } else { c.gHits = 0; }
+          }
+        }
         continue;
       }
-      if (c.errN >= 2) continue;
-      if (now - c.lastMove > 30000) {
-        c.lastMove = now;
-        if (R.liveSet[i]) { c.queued = 0; cellBind(c); }
-        else queueCell(i);
-      }
+      if (!c.lastMove) { c.lastMove = now; continue; }
+      /* v900 — 검은 화면 방치 0: 연결 칸이 유예(9초 · 오류 2.5초)를 넘겨 첫 프레임을 못 받거나 재생 중 멈추면
+         «영상이 나오지 않아요 · 자동 재연결» + [↻ 다시 시도] · 6초마다 같은 CCTV 자동 재연결(예비 카메라 교체 없음) */
+      if (!R.liveSet[i]) { c.deadSince = 0; continue; }
+      if (!c.deadSince && (now - c.lastMove) > 9000) c.deadSince = now - 9000;
+      if (c.deadSince) { markDead(c, now); continue; }
     }
     applyLive();
     /* 넓은 화면에서 많이 볼 때는 아직 모자란 목록을 한 번씩 더 받아 온다 */

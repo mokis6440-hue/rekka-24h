@@ -5,8 +5,7 @@
         · 50:50 경계선(#rk67Card 50dvh) 유지 · 38% : 62% 가로 1줄 유지
         · 높이 clamp(48px, 6.7dvh, 62px) → 412×915 61.3px · 글씨 20px 볼드
         · «전화로 접수 1599-4984» 초록 박스 패딩/높이 살짝 다듬고, 연락처·이름 간격 살짝 조임
-   2) 내 정보 프로필 아바타 선택 링 ↔ 라벨 겹침 0
-        · .rk101-av-opt gap 10px → 링(3px 바깥) 아래 7px 여유
+   2) (v900 40번에서 삭제 — 옛 탭형 선 아이콘 아바타·내 차 색상 → 3D 아바타 50종 좌우 스와이프 레일로 교체)
    3) 홈 전용 «⇄ 순서 바꾸기» 배지 — 홈 루트 카드 뷰가 아닐 때(음성 화면·레키톡·로드뷰·
       보관함·내 정보 등) 무조건 display:none
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -59,15 +58,6 @@ html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields label {
 @media (max-height: 700px) {
   html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Back,
   html[data-rk67="1"][data-rk67-stage="2"] #rk897Row > #rk67Submit { height: clamp(48px, 6.7dvh, 62px) !important; min-height: clamp(48px, 6.7dvh, 62px) !important; }
-}
-
-/* ══ B. 내 정보 프로필 아바타 — 선택 링 ↔ 라벨 겹침 0 (라벨 위 7px 여유) ═════ */
-html body #rk101Profile .rk101-avgrid .rk101-av-opt {
-  gap: 10px !important;
-}
-html body #rk101Profile .rk101-avgrid .rk101-av-lb {
-  margin-top: 0 !important;
-  line-height: 1.15 !important;
 }
 
 /* ══ C. 홈 전용 «⇄ 순서 바꾸기» — 홈 루트 카드 뷰가 아닐 때 무조건 숨김 ══════ */

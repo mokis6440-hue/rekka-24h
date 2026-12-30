@@ -1,0 +1,490 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v900-rv50.css — 50번: TMAP 스타일 100% 풀스크린 «레키로드뷰» (로컬 미리보기 전용)
+                        + 55번: «경로 지도»(내비게이션) 뷰 100% 풀스크린 (아래 §8)
+
+   사용자 지시 (#223847 손글씨 캡처 + TMAP 레퍼런스 · #223858 · #223863 · #223874)
+     · 상단 CCTV(1/2분할)를 화면 맨 위(top:0)까지 밀착
+     · 지도는 위~아래·좌~우 테두리/여백 0px · 100dvh 100% 풀스크린 (라운드·테두리·그림자 0)
+     · 흰 상단 헤더 막대 제거 → CCTV 위 반투명 유리 플로팅 칩 [<] · [알짜 포털] · [현위치]
+     · 두꺼운 흰 하단 도크 제거 → 하단 좌측~중앙 얇은 유리 플로팅 검색바
+       + 우측 하단 원형 레키 마이크(60px · 검색바와 겹침 0px² · safe-area-inset-bottom)
+   이 파일은 talk.html 맨 끝(가장 마지막 <link>)에서 로드돼 v891·v898·v899 규칙을 덮어쓴다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 0) 루트 — 정확히 보이는 화면(visualViewport) 100dvh 고정 판 ───────────── */
+html body #rk872Root.rk872-root.rk-shell.rk-shell-light {
+  position: fixed !important;
+  inset: 0 !important;
+  top: var(--rk891-vvt, 0px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: var(--rk891-vvh, 100dvh) !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #dbe8f5 !important;
+  overflow: hidden !important;
+}
+
+/* ── 1) 지도 무대 — 화면 맨 위~아래·좌~우 100% (여백 0 · 테두리 0 · 라운드 0) ── */
+html body #rk872Root.rk872-root.rk-shell .rk872-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+  z-index: 1 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-map {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 0 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-route {
+  border-radius: 0 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-mapattr {
+  right: 8px !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 86px) !important;
+  z-index: 2;
+}
+
+/* ── 2) 상단 플로팅 유리 칩 [<] · [알짜 포털] · [현위치] (CCTV 위 반투명) ────── */
+html body #rk872Root.rk872-root.rk-shell .rk872-top.rk-shell-topbar {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  z-index: 60 !important;
+  pointer-events: none !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-top.rk-shell-topbar > * {
+  pointer-events: auto !important;
+}
+/* 제목 줄은 TMAP 처럼 지도 위에 두지 않는다 — 지도·CCTV 최대로 */
+html body #rk872Root.rk872-root.rk-shell .rk872-top .rk872-id {
+  display: none !important;
+}
+/* [<] 뒤로 — 원형 유리 칩 */
+html body #rk872Root.rk872-root.rk-shell .rk872-top #rk872TopBack.rk-shell-backbtn {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  margin: 0 auto 0 0 !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5) !important;
+  backdrop-filter: blur(14px) saturate(1.5) !important;
+  color: #0b2a45 !important;
+  box-shadow: 0 8px 20px -10px rgba(4, 25, 60, .65) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-top #rk872TopBack.rk-shell-backbtn:active {
+  transform: scale(.94);
+}
+/* [알짜 포털] (rk-v874-portal-pins.js 가 주입) · [현위치] — 반투명 유리 칩 */
+html body #rk872Root.rk872-root.rk-shell .rk872-top .rk874-entry {
+  flex: 0 0 auto !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .82) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5) !important;
+  backdrop-filter: blur(14px) saturate(1.5) !important;
+  color: #0b3a5c !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  box-shadow: 0 8px 20px -10px rgba(4, 25, 60, .6) !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-top .rk872-loc {
+  flex: 0 0 auto !important;
+  height: 36px !important;
+  max-width: 44% !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.5) !important;
+  backdrop-filter: blur(14px) saturate(1.5) !important;
+  color: #0b3a5c !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 8px 20px -10px rgba(4, 25, 60, .6) !important;
+}
+
+/* ── 3) 상단 CCTV(1/2분할) — 화면 최상단 밀착 (top:0 · left:0 · right:0 · 여백 0) ──
+   v891 118b 의 풀폭 미니창(inline top:0/left:0/right:0 width:100%) 그대로,
+   무대가 화면 전체라 CCTV 가 곧 화면 y=0 에서 시작한다. ⤢ 배지는 상단 칩과 겹쳐 숨김. */
+html body #rk872Root.rk872-root.rk-shell .rk872-layer {
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 24 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-layer .rk872-mini {
+  width: 100% !important;
+  max-width: none !important;
+  height: 176px !important;
+  border-radius: 0 0 18px 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .5) !important;
+  box-shadow: 0 14px 28px -16px rgba(4, 25, 60, .7) !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-mini .rk872-expand {
+  display: none !important;
+}
+/* 2화면/연결중 슬림 알약은 상단 유리 칩 줄 아래(y=56)에 — 칩과 겹침 0 */
+html body #rk872Root.rk872-root.rk-shell .rk872-layer .rk872-pill {
+  margin-top: 56px !important;
+}
+@media (max-width: 380px) {
+  html body #rk872Root.rk872-root.rk-shell .rk872-layer .rk872-mini { height: 152px !important; }
+}
+@media (min-width: 1024px) {
+  html body #rk872Root.rk872-root.rk-shell .rk872-layer .rk872-mini { height: 220px !important; }
+}
+@media (min-width: 1600px) {
+  html body #rk872Root.rk872-root.rk-shell .rk872-layer .rk872-mini { height: 280px !important; }
+}
+
+/* ── 4) 하단 플로팅 검색바 — 지도 위 얇고 투명도 있는 유리 알약 (좌측~중앙) ──
+   우측 하단 원형 레키 마이크(60px) 자리를 비워 두고 right = 10 + 68 + 12 → 겹침 0 */
+html body #rk872Root.rk872-root.rk-shell .rk891-search {
+  position: absolute !important;
+  left: 10px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+  width: calc(100% - 10px - 82px) !important;
+  max-width: 560px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 70 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-search-pill {
+  height: 46px !important;
+  padding: 0 5px 0 12px !important;
+  gap: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .80) !important;
+  border: 1px solid rgba(255, 255, 255, .85) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5) !important;
+  backdrop-filter: blur(16px) saturate(1.5) !important;
+  box-shadow: 0 10px 26px -12px rgba(4, 25, 60, .68) !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-search-ico {
+  width: 22px !important;
+  height: 22px !important;
+  color: #0369a1 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-q {
+  font-size: 14.5px !important;
+  height: 100% !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-q::placeholder {
+  font-size: 13px !important;
+  color: #5d7f9f !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-clear {
+  width: 30px !important;
+  height: 30px !important;
+  font-size: 12px !important;
+  background: rgba(238, 246, 255, .92) !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-sbtn {
+  height: 36px !important;
+  min-width: 46px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+}
+@media (max-width: 380px) {
+  html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-search-pill { height: 44px !important; padding: 0 4px 0 10px !important; }
+  html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-q { font-size: 13.5px !important; }
+  html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-q::placeholder { font-size: 12px !important; }
+  html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-sbtn { height: 34px !important; min-width: 42px !important; padding: 0 10px !important; font-size: 12px !important; }
+}
+/* 키보드 열림 — 검색바는 자판 바로 위, 마이크 줄은 숨김 */
+html body #rk872Root.rk872-root.rk-shell.rk891-kb .rk891-search {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+}
+html body #rk872Root.rk872-root.rk-shell.rk891-kb .rk891-foot {
+  display: none !important;
+}
+
+/* ── 5) 우측 하단 원형 레키 마이크 — 60px 플로팅 (검색바 겹침 0px²) ────────── */
+html body #rk872Root.rk872-root.rk-shell .rk891-foot {
+  position: absolute !important;
+  right: 12px !important;
+  left: auto !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 9px) !important;
+  top: auto !important;
+  flex: none !important;
+  display: block !important;
+  width: 60px !important;
+  height: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  z-index: 80 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-foot .rk891-mic {
+  width: 60px !important;
+  height: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  display: block !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-foot .rk891-mic-lb {
+  display: none !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-foot #rk872Back {
+  display: none !important;
+}
+@media (max-width: 380px) {
+  html body #rk872Root.rk872-root.rk-shell .rk891-foot { width: 58px !important; height: 58px !important; }
+  html body #rk872Root.rk872-root.rk-shell .rk891-foot .rk891-mic { width: 58px !important; height: 58px !important; }
+}
+@media (min-width: 1024px) {
+  html body #rk872Root.rk872-root.rk-shell .rk891-foot { width: 64px !important; height: 64px !important; }
+  html body #rk872Root.rk872-root.rk-shell .rk891-foot .rk891-mic { width: 64px !important; height: 64px !important; }
+}
+
+/* ── 6) 도착지 경로 확인 카드 — 검색바·마이크 위로 (지도 위 유리 시트) ───────── */
+html body #rk872Root.rk872-root.rk-shell .rk891-card {
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) !important;
+  z-index: 66 !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, .88) !important;
+  border: 1px solid rgba(255, 255, 255, .85) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
+  backdrop-filter: blur(18px) saturate(1.5) !important;
+  box-shadow: 0 14px 32px -14px rgba(4, 25, 60, .68) !important;
+}
+@media (max-width: 380px) {
+  html body #rk872Root.rk872-root.rk-shell .rk891-card {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 70px) !important;
+  }
+}
+/* 검색 안내문·카운트다운 알약 — 검색바 위에 뜨는 플로팅 토스트 (그대로 유지) */
+html body #rk872Root.rk872-root.rk-shell .rk891-search .rk891-hint {
+  bottom: calc(100% + 8px + var(--rk891-hint-lift, 0px)) !important;
+}
+/* «내비 앱이 안 열리면 · 웹 지도» 폴백 알약 · 토스트 — 하단 바 위로 */
+html body #rk872Root.rk872-root.rk-shell .rk872-fb {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) !important;
+  z-index: 90 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-toast {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px) !important;
+  z-index: 95 !important;
+  max-width: calc(100% - 24px) !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-card:not([hidden]) ~ .rk872-fb {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px + 152px) !important;
+}
+
+/* ── 7) CCTV 전체화면(100% 확장) — 화면 끝까지 꽉 (기존 그대로) ─────────────── */
+html body #rk872Root.rk872-root.rk-shell .rk872-fs {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+}
+/* 100% 확장 위에도 상단 < 뒤로 칩은 그 자리에 (뒤로가기 = 확장 닫고 2분할/미니로) */
+html body #rk872Root.rk872-root.rk-shell.rk872-fs-on .rk872-top.rk-shell-topbar {
+  z-index: 100650 !important;
+}
+html body #rk872Root.rk872-root.rk-shell.rk872-fs-on .rk872-top .rk874-entry,
+html body #rk872Root.rk872-root.rk-shell.rk872-fs-on .rk872-top .rk872-loc {
+  display: none !important;
+}
+html body #rk872Root.rk872-root.rk-shell.rk872-fs-on .rk872-fs .rk872-fs-top {
+  padding-left: 62px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #rk872Root.rk872-root.rk-shell .rk872-stage { transition: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   8) 55번 — «경로 지도»(내비게이션) 뷰 100% 풀스크린 (로컬 미리보기 전용)
+      사용자 지시 (2026-12-30 18:34): "지금 내비게이션에 그, 화면도 지금 위아래로 폭을 다 넓히라고"
+      · 경로 지도 뷰(#talkRoot[data-view="route"] > #appViews > .tr-view-route.rk839-route)일 때만:
+        - 앱 화면(#appViews)을 화면 맨 위 0~맨 아래·좌우 끝까지(inset:0) 올리고,
+          지도(#routeMap)가 100dvh 전체를 덮는다 (margin/padding/border/border-radius/shadow 0).
+        - 상단 40px 앱바(#trAppbar)는 지도 위 반투명 유리 플로팅으로 (배경 0.55 + blur) —
+          종전처럼 화면 맨 위 40px 를 차지해 지도를 밀어내지 않는다.
+        - 종전 앱바(40px) 아래에 있던 플로팅 칩들의 화면 위치는 그대로 유지:
+          「← 뒤로 · 경로 지도」 .tr-view-head y=44 · 요약 띠 #routeSum y=80 · [일반|위성] y=44.
+        - 하단 5칩(#rk847RouteBar) · 안내 토스트는 지도 위 유리 플로팅 그대로.
+      · 다른 화면(홈·대화방·CCTV 등)에는 전혀 적용되지 않도록 경로 지도 뷰에만 한정.
+        (채팅 중 우상단 경로 미니 창 rk854-mini · 옆 칸 rk826-glass · 100% 확대 #rk826Fs 는 제외)
+      ══════════════════════════════════════════════════════════════════════════════ */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 1 !important;
+}
+/* 상단 40px 앱바 — 경로 지도 뷰에서는 지도 위 반투명 유리 플로팅 (지도 폭을 줄이지 않음) */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #trAppbar.tr-appbar {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 40 !important;
+  background: rgba(242, 248, 255, .52) !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 6px 18px -12px rgba(4, 25, 60, .55) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  backdrop-filter: blur(14px) saturate(1.4) !important;
+}
+/* 앱바 칩들도 살짝 비치는 유리로 (지도가 뒤로 비침) */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #trAppbar > #homeBtn,
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #trAppbar > #refreshBtn {
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  box-shadow: 0 6px 16px -10px rgba(4, 25, 60, .55) !important;
+}
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #trAppbar > #uiModeBtn {
+  background: rgba(230, 240, 250, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  box-shadow: 0 6px 16px -10px rgba(4, 25, 60, .55) !important;
+}
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #trAppbar > #rkOCrumb {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .80), rgba(230, 240, 250, .72)) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+  backdrop-filter: blur(12px) saturate(1.4) !important;
+  box-shadow: 0 6px 16px -10px rgba(4, 25, 60, .5) !important;
+}
+/* 경로 지도 뷰 자체 — 화면 맨 위~맨 아래 100% (앱바 뒤까지) */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* 지도 — 화면 맨 위(0)~맨 아래·좌우 끝까지 (여백·테두리·라운드·그림자 0) */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > #routeMap,
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > .tr-route-map {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 1 !important;
+}
+/* 앱바(40px) 바로 아래로 플로팅 칩 이동 — 화면 상 y 는 종전과 같다 (44 / 80 / 44) */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > .tr-view-head {
+  top: 44px !important;
+}
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > #routeSum:not([hidden]):not(.rk816f-toast) {
+  top: 80px !important;
+}
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > #routeSum.rk816f-toast {
+  /* 경로 확인/안내 토스트도 «← 뒤로·경로 지도» 헤드(y44)와 겹치지 않게 요약 띠 자리(y80)에 같은 폭으로 */
+  top: 80px !important;
+  left: 8px !important;
+  right: 8px !important;
+  width: auto !important;
+}
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > #rk827MapLayer {
+  top: 44px !important;
+}
+
+/* 55번 — 경로 지도 플로팅 헤드의 «← 뒤로» 칩: rk839 의 .tr-view-head{pointer-events:none} 때문에
+   지도(#routeMap)가 탭을 가로채 버튼이 눌리지 않던 문제 수정(자식만 탭 허용) + 유리 칩 28px 로 키움 */
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > .tr-view-head > * {
+  pointer-events: auto !important;
+}
+html:not([data-rk854-mini]) body #talkRoot.tr-root[data-view="route"] #appViews.tr-app-views > .tr-view-route.rk839-route:not(.rk854-mini) > .tr-view-head #rk860bRouteBack {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+  color: #0b2a45 !important;
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid rgba(255, 255, 255, .9) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+  backdrop-filter: blur(12px) saturate(1.4) !important;
+  box-shadow: 0 6px 16px -10px rgba(4, 25, 60, .55) !important;
+}

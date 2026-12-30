@@ -443,17 +443,22 @@
     window.addEventListener('pointerdown', function (e) {
       if (!sheetOpen() || TFS.el) { TFS.down = null; return; }
       var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('[data-rk900-re]')) { TFS.down = null; return; }   /* v900 — 칸 [↻ 다시 시도] 버튼은 100% 확장 제외 */
       var tile = t.closest('#cctv-room .rkc-rt');
       if (!tile) { TFS.down = null; return; }
+      /* v900 — «연동 준비 중(시내도로)» 안내 칸은 100% 확장 금지(까만 화면 방지) */
+      if (tile.classList.contains('rkc-city-wait') || tile.getAttribute('data-rk860-kind') === '시내도로') { TFS.down = null; return; }
       TFS.down = { el: tile, x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
     }, true);
     window.addEventListener('pointerup', function (e) {
       var d = TFS.down; if (!d) return;
+      if (e.target && e.target.closest && e.target.closest('[data-rk900-re]')) { TFS.down = null; return; }
       if (d.id != null && e.pointerId != null && d.id !== e.pointerId) return;
       TFS.down = null;
       var dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y);
       if (dx > 10 || dy > 10 || (Date.now() - d.t) > 900) return;   /* 드래그(메인으로 끌기)는 기존 유지 */
       if (!d.el || !d.el.parentNode || !d.el.closest('#cctv-room')) return;
+      if (d.el.classList.contains('rkc-city-wait') || d.el.getAttribute('data-rk860-kind') === '시내도로') return;
       var ok = tfsOpen(d.el);
       if (ok) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} }
     }, true);

@@ -1,0 +1,71 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v900-cam49.css — 49번 만능 카메라 «분석결과 자동 말림» + 상단 컴팩트 알약
+   (로컬 미리보기 전용 — 커밋·푸시·배포 전)
+
+   · 분석결과 카드가 열린 채 카메라 화면 바깥을 터치하면 → 자동으로 말려 접힘
+     → 상단 «● LIVE · 만능 카메라» 오른쪽(× 왼쪽)에 «● 분석결과 (N/N)» 알약으로 보관
+   · 알약을 누르면 다시 펼쳐짐 (말풍선 6:4 / 전체 확장 상태 그대로 유지)
+   · 접힌 동안 카메라 하단 바(갤러리·촬영·음성·메뉴)가 다시 나와 바로 이어 촬영 가능
+   · 기존 헤더의 음성 토글 스위치(#rk860zTts)·«v» 확장 버튼(#rkCam112Expand)은 그대로
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 상단 컴팩트 알약 ─────────────────────────────────────────────────── */
+#rk900FoldPill {
+  pointer-events: auto;
+  flex: 0 1 auto;
+  margin-left: 6px;
+  margin-right: auto;
+  min-width: 0;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 11px 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(140, 220, 255, .5);
+  background: rgba(6, 20, 38, .66);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(2, 8, 20, .32), inset 0 1px 0 rgba(255, 255, 255, .14);
+  color: #eaf6ff;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  font-size: 11px; font-weight: 900; letter-spacing: .1px; line-height: 1;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation: rk900PillIn .2s cubic-bezier(.2, .85, .3, 1.15) both;
+}
+#rk900FoldPill[hidden] { display: none !important; }
+#rk900FoldPill:active { transform: scale(.95); }
+#rk900FoldPill .rk900-pp-dot {
+  width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%;
+  background: #53e6ff;
+  box-shadow: 0 0 0 3px rgba(83, 230, 255, .16), 0 0 8px rgba(83, 230, 255, .85);
+  animation: rk900Dot 1.5s ease-in-out infinite;
+}
+#rk900FoldPill .rk900-pp-tx { overflow: hidden; text-overflow: ellipsis; }
+#rk900FoldPill .rk900-pp-no { font-weight: 900; color: #bfe9ff; font-variant-numeric: tabular-nums; }
+@keyframes rk900Dot { 0%, 100% { opacity: .55; transform: scale(.86); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes rk900PillIn { from { opacity: 0; transform: translateY(-4px) scale(.94); } to { opacity: 1; transform: none; } }
+
+/* ── ② 접힘 상태 — 카드·하단 4버튼 숨김 + 카메라 하단 바 복귀 ────────────── */
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk900-fold="1"] body #ctCam#ctCam #ctCamFrame #rk860zSheet #rkCam112Bubble,
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk900-fold="1"] body #ctCam#ctCam #ctCamFrame #rk860zSheet .z-sheet-ft {
+  display: none !important;
+}
+/* 접힌 동안 시트는 보이지 않지만 «열린» 상태(자동판독 계속) — 하단 카메라 바를 되살린다 */
+html[data-rk860z-cam="1"][data-rk-cam112="1"][data-rk-cam112-sheet="1"][data-rk900-fold="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar {
+  display: block !important;
+}
+
+/* ── ③ 🌙 밤 테마 ─────────────────────────────────────────────────────────── */
+html[data-rk846-theme="night"] #rk900FoldPill {
+  border-color: rgba(120, 200, 255, .55);
+  background: rgba(4, 14, 28, .82);
+}
+html[data-rk846-theme="night"] #rk900FoldPill .rk900-pp-no { color: #9fe2ff; }
+
+/* ── ④ 아주 좁은 폰(≤374px) — 알약 글씨 잘림 0 ───────────────────────────── */
+@media (max-width: 374px) {
+  #rk900FoldPill { height: 28px; padding: 0 9px 0 7px; gap: 4px; font-size: 10.5px; margin-left: 4px; }
+  #rk900FoldPill .rk900-pp-dot { width: 7px; height: 7px; flex-basis: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rk900FoldPill, #rk900FoldPill .rk900-pp-dot { animation: none !important; }
+}
