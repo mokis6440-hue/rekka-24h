@@ -104,7 +104,8 @@
     var mode = themeModeNow();
     var chat = chatVisible();
     var hr = new Date().getHours();
-    var night = (mode === 'night') || (mode === 'auto' && (hr >= 18 || hr < 6));
+    /* v896(101번) — 자동 야간은 18:30~06:00 12~15% 소프트 딤(rk101Dim)이 담당 → 자동에선 딥 네이비 0 (수동 «밤» 고정만 night) */
+    var night = (mode === 'night');
     /* v892 — «밤» 모드면 메인 화면도 진짜 밤 테마(뒷배경·하단 독·카드 제목 띠까지 짙은 네이비).
        (예전엔 채팅방에서만 밤을 허용 → 토글이 «밤»인데 홈은 흰 바탕이었다) */
     var want = night ? 'night' : 'day';

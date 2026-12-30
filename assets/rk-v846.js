@@ -84,8 +84,9 @@
     if (S.mode === 'day' || S.mode === 'night') return S.mode;
     S.hour = new Date().getHours();
     S.prefDark = prefDark();
-    if (S.prefDark) return 'night';
-    return themeForHour(S.hour);
+    /* v896(101번) — «자동» 은 딥 네이비 밤 테마 대신 한국시간 18:30~06:00 에만 12~15% 소프트 딤(rk101Dim)으로.
+       수동 «밤» 고정(S.mode==='night')은 기존 짙은 밤 테마 그대로. */
+    return 'day';
   }
   function applyTheme() {
     S.hour = new Date().getHours();

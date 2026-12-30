@@ -264,7 +264,8 @@
     });
   }
   function galAutoLoad() {
-    try { var v = localStorage.getItem(GAL_KEY); if (v == null) return true; return v !== '0'; } catch (e) { return true; }
+    /* v896(101번) — 기본 OFF: 촬영본은 자체 보관함(rk101_vault)에 자동 저장되고 폰 갤러리 자동 다운로드(크롬 배너)는 사용자가 켤 때만 */
+    try { var v = localStorage.getItem(GAL_KEY); if (v == null) return false; return v === '1'; } catch (e) { return false; }
   }
   function galAutoSave(on) {
     S.album.auto = !!on;
@@ -329,9 +330,9 @@
     idbPut(rec).then(function () { S.album.saved++; log('AlbumSave', { id: rec.id, n: S.album.saved, at: now() }); }, function (e) { S.album.errors.push('put:' + String(e)); });
     if (S.album.auto) {
       var ok = triggerGallerySave(rec);
-      albToast('내 현장 사진첩에 자동 저장됨' + (ok ? ' · 갤러리 자동 저장 시도' : ''), !ok);
+      albToast('자동 저장됨' + (ok ? ' · 갤러리 자동 저장 시도' : ''), !ok);
     } else {
-      albToast('내 현장 사진첩에 자동 저장됨', true);
+      albToast('자체 보관함에 자동 저장됨', true);
     }
     if (S.album.open) renderAlbum();
   }
