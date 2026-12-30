@@ -1,4 +1,8 @@
-/*! rk-v872-roadview.js — 78번 [작업중] 레키로드뷰 (로컬 미리보기 전용)
+/*! rk-v872-roadview.js — 78번 [작업중] 레키로드뷰 (로컬 미리보기 전용 · v891 118번 3단 세로 배치)
+   v891 118번 — ① 3단 세로: 상단(~65%) 지도(경로 노선 레이어) · 중간 목적지 검색창 · 하단 정중앙 원형 레키 마이크
+     ② onItems 전방 ±60° 후보 0건이면 필터 해제 후 최단거리순 폴백
+     ③ 도착지 = 검색/음성으로 고른 목적지만 · 비었거나 현위치 50m 이내면 «길안내 시작» 차단 + 안내(에러코드 022004)
+     ④ 검색·음성·키보드 말림(visualViewport)은 rk-v891-roadview-118.js / .css 가 맡는다
    ──────────────────────────────────────────────────────────────────────────
    · 홈 캐러셀 [작업중] 레키로드뷰 위젯(wiproadview) 1장 추가 → 탭 시 레키로드뷰 오버레이(#rk872Root) 오픈.
      기존 위젯 11장·순서는 그대로(새 카드는 가시 순서 맨 끝에만 추가).
@@ -130,19 +134,26 @@
     return out;
   }
 
-  /* 전방 우선 정렬: heading 유효 → ±60° 이내만(뒤쪽 제외) 거리순 / 정차 → 최단 거리순 */
+  /* 전방 우선 정렬: heading 유효 → ±60° 이내만(뒤쪽 제외) 거리순 / 정차 → 최단 거리순
+     v891 118번 — 전방 ±60° 안에 후보가 0이면(예: 부곡동 210~225° 남남서) 필터를 풀고
+     받은 CCTV 전체를 최단거리순으로 폴백한다(«영상 대기 중 · 재시도» 빈 후보 막다른 길 제거). */
   function orderCandidates(items, pos, heading) {
-    var list = [];
-    for (var i = 0; i < (items || []).length; i++) {
+    var list = [], i;
+    for (i = 0; i < (items || []).length; i++) {
       var it = items[i];
       if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
       list.push({ it: it, d: haversine(pos, it), b: bearingTo(pos, it) });
     }
+    var usedFb = false;
     if (heading !== null && heading !== undefined && isFinite(Number(heading))) {
       var h = Number(heading);
-      list = list.filter(function (x) { return Math.abs(angDiff(x.b, h)) <= FWD_DEG; });
+      var fwd = list.filter(function (x) { return Math.abs(angDiff(x.b, h)) <= FWD_DEG; });
+      if (fwd.length) list = fwd;
+      else if (list.length) { usedFb = true; S.forwardFallback = (S.forwardFallback || 0) + 1; }
     }
     list.sort(function (a, b) { return a.d - b.d; });
+    S.forwardFallbackUsed = usedFb;
+    S.forwardFallbackAt = usedFb ? now() : S.forwardFallbackAt;
     return list.map(function (x) { return x.it; });
   }
   function orderIdsOf(items, pos, heading) {
@@ -198,8 +209,10 @@
     +   '<div class="rk872-id"><b class="rk872-tit">레키로드뷰</b><span class="rk872-sub">실시간 앞길 CCTV</span></div>'
     +   '<span class="rk872-loc" id="rk872Loc">현위치</span>'
     + '</header>'
+    /* v891 118번 — 3단 세로 배치: ① 상단(약 65%) 지도 + 경로 노선 ② 중간 목적지 검색창 ③ 하단 정중앙 원형 레키 마이크 */
     + '<div class="rk872-stage" id="rk872Stage">'
     +   '<div class="rk872-map" id="rk872Map" aria-hidden="true"></div>'
+    +   '<div class="rk891-route" id="rk891Route" aria-hidden="true" hidden></div>'
     +   '<div class="rk872-layer" id="rk872Layer">'
     +     '<div class="rk872-mini" id="rk872Mini" role="button" tabindex="0" aria-label="앞길 실시간 CCTV — 탭하면 전체화면" hidden>'
     +       '<video class="rk872-vid" id="rk872Vid" muted playsinline loop preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>'
@@ -218,19 +231,42 @@
     +       '<i class="rk872-pilldot" aria-hidden="true"></i><span id="rk872PillTx">영상 대기 중 · 재시도</span>'
     +     '</button>'
     +   '</div>'
+    /* 경로 노선 미니 확인 카드 (도착지 확정 시 지도 아래쪽에 뜸) */
+    +   '<div class="rk891-card" id="rk891RouteCard" hidden>'
+    +     '<div class="rk891-card-head"><span class="rk891-card-k">도착지</span><b class="rk891-card-name" id="rk872Dest">목적지</b><span class="rk891-card-meta" id="rk891Meta"></span></div>'
+    +     '<div class="rk872-navrow" id="rk872NavRow" role="tablist" aria-label="기본 내비 앱">'
+    +       '<button type="button" class="rk872-navchip is-on" data-nav="tmap" role="tab" aria-selected="true">TMAP<small>화물차</small></button>'
+    +       '<button type="button" class="rk872-navchip" data-nav="kakao" role="tab" aria-selected="false">카카오<small>내비</small></button>'
+    +       '<button type="button" class="rk872-navchip" data-nav="naver" role="tab" aria-selected="false">네이버<small>지도</small></button>'
+    +     '</div>'
+    +     '<a class="rk872-navi" id="rk872NavGo" href="#" role="button" aria-label="선택한 내비 앱으로 길안내 시작">길안내 시작 <span aria-hidden="true">→</span></a>'
+    +   '</div>'
     +   '<div class="rk872-toast" id="rk872Toast" role="status" aria-live="polite" hidden></div>'
     +   '<a class="rk872-fb" id="rk872Fb" href="#" hidden>내비 앱이 안 열리면 · 웹 지도로 열기 →</a>'
     + '</div>'
-    + '<footer class="rk872-dock" aria-label="기본 내비 연동">'
-    +   '<div class="rk872-navrow" id="rk872NavRow" role="tablist" aria-label="기본 내비 앱">'
-    +     '<button type="button" class="rk872-navchip is-on" data-nav="tmap" role="tab" aria-selected="true">TMAP<small>화물차</small></button>'
-    +     '<button type="button" class="rk872-navchip" data-nav="kakao" role="tab" aria-selected="false">카카오<small>내비</small></button>'
-    +     '<button type="button" class="rk872-navchip" data-nav="naver" role="tab" aria-selected="false">네이버<small>지도</small></button>'
+    + '<div class="rk891-search" id="rk891Search">'
+    +   '<div class="rk891-search-pill" id="rk891SearchPill">'
+    +     '<span class="rk891-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg></span>'
+    +     '<input class="rk891-q" id="rk891Q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="목적지 검색 (주소·장소)" aria-label="목적지 검색" maxlength="60">'
+    +     '<button type="button" class="rk891-clear" id="rk891Clear" aria-label="검색어 지우기" hidden>✕</button>'
+    +     '<button type="button" class="rk891-sbtn" id="rk891SearchBtn" aria-label="목적지 검색">검색</button>'
     +   '</div>'
-    +   '<div class="rk872-destline">목적지 · <b id="rk872Dest">현재 위치</b></div>'
-    +   '<a class="rk872-navi" id="rk872NavGo" href="#" role="button" aria-label="선택한 내비 앱으로 길안내 시작">길안내 시작 <span aria-hidden="true">→</span></a>'
-    +   '<div class="rk-shell-foot rk872-foot"><button type="button" class="rk-shell-back" id="rk872Back">← 뒤로</button></div>'
-    + '</footer>'
+    +   '<div class="rk891-hint" id="rk891Hint" role="alert" hidden></div>'
+    +   '<div class="rk891-cd" id="rk891Cd" hidden><span class="rk891-cd-tx" id="rk891CdTx">길안내 시작</span><button type="button" class="rk891-cd-x" id="rk891CdX" aria-label="자동 길안내 취소">취소</button></div>'
+    + '</div>'
+    + '<div class="rk891-foot" id="rk891Foot">'
+    +   '<button type="button" class="rk891-mic" id="rk891Mic" aria-label="레키 마이크 — 목적지를 말로 찾기" aria-pressed="false">'
+    +     '<span class="rk891-wave w1" aria-hidden="true"></span><span class="rk891-wave w2" aria-hidden="true"></span><span class="rk891-wave w3" aria-hidden="true"></span>'
+    +     '<span class="rk891-clip" aria-hidden="true">'
+    +       '<img class="rk891-mfb" src="assets/rekki-3d-base.png?v=891" alt="" draggable="false">'
+    +       '<video class="rk891-mvid" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="assets/rekki-3d-perk-up.webm?v=891" type="video/webm"></video>'
+    +     '</span>'
+    +     '<span class="rk891-siren" aria-hidden="true"></span>'
+    +     '<span class="rk891-ring" aria-hidden="true"></span>'
+    +   '</button>'
+    +   '<span class="rk891-mic-lb" id="rk891MicLb">레키에게 말해요</span>'
+    +   '<button type="button" class="rk-shell-back rk891-back" id="rk872Back">← 뒤로</button>'
+    + '</div>'
     + '<div class="rk872-fs" id="rk872Fs" hidden role="dialog" aria-modal="true" aria-label="앞길 CCTV 전체화면">'
     +   '<video class="rk872-fs-vid" id="rk872FsVid" muted playsinline loop preload="auto"></video>'
     +   '<img class="rk872-fs-img" id="rk872FsImg" alt="" hidden>'
@@ -281,7 +317,7 @@
       selectNav(b.getAttribute('data-nav'));
     });
     var go = id('rk872NavGo');
-    if (go) go.addEventListener('click', function () { onNavGo(); });
+    if (go) go.addEventListener('click', function (e) { onNavGo(e); });
 
     window.addEventListener('resize', function () { if (S.open) renderMap(); });
     document.addEventListener('keydown', function (e) {
@@ -416,22 +452,35 @@
     var p = curPos();
     el.textContent = (p && p.name) ? p.name : '현위치';
   }
+  /* v891 118번 — 도착지는 로드뷰 검색창·레키 마이크로 확정한 목적지만 인정한다.
+     (예전엔 목적지가 비면 현위치를 도착지로 삼아 «현위치 → 현위치» TMAP 022004 오류를 냈다) */
   function dest() {
-    try {
-      var st = window.__talk && window.__talk.state;
-      var r = st && st.route;
-      if (r && r.d && isFinite(Number(r.d.lat)) && isFinite(Number(r.d.lng))) return { name: String(r.d.name || '도착지'), lat: Number(r.d.lat), lng: Number(r.d.lng) };
-    } catch (e0) {}
-    if (S.destOverride) return S.destOverride;
+    var d = S.destOverride;
+    if (d && isFinite(Number(d.lat)) && isFinite(Number(d.lng))) return d;
+    return null;
+  }
+  /* v891 118번 — 022004 중복 가드: 도착지 없음(empty) / 현위치 50m 이내(near) → 외부 내비 실행 금지 */
+  function destBlocked(d) {
+    d = d || dest();
+    if (!d || !isFinite(Number(d.lat)) || !isFinite(Number(d.lng)) || !String(d.name || '').trim()) return 'empty';
     var p = curPos();
-    return { name: (p && p.name) ? p.name : '현재 위치', lat: p.lat, lng: p.lng };
+    if (haversine(p, { lat: Number(d.lat), lng: Number(d.lng) }) < 0.05) return 'near';
+    return '';
   }
   function updateDest() {
-    var el = id('rk872Dest'); if (el) el.textContent = dest().name;
+    var d = dest(), blocked = destBlocked(d);
+    var el = id('rk872Dest'); if (el) el.textContent = d ? String(d.name || '도착지') : '목적지';
     var go = id('rk872NavGo');
-    if (go) { go.setAttribute('href', navHref(S.nav)); go.setAttribute('data-nav', S.nav); }
+    if (go) {
+      go.setAttribute('href', blocked ? '#' : navHref(S.nav));
+      go.setAttribute('data-nav', S.nav);
+      if (blocked) go.setAttribute('data-blocked', blocked); else go.removeAttribute('data-blocked');
+      go.classList.toggle('is-off', !!blocked);
+    }
     var fb = id('rk872Fb');
-    if (fb) fb.setAttribute('href', webHref(S.nav));
+    if (fb) fb.setAttribute('href', blocked ? '#' : webHref(S.nav));
+    var card = id('rk891RouteCard');
+    if (card) card.hidden = !d;
   }
 
   /* ── 7. 기본 내비 3칩 (localStorage 기억) + 길안내 시작 링크 ────────────── */
@@ -457,6 +506,7 @@
   }
   function navHref(k) {
     k = k || S.nav; var d = dest();
+    if (!d) return '#';
     var nm = encodeURIComponent(d.name);
     var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
     if (k === 'kakao') return 'kakaonavi://navi?destination=' + la + ',' + ln + '&dest_name=' + nm;
@@ -465,13 +515,28 @@
   }
   function webHref(k) {
     k = k || S.nav; var d = dest();
+    if (!d) return '#';
     var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
     if (k === 'kakao') return 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name) + ',' + la + ',' + ln;
     return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln + '&travelmode=driving';
   }
-  function onNavGo() {
+  function onNavGo(ev) {
+    var d = dest(), why = destBlocked(d);
+    if (why) {
+      /* v891 118번 — 022004 («기존 지점과 중복됩니다») 차단: 현위치→현위치 등 외부 내비 앱을 아예 열지 않는다 */
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      S.counters.navBlocked = (S.counters.navBlocked || 0) + 1;
+      var p0 = curPos();
+      S.lastNavBlocked = { why: why, at: now(), dest: d ? String(d.name || '') : '', distKm: d ? Math.round(haversine(p0, { lat: Number(d.lat), lng: Number(d.lng) }) * 1000) / 1000 : null, nav: S.nav };
+      var goEl = id('rk872NavGo'); if (goEl) goEl.setAttribute('href', '#');
+      try { if (window.__rk891 && typeof window.__rk891.guardPrompt === 'function') window.__rk891.guardPrompt(why); } catch (eG0) {}
+      toast('목적지를 먼저 입력하거나 레키 마이크로 말씀해 주세요', 2600);
+      return false;
+    }
     S.counters.navStarts++;
-    S.lastNavTry = { k: S.nav, href: navHref(S.nav), at: now() };
+    S.lastNavBlocked = null;
+    S.lastNavTry = { k: S.nav, href: navHref(S.nav), at: now(), dest: String(d.name || ''), lat: Number(d.lat), lng: Number(d.lng) };
     /* 폴백: 1.6초 뒤에도 화면이 그대로면 내비 앱이 안 열린 것 → 웹 지도 링크 안내 */
     clearTimeout(S.fbTimer);
     var fb = id('rk872Fb');
@@ -480,6 +545,7 @@
       if (!S.open || document.visibilityState === 'hidden') return;
       if (fb) fb.hidden = false;
     }, 1600);
+    return true;
   }
   function toast(msg, ms) {
     var el = id('rk872Toast'); if (!el) return;
@@ -882,6 +948,7 @@
     S.bad = {}; S.fails = {};
     S.phase = 'idle'; S.attempt = null; S.cur = null; S.items = []; S.orderList = []; S.orderIds = [];
     S.fetchErr = ''; S.fetching = false; S.http = 0; S.fs = false; S.lastRetryAt = 0;
+    S.destOverride = null; S.lastNavBlocked = null; S.forwardFallbackUsed = false;   /* v891 — 열 때마다 목적지 초기화 */
     teardownPre();
     S.reorderKey = ''; S.lastTransition = null; S.lastFail = null; S.lastAttach = null;
     S.pos = curPos(); S.headingNow = curHeading();
@@ -925,7 +992,8 @@
       attempt: S.attempt ? { id: S.attempt.it.id, name: S.attempt.it.name, needsHold: S.attempt.needsHold, kind: S.attempt.kind, aliveSince: S.attempt.aliveSince, deadSince: S.attempt.deadSince } : null,
       fetch: { count: S.fetchCount, loading: S.fetching, err: S.fetchErr, http: S.http, lastUrl: shortSrc(S.lastUrl || '') },
       counters: clone(S.counters), retries: S.retries, manualRetries: S.manualRetries, pillTaps: S.pillTaps, miniTaps: S.miniTaps,
-      nav: S.nav, href: navHref(S.nav), dest: dest(), web: webHref(S.nav), lastNavTry: S.lastNavTry || null,
+      nav: S.nav, href: navHref(S.nav), dest: dest(), blocked: destBlocked(dest()), web: webHref(S.nav), lastNavTry: S.lastNavTry || null, lastNavBlocked: S.lastNavBlocked || null,
+      forwardFallback: S.forwardFallback || 0, forwardFallbackUsed: !!S.forwardFallbackUsed, orderCount: S.orderIds.length,
       lastTransition: S.lastTransition ? clone(S.lastTransition) : null, lastFail: S.lastFail ? clone(S.lastFail) : null,
       lastAttach: S.lastAttach ? clone(S.lastAttach) : null,
       pre: S.pre ? { id: S.pre.it.id, name: S.pre.it.name, alive: preAlive(), startedAt: S.pre.startedAt, readyState: S.pre.el ? S.pre.el.readyState : 0, kind: S.pre.kind, isImg: !!S.pre.isImg } : null,

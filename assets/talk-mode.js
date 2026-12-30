@@ -27793,6 +27793,7 @@
     openFeedback: openFeedback, closeFeedback: closeFeedback, submitFeedback: submitFeedback,
     fbAddPhotos: fbAddFilesPublic, fbVoiceToggle: fbVoiceToggle, fbState: function () { return { photos: fbPhotos.length, voice: !!fbVoice.on, open: !!(fbEl && !fbEl.hidden) }; },
     cctvState: cctvState, parseRoute: parseRoute, runRouteFromText: runRouteFromText,
+    geocodePlace: geocodePlace,   /* v891 118번 — 레키로드뷰 목적지 검색창·레키 마이크가 기존 지오코더 재사용 */
     /* v814 — 유리 자판 · 거리계산 탭 박스 · 경로 핀 팝업 · 멀티 화면 맞춤 */
     gkbOpen: gkbShow, gkbClose: gkbClose, gkbLayout: function () { return GKB.layout; }, gkbState: function () { return { on: GKB.on, layout: GKB.layout, layer: GKB.layer, native: !!GKB.native, value: gkbText() }; },
     routeHist: function () { return routeHist.slice(); }, routeApplyFee: routeApplyFee, routeHistActivate: routeHistActivate,

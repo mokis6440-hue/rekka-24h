@@ -1,0 +1,78 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v891-home-125.css — v891 125번 홈 «말로 다 한다» 원형 레키 배지: 원 밖 돌파 + 번호판 고정 (#219396)
+
+   · 사용자 지적: «레키 원밖으로 손이든 눈이든 나와야지 / 번호판도 따로놀고있어»
+   · 원인: v889 배지가 overflow:hidden + object-fit:cover 로 레키를 원 안에 가둬
+     손·경광등·차체가 잘렸고, 흔들리는 영상 프레임의 «1599-4984» 번호판이 원 테두리에 걸려 따로 노는 것처럼 보였다.
+   · 수정:
+       ① 원형 유리 판(::before)은 배지 안쪽(inset 10px)에 그대로 두고 «뒤»에 깔아 3D 림 프레임으로
+       ② 레키 캐릭터(폴백 PNG / 투명 알파 webm)는 overflow:visible 로 원 밖까지 온전히 —
+          object-fit:contain · 잘림 0 · 번호판이 차체와 한 덩어리로만 움직인다
+       ③ 흔들림은 skew/회전 없이 «한 덩어리 미세 bob(위아래 ±2.5px · scale 1.015)» 만
+       ④ drop-shadow 한 겹으로 원 밖으로 살짝 떠 보이게 · 버튼 글씨와는 겹침 0 (412·360 실측)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge {
+  overflow: visible !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  z-index: 4 !important;
+}
+/* 원형 유리 판 = 배지 안쪽에 뒤로 깔리는 3D 림 (레키 뒤에 링) */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before {
+  inset: 10px !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 3px #38bdf8, 0 0 0 2px rgba(255, 255, 255, .96), 0 6px 16px -6px rgba(2, 132, 199, .42) !important;
+  animation: rk891BadgeHalo 1.7s ease-in-out infinite !important;
+  z-index: 0 !important;
+}
+/* 도는 경광등 빛살 — 같은 판 둘레에 */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after {
+  inset: 7px !important;
+  z-index: 0 !important;
+  opacity: .8 !important;
+}
+/* 레키 캐릭터 — 원 밖으로 손·경광등·차체·번호판이 통째로 나온다 (잘림 0) */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb {
+  left: calc(50% - 9px) !important;   /* 412: 오른쪽 화면 밖 넘침 0 (char right 408.9 ≤ 412) · 글씨와 간격 9px */
+  top: 50% !important;
+  width: auto !important;
+  height: 112% !important;
+  max-width: none !important;
+  transform: translate(-50%, -50%) !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  border-radius: 0 !important;
+  z-index: 2 !important;
+  filter: drop-shadow(0 4px 7px rgba(2, 80, 140, .34)) drop-shadow(0 1px 2px rgba(2, 60, 110, .22)) !important;
+  animation: rk891BadgeBob 3.6s ease-in-out infinite !important;
+  will-change: transform;
+  pointer-events: none !important;
+}
+@keyframes rk891BadgeHalo {
+  0%, 100% { box-shadow: inset 0 0 0 3px #38bdf8, 0 0 0 2px rgba(255, 255, 255, .96), 0 6px 16px -6px rgba(2, 132, 199, .42); }
+  50% { box-shadow: inset 0 0 0 3px #7dd3fc, 0 0 0 2px rgba(255, 255, 255, .98), 0 0 18px rgba(251, 191, 36, .55), 0 6px 16px -6px rgba(2, 132, 199, .42); }
+}
+/* 한 덩어리 미세 bob — skew·회전 없음(번호판 따로 놀지 않는다) */
+@keyframes rk891BadgeBob {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, calc(-50% - 2.5px)) scale(1.015); }
+}
+
+/* 좁은 폰(≤380px) — 오른쪽 화면 밖으로 넘치지 않게 살짝 왼쪽으로 */
+@media (max-width: 380px) {
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb {
+    left: calc(50% - 10px) !important;
+    height: 112% !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before { inset: 9px !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after { inset: 6px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before { animation: none !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb { animation: none !important; }
+}

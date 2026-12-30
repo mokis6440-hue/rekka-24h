@@ -2,7 +2,7 @@
    rk-v842.js — v842 로컬 미리보기 (커밋·푸시·실서버 배포 금지 · worker.js 무수정)
      ② 톡방 레키 프로필 — 원(프레임 .rk842-avring) 그대로 + 투명 레키 몸체(원 밖 빼꼼)
      ③ 경로·지도 — 실패 시 출발지·도착지 입력 칸 + [현위치] · 상단 1줄 견적 요약(하단 HUD 대신)
-     ④ 도로 CCTV — /api/cctv 타임아웃(15초)·로딩/오류 안내 분리 · 검색창 placeholder ·
+     ④ 도로 CCTV — /api/cctv 타임아웃(25초 · v891 118번: 15→25초, 워커 캐시 없는 격자 실조회 20~24초 성공 반영)·로딩/오류 안내 분리 · 검색창 placeholder ·
         하단 홈 라인 아이콘 · 녹화 중인 칸 빨간 테두리 + ● REC mm:ss · 녹화 종료 배너
         [녹화 검색에서 바로 보기]
      ⑤ 사용설명서 — «전화걸기는 별도 허용 없이 바로 사용» 1줄 · [내 연락처 불러오기(.vcf)] ·
@@ -192,7 +192,7 @@
   /* ══════════════════════════════════════════════════════════════════════════
      ④ 도로 CCTV — 타임아웃 · 로딩/오류 안내 분리 · REC · 검색창/홈 아이콘
      ══════════════════════════════════════════════════════════════════════════ */
-  var CCT = { status: 'idle', startedAt: 0, doneAt: 0, n: 0, timeout: false, lastUrl: '', timeoutMs: 15000, emptyStreak: 0, lastAct: '', stopped: false };
+  var CCT = { status: 'idle', startedAt: 0, doneAt: 0, n: 0, timeout: false, lastUrl: '', timeoutMs: 25000, emptyStreak: 0, lastAct: '', stopped: false };
   function installLoadHook() {
     if (window.__rk842LoadHook || typeof window.rkCctvLoad !== 'function') return;
     var orig = window.rkCctvLoad;
