@@ -22,8 +22,8 @@
   var VER = '905';
   var B = 'assets/rekki-mascot/';
   var ITEMS = [
-    { id: 'transform',  label: '로봇→렉카트럭 변신', kind: 'video', src: B + 'rekki_transform.webm?v=905', dur: 6000 },
-    { id: 'handstand',  label: '한손 물구나무+손가락 V', kind: 'video', src: B + '02_handstand_v.webm?v=905', dur: 8000, fb: B + '02_handstand_v_polished.webp?v=905' },
+    { id: 'transform',  label: '로봇→렉카트럭 변신', kind: 'video', src: B + 'rekki_transform.webm?v=905b', dur: 6000 },
+    { id: 'handstand',  label: '한손 물구나무+손가락 V', kind: 'video', src: B + '02_handstand_v.webm?v=905b', dur: 8000, fb: B + '02_handstand_v_polished.webp?v=905' },
     { id: 'cap',        label: '렉카연대 로고 모자', kind: 'img', src: B + 'rekki_cap_official.webp?v=905', dur: 3600 },
     { id: 'crane',      label: '크레인 번쩍', kind: 'img', src: B + 'rekki_crane_lift.webp?v=905', dur: 3600 },
     { id: 'wrench',     label: '스패너 정비 영웅', kind: 'img', src: B + 'rekki_wrench_hero.webp?v=905', dur: 3600 },
