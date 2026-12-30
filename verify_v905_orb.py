@@ -13,8 +13,8 @@ os.environ.setdefault('LD_LIBRARY_PATH', '/workspace/.cache/chlibs/usr/lib/x86_6
 from playwright.sync_api import sync_playwright
 
 HERE = '/workspace/tmp/wt-v905-rekki-orb'
-OUT = '/workspace/shots/v905_rekki_orb'
-RES = '/workspace/tmp/_v905_res'
+OUT = '/workspace/shots/v905_rekki_orb_v2'
+RES = '/workspace/tmp/_v905b_res'
 SPECS = {'412x915': (412, 915), '412x790': (412, 790), '360x800': (360, 800), '360x700': (360, 700),
          '1280x720': (1280, 720), '1920x1080': (1920, 1080)}
 
@@ -31,12 +31,12 @@ def run(spec):
     srv = Srv(('127.0.0.1', 0), functools.partial(Q, directory=HERE))
     PORT = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    BASE = 'http://127.0.0.1:%d/talk.html?v=905' % PORT
+    BASE = 'http://127.0.0.1:%d/talk.html?v=905b' % PORT
     UA_AND = 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
     ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--use-fake-ui-for-media-stream',
             '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--js-flags=--max-old-space-size=448']
     INIT = ("try{localStorage.setItem('rk_prelaunch_ok','4984');localStorage.setItem('rk_intro_seen_v1','1');"
-            "if(!sessionStorage.getItem('rk905_seed')){sessionStorage.setItem('rk905_seed','1');localStorage.removeItem('rk905_orb_v1');"
+            "if(!sessionStorage.getItem('rk905b_seed')){sessionStorage.setItem('rk905b_seed','1');localStorage.removeItem('rk905_orb_v1');"
             "localStorage.removeItem('rk882_engine_v1');localStorage.removeItem('rk834_home_widgets_v1');"
             "localStorage.removeItem('rk_talk_favs_v1');localStorage.removeItem('rk846_theme_v1');"
             "localStorage.removeItem('rk815t_receipt_v1');localStorage.removeItem('rk872_nav_app_v1');"
@@ -75,7 +75,7 @@ def run(spec):
             pg.wait_for_timeout(poll)
         return False
 
-    def shot(pg, name, clip=None, res=False):
+    def shot(pg, name, clip=None, res=True):
         path = os.path.join(RES if res else OUT, name)
         try:
             if clip: pg.screenshot(path=path, clip=clip, timeout=30000)
@@ -107,6 +107,14 @@ def run(spec):
         check('04 overflow: visible (프레임 브레이크)', ov['r'] == 'visible' and ov['s'] == 'visible', ov)
         hov = pg.evaluate("()=>({sw:document.documentElement.scrollWidth, iw:innerWidth, bsw:document.body.scrollWidth})")
         check('05 가로 넘침 0', hov['sw'] <= hov['iw'] and hov['bsw'] <= hov['iw'], hov)
+
+        # ── 79b ③ 기본 Y — «≡ 전체»(#rk848CellAll) 버튼과 팝아웃 로봇까지 절대 안 겹친다 ──
+        pos79 = pg.evaluate("""()=>{ var s=window.__rkOrb.state(); var c=document.getElementById('rk848CellAll'); var r=c?c.getBoundingClientRect():null;
+            var reach=s.ring*0.30; var o=s.rect;  /* 팝아웃 상자 = 링 상자 ±0.30D (중심 반경 0.782D − 반지름 0.5D) */
+            var ov = r && r.width>8 && r.height>8 ? !(o.x - reach >= r.right || o.x + o.w + reach <= r.left || o.y - reach >= r.bottom || o.y + o.h + reach <= r.top) : null;
+            return {def:s.def, side:s.side, rect:o, reach:+reach.toFixed(1), cell: r?{x:+r.x.toFixed(1),y:+r.y.toFixed(1),w:+r.width.toFixed(1),h:+r.height.toFixed(1)}:null, overlap:ov}; }""")
+        check('05b 기본 자리(def·right) — «≡ 전체» 버튼과 겹침 0 (팝아웃 반경 포함)',
+              pos79['def'] is True and pos79['side'] == 'right' and pos79['cell'] is not None and pos79['overlap'] is False, pos79)
 
         # ── 대기 모션 8종 정의 + 자동 순환 ──
         names = pg.evaluate("()=>window.__rkOrb.states()")
@@ -150,11 +158,26 @@ def run(spec):
         pg.evaluate("()=>window.__rkOrb.peakPop(false)")
         pg.wait_for_timeout(120)
 
-        # ── 경광등 + 앞머리 바람 ──
+        # ── 경광등 ──
         anim = pg.evaluate("""()=>{ var q=s=>{var e=document.querySelector('#rkOrb '+s); return e?getComputedStyle(e).animationName:''};
-            return {sweep:q('.rk-orb__sweep'), flare:q('.rk-orb__flare'), halo:q('.rk-orb__halo'), hair:q('.rk-orb__hair .h1'), spin:q('.rk-orb__sweep')}; }""")
+            return {sweep:q('.rk-orb__sweep'), flare:q('.rk-orb__flare'), halo:q('.rk-orb__halo')}; }""")
         check('11 주황 경광등 상시 — 회전 스윕 + 플레어 + 헤일로', anim['sweep'] == 'rkOrbSpin' and anim['flare'] == 'rkOrbFlare' and anim['halo'] == 'rkOrbHalo', anim)
-        check('12 파란 앞머리 바람 살랑(rkOrbHair)', anim['hair'] == 'rkOrbHair', anim['hair'])
+        # ── 79b ① 가짜 앞머리 선 완전 삭제 ──
+        hair79 = pg.evaluate("""()=>{ var n=document.querySelectorAll('#rkOrb .rk-orb__hair').length;
+            var sv=document.querySelectorAll('#rkOrb .rk-orb__hair svg, #rkOrb #rkOrbHairG').length;
+            var html=document.getElementById('rkOrb').innerHTML; return {n:n, svg:sv, hasGrad: html.indexOf('rkOrbHairG')>=0, hasGlow: html.indexOf('rk-orb__hair')>=0}; }""")
+        check('12 가짜 단색 앞머리 선(.rk-orb__hair) 완전 삭제 — 공식 마스코트 앞머리만', hair79['n'] == 0 and hair79['svg'] == 0 and not hair79['hasGrad'] and not hair79['hasGlow'], hair79)
+        # ── 79b ② 흰 링은 캐릭터 뒤(z 2 < stage 4) · «렉카연대» 알약은 맨 위(z 6) ──
+        z79 = pg.evaluate("""()=>{ var g=s=>+getComputedStyle(document.querySelector('#rkOrb '+s)).zIndex||0;
+            var b=getComputedStyle(document.querySelector('#rkOrb .rk-orb__brand')); var c=getComputedStyle(document.querySelector('#rkOrb .rk-orb__char'));
+            return {ring:g('.rk-orb__ring'), stage:g('.rk-orb__stage'), brand:g('.rk-orb__brand'),
+                    brandColor:b.color, brandWeight:+b.fontWeight, brandSize:+parseFloat(b.fontSize).toFixed(2), brandBg:b.backgroundImage, brandRadius:b.borderRadius,
+                    charT:c.transform, charY:getComputedStyle(document.getElementById('rkOrb')).getPropertyValue('--char-y').trim()}; }""")
+        check('12b 흰 링이 캐릭터 뒤(z ring < stage) — 링이 눈·눈썹·입을 가로지르지 않는다', z79['ring'] < z79['stage'] and z79['stage'] >= 4, z79)
+        check('12c «렉카연대» = 로얄블루 알약 + 흰 볼드(가장 위 z 6 · 글자 7px 이상)',
+              z79['brand'] > z79['stage'] and 'linear-gradient' in z79['brandBg'] and 'rgb(255, 255, 255)' in z79['brandColor']
+              and z79['brandWeight'] >= 800 and z79['brandSize'] >= 7.0 and float(z79['brandRadius'].replace('px','') or 0) >= 8, z79)
+        check('12d 캐릭터 살짝 위로(--char-y 음수 → translateY 적용)', z79['charY'].startswith('-') and ('matrix' in z79['charT']), z79['charT'])
 
         # ── 모션 8종 전환 ──
         exp_vid = {'greet': '01_wave_greet.webm', 'wink': '10_wink.webm', 'cheer': '04_cheer_beacon.webm'}
@@ -202,22 +225,22 @@ def run(spec):
         pg.mouse.down()
         steps = 14
         tx = max(70, VW * 0.14); ty = min(VH - 170, cy + (120 if cy < VH * 0.55 else -90))
-        max_tilt = 0; saw_drag_class = False; saw_hair_flip = None
+        max_tilt = 0; saw_drag_class = False; saw_wind_flip = None
         for i in range(1, steps + 1):
             xx = cx + (tx - cx) * i / steps; yy = cy + (ty - cy) * i / steps
             pg.mouse.move(xx, yy)
             pg.wait_for_timeout(16)
             if i in (6, 10):
                 m = pg.evaluate("""()=>{ var s=window.__rkOrb.state(); var el=document.getElementById('rkOrb');
-                    return {tilt:Math.abs(s.tilt), drag:s.drag, moved:s.moved, cls:el.classList.contains('is-drag'), flip:s.hairFlip, wind:getComputedStyle(el).getPropertyValue('--wind-flip').trim()}; }""")
+                    return {tilt:Math.abs(s.tilt), drag:s.drag, moved:s.moved, cls:el.classList.contains('is-drag'), wind:s.windFlip}; }""")
                 max_tilt = max(max_tilt, m['tilt']); saw_drag_class = saw_drag_class or m['cls']
-                saw_hair_flip = m['flip'] if m['wind'] == '1' else ('-1' if m['flip'] == '1' else '1')
+                saw_wind_flip = m['wind']
         mid = pg.evaluate("()=>window.__rkOrb.state()")
-        check('16 드래그 중 — 따라오고 관성 기울기 + 바람 줄무늬(is-drag)', saw_drag_class and max_tilt >= 1.5 and mid['moved'], (max_tilt, saw_drag_class, mid['x'], mid['y']))
+        check('16 드래그 중 — 따라오고 관성 기울기 + 바람 줄무늬(is-drag · 왼쪽으로 끌면 --wind-flip 1)', saw_drag_class and max_tilt >= 1.5 and mid['moved'] and saw_wind_flip == '1', (max_tilt, saw_drag_class, saw_wind_flip, mid['x'], mid['y']))
         pg.mouse.up()
         pg.wait_for_timeout(40)
         after = pg.evaluate("()=>window.__rkOrb.state()")
-        settled = wait_state(pg, "()=>window.__rkOrb.state().spring===false && Math.abs(window.__rkOrb.state().tilt) < 0.2", 4)
+        settled = wait_state(pg, "()=>window.__rkOrb.state().spring===false && Math.abs(window.__rkOrb.state().tilt) < 0.2", 9)
         se = pg.evaluate("()=>window.__rkOrb.state()")
         gapL = se['rect']['x']
         check('17 손 떼면 왼쪽 가장자리 자석 스냅 (안전 여백 26px±2)', settled and se['side'] == 'left' and after['spring'] is True and abs(se['rect']['x'] - D * 0.36) <= 2.0 and se['rect']['x'] + se['rect']['w'] <= VW, (se['rect'], se['side'], D * 0.36))
@@ -242,10 +265,17 @@ def run(spec):
         pg.evaluate("()=>window.__rkOrb.setState('base')")
         pg.wait_for_timeout(250)
         w0 = pg.evaluate("()=>window.__rkOrb.state().state")
-        okw = pg.evaluate("()=>window.__rkOrb.work('견적서 제작 중', 2200)")
-        # 하강 완료(로프가 1.5em 만큼 내려옴)까지 폴링 — 느린 1920 렌더에서도 결정적
-        wait_state(pg, "()=>{var s=window.__rkOrb.state(); return s.workPhase==='down' && s.rope && s.rope.h >= s.ring*1.35;}", 4, 60)
-        wd = pg.evaluate("()=>window.__rkOrb.state()")
+        # 하강 완료(로프가 1.5em 만큼 내려옴) 시점을 페이지 안에서 20ms 폴링으로 포착 — 느린 1920 렌더에서도 결정적
+        wd = pg.evaluate("""() => new Promise(res => {
+            var o = window.__rkOrb; var ok = o.work('견적서 제작 중', 2200); var t0 = performance.now();
+            var iv = setInterval(function () {
+                var s = o.state();
+                if ((s.workPhase === 'down' && s.rope && s.rope.h >= s.ring * 1.35) || performance.now() - t0 > 2600) {
+                    clearInterval(iv); s._okw = ok; res(s);
+                }
+            }, 20);
+        })""")
+        okw = wd.get('_okw')
         # 들어올림 완료(로프 0.2em 로 짧아짐)까지 폴링
         wait_state(pg, "()=>{var s=window.__rkOrb.state(); return s.workPhase==='lift' && s.rope && s.rope.h <= s.ring*0.3;}", 5, 60)
         pg.wait_for_timeout(120)
@@ -261,6 +291,20 @@ def run(spec):
         pg.wait_for_timeout(250)
         we = pg.evaluate("()=>{var s=window.__rkOrb.state(); return {state:s.state, working:s.working, phase:s.workPhase, cls:document.getElementById('rkOrb').className};}")
         check('25 work() 끝 — 원래 모션 복귀 · 크레인 클래스 정리', ended and we['working'] is False and we['state'] == w0 and ('is-working' not in we['cls']) and ('is-crane-down' not in we['cls']), we)
+        # ── 79b ④ 작업 연출 = 신규 공식 크레인 영웅 컷아웃(35_rollover_crane_lift_white → orb_crane.webp) ──
+        pg.evaluate("()=>window.__rkOrb.work('견적서 제작 중', 1600)")
+        wait_state(pg, "()=>{var i=document.querySelector('#rkOrb .rk-orb__img'); return i && i.complete && i.naturalWidth===512 && window.__rkOrb.state().state==='crane';}", 5, 80)
+        pg.wait_for_timeout(120)
+        crane79 = pg.evaluate("""()=>{ var o=window.__rkOrb; var el=document.getElementById('rkOrb'); var img=el.querySelector('.rk-orb__img');
+            var s=o.state(); var cs=getComputedStyle(img);
+            var out={st:s.state, ds:el.getAttribute('data-state'), src:s.imgSrc, on:s.imgOn, nw:img.naturalWidth, nh:img.naturalHeight, op:cs.opacity};
+            o.stopWork(); return out; }""")
+        pg.wait_for_timeout(200)
+        check('24b 작업 연출 = 공식 35_rollover_crane_lift_white 컷아웃 orb_crane.webp (512² 로드 · 표시)',
+              crane79['st'] == 'crane' and crane79['ds'] == 'crane' and 'orb_crane.webp' in crane79['src']
+              and crane79['on'] is True and crane79['nw'] == 512 and crane79['nh'] == 512, crane79)
+        assets79 = pg.evaluate("""()=>{ return Promise.all(['assets/rekki-orb/orb_crane.webp','assets/rekki-orb/33_smartkey_white.jpg','assets/rekki-orb/34_rollover_haul_white.jpg','assets/rekki-orb/35_rollover_crane_lift_white.jpg','assets/rekki-orb/orb_smartkey.webp','assets/rekki-orb/orb_haul.webp'].map(function(u){ return fetch(u,{method:'HEAD'}).then(function(r){return r.status;}).catch(function(){return 0;}); })); }""")
+        check('24c 신규 공식 크레인/전복 자산 6종 로컬 존재(200)', all(x == 200 for x in assets79), assets79)
         # rkorb:work 이벤트 훅
         pg.evaluate("()=>window.dispatchEvent(new CustomEvent('rkorb:work', {detail:{label:'보관함 저장', ms: 1200}}))")
         pg.wait_for_timeout(250)

@@ -1,9 +1,14 @@
-/*! rk-v905-orb.js — 79번 «레키 전용 3D 팝아웃 드래그 구슬» (로컬 미리보기 전용 · v905)
-    목인수 님 지시(#227744 · #227875 · #227886 · #227894 · #227902 · #227916 · #227924):
+/*! rk-v905-orb.js — 79번 «레키 전용 3D 팝아웃 드래그 구슬» (로컬 미리보기 전용 · v905 · 79b 시각 다듬기)
+    목인수 님 지시(#227744 · #227875 · #227886 · #227894 · #227902 · #227916 · #227924 · 79b #228358 · #228347):
       · 공식 파란 앞머리 로봇 레키가 유리 원형 링 밖으로 3D 팝아웃(튀어나왔다 쏙 숨었다 다시)
+      · 79b: 가짜 단색 앞머리 선(.rk-orb__hair) 완전 삭제 — 공식 3D 마스코트 자체 파란 앞머리만
+      · 79b: 흰 링은 캐릭터 뒤 z 2 · 캐릭터 살짝 위로(--char-y) → 눈·눈썹·입을 링이 자르지 않는다
+      · 79b: «렉카연대» = 로얄블루 알약 + 흰 볼드(맨 위 z 6)
+      · 79b: 기본 자리 yf 0.42 + «≡ 전체»(#rk848CellAll) 정면 안전 클램프 → 기본 배치에서 그 버튼을 절대 가리지 않는다
+      · 79b: 작업 연출 = 신규 공식 크레인 영웅 35_rollover_crane_lift_white 컷아웃 orb_crane.webp
       · 주황 경광등 반짝 + 대기 모션 순환(누워 쉬기 · 인사 · 윙크 · 생각 중 · 응원 · 물구나무 · 비보잉)
       · 원 테두리 잡고 물구나무/비보잉(14_handstand_wave · 16_handstand_bboy 컷아웃)
-      · 파란 앞머리 바람 살랑임 + 드래그 관성 기울기 + 통통 튀는 스프링
+      · 드래그 관성 기울기 + 통통 튀는 스프링
       · 등 크레인 후크가 쓱 내려와 작업 배지를 들어 올린다 → window.__rkOrb.work(label, ms)
       · 손으로 아무 데나 끌고 다니기 · 손 떼면 좌/우 가장자리 자석 스냅 · localStorage 위치 기억
       · 1탭 = 기존 음성 화면(«말로 다 한다» #contBtn / #rk103Talk → __talk.setContinuous(true))
@@ -16,9 +21,10 @@
   if (window.__rkOrb && window.__rkOrb.ver === '905') return;
   var VER = '905';
   var LS_KEY = 'rk905_orb_v1';
+  var DEF_YF = 0.42;                 /* 79b — 기본 자리: 412×915 에서 «≡ 전체» 버튼 바로 위 우측 옆 안전 자리 */
   var BASE_IMG = 'assets/rekki-orb/';
   var BASE_VID = 'assets/rekki-mascot/';
-  var Q = '?v=905';
+  var Q = '?v=905b';
   var TEL = '1599-4984';
   var TEL_DIGITS = '15994984';
 
@@ -30,7 +36,9 @@
     thinking:  { label: '생각 중',     img: BASE_IMG + 'orb_thinking.webp',  ms: 3200 },
     cheer:     { label: '응원',       vid: BASE_VID + '04_cheer_beacon.webm', ms: 3400 },
     handstand: { label: '물구나무',    img: BASE_IMG + 'orb_handstand.webp', ms: 3400 },
-    bboy:      { label: '비보잉',      img: BASE_IMG + 'orb_bboy.webp',      ms: 3200 }
+    bboy:      { label: '비보잉',      img: BASE_IMG + 'orb_bboy.webp',      ms: 3200 },
+    /* 79b — 작업 연출 전용: 공식 35_rollover_crane_lift_white(크레인으로 전복 차량을 들어 올리는 영웅 컷) */
+    crane:     { label: '크레인 작업', img: BASE_IMG + 'orb_crane.webp',     ms: 3600 }
   };
   var ORDER = ['base', 'greet', 'lounging', 'wink', 'thinking', 'cheer', 'handstand', 'bboy'];
 
@@ -46,7 +54,7 @@
   var el = null, img, vid, pop, toastEl, txEl, stageEl;
   var S = {
     built: false, state: 'base', prevState: 'base', auto: true, cycTim: 0, vt: 0, vfbTim: 0,
-    side: 'right', yf: 0.62,
+    side: 'right', yf: DEF_YF, def: true,
     drag: false, moved: false, pid: null, gx: 0, gy: 0, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, vx: 0, vy: 0,
     working: false, workLabel: '', workMs: 0, workFrom: 0, workTo: 0,
     peak: false, opens: 0, taps: 0, snaps: 0, lastOpen: null, lastTap: null, loads: 0,
@@ -80,18 +88,6 @@
         +       '<div class="rk-orb__char">'
         +         '<img class="rk-orb__img" alt="" draggable="false">'
         +         '<video class="rk-orb__vid" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1"></video>'
-        +         '<span class="rk-orb__hair">'
-        +           '<svg viewBox="0 0 66 38" aria-hidden="true" focusable="false">'
-        +             '<defs><linearGradient id="rkOrbHairG" x1="1" y1="0" x2="0" y2="0">'
-        +               '<stop offset="0" stop-color="#3d7bff"/><stop offset=".55" stop-color="#2256d8"/><stop offset="1" stop-color="#12379f"/>'
-        +             '</linearGradient></defs>'
-        +             '<g fill="none" stroke="url(#rkOrbHairG)" stroke-linecap="round">'
-        +               '<path class="h1" d="M62 11 C48 3 32 4 15 15" stroke-width="8"/>'
-        +               '<path class="h2" d="M60 20 C46 13 30 15 6 25" stroke-width="7"/>'
-        +               '<path class="h3" d="M58 28 C46 24 34 26 19 33" stroke-width="5.5"/>'
-        +             '</g>'
-        +           '</svg>'
-        +         '</span>'
         +         '<span class="rk-orb__wind" aria-hidden="true"><i></i><i></i><i></i></span>'
         +       '</div>'
         +     '</div>'
@@ -152,9 +148,9 @@
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e3) {}
     if (saved && (saved.side === 'left' || saved.side === 'right')) {
-      S.side = saved.side; S.yf = clamp(Number(saved.yf) || 0.62, 0.04, 0.96);
+      S.side = saved.side; S.yf = clamp(Number(saved.yf) || DEF_YF, 0.04, 0.96); S.def = false;
     } else {
-      S.side = 'right'; S.yf = 0.62;
+      S.side = 'right'; S.yf = DEF_YF; S.def = true;
     }
     S.built = true;
     S.loads++;
@@ -178,18 +174,40 @@
     var d = el.offsetWidth || 72;
     el.style.transform = 'translate3d(' + (POS.x - d / 2).toFixed(2) + 'px,' + (POS.y - d / 2).toFixed(2) + 'px,0)';
   }
+  /* 79b — 기본 자리 안전 클램프: «≡ 전체»(#rk848CellAll) 버튼과 팝아웃 로봇까지 절대 겹치지 않는 높이 */
+  function safeDefaultY(m) {
+    var y = m.h * DEF_YF;
+    try {
+      var cell = id('rk848CellAll');
+      if (cell) {
+        var r = cell.getBoundingClientRect();
+        if (r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < m.h) {
+          var cx = m.w - m.gap - m.d / 2;          /* 기본은 오른쪽 가장자리 */
+          var reach = m.d * 0.80;                  /* 팝아웃 로봇 최대 반지름(0.782em) + 여유 */
+          if (r.right > cx - reach && r.left < cx + reach) {
+            var cap = r.top - reach - 4;
+            if (y > cap) y = cap;
+          }
+        }
+      }
+    } catch (e0) {}
+    return y;
+  }
   function place(side, yf, animate) {
     if (!el) return;
     var m = metrics();
     S.side = side === 'left' ? 'left' : 'right';
-    S.yf = clamp(Number(yf) || 0.62, 0.02, 0.98);
+    S.yf = clamp(Number(yf) || DEF_YF, 0.02, 0.98);
     POS.x = POS.tx = S.side === 'left' ? m.gap + m.d / 2 : m.w - m.gap - m.d / 2;
-    POS.y = POS.ty = clamp(S.yf * m.h, m.top + m.d / 2, m.h - m.bottom - m.d / 2);
+    var wantY = S.def ? safeDefaultY(m) : S.yf * m.h;
+    POS.y = POS.ty = clamp(wantY, m.top + m.d / 2, m.h - m.bottom - m.d / 2);
     POS.vx = POS.vy = 0; POS.spring = false;
     el.setAttribute('data-side', S.side);
     applyPos();
-    if (animate) save();
+    if (animate && !S.def) save();
   }
+
+
   function save() {
     try {
       var h = window.innerHeight || 1;
@@ -277,17 +295,18 @@
     txEl.textContent = label;
     el.classList.add('is-working', 'is-crane-down');
     el.setAttribute('data-working', '1'); el.setAttribute('data-work-label', label); el.setAttribute('data-work-phase', 'down');
-    if (S.state !== 'cheer') { S.state = 'cheer'; applyState('cheer'); }
+    /* 79b — 작업 연출은 공식 크레인 영웅 컷아웃(35_rollover_crane_lift_white → orb_crane.webp) */
+    if (S.state !== 'crane') { S.state = 'crane'; applyState('crane'); }
     var retAt = Math.max(760, ms);
     W.tLift = setTimeout(function () {
       if (!S.working) return;
       el.classList.add('is-crane-lift'); el.setAttribute('data-work-phase', 'lift');
-    }, 480);
+    }, 620);
     W.tRet = setTimeout(function () {
       if (!S.working) return;
       el.classList.remove('is-crane-lift'); el.classList.add('is-crane-ret'); el.setAttribute('data-work-phase', 'ret');
-    }, 480 + retAt);
-    W.tEnd = setTimeout(function () { finishWork(); }, 480 + retAt + 500);
+    }, 620 + retAt);
+    W.tEnd = setTimeout(function () { finishWork(); }, 620 + retAt + 500);
     return true;
   }
   function finishWork() {
@@ -365,8 +384,8 @@
     var tv = clamp(-S.vx * 15, -26, 26);
     TILT.a = TILT.a * 0.5 + tv * 0.5; TILT.v = 0;
     setTiltVars();
-    if (S.vx > 0.03) { el.style.setProperty('--hair-flip', '1'); el.style.setProperty('--wind-flip', '-1'); }
-    else if (S.vx < -0.03) { el.style.setProperty('--hair-flip', '-1'); el.style.setProperty('--wind-flip', '1'); }
+    if (S.vx > 0.03) { el.style.setProperty('--wind-flip', '-1'); }
+    else if (S.vx < -0.03) { el.style.setProperty('--wind-flip', '1'); }
     try { e.preventDefault(); } catch (e1) {}
     rafKick();
   }
@@ -383,7 +402,7 @@
     el.classList.remove('is-drag');
     var m = metrics();
     var side = POS.x < m.w / 2 ? 'left' : 'right';
-    S.side = side;
+    S.side = side; S.def = false;
     POS.tx = side === 'left' ? m.gap + m.d / 2 : m.w - m.gap - m.d / 2;
     POS.ty = clamp(POS.y, m.top + m.d / 2, m.h - m.bottom - m.d / 2);
     POS.vx = clamp(S.vx * 16, -34, 34); POS.vy = clamp(S.vy * 16, -34, 34);
@@ -493,11 +512,11 @@
     S.toastTim = setTimeout(function () { try { toastEl.classList.remove('is-on'); } catch (e0) {} }, ms || 1700);
   }
 
-  /* ── 리셋 (기본 자리 = 오른쪽 가장자리 62%) ─────────────────────── */
+  /* ── 리셋 (기본 자리 = 오른쪽 가장자리 · «≡ 전체» 안전 높이) ───────── */
   function resetPos() {
     try { localStorage.removeItem(LS_KEY); } catch (e0) {}
-    S.side = 'right'; S.yf = 0.62;
-    place('right', 0.62, false);
+    S.side = 'right'; S.yf = DEF_YF; S.def = true;
+    place('right', DEF_YF, false);
     return true;
   }
 
@@ -515,7 +534,7 @@
       on: !!(el && el.parentNode), ver: VER, state: S.state, auto: S.auto, peak: S.peak,
       working: S.working, workLabel: S.workLabel, workMs: S.workMs, workPhase: el ? el.getAttribute('data-work-phase') : '',
       side: S.side, x: +POS.x.toFixed(1), y: +POS.y.toFixed(1), tx: +POS.tx.toFixed(1), ty: +POS.ty.toFixed(1),
-      spring: POS.spring, drag: S.drag, moved: S.moved, tilt: +TILT.a.toFixed(2),
+      def: S.def, spring: POS.spring, drag: S.drag, moved: S.moved, tilt: +TILT.a.toFixed(2),
       ring: d, rect: r ? { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) } : null,
       pop: pr ? { x: +pr.x.toFixed(1), y: +pr.y.toFixed(1), w: +pr.width.toFixed(1), h: +pr.height.toFixed(1) } : null,
       char: cr ? { x: +cr.x.toFixed(1), y: +cr.y.toFixed(1), w: +cr.width.toFixed(1), h: +cr.height.toFixed(1) } : null,
@@ -525,7 +544,7 @@
       badge: bd ? { x: +bd.x.toFixed(1), y: +bd.y.toFixed(1), w: +bd.width.toFixed(1), h: +bd.height.toFixed(1) } : null,
       badgeText: txEl ? txEl.textContent : '',
       rope: rd ? { y: +rd.y.toFixed(1), h: +rd.height.toFixed(1) } : null,
-      hairFlip: el ? getComputedStyle(el).getPropertyValue('--hair-flip').trim() : '',
+      windFlip: el ? getComputedStyle(el).getPropertyValue('--wind-flip').trim() : '',
       snaps: S.snaps, opens: S.opens, taps: S.taps, lastOpen: S.lastOpen, lastTap: S.lastTap,
       vw: window.innerWidth, vh: window.innerHeight
     };
