@@ -882,6 +882,9 @@
   function homeFull() { return H().getAttribute('data-rko') === 'home' && H().classList.contains('rko-home-full'); }
   function barVisible() {
     if (!homeFull()) return false;
+    /* v894 만능 카메라 장면(rk876-on: 촬영·동의서·별첨 내역표·저장 미리보기 모달 포함)은 전체 화면 → 5탭 자동 숨김.
+       (안 숨기면 z-index 최상위 탭 바가 저장 미리보기 [닫기]/[저장] 등 장면 하단 버튼을 가로챔) */
+    if (H().classList.contains('rk876-on')) return false;
     if (H().classList.contains('rko-hometalk') || H().classList.contains('rk71-min')) return false;
     if (H().classList.contains('rk889-kb')) return false;
     if (camOpen() || roomOpen() || roadOpen()) return false;
