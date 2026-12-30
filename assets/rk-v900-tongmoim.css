@@ -546,3 +546,46 @@ html[data-rk900v="room"] .rk900-main, html[data-rk900v="dm"] .rk900-main { trans
   background: rgba(8,47,73,.93); color: #fff; font-size: calc(12px * var(--k)); font-weight: 800; padding: 9px 15px; border-radius: 18px;
   max-width: calc(100% - 24px); width: max-content; text-align: center; opacity: 0; transition: opacity .18s, transform .18s; pointer-events: none; white-space: normal; line-height: 1.35; word-break: keep-all; }
 #rk900Toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v905(84번 · #228623 · #228653) — 레키톡톡방 직급 전용 레키
+     방장 = 전체 금색 레키(rekki_host_gold.webp) · 부방장 = 레드 쌍따봉 레키(rekki_cohost_red.webp)
+   ────────────────────────────────────────────────────────────────────────────── */
+.rk900-pav.is-host .rk900-pav-av,
+.rk900-pav.is-cohost .rk900-pav-av{ background: #eaf4ff; }
+.rk900-pav.is-host .rk900-pav-av::before,
+.rk900-pav.is-cohost .rk900-pav-av::before{
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background-position: 50% 42%; background-repeat: no-repeat; background-size: 116%;
+  z-index: 0; pointer-events: none;
+}
+.rk900-pav.is-host .rk900-pav-av::before{ background-image: url('rekki-mascot/rekki_host_gold.webp?v=905'); background-color: #fff7d6; }
+.rk900-pav.is-cohost .rk900-pav-av::before{ background-image: url('rekki-mascot/rekki_cohost_red.webp?v=905'); background-color: #ffe9e9; }
+.rk900-pav.is-host .rk900-pav-av svg,
+.rk900-pav.is-cohost .rk900-pav-av svg{ display: none !important; }
+.rk900-pav.is-host .rk900-pav-av{
+  box-shadow: inset 0 0 0 2px #f5b301, 0 0 0 1.5px #fff, 0 4px 10px -3px rgba(180,120,0,.55);
+}
+.rk900-pav.is-cohost .rk900-pav-av{
+  box-shadow: inset 0 0 0 2px #e11d48, 0 0 0 1.5px #fff, 0 4px 10px -3px rgba(190,20,60,.5);
+}
+.rk900-pav-av i.cohost{
+  position: absolute; left: -3px; top: -4px; width: calc(14px * var(--k)); height: calc(14px * var(--k)); border-radius: 50%;
+  background: linear-gradient(145deg, #fda4af, #e11d48); color: #ffffff; border: 1.5px solid #fff;
+  display: none; align-items: center; justify-content: center; z-index: 2;
+}
+.rk900-pav-av i.cohost svg{ display: block; width: 9px; height: 9px; }
+.rk900-pav.is-cohost .rk900-pav-av i.cohost{ display: inline-flex; }
+.rk900-pav-av i.host{ z-index: 2; }
+.rk900-pav-n.is-host{ color: #8a5a00; }
+.rk900-pav-n.is-cohost{ color: #b3123a; }
+
+/* 말풍선·DM 헤더·지도 핀 등 .rk900-av 공용 아바타에도 직급 전용 레키 */
+.rk900-av.is-host, .rk900-av.is-cohost{ position: relative; background-color: #eaf4ff; }
+.rk900-av.is-host{ background-image: url('rekki-mascot/rekki_host_gold.webp?v=905'); background-size: 116%; background-position: 50% 42%; background-repeat: no-repeat; box-shadow: inset 0 0 0 1.5px #f5b301, 0 4px 8px -4px rgba(8,47,73,.4); }
+.rk900-av.is-cohost{ background-image: url('rekki-mascot/rekki_cohost_red.webp?v=905'); background-size: 116%; background-position: 50% 42%; background-repeat: no-repeat; box-shadow: inset 0 0 0 1.5px #e11d48, 0 4px 8px -4px rgba(8,47,73,.4); }
+.rk900-av.is-host svg, .rk900-av.is-cohost svg{ display: none !important; }
+/* v905(84번) — 말풍선 옆 미니 아바타(.rk900-mav)도 직급 전용 레키(방장 금색 · 부방장 레드) */
+.rk900-msg .rk900-mav.is-host{ background-image: url('rekki-mascot/rekki_host_gold.webp?v=905'); background-size: 116%; background-position: 50% 42%; background-repeat: no-repeat; box-shadow: inset 0 0 0 1.5px #f5b301; }
+.rk900-msg .rk900-mav.is-cohost{ background-image: url('rekki-mascot/rekki_cohost_red.webp?v=905'); background-size: 116%; background-position: 50% 42%; background-repeat: no-repeat; box-shadow: inset 0 0 0 1.5px #e11d48; }
+.rk900-msg .rk900-mav.is-host svg, .rk900-msg .rk900-mav.is-cohost svg{ display: none !important; }

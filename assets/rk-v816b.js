@@ -84,7 +84,7 @@
   /* ════════════════════════════════════════════════════════════════════════
      ③ 바로출동 — 실지도(타일) + 레키/사람 마커
      ════════════════════════════════════════════════════════════════════════ */
-  var REKKI_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var REKKI_IMG = 'assets/rekki-mascot/rekki_map_pin_red.webp?v=905';   /* v905 — ③ 실시간 관제 기사님 마커 = 공식 지도 핀 «렛츠고 레키»(옛 파란 트럭 교체) */
   function trackPos() {
     try {
       if (window.__goNowPos && isFinite(window.__goNowPos.lat) && isFinite(window.__goNowPos.lng)) return { lat: +window.__goNowPos.lat, lng: +window.__goNowPos.lng };
@@ -143,8 +143,8 @@
     var dg = $('dvDrvG');
     if (dg && dg.getAttribute('data-v816b') !== '1') {
       dg.setAttribute('data-v816b', '1');
-      dg.innerHTML = '<circle r="25" fill="rgba(255,255,255,.55)"></circle>'
-        + '<image class="dv-drv-img" href="' + REKKI_IMG + '" x="-21" y="-46" width="42" height="42" preserveAspectRatio="xMidYMid meet"></image>'
+      dg.innerHTML = '<circle r="20" fill="rgba(255,255,255,.16)"></circle>'
+        + '<image class="dv-drv-img" href="' + REKKI_IMG + '" x="-18" y="-50" width="36" height="48" preserveAspectRatio="xMidYMid meet"></image>'
         + '<text class="dv-pin-lb dv-drv-tag" y="28" text-anchor="middle">레키 기사님</text>';
     }
     /* 레이더 원·지역 섹터를 지도 위 좌표에 맞춰 더 크게(박스 크기에 맞춤) */

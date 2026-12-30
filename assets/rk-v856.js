@@ -512,6 +512,8 @@
     pins.forEach(function (pin) {
       if (!pin.__rk856vid) {
         var img = q('img', pin);
+        /* v905(#229062) — 지도 핀이 «렛츠고 레키» 빨간 지도 핀(정지 컷아웃)이면 옛 파란 트럭 알파 영상 오버레이를 얹지 않는다 */
+        if (img && (img.getAttribute('src') || '').indexOf('rekki_map_pin_red') >= 0) { pin.__rk856vid = 1; return; }
         if (img && !q('video.rk856-mkvid', pin)) {
           var v = document.createElement('video');
           v.className = 'rk856-mkvid'; v.muted = true; v.playsInline = true; v.loop = true; v.autoplay = true; v.preload = 'auto';

@@ -371,13 +371,10 @@
        원형 핀으로 먼저 보여 준다 · 탭 = 다음 모션 + 짧은 진동 · 폴백 = 01_wave_greet.webp */
   var MP = {
     BASE: 'assets/rekki-mascot/',
-    POOL: [
-      '01_wave_greet.webm', '02_run_dispatch.webm', '03_peek_a_boo.webm',
-      '04_cheer_beacon.webm', '05_typing_laptop.webm', '10_wink.webm'
-    ],
+    POOL: [],   /* v905(#229062) — 내 위치 핀 = 렛츠고 레키 빨간 지도 핀(정지 컷아웃) · 옛 알파 영상 순환 끔 */
     WX: { rain: '06_rain.webp', snow: '07_snow_cold.webp' },
     host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0,
-    started: 0, log: [], lastAt: 0, errs: 0, dead: false
+    started: 0, log: [], lastAt: 0, errs: 0, dead: true
   };
   function mpWx() {
     try {
@@ -537,7 +534,7 @@
   function meIcon() {
     return L.divIcon({
       className: 'rmm-me-wrap',
-      html: '<span class="rmm-mepin" role="button" aria-label="내 위치 레키 — 탭하면 다음 모션"><video class="rmm-mepin-v" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="rmm-mepin-fb" src="assets/rekki-mascot/01_wave_greet.webp?v=901" alt=""><img class="rk901-pinwx" alt="" draggable="false" hidden><i></i></span>',
+      html: '<span class="rmm-mepin" role="button" aria-label="내 위치 레키 — 탭하면 다음 모션"><video class="rmm-mepin-v" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="rmm-mepin-fb" src="assets/rekki-mascot/rekki_map_pin_red.webp?v=905" alt=""><img class="rk901-pinwx" alt="" draggable="false" hidden><i></i></span>',
       iconSize: [56, 56], iconAnchor: [28, 49]
     });
   }

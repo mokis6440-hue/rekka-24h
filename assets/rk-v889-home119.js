@@ -18,8 +18,9 @@
   /* v892 — 실폰에서 공지사항 TV 썸네일이 깨진 이미지(작은 깨진 아이콘)로 뜨던 버그 수정:
      · 1.6MB PNG 대신 같은 그림의 212KB WebP 를 먼저 (CDN 캐시버스트 ?v=892)
      · 실패하면 원본 PNG(?v=892)로 한 번 더, 또 실패하면 깨진 아이콘 대신 깔끔한 폴백 그레이디언트 */
-  var TV_ASSET = 'assets/rekki-notice-tv-v892.webp?v=892';
-  var TV_FALLBACK = 'assets/rekki-notice-tv-v889.png?v=892';
+  /* v905 — 홈 3/10 «공지사항 TV» 카드 정지 썸네일: 옛 파란 트럭 → 공식 파란 앞머리 로봇 레키(새 썸네일) */
+  var TV_ASSET = 'assets/rekki-mascot/rekki-tv-card-v905.webp?v=905';
+  var TV_FALLBACK = 'assets/rekki-mascot/tv_poster.webp?v=905';
   var WIP_KEYS = ['wipchat', 'wiproadview'];
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }

@@ -139,10 +139,13 @@
     ['r28_rockstar', '락스타 노래방'],
     ['r29_rain', '비 오는 날'],
     ['r30_snow_cold', '눈 추운 날'],
-    ['r31_ski_winter', '스키 겨울']
+    ['r31_ski_winter', '스키 겨울'],
+    /* v905(84번) — 레키톡톡방 직급 전용 레키: 방장 금색 · 부방장 레드 쌍따봉 */
+    ['host_gold', '방장 금색 레키', 'assets/rekki-mascot/rekki_host_gold.webp?v=905'],
+    ['cohost_red', '부방장 레드 레키', 'assets/rekki-mascot/rekki_cohost_red.webp?v=905']
   ];
   var PF_RK_AVATARS = PF_RK_LIST.map(function (x, i) {
-    return { id: x[0], n: i + 1, name: x[1], rk: true, src: PF_RK_DIR + x[0] + '.webp' };
+    return { id: x[0], n: i + 1, name: x[1], rk: true, src: x[2] || (PF_RK_DIR + x[0] + '.webp') };
   });
   var PF_ALL_AVATARS = PF_AVATARS.concat(PF_RK_AVATARS);
   var PF_AV_BY_ID = {};
@@ -969,7 +972,7 @@
           '<img class="rk101-avs-img" src="' + a.src + '" alt="" width="72" height="72" ' + (i < 8 ? '' : 'loading="lazy" ') + 'decoding="async" draggable="false"></button>';
       }
       /* v901(64번) — 구분 라벨 + 공식 레키 캐릭터 31종 */
-      h += '<span class="rk901-avsep" role="presentation" aria-hidden="true"><b>레키</b>캐릭터 31</span>';
+      h += '<span class="rk901-avsep" role="presentation" aria-hidden="true"><b>레키</b>캐릭터 ' + PF_RK_AVATARS.length + '</span>';
       for (var k = 0; k < PF_RK_AVATARS.length; k++) {
         var ra = PF_RK_AVATARS[k], ron = (ra.id === curId);
         h += '<button type="button" class="rk101-avs-item rk901-av-rk' + (ron ? ' is-on' : '') + '" data-icon="' + ra.id + '" data-kind="rekki" role="option" aria-selected="' + (ron ? 'true' : 'false') + '" aria-label="레키 아바타 ' + ra.n + '번 ' + ra.name + '">' +

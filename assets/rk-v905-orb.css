@@ -1,0 +1,297 @@
+/*! rk-v905-orb.css — 79번 «레키 전용 3D 팝아웃 드래그 구슬» (로컬 미리보기 전용 · v905 · 79b 시각 다듬기)
+    · 공식 파란 앞머리 로봇 레키(assets/rekki-orb/*.webp 컷아웃 · assets/rekki-mascot/*.webm 알파 모션)가
+      유리 원형 링 밖으로 툭 튀어나왔다(translateZ + clip-path 팝아웃) 쏙 들어갔다를 반복
+    · 79b: 가짜 단색 앞머리 선(.rk-orb__hair) 완전 삭제 → 공식 3D 마스코트 자체 파란 앞머리만 선명하게
+    · 79b: 흰 링을 캐릭터 «뒤»로(z 2 → stage z 4) + 캐릭터 살짝 위로(--char-y) → 눈·눈썹·입을 링이 가로지르지 않는다
+    · 79b: 하단 «렉카연대» 알약 → v905(#228691) 완전 제거(무라벨 3D 레키 구슬만)
+    · 주황 경광등 상시 회전 스윕 + 상단 flare · 대기 모션 순환(누워쉬기·인사·윙크·생각중·응원·물구나무·비보잉)
+    · 원 테두리를 잡고 물구나무/비보잉(14_handstand_wave · 16_handstand_bboy)
+    · 드래그 관성 기울기 + 통통 튀는 스프링 · 좌/우 가장자리 자석 스냅 · localStorage 위치 기억
+    · 작업 연출 = 신규 공식 «35_rollover_crane_lift_white» 크레인 영웅 컷아웃(orb_crane.webp) + 후크가 작업 배지를 들어 올림
+    좌표계: #rkOrb font-size = 구슬 지름(1em) → 안쪽 전부 em 단위라 폰/PC 배율 자동 */
+#rkOrb.rk-orb{
+  --orb-d: 72px;
+  --tilt: 0deg;
+  --char-y: -.055em;
+  --wind-flip: -1;
+  position: fixed; left: 0; top: 0; margin: 0; padding: 0;
+  width: 1em; height: 1em; font-size: var(--orb-d); line-height: 1;
+  z-index: 100700;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab; outline: none;
+  overflow: visible;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: #0b3c8c;
+  text-shadow: none;
+  isolation: isolate;
+}
+@media (min-width: 900px){ #rkOrb.rk-orb{ --orb-d: 84px; } }
+#rkOrb.rk-orb::before{ content: ""; position: absolute; inset: -.14em; border-radius: 50%; background: transparent; }
+#rkOrb.rk-orb.is-drag{ cursor: grabbing; }
+#rkOrb.rk-orb:focus-visible .rk-orb__ring{ box-shadow: 0 0 0 .05em #fff, 0 0 .18em rgba(80,170,255,.95); }
+
+/* ── 유리 원형 링 + 경광등 ───────────────────────────────────────────── */
+#rkOrb .rk-orb__halo,
+#rkOrb .rk-orb__disc,
+#rkOrb .rk-orb__ring,
+#rkOrb .rk-orb__flare,
+#rkOrb .rk-orb__sweep{ position: absolute; display: block; pointer-events: none; border-radius: 50%; box-sizing: border-box; }
+#rkOrb .rk-orb__halo{
+  inset: -.22em;
+  background: radial-gradient(circle, rgba(84,172,255,.5) 0%, rgba(58,138,255,.24) 46%, rgba(58,138,255,0) 70%);
+  animation: rkOrbHalo 2.4s ease-in-out infinite alternate;
+}
+/* 빛나는 로얄블루 유리 구슬 — 진한 로열블루 유리 + 상단 광택 + 은은한 «렉카연대» 각인 */
+#rkOrb .rk-orb__disc{
+  inset: 0; overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(238,247,255,.98) 0%, rgba(160,206,255,.96) 13%, rgba(78,134,255,.96) 34%, rgba(36,80,222,.98) 58%, rgba(16,42,160,1) 82%, rgba(6,18,94,1) 100%);
+  box-shadow: inset 0 .035em .09em rgba(255,255,255,.94), inset 0 -.16em .24em rgba(2,12,64,.72), 0 .06em .18em rgba(4,18,80,.5), 0 0 .12em rgba(90,150,255,.55);
+}
+#rkOrb .rk-orb__disc::before{
+  content: ""; position: absolute; right: 6%; bottom: 4%; width: 58%; height: 46%;
+  border-radius: 50%; background: radial-gradient(ellipse at 60% 60%, rgba(120,180,255,.5), rgba(120,180,255,0) 68%);
+  filter: blur(.02em);
+}
+#rkOrb .rk-orb__disc::after{
+  content: ""; position: absolute; left: 13%; top: 7%; width: 46%; height: 27%;
+  border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0));
+  transform: rotate(-20deg); filter: blur(.01em);
+}
+/* v905(#228691) — 구슬 하단 «렉카연대» 파란 알약 완전 제거(무라벨 3D 레키 구슬만) */
+#rkOrb .rk-orb__ring{
+  inset: -.035em; border: .05em solid rgba(255,255,255,.95);
+  box-shadow: 0 0 .14em rgba(255,158,36,.85), inset 0 0 .06em rgba(255,255,255,.7), 0 .05em .1em rgba(4,22,70,.32);
+  z-index: 2;   /* 79b — 캐릭터 뒤(유리 뒤)로: 팝아웃 로봇이 링을 뚫고 앞으로 나온다 */
+}
+#rkOrb .rk-orb__ring::after{
+  content: ""; position: absolute; inset: .015em; border-radius: 50%;
+  border: .018em solid rgba(120,190,255,.75);
+  box-shadow: inset 0 0 .07em rgba(150,210,255,.55);
+}
+#rkOrb .rk-orb__flare{
+  left: 50%; top: -.17em; width: .56em; height: .32em; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 62%, rgba(255,222,132,.98), rgba(255,140,22,.72) 42%, rgba(255,120,10,0) 72%);
+  animation: rkOrbFlare 1.05s ease-in-out infinite alternate;
+}
+#rkOrb .rk-orb__sweep{
+  inset: -.11em;
+  background: conic-gradient(from 0deg,
+    rgba(255,150,20,0) 0deg, rgba(255,184,56,.95) 32deg, rgba(255,120,0,0) 76deg,
+    rgba(255,255,255,0) 186deg, rgba(255,184,56,.88) 226deg, rgba(255,120,0,0) 274deg, rgba(255,150,20,0) 360deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 81%, #000 83%, #000 100%);
+          mask: radial-gradient(closest-side, transparent 81%, #000 83%, #000 100%);
+  animation: rkOrbSpin 2.4s linear infinite;
+}
+#rkOrb.is-working .rk-orb__sweep{ animation-duration: .95s; }
+#rkOrb.is-working .rk-orb__flare{ animation-duration: .42s; }
+
+/* ── 3D 팝아웃 무대 (overflow: visible — 테두리 밖으로 튀어나온다) ────── */
+#rkOrb .rk-orb__stage{
+  position: absolute; display: block; pointer-events: none;
+  left: 50%; top: 50%; width: 1.58em; height: 1.58em; margin: -.79em 0 0 -.79em;
+  perspective: 3.4em; perspective-origin: 50% 46%;
+  overflow: visible; z-index: 4;
+}
+#rkOrb .rk-orb__pop{
+  position: absolute; inset: 0; display: block;
+  transform-origin: 50% 56%;
+  will-change: transform, clip-path;
+  animation: rkOrbPop 3.8s cubic-bezier(.42, 0, .3, 1) infinite;
+  backface-visibility: hidden;
+}
+#rkOrb .rk-orb__pop.is-peak{
+  animation: none;
+  transform: translate3d(0, -.03em, .3em) scale(1.07) rotateZ(-2.4deg);
+  clip-path: circle(60% at 50% 50%);
+}
+#rkOrb .rk-orb__tilt{
+  position: absolute; inset: 0; display: block;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% 54%;
+}
+#rkOrb .rk-orb__char{
+  position: absolute; inset: 0; display: block;
+  transform: translateY(var(--char-y, -.055em)) scale(var(--cs, 1)) rotate(var(--cr, 0deg));
+  transform-origin: 50% 60%;
+  transition: transform .3s cubic-bezier(.3, 1.5, .5, 1);
+}
+#rkOrb.is-working .rk-orb__char{ animation: rkOrbStrain .24s ease-in-out infinite; }
+
+#rkOrb .rk-orb__img,
+#rkOrb .rk-orb__vid{
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  object-fit: contain; object-position: 50% 50%;
+  margin: 0; padding: 0; border: 0; background: transparent;
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s ease;
+  filter: drop-shadow(0 .05em .06em rgba(4,20,60,.5));
+  max-width: none; max-height: none;
+}
+#rkOrb .rk-orb__img.is-on,
+#rkOrb .rk-orb__vid.is-on{ opacity: 1; }
+#rkOrb .rk-orb__vid::-webkit-media-controls{ display: none !important; }
+
+/* (79b) 가짜 앞머리 선(.rk-orb__hair) 삭제 — 공식 3D 마스코트의 파란 앞머리를 그대로 보여 준다 */
+
+/* 드래그 바람 줄무늬 */
+#rkOrb .rk-orb__wind{
+  position: absolute; display: block; pointer-events: none;
+  left: -.34em; top: .42em; width: 1em; height: .9em;
+  opacity: 0; transition: opacity .15s ease;
+  transform: scaleX(var(--wind-flip, -1));
+}
+#rkOrb.is-drag .rk-orb__wind{ opacity: .95; }
+#rkOrb .rk-orb__wind i{
+  position: absolute; display: block; height: .035em; border-radius: .03em;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(170,222,255,.95));
+  animation: rkOrbWind .5s linear infinite;
+}
+#rkOrb .rk-orb__wind i:nth-child(1){ top: .08em; left: .18em; width: .56em; }
+#rkOrb .rk-orb__wind i:nth-child(2){ top: .36em; left: .3em; width: .44em; animation-delay: -.18s; }
+#rkOrb .rk-orb__wind i:nth-child(3){ top: .64em; left: .14em; width: .5em; animation-delay: -.32s; }
+
+/* 물구나무 · 비보잉 — 원 테두리 밖에서 원을 잡고 선다(흔들 균형) */
+#rkOrb[data-state="handstand"] .rk-orb__pop{
+  animation: rkOrbHandstand 1.5s ease-in-out infinite;
+  clip-path: circle(62% at 50% 50%);
+  transform-origin: 52% 74%;
+}
+#rkOrb[data-state="bboy"] .rk-orb__pop{
+  animation: rkOrbBboy 1.05s ease-in-out infinite;
+  clip-path: circle(62% at 50% 50%);
+  transform-origin: 50% 70%;
+}
+#rkOrb[data-state="handstand"] .rk-orb__tilt,
+#rkOrb[data-state="bboy"] .rk-orb__tilt{ transform-origin: 52% 76%; }
+
+/* ── 등 크레인 후크 + 작업 배지 ─────────────────────────────────────── */
+#rkOrb .rk-orb__crane{
+  --rope-h: 0em;
+  --badge-y: 4.15em;      /* 배지 자신의 em(14.4px) 기준 ≈ 59.8px (구슬 아래) */
+  position: absolute; left: 0; top: 0; width: 1em; height: 1em; display: block;
+  pointer-events: none; opacity: 0; transition: opacity .16s ease; overflow: visible;
+}
+/* 79b — 크레인 팔 본체는 신규 공식 크레인 컷아웃(orb_crane.webp)이 담당: CSS 보조 붐은 숨김 */
+#rkOrb .rk-orb__crane .rk-orb-crane__boom{ display: none; }
+#rkOrb.is-crane-down .rk-orb__crane{ opacity: 1; --rope-h: 1.5em; }
+#rkOrb.is-crane-down.is-crane-lift .rk-orb__crane{ --rope-h: .2em; --badge-y: -2.6em; }
+#rkOrb.is-crane-down .rk-orb-crane__boom{
+  transform: rotate(-64.5deg) scaleX(1);
+  transition: transform .46s cubic-bezier(.18, .92, .25, 1);
+}
+#rkOrb .rk-orb-crane__boom{
+  position: absolute; display: block; left: .6em; top: .3em; width: 1.12em; height: .09em;
+  border-radius: .05em; transform-origin: 0 50%; transform: rotate(-86deg) scaleX(.25);
+  background: linear-gradient(180deg, #f4f9ff 0%, #b9cade 45%, #6f8199 100%);
+  box-shadow: 0 .01em .03em rgba(4,20,60,.45);
+  transition: transform .4s cubic-bezier(.3, .9, .3, 1);
+  z-index: 1;
+}
+#rkOrb .rk-orb-crane__wheel{
+  position: absolute; display: block; left: 1.03em; top: -.86em; width: .2em; height: .2em;
+  border-radius: 50%; box-sizing: border-box;
+  background: radial-gradient(circle at 40% 35%, #ffffff, #9fb3cc 55%, #5d7088 100%);
+  border: .025em solid #4e617a;
+  box-shadow: 0 .01em .04em rgba(4,20,60,.5);
+  z-index: 2;
+}
+#rkOrb .rk-orb-crane__wheel::after{
+  content: ""; position: absolute; left: 50%; top: 50%; width: .06em; height: .06em; margin: -.03em 0 0 -.03em;
+  border-radius: 50%; background: #2f4767;
+}
+#rkOrb .rk-orb-crane__rope{
+  position: absolute; display: block; left: 1.118em; top: -.68em; width: .028em; height: var(--rope-h);
+  border-radius: .02em;
+  background: linear-gradient(90deg, #f6faff, #9fb0c6 50%, #f6faff);
+  transition: height .46s cubic-bezier(.22, 1.12, .32, 1);
+  z-index: 1;
+}
+#rkOrb .rk-orb-crane__hook{
+  position: absolute; display: block; left: .985em; top: calc(-.68em + var(--rope-h) - .1em);
+  width: .3em; height: .3em;
+  transition: top .46s cubic-bezier(.22, 1.12, .32, 1);
+  z-index: 2;
+}
+#rkOrb .rk-orb-crane__hook svg{ width: 100%; height: 100%; display: block; filter: drop-shadow(0 .01em .02em rgba(4,20,60,.45)); }
+#rkOrb .rk-orb-crane__badge{
+  position: absolute; display: flex; align-items: center; gap: .3em;
+  left: 0; top: 0; height: 1.9em; padding: 0 .62em 0 .5em; width: max-content; box-sizing: border-box;
+  border-radius: 1em; white-space: nowrap;
+  font-size: .2em; font-weight: 800; letter-spacing: -.01em; color: #0a357f; line-height: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #e3f1ff 100%);
+  border: .1em solid rgba(30, 98, 210, .55);
+  box-shadow: 0 .5em 1.2em rgba(6, 30, 90, .4), inset 0 .18em 0 rgba(255,255,255,.9);
+  transform: translate(0, var(--badge-y)) scale(1);
+  transition: transform .46s cubic-bezier(.22, 1.18, .32, 1);
+  z-index: 5;   /* 79b — 배지(글씨)는 팝아웃 로봇(stage 4)보다 위 → 크레인 팔에 «견적서 제작 중» 이 가리지 않는다 */
+}
+#rkOrb[data-side="right"] .rk-orb-crane__badge{ left: auto; right: 0; }
+#rkOrb .rk-orb-crane__dot{
+  display: block; width: .62em; height: .62em; border-radius: 50%; flex: 0 0 auto;
+  background: radial-gradient(circle at 35% 30%, #ffd27a, #ff8a12 70%);
+  box-shadow: 0 0 1.4em rgba(255,140,20,.9);
+  animation: rkOrbDot .7s ease-in-out infinite alternate;
+}
+#rkOrb .rk-orb-crane__tx{ display: block; max-width: 7.4em; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+
+/* ── 토스트(구슬 위 말풍선) ─────────────────────────────────────────── */
+#rkOrb .rk-orb__toast{
+  position: absolute; left: 0; bottom: calc(100% + .34em); transform: translate(0, .3em);
+  display: block; max-width: 13.5em; padding: .5em .9em; border-radius: 1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: .19em; font-weight: 800; color: #0a357f; line-height: 1.3;
+  background: rgba(255,255,255,.97); border: .1em solid rgba(30,98,210,.4);
+  box-shadow: 0 .6em 1.5em rgba(6,30,90,.35);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+  z-index: 6;
+}
+#rkOrb[data-side="right"] .rk-orb__toast{ left: auto; right: 0; }
+#rkOrb .rk-orb__toast.is-on{ opacity: 1; transform: translate(0, 0); }
+
+/* ── keyframes ─────────────────────────────────────────────────────── */
+@keyframes rkOrbSpin{ to{ transform: rotate(360deg); } }
+@keyframes rkOrbHalo{ 0%{ opacity: .62; transform: scale(.95); } 100%{ opacity: 1; transform: scale(1.06); } }
+@keyframes rkOrbFlare{ 0%{ opacity: .5; transform: translateX(-50%) scale(.88); } 100%{ opacity: 1; transform: translateX(-50%) scale(1.14); } }
+@keyframes rkOrbDot{ 0%{ opacity: .45; } 100%{ opacity: 1; } }
+/* 팝아웃: 원 안에만 갇혀 있다가(30% 창) → 테두리 밖으로 툭(60% 창 + translateZ) → 쏙 다시 */
+@keyframes rkOrbPop{
+  0%   { transform: translate3d(0, .015em, -.02em) scale(.94) rotateZ(0deg); clip-path: circle(30% at 50% 51%); }
+  28%  { transform: translate3d(0, .015em, -.02em) scale(.95) rotateZ(.6deg); clip-path: circle(30% at 50% 51%); }
+  36%  { transform: translate3d(0, -.01em, .1em) scale(1) rotateZ(1.8deg); clip-path: circle(37% at 50% 50%); }
+  48%  { transform: translate3d(0, -.03em, .3em) scale(1.07) rotateZ(-2.4deg); clip-path: circle(60% at 50% 50%); }
+  58%  { transform: translate3d(0, -.02em, .24em) scale(1.04) rotateZ(1.6deg); clip-path: circle(57% at 50% 50%); }
+  72%  { transform: translate3d(0, .01em, 0em) scale(.96) rotateZ(-.6deg); clip-path: circle(34% at 50% 51%); }
+  84%  { transform: translate3d(0, .02em, -.02em) scale(.94) rotateZ(0deg); clip-path: circle(30% at 50% 51%); }
+  100% { transform: translate3d(0, .015em, -.02em) scale(.94) rotateZ(0deg); clip-path: circle(30% at 50% 51%); }
+}
+@keyframes rkOrbHandstand{
+  0%   { transform: translate3d(0, 0, .2em) rotateZ(-9deg) scale(1.02); }
+  25%  { transform: translate3d(0, -.03em, .28em) rotateZ(6deg) scale(1.06); }
+  50%  { transform: translate3d(0, 0, .2em) rotateZ(10deg) scale(1.02); }
+  75%  { transform: translate3d(0, -.03em, .28em) rotateZ(-6deg) scale(1.06); }
+  100% { transform: translate3d(0, 0, .2em) rotateZ(-9deg) scale(1.02); }
+}
+@keyframes rkOrbBboy{
+  0%   { transform: translate3d(0, 0, .2em) rotateZ(-16deg) scale(1.02); }
+  50%  { transform: translate3d(0, -.04em, .3em) rotateZ(14deg) scale(1.06); }
+  100% { transform: translate3d(0, 0, .2em) rotateZ(-16deg) scale(1.02); }
+}
+@keyframes rkOrbWind{
+  0%   { transform: translateX(.22em) scaleX(.5); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: translateX(-.34em) scaleX(1); opacity: 0; }
+}
+@keyframes rkOrbStrain{
+  0%, 100% { transform: translateY(var(--char-y, -.055em)) translateX(0) rotate(0deg); }
+  25%      { transform: translateY(var(--char-y, -.055em)) translateX(-.018em) rotate(-1.2deg); }
+  75%      { transform: translateY(var(--char-y, -.055em)) translateX(.018em) rotate(1.2deg); }
+}
+/* 79b — 작업(크레인) 컷아웃 orb_crane.webp(공식 35_rollover_crane_lift_white)는 차가 매달려 있어 살짝만 올린다 */
+#rkOrb[data-state="crane"] .rk-orb__char{ --char-y: -.035em; }
+@media (prefers-reduced-motion: reduce){
+  #rkOrb .rk-orb__pop{ animation-duration: 7.6s; }
+  #rkOrb .rk-orb__sweep{ animation-duration: 4.8s; }
+}

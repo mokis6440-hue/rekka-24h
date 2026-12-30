@@ -12,7 +12,7 @@
    검증 API: window.__rk900tm = { version, state(), open(), close(), openRoom(id), backRoom(), openDm(mid), backDm(),
              toggleLoc(), openMap(mid), closeMap(), openVideo(), closeVideo(), startCall(dm), endCall(), togglePtt(),
              pttDown(), pttUp(), minCall(), restoreCall(), openAttach(), closeAttach(), sendText(t), setReply(ctx,id),
-             openMsgAct(ctx,id), closeMsgAct(), toggleHost(), toggleBlock(), setMini(s), dismissNotice(),
+             openMsgAct(ctx,id), closeMsgAct(), toggleHost(), toggleCohost(), toggleBlock(), setMini(s), dismissNotice(),
              openCreate(), closeCreate(), selectModule(k), createRoom(), dispatchNext(), rooms(), addDemoPhoto() }
    ─────────────────────────────────────────────────────────────────────────────── */
 (function () {
@@ -64,6 +64,7 @@
     pin: sv('<path d="M12 21s-6.4-5.6-6.4-10.6a6.4 6.4 0 1 1 12.8 0C18.4 15.4 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/>', 1.9),
     bell: sv('<path d="M18 16.5H6l1.4-2.1V10a4.6 4.6 0 0 1 9.2 0v4.4z"/><path d="M10 19.5a2 2 0 0 0 4 0"/>', 1.9),
     crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 18h18l-1.8-10-4.7 4.4L12 5.5 9.5 12.4 4.8 8z"/></svg>',
+    cohost: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2.4 11.4h2.5v8H2.4zM6.6 11.9 9.4 6.5a1.35 1.35 0 0 1 2.45 1l-.6 2.9h2.9a1.25 1.25 0 0 1 1.2 1.6l-1.35 4.4a1.9 1.9 0 0 1-1.8 1.3H6.6zM15.6 12.2l1.6-3a1.1 1.1 0 0 1 1.95.8l-.42 2.1h1.12a1 1 0 0 1 .95 1.28l-1 3.24a1.55 1.55 0 0 1-1.48 1.08h-.72z"/></svg>',
     block: sv('<circle cx="12" cy="12" r="8.4"/><path d="M6.2 17.8 17.8 6.2"/>', 1.9),
     lock: sv('<rect x="5.4" y="10.4" width="13.2" height="9.6" rx="2.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>', 2),
     users: sv('<circle cx="9" cy="8.4" r="3.4"/><path d="M2.8 19.4c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><circle cx="17.2" cy="9.4" r="2.6"/><path d="M15.6 14.2c2.9.2 5.2 2.1 5.2 5.2"/>', 1.9),
@@ -153,8 +154,8 @@
   function seedTime(minAgo) { return hhmm(new Date(now() - (minAgo || 0) * 60000)); }
   function makeSeed() {
     var P = [
-      { id: 'm_jeonghun', name: '정훈', av: 'driver', color: '#2563eb', online: true, typing: true, dong: '목감동', gu: '시흥시', lat: 37.3895, lng: 126.8660, age: 0 },
-      { id: 'm_taesik', name: '태식', av: 'tow', color: '#f59e0b', online: true, dong: '매송동', gu: '화성시', lat: 37.4110, lng: 126.8740, age: 2 },
+      { id: 'm_jeonghun', name: '정훈', av: 'driver', color: '#2563eb', host: true, online: true, typing: true, dong: '목감동', gu: '시흥시', lat: 37.3895, lng: 126.8660, age: 0 },
+      { id: 'm_taesik', name: '태식', av: 'tow', color: '#f59e0b', cohost: true, online: true, dong: '매송동', gu: '화성시', lat: 37.4110, lng: 126.8740, age: 2 },
       { id: 'm_minsu', name: '민수', av: 'truck', color: '#10b981', online: true, dong: '대야동', gu: '시흥시', lat: 37.4360, lng: 126.7900, age: 4 },
       { id: 'm_youngchul', name: '영철', av: 'car', color: '#8b5cf6', online: false, dong: '신천동', gu: '시흥시', lat: 37.4420, lng: 126.7720, age: 12 },
       { id: 'm_subin', name: '수빈', av: 'woman', color: '#ec4899', online: false, dong: '목감동', gu: '시흥시', lat: 37.3830, lng: 126.8600, age: 8 },
@@ -186,8 +187,8 @@
       id: 'r_family', name: '목감 가족 안심', module: 'family', at: now() - 18 * 60000, unread: 1,
       notice: '지민이 17시 학원 하원 · 엄마가 데리러 가요', noticeClosed: false, locOn: false, dispatch: null,
       members: [
-        { id: 'f_mom', name: '엄마', av: 'woman', color: '#ec4899', online: true, dong: '목감동', gu: '시흥시', lat: 37.3855, lng: 126.8625, age: 0 },
-        { id: 'f_dad', name: '아빠', av: 'man', color: '#0ea5e9', online: true, dong: '목감동', gu: '시흥시', lat: 37.3880, lng: 126.8640, age: 1 },
+        { id: 'f_mom', name: '엄마', av: 'woman', color: '#ec4899', host: true, online: true, dong: '목감동', gu: '시흥시', lat: 37.3855, lng: 126.8625, age: 0 },
+        { id: 'f_dad', name: '아빠', av: 'man', color: '#0ea5e9', cohost: true, online: true, dong: '목감동', gu: '시흥시', lat: 37.3880, lng: 126.8640, age: 1 },
         { id: 'f_jimin', name: '지민', av: 'kid', color: '#f59e0b', online: true, typing: false, dong: '목감동', gu: '시흥시', lat: 37.3802, lng: 126.8572, age: 0 },
         { id: 'f_grand', name: '할머니', av: 'elder', color: '#8b5cf6', online: false, dong: '신천동', gu: '시흥시', lat: 37.4410, lng: 126.7740, age: 25 }
       ], dms: {},
@@ -269,12 +270,24 @@
   function save() {
     try { localStorage.setItem(LS_KEY, JSON.stringify({ ver: LS_VER, rooms: strip(S.rooms), seq: S.seq })); S.ev.saves++; } catch (e) {}
   }
+  /* v905(84번) — 레키톡톡방 직급(방장 금색 레키 · 부방장 레드 쌍따봉 레키) 기본값 이관:
+     저장된 방에 방장/부방장 표시가 하나도 없으면(이전 버전 저장분) 기본 방에만 부여한다 */
+  function ensureRoles() {
+    var any = false;
+    (S.rooms || []).forEach(function (r) { (r.members || []).forEach(function (m) { if (m.host || m.cohost) any = true; }); });
+    if (any) return;
+    (S.rooms || []).forEach(function (r) {
+      if (r.id === 'r_tow') { (r.members || []).forEach(function (m) { if (m.id === 'm_jeonghun') m.host = true; if (m.id === 'm_taesik') m.cohost = true; }); }
+      if (r.id === 'r_family') { (r.members || []).forEach(function (m) { if (m.id === 'f_mom') m.host = true; if (m.id === 'f_dad') m.cohost = true; }); }
+    });
+  }
   function load() {
     try {
       var j = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
       if (j && j.ver === LS_VER && Array.isArray(j.rooms) && j.rooms.length) {
         S.rooms = j.rooms; S.seq = j.seq || 1;
         S.rooms.forEach(function (r) { if (!r.dms) r.dms = {}; });
+        ensureRoles();
         return;
       }
     } catch (e) {}
@@ -301,7 +314,8 @@
   function shortLoc(m) { return m.short || m.dong || m.gu || ''; }
   function avHtml(m, cls) {
     var c = m.color || '#0ea5e9';
-    return '<span class="rk900-av ' + (cls || '') + '" style="--c1:' + lighten(c, 0.38) + ';--c2:' + c + '">' + (AVSVG[m.av] || AVSVG.man) + '</span>';
+    var rk = m && m.host ? ' is-host' : (m && m.cohost ? ' is-cohost' : '');
+    return '<span class="rk900-av ' + (cls || '') + rk + '" style="--c1:' + lighten(c, 0.38) + ';--c2:' + c + '">' + (AVSVG[m.av] || AVSVG.man) + '</span>';
   }
   function modAvHtml(mod) {
     var M = MODULES[mod] || MODULES.general;
@@ -624,10 +638,10 @@
     show.forEach(function (m) {
       var pulse = (!m.mine && (m.typing || m.speaking) && !m.blocked);
       var dong = locOn && !m.blocked ? shortLoc(m) : '';
-      h += '<button type="button" class="rk900-pav' + (pulse ? ' is-pulse' : '') + (m.host ? ' is-host' : '') + (m.blocked ? ' is-blocked' : '') + '" data-a="pav" data-mid="' + esc(m.id) + '" aria-label="' + esc(m.mine ? '나' : m.name) + (dong ? ' · ' + esc(dong) : '') + (m.mine ? '' : ' — 1:1 비밀 대화') + '">' +
+      h += '<button type="button" class="rk900-pav' + (pulse ? ' is-pulse' : '') + (m.host ? ' is-host' : (m.cohost ? ' is-cohost' : '')) + (m.blocked ? ' is-blocked' : '') + '" data-a="pav" data-mid="' + esc(m.id) + '" aria-label="' + esc(m.mine ? '나' : m.name) + (dong ? ' · ' + esc(dong) : '') + (m.mine ? '' : ' — 1:1 비밀 대화') + '">' +
         '<span class="rk900-pav-av" style="--c1:' + lighten(m.color, 0.38) + ';--c2:' + m.color + '">' + (AVSVG[m.av] || AVSVG.man) +
-          '<i class="dot' + ((m.online && !m.blocked) ? ' on' : '') + '"></i><i class="host" aria-hidden="true">' + IC.crown + '</i></span>' +
-        '<span class="rk900-pav-n' + (m.mine ? ' is-me' : '') + '">' + esc(m.mine ? '나' : (m.blocked ? m.name + ' 차단' : m.name)) + '</span>' +
+          '<i class="dot' + ((m.online && !m.blocked) ? ' on' : '') + '"></i><i class="host" aria-hidden="true">' + IC.crown + '</i><i class="cohost" aria-hidden="true">' + IC.cohost + '</i></span>' +
+        '<span class="rk900-pav-n' + (m.mine ? ' is-me' : '') + (m.host ? ' is-host' : (m.cohost ? ' is-cohost' : '')) + '">' + esc(m.mine ? '나' : (m.blocked ? m.name + ' 차단' : m.name)) + '</span>' +
         (dong ? '<span class="rk900-pav-d">' + esc(dong) + '</span>' : '') +
       '</button>';
     });
@@ -743,7 +757,7 @@
       }
     }
     return '<div class="rk900-msg' + (mine ? ' is-me' : '') + (rekki ? ' is-rekki' : '') + '" data-mid="' + esc(m.id) + '" data-ctx="' + ctx + '">' +
-      (mine ? '' : '<span class="rk900-mav" style="--c1:' + lighten(u.color, 0.38) + ';--c2:' + u.color + '">' + (AVSVG[u.av] || AVSVG.man) + '</span>') +
+      (mine ? '' : '<span class="rk900-mav' + (u.host ? ' is-host' : (u.cohost ? ' is-cohost' : '')) + '" style="--c1:' + lighten(u.color, 0.38) + ';--c2:' + u.color + '">' + (AVSVG[u.av] || AVSVG.man) + '</span>') +
       '<div class="rk900-mcol">' +
         (mine ? '' : '<span class="rk900-mname">' + esc(u.name) + '</span>') +
         '<div class="rk900-mrow"><div class="rk900-bub' + (rekki ? ' is-bot' : '') + (m.type === 'sticker' ? ' is-stk' : '') + '">' + body + '</div><span class="rk900-mtime">' + esc(m.time || '') + '</span></div>' +
@@ -914,12 +928,13 @@
       '<button type="button" class="rk900-icb" data-a="dm-back" aria-label="뒤로 — 단톡방으로">' + IC.back + '</button>' +
       avHtml(m) +
       '<div class="rk900-rhd-tx"><div class="rk900-rhd-r1"><span class="rk900-rhd-name">' + esc(m.name) + '</span><span class="rk900-dmchip">' + IC.lock + '비밀 대화</span></div>' +
-      '<div class="rk900-rhd-sub">' + (m.online ? '● 온라인' : '○ 오프라인') + (m.host ? ' · 방장' : '') + (r.locOn ? ' · ' + esc(shortLoc(m)) : '') + '</div></div>' +
+      '<div class="rk900-rhd-sub">' + (m.online ? '● 온라인' : '○ 오프라인') + (m.host ? ' · 방장' : (m.cohost ? ' · 부방장' : '')) + (r.locOn ? ' · ' + esc(shortLoc(m)) : '') + '</div></div>' +
       '<button type="button" class="rk900-callbtn" data-a="dm-call" aria-label="' + esc(m.name) + ' 님 1:1 호출">' + IC.phone + '<span>호출</span></button>' +
     '</header>' + callBarHtml();
     h += '<div class="rk900-dmact">' +
       '<button type="button" class="is-go" data-a="dm-call">' + IC.bell + '호출</button>' +
       '<button type="button" data-a="dm-host">' + IC.crown + (m.host ? '방장 해제' : '방장 초대') + '</button>' +
+      '<button type="button" data-a="dm-cohost">' + IC.cohost + (m.cohost ? '부방장 해제' : '부방장 임명') + '</button>' +
       '<button type="button" class="' + (dmBlocked ? 'is-safe' : 'is-warn') + '" data-a="dm-block">' + IC.block + (dmBlocked ? '차단 해제' : '차단') + '</button>' +
       '<button type="button" class="' + (r.locOn ? 'is-safe' : '') + '" data-a="dm-map">' + IC.map + '지도 보기</button>' +
     '</div>';
@@ -1454,15 +1469,27 @@
   function toggleHost() {
     var r = room(); var m = memberOf(r, S.dmMid); if (!m) return;
     if (m.blocked) { toast('차단한 사람은 방장으로 모실 수 없어요'); return; }
-    m.host = !m.host; save();
-    if (m.host) S.ev.hosts++;
+    m.host = !m.host;
+    if (m.host) { m.cohost = false; S.ev.hosts++; }   /* 방장 = 전체 금색 레키(부방장은 자동 해제) */
+    save();
     paintDm();
     toast(m.host ? m.name + ' 님을 방장으로 모셨어요' : m.name + ' 님 방장을 해제했어요');
     act('host ' + (m.host ? 'on' : 'off'));
   }
+  /* v905(84번) — 부방장 = 레드 쌍따봉 레키 */
+  function toggleCohost() {
+    var r = room(); var m = memberOf(r, S.dmMid); if (!m) return;
+    if (m.blocked) { toast('차단한 사람은 부방장으로 임명할 수 없어요'); return; }
+    m.cohost = !m.cohost;
+    if (m.cohost) { m.host = false; S.ev.hosts++; }
+    save();
+    paintDm();
+    toast(m.cohost ? m.name + ' 님을 부방장으로 임명했어요' : m.name + ' 님 부방장을 해제했어요');
+    act('cohost ' + (m.cohost ? 'on' : 'off'));
+  }
   function toggleBlock() {
     var r = room(); var m = memberOf(r, S.dmMid); if (!m) return;
-    m.blocked = !m.blocked; if (m.blocked) m.host = false; save();
+    m.blocked = !m.blocked; if (m.blocked) { m.host = false; m.cohost = false; } save();
     if (m.blocked) S.ev.blocks++;
     paintDm();
     toast(m.blocked ? m.name + ' 님을 차단했어요' : m.name + ' 님 차단을 풀었어요');
@@ -1518,6 +1545,7 @@
       case 'dm-back': closeDmUI(); return;
       case 'dm-call': startCall(true, S.dmMid); return;
       case 'dm-host': toggleHost(); return;
+      case 'dm-cohost': toggleCohost(); return;
       case 'dm-block': toggleBlock(); return;
       case 'dm-map':
         if (!r || !r.locOn) { toast('위치 공유를 켜야 지도를 볼 수 있어요'); return; }

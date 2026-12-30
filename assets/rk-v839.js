@@ -264,7 +264,7 @@
   /* ══════════════════════════════════════════════════════════════════════════
      ⑤ 경로·지도 — 상단 한 줄 슬림 · 투명 레키 핀 통일
      ══════════════════════════════════════════════════════════════════════════ */
-  var PIN_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var PIN_IMG = 'assets/rekki-mascot/rekki_map_pin_red.webp?v=905';   /* v905(#229062) 경로·지도 핀 = 렛츠고 레키 빨간 지도 핀 */
   var RT = { marked: 0, pins: 0, hasRoute: false, views: 0 };
   function routeTick() {
     var views = qa('.tr-view-route');

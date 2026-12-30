@@ -3,7 +3,7 @@
    v904(75번) — shots/rekki_mascot_motions_v3/ 활동모션 10종 적용:
    58) 홈 «공지사항 TV»(#reelVideo) — 기존 2편(04_cheer_beacon ↔ 08_towing_red_car) 뒤에
        v3 대표 4편(tire_puncture · engine_repair · mud_rescue · rockstar) + 76번 최종 확정
-       로봇→트럭 변신( rekki_transform )을 이어 붙여 **총 7편 무한 루프** + 영상 탭 1회 = 다음 클립 스킵!
+       로봇→트럭 변신( rekki_transform )을 이어 붙여 **총 8편 무한 루프** + 영상 탭 1회 = 다음 클립 스킵!
        · <video autoplay muted loop playsinline> 대신 «ended → 다음 편» 루프(무음 영상)
        · 포스터 = assets/rekki-mascot/tv_poster.webp (첫 프레임 · iOS 폴백)
    63) 출동접수 「어떤 증상인가요?」 9칸(#rk67SymGrid) + 렉카연대 접수 증상 칩(#dvSymChips)
@@ -21,16 +21,17 @@
   var VER = '904';
   var BASE = 'assets/rekki-mascot/';
 
-  /* ── 58. 공지사항 TV 재생 목록 — v904: v901 2편 + v3 4편 + 76번 변신 1편 = 총 7편 무한 루프 ── */
+  /* ── 58. 공지사항 TV 재생 목록 — v905: v901 2편 + v3 4편 + 76번 변신 1편 + 80b 물구나무 1편 = 총 8편 무한 루프 ── */
   var TV = {
     clips: [
-      BASE + '04_cheer_beacon.mp4?v=904',       /* 0 · v901 응원 경광등 */
-      BASE + '08_towing_red_car.mp4?v=904',      /* 1 · v901 빨간 차 견인 */
-      BASE + 'tire_puncture.mp4?v=904',          /* 2 · v3 타이어 펑크 긴급 수리 */
-      BASE + 'engine_repair.mp4?v=904',          /* 3 · v3 엔진 정비 */
-      BASE + 'mud_rescue.mp4?v=904',             /* 4 · v3 진흙탕 구난 */
-      BASE + 'rockstar.mp4?v=904',               /* 5 · v3 락스타 */
-      BASE + 'rekki_transform.mp4?v=904'         /* 6 · 76번 최종 확정 로봇→트럭 변신(6초) */
+      BASE + '04_cheer_beacon.mp4?v=905',       /* 0 · v901 응원 경광등 */
+      BASE + '08_towing_red_car.mp4?v=905',      /* 1 · v901 빨간 차 견인 */
+      BASE + 'tire_puncture.mp4?v=905',          /* 2 · v3 타이어 펑크 긴급 수리 */
+      BASE + 'engine_repair.mp4?v=905',          /* 3 · v3 엔진 정비 */
+      BASE + 'mud_rescue.mp4?v=905',             /* 4 · v3 진흙탕 구난 */
+      BASE + 'rockstar.mp4?v=905',               /* 5 · v3 락스타 */
+      BASE + 'rekki_transform.mp4?v=905'         /* 6 · 76번 최종 확정 로봇→트럭 변신(6초) */,
+      BASE + '02_handstand_v_polished.mp4?v=905' /* 7 · 80b번 한손 물구나무+손가락 V 2차 완성본(8초) — 8편 순환 */
     ],
     poster: BASE + 'tv_poster.webp?v=901',
     ix: 0, v: null, switches: 0, ends: 0, taps: 0, last: null

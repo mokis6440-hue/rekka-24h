@@ -32,7 +32,7 @@
   var TICK_MS = 200;
   var NAV_KEY = 'rk872_nav_app_v1';
   var API = String(window.RK44_API_BASE || 'https://rekka-ai-proxy.mokis6440.workers.dev').replace(/\/+$/, '');
-  var REKKI_PIN = 'assets/rekki-mascot/01_wave_greet.webp?v=901';   /* v901 — 공식 마스코트 폴백(애니메이션 WebP · iOS VP9 alpha 미지원 대비) */
+  var REKKI_PIN = 'assets/rekki-mascot/rekki_map_pin_red.webp?v=905';   /* v905(#229041) — 레키로드뷰 지도 중앙 내 위치 핀 = 공식 지도 핀 «렛츠고 레키» 빨간 핀 */
   var NAV_DEFS = {
     tmap: { label: 'TMAP', sub: '화물차' },
     kakao: { label: '카카오', sub: '지도' },
@@ -651,12 +651,11 @@
        원형 핀으로 먼저 보여 준다 · 핀 탭 = 다음 모션 + 짧은 진동 · 폴백 = 01_wave_greet.webp */
   var RP = {
     BASE: 'assets/rekki-mascot/',
-    POOL: [
-      '01_wave_greet.webm', '02_run_dispatch.webm', '03_peek_a_boo.webm',
-      '04_cheer_beacon.webm', '05_typing_laptop.webm', '10_wink.webm'
-    ],
+    /* v905(#229041 steering) — 지도 중앙 내 위치 핀 = «렛츠고 레키» 빨간 지도 핀(정지 컷아웃).
+       옛 01_wave_greet 알파 영상 순환은 끈다(POOL 비움 · dead=true → 영상 0 · 빨간 핀 이미지만 표시) */
+    POOL: [],
     WX: { rain: '06_rain.webp', snow: '07_snow_cold.webp' },
-    host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0, log: [], errs: 0, dead: false
+    host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0, log: [], errs: 0, dead: true
   };
   function rvPinWx() {
     try {

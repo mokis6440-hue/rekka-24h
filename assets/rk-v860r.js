@@ -132,6 +132,10 @@
   }
 
   function updateDrvOverlay(lightsWhy) {
+    /* v905(#228770) — ③ 실시간 관제 기사님 마커는 공식 지도 핀 «렛츠고 레키»(rk-v816b SVG <image> + rk-v905-pins.css)로 교체.
+       옛 파란 트럭 알파 오버레이(#rk860rDrv · rk-alpha-idle.png/webm)는 만들지 않는다(완전 제거) */
+    var oldOv = $('rk860rDrv'); if (oldOv && oldOv.parentNode) { try { oldOv.parentNode.removeChild(oldOv); } catch (eOv) {} }
+    return;
     var track = $('dvTrack'), g = $('dvDrvG'), svg = $('dvTrackSvg');
     var ov = $('rk860rDrv');
     if (!track || !g || !svg) return;

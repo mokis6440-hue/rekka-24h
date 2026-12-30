@@ -13,7 +13,7 @@
   /* v902 — 지도 핀 1규칙: 예전 트럭 레키(rk-alpha-idle.png · rekki-3d-pin.png) → 공식 파란 앞머리 로봇 레키
      투명 애니메이션 WebP(assets/rekki-mascot/01_wave_greet.webp · v901 배포 자산 재사용).
      출동접수(지도 중앙 #gnPin) · 경로 지도 핀 · 멀티 지도 핀 · 내 위치 핀 전부 공식 레키로 교체 */
-  var REKKI_PIN_IMG = 'assets/rekki-mascot/01_wave_greet.webp?v=902';
+  var REKKI_PIN_IMG = 'assets/rekki-mascot/rekki_map_pin_red.webp?v=905';   /* v905(#229062) — 모든 지도 마커 = 공식 지도 핀 «렛츠고 레키» 빨간 핀 */
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '실시간 인기 뉴스 라이브';     /* v837 — "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천: 비난 영상(긴급출동 렉카) 대신 최신 라이브 뉴스 */

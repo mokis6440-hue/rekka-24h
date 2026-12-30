@@ -1,0 +1,93 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v905-allstar.css — v905 (83번) 홈 «말로 다 한다» 올스타 연출 + «렉카연대 레키와 함께»
+   ──────────────────────────────────────────────────────────────────────────────
+   · «실시간 양방향 음성 · 한 번 탭» 바로 아래 작은 글씨 «렉카연대 레키와 함께» (로얄블루 글씨 · 흰 유리 알약)
+   · 배지(#rk103Badge) 안 공식 레키 = 자동 순환 올스타(원 밖 팝아웃 컷아웃/V…P9 알파 영상) · 탭 = 다음 연출 즉시
+   · 구(舊) rk900-bmv / 기본 01_wave_greet 레이어는 .rk905-on 일 때 숨김
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① «렉카연대 레키와 함께» 작은 글씨 (서브타이틀 바로 아래) ─────────────── */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-tx .rk905-with{
+  display: inline-block !important;
+  margin-top: 2px !important;
+  padding: 1.5px 7px 2px !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.94) !important;
+  color: #1240b8 !important;                 /* 로얄블루 */
+  font-size: 8.6px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.25px !important;
+  line-height: 1.12 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 1px 3px rgba(3,56,105,.28), inset 0 1px 0 #ffffff !important;
+  pointer-events: none !important;
+  position: relative !important; z-index: 3 !important;
+}
+@media (max-width: 380px){
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-tx .rk905-with{
+    font-size: 8.2px !important; padding: 1px 6px 1.5px !important; letter-spacing: -.35px !important;
+  }
+}
+
+/* ── ② 배지 = 탭 가능(다음 연출) ─────────────────────────────────────────── */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge{
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* ── ③ 올스타 레이어 — 원 밖 팝아웃(기존 기본 배지와 같은 132% 자리) ───────── */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-img,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-vid{
+  position: absolute !important;
+  left: calc(50% - 9px) !important;
+  top: 50% !important;
+  width: auto !important;
+  height: 132% !important;
+  max-width: none !important;
+  transform: translate(-50%, -50%) !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  display: block !important;
+  opacity: 0 !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+  filter: drop-shadow(0 3px 4px rgba(2,80,140,.26)) drop-shadow(0 1px 2px rgba(2,60,110,.18)) !important;
+  transition: opacity .12s linear !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-img.is-on,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-vid.is-on{
+  opacity: 1 !important;
+}
+/* 락스타(작업장 장면) = 원 안 가득 채우는 둥근 장면(투명 컷아웃이 아닌 배경 있는 장면) */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-img.is-scene{
+  left: 50% !important; top: 50% !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: 50% 42% !important;
+  border-radius: 999px !important;
+  filter: none !important;
+}
+@media (max-width: 380px){
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-img,
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-vid{
+    left: calc(50% - 10px) !important;
+    height: 132% !important;
+  }
+}
+
+/* ── ④ 올스타가 켜지면 기본 01_wave_greet 레이어 · 옛 rk900-bmv 숨김 ───────── */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk905-on .rk103-badge-vid,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk905-on .rk103-badge-fb,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk905-on .rk900-bmv{
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce){
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk905-as-vid{ display: none !important; }
+}

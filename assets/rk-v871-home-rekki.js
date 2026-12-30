@@ -300,6 +300,7 @@
     BADGE.nextAt = now() + (why === 'error' || why === 'alpha' || why === 'blocked' ? 2000 : BADGE.GAP_MS);
   }
   function badgePlay(key, why) {
+    if (window.__rk905AllStar) return '';   /* v905(83번) — 올스타 순환에 양보 */
     var b = badgeEl(); if (!b) return '';
     if (reduced()) return '';
     if (!b.classList.contains('is-vok')) return '';
@@ -319,6 +320,7 @@
     return key;
   }
   function badgeTick() {
+    if (window.__rk905AllStar) return;   /* v905(83번) — 올스타 순환(rk-v905-allstar.js)이 배지 레키를 맡는다 */
     var b = badgeEl(); if (!b) return;
     if (reduced()) return;
     var vis = false;

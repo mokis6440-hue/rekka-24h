@@ -738,8 +738,8 @@
     return global.L.divIcon({
       className: 'mx-pub-me', iconSize: [46, 56], iconAnchor: [23, 48],
       html: '<span class="mx-pub-mepin">'
-        + '<img src="assets/rekki-alpha/rk-alpha-idle.png" width="160" height="160" alt="" decoding="async"'
-        + " onerror=\"this.onerror=null;this.src='assets/rekki-alpha/rk-alpha-idle.png'\">"
+        + '<img src="assets/rekki-mascot/rekki_map_pin_red.webp?v=905" width="160" height="160" alt="" decoding="async"'
+        + " onerror=\"this.onerror=null;this.src='assets/rekki-mascot/rekki_map_pin_red.webp?v=905'\">"
         + '<b>내 위치</b></span>'
     });
   }
