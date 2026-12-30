@@ -25,6 +25,7 @@
   var VERSION = '872';
   var WIP_KEY = 'wiproadview';
   var RKV899DBG = []; function dbg899(k, v) { try { RKV899DBG.push([now(), k, v || '']); if (RKV899DBG.length > 80) RKV899DBG.shift(); window.__rk872Dbg = RKV899DBG; } catch (e0) {} }
+  var FIRST_HYST = 9000;      /* v899c — 첫 프레임 유예: ITS HLS(개별 세그먼트 지연 8~10초)도 검은 화면 대신 «연결 중» 안내로 기다렸다가 재생 */
   var HYST = 3000;            /* 3초 히스테리시스 (끊김 → 축소 / 재연결 유지 → 펼침) */
   var BAD_TTL = 12000;        /* 실패 칸 재시도 유예 */
   var FWD_DEG = 60;           /* 주행 중 전방 ±60° */
@@ -715,6 +716,7 @@
           try { v.src = it.stream; } catch (e6) {}
         }
         try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e7) {}
+        try { v.onended = function () { try { v.currentTime = 0; var p3 = v.play(); if (p3 && p3.catch) p3.catch(function () {}); } catch (eEnd) {} }; } catch (eEnd0) {}
       }
     }
     if (el.chip) el.chip.textContent = it.name;
@@ -796,7 +798,9 @@
       var alive = splitTileAlive(w, att);
       if (alive) { if (!st.hidden) st.hidden = true; return; }
       var dead = att.deadSince ? (t - att.deadSince) : 0;
-      var waiting = dead < 2200;
+      var elW = splitTileEls(w), errW = !!(elW.vid && elW.vid.error);
+      var graceW = att.everAlive ? HYST : (errW ? 2500 : FIRST_HYST);
+      var waiting = dead < (graceW - 900);
       var tx = id(w === 'a' ? 'rk872SplStTxA' : 'rk872SplStTxB');
       var sb = id(w === 'a' ? 'rk872SplStSubA' : 'rk872SplStSubB');
       var rb = id(w === 'a' ? 'rk872SplRetryA' : 'rk872SplRetryB');
@@ -834,9 +838,11 @@
     for (var i = 0; i < ws.length; i++) {
       var w = ws[i], att = S.split.att[w];
       if (!att) continue;
-      if (splitTileAlive(w, att)) { att.deadSince = 0; att.aliveSince = att.aliveSince || t; continue; }
+      if (splitTileAlive(w, att)) { att.deadSince = 0; att.everAlive = 1; att.aliveSince = att.aliveSince || t; continue; }
       if (!att.deadSince) att.deadSince = t;
-      if (t - att.deadSince < HYST) continue;
+      var elS = splitTileEls(w), errS = !!(elS.vid && elS.vid.error);
+      var graceS = att.everAlive ? HYST : (errS ? 2500 : FIRST_HYST);
+      if (t - att.deadSince < graceS) continue;
       var grp = splitGroupOf(att.it);
       S.bad[att.it.id] = t;
       var nx = splitNextOf(grp, att.it.id);
@@ -984,6 +990,8 @@
       try { v.src = it.stream; } catch (e3) {}
     }
     try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+    /* v899c — 전용도로 등 단일 6초 세그먼트 HLS(끝나면 멈춤) → 끝나면 처음으로 되감아 반복(계속 보이게) */
+    try { v.onended = function () { try { v.currentTime = 0; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (eEnd) {} }; } catch (eEnd0) {}
     startPreload();   /* v874 — 1순위가 첫 프레임을 잡는 동안 2순위도 동시에 연결 */
   }
 
@@ -1009,7 +1017,7 @@
     var a = S.attempt;
     if (!a) return;
     if (aliveNow()) {
-      a.deadSince = 0;
+      a.deadSince = 0; a.everAlive = 1;
       if (!a.aliveSince) a.aliveSince = t;
       teardownPre();   /* 1순위가 살아 있음 → 2순위 프리로드 정리 */
       if (S.phase === 'mini') return;
@@ -1020,7 +1028,10 @@
       if (!a.deadSince) a.deadSince = t;
       /* v874 — 연결 대기 중이면 1순위 3초를 기다리지 않고, 먼저 살아난 2순위를 바로 표시 */
       if (S.phase !== 'mini' && preAlive()) { promotePreload('parallel-first'); return; }
-      if (t - a.deadSince >= HYST) failCurrent('signal-lost');
+      /* v899c — 아직 첫 프레임 전(로딩 중)이면 9초까지 기다려 준다(오류면 2.5초). 재생 중 끊김은 3초 그대로 */
+      var v0 = id('rk872Vid'), err0 = !!(v0 && v0.error);
+      var grace = a.everAlive ? HYST : (err0 ? 2500 : FIRST_HYST);
+      if (t - a.deadSince >= grace) failCurrent('signal-lost');
     }
   }
 
