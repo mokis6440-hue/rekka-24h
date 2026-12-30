@@ -210,7 +210,7 @@ html.rk-booting,html.rk-booting body{overflow:hidden!important;background:#e8f5f
 </head>
 <body>
 <!-- v887 — 부팅 커튼: 첫 페인트부터 최종 홈이 자리 잡을 때까지 옛 DOM(가+ 큰글씨 · 1/16 · 초대형 검은 .0 SVG · 상단으로 튀는 «말로 다 한다»)을 가린다 -->
-<div id="rkBootCurtain" role="status" aria-live="polite" aria-label="레키 불러오는 중"><span class="rkbc-badge"><img src="assets/rekki-3d-base.png" alt="" decoding="async"></span></div>
+<div id="rkBootCurtain" role="status" aria-live="polite" aria-label="레키 불러오는 중"><span class="rkbc-badge"><img src="assets/rekki-avatars/r01_official_blue.webp?v=904" alt="" decoding="async"></span></div>
 <script>(function(){var c=document.getElementById('rkBootCurtain'),H=document.documentElement,t0=Date.now(),done=false,out=false;try{H.classList.add('rk-booting');}catch(e){}
 function ready(){try{if(H.getAttribute('data-rko')!=='home'||!H.classList.contains('rko-home-full'))return false;if(!window.__rk103||!window.__rk104||!window.__rk86)return false;if(!document.getElementById('rk104Root'))return false;if(H.getAttribute('data-rk848-eq')!=='idle')return false;var d=document.getElementById('pfDeck');if(!d||d.children.length<10)return false;var b=document.getElementById('rk103Bar');if(!b)return false;var r=b.getBoundingClientRect();if(r.height<40)return false;var tb=document.getElementById('rk101Tab');var th=(tb&&!tb.hidden)?Math.round(tb.getBoundingClientRect().height):0;var lowOK=(r.top>500)||(r.bottom>=innerHeight-28-th&&r.top>innerHeight*0.55);if(!lowOK||r.bottom<innerHeight-48-th)return false;var s=document.getElementById('pfStage');if(!s)return false;var sr=s.getBoundingClientRect();return sr.height>=200&&sr.width>0&&sr.top>=0;}catch(e){return false;}}
 function reveal(){if(out)return;out=true;try{c.classList.add('is-out');H.classList.remove('rk-booting');}catch(e){}setTimeout(function(){try{if(c&&c.parentNode)c.parentNode.removeChild(c);}catch(e){}},240);}
@@ -631,8 +631,8 @@ tick();})();</script>
           <span class="tv-notice-go" aria-hidden="true">›</span>
         </button>
         <div class="tr-reel-wrap" id="reelWrap">
-          <!-- v901(58번) — 공지사항 TV 다시 살아 움직임: 공식 마스코트 모션 2편(04_cheer_beacon ↔ 08_towing_red_car)을
-               rk-v901-mascot.js 가 <video autoplay muted loop playsinline> 처럼 이어 재생(ended → 다음 편) · 무음 · iOS 포스터 tv_poster.webp -->
+          <!-- v904(75번) — 공지사항 TV 공식 마스코트 모션 6편 무한 루프(04_cheer_beacon ↔ 08_towing_red_car → v3 tire_puncture · engine_repair · mud_rescue · rockstar)
+               rk-v901-mascot.js 가 <video autoplay muted loop playsinline> 처럼 이어 재생(ended → 다음 편) · 영상 탭 1회 = 다음 클립 스킵 · 무음 · iOS 포스터 tv_poster.webp -->
           <video id="reelVideo" class="tr-reel-video" playsinline muted preload="none" poster="assets/rekki-mascot/tv_poster.webp?v=901" aria-label="공지사항 TV — 공식 마스코트 레키 영상"></video>
           <!-- v815o ③ — 관리자(4984)가 송출한 공지 TV 투명 유리 자막(탭): 영상 위에 반투명 유리로만 얹혀 영상 안 가림 -->
           <button type="button" class="tv-cast-glass" id="tvCastGlass" hidden aria-live="polite" aria-label="공지 TV 투명 유리 자막 — 톡 하면 전체 공지">
@@ -1777,7 +1777,7 @@ tick();})();</script>
 <script src="assets/rk-v871-home-rekki.js?v=901"></script>
 <!-- v872 — 78번 [작업중] 레키로드뷰(로컬 미리보기 전용): 홈 위젯 12번째 슬롯 + 상단 중앙 16:9 실시간 CCTV 미니창 ↔ 슬림 알약(3초 히스테리시스 · heading 전방 ±60° 우선 · 2순위 자동 전환) + 기본 내비 3칩(TMAP·카카오·네이버)+[길안내 시작] → rk-v872-roadview.css · rk-v872-roadview.js -->
 <link rel="stylesheet" href="assets/rk-v872-roadview.css?v=900">
-<script src="assets/rk-v872-roadview.js?v=902"></script>
+<script src="assets/rk-v872-roadview.js?v=904"></script>
 <!-- v873 — 79번 기사용 4단계 사진 수집 + 자동 확인서(실서버 API): 독립 페이지 driver-photos.html(토큰 링크 · TMAP 길안내 · 톤수·특장 구분·적재물/적재 중량(t)·①~④ 사진·거리 3종/계기판 고장·촬영 불가·특이사항(하체·제동 포함)·전용 사인 창·확인서 미리보기/자동 생성 PNG · 금액 0%) + 전체 상황실 관리자 전용 [기사용 링크 만들기(복사)]·[원본 라이드 URL 보관(비공개)]·[사진 4단계 보기] 패널 → rk-v873-driver-photos.css · rk-v873-driver-photos.js -->
 <link rel="stylesheet" href="assets/rk-v873-driver-photos.css?v=873">
 <script src="assets/rk-v873-driver-photos.js?v=873"></script>
@@ -1820,7 +1820,7 @@ tick();})();</script>
 <script src="assets/rk-v890-123.js?v=901"></script>
 <!-- v891 — 118번 + 125번: ① 레키로드뷰 3단 세로 배치(상단 65% 지도+경로 노선 레이어 · 중간 목적지 검색창 · 하단 정중앙 원형 레키 마이크) + 목적지 검색→경로 노선 미니 확인 카드→길안내 시작 + 레키 마이크 음성 즉시 확정→2초 카운트다운 자동 길안내 + 022004 중복 가드(도착지 없음/현위치 50m 이내 차단) + 키보드 열림 시 지도 말림(visualViewport) + CCTV 전방±60° 후보 0 폴백 · /api/cctv 타임아웃 25초 ② 홈 «말로 다 한다» 원형 레키 배지 원 밖 돌파(pop-out)+번호판 고정 → rk-v891-roadview-118.css · js ?v=891 · rk-v891-home-125.css?v=891 -->
 <link rel="stylesheet" href="assets/rk-v891-roadview-118.css?v=902">
-<script src="assets/rk-v891-roadview-118.js?v=902"></script>
+<script src="assets/rk-v891-roadview-118.js?v=904"></script>
 <link rel="stylesheet" href="assets/rk-v891-home-125.css?v=891">
 <!-- v892 — 118b 레키로드뷰 상단 CCTV 풀폭 + 검색 안내문 플로팅·한국 주소 지오코딩 정규화·지도 타일 100% + 120번 출동접수 실폰 버그 4종(접수 중 홈 튕김 0 · 3/3 자판 잘림/keep-all · 홈 관제 배지 ★ 겹침 0 · 전 단계 50:50 + 3/3 간격) + 공지TV 썸네일 WebP·밤 모드 홈 전체 네이비 → rk-v892-120.css?v=892 · rk-v891-roadview-118.css/js ?v=892 · rk-v860z.js · rk-v871-dispatch-75.js · rk-v866-dispatch.js · rk-v867-dispatch-polish.js · rk-v880-dispatch-86.js · rk-v847.js · rk-v889-home119.css/js · rk-v890-123.css/js · rk-v872-roadview.js ?v=892 -->
 <link rel="stylesheet" href="assets/rk-v892-120.css?v=892">
@@ -1846,8 +1846,8 @@ tick();})();</script>
 <link rel="stylesheet" href="assets/rk-v122-consent.css?v=900">
 <script src="assets/rk-v122-consent.js?v=904"></script>
 <!-- v900 — 💬 통 모임 → «레키톡톡방»(탭·헤더 이름 확정): 탭·헤더 이름 «레키톡톡방» · 톡방 체계(참석자 레일 5~6명+ +N · 1탭 1:1 비밀 대화 · 방 전체 통화 · 위치 공유 기본 OFF→동·구+지도 · 공지 · 인용 답장+댓글 · 레키 환영 봇 · 사진·영상 20초·음성·파일 · 방장 초대/차단 · 16:9 미니 영상창+알약 · 배차 카드 대기→수락→이동→4/4 완료 · 단가·계약 0% 차단 · 방 생성 1탭 모듈 5종[가족 안심 이관]) → rk-v900-tongmoim.css/js ?v=900 -->
-<link rel="stylesheet" href="assets/rk-v900-tongmoim.css?v=900">
-<script src="assets/rk-v900-tongmoim.js?v=900"></script>
+<link rel="stylesheet" href="assets/rk-v900-tongmoim.css?v=904">
+<script src="assets/rk-v900-tongmoim.js?v=904"></script>
 <!-- v900 — 49번 미리보기: ① 만능 카메라 분석결과 카드 자동 말림(카드 바깥 화면 터치 → «● 분석결과 (N/N)» 컴팩트 알약 · 알약 탭 재확장) ② 레키톡 메시지·연결 사진(스택 3겹+숫자)·직전 대화 세션 영구 보관 → rk-v900-cam49.css · js ?v=900 · rk-v871-chat-next.js ?v=900 · rk-v894-stack126.js ?v=900 -->
 <link rel="stylesheet" href="assets/rk-v900-cam49.css?v=900">
 <script src="assets/rk-v900-cam49.js?v=900"></script>
@@ -1857,8 +1857,8 @@ tick();})();</script>
 <link rel="stylesheet" href="assets/rk-v900-cctv4fix.css?v=900">
 <script src="assets/rk-v900-cctv4fix.js?v=900"></script>
 <!-- v901 — 공식 마스코트 통합 패스: 58 공지사항 TV 모션 재생(04_cheer_beacon ↔ 08_towing_red_car) · 59 «말로 다 한다» 레키 라이트 좌우 번짐 제한(홈 배지 후광 제거 · 음성 화면 후광 축소) · 60 홈 배지 레키 01_wave_greet.webm(폴백 .webp) · 63 출동접수 9칸·접수 시트 5대 서비스 흰 배경 공식 마스코트 · 64 내 정보 프로필 아바타 공식 레키 31종(3D 50종과 그룹 구분) → rk-v901-mascot.css · js ?v=901 -->
-<link rel="stylesheet" href="assets/rk-v901-mascot.css?v=901">
-<script src="assets/rk-v901-mascot.js?v=901"></script>
+<link rel="stylesheet" href="assets/rk-v901-mascot.css?v=904">
+<script src="assets/rk-v901-mascot.js?v=904"></script>
 <!-- v903 — 65번 남은 모든 문서·서류 양식 원터치 3단계(122번 구난동의서 골든 규격): 견적서·청구서(내 정보 사업자·차량 1탭 자동 채움 · 국토부 표준 구간·초과거리·할증 칩 · 부가세 별도/포함 실시간 합계 · 87더9902 공급자/공급받는자 2열 미리보기 · PNG/PDF 저장 · 보관함 자동 저장 · 톡방 전송) · 별첨 내역표 · 출동·사고 보고서 · 서류 스캔(내 정보 저장/견적서 1탭 채움) · LIFO 뒤로가기(3/3→2/3→1/3→닫기) · 출동거리 0km 표기 0 -->
 <link rel="stylesheet" href="assets/rk-v903-docs1touch.css?v=903">
 <script src="assets/rk-v903-docs1touch.js?v=903"></script>
@@ -1871,5 +1871,6 @@ tick();})();</script>
 <!-- v903 — 68번 유튜브 공식채널 임베드 차단(error 101/150) 안내 정리: 중복 «YouTube에서 열기»·죽은 «▶ 재생» 제거 → 사유 1줄 + 큰 [유튜브 앱으로 열기] + [다시 시도 / 다음 곡] -->
 <link rel="stylesheet" href="assets/rk-v903-yt68.css?v=903">
 <script src="assets/rk-v903-yt68.js?v=903"></script>
+<link rel="stylesheet" href="assets/rk-v904-motions.css?v=904">
 </body>
 </html>

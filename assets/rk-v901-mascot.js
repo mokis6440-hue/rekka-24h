@@ -1,29 +1,37 @@
-/*! rk-v901-mascot.js — v901 공식 마스코트 통합 패스 (58 · 59 · 60 · 63 · 64)
+/*! rk-v901-mascot.js — v904 v3 활동모션 10종 적용 (75번 · 58 · 63) + v901 통합 패스 (59 · 60 · 64)
    ──────────────────────────────────────────────────────────────────────────────
-   58) 홈 «공지사항 TV»(#reelVideo) — v890(124번) 정지 스틸에서 살아 움직이는
-       공식 마스코트 모션으로 복귀: 04_cheer_beacon.mp4(4.0s) ↔ 08_towing_red_car.mp4(9.9s)
+   v904(75번) — shots/rekki_mascot_motions_v3/ 활동모션 10종 적용:
+   58) 홈 «공지사항 TV»(#reelVideo) — 기존 2편(04_cheer_beacon ↔ 08_towing_red_car) 뒤에
+       v3 대표 4편(tire_puncture · engine_repair · mud_rescue · rockstar)을 이어 붙여
+       **총 6편 무한 루프** + 영상 탭 1회 = 다음 클립 스킵!
        · <video autoplay muted loop playsinline> 대신 «ended → 다음 편» 루프(무음 영상)
        · 포스터 = assets/rekki-mascot/tv_poster.webp (첫 프레임 · iOS 폴백)
-       · 재생/정지·비율(syncReelAspect)은 기존 talk-mode 로직 그대로 사용
    63) 출동접수 「어떤 증상인가요?」 9칸(#rk67SymGrid) + 렉카연대 접수 증상 칩(#dvSymChips)
-       → 5대 서비스(고장·정비 / 배터리 / 타이어 펑크 / 연료·급유 / 견인)를
-         흰 배경 공식 마스코트 320×320 WebP(assets/rekki-mascot/svc_*.webp)로 교체
-       · 이모지/SVG 아이콘 대신 공식 레키 이미지 · 나머지 4칸(사고·잠김·구난·기타)은 기존 유지
+       → v3 정지컷 320×320 WebP: 고장·정비 engine_repair · 타이어 펑크 tire_puncture ·
+         연료·급유 fuel_delivery · 전복·구난 mud_rescue (배터리·견인은 v2 svc_battery/svc_tow 유지)
+       · 이모지/SVG 아이콘 대신 공식 레키 이미지 · 나머지 3칸(사고·잠김·기타)은 기존 유지
    64) 프로필 아바타 레일(#rk101PfIcons)은 rk-v896-vault101.js 가 3D 50종 + 레키 31종을 직접 그림
    59·60) 홈 «말로 다 한다» 배지·음성 화면 후광 정리는 rk-v901-mascot.css 담당
-   검증 API: window.__rk901 = { ver, tv(), svc(), weather(), nextTv() }
+   검증 API: window.__rk901 = { ver, tv(), svc(), weather(), nextTv(), nextOnTap }
    ────────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  if (window.__rk901 && window.__rk901.ver === '901') return;
-  var VER = '901';
+  if (window.__rk901 && window.__rk901.ver === '904') return;
+  var VER = '904';
   var BASE = 'assets/rekki-mascot/';
 
-  /* ── 58. 공지사항 TV 재생 목록 ─────────────────────────────────────────── */
+  /* ── 58. 공지사항 TV 재생 목록 — v904: v901 2편 + v3 4편 = 총 6편 무한 루프 ── */
   var TV = {
-    clips: [BASE + '04_cheer_beacon.mp4?v=901', BASE + '08_towing_red_car.mp4?v=901'],
+    clips: [
+      BASE + '04_cheer_beacon.mp4?v=904',       /* 0 · v901 응원 경광등 */
+      BASE + '08_towing_red_car.mp4?v=904',      /* 1 · v901 빨간 차 견인 */
+      BASE + 'tire_puncture.mp4?v=904',          /* 2 · v3 타이어 펑크 긴급 수리 */
+      BASE + 'engine_repair.mp4?v=904',          /* 3 · v3 엔진 정비 */
+      BASE + 'mud_rescue.mp4?v=904',             /* 4 · v3 진흙탕 구난 */
+      BASE + 'rockstar.mp4?v=904'                /* 5 · v3 락스타 */
+    ],
     poster: BASE + 'tv_poster.webp?v=901',
-    ix: 0, v: null, switches: 0, ends: 0, last: null
+    ix: 0, v: null, switches: 0, ends: 0, taps: 0, last: null
   };
   function tvEl() { try { return document.getElementById('reelVideo'); } catch (e) { return null; } }
   function tvMark(why) {
@@ -47,10 +55,11 @@
         v.setAttribute('poster', TV.poster);
         v.setAttribute('preload', 'none');
         v.loop = false;
-        v.setAttribute('aria-label', '공지사항 TV — 공식 마스코트 레키 영상');
+        v.setAttribute('aria-label', '공지사항 TV — 공식 마스코트 레키 영상 (' + (TV.ix + 1) + '/' + TV.clips.length + ') · 탭하면 다음 편');
         v.setAttribute('data-rk901-clip', String(TV.ix));
         v.src = want;
         TV.switches++;
+        v.setAttribute('data-rk904-skip', '1');
         tvMark('apply');
       } catch (e0) { return false; }
     }
@@ -71,6 +80,20 @@
   }
   /* talk-mode.js 의 reelVideo 'ended' 핸들러가 이 훅을 먼저 부른다 →
      true 를 돌려주면 «닫기(closeReelAd)» 대신 다음 편으로 넘긴다 */
+  /* v904 — 공지사항 TV 영상 탭 1회 = 다음 클립 스킵 (공지 유리자막·소리 버튼 탭은 제외) */
+  function tvTapSkip(e) {
+    try {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#tvCastGlass') || t.closest('#reelSoundOn') || t.closest('#rk860ZoomCtl')) return;
+      var wrap = t.closest('#reelWrap');
+      if (!wrap) return;
+      e.preventDefault(); e.stopPropagation();
+      TV.taps++;
+      tvNext(true);
+      tvMark('tap-skip');
+    } catch (e0) {}
+  }
   window.__rk901Tv = {
     ended: function () {
       TV.ends++;
@@ -81,11 +104,12 @@
       return true;
     },
     next: function () { return tvNext(true); },
+    clips: function () { return TV.clips.slice(); },
     state: function () {
       var v = tvEl();
       var root = document.querySelector('.tr-root');
       return {
-        ix: TV.ix, src: TV.clips[TV.ix], switches: TV.switches, ends: TV.ends, last: TV.last,
+        ix: TV.ix, total: TV.clips.length, src: TV.clips[TV.ix], switches: TV.switches, ends: TV.ends, taps: TV.taps, last: TV.last,
         has: !!v, attr: v ? (v.getAttribute('data-rk901') || '') : '',
         cur: v ? String(v.currentSrc || v.src || '').split('/').pop().split('?')[0] : '',
         ready: v ? v.readyState : -1, paused: v ? v.paused : null,
@@ -99,13 +123,14 @@
     }
   };
 
-  /* ── 63. 5대 서비스 메뉴 — 흰 배경 공식 마스코트 ─────────────────────── */
+  /* ── 63. 5대 서비스 메뉴 — v904: v3 활동모션 정지컷 + v2 유지 2종 ──────── */
   var SVC = {
-    '정비': BASE + 'svc_repair.webp?v=901',     /* 고장·정비 */
-    '방전': BASE + 'svc_battery.webp?v=901',    /* 배터리 */
-    '빵구': BASE + 'svc_tire.webp?v=901',       /* 타이어 펑크 */
-    '비상급유': BASE + 'svc_fuel.webp?v=901',   /* 연료·급유 */
-    '견인': BASE + 'svc_tow.webp?v=901'         /* 견인 */
+    '정비': BASE + 'engine_repair.webp?v=904',      /* 고장·정비 — v3 엔진 정비 */
+    '방전': BASE + 'svc_battery.webp?v=901',        /* 배터리 — v2 유지 */
+    '빵구': BASE + 'tire_puncture.webp?v=904',      /* 타이어 펑크 — v3 타이어 펑크 */
+    '비상급유': BASE + 'fuel_delivery.webp?v=904',  /* 연료·급유 — v3 비상 급유 */
+    '구난': BASE + 'mud_rescue.webp?v=904',         /* 전복·구난 — v3 진흙탕 구난 */
+    '견인': BASE + 'svc_tow.webp?v=901'             /* 견인 — v2 유지 */
   };
   var SV = { sym67: 0, dv: 0, ticks: 0, last: null };
   function svcApply() {
@@ -165,6 +190,11 @@
   function init() {
     tvApply(false);
     svcApply();
+    try {
+      var rw = document.getElementById('reelWrap');
+      if (rw && !rw.__rk904tap) { rw.__rk904tap = 1; rw.addEventListener('click', tvTapSkip, true); }
+    } catch (eT) {}
+    try { setInterval(function () { var rw2 = document.getElementById('reelWrap'); if (rw2 && !rw2.__rk904tap) { rw2.__rk904tap = 1; rw2.addEventListener('click', tvTapSkip, true); } }, 700); } catch (eT2) {}
     try { setInterval(svcApply, 450); } catch (e0) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -178,6 +208,8 @@
     weather: weather,
     tv: window.__rk901Tv.state,
     nextTv: function () { return tvNext(true); },
+    tvClips: function () { return TV.clips.slice(); },
+    tvTapSkip: tvTapSkip,
     svc: function () {
       var g = document.getElementById('rk67SymGrid');
       var d = document.getElementById('dvSymChips');
