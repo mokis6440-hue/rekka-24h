@@ -40,6 +40,7 @@
     was67Open: false, handledClosedAt: 0,
     pipTrack: false,
     pipCompact: false,
+    pipRowTop: -1,
     ticks: 0,
     /* 67 단계 전환 유리 디졸브(0KB CSS) */
     mo67: null, last67Stage: -1, last67Html: '', glassOut: 0, glassIn: 0,
@@ -150,6 +151,27 @@
   }
 
   /* ── ③ done → 깔끔한 관제 PIP ───────────────────────────────────────── */
+  /* v892 120번 — 홈 «● 관제 중 · #번호 ×» 검은 알약: 카드 우상단 ★ 를 덮지 않게
+     «⇄ 순서 바꾸기» 와 같은 윗줄 왼쪽 빈 띠로 이동 (홈 큰화면에서만) */
+  function placePipInRow() {
+    var p = id('rk866Pip');
+    if (!p) return;
+    if (!p.classList.contains('is-on')) { S.pipRowTop = -1; return; }
+    var h = htmlEl();
+    var home = h.getAttribute('data-rko') === 'home' && h.classList.contains('rko-home-full');
+    var ob = id('rk860zOrderBtn');
+    var ok = !!(home && ob && !ob.hidden && ob.getBoundingClientRect().width > 10);
+    if (!ok) {
+      if (p.classList.contains('rk892-pip-row')) p.classList.remove('rk892-pip-row');
+      S.pipRowTop = -1;
+      return;
+    }
+    var r = ob.getBoundingClientRect();
+    var top = Math.round(r.top + (r.height - 26) / 2);
+    if (p.style.getPropertyValue('--rk892-pip-top') !== (top + 'px')) p.style.setProperty('--rk892-pip-top', top + 'px');
+    if (!p.classList.contains('rk892-pip-row')) p.classList.add('rk892-pip-row');
+    S.pipRowTop = top;
+  }
   function compactPip() {
     var p = id('rk866Pip'); if (!p || S.pipCompact) return;
     if (p.getAttribute('data-rk867') === '1') { S.pipCompact = true; return; }
@@ -459,6 +481,7 @@
       /* 관제 PIP 한 줄 컴팩트(생성 직후 1회) */
       var pp = id('rk866Pip');
       if (pp && pp.getAttribute('data-rk867') !== '1') compactPip();
+      if (pp && pp.classList.contains('is-on')) placePipInRow();   /* v892 120번 — ★ · 카드 안 됨 */
       /* PIP 탭으로 연 실시간 관제 세션에서는 67 접수 마법사 재오픈을 막는다 */
       if (S.pipTrack) {
         if (!goNowOpen()) { S.pipTrack = false; }
@@ -504,7 +527,7 @@
         locPill: clean((id('rk866CtrlLoc') || {}).textContent || ''),
         drvPill: clean((id('rk866DrvLoc') || {}).textContent || ''),
         toastTop: S.toastTop,
-        was67Open: S.was67Open, pipTrack: S.pipTrack, pipCompact: S.pipCompact,
+        was67Open: S.was67Open, pipTrack: S.pipTrack, pipCompact: S.pipCompact, pipRowTop: S.pipRowTop,
         wip: (function () { var T = window.__talk || {}; var ord = T.PF_DECK_ORDER || [], vis = T.PF_VISIBLE_ORDER || []; var c = document.querySelector('#pfDeck .tr-pf-card[data-pf="' + WIP_KEY + '"]'); return { inOrder: ord.indexOf(WIP_KEY), inVis: vis.indexOf(WIP_KEY), inDeck: !!c, centered: !!(c && c.classList.contains('is-c')), session: S.wipSession, oldBlocked: S.oldBlocked }; })(),
         decor: { wave: !!q('#rk67 .rk867-wave'), rekki: !!q('#rk67 .rk867-wave-rekki'), bubbles: document.querySelectorAll('#rk67Card .rk867-bubbles i').length },
         submitAt: S.submitAt, glass: { out: S.glassOut, in: S.glassIn, stage: S.last67Stage },

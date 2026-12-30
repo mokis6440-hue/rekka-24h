@@ -15,7 +15,11 @@
   if (window.__rk889 && window.__rk889.ver === '889') return;
 
   var VER = '889';
-  var TV_ASSET = 'assets/rekki-notice-tv-v889.png?v=889';
+  /* v892 — 실폰에서 공지사항 TV 썸네일이 깨진 이미지(작은 깨진 아이콘)로 뜨던 버그 수정:
+     · 1.6MB PNG 대신 같은 그림의 212KB WebP 를 먼저 (CDN 캐시버스트 ?v=892)
+     · 실패하면 원본 PNG(?v=892)로 한 번 더, 또 실패하면 깨진 아이콘 대신 깔끔한 폴백 그레이디언트 */
+  var TV_ASSET = 'assets/rekki-notice-tv-v892.webp?v=892';
+  var TV_FALLBACK = 'assets/rekki-notice-tv-v889.png?v=892';
   var WIP_KEYS = ['wipchat', 'wiproadview'];
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
@@ -157,7 +161,15 @@
       img.setAttribute('src', TV_ASSET);
       img.setAttribute('alt', '');
       img.setAttribute('draggable', 'false');
+      img.setAttribute('decoding', 'async');
       img.setAttribute('aria-hidden', 'true');
+      img.addEventListener('error', function () {
+        var tries = Number(img.getAttribute('data-tvtry') || '0');
+        if (tries === 0) { img.setAttribute('data-tvtry', '1'); img.setAttribute('src', TV_FALLBACK); }
+        else if (tries === 1) { img.setAttribute('data-tvtry', '2'); img.setAttribute('src', TV_FALLBACK + '&r=' + Date.now()); }
+        else { img.setAttribute('data-tvtry', '3'); img.style.display = 'none'; try { card.setAttribute('data-rk889-tverr', '1'); } catch (eT) {} }
+        S.tvRetries = (S.tvRetries || 0) + 1;
+      }, true);
       reel.parentNode.replaceChild(img, reel);
     }
     var bg = card.querySelector('.tr-pf-reelbg');

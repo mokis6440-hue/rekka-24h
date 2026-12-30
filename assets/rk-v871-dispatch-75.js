@@ -22,6 +22,7 @@
   var S = {
     ticks: 0, kb: false, vh: 0,
     waveRemoved: 0, labelPatched: 0, typoFixed: 0, errScrolls: 0,
+    reveals: 0, revealLast: null, focusEl: null, revealTimers: [],
     errLast: '', mo: null, moT: 0
   };
 
@@ -110,7 +111,11 @@
     }
   }
 
-  /* ── ⑥ 키보드 ON 감지 → 카드 위로 확장 ────────────────────────────────── */
+  /* ── ⑥ 키보드 ON 감지 → 카드 위로 확장 + visualViewport 에 고정 (v892) ────
+     v892 120번 — 실폰에서 자판이 열릴 때 레이아웃 뷰포트는 그대로(915)라
+     카드(bottom:0)가 자판 뒤로 숨어 상단이 잘렸다(1000040813).
+     → 자판이 열린 동안 #rk67 를 «보이는 영역(visualViewport)» 에 그대로 고정한다
+       (--rk67-vvh / --rk67-vvt → CSS 가 #rk67 top/height 로 사용). */
   function vvHeight() {
     var vv = window.visualViewport;
     var h = (vv && vv.height) ? vv.height : (window.innerHeight || 0);
@@ -122,10 +127,12 @@
     return w > 0 && w <= 520 && h > 0 && h <= 700 && h < w * 1.55;
   }
   function computeKb() {
+    var vv = window.visualViewport;
     var h = vvHeight();
     var kb = isKbNow(h);
     S.vh = h;
-    if (kb !== S.kb) {
+    var changed = (kb !== S.kb);
+    if (changed) {
       S.kb = kb;
       try {
         if (kb) H().setAttribute('data-rk871-kb', '1');
@@ -134,12 +141,52 @@
     }
     try {
       if (kb) {
-        var ch = Math.max(240, h - KB_TOP);
+        var vvh = Math.round((vv && vv.height) || h) || h;
+        var vvt = Math.max(0, Math.round((vv && vv.offsetTop) || 0));
+        if (!isFinite(vvt) || vvt > Math.max(0, (window.innerHeight || vvh) - vvh)) vvt = 0;   /* 기종별 이상 offset 보정 */
+        var ch = Math.max(240, vvh - KB_TOP);
         if (H().style.getPropertyValue('--rk871-ch75-h') !== (ch + 'px')) H().style.setProperty('--rk871-ch75-h', ch + 'px');
-      } else if (H().style.getPropertyValue('--rk871-ch75-h')) {
-        H().style.removeProperty('--rk871-ch75-h');
+        if (H().style.getPropertyValue('--rk67-vvh') !== (vvh + 'px')) H().style.setProperty('--rk67-vvh', vvh + 'px');
+        if (H().style.getPropertyValue('--rk67-vvt') !== (vvt + 'px')) H().style.setProperty('--rk67-vvt', vvt + 'px');
+        if (changed) scheduleReveal();
+      } else {
+        if (H().style.getPropertyValue('--rk871-ch75-h')) H().style.removeProperty('--rk871-ch75-h');
+        if (H().style.getPropertyValue('--rk67-vvh')) H().style.removeProperty('--rk67-vvh');
+        if (H().style.getPropertyValue('--rk67-vvt')) H().style.removeProperty('--rk67-vvt');
+        if (changed) scheduleReveal();
       }
     } catch (e1) {}
+  }
+
+  /* ── ⑥b 포커스된 입력칸(라벨 포함)을 카드 안에 온전히 보이게 — 상단 잘림 0 (v892) ── */
+  function scheduleReveal() {
+    for (var i = 0; i < S.revealTimers.length; i++) { try { clearTimeout(S.revealTimers[i]); } catch (e0) {} }
+    S.revealTimers = [60, 260, 520, 820].map(function (ms) { return setTimeout(revealFocused, ms); });
+  }
+  function revealFocused() {
+    try {
+      if (!rk67Open()) return;
+      var el = S.focusEl;
+      if (!el || !el.isConnected || document.activeElement !== el) return;
+      var body = id('rk67Body'); if (!body) return;
+      var br = body.getBoundingClientRect();
+      if (br.height < 20) return;
+      var lab = (el.closest && el.closest('label')) || el;
+      var padTop = 8, limitBot = br.bottom - 8;
+      var sub = id('rk67Submit');
+      if (sub) { var sr = sub.getBoundingClientRect(); if (sr.height > 1 && sr.top > br.top + 30) limitBot = Math.min(limitBot, sr.top - 6); }
+      var lr = lab.getBoundingClientRect();
+      var delta = 0;
+      if (lr.top < br.top + padTop) delta = lr.top - (br.top + padTop);
+      else if (lr.bottom > limitBot) delta = lr.bottom - limitBot;
+      if (Math.abs(delta) >= 1) {
+        var before = body.scrollTop;
+        body.scrollTop = Math.max(0, body.scrollTop + delta);
+        if (Math.abs(body.scrollTop - before) >= 1) S.reveals++;
+      }
+      var ar = lab.getBoundingClientRect();
+      S.revealLast = { top: Math.round(ar.top), bottom: Math.round(ar.bottom), bodyTop: Math.round(br.top), bodyBottom: Math.round(br.bottom), clipTop: ar.top < br.top - 0.5, clipBot: ar.bottom > br.bottom + 0.5, scroll: Math.round(body.scrollTop), at: Date.now() };
+    } catch (eR) { S.revealErr = String(eR && eR.message || eR); }
   }
 
   /* ── 옵저버: 3/3 렌더 · 안내문 표시를 즉시 잡는다 ─────────────────────── */
@@ -190,8 +237,16 @@
         }
       }, true);
     } catch (e0) {}
+    try {
+      /* v892 — 입력칸 포커스/자판 열림 시 라벨 포함 온전히 보이게 */
+      document.addEventListener('focusin', function (e) {
+        var t = e.target;
+        if (!t || !t.closest || t.tagName !== 'INPUT' || !t.closest('#rk67Body')) return;
+        S.focusEl = t; scheduleReveal();
+      }, true);
+    } catch (e0b) {}
     try { window.addEventListener('resize', computeKb); } catch (e1) {}
-    try { if (window.visualViewport) window.visualViewport.addEventListener('resize', computeKb); } catch (e2) {}
+    try { if (window.visualViewport) { window.visualViewport.addEventListener('resize', computeKb); window.visualViewport.addEventListener('scroll', computeKb); } } catch (e2) {}
     computeKb();
     tick();
     try { setInterval(tick, 120); } catch (e3) {}
@@ -219,7 +274,7 @@
   }
   window.__rk871_75 = {
     version: V,
-    ensureErr: ensureErr, computeKb: computeKb,
+    ensureErr: ensureErr, computeKb: computeKb, revealFocused: revealFocused,
     state: function () {
       var loc = id('rk67Loc'), live = id('rk67LiveRow'), dot = live ? live.querySelector('i') : null, snd = id('rk8681Snd');
       var card = id('rk67Card'), body = id('rk67Body'), err = id('rk67Err'), sub = id('rk67Submit'), back = id('rk67Back');
@@ -258,6 +313,7 @@
           carPlaceholder: car ? (car.getAttribute('placeholder') || '') : ''
         },
         submitText: sub ? clean(sub.textContent) : '', typo: typo,
+        reveals: S.reveals, revealLast: S.revealLast, revealErr: S.revealErr || '', focusId: S.focusEl ? S.focusEl.id : '', activeId: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : '',
         err: eR ? { text: clean(err.textContent), rect: eR, vis: eVis, overlapSubmit: ovArea(eVis, sR), overlapBack: ovArea(eVis, kR), overlapSubmitRaw: ovArea(eR, sR) } : null,
         scrolls: S.errScrolls, patched: S.labelPatched, typoFixed: S.typoFixed
       };

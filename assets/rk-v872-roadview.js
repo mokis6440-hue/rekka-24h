@@ -1035,6 +1035,7 @@
   window.__rk872 = {
     version: VERSION, WIP_KEY: WIP_KEY, HYST: HYST, FWD_DEG: FWD_DEG, NAV_KEY: NAV_KEY, NAV_DEFS: NAV_DEFS,
     open: open, close: close, ensureWidget: ensureWidget, buildDom: buildDom,
+    renderMap: renderMap,   /* v892 118b — 무대 크기 변할 때 지도 타일 재그리기 (rk-v891-roadview-118.js 가 Remize 후 호출) */
     openFs: openFs, closeFs: closeFs,
     selectNav: selectNav, navHref: navHref, webHref: webHref,
     refresh: function (why) { reorder('force'); renderMap(); if (S.open && !S.attempt && S.phase !== 'mini') { if (S.items.length) { var c = nextCandidate(); if (c) attach(c, S.phase === 'pill'); } else fetchCandidates(why || 'refresh'); } return state(); },

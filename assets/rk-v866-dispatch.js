@@ -821,7 +821,9 @@
   function enhance67Stage2(st) {
     var body = id('rk67Body'); if (!body) return;
     var mode = st.mode || 'guest';
-    if (body.getAttribute('data-rk866-mode') !== mode) {
+    /* v892 120번 — 3/3 이 다시 그려지면(data-rk866-mode 속성은 남아 있음) 비회원 안내 박스가 사라져
+       50% 카드에 어색한 빈 틈이 생기던 버그 수정: 안내 박스(#rk866ModeNotice)가 없으면 다시 넣는다 */
+    if (body.getAttribute('data-rk866-mode') !== mode || !id('rk866ModeNotice')) {
       body.setAttribute('data-rk866-mode', mode);
       var oldN = id('rk866ModeNotice'); if (oldN) oldN.remove();
       var sum = id('rk67Sum');

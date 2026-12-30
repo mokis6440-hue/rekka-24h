@@ -293,10 +293,27 @@
     try { window.__rk86Back = { to: 'fullmap', at: now(), stack: stack ? stack.map(function (x) { return x.key; }) : [] }; } catch (e3) {}
     return true;
   }
+  /* v892 120번 — 접수 연결 중(3)·완료(4)에는 뒤로가기로도 안 닫힌다(시트 잠금).
+     연결 중 뒤로가기는 막고 스택 한 겹을 다시 깔아 다음 뒤로가기까지 막는다. */
+  function relock67() {
+    try {
+      var t = window.__talk; if (!t || !t.rkStack) return;
+      var s = st67(); if (!s || !s.open || s.stage !== 3) return;
+      if (findStackIdx('rk67') < 0) t.rkStack.push({ key: 'rk67', closeFn: stackClose67 });
+      try { if (history && history.pushState) history.pushState({ rkTalk: 1, d: t.rkStack.length, k: 'rk67' }, '', location.href); } catch (eP) {}
+    } catch (e0) {}
+  }
   function stackClose67() {
     var s = st67(); if (!s || !s.open) return;
     if (s.stage === 0) { try { window.__rk67.close(); } catch (e0) {} S.backSteps++; try { window.__rk86Back = { to: 'fullmap', via: 'history', at: now() }; } catch (e1) {} return; }
     if (s.stage > 0 && s.stage < 3) { try { window.__rk67.back(); } catch (e2) {} return; }
+    if (s.stage === 3) {   /* 접수 연결 중 — 잘못된 뒤로가기로 홈에 튕기지 않게 잠금 */
+      try { window.__rk86Locked = { at: now(), stage: 3 }; } catch (eL) {}
+      setTimeout(relock67, 40);
+      return;
+    }
+    /* 완료(4) — 사용자가 직접 뒤로가기 : [← 뒤로] 버튼과 같은 정리 */
+    try { if (window.__rk866 && window.__rk866.hidePip) window.__rk866.hidePip(); } catch (eP2) {}
     try { window.__rk67.close(); } catch (e3) {}
     try { if (window.__talk && window.__talk.closeGoNow) window.__talk.closeGoNow(); } catch (e4) {}
   }

@@ -256,6 +256,91 @@
   #rk891RouteCard:not([hidden]) ~ #rk872Fb { bottom: 132px; }
 }
 
+/* ══════════════════════════════════════════════════════════════════════════════
+   v892 — 118b: 상단 미니 CCTV «풀폭» + 실폰 버그 3종 (검색 안내문 플로팅 · ← 뒤로 안전영역)
+   ──────────────────────────────────────────────────────────────────────────────
+   ① .rk872-layer / .rk872-mini — 지도 무대 위 가장자리까지 좌우 여백 0 · object-fit:cover
+      (높이 412 → 176px · 360 → 152px · 키보드 열림(지도 말림) → 132 / 118px)
+   ② #rk891Hint — 흐름(height)을 차지하지 않는 «지도 위 플로팅 토스트»
+      (검색창 바로 위 · 도착지 카드가 떠 있으면 그 위로 살짝 · 레키 마이크·← 뒤로 밀림 0)
+   ③ 하단 ← 뒤로 — 안전영역(env(safe-area-inset-bottom)) 안에 여유 확보
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 상단 CCTV 레이어 — 지도 무대 맨 위 가장자리까지 꽉 ─────────────────── */
+.rk872-root.rk-shell.rk-shell-light .rk872-layer {
+  top: 0 !important; left: 0 !important; right: 0 !important;
+  width: 100% !important; max-width: none !important;
+  transform: none !important; padding: 0 !important;
+  justify-content: center !important; align-items: flex-start !important;
+  z-index: 24 !important;
+}
+.rk872-root.rk-shell.rk-shell-light .rk872-layer .rk872-mini {
+  flex: 0 0 auto !important;
+  width: 100% !important; max-width: none !important; min-width: 0 !important;
+  height: 176px !important; aspect-ratio: auto !important;
+  border-radius: 0 0 16px 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .55) !important;
+  box-shadow: 0 12px 26px -14px rgba(4, 25, 60, .62) !important;
+  transform-origin: 50% 0%;
+}
+.rk872-root .rk872-mini .rk872-vid,
+.rk872-root .rk872-mini .rk872-img {
+  width: 100% !important; height: 100% !important; max-width: none !important;
+  object-fit: cover !important; object-position: 50% 50% !important;
+}
+.rk872-root .rk872-mini .rk872-cap {
+  padding: 30px 12px 9px !important; gap: 3px !important;
+  background: linear-gradient(180deg, rgba(4, 16, 34, 0) 0%, rgba(4, 16, 34, .34) 38%, rgba(4, 16, 34, .84) 100%) !important;
+}
+.rk872-root .rk872-mini .rk872-name { font-size: 14px !important; letter-spacing: -.3px !important; }
+.rk872-root .rk872-mini .rk872-meta { font-size: 11px !important; gap: 6px !important; }
+.rk872-root .rk872-mini .rk872-livedot { width: 7px !important; height: 7px !important; flex: 0 0 7px !important; }
+.rk872-root .rk872-mini .rk872-cat { padding: 0 6px !important; border-radius: 5px !important; }
+.rk872-root .rk872-mini .rk872-srcbadge { font-size: 10.5px !important; padding: 1px 7px !important; border-radius: 6px !important; }
+.rk872-root .rk872-mini .rk872-expand {
+  top: 8px !important; right: 8px !important;
+  width: 32px !important; height: 32px !important; border-radius: 10px !important;
+  font-size: 16px !important;
+  background: rgba(6, 20, 40, .5) !important;
+  border: 1px solid rgba(255, 255, 255, .62) !important;
+}
+/* 2화면 «영상 대기 중» 슬림 알약은 그대로 위 여백 10px 유지 */
+.rk872-root.rk-shell.rk-shell-light .rk872-layer .rk872-pill { margin-top: 10px !important; }
+@media (max-width: 380px) {
+  .rk872-root.rk-shell.rk-shell-light .rk872-layer .rk872-mini { height: 152px !important; }
+  .rk872-root .rk872-mini .rk872-name { font-size: 13px !important; }
+  .rk872-root .rk872-mini .rk872-meta { font-size: 10px !important; }
+}
+/* 키보드 열림(지도가 말릴 때) — CCTV 도 낮아져 경로·검색 영역 확보 */
+.rk872-root.rk-shell.rk-shell-light.rk891-kb .rk872-layer .rk872-mini { height: 132px !important; }
+@media (max-width: 380px) {
+  .rk872-root.rk-shell.rk-shell-light.rk891-kb .rk872-layer .rk872-mini { height: 118px !important; }
+}
+
+/* ── ② 검색 안내문 — 흐름(height) 차지 금지! 지도 아래쪽에 떠 있는 토스트 ── */
+.rk891-search .rk891-hint {
+  position: absolute !important;
+  left: 2px !important; right: 2px !important;
+  bottom: calc(100% + 8px + var(--rk891-hint-lift, 0px)) !important;
+  margin: 0 !important;
+  z-index: 46;
+  pointer-events: none;
+  word-break: keep-all; overflow-wrap: anywhere;
+  box-shadow: 0 12px 26px -12px rgba(6, 30, 70, .55) !important;
+}
+.rk891-search .rk891-hint[hidden] { display: none !important; }
+/* 카운트다운 알약 — 안내문이 떠 있으면 그 위로 */
+.rk891-search .rk891-hint:not([hidden]) ~ .rk891-cd {
+  bottom: calc(100% + 58px + var(--rk891-hint-lift, 0px)) !important;
+}
+
+/* ── ③ 하단 ← 뒤로 — 안전영역(제스처바·내비바) 안에 여유 ──────────────────── */
+.rk872-root .rk891-foot {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.rk872-root .rk891-back.rk-shell-back { margin-bottom: 2px; }
+
 /* ── 7) 모션 줄이기 ─────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .rk891-mic::before, .rk891-wave, .rk891-siren, .rk891-ring::after, .rk891-search-pill.is-pulse { animation: none !important; }

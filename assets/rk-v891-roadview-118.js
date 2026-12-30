@@ -8,12 +8,17 @@
        → «목적지를 먼저 입력하거나 레키 마이크로 말씀해 주세요» + 검색창 펄스·포커스
    · 키보드 말림(#219650) : visualViewport resize/scroll + 검색창 focus/blur → html.rk891-kb
        지도 --rk891-map-h 를 «남은 높이»로 줄이고(transition height .2s) 하단 마이크 줄 숨김 → 검색창이 자판 바로 위에 딱
-   검증 API: window.__rk891 = { ver, state(), search(t), voiceText(t), clear(), setDest(d), launch(src, dry), guardPrompt(why), vvApply() }
+   v892 118b — 실폰 버그 3종 수정:
+     · 검색 안내문(#rk891Hint) = 지도 위 플로팅 토스트 (흐름 높이 0 → 레키 마이크·← 뒤로 안 밀림)
+     · 한국 도로명·지번 지오코딩 정규화(«정재로1길14» → «정재로1길 14» · «목감동 204-8» → «목감동 204-8» + 현위치 시군 접두 + 동→시군 추론) · 전체 8초 타임아웃
+     · 지도 타일 100% 채움 — 무대 크기 변할 때마다 __rk872.renderMap() 재그리기(ResizeObserver + 220ms 디바운스)
+   검증 API: window.__rk891 = { ver, state(), search(t), voiceText(t), clear(), setDest(d), launch(src, dry), guardPrompt(why), vvApply(), norm(q) }
 */
 (function () {
   'use strict';
-  if (window.__rk891 && window.__rk891.ver === '891') return;
-  var VER = '891';
+  if (window.__rk891 && window.__rk891.ver === '892') return;
+  var VER = '892';
+  var GEO_WHEN = 'https://rekka-fleet.mokis6440.workers.dev/api/geo/where';
   var HINT_GUARD = '목적지를 먼저 입력하거나 레키 마이크로 말씀해 주세요';
 
   var S = {
@@ -23,7 +28,9 @@
     listening: false, rec: null, recStartedAt: 0, voiceLast: '', voiceErr: '',
     cdLeft: 0, cdTimer: 0, cdActive: false,
     fullH: 0, kb: false, vv: null, mapH: 0, lastZoom: 0, drewKey: '', mapTiles: 0,
-    alphaTries: 0, micVok: false
+    alphaTries: 0, micVok: false,
+    searchSeq: 0, region: null, regionAt: 0, geoInfo: null,
+    renderedKey: '', mapRedraws: 0
   };
 
   /* ── 0. 작은 도구 ──────────────────────────────────────────────────────── */
@@ -66,13 +73,29 @@
     return { lat: 37.3345, lng: 126.8636 };
   }
 
-  /* ── 1. 안내문 (검색창 아래) ───────────────────────────────────────────── */
+  /* ── 1. 안내문 (지도 아래쪽 플로팅 토스트 — 흐름 높이 0) ──────────────── */
+  function hintLift() {
+    var card = id('rk891RouteCard');
+    if (!card || card.hidden) return 0;
+    var r = card.getBoundingClientRect();
+    return (r.height > 1) ? Math.round(r.height) + 10 : 0;
+  }
+  function syncHintLift() {
+    var el = id('rk891Hint'); if (!el || el.hidden) return;
+    var lf = hintLift();
+    if (el.getAttribute('data-lift') !== String(lf)) {
+      el.setAttribute('data-lift', String(lf));
+      el.style.setProperty('--rk891-hint-lift', lf + 'px');
+    }
+  }
   function showHint(msg, kind, ms) {
     var el = id('rk891Hint'); if (!el) return;
     clearTimeout(S.hintTimer);
     if (!msg) { el.hidden = true; el.textContent = ''; el.className = 'rk891-hint'; return; }
     el.textContent = msg; el.hidden = false;
     el.className = 'rk891-hint' + (kind === 'err' ? ' is-err' : (kind === 'ok' ? ' is-ok' : ''));
+    el.setAttribute('data-lift', '');
+    syncHintLift();
     if (ms) S.hintTimer = setTimeout(function () { var e2 = id('rk891Hint'); if (e2 && e2.textContent === msg) e2.hidden = true; }, ms);
     vvApply();
   }
@@ -95,26 +118,171 @@
     return true;
   }
 
-  /* ── 3. 지오코딩 (기존 __talk.geocodePlace 재사용 · 없으면 Nominatim 폴백) ── */
-  function fallbackNominatim(q) {
-    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&accept-language=ko&countrycodes=kr&q=' + encodeURIComponent(q);
-    return fetchAbort(u, { headers: { 'Accept': 'application/json' } }, 7000).then(function (r) { return r.ok ? r.json() : null; }).then(function (arr) {
+  /* ── 3. 지오코딩 ──────────────────────────────────────────────────────────
+     v892 — 실폰 버그 수정:
+       · 한국 도로명·지번 붙여쓰기 정규화 («정재로1길14» → «정재로1길 14» · «목감동204-8» → «목감동 204-8»)
+       · 변형 질의 순차 시도: 띄어쓴 것 → 원문 → 현위치 시군 접두(«안산시 정재로1길 14») →
+         동/읍/면 이름으로 시군 추론(«목감동 204-8» → «목감동» → «시흥시 목감동 204-8»)
+       · 전체 예산 8초 — «목적지 찾는 중…» 무한 대기 0
+       · 장소명(안산역 등)은 기존 앱 지오코더 __talk.geocodePlace 우선(기존 동작 유지) */
+  function raceTimeout(p, ms) {
+    return new Promise(function (res) {
+      var done = false, tid = setTimeout(function () { if (!done) { done = true; res(null); } }, Math.max(200, ms || 0));
+      Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(tid); res(v || null); } }, function () { if (!done) { done = true; clearTimeout(tid); res(null); } });
+    });
+  }
+  function addrLike(q) {
+    var s = clean(q).replace(/\s+/g, '');
+    if (/(로|길)\d+/.test(s)) return true;            /* 정재로1길14 · 성호로28 */
+    if (/(동|읍|면|리)\d/.test(s)) return true;       /* 목감동204-8 */
+    if (/\d{1,4}-\d{1,4}/.test(s)) return true;       /* 204-8 */
+    if (/^[가-힣]{1,6}\d{1,4}$/.test(s)) return true; /* 부곡동20 */
+    return false;
+  }
+  function normalizeKoAddr(q) {
+    var s = clean(q);
+    s = s.replace(/([가-힣]+(?:로|길)\d+길)\s*(\d+(?:-\d+)?)/g, '$1 $2');       /* 정재로1길14 → 정재로1길 14 */
+    s = s.replace(/([가-힣]+(?:로|길))\s*(\d+(?:-\d+)?)(?!\s*길)/g, '$1 $2');   /* 성호로28 → 성호로 28 (…길 은 그대로) */
+    s = s.replace(/([가-힣]{2,}(?:동|읍|면|리))\s*(\d+(?:-\d+)?)/g, '$1 $2');  /* 목감동204-8 → 목감동 204-8 */
+    s = s.replace(/([가-힣])(\d+(?:-\d+)?)\s*$/, '$1 $2');                     /* 끝에 붙은 번호(정재로 1길14 → 정재로 1길 14) */
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function regionPrefixes() {
+    var w = S.region, out = [];
+    if (!w || !w.city) return out;
+    var city = clean(w.city), gu = clean(w.gu || '');
+    if (gu && /(구|군)$/.test(gu)) { out.push(city + ' ' + gu); out.push(city); }
+    else out.push(city);
+    return out;
+  }
+  function loadRegion() {
+    if (S.region && (now() - S.regionAt) < 300000) return Promise.resolve(S.region);
+    var cur = curPos();
+    var u = GEO_WHEN + '?lat=' + Number(cur.lat).toFixed(5) + '&lng=' + Number(cur.lng).toFixed(5);
+    return raceTimeout(fetchAbort(u, { cache: 'no-store', headers: { 'Accept': 'application/json' } }, 2200).then(function (r) { return r.ok ? r.json() : null; }), 2400).then(function (j) {
+      if (j && j.ok !== false && (j.city || j.name)) {
+        S.region = { city: clean(j.city || ''), gu: clean(j.gu || ''), name: clean(j.name || '') };
+        S.regionAt = now();
+      }
+      return S.region;
+    }).catch(function () { return S.region; });
+  }
+  function niceAddrName(dn, fb) {
+    var t = String(dn || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var num = '', road = '', dong = '', city = '', gu = '';
+    for (var i = 0; i < t.length; i++) {
+      var x = t[i];
+      if (!num && /^\d+(-\d+)?$/.test(x)) num = x;
+      else if (!road && /(로|길)$/.test(x)) road = x;
+      else if (!dong && /(동|읍|면|리)$/.test(x) && x.length >= 2) dong = x;
+      else if (!gu && /구$/.test(x) && x.length >= 2) gu = x;
+      else if (!city && /(시|군)$/.test(x) && x.length >= 2) city = x;
+    }
+    if (road) return clean([city, dong, road, num].filter(Boolean).join(' ')) || fb;
+    if (dong) return clean([city, dong].filter(Boolean).join(' ')) || fb;
+    return t[0] || fb;
+  }
+  function nominatimOne(term, ms) {
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ko&countrycodes=kr&q=' + encodeURIComponent(term);
+    return fetchAbort(u, { headers: { 'Accept': 'application/json' } }, ms || 5000).then(function (r) { return r.ok ? r.json() : null; }).then(function (arr) {
       if (!arr || !arr.length) return null;
-      var b = arr[0], la = parseFloat(b.lat), ln = parseFloat(b.lon != null ? b.lon : b.lng);
-      if (!isFinite(la) || !isFinite(ln)) return null;
-      return { lat: la, lng: ln, name: String(b.display_name || q).split(',')[0].trim() || q };
+      var best = null, bestScore = 1e9, cur = curPos();
+      for (var i = 0; i < arr.length; i++) {
+        var b = arr[i], la = parseFloat(b.lat), ln = parseFloat(b.lon != null ? b.lon : b.lng);
+        if (!isFinite(la) || !isFinite(ln)) continue;
+        var cls = String(b.class || b.category || ''), typ = String(b.type || '');
+        var score = haversine(cur, { lat: la, lng: ln });
+        if (cls === 'natural' || /^(peak|mountain|volcano|hill|ridge)$/.test(typ)) score += 200;
+        if (typ === 'administrative') score += 4;   /* 동·면 중심보다 건물·도로 주소를 우선 */
+        if (score < bestScore) { bestScore = score; best = b; best._la = la; best._ln = ln; }
+      }
+      if (!best) return null;
+      return { lat: best._la, lng: best._ln, name: niceAddrName(best.display_name, term), _dn: String(best.display_name || ''), _q: term, _via: 'nominatim' };
     }).catch(function () { return null; });
+  }
+  function geocodeAddr(q, budgetMs) {
+    var started = now();
+    var dl = started + (budgetMs || 6500);
+    var left = function () { return dl - now(); };
+    var spaced = normalizeKoAddr(q);
+    var info = { q: q, spaced: spaced, tried: [], variants: [], via: '', at: started };
+    S.geoInfo = info;
+    function step(term, ms) {
+      if (left() < 350) return Promise.resolve(null);
+      term = clean(term);
+      if (!term || info.tried.indexOf(term) >= 0) return Promise.resolve(null);
+      info.tried.push(term);
+      /* Nominatim 공개 정책(초당 1회) — 질의 사이 최소 450ms 간격 */
+      var wait = Math.max(0, 450 - (now() - (S.geoLastAt || 0)));
+      return new Promise(function (res) { setTimeout(res, wait); }).then(function () {
+        if (left() < 300) return null;
+        S.geoLastAt = now();
+        return nominatimOne(term, Math.max(500, Math.min(ms || 3500, left())));
+      });
+    }
+    var dongM = q.match(/([가-힣]{2,}(?:동|읍|면|리))(?![가-힣])/);
+    var dong = dongM ? dongM[1] : '';
+    var hasLot = /(동|읍|면|리)\s*\d/.test(spaced);   /* «목감동 204-8» 식 지번 — 다른 시·군 동일 수 있어 접두 생략 */
+    return loadRegion().then(function () {
+      var variants = [];
+      function add(v) { v = clean(v); if (v && variants.indexOf(v) < 0) variants.push(v); }
+      add(spaced);
+      if (!hasLot) {
+        var pref = regionPrefixes();
+        for (var i = 0; i < pref.length; i++) add(pref[i] + ' ' + spaced);
+      }
+      if (q !== spaced) add(q);
+      info.variants = variants.slice();
+      var chain = Promise.resolve(null);
+      variants.forEach(function (v) {
+        chain = chain.then(function (f) { if (f) return f; return step(v, 3500); });
+      });
+      return chain.then(function (f) {
+        if (f) return f;
+        /* 동/읍/면 이름으로 시·군 추론 («목감동 204-8» → «목감동» → 시흥시 → «시흥시 목감동 204-8») */
+        if (!dong) return null;
+        return step(dong, 2800).then(function (r) {
+          if (!r) return null;
+          var dnToks = String(r._dn || '').split(',').map(function (s) { return s.trim(); });
+          var city = '';
+          for (var k = 0; k < dnToks.length; k++) if (/(시|군)$/.test(dnToks[k]) && dnToks[k].length >= 2) { city = dnToks[k]; break; }
+          if (!city) return null;
+          var v2 = [city + ' ' + spaced];
+          if (q !== spaced) v2.push(city + ' ' + q);
+          var c2 = Promise.resolve(null);
+          v2.forEach(function (v) { c2 = c2.then(function (x) { if (x) return x; return step(v, 2800); }); });
+          return c2;
+        });
+      });
+    }).then(function (g) {
+      info.result = g ? { name: g.name, lat: g.lat, lng: g.lng } : null;
+      info.ms = now() - started;
+      return g;
+    });
+  }
+  function geocodePlaceFast(q, ms) {
+    var t = window.__talk;
+    if (!t || typeof t.geocodePlace !== 'function') return Promise.resolve(null);
+    try {
+      return raceTimeout(Promise.resolve().then(function () { return t.geocodePlace(q, curPos()); }), ms || 6000).then(function (g) {
+        return (g && isFinite(Number(g.lat)) && isFinite(Number(g.lng))) ? g : null;
+      });
+    } catch (e0) { return Promise.resolve(null); }
   }
   function geocode(q) {
     q = clean(q);
     if (!q) return Promise.resolve(null);
-    var cur = curPos(), t = window.__talk;
-    if (t && typeof t.geocodePlace === 'function') {
-      try {
-        return Promise.resolve(t.geocodePlace(q, cur)).catch(function () { return null; }).then(function (g) { return g || fallbackNominatim(q); });
-      } catch (e0) { return fallbackNominatim(q); }
+    if (addrLike(q)) {
+      /* 주소형 — 정규화 질의를 먼저 6.5초 예산으로, 실패하면 기존 지오코더 1.2초 */
+      return geocodeAddr(q, 6500).then(function (g) {
+        if (g) return g;
+        return geocodePlaceFast(normalizeKoAddr(q), 1200);
+      });
     }
-    return fallbackNominatim(q);
+    return geocodePlaceFast(q, 6000).then(function (g) {
+      if (g) return g;
+      return geocodeAddr(q, 2200);
+    });
   }
 
   /* ── 4. 도착지 확정 · 경로 노선 · 미니 확인 카드 ────────────────────────── */
@@ -247,11 +415,14 @@
     if (q && term != null) q.value = term;
     updateClear();
     if (!text) { showHint(HINT_GUARD, 'err', 2600); return Promise.resolve(null); }
+    var seq = ++S.searchSeq;
     S.geocoding = true;
+    S.lastSearch = { term: text, norm: normalizeKoAddr(text), addr: addrLike(text), at: now() };
     showHint('목적지 찾는 중…', 'ok', 9000);
-    return geocode(text).then(function (g) {
+    return raceTimeout(geocode(text), 8600).then(function (g) {
+      if (seq !== S.searchSeq) return null;
       S.geocoding = false;
-      if (!g) { showHint('목적지를 찾지 못했어요. 주소·지번·장소명을 다시 확인해 주세요.', 'err', 3600); return null; }
+      if (!g || !isFinite(Number(g.lat)) || !isFinite(Number(g.lng))) { showHint('목적지를 찾지 못했어요. 주소·지번·장소명을 다시 확인해 주세요.', 'err', 3600); return null; }
       var d = { name: clean(g.name || text), lat: Number(g.lat), lng: Number(g.lng) };
       if (q) q.value = d.name;
       updateClear();
@@ -316,11 +487,13 @@
     var q = cleanVoiceQuery(raw);
     var input = id('rk891Q'); if (input) input.value = q;
     updateClear();
+    var seq = ++S.searchSeq;
     S.geocoding = true;
     showHint('«' + q + '» 찾는 중…', 'ok', 9000);
-    return geocode(q).then(function (g) {
+    return raceTimeout(geocode(q), 8600).then(function (g) {
+      if (seq !== S.searchSeq) return null;
       S.geocoding = false;
-      if (!g) { showHint('«' + q + '» 목적지를 찾지 못했어요. 다시 말씀해 주세요.', 'err', 3200); return null; }
+      if (!g || !isFinite(Number(g.lat)) || !isFinite(Number(g.lng))) { showHint('«' + q + '» 목적지를 찾지 못했어요. 다시 말씀해 주세요.', 'err', 3200); return null; }
       var d = { name: clean(g.name || q), lat: Number(g.lat), lng: Number(g.lng) };
       if (input) input.value = d.name;
       updateClear();
@@ -367,7 +540,40 @@
     return { ok: !!(after.counters && after.counters.navStarts > before), href: after.href, navStarts: after.counters ? after.counters.navStarts : 0, dest: after.dest, via: src || '' };
   }
 
-  /* ── 9. 키보드 말림 — visualViewport 실측으로 지도 높이(--rk891-map-h) 계산 ── */
+  /* ── 9. 지도 무대 크기 추적 — 타일 100% 채움 (v892) ────────────────────────
+     무대(#rk872Stage) 높이가 CSS 변수(--rk891-map-h · transition .2s)로 바뀔 때
+     기존 renderMap 타일은 옛 높이만큼만 그려져 지도 아래가 창백한 하늘색으로 남았다.
+     ResizeObserver + 220ms 디바운스로 크기가 «멈춘» 순간 __rk872.renderMap() 재그리기. */
+  var redrawT = 0;
+  function stageKey() {
+    var st = id('rk872Stage'); if (!st) return '';
+    return st.clientWidth + 'x' + st.clientHeight;
+  }
+  function redrawMap(forceRoute) {
+    if (!S.open) return;
+    try { if (window.__rk872 && typeof window.__rk872.renderMap === 'function') window.__rk872.renderMap(); } catch (e0) {}
+    if (forceRoute && S.dest) { try { drawRoute(true); } catch (e1) {} }
+  }
+  function scheduleRedraw() {
+    if (redrawT) { clearTimeout(redrawT); redrawT = 0; }
+    redrawT = setTimeout(function () {
+      redrawT = 0;
+      if (!S.open) return;
+      var k = stageKey(); if (!k || k === '0x0') return;
+      if (k === S.renderedKey) return;
+      S.renderedKey = k;
+      S.mapRedraws++;
+      redrawMap(true);
+    }, 220);
+  }
+  function installStageRO() {
+    var st = id('rk872Stage');
+    if (!st || !window.ResizeObserver || st.__rk891ro) return;
+    st.__rk891ro = 1;
+    try { new ResizeObserver(function () { scheduleRedraw(); }).observe(st); } catch (e0) {}
+  }
+
+  /* ── 9b. 키보드 말림 — visualViewport 실측으로 지도 높이(--rk891-map-h) 계산 ── */
   function vvApply() {
     try {
       var root = id('rk872Root'); if (!root || !S.open) return;
@@ -387,12 +593,14 @@
       if (search) { var cs = getComputedStyle(search); mTop = parseFloat(cs.marginTop) || 0; }
       var searchH = search ? search.getBoundingClientRect().height : 62;
       var h = kb ? Math.max(120, Math.round(vh - stTop - mTop - searchH)) : Math.round(vh * 0.65);
+      var prevH = S.mapH;
       root.style.setProperty('--rk891-vvh', vh + 'px');
       root.style.setProperty('--rk891-vvt', vt + 'px');
       root.style.setProperty('--rk891-map-h', h + 'px');
       if (root.classList.contains('rk891-kb') !== kb) root.classList.toggle('rk891-kb', kb);
       S.kb = kb; S.mapH = h;
       S.vv = { h: vh, top: vt, kb: kb, mapH: h, topH: Math.round(stTop), searchH: Math.round(searchH), fullH: S.fullH, focused: focused };
+      if (prevH !== h || kb) scheduleRedraw();
       if (S.dest && !kb && S.drewKey.indexOf('|kb') > 0) drawRoute(false);
     } catch (e0) {}
   }
@@ -448,8 +656,11 @@
     showHint('', '', 0); updateClear(); cancelCountdown(true); setListening(false);
     bind();      /* rk872.open() → buildDom() 이 끝난 뒤에야 검색창·마이크·길안내 요소가 생기므로 여기서 다시 바인딩(idempotent) */
     micInit();
+    installStageRO();
+    S.renderedKey = '';
     vvApply();
     setTimeout(vvApply, 60); setTimeout(vvApply, 350);
+    setTimeout(scheduleRedraw, 80); setTimeout(scheduleRedraw, 420); setTimeout(scheduleRedraw, 720);
   }
   function onClose() {
     if (!S.open) return;
@@ -484,7 +695,7 @@
     var openNow = !!(root && !root.hidden);
     if (openNow && !S.open) onOpen();
     else if (!openNow && S.open) onClose();
-    if (S.open) { vvApply(); syncDest(); }
+    if (S.open) { vvApply(); syncDest(); syncHintLift(); }
   }
 
   /* ── 12. 이벤트 ────────────────────────────────────────────────────────── */
@@ -536,7 +747,9 @@
       q: q ? q.value : '', dest: S.dest, route: S.route ? { km: S.route.km, min: S.route.min, straight: !!S.route.straight, pts: S.route.coords.length } : null,
       routeLoading: S.routeLoading, geocoding: S.geocoding,
       meta: (id('rk891Meta') || {}).textContent || '', destLabel: (id('rk872Dest') || {}).textContent || '',
-      hint: hint ? { shown: vis(hint), text: clean(hint.textContent), cls: hint.className } : null,
+      hint: hint ? { shown: vis(hint), text: clean(hint.textContent), cls: hint.className, lift: hint.getAttribute('data-lift') || '', pos: (function () { var c = hint ? getComputedStyle(hint) : null; return c ? c.position : ''; })() } : null,
+      geo: S.geoInfo, lastSearch: S.lastSearch || null, region: S.region || null,
+      map: { redraws: S.mapRedraws, renderedKey: S.renderedKey, stageKey: stageKey(), tiles: (document.querySelectorAll('#rk872Map .rk872-tile').length), mapEl: (function () { var m = id('rk872Map'); if (!m) return null; return [m.clientWidth, m.clientHeight]; })() },
       card: { shown: vis(card), rect: R(card) },
       routeLayer: { shown: vis(rl), tiles: (rl ? rl.querySelectorAll('.rk891-tile').length : 0), polylines: (rl ? rl.querySelectorAll('polyline').length : 0), pins: (rl ? rl.querySelectorAll('.rk891-dpin').length : 0), zoom: S.lastZoom || 0, key: S.drewKey },
       rects: { root: R(root), top: R(id('rk872Top')), stage: R(stage), search: R(search), pill: R(pill), foot: R(foot), mic: R(mic), hint: R(hint), card: R(card) },
@@ -569,6 +782,7 @@
     state: state, search: function (t) { return doSearch(t); }, voiceText: handleVoiceText, clear: clearDestination,
     setDest: setDestination, launch: tryLaunch, guardPrompt: guardPrompt, vvApply: vvApply,
     startVoice: startVoice, stopVoice: stopVoice, toggleVoice: toggleVoice, cancelCountdown: cancelCountdown,
-    startCountdown: startCountdown, drawRoute: function () { drawRoute(true); return state(); }
+    startCountdown: startCountdown, drawRoute: function () { drawRoute(true); return state(); },
+    norm: normalizeKoAddr, addrLike: addrLike, geocode: geocode, scheduleRedraw: scheduleRedraw
   };
 })();

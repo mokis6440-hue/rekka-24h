@@ -92,10 +92,10 @@ html[data-rko="home"] #pfStage .tr-pf-top #rk860xSndBtn{
    · 배경 블러 포스터(::before)·영상 표시 모두 같은 클린 스틸로 덮는다
    ══════════════════════════════════════════════════════════════════════════════ */
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap{
-  background:#070d18 url('rekki-notice-tv-v889.png?v=890') center 42% / cover no-repeat !important;
+  background:url('rekki-notice-tv-v892.webp?v=892') center 42% / cover no-repeat, url('rekki-notice-tv-v889.png?v=892') center 42% / cover no-repeat #070d18 !important;
 }
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap::before{
-  background:url('rekki-notice-tv-v889.png?v=890') center 42% / cover no-repeat !important;
+  background:url('rekki-notice-tv-v892.webp?v=892') center 42% / cover no-repeat, url('rekki-notice-tv-v889.png?v=892') center 42% / cover no-repeat !important;
   filter:blur(26px) brightness(.58) saturate(1.2) !important;
 }
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video,

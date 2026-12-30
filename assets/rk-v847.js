@@ -105,7 +105,9 @@
     var chat = chatVisible();
     var hr = new Date().getHours();
     var night = (mode === 'night') || (mode === 'auto' && (hr >= 18 || hr < 6));
-    var want = (chat && night) ? 'night' : 'day';
+    /* v892 — «밤» 모드면 메인 화면도 진짜 밤 테마(뒷배경·하단 독·카드 제목 띠까지 짙은 네이비).
+       (예전엔 채팅방에서만 밤을 허용 → 토글이 «밤»인데 홈은 흰 바탕이었다) */
+    var want = night ? 'night' : 'day';
     if (h.getAttribute('data-rk846-theme') !== want) { try { h.setAttribute('data-rk846-theme', want); } catch (e) {} }
     var cn = (chat && night) ? '1' : '0';
     if (h.getAttribute('data-rk847-chatnight') !== cn) h.setAttribute('data-rk847-chatnight', cn);

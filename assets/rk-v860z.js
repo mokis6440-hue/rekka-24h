@@ -1229,7 +1229,8 @@
   function openG67() {
     if (G67.open) return;
     ensureG67();
-    G67.open = true; G67.stage = 0; G67.mode = ''; G67.symptom = ''; G67.symptomLabel = ''; G67.code = ''; G67.waitStep = 0; G67.startedAt = now();
+    G67.open = true; G67.stage = 0; G67.mode = ''; G67.symptom = ''; G67.symptomLabel = ''; G67.code = ''; G67.waitStep = 0; G67.startedAt = now(); G67.doneHideAt = 0;
+    try { window.__rk67Closed = null; } catch (eClr) {}
     H.setAttribute('data-rk67', '1');
     gn67Render(false);
     var t = T();
@@ -1295,7 +1296,8 @@
     if (clb) clb.classList.remove('is-miss');
     var carEl = id('rk67Car'); var car = clean(carEl ? carEl.value : '');
     var nameEl = id('rk67Name'); var name = clean(nameEl ? nameEl.value : '');
-    G67.stage = 3; G67.waitStep = 0; G67.receiptAt = 0;
+    G67.stage = 3; G67.waitStep = 0; G67.receiptAt = 0; G67.doneHideAt = 0;
+    try { window.__rk67Closed = null; } catch (eClr2) {}
     gn67Render(false);
     try { window.__rk67Submit = { mode: G67.mode, symptom: G67.symptom, phone: phone, car: car, name: name, at: now() }; } catch (e0) {}
     /* 실제 기존 접수 흐름을 그대로 사용한다(기존 화면·파일 유지) — 우리 오버레이가 그 위에서 연출만 */
@@ -1337,13 +1339,12 @@
         G67.stage = 4; G67.waitStep = 3; gn67Render(false);
         try { window.__rk67Done = { code: G67.code, at: now() }; } catch (e3) {}
         setTimeout(function () { try { if (window.__rk815t && window.__rk815t.setStep) window.__rk815t.setStep(3); } catch (e4) {} }, 1400);
-        G67.doneHideAt = now() + 2000;
+        /* v892 120번 — 예전에는 2초 뒤 자동으로 닫혀 홈으로 튕겼다(«접수 중 홈 이탈» #218778).
+           이제 접수 완료 카드는 사용자가 [← 뒤로]·[관제 PIP] 로 직접 닫을 때까지 그대로 유지한다. */
+        G67.doneHideAt = 0;
       }
     } else if (G67.stage === 4) {
-      if (G67.doneHideAt && now() >= G67.doneHideAt) {
-        var codeK = G67.code; closeG67(true); gn67StackDrop();
-        try { window.__rk67Closed = { code: codeK, at: now() }; } catch (e5) {}
-      }
+      /* v892 120번 — 접수 완료 카드 자동 닫힘(2초) 제거: 홈 튕김 0 · 사용자가 직접 닫을 때만 닫힘 */
     }
   }
   window.__rk67 = {
