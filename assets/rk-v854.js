@@ -54,6 +54,19 @@
     var d = new Date(ms || now());
     return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
+  /* v889(112c번 #218619) — 자동 저장 다운로드 파일명: 분 단위(YYYYMMDDHHMM)라 1분 내 2장 촬영 시
+     크롬 «파일을 다시 다운로드하시겠습니까?» 팝업이 떠서 → 초 + 순번(_YYYYMMDD_HHMMSS_NN)으로 변경(중복 0건).
+     같은 «초»에 여러 장이 오면 그 초의 순번을 01·02·03… 으로 올린다. */
+  var _galStampSeq = {};
+  function fileStamp(rec) {
+    var at = (rec && rec.at) || now();
+    var d = new Date(at);
+    var sec = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+    var n = (_galStampSeq[sec] || 0) + 1;
+    _galStampSeq[sec] = n;
+    var nn = n < 10 ? ('0' + n) : String(n);
+    return sec + '_' + nn;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -270,7 +283,7 @@
   function triggerGallerySave(rec) {
     try {
       var a = document.createElement('a');
-      a.href = rec.dataUrl; a.download = '렉카연대_현장_' + (rec.time || timeStr(rec.at)).replace(/[.:\s-]/g, '') + '.jpg';
+      a.href = rec.dataUrl; a.download = '렉카연대_현장_' + fileStamp(rec) + '.jpg';
       a.style.display = 'none';
       (document.body || H).appendChild(a);
       a.click();
@@ -1033,7 +1046,8 @@
         clipped: !!(tx && tx.scrollWidth > tx.clientWidth + 1) };
     },
     preHandle: preHandle,
-    parseInvoice: parseInvoiceText
+    parseInvoice: parseInvoiceText,
+    fileStamp: fileStamp
   };
 
   wrapHandleUserText();

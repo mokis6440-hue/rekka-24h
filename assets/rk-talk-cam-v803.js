@@ -1917,9 +1917,15 @@
     if (!cv) return '';
     try { return cv.toDataURL('image/jpeg', 0.92); } catch (e) { return ''; }
   }
+  /* v889(112c) — 하루 단위(YYYYMMDD) 파일명은 같은 날 두 번 저장하면 크롬 «다시 다운로드» 팝업이 뜬다
+     → 초 + 순번(_YYYYMMDD_HHMMSS_NN)으로 중복 0건 */
+  var _camLabelSeq = {};
   function camLabelFileName() {
-    var d = new Date(), y = d.getFullYear(), m = pad2(d.getMonth() + 1), dd = pad2(d.getDate());
-    return '렉카연대_현장사진_' + y + m + dd + '.jpg';
+    var d = new Date();
+    var sec = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+    var n = (_camLabelSeq[sec] || 0) + 1;
+    _camLabelSeq[sec] = n;
+    return '렉카연대_현장사진_' + sec + '_' + (n < 10 ? ('0' + n) : String(n)) + '.jpg';
   }
   function camLabelSave() {
     var url = camLabelDataUrl(); if (!url) return null;

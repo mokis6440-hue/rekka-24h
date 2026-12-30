@@ -1,0 +1,262 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v889-home119.css — v889 묶음 (112c + 109 + 119)
+
+   ⑪⑨ 119번 — 홈 최종 레이아웃 «정확한 7 : 3»
+     · 위 70% (412×915 → 640px) : 공지사항 TV 카드 캐러셀 (11장)
+     · 아래 30% (275px) : 큰 2줄만 꽉 채움 — 하단 4칸(CCTV·요금표·출동접수·전체) 없음
+         1줄 [ 말로 다 한다 + 큰 원형 레키(약 120px) ]  = #rk103Talk
+         2줄 [ 카메라 | 로드뷰 | 레키톡 ] 3칸 = #rk103Cam · #rk103Road · #rk103Rekki
+   ⑩⑨ 109번 — 신버전 «레키 ● 온라인» 톡방(71번 미니멀 #rk71-min) 정리
+     · 말풍선 word-break: keep-all («급하 / 세요?» 방지)
+     · 중복 부유 배지 «레키 · 꺼내는 중…»(#rk860gPill) 완전 제거 — 레키는 상단 헤더 원형 배지 1개만
+     · 상단 «레키» 글씨체 = 손글씨/필기체 로고체(Gaegu Bold 부분 웹폰트 · 시스템 폰트 폴백)
+     · 자판 올라와도 흰 화면 0 — visualViewport(--rk889-vvh/--rk889-vvt) 높이 연동
+   ※ 모든 규칙은 홈 큰화면(html[data-rko="home"].rko-home-full) 또는 톡방(html.rk71-min)에서만 동작.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 109: 상단 «레키» 필기체 로고 폰트 (Gaegu Bold 에서 «레키» 두 글자만 부분 추출 1.9KB) ── */
+@font-face{
+  font-family:'RK Rekki Logo';
+  src:url('fonts/rk-rekki-logo-v889.woff2') format('woff2');
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+B808,U+D0A4;
+}
+html.rk71-min #chatPane .rk71-id-tx b{
+  font-family:'RK Rekki Logo','Nanum Pen Script','Gaegu',cursive,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif !important;
+  font-size:23px !important; line-height:1.05 !important; font-weight:700 !important;
+  letter-spacing:-.2px !important;
+}
+
+/* ── 109: 말풍선 줄바꿈 keep-all («급하 / 세요?» 방지 — 낱말 안에서 끊지 않는다) ── */
+html.rk71-min #chatPane#chatPane #bubbles .tr-bub,
+html.rk71-min #chatPane#chatPane #bubbles .tr-bub *{
+  word-break:keep-all !important;
+  overflow-wrap:break-word !important;
+}
+
+/* ── 109: 중복 부유 배지 «레키 · 꺼내는 중…» 완전 제거 (#218077) ── */
+#rk860gPill{ display:none !important; visibility:hidden !important; pointer-events:none !important; }
+
+/* ── 109: 자판 올라와도 흰 화면 0 ─────────────────────────────────────────────
+   진입 시 자동 focus() 를 없애 자판이 앞서 올라오는 일 자설를 없애고,
+   사용자가 «메시지 입력»을 직접 탭해 자판이 열린 뒤에는 기존 rk-v850 키보드 핀
+   (visualViewport 로 입력 독을 자판 바로 위에 고정: --rk850-kb-top/--rk850-kb-pad)이
+   이미 처리한다. 여기서는 톡방 본문이 자판으로 밀리지 않게 안전판만 둔다. */
+html.rk71-min, html.rk71-min body{ overflow:hidden !important; }
+html.rk71-min.rk889-kb body #talkRoot#talkRoot #chatPane#chatPane.tr-chat{ overflow:hidden !important; }
+/* 자판 열린 동안 마지막 말풍선이 입력 독 밑으로 숨지 않게 바닥 여백 확보(핀 높이 + 여유) */
+html.rk71-min.rk889-kb body #talkRoot#talkRoot #chatPane#chatPane #bubbles.tr-bubbles{
+  padding-bottom:max(12px, calc(var(--rk850-kb-pad, 74px) + 4px)) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   119번 — 홈 7 : 3 최종 레이아웃
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-rko="home"].rko-home-full #talkRoot{
+  background:linear-gradient(180deg,#d6e8fb 0%,#cfe3fa 100%) !important;
+}
+/* 위 70% (상단바 46 + 카드 스테이지) */
+html[data-rko="home"].rko-home-full #talkRoot .tr-app{
+  flex:0 0 70% !important; height:70% !important; max-height:70% !important; min-height:0 !important;
+}
+/* 파형 띠(#grabber)·하단 손잡이(#rk840Handle)는 7:3 홈에서 자리 양보 */
+html[data-rko="home"].rko-home-full #talkRoot #grabber{ display:none !important; }
+html[data-rko="home"].rko-home-full body #rk840Handle{ display:none !important; }
+/* 아래 30% */
+html[data-rko="home"].rko-home-full #talkRoot #chatPane.tr-chat{
+  flex:0 0 30% !important; height:30% !important; max-height:30% !important; min-height:0 !important;
+  background:linear-gradient(180deg,#d6e8fb 0%,#cfe3fa 100%) !important;
+  padding:0 !important;
+}
+/* 홈 하단 상자(#inputBar) = 아래 30%를 꽉 채우는 밝은 유리 판 */
+html[data-rko="home"].rko-home-full body #talkRoot:not(.kb-open) #inputBar.tr-inputbar{
+  flex:1 1 auto !important; height:auto !important; min-height:0 !important; max-height:none !important;
+  width:auto !important;
+  margin:8px 8px 8px !important;
+  padding:8px 10px 9px !important;
+  gap:0 !important;
+  border-radius:30px !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(244,250,255,.86) 100%) !important;
+  border:1px solid rgba(255,255,255,.98) !important;
+  box-shadow:0 20px 44px -18px rgba(13,38,74,.34), 0 6px 14px -4px rgba(13,38,74,.10), inset 0 1px 0 rgba(255,255,255,1) !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot:not(.kb-open) #inputBar > #rk103Bar{
+  flex:1 1 auto !important; height:auto !important; min-height:0 !important; max-height:none !important;
+  display:flex !important; flex-direction:column !important;
+  gap:8px !important;
+  width:100% !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important;
+}
+
+/* ── 1줄 : «말로 다 한다» + 큰 원형 레키 (약 120~130px) ─────────────────────── */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk{
+  flex:1 1 0 !important; height:auto !important; min-height:0 !important; width:100% !important;
+  display:flex !important; align-items:center !important; justify-content:flex-start !important;
+  padding:0 calc(clamp(104px, 30vw, 138px) + 20px) 0 66px !important;
+  border-radius:30px !important;
+  overflow:visible !important;
+  background:linear-gradient(135deg,#5cc9fb 0%,#2fb1f5 34%,#0ea5e9 62%,#0284c7 100%) !important;
+  box-shadow:0 14px 26px -12px rgba(2,132,199,.72), 0 3px 8px -3px rgba(14,116,180,.35), inset 0 1.5px 0 rgba(255,255,255,.62), inset 0 -3px 8px rgba(3,105,161,.30) !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk::before{
+  border-radius:29px 29px 999px 999px !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-ico{
+  position:absolute !important; left:20px !important; top:50% !important;
+  width:34px !important; height:34px !important; margin-top:-17px !important;
+  display:block !important; color:#ffffff !important; opacity:.96 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-ico svg{
+  display:block !important; width:34px !important; height:34px !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-tx{
+  position:relative !important; z-index:2 !important;
+  display:flex !important; flex-direction:column !important; align-items:flex-start !important;
+  gap:3px !important; min-width:0 !important; pointer-events:none !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-lb{
+  position:static !important; display:block !important;
+  font-size:23px !important; font-weight:900 !important; letter-spacing:-.7px !important;
+  line-height:1.05 !important; color:#ffffff !important;
+  text-shadow:0 1px 2px rgba(3,56,105,.38) !important;
+  white-space:nowrap !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-sub{
+  display:block !important;
+  font-size:10.5px !important; font-weight:700 !important; letter-spacing:-.35px !important;
+  line-height:1.1 !important; color:rgba(255,255,255,.94) !important;
+  text-shadow:0 1px 1px rgba(3,56,105,.30) !important;
+  white-space:nowrap !important;
+}
+
+/* «말로 다 한다» 안 큰 원형 레키 배지 — 아래 30% 1줄 높이에 맞춰 자동(약 120px) */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge{
+  position:absolute !important; right:8px !important; top:50% !important;
+  height:calc(100% - 6px) !important; width:auto !important; aspect-ratio:1 / 1 !important;
+  margin-top:0 !important; transform:translateY(-50%) !important;
+  border-radius:999px !important; overflow:hidden !important;
+  z-index:3 !important; pointer-events:none !important; isolation:isolate !important;
+  box-shadow:
+    inset 0 0 0 3px #38bdf8,
+    0 0 0 2px rgba(255,255,255,.95),
+    0 6px 16px rgba(2,132,199,.42) !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before{
+  border-radius:999px !important;
+  box-shadow:inset 0 0 0 2px #38bdf8 !important;
+  animation:rk103Halo 1.7s ease-in-out infinite !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after{
+  inset:0 !important;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.4px)) !important;
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.4px)) !important;
+  opacity:.85 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb{
+  position:absolute !important; left:0 !important; top:0 !important;
+  width:100% !important; height:100% !important; max-width:none !important;
+  transform:none !important;
+  object-fit:cover !important; object-position:50% 42% !important;
+  border-radius:999px !important;
+  display:block !important; background:transparent !important;
+  z-index:2 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-siren,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-beam{
+  display:none !important;
+}
+
+/* ── 2줄 : 카메라 | 로드뷰 | 레키톡 3칸 (아이콘 위 + 글씨 아래 세로형) ───────── */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row{
+  display:flex !important; gap:8px !important;
+  flex:0.795 1 0 !important;
+  min-height:0 !important; width:100% !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn{
+  flex:1 1 0 !important; min-width:0 !important;
+  height:100% !important; min-height:0 !important;
+  flex-direction:column !important; gap:6px !important;
+  border-radius:24px !important;
+  border:1.5px solid rgba(56,189,248,.58) !important;
+  background:linear-gradient(180deg,#ffffff 0%,#f0f8ff 58%,#ddefff 100%) !important;
+  box-shadow:0 10px 20px -12px rgba(14,116,180,.45), 0 2px 5px -2px rgba(17,46,86,.10), inset 0 1px 0 #ffffff !important;
+  color:#0b3f66 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn .rk103-ico{
+  width:30px !important; height:30px !important;
+  color:#0284c7 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn .rk103-ico svg{
+  width:30px !important; height:30px !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn .rk103-lb{
+  font-size:15.5px !important; font-weight:800 !important; letter-spacing:-.45px !important;
+  line-height:1 !important; color:#0b3f66 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row #rk103Rekki .rk103-ico{
+  color:#0ea5e9 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row #rk103Road{
+  border-color:rgba(14,165,233,.78) !important;
+  background:linear-gradient(180deg,#ffffff 0%,#e9f5ff 100%) !important;
+}
+
+/* ⇄ 순서 바꾸기 — 카드 위를 덮지 않게 상단 칩 줄 높이(48~74px)로 올림 */
+html[data-rko="home"].rko-home-full #rk860zOrderBtn{
+  top:calc(env(safe-area-inset-top, 0px) + 48px) !important;
+  right:8px !important;
+  height:26px !important; padding:0 9px !important; font-size:11px !important;
+}
+
+/* ── 좁은 폰(≤380px) — 360×800 대응(1줄 약 115px · 2줄 약 91px · 레키 배지 약 103px) ── */
+@media (max-width:380px){
+  html[data-rko="home"].rko-home-full body #talkRoot:not(.kb-open) #inputBar.tr-inputbar{
+    margin:6px 6px 6px !important;
+    padding:7px 8px 8px !important;
+    border-radius:26px !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot:not(.kb-open) #inputBar > #rk103Bar{ gap:7px !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk{
+    padding:0 calc(clamp(104px, 30vw, 138px) + 12px) 0 54px !important;
+    border-radius:26px !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-ico{
+    left:14px !important; width:30px !important; height:30px !important; margin-top:-15px !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-ico svg{
+    width:30px !important; height:30px !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-lb{ font-size:20px !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-sub{ font-size:9.4px !important; letter-spacing:-.45px !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row{ gap:6px !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn{ gap:4px !important; border-radius:20px !important; }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn .rk103-ico,
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn .rk103-ico svg{
+    width:26px !important; height:26px !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar .rk103-row .rk103-btn .rk103-lb{ font-size:14px !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   119번 — 공지사항 TV 카드 썸네일: 깨진 바퀴 이탈 그림 → 클린 도로주행 순찰 레키(117번 통합)
+   ══════════════════════════════════════════════════════════════════════════════ */
+#pfDeck .tr-pf-card[data-pf="ai"] .tr-pf-reel.rk889-reel-still{
+  object-fit:cover !important; object-position:50% 42% !important;
+  position:absolute !important; inset:0 !important; width:100% !important; height:100% !important;
+  z-index:1 !important; pointer-events:none !important;
+}
+#pfDeck .tr-pf-card[data-pf="ai"] .tr-pf-poster{ object-position:50% 42% !important; }
+/* 옆(사이드) 카드: 예전 rk-v816c.css 의 벚꽃 포스터 배경 덮어쓰기 */
+#pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-art.is-reel{
+  background-image:url('rekki-notice-tv-v889.png?v=889') !important;
+  background-size:cover !important; background-position:50% 42% !important; background-repeat:no-repeat !important;
+}
+/* [작업중] 대화방 · [작업중] 로드뷰 카드는 홈 캐러셀에서 숨김(11장) — 데이터·기능은 100% 보존 */
+#pfDeck .tr-pf-card[data-pf="wipchat"],
+#pfDeck .tr-pf-card[data-pf="wiproadview"]{ display:none !important; }
+
+/* ── 모션 줄이기 — 발광 정지 ── */
+@media (prefers-reduced-motion: reduce){
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before,
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after{ animation:none !important; }
+}

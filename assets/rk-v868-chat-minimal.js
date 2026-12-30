@@ -394,12 +394,11 @@
   plusPop.id = 'rk71PlusPop';
   plusPop.setAttribute('role', 'dialog');
   plusPop.setAttribute('aria-label', '더보기 — 기능과 문서 카드');
+  /* v889(109번 #216775) — «+» 서랍 정리: «말로 다 한다»(우상단 📞와 중복)·«화면 설정» 제거
+     → 만능 카메라 · 사진 · 요금표 카드 · 동의서 카드 · 견적서 카드 · 현장 사진 카드 6버튼(3×2)만 깔끔하게 */
   var PLUS_ITEMS = [
     { key: 'camera', label: '만능 카메라', icon: '#i-camera', act: function () { fireClick('photoBtn'); } },
     { key: 'gallery', label: '사진', icon: '#i-image', act: function () { fireClick('typeGalBtn'); } },
-    { key: 'cont', label: '말로 다 한다', icon: '#i-mic', act: function () { fireClick('contBtn'); } },
-    { key: 'more', label: '화면 설정', icon: '#i-note', act: function () { fireClick('chatMoreBtn'); } },
-    { sep: true },
     { kind: 'fee', label: '요금표 카드', icon: '#i-calc' },
     { kind: 'consent', label: '동의서 카드', icon: '#i-doc' },
     { kind: 'estimate', label: '견적서 카드', icon: '#i-receipt' },

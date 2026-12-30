@@ -76,7 +76,10 @@
     log('HomeSwitch', S.homeSwitchLast);
     try {
       var ti = id('textInput');
-      if (ti && document.activeElement !== ti) {
+      /* v889(109번 #217891·#217905) — 레키톡 버튼(#rk860vRekki)으로 들어올 때는 자동 focus() 금지:
+         안드로이드 자판이 톡방 렌더 전에 먼저 올라와 흰 화면이 되던 원인. 톡방이 먼저 깔끔히 뜨고,
+         사용자가 «메시지 입력»을 직접 탭할 때만 자판이 열린다. (입력칸을 직접 만진 경우만 focus 유지) */
+      if (why !== 'rekki' && ti && document.activeElement !== ti) {
         requestAnimationFrame(function () { try { if (document.activeElement !== ti) ti.focus(); } catch (e2) {} });
       }
     } catch (e3) {}

@@ -1238,12 +1238,12 @@ tick();})();</script>
         </button>
       </div>
       <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
-      <!-- 103번 (로컬 미리보기 전용) — 홈 큰화면 하단 상자: 잡동사니 숨기고 큰 3버튼 2줄만 (rk-home103.css · js)
-           1줄 [말로 다 한다] = #contBtn · 2줄 [카메라] = #photoBtn · [레키톡] = #rk860vRekki 클릭 -->
-      <div class="rk103-bar" id="rk103Bar" role="group" aria-label="홈 하단 — 말로 다 한다 · 카메라 · 레키톡">
+      <!-- 103번 → v889(119번) 홈 하단 7:3 최종: 큰 2줄만 꽉 채움 (rk-home103.css · js + rk-v889-home119.css · js)
+           1줄 [말로 다 한다 + 큰 원형 레키] = #contBtn · 2줄 [카메라]=#photoBtn | [로드뷰]=#rk872.open | [레키톡]=#rk860vRekki 클릭 -->
+      <div class="rk103-bar" id="rk103Bar" role="group" aria-label="홈 하단 — 말로 다 한다 · 카메라 · 로드뷰 · 레키톡">
         <button type="button" class="rk103-talk" id="rk103Talk" aria-label="말로 다 한다 — 말로 대화하기">
           <span class="rk103-talk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9.2" y="2.8" width="5.6" height="10" rx="2.8"/><path d="M5.8 11.2a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.4v2.6"/><path d="M8.4 20h7.2"/></svg></span>
-          <span class="rk103-talk-lb">말로 다 한다</span>
+          <span class="rk103-talk-tx"><span class="rk103-talk-lb">말로 다 한다</span><span class="rk103-talk-sub">실시간 양방향 음성 · 한 번 탭</span></span>
           <span class="rk103-badge" id="rk103Badge" aria-hidden="true">
             <img class="rk103-badge-fb" src="assets/rekki-3d-base.png?v=860w" alt="" draggable="false">
             <video class="rk103-badge-vid" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="assets/rekki-3d-perk-up.webm?v=860w" type="video/webm"></video>
@@ -1254,6 +1254,10 @@ tick();})();</script>
           <button type="button" class="rk103-btn" id="rk103Cam" aria-label="카메라 — 만능 카메라 열기">
             <span class="rk103-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3.4 8.9A2.5 2.5 0 0 1 5.9 6.4h2.2l1.2-1.9h5.4l1.2 1.9h2.2a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 18.1 19.4H5.9a2.5 2.5 0 0 1-2.5-2.5z"/><circle cx="12" cy="12.7" r="3.4"/></svg></span>
             <span class="rk103-lb">카메라</span>
+          </button>
+          <button type="button" class="rk103-btn rk103-btn-road" id="rk103Road" aria-label="로드뷰 — 레키로드뷰 지도·앞길 CCTV 열기">
+            <span class="rk103-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 21.1s6.4-5.6 6.4-10.6a6.4 6.4 0 1 0-12.8 0C5.6 15.5 12 21.1 12 21.1z"/><circle cx="12" cy="10.4" r="2.3"/></svg></span>
+            <span class="rk103-lb">로드뷰</span>
           </button>
           <button type="button" class="rk103-btn" id="rk103Rekki" aria-label="레키톡 — 레키와 톡으로 대화">
             <span class="rk103-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 7.1A3.1 3.1 0 0 1 7.1 4h9.8A3.1 3.1 0 0 1 20 7.1v6.9a3.1 3.1 0 0 1-3.1 3.1h-5.6L7.2 20.4v-3.3h-.1A3.1 3.1 0 0 1 4 14z"/><circle cx="8.7" cy="10.6" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.3" cy="10.6" r="1" fill="currentColor" stroke="none"/></svg></span>
@@ -1583,7 +1587,7 @@ tick();})();</script>
 <!-- v842 — 미리보기 보조 레이어(레키 원 밖 빼꼼 · 경로 상단 요약/입력칸 · CCTV 타임아웃/REC/녹화검색 배너 · 사용설명서 권한 카드) -->
 <script src="assets/rk-v842.js?v=842"></script>
 <!-- v843 — 미리보기 보조 레이어(홈 글쓰기→톡방 전환 · 듣는 중 placeholder · 외국인 대화 라인 아이콘 · 구형 이모지→SVG · 가입 카드 로고 각인 CSS 연결) -->
-<script src="assets/rk-v843.js?v=843"></script>
+<script src="assets/rk-v843.js?v=889"></script>
 <script src="assets/rk-v844.js?v=860z"></script>
 <!-- v845 — 미리보기 보조 레이어(음성방 레키 자막 박스 안 · 톡방 글쓰기 · 바로출동 통합 독/다크 시트 · 4분할 CCTV 분리 · 렉카 아이콘 · 카메라 줌 게이지/썸네일 · 쓰임 고르기 직접 입력) -->
 <script src="assets/rk-v845.js?v=860z"></script>
@@ -1604,7 +1608,7 @@ tick();})();</script>
 <!-- v853 — 미리보기 보조 레이어: 인트로 제거 연동 · 카메라/CCTV/바로출동/견인일자/구난동의서 · #micBtn 가드 · 유튜브 반반 가드 · 말로 다 한다 자동 재개 → rk-v853.js?v=853 -->
 <script src="assets/rk-v853.js?v=860n"></script>
 <!-- v854 — 미리보기 보조 레이어: 대화방 1줄+글로우 마이크 · ＋ 4칸 팝업 · 화면 하단 바 · 우상단 미니 창 · 내 현장 사진첩 · 유튜브 가드/«꺼내» · 계산서 자동 입력 · CCTV 6곳/HLS → rk-v854.js?v=854 -->
-<script src="assets/rk-v854.js?v=860c"></script>
+<script src="assets/rk-v854.js?v=889"></script>
 <!-- v855 — 미리보기(로컬 전용·배포 보류): 4앱합체 1줄 오로라 입력창·컬러 점 파형 바·아담 레키 중앙↔상단 미니 2단계·실시간 상태 글씨·••• 점 버블·스와이프 답장·↓·3단계 STT 승격 → rk-v855.css -->
 <link rel="stylesheet" href="assets/rk-v855.css?v=855">
 <!-- v855 — 미리보기 보조 레이어: v854 실폰 보강(카메라 분석 패널 닫기·유튜브 반반 1줄 바 통일·[+] SVG 아이콘·황금 바 제거·미니 창 z·CCTV 칩 위치·유튜브 명령 꼬리) + 통화 중 상단 보라 바 단순화 · 야간 로딩 말풍선 대비 → rk-v855.js -->
@@ -1745,8 +1749,8 @@ tick();})();</script>
 <link rel="stylesheet" href="assets/rk-v867-dispatch-polish.css?v=867">
 <script src="assets/rk-v867-dispatch-polish.js?v=867"></script>
 <!-- v868 — 71번 대화방 미니멀: 흰색 100% 넓은 배경 · 하단 [+]·입력·[마이크↔보내기] 한 줄 · 카카오톡식 날짜 구분선·시간 · 계정 기준 저장 계약(어댑터 분리) · 음성 통화 2:8(상단 20% 통화·하단 80% 채팅) · 문서 카드 위챗식 최대 3장 포개기+탭 확대/축소+× 비우기+4번째 자동 보관함 → rk-v868-chat-minimal.css · rk-v868-chat-minimal.js -->
-<link rel="stylesheet" href="assets/rk-v868-chat-minimal.css?v=868">
-<script src="assets/rk-v868-chat-minimal.js?v=868"></script>
+<link rel="stylesheet" href="assets/rk-v868-chat-minimal.css?v=889">
+<script src="assets/rk-v868-chat-minimal.js?v=889"></script>
 <!-- v869 — 69번 도로 CCTV 세로 자석 스냅 5분할: 고속도로→전용도로→시내도로 한 화면 한 구간(scroll-snap-type:y mandatory) · 큰1+작은4(작은 칸 1탭=메인 교대 · ⤢ 전용 버튼만 전체화면) · 최대 2칸 동시 녹화(빨간 ● REC 타이머 · 3번째 제한 토스트) · 빈 칸 «이 구간은 영상이 없어요.» → rk-v869-cctv-snap.css · rk-v869-cctv-snap.js -->
 <link rel="stylesheet" href="assets/rk-v869-cctv-snap.css?v=881">
 <script src="assets/rk-v869-cctv-snap.js?v=881"></script>
@@ -1805,5 +1809,8 @@ tick();})();</script>
 <!-- v888.1 — 112b번 📸 살아 움직이는 레키 셔터(2중 원 제거 · 중앙 86px 원형 셔터 = 레키 그 자체 · 대기 눈 깜빡임 · 촬영/녹화 헤드라이트+경광등 빙글빙글 · 영상 모드 빨간 링 · 음성 ON 파동 링 · 길게 누르기 음성 토글 · rk-v827 래퍼보다 먼저 «찍어» 훅=시트 닫고 재촬영) → rk-cam112.css · rk-cam112.js ?v=8881 -->
 <link rel="stylesheet" href="assets/rk-cam112.css?v=8881">
 <script src="assets/rk-cam112.js?v=8881"></script>
+<!-- v889 — 112c + 109 + 119 묶음: ① 112c 촬영 자동저장 파일명 _YYYYMMDD_HHMMSS_NN.jpg(중복 팝업 0) ② 109 레키톡 단일 진입(자동 자판 0 · visualViewport 연동 · keep-all · 부유 «꺼내는 중» 제거 · + 서랍 6버튼 3×2 · 레키 필기체 로고) ③ 119 홈 7:3(상단 70% : 하단 30% · 말로 다 한다 + 큰 원형 레키 · 카메라|로드뷰|레키톡 3칸 · [작업중] 대화방·로드뷰 카드 숨김 11장 · 공지사항 TV 클린 순찰 레키 썸네일) → rk-v889-home119.css · js ?v=889 -->
+<link rel="stylesheet" href="assets/rk-v889-home119.css?v=889">
+<script src="assets/rk-v889-home119.js?v=889"></script>
 </body>
 </html>
