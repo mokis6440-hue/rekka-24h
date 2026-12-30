@@ -1,0 +1,51 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v893-home-rekki.css — v893 2b번 「홈 대문 큰 레키» 디테일 풀업
+   (#220212·#220215·#220225·#220236·#220241·#220252 — «대문이라 신경 써야 해»)
+
+   · 새 알파 에셋(assets/rekki-home-v893.webm · rekki-home-v893.png — 512×380, 20fps, 9.3s):
+       ① 견인 후크(고리)·차체 외곽선 흰 번짐(헤일로) 제거 — 프레임별 디프린지(가장자리 색 전파 + 알파 대비)
+       ② 지붕 경광등 불빛 — 앰버(왼쪽)·레드-오렌지(오른쪽) 번갈아 번쩍이는 글로우 + 렌즈 스트릭 (격프레임 추적 정렬)
+       ③ 헤드라이트 상향등 — 두 전조등에서 좌·우 앞쪽으로 퍼지는 따뜻한 빛 콘 + 후광 (62프레임 호흡)
+       ④ 입모양·눈 깜빡임·윙크 — 원본 영상의 깜빡임(4회)·입 움직임은 그대로 + 68~73프레임 «한쪽 눈 윙크»
+       ⑤ AI 영상 글리치(검은 사각 패치) 프레임 6장(7·49·54·134·139·181)은 이웃 정상 프레임으로 교체
+   · CSS: 낮 모드 그대로 + 밤 모드(html[data-rk846-theme="night"])에서 빛을 더 진하게
+          (brightness/saturate 부스트 + 따뜻한 drop-shadow + 경광등 잔광 .rk893-aura)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 경광등 잔광(aura) — 기본(낮)은 숨김 */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk893-aura {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* ── 밤 모드: 레키 빛 부스트 (베이크된 경광등·상향등이 한층 더 또렷하게) ───── */
+html[data-rko="home"].rko-home-full[data-rk846-theme="night"] body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+html[data-rko="home"].rko-home-full[data-rk846-theme="night"] body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb {
+  filter: brightness(1.10) contrast(1.03) saturate(1.18)
+          drop-shadow(0 0 5px rgba(255, 176, 64, .55))
+          drop-shadow(0 0 13px rgba(255, 138, 28, .32))
+          drop-shadow(0 4px 7px rgba(2, 40, 90, .42)) !important;
+}
+/* ── 밤 모드: 경광등 잔광 한 겹 (원형 판과 레키 사이, z-index 1) ───────────── */
+html[data-rko="home"].rko-home-full[data-rk846-theme="night"] body #talkRoot #inputBar #rk103Bar #rk103Talk .rk893-aura {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 999px !important;
+  background: radial-gradient(ellipse 40% 26% at 64% 9%, rgba(255, 214, 110, .70) 0%, rgba(255, 166, 44, .38) 30%, rgba(255, 120, 20, .14) 48%, rgba(255, 120, 20, 0) 64%) !important;
+  mix-blend-mode: screen !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  animation: rk893Aura 1.55s ease-in-out infinite !important;
+}
+@keyframes rk893Aura {
+  0%, 100% { opacity: .72; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-rko="home"].rko-home-full[data-rk846-theme="night"] body #talkRoot #inputBar #rk103Bar #rk103Talk .rk893-aura {
+    animation: none !important;
+    opacity: .9 !important;
+  }
+}
