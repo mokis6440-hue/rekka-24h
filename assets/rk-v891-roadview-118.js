@@ -671,8 +671,10 @@
   }
   function tryPlay(v) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   function micInit() {
-    var b = id('rk891Mic'); if (!b || b.__rk891b) return;
-    b.__rk891b = 1;
+    /* v904 — bind() 의 클릭 가드(__rk891b)와 같은 이름을 써서 micInit 이 늘 조기 반환하던 충돌 수리:
+       별도 가드(__rk891mic)로 분리 → 원형 마이크의 공식 레키 알파 영상(.rk891-mvid)이 실제로 재생된다 */
+    var b = id('rk891Mic'); if (!b || b.__rk891mic) return;
+    b.__rk891mic = 1;
     var v = b.querySelector('.rk891-mvid');
     if (!v) return;
     function check() {

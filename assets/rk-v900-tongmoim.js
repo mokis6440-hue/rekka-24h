@@ -87,7 +87,8 @@
     check: sv('<path d="M5 12.6l4.4 4.4L19 6.6"/>', 2.6),
     map: sv('<path d="M3.6 6.4 9 4.4l6 2 5.4-2v13.2l-5.4 2-6-2-5.4 2z"/><path d="M9 4.4v13.2M15 6.4v13.2"/>', 1.9),
     down: sv('<path d="M12 5v13M6 12.6l6 6 6-6"/>', 2.2),
-    circle: sv('<circle cx="12" cy="12" r="8"/>', 1.9)
+    circle: sv('<circle cx="12" cy="12" r="8"/>', 1.9),
+    sticker: sv('<path d="M12 3.4a8.6 8.6 0 1 0 8.6 8.6c0-4.7-3.9-8.6-8.6-8.6Z"/><path d="M8.2 9.6h.1M15.8 9.6h.1"/><path d="M8 13.6c1 1.5 2.3 2.3 4 2.3s3-.8 4-2.3"/>', 1.9)
   };
   function MODIC(svgStr) { return svgStr; }
 
@@ -120,16 +121,28 @@
   };
   var MOD_KEYS = ['general', 'tow', 'trade', 'logistics', 'family'];
 
+  /* ── v904(75번) 레키톡톡방 움직이는 스티커 — v3 활동모션 5종 (320×320 애니 WebP) ──
+     트레이에서 1탭 → 채팅방 말풍선으로 바로 전송 */
+  var STK_BASE = 'assets/rekki-mascot/';
+  var STICKERS = [
+    { id: 'hand_heart', file: 'hand_heart_love.webp', lb: '손하트' },
+    { id: 'sunglasses', file: 'sunglasses_cool.webp', lb: '선글라스' },
+    { id: 'thinking',   file: 'thinking.webp', lb: '생각 중' },
+    { id: 'headphones', file: 'headphones_listen.webp', lb: '헤드폰 경청' },
+    { id: 'rockstar',   file: 'rockstar.webp', lb: '락스타' }
+  ];
+  function stickerOf(id) { for (var i = 0; i < STICKERS.length; i++) if (STICKERS[i].id === id) return STICKERS[i]; return null; }
+
   /* ── 상태 ──────────────────────────────────────────────────────────────── */
   var S = {
     open: false, view: 'list', roomId: null, dmMid: null,
     mapOpen: false, mapMid: null, vidOpen: false,
     mini: { roomId: null, state: 'closed' },
     reply: null, actCtx: null, actId: null,
-    attachOpen: false, createOpen: false, createModule: 'general',
+    attachOpen: false, createOpen: false, createModule: 'general', stickerOpen: false,
     threads: {}, draft: '', forceScroll: false,
     rooms: [], seq: 1, hap: 0, lastToast: '', lastAct: null, lastBlocked: '',
-    ev: { opens: 0, rooms: 0, dms: 0, sends: 0, blocked: 0, calls: 0, maps: 0, minis: 0, hosts: 1, blocks: 0, loc: 0, saves: 0, photos: 0 },
+    ev: { opens: 0, rooms: 0, dms: 0, sends: 0, blocked: 0, calls: 0, maps: 0, minis: 0, hosts: 1, blocks: 0, loc: 0, saves: 0, photos: 0, stickers: 0 },
     call: { on: false, min: false, state: 'idle', dm: false, mid: null, muted: false, spk: true, ptt: false, pttDown: false, joined: 0, level: 0, start: 0, ringT: 0, tickT: 0, stream: null, ac: null, raf: 0 },
     rec: { active: false, t0: 0, mr: null, stream: null, timer: 0, chunks: [] }
   };
@@ -446,7 +459,7 @@
   function openRoot() {
     if (S.open) return true;
     S.open = true; S.view = 'list'; S.roomId = null; S.dmMid = null; S.mapOpen = false; S.vidOpen = false;
-    S.mini = { roomId: null, state: 'closed' }; S.reply = null; S.attachOpen = false; S.createOpen = false; S.threads = {};
+    S.mini = { roomId: null, state: 'closed' }; S.reply = null; S.attachOpen = false; S.createOpen = false; S.stickerOpen = false; S.threads = {};
     histPush('rk900', function () { doCloseRoot(); });
     applyView(); paintList(); S.ev.opens++; act('open');
     return true;
@@ -454,6 +467,7 @@
   function doCloseRoot() {
     if (!S.open) return;
     closeAttach(true); closeMsgAct(true); doEndCall(true);
+    S.stickerOpen = false;
     S.open = false; S.view = 'list'; S.roomId = null; S.dmMid = null; S.mapOpen = false; S.vidOpen = false;
     applyView(); H.removeAttribute('data-rk900v'); act('close');
   }
@@ -568,7 +582,7 @@
     if (S.mapOpen) { doCloseMap(); if (histHas('rk900map')) histRemove('rk900map'); }
     if (S.vidOpen) { doCloseVideo(); if (histHas('rk900vid')) histRemove('rk900vid'); }
     r.unread = 0;
-    S.roomId = rid; S.view = 'room'; S.reply = null; S.draft = ''; S.forceScroll = true;
+    S.roomId = rid; S.view = 'room'; S.reply = null; S.draft = ''; S.forceScroll = true; S.stickerOpen = false;
     if (S.mini.roomId !== rid) S.mini = { roomId: rid, state: 'closed' };
     if (!histHas('rk900room')) histPush('rk900room', function () { doCloseRoom(); });
     applyView(); paintRoom(); paintList();
@@ -579,7 +593,7 @@
     if (S.view !== 'room') return;
     if (S.rec.active) stopVoiceRec(true);
     S.view = 'list'; S.roomId = null; S.mini = { roomId: null, state: 'closed' }; S.reply = null; S.draft = '';
-    S.mapOpen = false; S.vidOpen = false; S.attachOpen = false; S.threads = {};
+    S.mapOpen = false; S.vidOpen = false; S.attachOpen = false; S.stickerOpen = false; S.threads = {};
     applyView(); paintList(); act('room-close');
   }
   function closeRoomUI() {
@@ -710,6 +724,10 @@
         '<span class="rk900-vbars">' + new Array(14).join('<i></i>') + '</span><span class="rk900-voi-dur">0:' + pad2(m.dur || 7) + '</span></div>';
     } else if (m.type === 'file') {
       body += '<div class="rk900-file">' + IC.file + '<div><b>' + esc(m.fileName || '파일') + '</b><span>' + esc(fmtSize(m.fileSize)) + '</span></div></div>';
+    } else if (m.type === 'sticker') {
+      var stk = stickerOf(m.stk);
+      if (stk) body += '<div class="rk900-stkmsg" data-stk="' + stk.id + '"><img class="rk900-stkmsg-img" src="' + STK_BASE + stk.file + '?v=904" alt="' + esc(stk.lb) + ' 스티커" draggable="false" decoding="async"></div>';
+      else body += esc(m.text || '');
     } else {
       body += esc(m.text || '');
     }
@@ -728,7 +746,7 @@
       (mine ? '' : '<span class="rk900-mav" style="--c1:' + lighten(u.color, 0.38) + ';--c2:' + u.color + '">' + (AVSVG[u.av] || AVSVG.man) + '</span>') +
       '<div class="rk900-mcol">' +
         (mine ? '' : '<span class="rk900-mname">' + esc(u.name) + '</span>') +
-        '<div class="rk900-mrow"><div class="rk900-bub' + (rekki ? ' is-bot' : '') + '">' + body + '</div><span class="rk900-mtime">' + esc(m.time || '') + '</span></div>' +
+        '<div class="rk900-mrow"><div class="rk900-bub' + (rekki ? ' is-bot' : '') + (m.type === 'sticker' ? ' is-stk' : '') + '">' + body + '</div><span class="rk900-mtime">' + esc(m.time || '') + '</span></div>' +
         rep +
       '</div>' +
     '</div>';
@@ -786,6 +804,22 @@
     if (!S.reply || S.reply.ctx !== ctx) return '';
     return '<div class="rk900-replybar" id="rk900ReplyBar"><span>' + esc(S.reply.label) + '</span><button type="button" data-a="reply-x" aria-label="답장 취소">' + IC.x + '</button></div>';
   }
+  /* v904(75번) — 움직이는 스티커 트레이 (입력창 위 · 1탭 전송) */
+  function stickerTrayHtml() {
+    if (!S.stickerOpen) return '';
+    var h = '<div class="rk900-stktray" id="rk900StkTray" role="group" aria-label="레키 움직이는 스티커 — 한 번 누르면 바로 전송">' +
+      '<div class="rk900-stkhead"><b>레키 스티커</b><span>1탭이면 바로 보내요</span>' +
+      '<button type="button" class="rk900-stkx" data-a="sticker-close" aria-label="스티커 트레이 닫기">' + IC.x + '</button></div>' +
+      '<div class="rk900-stkrow">';
+    for (var i = 0; i < STICKERS.length; i++) {
+      var st = STICKERS[i];
+      h += '<button type="button" class="rk900-stk" data-a="sticker" data-stk="' + st.id + '" aria-label="' + esc(st.lb) + ' 스티커 보내기">' +
+        '<img class="rk900-stkimg" src="' + STK_BASE + st.file + '?v=904" alt="" draggable="false" decoding="async">' +
+        '<span>' + esc(st.lb) + '</span></button>';
+    }
+    h += '</div></div>';
+    return h;
+  }
   function roomHtml(r) {
     var M = MODULES[r.module] || MODULES.general;
     var mem = allMembers(r);
@@ -806,8 +840,10 @@
     if (r.module === 'family') h += familyHtml(r);
     h += '<div class="rk900-mwrap"><div class="rk900-msgs" id="rk900Msgs" aria-live="polite">' + msgsHtml(r) + '</div>' + miniHtml(r) + '</div>';
     h += replyBarHtml('room');
+    h += stickerTrayHtml();
     h += '<div class="rk900-comp">' +
       '<button type="button" class="rk900-cbtn2" data-a="attach" aria-label="첨부 — 카메라 · 사진 · 동영상 · 음성 · 파일">' + IC.plus + '</button>' +
+      '<button type="button" class="rk900-cbtn2 rk900-stkbtn' + (S.stickerOpen ? ' is-on' : '') + '" id="rk900StkBtn" data-a="sticker-toggle" aria-label="레키 스티커 — 움직이는 이모지 트레이" aria-pressed="' + (S.stickerOpen ? 'true' : 'false') + '">' + IC.sticker + '</button>' +
       '<input class="rk900-input" id="rk900Input" type="text" maxlength="300" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" aria-label="메시지 입력" value="' + esc(S.draft) + '">' +
       '<button type="button" class="rk900-cbtn2" data-a="mic" aria-label="음성 메시지 녹음">' + IC.mic + '</button>' +
       '<button type="button" class="rk900-cbtn2 is-send" data-a="send" aria-label="보내기">' + IC.send + '</button>' +
@@ -895,8 +931,10 @@
       var getM = function (x) { return x === m.id ? m : memberOf(r, x); };
       h += '<div class="rk900-mwrap"><div class="rk900-msgs" id="rk900DmMsgs" aria-live="polite">' + dm.msgs.map(function (x) { return msgHtml(x, getM, 'dm', null); }).join('') + '</div></div>';
       h += replyBarHtml('dm');
+      h += stickerTrayHtml();
       h += '<div class="rk900-comp">' +
         '<button type="button" class="rk900-cbtn2" data-a="attach" aria-label="첨부 — 사진 · 음성">' + IC.plus + '</button>' +
+        '<button type="button" class="rk900-cbtn2 rk900-stkbtn' + (S.stickerOpen ? ' is-on' : '') + '" data-a="sticker-toggle" aria-label="레키 스티커 — 움직이는 이모지 트레이" aria-pressed="' + (S.stickerOpen ? 'true' : 'false') + '">' + IC.sticker + '</button>' +
         '<input class="rk900-input" id="rk900DmInput" type="text" maxlength="300" placeholder="' + esc(m.name) + ' 님에게 귓속말" autocomplete="off" enterkeyhint="send" aria-label="비밀 대화 입력" value="' + esc(S.draft) + '">' +
         '<button type="button" class="rk900-cbtn2 is-send" data-a="send" aria-label="보내기">' + IC.send + '</button>' +
       '</div>';
@@ -1291,6 +1329,7 @@
     if (m.type === 'video') return '[영상 0:' + pad2(m.dur || 20) + '] ' + (m.text || '');
     if (m.type === 'voice') return '[음성 0:' + pad2(m.dur || 7) + ']';
     if (m.type === 'file') return '[파일] ' + (m.fileName || '');
+    if (m.type === 'sticker') return '[스티커] ' + (m.text || '');
     return m.text || '';
   }
   function openMsgAct(ctx, mid) {
@@ -1380,6 +1419,24 @@
     else return false;
     return true;
   }
+  /* v904(75번) — 움직이는 스티커 1탭 전송: 지금 보고 있는 톡방(또는 1:1 방) 말풍선으로 */
+  function sendSticker(stkId) {
+    var st = stickerOf(stkId); if (!st) return false;
+    if (S.view !== 'room' && S.view !== 'dm') return false;
+    var ctx = S.view === 'dm' ? 'dm' : 'room';
+    var m = addMsg('me', { type: 'sticker', stk: st.id, text: st.lb }, ctx);
+    if (!m) return false;
+    S.ev.stickers++;
+    act('sticker-send ' + st.id);
+    toast(st.lb + ' 스티커를 보냈어요');
+    return true;
+  }
+  function toggleSticker(force) {
+    S.stickerOpen = (typeof force === 'boolean') ? force : !S.stickerOpen;
+    if (S.view === 'room') paintRoom(); else if (S.view === 'dm') paintDm();
+    act('sticker-tray ' + (S.stickerOpen ? 'open' : 'close'));
+    return S.stickerOpen;
+  }
   function sendFromInput() {
     if (S.view === 'dm') {
       var di = id('rk900DmInput'); if (!di) return false;
@@ -1466,6 +1523,9 @@
         if (!r || !r.locOn) { toast('위치 공유를 켜야 지도를 볼 수 있어요'); return; }
         openMap(S.dmMid); return;
       case 'attach': openAttach(); return;
+      case 'sticker-toggle': toggleSticker(); return;
+      case 'sticker-close': toggleSticker(false); return;
+      case 'sticker': sendSticker(el.getAttribute('data-stk')); return;
       case 'att-cam': try { id('rk900FileCam').click(); } catch (e1) {} return;
       case 'att-photo': try { id('rk900FileImg').click(); } catch (e2) {} return;
       case 'att-video': try { id('rk900FileVid').click(); } catch (e3) {} return;
@@ -1589,7 +1649,7 @@
       open: S.open, view: S.view, roomId: S.roomId, dmMid: S.dmMid, mapOpen: S.mapOpen, mapMid: S.mapMid, vidOpen: S.vidOpen,
       locOn: r ? !!r.locOn : false, mini: { roomId: S.mini.roomId, state: S.mini.state },
       reply: S.reply ? { ctx: S.reply.ctx, parentId: S.reply.parentId, label: S.reply.label } : null,
-      attachOpen: S.attachOpen, createOpen: S.createOpen, createModule: S.createModule,
+      attachOpen: S.attachOpen, createOpen: S.createOpen, createModule: S.createModule, stickerOpen: !!S.stickerOpen,
       call: { on: S.call.on, min: S.call.min, state: S.call.state, dm: S.call.dm, ptt: S.call.ptt, pttDown: S.call.pttDown, muted: S.call.muted, spk: S.call.spk, joined: S.call.joined, level: Math.round(S.call.level * 100) / 100, elapsed: callElapsed() },
       threads: Object.keys(S.threads).filter(function (k) { return S.threads[k]; }),
       ev: JSON.parse(JSON.stringify(S.ev)), hap: S.hap, lastToast: S.lastToast, lastAct: S.lastAct, lastBlocked: S.lastBlocked,
@@ -1624,7 +1684,9 @@
     startCall: startCall, endCall: endCallUI, minCall: minCallUI, restoreCall: restoreCallUI,
     togglePtt: togglePtt, pttDown: pttDown, pttUp: pttUp,
     openAttach: openAttach, closeAttach: closeAttach,
-    sendText: sendText, setReply: setReply, openMsgAct: openMsgAct, closeMsgAct: closeMsgAct,
+    sendText: sendText, sendSticker: sendSticker, toggleSticker: toggleSticker,
+    stickers: function () { return STICKERS.map(function (s) { return { id: s.id, lb: s.lb, src: STK_BASE + s.file + '?v=904' }; }); },
+    setReply: setReply, openMsgAct: openMsgAct, closeMsgAct: closeMsgAct,
     toggleHost: toggleHost, toggleBlock: toggleBlock, setMini: setMini, dismissNotice: dismissNotice,
     openCreate: openCreate, closeCreate: closeCreate, selectModule: selectModule, createRoom: createRoom,
     dispatchNext: dispatchNext, toggleBlockBy: function (rid, mid) { var rr = roomById(rid); var mm = memberOf(rr, mid); if (mm) { mm.blocked = !mm.blocked; save(); return mm.blocked; } },

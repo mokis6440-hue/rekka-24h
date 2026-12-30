@@ -1,0 +1,153 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v904-motions.css — 75번 v3 활동모션 10종 앱 적용 (로컬 미리보기 · v902 디자인 유지)
+   ──────────────────────────────────────────────────────────────────────────────
+   1) 출동접수 증상 9칸(#rk67SymGrid) + 접수 시트 증상 칩(#dvSymChips)
+        → v3 정지컷 320×320 WebP (engine_repair · tire_puncture · fuel_delivery · mud_rescue)
+          + v2 유지 2종(배터리 svc_battery · 견인 svc_tow) · 카드 크롭·라운드 통일
+   2) 공지사항 TV(#reelVideo) 6편 무한 루프 + 영상 탭 1회 = 다음 클립 스킵
+   3) 레키톡톡방(53번) 움직이는 스티커 트레이 — 손하트·선글라스·생각 중·헤드폰 경청·락스타
+        1탭 → 채팅방 말풍선 전송
+   4) 레키로드뷰 하단 원형 마이크(rk891-mfb/mvid) · 부팅 커튼(#rkBootCurtain)
+        → 공식 파란 앞머리 로봇 레키 자산으로 통일 (옛 rekki-3d-base / perk-up 잔존 0)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ 1. 출동접수 증상 카드 — v3 정지컷 크롭·라운드 통일 ═══════════════════════ */
+#rk67SymGrid button i.rk901-symic{
+  background: #ffffff !important;
+  border: 1.5px solid rgba(125,190,240,.62) !important;
+  border-radius: 11px !important;
+}
+#rk67SymGrid button i.rk901-symic img.rk901-symimg{
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: 50% 38% !important;
+  border-radius: 9px !important;
+  background: #eef4fb !important;
+}
+#rk67SymGrid button[data-rk901="1"] b{ font-weight: 900 !important; }
+#dvSymChips .dv-chip.rk901-svcchip .rk901-symimg{
+  object-fit: cover !important; object-position: 50% 38% !important;
+  border-radius: 8px !important;
+  background: #eef4fb !important;
+}
+
+/* ══ 2. 공지사항 TV — 영상 탭 1회 = 다음 클립 스킵 ════════════════════════════ */
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap{ cursor: pointer; }
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap #tvCastGlass{ cursor: pointer; }
+/* v3 클립도 640×640 정사각 — v901 contain·투명 배경 규칙 그대로 적용됨 */
+
+/* ══ 3. 레키톡톡방 — 움직이는 스티커 트레이 · 말풍선 ═════════════════════════ */
+#rk900Root .rk900-stkbtn.is-on{
+  background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%) !important;
+  border-color: transparent !important; color: #fff !important;
+  box-shadow: 0 6px 12px -6px rgba(2,132,199,.7);
+}
+#rk900Root .rk900-stktray{
+  flex: 0 0 auto;
+  padding: calc(6px * var(--k)) 8px calc(8px * var(--k));
+  background: linear-gradient(180deg, rgba(240,249,255,.96) 0%, rgba(224,242,254,.98) 100%);
+  border-top: 1px solid rgba(14,165,233,.18);
+  box-shadow: 0 -8px 18px -14px rgba(2,132,199,.55);
+}
+#rk900Root .rk900-stkhead{
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 2px calc(4px * var(--k));
+}
+#rk900Root .rk900-stkhead b{
+  font-size: calc(12.5px * var(--k)); font-weight: 900; letter-spacing: -.3px; color: #075985;
+  line-height: 1.15; white-space: nowrap;
+}
+#rk900Root .rk900-stkhead span{
+  flex: 1 1 auto; min-width: 0;
+  font-size: calc(10.5px * var(--k)); font-weight: 800; letter-spacing: -.2px; color: #3d7a9e;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#rk900Root .rk900-stkx{
+  flex: 0 0 auto; width: calc(26px * var(--k)); height: calc(26px * var(--k));
+  border-radius: 50%; border: 1px solid rgba(14,165,233,.2);
+  background: rgba(255,255,255,.9); color: #0369a1;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+}
+#rk900Root .rk900-stkx svg{ width: calc(13px * var(--k)); height: calc(13px * var(--k)); display: block; }
+#rk900Root .rk900-stkrow{
+  display: flex; align-items: stretch; gap: calc(6px * var(--k));
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; padding: 2px 2px 2px;
+}
+#rk900Root .rk900-stkrow::-webkit-scrollbar{ display: none; }
+#rk900Root .rk900-stk{
+  flex: 0 0 auto;
+  width: calc(72px * var(--k));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 3px 2px 4px;
+  border-radius: 15px; border: 1.5px solid rgba(125,190,240,.55);
+  background: #ffffff; cursor: pointer;
+  box-shadow: 0 5px 11px -7px rgba(2,132,199,.5);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease, border-color .12s ease;
+}
+#rk900Root .rk900-stk:active{ transform: scale(.94); border-color: #0ea5e9; }
+#rk900Root .rk900-stkimg{
+  width: calc(56px * var(--k)); height: calc(56px * var(--k));
+  object-fit: contain; object-position: 50% 50%;
+  border-radius: 11px; display: block; pointer-events: none;
+  user-select: none; -webkit-user-drag: none;
+  background: #eef6ff;
+}
+#rk900Root .rk900-stk span{
+  font-size: calc(9.5px * var(--k)); font-weight: 800; letter-spacing: -.35px;
+  color: #0b4a70; white-space: nowrap; line-height: 1.15;
+}
+@media (max-width: 380px){
+  #rk900Root .rk900-stktray{ padding-left: 6px; padding-right: 6px; }
+  #rk900Root .rk900-stkrow{ gap: 4px; }
+  #rk900Root .rk900-stk{ width: 62px; }
+  #rk900Root .rk900-stkimg{ width: 48px; height: 48px; }
+}
+
+/* 스티커 말풍선 — 사진이 아니라 «움직이는 스티커»가 말풍선 안에 */
+#rk900Root .rk900-bub.is-stk,
+#rk900Root .rk900-msg.is-me .rk900-bub.is-stk{
+  background: linear-gradient(180deg, #f4fbff 0%, #e2f3ff 100%) !important;
+  border: 1.5px solid rgba(56,189,248,.4) !important;
+  color: #0b2a45 !important;
+  border-radius: 18px 18px 6px 18px !important;
+  padding: 5px !important;
+  box-shadow: 0 6px 14px -10px rgba(2,132,199,.55);
+}
+#rk900Root .rk900-stkmsg{ display: block; line-height: 0; }
+#rk900Root .rk900-stkmsg-img{
+  width: clamp(92px, 27vw, 124px); height: auto; aspect-ratio: 1 / 1;
+  display: block; border-radius: 13px; object-fit: contain;
+  background: #eef6ff; pointer-events: none;
+  user-select: none; -webkit-user-drag: none;
+}
+@media (min-width: 1100px){
+  #rk900Root .rk900-stkmsg-img{ width: 132px; }
+}
+
+/* ══ 4-1. 레키로드뷰 하단 원형 마이크 — 공식 파란 앞머리 로봇 레키 ══════════ */
+#rk891Mic .rk891-mfb,
+#rk891Mic .rk891-mvid{
+  left: 50% !important; top: 50% !important;
+  width: 132% !important; height: auto !important;
+  max-width: none !important;
+  transform: translate(-50%, -50%) !important;
+  object-fit: contain !important; object-position: 50% 50% !important;
+  background: transparent !important;
+}
+#rk891Mic .rk891-mfb{ z-index: 1; }
+#rk891Mic .rk891-mvid{ z-index: 2; }
+#rk891Mic.rk891-vok .rk891-mvid{ opacity: 1 !important; }
+#rk891Mic.rk891-vok .rk891-mfb{ opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce){
+  #rk891Mic .rk891-mvid{ display: none !important; }
+  #rk891Mic .rk891-mfb{ opacity: 1 !important; }
+}
+
+/* ══ 4-2. 부팅 커튼(#rkBootCurtain) — 공식 파란 앞머리 로봇 배지 ═════════════ */
+#rkBootCurtain .rkbc-badge img{
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: 50% 18% !important;
+  border-radius: 999px !important;
+  display: block;
+}
