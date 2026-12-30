@@ -49,6 +49,7 @@
     items: [], orderList: [], orderIds: [],
     bad: {}, fails: {},
     attempt: null, cur: null, hls: null, fsHls: null,
+    fsDeadSince: 0, fsEverAlive: 0, fsLastT: -1, fsLastAdv: 0, fsRetryAt: 0, fsRetries: 0,   /* v899d — 전체화면 상태/재연결 */
     fetching: false, fetchCount: 0, lastFetchAt: 0, fetchErr: '', http: 0,
     posOverride: null, headingOverride: null, geoHeading: null, destOverride: null,
     nav: 'tmap', reorderKey: '',
@@ -300,6 +301,7 @@
     + '<div class="rk872-fs" id="rk872Fs" hidden role="dialog" aria-modal="true" aria-label="앞길 CCTV 전체화면">'
     +   '<video class="rk872-fs-vid" id="rk872FsVid" muted playsinline loop preload="auto"></video>'
     +   '<img class="rk872-fs-img" id="rk872FsImg" alt="" hidden>'
+    +   '<div class="rk872-fs-st" id="rk872FsSt" hidden><i class="rk899-spl-spin" aria-hidden="true"></i><b id="rk872FsStTx">영상 연결 중…</b><span id="rk872FsStSub">잠시만 기다려 주세요</span><button type="button" class="rk872-fs-retry" id="rk872FsRetry" hidden>↻ 다시 시도</button></div>'
     +   '<div class="rk872-fs-top"><i class="rk872-livedot" aria-hidden="true"></i><b id="rk872FsName">도로 CCTV</b>'
     +     '<button type="button" class="rk872-fs-x" id="rk872FsX" aria-label="전체화면 닫기">✕</button></div>'
     +   '<span class="rk872-fs-hint">탭하면 미니창으로 돌아가요</span>'
@@ -350,6 +352,7 @@
     if (fs) fs.addEventListener('click', function (e) {
       var t = e.target;
       if (t && t.closest && t.closest('#rk872FsX')) { e.preventDefault(); e.stopPropagation(); closeFs(); return; }
+      if (t && t.closest && t.closest('#rk872FsRetry')) { e.preventDefault(); e.stopPropagation(); S.fsRetryAt = now(); fsReattach(); return; }
       e.preventDefault(); closeFs();
     });
     var fsX = id('rk872FsX');
@@ -1010,8 +1013,71 @@
     return (v.readyState >= 2) && ((t - a.lastAdv) < 900);
   }
 
+  /* v899d — 전체화면(100%) 상태 안내 + 다시 시도 + 자동 재연결 (까만 화면 금지) */
+  function fsReattach() {
+    if (!S.fs || !S.cur) return false;
+    var fv = id('rk872FsVid'), fi = id('rk872FsImg');
+    try { if (S.fsHls) { S.fsHls.destroy(); S.fsHls = null; } } catch (e0) {}
+    S.fsDeadSince = 0; S.fsLastT = -1; S.fsLastAdv = 0; S.fsRetries = (S.fsRetries || 0) + 1;
+    var st = id('rk872FsSt'); if (st) st.hidden = true;
+    if (!fv) return false;
+    if (S.cur.kind === 'img') {
+      if (fi) { try { fi.src = S.cur.stream + (S.cur.stream.indexOf('?') >= 0 ? '&' : '?') + '_r=' + now(); } catch (eImg) {} }
+      dbg899('fsRetry', S.cur.id);
+      return true;
+    }
+    try { fv.pause(); } catch (e1) {}
+    try { fv.removeAttribute('src'); } catch (e2) {}
+    try { fv.load(); } catch (e2b) {}
+    if (S.cur.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
+      try { var h = new window.Hls({ capLevelToPlayerSize: true }); h.loadSource(S.cur.stream); h.attachMedia(fv); S.fsHls = h; } catch (eH) { try { fv.src = S.cur.stream; } catch (eH2) {} }
+    } else { try { fv.src = S.cur.stream; } catch (e3) {} }
+    try { var pr = fv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
+    dbg899('fsRetry', S.cur.id);
+    return true;
+  }
+  function fsHealth() {
+    if (!S.fs) return;
+    var fv = id('rk872FsVid');
+    if (!fv || fv.hidden) return;
+    var t = now();
+    var st = id('rk872FsSt'), tx = id('rk872FsStTx'), sb = id('rk872FsStSub'), rb = id('rk872FsRetry');
+    var alive = (fv.readyState >= 2 && fv.videoWidth > 0 && !fv.error);
+    if (alive) {
+      if (fv.currentTime !== S.fsLastT) { S.fsLastT = fv.currentTime; S.fsLastAdv = t; }
+      if (!S.fsLastAdv) S.fsLastAdv = t;
+      alive = (t - S.fsLastAdv) < 1200;
+    }
+    if (alive) {
+      S.fsDeadSince = 0; S.fsEverAlive = 1;
+      if (st && !st.hidden) st.hidden = true;
+      return;
+    }
+    if (!S.fsDeadSince) S.fsDeadSince = t;
+    var err = !!fv.error;
+    var grace = S.fsEverAlive ? HYST : (err ? 2500 : FIRST_HYST);
+    if (t - S.fsDeadSince < grace) {
+      if (st && st.hidden) {
+        st.hidden = false; st.classList.remove('is-dead');
+        if (tx) tx.textContent = '영상 연결 중…';
+        if (sb) sb.textContent = '잠시만 기다려 주세요';
+        if (rb) rb.hidden = true;
+      }
+      return;
+    }
+    if (!S.fsRetryAt) S.fsRetryAt = t;
+    if (st) {
+      if (st.hidden) st.hidden = false;
+      if (!st.classList.contains('is-dead')) st.classList.add('is-dead');
+      if (tx) tx.textContent = '영상이 나오지 않아요';
+      if (sb) sb.textContent = '자동으로 다시 연결하고 있어요…';
+      if (rb) rb.hidden = false;
+    }
+    if (t - S.fsRetryAt >= 6000) { S.fsRetryAt = t; fsReattach(); }
+  }
   function healthTick() {
-    if (!S.open || S.fs || document.hidden) return;
+    if (!S.open || document.hidden) return;
+    if (S.fs) { fsHealth(); return; }
     if (splitActive()) { splitHealth(); return; }
     var t = now();
     var a = S.attempt;
@@ -1188,7 +1254,9 @@
     if (!S.open || S.fs || !S.cur) return;
     S.miniTaps++;
     S.fs = true; S.counters.fsOpen++;
+    S.fsDeadSince = 0; S.fsEverAlive = 0; S.fsLastT = -1; S.fsLastAdv = 0; S.fsRetryAt = 0;
     var fs = id('rk872Fs'); if (!fs) return;
+    var fst = id('rk872FsSt'); if (fst) { fst.hidden = true; fst.classList.remove('is-dead'); }
     var fv = id('rk872FsVid'), fi = id('rk872FsImg');
     updateCaption(S.cur);
     try { if (S.fsHls) { S.fsHls.destroy(); S.fsHls = null; } } catch (e0) {}
@@ -1221,6 +1289,8 @@
     if (fv) { try { fv.pause(); } catch (e1) {} try { fv.removeAttribute('src'); } catch (e2) {} try { fv.load(); } catch (e3b) {} }
     if (fi) { fi.hidden = true; try { fi.removeAttribute('src'); } catch (e3) {} }
     if (fs) { fs.hidden = true; fs.classList.remove('is-unfold'); }
+    var fst2 = id('rk872FsSt'); if (fst2) { fst2.hidden = true; fst2.classList.remove('is-dead'); }
+    S.fsDeadSince = 0; S.fsLastT = -1; S.fsLastAdv = 0;
     var mv = id('rk872Vid');
     if (mv && S.phase === 'mini') {
       try { var pr = mv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
@@ -1327,7 +1397,7 @@
   else init();
 
   window.__rk872 = {
-    version: VERSION, WIP_KEY: WIP_KEY, HYST: HYST, FWD_DEG: FWD_DEG, NAV_KEY: NAV_KEY, NAV_DEFS: NAV_DEFS,
+    version: VERSION, WIP_KEY: WIP_KEY, HYST: HYST, FIRST_HYST: FIRST_HYST, FWD_DEG: FWD_DEG, NAV_KEY: NAV_KEY, NAV_DEFS: NAV_DEFS,
     open: open, close: close, ensureWidget: ensureWidget, buildDom: buildDom,
     renderMap: renderMap,   /* v892 118b — 무대 크기 변할 때 지도 타일 재그리기 (rk-v891-roadview-118.js 가 Remize 후 호출) */
     openFs: openFs, closeFs: closeFs,

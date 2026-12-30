@@ -378,8 +378,8 @@ html[data-rko="home"].rko-home-full:not(.rk841-kbhome) .tr-root[data-view="home"
 }
 #rk101Toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
-/* 자동 야간(한국시간 18:30~06:00) — 완전 어두운 밤이 아닌 12~15% 소프트 딤(웜 슬레이트 multiply) */
-#rk101Dim { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(90, 96, 108, .13); mix-blend-mode: multiply; }
+/* 자동 야간(한국시간 18:30~06:00) — 완전 어두운 밤이 아닌 10% 소프트 딤(웜 슬레이트 multiply) · v899d 사장님 지시 «야간 모드는 10%로 해, 10%» */
+#rk101Dim { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(90, 96, 108, .10); mix-blend-mode: multiply; }
 #rk101Dim[hidden] { display: none !important; }
 
 /* v895 미세 버그 — «내 현장 사진첩에 자동 저장됨» 바 ↔ «레키톡 우상단 스택에 쌓았어요» 토스트 세로 분리 */

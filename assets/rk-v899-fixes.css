@@ -266,3 +266,45 @@ html[data-rko="home"]:not(.rko-home-full) #rk860zOrderBtn {
   #rk872Root .rk872-mini .rk899-spl-spin { animation: none !important; }
 }
 @keyframes rk899Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ══ G. 레키로드뷰 100% 전체화면 CCTV 상태 안내 + 다시 시도 (v899d — 까만 화면 금지) ══ */
+#rk872Root .rk872-fs .rk872-fs-st {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 6 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 20px !important;
+  background: rgba(6, 18, 36, .82) !important;
+  color: #ffffff !important;
+  text-align: center !important;
+}
+#rk872Root .rk872-fs .rk872-fs-st[hidden] { display: none !important; }
+#rk872Root .rk872-fs .rk872-fs-st.is-dead { background: rgba(6, 18, 36, .92) !important; }
+#rk872Root .rk872-fs .rk872-fs-st b { display: block !important; font-size: 17px !important; font-weight: 800 !important; color: #ffffff !important; }
+#rk872Root .rk872-fs .rk872-fs-st span { display: block !important; font-size: 13px !important; font-weight: 700 !important; color: #cfe6ff !important; }
+#rk872Root .rk872-fs .rk872-fs-st .rk899-spl-spin {
+  display: block !important; width: 26px !important; height: 26px !important; border-radius: 50% !important;
+  border: 3px solid rgba(255, 255, 255, .28) !important; border-top-color: #7dd3fc !important;
+  animation: rk899Spin .9s linear infinite !important;
+}
+#rk872Root .rk872-fs .rk872-fs-st.is-dead .rk899-spl-spin { display: none !important; }
+#rk872Root .rk872-fs .rk872-fs-st .rk872-fs-retry {
+  margin-top: 6px !important;
+  min-height: 44px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .6) !important;
+  background: rgba(255, 255, 255, .18) !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 14px !important; font-weight: 800 !important;
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+}
+#rk872Root .rk872-fs .rk872-fs-st .rk872-fs-retry[hidden] { display: none !important; }
+#rk872Root .rk872-fs .rk872-fs-st .rk872-fs-retry:active { transform: scale(.95) !important; }
+@media (prefers-reduced-motion: reduce) { #rk872Root .rk872-fs .rk872-fs-st .rk899-spl-spin { animation: none !important; } }
