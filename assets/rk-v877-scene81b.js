@@ -158,11 +158,62 @@
     return S877.byCase[cid];
   }
   function curRec() { return S877.curCaseId ? caseRec(S877.curCaseId) : null; }
+  /* v886 106 — % 할증 행 자동 계산: 비(非)할증 소계 × (pct/100), 사용자가 직접 금액을 입력했을 때만 수동 유지
+     ※ '윈치 작업 · 기준 40%' 같은 참고 표기가 있는 일반 작업 행은 제외 —
+       이름에 «할증»이 있는 행 또는 규격/수량이 «20%»처럼 할증률만 적힌 행만 할증 행으로 본다. */
+  function pctOfItem(it) {
+    if (!it) return null;
+    var name = String(it.name || ''), spec = String(it.spec || '');
+    var m = (name + ' ' + spec).match(/(\d+(?:\.\d+)?)\s*%/);
+    if (!m) return null;
+    var v = parseFloat(m[1]);
+    if (!(v > 0) || v > 100) return null;
+    var pureSpec = /^\s*\d+(?:\.\d+)?\s*%\s*$/.test(spec);
+    if (!/할증/.test(name) && !pureSpec) return null;
+    return v;
+  }
+  function isPctRow(it) { return pctOfItem(it) != null; }
+  function annexRecalc() {
+    var items = S877.annex.items; var base = 0, i, it, p;
+    for (i = 0; i < items.length; i++) { it = items[i]; if (!isPctRow(it)) base += Number(digits(it.amount)) || 0; }
+    for (i = 0; i < items.length; i++) {
+      it = items[i]; p = pctOfItem(it);
+      if (p != null && !it.manual) it.amount = Math.round(base * p / 100);
+    }
+    return base;
+  }
   function annexCalc() {
+    var base = annexRecalc();
     var supply = 0; var items = S877.annex.items;
     for (var i = 0; i < items.length; i++) supply += Number(digits(items[i].amount)) || 0;
     var vat = Math.round(supply * 0.1);
-    return { supply: supply, vat: vat, total: supply + vat };
+    return { supply: supply, vat: vat, total: supply + vat, pctBase: base };
+  }
+  function autoTagText(it) {
+    var p = pctOfItem(it);
+    if (p == null) return '';
+    return it.manual ? '수동' : ('자동 ' + p + '%');
+  }
+  function syncAnnexAmountInputs(skip) {
+    var rows = qall('#rk877Rows .rk877-row');
+    for (var j = 0; j < rows.length; j++) {
+      var it = S877.annex.items[j]; if (!it) continue;
+      var isP = isPctRow(it);
+      if (rows[j].className.indexOf('is-pct') < 0 && isP) rows[j].className += ' is-pct';
+      else if (rows[j].className.indexOf('is-pct') >= 0 && !isP) rows[j].className = rows[j].className.replace(/\s*is-pct/g, '');
+      var tag = rows[j].querySelector('.rk877-auto-tag');
+      if (tag) {
+        var tt = isP ? autoTagText(it) : '';
+        if (tag.textContent !== tt) tag.textContent = tt;
+        if (isP) tag.removeAttribute('hidden'); else tag.setAttribute('hidden', '');
+        tag.className = 'rk877-auto-tag' + (it.manual ? ' is-manual' : '');
+      }
+      if (!isP) continue;
+      var inp = rows[j].querySelector('.rk877-ri-amt');
+      if (!inp || inp === skip || document.activeElement === inp) continue;
+      var v = it.amount ? money(digits(it.amount)) : '';
+      if (inp.value !== v) inp.value = v;
+    }
   }
 
   /* ── 1. 자동 분류(로컬 모의 분류 — 파일명/모의 장면 기반) ─────────────────── */
@@ -209,7 +260,7 @@
   /* ── 2. 사건 보관함 최상단 «사진 유형» 블록 ───────────────────────────────── */
   function topHtml() {
     var h = '<div class="rk877-typecard">'
-      + '<div class="rk877-typehd"><b>사진 유형</b><span class="rk877-autobadge" id="rk877AutoBadge">자동 분류 · 일반 사진</span><span class="rk877-mockbadge" id="rk877MockBadge">모의 분류</span></div>'
+      + '<div class="rk877-typehd"><b>사진 유형</b><span class="rk877-autobadge" id="rk877AutoBadge">자동 분류 · 일반 사진</span></div>'
       + '<div class="rk877-chips" role="tablist" aria-label="사진 유형 4갈래 자동 분류">';
     for (var i = 0; i < MAIN_CHIPS.length; i++) h += '<button type="button" class="rk877-chip" role="tab" aria-selected="false" data-type="' + MAIN_CHIPS[i].key + '">' + esc(MAIN_CHIPS[i].label) + '</button>';
     h += '</div></div><div id="rk877Panel"></div>';
@@ -417,6 +468,7 @@
     var ts = id('rk877TireSpec'), tp = id('rk877TirePos');
     if (ts) ts.value = a.tireSpec || '';
     if (tp) tp.value = a.tirePos || '';
+    annexRecalc();
     renderAnnexRows();
     paintAnnexCalc();
   }
@@ -425,13 +477,14 @@
     var a = S877.annex; var h = '';
     for (var i = 0; i < a.items.length; i++) {
       var it = a.items[i];
-      h += '<div class="rk877-row" data-i="' + i + '">'
+      var pct = isPctRow(it);
+      h += '<div class="rk877-row' + (pct ? ' is-pct' : '') + '" data-i="' + i + '">'
         + '<span class="rk877-rowno">' + (i + 1) + '</span>'
         + '<div class="rk877-rowmain">'
         + '<input class="rk877-ri rk877-ri-name" data-f="name" type="text" placeholder="항목명" value="' + esc(it.name || '') + '" aria-label="항목명 ' + (i + 1) + '" autocomplete="off">'
         + '<input class="rk877-ri rk877-ri-spec" data-f="spec" type="text" placeholder="규격 / 수량" value="' + esc(it.spec || '') + '" aria-label="규격 수량 ' + (i + 1) + '" autocomplete="off">'
         + '</div>'
-        + '<div class="rk877-rowamt"><input class="rk877-ri rk877-ri-amt" data-f="amount" inputmode="numeric" type="text" placeholder="0" value="' + (it.amount ? money(digits(it.amount)) : '') + '" aria-label="금액 ' + (i + 1) + '" autocomplete="off"><span>원</span></div>'
+        + '<div class="rk877-rowamt"><em class="rk877-auto-tag' + (it.manual ? ' is-manual' : '') + '"' + (pct ? '' : ' hidden') + '>' + esc(autoTagText(it)) + '</em><input class="rk877-ri rk877-ri-amt" data-f="amount" inputmode="numeric" type="text" placeholder="0" value="' + (it.amount ? money(digits(it.amount)) : '') + '" aria-label="금액 ' + (i + 1) + '" autocomplete="off"><span>원</span></div>'
         + '<button type="button" class="rk877-ri-del" aria-label="항목 ' + (i + 1) + ' 삭제">삭제</button>'
         + '</div>';
     }
@@ -449,6 +502,7 @@
     if (!PRESETS[k]) return false;
     var a = S877.annex; a.preset = k; a.touched = true;
     a.items = clone(PRESETS[k].items);
+    for (var i = 0; i < a.items.length; i++) delete a.items[i].manual;
     if (k === 'flat') { if (a.tireSpec && a.tirePos) applyTireToItems(); }
     renderAnnexEditor();
     setAct('preset', { preset: k });
@@ -458,7 +512,7 @@
     S877.annex.touched = true;
     S877.annex.items.push({ name: '', spec: '', amount: 0 });
     S877.counts.rowsAdded++;
-    renderAnnexRows(); paintAnnexCalc(); setAct('row-add', { n: S877.annex.items.length });
+    annexRecalc(); renderAnnexRows(); paintAnnexCalc(); setAct('row-add', { n: S877.annex.items.length });
     return S877.annex.items.length;
   }
   function delRow(i) {
@@ -466,16 +520,21 @@
     S877.annex.touched = true;
     S877.annex.items.splice(i, 1);
     S877.counts.rowsDeleted++;
-    renderAnnexRows(); paintAnnexCalc(); setAct('row-del', { i: i });
+    annexRecalc(); renderAnnexRows(); paintAnnexCalc(); setAct('row-del', { i: i });
     return true;
   }
   function setRow(i, patch) {
     var it = S877.annex.items[i]; if (!it || !patch) return false;
     S877.annex.touched = true;
+    var hasLabel = Object.prototype.hasOwnProperty.call(patch, 'name') || Object.prototype.hasOwnProperty.call(patch, 'spec');
     for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) {
-      if (k === 'amount') it.amount = Number(digits(patch[k])) || 0; else it[k] = String(patch[k] == null ? '' : patch[k]);
+      if (k === 'amount') {
+        it.amount = Number(digits(patch[k])) || 0;
+        if (isPctRow(it)) it.manual = it.amount > 0;
+      } else it[k] = String(patch[k] == null ? '' : patch[k]);
     }
-    renderAnnexRows(); paintAnnexCalc();
+    if (hasLabel) it.manual = false;
+    annexRecalc(); renderAnnexRows(); paintAnnexCalc();
     return true;
   }
   function onOverlayInput(e) {
@@ -485,9 +544,19 @@
       var i = Number(row.getAttribute('data-i')); var f = t.getAttribute('data-f'); var it = S877.annex.items[i]; if (!it) return;
       if (f === 'amount') {
         var d = digits(t.value); it.amount = d ? Number(d) : 0;
+        if (isPctRow(it)) it.manual = !!d; /* 사용자가 직접 금액을 입력했을 때만 수동 유지, 비우면 자동 복귀 */
         var fmt = d ? money(Number(d)) : ''; if (t.value !== fmt) t.value = fmt;
-      } else it[f] = t.value;
+        S877.annex.touched = true;
+        annexRecalc();
+        syncAnnexAmountInputs(t);
+        paintAnnexCalc();
+        return;
+      }
+      it[f] = t.value;
+      if (f === 'name' || f === 'spec') it.manual = false; /* 할증율(%) 변경 → 자동 재계산 */
       S877.annex.touched = true;
+      annexRecalc();
+      syncAnnexAmountInputs(null);
       paintAnnexCalc();
       return;
     }
@@ -515,6 +584,8 @@
       return;
     }
     if (t.closest('#rk877GenAnnex')) { e.preventDefault(); genAnnex(); return; }
+    if (t.closest('#rk877AnnexSave')) { e.preventDefault(); openAnnexSavePreview(); return; }
+    if (t.closest('#rk877InvSave')) { e.preventDefault(); openInvoiceSavePreview(); return; }
     if (t.closest('#rk877AnnexEditBack') || t.closest('#rk877InvEditBack')) { e.preventDefault(); requestOvBack(); return; }
     var sc1 = t.closest('#rk877AnnexPngScroll'); if (sc1) { sc1.classList.toggle('is-zoom'); S877.zoom.annex = sc1.classList.contains('is-zoom'); setAct('annex-zoom', { zoom: S877.zoom.annex }); return; }
     var sc2 = t.closest('#rk877InvPngScroll'); if (sc2) { sc2.classList.toggle('is-zoom'); S877.zoom.inv = sc2.classList.contains('is-zoom'); setAct('inv-zoom', { zoom: S877.zoom.inv }); return; }
@@ -618,7 +689,7 @@
     if (lines.length <= 1) g.fillText(lines[0] || ANNEX_NOTICE, 66, ny + 55);
     else { for (var li = 0; li < lines.length && li < 2; li++) g.fillText(lines[li], 66, ny + 38 + li * 28); }
     /* 꼬리말 */
-    g.fillStyle = '#94a3b8'; g.font = '15px ' + PNG_FONT; g.fillText('전국렉카연대 · 1599-4984 · 현장 원스톱 미리보기', 46, H - 22);
+    g.fillStyle = '#94a3b8'; g.font = '15px ' + PNG_FONT; g.fillText('전국렉카연대 · 1599-4984 · 현장 원스톱', 46, H - 22);
 
     var meta = {
       title: '별첨 내역표', w: W, h: H, preset: a.preset, presetLabel: PRESETS[a.preset].label, plate: plate, client: client, ts: ts,
@@ -742,7 +813,7 @@
       '· 주민등록번호는 수집·표시하지 않습니다(0건).'
     ];
     for (var ni = 0; ni < notes.length; ni++) drawFit(g, notes[ni], 64, uy + 60 + ni * 27, W - 64 - 66, 15, 'normal', 10);
-    g.fillStyle = '#94a3b8'; g.font = '15px ' + PNG_FONT; g.fillText('전국렉카연대 · 1599-4984 · 현장 원스톱 미리보기', 46, H - 20);
+    g.fillStyle = '#94a3b8'; g.font = '15px ' + PNG_FONT; g.fillText('전국렉카연대 · 1599-4984 · 현장 원스톱', 46, H - 20);
 
     var meta = {
       title: '견적서·청구서', w: W, h: H, supply: c.supply, vat: c.vat, total: c.total, plate: plate, ts: ts,
@@ -761,7 +832,6 @@
     + '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5 8.5 12 15 18.5"/></svg>'
     + '</button>'
     + '<div class="rk877-ovtitle"><b id="rk877OvTitle">별첨 내역표</b><span id="rk877OvSub">프리셋 · 동적 항목 편집</span></div>'
-    + '<span class="rk877-ovtag">로컬 미리보기</span>'
     + '</header>'
     + '<div class="rk877-ovstage">'
     + '<section class="rk877-ovview" data-ov="annex">'
@@ -952,6 +1022,26 @@
     setAct('annex-open');
     return true;
   }
+  function openSavePreview(opts) {
+    try { if (window.__rk876 && typeof window.__rk876.openSavePreview === 'function') return window.__rk876.openSavePreview(opts); } catch (e0) {}
+    return false;
+  }
+  function annexPngFilename() {
+    var m = S877.annex.meta;
+    return '별첨내역표_' + (m ? m.presetLabel.replace(/\s+/g, '') : '현장') + '_' + ((m && m.plate) ? m.plate : '현장') + '.png';
+  }
+  function openAnnexSavePreview() {
+    var m = S877.annex.meta; if (!S877.annex.pngDataUrl || !m) return false;
+    return openSavePreview({ title: '별첨 내역표', sub: '900×1140 · 총액 ' + money(m.total) + '원', filename: annexPngFilename(), dataUrl: S877.annex.pngDataUrl });
+  }
+  function invoicePngFilename() {
+    var m = S877.inv.meta;
+    return '견적서청구서_' + ((m && m.plate) ? m.plate : '현장') + '.png';
+  }
+  function openInvoiceSavePreview() {
+    var m = S877.inv.meta; if (!S877.inv.pngDataUrl || !m) return false;
+    return openSavePreview({ title: '정식 견적서·청구서', sub: '960×1340 · 총 청구 ' + money(m.total) + '원', filename: invoicePngFilename(), dataUrl: S877.inv.pngDataUrl });
+  }
   function genAnnex() {
     var r = makeAnnexPng();
     S877.annex.pngDataUrl = r.dataUrl; S877.annex.meta = r.meta; S877.counts.annexPngs++;
@@ -959,6 +1049,7 @@
     if (S877.ov.open && S877.ov.nav[S877.ov.nav.length - 1] === 'annex') {
       S877.ov.nav.push('annexPng'); histPush(); showOv('annexPng');
     } else openOv('annexPng');
+    openAnnexSavePreview();
     return true;
   }
   function openInvoice() {
@@ -987,6 +1078,7 @@
     S877.inv.pngDataUrl = res.dataUrl; S877.inv.meta = res.meta; S877.counts.invoices++;
     setAct('invoice-png', { len: res.dataUrl.length });
     openOv('invoicePng');
+    openInvoiceSavePreview();
     return true;
   }
 
@@ -1067,9 +1159,11 @@
       annex: {
         preset: a.preset, label: PRESETS[a.preset].label, touched: !!a.touched, items: clone(a.items),
         tireSpec: a.tireSpec || '', tirePos: a.tirePos || '', calc: c, notice: ANNEX_NOTICE,
+        pctRows: a.items.map(function (it, ix) { var p = pctOfItem(it); return p == null ? null : { i: ix, name: it.name || '', pct: p, amount: Number(digits(it.amount)) || 0, manual: !!it.manual }; }).filter(Boolean),
         hasPng: !!(a.pngDataUrl && a.pngDataUrl.length > 1000), pngLen: a.pngDataUrl ? a.pngDataUrl.length : 0,
         meta: a.meta ? clone(a.meta) : null
       },
+      savePreview: (function () { try { return window.__rk876 && window.__rk876.state ? window.__rk876.state().savePreview : null; } catch (e4) { return null; } })(),
       biz: { recipient: clone(S877.biz.recipient), supplier: S877.biz.supplier ? clone(S877.biz.supplier) : null, vehicleNo: S877.biz.vehicleNo || '', extracted: !!S877.biz.extracted },
       inv: { hasPng: !!(S877.inv.pngDataUrl && S877.inv.pngDataUrl.length > 1000), pngLen: S877.inv.pngDataUrl ? S877.inv.pngDataUrl.length : 0, meta: S877.inv.meta ? clone(S877.inv.meta) : null },
       ov: { open: S877.ov.open, view: S877.ov.view, nav: S877.ov.nav.slice(), rootHidden: (id('rk877Root') || {}).hidden },

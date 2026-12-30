@@ -57,10 +57,14 @@
       rafOn: false, raf: 0, frames: 0, busy: false, lastShutter: null, orientSeen: 0, tiltTimer: 0
     },
     sig: { ctx: null, ready: false, dpr: 1, hasStroke: false, drawing: false, lx: 0, ly: 0 },
+    /* v886 105 — 음성 녹음 동의(서명 대체 가능) */
+    voice: { state: 'idle', mr: null, stream: null, chunks: [], blob: null, url: '', dur: 0, elapsed: 0, startAt: 0, timer: 0, audio: null, msg: '' },
+    /* v886 106 — 저장 미리보기 모달 */
+    savePrev: { open: false, title: '', sub: '', filename: '', dataUrl: '' },
     cases: [], curCase: -1, caseSeq: 0, shotSeq: 0,
     analyzing: 0, aiMode: /[?&]vision=live\b/.test(location.search) ? 'live' : 'mock',
     consent: { vat: 'ex', amount: '', signed: false, ts: '', certDataUrl: '', certMeta: null },
-    counts: { captures: 0, photos: 0, videos: 0, videoStarts: 0, videoStops: 0, casesCreated: 0, uploads: 0, aiRuns: 0, aiMock: 0, aiLive: 0, certs: 0, feeOpens: 0, consentOpens: 0, albumOpens: 0, histBacks: 0, entriesFromChat: 0, entriesFromWidget: 0, shares: 0, shareFallback: 0, torchTaps: 0, gridTaps: 0, levelTaps: 0, zoomTaps: 0, modeTaps: 0 },
+    counts: { captures: 0, photos: 0, videos: 0, videoStarts: 0, videoStops: 0, casesCreated: 0, uploads: 0, aiRuns: 0, aiMock: 0, aiLive: 0, certs: 0, feeOpens: 0, consentOpens: 0, albumOpens: 0, histBacks: 0, entriesFromChat: 0, entriesFromWidget: 0, shares: 0, shareFallback: 0, torchTaps: 0, gridTaps: 0, levelTaps: 0, zoomTaps: 0, modeTaps: 0, voiceStarts: 0, voiceStops: 0, voiceDeletes: 0, voicePlays: 0, savePreviews: 0, savePreviewSaves: 0 },
     toast: { text: '', at: 0, hidden: true }, toastTimer: 0,
     lastAct: null, widget: { added: false }
   };
@@ -290,6 +294,15 @@
     +         '<input id="rk876SignerPhone" type="tel" placeholder="예: 010-0000-0000" autocomplete="off">'
     +         '<label>전자 서명란</label>'
     +         '<div class="rk876-sigwrap"><canvas id="rk876Sig"></canvas><div class="rk876-sighint" id="rk876SigHint">여기에 손가락으로 서명하세요</div></div>'
+    +         '<div class="rk876-voice" id="rk876Voice">'
+    +           '<button type="button" class="rk876-voicebtn" id="rk876VoiceBtn" aria-pressed="false">🎙️ 음성 녹음 동의</button>'
+    +           '<div class="rk876-voice-done" id="rk876VoiceDone" hidden>'
+    +             '<span class="rk876-voice-ok" id="rk876VoiceAttach"><i></i>음성 동의 첨부됨</span>'
+    +             '<button type="button" class="rk876-voice-mini" id="rk876VoicePlay">▶ 다시 듣기</button>'
+    +             '<button type="button" class="rk876-voice-mini rk876-voice-del" id="rk876VoiceDel">삭제</button>'
+    +           '</div>'
+    +           '<div class="rk876-voice-msg" id="rk876VoiceMsg" hidden></div>'
+    +         '</div>'
     +         '<div class="rk876-err" id="rk876Err"></div>'
     +         '<div class="rk876-btnrow">'
     +           '<button type="button" class="sec" id="rk876SigClear">지우기</button>'
@@ -427,6 +440,11 @@
     var sc = id('rk876SigClear'); if (sc) sc.addEventListener('click', function (e) { e.preventDefault(); clearSig(); });
     var ss = id('rk876SigSave'); if (ss) ss.addEventListener('click', function (e) { e.preventDefault(); saveCert(); });
 
+    /* v886 105 — 음성 녹음 동의 버튼 */
+    var vb = id('rk876VoiceBtn'); if (vb) vb.addEventListener('click', function (e) { e.preventDefault(); onVoiceBtn(); });
+    var vpb = id('rk876VoicePlay'); if (vpb) vpb.addEventListener('click', function (e) { e.preventDefault(); playVoice(); });
+    var vdb = id('rk876VoiceDel'); if (vdb) vdb.addEventListener('click', function (e) { e.preventDefault(); deleteVoice(); });
+
     /* 완성 PNG — 확대 토글 · 저장 · 공유 */
     var cs = id('rk876CertScroll');
     if (cs) cs.addEventListener('click', function (e) {
@@ -437,6 +455,9 @@
     });
     var cshare = id('rk876CertShare');
     if (cshare) cshare.addEventListener('click', function (e) { e.preventDefault(); shareCert(); });
+    /* v886 106 — 완성 PNG «이미지 저장»도 저장 미리보기 모달을 거쳐 저장 */
+    var csa = id('rk876CertSave');
+    if (csa) csa.addEventListener('click', function (e) { if (S.consent.certDataUrl) { e.preventDefault(); openCertPreviewModal(); } });
 
     /* 라이트박스 닫기 */
     var lc = id('rk876LbClose'); if (lc) lc.addEventListener('click', function (e) { e.preventDefault(); closeLightbox(); });
@@ -450,6 +471,7 @@
     try { window.addEventListener('popstate', onPop); } catch (e2) {}
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !S.open) return;
+      if (S.savePrev.open) { closeSavePreview('esc'); return; }
       var l = id('rk876Lightbox'); if (l && !l.hidden) { closeLightbox(); return; }
       requestBack();
     });
@@ -517,6 +539,8 @@
   }
   function hardClose(reason) {
     if (!S.open) return;
+    if (S.savePrev.open) closeSavePreview('hardclose');
+    cancelVoice();
     if (S.cam.recording) { S.cam.recording = false; clearInterval(S.cam.recTimer); S.cam.recTimer = 0; var rb = id('rk876RecBadge'); if (rb) rb.hidden = true; paintShutter(); }
     S.open = false; S.closes++;
     stopCamera(); stopLoop();
@@ -940,9 +964,13 @@
   /* 촬영 모드 · 셔터 · 동영상 */
   function paintShutter() {
     var sh = id('rk876Shutter'), lb = id('rk876ShutterLb');
-    var rec = !!S.cam.recording;
-    if (sh) { sh.classList.toggle('is-rec', rec); sh.setAttribute('aria-label', rec ? '녹화 정지' : (S.cam.mode === 'video' ? '녹화 시작' : '사진 촬영')); }
-    if (lb) lb.textContent = rec ? '탭해서 정지' : (S.cam.mode === 'video' ? '탭해서 녹화 시작' : '탭해서 촬영');
+    var rec = !!S.cam.recording, vidMode = S.cam.mode === 'video';
+    if (sh) {
+      sh.classList.toggle('is-video', vidMode);
+      sh.classList.toggle('is-rec', rec);
+      sh.setAttribute('aria-label', rec ? '녹화 정지' : (vidMode ? '녹화 시작' : '사진 촬영'));
+    }
+    if (lb) lb.textContent = rec ? '탭해서 정지' : (vidMode ? '탭해서 녹화 시작' : '탭해서 촬영');
     qall('.rk876-mode').forEach(function (b) { var on = b.getAttribute('data-mode') === S.cam.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   }
   function setMode(m) {
@@ -1270,6 +1298,7 @@
     if (amt && document.activeElement !== amt) { var dg = digits(S.consent.amount); amt.value = dg ? money(Number(dg)) : ''; }
     paintConsentCalc();
     setupSig();
+    paintVoice();
   }
   function paintConsentCalc() {
     var M = computeMoney(); var c = curCase(); var plate = c ? c.draft.plate : '';
@@ -1339,6 +1368,195 @@
     var h = id('rk876SigHint'); if (h) h.style.display = 'flex';
     var e = id('rk876Err'); if (e) e.textContent = '';
     setAct('sig-clear');
+  }
+
+  /* ── 10b. v886 105 — 음성 녹음 동의 ──────────────────────────────────────── */
+  function fmtDur(sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return Math.floor(sec / 60) + ':' + pad(sec % 60); }
+  function voiceReady() { return !!(S.voice.state === 'recorded' && S.voice.blob); }
+  function paintVoicePlay() {
+    var pl = id('rk876VoicePlay'); if (!pl) return;
+    var on = !!(S.voice.audio && S.voice.audio.src && !S.voice.audio.paused);
+    pl.textContent = on ? '■ 정지' : '▶ 다시 듣기';
+  }
+  function paintVoice() {
+    var v = S.voice;
+    var btn = id('rk876VoiceBtn'), done = id('rk876VoiceDone'), msg = id('rk876VoiceMsg'), att = id('rk876VoiceAttach');
+    if (btn) {
+      btn.hidden = (v.state === 'recorded');
+      btn.classList.toggle('is-rec', v.state === 'recording');
+      btn.setAttribute('aria-pressed', v.state === 'recording' ? 'true' : 'false');
+      btn.textContent = v.state === 'recording' ? ('● 녹음 중 ' + fmtDur(v.elapsed) + ' · 중지') : '🎙️ 음성 녹음 동의';
+    }
+    if (done) done.hidden = (v.state !== 'recorded');
+    if (att) att.innerHTML = '<i></i>' + (v.state === 'recorded' ? ('음성 동의 첨부됨 · ' + fmtDur(S.voice.dur)) : '음성 동의 첨부됨');
+    if (msg) { if (v.msg) { msg.hidden = false; msg.textContent = v.msg; } else { msg.hidden = true; msg.textContent = ''; } }
+    paintVoicePlay();
+  }
+  function paintVoiceTimer() {
+    var v = S.voice; if (v.state !== 'recording') return;
+    v.elapsed = Math.max(0, Math.floor((now() - v.startAt) / 1000));
+    var btn = id('rk876VoiceBtn');
+    if (btn) btn.textContent = '● 녹음 중 ' + fmtDur(v.elapsed) + ' · 중지';
+  }
+  function stopVoiceTracks() {
+    var v = S.voice;
+    clearInterval(v.timer); v.timer = 0;
+    try { if (v.stream) v.stream.getTracks().forEach(function (tk) { try { tk.stop(); } catch (e0) {} }); } catch (e1) {}
+    v.stream = null;
+  }
+  function startVoice() {
+    var v = S.voice; if (v.state === 'recording') return false;
+    v.msg = '';
+    try {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof window.MediaRecorder === 'undefined') {
+        v.msg = '이 기기·브라우저에서는 음성 녹음을 지원하지 않아요 — 위 서명란에 서명해 주세요';
+        setAct('voice-unsupported'); paintVoice(); toast('이 기기에서는 음성 녹음을 지원하지 않아요'); return false;
+      }
+      setAct('voice-request'); paintVoice();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        if (!S.open || S.view !== 'consent') { try { stream.getTracks().forEach(function (tk) { tk.stop(); }); } catch (e0) {} return; }
+        var mr;
+        try { mr = new MediaRecorder(stream); }
+        catch (e1) {
+          try { stream.getTracks().forEach(function (tk) { tk.stop(); }); } catch (e2) {}
+          v.msg = '음성 녹음을 시작하지 못했어요 — 위 서명란에 서명해 주세요'; v.state = 'idle'; paintVoice(); toast('음성 녹음을 시작하지 못했어요'); return;
+        }
+        v.stream = stream; v.mr = mr; v.chunks = [];
+        mr.ondataavailable = function (e) { if (e && e.data && e.data.size) v.chunks.push(e.data); };
+        mr.onstop = function () {
+          stopVoiceTracks();
+          var blob = null;
+          try { blob = new Blob(v.chunks, { type: (mr && mr.mimeType) || 'audio/webm' }); } catch (e3) { blob = null; }
+          if (blob && blob.size > 0) {
+            if (v.url) { try { URL.revokeObjectURL(v.url); } catch (e4) {} }
+            v.blob = blob; v.url = URL.createObjectURL(blob);
+            v.dur = Math.max(1, Math.round((now() - v.startAt) / 1000)); v.elapsed = v.dur;
+            v.state = 'recorded'; v.msg = ''; v.audio = null;
+            S.counts.voiceStops++;
+            setAct('voice-recorded', { dur: v.dur, size: blob.size });
+          } else {
+            v.state = 'idle'; v.msg = '녹음된 소리가 없어요 — 다시 시도하거나 위 서명란에 서명해 주세요';
+            setAct('voice-empty');
+          }
+          paintVoice();
+        };
+        try { mr.start(); } catch (e5) {
+          stopVoiceTracks(); v.state = 'idle'; v.msg = '음성 녹음을 시작하지 못했어요 — 위 서명란에 서명해 주세요';
+          paintVoice(); toast('음성 녹음을 시작하지 못했어요'); return;
+        }
+        v.state = 'recording'; v.startAt = now(); v.elapsed = 0; v.msg = '';
+        S.counts.voiceStarts++;
+        clearInterval(v.timer); v.timer = setInterval(paintVoiceTimer, 250);
+        pulse(); paintVoice(); setAct('voice-start');
+      }).catch(function (err) {
+        v.state = 'idle';
+        v.msg = '마이크를 사용할 수 없어요 — 권한을 허용하거나 위 서명란에 서명해 주세요';
+        setAct('voice-denied', { reason: (err && err.name) || 'error' });
+        paintVoice(); toast('마이크를 사용할 수 없어요');
+      });
+    } catch (e6) {
+      v.state = 'idle'; v.msg = '마이크를 사용할 수 없어요 — 위 서명란에 서명해 주세요';
+      paintVoice(); toast('마이크를 사용할 수 없어요'); return false;
+    }
+    return true;
+  }
+  function stopVoice() {
+    var v = S.voice; if (v.state !== 'recording') return false;
+    clearInterval(v.timer); v.timer = 0;
+    try { if (v.mr && v.mr.state !== 'inactive') { v.mr.stop(); return true; } } catch (e0) {}
+    stopVoiceTracks(); v.state = 'idle'; v.msg = '녹음을 저장하지 못했어요 — 다시 시도해 주세요'; paintVoice();
+    return false;
+  }
+  function onVoiceBtn() { if (S.voice.state === 'recording') return stopVoice(); return startVoice(); }
+  function deleteVoice() {
+    var v = S.voice;
+    if (v.state === 'recording') { try { if (v.mr && v.mr.state !== 'inactive') { v.mr.onstop = null; v.mr.stop(); } } catch (e0) {} }
+    stopVoiceTracks();
+    try { if (v.audio) { v.audio.pause(); v.audio.src = ''; } } catch (e1) {}
+    if (v.url) { try { URL.revokeObjectURL(v.url); } catch (e2) {} }
+    v.state = 'idle'; v.blob = null; v.url = ''; v.dur = 0; v.elapsed = 0; v.chunks = []; v.mr = null; v.audio = null; v.msg = '';
+    S.counts.voiceDeletes++;
+    paintVoice(); pulse(); setAct('voice-delete');
+    return true;
+  }
+  function cancelVoice() {
+    var v = S.voice;
+    if (v.state === 'recording') { try { if (v.mr && v.mr.state !== 'inactive') { v.mr.onstop = null; v.mr.stop(); } } catch (e0) {} }
+    stopVoiceTracks();
+    try { if (v.audio) { v.audio.pause(); v.audio.src = ''; } } catch (e1) {}
+    if (v.url) { try { URL.revokeObjectURL(v.url); } catch (e2) {} }
+    v.state = 'idle'; v.blob = null; v.url = ''; v.dur = 0; v.elapsed = 0; v.chunks = []; v.mr = null; v.audio = null;
+  }
+  function playVoice() {
+    var v = S.voice; if (!voiceReady()) return false;
+    try {
+      if (v.audio && !v.audio.paused) { v.audio.pause(); v.audio.currentTime = 0; paintVoicePlay(); return true; }
+      if (!v.audio) {
+        v.audio = new Audio();
+        v.audio.onended = function () { paintVoicePlay(); };
+        v.audio.onpause = function () { paintVoicePlay(); };
+      }
+      v.audio.src = v.url;
+      var pr = v.audio.play();
+      if (pr && pr.catch) pr.catch(function () { paintVoicePlay(); });
+      S.counts.voicePlays++; pulse(); setAct('voice-play'); paintVoicePlay();
+      return true;
+    } catch (e0) { toast('다시 듣기를 재생할 수 없어요'); return false; }
+  }
+
+  /* ── 10c. v886 106 — 저장 미리보기 모달 ───────────────────────────────────── */
+  var SP_HTML = ''
+    + '<div class="rk-sp-top"><div class="rk-sp-ttl"><b>저장 미리보기</b><span id="rkSPSSub"></span></div></div>'
+    + '<div class="rk-sp-body" id="rkSPBody"><img id="rkSPImg" alt="저장할 이미지 미리보기"></div>'
+    + '<div class="rk-sp-foot">'
+    +   '<button type="button" class="rk-sp-btn rk-sp-close" id="rkSPClose">닫기</button>'
+    +   '<a class="rk-sp-btn rk-sp-save" id="rkSPSave" href="#" download="저장.png">저장</a>'
+    + '</div>';
+  function ensureSavePrev() {
+    if (id('rkSpRoot')) return;
+    var el = document.createElement('div');
+    el.id = 'rkSpRoot'; el.className = 'rk-sp-root'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '저장 미리보기');
+    el.innerHTML = SP_HTML;
+    document.body.appendChild(el);
+    var cl = id('rkSPClose'); if (cl) cl.addEventListener('click', function (e) { e.preventDefault(); closeSavePreview('close'); });
+    var sv = id('rkSPSave');
+    if (sv) sv.addEventListener('click', function () {
+      S.counts.savePreviewSaves++; pulse(); setAct('save-preview-save', { filename: S.savePrev.filename || '' });
+      setTimeout(function () { closeSavePreview('save'); }, 450);
+    });
+  }
+  function openSavePreview(o) {
+    if (!o || !o.dataUrl) return false;
+    ensureSavePrev();
+    var p = S.savePrev;
+    p.open = true; p.title = String(o.title || '이미지'); p.sub = String(o.sub || '');
+    p.filename = String(o.filename || '저장.png'); p.dataUrl = o.dataUrl;
+    var img = id('rkSPImg'); if (img) { img.src = o.dataUrl; img.alt = p.title + ' 저장 미리보기'; }
+    var sub = id('rkSPSSub'); if (sub) sub.textContent = p.sub || p.filename;
+    var sv = id('rkSPSave'); if (sv) { sv.setAttribute('href', o.dataUrl); sv.setAttribute('download', p.filename); }
+    var el = id('rkSpRoot'); if (el) el.hidden = false;
+    var body = id('rkSPBody'); if (body) body.scrollTop = 0;
+    S.counts.savePreviews++; pulse(); setAct('save-preview-open', { title: p.title, filename: p.filename });
+    return true;
+  }
+  function closeSavePreview(reason) {
+    if (!S.savePrev.open) return false;
+    S.savePrev.open = false;
+    var el = id('rkSpRoot'); if (el) el.hidden = true;
+    setAct('save-preview-close', { reason: reason || '' });
+    return true;
+  }
+  function openCertPreviewModal() {
+    var url = S.consent.certDataUrl; if (!url) { toast('먼저 동의서를 생성해 주세요'); return false; }
+    var c = curCase(); var plate = (c && c.draft && c.draft.plate) ? c.draft.plate : '현장';
+    var meta = S.consent.certMeta || {};
+    return openSavePreview({
+      title: '구난·특수작업 동의서',
+      sub: '900×1400' + (meta.amountText ? (' · ' + meta.amountText) : ''),
+      filename: '구난특수작업동의서_' + plate + '.png',
+      dataUrl: url
+    });
   }
 
   /* ── 11. 완성 PNG 합성(파손 면책 포함) ─────────────────────────────────── */
@@ -1426,6 +1644,11 @@
     var phoneTxt = (phoneEl && phoneEl.value.trim()) ? (' / ' + phoneEl.value.trim()) : '';
     g.fillStyle = '#334155'; g.font = 'bold 23px ' + CERT_FONT; g.fillText('확인자 서명: ' + nameTxt + phoneTxt, 70, sy + 44);
     g.fillStyle = '#64748b'; g.font = '19px ' + CERT_FONT; g.fillText('서명 일시: ' + ts, 70, sy + 76);
+    var hasVoice = voiceReady();
+    if (hasVoice) {
+      g.fillStyle = '#0e8a64'; g.font = 'bold 19px ' + CERT_FONT; g.textAlign = 'right';
+      g.fillText('음성 녹음 동의 첨부 · ' + fmtDur(S.voice.dur), W - 70, sy + 76); g.textAlign = 'left';
+    }
     g.fillStyle = '#64748b'; g.font = '18px ' + CERT_FONT;
     g.fillText('전국렉카연대 · 1599-4984 · 본 문서는 현장 전자 서명으로 생성됐습니다.', 46, H - 24);
 
@@ -1433,8 +1656,10 @@
       title: '구난·특수작업 동의서', plate: plate, amount: M.amount, vatMode: M.vatMode, supply: M.supply, vat: M.vat, total: M.total,
       amountText: (M.valid ? money(M.amount) + '원' : '0원'), vatText: subTx,
       waiverTitle: WAIVER_TITLE, waiver: WAIVER_BODY, agree: body, ts: ts, name: nameTxt, phone: phoneTxt,
-      sections: ['title', 'info', 'price', 'agree', 'waiver', 'signature', 'ts'], w: W, h: H
+      hasSig: !!S.sig.hasStroke, voice: { recorded: hasVoice, dur: hasVoice ? S.voice.dur : 0, durText: hasVoice ? fmtDur(S.voice.dur) : '' },
+      sections: ['title', 'info', 'price', 'agree', 'waiver', 'signature'].concat(hasVoice ? ['voice'] : []).concat(['ts']), w: W, h: H
     };
+    if (!sigData) { var outNo = oc.toDataURL('image/png'); if (cb) cb(outNo, meta); return; }
     var img = new Image();
     img.onload = function () {
       try {
@@ -1457,10 +1682,11 @@
   function saveCert() {
     var M = computeMoney(); var er = id('rk876Err');
     if (!M.valid) { if (er) er.textContent = '총 작업 비용을 숫자로 입력해 주세요.'; toast('총 작업 비용을 먼저 입력해 주세요'); return false; }
-    if (!S.sig.hasStroke) { if (er) er.textContent = '위 서명란에 손가락으로 서명해 주세요.'; toast('서명란에 손가락으로 서명해 주세요'); return false; }
+    var hasSig = !!S.sig.hasStroke, hasVoice = voiceReady();
+    if (!hasSig && !hasVoice) { if (er) er.textContent = '위 서명란에 서명하거나 [🎙️ 음성 녹음 동의]로 음성을 녹음해 주세요.'; toast('서명 또는 음성 동의가 필요해요'); return false; }
     if (er) er.textContent = '';
-    var cv = id('rk876Sig');
-    var sigData = cv.toDataURL('image/png');
+    var sigData = null;
+    if (hasSig) { var cv = id('rk876Sig'); sigData = cv.toDataURL('image/png'); }
     var ts = fmtTs(new Date());
     S.consent.ts = ts; S.consent.signed = true;
     S.cam.saving = true;
@@ -1471,6 +1697,7 @@
       setAct('cert-made', { len: dataUrl.length });
       if (S.view === 'consent') goto('cert'); else if (S.open) showView('cert');
       else renderCert();
+      openCertPreviewModal();
     });
     return true;
   }
@@ -1538,8 +1765,12 @@
         vat: S.consent.vat, amount: S.consent.amount, valid: M.valid, supply: M.supply, vatAmt: M.vat, total: M.total,
         signed: S.consent.signed, ts: S.consent.ts, hasCert: !!(S.consent.certDataUrl && S.consent.certDataUrl.length > 1000),
         certLen: S.consent.certDataUrl ? S.consent.certDataUrl.length : 0, certMeta: S.consent.certMeta ? cloneNums(S.consent.certMeta) : null,
-        sigHasStroke: !!S.sig.hasStroke
+        sigHasStroke: !!S.sig.hasStroke, hasSig: !!S.sig.hasStroke,
+        voiceState: S.voice.state, voiceRecorded: voiceReady(), voiceDur: S.voice.dur, voiceDurText: voiceReady() ? fmtDur(S.voice.dur) : '',
+        voiceMsg: S.voice.msg || '', voiceUrlLen: S.voice.url ? S.voice.url.length : 0, voiceBlobSize: S.voice.blob ? S.voice.blob.size : 0
       },
+      savePreview: { open: !!S.savePrev.open, title: S.savePrev.title || '', sub: S.savePrev.sub || '', filename: S.savePrev.filename || '',
+        hasImg: !!(S.savePrev.dataUrl && S.savePrev.dataUrl.length > 1000), imgLen: S.savePrev.dataUrl ? S.savePrev.dataUrl.length : 0 },
       certZoom: !!S.certZoom, lightbox: S.lightbox || null,
       counts: cloneNums(S.counts), toast: cloneNums(S.toast), lastAct: S.lastAct ? cloneNums(S.lastAct) : null,
       widget: (function () { try { return { added: !!wc, inOrder: (T.PF_DECK_ORDER || []).indexOf(WIP_KEY), inVis: (T.PF_VISIBLE_ORDER || []).indexOf(WIP_KEY), centered: !!(wc && wc.classList.contains('is-c')), rect: rectOf(wc), dots: document.querySelectorAll('#pfDots i').length }; } catch (e2) { return { added: false }; } })(),
@@ -1558,7 +1789,9 @@
     newCase: function () { newCase(); return state(); }, selectCase: selectCase,
     setAmount: setAmount, setVat: setVat,
     saveCert: saveCert, shareCert: shareCert,
-    openLightbox: openLightbox, closeLightbox: closeLightbox
+    openLightbox: openLightbox, closeLightbox: closeLightbox,
+    openSavePreview: openSavePreview, closeSavePreview: closeSavePreview, openCertPreviewModal: openCertPreviewModal,
+    startVoice: startVoice, stopVoice: stopVoice, deleteVoice: deleteVoice, playVoice: playVoice, voiceToggle: onVoiceBtn
   };
 
   /* ── 13. 시작 ──────────────────────────────────────────────────────────── */
