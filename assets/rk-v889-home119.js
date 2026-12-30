@@ -255,7 +255,7 @@
     setTimeout(tickAll, 1400);
     setTimeout(tickAll, 2600);
     setTimeout(tickAll, 4200);
-    setInterval(function () { if (!S.wipDone) { try { hideWip(); } catch (e3) {} } }, 1500);
+    setInterval(function () { try { hideWip(); } catch (e3) {} }, 1500);
     setInterval(function () { try { syncDots(); } catch (e4) {} }, 1200);
     setInterval(vvApply, 300);
   }
