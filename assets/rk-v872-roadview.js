@@ -461,8 +461,17 @@
     +     '</div>'
     +     '<a class="rk872-navi" id="rk872NavGo" href="#" role="button" aria-label="선택한 내비 앱으로 길안내 시작">길안내 시작 <span aria-hidden="true">→</span></a>'
     +   '</div>'
+    +   '<button type="button" class="rk891-now" id="rk891Now" hidden aria-label="지금 내비 앱 열기 — 한 번 누르면 바로 열립니다">'
+    +     '<span class="rk891-now-tx" id="rk891NowTx">지금 TMAP 열기</span><span class="rk891-now-ar" aria-hidden="true">→</span>'
+    +   '</button>'
     +   '<div class="rk872-toast" id="rk872Toast" role="status" aria-live="polite" hidden></div>'
     +   '<a class="rk872-fb" id="rk872Fb" href="#" hidden>내비 앱이 안 열리면 · 웹 지도로 열기 →</a>'
+    +   '<div class="rk872-fbmore" id="rk872FbMore" hidden>'
+    +     '<a class="rk872-fbl rk872-fbl-tmap" id="rk872FbTmap" href="#" hidden>TMAP 앱으로 직접 다시 열기 (tmap://) →</a>'
+    +     '<a class="rk872-fbl" id="rk872FbKakao" href="#">카카오맵 웹 →</a>'
+    +     '<a class="rk872-fbl" id="rk872FbNaver" href="#">네이버지도 웹 →</a>'
+    +     '<a class="rk872-fbl" id="rk872FbGoogle" href="#">구글지도 웹 →</a>'
+    +   '</div>'
     + '</div>'
     + '<div class="rk891-search" id="rk891Search">'
     +   '<div class="rk891-search-pill" id="rk891SearchPill">'
@@ -882,10 +891,48 @@
       if (blocked) go.setAttribute('data-blocked', blocked); else go.removeAttribute('data-blocked');
       go.classList.toggle('is-off', !!blocked);
     }
-    var fb = id('rk872Fb');
-    if (fb) fb.setAttribute('href', blocked ? '#' : webHref(S.nav));
+    refreshFbLinks();
     var card = id('rk891RouteCard');
     if (card) card.hidden = !d;
+  }
+
+  /* ── v902 (66번) — TMAP·내비가 안 열렸을 때 폴백 링크들 ─────────────────────
+     · #rk872Fb          : 선택한 내비의 웹 지도 (기존 그대로)
+     · #rk872FbTmap      : TMAP tmap://route?... 직접 재시도 (크롬이 intent:// 를 막아도 1탭)
+     · #rk872FbKakao/Naver/Google : 카카오맵 · 네이버지도 · 구글지도 웹 지도 */
+  function tmapDirectHref(d) {
+    d = d || dest(); if (!d) return '#';
+    var nm = encodeURIComponent(d.name);
+    var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
+    return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84';
+  }
+  function webHrefFor(k, d) {
+    k = k || 'kakao';
+    d = d || dest(); if (!d) return '#';
+    var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
+    var nm = encodeURIComponent(d.name);
+    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + nm + ',' + la + ',' + ln;
+    if (k === 'naver') return 'https://map.naver.com/v5/directions/-/-/' + ln + ',' + la + ',' + nm + '/-/car';
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln + '&travelmode=driving';
+  }
+  function refreshFbLinks() {
+    var d = dest(), blocked = destBlocked(d);
+    var fb = id('rk872Fb');
+    if (fb) fb.setAttribute('href', blocked ? '#' : webHref(S.nav));
+    var tm = id('rk872FbTmap');
+    if (tm) {
+      tm.hidden = !(S.nav === 'tmap' && !blocked);
+      tm.setAttribute('href', blocked ? '#' : tmapDirectHref(d));
+    }
+    var kk = id('rk872FbKakao'); if (kk) kk.setAttribute('href', blocked ? '#' : webHrefFor('kakao', d));
+    var nv = id('rk872FbNaver'); if (nv) nv.setAttribute('href', blocked ? '#' : webHrefFor('naver', d));
+    var gg = id('rk872FbGoogle'); if (gg) gg.setAttribute('href', blocked ? '#' : webHrefFor('google', d));
+    return { fb: fb ? fb.getAttribute('href') : '', tmap: tm && !tm.hidden ? tm.getAttribute('href') : '', kakao: kk ? kk.getAttribute('href') : '', naver: nv ? nv.getAttribute('href') : '', google: gg ? gg.getAttribute('href') : '' };
+  }
+  function showFb(on) {
+    var fb = id('rk872Fb'); if (fb) fb.hidden = !on;
+    var more = id('rk872FbMore'); if (more) more.hidden = !on;
+    if (on) refreshFbLinks();
   }
 
   /* ── 7. 기본 내비 3칩 (localStorage 기억) + 길안내 시작 링크 ────────────── */
@@ -929,17 +976,12 @@
       if (and) return 'intent://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' + web + ';end';
       return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
     }
-    if (and) return 'intent://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' + web + ';end';
-    return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la;
+    /* v902 (66번) — TMAP 좌표계 WGS84 명시(goalx=경도, goaly=위도) — 안드로이드 크롬 실폰 «티맵 연동안됨» 수리 */
+    if (and) return 'intent://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' + web + ';end';
+    return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84';
   }
   function webHref(k) {
-    k = k || S.nav; var d = dest();
-    if (!d) return '#';
-    var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
-    var nm = encodeURIComponent(d.name);
-    if (k === 'kakao') return 'https://map.kakao.com/link/to/' + nm + ',' + la + ',' + ln;
-    if (k === 'naver') return 'https://map.naver.com/v5/directions/-/-/' + ln + ',' + la + ',' + nm + '/-/car';
-    return 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln + '&travelmode=driving';
+    return webHrefFor(k || S.nav, dest());
   }
   function onNavGo(ev) {
     var d = dest(), why = destBlocked(d);
@@ -959,14 +1001,14 @@
     }
     S.counters.navStarts++;
     S.lastNavBlocked = null;
-    S.lastNavTry = { k: S.nav, href: navHref(S.nav), at: now(), dest: String(d.name || ''), lat: Number(d.lat), lng: Number(d.lng) };
-    /* 폴백: 1.6초 뒤에도 화면이 그대로면 내비 앱이 안 열린 것 → 웹 지도 링크 안내 */
+    S.lastNavTry = { k: S.nav, href: navHref(S.nav), at: now(), dest: String(d.name || ''), lat: Number(d.lat), lng: Number(d.lng), tmapDirect: tmapDirectHref(d) };
+    /* 폴백: 1.6초 뒤에도 화면이 그대로면 내비 앱이 안 열린 것 → 웹 지도 + TMAP tmap:// 직접 재시도 + 카카오/네이버/구글 웹 지도 */
     clearTimeout(S.fbTimer);
-    var fb = id('rk872Fb');
-    if (fb) { fb.hidden = true; fb.setAttribute('href', webHref(S.nav)); }
+    showFb(false); refreshFbLinks();
     S.fbTimer = setTimeout(function () {
       if (!S.open || document.visibilityState === 'hidden') return;
-      if (fb) fb.hidden = false;
+      showFb(true);
+      try { window.__rk872FbShown = { at: now(), nav: S.nav, links: refreshFbLinks() }; } catch (eFs) {}
     }, 1600);
     return true;
   }
@@ -1803,7 +1845,7 @@
     teardownAttempt(); S.attempt = null; S.cur = null;
     S.phase = 'idle'; paintPhase();
     clearTimeout(S.fbTimer);
-    var fb = id('rk872Fb'); if (fb) fb.hidden = true;
+    showFb(false);
     var root = id('rk872Root'); if (root) root.hidden = true;
     document.documentElement.classList.remove('rk872-on');
     try { rvPinStop(); } catch (ePS) {}
@@ -1850,6 +1892,12 @@
       stage: rectOf(id('rk872Stage')),
       toast: (function () { var t = id('rk872Toast'); return t ? { hidden: t.hidden, text: clean(t.textContent) } : null; })(),
       fb: (function () { var a = id('rk872Fb'); return a ? { hidden: a.hidden, href: a.getAttribute('href') } : null; })(),
+      fbMore: (function () { var m = id('rk872FbMore'); if (!m) return null; return { hidden: m.hidden,
+          tmap: (function () { var x = id('rk872FbTmap'); return x ? { hidden: x.hidden, href: x.getAttribute('href') } : null; })(),
+          kakao: (function () { var x = id('rk872FbKakao'); return x ? x.getAttribute('href') : null; })(),
+          naver: (function () { var x = id('rk872FbNaver'); return x ? x.getAttribute('href') : null; })(),
+          google: (function () { var x = id('rk872FbGoogle'); return x ? x.getAttribute('href') : null; })() }; })(),
+      tmapDirect: tmapDirectHref(dest()),
       navGoHref: (function () { var a = id('rk872NavGo'); return a ? a.getAttribute('href') : ''; })(),
       widget: (function () {
         try {
@@ -1879,7 +1927,7 @@
     open: open, close: close, goBack: goBack, frameGlitch: frameGlitch, ensureWidget: ensureWidget, buildDom: buildDom,
     renderMap: renderMap,   /* v892 118b — 무대 크기 변할 때 지도 타일 재그리기 (rk-v891-roadview-118.js 가 Remize 후 호출) */
     openFs: openFs, closeFs: closeFs,
-    selectNav: selectNav, navHref: navHref, webHref: webHref,
+    selectNav: selectNav, navHref: navHref, webHref: webHref, webHrefFor: webHrefFor, tmapDirectHref: tmapDirectHref, showFb: showFb,
     refresh: function (why) { reorder('force'); renderMap(); if (S.open && !S.attempt && S.phase !== 'mini') { if (S.items.length) { var c = nextCandidate(); if (c) attach(c, S.phase === 'pill'); } else fetchCandidates(why || 'refresh'); } return state(); },
     retry: function () { pillClick(); return state(); },
     simulateFetch: function () { fetchCandidates('api'); },

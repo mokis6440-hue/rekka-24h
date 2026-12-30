@@ -334,7 +334,7 @@
           + '<path d="M0,42 C58,10 118,54 206,32 C288,12 344,50 412,28" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity=".92"/>'
           + '<path d="M0,50 C58,20 122,64 206,42 C290,22 346,58 412,36" fill="none" stroke="url(#rk867WaveA)" stroke-width="4" stroke-linecap="round" opacity=".55"/>'
           + '</svg>'
-          + '<img class="rk867-wave-rekki" src="assets/rekki-3d-pin.png?v=867" alt="" draggable="false">';
+          + '<img class="rk867-wave-rekki" src="assets/rekki-mascot/01_wave_greet.webp?v=902" alt="" draggable="false">';
         r.appendChild(w);
       }
       var c = id('rk67Card');

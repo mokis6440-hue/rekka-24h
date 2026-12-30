@@ -30,8 +30,22 @@
     on: false, stage: 'voice', tool: 'quote', startedAt: 0,
     back: 0, ends: 0, hist: 0, cams: 0, mutes: 0, toolOpens: 0, toolCloses: 0, notes: 0,
     vok: false, vokTries: 0, lastU: '', lastA: '', lastFit: '', lastState: '', lastEngine: '', lastTheme: '',
-    lastTool: '', autoKey: '', rafOn: false, ticks: 0
+    lastTool: '', autoKey: '', rafOn: false, ticks: 0,
+    heroClip: '', heroClipKey: '', heroSwitches: 0, heroFails: 0, heroVokAt: 0
   };
+
+  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키(rekki-3d-base.png / rekki-3d-perk-up.webm) →
+     공식 파란 앞머리 로봇 레키 투명 VP9 알파 모션(assets/rekki-mascot/ · v901 배포 자산 재사용)
+     · 듣는 중 01_wave_greet / 생각 중 05_typing_laptop / 말하는 중(실행) 04_cheer_beacon
+     · 폴백 = 01_wave_greet.webp (투명 애니메이션 WebP) · 추가 대용량 자산 생성 0 */
+  var HERO_BASE = 'assets/rekki-mascot/';
+  var HERO_FB = HERO_BASE + '01_wave_greet.webp?v=902';
+  var HERO_CLIPS = {
+    listen: HERO_BASE + '01_wave_greet.webm?v=902',
+    think:  HERO_BASE + '05_typing_laptop.webm?v=902',
+    speak:  HERO_BASE + '04_cheer_beacon.webm?v=902'
+  };
+  var HERO_MINI = 'assets/rekki-avatars/r01_official_blue.webp?v=902';
 
   var R = {};       /* root elements */
   var BARS = [];
@@ -81,7 +95,7 @@
       +   '<header class="rk104-top" id="rk104Top">'
       +     '<button type="button" class="rk104-iconbtn" id="rk104Back" aria-label="홈으로 돌아가기 — 말로 다 한다 끝내기">' + SVG.back + '</button>'
       +     '<div class="rk104-top-center">'
-      +       '<span class="rk104-mini" id="rk104Mini" aria-hidden="true"><img src="assets/rekki-3d-base.png?v=104" alt="" draggable="false"></span>'
+      +       '<span class="rk104-mini" id="rk104Mini" aria-hidden="true"><img src="' + HERO_MINI + '" alt="" draggable="false"></span>'
       +       '<div class="rk104-status" id="rk104Status" role="status" aria-live="polite" aria-label="레키 상태: 듣는 중 · 고속">'
       +         '<i class="rk104-sdot" aria-hidden="true"></i>'
       +         '<span class="rk104-status-tx" id="rk104StatusTx">듣는 중</span>'
@@ -94,8 +108,8 @@
       +   '<div class="rk104-voice" id="rk104Voice">'
       +     '<div class="rk104-hero" id="rk104Hero" aria-hidden="true">'
       +       '<span class="rk104-halo"><i class="ring r1"></i><i class="ring r2"></i><i class="arc"></i></span>'
-      +       '<img class="rk104-hero-fb" id="rk104HeroFb" src="assets/rekki-3d-base.png?v=104" alt="" draggable="false">'
-      +       '<video class="rk104-hero-vid" id="rk104HeroVid" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="assets/rekki-3d-perk-up.webm?v=104" type="video/webm"></video>'
+      +       '<img class="rk104-hero-fb" id="rk104HeroFb" src="' + HERO_FB + '" alt="" draggable="false">'
+      +       '<video class="rk104-hero-vid" id="rk104HeroVid" src="' + HERO_CLIPS.listen + '" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>'
       +       '<span class="rk104-hero-floor"></span>'
       +     '</div>'
       +     '<div class="rk104-ledbar" id="rk104LedBar" role="status" aria-live="polite" aria-label="레키 상태: 듣는 중">'
@@ -327,6 +341,27 @@
   }
   function tryPlay(v) { try { if (v && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }
 
+  /* v902 — 상태별 공식 마스코트 클립 전환 (듣는 중 ↔ 생각 중 ↔ 말하는 중) */
+  function setHeroClip(vs) {
+    var v = R.heroVid; if (!v) return;
+    var key = HERO_CLIPS[vs] ? vs : 'listen';
+    if (S.heroClipKey === key) return;
+    S.heroClipKey = key;
+    var want = HERO_CLIPS[key];
+    S.heroClip = want;
+    try {
+      if (String(v.getAttribute('src') || '') !== want) {
+        v.setAttribute('data-clip', key);
+        v.setAttribute('src', want);
+        try { v.load(); } catch (eLd) {}
+        S.heroSwitches++;
+      }
+      if (R.hero) R.hero.classList.remove('is-vok');
+      S.vok = false;
+      tryPlay(v);
+    } catch (e0) {}
+  }
+
   function videoInit() {
     var v = R.heroVid; if (!v) return;
     function check() {
@@ -335,7 +370,7 @@
       if (R.hero.classList.contains('is-vok')) return;
       if (v.readyState < 2) return;
       S.vokTries++;
-      if (alphaOk(v)) { R.hero.classList.add('is-vok'); S.vok = true; tryPlay(v); }
+      if (alphaOk(v)) { R.hero.classList.add('is-vok'); S.vok = true; S.heroVokAt = now(); tryPlay(v); }
     }
     v.addEventListener('loadeddata', check);
     v.addEventListener('playing', check);
@@ -454,6 +489,7 @@
       if (R.statusTx) R.statusTx.textContent = ST_TX[vs];
       if (R.ledbar) R.ledbar.setAttribute('aria-label', '레키 상태: ' + (vs === 'think' ? '생각 중' : (vs === 'speak' ? '실행 중' : '듣는 중')));
     }
+    setHeroClip(vs);
     var eng = readEngine();
     if (eng !== S.lastEngine) {
       S.lastEngine = eng; R.root.setAttribute('data-engine', eng);
@@ -605,7 +641,10 @@
         timer: R.timer ? R.timer.textContent : '', cap1: R.cap1 ? R.cap1.textContent : '', cap2: R.cap2 ? R.cap2.textContent : '',
         cap1Font: R.cap1 ? getComputedStyle(R.cap1).fontSize : '', cap2Font: R.cap2 ? getComputedStyle(R.cap2).fontSize : '',
         vok: !!(R.hero && R.hero.classList.contains('is-vok')), vokTries: S.vokTries,
-        video: v ? { ready: v.readyState, paused: v.paused, w: v.videoWidth, h: v.videoHeight } : null,
+        heroClip: S.heroClip, heroClipKey: S.heroClipKey, heroSwitches: S.heroSwitches,
+        video: v ? { ready: v.readyState, paused: v.paused, w: v.videoWidth, h: v.videoHeight, src: String(v.currentSrc || v.src || '').split('/').pop().split('?')[0], clip: v.getAttribute('data-clip') || '' } : null,
+        heroFb: R.heroFb ? { src: String(R.heroFb.getAttribute('src') || ''), cur: String(R.heroFb.currentSrc || '').split('/').pop().split('?')[0], w: R.heroFb.naturalWidth } : null,
+        heroMini: (function () { var mi = R.mini ? R.mini.querySelector('img') : null; return mi ? { src: String(mi.getAttribute('src') || ''), w: mi.naturalWidth } : null; })(),
         counts: { back: S.back, ends: S.ends, hist: S.hist, cams: S.cams, mutes: S.mutes, toolOpens: S.toolOpens, toolCloses: S.toolCloses, notes: S.notes, ticks: S.ticks },
         ih: ih, dockH: Math.round(dockH * 10) / 10, stageH: Math.round(stageH * 10) / 10,
         dockRatio: Math.round(dockH / ih * 1000) / 1000, stageRatio: Math.round(stageH / ih * 1000) / 1000,

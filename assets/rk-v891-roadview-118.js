@@ -26,7 +26,7 @@
     geocoding: false, hintTimer: 0,
     guardCount: 0, lastGuard: null,
     listening: false, rec: null, recStartedAt: 0, voiceLast: '', voiceErr: '',
-    cdLeft: 0, cdTimer: 0, cdActive: false,
+    cdLeft: 0, cdTimer: 0, cdActive: false, cdDone: false, nowShown: 0, nowClicks: 0, lastNowClick: null,
     fullH: 0, kb: false, vv: null, mapH: 0, lastZoom: 0, drewKey: '', mapTiles: 0,
     alphaTries: 0, micVok: false,
     searchSeq: 0, region: null, regionAt: 0, geoInfo: null,
@@ -515,7 +515,14 @@
     cdPaint();
     S.cdTimer = setInterval(function () {
       S.cdLeft--;
-      if (S.cdLeft <= 0) { cancelCountdown(true); tryLaunch('voice'); return; }
+      if (S.cdLeft <= 0) {
+        /* v902 (66번) — setInterval 안의 go.click() 자동 호출은 안드로이드 크롬이 «사용자 제스처 없음»으로
+           intent:// 를 차단한다. 카운트다운이 끝나면 조용히 막히는 대신 «[지금 TMAP 열기 →]» 큰 원터치
+           버튼을 띄워 사용자가 1탭으로 직접 열게 한다(진짜 클릭 = 사용자 제스처 → intent:// 통과). */
+        cancelCountdown(true);
+        showNowBtn('countdown');
+        return;
+      }
       cdPaint();
     }, 1000);
   }
@@ -524,7 +531,42 @@
     var was = S.cdActive;
     S.cdActive = false;
     var cd = id('rk891Cd'); if (cd) cd.hidden = true;
+    hideNowBtn();   /* v902 — 카운트다운 취소·재시작·목적지 지움·화면 닫기 때 원터치 버튼도 숨김 */
     if (!silent && was && S.dest) showHint('길안내를 멈췄어요. [길안내 시작]을 누르면 출발해요.', 'ok', 2400);
+  }
+
+  /* ── 7b. v902 (66번) — 카운트다운 종료 후 «지금 TMAP 열기 →» 큰 원터치 버튼 ── */
+  function nowNavLabel() {
+    var st = (window.__rk872 && window.__rk872.state) ? window.__rk872.state() : null;
+    var k = (st && st.nav) ? st.nav : 'tmap';
+    return k === 'tmap' ? 'TMAP' : (k === 'kakao' ? '카카오맵' : (k === 'naver' ? '네이버지도' : k));
+  }
+  function showNowBtn(from) {
+    var b = id('rk891Now'); if (!b || !S.dest) return false;
+    var st = (window.__rk872 && window.__rk872.state) ? window.__rk872.state() : null;
+    if (st && st.blocked) return false;
+    var k = (st && st.nav) ? st.nav : '';
+    b.setAttribute('data-nav', k);
+    var tx = id('rk891NowTx'); if (tx) tx.textContent = '지금 ' + nowNavLabel() + ' 열기';
+    S.nowShown++; S.cdDone = true; S.nowFrom = from || 'countdown';
+    b.hidden = false; b.classList.remove('is-in'); void b.offsetWidth; b.classList.add('is-in');
+    try { window.__rk891Now = { at: now(), nav: k, label: '지금 ' + nowNavLabel() + ' 열기', shown: S.nowShown, from: S.nowFrom }; } catch (e0) {}
+    pulse();
+    return true;
+  }
+  function hideNowBtn() {
+    var b = id('rk891Now'); if (b) { b.hidden = true; b.classList.remove('is-in'); }
+    S.cdDone = false;
+  }
+  function syncNowBtn() {
+    var b = id('rk891Now'); if (!b || b.hidden) return;
+    if (!S.dest) { hideNowBtn(); return; }
+    var st = (window.__rk872 && window.__rk872.state) ? window.__rk872.state() : null;
+    var k = (st && st.nav) ? st.nav : '';
+    if (b.getAttribute('data-nav') !== k) {
+      b.setAttribute('data-nav', k);
+      var tx = id('rk891NowTx'); if (tx) tx.textContent = '지금 ' + nowNavLabel() + ' 열기';
+    }
   }
 
   /* ── 8. 길안내 시작 (가드 통과 시에만 · dry=true 면 실제 클릭 없이 확인) ── */
@@ -702,7 +744,7 @@
     var openNow = !!(root && !root.hidden);
     if (openNow && !S.open) onOpen();
     else if (!openNow && S.open) onClose();
-    if (S.open) { vvApply(); syncDest(); syncHintLift(); }
+    if (S.open) { vvApply(); syncDest(); syncHintLift(); syncNowBtn(); }
   }
 
   /* ── 12. 이벤트 ────────────────────────────────────────────────────────── */
@@ -735,6 +777,19 @@
       cdx.__rk891b = 1;
       cdx.addEventListener('click', function (e) { e.preventDefault(); cancelCountdown(false); });
     }
+    /* v902 (66번) — «[지금 TMAP 열기 →]» 큰 원터치 버튼: 직접 클릭이라야 안드로이드 크롬이 intent:// 를 통과시킨다 */
+    var nowB = id('rk891Now');
+    if (nowB && !nowB.__rk891b) {
+      nowB.__rk891b = 1;
+      nowB.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        S.nowClicks++;
+        var res = tryLaunch('now');
+        S.lastNowClick = { at: now(), ok: !!(res && res.ok), href: (res && res.href) ? res.href : '', navStarts: (res && res.navStarts) ? res.navStarts : 0, via: 'now' };
+        try { window.__rk891NowClick = S.lastNowClick; } catch (eN0) {}
+        if (res && res.ok) hideNowBtn();
+      });
+    }
     if (window.visualViewport) {
       try { window.visualViewport.addEventListener('resize', vvApply); window.visualViewport.addEventListener('scroll', vvApply); } catch (e0) {}
     }
@@ -764,7 +819,8 @@
       back: { shown: !!id('rk872Back'), rect: R(id('rk872Back')) },
       pillPulse: !!(pill && pill.classList.contains('is-pulse')), activeEl: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null,
       voice: { last: S.voiceLast, err: S.voiceErr, supported: recSupported() },
-      countdown: { active: S.cdActive, left: S.cdLeft, shown: vis(cd), text: cd ? clean(cd.textContent) : '' },
+      countdown: { active: S.cdActive, left: S.cdLeft, shown: vis(cd), text: cd ? clean(cd.textContent) : '', done: S.cdDone },
+      now: (function () { var nb = id('rk891Now'); return { shown: vis(nb), hidden: nb ? !!nb.hidden : null, text: nb ? clean(nb.textContent) : '', nav: nb ? (nb.getAttribute('data-nav') || '') : '', rect: R(nb), shownCount: S.nowShown, clicks: S.nowClicks, lastClick: S.lastNowClick || null, z: nb ? (getComputedStyle(nb).zIndex || '') : '' }; })(),
       guard: { count: S.guardCount, last: S.lastGuard },
       vv: S.vv, mapH: S.mapH,
       r872: r872 ? { dest: r872.dest, blocked: r872.blocked, href: r872.blocked ? '#' : r872.href, nav: r872.nav, counters: r872.counters, lastNavTry: r872.lastNavTry, lastNavBlocked: r872.lastNavBlocked, forwardFallback: r872.forwardFallback, forwardFallbackUsed: r872.forwardFallbackUsed, orderCount: r872.orderCount, items: r872.items, phase: r872.phase, navGoHref: r872.navGoHref } : null,
@@ -790,6 +846,7 @@
     setDest: setDestination, launch: tryLaunch, guardPrompt: guardPrompt, vvApply: vvApply,
     startVoice: startVoice, stopVoice: stopVoice, toggleVoice: toggleVoice, cancelCountdown: cancelCountdown,
     startCountdown: startCountdown, drawRoute: function () { drawRoute(true); return state(); },
+    showNowBtn: showNowBtn, hideNowBtn: hideNowBtn,
     norm: normalizeKoAddr, addrLike: addrLike, geocode: geocode, scheduleRedraw: scheduleRedraw
   };
 })();

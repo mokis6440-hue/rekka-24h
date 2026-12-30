@@ -348,3 +348,92 @@
   .rk891-mic .rk891-mfb { opacity: 1 !important; }
   .rk891-kb .rk872-stage, .rk872-root .rk872-stage { transition: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v902 (66번) — TMAP «티맵 연동안됨» 실폰 제보 수리
+     ① 카운트다운이 끝나면 setInterval 자동 클릭(크롬이 사용자 제스처 없음으로 intent:// 차단) 대신
+        «[지금 TMAP 열기 →]» 큰 원터치 버튼이 튀어나와 1탭으로 바로 연다 (경로 카드 [길안내 시작] 자리 덮음)
+     ② 내비 앱이 안 열렸을 때 폴백 알약 위에 tmap:// 직접 재시도 + 카카오/네이버/구글 웹 지도 링크 줄
+   ══════════════════════════════════════════════════════════════════════════════ */
+.rk891-now {
+  position: absolute; left: 10px; right: 10px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+  z-index: 68;
+  height: 58px; padding: 0 16px; margin: 0; border: 0; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #ff9f1c 0%, #ff6b2c 36%, #f43f5e 100%);
+  color: #ffffff; font-family: inherit; font-size: 19px; font-weight: 900; letter-spacing: -.45px;
+  line-height: 1; white-space: nowrap;
+  box-shadow: 0 16px 30px -10px rgba(225, 60, 24, .78), inset 0 1.5px 0 rgba(255, 255, 255, .55), 0 0 0 2px rgba(255, 255, 255, .55);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  text-shadow: 0 1px 2px rgba(120, 20, 0, .35);
+}
+.rk891-now[hidden] { display: none !important; }
+.rk891-now-tx { display: inline-block; }
+.rk891-now-ar { display: inline-block; font-size: 20px; font-weight: 900; }
+.rk891-now.is-in { animation: rk891NowPop .34s cubic-bezier(.2, 1.35, .4, 1) both; }
+.rk891-now:active { transform: scale(.97); filter: brightness(.96); }
+@keyframes rk891NowPop {
+  0% { opacity: 0; transform: translateY(16px) scale(.78); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.rk891-now::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 22px; pointer-events: none;
+  border: 2px solid rgba(255, 159, 28, .55);
+  animation: rk891NowPulse 1.3s ease-out infinite;
+}
+@keyframes rk891NowPulse {
+  0% { opacity: .85; transform: scale(.98); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+@media (max-width: 380px) {
+  .rk891-now { left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); height: 54px; font-size: 17.5px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rk891-now.is-in { animation: none !important; }
+  .rk891-now::after { animation: none !important; opacity: 0 !important; }
+}
+
+/* ② 내비 앱이 안 열렸을 때 폴백 링크 줄 — #rk872Fb 바로 위 */
+.rk872-fbmore {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 116px);
+  z-index: 90;
+  width: min(94%, 392px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  pointer-events: auto;
+}
+html body #rk872Root.rk872-root.rk-shell .rk872-fbmore {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 116px) !important;
+  z-index: 90 !important;
+}
+html body #rk872Root.rk872-root.rk-shell .rk891-card:not([hidden]) ~ .rk872-fbmore {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 74px + 152px + 42px) !important;
+}
+.rk872-fbmore[hidden] { display: none !important; }
+.rk872-fbl {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); border: 1px solid rgba(56, 189, 248, .62);
+  color: #0b3a5c !important; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+  text-decoration: none !important; white-space: nowrap;
+  box-shadow: 0 8px 18px -10px rgba(6, 40, 90, .55);
+  cursor: pointer; touch-action: manipulation;
+}
+.rk872-fbl:active { transform: scale(.96); }
+.rk872-fbl.rk872-fbl-tmap {
+  background: linear-gradient(135deg, #ff9f1c 0%, #ff6b2c 40%, #f43f5e 100%);
+  border-color: rgba(255, 255, 255, .8);
+  color: #ffffff !important;
+  box-shadow: 0 10px 20px -10px rgba(225, 60, 24, .78), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.rk872-fbl[hidden] { display: none !important; }
+@media (max-width: 380px) {
+  .rk872-fbl { height: 29px; padding: 0 9px; font-size: 10.5px; }
+  html body #rk872Root.rk872-root.rk-shell .rk872-fbmore { width: 96%; gap: 5px; }
+}
+
+/* v902 — 출동접수 지도 중앙 핀(#gnPin) 공식 레키 실루엣 보정:
+   01_wave_greet 클립(640²) 안 캐릭터가 약 72%라 32px 핀에서 작아 보인다 → 1.3배(캐릭터 ~30px, 42px 파동링 안) */
+#gnPin.gn-map-pin > img { transform: scale(1.3) !important; transform-origin: 50% 50% !important; }

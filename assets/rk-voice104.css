@@ -232,10 +232,14 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
   transition: opacity .24s ease, transform .28s cubic-bezier(.2,.9,.3,1.1) !important;
   z-index: 3 !important;
 }
+/* v902 — 34px 원형 배지 안 공식 로봇 레키(r01_official_blue) — 예전 트럭 이미지 제거 */
+#rk104Root .rk104-mini{ overflow: hidden !important; }
 #rk104Root .rk104-mini img{
-  position: absolute !important; left: 50% !important; top: 50% !important;
-  width: 126% !important; max-width: none !important; height: auto !important;
-  transform: translate(-53%, -52%) !important;
+  position: absolute !important; left: 0 !important; top: 0 !important;
+  width: 100% !important; max-width: none !important; height: 100% !important;
+  transform: none !important;
+  object-fit: cover !important; object-position: 50% 30% !important;
+  border-radius: 50% !important;
   display: block !important; pointer-events: none !important;
 }
 #rk104Root[data-stage="tool"] .rk104-mini{ opacity: 1 !important; transform: scale(1) !important; }
@@ -286,7 +290,7 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
 #rk104Root .rk104-hero{
   position: relative !important;
   width: min(66vw, 292px) !important;
-  aspect-ratio: 512 / 380 !important;
+  aspect-ratio: 1 / 1 !important;   /* v902 — 공식 로봇 레키 투명 모션 640×640 정사각 클립 */
   flex: 0 0 auto !important;
   z-index: 2 !important;
   transition: transform .3s cubic-bezier(.2,.8,.3,1), opacity .22s ease !important;
@@ -915,7 +919,8 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
   padding: 0 18px 6px !important;
 }
 #rk104Root .rk104-hero{
-  width: min(74vw, 308px) !important;
+  /* v902 — 59번 파동링 좌우 여백 51px 이상 보장: 412에서 hero 302.8px → halo 102% = 308.9px → 좌우 51.6px */
+  width: min(73.5vw, 306px) !important;
 }
 #rk104Root .rk104-caps{
   min-height: 0 !important;
@@ -989,7 +994,7 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
 #rk104Root[data-theme="night"][data-state="speak"] .rk104-led[data-led="speak"]{ color: #fbbf24 !important; }
 
 @media (max-width: 380px){
-  #rk104Root .rk104-hero{ width: min(72vw, 268px) !important; }
+  #rk104Root .rk104-hero{ width: min(69vw, 262px) !important; }   /* 360에서도 halo 좌우 53px 여백 */
   #rk104Root .rk104-ledbar{ height: 32px !important; gap: 8px !important; padding: 0 12px !important; }
   #rk104Root .rk104-led{ font-size: 12px !important; gap: 4px !important; }
   #rk104Root .rk104-led i{ width: 8px !important; height: 8px !important; }
