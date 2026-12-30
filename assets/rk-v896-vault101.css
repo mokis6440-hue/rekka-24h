@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════════════
-   rk-v896-vault101.css — 4번(101번) 자체 보관함(500MB) + 하단 5탭 + 내 정보 허브
-   (로컬 미리보기 전용 — 커밋·푸시·배포 금지)
+   rk-v896-vault101.css — 4번(101번) 자체 보관함(500MB) + 하단 4탭 + 내 정보 허브
+   (v898 — 하단 4탭 [홈 · 모임 · 보관함 · 내 정보] · 탭형 컬러 아바타 15종)
 
-   · #rk101Tab    — 화면 맨 아래 얇은 유리 5탭 [채팅 · 레키로드뷰 · 모임 · 보관함 · 내 정보]
+   · #rk101Tab    — 화면 맨 아래 얇은 유리 4탭 [홈 · 모임 · 보관함 · 내 정보]
                     · 홈 큰화면(70:30 유지)에서만 보이고 100% 확장·카메라·로드뷰·대화방·자판에선 자동 숨김
                     · 홈 7:3 비율은 그대로 두고 5탭 높이(52px)만큼 70:30 으로 나눠 줄인다
    · #rk101Vault  — 자체 보관함 화면(IndexedDB · 500MB 안전 한도 · 90% 경고 · 종류/사건/기간 필터)
@@ -308,6 +308,32 @@ html[data-rko="home"].rko-home-full:not(.rk841-kbhome) .tr-root[data-view="home"
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
 .rk101-ico-opt svg { width: 20px; height: 20px; }
 .rk101-ico-opt.is-on { border-color: #0ea5e9; background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%); color: #0369a1; box-shadow: 0 0 0 2px rgba(14,165,233,.26); }
+/* ── ⑦-b v898 (#221779) — 탭형 컬러 아바타 (사람 · 캐릭터 · 차량·업무) ────── */
+.rk101-avtabs { display: flex; gap: 4px; padding: 3px; margin: 0 0 8px; border-radius: 999px;
+  background: rgba(224,242,254,.6); border: 1px solid rgba(56,189,248,.3); }
+.rk101-avtabs .rk101-avtab { flex: 1 1 0; min-width: 0; height: 32px; margin: 0; padding: 0 6px; border: 0; border-radius: 999px;
+  background: transparent; color: #3b6a8e; font: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: -.25px;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rk101-avtabs .rk101-avtab.is-on { background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%); color: #fff; box-shadow: 0 5px 10px -5px rgba(2,132,199,.7); }
+.rk101-avtabs .rk101-avtab:active { transform: scale(.96); }
+.rk101-avgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; }
+.rk101-av-opt { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; margin: 0; padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rk101-av-circ { width: 48px; height: 48px; max-width: 100%; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 1.5px rgba(14,165,233,.25), 0 6px 12px -8px rgba(2,132,199,.7);
+  transition: transform .1s ease, box-shadow .15s ease; }
+.rk101-av-circ svg { width: 31px; height: 31px; display: block; }
+.rk101-av-lb { font-size: 10.5px; font-weight: 800; letter-spacing: -.25px; line-height: 1.1; color: #4b6b8a; white-space: nowrap; }
+.rk101-av-opt.is-on .rk101-av-circ { box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 3px #0ea5e9, 0 8px 16px -8px rgba(2,132,199,.7); }
+.rk101-av-opt.is-on .rk101-av-lb { color: #0369a1; font-weight: 900; }
+.rk101-av-opt:active .rk101-av-circ { transform: scale(.94); }
+.rk101-pf-av svg { width: 34px; height: 34px; }
+@media (max-width: 380px) {
+  .rk101-av-circ { width: 44px; height: 44px; }
+  .rk101-av-circ svg { width: 28px; height: 28px; }
+  .rk101-av-lb { font-size: 9.8px; letter-spacing: -.35px; }
+  .rk101-avtabs .rk101-avtab { height: 30px; font-size: 11.5px; }
+}
 .rk101-sw-pick { display: flex; gap: 8px; flex-wrap: wrap; }
 .rk101-sw { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #fff; cursor: pointer; box-shadow: 0 0 0 1.5px rgba(15,40,80,.16); }
 .rk101-sw.is-on { box-shadow: 0 0 0 2.5px #0ea5e9, 0 0 0 4px #fff; }

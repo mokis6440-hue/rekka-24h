@@ -592,14 +592,20 @@
       var mTop = 0;
       if (search) { var cs = getComputedStyle(search); mTop = parseFloat(cs.marginTop) || 0; }
       var searchH = search ? search.getBoundingClientRect().height : 62;
-      var h = kb ? Math.max(120, Math.round(vh - stTop - mTop - searchH)) : Math.round(vh * 0.65);
+      /* v898 (#222456) — 하단 중복 «← 뒤로» 제거로 회수한 높이를 지도 무대에 그대로 배정
+         (foot 은 CSS flex:0 0 auto → 자연 높이 실측 · 자판 열림이면 foot 숨김이라 0) */
+      var foot = id('rk891Foot');
+      var footH = 0;
+      if (foot && getComputedStyle(foot).display !== 'none') footH = Math.round(foot.getBoundingClientRect().height) || 0;
+      var h = kb ? Math.max(120, Math.round(vh - stTop - mTop - searchH))
+                 : Math.max(160, Math.round(vh - stTop - mTop - searchH - footH));
       var prevH = S.mapH;
       root.style.setProperty('--rk891-vvh', vh + 'px');
       root.style.setProperty('--rk891-vvt', vt + 'px');
       root.style.setProperty('--rk891-map-h', h + 'px');
       if (root.classList.contains('rk891-kb') !== kb) root.classList.toggle('rk891-kb', kb);
       S.kb = kb; S.mapH = h;
-      S.vv = { h: vh, top: vt, kb: kb, mapH: h, topH: Math.round(stTop), searchH: Math.round(searchH), fullH: S.fullH, focused: focused };
+      S.vv = { h: vh, top: vt, kb: kb, mapH: h, topH: Math.round(stTop), searchH: Math.round(searchH), footH: footH, fullH: S.fullH, focused: focused };
       if (prevH !== h || kb) scheduleRedraw();
       if (S.dest && !kb && S.drewKey.indexOf('|kb') > 0) drawRoute(false);
     } catch (e0) {}

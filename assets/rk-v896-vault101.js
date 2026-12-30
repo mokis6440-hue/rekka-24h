@@ -1,12 +1,15 @@
-/*! rk-v896-vault101.js — 4번(101번) 자체 보관함(500MB) + 하단 5탭 + 내 정보 허브 (로컬 미리보기 전용)
+/*! rk-v896-vault101.js — 4번(101번) 자체 보관함(500MB) + 하단 4탭 + 내 정보 허브
    ───────────────────────────────────────────────────────────────────────────────
-   · #rk101Tab   — 하단 5탭 얇은 유리 바 [채팅 · 레키로드뷰 · 모임 · 보관함 · 내 정보]
-       ① 채팅      → 기존 레키 ● 온라인 톡방(#rk871Room) __rk871.open()
-       ② 레키로드뷰 → 기존 118번 3단 로드뷰+CCTV __rk872.open()
-       ③ 모임      → 기존 레키톡 가족·모임방 __talk.openTalkBundle('room')
-       ④ 보관함    → 자체 보관함 화면(IndexedDB · 500MB)
-       ⑤ 내 정보   → 내 정보 허브(프로필·차량·.vcf·보관함 바로가기)
+   · v898 (#221796·#221807) — 하단 4탭 개편: 위 «카메라 | 로드뷰 | 레키톡» 과 겹치는 채팅·레키로드뷰 탭 제거
+   · #rk101Tab   — 하단 4탭 얇은 유리 바 [홈 · 모임 · 보관함 · 내 정보]
+       ① 홈       → 홈 처음 화면(열린 보관함·내 정보 화면 닫고 홈으로 · LIFO)
+       ② 모임     → 기존 레키톡 가족·모임방 __talk.openTalkBundle('room')
+       ③ 보관함   → 자체 보관함 화면(IndexedDB · 500MB)
+       ④ 내 정보  → 내 정보 허브(프로필·차량·.vcf·보관함 바로가기)
      홈 7:3(70:30)에서만 보이고 카메라·로드뷰·대화방·자판·100% 확장에선 자동 숨김.
+   · v898 (#221779) — 내 정보 프로필 아바타 개편: 선 아이콘 6종 → 탭형 컬러 아바타 15종
+       [사람: 남자·여자·어른·아이·기사] [캐릭터: 레키·레키 트럭·레키 후크·레키 불빛·레키 스타] [차량·업무: 견인차·화물차·승용차·정비·안전]
+       기존 «내 차 색상» 6색 그라데이션 그대로 · localStorage rk101_profile_v1 저장 · 내부 정산/계좌 정보 0% 유지.
    · 자체 보관함 — IndexedDB 'rk101_vault' · 500MB 안전 한도(450MB=90% 경고 배너)
        · 만능 카메라 촬영 사진 자동 저장(긴 변 1600px JPEG 최적화 · 폰 갤러리 자동 다운로드 0 → 크롬 배너 0)
        · 영상 720p·60초 가이드/상한 · 음성 메모 녹음(최대 60초) · 서류 추가
@@ -41,14 +44,58 @@
   var KL = { photo: '사진', video: '영상', voice: '음성', doc: '서류' };
   var KINDS = [{ k: 'all', t: '전체' }, { k: 'photo', t: '사진' }, { k: 'video', t: '영상' }, { k: 'voice', t: '음성' }, { k: 'doc', t: '서류' }];
   var DATES = [{ k: 'all', t: '전체 기간' }, { k: 'today', t: '오늘' }, { k: '7d', t: '7일' }, { k: '30d', t: '30일' }];
-  var PF_ICONS = ['person', 'truck', 'star', 'shield', 'wrench', 'car'];
   var PF_COLORS = ['#0ea5e9', '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#64748b'];
+  /* v898 — 탭형 컬러 아바타: 사람 / 캐릭터 / 차량·업무 (각 5종 · 15종) */
+  var PF_AVTABS = [
+    { k: 'people', t: '사람', items: ['man', 'woman', 'elder', 'kid', 'driver'] },
+    { k: 'char', t: '캐릭터', items: ['rekki', 'rekkitruck', 'rekkihook', 'rekkilight', 'rekkistar'] },
+    { k: 'work', t: '차량·업무', items: ['tow', 'truck', 'car', 'wrench', 'shield'] }
+  ];
+  var PF_AVLABEL = {
+    man: '남자', woman: '여자', elder: '어른', kid: '아이', driver: '기사',
+    rekki: '레키', rekkitruck: '레키 트럭', rekkihook: '레키 후크', rekkilight: '레키 불빛', rekkistar: '레키 스타',
+    tow: '견인차', truck: '화물차', car: '승용차', wrench: '정비', shield: '안전'
+  };
+  var PF_LEGACY = { person: 'man', star: 'rekkistar' };   /* v896 저장값 → v898 아바타 */
+  var PF_ICONS = (function () { var a = []; PF_AVTABS.forEach(function (t) { t.items.forEach(function (k) { a.push(k); }); }); return a; })();
+  /* 아바타 그림 — 컬러 원 위 흰색 픽토그램 (viewBox 0 0 48 48) */
+  var PF_AVSVG = {
+    man: '<circle cx="24" cy="17.6" r="8.2" fill="#fff"/><path d="M15.8 15.6c.7-4.8 4-7.6 8.2-7.6s7.5 2.8 8.2 7.6c-2.2-2.3-5-3.4-8.2-3.4s-6 1.1-8.2 3.4z" fill="rgba(10,26,50,.34)"/><path d="M7.2 42.5c.5-8.7 7.4-14.2 16.8-14.2s16.3 5.5 16.8 14.2z" fill="#fff"/>',
+    woman: '<path d="M11.6 21.5C11.6 13 16.9 7.2 24 7.2s12.4 5.8 12.4 14.3v9.2c0 2.3-1.8 4.1-4.1 4.1H15.7c-2.3 0-4.1-1.8-4.1-4.1z" fill="rgba(10,26,50,.34)"/><circle cx="24" cy="19" r="7.6" fill="#fff"/><path d="M8.4 42.5c.6-7.9 7-12.8 15.6-12.8s15 4.9 15.6 12.8z" fill="#fff"/>',
+    elder: '<circle cx="24" cy="8.4" r="3.4" fill="rgba(10,26,50,.34)"/><circle cx="24" cy="19" r="8" fill="#fff"/><path d="M16 15.8c.6-4.6 3.9-7.2 8-7.2s7.4 2.6 8 7.2c-2.2-2.2-4.9-3.2-8-3.2s-5.8 1-8 3.2z" fill="rgba(10,26,50,.34)"/><circle cx="20.4" cy="19.4" r="3.1" fill="none" stroke="rgba(10,26,50,.55)" stroke-width="1.6"/><circle cx="27.6" cy="19.4" r="3.1" fill="none" stroke="rgba(10,26,50,.55)" stroke-width="1.6"/><path d="M23.5 19.4h1" stroke="rgba(10,26,50,.55)" stroke-width="1.6"/><path d="M7.2 42.5c.5-8.7 7.4-14.2 16.8-14.2s16.3 5.5 16.8 14.2z" fill="#fff"/>',
+    kid: '<circle cx="24" cy="20" r="6.8" fill="#fff"/><path d="M17.4 18.4c.8-4.1 3.4-6.4 6.6-6.4s5.8 2.3 6.6 6.4c-1.6-1.6-3.8-2.4-6.6-2.4s-5 .8-6.6 2.4z" fill="rgba(10,26,50,.34)"/><path d="M20.6 10.6c1.2-2.6 5.6-2.6 6.8 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M10.2 42.5c.6-6.8 6-11 13.8-11s13.2 4.2 13.8 11z" fill="#fff"/>',
+    driver: '<circle cx="24" cy="19.4" r="7.6" fill="#fff"/><path d="M14.2 16.2c.8-4.8 4.3-8 9.8-8s9 3.2 9.8 8z" fill="rgba(10,26,50,.4)"/><rect x="12.4" y="15.2" width="23.2" height="2.6" rx="1.3" fill="rgba(10,26,50,.5)"/><path d="M7.2 42.5c.5-8.7 7.4-14.2 16.8-14.2s16.3 5.5 16.8 14.2z" fill="#fff"/>',
+    rekki: '<rect x="9" y="16" width="30" height="20" rx="8" fill="#fff"/><circle cx="19" cy="24.6" r="3.4" fill="rgba(10,30,60,.78)"/><circle cx="29" cy="24.6" r="3.4" fill="rgba(10,30,60,.78)"/><circle cx="20.2" cy="23.4" r="1.1" fill="#fff"/><circle cx="30.2" cy="23.4" r="1.1" fill="#fff"/><path d="M19 30.2c1.6 1.5 3.4 2.2 5 2.2s3.4-.7 5-2.2" fill="none" stroke="rgba(10,30,60,.78)" stroke-width="2" stroke-linecap="round"/><rect x="19.6" y="10" width="8.8" height="4.2" rx="2.1" fill="#fbbf24"/>',
+    rekkitruck: '<rect x="6.6" y="22" width="20.4" height="13" rx="3" fill="#fff"/><path d="M27 25h5.4l5.2 5v5H27z" fill="#fff"/><circle cx="14" cy="37" r="3.4" fill="#fff"/><circle cx="31" cy="37" r="3.4" fill="#fff"/><rect x="11" y="17" width="8.6" height="3.4" rx="1.7" fill="#fbbf24"/><circle cx="13" cy="28" r="1.7" fill="rgba(10,30,60,.72)"/><circle cx="18.6" cy="28" r="1.7" fill="rgba(10,30,60,.72)"/><path d="M13 31.4c1 .8 2.4 1.2 3.4 1.2s2.4-.4 3.4-1.2" fill="none" stroke="rgba(10,30,60,.72)" stroke-width="1.6" stroke-linecap="round"/>',
+    rekkihook: '<path d="M29 8v13.5a9 9 0 0 1-18 0v-1.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M11 20l-4.2 4.6L11 29.2l4.2-4.6z" fill="#fff"/><rect x="26" y="5.4" width="9" height="4.4" rx="2.2" fill="#fbbf24"/>',
+    rekkilight: '<rect x="10" y="24" width="28" height="9" rx="4.5" fill="#fff"/><path d="M12 19l-5-4.6M24 17v-6M36 19l5-4.6" fill="none" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="28.5" r="2.6" fill="rgba(10,30,60,.6)"/><circle cx="31" cy="28.5" r="2.6" fill="rgba(10,30,60,.6)"/>',
+    rekkistar: '<path d="M24 6.4l5.1 10.4 11.5 1.7-8.3 8.1 2 11.4L24 32.6 13.7 38l2-11.4-8.3-8.1 11.5-1.7z" fill="#fff"/>',
+    tow: '<rect x="6" y="24" width="22" height="12" rx="2.6" fill="#fff"/><path d="M28 26h5l5.4 5.4V36H28z" fill="#fff"/><circle cx="13" cy="37.5" r="3.6" fill="#fff"/><circle cx="32" cy="37.5" r="3.6" fill="#fff"/><path d="M9 24l6-8h12l3 5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 16v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+    truck: '<rect x="5" y="19" width="26" height="15" rx="2.6" fill="#fff"/><path d="M31 23h6l5 5.4V34H31z" fill="#fff"/><circle cx="13" cy="36.5" r="3.6" fill="#fff"/><circle cx="33" cy="36.5" r="3.6" fill="#fff"/><rect x="19" y="21.4" width="10" height="2.2" rx="1.1" fill="rgba(10,30,60,.3)"/>',
+    car: '<path d="M7 31l2.6-8.2a4 4 0 0 1 3.8-2.8h13.2a4 4 0 0 1 3.1 1.5L33.4 26H37a3 3 0 0 1 3 3v3H7z" fill="#fff"/><circle cx="14.5" cy="34.5" r="4.2" fill="#fff"/><circle cx="31.5" cy="34.5" r="4.2" fill="#fff"/><circle cx="14.5" cy="34.5" r="1.8" fill="rgba(10,30,60,.5)"/><circle cx="31.5" cy="34.5" r="1.8" fill="rgba(10,30,60,.5)"/>',
+    wrench: '<path d="M29.4 6.8a10.6 10.6 0 0 0-9.8 14.6L7.4 33.6a4.4 4.4 0 0 0 6.2 6.2l12.2-12.2a10.6 10.6 0 0 0 14.6-9.8l-6 6-5.2-5.2z" fill="#fff"/>',
+    shield: '<path d="M24 5.6 10.8 10.8v9.6c0 8 5.4 15 13.2 17.4 7.8-2.4 13.2-9.4 13.2-17.4v-9.6z" fill="#fff"/><path d="m18.8 23.8 3.8 3.8 7-7.4" fill="none" stroke="rgba(10,30,60,.55)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  function AV(name) {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">' + (PF_AVSVG[name] || PF_AVSVG.man) + '</svg>';
+  }
+  function normIcon(k) {
+    k = String(k || '');
+    if (PF_ICONS.indexOf(k) >= 0) return k;
+    if (PF_LEGACY[k]) return PF_LEGACY[k];
+    return 'man';
+  }
+  function avTabOf(k) {
+    for (var i = 0; i < PF_AVTABS.length; i++) if (PF_AVTABS[i].items.indexOf(k) >= 0) return PF_AVTABS[i].k;
+    return PF_AVTABS[0].k;
+  }
 
   /* ── 라인 SVG 아이콘(이모지 0) ──────────────────────────────────────────── */
   function G(inner, sw) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
   }
   var IC = {
+    home: G('<path d="M4 11.2 12 4l8 7.2"/><path d="M6.2 9.8v8.6a1.4 1.4 0 0 0 1.4 1.4h8.8a1.4 1.4 0 0 0 1.4-1.4V9.8"/><path d="M10 19.8v-5h4v5"/>'),
     chat: G('<path d="M4.4 6.2A2.6 2.6 0 0 1 7 3.6h10a2.6 2.6 0 0 1 2.6 2.6v7.4a2.6 2.6 0 0 1-2.6 2.6H10.2l-4.4 3.4v-3.4h-.2A2.6 2.6 0 0 1 4.4 13.6z"/><path d="M8.6 8.4h6.8M8.6 11.6h4.2"/>'),
     road: G('<path d="M12 21.2s6.4-5.7 6.4-10.6a6.4 6.4 0 1 0-12.8 0C5.6 15.5 12 21.2 12 21.2z"/><circle cx="12" cy="10.4" r="2.3"/>'),
     meet: G('<circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c0-3.1 2.5-5.4 5.6-5.4s5.6 2.3 5.6 5.4"/><path d="M16 5.6a3.1 3.1 0 0 1 0 5.6M17.8 14.6c1.9.7 3 2.5 3 4.8"/>'),
@@ -97,7 +144,7 @@
     hist: { screen: false, detail: false },
     camSeen: {}, camScans: 0, camSaved: 0,
     storage: { quota: 0, usage: 0, ok: false },
-    profile: null, pfEdit: null,
+    profile: null, pfEdit: null, pfTab: 'people',
     rec: null, recUI: 0,
     simNight: null, dimOn: false,
     lastAct: null, lastToast: '', toastT: 0, holdScreen: false,
@@ -342,10 +389,9 @@
     var wrap = document.createElement('div');
     wrap.id = 'rk101Root';
     wrap.innerHTML =
-      /* 하단 5탭 */
-      '<nav id="rk101Tab" role="navigation" aria-label="하단 5탭 — 채팅 · 레키로드뷰 · 모임 · 보관함 · 내 정보" hidden>' +
-        '<button type="button" class="rk101-tb" data-tab="chat" aria-label="채팅 — 레키와 대화">' + IC.chat + '<span class="rk101-tb-lb">채팅</span></button>' +
-        '<button type="button" class="rk101-tb" data-tab="road" aria-label="레키로드뷰 — 지도 · 앞길 CCTV">' + IC.road + '<span class="rk101-tb-lb">레키로드뷰</span></button>' +
+      /* 하단 4탭 (v898 · #221796·#221807 — 위 카메라|로드뷰|레키톡과 겹치는 채팅·레키로드뷰 탭 제거) */
+      '<nav id="rk101Tab" role="navigation" aria-label="하단 4탭 — 홈 · 모임 · 보관함 · 내 정보" hidden>' +
+        '<button type="button" class="rk101-tb" data-tab="home" aria-label="홈 — 처음 화면">' + IC.home + '<span class="rk101-tb-lb">홈</span></button>' +
         '<button type="button" class="rk101-tb" data-tab="meet" aria-label="모임 — 레키톡 가족·모임방">' + IC.meet + '<span class="rk101-tb-lb">모임</span></button>' +
         '<button type="button" class="rk101-tb" data-tab="vault" aria-label="보관함 — 자체 보관함 500MB">' + IC.vault + '<span class="rk101-tb-lb">보관함</span><span class="rk101-tb-n" id="rk101TabN" hidden>0</span></button>' +
         '<button type="button" class="rk101-tb" data-tab="profile" aria-label="내 정보 — 프로필 · 내 차량 · 연락처 백업">' + IC.person + '<span class="rk101-tb-lb">내 정보</span></button>' +
@@ -441,8 +487,9 @@
                   '<input class="rk101-inp" id="rk101PfNick" type="text" maxlength="24" placeholder="레키톡 닉네임 (예: 목감 렉카 아저씨)" autocomplete="off" aria-label="레키톡 닉네임">' +
                 '</div>' +
               '</div>' +
-              '<span class="rk101-lbl">나만의 프로필 아이콘</span>' +
-              '<div class="rk101-ico-pick" id="rk101PfIcons" role="group" aria-label="프로필 아이콘 고르기"></div>' +
+              '<span class="rk101-lbl">프로필 아바타</span>' +
+              '<div class="rk101-avtabs" id="rk101PfAvTabs" role="tablist" aria-label="아바타 종류 — 사람 · 캐릭터 · 차량·업무"></div>' +
+              '<div class="rk101-ico-pick rk101-avgrid" id="rk101PfIcons" role="group" aria-label="프로필 아바타 고르기"></div>' +
               '<span class="rk101-lbl" style="margin-top:9px">내 차 색상</span>' +
               '<div class="rk101-sw-pick" id="rk101PfColors" role="group" aria-label="차 색상 고르기"></div>' +
             '</section>' +
@@ -482,7 +529,7 @@
   }
 
   /* ── 프로필 ─────────────────────────────────────────────────────────────── */
-  function pfDefault() { return { nick: '', badge: 'guest', icon: 'person', color: '#0ea5e9', car: { model: '', ton: '', plate: '' }, updatedAt: 0 }; }
+  function pfDefault() { return { nick: '', badge: 'guest', icon: 'man', color: '#0ea5e9', car: { model: '', ton: '', plate: '' }, updatedAt: 0 }; }
   function loadProfile() {
     var p = pfDefault();
     try {
@@ -490,7 +537,7 @@
       if (j && typeof j === 'object') {
         p.nick = String(j.nick || '').slice(0, 24);
         p.badge = j.badge === 'member' ? 'member' : 'guest';
-        p.icon = PF_ICONS.indexOf(j.icon) >= 0 ? j.icon : 'person';
+        p.icon = normIcon(j.icon);
         p.color = PF_COLORS.indexOf(j.color) >= 0 ? j.color : '#0ea5e9';
         p.car = { model: String((j.car && j.car.model) || '').slice(0, 24), ton: String((j.car && j.car.ton) || '').slice(0, 6), plate: String((j.car && j.car.plate) || '').slice(0, 16) };
         p.updatedAt = Number(j.updatedAt) || 0;
@@ -519,7 +566,7 @@
     var nickEl = id('rk101PfNick'); var modelEl = id('rk101PfCarModel'); var tonEl = id('rk101PfCarTon'); var plateEl = id('rk101PfCarPlate');
     p.nick = String((nickEl && nickEl.value) || '').trim().slice(0, 24);
     p.badge = (S.pfEdit && S.pfEdit.badge === 'member') ? 'member' : 'guest';
-    p.icon = (S.pfEdit && PF_ICONS.indexOf(S.pfEdit.icon) >= 0) ? S.pfEdit.icon : 'person';
+    p.icon = normIcon(S.pfEdit && S.pfEdit.icon);
     p.color = (S.pfEdit && PF_COLORS.indexOf(S.pfEdit.color) >= 0) ? S.pfEdit.color : '#0ea5e9';
     p.car = {
       model: String((modelEl && modelEl.value) || '').trim().slice(0, 24),
@@ -580,7 +627,7 @@
     var tab = id('rk101Tab'); if (!tab) return;
     qa('.rk101-tb', tab).forEach(function (b) {
       var k = b.getAttribute('data-tab');
-      var on = (k === 'vault' && S.screen === 'vault') || (k === 'profile' && S.screen === 'profile');
+      var on = (k === 'home' && !S.screen) || (k === 'vault' && S.screen === 'vault') || (k === 'profile' && S.screen === 'profile');
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-current', on ? 'page' : 'false');
     });
@@ -679,10 +726,13 @@
   }
   function renderProfile() {
     var p = S.pfEdit || pfDefault();
+    var curIcon = normIcon(p.icon);
+    if (!S.pfTab) S.pfTab = avTabOf(curIcon);
     var av = id('rk101PfAv');
     if (av) {
-      av.innerHTML = IC[p.icon] || IC.person;
+      av.innerHTML = AV(curIcon);
       av.style.background = 'linear-gradient(145deg, ' + lighten(p.color, .38) + ' 0%, ' + p.color + ' 60%, ' + darken(p.color, .22) + ' 100%)';
+      av.setAttribute('data-icon', curIcon);
     }
     var sub = id('rk101PfSub');
     if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '') + ' · 이 폰에만 저장';
@@ -691,10 +741,28 @@
       b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var nick = id('rk101PfNick'); if (nick && document.activeElement !== nick) nick.value = p.nick || '';
+    var avt = id('rk101PfAvTabs');
+    if (avt) {
+      var curTab = S.pfTab || avTabOf(curIcon);
+      var tm = '';
+      for (var t = 0; t < PF_AVTABS.length; t++) {
+        var tb = PF_AVTABS[t], onT = (tb.k === curTab);
+        tm += '<button type="button" role="tab" class="rk101-avtab' + (onT ? ' is-on' : '') + '" data-avtab="' + tb.k + '" aria-selected="' + (onT ? 'true' : 'false') + '">' + tb.t + '</button>';
+      }
+      avt.innerHTML = tm;
+    }
     var icons = id('rk101PfIcons');
     if (icons) {
+      var curTab2 = S.pfTab || avTabOf(curIcon);
+      var group = PF_AVTABS[0];
+      for (var g = 0; g < PF_AVTABS.length; g++) if (PF_AVTABS[g].k === curTab2) group = PF_AVTABS[g];
       var im = '';
-      for (var i = 0; i < PF_ICONS.length; i++) im += '<button type="button" class="rk101-ico-opt' + (p.icon === PF_ICONS[i] ? ' is-on' : '') + '" data-icon="' + PF_ICONS[i] + '" aria-label="프로필 아이콘 ' + PF_ICONS[i] + '" aria-pressed="' + (p.icon === PF_ICONS[i] ? 'true' : 'false') + '">' + IC[PF_ICONS[i]] + '</button>';
+      for (var i = 0; i < group.items.length; i++) {
+        var k = group.items[i], onA = (curIcon === k);
+        im += '<button type="button" class="rk101-av-opt' + (onA ? ' is-on' : '') + '" data-icon="' + k + '" aria-label="프로필 아바타 ' + PF_AVLABEL[k] + '" aria-pressed="' + (onA ? 'true' : 'false') + '">' +
+          '<span class="rk101-av-circ" style="background:linear-gradient(145deg,' + lighten(p.color, .38) + ' 0%,' + p.color + ' 60%,' + darken(p.color, .22) + ' 100%)">' + AV(k) + '</span>' +
+          '<span class="rk101-av-lb">' + PF_AVLABEL[k] + '</span></button>';
+      }
       icons.innerHTML = im;
     }
     var cols = id('rk101PfColors');
@@ -814,7 +882,7 @@
     if (d) d.hidden = true;
     hideAddPop();
     if (name === 'vault') { renderVault(); S.events.vaults++; }
-    else if (name === 'profile') { renderProfile(); }
+    else if (name === 'profile') { S.pfTab = avTabOf(normIcon(S.pfEdit && S.pfEdit.icon)); renderProfile(); }
     H().classList.add('rk101-screen-open');
     S.lastAct = { type: 'screen-open', screen: name, at: now() };
     syncBar();
@@ -875,14 +943,14 @@
     return true;
   }
 
-  /* ── 하단 5탭: 보이기/숨기기 · 동작 ─────────────────────────────────────── */
+  /* ── 하단 4탭 (v898): 보이기/숨기기 · 동작 ───────────────────────────────── */
   function roomOpen() { var r = id('rk871Room'); return !!(r && !r.hidden); }
   function camOpen() { var c = id('ctCam'); return !!(c && !c.hidden); }
   function roadOpen() { try { return !!(window.__rk872 && window.__rk872.state && window.__rk872.state().open); } catch (e) { return false; } }
   function homeFull() { return H().getAttribute('data-rko') === 'home' && H().classList.contains('rko-home-full'); }
   function barVisible() {
     if (!homeFull()) return false;
-    /* v894 만능 카메라 장면(rk876-on: 촬영·동의서·별첨 내역표·저장 미리보기 모달 포함)은 전체 화면 → 5탭 자동 숨김.
+    /* v894 만능 카메라 장면(rk876-on: 촬영·동의서·별첨 내역표·저장 미리보기 모달 포함)은 전체 화면 → 4탭 자동 숨김.
        (안 숨기면 z-index 최상위 탭 바가 저장 미리보기 [닫기]/[저장] 등 장면 하단 버튼을 가로챔) */
     if (H().classList.contains('rk876-on')) return false;
     if (H().classList.contains('rko-hometalk') || H().classList.contains('rk71-min')) return false;
@@ -914,21 +982,19 @@
   function tabClick(name) {
     S.events.tabs++;
     S.lastAct = { type: 'tab', name: name, at: now() };
+    /* v898 — 하단 4탭 [홈 · 모임 · 보관함 · 내 정보] */
+    if (name === 'home') {
+      if (S.screen) { closeScreen(false); return; }           /* 열린 보관함·내 정보 화면은 LIFO 로 닫고 홈으로 */
+      try { var hb0 = id('homeBtn'); if (hb0) hb0.click(); } catch (eH) {}
+      renderTab();
+      return;
+    }
     if (name === 'vault') { if (S.screen === 'vault') closeScreen(false); else openScreen('vault'); return; }
     if (name === 'profile') { if (S.screen === 'profile') closeScreen(false); else openScreen('profile'); return; }
     var hadScreen = !!S.screen;
     if (hadScreen) closeScreen(false);
     var run = function () {
-      if (name === 'chat') {
-        try {
-          if (window.__rk871 && typeof window.__rk871.open === 'function') { window.__rk871.open(); return; }
-        } catch (e0) {}
-        try { var r = id('rk103Rekki'); if (r) r.click(); } catch (e1) {}
-      } else if (name === 'road') {
-        var ok = false;
-        try { if (window.__rk872 && typeof window.__rk872.open === 'function') { window.__rk872.open(); ok = true; } } catch (e2) {}
-        if (!ok) { try { var r2 = id('rk103Road'); if (r2) r2.click(); } catch (e3) {} }
-      } else if (name === 'meet') {
+      if (name === 'meet') {
         try { if (window.__talk && typeof window.__talk.openTalkBundle === 'function') { window.__talk.openTalkBundle('room'); return; } } catch (e4) {}
         try { if (typeof window.rkGrpOpen === 'function') { window.rkGrpOpen(); return; } } catch (e5) {}
         toast('모임방을 여는 길을 찾지 못했어요');
@@ -1329,8 +1395,10 @@
       var t = e.target; if (!t || !t.closest) return;
       var bg = t.closest('[data-badge]');
       if (bg) { e.preventDefault(); S.pfEdit.badge = bg.getAttribute('data-badge'); renderProfile(); return; }
+      var avt = t.closest('[data-avtab]');
+      if (avt) { e.preventDefault(); S.pfTab = avt.getAttribute('data-avtab'); renderProfile(); return; }
       var ic = t.closest('[data-icon]');
-      if (ic) { e.preventDefault(); S.pfEdit.icon = ic.getAttribute('data-icon'); renderProfile(); return; }
+      if (ic) { e.preventDefault(); S.pfEdit.icon = normIcon(ic.getAttribute('data-icon')); renderProfile(); return; }
       var sw = t.closest('[data-color]');
       if (sw) { e.preventDefault(); S.pfEdit.color = sw.getAttribute('data-color'); renderProfile(); return; }
       if (t.closest('#rk101PfSave')) { e.preventDefault(); saveProfile(); return; }
@@ -1475,7 +1543,10 @@
         sub: (id('rk101PfSub') || {}).textContent || '',
         vaultSub: (id('rk101PfVaultSub') || {}).textContent || '',
         hook: (function () { try { return JSON.parse(localStorage.getItem('rk_ds_car_v1') || 'null'); } catch (e) { return null; } })(),
-        icons: qa('#rk101PfIcons .rk101-ico-opt').length, colors: qa('#rk101PfColors .rk101-sw').length
+        icons: qa('#rk101PfIcons .rk101-av-opt').length, colors: qa('#rk101PfColors .rk101-sw').length,
+        avTab: S.pfTab || '', avTabs: qa('#rk101PfAvTabs .rk101-avtab').length, avTotal: PF_ICONS.length,
+        avGroups: PF_AVTABS.map(function (x) { return { k: x.k, t: x.t, n: x.items.length }; }),
+        avShown: qa('#rk101PfIcons .rk101-av-opt').map(function (b) { return b.getAttribute('data-icon'); })
       },
       dim: { on: S.dimOn, sim: S.simNight, cls: H().classList.contains('rk101-dim'), overlay: !!id('rk101Dim') && !id('rk101Dim').hidden, mode: H().getAttribute('data-rk846-mode') || '', theme: H().getAttribute('data-rk846-theme') || '' },
       toast: { albOn: !!(a && a.classList.contains('is-on')), albRect: ar, stackOn: !!(t && t.classList.contains('is-on')), stackRect: tr, overlapArea: inter(ar, tr), lift: H().classList.contains('rk101-tlift'), last: S.lastToast },

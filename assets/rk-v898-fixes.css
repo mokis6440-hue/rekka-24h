@@ -1,0 +1,169 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v898-fixes.css — v898 묶음
+   ──────────────────────────────────────────────────────────────────────────────
+   4e (1g)  #222282·#222294 — 출동접수 3/3 «접수 확인» 전체 글·박스 크게 가득 균형 정렬
+     · 50:50 경계선(#rk67Card height 50dvh · bottom 0) 그대로
+     · #rk67Body = flex column · justify-content: space-evenly → 하단 148px 빈 공간 제거, 고르게 분배
+     · 글씨·입력칸·전화로 접수 박스·동의 박스 크게(dvh 비례 자동 확대/축소)
+     · 짧은 화면(412×790 · 360×800 · 360×700) 자동 축소 → 글가림 0 · 겹침 0 · [← 뒤로]|[접수하기] 가로 1줄 유지
+   4c       #221788 — 홈 «⇄ 순서 바꾸기» 배지를 상단 «렉카연대 · 24시 / 🔔 톡» 줄의 안전 자리로 올림
+     · 카드 우상단 ★(tr-pf-fav) 와 겹침 0.0px² (JS rk-v898-fixes.js 가 실제 줄 위치를 재서 고정)
+   4f       #222456 — 레키로드뷰 정리: 상단 헤더 위 여백 축소 · 하단 중복 «← 뒤로» 제거 ·
+     레키 마이크·라벨을 Android 내비게이션 바 위로(padding-bottom: max(18px, env(safe-area-inset-bottom)))
+     → 회수한 높이는 지도 무대(#rk872Stage · --rk891-map-h)에 (JS vvApply)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ A. 4e — 3/3 «접수 확인» 가득 균형 정렬 (stage=2 전용 · 1/3·2/3·wait·done 무접촉) ══ */
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Body {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-evenly !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Body > * {
+  flex-shrink: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Card {
+  padding-top: 8px !important;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Card .rk67-hd { margin-bottom: 0 !important; gap: 7px !important; }
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Card .rk67-prog {
+  font-size: clamp(12.5px, 1.65dvh, 15px) !important;
+  padding: clamp(2px, 0.4dvh, 4px) clamp(9px, 1.3dvh, 12px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Card .rk67-ttl {
+  font-size: clamp(18px, 2.6dvh, 24px) !important;
+  line-height: 1.15 !important;
+}
+
+/* 요약 칩 */
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Sum {
+  gap: clamp(4px, 0.65dvh, 6px) !important;
+  margin: 0 !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Sum span {
+  font-size: clamp(11.5px, 1.6dvh, 15.5px) !important;
+  padding: clamp(3px, 0.65dvh, 6px) clamp(8px, 1.4dvh, 13px) !important;
+  line-height: 1.25 !important;
+}
+
+/* 비회원 안내 박스 + «전화로 접수 1599-4984» 초록 박스 */
+html[data-rk67="1"][data-rk67-stage="2"] #rk866ModeNotice { margin: 0 !important; }
+html[data-rk67="1"][data-rk67-stage="2"] .rk866-mnotice {
+  padding: clamp(4px, 1.05dvh, 10px) clamp(8px, 1.4dvh, 13px) !important;
+  gap: clamp(3px, 0.65dvh, 6px) clamp(6px, 0.95dvh, 9px) !important;
+  font-size: clamp(11.5px, 1.6dvh, 14.5px) !important;
+  border-radius: clamp(11px, 1.6dvh, 16px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] .rk866-mnotice b { font-size: clamp(12.5px, 1.85dvh, 17px) !important; }
+html[data-rk67="1"][data-rk67-stage="2"] .rk866-mnotice em { font-size: clamp(11.5px, 1.55dvh, 14.5px) !important; }
+html[data-rk67="1"][data-rk67-stage="2"] .rk866-gcall {
+  height: clamp(40px, 6.1dvh, 58px) !important;
+  min-height: clamp(40px, 6.1dvh, 58px) !important;
+  font-size: clamp(14.5px, 2.2dvh, 20px) !important;
+  border-radius: clamp(10px, 1.6dvh, 15px) !important;
+  margin-top: clamp(2px, 0.55dvh, 5px) !important;
+}
+
+/* 연락처 · 이름 입력칸 */
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: clamp(4px, 1.05dvh, 10px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields label {
+  margin: 0 !important;
+  gap: clamp(6px, 0.9dvh, 9px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields label span {
+  flex: 0 0 clamp(80px, 10dvh, 96px) !important;
+  font-size: clamp(11.5px, 1.5dvh, 14px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields input[type="text"],
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields input[type="tel"] {
+  height: clamp(42px, 5.9dvh, 54px) !important;
+  font-size: clamp(15.5px, 2.1dvh, 19.5px) !important;
+  border-radius: clamp(11px, 1.6dvh, 15px) !important;
+  padding: 0 clamp(10px, 1.4dvh, 15px) !important;
+}
+
+/* [필수] 개인정보 이용 동의 박스 */
+html[data-rk67="1"][data-rk67-stage="2"] #rk67ConsentLb {
+  min-height: clamp(36px, 5.6dvh, 52px) !important;
+  padding: clamp(4px, 0.8dvh, 8px) clamp(8px, 1.3dvh, 12px) !important;
+  margin: 0 !important;
+  gap: clamp(6px, 0.9dvh, 10px) !important;
+  border-radius: clamp(11px, 1.6dvh, 15px) !important;
+  font-size: clamp(11.5px, 1.5dvh, 14px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67ConsentLb > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: clamp(11px, 1.5dvh, 14px) !important;
+  letter-spacing: -.4px !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67ConsentLb input {
+  width: clamp(20px, 2.4dvh, 24px) !important;
+  height: clamp(20px, 2.4dvh, 24px) !important;
+  flex: 0 0 clamp(20px, 2.4dvh, 24px) !important;
+}
+html[data-rk67="1"][data-rk67-stage="2"] #rk67Err {
+  margin: 0 !important;
+  padding: 2px 2px 0 !important;
+  font-size: clamp(12px, 1.5dvh, 14px) !important;
+  text-align: center !important;
+}
+@media (max-width: 380px) {
+  html[data-rk67="1"][data-rk67-stage="2"] #rk67ConsentLb > span { font-size: 10.1px !important; letter-spacing: -.45px !important; }
+  html[data-rk67="1"][data-rk67-stage="2"] #rk67Sum span { font-size: clamp(11px, 1.45dvh, 12.5px) !important; }
+  html[data-rk67="1"][data-rk67-stage="2"] #rk67Fields label span { flex-basis: 82px !important; }
+}
+
+/* 큰 화면(412×915 등) — 동의 문구는 2줄 허용하고 더 크게(글가림 0) */
+@media (min-height: 860px) {
+  html[data-rk67="1"][data-rk67-stage="2"] #rk67ConsentLb { white-space: normal !important; }
+  html[data-rk67="1"][data-rk67-stage="2"] #rk67ConsentLb > span {
+    font-size: clamp(13.5px, 1.6dvh, 15px) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.34 !important;
+  }
+}
+
+/* ══ B. 4c (#221788) — 홈 «⇄ 순서 바꾸기» 배지를 «렉카연대 · 24시 / 🔔 톡» 줄 안전 자리로 ══
+   (JS rk-v898-fixes.js 가 실제 줄 위치를 재서 top/left 를 고정 · 여기는 첫 프레임 기본값) */
+html[data-rko="home"].rko-home-full #rk860zOrderBtn {
+  top: calc(env(safe-area-inset-top, 0px) + 48px) !important;
+  left: 156px !important;
+  right: auto !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+}
+/* «● 관제 중» 알약이 같은 줄에 뜨면 오른쪽 «⇄ 순서 바꾸기» 자리를 남겨 두고 말줄임 */
+html[data-rko="home"].rko-home-full #rk866Pip.rk892-pip-row {
+  max-width: calc(100vw - 220px) !important;
+}
+
+/* ══ C. 4f (#222456) — 레키로드뷰 정리 ══════════════════════════════════════ */
+html body #rk872Root.rk872-root .rk872-top.rk-shell-topbar {
+  margin-top: max(2px, env(safe-area-inset-top, 0px)) !important;
+  padding-top: 0 !important;
+}
+html body #rk872Root.rk872-root .rk872-stage { margin-top: 6px !important; }
+/* 하단 중복 «← 뒤로» 제거 — 상단 좌측 ‹ 버튼이 같은 동작(LIFO) */
+html body #rk872Root.rk872-root #rk872Back { display: none !important; }
+/* 레키 마이크 + «레키에게 말해요» — Android 하단 내비게이션 바 위로 편안하게 (남는 높이는 지도에) */
+html body #rk872Root.rk872-root .rk891-foot {
+  flex: 0 0 auto !important;
+  padding-top: 5px !important;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)) !important;
+  gap: 4px !important;
+}
