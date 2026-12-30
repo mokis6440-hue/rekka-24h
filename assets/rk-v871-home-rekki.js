@@ -17,45 +17,28 @@
    ────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  if (window.__rk871Home && window.__rk871Home.ver === '871h') return;
-  var VER = '871h';
-  var BASE = 'assets/rekki-alpha/';
+  if (window.__rk871Home && window.__rk871Home.ver === '901') return;
+  var VER = '901';
+  /* v901(60·3) — 홈 레키 모션을 공식 마스코트(파란 앞머리 · 1599-4984 일체형) 행동 모션으로 통일 */
+  var BASE = 'assets/rekki-mascot/';
   var MOTIONS = {
-    idle: BASE + 'rk-alpha-idle.webm',
-    happy: BASE + 'rk-alpha-happy.webm',
-    cheer: BASE + 'rk-alpha-cheer.webm',
-    thinking: BASE + 'rk-alpha-thinking.webm',
-    searching: BASE + 'rk-alpha-searching.webm',
-    rain: BASE + 'rk-alpha-rain_drops.webm',
-    empathy: BASE + 'rk-alpha-sad_empathy.webm',
-    alert: BASE + 'rk-alpha-sirens_alert.webm',
-    earmuffs: BASE + 'rk-alpha-earmuffs-20261227.webm',
-    peek: BASE + 'rk-alpha-mic_peek_out.webm',
-    calling: BASE + 'rk-alpha-calling.webm',
-    /* v900(45번) — 기존 미등록 유효 alpha webm 전부 연결 + 오늘 신규 4종(숨바꼭질 포함) */
-    listening: BASE + 'rk-alpha-listening.webm',
-    speaking: BASE + 'rk-alpha-speaking.webm',
-    docPull: BASE + 'rk-alpha-doc-pull.webm',
-    brake: BASE + 'rk-alpha-mic_dive_brake.webm',
-    snow: BASE + 'rk-alpha-snow-20261227.webm',
-    rainy: BASE + 'rk-alpha-rain-20261227.webm',
-    yummy: BASE + 'rk-alpha-yummy-20261227.webm',
-    peekABoo: BASE + 'rk-alpha-peek_a_boo.webm',
-    phoneCall: BASE + 'rk-alpha-phone_call.webm',
-    earphoneListen: BASE + 'rk-alpha-earphone_listen.webm',
-    openCar: BASE + 'rk-alpha-open_car.webm'
+    wave: BASE + '01_wave_greet.webm?v=901',
+    run: BASE + '02_run_dispatch.webm?v=901',
+    peek: BASE + '03_peek_a_boo.webm?v=901',
+    cheer: BASE + '04_cheer_beacon.webm?v=901',
+    typing: BASE + '05_typing_laptop.webm?v=901',
+    wink: BASE + '10_wink.webm?v=901'
   };
+  /* 비/눈 날씨 연동 (v2 장면 · 애니메이션 WebP) */
+  var WX901 = { rain: BASE + '06_rain.webp?v=901', snow: BASE + '07_snow_cold.webp?v=901' };
   var RULES = [
-    { k: 'alert', re: /사고|긴급|출동|위험/ },
-    { k: 'thinking', re: /얼마|계산|생각|어떻게/ },
+    { k: 'run', re: /사고|긴급|출동|위험/ },
+    { k: 'typing', re: /얼마|계산|생각|어떻게/ },
     { k: 'cheer', re: /고마|좋아|완료|굿/ },
-    { k: 'rain', re: /비|우천|눈|날씨/ },
-    { k: 'searching', re: /찾아|검색|어디|조회/ },
-    { k: 'empathy', re: /힘들|속상|안돼|죄송/ }
+    { k: 'peek', re: /찾아|검색|어디|조회/ },
+    { k: 'wink', re: /힘들|속상|안돼|죄송|비\s*와|우천|눈\s*와|날씨/ }
   ];
-  var CYCLE = ['peekABoo', 'happy', 'phoneCall', 'earphoneListen', 'openCar', 'cheer', 'thinking', 'searching',
-    'alert', 'listening', 'speaking', 'calling', 'docPull', 'brake', 'peek', 'empathy', 'rain', 'snow', 'rainy',
-    'yummy', 'earmuffs'];
+  var CYCLE = ['wave', 'run', 'peek', 'cheer', 'typing', 'wink'];
   var HOLD = 6000, CYCLE_MS = 9000;
   var S = { ticks: 0, built: 0, cur: 'perk', holdUntil: 0, cycleN: 0, reacts: 0, hits: {}, last: null, changes: 0, vis: false, lastText: '' };
 
@@ -223,9 +206,7 @@
        → 끝나면 다시 clean main 으로 복귀 (기본 영상은 멈추지 않는다 · 깜빡임 0)
      · VP9 alpha 미지원/실패/자동재생 차단 → 덮지 않고 clean main 유지(검은 사각형 0) */
   var BADGE = {
-    POOL: ['peekABoo', 'happy', 'phoneCall', 'earphoneListen', 'openCar', 'cheer', 'thinking', 'searching',
-           'alert', 'listening', 'speaking', 'calling', 'docPull', 'brake', 'peek', 'empathy',
-           'rain', 'snow', 'rainy', 'yummy', 'earmuffs', 'idle'],
+    POOL: ['wave', 'run', 'peek', 'cheer', 'typing', 'wink'],
     GAP_MS: 4200, FIRST_MS: 2000,
     ix: -1, cur: '', on: false, ok: false, busy: false, changes: 0, plays: 0, nextAt: 0, hideAt: 0, tm: 0, lastOff: null,
     log: [], v: null, badge: null
@@ -272,10 +253,47 @@
     if (BADGE.ix < 0) BADGE.cur = '';
     return v;
   }
+  function badgeWxKey() {
+    try {
+      var fx = (document.documentElement.getAttribute('data-rk846-wx') || '').trim();
+      if (!fx) { var w = document.getElementById('talkWx'); if (w) fx = (w.getAttribute('data-fx') || '').trim(); }
+      if (!fx) { var st = window.__rk846 && window.__rk846.state ? window.__rk846.state() : null; fx = (st && st.say && st.say.fx) || ''; }
+      if (!fx) fx = (window.__talkBgFx && window.__talkBgFx.fx) || '';
+      return (fx === 'rain' || fx === 'snow') ? fx : '';
+    } catch (e0) { return ''; }
+  }
+  function badgePool() {
+    var wx = badgeWxKey();
+    var p = BADGE.POOL.slice();
+    if (wx) p.unshift('wx:' + wx);
+    return p;
+  }
+  function badgePlayWx(wk, why) {
+    var b = badgeEl(); if (!b) return '';
+    if (reduced()) return '';
+    if (!b.classList.contains('is-vok')) return '';
+    var img = b.querySelector('.rk901-bwx');
+    if (!img) {
+      img = document.createElement('img');
+      img.className = 'rk901-bwx'; img.alt = '';
+      img.setAttribute('aria-hidden', 'true'); img.setAttribute('draggable', 'false');
+      b.appendChild(img);
+    }
+    BADGE.cur = 'wx:' + wk; BADGE.busy = false; BADGE.on = true;
+    if (BADGE.tm) { clearTimeout(BADGE.tm); BADGE.tm = 0; }
+    try { if (BADGE.v) BADGE.v.pause(); } catch (e0) {}
+    if (WX901[wk]) img.src = WX901[wk];
+    try { b.classList.remove('rk900-mv-on'); b.classList.add('rk901-wx-on'); } catch (e1) {}
+    BADGE.hideAt = now() + 5200;
+    BADGE.changes++; BADGE.plays++;
+    BADGE.log.push({ k: 'wx:' + wk, at: now(), why: why || 'cycle' });
+    if (BADGE.log.length > 40) BADGE.log.shift();
+    return BADGE.cur;
+  }
   function badgeOff(why) {
     var b = badgeEl();
     BADGE.lastOff = { why: why, at: now() };
-    try { if (b) b.classList.remove('rk900-mv-on'); } catch (e) {}
+    try { if (b) { b.classList.remove('rk900-mv-on'); b.classList.remove('rk901-wx-on'); } } catch (e0b) {}
     if (BADGE.tm) { clearTimeout(BADGE.tm); BADGE.tm = 0; }
     BADGE.on = false; BADGE.busy = false; BADGE.hideAt = 0;
     try { if (BADGE.v) BADGE.v.pause(); } catch (e2) {}
@@ -285,9 +303,11 @@
     var b = badgeEl(); if (!b) return '';
     if (reduced()) return '';
     if (!b.classList.contains('is-vok')) return '';
+    if (String(key || '').indexOf('wx:') === 0) return badgePlayWx(String(key).slice(3), why);
     var v = badgeEnsure(); if (!v) return '';
-    if (!MOTIONS[key]) key = 'peekABoo';
+    if (!MOTIONS[key]) key = 'wave';
     BADGE.cur = key; BADGE.busy = true; BADGE.on = false;
+    try { b.classList.remove('rk901-wx-on'); } catch (e0w) {}
     try { v.setAttribute('data-src', MOTIONS[key]); v.src = MOTIONS[key]; v.load(); } catch (e0) {}
     if (BADGE.tm) clearTimeout(BADGE.tm);
     BADGE.tm = setTimeout(function () { if (BADGE.busy && BADGE.cur === key) badgeOff('timeout'); }, 2800);
@@ -309,8 +329,9 @@
     if (BADGE.busy) return;
     if (!BADGE.nextAt) { BADGE.nextAt = t + BADGE.FIRST_MS; return; }
     if (t < BADGE.nextAt) return;
-    BADGE.ix = (BADGE.ix + 1) % BADGE.POOL.length;
-    badgePlay(BADGE.POOL[BADGE.ix], 'cycle');
+    var pl = badgePool();
+    BADGE.ix = (BADGE.ix + 1) % pl.length;
+    badgePlay(pl[BADGE.ix], 'cycle');
   }
   function badgeState() {
     var b = badgeEl(), v = BADGE.v;
@@ -337,9 +358,9 @@
   else init();
 
   window.__rk871Home = {
-    ver: VER, MOTIONS: MOTIONS, RULES: RULES, CYCLE: CYCLE, HOLD: HOLD, CYCLE_MS: CYCLE_MS,
-    BADGE_POOL: BADGE.POOL, badgeState: badgeState,
-    badgePlay: function (key) { return badgePlay(key || 'peekABoo', 'manual'); },
+    ver: VER, MOTIONS: MOTIONS, WX901: WX901, RULES: RULES, CYCLE: CYCLE, HOLD: HOLD, CYCLE_MS: CYCLE_MS,
+    BADGE_POOL: BADGE.POOL, badgeState: badgeState, badgePool: badgePool, badgeWxKey: badgeWxKey,
+    badgePlay: function (key) { return badgePlay(key || 'wave', 'manual'); },
     motionFor: motionFor, react: react, reactText: reactText, applyMotion: applyMotion, ensureVideo: ensureVideo,
     state: function () {
       var b = orb(), v = b ? b.querySelector('.rk871-hv') : null, baseV = b ? b.querySelector('.rk860w-rk-vid') : null;

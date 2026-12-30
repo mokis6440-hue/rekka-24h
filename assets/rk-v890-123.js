@@ -74,9 +74,12 @@
     return true;
   }
 
-  /* 124 — 혹시 다른 곳에 남은 옛 60초 영상 포스터 참조를 클린 스틸로 바꾼다(안전망) */
+  /* 124 — 혹시 다른 곳에 남은 옛 60초 영상 포스터 참조를 클린 스틸로 바꾼다(안전망)
+     v901(58번) — 공지사항 TV 가 공식 마스코트 모션으로 다시 살아 움직이므로
+     rk-v901-mascot.js 가 있으면 이 스틸 고정(source 제거·play 스텁)은 건너뛴다 */
   function cleanTvPoster() {
     try {
+      if (window.__rk901Tv) return;
       var v = id('reelVideo');
       if (!v) return;
       if (v.getAttribute('poster') !== CLEAN_TV) v.setAttribute('poster', CLEAN_TV);

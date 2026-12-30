@@ -364,28 +364,43 @@
     });
   }
 
-  /* ══ v900(45번) — 지도 «내 위치» 레키 핀: 살아 움직이는 투명 모션 핀 ══════
-     · 기존 정지 PNG(26px) → 56px 투명 VP9 alpha <video autoplay loop muted playsinline>
-     · 오늘까지 만든 행동 모션 22종 전체(peek_a_boo 숨바꼭질 포함)를 자연스럽게 순환
-     · 탭하면 다음 모션으로 넘기고 짧은 진동 · 영상 1개만 로드(현재 재생 1개만 교체)
-     · VP9 alpha 미지원/실패/자동재생 차단 → 정지 PNG 폴백(깨진 검정 네모 0) */
+  /* ══ v901 — 지도 «내 위치» 레키 핀: 공식 마스코트 행동 모션 ══════════════════
+     · 56px 투명 VP9 alpha <video> 순환: 01_wave_greet · 02_run_dispatch · 03_peek_a_boo ·
+       04_cheer_beacon · 05_typing_laptop · 10_wink (assets/rekki-mascot/)
+     · 비/눈 날씨(html[data-rk846-wx])면 v2 장면 06_rain / 07_snow_cold(애니메이션 WebP)를
+       원형 핀으로 먼저 보여 준다 · 탭 = 다음 모션 + 짧은 진동 · 폴백 = 01_wave_greet.webp */
   var MP = {
-    BASE: 'assets/rekki-alpha/',
+    BASE: 'assets/rekki-mascot/',
     POOL: [
-      'idle', 'peek_a_boo', 'happy', 'phone_call', 'thinking', 'earphone_listen', 'cheer', 'open_car',
-      'searching', 'sirens_alert', 'listening', 'calling', 'speaking', 'doc-pull', 'mic_peek_out',
-      'mic_dive_brake', 'sad_empathy', 'rain_drops', 'earmuffs-20261227', 'snow-20261227',
-      'rain-20261227', 'yummy-20261227'
-    ].map(function (n) { return 'rk-alpha-' + n + '.webm'; }),
+      '01_wave_greet.webm', '02_run_dispatch.webm', '03_peek_a_boo.webm',
+      '04_cheer_beacon.webm', '05_typing_laptop.webm', '10_wink.webm'
+    ],
+    WX: { rain: '06_rain.webp', snow: '07_snow_cold.webp' },
     host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0,
-    started: 0, log: [], lastAt: 0
+    started: 0, log: [], lastAt: 0, errs: 0, dead: false
   };
+  function mpWx() {
+    try {
+      var fx = (document.documentElement.getAttribute('data-rk846-wx') || '').trim();
+      if (!fx) { var w = document.getElementById('talkWx'); if (w) fx = (w.getAttribute('data-fx') || '').trim(); }
+      if (!fx) { var st = window.__rk846 && window.__rk846.state ? window.__rk846.state() : null; fx = (st && st.say && st.say.fx) || ''; }
+      if (!fx) fx = (window.__talkBgFx && window.__talkBgFx.fx) || '';
+      return (fx === 'rain' || fx === 'snow') ? fx : '';
+    } catch (e0) { return ''; }
+  }
+  function mpPool() {
+    var wx = mpWx();
+    var p = MP.dead ? [] : MP.POOL.slice();
+    if (wx && MP.WX[wx]) p.unshift('wx:' + MP.WX[wx]);
+    return p;
+  }
   function mpState() {
     var v = MP.v, host = MP.host;
     var R = function (el) { if (!el) return null; var r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top) }; };
     return {
       on: !!host, ok: MP.ok, cur: MP.cur, ix: MP.ix, changes: MP.changes, taps: MP.taps, vib: MP.vib,
-      running: !!MP.timer, pool: MP.POOL.slice(), log: MP.log.slice(-14), started: MP.started, lastAt: MP.lastAt,
+      running: !!MP.timer, pool: mpPool(), wx: mpWx(), dead: MP.dead, errs: MP.errs,
+      log: MP.log.slice(-14), started: MP.started, lastAt: MP.lastAt,
       video: v ? { w: v.videoWidth, h: v.videoHeight, ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, rect: R(v), src: String(v.getAttribute('data-src') || '') } : null,
       box: R(host)
     };
@@ -397,7 +412,6 @@
       var x = c.getContext('2d', { willReadFrequently: true }); if (!x) return false;
       x.clearRect(0, 0, 24, 24); x.drawImage(v, 0, 0, 24, 24);
       var p = x.getImageData(0, 0, 1, 1).data, q = x.getImageData(23, 23, 1, 1).data, r = x.getImageData(23, 0, 1, 1).data, s = x.getImageData(0, 23, 1, 1).data;
-      /* peek_a_boo 는 숨는 순간 모서리 한 곳이 화면 밖으로 잘리므로 «모서리 4곳 중 2곳 이상 투명»이면 알파 OK */
       var z = 0, a = [p[3], q[3], r[3], s[3]]; for (var i = 0; i < 4; i++) if (a[i] <= 16) z++;
       return z >= 2;
     } catch (e) { return false; }
@@ -405,25 +419,51 @@
   function mpVibrate() {
     try { if (navigator && typeof navigator.vibrate === 'function') { navigator.vibrate(12); MP.vib++; } } catch (e) {}
   }
+  function mpWxShow(host, file, on) {
+    if (!host) return;
+    try { host.classList.toggle('rk901-pin-wx', !!on); } catch (eH) {}
+    var img = host.querySelector('.rk901-pinwx');
+    if (!img) return;
+    if (on) {
+      var src = MP.BASE + file.slice(3);
+      if (img.getAttribute('data-src') !== src) { img.setAttribute('data-src', src); img.src = src; }
+      img.hidden = false;
+    } else { img.hidden = true; }
+  }
+  function mpTimerWx(file) {
+    if (MP.timer) clearTimeout(MP.timer);
+    MP.timer = setTimeout(function () { if (MP.cur === file) mpNext(false); }, 4200);
+  }
   function mpPlay(file, byTap) {
     var v = MP.v; if (!v || !file) return;
     MP.cur = file;
     if (MP.timer) { clearTimeout(MP.timer); MP.timer = 0; }
-    try { v.setAttribute('data-src', file); v.src = MP.BASE + file; v.load(); } catch (e) {}
-    var p = null; try { p = v.play(); } catch (e2) {}
-    if (p && p.catch) p.catch(function () {});   /* 자동재생 차단 → PNG 폴백 유지 · 탭 때 다시 시도 */
+    var host = MP.host;
+    var isWx = String(file).indexOf('wx:') === 0;
+    mpWxShow(host, file, isWx);
+    if (isWx) {
+      try { v.pause(); } catch (eP) {}
+      mpTimerWx(file);
+    } else {
+      try { v.setAttribute('data-src', file); v.src = MP.BASE + file; v.load(); } catch (e) {}
+      var p = null; try { p = v.play(); } catch (e2) {}
+      if (p && p.catch) p.catch(function () {});   /* 자동재생 차단 → 폴백 유지 · 탭 때 다시 시도 */
+    }
     MP.log.push({ f: file, at: Date.now(), tap: byTap ? 1 : 0 });
     if (MP.log.length > 30) MP.log.shift();
     MP.changes++; MP.lastAt = Date.now();
   }
   function mpNext(byTap) {
     if (!MP.host || !MP.v) return '';
-    MP.ix = (MP.ix + 1) % MP.POOL.length;
-    mpPlay(MP.POOL[MP.ix], byTap);
+    var pool = mpPool();
+    if (!pool.length) return '';
+    MP.ix = (MP.ix + 1) % pool.length;
+    mpPlay(pool[MP.ix], byTap);
     return MP.cur;
   }
   function mpArmTimer(v) {
     if (MP.timer) { clearTimeout(MP.timer); MP.timer = 0; }
+    if (String(MP.cur || '').indexOf('wx:') === 0) return;   /* 날씨 장면은 자체 4.2초 타이머 사용 */
     var dur = 5;
     try { if (isFinite(v.duration) && v.duration > 0) dur = v.duration; } catch (e0) {}
     var ms = Math.min(Math.max(dur * 1000 + 700, 3000), 12000);
@@ -441,6 +481,14 @@
     var v = MP.v; if (!v || !file) return;
     MP.cur = file;
     if (MP.timer) { clearTimeout(MP.timer); MP.timer = 0; }
+    var host = MP.host;
+    var isWx = String(file).indexOf('wx:') === 0;
+    mpWxShow(host, file, isWx);
+    if (isWx) {
+      try { v.pause(); } catch (eP) {}
+      mpTimerWx(file);
+      return;
+    }
     try { v.setAttribute('data-src', file); v.src = MP.BASE + file; v.load(); } catch (e) {}
     var p = null; try { p = v.play(); } catch (e2) {}
     if (p && p.catch) p.catch(function () {});
@@ -450,25 +498,28 @@
     if (!host) return;
     var v = host.querySelector('.rmm-mepin-v');
     if (!v) return;
-    if (MP.host === host && MP.v === v) { if (!MP.timer) mpArmTimer(v); return; }
+    if (MP.host === host && MP.v === v) { if (!MP.timer && !MP.dead) mpArmTimer(v); return; }
     mpStop();
     var first = MP.ix < 0;
-    MP.host = host; MP.v = v; MP.ok = false; MP.started = MP.started || Date.now();
+    MP.host = host; MP.v = v; MP.ok = false; MP.started = MP.started || Date.now(); MP.errs = 0;
     host.classList.remove('rk-pin-vok');
     v.addEventListener('loadeddata', function () {
       if (MP.v !== v) return;
-      if (mpAlphaOk(v)) { MP.ok = true; host.classList.add('rk-pin-vok'); }
+      if (mpAlphaOk(v)) { MP.ok = true; MP.errs = 0; host.classList.add('rk-pin-vok'); }
       else { MP.ok = false; host.classList.remove('rk-pin-vok'); }
     });
     v.addEventListener('error', function () {
       if (MP.v !== v) return;
+      if (String(MP.cur || '').indexOf('wx:') === 0) return;
       MP.ok = false; try { host.classList.remove('rk-pin-vok'); } catch (e) {}
+      MP.errs++;
+      if (MP.errs >= 2) { MP.dead = true; mpStop(); return; }   /* VP9 alpha 미지원/실패 → 폴백 webp 유지(반복 다운로드 0) */
       if (MP.timer) clearTimeout(MP.timer);
       MP.timer = setTimeout(function () { if (MP.v === v) mpNext(false); }, 1200);
     });
     v.addEventListener('loadedmetadata', function () { if (MP.v === v) mpArmTimer(v); });
-    if (first) { MP.ix = -1; mpNext(false); }        /* 첫 모션 = idle(눈 깜빡임) → 바로 다음 peek_a_boo(숨바꼭질) */
-    else { mpPlayKeep(MP.POOL[MP.ix]); }             /* 지도가 다시 그려도 같은 모션을 이어서 (뒤로 되돌아가지 않음) */
+    if (first) { MP.ix = -1; mpNext(false); }        /* 첫 모션 = 01_wave_greet(인사) → 다음 02_run_dispatch … */
+    else { var pl = mpPool(); mpPlayKeep(pl.length ? pl[MP.ix % pl.length] : ''); }
   }
   try {
     document.addEventListener('pointerdown', function (ev) {
@@ -486,7 +537,7 @@
   function meIcon() {
     return L.divIcon({
       className: 'rmm-me-wrap',
-      html: '<span class="rmm-mepin" role="button" aria-label="내 위치 레키 — 탭하면 다음 모션"><video class="rmm-mepin-v" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="rmm-mepin-fb" src="assets/rekki-alpha/rk-alpha-idle.png" alt=""><i></i></span>',
+      html: '<span class="rmm-mepin" role="button" aria-label="내 위치 레키 — 탭하면 다음 모션"><video class="rmm-mepin-v" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="rmm-mepin-fb" src="assets/rekki-mascot/01_wave_greet.webp?v=901" alt=""><img class="rk901-pinwx" alt="" draggable="false" hidden><i></i></span>',
       iconSize: [56, 56], iconAnchor: [28, 49]
     });
   }

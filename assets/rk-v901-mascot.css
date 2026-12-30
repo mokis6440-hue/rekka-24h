@@ -1,0 +1,230 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v901-mascot.css — v901 공식 마스코트 통합 패스 (58 · 59 · 60 · 63 · 64)
+   ──────────────────────────────────────────────────────────────────────────────
+   58) 홈 «공지사항 TV»(#reelVideo) 정지 스틸 → 공식 마스코트 모션 재생
+        (assets/rekki-mascot/04_cheer_beacon.mp4 ↔ 08_towing_red_car.mp4 · 루프)
+   59) «말로 다 한다» 레키 라이트가 좌우로 번지던 과도한 후광 정리
+        · 홈 배지(#rk103Badge) ::before 노란 후광(rk891BadgeHalo) 제거 → 배지 둘레만
+        · 음성 화면(#rk104Root) 중앙 레키 후광 폭·글로우 축소 (화면 좌우 끝까지 퍼짐 0)
+   60) 홈 «말로 다 한다» 배지 레키 = 공식 마스코트 01_wave_greet.webm(투명 VP9 alpha)
+        폴백 01_wave_greet.webp · 순환 모션(rk900-bmv)도 공식 모션 6종으로
+   63) 출동접수 「어떤 증상인가요?」 9칸 + 렉카연대 접수 증상 칩 — 5대 서비스
+        (고장·정비 / 배터리 / 타이어 펑크 / 연료·급유 / 견인) 흰 배경 공식 마스코트
+   64) 내 정보 프로필 아바타 레일 — 공식 레키 캐릭터 31종 (assets/rekki-avatars/)
+        + 3D 아바타 50종 그룹 구분 라벨
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ══ 58. 공지사항 TV — 공식 마스코트 모션 영상 ═════════════════════════════ */
+/* rk-v816h 의 :not([data-reel-ratio="16x9"]) 규칙(0,5,0)을 이기도록 같은 형태로 덮어쓴다 */
+.tr-root[data-view="reel"]:not([data-reel-ratio="16x9"]) .tr-view-reel > .tr-reel-wrap,
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap{
+  background:
+    linear-gradient(90deg, #b7d1ee 0%, #dbeaf7 20%, #e8f2fa 50%, #dbeaf7 80%, #b7d1ee 100%) !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap::before{
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  filter: none !important;
+}
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video,
+.tr-root[data-view="reel"] .tr-view-reel video.tr-reel-video,
+.tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video[data-rk901="1"]{
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+/* ON AIR «신호 찾는 중…» 로딩은 영상이 붙는 즉시 사라진다(기존 규칙 유지) · 소리 켜기 버튼도 그대로 숨김 */
+#reelSoundOn{ display:none !important; visibility:hidden !important; }
+
+/* ══ 59. «말로 다 한다» 레키 라이트 — 좌우 번짐 제한 (배지 둘레만) ══════════ */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before{
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e0f2fe 58%, #cdeaff 100%) !important;
+  box-shadow: inset 0 0 0 3px #38bdf8, 0 0 0 2px rgba(255,255,255,.96), 0 3px 8px -3px rgba(2,132,199,.34) !important;
+  animation: rk901BadgeHalo 2.0s ease-in-out infinite !important;
+}
+@keyframes rk901BadgeHalo{
+  0%, 100%{ box-shadow: inset 0 0 0 3px #38bdf8, 0 0 0 2px rgba(255,255,255,.96), 0 3px 8px -3px rgba(2,132,199,.32); }
+  50%     { box-shadow: inset 0 0 0 3px #7dd3fc, 0 0 0 2px rgba(255,255,255,.98), 0 3px 8px -3px rgba(2,132,199,.36); }
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after{
+  opacity: .75 !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb{
+  height: 132% !important;   /* 640² 클립 실루엣(75%×68%)을 배지 원에 꽉 차게 */
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk900-bmv{
+  filter: drop-shadow(0 3px 4px rgba(2,80,140,.26)) drop-shadow(0 1px 2px rgba(2,60,110,.18)) !important;
+}
+
+/* 음성 화면(#rk104Root) 중앙 레키 — 후광·링·빛살이 화면 좌우 끝까지 퍼지지 않게 레키 주변만으로 */
+#rk104Root .rk104-halo{
+  width: 102% !important;
+  max-width: calc(100vw - 64px) !important;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255,255,255,.9),
+    0 0 16px 2px rgba(var(--rk104-st-rgb), .12) !important;
+}
+#rk104Root .rk104-halo .ring.r1{
+  box-shadow: inset 0 0 14px rgba(255,255,255,.5) !important;
+}
+#rk104Root .rk104-halo .ring.r2{
+  inset: 0 !important;
+  box-shadow: 0 0 8px rgba(var(--rk104-st-rgb), .24) !important;
+}
+#rk104Root .rk104-halo .arc{
+  inset: -1.5% !important;
+  opacity: .8 !important;
+}
+#rk104Root .rk104-hero-vid,
+#rk104Root .rk104-hero-fb{
+  filter: drop-shadow(0 10px 12px rgba(2,84,140,.22)) !important;
+}
+#rk104Root[data-theme="night"] .rk104-halo{
+  box-shadow:
+    inset 0 0 0 1.5px rgba(125,211,252,.42),
+    0 0 18px 2px rgba(56,189,248,.14) !important;
+}
+#rk104Root[data-theme="night"] .rk104-hero-vid,
+#rk104Root[data-theme="night"] .rk104-hero-fb{
+  filter: drop-shadow(0 10px 12px rgba(0,10,25,.58)) !important;
+}
+
+/* ══ 60. 홈 «말로 다 한다» 배지 — 공식 마스코트 순환 오버레이 정렬 ══════════ */
+/* 기본(01_wave_greet.webm)과 같은 640² 정사각 실루엣 → 같은 크기·같은 자리 */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk900-bmv{
+  left: calc(50% - 9px) !important;
+  top: 50% !important;
+  width: auto !important;
+  height: 132% !important;
+  max-width: none !important;
+  transform: translate(-50%, -50%) !important;
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  border-radius: 0 !important;
+  filter: drop-shadow(0 3px 4px rgba(2,80,140,.26)) drop-shadow(0 1px 2px rgba(2,60,110,.18)) !important;
+  animation: none !important;
+}
+@media (max-width: 380px){
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk900-bmv{
+    left: calc(50% - 10px) !important;
+    height: 132% !important;
+  }
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-vid,
+  html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge-fb{
+    height: 132% !important;
+  }
+}
+/* 날씨(비/눈) 연동 — 배지 안 원형 장면(06_rain · 07_snow_cold) */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge .rk901-bwx{
+  position: absolute !important;
+  left: 50% !important; top: 50% !important;
+  width: 108px !important; height: 108px !important;
+  max-width: none !important;
+  transform: translate(-50%, -50%) !important;
+  border-radius: 999px !important;
+  object-fit: cover !important;
+  object-position: 50% 42% !important;
+  display: block !important;
+  opacity: 0 !important;
+  z-index: 4 !important;
+  pointer-events: none !important;
+  background: #cfe3f5 !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 3px 8px -3px rgba(2,132,199,.4) !important;
+  transition: opacity .18s linear !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge.rk901-wx-on .rk901-bwx{
+  opacity: 1 !important;
+}
+
+/* ══ 63. 5대 서비스 메뉴 — 흰 배경 공식 마스코트 (출동접수 9칸 · 접수 시트) ══ */
+#rk67SymGrid button i.rk901-symic{
+  width: 34px !important; height: 34px !important;
+  min-width: 34px !important; min-height: 34px !important;
+  font-size: 0 !important; line-height: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: block !important;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(125,190,240,.62) !important;
+  box-shadow: 0 2px 5px -2px rgba(25,100,170,.32) !important;
+}
+#rk67SymGrid button i.rk901-symic img{
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: 50% 40% !important;
+  display: block !important; border-radius: 8px !important;
+  pointer-events: none !important; user-select: none !important; -webkit-user-drag: none !important;
+}
+#rk67SymGrid button[data-rk901="1"]{ padding: 4px 4px !important; gap: 3px !important; }
+#rk67SymGrid button[data-rk901="1"] b{ line-height: 1.1 !important; }
+
+/* 렉카연대 접수 시트(#dvSymChips) — 38px 칩 안 24px 흰 배경 공식 아이콘 */
+.gn-root.dv-on #dvSymChips .dv-chip.rk901-svcchip{
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; padding: 0 5px 0 5px !important;
+}
+#dvSymChips .dv-chip.rk901-svcchip .rk901-symimg{
+  width: 24px !important; height: 24px !important;
+  flex: 0 0 24px !important;
+  border-radius: 7px !important;
+  object-fit: cover !important; object-position: 50% 40% !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(125,190,240,.65) !important;
+  display: block !important;
+  pointer-events: none !important; user-select: none !important; -webkit-user-drag: none !important;
+}
+@media (max-width: 380px){
+  #rk67SymGrid button i.rk901-symic{ width: 30px !important; height: 30px !important; min-width: 30px !important; min-height: 30px !important; }
+}
+
+/* ══ 3. 레키로드뷰 지도 «현위치» 핀 — 날씨(비/눈) 장면 원형 핀 ══════════════════ */
+#rk872Map .rk901-pinwx{
+  position: absolute !important;
+  left: 50% !important; top: 50% !important;
+  width: 56px !important; height: 56px !important;
+  transform: translate(-50%, -62%) !important;
+  border-radius: 999px !important;
+  object-fit: cover !important; object-position: 50% 42% !important;
+  background: #cfe3f5 !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 5px 8px rgba(10,45,90,.38) !important;
+  z-index: 3 !important;
+  pointer-events: auto !important; cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  user-select: none !important; -webkit-user-drag: none !important;
+}
+#rk872Map .rk901-pinwx[hidden]{ display: none !important; }
+#rk872Map.rk901-pin-wx .rk872-pinv{ opacity: 0 !important; }
+#rk872Map.rk901-pin-wx .rk872-pin{ opacity: 0 !important; }
+
+/* ══ 64. 내 정보 아바타 레일 — 공식 레키 캐릭터 31종 그룹 구분 ══════════════ */
+.rk101-avs .rk901-avsep{
+  flex: 0 0 auto;
+  align-self: center;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  height: 68px;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #eef8ff 0%, #d9efff 100%);
+  border: 1.5px dashed rgba(14,165,233,.5);
+  color: #0b4a70;
+  font-size: 10.5px; font-weight: 900; letter-spacing: -.3px;
+  white-space: nowrap;
+  pointer-events: none; user-select: none;
+  scroll-snap-align: center;
+}
+.rk101-avs .rk901-avsep b{ font-size: 12px; font-weight: 900; color: #0369a1; line-height: 1; }
+.rk101-avs-item.rk901-av-rk{
+  background: linear-gradient(180deg, #ffffff 0%, #e4f2ff 100%);
+  box-shadow: 0 0 0 1.5px rgba(14,165,233,.32), 0 6px 12px -8px rgba(2,132,199,.7);
+}
+.rk101-avs-item.rk901-av-rk .rk101-avs-img{ object-position: 50% 32%; }
+@media (max-width: 380px){
+  .rk101-avs .rk901-avsep{ height: 62px; padding: 0 5px; font-size: 9.5px; }
+  .rk101-avs .rk901-avsep b{ font-size: 11px; }
+}

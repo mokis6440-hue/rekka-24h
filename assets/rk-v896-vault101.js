@@ -104,8 +104,49 @@
     var id = (i < 9 ? '0' : '') + (i + 1);
     return { id: id, n: i + 1, src: PF_AV_DIR + f };
   });
+  /* v901(64번) — 공식 레키 캐릭터 아바타 31종 (assets/rekki-avatars/ · 256×256 WebP)
+     · 파란 앞머리(남) · 갈색 앞머리(남) · 연보라 리본(여) 그대로 유지 + 중복 제거 고유 장면 28종
+       (민머리 · 흰배경 중복본 · 장면 겹침 제외) */
+  var PF_RK_DIR = 'assets/rekki-avatars/';
+  var PF_RK_LIST = [
+    ['r01_official_blue', '공식 레키'],
+    ['r02_brown_hair', '갈색 앞머리 레키'],
+    ['r03_girl_lilac', '연보라 리본 레키'],
+    ['r04_base_smile', '기본 미소'],
+    ['r05_wink', '윙크'],
+    ['r06_crying_hanky', '눈물 손수건'],
+    ['r07_sad', '슬픔'],
+    ['r08_thinking', '생각 중'],
+    ['r09_hungry', '배고파 꼬르륵'],
+    ['r10_hi_bubble', '안녕 인사'],
+    ['r11_running', '출동 달리기'],
+    ['r12_sick_fever', '아파요 열'],
+    ['r13_exhausted', '지침'],
+    ['r14_lounging_rest', '누워 쉬기'],
+    ['r15_hand_heart', '손하트'],
+    ['r16_engine_repair', '고장 정비'],
+    ['r17_tire_puncture', '타이어 펑크'],
+    ['r18_battery_jump', '배터리 점프'],
+    ['r19_towing_red_car', '빨간차 견인'],
+    ['r20_fuel_delivery', '비상 급유'],
+    ['r21_rope_pull', '밧줄 구난'],
+    ['r22_scene_laptop', '노트북 사무실'],
+    ['r23_scene_headphones', '헤드폰 듣기'],
+    ['r24_handstand_wave', '물구나무 인사'],
+    ['r25_handstand_bboy', '브레이크댄스'],
+    ['r26_cap_rekki', '레키 모자'],
+    ['r27_sunglasses', '선글라스'],
+    ['r28_rockstar', '락스타 노래방'],
+    ['r29_rain', '비 오는 날'],
+    ['r30_snow_cold', '눈 추운 날'],
+    ['r31_ski_winter', '스키 겨울']
+  ];
+  var PF_RK_AVATARS = PF_RK_LIST.map(function (x, i) {
+    return { id: x[0], n: i + 1, name: x[1], rk: true, src: PF_RK_DIR + x[0] + '.webp' };
+  });
+  var PF_ALL_AVATARS = PF_AVATARS.concat(PF_RK_AVATARS);
   var PF_AV_BY_ID = {};
-  PF_AVATARS.forEach(function (a) { PF_AV_BY_ID[a.id] = a; });
+  PF_ALL_AVATARS.forEach(function (a) { PF_AV_BY_ID[a.id] = a; });
   function normIcon(k) {
     k = String(k || '');
     return PF_AV_BY_ID[k] ? k : '01';   /* 저장값이 없거나 옛 아이콘(man 등)이면 01번 3D 아바타 */
@@ -882,15 +923,22 @@
   function renderAvatarRail(curId) {
     var rail = id('rk101PfIcons');
     if (!rail) return;
-    if (rail.getAttribute('data-count') !== String(PF_AVATARS.length)) {
+    if (rail.getAttribute('data-count') !== String(PF_ALL_AVATARS.length)) {
       var h = '';
       for (var i = 0; i < PF_AVATARS.length; i++) {
         var a = PF_AVATARS[i], on = (a.id === curId);
-        h += '<button type="button" class="rk101-avs-item' + (on ? ' is-on' : '') + '" data-icon="' + a.id + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="프로필 아바타 ' + a.n + '번">' +
+        h += '<button type="button" class="rk101-avs-item' + (on ? ' is-on' : '') + '" data-icon="' + a.id + '" data-kind="3d" role="option" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="프로필 아바타 ' + a.n + '번">' +
           '<img class="rk101-avs-img" src="' + a.src + '" alt="" width="72" height="72" ' + (i < 8 ? '' : 'loading="lazy" ') + 'decoding="async" draggable="false"></button>';
       }
+      /* v901(64번) — 구분 라벨 + 공식 레키 캐릭터 31종 */
+      h += '<span class="rk901-avsep" role="presentation" aria-hidden="true"><b>레키</b>캐릭터 31</span>';
+      for (var k = 0; k < PF_RK_AVATARS.length; k++) {
+        var ra = PF_RK_AVATARS[k], ron = (ra.id === curId);
+        h += '<button type="button" class="rk101-avs-item rk901-av-rk' + (ron ? ' is-on' : '') + '" data-icon="' + ra.id + '" data-kind="rekki" role="option" aria-selected="' + (ron ? 'true' : 'false') + '" aria-label="레키 아바타 ' + ra.n + '번 ' + ra.name + '">' +
+          '<img class="rk101-avs-img" src="' + ra.src + '" alt="" width="72" height="72" decoding="async" draggable="false"></button>';   /* 레키 31종 합 373KB — 바로 로드(스와이프 중 빈칸 0) */
+      }
       rail.innerHTML = h;
-      rail.setAttribute('data-count', String(PF_AVATARS.length));
+      rail.setAttribute('data-count', String(PF_ALL_AVATARS.length));
       rail.setAttribute('data-cur', curId);
     } else if (rail.getAttribute('data-cur') !== curId) {
       qa('.rk101-avs-item', rail).forEach(function (b) {
@@ -2527,7 +2575,7 @@
         vaultSub: (id('rk101PfVaultSub') || {}).textContent || '',
         hook: (function () { try { return JSON.parse(localStorage.getItem('rk_ds_car_v1') || 'null'); } catch (e) { return null; } })(),
         icons: qa('#rk101PfIcons .rk101-avs-item').length, colors: 0,
-        avTab: '', avTabs: 0, avTotal: PF_AVATARS.length,
+        avTab: '', avTabs: 0, avTotal: PF_ALL_AVATARS.length, avRkTotal: PF_RK_AVATARS.length, avRk: qa('#rk101PfIcons .rk101-avs-item[data-kind="rekki"]').length, avRkOn: (function () { var b = qa('#rk101PfIcons .rk101-avs-item.rk901-av-rk.is-on')[0]; return b ? b.getAttribute('data-icon') : ''; })(),
         avGroups: [],
         avSelected: (function () { var b = qa('#rk101PfIcons .rk101-avs-item.is-on')[0]; return b ? b.getAttribute('data-icon') : ''; })(),
         avLoaded: qa('#rk101PfIcons .rk101-avs-img').filter(function (im) { return im.complete && im.naturalWidth > 0; }).length,

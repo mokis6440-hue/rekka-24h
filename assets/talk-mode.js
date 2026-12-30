@@ -15648,7 +15648,12 @@
     noteActivity(); updateAuto();
   }
   if (reelVideo) {
-    reelVideo.addEventListener('ended', function () { closeReelAd(); });
+    reelVideo.addEventListener('ended', function () {
+      /* v901(58번) — 공지사항 TV: 공식 마스코트 모션 2편(04_cheer_beacon ↔ 08_towing_red_car)을
+         rk-v901-mascot.js 가 «ended → 다음 편» 으로 이어 재생. 훅이 true 를 돌려주면 닫지 않는다 */
+      try { if (window.__rk901Tv && typeof window.__rk901Tv.ended === 'function' && window.__rk901Tv.ended()) return; } catch (e901) {}
+      closeReelAd();
+    });
     /* v807c — 공용 홍보 영상 자동 비율: 영상 원본 비율(16:9 / 1:1 / 9:16)을 재고 기본틀 높이를 16:9 딱 맞춤으로 조절 */
     ['loadedmetadata', 'loadeddata', 'resize', 'canplay'].forEach(function (ev) {
       try { reelVideo.addEventListener(ev, function () { try { syncReelAspect(); } catch (e0) {} if (ev === 'loadeddata' || ev === 'canplay') { try { sampleReelColors(); } catch (e1) {} } }); } catch (e2) {}

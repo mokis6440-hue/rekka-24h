@@ -32,7 +32,7 @@
   var TICK_MS = 200;
   var NAV_KEY = 'rk872_nav_app_v1';
   var API = String(window.RK44_API_BASE || 'https://rekka-ai-proxy.mokis6440.workers.dev').replace(/\/+$/, '');
-  var REKKI_PIN = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var REKKI_PIN = 'assets/rekki-mascot/01_wave_greet.webp?v=901';   /* v901 — 공식 마스코트 폴백(애니메이션 WebP · iOS VP9 alpha 미지원 대비) */
   var NAV_DEFS = {
     tmap: { label: 'TMAP', sub: '화물차' },
     kakao: { label: '카카오', sub: '지도' },
@@ -635,24 +635,41 @@
     open();
   }
 
-  /* ══ v900(45번) — 레키로드뷰 지도 «현위치» 레키 핀도 살아 움직이는 투명 모션 핀 ══
-     · 기존 46px 정지 PNG(rk-alpha-idle.png) → 56px 투명 VP9 alpha <video> + 정지 PNG 폴백
-     · 22종 행동 모션(peek_a_boo 숨바꼭질 포함) 순환 · 핀 탭 = 다음 모션 + 짧은 진동 · 영상 1개만 */
+  /* ══ v901 — 레키로드뷰 지도 «현위치» 레키 핀 = 공식 마스코트 행동 모션 ══════
+     · 56px 투명 VP9 alpha <video> 순환: 01_wave_greet · 02_run_dispatch · 03_peek_a_boo ·
+       04_cheer_beacon · 05_typing_laptop · 10_wink (assets/rekki-mascot/)
+     · 비/눈 날씨(html[data-rk846-wx])면 v2 장면 06_rain / 07_snow_cold(애니메이션 WebP)를
+       원형 핀으로 먼저 보여 준다 · 핀 탭 = 다음 모션 + 짧은 진동 · 폴백 = 01_wave_greet.webp */
   var RP = {
-    BASE: 'assets/rekki-alpha/',
+    BASE: 'assets/rekki-mascot/',
     POOL: [
-      'idle', 'peek_a_boo', 'happy', 'phone_call', 'thinking', 'earphone_listen', 'cheer', 'open_car',
-      'searching', 'sirens_alert', 'listening', 'calling', 'speaking', 'doc-pull', 'mic_peek_out',
-      'mic_dive_brake', 'sad_empathy', 'rain_drops', 'earmuffs-20261227', 'snow-20261227',
-      'rain-20261227', 'yummy-20261227'
-    ].map(function (n) { return 'rk-alpha-' + n + '.webm'; }),
-    host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0, log: []
+      '01_wave_greet.webm', '02_run_dispatch.webm', '03_peek_a_boo.webm',
+      '04_cheer_beacon.webm', '05_typing_laptop.webm', '10_wink.webm'
+    ],
+    WX: { rain: '06_rain.webp', snow: '07_snow_cold.webp' },
+    host: null, v: null, ix: -1, cur: '', ok: false, timer: 0, vib: 0, changes: 0, taps: 0, log: [], errs: 0, dead: false
   };
+  function rvPinWx() {
+    try {
+      var fx = (document.documentElement.getAttribute('data-rk846-wx') || '').trim();
+      if (!fx) { var w = document.getElementById('talkWx'); if (w) fx = (w.getAttribute('data-fx') || '').trim(); }
+      if (!fx) { var st = window.__rk846 && window.__rk846.state ? window.__rk846.state() : null; fx = (st && st.say && st.say.fx) || ''; }
+      if (!fx) fx = (window.__talkBgFx && window.__talkBgFx.fx) || '';
+      return (fx === 'rain' || fx === 'snow') ? fx : '';
+    } catch (e0) { return ''; }
+  }
+  function rvPinPool() {
+    var wx = rvPinWx();
+    var p = RP.dead ? [] : RP.POOL.slice();
+    if (wx && RP.WX[wx]) p.unshift('wx:' + RP.WX[wx]);
+    return p;
+  }
   function rvPinState() {
     var v = RP.v, host = RP.host;
     var R = function (el) { if (!el) return null; var r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top) }; };
     return {
       on: !!host, ok: RP.ok, cur: RP.cur, ix: RP.ix, changes: RP.changes, taps: RP.taps, vib: RP.vib, running: !!RP.timer,
+      wx: rvPinWx(), dead: RP.dead, errs: RP.errs, pool: rvPinPool(),
       log: RP.log.slice(-12), box: R(host),
       video: v ? { w: v.videoWidth, h: v.videoHeight, ready: v.readyState, paused: v.paused, t: Math.round((v.currentTime || 0) * 100) / 100, rect: R(v), src: String(v.getAttribute('data-src') || '') } : null
     };
@@ -671,13 +688,32 @@
   function rvPinVibrate() {
     try { if (navigator && typeof navigator.vibrate === 'function') { navigator.vibrate(12); RP.vib++; } } catch (e) {}
   }
+  function rvPinWxShow(host, file, on) {
+    if (!host) return;
+    try { host.classList.toggle('rk901-pin-wx', !!on); } catch (eH) {}
+    var img = host.querySelector('.rk901-pinwx');
+    if (!img) return;
+    if (on) {
+      var src = RP.BASE + file.slice(3);
+      if (img.getAttribute('data-src') !== src) { img.setAttribute('data-src', src); img.src = src; }
+      img.hidden = false;
+    } else { img.hidden = true; }
+  }
   function rvPinPlay(file, byTap) {
     var v = RP.v; if (!v || !file) return;
     RP.cur = file;
     if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
-    try { v.setAttribute('data-src', file); v.src = RP.BASE + file; v.load(); } catch (e) {}
-    var p = null; try { p = v.play(); } catch (e2) {}
-    if (p && p.catch) p.catch(function () {});
+    var host = RP.host || id('rk872Map');
+    var isWx = String(file).indexOf('wx:') === 0;
+    rvPinWxShow(host, file, isWx);
+    if (isWx) {
+      try { v.pause(); } catch (eP) {}
+      RP.timer = setTimeout(function () { if (RP.cur === file) rvPinNext(false); }, 4200);
+    } else {
+      try { v.setAttribute('data-src', file); v.src = RP.BASE + file; v.load(); } catch (e) {}
+      var p = null; try { p = v.play(); } catch (e2) {}
+      if (p && p.catch) p.catch(function () {});
+    }
     RP.log.push({ f: file, at: Date.now(), tap: byTap ? 1 : 0 });
     if (RP.log.length > 30) RP.log.shift();
     RP.changes++;
@@ -686,18 +722,29 @@
     var v = RP.v; if (!v || !file) return;
     RP.cur = file;
     if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
+    var host = RP.host || id('rk872Map');
+    var isWx = String(file).indexOf('wx:') === 0;
+    rvPinWxShow(host, file, isWx);
+    if (isWx) {
+      try { v.pause(); } catch (eP) {}
+      RP.timer = setTimeout(function () { if (RP.cur === file) rvPinNext(false); }, 4200);
+      return;
+    }
     try { v.setAttribute('data-src', file); v.src = RP.BASE + file; v.load(); } catch (e) {}
     var p = null; try { p = v.play(); } catch (e2) {}
     if (p && p.catch) p.catch(function () {});
   }
   function rvPinNext(byTap) {
     if (!RP.host || !RP.v) return '';
-    RP.ix = (RP.ix + 1) % RP.POOL.length;
-    rvPinPlay(RP.POOL[RP.ix], byTap);
+    var pool = rvPinPool();
+    if (!pool.length) return '';
+    RP.ix = (RP.ix + 1) % pool.length;
+    rvPinPlay(pool[RP.ix], byTap);
     return RP.cur;
   }
   function rvPinArm(v) {
     if (RP.timer) { clearTimeout(RP.timer); RP.timer = 0; }
+    if (String(RP.cur || '').indexOf('wx:') === 0) return;   /* 날씨 장면은 자체 4.2초 타이머 사용 */
     var dur = 5;
     try { if (isFinite(v.duration) && v.duration > 0) dur = v.duration; } catch (e0) {}
     var ms = Math.min(Math.max(dur * 1000 + 700, 3000), 12000);
@@ -714,33 +761,36 @@
   function rvPinMount() {
     var host = id('rk872Map'); if (!host) return;
     var v = host.querySelector('.rk872-pinv'); if (!v) return;
-    if (RP.host === host && RP.v === v) { if (!RP.timer) rvPinArm(v); return; }
+    if (RP.host === host && RP.v === v) { if (!RP.timer && !RP.dead) rvPinArm(v); return; }
     rvPinStop();
     var first = RP.ix < 0;
-    RP.host = host; RP.v = v; RP.ok = false;
+    RP.host = host; RP.v = v; RP.ok = false; RP.errs = 0;
     host.classList.remove('rk872-pin-vok');
     v.addEventListener('loadeddata', function () {
       if (RP.v !== v) return;
-      if (rvPinAlphaOk(v)) { RP.ok = true; host.classList.add('rk872-pin-vok'); }
+      if (rvPinAlphaOk(v)) { RP.ok = true; RP.errs = 0; host.classList.add('rk872-pin-vok'); }
       else { RP.ok = false; host.classList.remove('rk872-pin-vok'); }
     });
     v.addEventListener('error', function () {
       if (RP.v !== v) return;
+      if (String(RP.cur || '').indexOf('wx:') === 0) return;
       RP.ok = false; try { host.classList.remove('rk872-pin-vok'); } catch (e) {}
+      RP.errs++;
+      if (RP.errs >= 2) { RP.dead = true; rvPinStop(); return; }   /* VP9 alpha 미지원/실패 → 폴백 webp 유지(반복 다운로드 0) */
       if (RP.timer) clearTimeout(RP.timer);
       RP.timer = setTimeout(function () { if (RP.v === v) rvPinNext(false); }, 1200);
     });
     v.addEventListener('loadedmetadata', function () { if (RP.v === v) rvPinArm(v); });
     if (first) { RP.ix = -1; rvPinNext(false); }
-    else { rvPinKeep(RP.POOL[RP.ix]); }
+    else { var pl = rvPinPool(); rvPinKeep(pl.length ? pl[RP.ix % pl.length] : ''); }
   }
   try {
     document.addEventListener('pointerdown', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#rk872Map .rk872-pin, #rk872Map .rk872-pinv') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('#rk872Map .rk872-pin, #rk872Map .rk872-pinv, #rk872Map .rk901-pinwx') : null;
       if (t) { try { ev.stopPropagation(); } catch (e0) {} }
     }, true);
     document.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#rk872Map .rk872-pin, #rk872Map .rk872-pinv') : null;
+      var t = ev.target && ev.target.closest ? ev.target.closest('#rk872Map .rk872-pin, #rk872Map .rk872-pinv, #rk872Map .rk901-pinwx') : null;
       if (!t) return;
       ev.preventDefault(); ev.stopPropagation();
       RP.taps++; rvPinVibrate(); rvPinNext(true);
@@ -777,6 +827,7 @@
     }
     html += '<span class="rk872-pinring" aria-hidden="true"></span>';
     html += '<video class="rk872-pinv" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>';
+    html += '<img class="rk901-pinwx" alt="" draggable="false" hidden>';
     html += '<img class="rk872-pin" alt="" draggable="false" src="' + REKKI_PIN + '">';
     html += '<span class="rk872-mapattr">© OpenStreetMap</span>';
     host.innerHTML = html;

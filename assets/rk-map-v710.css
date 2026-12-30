@@ -167,6 +167,13 @@
 #rk-tv611 .rmm-mepin .rmm-mepin-fb { opacity: 1; }
 #rk-tv611 .rmm-mepin.rk-pin-vok .rmm-mepin-v { opacity: 1; }
 #rk-tv611 .rmm-mepin.rk-pin-vok .rmm-mepin-fb { opacity: 0; }
+/* v901 — «내 위치» 레키 핀: 날씨(비/눈) 장면 원형 핀(rk-v901: 06_rain · 07_snow_cold) + 공식 마스코트 폴백 */
+#rk-tv611 .rmm-mepin .rk901-pinwx { position: absolute; left: 50%; top: 0; width: 56px; height: 56px; margin-left: -28px; border-radius: 999px; object-fit: cover; object-position: 50% 42%; pointer-events: none; background: #cfe3f5; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 3px 6px rgba(0,0,0,.45); z-index: 2; opacity: 0; transition: opacity .16s linear; }
+#rk-tv611 .rmm-mepin .rk901-pinwx[hidden] { display: none !important; }
+#rk-tv611 .rmm-mepin.rk901-pin-wx .rk901-pinwx { opacity: 1; }
+#rk-tv611 .rmm-mepin.rk901-pin-wx .rmm-mepin-v,
+#rk-tv611 .rmm-mepin.rk901-pin-wx .rmm-mepin-fb { opacity: 0 !important; }
+#rk-tv611.big .rmm-mepin .rk901-pinwx { width: 56px; height: 56px; margin-left: -28px; }
 #rk-tv611 .rmm-mepin i {
   position: absolute; left: 50%; bottom: 2px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
   background: #0ea5e9; box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(56, 189, 248, .95); pointer-events: none;
