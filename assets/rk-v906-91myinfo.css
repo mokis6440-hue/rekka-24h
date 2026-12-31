@@ -1,0 +1,123 @@
+/*! rk-v906-91myinfo.css — 91번 «내 정보 = 나만 보는 자동 관제 + 내 자료 모음»
+    [로컬 미리보기 전용 · 커밋·푸시·배포 없음]
+    · 내 정보(#rk101Profile · #rkHubHubBody) 맨 위에 자동으로 끼워 넣는 카드 2장
+      ① 관리자(4984): 내 출동 관제(기사 이동 위치 + 고객 위치 지도 · LIVE) + 내 자료 모음(청구·견적/작업일보/라이드 정산/출동 내역)
+      ② 일반 사용자: 내 출동 현황(이 폰에 저장된 내 접수만 · 남의 자료 0)
+    · 색·테두리·둥근 모서리는 기존 내 정보 카드(.rk101-pcard)와 같은 하늘 유리 톤 */
+
+/* ── 공통 카드 머리 ─────────────────────────────────────────────────────── */
+#rk101Profile .rk91-card { padding: 12px; }
+.rk91-hd { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; min-width: 0; }
+.rk91-hd > svg, .rk91-hd > svg.rk91-ic { width: 16px; height: 16px; flex: 0 0 16px; color: #0284c7; display: block; }
+.rk91-hd > b { font-size: 13px; font-weight: 900; letter-spacing: -.3px; color: #0b3f66; white-space: nowrap; }
+.rk91-auto { flex: 0 0 auto; height: 19px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center;
+  background: rgba(16, 185, 129, .13); color: #047857; font-size: 9.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; }
+.rk91-auto.is-adm { background: rgba(56, 189, 248, .16); color: #0369a1; }
+.rk91-live { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; color: #0f766e; letter-spacing: -.1px; white-space: nowrap; }
+.rk91-live > i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); animation: rk91Pulse 1.7s ease-in-out infinite; }
+.rk91-live.is-off { color: #64748b; }
+.rk91-live.is-off > i { background: #94a3b8; box-shadow: none; animation: none; }
+.rk91-sync { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #4c6987; white-space: nowrap; letter-spacing: -.1px; }
+@keyframes rk91Pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+
+/* ── 출동 관제 지도(다크 관제판 · 타일 없이 도는 자체 SVG) ───────────────── */
+.rk91-mapbox { position: relative; border-radius: 16px; overflow: hidden; background: #0a2238;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .28), 0 8px 18px -14px rgba(2, 32, 56, .8); }
+#rk91Svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 200; }
+.rk91-mapchip { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); height: 22px; padding: 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; background: rgba(3, 18, 33, .72); color: #dff3ff;
+  font-size: 10px; font-weight: 800; letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.rk91-mapchip > i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 6px #34d399; flex: 0 0 6px; }
+.rk91-mapchip.is-off > i { background: #94a3b8; box-shadow: none; }
+.rk91-map-tag { position: absolute; right: 8px; bottom: 6px; font-size: 8.5px; font-weight: 700; color: rgba(190, 227, 255, .55); letter-spacing: 0; }
+.rk91-map-empty[hidden] { display: none !important; }
+.rk91-map-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 12px 22px; text-align: center; pointer-events: none; }
+.rk91-map-empty > b { font-size: 12px; font-weight: 900; color: #dff3ff; letter-spacing: -.2px; word-break: keep-all; }
+.rk91-map-empty > span { font-size: 10px; font-weight: 700; color: rgba(190, 227, 255, .72); line-height: 1.4; word-break: keep-all; }
+
+/* 지도 핀 (기사 · 고객) */
+.rk91-pin > .c { stroke-width: 2; }
+.rk91-drv > .c { fill: #2563eb; stroke: #bfdbfe; }
+.rk91-cust > .c { fill: #e11d48; stroke: #fecdd3; }
+.rk91-cust.is-assigned > .c { fill: #d97706; stroke: #fde68a; }
+.rk91-pin > .e { font-size: 12px; text-anchor: middle; pointer-events: none; }
+.rk91-pin > .lb { font-size: 8.6px; font-weight: 900; text-anchor: middle; fill: #eaf6ff; letter-spacing: -.2px;
+  paint-order: stroke; stroke: rgba(4, 20, 36, .85); stroke-width: 2.6px; stroke-linejoin: round; }
+.rk91-cust > .ring { fill: none; stroke: #fb7185; stroke-width: 1.6; opacity: .0; transform-box: fill-box; transform-origin: center; animation: rk91Ring 2s ease-out infinite; }
+.rk91-cust.is-assigned > .ring { stroke: #fbbf24; }
+.rk91-drv > .ring { fill: none; stroke: #60a5fa; stroke-width: 1.4; opacity: .0; transform-box: fill-box; transform-origin: center; animation: rk91Ring 2.6s ease-out infinite; }
+@keyframes rk91Ring { 0% { r: 12; opacity: .75; } 70% { r: 24; opacity: 0; } 100% { r: 24; opacity: 0; } }
+.rk91-route { fill: none; stroke: #7dd3fc; stroke-width: 2.1; stroke-linecap: round; stroke-dasharray: 5 5; animation: rk91Dash 1.4s linear infinite; }
+.rk91-route-glow { fill: none; stroke: #38bdf8; stroke-width: 6; stroke-linecap: round; opacity: .22; }
+.rk91-eta-lb { font-size: 8.4px; font-weight: 900; text-anchor: middle; fill: #bae6fd; paint-order: stroke; stroke: rgba(4, 20, 36, .8); stroke-width: 2.4px; stroke-linejoin: round; }
+.rk91-trail { fill: none; stroke: #60a5fa; stroke-width: 1.6; stroke-linecap: round; opacity: .45; }
+@keyframes rk91Dash { to { stroke-dashoffset: -20; } }
+
+/* ── 요약 알약 · 최근 접수 목록 ─────────────────────────────────────────── */
+.rk91-stat { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.rk91-pill { height: 24px; max-width: 100%; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(224, 242, 254, .62); border: 1px solid rgba(56, 189, 248, .32); color: #0b4a70;
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.15px; white-space: nowrap; }
+.rk91-pill > i { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; }
+.rk91-pill.is-drv > i { background: #2563eb; }
+.rk91-pill.is-new > i { background: #e11d48; }
+.rk91-pill.is-asg > i { background: #d97706; }
+.rk91-pill.is-done > i { background: #10b981; }
+.rk91-pill.is-mute { background: rgba(241, 245, 249, .8); border-color: rgba(148, 163, 184, .35); color: #475569; }
+
+.rk91-list { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.rk91-list-hd { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 900; color: #0b3f66; letter-spacing: -.15px; margin-top: 2px; }
+.rk91-list-hd > em { font-style: normal; font-weight: 800; color: #4c6987; font-size: 10px; }
+.rk91-row { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 12px; min-width: 0;
+  background: rgba(240, 249, 255, .88); border: 1px solid rgba(56, 189, 248, .24); }
+.rk91-row > .ic { width: 27px; height: 27px; flex: 0 0 27px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(224, 242, 254, .9); color: #0369a1; }
+.rk91-row > .ic > svg { width: 15px; height: 15px; display: block; }
+.rk91-row > .tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk91-row > .tx > b { font-size: 12px; font-weight: 900; color: #0b2a45; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk91-row > .tx > span { font-size: 10.5px; font-weight: 700; color: #4c6987; letter-spacing: -.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk91-chip { flex: 0 0 auto; height: 20px; padding: 0 7px; border-radius: 999px; display: inline-flex; align-items: center;
+  font-size: 9.5px; font-weight: 900; letter-spacing: -.1px; white-space: nowrap; }
+.rk91-chip.is-new { background: rgba(225, 29, 72, .12); color: #be123c; }
+.rk91-chip.is-assigned { background: rgba(217, 119, 6, .15); color: #b45309; }
+.rk91-chip.is-done { background: rgba(16, 185, 129, .14); color: #047857; }
+.rk91-chip.is-cancel { background: rgba(100, 116, 139, .14); color: #475569; }
+.rk91-chip.is-move { background: rgba(37, 99, 235, .12); color: #1d4ed8; }
+
+/* ── 1탭 바로가기 버튼 ─────────────────────────────────────────────────── */
+.rk91-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.rk91-acts > .rk101-btn { height: 40px; padding: 0 8px; font-size: 11.5px; gap: 4px; white-space: nowrap; overflow: hidden; }
+.rk91-acts > .rk101-btn > span { overflow: hidden; text-overflow: ellipsis; }
+.rk91-acts > .rk101-btn.rk91-wide { grid-column: 1 / -1; }
+
+/* ── 내 자료 모음 (청구·견적 / 작업일보 / 라이드 정산 / 출동 내역) ────────── */
+.rk91-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.rk91-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 76px; min-width: 0;
+  padding: 9px 9px 8px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, .3);
+  background: linear-gradient(180deg, #ffffff 0%, #f0f8ff 100%); box-shadow: 0 6px 14px -12px rgba(8, 47, 73, .55);
+  font: inherit; color: #0b2a45; text-align: left; cursor: pointer; touch-action: manipulation; }
+.rk91-tile:active { transform: scale(.975); }
+.rk91-tile > .t { display: flex; align-items: center; gap: 4px; max-width: 100%; font-size: 11.5px; font-weight: 900; color: #0b3f66; letter-spacing: -.2px; white-space: nowrap; }
+.rk91-tile > .t > svg { width: 14px; height: 14px; flex: 0 0 14px; color: #0284c7; display: block; }
+.rk91-tile > .n { font-size: 20px; font-weight: 900; letter-spacing: -.5px; color: #0369a1; line-height: 1.15; margin-top: 3px; }
+.rk91-tile > .n > small { margin-left: 1px; font-size: 11px; font-weight: 900; color: #0b4a70; letter-spacing: -.2px; }
+.rk91-tile > .s { max-width: 100%; font-size: 10px; font-weight: 800; color: #4c6987; letter-spacing: -.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk91-tile > .go { position: absolute; right: 8px; top: 7px; font-size: 14px; font-weight: 900; color: #38bdf8; line-height: 1; }
+.rk91-tile.is-empty > .n { color: #7b98b3; }
+
+/* ── 일반 사용자 — 내 출동 현황 ─────────────────────────────────────────── */
+.rk91-me-note { margin: 6px 1px 0; font-size: 10px; font-weight: 800; color: #4c6987; letter-spacing: -.15px; line-height: 1.45; word-break: keep-all; }
+.rk91-me-empty { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 13px;
+  background: rgba(224, 242, 254, .45); border: 1px dashed rgba(56, 189, 248, .45); }
+.rk91-me-empty > b { font-size: 12px; font-weight: 900; color: #0b3f66; letter-spacing: -.25px; }
+.rk91-me-empty > p { margin: 0; font-size: 10.5px; font-weight: 700; color: #4e6a87; line-height: 1.45; word-break: keep-all; }
+
+/* ── 좁은 폰(≤380px) — 글자·여백 미세 조정 ──────────────────────────────── */
+@media (max-width: 380px) {
+  .rk91-hd > b { font-size: 12.5px; }
+  .rk91-acts > .rk101-btn { font-size: 11px; }
+  .rk91-tile > .t { font-size: 11px; }
+  .rk91-tile > .n { font-size: 19px; }
+}
