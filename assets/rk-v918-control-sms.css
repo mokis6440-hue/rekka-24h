@@ -1,0 +1,415 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v918-control-sms.css — v918 (123·144~148)
+   · 123 통화 기록 머리줄 «📞 음성 통화 · HH:MM:SS · 4건» + 말풍선 초 단위 시각
+   · 144·146·147·148 전국 관제 지도(17개 시·도 색 경계선 · 클러스터 · 드릴다운)
+     + 상황실·CCTV 3채널 + 미배정 + 문자/자동전화 큐 · 145 고객 한 화면 지도
+   밝은 화이트·블루 · 큰 글씨 · 100dvh · 가로 넘침 0 · 뒤로가기 LIFO
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 123. 통화 기록(채팅 말풍선) ───────────────────────────────────────── */
+#bubbles .rk918-callhd {
+  align-self: center; max-width: 96%; margin: 8px 0 2px; padding: 5px 14px; border-radius: 999px;
+  background: linear-gradient(180deg, #eef6ff, #dcecff); border: 1.5px solid #8cc4f5; color: #0b4a70;
+  font: 800 12.5px/1.25 Pretendard, "Noto Sans KR", -apple-system, sans-serif; letter-spacing: -.2px;
+  box-shadow: 0 3px 10px -6px rgba(2, 90, 160, .55); white-space: nowrap; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#bubbles .rk918-ts {
+  display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 6px;
+  font: 800 10.5px/1.2 Pretendard, "Noto Sans KR", -apple-system, sans-serif; letter-spacing: 0;
+  font-variant-numeric: tabular-nums; vertical-align: 1px;
+  background: rgba(37, 99, 235, .08); color: #2b5a9a;
+}
+#bubbles .tr-msg.user .rk918-ts { background: rgba(255, 255, 255, .22); color: #eaf4ff; }
+#bubbles .tr-msg.rk918-log .tr-bub { overflow: visible; }
+
+/* ── 공통 토스트 ──────────────────────────────────────────────────────── */
+#rkV918Toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); z-index: 2147482100;
+  max-width: calc(100vw - 24px); padding: 11px 16px; border-radius: 14px; background: #0d2a47; color: #fff;
+  font: 800 13.5px/1.35 Pretendard, "Noto Sans KR", -apple-system, sans-serif; text-align: center;
+  box-shadow: 0 10px 26px -10px rgba(4, 30, 60, .7); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+}
+#rkV918Toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 관리자 진입 버튼 배지 ────────────────────────────────────────────── */
+.v918-ebdg {
+  flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 4px; border-radius: 999px;
+  background: #e11d2e; color: #fff; font: 900 12px/22px Pretendard, "Noto Sans KR", sans-serif; font-style: normal; text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+.v918-ebdg[hidden] { display: none; }
+#rkV918Tool { position: relative; }
+#rkV918GoCtrlMap { position: relative; }
+.v918-hbdg {
+  position: absolute; right: -4px; top: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+  background: #e11d2e; color: #fff; font: 900 10.5px/17px Pretendard, "Noto Sans KR", sans-serif; font-style: normal; text-align: center;
+}
+.v918-hbdg[hidden] { display: none; }
+
+/* ══ 전국 관제 지도 앱(전체 화면) ═══════════════════════════════════════ */
+#rkV918App {
+  position: fixed; inset: 0; z-index: 2147481900; height: 100dvh; width: 100vw; max-width: 100vw;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(180deg, #f6faff 0%, #eaf3ff 55%, #e3eefc 100%);
+  color: #0d2a47; font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#rkV918App[hidden] { display: none !important; }
+#rkV918App * { box-sizing: border-box; }
+
+/* 머리줄 */
+#rkV918App .v918-hd {
+  flex: 0 0 auto; height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 8px;
+  padding-top: env(safe-area-inset-top, 0px); background: rgba(255, 255, 255, .92);
+  border-bottom: 1.5px solid #cfe2f7; box-shadow: 0 2px 10px -8px rgba(10, 60, 120, .5);
+}
+#rkV918App .v918-back {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid #bcd9f5; background: #fff;
+  color: #0b4a70; font: 900 26px/1 Pretendard, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+#rkV918App .v918-ttl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+#rkV918App .v918-ttl b { font-size: 16.5px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rkV918App .v918-ttl span { font-size: 11.5px; font-weight: 700; color: #4b6b8f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rkV918App .v918-hbtn {
+  flex: 0 0 auto; height: 38px; min-width: 40px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #bcd9f5; background: #fff;
+  color: #0b4a70; font: 800 15px/1 Pretendard, sans-serif; cursor: pointer;
+}
+
+/* 미배정 경과 배너 */
+#rkV918App .v918-alert {
+  flex: 0 0 auto; margin: 6px 8px 0; padding: 8px 11px; border-radius: 13px;
+  background: linear-gradient(180deg, #fff1f1, #ffe1e1); border: 1.5px solid #f4a3a3; color: #8f1220;
+  font-size: 12.5px; font-weight: 800; line-height: 1.35; letter-spacing: -.2px;
+  box-shadow: 0 4px 12px -8px rgba(190, 18, 40, .6);
+  animation: v918Pulse 1.6s ease-in-out infinite;
+}
+#rkV918App .v918-alert[hidden] { display: none; }
+#rkV918App .v918-alert b { font-weight: 900; }
+#rkV918App .v918-alert span { font-weight: 700; color: #a63a48; font-size: 11.5px; }
+@keyframes v918Pulse { 0%, 100% { box-shadow: 0 4px 12px -8px rgba(190, 18, 40, .6); } 50% { box-shadow: 0 0 0 4px rgba(225, 29, 46, .16); } }
+
+/* 탭 */
+#rkV918App .v918-tabs {
+  flex: 0 0 auto; display: flex; gap: 4px; padding: 6px 8px 4px; overflow: hidden;
+}
+#rkV918App .v918-tabs button {
+  flex: 1 1 0; min-width: 0; height: 40px; padding: 0 2px; border-radius: 12px; border: 1.5px solid #c5dcf4; background: #fff;
+  color: #2a5480; font: 800 12.5px/1.05 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.5px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;
+}
+#rkV918App .v918-tabs button i {
+  font-style: normal; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #e3eefb; color: #14508a;
+  font: 900 11px/18px Pretendard, sans-serif; text-align: center;
+}
+#rkV918App .v918-tabs button.is-on { background: linear-gradient(180deg, #2f7ff0, #1b62d6); border-color: #1b62d6; color: #fff; box-shadow: 0 5px 14px -8px rgba(27, 98, 214, .9); }
+#rkV918App .v918-tabs button.is-on i { background: rgba(255, 255, 255, .25); color: #fff; }
+
+/* 경로(crumbs) */
+#rkV918App .v918-crumbs {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 0 10px 4px; overflow-x: auto; white-space: nowrap;
+  scrollbar-width: none; -ms-overflow-style: none; min-height: 30px;
+}
+#rkV918App .v918-crumbs::-webkit-scrollbar { display: none; }
+#rkV918App .v918-crumbs span { color: #8aa6c4; font-weight: 900; font-size: 13px; }
+#rkV918App .v918-cr {
+  flex: 0 0 auto; height: 26px; padding: 0 10px; border-radius: 999px; border: 1.5px solid #c5dcf4; background: #fff;
+  color: #1c4f86; font: 800 12px/1 Pretendard, "Noto Sans KR", sans-serif; cursor: pointer;
+}
+#rkV918App .v918-cr.is-on { background: #e3f0ff; border-color: #5a9bec; color: #0b4a9c; }
+#rkV918App .v918-cr.is-focus { background: #fff3d6; border-color: #f0b23a; color: #8a5200; }
+#rkV918App .v918-crumbs[hidden] { display: none; }
+
+/* 본문 */
+#rkV918App .v918-main { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
+#rkV918App .v918-pane { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#rkV918App .v918-pane[hidden] { display: none !important; }
+
+/* ── 지도 탭 ─────────────────────────────────────────────────────────── */
+#rkV918App .v918-active {
+  flex: 0 0 auto; display: flex; gap: 6px; padding: 4px 8px 6px; overflow-x: auto; white-space: nowrap; min-height: 44px; align-items: center;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+#rkV918App .v918-active::-webkit-scrollbar { display: none; }
+#rkV918App .v918-active-empty { font-size: 12px; font-weight: 700; color: #5c7a9c; padding: 0 4px; }
+#rkV918App .v918-chip {
+  flex: 0 0 auto; height: 34px; padding: 0 10px 0 8px; border-radius: 999px; border: 1.6px solid #c9dcf2; background: #fff;
+  color: #163e68; font: 800 12.5px/1 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.3px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 3px 9px -6px rgba(15, 70, 130, .55);
+}
+#rkV918App .v918-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, #2563eb); flex: 0 0 auto; }
+#rkV918App .v918-chip b { font-weight: 900; }
+#rkV918App .v918-chip em { font-style: normal; font-weight: 900; font-size: 11px; }
+#rkV918App .v918-chip em.is-new { color: #c81e2e; }
+#rkV918App .v918-chip em.is-asg { color: #0c7a4e; }
+#rkV918App .v918-chip.is-urgent { border-color: #f2a1a8; background: #fff6f6; }
+#rkV918App .v918-chip.is-sel { border-color: var(--c, #2563eb); background: #eef6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, .18); }
+
+#rkV918App .v918-mapwrap {
+  position: relative; flex: 1 1 auto; min-height: 0; margin: 0 8px; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e9f2fd 55%, #d9e8fa 100%);
+  border: 1.5px solid #c9def5; box-shadow: inset 0 1px 0 #fff, 0 6px 18px -14px rgba(10, 60, 120, .55);
+}
+#rkV918App #rkV918Svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#rkV918App #rkV918Svg .v918-prov, #rkV918App #rkV918Svg .v918-muni { cursor: pointer; }
+#rkV918App #rkV918Svg .v918-muni.is-sel { cursor: zoom-out; }
+#rkV918App .v918-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+/* 클러스터 숫자 마커 */
+#rkV918App .v918-cl {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0; border: 0; background: transparent;
+  font-family: Pretendard, "Noto Sans KR", sans-serif; -webkit-tap-highlight-color: transparent;
+}
+#rkV918App .v918-cl b {
+  min-width: 32px; height: 32px; padding: 0 7px; border-radius: 999px; background: #fff; border: 3px solid var(--c, #2563eb);
+  color: #0d2a47; font-size: 14px; font-weight: 900; line-height: 26px; text-align: center;
+  box-shadow: 0 4px 10px -4px rgba(8, 40, 80, .6), 0 0 0 2px #fff;
+  font-variant-numeric: tabular-nums;
+}
+#rkV918App .v918-cl u {
+  position: absolute; right: -12px; top: -8px; text-decoration: none; padding: 1px 5px; border-radius: 999px;
+  background: #0c9a5b; color: #fff; font-size: 10.5px; font-weight: 900; line-height: 1.25; box-shadow: 0 0 0 1.5px #fff;
+  font-variant-numeric: tabular-nums;
+}
+#rkV918App .v918-cl i {
+  font-style: normal; font-size: 11.5px; font-weight: 900; color: #0e2f55; letter-spacing: -.3px; white-space: nowrap;
+  text-shadow: 0 1px 0 #fff, 0 0 3px #fff, 0 0 6px rgba(255, 255, 255, .95);
+}
+#rkV918App .v918-cl.is-urgent b { background: #e11d2e; color: #fff; border-color: #fff; animation: v918Pulse 1.4s ease-in-out infinite; }
+#rkV918App .v918-cl.is-zero b { min-width: 28px; height: 28px; line-height: 22px; font-size: 13px; border-width: 2px; opacity: .92; }
+
+#rkV918App .v918-lbl {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-size: 11px; font-weight: 900; color: #fff; letter-spacing: -.3px;
+  text-shadow: 0 1px 2px rgba(4, 24, 48, .85), 0 0 4px rgba(4, 24, 48, .65);
+}
+#rkV918App .v918-lbl.is-lg { font-size: 13.5px; letter-spacing: -.4px; }
+#rkV918App .v918-lbl:not(.is-lg) { color: #17395f; text-shadow: 0 1px 0 #fff, 0 0 4px #fff; font-size: 10.5px; }
+
+/* 현재 범위(다시 누르면 위로) */
+#rkV918App .v918-scope {
+  position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); height: 32px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid rgba(37, 99, 235, .35); background: rgba(255, 255, 255, .9); color: #0b3f7a;
+  font: 900 12.5px/1 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.3px; cursor: pointer; backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px -8px rgba(10, 60, 120, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#rkV918App .v918-scope[hidden] { display: none; }
+
+/* 범례 4유형 */
+#rkV918App .v918-legend {
+  position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; border-radius: 12px;
+  background: rgba(255, 255, 255, .9); border: 1.5px solid #cfe2f7; box-shadow: 0 4px 12px -10px rgba(10, 60, 120, .5);
+  pointer-events: none;
+}
+#rkV918App .v918-legend span { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: #17395f; white-space: nowrap; line-height: 1.2; }
+#rkV918App .v918-legend i { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+
+/* 한 건 크게 보기 핀 */
+#rkV918App .v918-pin {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+#rkV918App .v918-pin b {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--c, #2563eb); color: #fff; font-size: 21px; line-height: 44px; text-align: center;
+  box-shadow: 0 0 0 4px #fff, 0 8px 18px -6px rgba(8, 40, 80, .75); animation: v918Pulse 1.5s ease-in-out infinite;
+}
+#rkV918App .v918-pin i {
+  margin-top: 3px; padding: 2px 8px; border-radius: 999px; background: rgba(13, 42, 71, .88); color: #fff;
+  font: 800 11.5px/1.3 Pretendard, "Noto Sans KR", sans-serif; font-style: normal; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+}
+#rkV918App .v918-pin.is-drv b { width: 34px; height: 34px; font-size: 17px; line-height: 34px; background: #0c9a5b; box-shadow: 0 0 0 3px #fff, 0 6px 14px -6px rgba(6, 80, 50, .7); animation: none; }
+
+/* 아래 카드 시트(클러스터 목록 · 한 건 자세히) */
+#rkV918App .v918-sheet {
+  flex: 0 0 auto; max-height: 54%; margin: 6px 8px 8px; border-radius: 18px; background: rgba(255, 255, 255, .97);
+  border: 1.5px solid #c9def5; box-shadow: 0 -6px 20px -14px rgba(10, 60, 120, .55); overflow-y: auto; padding: 8px;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+#rkV918App .v918-sheet[hidden] { display: none !important; }
+#rkV918App .v918-sheet-hd { display: flex; align-items: center; gap: 6px; padding: 2px 2px 6px; position: sticky; top: -8px; background: rgba(255, 255, 255, .97); z-index: 2; }
+#rkV918App .v918-sheet-hd b { font-size: 15px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; }
+#rkV918App .v918-sheet-hd span { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 700; color: #5a789a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rkV918App .v918-sheet-hd button { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid #c5dcf4; background: #fff; color: #1c4f86; font: 900 15px/1 Pretendard, sans-serif; cursor: pointer; }
+#rkV918App .v918-sheet-list { display: flex; flex-direction: column; gap: 7px; }
+
+/* 카드 */
+.v918-card {
+  border-radius: 15px; border: 1.6px solid #d3e3f6; border-left: 6px solid var(--c, #2563eb); background: #fff; padding: 8px 10px 9px;
+  display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px -10px rgba(10, 60, 120, .5);
+}
+.v918-card.is-urgent { background: linear-gradient(180deg, #fffafa, #fff); border-color: #f3b4ba; border-left-color: var(--c, #e11d2e); }
+.v918-card-top { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+.v918-type { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; background: var(--tint, #e0edff); color: #0d2a47; font-size: 11.5px; font-weight: 900; white-space: nowrap; border: 1.3px solid var(--c, #2563eb); }
+.v918-name { flex: 1 1 auto; min-width: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v918-st { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; background: #eef3f9; color: #365a82; }
+.v918-st.is-new { background: #ffe9ea; color: #b31224; }
+.v918-st.is-assigned { background: #e2f7ec; color: #0b6e46; }
+.v918-card-addr { font-size: 12.5px; font-weight: 700; color: #17395f; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.v918-card-meta { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 11.5px; font-weight: 800; color: #46688e; }
+.v918-card-meta .v918-el { color: #245a96; font-variant-numeric: tabular-nums; }
+.v918-card-meta .v918-el.is-over { color: #c81e2e; font-weight: 900; }
+.v918-card-drv { font-size: 12px; font-weight: 800; color: #0b6e46; }
+.v918-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.v918-btn {
+  height: 40px; padding: 0 12px; border-radius: 12px; border: 1.6px solid #bcd9f5; background: #fff; color: #0b4a70;
+  font: 900 13px/1 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.3px; cursor: pointer; white-space: nowrap;
+}
+.v918-btn.is-sms { background: linear-gradient(180deg, #2f7ff0, #1b62d6); border-color: #1b62d6; color: #fff; box-shadow: 0 6px 14px -9px rgba(27, 98, 214, .95); flex: 1 1 auto; }
+.v918-btn.is-next { background: #f4efff; border-color: #b9a2f5; color: #4c2aa8; }
+.v918-btn.is-cls { background: #f1f5fa; }
+.v918-btn:active { transform: scale(.985); }
+
+.v918-tpls { display: flex; gap: 5px; margin-top: 2px; }
+.v918-tpl { flex: 1 1 0; height: 34px; border-radius: 10px; border: 1.5px solid #c5dcf4; background: #fff; color: #1c4f86; font: 800 12px/1 Pretendard, "Noto Sans KR", sans-serif; cursor: pointer; }
+.v918-tpl.is-on { background: #e3f0ff; border-color: #3b82f6; color: #0b4a9c; }
+.v918-tpltext { padding: 7px 10px; border-radius: 11px; background: #f2f7fd; border: 1.3px dashed #a9c8ea; font-size: 12.5px; font-weight: 700; color: #123a63; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ── 미배정 탭 / 큐 탭 ────────────────────────────────────────────────── */
+#rkV918App .v918-pane[data-v918-pane="un"], #rkV918App .v918-pane[data-v918-pane="queue"] { overflow-y: auto; padding: 4px 8px 12px; }
+.v918-unhd { flex: 0 0 auto; padding: 2px 2px 6px; }
+.v918-unsum { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v918-unsum span { padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 900; background: #eef4fb; color: #24507f; white-space: nowrap; }
+.v918-unsum span b { font-weight: 900; font-size: 14px; font-variant-numeric: tabular-nums; }
+.v918-unsum .is-new { background: #ffe9ea; color: #b31224; }
+.v918-unsum .is-over { background: #eef4fb; color: #46688e; }
+.v918-unsum .is-over.is-on { background: #e11d2e; color: #fff; }
+.v918-unsum .is-who { background: #fff3d6; color: #7a4a00; font-size: 11.5px; font-weight: 800; }
+.v918-unnote { margin: 5px 2px 0; font-size: 11.5px; font-weight: 700; color: #567495; line-height: 1.35; }
+.v918-list { display: flex; flex-direction: column; gap: 7px; }
+.v918-empty { padding: 26px 12px; text-align: center; font-size: 13px; font-weight: 800; color: #4f6f92; background: rgba(255, 255, 255, .7); border: 1.5px dashed #b8d3ee; border-radius: 16px; }
+
+.v918-qnote { margin: 2px 2px 6px; padding: 8px 11px; border-radius: 12px; background: #fff8e6; border: 1.5px solid #f0d48a; color: #7a5200; font-size: 12px; font-weight: 800; line-height: 1.35; }
+.v918-qsec { display: flex; align-items: baseline; gap: 6px; margin: 8px 2px 2px; }
+.v918-unqtop { display: flex; gap: 5px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; -ms-overflow-style: none; }
+.v918-unqtop::-webkit-scrollbar { display: none; }
+.v918-unqtop span { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px; border-radius: 999px; border: 1.5px solid #c9dcf2; background: #fff; font-size: 11px; font-weight: 800; color: #24507f; white-space: nowrap; }
+.v918-unqtop span b { font-weight: 900; color: #0b4a9c; }
+.v918-unqtop span em { font-style: normal; font-weight: 900; color: #8a5200; }
+.v918-unqtop span.is-call { border-color: #b9a2f5; background: #f6f1ff; }
+.v918-unq { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.v918-uqrow { border-radius: 13px; border: 1.5px solid #d3e3f6; background: #fff; padding: 7px 10px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 4px 12px -10px rgba(10, 60, 120, .5); }
+.v918-uqrow .v918-qch { align-self: flex-start; }
+.v918-uqrow b { font-size: 12.5px; font-weight: 900; color: #17395f; }
+.v918-uqrow em { font-style: normal; font-size: 11.5px; font-weight: 900; color: #8a5200; }
+.v918-uqrow p { margin: 0; font-size: 12px; font-weight: 700; color: #123a63; line-height: 1.38; word-break: keep-all; overflow-wrap: anywhere; }
+.v918-qsec b { font-size: 13.5px; font-weight: 900; letter-spacing: -.3px; color: #0d2a47; }
+.v918-qsec span { font-size: 11.5px; font-weight: 800; color: #5a789a; }
+.v918-qcard { border-radius: 15px; border: 1.6px solid #d3e3f6; border-left: 6px solid var(--c, #2563eb); background: #fff; padding: 8px 10px 9px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px -10px rgba(10, 60, 120, .5); }
+.v918-qcard.is-draft { background: linear-gradient(180deg, #f7fbff, #fff); border-style: dashed; }
+.v918-qtop { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.v918-qch { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; background: #e3f0ff; color: #0b4a9c; font-size: 11px; font-weight: 900; white-space: nowrap; }
+.v918-qcard.is-call .v918-qch { background: #efe7ff; color: #4c2aa8; }
+.v918-qtop b { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v918-qst { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #5a789a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v918-qto { font-size: 12px; font-weight: 800; color: #17395f; word-break: break-all; }
+.v918-qtext { font-size: 12.5px; font-weight: 700; color: #123a63; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; background: #f4f8fd; border-radius: 10px; padding: 6px 9px; }
+.v918-qstate { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #8a5200; }
+.v918-qstate i { width: 8px; height: 8px; border-radius: 50%; background: #f0a91f; box-shadow: 0 0 0 3px rgba(240, 169, 31, .22); }
+.v918-qacts { display: flex; gap: 6px; }
+
+/* ── 상황실 + CCTV 3채널 (전체 화면) ─────────────────────────────────── */
+#rkV918App .v918-pane-room { overflow-y: auto; padding: 4px 8px 12px; gap: 6px; }
+.v918-cctv { flex: 0 0 auto; }
+.v918-cctv-hd { display: flex; align-items: center; gap: 8px; padding: 0 2px 4px; }
+.v918-cctv-hd b { font-size: 14px; font-weight: 900; letter-spacing: -.3px; }
+.v918-cctv-hd span { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; color: #c81e2e; }
+.v918-cctv-hd span i { width: 7px; height: 7px; border-radius: 50%; background: #e11d2e; animation: v918Pulse 1.2s infinite; }
+.v918-cctv-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.v918-cctvtile {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #0b1f38;
+  border: 1.5px solid #9fc0e8; box-shadow: 0 5px 12px -9px rgba(8, 30, 60, .8);
+}
+.v918-cctvtile video, .v918-cctvtile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #0b1f38; }
+.v918-cctvtile.is-wait { display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #12365f, #0b1f38); }
+.v918-cwait { color: #cfe2f7; font-size: 10.5px; font-weight: 800; text-align: center; padding: 0 4px; }
+.v918-cch { position: absolute; left: 5px; top: 5px; padding: 1px 6px; border-radius: 6px; background: rgba(8, 24, 46, .78); color: #fff; font: 900 10px/1.4 Pretendard, sans-serif; }
+.v918-clive { position: absolute; right: 5px; top: 5px; display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 6px; background: rgba(225, 29, 46, .88); color: #fff; font: 900 9.5px/1.4 Pretendard, sans-serif; }
+.v918-clive i { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.v918-cname { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px 4px; background: linear-gradient(180deg, rgba(6, 18, 36, 0), rgba(6, 18, 36, .82)); color: #fff; font: 800 10.5px/1.2 Pretendard, "Noto Sans KR", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v918-sit { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.v918-sit-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px 2px 0; }
+.v918-sit-hd b { font-size: 14px; font-weight: 900; letter-spacing: -.3px; }
+.v918-sit-hd span { display: inline-flex; gap: 5px; }
+.v918-sit-hd span span, .v918-sit-hd > span > span { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 900; }
+.v918-sit-hd .is-new { background: #ffe9ea; color: #b31224; }
+.v918-sit-hd .is-asg { background: #e2f7ec; color: #0b6e46; }
+
+/* 가로 넓은 화면(PC·TV) */
+@media (min-width: 900px) {
+  #rkV918App .v918-hd { height: 58px; padding: 0 16px; }
+  #rkV918App .v918-ttl b { font-size: 20px; }
+  #rkV918App .v918-tabs { padding: 8px 16px 6px; gap: 8px; }
+  #rkV918App .v918-tabs button { height: 44px; font-size: 14.5px; }
+  #rkV918App .v918-alert { margin: 8px 16px 0; font-size: 14px; }
+  #rkV918App .v918-crumbs { padding: 2px 18px 6px; }
+  #rkV918App .v918-mapwrap { margin: 0 16px; border-radius: 22px; }
+  #rkV918App .v918-sheet { margin: 8px 16px 12px; max-height: 46%; }
+  #rkV918App .v918-pane[data-v918-pane="un"], #rkV918App .v918-pane[data-v918-pane="queue"], #rkV918App .v918-pane-room { padding: 6px 16px 16px; }
+  #rkV918App .v918-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: start; }
+  #rkV918App .v918-pane-room .v918-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #rkV918App .v918-pane-room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; column-gap: 16px; align-items: start; overflow: hidden; }
+  #rkV918App .v918-pane-room .v918-cctv { grid-column: 1; grid-row: 1 / span 2; }
+  #rkV918App .v918-pane-room .v918-cctv-row { grid-template-columns: 1fr; }
+  #rkV918App .v918-pane-room .v918-sit { grid-column: 2; grid-row: 1 / span 2; overflow-y: auto; }
+  #rkV918App .v918-pane-room .v918-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ══ 145 고객 한 화면 지도(내 위치 + 오는 차) ══════════════════════════ */
+#rkV918Cust {
+  position: fixed; inset: 0; z-index: 2147481800; height: 100dvh; width: 100vw; overflow: hidden;
+  background: linear-gradient(180deg, #f3f9ff 0%, #e6f1fd 100%);
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif; color: #0d2a47;
+}
+#rkV918Cust[hidden] { display: none !important; }
+#rkV918Cust .v918c-map { position: absolute; inset: 0; }
+#rkV918Cust #rkV918CustSvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#rkV918Cust .v918c-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#rkV918Cust .v918c-top {
+  position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, .93); border: 1.5px solid #c9def5;
+  box-shadow: 0 6px 18px -12px rgba(10, 60, 120, .6); backdrop-filter: blur(8px);
+}
+#rkV918Cust .v918c-live { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; color: #c81e2e; white-space: nowrap; }
+#rkV918Cust .v918c-live i { width: 7px; height: 7px; border-radius: 50%; background: #e11d2e; animation: v918Pulse 1.2s infinite; }
+#rkV918Cust #rkV918CustTitle { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rkV918Cust #rkV918CustClose { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 11px; border: 1.5px solid #c5dcf4; background: #fff; color: #1c4f86; font: 900 15px/1 Pretendard, sans-serif; cursor: pointer; }
+#rkV918Cust .v918c-card {
+  position: absolute; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, .95); border: 1.5px solid #c9def5;
+  box-shadow: 0 8px 22px -14px rgba(10, 60, 120, .6);
+}
+#rkV918Cust .v918c-type { align-self: flex-start; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--c, #2563eb); background: #fff; font-size: 12px; font-weight: 900; }
+#rkV918Cust .v918c-card b { font-size: 16px; font-weight: 900; letter-spacing: -.4px; }
+#rkV918Cust .v918c-drv { font-size: 13px; font-weight: 800; color: #0b6e46; line-height: 1.35; word-break: keep-all; }
+#rkV918Cust .v918c-note { font-size: 11px; font-weight: 700; color: #5a789a; }
+
+#rkV918Cust .v918-pin {
+  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;
+}
+#rkV918Cust .v918-pin b {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--c, #2563eb); color: #fff; font-size: 20px; line-height: 40px; text-align: center;
+  box-shadow: 0 0 0 4px #fff, 0 8px 18px -6px rgba(8, 40, 80, .75);
+}
+#rkV918Cust .v918-pin i {
+  margin-top: 3px; padding: 2px 9px; border-radius: 999px; background: rgba(13, 42, 71, .88); color: #fff;
+  font: 800 12px/1.3 Pretendard, "Noto Sans KR", sans-serif; font-style: normal; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+}
+#rkV918Cust .v918-pin.is-me b { width: 26px; height: 26px; font-size: 15px; line-height: 26px; background: #2563eb; box-shadow: 0 0 0 5px rgba(37, 99, 235, .22), 0 0 0 2px #fff; animation: v918Pulse 1.6s infinite; }
+#rkV918Cust .v918-pin.is-me i { background: rgba(37, 99, 235, .92); }
+#rkV918Cust .v918-pin.is-truck b { width: 46px; height: 46px; font-size: 23px; line-height: 46px; background: #0c9a5b; box-shadow: 0 0 0 4px #fff, 0 8px 18px -6px rgba(6, 80, 50, .7); }
+#rkV918Cust .v918-pin.is-truck em {
+  position: absolute; right: -26px; top: 6px; font-style: normal; font-size: 20px; font-weight: 900; color: #0c9a5b; line-height: 1;
+  text-shadow: 0 0 0 #fff, 0 0 4px #fff; transform-origin: center;
+}
+#rkV918Cust .v918-pin.is-truck i { background: rgba(12, 154, 91, .92); }
+
+/* 좁은 폰(360) */
+@media (max-width: 380px) {
+  #rkV918App .v918-tabs button { font-size: 11.5px; letter-spacing: -.6px; gap: 2px; }
+  #rkV918App .v918-tabs { gap: 3px; padding: 5px 6px 3px; }
+  #rkV918App .v918-tabs button i { min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; padding: 0 3px; }
+  #rkV918App .v918-ttl b { font-size: 15px; }
+  #rkV918App .v918-mapwrap { margin: 0 6px; border-radius: 15px; }
+  #rkV918App .v918-cl b { min-width: 30px; height: 30px; line-height: 24px; font-size: 13.5px; }
+  #rkV918App .v918-cl i { font-size: 10.5px; }
+}
