@@ -1,0 +1,460 @@
+{
+ "ver": "923",
+ "pass": 89,
+ "fail": 0,
+ "total": 89,
+ "shots": [
+  "/workspace/shots/v923_preview/01_preset_restaurant_412.png",
+  "/workspace/shots/v923_preview/02_preset_beauty_412.png",
+  "/workspace/shots/v923_preview/03_preset_interior_412.png",
+  "/workspace/shots/v923_preview/04_preset_custom_button_412.png",
+  "/workspace/shots/v923_preview/05_preset_hospital_1280.png"
+ ],
+ "results": [
+  {
+   "name": "[412] 모듈 로드 — __rkV923 ver 923 · 기본 렉카·구난 · 열기 전 hidden · talk 훅 설치",
+   "ok": true,
+   "detail": "('923', 'wrecker', True)"
+  },
+  {
+   "name": "[412] 10개 업종 프리셋 정의 — 순서·이름 일치",
+   "ok": true,
+   "detail": "[('wrecker', '렉카·구난'), ('truck', '화물·운송'), ('garage', '공업사·정비'), ('restaurant', '식당·카페'), ('beauty', '미용·네일·피부샵'), ('academy', '학원·헬스·PT'), ('interior', '인테리어·설비·청소'), ('estate', '부동산·숙박'), ('hospital', '병원·상담 안내'), ('takson', '탁송·대리')]"
+  },
+  {
+   "name": "[412] 공통 뼈대 위젯 블록 6종(예약·접수 / 고객·차트 / 출석·진행표 / 견적·요금 계산 / 사진 기록·앨범 / 알림 문자·홍보) — 10개 업종 모두 6블록",
+   "ok": true,
+   "detail": "(['booking', 'chart', 'board', 'quote', 'photos', 'notice'], [6, 6, 6, 6, 6, 6, 6, 6, 6, 6])"
+  },
+  {
+   "name": "[412] 업종별 핵심 버튼 4~6개 · 상호 예시 10개 서로 다름 · 전용 주소 rekka24h.kr/@아이디 10개 서로 다름",
+   "ok": true,
+   "detail": "[(5, '렉카연대 24시 구난', 'rekka24h.kr/@rekka24'), (5, '한빛 화물운송', 'rekka24h.kr/@cargo24'), (5, '대성 1급 정비공장', 'rekka24h.kr/@autofix'), (5, '시흥 목감 순대국', 'rekka24h.kr/@matjib'), (5, '글로우 네일 & 피부', 'rekka24h.kr/@glowshop'), (5, '한빛 헬스 & PT', 'rekka24h.kr/@fitclass'), (5, '바른 인테리어·설비', 'rekka24h.kr/@cleanhome'), (5, '목감 부동산 · 목감 스테이', 'rekka24h.kr/@stayhome'), (5, '목감 연세의원', 'rekka24h.kr/@careclinic'), (5, '바른 탁송 · 대리운전', 'rekka24h.kr/@batoncar')]"
+  },
+  {
+   "name": "[412] 테마 색 4종(하늘·민트·주황·보라) · 업종별 대표 색 테마 지정",
+   "ok": true,
+   "detail": "[{'id': 'sky', 'name': '하늘', 'c': '#0ea5e9'}, {'id': 'mint', 'name': '민트', 'c': '#10b981'}, {'id': 'orange', 'name': '주황', 'c': '#f97316'}, {'id': 'violet', 'name': '보라', 'c': '#7c3aed'}]"
+  },
+  {
+   "name": "[412] 병원 프리셋만 EMR 안내 대상 · 나머지 9개는 EMR 안내 없음",
+   "ok": true,
+   "detail": "['hospital']"
+  },
+  {
+   "name": "[412] ≡ 전체 메뉴에 «내 가게 앱 만들기» 타일 1개 추가(기존 타일 120칸 이상 유지 · «통합 제작소» 첫 타일 그대로)",
+   "ok": true,
+   "detail": "{'open': True, 'n': 126, 'cnt': 1, 'txt': '🏬내 가게 앱 만들기전 업종 10개 프리셋', 'attr': '1', 'sub': '전 업종 10개 프리셋', 'idx': 1, 'first': '🎨통합 제작소영상·아바타·이미지·문서', 'has920': True}"
+  },
+  {
+   "name": "[412] 타일 탭 → 내 가게 앱 전체 화면 열림(기본 렉카·구난 · LIFO v923presets 1겹)",
+   "ok": true,
+   "detail": "(True, 'wrecker', ['v923presets'], False)"
+  },
+  {
+   "name": "[412] 오버레이 412×915 꽉 참 · 제목 «내 가게 앱 만들기» · 뒤로 버튼 보임",
+   "ok": true,
+   "detail": "({'x': 0, 'y': 0, 'w': 412, 'h': 915, 'r': 412, 'b': 915}, {'t': '내 가게 앱 만들기', 'back': True})"
+  },
+  {
+   "name": "[412] 상단 업종 선택 가로 알약 10개(즉시 전환) — 순서·이름 일치 · 렉카·구난 선택",
+   "ok": true,
+   "detail": "[{'id': 'wrecker', 't': '렉카·구난', 'on': True}, {'id': 'truck', 't': '화물·운송', 'on': False}, {'id': 'garage', 't': '공업사·정비', 'on': False}, {'id': 'restaurant', 't': '식당·카페', 'on': False}, {'id': 'beauty', 't': '미용·네일·피부샵', 'on': False}, {'id': 'academy', 't': '학원·헬스·PT', 'on': False}, {'id': 'interior', 't': '인테리어·설비·청소', 'on': False}, {'id': 'estate', 't': '부동산·숙박', 'on': False}, {'id': 'hospital', 't': '병원·상담 안내', 'on': False}, {'id': 'takson', 't': '탁송·대리', 'on': False}]"
+  },
+  {
+   "name": "[412] 업종 전환 1/10 «렉카·구난» → 1면 갱신(렉카연대 24시 구난 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('wrecker', 'wrecker', 'wrecker', '렉카연대 24시 구난', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 1599-4984', True)"
+  },
+  {
+   "name": "[412] 업종 전환 2/10 «화물·운송» → 1면 갱신(한빛 화물운송 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('truck', 'truck', 'truck', '한빛 화물운송', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 010-2345-6789', True)"
+  },
+  {
+   "name": "[412] 업종 전환 3/10 «공업사·정비» → 1면 갱신(대성 1급 정비공장 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('garage', 'garage', 'garage', '대성 1급 정비공장', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0123', True)"
+  },
+  {
+   "name": "[412] 업종 전환 4/10 «식당·카페» → 1면 갱신(시흥 목감 순대국 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('restaurant', 'restaurant', 'restaurant', '시흥 목감 순대국', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0456', True)"
+  },
+  {
+   "name": "[412] 업종 전환 5/10 «미용·네일·피부샵» → 1면 갱신(글로우 네일 & 피부 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('beauty', 'beauty', 'beauty', '글로우 네일 & 피부', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0789', True)"
+  },
+  {
+   "name": "[412] 업종 전환 6/10 «학원·헬스·PT» → 1면 갱신(한빛 헬스 & PT · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('academy', 'academy', 'academy', '한빛 헬스 & PT', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0321', True)"
+  },
+  {
+   "name": "[412] 업종 전환 7/10 «인테리어·설비·청소» → 1면 갱신(바른 인테리어·설비 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('interior', 'interior', 'interior', '바른 인테리어·설비', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0987', True)"
+  },
+  {
+   "name": "[412] 업종 전환 8/10 «부동산·숙박» → 1면 갱신(목감 부동산 · 목감 스테이 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('estate', 'estate', 'estate', '목감 부동산 · 목감 스테이', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0500', True)"
+  },
+  {
+   "name": "[412] 업종 전환 9/10 «병원·상담 안내» → 1면 갱신(목감 연세의원 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('hospital', 'hospital', 'hospital', '목감 연세의원', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 031-555-0110', True)"
+  },
+  {
+   "name": "[412] 업종 전환 10/10 «탁송·대리» → 1면 갱신(바른 탁송 · 대리운전 · 블록 6 · 핵심 버튼 5 + 전화 + 주소)",
+   "ok": true,
+   "detail": "('takson', 'takson', 'takson', '바른 탁송 · 대리운전', 6, ['booking', 'chart', 'board', 'quote', 'photos', 'notice'], 5, '전화 연결 · 010-3456-7890', True)"
+  },
+  {
+   "name": "[412] 10개 업종 상호 예시 10개 모두 서로 다름(전환 시 1면 텍스트 갱신)",
+   "ok": true,
+   "detail": "['렉카연대 24시 구난', '한빛 화물운송', '대성 1급 정비공장', '시흥 목감 순대국', '글로우 네일 & 피부', '한빛 헬스 & PT', '바른 인테리어·설비', '목감 부동산 · 목감 스테이', '목감 연세의원', '바른 탁송 · 대리운전']"
+  },
+  {
+   "name": "[412] 미리보기 01 저장 — 식당·카페(412)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[412] 미리보기 02 저장 — 미용·네일·피부샵(412)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[412] 미리보기 03 저장 — 인테리어·설비·청소(412)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[412] 테마 색 4종 버튼(하늘·민트·주황·보라) · 식당 기본색 주황 선택",
+   "ok": true,
+   "detail": "[{'i': '0', 't': '하늘', 'on': False}, {'i': '1', 't': '민트', 'on': False}, {'i': '2', 't': '주황', 'on': True}, {'i': '3', 't': '보라', 'on': False}]"
+  },
+  {
+   "name": "[412] 테마 색 4종 즉시 전환 — 미리보기 대표색(--ac·data-theme) 바로 바뀜",
+   "ok": true,
+   "detail": "[(0, {'theme': 'sky', 'ac': '#0ea5e9'}, 'sky', 'sky'), (1, {'theme': 'mint', 'ac': '#10b981'}, 'mint', 'mint'), (2, {'theme': 'orange', 'ac': '#f97316'}, 'orange', None), (3, {'theme': 'violet', 'ac': '#7c3aed'}, 'violet', 'violet')]"
+  },
+  {
+   "name": "[412] «기본 복원» 1탭 → 렉카·구난 · 기본 테마 · 나만의 버튼 0",
+   "ok": true,
+   "detail": "('wrecker', 'sky', 0, {'text': '기본 화면(렉카·구난)으로 복원했어요', 'at': 1798754838278})"
+  },
+  {
+   "name": "[412] 나만의 버튼 추가 «김부장님 전화 · 전화» → 1면 핵심 버튼에 «내 버튼» 배지와 등장(핵심 5 + 내 버튼 1)",
+   "ok": true,
+   "detail": "([{'id': 'cmyc46spe6zf', 'name': '김부장님 전화', 'act': 'phone'}], {'q': [{'t': '내 버튼김부장님 전화', 'act': 'phone', 'own': True}], 'chips': ['김부장님 전화전화×'], 'qbtnAll': 6})"
+  },
+  {
+   "name": "[412] 계정별 localStorage rk923_store_v1 영속 저장(accounts.guest · preset·custom)",
+   "ok": true,
+   "detail": "('guest', {'v': 1, 'accounts': {'guest': {'preset': 'restaurant', 'theme': None, 'custom': {'restaurant': [{'id': 'cmyc46spe6zf', 'name': '김부장님 전화', 'act': 'phone'}]}, 'updatedAt': 1798754839250}}, 'updatedAt': 1798754839250})"
+  },
+  {
+   "name": "[412] 같은 이름 중복 추가 차단(개수 유지 · 안내)",
+   "ok": true,
+   "detail": "{'text': '같은 이름의 버튼이 이미 있어요', 'at': 1798754839750}"
+  },
+  {
+   "name": "[412] 빈 이름 추가 차단(개수 유지 · 안내)",
+   "ok": true,
+   "detail": "{'text': '버튼 이름을 먼저 적어 주세요', 'at': 1798754840224}"
+  },
+  {
+   "name": "[412] Enter 키로도 버튼 추가(«영업시간 안내 · 안내» · 2개)",
+   "ok": true,
+   "detail": "[{'id': 'cmyc46spe6zf', 'name': '김부장님 전화', 'act': 'phone'}, {'id': 'cmyc46tps16n', 'name': '영업시간 안내', 'act': 'guide'}]"
+  },
+  {
+   "name": "[412] 내 버튼 삭제(×) → 1개로 줄고 1면에서도 사라짐",
+   "ok": true,
+   "detail": "[{'id': 'cmyc46spe6zf', 'name': '김부장님 전화', 'act': 'phone'}]"
+  },
+  {
+   "name": "[412] 내 버튼 탭 → «김부장님 전화» 전화 연결 동작 안내(시뮬레이션)",
+   "ok": true,
+   "detail": "{'text': '‘김부장님 전화’ 전화 연결 동작 — 미리보기예요. 실제 연결은 배포 후 열려요.', 'at': 1798754841272}"
+  },
+  {
+   "name": "[412] 새로고침 후 영속 유지 — 업종 «식당·카페» · 내 버튼 «김부장님 전화» 남아 있음",
+   "ok": true,
+   "detail": "('restaurant', [{'id': 'cmyc46spe6zf', 'name': '김부장님 전화', 'act': 'phone'}])"
+  },
+  {
+   "name": "[412] 새로고침 후 열기 → 식당 알약 선택됨 · 1면에 «김부장님 전화» 내 버튼 그대로",
+   "ok": true,
+   "detail": "{'on': ['restaurant'], 'q': ['내 버튼김부장님 전화'], 'shop': '시흥 목감 순대국'}"
+  },
+  {
+   "name": "[412] 미리보기 04 저장 — 나만의 버튼 추가·영속(412)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[412] «기본 복원» → 렉카·구난으로 복귀 · 내 버튼 0 · 미리보기 «렉카연대 24시 구난»",
+   "ok": true,
+   "detail": "('wrecker', 0)"
+  },
+  {
+   "name": "[412] 복원 상태도 새로고침 후 유지(렉카·구난 · 내 버튼 0)",
+   "ok": true,
+   "detail": "('wrecker', 0)"
+  },
+  {
+   "name": "[412] 말로 명령 ① «식당으로 바꿔줘» → 식당·카페 1면으로 전환",
+   "ok": true,
+   "detail": "{'handled': True, 'kind': 'preset', 'reply': '‘식당·카페’ 업종 1면으로 바꿨어요 — 고객 화면이 바로 새로 그려졌어요.', 'preset': 'restaurant'}"
+  },
+  {
+   "name": "[412] 말로 명령 ② «‘김부장님 전화’ 버튼 추가해줘» → 전화 버튼 추가",
+   "ok": true,
+   "detail": "{'handled': True, 'kind': 'add', 'reply': '‘김부장님 전화’ 버튼을 전화 동작으로 추가했어요. 내 가게 1면에 바로 보여요.', 'button': {'name': '김부장님 전화', 'act': 'phone'}}"
+  },
+  {
+   "name": "[412] 말로 명령 ③ «기본 화면으로 복원해줘» → 렉카·구난 복원 · 내 버튼 0",
+   "ok": true,
+   "detail": "{'handled': True, 'kind': 'reset', 'reply': '기본 화면(렉카·구난)으로 복원했어요.'}"
+  },
+  {
+   "name": "[412] 말로 명령 아님(«오늘 날씨 어때») → handled=false 로 다른 기능에 양보",
+   "ok": true,
+   "detail": "{'handled': False, 'kind': ''}"
+  },
+  {
+   "name": "[412] 말로 명령 입력칸 + [말로 실행] → «미용실로 바꿔줘» = 미용·네일·피부샵 전환",
+   "ok": true,
+   "detail": "beauty"
+  },
+  {
+   "name": "[412] 말로 실행 «기본 화면으로 복원해줘» → 렉카·구난 복원",
+   "ok": true,
+   "detail": "wrecker"
+  },
+  {
+   "name": "[412] 대화·음성 훅 — «내 가게를 식당으로 바꿔줘» 를 __rkV923 이 가로채 식당 전환",
+   "ok": true,
+   "detail": "(True, 'restaurant')"
+  },
+  {
+   "name": "[412] XSS 이스케이프(직접 입력) — <img onerror> 버튼 이름이 글자 그대로만 보임(실행 0 · img 0 · innerHTML 원문 없음)",
+   "ok": true,
+   "detail": "{'xss': None, 'imgs': 0, 'rawImg': False, 'chip': '<img src=x onerror=window.__v923xss=1>안내×', 'qb': ['<img src=x onerror=window.__v923xss=1>']}"
+  },
+  {
+   "name": "[412] XSS 이스케이프(말로 명령) — ‘<img onerror>’ 도 글자 그대로 · 실행 0 · img 0 · 대화상자 0",
+   "ok": true,
+   "detail": "({'handled': True, 'kind': 'add', 'reply': '‘<img src=y onerror=window.__v923xss=2>’ 버튼을 안내 동작으로 추가했어요. 내 가게 1면에 바로 보여요.', 'button': {'name': '<img src=y onerror=window.__v923xss=2>', 'act': 'guide'}}, {'xss': None, 'imgs': 0, 'rawImg': False, 'chip': '<img src=x onerror=window.__v923xss=1>안내×<img src=y onerror=window.__v923xss=2>안내×'}, [])"
+  },
+  {
+   "name": "[412] 병원·상담 안내 프리셋 → «EMR 외부 연동 필요» 안내 노출(화면 안)",
+   "ok": true,
+   "detail": "('hospital', {'vis': True, 'txt': 'EMR 외부 연동 필요전자차트(EMR)는 병원 공식 시스템과 외부 공식 연동이 필요해요. 레키는 예약·안내·문자·기록을 돕습니다.', 'r': {'x': 36, 'y': 522, 'w': 340, 'h': 71, 'r': 376, 'b': 593}, 'btxt': '카드 결제(PG/VAN) · 공식 세무신고(홈택스)는 외부 공식 연동이 필요한 영역이에요.', 'inVp': True})"
+  },
+  {
+   "name": "[412] 외부 공식 연동 경계 안내(PG/VAN 카드 결제 · 세무신고 홈택스) 상시 표시",
+   "ok": true,
+   "detail": "카드 결제(PG/VAN) · 공식 세무신고(홈택스)는 외부 공식 연동이 필요한 영역이에요."
+  },
+  {
+   "name": "[412] 병원 외 업종에는 EMR 안내 없음",
+   "ok": true,
+   "detail": "restaurant"
+  },
+  {
+   "name": "[412] 하단 [QR·홈 아이콘 설치 안내 (무료)] 모달 — 무료①②/유료③(약 3.5만 원)·PWA·솔직한 안내 사실 그대로",
+   "ok": true,
+   "detail": "{'open': True, 'ttl': 'QR·홈 아이콘 설치 안내 (무료)', 'txt': 'QR·홈 아이콘 설치 안내 (무료)무료 ①레키 통합 앱 1개 설치앱에서 내 가게를 검색·즐겨찾기하고 QR 아이콘으로 고정해요. 심사 1번 · 가게 무제한 · 비용 0원.무료 ②QR·링크 1번으로 홈 아이콘 설치rekka24h.kr/@가게아이디 주소를 열고 [홈 화면에 추가]를 누르면 폰 바탕화면 아이콘(PWA)으로 바로 열려요.유료 ③Play Store 단독 출시 (선택)프랜차이즈·중견 업체·협회만 자체 구글 개발자 계정(약 3.5만 원 + 심사)으로 단독 앱 출시를 대행해요.솔직한 안내지금은 로컬 미리보기 단계예요 — 실제 QR 생성과 rekka24h.kr/@가게아이디 서버 연결은 다음 배포 단계에서 열려요.', 'r': {'x': 0, 'y': 471, 'w': 412, 'h': 444, 'r': 412, 'b': 915}}"
+  },
+  {
+   "name": "[412] Esc → 안내 모달만 닫히고 앱 유지(LIFO)",
+   "ok": true,
+   "detail": "('', True)"
+  },
+  {
+   "name": "[412] [Play Store 단독 출시 (유료 옵션 안내)] 모달 — 자체 개발자 계정 약 3.5만 원 + 심사 · 판매 전 안내만",
+   "ok": true,
+   "detail": "Play Store 단독 출시 (유료 옵션 안내)"
+  },
+  {
+   "name": "[412] 안내 모달 X 닫기 → 앱 유지 · 모달 닫힘",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[412] 1면 핵심 버튼 탭 → 시뮬레이션 안내만(외부 연결·발송 0)",
+   "ok": true,
+   "detail": "{'text': '‘진료 예약’ 예약·접수 동작 — 미리보기예요. 실제 연결은 배포 후 열려요.', 'at': 1798754859837}"
+  },
+  {
+   "name": "[412] 알림 문자 «초안 복사» → 복사 시뮬레이션 안내(실발송 0)",
+   "ok": true,
+   "detail": "{'text': '문자 초안을 복사했어요 (미리보기 · 실제 발송은 배포 후)', 'at': 1798754860387}"
+  },
+  {
+   "name": "[412] 뒤로가기 1번(LIFO) → 내 가게 앱만 닫힘 · 스택 비움 · talk.html 홈 유지",
+   "ok": true,
+   "detail": "(True, False, [], {'hidden': True, 'cls': False, 'path': 'talk.html', 'allHidden': True})"
+  },
+  {
+   "name": "[412] 회귀: 홈 도크(말로 다 한다·카메라·로드뷰·레키톡)+≡전체 그대로 보임",
+   "ok": true,
+   "detail": "{'rk103Talk': True, 'rk103Cam': True, 'rk103Road': True, 'rk103Rekki': True, 'rk914HomeAll': True}"
+  },
+  {
+   "name": "[412] 회귀: v913/v915/v916/v917/v918/v920/v921 모듈 로드 유지",
+   "ok": true,
+   "detail": "{'rk915': True, 'rk916': True, 'rk916Docs': True, 'rk917': True, 'rkV918': True, 'rk913': True, 'rk866': True, 'rk823': True, 'rk920': True, 'rk921': True}"
+  },
+  {
+   "name": "[412] 회귀: 홈 가로 넘침 0",
+   "ok": true,
+   "detail": "{'sw': 412, 'vw': 412}"
+  },
+  {
+   "name": "[412] A pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[360] 앱 열림 · 360×700 꽉 참 · 가로 넘침 0(문서·앱·본문)",
+   "ok": true,
+   "detail": "{'w': 360, 'h': 700, 'sw': 360, 'asw': 360, 'bsw': 360, 'vw': 360, 'hidden': False}"
+  },
+  {
+   "name": "[360] 업종 전환 «식당·카페» → 1면 갱신(시흥 목감 순대국)",
+   "ok": true,
+   "detail": "('restaurant', '시흥 목감 순대국')"
+  },
+  {
+   "name": "[360] 업종 전환 «병원·상담 안내» → 1면 갱신(목감 연세의원)",
+   "ok": true,
+   "detail": "('hospital', '목감 연세의원')"
+  },
+  {
+   "name": "[360] 업종 전환 «탁송·대리» → 1면 갱신(바른 탁송 · 대리운전)",
+   "ok": true,
+   "detail": "('takson', '바른 탁송 · 대리운전')"
+  },
+  {
+   "name": "[360] 병원 EMR 안내 360 화면 안(가로 넘침 0)",
+   "ok": true,
+   "detail": "{'vis': True, 'r': {'x': 36, 'y': 595, 'w': 288, 'h': 87, 'r': 324, 'b': 682}, 'txt': 'EMR 외부 연동 필요전자차트(EMR)는 병원 공식 시스템과 외부 공식 연동이 필요해요. 레키는 예약·안내·문자·기록을 돕습니다.'}"
+  },
+  {
+   "name": "[360] 360 화면: 알약 가로 스크롤 밖 모든 버튼·입력·선택이 화면 안(넘침 0)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[360] 360 나만의 버튼 추가",
+   "ok": true,
+   "detail": "[{'id': 'cmyc47gss5yp', 'name': '김부장님 전화', 'act': 'phone'}]"
+  },
+  {
+   "name": "[360] 360 내 버튼 추가 후에도 가로 넘침 0",
+   "ok": true,
+   "detail": "{'sw': 360, 'bsw': 360}"
+  },
+  {
+   "name": "[360] 360 안내 모달 화면 안(넓이 꽉 · 가로 넘침 0)",
+   "ok": true,
+   "detail": "{'open': True, 'r': {'x': 0, 'r': 360, 'w': 360, 'h': 499}, 'sw': 360}"
+  },
+  {
+   "name": "[360] 360 말로 명령 «식당으로 바꿔줘»",
+   "ok": true,
+   "detail": "{'handled': True, 'kind': 'preset', 'reply': '‘식당·카페’ 업종 1면으로 바꿨어요 — 고객 화면이 바로 새로 그려졌어요.', 'preset': 'restaurant'}"
+  },
+  {
+   "name": "[360] 360 기본 복원",
+   "ok": true,
+   "detail": "wrecker"
+  },
+  {
+   "name": "[360] 360 뒤로가기(LIFO) → 닫힘 · 홈 유지",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[360] 360 닫은 뒤 홈 가로 넘침 0 · 홈 그대로",
+   "ok": true,
+   "detail": "{'sw': 360, 'home': True}"
+  },
+  {
+   "name": "[360] B pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[1280] 앱 열림 · 1280×720 꽉 참 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'w': 1280, 'h': 720, 'sw': 1280, 'asw': 1280, 'bsw': 1120, 'hidden': False}"
+  },
+  {
+   "name": "[1280] PC 2단 레이아웃 — 왼쪽 조작(업종·테마·내 버튼·설치) / 오른쪽 내 가게 1면 미리보기",
+   "ok": true,
+   "detail": "{'p': {'x': 92, 'y': 62, 'w': 380, 'h': 107, 'r': 472, 'b': 169}, 't': {'x': 92, 'y': 179, 'w': 380, 'h': 99, 'r': 472, 'b': 278}, 'c': {'x': 92, 'y': 288, 'w': 380, 'h': 255, 'r': 472, 'b': 544}, 'i': {'x': 92, 'y': 554, 'w': 380, 'h': 169, 'r': 472, 'b': 723}, 'v': {'x': 482, 'y': 62, 'w': 706, 'h': 1032, 'r': 1188, 'b': 1094}}"
+  },
+  {
+   "name": "[1280] PC 10개 업종 전부 전환·1면 갱신(블록 6)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[1280] PC 병원 프리셋 — «EMR 외부 연동 필요» 안내 첫 화면 안에 보임",
+   "ok": true,
+   "detail": "{'emr': {'vis': True, 'txt': 'EMR 외부 연동 필요전자차트(EMR)는 병원 공식 시스템과 외부 공식 연동이 필요해요. 레키는 예약·안내·문자·기록을 돕습니다.', 'r': {'x': 506, 'y': 296, 'w': 658, 'h': 55, 'r': 1164, 'b': 350}, 'inVp': True}, 'blocks': 6, 'twoCol': True, 'shop': '목감 연세의원', 'handle': 'rekka24h.kr/@careclinic'}"
+  },
+  {
+   "name": "[1280] PC 위젯 블록 6개 2열 배치",
+   "ok": true,
+   "detail": "(6, True)"
+  },
+  {
+   "name": "[1280] 미리보기 05 저장 — 병원·상담 안내(1280 PC)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280] PC 테마 색 전환(하늘)",
+   "ok": true,
+   "detail": "sky"
+  },
+  {
+   "name": "[1280] PC 나만의 버튼 추가",
+   "ok": true,
+   "detail": "[{'id': 'cmyc47ucxil', 'name': '김부장님 전화', 'act': 'phone'}]"
+  },
+  {
+   "name": "[1280] PC 유료 옵션 안내 모달",
+   "ok": true,
+   "detail": "store"
+  },
+  {
+   "name": "[1280] PC 기본 복원",
+   "ok": true,
+   "detail": "wrecker"
+  },
+  {
+   "name": "[1280] PC 뒤로가기(LIFO) → 닫힘 · 홈 유지",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[1280] PC 닫은 뒤 홈 가로 넘침 0 · 홈 그대로",
+   "ok": true,
+   "detail": "{'sw': 1280, 'home': True}"
+  },
+  {
+   "name": "[1280] C pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
