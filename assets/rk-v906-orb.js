@@ -1069,6 +1069,8 @@
   }
   /* v906 (steering #232220) — 전체 상황실(?control=1)·관리자 실행(99) 등 100% 집중 화면이 실제로 떠 있으면 30px 초미니 콩알로 */
   function focusOverlayOpen() {
+    /* 바로출동 1/3·2/3·3/3·완료 카드(#rk67) — 30px 초미니 콩알 (steering #232671) */
+    try { var de67 = document.documentElement; if (de67 && de67.getAttribute('data-rk67') === '1') return 'rk67'; } catch (e67) {}
     /* 구난동의서 4단계(rk122) 100% — 30px 초미니 콩알 (제목↔1/4 배지 사이 빈 자리) */
     try { var de = document.documentElement; if (de && de.getAttribute('data-rk122-open') === '1') return 'rk122'; } catch (e122) {}
     /* 100% 문서 세트(rk819 · ?view=fee 등) — 30px 초미니 콩알 */
