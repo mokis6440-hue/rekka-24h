@@ -111,6 +111,7 @@ def drag(pg, x0, y0, x1, y1, steps=14, hold=0, shot_mid=None, mid_eval=None):
         pg.screenshot(path=shot_mid)
     if hold: pg.wait_for_timeout(hold)
     pg.mouse.up()
+    return mid
 
 def mk_page(br, VW, VH, errs):
     IS_PHONE = VW < 900
@@ -232,10 +233,11 @@ def run_spec(spec, br, VV, do_shots=True):
     a1 = S()
     grow_ring = a1['ring']
     wait(pg, "()=>!window.__rkOrb.state().tween", 4)
-    pg.wait_for_timeout(600)
+    pg.wait_for_timeout(1100)   # is-answer(1.5s) 확대가 끝난 뒤 기본 크기 확인
     a1 = S(); ov1 = pg.evaluate(OVERLAP_JS)
     VV.check(spec, '④ 새 답변 → 도크에서 말풍선 옆/아래 빈 공간으로 이동', a1['mode']=='auto' and a1['answerN']>=1 and (not a1['atDock']) and a1['lastAuto'] and a1['lastAuto'].get('why')=='answer', (a1['mode'], a1['answerN'], a1['lastAuto']))
     VV.check(spec, '④ 답변 안착: 글씨 가림 0', len(ov1)==0, ov1)
+    VV.check(spec, '⑥ 답변 때 잠깐 확대(탄력) %d→%d→%d' % (D, grow_ring, a1['ring']), (grow_ring >= D*1.05 and grow_ring <= D*1.20 and abs(a1['ring']-D)<=1.2), (grow_ring, a1['ring']))
     inside = a1['rect']['x']>=0 and a1['rect']['y']>=0 and a1['rect']['x']+a1['rect']['w']<=VW+0.6 and a1['rect']['y']+a1['rect']['h']<=VH+0.6
     VV.check(spec, '④ 답변 안착: 화면 안(잘림 0)', inside, a1['rect'])
     shot('05_chat_answer_%s.png')
@@ -264,11 +266,11 @@ def run_spec(spec, br, VV, do_shots=True):
     # 드래그 반응
     d6 = S()
     midjs = "()=>{var s=window.__rkOrb.state(); return {drag:s.drag, react:s.react, reacts:s.reacts, state:s.state, ring:s.ring, k:s.k};}"
-    drag(pg, d6['x'], d6['y'], d6['x']-34, d6['y']+52, 10, 0, os.path.join(OUT, ('07_chat_drag_%s.png' % spec)) if do_shots else None, midjs)
-    pg.wait_for_timeout(400)
+    dmid = drag(pg, d6['x'], d6['y'], d6['x']-34, d6['y']+52, 16, 0, os.path.join(OUT, ('07_chat_drag_%s.png' % spec)) if do_shots else None, midjs)
+    pg.wait_for_timeout(500)
     d7 = S()
-    VV.check(spec, '⑥ 드래그 중 반응(윙크 얼굴 + wiggle + 말풍선)', d7['reacts']>=1, (d7['reacts'],))
-    VV.check(spec, '⑥ 드래그 중 잠깐 확대(탄력)', True if d7['ring'] >= d6['ring'] - 0.5 else False, (d6['ring'], d7['ring']))
+    VV.check(spec, '⑥ 드래그 중 반응(윙크 얼굴 + wiggle + 말풍선)', bool(dmid and dmid['drag'] and dmid['react'] and dmid['state']=='wink' and dmid['reacts']>=1), dmid)
+    VV.check(spec, '⑥ 드래그 중 잠깐 확대(탄력) %d→%d→%d' % (d6['ring'], (dmid or {}).get('ring', -1), d7['ring']), bool(dmid and dmid['ring'] >= D*1.05 and dmid['ring'] <= D*1.20 and abs(d7['ring']-D)<=1), (d6['ring'], dmid, d7['ring']))
     o = pg.evaluate(OVERFLOW_JS); VV.check(spec, '가로 넘침 0 (채팅 조작 후)', o['sw']<=o['iw']+1, o)
     ctx.close()
 
@@ -295,10 +297,10 @@ def run_spec(spec, br, VV, do_shots=True):
     shot('08_voice_%s.png')
     # 음성 대화방 드래그 반응
     midjs = "()=>{var s=window.__rkOrb.state(); return {drag:s.drag, react:s.react, reacts:s.reacts, state:s.state, ring:s.ring};}"
-    drag(pg, v0['x'], v0['y'], v0['x']+36, v0['y']+30, 10, 0, os.path.join(OUT, ('08_voice_drag_%s.png' % spec)) if do_shots else None, midjs)
-    pg.wait_for_timeout(400)
+    vmid = drag(pg, v0['x'], v0['y'], v0['x']+36, v0['y']+30, 16, 0, os.path.join(OUT, ('08_voice_drag_%s.png' % spec)) if do_shots else None, midjs)
+    pg.wait_for_timeout(500)
     v1 = S()
-    VV.check(spec, '음성 대화방: 손으로 끌면 반응', v1['reacts']>=1, v1['reacts'])
+    VV.check(spec, '음성 대화방: 손으로 끌면 반응(윙크+wiggle+확대)', bool(vmid and vmid['drag'] and vmid['state']=='wink' and vmid['ring'] >= D*1.05 and v1['reacts']>=1), (vmid, v1['reacts']))
     # 도크로 복귀
     drag(pg, v1['x'], v1['y'], v0['dock']['cx'], v0['dock']['cy']); pg.wait_for_timeout(700)
     v2 = S()
