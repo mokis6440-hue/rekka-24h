@@ -169,7 +169,7 @@
       + kv('차종', 'cn-cartype', 'carType', '5톤 윙')
       + kv('차주(운전자)', 'cn-owner', 'owner', '홍길동')
       + kv('구난형 차량', 'cn-truck', 'truck', '82가0291')
-      + kv('구난 일시', 'cn-when', 'when', '2026.12.24 07:05')
+      + kv('구난 일시', 'cn-when', 'when', '2026.12.31 07:05')
       + kv('사고 장소', 'cn-place', 'place', '사고 장소')
       + ' </div>'
       + ' <div class="col">'
@@ -316,7 +316,7 @@
       + '<div class="bb">'
       + ' <div class="fld"><label>등록번호</label><input id="r819SupReg" data-r819f="biz.reg" type="text" autocomplete="off" placeholder="000-00-00000"></div>'
       + ' <div class="fld"><label>상호</label><input id="r819SupName" data-r819f="biz.name" type="text" autocomplete="off" placeholder="○○렉카"></div>'
-      + ' <div class="fld"><label>대표자</label><input id="r819SupCeo" data-r819f="biz.ceo" type="text" autocomplete="off" placeholder="홍길동"></div>'
+      + ' <div class="fld"><label>대표자</label><input id="r819SupCeo" data-r819f="biz.ceo" type="text" autocomplete="off" placeholder="레키친구"></div>'
       + ' <div class="fld"><label>사업장소재지</label><input id="r819SupAddr" data-r819f="biz.addr" type="text" autocomplete="off" placeholder="○○시 ○○구 ○○로 00"></div>'
       + ' <div class="fld"><label>업태 / 종목</label><input id="r819SupUptae" data-r819f="biz.uptae" type="text" autocomplete="off" placeholder="운송업 · 구난형 특수자동차">'
       + '   <span class="mini4"><button type="button" data-r819pick="biz" aria-label="사진 찍기">📷</button><button type="button" data-r819pick="biz:gal" aria-label="갤러리·내 서류함">🖼</button><button type="button" data-r819pick="biz:hand" aria-label="손글씨로 쓰기">✍️</button><button type="button" data-r819pick="biz:type" aria-label="문자로 직접 입력">⌨️</button></span></div>'
@@ -333,8 +333,8 @@
       + ' <div id="r819Vias"></div>'
       + ' <div class="trow" id="r819ViaAddRow"><label>경유지</label><div class="via1"><span class="tag">경유지</span><input id="r819ViaNew" type="text" autocomplete="off" placeholder="경유지 주소 (여러 곳은 추가)"></div><button type="button" class="addbtn" id="r819ViaAdd">+ 추가</button></div>'
       + ' <div class="trow"><label>도착지</label><div class="via1"><span class="tag d">도착지</span><input id="r819To" data-r819f="towTo" type="text" autocomplete="off" placeholder="OO정비공장"></div></div>'
-      + ' <div class="trow"><label>일시</label><div class="via1"><span class="tag o">시작</span><input id="r819Start" data-r819f="towStart" type="text" autocomplete="off" placeholder="2026.12.24 06:40"></div></div>'
-      + ' <div class="trow"><label></label><div class="via1"><span class="tag d">도착</span><input id="r819End" data-r819f="towEnd" type="text" autocomplete="off" placeholder="2026.12.24 07:05"></div></div>'
+      + ' <div class="trow"><label>일시</label><div class="via1"><span class="tag o">시작</span><input id="r819Start" data-r819f="towStart" type="text" autocomplete="off" placeholder="2026.12.31 06:40"></div></div>'
+      + ' <div class="trow"><label></label><div class="via1"><span class="tag d">도착</span><input id="r819End" data-r819f="towEnd" type="text" autocomplete="off" placeholder="2026.12.31 07:05"></div></div>'
       + '</div></div>';
     /* 요금 항목 입력 (옛 2/3 표준요금표 — 미입력만 펼침·채워지면 자동 접힘) */
     h += '<div class="rk820-subhd2" id="rk820FeeHead"><b>요금 항목</b><small>미입력만 펼침 · 채워지면 자동 접힘</small></div>';

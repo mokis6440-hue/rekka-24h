@@ -289,7 +289,7 @@
     +       '<div class="rk876-card">'
     +         '<div class="rk876-sig-head"><strong>현장 확인자 / 차주 서명</strong><span>손가락으로 크게 서명해 주세요</span></div>'
     +         '<label for="rk876SignerName">성명 (관계: 차주 / 기사 / 업체 담당자)</label>'
-    +         '<input id="rk876SignerName" type="text" placeholder="예: 홍길동 (기사)" autocomplete="off">'
+    +         '<input id="rk876SignerName" type="text" placeholder="예: 레키친구 (기사)" autocomplete="off">'
     +         '<label for="rk876SignerPhone">연락처 (선택)</label>'
     +         '<input id="rk876SignerPhone" type="tel" placeholder="예: 010-0000-0000" autocomplete="off">'
     +         '<label>전자 서명란</label>'

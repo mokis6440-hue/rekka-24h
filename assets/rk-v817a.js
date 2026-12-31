@@ -379,7 +379,7 @@
         + '<div class="rk817-en-inv-hd">🎟️ 정회원 초대</div>'
         + '<div class="rk817-en-inv-code">초대 코드 ' + esc(ENTRY.invite || '') + '</div>'
         + '<p class="rk817-en-hint">연대장님이 보낸 1회용 초대 링크예요. 이름과 차급을 넣으면 바로 등록·입장해요.</p>'
-        + '<input id="rk817InvName" type="text" maxlength="12" autocomplete="off" placeholder="이름 (예: 홍길동)" aria-label="이름">'
+        + '<input id="rk817InvName" type="text" maxlength="12" autocomplete="off" placeholder="이름 (예: 레키친구)" aria-label="이름">'
         + '<select id="rk817InvGrade" aria-label="차급"><option value="소형">소형</option><option value="대형">대형</option></select>'
         + '<button type="button" class="rk817-en-go" id="rk817InvJoin">초대 등록하고 입장</button>'
         + errLine + '</div>';

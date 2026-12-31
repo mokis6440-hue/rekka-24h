@@ -903,7 +903,8 @@
     d = d || dest(); if (!d) return '#';
     var nm = encodeURIComponent(d.name);
     var la = Number(d.lat).toFixed(5), ln = Number(d.lng).toFixed(5);
-    return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84';
+    /* v906 (107①) — 티맵 빈 검색창 방지: rGoName·rGoX·rGoY(목적지명·경도·위도)도 함께 넘겨 1터치 직행 */
+    return 'tmap://route?rGoName=' + nm + '&rGoX=' + ln + '&rGoY=' + la + '&goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84';
   }
   function webHrefFor(k, d) {
     k = k || 'kakao';
@@ -976,8 +977,9 @@
       return 'nmap://route/car?dlat=' + la + '&dlng=' + ln + '&dname=' + nm + '&appname=kr.rekka24h.rekka24h';
     }
     /* v902 (66번) — TMAP 좌표계 WGS84 명시(goalx=경도, goaly=위도) — 안드로이드 크롬 실폰 «티맵 연동안됨» 수리 */
-    if (and) return 'intent://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' + web + ';end';
-    return 'tmap://route?goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84';
+    var rgo = 'rGoName=' + nm + '&rGoX=' + ln + '&rGoY=' + la + '&goalname=' + nm + '&goalx=' + ln + '&goaly=' + la + '&reqCoordType=WGS84&resCoordType=WGS84';
+    if (and) return 'intent://route?' + rgo + '#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' + web + ';end';
+    return 'tmap://route?' + rgo;
   }
   function webHref(k) {
     return webHrefFor(k || S.nav, dest());

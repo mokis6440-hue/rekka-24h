@@ -133,7 +133,7 @@
       /* 위치 */
       + '<div class="rkr-f">'
       + '<span class="rkr-lb">사고 위치</span>'
-      + '<div class="rkr-loc"><input id="rkr-place" type="text" placeholder="예) 경부고속도로 서울방향 17km · 안산 나들목" autocomplete="off" aria-label="사고 위치">'
+      + '<div class="rkr-loc"><input id="rkr-place" type="text" placeholder="예) 경부고속도로 서울방향 17km · 한남 나들목" autocomplete="off" aria-label="사고 위치">'
       + '<button type="button" class="rkr-locbtn" id="rkr-loc">' + SVG.pin + '현재 위치</button></div>'
       + '<span class="rkr-hint" id="rkr-lochint">GPS 를 누르면 현재 위치 한글 주소가 함께 실려 전국 관제와 정확히 맞습니다.</span>'
       + '</div>'

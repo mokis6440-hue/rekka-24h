@@ -284,7 +284,7 @@
         '<div class="rk122-col">' +
           '<label class="rk122-chk" id="rk122AgreeLb"><input type="checkbox" id="rk122Agree"' + (S.agree ? ' checked' : '') + '><span>위 내용과 <b>작업 중 파손 면책</b>에 동의합니다</span></label>' +
           '<div class="rk122-2col">' +
-            '<label class="rk122-field"><span>성명 (선택)</span><input class="rk122-inp" id="rk122Name" type="text" placeholder="예: 홍길동 (차주)" autocomplete="off" value="' + esc(S.name) + '"></label>' +
+            '<label class="rk122-field"><span>성명 (선택)</span><input class="rk122-inp" id="rk122Name" type="text" placeholder="예: 레키친구 (차주)" autocomplete="off" value="' + esc(S.name) + '"></label>' +
             '<label class="rk122-field"><span>연락처 (선택)</span><input class="rk122-inp" id="rk122Phone" type="tel" placeholder="010-0000-0000" autocomplete="off" value="' + esc(S.phone) + '"></label>' +
           '</div>' +
           '<div class="rk122-voice" id="rk122Voice">' +

@@ -27,7 +27,7 @@
   var SWIPE_PX = 45;          /* 오른쪽 당기기 답장 임계선 (px) */
   var LP_MS = 500;            /* 롱프레스 컨텍스트 메뉴 (ms) */
   var REKKI_AV = 'assets/rekki-alpha/rk-alpha-idle.png';
-  var VOICE_SAMPLE = '시흥 목감동인데 승용차 견인 가능할까요?';
+  var VOICE_SAMPLE = '서울 강남 역삼동인데 승용차 견인 가능할까요?';
   var AI_REPLIES = [
     '네, 확인했어요. 그대로 도와드릴게요.',
     '좋아요, 말씀해 주신 대로 진행할게요.',
@@ -528,8 +528,8 @@
     S.lastDayKey = dayKey(base - 60000);
     appendMsgOnly('ai', '레키 여기 있어요! 새 대화방이에요.', base - 60000);
     appendMsgOnly('ai', '말풍선을 오른쪽으로 → 당기면 답장, 꾹 누르면 복사 · 답장 · 선택 · 이모지 메뉴가 열려요.', base - 40000);
-    appendMsgOnly('user', '시흥 목감동인데 견인 가능해?', base - 20000);
-    appendMsgOnly('ai', '네, 목감동 주변 견인 가능한 기사를 확인해 볼게요. 차종과 번호판을 알려 주세요.', base);
+    appendMsgOnly('user', '서울 강남 역삼동인데 견인 가능해?', base - 20000);
+    appendMsgOnly('ai', '네, 역삼동 주변 견인 가능한 기사를 확인해 볼게요. 차종과 번호판을 알려 주세요.', base);
   }
   function appendMsgOnly(role, text, ts) {
     var isUser = role === 'user';
@@ -720,7 +720,7 @@
   }
   function scheduleAiReply(text, quoted) {
     var reply;
-    if (/견인|트럭|출동/.test(text)) reply = '네, 목감동 기준 견인 기사님을 찾아볼게요. 차종과 번호판을 알려 주세요.';
+    if (/견인|트럭|출동/.test(text)) reply = '네, 강남 역삼동 기준 견인 기사님을 찾아볼게요. 차종과 번호판을 알려 주세요.';
     else if (/사고/.test(text)) reply = '사고 현장이시면 안전한 곳으로 먼저 이동해 주세요. 바로 출동 가능한 기사를 연결해 드릴게요.';
     else if (/방전|배터리/.test(text)) reply = '배터리 방전이면 점프 출동 가능해요. 지금 위치 그대로 계셔 주세요.';
     else if (/안녕|하이/.test(text)) reply = '안녕하세요! 오늘도 레키가 도와드릴게요.';

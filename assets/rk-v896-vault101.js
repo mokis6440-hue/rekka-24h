@@ -40,6 +40,7 @@
   var DB_NAME = 'rk101_vault', DB_VER = 1, STORE = 'items';
   var PF_KEY = 'rk101_profile_v1';
   var HIST_SCREEN = 'rk101', HIST_DETAIL = 'rk101d';
+  var HIST_AVM = 'rk101avm';   /* v906 (106) 캐릭터 고르기 목록 펼침 1겹(LIFO) */
   var NIGHT_START = 18 * 60 + 30, NIGHT_END = 6 * 60;  /* 18:30 ~ 06:00 (KST) */
 
   var KL = { photo: '사진', video: '영상', voice: '음성', doc: '서류' };
@@ -218,7 +219,7 @@
   var S = {
     built: false, items: [], used: 0, simUsed: 0,
     screen: null, detail: null, sel: {}, filter: { kind: 'all', event: 'all', date: 'all' },
-    hist: { screen: false, detail: false, hub: false },
+    hist: { screen: false, detail: false, hub: false }, avMode: '',
     camSeen: {}, camScans: 0, camSaved: 0,
     storage: { quota: 0, usage: 0, ok: false },
     profile: null, pfEdit: null,
@@ -563,7 +564,7 @@
                     '<button type="button" data-badge="guest">비회원</button>' +
                     '<button type="button" data-badge="member">정회원</button>' +
                   '</div></div>' +
-                  '<input class="rk101-inp" id="rk101PfNick" type="text" maxlength="24" placeholder="레키톡 닉네임 (예: 목감 렉카 아저씨)" autocomplete="off" aria-label="레키톡 닉네임">' +
+                  '<input class="rk101-inp" id="rk101PfNick" type="text" maxlength="24" placeholder="레키톡 닉네임 (예: 레키친구)" autocomplete="off" aria-label="레키톡 닉네임">' +
                   '<input class="rk101-inp rkhub-status" id="rk101PfStatus" type="text" maxlength="40" placeholder="한 줄 상태메시지 (예: 24시간 긴급출동)" autocomplete="off" aria-label="한 줄 상태메시지">' +
                 '</div>' +
               '</div>' +
@@ -588,7 +589,13 @@
                   '<button type="button" class="rkhub-av-btn" id="rkHubAvGal">' + IC.photo + '<span>갤러리</span></button>' +
                 '</div>' +
               '</div>' +
-              '<div class="rk101-avs" id="rk101PfIcons" role="listbox" aria-label="프로필 아바타 고르기 — 좌우로 밀어서 고르세요"></div>' +
+              /* v906 (106번) — 캐릭터 고르기: 처음엔 «직접 | 레키 | 사람 아이콘» 아이콘 3개만, 누르면 해당 목록이 펼쳐지고(LIFO) 다시 누르거나 뒤로가기로 접힘 */
+              '<div class="rkhub-av-modes" id="rk101PfModes" role="tablist" aria-label="캐릭터 고르기">' +
+                '<button type="button" class="rkhub-av-mode" data-avmode="direct" role="tab" aria-selected="false">' + IC.photo + '<b>직접</b><small>내 사진</small></button>' +
+                '<button type="button" class="rkhub-av-mode" data-avmode="rekki" role="tab" aria-selected="false"><img src="assets/rekki-avatars/r01_official_blue.webp" alt="" width="44" height="44" draggable="false"><b>레키</b><small>' + PF_RK_AVATARS.length + '종</small></button>' +
+                '<button type="button" class="rkhub-av-mode" data-avmode="people" role="tab" aria-selected="false"><img src="assets/avatars3d/01_cheeky_wink_tongue.webp" alt="" width="44" height="44" draggable="false"><b>사람 아이콘</b><small>' + PF_AVATARS.length + '종</small></button>' +
+              '</div>' +
+              '<div class="rk101-avs" id="rk101PfIcons" role="listbox" hidden aria-label="프로필 아바타 고르기 — 좌우로 밀어서 고르세요"></div>' +
               '<input type="file" id="rkHubAvCamFile" accept="image/*" capture="user" hidden>' +
               '<input type="file" id="rkHubAvGalFile" accept="image/*" hidden>' +
             '</section>' +
@@ -962,25 +969,32 @@
   }
   /* v900 — 3D 아바타 50종 좌우 스와이프 레일: 처음 한 번만 그리고, 선택 바뀔 때는 is-on 만 토글(스크롤 위치 유지) */
   function renderAvatarRail(curId) {
+    /* v906 (106번) — 처음엔 3개 아이콘(직접 | 레키 | 사람 아이콘)만. 선택한 목록만 펼쳐서 보여 준다 */
     var rail = id('rk101PfIcons');
     if (!rail) return;
-    if (rail.getAttribute('data-count') !== String(PF_ALL_AVATARS.length)) {
+    var mode = S.avMode || '';
+    if (!mode) { rail.hidden = true; rail.setAttribute('data-cur', ''); return; }
+    rail.hidden = false;
+    var key = mode + ':' + String(mode === 'rekki' ? PF_RK_AVATARS.length : PF_AVATARS.length);
+    if (rail.getAttribute('data-count') !== key) {
       var h = '';
-      for (var i = 0; i < PF_AVATARS.length; i++) {
-        var a = PF_AVATARS[i], on = (a.id === curId);
-        h += '<button type="button" class="rk101-avs-item' + (on ? ' is-on' : '') + '" data-icon="' + a.id + '" data-kind="3d" role="option" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="프로필 아바타 ' + a.n + '번">' +
-          '<img class="rk101-avs-img" src="' + a.src + '" alt="" width="72" height="72" ' + (i < 8 ? '' : 'loading="lazy" ') + 'decoding="async" draggable="false"></button>';
-      }
-      /* v901(64번) — 구분 라벨 + 공식 레키 캐릭터 31종 */
-      h += '<span class="rk901-avsep" role="presentation" aria-hidden="true"><b>레키</b>캐릭터 ' + PF_RK_AVATARS.length + '</span>';
-      for (var k = 0; k < PF_RK_AVATARS.length; k++) {
-        var ra = PF_RK_AVATARS[k], ron = (ra.id === curId);
-        h += '<button type="button" class="rk101-avs-item rk901-av-rk' + (ron ? ' is-on' : '') + '" data-icon="' + ra.id + '" data-kind="rekki" role="option" aria-selected="' + (ron ? 'true' : 'false') + '" aria-label="레키 아바타 ' + ra.n + '번 ' + ra.name + '">' +
-          '<img class="rk101-avs-img" src="' + ra.src + '" alt="" width="72" height="72" decoding="async" draggable="false"></button>';   /* 레키 31종 합 373KB — 바로 로드(스와이프 중 빈칸 0) */
+      if (mode === 'rekki') {
+        for (var k = 0; k < PF_RK_AVATARS.length; k++) {
+          var ra = PF_RK_AVATARS[k], ron = (ra.id === curId);
+          h += '<button type="button" class="rk101-avs-item rk901-av-rk' + (ron ? ' is-on' : '') + '" data-icon="' + ra.id + '" data-kind="rekki" role="option" aria-selected="' + (ron ? 'true' : 'false') + '" aria-label="레키 아바타 ' + ra.n + '번 ' + ra.name + '">' +
+            '<img class="rk101-avs-img" src="' + ra.src + '" alt="" width="72" height="72" decoding="async" draggable="false"></button>';
+        }
+      } else {
+        for (var i = 0; i < PF_AVATARS.length; i++) {
+          var a = PF_AVATARS[i], on = (a.id === curId);
+          h += '<button type="button" class="rk101-avs-item' + (on ? ' is-on' : '') + '" data-icon="' + a.id + '" data-kind="3d" role="option" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="프로필 아바타 ' + a.n + '번">' +
+            '<img class="rk101-avs-img" src="' + a.src + '" alt="" width="72" height="72" ' + (i < 6 ? '' : 'loading="lazy" ') + 'decoding="async" draggable="false"></button>';
+        }
       }
       rail.innerHTML = h;
-      rail.setAttribute('data-count', String(PF_ALL_AVATARS.length));
+      rail.setAttribute('data-count', key);
       rail.setAttribute('data-cur', curId);
+      rail.scrollLeft = 0;
     } else if (rail.getAttribute('data-cur') !== curId) {
       qa('.rk101-avs-item', rail).forEach(function (b) {
         var on = b.getAttribute('data-icon') === curId;
@@ -988,6 +1002,25 @@
       });
       rail.setAttribute('data-cur', curId);
     }
+    qa('#rk101PfModes .rkhub-av-mode').forEach(function (b) {
+      var on = b.getAttribute('data-avmode') === mode;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  function avModeClose() {
+    S.avMode = '';
+    qa('#rk101PfModes .rkhub-av-mode').forEach(function (b) { b.classList.remove('is-on'); b.setAttribute('aria-selected', 'false'); });
+    try { renderProfile(); } catch (e0) {}
+  }
+  function avModeSet(mode) {
+    if (mode === 'direct') { var fg = id('rkHubAvGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }   /* 직접 = 내 사진 업로드 */
+    if (mode && S.avMode === mode) mode = '';   /* 같은 아이콘을 다시 누르면 접힘 */
+    S.avMode = mode || '';
+    if (S.avMode && !histHas(HIST_AVM)) { try { histPush(HIST_AVM, function () { avModeClose(); }); } catch (e1) {} }
+    if (!S.avMode) { try { histRemove(HIST_AVM); } catch (e2) {} }
+    try { renderProfile(); } catch (e3) {}
+    try { if (S.avMode) { var cur = (S.profile && S.profile.icon) ? normIcon(S.profile.icon) : '01'; centerAvatar(cur, true); } } catch (e4) {}
+    try { window.__rk106AvMode = { mode: S.avMode, at: now() }; } catch (e5) {}
   }
   function centerAvatar(idv, raf) {
     var rail = id('rk101PfIcons'); if (!rail) return false;
@@ -1367,13 +1400,13 @@
     if (t.hasBiz) {
       var cat = S.hub.bizCat || classifyHubBiz((v.uptae || '') + ' ' + (v.jongmok || '')) || (S.profile && S.profile.biz && S.profile.biz.category) || '';
       h += '<div class="rkhub-fgroup"><div class="rkhub-fgroup-hd">내 사업자 <span class="rkhub-cat" id="rkHubBizCat"' + (cat ? '' : ' hidden') + '>' + (cat ? ('자동 분류 · ' + esc(cat)) : '') + '</span></div><div class="rkhub-fgrid2">' +
-        '<label class="rkhub-field"><span>상호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubBizName" data-f="bizName" type="text" maxlength="40" placeholder="예: 목감중고차" autocomplete="off" value="' + esc(v.bizName) + '"></label>' +
+        '<label class="rkhub-field"><span>상호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubBizName" data-f="bizName" type="text" maxlength="40" placeholder="예: 강남중고차" autocomplete="off" value="' + esc(v.bizName) + '"></label>' +
         '<label class="rkhub-field"><span>사업자번호 <b class="rkhub-req">*</b></span><input class="rk101-inp" id="rkHubBizNo" data-f="bizNo" type="text" inputmode="numeric" maxlength="14" placeholder="000-00-00000" autocomplete="off" value="' + esc(v.bizNo) + '"></label>' +
         '<label class="rkhub-field"><span>대표자</span><input class="rk101-inp" id="rkHubCeo" data-f="ceo" type="text" maxlength="24" placeholder="예: 목인수" autocomplete="off" value="' + esc(v.ceo) + '"></label>' +
         '<label class="rkhub-field"><span>업태</span><input class="rk101-inp" id="rkHubUptae" data-f="uptae" type="text" maxlength="30" placeholder="예: 소매업" autocomplete="off" value="' + esc(v.uptae) + '"></label>' +
         '<label class="rkhub-field"><span>종목</span><input class="rk101-inp" id="rkHubJongmok" data-f="jongmok" type="text" maxlength="40" placeholder="예: 중고자동차 매매업" autocomplete="off" value="' + esc(v.jongmok) + '"></label>' +
         '<label class="rkhub-field"><span>세금계산서 이메일</span><input class="rk101-inp" id="rkHubEmail" data-f="email" type="email" maxlength="60" placeholder="예: tax@example.com" autocomplete="off" value="' + esc(v.email) + '"></label>' +
-        '<label class="rkhub-field rkhub-field-full"><span>사업장 주소</span><input class="rk101-inp" id="rkHubAddr" data-f="addr" type="text" maxlength="80" placeholder="예: 경기도 시흥시 목감대로 1" autocomplete="off" value="' + esc(v.addr) + '"></label>' +
+        '<label class="rkhub-field rkhub-field-full"><span>사업장 주소</span><input class="rk101-inp" id="rkHubAddr" data-f="addr" type="text" maxlength="80" placeholder="예: 서울특별시 강남구 테헤란로 1" autocomplete="off" value="' + esc(v.addr) + '"></label>' +
         '</div></div>';
     }
     if (t.hasPlace) {
@@ -1963,6 +1996,10 @@
     var show = barVisible();
     if (tab.hidden === show) tab.hidden = !show;
     H().classList.toggle('rk101-bar-on', show);
+    /* v906 (93번) — 키보드(rk889-kb)가 올라와 하단 탭이 숨겨지더라도, 열린 «내 정보»·«보관함» 화면은 자동으로 닫지 않는다
+       (실폰에서 내 정보 입력칸 터치 → 키보드 → 화면이 홈으로 튕기던 버그). 탭만 숨기고 화면은 그대로 유지. */
+    var kbOnlyHide = !show && H().classList.contains('rk889-kb') && (S.screen === 'profile' || S.screen === 'vault');
+    if (kbOnlyHide) { renderTab(); return; }
     if (!show && S.screen && !S.holdScreen) {
       /* 홈 밖으로 나가면(대화방·카메라 등) 화면도 조용히 닫는다
          — v897: + 서랍 «현장 사진» 카드에서 «자체 보관함 열기» 로 연 경우(holdScreen)는 유지 */
@@ -2403,6 +2440,8 @@
       /* v900 51·52번 — 권한 배지(누를 때만 요청) · 아바타 사진 · 3단계 등록 흐름 */
       var pm = t.closest('[data-perm]');
       if (pm) { e.preventDefault(); requestPerm(pm.getAttribute('data-perm')); return; }
+      var avm = t.closest('#rk101PfModes .rkhub-av-mode');
+      if (avm) { e.preventDefault(); avModeSet(avm.getAttribute('data-avmode')); return; }
       if (t.closest('#rkHubAvCam')) { e.preventDefault(); var fc = id('rkHubAvCamFile'); if (fc) { fc.value = ''; fc.click(); } return; }
       if (t.closest('#rkHubAvGal')) { e.preventDefault(); var fg = id('rkHubAvGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
       if (t.closest('#rkHubOpenJoin')) {
@@ -2506,7 +2545,7 @@
     window.addEventListener('popstate', function (e) {
       if (!S.detail && !S.screen && !(S.hub && S.hub.av && S.hub.av.open)) return;
       var st = e && e.state;
-      if (st && st.rkTalk && (st.k === HIST_DETAIL || st.k === HIST_SCREEN || st.k === HIST_AV || st.k === HIST_HUB)) return;   /* 아직 우리 엔트리 · rkOnPop 이 pop */
+      if (st && st.rkTalk && (st.k === HIST_DETAIL || st.k === HIST_SCREEN || st.k === HIST_AV || st.k === HIST_HUB || st.k === HIST_AVM)) return;   /* 아직 우리 엔트리 · rkOnPop 이 pop */
       if (S.hub && S.hub.av && S.hub.av.open) { closeAvPhoto(true); return; }
       if (S.detail) { detailFromPop(); if (S.hist.detail) histRemove(HIST_DETAIL); S.hist.detail = false; }
       else if (S.screen) { if (S.hist.screen) { S.hist.screen = false; } screenFromPop(); }

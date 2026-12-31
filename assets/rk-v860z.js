@@ -1196,7 +1196,7 @@
           + '<label><span>내 차 (자동 채움)</span><input type="text" id="rk67Car" value="' + esc(carV) + '" placeholder="예: 5톤 메가트럭 · 82가0291"></label></div>';
       } else {
         fields = '<div id="rk67Fields"><label><span>연락처 <em style="color:#be123c;font-style:normal">필수</em></span><input type="tel" id="rk67Phone" inputmode="tel" autocomplete="tel" value="' + esc(ph) + '" placeholder="010-0000-0000"></label>'
-          + '<label><span>이름 (선택)</span><input type="text" id="rk67Name" autocomplete="name" placeholder="홍길동"></label></div>';
+          + '<label><span>이름 (선택)</span><input type="text" id="rk67Name" autocomplete="name" placeholder="레키친구"></label></div>';
       }
       h = '<div class="rk67-hd"><span class="rk67-prog" id="rk67Prog">3 / 3</span><span class="rk67-ttl" id="rk67Ttl">접수 확인</span></div>'
         + '<p class="rk67-sub">위치와 증상을 확인하고 바로 접수해요.</p>'

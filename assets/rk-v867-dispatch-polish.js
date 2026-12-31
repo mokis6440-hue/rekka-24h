@@ -178,7 +178,7 @@
     /* 한 줄 컴팩트 알약: ● 관제 중 · #123456  [✕] — id(#rk866PipCode/#rk866PipX) 유지 */
     p.innerHTML = '<span class="rk866-pip-dot" aria-hidden="true"></span>'
       + '<b class="rk867-pip-tx">관제 중 · #<i id="rk866PipCode">—</i></b>'
-      + '<button type="button" class="rk866-pip-x" id="rk866PipX" aria-label="관제 PIP 닫기">✕</button>';
+      + '<button type="button" class="rk866-pip-x" id="rk866PipX" aria-label="관제 미니창 닫기">✕</button>';
     p.setAttribute('data-rk867', '1');
     p.setAttribute('title', '탭하면 실시간 관제 화면 열기');
     S.pipCompact = true;
@@ -196,8 +196,12 @@
     var closed = null; try { closed = window.__rk67Closed; } catch (e0) {}
     var autoDone = !!(closed && closed.code && closed.at && (now() - closed.at) < 2500 && closed.at !== S.handledClosedAt);
     var pipOn = false; try { pipOn = !!(window.__rk866Pip && window.__rk866Pip.on); } catch (e1) {}
+    /* v906 — 방금 «관제 미니창» 버튼으로 실시간 관제를 연 경우: 자동 닫힘으로 오인해 홈으로 튕기지 않는다 */
+    var pipTap = null; try { pipTap = window.__rk906PipTap || null; } catch (ePt) {}
+    var fromPipTap = !!(pipTap && pipTap.at && (now() - pipTap.at) < 1200);
     if (autoDone) {
       S.handledClosedAt = closed.at;
+      if (fromPipTap) { try { window.__rk906PipTap = null; } catch (ePt2) {} return; }
       cleanToPip(closed.code);
       return;
     }

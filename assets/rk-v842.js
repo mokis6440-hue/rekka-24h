@@ -157,8 +157,8 @@
     f.setAttribute('aria-label', '경로 다시 찾기 — 출발지·도착지 입력');
     f.innerHTML = ''
       + '<div class="rk842-rf-hd"><b>출발지·도착지를 다시 확인해 주세요</b><span>지명을 직접 고치거나 [현위치]를 눌러 다시 찾아보세요</span></div>'
-      + '<label class="rk842-rf-row"><span>출발</span><input id="rk842RouteFrom" type="text" inputmode="text" enterkeyhint="next" placeholder="예) 시흥시 물왕동" aria-label="출발지"><button type="button" class="rk842-rf-here" id="rk842RouteHere" aria-label="출발지를 현재 위치로">📍 현위치</button></label>'
-      + '<label class="rk842-rf-row"><span>도착</span><input id="rk842RouteTo" type="text" inputmode="text" enterkeyhint="search" placeholder="예) 군포시 부곡동" aria-label="도착지"></label>'
+      + '<label class="rk842-rf-row"><span>출발</span><input id="rk842RouteFrom" type="text" inputmode="text" enterkeyhint="next" placeholder="예) 서울 강남구 역삼동" aria-label="출발지"><button type="button" class="rk842-rf-here" id="rk842RouteHere" aria-label="출발지를 현재 위치로">📍 현위치</button></label>'
+      + '<label class="rk842-rf-row"><span>도착</span><input id="rk842RouteTo" type="text" inputmode="text" enterkeyhint="search" placeholder="예) 서울 서초구 서초동" aria-label="도착지"></label>'
       + '<button type="submit" class="rk842-rf-go" id="rk842RouteGo">경로 찾기</button>';
     f.addEventListener('submit', function (e) {
       try { e.preventDefault(); } catch (e0) {}

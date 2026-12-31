@@ -104,13 +104,13 @@
   var BIZ_LABELS = { corp: '법인/상호', regNo: '사업자등록번호', ceo: '대표자', addr: '소재지', biz: '업태/종목', manager: '담당자', email: '세금계산서 메일', phone: '전화' };
   var BIZ_FIELDS = ['corp', 'regNo', 'ceo', 'addr', 'biz', 'manager', 'email', 'phone'];
   var MOCK_RECIPIENT = {
-    corp: '(주)한빛정밀', regNo: '000-00-00000', ceo: '홍길동', addr: '서울특별시 강서구 예시로 100',
-    biz: '제조업 / 정밀부품', manager: '김담당', email: 'tax@example.com', phone: '010-0000-0000'
+    corp: '(주)렉카연대', regNo: '000-00-00000', ceo: '레키친구', addr: '서울특별시 강남구 테헤란로 100',
+    biz: '운수업 / 견인·구난', manager: '담당자', email: 'tax@example.com', phone: '010-0000-0000'
   };
   /* 동명이인·복수 후보 — 전부 가칭·가짜 placeholder(실제 개인정보 0건) */
   var CANDIDATES = [
-    { id: 'cand_gumi', name: '김태중', tag: '(가칭)', region: '구미', corp: '개인사업자', regNo: '000-00-00001', ceo: '김태중', addr: '경상북도 구미시 예시로 10', biz: '운송업 / 화물', manager: '김태중', email: 'gumi-tax@example.com', phone: '010-0000-0001' },
-    { id: 'cand_dongtan', name: '김태중', tag: '(가칭)', region: '동탄', corp: '개인사업자', regNo: '000-00-00002', ceo: '김태중', addr: '경기도 화성시 예시로 20', biz: '운송업 / 화물', manager: '김태중', email: 'dongtan-tax@example.com', phone: '010-0000-0002' }
+    { id: 'cand_gumi', name: '레키친구', tag: '(가칭)', region: '강남', corp: '개인사업자', regNo: '000-00-00001', ceo: '레키친구', addr: '서울특별시 강남구 테헤란로 10', biz: '운송업 / 화물', manager: '레키친구', email: 'gangnam-tax@example.com', phone: '010-0000-0001' },
+    { id: 'cand_dongtan', name: '레키친구', tag: '(가칭)', region: '서초', corp: '개인사업자', regNo: '000-00-00002', ceo: '레키친구', addr: '서울특별시 서초구 서초대로 20', biz: '운송업 / 화물', manager: '레키친구', email: 'seocho-tax@example.com', phone: '010-0000-0002' }
   ];
 
   function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }

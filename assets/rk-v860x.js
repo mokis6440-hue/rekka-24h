@@ -895,7 +895,7 @@
     try {
       if (window.__talkCam && window.__talkCam.hasLiveStream && !window.__talkCam.hasLiveStream()) {
         var S = window.__talkCam.state || {};
-        if (S.open && !S.streamOff && (now() - (S.openedAt || 0) > 2500)) logUiErr('cam_no_stream', 'camera open but no live stream');
+        if (S.open && !S.streamOff && (now() - (S.openedAt || 0) > 2500)) logUiErr('cam_no_stream', '카메라 권한을 확인하거나 잠깐 뒤 다시 눌러 주세요 — 앨범에서 고르기로 사진을 고를 수 있어요');
       }
     } catch (e2) {}
   }

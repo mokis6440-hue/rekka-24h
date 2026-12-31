@@ -5426,7 +5426,9 @@
       return { kind: 'route', cmd: routeCmd, promise: state.routePromise || null };
     }
     /* 표준 요금표 — v906 (86·85번): 옛 3장 서류 세트(docset) 우회 제거 → 122번 4단계 동의서 · rk903 표준 요금 계산서 · 요금표 구간 체크 직결 (없을 때만 예전 docset 폴백) */
-    if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all) && !(intent && intent.params && intent.params.action === 'quote_calc')) {
+    /* v906 (105②) — «표준요금 알려줘» 같은 질문만으로는 서류 세트·접수번호·표(0원)를 열지 않는다(질문은 텍스트 답변·견적으로). 열기는 명시 동사가 있을 때만 */
+    var feeAskOnly = /(알려\s*줘|알려\s*주\s*세요|말해\s*줘|얼마|비용|궁금|뭐\s*야|무엇)/.test(all) && !/(띄워|보여|열어|켜|화면|전체|볼래|보자|크게|띄워)/.test(all);
+    if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && !feeAskOnly && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all) && !(intent && intent.params && intent.params.action === 'quote_calc')) {
       var dfp = null; try { dfp = rkDocSetPrefillText(text || q || cmd || ''); } catch (eDfp0) { dfp = null; }
       if (/(계산서|청구서)/.test(all) && !/요금표/.test(all)) {
         if (/(청구서|청구표)/.test(all) && !/(표준\s*요금\s*계산서|표준요금계산서|요금\s*계산서)/.test(all) && window.__rk903 && typeof window.__rk903.open === 'function') {
@@ -7581,11 +7583,12 @@
     speech: '음성인식 미지원', 'mic-denied': '크롬 권한 확인', 'mic-error': '마이크 오류', geo: '위치 권한 확인'
   };
   function vfbCauseLabel(reason, errName) {
+    /* v906 (105⑥) — 음성 오류 문구는 쉬운 한글만. NotAllowedError 같은 기술 오류 코드는 화면에 내보내지 않는다 */
     var en = String(errName || '').trim(), rs = String(reason || '').trim();
     var koR = VFB_CAUSE_KO[rs] || '';
-    if (en && VFB_CAUSE_KO[en]) return en + ' · ' + VFB_CAUSE_KO[en];
-    if (en) return en + (koR ? ' · ' + koR : '');
-    return koR || rs || '';
+    if (en && VFB_CAUSE_KO[en]) return VFB_CAUSE_KO[en];
+    if (koR) return koR;
+    return '';
   }
   function vfbHighlight() {
     try { if (typeWrap) { typeWrap.classList.remove('is-vfb-hl'); void typeWrap.offsetWidth; typeWrap.classList.add('is-vfb-hl'); } } catch (eHl0) {}
@@ -16148,7 +16151,7 @@
     daily:   { tag: '일상대화', ph: '편하게 말 걸어 보세요 — 상담·수다 모두 OK', ex: ['오늘 날씨 어때?', '안양에서 오산 5톤 견적', '이번 주에 뭐가 좋아?'] },
     route:   { tag: '지도',   ph: '여기에 출발지·도착지를 적거나 말씀하세요', ex: ['매송 IC에서 천안 IC까지', '수원역 가는 길'] },
     youtube: { tag: '유튜브', ph: '듣고 싶은 노래·영상을 적거나 말씀하세요', ex: ['이선희 소녀의 기도 틀어줘', '트로트 신나는 노래'] },
-    naver:   { tag: '네이버', ph: '네이버에서 찾을 내용을 적거나 말씀하세요', ex: ['안산 대형렉카 검색해줘', '주변 정비소 찾아줘'] },
+    naver:   { tag: '네이버', ph: '네이버에서 찾을 내용을 적거나 말씀하세요', ex: ['강남 대형렉카 검색해줘', '주변 정비소 찾아줘'] },
     cctv:    { tag: 'CCTV',   ph: '보고 싶은 도로를 적거나 말씀하세요', ex: ['경부고속도로 CCTV 보여줘', '6분할로 열어줘'] },
     fee:     { tag: '요금표', ph: '톤수와 거리를 적거나 말씀하세요', ex: ['5톤 30km 요금 얼마야', '야간 할증 포함 견적'] },
     docset:  { tag: '요금표', ph: '예: 350km 5구간 · 인력 2명 30만원', ex: ['350km 5구간', '인력 2명 30만원', '기타 깔깔이 4만원'] },
@@ -21351,9 +21354,9 @@
     if (sub) sub.textContent = '10초 입력 → 승인 대기 → 관리자 1터치 승인';
     var hf = '<div class="tr-pfld-card2"><div class="tr-pfld-top"><b>1단계 · 내 정보 입력</b><em>10초</em></div>'
       + '<div class="tr-reg-kinds">' + ['customer', 'shop', 'logistics'].map(function (k) { return '<button type="button" class="tr-reg-kind' + (regState.kind === k ? ' on' : '') + '" data-regkind="' + k + '">' + REG_KINDS[k] + '</button>'; }).join('') + '</div>'
-      + '<label class="tr-reg-field">이름(상호)<input id="regName" type="text" placeholder="예: 홍길동 / 행복렉카" autocomplete="off"></label>'
+      + '<label class="tr-reg-field">이름(상호)<input id="regName" type="text" placeholder="예: 레키친구 / OO렉카" autocomplete="off"></label>'
       + '<label class="tr-reg-field">연락처<input id="regPhone" type="tel" placeholder="010-0000-0000" autocomplete="off"></label>'
-      + '<label class="tr-reg-field">지역 (선택)<input id="regRegion" type="text" placeholder="예: 안산·화성" autocomplete="off"></label>'
+      + '<label class="tr-reg-field">지역 (선택)<input id="regRegion" type="text" placeholder="예: 강남·서초" autocomplete="off"></label>'
       + '<div class="tr-pfld-acts"><button type="button" class="tr-pfld-btn" id="regSubmit">승인 요청 보내기</button></div>'
       + (regState.msg ? '<p class="tr-pfld-note"><b>' + esc(regState.msg) + '</b></p>' : '')
       + '</div>';
@@ -21397,26 +21400,26 @@
      · 선택: 성함 · 차량번호 · 차종/톤수 · 운행 지역 · 가입 보험사
      · 저장: localStorage(rk_member_reg_v1 + 분류별 키) · 서버 payload(memberType · memberTypeLabel · memberTypeCustom) */
   var SU_FIELDS = [
-    { id: 'name', label: '성함', req: false, ph: '예) 홍길동', ac: 'name' },
+    { id: 'name', label: '성함', req: false, ph: '예) 레키친구', ac: 'name' },
     { id: 'tel', label: '연락처(전화번호)', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
     { id: 'car', label: '차량번호', req: false, ph: '예) 12가3456' },
     { id: 'model', label: '차종 / 톤수', req: false, ph: '예) 5톤 메가트럭' },
-    { id: 'area', label: '운행 지역', req: false, ph: '예) 경기 안산·시흥' },
+    { id: 'area', label: '운행 지역', req: false, ph: '예) 서울 강남·서초' },
     { id: 'ins', label: '가입 보험사', req: false, type: 'select', opts: RK_INSURERS_SHARED.map(function (x) { return x.name; }) }
   ];
   /* v848 보강 — 사업자 전용 칸: 사업자등록증 판독값이 가입 칸·서버 payload까지 그대로 들어간다 */
   var SU_BIZ_FIELDS = [
     { id: 'company', label: '상호(업체 이름)', req: false, ph: '예) 렉카연대 긴급출동 서비스', wide: true },
     { id: 'bizNo', label: '사업자번호', req: false, ph: '000-00-00000', fmt: 'bizno' },
-    { id: 'ceo', label: '대표자', req: false, ph: '예) 홍길동', ac: 'name' },
+    { id: 'ceo', label: '대표자', req: false, ph: '예) 레키친구', ac: 'name' },
     { id: 'tel', label: '연락처(전화번호)', req: true, type: 'tel', ph: '010-0000-0000', ac: 'tel' },
-    { id: 'bizAddr', label: '사업장 주소', req: false, ph: '예) 경기 안산시 …', wide: true },
+    { id: 'bizAddr', label: '사업장 주소', req: false, ph: '예) 서울 강남구 …', wide: true },
     { id: 'bizType', label: '업태', req: false, ph: '예) 운수업' },
     { id: 'bizItem', label: '종목', req: false, ph: '예) 견인·구난' },
     { id: 'email', label: '이메일', req: false, type: 'email', ph: '예) abc@example.com', ac: 'email', wide: true },
     { id: 'car', label: '차량번호', req: false, ph: '예) 12가3456' },
     { id: 'model', label: '차종 / 톤수', req: false, ph: '예) 5톤 메가트럭' },
-    { id: 'area', label: '운행 지역', req: false, ph: '예) 경기 안산·시흥' },
+    { id: 'area', label: '운행 지역', req: false, ph: '예) 서울 강남·서초' },
     { id: 'ins', label: '가입 보험사', req: false, type: 'select', opts: RK_INSURERS_SHARED.map(function (x) { return x.name; }) }
   ];
   /* v860z 65 — 관리자 rk-admin-44.js CATS 7종(+탁송)과 100% 같은 코드·라벨로 통일 */
@@ -22752,7 +22755,7 @@
         + '<label class="tr-su-wiz-f' + (miss.indexOf('tel') >= 0 ? ' is-miss' : '') + '"><span>전화번호 <em>필수</em></span>'
         + '<input id="su-tel" data-suf="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" value="' + telVal + '"' + (miss.indexOf('tel') >= 0 ? ' aria-invalid="true"' : '') + '></label>'
         + '<label class="tr-su-wiz-f"><span>이름 <i>선택</i></span>'
-        + '<input id="su-name" data-suf="name" type="text" autocomplete="name" placeholder="홍길동" value="' + nameVal + '"></label>'
+        + '<input id="su-name" data-suf="name" type="text" autocomplete="name" placeholder="레키친구" value="' + nameVal + '"></label>'
         + '<input type="hidden" id="su-car" data-suf="car" value="' + esc(suState.vals.car || '') + '">'
         + '<input type="hidden" id="su-wiz-acc" data-suf="wizAccident" value="' + esc(suState.vals.wizAccident || '') + '">'
         + '<input type="hidden" id="su-wiz-tak" data-suf="wizTaksong" value="' + esc(suState.vals.wizTaksong || '') + '">'
@@ -27519,7 +27522,17 @@
       var pg = 1; try { pg = (typeof ds !== 'undefined' && ds && ds.page != null) ? ds.page : 1; } catch (e0) {}
       var kind = (cmd && cmd.target) || (pg === 0 ? 'consent' : (pg === 2 ? 'invoice' : 'fee'));
       if (cur === 'docset' && (kind === 'consent' || kind === 'invoice' || kind === 'fee')) {
-        var ok = false; try { ok = dsOpenFull(kind); } catch (e1) {}
+        var ok = false;
+        /* v906 (105①) — 대화방 «표준 요금표 · 크게 보기» 바로가기 = 빈 하늘 배경·뒤로 가림 회귀 수리.
+           rk819 3장 세트(rk819-on)가 docset 화면을 소유하면 tickDocsetView 가 dsFull 을 즉시 닫아 버려
+           절반만 펼쳐진 채로 남았다. 직접 ?view=fee 로 들어온 것과 똑같이 «자동 100% 확장»(dsAutoExpand + ds-full)으로 연다. */
+        var owns819 = false; try { owns819 = !!(window.__rk819 && window.__rk819.ownsDocset && window.__rk819.ownsDocset()); } catch (e819o) {}
+        if (owns819) {
+          try { dsAutoExpand(); } catch (eAuto9) {}
+          try { if (root && root.classList) { root.classList.add('ds-full'); root.classList.add('is-deep'); } } catch (eCls9) {}
+          try { var pgN = (typeof ds !== 'undefined' && ds && ds.page != null) ? ds.page : 1; if (pgN === 0) kind = 'consent'; else if (pgN === 2) kind = 'invoice'; } catch (ePg9) {}
+          ok = true;
+        } else { try { ok = dsOpenFull(kind); } catch (e1) {} }
         if (ok) { out.kind = kind; out.full = true; out.reply = '네! ' + (kind === 'invoice' ? '표준요금계산서' : (kind === 'fee' ? '표준 요금표' : '구난동의서')) + '를 큰 화면으로 펼쳤어요. 손가락으로 더 키우면 확대돼요.'; }
         else { try { applySize('full'); out.full = true; } catch (e2) {} out.kind = 'fee'; out.reply = '네! 위 화면을 전체 화면으로 크게 펼쳤어요.'; }
       } else {

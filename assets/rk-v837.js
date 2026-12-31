@@ -737,7 +737,7 @@
       + '    <b class="rk837-garrow" aria-hidden="true">→</b>'
       + '    <div class="rk837-gstep"><b class="num">2</b><div><b>파일 선택</b><em>아래 버튼을 눌러 .vcf 파일 고르기</em></div></div>'
       + '    <b class="rk837-garrow" aria-hidden="true">→</b>'
-      + '    <div class="rk837-gstep"><b class="num">끝!</b><div><b>이름만 말하면 전화</b><em>“홍길동에게 전화”라고 말해 보세요</em></div></div>'
+      + '    <div class="rk837-gstep"><b class="num">끝!</b><div><b>이름만 말하면 전화</b><em>“레키친구에게 전화”라고 말해 보세요</em></div></div>'
       + '  </div>'
       + '  <p class="rk837-guide-line" id="rk837GuideLine">1. 연락처 → 내보내기(.vcf) → 2. 파일 선택 → 끝!</p>'
       + '  <input type="file" id="rk837VcfFile" accept=".vcf,text/vcard,text/x-vcard,text/directory" hidden aria-hidden="true">'

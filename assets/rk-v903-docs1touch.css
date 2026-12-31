@@ -333,4 +333,4 @@ html.rk71-min #chatPane .rk71-plus-item[data-kind="fare"] .rk71-plus-ico { backg
 }
 
 /* v906 — 100% 문서 화면이 떠 있는 동안 떠 있는 레키 구슬 숨김 */
-html[data-rk903-open="1"] #rkOrb { display: none !important; }
+/* v906 (steering #232060) — 100% 문서 화면에서도 완전 숨김 대신 상단 빈 자리 30px 초미니 콩알 구슬(겹침 0 · 1탭 음성) → 규칙은 rk-v906-orb.css «초미니 콩알» 절 */

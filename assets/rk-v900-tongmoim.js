@@ -154,12 +154,12 @@
   function seedTime(minAgo) { return hhmm(new Date(now() - (minAgo || 0) * 60000)); }
   function makeSeed() {
     var P = [
-      { id: 'm_jeonghun', name: '정훈', av: 'driver', color: '#2563eb', host: true, online: true, typing: true, dong: '목감동', gu: '시흥시', lat: 37.3895, lng: 126.8660, age: 0 },
-      { id: 'm_taesik', name: '태식', av: 'tow', color: '#f59e0b', cohost: true, online: true, dong: '매송동', gu: '화성시', lat: 37.4110, lng: 126.8740, age: 2 },
-      { id: 'm_minsu', name: '민수', av: 'truck', color: '#10b981', online: true, dong: '대야동', gu: '시흥시', lat: 37.4360, lng: 126.7900, age: 4 },
-      { id: 'm_youngchul', name: '영철', av: 'car', color: '#8b5cf6', online: false, dong: '신천동', gu: '시흥시', lat: 37.4420, lng: 126.7720, age: 12 },
-      { id: 'm_subin', name: '수빈', av: 'woman', color: '#ec4899', online: false, dong: '목감동', gu: '시흥시', lat: 37.3830, lng: 126.8600, age: 8 },
-      { id: 'm_gijun', name: '기준', av: 'man', color: '#14b8a6', online: true, dong: '월곶동', gu: '시흥시', lat: 37.3910, lng: 126.7460, age: 1 }
+      { id: 'm_jeonghun', name: '정훈', av: 'driver', color: '#2563eb', host: true, online: true, typing: true, dong: '역삼동', gu: '강남구', lat: 37.5006, lng: 127.0366, age: 0 },
+      { id: 'm_taesik', name: '태식', av: 'tow', color: '#f59e0b', cohost: true, online: true, dong: '서초동', gu: '서초구', lat: 37.4920, lng: 127.0077, age: 2 },
+      { id: 'm_minsu', name: '민수', av: 'truck', color: '#10b981', online: true, dong: '잠실동', gu: '송파구', lat: 37.5133, lng: 127.1001, age: 4 },
+      { id: 'm_youngchul', name: '영철', av: 'car', color: '#8b5cf6', online: false, dong: '합정동', gu: '마포구', lat: 37.5495, lng: 126.9137, age: 12 },
+      { id: 'm_subin', name: '수빈', av: 'woman', color: '#ec4899', online: false, dong: '역삼동', gu: '강남구', lat: 37.4992, lng: 127.0345, age: 8 },
+      { id: 'm_gijun', name: '기준', av: 'man', color: '#14b8a6', online: true, dong: '여의도동', gu: '영등포구', lat: 37.5219, lng: 126.9245, age: 1 }
     ];
     function cp(list) { return JSON.parse(JSON.stringify(list)); }
 
@@ -167,14 +167,14 @@
 
     /* ① 렉카/출동 — 배차 카드 + 영상 + 음성 + 인용 답장 + 댓글 */
     rooms.push({
-      id: 'r_tow', name: '렉카출동 목감권', module: 'tow', at: now() - 6 * 60000, unread: 2,
-      notice: '오늘 18시까지 목감·매송 출동 4건 완료 · 안전운전', noticeClosed: false, locOn: false,
-      dispatch: { no: '244552', from: '목감동', to: '당진IC', step: 2 },
+      id: 'r_tow', name: '렉카출동 강남권', module: 'tow', at: now() - 6 * 60000, unread: 2,
+      notice: '오늘 18시까지 강남·서초 출동 4건 완료 · 안전운전', noticeClosed: false, locOn: false,
+      dispatch: { no: '244552', from: '역삼동', to: '당진IC', step: 2 },
       members: cp(P), dms: {},
       msgs: [
         { id: 's1', who: 'rekki', type: 'text', bot: true, text: '수빈 님이 들어왔어요. 레키톡에서 반가워요!', time: seedTime(52) },
-        { id: 's2', who: 'm_jeonghun', type: 'text', text: '사장님, 목감 현장 도착 10분 남았어요.', time: seedTime(44) },
-        { id: 's3', who: 'me', type: 'text', text: '확인! 안전하게 와요. 윈치 체크도 부탁해요.', time: seedTime(41), quote: { who: 'm_jeonghun', text: '목감 현장 도착 10분 남았어요.' }, replies: [{ who: 'm_jeonghun', text: '윈치랑 크레인 둘 다 준비됐습니다.', time: seedTime(40) }] },
+        { id: 's2', who: 'm_jeonghun', type: 'text', text: '사장님, 역삼 현장 도착 10분 남았어요.', time: seedTime(44) },
+        { id: 's3', who: 'me', type: 'text', text: '확인! 안전하게 와요. 윈치 체크도 부탁해요.', time: seedTime(41), quote: { who: 'm_jeonghun', text: '역삼 현장 도착 10분 남았어요.' }, replies: [{ who: 'm_jeonghun', text: '윈치랑 크레인 둘 다 준비됐습니다.', time: seedTime(40) }] },
         { id: 's4', who: 'm_jeonghun', type: 'photo', photos: [0, 1], text: '현장 사진 먼저 올려요.', time: seedTime(38) },
         { id: 's5', who: 'm_taesik', type: 'voice', dur: 7, time: seedTime(34) },
         { id: 's6', who: 'm_jeonghun', type: 'video', dur: 20, videoUrl: 'assets/mini-tv-drive.mp4', text: '작업 영상 20초예요.', time: seedTime(30) },
@@ -184,19 +184,19 @@
 
     /* ② 가족 안심 — 기존 가족 모임·안심 위치 이관 */
     rooms.push({
-      id: 'r_family', name: '목감 가족 안심', module: 'family', at: now() - 18 * 60000, unread: 1,
+      id: 'r_family', name: '우리 가족 안심', module: 'family', at: now() - 18 * 60000, unread: 1,
       notice: '지민이 17시 학원 하원 · 엄마가 데리러 가요', noticeClosed: false, locOn: false, dispatch: null,
       members: [
-        { id: 'f_mom', name: '엄마', av: 'woman', color: '#ec4899', host: true, online: true, dong: '목감동', gu: '시흥시', lat: 37.3855, lng: 126.8625, age: 0 },
-        { id: 'f_dad', name: '아빠', av: 'man', color: '#0ea5e9', cohost: true, online: true, dong: '목감동', gu: '시흥시', lat: 37.3880, lng: 126.8640, age: 1 },
-        { id: 'f_jimin', name: '지민', av: 'kid', color: '#f59e0b', online: true, typing: false, dong: '목감동', gu: '시흥시', lat: 37.3802, lng: 126.8572, age: 0 },
-        { id: 'f_grand', name: '할머니', av: 'elder', color: '#8b5cf6', online: false, dong: '신천동', gu: '시흥시', lat: 37.4410, lng: 126.7740, age: 25 }
+        { id: 'f_mom', name: '엄마', av: 'woman', color: '#ec4899', host: true, online: true, dong: '역삼동', gu: '강남구', lat: 37.5012, lng: 127.0352, age: 0 },
+        { id: 'f_dad', name: '아빠', av: 'man', color: '#0ea5e9', cohost: true, online: true, dong: '역삼동', gu: '강남구', lat: 37.5020, lng: 127.0380, age: 1 },
+        { id: 'f_jimin', name: '지민', av: 'kid', color: '#f59e0b', online: true, typing: false, dong: '역삼동', gu: '강남구', lat: 37.4980, lng: 127.0300, age: 0 },
+        { id: 'f_grand', name: '할머니', av: 'elder', color: '#8b5cf6', online: false, dong: '합정동', gu: '마포구', lat: 37.5485, lng: 126.9150, age: 25 }
       ], dms: {},
       msgs: [
         { id: 'f1', who: 'rekki', type: 'text', bot: true, text: '지민 님이 들어왔어요. 가족 안심 톡방이에요!', time: seedTime(70) },
         { id: 'f2', who: 'f_mom', type: 'text', text: '지민아 오늘 몇 시에 끝나?', time: seedTime(66) },
         { id: 'f3', who: 'f_jimin', type: 'text', text: '4시 반이요! 친구랑 떡볶이 먹고 갈래요', time: seedTime(64), replies: [{ who: 'f_mom', text: '18시까지 집에!', time: seedTime(63) }] },
-        { id: 'f4', who: 'f_dad', type: 'text', text: '퇴근길에 목감역 들러서 데려올게.', time: seedTime(18) }
+        { id: 'f4', who: 'f_dad', type: 'text', text: '퇴근길에 강남역 들러서 데려올게.', time: seedTime(18) }
       ]
     });
 
@@ -205,36 +205,36 @@
       id: 'r_trade', name: '중고 화물차 직거래', module: 'trade', at: now() - 95 * 60000, unread: 0,
       notice: '계좌 이체 전 계기판·등록증 대조 필수', noticeClosed: false, locOn: false, dispatch: null,
       members: [
-        { id: 't_yongsik', name: '용식', av: 'truck', color: '#7c3aed', online: true, dong: '매송동', gu: '화성시', lat: 37.4090, lng: 126.8800, age: 3 },
-        { id: 't_seungwoo', name: '승우', av: 'driver', color: '#0ea5e9', online: true, dong: '목감동', gu: '시흥시', lat: 37.3860, lng: 126.8655, age: 0 },
-        { id: 't_daeho', name: '대호', av: 'man', color: '#10b981', online: false, dong: '월곶동', gu: '시흥시', lat: 37.3900, lng: 126.7500, age: 20 },
-        { id: 't_mikyoung', name: '미경', av: 'woman', color: '#ec4899', online: false, dong: '대야동', gu: '시흥시', lat: 37.4350, lng: 126.7920, age: 33 }
+        { id: 't_yongsik', name: '용식', av: 'truck', color: '#7c3aed', online: true, dong: '서초동', gu: '서초구', lat: 37.4930, lng: 127.0100, age: 3 },
+        { id: 't_seungwoo', name: '승우', av: 'driver', color: '#0ea5e9', online: true, dong: '역삼동', gu: '강남구', lat: 37.5000, lng: 127.0375, age: 0 },
+        { id: 't_daeho', name: '대호', av: 'man', color: '#10b981', online: false, dong: '여의도동', gu: '영등포구', lat: 37.5225, lng: 126.9260, age: 20 },
+        { id: 't_mikyoung', name: '미경', av: 'woman', color: '#ec4899', online: false, dong: '잠실동', gu: '송파구', lat: 37.5140, lng: 127.1020, age: 33 }
       ], dms: {},
       msgs: [
         { id: 't1', who: 'rekki', type: 'text', bot: true, text: '승우 님이 들어왔어요. 반가워요!', time: seedTime(120) },
         { id: 't2', who: 't_yongsik', type: 'photo', photos: [1, 0], text: '2019년 5톤 윙바디 · 12만km 실물 사진이에요.', time: seedTime(112) },
-        { id: 't3', who: 't_seungwoo', type: 'text', text: '시운전 가능한가요? 목감 쪽입니다.', time: seedTime(104) },
-        { id: 't4', who: 't_yongsik', type: 'text', text: '네, 매송에서 보시면 돼요. 매물 1,850만 원입니다.', time: seedTime(98) }
+        { id: 't3', who: 't_seungwoo', type: 'text', text: '시운전 가능한가요? 강남 쪽입니다.', time: seedTime(104) },
+        { id: 't4', who: 't_yongsik', type: 'text', text: '네, 서초에서 보시면 돼요. 매물 1,850만 원입니다.', time: seedTime(98) }
       ]
     });
 
     /* ④ 물류/회사 — 배차 카드 + 7명(레일 6 + +1) */
     rooms.push({
-      id: 'r_logi', name: '목감 물류 배송팀', module: 'logistics', at: now() - 40 * 60000, unread: 0,
+      id: 'r_logi', name: '강남 물류 배송팀', module: 'logistics', at: now() - 40 * 60000, unread: 0,
       notice: '오늘 2차 배송 13시 출발 · 차량 점검 완료', noticeClosed: false, locOn: false,
-      dispatch: { no: 'L-3318', from: '목감 물류센터', to: '안산 반월', step: 1 },
+      dispatch: { no: 'L-3318', from: '강남 물류센터', to: '송파 잠실', step: 1 },
       members: [
-        { id: 'l_giseok', name: '기석', av: 'driver', color: '#0d9488', online: true, dong: '목감동', gu: '시흥시', lat: 37.3870, lng: 126.8660, age: 0 },
-        { id: 'l_jaeyoung', name: '재영', av: 'truck', color: '#0ea5e9', online: true, dong: '목감동', gu: '시흥시', lat: 37.3840, lng: 126.8610, age: 1 },
-        { id: 'l_sora', name: '소라', av: 'woman', color: '#ec4899', online: true, dong: '대야동', gu: '시흥시', lat: 37.4340, lng: 126.7930, age: 2 },
-        { id: 'l_hyunwoo', name: '현우', av: 'man', color: '#f59e0b', online: false, dong: '월곶동', gu: '시흥시', lat: 37.3895, lng: 126.7480, age: 18 },
-        { id: 'l_byeongcheol', name: '병철', av: 'driver', color: '#8b5cf6', online: true, dong: '신천동', gu: '시흥시', lat: 37.4400, lng: 126.7730, age: 5 },
-        { id: 'l_mina', name: '민아', av: 'woman', color: '#14b8a6', online: false, dong: '매송동', gu: '화성시', lat: 37.4120, lng: 126.8760, age: 22 }
+        { id: 'l_giseok', name: '기석', av: 'driver', color: '#0d9488', online: true, dong: '역삼동', gu: '강남구', lat: 37.5008, lng: 127.0390, age: 0 },
+        { id: 'l_jaeyoung', name: '재영', av: 'truck', color: '#0ea5e9', online: true, dong: '역삼동', gu: '강남구', lat: 37.4985, lng: 127.0355, age: 1 },
+        { id: 'l_sora', name: '소라', av: 'woman', color: '#ec4899', online: true, dong: '잠실동', gu: '송파구', lat: 37.5125, lng: 127.1010, age: 2 },
+        { id: 'l_hyunwoo', name: '현우', av: 'man', color: '#f59e0b', online: false, dong: '여의도동', gu: '영등포구', lat: 37.5210, lng: 126.9255, age: 18 },
+        { id: 'l_byeongcheol', name: '병철', av: 'driver', color: '#8b5cf6', online: true, dong: '합정동', gu: '마포구', lat: 37.5500, lng: 126.9140, age: 5 },
+        { id: 'l_mina', name: '민아', av: 'woman', color: '#14b8a6', online: false, dong: '서초동', gu: '서초구', lat: 37.4910, lng: 127.0060, age: 22 }
       ], dms: {},
       msgs: [
         { id: 'l1', who: 'rekki', type: 'text', bot: true, text: '민아 님이 들어왔어요. 반가워요!', time: seedTime(58) },
         { id: 'l2', who: 'l_giseok', type: 'text', text: '2차 배송 13시 출발, 지금 출차합니다.', time: seedTime(46) },
-        { id: 'l3', who: 'l_sora', type: 'text', text: '안산 반월 도착 30분 전 연락 주세요.', time: seedTime(43) },
+        { id: 'l3', who: 'l_sora', type: 'text', text: '송파 잠실 도착 30분 전 연락 주세요.', time: seedTime(43) },
         { id: 'l4', who: 'me', type: 'text', text: '확인했습니다!', time: seedTime(40) }
       ]
     });
@@ -242,18 +242,18 @@
     /* ⑤ 일반/동호회 */
     rooms.push({
       id: 'r_club', name: '동호회 주말 산행', module: 'general', at: now() - 300 * 60000, unread: 0,
-      notice: '토요일 06:30 수원역 3번 출구 집결 · 등산화 필수', noticeClosed: false, locOn: false, dispatch: null,
+      notice: '토요일 06:30 서울역 3번 출구 집결 · 등산화 필수', noticeClosed: false, locOn: false, dispatch: null,
       members: [
-        { id: 'c_namgyu', name: '남규', av: 'man', color: '#0ea5e9', online: true, dong: '목감동', gu: '시흥시', lat: 37.3880, lng: 126.8630, age: 4 },
-        { id: 'c_hyerin', name: '혜린', av: 'woman', color: '#ec4899', online: true, dong: '매송동', gu: '화성시', lat: 37.4105, lng: 126.8730, age: 2 },
-        { id: 'c_doyoon', name: '도윤', av: 'man', color: '#10b981', online: false, dong: '수원시 영통구', short: '영통구', gu: '수원시', lat: 37.2570, lng: 127.0460, age: 30 },
-        { id: 'c_sera', name: '세라', av: 'woman', color: '#8b5cf6', online: false, dong: '대야동', gu: '시흥시', lat: 37.4365, lng: 126.7910, age: 40 },
-        { id: 'c_woojin', name: '우진', av: 'driver', color: '#f59e0b', online: true, dong: '목감동', gu: '시흥시', lat: 37.3850, lng: 126.8680, age: 1 }
+        { id: 'c_namgyu', name: '남규', av: 'man', color: '#0ea5e9', online: true, dong: '역삼동', gu: '강남구', lat: 37.5015, lng: 127.0340, age: 4 },
+        { id: 'c_hyerin', name: '혜린', av: 'woman', color: '#ec4899', online: true, dong: '서초동', gu: '서초구', lat: 37.4925, lng: 127.0085, age: 2 },
+        { id: 'c_doyoon', name: '도윤', av: 'man', color: '#10b981', online: false, dong: '서울역', short: '서울역', gu: '용산구', lat: 37.5410, lng: 126.9710, age: 30 },
+        { id: 'c_sera', name: '세라', av: 'woman', color: '#8b5cf6', online: false, dong: '잠실동', gu: '송파구', lat: 37.5150, lng: 127.0990, age: 40 },
+        { id: 'c_woojin', name: '우진', av: 'driver', color: '#f59e0b', online: true, dong: '역삼동', gu: '강남구', lat: 37.4998, lng: 127.0410, age: 1 }
       ], dms: {},
       msgs: [
         { id: 'c1', who: 'rekki', type: 'text', bot: true, text: '우진 님이 들어왔어요. 반가워요!', time: seedTime(320) },
         { id: 'c2', who: 'c_namgyu', type: 'text', text: '이번 주 토요일 관악산 코스 어때요?', time: seedTime(310) },
-        { id: 'c3', who: 'c_hyerin', type: 'text', text: '좋아요! 06:30 수원역 3번 출구요.', time: seedTime(305), replies: [{ who: 'c_doyoon', text: '등산화 꼭 챙겨요', time: seedTime(304) }, { who: 'c_namgyu', text: '점심은 김밥 조촐히!', time: seedTime(302) }] }
+        { id: 'c3', who: 'c_hyerin', type: 'text', text: '좋아요! 06:30 서울역 3번 출구요.', time: seedTime(305), replies: [{ who: 'c_doyoon', text: '등산화 꼭 챙겨요', time: seedTime(304) }, { who: 'c_namgyu', text: '점심은 김밥 조촐히!', time: seedTime(302) }] }
       ]
     });
 
@@ -303,7 +303,7 @@
     var p = profile();
     return {
       id: 'me', name: (p.nick || '나').slice(0, 12), av: PF_AV_MAP[p.icon] || 'man', color: p.color || '#0ea5e9',
-      online: true, dong: '목감동', short: '목감동', gu: '시흥시', lat: 37.3868, lng: 126.8636, age: 0, mine: true
+      online: true, dong: '역삼동', short: '역삼동', gu: '강남구', lat: 37.5006, lng: 127.0366, age: 0, mine: true
     };
   }
   var REKKI = { id: 'rekki', name: '레키', av: 'rekkitruck', color: '#2563eb' };
@@ -401,7 +401,7 @@
                 '<header class="rk900-chd"><b>새 톡방 만들기</b><button type="button" class="rk900-icb" data-a="create-x" aria-label="방 만들기 닫기">' + IC.x + '</button></header>' +
                 '<p class="rk900-clb">1탭으로 방 종류를 고르세요</p>' +
                 '<div class="rk900-modgrid" id="rk900ModGrid"></div>' +
-                '<input id="rk900CreateName" class="rk900-cinput" type="text" maxlength="24" placeholder="톡방 이름 (예: 목감 렉카 출동방)" aria-label="톡방 이름">' +
+                '<input id="rk900CreateName" class="rk900-cinput" type="text" maxlength="24" placeholder="톡방 이름 (예: 강남 렉카 출동방)" aria-label="톡방 이름">' +
                 '<button type="button" class="rk900-cbtn" id="rk900CreateGo" data-a="create-go">톡방 만들기</button>' +
               '</div>' +
             '</div>' +
@@ -562,7 +562,7 @@
     var inp = id('rk900CreateName');
     if (inp) {
       var M = MODULES[S.createModule];
-      inp.placeholder = '톡방 이름 (예: ' + ({ general: '주말 등산 모임', tow: '목감 렉카 출동방', trade: '5톤 윙바디 직거래', logistics: '물류 배송팀', family: '우리 가족' }[S.createModule]) + ')';
+      inp.placeholder = '톡방 이름 (예: ' + ({ general: '주말 등산 모임', tow: '강남 렉카 출동방', trade: '5톤 윙바디 직거래', logistics: '물류 배송팀', family: '우리 가족' }[S.createModule]) + ')';
     }
   }
   function createRoom() {

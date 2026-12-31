@@ -144,7 +144,7 @@
       +   '<div class="rk817c-bx-card">'
       +     '<div class="rk817c-bx-2hd"><b><em>방법 ②</em>✍️ 손으로 직접 입력 (터치)</b><span>각 칸을 톡 눌러 입력</span></div>'
       +     '<label class="rk817c-bx-f"><span>상호명</span><input id="rk817cBizName" type="text" autocomplete="off" placeholder="○○렉카"></label>'
-      +     '<label class="rk817c-bx-f"><span>대표자</span><input id="rk817cBizCeo" type="text" autocomplete="off" placeholder="홍길동"></label>'
+      +     '<label class="rk817c-bx-f"><span>대표자</span><input id="rk817cBizCeo" type="text" autocomplete="off" placeholder="레키친구동"></label>'
       +     '<label class="rk817c-bx-f"><span>사업자등록번호</span><input id="rk817cBizNo" type="text" inputmode="numeric" autocomplete="off" placeholder="000-00-00000"></label>'
       +     '<label class="rk817c-bx-f"><span>연락처</span><input id="rk817cBizTel" type="text" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label>'
       +     '<label class="rk817c-bx-f"><span>사업장 주소</span><input id="rk817cBizAddr" type="text" autocomplete="off" placeholder="○○시 ○○구 ○○로 00"></label>'

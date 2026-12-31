@@ -303,7 +303,7 @@
           '</div>' +
           '<label class="rk897-chk" id="rk897CnAgreeLb"><input type="checkbox" id="rk897CnAgree"><span>위 내용과 <b>작업 중 파손 면책</b>에 동의합니다</span></label>' +
           '<label class="rk897-cn-lb" for="rk897CnName">성명 (선택)</label>' +
-          '<input class="rk897-inp" id="rk897CnName" type="text" placeholder="예: 홍길동 (차주)" autocomplete="off">' +
+          '<input class="rk897-inp" id="rk897CnName" type="text" placeholder="예: 레키친구 (차주)" autocomplete="off">' +
           '<label class="rk897-cn-lb" for="rk897CnPhone">연락처 (선택)</label>' +
           '<input class="rk897-inp" id="rk897CnPhone" type="tel" placeholder="예: 010-0000-0000" autocomplete="off">' +
           '<label class="rk897-cn-lb">전자 서명란</label>' +

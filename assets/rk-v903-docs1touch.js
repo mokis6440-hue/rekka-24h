@@ -401,7 +401,7 @@
             '<div class="rk903-auto-r"><span class="rk903-tag">일시</span><div class="rk903-af-l"><b>' + esc(fmtTs(new Date())) + '</b><span>지금 자동 기록</span></div></div>' +
             '<div class="rk903-auto-r"><span class="rk903-tag">차량</span><div class="rk903-af-l' + (hasCar() ? '' : ' is-empty') + '"><b>' + esc(hasCar() ? (ST.car.plate || '내 차량') : '내 차량 미등록') + '</b><span>' + esc(hasCar() ? (carDetail() || '내 정보 차량') : '내 정보에서 차량을 등록하면 자동으로 들어와요') + '</span></div></div>' +
           '</div>' +
-          '<label class="rk903-field"><span>현장 위치</span><input class="rk903-inp" id="rk903Place" type="text" placeholder="예: 시흥시 목감동 · 영동고속도로 17km" autocomplete="off" value="' + esc(ST.place) + '"></label>' +
+          '<label class="rk903-field"><span>현장 위치</span><input class="rk903-inp" id="rk903Place" type="text" placeholder="예: 서울 강남구 역삼동 · 경부고속도로 17km" autocomplete="off" value="' + esc(ST.place) + '"></label>' +
         '</div>' +
         '<div class="rk903-col">' +
           '<div class="rk903-lb">현장 유형 — 1탭이면 다음 단계로 넘어가요</div>' +
@@ -608,7 +608,7 @@
   /* ── 2/3 (서류 스캔) ────────────────────────────────────────────────── */
   function scanFieldsOf(kind) {
     if (kind === 'car') return [['plate', '차량번호', '예: 87더9902'], ['model', '차종', '예: 포터2'], ['year', '연식', '예: 2019'], ['ton', '톤수', '예: 1']];
-    if (kind === 'card') return [['name', '이름', '예: 홍길동'], ['company', '회사', '예: 렉카연대'], ['phone', '전화', '010-0000-0000'], ['email', '이메일', '']];
+    if (kind === 'card') return [['name', '이름', '예: 레키친구'], ['company', '회사', '예: 렉카연대'], ['phone', '전화', '010-0000-0000'], ['email', '이메일', '']];
     if (kind === 'note') return [['text', '적은 글', '읽은 내용을 여기에']];
     return [['name', '상호', '예: 렉카연대'], ['regNo', '사업자등록번호', '예: 348-12-03479'], ['ceo', '대표자', '예: 목인수'], ['addr', '주소', ''], ['email', '계산서 이메일', ''], ['phone', '전화', '']];
   }

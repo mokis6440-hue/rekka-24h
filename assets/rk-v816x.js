@@ -483,7 +483,7 @@
     { cat: '크레인·붐', ico: '🏗️', name: '카고크레인 4.5m 붐', sub: '장비 상태 좋음 · 영상 확인', won: '협의', vid: '한 바퀴 360°' },
     { cat: '부품·유압', ico: '⚙️', name: '윙바디 유압 실린더 (중고)', sub: '5톤용 · 누유 없음', won: '협의', vid: '동작 영상' },
     { cat: '공구·용품', ico: '🧰', name: '전동 윈치 · 체인블록 세트', sub: '현장 출동용 공구 일체', won: '협의', vid: '사용 영상' },
-    { cat: '구해요', ico: '🙋', name: '포터 윈치 견인차 구해요', sub: '경기 화성·안산 · 예산 협의', won: '구해요', vid: '요청' }
+    { cat: '구해요', ico: '🙋', name: '포터 윈치 견인차 구해요', sub: '서울 강남·서초 · 예산 협의', won: '구해요', vid: '요청' }
   ];
   function mktHtml() {
     var cats = MKT_CATS.map(function (c, i) { return '<button type="button" class="mkt-cat' + (i === 0 ? ' on' : '') + '" data-mktcat="' + c + '">' + c + '</button>'; }).join('');

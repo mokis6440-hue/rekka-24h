@@ -473,6 +473,8 @@
   function obstaclesOther() {
     var out = [];
     ['#rk104Top', '#rk104Panel', '#rk104Dock', '.rk104-panel', '.rk104-dock', '.rk104-top', '.rk900-comp', '.rk900-lhd', '.rk900-rooms', '.rk900-lmeta', '#rk101Tab', '.rk71-head', '#inputBar', '.tr-appbar'].forEach(function (s) { pushEl(out, q(s), 1); });
+    /* v906 (steering #232112) — 출동접수·관제 지도의 «고객님»·«레키 기사님» 라벨·핀을 덮지 않도록 회피 목록에 넣는다 */
+    try { qa('#goNow .dv-pin-lb, #goNow .dv-pin-ic, #goNow .dv-pin-c, #goNow .dv-eta-gps, #goNow .dv-radar-status, #goNow .dv-symchip, #goNow .dv-sheeth, #goNow .dv-btm, #goNow button, #goNow a').forEach(function (e) { pushEl(out, e, 1); }); } catch (eGn) {}
     return out;
   }
   function sigOf(obs) {

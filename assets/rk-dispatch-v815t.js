@@ -441,11 +441,15 @@
   function dvRenderRadar() {
     var svg = $('dvRadarSvg'); if (svg) svg.innerHTML = radarMarkup(V.radar, { labels: true });
     var st = $('dvRadarStatus'), tx = $('dvRadarTx');
+    /* v906 (105④) — 위치 미연결(GPS 없음)이면 핀·«1차 5km 반경 이내 관제 중» 배지 숨김 */
+    var _noLoc = true;
+    try { var _gp = window.__goNowPos; _noLoc = !(_gp && isFinite(_gp.lat) && isFinite(_gp.lng)); } catch (eNl) {}
+    try { var _gn = $('goNow'); if (_gn) _gn.classList.toggle('rk906-noloc', _noLoc); } catch (eNl2) {}
     if (st) {
-      st.hidden = !(V.radar > 0);
+      st.hidden = !(V.radar > 0) || _noLoc;
       st.classList.toggle('is-l1', V.radar === 1); st.classList.toggle('is-l2', V.radar === 2); st.classList.toggle('is-l3', V.radar === 3);
     }
-    if (tx) tx.textContent = V.radar > 0 ? RADAR_TX[V.radar] : '';
+    if (tx) tx.textContent = (V.radar > 0 && !_noLoc) ? RADAR_TX[V.radar] : '';
     dvRenderTrackRadar();
     try { window.__rk815tRadarDom = { level: V.radar, r1: document.querySelectorAll('.dv-ring-1').length, r2: document.querySelectorAll('.dv-ring-2').length, r3: document.querySelectorAll('.dv-ring-3').length, sector: document.querySelectorAll('.dv-sector').length }; } catch (e0) {}
   }

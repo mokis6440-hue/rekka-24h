@@ -150,36 +150,33 @@
 
   /* ══ ④ 119 — 공지사항 TV 카드: 클린 순찰 레키 썸네일 교체 ══════════════════ */
   function swapTv() {
+    /* v906 (103번) — 대문 3/10 «공지사항 TV» 카드: v905 정지 썸네일 교체를 되돌리고 이전 재생 영상(v904) 복구.
+       · 카드 가운데일 때 <video muted autoplay loop> 가 실제로 재생된다(정지 스틸로 바꿔치기하지 않음).
+       · 포스터(로딩 중/옆 카드)만 새 공식 썸네일 TV_ASSET 유지 */
     var card = document.querySelector('#pfDeck .tr-pf-card[data-pf="ai"]');
     if (!card) return false;
-    if (card.getAttribute('data-rk889-tv') === '1' && card.querySelector('.rk889-reel-still')) return false;
+    if (card.getAttribute('data-rk906-tvplay') === '1') return false;
     var poster = card.querySelector('.tr-pf-poster');
     if (poster) poster.setAttribute('src', TV_ASSET);
     var reel = card.querySelector('video.tr-pf-reel');
-    if (reel && reel.parentNode) {
-      var img = document.createElement('img');
-      img.className = 'tr-pf-reel rk889-reel-still';
-      img.setAttribute('src', TV_ASSET);
-      img.setAttribute('alt', '');
-      img.setAttribute('draggable', 'false');
-      img.setAttribute('decoding', 'async');
-      img.setAttribute('aria-hidden', 'true');
-      img.addEventListener('error', function () {
-        var tries = Number(img.getAttribute('data-tvtry') || '0');
-        if (tries === 0) { img.setAttribute('data-tvtry', '1'); img.setAttribute('src', TV_FALLBACK); }
-        else if (tries === 1) { img.setAttribute('data-tvtry', '2'); img.setAttribute('src', TV_FALLBACK + '&r=' + Date.now()); }
-        else { img.setAttribute('data-tvtry', '3'); img.style.display = 'none'; try { card.setAttribute('data-rk889-tverr', '1'); } catch (eT) {} }
-        S.tvRetries = (S.tvRetries || 0) + 1;
-      }, true);
-      reel.parentNode.replaceChild(img, reel);
+    if (reel) {
+      var srcEl = reel.querySelector('source');
+      if ((!srcEl && !reel.getAttribute('src')) || (srcEl && !srcEl.getAttribute('src'))) {
+        var vid = 'assets/rekki-60s-silent.mp4?v=842p';
+        if (srcEl) srcEl.setAttribute('src', vid); else reel.setAttribute('src', vid);
+      }
+      try { reel.muted = true; reel.loop = true; reel.playsInline = true; var pr = reel.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
     }
     var bg = card.querySelector('.tr-pf-reelbg');
     if (bg) { try { bg.style.display = 'none'; } catch (e0) {} }
     try {
       var T = window.__talk;
-      if (T && T.PF_INDEX && T.PF_INDEX['ai']) { T.PF_INDEX['ai'].poster = TV_ASSET; T.PF_INDEX['ai'].video = ''; }
+      if (T && T.PF_INDEX && T.PF_INDEX['ai']) {
+        if (!T.PF_INDEX['ai'].video) T.PF_INDEX['ai'].video = 'assets/rekki-60s-silent.mp4?v=842p';
+        T.PF_INDEX['ai'].poster = 'assets/rekki-60s-silent-poster.jpg?v=805';
+      }
     } catch (e1) {}
-    card.setAttribute('data-rk889-tv', '1');
+    card.setAttribute('data-rk906-tvplay', '1');
     S.tvSwaps++;
     return true;
   }

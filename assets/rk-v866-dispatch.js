@@ -542,8 +542,8 @@
       + '<circle cx="206" cy="192" r="142" fill="none" stroke="#0ea5e9" stroke-width="1.2" opacity=".2"/>'
       + '<path d="M 206 192 C 258 162, 296 142, 338 122" fill="none" stroke="#0ea5e9" stroke-width="4" stroke-dasharray="8 8" opacity=".7" stroke-linecap="round"/>'
       + '<g font-family="Pretendard, Noto Sans KR, sans-serif" font-size="12.5" font-weight="800" fill="#5d7993">'
-      + '<text x="58" y="206">목감동</text><text x="282" y="112">수암동</text><text x="300" y="356">물왕동</text>'
-      + '<text x="62" y="358">조남동</text><text x="294" y="178">목감IC</text>'
+      + '<text x="58" y="206">역삼동</text><text x="282" y="112">서초동</text><text x="300" y="356">물왕동</text>'
+      + '<text x="62" y="358">잠실동</text><text x="294" y="178">강남IC</text>'
       + '</g>'
       + '</svg>';
   }
@@ -946,7 +946,7 @@
       var barCls = 'rk866-donebar' + (personal ? ' is-personal' : '');
       bar.className = barCls;
       bar.innerHTML = '<a class="rk866-dbtn rk866-dbtn-call" id="rk866DoneCall" href="tel:15994984" aria-label="1599-4984 전화 연결">' + (personal ? '📞 1599-4984 전화 연결' : '📞 전화') + '</a>'
-        + '<button type="button" class="rk866-dbtn rk866-dbtn-pip" id="rk866DonePip" aria-label="관제 PIP 열기">🖥 관제 PIP</button>'
+        + '<button type="button" class="rk866-dbtn rk866-dbtn-pip" id="rk866DonePip" aria-label="관제 미니창 열기">🖥 관제 미니창</button>'
         + '<button type="button" class="rk866-dbtn rk866-dbtn-back" id="rk866DoneBack" aria-label="뒤로 — 홈으로">← 뒤로</button>';
       body.appendChild(bar);
     }
@@ -963,9 +963,13 @@
     if (t.closest('#rk866DonePip')) {
       e.preventDefault(); e.stopPropagation();
       var code = ''; try { code = String(window.__rk67.state().code || ''); } catch (e2) {}
-      try { window.__rk67.close(); } catch (e3) {}
+      /* v906 — [관제 미니창] 1탭: 홈으로 튕기지 않고 바로 실시간 관제 화면(③)을 연다.
+         rk867 on67Closed 가 «자동 닫힘»으로 오인해 cleanToPip(홈 튕김)하지 않도록 표시를 남긴다. */
+      try { window.__rk906PipTap = { at: Date.now(), code: code || '' }; } catch (e6) {}
       try { if (window.__rk815t && window.__rk815t.closeSheet) window.__rk815t.closeSheet(true); } catch (e4) {}
+      try { window.__talk.openGoNow({}); } catch (e7) {}
       try { if (window.__rk815t && window.__rk815t.setStep) window.__rk815t.setStep(3); } catch (e5) {}
+      try { window.__rk67.close(); } catch (e3) {}
       showPip(code || (S.lastSubmit && S.lastSubmit.id) || '');
       return;
     }
@@ -978,9 +982,9 @@
     d.id = 'rk866Pip';
     d.setAttribute('role', 'button');
     d.setAttribute('tabindex', '0');
-    d.setAttribute('aria-label', '관제 PIP — 실시간 관제 화면 열기');
+    d.setAttribute('aria-label', '관제 미니창 — 실시간 관제 화면 열기');
     d.innerHTML = '<span class="rk866-pip-dot"></span><span><b>● 관제 중 · 접수 #<i id="rk866PipCode">—</i></b><span>탭하면 실시간 관제 화면 열기</span></span>'
-      + '<button type="button" class="rk866-pip-x" id="rk866PipX" aria-label="관제 PIP 닫기">✕</button>';
+      + '<button type="button" class="rk866-pip-x" id="rk866PipX" aria-label="관제 미니창 닫기">✕</button>';
     document.body.appendChild(d);
     d.addEventListener('click', function (e) {
       var t = e.target;

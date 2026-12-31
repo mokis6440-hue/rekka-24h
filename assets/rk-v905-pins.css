@@ -170,3 +170,23 @@ html body #rk872Root.rk872-root.rk-shell .rk872-top .rk872-loc{
 }
 /* 대기 알약은 CCTV 안(영상 위)으로 — 옛 칩자리(56px) 여백 제거 */
 html body #rk872Root.rk872-root.rk-shell .rk872-layer .rk872-pill{ margin-top: 14px !important; }
+
+/* ══ v906 (107②) — «렛츠고 레키» 빨간 지도 핀 살아 있는 눈 깜빡임 (2.6초 주기 · 잠깐 감았다 뜨는 스퀴시) ══ */
+@keyframes rk906PinBlink{
+  0%, 82%, 100%{ transform: rotate(0deg) scale(1, 1); }
+  85%{ transform: rotate(-1.2deg) scale(1.02, .93); }
+  88%{ transform: rotate(0deg) scale(1, 1); }
+  91%{ transform: rotate(1deg) scale(1.01, .95); }
+  94%{ transform: rotate(0deg) scale(1, 1); }
+}
+html body #goNow .gn-map-pin#gnPin img,
+html body #rk872Map .rk872-pin,
+html body #rk872Root .rk872-pin,
+img[src*="rekki_map_pin_red"]{
+  animation: rk906PinBlink 2.6s ease-in-out infinite !important;
+  transform-origin: 50% 88% !important;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce){
+  html body #goNow .gn-map-pin#gnPin img, html body #rk872Map .rk872-pin, html body #rk872Root .rk872-pin, img[src*="rekki_map_pin_red"]{ animation: none !important; }
+}

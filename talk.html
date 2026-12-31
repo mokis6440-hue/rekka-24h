@@ -25,10 +25,10 @@
 <!-- v815w — 2026-12-22: ⑰차 미리보기(로컬 전용·배포 보류) 홈 부채꼴 캐러셀 중복 카드 숨김 — «날씨»(16/20 → 15/20 네이버 안에 포함) · «레키와 대화»(20/20 → 하단 [톡으로 말하기]·[말로 다 한다] 버튼과 중복) 추가 숨김(«견인 구난·표준요금계산서» 9/20은 v815k에 이미 숨김 · PF_HIDDEN_KEYS) · 카운터·점·좌우 이웃 카드 = 화면에 보이는 카드 기준(PF_VISIBLE_ORDER · 1/15~15/15 · 2/15 견인·구난 · 3/15 공지사항 TV) · 카드 데이터·기능·음성·폴더·즐겨찾기·원터치 세트 100% 유지 → rk-v815w.css -->
 <!-- v815v — 2026-12-21: ⑯차 미리보기(로컬 전용·배포 보류) 상단 2줄 → 1줄 통합([🏠] · 가로 스크롤: ★ 내 모음 + 카테고리 + 🔒 관리자 + 💬 피드백 · [가+ 큰글씨] · [↻] · 구 탭 칩 줄 숨김) · 홈 부채꼴 위젯 카드 +10~15% 확대 · 공지사항 TV 영상 꽉 채움(object-fit:cover · 검은 레터박스 0) + 투명 유리 상단/4탭 플로팅 + 자동 축소 비율 유지 · 전체화면 영상(공지 TV · CCTV 확대)에서만 상단 바 투명 숨김 + 화면 톡 토글 · 사고제보 영상 올리기 2버튼(<label for> 바로 영상 촬영 / 앨범에서 선택) → rk-v815v.css · rk-v815v.js -->
 <!-- v815u — 2026-12-21: ⑮차 미리보기(로컬 전용·배포 보류) 4화면 «④ 사고대응·보험사»(내 차 보험사 연동·[내 보험사 긴급접수] 1탭·기상/시간 자동 할증 배지·국가지점번호) · 기사 출동 체크리스트(라이드 표준 슬롯 DEPART/ARRIVE/WORK/ODO_START/VIA/ODO_END/DONE · AHBILL/RCPT JSON) · 접수 현장사진 1~5장 · 타임마크 ON/OFF(원본 유지·Canvas 사본) · 관제 양방향 다국어(KO/EN/ZH/JA/VI · 모의 번역 API) · 상단 헤더 간격 · 3단(파랑→금빛→빨강) 발광 손잡이 바 #rkPaneHandle · grabHint 겹침 제거 · 뽀글뽀글 물방울 복원 · 사진판독 카메라(HUD 정리·스캔라인 삭제·촬영 셔터 3색 라이브 링) · 만능 카메라 렌즈 3색 링 → rk-v815u.css · rk-v815u.js -->
-<!-- v815t — ⑭차 미리보기(로컬 전용·배포 보류): 1/20 출동 카드 «긴급출동서비스 / 실시간 위치·접수·관제» · 기존 «바로출동» 지도 엔진 1곳에 통합(옛 원링크 v614 대신) — 3화면 좌우 스와이프 마법사(① 위치·전송 → ② 주변 CCTV → ③ 실시간 관제) · [내 위치 전송] 3택 시트(친구·가족 sms / 렉카연대 접수 비회원 010 필수+증상 1탭+내 차 자동 채움 / 공유하기) · 받은 링크 [길찾기 · 내비 실행](티맵·카카오내비·네이버지도) · 3차 자동 반경 레이더(1차 5km 파랑 → 2차 15km 빨강 펄스 → 3차 30km 주황/보라 + 상황실 지역 섹터 · 이전 선 자동 삭제 · [1차→2차→3차 시뮬레이션]) · [출발]→[도착]→[완료] 1버튼 · GPS 5초 출동 중에만 ON · 다크모드/큰글씨 → talk.html/talk-mode.js?v=816l · rk-dispatch-v815t.js · rk-v815t.css -->
-<!-- v815s — ⑬차 미리보기(로컬 전용·배포 보류): 카테고리(유리 폴더) 알약 줄 → 맨 위 헤더로 이동 · 하단 입력창+3버튼 줄 화면 맨 바닥 밀착 · 고정·자동·말림·투명 4버튼 줄 삭제 → [투명] 1개 + [⋯] 1개(⋯ 시트 안에 고정·자동·말림 그대로) · 폰 시스템 다크모드 자동 감지(prefers-color-scheme: dark) · 큰글씨 공지사항 TV 카드 부제 1줄 말줄임 → talk.html/talk-mode.js?v=816l · rk-v815s.css -->
-<!-- v815r — ⑫차 미리보기(로컬 전용·배포 보류): 위 중복 레키 얼굴·이름 줄 삭제 + 말풍선 옆 레키 50px 확대·말할 때 반응 · 공지사항 TV 공지 없음 중복 박스 제거(상단 배너 1줄만) + 상하 여백 축소·16:9 꽉 채우기 · 전역 최소 가독성 보강 + [가+ 큰글씨]↔[스마트] 원터치 모드(html.rk-big · localStorage rk_ui_mode_v1 · 큰글씨 3열 큰 버튼·1.25~1.35배 고대비·무거운 애니 완화) → talk.html/talk-mode.js?v=816l · rk-v815r.css -->
-<!-- v815q — ⑪차 미리보기(로컬 전용·배포 보류): 관리자 창 100% 최대 확장 기본 + 헤더 [⤡/⤢] 확대·축소 토글 + 스크롤 본문 하단 안전 여백 · 공지사항 TV 같은 공지 3중 중복 정리(상단 배너 1줄 + 영상 위 투명 유리 자막만) · «공지사항 TV»→«공지사항 TV» 통일 · 스위처 바 ● 점·숫자 겹침 0 + «공지 TV» 라벨 · 공지 TV 송출 3탭 구분 + 실서버 KV 동기화 → talk.html/talk-mode.js?v=816l · rk-v815q.css -->
+<!-- v815t — ⑭차 미리보기(로컬 전용·배포 보류): 1/20 출동 카드 «긴급출동서비스 / 실시간 위치·접수·관제» · 기존 «바로출동» 지도 엔진 1곳에 통합(옛 원링크 v614 대신) — 3화면 좌우 스와이프 마법사(① 위치·전송 → ② 주변 CCTV → ③ 실시간 관제) · [내 위치 전송] 3택 시트(친구·가족 sms / 렉카연대 접수 비회원 010 필수+증상 1탭+내 차 자동 채움 / 공유하기) · 받은 링크 [길찾기 · 내비 실행](티맵·카카오내비·네이버지도) · 3차 자동 반경 레이더(1차 5km 파랑 → 2차 15km 빨강 펄스 → 3차 30km 주황/보라 + 상황실 지역 섹터 · 이전 선 자동 삭제 · [1차→2차→3차 시뮬레이션]) · [출발]→[도착]→[완료] 1버튼 · GPS 5초 출동 중에만 ON · 다크모드/큰글씨 → talk.html/talk-mode.js?v=906 · rk-dispatch-v815t.js · rk-v815t.css -->
+<!-- v815s — ⑬차 미리보기(로컬 전용·배포 보류): 카테고리(유리 폴더) 알약 줄 → 맨 위 헤더로 이동 · 하단 입력창+3버튼 줄 화면 맨 바닥 밀착 · 고정·자동·말림·투명 4버튼 줄 삭제 → [투명] 1개 + [⋯] 1개(⋯ 시트 안에 고정·자동·말림 그대로) · 폰 시스템 다크모드 자동 감지(prefers-color-scheme: dark) · 큰글씨 공지사항 TV 카드 부제 1줄 말줄임 → talk.html/talk-mode.js?v=906 · rk-v815s.css -->
+<!-- v815r — ⑫차 미리보기(로컬 전용·배포 보류): 위 중복 레키 얼굴·이름 줄 삭제 + 말풍선 옆 레키 50px 확대·말할 때 반응 · 공지사항 TV 공지 없음 중복 박스 제거(상단 배너 1줄만) + 상하 여백 축소·16:9 꽉 채우기 · 전역 최소 가독성 보강 + [가+ 큰글씨]↔[스마트] 원터치 모드(html.rk-big · localStorage rk_ui_mode_v1 · 큰글씨 3열 큰 버튼·1.25~1.35배 고대비·무거운 애니 완화) → talk.html/talk-mode.js?v=906 · rk-v815r.css -->
+<!-- v815q — ⑪차 미리보기(로컬 전용·배포 보류): 관리자 창 100% 최대 확장 기본 + 헤더 [⤡/⤢] 확대·축소 토글 + 스크롤 본문 하단 안전 여백 · 공지사항 TV 같은 공지 3중 중복 정리(상단 배너 1줄 + 영상 위 투명 유리 자막만) · «공지사항 TV»→«공지사항 TV» 통일 · 스위처 바 ● 점·숫자 겹침 0 + «공지 TV» 라벨 · 공지 TV 송출 3탭 구분 + 실서버 KV 동기화 → talk.html/talk-mode.js?v=906 · rk-v815q.css -->
 <!-- v815p — ⑩차 미리보기(로컬 전용·배포 보류): 채널별 4종 맞춤 로딩(CCTV·4+1=레이더 / 유튜브·공식채널·숏폼=유리 쉬머+▶ 재생 펄스 / 공지·실시간 TV=ON AIR 전파 파동 / 노래방=음파 바 EQ 7막대) · 레키 음식 얘기 뱃지 🍗→인라인 SVG 닭다리(□ 깨짐 0) · talk.html URL 자동 진입(?dispatch=코드 · ?driver=코드 · ?control=1) · 전국 관제 상단 바 모바일 2단 정리+nowrap(360~1920 무깨짐) -->
 <!-- v815o — ⑨차 미리보기(로컬 전용·배포 보류): 멀티 3분할 세로(1 공식채널·제보영상 → 2 유튜브 → 3 노래방) · 공식채널·제보영상 소통(영상 제보 · 댓글·소통 0.3초 검사 · 레키 분석 한 줄+나레이션) · 관리자 4984 공지 TV 선택 송출+직접 글쓰기+투명 유리 자막(탭) · 영상 비율·모니터 크기 자동 맞춤+비례 확장(--ui-k) · 레키와 일상대화 중복 머리줄 삭제+말풍선·파형 상단 이동 · 레키 반응 모션(웃기·눈 크게·스프링·전후진·라이트·날씨·웃음·입맛) · 모든 모니터 레이더 로딩 -->
 <!-- v815m — ⑦차 미리보기: 만능카메라 사진 분석 원본 유지 + 예시 버튼 5종(원본만·부품만 사진에·고장진단만·견적산출만·전체 요약) + 분석 탭 + 선택 항목만 사진 오버레이·저장 캔버스 + 연관 후속 칩 · 청원리1160 실지도 주소 API(위치 전송 오진 0) + 등록순→거리순→연관순 · 길고 슬림한 발광(글로우) 필름 막대 · 공지사항 TV 중복 문구 삭제(부제 긴급특보 · 업데이트안내) -->
@@ -159,7 +159,7 @@
 <link rel="stylesheet" href="assets/rk-v835.css?v=836">
 <!-- v836 — 미리보기(로컬 전용·배포 보류): ① 대화방 투명 레키 28%(rk-v835 레이어 한 줄 조정) ② 오른쪽→왼쪽 견인 → 중앙 확 펴짐(rk836Tow · doc_pull·calling 클립 · 서류 미니카드/미니 모니터 스프링 확장 · reduced-motion 폴백) ③ 글자 톡방 레키 아바타 — 최신 1곳만 살아 움직이는 <video>, 이전은 신규 투명 정지 PNG ④ ▦ 전체 › 홈 위젯 시트 맨 위 «레키 애니메이션» 3단 선택(말풍선만 기본 · 견인 포함 · 끄기 · localStorage) → rk-v836.css?v=836 · rk-v836.js?v=836 -->
 <link rel="stylesheet" href="assets/rk-v836.css?v=836">
-<!-- v837 — 미리보기(로컬 전용·배포 보류): ① ▦ 전체 › «내 연락처 (내 폰 전용)»(.vcf · IndexedDB 이 폰 전용 · 서버 전송 0 · 6,667건+) ② 음성/톡/글 «OOO 전화» 즉시 연결(1명 큰 [📞 전화 걸기] tel: 카드 · 동명이인 후보 목록 · 미일치 안내 · ① IndexedDB → ② 공개 업체 명부) ③ 유튜브 기본 열기 개선(최근 시청 우선 · 기본 '실시간 인기 뉴스 라이브' · 부정 제목 필터) ④ 유튜브 2분할 하단 카드 제목 잘림 0 · 빈 여백 제거 → rk-v837.css?v=837 · rk-v837.js?v=837 -->
+<!-- v837 — 미리보기(로컬 전용·배포 보류): ① ▦ 전체 › «내 연락처 (내 폰 전용)»(.vcf · IndexedDB 이 폰 전용 · 서버 전송 0 · 6,667건+) ② 음성/톡/글 «OOO 전화» 즉시 연결(1명 큰 [📞 전화 걸기] tel: 카드 · 동명이인 후보 목록 · 미일치 안내 · ① IndexedDB → ② 공개 업체 명부) ③ 유튜브 기본 열기 개선(최근 시청 우선 · 기본 '실시간 인기 뉴스 라이브' · 부정 제목 필터) ④ 유튜브 2분할 하단 카드 제목 잘림 0 · 빈 여백 제거 → rk-v837.css?v=837 · rk-v837.js?v=906 -->
 <link rel="stylesheet" href="assets/rk-v837.css?v=837">
 <!-- v838 — 미리보기(로컬 전용·배포 보류): ① 빈 하늘색 먹통/밀림 화면 근본 수정(--root-top 폭주 가드 · scrollTo(0,0) · 최상단 보장) ② «손 흔들어봐» 등 동작·제스처 발화 유튜브 오실행 차단 + 투명 레키 happy 즉시 반응 ③ voice-bg-xmas-1 삭제 ④ 낮(일출~일몰) 밤 영상 금지 — christmas·night* 는 일몰~일출에만 → rk-v838.css?v=838 · rk-v838.js?v=838 -->
 <link rel="stylesheet" href="assets/rk-v838.css?v=838">
@@ -1476,12 +1476,12 @@ tick();})();</script>
 <script src="assets/rk-nearby-v807h.js?v=807i"></script>
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
 <script src="assets/boot/m56854.js?v=824"></script>
-<script src="assets/report-v611.js?v=820"></script>
+<script src="assets/report-v611.js?v=906"></script>
 <script src="assets/rk-command-router-v848.js?v=848"></script>
 <script src="assets/talk-mode.js?v=906"></script>
 <script src="assets/rk-talk-cam-v803.js?v=906"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
-<script src="assets/rk-dispatch-v815t.js?v=860n"></script>
+<script src="assets/rk-dispatch-v815t.js?v=906"></script>
 <!-- v815u — 4화면 사고대응·보험사 · 기사 출동 체크리스트 · 현장사진 · 타임마크 · 양방향 다국어 -->
 <script src="assets/rk-v815u.js?v=860n"></script>
 <!-- v815v — 상단 1줄 통합 보조(내 모음 칩 상태) · 전체화면 영상 상단 바 숨김/톡 토글 -->
@@ -1525,16 +1525,16 @@ tick();})();</script>
 <!-- v816v — 42차 미리보기 보조(전 차종 구간 통일 검증 표시 · 업체 조회 2단계) -->
 <script src="assets/rk-v816v.js?v=816v"></script>
 <!-- v816x — 43차 미리보기 보조(오로라 로딩·EL-LED 테마·유튜브 전체화면·2분할·멀티 GPS·장터 틀) -->
-<script src="assets/rk-v816x.js?v=829"></script>
+<script src="assets/rk-v816x.js?v=906"></script>
 <!-- v816y — 44차 미리보기 보조(의미별 줄바꿈 포맷터 · 레키 원 겹침 0 max-height · 스크롤 힌트) -->
 <script src="assets/rk-v816y.js?v=816y"></script>
 <!-- v816z — 45차 미리보기 보조(바로출동 여백 · 멀티 지연 칩 · 머리줄 유리 · 문서 펴기 자동 · 장터마당) -->
-<script src="assets/rk-v816z.js?v=824"></script>
+<script src="assets/rk-v816z.js?v=906"></script>
 <!-- v817a — 46차 미리보기 보조(공지TV 회원 잠금·읽음·레키 알림 · 비밀방 정회원 밴드 1:1 정산·정보료·초대/차단) -->
-<script src="assets/rk-v817a.js?v=817a"></script>
+<script src="assets/rk-v817a.js?v=906"></script>
 <script src="assets/rk-v817b.js?v=899"></script>
 <!-- v817c — 48차 미리보기 보조(3장 세트 100%·계산기 접이식·내 서류함·멀티 3장·바둑판 통화 뼈대) -->
-<script src="assets/rk-v817c.js?v=817c"></script>
+<script src="assets/rk-v817c.js?v=906"></script>
 <!-- v817d — 49차 미리보기 보조(멀티 진입 기본 2/3 중앙 · [전국 관제] 확대 · 계산서 공급자 표 잘림 0) -->
 <script src="assets/rk-v817d.js?v=817d"></script>
 <!-- v818 — 레키 음성 도구 전수 레지스트리(단일 관리): 말 한마디에 실제 화면이 열린다 -->
@@ -1544,7 +1544,7 @@ tick();})();</script>
 <script src="assets/rk-v818c.js?v=818c"></script>
 <script src="assets/rk-voice-tools-v818.js?v=880"></script>
 <!-- v819 — 3장 세트 전부 개편(구난동의서·표준요금표·표준요금계산서) + 견적조회 + doc_lookup -->
-<script src="assets/rk-v819.js?v=880"></script>
+<script src="assets/rk-v819.js?v=906"></script>
 <!-- v820 — 멀티 모니터 상단 통합·좌우 스와이프 표시·바로출동 통합 버튼(보조 레이어) -->
 <script src="assets/rk-v820.js?v=840"></script>
 <!-- v821 — 내 차 정보 8개 가입 분류(보조 레이어: 분류 표·저장 조회 도우미) -->
@@ -1574,7 +1574,7 @@ tick();})();</script>
 <!-- v836 — 미리보기 보조 레이어(견인 → 중앙 확 펴짐 · 글자 톡방 레키 아바타 최신 1곳 라이브) -->
 <script src="assets/rk-v836.js?v=836"></script>
 <!-- v837 — 미리보기 보조 레이어(내 연락처 .vcf IndexedDB · 음성/톡/글 전화 즉시 연결 · 유튜브 2분할 레이아웃) -->
-<script src="assets/rk-v837.js?v=837"></script>
+<script src="assets/rk-v837.js?v=906"></script>
 <!-- v838 — 미리보기 보조 레이어(빈 하늘색 화면 가드 · 동작/제스처 발화 유튜브 차단 + 투명 레키 happy) -->
 <script src="assets/rk-v838.js?v=838"></script>
 <!-- v839 — 미리보기 보조 레이어(유튜브 3분할·1행 스와이프·자동맞춤 · 노래방 투명 레키 v2 · 음성방 상단 정보 투명 · 경로지도 정돈/미니토글/핀 · 문서표만 PNG · 만능카메라 문서 레이저 스캔·다중 PDF) -->
@@ -1584,7 +1584,7 @@ tick();})();</script>
 <!-- v841 — 미리보기 보조 레이어(홈 키보드 슬림 입력창 · 카드 3단 크기 · 톡방 상단 파형 이동 · 고품격 3대 독 · 마이크 빨강/초록 불빛 · 못 들음 힌트) -->
 <script src="assets/rk-v841.js?v=841"></script>
 <!-- v842 — 미리보기 보조 레이어(레키 원 밖 빼꼼 · 경로 상단 요약/입력칸 · CCTV 타임아웃/REC/녹화검색 배너 · 사용설명서 권한 카드) -->
-<script src="assets/rk-v842.js?v=891"></script>
+<script src="assets/rk-v842.js?v=906"></script>
 <!-- v843 — 미리보기 보조 레이어(홈 글쓰기→톡방 전환 · 듣는 중 placeholder · 외국인 대화 라인 아이콘 · 구형 이모지→SVG · 가입 카드 로고 각인 CSS 연결) -->
 <script src="assets/rk-v843.js?v=889"></script>
 <script src="assets/rk-v844.js?v=860z"></script>
@@ -1740,13 +1740,13 @@ tick();})();</script>
 </script>
 <!-- v860z — 45·62·63·64·65·67·68·70번 + #1381/#1382/#1383/#1389 + #203490/#203501/#203514/#203536/#203551/#203583: 핀치 줌·홈 위젯 순서·투명 모션 12편·만능 카메라 4단계 스택·원터치 문답 가입·바로출동 3단계 원터치 접수·요금표 자동 열림 가드 → rk-v860z.css · rk-v860z.js -->
 <link rel="stylesheet" href="assets/rk-v860z.css?v=860z">
-<script src="assets/rk-v860z.js?v=892"></script>
+<script src="assets/rk-v860z.js?v=906"></script>
 <!-- v866 — 66번: 실서버 실시간 출동 접수함(6자리 코드·POST /api/dispatch/submit · GET /api/dispatch/list · POST /api/dispatch/status) + 전체 상황실(?control=1 다크 미래형 1페이지·딩동+레키 음성) + 3모드 분리(관리자 전용 고객|기사|전체 상황실 · 기사 큰 지도·온라인/일시정지·내 콜 요청·내 출동내역) + 67번 카드 높이 통일·하단 엄지 존·done [전화][관제 PIP][← 뒤로]·큰 버튼 56px+·촉각 ripple → rk-v866-dispatch.css · rk-v866-dispatch.js -->
 <link rel="stylesheet" href="assets/rk-v866-dispatch.css?v=866">
-<script src="assets/rk-v866-dispatch.js?v=892"></script>
+<script src="assets/rk-v866-dispatch.js?v=906"></script>
 <!-- v867 — 72번(기존 바로출동 복원·홈 [작업중] 출동접수 위젯 분리) + 66·67번 마감 보정: ① 전체 상황실·기사용 헤더 위치 알약 신선 GPS 우선(옛 기본좌표 캐시 주소보다) ② 새 접수 빨간 토스트를 고객|기사|전체 상황실 탭 아래로 분리 ③ 67번 done 2초 자동 내림 뒤 옛 접수 시트 숨김 → 홈에 관제 PIP 한 줄만(탭→실시간 관제) → rk-v867-dispatch-polish.css · rk-v867-dispatch-polish.js -->
 <link rel="stylesheet" href="assets/rk-v867-dispatch-polish.css?v=900">
-<script src="assets/rk-v867-dispatch-polish.js?v=902"></script>
+<script src="assets/rk-v867-dispatch-polish.js?v=906"></script>
 <!-- v868 — 71번 대화방 미니멀: 흰색 100% 넓은 배경 · 하단 [+]·입력·[마이크↔보내기] 한 줄 · 카카오톡식 날짜 구분선·시간 · 계정 기준 저장 계약(어댑터 분리) · 음성 통화 2:8(상단 20% 통화·하단 80% 채팅) · 문서 카드 위챗식 최대 3장 포개기+탭 확대/축소+× 비우기+4번째 자동 보관함 → rk-v868-chat-minimal.css · rk-v868-chat-minimal.js -->
 <link rel="stylesheet" href="assets/rk-v868-chat-minimal.css?v=897">
 <script src="assets/rk-v868-chat-minimal.js?v=906"></script>
@@ -1765,7 +1765,7 @@ tick();})();</script>
 <!-- v871 — [작업중] 대화방(71번 후속): 홈 [작업중] 대화방 위젯 · ① 오른쪽 45px+ 당기기 즉시 답장 ② 롱프레스(500ms) 유리 메뉴(복사·답장·선택·이모지) ③ [마이크] 좌측 흐름 Canvas 파형 이퀄라이저(+타이머·전송/취소) ④ 3단계 통화 UX(전체 통화 ↔ 2:8 축소 ↔ 기본 채팅+상단 중앙 상태 배지·빨간 페이드 선) · 공통 rk-aurora-shell 50px 헤더 → rk-v871-chat-next.css/js ?v=871 -->
 <!-- v882 — 98번: 대화방 «고속엔진 ↔ 기본 모드» 자동 전환·복구 + 터치 세로 스크롤 안전 보강 → rk-v871-chat-next.css · js ?v=882 -->
 <link rel="stylesheet" href="assets/rk-v871-chat-next.css?v=882">
-<script src="assets/rk-v871-chat-next.js?v=900"></script>
+<script src="assets/rk-v871-chat-next.js?v=906"></script>
 <link rel="stylesheet" href="assets/rk-v871-dispatch-75.css?v=87175">
 <script src="assets/rk-v871-dispatch-75.js?v=892"></script>
 <!-- v871 마감 보정 ① 홈 대문 «중앙 레키» 원형 오브 원상 복귀(v868.1 숨김 해제) + 제작해 둔 투명 alpha 모션 반응·순환 · ③ 렌카연대→렉카연대 원문 교정 → rk-v871-home-rekki.css/js ?v=871 -->
@@ -1773,7 +1773,7 @@ tick();})();</script>
 <script src="assets/rk-v871-home-rekki.js?v=905"></script>
 <!-- v872 — 78번 [작업중] 레키로드뷰(로컬 미리보기 전용): 홈 위젯 12번째 슬롯 + 상단 중앙 16:9 실시간 CCTV 미니창 ↔ 슬림 알약(3초 히스테리시스 · heading 전방 ±60° 우선 · 2순위 자동 전환) + 기본 내비 3칩(TMAP·카카오·네이버)+[길안내 시작] → rk-v872-roadview.css · rk-v872-roadview.js -->
 <link rel="stylesheet" href="assets/rk-v872-roadview.css?v=900">
-<script src="assets/rk-v872-roadview.js?v=905"></script>
+<script src="assets/rk-v872-roadview.js?v=906"></script>
 <!-- v873 — 79번 기사용 4단계 사진 수집 + 자동 확인서(실서버 API): 독립 페이지 driver-photos.html(토큰 링크 · TMAP 길안내 · 톤수·특장 구분·적재물/적재 중량(t)·①~④ 사진·거리 3종/계기판 고장·촬영 불가·특이사항(하체·제동 포함)·전용 사인 창·확인서 미리보기/자동 생성 PNG · 금액 0%) + 전체 상황실 관리자 전용 [기사용 링크 만들기(복사)]·[원본 라이드 URL 보관(비공개)]·[사진 4단계 보기] 패널 → rk-v873-driver-photos.css · rk-v873-driver-photos.js -->
 <link rel="stylesheet" href="assets/rk-v873-driver-photos.css?v=873">
 <script src="assets/rk-v873-driver-photos.js?v=873"></script>
@@ -1782,14 +1782,14 @@ tick();})();</script>
 <script src="assets/rk-v874-portal-pins.js?v=897"></script>
 <!-- v875 — 77번 [작업중] 대화방 보강(로컬 미리보기 전용): ① 하단 좌측 [+] 첨부 버튼 + 유리 시트(카메라·사진·동영상·파일) + 입력창 위 미니 썸네일 미리보기(사진 N장 더미·개별 ×) + 전송 시 카드 말풍선 ② 위챗식 최대 3장 포개기 카드 트레이·1탭 전체 확대·4번째 자동 보관함(📁 배지 숫자) ③ Open-Meteo 실시간 눈/비 기상 효과(?wx=snow|rain|clear 훅 · 맑음/실패=깨끗한 흰 창 · Canvas pointer-events:none) ④ 관리자 전체 메뉴(#rk823All) 오픈 중 부유 3모드 알약(#rk866ModeBar) 자동 숨김(겹침 0px²) → rk-v875-chat77.css · rk-v875-chat77.js -->
 <link rel="stylesheet" href="assets/rk-v875-chat77.css?v=875">
-<script src="assets/rk-v875-chat77.js?v=875"></script>
+<script src="assets/rk-v875-chat77.js?v=906"></script>
 <!-- v876 — 81번 [작업중] 현장 원스톱(로컬 미리보기 전용): 연속 촬영 프로 카메라(가로 레일·수평계·3×3 격자·0.6×/1×/2× 줌·플래시·사진/동영상·우하단 최근 썸네일·모의 스트림 폴백) → 사건별 자동 보관함 + AI 판독 초안(모의 판독 배지·직접 수정) → [요금표 연결] → 구난·특수작업 동의서(파손 면책·부가세 토글·손가락 서명) → 완성 PNG 자동 합성(확대 미리보기·이미지 저장·공유) → rk-v876-scene81.css · rk-v876-scene81.js -->
 <link rel="stylesheet" href="assets/rk-v876-scene81.css?v=894">
-<script src="assets/rk-v876-scene81.js?v=894"></script>
+<script src="assets/rk-v876-scene81.js?v=906"></script>
 <!-- v879 — 긴급 수리: 근처 공업사/정비소가 주변 맛집·장소(nearby_food)로 오판되던 라우팅 차단(파트너 DB+네이버/구글 지도 안내) · «… 들려서 …» 경유지 견적 rule 실거리·실요금 계산 보정 · ResizeObserver 경고 js_error 무시 · 현장 원스톱 카메라 [↔ 가로] 토글(412×915 세로에서도 915×412 가로 프로 카메라) -->
 <!-- v877 — 81b 현장 원스톱 풀세트(로컬 미리보기 전용): 81번 사건 보관함 상단 «사진 유형» 4갈래 자동 분류(일반 사진 / 정상 차량 중립 안내 칩 8종 — 차종·연식·차량가액(시세)·부품 정보·전기계통·배선·윙유압·특장업체·서비스센터·정비소·검사소·폐차·조기폐차·직접 질문 / 구난·빵구·정비 / 사업자·서류 주민등록번호 자동 제외) + 동적 별첨 내역표 PNG(900×1140) + 동명이인·복수 후보 1탭 확인 카드 + 사업자등록증 → 정식 견적서·청구서 PNG(960×1340) → rk-v877-scene81b.css · rk-v877-scene81b.js -->
 <link rel="stylesheet" href="assets/rk-v877-scene81b.css?v=894">
-<script src="assets/rk-v877-scene81b.js?v=894"></script>
+<script src="assets/rk-v877-scene81b.js?v=906"></script>
 <!-- v878 — 83번 관리자 전용 [비용·결제 라인] 통합 현황표(로컬 미리보기 전용 · 관리자 세션에서만 노출 · 외부·회원 0%): 홈 위젯 «[작업중] 비용·결제 라인» → 상단 KPI 3칸(고정 월 비용 0원 · 현재 충전 잔액 솔라피 10,255원/OpenAI 월 예산 $5.995 / $10.00 (59.95%) · 자동결제 상태 0건 ON) + 세무 중복 공제 1줄 배너 + 필터 칩 4종(전체/무료/선불 수동/월 고정) + 업체별 세로 카드 7곳(자동결제 OFF/ON 배지 · 알림 · 증빙 · 관리 링크) + [＋ 업체 추가] localStorage 로컬 폼(민감정보 안내) + [← 뒤로] LIFO → rk-v878-costline83.css · rk-v878-costline83.js -->
 <link rel="stylesheet" href="assets/rk-v878-costline83.css?v=881">
 <script src="assets/rk-v878-costline83.js?v=878"></script>
@@ -1810,7 +1810,7 @@ tick();})();</script>
 <script src="assets/rk-cam112.js?v=8881"></script>
 <!-- v889 — 112c + 109 + 119 묶음: ① 112c 촬영 자동저장 파일명 _YYYYMMDD_HHMMSS_NN.jpg(중복 팝업 0) ② 109 레키톡 단일 진입(자동 자판 0 · visualViewport 연동 · keep-all · 부유 «꺼내는 중» 제거 · + 서랍 6버튼 3×2 · 레키 필기체 로고) ③ 119 홈 7:3(상단 70% : 하단 30% · 말로 다 한다 + 큰 원형 레키 · 카메라|로드뷰|레키톡 3칸 · [작업중] 대화방·로드뷰 카드 숨김 11장 · 공지사항 TV 클린 순찰 레키 썸네일) → rk-v889-home119.css · js ?v=889 -->
 <link rel="stylesheet" href="assets/rk-v889-home119.css?v=892">
-<script src="assets/rk-v889-home119.js?v=905"></script>
+<script src="assets/rk-v889-home119.js?v=906"></script>
 <!-- v890 — 123번 + 124번 + 전역 회전 실선 차단: ① 레키톡 상단 «2안 캘리그래피 서명» 로고(Nanum Brush Script «레키» 서브셋 + 딥네이비→스카이 그라데이션) + «● 온라인» 옆 «● 고속모드/● 기본모드» 실시간 점등(98b 연동) + 홈 «🔔 톡» 칩 여백 보강 ② 공지사항 TV 내부 불량 0:59 영상 → 클린 순찰 레키 스틸 교체 + «업데이트» 탭 12-30 v889 최신화 ③ rk-v855 오로라·rk-v860k «빛 한 바퀴» conic-gradient 회전 실선 완전 차단 → rk-v890-123.css · js ?v=890 -->
 <link rel="stylesheet" href="assets/rk-v890-123.css?v=892">
 <script src="assets/rk-v890-123.js?v=901"></script>
@@ -1828,7 +1828,7 @@ tick();})();</script>
 <script src="assets/rk-v894-stack126.js?v=900"></script>
 <!-- v896 — 4번 101번: 자체 보관함(IndexedDB 500MB · 90% 경고 · 사진 긴 변 1600px JPEG 최적화 · 영상 720p·60초 · 음성/서류 · 종류/사건/기간 필터 · 폰에 저장·웹 공유·견적서·동의서·삭제 · 상세 LIFO) + 하단 5탭(채팅·레키로드뷰·모임·보관함·내 정보 · 홈 7:3 유지 · 100% 확장 시 자동 숨김) + 내 정보 허브(프로필·차량정보 자동 채움 훅·.vcf 백업/복원·보관함 바로가기) + 자동 야간(한국시간 18:30~06:00 12~15% 소프트 딤) + v895 카메라 저장 안내바↔스택 토스트 세로 분리(겹침 0) → rk-v896-vault101.css · js ?v=896 -->
 <link rel="stylesheet" href="assets/rk-v896-vault101.css?v=904">
-<script src="assets/rk-v896-vault101.js?v=905"></script>
+<script src="assets/rk-v896-vault101.js?v=906"></script>
 <!-- v897 — 1f 출동접수 3/3 가로 1줄 [← 뒤로]|[접수하기] 38:62 + 동의줄 겹침 0px² + 단계 전환 번쩍임 0 + stage4 지도 꽉 찬 둥근 카드 · 1c 레키로드뷰 내비 3사 Android intent:// · 1d 국토교통부 표준 견인요금표 · 1e + 서랍 구난동의서 실서명/현장 사진 자체 보관함 직결 · 2b 홈 레키 바퀴 번짐·헤드라이트 빔·윙크 보정 -->
 <link rel="stylesheet" href="assets/rk-v897-fixes.css?v=897">
 <script src="assets/rk-v897-fixes.js?v=897"></script>
@@ -1843,7 +1843,7 @@ tick();})();</script>
 <script src="assets/rk-v122-consent.js?v=906"></script>
 <!-- v900 — 💬 통 모임 → «레키톡톡방»(탭·헤더 이름 확정): 탭·헤더 이름 «레키톡톡방» · 톡방 체계(참석자 레일 5~6명+ +N · 1탭 1:1 비밀 대화 · 방 전체 통화 · 위치 공유 기본 OFF→동·구+지도 · 공지 · 인용 답장+댓글 · 레키 환영 봇 · 사진·영상 20초·음성·파일 · 방장 초대/차단 · 16:9 미니 영상창+알약 · 배차 카드 대기→수락→이동→4/4 완료 · 단가·계약 0% 차단 · 방 생성 1탭 모듈 5종[가족 안심 이관]) → rk-v900-tongmoim.css/js ?v=900 -->
 <link rel="stylesheet" href="assets/rk-v900-tongmoim.css?v=905">
-<script src="assets/rk-v900-tongmoim.js?v=905"></script>
+<script src="assets/rk-v900-tongmoim.js?v=906"></script>
 <!-- v900 — 49번 미리보기: ① 만능 카메라 분석결과 카드 자동 말림(카드 바깥 화면 터치 → «● 분석결과 (N/N)» 컴팩트 알약 · 알약 탭 재확장) ② 레키톡 메시지·연결 사진(스택 3겹+숫자)·직전 대화 세션 영구 보관 → rk-v900-cam49.css · js ?v=900 · rk-v871-chat-next.js ?v=900 · rk-v894-stack126.js ?v=900 -->
 <link rel="stylesheet" href="assets/rk-v900-cam49.css?v=900">
 <script src="assets/rk-v900-cam49.js?v=900"></script>
@@ -1869,8 +1869,8 @@ tick();})();</script>
 <script src="assets/rk-v903-yt68.js?v=903"></script>
 <link rel="stylesheet" href="assets/rk-v904-motions.css?v=904">
 <!-- v906 (100·102번) — #rkOrb 하나로 통합: 홈 말로 다 한다 도크 · 1:1 채팅방 상단 도크 · 음성 대화방 무대 도크 · 레키톡톡방 도크 · 구 올스타 15종 모션 이관 · 글씨 자동 회피 · 답변 시 내려옴 · 드래그 반응 · 85% 축소(톡방/화면 띄운 상태) → rk-v906-orb.css · js ?v=906 -->
-<!-- v905 — #228767·#228770 공식 지도 핀 «렛츠고 레키»(rekki_map_pin_red.webp): 출동접수 지도 중앙 핀(#gnPin) + ③ 실시간 관제 기사님 마커(#dvDrvG) · 옛 파란 트럭 마커(#rk860rDrv) 숨김 → rk-v905-pins.css?v=905 -->
-<link rel="stylesheet" href="assets/rk-v905-pins.css?v=905">
+<!-- v905 — #228767·#228770 공식 지도 핀 «렛츠고 레키»(rekki_map_pin_red.webp): 출동접수 지도 중앙 핀(#gnPin) + ③ 실시간 관제 기사님 마커(#dvDrvG) · 옛 파란 트럭 마커(#rk860rDrv) 숨김 → rk-v905-pins.css?v=906 -->
+<link rel="stylesheet" href="assets/rk-v905-pins.css?v=906">
 <link rel="stylesheet" href="assets/rk-v906-orb.css?v=906">
 <script src="assets/rk-v906-orb.js?v=906"></script>
 <!-- v906 — 99번 1단계 «관리자 실행» 전용 페이지: 비밀번호로 들어가는 별도 관리자 화면(크게 채팅 + 음성·갤러리·카메라 세 버튼) · 대표 방장 접수 → 담당 AI 아이콘·이름 배지·자기소개 · «담당 1명» · 답변마다 모델명·속도·원화 비용 자리 · AI 장단점 표 40종 모달 (기존 메뉴·탭 전부 그대로) -->

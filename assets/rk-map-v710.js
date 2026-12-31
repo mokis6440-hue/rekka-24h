@@ -140,7 +140,7 @@
       + '<button type="button" class="rmm-btn" id="rmm-rf" aria-label="다시 찾기">새로고침</button>'
       + '</div>'
       + '<div class="rmm-srow" id="rmm-srow" hidden>'
-      + '<input id="rmm-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소 검색 — 예) 안산 부곡동 맛집" aria-label="장소 검색어">'
+      + '<input id="rmm-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소 검색 — 예) 강남 역삼동 맛집" aria-label="장소 검색어">'
       + '<button type="button" class="rmm-go" id="rmm-go">검색</button>'
       + '</div>'
       + '<div class="rmm-chips" id="rmm-chips" hidden role="group" aria-label="빠른 검색"></div>'
@@ -709,7 +709,7 @@
 
   function doSearch(raw) {
     var q = trimS(raw);
-    if (!q) { setMsg('검색어를 말해 주세요', '예) 안산 부곡동 맛집 · 근처 공업사 · 시흥 목감동 렉카', false); return; }
+    if (!q) { setMsg('검색어를 말해 주세요', '예) 강남 역삼동 맛집 · 근처 공업사 · 서초 서초동 렉카', false); return; }
     C.query = q;
     var seq = ++C.seq;
     C.items = []; C.ix = -1; C.shops = null;
