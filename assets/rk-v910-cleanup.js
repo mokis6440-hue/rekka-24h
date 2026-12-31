@@ -111,6 +111,8 @@
     return null;
   }
   function orderCards() {
+    /* v916 — «내 정보» 카드 순서는 v916 레이어(rk-v916-myinfo.js)가 소유한다 (140번 순서 정돈) */
+    if (window.__rk916Order) return true;
     var body = id('rkHubHubBody'); if (!body) return false;
     var children = qa(':scope > *', body);
     var join = null, guide = null, contacts = null, prof = null, avatar = null, note = null;
