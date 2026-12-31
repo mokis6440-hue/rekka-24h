@@ -180,7 +180,7 @@
     window.__rk860xOrigFetch = of;
     window.__rk860xFetchWrap = 1;
     window.fetch = function (input, init) {
-      var url = '', method = 'GET', bodyStr = '';
+      var url = '', method = 'GET', bodyStr = '', changed = false;
       try {
         url = (typeof input === 'string') ? input : ((input && input.url) || '');
         method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
@@ -197,7 +197,7 @@
       if (method === 'POST' && /\/api\/vision\b/.test(url) && bodyStr && bodyStr.indexOf('{"') === 0) {
         try {
           var vb = JSON.parse(bodyStr);
-          if (vb && !vb.sid && X.sid) { vb.sid = X.sid; var nb = JSON.stringify(vb); init = Object.assign({}, init, { body: nb }); bodyStr = nb; }
+          if (vb && !vb.sid && X.sid) { vb.sid = X.sid; var nb = JSON.stringify(vb); init = Object.assign({}, init, { body: nb }); bodyStr = nb; changed = true; }
         } catch (eV) {}
       }
       /* 58·60 — 채팅·의도 요청에 직전 업로드 사진 컨텍스트를 실어 보낸다(사진 재요청 없이 후속 질답) */
@@ -209,6 +209,7 @@
             var nb2 = JSON.stringify(cb);
             init = Object.assign({}, init, { body: nb2 });
             bodyStr = nb2;
+            changed = true;   /* v906 101번 — 고친 본문을 실제 전송에 실어 보낸다(기존: 로컬 init 만 바꾸고 원래 arguments 를 보내 photoContext 가 빠졌음) */
             X.photoCtxSends = (X.photoCtxSends || 0) + 1;
           }
         } catch (eC) {}
@@ -217,7 +218,7 @@
         try { return cctvSmartFetch(url, init, of); } catch (e1) {}
       }
       var pr;
-      try { pr = of.apply(this, arguments); } catch (e2) { return Promise.reject(e2); }
+      try { pr = changed ? of.call(this, input, init) : of.apply(this, arguments); } catch (e2) { return Promise.reject(e2); }
       /* AI 스트리밍/일반 응답이 오면 서버가 chat-logs 에 남긴 것으로 표시 */
       if (method === 'POST' && /^(?:https:\/\/[^/]+)?\/$/.test(url.replace(/^https?:\/\/[^/]+/, '')) && X.lastTurn) {
         // URL 이 루트(/) 인 채팅 요청
@@ -810,10 +811,12 @@
         cranes: parseInt(r.cranes, 10) || 0,
         damaged_parts: Array.isArray(r.damaged_parts) ? r.damaged_parts.filter(Boolean).slice(0, 6) : [],
         vehicles: Array.isArray(r.vehicles) ? r.vehicles.slice(0, 6).map(function (v) { return { carType: (v && (v.carType || v.label)) || '' }; }) : [],
-        cost_range: String(r.cost_range || '').slice(0, 60)
+        cost_range: String(r.cost_range || '').slice(0, 60),
+        /* v906 101번 — 사진 속 원문 글자(ocrText)도 함께 저장해 "한 문장만/첫 문장만/한 줄만 가져와" 말 질문에 원문 그대로 답한다 */
+        ocrText: String(r.ocrText || r.docText || r.rawText || r.originalText || '').replace(/\r\n?/g, '\n').trim().slice(0, 1500)
       };
       X.photoCtx = ctx; X.photoCtxAt = now();
-      try { window.__rk860xPhotoCtx = { at: X.photoCtxAt, n: ctx.vehicles.length, carType: ctx.carType, tilt: ctx.tilt }; } catch (e0) {}
+      try { window.__rk860xPhotoCtx = { at: X.photoCtxAt, n: ctx.vehicles.length, carType: ctx.carType, tilt: ctx.tilt, ocr: (ctx.ocrText || '').length }; } catch (e0) {}
     } catch (e1) {}
   }
   function camOpenNow() {

@@ -2447,6 +2447,11 @@
     }
     return false;
   }
+  /* v906 101번 — 사진 속 글자·문장을 묻는 말("첫 문장만 읽어 줘"·"이 문장 하나만 딱 가져와"·"딱 한 줄만") 판별 */
+  function isTextAsk101(s) {
+    var x = String(s || '').replace(/\s+/g, '');
+    return /(한문장|첫문장|문장하나|문장만|그문장|한줄|첫줄|원문|그대로가져|그대로옮|그대로읽|읽어|가져와|글자|뭐라고|무슨글)/.test(x);
+  }
   /* 찍은 사진에 대한 이어지는 질문 → 사진과 함께 /api/vision mode:ask */
   function askPhoto(q) {
     var t = talk() || {};
@@ -2456,7 +2461,13 @@
     try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: q }); } catch (e) {}
     try { t.showTyping && t.showTyping('사진을 보며 답을 찾는 중'); } catch (e) {}
     updatePipBadge('ask');
-    visionPost({ image: S.shotData, mode: 'ask', q: q, appMode: 'tow' }, 45000).then(function (j) {
+    /* v906 101번 — appMode:'tow' 고정 예외: 문서·문자 캡처·글자 질문은 일상(life)으로 보내
+       견인차모드의 "일반 문서는 '현장 차량·부품 사진을 찍어 주세요.' 한 줄만" 규칙에 막히지 않고 문서를 정상 판독한다. */
+    var lrA = null; try { lrA = window.__talkCamLastRes || null; } catch (eAa0) {}
+    var catA = String((lrA && lrA.category) || '').toLowerCase();
+    var docA = /document|everyday|building|card/.test(catA) || isTextAsk101(q);
+    var aMode = docA ? 'life' : 'tow';
+    visionPost({ image: S.shotData, mode: 'ask', q: q, appMode: aMode }, 45000).then(function (j) {
       if (seq !== S.analyzeSeq || !S.open) return;
       try { t.hideTyping && t.hideTyping(); } catch (e) {}
       var ans = (j && j.ok && j.result && j.result.answer) ? String(j.result.answer).trim() : '';
@@ -2517,6 +2528,16 @@
     try { close(); } catch (eC1) {}
     try { window.__talkCamClosed = (window.__talkCamClosed || 0) + 1; window.__talkCamLastClose = where || 'cmd'; } catch (eC2) {}
   }
+  /* v906 101번 — "다시 분석해/판독해/분석해줘" 처럼 재판독을 직접 요청한 말만 analyzeShot 으로 보낸다.
+     "첫 문장만 읽어 줘"의 '읽어' 같은 질문성 말은 askPhoto 로(재판독 30초 멈춤 + 판독 카드 2장 중복 방지). */
+  function isExplicitAnalyzeCmd(s) {
+    var x = String(s || '').replace(/\s+/g, '').replace(/[!！?？.。~∼]+$/g, '');
+    if (!x) return false;
+    if (/^(다시|새로|한번더|재|빠르게|빨리)?(분석|판독)(해봐|해줘|해|시작|다시|하라|해라|해주세요|해봐요)?$/.test(x)) return true;
+    if (/(다시|새로|한번더|재)(분석|판독)/.test(x)) return true;
+    if (/^(확인해|확인해줘|확인해봐|봐줘|봐줘요|읽어)$/.test(x)) return true;
+    return false;
+  }
   function camContHandle(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return false;
@@ -2537,6 +2558,8 @@
     }
     if (/^(초기화|비워|비워줘|모두삭제|다지워|취소)$/.test(t)) { clearShots(); return true; }
     if (/^(저장|저장분석|저장해줘|저장하고분석|분석시작)$/.test(t)) { saveAnalyze(); return true; }
+    /* v906 101번 — 사진 속 글자·문장 질문은 재판독(analyzeShot)이 아니라 askPhoto 로 보낸다(재판독 30초 멈춤·카드 중복 제거) */
+    if (S.shotData && !isExplicitAnalyzeCmd(s) && isPhotoQuestion(s) && !isAppCommand(s)) { askPhoto(s); return true; }
     if (/(분석|판독|확인해|봐줘|읽어)/.test(t) && /(해봐|해줘|해|봐|시작|다시)?$/.test(t)) {
       if (S.shots.length) { saveAnalyze(); return true; }
       if (S.shotData) { analyzeShot(S.shotData); return true; }
@@ -2621,7 +2644,8 @@
     return /(요금표|표준\s*요금|요금\s*계산|계산서|동의서|유튜브|유투브|youtube|cctv|씨씨티브이|네이버|지도|경로|까지|전화|문자|통화|노래방|화면|크기|말림|펼쳐|접어|지워|삭제|초기화|관리자|관제|메뉴|폴더)/i.test(s);
   }
   function isPhotoQuestion(s) {
-    return /(이거|이것|이\s*사진|사진|뭐야|뭔지|뭐임|무슨|무엇|알려|읽어|판독|번역|몇\s*(톤|km|키로|원|대|개)?|어때|어떄|괜찮|상태|확인|고장|이름|종류|번호판|차종|톤수|요약|설명|맞아|같아|보여|있어|없어|돼|되나|가능)/.test(s);
+    /* v906 101번 — 실제 말투 키워드 보강: 문장·가져와·줄만·원문·읽어·글자·그대로 */
+    return /(이거|이것|이\s*사진|사진|뭐야|뭔지|뭐임|무슨|무엇|알려|읽어|판독|번역|몇\s*(톤|km|키로|원|대|개)?|어때|어떄|괜찮|상태|확인|고장|이름|종류|번호판|차종|톤수|요약|설명|맞아|같아|보여|있어|없어|돼|되나|가능|문장|가져와|줄만|원문|글자|첫\s*줄|한\s*줄|그대로)/.test(s);
   }
   function handleTalkText(text) {
     if (!S.open) return false;
