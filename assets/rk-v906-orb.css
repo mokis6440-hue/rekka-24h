@@ -520,9 +520,7 @@ html body #rk872Root.rk872-root.rk-shell .rk872-top .rk874-entry .rk874-entrytx{
 #goNow.rk906-noloc #gnPin, #goNow.rk906-noloc .gn-map-pin#gnPin, #goNow.rk906-noloc #dvRadarStatus{ display: none !important; visibility: hidden !important; }
 
 /* ══ v906 (steering #232220) — 전체 상황실(?control=1)·관리자 실행(99) 등 100% 집중 화면에서도 큰 구슬 대신 30px 초미니 콩알(글씨·버튼 겹침 0) ══ */
-html:has(#rk870Root:not([hidden])) #rkOrb.rk-orb,
-html:has(#rk866Control:not([hidden])) #rkOrb.rk-orb,
-html:has(#rk99Root:not([hidden])) #rkOrb.rk-orb{
+#rkOrb.rk-orb.rk906-mini{
   display: flex !important; visibility: visible !important; opacity: 1 !important;
   --orb-d: 30px !important; --orb-k: .40 !important; --orb-grow: 1 !important;
   font-size: 30px !important; width: 30px !important; height: 30px !important;
@@ -530,4 +528,16 @@ html:has(#rk99Root:not([hidden])) #rkOrb.rk-orb{
   transform: none !important;
   z-index: 2147483000 !important; pointer-events: auto !important;
   filter: drop-shadow(0 2px 4px rgba(15,23,42,.35));
+}
+/* 전체 상황실: 제목 «전체 상황실» ↔ «실시간 동기화» 사이 빈 자리(가운데) · 관리자 실행: «담당: 대기 중» ↔ «1단계 · 담당 자동 배정» 사이 빈 자리 */
+#rkOrb.rk-orb.rk906-mini[data-mini="rk870Root"],
+#rkOrb.rk-orb.rk906-mini[data-mini="rk866Control"]{
+  right: auto !important; left: 50% !important;
+  top: calc(env(safe-area-inset-top, 0px) + 68px) !important;
+  transform: translate(-50%, 0) !important;
+}
+#rkOrb.rk-orb.rk906-mini[data-mini="rk99Root"]{
+  right: auto !important; left: 50% !important;
+  top: calc(env(safe-area-inset-top, 0px) + 56px) !important;
+  transform: translate(-50%, 0) !important;
 }

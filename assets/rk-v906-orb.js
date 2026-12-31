@@ -1067,8 +1067,21 @@
       try { var b = id('rk103Badge'); if (b) b.classList.toggle('rk906-away', away); } catch (e0) {}
     }
   }
+  /* v906 (steering #232220) — 전체 상황실(?control=1)·관리자 실행(99) 등 100% 집중 화면이 실제로 떠 있으면 30px 초미니 콩알로 */
+  function focusOverlayOpen() {
+    var ids = ['rk870Root', 'rk866Control', 'rk99Root', 'rk866Pip'];
+    for (var i = 0; i < ids.length; i++) {
+      if (ids[i] === 'rk866Pip') continue;
+      var e = id(ids[i]);
+      if (!e || e.hidden) continue;
+      try { var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue; } catch (e1) { continue; }
+      if (e.getClientRects().length > 0) return ids[i];
+    }
+    return '';
+  }
   function refresh() {
     if (!S.built || !el) return;
+    try { var fo = focusOverlayOpen(); if (fo !== S.focusOverlay) { S.focusOverlay = fo; el.classList.toggle('rk906-mini', !!fo); if (fo) el.setAttribute('data-mini', fo); else el.removeAttribute('data-mini'); } } catch (eFo) {}
     var c;
     try { c = ctx(); } catch (e0) { return; }
     var changed = false;
