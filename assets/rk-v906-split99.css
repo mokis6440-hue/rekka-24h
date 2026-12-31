@@ -97,3 +97,7 @@ html.rk99sp-on #rk101Tab { display: none !important; }
   background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; font-style: normal; font-size: 11px; font-weight: 900;
   display: inline-flex; align-items: center; justify-content: center; line-height: 1; border: 1.5px solid #fff; box-sizing: border-box;
 }
+
+/* v906 — 도로 CCTV 5분할(세로 자석 스냅)이 떠 있으면 분할 FAB 를 잠시 숨김(칸 녹화 ● 버튼 가림 0)
+   (FAB 위치가 오른쪽 가운데라 2·3번째 칸 REC 버튼을 가로챘다 → CCTV 화면에서는 헤더 [원터치 분할] 로만) */
+html:has(.tr-view.is-on #rk869Snap) .rk99sp-fab{ display: none !important; }
