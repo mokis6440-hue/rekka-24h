@@ -221,7 +221,8 @@
      · 지도 필터 칩·[내 위치로]·[내비]는 레키 얼굴 + 작은 기능 배지
      · 카메라·기사·고객 핀은 원래 그림을 남기고 오른쪽 아래 레키 배지로 ‘레키 지도’임을 밝힌다 */
   function rkBadge() {
-    return '<em class="pin-rk"><img src="assets/rekki-mascot/rekki_map_pin_red.webp?v=905" alt="" width="28" height="28" decoding="async"></em>';
+    /* v909 (#234580 «모든지도 레키삭제») — 지도 핀의 레키 배지 제거 (깨끗한 기본 핀만) */
+    return '';
   }
   window.rkDuoBadge = rkBadge;
   var BI = {
@@ -461,7 +462,7 @@
       if (tip) m[key].bindTooltip(esc(tip), { direction: 'top', offset: [0, -12] });
       return m[key];
     }
-    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img class="du-rpin" src="assets/rekki-mascot/rekki_map_pin_red.webp?v=905" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
+    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img class="du-rpin" src="assets/rk-v909-pin.svg?v=909" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
     var d = S.data || {};
     if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘' + rkBadge(), S.layers.who, '고객 ' + (d.name || ''));
     if (d.driver_lat != null) {

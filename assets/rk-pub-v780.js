@@ -1648,7 +1648,7 @@
           className: 'rkpb-mewrap rkh3-mewrap', iconSize: [80, 98], iconAnchor: [40, 84], zIndexOffset: 1200,
           html: '<span class="rkpb-mepin rkh3-mepin">'
             + '<span class="rkh3-cone" aria-hidden="true"></span>'
-            + '<img src="assets/rekki-mascot/rekki_map_pin_red.webp?v=905" width="160" height="160" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/rekki-mascot/rekki_map_pin_red.webp?v=905\'">'
+            + '<img src="assets/rk-v909-pin.svg?v=909" width="160" height="160" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/rk-v909-pin.svg?v=909\'">'
             + '<span class="rkh3-beacon" aria-hidden="true"></span>'
             + '<b>' + esc(LANG === 'ko' ? '내 위치' : LANG === 'zh' ? '我的位置' : LANG === 'ja' ? '現在地' : 'You') + '</b>'
             + '</span>'
@@ -2401,7 +2401,7 @@
             icon: L.divIcon({
               className: 'rkpb-nowmark-w', iconSize: [56, 64], iconAnchor: [28, 54], zIndexOffset: 900,
               html: '<span class="rkpb-nowmark"><i></i>'
-                + '<img src="assets/rekki-mascot/rekki_map_pin_red.webp?v=905" width="160" height="160" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/rekki-mascot/rekki_map_pin_red.webp?v=905\'">'
+                + '<img src="assets/rk-v909-pin.svg?v=909" width="160" height="160" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/rk-v909-pin.svg?v=909\'">'
                 + '</span>'
             })
           }).addTo(m);

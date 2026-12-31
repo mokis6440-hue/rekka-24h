@@ -1,0 +1,40 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v909-map.css — v909 (#234580 «모든지도 레키삭제»)
+     · 앱 안 모든 지도 화면(레키로드뷰 지도 · 바로출동 1/3~4/4 지도 · 3/3 실시간 출동위치 ·
+       전체 상황실 고객·기사 지도 · 기사님 화면 지도 · 경로 지도 · 멀티 모니터 · 공개 관제 등)에서
+       레키 핀·레키 아이콘·떠다니는 레키 구슬(#rkOrb)을 전부 숨김 → 깨끗한 기본 지도 핀과 도로만.
+     · 홈·채팅방 등 지도가 아닌 화면의 레키는 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ① 지도 화면이 떠 있으면(html[data-rk909-map="1"] · rk-v909-map.js 가 판정) 떠다니는 레키 구슬 숨김 */
+html[data-rk909-map="1"] body #rkOrb.rk-orb,
+html[data-rk909-map="1"] #rkOrb.rk-orb,
+html[data-rk909-map="1"] #rkOrb.rk-orb.rk906-mini{
+  display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+}
+
+/* ② 지도 핀 위 옛 레키 영상·불빛 오버레이 제거 (기본 핀만 남김) */
+#goNow #gnPin video,
+#goNow #gnPin .rk860r-v,
+#goNow #gnPin .rk860r-beam,
+#goNow #gnPin .rk860r-beacon,
+.tr-mm-map .tr-mm-pin video,
+.tr-mm-map .tr-mm-pin .rk860r-beam,
+.tr-mm-map .tr-mm-pin .rk860r-beacon,
+.rkh3-mepin video, .rkh3-mepin .rkh3-cone, .rkh3-mepin .rkh3-beacon,
+.rkpb-nowmark video, .rkpb-nowmark i, .rkpb-nowmark::after,
+.mx-pub-mepin video,
+#rk860rDrv,
+.rmm-mepin-v,
+#rk872Map .rk872-pinv,
+#rk872Map .rk901-pinwx,
+.rmm-mepin .rk901-pinwx,
+#rk872Root .rk891-mfb,
+#rk872Root .rk891-mvid,
+.pin-rk{ display: none !important; }
+
+/* ③ 멀티/TV 경로 지도 «내 위치» — 영상(레키 모션) 대신 기본 핀(폴백 img)을 항상 보여 준다 */
+#rk-tv611 .rmm-mepin .rmm-mepin-fb{ opacity: 1 !important; }
+
+/* ④ 레키로드뷰 지도 타일 위 — 핀 그림자만 유지(깨끗한 기본 핀) */
+#rk872Map .rk872-pin{ filter: drop-shadow(0 4px 5px rgba(10, 45, 90, .32)); }

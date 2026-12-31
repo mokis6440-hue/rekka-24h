@@ -84,7 +84,7 @@
   /* ════════════════════════════════════════════════════════════════════════
      ③ 바로출동 — 실지도(타일) + 레키/사람 마커
      ════════════════════════════════════════════════════════════════════════ */
-  var REKKI_IMG = 'assets/rekki-mascot/rekki_map_pin_red.webp?v=905';   /* v905 — ③ 실시간 관제 기사님 마커 = 공식 지도 핀 «렛츠고 레키»(옛 파란 트럭 교체) */
+  var REKKI_IMG = 'assets/rk-v909-pin.svg?v=909';   /* v909 (#234580 «모든지도 레키삭제») — 기사님 마커 레키 핀 제거 → 깨끗한 기본 지도 핀 */
   function trackPos() {
     try {
       if (window.__goNowPos && isFinite(window.__goNowPos.lat) && isFinite(window.__goNowPos.lng)) return { lat: +window.__goNowPos.lat, lng: +window.__goNowPos.lng };
@@ -139,13 +139,13 @@
         + '<g transform="translate(-10.5,-10.5) scale(0.875)"><path class="dv-cust-person" d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Zm0 1.9c-4.3 0-7.6 2.2-7.6 5.4v1.6c0 .5.4.9.9.9h13.4c.5 0 .9-.4.9-.9v-1.6c0-3.2-3.3-5.4-7.6-5.4Z"></path></g>'
         + '<text class="dv-pin-lb" y="34" text-anchor="middle">고객님</text>';
     }
-    /* 출동기사 마커 = 레키 공식 이미지 */
+    /* 출동기사 마커 = 기본 지도 핀(v909: 레키 제거) */
     var dg = $('dvDrvG');
     if (dg && dg.getAttribute('data-v816b') !== '1') {
       dg.setAttribute('data-v816b', '1');
       dg.innerHTML = '<circle r="20" fill="rgba(255,255,255,.16)"></circle>'
         + '<image class="dv-drv-img" href="' + REKKI_IMG + '" x="-18" y="-50" width="36" height="48" preserveAspectRatio="xMidYMid meet"></image>'
-        + '<text class="dv-pin-lb dv-drv-tag" y="28" text-anchor="middle">레키 기사님</text>';
+        + '<text class="dv-pin-lb dv-drv-tag" y="28" text-anchor="middle">기사님</text>';
     }
     /* 레이더 원·지역 섹터를 지도 위 좌표에 맞춰 더 크게(박스 크기에 맞춤) */
     try { if (window.__rk815t && typeof window.__rk815t.state === 'function') { /* noop — 상태 유지 */ } } catch (e1) {}

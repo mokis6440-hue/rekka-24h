@@ -372,18 +372,26 @@ html[data-rk907="1"] #rk907HomeBadge { display: none !important; }
 
 /* ══ v908 — 하단 4탭 «내 정보»: 사람 아이콘 몸통 안 접수 숫자 + 관제상황불빛 3단계 (관리자 전용) ══
    1단계(0건·일반 고객): 원래 기본 아이콘 그대로(불빛 0)
-   2단계(새 접수 있음): 주황/노랑 경고 불빛(부드러운 pulse) + 몸통 안 숫자
-   3단계(강제관제 · 사고 또는 2분 이상 미배정 NEW): 빨강 긴급 불빛(강한 pulse) + 몸통 안 숫자 */
+   2단계(새 접수 있음): 주황/노랑 경고 불빛(부드러운 pulse) + 바깥 큰 숫자 배지
+   3단계(강제관제 · 사고 또는 2분 이상 미배정 NEW): 빨강 긴급 불빛(강한 pulse) + 바깥 큰 숫자 배지
+   v909 (#234558 «숫자만 밖으로 빼자 · 불빛알림은 그대로») — 몸통 안 <text> 숫자 제거 →
+   «내 정보» 아이콘 오른쪽 위 바깥 둥근 숫자 배지(#rk909MeOutNum · 최소 높이 20px · 흰 굵은 글씨 + 주황/빨강 배경 + 흰 테두리 2px) */
 #rk101Tab .rk101-tb[data-tab="profile"] .rk907-me-halo {
   position: absolute; left: 50%; top: 17px; width: 38px; height: 38px; transform: translate(-50%, -50%);
   border-radius: 50%; pointer-events: none; z-index: 0; display: none; opacity: 0;
 }
-#rk101Tab .rk101-tb[data-tab="profile"] .rk907-me-num {
-  display: none; pointer-events: none; fill: currentColor;
-  stroke: #ffffff; stroke-width: 1.25px; stroke-linejoin: round; paint-order: stroke;
+#rk101Tab .rk101-tb[data-tab="profile"] .rk909-me-out {
+  position: absolute; z-index: 6; top: 0; left: calc(50% + 8px);
+  min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
+  display: none; align-items: center; justify-content: center;
+  border-radius: 999px; border: 2px solid #ffffff;
+  background: #e07b00; color: #ffffff;
   font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-weight: 900; letter-spacing: -.2px;
+  font-size: 13px; font-weight: 900; line-height: 1; letter-spacing: -.4px; white-space: nowrap;
+  box-shadow: 0 2px 7px -1px rgba(15, 23, 42, .38);
+  pointer-events: none; -webkit-user-select: none; user-select: none;
 }
+#rk101Tab .rk101-tb[data-tab="profile"] .rk909-me-out[data-len="3"] { font-size: 11px; padding: 0 4px; }
 /* 2단계 — 주황/노랑 경고 불빛 (부드러운 pulse) */
 #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] { color: #c97408; }
 #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] .rk907-me-halo {
@@ -392,7 +400,7 @@ html[data-rk907="1"] #rk907HomeBadge { display: none !important; }
   animation: rk907MeHalo2 2.2s ease-in-out infinite;
 }
 #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] svg { filter: drop-shadow(0 0 2.2px rgba(245,158,11,.92)); animation: rk907MeGlow2 2.2s ease-in-out infinite; }
-#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] .rk907-me-num { display: inline; }
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] .rk909-me-out { display: inline-flex; background: #e07b00; }
 /* 3단계 — 빨강 긴급 불빛 (강한 pulse) */
 #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] { color: #d81f2a; }
 #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] .rk907-me-halo {
@@ -401,7 +409,7 @@ html[data-rk907="1"] #rk907HomeBadge { display: none !important; }
   animation: rk907MeHalo3 .85s ease-in-out infinite;
 }
 #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] svg { filter: drop-shadow(0 0 3.4px rgba(239,68,68,.98)); animation: rk907MeGlow3 .85s ease-in-out infinite; }
-#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] .rk907-me-num { display: inline; }
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] .rk909-me-out { display: inline-flex; background: #e11d2e; }
 @keyframes rk907MeHalo2 {
   0%, 100% { opacity: .42; transform: translate(-50%, -50%) scale(.92); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }

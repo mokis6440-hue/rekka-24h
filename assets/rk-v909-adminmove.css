@@ -1,0 +1,52 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v909-adminmove.css — v909 (#234512 «관리자 페이지 모두 내정보로 옮기고 기존껀 삭제»)
+     ① 홈 캐러셀 관리자/작업중 전용 카드 전부 숨김 (홈엔 일반 서비스 카드만)
+        - wipcost83  [작업중] 비용·결제 라인  (관리자 전용 · 관리자·작업중 배지)
+        - wipscene81 [작업중] 현장 원스톱     (NEW·작업중 배지)
+        - wipchat    [작업중] 대화방          (NEW·작업중 배지 · 이미 홈 숨김)
+        - wiproadview[작업중] 레키로드뷰      (NEW·작업중 배지 · 이미 홈 숨김)
+     ② 관리자 «내 정보» 안 «지금 돌아가는 상황»·«관리 도구» 아래 «관리자 전용 메뉴» 섹션
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ① 홈 캐러셀 — 관리자/작업중 전용 카드 4장 완전히 숨김 (데이터·기능은 100% 보존) */
+#pfDeck .tr-pf-card[data-pf="wipcost83"],
+#pfDeck .tr-pf-card[data-pf="wipscene81"],
+#pfDeck .tr-pf-card[data-pf="wipchat"],
+#pfDeck .tr-pf-card[data-pf="wiproadview"]{ display: none !important; }
+
+/* ② 관리자 «내 정보» — 관리자 전용 메뉴 섹션 */
+#rk101Profile #rk909AdminMenu.rk909-adm{
+  padding: 12px; margin-top: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.96) 0%, rgba(240,248,255,.9) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 10px 24px -18px rgba(8,47,73,.38);
+  border: 1px solid rgba(191,219,254,.75);
+}
+#rk909AdminMenu .rk909-adm-hd{ display: flex; align-items: center; gap: 6px; margin-bottom: 10px; min-width: 0; }
+#rk909AdminMenu .rk909-adm-hd b{ font-size: 19px; font-weight: 900; color: #0b3c8c; letter-spacing: -.3px; white-space: nowrap; }
+#rk909AdminMenu .rk909-adm-hd span{
+  margin-left: auto; font-size: 11.5px; font-weight: 800; color: #3b6aa8; background: #eaf3ff;
+  border-radius: 999px; padding: 4px 9px; white-space: nowrap;
+}
+#rk909AdminMenu .rk909-adm-list{ display: flex; flex-direction: column; gap: 8px; }
+#rk909AdminMenu .rk909-adm-btn{
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  min-height: 56px; padding: 8px 10px; border-radius: 14px;
+  border: 1px solid #cfe2f8; background: #ffffff; color: #103c7a;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background .12s ease;
+}
+#rk909AdminMenu .rk909-adm-btn:active{ transform: scale(.98); background: #f3f9ff; }
+#rk909AdminMenu .rk909-adm-btn .ic{
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 21px;
+  background: linear-gradient(160deg, #e0efff 0%, #cfe4ff 100%);
+}
+#rk909AdminMenu .rk909-adm-btn .tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#rk909AdminMenu .rk909-adm-btn .tx b{ font-size: 16px; font-weight: 900; color: #0b3c8c; letter-spacing: -.3px; line-height: 1.25; }
+#rk909AdminMenu .rk909-adm-btn .tx i{ font-style: normal; font-size: 12.5px; font-weight: 700; color: #3d5f8a; line-height: 1.3; }
+#rk909AdminMenu .rk909-adm-btn .go{ flex: 0 0 auto; font-size: 22px; font-weight: 900; color: #4a7cc0; line-height: 1; }
+#rk909AdminMenu .rk909-adm-btn[data-rk909-adm="cost83"] .ic{ background: linear-gradient(160deg, #e0e7ff 0%, #c7d2fe 100%); }
+#rk909AdminMenu .rk909-adm-btn[data-rk909-adm="scene81"] .ic{ background: linear-gradient(160deg, #d1fae5 0%, #a7f3d0 100%); }
+#rk909AdminMenu .rk909-adm-btn[data-rk909-adm="chat"] .ic{ background: linear-gradient(160deg, #ede9fe 0%, #ddd6fe 100%); }
+#rk909AdminMenu .rk909-adm-btn[data-rk909-adm="roadview"] .ic{ background: linear-gradient(160deg, #cffafe 0%, #a5f3fc 100%); }

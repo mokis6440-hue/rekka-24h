@@ -671,10 +671,12 @@
     [id('rk907HomeBadge'), id('rk907BarBadge')].forEach(function (b) { if (!b) return; b.textContent = String(un); b.setAttribute('data-hide', un > 0 ? '0' : '1'); });
     paintMeBadge(un);
   }
-  /* ══ v908 — 하단 4탭 «내 정보»: 사람 아이콘 몸통 안 접수 숫자 + 관제상황불빛 3단계 (관리자 전용) ══
+  /* ══ v908 — 하단 4탭 «내 정보»: 관제상황불빛 3단계 (관리자 전용) ══
      1단계 0건·일반 고객 → 기본 아이콘 그대로(숫자·불빛 0)
-     2단계 새 접수(NEW) 있음 → 주황/노랑 경고 불빛(부드러운 pulse) + 몸통 안 숫자
-     3단계 강제관제 필요(NEW 중 사고 또는 2분 이상 미배정) → 빨강 긴급 불빛(강한 pulse) + 몸통 안 숫자 */
+     2단계 새 접수(NEW) 있음 → 주황/노랑 경고 불빛(부드러운 pulse)
+     3단계 강제관제 필요(NEW 중 사고 또는 2분 이상 미배정) → 빨강 긴급 불빛(강한 pulse)
+     v909 (#234558 «숫자만 밖으로 빼자 · 불빛알림은 그대로 두고») — 몸통 안 <text> 숫자 제거 →
+     «내 정보» 아이콘 오른쪽 위 바깥 큰 둥근 숫자 배지(#rk909MeOutNum)로 꺼냄. 불빛(halo·glow)은 v908 그대로. */
   var ME_ST3_MS = 120000;
   var ME_BASE_ARIA = '내 정보 — 프로필 · 내 차량 · 연락처 백업';
   function meBadgeText(un) { return un > 99 ? '99+' : String(un); }
@@ -702,14 +704,13 @@
     if (un == null) un = S.unack || 0;
     var lvl = meAlertLevel(un);
     var txt = lvl > 0 ? meBadgeText(un) : '';
-    var t = id('rk907MeNum');
-    if (t) {
-      if (t.textContent !== txt) t.textContent = txt;
-      var three = txt.length >= 3;
-      var fs = three ? '7.2' : (txt.length === 2 ? '8.0' : '8.6');
-      if (t.getAttribute('font-size') !== fs) t.setAttribute('font-size', fs);
-      if (three) { t.setAttribute('textLength', '11.2'); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
-      else if (t.hasAttribute('textLength')) { t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust'); }
+    /* v909 — 몸통 안 <text> 숫자는 제거하고 바깥 배지에만 표시 */
+    var oldT = id('rk907MeNum'); if (oldT && oldT.parentNode) oldT.parentNode.removeChild(oldT);
+    var b = id('rk909MeOutNum');
+    if (b) {
+      if (b.textContent !== txt) b.textContent = txt;
+      var ln = String(txt.length);
+      if (b.getAttribute('data-len') !== ln) b.setAttribute('data-len', ln);
     }
     var cur = tb.getAttribute('data-rk907-melvl') || '0';
     if (cur !== String(lvl)) tb.setAttribute('data-rk907-melvl', String(lvl));
@@ -725,13 +726,12 @@
         var hl = document.createElement('i'); hl.id = 'rk907MeHalo'; hl.className = 'rk907-me-halo'; hl.setAttribute('aria-hidden', 'true');
         tb.insertBefore(hl, svg);
       }
-      if (!id('rk907MeNum')) {
-        var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        t.id = 'rk907MeNum'; t.setAttribute('class', 'rk907-me-num'); t.setAttribute('aria-hidden', 'true');
-        t.setAttribute('x', '12'); t.setAttribute('y', '19.9'); t.setAttribute('text-anchor', 'middle');
-        t.setAttribute('font-size', '8.6'); t.textContent = '';
-        svg.appendChild(t);
-      }
+    }
+    var oldT = id('rk907MeNum'); if (oldT && oldT.parentNode) oldT.parentNode.removeChild(oldT);
+    if (!id('rk909MeOutNum')) {
+      var b = document.createElement('span');
+      b.id = 'rk909MeOutNum'; b.className = 'rk909-me-out'; b.setAttribute('aria-hidden', 'true');
+      tb.appendChild(b);
     }
     paintMeBadge(S.unack || 0);
   }
@@ -1536,10 +1536,15 @@
     stripHomeExtras: stripHomeExtras,
     meBadge: function () {
       var tb = q('#rk101Tab .rk101-tb[data-tab="profile"]');
-      var t = id('rk907MeNum'), hl = id('rk907MeHalo');
+      var t = id('rk909MeOutNum'), hl = id('rk907MeHalo');
+      var rr = t ? t.getBoundingClientRect() : null;
+      var tcs = t ? getComputedStyle(t) : null;
       return { level: Number(tb ? (tb.getAttribute('data-rk907-melvl') || 0) : 0), text: t ? t.textContent : '',
         aria: tb ? tb.getAttribute('aria-label') : '', haloDisp: hl ? getComputedStyle(hl).display : null,
-        unack: S.unack || 0 };
+        unack: S.unack || 0,
+        inText: !!id('rk907MeNum'),
+        out: t ? { disp: tcs.display, w: Math.round(rr.width * 10) / 10, h: Math.round(rr.height * 10) / 10, bg: tcs.backgroundColor, color: tcs.color, border: tcs.borderTopWidth, font: tcs.fontWeight, fs: tcs.fontSize,
+          rect: [Math.round(rr.left * 10) / 10, Math.round(rr.top * 10) / 10, Math.round(rr.right * 10) / 10, Math.round(rr.bottom * 10) / 10] } : null };
     },
     orbDebug: function () { var sc = orbScopes(); var ob = orbObstacles(sc); return { scopes: sc.map(function (x) { return x.id || x.tagName; }), n: ob.length, sample: ob.slice(0, 8) }; },
     orbOverlap: orbOverlapCount,
