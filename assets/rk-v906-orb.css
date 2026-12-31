@@ -541,3 +541,6 @@ html body #rk872Root.rk872-root.rk-shell .rk872-top .rk874-entry .rk874-entrytx{
   top: calc(env(safe-area-inset-top, 0px) + 56px) !important;
   transform: translate(-50%, 0) !important;
 }
+
+/* v906 — 도로 CCTV 5분할(풀스크린)에서는 칸 REC ● 버튼 가림 0 → 구슬 숨김 */
+#rkOrb.rk-orb.rk906-mini[data-mini="rk869Snap"]{ display: none !important; visibility: hidden !important; }

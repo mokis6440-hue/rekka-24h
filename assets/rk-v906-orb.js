@@ -1069,6 +1069,10 @@
   }
   /* v906 (steering #232220) — 전체 상황실(?control=1)·관리자 실행(99) 등 100% 집중 화면이 실제로 떠 있으면 30px 초미니 콩알로 */
   function focusOverlayOpen() {
+    try {
+      var sn = id('rk869Snap');
+      if (sn) { var sr = sn.getBoundingClientRect(); var scs = getComputedStyle(sn); if (sr.width >= 20 && sr.height >= 20 && scs.display !== 'none' && scs.visibility !== 'hidden' && Number(scs.opacity) > 0.05 && sn.getClientRects().length > 0) return 'rk869Snap'; }
+    } catch (eSn) {}
     var ids = ['rk870Root', 'rk866Control', 'rk99Root', 'rk866Pip'];
     for (var i = 0; i < ids.length; i++) {
       if (ids[i] === 'rk866Pip') continue;
