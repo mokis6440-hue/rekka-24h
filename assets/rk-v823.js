@@ -450,6 +450,7 @@
   function openSignupInfo() { var t = T(); if (t && t.signupOpen) t.signupOpen('', { info: true }); }
   function openSignupNew() { var t = T(); if (t && t.signupOpen) t.signupOpen(''); }
   function openCam() { var t = T(); if (t && t.openTalkCam) t.openTalkCam(); }
+  function openStudio() { try { if (window.__rkV920 && typeof window.__rkV920.open === 'function') window.__rkV920.open('video'); } catch (e0) {} }   /* v920 128·129 — 앱 안 통합 제작소 */
   function openDocsScan() { var t = T(); if (t && t.openTalkBundle) t.openTalkBundle('docscan'); }
   function openGuide() { var t = T(); if (t && t.openGuide) t.openGuide(); }
   function openFeedback() { var t = T(); if (t && t.openFeedback) t.openFeedback(); }
@@ -464,6 +465,7 @@
   /* 타일 정의: { ic: 이모지, lb: 라벨, glass: runGlassItem 라벨 } 또는 { ic, lb, run: fn } 또는 { ic, lb, adm: 관리자 라벨 } */
   var GROUPS = [
     { title: '홈 11장 카드 · 유리 폴더', items: [
+      { rk920: 1, ic: '🎨', lb: '통합 제작소', sub: '영상·아바타·이미지·문서', run: openStudio },   /* v920 128·129 — 앱 안 통합 제작소 */
       { ic: '🏷️', lb: '가입하기', run: openSignupInfo },
       { ic: '📺', lb: '공지사항 TV', run: openReel },
       { ic: '🚨', lb: '바로출동요청', sub: '원터치', run: openMultiSet },
