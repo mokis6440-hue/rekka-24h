@@ -365,6 +365,66 @@ html[data-rk907-cust="ASSIGNED"] #dvDrvG text.dv-pin-lb { font-size: 11px; }
 html[data-rk907-newpill="1"] #rk907NewPill { display: inline-flex; }
 html[data-rk866-mode="control"] #rk907NewPill, html[data-rk866-mode="driver"] #rk907NewPill { display: none !important; }
 
+/* ══ v908 (#234184 «상단 새접수 삭제») — 홈 우상단 «🚨 새 접수 N건» 알약·홈 버튼 숫자 숨김.
+      새 접수 건수·불빛은 하단 «내 정보» 아이콘 몸통 안에서만 보여 준다(중복 0개). ══ */
+html[data-rk907="1"] #rk907NewPill,
+html[data-rk907="1"] #rk907HomeBadge { display: none !important; }
+
+/* ══ v908 — 하단 4탭 «내 정보»: 사람 아이콘 몸통 안 접수 숫자 + 관제상황불빛 3단계 (관리자 전용) ══
+   1단계(0건·일반 고객): 원래 기본 아이콘 그대로(불빛 0)
+   2단계(새 접수 있음): 주황/노랑 경고 불빛(부드러운 pulse) + 몸통 안 숫자
+   3단계(강제관제 · 사고 또는 2분 이상 미배정 NEW): 빨강 긴급 불빛(강한 pulse) + 몸통 안 숫자 */
+#rk101Tab .rk101-tb[data-tab="profile"] .rk907-me-halo {
+  position: absolute; left: 50%; top: 17px; width: 38px; height: 38px; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none; z-index: 0; display: none; opacity: 0;
+}
+#rk101Tab .rk101-tb[data-tab="profile"] .rk907-me-num {
+  display: none; pointer-events: none; fill: currentColor;
+  stroke: #ffffff; stroke-width: 1.25px; stroke-linejoin: round; paint-order: stroke;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 900; letter-spacing: -.2px;
+}
+/* 2단계 — 주황/노랑 경고 불빛 (부드러운 pulse) */
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] { color: #c97408; }
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] .rk907-me-halo {
+  display: block;
+  background: radial-gradient(circle, rgba(253,200,70,.60) 0%, rgba(253,186,64,.28) 42%, rgba(253,186,64,0) 70%);
+  animation: rk907MeHalo2 2.2s ease-in-out infinite;
+}
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] svg { filter: drop-shadow(0 0 2.2px rgba(245,158,11,.92)); animation: rk907MeGlow2 2.2s ease-in-out infinite; }
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] .rk907-me-num { display: inline; }
+/* 3단계 — 빨강 긴급 불빛 (강한 pulse) */
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] { color: #d81f2a; }
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] .rk907-me-halo {
+  display: block;
+  background: radial-gradient(circle, rgba(244,63,75,.72) 0%, rgba(244,63,75,.34) 42%, rgba(244,63,75,0) 70%);
+  animation: rk907MeHalo3 .85s ease-in-out infinite;
+}
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] svg { filter: drop-shadow(0 0 3.4px rgba(239,68,68,.98)); animation: rk907MeGlow3 .85s ease-in-out infinite; }
+#rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] .rk907-me-num { display: inline; }
+@keyframes rk907MeHalo2 {
+  0%, 100% { opacity: .42; transform: translate(-50%, -50%) scale(.92); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes rk907MeHalo3 {
+  0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.92); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+}
+@keyframes rk907MeGlow2 {
+  0%, 100% { filter: drop-shadow(0 0 1.4px rgba(245,158,11,.75)); }
+  50% { filter: drop-shadow(0 0 3.4px rgba(250,204,21,.98)); }
+}
+@keyframes rk907MeGlow3 {
+  0%, 100% { filter: drop-shadow(0 0 2.2px rgba(239,68,68,.80)); }
+  50% { filter: drop-shadow(0 0 5px rgba(255,60,60,1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] .rk907-me-halo,
+  #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="2"] svg,
+  #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] .rk907-me-halo,
+  #rk101Tab .rk101-tb[data-tab="profile"][data-rk907-melvl="3"] svg { animation: none; }
+}
+
 /* 컨트롤 토스트 */
 #rk907Toast {
   position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 62px); transform: translate(-50%, -8px);

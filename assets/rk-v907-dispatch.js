@@ -669,8 +669,74 @@
     H().setAttribute('data-rk907-newpill', un > 0 ? '1' : '0');
     var pill = id('rk907NewPill'); if (pill) pill.innerHTML = '🚨 새 접수 <b>' + un + '</b>건';
     [id('rk907HomeBadge'), id('rk907BarBadge')].forEach(function (b) { if (!b) return; b.textContent = String(un); b.setAttribute('data-hide', un > 0 ? '0' : '1'); });
+    paintMeBadge(un);
+  }
+  /* ══ v908 — 하단 4탭 «내 정보»: 사람 아이콘 몸통 안 접수 숫자 + 관제상황불빛 3단계 (관리자 전용) ══
+     1단계 0건·일반 고객 → 기본 아이콘 그대로(숫자·불빛 0)
+     2단계 새 접수(NEW) 있음 → 주황/노랑 경고 불빛(부드러운 pulse) + 몸통 안 숫자
+     3단계 강제관제 필요(NEW 중 사고 또는 2분 이상 미배정) → 빨강 긴급 불빛(강한 pulse) + 몸통 안 숫자 */
+  var ME_ST3_MS = 120000;
+  var ME_BASE_ARIA = '내 정보 — 프로필 · 내 차량 · 연락처 백업';
+  function meBadgeText(un) { return un > 99 ? '99+' : String(un); }
+  function meItemAt(it) {
+    var t = Number(it && it.at) || Number(it && it.updatedAt) || 0;
+    if (!t && it && it.ts) { try { t = new Date(String(it.ts).replace(' ', 'T')).getTime() || 0; } catch (e) {} }
+    return t;
+  }
+  function meAlertLevel(un) {
+    if (!isAdmin() || !(un > 0)) return 0;
+    var items = S.items || [], tnow = now(), i, it, sym, t0;
+    for (i = 0; i < items.length; i++) {
+      it = items[i]; if (!it) continue;
+      if (statusOf(it) !== 'NEW' || S.ack[it.id]) continue;
+      sym = String(it.symptom_code || '') + ' ' + String(it.symptom || '');
+      if (/사고|추돌|전복|충돌|교통사고/.test(sym)) return 3;
+      t0 = meItemAt(it);
+      if (t0 && (tnow - t0) >= ME_ST3_MS) return 3;
+    }
+    return 2;
+  }
+  function paintMeBadge(un) {
+    var tb = q('#rk101Tab .rk101-tb[data-tab="profile"]');
+    if (!tb) return;
+    if (un == null) un = S.unack || 0;
+    var lvl = meAlertLevel(un);
+    var txt = lvl > 0 ? meBadgeText(un) : '';
+    var t = id('rk907MeNum');
+    if (t) {
+      if (t.textContent !== txt) t.textContent = txt;
+      var three = txt.length >= 3;
+      var fs = three ? '7.2' : (txt.length === 2 ? '8.0' : '8.6');
+      if (t.getAttribute('font-size') !== fs) t.setAttribute('font-size', fs);
+      if (three) { t.setAttribute('textLength', '11.2'); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      else if (t.hasAttribute('textLength')) { t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust'); }
+    }
+    var cur = tb.getAttribute('data-rk907-melvl') || '0';
+    if (cur !== String(lvl)) tb.setAttribute('data-rk907-melvl', String(lvl));
+    var aria = lvl > 0 ? (ME_BASE_ARIA + ' · 새 접수 ' + un + '건' + (lvl === 3 ? ' · 긴급' : '')) : ME_BASE_ARIA;
+    if (tb.getAttribute('aria-label') !== aria) tb.setAttribute('aria-label', aria);
+  }
+  function ensureMeBadge() {
+    var tb = q('#rk101Tab .rk101-tb[data-tab="profile"]');
+    if (!tb) return;
+    var svg = tb.querySelector('svg');
+    if (svg) {
+      if (!id('rk907MeHalo')) {
+        var hl = document.createElement('i'); hl.id = 'rk907MeHalo'; hl.className = 'rk907-me-halo'; hl.setAttribute('aria-hidden', 'true');
+        tb.insertBefore(hl, svg);
+      }
+      if (!id('rk907MeNum')) {
+        var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.id = 'rk907MeNum'; t.setAttribute('class', 'rk907-me-num'); t.setAttribute('aria-hidden', 'true');
+        t.setAttribute('x', '12'); t.setAttribute('y', '19.9'); t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '8.6'); t.textContent = '';
+        svg.appendChild(t);
+      }
+    }
+    paintMeBadge(S.unack || 0);
   }
   function ensureBadges() {
+    ensureMeBadge();
     var hb = id('homeBtn');
     if (hb && !id('rk907HomeBadge')) {
       var i = document.createElement('i'); i.id = 'rk907HomeBadge'; i.className = 'rk907-badge-dot'; i.setAttribute('data-hide', '1'); hb.appendChild(i);
@@ -1468,6 +1534,13 @@
     orbPlace: function () { autoPlaceOrb(true); return S.orb || null; },
     sit: function () { paintSitCounts(); var c = id('rk907SitCard'); return c ? { exists: true, admin: c.getAttribute('data-admin') === '1', txt: c.innerText.replace(/\s+/g, ' '), counts: sitCounts(), tools: Array.prototype.map.call(c.querySelectorAll('[data-rk907-tool]'), function (b) { return b.getAttribute('data-rk907-tool'); }) } : { exists: false }; },
     stripHomeExtras: stripHomeExtras,
+    meBadge: function () {
+      var tb = q('#rk101Tab .rk101-tb[data-tab="profile"]');
+      var t = id('rk907MeNum'), hl = id('rk907MeHalo');
+      return { level: Number(tb ? (tb.getAttribute('data-rk907-melvl') || 0) : 0), text: t ? t.textContent : '',
+        aria: tb ? tb.getAttribute('aria-label') : '', haloDisp: hl ? getComputedStyle(hl).display : null,
+        unack: S.unack || 0 };
+    },
     orbDebug: function () { var sc = orbScopes(); var ob = orbObstacles(sc); return { scopes: sc.map(function (x) { return x.id || x.tagName; }), n: ob.length, sample: ob.slice(0, 8) }; },
     orbOverlap: orbOverlapCount,
     pip: function () { S.pipHits = []; var ov = pipOverlapCount(); var pp = id('rk866Pip'); var rr = pp ? pp.getBoundingClientRect() : null; return { overlap: ov, hits: S.pipHits || [], rect: rr ? [Math.round(rr.left), Math.round(rr.top), Math.round(rr.width), Math.round(rr.height)] : null, st: S.pip || null, attr: H().getAttribute('data-rk907-pip') || '' }; },
