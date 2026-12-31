@@ -159,7 +159,8 @@ html[data-rk917-cam="1"] #rkOrb.rk-orb{ display: none !important; }
 
 .rk917-cammodes{
   position: absolute; z-index: 34; left: 50%; transform: translateX(-50%);
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  /* v917.1 — «LIVE · 만능 카메라» 필(상단 15~45px) 줄 아래로 내려 겹침 0 */
+  top: calc(env(safe-area-inset-top, 0px) + 54px);
   display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
   background: rgba(6, 16, 32, .68); border: 1px solid rgba(150, 200, 255, .42);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
@@ -171,11 +172,13 @@ html[data-rk917-cam="1"] #rkOrb.rk-orb{ display: none !important; }
   white-space: nowrap; cursor: pointer; touch-action: manipulation;
 }
 .rk917-cammodes button[aria-selected="true"]{ background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
-html[data-rk917-ana="1"] .rk917-cammodes{ top: calc(env(safe-area-inset-top, 0px) + 50px); }
+/* 분석 모드 칩(54~92px)이 뜨면 그 아래로 — 칩·모드칩 사이 6px 간격 */
+html[data-rk917-ana="1"] .rk917-cammodes{ top: calc(env(safe-area-inset-top, 0px) + 98px); }
 
 .rk917-anachip{
   position: absolute; z-index: 36; left: 50%; transform: translateX(-50%);
-  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  /* v917.1 — «LIVE · 만능 카메라» 필 아래 줄(54~92px)에 표시 */
+  top: calc(env(safe-area-inset-top, 0px) + 54px);
   display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px;
   border-radius: 999px; border: 1.5px solid rgba(56, 189, 248, .9);
   background: linear-gradient(180deg, rgba(224, 242, 254, .97), rgba(186, 230, 253, .95));
