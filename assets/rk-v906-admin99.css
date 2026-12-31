@@ -1,0 +1,347 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v906-admin99.css — 99번 1단계 «관리자 실행» 전용 페이지 (로컬 v906 · 배포 전)
+   · 관리자만 비밀번호로 들어가는 별도 화면 — 크게 채팅 + 아래 [음성·갤러리·카메라] 세 버튼 (+글 입력 칸)
+   · AI 담당 아이콘·이름 배지 · «담당 N명» · 장단점 표(40종) 모달
+   · 밝은 유리 톤 · 스카이 블루 포인트 · 100% 전체화면 · 금액 원화만
+   ══════════════════════════════════════════════════════════════════════════ */
+
+#rk99Root, #rk99Root * { box-sizing: border-box; }
+#rk99Root {
+  position: fixed; inset: 0; z-index: 100900;
+  font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0b2a45; -webkit-tap-highlight-color: transparent;
+}
+#rk99Root[hidden], #rk99Root [hidden] { display: none !important; }
+
+/* 관리자 실행 중에는 홈 하단 4탭 바가 위로 비집고 올라오지 않게 */
+html.rk99-on #rk101Tab { display: none !important; }
+
+/* ── 홈 가로 메뉴 띠의 «🔐 관리자 실행» 버튼 ─────────────────────────────── */
+.rk99-mq-entry .rk99-mq-ico { background: linear-gradient(160deg, #fde68a 0%, #fb923c 100%) !important; color: #7c2d12; display: inline-flex; align-items: center; justify-content: center; }
+.rk99-mq-entry .rk99-mq-ico .rk99-logo { width: 15px; height: 15px; }
+
+/* ── 잠금 화면 ─────────────────────────────────────────────────────────────── */
+#rk99Lock {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: linear-gradient(180deg, #f2f9ff 0%, #e4f1ff 100%);
+}
+.rk99-lockcard {
+  width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 26px 20px 18px; border-radius: 26px; background: #fff; border: 1px solid #e0efff;
+  box-shadow: 0 28px 60px -30px rgba(2, 50, 100, .45);
+}
+.rk99-lockic {
+  width: 58px; height: 58px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #fde68a 0%, #f59e0b 100%); color: #fff;
+  box-shadow: 0 12px 22px -12px rgba(217, 119, 6, .8);
+}
+.rk99-lockic .rk99-logo { width: 30px; height: 30px; }
+.rk99-lockcard h2 { margin: 12px 0 6px; font-size: 22px; font-weight: 900; letter-spacing: -.6px; color: #08324f; }
+.rk99-lockcard p { margin: 0 0 14px; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: #4d7193; word-break: keep-all; }
+.rk99-lockrow { width: 100%; display: flex; gap: 8px; }
+#rk99Pin {
+  flex: 1 1 auto; min-width: 0; height: 54px; border-radius: 15px; border: 1.6px solid #93c5fd; background: #f4faff;
+  padding: 0 14px; font: inherit; font-size: 20px; font-weight: 900; letter-spacing: 4px; color: #0c2c4a;
+  text-align: center; outline: 0;
+}
+#rk99Pin::placeholder { font-size: 14px; font-weight: 800; letter-spacing: 0; color: #8aa6c0; }
+#rk99UnlockBtn {
+  flex: 0 0 84px; height: 54px; border: 0; border-radius: 15px; cursor: pointer;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff;
+  font: inherit; font-size: 16px; font-weight: 900; box-shadow: 0 10px 18px -10px rgba(2, 132, 199, .85);
+}
+.rk99-lockerr {
+  width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca;
+  color: #b91c1c; font-size: 12.5px; font-weight: 800; line-height: 1.4; word-break: keep-all;
+}
+.rk99-lockcancel {
+  margin-top: 12px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid #dbeafe; background: #fff;
+  color: #46698a; font: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer;
+}
+
+/* ── 관리자 페이지 뼈대 ───────────────────────────────────────────────────── */
+#rk99Page {
+  position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0;
+  background: linear-gradient(180deg, #f6fbff 0%, #eaf4ff 100%);
+}
+#rk99Hd {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 5px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px;
+  background: rgba(255, 255, 255, .94); border-bottom: 1px solid #dbeafe;
+}
+.rk99-hdrow { display: flex; align-items: center; gap: 6px; }
+.rk99-hbtn {
+  appearance: none; margin: 0; border: 1.5px solid #bae6fd; background: #fff; color: #075985; cursor: pointer;
+  height: 44px; min-width: 44px; padding: 0 10px; border-radius: 13px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; touch-action: manipulation;
+}
+.rk99-hbtn:active { transform: scale(.97); }
+#rk99Back { flex: 0 0 44px; width: 44px; padding: 0; }
+.rk99-hico { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+.rk99-httl { flex: 1 1 auto; min-width: 0; padding-left: 2px; }
+.rk99-httl b { display: block; font-size: 17px; font-weight: 900; letter-spacing: -.5px; line-height: 1.15; color: #08324f; white-space: nowrap; }
+.rk99-httl em { display: none; font-style: normal; font-size: 11px; font-weight: 800; color: #5b7a98; margin-top: 1px; line-height: 1.25; }
+@media (min-width: 560px) { .rk99-httl em { display: block; } }
+.rk99-hdsub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rk99-owner {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px; border-radius: 999px;
+  background: #e0f2fe; border: 1px solid #bae6fd; font-size: 12px; font-weight: 900; color: #075985; line-height: 1.25;
+  word-break: keep-all;
+}
+.rk99-owner .rk99-bico { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%; overflow: hidden; }
+.rk99-stage { margin-left: auto; font-size: 11px; font-weight: 800; color: #64748b; white-space: nowrap; }
+
+/* ── 크게 채팅 ─────────────────────────────────────────────────────────────── */
+#rk99Chat {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 12px 10px 14px; overscroll-behavior: contain;
+}
+.rk99-wrap { width: 100%; max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+.rk99-msg { display: flex; flex-direction: column; max-width: min(88%, 760px); min-width: 0; }
+.rk99-msg.user { align-self: flex-end; align-items: flex-end; }
+.rk99-msg.ai, .rk99-msg.host, .rk99-msg.handover { align-self: flex-start; }
+
+.rk99-bdg { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 0 2px 4px; font-size: 12px; font-weight: 900; color: #0c4a6e; line-height: 1.25; }
+.rk99-bdg b { font-weight: 900; word-break: keep-all; }
+.rk99-bico { width: 22px; height: 22px; flex: 0 0 22px; border-radius: 7px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+.rk99-logo { width: 100%; height: 100%; display: block; }
+.rk99-mono { font-size: 10.5px; font-weight: 900; color: #fff; letter-spacing: -.3px; }
+.rk99-multi { display: inline-flex; align-items: center; gap: 2px; }
+.rk99-multi .rk99-bico { width: 18px; height: 18px; flex: 0 0 18px; border-radius: 6px; }
+.rk99-cnt { padding: 1px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 11px; font-weight: 900; white-space: nowrap; }
+
+.rk99-bub {
+  background: #fff; border: 1px solid #dbeafe; border-radius: 16px; border-top-left-radius: 6px;
+  padding: 10px 12px; font-size: 14.5px; line-height: 1.5; color: #0f2c4a;
+  word-break: keep-all; overflow-wrap: anywhere; white-space: normal;
+  box-shadow: 0 6px 14px -12px rgba(2, 80, 140, .4); max-width: 100%;
+}
+.rk99-msg.user .rk99-bub {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff; border: 0;
+  border-radius: 16px; border-top-right-radius: 6px; font-weight: 800;
+}
+.rk99-msg.host .rk99-bub { background: #f0f9ff; border-color: #bae6fd; font-weight: 800; }
+.rk99-msg.handover .rk99-bub { background: #fff7ed; border-color: #fed7aa; color: #7c2d12; font-weight: 800; }
+.rk99-meta { margin: 4px 3px 0; font-size: 11px; font-weight: 800; color: #64748b; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.rk99-uimg { display: block; margin-top: 6px; max-width: 160px; max-height: 130px; width: auto; height: auto; border-radius: 10px; object-fit: cover; }
+
+/* ── 아래 입력 — 글 입력 칸 + [음성·갤러리·카메라] 세 버튼만 ─────────────── */
+#rk99Input {
+  flex: 0 0 auto; padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background: rgba(255, 255, 255, .95); border-top: 1px solid #dbeafe;
+}
+.rk99-inbox { width: 100%; max-width: 1080px; margin: 0 auto; }
+.rk99-inwrap { display: flex; flex-direction: column; gap: 7px; }
+.rk99-form { flex: 1 1 auto; min-width: 0; margin: 0; }
+.rk99-inpill {
+  display: flex; align-items: center; gap: 6px; height: 50px; padding: 4px 5px 4px 13px;
+  border-radius: 16px; background: #f1f7fe; border: 1.5px solid #93c5fd;
+}
+#rk99Text {
+  flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 16px; font-weight: 700; color: #0c2c4a;
+}
+#rk99Text::placeholder { color: #7f9db8; font-weight: 700; }
+#rk99Send {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 14px -8px rgba(2, 132, 199, .85);
+}
+#rk99Send .rk99-hico { width: 19px; height: 19px; }
+.rk99-btns { display: flex; gap: 6px; }
+.rk99-bbtn {
+  appearance: none; flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 6px; margin: 0; cursor: pointer;
+  border-radius: 14px; border: 1.5px solid #bae6fd; background: #fff; color: #075985;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; touch-action: manipulation;
+}
+.rk99-bbtn .rk99-bico { width: 20px; height: 20px; flex: 0 0 20px; color: #0284c7; }
+.rk99-bbtn:active { transform: scale(.97); }
+#rk99Voice.is-on { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); color: #fff; border-color: transparent; }
+#rk99Voice.is-on .rk99-bico { color: #fff; }
+@media (min-width: 720px) {
+  .rk99-inwrap { flex-direction: row; align-items: center; }
+  .rk99-btns { flex: 0 0 auto; }
+  .rk99-bbtn { flex: 0 0 auto; padding: 0 16px; }
+  .rk99-msg { max-width: min(78%, 760px); }
+}
+
+/* 첨부 사진 미리보기 */
+#rk99Attach {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 7px; padding: 6px 6px 6px 8px;
+  border-radius: 13px; background: #eff6ff; border: 1px solid #bfdbfe;
+}
+#rk99Attach img { width: 44px; height: 44px; object-fit: cover; border-radius: 9px; flex: 0 0 44px; }
+#rk99Attach .rk99-an { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: #0c4a6e; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+#rk99AttachX {
+  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #bfdbfe; background: #fff; color: #075985;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+}
+
+/* ── AI 장단점 표 모달 ─────────────────────────────────────────────────────── */
+#rk99AiModal {
+  position: absolute; inset: 0; z-index: 100950; display: flex; align-items: stretch; justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background: rgba(8, 25, 48, .5);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.rk99-am-card {
+  width: 100%; max-width: 1080px; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  background: #f8fbff; border-radius: 20px; border: 1px solid #fff;
+  box-shadow: 0 24px 60px -20px rgba(2, 20, 50, .6);
+}
+.rk99-am-hd {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px 14px;
+  background: linear-gradient(180deg, #e0f2fe 0%, rgba(224, 242, 254, 0) 100%);
+}
+.rk99-am-tt { flex: 1 1 auto; min-width: 0; }
+.rk99-am-tt b { display: block; font-size: 16.5px; font-weight: 900; letter-spacing: -.4px; color: #08324f; line-height: 1.2; }
+.rk99-am-tt em { display: block; margin-top: 2px; font-style: normal; font-size: 11px; font-weight: 800; color: #4d7193; line-height: 1.3; word-break: keep-all; }
+.rk99-ambtn {
+  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #bae6fd; background: #fff; color: #075985;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+}
+.rk99-am-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 10px 14px; overscroll-behavior: contain; }
+.rk99-am-legend { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px 2px; }
+.rk99-am-router { margin: 0 2px 4px; font-size: 11.5px; font-weight: 800; color: #4d7193; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.rk99-am-grp { display: flex; align-items: baseline; gap: 6px; margin: 11px 3px 5px; font-size: 13.5px; font-weight: 900; color: #0c4a6e; letter-spacing: -.2px; }
+.rk99-am-grp span { font-size: 11px; font-weight: 800; color: #6484a3; }
+
+.rk99-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; font-style: normal; white-space: nowrap; }
+.rk99-tag.ok { background: #d6f5e3; color: #0b6b45; }
+.rk99-tag.ing { background: #fff1cf; color: #8a5b00; }
+.rk99-tag.pay { background: #ffe0e0; color: #a02222; }
+.rk99-tag.wait { background: #e8ecf3; color: #55657c; }
+.rk99-tag.apply { background: #e0e7ff; color: #3730a3; }
+
+.rk99-airow {
+  display: grid; grid-template-columns: 30px 1fr auto; gap: 3px 8px; align-items: start;
+  margin-bottom: 6px; padding: 9px 10px; background: #fff; border: 1px solid #e2eefb; border-radius: 13px;
+}
+.rk99-air-ico { grid-column: 1; grid-row: 1; width: 30px; height: 30px; }
+.rk99-air-ico .rk99-bico { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; }
+.rk99-air-ico .rk99-mono { font-size: 11px; }
+.rk99-air-nm { grid-column: 2; grid-row: 1; min-width: 0; font-size: 13.5px; font-weight: 900; color: #0b2a45; line-height: 1.25; word-break: keep-all; }
+.rk99-air-nm b { display: block; font-weight: 900; }
+.rk99-air-nm span { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-top: 1px; }
+.rk99-air-st { grid-column: 3; grid-row: 1; align-self: center; }
+.rk99-air-f { grid-column: 1 / -1; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: #334155; word-break: keep-all; overflow-wrap: anywhere; }
+.rk99-air-f em { font-style: normal; font-weight: 900; color: #0369a1; margin-right: 4px; }
+@media (min-width: 900px) {
+  .rk99-airow {
+    grid-template-columns: 34px 1.05fr auto 1.12fr 1.2fr 1fr 1fr;
+    grid-template-areas: "ico nm st does app good bad";
+    column-gap: 10px; align-items: start;
+  }
+  .rk99-air-ico { grid-area: ico; width: 34px; height: 34px; }
+  .rk99-air-ico .rk99-bico { width: 34px; height: 34px; flex: 0 0 34px; }
+  .rk99-air-nm { grid-area: nm; }
+  .rk99-air-st { grid-area: st; }
+  .rk99-air-does { grid-area: does; }
+  .rk99-air-app { grid-area: app; }
+  .rk99-air-good { grid-area: good; }
+  .rk99-air-bad { grid-area: bad; }
+}
+
+/* 토스트 */
+.rk99-toast {
+  position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 120px); transform: translateX(-50%);
+  z-index: 100960; max-width: calc(100% - 32px); padding: 9px 15px; border-radius: 999px;
+  background: rgba(15, 23, 42, .9); color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.35;
+  text-align: center; word-break: keep-all; pointer-events: none;
+}
+
+/* ── 원터치 분할 — 100% 전체(1) → 2분할(대화|AI 표) → 3분할(+담당·상태) ───── */
+.rk99-splitbtn { position: relative; flex: 0 0 44px; width: 44px; padding: 0; }
+.rk99-splitbtn .rk99-sbadge {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; font-style: normal; font-size: 11px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; border: 1.5px solid #fff;
+}
+.rk99-splitbtn[aria-pressed="true"] { background: #e0f2fe; border-color: #38bdf8; }
+#rk99Body { flex: 1 1 auto; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "main"; }
+#rk99Main { grid-area: main; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#rk99PaneB, #rk99PaneC { min-width: 0; min-height: 0; }
+#rk99Body[data-split="1"], #rk99Body[data-split="2"] { gap: 1px; background: #cfe5fb; }
+#rk99Body[data-split="1"] #rk99Main, #rk99Body[data-split="2"] #rk99Main, .rk99-pane { background: linear-gradient(180deg, #f6fbff 0%, #eaf4ff 100%); }
+#rk99Body[data-split="1"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "main" "b"; }
+#rk99Body[data-split="2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "main main" "b c"; }
+@media (min-width: 900px) {
+  #rk99Body[data-split="1"] { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "main b"; }
+  #rk99Body[data-split="2"] { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "main b c"; }
+}
+#rk99PaneB { grid-area: b; display: flex; flex-direction: column; min-height: 0; }
+#rk99PaneC { grid-area: c; display: flex; flex-direction: column; min-height: 0; }
+
+.rk99-pnhd {
+  flex: 0 0 auto; display: flex; align-items: baseline; gap: 6px; padding: 8px 12px 6px;
+  border-bottom: 1px solid #dbeafe; background: rgba(255, 255, 255, .85);
+}
+.rk99-pnhd b { font-size: 13.5px; font-weight: 900; color: #08324f; letter-spacing: -.2px; }
+.rk99-pnhd span { font-size: 11px; font-weight: 800; color: #5b7a98; }
+.rk99-pnscroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 8px 10px; overscroll-behavior: contain; }
+.rk99-pane .rk99-am-grp { font-size: 12.5px; margin: 8px 3px 4px; }
+.rk99-pane .rk99-am-grp span { font-size: 10.5px; }
+
+/* 분할 칸 안에서는 좁아도 읽히게 항상 카드형(아이콘·이름·상태 + 기본/담당/장점/단점 4줄) */
+.rk99-airow.is-compact { display: grid; grid-template-columns: 26px 1fr auto; gap: 3px 7px; align-items: start; padding: 7px 8px; margin-bottom: 5px; }
+.rk99-airow.is-compact .rk99-air-ico { grid-column: 1; grid-row: 1; width: 26px; height: 26px; }
+.rk99-airow.is-compact .rk99-air-ico .rk99-bico { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px; }
+.rk99-airow.is-compact .rk99-air-nm { grid-column: 2; grid-row: 1; font-size: 12.5px; }
+.rk99-airow.is-compact .rk99-air-nm span { font-size: 10.5px; }
+.rk99-airow.is-compact .rk99-air-st { grid-column: 3; grid-row: 1; }
+.rk99-airow.is-compact .rk99-air-f { grid-column: 1 / -1; font-size: 11.5px; }
+.rk99-airow.is-compact .rk99-tag { font-size: 10.5px; padding: 1px 6px; }
+
+.rk99-stcard {
+  display: flex; align-items: center; gap: 8px; margin: 8px 2px 8px; padding: 9px 10px; border-radius: 13px;
+  background: #fff; border: 1px solid #dbeafe;
+}
+.rk99-stcard .rk99-bico { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; }
+.rk99-stcard span { min-width: 0; }
+.rk99-stcard b { display: block; font-size: 13px; font-weight: 900; color: #0b2a45; line-height: 1.25; word-break: keep-all; }
+.rk99-stcard i { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #5b7a98; margin-top: 1px; word-break: keep-all; }
+.rk99-strouter { margin: 0 3px 8px; font-size: 11px; font-weight: 800; color: #4d7193; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.rk99-sttl { margin: 8px 3px 4px; font-size: 11.5px; font-weight: 900; color: #0c4a6e; }
+.rk99-stlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.rk99-strow {
+  display: flex; align-items: flex-start; gap: 6px; padding: 6px 8px; border-radius: 11px; background: #fff; border: 1px solid #e2eefb;
+}
+.rk99-strow .rk99-bico { width: 20px; height: 20px; flex: 0 0 20px; border-radius: 6px; }
+.rk99-strow span { min-width: 0; }
+.rk99-strow b { display: block; font-size: 11.5px; font-weight: 900; color: #0b2a45; line-height: 1.25; word-break: keep-all; }
+.rk99-strow i { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #5b7a98; line-height: 1.35; margin-top: 1px; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 홈처럼 가로 메뉴 띠가 숨는 화면에서도 닿는 «관리자 실행» 플로팅 버튼 (48px · 원터치 분할 버튼 바로 아래) */
+.rk99-entryfab {
+  appearance: none; position: fixed; right: 8px; top: calc(50% + 6px); transform: translateY(-50%);
+  z-index: 100979; width: 48px; height: 48px; padding: 0; margin: 0; border-radius: 16px; cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, .9); color: #fff;
+  background: linear-gradient(165deg, #fbbf24 0%, #f59e0b 55%, #b45309 100%);
+  box-shadow: 0 14px 26px -12px rgba(180, 83, 9, .85), inset 0 1px 0 rgba(255, 255, 255, .55);
+  display: inline-flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.rk99-entryfab svg { width: 24px; height: 24px; display: block; }
+.rk99-entryfab:active { transform: translateY(-50%) scale(.95); }
+html.rk99-on .rk99-entryfab { display: none !important; }
+
+/* 분할 칸 카드형 — 좁은 3분할에서도 이름이 잘리지 않게 줄바꿈 허용 */
+.rk99-airow.is-compact .rk99-air-nm { min-width: 0; }
+.rk99-airow.is-compact .rk99-air-nm b { word-break: break-word; overflow-wrap: anywhere; white-space: normal; }
+.rk99-airow.is-compact .rk99-air-nm span { word-break: break-word; overflow-wrap: anywhere; }
+.rk99-airow.is-compact .rk99-air-st .rk99-tag { white-space: normal; word-break: keep-all; text-align: center; line-height: 1.2; }
+
+/* PC·TV 분할 칸에서도 카드형 유지(넓은 화면의 표 그리드 규칙을 덮는다) */
+.rk99-airow.is-compact { grid-template-columns: 26px minmax(0, 1fr) auto !important; grid-template-areas: none !important; column-gap: 7px !important; align-items: start !important; }
+.rk99-airow.is-compact .rk99-air-ico { grid-area: auto !important; grid-column: 1; grid-row: 1; }
+.rk99-airow.is-compact .rk99-air-nm { grid-area: auto !important; grid-column: 2; grid-row: 1; }
+.rk99-airow.is-compact .rk99-air-st { grid-area: auto !important; grid-column: 3; grid-row: 1; }
+.rk99-airow.is-compact .rk99-air-f { grid-area: auto !important; grid-column: 1 / -1 !important; grid-row: auto !important; }
+/* 분할 중에는 입력바를 세로(입력칸 위 → 세 버튼 아래)로 두어 좁은 칸에서도 글자 잘림 0 */
+#rk99Body[data-split="1"] .rk99-inwrap, #rk99Body[data-split="2"] .rk99-inwrap { flex-direction: column; align-items: stretch; }
+#rk99Body[data-split="1"] .rk99-btns, #rk99Body[data-split="2"] .rk99-btns { flex: 0 0 auto; }
+#rk99Body[data-split="1"] .rk99-bbtn, #rk99Body[data-split="2"] .rk99-bbtn { flex: 1 1 0; padding: 0 6px; }
