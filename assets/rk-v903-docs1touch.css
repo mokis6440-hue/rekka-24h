@@ -313,3 +313,24 @@ html[data-rk903-open="1"] #rk71-toast { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .rk903-kind, .rk903-sur, .rk903-tier { transition: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v906 (86·85번) — 표준 요금 계산서(fare) · 서랍 표준 요금 계산서 버튼 · 홀수 마지막 버튼 가로 꽉 채움
+   ══════════════════════════════════════════════════════════════════════════════ */
+.rk903-break { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
+.rk903-brow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: clamp(5px, 0.9dvh, 8px) 10px; border-radius: 11px; border: 1.5px solid #dbeafe; background: #f8fbff; min-width: 0; }
+.rk903-brow span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; font-size: clamp(11.5px, 1.65dvh, 14px); font-weight: 900; color: #0b2a45; line-height: 1.25; word-break: keep-all; }
+.rk903-brow span em { font-style: normal; font-size: clamp(10px, 1.35dvh, 12px); font-weight: 700; color: #6b8aa6; }
+.rk903-brow b { flex: 0 0 auto; font-size: clamp(13px, 1.85dvh, 17px); font-weight: 900; color: #0b3a5c; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+html.rk71-min #chatPane .rk71-plus-grid > .rk71-plus-item:last-child:nth-child(odd) { flex: 0 0 100% !important; max-width: 100% !important; }
+html.rk71-min #chatPane .rk71-plus-item[data-kind="fare"] .rk71-plus-ico { background: #fef3c7; color: #b45309; }
+
+@media (min-width: 900px) {
+  .rk903-brow span { font-size: 16px; }
+  .rk903-brow span em { font-size: 13px; }
+  .rk903-brow b { font-size: 19px; }
+}
+
+/* v906 — 100% 문서 화면이 떠 있는 동안 떠 있는 레키 구슬 숨김 */
+html[data-rk903-open="1"] #rkOrb { display: none !important; }

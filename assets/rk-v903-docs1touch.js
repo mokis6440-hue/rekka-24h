@@ -21,9 +21,9 @@
  *  ──────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  if (window.__rk903 && window.__rk903.version === '903') return;
+  if (window.__rk903 && window.__rk903.version === '906') return;
 
-  var VERSION = '903';
+  var VERSION = '906';
   var H = document.documentElement;
   var FONT = '"Noto Sans KR", Pretendard, -apple-system, sans-serif';
   var TEL_MAIN = '1599-4984';
@@ -33,9 +33,12 @@
     invoice: { label: '청구서', sub: '전국렉카연대 · 원터치 3단계', title: '청구서', prefix: '청구' },
     annex: { label: '별첨 내역표', sub: '전국렉카연대 · 항목별 내역', title: '별첨 내역표', prefix: '별첨' },
     report: { label: '출동·사고 보고서', sub: '전국렉카연대 · 현장 기록', title: '출동·사고 보고서', prefix: '보고' },
-    scan: { label: '서류 스캔', sub: '내 정보 · 서류 1탭 인식', title: '서류 스캔', prefix: '스캔' }
+    scan: { label: '서류 스캔', sub: '내 정보 · 서류 1탭 인식', title: '서류 스캔', prefix: '스캔' },
+    /* v906 (86·85번) — 국토부 표준 「표준 요금 계산서」: 부가세 포함 고정 · 구간·거리·할증 1탭 */
+    fare: { label: '표준 요금 계산서', sub: '국토부 표준 · 부가세 포함', title: '표준 요금 계산서', prefix: '표준' }
   };
   var STEP_NAME = ['유형·기본정보', '항목·금액', '확인·저장·전송'];
+  var STEP_NAME_FARE = ['차량·거리', '할증·금액', '확인·저장·전송'];
 
   /* 국토교통부 표준 견인요금 (10km 기본 · 초과 10km당) */
   var TIERS = [
@@ -214,14 +217,29 @@
     var t = tierOf();
     return Math.round(t.base + (ST.extraKm / 10) * t.per10);
   }
+  /* ══ v906 (85번 부가세 규칙) — 국토부 표준 요금 = 부가세 포함 고정 · 협의 추가 금액만 포함/별도 토글 ══ */
+  function estStdTotal() {
+    /* 국토부 표준 몫: 기본 10km + 초과거리 + 할증 — 부가세 포함 금액 그대로 */
+    var base = estBaseSupply();
+    var pct = surPct();
+    return base + Math.round(base * pct / 100);
+  }
+  function stdBreakdown(total) {
+    total = Math.round(Number(total) || 0);
+    var sp = Math.round(total / 1.1);
+    return { supply: sp, vat: total - sp, total: total };
+  }
   function estItems() {
     var t = tierOf(), out = [];
-    out.push({ name: '기본 견인요금 (' + t.lb + ' · 기본 10km 포함)', spec: t.sub, amount: t.base });
-    if (ST.extraKm > 0) out.push({ name: '초과거리 ' + ST.extraKm + 'km', spec: '10km당 ' + money(t.per10) + '원', amount: Math.round((ST.extraKm / 10) * t.per10) });
+    out.push({ name: '기본 견인요금 (' + t.lb + ' · 기본 10km 포함)', spec: t.sub + ' · 부가세 포함', amount: t.base });
+    if (ST.extraKm > 0) out.push({ name: '초과거리 ' + ST.extraKm + 'km', spec: '10km당 ' + money(t.per10) + '원 · 부가세 포함', amount: Math.round((ST.extraKm / 10) * t.per10) });
     var pct = surPct();
-    if (pct > 0) out.push({ name: '할증 ' + pct + '%', spec: surLabels(), amount: Math.round(estBaseSupply() * pct / 100) });
-    var ex = Number(ST.extraAmt) || 0;
-    if (ex > 0) out.push({ name: '기타 추가', spec: '현장 협의', amount: ex });
+    if (pct > 0) out.push({ name: '할증 ' + pct + '%', spec: surLabels() + ' · 부가세 포함', amount: Math.round(estBaseSupply() * pct / 100) });
+    var ex = Math.round(Number(ST.extraAmt) || 0);
+    if (ex > 0) {
+      var em = vatCalc(ex);
+      out.push({ name: '협의 추가', spec: '현장 협의 · 부가세 ' + (ST.vat === 'in' ? '포함' : '별도'), amount: em.total });
+    }
     return out;
   }
   function estSupply() { var s = 0, it = estItems(); for (var i = 0; i < it.length; i++) s += it[i].amount; return s; }
@@ -230,12 +248,46 @@
     if (ST.vat === 'in') { var sp = Math.round(supply / 1.1); return { supply: sp, vat: supply - sp, total: supply }; }
     var v = Math.round(supply * 0.1); return { supply: supply, vat: v, total: supply + v };
   }
-  function estMoney() { return vatCalc(estSupply()); }
+  function estMoney() {
+    var std = estStdTotal();
+    var sb = stdBreakdown(std);
+    var exAmt = Math.round(Number(ST.extraAmt) || 0);
+    var em = vatCalc(exAmt);
+    return {
+      supply: sb.supply + em.supply, vat: sb.vat + em.vat, total: sb.total + em.total,
+      stdTotal: sb.total, stdSupply: sb.supply, stdVat: sb.vat,
+      extraAmt: exAmt, extraTotal: em.total, extraSupply: em.supply, extraVat: em.vat
+    };
+  }
+  /* v906 — 표준 요금 계산서(국토부 표준) 전용 계산: 부가세 포함 고정 */
+  function fareBase() { var t = tierOf(); return t.base + Math.round((ST.extraKm / 10) * t.per10); }
+  function fareItems() {
+    var t = tierOf(), out = [];
+    out.push({ name: '기본 견인요금 (' + t.lb + ' · 10km 포함)', spec: t.sub, amount: t.base });
+    if (ST.extraKm > 0) out.push({ name: '초과거리 ' + ST.extraKm + 'km', spec: '10km당 ' + money(t.per10) + '원', amount: Math.round((ST.extraKm / 10) * t.per10) });
+    var pct = surPct();
+    if (pct > 0) out.push({ name: '할증 ' + pct + '%', spec: surLabels(), amount: Math.round(fareBase() * pct / 100) });
+    return out;
+  }
+  function fareTotal() { var s = 0, it = fareItems(); for (var i = 0; i < it.length; i++) s += it[i].amount; return s; }
+  function fareMoney() { return stdBreakdown(fareTotal()); }
   function rowsSupply() { var s = 0; for (var i = 0; i < ST.rows.length; i++) s += Number(ST.rows[i].amount) || 0; return s; }
   function annexMoney() { return vatCalc(rowsSupply()); }
-  function docItems() { return ST.doc === 'annex' ? ST.rows : estItems(); }
-  function docSupply() { return ST.doc === 'annex' ? rowsSupply() : estSupply(); }
-  function docMoney() { return vatCalc(docSupply()); }
+  function docItems() { return ST.doc === 'annex' ? ST.rows : (ST.doc === 'fare' ? fareItems() : estItems()); }
+  function docSupply() { return ST.doc === 'annex' ? rowsSupply() : (ST.doc === 'fare' ? fareMoney().supply : estSupply()); }
+  function docMoney() {
+    if (ST.doc === 'annex') return annexMoney();
+    if (ST.doc === 'fare') return fareMoney();
+    return estMoney();
+  }
+  /* 화면·안내용 부가세 문구 — 국토부 표준은 포함 고정, 협의는 선택값 */
+  function vatNote() {
+    if (ST.doc === 'fare') return '부가세 포함';
+    if (ST.doc === 'annex') return ST.vat === 'in' ? '부가세 포함' : '부가세 별도';
+    return (Number(ST.extraAmt) || 0) > 0
+      ? ('국토부 표준 부가세 포함 · 협의 추가 부가세 ' + (ST.vat === 'in' ? '포함' : '별도'))
+      : '국토부 표준 · 부가세 포함';
+  }
 
   /* ══════════════════════════════════════════════════════════════════════════
      DOM
@@ -277,7 +329,7 @@
       : '<div class="rk903-af-l is-empty"><b>내 사업자 미등록</b><span>내 정보 › 가입하기에서 등록하면 1탭 자동 채움</span></div>';
     var cr = hasCar()
       ? '<div class="rk903-af-l"><b>' + esc(c.plate || '내 차량') + '</b><span>' + esc([c.model || '', c.year ? (c.year + '년') : '', c.ton ? (c.ton + '톤') : ''].filter(Boolean).join(' · ') || '내 정보 차량') + '</span></div>'
-      : '<div class="rk903-af-l is-empty"><b>내 차량 미등록</b><span>내 정보에서 차량을 등록하면 여기 자동으로 들어와요</span></div>';
+      : '<div class="rk903-af-l is-empty"><b>내 차량 미등록</b><span>내 정보에서 차량을 등록하면 자동 채움</span></div>';
     return '<div class="rk903-step" data-step="0">' +
       '<div class="rk903-hd"><b class="rk903-ttl">유형 · 기본정보</b><span class="rk903-hint">업무 유형 1탭이면 다음 단계</span></div>' +
       '<div class="rk903-grid2">' +
@@ -397,7 +449,8 @@
             '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
             '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
           '</div>' +
-          '<div class="rk903-seg" role="group" aria-label="부가세 기준">' +
+          '<div class="rk903-lb">협의 추가금 부가세 — 국토부 표준은 포함 고정</div>' +
+          '<div class="rk903-seg" role="group" aria-label="협의 추가금 부가세 기준">' +
             '<button type="button" id="rk903VatEx" class="' + (ST.vat !== 'in' ? 'is-on' : '') + '" aria-pressed="' + (ST.vat !== 'in' ? 'true' : 'false') + '">부가세 별도</button>' +
             '<button type="button" id="rk903VatIn" class="' + (ST.vat === 'in' ? 'is-on' : '') + '" aria-pressed="' + (ST.vat === 'in' ? 'true' : 'false') + '">부가세 포함</button>' +
           '</div>' +
@@ -413,6 +466,79 @@
           '<div class="rk903-tiers" role="group" aria-label="국토교통부 표준 구간">' + tiers + '</div>' +
           '<div class="rk903-lb">할증 — 여러 개 1탭 선택 (' + (surPct() ? (surPct() + '% 적용') : '없음') + ')</div>' +
           '<div class="rk903-surs" role="group" aria-label="할증">' + sur + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ── 1/3 · 2/3 (표준 요금 계산서 — 국토부 표준 · 부가세 포함 고정) ────── */
+  function step0Fare() {
+    var c = ST.car || {};
+    var tiers = '';
+    for (var i = 0; i < TIERS.length; i++) {
+      var tt = TIERS[i];
+      tiers += '<button type="button" class="rk903-tier' + (ST.tier === tt.k ? ' is-on' : '') + '" data-tier="' + tt.k + '" aria-pressed="' + (ST.tier === tt.k ? 'true' : 'false') + '"><b>' + tt.lb + '</b><small>' + money(tt.base) + '</small></button>';
+    }
+    var kmTx = ST.extraKm > 0 ? ('기본 10km + 추가 ' + ST.extraKm + 'km') : '기본 10km 포함';
+    var m = fareMoney();
+    var cr = hasCar()
+      ? '<div class="rk903-af-l"><b>' + esc(c.plate || '내 차량') + '</b><span>' + esc([c.model || '', c.year ? (c.year + '년') : '', c.ton ? (c.ton + '톤') : ''].filter(Boolean).join(' · ') || '내 정보 차량') + '</span></div>'
+      : '<div class="rk903-af-l is-empty"><b>내 차량 미등록</b><span>내 정보에서 차량을 등록하면 자동 채움</span></div>';
+    return '<div class="rk903-step" data-step="0">' +
+      '<div class="rk903-hd"><b class="rk903-ttl">차량 · 거리</b><span class="rk903-hint">구간 1탭 · 거리 ±10km</span></div>' +
+      '<div class="rk903-grid2">' +
+        '<div class="rk903-col rk903-col-hero">' +
+          '<div class="rk903-auto">' +
+            '<div class="rk903-auto-hd"><b>내 차량 자동 채움</b><button type="button" class="rk903-mini" id="rk903Repull">다시 채우기</button></div>' +
+            '<div class="rk903-auto-r"><span class="rk903-tag">차량</span>' + cr + '</div>' +
+          '</div>' +
+          '<div class="rk903-total">' +
+            '<span class="lb">국토부 표준 요금 · 부가세 포함</span>' +
+            '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
+            '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rk903-col">' +
+          '<div class="rk903-lb">차종 구간 — 국토부 표준 1탭</div>' +
+          '<div class="rk903-tiers" role="group" aria-label="국토부 표준 구간">' + tiers + '</div>' +
+          '<div class="rk903-lb">견인 거리 — 10km 기본 포함 · 초과 10km마다 가산</div>' +
+          '<div class="rk903-kmrow">' +
+            '<button type="button" class="rk903-kmbtn" id="rk903KmMinus" aria-label="추가 거리 10km 빼기">− 10km</button>' +
+            '<span class="rk903-kmlb" id="rk903KmLb">' + kmTx + '</span>' +
+            '<button type="button" class="rk903-kmbtn" id="rk903KmPlus" aria-label="추가 거리 10km 더하기">+ 10km</button>' +
+          '</div>' +
+          '<div class="rk903-scanlead">국토부 표준 요금은 <b>부가세 포함</b> 금액이에요.</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function step1Fare() {
+    var m = fareMoney(), items = fareItems();
+    var sur = '';
+    for (var j = 0; j < SURCH.length; j++) {
+      var sc = SURCH[j];
+      sur += '<button type="button" class="rk903-sur' + (ST.sur[sc.k] ? ' is-on' : '') + '" data-sur="' + sc.k + '" aria-pressed="' + (ST.sur[sc.k] ? 'true' : 'false') + '">' + sc.lb + '</button>';
+    }
+    var rows = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      rows += '<div class="rk903-brow"><span>' + esc(it.name) + (it.spec ? ('<em>' + esc(it.spec) + '</em>') : '') + '</span><b>' + money(it.amount) + '원</b></div>';
+    }
+    return '<div class="rk903-step" data-step="1">' +
+      '<div class="rk903-hd"><b class="rk903-ttl">할증 · 금액</b><span class="rk903-hint">칩 1탭으로 더하고 빼요</span></div>' +
+      '<div class="rk903-grid2">' +
+        '<div class="rk903-col rk903-col-hero">' +
+          '<div class="rk903-total">' +
+            '<span class="lb">국토부 표준 요금 · 부가세 포함</span>' +
+            '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
+            '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
+          '</div>' +
+          '<div class="rk903-break" id="rk903Break">' + rows + '</div>' +
+        '</div>' +
+        '<div class="rk903-col">' +
+          '<div class="rk903-lb">할증 — 여러 개 1탭 선택 (' + (surPct() ? (surPct() + '% 적용') : '없음') + ')</div>' +
+          '<div class="rk903-surs" role="group" aria-label="할증">' + sur + '</div>' +
+          '<div class="rk903-scanlead">부가세 포함 금액이 고정이에요 — 부가세 포함/별도 선택은 협의 요금에서 정해요.</div>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -537,7 +663,7 @@
   function step2Doc(kind) {
     var m = docMoney();
     var no = DOCS[ST.doc].prefix + ' ' + fmtNo(new Date(ST.ts));
-    var head = ST.doc === 'annex' ? '별첨 내역 합계' : (ST.doc === 'invoice' ? '총 청구 금액' : '총 견적 금액');
+    var head = ST.doc === 'annex' ? '별첨 내역 합계' : (ST.doc === 'invoice' ? '총 청구 금액' : (ST.doc === 'fare' ? '국토부 표준 요금 (부가세 포함)' : '총 견적 금액'));
     var saved = ST.saved ? '보관함(서류)에 저장했어요' : ((ST.voiceJob && ST.voiceJob.auto) ? '보관함에 곧 자동 저장해요' : '보관함에 저장하는 중…');
     return '<div class="rk903-step rk903-step-done" data-step="2">' +
       '<div class="rk903-hd"><b class="rk903-ttl">확인 · 저장 · 전송</b><span class="rk903-hint">' + esc(no) + '</span></div>' +
@@ -547,7 +673,7 @@
         '</div>' +
         '<div class="rk903-col">' +
           '<div class="rk903-pbox2">' + prevBizBox() + prevCustBox(ST.doc) + '</div>' +
-          '<div class="rk903-sumbox"><span>' + head + '</span><b>' + won(m.total) + '</b><small>' + (ST.vat === 'in' ? '부가세 포함' : '부가세 별도') + ' · 공급가 ' + money(m.supply) + ' · 부가세 ' + money(m.vat) + '</small></div>' +
+          '<div class="rk903-sumbox"><span>' + head + '</span><b>' + won(m.total) + '</b><small>' + esc(vatNote()) + ' · 공급가 ' + money(m.supply) + ' · 부가세 ' + money(m.vat) + '</small></div>' +
           '<div class="rk903-status" id="rk903SavedTx">' + esc(saved) + '</div>' +
           '<div class="rk903-acts">' +
             '<button type="button" class="rk903-act" id="rk903PngDl">PNG 저장</button>' +
@@ -619,8 +745,9 @@
   function paintHead() {
     var d = DOCS[ST.doc] || DOCS.estimate;
     var hd = id('rk903Head'), sb = id('rk903Sub'), pr = id('rk903Prog');
+    var stNames = ST.doc === 'fare' ? STEP_NAME_FARE : STEP_NAME;
     if (hd) hd.textContent = d.label;
-    if (sb) sb.textContent = d.sub + ' · ' + STEP_NAME[ST.step];
+    if (sb) sb.textContent = d.sub + ' · ' + stNames[ST.step];
     if (pr) pr.textContent = (ST.step + 1) + ' / 3';
     try { H.setAttribute('data-rk903-doc', ST.doc || ''); H.setAttribute('data-rk903-step', String(ST.step)); } catch (e0) {}
   }
@@ -628,6 +755,7 @@
     if (ST.doc === 'estimate' || ST.doc === 'invoice') return ST.step === 0 ? step0Est() : (ST.step === 1 ? step1Est() : step2Doc());
     if (ST.doc === 'annex') return ST.step === 0 ? step0Annex() : (ST.step === 1 ? step1Annex() : step2Doc());
     if (ST.doc === 'report') return ST.step === 0 ? step0Report() : (ST.step === 1 ? step1Report() : step2Report());
+    if (ST.doc === 'fare') return ST.step === 0 ? step0Fare() : (ST.step === 1 ? step1Fare() : step2Doc());
     return ST.step === 0 ? step0Scan() : (ST.step === 1 ? step1Scan() : step2Scan());
   }
   function paint() {
@@ -721,6 +849,14 @@
     ST.open = true; ST.doc = doc; ST.step = 0; ST.depth = 0; ST.ts = now(); ST.zoom = false;
     pullAuto();
     if (doc === 'annex') { ST.rows = clone(PRESETS.hazmat.items); ST.preset = 'hazmat'; }
+    /* v906 — 동의서 2/4의 국토부 표준 조건을 그대로 들고 온다 */
+    if (doc === 'fare' && opts && opts.prefill) {
+      var pf = opts.prefill;
+      if (pf.tier != null) ST.tier = Math.max(1, Math.min(5, Number(pf.tier) || 1));
+      if (pf.extraKm != null) ST.extraKm = Math.max(0, Math.min(200, Math.round(Number(pf.extraKm) / 10) * 10));
+      if (pf.sur && typeof pf.sur === 'object') { ST.sur = blankSur(); for (var pk in ST.sur) if (pf.sur[pk] != null) ST.sur[pk] = !!pf.sur[pk]; }
+    }
+    if (doc === 'fare') ST.tier = ST.tier || 1;
     ST.baseDepth = talkDepthNow();
     ST.counts.opens++;
     ST.counts.byDoc = ST.counts.byDoc || {};
@@ -868,11 +1004,12 @@
   function makeDocPng(doc, ts, cb) {
     var oc = document.createElement('canvas'); var g, W, Hc;
     var m = docMoney(); var items = docItems();
-    if (doc === 'estimate' || doc === 'invoice') { W = 960; Hc = 1340; } else if (doc === 'annex') { W = 900; Hc = 1140; } else { W = 900; Hc = 1400; }
+    if (doc === 'estimate' || doc === 'invoice' || doc === 'fare') { W = 960; Hc = 1340; } else if (doc === 'annex') { W = 900; Hc = 1140; } else { W = 900; Hc = 1400; }
     oc.width = W; oc.height = Hc; g = oc.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Hc);
     var title = DOCS[doc].title, no = DOCS[doc].prefix + ' ' + fmtNo(new Date(ST.ts));
     if (doc === 'report') { buildReportCanvas(g, W, Hc, title, ts, no, cb, oc); return; }
+    if (doc === 'fare') { buildFareCanvas(g, W, Hc, title, ts, no, cb, oc); return; }
     band(g, W, title, '전국렉카연대 · ' + no + ' · ' + ts);
     var bx = 42, by = 160, bw = (W - 84 - 16) / 2, bh = 196;
     var b = ST.biz || {}, c = ST.car || {};
@@ -922,6 +1059,65 @@
     footLine(g, W, Hc, ts);
     var url = ''; try { url = oc.toDataURL('image/png'); } catch (e1) { url = ''; }
     cb(url, { doc: doc, title: title, no: no, supply: m.supply, vat: m.vat, total: m.total, vatMode: ST.vat, items: items.length, w: W, h: Hc, ts: ts });
+  }
+
+  /* v906 (86·85번) — 표준 요금 계산서 캔버스(960×1340) · 국토부 표준 · 부가세 포함 고정 */
+  function buildFareCanvas(g, W, Hc, title, ts, no, cb, oc) {
+    band(g, W, title, '전국렉카연대 · 국토부 표준 · ' + no + ' · ' + ts);
+    var bx = 42, c = ST.car || {}, t = tierOf(), m = fareMoney(), items = fareItems();
+    /* 차량 · 거리 */
+    g.fillStyle = '#eff6ff'; g.strokeStyle = '#bfdbfe'; g.lineWidth = 2; rr(g, bx, 160, W - 84, 196, 18); g.fill(); g.stroke();
+    var kmTxt = '기본 10km' + (ST.extraKm > 0 ? (' + 추가 ' + ST.extraKm + 'km') : '') + '  (총 ' + (10 + ST.extraKm) + 'km)';
+    var rows = [
+      ['피견인 차량', ((c.plate || '—') + (c.model ? (' · ' + c.model) : '') + (c.ton ? (' ' + c.ton + '톤') : '')), 22],
+      ['차종 구간', t.lb + ' · ' + t.sub, 22],
+      ['견인 거리', kmTxt, 22],
+      ['작성 일시', ts, 20]
+    ];
+    var ry = 210;
+    for (var i = 0; i < rows.length; i++) {
+      g.fillStyle = '#475569'; g.font = 'bold 19px ' + FONT; g.fillText(rows[i][0], bx + 22, ry);
+      g.fillStyle = i === 0 ? '#0b5fc4' : '#0f172a'; fitFont(g, rows[i][1], W - 300, rows[i][2], 'bold', 13); g.fillText(String(rows[i][1]), bx + 156, ry);
+      ry += 42;
+    }
+    /* 표준 요금 내역 */
+    g.fillStyle = '#0b3a5c'; g.font = 'bold 20px ' + FONT; g.fillText('국토부 표준 요금 내역', bx, 392);
+    var tx = bx, tw = W - 84, ty = 406;
+    g.fillStyle = '#0b3a5c'; rr(g, tx, ty, tw, 42, 10); g.fill();
+    g.fillStyle = '#ffffff'; g.font = 'bold 17px ' + FONT; g.fillText('구분', tx + 18, ty + 28); g.fillText('근거', tx + 420, ty + 28);
+    g.textAlign = 'right'; g.fillText('금액', tx + tw - 18, ty + 28); g.textAlign = 'left';
+    ty += 46;
+    var rowH = 52;
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      g.fillStyle = (j % 2 ? '#f8fafc' : '#ffffff'); g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.5; rr(g, tx, ty, tw, rowH - 4, 8); g.fill(); g.stroke();
+      g.fillStyle = '#0f172a'; fitFont(g, it.name, 380, 19, 'bold', 12); g.fillText(String(it.name), tx + 18, ty + 31);
+      g.fillStyle = '#475569'; fitFont(g, it.spec || '', 280, 15, 'normal', 11); g.fillText(String(it.spec || ''), tx + 420, ty + 31);
+      g.fillStyle = '#0b3a5c'; g.textAlign = 'right'; g.font = 'bold 20px ' + FONT; g.fillText(money(it.amount) + '원', tx + tw - 18, ty + 31); g.textAlign = 'left';
+      ty += rowH;
+    }
+    /* 합계 — 부가세 포함 고정 */
+    var sy = 640;
+    g.fillStyle = '#eff6ff'; g.strokeStyle = '#6094d8'; g.lineWidth = 2.5; rr(g, bx, sy, W - 84, 170, 18); g.fill(); g.stroke();
+    g.textAlign = 'center';
+    g.fillStyle = '#334155'; g.font = 'bold 21px ' + FONT; g.fillText('국토부 표준 요금 (부가세 포함)', W / 2, sy + 40);
+    g.fillStyle = '#0b3a5c'; g.font = 'bold 58px ' + FONT; g.fillText(money(m.total) + '원', W / 2, sy + 108);
+    g.fillStyle = '#48617e'; g.font = 'bold 19px ' + FONT; g.fillText('공급가액 ' + money(m.supply) + '원 · 부가세 ' + money(m.vat) + '원 (포함 금액 기준)', W / 2, sy + 146);
+    g.textAlign = 'left';
+    /* 이용 안내 */
+    g.fillStyle = '#f8fafc'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; rr(g, bx, 834, W - 84, 400, 16); g.fill(); g.stroke();
+    g.fillStyle = '#0b2a45'; g.font = 'bold 21px ' + FONT; g.fillText('이용 안내', bx + 22, 876);
+    g.fillStyle = '#475569'; g.font = 'bold 19px ' + FONT;
+    var notes = [
+      '이 계산서는 국토교통부 고시 표준 견인요금(10km 기본 · 구간별)으로 계산한 금액입니다.',
+      '국토부 표준 요금은 부가세가 포함된 금액입니다. 야간·휴일·악천후·특수차·고속도로 할증은 표시된 비율을 더합니다.',
+      '현장 협의 요금은 구난동의서 2/4에서 부가세 포함·별도 중 골라 적용합니다.'
+    ];
+    var ny = 916;
+    for (var k = 0; k < notes.length; k++) ny = wrapText(g, '• ' + notes[k], bx + 22, ny, W - 128, 30) + 6;
+    footLine(g, W, Hc, ts);
+    var url = ''; try { url = oc.toDataURL('image/png'); } catch (e1) { url = ''; }
+    cb(url, { doc: 'fare', title: title, no: no, supply: m.supply, vat: m.vat, total: m.total, vatMode: 'in', items: items.length, tier: ST.tier, extraKm: ST.extraKm, w: W, h: Hc, ts: ts });
   }
 
   function buildReportCanvas(g, W, Hc, title, ts, no, cb, oc) {
@@ -1093,7 +1289,7 @@
         var bin = atob(ST.png.split(',')[1]); var arr = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         var blob = new Blob([arr], { type: 'image/png' });
-        var note = ST.doc === 'report' ? ('현장 ' + (ST.rkind || '보고') + ' · ' + (ST.place || '')) : ((ST.svc ? ST.svc + ' · ' : '') + (ST.vat === 'in' ? '부가세 포함' : '부가세 별도'));
+        var note = ST.doc === 'report' ? ('현장 ' + (ST.rkind || '보고') + ' · ' + (ST.place || '')) : ((ST.svc && (ST.doc === 'estimate' || ST.doc === 'invoice') ? ST.svc + ' · ' : '') + vatNote());
         window.__rk101.addDocBlob(DOCS[ST.doc].title + ' (' + fmtTs(new Date(ST.ts)) + ')', blob, note).then(function (r) {
           ST.saved = !!r;
           ST.savedTx = r ? '보관함(서류)에 저장했어요 · PNG·PDF 저장 · 톡방 전송' : '보관함 저장 실패 — PNG 저장으로 보관해 주세요';
@@ -1138,7 +1334,7 @@
     try {
       if (window.__talk && typeof window.__talk.addBubble === 'function') {
         var m = ST.meta || {};
-        var line = DOCS[ST.doc].title + ' · ' + (ST.doc === 'report' ? ((ST.rkind || '현장') + ' · ' + (ST.place || '위치 미확인')) : (won(m.total || 0) + ' · ' + (ST.vat === 'in' ? '부가세 포함' : '부가세 별도')));
+        var line = DOCS[ST.doc].title + ' · ' + (ST.doc === 'report' ? ((ST.rkind || '현장') + ' · ' + (ST.place || '위치 미확인')) : (won(m.total || 0) + ' · ' + vatNote()));
         window.__talk.addBubble('ai', line, { image: ST.png });
         ST.counts.sends++; ST.sent++;
         setAct('chat-send', { doc: ST.doc });
@@ -1302,7 +1498,7 @@
     var pi = t.closest('.rk71-plus-item');
     if (pi) {
       var k = pi.getAttribute('data-kind');
-      if (k === 'estimate' || k === 'invoice' || k === 'annex' || k === 'report' || k === 'scan') {
+      if (k === 'estimate' || k === 'invoice' || k === 'annex' || k === 'report' || k === 'scan' || k === 'fare') {
         e.preventDefault(); e.stopPropagation();
         try { if (window.__rk71Chat && typeof window.__rk71Chat.closePlus === 'function') window.__rk71Chat.closePlus(); } catch (e0) {}
         pulse(8);
@@ -1447,6 +1643,8 @@
       saved: ST.saved, savedTx: ST.savedTx, sent: ST.sent, savedPng: ST.savedPng, savedPdf: ST.savedPdf,
       auto: clone(ST.auto), voiceJob: ST.voiceJob ? clone(ST.voiceJob) : null,
       money: docMoney(), supply: docSupply(), items: clone(docItems()),
+      fareTotal: ST.doc === 'fare' ? fareTotal() : 0, fareItems: ST.doc === 'fare' ? clone(fareItems()) : [],
+      stdTotal: (ST.doc === 'estimate' || ST.doc === 'invoice') ? estStdTotal() : 0,
       counts: clone(ST.counts), lastAct: ST.lastAct ? clone(ST.lastAct) : null, lastFit: ST.lastFit ? clone(ST.lastFit) : null, ticks: ST.ticks,
       zoom: ST.zoom
     };
@@ -1474,6 +1672,7 @@
      · 반환: Promise<state> (자동 저장 완료 · 취소 · 오류까지 결과를 돌려준다)
      ══════════════════════════════════════════════════════════════════════════ */
   var TYPE_ALIAS = [
+    ['fare', /표준\s*요금\s*계산서|표준요금\s*계산서|표준\s*계산서|표준요금계산서|운임\s*계산서|요금\s*계산서|fare/i],
     ['estimate', /견적|견적서|estimate|quote/i],
     ['invoice', /청구|청구서|invoice|bill/i],
     ['annex', /별첨|내역표|내역\s*표|annex/i],

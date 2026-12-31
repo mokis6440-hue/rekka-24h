@@ -409,6 +409,8 @@
     { key: 'camera', label: '만능 카메라', icon: '#i-camera', act: function () { fireClick('photoBtn'); } },
     { key: 'gallery', label: '사진', icon: '#i-image', act: function () { fireClick('typeGalBtn'); } },
     { kind: 'fee', label: '표준 요금표', icon: '#i-calc' },
+    /* v906 (86·85번) — 국토부 표준 「표준 요금 계산서」 1탭 직행 (rk903 3단계 · 부가세 포함) */
+    { kind: 'fare', label: '표준 요금 계산서', icon: '#i-calc' },
     { kind: 'consent', label: '구난동의서', icon: '#i-doc' },
     /* v903 (65번) — 남은 모든 문서 원터치 3단계(1/3→2/3→3/3) 1탭 진입: 견적서·청구서·별첨 내역표·출동·사고 보고서·서류 스캔 */
     { kind: 'estimate', label: '견적서', icon: '#i-doc' },
@@ -419,7 +421,7 @@
     { kind: 'photo', label: '현장 사진', icon: '#i-image' }
   ];
   (function buildPlus() {
-    var h = '<div class="rk71-plus-hd">기능은 그대로 · 문서·사진은 채팅 안 카드로 열어요</div><div class="rk71-plus-grid">';
+    var h = '<div class="rk71-plus-hd">기능은 그대로 · 문서는 1탭 원터치로 열려요</div><div class="rk71-plus-grid">';
     PLUS_ITEMS.forEach(function (it, i) {
       if (it.sep) { h += '<div class="rk71-plus-sep"></div>'; return; }
       h += '<button type="button" class="rk71-plus-item" data-idx="' + i + '"' +

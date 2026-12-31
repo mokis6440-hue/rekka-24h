@@ -319,3 +319,92 @@
 /* 원터치 3단계가 떠 있는 동안 뒤쪽 토스트(보관함 저장 토스트 등)가 완료 화면 3종 세트 버튼을 가리지 않게 숨김 — 저장 안내는 완료 화면 안 문구로 대신한다 */
 html[data-rk122-open="1"] #rk101Toast,
 html[data-rk122-open="1"] #rk71-toast { display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   v906 (86·85번) — 원터치 4단계: 1/4 차량·현장·작업내역 · 2/4 요금(국토부 표준/협의) · 3/4 면책·약관 · 4/4 서명
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 1/4 내 차량 자동 채움 */
+.rk122-auto { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding: clamp(6px, 1.1dvh, 10px) clamp(9px, 2.4vw, 12px); border-radius: 14px; background: #eff6ff; border: 1.5px solid #bfdbfe; }
+.rk122-auto-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rk122-auto-hd b { font-size: clamp(11px, 1.6dvh, 14px); font-weight: 900; color: #0b5fa8; letter-spacing: -.2px; }
+.rk122-mini { flex: 0 0 auto; height: clamp(34px, 4.4dvh, 40px); padding: 0 10px; border-radius: 11px; border: 1.5px solid #93c5fd; background: #ffffff; color: #0b5fa8; font-family: inherit; font-size: clamp(10.5px, 1.45dvh, 12.5px); font-weight: 800; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk122-mini:active { transform: scale(.96); }
+.rk122-auto-r { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.rk122-tag { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 22px; padding: 0 7px; border-radius: 7px; background: #1b84ff; color: #ffffff; font-size: clamp(10px, 1.35dvh, 11.5px); font-weight: 900; letter-spacing: -.2px; }
+.rk122-af-l { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.rk122-af-l b { font-size: clamp(13px, 1.85dvh, 17px); font-weight: 900; color: #0b2a45; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk122-af-l span { font-size: clamp(10px, 1.45dvh, 12.5px); font-weight: 700; color: #48617e; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk122-af-l.is-empty b { color: #7b93aa; }
+.rk122-af-l.is-empty span { color: #8aa2b8; }
+
+/* 1/4 작업 유형 3×2 칩 */
+.rk122-kinds { flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rk122-kind {
+  height: clamp(42px, 6.0dvh, 56px); border-radius: 13px; border: 1.5px solid #bfdbfe; background: #f8fbff;
+  font-family: inherit; font-size: clamp(12.5px, 1.75dvh, 16px); font-weight: 900; color: #0b3a5c;
+  cursor: pointer; white-space: nowrap; touch-action: manipulation; padding: 0 2px;
+  box-shadow: 0 4px 10px -8px rgba(10, 45, 90, .4);
+}
+.rk122-kind:active { transform: scale(.96); }
+.rk122-kind.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; box-shadow: 0 6px 14px -8px rgba(27, 132, 255, .9); }
+
+/* 2/4 요금 — 국토부 표준 / 협의 */
+.rk122-fee { flex: 1 1 auto; min-height: 0; }
+.rk122-price-sm { min-height: 74px; padding: 5px 8px; }
+.rk122-price-sm .amt { font-size: clamp(26px, 4.6dvh, 46px); }
+.rk122-tiers { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.rk122-tier { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: clamp(42px, 6.0dvh, 56px); padding: 0 1px; border-radius: 12px; border: 1.5px solid #bfdbfe; background: #f8fbff; font-family: inherit; color: #0b3a5c; cursor: pointer; touch-action: manipulation; }
+.rk122-tier b { font-size: clamp(10px, 1.4dvh, 12.5px); font-weight: 900; letter-spacing: -.3px; white-space: nowrap; }
+.rk122-tier small { font-size: clamp(8.5px, 1.15dvh, 10.5px); font-weight: 800; color: #48617e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk122-tier.is-on { background: #1b84ff; border-color: #1b84ff; }
+.rk122-tier.is-on b, .rk122-tier.is-on small { color: #ffffff; }
+.rk122-tier:active { transform: scale(.96); }
+.rk122-kmrow { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.rk122-kmbtn { flex: 0 0 auto; height: clamp(36px, 5.0dvh, 48px); padding: 0 10px; border-radius: 12px; border: 1.5px solid #bfdbfe; background: #ffffff; color: #0b5fa8; font-family: inherit; font-size: clamp(11.5px, 1.6dvh, 14px); font-weight: 900; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk122-kmbtn:active { transform: scale(.96); }
+.rk122-kmlb { flex: 1 1 auto; min-width: 0; text-align: center; font-size: clamp(11px, 1.55dvh, 13.5px); font-weight: 900; color: #0b3a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk122-surs { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 5px; }
+.rk122-sur { flex: 0 0 auto; height: clamp(34px, 4.7dvh, 44px); padding: 0 10px; border-radius: 999px; border: 1.5px solid #bfdbfe; background: #f8fbff; color: #0b3a5c; font-family: inherit; font-size: clamp(11px, 1.55dvh, 13.5px); font-weight: 800; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk122-sur.is-on { background: #1b84ff; border-color: #1b84ff; color: #ffffff; }
+.rk122-sur:active { transform: scale(.96); }
+.rk122-farelink { flex: 0 0 auto; height: clamp(38px, 5.2dvh, 48px); border-radius: 13px; border: 1.5px solid #93c5fd; background: #eff6ff; color: #0b5fa8; font-family: inherit; font-size: clamp(12.5px, 1.75dvh, 15px); font-weight: 900; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.rk122-farelink:active { transform: scale(.97); }
+.rk122-note { flex: 0 0 auto; font-size: clamp(11px, 1.5dvh, 13px); font-weight: 700; color: #48617e; line-height: 1.35; text-align: center; }
+
+/* 완료 — 이어서 만들기 4종 세트 (2×2) */
+.rk122-set4 { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rk122-set4 .rk122-set3-btn { min-height: clamp(48px, 6.6dvh, 62px); flex-direction: row; gap: 4px 5px; padding: 3px 6px; flex-wrap: wrap; }
+.rk122-set4 .rk122-set3-btn b { font-size: clamp(11.5px, 1.6dvh, 14px); }
+.rk122-set4 .rk122-set3-btn small { flex: 0 0 100%; text-align: center; font-size: clamp(9px, 1.2dvh, 10.5px); }
+
+@media (min-width: 900px) {
+  .rk122-price-sm { min-height: 110px; }
+  .rk122-price-sm .amt { font-size: 52px; }
+  .rk122-kind { height: 60px; font-size: 18px; }
+  .rk122-tier { height: 62px; }
+  .rk122-tier b { font-size: 14px; }
+  .rk122-tier small { font-size: 12px; }
+  .rk122-sur { height: 46px; font-size: 15px; padding: 0 14px; }
+  .rk122-kmbtn { height: 48px; font-size: 15px; }
+  .rk122-kmlb { font-size: 15px; }
+  .rk122-farelink { height: 50px; font-size: 17px; }
+  .rk122-note { font-size: 15px; }
+  .rk122-auto-hd b { font-size: 15px; }
+  .rk122-af-l b { font-size: 19px; }
+  .rk122-af-l span { font-size: 14px; }
+  .rk122-mini { height: 36px; font-size: 13px; }
+  .rk122-set4 .rk122-set3-btn { min-height: 66px; }
+  .rk122-set4 .rk122-set3-btn b { font-size: 16px; }
+  .rk122-set4 .rk122-set3-btn small { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .rk122-kind { font-size: 11.5px; }
+  .rk122-set4 .rk122-set3-btn b { font-size: 11px; }
+}
+
+/* v906 — 1/4 내 차량 자동 채움 카드가 남는 높이를 흡수(빈 여백 0) · 떠 있는 레키 구슬이 100% 동의서 화면을 가리지 않게 */
+.rk122-step[data-step="0"] .rk122-auto { flex: 1 1 auto; justify-content: center; }
+.rk122-step[data-step="0"] .rk122-af-l b { font-size: clamp(20px, 3.4dvh, 30px); }
+.rk122-step[data-step="0"] .rk122-af-l span { font-size: clamp(12px, 1.9dvh, 16px); }
+html[data-rk122-open="1"] #rkOrb { display: none !important; }

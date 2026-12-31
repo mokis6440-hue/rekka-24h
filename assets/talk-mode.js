@@ -5425,16 +5425,32 @@
       openView('route', { cmd: routeCmd, raw: q });
       return { kind: 'route', cmd: routeCmd, promise: state.routePromise || null };
     }
-    /* 표준 요금표 — v815z: 단순 요금계산기(simpfee) 우선 · 계산서/동의서는 3장 서류 세트 그대로 (+ 말한 값 자동 기입 #c586·#c589) */
+    /* 표준 요금표 — v906 (86·85번): 옛 3장 서류 세트(docset) 우회 제거 → 122번 4단계 동의서 · rk903 표준 요금 계산서 · 요금표 구간 체크 직결 (없을 때만 예전 docset 폴백) */
     if (/(표준\s*요금|요금표|표준요금계산서|구난요금표)/.test(all) && /(띄워|보여|열어|켜|줘|화면|전체|볼래|보자)/.test(all) && !(intent && intent.params && intent.params.action === 'quote_calc')) {
       var dfp = null; try { dfp = rkDocSetPrefillText(text || q || cmd || ''); } catch (eDfp0) { dfp = null; }
       if (/(계산서|청구서)/.test(all) && !/요금표/.test(all)) {
+        if (/(청구서|청구표)/.test(all) && !/(표준\s*요금\s*계산서|표준요금계산서|요금\s*계산서)/.test(all) && window.__rk903 && typeof window.__rk903.open === 'function') {
+          window.__rk903.open('invoice', { from: 'voice' });
+          return { kind: 'rk903', reply: '네! 청구서를 바로 열었어요.' };
+        }
+        if (window.__rk903 && typeof window.__rk903.open === 'function') {
+          window.__rk903.open('fare', { from: 'voice' });
+          return { kind: 'fare', reply: '네! 국토부 표준 요금 계산서를 바로 열었어요. (부가세 포함)' };
+        }
         openDocSet('invoice'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp1) {}
         return { kind: 'docset', reply: rkDocSetOpenReply('invoice', dfp) };
       }
       if (/동의서/.test(all) && !/요금표/.test(all)) {
+        if (window.__rk122 && typeof window.__rk122.open === 'function') {
+          window.__rk122.open({ from: 'voice' });
+          return { kind: 'consent', reply: '네! 구난동의서 1/4 차량·현장·작업내역부터 열었어요.' };
+        }
         openDocSet('consent'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp2) {}
         return { kind: 'docset', reply: rkDocSetOpenReply('consent', dfp) };
+      }
+      if (window.__rk904Hub && typeof window.__rk904Hub.openSlice === 'function') {
+        window.__rk904Hub.openSlice('fare');
+        return { kind: 'slice', reply: '네! 국토부 표준 요금표를 바로 열었어요. (부가세 포함)' };
       }
       openDocSet('fee'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp3) {}
       return { kind: 'docset', reply: rkDocSetOpenReply('fee', dfp) };
@@ -17040,8 +17056,9 @@
     if (key === 'fn:openFeedback') { openFeedback(); return true; }   /* v816e ⑦ — 홈 «피드백·개선 문의» 카드 */
     if (key === 'fn:rk816pTrOpen') { try { if (typeof window.rk816pTrOpen === 'function' && window.rk816pTrOpen()) return true; } catch (eTrP) {} return false; }   /* v816p — 홈 11/11 «외국인 대화» 카드 */
     if (key === 'fn:rk840SmartOpen') { try { if (typeof window.rk840SmartOpen === 'function' && window.rk840SmartOpen()) return true; } catch (eSmP) {} return false; }   /* v840 — 신규 «스마트 차량 연결» 카드 */
-    if (key === 'consent') return openConsentPanel();
-    if (key === 'fee' || key === 'calc') return openFeeCalcPanel();
+    /* v906 (86·85번) — 음성 «열어줘·보여줘» 옛 docset 우회 제거: 동의서 → 122번 4단계 · 요금표 계열 → rk903 표준 요금 계산서 직결 */
+    if (key === 'consent') { if (window.__rk122 && typeof window.__rk122.open === 'function') { window.__rk122.open({ from: 'gate' }); return true; } return openConsentPanel(); }
+    if (key === 'fee' || key === 'calc') { if (window.__rk903 && typeof window.__rk903.open === 'function') { window.__rk903.open('fare', { from: 'gate' }); return true; } return openFeeCalcPanel(); }
     if (key === 'docs' || key === 'box') return openQuickSheet('docs', name);
     if (key === 'cctv') { openView('cctv', { raw: '' }); openGenuineCctv(''); return true; }
     if (key === 'now') { return openGoNow({}); }   /* v811 — «내 위치» 버튼 → 바로출동 풀스크린(위치기반 CCTV 관제) */
