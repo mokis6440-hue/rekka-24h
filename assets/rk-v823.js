@@ -452,6 +452,7 @@
   function openCam() { var t = T(); if (t && t.openTalkCam) t.openTalkCam(); }
   function openStudio() { try { if (window.__rkV920 && typeof window.__rkV920.open === 'function') window.__rkV920.open('video'); } catch (e0) {} }   /* v920 128·129 — 앱 안 통합 제작소 */
   function openPresets() { try { if (window.__rkV923 && typeof window.__rkV923.open === 'function') window.__rkV923.open(); } catch (e0) {} }   /* v923 178·180·181 — 전 업종 공통 뼈대·10개 업종 프리셋 */
+  function openApprovals() { try { if (window.__rkV924 && typeof window.__rkV924.openApprovals === 'function') window.__rkV924.openApprovals(); } catch (e0) {} }   /* v924 203번 — 📬 결재함 한 방 승인 */
   function openDocsScan() { var t = T(); if (t && t.openTalkBundle) t.openTalkBundle('docscan'); }
   function openGuide() { var t = T(); if (t && t.openGuide) t.openGuide(); }
   function openFeedback() { var t = T(); if (t && t.openFeedback) t.openFeedback(); }
@@ -468,6 +469,7 @@
     { title: '홈 11장 카드 · 유리 폴더', items: [
       { rk920: 1, ic: '🎨', lb: '통합 제작소', sub: '영상·아바타·이미지·문서', run: openStudio },   /* v920 128·129 — 앱 안 통합 제작소 */
       { rk923: 1, ic: '🏬', lb: '내 가게 앱 만들기', sub: '전 업종 10개 프리셋', run: openPresets },   /* v923 178·180·181 — 전 업종 공통 뼈대·10개 업종 프리셋 */
+      { rk924: 1, ic: '📬', lb: '결재함', sub: '한 방 승인', run: openApprovals },   /* v924 203번 — AI 초안 결재함 한 방 승인 */
       { ic: '🏷️', lb: '가입하기', run: openSignupInfo },
       { ic: '📺', lb: '공지사항 TV', run: openReel },
       { ic: '🚨', lb: '바로출동요청', sub: '원터치', run: openGoNow },   /* v922 169 — 현행 출동접수 3:7 바로 열기 */

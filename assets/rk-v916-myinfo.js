@@ -1083,9 +1083,11 @@
     if (!conn || !docs || !tax || !fb || !veh || !ht) return false;
     var kids = qa(':scope > *', body);
     var join = null, guide = null, contacts = null, prof = null, avatar = null, note = null, settings = null, admDocs = null;
+    var v924 = null;   /* v924 203번 — 결재함·부재중 자동 문자·보안 방패·아침 6시 점검 아코디언 그룹(필수 연결 바로 아래) */
     var adm = [], rest = [];
     kids.forEach(function (c) {
       if (c === conn || c === docs || c === tax || c === fb || c === veh || c === ht) return;
+      if (c.id === 'rkV924Group') { v924 = c; return; }
       if (c.tagName === 'P' && /rk101-pnote/.test(c.className)) { note = c; return; }
       if (c.id === 'rk91Docs') { admDocs = c; return; }
       if (c.id === 'rk907SitCard' || c.id === 'rk909AdminMenu' || c.id === 'rk91Card') { adm.push(c); return; }
@@ -1102,6 +1104,7 @@
     if (guide && !guide.classList.contains('rk910-guide')) guide.classList.add('rk910-guide');
     if (contacts && !contacts.classList.contains('rk910-contacts')) contacts.classList.add('rk910-contacts');
     var seq = [conn];
+    if (v924) seq.push(v924);
     if (admDocs) seq.push(admDocs);
     seq.push(docs, tax);
     if (prof) seq.push(prof);
