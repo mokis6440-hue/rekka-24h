@@ -1,0 +1,589 @@
+{
+ "ver": "921",
+ "pass": 114,
+ "fail": 0,
+ "total": 114,
+ "shots": [
+  "/workspace/shots/v921_preview/01_drive_hud_412.png",
+  "/workspace/shots/v921_preview/04_wake_popup_412.png",
+  "/workspace/shots/v921_preview/06_feedback_prefill_412.png",
+  "/workspace/shots/v921_preview/05_room_entry_412.png",
+  "/workspace/shots/v921_preview/07_wake_in_drive_412.png",
+  "/workspace/shots/v921_preview/03_drive_hud_360.png",
+  "/workspace/shots/v921_preview/08_wake_in_drive_360.png",
+  "/workspace/shots/v921_preview/02_drive_hud_1280.png",
+  "/workspace/shots/v921_preview/09_drive_hud_1920.png"
+ ],
+ "results": [
+  {
+   "name": "[412] 모듈 로드 __rkV921 ver 921 · handleUserText 훅 설치",
+   "ok": true,
+   "detail": "('921', True)"
+  },
+  {
+   "name": "[412] 홈 «🚗 드라이브» 알약 1탭 진입 보임(412 화면 안)",
+   "ok": true,
+   "detail": "{'on': True, 'vis': True, 'txt': '🚗드라이브', 'r': {'x': 236, 'y': 1, 'w': 93, 'h': 30, 'r': 329, 'b': 31}, 'ra': {'x': 335, 'y': 1, 'w': 67, 'h': 30, 'r': 402, 'b': 31}, 'rs': {'x': 98, 'y': 1, 'w': 41, 'h': 26, 'r': 139, 'b': 27}, 'ovAll': 0, 'ovSnd': 0, 'inVp': True}"
+  },
+  {
+   "name": "[412] 홈 알약이 «≡ 전체»·«🔔톡» 칩과 겹침 0",
+   "ok": true,
+   "detail": "{'on': True, 'vis': True, 'txt': '🚗드라이브', 'r': {'x': 236, 'y': 1, 'w': 93, 'h': 30, 'r': 329, 'b': 31}, 'ra': {'x': 335, 'y': 1, 'w': 67, 'h': 30, 'r': 402, 'b': 31}, 'rs': {'x': 98, 'y': 1, 'w': 41, 'h': 26, 'r': 139, 'b': 27}, 'ovAll': 0, 'ovSnd': 0, 'inVp': True}"
+  },
+  {
+   "name": "[412] 홈 알약 탭 → 드라이브 모드 전체 화면 열림(LIFO 스택 v921drive 1겹 · 상태 «호출 대기»)",
+   "ok": true,
+   "detail": "('호출 대기', ['v921drive'], True)"
+  },
+  {
+   "name": "[412] 드라이브 모드 412×915 꽉 참 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'open': True, 'w': 412, 'h': 915, 'sw': 412, 'asw': 412, 'vw': 412, 'vh': 915, 'btns': [{'x': 137, 'y': 125, 'w': 155, 'h': 52, 'r': 292, 'b': 177, 'id': 'rkV921WakeBtn', 't': '🔔 호출어 대기 켜기'}, {'x': 10, 'y': 343, 'w': 392, 'h': 275, 'r': 402, 'b': 618, 'id': 'rkV921Talk', 't': '🎤말하기눌러서 말하면 레키가 들어요'}, {'x': 10, 'y': 741, 'w': 192, 'h': 78, 'r': 202, 'b': 819, 'id': 'rkV921Dispatch', 't': '🚨 출동접수'}, {'x': 210, 'y': 741, 'w': 192, 'h': 78, 'r': 402, 'b': 819, 'id': 'rkV921Cctv', 't': '📹 CCTV'}, {'x': 10, 'y': 827, 'w': 192, 'h': 78, 'r': 202, 'b': 905, 'id': 'rkV921Map', 't': '🗺 지도'}, {'x': 210, "
+  },
+  {
+   "name": "[412] 세로 버튼 6개 보임 (말하기·호출어 토글·출동접수·CCTV·지도·종료) · 전화/X 는 가로 전용(숨김)",
+   "ok": true,
+   "detail": "['rkV921WakeBtn', 'rkV921Talk', 'rkV921Dispatch', 'rkV921Cctv', 'rkV921Map', 'rkV921End']"
+  },
+  {
+   "name": "[412] 모든 버튼 높이 ≥52px (운전 중 엄지 안전 크기)",
+   "ok": true,
+   "detail": "{'rkV921WakeBtn': (155, 52), 'rkV921Talk': (392, 275), 'rkV921Dispatch': (192, 78), 'rkV921Cctv': (192, 78), 'rkV921Map': (192, 78), 'rkV921End': (192, 78)}"
+  },
+  {
+   "name": "[412] 중앙 «말하기» 초대형 (높이 ≥140 · 너비 ≥360)",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 343, 'w': 392, 'h': 275, 'r': 402, 'b': 618, 'id': 'rkV921Talk', 't': '🎤말하기눌러서 말하면 레키가 들어요'}"
+  },
+  {
+   "name": "[412] 하단 2×2 큰 버튼 (1줄 출동접수·CCTV / 2줄 지도·종료 · 화면 안)",
+   "ok": true,
+   "detail": "({'x': 10, 'y': 741, 'w': 192, 'h': 78, 'r': 202, 'b': 819, 'id': 'rkV921Dispatch', 't': '🚨 출동접수'}, {'x': 210, 'y': 741, 'w': 192, 'h': 78, 'r': 402, 'b': 819, 'id': 'rkV921Cctv', 't': '📹 CCTV'}, {'x': 10, 'y': 827, 'w': 192, 'h': 78, 'r': 202, 'b': 905, 'id': 'rkV921Map', 't': '🗺 지도'}, {'x': 210, 'y': 827, 'w': 192, 'h': 78, 'r': 402, 'b': 905, 'id': 'rkV921End', 't': '✕ 종료'})"
+  },
+  {
+   "name": "[412] 위쪽 레키 상태·호출어 배지 (상태 y<250)",
+   "ok": true,
+   "detail": "{'state': {'x': 137, 'y': 67, 'w': 254, 'h': 29, 'r': 391, 'b': 96}, 'wake': {'x': 137, 'y': 125, 'w': 155, 'h': 52, 'r': 292, 'b': 177}, 'note': '화면이 꺼지거나 다른 앱 위에서는 호출어가 안 돼요 — 플레이 스토어 네이티브 앱 단계에서 지원'}"
+  },
+  {
+   "name": "[412] 호출어 한계 안내 1줄 — «화면이 꺼지거나 다른 앱 위에서는…» + «플레이 스토어 네이티브 앱 단계에서 지원»",
+   "ok": true,
+   "detail": "화면이 꺼지거나 다른 앱 위에서는 호출어가 안 돼요 — 플레이 스토어 네이티브 앱 단계에서 지원"
+  },
+  {
+   "name": "[412] HUD 버튼 겹침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[412] Screen Wake Lock: 지원 감지 + 상태 배지 일치 (요청→거부 시 안전 폴백·에러 0)",
+   "ok": true,
+   "detail": "({'supported': True, 'on': False, 'errors': 1, 'reReq': 0, 'releases': 0, 'lastError': 'Wake Lock permission request denied'}, {'txt': '☀ 화면 유지 꺼짐', 'cls': 'rk921-badge is-off', 'd': 'off'})"
+  },
+  {
+   "name": "[412] visibilitychange 시 화면 잠금 재요청(꺼져 있으면 재시도)",
+   "ok": true,
+   "detail": "(0, {'supported': True, 'on': False, 'errors': 2, 'reReq': 1, 'releases': 0, 'lastError': 'Wake Lock permission request denied'})"
+  },
+  {
+   "name": "[412] Media Session: 메타데이터 + 핸들러 4종(play/pause/previoustrack/nexttrack)",
+   "ok": true,
+   "detail": "{'supported': True, 'handlers': ['play', 'pause', 'previoustrack', 'nexttrack'], 'lastAction': '', 'actions': [], 'metadata': True, 'errors': 0}"
+  },
+  {
+   "name": "[412] 핸들 버튼 배지 «연결됨»",
+   "ok": true,
+   "detail": "{'txt': '🎛 핸들 버튼 연결됨', 'd': 'on'}"
+  },
+  {
+   "name": "[412] 핸들 다음 버튼 = 다음 안내 문구 (캡션 표시) · 이전 버튼 = 이전 안내",
+   "ok": true,
+   "detail": "({'action': 'nexttrack', 'ok': True, 'guide': '«하이 레키»라고 말하면 레키가 대답해요.'}, {'cap': '«하이 레키»라고 말하면 레키가 대답해요.', 'guide': '«하이 레키»라고 말하면 레키가 대답해요.'}, {'action': 'nexttrack', 'ok': True, 'guide': '출동접수는 버튼 한 번이면 돼요.'}, '출동접수는 버튼 한 번이면 돼요.', {'action': 'previoustrack', 'ok': True, 'guide': '«하이 레키»라고 말하면 레키가 대답해요.'}, '«하이 레키»라고 말하면 레키가 대답해요.')"
+  },
+  {
+   "name": "[412] 핸들 play → 음성 듣기 시작 («듣는 중» · 말하기 눌림 · __talk 연속대화 ON)",
+   "ok": true,
+   "detail": "('listening', {'stateTx': '듣는 중', 'cls': 'rk921-state is-listening', 'pressed': 'true', 'lb': '듣고 있어요', 'cont': True})"
+  },
+  {
+   "name": "[412] 핸들 pause → 듣기 멈춤 («호출 대기» · LIFO 스택 v921drive 만 남음)",
+   "ok": true,
+   "detail": "('standby', {'stateTx': '호출 대기', 'pressed': 'false', 'cont': False}, ['v921drive'])"
+  },
+  {
+   "name": "[412] «말하기» 탭 → 듣는 중(초록) · 버튼 «듣고 있어요»",
+   "ok": true,
+   "detail": "('듣는 중', '듣고 있어요')"
+  },
+  {
+   "name": "[412] «말하기» 다시 탭 → 호출 대기 복귀 · 히스토리 깊이 자가 보정",
+   "ok": true,
+   "detail": "('호출 대기', {'d': 1, 'len': '', 'stack': ['v921drive']})"
+  },
+  {
+   "name": "[412] 호출어 대기 토글 버튼(기본 OFF · «켜기») · SpeechRecognition 지원 감지",
+   "ok": true,
+   "detail": "(True, {'pressed': 'false', 'dis': False, 'txt': '🔔 호출어 대기 켜기'})"
+  },
+  {
+   "name": "[412] 뒤로가기 1번(LIFO) → 드라이브 모드만 닫힘 · 홈 유지 · 진입 알약 복귀",
+   "ok": true,
+   "detail": "(False, {'hidden': True, 'on': False, 'path': 'talk.html', 'homeBtn': True}, [])"
+  },
+  {
+   "name": "[412] A pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[412] 163 호출어 감지(onWakeWord) → 밝은 미니팝업 쭉 나옴 + «네! 여기 있어요!» 말풍선",
+   "ok": true,
+   "detail": "({'on': True, 'phrase': '하이 레키야', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}, '네! 여기 있어요!')"
+  },
+  {
+   "name": "[412] 163 공식 레키 에셋 재사용 — 01_wave_greet.webm(인사) + 01_wave_greet.webp(포스터)",
+   "ok": true,
+   "detail": "('http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'assets/rekki-mascot/01_wave_greet.webp')"
+  },
+  {
+   "name": "[412] 163 팝업 화면 안 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'on': True, 'hidden': False, 'vis': True, 'r': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'c': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'vw': 412, 'vh': 915, 'sw': 412, 'text': '네! 여기 있어요!', 'vsrc': 'http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'isrc': 'assets/rekki-mascot/01_wave_greet.webp', 'art': True, 'x': True, 'tap': True}"
+  },
+  {
+   "name": "[412] 163 레키 WebM 실제 재생(인사 동작) 또는 공식 이미지 표시",
+   "ok": true,
+   "detail": "{'on': True, 'phrase': '하이 레키야', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}"
+  },
+  {
+   "name": "[412] 163 팝업 = LIFO 스택 v921wake 1겹",
+   "ok": true,
+   "detail": "['v921wake']"
+  },
+  {
+   "name": "[412] 163 뒤로가기 1번(LIFO) → 미니팝업만 닫힘 · 홈 유지",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[412] 163 «✕ 닫기» 버튼 → 팝업 닫힘 · 스택 정리",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[412] 163 팝업 탭 → 팝업 닫히고 음성 듣기로 전환(연속대화 ON · 듣는 중)",
+   "ok": true,
+   "detail": "('listening', {'cont': True, 'rec': True}, 1)"
+  },
+  {
+   "name": "[412] 음성 듣기 멈춤 → 호출 대기 · 음성 무대 스택 정리",
+   "ok": true,
+   "detail": "('standby', [])"
+  },
+  {
+   "name": "[412] 드라이브 모드 안에서도 호출어 미니팝업 표시 (스택 v921drive→v921wake)",
+   "ok": true,
+   "detail": "['v921drive', 'v921wake']"
+  },
+  {
+   "name": "[412] 뒤로가기 1번 → 팝업만 닫힘(드라이브 모드 유지)",
+   "ok": true,
+   "detail": "(True, False, ['v921drive'])"
+  },
+  {
+   "name": "[412] 뒤로가기 2번째 → 드라이브 모드 닫힘",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[412] 164 «사진 찍어줘» → 기존 통합 카메라 열림 (#ctCam · 스택 cam)",
+   "ok": true,
+   "detail": "({'handled': True, 'intent': 'camera', 'label': '카메라', 'reply': '네! 카메라 열게요.', 'ok': False, 'ran': True, 'text': '사진 찍어줘', 'prefilled': ''}, {'hidden': False, 'w': 412, 'stack': ['cam'], 'route': {'intent': 'camera', 'text': '사진 찍어줘', 'handled': True, 'ok': True, 'reply': '네! 카메라 열게요.', 'prefilled': ''}})"
+  },
+  {
+   "name": "[412] 164 «TV 보고 싶어» → 기존 TV 뷰(공지사항 TV · view reel)",
+   "ok": true,
+   "detail": "({'handled': True, 'intent': 'tv', 'label': 'TV', 'reply': '네! 공지사항 TV 틀어 드릴게요.', 'ok': False, 'ran': True, 'text': 'TV 보고 싶어', 'prefilled': ''}, {'view': 'reel', 'ok': True})"
+  },
+  {
+   "name": "[412] 164 «지도 열어줘» → 레키로드뷰 지도 열림 (__rk872.open)",
+   "ok": true,
+   "detail": "({'handled': True, 'intent': 'map', 'label': '지도', 'reply': '네! 지도 열게요.', 'ok': False, 'ran': True, 'text': '지도 열어줘', 'prefilled': ''}, {'open': True, 'phase': 'pill', 'ok': True})"
+  },
+  {
+   "name": "[412] 164 «CCTV 보여줘» → 도로 CCTV(view cctv · TV 로 오분류 0)",
+   "ok": true,
+   "detail": "('cctv', {'view': 'cctv', 'stack': ['view:cctv', 'x:cctv-sheet'], 'ok': True})"
+  },
+  {
+   "name": "[412] 164 «출동접수 해줘» → 출동접수 화면(view multi · runHomeSet dispatch)",
+   "ok": true,
+   "detail": "('dispatch', {'view': 'multi', 'ok': True})"
+  },
+  {
+   "name": "[412] 164 «제작소 열어줘» → __rkV920.open(video) 호출(있을 때)",
+   "ok": true,
+   "detail": "({'handled': True, 'intent': 'studio', 'label': '제작소', 'reply': '네! 통합 제작소 열게요.', 'ok': False, 'ran': True, 'text': '제작소 열어줘', 'prefilled': ''}, {'tab': 'video', 'ok': True})"
+  },
+  {
+   "name": "[412] 164 «영상 만들어줘» → __rkV920.open 호출(영상 탭)",
+   "ok": true,
+   "detail": "({'handled': True, 'intent': 'studio', 'label': '제작소', 'reply': '네! 통합 제작소 열게요.', 'ok': False, 'ran': True, 'text': '영상 만들어줘', 'prefilled': ''}, 'video')"
+  },
+  {
+   "name": "[412] 164 제작소 없음(v920 미탑재) → 정직하게 미지원 안내 + 피드백 창 미리 채움(자동 전송 0)",
+   "ok": true,
+   "detail": "({'intent': 'studio', 'text': '영상 만들어줘', 'handled': True, 'ok': True, 'reply': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'prefilled': '말로 요청한 기능: 영상 만들어줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.'}, {'vis': True, 'val': '말로 요청한 기능: 영상 만들어줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'sent': None})"
+  },
+  {
+   "name": "[412] 164 미지원 «드론 띄워줘» → intent unsupported · 레키 «아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!» 말풍선",
+   "ok": true,
+   "detail": "({'handled': True, 'intent': 'unsupported', 'label': '미지원', 'reply': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'ok': False, 'ran': False, 'text': '드론 띄워줘', 'prefilled': ''}, '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!')"
+  },
+  {
+   "name": "[412] 164 기존 피드백 창(#talkFb) 자동 오픈 · 말한 내용 미리 채움",
+   "ok": true,
+   "detail": "(True, '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.')"
+  },
+  {
+   "name": "[412] 164 자동 전송 금지 (보냄 기록 0 · 창 열린 채 유지)",
+   "ok": true,
+   "detail": "(None, {'opened': 2, 'prefilled': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'autoSent': False, 'fallback': 0})"
+  },
+  {
+   "name": "[412] 164 피드백 창 화면 안 꽉 참 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'vis': True, 'val': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'card': {'x': 0, 'y': 0, 'w': 412, 'h': 915, 'r': 412, 'b': 915}, 'vw': 412, 'vh': 915, 'sw': 412, 'bubble': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'sent': None, 'btnSend': True, 'sendVis': True, 'hit': 'talkFbSend', 'orbHid': '1', 'stack': ['fb']}"
+  },
+  {
+   "name": "[412] 164 «보내기» 버튼이 가려지지 않고 누를 수 있음 (레키 구슬 잠시 숨김)",
+   "ok": true,
+   "detail": "(True, 'talkFbSend', '1')"
+  },
+  {
+   "name": "[412] 164 피드백 창 닫은 뒤 레키 구슬 원상 복구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[412] 164 음성 흐름(handleUserText) «택시 불러줘» → 가로채 미지원 안내 + 피드백 미리 채움",
+   "ok": true,
+   "detail": "{'vis': True, 'val': '말로 요청한 기능: 택시 불러줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'bubble': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'route': {'intent': 'unsupported', 'text': '택시 불러줘', 'handled': True, 'ok': True, 'reply': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'prefilled': '말로 요청한 기능: 택시 불러줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.'}, 'sent': None}"
+  },
+  {
+   "name": "[412] 164 앱이 아는 말(유튜브·«안 잡힌 거 있어?»)은 가로채지 않고 기존 처리로 넘김",
+   "ok": true,
+   "detail": "({'handled': False, 'passthrough': True, 'text': '유튜브 틀어줘'}, {'handled': False, 'passthrough': True, 'text': '안 잡힌 거 있어?'})"
+  },
+  {
+   "name": "[412] 드라이브 모드 «실행 중» 상태 표시(호출 대기→듣는 중→실행 중)",
+   "ok": true,
+   "detail": "{'state': 'running', 'lab': '실행 중', 'tx': '실행 중', 'cls': 'rk921-state is-running'}"
+  },
+  {
+   "name": "[412] 말로 직행 실행 뒤 HUD 자동 닫힘 + CCTV 화면 · 스택 정리",
+   "ok": true,
+   "detail": "(False, {'view': 'cctv', 'hidden': True}, ['view:cctv', 'x:cctv-sheet'])"
+  },
+  {
+   "name": "[412] B pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[412] 음성방에서 «🚗 드라이브 모드» 알약 1탭 진입 보임(높이 48px)",
+   "ok": true,
+   "detail": "({'home': True, 'room': True, 'homeOn': True, 'roomOn': True}, {'on': True, 'vis': True, 'r': {'x': 10, 'y': 60, 'w': 148, 'h': 48, 'r': 158, 'b': 108}, 'txt': '🚗드라이브 모드', 'roomOn': True, 'ov': [], 'ovInfo': 0, 'infoR': {'x': 10, 'y': 46, 'w': 392, 'h': 14, 'r': 402, 'b': 60}, 'hit': 'rkV921RoomBtn', 'vw': 412, 'vh': 915})"
+  },
+  {
+   "name": "[412] 음성방 알약이 음성방 버튼들·하늘 시각 표시(#rk831Info)와 겹침 0 · 맨 위에서 눌림",
+   "ok": true,
+   "detail": "{'on': True, 'vis': True, 'r': {'x': 10, 'y': 60, 'w': 148, 'h': 48, 'r': 158, 'b': 108}, 'txt': '🚗드라이브 모드', 'roomOn': True, 'ov': [], 'ovInfo': 0, 'infoR': {'x': 10, 'y': 46, 'w': 392, 'h': 14, 'r': 402, 'b': 60}, 'hit': 'rkV921RoomBtn', 'vw': 412, 'vh': 915}"
+  },
+  {
+   "name": "[412] 음성방 알약 탭 → 드라이브 모드 열림(LIFO 맨 위 v921drive)",
+   "ok": true,
+   "detail": "(True, ['x:rko-room', 'v921drive'], {'home': True, 'room': True, 'homeOn': False, 'roomOn': False})"
+  },
+  {
+   "name": "[412] 뒤로가기 1번 → 드라이브 모드만 닫히고 음성방 유지(LIFO)",
+   "ok": true,
+   "detail": "(False, True, ['x:rko-room'])"
+  },
+  {
+   "name": "[412] 회귀: v915/v916/v917/v918/v913/v909/v866 모듈 로드 유지",
+   "ok": true,
+   "detail": "{'rk915': True, 'rk916': True, 'rk916Docs': True, 'rk917': True, 'rkV918': True, 'rk913': True, 'rk909': True, 'rk866': True, 'rk823': True}"
+  },
+  {
+   "name": "[412] 회귀: 홈 도크(말로 다 한다·카메라·로드뷰·레키톡)+≡전체 그대로 보임",
+   "ok": true,
+   "detail": "(4, {'rk103Talk': True, 'rk103Cam': True, 'rk103Road': True, 'rk103Rekki': True, 'rk914HomeAll': True})"
+  },
+  {
+   "name": "[412] 회귀: «≡ 전체» 메뉴 124칸 정상 열림 · 전체 메뉴 위에서는 드라이브 알약 숨김",
+   "ok": true,
+   "detail": "{'open': True, 'tiles': 124, 'pillOn': False}"
+  },
+  {
+   "name": "[412] 회귀: 내 정보(프로필) · v918 관리자 진입 버튼 유지 · 프로필 화면에선 드라이브 알약 숨김",
+   "ok": true,
+   "detail": "{'profile': True, 'adminBtn': True, 'pillOn': False, 'pillVis': False}"
+  },
+  {
+   "name": "[412] D pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[호출어] Screen Wake Lock 허용 환경 → 화면 꺼짐 방지 ON · 배지 «화면 켜짐 유지 ON»",
+   "ok": true,
+   "detail": "({'supported': True, 'on': True, 'errors': 0, 'reReq': 0, 'releases': 0, 'lastError': ''}, {'txt': '☀ 화면 켜짐 유지 ON', 'd': 'on', 'cls': 'rk921-badge is-on'}, {'req': 1, 'type': 'screen'})"
+  },
+  {
+   "name": "[호출어] 호출어 지원 감지 · 토글 버튼 활성",
+   "ok": true,
+   "detail": "{'supported': True, 'on': False, 'active': False, 'starts': 0, 'restarts': 0, 'errors': 0, 'hits': 0, 'lastPhrase': '', 'lastHeard': '', 'autoStopped': '', 'lastError': ''}"
+  },
+  {
+   "name": "[호출어] 호출어 대기 토글 ON → 연속 인식 시작(ko-KR · continuous) · 버튼 «끄기»",
+   "ok": true,
+   "detail": "({'supported': True, 'on': True, 'active': True, 'starts': 1, 'restarts': 0, 'errors': 0, 'hits': 0, 'lastPhrase': '', 'lastHeard': '', 'autoStopped': '', 'lastError': ''}, {'pressed': 'true', 'dis': False, 'txt': '🔔 호출어 대기 끄기'}, {'n': 1, 'started': True, 'lang': 'ko-KR', 'cont': True})"
+  },
+  {
+   "name": "[호출어] 보통 말(«오늘 날씨 어때»)은 호출어로 안 잡음 (팝업 0 · hits 0)",
+   "ok": true,
+   "detail": "(False, 0)"
+  },
+  {
+   "name": "[호출어] «하이 레키야» 감지 → 진동 + 미니팝업 «네! 여기 있어요!» (hits 1)",
+   "ok": true,
+   "detail": "({'supported': True, 'on': True, 'active': True, 'starts': 1, 'restarts': 0, 'errors': 0, 'hits': 1, 'lastPhrase': '하이 레키', 'lastHeard': '하이 레키야', 'autoStopped': '', 'lastError': ''}, {'on': True, 'phrase': '하이 레키', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:35147/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}, '네! 여기 있어요!')"
+  },
+  {
+   "name": "[호출어] 호출어 감지 진동(navigator.vibrate) 호출",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "[호출어] 드라이브 모드 안 팝업 화면 안 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'on': True, 'vis': True, 'r': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'vw': 412, 'vh': 915, 'sw': 412, 'text': '네! 여기 있어요!', 'vib': 3, 'vibl': 8}"
+  },
+  {
+   "name": "[호출어] 팝업 레키 공식 WebM 재생(인사→눈짓) 또는 공식 이미지 표시",
+   "ok": true,
+   "detail": "{'on': True, 'phrase': '하이 레키', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:35147/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}"
+  },
+  {
+   "name": "[호출어] 같은 호출어 연속 감지 중복 방지(2.5초 안 hits 그대로)",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "[호출어] 뒤로가기 1번 → 팝업만 닫힘(드라이브 모드 유지)",
+   "ok": true,
+   "detail": "(False, True, ['v921drive'])"
+  },
+  {
+   "name": "[호출어] «레키야» 감지 → 다시 팝업 (hits 2)",
+   "ok": true,
+   "detail": "(True, 2)"
+  },
+  {
+   "name": "[호출어] 팝업 탭 → 음성 듣기 전환(듣는 중 · 연속대화 ON) · HUD 유지",
+   "ok": true,
+   "detail": "('listening', {'cont': True}, True)"
+  },
+  {
+   "name": "[호출어] 듣는 중 «드론 띄워줘» → 미지원 안내 + 피드백 창 미리 채움 · HUD 닫힘",
+   "ok": true,
+   "detail": "({'vis': True, 'val': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'sent': None}, False, {'intent': 'unsupported', 'text': '드론 띄워줘', 'handled': True, 'ok': True, 'reply': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'prefilled': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.'})"
+  },
+  {
+   "name": "[호출어] 호출어 대기 토글 OFF → 인식 중지 · 버튼 «켜기»",
+   "ok": true,
+   "detail": "({'supported': True, 'on': False, 'active': False, 'starts': 1, 'restarts': 0, 'errors': 0, 'hits': 2, 'lastPhrase': '레키야', 'lastHeard': '레키야', 'autoStopped': '', 'lastError': ''}, {'pressed': 'false', 'txt': '🔔 호출어 대기 켜기', 'stopped': 1})"
+  },
+  {
+   "name": "[호출어] 드라이브 모드 닫기 → 화면 꺼짐 방지 해제(release) · 호출어 OFF",
+   "ok": true,
+   "detail": "(False, {'supported': True, 'on': False, 'errors': 0, 'reReq': 0, 'releases': 2, 'lastError': ''}, {'rel': 2, 'req': 2})"
+  },
+  {
+   "name": "[호출어] F pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[360] 홈 알약 보임(360) · «≡ 전체» 와 겹침 0",
+   "ok": true,
+   "detail": "{'on': True, 'vis': True, 'r': {'x': 184, 'y': 1, 'w': 93, 'h': 30, 'r': 277, 'b': 31}, 'ov': 0}"
+  },
+  {
+   "name": "[360] 드라이브 모드 360×700 꽉 참 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'w': 360, 'h': 700, 'sw': 360, 'asw': 360}"
+  },
+  {
+   "name": "[360] 버튼 6개 보임 · 모두 높이 ≥52px · 겹침 0",
+   "ok": true,
+   "detail": "(['rkV921WakeBtn', 'rkV921Talk', 'rkV921Dispatch', 'rkV921Cctv', 'rkV921Map', 'rkV921End'], [], {'rkV921WakeBtn': 52, 'rkV921Talk': 182, 'rkV921Dispatch': 72, 'rkV921Cctv': 72, 'rkV921Map': 72, 'rkV921End': 72})"
+  },
+  {
+   "name": "[360] «말하기» 초대형(높이 ≥118 · 너비 ≥340)",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 294, 'w': 340, 'h': 182, 'r': 350, 'b': 476, 'id': 'rkV921Talk', 't': '🎤말하기눌러서 말하면 레키가 들어요'}"
+  },
+  {
+   "name": "[360] 하단 2×2 (출동접수·CCTV / 지도·종료) 화면 안",
+   "ok": true,
+   "detail": "({'x': 10, 'y': 538, 'w': 166, 'h': 72, 'r': 176, 'b': 610, 'id': 'rkV921Dispatch', 't': '🚨 출동접수'}, {'x': 184, 'y': 538, 'w': 166, 'h': 72, 'r': 350, 'b': 610, 'id': 'rkV921Cctv', 't': '📹 CCTV'}, {'x': 10, 'y': 618, 'w': 166, 'h': 72, 'r': 176, 'b': 690, 'id': 'rkV921Map', 't': '🗺 지도'}, {'x': 184, 'y': 618, 'w': 166, 'h': 72, 'r': 350, 'b': 690, 'id': 'rkV921End', 't': '✕ 종료'})"
+  },
+  {
+   "name": "[360] 위 상태·호출어 배지(y<230) · 안내 1줄 유지",
+   "ok": true,
+   "detail": "{'state': {'x': 121, 'y': 67, 'w': 218, 'h': 26, 'r': 339, 'b': 93}, 'wake': {'x': 121, 'y': 122, 'w': 143, 'h': 52, 'r': 264, 'b': 174}, 'note': '화면이 꺼지거나 다른 앱 위에서는 호출어가 안 돼요 — 플레이 스토어 네이티브 앱 단계에서 지원'}"
+  },
+  {
+   "name": "[360] 호출어 미니팝업 360 화면 안 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'on': True, 'r': {'x': 10, 'y': 49, 'w': 340, 'h': 120, 'r': 350, 'b': 169}, 'sw': 360, 'vw': 360, 'vh': 700, 's2': {'x': 10, 'y': 49, 'w': 340, 'h': 120, 'r': 350, 'b': 169}}"
+  },
+  {
+   "name": "[360] 뒤로가기 1번 → 팝업만 닫힘(HUD 유지)",
+   "ok": true,
+   "detail": "(False, True)"
+  },
+  {
+   "name": "[360] 뒤로가기 → HUD 닫힘",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[360] G pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[1280] 홈 알약 보임(1280) · «≡ 전체» 와 겹침 0",
+   "ok": true,
+   "detail": "{'on': True, 'vis': True, 'r': {'x': 1104, 'y': 1, 'w': 93, 'h': 30, 'r': 1197, 'b': 31}, 'ov': 0}"
+  },
+  {
+   "name": "[1280] 드라이브 모드 1280×720 꽉 참 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'w': 1280, 'h': 720, 'sw': 1280, 'asw': 1280}"
+  },
+  {
+   "name": "[1280] 가로 버튼 8개 보임(미리보기 2 + 말하기·출동접수·CCTV·1599-4984 + X·호출어) · 세로 전용(지도·종료)은 숨김",
+   "ok": true,
+   "detail": "['rkV921Close', 'rkV921PrevMap', 'rkV921PrevCctv', 'rkV921WakeBtn', 'rkV921Talk', 'rkV921Dispatch', 'rkV921Cctv', 'rkV921Tel']"
+  },
+  {
+   "name": "[1280] 모든 버튼 ≥52px · 초대형 (말하기 ≥96 · 출동접수/CCTV ≥92 · 전화 ≥92)",
+   "ok": true,
+   "detail": "{'rkV921Close': (52, 52), 'rkV921PrevMap': (329, 638), 'rkV921PrevCctv': (329, 638), 'rkV921WakeBtn': (163, 52), 'rkV921Talk': (570, 118), 'rkV921Dispatch': (280, 157), 'rkV921Cctv': (280, 157), 'rkV921Tel': (570, 157)}"
+  },
+  {
+   "name": "[1280] «1599-4984» 전화 버튼 tel: 링크 · 너비 ≥400",
+   "ok": true,
+   "detail": "{'x': 696, 'y': 551, 'w': 570, 'h': 157, 'r': 1266, 'b': 708, 'id': 'rkV921Tel', 't': '📞 1599-4984'}"
+  },
+  {
+   "name": "[1280] 좌측 지도·CCTV 미리보기 카드 2장 (높이 ≥300 · 합 너비 ≥600)",
+   "ok": true,
+   "detail": "({'x': 14, 'y': 70, 'w': 329, 'h': 638, 'r': 343, 'b': 708, 'id': 'rkV921PrevMap', 't': '🗺 지도 · 레키로드뷰눌러서 열기0'}, {'x': 355, 'y': 70, 'w': 329, 'h': 638, 'r': 684, 'b': 708, 'id': 'rkV921PrevCctv', 't': '📹 도로 CCTV눌러서 열기실시간 '})"
+  },
+  {
+   "name": "[1280] 우측에 레키 상태·버튼 (미리보기 오른쪽 · 말하기 x > CCTV 카드 r)",
+   "ok": true,
+   "detail": "({'x': 696, 'y': 257, 'w': 570, 'h': 118, 'r': 1266, 'b': 375, 'id': 'rkV921Talk', 't': '🎤말하기눌러서 말하면 레키가 들어요'}, {'x': 355, 'y': 70, 'w': 329, 'h': 638, 'r': 684, 'b': 708, 'id': 'rkV921PrevCctv', 't': '📹 도로 CCTV눌러서 열기실시간 '})"
+  },
+  {
+   "name": "[1280] 지도 카드 시계 HH:MM 큰 글씨(≥40px) · 날짜",
+   "ok": true,
+   "detail": "{'t': '05:50', 'sub': '1월 1일 금요일', 'fs': 46, 'vis': True}"
+  },
+  {
+   "name": "[1280] 우측 버튼 배열: 말하기 → (출동접수 | CCTV) → 1599-4984 한 줄 · 화면 안",
+   "ok": true,
+   "detail": "({'x': 696, 'y': 257, 'w': 570, 'h': 118, 'r': 1266, 'b': 375, 'id': 'rkV921Talk', 't': '🎤말하기눌러서 말하면 레키가 들어요'}, {'x': 696, 'y': 383, 'w': 280, 'h': 157, 'r': 976, 'b': 541, 'id': 'rkV921Dispatch', 't': '🚨 출동접수'}, {'x': 986, 'y': 383, 'w': 280, 'h': 157, 'r': 1266, 'b': 541, 'id': 'rkV921Cctv', 't': '📹 CCTV'}, {'x': 696, 'y': 551, 'w': 570, 'h': 157, 'r': 1266, 'b': 708, 'id': 'rkV921Tel', 't': '📞 1599-4984'})"
+  },
+  {
+   "name": "[1280] HUD 버튼 겹침 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[1280] CCTV 미리보기 카드 탭 → HUD 닫고 도로 CCTV 화면",
+   "ok": true,
+   "detail": "(False, {'view': 'cctv', 'ok': True}, ['view:cctv', 'x:cctv-sheet'])"
+  },
+  {
+   "name": "[1280] 가로 HUD 다시 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280] 1280 뒤로가기 1번(LIFO) → HUD 닫힘",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[1280] H pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[1920] 드라이브 모드 1920×1080 꽉 참 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'w': 1920, 'h': 1080, 'sw': 1920, 'asw': 1920}"
+  },
+  {
+   "name": "[1920] 가로 버튼 8개 · 모두 ≥52px · 겹침 0 · 미리보기 합 너비 ≥900",
+   "ok": true,
+   "detail": "(['rkV921Close', 'rkV921PrevMap', 'rkV921PrevCctv', 'rkV921WakeBtn', 'rkV921Talk', 'rkV921Dispatch', 'rkV921Cctv', 'rkV921Tel'], [])"
+  },
+  {
+   "name": "[1920] 1920 뒤로가기 → HUD 닫힘",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[1920] I pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[폴백] 미지원 환경 감지 — WakeLock·MediaSession·호출어 모두 supported=false · 에러 0",
+   "ok": true,
+   "detail": "({'supported': False, 'on': False, 'errors': 0, 'reReq': 0, 'releases': 0, 'lastError': ''}, False, False, [])"
+  },
+  {
+   "name": "[폴백] 배지 정직 표시: «화면 유지 미지원» · «핸들 버튼 미지원» · 호출어 버튼 비활성 «미지원»",
+   "ok": true,
+   "detail": "{'wl': {'txt': '☀ 화면 유지 미지원', 'd': 'unsupported', 'cls': 'rk921-badge is-off'}, 'ms': {'txt': '🎛 핸들 버튼 미지원', 'd': 'unsupported'}, 'wake': {'txt': '🔔 호출어 대기 미지원', 'dis': True}}"
+  },
+  {
+   "name": "[폴백] 미지원 브라우저에서도 «말하기» 정상 (듣는 중)",
+   "ok": true,
+   "detail": "listening"
+  },
+  {
+   "name": "[폴백] «말하기» 다시 탭 → 호출 대기 복귀",
+   "ok": true,
+   "detail": "standby"
+  },
+  {
+   "name": "[폴백] 폴백 환경에서도 미지원 명령 → HUD 닫고 피드백 창 미리 채움",
+   "ok": true,
+   "detail": "{'open': False, 'vis': True, 'val': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'sent': None}"
+  },
+  {
+   "name": "[폴백] J pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
