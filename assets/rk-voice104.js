@@ -112,11 +112,13 @@
       +       '<video class="rk104-hero-vid" id="rk104HeroVid" src="' + HERO_CLIPS.listen + '" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>'
       +       '<span class="rk104-hero-floor"></span>'
       +     '</div>'
+      /* v912 (115번 확정 도면) — 상태 바에서 «레키» 글씨 삭제(듣는중·생각중·실행중만) → 하단 이퀄라이저 자리로 이동 */
       +     '<div class="rk104-ledbar" id="rk104LedBar" role="status" aria-live="polite" aria-label="레키 상태: 듣는 중">'
-      +       '<b class="rk104-led-k">레키</b>'
       +       '<span class="rk104-led" data-led="listen"><i aria-hidden="true"></i>듣는중</span>'
       +       '<span class="rk104-led" data-led="think"><i aria-hidden="true"></i>생각중</span>'
       +       '<span class="rk104-led" data-led="speak"><i aria-hidden="true"></i>실행중</span>'
+      /* v912 — 고속엔진 단계 라이트 불빛: 2단계 = 파랑 · 3단계 = 빨강 */
+      +       '<i class="rk104-englight" id="rk104EngLight" data-lv="2" aria-hidden="true" title="고속엔진 2단계 — 고속"></i>'
       +     '</div>'
       +     '<div class="rk104-caps" id="rk104Caps" aria-live="polite">'
       +       '<div class="rk104-cap1" id="rk104Cap1" hidden></div>'
@@ -155,6 +157,8 @@
       + '</section>'
       + '<footer class="rk104-dock" id="rk104Dock" aria-label="음성 조작 — 카메라 · 음소거 · 종료">'
       +   '<div class="rk104-strip">'
+      /* v912 — 하단 파형(이퀄라이저) 삭제 · 그 자리에 «레키» 글씨 이동 */
+      +     '<b class="rk104-strip-k" id="rk104StripK" aria-hidden="true">레키</b>'
       +     '<div class="rk104-wave" id="rk104Wave" aria-hidden="true"></div>'
       +     '<span class="rk104-timer" id="rk104Timer" aria-label="통화 시간">0:00</span>'
       +   '</div>'
@@ -178,6 +182,7 @@
     R.back = id('rk104Back'); R.status = id('rk104Status'); R.statusTx = id('rk104StatusTx'); R.eng = id('rk104Eng'); R.engTx = id('rk104EngTx');
     R.hist = id('rk104HistoryBtn'); R.mini = id('rk104Mini'); R.hero = id('rk104Hero'); R.heroVid = id('rk104HeroVid'); R.heroFb = id('rk104HeroFb');
     R.caps = id('rk104Caps'); R.cap1 = id('rk104Cap1'); R.cap2 = id('rk104Cap2'); R.ledbar = id('rk104LedBar');
+    R.stripK = id('rk104StripK'); R.engLight = id('rk104EngLight');
     R.panel = id('rk104Panel'); R.toVoice = id('rk104ToVoice'); R.chips = id('rk104Chips');
     R.surTx = id('rk104SurTx'); R.surVal = id('rk104SurVal'); R.total = id('rk104Total'); R.note = id('rk104Note');
     R.actSend = id('rk104ActSend'); R.actDoc = id('rk104ActDoc');
@@ -397,6 +402,30 @@
 
   function cleanTx(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
+  /* v912 — 말풍선 «본문 글»만 읽는다: 미니 지도·업체 카드·버튼(🟢 네이버 지도 · 📍 구글 지도 · 고장 부위 비춰 보기) 글씨가
+     자막에 섞여 «🟢 네이버 지도 📍 구글 지도주변 실제 업체…» 처럼 잘리던 버그 수리 */
+  var SKIP_CAPS_CLS = /(^|\s)(tr-bub-eq|tr-faultcam|rk-partner-cards|rk-partner-card|rk-partner-links|rk912-mm|rk-faultcam|tr-guide)(\s|$)/;
+  function bubbleTextOnly(tb) {
+    if (!tb) return '';
+    try {
+      var kids = tb.children || [];
+      if (!kids.length) return cleanTx(tb.textContent);
+      var out = '';
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i];
+        var cl = typeof k.className === 'string' ? k.className : '';
+        if (SKIP_CAPS_CLS.test(cl)) continue;
+        if (cl.indexOf('rk912') >= 0) continue;
+        if (k.getAttribute && (k.getAttribute('data-partner-cards') === '1' || k.getAttribute('data-rk912-mm') === '1')) continue;
+        var tn = k.tagName ? String(k.tagName).toUpperCase() : '';
+        if (tn === 'A' || tn === 'BUTTON' || tn === 'IMG' || tn === 'VIDEO' || tn === 'SVG') continue;
+        var t = String(k.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) out += (out ? ' ' : '') + t;
+      }
+      return cleanTx(out);
+    } catch (e) { return cleanTx(tb.textContent); }
+  }
+
   function readCaps() {
     var live = '';
     var lp = id('livePrev');
@@ -410,7 +439,7 @@
         var isU = r.classList.contains('user'), isA = r.classList.contains('ai');
         if (!isU && !isA) continue;
         var tb = r.querySelector('.tr-bub:not(.tr-bub-photo)');
-        var tx = tb ? cleanTx(tb.textContent) : '';
+        var tx = tb ? bubbleTextOnly(tb) : '';
         if (!tx) continue;
         if (isA && !lastA) lastA = tx;
         else if (isU && !lastU) lastU = tx;
@@ -419,24 +448,35 @@
     }
     var u = live || lastU;
     var a = lastA;
-    if (u.length > 70) u = u.slice(0, 69) + '…';
-    if (a.length > 110) a = a.slice(0, 109) + '…';
+    if (u.length > 140) u = u.slice(0, 139) + '…';
+    if (a.length > 360) a = a.slice(0, 359) + '…';
     return { u: u, a: a };
   }
 
-  function fitCap(el, maxPx, minPx) {
+  /* v912 — 자막은 여러 줄 줄바꿈(nowrap 해제) → 글씨를 줄여 맞추지 않고 «톡방 기준» 크기 × 핀치 줌 배율 */
+  var CAP_ZOOM = 1;
+  function fitCap(el, maxPx) {
     if (!el) return;
-    el.style.setProperty('font-size', maxPx + 'px', 'important');
-    var guard = 44;
-    while (el.scrollWidth > el.clientWidth + 0.5 && parseFloat(el.style.fontSize) > minPx && guard-- > 0) {
-      el.style.setProperty('font-size', (parseFloat(el.style.fontSize) - 0.5) + 'px', 'important');
-    }
+    var z = (CAP_ZOOM && CAP_ZOOM >= 1) ? CAP_ZOOM : 1;
+    el.style.setProperty('font-size', (Math.round(maxPx * z * 100) / 100) + 'px', 'important');
   }
   function fitCaps() {
     var narrow = (window.innerWidth || 412) <= 380;
-    fitCap(R.cap1, narrow ? 13 : 13.5, 10);
-    fitCap(R.cap2, narrow ? 20 : 21, 12.5);
+    fitCap(R.cap1, narrow ? 13 : 13.5);
+    fitCap(R.cap2, 16);   /* 톡방 말풍선 글씨 기준 16px */
   }
+  function setCapZoom(z) {
+    var n = Number(z) || 1;
+    if (n < 1) n = 1; if (n > 2.6) n = 2.6;
+    n = Math.round(n * 100) / 100;
+    if (n === CAP_ZOOM) return CAP_ZOOM;
+    CAP_ZOOM = n;
+    S.lastFit = '';
+    try { if (R.root) { R.root.style.setProperty('--rk912-cap-zoom', String(n)); R.root.classList.toggle('rk912-zoom', n > 1.12); } } catch (e0) {}
+    try { applyCaps(); } catch (e1) {}
+    return CAP_ZOOM;
+  }
+  function getCapZoom() { return CAP_ZOOM; }
 
   function applyCaps() {
     var c = readCaps();
@@ -497,6 +537,14 @@
     }
     var th = readTheme();
     if (th !== S.lastTheme) { S.lastTheme = th; R.root.setAttribute('data-theme', th); }
+
+    /* v912 — 고속엔진 단계 라이트 불빛: 2단계(고속)=파랑 · 3단계(정밀 승격 data-rk856-tier="3")=빨강 */
+    var tl = '2';
+    try { if (String(document.documentElement.getAttribute('data-rk856-tier') || '') === '3') tl = '3'; } catch (eTl) {}
+    if (R.engLight && R.engLight.getAttribute('data-lv') !== tl) {
+      R.engLight.setAttribute('data-lv', tl);
+      R.engLight.setAttribute('title', tl === '3' ? '고속엔진 3단계 — 정밀' : '고속엔진 2단계 — 고속');
+    }
 
     syncMute();
     applyCaps();
@@ -628,6 +676,9 @@
     openTool: openTool,
     closeTool: closeTool,
     showHistory: showHistory,
+    setCapZoom: setCapZoom,
+    capZoom: getCapZoom,
+    bubbleTextOnly: bubbleTextOnly,
     end: function () { S.ends++; endToHome('api'); },
     state: function () {
       var root = R.root, st = talkState();
@@ -640,6 +691,10 @@
         muted: !!st.muted, continuous: !!st.continuous, rec: !!st.rec, speaking: !!st.speaking, thinking: !!st.thinking,
         timer: R.timer ? R.timer.textContent : '', cap1: R.cap1 ? R.cap1.textContent : '', cap2: R.cap2 ? R.cap2.textContent : '',
         cap1Font: R.cap1 ? getComputedStyle(R.cap1).fontSize : '', cap2Font: R.cap2 ? getComputedStyle(R.cap2).fontSize : '',
+        capZoom: CAP_ZOOM, engLight: R.engLight ? R.engLight.getAttribute('data-lv') : '',
+        topHidden: R.top ? (getComputedStyle(R.top).display === 'none') : null,
+        stripK: R.stripK ? { text: R.stripK.textContent, disp: getComputedStyle(R.stripK).display, rect: RC(R.stripK) } : null,
+        waveShown: R.wave ? (getComputedStyle(R.wave).display !== 'none') : null,
         vok: !!(R.hero && R.hero.classList.contains('is-vok')), vokTries: S.vokTries,
         heroClip: S.heroClip, heroClipKey: S.heroClipKey, heroSwitches: S.heroSwitches,
         video: v ? { ready: v.readyState, paused: v.paused, w: v.videoWidth, h: v.videoHeight, src: String(v.currentSrc || v.src || '').split('/').pop().split('?')[0], clip: v.getAttribute('data-clip') || '' } : null,

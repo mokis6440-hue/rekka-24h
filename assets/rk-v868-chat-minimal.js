@@ -351,7 +351,8 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="' + id + '"/></svg>';
   }
 
-  var REKKI_AVATAR = 'assets/rekki-3d-base.png?v=860x';
+  /* v912 — 대화방 상단 왼쪽 «빈 흰 원» 수리: 옛 트럭 그림 → 공식 파란 앞머리 로봇 레키 얼굴 */
+  var REKKI_AVATAR = 'assets/rekki-avatars/r01_official_blue.webp?v=902';
 
   /* 머리줄 */
   var head = make('div', 'rk71-head',

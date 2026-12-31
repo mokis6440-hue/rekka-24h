@@ -3255,7 +3255,26 @@
       s = s.replace(/(전국\s*)(?:간주해|간주|관주해|간제)/g, '$1관제');
       s = s.replace(/(^|[\s,.])(?:간주해|간주|관주해|간제)(?=\s*(?:지도|화면|상황|패널|모니터|보여|열어|켜|틀어|띄워))/g, '$1관제');
     }
+    /* v912 — 받아쓰기(STT) 지명 오타 교정 (경기 서남부 주요 지역: 팔탄·조남·목감 …)
+       · «타 안에» → «팔탄» (#1877 「타 안에 대형차 정비업체 공업사 좀 알려줘」)
+       · «8 탄»·«팔 탄»·«팔단» → «팔탄» (#1876 「화성 8 탄 쪽에 대형차 정비 업체 좀 알려줘」) */
+    s = rk912FixPlaceStt(s);
     return s;
+  }
+  function rk912FixPlaceStt(s) {
+    var x = String(s == null ? '' : s);
+    if (!x) return x;
+    var A = '(?=$|[\\s,.?!]|쪽|에|면|읍|으로|에서|부터|까지|대형|정비|공업사|카센|근처|일대|방면|지역)';
+    /* 팔탄 — 타 안에 / 팔 탄 / 8 탄 / 8탄 / 팔단 */
+    x = x.replace(new RegExp('(^|[\\s,.(])타\\s*안에' + A, 'g'), '$1팔탄');
+    x = x.replace(new RegExp('(^|[\\s,.(])팔\\s*탄' + A, 'g'), '$1팔탄');
+    x = x.replace(new RegExp('(^|[\\s,.(])8\\s*탄' + A, 'g'), '$1팔탄');
+    x = x.replace(new RegExp('(^|[\\s,.(])팔단' + A, 'g'), '$1팔탄');
+    /* 조남 — «조난 쪽/동/IC» 처럼 지명 문맥일 때만 (조난 사고 표현은 건드리지 않음) */
+    x = x.replace(/(^|[\s,.(])조\s*난(?=\s*(?:쪽|동|면|IC|아이씨|에서|부터|까지|역|사거리|교차로))/g, '$1조남');
+    /* 목감 — «목강/목검/못감» 지명 문맥 */
+    x = x.replace(/(^|[\s,.(])(?:목강|목검|못감)(?=\s*(?:쪽|동|면|IC|아이씨|에서|부터|까지|역|사거리|교차로))/g, '$1목감');
+    return x;
   }
   /* v809 #484 — “이전 화면으로 다시 돌아가.” → 잡담 이탈 대신 실제 이전 뷰 복귀 */
   function matchBackViewCmd(text) {
@@ -4761,7 +4780,7 @@
   var RK_PARTNER_SHOPS = [{"id": "kumho1", "name": "(주)금호1급자동차정비공장", "addr": "경기도 화성시 팔탄면 무하로 234", "addr2": "하저리 1016-3", "tel": "031-357-7025", "fax": "031-357-7052", "lat": 37.180064, "lng": 126.865943, "fields": "1급 자동차종합정비 · 특장차/윙바디 수리·제작 · 판금·도색 · 타이어(금호타이어 대리점)", "keys": ["금호공업사", "금호 공업사", "금호1급", "금호 1급", "금호일급", "금호자동차", "금호자동차정비", "금호정비", "금호 정비", "금호타이어"]}];
   var RK_PARTNER_LOOKUP_KIND_RE = /(정비\s*업체|정비\s*소|공업사|정비\s*공장|카\s*센터|카\s*센타|수리\s*업체|추천\s*업체|타이어\s*(?:점|매장|업체)|부품\s*상|세차장|폐차장|업체|매장)/;
   var RK_PARTNER_REG_ASK_RE = /(등록\s*(?:해\s*줘|해줘|할래|하려|하러|하는\s*법|방법|신청|창|화면|할|해)|업체\s*등록|가입|입점|신청)/;
-  var RK_PARTNER_STOP_RE = /^(?:내가|내|제|우리|저|그|그거|그것|그것을|그걸|그거를|거|걸|것|좀|다시|지금|현재|여기|저기|이거|이걸|저거|저걸|근처|주변|인근|동네|지역|쪽|혹시|한번|빨리|어디|어떻게|어떻|된|된거|거냐|됐|됐어|있어|있나|있냐|알려|알려줘|알려주세요|보여줘|찾아줘|추천|추천해줘|등록|등록한|등록해놓은|등록해둔|등록된|업체|업체가|업체를|업체는|정비|정비업체|정비소|공업사|카센터|카센타|수리|수리업체|추천업체|타이어|렉카|견인|구난|대형차|대형|소형|승용차|화물차|트럭|차량|차|매장|가게|현황|조회|확인|목록|뭐|뭐가|무슨|곳|데|중|해줘|해|주세요|요|까|나|는|은|이|가|을|를|에|에서|의|로|으로|어떻게된|된거냐|알려주고|알려줄래|알려줘요|전화번호|번호|전화|주소|위치|까지|부터|부터는|레카|견인차|크레인|정보|소개|영업|검색|추천해)$/;
+  var RK_PARTNER_STOP_RE = /^(?:아니|아니야|아니요|아뇨|있잖아|근데|그니까|그러니까|저기요|잠깐|음|내가|내|제|우리|저|그|그거|그것|그것을|그걸|그거를|거|걸|것|좀|다시|지금|현재|여기|저기|이거|이걸|저거|저걸|근처|주변|인근|동네|지역|쪽|혹시|한번|빨리|어디|어떻게|어떻|된|된거|거냐|됐|됐어|있어|있나|있냐|알려|알려줘|알려주세요|보여줘|찾아줘|추천|추천해줘|등록|등록한|등록해놓은|등록해둔|등록된|업체|업체가|업체를|업체는|정비|정비업체|정비소|공업사|카센터|카센타|수리|수리업체|추천업체|타이어|렉카|견인|구난|대형차|대형|소형|승용차|화물차|트럭|차량|차|매장|가게|현황|조회|확인|목록|뭐|뭐가|무슨|곳|데|중|해줘|해|주세요|요|까|나|는|은|이|가|을|를|에|에서|의|로|으로|어떻게된|된거냐|알려주고|알려줄래|알려줘요|전화번호|번호|전화|주소|위치|까지|부터|부터는|레카|견인차|크레인|정보|소개|영업|검색|추천해)$/;
   var RK_PARTNER_TOW_RE = /(렉카|레카|견인차|견인\s*(?:업체|기사|회사|차)|구난\s*(?:차|업체)|크레인|긴급\s*출동\s*업체)/;
   var RK_PARTNER_ELEC_RE = /(전기\s*(?:공사|설비|기술|안전|공업|조명|배선|수리)?|누전|조명|설비|승압|분전반|콘센트|led\s*조명)/i;
   var RK_PARTNER_NOT_ELEC_RE = /(전기차|전기요|전기밥솥|전기장판|전기세|전기료|전기포트|전기난로|전기모기|전기주전자|전기매트|전기자전거|전기킥보드)/;
@@ -4818,6 +4837,7 @@
       var ph = (it.photos && it.photos.length) ? it.photos.slice(0, 10) : (it.photo ? [it.photo] : []);
       ph = ph.filter(function (p) { return typeof p === 'string' && /^data:image\//.test(p); });
       out.push({ src: 'db', id: it.id || '', name: nm, tel: it.tel || '', addr: [it.addr, it.area].filter(Boolean).join(' · '), kind: it.kind || it.subcat || it.type || '',
+        lat: (it.lat != null && it.lat !== '' && isFinite(+it.lat)) ? +it.lat : 0, lng: (it.lng != null && it.lng !== '' && isFinite(+it.lng)) ? +it.lng : 0,
         fields: [it.type, it.item, it.subcat, it.equip, it.vclass, it.ton].filter(Boolean).join(' · '),
         keys: [it.name, it.kind, it.subcat, it.item, it.type, it.equip, it.vclass, it.ton, it.area, it.region].filter(Boolean),
         photos: ph });
@@ -4903,7 +4923,7 @@
       .replace(/\s*(?:좀\s*)?(?:알려\s*주세요|알려\s*줘|알려줘요|알려줘|알려|추천해\s*줘|추천해줘|추천|찾아\s*줘|찾아줘|보여\s*줘|보여줘|해\s*줘|해줘|주세요)\s*$/g, '').trim();
     if (!q) q = ((ask && ask.area) ? ask.area + ' ' : '') + '렉카 정비 업체';
     var enc = encodeURIComponent(q);
-    return { query: q, naver: 'https://map.naver.com/p/search/' + enc, google: 'https://www.google.com/maps/search/?api=1&query=' + enc };
+    return { query: q, area: (ask && ask.area) ? String(ask.area) : '', naver: 'https://map.naver.com/p/search/' + enc, google: 'https://www.google.com/maps/search/?api=1&query=' + enc };
   }
   function rkPartnerMapCard(links) {
     if (!links) return null;
@@ -4919,15 +4939,18 @@
   function rkPartnerLookupReply(ask, hits, links) {
     var area = (ask && ask.area) ? String(ask.area) : '';
     var where = area ? (area + ' 지역') : '이 지역';
-    var moreLine = '다른 업체는 네이버 지도에서 등록 순으로 이어서 볼 수 있어요 — ' + (links && links.naver ? links.naver : '네이버 지도');
+    /* v912 — 말풍선 본문에 생 URL(https://map.naver.com/p/search/%ED%83%80…) 노출 0.
+       지도 링크는 아래 미니 지도 카드의 [네이버 지도]·[구글 지도] 버튼 안에만 숨긴다 */
+    var tail = '아래 카드에서 크게 보기 · 전화 · 길안내를 바로 할 수 있어요.';
     if (!hits || !hits.length) {
-      return where + '에서 찾은 업체가 아직 없어요. ' + moreLine + ' · 등록되면 이 목록 맨 위에 바로 안내돼요.';
+      return where + '에서 찾은 업체가 아직 없어요. ' + tail + ' 등록되면 이 목록 맨 위에 바로 안내돼요.';
     }
     var L = [area ? ('네! ' + where + '에서 찾았어요.') : '네! 찾았어요.'];
+    /* v912 — 세부 업종(필드)은 아래 미니 지도 카드가 보여 주므로 본문은 이름·전화·주소만 간결하게 */
     hits.slice(0, 4).forEach(function (h, i) {
-      L.push((i + 1) + '. ' + h.name + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : '') + (h.fields ? ' · ' + h.fields : ''));
+      L.push((i + 1) + '. ' + h.name + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : ''));
     });
-    L.push(moreLine);
+    L.push(tail);
     return L.join('\n');
   }
   /* v830 — 공개 업체 검색 카드: 대표(대문) 사진 1장만 노출 + [사진 더보기] 갤러리(최대 10장) */
@@ -4968,7 +4991,15 @@
       var wrap = document.createElement('div'); wrap.className = 'rk-partner-cards'; wrap.setAttribute('data-partner-cards', '1');
       var withPh = (hits || []).filter(function (h) { return h && h.photos && h.photos.length; }).slice(0, 3);
       withPh.forEach(function (h) { var c = rkPartnerPhotoCard(h); if (c) wrap.appendChild(c); });
-      var mc = rkPartnerMapCard(links); if (mc) wrap.appendChild(mc);
+      /* v912 — 대화방 안 미니 지도 · 업체 요약 카드(업체명·거리·전화·길안내 + [크게 보기]/[네이버 지도]/[구글 지도]) */
+      var mc = null;
+      try {
+        if (window.__rk912 && typeof window.__rk912.buildMiniCard === 'function') {
+          mc = window.__rk912.buildMiniCard({ hits: hits || [], links: links || {}, area: (links && links.area) || '' });
+        }
+      } catch (eMini) { mc = null; }
+      if (!mc) mc = rkPartnerMapCard(links);
+      if (mc) wrap.appendChild(mc);
       return wrap;
     } catch (e) { return rkPartnerMapCard(links); }
   }

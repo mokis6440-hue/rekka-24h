@@ -1,0 +1,301 @@
+/*! rk-v912-chatmini.css — v912 (로컬 미리보기 전용 · 배포 전 · 푸시·배포 없음)
+   ① 대화방 미니 지도 · 업체 카드 (.rk912-mm) + [크게 보기] (#rk912Big) — 생 URL 노출 0
+   ② 115번 확정 도면 — 실시간 음성 화면 정리
+      · 상단 줄 숨김 · 상태 바 «레키» 삭제 → 하단 이퀄라이저 자리로 이동 · 파형 삭제
+      · 자막 여러 줄 줄바꿈 · 레키 답변 딥 네이비 블루(#0B3B78 · 700) · 톡방 크기(16px) · 핀치 줌
+      · 고속엔진 단계 라이트 불빛(2단계 파랑 · 3단계 빨강)
+   ③ 채팅 눈검수 결함 — 상단 왼쪽 레키 얼굴(빈 흰 원 → 공식 파란 레키 얼굴) · «답변 쓰는 중» 알약 겹침
+   ══════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ① 대화방 미니 지도 · 업체 카드
+   ══════════════════════════════════════════════════════════════════════════ */
+.rk-partner-cards{ display:block; width:100%; }
+.rk912-mm{
+  display:block; width:100%; margin:0 0 10px; padding:0;
+  border-radius:16px; overflow:hidden; background:#ffffff;
+  border:1px solid #cfe6ff; box-shadow:0 6px 18px -10px rgba(2,132,199,.45);
+  white-space:normal; text-align:left; box-sizing:border-box; font-family:inherit;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;   /* 크롬 안드로이드 글씨 자동 부풀림(폰트 부스팅) 차단 — 버튼 글씨 잘림 0 */
+}
+#rk912Big{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.rk912-mm *{ box-sizing:border-box; }
+.rk912-mm button{ font-family:inherit; -webkit-tap-highlight-color:transparent; cursor:pointer; }
+
+/* 미니 지도 스트립 */
+.rk912-mm .rk912-mm-map{
+  position:relative; display:block; width:100%; height:108px; margin:0; padding:0;
+  border:0; border-radius:0; overflow:hidden; background:#e8f2fb;
+}
+.rk912-mm .rk912-tiles,
+#rk912Big .rk912-tiles{
+  position:absolute; inset:0; display:block; overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(147,197,253,.35) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgba(147,197,253,.35) 0 1px, transparent 1px 26px),
+    linear-gradient(160deg, #eef7ff 0%, #dcecfb 100%);
+}
+.rk912-tiles img.rk912-tile{
+  position:absolute; width:256px; height:256px; max-width:none !important; max-height:none !important;
+  border-radius:0 !important; box-shadow:none !important; opacity:.96;
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
+}
+.rk912-mm .rk912-mm-map::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 42%, rgba(219,234,254,.38) 100%);
+}
+.rk912-mm .rk912-mm-pin{
+  position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-24px 0 0 -13px;
+  display:block; z-index:2; pointer-events:none;
+  filter:drop-shadow(0 3px 3px rgba(11,59,120,.35));
+}
+.rk912-mm .rk912-mm-pin svg{ width:26px; height:26px; display:block; }
+.rk912-mm .rk912-mm-cap{
+  position:absolute; left:8px; bottom:8px; z-index:3; display:inline-flex; align-items:center;
+  height:24px; padding:0 10px; border-radius:999px; max-width:70%;
+  background:rgba(255,255,255,.94); border:1px solid #cfe6ff;
+  font-size:11.5px; font-weight:900; letter-spacing:-.3px; color:#0B3B78; line-height:1;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  box-shadow:0 2px 8px -4px rgba(2,132,199,.5);
+}
+.rk912-mm .rk912-mm-zoom{
+  position:absolute; right:8px; bottom:8px; z-index:3; display:inline-flex; align-items:center;
+  height:24px; padding:0 10px; border-radius:999px;
+  background:#1b84ff; color:#ffffff; font-size:11px; font-weight:900; letter-spacing:-.2px; line-height:1;
+  box-shadow:0 3px 10px -4px rgba(27,132,255,.8); white-space:nowrap;
+}
+
+/* 검색 결과 요약 카드 (업체명 · 거리 · 전화 · 길안내) */
+.rk912-mm .rk912-mm-list{ display:flex; flex-direction:column; gap:8px; padding:9px 10px 2px; }
+.rk912-mm .rk912-hit{ display:block; padding:0; }
+.rk912-mm .rk912-hit + .rk912-hit{ padding-top:8px; border-top:1px dashed #d6e8fb; }
+.rk912-mm .rk912-hit-hd{ display:flex; align-items:center; gap:6px; min-width:0; }
+.rk912-mm .rk912-hit-nm{
+  flex:1 1 auto; min-width:0; font-size:14.5px; font-weight:900; letter-spacing:-.35px; line-height:1.25;
+  color:#0B2A4A; white-space:normal; word-break:keep-all;
+}
+.rk912-mm .rk912-hit-dist{
+  flex:0 0 auto; display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px;
+  background:#e0f2fe; color:#075985; font-size:11px; font-weight:900; letter-spacing:-.2px; line-height:1; white-space:nowrap;
+}
+.rk912-mm .rk912-hit-fd{ margin-top:2px; font-size:11.5px; font-weight:700; line-height:1.35; color:#4a6d8c; word-break:keep-all; }
+.rk912-mm .rk912-hit-ad{ margin-top:2px; font-size:12px; font-weight:700; line-height:1.35; color:#274b6b; word-break:keep-all; }
+.rk912-mm .rk912-hit-ad i{ font-style:normal; margin-right:3px; }
+.rk912-mm .rk912-hit-btns{ display:flex; gap:6px; margin-top:7px; }
+
+.rk912-mm .rk912-b,
+#rk912Big .rk912-b{
+  flex:1 1 0; min-width:0; display:inline-flex; align-items:center; justify-content:center;
+  height:34px; padding:0 5px; border-radius:10px; border:0; text-decoration:none !important;
+  font-size:12px; font-weight:900; letter-spacing:-.4px; line-height:1; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+  -webkit-tap-highlight-color:transparent;
+}
+/* 좁은 폰(≤380) — [크게 보기]·[네이버 지도]·[구글 지도] 세 버튼이 카드 안에 꽉 들어가게 */
+@media (max-width: 380px){
+  .rk912-mm .rk912-b{ font-size:10.6px; padding:0 3px; height:32px; letter-spacing:-.5px; }
+  .rk912-mm .rk912-mm-foot{ gap:4px; padding:8px 8px 10px; }
+  .rk912-mm .rk912-hit-btns{ gap:4px; }
+  .rk912-mm .rk912-mm-list{ padding:8px 8px 2px; }
+}
+/* 말풍선 안 <a> 글씨를 15.5px !important 로 키우는 rk-v847 규칙보다 우선 — 카드 버튼 글씨는 버튼 기준 크기 유지 */
+html body #talkRoot #chatPane #bubbles .tr-bub .rk912-mm a.rk912-b{ font-size:12px !important; }
+@media (max-width: 380px){
+  html body #talkRoot #chatPane #bubbles .tr-bub .rk912-mm a.rk912-b{ font-size:10.6px !important; padding:0 3px !important; height:32px !important; }
+}
+.rk912-mm .rk912-b:active,
+#rk912Big .rk912-b:active{ transform:scale(.97); }
+.rk912-mm .rk912-b.tel{ background:#eaf4ff; color:#0b5fa5 !important; border:1px solid #b9dcff; }
+.rk912-mm .rk912-b.nav{ background:#1b84ff; color:#ffffff !important; }
+.rk912-mm .rk912-b.big{ background:#eef6ff; color:#0B3B78 !important; border:1px solid #b9dcff; }
+.rk912-mm .rk912-b.nv{ background:#03c75a; color:#ffffff !important; }
+.rk912-mm .rk912-b.gg{ background:#1a73e8; color:#ffffff !important; }
+
+.rk912-mm .rk912-mm-more{ font-size:11px; font-weight:800; color:#5f82a3; text-align:center; padding:0 0 2px; }
+.rk912-mm .rk912-mm-empty-tx{
+  padding:10px 12px 2px; font-size:13px; font-weight:800; line-height:1.45; color:#274b6b; letter-spacing:-.25px; word-break:keep-all;
+}
+.rk912-mm .rk912-mm-empty-tx b{ color:#0B3B78; font-weight:900; }
+.rk912-mm .rk912-mm-foot{ display:flex; gap:6px; padding:8px 10px 10px; }
+
+/* rk71-min(전체 화면 대화방) 말풍선은 모든 자식 글자색을 #111827 !important 로 강제한다 → 같은 급 이상으로 덮는다 */
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm *{
+  -webkit-text-fill-color:currentColor !important;
+}
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-nm{ color:#0B2A4A !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-dist{ color:#075985 !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-fd{ color:#4a6d8c !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-ad{ color:#274b6b !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-mm-cap{ color:#0B3B78 !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-mm-zoom{ color:#ffffff !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-mm-more{ color:#5f82a3 !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-mm-empty-tx{ color:#274b6b !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-mm-empty-tx b{ color:#0B3B78 !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-b.tel{ color:#0b5fa5 !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-b.nav{ color:#ffffff !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-b.big{ color:#0B3B78 !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-b.nv{ color:#ffffff !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-b.gg{ color:#ffffff !important; }
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-nm,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-fd,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-hit-ad,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai .tr-bub .rk912-mm .rk912-mm-empty-tx{ font-size:inherit; }
+
+/* ── [크게 보기] 대화방 안 전체 미니 지도 시트 ─────────────────────────────── */
+html.rk912-big-on #rkOrb{ display:none !important; }
+#rk912Big{
+  position:fixed; inset:0; z-index:100800; display:flex; flex-direction:column;
+  background:linear-gradient(180deg, #f7fbff 0%, #eef7ff 100%); color:#0B2A4A;
+  font-family:inherit; -webkit-tap-highlight-color:transparent;
+}
+#rk912Big[hidden]{ display:none !important; }
+#rk912Big .rk912-big-hd{
+  flex:0 0 auto; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  background:#ffffff; border-bottom:1px solid #d6e8fb;
+  box-shadow:0 6px 16px -14px rgba(2,109,164,.5);
+}
+#rk912Big .rk912-big-x{
+  flex:0 0 auto; width:42px; height:42px; border-radius:50%; border:1px solid #cfe6ff; background:#f2f8ff;
+  display:inline-flex; align-items:center; justify-content:center; color:#0B3B78; padding:0; cursor:pointer;
+}
+#rk912Big .rk912-big-x svg{ width:22px; height:22px; display:block; }
+#rk912Big .rk912-big-ttl{ min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:1px; }
+#rk912Big .rk912-big-ttl b{ font-size:17px; font-weight:900; letter-spacing:-.4px; color:#0B2A4A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rk912Big .rk912-big-ttl span{ font-size:11.5px; font-weight:700; color:#4a6d8c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#rk912Big .rk912-big-map{
+  position:relative; flex:1 1 auto; min-height:180px; margin:10px 10px 0; border-radius:18px; overflow:hidden;
+  border:1px solid #cfe6ff; box-shadow:0 10px 26px -18px rgba(2,109,164,.6); background:#e8f2fb;
+}
+#rk912Big .rk912-big-map::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 40%, rgba(219,234,254,.28) 100%);
+}
+#rk912Big .rk912-big-pins{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+#rk912Big .rk912-big-pin{
+  position:absolute; transform:translate(-50%, -100%); display:flex; flex-direction:column; align-items:center; gap:2px;
+  filter:drop-shadow(0 3px 4px rgba(11,59,120,.35));
+}
+#rk912Big .rk912-big-pin svg{ width:30px; height:30px; display:block; }
+#rk912Big .rk912-big-pin b{
+  display:inline-block; max-width:150px; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.95);
+  border:1px solid #cfe6ff; font-size:11px; font-weight:900; color:#0B3B78; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#rk912Big .rk912-map-attr{
+  position:absolute; right:8px; bottom:6px; z-index:4; font-size:10px; font-weight:700; color:#35536e;
+  background:rgba(255,255,255,.8); padding:2px 6px; border-radius:6px;
+}
+#rk912Big .rk912-big-list{
+  flex:0 1 auto; max-height:40%; overflow-y:auto; margin:10px 10px 0; padding:0 2px;
+  display:flex; flex-direction:column; gap:8px; -webkit-overflow-scrolling:touch;
+}
+#rk912Big .rk912-hit{
+  display:block; padding:10px 12px; border-radius:16px; background:#ffffff; border:1px solid #d6e8fb;
+  box-shadow:0 6px 16px -14px rgba(2,109,164,.55);
+}
+#rk912Big .rk912-hit-hd{ display:flex; align-items:center; gap:8px; }
+#rk912Big .rk912-hit-nm{ flex:1 1 auto; min-width:0; font-size:16px; font-weight:900; letter-spacing:-.35px; color:#0B2A4A; line-height:1.25; }
+#rk912Big .rk912-hit-dist{ flex:0 0 auto; display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px; background:#e0f2fe; color:#075985; font-size:12px; font-weight:900; white-space:nowrap; }
+#rk912Big .rk912-hit-fd{ margin-top:3px; font-size:12.5px; font-weight:700; line-height:1.4; color:#4a6d8c; word-break:keep-all; }
+#rk912Big .rk912-hit-ad{ margin-top:3px; font-size:13px; font-weight:700; line-height:1.4; color:#274b6b; word-break:keep-all; }
+#rk912Big .rk912-hit-ad i{ font-style:normal; margin-right:3px; }
+#rk912Big .rk912-hit-btns{ display:flex; gap:8px; margin-top:9px; }
+#rk912Big .rk912-b{ height:42px; font-size:14px; border-radius:12px; }
+#rk912Big .rk912-big-empty{
+  padding:16px 14px; border-radius:16px; background:#ffffff; border:1px solid #d6e8fb;
+  font-size:14px; font-weight:800; line-height:1.5; color:#274b6b; text-align:center; word-break:keep-all;
+}
+#rk912Big .rk912-big-foot{
+  flex:0 0 auto; display:flex; gap:8px;
+  padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ② 실시간 음성 화면 — 115번 확정 도면
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 2-1. 상단 줄(< · 듣는 중|고속 · 톡 기록) 숨김 — 휴대폰 뒤로가기 LIFO(voice104 스택) 그대로 */
+html.rk104-on #rk104Root #rk104Top{ display:none !important; }
+html.rk104-on #rk104Root .rk104-voice{ top: calc(6px + env(safe-area-inset-top, 0px)) !important; }
+
+/* 2-2. 상태 바 «레키» 글씨 삭제 → 하단 이퀄라이저 자리로 이동 · 파형(이퀄라이저) 삭제 */
+#rk104Root #rk104Wave,
+#rk104Root .rk104-wave{ display:none !important; }
+#rk104Root .rk104-strip-k{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  height:26px !important; padding:0 15px !important; border-radius:999px !important;
+  font-size:15px !important; font-weight:900 !important; letter-spacing:-.3px !important; line-height:1 !important;
+  color:#0b3f66 !important; background:rgba(255,255,255,.74) !important;
+  border:1px solid rgba(184,222,255,.95) !important;
+  box-shadow:0 4px 12px -6px rgba(2,109,164,.35), inset 0 1px 0 #ffffff !important;
+  position:relative !important; z-index:1 !important; white-space:nowrap !important;
+}
+#rk104Root[data-theme="night"] .rk104-strip-k{
+  color:#e6f3ff !important; background:rgba(13,35,66,.62) !important; border-color:rgba(125,211,252,.28) !important;
+}
+#rk104Root .rk104-ledbar{ gap:9px !important; }
+
+/* 2-3. 고속엔진 단계 라이트 불빛 — 2단계 파랑 · 3단계 빨강 */
+#rk104Root .rk104-englight{
+  display:inline-block !important; flex:0 0 auto !important; width:9px !important; height:9px !important;
+  margin-left:1px !important; border-radius:50% !important;
+  background:#3b82f6 !important;
+  box-shadow:0 0 0 3px rgba(59,130,246,.22), 0 0 10px rgba(59,130,246,.95) !important;
+  animation:rk912EngPulse 1.6s ease-in-out infinite !important;
+}
+#rk104Root .rk104-englight[data-lv="3"]{
+  background:#ef4444 !important;
+  box-shadow:0 0 0 3px rgba(239,68,68,.25), 0 0 12px rgba(239,68,68,.95) !important;
+  animation-duration:.8s !important;
+}
+@keyframes rk912EngPulse{
+  0%,100%{ transform:scale(.88); opacity:.78; }
+  50%{ transform:scale(1.12); opacity:1; }
+}
+@media (prefers-reduced-motion: reduce){
+  #rk104Root .rk104-englight{ animation:none !important; }
+}
+
+/* 2-4. 자막 — nowrap·overflow:hidden 제거 → 여러 줄 줄바꿈(전체 문장 안 잘림) */
+#rk104Root .rk104-caps{ width:100% !important; max-width:100% !important; padding:0 2px !important; }
+#rk104Root .rk104-cap1{
+  display:inline-block !important; max-width:100% !important;
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+  border-radius:16px !important; text-align:left !important; line-height:1.38 !important;
+  word-break:keep-all !important; overflow-wrap:anywhere !important;
+}
+#rk104Root .rk104-cap2{
+  display:block !important; width:100% !important; max-width:100% !important;
+  white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+  text-align:center !important; word-break:keep-all !important; overflow-wrap:anywhere !important;
+  color:#0B3B78 !important; font-weight:700 !important; line-height:1.46 !important; letter-spacing:-.25px !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9) !important;
+}
+#rk104Root[data-theme="night"] .rk104-cap2{ color:#E6F2FF !important; }
+
+/* 2-5. 핀치 줌 확대 중에는 원형 레키를 줄여 자막 자리를 넓힌다(자막이 도크에 가리지 않게) */
+#rk104Root.rk912-zoom .rk104-hero{ width: min(38vw, 168px) !important; }
+#rk104Root.rk912-zoom .rk104-voice{ justify-content: center !important; }
+#rk104Root.rk912-zoom .rk104-caps{ max-height: calc(100% - 150px) !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ③ 대화방 눈검수 결함
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 3-1. 상단 왼쪽 레키 동그라미 — 빈 흰 원(::before) 대신 공식 파란 앞머리 레키 얼굴이 항상 보이게.
+       (v906 의 3D 구슬 도크가 그 자리에 있으면 구슬이 덮고, 구슬이 답변 때 내려가도 얼굴이 남는다) */
+html.rk906-on.rk71-min body #chatPane .rk71-head .rk71-id::before{ display:none !important; content:none !important; }
+html.rk906-on.rk71-min body #chatPane .rk71-head .rk71-id img{
+  display:block !important;
+  position:absolute !important; left:0 !important; top:50% !important;
+  width:var(--rk906-d) !important; height:var(--rk906-d) !important;
+  margin-top:calc(var(--rk906-d) / -2) !important;
+  border-radius:50% !important; object-fit:cover !important; object-position:50% 22% !important;
+  background:#eaf4ff !important;
+  box-shadow:inset 0 0 0 2px rgba(56,189,248,.85), 0 4px 10px rgba(2,132,199,.22) !important;
+  z-index:0 !important; opacity:1 !important; visibility:visible !important; pointer-events:none !important;
+}
+
+/* 3-2. «답변 쓰는 중… 2차 고속» 알약이 직전 레키 말풍선 마지막 줄을 가리지 않게 — 채팅 본문 하단 여백 확보 */
+html.rk71-min.rk912-pill-on body #talkRoot#talkRoot #chatPane#chatPane #bubbles.tr-bubbles{
+  padding-bottom:56px !important;
+}

@@ -907,6 +907,17 @@
     return null;
   }
 
+  /* v912 — #1876: «아니, 화성 8 탄(팔탄) 쪽에 대형차 정비 업체 좀 알려줘» 처럼
+     교정이 아니라 그냥 «아니, ○○ 알려줘» 로 다시 묻는 검색·요청은 교정(help) 으로 가로채지 않는다.
+     → null 을 돌려 주면 talk-mode 의 아래 로컬 규칙(업체 조회·길찾기·전화·CCTV 등)이 이어 받는다. */
+  function isRequeryNotCorrection(rest) {
+    var r = String(rest || '').replace(/\s+/g, ' ').trim();
+    if (!r) return false;
+    if (/(알려\s*줘|알려\s*주|알려줘|찾아\s*줘|찾아줘|추천|검색|조회|목록|보여\s*줘|보여줘|전화|번호|주소|위치|어디|있어|있나|해\s*줘|해줘|열어|틀어|켜\s*줘|요청|부탁)/.test(r)) return true;
+    if (/(정비\s*업체|정비소|공업사|카\s*센|업체|매장|타이어|렉카|레카|견인|구난|크레인|병원|약국|식당|주유소|세차|폐차)/.test(r)) return true;
+    return false;
+  }
+
   function match(text) {
     var raw = norm(text);
     var t = normalizeDialect(text);
@@ -1036,6 +1047,7 @@
         return { id: fnHit.id, name: fnHit.name, act: fnHit.act, corrected: true,
                  reply: '아, 알겠어요. 바로 잡았어요. ' + fnHit.name + '으로 이해했어요. ' + fnHit.desc };
       }
+      if (isRequeryNotCorrection(rest)) { try { recordLearningCandidate(rest, 'requery'); } catch (eRq) {} return null; }
       return { id: 'help', name: '도움말', act: '', corrected: true,
                reply: '아, 알겠어요. 제가 잘못 들었네요. 어떻게 고치면 될까요? 한 가지만 알려주세요.' };
     }
