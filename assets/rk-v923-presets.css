@@ -1,0 +1,311 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v923-presets.css — v923 178·180·181 «전 업종 공통 뼈대 · 10개 업종 프리셋»
+   로컬 미리보기 전용 · 푸시·배포 없음 · 외부 과금/발송 0 (시뮬레이션)
+   · 밝은 배경(화이트·연한 하늘·유리 카드) · 위→아래 · 큰 글씨·큰 원터치
+   · 최신 둥근 SVG 아이콘 · 100% 전체 화면 시트 · 412/360/1280 가로 넘침 0
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#rkV923App{
+  position: fixed !important; inset: 0 !important; z-index: 2147483050 !important;
+  width: 100vw !important; max-width: 100vw !important; height: 100dvh !important;
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f9ff 46%, #e4f2ff 100%) !important;
+  color: #0b2a45; font-family: 'RK Pretendard', Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: light; overflow: hidden !important;
+  padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box !important;
+  -webkit-tap-highlight-color: transparent; animation: rk923In .2s ease both;
+}
+#rkV923App[hidden]{ display: none !important; }
+#rkV923App *, #rkV923App *::before, #rkV923App *::after{ box-sizing: border-box !important; }
+#rkV923App svg{ display: block; }
+@keyframes rk923In{ from{ opacity: 0; transform: translateY(10px); } to{ opacity: 1; transform: none; } }
+@keyframes rk923Up{ from{ opacity: 0; transform: translateY(24px); } to{ opacity: 1; transform: none; } }
+html.rk923-open, html.rk923-open body{ overflow: hidden !important; }
+
+.rk923-wrap{ width: 100%; max-width: 1120px; margin: 0 auto; height: 100%; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+/* ── 헤더 ─────────────────────────────────────────────────────────────────── */
+.rk923-hd{ flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; }
+.rk923-icbtn{
+  flex: 0 0 44px; width: 44px; height: 44px; padding: 0; margin: 0; border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, .45); background: #ffffff; color: #0b4a70;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 6px 12px -10px rgba(2, 90, 160, .55);
+}
+.rk923-icbtn svg{ width: 22px; height: 22px; }
+.rk923-icbtn:active{ transform: scale(.94); }
+.rk923-hd-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk923-hd-tx b{ font-size: 21px; font-weight: 900; letter-spacing: -.5px; line-height: 1.15; color: #0b3f66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk923-hd-tx span{ font-size: 11.5px; font-weight: 800; letter-spacing: -.25px; color: #4c6987; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── 본문 스크롤 ──────────────────────────────────────────────────────────── */
+.rk923-body{
+  flex: 1 1 auto; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 2px 12px calc(28px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.rk923-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+
+/* ── 섹션 카드 ────────────────────────────────────────────────────────────── */
+.rk923-sec{
+  background: #ffffff; border: 1.5px solid #d7e9fb; border-radius: 18px; padding: 12px;
+  box-shadow: 0 8px 18px -16px rgba(8, 47, 73, .5); min-width: 0;
+}
+.rk923-sechd{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; min-width: 0; }
+.rk923-sechd b{ font-size: 16px; font-weight: 900; letter-spacing: -.35px; color: #0b3f66; line-height: 1.2; }
+.rk923-sub{ font-size: 11.5px; font-weight: 700; color: #5b7a98; letter-spacing: -.2px; word-break: keep-all; }
+.rk923-pill-live{ margin-left: auto; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; background: #ecfdf5; border: 1px solid #86efac; color: #047857; }
+
+/* ── 업종 선택 가로 알약 10개 ─────────────────────────────────────────────── */
+.rk923-pills{ display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.rk923-pill{
+  flex: 0 0 auto; height: 46px; padding: 0 14px; margin: 0; border-radius: 999px;
+  border: 1.5px solid #cfe6ff; background: #f4faff; color: #0b4a70;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font: 900 14.5px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.35px;
+  cursor: pointer; touch-action: manipulation; box-shadow: 0 6px 12px -12px rgba(8, 47, 73, .5);
+}
+.rk923-pill svg{ flex: 0 0 18px; width: 18px; height: 18px; color: #0284c7; }
+.rk923-pill.is-on{
+  border: 0; background: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%); color: #ffffff;
+  box-shadow: 0 10px 16px -10px rgba(2, 132, 199, .85), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.rk923-pill.is-on svg{ color: #ffffff; }
+.rk923-pill:active{ transform: scale(.97); }
+
+/* ── 테마 색 4종 + 기본 복원 ──────────────────────────────────────────────── */
+.rk923-themerow{ display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.rk923-swatches{ flex: 1 1 210px; min-width: 0; display: flex; gap: 7px; }
+.rk923-sw{
+  flex: 1 1 0; min-width: 0; height: 46px; padding: 0 4px; margin: 0; border-radius: 14px;
+  border: 2px solid #e2eefb; background: #ffffff; color: #0b3f66;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+  font: 900 13px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk923-sw i{ flex: 0 0 16px; width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .45); display: block; }
+.rk923-sw.is-on{ border-color: var(--c); background: var(--soft); box-shadow: inset 0 0 0 1px var(--c); }
+.rk923-sw:active{ transform: scale(.96); }
+.rk923-reset{
+  flex: 1 1 96px; height: 46px; padding: 0 12px; margin: 0; border-radius: 14px;
+  border: 1.5px solid #cfe6ff; background: #ffffff; color: #0b4a70;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+  font: 900 13.5px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk923-reset svg{ flex: 0 0 16px; width: 16px; height: 16px; color: #0284c7; }
+.rk923-reset:active{ transform: scale(.96); background: #e3f2ff; }
+
+/* ── 고객이 보는 내 가게 1면 (미리보기) ──────────────────────────────────── */
+.rk923-preview{
+  --ac: #0ea5e9; --ac-d: #0369a1; --ac-t: #e0f2fe; --ac-s: #f0f9ff;
+  border-radius: 17px; border: 1.5px solid #d7e9fb; overflow: hidden; background: #f7fbff; min-width: 0;
+  box-shadow: 0 10px 22px -20px rgba(8, 47, 73, .55);
+}
+.rk923-hero{ background: linear-gradient(160deg, var(--ac) 0%, var(--ac-d) 100%); color: #ffffff; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rk923-hero-top{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rk923-logo{ flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px; background: rgba(255, 255, 255, .22); border: 1.5px solid rgba(255, 255, 255, .45); display: inline-flex; align-items: center; justify-content: center; color: #ffffff; }
+.rk923-logo svg{ width: 28px; height: 28px; }
+.rk923-hero-tx{ min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; }
+.rk923-shopname{ font-size: 22px; font-weight: 900; letter-spacing: -.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.rk923-tagline{ font-size: 12.5px; font-weight: 700; opacity: .95; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.rk923-callbtn{
+  width: 100%; min-height: 54px; padding: 6px 12px; margin: 0; border-radius: 15px; border: 0; background: #ffffff; color: var(--ac-d);
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; cursor: pointer; touch-action: manipulation;
+  font: 900 17px/1.2 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.35px;
+  box-shadow: 0 8px 16px -12px rgba(0, 0, 0, .5);
+}
+.rk923-callbtn svg{ flex: 0 0 22px; width: 22px; height: 22px; }
+.rk923-callbtn b{ font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk923-callbtn:active{ transform: scale(.98); }
+.rk923-url{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; min-width: 0; }
+.rk923-url b{ background: rgba(255, 255, 255, .22); padding: 4px 9px; border-radius: 999px; font-weight: 900; letter-spacing: -.2px; overflow-wrap: anywhere; }
+.rk923-url em{ font-style: normal; font-size: 11px; opacity: .9; }
+
+/* EMR · 외부 연동 안내 (병원 프리셋) */
+.rk923-emr{ margin: 10px 10px 0; display: flex; gap: 8px; align-items: flex-start; border-radius: 13px; background: #fff7e6; border: 1.5px solid #fcd34d; padding: 9px 10px; color: #92400e; min-width: 0; }
+.rk923-emr svg{ flex: 0 0 20px; width: 20px; height: 20px; color: #b45309; margin-top: 1px; }
+.rk923-emr b{ font-size: 13.5px; font-weight: 900; display: block; letter-spacing: -.3px; }
+.rk923-emr span{ font-size: 11.5px; font-weight: 700; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; display: block; }
+
+/* 핵심 버튼 (4~6개) */
+.rk923-quick{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 10px 2px; }
+.rk923-qbtn{
+  position: relative; min-height: 60px; padding: 6px 10px; margin: 0; border-radius: 14px;
+  border: 1.5px solid #d7e9fb; background: #ffffff; color: #0b3f66;
+  display: flex; align-items: center; gap: 8px; text-align: left; min-width: 0;
+  font: 900 15px/1.2 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.35px;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk923-qbtn svg{ flex: 0 0 24px; width: 24px; height: 24px; color: var(--ac-d); }
+.rk923-qbtn b{ font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rk923-qbtn.is-custom{ border-color: var(--ac); background: var(--ac-s); padding-top: 12px; }
+.rk923-qbtn.is-custom b{ padding-right: 0; }
+.rk923-own{ position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 9.5px; font-weight: 900; color: var(--ac-d); background: var(--ac-t); border-radius: 999px; padding: 2px 6px; white-space: nowrap; line-height: 1.2; }
+.rk923-qbtn:active{ transform: scale(.97); }
+
+/* 위젯 블록 6개 */
+.rk923-blocks{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; }
+.rk923-blk{ border: 1.5px solid #dcecfa; border-radius: 14px; background: #ffffff; padding: 10px; min-width: 0; }
+.rk923-blkhd{ display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-width: 0; }
+.rk923-blkic{ flex: 0 0 26px; width: 26px; height: 26px; border-radius: 9px; background: var(--ac-t); color: var(--ac-d); display: inline-flex; align-items: center; justify-content: center; }
+.rk923-blkic svg{ width: 16px; height: 16px; }
+.rk923-blkhd b{ font-size: 14.5px; font-weight: 900; color: #0b3f66; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rk923-blkhd em{ margin-left: auto; flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 900; color: #075985; background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.rk923-blkrow{ display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-top: 1px solid #eef5fc; min-width: 0; }
+.rk923-blkrow:first-child{ border-top: 0; }
+.rk923-rowk{ flex: 0 0 auto; font-size: 12px; font-weight: 900; color: var(--ac-d); white-space: nowrap; padding-top: 1px; }
+.rk923-rowv{ flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; color: #274b68; line-height: 1.4; overflow-wrap: anywhere; }
+.rk923-rowv b{ font-weight: 900; color: #0b3f66; }
+.rk923-rowamt{ flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #0b3f66; white-space: nowrap; }
+.rk923-step{ flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 900; border-radius: 999px; padding: 2px 7px; white-space: nowrap; line-height: 1.35; }
+.rk923-step.is-done{ background: #ecfdf5; color: #047857; border: 1px solid #86efac; }
+.rk923-step.is-doing{ background: #fff7e6; color: #b45309; border: 1px solid #fcd34d; }
+.rk923-step.is-todo{ background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+.rk923-total{ display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 7px 10px; border-radius: 11px; background: var(--ac-s); border: 1px solid var(--ac-t); }
+.rk923-total span{ font-size: 12px; font-weight: 900; color: var(--ac-d); }
+.rk923-total b{ font-size: 16px; font-weight: 900; color: var(--ac-d); letter-spacing: -.3px; }
+.rk923-photos{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.rk923-photo{ border-radius: 10px; aspect-ratio: 4 / 3; background: linear-gradient(145deg, var(--ac-t), var(--ac-s)); border: 1px solid #d7e9fb; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ac-d); min-width: 0; padding: 4px; }
+.rk923-photo svg{ width: 20px; height: 20px; }
+.rk923-photo span{ font-size: 10px; font-weight: 800; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+.rk923-notice-msg{ border-radius: 12px; background: var(--ac-s); border: 1px solid #d7e9fb; padding: 8px 10px; font-size: 13px; font-weight: 700; color: #1e415e; line-height: 1.45; overflow-wrap: anywhere; }
+.rk923-notice-row{ display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.rk923-copybtn{ height: 36px; padding: 0 11px; margin: 0; border-radius: 999px; border: 1.5px solid #bae6fd; background: #ffffff; color: #075985; display: inline-flex; align-items: center; gap: 5px; font: 900 12.5px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.rk923-copybtn svg{ width: 14px; height: 14px; }
+.rk923-notice-note{ font-size: 10.5px; font-weight: 700; color: #7c96b0; }
+
+/* 외부 공식 연동 경계 안내 */
+.rk923-boundary{ margin: 8px 10px 0; padding: 7px 10px; border-radius: 11px; background: #f8fbff; border: 1px dashed #b9d9f2; font-size: 11px; font-weight: 800; color: #5b7a98; line-height: 1.4; display: flex; gap: 6px; align-items: flex-start; min-width: 0; }
+.rk923-boundary svg{ flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; color: #0ea5e9; }
+.rk923-boundary span{ min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 하단 «레키로 만든 앱» 배지 · 전용 주소 */
+.rk923-brandrow{ display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; flex-wrap: wrap; }
+.rk923-brand{ display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #4c6987; background: #ffffff; border: 1px solid #d7e9fb; border-radius: 999px; padding: 4px 9px; }
+.rk923-brand svg{ width: 14px; height: 14px; color: #0ea5e9; }
+.rk923-brandurl{ font-size: 11px; font-weight: 800; color: #5b7a98; overflow-wrap: anywhere; }
+
+/* ── 나만의 버튼 추가 ─────────────────────────────────────────────────────── */
+.rk923-form{ display: flex; flex-wrap: wrap; gap: 6px; }
+.rk923-input{
+  flex: 1 1 150px; min-width: 0; height: 48px; margin: 0; padding: 0 12px;
+  border-radius: 14px; border: 1.5px solid #cfe6ff; background: #f8fbff; color: #0b2a45;
+  font: 800 15px/1.2 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.rk923-input::placeholder{ color: #7c96b0; font-weight: 700; }
+.rk923-input:focus{ border-color: #38bdf8; background: #ffffff; box-shadow: 0 0 0 3px rgba(56, 189, 248, .18); }
+.rk923-select{
+  flex: 0 1 106px; min-width: 92px; height: 48px; margin: 0; padding: 0 8px;
+  border-radius: 14px; border: 1.5px solid #cfe6ff; background: #f8fbff; color: #0b3f66;
+  font: 900 14px/1.2 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.rk923-addbtn{
+  flex: 1 1 94px; min-height: 48px; padding: 0 12px; margin: 0; border-radius: 14px; border: 0;
+  background: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%); color: #ffffff;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+  font: 900 15px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.35px;
+  cursor: pointer; touch-action: manipulation; box-shadow: 0 10px 16px -10px rgba(2, 132, 199, .85);
+}
+.rk923-addbtn svg{ width: 18px; height: 18px; }
+.rk923-addbtn:active{ transform: scale(.97); }
+.rk923-customlist{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 0; }
+.rk923-cchip{
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 38px; padding: 4px 5px 4px 10px;
+  border-radius: 999px; border: 1.5px solid #bae6fd; background: #f0f9ff; color: #0b4a70; min-width: 0;
+  font: 900 13px/1.2 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px;
+}
+.rk923-cchip b{ font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; min-width: 0; }
+.rk923-cchip em{ flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 900; color: #0369a1; background: #e0f2fe; border-radius: 999px; padding: 2px 6px; white-space: nowrap; }
+.rk923-cchip button{ flex: 0 0 28px; width: 28px; height: 28px; padding: 0; margin: 0; border-radius: 50%; border: 0; background: #ffffff; color: #0b4a70; font: 900 16px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.rk923-empty{ font-size: 12.5px; font-weight: 700; color: #5b7a98; line-height: 1.45; word-break: keep-all; }
+.rk923-voice{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rk923-voice .rk923-input{ flex: 1 1 190px; }
+.rk923-voicebtn{
+  flex: 0 0 auto; height: 48px; padding: 0 13px; margin: 0; border-radius: 14px; border: 1.5px solid #c4b5fd; background: #f5f3ff; color: #5b21b6;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  font: 900 14px/1 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk923-voicebtn svg{ width: 17px; height: 17px; }
+.rk923-voicebtn:active{ transform: scale(.97); background: #ede9fe; }
+
+/* ── 설치 · 출시 안내 버튼 ────────────────────────────────────────────────── */
+.rk923-installrow{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.rk923-instbtn{
+  min-height: 54px; padding: 6px 12px; margin: 0; border-radius: 15px; border: 1.5px solid #bae6fd; background: #f0f9ff; color: #075985;
+  display: flex; align-items: center; gap: 8px; text-align: left; min-width: 0;
+  font: 900 14.5px/1.25 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.35px;
+  cursor: pointer; touch-action: manipulation;
+}
+.rk923-instbtn svg{ flex: 0 0 24px; width: 24px; height: 24px; }
+.rk923-instbtn span{ flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk923-instbtn em{ flex: 0 0 auto; margin-left: auto; font-style: normal; font-size: 11px; font-weight: 900; border-radius: 999px; padding: 3px 8px; background: #ecfdf5; color: #047857; border: 1px solid #86efac; white-space: nowrap; }
+.rk923-instbtn.is-paid{ border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; }
+.rk923-instbtn.is-paid em{ background: #fff7e6; color: #b45309; border-color: #fcd34d; }
+.rk923-instbtn:active{ transform: scale(.985); }
+
+/* ── 안내 모달 ────────────────────────────────────────────────────────────── */
+.rk923-modal{ position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-end; justify-content: center; }
+.rk923-modal[hidden]{ display: none !important; }
+.rk923-modal-bg{ position: absolute; inset: 0; background: rgba(8, 47, 73, .45); }
+.rk923-modal-card{
+  position: relative; width: 100%; max-width: 560px; max-height: 82%; background: #ffffff;
+  border-radius: 22px 22px 0 0; box-shadow: 0 -12px 40px rgba(8, 47, 73, .3);
+  display: flex; flex-direction: column; overflow: hidden; animation: rk923Up .2s ease both;
+}
+.rk923-modal-hd{ flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
+.rk923-modal-hd b{ flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 900; color: #0b3f66; letter-spacing: -.4px; line-height: 1.25; }
+.rk923-modal-x{ flex: 0 0 40px; width: 40px; height: 40px; padding: 0; margin: 0; border-radius: 50%; border: 1.5px solid #cfe6ff; background: #ffffff; color: #0b4a70; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.rk923-modal-x svg{ width: 20px; height: 20px; }
+.rk923-modal-body{ flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
+.rk923-info{ display: flex; gap: 8px; align-items: flex-start; border-radius: 14px; border: 1.5px solid #d7e9fb; background: #f8fbff; padding: 10px 12px; min-width: 0; }
+.rk923-info > div{ min-width: 0; flex: 1 1 auto; }
+.rk923-info svg{ flex: 0 0 20px; width: 20px; height: 20px; color: #0ea5e9; margin-top: 1px; }
+.rk923-info .rk923-tag{ flex: 0 0 auto; height: 24px; line-height: 22px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 11px; font-weight: 900; white-space: nowrap; border: 1px solid #7dd3fc; }
+.rk923-info b{ font-size: 14.5px; font-weight: 900; color: #0b3f66; display: block; letter-spacing: -.3px; }
+.rk923-info p{ margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: #3f5f7c; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.rk923-info.is-honest{ background: #fff7e6; border-color: #fcd34d; }
+.rk923-info.is-honest svg{ color: #b45309; }
+.rk923-info.is-honest b{ color: #92400e; }
+.rk923-info.is-honest p{ color: #92400e; }
+
+/* ── 토스트 ───────────────────────────────────────────────────────────────── */
+.rk923-toast{
+  position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px);
+  max-width: calc(100vw - 32px); width: max-content; padding: 10px 16px; border-radius: 18px;
+  background: rgba(11, 63, 102, .94); color: #ffffff; font-size: 13.5px; font-weight: 800; line-height: 1.35;
+  text-align: center; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 9;
+}
+.rk923-toast.is-on{ opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 넓은 화면 (PC 1280) — 왼쪽 조작 · 오른쪽 미리보기 ───────────────────── */
+@media (min-width: 900px){
+  .rk923-grid{
+    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-areas: "presets preview" "theme preview" "custom preview" "install preview";
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-items: start; align-content: start;
+  }
+  .rk923-sec-presets{ grid-area: presets; }
+  .rk923-sec-theme{ grid-area: theme; }
+  .rk923-sec-preview{ grid-area: preview; }
+  .rk923-sec-custom{ grid-area: custom; }
+  .rk923-sec-install{ grid-area: install; }
+  .rk923-quick{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rk923-blocks{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rk923-modal{ align-items: center; }
+  .rk923-modal-card{ border-radius: 22px; }
+}
+@media (min-width: 560px) and (max-width: 899px){
+  .rk923-installrow{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px){
+  .rk923-hd-tx b{ font-size: 19px; }
+  .rk923-shopname{ font-size: 20px; }
+  .rk923-qbtn{ font-size: 14px; padding: 6px 8px; min-height: 56px; }
+  .rk923-pill{ height: 44px; font-size: 13.5px; padding: 0 12px; }
+  .rk923-sw span{ font-size: 12px; }
+}
