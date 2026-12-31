@@ -1,34 +1,37 @@
-/*! rk-v905-orb.css — 79번 «레키 전용 3D 팝아웃 드래그 구슬» (로컬 미리보기 전용 · v905 · 79b 시각 다듬기)
-    · 공식 파란 앞머리 로봇 레키(assets/rekki-orb/*.webp 컷아웃 · assets/rekki-mascot/*.webm 알파 모션)가
-      유리 원형 링 밖으로 툭 튀어나왔다(translateZ + clip-path 팝아웃) 쏙 들어갔다를 반복
-    · 79b: 가짜 단색 앞머리 선(.rk-orb__hair) 완전 삭제 → 공식 3D 마스코트 자체 파란 앞머리만 선명하게
-    · 79b: 흰 링을 캐릭터 «뒤»로(z 2 → stage z 4) + 캐릭터 살짝 위로(--char-y) → 눈·눈썹·입을 링이 가로지르지 않는다
-    · 79b: 하단 «렉카연대» 알약 → v905(#228691) 완전 제거(무라벨 3D 레키 구슬만)
-    · 주황 경광등 상시 회전 스윕 + 상단 flare · 대기 모션 순환(누워쉬기·인사·윙크·생각중·응원·물구나무·비보잉)
-    · 원 테두리를 잡고 물구나무/비보잉(14_handstand_wave · 16_handstand_bboy)
-    · 드래그 관성 기울기 + 통통 튀는 스프링 · 좌/우 가장자리 자석 스냅 · localStorage 위치 기억
-    · 작업 연출 = 신규 공식 «35_rollover_crane_lift_white» 크레인 영웅 컷아웃(orb_crane.webp) + 후크가 작업 배지를 들어 올림
+/*! rk-v906-orb.css — v906 (100·102번) «드래그 3D 구슬 레키 #rkOrb 통합» (로컬 미리보기 · 로컬 커밋만)
+    · 화면별 도크: 홈(말로 다 한다 오른쪽 원형 도크 #rk103Badge, 100%) · 1:1 채팅방 상단 왼쪽(100%) · 1:1 음성 대화방 가운데 큰 원형 무대(100%) · 레키톡톡방 상단 레키 자리(85%)
+    · 크기: 100%(홈·채팅 기본·음성 무대) / 85%(레키톡톡방 · 화면·시트·카드·영상 띄운 상태) · 손으로 끌거나 대답할 때만 잠깐 확대(탄력)
+    · 글씨 자동 회피 · 답변 시 말풍선 옆 빈 공간으로 내려옴 · 85% 모드 가장자리 밀착(JS 배치)
+    · 드래그 반응(윙크 얼굴 + wiggle + 말풍선 + 반짝이) · 구 올스타 15종 모션 전부 이관
     좌표계: #rkOrb font-size = 구슬 지름(1em) → 안쪽 전부 em 단위라 폰/PC 배율 자동 */
+html{ --rk906-d: 72px; --rk906-d85: 61.2px; }
+@media (min-width: 900px){ html{ --rk906-d: 84px; --rk906-d85: 71.4px; } }
 #rkOrb.rk-orb{
   --orb-d: 72px;
+  --orb-k: 1;
+  --orb-grow: 1;
   --tilt: 0deg;
   --char-y: -.055em;
   --wind-flip: -1;
   position: fixed; left: 0; top: 0; margin: 0; padding: 0;
-  width: 1em; height: 1em; font-size: var(--orb-d); line-height: 1;
+  width: 1em; height: 1em; font-size: calc(var(--orb-d) * var(--orb-k, 1) * var(--orb-grow, 1)); line-height: 1;
   z-index: 100700;
   touch-action: none; -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent;
   cursor: grab; outline: none;
   overflow: visible;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
   will-change: transform;
+  transition: font-size .32s cubic-bezier(.34, 1.56, .64, 1);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   color: #0b3c8c;
   text-shadow: none;
   isolation: isolate;
 }
 @media (min-width: 900px){ #rkOrb.rk-orb{ --orb-d: 84px; } }
+#rkOrb.rk-orb[data-size="85"]{ --orb-k: .85; }
+#rkOrb.rk-orb.is-drag{ --orb-grow: 1.13; }
+#rkOrb.rk-orb.is-answer{ --orb-grow: 1.12; }
 #rkOrb.rk-orb::before{ content: ""; position: absolute; inset: -.14em; border-radius: 50%; background: transparent; }
 #rkOrb.rk-orb.is-drag{ cursor: grabbing; }
 #rkOrb.rk-orb:focus-visible .rk-orb__ring{ box-shadow: 0 0 0 .05em #fff, 0 0 .18em rgba(80,170,255,.95); }
@@ -295,3 +298,160 @@
   #rkOrb .rk-orb__pop{ animation-duration: 7.6s; }
   #rkOrb .rk-orb__sweep{ animation-duration: 4.8s; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v906 추가 — ① 락스타 장면 레이어 ② 헤더 도크용 잔잔한 팝 ③ 드래그 반응
+                 ④ 홈 도크(#rk103Badge) ⑤ 채팅방 헤더 도크 ⑥ 레키톡톡방 도크 ⑦ 음성 무대 도크
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ① 락스타(작업장 장면) — 구슬 공 안 가득 차는 둥근 장면 */
+#rkOrb .rk-orb__scene{
+  position: absolute; display: block; inset: .02em; border-radius: 50%;
+  overflow: hidden; pointer-events: none; opacity: 0; z-index: 3;
+  transition: opacity .2s ease;
+}
+#rkOrb.is-scene .rk-orb__scene{ opacity: 1; }
+#rkOrb.is-scene .rk-orb__char{ visibility: hidden; }
+#rkOrb.is-scene .rk-orb__pop{ animation: none !important; transform: none !important; clip-path: none !important; }
+#rkOrb .rk-orb__scene-img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; border-radius: 50%; max-width: none; max-height: none; }
+
+/* ② 헤더 도크(채팅방·레키톡톡방)에서는 위쪽이 화면 밖으로 잘리지 않게 잔잔한 팝 */
+#rkOrb[data-dock="chat"] .rk-orb__pop,
+#rkOrb[data-dock="tm"] .rk-orb__pop{ animation-name: rkOrbPopDock; animation-duration: 3.2s; }
+@keyframes rkOrbPopDock{
+  0%   { transform: translate3d(0, .01em, 0) scale(.955) rotateZ(0deg); clip-path: circle(30.5% at 50% 51%); }
+  30%  { transform: translate3d(0, .01em, 0) scale(.96) rotateZ(.6deg); clip-path: circle(31% at 50% 51%); }
+  46%  { transform: translate3d(0, -.008em, .06em) scale(1) rotateZ(-2deg); clip-path: circle(33.4% at 50% 50%); }
+  56%  { transform: translate3d(0, -.006em, .05em) scale(.99) rotateZ(2deg); clip-path: circle(33% at 50% 50%); }
+  72%  { transform: translate3d(0, .008em, 0) scale(.96) rotateZ(-.6deg); clip-path: circle(31% at 50% 51%); }
+  86%  { transform: translate3d(0, .01em, 0) scale(.955) rotateZ(0deg); clip-path: circle(30.5% at 50% 51%); }
+  100% { transform: translate3d(0, .01em, 0) scale(.955) rotateZ(0deg); clip-path: circle(30.5% at 50% 51%); }
+}
+
+/* ③ 드래그 반응 — 윙크 얼굴 + 좌우로 까르르 흔들 + 통통 + 반짝이 */
+#rkOrb.is-drag .rk-orb__char,
+#rkOrb.is-react .rk-orb__char{ animation: rk906Wig .38s ease-in-out infinite !important; }
+@keyframes rk906Wig{
+  0%   { transform: translateY(var(--char-y, -.055em)) rotate(-7deg) scale(1.02); }
+  25%  { transform: translateY(calc(var(--char-y, -.055em) - .035em)) rotate(2deg) scale(1.07); }
+  50%  { transform: translateY(var(--char-y, -.055em)) rotate(7deg) scale(1.02); }
+  75%  { transform: translateY(calc(var(--char-y, -.055em) - .035em)) rotate(-2deg) scale(1.07); }
+  100% { transform: translateY(var(--char-y, -.055em)) rotate(-7deg) scale(1.02); }
+}
+#rkOrb .rk-orb__react{ position: absolute; inset: -.5em; display: block; pointer-events: none; z-index: 7; opacity: 0; transition: opacity .12s ease; }
+#rkOrb.is-drag .rk-orb__react{ opacity: 1; }
+#rkOrb .rk-orb__react i{
+  position: absolute; display: block; width: .16em; height: .16em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff7c2, #ffd23e 60%, #ff9d00 100%);
+  box-shadow: 0 0 .12em rgba(255,190,40,.95);
+  animation: rk906Spark .62s ease-out infinite;
+}
+#rkOrb .rk-orb__react i:nth-child(1){ left: .1em; top: .35em; animation-delay: 0s; }
+#rkOrb .rk-orb__react i:nth-child(2){ right: .06em; top: .22em; animation-delay: -.22s; }
+#rkOrb .rk-orb__react i:nth-child(3){ right: .22em; bottom: .16em; animation-delay: -.42s; }
+@keyframes rk906Spark{
+  0%   { transform: translate(0, 0) scale(.3); opacity: 0; }
+  35%  { opacity: 1; }
+  100% { transform: translate(0, -.34em) scale(1.15); opacity: 0; }
+}
+
+/* ④ 홈 «말로 다 한다» 오른쪽 원형 도크 — #rk103Badge (빈 도크에 «렉카연대 레키와 함께») */
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk #rk103Badge.rk103-badge{
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(232,245,255,.96) 56%, rgba(198,231,255,.94) 100%) !important;
+  box-shadow: inset 0 0 0 3px rgba(56,189,248,.95), 0 0 0 2px rgba(255,255,255,.96), 0 6px 16px rgba(2,132,199,.34) !important;
+  overflow: hidden !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  transition: box-shadow .25s ease, background .25s ease !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk #rk103Badge.rk103-badge::before,
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk #rk103Badge.rk103-badge::after{
+  content: none !important; display: none !important; animation: none !important; box-shadow: none !important; background: none !important;
+}
+html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk #rk103Badge.rk906-away{
+  background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.99) 0%, rgba(238,248,255,.96) 58%, rgba(214,238,255,.94) 100%) !important;
+  outline: 2px dashed rgba(37,99,235,.42) !important;
+  outline-offset: -9px !important;
+  box-shadow: inset 0 0 0 3px rgba(56,189,248,.95), 0 0 0 2px rgba(255,255,255,.96), 0 6px 18px rgba(2,132,199,.36), 0 0 20px rgba(125,211,252,.7) !important;
+}
+#rk103Badge .rk-orb-docktx{
+  display: none; position: absolute; inset: 0; z-index: 4;
+  flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  text-align: center; font-size: calc(var(--rk906-dw, 113px) * .118);
+  font-weight: 900; letter-spacing: -.03em; line-height: 1.16; color: #1240b8;
+  white-space: normal; word-break: keep-all; pointer-events: none;
+  animation: rk906DockTxt 1.8s ease-in-out infinite;
+}
+#rk103Badge .rk-orb-docktx b{ display: block; font-weight: 900; }
+#rk103Badge.rk906-away .rk-orb-docktx{ display: flex !important; }
+@keyframes rk906DockTxt{ 0%,100%{ opacity: .92; } 50%{ opacity: 1; } }
+
+/* ⑤ 1:1 채팅방 상단 도크 — 옛 파란 트럭 프로필 제거, 그 원형 자리(상단 왼쪽)가 도크 */
+html.rk906-on.rk71-min #chatPane .rk71-head{
+  height: calc(var(--rk906-d) + 6px + env(safe-area-inset-top, 0px)) !important;
+  gap: 2px !important;
+}
+html.rk906-on.rk71-min #chatPane .rk71-head .rk71-id{
+  position: relative !important;
+  padding-left: calc(var(--rk906-d) + 8px) !important;
+  min-height: var(--rk906-d) !important;
+  overflow: visible !important;
+}
+@media (min-width: 900px){
+  html.rk906-on.rk71-min #chatPane .rk71-head .rk71-id{ padding-left: calc(var(--rk906-d) + 14px) !important; }
+}
+html.rk906-on.rk71-min #chatPane .rk71-head .rk71-id img{ display: none !important; }
+html.rk906-on.rk71-min #chatPane .rk71-head .rk71-id::before{
+  content: "" !important; position: absolute !important; left: 0 !important; top: 50% !important;
+  width: var(--rk906-d) !important; height: var(--rk906-d) !important;
+  margin-top: calc(var(--rk906-d) / -2) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(232,245,255,.95) 56%, rgba(198,231,255,.92) 100%) !important;
+  box-shadow: inset 0 0 0 2px rgba(56,189,248,.8), 0 4px 10px rgba(2,132,199,.22) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+html.rk906-on.rk71-min #chatPane .rk71-head .rk71-id-tx{ position: relative; z-index: 1; }
+@media (max-width: 380px){
+  html.rk906-on.rk71-min #chatPane .rk71-id-tx{ gap: 4px !important; }
+  html.rk906-on.rk71-min #chatPane .rk71-id-tx > span:not(.rk71-mode),
+  html.rk906-on.rk71-min #chatPane .rk71-id-tx > span.rk71-mode{ font-size: 10.2px !important; }
+}
+
+/* ⑥ 레키톡톡방 상단 레키 자리 도크 (.rk900-rhd > .rk900-av 자리) */
+html.rk906-on #rk900Root .rk900-rhd{
+  position: relative !important;
+  height: calc(var(--rk906-d85) + 8px + env(safe-area-inset-top, 0px)) !important;
+}
+html.rk906-on #rk900Root .rk900-rhd .rk900-av{ display: none !important; }
+html.rk906-on #rk900Root .rk900-rhd .rk900-rhd-tx{
+  margin-left: calc(var(--rk906-d85) + 8px) !important;
+  position: relative; z-index: 1;
+}
+@media (min-width: 900px){
+  html.rk906-on #rk900Root .rk900-rhd .rk900-rhd-tx{ margin-left: calc(var(--rk906-d85) + 14px) !important; }
+}
+html.rk906-on #rk900Root .rk900-rhd::before{
+  content: "" !important; position: absolute !important;
+  left: calc(8px + 36px * var(--k, 1) + 6px) !important; top: 50% !important;
+  width: var(--rk906-d85) !important; height: var(--rk906-d85) !important;
+  margin-top: calc(var(--rk906-d85) / -2) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, rgba(232,245,255,.95) 56%, rgba(198,231,255,.92) 100%) !important;
+  box-shadow: inset 0 0 0 2px rgba(56,189,248,.8), 0 4px 10px rgba(2,132,199,.22) !important;
+  pointer-events: none !important; z-index: 0 !important;
+}
+
+/* ⑦ 1:1 음성 대화방 — 가운데 정지 레키(hero) 숨김 → 가운데 큰 원형 무대가 도크, 그 안에 #rkOrb 하나만 */
+html.rk906-on.rk104-on #rk104Root #rk104Hero .rk104-hero-fb,
+html.rk906-on.rk104-on #rk104Root #rk104Hero .rk104-hero-vid,
+html.rk906-on.rk104-on #rk104Root #rk104Hero .rk104-hero-floor{ display: none !important; }
+html.rk906-on.rk104-on #rk104Root #rk104Hero .rk104-halo{ transform: translate(-50%, -50%) scale(.44) !important; }
+
+@media (prefers-reduced-motion: reduce){
+  #rkOrb.is-drag .rk-orb__char, #rkOrb.is-react .rk-orb__char{ animation-duration: .9s; }
+  #rkOrb .rk-orb__react i{ animation: none; }
+}
+
+/* ⑧ 음성 대화방 안의 작은 레키 배지(#rk104Mini — 도구 모드 34px 원형) 숨김: 구슬 #rkOrb 하나만 (중복 0) */
+html.rk906-on.rk104-on #rk104Root .rk104-mini{ display: none !important; }
