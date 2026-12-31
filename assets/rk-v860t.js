@@ -336,9 +336,11 @@
       if (vok && !had) { pin.classList.add('rk860t-one'); T.pub.markerOne++; }
       else if (!vok && had) pin.classList.remove('rk860t-one');
     }
-    /* 37-③ 실시간 송출 · 관제망 거점 · 도로 돌발 — 도로 돌발 칸이 없으면 0으로 채워 3칸 유지 */
+    /* 37-③ 실시간 송출 · 관제망 거점 · 도로 돌발 — 도로 돌발 칸이 없으면 0으로 채워 3칸 유지
+       (v914 — 관리자 사무실 모드 rk914-office 에서는 «실시간 출동» 한 칸만 두므로 채우지 않는다) */
     var st = root.querySelector('#rkpb-status');
-    if (st && !st.querySelector('.rk860t-st-warn') && !/도로\s*돌발|road alerts|道路突发|道路突発|Sự cố/i.test(st.textContent || '')) {
+    var off914 = root.classList.contains('rk914-office');
+    if (st && !off914 && !st.querySelector('.rk860t-st-warn') && !/도로\s*돌발|road alerts|道路突发|道路突発|Sự cố/i.test(st.textContent || '')) {
       var sp = document.createElement('span'); sp.className = 'calm rk860t-st-warn'; sp.textContent = '도로 돌발 0';
       st.appendChild(sp);
     }

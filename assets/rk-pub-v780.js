@@ -1099,8 +1099,16 @@
     me: null, map: null, layer: null, layerPrv: null, layerRoad: null, marks: [], cctv: [], cams: [],
     inc: [], incAt: 0, feed: [], admItems: [], admAt: 0, admBusy: 0,
     drv: { on: 0, st: 'idle', at: 0, lat: null, lng: null, lastAt: 0, timer: 0, watch: 0 },
-    hist: 0, zoom: 11
+    hist: 0, zoom: 11, provLayer: 0, prevView: null, provHist: 0
   };
+
+  /* v914 (149번) — 관리자 사무실(관제 모니터) 모드: 사장님(관리자 4984)이 보는 전국관제 화면 정리.
+     · 고객·기사(비관리자) 화면은 그대로 — officeOn() 이 false 면 아무것도 바꾸지 않는다. */
+  function officeOn() {
+    try { if (typeof window.admKey === 'function' && window.admKey()) return true; } catch (e0) {}
+    try { if (localStorage.getItem('rk_admin_key_v1') === '4984') return true; } catch (e1) {}
+    return false;
+  }
 
   function meNow(cb) {
     if (S.me && Date.now() - S.me.at < 120000) { cb(S.me); return; }
@@ -1189,6 +1197,8 @@
 
   /* 도로 돌발 — 국가교통정보(ITS) 사고·돌발 */
   function loadInc(lat, lng, cb) {
+    /* v914 — 관리자 사무실 모드에서는 도로 돌발 핀·통계를 쓰지 않는다 */
+    if (officeOn()) { S.inc = []; if (cb) cb(); return; }
     if (S.incAt && Date.now() - S.incAt < 120000) { if (cb) cb(); return; }
     S.incAt = Date.now();
     try {
@@ -1257,14 +1267,14 @@
       for (j = 0; j < pts.length; j++) { var p = miniPt(pts[j][0], pts[j][1]); d += (j ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); }
       h += '<path class="rkpb-rd" d="' + d + '"/>';
     }
-    /* 거점 불빛 */
-    for (i = 0; i < HUBS.length; i++) {
+    /* 거점 불빛 — v914 관리자 사무실(관제 모니터)에서는 뺀다(어지러움 정리) */
+    if (!officeOn()) for (i = 0; i < HUBS.length; i++) {
       var hp = miniPt(HUBS[i].lng, HUBS[i].lat);
       var cls = 'rkpb-hub' + (big ? '' : ' dim') + (i % 3 === 0 ? ' rkpb-spark' : '');
       h += '<circle class="' + cls + '" cx="' + hp[0].toFixed(2) + '" cy="' + hp[1].toFixed(2) + '" r="' + (big ? '0.9' : '0.55') + '"/>';
     }
-    /* 내 위치 */
-    if (S.me && S.me.lat) {
+    /* 내 위치 — v914 관리자 사무실에서는 표시하지 않는다 */
+    if (!officeOn() && S.me && S.me.lat) {
       var mp = miniPt(S.me.lng, S.me.lat);
       h += '<circle class="rkpb-me" cx="' + mp[0].toFixed(2) + '" cy="' + mp[1].toFixed(2) + '" r="1.35"/>';
     }
@@ -1373,8 +1383,33 @@
     paintBoardLang();
   }
 
+  function paintLegend() {
+    if (!EL.root) return;
+    var box = EL.root.querySelector('.rkpb-legend');
+    if (!box) return;
+    if (officeOn()) {
+      /* v914 — 빨간 핀(출동) 하나만 설명 */
+      box.innerHTML = '<span class="rk914-lg"><i class="st-busy"></i>' + (LANG === 'ko' ? '출동' : (LANG === 'zh' ? '出勤' : LANG === 'ja' ? '出動' : 'Dispatch')) + '</span>';
+      return;
+    }
+    var lk = ['lgIdle', 'lgBusy', 'lgMove', 'lgHeavy', 'lgCrane', 'lgWarn'];
+    var cls = ['st-idle', 'st-busy', 'st-move', 'st-heavy', 'st-crane', 'st-warn'];
+    var h = '';
+    for (var j = 0; j < lk.length; j++) h += '<span><i class="' + cls[j] + '"></i>' + esc(t(lk[j])) + '</span>';
+    box.innerHTML = h;
+  }
+  function applyOffice() {
+    if (!EL.root) return;
+    var on = officeOn();
+    EL.root.classList.toggle('rk914-office', on);
+    try { if (S.open && on) document.documentElement.setAttribute('data-rk914-office', '1'); } catch (e0) {}
+    var ab = EL.root.querySelector('.rkpb-roles button[data-role="adm"]');
+    if (ab) ab.setAttribute('aria-hidden', on ? 'true' : 'false');
+  }
+
   function paintBoardLang() {
     if (!EL.root) return;
+    applyOffice();
     var set = function (sel, key) {
       var el = EL.root.querySelector(sel);
       if (el) el.textContent = t(key);
@@ -1394,13 +1429,15 @@
       chips[i].appendChild(document.createTextNode(t(keys[i])));
     }
     var lg = EL.root.querySelectorAll('.rkpb-legend span');
-    var lk = ['lgIdle', 'lgBusy', 'lgMove', 'lgHeavy', 'lgCrane', 'lgWarn'];
-    for (var j = 0; j < lg.length && j < lk.length; j++) {
-      var dot = lg[j].querySelector('i');
-      lg[j].innerHTML = '';
-      if (dot) lg[j].appendChild(dot);
-      lg[j].appendChild(document.createTextNode(t(lk[j])));
-    }
+    if (!officeOn()) {
+      var lk = ['lgIdle', 'lgBusy', 'lgMove', 'lgHeavy', 'lgCrane', 'lgWarn'];
+      for (var j = 0; j < lg.length && j < lk.length; j++) {
+        var dot = lg[j].querySelector('i');
+        lg[j].innerHTML = '';
+        if (dot) lg[j].appendChild(dot);
+        lg[j].appendChild(document.createTextNode(t(lk[j])));
+      }
+    } else { paintLegend(); }
     var mh = EL.mini ? EL.mini.querySelector('.rkpb-mini-hd') : null;
     if (mh) {
       var mm = mh.querySelector('b'), ms = mh.querySelector('span');
@@ -1457,6 +1494,8 @@
 
   /* ── 9-2. 역할 ─────────────────────────────────────────────────────────── */
   function setRole(r) {
+    /* v914 — 관리자 사무실 모드에서는 «관리자» 탭이 없다(사장님 지시) — 열리지 않게 고객으로 둔다 */
+    if (r === 'adm' && officeOn()) r = 'guest';
     if (r === 'adm' && !(typeof window.admKey === 'function' && window.admKey())) {
       toast(t('toastAdmLock'));
       /* v789 — «관리자» 탭은 무조건 잠금: 인증 창(핀 4자리 / RK 코드)을 띄우고,
@@ -1479,6 +1518,7 @@
     if (sm) sm.textContent = S.role === 'adm' ? t('subAdm') : S.role === 'drv' ? t('subDrv') : t('sub');
     S.selPrv = '';
     toggleMiniBig(false);
+    clearProvLayer(true);
     if (S.role === 'adm') {
       toast(t('toastAdmOk'));
       loadAdm(true);
@@ -1531,14 +1571,56 @@
       for (var j = 0; j < ps.length; j++) ps[j].classList.toggle('on', ps[j].getAttribute('data-prv') === code);
     }
     if (S.map) {
+      /* v914 (149번 버그수정) — 지역을 누르면 그 지역으로 확대하되, 뒤로가기 1번 = 전국 보기로 되돌아오게
+         히스토리 1겹('rkpb-prov')을 쌓아 둔다(LIFO). 이 겹이 없으면 뒤로가기가 곧바로 화면을 닫아
+         다른 화면으로 튀었다. */
+      if (!S.provLayer) {
+        try { S.prevView = { c: S.map.getCenter(), z: S.map.getZoom() }; } catch (e0) { S.prevView = null; }
+      }
       S.map.setView([g.lat, g.lng], 9, { animate: true });
       S.zoom = 9;
+    }
+    if (!S.provLayer) {
+      S.provLayer = 1;
+      try {
+        if (typeof window.rkHistPushFn === 'function') window.rkHistPushFn('rkpb-prov', restoreProv);
+        else { history.pushState({ rkpbProv: 1 }, ''); S.provHist = 1; }
+      } catch (e1) {}
+    } else {
+      try { if (typeof window.rkHistPushFn === 'function') window.rkHistPushFn('rkpb-prov', restoreProv); } catch (e2) {}
     }
     hideCard();
     paintPins();
     loadInc(g.lat, g.lng, function () { paintPins(); });
     if (LANG === 'ko') toast(hubName(g) + ' 관제로 이동했습니다');
     else toast(hubName(g) + ' — ' + (LANG === 'zh' ? '已切换到该地区' : LANG === 'ja' ? 'の管制に移動しました' : 'dispatch moved'));
+  }
+  /* v914 — 지역 확대 1겹을 되돌린다: 선택 해제 + 직전(전국) 보기 복원 */
+  function restoreProv() {
+    if (!S.open) return;
+    S.provLayer = 0; S.provHist = 0;
+    S.selPrv = '';
+    toggleMiniBig(false);
+    if (S.map) {
+      var pv = S.prevView;
+      try {
+        if (pv && pv.c && pv.z != null) { S.map.setView([pv.c.lat, pv.c.lng], pv.z, { animate: true }); S.zoom = pv.z; }
+        else { S.map.setView([36.35, 127.8], 7, { animate: true }); S.zoom = 7; }
+      } catch (e0) {}
+    }
+    S.prevView = null;
+    hideCard();
+    paintPins();
+  }
+  /* UI 로 전국 보기로 돌아갈 때(전국 버튼 등) — 쌓아 둔 지역 확대 겹도 함께 뺀다 */
+  function clearProvLayer(silent) {
+    if (!S.provLayer) return;
+    S.provLayer = 0; S.prevView = null;
+    if (silent) return;
+    try {
+      if (typeof window.rkHistWithdraw === 'function') window.rkHistWithdraw('rkpb-prov');
+      else if (S.provHist) { S.provHist = 0; }
+    } catch (e0) {}
   }
   function toggleMiniBig(force) {
     var big = force != null ? !!force : !EL.mini.classList.contains('big');
@@ -1556,6 +1638,7 @@
   function showNation() {
     if (S.map) { S.map.setView([36.35, 127.8], 7, { animate: true }); S.zoom = 7; }
     S.selPrv = '';
+    clearProvLayer(false);
     toggleMiniBig(true);
     hideCard();
     paintPins();
@@ -1638,7 +1721,17 @@
     });
   }
   function drawRing(m) {
-    if (!m || !S.me) return;
+    if (!m) return;
+    /* v914 — 관리자 사무실(관제 모니터)에서는 내 위치 핀·동심원을 그리지 않는다 */
+    if (officeOn()) {
+      try {
+        if (S.meMark) { m.removeLayer(S.meMark); S.meMark = null; }
+        if (S.ring) { m.removeLayer(S.ring); S.ring = null; }
+        if (S.ring2) { m.removeLayer(S.ring2); S.ring2 = null; }
+      } catch (e0) {}
+      return;
+    }
+    if (!S.me) return;
     try {
       /* v782 — 내 위치: 하늘색 점 대신 «3D 레키 마커»(LIVE TV → 내 위치 지도와 같은 그림)
          + 어두운 야간 관제판에서 앞 헤드라이트 부채꼴 빍과 경광등 불빍(은은하게) */
@@ -1702,15 +1795,17 @@
   function paintPins() {
     if (!S.map || !S.layer) return;
     S.layer.clearLayers();
+    var off = officeOn();
+    if (off) drawRing(S.map);   /* office: 내 위치 핀·링 제거 */
     var list = pinsNow();
     for (var i = 0; i < list.length; i++) {
       (function (it) {
         var mk;
         try {
-          mk = L.marker([it.lat, it.lng], { icon: pinIcon(it.status, it.status !== 'hub'), keyboard: false, riseOnHover: true }).addTo(S.layer);
+          mk = L.marker([it.lat, it.lng], { icon: pinIcon(it.status, off || it.status !== 'hub'), keyboard: false, riseOnHover: true }).addTo(S.layer);
         } catch (e) { return; }
         mk.on('click', function () { selectPin(it); });
-        if (it.src === 'net' && S.map && S.map.getZoom() >= 10) {
+        if ((it.src === 'net' || off) && S.map && (off || S.map.getZoom() >= 10)) {
           try { mk.bindTooltip(it.name || it.where || '', { className: 'rkpb-tip', direction: 'top', offset: [0, -6], opacity: .95 }); } catch (eT) {}
         }
       })(list[i]);
@@ -1721,10 +1816,11 @@
   /* 지금 지도에 뜰 핀 목록 — 실시간 · (관리자)명부 · 돌발 · 관제망 */
   function pinsNow() {
     var out = [], i;
-    /* ① 실시간 송출(기사가 위치를 켠 곳) */
+    var off = officeOn();   /* v914 관리자 사무실: 빨간 핀(출동)만 남긴다 */
+    /* ① 실시간 송출(기사가 위치를 켠 곳) — office는 빨간 핀 하나로 통일 */
     for (i = 0; i < S.feed.length; i++) {
       var v = S.feed[i];
-      var st = v.status || 'idle';
+      var st = off ? 'busy' : (v.status || 'idle');
       out.push({
         id: 'live-' + (v.id || i), kind: 'live', src: 'live', lat: +v.lat, lng: +v.lng, status: st,
         name: v.name || '', plate: v.plate || '', tel: v.tel || '', area: v.area || '',
@@ -1732,6 +1828,7 @@
         where: whereText(+v.lat, +v.lng), mine: !!(v.mine)
       });
     }
+    if (off) return out;
     /* ② 4984 — 등록 명부(이름·번호판·연락처). 좌표는 등록 주소의 거점 기준 */
     if (S.role === 'adm') {
       for (i = 0; i < S.admItems.length; i++) {
@@ -1780,6 +1877,11 @@
     if (!EL.status) return;
     var live = 0, reg = 0, hb = 0;
     for (var i = 0; i < S.feed.length; i++) live++;
+    if (officeOn()) {
+      /* v914 — 관리자 사무실: «실시간 출동» 한 칸만 */
+      EL.status.innerHTML = '<span class="' + (live ? '' : 'calm') + '">' + (LANG === 'ko' ? '실시간 출동' : t('stLive')) + ' ' + live + '</span>';
+      return;
+    }
     if (S.role === 'adm') reg = S.admItems.length;
     for (var j = 0; j < HUBS.length; j++) hb++;
     var inc = S.inc.length;
@@ -2233,9 +2335,12 @@
     buildBoard();
     var o = opts || {};
     if (o.lang) setLang(o.lang, false);
+    if (officeOn()) { o = Object.assign({}, o); if (o.role === 'adm') o.role = 'guest'; }
+    S.selPrv = ''; S.provLayer = 0; S.prevView = null;
     if (o.role === 'adm' || o.role === 'drv' || o.role === 'guest') setRole(o.role);
     S.open = 1;
     loadFeed();
+    applyOffice();
     EL.root.classList.add('on');
     try { document.body.classList.add('rkpb-lock'); } catch (e) {}
     if (!S.hist) {
@@ -2249,10 +2354,17 @@
       paintPins();
       ensureMap(function (ok) {
         if (ok) {
-          var c = me ? [me.lat, me.lng] : [36.35, 127.8];
-          try { S.map.setView(c, me ? 11 : 7); } catch (e3) {}
-          drawRing(S.map);
-          paintPins();
+          if (officeOn()) {
+            /* v914 — 관리자 사무실: 전국 보기로 열고 내 위치 핀은 그리지 않는다 */
+            try { S.map.setView([36.35, 127.8], 7); S.zoom = 7; } catch (e3o) {}
+            drawRing(S.map);
+            paintPins();
+          } else {
+            var c = me ? [me.lat, me.lng] : [36.35, 127.8];
+            try { S.map.setView(c, me ? 11 : 7); } catch (e3) {}
+            drawRing(S.map);
+            paintPins();
+          }
         }
         paintStatus();
       });
@@ -2267,6 +2379,7 @@
   function closeBoard() {
     if (!EL.root) return;
     S.open = 0; S.quad = 0; S.full = 0;
+    clearProvLayer(false);
     EL.root.classList.remove('on', 'rkpb-quadmode', 'rkpb-full');
     closeCctv(); stopQuadVideo(); hideCard();
     try { if (EL.map && EL.map.parentNode !== EL.root) EL.root.insertBefore(EL.map, EL.root.firstChild); } catch (e) {}
@@ -2281,8 +2394,19 @@
     }
     return true;
   }
-  window.addEventListener('popstate', function () {
-    if (S.open) {
+  window.addEventListener('popstate', function (e) {
+    var st = e && e.state;
+    /* v914 — talk.html 공통 LIFO(rkStack)가 내는 popstate 는 talk-mode rkOnPop 이 관리한다 */
+    if (st && st.rkTalk) return;
+    if (!S.open) return;
+    /* v914 — 지역 확대 1겹: 뒤로가기 1번 = 전국 보기로 되돌아옴 */
+    if (S.provLayer) {
+      if (st && st.rkpbProv) return;
+      restoreProv();
+      return;
+    }
+    if (st && st.rkpbProv) return;
+    {
       S.hist = 0;
       S.open = 0;
       try { if (typeof window.rkHistForget === 'function') window.rkHistForget('rkpb-root'); } catch (eF) {}
@@ -2451,6 +2575,7 @@
     state: function () {
       return {
         open: !!S.open, role: S.role, lang: LANG, quad: !!S.quad, full: !!S.full,
+        office: officeOn(), provLayer: !!S.provLayer, selPrv: S.selPrv || '',
         sel: S.sel, cctvOpen: !!S.cctvOpen, cams: S.cams.length, feed: S.feed.length,
         inc: S.inc.length, hubs: HUBS.length, adm: S.admItems.length,
         drv: { on: !!S.drv.on, st: S.drv.st }, me: S.me ? { lat: S.me.lat, lng: S.me.lng } : null,

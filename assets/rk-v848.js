@@ -75,17 +75,16 @@
   function buildBar(w) {
     if (!w || q('.rk848-bar', w)) return;
     var bar = document.createElement('div');
-    bar.className = 'rk848-bar';
+    bar.className = 'rk848-bar rk914-bar';
     bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', '렉카연대 24시 — 24시 접수 · 전화 1599-4984 · 전체 메뉴');
+    bar.setAttribute('aria-label', '렉카연대 24시 — 전화 1599-4984');
+    /* v914 (사장님 19:45·19:51) — 홈 출동접수 카드 하단 줄:
+       «● 24시 접수» 삭제(카드 자체를 누르면 출동접수로 진입) · «≡ 전체» 는 홈 오른쪽 위 고정 버튼(#rk914HomeAll)으로 이동
+       · 남은 것은 «전화 아이콘 + 렉카연대 1599-4984» 가로 꽉 찬 사각 박스 버튼 하나 */
     bar.innerHTML = ''
-      + '<button type="button" class="rk848-cell rk848-c1" id="rk848CellGo" aria-label="24시 접수 — 바로출동 접수 화면"><i class="rk848-dot" aria-hidden="true"></i><span>24시 접수</span></button>'
-      + '<span class="rk848-vsep" aria-hidden="true"></span>'
-      + '<a class="rk848-cell rk848-c2" id="rk848CellTel" href="tel:15994984" aria-label="전화 1599-4984 — 눌러서 바로 전화 걸기"><span class="rk848-phone" aria-hidden="true">' + IC.handset + '</span><span>1599-4984</span></a>'
-      + '<span class="rk848-vsep" aria-hidden="true"></span>'
-      + '<button type="button" class="rk848-cell rk848-c3" id="rk848CellAll" aria-label="전체 메뉴 — 앱의 모든 메뉴와 기능"><span class="rk848-menu" aria-hidden="true">' + IC.menu3 + '</span><span>전체</span></button>';
+      + '<a class="rk848-cell rk848-c2 rk914-telwide" id="rk848CellTel" href="tel:15994984" aria-label="렉카연대 1599-4984 — 눌러서 바로 전화 걸기"><span class="rk848-phone" aria-hidden="true">' + IC.handset + '</span><span>렉카연대 1599-4984</span></a>';
     w.appendChild(bar);
-    var go = q('#rk848CellGo', bar), all = q('#rk848CellAll', bar), tel = q('#rk848CellTel', bar);
+    var tel = q('#rk848CellTel', bar);
     if (tel && !tel.__rkTelKeep) {
       /* v860z #203514 — 홈 카드 전화 링크: 부모 카드 클릭 가로채기 차단(e.preventDefault 금지 → tel:15994984 기본 동작 유지) */
       tel.__rkTelKeep = 1;
@@ -93,22 +92,38 @@
         tel.addEventListener(ev, function (e) { try { e.stopPropagation(); } catch (e0) {} }, false);
       });
       tel.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (e0) {} });
-      tel.addEventListener('touchend', function (e) { try { e.stopPropagation(); } catch (e0) {} });
+      tel.addEventListener('touchend', function (e) { try { e.stopPropagation(); } catch (e0) {} }, false);
     }
-    if (go) go.addEventListener('click', function (e) {
-      try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
-      var g = id('rk816sCallGo'); if (g) g.click();
-    });
-    if (all) all.addEventListener('click', function (e) {
-      try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
-      var a = id('rk823AllBtn'); if (a) a.click();
-    });
     S.home.barBuilt++;
+  }
+
+  /* v914 — 홈 화면 오른쪽 맨 위 고정 «≡ 전체» 버튼 (기존 전체 메뉴 열기 기능 그대로) */
+  function ensureHomeAll() {
+    var b = id('rk914HomeAll');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.id = 'rk914HomeAll'; b.className = 'rk914-homeall';
+      b.setAttribute('aria-label', '전체 메뉴 — 앱의 모든 메뉴와 기능');
+      b.innerHTML = '<span class="rk914-ha-ic" aria-hidden="true">' + IC.menu3 + '</span><span>전체</span>';
+      b.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        var a = id('rk823AllBtn'); if (a) a.click();
+      });
+      (document.body || document.documentElement).appendChild(b);
+    }
+    var on = false;
+    try { on = String(talkState().view || '') === 'home'; } catch (e1) {}
+    try {
+      var hide = !on || document.documentElement.classList.contains('rk71-min');
+      if (b.hidden !== hide) b.hidden = hide;
+    } catch (e2) {}
+    return b;
   }
 
   function homeTick() {
     var card = q('#pfDeck .tr-pf-card.is-c');
-    if (!card) return;
+    if (!card) { try { ensureHomeAll(); } catch (eHA0) {} return; }
+    try { ensureHomeAll(); } catch (eHA1) {}
     var w = id('rk816sCallWrap');
     if (w) {
       buildBar(w);

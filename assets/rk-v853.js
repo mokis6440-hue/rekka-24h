@@ -551,10 +551,10 @@
     if (!id('rk853DvQuick')) {
       var box = document.createElement('div'); box.id = 'rk853DvQuick'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '원터치 출동 접수 — 사고 · 고장 · 배터리 · 타이어');
       box.innerHTML = '<div id="rk853DvQuickHd"><b>원터치 출동 접수</b><span id="rk853DvQuickSub">전화·차종 자동 · 1탭</span></div>'
-        + '<button type="button" data-rk853-q="사고"><b>⚠</b>사고</button>'
-        + '<button type="button" data-rk853-q="고장"><b>🔧</b>고장</button>'
-        + '<button type="button" data-rk853-q="배터리"><b>🔋</b>배터리</button>'
-        + '<button type="button" data-rk853-q="타이어"><b>⭕</b>타이어</button>';
+        + '<button type="button" data-rk853-q="사고"><img class="rk914-qimg" src="assets/rekki-mascot/accident_scene.webp?v=914" alt="" draggable="false" decoding="async"><span>사고</span></button>'
+        + '<button type="button" data-rk853-q="고장"><img class="rk914-qimg" src="assets/rekki-mascot/engine_repair.webp?v=914" alt="" draggable="false" decoding="async"><span>고장</span></button>'
+        + '<button type="button" data-rk853-q="배터리"><img class="rk914-qimg" src="assets/rekki-mascot/svc_battery.webp?v=904" alt="" draggable="false" decoding="async"><span>배터리</span></button>'
+        + '<button type="button" data-rk853-q="타이어"><img class="rk914-qimg" src="assets/rekki-mascot/tire_puncture.webp?v=904" alt="" draggable="false" decoding="async"><span>타이어</span></button>';
       gn.appendChild(box);
       box.addEventListener('click', function (e) {
         var b = e.target && e.target.closest ? e.target.closest('[data-rk853-q]') : null; if (!b) return;

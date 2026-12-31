@@ -1,0 +1,128 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v914-office.css — v914 (149·151번) 관리자 사무실(관제 모니터) 모드 전용 정리
+   · 사장님(관리자 4984 · html[data-rk914-office="1"])이 보는 화면에만 적용.
+     고객·기사(비관리자) 화면은 건드리지 않는다.
+   · 149: 전국관제 관제판 — 하단 버튼 삭제 · 통계 «실시간 출동»만 · 탭 고객/기사만 ·
+          내 위치 삭제 · 빨간 핀(출동)만 · 범례 빨간 핀 하나
+   · 151: 경로·지도(관제 지도) — 지도만 100% 꽉 채움(위·아래·양옆 끄트머리까지) · 글씨·핀 크게
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ══ A. 경로·지도(관제 지도) — 지도만, 100% 꽉 채움 ═══════════════════════ */
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #trAppbar,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #rkTabBar,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #pillTabs,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #rk101Tab,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #collapseBar,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > .tr-view-head,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeLinks,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeBar,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #rk847RouteBar,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #rk847TopVid,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #routeLocBanner,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #routeToast,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] #rk847PickTip,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route .tr-map-pin,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route .tr-map-tag,
+html[data-rk914-office="1"] #rk827MapLayer,
+html[data-rk914-office="1"] body #talkRoot.tr-root .tr-pane-in .tr-view-route > .tr-view-head,
+html[data-rk914-office="1"] body #talkRoot.tr-root .tr-pane-in .tr-view-route > #routeSum,
+html[data-rk914-office="1"] body #talkRoot.tr-root .tr-pane-in .tr-view-route > #routeBar,
+html[data-rk914-office="1"] body #talkRoot.tr-root .tr-pane-in .tr-view-route .tr-map-pin,
+html[data-rk914-office="1"] body #talkRoot.tr-root .tr-pane-in .tr-view-route .tr-map-tag,
+html[data-rk914-office="1"] body #talkRoot.tr-root .tr-pane-in #rk847RouteBar {
+  display: none !important; visibility: hidden !important; pointer-events: none !important;
+}
+
+/* 지도는 화면(100vw × 100dvh) 끄트머리까지 — 위·아래·양옆 빈 공간 0 */
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.is-on,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route.is-on {
+  position: fixed !important; inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important;
+  width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+  max-width: none !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; overflow: hidden !important; background: #e8eef6;
+  z-index: 40 !important;
+}
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.is-on > #routeMap,
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route.is-on > #routeMap {
+  position: absolute !important; inset: 0 !important; left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important;
+  width: auto !important; height: auto !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+}
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-view-route.is-on > #routeMap .tr-map-inner { border-radius: 0 !important; }
+/* 지도 위 글씨 — 크게(남아 있는 라벨·핀 이름이 있으면 한눈에) */
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-map-tag { font-size: 15px !important; padding: 4px 12px !important; }
+html[data-rk914-office="1"] body #talkRoot.tr-root[data-view="route"] .tr-map-attr { font-size: 10.5px !important; bottom: 4px !important; right: 6px !important; }
+
+/* ══ B. 전국관제 관제판(rkpb-root) — 관리자 사무실 ═════════════════════════ */
+/* 하단 5버튼(전국·내 주변·CCTV·카메라·4종) 삭제 */
+html body #rkpb-root.rk914-office .rkpb-bottom { display: none !important; }
+/* 오른쪽 세로 도구 — 확대(+)·축소(−)·전체화면만 남기고 CCTV·카메라 삭제 */
+html body #rkpb-root.rk914-office .rkpb-tools [data-act="cctv"],
+html body #rkpb-root.rk914-office .rkpb-tools [data-act="cam"] { display: none !important; }
+/* 상단 탭 — 고객·기사 둘만 (관리자 탭 삭제) + 옆으로 꽉 늘려 크게 */
+html body #rkpb-root.rk914-office .rkpb-roles [data-role="adm"] { display: none !important; }
+html body #rkpb-root.rk914-office .rkpb-top { gap: 8px !important; padding: 10px 8px 10px !important; }
+html body #rkpb-root.rk914-office .rkpb-ttl b { font-size: 26px !important; letter-spacing: -.4px; }
+html body #rkpb-root.rk914-office .rkpb-ttl small { font-size: 12.5px !important; }
+html body #rkpb-root.rk914-office .rkpb-roles {
+  flex: 1 1 auto !important; display: flex !important; min-width: 0; padding: 4px !important; border-radius: 16px !important;
+}
+html body #rkpb-root.rk914-office .rkpb-roles button {
+  flex: 1 1 0 !important; width: auto !important; height: 48px !important; padding: 0 6px !important;
+  font-size: 20px !important; font-weight: 900 !important; border-radius: 12px !important; letter-spacing: -.3px;
+}
+/* 통계 줄 — «실시간 출동» 한 칸, 옆으로 꽉 늘려 크게 */
+html body #rkpb-root.rk914-office .rkpb-status {
+  left: 8px !important; right: 8px !important; top: calc(104px + env(safe-area-inset-top, 0px)) !important;
+  height: 52px !important; min-height: 52px !important; padding: 0 8px !important;
+  display: flex !important; border-radius: 14px !important;
+}
+html body #rkpb-root.rk914-office .rkpb-status span {
+  flex: 1 1 auto !important; width: auto !important; text-align: center;
+  font-size: 21px !important; font-weight: 900 !important; letter-spacing: -.2px !important;
+}
+html body #rkpb-root.rk914-office .rkpb-status span + span::before { display: none !important; }
+/* 미니맵은 커진 통계 줄 아래로 */
+html body #rkpb-root.rk914-office .rkpb-mini {
+  top: calc(166px + env(safe-area-inset-top, 0px)) !important;
+  width: 172px !important; padding: 6px !important; border-radius: 16px !important;
+}
+html body #rkpb-root.rk914-office .rkpb-mini-hd b { font-size: 15px !important; }
+html body #rkpb-root.rk914-office .rkpb-mini-hd span { font-size: 11.5px !important; }
+html body #rkpb-root.rk914-office .rkpb-mini.big .rkpb-ab { font-size: 2.7px !important; }
+html body #rkpb-root.rk914-office .rkpb-mini .rkpb-prv { stroke-width: .7 !important; }
+html body #rkpb-root.rk914-office .rkpb-mini .rkpb-prv.on { fill: rgba(14,165,233,.6) !important; stroke-width: 1 !important; }
+/* 범례 — 빨간 핀(출동) 하나만, 크게 */
+html body #rkpb-root.rk914-office .rkpb-legend {
+  left: 10px !important; right: auto !important; bottom: 14px !important; padding: 14px 18px !important; border-radius: 16px !important;
+  font-size: 21px !important; font-weight: 900 !important; gap: 0 !important; flex-direction: row !important;
+}
+html body #rkpb-root.rk914-office .rkpb-legend span { gap: 10px !important; }
+html body #rkpb-root.rk914-office .rkpb-legend i { width: 17px !important; height: 17px !important; box-shadow: 0 0 10px currentColor !important; }
+/* 도구 버튼 — 크게 */
+html body #rkpb-root.rk914-office .rkpb-tools { gap: 8px !important; right: 10px !important; }
+html body #rkpb-root.rk914-office .rkpb-tools button { width: 54px !important; height: 54px !important; border-radius: 16px !important; }
+html body #rkpb-root.rk914-office .rkpb-tools svg { width: 27px !important; height: 27px !important; }
+/* 빨간 핀(출동) — 크게 + 이름표 크게 */
+html body #rkpb-root.rk914-office .rkpb-pin { transform: scale(1.95) !important; transform-origin: 9px 9px !important; }
+html body #rkpb-root.rk914-office .rkpb-pin.st-busy i { width: 12px !important; height: 12px !important; left: 7px !important; top: 7px !important; box-shadow: 0 0 14px #ef4444, 0 0 0 4px rgba(239,68,68,.22) !important; }
+html body #rkpb-root.rk914-office .rkpb-pin.st-busy b { inset: 0 !important; border-width: 2.2px !important; opacity: .95 !important; }
+html body #rkpb-root.rk914-office .rkpb-pinwrap { z-index: 450 !important; }
+html body #rkpb-root.rk914-office .leaflet-tooltip.rkpb-tip,
+html body .leaflet-tooltip.rkpb-tip { font-size: 15px !important; font-weight: 900 !important; padding: 5px 10px !important; border-radius: 10px !important; }
+
+/* ══ C. 150번 — 최신형 아이콘(색 유리 타일) 크기 ════════════════════════════ */
+/* 만능 카메라 하단 갤러리·메뉴 — 옛 라인 SVG 대신 최신형 색 유리 타일 */
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zGal > svg.rk914-cam-ico {
+  width: 38px !important; height: 38px !important; display: block !important; overflow: visible !important;
+  filter: drop-shadow(0 1px 3px rgba(2, 8, 20, .55)) !important;
+}
+html[data-rk860z-cam="1"][data-rk-cam112="1"] body #ctCam#ctCam #ctCamFrame #rk860zBar #rk860zMenuBtn > svg.rk914-cam-ico {
+  width: 24px !important; height: 24px !important; display: inline-block !important; vertical-align: middle; overflow: visible !important;
+}
+/* 내 정보 — 사진 촬영 · 갤러리 · 직접(내 사진) 최신형 아이콘 */
+.rkhub-av-btn .rk101-latest-ico { width: 24px !important; height: 24px !important; flex: 0 0 24px !important; color: inherit !important; }
+.rkhub-av-btn { height: 38px !important; padding: 0 11px 0 8px !important; font-size: 12px !important; }
+.rkhub-av-mode > svg.rk101-latest-ico { width: 40px !important; height: 40px !important; }

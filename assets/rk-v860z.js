@@ -1127,6 +1127,7 @@
       + '<button type="button" id="rk67FxBtn" class="rk860z-fxbtn" data-rkfx="1" aria-label="배경 연출 바꾸기 — 산소방울·별·우주·눈">🫧 산소방울</button>'
       + '<button type="button" id="rk67Gps" aria-label="현재 위치 다시 잡기">◎</button>'
       + '<div id="rk67Card"><div id="rk67Bubbles" aria-hidden="true"></div><div id="rk67Body"></div></div>'
+      + '<div id="rk67Toast" role="status" aria-live="polite" hidden></div>'
       + '<button type="button" id="rk67Back" aria-label="뒤로 — 이전 단계로">← 뒤로</button>';
     document.body.appendChild(d);
     var bub = id('rk67Bubbles'); if (bub) { var bh = ''; for (var i = 0; i < 10; i++) bh += '<i style="--b0:' + i + '"></i>'; bub.innerHTML = bh; }
@@ -1139,6 +1140,7 @@
       var sb = t.closest('[data-rk67sym]');
       if (sb) { try { e.preventDefault(); e.stopPropagation(); } catch (e2) {} gn67PickSym(sb.getAttribute('data-rk67sym')); return; }
       if (t.closest('#rk67GuestGo')) { try { e.preventDefault(); e.stopPropagation(); } catch (eGG) {} gn67GuestGo(); return; }
+      if (t.closest('#rk67ShareLoc')) { try { e.preventDefault(); e.stopPropagation(); } catch (eSH) {} gn67ShareLoc(); return; }
       if (t.closest('#rk67Submit')) { try { e.preventDefault(); e.stopPropagation(); } catch (e3) {} gn67Submit(); return; }
     });
   }
@@ -1155,7 +1157,67 @@
       }, function () {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 });
     } catch (e0) {}
   }
-  var G67_MODE_LB = { member: '회원', guest: '개인 고객 · 비회원', personal: '개인' };
+  /* ══ v914 (154번) — 1·2단계 «내 위치 공유하기» 버튼 ═════════════════════════
+     · 기존 바로출동 «내위치공유하기»(#dvSendBtn) 핸들러가 쓰는 것과 같은 구성:
+       현재 GPS 좌표 + 한글 주소 + 지도 링크(네이버·구글·렉카연대 관제 링크) → Web Share(navigator.share),
+       미지원·실패 시 클립보드 복사 + 안내 토스트. GPS 미수신이면 재측위 안내. */
+  function gn67Toast(msg) {
+    var t = id('rk67Toast'); if (!t) return;
+    t.textContent = String(msg || ''); t.hidden = false; t.classList.add('is-on');
+    if (gn67Toast._t) clearTimeout(gn67Toast._t);
+    gn67Toast._t = setTimeout(function () { try { t.classList.remove('is-on'); setTimeout(function () { t.hidden = true; }, 220); } catch (e0) {} }, 2400);
+  }
+  function gn67ShareLoc() {
+    var pos = null;
+    try { pos = window.__goNowPos || window.__rk67GpsAt || null; } catch (e0) {}
+    var lat = pos ? Number(pos.lat) : NaN, lng = pos ? Number(pos.lng) : NaN;
+    if (!isFinite(lat) || !isFinite(lng) || (Math.abs(lat) < 0.01 && Math.abs(lng) < 0.01)) {
+      gn67Toast('위치를 아직 못 잡았어요 — 잠시 뒤 다시 눌러 주세요');
+      try { gn67FreshGps(); } catch (e1) {}
+      return;
+    }
+    var addr = gn67LocText(); if (/확인 중/.test(addr)) addr = (pos && pos.addr) || '';
+    var url = '';
+    try { if (window.__rk815t && typeof window.__rk815t.locUrl === 'function') url = window.__rk815t.locUrl(lat, lng); } catch (e2) {}
+    if (!url) url = 'https://rekka24h.kr/rekka-24h/talk.html?loc=' + lat.toFixed(5) + ',' + lng.toFixed(5) + '&nav=1';
+    var naver = 'https://map.naver.com/p/search/' + encodeURIComponent(addr || (lat.toFixed(5) + ',' + lng.toFixed(5)));
+    var google = 'https://www.google.com/maps?q=' + lat.toFixed(6) + ',' + lng.toFixed(6);
+    var title = '렉카연대 내 위치';
+    var text = '[렉카연대] 내 위치를 보냈어요.' + (addr ? ('\n주소: ' + addr) : '') + '\n지도: ' + google + '\n네이버지도: ' + naver + '\n렉카연대 관제: ' + url;
+    try { window.__rk67Share = { lat: lat, lng: lng, addr: addr, url: url, at: now() }; } catch (e3) {}
+    function copied(ok) {
+      if (ok) gn67Toast('내 위치 주소를 복사했어요');
+      else gn67Toast('위치 링크는 아래 칸에 있어요 — 길게 눌러 복사해 주세요');
+    }
+    function copyFallback() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          var pr = navigator.clipboard.writeText(text);
+          if (pr && pr.then) { pr.then(function () { copied(true); })['catch'](function () { copied(false); }); return; }
+        }
+      } catch (e4) {}
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px';
+        document.body.appendChild(ta); ta.select(); var okc = false; try { okc = document.execCommand('copy'); } catch (e5) {}
+        document.body.removeChild(ta); copied(okc);
+      } catch (e6) { copied(false); }
+    }
+    if (typeof navigator.share === 'function') {
+      try {
+        var sh = navigator.share({ title: title, text: text, url: url });
+        if (sh && sh.then) {
+          sh.then(function () { gn67Toast('내 위치를 공유했어요'); })['catch'](function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyFallback();
+          });
+          return;
+        }
+        gn67Toast('내 위치를 공유했어요'); return;
+      } catch (e7) {}
+    }
+    copyFallback();
+  }
+  var G67_MODE_LB = { member: '등록 고객(회원)', guest: '비회원', personal: '개인' };
   /* ══ v913 121번 — 수동 접수 순서를 음성과 똑같이 ═══════════════════════════════
      · 1단계(0) = 「고장 여부(증상 선택)」 + 「전화로 상담하기」 두 갈래
      · 2단계(1) = 회원 / 개인 고객 · 비회원(가입 등록: 전화번호·차종·번호판)   · 단 등록된 분(내 정보에 전화번호 있음)은 2단계 자체가 없음 → 증상만 고르면 바로 접수 확인(단계 번호도 표시 안 함)
@@ -1248,14 +1310,20 @@
       h = '<div class="rk67-hd">' + prog(1, 3) + '<span class="rk67-ttl" id="rk67Ttl">어떤 고장인가요?</span></div>'
         + '<p class="rk67-sub">' + (reg ? '증상 하나만 누르면 내 차·번호로 바로 접수돼요.' : '고장·펑크·견인 중 맞는 것 하나를 누르면 다음으로 넘어가요.') + '</p>'
         + '<div id="rk67SymGrid" role="group" aria-label="증상 9칸">' + g + '</div>'
-        + '<a id="rk67CallAsk" class="rk67-callask" href="tel:15994984" aria-label="전화로 상담하기 — 1599-4984"><span aria-hidden="true">📞</span> 전화로 상담하기</a>';
+        + '<div class="rk67-foot">'
+        + '<a id="rk67CallAsk" class="rk67-callask" href="tel:15994984" aria-label="전화로 상담하기 — 1599-4984"><span aria-hidden="true">📞</span> 전화로 상담하기</a>'
+        + '<button type="button" id="rk67ShareLoc" class="rk67-share" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>'
+        + '</div>';
     } else if (st === 1) {
       h = '<div class="rk67-hd">' + prog(2, 3) + '<span class="rk67-ttl" id="rk67Ttl">어떤 고객이세요?</span></div>'
-        + '<p class="rk67-sub">처음이시면 개인 고객으로 가입 등록할게요.</p>'
-        + '<div id="rk67Modes" role="group" aria-label="고객 구분 선택">'
-        + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="회원 — 내 차·번호 자동 채움"><span>회원</span><small>내 차·번호 자동 채움</small></button>'
-        + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="개인 고객 · 비회원 — 전화번호·차량 가입 등록"><span>개인 고객 · 비회원</span><small>번호·차량 가입 등록</small></button>'
-        + '</div>';
+        + '<p class="rk67-sub">처음이시면 비회원·개인으로 가입 등록할게요. 급하면 바로 전화하세요.</p>'
+        + '<div id="rk67Modes" role="group" aria-label="고객 구분 선택 — 4버튼">'
+        + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="등록 고객(회원) — 내 차·번호 자동 채움"><span>등록 고객(회원)</span><small>내 차·번호 자동 채움</small></button>'
+        + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="비회원 — 번호·차량 가입 등록"><span>비회원</span><small>번호·차량 가입 등록</small></button>'
+        + '<button type="button" id="rk67ModePersonal" data-rk67mode="personal" aria-label="개인 — 번호만 넣고 바로 접수"><span>개인</span><small>번호만 넣고 바로 접수</small></button>'
+        + '<button type="button" id="rk67ModeCall" data-rk67mode="call" aria-label="렉카연대 바로 연결 — 1599-4984 전화"><span>📞 렉카연대 바로 연결</span><small>1599-4984 전화</small></button>'
+        + '</div>'
+        + '<button type="button" id="rk67ShareLoc" class="rk67-share is-big" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>';
       if (G67.guestForm) {
         h += '<div id="rk67GuestForm">'
           + '<div id="rk67Fields">'
@@ -1356,10 +1424,12 @@
   }
   function gn67PickMode(m) {
     if (!G67.open) return;
-    m = (m === 'member') ? 'member' : 'guest';
+    /* v914 (154번) — 2단계 4버튼: 등록 고객(회원) · 비회원 · 개인 · 렉카연대 바로 연결(전화) */
+    if (m === 'call') { try { location.href = 'tel:15994984'; } catch (eC0) {} return; }
+    m = (m === 'member') ? 'member' : (m === 'personal' ? 'personal' : 'guest');
     G67.mode = m;
     try { window.__rk67Pick = { mode: m, at: now() }; } catch (e0) {}
-    if (m === 'guest') { G67.guestForm = true; G67.stage = 1; gn67Render(false); return; }   /* 2단계 = 가입 등록(전화번호·차종·번호판) 입력 칸 펼침 */
+    if (m === 'guest' || m === 'personal') { G67.guestForm = true; G67.stage = 1; gn67Render(false); return; }   /* 2단계 = 가입 등록(전화번호·차종·번호판) 입력 칸 펼침 */
     G67.guestForm = false; G67.stage = 2;
     gn67Render(false);
   }

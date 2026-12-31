@@ -204,6 +204,11 @@
     pin: G('<path d="M12 21s5.6-5.2 5.6-9.6a5.6 5.6 0 1 0-11.2 0C6.4 15.8 12 21 12 21z"/><circle cx="12" cy="11.2" r="2"/>')
   };
   function KIC(k) { return IC[k] || IC.photo; }
+  /* v914 (150번) — 내 사진(프로필 사진) 올리기 버튼 = 최신형 색 유리 타일 아이콘(rk-v914-sprite · rk-cam-gal/rk-cam-shutter).
+     보류된 17번(88번 독자 아이콘 2단계) 세트는 쓰지 않는다. */
+  function LAT(sym) {
+    return '<svg class="rk101-latest-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#' + sym + '"></use></svg>';
+  }
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
@@ -585,13 +590,13 @@
               '<div class="rkhub-av-hd">' +
                 '<span class="rk101-lbl rkhub-av-lbl">프로필 아바타</span>' +
                 '<div class="rkhub-av-pick">' +
-                  '<button type="button" class="rkhub-av-btn" id="rkHubAvCam">' + IC.camera + '<span>사진 촬영</span></button>' +
-                  '<button type="button" class="rkhub-av-btn" id="rkHubAvGal">' + IC.photo + '<span>갤러리</span></button>' +
+                  '<button type="button" class="rkhub-av-btn" id="rkHubAvCam">' + LAT('rk-cam-shutter') + '<span>사진 촬영</span></button>' +
+                  '<button type="button" class="rkhub-av-btn" id="rkHubAvGal">' + LAT('rk-cam-gal') + '<span>갤러리</span></button>' +
                 '</div>' +
               '</div>' +
               /* v906 (106번) — 캐릭터 고르기: 처음엔 «직접 | 레키 | 사람 아이콘» 아이콘 3개만, 누르면 해당 목록이 펼쳐지고(LIFO) 다시 누르거나 뒤로가기로 접힘 */
               '<div class="rkhub-av-modes" id="rk101PfModes" role="tablist" aria-label="캐릭터 고르기">' +
-                '<button type="button" class="rkhub-av-mode" data-avmode="direct" role="tab" aria-selected="false">' + IC.photo + '<b>직접</b><small>내 사진</small></button>' +
+                '<button type="button" class="rkhub-av-mode" data-avmode="direct" role="tab" aria-selected="false">' + LAT('rk-cam-gal') + '<b>직접</b><small>내 사진</small></button>' +
                 '<button type="button" class="rkhub-av-mode" data-avmode="rekki" role="tab" aria-selected="false"><img src="assets/rekki-avatars/r01_official_blue.webp" alt="" width="44" height="44" draggable="false"><b>레키</b><small>' + PF_RK_AVATARS.length + '종</small></button>' +
                 '<button type="button" class="rkhub-av-mode" data-avmode="people" role="tab" aria-selected="false"><img src="assets/avatars3d/01_cheeky_wink_tongue.webp" alt="" width="44" height="44" draggable="false"><b>사람 아이콘</b><small>' + PF_AVATARS.length + '종</small></button>' +
               '</div>' +
