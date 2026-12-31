@@ -131,6 +131,11 @@
   function ytPositions(W, HH, n) {
     var gap = 4, pos = [], i;
     if (n <= 1) {
+      /* v910 (#234689) — Ютуб «전체» 모드(100%) 는 영상이 플레이어 영역을 꽉 채운다(위아래 검은 빈 배경 0) */
+      if (ytMode() === 'full') {
+        /* 전체 모드: 래퍼가 화면 폭 100%(W+20) 라서 영상도 그 폭·높이를 꽉 채운다 */
+        return { lay: 'one', pos: [{ x: 0, y: 0, w: W + 20, h: HH }] };
+      }
       var ph = Math.min(HH, W * 9 / 16), pw = ph * 16 / 9;
       if (pw > W) { pw = W; ph = pw * 9 / 16; }
       return { lay: 'one', pos: [{ x: (W - pw) / 2, y: (HH - ph) / 2, w: pw, h: ph }] };

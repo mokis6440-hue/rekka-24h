@@ -1,0 +1,141 @@
+/*! rk-v910-cleanup.css — v910 정리(로컬 전용 · 푸시·배포 없음)
+   A. 유튜브 화면 + 옛 떠다니는 버튼·찌꺼기 전 화면 삭제
+   B. 척척이 12/31 오후 점검 7건 수리
+   D. 내 정보 정리(가입·사용설명서·연락처 → 관리자 영역 · 불편사항 헤더 알약 · 화면 설정)
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ══ A1. 오른쪽 떠다니는 «파란 1» 원터치 분할 · «주황 자물쇠» 관리자 실행 버튼 — 전 화면 숨김
+        (기능은 내 정보 > 관리 도구 «◫ 원터치 분할» · «🔒 관리자 실행» 버튼 그대로 유지) ══ */
+html body #rk99SplitFab,
+html body #rk99EntryFab{ display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* ══ A2-2. 빗줄기·눈 같은 날씨 효과는 «홈 배경»에만 — 유튜브·지도·문서 화면 위 금지 ══ */
+html:not([data-rko="home"]) #rk849Sky,
+html:not([data-rko="home"]) #talkWx{ display: none !important; visibility: hidden !important; }
+
+/* ══ A2-1. 유튜브 «전체» 모드 — 영상이 플레이어 영역을 꽉 채움(위아래 검은 빈 배경 0) ══ */
+html[data-rk848-yt="full"] body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap[data-splitn="1"] #ytFrame{
+  left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  right: auto !important; bottom: auto !important; border-radius: 0 !important; transform: none !important;
+}
+/* ══ A2-3. 아래쪽 «⧉ 반반으로» 버튼 제거 — 위 «전체 | 반반» 토글 한 곳으로 통일 ══ */
+html body #ytPlayerWrap #rk848YtBack,
+html body #rk848YtBack{ display: none !important; }
+
+/* ══ B7. 말풍선 왼쪽 «빈 원»(레키 아바타 링 .rk842-avring) 제거 — 첫 글자 가림 0 ══ */
+html body #bubbles .tr-msg.ai > .rk842-avring{ display: none !important; }
+html body #bubbles .tr-msg.ai > .tr-bub{ min-width: 0 !important; }
+
+/* ══ D-0. 홈 맨 위 줄(상단 바: 홈 · 날씨 · 관리자 알림 · 가 보통 · 새로고침 · 자동) 숨김
+        → 설정은 내 정보 «화면 설정» 섹션으로 이동 · 홈 카드는 맨 위까지 시원하게 확장 ══ */
+html[data-rk860t][data-rko="home"] body #talkRoot #trAppbar,
+html[data-rko="home"] body #talkRoot #trAppbar{ display: none !important; }
+html[data-rko="home"] #talkRoot{ --rk910-top: 0px; }
+
+/* ══ D-1. 내 정보 헤더 — «불편사항» 알약 버튼 (제목과 ✕ 사이 빈자리) ══ */
+#rk101Profile .rk101-hd{ gap: 6px; }
+#rk101Profile .rk101-hd-tx{ min-width: 0; flex: 1 1 auto; }
+#rk910FbPill{
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  height: 30px; padding: 0 11px 0 8px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 100%);
+  border: 1.5px solid #7dd3fc; color: #075985;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; line-height: 1;
+  box-shadow: 0 4px 10px -6px rgba(14, 116, 180, .55), inset 0 1px 0 #fff;
+  -webkit-tap-highlight-color: transparent; cursor: pointer;
+}
+#rk910FbPill:active{ transform: scale(.96); }
+#rk910FbPill svg{ width: 17px; height: 17px; display: block; }
+
+/* ══ D-2. 내 정보 본문 카드 순서·구역 구분 (일반 고객 = 밝은 블루·화이트 / 관리자 = 은은한 구분 테두리·배지) ══ */
+#rkHubHubBody > .rk101-pcard{ border-radius: 18px; }
+
+/* 1번 «가입 · 내 차량 · 사업자 등록» — 첫 화면 제일 위 */
+#rkHubHubBody > .rk101-pcard.rk910-join{ border: 1.5px solid #7dd3fc; box-shadow: 0 10px 24px -18px rgba(2, 132, 199, .65); }
+/* 2번 «사용설명서» — 큰 제목 접기/펼치기 */
+#rkHubHubBody > .rk101-pcard.rk910-guide{ padding-top: 10px; padding-bottom: 10px; }
+.rk910-gtoggle{
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 48px;
+  padding: 8px 6px; border: 0; background: transparent; text-align: left; cursor: pointer;
+  font-family: inherit; color: #0b3a5c; -webkit-tap-highlight-color: transparent;
+}
+.rk910-gtoggle .rk910-gico{ flex: 0 0 24px; display: inline-flex; width: 24px; height: 24px; }
+.rk910-gtoggle .rk910-gico svg{ width: 24px; height: 24px; display: block; }
+.rk910-gtoggle b{ font-size: 17.5px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; }
+.rk910-gtoggle .rk910-gar{ margin-left: auto; font-size: 13px; font-weight: 900; color: #0369a1; white-space: nowrap; }
+.rk910-guide .rkhub-use-list{ margin-top: 2px; }
+.rk910-guide .rkhub-use-list[hidden]{ display: none !important; }
+.rk910-gopen[hidden]{ display: none !important; }
+.rk910-guide .rkhub-use-hd-old{ display: none !important; }
+.rk910-gopen{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: 44px; margin-top: 8px; border-radius: 14px;
+  border: 1.5px solid #7dd3fc; background: linear-gradient(160deg, #e0f2fe, #f0f9ff);
+  color: #075985; font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer;
+}
+.rk910-gopen svg{ width: 18px; height: 18px; display: block; }
+
+/* 연락처·내 기록 — 밝은 화이트 카드 */
+#rkHubHubBody > .rk101-pcard.rk910-contacts{ background: #fff; }
+
+/* «화면 설정» 섹션 */
+#rk910Settings{ }
+.rk910-set-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.rk910-set-btn{
+  display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 7px 10px;
+  border-radius: 14px; border: 1.5px solid #dbeafe; background: #f8fbff; color: #0b3a5c;
+  font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.rk910-set-btn:active{ transform: scale(.97); }
+.rk910-set-btn .rk910-sv{ margin-left: auto; font-size: 12px; font-weight: 900; color: #0369a1; white-space: nowrap; }
+.rk910-set-btn svg{ width: 20px; height: 20px; flex: 0 0 20px; display: block; }
+
+/* 관리자 전용 영역 — 은은한 구분(테두리·배지) */
+#rkHubHubBody > .rk910-admzone{
+  position: relative;
+  border: 1.5px dashed #fbbf24 !important;
+  background: linear-gradient(180deg, #fffdf5 0%, #fffaf0 100%) !important;
+}
+#rk910AdmBadge{
+  position: absolute; top: -10px; left: 12px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 9px; border-radius: 999px;
+  background: linear-gradient(160deg, #fde68a 0%, #fbbf24 100%);
+  border: 1px solid #f59e0b; color: #78350f; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+  box-shadow: 0 3px 8px -4px rgba(180, 83, 9, .55);
+}
+
+/* 지금 돌아가는 상황 — 제목 한 줄(…황 줄바꿈 0) + 우측 알약 «관리자 · N건» */
+#rk907SitCard .rk907-sit-hd{ flex-wrap: nowrap !important; align-items: center !important; gap: 6px !important; }
+#rk907SitCard .rk907-sit-hd b{ white-space: nowrap !important; flex: 0 0 auto !important; font-size: 16.5px !important; letter-spacing: -.5px; }
+#rk907SitCard .rk907-sit-sub{ flex: 0 1 auto !important; min-width: 0; margin-left: auto; white-space: nowrap !important; font-size: 11px !important; padding: 4px 8px !important; }
+/* 1~5 쉬운 설명 카드 — 기본 접힘 */
+#rk907SitCard .rk907-sit-flow[hidden]{ display: none !important; }
+#rk907FlowToggle{
+  display: flex; align-items: center; gap: 7px; width: 100%; min-height: 40px; margin-top: 6px;
+  padding: 6px 10px; border-radius: 12px; border: 1.5px solid #e2eefb; background: #f8fbff;
+  color: #0b3a5c; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk907FlowToggle .rk910-far{ margin-left: auto; font-size: 11.5px; font-weight: 800; color: #4d7193; }
+
+/* ══ D-3. 하단 «내 정보» 글씨 앞 점등(관리자 실행 초록 · 새로고침 파랑/노랑) — 세로 2단 ══ */
+.rk910-adots{ display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-right: 4px; vertical-align: middle; }
+.rk910-adots i{ display: block; width: 6px; height: 6px; border-radius: 50%; }
+.rk910-adots i[hidden], .rk910-adots[hidden]{ display: none !important; }
+.rk910-adots i.rk910-d-admin{ background: #22c55e; box-shadow: 0 0 5px rgba(34, 197, 94, .8); }
+.rk910-adots i.rk910-d-new{ background: #3b82f6; box-shadow: 0 0 5px rgba(59, 130, 246, .85); animation: rk910DotPulse 1.6s ease-in-out infinite; }
+@keyframes rk910DotPulse{ 0%,100%{ opacity: 1; } 50%{ opacity: .35; } }
+#rk101PfTitle.rk910-hasadm::before{
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%;
+  background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, .85); vertical-align: middle;
+}
+
+/* ══ D-4. 홈 첫 카드 «출동접수» 고정 + 뉴스 티커(제목 바로 밑 한 줄, 2번만 흘리고 숨김) ══ */
+html body #pfDeck .tr-pf-card .tr-pf-lb > .rk910-ticker{ display: block !important; max-width: 100%; width: 100%; height: 16px; min-height: 16px; margin-top: 2px; overflow: hidden; line-height: 16px; visibility: visible !important; opacity: 1 !important; }
+html body #pfDeck .tr-pf-card .tr-pf-lb > .rk910-ticker[hidden]{ display: none !important; }
+.rk910-ticker i{ display: inline-block; padding-left: 100%; white-space: nowrap; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: -.2px; color: #0369a1; animation: rk910Tick 7s linear 0s 2 both; }
+.rk910-ticker.is-done{ display: none !important; }
+@keyframes rk910Tick{ from{ transform: translateX(0); } to{ transform: translateX(-100%); } }
+html[data-rko="home"] .tr-pf-card .tr-pf-lb b{ white-space: nowrap; }

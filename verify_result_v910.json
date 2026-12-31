@@ -1,0 +1,294 @@
+{
+ "pass": 48,
+ "total": 48,
+ "rows": [
+  {
+   "spec": "412x915",
+   "name": "홈 카드 6장 — car·feedback·guide 숨김",
+   "ok": true,
+   "detail": "['ai', 'wipdispatch', 'set:docs', 'set:rest', 'cctv', 'tr']"
+  },
+  {
+   "spec": "412x915",
+   "name": "홈 첫 카드 = 출동접수(wipdispatch) 고정",
+   "ok": true,
+   "detail": "wipdispatch"
+  },
+  {
+   "spec": "412x915",
+   "name": "홈 상단 바(홈·날씨·관리자 알림·가 보통·새로고침·자동) 숨김",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "spec": "412x915",
+   "name": "홈에서 떠다니는 파란 분할(1)·주황 자물쇠 버튼 숨김",
+   "ok": true,
+   "detail": "('none', 'none')"
+  },
+  {
+   "spec": "412x915",
+   "name": "홈 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915",
+   "name": "유튜브 «전체» — 영상이 플레이어 영역을 꽉 채움(검은 빈 배경 0)",
+   "ok": true,
+   "detail": "{'frame': {'t': 83, 'l': 1, 'w': 410, 'h': 755}, 'wrap': {'t': 82, 'l': 0, 'w': 412, 'h': 755}, 'splitn': '1', 'hyt': 'full', 'fabSplit': 'none', 'fabEntry': 'none', 'back': 'none', 'mode': 'flex', 'modeBtns': ['전체:true', '반반:false'], 'sky': 'none', 'wx': 'none', 'rko': 'youtube'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "유튜브 화면 오른쪽 파란 분할·주황 자물쇠 버튼 0",
+   "ok": true,
+   "detail": "('none', 'none')"
+  },
+  {
+   "spec": "412x915",
+   "name": "아래 «반반으로» 중복 버튼 0 · 위 «전체|반반» 한 곳만",
+   "ok": true,
+   "detail": "('none', 'flex', ['전체:true', '반반:false'])"
+  },
+  {
+   "spec": "412x915",
+   "name": "유튜브 화면 위 빗줄기·날씨 효과 0 (홈 배경 한정)",
+   "ok": true,
+   "detail": "('none', 'none', 'youtube')"
+  },
+  {
+   "spec": "412x915",
+   "name": "유튜브 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915",
+   "name": "뉴스 티커 — 출동접수 제목 밑 한 줄로 흐름(2회 반복 후 숨김)",
+   "ok": true,
+   "detail": "{'hidden': False, 'h': 16, 'txt': '오늘 오후 서울·경기 곳곳에 눈이 내', 'anim': '2'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "긴급 공지 ON → 공지사항 TV 자동 전환 · OFF → 출동접수 복귀",
+   "ok": true,
+   "detail": "({'r': 'switched', 'active': 'ai'}, {'r': 'off', 'active': 'wipdispatch'})"
+  },
+  {
+   "spec": "412x915",
+   "name": "같은 공지 ID 재접속 → 자동 전환 안 함(출동접수 고정)",
+   "ok": true,
+   "detail": "{'r': 'seen', 'active': 'wipdispatch'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "말풍선 왼쪽 «빈 원»(rk842-avring) 제거",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "spec": "412x915",
+   "name": "말풍선 첫 글자 안 잘림 (첫 글자 왼쪽 ≥ 말풍선 안쪽 여백 안)",
+   "ok": true,
+   "detail": "{'ringDisp': 'none', 'bubble': {'l': 12, 't': 95, 'w': 336}, 'char': {'l': 25, 'w': 16}, 'padL': '12px', 'txt': '레키 여기 있어요! 길 위에서'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "말풍선 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915",
+   "name": "위치 미연결 — 관제 초록불(1차 5km 반경 이내 관제 중) 숨김",
+   "ok": true,
+   "detail": "{'noloc': True, 'pos': None, 'pinVis': False, 'pinDisp': 'none', 'radarVis': False, 'radarHidden': False, 'radarTx': ''}"
+  },
+  {
+   "spec": "412x915",
+   "name": "위치 미연결 — 가짜 핀(#gnPin) 숨김",
+   "ok": true,
+   "detail": "{'noloc': True, 'pos': None, 'pinVis': False, 'pinDisp': 'none', 'radarVis': False, 'radarHidden': False, 'radarTx': ''}"
+  },
+  {
+   "spec": "412x915",
+   "name": "바로출동 위치 미연결 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915",
+   "name": "바로출동 ← 버튼 1탭 → 홈 복귀",
+   "ok": true,
+   "detail": "{'goNow': False, 'hidden': True, 'view': 'home', 'rko': 'home'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "뒤로가기(LIFO) → rk67 접수 1겹 → 바로출동 1겹 차례로 닫히고 홈 복귀",
+   "ok": true,
+   "detail": "[{'goNow': True, 'hidden': False, 'rko': 'gonow', 'path': ['gn', 'rk67']}, {'goNow': False, 'hidden': True, 'rko': 'home', 'path': []}]"
+  },
+  {
+   "spec": "412x915",
+   "name": "뒤로가기 후 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915",
+   "name": "내 정보 헤더 — «내 정보 · 불편사항 알약 · ✕» (한 줄, 알약 잘림 0)",
+   "ok": true,
+   "detail": "{'txt': '불편사항', 'w': 93, 'l': 256, 'r': 349, 'h': 30, 'nowrap': 'nowrap'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "내 정보 1번 «가입 · 내 차량 · 사업자 등록»",
+   "ok": true,
+   "detail": "['rk910-join', 'rk910-guide', 'rk910-contacts']"
+  },
+  {
+   "spec": "412x915",
+   "name": "내 정보 2번 «사용설명서» — 기본 접힘",
+   "ok": true,
+   "detail": "('rk910-guide', True)"
+  },
+  {
+   "spec": "412x915",
+   "name": "내 정보 3번 «연락처 · 내 기록»",
+   "ok": true,
+   "detail": "['rk910-join', 'rk910-guide', 'rk910-contacts']"
+  },
+  {
+   "spec": "412x915",
+   "name": "지금 돌아가는 상황 — 제목 한 줄(줄바꿈 0) · 우측 알약 «관리자 · 6건»",
+   "ok": true,
+   "detail": "({'txt': '🚦 지금 돌아가는 상황', 'h': 23, 'nowrap': 'nowrap'}, '관리자 · 6건')"
+  },
+  {
+   "spec": "412x915",
+   "name": "1~5 쉬운 설명 기본 접힘 · «▸ 출동 진행 순서 보기» 토글",
+   "ok": true,
+   "detail": "(True, '▸ 출동 진행 순서 보기 1~5 쉬운 설명')"
+  },
+  {
+   "spec": "412x915",
+   "name": "관리자 영역 구분 배지·테두리 · 하단 «내 정보» 초록 점",
+   "ok": true,
+   "detail": "('🔐 관리자 전용', [{'cls': 'rk910-d-admin', 'hidden': False}, {'cls': 'rk910-d-new', 'hidden': True}])"
+  },
+  {
+   "spec": "412x915",
+   "name": "«화면 설정» 섹션(글씨·밝기·새로고침·날씨)",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "spec": "412x915",
+   "name": "내 정보 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915",
+   "name": "사용설명서 펼침 → 핵심 4줄 + «전체 사용설명서 열기»",
+   "ok": true,
+   "detail": "{'hidden': False, 'h': 108, 'openBtn': '전체 사용설명서 열기'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "«전체 사용설명서 열기» → 사용설명서 화면 열림",
+   "ok": true,
+   "detail": "{'guide': True, 'rko': 'guide'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "«불편사항» 알약 → 기존 피드백 화면 열림",
+   "ok": true,
+   "detail": "{'on': True, 'disp': 'flex'}"
+  },
+  {
+   "spec": "412x915",
+   "name": "가입하기 → 7가지 유형 전부(개인고객·차주/운전자·견인 업체·물류/법인·탁송·공업사/정비소·기타)",
+   "ok": true,
+   "detail": "{'open': True, 'n': 7, 'lb': ['개인고객 등록증 ›', '차주 · 운전자 사', '견인 업체 등록증 ', '물류 · 법인 사업', '탁송 이름 · 전화', '공업사 · 정비소 ', '기타 업종 자동분류']}"
+  },
+  {
+   "spec": "412x915",
+   "name": "가입 흐름 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "412x915/customer",
+   "name": "일반 고객 내 정보 — 관리자 카드·관리자 점 0% · 불편사항 알약 유지",
+   "ok": true,
+   "detail": "{'sit': False, 'sitInDom': True, 'menu': False, 'admBadge': False, 'kids': ['rk910-join', 'rk910-guide', 'rk910-contacts', 'rk910Settings', 'rk907SitCard', 'rk91Card', 'rk91Docs', 'rk101-pcard', 'rk101-pcard', 'rk101-pnote'], 'pill': True, 'dots': 0, 'titleAdm': False}"
+  },
+  {
+   "spec": "412x915/customer",
+   "name": "일반 고객 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "360x700",
+   "name": "홈 카드 6장 · 첫 카드 출동접수 · 상단 바 숨김 · 떠다니는 버튼 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'vis': ['ai', 'wipdispatch', 'set:docs', 'set:rest', 'cctv', 'tr'], 'active': 'wipdispatch', 'app': 'none', 'f1': 'none', 'f2': 'none', 'sw': 360, 'iw': 360}"
+  },
+  {
+   "spec": "360x700",
+   "name": "유튜브 «전체» — 영상 꽉 채움 · 반반으로 0 · 날씨 0 · 분할 버튼 0",
+   "ok": true,
+   "detail": "{'f': {'t': 83, 'l': 1, 'w': 358, 'h': 540}, 'w': {'t': 82, 'l': 0, 'w': 360, 'h': 540}, 'hyt': 'full', 'back': 'none', 'mode': 'flex', 'sky': 'none', 'fab': 'none'}"
+  },
+  {
+   "spec": "360x700",
+   "name": "내 정보 — 가입→사용설명서→연락처 순서 · 불편사항 알약 한 줄 · 제목 한 줄 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'kids': ['rk910-join', 'rk910-guide', 'rk910-contacts'], 'pillW': 93, 'pillRight': 297, 'x': 303, 'titleH': 23, 'sw': 360, 'iw': 360}"
+  },
+  {
+   "spec": "360x700",
+   "name": "pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "1280x720",
+   "name": "홈 카드 6장 · 첫 카드 출동접수 · 상단 바 숨김 · 떠다니는 버튼 0 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'vis': ['ai', 'wipdispatch', 'set:docs', 'set:rest', 'cctv', 'tr'], 'active': 'wipdispatch', 'app': 'none', 'f1': 'none', 'f2': 'none', 'sw': 1280, 'iw': 1280}"
+  },
+  {
+   "spec": "1280x720",
+   "name": "유튜브 «전체» — 영상 꽉 채움 · 반반으로 0 · 날씨 0 · 분할 버튼 0",
+   "ok": true,
+   "detail": "{'f': {'t': 83, 'l': 1, 'w': 1278, 'h': 560}, 'w': {'t': 82, 'l': 0, 'w': 1280, 'h': 560}, 'hyt': 'full', 'back': 'none', 'mode': 'flex', 'sky': 'none', 'fab': 'none'}"
+  },
+  {
+   "spec": "1280x720",
+   "name": "내 정보 — 가입→사용설명서→연락처 순서 · 불편사항 알약 한 줄 · 제목 한 줄 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'kids': ['rk910-join', 'rk910-guide', 'rk910-contacts'], 'pillW': 93, 'pillRight': 845, 'x': 851, 'titleH': 23, 'sw': 1280, 'iw': 1280}"
+  },
+  {
+   "spec": "1280x720",
+   "name": "pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "spec": "pin",
+   "name": "기본 파란 핀 가운데 점 — 흰색 대신 빨간색(#EF4444~#E11D2E) 펄스 라이브 불빛",
+   "ok": true,
+   "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 52\" "
+  },
+  {
+   "spec": "pin",
+   "name": "레키 아이콘·큰 링 없음 — 가운데 점 펄스만",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

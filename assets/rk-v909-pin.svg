@@ -1,4 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 52" width="40" height="52">
+  <!-- v910 (#234750·#234761) — 기본 파란 지도 핀 가운데 «빨간 라이브 불빛 점»이 은은하게 펄스로 반짝임 -->
   <path d="M20 2.5C10.9 2.5 3.5 9.9 3.5 19c0 12.8 16.5 30.5 16.5 30.5S36.5 31.8 36.5 19C36.5 9.9 29.1 2.5 20 2.5z" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="20" cy="19" r="6.4" fill="#ffffff"/>
+  <!-- 바깥 은은한 빨강 불빛 숨결 -->
+  <circle cx="20" cy="19" r="6.2" fill="#EF4444" opacity=".45">
+    <animate attributeName="r" values="5.6;10.2;5.6" dur="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".5;0;.5" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <!-- 가운데 빨간 라이브 점 -->
+  <circle cx="20" cy="19" r="4.8" fill="#EF4444">
+    <animate attributeName="fill" values="#EF4444;#E11D2E;#EF4444" dur="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="4.6;5.6;4.6" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <!-- 반짝임 하이라이트 -->
+  <circle cx="18.4" cy="17.4" r="1.5" fill="#ffffff" opacity=".92">
+    <animate attributeName="opacity" values=".92;.35;.92" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
 </svg>

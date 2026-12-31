@@ -78,9 +78,13 @@
         log('NationTap', { ok: ok, at: now() });
       });
     }
-    /* 3색 점등 관제 배지 — 항상 표시 (1차 5km 반경 이내 관제 중) */
+    /* 3색 점등 관제 배지 — 항상 표시 (1차 5km 반경 이내 관제 중)
+       v910 (#234718 4) — 위치 미연결(GPS 없음 · __goNowPos 없음)이면 «관제 중» 초록불·문구를 켜지 않는다(연결 후 표시) */
     var st = id('dvRadarStatus'), tx = id('dvRadarTx');
-    if (st && tx) {
+    var _noLoc840 = true;
+    try { var _gp840 = window.__goNowPos; _noLoc840 = !(_gp840 && isFinite(_gp840.lat) && isFinite(_gp840.lng)); } catch (eNL840) {}
+    try { var _gn840 = id('goNow'); if (_gn840) _gn840.classList.toggle('rk906-noloc', _noLoc840); } catch (eNL841) {}
+    if (st && tx && !_noLoc840) {
       var cur = String(tx.textContent || '').replace(/\s+/g, ' ').trim();
       var cls = st.className || '';
       var lv = /is-l3/.test(cls) ? 3 : (/is-l2/.test(cls) ? 2 : 1);

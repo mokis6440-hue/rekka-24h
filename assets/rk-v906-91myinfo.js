@@ -497,7 +497,8 @@
     var d = docsState();
     setTile('quotes', d.quotes, d.lastQuote ? (d.lastQuote.date ? d.lastQuote.date.slice(5).replace('-', '.') : '') + (d.lastQuote.total ? ' · ' + won(d.lastQuote.total) + '원' : '') : (d.quotesMonth ? '이번 달 ' + d.quotesMonth + '건' : '기록 없음'));
     setTile('worklog', d.worklog, d.worklog ? '미수 ' + d.worklogUnpaid + '건 · 이번 달 ' + d.worklogMonth + '건' : '기록 없음');
-    setTile('ride', d.ride, d.ride ? '이번 달 ' + d.rideMonth + '건' : '기록 없음');
+    /* v910 (#235316) — 라이드 청구·정산: 이 폰에 저장된 라이드 장부(entry_*)가 0이면 «가짜 0건» 대신 «동기화 확인 필요» */
+    setTile('ride', d.ride, d.ride ? '이번 달 ' + d.rideMonth + '건' : '동기화 확인 필요');
     setTile('dispatch', d.dispatchTotal, d.dispatchTotal ? '오늘 ' + d.dispatchToday + '건 · 진행 ' + d.dispatchActive + '건' : (S.listOk ? '접수 0건' : '기록 없음'));
     var sy = id('rk91DocsSync'); if (sy) sy.textContent = S.lastAt ? hm(S.lastAt) + ' 갱신' : '';
   }
@@ -506,7 +507,8 @@
     if (!el) return;
     el.classList.toggle('is-empty', !n);
     var nEl = el.querySelector('.n'), sEl = el.querySelector('.s');
-    if (nEl) nEl.innerHTML = won(n) + '<small>건</small>';
+    var needSync = (!n && sub && /확인 필요/.test(String(sub)));
+    if (nEl) nEl.innerHTML = needSync ? '<small>동기화 확인</small>' : (won(n) + '<small>건</small>');
     if (sEl) sEl.textContent = sub || (n ? '' : '기록 없음');
   }
 

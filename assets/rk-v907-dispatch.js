@@ -1273,7 +1273,7 @@
     var adm = isAdmin();
     card.setAttribute('data-admin', adm ? '1' : '0');
     var html = adm
-      ? '<div class="rk907-sit-hd"><b>🚦 지금 돌아가는 상황</b><span class="rk907-sit-sub" id="rk907SitSub">관리자 전용 · 실시간</span></div>'
+      ? '<div class="rk907-sit-hd"><b>🚦 지금 돌아가는 상황</b><span class="rk907-sit-sub" id="rk907SitSub">관리자 · 실시간</span></div>'
       : '<div class="rk907-sit-hd"><b>🔧 관리 도구</b><span class="rk907-sit-sub">내 정보</span></div>';
     if (adm) {
       html += '<div class="rk907-sit-cnt" id="rk907SitCnt">'
@@ -1281,9 +1281,10 @@
         + '<div class="c is-asg"><b>배정</b><em id="rk907CA">0</em></div>'
         + '<div class="c is-run"><b>출동 중</b><em id="rk907CR">0</em></div>'
         + '<div class="c is-done"><b>완료</b><em id="rk907CD">0</em></div></div>'
-        + '<ol class="rk907-sit-flow" id="rk907SitFlow">' + SIT_FLOW.map(function (x) {
+        + '<ol class="rk907-sit-flow" id="rk907SitFlow" hidden>' + SIT_FLOW.map(function (x) {
           return '<li><span class="num">' + x[0] + '</span><div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></li>';
-        }).join('') + '</ol>';
+        }).join('') + '</ol>'
+        + '<button type="button" class="rk910-flowtoggle" id="rk907FlowToggle" aria-expanded="false" aria-controls="rk907SitFlow"><span>▸ 출동 진행 순서 보기</span><i class="rk910-far">1~5 쉬운 설명</i></button>';
     } else {
       /* 일반 고객에게는 «지금 돌아가는 상황» 판 0% — 도구 버튼만 */
       html += '';
@@ -1308,7 +1309,7 @@
       if (b) b.textContent = String(n.asg);
       if (c) c.textContent = String(n.run);
       if (d) d.textContent = String(n.done);
-      if (s) s.textContent = '관리자 전용 · 지금 ' + (n.nw + n.asg + n.run + n.done) + '건';
+      if (s) s.textContent = '관리자 · ' + (n.nw + n.asg + n.run + n.done) + '건';
     } catch (e) {}
   }
   function onSitTool(act) {
