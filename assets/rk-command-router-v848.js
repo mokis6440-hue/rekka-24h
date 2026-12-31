@@ -918,13 +918,23 @@
     return false;
   }
 
+  /* v915 (155번) — «새로운이미지로꾸며줘» 같은 이미지·꾸미기 요청이 초기화(help) 룰에 가로채이지 않게.
+     «새로/새로운» 이 이미지·꾸미기·변경과 함께 나오면 대화 초기화가 아니라 꾸미기 요청으로 본다. */
+  function isImageDecorateReq(text) {
+    var c = String(text || '').replace(/\s+/g, '').toLowerCase();
+    if (!c) return false;
+    var img = /(이미지|사진|그림|아이콘|배경|포스터|썸네일|로고|카드|화면|앱|전체)/.test(c);
+    if (!img) return false;
+    return /(꾸미|꾸며|꾸밈|데코|바꿔|바꾸|변경|교체|새로운|새로|새이미지|리뉴얼|입혀|적용|만들)/.test(c);
+  }
+
   function match(text) {
     var raw = norm(text);
     var t = normalizeDialect(text);
     var c = compact(t);
     if (!raw) return null;
-    /* 초기화: 새로/처음부터/취소/다른 거 */
-    if (/(새로|처음부터|취소|다른 거|다른거)/.test(t) && !/(요금|얼마)/.test(t)) {
+    /* 초기화: 새로/처음부터/취소/다른 거 — 단, 이미지·꾸미기 요청은 가로채지 않는다 (v915 155번) */
+    if (/(새로|처음부터|취소|다른 거|다른거)/.test(t) && !/(요금|얼마)/.test(t) && !isImageDecorateReq(raw) && !isImageDecorateReq(t)) {
       resetContext();
       return { id: 'help', name: '도움말', act: '', reply: '네, 앞 내용은 지웠어요. 무엇을 도와드릴까요?' };
     }
@@ -1094,7 +1104,7 @@
     return r;
   }
 
-  var api = { registry: REGISTRY, match: match, parseCameraCommand: parseCameraCommand, tryHandle: tryHandle, parseQuoteRoute: parseQuoteRoute, normalizeDialect: normalizeDialect, resetContext: resetContext, getContext: function () { return liveContext(); }, recordLearningCandidate: recordLearningCandidate, recordLearningEvent: recordLearningEvent, getLearningCandidates: getLearningCandidates, approveLearningCandidate: approveLearningCandidate, runLearningRegression: runLearningRegression, analyzeDamagePuzzle: analyzeDamagePuzzle, analyzeWinchUse: analyzeWinchUse, analyzeRescueUnits: analyzeRescueUnits, analyzePhotoOverlap: analyzePhotoOverlap, identifyVehicles: identifyVehicles, compareVehicleObservation: compareVehicleObservation, vehicleIdentityFields: VEHICLE_IDENTITY_FIELDS, confirmCraneUnits: confirmCraneUnits, buildRescueDocuments: buildRescueDocuments, rescueUnitRange: RESCUE_UNIT_RANGE, damageParts: DAMAGE_PARTS, detectSpecialVehicle: detectSpecialVehicle, specialVehicleTypes: SPECIAL_VEHICLE_TYPES, autoSurchargeForQuote: autoSurchargeForQuote, standardBasis: STANDARD_BASIS, approveAndInject: approveAndInject, approvedInjections: APPROVED_INJECTIONS, getApprovedLearning: function () { return approvedMap; } };
+  var api = { registry: REGISTRY, match: match, isImageDecorateReq: isImageDecorateReq, parseCameraCommand: parseCameraCommand, tryHandle: tryHandle, parseQuoteRoute: parseQuoteRoute, normalizeDialect: normalizeDialect, resetContext: resetContext, getContext: function () { return liveContext(); }, recordLearningCandidate: recordLearningCandidate, recordLearningEvent: recordLearningEvent, getLearningCandidates: getLearningCandidates, approveLearningCandidate: approveLearningCandidate, runLearningRegression: runLearningRegression, analyzeDamagePuzzle: analyzeDamagePuzzle, analyzeWinchUse: analyzeWinchUse, analyzeRescueUnits: analyzeRescueUnits, analyzePhotoOverlap: analyzePhotoOverlap, identifyVehicles: identifyVehicles, compareVehicleObservation: compareVehicleObservation, vehicleIdentityFields: VEHICLE_IDENTITY_FIELDS, confirmCraneUnits: confirmCraneUnits, buildRescueDocuments: buildRescueDocuments, rescueUnitRange: RESCUE_UNIT_RANGE, damageParts: DAMAGE_PARTS, detectSpecialVehicle: detectSpecialVehicle, specialVehicleTypes: SPECIAL_VEHICLE_TYPES, autoSurchargeForQuote: autoSurchargeForQuote, standardBasis: STANDARD_BASIS, approveAndInject: approveAndInject, approvedInjections: APPROVED_INJECTIONS, getApprovedLearning: function () { return approvedMap; } };
   global.RkCommandRouter = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7324,17 +7324,22 @@
     /* v860 2차 — 이번 턴 답변(견적·명령 직답)이 이미 끝났는데 늦게 도착한 AI 스트림 조각이
        «새 말풍선»을 하나 더 만들던 잔상 제거 (유령 말풍선 0) */
     var streamDone = { v: false };
+    /* v915 (160번) — 문장 단위 선(先)TTS 컨트롤러(스트림 delta → 문장 경계 즉시 /api/tts 재생) */
+    var spt = null;
+    try { spt = sptBegin({}); } catch (eSptB0) { spt = null; }
     var aiOnDelta = function (fullTxt) {
       if (streamDone.v) return;
       try { if (fullTxt) { fullTxt = rk860bStripPromo(fullTxt); setTypingPreview(fullTxt); try { window.__talkStreamPreview = (window.__talkStreamPreview || 0) + 1; window.__talkStreamFirst = String(fullTxt).slice(0, 80); } catch (eS1) {} } } catch (eS2) {}
+      try { if (spt) sptPush(spt, fullTxt); } catch (eSptP0) {}
     };
     var pAi = preemptTk ? null : aiChatFetch(Object.assign({ query: text, sid: SID, ver: 'talk-test-810', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits), 32000, aiOnDelta);
 
     try {
       var intent = await pIntent;
-      if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
+      if (gen !== state.chatGen) { try { streamDone.v = true; if (spt) sptCancel('gen'); } catch (eSptG) {} if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       /* v858 — /api/intent 실패 시에만 로컬 유튜브 정규식 폴백 */
       if (rk858YtPre && (!intent || !intent.ok)) {
+        try { if (spt) sptCancel('yt'); } catch (eSptYt) {}
         if (preemptTk && loading.token === preemptTk) cancelLoading();
         showTyping('유튜브에서 찾는 중');
         var ytSrcTextF = '유튜브에서 ' + text;
@@ -7369,6 +7374,7 @@
         act = applyLocalOnly(text);
       }
       if (act) {
+        try { if (spt) sptCancel('act'); } catch (eSptAct) {}
         /* v858 — 구조화 견적·유튜브 제어는 화면 전환이 없어 선점 로딩 카드를 여기서 닫는다 */
         if (act.kind === 'v858quote' || act.kind === 'v858ytresume' || act.kind === 'v858ytopen') { try { if (preemptTk) cancelLoading(); } catch (eCl858) {} }
         /* 위 화면 명령은 결과까지 확인해서 또박또박 답한다 */
@@ -7384,7 +7390,7 @@
       if (!pAi) pAi = aiChatFetch(Object.assign({ query: qCorrected, sid: SID, ver: 'talk-test-810', locationName: DEFAULT_LOC.name, history: prior, voice: (state.lastVia === 'voice') ? 1 : 0, via: state.lastVia || 'text' }, wxLocBits), 32000, aiOnDelta);
       var ai = await pAi;
       streamDone.v = true;
-      if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
+      if (gen !== state.chatGen) { try { streamDone.v = true; if (spt) sptCancel('gen'); } catch (eSptG) {} if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       hideTyping();
       /* v811 — AI 충전금 소진(429/insufficient_quota) → 0원 무료 음성 모드 자동 전환 + 규칙 직통 */
       if (!ai && window.__talkAiQuota && window.__talkAiQuota.quota) {
@@ -7485,9 +7491,11 @@
         addChips(ai.followups);
       }
       saveMem(text, reply, (intent && intent.intent) || (ai && ai.intent) || '', (intent && intent.command) || (ai && ai.command) || '');
-      speak(reply, { onDone: finishTurn });
+      /* v915 (160번) — 스트림 선TTS 가 이미 문장을 읽고 있으면 남은 토막만 이어 읽고, 아니면 기존 speak() 전체 재생 */
+      sptFinalize(spt, reply, { onDone: finishTurn });
     } catch (e) {
-      if (gen !== state.chatGen) { if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
+      try { if (spt && sptState === spt) sptCancel('err'); } catch (eSptErr) {}
+      if (gen !== state.chatGen) { try { streamDone.v = true; if (spt) sptCancel('gen'); } catch (eSptG) {} if (preemptTk && loading.token === preemptTk) cancelLoading(); return; }
       hideTyping();
       if (preemptTk && loading.token === preemptTk) cancelLoading();
       state.thinking = false; state.busy = false;
@@ -7512,7 +7520,7 @@
     updateRekki(); updateAuto(); updateGrabLabel();
     /* v801m — 연속 대화 ON 이면 레키 목소리 잔향을 피해 450ms 뒤 자동으로 다시 듣기
        v810 — 음악·영상 재생 중이면 scheduleContinuous 가 잠급(자동 재시작 안 함) */
-    if (state.continuous) scheduleContinuous(450);
+    if (state.continuous) scheduleContinuous(120);
   }
 
   /* ══ 9-b. 연속 대화(핸즈프리) — 버튼 한 번으로 켜고 끄기 (v801m) ═══════ */
@@ -7611,7 +7619,7 @@
       if (mediaPlayingForVoice()) { lockContinuousForMedia(); return; }
       startRec();
       vfbWatchArm();   /* v807g ② — 4초 안에 듣기가 실제로 시작되지 않으면 끊김 확정 */
-    }, typeof delay === 'number' ? delay : 450);
+    }, typeof delay === 'number' ? delay : 120);   /* v915 (160번) — 재청취 대기 기본 450→120ms */
   }
   function setContinuous(on, opts) {
     on = !!on;
@@ -7925,6 +7933,7 @@
   }
   function stopSpeak(silent) {
     state.speakSeq++;
+    try { sptCancel('stopSpeak'); } catch (eSptS) {}   /* v915 (160번) — 문장 선TTS 대기 큐 전부 폐기 */
     clearTimeout(state.shushDoneTimer);
     try { if (audioEl) { audioEl.onended = null; audioEl.onerror = null; audioEl.pause(); } } catch (e) {}
     if (audioUrl) { try { URL.revokeObjectURL(audioUrl); } catch (e) {} audioUrl = null; }
@@ -7944,6 +7953,207 @@
   function rk816tTtsText(t) {
     return String(t == null ? '' : t).replace(/(렉카|레카)\s+연대/g, '렉카연대');
   }
+  /* ══ v915 (160번) — 문장 단위 선(先)TTS ═════════════════════════════════
+     AI 스트림 delta 가 문장 경계(. ? ! \n)에 닿는 «즉시» 그 문장만 /api/tts 로 요청해 재생하고
+     이어지는 문장은 순서 큐로 잇는다. 숫자·단위·괄호가 완결된 뒤에만 자른다(금액·전화번호 오독 0).
+     stopSpeak·speakSeq 취소 시 대기 큐까지 전부 폐기. */
+  var sptState = null;
+  var SPT_TTS_INSTR = '렉카연대 24시 레키의 또렷하고 다정한 한국어 여성 목소리. 밝고 쉽게, 또박또박.';
+  function sptSpeakSeg(raw) {
+    return phoneSpeakText(koreanMoneyText(cleanSpeech(rangeSpeakText(rk816tTtsText(raw)))));
+  }
+  function sptCanSpeak() {
+    try { if (isMusicPlaying() || state.shush) return false; } catch (e0) {}
+    return true;
+  }
+  /* 문장 경계 찾기 — s 안에서 첫 «완결된» 문장 끝 위치(경계 문자 다음 인덱스) 또는 -1 */
+  function sptFindCut(s) {
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch !== '.' && ch !== '?' && ch !== '!' && ch !== '\n') continue;
+      var head = s.slice(0, i).replace(/\s+/g, '');
+      if (head.length < 8) continue;                                  /* 최소 8자 이상 */
+      var prev = s.charAt(i - 1), next = s.charAt(i + 1);
+      if (ch === '.' && (/\d/.test(prev) || /\d/.test(next))) continue;   /* 3.5톤 · 1.5km · 2026.12.31 */
+      if (/[,\d]/.test(prev)) continue;                               /* 160,300원 · 번호 조각 */
+      if (/[A-Za-z]$/.test(prev)) continue;                           /* 약어 e.g. */
+      if (/\d/.test(next)) continue;                                  /* 문장부호 뒤 숫자 이어짐 */
+      var seg = s.slice(0, i);
+      var open = (seg.match(/[(\[（【]/g) || []).length, close = (seg.match(/[)\]）】]/g) || []).length;
+      if (open !== close) continue;                                   /* 괄호 미완결 */
+      if (/[~～\-–—]$/.test(seg.replace(/\s+$/, ''))) continue;        /* 범위 기호 미완결 */
+      return i + 1;
+    }
+    return -1;
+  }
+  function sptBegin(opts) {
+    try { sptCancel('begin'); } catch (e0) {}
+    var st = { active: true, seq: state.speakSeq, raw: '', consumed: 0, queue: [], playing: false, done: false,
+      uiOn: false, blocked: false, opts: opts || {}, url: '', audio: null, finished: false, segs: 0, startedAt: Date.now() };
+    sptState = st;
+    return st;
+  }
+  function sptCancel(reason) {
+    var st = sptState;
+    sptState = null;
+    if (!st) return;
+    st.active = false;
+    st.cancelReason = String(reason || '');
+    try { st.queue.length = 0; } catch (e0) {}
+    try { if (st.audio) { st.audio.onended = null; st.audio.onerror = null; st.audio.pause(); } } catch (e1) {}
+    try { if (st.url) URL.revokeObjectURL(st.url); } catch (e2) {}
+    st.audio = null; st.url = '';
+    try { window.__talkSptCancel = (window.__talkSptCancel || 0) + 1; } catch (e3) {}
+    try { window.__talkSptCancelReason = String(reason || ''); } catch (e4) {}
+  }
+  function sptUIOn(st) {
+    if (st.uiOn) return;
+    st.uiOn = true;
+    state.speaking = true; state.thinking = false;
+    try { chatPane.classList.add('is-speaking'); } catch (e0) {}
+    try { updateRekki(); } catch (e1) {}
+    try { setStatus(state.shush ? '🔊 소리 낭독 중 · 음악 위에 겹쳐 읽어요' : '레키가 말하고 있어요'); } catch (e2) {}
+    try { startEq(); } catch (e3) {}
+  }
+  function sptFinish(st) {
+    if (!st || st.finished) return;
+    st.finished = true; st.active = false;
+    if (sptState === st) sptState = null;
+    try { state.speaking = false; chatPane.classList.remove('is-speaking'); } catch (e0) {}
+    try { updateRekki(); } catch (e1) {}
+    try { stopEq(); } catch (e2) {}
+    try { if (typeof window.__rk816fOnAnswerDone === 'function') window.__rk816fOnAnswerDone(); } catch (e3) {}
+    try { window.__talkSptDone = { segs: st.segs, ms: Date.now() - st.startedAt, at: Date.now() }; } catch (e4) {}
+    if (st.opts && typeof st.opts.onDone === 'function') { try { st.opts.onDone(); } catch (e5) {} }
+  }
+  function sptEnqueue(st, raw) {
+    if (!st || !st.active) return;
+    var seg = String(sptSpeakSeg(raw) || '').replace(/\s+/g, ' ').trim();
+    if (!seg) return;
+    var item = { text: seg.slice(0, 900), promise: null, err: false };
+    item.promise = fetch(W + '/api/tts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: item.text, voice: 'marin', model: 'gpt-4o-mini-tts', speed: 1.05, instructions: SPT_TTS_INSTR })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('tts_http_' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      if (!b || b.size < 200) throw new Error('tts_empty');
+      return b;
+    })['catch'](function () { item.err = true; return null; });
+    st.queue.push(item);
+    st.segs++;
+    try { window.__talkSpt = { segs: st.segs, queued: st.queue.length, at: Date.now(), last: item.text.slice(0, 60) }; } catch (e0) {}
+    sptPump(st);
+  }
+  function sptPush(st, text) {
+    if (!st || !st.active || !text) return;
+    st.raw = String(text);
+    if (st.blocked) return;
+    if (!sptCanSpeak()) { st.blocked = true; return; }
+    while (st.active && !st.blocked) {
+      var rest = st.raw.slice(st.consumed);
+      var cut = sptFindCut(rest);
+      if (cut < 0) break;
+      var seg = rest.slice(0, cut);
+      st.consumed += cut;
+      sptEnqueue(st, seg);
+    }
+  }
+  function sptNext(st, item, failed) {
+    try { window.__talkSptNext = { n: ((window.__talkSptNext && window.__talkSptNext.n) || 0) + 1, failed: !!failed, at: Date.now() }; } catch (eNx0) {}
+    var i = st.queue.indexOf(item);
+    if (i >= 0) st.queue.splice(i, 1);
+    try { st.audio = null; } catch (e0) {}
+    if (!st.active || sptState !== st) return;
+    if (failed) { sptFallback(st, item); return; }
+    st.playing = false;
+    sptPump(st);
+  }
+  function sptFallback(st, item) {
+    var ended = false;
+    function end() { if (ended) return; ended = true; st.playing = false; if (st.active && sptState === st) sptPump(st); }
+    try { window.__talkSptFallback = { n: ((window.__talkSptFallback && window.__talkSptFallback.n) || 0) + 1, at: Date.now() }; } catch (eFb0) {}
+    if (!('speechSynthesis' in window)) { setTimeout(end, 700); return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(item.text);
+      u.lang = 'ko-KR'; u.rate = 1.06; u.pitch = 1.1; u.volume = state.muted ? 0 : state.vol;
+      try {
+        var vs = window.speechSynthesis.getVoices() || [];
+        for (var i = 0; i < vs.length; i++) { if (/^ko/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
+      } catch (eV) {}
+      u.onend = end; u.onerror = end;
+      window.speechSynthesis.speak(u);
+      /* 목소리가 없는 환경(무음)·onend 미도착 대비 안전 상한 */
+      setTimeout(end, Math.max(1200, Math.min(9000, item.text.length * 130)));
+    } catch (e) { setTimeout(end, 900); }
+  }
+  function sptPump(st) {
+    if (!st || !st.active || st.playing) return;
+    if (sptState !== st || st.seq !== state.speakSeq) return;
+    if (!st.queue.length) { if (st.done) sptFinish(st); return; }
+    var item = st.queue[0];
+    st.playing = true;
+    sptUIOn(st);
+    item.promise.then(function (blob) {
+      if (!st.active || sptState !== st || st.seq !== state.speakSeq) return;
+      if (!blob || item.err) { sptNext(st, item, true); return; }
+      var url = URL.createObjectURL(blob);
+      var a = new Audio(); a.src = url; a.preload = 'auto';
+      a.volume = state.muted ? 0 : state.vol;
+      st.url = url; st.audio = a;
+      try { audioUrl = url; audioEl = a; } catch (eAg) {}
+      try {
+        var ctx = ensureCtx();
+        if (ctx && ctx.state === 'running') {
+          var src = ctx.createMediaElementSource(a);
+          var an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.68;
+          src.connect(an); an.connect(ctx.destination);
+          spkAnalyser = an; spkFreq = new Uint8Array(an.frequencyBinCount);
+        }
+      } catch (eA) { spkAnalyser = null; }
+      a.onended = function () { if (!st.active || sptState !== st) return; try { URL.revokeObjectURL(url); } catch (e) {} sptNext(st, item, false); };
+      a.onerror = function () { if (!st.active || sptState !== st) return; try { URL.revokeObjectURL(url); } catch (e) {} sptNext(st, item, true); };
+      var pr = null;
+      try { pr = a.play(); } catch (eP) {}
+      try { window.__talkSptPlay = { n: ((window.__talkSptPlay && window.__talkSptPlay.n) || 0) + 1, at: Date.now(), text: item.text.slice(0, 40) }; } catch (ePl0) {}
+      if (pr && pr.catch) pr.catch(function (ePe) { try { window.__talkSptPlayErr = String((ePe && ePe.message) || ePe || ''); } catch (ePl1) {} if (st.active && sptState === st) sptNext(st, item, true); });
+    });
+  }
+  /* 최종 답변이 도착했을 때 — 스트림 원문과 같으면 남은 토막만 이어 읽고,
+     다르거나 선TTS 가 시작되지 않았으면 기존 speak(reply) 전체 재생으로 넘긴다. */
+  function sptFinalize(st, reply, opts) {
+    try { window.__talkSptFin = { at: Date.now(), ok: !!(st && sptState === st && st.active && !st.blocked && st.segs), rawLen: st ? String(st.raw || '').length : -1, finLen: String(reply || '').length, same: !!(st && String(reply || '').trim().indexOf(String(st.raw || '').trim()) === 0) }; } catch (eSfDbg) {}
+    /* 사용자가 읽기를 끊었으면(stopSpeak) 답이 도착해도 다시 읽지 않고 턴만 종료한다 */
+    if (st && st.cancelReason === 'stopSpeak') {
+      try { window.__talkSptFinalAfterStop = (window.__talkSptFinalAfterStop || 0) + 1; } catch (eSfS) {}
+      try { state.speaking = false; chatPane.classList.remove('is-speaking'); updateRekki(); stopEq(); } catch (eSfS2) {}
+      if (opts && typeof opts.onDone === 'function') { try { opts.onDone(); } catch (eSfS3) {} }
+      return true;
+    }
+    if (!st || sptState !== st || !st.active || st.blocked || !st.segs) {
+      if (st && sptState === st) sptCancel('final-noop');
+      speak(reply, opts);
+      return false;
+    }
+    var raw = String(st.raw || '').trim();
+    var fin = String(reply || '').trim();
+    if (raw && fin && fin.indexOf(raw) === 0) {
+      var remRaw = st.raw.slice(st.consumed);
+      if (remRaw) sptEnqueue(st, remRaw);
+      var extra = fin.slice(raw.length);
+      if (extra && extra.trim()) sptEnqueue(st, extra);
+      st.done = true;
+      if (opts) st.opts = opts;
+      sptPump(st);
+      return true;
+    }
+    sptCancel('final-mismatch');
+    speak(reply, opts);
+    return false;
+  }
+
   function speak(text, opts) {
     opts = opts || {};
     var clean = phoneSpeakText(koreanMoneyText(cleanSpeech(rangeSpeakText(rk816tTtsText(text)))));
@@ -8078,7 +8288,8 @@
       if (rms > (recState.maxRms || 0)) recState.maxRms = rms;
       /* v804 — 듣는 중 점선 말풍선의 점·파장이 음량에 반응(--mic-lv) */
       try { if (userTypingEl && userTypingEl.parentNode) userTypingEl.style.setProperty('--mic-lv', Math.min(1, rms * 7).toFixed(2)); } catch (eLv) {}
-      var vadSil = (Number(window.__talkVadSilMs) > 0) ? Number(window.__talkVadSilMs) : (state.continuous ? 1500 : 1650);
+      /* v915 (160번) — 침묵 대기 단축: 연속 1500→900ms · 단발 1650→1050ms (중간 숨 쉼 끊김 방지 타협값) */
+      var vadSil = (Number(window.__talkVadSilMs) > 0) ? Number(window.__talkVadSilMs) : (state.continuous ? 900 : 1050);
       var vadMax = state.continuous ? 60000 : 22000;   /* v811 — 연속 대화는 1분 컷 없이 말이 이어지는 대로(60초 세그먼트 후 자동 이어 듣기) */
       recState.vadSilenceMs = vadSil;
       try { window.__talkVad = { heard: !!recState.heard, thr: recState.thr, floor: Math.round((recState.floor || 0) * 10000) / 10000, rms: Math.round(rms * 10000) / 10000, silMs: vadSil, maxMs: vadMax, cont: !!state.continuous, peaks: recState.vadPeaks || 0, at: t }; } catch (eVad0) {}
@@ -8496,6 +8707,55 @@
       return true;
     } catch (e) { srOnly.sr = null; state.rec = false; try { syncMicBtn(); } catch (e7) {} return false; }
   }
+  /* ══ v915 (160번) — 마이크·오디오 컨텍스트 선점(pointerdown) ═════════════
+     · «말로 다 한다»(#contBtn) · 홈 [말로 다 한다](#rk103Talk) 를 누르는 순간(pointerdown)
+       getUserMedia + audioCtx.resume() 을 미리 걸어 두고, startRec() 에서 그 Promise 를 재사용한다.
+     · 화면이 백그라운드로 가면(visibilitychange) 선점 스트림은 즉시 해제(마이크 표시 상주 0). */
+  var micPrewarm = { p: null, gen: 0, at: 0, hits: 0, reuse: 0, err: '' };
+  function prewarmMic(reason) {
+    try {
+      if (state.rec || recState.stopping) return;
+      try { var c0 = ensureCtx(); if (c0 && c0.state === 'suspended') { try { c0.resume(); } catch (e0) {} } } catch (e0b) {}
+      if (micStreamLive(recState.stream)) return;   /* 이미 살아 있는 스트림(연속 대화 keep-alive) */
+      if (micPrewarm.p) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      var t0 = Date.now(), gen = micPrewarm.gen;
+      micPrewarm.at = t0; micPrewarm.err = '';
+      micPrewarm.p = navigator.mediaDevices.getUserMedia({ audio: recAudioConstraints() }).then(function (st) {
+        if (gen !== micPrewarm.gen || document.hidden || (Date.now() - t0) > 20000) {
+          try { st.getTracks().forEach(function (t) { try { t.stop(); } catch (e1) {} }); } catch (e2) {}
+          return null;
+        }
+        micPrewarm.hits++;
+        try { window.__talkMicPrewarm = { ok: true, reason: reason || '', ms: Date.now() - t0, at: Date.now(), n: micPrewarm.hits }; } catch (e3) {}
+        return st;
+      })['catch'](function (err) {
+        micPrewarm.p = null;
+        micPrewarm.err = String((err && err.name) || err || '');
+        try { window.__talkMicPrewarm = { ok: false, reason: reason || '', err: micPrewarm.err, ms: Date.now() - t0, at: Date.now() }; } catch (e4) {}
+        return null;
+      });
+    } catch (e) {}
+  }
+  function micPrewarmRelease(reason) {
+    var had = !!micPrewarm.p;
+    micPrewarm.gen++;
+    micPrewarm.p = null;
+    if (had) { try { window.__talkMicPrewarmRelease = { reason: reason || '', at: Date.now(), n: ((window.__talkMicPrewarmRelease && window.__talkMicPrewarmRelease.n) || 0) + 1 }; } catch (e0) {} }
+  }
+  try {
+    if (contBtn) contBtn.addEventListener('pointerdown', function () { prewarmMic('contBtn'); }, { passive: true });
+    var rk103TalkEl = document.getElementById('rk103Talk');
+    if (rk103TalkEl) rk103TalkEl.addEventListener('pointerdown', function () { prewarmMic('homeTalk'); }, { passive: true });
+  } catch (ePwL) {}
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) return;
+      try { micPrewarmRelease('hidden'); } catch (eHv0) {}
+      try { if (!state.rec && recState.stream) releaseKeptMic('hidden'); } catch (eHv1) {}
+    });
+  } catch (ePwV) {}
+
   async function startRec() {
     if (state.rec || state.thinking || recState.stopping) return;
     state.contMusicLock = false;   /* v810 — 사용자가 [톡으로 말하기] 1탭으로 연 턴은 음악 잠금을 품 */
@@ -8537,7 +8797,18 @@
         try { window.__talkMicReused = (window.__talkMicReused || 0) + 1; } catch (eReuse) {}
       } else {
         if (recState.stream) releaseKeptMic('restart');
-        stream = await navigator.mediaDevices.getUserMedia({ audio: recAudioConstraints() });
+        stream = null;
+        /* v915 (160번) — pointerdown 에서 미리 걸어 둔 getUserMedia Promise 재사용(첫 탭 지연 −0.2~0.8초) */
+        if (micPrewarm.p && !vfbState.forceFresh) {
+          var pw = micPrewarm.p;
+          micPrewarm.p = null;
+          try { stream = await pw; } catch (ePw0) { stream = null; }
+          if (stream) {
+            micPrewarm.reuse++;
+            try { window.__talkMicPrewarmReuse = micPrewarm.reuse; } catch (ePw1) {}
+          }
+        }
+        if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: recAudioConstraints() });
         recState.stream = stream;
         try { vfbState.forceFresh = false; } catch (eFf0) {}
       }
@@ -8637,7 +8908,7 @@
       } catch (e) { onRecStop(); }
     }
     /* v801h — 마지막 음절이 잘리지 않게 220ms 꼬리 녹음 뒤에 정지 (취소·무음은 바로) */
-    var tailMs = (reason === 'cancel' || reason === 'nospeech') ? 0 : 220;
+    var tailMs = (reason === 'cancel' || reason === 'nospeech') ? 0 : 120;   /* v915 (160번) — 꼬리 녹음 220→120ms */
     recState.stopping = true;
     clearTimeout(recState.tailTimer);
     if (tailMs > 0) recState.tailTimer = setTimeout(finishRec, tailMs);
@@ -8982,7 +9253,7 @@
     try { foldForChat('focus'); } catch (eDsF) {}
   });
   textInput.addEventListener('blur', function () {
-    if (state.continuous && !state.rec && !state.thinking && !state.busy && !state.speaking) scheduleContinuous(450);
+    if (state.continuous && !state.rec && !state.thinking && !state.busy && !state.speaking) scheduleContinuous(120);   /* v915 (160번) 450→120ms */
   });
   function submitInput() {
     if (state.rec) { stopRec('tap'); return; }
@@ -9087,7 +9358,7 @@
   }
   /* v808 — 순환 첫인사: 콜센터 문구 폐기 → 4~5초 부드러운 페이드로 4문구 순환 · 대화 시작 시 자동 정지 */
   var GREET_LINES = [
-    '레키 여기 있어요! 길 위에서 뭐가 급하세요?',
+    '레키 여기 있어요! 편하게 말씀해 주세요!',
     '미래를 보다, 현실을 산다. 편리함을 내 손에.',   /* v814b (steering) — 본 앱 index.html 공식 슬로건 그대로 */
     '무엇이든 물어보세요! 견인·요금·CCTV·일상 대화까지 다 돼요.',
     '사진으로 찍어 보여 줘도 바로 알아봐요.',
@@ -9994,7 +10265,7 @@
      · 카드의 act 는 기존 runAction/GLASS 항목 그대로, 🔒 관리자 절대 제외 */
   var PF_ITEMS = [
     /* v815m ④ — 3/20 «공지사항 TV» 확정 문구: 상단 배지 삭제 · 제목 «공지사항 TV» · 부제 1줄 «긴급특보 · 업데이트안내» · 하단 안내 문구 삭제 (TV 화면 안 긴급공지 기능은 그대로 유지) */
-    { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-60s-silent.mp4?v=842p', poster:'assets/rekki-60s-silent-poster.jpg?v=805' },
+    { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-mascot/04_cheer_beacon.mp4?v=915', poster:'assets/rekki-mascot/tv_poster.webp?v=915' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
     /* v816i ③ — #152593: 홈 카드 제목 «전국고속도로 국도 CCTV» → «고속도로·국도 CCTV» (배지 «전국 관제» · 부제 «내주변 위치기반 영상» 삭제) */
     { key:'cctv',    label:'내 주변 CCTV 보기', sub:'고속도로·국도 도로 영상', tag:'전국 도로',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
@@ -10146,6 +10417,7 @@
     } else if (it.video) {
       /* v805 — 무음 자동재생 루프(카드용) · 소리 ON 풀버전은 위 모니터(reel 뷰)에서
          v816g ② — 대표 썸네일 <img> 포스터를 항상 유지: 옆(사이드) 카드로 밀렸을 때 흐린 빈 박스 0 */
+      /* v915 (161번) — <img class="tr-pf-poster"> 와 <video poster> 를 같은 새 자산 1장으로 일원화(옛 포스터 2겹 0) */
       art = '<span class="tr-pf-art is-reel" style="background:' + it.grad + '">'
         + '<img class="tr-pf-poster" src="' + it.poster + '" alt="" draggable="false" aria-hidden="true">'
         + '<span class="tr-pf-reelbg" aria-hidden="true" style="background-image:url(\'' + it.poster + '\')"></span>'
@@ -20890,6 +21162,13 @@
     }
     /* v807j — kb-open 은 채팅 입력칸(#textInput)에 포커스가 있고 키보드가 올라왔을 때만 켠다 */
     var on = focused && ((diff > 120) || (height > 0 && height < base * 0.74));
+    /* v915 (157번 ③) — 홈 대문에서 키보드가 올라와도 kb-open(위 앱 .tr-app 통째로 숨김)을 켜지 않는다:
+       v841 rk841-kbhome 이 1줄 입력창·홈을 그대로 유지하므로, kb-open 이 켜지면 홈이 비어 하얗게 보였다.
+       대화방(rk71-min)에서는 채팅판이 visualViewport 에 맞춰지므로 kb-open 그대로 쓴다. */
+    try {
+      var hDoc = document.documentElement;
+      if (on && state.view === 'home' && hDoc.getAttribute('data-rko') === 'home' && !hDoc.classList.contains('rk71-min')) on = false;
+    } catch (eKbHome0) {}
     applyKbOpen(on);
   }
   window.addEventListener('focusin', function () { setTimeout(function () { try { detectKbMode(Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight)); } catch (e) {} }, 120); });

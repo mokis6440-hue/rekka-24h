@@ -103,7 +103,7 @@
       +         '<span class="rk104-eng" id="rk104Eng"><i aria-hidden="true"></i><b id="rk104EngTx">고속</b></span>'
       +       '</div>'
       +     '</div>'
-      +     '<button type="button" class="rk104-histbtn" id="rk104HistoryBtn" aria-label="톡 기록 — 레키톡 대화방 전체 내역 보기">' + SVG.list + '<span>톡 기록</span></button>'
+      +     '<button type="button" class="rk104-histbtn" id="rk104HistoryBtn" aria-label="톡으로 — 레키톡 대화방 열기">' + SVG.list + '<span>톡으로</span></button>'
       +   '</header>'
       +   '<div class="rk104-voice" id="rk104Voice">'
       +     '<div class="rk104-hero" id="rk104Hero" aria-hidden="true">'
@@ -183,6 +183,12 @@
     R.hist = id('rk104HistoryBtn'); R.mini = id('rk104Mini'); R.hero = id('rk104Hero'); R.heroVid = id('rk104HeroVid'); R.heroFb = id('rk104HeroFb');
     R.caps = id('rk104Caps'); R.cap1 = id('rk104Cap1'); R.cap2 = id('rk104Cap2'); R.ledbar = id('rk104LedBar');
     R.stripK = id('rk104StripK'); R.engLight = id('rk104EngLight');
+    /* v915 (158번) — 상단 «고속» 배지를 아래 상태 줄(«레키» 자리)로 이동 */
+    try {
+      if (R.stripK && R.eng && R.eng.parentNode !== R.stripK.parentNode) {
+        R.stripK.parentNode.insertBefore(R.eng, R.stripK.nextSibling);
+      }
+    } catch (eEngMove) {}
     R.panel = id('rk104Panel'); R.toVoice = id('rk104ToVoice'); R.chips = id('rk104Chips');
     R.surTx = id('rk104SurTx'); R.surVal = id('rk104SurVal'); R.total = id('rk104Total'); R.note = id('rk104Note');
     R.actSend = id('rk104ActSend'); R.actDoc = id('rk104ActDoc');

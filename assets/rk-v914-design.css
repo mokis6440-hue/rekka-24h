@@ -12,11 +12,11 @@
 
 /* ══ 0. 홈 출동접수 카드 — 전화 한 줄 넓은 사각 박스 · 오른쪽 위 «≡ 전체» ═══ */
 .rk848-bar.rk914-bar { display: flex !important; padding: 5px 8px 6px !important; gap: 0 !important; }
-/* v914 #238023 — 전화기 아이콘 삭제 · 박스 안에 2줄(«렉카연대 1599-4984» + 공식 슬로건) 묶음 · 박스 밖 별도 슬로건 줄 없음 */
+/* v915 (162번) — 전화 박스 최종: 슬로건 삭제 · 최신형 둥근 SVG 전화 아이콘 + «렉카연대 1599-4984» 한 줄만 */
 .rk848-bar .rk914-telwide {
   flex: 1 1 auto !important; width: 100% !important; min-width: 0 !important; max-width: none !important;
-  height: auto !important; min-height: 62px !important; padding: 8px 12px 9px !important; margin: 0 !important;
-  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important;
+  height: 56px !important; min-height: 56px !important; padding: 0 12px !important; margin: 0 !important;
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
   border-radius: 14px !important;
   background: linear-gradient(180deg, #ffffff 0%, #e8f5ff 100%) !important;
   border: 1.6px solid #7cc4f3 !important; color: #0b4a70 !important;
@@ -24,8 +24,12 @@
   box-shadow: 0 4px 12px -7px rgba(2, 90, 160, .55), inset 0 1px 0 #ffffff !important; text-decoration: none !important;
   box-sizing: border-box !important;
 }
-.rk848-bar .rk914-telwide .rk848-phone,
-.rk848-bar .rk914-telwide .rk848-phone svg { display: none !important; }
+/* 최신형 둥근 선(Stroke) 전화 아이콘 — 옛 이모지·옛 아이콘 금지 */
+.rk848-bar .rk914-telwide .rk914-tel-ic {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  flex: 0 0 auto !important; width: 24px !important; height: 24px !important; color: #0b6aa8 !important;
+}
+.rk848-bar .rk914-telwide .rk914-tel-ic svg { width: 24px !important; height: 24px !important; display: block !important; }
 .rk848-bar .rk914-telwide .rk914-tel-line {
   display: block !important; text-align: center !important; white-space: nowrap !important;
   font: 900 18px/1.12 Pretendard, "Noto Sans KR", -apple-system, sans-serif !important;
@@ -33,8 +37,7 @@
 }
 .rk848-bar .rk914-telwide:active { transform: scale(.985); }
 
-/* v914 보정 (사장님 20:33 눈검수 · #238023) — ① «렉카연대 1599-4984» 박스 잘림 0: 바 높이 auto
-   ② 공식 슬로건 한 줄은 박스 안 2번째 줄(360px에서도 안 접힘) */
+/* v915 (162번) — «렉카연대 1599-4984» 한 줄 박스 잘림 0: 바 높이 auto (슬로건 줄 삭제) */
 html[data-rko="home"][data-rk846-theme][data-rk847-txt] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar.rk914-bar {
   height: auto !important; min-height: 0 !important; max-height: none !important;
   flex-direction: column !important; align-items: stretch !important; justify-content: flex-end !important;
@@ -42,18 +45,14 @@ html[data-rko="home"][data-rk846-theme][data-rk847-txt] #pfDeck .tr-pf-card #rk8
   overflow: visible !important;
 }
 .rk848-bar .rk914-slogan {
-  display: block !important; flex: 0 0 auto !important;
-  text-align: center !important; white-space: nowrap !important; overflow: visible !important;
-  font: 800 11px/1.15 Pretendard, "Noto Sans KR", -apple-system, sans-serif !important;
-  letter-spacing: -.3px !important; color: #0b4a70 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+  display: none !important;   /* v915 (162번) — 슬로건 삭제 */
 }
 @media (max-width: 340px) {
   .rk848-bar .rk914-slogan { font-size: 10.5px !important; letter-spacing: -.35px !important; }
 }
-/* 제목 «출동접수» — 바 높이(2줄 박스)만큼 아래 여백을 늘려 사진~바 사이 정중앙 유지 */
+/* 제목 «출동접수» — 한 줄 전화 박스(56px) 높이에 맞춰 사진~바 사이 정중앙 유지 */
 html[data-rko="home"][data-rk846-theme][data-rk847-txt] body #talkRoot #pfDeck .tr-pf-card.is-c > .tr-pf-lb {
-  padding-bottom: 78px !important;
+  padding-bottom: 84px !important;
 }
 
 /* v914 보정 — «≡ 전체»: 카드 오른쪽 위 모서리에 닿지 않게 살짝 위로 올리고 크기를 탑 줄에 맞춤 (높이 30 · 위 1px) */

@@ -18,9 +18,10 @@
   /* v892 — 실폰에서 공지사항 TV 썸네일이 깨진 이미지(작은 깨진 아이콘)로 뜨던 버그 수정:
      · 1.6MB PNG 대신 같은 그림의 212KB WebP 를 먼저 (CDN 캐시버스트 ?v=892)
      · 실패하면 원본 PNG(?v=892)로 한 번 더, 또 실패하면 깨진 아이콘 대신 깔끔한 폴백 그레이디언트 */
-  /* v905 — 홈 3/10 «공지사항 TV» 카드 정지 썸네일: 옛 파란 트럭 → 공식 파란 앞머리 로봇 레키(새 썸네일) */
-  var TV_ASSET = 'assets/rekki-mascot/rekki-tv-card-v905.webp?v=905';
-  var TV_FALLBACK = 'assets/rekki-mascot/tv_poster.webp?v=905';
+  /* v915 (161번) — «공지사항 TV» 카드: 새 마스코트 클립(04_cheer_beacon.mp4) + 같은 포스터(tv_poster.webp) 1장으로 일원화 */
+  var TV_ASSET = 'assets/rekki-mascot/tv_poster.webp?v=915';
+  var TV_CLIP = 'assets/rekki-mascot/04_cheer_beacon.mp4?v=915';
+  var TV_FALLBACK = 'assets/rekki-mascot/tv_poster.webp?v=915';
   var WIP_KEYS = ['wipchat', 'wiproadview'];
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
@@ -148,32 +149,35 @@
     });
   }
 
-  /* ══ ④ 119 — 공지사항 TV 카드: 클린 순찰 레키 썸네일 교체 ══════════════════ */
+  /* ══ ④ 119 — 공지사항 TV 카드: 공식 마스코트 레키 썸네일·클립 ══════════════ */
   function swapTv() {
-    /* v906 (103번) — 대문 3/10 «공지사항 TV» 카드: v905 정지 썸네일 교체를 되돌리고 이전 재생 영상(v904) 복구.
-       · 카드 가운데일 때 <video muted autoplay loop> 가 실제로 재생된다(정지 스틸로 바꿔치기하지 않음).
-       · 포스터(로딩 중/옆 카드)만 새 공식 썸네일 TV_ASSET 유지 */
+    /* v915 (161번) — 부팅 «지난 영상(옛 파란 트럭) 겹침» 제거:
+       · v906 이 되살렸던 옛 60초 트럭 영상(7.5MB) 설정·play() 와
+         PF_INDEX['ai'].poster 옛 JPG 덮어쓰기를 삭제한다.
+       · 카드 <video> 는 새 마스코트 클립 04_cheer_beacon.mp4(0.88MB),
+         <img.tr-pf-poster> 와 <video poster> 는 같은 tv_poster.webp 1장으로 일원화. */
     var card = document.querySelector('#pfDeck .tr-pf-card[data-pf="ai"]');
     if (!card) return false;
     if (card.getAttribute('data-rk906-tvplay') === '1') return false;
     var poster = card.querySelector('.tr-pf-poster');
     if (poster) poster.setAttribute('src', TV_ASSET);
+    var bg = card.querySelector('.tr-pf-reelbg');
+    if (bg) { try { bg.style.backgroundImage = 'url("' + TV_ASSET + '")'; bg.style.display = 'none'; } catch (e0) {} }
     var reel = card.querySelector('video.tr-pf-reel');
     if (reel) {
+      try { reel.setAttribute('poster', TV_ASSET); } catch (eP0) {}
       var srcEl = reel.querySelector('source');
-      if ((!srcEl && !reel.getAttribute('src')) || (srcEl && !srcEl.getAttribute('src'))) {
-        var vid = 'assets/rekki-60s-silent.mp4?v=842p';
-        if (srcEl) srcEl.setAttribute('src', vid); else reel.setAttribute('src', vid);
+      var curSrc = (srcEl && srcEl.getAttribute('src')) || reel.getAttribute('src') || '';
+      if (!curSrc || /rekki-60s-silent/.test(curSrc)) {
+        if (srcEl) srcEl.setAttribute('src', TV_CLIP); else reel.setAttribute('src', TV_CLIP);
       }
       try { reel.muted = true; reel.loop = true; reel.playsInline = true; var pr = reel.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
     }
-    var bg = card.querySelector('.tr-pf-reelbg');
-    if (bg) { try { bg.style.display = 'none'; } catch (e0) {} }
     try {
       var T = window.__talk;
       if (T && T.PF_INDEX && T.PF_INDEX['ai']) {
-        if (!T.PF_INDEX['ai'].video) T.PF_INDEX['ai'].video = 'assets/rekki-60s-silent.mp4?v=842p';
-        T.PF_INDEX['ai'].poster = 'assets/rekki-60s-silent-poster.jpg?v=805';
+        T.PF_INDEX['ai'].video = TV_CLIP;
+        T.PF_INDEX['ai'].poster = TV_ASSET;
       }
     } catch (e1) {}
     card.setAttribute('data-rk906-tvplay', '1');

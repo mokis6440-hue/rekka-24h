@@ -65,7 +65,7 @@
 <!-- v816b — 22차 미리보기(로컬 전용·배포 보류): 홈 순서 재배열(가입·등록하기·공지 TV 중앙·긴급출동 바로요청·만능 카메라) · 4갈래 가입 이용 혜택 · 바로출동 실지도/슬림/3×2 증상 · 자동인식 카메라 전체화면 · 멀티 기본 세트(고속도로 CCTV 2+국도 CCTV 2+내 위치 지도) · 유리 탭 · 버튼 고급화 · 010 자동 포맷 → rk-v816b.css -->
 <link rel="stylesheet" href="assets/rk-v816b.css?v=816l">
 <!-- v816c — 23차 미리보기(로컬 전용·배포 보류): 4갈래 가입 탭별 고유 색(에메랄드·블루·앰버·인디고) · «내 차 정보» 1줄 고정 · «가입 보험사» 기본 «보험사 선택» · 홈 «긴급출동 바로요청» 빨간 칸 🚨 경광등만 · 공지사항 TV 사이드 썸네일 유지 · [카메라] 반투명 촬영 안내 가이드 · 견인 업체/물류·법인 선택칸 2개(사업장 주소·세금계산서 이메일) · 사업자등록번호 numeric 자동 하이픈 · 사진 첨부됨/보관 → rk-v816c.css · rk-v816c.js -->
-<link rel="stylesheet" href="assets/rk-v816c.css?v=816l">
+<link rel="stylesheet" href="assets/rk-v816c.css?v=915">
 <!-- v816d — 24차 미리보기(로컬 전용·배포 보류): 레키 노래방 상단 바 밀착·영상 16:9 꽉 채움·하단 문장 잘림 0 · 에코 기본 원음 8 : 에코 2(20%)·모니터링 안내 칩·마이크 음량 기본 80% · 4갈래 가입 AI OCR(rkCamOcrAsk) 우선→Tesseract 폴백·4탭 분배 연결 → rk-v816d.css · rk-v816d.js -->
 <link rel="stylesheet" href="assets/rk-v816d.css?v=816l">
 <!-- v816e — 25차 미리보기(로컬 전용·배포 보류): 전수조사 C1~C5 + 사용자 지시 13건 → rk-v816e.css · rk-v816e.js -->
@@ -212,7 +212,7 @@ html.rk-booting,html.rk-booting body{overflow:hidden!important;background:#e8f5f
 <!-- v887 — 부팅 커튼: 첫 페인트부터 최종 홈이 자리 잡을 때까지 옛 DOM(가+ 큰글씨 · 1/16 · 초대형 검은 .0 SVG · 상단으로 튀는 «말로 다 한다»)을 가린다 -->
 <div id="rkBootCurtain" role="status" aria-live="polite" aria-label="레키 불러오는 중"><span class="rkbc-badge"><img src="assets/rekki-avatars/r01_official_blue.webp?v=904" alt="" decoding="async"></span></div>
 <script>(function(){var c=document.getElementById('rkBootCurtain'),H=document.documentElement,t0=Date.now(),done=false,out=false;try{H.classList.add('rk-booting');}catch(e){}
-function ready(){try{if(H.getAttribute('data-rko')!=='home'||!H.classList.contains('rko-home-full'))return false;if(!window.__rk103||!window.__rk104||!window.__rk86)return false;if(!document.getElementById('rk104Root'))return false;if(H.getAttribute('data-rk848-eq')!=='idle')return false;var d=document.getElementById('pfDeck');if(!d||d.children.length<10)return false;var b=document.getElementById('rk103Bar');if(!b)return false;var r=b.getBoundingClientRect();if(r.height<40)return false;var tb=document.getElementById('rk101Tab');var th=(tb&&!tb.hidden)?Math.round(tb.getBoundingClientRect().height):0;var lowOK=(r.top>500)||(r.bottom>=innerHeight-28-th&&r.top>innerHeight*0.55);if(!lowOK||r.bottom<innerHeight-48-th)return false;var s=document.getElementById('pfStage');if(!s)return false;var sr=s.getBoundingClientRect();return sr.height>=200&&sr.width>0&&sr.top>=0;}catch(e){return false;}}
+function ready(){try{if(H.getAttribute('data-rko')!=='home'||!H.classList.contains('rko-home-full'))return false;if(!window.__rk103||!window.__rk104||!window.__rk86)return false;var T=window.__talk;if(!T||!T.PF_DECK_ORDER||!T.state||T.PF_DECK_ORDER[T.state.pfIdx]!=='wipdispatch')return false;if(!document.getElementById('rk104Root'))return false;if(H.getAttribute('data-rk848-eq')!=='idle')return false;var d=document.getElementById('pfDeck');if(!d||d.children.length<10)return false;var b=document.getElementById('rk103Bar');if(!b)return false;var r=b.getBoundingClientRect();if(r.height<40)return false;var tb=document.getElementById('rk101Tab');var th=(tb&&!tb.hidden)?Math.round(tb.getBoundingClientRect().height):0;var lowOK=(r.top>500)||(r.bottom>=innerHeight-28-th&&r.top>innerHeight*0.55);if(!lowOK||r.bottom<innerHeight-48-th)return false;var s=document.getElementById('pfStage');if(!s)return false;var sr=s.getBoundingClientRect();return sr.height>=200&&sr.width>0&&sr.top>=0;}catch(e){return false;}}
 function reveal(){if(out)return;out=true;try{c.classList.add('is-out');H.classList.remove('rk-booting');}catch(e){}setTimeout(function(){try{if(c&&c.parentNode)c.parentNode.removeChild(c);}catch(e){}},240);}
 var lastHeal=0;
 function heal(){try{var T=window.__talk,R=document.getElementById('talkRoot'),d=document.getElementById('pfDeck');if(!T||!R||typeof T.setMode!=='function'||!d||d.children.length<10)return;if(R.getAttribute('data-view')!=='home')return;if(R.classList.contains('kb-open'))return;if(T.state.pin||T.state.sizeLock)return;var now=Date.now();if(now-lastHeal<120)return;lastHeal=now;T.syncDockMetrics();T.holdViewExpanded();if(R.getAttribute('data-mode')==='collapsed')T.setMode('expanded');if(T.filmApply)T.filmApply();}catch(e){}}
@@ -1477,8 +1477,8 @@ tick();})();</script>
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=906"></script>
-<script src="assets/rk-command-router-v848.js?v=912"></script>
-<script src="assets/talk-mode.js?v=914"></script>
+<script src="assets/rk-command-router-v848.js?v=915"></script>
+<script src="assets/talk-mode.js?v=915"></script>
 <script src="assets/rk-talk-cam-v803.js?v=906"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=906"></script>
@@ -1595,7 +1595,7 @@ tick();})();</script>
 <!-- v847 — 미리보기 보조 레이어(라이트 고정 · 채팅방 전용 밤 테마 · 글씨 크기 3단계 · 카메라 스택/가로 막대 메모 · 황금 빛 띠 · 도로 CCTV 10곳 · 경로 지도 5버튼 · 댓글 확대) -->
 <script src="assets/rk-v847.js?v=892"></script>
 <!-- v848 — 미리보기 보조 레이어(홈 3칸 탭 바 C안/한마디 좌상단/제목 축소 · 마이크 LED 3상태·이퀄라이저 반응 · 톡방 슬림 통화 카드 · 유튜브 3박자 반반/PIP) -->
-<script src="assets/rk-v848.js?v=914b"></script>
+<script src="assets/rk-v848.js?v=915"></script>
 <!-- v849 — 미리보기 보조 레이어(날씨·시간대 하늘 배경 6모드 · 말 모드 최신 1세트+기록 시트 · 공지 TV 작은 스피커·슬림 볼륨 · 고객 사진 제거) -->
 <script src="assets/rk-v849.js?v=849"></script>
 <!-- v850 — 미리보기 보조 레이어(통화/듣는 중 초슬림 전체화면 · 음성 상태 색 변화 · 키보드 열림 헤더 숨김 · 입력 버튼 1개 통합 · 갤러리 저장 · 홈 날씨·기온 글씨만/3칸 바 5px/하단 2버튼) -->
@@ -1749,7 +1749,7 @@ tick();})();</script>
 <script src="assets/rk-v867-dispatch-polish.js?v=906"></script>
 <!-- v868 — 71번 대화방 미니멀: 흰색 100% 넓은 배경 · 하단 [+]·입력·[마이크↔보내기] 한 줄 · 카카오톡식 날짜 구분선·시간 · 계정 기준 저장 계약(어댑터 분리) · 음성 통화 2:8(상단 20% 통화·하단 80% 채팅) · 문서 카드 위챗식 최대 3장 포개기+탭 확대/축소+× 비우기+4번째 자동 보관함 → rk-v868-chat-minimal.css · rk-v868-chat-minimal.js -->
 <link rel="stylesheet" href="assets/rk-v868-chat-minimal.css?v=897">
-<script src="assets/rk-v868-chat-minimal.js?v=912"></script>
+<script src="assets/rk-v868-chat-minimal.js?v=915"></script>
 <!-- v869 — 69번 도로 CCTV 세로 자석 스냅 5분할: 고속도로→전용도로→시내도로 한 화면 한 구간(scroll-snap-type:y mandatory) · 큰1+작은4(작은 칸 1탭=메인 교대 · ⤢ 전용 버튼만 전체화면) · 최대 2칸 동시 녹화(빨간 ● REC 타이머 · 3번째 제한 토스트) · 빈 칸 «이 구간은 영상이 없어요.» → rk-v869-cctv-snap.css · rk-v869-cctv-snap.js -->
 <link rel="stylesheet" href="assets/rk-v869-cctv-snap.css?v=906">
 <script src="assets/rk-v869-cctv-snap.js?v=906"></script>
@@ -1801,16 +1801,16 @@ tick();})();</script>
 <script src="assets/rk-home103.js?v=103"></script>
 <!-- 104번 (로컬 미리보기 전용 — 커밋·배포 전) — 말로 다 한다 하이브리드 8:2 라이브 음성 무대: 위 80% 레키 무대+2줄 자막(도구 모드 견적 패널) · 아래 20% 파형·[카메라][음소거][종료] 독 → rk-voice104.css · rk-voice104.js -->
 <link rel="stylesheet" href="assets/rk-voice104.css?v=912">
-<script src="assets/rk-voice104.js?v=912"></script>
+<script src="assets/rk-voice104.js?v=915"></script>
 <!-- v886 — 86번 [작업중] 출동접수 지도 UI 리디자인 + 접수 완료 겹침/번호 수리: ① 빨간 핀→● 초록 GPS 점등 펄스 ② 파장 스피커 ③ 레이더 스캔 파동 버튼 ④ 도로명·지번 상세주소 1줄(탭 전체 확인/수정) ⑤ 비회원 버튼·LIVE·주소 배지 대비 4.5:1↑ ⑥ 아주 연한 투명 유리 #213471 ⑦ 010- 기본값+자동 하이픈·동의 1줄 ⑧ 시트 열림 중 지도 핀치·드래그 ⑨ 접수 완료 겹침 0·접수번호 단일화·빈 공간 0 ⑩ 1/3 뒤로→전체 지도→다시 뒤로→홈 → rk-v880-dispatch-86.css · js / v886.1 — 110번 잔손질 3종(상단 ←·🔊 유리 원형 판 · 360 긴 주소 #rk67Sum 한 줄 말줄임 · 비회원 흰 글씨 대비) → rk-v880-dispatch-86.css ?v=8861 -->
-<link rel="stylesheet" href="assets/rk-v880-dispatch-86.css?v=887">
-<script src="assets/rk-v880-dispatch-86.js?v=892"></script>
+<link rel="stylesheet" href="assets/rk-v880-dispatch-86.css?v=915">
+<script src="assets/rk-v880-dispatch-86.js?v=915"></script>
 <!-- v888.1 — 112b번 📸 살아 움직이는 레키 셔터(2중 원 제거 · 중앙 86px 원형 셔터 = 레키 그 자체 · 대기 눈 깜빡임 · 촬영/녹화 헤드라이트+경광등 빙글빙글 · 영상 모드 빨간 링 · 음성 ON 파동 링 · 길게 누르기 음성 토글 · rk-v827 래퍼보다 먼저 «찍어» 훅=시트 닫고 재촬영) → rk-cam112.css · rk-cam112.js ?v=8881 -->
 <link rel="stylesheet" href="assets/rk-cam112.css?v=8881">
 <script src="assets/rk-cam112.js?v=8881"></script>
 <!-- v889 — 112c + 109 + 119 묶음: ① 112c 촬영 자동저장 파일명 _YYYYMMDD_HHMMSS_NN.jpg(중복 팝업 0) ② 109 레키톡 단일 진입(자동 자판 0 · visualViewport 연동 · keep-all · 부유 «꺼내는 중» 제거 · + 서랍 6버튼 3×2 · 레키 필기체 로고) ③ 119 홈 7:3(상단 70% : 하단 30% · 말로 다 한다 + 큰 원형 레키 · 카메라|로드뷰|레키톡 3칸 · [작업중] 대화방·로드뷰 카드 숨김 11장 · 공지사항 TV 클린 순찰 레키 썸네일) → rk-v889-home119.css · js ?v=889 -->
 <link rel="stylesheet" href="assets/rk-v889-home119.css?v=892">
-<script src="assets/rk-v889-home119.js?v=906"></script>
+<script src="assets/rk-v889-home119.js?v=915"></script>
 <!-- v890 — 123번 + 124번 + 전역 회전 실선 차단: ① 레키톡 상단 «2안 캘리그래피 서명» 로고(Nanum Brush Script «레키» 서브셋 + 딥네이비→스카이 그라데이션) + «● 온라인» 옆 «● 고속모드/● 기본모드» 실시간 점등(98b 연동) + 홈 «🔔 톡» 칩 여백 보강 ② 공지사항 TV 내부 불량 0:59 영상 → 클린 순찰 레키 스틸 교체 + «업데이트» 탭 12-30 v889 최신화 ③ rk-v855 오로라·rk-v860k «빛 한 바퀴» conic-gradient 회전 실선 완전 차단 → rk-v890-123.css · js ?v=890 -->
 <link rel="stylesheet" href="assets/rk-v890-123.css?v=892">
 <script src="assets/rk-v890-123.js?v=901"></script>
@@ -1906,6 +1906,9 @@ tick();})();</script>
 <script src="assets/rk-v914-office.js?v=914"></script>
 <script src="assets/rk-v914-sprite.js?v=914"></script>
 <script src="assets/rk-v914-icon.js?v=914"></script>
-<link rel="stylesheet" href="assets/rk-v914-design.css?v=914b">
+<link rel="stylesheet" href="assets/rk-v914-design.css?v=915">
+<!-- v915 — 정리 묶음(155·157·158·159·160·161·162) 로컬 마감(푸시·배포 없음): 155 이미지 꾸미기 발화 help 가로채기 수리 · 157 대화방 전화 아이콘 삭제·저장 서랍·키보드 흰 화면 수리 · 158 음성 화면 정리(톡으로·고속 아래로·편하게 말씀해 주세요!·최신 스피커) · 159 내 정보 완료 항목 자동 접기·아바타 밑 완료 표시 · 160 음성 반응 지연 단축 · 161 부팅 지난 영상 겹침 제거 · 162 홈 전화 박스 한 줄(최신 전화 아이콘) -->
+<link rel="stylesheet" href="assets/rk-v915-polish.css?v=915">
+<script src="assets/rk-v915-polish.js?v=915"></script>
 </body>
 </html>

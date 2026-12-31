@@ -49,12 +49,14 @@
   }
 
   /* ── ②③ 아이콘 SVG ─────────────────────────────────────────────────── */
-  var SND_SVG = '<svg class="rk86-snd-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-    + '<path class="rk86-spk" d="M3.2 9.4h3.3L11.2 5v14l-4.7-4.4H3.2z"></path>'
-    + '<path class="rk86-wv w1" d="M14.2 9.1c1.5 1.5 1.5 4.3 0 5.8"></path>'
-    + '<path class="rk86-wv w2" d="M16.8 6.9c2.8 2.7 2.8 7.5 0 10.2"></path>'
-    + '<path class="rk86-wv w3" d="M19.4 4.7c4.1 4 4.1 10.6 0 14.6"></path>'
-    + '<path class="rk86-mute" d="M15.2 9.5l4.6 5M19.8 9.5l-4.6 5"></path>'
+  /* v915 (158번 ⑤) — 지도 오른쪽 위 «옛 검정 스피커» → 최신형 둥근 SVG 스피커(켜짐/꺼짐) */
+  var SND_SVG_ON = '<svg class="rk86-new-snd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+    + '<path d="M4 9.6h3.2L12 5.6v12.8L7.2 14.4H4z"/>'
+    + '<path d="M15.4 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.2 7.2 0 0 1 0 10.4"/>'
+    + '</svg>';
+  var SND_SVG_OFF = '<svg class="rk86-new-snd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+    + '<path d="M4 9.6h3.2L12 5.6v12.8L7.2 14.4H4z"/>'
+    + '<path d="m15.6 9.6 4.8 4.8M20.4 9.6l-4.8 4.8"/>'
     + '</svg>';
   var RADAR_SVG = '<svg class="rk86-radar-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
     + '<circle class="rk86-rring" cx="24" cy="24" r="19"></circle>'
@@ -67,7 +69,13 @@
 
   function ensureSnd() {
     var b = id('rk8681Snd'); if (!b) return;
-    if (!b.querySelector('.rk86-snd-svg')) { b.innerHTML = SND_SVG; S.sndPainted++; }
+    var off = b.classList.contains('is-off');
+    var want = off ? 'off' : 'on';
+    if (b.getAttribute('data-rk915-snd') !== want) {
+      b.innerHTML = off ? SND_SVG_OFF : SND_SVG_ON;
+      b.setAttribute('data-rk915-snd', want);
+      S.sndPainted++;
+    }
   }
   function ensureGps() {
     var g = id('rk67Gps'); if (!g) return;

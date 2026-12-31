@@ -85,6 +85,10 @@ html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd {
 html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd .rk86-snd-svg {
   width: 23px; height: 23px; display: block; overflow: visible;
 }
+/* v915 (158번 ⑤) — 최신형 둥근 SVG 스피커(켜짐/꺼짐) */
+html[data-rk86="1"][data-rk67="1"] #rk67Top #rk8681Snd .rk86-new-snd {
+  width: 23px; height: 23px; display: block; overflow: visible;
+}
 .rk86-snd-svg .rk86-spk { fill: currentColor; }
 .rk86-snd-svg .rk86-wv {
   fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round;

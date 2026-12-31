@@ -203,7 +203,7 @@ html.rk-big #pfDeck .tr-pf-card[data-pf="set:dispatch"].is-r2 .tr-pf-art.is-disp
 
 /* ── ④ 홈 «공지사항 TV» — 사이드 카드에서도 레키 썸네일(포스터) 유지 ────────── */
 #pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-art.is-reel{
-  background-image:url('rekki-60s-silent-poster.jpg?v=816c') !important;
+  background-image:url('rekki-mascot/tv_poster.webp?v=915') !important;
   background-size:cover !important; background-position:50% 55% !important; background-repeat:no-repeat !important;
 }
 #pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-alt{ display:none !important; }

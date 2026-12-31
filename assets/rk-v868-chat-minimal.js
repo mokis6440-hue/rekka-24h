@@ -361,9 +361,9 @@
       '<img src="' + REKKI_AVATAR + '" alt="레키" draggable="false">' +
       '<div class="rk71-id-tx"><b>레키</b><span><i></i>온라인</span></div>' +
     '</div>' +
+    /* v915 (157번) — 상단 오른쪽 «전화 아이콘» 삭제 · 폴더 아이콘 = 레키가 검색·판독해 보여 준 사진·결과물을 저장해 모아 보는 «저장 서랍» */
     '<div class="rk71-hbtns">' +
-      '<button type="button" class="rk71-hbtn rk71-callbtn" id="rk71CallBtn" aria-label="음성 통화 — 상단 20% 통화 영역 열기" title="음성 통화">' + sprite('#i-phone') + '</button>' +
-      '<button type="button" class="rk71-hbtn rk71-archbtn" id="rk71ArchBtn" aria-label="보관함 — 보관된 카드 목록" title="보관함">' + sprite('#i-folder') +
+      '<button type="button" class="rk71-hbtn rk71-archbtn" id="rk71ArchBtn" aria-label="저장 서랍 — 레키가 보여 준 사진·판독 결과 모아 보기" title="저장 서랍">' + sprite('#i-folder') +
         '<span class="rk71-badge" id="rk71ArchBadge" hidden>0</span></button>' +
     '</div>');
 
@@ -397,7 +397,7 @@
   var archiveEl = make('div', 'rk71-archive');
   archiveEl.id = 'rk71Archive';
   archiveEl.setAttribute('role', 'dialog');
-  archiveEl.setAttribute('aria-label', '보관함');
+  archiveEl.setAttribute('aria-label', '저장 서랍');   /* v915 (157번) */
 
   /* [+] 시트 */
   var plusPop = make('div', 'rk71-pluspop');
@@ -655,7 +655,7 @@
     badge.textContent = String(n);
     badge.hidden = n === 0;
     var ab = document.getElementById('rk71ArchBtn');
-    if (ab) ab.setAttribute('aria-label', '보관함 — 보관된 카드 ' + n + '장');
+    if (ab) ab.setAttribute('aria-label', '저장 서랍 — 저장한 결과·사진 ' + n + '개');
   }
   function cardMeta(kind) {
     return CARD_KINDS[kind] || { tag: '문서', title: '문서 카드', sub: '', icon: '#i-doc', body: '' };
@@ -734,12 +734,14 @@
   function renderArchive() {
     if (!archiveEl) return;
     var list = (store.data && store.data.archive) || [];
-    var h = '<div class="rk71-arc-hd"><b>보관함</b>' +
-      '<span>' + (list.length ? list.length + '장 · 자동 보관된 카드' : '보관된 카드가 없어요') + '</span>' +
-      '<button type="button" class="rk71-xclose" id="rk71ArcClose" aria-label="보관함 닫기">' + ICON_SVG.x + '</button></div>';
+    /* v915 (157번) — 폴더 아이콘 = «저장 서랍»: 레키가 검색·판독해 보여 준 사진·결과물을 저장하고 모아 보는 서랍(누르면 아래로 펼쳐짐) */
+    var h = '<div class="rk71-arc-hd"><b>저장 서랍</b>' +
+      '<span>' + (list.length ? list.length + '개 · 저장한 결과·사진' : '저장한 결과·사진이 없어요') + '</span>' +
+      '<button type="button" class="rk71-xclose" id="rk71ArcClose" aria-label="저장 서랍 닫기">' + ICON_SVG.x + '</button></div>' +
+      '<p class="rk71-arc-lead">레키가 검색·판독해 보여 준 사진과 결과물을 저장해 두고 여기서 모아 봐요.</p>';
     if (!list.length) {
-      h += '<div class="rk71-arc-empty"><b>보관함이 비어 있어요</b>' +
-        '<span>카드가 4장째 들어오면 가장 오래된 카드가 지워지지 않고 여기로 옮겨져요</span></div>';
+      h += '<div class="rk71-arc-empty"><b>저장한 결과·사진이 없어요</b>' +
+        '<span>레키가 보여 준 사진·판독 결과·카드는 여기로 모여요 · 카드가 4장째 들어오면 가장 오래된 카드도 지워지지 않고 여기로 옮겨져요</span></div>';
     } else {
       h += '<div class="rk71-arc-list">';
       list.forEach(function (c) {
@@ -764,8 +766,24 @@
     if (toastEl) toastEl.classList.remove('is-on');
     renderArchive();
     archiveEl.classList.add('is-on');
+    /* v915 (157번) — 저장 서랍 열림 = LIFO 1겹: 뒤로가기 1번이면 서랍만 닫히고 대화방은 그대로 */
+    try {
+      if (!archiveEl.__rk915hist && typeof window.rkHistPushFn === 'function') {
+        window.rkHistPushFn('rk71archive', function () { closeArchive(true); });
+        archiveEl.__rk915hist = 1;
+      }
+    } catch (eH915) {}
   }
-  function closeArchive() { archiveEl.classList.remove('is-on'); }
+  function closeArchive(silent) {
+    var was = archiveEl.classList.contains('is-on');
+    archiveEl.classList.remove('is-on');
+    if (!was) return;
+    if (silent) { archiveEl.__rk915hist = 0; return; }
+    if (archiveEl.__rk915hist) {
+      archiveEl.__rk915hist = 0;
+      try { if (typeof window.rkHistWithdraw === 'function') window.rkHistWithdraw('rk71archive'); } catch (eW915) {}
+    }
+  }
 
   /* ── 9. 카드 동작 ────────────────────────────────────────────────────── */
   function addCard(kind) {
