@@ -38,3 +38,7 @@ html[data-rk909-map="1"] #rkOrb.rk-orb.rk906-mini{
 
 /* ④ 레키로드뷰 지도 타일 위 — 핀 그림자만 유지(깨끗한 기본 핀) */
 #rk872Map .rk872-pin{ filter: drop-shadow(0 4px 5px rgba(10, 45, 90, .32)); }
+
+/* ⑤ v911 — 비·눈(날씨 핀 활성 #rk872Map.rk901-pin-wx)일 때도 기본 지도 핀(rk-v909-pin.svg) 항상 표시.
+      v901 마스코트 CSS가 .rk872-pin을 opacity 0으로 숨기고, 위 ②가 .rk901-pinwx를 display:none 하여 둘 다 사라지던 충돌 수리 */
+#rk872Map.rk901-pin-wx .rk872-pin{ opacity: 1 !important; visibility: visible !important; display: block !important; }
