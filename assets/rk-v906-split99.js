@@ -263,10 +263,19 @@
     return true;
   }
 
+  function snapOpen() {
+    /* v906 — 도로 CCTV 5분할(세로 자석 스냅)이 실제로 보이면 FAB 숨김(칸 REC ● 버튼 가림 0) */
+    try {
+      var sn = id('rk869Snap'); if (!sn) return false;
+      var r = sn.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return false;
+      var cs = getComputedStyle(sn); if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false;
+      return sn.getClientRects().length > 0;
+    } catch (e0) { return false; }
+  }
   function paintFab() {
     if (!fab) return;
     /* 관리자 페이지가 열려 있으면 관리자 헤더의 분할 버튼이 담당 → FAB 숨김 */
-    var hide = adminOpen();
+    var hide = adminOpen() || snapOpen();
     fab.style.display = hide ? 'none' : '';
     var b = id('rk99SplitFabN');
     var cur = S.open ? S.stage : 1;
