@@ -45,7 +45,7 @@
     transform: { label: '로봇→렉카트럭 변신',     vid: MAS + 'rekki_transform.webm?v=905b', ms: 6000, old: 'transform' },
     greet:     { label: '공식 인사',             vid: MAS + '01_wave_greet.webm?v=905b', ms: 4200, old: 'wave' },
     cap:       { label: '렉카연대 로고 모자',     img: MAS + 'rekki_cap_official.webp?v=905', ms: 3600, old: 'cap' },
-    handV:     { label: '한손 물구나무+손가락 V', vid: MAS + '02_handstand_v.webm?v=905b', fb: MAS + '02_handstand_v_polished.webp?v=905', ms: 8000, old: 'handstand' },
+    handV:     { label: '조교 레키 (2)', vid: MAS + 'rekki_instructor_new.webm?v=914b', ms: 5000, old: 'handstand' },   /* v914 #237913 — 옛 한손 물구나무 영상 → 승인된 조교 레키 (2) 영상 */
     wrench:    { label: '스패너 정비 영웅',       img: MAS + 'rekki_wrench_hero.webp?v=905', ms: 3600, old: 'wrench' },
     blush:     { label: '분홍 볼 손하트',         img: MAS + 'rekki_blush_heart.webp?v=905', ms: 3600, old: 'blush' },
     winkheart: { label: '하트 눈 윙크',           img: MAS + 'rekki_wink_heart_eyes.webp?v=905', ms: 3600, old: 'winkheart' },
@@ -57,7 +57,7 @@
     wink:      { label: '윙크',                   vid: MAS + '10_wink.webm?v=905b',     ms: 3200, old: 'wink' },
     thinking:  { label: '생각 중',                img: ORB + 'orb_thinking.webp' + QO,  ms: 3200, old: 'thinking' },
     cheer:     { label: '응원',                   vid: MAS + '04_cheer_beacon.webm?v=905b', ms: 3400, old: 'cheer' },
-    handstand: { label: '물구나무',               img: ORB + 'orb_handstand.webp' + QO, ms: 3400 },
+    handstand: { label: '물구나무 발장구',         vid: MAS + 'rekki_handstand_kick.webm?v=914b', ms: 6000 },   /* v914 #237913 — 옛 물구나무 정지컷 → 승인된 물구나무 발장구 영상 */
     bboy:      { label: '비보잉',                 img: ORB + 'orb_bboy.webp' + QO,      ms: 3200 }
   };
   var ORDER = ['base', 'transform', 'greet', 'cap', 'handV', 'wrench', 'blush', 'winkheart', 'crane', 'sunglasses', 'run', 'rockstar', 'lounging', 'wink', 'thinking', 'cheer', 'handstand', 'bboy'];

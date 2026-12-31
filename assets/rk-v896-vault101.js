@@ -105,7 +105,7 @@
     var id = (i < 9 ? '0' : '') + (i + 1);
     return { id: id, n: i + 1, src: PF_AV_DIR + f };
   });
-  /* v901(64번) — 공식 레키 캐릭터 아바타 31종 (assets/rekki-avatars/ · 256×256 WebP)
+  /* v901(64번) — 공식 레키 캐릭터 아바타 31종 (+ v914 #237927 물구나무 발장구 · 조교 레키 (2) = 33종) (assets/rekki-avatars/ · 256×256 WebP)
      · 파란 앞머리(남) · 갈색 앞머리(남) · 연보라 리본(여) 그대로 유지 + 중복 제거 고유 장면 28종
        (민머리 · 흰배경 중복본 · 장면 겹침 제외) */
   var PF_RK_DIR = 'assets/rekki-avatars/';
@@ -141,6 +141,9 @@
     ['r29_rain', '비 오는 날'],
     ['r30_snow_cold', '눈 추운 날'],
     ['r31_ski_winter', '스키 겨울'],
+    /* v914 (#237927 «아이콘 내정보에도») — 승인된 새 두 모습: 물구나무 발장구 · 조교 레키 (2) */
+    ['r32_handstand_kick', '물구나무 발장구'],
+    ['r33_instructor_coach', '조교 레키 (2)'],
     /* v905(84번) — 레키톡톡방 직급 전용 레키: 방장 금색 · 부방장 레드 쌍따봉 */
     ['host_gold', '방장 금색 레키', 'assets/rekki-mascot/rekki_host_gold.webp?v=905'],
     ['cohost_red', '부방장 레드 레키', 'assets/rekki-mascot/rekki_cohost_red.webp?v=905']

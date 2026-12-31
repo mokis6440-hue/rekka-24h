@@ -195,13 +195,16 @@ HOME_JS = r"""()=>{
   var card=b.closest('.tr-pf-card');
   var wrap=document.getElementById('rk816sCallWrap');
   var tel=document.getElementById('rk848CellTel');
+  var line=b.querySelector('.rk914-tel-line');
   var slog=document.querySelector('.rk848-bar .rk914-slogan');
   var all=document.getElementById('rk914HomeAll');
   var cells=Array.from(b.querySelectorAll('.rk848-cell'));
   var cs=function(e,p){return e?getComputedStyle(e)[p]:null;};
   var tw=0; if(slog){ try{ var rg=document.createRange(); rg.selectNodeContents(slog); tw=Math.round(rg.getBoundingClientRect().width*10)/10; }catch(eR){} }
-  return { card:r(card), wrap:r(wrap), bar:r(b), tel:r(tel), slog:r(slog), all:r(all), allHidden: all?all.hidden:null,
-    allDisp: all? cs(all,'display'):null, slogTW: tw,
+  return { card:r(card), wrap:r(wrap), bar:r(b), tel:r(tel), line:r(line), slog:r(slog), all:r(all), allHidden: all?all.hidden:null,
+    allDisp: all? cs(all,'display'):null, slogTW: tw, phone: !!b.querySelector('.rk848-phone'),
+    lineTxt: line? line.textContent.replace(/\s+/g,' ').trim():'',
+    lineFS: line? parseFloat(getComputedStyle(line).fontSize):0,
     n:cells.length, ids:cells.map(function(c){return c.id;}),
     telTxt: tel? tel.textContent.replace(/\s+/g,' ').trim():'', telHref: tel? tel.getAttribute('href'):'',
     slogTxt: slog? slog.textContent.replace(/\s+/g,' ').trim():'',
@@ -249,13 +252,15 @@ def run_home(br, W, Hh, label, fname):
                    and h['bar'][3] >= h['tel'][3] + 10 and h['barOv'] != 'hidden')
         check(label + ' 홈: «렉카연대 1599-4984» 박스 잘림 0 (카드 안에 온전히 · 바 높이 > 박스+여백 · overflow visible)',
               bool(ok_clip), (h.get('tel'), h.get('bar'), h.get('card'), h.get('barOv')))
-        # ② 슬로건 한 줄 · 정확한 문구 · 360px 안 넘침
+        # #238023: 전화기 아이콘 삭제 · 박스 안 2줄(«렉카연대 1599-4984» 18px 굵게 + 슬로건 10.5~11.5px 한 줄)
+        check(label + ' 홈: 전화기 아이콘 삭제(글씨만) · 1줄 = «렉카연대 1599-4984» (18px+)',
+              h['phone'] is False and h['lineTxt'] == '렉카연대 1599-4984' and h.get('lineFS', 0) >= 17.5, (h.get('phone'), h.get('lineTxt'), h.get('lineFS')))
         want = '미래를 보다, 현실을 산다. 편리함을 내 손에.'
-        ok_slod = (h['slogTxt'] == want and h['slogTW'] > 0 and h['slogTW'] <= h['slogCW'] - 4 and h['slogH'] <= 20 and 10.4 <= h['slogFS'] <= 11.6)
-        check(label + ' 홈: 공식 슬로건 한 줄(«%s») · 10.5~11.5px · 안 접힘' % want, bool(ok_slod), (h.get('slogTxt'), h.get('slogFS'), h.get('slogTW'), h.get('slogCW'), h.get('slogH')))
-        # 슬로건이 전화 박스 바로 아래(간격 0~8px) · 박스와 좌우 정렬
-        ok_below = (h['slog'] and h['tel'] and 0 <= h['slog'][1] - (h['tel'][1] + h['tel'][3]) <= 10)
-        check(label + ' 홈: 슬로건이 전화 박스 바로 아래', bool(ok_below), (h.get('tel'), h.get('slog')))
+        ok_slod = (h['slogTxt'] == want and h['slogTW'] > 0 and h['slog'][0] >= h['tel'][0] and (h['slog'][0] + h['slog'][2]) <= (h['tel'][0] + h['tel'][2]) and h['slogH'] <= 20 and 10.4 <= h['slogFS'] <= 11.6)
+        check(label + ' 홈: 공식 슬로건 박스 안 2번째 줄 한 줄(«%s») · 10.5~11.5px · 안 접힘' % want, bool(ok_slod), (h.get('slogTxt'), h.get('slogFS'), h.get('slogTW'), h.get('slog'), h.get('tel'), h.get('slogH')))
+        # 슬로건이 박스 안에서 1줄 바로 아래(간격 0~8px) · 박스 밖 별도 줄 없음
+        ok_below = (h['slog'] and h['line'] and 0 <= h['slog'][1] - (h['line'][1] + h['line'][3]) <= 10 and (h['slog'][1] + h['slog'][3]) <= (h['tel'][1] + h['tel'][3]))
+        check(label + ' 홈: 슬로건이 박스 안에서 «렉카연대» 줄 바로 아래 · 박스 밖 별도 줄 없음', bool(ok_below), (h.get('tel'), h.get('line'), h.get('slog')))
         # ① «≡ 전체» 카드에 안 닿음 + 오른쪽 위
         gap = (h['card'][1] - (h['all'][1] + h['all'][3])) if (h.get('all') and h.get('card')) else -99
         check(label + ' 홈: «≡ 전체»가 출동접수 카드 위 모서리에 안 닿음(세로 여백 ≥ 3px)', h['allHidden'] is False and gap >= 3, (gap, h.get('all'), h.get('card')))
@@ -279,8 +284,9 @@ def check_step_common(label, s, tag):
           s['allHidden'] is True and s['allDisp'] == 'none' and s['atTopRight'] is False, (s.get('allHidden'), s.get('allDisp'), s.get('atTopRight'), s.get('allRect')))
     check(label + ' %s: 지도 중앙 핀 = 빨간 핀 SVG(rk-v914-pin-red.svg) · 로드됨' % tag,
           'rk-v914-pin-red.svg' in s['pinSrc'] and s['pinImgNat'] > 0, (s.get('pinSrc'), s.get('pinImgNat')))
-    check(label + ' %s: 핀 라이브 빛 링 = 빨간색(rgb(239, 68, 68)) · rk914PinLive 애니메이션' % tag,
-          '239, 68, 68' in s['pinBeforeColor'] and s['pinBeforeAnim'] == 'rk914PinLive', (s.get('pinBeforeColor'), s.get('pinBeforeAnim'), s.get('pinBeforeW')))
+    # #238015 — 핀 몸체는 빨간색 · 머리 중앙 라이브 불빛·파장 링만 녹색(rgb(34, 197, 94))
+    check(label + ' %s: 핀 라이브 빛 링 = 녹색(rgb(34, 197, 94)) · rk914PinLive 애니메이션' % tag,
+          '34, 197, 94' in s['pinBeforeColor'] and s['pinBeforeAnim'] == 'rk914PinLive', (s.get('pinBeforeColor'), s.get('pinBeforeAnim'), s.get('pinBeforeW')))
     check(label + ' %s: 가로 넘침 0' % tag, s['sw'] <= s['vw'] + 1, (s['sw'], s['vw']))
 
 
@@ -315,7 +321,7 @@ def run_step2(br, W, Hh, label, fname):
     pg.wait_for_timeout(900)
     s = pg.evaluate(STEP_JS)
     check_step_common(label, s, '접수2단계')
-    check(label + ' 접수2단계: 4버튼(등록 고객·비회원·개인·렉카연대 바로 연결)', s['nmodes'] == 4, s.get('nmodes'))
+    check(label + ' 접수2단계: 4버튼(등록 고객·비회원·개인·전화 상담)', s['nmodes'] == 4, s.get('nmodes'))
     shot(pg, fname)
     check(label + ' 접수2단계 pageerror 0 · console.error 0', len(errs) == 0, errs[:4])
     ctx.close()

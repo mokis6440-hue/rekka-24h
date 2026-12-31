@@ -78,13 +78,14 @@
     bar.className = 'rk848-bar rk914-bar';
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', '렉카연대 24시 — 전화 1599-4984');
-    /* v914 (사장님 19:45·19:51) — 홈 출동접수 카드 하단 줄:
+    /* v914 (사장님 19:45·19:51 / #238023) — 홈 출동접수 카드 하단 줄:
        «● 24시 접수» 삭제(카드 자체를 누르면 출동접수로 진입) · «≡ 전체» 는 홈 오른쪽 위 고정 버튼(#rk914HomeAll)으로 이동
-       · 남은 것은 «전화 아이콘 + 렉카연대 1599-4984» 가로 꽉 찬 사각 박스 버튼 하나 */
+       · 전화기 아이콘 삭제(글씨만 깔끔하게) · «렉카연대 1599-4984» + 공식 슬로건을 사각 박스 안에 2줄로 함께 (박스 밖 별도 줄 없음) */
     bar.innerHTML = ''
-      + '<a class="rk848-cell rk848-c2 rk914-telwide" id="rk848CellTel" href="tel:15994984" aria-label="렉카연대 1599-4984 — 눌러서 바로 전화 걸기"><span class="rk848-phone" aria-hidden="true">' + IC.handset + '</span><span>렉카연대 1599-4984</span></a>'
-      /* v914 보정 — 전화 박스 바로 아래 공식 슬로건 한 줄 */
-      + '<span class="rk914-slogan" id="rk914Slogan">미래를 보다, 현실을 산다. 편리함을 내 손에.</span>';
+      + '<a class="rk848-cell rk848-c2 rk914-telwide" id="rk848CellTel" href="tel:15994984" aria-label="렉카연대 1599-4984 — 눌러서 바로 전화 걸기">'
+      +   '<b class="rk914-tel-line">렉카연대 1599-4984</b>'
+      +   '<span class="rk914-slogan" id="rk914Slogan">미래를 보다, 현실을 산다. 편리함을 내 손에.</span>'
+      + '</a>';
     w.appendChild(bar);
     var tel = q('#rk848CellTel', bar);
     if (tel && !tel.__rkTelKeep) {

@@ -398,8 +398,8 @@ def run_spec(br, W, H, admin=True, label='412x915', do_extra=True):
             lastAboveShare: (lastB&&share)? Math.round(share.getBoundingClientRect().top - lastB.getBoundingClientRect().bottom):null,
             vh: innerHeight };
         }""")
-        check(label + ' 154: 2단계 = 4버튼(등록 고객(회원)·비회원·개인·렉카연대 바로 연결)',
-              s1['n'] == 4 and any('등록 고객' in x for x in s1['items']) and any('비회원' in x for x in s1['items']) and any('개인' in x for x in s1['items']) and any('렉카연대 바로 연결' in x for x in s1['items']), s1.get('items'))
+        check(label + ' 154 + #238001·#238004: 2단계 = 4버튼(등록 고객(회원)·비회원·개인·전화 상담)',
+              s1['n'] == 4 and any('등록 고객' in x for x in s1['items']) and any('비회원' in x for x in s1['items']) and any('개인' in x for x in s1['items']) and any('전화 상담' in x for x in s1['items']), s1.get('items'))
         check(label + ' 154: 2단계 4버튼 2×2 큰 칸(네 버튼 같은 크기 · 높이 ≥ 120px · 폭 ≥ 화면 42%)',
               s1.get('uniform') is True and s1['box'] and s1['box'][3] >= s1['vh'] * 0.085 and s1['box'][2] >= 150, (s1.get('rects'), s1.get('uniform'), s1.get('vh')))
         check(label + ' 154: 2단계 «내 위치 공유하기» 풀너비 버튼 · 4버튼 바로 아래 · 뒤로 버튼과 겹침 0',
@@ -412,8 +412,9 @@ def run_spec(br, W, H, admin=True, label='412x915', do_extra=True):
         check(label + ' 154: «내 위치 공유하기» → Web Share 호출(좌표·주소·지도링크 포함)',
               shr and isinstance(shr, dict) and '126.8635' in (shr.get('text') or '') and '목감동' in (shr.get('text') or '') and 'google.com/maps' in (shr.get('text') or '') and 'map.naver.com' in (shr.get('text') or ''), shr)
 
-        # 렉카연대 바로 연결 = tel:15994984 (href 없이 클릭 핸들러 → location.href) — 버튼 라벨에 1599-4984 포함 확인
-        check(label + ' 154: «렉카연대 바로 연결» 버튼 라벨에 1599-4984 포함', any('1599-4984' in x for x in s1['items']), s1.get('items'))
+        # 전화 상담 = tel:15994984 (href 없이 클릭 핸들러 → location.href) — 버튼 글씨는 «전화 상담» 한 줄, 전화번호 글씨 0 (#238004)
+        check(label + ' #238001·#238004: 4번 버튼 = «전화 상담» 한 줄 · 전화번호(1599-4984) 글씨 미표시',
+              any(x.endswith(':전화 상담') for x in s1['items']) and not any(('1599' in x or '4984' in x) for x in s1['items']), s1.get('items'))
 
     check(label + ' pageerror 0 · console.error 0', len(errs) == 0, errs[:4])
     ctx.close()
@@ -435,6 +436,7 @@ def run_home(br, W, H, label):
       return { n:cells.length, ids:cells.map(function(c){return c.id;}),
         hasGo: !!document.getElementById('rk848CellGo'), hasAllCell: !!document.getElementById('rk848CellAll'),
         telTxt: tel? tel.textContent.replace(/\s+/g,' ').trim():'', telHref: tel? tel.getAttribute('href'):'',
+        phone: !!b.querySelector('.rk848-phone'),
         telBox: r(tel), barBox: r(b),
         allHidden: all? all.hidden : true, allBox: r(all), allTxt: all? all.textContent.trim():'',
         allTopRight: all? (all.getBoundingClientRect().right >= innerWidth - 20 && all.getBoundingClientRect().top <= 60):false,
@@ -444,7 +446,7 @@ def run_home(br, W, H, label):
         check(label + ' 홈 출동접수 카드 하단 바 존재', False, hm)
     else:
         check(label + ' 홈 카드: «24시 접수» 완전 삭제(셀 1개만)', hm['hasGo'] is False and hm['hasAllCell'] is False and hm['n'] == 1 and hm['ids'] == ['rk848CellTel'], hm)
-        check(label + ' 홈 카드: «렉카연대 1599-4984» 표시 · tel:15994984 연결', '렉카연대 1599-4984' in hm['telTxt'] and hm['telHref'] == 'tel:15994984', (hm['telTxt'], hm['telHref']))
+        check(label + ' 홈 카드: «렉카연대 1599-4984» + 슬로건 박스 안 2줄 · 전화 아이콘 없음 · tel:15994984 연결', '렉카연대 1599-4984' in hm['telTxt'] and '미래를 보다' in hm['telTxt'] and hm['telHref'] == 'tel:15994984' and hm['phone'] is False, (hm['telTxt'], hm['telHref'], hm.get('phone')))
         check(label + ' 홈 카드: 전화 버튼 가로 꽉 찬 사각 박스(폭 ≥ 바 폭 90% · 높이 50px+)',
               hm['telBox'] and hm['barBox'] and hm['telBox'][2] >= hm['barBox'][2] * 0.9 and hm['telBox'][3] >= 50, (hm['telBox'], hm['barBox']))
         check(label + ' 홈 오른쪽 맨 위 «≡ 전체» 고정 버튼 표시', hm['allHidden'] is False and hm['allTopRight'] is True and '전체' in hm['allTxt'], (hm['allHidden'], hm['allBox'], hm['allTxt']))

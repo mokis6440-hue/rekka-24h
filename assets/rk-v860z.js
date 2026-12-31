@@ -1321,7 +1321,7 @@
         + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="등록 고객(회원) — 내 차·번호 자동 채움"><span>등록 고객(회원)</span><small>내 차·번호 자동 채움</small></button>'
         + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="비회원 — 번호·차량 가입 등록"><span>비회원</span><small>번호·차량 가입 등록</small></button>'
         + '<button type="button" id="rk67ModePersonal" data-rk67mode="personal" aria-label="개인 — 번호만 넣고 바로 접수"><span>개인</span><small>번호만 넣고 바로 접수</small></button>'
-        + '<button type="button" id="rk67ModeCall" data-rk67mode="call" aria-label="렉카연대 바로 연결 — 1599-4984 전화"><span>📞 렉카연대 바로 연결</span><small>1599-4984 전화</small></button>'
+        + '<button type="button" id="rk67ModeCall" data-rk67mode="call" aria-label="전화 상담 — 눌러서 바로 전화 연결"><span>전화 상담</span><small class="rk67-callpad" aria-hidden="true">&#160;</small></button>'
         + '</div>'
         + '<button type="button" id="rk67ShareLoc" class="rk67-share is-big" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>';
       if (G67.guestForm) {
@@ -1424,7 +1424,7 @@
   }
   function gn67PickMode(m) {
     if (!G67.open) return;
-    /* v914 (154번) — 2단계 4버튼: 등록 고객(회원) · 비회원 · 개인 · 렉카연대 바로 연결(전화) */
+    /* v914 (154번 · #238001·#238004) — 2단계 4버튼: 등록 고객(회원) · 비회원 · 개인 · 전화 상담(전화번호 글씨 없이 tel:15994984 연결) */
     if (m === 'call') { try { location.href = 'tel:15994984'; } catch (eC0) {} return; }
     m = (m === 'member') ? 'member' : (m === 'personal' ? 'personal' : 'guest');
     G67.mode = m;
