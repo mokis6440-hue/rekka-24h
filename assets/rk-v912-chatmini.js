@@ -16,7 +16,7 @@
   var VER = '912';
   var DEF_POS = { lat: 37.3868, lng: 126.8636 };          /* 목감동 — 위치 없을 때 기본 */
   var AVATAR = 'assets/rekki-avatars/r01_official_blue.webp?v=902';   /* 공식 파란 앞머리 레키 얼굴 */
-  var S = { cards: 0, bigOpens: 0, bigCloses: 0, tiles: 0, sanitized: 0, avatar: 0, pillOn: 0, pumpRuns: 0 };
+  var S = { cards: 0, bigOpens: 0, bigCloses: 0, tiles: 0, sanitized: 0, avatar: 0, pillOn: 0, pumpRuns: 0, voiceOn: '', voiceCls: false };
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
@@ -115,7 +115,7 @@
     }
     return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(String((x && x.name) || '') + ' ' + String((x && x.addr) || ''));
   }
-  function hitHtml(x, me) {
+  function hitHtml(x, me, inBig) {
     x = x || {};
     var nm = String(x.name || '').trim();
     var dist = '';
@@ -127,7 +127,13 @@
     if (x.addr) o += '<div class="rk912-hit-ad"><i>📍</i>' + esc(x.addr) + '</div>';
     o += '<div class="rk912-hit-btns">';
     if (tel) o += '<a class="rk912-b tel" href="tel:' + tel + '" aria-label="' + esc(nm + ' 전화 걸기 ' + (x.tel || '')) + '">📞 ' + esc(x.tel || '전화') + '</a>';
-    o += '<a class="rk912-b nav" href="' + esc(navHref(x)) + '" target="_blank" rel="noopener" aria-label="' + esc(nm + ' 길안내 열기') + '">🧭 길안내</a>';
+    /* v912 (#235831) — 대화방 안에서는 «길안내»도 먼저 대화방 안 지도 시트([크게 보기])로 열어 끊김 없이 해결.
+       지도 시트 안에서만 외부 지도 앱 길안내 링크(보조)를 연다. */
+    if (inBig) {
+      o += '<a class="rk912-b nav" href="' + esc(navHref(x)) + '" target="_blank" rel="noopener" aria-label="' + esc(nm + ' 길안내 열기') + '">🧭 길안내</a>';
+    } else {
+      o += '<button type="button" class="rk912-b nav" data-rk912-big="1" aria-label="' + esc(nm + ' 길안내 — 대화방 안 지도 크게 보기') + '">🧭 길안내</button>';
+    }
     o += '</div></div>';
     return o;
   }
@@ -225,7 +231,7 @@
     var list = id('rk912BigList');
     if (list) {
       list.innerHTML = hits.length
-        ? hits.map(function (x) { return hitHtml(x, me); }).join('')
+        ? hits.map(function (x) { return hitHtml(x, me, true); }).join('')
         : '<div class="rk912-big-empty">이 지역에 우리 목록 업체가 아직 없어요.<br>아래 [네이버 지도]·[구글 지도]로 주변 실제 업체를 바로 볼 수 있어요.</div>';
     }
     var foot = id('rk912BigFoot');
@@ -299,13 +305,51 @@
     return n;
   }
 
-  /* ── 6. 대화방 상단 레키 얼굴 — 공식 파란 앞머리 레키로 교체 ─────────── */
+  /* ── 6. 대화방 상단 레키 얼굴 — 공식 파란 로봇 레키(r01_official_blue)로 교체 ──
+     퐅 원인: rk-v8681-hotfix.css «content: url(rekki-alpha/rk-alpha-idle.png)» 가 img 내용을 옛 파란 견인 트럭으로 덮어썼다
+        → rk-v912-chatmini.css 에서 content: normal !important 로 되돌려 src(공식 로봇 레키)가 보이게 한다. */
   function fixAvatar() {
-    var img = document.querySelector('.rk71-head .rk71-id img');
-    if (!img) return false;
-    var cur = String(img.getAttribute('src') || '');
-    if (cur.indexOf('r01_official_blue') < 0) { img.setAttribute('src', AVATAR); img.setAttribute('alt', '레키'); S.avatar++; return true; }
-    return false;
+    var imgs = qa('.rk71-head .rk71-id img, .rk71-call-av img');
+    var n = 0;
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var cur = String(img.getAttribute('src') || '');
+      if (cur.indexOf('r01_official_blue') < 0) { img.setAttribute('src', AVATAR); img.setAttribute('alt', '레키'); S.avatar++; n++; }
+    }
+    return n;
+  }
+
+  /* ── 6-2. 음성 대화 중 표시(html.rk912-voice) — #235788 «레키 구슬(#rkOrb)만 빼고»
+     대화방에서 음성 대화(실시간 음성·음성 녹음/듣기·통화)가 켜져 있는 동안
+        · 오른쪽 위 «전화»·«폴더» 아이콘(.rk71-hbtns)
+        · 맨 아래 녹음 바(#rk855Wave) · «답변 쓰는 중…» 알약(#rk856Status)
+     만 숨긴다. 레키 구슬(#rkOrb)과 일반 텍스트 채팅(답변 쓰는 중 알약 포함)은 그대로 둔다. */
+  function voiceActiveNow() {
+    try {
+      var html = document.documentElement;
+      if (html.classList.contains('rk104-on')) return 'rk104';        /* 음성 화면(말로 다 한다) */
+      if (html.classList.contains('rk71-callon')) return 'call';        /* 음성 통화 중 */
+      var st = (window.__talk && window.__talk.state) || null;
+      if (st && st.rec) return 'rec';                                     /* 음성 녹음·듣는 중 */
+      if (st && st.continuous) return 'cont';                            /* 실시간 연속 음성 */
+      if (window.__rk104 && typeof window.__rk104.state === 'function') {
+        try { if (window.__rk104.state().on) return 'rk104'; } catch (e1) {}
+      }
+    } catch (e2) {}
+    return '';
+  }
+  function voiceWatch() {
+    var html = document.documentElement;
+    var v = voiceActiveNow();
+    if (v !== S.voiceOn) {
+      S.voiceOn = v;
+      html.classList.toggle('rk912-voice', !!v);
+      S.voiceCls = !!v;
+    } else if (!!v !== html.classList.contains('rk912-voice')) {
+      html.classList.toggle('rk912-voice', !!v);
+      S.voiceCls = !!v;
+    }
+    return v;
   }
 
   /* ── 7. «답변 쓰는 중… 2차 고속» 알약 보일 때만 채팅 본문 하단 여백(겹침 0) ── */
@@ -371,6 +415,7 @@
     try { pillWatch(); } catch (e1) {}
     try { initVoicePinch(); } catch (e2) {}
     try { pumpTiles(); } catch (e3) {}
+    try { voiceWatch(); } catch (e4) {}
   }
   function init() {
     try {
@@ -406,7 +451,8 @@
         ver: VER, cards: S.cards, bigOpens: S.bigOpens, bigCloses: S.bigCloses, bigOpen: BIG.open,
         bigHidden: sec ? sec.hidden : null, tiles: S.tiles, sanitized: S.sanitized, avatar: S.avatar, pillOn: S.pillOn,
         pumpRuns: S.pumpRuns, capZoom: curCapZoom(), lastErr: S.lastErr || '',
-        mmCount: qa('.rk912-mm').length
+        mmCount: qa('.rk912-mm').length,
+        voiceOn: S.voiceOn, voiceCls: document.documentElement.classList.contains('rk912-voice')
       };
     }
   };

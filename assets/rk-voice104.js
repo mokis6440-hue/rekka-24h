@@ -401,6 +401,14 @@
   var ST_TX = { listen: '듣는 중', speak: '말하는 중', think: '생각 중' };
 
   function cleanTx(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  /* v912 (#235810) — 자막용 «줄바꿈 보존» 정리: 가로 공백만 접고 문단 줄바꿈은 그대로 둔다(pre-line) */
+  function cleanTxLines(s) {
+    return String(s == null ? '' : s).replace(/\r/g, '')
+      .replace(/[ \t\f\v\u00a0]+/g, ' ')
+      .replace(/ *\n[ \t]*/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
 
   /* v912 — 말풍선 «본문 글»만 읽는다: 미니 지도·업체 카드·버튼(🟢 네이버 지도 · 📍 구글 지도 · 고장 부위 비춰 보기) 글씨가
      자막에 섞여 «🟢 네이버 지도 📍 구글 지도주변 실제 업체…» 처럼 잘리던 버그 수리 */
@@ -409,7 +417,7 @@
     if (!tb) return '';
     try {
       var kids = tb.children || [];
-      if (!kids.length) return cleanTx(tb.textContent);
+      if (!kids.length) return cleanTxLines(tb.textContent);
       var out = '';
       for (var i = 0; i < kids.length; i++) {
         var k = kids[i];
@@ -419,11 +427,11 @@
         if (k.getAttribute && (k.getAttribute('data-partner-cards') === '1' || k.getAttribute('data-rk912-mm') === '1')) continue;
         var tn = k.tagName ? String(k.tagName).toUpperCase() : '';
         if (tn === 'A' || tn === 'BUTTON' || tn === 'IMG' || tn === 'VIDEO' || tn === 'SVG') continue;
-        var t = String(k.textContent || '').replace(/\s+/g, ' ').trim();
-        if (t) out += (out ? ' ' : '') + t;
+        var t = cleanTxLines(k.textContent || '');
+        if (t) out += (out ? '\n' : '') + t;
       }
-      return cleanTx(out);
-    } catch (e) { return cleanTx(tb.textContent); }
+      return cleanTxLines(out);
+    } catch (e) { return cleanTxLines(tb.textContent); }
   }
 
   function readCaps() {

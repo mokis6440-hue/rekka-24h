@@ -266,11 +266,12 @@ html.rk104-on #rk104Root .rk104-voice{ top: calc(6px + env(safe-area-inset-top, 
 }
 #rk104Root .rk104-cap2{
   display:block !important; width:100% !important; max-width:100% !important;
-  white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+  white-space:pre-line !important; overflow:visible !important; text-overflow:clip !important;
   text-align:center !important; word-break:keep-all !important; overflow-wrap:anywhere !important;
   color:#0B3B78 !important; font-weight:700 !important; line-height:1.46 !important; letter-spacing:-.25px !important;
   text-shadow:0 1px 0 rgba(255,255,255,.9) !important;
 }
+#rk104Root .rk104-cap1{ white-space:pre-line !important; }
 #rk104Root[data-theme="night"] .rk104-cap2{ color:#E6F2FF !important; }
 
 /* 2-5. 핀치 줌 확대 중에는 원형 레키를 줄여 자막 자리를 넓힌다(자막이 도크에 가리지 않게) */
@@ -281,8 +282,15 @@ html.rk104-on #rk104Root .rk104-voice{ top: calc(6px + env(safe-area-inset-top, 
 /* ══════════════════════════════════════════════════════════════════════════
    ③ 대화방 눈검수 결함
    ══════════════════════════════════════════════════════════════════════════ */
-/* 3-1. 상단 왼쪽 레키 동그라미 — 빈 흰 원(::before) 대신 공식 파란 앞머리 레키 얼굴이 항상 보이게.
-       (v906 의 3D 구슬 도크가 그 자리에 있으면 구슬이 덮고, 구슬이 답변 때 내려가도 얼굴이 남는다) */
+/* 3-1. 상단 왼쪽 레키 동그라미 — 빈 흰 원(::before) 대신 공식 파란 로봇 레키 얼굴이 항상 보이게.
+       (v906 의 3D 구슬 도크가 그 자리에 있으면 구슬이 덮고, 구슬이 답변 때 내려가도 얼굴이 남는다)
+       ★ v912 (#235810) 퐅 원인 제거: rk-v8681-hotfix.css 의 `content: url(rekki-alpha/rk-alpha-idle.png)` 가
+         img 내용을 옛 파란 견인 트럭으로 덮어쓰고 있었다 → content: normal 로 되돌려 공식 파란 로봇 레키(src)가 보이게. */
+html.rk71-min body #chatPane#chatPane .rk71-head .rk71-id img,
+html.rk71-min body #chatPane#chatPane .rk71-call-av img{
+  content: normal !important;
+  background: #eaf4ff !important;
+}
 html.rk906-on.rk71-min body #chatPane .rk71-head .rk71-id::before{ display:none !important; content:none !important; }
 html.rk906-on.rk71-min body #chatPane .rk71-head .rk71-id img{
   display:block !important;
@@ -293,6 +301,33 @@ html.rk906-on.rk71-min body #chatPane .rk71-head .rk71-id img{
   background:#eaf4ff !important;
   box-shadow:inset 0 0 0 2px rgba(56,189,248,.85), 0 4px 10px rgba(2,132,199,.22) !important;
   z-index:0 !important; opacity:1 !important; visibility:visible !important; pointer-events:none !important;
+}
+
+/* 3-1b. #235788 «레키 구슬(#rkOrb)만 빼고» — 음성 대화 중(html.rk912-voice)에만
+       오른쪽 위 «전화»·«폴더» 아이콘 · 맨 아래 녹음 바 · «답변 쓰는 중…» 알약을 숨긴다.
+       (레키 구슬 #rkOrb · 일반 텍스트 채팅의 알약/겹침 0 규칙은 건드리지 않는다) */
+html.rk71-min.rk912-voice body #chatPane#chatPane .rk71-head .rk71-hbtns,
+html.rk71-min.rk912-voice body #chatPane#chatPane .rk71-head .rk71-callbtn,
+html.rk71-min.rk912-voice body #chatPane#chatPane .rk71-head .rk71-archbtn{ display:none !important; }
+html[data-rk855].rk912-voice body #talkRoot #inputBar #rk855Wave,
+html.rk912-voice #rk855Wave{ display:none !important; }
+html[data-rk856].rk912-voice body #rk856Status,
+html.rk912-voice #rk856Status{ display:none !important; }
+html.rk912-voice #rk855Mist{ opacity:.35 !important; }
+
+/* 3-1c. #235843 «사진이든 이미지든 미니로 띄어» — 대화방 말풍선 안 사진·이미지는 적당한 미니 크기
+       (최대 높이 200px · 둥근 모서리) · 누르면 대화방 안에서 크게 보기(뒤로가기 1번 복귀) */
+html.rk71-min #chatPane #bubbles .tr-bub-photo{ max-width:78% !important; }
+html.rk71-min #chatPane #bubbles .tr-bub-photo .tr-bub-img{
+  width:auto !important; max-width:100% !important; height:auto !important;
+  max-height:200px !important; aspect-ratio:auto !important;
+  object-fit:cover !important; border-radius:12px !important;
+}
+html.rk71-min #chatPane #bubbles .tr-msg.user.rk848-photo .tr-bub-photo .tr-bub-img{
+  width:108px !important; height:81px !important; max-height:81px !important; border-radius:11px !important;
+}
+html.rk71-min #chatPane #bubbles .tr-bub .rk-partner-card-main img{
+  max-height:200px !important; width:auto !important; max-width:100% !important; object-fit:cover !important; border-radius:12px !important;
 }
 
 /* 3-2. «답변 쓰는 중… 2차 고속» 알약이 직전 레키 말풍선 마지막 줄을 가리지 않게 — 채팅 본문 하단 여백 확보 */

@@ -4463,14 +4463,16 @@
   }
   /* v803fix — 사진 말풍선 톡 → 원본 크게 보기(닫기: 아무 곳이나 톡 · × · Esc) */
   var photoViewEl = null;
-  function closePhotoViewer() {
+  function closePhotoViewer(silent) {
     if (!photoViewEl) return;
     try { photoViewEl.parentNode && photoViewEl.parentNode.removeChild(photoViewEl); } catch (e) {}
     photoViewEl = null;
+    /* v912 (#235843) — 대화방 안 사진 크게 보기 = LIFO 1겹: 뒤로가기 1번으로 사진만 닫고 대화방으로 복귀 */
+    if (!silent) { try { if (window.rkHistWithdraw) window.rkHistWithdraw('photoview'); } catch (eHw1) {} }
   }
   function openPhotoViewer(src) {
     if (!src) return;
-    closePhotoViewer();
+    closePhotoViewer(true);
     var ov = document.createElement('div');
     ov.className = 'tr-photoview'; ov.id = 'trPhotoView';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '사진 크게 보기');
@@ -4481,6 +4483,7 @@
     ov.addEventListener('click', function (e) { e.preventDefault(); closePhotoViewer(); });
     document.body.appendChild(ov);
     photoViewEl = ov;
+    try { if (window.rkHistPushFn) window.rkHistPushFn('photoview', function () { closePhotoViewer(true); }); } catch (eHp2) {}
   }
   try {
     document.addEventListener('keydown', function (e) {
@@ -4936,20 +4939,41 @@
       return d;
     } catch (e0) { return null; }
   }
+  /* v912 (#235810) — 본문 요약용 짧은 주소: «경기도» 같은 시·도 중복과 꼬리 지번 «(하저리 1016-3)» 생략.
+     정확한 전체 주소는 위 미니 지도 카드(.rk912-mm)에 그대로 보여 준다. */
+  function rkPartnerShortAddr(addr) {
+    var s = String(addr || '').trim();
+    if (!s) return '';
+    s = s.replace(/\s*\([^()]*\)\s*$/, '').trim();
+    s = s.replace(/^(?:서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|강원도|충청북도|충청남도|전북특별자치도|전라북도|전라남도|경상북도|경상남도|제주특별자치도|제주도)\s+/, '');
+    return s.trim();
+  }
   function rkPartnerLookupReply(ask, hits, links) {
     var area = (ask && ask.area) ? String(ask.area) : '';
     var where = area ? (area + ' 지역') : '이 지역';
     /* v912 — 말풍선 본문에 생 URL(https://map.naver.com/p/search/%ED%83%80…) 노출 0.
-       지도 링크는 아래 미니 지도 카드의 [네이버 지도]·[구글 지도] 버튼 안에만 숨긴다 */
-    var tail = '아래 카드에서 크게 보기 · 전화 · 길안내를 바로 할 수 있어요.';
+       지도 링크·자세한 주소는 글 위에 뜨는 미니 지도 카드(«위 카드») 안에만 둔다 */
+    var tail = '위 카드에서 크게 보기·전화·길안내를 바로 누르실 수 있어요.';
     if (!hits || !hits.length) {
-      return where + '에서 찾은 업체가 아직 없어요. ' + tail + ' 등록되면 이 목록 맨 위에 바로 안내돼요.';
+      return where + '에서 찾은 업체가 아직 없어요.\n' + tail + '\n등록되면 이 목록 맨 위에 바로 안내돼요.';
     }
-    var L = [area ? ('네! ' + where + '에서 찾았어요.') : '네! 찾았어요.'];
-    /* v912 — 세부 업종(필드)은 아래 미니 지도 카드가 보여 주므로 본문은 이름·전화·주소만 간결하게 */
-    hits.slice(0, 4).forEach(function (h, i) {
-      L.push((i + 1) + '. ' + h.name + (h.tel ? ' · ' + h.tel : '') + (h.addr ? ' · ' + h.addr : ''));
+    var n = Math.min(hits.length, 4);
+    /* #235810 — 데이터베이스 나열이 아닌 사람이 읽기 편한 문맥·줄바꿈:
+       1곳뿐이면 «1.» 번호를 빼고 «이름 · 전화» 한 줄 + «주소» 한 줄,
+       2곳 이상이면 업체마다 한 줄씩 깔끔하게 줄바꿈 */
+    var L = [area ? ('네! ' + area + '에서 ' + n + '곳 찾았어요.') : ('네! ' + n + '곳 찾았어요.')];
+    var multi = n > 1;
+    hits.slice(0, n).forEach(function (h, i) {
+      var nm = String(h.name || '').trim();
+      var tel = String(h.tel || '').trim();
+      var addr = rkPartnerShortAddr(h.addr);
+      if (multi) L.push((i + 1) + '. ' + [nm, tel, addr].filter(Boolean).join(' · '));
+      else {
+        L.push([nm, tel].filter(Boolean).join(' · '));
+        if (addr) L.push(addr);
+      }
     });
+    L.push('');
     L.push(tail);
     return L.join('\n');
   }
