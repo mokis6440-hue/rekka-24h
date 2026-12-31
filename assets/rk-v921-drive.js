@@ -693,7 +693,8 @@
       var T = window.__talk || {};
       if (intent === 'camera') { return !!(typeof T.openTalkCam === 'function' && T.openTalkCam()); }
       if (intent === 'tv') { if (typeof T.openReelAd === 'function') { T.openReelAd(); return !!(T.state && T.state.view === 'reel'); } return false; }
-      if (intent === 'dispatch') { var ok = false; if (typeof T.runHomeSet === 'function') ok = !!T.runHomeSet('dispatch'); if (!ok && typeof T.openGoNow === 'function') ok = !!T.openGoNow({}); return !!ok; }
+      /* v922 (169) — 옛 «출동» 멀티 세트(옛 24시 접수 구성) 삭제 → 현행 출동접수 3:7 직행 */
+      if (intent === 'dispatch') { try { if (window.__rk867 && typeof window.__rk867.openWip === 'function') { var okw = !!window.__rk867.openWip(); if (okw) return true; } } catch (eW67) {} return !!(typeof T.openGoNow === 'function' && T.openGoNow({})); }
       if (intent === 'cctv') { if (typeof T.openView === 'function') { T.openView('cctv', { raw: '' }); return !!(T.state && T.state.view === 'cctv'); } return false; }
       if (intent === 'map') {
         if (window.__rk872 && typeof window.__rk872.open === 'function') { window.__rk872.open(); return true; }

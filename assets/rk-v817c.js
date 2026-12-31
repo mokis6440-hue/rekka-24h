@@ -947,12 +947,12 @@
   /* ══════════════════════════════════════════════════════════════════════════════
      ④ 멀티 모니터 — 좌우 스와이프 3장 (CCTV 4칸 → 바로출동 지도 → 6분할 CCTV)
      ══════════════════════════════════════════════════════════════════════════════ */
+  /* v922 (169) — 옛 «바로출동 지도(2/3)» 페이지 삭제(그 페이지가 옛 24시 접수 구성이었다) → 멀티 모니터는 CCTV 2장 */
   var MPAGES = [
     { key: 'cctv4', label: 'CCTV 4칸', layout: ['hwcctv', 'hwcctv', 'rdcctv', 'rdcctv'], n: 4, single: false },
-    { key: 'gonow', label: '바로출동 지도', layout: ['gonow'], n: 1, single: true },
     { key: 'cctv6', label: '6분할 CCTV', layout: ['hwcctv', 'hwcctv', 'rdcctv', 'rdcctv', 'hwcctv', 'rdcctv'], n: 6, single: false }
   ];
-  var CCTVSET = { hwcctv: 1, rdcctv: 1, cctv: 1, gonow: 1, news: 1, night: 1 };
+  var CCTVSET = { hwcctv: 1, rdcctv: 1, cctv: 1, news: 1, night: 1 };
   var MULTI = { page: -1, applying: false, mode: false, lastView: '', sw: null };
 
   function isCctvSetLayout(layout) {
@@ -967,7 +967,7 @@
   }
   function applyMultiPage(i) {
     var t = T(); if (!t || view() !== 'multi') return false;
-    i = Math.max(0, Math.min(2, i | 0));
+    i = Math.max(0, Math.min(MPAGES.length - 1, i | 0));
     var pg = MPAGES[i], mm = t.mm;
     if (!mm) return false;
     MULTI.applying = true;
@@ -982,7 +982,7 @@
     MULTI.applying = false;
     MULTI.page = i; MULTI.mode = true;
     decorateMulti();
-    try { window.__rk817cMulti = { page: i, total: 3, key: pg.key, label: pg.label, layout: pg.layout.slice(), at: now() }; } catch (e4) {}
+    try { window.__rk817cMulti = { page: i, total: MPAGES.length, key: pg.key, label: pg.label, layout: pg.layout.slice(), at: now() }; } catch (e4) {}
     return true;
   }
   function multiGo(dir) {
@@ -1011,51 +1011,26 @@
         if (b && b.textContent !== lb) b.textContent = lb;
         tile.setAttribute('data-rk817c-label', lb);
       }
-      // 바로출동 지도 — [전국 관제] 유리 알약 버튼 + 레이더 파장
-      if (kind === 'gonow') {
-        var cap = tile.querySelector('.tr-mm-cap');
-        if (cap && !cap.querySelector('#rk817cNationBtn')) {
-          var nb = document.createElement('button');
-          nb.type = 'button'; nb.id = 'rk817cNationBtn'; nb.className = 'rk817c-nation';
-          nb.setAttribute('aria-label', '전국 관제 — 바로출동 지도 옆 버튼 · 전국 야간 관제 화면 열기');
-          nb.innerHTML = '<span>전국 관제</span>';
-          var bb = cap.querySelector('b');
-          if (bb && bb.nextSibling) cap.insertBefore(nb, bb.nextSibling); else cap.appendChild(nb);
-          nb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openNation(); });
-        }
-        var pin = tile.querySelector('.tr-mm-map .tr-mm-pin');
-        if (pin && !pin.querySelector('.rk817c-radar')) {
-          var rad = document.createElement('span'); rad.className = 'rk817c-radar'; rad.setAttribute('aria-hidden', 'true');
-          rad.innerHTML = '<b></b><i></i><i></i>';
-          pin.insertBefore(rad, pin.firstChild);
-        }
-      }
     });
 
     // ITS 지연 칩 정리
     fixItsChips();
 
     // 하단 안내 · + 분할 버튼 문구
-    var nt = (page + 1) + '/3 · ' + pg.label + ' · 좌우로 넘기기 · 꾹 눌러 자리 바꾸기';
+    var nt = (page + 1) + '/' + MPAGES.length + ' · ' + pg.label + ' · 좌우로 넘기기 · 꾹 눌러 자리 바꾸기';
     var note = id('mmNote');
     if (note && note.textContent !== nt) note.textContent = nt;
-    var stx = (page + 1) + '/3 · ' + pg.label + ' · 좌우로 넘기기';
+    var stx = (page + 1) + '/' + MPAGES.length + ' · ' + pg.label + ' · 좌우로 넘기기';
     var sub = id('mmSub');
     if (sub && sub.textContent !== stx) sub.textContent = stx;
     var addB = id('mmAddPane');
     if (addB) {
-      var addTx = page < 2 ? '6분할 CCTV ›' : '＋ 분할 (최대 6칸)';
+      var lastP = page >= MPAGES.length - 1;
+      var addTx = !lastP ? '6분할 CCTV ›' : '＋ 분할 (최대 6칸)';
       if (addB.textContent !== addTx) addB.textContent = addTx;
-      var dis = page >= 2;
+      var dis = lastP;
       if (addB.disabled !== dis) { addB.disabled = dis; addB.setAttribute('aria-disabled', dis ? 'true' : 'false'); }
     }
-  }
-  function openNation() {
-    var t = T(); if (!t) return false;
-    try { if (typeof t.openTalkBundle === 'function') { t.openTalkBundle('pub', ''); try { window.__rk817cNation = { at: now(), via: 'pub' }; } catch (e0) {} return true; } } catch (e1) {}
-    try { if (typeof t.openPublicBoard === 'function') { t.openPublicBoard(false); try { window.__rk817cNation = { at: now(), via: 'board' }; } catch (e2) {} return true; } } catch (e3) {}
-    try { if (typeof window.rkPublicOpen === 'function') { window.rkPublicOpen({}); return true; } } catch (e4) {}
-    return false;
   }
   /* ITS 지연 칩 — 실제 영상 재생 중이면 즉시 숨김 · 썸네일 타일은 아래로 */
   function fixItsChips() {
@@ -1087,7 +1062,7 @@
       if (isCctvSetLayout(layout)) {
         // 출동/CCTV 세트로 멀티 진입 → 좌측 기본 CCTV 4칸으로
         var startPage = 0;
-        if (layout.length >= 6 || layout.indexOf('news') >= 0 || layout.indexOf('night') >= 0) startPage = 2;
+        if (layout.length >= 6 || layout.indexOf('news') >= 0 || layout.indexOf('night') >= 0) startPage = 1;
         applyMultiPage(startPage);
       }
       return;
@@ -1126,7 +1101,7 @@
       var t = e.target; if (!t || !t.closest) return;
       if (t.closest('#mmAddPane')) {
         e.preventDefault(); e.stopPropagation();
-        if (MULTI.page < 2) applyMultiPage(2);
+        if (MULTI.page < 1) applyMultiPage(1);
         else { try { T().showOverSixNotice('multi', 7); } catch (e0) {} }
         try { window.__rk817cAddPane = { page: MULTI.page, at: now() }; } catch (e1) {}
       }
@@ -1195,7 +1170,7 @@
     gotoDsKind: gotoDsKind, dsSaveNow: dsSaveNow, dsShareNow: dsShareNow, printA4Now: printA4Now,
     sfState: function () { return { surOpen: SF.surOpen, bodyOpen: SF.bodyOpen, sur: sfSelectedChips(), panels: { sur: !!(id('rk817cSurPanel') && !id('rk817cSurPanel').hidden), body: !!(id('rk817cBodyPanel') && !id('rk817cBodyPanel').hidden) }, hasSave: !!id('rk817cSfActs') }; },
     sfBodyChipTap: sfBodyChipTap, sfKmStep: sfKmStep,
-    multiPage: function () { return MULTI.page; }, multiGo: multiGo, multiApply: applyMultiPage, openNation: openNation,
+    multiPage: function () { return MULTI.page; }, multiGo: multiGo, multiApply: applyMultiPage,
     openBoard: openBoard, closeBoard: closeBoard,
     mpages: MPAGES
   };

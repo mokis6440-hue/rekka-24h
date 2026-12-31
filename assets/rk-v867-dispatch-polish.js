@@ -523,7 +523,7 @@
 
   /* ── 검수용 상태 노출 ────────────────────────────────────────────────── */
   window.__rk867 = {
-    version: V, DEF: DEF,
+    version: V, DEF: DEF, openWip: openWip,   /* v922 (169) — 현행 출동접수 3:7(#rk67) 진입 API */
     isDefaultLL: isDefaultLL,
     state: function () {
       return {

@@ -384,7 +384,7 @@
     var ex = '';
     if (exList && exList.length) {
       ex = '<div class="rk920-examples">' + exList.map(function (t) {
-        return '<button type="button" class="rk920-ex" data-v920-extext="' + esc(t) + '">' + esc(short(t, 16)) + '</button>';
+        return '<button type="button" class="rk920-ex" data-v920-extext="' + esc(t) + '">' + esc(clean(t)) + '</button>';
       }).join('') + '</div>';
     }
     return '<div class="rk920-card">'
@@ -646,7 +646,7 @@
       + '<div class="rk920-sc-badges">' + cb + '<span class="rk920-credit is-zero">실과금 0원</span>' + (it.sent ? '<span class="rk920-credit is-free">💬 레키톡 보냄</span>' : '') + '</div></div></div>'
       + '<div class="rk920-sc-acts">'
       + '<button type="button" class="rk920-scbtn is-send" data-v920-sact="send">' + (it.sent ? '✅ 레키톡 보냄' : '💬 레키톡 보내기') + '</button>'
-      + '<button type="button" class="rk920-scbtn is-del' + (S.savedArm === it.id ? ' is-arm' : '') + '" data-v920-sact="del">' + (S.savedArm === it.id ? '⚠️ 한 번 더?' : '🗑 삭제') + '</button>'
+      + '<button type="button" class="rk920-scbtn is-del' + (S.savedArm === it.id ? ' is-arm' : '') + '" data-v920-sact="del">' + (S.savedArm === it.id ? '⚠️ 한 번 더 누르면 삭제' : '🗑 삭제') + '</button>'
       + '</div></article>';
   }
   function candidatesHtml(res) {
@@ -669,7 +669,7 @@
       + '<button type="button" class="rk920-act is-save' + (res.saved ? ' is-done' : '') + '" data-v920-act="save">' + (res.saved ? '✅ 보관함에 저장됨' : '1 🗂 보관함 저장') + '</button>'
       + '<button type="button" class="rk920-act is-send' + (res.sent ? ' is-done' : '') + '" data-v920-act="send">' + (res.sent ? '✅ 레키톡 보냄' : '2 💬 레키톡 보내기') + '</button>'
       + '<button type="button" class="rk920-act is-again" data-v920-act="again">3 🔄 다시 만들기</button>'
-      + '<button type="button" class="rk920-act is-del' + (res.deleteArmed ? ' is-arm' : '') + '" data-v920-act="del">' + (res.deleteArmed ? '⚠️ 한 번 더 누르면 삭제돼요' : '🗑 이 결과 삭제') + '</button>'
+      + '<button type="button" class="rk920-act is-del' + (res.deleteArmed ? ' is-arm' : '') + '" data-v920-act="del">' + (res.deleteArmed ? '⚠️ 한 번 더 누르면 삭제돼요 · 9초 안에' : '🗑 이 결과 삭제') + '</button>'
       + '</div>';
   }
   function resultHtml(res) {
@@ -720,13 +720,13 @@
   }
 
   /* ── 8. 토스트 ────────────────────────────────────────────────────────── */
-  function toast(msg) {
+  function toast(msg, ms) {
     S.lastToast = { text: String(msg), at: now() };
     var t = id('rkV920Toast');
     if (!t) return;
     t.textContent = msg; t.classList.add('is-on');
     clearTimeout(S.toast.timer);
-    S.toast.timer = setTimeout(function () { try { t.classList.remove('is-on'); } catch (e) {} }, 2300);
+    S.toast.timer = setTimeout(function () { try { t.classList.remove('is-on'); } catch (e) {} }, (Number(ms) > 0 ? Number(ms) : 2300));
   }
 
   /* ── 9. 생성(시뮬레이션) ──────────────────────────────────────────────── */
@@ -915,8 +915,10 @@
     if (!res.deleteArmed) {
       res.deleteArmed = true;
       clearTimeout(S.disarmTimer);
-      S.disarmTimer = setTimeout(function () { try { if (S.result[tab] && S.result[tab].deleteArmed) { S.result[tab].deleteArmed = false; renderStage(tab); } } catch (e0) {} }, 3600);
-      renderStage(tab); toast('한 번 더 누르면 지워져요');
+      S.disarmTimer = setTimeout(function () { try { if (S.result[tab] && S.result[tab].deleteArmed) { S.result[tab].deleteArmed = false; renderStage(tab); } } catch (e0) {} }, 9000);
+      renderStage(tab);
+      try { var db = q('#rkV920Result' + (tab === 'video' ? 'Video' : tab === 'image' ? 'Image' : tab === 'avatar' ? 'Avatar' : 'Doc') + ' [data-v920-act="del"]'); if (db && db.scrollIntoView) db.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS1) {}
+      toast('⚠️ 한 번 더 누르면 지워져요 · 9초 안에 누르면 삭제돼요', 4600);
       return 'armed';
     }
     S.result[tab] = null; S.stats.deleted++;
@@ -942,8 +944,10 @@
     if (S.savedArm !== sid) {
       S.savedArm = sid;
       clearTimeout(S.savedArmT);
-      S.savedArmT = setTimeout(function () { try { if (S.savedArm === sid) { S.savedArm = ''; renderSaved(); } } catch (e0) {} }, 3600);
-      renderSaved(); toast('한 번 더 누르면 보관함에서 지워져요');
+      S.savedArmT = setTimeout(function () { try { if (S.savedArm === sid) { S.savedArm = ''; renderSaved(); } } catch (e0) {} }, 9000);
+      renderSaved();
+      try { var sb = q('.rk920-sc[data-v920-saved="' + sid + '"] [data-v920-sact="del"]'); if (sb && sb.scrollIntoView) sb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (eS2) {}
+      toast('⚠️ 한 번 더 누르면 보관함에서 지워져요 · 9초 안에 누르면 삭제돼요', 4600);
       return 'armed';
     }
     S.savedArm = ''; var n0 = S.saved.length;

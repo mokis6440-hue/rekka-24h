@@ -10,22 +10,7 @@
         · A4 인쇄(@media print · dsRenderCanvases 캔버스)는 별도 렌더라 무수정
    ══════════════════════════════════════════════════════════════════════════════ */
 
-/* ══ ② [전국 관제] 유리 알약 — 한눈에 잘 보이게 확대 (머리줄 높이 25px 유지) ═══════════ */
-html body #mmGrid .tr-mm-tile .rk817c-nation {
-  height: auto; min-height: 0; padding: 4px 11px; gap: 4px;
-  font-size: 12.5px; font-weight: 900; line-height: 1; letter-spacing: -.25px;
-  border: 1px solid rgba(255,255,255,.95);
-  background: rgba(255,255,255,.72);
-  box-shadow: 0 1px 5px rgba(11,37,64,.22), inset 0 1px 0 rgba(255,255,255,.85);
-  color: #0b2540;
-}
-html body #mmGrid .tr-mm-tile .rk817c-nation::before {
-  width: 8px; height: 8px;
-  box-shadow: 0 0 0 2.5px rgba(239,68,68,.24);
-}
-html body #mmGrid .tr-mm-tile .rk817c-nation:active {
-  background: #1d6fd0; color: #fff; border-color: #1d6fd0;
-}
+/* v922 (169) — ② 옛 «[전국 관제] 유리 알약»(rk817cNationBtn) 스타일 삭제(그 버튼·옛 바로출동 지도 페이지가 빠졌다) */
 
 /* ══ ③ 3/3 표준요금 계산서 원본 표 — 공급자 끝자 잘림 0 (412px 폭 안) ══════════════════ */
 /* 계산서 좌우 여백 미세 축소(.6em → .45em) · 피견인차/공급자 두 표 비율 33% : 1fr */

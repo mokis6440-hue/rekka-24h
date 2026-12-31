@@ -744,7 +744,7 @@
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'rk847RouteBar'; bar.setAttribute('role', 'group');
       bar.setAttribute('aria-label', '지도 아래 5버튼 — 고속 · 국도 · 내위치 · 전국 · 영상');
-      var defs = [['hw', '고속', IC.road], ['rd', '국도', IC.rd], ['me', '내위치', IC.me], ['nw', '전국', IC.nw], ['vid', '영상', IC.vid]];
+      var defs = [['hw', '고속', IC.road], ['rd', '국도', IC.rd], ['me', '내위치', IC.me], ['vid', '영상', IC.vid]];   /* v922 167 — «전국 관제 지도» 버튼 삭제 */
       bar.innerHTML = defs.map(function (d) { return '<button type="button" data-rk847-rb="' + d[0] + '" aria-label="' + d[1] + '">' + d[2] + '<span>' + d[1] + '</span></button>'; }).join('');
       host.appendChild(bar);
       bar.addEventListener('click', function (e) {
@@ -754,17 +754,13 @@
         routeBarAct(b.getAttribute('data-rk847-rb'));
       });
     }
-    var nwOn = !!talkState().nationwide;
     qa('button', bar).forEach(function (b) {
-      var k = b.getAttribute('data-rk847-rb');
-      var on = (k === 'nw' && nwOn);
-      if (b.classList.contains('is-on') !== on) b.classList.toggle('is-on', on);
+      if (b.classList.contains('is-on')) b.classList.remove('is-on');
     });
     return bar;
   }
   function routeBarAct(k) {
     if (k === 'hw' || k === 'rd') { setCctvTab(k, true); try { window.__talk.openView('cctv'); } catch (e0) {} return; }
-    if (k === 'nw') { var ob = id('routeBarObs'); if (ob) { try { ob.click(); } catch (e1) {} } return; }
     if (k === 'me') {
       var p = curPos();
       try { if (window.__talk && window.__talk.openView) window.__talk.openView('route'); } catch (e2) {}

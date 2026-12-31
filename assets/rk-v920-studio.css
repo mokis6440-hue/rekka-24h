@@ -102,9 +102,9 @@ html.rk920-open, html.rk920-open body{ overflow: hidden !important; }
 .rk920-ta:focus{ border-color: #38bdf8; background: #ffffff; box-shadow: 0 0 0 3px rgba(56, 189, 248, .18); }
 .rk920-examples{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .rk920-ex{
-  min-height: 36px; padding: 0 11px; margin: 0; border-radius: 999px; border: 1.5px solid #cfe6ff; background: #f0f8ff;
-  color: #0b5d8f; font: 800 12.5px/1.2 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px;
-  cursor: pointer; touch-action: manipulation; white-space: nowrap;
+  min-height: 36px; max-width: 100%; padding: 7px 12px; margin: 0; border-radius: 14px; border: 1.5px solid #cfe6ff; background: #f0f8ff;
+  color: #0b5d8f; font: 800 12.5px/1.35 'RK Pretendard', Pretendard, 'Noto Sans KR', sans-serif; letter-spacing: -.3px;
+  cursor: pointer; touch-action: manipulation; white-space: normal; text-align: left; word-break: keep-all; overflow-wrap: anywhere;
 }
 .rk920-ex:active{ transform: scale(.96); background: #e0f2fe; }
 
@@ -268,7 +268,7 @@ html.rk920-open, html.rk920-open body{ overflow: hidden !important; }
 .rk920-act.is-save.is-done{ background: #ecfdf5; border: 1.5px solid #86efac; color: #047857; box-shadow: none; }
 .rk920-act.is-send.is-done{ background: #ecfdf5; border-color: #86efac; color: #047857; }
 .rk920-act.is-del{ grid-column: 1 / -1; min-height: 46px; background: #fff5f5; border-color: #fecaca; color: #b91c1c; font-size: 13.5px; }
-.rk920-act.is-del.is-arm{ background: #ef4444; border-color: #ef4444; color: #ffffff; }
+.rk920-act.is-del.is-arm{ background: #ef4444; border-color: #dc2626; color: #ffffff; font-size: 15px; font-weight: 900; min-height: 54px; box-shadow: 0 0 0 3px rgba(239, 68, 68, .28), 0 10px 20px -10px rgba(220, 38, 38, .85); animation: rk920ArmPulse 1s ease-in-out infinite; }
 .rk920-resnote{ margin: 0; font-size: 11.5px; font-weight: 800; line-height: 1.45; color: #5b7a98; word-break: keep-all; }
 
 /* ── 저장 목록(보관함) 화면 ───────────────────────────────────────────────── */
@@ -293,7 +293,8 @@ html.rk920-open, html.rk920-open body{ overflow: hidden !important; }
 }
 .rk920-scbtn.is-send{ background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
 .rk920-scbtn.is-del{ background: #fff5f5; border-color: #fecaca; color: #b91c1c; }
-.rk920-scbtn.is-del.is-arm{ background: #ef4444; border-color: #ef4444; color: #ffffff; }
+.rk920-scbtn.is-del.is-arm{ background: #ef4444; border-color: #dc2626; color: #ffffff; font-weight: 900; box-shadow: 0 0 0 3px rgba(239, 68, 68, .28), 0 8px 16px -9px rgba(220, 38, 38, .85); animation: rk920ArmPulse 1s ease-in-out infinite; }
+@keyframes rk920ArmPulse{ 0%,100%{ box-shadow: 0 0 0 3px rgba(239, 68, 68, .25), 0 8px 16px -9px rgba(220, 38, 38, .8); } 50%{ box-shadow: 0 0 0 6px rgba(239, 68, 68, .4), 0 10px 20px -8px rgba(220, 38, 38, .95); } }
 .rk920-scbtn:active{ transform: scale(.97); }
 .rk920-empty{ display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 36px 14px 20px; color: #4c6987; }
 .rk920-empty[hidden]{ display: none !important; }

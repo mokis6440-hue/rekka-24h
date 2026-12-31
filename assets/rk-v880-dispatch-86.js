@@ -313,7 +313,15 @@
   }
   function stackClose67() {
     var s = st67(); if (!s || !s.open) return;
-    if (s.stage === 0) { try { window.__rk67.close(); } catch (e0) {} S.backSteps++; try { window.__rk86Back = { to: 'fullmap', via: 'history', at: now() }; } catch (e1) {} return; }
+    if (s.stage === 0) {
+      /* v922 (168⑦) — 출동접수 첫 화면에서 뒤로가기 1번 = 홈 복귀.
+         (이전: rk67 만 닫고 옛 바로출동 전체지도(#goNow)가 남아 홈 위에 겹쳤다 → goNow 도 함께 닫는다) */
+      try { window.__rk67.close(); } catch (e0) {}
+      try { if (window.__talk && window.__talk.closeGoNow) window.__talk.closeGoNow(); } catch (e1b) {}
+      S.backSteps++;
+      try { window.__rk86Back = { to: 'home', via: 'history', at: now(), stack: (window.__talk && window.__talk.rkStack) ? window.__talk.rkStack.map(function (x) { return x.key; }) : [] }; } catch (e1) {}
+      return;
+    }
     if (s.stage > 0 && s.stage < 3) { try { window.__rk67.back(); } catch (e2) {} return; }
     if (s.stage === 3) {   /* 접수 연결 중 — 잘못된 뒤로가기로 홈에 튕기지 않게 잠금 */
       try { window.__rk86Locked = { at: now(), stage: 3 }; } catch (eL) {}

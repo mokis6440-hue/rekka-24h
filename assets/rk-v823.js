@@ -401,6 +401,7 @@
 
   function multiPage(n) {
     var t = T(); if (!t || !t.runHomeSet) return;
+    if (n > 1) n = 1;   /* v922 169 — 옛 «바로출동 지도(2/3)» 페이지 삭제 → 멀티는 CCTV 4칸(0)·6분할(1) 2장 */
     t.runHomeSet('dispatch');
     var apply = function () {
       try { var rc = window.__rk817c; if (view() === 'multi' && rc && typeof rc.multiApply === 'function' && rc.multiPage() !== n) rc.multiApply(n); } catch (e0) {}
@@ -440,7 +441,6 @@
   function openQuote() { var t = T(); if (t && typeof t.openQuoteLookup === 'function') { try { t.openQuoteLookup({}); return; } catch (e0) {} } try { window.__rk819 && window.__rk819.openLookup && window.__rk819.openLookup({}); } catch (e1) {} }
   function openReport() { try { if (typeof window.rkReportOpen === 'function') window.rkReportOpen('video'); } catch (e0) {} }
   function openTr() { try { if (typeof window.rk816pTrOpen === 'function') { window.rk816pTrOpen(); return; } } catch (e0) {} var t = T(); if (t && t.runGlassItem) t.runGlassItem('5개국어 통역'); }
-  function openNationMap() { var t = T(); if (t && t.openNationwideMap) t.openNationwideMap(); }
   function openDocSet(page) { var t = T(); if (t && t.openDocSet) t.openDocSet(page); }
   function openSimple() { var t = T(); if (t && t.openSimpleFee) t.openSimpleFee(); }
   function openOnelink(kind) { var t = T(); if (t && t.openOnelink) t.openOnelink(kind); }
@@ -454,7 +454,7 @@
   function openDocsScan() { var t = T(); if (t && t.openTalkBundle) t.openTalkBundle('docscan'); }
   function openGuide() { var t = T(); if (t && t.openGuide) t.openGuide(); }
   function openFeedback() { var t = T(); if (t && t.openFeedback) t.openFeedback(); }
-  function openGoNow() { var t = T(); if (t && t.openGoNow) t.openGoNow({}); }
+  function openGoNow() { try { if (window.__rk867 && typeof window.__rk867.openWip === 'function' && window.__rk867.openWip()) return; } catch (eW) {} var t = T(); if (t && t.openGoNow) t.openGoNow({}); }   /* v922 169 — 현행 출동접수 3:7 */
   function openHome() { var t = T(); if (t && t.openView) t.openView('home', { raw: '' }); }
   function openOffSheet() { var t = T(); if (t && t.openOffSheet) t.openOffSheet('video'); }
   function openPhotoFolders() { var t = T(); if (t && t.openPhotoFolders) t.openPhotoFolders(); }
@@ -468,7 +468,7 @@
       { rk920: 1, ic: '🎨', lb: '통합 제작소', sub: '영상·아바타·이미지·문서', run: openStudio },   /* v920 128·129 — 앱 안 통합 제작소 */
       { ic: '🏷️', lb: '가입하기', run: openSignupInfo },
       { ic: '📺', lb: '공지사항 TV', run: openReel },
-      { ic: '🚨', lb: '바로출동요청', sub: '원터치', run: openMultiSet },
+      { ic: '🚨', lb: '바로출동요청', sub: '원터치', run: openGoNow },   /* v922 169 — 현행 출동접수 3:7 바로 열기 */
       { ic: '📷', lb: '만능 카메라', run: openCam },
       { ic: '🧾', lb: '견인요금계산기', sub: '1 동의서·2 계산서', run: openDocsSet },
       { ic: '▶️', lb: '유튜브공식채널', sub: '공식채널·제보영상', run: openRestSet },
@@ -484,16 +484,13 @@
     ] },
     { title: '바로출동 · 관제 · CCTV', items: [
       { ic: '🚨', lb: '바로출동', run: openGoNow },
-      { ic: '🗺️', lb: '바로출동 지도', sub: '멀티 2/3', run: function () { multiPage(1); } },
-      { ic: '🧭', lb: 'CCTV 4칸', sub: '멀티 1/3', run: function () { multiPage(0); } },
-      { ic: '🎞️', lb: '6분할 CCTV', sub: '멀티 3/3', run: function () { multiPage(2); } },
+      { ic: '🧭', lb: 'CCTV 4칸', sub: '멀티 1/2', run: function () { multiPage(0); } },
+      { ic: '🎞️', lb: '6분할 CCTV', sub: '멀티 2/2', run: function () { multiPage(1); } },
       { ic: '🖥️', lb: '멀티 모니터', run: openMultiSet },
       { ic: '📹', lb: 'CCTV 4+1 모니터', run: function () { var t = T(); if (t && t.openGenuineCctv) t.openGenuineCctv(''); } },
       { ic: '📋', lb: '2-1 목록', sub: 'CCTV 4+1', run: function () { cctvPage(2); } },
       { ic: '🗺️', lb: 'CCTV 카메라 지도', run: function () { var t = T(); if (t && t.openGenuineCctv) t.openGenuineCctv('map'); } },
       { ic: '⏺️', lb: 'CCTV 녹화 검색', run: function () { var t = T(); if (t && t.openGenuineCctv) t.openGenuineCctv('arch'); } },
-      { ic: '📡', lb: '공개 라이브 전국관제', glass: '공개 라이브 전국관제' },
-      { ic: '🗺️', lb: '전국 관제 지도', run: openNationMap },
       { ic: '📍', lb: '내 위치', glass: '내 위치' },
       { ic: '🧭', lb: '내비게이션', glass: '내비게이션' },
       { ic: '📤', lb: '실시간 위치 공유', glass: '실시간 위치 공유' },
@@ -588,8 +585,6 @@
       { ic: '🔒', lb: '관리자 열기', sub: '4984 잠금', adm: null, run: openAdminFolder },
       { ic: '📱', lb: '본 앱 열기 (구버전)', adm: '본 앱 열기(구버전)' },
       { ic: '📱', lb: '본 앱 열기', adm: '본 앱 열기' },
-      { ic: '📡', lb: '전국 관제', adm: '전국 관제' },
-      { ic: '🖥️', lb: '전국 관제 상황실', adm: '전국 관제 상황실' },
       { ic: '🚚', lb: '물류 관제', adm: '물류 관제' },
       { ic: '🧾', lb: '청구서·견적서', adm: '청구서·견적서' },
       { ic: '🚛', lb: '라이드 청구·정산', adm: '라이드 청구·정산' },
@@ -652,6 +647,9 @@
         var it = GROUPS[g] && GROUPS[g].items[i];
         if (!it) return;
         e.preventDefault(); e.stopPropagation();
+        /* v922 (168③) — «통합 제작소» 는 ≡전체 메뉴를 밑에 둔 채 연다.
+           뒤로가기 1번 = 제작소 닫고 ≡전체 복귀, 한 번 더 = 전체 메뉴 닫고 홈 (LIFO) */
+        if (it.rk920) { setTimeout(function () { runTile(it); }, 0); log('TileRun', { kind: 'run', label: it.lb, keepAll: true, at: now() }); return; }
         closeAll(false);
         setTimeout(function () { runTile(it); }, 120);
       }

@@ -16,32 +16,44 @@
   letter-spacing: -.3px; vertical-align: 1px; }
 .rk916-req2{ color: #dc2626; font-size: 10.5px; font-weight: 900; margin-left: 3px; }
 
-/* ══ 131·132·133 — 필수 연결 · 상태등 ══════════════════════════════════════ */
-#rk916Conn{ border: 1.6px solid rgba(56,189,248,.5) !important; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%) !important; }
-.rk916-conngrid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+/* ══ 131·132·133 — 필수 연결 · 상태등 (v922 166: 좌우 꽉 채운 컴팩트 6박스 · 위 3 + 아래 3) ══ */
+#rkHubHubBody #rk916Conn{ border: 1.6px solid rgba(56,189,248,.5) !important; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%) !important;
+  padding: 12px 8px !important; }
+#rkHubHubBody #rk916Conn .rk916-hd{ gap: 5px !important; margin-bottom: 9px !important; padding: 0 2px; }
+#rkHubHubBody #rk916Conn .rk916-hd b{ font-size: 15.5px !important; flex: 0 1 auto; min-width: 0; overflow: visible; }
+#rkHubHubBody #rk916Conn .rk916-hd em{ flex: 0 0 auto; margin-left: auto; padding-right: 1px; white-space: nowrap; font-size: 11px !important; }
+.rk916-conngrid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .rk916-connrow{
-  display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; height: 44px; padding: 0 8px; margin: 0;
-  border-radius: 13px; border: 1.5px solid #d7e9fb; background: #ffffff; color: #0b3f66;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px;
+  width: 100%; min-width: 0; height: auto; min-height: 68px; padding: 8px 8px 7px; margin: 0;
+  border-radius: 14px; border: 1.5px solid #d7e9fb; background: #ffffff; color: #0b3f66;
   font-family: inherit; cursor: pointer; touch-action: manipulation; text-align: left; box-sizing: border-box;
   box-shadow: 0 3px 8px -8px rgba(2, 90, 160, .55);
 }
 .rk916-connrow:active{ transform: scale(.985); }
 .rk916-connrow.is-on{ border-color: #a7e3c6; background: linear-gradient(180deg, #ffffff 0%, #f0fdf6 100%); }
 .rk916-connrow[data-state="off"]{ border-color: #fecaca; background: linear-gradient(180deg, #ffffff 0%, #fff7f7 100%); }
-.rk916-connlb{ flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rk916-connv{ flex: 0 0 auto; font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; color: #b91c1c; white-space: nowrap; }
+.rk916-conntop{ display: flex; align-items: center; gap: 4px; min-width: 0; width: 100%; }
+.rk916-connlb{ flex: 0 1 auto; min-width: 0; font-size: 14px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; overflow: visible; }
+.rk916-connv{ flex: 0 0 auto; padding-left: 18px; font-size: 13px; font-weight: 900; letter-spacing: -.3px; color: #b91c1c; white-space: nowrap; }
 .rk916-connrow.is-on .rk916-connv{ color: #047857; }
 .rk916-connrow[data-conn="naver"].is-on .rk916-connv,
 .rk916-connrow[data-conn="youtube"].is-on .rk916-connv,
 .rk916-connrow[data-conn="google"].is-on .rk916-connv{ color: #0369a1; }
 .rk916-congo{ display: none; }
-/* 좁은 폰(360px 등)에서는 연결 줄을 한 줄씩 — 글자 잘림 0 */
+.rk916-req{ height: 14px; margin-left: 3px; padding: 0 3.5px; font-size: 8.5px; vertical-align: 1px; }
+/* 좁은 폰(360px 등)에서도 3×2 유지 — 박스 안 여백·글씨만 살짝 조절(잘림 0) */
 @media (max-width: 389px){
-  .rk916-conngrid{ grid-template-columns: 1fr; }
-  .rk916-connrow{ height: 44px; padding: 0 10px; gap: 9px; }
-  .rk916-connlb{ font-size: 15px; }
-  .rk916-connv{ font-size: 12.5px; }
-  .rk916-req{ height: 17px; margin-left: 5px; padding: 0 6px; font-size: 10px; }
+  #rkHubHubBody #rk916Conn{ padding: 11px 7px !important; }
+  .rk916-conngrid{ gap: 6px; }
+  .rk916-connrow{ min-height: 66px; padding: 8px 6px 7px; border-radius: 13px; gap: 4px; }
+  .rk916-conntop{ gap: 2.5px; }
+  .rk916-connlb{ font-size: 12.6px; letter-spacing: -.6px; }
+  .rk916-req{ height: 13px; margin-left: 1.5px; padding: 0 2px; font-size: 7.8px; letter-spacing: -.3px; }
+  .rk916-connv{ font-size: 12.5px; padding-left: 14px; }
+  #rkHubHubBody #rk916Conn .rk916-hd b{ font-size: 15px !important; }
+  #rkHubHubBody #rk916Conn .rk916-hd em{ font-size: 10.5px !important; }
+  .rk916-dot{ flex: 0 0 10px; width: 10px; height: 10px; }
 }
 .rk916-connmsg{ margin: 8px 2px 0; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #4c6987; word-break: keep-all; }
 
@@ -389,3 +401,31 @@
 .rk916-bizsum-tx b{ font-size: 14.5px; font-weight: 900; color: #4c1d95; letter-spacing: -.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rk916-bizsum-tx span{ font-size: 11.5px; font-weight: 800; color: #6d5bd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rk916-bizedit{ flex: 0 0 auto !important; height: 38px !important; padding: 0 12px !important; font-size: 12.5px; }
+
+/* ══ v922 (166번) — 소분류 기본 접기 → 누르면 펼치기 ═══════════════════════════ */
+#rkHubHubBody .rk916-fold > .rk916-foldhd{
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 4px 2px; margin: 0;
+  border: 0; background: transparent; color: #0b3f66; font-family: inherit; text-align: left;
+  cursor: pointer; touch-action: manipulation;
+}
+#rkHubHubBody .rk916-fold > .rk916-foldhd:active{ transform: scale(.99); }
+#rkHubHubBody .rk916-fold > .rk916-foldhd .rk916-fold-ic{
+  flex: 0 0 22px; width: 22px; height: 22px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  background: #e0f2fe; color: #0369a1; font-size: 13px; font-weight: 900;
+}
+#rkHubHubBody .rk916-fold > .rk916-foldhd b{ flex: 1 1 auto; min-width: 0; font-size: 15.5px; font-weight: 900; letter-spacing: -.35px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rkHubHubBody .rk916-fold > .rk916-foldhd .rk916-fold-ar{
+  flex: 0 0 auto; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px;
+  background: #eef8ff; border: 1.3px solid #bae6fd; color: #0369a1; font-size: 12px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
+}
+#rkHubHubBody .rk916-fold.is-open > .rk916-foldhd .rk916-fold-ar{ background: #0ea5e9; border-color: #0ea5e9; color: #ffffff; }
+#rkHubHubBody .rk916-fold:not(.is-open) > *:not(.rk916-foldhd){ display: none !important; }
+#rkHubHubBody .rk916-fold:not(.is-open){ padding-top: 7px !important; padding-bottom: 7px !important; }
+#rkHubHubBody .rk916-fold.is-open > .rk916-foldhd{ margin-bottom: 6px; border-bottom: 1px solid rgba(56,189,248,.2); padding-bottom: 6px; }
+@media (max-width: 389px){
+  #rkHubHubBody .rk916-fold > .rk916-foldhd{ min-height: 48px; gap: 6px; }
+  #rkHubHubBody .rk916-fold > .rk916-foldhd b{ font-size: 14.5px; }
+  #rkHubHubBody .rk916-fold > .rk916-foldhd .rk916-fold-ar{ height: 26px; padding: 0 8px; font-size: 11.5px; }
+}
+

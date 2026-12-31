@@ -225,168 +225,7 @@
     try { window.__rk860kRoadGuard = { road: eff, hid: hid, at: now() }; } catch (e0) {}
   }
 
-  /* ══════════════════════════════════════════════════════════════════════════
-     ③ 공개 라이브 전국관제 — 카메라 · 관리자 인증
-     ══════════════════════════════════════════════════════════════════════════ */
-  function pubOpen() {
-    var root = id('rkpb-root');
-    return !!(root && root.classList.contains('on'));
-  }
-  function onDocClickCapture(e) {
-    try {
-      var t = (e.target && e.target.closest) ? e.target : null;
-      if (!t) return;
-      var root = t.closest('#rkpb-root');
-      if (!root || !root.classList.contains('on')) return;
-      var camBtn = t.closest('[data-act="cam"]');
-      if (camBtn) {
-        if (window.__rk860kCamBypass) return;
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        openCamFromPub(camBtn);
-        return;
-      }
-      var admBtn = t.closest('.rkpb-roles [data-role="adm"]');
-      if (admBtn) {
-        if (window.__rk860kAdmBypass) return;
-        var haveAdm = false;
-        try { haveAdm = !!(typeof window.admKey === 'function' && window.admKey()); } catch (eA0) { haveAdm = false; }
-        if (haveAdm) return;   /* 이미 관리자 인증됨 → 원래 흐름 그대로 */
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        openAdmModal(admBtn);
-        return;
-      }
-    } catch (e0) {}
-  }
-
-  function openCamFromPub(btn) {
-    S.camClicks++;
-    /* ① 보드를 먼저 «동기로» 닫는다 (히스토리 back 은 비동기 예약 — 카메라 push 전에 출발) */
-    try { if (window.RK_PUB && typeof window.RK_PUB.close === 'function') window.RK_PUB.close(); } catch (e0) {}
-    /* ② 같은 탭 제스처 안에서 «동기로» 만능 카메라를 연다 (setTimeout 240ms 제거) */
-    var ok = false;
-    try { if (typeof window.rkCamOpen === 'function') ok = !!window.rkCamOpen(); } catch (e1) { ok = false; }
-    if (!ok) {
-      try { if (window.__talkCam && typeof window.__talkCam.open === 'function') ok = !!window.__talkCam.open(); } catch (e2) { ok = false; }
-    }
-    if (ok) {
-      S.camOpens++;
-      try { window.__rk860kCam = { at: now(), ok: true, via: (btn && btn.closest('.rkpb-bottom')) ? 'chip' : (btn && btn.closest('.rkpb-tools')) ? 'tools' : (btn && btn.closest('.rkpb-quad')) ? 'quad' : 'other', opens: S.camOpens }; } catch (e3) {}
-      return true;
-    }
-    S.camFails++;
-    openCamFallback();
-    return false;
-  }
-
-  function ensureCamFb() {
-    var el = id('rk860kCamFb');
-    if (el) return el;
-    el = document.createElement('div');
-    el.id = 'rk860kCamFb'; el.hidden = true;
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '카메라 열기');
-    el.innerHTML = '<div class="rk860k-cfb-card">'
-      + '<h4>📷 카메라를 여는 중 문제가 있었어요</h4>'
-      + '<p>이 기기의 카메라 앱으로 바로 찍거나, 앨범에서 사진을 고를 수 있어요.</p>'
-      + '<label class="rk860k-cfb-btn primary"><input type="file" accept="image/*" capture="environment" id="rk860kCfbCam">📷 기기 카메라로 찍기</label>'
-      + '<label class="rk860k-cfb-btn"><input type="file" accept="image/*" id="rk860kCfbAlbum">🖼 앨범에서 고르기</label>'
-      + '<button type="button" class="rk860k-cfb-x" id="rk860kCfbX">닫기</button></div>';
-    document.body.appendChild(el);
-    el.addEventListener('click', function (ev) {
-      try {
-        if (ev.target === el || (ev.target && ev.target.id === 'rk860kCfbX')) { el.hidden = true; }
-      } catch (e0) {}
-    });
-    ['rk860kCfbCam', 'rk860kCfbAlbum'].forEach(function (ix) {
-      var inp = id(ix);
-      if (inp) inp.addEventListener('change', function () {
-        var f = inp.files && inp.files[0];
-        try { if (f) window.__rk860kCamFbFile = { name: f.name || '', size: f.size || 0, at: now() }; } catch (e1) {}
-        el.hidden = true;
-        try { if (typeof window.setToast === 'function') window.setToast('사진을 받았어요 — 만능 카메라에서 불러와 판독할 수 있어요.'); } catch (e2) {}
-      });
-    });
-    return el;
-  }
-  function openCamFallback() {
-    var el = ensureCamFb();
-    if (el) el.hidden = false;
-    S.camFbOpens++;
-    try { window.__rk860kCam = { at: now(), ok: false, fallback: true, fails: S.camFails }; } catch (e0) {}
-  }
-
-  /* 관리자 PIN 모달 — 평문 PIN 은 화면에 쓰지 않고 __talk.matchAdminCmd 로만 확인 */
-  function ensureAdmModal() {
-    var el = id('rk860kAdm');
-    if (el) return el;
-    el = document.createElement('div');
-    el.id = 'rk860kAdm'; el.hidden = true;
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '관리자 인증');
-    el.innerHTML = '<div class="rk860k-adm-card">'
-      + '<div class="rk860k-adm-hd"><b>🔒 관리자 인증</b><button type="button" id="rk860kAdmX" aria-label="관리자 인증 닫기">✕</button></div>'
-      + '<p class="rk860k-adm-sub">관리자 비밀번호 4자리를 입력해 주세요.</p>'
-      + '<form id="rk860kAdmForm" autocomplete="off">'
-      + '<div class="rk860k-adm-row"><input id="rk860kAdmPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="관리자 비밀번호 4자리">'
-      + '<button type="submit" class="rk860k-adm-go" id="rk860kAdmGo">열기</button></div>'
-      + '<p class="rk860k-adm-err" id="rk860kAdmErr" hidden>비밀번호가 맞지 않아요. 다시 입력해 주세요.</p>'
-      + '</form>'
-      + '<p class="rk860k-adm-note">관리자 모드에서만 실명·번호판·연락처·실좌표가 보입니다. 인증한 기기에는 다음부터 자동으로 열려요.</p>'
-      + '</div>';
-    document.body.appendChild(el);
-    el.addEventListener('click', function (ev) {
-      try { if (ev.target === el || (ev.target && ev.target.id === 'rk860kAdmX')) closeAdmModal(); } catch (e0) {}
-    });
-    var form = id('rk860kAdmForm');
-    if (form) form.addEventListener('submit', function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      tryAdminPin();
-    });
-    var inp = id('rk860kAdmPin');
-    if (inp) inp.addEventListener('input', function () {
-      try { inp.value = String(inp.value || '').replace(/[^0-9]/g, '').slice(0, 4); } catch (e1) {}
-      var er = id('rk860kAdmErr'); if (er) er.hidden = true;
-    });
-    return el;
-  }
-  function openAdmModal(btn) {
-    var el = ensureAdmModal();
-    S.admTargetBtn = btn || null;
-    var er = id('rk860kAdmErr'); if (er) er.hidden = true;
-    var inp = id('rk860kAdmPin'); if (inp) inp.value = '';
-    el.hidden = false;
-    S.admOpens++;
-    setTimeout(function () { try { var i2 = id('rk860kAdmPin'); if (i2) i2.focus(); } catch (e0) {} }, 60);
-    try { window.__rk860kAdm = { at: now(), opens: S.admOpens, open: true }; } catch (e1) {}
-  }
-  function closeAdmModal() {
-    var el = id('rk860kAdm'); if (el) el.hidden = true;
-    try { window.__rk860kAdm = { at: now(), opens: S.admOpens, open: false, ok: S.admOk, fail: S.admFail }; } catch (e0) {}
-  }
-  function tryAdminPin() {
-    var inp = id('rk860kAdmPin'), er = id('rk860kAdmErr');
-    var v = inp ? String(inp.value || '').replace(/\D/g, '') : '';
-    var m = null;
-    try { if (window.__talk && typeof window.__talk.matchAdminCmd === 'function') m = window.__talk.matchAdminCmd(v); } catch (e0) { m = null; }
-    var pass = !!(m && m.kind === 'admin' && m.pass);
-    if (!pass) {
-      S.admFail++;
-      if (er) er.hidden = false;
-      if (inp) { inp.value = ''; try { inp.focus(); } catch (e1) {} }
-      try { window.__rk860kAdm = { at: now(), opens: S.admOpens, open: true, ok: S.admOk, fail: S.admFail }; } catch (e2) {}
-      return false;
-    }
-    try { if (typeof window.__talk.unlockAdmin === 'function') window.__talk.unlockAdmin(); } catch (e3) {}
-    S.admOk++;
-    closeAdmModal();
-    /* 인증됨 → 공개 관제 [관리자] 역할 버튼을 다시 눌러 관리자 모드로 전환 */
-    try {
-      window.__rk860kAdmBypass = true;
-      var b = S.admTargetBtn || q('#rkpb-root .rkpb-roles button[data-role="adm"]');
-      if (b && b.click) b.click();
-    } catch (e4) {}
-    try { window.__rk860kAdmBypass = false; } catch (e5) {}
-    try { window.__rk860kAdm = { at: now(), opens: S.admOpens, open: false, ok: S.admOk, fail: S.admFail, unlocked: true }; } catch (e6) {}
-    return true;
-  }
+  /* v922 (167) — ③ 공개 라이브 전국관제(#rkpb-root) 전용 카메라·관리자 인증 가로채기 코드 삭제(그 화면 자체가 앱에서 빠졌다) */
 
   /* ══════════════════════════════════════════════════════════════════════════
      ★ v860m 17번 — 하단 «▾ 펼치기 — 메뉴 · 검색 · 하단 버튼» 터치 보강
@@ -516,27 +355,6 @@
     } catch (e1) { S.err = String(e1); }
   }
 
-  /* 좁은 폭 — 상단 부제를 짧게 (1줄 잘림 0). 전문은 data-full 에 */
-  var SHORT_SUB = { guest: '전국 렉카 관제', drv: '기사 모드', adm: '관리자 모드' };
-  var FULL_HEAD = { guest: '전국 렉카 관제', drv: '기사 모드', adm: '관리자' };
-  function shortPubSub() {
-    if (!pubOpen()) return;
-    if (window.innerWidth >= 480) return;
-    var root = id('rkpb-root'); if (!root) return;
-    var sm = root.querySelector('.rkpb-ttl small'); if (!sm) return;
-    var st = null; try { st = (window.RK_PUB && window.RK_PUB.state) ? window.RK_PUB.state() : null; } catch (e0) { st = null; }
-    if (!st) return;
-    var lang = st.lang || 'ko'; if (lang !== 'ko') return;
-    var role = st.role === 'drv' ? 'drv' : (st.role === 'adm' ? 'adm' : 'guest');
-    var cur = txt(sm);
-    if (cur === SHORT_SUB[role]) return;
-    if (cur.indexOf(FULL_HEAD[role]) === 0) {
-      sm.setAttribute('data-full', cur);
-      sm.setAttribute('title', cur);
-      sm.textContent = SHORT_SUB[role];
-    }
-  }
-
   /* ══════════════════════════════════════════════════════════════════════════
      tick
      ══════════════════════════════════════════════════════════════════════════ */
@@ -545,13 +363,11 @@
       S.ticks++;
       if (viewNow() === 'cctv') { ensureFoldBar(); roadGuard(); }
       applyFold();
-      shortPubSub();
       wireFoldTap();
       syncRadarPlay();
     } catch (e) { S.err = String(e); }
   }
 
-  try { document.addEventListener('click', onDocClickCapture, true); } catch (eC) {}
   installFetchRoadFilter();
   try { setInterval(tick, 240); } catch (eI) {}
   tick();
@@ -561,9 +377,6 @@
     tick: tick,
     toggleFold: toggleFold,
     foldSet: foldSet,
-    tryAdminPin: tryAdminPin,
-    openAdmModal: function () { return openAdmModal(null); },
-    closeAdmModal: closeAdmModal,
     state: function () {
       var cs = (window.__rk860 && window.__rk860.cctvState) || {};
       var html = document.documentElement;

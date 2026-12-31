@@ -581,11 +581,6 @@
                 '<span class="rkhub-phone-lb">전화번호</span>' +
                 '<input class="rk101-inp rkhub-phone-inp" id="rk101PfPhone" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="off" aria-label="전화번호">' +
               '</div>' +
-              '<div class="rkhub-perms" id="rk101Perms" role="group" aria-label="권한 허용 상태 — 칩을 누를 때만 요청해요">' +
-                '<button type="button" class="rkhub-perm" data-perm="mic" aria-pressed="false"><span class="rkhub-perm-top"><i class="rkhub-perm-dot" aria-hidden="true"></i>마이크 허용</span><b class="rkhub-perm-v">OFF</b></button>' +
-                '<button type="button" class="rkhub-perm" data-perm="geo" aria-pressed="false"><span class="rkhub-perm-top"><i class="rkhub-perm-dot" aria-hidden="true"></i>위치 허용</span><b class="rkhub-perm-v">OFF</b></button>' +
-                '<button type="button" class="rkhub-perm" data-perm="cam" aria-pressed="false"><span class="rkhub-perm-top"><i class="rkhub-perm-dot" aria-hidden="true"></i>카메라 허용</span><b class="rkhub-perm-v">OFF</b></button>' +
-              '</div>' +
               '<button type="button" class="rk101-btn is-primary is-wide" id="rk101PfSave">' + IC.save + '<span>내 정보 저장</span></button>' +
             '</section>' +
             /* ② 아바타 꾸미기 — 3D 아바타 50종 스와이프 레일 + 사진 촬영 / 갤러리(원형 줌 크롭) */
@@ -970,7 +965,6 @@
     var stt = id('rk101PfStatus'); if (stt && document.activeElement !== stt) stt.value = p.statusMsg || '';
     var ph = id('rk101PfPhone'); if (ph && document.activeElement !== ph) ph.value = p.phone || '';
     renderAvatarRail(curIcon);
-    renderPerms();
     renderHubSummary();
     renderHubHeader();
     renderCap();
@@ -1204,61 +1198,6 @@
       h += '</div>';
     }
     el.innerHTML = h;
-  }
-
-  /* ── 권한 배지 (자동 팝업 금지 · 칩을 눌렀을 때만 요청) ─────────────────── */
-  function renderPerms() {
-    qa('#rk101Perms .rkhub-perm').forEach(function (b) {
-      var k = b.getAttribute('data-perm'); var st = (S.hub.perms && S.hub.perms[k]) || 'prompt';
-      var on = st === 'granted';
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('data-state', st);
-      var v = b.querySelector('.rkhub-perm-v'); if (v) v.textContent = on ? 'ON' : 'OFF';
-    });
-  }
-  function refreshPerms() {
-    var map = { mic: 'microphone', geo: 'geolocation', cam: 'camera' };
-    ['mic', 'geo', 'cam'].forEach(function (k) {
-      try {
-        if (!navigator.permissions || !navigator.permissions.query) { S.hub.perms[k] = 'unsupported'; renderPerms(); return; }
-        navigator.permissions.query({ name: map[k] }).then(function (st) {
-          if (S.hub.permsOk && S.hub.permsOk[k]) { S.hub.perms[k] = 'granted'; renderPerms(); return; }
-          S.hub.perms[k] = st.state === 'granted' ? 'granted' : (st.state === 'denied' ? 'denied' : 'prompt');
-          try { st.onchange = function () { if (S.hub.permsOk && S.hub.permsOk[k]) return; S.hub.perms[k] = st.state === 'granted' ? 'granted' : (st.state === 'denied' ? 'denied' : 'prompt'); renderPerms(); }; } catch (e0) {}
-          renderPerms();
-        }, function () { renderPerms(); });
-      } catch (e) { renderPerms(); }
-    });
-  }
-  function requestPerm(k) {
-    S.hub.permReq++;
-    S.lastAct = { type: 'perm-request', k: k, at: now() };
-    if (S.hub.perms[k] === 'granted') { toast(k === 'mic' ? '마이크는 이미 허용돼 있어요' : k === 'geo' ? '위치는 이미 허용돼 있어요' : '카메라는 이미 허용돼 있어요'); return true; }
-    if (k === 'mic' || k === 'cam') {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('이 브라우저는 ' + (k === 'mic' ? '마이크' : '카메라') + ' 권한을 지원하지 않아요'); return false; }
-      navigator.mediaDevices.getUserMedia(k === 'mic' ? { audio: true } : { video: true }).then(function (stream) {
-        try { stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e0) {} }); } catch (e1) {}
-        S.hub.permsOk[k] = true; S.hub.perms[k] = 'granted'; renderPerms();
-        toast(k === 'mic' ? '마이크를 허용했어요' : '카메라를 허용했어요');
-      }, function () {
-        S.hub.permsOk[k] = false; S.hub.perms[k] = 'denied'; renderPerms();
-        toast((k === 'mic' ? '마이크' : '카메라') + ' 권한이 거부됐어요 · 폰 설정에서 허용해 주세요');
-      });
-      return true;
-    }
-    if (k === 'geo') {
-      if (!navigator.geolocation) { toast('이 브라우저는 위치 권한을 지원하지 않아요'); return false; }
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        S.hub.permsOk.geo = true; S.hub.perms.geo = 'granted'; S.hub.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        renderPerms(); toast('위치를 허용했어요');
-      }, function () {
-        S.hub.permsOk.geo = false; S.hub.perms.geo = 'denied'; renderPerms();
-        toast('위치 권한이 거부됐어요 · 폰 설정에서 허용해 주세요');
-      }, { timeout: 8000, maximumAge: 60000 });
-      return true;
-    }
-    return false;
   }
 
   /* ── 3단계 등록 흐름 ─────────────────────────────────────────────────────── */
@@ -1907,7 +1846,6 @@
       S.hub.vaultFrom = '';
       bindAvatarRail(id('rk101PfIcons')); bindAvStage(); renderProfile(); renderFlow();
       centerAvatar(S.pfEdit && S.pfEdit.icon, true);
-      try { refreshPerms(); } catch (eP0) {}
     }
     H().classList.add('rk101-screen-open');
     S.lastAct = { type: 'screen-open', screen: name, at: now() };
@@ -2445,9 +2383,7 @@
         return;
       }
       if (t.closest('#rk101PfSave')) { e.preventDefault(); saveProfile(); return; }
-      /* v900 51·52번 — 권한 배지(누를 때만 요청) · 아바타 사진 · 3단계 등록 흐름 */
-      var pm = t.closest('[data-perm]');
-      if (pm) { e.preventDefault(); requestPerm(pm.getAttribute('data-perm')); return; }
+      /* v900 51·52번 — 아바타 사진 · 3단계 등록 흐름 (v922 166: 중복 권한 3칩 삭제) */
       var avm = t.closest('#rk101PfModes .rkhub-av-mode');
       if (avm) { e.preventDefault(); avModeSet(avm.getAttribute('data-avmode')); return; }
       if (t.closest('#rkHubAvCam')) { e.preventDefault(); var fc = id('rkHubAvCamFile'); if (fc) { fc.value = ''; fc.click(); } return; }
@@ -2807,8 +2743,6 @@
     closeAvPhoto: closeAvPhoto,
     setAvZoom: setAvZoom,
     avSave: avSave,
-    refreshPerms: refreshPerms,
-    requestPerm: requestPerm,
     pfEdit: function (patch) { if (patch && typeof patch === 'object') { for (var k in patch) S.pfEdit[k] = patch[k]; renderProfile(); } return JSON.parse(JSON.stringify(S.pfEdit)); },
     vehicle: vehicle,
     nightForMinutes: nightForMinutes,
@@ -2838,8 +2772,6 @@
     closePhoto: closeAvPhoto,
     setZoom: setAvZoom,
     savePhoto: avSave,
-    refreshPerms: refreshPerms,
-    requestPerm: requestPerm,
     TYPES: HUB_TYPES
   };
 })();

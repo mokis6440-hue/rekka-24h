@@ -72,13 +72,36 @@
 
   /* 기존 메뉴 화면 열기 — 있는 그대로 재사용(새 화면 0) */
   function closeProfile() { try { if (window.__rk101 && typeof window.__rk101.close === 'function') window.__rk101.close(); } catch (e0) {} }
-  var SAY = { '청구서·견적서': '청구 견적 열어줘', '내 작업일보': '작업일보 열어줘', '라이드 청구·정산': '라이드 청구 열어줘', '전국 관제 상황실': '관제 상황실 열어줘', '전국 관제': '전국 관제 열어줘' };
+  var SAY = { '청구서·견적서': '청구 견적 열어줘', '내 작업일보': '작업일보 열어줘', '라이드 청구·정산': '라이드 청구 열어줘' };
   function go(label) {
     label = String(label || '');
     S.clicks[label] = (S.clicks[label] || 0) + 1;
-    if (label === '__me_control') { closeProfile(); try { window.__talk.openGoNow && window.__talk.openGoNow({}); } catch (e0) {} try { window.__rk815t && window.__rk815t.setStep && window.__rk815t.setStep(3); } catch (e1) {} return true; }
-    if (label === '__me_dispatch') { closeProfile(); try { window.__talk.openGoNow && window.__talk.openGoNow({}); } catch (e2) {} return true; }
+    if (label === '__me_control') {
+      /* v922 (169) — 옛 바로출동 3화면 마법사 삭제 → 고객은 v918 내 위치·출동차 한 화면 지도로 */
+      closeProfile();
+      try {
+        var rc = myReceipt();
+        if (rc && window.__rkV918 && typeof window.__rkV918.openCustomer === 'function' && validLL(Number(rc.lat), Number(rc.lng))) {
+          var d = rc.driver || {}; var dla = Number(d.lat), dln = Number(d.lng);
+          window.__rkV918.openCustomer({ my: { lat: Number(rc.lat), lng: Number(rc.lng) },
+            driver: (validLL(dla, dln) ? { lat: dla, lng: dln, name: d.name || '', vehicle: d.vehicle_no || '', phone: d.phone || '' } : null),
+            type: '', symptom: rc.sym || '출동' });
+          return true;
+        }
+      } catch (eC918) { logErr('me_control', eC918); }
+      try { if (window.__rk867 && typeof window.__rk867.openWip === 'function' && window.__rk867.openWip()) return true; } catch (eW) {}
+      try { window.__talk.openGoNow && window.__talk.openGoNow({}); } catch (e0) {}
+      return true;
+    }
+    if (label === '__me_dispatch') { closeProfile(); try { if (window.__rk867 && typeof window.__rk867.openWip === 'function' && window.__rk867.openWip()) return true; } catch (eW2) {} try { window.__talk.openGoNow && window.__talk.openGoNow({}); } catch (e2) {} return true; }
     if (!isAdmin()) return false;   /* 관리자 전용 화면은 관리자만(이중 잠금) */
+    /* v922 (167) — 옛 «전국 관제 / 전국 관제 상황실(공개 라이브 전국관제)» 삭제 → v918 새 전국 관제 지도·상황실로 직행 */
+    if (label === '전국 관제 상황실' || label === 'v918:room' || label === '전국 관제' || label === 'v918:map') {
+      closeProfile();
+      var tab918 = /상황실|room/.test(label) ? 'room' : 'map';
+      try { if (window.__rkV918 && typeof window.__rkV918.open === 'function') return window.__rkV918.open(tab918) !== false; } catch (e918) { logErr('go918', e918); }
+      return false;
+    }
     closeProfile();
     try {
       if (window.__talk && typeof window.__talk.runGlassItem === 'function') {
@@ -406,8 +429,8 @@
         + '<div class="rk91-stat" id="rk91Stat"></div>'
         + '<div class="rk91-list" id="rk91List"></div>'
         + '<div class="rk91-acts">'
-        + '<button type="button" class="rk101-btn is-primary" data-rk91go="전국 관제 상황실">' + IC.radar + '<span>관제 상황실 열기</span></button>'
-        + '<button type="button" class="rk101-btn" data-rk91go="전국 관제">' + IC.map + '<span>전국 관제 지도</span></button>'
+        + '<button type="button" class="rk101-btn is-primary" data-rk91go="v918:room">' + IC.radar + '<span>관제 상황실 열기</span></button>'
+        + '<button type="button" class="rk101-btn" data-rk91go="v918:map">' + IC.map + '<span>전국 관제 지도</span></button>'
         + '</div>';
       cardB.hidden = false;
       cardB.innerHTML =
@@ -429,7 +452,7 @@
     return true;
   }
   function tileHtml(key, icon, label) {
-    return '<button type="button" class="rk91-tile is-empty" data-rk91go="' + ({ quotes: '청구서·견적서', worklog: '내 작업일보', ride: '라이드 청구·정산', dispatch: '전국 관제 상황실' })[key]
+    return '<button type="button" class="rk91-tile is-empty" data-rk91go="' + ({ quotes: '청구서·견적서', worklog: '내 작업일보', ride: '라이드 청구·정산', dispatch: 'v918:map' })[key]
       + '" data-rk91tile="' + key + '" aria-label="' + esc(label) + ' 열기">'
       + '<span class="t">' + icon + esc(label) + '</span><span class="n">0<small>건</small></span><span class="s">기록 없음</span><span class="go" aria-hidden="true">›</span></button>';
   }

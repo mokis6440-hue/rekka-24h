@@ -390,10 +390,12 @@
     }
     if (S.listState === 'fail' || S.listState === 'needloc') {
       showListOv(road, S.listState);
-      var lt = (S.listState === 'needloc') ? '위치 확인 필요 — [현위치]' : (rn + ' 목록 응답 지연 — ↻ 다시 시도');
+      /* v922 (168⑥) — 빈 화면 «↻ 다시 시도» 버튼은 위 오버레이 1곳에만 둔다.
+         목록 안내줄·4+1 각 칸에는 같은 재시도 문구를 반복하지 않고 짧은 안내만 남긴다. */
+      var lt = (S.listState === 'needloc') ? '위치 확인 필요 — [현위치]' : (rn + ' 목록 응답 지연 — 잠시 뒤 자동으로 다시 확인해요');
       if (ln) { if (txt(ln) !== lt) ln.textContent = lt; }
       if (!hasItems) {
-        var tf = (S.listState === 'needloc') ? '위치 확인 필요 — [현위치]' : (rn + ' 목록 응답 지연 — ↻ 다시 시도');
+        var tf = (S.listState === 'needloc') ? '위치 확인 필요' : '목록 응답 지연';
         qa('#cctv-room .rkc-rt').forEach(function (c) {
           if (c.classList.contains('rkc-city-wait')) return;
           var st = c.querySelector('.rkc-rt-st'); if (!st) return;

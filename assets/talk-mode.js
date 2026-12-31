@@ -3340,81 +3340,11 @@
     if (/(cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비)/i.test(t) && /(카메라\s*(지도|맵)|카메라지도|단속\s*카메라.{0,3}(지도|맵))/.test(t)) return { act: 'gate:cctvmap', name: 'CCTV 카메라 지도', reply: '네! 내 주변 15km CCTV 카메라 지도를 열었어요.' };
     return null;
   }
-  function matchNationwideCmd(text) {
-    var s = String(text || '').replace(/\s+/g, ' ').trim();
-    if (!s) return null;
-    var t = s.replace(/\s+/g, '');
-    if (/(전국관제|관제지도|관제화면|전국지도|관제상황|관제패널|전국관제지도|전국관제화면|전국을한눈에)/.test(t)) return { kind: 'nationwide' };
-    if (/(전국|우리나라|대한민국|지도).{0,5}(관제|지도)/.test(t) && /(관제)/.test(t)) return { kind: 'nationwide' };
-    if (/관제/.test(t) && /(지도|화면|보여|열어|켜|상황|볼래|보자)/.test(t) && !/(유튜브|유투브|틀어|재생|노래|음악)/.test(t)) return { kind: 'nationwide' };
-    return null;
-  }
-  function drawNationwideMap() {
-    var host = routeMap; if (!host) return;
-    var Wd = host.clientWidth, Ht = host.clientHeight;
-    if (Wd < 40 || Ht < 40) { setTimeout(function () { if (state.view === 'route' && state.nationwide) drawNationwideMap(); }, 140); return; }
-    var nc0 = state.nwCenter || { lat: 36.35, lng: 127.8 };
-    var lat = nc0.lat, lng = nc0.lng, z = (typeof nwZ === 'number' ? nwZ : 7), world = 256 * Math.pow(2, z);
-    var cx = (lng + 180) / 360 * world;
-    var s = Math.sin(lat * Math.PI / 180); s = Math.max(-0.9999, Math.min(0.9999, s));
-    var cy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world;
-    var left = cx - Wd / 2, top = cy - Ht / 2;
-    var tx0 = Math.floor(left / 256), tx1 = Math.floor((left + Wd) / 256);
-    var ty0 = Math.floor(top / 256), ty1 = Math.floor((top + Ht) / 256);
-    var n = Math.pow(2, z);
-    var html = '<div class="tr-map-inner">';
-    for (var ty = ty0; ty <= ty1; ty++) {
-      if (ty < 0 || ty >= n) continue;
-      for (var tx = tx0; tx <= tx1; tx++) {
-        var wx = ((tx % n) + n) % n;
-        html += mapTileHtml(tx, ty, wx, z, left, top);
-      }
-    }
-    html += '<span class="tr-map-tag" style="left:50%;top:48%;transform:translate(-50%,-50%)">전국 도로 한눈에 보기</span>';
-    /* v806 (steering) — 관제 지도에도 내 위치(레키) 핀 고정 */
-    var mpLoc = state.mapPos || DEFAULT_LOC;
-    var mx = mercX(mpLoc.lng, world) - left, my = mercY(mpLoc.lat, world) - top;
-    /* 좁은 관제 지도에서도 내 위치(레키) 핀이 화면 안에 고정되도록 가장자리 클램프 */
-    var pinX = Math.max(20, Math.min(Wd - 20, mx)), pinY = Math.max(46, Math.min(Ht - 14, my));
-    html += '<span class="tr-map-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
-    html += '<span class="tr-map-tag tr-map-tag-pin" style="left:' + pinX.toFixed(0) + 'px;top:' + pinY.toFixed(0) + 'px">내 위치</span>';
-    html += '<span class="tr-map-attr">© OpenStreetMap</span></div>';
-    host.innerHTML = html;
-    updateMapCoord(mpLoc.lat, mpLoc.lng);
-    try { window.__talkNationwide = true; } catch (eNw) {}
-  }
-  function openNationwideMap() {
-    if (state.rec) stopRec('cancel');
-    if (state.speaking) stopSpeak(false);
-    state.nationwide = true;
-    state.cctvPins = false;
-    state.routeFail = null;
-    state.nwCenter = null; nwZ = 7; state.routeView = null;   /* v809 — 다시 열면 전국 기본 시점 */
-    if (state.view !== 'route') openView('route', { raw: '' });
-    if (routeSub) routeSub.textContent = '전국 도로 한눈에 보기';
-    if (routeSum) routeSum.innerHTML = '<b>전국 도로 한눈에 보기</b> — 전국 도로를 보고, 내 주변 CCTV로 바로 이어서 볼 수 있어요.';
-    if (routeLinks) routeLinks.innerHTML = '';
-    var obsChip = document.getElementById('routeBarObs'); if (obsChip) obsChip.classList.add('on');
-    drawNationwideMap();
-    noteActivity(); updateAuto();
-    try { window.__talkNationwideOpen = true; } catch (eNw2) {}
-    /* v815f — 전국 관제 지도 = 1겹: 뒤로가기 1번 = 직전 경로 지도(일반) 복원 */
-    rkStackPush('nw', function () {
-      try {
-        state.nationwide = false; state.nwCenter = null;
-        var ob2 = document.getElementById('routeBarObs'); if (ob2) ob2.classList.remove('on');
-        try { window.__talkNationwideOpen = false; } catch (eNw3) {}
-        if (state.route) {
-          if (routeSub) routeSub.textContent = '경로 지도';
-          drawRouteMap();
-        } else if (state.cctvPins) {
-          if (routeSub) routeSub.textContent = '내 주변 CCTV 지도';
-          if (state.cctvPinItems) drawCctvPinsMap(cctvState.pos || state.mapPos || DEFAULT_LOC, state.cctvPinItems);
-        } else {
-          showRouteBaseMap();
-        }
-      } catch (eNwR) {}
-    });
+  /* v922 (167) — 옛 «전국 관제 지도(전국 도로 한눈에 보기)» 내장 지도(matchNationwideCmd · drawNationwideMap ·
+     openNationwideMap) 삭제. 전국 관제는 v918 «전국 관제 지도·상황실»(17개 시·도) 하나로 통일한다. */
+  function openV918NationMap() {
+    try { if (window.__rkV918 && typeof window.__rkV918.open === 'function') { var r = window.__rkV918.open('map'); if (r !== false && r !== undefined) return true; } } catch (e0) {}
+    return false;
   }
   var routeBarEl = $('#routeBar');
   if (routeBarEl) routeBarEl.addEventListener('click', function (e) {
@@ -3424,7 +3354,6 @@
     e.stopPropagation();
     var k = a.getAttribute('data-nw');
     if (k === 'cctv') openView('cctv', { raw: '' });
-    else if (k === 'obs') openNationwideMap();   /* v805 (P0) — 본 앱 iframe 없이 내장 전국 관제 지도 */
   });
 
   /* ══ 6. 표준 요금표 (한 번 만들어 두고 재사용) ═════════════════════════ */
@@ -3688,7 +3617,6 @@
     if (typeof window !== 'undefined' && window.__rk838 && window.__rk838.isGesture && window.__rk838.isGesture(t)) return false;   /* v838 — 동작·제스처 요청은 유튜브 검색 금지 */
     if (isYtChatCheck(t)) return false;   /* v814j — 일반 대화·확인 질문은 유튜브 검색 0 */
     /* v804 (steering) — “전국 관제 · 관제 지도 · 관제 화면 · 전국 지도” 는 유튜브로 가로채지 않는다 */
-    if (matchNationwideCmd(t)) return false;
     if (/(cctv|씨씨티브이|유튜브|유투브|youtube|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로|관제)/i.test(t)) return false;
     if (matchScreenCmd(t)) return false;
     if (/^(닫아|닫아줘|그만|치워|홈|처음|처음으로)$/.test(t.replace(/\s+/g, ''))) return false;
@@ -3703,7 +3631,6 @@
     if (isYtChatCheck(s)) return null;   /* v814j — #559·#560 “내 말 들려?”·“레키야” 등 대화 가로채기 0 */
     if (/(유튜브|유투브|youtube)/i.test(s)) return null;     /* 유튜브를 직접 말한 경우는 기존 isYoutubeCommand 경로 */
     /* v804 (steering) — “전국 관제 · 관제 지도 · 관제 화면 · 전국 지도” 는 유튜브로 가로채지 않는다 */
-    if (matchNationwideCmd(s)) return null;
     if (matchScreenCmd(s)) return null;
     if (matchSlotAssignCmd(s) || matchPullCenterCmd(s) || matchCardCloseCmd(s) || matchCycleCmd(s) || matchStopMusicCmd(s) || matchPhoneActionCmd(s)) return null;
     if (/(cctv|씨씨티브이|네이버|요금표|표준\s*요금|요금\s*계산|구난|동의서|까지|본\s*앱|24시\s*앱|전화|문자|통화|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로|고속도로|라디오|티비|TV|관제)/i.test(s)) return null;
@@ -5428,16 +5355,14 @@
     if (bgI) return { kind: 'bgfx', res: applyBgFxCmd(bgI) };
     var mmI = matchMultiCmd(q) || matchMultiCmd(raw) || matchMultiCmd(all);
     if (mmI) { var mmIR = applyMultiCmd(mmI); return { kind: 'multi', res: mmIR }; }
-    var nwI = matchNationwideCmd(q) || matchNationwideCmd(raw);
-    if (nwI) { openPublicBoard(false); return { kind: 'nationwide' }; }
+    if (/(전국\s*관제|관제\s*지도|전국\s*지도)/.test(q + ' ' + raw) && !/(유튜브|유투브|틀어|재생)/.test(q + ' ' + raw)) { if (openV918NationMap()) return { kind: 'nationwide' }; }
     /* v804 (steering) — 볼륨 단계(모델 경로에도 로컬 처리) */
     var volI = matchVolumeCmd(q) || matchVolumeCmd(raw);
     if (volI) return { kind: 'vol', res: applyVolumeCmd(volI) };
     /* v804 (steering #438) — 서버가 intent:'help' · action:'전국관제 사용법' 을 내려보내도 유튜브 탭에 머물지 않고
        무조건 내장 경로·지도/관제 뷰로 직통 전환 */
     if (/관제/.test(actStr + ' ' + all) && !/(유튜브|유투브|틀어|재생|노래\s*틀|음악\s*틀)/.test(q + ' ' + raw)) {
-      openPublicBoard(false);
-      return { kind: 'nationwide' };
+      if (openV918NationMap()) return { kind: 'nationwide' };
     }
     /* CCTV — v807i: “CCTV 카메라 설치되어 있는 지역” → 내 주변 CCTV 지도 핀 뷰 직통 */
     if (it === 'cctv' || tool === 'cctv' || /^(cctv|씨씨티브이|씨씨티비|시씨티비|씨티비|시티비)/i.test(raw)) {
@@ -5596,8 +5521,7 @@
     if (sitL) { var sitLR = applySituationMonitorCmd(sitL); return { kind: 'multi', res: sitLR }; }
     var cctvL = matchCctvDirectCmd(s);
     if (cctvL) { var cctvLR = applyCctvDirectCmd(cctvL); return { kind: 'cctv', res: cctvLR }; }
-    var nwL = matchNationwideCmd(s);
-    if (nwL) { openPublicBoard(false); return { kind: 'nationwide' }; }
+    if (/(전국\s*관제|관제\s*지도|전국\s*지도)/.test(s) && !/(유튜브|유투브|틀어|재생)/.test(s)) { if (openV918NationMap()) return { kind: 'nationwide' }; }
     var volL = matchVolumeCmd(s);
     if (volL) return { kind: 'vol', res: applyVolumeCmd(volL) };
     if (isYoutubeCommand(s)) {
@@ -6532,9 +6456,8 @@
       finishWithReply(shCmd.upload ? '네! 레키 숏폼에서 바로 올릴 수 있게 카메라·갤러리를 열게요. 60초까지 올라가요.' : '네! 레키 숏폼을 열었어요. 위아래로 넘기면 우리 출동·안내 영상이 한 편씩 이어져요.', { intent: 'shorts', command: 'fn:rkShortsOpen' }, null);
       return;
     }
-    /* v804 (steering) — “전국 관제 지도” 最우선 直通: 유튜브 탭에 있어도 절대 유튜브 검색으로 가로채지 않는다 */
-    var nwCmd = matchNationwideCmd(text);
-    if (nwCmd) {
+    /* v922 (167) — «전국 관제 지도» 말 명령: 옛 공개 라이브 전국관제 대신 v918 새 전국 관제 지도(관리자 전용)로 */
+    if (/(전국\s*관제|관제\s*지도|관제\s*화면|전국\s*지도|전국을\s*한눈에)/.test(String(text || '').replace(/\s+/g, '')) && !/(유튜브|유투브|틀어|재생)/.test(String(text || ''))) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
       if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
@@ -6543,8 +6466,11 @@
       noteActivity(); updateAuto(); updateRekki();
       addBubble('user', text);
       state.history.push({ role: 'user', content: text });
-      openPublicBoard(false);
-      finishWithReply('네! 전국 도로 한눈에 보기를 열었어요. 전국 도로를 보고, 내 주변 CCTV도 바로 이어서 볼 수 있어요.', { intent: 'nationwide', command: nwCmd }, null);
+      if (openV918NationMap()) {
+        finishWithReply('네! 전국 관제 지도를 열었어요. 17개 시·도를 눌러 가까운 접수부터 볼 수 있어요.', { intent: 'nationwide', command: 'v918map' }, null);
+      } else {
+        finishWithReply('전국 관제 지도는 관리자만 볼 수 있어요. 내 정보의 관리자 메뉴에서 열 수 있어요.', { intent: 'nationwide', command: 'v918map-adminonly' }, null);
+      }
       return;
     }
     /* v807i — 경유지(“매송 경유”): 직전 경로·대화 맥락이 있으면 경유 경로, 없으면 짧게 출발·도착 안내 */
@@ -7289,7 +7215,7 @@
     }
     /* v858 — /api/intent 유튜브 3분류(play/resume/open) 최우선. 아래 로컬 유튜브 정규식(matchYoutubePlayCmd/isYoutubeInViewCmd)은
        /api/intent 실패(네트워크·5xx) 때만 폴백으로 쓰고, 정상 때는 선점하지 않는다 */
-    var rk858YtPre = !matchNationwideCmd(text) && ((state.view === 'youtube' && isYoutubeInViewCmd(text)) || matchYoutubePlayCmd(text));
+    var rk858YtPre = ((state.view === 'youtube' && isYoutubeInViewCmd(text)) || matchYoutubePlayCmd(text));
     /* v805 — 하단 통합 입력창: 지금 열린 탭(경로 지도·네이버·유튜브)에 맞는 검색을 동사 없이도 바로 */
     if (await handleViewQuickInput(text)) return;
     if (state.rec) stopRec('cancel');
@@ -7473,7 +7399,7 @@
       try {
         var ytHintTxt = reply + ' ' + String((ai && ai.command) || '') + ' ' + String((intent && intent.command) || '') + ' ' + String((intent && intent.intent) || '') + ' ' + String((intent && intent.action) || '');
         var ytHint = /(유튜브|유투브|youtube)/i.test(ytHintTxt);
-        var ytOtherCmd = /(cctv|씨씨티브이|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|통화|노래방|카메라|사진|지도|경로|관제)/i.test(text) || !!matchNationwideCmd(text);
+        var ytOtherCmd = /(cctv|씨씨티브이|네이버|요금표|표준\s*요금|까지|본\s*앱|전화|문자|통화|노래방|카메라|사진|지도|경로|관제)/i.test(text);
         var ytGenre = /(유튜브|유투브|노래|가요|음악|트로트|발라드|팝송|뮤직|영상|반주|MR|메들리|라이브|가수|동요|찬송)/i.test(text);
         var ytPlayish = /(틀어|재생|찾아|들려|들어|노래|영상|뮤직|음악|열어|보여|검색)/.test(ytHintTxt + ' ' + text);
         if (ytHint && ytGenre && ytPlayish && !ytOtherCmd && !isYtChatCheck(text)) {
@@ -9422,8 +9348,7 @@
         /* v807c ④ — 기본 지도(baseMap)까지 포함해 높이·폭이 바뀜에 중지 않고 다시 그린다 */
         roT = setTimeout(function () {
           if (state.view !== 'route') return;
-          if (state.nationwide) drawNationwideMap();
-          else if (state.route) drawRouteMap();
+          if (state.route) drawRouteMap();
           else rkRouteMapRefresh();
         }, 120);
       });
@@ -9996,7 +9921,6 @@
       ['표준요금계산서', '표준요금계산서 만들어줘', 'calc'],
       ['구난동의서', '구난동의서 열어줘', 'gate:consent'],
       ['만능 문서·동의서', '문서 만들기 열어줘', 'gate:docs'],
-      ['공개 라이브 전국관제', '공개 관제 보여줘', 'fn:rkPublicOpen'],
       ['업체·고객 등록', '업체 등록해줘', 'gate:reg'],
       ['업체 검색', '주변 업체 찾아줘', 'gate:search'],
       ['내 차 등록', '내 차 등록해줘', 'gate:carreg'],
@@ -10074,8 +9998,6 @@
       ['본 앱 열기(구버전)', '본 앱 열어줘', 'view:main']
     ] },
     { name: '출동 관제', items: [
-      ['전국 관제', '전국 관제 열어줘', 'gate:obs'],
-      ['전국 관제 상황실', '관제 상황실 열어줘', 'gate:obs'],
       ['물류 관제', '물류 관제 열어줘', 'gate:meet']
     ] },
     { name: '청구·견적', items: [
@@ -10182,7 +10104,7 @@
   var GLASS_META = {
     /* 출동·요금·서류·CCTV */
     '표준 요금표':['i-receipt','orange'], '요금 계산기':['i-calc','amber'], '표준요금계산서':['i-doc','orange'],
-    '구난동의서':['i-pen','amber'], '만능 문서·동의서':['i-clipboard','amber'], '공개 라이브 전국관제':['i-shield-map','cyan'],
+    '구난동의서':['i-pen','amber'], '만능 문서·동의서':['i-clipboard','amber'],
     '업체·고객 등록':['i-shop','pink'], '업체 검색':['i-search','amber'], '내 차 등록':['i-car','green'], '내 차 정보':['i-truck-check','teal'],
     '가족·모임방':['i-family','purple'], '명함 저장':['i-contacts','red'], '전화·비상콜':['i-phone','orange'], '긴급 비상콜':['i-siren','red'],
     '생활·기상 정보':['i-cloud','sky'],
@@ -10204,7 +10126,7 @@
     '무료 입점':['i-shop','pink'], '광고·제휴 안내':['i-mega','orange'], '동영상 렉카 장터':['i-shop','amber'], '사용설명서':['i-book','amber'], '이용안내·FAQ':['i-faq','amber'],
     '생활편의 통합':['i-home','green'], '레키 TV 채널':['i-film','violet'], '유튜브 바로보기':['i-play','orange'], '본 앱 열기':['i-truck','blue'], '본 앱 열기(구버전)':['i-truck','slate'],
     /* 🔒 관리자 */
-    '전국 관제':['i-shield-map','slate'], '전국 관제 상황실':['i-dispatch','dark'], '물류 관제':['i-fleet-map','cyan'],
+    '물류 관제':['i-fleet-map','cyan'],
     '청구서·견적서':['i-receipt','blue'], '라이드 청구·정산':['i-money','green'], '세금계산서·홈택스':['i-receipt','emerald'],
     '회원결재·정산':['i-money','emerald'], '내 작업일보':['i-note','blue'], '만능 문서함(서류함)':['i-folder','amber'],
     '라이드 ERP':['i-erp','indigo'], '광고현황 관리':['i-mega','orange'], '광고주·광고목록':['i-mega','amber']
@@ -10218,7 +10140,7 @@
     { key:'dispatch', name:'출동·CCTV', sub:'출동·요금·도로 CCTV·길', tone:'blue',
       preview:['표준 요금표','전국 도로 CCTV','경로 지도','긴급 비상콜'],
       groups:[
-        { name:'출동·요금', labels:['표준 요금표','요금 계산기','구난동의서','공개 라이브 전국관제'] },
+        { name:'출동·요금', labels:['표준 요금표','요금 계산기','구난동의서'] },
         { name:'도로 CCTV·길', labels:['전국 도로 CCTV','도로 CCTV 지도','고속도로 CCTV','고속도로 정체·소통','교통 정보','CCTV 모니터','사고·돌발 정보','경로 지도','내 위치','실시간 위치 공유','내비게이션'] },
         { name:'비상 연락', labels:['전화·비상콜','긴급 비상콜'] }
       ] },
@@ -13706,13 +13628,13 @@
   };
   /* v813 — 원터치 세트 4종 정의 + «+ 분할» 추가 순서(최대 6칸) */
   var HOME_SETS = {
-    dispatch: { label: '출동', layout: ['hwcctv', 'hwcctv', 'rdcctv', 'rdcctv', 'gonow'] },   /* v816b ⑤ — 1줄 고속도로 CCTV 2 · 2줄 국도 CCTV 2 · 3줄 내 위치 지도(크게) */
+    dispatch: { label: 'CCTV 4칸', layout: ['hwcctv', 'hwcctv', 'rdcctv', 'rdcctv'] },   /* v922 169 — 옛 바로출동 지도(gonow) 칸 삭제 · 멀티 모니터는 CCTV 2장(4칸·6분할) */
     docs:     { label: '서류', layout: null },
     move:     { label: '이동', layout: ['route', 'cctv', 'life'] },
     rest:     { label: '유튜브공식채널', layout: ['shorts'] }   /* v816j steering #152886 — «휴식» 3분할(공식채널·제보영상 + 유튜브 + 노래방) → 공식채널·제보영상 단일 전체화면 */
   };
   var MM_SET_ADD = {
-    dispatch: ['gonow', 'cctv', 'consent', 'fee', 'route', 'youtube'],
+    dispatch: ['cctv', 'consent', 'fee', 'route', 'youtube', 'night'],
     move:     ['cctv', 'route', 'life', 'youtube', 'consent', 'fee'],
     rest:     ['shorts', 'youtube', 'karaoke', 'video', 'news', 'route'],
     docs:     ['consent', 'fee', 'invoice', 'route', 'youtube', 'cctv']
@@ -16848,11 +16770,6 @@
   function mapApplyCenter(lat, lng, z) {
     if (!isFinite(lat) || !isFinite(lng)) return;
     lat = Math.max(-80, Math.min(80, lat)); lng = Math.max(-180, Math.min(180, lng));
-    if (state.nationwide) {
-      state.nwCenter = { lat: lat, lng: lng };
-      if (typeof z === 'number' && isFinite(z)) nwZ = Math.max(6, Math.min(10, Math.round(z)));
-      drawNationwideMap(); return;
-    }
     if (state.route) {
       if (!state.route.coords) return;
       var fz = (state.routeFit && state.routeFit.z) || 11;
@@ -16874,11 +16791,6 @@
     } catch (ePp0) {}
   }
   function mapZoomStep(d) {
-    if (state.nationwide) {
-      nwZ = Math.max(6, Math.min(10, (typeof nwZ === 'number' ? nwZ : 7) + d)); drawNationwideMap();
-      try { window.__talkMapZoom = nwZ; window.__talkMapZoomMode = 'nationwide'; } catch (e0n) {}
-      return nwZ;
-    }
     if (state.route) {
       if (!state.route.coords) return null;
       var fz = (state.routeFit && state.routeFit.z) || 11;
@@ -16947,7 +16859,6 @@
   /* v815g ③ — 경로 지도 다시 그리기 1곳 (안산 폴백 방지: routeFail 이면 찾은 좌표 또는 안내 유지) */
   function rkRouteMapRefresh() {
     if (state.view !== 'route') return;
-    if (state.nationwide) { drawNationwideMap(); return; }
     if (state.route) { drawRouteMap(); return; }
     if (state.cctvPins) { if (state.cctvPinItems) drawCctvPinsMap(cctvState.pos || state.mapPos || DEFAULT_LOC, state.cctvPinItems); return; }
     var F = state.routeFail;
@@ -17425,7 +17336,6 @@
       setStatus(state.continuous ? '연속 대화 중 · 말하면 바로 이어져요' : '말로 다 한다 · 말해 보세요');
       return true;
     }
-    if (key === 'obs' || key === 'fn:rkPublicOpen') { openPublicBoard(key === 'obs' && name && /4\s*\+\s*1|4종/.test(String(name))); return true; }
     /* v809 — 정품(index.html) 모듈 직통 지연 로딩 */
     if (key === 'fn:rkMsgOpen') { openTalkBundle('messenger'); return true; }
     if (key === 'onelink' || key === 'fn:rkOlOpen') { return openOnelink('cust'); }
@@ -21331,7 +21241,7 @@
   function runSideView(key) {
     try {
       if (key === 'cctv') { onShowCctv({}); }
-      else if (key === 'route') { if (state.route) drawRouteMap(); else if (state.nationwide) drawNationwideMap(); else showRouteBaseMap(); }
+      else if (key === 'route') { if (state.route) drawRouteMap(); else showRouteBaseMap(); }
       else if (key === 'youtube') { if (ytState.items.length && ytFrame && ytFrame.getAttribute('data-blank') === '1') playYoutube(ytState.idx); else cancelLoading(); }
       else if (key === 'naver') { setSearchPanel(state.naverKw || '', 'naver'); }
       else if (key === 'fee') { buildFee(); }
@@ -23759,7 +23669,6 @@
     else { vtRun(run); ids.forEach(function (id) { try { rkStackRemove('x:' + id); } catch (e1) {} }); }
   }
   function extIdOfClose(id) {
-    if (id === 'rkpb-root') return function () { try { if (window.RK_PUB && window.RK_PUB.close) window.RK_PUB.close(); } catch (e) {} };
     /* v814 — CCTV 개별 타일 100% 확대([✕]/뒤로가기 역순 복귀) · 생활편의 허브 */
     if (id === 'cctv-tile-fs') return function () { try { if (typeof window.rkCctvTileFsClose === 'function') window.rkCctvTileFsClose(); } catch (e) {} };
     if (id === 'rkl-hub') return function () { try { if (typeof window.rkLifeClose === 'function') window.rkLifeClose(); } catch (e) {} };
@@ -23837,14 +23746,7 @@
     window.rkStageSync = window.rkStageSync || function () {};
   } catch (eBr0) {}
 
-  /* ── 정품 모듈 직통 열기 ── */
-  function openPublicBoard(quad) {
-    if (state.rec) stopRec('cancel');
-    if (state.speaking) stopSpeak(false);
-    try { if (!(state.view === 'route' && state.nationwide)) openNationwideMap(); } catch (e0) {}   /* 아래 내장 지도는 폴백 유지 */
-    openTalkBundle('pub', quad ? 'quad' : '');
-    return true;
-  }
+  /* ── 정품 모듈 직통 열기 (v922 167: openPublicBoard 공개 라이브 전국관제 삭제) ── */
   /* v814j — talk.html 에는 정품 rkDistGeo(m25209d)가 없어 4+1 정품 CCTV 검색·지역 좌표 찾기(place)가
      항상 실패하던 문제 보완: 없을 때만 talk-mode 경로 지오코더(IC 사전 + Nominatim)로 대신한다. */
   try {
@@ -24056,8 +23958,6 @@
     tv: { name: '실시간 TV · 숏폼 · 라디오', css: ['assets/rk-shorts-v736.css?v=813'], js: ['assets/rk-shorts-v736.js?v=813'] },
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=824'] },
-    pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
-      js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=910'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
@@ -24187,18 +24087,6 @@
       }
       openQuickSheet('karaoke', '레키 노래방');
       try { window.__talkBundleOpened = { key: key, sub: sub, via: 'notice' }; } catch (e1n) {}
-      return;
-    }
-    if (key === 'pub') {
-      if (typeof window.rkPublicOpen === 'function') {
-        try {
-          window.rkPublicOpen(sub === 'quad' ? { quad: true } : {});
-          extPush('rkpb-root', function () { try { if (window.RK_PUB && typeof window.RK_PUB.close === 'function') window.RK_PUB.close(); } catch (ePc) {} });
-          try { window.__talkBundleOpened = { key: key, via: 'module' }; } catch (e2) {}
-          return;
-        } catch (e2x) {}
-      }
-      try { window.__talkBundleOpened = { key: key, via: 'fallback' }; } catch (e2f) {}
       return;
     }
     if (key === 'messenger') {
@@ -24525,7 +24413,6 @@
   function matchMusicPlayVerb(text) {
     var s = String(text || '').replace(/\s+/g, ' ').trim();
     if (!s) return null;
-    if (matchNationwideCmd(s)) return null;
     if (/(cctv|씨씨티브이|네이버|요금표|표준\s*요금|구난|동의서|까지|본\s*앱|전화|문자|통화|노래방|카메라|사진|정산|청구|견적|날씨|지도|경로|고속도로|라디오|티비|TV|관제)/i.test(s)) return null;
     var t = s.replace(/\s+/g, '');
     if (/^(노래|가요|음악|뮤직|팝송|트로트|발라드|동요|찬송|가요방송|인기가요)(좀|한번|하나)?(틀어|틀어줘|틀어봐|들려|들려줘|들려봐|들어|들어줘|재생|재생해|재생해줘|켜|켜줘|해줘)$/.test(t)) return { kind: 'youtube', q: s };
@@ -28355,7 +28242,7 @@
     matchSituationMonitorCmd: matchSituationMonitorCmd, applySituationMonitorCmd: applySituationMonitorCmd,
     matchCctvDirectCmd: matchCctvDirectCmd, applyCctvDirectCmd: applyCctvDirectCmd, cctvPlaceOf: cctvPlaceOf, cctvApplyPlaceFilter: cctvApplyPlaceFilter, cctvKwCore: cctvKwCore,
     mm: mm, mmRender: mmRender, mmSwapTiles: mmSwapTiles, mmPauseAll: mmPauseAll, mmResumeVisible: mmResumeVisible, mmPlaying: mmPlaying,
-    matchNationwideCmd: matchNationwideCmd, openNationwideMap: openNationwideMap, drawNationwideMap: drawNationwideMap,
+    openV918NationMap: openV918NationMap,
     matchVolumeCmd: matchVolumeCmd, applyVolumeCmd: applyVolumeCmd, VOL_STEPS: VOL_STEPS, volumeStepDown: volumeStepDown, volumeStepUp: volumeStepUp,
     recAudioConstraints: recAudioConstraints, releaseKeptMic: releaseKeptMic, micStreamLive: micStreamLive,
     mediaSnapshot: mediaSnapshot, mediaRestore: mediaRestore,
@@ -28454,7 +28341,7 @@
     matchBackViewCmd: matchBackViewCmd, matchYoutubeBackCmd: matchYoutubeBackCmd, matchDirectModuleCmd: matchDirectModuleCmd, goBackView: goBackView, extCloseTop: extCloseTop,
     extCloseAll: extCloseAll, extState: function () { return (talkExt || []).map(function (x) { return x.id; }); },
     openMmLifePage: openMmLifePage, closeMmLifePage: closeMmLifePage,
-    openPublicBoard: openPublicBoard, openGenuineCctv: openGenuineCctv, openOnelink: openOnelink,
+    openGenuineCctv: openGenuineCctv, openOnelink: openOnelink,
     syncMusicBar: syncMusicBar, toggleMusicBarPlay: toggleMusicBarPlay, closeMusicBar: closeMusicBar,
     setPhotoAnswer: setPhotoAnswer, togglePhotoNote: togglePhotoNote,
     mapZoomStep: mapZoomStep, mapPanPx: mapPanPx, mapCurZoom: mapCurZoom, mapCurCenter: mapCurCenter,

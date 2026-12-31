@@ -136,7 +136,7 @@
     try { if (rc() && rc().multiApply) rc().multiApply(n); } catch (e) {}
   }
   function navGo(dir) {
-    var target = (dir === 'prev') ? 0 : 2;
+    var target = (dir === 'prev') ? 0 : 1;   /* v922 169 — 멀티 페이지 2장(CCTV 4칸·6분할) */
     S.sideClicks++;
     if (S.emb) {
       closeEmbedded();
@@ -152,7 +152,7 @@
       try { if (t && t.closeGoNow) t.closeGoNow(); } catch (e0) {}
       S.suppressUntil = now() + 1600;
       setTimeout(function () { try { t.runHomeSet('dispatch'); } catch (e1) {} }, 80);
-      [380, 700, 1050, 1400].forEach(function (ms) { setTimeout(function () { applyMulti(target); }, ms); });
+      [380, 700, 1050].forEach(function (ms) { setTimeout(function () { applyMulti(target); }, ms); });
       S.lastNav = { dir: dir, target: target, via: 'standalone', at: now() };
     }
     log('Nav', S.lastNav);

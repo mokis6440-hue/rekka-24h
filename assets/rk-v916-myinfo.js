@@ -160,13 +160,12 @@
     sec.setAttribute('aria-label', '필수 연결과 상태등');
     var rows = CONN_ITEMS.map(function (it) {
       return '<button type="button" class="rk916-connrow" data-conn="' + it.k + '" aria-pressed="false">' +
-        '<i class="rk916-dot is-off" aria-hidden="true"></i>' +
-        '<span class="rk916-connlb">' + it.lb + (it.req ? '<em class="rk916-req">필수</em>' : '') + '</span>' +
-        '<b class="rk916-connv">확인 중</b>' +
-        '<span class="rk916-congo" aria-hidden="true">›</span></button>';
+        '<span class="rk916-conntop"><i class="rk916-dot is-off" aria-hidden="true"></i>' +
+        '<span class="rk916-connlb">' + it.lb + (it.req ? '<em class="rk916-req">필수</em>' : '') + '</span></span>' +
+        '<b class="rk916-connv">확인 중</b></button>';
     }).join('');
     sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.conn + '<b>필수 연결 · 상태등</b><em>가입 필수 4칸</em></div>' +
-      '<div class="rk916-conngrid" role="group" aria-label="연결 상태 6줄">' + rows + '</div>' +
+      '<div class="rk916-conngrid" role="group" aria-label="연결 상태 6칸 — 위 3칸 + 아래 3칸">' + rows + '</div>' +
       '<div class="rk916-connmsg" id="rk916ConnMsg" role="status" aria-live="polite">등록된 칸은 초록·파랑 라이브 불빛, 안 된 칸은 빨간 불이에요. 가입 필수는 마이크 · 위치 · 유튜브 · 네이버 — 칸을 누르면 바로 등록할 수 있어요.</div>';
     b.appendChild(sec);
     sec.addEventListener('click', onConnClick);
@@ -1128,6 +1127,67 @@
     return true;
   }
 
+  /* ══ v922 (166번) — 소분류 기본 접기 → 누르면 펼치기 ═══════════════════════════
+     · 중요 항목(«필수 연결 · 상태등» 6박스 · 허용 상태) 이 카드(#rk916Conn)는 항상 펼침 유지
+     · 그 아래 부가 카드(내 서류함 · 세무 알림함 · 프로필 · 아바타 · 차량 · 피드백 · 연락처 · 설정 · 관리자)
+       는 제목 줄만 보이는 «접힘» 이 기본 → 제목 줄을 누르면 펼쳐진다(한 번 더 누르면 접힘).
+     · 사용설명서(.rk910-guide)는 자체 접기(접힘 기본) 그대로 둔다. */
+  var FOLD = {};   /* key(제목) → 펼침 여부 (기본 false = 접힘) */
+  function foldKeyOf(c) {
+    if (!c || !c.id && !c.className) return '';
+    if (c.id === 'rk916DocsCard') return '내 서류함';
+    if (c.id === 'rk916TaxCard') return '세무 알림함';
+    if (c.id === 'rk916VehCard') return '보유 차량 · 사업자';
+    if (c.id === 'rk916HometaxCard') return '홈택스 · 세금계산서';
+    if (c.id === 'rk916FbCard') return '피드백 · 불편사항';
+    if (c.id === 'rk910Settings') return '화면 설정';
+    if (c.id === 'rk907SitCard') return '지금 돌아가는 상황';
+    if (c.id === 'rk909AdminMenu') return '관리자 전용 메뉴';
+    if (c.id === 'rk91Card') return '내 출동 관제';
+    if (c.id === 'rk91Docs') return '내 자료 모음';
+    if (c.querySelector && c.querySelector('#rk101PfNick')) return '내 프로필';
+    if (c.querySelector && c.querySelector('#rk101PfModes')) return '프로필 아바타';
+    if (c.querySelector && c.querySelector('#rkHubOpenJoin')) return '내 차량 · 내 사업자';
+    if (c.querySelector && c.querySelector('#rk101PfVcfBk')) return '연락처 · 내 기록';
+    return '';
+  }
+  function foldApplyOne(c) {
+    var key = foldKeyOf(c); if (!key) return;
+    if (c.id === 'rk916Conn') return;                                   /* 중요 항목 — 항상 펼침 */
+    if (/rk910-guide/.test(c.className)) return;                         /* 자체 접기 유지 */
+    if (c.getAttribute('data-rk916-fold') !== key) {
+      c.setAttribute('data-rk916-fold', key);
+      c.classList.add('rk916-fold');
+    }
+    var hd = null;
+    for (var i = 0; i < c.children.length; i++) if (c.children[i].classList && c.children[i].classList.contains('rk916-foldhd')) { hd = c.children[i]; break; }
+    if (!hd) {
+      hd = document.createElement('button');
+      hd.type = 'button'; hd.className = 'rk916-foldhd'; hd.setAttribute('data-rk916-foldbtn', key);
+      hd.innerHTML = '<span class="rk916-fold-ic" aria-hidden="true"></span><b>' + esc(key) + '</b><span class="rk916-fold-ar">펼치기</span>';
+      c.insertBefore(hd, c.firstChild);
+    }
+    var open = !!FOLD[key];
+    if (c.classList.contains('is-open') !== open) c.classList.toggle('is-open', open);
+    var ar = hd.querySelector('.rk916-fold-ar'); if (ar && ar.textContent !== (open ? '접기' : '펼치기')) ar.textContent = open ? '접기' : '펼치기';
+    hd.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var ic = hd.querySelector('.rk916-fold-ic'); if (ic) ic.textContent = open ? '▾' : '▸';
+  }
+  function applyFold() {
+    var body = id('rkHubHubBody'); if (!body) return;
+    for (var i = 0; i < body.children.length; i++) { try { foldApplyOne(body.children[i]); } catch (e0) { logErr('fold', e0); } }
+  }
+  function onFoldClick(e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var b = t.closest('.rk916-foldhd'); if (!b) return;
+    var c = b.parentNode; if (!c || !c.classList || !c.classList.contains('rk916-fold')) return;
+    e.preventDefault(); e.stopPropagation();
+    var key = b.getAttribute('data-rk916-foldbtn') || '';
+    FOLD[key] = !FOLD[key];
+    foldApplyOne(c);
+    S.clicks['fold_' + key] = (S.clicks['fold_' + key] || 0) + 1;
+  }
+
   /* ══ tick ═══════════════════════════════════════════════════════════════════ */
   function ensureBuilt() {
     buildConn(); buildDocsCard(); buildTaxCard(); buildVehCard(); buildFbCard(); buildHometaxCard();
@@ -1143,12 +1203,14 @@
         if (!S.connChecked || S.ticks % 12 === 0) refreshConn();
         paintConn(); paintDocsCard(false); paintTaxCard(false); paintVehCard(false); paintHometax(); paintLock();
         orderCards916();
+        applyFold();
       } catch (e0) { logErr('tick', e0); }
     }
     try { injectDispatchChips(); } catch (e1) { logErr('chips', e1); }
   }
   function init() {
     try { initAcct(); } catch (e0) { logErr('initAcct', e0); }
+    try { var hb = id('rkHubHubBody'); if (hb && !hb.__rk916Fold) { hb.__rk916Fold = 1; hb.addEventListener('click', onFoldClick); } } catch (eF) {}
     tick();
     setTimeout(tick, 300); setTimeout(tick, 900); setTimeout(tick, 1800); setTimeout(tick, 3200);
     setInterval(tick, 350);
@@ -1176,7 +1238,8 @@
       sheetMode: S.sheetMode, sheetCat: S.sheetCat, viewId: S.viewId, docSheetOpen: !!(id('rk916DocsSheet') && !id('rk916DocsSheet').hidden),
       taxSheetOpen: !!(id('rk916TaxSheet') && !id('rk916TaxSheet').hidden), connModal: (id('rk916ConnModal') && !id('rk916ConnModal').hidden) ? S.modalConn : '',
       fbSent: S.fbSent, fbLast: S.fbLast, fbPlaceholder: id('rk916FbText') ? id('rk916FbText').getAttribute('placeholder') : null,
-      order: S.order.slice(), layoutRuns: S.layoutRuns, clicks: JSON.parse(JSON.stringify(S.clicks)), errors: S.errors.slice()
+      order: S.order.slice(), layoutRuns: S.layoutRuns, clicks: JSON.parse(JSON.stringify(S.clicks)), errors: S.errors.slice(),
+      fold: JSON.parse(JSON.stringify(FOLD))
     };
   }
   window.__rk916 = {

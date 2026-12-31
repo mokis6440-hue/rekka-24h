@@ -555,7 +555,7 @@
     d.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest('[data-rkp-close]') || t.closest('#rk816lPermLater')) { e.preventDefault(); hidePerm(); return; }
+      if (t.closest('[data-rkp-close]') || t.closest('#rk816lPermLater')) { e.preventDefault(); if (t.closest('#rk816lPermLater')) markPermLater(permKind); hidePerm(); return; }
       if (t.closest('#rk816lPermGo')) { e.preventDefault(); permRequest(); return; }
     });
     return d;
@@ -598,6 +598,27 @@
   function hidePerm() {
     if (permEl) permEl.classList.remove('is-on');
     log('PermShown', { kind: permKind, shown: false, at: now() });
+  }
+  /* ── v922 (168⑤) — 음성방 마이크 안내에서 «나중에» 를 누르면 그 뒤로는 같은 안내를 다시 띄우지 않는다 ──
+     · mic(또는 전체 권한 안내)에서 «나중에» → localStorage rk816l_perm_later_v1 { mic:1 } 저장
+     · 마이크 권한이 «허용됨» 으로 바뀌면 저장값을 지워 다음에 다시 필요할 때 안내할 수 있게 한다. */
+  var PERM_LATER_KEY = 'rk816l_perm_later_v1';
+  function readPermLater() {
+    try { var v = JSON.parse(localStorage.getItem(PERM_LATER_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; }
+  }
+  function markPermLater(kind) {
+    try {
+      var o = readPermLater();
+      if (kind === 'mic' || kind === 'all') o.mic = 1;
+      if (kind === 'camera') o.camera = 1;
+      if (kind === 'location') o.location = 1;
+      localStorage.setItem(PERM_LATER_KEY, JSON.stringify(o));
+      log('PermLater', { kind: kind, at: now() });
+    } catch (e) {}
+  }
+  function permLaterSkip(kind) {
+    if (kind !== 'mic') return false;
+    return !!readPermLater().mic;
   }
   function permIsOpen() { return !!(permEl && permEl.classList.contains('is-on')); }
   function permRequest() {
@@ -662,6 +683,10 @@
       /* 권한 상태는 비동기지만, 같은 틱에서 판단하기 위해 캐시 값을 쓴다 */
       var st = permCache[kind] || 'prompt';
       if (st === 'granted') return false;
+      /* v922 168⑤ — «나중에» 를 고른 마이크 안내는 다시 띄우지 않는다(누른 동작은 그대로 진행) */
+      if (permLaterSkip(kind)) return false;
+    } else if (forced !== 'denied' && permLaterSkip(kind) && permCache[kind] !== 'granted') {
+      return false;
     }
     e.preventDefault(); e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -670,9 +695,12 @@
   }
   var permCache = { camera: 'prompt', mic: 'prompt', location: 'prompt' };
   function refreshPermCache() {
-    permState('camera').then(function (s) { permCache.camera = s; });
-    permState('mic').then(function (s) { permCache.mic = s; });
-    permState('location').then(function (s) { permCache.location = s; });
+    permState('camera').then(function (s) { permCache.camera = s; if (s === 'granted') clearPermLater('camera'); });
+    permState('mic').then(function (s) { permCache.mic = s; if (s === 'granted') clearPermLater('mic'); });
+    permState('location').then(function (s) { permCache.location = s; if (s === 'granted') clearPermLater('location'); });
+  }
+  function clearPermLater(kind) {
+    try { var o = readPermLater(); if (o[kind]) { delete o[kind]; localStorage.setItem(PERM_LATER_KEY, JSON.stringify(o)); } } catch (e) {}
   }
 
   /* ══ ⑥ 말로 제어 액션 실행 ═══════════════════════════════════════════════ */
@@ -984,6 +1012,7 @@
       UI_ACTIONS: UI_ACTIONS,
       applyUiAction: applyUiAction, matchUiAction: matchUiAction, matchWorkerCommand: matchWorkerCommand,
       showPerm: showPerm, hidePerm: hidePerm, permIsOpen: permIsOpen,
+      permLater: readPermLater, checkPermAndBlock: checkPermAndBlock,
       setTheme: setTheme, syncRefreshBtn: syncRefreshBtn,
       photoLayoutMemo: photoLayoutMemo, ensureSendToggle: ensureSendToggle, sendModeSet: sendModeSet,
       onUserBubbleText: onUserBubbleText, cameraAutoClose: cameraAutoClose

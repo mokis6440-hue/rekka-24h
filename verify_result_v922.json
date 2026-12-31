@@ -1,0 +1,1312 @@
+{
+ "version": "v922",
+ "time": "2027-01-01 07:14:16",
+ "pass": 77,
+ "fail": 0,
+ "total": 77,
+ "results": [
+  {
+   "name": "[A 412] 166-1 필수 연결 6칸 = 위 3칸 + 아래 3칸(2줄×3열) 컴팩트 박스",
+   "ok": true,
+   "detail": [
+    {
+     "k": "mic",
+     "x": 30,
+     "y": 111,
+     "w": 113,
+     "h": 68,
+     "r": 143,
+     "sw": 111,
+     "cw": 111,
+     "lbSW": 70,
+     "lbCW": 70
+    },
+    {
+     "k": "geo",
+     "x": 150,
+     "y": 111,
+     "w": 113,
+     "h": 68,
+     "r": 262,
+     "sw": 111,
+     "cw": 111,
+     "lbSW": 57,
+     "lbCW": 57
+    },
+    {
+     "k": "youtube",
+     "x": 269,
+     "y": 111,
+     "w": 113,
+     "h": 68,
+     "r": 382,
+     "sw": 111,
+     "cw": 111,
+     "lbSW": 70,
+     "lbCW": 70
+    },
+    {
+     "k": "naver",
+     "x": 30,
+     "y": 186,
+     "w": 113,
+     "h": 68,
+     "r": 143,
+     "sw": 111,
+     "cw": 111,
+     "lbSW": 70,
+     "lbCW": 70
+    },
+    {
+     "k": "notif",
+     "x": 150,
+     "y": 186,
+     "w": 113,
+     "h": 68,
+     "r": 262,
+     "sw": 111,
+     "cw": 111,
+     "lbSW": 27,
+     "lbCW": 27
+    },
+    {
+     "k": "google",
+     "x": 269,
+     "y": 186,
+     "w": 113,
+     "h": 68,
+     "r": 382,
+     "sw": 111,
+     "cw": 111,
+     "lbSW": 27,
+     "lbCW": 27
+    }
+   ]
+  },
+  {
+   "name": "[A 412] 166-2 좌우 여백 줄여 꽉 채움(박스 폭 100px↑ · 카드 안쪽 좌우 8px) · 박스 안 글자 잘림 0",
+   "ok": true,
+   "detail": [
+    [
+     {
+      "k": "mic",
+      "x": 30,
+      "y": 111,
+      "w": 113,
+      "h": 68,
+      "r": 143,
+      "sw": 111,
+      "cw": 111,
+      "lbSW": 70,
+      "lbCW": 70
+     }
+    ],
+    [
+     {
+      "k": "google",
+      "x": 269,
+      "y": 186,
+      "w": 113,
+      "h": 68,
+      "r": 382,
+      "sw": 111,
+      "cw": 111,
+      "lbSW": 27,
+      "lbCW": 27
+     }
+    ],
+    {
+     "x": 21,
+     "w": 370,
+     "r": 391,
+     "h": 258,
+     "padL": "8px",
+     "padR": "8px"
+    }
+   ]
+  },
+  {
+   "name": "[A 412] 166-3 «가입 필수 4칸» 끝 잘림 0 (머리줄 오른쪽 여유 ≥ 6px · 글자 폭이 상자 안)",
+   "ok": true,
+   "detail": {
+    "txt": "가입 필수 4칸",
+    "r": 380,
+    "tr": 379,
+    "sw": 66,
+    "cw": 66,
+    "connR": 391,
+    "fs": "11px"
+   }
+  },
+  {
+   "name": "[A 412] 166-4 프로필 카드 안 중복 권한 3칩(마이크 허용·위치 허용·카메라 허용) 삭제",
+   "ok": true,
+   "detail": [
+    false,
+    0,
+    false
+   ]
+  },
+  {
+   "name": "[A 412] 166-5 중요 항목(6박스)은 기본 펼침 유지",
+   "ok": true,
+   "detail": [
+    true,
+    true
+   ]
+  },
+  {
+   "name": "[A 412] 166-6 부가 소분류 기본 접기(제목 줄만 · 펼치기 버튼) — 내 서류함/세무 알림함/내 프로필/프로필 아바타",
+   "ok": true,
+   "detail": [
+    {
+     "k": "내 자료 모음",
+     "open": false,
+     "h": 66,
+     "txt": "▸ 내 자료 모음 펼치기"
+    },
+    {
+     "k": "내 서류함",
+     "open": false,
+     "h": 66,
+     "txt": "▸ 내 서류함 펼치기"
+    },
+    {
+     "k": "세무 알림함",
+     "open": false,
+     "h": 66,
+     "txt": "▸ 세무 알림함 펼치기"
+    },
+    {
+     "k": "내 프로필",
+     "open": false,
+     "h": 66,
+     "txt": "▸ 내 프로필 펼치기"
+    },
+    {
+     "k": "프로필 아바타",
+     "open": false,
+     "h": 66,
+     "txt": "▸ 프로필 아바타 펼치기"
+    },
+    {
+     "k": "보유 차량 · 사업자",
+     "open": false,
+     "h": 66,
+     "txt": "▸ 보유 차량 · 사업자 펼치기"
+    }
+   ]
+  },
+  {
+   "name": "[A 412] 166-7 «내 서류함» 제목 줄 1탭 → 펼쳐짐(높이 76px↑ · 내용 보임) · 다른 소분류는 그대로 접힘",
+   "ok": true,
+   "detail": {
+    "open": true,
+    "h": 435,
+    "txt": "▾ 내 서류함 접기 내 서류함 내 것만 · 이 폰에만 총 0개 가입 고객 본인만 볼 수 있고, 다른 계정·다",
+    "other": "rk101-pcard rk916-card rk916-taxcard rk916-fold"
+   }
+  },
+  {
+   "name": "[A 412] 166-8 한 번 더 누르면 다시 접힘",
+   "ok": true,
+   "detail": {
+    "open": false,
+    "h": 66
+   }
+  },
+  {
+   "name": "[A 412] 166-9 412 가로 넘침 0 · pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": [
+    412,
+    412,
+    []
+   ]
+  },
+  {
+   "name": "[B 360] 166-10 360 — 3×2 박스 유지 · 글자 잘림 0 · «가입 필수 4칸» 온전 · 가로 넘침 0",
+   "ok": true,
+   "detail": {
+    "rows": [
+     {
+      "k": "mic",
+      "x": 29,
+      "y": 109,
+      "w": 97,
+      "h": 66,
+      "r": 126,
+      "sw": 95,
+      "cw": 95,
+      "lbSW": 60,
+      "lbCW": 60
+     },
+     {
+      "k": "geo",
+      "x": 132,
+      "y": 109,
+      "w": 97,
+      "h": 66,
+      "r": 228,
+      "sw": 95,
+      "cw": 95,
+      "lbSW": 48,
+      "lbCW": 48
+     },
+     {
+      "k": "youtube",
+      "x": 234,
+      "y": 109,
+      "w": 97,
+      "h": 66,
+      "r": 331,
+      "sw": 95,
+      "cw": 95,
+      "lbSW": 60,
+      "lbCW": 60
+     },
+     {
+      "k": "naver",
+      "x": 29,
+      "y": 181,
+      "w": 97,
+      "h": 66,
+      "r": 126,
+      "sw": 95,
+      "cw": 95,
+      "lbSW": 60,
+      "lbCW": 60
+     },
+     {
+      "k": "notif",
+      "x": 132,
+      "y": 181,
+      "w": 97,
+      "h": 66,
+      "r": 228,
+      "sw": 95,
+      "cw": 95,
+      "lbSW": 25,
+      "lbCW": 25
+     },
+     {
+      "k": "google",
+      "x": 234,
+      "y": 181,
+      "w": 97,
+      "h": 66,
+      "r": 331,
+      "sw": 95,
+      "cw": 95,
+      "lbSW": 25,
+      "lbCW": 25
+     }
+    ],
+    "em": {
+     "txt": "가입 필수 4칸",
+     "r": 329,
+     "tr": 328,
+     "sw": 66,
+     "cw": 66,
+     "connR": 339,
+     "fs": "10.5px"
+    },
+    "sw": 360,
+    "vw": 360
+   }
+  },
+  {
+   "name": "[B 360] 166-11 360 — pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[B 1280] 166-10 1280 — 3×2 박스 유지 · 글자 잘림 0 · «가입 필수 4칸» 온전 · 가로 넘침 0",
+   "ok": true,
+   "detail": {
+    "rows": [
+     {
+      "k": "mic",
+      "x": 402,
+      "y": 111,
+      "w": 154,
+      "h": 68,
+      "r": 556,
+      "sw": 152,
+      "cw": 152,
+      "lbSW": 70,
+      "lbCW": 70
+     },
+     {
+      "k": "geo",
+      "x": 563,
+      "y": 111,
+      "w": 154,
+      "h": 68,
+      "r": 717,
+      "sw": 152,
+      "cw": 152,
+      "lbSW": 57,
+      "lbCW": 57
+     },
+     {
+      "k": "youtube",
+      "x": 724,
+      "y": 111,
+      "w": 154,
+      "h": 68,
+      "r": 878,
+      "sw": 152,
+      "cw": 152,
+      "lbSW": 70,
+      "lbCW": 70
+     },
+     {
+      "k": "naver",
+      "x": 402,
+      "y": 186,
+      "w": 154,
+      "h": 68,
+      "r": 556,
+      "sw": 152,
+      "cw": 152,
+      "lbSW": 70,
+      "lbCW": 70
+     },
+     {
+      "k": "notif",
+      "x": 563,
+      "y": 186,
+      "w": 154,
+      "h": 68,
+      "r": 717,
+      "sw": 152,
+      "cw": 152,
+      "lbSW": 27,
+      "lbCW": 27
+     },
+     {
+      "k": "google",
+      "x": 724,
+      "y": 186,
+      "w": 154,
+      "h": 68,
+      "r": 878,
+      "sw": 152,
+      "cw": 152,
+      "lbSW": 27,
+      "lbCW": 27
+     }
+    ],
+    "em": {
+     "txt": "가입 필수 4칸",
+     "r": 876,
+     "tr": 875,
+     "sw": 66,
+     "cw": 66,
+     "connR": 887,
+     "fs": "11px"
+    },
+    "sw": 1280,
+    "vw": 1280
+   }
+  },
+  {
+   "name": "[B 1280] 166-11 1280 — pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[C 412] 168-1 영상 탭 예시 칩 = 글자 잘림 0 · 말줄임 없음 · «바퀴 4개 달린 파란 레키가 오른손 번쩍 들어 인사» 전체 표시",
+   "ok": true,
+   "detail": {
+    "n": 3,
+    "bad": [],
+    "full": true,
+    "sample": [
+     "바퀴 4개 달린 파란 레키가 오른손 번쩍 들어 인사",
+     "빗속 고속도로에서 출동하는 레키",
+     "견인차 위에서 안전 안내하는 레키"
+    ]
+   }
+  },
+  {
+   "name": "[C 412] 168-1b 예시 칩 1탭 → 프롬프트에 전체 문장 입력",
+   "ok": true,
+   "detail": "바퀴 4개 달린 파란 레키가 오른손 번쩍 들어 인사"
+  },
+  {
+   "name": "[C 412] 168-1c 이미지 탭 예시 칩도 글자 잘림 0 · 화면 밖 넘침 0",
+   "ok": true,
+   "detail": {
+    "n": 3,
+    "bad": 0,
+    "out": [],
+    "sw": 412,
+    "vw": 412
+   }
+  },
+  {
+   "name": "[C 412] 168-2 결과 삭제 1번째 → 빨간 «한 번 더 누르면 삭제돼요 · 9초 안에» 무장 · 화면 안에 보임(높이 54px↑ · 빨간색)",
+   "ok": true,
+   "detail": {
+    "txt": "⚠️ 한 번 더 누르면 삭제돼요 · 9초 안에",
+    "arm": true,
+    "bg": "rgb(239, 68, 68)",
+    "fs": "15px",
+    "h": 54,
+    "vis": true,
+    "toast": "⚠️ 한 번 더 누르면 지워져요 · 9초 안에 누르면 삭제돼요"
+   }
+  },
+  {
+   "name": "[C 412] 168-2b 무장 안내 토스트도 4초 넘게 유지되도록 긴 문구로 표시",
+   "ok": true,
+   "detail": "⚠️ 한 번 더 누르면 지워져요 · 9초 안에 누르면 삭제돼요"
+  },
+  {
+   "name": "[C 412] 168-2c 4.3초 지나도 아직 무장 유지(기존 3.6초 → 9초로 늘림)",
+   "ok": true,
+   "detail": {
+    "armed": true,
+    "txt": "⚠️ 한 번 더 누르면 삭제돼요 · 9초 안에"
+   }
+  },
+  {
+   "name": "[C 412] 168-2d 2번째 누르면 결과 삭제",
+   "ok": true,
+   "detail": {
+    "res": null,
+    "deleted": 1
+   }
+  },
+  {
+   "name": "[C 412] 168-2e 보관함 삭제 무장도 «한 번 더 누르면 삭제» 빨간 강조(펄스)로 보임",
+   "ok": true,
+   "detail": [
+    "🗑 삭제",
+    {
+     "txt": "⚠️ 한 번 더 누르면 삭제",
+     "arm": true,
+     "bg": "rgb(239, 68, 68)",
+     "h": 44
+    }
+   ]
+  },
+  {
+   "name": "[C 412] 168-2f 보관함 무장도 4.2초 뒤 유지",
+   "ok": true,
+   "detail": {
+    "arm": "smyc4dlcm138j"
+   }
+  },
+  {
+   "name": "[C 412] 168-2g 제작소 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[C2 360] 168-1 칩 잘림 0 · 가로 넘침 0 · 오류 0",
+   "ok": true,
+   "detail": [
+    {
+     "n": 3,
+     "bad": 0,
+     "sw": 360,
+     "vw": 360
+    },
+    []
+   ]
+  },
+  {
+   "name": "[C2 1280] 168-1 칩 잘림 0 · 가로 넘침 0 · 오류 0",
+   "ok": true,
+   "detail": [
+    {
+     "n": 3,
+     "bad": 0,
+     "sw": 1280,
+     "vw": 1280
+    },
+    []
+   ]
+  },
+  {
+   "name": "[D 412] ≡ 전체 120칸 · 옛 전국관제/바로출동 지도 타일 0",
+   "ok": true,
+   "detail": {
+    "open": true,
+    "n": 120,
+    "old": [],
+    "hasOld": false,
+    "stack": [
+     "rk823all"
+    ]
+   }
+  },
+  {
+   "name": "[D 412] 168-3a ≡전체 «통합 제작소» 타일 → 제작소 열림 · ≡전체는 밑에 그대로(스택 rk823all → v920studio)",
+   "ok": true,
+   "detail": {
+    "studio": true,
+    "allOpen": true,
+    "stack": [
+     "rk823all",
+     "v920studio"
+    ]
+   }
+  },
+  {
+   "name": "[D 412] 168-3b 뒤로가기 1번 → 제작소 닫힘 · ≡전체 메뉴 그대로 복귀(LIFO)",
+   "ok": true,
+   "detail": {
+    "studio": false,
+    "allOpen": true,
+    "stack": [
+     "rk823all"
+    ]
+   }
+  },
+  {
+   "name": "[D 412] 168-3c 뒤로가기 한 번 더 → ≡전체 닫고 홈",
+   "ok": true,
+   "detail": {
+    "allOpen": false,
+    "stack": [],
+    "view": "home"
+   }
+  },
+  {
+   "name": "[D 412] pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[E 412] 168-5a 마이크 권한 없음 → [톡으로 말하기] 누르면 마이크 안내 팝업",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "later": {},
+    "title": "마이크 권한이 필요해요"
+   }
+  },
+  {
+   "name": "[E 412] 168-5b «나중에» → 팝업 닫힘 + «나중에» 선택 저장(mic:1)",
+   "ok": true,
+   "detail": {
+    "on": false,
+    "later": {
+     "mic": 1
+    },
+    "title": "마이크 권한이 필요해요"
+   }
+  },
+  {
+   "name": "[E 412] 168-5c 다시 눌러도 같은 마이크 안내가 또 뜨지 않는다(반복 노출 0)",
+   "ok": true,
+   "detail": {
+    "on": false,
+    "later": {
+     "mic": 1
+    },
+    "title": "마이크 권한이 필요해요"
+   }
+  },
+  {
+   "name": "[E 412] 168-5d 카메라 안내는 따로 그대로 동작(종류별 분리)",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "later": {
+     "mic": 1
+    },
+    "title": "카메라 권한이 필요해요"
+   }
+  },
+  {
+   "name": "[E 412] 168-5e pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[F 412] 168-6a 빈 화면에 «↻ 다시 시도» 버튼은 위 오버레이 1곳뿐(중복 버튼 0)",
+   "ok": true,
+   "detail": {
+    "ov": true,
+    "ovTxt": "고속도로 CCTV 목록을 불러오지 못했어요 국가교통정보센터 응답이 지연되고 있어요 — 8초마다 자동으로 다시 시도합니다. ↻ 다시 시도",
+    "btns": [
+     "rk900ListRe"
+    ],
+    "tiles": [
+     "목록 응답 지연",
+     "시내도로 연동 준비 중이에요 · 고속도로·일반국도를 확인하거나 지역 이름으로 검색해 주세요",
+     "목록 응답 지연",
+     "목록 응답 지연"
+    ],
+    "reAll": 1,
+    "note": "고속도로 목록 응답 지연 — 잠시 뒤 자동으로 다시 확인해요"
+   }
+  },
+  {
+   "name": "[F 412] 168-6b 4+1 각 칸·목록 안내줄에는 재시도 버튼 문구 반복 0(«목록 응답 지연» 안내만)",
+   "ok": true,
+   "detail": [
+    [
+     "목록 응답 지연",
+     "시내도로 연동 준비 중이에요 · 고속도로·일반국도를 확인하거나 지역 이름으로 검색해 주세요",
+     "목록 응답 지연",
+     "목록 응답 지연"
+    ],
+    "고속도로 목록 응답 지연 — 잠시 뒤 자동으로 다시 확인해요"
+   ]
+  },
+  {
+   "name": "[F 412] 168-6c pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[G 412] 168-7a 출동접수 카드 1탭 → 현행 3:7(#rk67) 열림 · 스택 gn → rk67",
+   "ok": true,
+   "detail": [
+    {
+     "open": true,
+     "stage": 0,
+     "mode": "",
+     "symptom": "",
+     "symptomLabel": "",
+     "code": "",
+     "waitStep": 0,
+     "back": 0,
+     "loc": "현재 위치 확인 중…",
+     "registered": false,
+     "guestForm": false,
+     "guest": {
+      "phone": "",
+      "model": "",
+      "plate": ""
+     },
+     "stages": [
+      0
+     ]
+    },
+    [
+     "gn",
+     "rk67"
+    ]
+   ]
+  },
+  {
+   "name": "[G 412] 169-1 #goNow 안 옛 구성(바로출동 헤더·CCTV/증상칩/미니챗·옛 접수 카드) 실제 제거(DOM 0)",
+   "ok": true,
+   "detail": {
+    "gnTop": false,
+    "gnBottom": false,
+    "gnSheet": false,
+    "gnChips": false,
+    "gnSubmit": false,
+    "gnTel": false
+   }
+  },
+  {
+   "name": "[G 412] 168-7b 출동접수 화면에 전화번호(1599-4984) 겹침 0 — 옛 헤더 전화표시 제거",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[G 412] 168-7c 첫 화면에서 뒤로가기 1번 → 출동접수 닫고 홈 복귀(옛 바로출동 지도 잔존 0 · 스택 [])",
+   "ok": true,
+   "detail": {
+    "rk67": false,
+    "gn": false,
+    "gnHidden": true,
+    "stack": [],
+    "view": "home",
+    "homeOn": true,
+    "sw": 412,
+    "vw": 412
+   }
+  },
+  {
+   "name": "[G 412] 168-7d 홈에서 겹침·가로 넘침 0 · pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": [
+    412,
+    []
+   ]
+  },
+  {
+   "name": "[G 412] 169-2 옛 «24시 접수» 버튼(#rk816sCallGo · #rk816sCall) DOM·핸들러 삭제 · 홈 1599-4984 막대는 유지",
+   "ok": true,
+   "detail": {
+    "go": false,
+    "tel": false,
+    "wrap": true,
+    "oldCells": 0,
+    "bar": true,
+    "bodyHas": false
+   }
+  },
+  {
+   "name": "[G 360] 168-7a 출동접수 카드 1탭 → 현행 3:7(#rk67) 열림 · 스택 gn → rk67",
+   "ok": true,
+   "detail": [
+    {
+     "open": true,
+     "stage": 0,
+     "mode": "",
+     "symptom": "",
+     "symptomLabel": "",
+     "code": "",
+     "waitStep": 0,
+     "back": 0,
+     "loc": "현재 위치 확인 중…",
+     "registered": false,
+     "guestForm": false,
+     "guest": {
+      "phone": "",
+      "model": "",
+      "plate": ""
+     },
+     "stages": [
+      0
+     ]
+    },
+    [
+     "gn",
+     "rk67"
+    ]
+   ]
+  },
+  {
+   "name": "[G 360] 169-1 #goNow 안 옛 구성(바로출동 헤더·CCTV/증상칩/미니챗·옛 접수 카드) 실제 제거(DOM 0)",
+   "ok": true,
+   "detail": {
+    "gnTop": false,
+    "gnBottom": false,
+    "gnSheet": false,
+    "gnChips": false,
+    "gnSubmit": false,
+    "gnTel": false
+   }
+  },
+  {
+   "name": "[G 360] 168-7b 출동접수 화면에 전화번호(1599-4984) 겹침 0 — 옛 헤더 전화표시 제거",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[G 360] 168-7c 첫 화면에서 뒤로가기 1번 → 출동접수 닫고 홈 복귀(옛 바로출동 지도 잔존 0 · 스택 [])",
+   "ok": true,
+   "detail": {
+    "rk67": false,
+    "gn": false,
+    "gnHidden": true,
+    "stack": [],
+    "view": "home",
+    "homeOn": true,
+    "sw": 360,
+    "vw": 360
+   }
+  },
+  {
+   "name": "[G 360] 168-7d 홈에서 겹침·가로 넘침 0 · pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": [
+    360,
+    []
+   ]
+  },
+  {
+   "name": "[G 360] 169-2 옛 «24시 접수» 버튼(#rk816sCallGo · #rk816sCall) DOM·핸들러 삭제 · 홈 1599-4984 막대는 유지",
+   "ok": true,
+   "detail": {
+    "go": false,
+    "tel": false,
+    "wrap": true,
+    "oldCells": 0,
+    "bar": true,
+    "bodyHas": false
+   }
+  },
+  {
+   "name": "[H 412] 169-3 옛 «바로출동 지도(2/3)» 멀티 페이지 삭제 → 멀티 모니터는 CCTV 2장(cctv4·cctv6)뿐 · gonow 타일·[전국 관제] 알약 0",
+   "ok": true,
+   "detail": [
+    {
+     "rk817d": "undefined",
+     "pages": [
+      "cctv4",
+      "cctv6"
+     ],
+     "hasNation": "undefined",
+     "homeSets": [],
+     "ok": true,
+     "view": "multi",
+     "mm": {
+      "n": 4,
+      "layout": [
+       "hwcctv",
+       "hwcctv",
+       "rdcctv",
+       "rdcctv"
+      ],
+      "set": "dispatch"
+     },
+     "page": -1
+    },
+    {
+     "view": "multi",
+     "mm": {
+      "layout": [
+       "hwcctv",
+       "hwcctv",
+       "rdcctv",
+       "rdcctv"
+      ],
+      "set": "cctv4"
+     },
+     "page": 0,
+     "gonowTile": 0,
+     "nationBtn": false,
+     "note": "1/2 · CCTV 4칸 · 좌우로 넘기기 · 꾹 눌러 자리 바꾸기",
+     "sub": "1/2 · CCTV 4칸 · 좌우로 넘기기",
+     "multi": {
+      "page": 0,
+      "total": 2,
+      "key": "cctv4",
+      "label": "CCTV 4칸",
+      "layout": [
+       "hwcctv",
+       "hwcctv",
+       "rdcctv",
+       "rdcctv"
+      ],
+      "at": 1798755212295
+     },
+     "gnOpen": false
+    }
+   ]
+  },
+  {
+   "name": "[H 412] 169-4 멀티 모니터 «CCTV 4칸»으로 정상 진입(1/2 표시 · 옛 자동 2/3 이동 없음)",
+   "ok": true,
+   "detail": {
+    "view": "multi",
+    "mm": {
+     "layout": [
+      "hwcctv",
+      "hwcctv",
+      "rdcctv",
+      "rdcctv"
+     ],
+     "set": "cctv4"
+    },
+    "page": 0,
+    "gonowTile": 0,
+    "nationBtn": false,
+    "note": "1/2 · CCTV 4칸 · 좌우로 넘기기 · 꾹 눌러 자리 바꾸기",
+    "sub": "1/2 · CCTV 4칸 · 좌우로 넘기기",
+    "multi": {
+     "page": 0,
+     "total": 2,
+     "key": "cctv4",
+     "label": "CCTV 4칸",
+     "layout": [
+      "hwcctv",
+      "hwcctv",
+      "rdcctv",
+      "rdcctv"
+     ],
+     "at": 1798755212295
+    },
+    "gnOpen": false
+   }
+  },
+  {
+   "name": "[H 412] 169-5 rk-v817d(진입 시 2/3 바로출동 강제 이동) 스크립트 제거됨",
+   "ok": true,
+   "detail": "undefined"
+  },
+  {
+   "name": "[H 412] 169-6 말로 «출동접수 해줘» → 옛 멀티 세트 대신 현행 3:7(#rk67) 직행",
+   "ok": true,
+   "detail": [
+    {
+     "intent": "dispatch"
+    },
+    {
+     "rk67": true,
+     "gn": true,
+     "stack": [
+      "gn",
+      "rk67"
+     ],
+     "last": "dispatch",
+     "ok": true,
+     "view": "home"
+    }
+   ]
+  },
+  {
+   "name": "[H 412] 169-7 rk-v921-drive 말 명령 라우터 동작 · pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[I 412] 167-1 옛 공개 라이브 전국관제·전국 관제 지도 함수/번들/진입점 삭제(열기 0 · #rkpb-root 0)",
+   "ok": true,
+   "detail": [
+    {
+     "openPublic": "undefined",
+     "openNation": "undefined",
+     "drawNation": "undefined",
+     "routeBarObs": false,
+     "rkpb": false,
+     "rkPub": "undefined",
+     "pubBundle": false,
+     "g1": false,
+     "g2": false,
+     "g3": false,
+     "rkpbAfter": false,
+     "oldTitle": false
+    },
+    {
+     "rkpbAfter": false,
+     "sw": 412,
+     "vw": 412
+    }
+   ]
+  },
+  {
+   "name": "[I 412] 167-2 v918 새 전국 관제 지도(17개 시·도)만 열림 · 옛 상황실 화면(3층·전국관제·기사관제) 보임 0",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "s": {
+      "open": true,
+      "tab": "map",
+      "admin": true,
+      "provinces": 17,
+      "provPaths": 17
+     },
+     "hidden": false,
+     "provs": 17,
+     "legend": [
+      "출장정비",
+      "빵구",
+      "응급출동",
+      "대형차"
+     ],
+     "w": 412,
+     "h": 915,
+     "cardTxt": "",
+     "oldVisible": [],
+     "has17": true,
+     "hasOldTitle": false,
+     "sw": 412,
+     "vw": 412,
+     "entries": {
+      "adminBtn": false,
+      "tool": false,
+      "ctrlBtn": true
+     },
+     "appSw": 412
+    }
+   ]
+  },
+  {
+   "name": "[I 412] 167-3 새 관제 지도 꽉 참 · 가로 넘침 0(412)",
+   "ok": true,
+   "detail": [
+    412,
+    412,
+    412
+   ]
+  },
+  {
+   "name": "[I 412] 167-4 pageerror 0 · console.error 0 (412)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[I 412] 167-5 내 정보 «관리자 전용 메뉴» 안 «전국 관제 지도·상황실» 버튼 유지 → 새 지도 열림",
+   "ok": true,
+   "detail": [
+    {
+     "txt": "🗺전국 관제 지도 · 상황실17개 시·도 색 구분 · 미배정 알림 · 문자 1탭0›",
+     "vis": false,
+     "card": "관리자 전용 메뉴"
+    },
+    true
+   ]
+  },
+  {
+   "name": "[I 412] 167-6 «전국 관제 상황실» 열기 → 옛 화면 대신 v918 상황실 탭",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "open": true,
+     "tab": "room"
+    }
+   ]
+  },
+  {
+   "name": "[I 360] 167-1 옛 공개 라이브 전국관제·전국 관제 지도 함수/번들/진입점 삭제(열기 0 · #rkpb-root 0)",
+   "ok": true,
+   "detail": [
+    {
+     "openPublic": "undefined",
+     "openNation": "undefined",
+     "drawNation": "undefined",
+     "routeBarObs": false,
+     "rkpb": false,
+     "rkPub": "undefined",
+     "pubBundle": false,
+     "g1": false,
+     "g2": false,
+     "g3": false,
+     "rkpbAfter": false,
+     "oldTitle": false
+    },
+    {
+     "rkpbAfter": false,
+     "sw": 360,
+     "vw": 360
+    }
+   ]
+  },
+  {
+   "name": "[I 360] 167-2 v918 새 전국 관제 지도(17개 시·도)만 열림 · 옛 상황실 화면(3층·전국관제·기사관제) 보임 0",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "s": {
+      "open": true,
+      "tab": "map",
+      "admin": true,
+      "provinces": 17,
+      "provPaths": 17
+     },
+     "hidden": false,
+     "provs": 17,
+     "legend": [
+      "출장정비",
+      "빵구",
+      "응급출동",
+      "대형차"
+     ],
+     "w": 360,
+     "h": 700,
+     "cardTxt": "",
+     "oldVisible": [],
+     "has17": true,
+     "hasOldTitle": false,
+     "sw": 360,
+     "vw": 360,
+     "entries": {
+      "adminBtn": false,
+      "tool": false,
+      "ctrlBtn": true
+     },
+     "appSw": 360
+    }
+   ]
+  },
+  {
+   "name": "[I 360] 167-3 새 관제 지도 꽉 참 · 가로 넘침 0(360)",
+   "ok": true,
+   "detail": [
+    360,
+    360,
+    360
+   ]
+  },
+  {
+   "name": "[I 360] 167-4 pageerror 0 · console.error 0 (360)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[I 1280] 167-1 옛 공개 라이브 전국관제·전국 관제 지도 함수/번들/진입점 삭제(열기 0 · #rkpb-root 0)",
+   "ok": true,
+   "detail": [
+    {
+     "openPublic": "undefined",
+     "openNation": "undefined",
+     "drawNation": "undefined",
+     "routeBarObs": false,
+     "rkpb": false,
+     "rkPub": "undefined",
+     "pubBundle": false,
+     "g1": false,
+     "g2": false,
+     "g3": false,
+     "rkpbAfter": false,
+     "oldTitle": false
+    },
+    {
+     "rkpbAfter": false,
+     "sw": 1280,
+     "vw": 1280
+    }
+   ]
+  },
+  {
+   "name": "[I 1280] 167-2 v918 새 전국 관제 지도(17개 시·도)만 열림 · 옛 상황실 화면(3층·전국관제·기사관제) 보임 0",
+   "ok": true,
+   "detail": [
+    true,
+    {
+     "s": {
+      "open": true,
+      "tab": "map",
+      "admin": true,
+      "provinces": 17,
+      "provPaths": 17
+     },
+     "hidden": false,
+     "provs": 17,
+     "legend": [
+      "출장정비",
+      "빵구",
+      "응급출동",
+      "대형차"
+     ],
+     "w": 1280,
+     "h": 720,
+     "cardTxt": "",
+     "oldVisible": [],
+     "has17": true,
+     "hasOldTitle": false,
+     "sw": 1280,
+     "vw": 1280,
+     "entries": {
+      "adminBtn": false,
+      "tool": false,
+      "ctrlBtn": true
+     },
+     "appSw": 1280
+    }
+   ]
+  },
+  {
+   "name": "[I 1280] 167-3 새 관제 지도 꽉 참 · 가로 넘침 0(1280)",
+   "ok": true,
+   "detail": [
+    1280,
+    1280,
+    1280
+   ]
+  },
+  {
+   "name": "[I 1280] 167-4 pageerror 0 · console.error 0 (1280)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[J 412] v909~v921 핵심 모듈 로드 유지",
+   "ok": true,
+   "detail": {
+    "rk915": true,
+    "rk916": true,
+    "rk916Docs": true,
+    "rk917": true,
+    "rkV918": true,
+    "rk913": true,
+    "rk909": true,
+    "rk866": true,
+    "rk907": true,
+    "rk823": true,
+    "rk817c": true,
+    "rk860k": true,
+    "rk860z": true,
+    "rk816l": true,
+    "rk921": true,
+    "rk920": true
+   }
+  },
+  {
+   "name": "[J 412] 홈 카드·출동접수 카드·1599-4984 막대 유지 · 가로 넘침 0",
+   "ok": true,
+   "detail": {
+    "cards": 27,
+    "wip": true,
+    "bar": true,
+    "nav": 0,
+    "sw": 412,
+    "vw": 412
+   }
+  },
+  {
+   "name": "[J 412] 내 정보 v916 상태 API · 관리자 메뉴 4버튼 · 지금 돌아가는 상황 카드 유지",
+   "ok": true,
+   "detail": {
+    "keys": 29,
+    "adminBtn": true,
+    "menuBtns": 5,
+    "sit": true,
+    "foldSit": "지금 돌아가는 상황"
+   }
+  },
+  {
+   "name": "[J 412] v917 도로 CCTV 3탭(고속도로·전용도로·시내도로) + 녹화·캡처·설정 3버튼 유지",
+   "ok": true,
+   "detail": {
+    "cctvOn": true,
+    "bar": 3,
+    "tabs": [
+     "고속도로",
+     "전용도로",
+     "시내도로"
+    ]
+   }
+  },
+  {
+   "name": "[J 412] v860k 도로 CCTV 접기 유지(공개 전국관제 전용 코드만 삭제)",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "[J 412] 회귀 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "[K 1280] 홈·제작소 가로 넘침 0 · 오류 0",
+   "ok": true,
+   "detail": [
+    {
+     "sw": 1280,
+     "vw": 1280,
+     "cards": 27
+    },
+    {
+     "sw": 1280,
+     "vw": 1280
+    },
+    []
+   ]
+  },
+  {
+   "name": "[K 360] 홈·제작소 가로 넘침 0 · 오류 0",
+   "ok": true,
+   "detail": [
+    {
+     "sw": 360,
+     "vw": 360,
+     "cards": 27
+    },
+    {
+     "sw": 360,
+     "vw": 360
+    },
+    []
+   ]
+  }
+ ],
+ "elapsed": 134.6
+}

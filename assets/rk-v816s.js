@@ -756,33 +756,20 @@
     return true;
   }
 
-  /* ══ ④ 홈 시작화면 2분할 캡슐 «● 📞 1599-4984 | 접수 ›» ══════════════════ */
+  /* ══ ④ 홈 시작화면 캡슐 자리(빈 껍데기) ═══════════════════════════════════════
+     v922 (169) — 옛 «● 24시 접수 | 1599-4984» 2분할 캡슐(버튼 #rk816sCallGo/#rk816sCall)을
+     실제로 삭제했다. 지금 그 자리에는 v848/rk914 의 홈 «렉카연대 1599-4984» 막대(.rk848-bar)만
+     이 껍데기 안에 들어간다. 옛 버튼이 열던 «출동» 멀티 세트(옛 접수 구성)도 함께 제거. */
   function buildCallCap() {
     if ($id('rk816sCallWrap')) return true;
     var pf = $('.tr-view[data-view="home"] .tr-pf');
     if (!pf) return false;
     var w = document.createElement('div');
     w.id = 'rk816sCallWrap'; w.className = 'rk816s-callwrap';
-    w.setAttribute('role', 'group'); w.setAttribute('aria-label', '렉카연대 24시 — 전화 1599-4984 · 바로출동 접수');
-    w.innerHTML = '<a class="rk816s-call-tel" id="rk816sCall" href="tel:15994984" aria-label="전화 1599-4984 — 눌러서 바로 전화 걸기" title="전화 1599-4984 — 바로 전화">'
-      + '<span class="rk816s-call-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h3.2l1.6 4-2 1.5a12.5 12.5 0 0 0 6.2 6.2l1.5-2 4 1.6v3.2a1.8 1.8 0 0 1-2 1.8C10.6 19.2 4.8 13.4 3.7 5.5a1.8 1.8 0 0 1 1.8-2z"/></svg></span>'
-      + '<span class="rk816s-call-num">1599-4984</span>'
-      + '<span class="rk816s-call-24"><i aria-hidden="true"></i>24시</span></a>'
-      + '<span class="rk816s-call-sep" aria-hidden="true"></span>'
-      + '<button type="button" class="rk816s-call-go" id="rk816sCallGo" aria-label="바로출동 접수 화면으로 이동">접수 <b aria-hidden="true">›</b></button>';
+    w.innerHTML = '';
     pf.appendChild(w);
-    var go = $id('rk816sCallGo');
-    if (go) go.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      var ok = false, t = T();
-      try { if (t && typeof t.runHomeSet === 'function') ok = !!t.runHomeSet('dispatch'); } catch (e0) {}
-      if (!ok) { try { if (t && typeof t.openGoNow === 'function') { t.openGoNow({}); ok = true; } } catch (e1) {} }
-      log('CallGo', { ok: ok, at: now() });
-    });
-    var tel = $id('rk816sCall');
-    if (tel) tel.addEventListener('click', function () { log('CallTel', { at: now() }); });
     placeCallCap();
-    log('CallCap', { built: true, at: now() });
+    log('CallCap', { built: true, at: now(), v922: 'old-24h-button-removed' });
     return true;
   }
 
