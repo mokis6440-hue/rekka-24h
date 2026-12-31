@@ -462,7 +462,7 @@
       if (tip) m[key].bindTooltip(esc(tip), { direction: 'top', offset: [0, -12] });
       return m[key];
     }
-    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img class="du-rpin" src="assets/rk-v909-pin.svg?v=909" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
+    if (S.me) put('me', S.me.lat, S.me.lng, 'me', '<img class="du-rpin" src="assets/rk-v909-pin.svg?v=910" alt="">', S.layers.who, '내 위치 ' + (S.meName || ''));
     var d = S.data || {};
     if (d.lat != null) put('cus', d.lat, d.lng, 'cus', '🆘' + rkBadge(), S.layers.who, '고객 ' + (d.name || ''));
     if (d.driver_lat != null) {

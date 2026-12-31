@@ -534,7 +534,7 @@
   function meIcon() {
     return L.divIcon({
       className: 'rmm-me-wrap',
-      html: '<span class="rmm-mepin" role="button" aria-label="내 위치 — 탭하면 다음 모션"><video class="rmm-mepin-v" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="rmm-mepin-fb" src="assets/rk-v909-pin.svg?v=909" alt=""><img class="rk901-pinwx" alt="" draggable="false" hidden><i></i></span>',
+      html: '<span class="rmm-mepin" role="button" aria-label="내 위치 — 탭하면 다음 모션"><video class="rmm-mepin-v" muted loop playsinline autoplay preload="metadata" disablepictureinpicture tabindex="-1" aria-hidden="true"></video><img class="rmm-mepin-fb" src="assets/rk-v909-pin.svg?v=910" alt=""><img class="rk901-pinwx" alt="" draggable="false" hidden><i></i></span>',
       iconSize: [56, 56], iconAnchor: [28, 49]
     });
   }

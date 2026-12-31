@@ -84,7 +84,7 @@
   /* ════════════════════════════════════════════════════════════════════════
      ③ 바로출동 — 실지도(타일) + 레키/사람 마커
      ════════════════════════════════════════════════════════════════════════ */
-  var REKKI_IMG = 'assets/rk-v909-pin.svg?v=909';   /* v909 (#234580 «모든지도 레키삭제») — 기사님 마커 레키 핀 제거 → 깨끗한 기본 지도 핀 */
+  var REKKI_IMG = 'assets/rk-v909-pin.svg?v=910';   /* v909 (#234580 «모든지도 레키삭제») — 기사님 마커 레키 핀 제거 → 깨끗한 기본 지도 핀 */
   function trackPos() {
     try {
       if (window.__goNowPos && isFinite(window.__goNowPos.lat) && isFinite(window.__goNowPos.lng)) return { lat: +window.__goNowPos.lat, lng: +window.__goNowPos.lng };

@@ -14,7 +14,7 @@
      투명 애니메이션 WebP(assets/rekki-mascot/01_wave_greet.webp · v901 배포 자산 재사용).
      출동접수(지도 중앙 #gnPin) · 경로 지도 핀 · 멀티 지도 핀 · 내 위치 핀 전부 공식 레키로 교체 */
   /* v909 (#234580 «모든지도 레키삭제») — 지도 마커의 레키 핀/아이콘 전부 제거 → 깨끗한 기본 지도 핀(파란 핀+흰 점)만 */
-  var REKKI_PIN_IMG = 'assets/rk-v909-pin.svg?v=909';
+  var REKKI_PIN_IMG = 'assets/rk-v909-pin.svg?v=910';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '실시간 인기 뉴스 라이브';     /* v837 — "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천: 비난 영상(긴급출동 렉카) 대신 최신 라이브 뉴스 */
@@ -23702,11 +23702,11 @@
     life: { name: '생활 · 편의 · 번역', css: ['assets/rk-life-v731.css?v=815x'], js: ['assets/rk-life-v731.js?v=815x'] },
     docscan: { name: '문서 스캔 · 내 서류함', css: ['assets/rk-clean-v655.css?v=816d'], js: ['assets/rk-field-v793.js?v=816d', 'assets/rk-docscan-v655.js?v=824'] },
     pub: { name: '공개 라이브 전국관제', css: ['assets/rk-pub-v780.css?v=809'],
-      js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=809'] },
+      js: ['assets/rk-pub-geo-v780.js?v=809', 'assets/rk-pub-v780.js?v=910'] },
     messenger: { name: '레키 메신저', css: ['assets/rk-messenger-v736.css?v=743'], js: ['assets/rk-messenger-v736.js?v=809'] },
     room: { name: '가족·모임방', css: ['assets/rk-group-v809.css?v=809'], js: ['assets/boot/m76033.js?v=809'],
       html: { url: 'assets/boot/h/group-loc-sheet.html?v=809', id: 'group-loc-sheet', cls: 'reg-sheet' } },
-    onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=809'] },
+    onelink: { name: '원링크 출동 상황실 · 기사 관제', css: ['assets/onelink-v614.css?v=809'], js: ['assets/onelink-v614.js?v=910'] },
     cctvroom: { name: '4+1 실시간 CCTV · 녹화 검색 · 카메라 지도', css: ['assets/rk-cctv-v809.css?v=816l', 'assets/rk-cctv-v812.css?v=816l', 'assets/rk-cctv-v813.css?v=816l', 'assets/rk-cctv-v815f.css?v=816l', 'assets/rk-cctv-v815h.css?v=816l', 'assets/rk-cctv-v815n.css?v=816l'],
       js: ['assets/boot/m73327.js?v=816l', 'assets/boot/m85025.js?v=816l', 'assets/boot/m85914.js?v=816l', 'assets/boot/m85303.js?v=816l',
         'assets/rk-cctv-v783.js?v=816l', 'assets/rk-cctv-more-v789.js?v=816l', 'assets/rk-cctv-fix-v787.js?v=816l', 'assets/rk-room-v773.js?v=900',

@@ -12,7 +12,7 @@
   'use strict';
   if (window.__rk909Map && window.__rk909Map.ver === '909') return;
   var H = document.documentElement;
-  var PIN = 'assets/rk-v909-pin.svg?v=909';
+  var PIN = 'assets/rk-v909-pin.svg?v=910';
   var S = { on: false, why: '', ticks: 0, changed: 0, lastAt: 0 };
 
   /* 지도가 실제로 그려져 있는지 판정할 표면들 (Leaflet · 자체 타일 지도 · 레키로드뷰 · 경로 지도) */

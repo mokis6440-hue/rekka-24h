@@ -32,7 +32,7 @@
   var TICK_MS = 200;
   var NAV_KEY = 'rk872_nav_app_v1';
   var API = String(window.RK44_API_BASE || 'https://rekka-ai-proxy.mokis6440.workers.dev').replace(/\/+$/, '');
-  var REKKI_PIN = 'assets/rk-v909-pin.svg?v=909';   /* v909 (#234580 «모든지도 레키삭제») — 레키 핀 제거 → 깨끗한 기본 지도 핀 */
+  var REKKI_PIN = 'assets/rk-v909-pin.svg?v=910';   /* v909 (#234580 «모든지도 레키삭제») — 레키 핀 제거 → 깨끗한 기본 지도 핀 */
   var NAV_DEFS = {
     tmap: { label: 'TMAP', sub: '화물차' },
     kakao: { label: '카카오', sub: '지도' },

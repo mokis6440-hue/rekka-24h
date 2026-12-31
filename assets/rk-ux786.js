@@ -738,8 +738,8 @@
     return global.L.divIcon({
       className: 'mx-pub-me', iconSize: [46, 56], iconAnchor: [23, 48],
       html: '<span class="mx-pub-mepin">'
-        + '<img src="assets/rk-v909-pin.svg?v=909" width="160" height="160" alt="" decoding="async"'
-        + " onerror=\"this.onerror=null;this.src='assets/rk-v909-pin.svg?v=909'\">"
+        + '<img src="assets/rk-v909-pin.svg?v=910" width="160" height="160" alt="" decoding="async"'
+        + " onerror=\"this.onerror=null;this.src='assets/rk-v909-pin.svg?v=910'\">"
         + '<b>내 위치</b></span>'
     });
   }
