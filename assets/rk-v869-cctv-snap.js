@@ -10,9 +10,13 @@
    · 큰 1 + 작은 4 (2×2) 5분할
      · 작은 칸 1탭 = 위 큰 메인 화면과 즉시 로테이션 교대 (전체화면 아님!)
      · 전체화면은 각 칸 전용 ⤢ 버튼을 눌렀을 때만
-   · 녹화 — 칸마다 ● 버튼, 기본 1칸 · 최대 2칸 동시 (빨간 ● REC mm:ss 배지)
+   · 녹화 — 칸마다 ● 버튼, 최대 2칸 동시 (빨간 ● REC mm:ss 배지)
      · 3번째 칸 시도 → 시작 막고 «최대 2칸까지 동시 녹화할 수 있어요.» 토스트
-   · 빈 슬롯·전용도로·시내도로(미연동) → «이 구간은 영상이 없어요.»
+     · v905 수리: 두 칸 모두 실제 MediaRecorder(1채널·2채널 동일 옵션 · 생성 실패 시 옵션 낮춰 재시도) →
+       정지 시 칸마다 Blob(video/webm)을 만들어 자체 보관함(__rk101.addVideoBlob)에 «도로CCTV N채널 · 이름» + 파일명 note 로 각각 저장
+     · 1탭 교대(rotate)는 영상 요소를 옮기지 않고 «칸 번호»만 맞바꿔 재생·녹화가 끊기지 않는다(HLS 재로딩 0),
+       확대(⤢)·구간 이동 중에도 녹화 중인 칸 영상은 계속 재생(끊김 0) — 녹화는 칸 번호를 따라간다
+   · 빈 슬롯·전용도로·시내도로(미연결) → «이 구간은 영상이 없어요.»
 
    검증 API: window.__rk869 = { version, state(), activate, deactivate, rotate(slot),
               toggleRec(slot, sec), openFs(slot), closeFs(), gotoSection(i), reload() }
@@ -52,6 +56,10 @@
   }
   function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function stamp() {
+    var d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+  }
   function clock(secs) { var s = Math.max(0, Math.floor(secs || 0)); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); }
 
   /* ── 1. 상태 ──────────────────────────────────────────────────────────── */
@@ -65,6 +73,7 @@
     tilesBySec: { hw: [], ex: [], city: [] },
     rec: {},                                   /* 'sec:slot' → 진행 중 녹화 */
     recs: [], recDoneCount: 0, recBlocked: 0,
+    recSavedOk: 0, lastSaveToastAt: 0, lastSaveToastText: '',
     fs: { open: false, sec: '', slot: -1, name: '', hls: null },
     rotates: 0, opens: 0, closes: 0, fsOpens: 0, fsCloses: 0, secChanges: 0,
     toastTimer: 0, scrollRaf: 0
@@ -77,7 +86,13 @@
   }
   function curSec() { return SECS[S.secIdx].k; }
   function recKey(sec, slot) { return sec + ':' + slot; }
-  function tileEl(sec, slot) { return (S.tilesBySec[sec] && S.tilesBySec[sec][slot]) || null; }
+  /* v905 — 칸(slot)은 DOM 순서가 아니라 data-rk869-slot 속성으로 찾는다(교대 = 속성 맞바꾸기 · 영상 요소 이동 0) */
+  function tileEl(sec, slot) {
+    var list = S.tilesBySec[sec] || [];
+    var want = String(slot);
+    for (var i = 0; i < list.length; i++) if (list[i].getAttribute('data-rk869-slot') === want) return list[i];
+    return null;
+  }
   function secEl(sec) { return q('#rk869Snap .rk869-sec[data-rk869-sec="' + sec + '"]'); }
   function fsEl() { return id('rk869Fs'); }
 
@@ -398,7 +413,7 @@
     if (capEl) capEl.hidden = false;
     if (nameEl) nameEl.textContent = it.name || '도로 CCTV';
     if (distEl) distEl.textContent = (it.distKm != null && it.distKm !== '' && isFinite(Number(it.distKm))) ? (Number(it.distKm) + 'km') : '';
-    if (recBtn) { recBtn.hidden = false; recBtn.setAttribute('aria-label', '이 칸 녹화'); }
+    if (recBtn) { recBtn.hidden = false; recBtn.setAttribute('aria-label', S.rec[recKey(sec, slot)] ? '녹화 정지' : '이 칸 녹화'); }
     if (expBtn) expBtn.hidden = false;
     /* 보이는 구간만 영상 로딩 */
     if (S.on && sec === curSec()) attachTile(tile, it);
@@ -494,7 +509,8 @@
     }
   }
 
-  /* 보이는 구간만 재생 — 다른 구간은 즉시 일시정지 (발열·데이터 0) */
+  /* 보이는 구간만 재생 — 다른 구간은 즉시 일시정지 (발열·데이터 0)
+     v905 — 녹화 중인 칸은 확대(⤢)·다른 구간으로 넘어가도 계속 재생(녹화 끊김 0) */
   function applyPlayback() {
     if (!S.on) return;
     var cur = curSec();
@@ -503,7 +519,10 @@
         var v = q('video', tile);
         if (!v) return;
         var it = tile.__item;
-        var play = !S.fs.open && s.k === cur && !!it && it.kind !== 'img' && !v.hidden;
+        var slotN = Number(tile.getAttribute('data-rk869-slot'));
+        var recOn = !!S.rec[recKey(s.k, slotN)];
+        var showSec = (s.k === cur) && !S.fs.open;
+        var play = !!it && it.kind !== 'img' && !v.hidden && (showSec || recOn);
         if (play) {
           try { if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e0) {}
         } else {
@@ -565,6 +584,21 @@
   }
 
   /* ── 7. 로테이션 — 작은 칸 1탭 = 위 큰 메인 화면과 교대 ────────────────── */
+  function moveRecOnRotate(sec, s0, s1) {
+    var ka = recKey(sec, s0), kb = recKey(sec, s1);
+    var ra = S.rec[ka] || null, rb = S.rec[kb] || null;
+    delete S.rec[ka]; delete S.rec[kb];
+    if (ra) { ra.slot = s1; ra.key = kb; S.rec[kb] = ra; }
+    if (rb) { rb.slot = s0; rb.key = ka; S.rec[ka] = rb; }
+    [s0, s1].forEach(function (sl) {
+      var t = tileEl(sec, sl); if (!t) return;
+      var on = !!S.rec[recKey(sec, sl)];
+      t.setAttribute('data-rk869-rec', on ? '1' : '0');
+      var badge = q('.rk869-recbadge', t); if (badge) badge.hidden = !on;
+      var rb2 = q('.rk869-recbtn', t);
+      if (rb2) { rb2.textContent = on ? '■' : '●'; rb2.setAttribute('aria-label', on ? '녹화 정지' : '이 칸 녹화'); }
+    });
+  }
   function rotate(sec, slot) {
     if (sec !== curSec()) return false;
     if (!(slot > 0)) return false;
@@ -572,6 +606,15 @@
     if (!ord) return false;
     if (ord[slot] < 0 || ord[0] < 0) return false;   /* 빈 칸은 교대 불가 */
     var tmp = ord[0]; ord[0] = ord[slot]; ord[slot] = tmp;
+    /* v905 — 영상 요소를 옮기지 않고 «칸 번호»(data-rk869-slot)만 맞바꾼다 → 재생·녹화가 끊기지 않는다(HLS 재로딩 0) */
+    var t0r = tileEl(sec, 0), tkr = tileEl(sec, slot);
+    if (t0r && tkr) {
+      t0r.setAttribute('data-rk869-slot', String(slot));
+      t0r.setAttribute('aria-label', '작은 화면 ' + slot);
+      tkr.setAttribute('data-rk869-slot', '0');
+      tkr.setAttribute('aria-label', '메인 화면');
+    }
+    moveRecOnRotate(sec, 0, slot);
     renderTile(sec, 0);
     renderTile(sec, slot);
     applyPlayback();
@@ -606,20 +649,44 @@
       toast(REC_BLOCK_MSG);
       return 'blocked';
     }
-    startRec(sec, slot);
+    var made = startRec(sec, slot);
+    if (!made) { toast('이 칸은 녹화를 시작할 수 없어요 — 영상이 나온 뒤 다시 눌러 주세요.'); return 'failed'; }
     return 'started';
   }
 
+  /* v905 — 칸마다 독립 MediaRecorder. 두 채널 옵션이 달라 두 번째만 생성이 실패하는 기기를 없앴다:
+     (1) 1·2채널 같은 옵션(420kbps · vp8) → (2) 비트레이트만 → (3) mime만 → (4) 기본 생성자 순으로 폴백. */
+  function makeRecorder(stream) {
+    var mime = pickMime();
+    var tries = [];
+    if (mime) tries.push({ mimeType: mime, videoBitsPerSecond: 420000 });
+    tries.push({ videoBitsPerSecond: 420000 });
+    if (mime) tries.push({ mimeType: mime });
+    tries.push({});
+    for (var i = 0; i < tries.length; i++) {
+      try { var mr = new window.MediaRecorder(stream, tries[i]); if (mr) return mr; } catch (e0) {}
+    }
+    return null;
+  }
+
+  /* 채널 번호는 녹화를 시작할 때 붙인다(1·2… 비어 있는 가장 작은 번호) — 교대로 칸이 바뀌어도 파일명의 채널 번호는 그대로 */
+  function nextCh() {
+    var used = {};
+    Object.keys(S.rec).forEach(function (k) { used[S.rec[k].ch] = 1; });
+    for (var c = 1; c <= MAX_SLOTS; c++) if (!used[c]) return c;
+    return 1;
+  }
   function startRec(sec, slot) {
     var tile = tileEl(sec, slot);
     if (!tile || !tile.__item) return null;
     var v = q('video', tile);
-    var second = Object.keys(S.rec).length >= 1;
     var rec = {
-      key: recKey(sec, slot), sec: sec, slot: slot, startedAt: now(),
-      chunks: [], size: 0, frames: 0, mime: '', timerOnly: false, done: false,
-      recorder: null, drawTimer: null, canvas: null
+      key: recKey(sec, slot), sec: sec, slot: slot, ch: nextCh(), startedAt: now(),
+      name: (tile.__item && tile.__item.name) || '도로 CCTV',
+      chunks: [], size: 0, frames: 0, mime: '', timerOnly: false, done: false, startErr: '',
+      recorder: null, drawTimer: null, canvas: null, stream: null
     };
+    var ok = false;
     try {
       var vw = (v && v.videoWidth) || 480, vh = (v && v.videoHeight) || 270;
       var cw = Math.min(640, vw || 640);
@@ -628,33 +695,43 @@
       cv.width = cw; cv.height = ch;
       var g = cv.getContext('2d');
       rec.canvas = cv;
-      rec.drawTimer = setInterval(function () {
-        try {
-          if (v && v.readyState >= 2 && v.videoWidth) { g.drawImage(v, 0, 0, cw, ch); rec.frames++; }
-        } catch (e0) {}
-      }, 125);
       var stream = null;
       if (cv.captureStream) { try { stream = cv.captureStream(8); } catch (e1) { stream = null; } }
-      if (stream && window.MediaRecorder) {
-        var mime = pickMime();
-        var opts = { videoBitsPerSecond: second ? 220000 : 380000 };   /* 2번째 칸은 저비트레이트 */
-        if (mime) opts.mimeType = mime;
-        var mr = new window.MediaRecorder(stream, opts);
-        rec.mime = mime || mr.mimeType || '';
+      var mr = (stream && window.MediaRecorder) ? makeRecorder(stream) : null;
+      if (mr) {
+        rec.stream = stream;
+        rec.mime = mr.mimeType || pickMime() || 'video/webm';
         mr.ondataavailable = function (ev) {
           if (ev.data && ev.data.size) { rec.chunks.push(ev.data); rec.size += ev.data.size; }
         };
+        mr.onerror = function (ev) { rec.recErr = String((ev && ev.error && ev.error.name) || 'error'); };
         mr.onstop = function () { finishRec(rec); };
-        mr.start(500);
-        rec.recorder = mr;
+        try { mr.start(500); rec.recorder = mr; ok = true; }
+        catch (eSt) { rec.startErr = String((eSt && eSt.name) || eSt || 'start'); try { mr.stop(); } catch (eSt2) {} rec.recorder = null; }
       } else {
-        rec.timerOnly = true;
+        rec.startErr = stream ? 'no_recorder' : 'no_capture';
+      }
+      if (ok) {
+        /* 그리는 영상은 «지금 그 카메라가 있는 칸»에서 찾는다 — 교대(rotate)로 카메라가 옮겨가도 따라간다 */
+        rec.drawTimer = setInterval(function () {
+          try {
+            var tl = tileEl(rec.sec, rec.slot);
+            var vv = tl ? q('video', tl) : null;
+            if (vv && vv.readyState >= 2 && vv.videoWidth) { g.drawImage(vv, 0, 0, cw, ch); rec.frames++; rec.lastDrawAt = now(); }
+          } catch (e0) {}
+        }, 125);
       }
     } catch (eR) {
-      rec.timerOnly = true;
-      rec.recorder = null;
+      rec.startErr = String((eR && eR.name) || eR || 'err');
+      ok = false;
     }
-    if (rec.timerOnly && rec.drawTimer) { clearInterval(rec.drawTimer); rec.drawTimer = null; }
+    if (!ok) {
+      /* 정직하게 실패 — REC 배지를 띄워 놓고 «저장됨» 이라고 하지 않는다 */
+      if (rec.stream) { try { rec.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e0) {} }); } catch (eS0) {} }
+      rec.timerOnly = true; rec.done = true;
+      S.lastRecFail = { sec: sec, slot: slot, why: rec.startErr || 'err', at: now() };
+      return null;
+    }
 
     S.rec[recKey(sec, slot)] = rec;
     tile.setAttribute('data-rk869-rec', '1');
@@ -686,6 +763,11 @@
     return true;
   }
 
+  function safeFileBase(name) {
+    var s = String(name || '도로 CCTV').replace(/^\[[^\]]*\]\s*/, '').replace(/[\/:*?"<>|\s·]+/g, '_').replace(/^_+|_+$/g, '');
+    return s.slice(0, 36) || '도로CCTV';
+  }
+  /* 정지 → 칸마다 Blob(video/webm) → 지난 녹화 보관함(rkArchSave)에 «N채널 · 이름» 으로 각각 저장 */
   function finishRec(rec) {
     if (rec.done) return;
     rec.done = true;
@@ -693,15 +775,95 @@
       if (rec.recorder && rec.recorder.stream) {
         rec.recorder.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e0) {} });
       }
+      if (rec.stream) { rec.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e0) {} }); }
     } catch (eS) {}
     var dur = Math.max(0, Math.round((now() - rec.startedAt) / 100) / 10);
-    S.recs.push({
-      sec: rec.sec, slot: rec.slot, dur: dur, size: rec.size, frames: rec.frames,
-      mime: rec.mime, timerOnly: !!rec.timerOnly
-    });
-    if (S.recs.length > 12) S.recs.shift();
+    var ch = rec.ch || (rec.slot + 1);   /* 시작할 때 붙인 채널 번호(교대해도 그대로) */
+    var chunks = rec.chunks || [];
+    var type = (chunks[0] && chunks[0].type) || rec.mime || 'video/webm';
+    var blob = null;
+    try { if (chunks.length) blob = new Blob(chunks, { type: type }); } catch (eB) { blob = null; }
+    var size = blob ? (blob.size || 0) : 0;
+    var ext = /mp4/i.test(type) ? 'mp4' : 'webm';
+    var file = '도로CCTV_' + ch + '채널_' + safeFileBase(rec.name) + '_' + stamp() + '.' + ext;
+    var info = {
+      sec: rec.sec, slot: rec.slot, ch: ch, name: rec.name || '', dur: dur, size: size, frames: rec.frames,
+      mime: type, timerOnly: false, file: file, saved: false, store: '', archId: '', err: rec.startErr || rec.recErr || ''
+    };
     S.recDoneCount++;
-    if (S.on) toast('녹화 저장됨 · ' + clock(dur) + (rec.size ? ' · ' + Math.max(1, Math.round(rec.size / 1024)) + 'KB' : ''));
+    if (size > 0 && blob) {
+      rec.blob = blob;
+      S.blobLog = S.blobLog || [];
+      S.blobLog.push({ file: file, ch: ch, size: size, type: type, at: rec.startedAt, blob: blob });
+      if (S.blobLog.length > 4) S.blobLog.shift();
+      var savedMsg = '녹화 저장됨 · ' + ch + '채널 ' + clock(dur) + ' · ' + Math.max(1, Math.round(size / 1024)) + 'KB';
+      /* ① 자체 보관함(__rk101 · 하단 [보관함] 탭) 영상으로 조용히 저장 — 파일명(칸 구분)은 note 에 남는다 */
+      if (window.__rk101 && typeof window.__rk101.addVideoBlob === 'function') {
+        try {
+          var vname = '도로CCTV ' + ch + '채널 · ' + (rec.name || '도로 CCTV');
+          var vrec = window.__rk101.addVideoBlob(vname, blob, Math.max(1000, Math.round(dur * 1000)), file);
+          if (vrec) {
+            info.saved = true; info.archId = vrec.id || ''; info.store = 'vault';
+            S.recSavedOk = (S.recSavedOk || 0) + 1;
+            pushSavedToast(savedMsg);
+            updateRecBadges();
+          }
+        } catch (eV) {}
+      }
+      /* ② 지난 녹화 보관함(rkArchSave)이 있는 빌드면 그곳에도 */
+      if (!info.saved && typeof window.rkArchSave === 'function') {
+        try {
+          window.rkArchSave(blob, {
+            at: rec.startedAt, dur: Math.max(1, Math.round(dur)),
+            name: ch + '채널 · ' + (rec.name || '도로 CCTV'), slot: ch, kind: 'manual'
+          }, function (okSave) {
+            info.saved = !!okSave;
+            if (okSave) {
+              info.store = 'arch';
+              S.recSavedOk = (S.recSavedOk || 0) + 1;
+              try {
+                var mt = (window.rkArch && window.rkArch.meta) || [];
+                for (var i = 0; i < mt.length; i++) if (mt[i] && mt[i].at === rec.startedAt) { info.archId = mt[i].id; break; }
+              } catch (eM) {}
+              pushSavedToast(savedMsg);
+              updateRecBadges();
+            } else {
+              if (S.on) toast(ch + '채널 녹화 저장 실패 — 저장 공간을 확인해 주세요.');
+            }
+          });
+        } catch (eSave) { info.saved = false; }
+      }
+      /* ③ 보관함이 없는·거절한 경우(60초 초과 등) — 파일로 내려받기 폴백 (파일명에 칸 구분) */
+      if (!info.saved) {
+        try {
+          var a = document.createElement('a'); var u = URL.createObjectURL(blob);
+          a.href = u; a.download = file; a.rel = 'noopener';
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { try { URL.revokeObjectURL(u); } catch (e0) {} try { a.parentNode.removeChild(a); } catch (e1) {} }, 5000);
+          info.saved = true; info.store = 'download'; S.recSavedOk = (S.recSavedOk || 0) + 1;
+          pushSavedToast(savedMsg);
+        } catch (eD) { info.saved = false; }
+      }
+    } else {
+      if (S.on) toast('녹화된 내용이 없어요 · ' + ch + '채널 (영상이 나오지 않았어요)');
+    }
+    S.recs.push(info);
+    if (S.recs.length > 12) S.recs.shift();
+  }
+  /* 동시에 두 칸을 정지하면 «녹화 저장됨 · 1채널 00:05 · 120KB · 2채널 00:05 · 88KB» 한 줄로 합친다 */
+  function pushSavedToast(msg) {
+    if (!S.on) return;
+    var t = now();
+    if (t - (S.lastSaveToastAt || 0) < 2000 && S.lastSaveToastText) {
+      var add = String(msg).replace(/^녹화 저장됨 · /, '');
+      S.lastSaveToastText = S.lastSaveToastText + ' · ' + add;
+      S.lastSaveToastAt = t;
+      toast(S.lastSaveToastText);
+    } else {
+      S.lastSaveToastText = msg;
+      S.lastSaveToastAt = t;
+      toast(msg);
+    }
   }
 
   function stopAllRec() {
@@ -869,6 +1031,8 @@
       orders: clone(S.order), items: {}, tiles: {},
       recCount: Object.keys(S.rec).length, recs: [],
       recBlocked: S.recBlocked || 0, recDone: S.recDoneCount || 0, recSaved: clone(S.recs),
+      recSavedOk: S.recSavedOk || 0, lastRecFail: clone(S.lastRecFail || null),
+      recBlobs: (S.blobLog || []).map(function (b) { return { file: b.file, ch: b.ch, size: b.size, type: b.type, at: b.at }; }),
       fs: { open: !!S.fs.open, slot: S.fs.slot, name: S.fs.name || '' },
       toast: (function () { var t = id('rk869Toast'); return { on: !!(t && t.classList.contains('is-on')), text: t ? (t.textContent || '') : '' }; })(),
       rotates: S.rotates || 0, opens: S.opens || 0, closes: S.closes || 0, retries: S.retries || 0,
@@ -890,7 +1054,8 @@
     } catch (e0) {}
     SECS.forEach(function (s) {
       out.items[s.k] = (S.secItems[s.k] || []).map(function (it) { return (it && it.name) || ''; });
-      out.tiles[s.k] = (S.tilesBySec[s.k] || []).map(function (tile, i) {
+      out.tiles[s.k] = (S.tilesBySec[s.k] || []).slice().sort(function (ta, tb) { return Number(ta.getAttribute('data-rk869-slot')) - Number(tb.getAttribute('data-rk869-slot')); }).map(function (tile) {
+        var i = Number(tile.getAttribute('data-rk869-slot'));
         var v = q('video', tile);
         var it = tile.__item;
         var rec = S.rec[recKey(s.k, i)];
@@ -917,7 +1082,7 @@
     Object.keys(S.rec).forEach(function (k) {
       var r = S.rec[k];
       var secs = Math.floor((now() - r.startedAt) / 1000);
-      out.recs.push({ key: k, sec: r.sec, slot: r.slot, secs: secs, clock: clock(secs), timerOnly: !!r.timerOnly, mime: r.mime || '', frames: r.frames });
+      out.recs.push({ key: k, sec: r.sec, slot: r.slot, ch: r.ch || (r.slot + 1), name: r.name || '', secs: secs, clock: clock(secs), timerOnly: !!r.timerOnly, mime: r.mime || '', frames: r.frames, chunks: (r.chunks || []).length, bytes: r.size || 0, mrState: (r.recorder && r.recorder.state) || '', mrLive: !!(r.recorder && r.recorder.state === 'recording') });
     });
     return out;
   }
@@ -937,7 +1102,21 @@
     EMPTY_MSG: EMPTY_MSG,
     REC_BLOCK_MSG: REC_BLOCK_MSG,
     MAX_REC: MAX_REC,
-    MAX_SLOTS: MAX_SLOTS
+    MAX_SLOTS: MAX_SLOTS,
+    /* v905 검증용 — 마지막으로 만든 Blob(칸별) 목록과 바이트(앞 8바이트로 EBML/webm 매직 확인) */
+    blobs: function () {
+      return (S.blobLog || []).map(function (b) { return { file: b.file, ch: b.ch, size: b.size, type: b.type, at: b.at }; });
+    },
+    blobBytes: function (i, n) {
+      var b = (S.blobLog || [])[i];
+      if (!b || !b.blob) return Promise.resolve('');
+      var want = Math.min(n || 8, b.blob.size || 0);
+      return b.blob.slice(0, want).arrayBuffer().then(function (ab) {
+        var u = new Uint8Array(ab), out = '';
+        for (var k = 0; k < u.length; k++) out += (u[k] < 16 ? '0' : '') + u[k].toString(16);
+        return out;
+      });
+    }
   };
 
   /* ── 14. 시작 ─────────────────────────────────────────────────────────── */
