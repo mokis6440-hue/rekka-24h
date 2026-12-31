@@ -48,7 +48,7 @@
       insHead: '내 차 가입 보험사', insLbl: '가입 보험사', insGo: '보험사 전화 연결', copySum: '요약 복사', smsBtn: '문자 (대표폰)',
       insNote: '현재 전산 자동 접수 미지원 · 향후 API·EDI 제휴 연동 시 가능 (지금은 전화 연결 + 풀 주소 요약 복사 지원)',
       riseHead: '기상 · 시간 자동 할증', npHead: '국가지점번호', npShot: '📷 표지판', npHint: '표지판을 찍거나 번호를 입력하면 요약·접수에 함께 들어가요',
-      drvHead: '출동 체크리스트', drvSub: '라이드 표준 슬롯 · JSON', trHead: '자동 번역', trSub: '고객 ↔ 기사·상황실 · 모의 API',
+      drvHead: '출동 체크리스트', drvSub: '라이드 표준 슬롯 · JSON', trHead: '통역', trSub: '',
       trSend: '번역·전송', trInPh: '메시지 입력 (KO/EN/ZH/JA/VI)', trNote: '원문 작은 글씨 + 상대 언어 자동 번역 카드 · 모의 번역 API(미리보기)',
       tm: '타임마크', tmNote: '원본 유지 · 사본에만 날짜·시각·GPS', driveKm: '실주행 km', exportJson: 'JSON 내보내기', reset: '초기화',
       go: '출발', arrive: '도착', done: '완료', done2: '완료됨', goWait: '기사 배정 · 출발', waitAsg: '기사님 배정 대기 중…',
@@ -879,7 +879,7 @@
   function trBoxHtml() {
     return ''
       + '<div class="dv-fold" id="dvTrBox">'
-      + '  <button type="button" class="dv-fold-toggle" id="dvTrToggle" aria-expanded="false"><b data-u18n="trHead">🌐 양방향 자동 번역</b><span data-u18n="trSub">고객 ↔ 기사·상황실 · 모의 API</span><i aria-hidden="true">▾</i></button>'
+      + '  <button type="button" class="dv-fold-toggle" id="dvTrToggle" aria-expanded="false"><b data-u18n="trHead">🌐 통역</b><span data-u18n="trSub"></span><i aria-hidden="true">▾</i></button>'
       + '  <div class="dv-fold-body" id="dvTrBody" hidden>'
       + '    <div class="dv-tr-msg is-cust"><span class="dv-tr-role" id="dvTrRole1"></span><p class="dv-tr-orig" id="dvTrOrig1"></p><p class="dv-tr-x" id="dvTrX1"></p></div>'
       + '    <div class="dv-tr-msg is-drv"><span class="dv-tr-role" id="dvTrRole2"></span><p class="dv-tr-orig" id="dvTrOrig2"></p><p class="dv-tr-x" id="dvTrX2"></p></div>'

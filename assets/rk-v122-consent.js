@@ -188,7 +188,7 @@
             '<div class="rk122-auto-r"><span class="rk122-tag">차량</span>' + autoL + '</div>' +
           '</div>' +
           '<label class="rk122-field"><span>피견인 차량번호</span><input class="rk122-inp" id="rk122Plate" type="text" placeholder="예: 87더9902" autocomplete="off" value="' + esc(S.plate) + '"></label>' +
-          '<label class="rk122-field"><span>현장 위치</span><input class="rk122-inp" id="rk122Place" type="text" placeholder="예: 시흥시 목감동 · 영동고속도로 17km" autocomplete="off" value="' + esc(S.place) + '"></label>' +
+          '<label class="rk122-field"><span>현장 위치</span><input class="rk122-inp" id="rk122Place" type="text" placeholder="예: 서울시 강남구 도로변 · 고속도로 17km" autocomplete="off" value="' + esc(S.place) + '"></label>' +
         '</div>' +
         '<div class="rk122-col">' +
           '<div class="rk122-lb">작업 유형 — 1탭 선택</div>' +

@@ -126,18 +126,9 @@
     return qa('#pfDeck .tr-pf-card[data-pf]').filter(function (c) { return !c.classList.contains('is-hidden'); }).map(function (c) { return c.getAttribute('data-pf'); });
   }
   function tickHomeOrderBtn() {
+    /* v907 (2026-12-31 13:35 통화 지시) — 홈 «⇄ 순서 바꾸기» 알약 완전 삭제(버튼·문자열·기능 0) */
     var btn = id('rk860zOrderBtn');
-    var show = (viewName() === 'home') && H.classList.contains('rko-home-full') && !!id('pfStage');
-    if (!btn) {
-      if (!show) return;
-      btn = document.createElement('button');
-      btn.type = 'button'; btn.id = 'rk860zOrderBtn';
-      btn.setAttribute('aria-label', '홈 위젯 순서 바꾸기 — ◀ ▶ 또는 꾹 눌러 끌어 옮기기');
-      btn.innerHTML = '<span aria-hidden="true">⇄</span> 순서 바꾸기';
-      btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openOrder(); });
-      (document.body || H).appendChild(btn);
-    }
-    if (btn.hidden === show) btn.hidden = !show;
+    if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
   }
   function ensureOrderSheet() {
     var el = id('rk860zOrder');

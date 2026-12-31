@@ -1,0 +1,523 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-v907-dispatch.css — 108번(양방향 실시간·거짓 표시 0%·바로출동 UX) +
+                          109번(전체 상황실 밝고 단순·거래처별 접이·기사 화면 완성)
+   [로컬 v907 · 실서버 배포 전]  새 파일 독립 추가 (기존 파일 수정 0)
+   · 영구 디자인 헌법(2026-12-31 #232842): 단순 · 100dvh 풀화면 · 밝은 화이트/소프트 블루 ·
+     큰 글씨 · 원터치 1탭 흐름
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --rk907-bg: #f3f8ff;
+  --rk907-bg2: #ffffff;
+  --rk907-ink: #0d2a47;
+  --rk907-ink2: #46648a;
+  --rk907-line: #d5e5f7;
+  --rk907-blue: #1f7ae8;
+  --rk907-blueD: #145cb8;
+  --rk907-soft: #e8f2ff;
+  --rk907-ok: #0c9a62;
+  --rk907-warn: #c47a09;
+  --rk907-red: #e0304a;
+}
+
+/* ── 공통: 옛 어두운 3층 상황실 · 구 기사 화면 숨김(새 v907 오버레이가 담당) ── */
+html[data-rk907="1"] #rk870Root,
+html[data-rk907="1"] #rk866Control,
+html[data-rk907="1"] #rk866Driver { display: none !important; }
+html[data-rk907="1"][data-rk866-mode="control"] #rk866ModeBar,
+html[data-rk907="1"][data-rk866-mode="driver"] #rk866ModeBar { display: none !important; }
+html[data-rk907="1"][data-rk866-mode="control"] #rk99SplitFab,
+html[data-rk907="1"][data-rk866-mode="control"] #rk99EntryFab,
+html[data-rk907="1"][data-rk866-mode="driver"] #rk99SplitFab,
+html[data-rk907="1"][data-rk866-mode="driver"] #rk99EntryFab { display: none !important; }
+
+/* v906 잔여 — 표준 요금표 100% 화면에서 분할 FAB 이 0원을 가리지 않게 위로 접기 */
+html[data-rk907-fee="1"] #rk99SplitFab { transform: translateY(-92px) scale(.9); opacity: .42; }
+html[data-rk907-fee="1"] #feeBody { padding-bottom: 132px !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   108 — 고객 바로출동(rk67) : 지도 30% : 접수 카드 70% · 지도 터치 자동 접힘
+   ══════════════════════════════════════════════════════════════════════════ */
+html[data-rk67="1"] { --rk866-card-h: 70dvh; }
+html[data-rk67="1"]:not([data-rk871-kb="1"]) #rk67Card { height: 70dvh !important; max-height: none !important; }
+html[data-rk67="1"] #rk67Card { border-radius: 28px 28px 0 0; }
+html[data-rk67="1"] #goNow .gn-map-inner { transform: translateY(calc(28px - var(--rk866-card-h) / 2)) !important; }
+/* 상단 중복 < 버튼 제거 · 현위치 둥근 버튼 제거(한 손가락 톡=내 위치 복귀) */
+html[data-rk67="1"] #rk67TopBack { display: none !important; }
+html[data-rk67="1"] #rk67Gps { display: none !important; }
+html[data-rk67="1"] #rk67Top { padding-left: 14px; }
+html[data-rk67="1"] #rk67Loc { cursor: pointer; }
+html[data-rk67="1"] #rk67Loc::after { content: '↻'; margin-left: 4px; font-weight: 900; color: #1f7ae8; }
+/* 고객 접수 중 우측 분할/관리자 FAB 숨김(집중) */
+html[data-rk67="1"] #rk99SplitFab,
+html[data-rk67="1"] #rk99EntryFab { display: none !important; }
+/* 옛 접수 시트(#dvSheet) 절대 비침 차단 */
+html[data-rk67="1"] #dvSheet,
+html[data-rk67="1"] #dvSheetBd { display: none !important; }
+
+/* 지도 터치 → 접수 카드가 하단 한 줄 칩으로 접히고 지도 100% 확장 */
+html[data-rk907-map="1"] #rk67Card { display: none !important; }
+html[data-rk907-map="1"] #rk67Back { display: none !important; }
+html[data-rk907-map="1"] #goNow .gn-map-inner { transform: translateY(0px) !important; }
+html[data-rk907-map="1"] #rk67Loc { top: calc(env(safe-area-inset-top, 0px) + 58px); }
+html[data-rk67="1"] #rk67Top { top: calc(env(safe-area-inset-top, 0px) + 8px); }
+#rk907MapChip {
+  display: none; position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 100075; height: 56px; border-radius: 18px; border: 1px solid rgba(31,122,232,.28);
+  background: #ffffff; color: #0d2a47; font-family: Pretendard, "Noto Sans KR", sans-serif;
+  font-size: 19px; font-weight: 900; letter-spacing: -.2px; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 12px 30px -10px rgba(15, 60, 120, .45); cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-rk907-map="1"] #rk907MapChip { display: flex; }
+#rk907MapChip:active { transform: scale(.98); }
+#rk907MapChip b { color: #1f7ae8; }
+
+/* 접수 완료(done) 단계도 지도 30% 보이게 — 옛 불투명 배경 막 제거 · 카드 70% 컴팩트 */
+html[data-rk67="1"][data-rk67-stage="done"] #rk67 { background: transparent !important; pointer-events: none !important; }
+html[data-rk67="1"][data-rk67-stage="done"] #rk67 #rk67Card {
+  background: linear-gradient(180deg, #ffffff 0%, #eef6ff 100%) !important; pointer-events: auto !important;
+  border-top: 1px solid #ffffff; box-shadow: 0 -12px 34px -12px rgba(10, 45, 90, .35) !important;
+}
+html[data-rk67-stage="done"] #rk67WaitRing { width: 52px !important; height: 52px !important; flex: 0 0 auto !important; }
+html[data-rk67-stage="done"] #rk67DoneCode { font-size: 27px !important; line-height: 1.15 !important; margin: 0 !important; }
+html[data-rk67-stage="done"] #rk67Wait { gap: 6px !important; }
+html[data-rk67-stage="done"] #rk67Card .rk67-hd { margin-bottom: 2px !important; }
+html[data-rk67-stage="done"] #rk67Card .rk67-prog { font-size: 12.5px; }
+html[data-rk67-stage="done"] #rk67Card .rk67-ttl { font-size: 16px; }
+/* 접수 완료(고객) 상태 카드 — 진짜 서버 상태만 표시 */
+#rk907CustStatus {
+  display: flex; flex-direction: column; gap: 8px; margin: 2px 0 10px; padding: 14px 14px 13px;
+  border-radius: 18px; background: #ffffff; border: 1.5px solid #d5e5f7;
+  box-shadow: 0 8px 20px -14px rgba(15, 60, 120, .45);
+  font-family: Pretendard, "Noto Sans KR", sans-serif;
+}
+#rk907CustStatus .rk907-cs-top { display: flex; align-items: center; gap: 8px; }
+#rk907CustStatus .rk907-cs-top i { width: 12px; height: 12px; border-radius: 50%; background: #1f7ae8; flex: 0 0 12px; }
+#rk907CustStatus .rk907-cs-top b { font-size: 21px; font-weight: 900; color: #0d2a47; letter-spacing: -.4px; line-height: 1.2; }
+#rk907CustStatus .rk907-cs-sub { font-size: 14px; font-weight: 700; color: #46648a; line-height: 1.4; margin: 0; word-break: keep-all; }
+#rk907CustStatus .rk907-cs-code { font-size: 14.5px; font-weight: 900; color: #46648a; }
+#rk907CustStatus .rk907-cs-code strong { color: #0d2a47; font-size: 18px; letter-spacing: .5px; }
+#rk907CustStatus .rk907-cs-driver { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#rk907CustStatus .rk907-cs-driver .nm { font-size: 18px; font-weight: 900; color: #0d2a47; }
+#rk907CustStatus .rk907-cs-driver .veh { font-size: 13.5px; font-weight: 800; color: #46648a; }
+#rk907CustStatus .rk907-cs-call {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 16px;
+  border-radius: 14px; background: #0c9a62; color: #fff !important; text-decoration: none; font-size: 17px; font-weight: 900;
+  box-shadow: 0 8px 18px -10px rgba(12, 154, 98, .7);
+}
+#rk907CustStatus.is-new .rk907-cs-top i { animation: rk907Pulse 1.2s ease-in-out infinite; }
+#rk907CustStatus.is-assigned { border-color: rgba(12,154,98,.5); background: #f2fdf8; }
+#rk907CustStatus.is-assigned .rk907-cs-top i { background: #0c9a62; }
+#rk907CustStatus.is-done { border-color: rgba(31,122,232,.4); background: #eef6ff; }
+#rk907CustStatus.is-done .rk907-cs-top i { background: #1f7ae8; }
+@keyframes rk907Pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
+
+/* 3/3 실시간 관제(고객) — 가짜 기사 핀·점선 경로·가짜 ETA·가짜 출발 버튼 0% */
+html[data-rk907-cust="NEW"] #dvDrvG, html[data-rk907-cust="NEW"] .dv-route, html[data-rk907-cust="NEW"] .dv-route-glow,
+html[data-rk907-cust="NEW"] #dvEta, html[data-rk907-cust="NEW"] #dvGoBtn,
+html[data-rk907-cust="ASSIGNED"] .dv-route, html[data-rk907-cust="ASSIGNED"] .dv-route-glow, html[data-rk907-cust="ASSIGNED"] #dvEta, html[data-rk907-cust="ASSIGNED"] #dvGoBtn,
+html[data-rk907-cust="DONE"] #dvDrvG, html[data-rk907-cust="DONE"] .dv-route, html[data-rk907-cust="DONE"] .dv-route-glow,
+html[data-rk907-cust="DONE"] #dvEta, html[data-rk907-cust="DONE"] #dvGoBtn { display: none !important; }
+/* 고객 화면에서 기사 핀은 실제 배정 전까지 절대 숨김 */
+html[data-rk907-cust]:not([data-rk907-cust="ASSIGNED"]) #dvDrvG { display: none !important; }
+html[data-rk907-cust="ASSIGNED"] #dvDrvG text.dv-pin-lb { font-size: 11px; }
+
+/* 3/3 상단 상태 바(진짜 서버 상태) */
+#rk907CustMini {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 10px 12px; border-radius: 14px;
+  background: #ffffff; border: 1.5px solid #d5e5f7; color: #0d2a47; font-family: Pretendard, "Noto Sans KR", sans-serif;
+  font-size: 15px; font-weight: 900; box-shadow: 0 6px 16px -12px rgba(15,60,120,.4);
+}
+#rk907CustMini i { width: 10px; height: 10px; border-radius: 50%; background: #1f7ae8; flex: 0 0 10px; }
+#rk907CustMini.is-assigned i { background: #0c9a62; }
+#rk907CustMini.is-done i { background: #1f7ae8; }
+#rk907CustMini small { margin-left: auto; font-size: 12.5px; font-weight: 800; color: #46648a; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   109 — 전체 상황실 (밝은 화이트·블루 · 100dvh · 큰 글씨)
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk907Ctrl, #rk907Drv {
+  position: fixed; inset: 0; height: 100dvh; width: 100%;
+  z-index: 100500; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #f7fbff 0%, #eef5ff 100%);
+  color: #0d2a47; font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif;
+  box-sizing: border-box; -webkit-tap-highlight-color: transparent;
+}
+#rk907Ctrl[hidden], #rk907Drv[hidden] { display: none !important; }
+#rk907Ctrl *, #rk907Drv *, #rk907Sheet * { box-sizing: border-box; }
+
+.rk907-hd {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+  background: rgba(255,255,255,.94); border-bottom: 1px solid #d5e5f7;
+  min-height: 50px;
+}
+.rk907-hd .bk {
+  width: 40px; height: 40px; border-radius: 13px; border: 0; background: #e8f2ff; color: #145cb8;
+  font-size: 24px; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.rk907-hd .ttl { display: flex; flex-direction: column; min-width: 0; flex: 0 0 auto; }
+.rk907-hd .ttl b { font-size: 20px; font-weight: 900; letter-spacing: -.4px; color: #0d2a47; line-height: 1.1; }
+.rk907-hd .ttl span { font-size: 11.5px; font-weight: 800; color: #46648a; white-space: nowrap; }
+.rk907-hd .ttl span i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0c9a62; margin-right: 4px; vertical-align: 1px; }
+.rk907-hd .ttl span.is-err i { background: #e0304a; }
+.rk907-hd .locbtn {
+  flex: 1 1 auto; min-width: 0; height: 38px; border-radius: 12px; border: 1px solid #d5e5f7; background: #f6faff;
+  color: #145cb8; font-size: 13.5px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px;
+  padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer;
+}
+.rk907-hd .bell {
+  flex: 0 0 auto; height: 38px; padding: 0 10px; border-radius: 12px; border: 1px solid #d5e5f7; background: #ffffff;
+  color: #145cb8; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap;
+}
+.rk907-hd .bell.is-on { background: #eaf9f1; border-color: #a9e3c6; color: #0c7a4e; }
+.rk907-hd .bell.is-off { background: #fff5f6; border-color: #f5c2ca; color: #b32038; }
+
+/* 상단 가로 1줄 전환 탭 (폰: 3칸 전환 / PC: 숨김=3분할) */
+.rk907-tabs {
+  flex: 0 0 auto; display: flex; gap: 6px; padding: 6px 8px;
+  background: #ffffff; border-bottom: 1px solid #d5e5f7;
+}
+.rk907-tabs button {
+  flex: 1 1 0; height: 44px; border-radius: 14px; border: 1px solid #d5e5f7; background: #f6faff; color: #46648a;
+  font-size: 15.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; position: relative; white-space: nowrap;
+}
+.rk907-tabs button.is-on { background: #1f7ae8; border-color: #1f7ae8; color: #fff; box-shadow: 0 8px 16px -10px rgba(31,122,232,.8); }
+.rk907-tabs button .nb {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 999px; background: #e0304a; color: #fff; font-size: 12px; font-weight: 900; margin-left: 4px; vertical-align: 1px;
+}
+.rk907-tabs button .nb[data-n="0"] { display: none; }
+
+.rk907-panes { flex: 1 1 auto; min-height: 0; display: flex; position: relative; }
+.rk907-pane { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; flex-direction: column; }
+#rk907Ctrl[data-view="list"] .rk907-pane-list,
+#rk907Ctrl[data-view="map"] .rk907-pane-map,
+#rk907Ctrl[data-view="drv"] .rk907-pane-drv { display: flex; }
+
+/* PC(≥1024px) — 고객 지도 | 배정·상태 | 기사 위치·사진 3분할 */
+@media (min-width: 1024px) {
+  .rk907-tabs { display: none !important; }
+  .rk907-panes { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 0; }
+  .rk907-pane { display: flex !important; border-right: 1px solid #d5e5f7; }
+  .rk907-pane:last-child { border-right: 0; }
+}
+
+/* ── 공통 카드/버튼 ── */
+.rk907-pane-hd { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; flex: 0 0 auto; }
+.rk907-pane-hd b { font-size: 17px; font-weight: 900; color: #0d2a47; }
+.rk907-pane-hd span { font-size: 12.5px; font-weight: 800; color: #46648a; margin-left: auto; }
+.rk907-sum { display: flex; gap: 6px; padding: 8px 10px 2px; flex-wrap: wrap; }
+.rk907-chip {
+  display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px;
+  background: #ffffff; border: 1px solid #d5e5f7; font-size: 14px; font-weight: 900; color: #46648a;
+}
+.rk907-chip b { font-size: 16px; font-weight: 900; color: #0d2a47; }
+.rk907-chip.is-new { background: #fff1f3; border-color: #f7c3cc; color: #b32038; }
+.rk907-chip.is-new b { color: #b32038; }
+.rk907-chip.is-asg { background: #fff8e8; border-color: #f2d79a; color: #9a6408; }
+.rk907-chip.is-done { background: #ecf9f2; border-color: #a9e3c6; color: #0c7a4e; }
+
+.rk907-sec { padding: 4px 10px 0; }
+.rk907-sec > h3 { margin: 6px 2px 6px; font-size: 15px; font-weight: 900; color: #145cb8; display: flex; align-items: center; gap: 6px; }
+.rk907-sec > h3 em { font-style: normal; font-size: 13px; font-weight: 900; color: #46648a; }
+.rk907-cards { display: flex; flex-direction: column; gap: 8px; }
+
+.rk907-card {
+  background: #ffffff; border: 1.5px solid #d5e5f7; border-radius: 18px; padding: 10px 12px 10px;
+  box-shadow: 0 8px 20px -16px rgba(15,60,120,.45); display: flex; flex-direction: column; gap: 4px;
+}
+.rk907-card.is-new { border-color: #8fc0f6; box-shadow: 0 10px 22px -14px rgba(31,122,232,.45); }
+.rk907-card.is-fresh { animation: rk907CardIn .4s cubic-bezier(.2,.8,.3,1) both; }
+.rk907-card.is-sel { outline: 2.5px solid #1f7ae8; outline-offset: 1px; }
+@keyframes rk907CardIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.rk907-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rk907-l1 .sym { font-size: 17px; font-weight: 900; color: #0d2a47; white-space: nowrap; letter-spacing: -.3px; }
+.rk907-l1 .addr { flex: 1 1 auto; min-width: 0; font-size: 14.5px; font-weight: 800; color: #33567d; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rk907-bdg { flex: 0 0 auto; height: 24px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 900; }
+.rk907-bdg.is-new { background: #1f7ae8; color: #fff; }
+.rk907-bdg.is-assigned { background: #f6b73c; color: #42280a; }
+.rk907-bdg.is-done { background: #0c9a62; color: #fff; }
+.rk907-bdg.is-cancel { background: #e3eaf3; color: #46648a; }
+.rk907-l2 { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #5b789b; }
+.rk907-l2 .num { color: #145cb8; font-weight: 900; }
+.rk907-l2 .telno { margin-left: auto; color: #33567d; }
+.rk907-l3 { display: flex; gap: 6px; margin-top: 4px; }
+.rk907-btn {
+  flex: 1 1 0; height: 46px; border-radius: 14px; border: 1px solid #d5e5f7; background: #f6faff; color: #145cb8;
+  font-size: 15.5px; font-weight: 900; letter-spacing: -.3px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 4px; text-decoration: none; cursor: pointer; padding: 0 6px; white-space: nowrap;
+  transition: transform 60ms ease;
+}
+.rk907-btn:active { transform: scale(.965); }
+.rk907-btn.is-tel { flex: 0 0 76px; background: #ecf9f2; border-color: #a9e3c6; color: #0c7a4e; }
+.rk907-btn.is-assign { background: #1f7ae8; border-color: #1f7ae8; color: #fff; box-shadow: 0 8px 16px -10px rgba(31,122,232,.8); }
+.rk907-btn.is-done { background: #0c9a62; border-color: #0c9a62; color: #fff; box-shadow: 0 8px 16px -10px rgba(12,154,98,.7); }
+.rk907-btn.is-cancel { background: #fff5f6; border-color: #f5c2ca; color: #b32038; }
+.rk907-btn[disabled] { opacity: .5; pointer-events: none; }
+.rk907-btn.is-wide { flex: 1 1 100%; }
+
+/* 접이 행(▸ 제목) — 카드 안 부가 항목 기본 접힘 */
+.rk907-fold { border-top: 1px dashed #dbe7f5; padding-top: 4px; margin-top: 2px; }
+.rk907-fold > button.fh {
+  width: 100%; display: flex; align-items: center; gap: 6px; height: 34px; border: 0; background: transparent;
+  font-size: 13.5px; font-weight: 900; color: #46648a; text-align: left; cursor: pointer; padding: 0 2px;
+}
+.rk907-fold > button.fh .cv { display: inline-block; width: 14px; transition: transform .15s; color: #1f7ae8; }
+.rk907-fold.is-open > button.fh .cv { transform: rotate(90deg); }
+.rk907-fold > .fb { display: none; padding: 2px 2px 8px; font-size: 13px; font-weight: 700; color: #33567d; line-height: 1.45; }
+.rk907-fold.is-open > .fb { display: block; }
+.rk907-fold .fb code { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: #145cb8; background: #f3f8ff; border-radius: 8px; padding: 6px 8px; word-break: break-all; margin: 4px 0; }
+.rk907-fold .fb .mini { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid #d5e5f7; background: #ffffff; color: #145cb8; font-size: 13px; font-weight: 900; cursor: pointer; margin: 2px 4px 2px 0; }
+.rk907-steps { display: flex; gap: 5px; }
+.rk907-steps span { flex: 1 1 0; height: 34px; border-radius: 10px; background: #eef5ff; border: 1px solid #d5e5f7; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 900; color: #46648a; text-align: center; }
+.rk907-steps span.is-on { background: #e6f8ef; border-color: #a9e3c6; color: #0c7a4e; }
+
+/* 거래처별 한 줄 접이 바 (기본 접힘) */
+.rk907-partners { padding: 8px 10px 20px; display: flex; flex-direction: column; gap: 8px; }
+.rk907-pbar { border-radius: 16px; background: #ffffff; border: 1.5px solid #d5e5f7; overflow: hidden; }
+.rk907-pbar > button.ph {
+  width: 100%; height: 52px; border: 0; background: #f6faff; display: flex; align-items: center; gap: 8px;
+  padding: 0 14px; font-size: 16.5px; font-weight: 900; color: #145cb8; cursor: pointer; text-align: left;
+}
+.rk907-pbar > button.ph .cv { display: inline-block; width: 16px; color: #1f7ae8; transition: transform .15s; }
+.rk907-pbar.is-open > button.ph .cv { transform: rotate(90deg); }
+.rk907-pbar > button.ph .cnt { font-size: 14.5px; font-weight: 900; color: #46648a; }
+.rk907-pbar > button.ph .tag { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #7a93b1; }
+.rk907-pbar > .pb { display: none; padding: 8px 10px 10px; gap: 8px; flex-direction: column; }
+.rk907-pbar.is-open > .pb { display: flex; }
+.rk907-pnote { font-size: 12.5px; font-weight: 800; color: #46648a; background: #eef5ff; border-radius: 10px; padding: 8px 10px; line-height: 1.4; }
+
+.rk907-empty { text-align: center; padding: 22px 12px; color: #7a93b1; font-size: 15px; font-weight: 800; }
+
+/* 3분할 1·3칸 지도 */
+.rk907-map { flex: 0 0 auto; height: 44%; min-height: 210px; width: 100%; background: #e7f0fb; position: relative; border-bottom: 1px solid #d5e5f7; }
+.rk907-map .leaflet-container { width: 100%; height: 100%; background: #e7f0fb; font-family: inherit; }
+.rk907-mapinfo { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.rk907-mapinfo .addr { font-size: 16.5px; font-weight: 900; color: #0d2a47; line-height: 1.3; word-break: keep-all; }
+.rk907-mapinfo .meta { font-size: 13.5px; font-weight: 800; color: #46648a; }
+.rk907-mapinfo .row { display: flex; gap: 8px; }
+.rk907-mapinfo .row .rk907-btn { height: 50px; font-size: 16px; }
+.rk907-tmap { background: #1f7ae8 !important; border-color: #1f7ae8 !important; color: #fff !important; }
+.rk907-drvlist { padding: 8px 10px 24px; display: flex; flex-direction: column; gap: 8px; }
+.rk907-drvcard { background: #fff; border: 1.5px solid #d5e5f7; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.rk907-drvcard.is-asg { border-color: #f2d79a; background: #fffdf6; }
+.rk907-pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+.rk907-pin.cust { background: #1f7ae8; color: #fff; }
+.rk907-pin.drv { background: #0c9a62; color: #fff; }
+
+/* 시트(기사 선택·2가지 전달) */
+#rk907Sheet {
+  position: fixed; inset: 0; z-index: 100700; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(10, 34, 66, .42); font-family: Pretendard, "Noto Sans KR", sans-serif;
+}
+#rk907Sheet[hidden] { display: none !important; }
+#rk907Sheet .sheet {
+  width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto; background: #ffffff;
+  border-radius: 24px 24px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -16px 40px -18px rgba(10,40,80,.5); display: flex; flex-direction: column; gap: 10px;
+}
+@media (min-width: 900px) {
+  #rk907Sheet { align-items: center; }
+  #rk907Sheet .sheet { border-radius: 24px; max-width: 520px; }
+}
+#rk907Sheet .sh-hd { display: flex; align-items: center; gap: 8px; }
+#rk907Sheet .sh-hd b { font-size: 20px; font-weight: 900; color: #0d2a47; letter-spacing: -.4px; }
+#rk907Sheet .sh-x { margin-left: auto; width: 40px; height: 40px; border-radius: 12px; border: 0; background: #eef5ff; color: #145cb8; font-size: 18px; font-weight: 900; cursor: pointer; }
+#rk907Sheet .sh-sub { font-size: 13.5px; font-weight: 800; color: #46648a; margin: 0; }
+.rk907-dopt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1.5px solid #d5e5f7; background: #f9fcff; border-radius: 16px; padding: 10px 12px; cursor: pointer; }
+.rk907-dopt.is-on { border-color: #1f7ae8; background: #eef6ff; box-shadow: 0 0 0 2px rgba(31,122,232,.18); }
+.rk907-dopt .av { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(160deg,#5aa9ff,#1f7ae8); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; flex: 0 0 44px; }
+.rk907-dopt .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rk907-dopt .tx b { font-size: 17px; font-weight: 900; color: #0d2a47; }
+.rk907-dopt .tx small { font-size: 12.5px; font-weight: 800; color: #46648a; }
+.rk907-dopt .mem { margin-left: auto; height: 24px; padding: 0 8px; border-radius: 999px; background: #1f7ae8; color: #fff; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; flex: 0 0 auto; }
+.rk907-dopt .mem.is-n { background: #e3eaf3; color: #46648a; }
+.rk907-sh-go { width: 100%; height: 58px; border-radius: 18px; border: 0; background: #1f7ae8; color: #fff; font-size: 19px; font-weight: 900; cursor: pointer; box-shadow: 0 12px 22px -12px rgba(31,122,232,.85); }
+.rk907-sh-go[disabled] { opacity: .45; pointer-events: none; }
+.rk907-deliver { display: flex; flex-direction: column; gap: 8px; }
+.rk907-deliver .dl { border: 1.5px solid #a9e3c6; background: #f2fdf8; border-radius: 16px; padding: 10px 12px; }
+.rk907-deliver .dl.is-2 { border-color: #c9dbf3; background: #f6faff; }
+.rk907-deliver .dl b { font-size: 15.5px; font-weight: 900; color: #0d2a47; display: flex; align-items: center; gap: 6px; }
+.rk907-deliver .dl p { margin: 4px 0 0; font-size: 13px; font-weight: 800; color: #46648a; }
+.rk907-deliver textarea { width: 100%; min-height: 86px; border-radius: 12px; border: 1px solid #d5e5f7; padding: 8px 10px; font-size: 12.5px; font-weight: 700; color: #33567d; font-family: inherit; resize: none; margin-top: 6px; background: #fff; }
+.rk907-deliver .row { display: flex; gap: 6px; margin-top: 6px; }
+.rk907-deliver .row .rk907-btn { height: 44px; font-size: 14px; }
+
+/* 알림 확정 배지 */
+.rk907-badge-dot {
+  position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  background: #e0304a; color: #fff; font-size: 11.5px; font-weight: 900; line-height: 19px; text-align: center;
+  box-shadow: 0 0 0 2px #fff; pointer-events: none; z-index: 5; font-family: Pretendard, "Noto Sans KR", sans-serif;
+}
+#homeBtn { position: relative; }
+.rk907-badge-dot[data-hide="1"] { display: none !important; }
+
+/* 미확인 NEW — 홈 밖에서도 바로 열기 미니 알약 */
+#rk907NewPill {
+  position: fixed; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 62px); z-index: 100480;
+  display: none; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px;
+  background: #e0304a; color: #fff; font-size: 15px; font-weight: 900; border: 0; cursor: pointer;
+  box-shadow: 0 10px 22px -10px rgba(224,48,74,.8); font-family: Pretendard, "Noto Sans KR", sans-serif;
+  animation: rk907Pill 1.3s ease-in-out infinite;
+}
+@keyframes rk907Pill { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+html[data-rk907-newpill="1"] #rk907NewPill { display: inline-flex; }
+html[data-rk866-mode="control"] #rk907NewPill, html[data-rk866-mode="driver"] #rk907NewPill { display: none !important; }
+
+/* 컨트롤 토스트 */
+#rk907Toast {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 62px); transform: translate(-50%, -8px);
+  z-index: 100800; background: #0d2a47; color: #fff; font-size: 14px; font-weight: 900; padding: 10px 16px; border-radius: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; max-width: 92vw; text-align: center;
+  font-family: Pretendard, "Noto Sans KR", sans-serif;
+}
+#rk907Toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   기사님 화면 (#rk907Drv)
+   ══════════════════════════════════════════════════════════════════════════ */
+#rk907Drv .rk907-drvmap { flex: 0 0 38%; min-height: 190px; position: relative; background: #e7f0fb; border-bottom: 1px solid #d5e5f7; }
+#rk907Drv .rk907-drvmap .leaflet-container { width: 100%; height: 100%; background: #e7f0fb; }
+#rk907Drv .rk907-drvmap .ovl { position: absolute; left: 10px; top: 10px; z-index: 500; background: rgba(255,255,255,.94); border: 1px solid #d5e5f7; border-radius: 12px; padding: 6px 10px; font-size: 13px; font-weight: 900; color: #145cb8; }
+#rk907Drv .rk907-drvsht { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 10px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+#rk907Drv .rk907-dsec > h3 { margin: 4px 2px; font-size: 15px; font-weight: 900; color: #145cb8; }
+#rk907Drv .rk907-dcardtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+#rk907Drv .rk907-dcardtx b { font-size: 17px; font-weight: 900; color: #0d2a47; }
+#rk907Drv .rk907-dcardtx span { font-size: 13.5px; font-weight: 800; color: #33567d; }
+#rk907Drv .rk907-btn.is-tmap { background: #1f7ae8; border-color: #1f7ae8; color: #fff; }
+#rk907Drv .rk907-btn.is-call { background: #0c9a62; border-color: #0c9a62; color: #fff; }
+#rk907Drv .rk907-btn.is-photo { background: #f6faff; }
+#rk907Drv .rk907-btn.is-end { background: #fff5f6; border-color: #f5c2ca; color: #b32038; }
+.rk907-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+html[data-rk866-mode="customer"] #rk907Drv, html[data-rk866-mode="customer"] #rk907Ctrl { display: none !important; }
+html[data-rk866-mode="control"] #rk907Drv, html[data-rk866-mode="driver"] #rk907Ctrl { display: none !important; }
+
+/* ── 13:00 척척이 v908 실서버 대조 반영 ─────────────────────────────── */
+/* ① 구슬 레키 — 개별 좌표 하드코딩 금지: 공통 «자동 빈자리 탐지» 배치(JS autoPlaceOrb) */
+html[data-rk907-orb="ap"] #rkOrb { translate: var(--rk907-dx, 0px) var(--rk907-dy, 0px) !important; transition: translate .16s ease !important; }
+html[data-rk907-orb="hide"] #rkOrb { display: none !important; visibility: hidden !important; }
+/* rk67 진행 중 밑에 깔린 옛 goNow 마법사(실시간 관제 3/3·접수 시트·원터치 시트·하단 독) 비침 0 */
+html[data-rk67="1"] #goNow #dvSheet,
+html[data-rk67="1"] #goNow #dvSheetBd,
+html[data-rk67="1"] #goNow .dv-pane,
+html[data-rk67="1"] body #goNow #rk853DvQuick,
+html[data-rk67="1"] body #goNow #rk853DvQuick *,
+html[data-rk67="1"] body #goNow #rk845GnDock,
+html[data-rk67="1"] body #goNow #rk845GnTop,
+html[data-rk67="1"] body #goNow #rk832Lights,
+html[data-rk67="1"] body #goNow #dvRadarStatus,
+html[data-rk67="1"] body #rk845GnTop,
+html[data-rk907-map="1"] body #goNow #rk853DvQuick,
+html[data-rk67="1"] #rk866Pip { display: none !important; }
+/* 접수 완료(done) — 옛 «접수 완료 · 번호» 중복 줄 제거(우리 상태 카드 하나로 일치) */
+html[data-rk67-stage="done"] #rk67Wait { display: none !important; }
+/* 구슬 레키·부팅 커튼이 상황실/기사 화면을 가리지 않게 */
+html[data-rk866-mode="control"] #rkBootCurtain,
+html[data-rk866-mode="driver"] #rkBootCurtain { display: none !important; }
+html[data-rk866-mode="control"] #rkOrbTx, html[data-rk866-mode="driver"] #rkOrbTx { display: none !important; }
+/* 헤더 제목 잘림 0 */
+.rk907-hd .ttl b { line-height: 1.25 !important; padding-top: 1px; }
+/* ② 표준 요금표 100% — 파란 분할 · 노란 자물쇠 버튼이 0원을 가리지 않게 접기 */
+html[data-rk907-fee="1"] #rk99SplitFab,
+html[data-rk907-fee="1"] #rk99EntryFab,
+#talkRoot[data-view="fee"] ~ #rk99SplitFab,
+#talkRoot[data-view="fee"] ~ #rk99EntryFab,
+#talkRoot[data-view="simpfee"] ~ #rk99SplitFab,
+#talkRoot[data-view="simpfee"] ~ #rk99EntryFab,
+#talkRoot[data-view="docset"] ~ #rk99SplitFab,
+#talkRoot[data-view="docset"] ~ #rk99EntryFab { display: none !important; }
+html[data-rk907-fee="1"] #feeBody { padding-bottom: 40px !important; }
+
+/* 고객 실시간 관제(3/3) 중 분할·자물쇠 FAB 숨김 */
+html[data-rk907-track="1"] #rk99SplitFab, html[data-rk907-track="1"] #rk99EntryFab { display: none !important; }
+/* 헤더 좁은 폭 — 위치 알약 글씨 잘림 보정 */
+.rk907-hd .locbtn { font-size: 12.5px; padding: 0 8px; }
+.rk907-hd .bell { font-size: 12px; padding: 0 8px; }
+.rk907-hd .ttl b { font-size: 18.5px; }
+
+/* 3/3 고객 상태바 — 한 줄 유지(줄바꿈 0) */
+#rk907CustMini { white-space: nowrap; overflow: hidden; gap: 6px; font-size: 14.5px; flex-wrap: nowrap; }
+#rk907CustMini small { margin-left: auto; font-size: 10.5px; max-width: 84px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+#rk907CustMini a { white-space: nowrap; }
+/* 고객 화면 — 가짜 «레키 기사님» 핀·점선 경로·가짜 ETA·가짜 출발 버튼은 실제 배정 여부와 무관하게 항상 0%(진짜 정보는 상단 상태바) */
+html[data-rk907-cust] #dvDrvG,
+html[data-rk907-cust] .dv-route,
+html[data-rk907-cust] .dv-route-glow { display: none !important; }
+/* 구난동의서 화면에서 파란 분할·노란 자물쇠 FAB 이 입력칸을 가리지 않게 숨김 */
+html[data-rk907-consent="1"] #rk99SplitFab, html[data-rk907-consent="1"] #rk99EntryFab { display: none !important; }
+
+/* ══ 13:35·13:38 통화 — 홈 정리 + 내 정보 «지금 돌아가는 상황» ═════════════ */
+/* 홈: 순서 바꾸기 알약 · 3모드 탭 · 별 ☆ · 우측 FAB 두 개(분할·자물쇠) 완전 제거(내 정보로 이동) */
+html[data-rk907-home="1"] #rk99SplitFab,
+html[data-rk907-home="1"] #rk99EntryFab,
+html[data-rk907-home="1"] #rk860zOrderBtn,
+html[data-rk907-home="1"] #rk866ModeBar,
+html[data-rk907-home="1"] #pfDeck .tr-pf-fav,
+html[data-rk907-home="1"] #pfStage .tr-pf-fav { display: none !important; }
+#rk907SitCard { font-family: inherit; }
+.rk907-sit-hd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.rk907-sit-hd b { font-size: 20px; font-weight: 900; color: #0b3c8c; letter-spacing: -.3px; }
+.rk907-sit-sub { margin-left: auto; font-size: 12px; font-weight: 800; color: #3b6aa8; background: #eaf3ff; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.rk907-sit-cnt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.rk907-sit-cnt .c { border-radius: 14px; padding: 8px 4px 7px; text-align: center; border: 1px solid #cfe2f8; background: #f6faff; }
+.rk907-sit-cnt .c b { display: block; font-size: 12.5px; font-weight: 800; color: #3d5f8a; }
+.rk907-sit-cnt .c em { display: block; font-style: normal; font-size: 26px; font-weight: 900; line-height: 1.1; color: #145cb8; }
+.rk907-sit-cnt .c.is-nw { background: #fff1f1; border-color: #ffd3d3; } .rk907-sit-cnt .c.is-nw em { color: #d12d2d; }
+.rk907-sit-cnt .c.is-asg { background: #fff8e6; border-color: #ffe3a3; } .rk907-sit-cnt .c.is-asg em { color: #a86a00; }
+.rk907-sit-cnt .c.is-run { background: #eaf4ff; border-color: #bdd9ff; } .rk907-sit-cnt .c.is-run em { color: #1f6bd0; }
+.rk907-sit-cnt .c.is-done { background: #eafaf1; border-color: #b6ebcd; } .rk907-sit-cnt .c.is-done em { color: #0c7a4e; }
+.rk907-sit-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rk907-sit-flow li { display: flex; gap: 10px; align-items: flex-start; background: #f8fbff; border: 1px solid #dcebfb; border-radius: 14px; padding: 9px 11px; }
+.rk907-sit-flow .num { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #1d5fc4); color: #fff; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.rk907-sit-flow b { display: block; font-size: 15.5px; font-weight: 900; color: #103c7a; }
+.rk907-sit-flow p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.42; color: #33567d; font-weight: 600; word-break: keep-all; }
+.rk907-sit-none { margin: 4px 0 10px; font-size: 13.5px; color: #46658c; font-weight: 700; }
+.rk907-sit-tools { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.rk907-sit-tools button { flex: 1 1 42%; min-height: 44px; border-radius: 13px; border: 1px solid #bcd8f8; background: #ffffff; color: #114a94; font-weight: 900; font-size: 14px; padding: 6px 6px; white-space: nowrap; box-shadow: 0 1px 0 rgba(16, 60, 120, .06); }
+.rk907-sit-tools button:active { transform: scale(.97); }
+.rk907-sit-tools button[data-rk907-tool="lock"] { border-color: #ffd08a; color: #8a4a00; background: #fff8ec; }
+
+/* ══ 13:50 눈검수 8건 최소 수정 ═════════════════════════════════════════════ */
+/* ① 전체 상황실 머리 잘림 0 — 위치/알림 짧은 글씨 · 탭 3개 412/360 안에 */
+.rk907-hd { gap: 4px !important; padding: 0 6px !important; }
+.rk907-hd .bk { flex: 0 0 34px !important; width: 34px !important; height: 34px !important; }
+.rk907-hd .ttl { flex: 1 1 40px; min-width: 0; }
+.rk907-hd .ttl b { font-size: 17px !important; white-space: nowrap; }
+.rk907-hd #rk907Sync { display: block; font-size: 10px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.rk907-hd .locbtn { flex: 0 0 auto !important; max-width: 76px !important; height: 34px; padding: 0 7px !important; font-size: 12px !important; white-space: nowrap; overflow: hidden; }
+.rk907-hd .locbtn span { overflow: hidden; text-overflow: ellipsis; }
+.rk907-hd .bell { flex: 0 0 auto !important; height: 34px; padding: 0 7px !important; font-size: 12px !important; white-space: nowrap; }
+.rk907-tabs { gap: 4px !important; padding: 4px 6px !important; }
+.rk907-tabs button { flex: 1 1 0 !important; min-width: 0 !important; padding: 6px 2px !important; font-size: 12.5px !important; white-space: nowrap; gap: 3px !important; overflow: hidden; }
+@media (max-width: 380px) { .rk907-tabs button { font-size: 11.5px !important; } }
+/* ② 배정 기사 줄 겹침 0 — 줄바꿈 허용 */
+.rk907-l2 { white-space: normal !important; flex-wrap: wrap; row-gap: 2px; line-height: 1.35; }
+.rk907-l2.dline { flex: 1 1 100%; }
+/* ④ 관제 중 알약 자동 빈자리(요금표 탭 가림 0) */
+html[data-rk907-pip="ap"] #rk866Pip { right: auto !important; left: var(--rk907-px, 10px) !important; top: var(--rk907-py, 62px) !important; transform: none !important; transition: left .16s ease, top .16s ease !important; }
+/* ⑤ 구난동의서 1/4 — 하단 4탭 숨김(다음 버튼 가림 0) · 차량 박스 2줄 높이 · 문구 잘림 0 · 제목 힌트 작게 */
+html[data-rk122-open="1"] #rk101Tab { display: none !important; }
+.rk122-step[data-step="0"] .rk122-auto { flex: 0 0 auto !important; justify-content: flex-start !important; }
+.rk122-af-l span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.rk122-step[data-step="0"] .rk122-af-l b { font-size: clamp(17px, 2.6dvh, 22px) !important; }
+.rk122-step[data-step="0"] .rk122-af-l span { font-size: clamp(12px, 1.7dvh, 14px) !important; }
+.rk122-hd .rk122-hint { font-size: clamp(10.5px, 1.45dvh, 12.5px) !important; }
+.rk122-row { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+/* ⑥ 고객 3/3 — 단계 칩 한 줄 · 기사 이름 리벨 · 완료 표시 · 완료 뒤 지도 마커 정리 */
+#dvStageChip { white-space: nowrap !important; }
+#dvTrack { position: relative; }
+.rk907-trklbl { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: rgba(255, 255, 255, .97); border: 1.5px solid #9fd0ff; color: #0b4a94; font-weight: 900; font-size: 13.5px; padding: 5px 12px; border-radius: 999px; box-shadow: 0 6px 16px -8px rgba(10, 50, 100, .45); white-space: nowrap; z-index: 6; pointer-events: none; }
+.rk907-trkdone { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: #e8fbf1; border: 1.5px solid #7fd6aa; color: #0b6b45; font-weight: 900; font-size: 15px; padding: 6px 14px; border-radius: 999px; white-space: nowrap; z-index: 7; pointer-events: none; }
+html[data-rk907-cust="DONE"] #dvCustG { display: none !important; }
+
+/* PIP 가 좁은 자리용일 때(자동 빈자리) — 알약 최소 폭 */
+html[data-rk907-pip="hide"] #rk866Pip { display: none !important; }
+
+/* 자동 빈자리용 초소형 PIP (좁은 폰·요금표 등 빽빽한 화면) */
+@media (max-width: 520px) {
+  html[data-rk907-pip="ap"] #rk866Pip { max-width: 96px !important; padding: 6px 5px 6px 7px !important; gap: 4px !important; overflow: hidden !important; }
+  html[data-rk907-pip="ap"] #rk866Pip .rk867-pip-tx { min-width: 0; overflow: hidden; }
+  html[data-rk907-pip="ap"] #rk866Pip .rk867-pip-tx b { font-size: 11px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-rk907-pip="ap"] #rk866Pip .rk866-pip-x { width: 22px !important; height: 22px !important; font-size: 11px !important; }
+}

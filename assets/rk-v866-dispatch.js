@@ -687,7 +687,8 @@
   }
   function paintModeBar() {
     var b = id('rk866ModeBar'); if (!b) return;
-    var adm = isAdmin();
+    /* v907 (13:35 통화) — 홈 고객 화면에 «고객|기사|전체 상황실» 탭 줄 노출 0. 전환은 내 정보(관리자)에서만 */
+    var adm = isAdmin() && S.mode !== 'customer';
     b.classList.toggle('is-on', adm);
     if (!adm) return;
     qa('[data-rk866-setmode]', b).forEach(function (x) {
@@ -707,8 +708,10 @@
       if (slot2 && b.parentNode !== slot2) slot2.appendChild(b);
       b.classList.remove('is-float'); b.classList.remove('in-dark');
     } else {
-      if (b.parentNode !== document.body) document.body.appendChild(b);
-      b.classList.add('is-float'); b.classList.remove('in-dark');
+      /* 홈(고객 모드)에서는 바를 아예 두지 않는다 — 내 정보 «관리 도구»에서 전환 */
+      if (b.parentNode) b.parentNode.removeChild(b);
+      b.classList.remove('is-float'); b.classList.remove('is-on'); b.classList.remove('in-dark');
+      return;
     }
     paintModeBar();
   }
