@@ -76,6 +76,7 @@
     recSavedOk: 0, lastSaveToastAt: 0, lastSaveToastText: '',
     fs: { open: false, sec: '', slot: -1, name: '', hls: null },
     rotates: 0, opens: 0, closes: 0, fsOpens: 0, fsCloses: 0, secChanges: 0,
+    roomHold: false,   /* v917 — 대화방·음성방 안에서 화면 전환 없이 이 CCTV 오버레이만 띄우는 홀드(0겹 LIFO) */
     toastTimer: 0, scrollRaf: 0
   };
 
@@ -993,6 +994,7 @@
 
   function deactivate() {
     if (!S.on) return;
+    S.roomHold = false;
     if (S.fs.open) closeFs();
     stopAllRec();
     S.on = false; S.closes++;
@@ -1014,8 +1016,9 @@
     try {
       var T = window.__talk;
       var view = (T && T.state && T.state.view) || '';
-      if (view === 'cctv' && !S.on) activate();
-      else if (view !== 'cctv' && S.on) deactivate();
+      var hold = !!S.roomHold;   /* v917 — 대화방·음성방 내부 열기(방 유지) */
+      if ((view === 'cctv' || hold) && !S.on) activate();
+      else if (view !== 'cctv' && !hold && S.on) deactivate();
       if (S.on) updateRecBadges();
     } catch (e) { S.tickErr = String(e); }
   }
@@ -1097,6 +1100,9 @@
     openFs: openFs,
     closeFs: closeFs,
     gotoSection: gotoSection,
+    /* v917 — 대화방·음성방 내부 열기: state.view 를 바꾸지 않고 이 오버레이만 유지 */
+    setRoomHold: function (v) { S.roomHold = !!v; return S.roomHold; },
+    roomHold: function () { return !!S.roomHold; },
     reload: loadHw,
     curSec: curSec,
     EMPTY_MSG: EMPTY_MSG,

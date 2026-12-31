@@ -2763,6 +2763,21 @@
       var rec = { kind: 'doc', name: String(name || '서류'), bytes: blob.size || 0, mime: blob.type || 'image/png', ts: now(), event: '동의서', note: String(note || ''), dur: 0, thumb: '', blob: blob, source: 'doc' };
       return putItem(rec, {});
     },
+    /* v917 — 카메라·CCTV 캡처/촬영 사진(Blob)을 자체 보관함(사진)에 조용히 저장(ts 지정 = 촬영 시각 그대로 보존).
+       rk-v917-camera-cctv.js 의 무응답 자동 저장 · 도로CCTV 캡처 · 시간대 사진 검색이 이 통로를 쓴다. */
+    addPhotoBlob: function (name, blob, ts, note) {
+      if (!blob) return Promise.resolve(null);
+      return new Promise(function (res) {
+        try {
+          optimizeImage(blob, function (err, o) {
+            if (err || !o) { res(null); return; }
+            var rec = { kind: 'photo', name: String(name || '사진'), bytes: (o.blob && o.blob.size) || blob.size || 0, mime: 'image/jpeg',
+              ts: Number(ts) || now(), event: '현장', note: String(note || ''), dur: 0, thumb: o.thumb || '', blob: o.blob, w: o.w || 0, h: o.h || 0, source: 'record' };
+            putItem(rec, { silent: true }).then(function (r) { res(r); }, function () { res(null); });
+          });
+        } catch (e0) { res(null); }
+      });
+    },
     /* v899 — 카메라 영상 녹화(Blob)를 자체 보관함(영상)에 조용히 저장 — 자동 다운로드(크롬 배너) 0.
        내려받기는 사용자가 보관함에서 [폰에 저장]을 직접 누를 때만. */
     addVideoBlob: function (name, blob, ms, fileName) {
