@@ -461,7 +461,8 @@ html.rk906-on.rk104-on #rk104Root .rk104-mini{ display: none !important; }
    · 완전히 숨기지 않고 상단 바 빈 자리에 30px(28~32) 초미니 콩알로만 조용히 띄운다 · 기존 버튼/탭과 겹침 0
    · 1터치 탭 → openVoice() 로 즉시 음성 대화 시작(커지면서 반응) */
 html[data-rk903-open="1"] #rkOrb.rk-orb,
-html[data-rk122-open="1"] #rkOrb.rk-orb{
+html[data-rk122-open="1"] #rkOrb.rk-orb,
+#rkOrb.rk-orb.rk906-mini[data-mini="rk903full"]{
   display: flex !important;
   visibility: visible !important; opacity: 1 !important;
   --orb-d: 30px !important; --orb-k: .40 !important; --orb-grow: 1 !important;
@@ -544,3 +545,17 @@ html body #rk872Root.rk872-root.rk-shell .rk872-top .rk874-entry .rk874-entrytx{
 
 /* v906 — 도로 CCTV 5분할(풀스크린)에서는 칸 REC ● 버튼 가림 0 → 구슬 숨김 */
 #rkOrb.rk-orb.rk906-mini[data-mini="rk869Snap"]{ display: none !important; visibility: hidden !important; }
+
+/* v906 — 구난동의서 4단계(1/4) 상단: 제목 «구난·특수작업 동의서» ↔ «1/4» 배지 사이 빈 자리 */
+html[data-rk122-open="1"] #rkOrb.rk-orb{ left: 76vw !important; }
+@media (max-width: 359px){ html[data-rk122-open="1"] #rkOrb.rk-orb{ left: 74vw !important; } }
+
+#rkOrb.rk-orb.rk906-mini[data-mini="rk122"]{
+  display: flex !important; visibility: visible !important; opacity: 1 !important;
+  --orb-d: 30px !important; --orb-k: .40 !important; --orb-grow: 1 !important;
+  font-size: 30px !important; width: 30px !important; height: 30px !important;
+  right: auto !important; left: 76vw !important; top: 10px !important;
+  transform: translate(-50%, 0) !important;
+  z-index: 100900 !important; pointer-events: auto !important;
+}
+@media (max-width: 359px){ #rkOrb.rk-orb.rk906-mini[data-mini="rk122"]{ left: 74vw !important; } }
