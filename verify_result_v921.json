@@ -1,8 +1,8 @@
 {
  "ver": "921",
- "pass": 114,
+ "pass": 118,
  "fail": 0,
- "total": 114,
+ "total": 118,
  "shots": [
   "/workspace/shots/v921_preview/01_drive_hud_412.png",
   "/workspace/shots/v921_preview/04_wake_popup_412.png",
@@ -12,6 +12,7 @@
   "/workspace/shots/v921_preview/03_drive_hud_360.png",
   "/workspace/shots/v921_preview/08_wake_in_drive_360.png",
   "/workspace/shots/v921_preview/02_drive_hud_1280.png",
+  "/workspace/shots/v921_preview/10_feedback_clean_1280.png",
   "/workspace/shots/v921_preview/09_drive_hud_1920.png"
  ],
  "results": [
@@ -138,22 +139,22 @@
   {
    "name": "[412] 163 호출어 감지(onWakeWord) → 밝은 미니팝업 쭉 나옴 + «네! 여기 있어요!» 말풍선",
    "ok": true,
-   "detail": "({'on': True, 'phrase': '하이 레키야', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}, '네! 여기 있어요!')"
+   "detail": "({'on': True, 'phrase': '하이 레키야', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:36883/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}, '네! 여기 있어요!')"
   },
   {
    "name": "[412] 163 공식 레키 에셋 재사용 — 01_wave_greet.webm(인사) + 01_wave_greet.webp(포스터)",
    "ok": true,
-   "detail": "('http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'assets/rekki-mascot/01_wave_greet.webp')"
+   "detail": "('http://127.0.0.1:36883/assets/rekki-mascot/01_wave_greet.webm', 'assets/rekki-mascot/01_wave_greet.webp')"
   },
   {
    "name": "[412] 163 팝업 화면 안 · 가로 넘침 0",
    "ok": true,
-   "detail": "{'on': True, 'hidden': False, 'vis': True, 'r': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'c': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'vw': 412, 'vh': 915, 'sw': 412, 'text': '네! 여기 있어요!', 'vsrc': 'http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'isrc': 'assets/rekki-mascot/01_wave_greet.webp', 'art': True, 'x': True, 'tap': True}"
+   "detail": "{'on': True, 'hidden': False, 'vis': True, 'r': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'c': {'x': 10, 'y': 64, 'w': 392, 'h': 136, 'r': 402, 'b': 200}, 'vw': 412, 'vh': 915, 'sw': 412, 'text': '네! 여기 있어요!', 'vsrc': 'http://127.0.0.1:36883/assets/rekki-mascot/01_wave_greet.webm', 'isrc': 'assets/rekki-mascot/01_wave_greet.webp', 'art': True, 'x': True, 'tap': True}"
   },
   {
    "name": "[412] 163 레키 WebM 실제 재생(인사 동작) 또는 공식 이미지 표시",
    "ok": true,
-   "detail": "{'on': True, 'phrase': '하이 레키야', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:37555/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}"
+   "detail": "{'on': True, 'phrase': '하이 레키야', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:36883/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}"
   },
   {
    "name": "[412] 163 팝업 = LIFO 스택 v921wake 1겹",
@@ -253,7 +254,7 @@
   {
    "name": "[412] 164 피드백 창 화면 안 꽉 참 · 가로 넘침 0",
    "ok": true,
-   "detail": "{'vis': True, 'val': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'card': {'x': 0, 'y': 0, 'w': 412, 'h': 915, 'r': 412, 'b': 915}, 'vw': 412, 'vh': 915, 'sw': 412, 'bubble': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'sent': None, 'btnSend': True, 'sendVis': True, 'hit': 'talkFbSend', 'orbHid': '1', 'stack': ['fb']}"
+   "detail": "{'vis': True, 'val': '말로 요청한 기능: 드론 띄워줘\\n→ 아직 앱에 없는 기능이에요. 개선 사항에 반영해 주세요.', 'card': {'x': 0, 'y': 0, 'w': 412, 'h': 915, 'r': 412, 'b': 915}, 'vw': 412, 'vh': 915, 'sw': 412, 'bubble': '아, 그건 개선 사항에 반영해서 진행할 수 있도록 도와드릴게요!', 'sent': None, 'btnSend': True, 'sendVis': True, 'hit': 'talkFbSend', 'orbHid': '1', 'stack': ['fb'], 'chrome': {'fbon': True, 'hbVis': False, 'haVis': False, 'modeVis': True, 'refreshVis': True, 'modeHit': True, 'refreshHit': True, 'homeOn': False}}"
   },
   {
    "name": "[412] 164 «보내기» 버튼이 가려지지 않고 누를 수 있음 (레키 구슬 잠시 숨김)",
@@ -261,9 +262,19 @@
    "detail": "(True, 'talkFbSend', '1')"
   },
   {
+   "name": "[412] v921.1 피드백 오픈 동안 🚗 드라이브 · ≡ 전체 숨김 — 피드백 머리줄(가+ · ↻) 겹침 0px",
+   "ok": true,
+   "detail": "{'fbon': True, 'hbVis': False, 'haVis': False, 'modeVis': True, 'refreshVis': True, 'modeHit': True, 'refreshHit': True, 'homeOn': False}"
+  },
+  {
    "name": "[412] 164 피드백 창 닫은 뒤 레키 구슬 원상 복구",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "[412] v921.1 피드백 닫으면 🚗 드라이브 · ≡ 전체 원상 복구",
+   "ok": true,
+   "detail": "{'fbon': False, 'hbVis': True, 'haVis': True, 'homeOn': True}"
   },
   {
    "name": "[412] 164 음성 흐름(handleUserText) «택시 불러줘» → 가로채 미지원 안내 + 피드백 미리 채움",
@@ -293,7 +304,7 @@
   {
    "name": "[412] 음성방에서 «🚗 드라이브 모드» 알약 1탭 진입 보임(높이 48px)",
    "ok": true,
-   "detail": "({'home': True, 'room': True, 'homeOn': True, 'roomOn': True}, {'on': True, 'vis': True, 'r': {'x': 10, 'y': 60, 'w': 148, 'h': 48, 'r': 158, 'b': 108}, 'txt': '🚗드라이브 모드', 'roomOn': True, 'ov': [], 'ovInfo': 0, 'infoR': {'x': 10, 'y': 46, 'w': 392, 'h': 14, 'r': 402, 'b': 60}, 'hit': 'rkV921RoomBtn', 'vw': 412, 'vh': 915})"
+   "detail": "({'home': True, 'room': True, 'homeOn': True, 'roomOn': True, 'fbon': False}, {'on': True, 'vis': True, 'r': {'x': 10, 'y': 60, 'w': 148, 'h': 48, 'r': 158, 'b': 108}, 'txt': '🚗드라이브 모드', 'roomOn': True, 'ov': [], 'ovInfo': 0, 'infoR': {'x': 10, 'y': 46, 'w': 392, 'h': 14, 'r': 402, 'b': 60}, 'hit': 'rkV921RoomBtn', 'vw': 412, 'vh': 915})"
   },
   {
    "name": "[412] 음성방 알약이 음성방 버튼들·하늘 시각 표시(#rk831Info)와 겹침 0 · 맨 위에서 눌림",
@@ -303,7 +314,7 @@
   {
    "name": "[412] 음성방 알약 탭 → 드라이브 모드 열림(LIFO 맨 위 v921drive)",
    "ok": true,
-   "detail": "(True, ['x:rko-room', 'v921drive'], {'home': True, 'room': True, 'homeOn': False, 'roomOn': False})"
+   "detail": "(True, ['x:rko-room', 'v921drive'], {'home': True, 'room': True, 'homeOn': False, 'roomOn': False, 'fbon': False})"
   },
   {
    "name": "[412] 뒤로가기 1번 → 드라이브 모드만 닫히고 음성방 유지(LIFO)",
@@ -323,7 +334,7 @@
   {
    "name": "[412] 회귀: «≡ 전체» 메뉴 124칸 정상 열림 · 전체 메뉴 위에서는 드라이브 알약 숨김",
    "ok": true,
-   "detail": "{'open': True, 'tiles': 124, 'pillOn': False}"
+   "detail": "{'open': True, 'tiles': 125, 'pillOn': False}"
   },
   {
    "name": "[412] 회귀: 내 정보(프로필) · v918 관리자 진입 버튼 유지 · 프로필 화면에선 드라이브 알약 숨김",
@@ -358,7 +369,7 @@
   {
    "name": "[호출어] «하이 레키야» 감지 → 진동 + 미니팝업 «네! 여기 있어요!» (hits 1)",
    "ok": true,
-   "detail": "({'supported': True, 'on': True, 'active': True, 'starts': 1, 'restarts': 0, 'errors': 0, 'hits': 1, 'lastPhrase': '하이 레키', 'lastHeard': '하이 레키야', 'autoStopped': '', 'lastError': ''}, {'on': True, 'phrase': '하이 레키', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:35147/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}, '네! 여기 있어요!')"
+   "detail": "({'supported': True, 'on': True, 'active': True, 'starts': 1, 'restarts': 0, 'errors': 0, 'hits': 1, 'lastPhrase': '하이 레키', 'lastHeard': '하이 레키야', 'autoStopped': '', 'lastError': ''}, {'on': True, 'phrase': '하이 레키', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:44053/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}, '네! 여기 있어요!')"
   },
   {
    "name": "[호출어] 호출어 감지 진동(navigator.vibrate) 호출",
@@ -373,7 +384,7 @@
   {
    "name": "[호출어] 팝업 레키 공식 WebM 재생(인사→눈짓) 또는 공식 이미지 표시",
    "ok": true,
-   "detail": "{'on': True, 'phrase': '하이 레키', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:35147/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}"
+   "detail": "{'on': True, 'phrase': '하이 레키', 'shows': 1, 'taps': 0, 'vidErr': 0, 'vidOk': True, 'vidReady': 4, 'vidW': 640, 'vidSrc': 'http://127.0.0.1:44053/assets/rekki-mascot/01_wave_greet.webm', 'imgOk': True, 'text': '네! 여기 있어요!'}"
   },
   {
    "name": "[호출어] 같은 호출어 연속 감지 중복 방지(2.5초 안 hits 그대로)",
@@ -503,7 +514,7 @@
   {
    "name": "[1280] 지도 카드 시계 HH:MM 큰 글씨(≥40px) · 날짜",
    "ok": true,
-   "detail": "{'t': '05:50', 'sub': '1월 1일 금요일', 'fs': 46, 'vis': True}"
+   "detail": "{'t': '06:01', 'sub': '1월 1일 금요일', 'fs': 46, 'vis': True}"
   },
   {
    "name": "[1280] 우측 버튼 배열: 말하기 → (출동접수 | CCTV) → 1599-4984 한 줄 · 화면 안",
@@ -519,6 +530,16 @@
    "name": "[1280] CCTV 미리보기 카드 탭 → HUD 닫고 도로 CCTV 화면",
    "ok": true,
    "detail": "(False, {'view': 'cctv', 'ok': True}, ['view:cctv', 'x:cctv-sheet'])"
+  },
+  {
+   "name": "[1280] v921.1 피드백 오픈 동안 🚗 드라이브 · ≡ 전체 숨김 — 피드백 머리줄(가+ · ↻) 겹침 0px",
+   "ok": true,
+   "detail": "{'fbon': True, 'fbOpen': True, 'hbVis': False, 'haVis': False, 'modeVis': True, 'refreshVis': True, 'modeHit': True, 'refreshHit': True, 'homeOn': False}"
+  },
+  {
+   "name": "[1280] v921.1 피드백 닫으면 🚗 드라이브 · ≡ 전체 원상 복구",
+   "ok": true,
+   "detail": "{'fbon': False, 'hbVis': True, 'haVis': True, 'homeOn': True}"
   },
   {
    "name": "[1280] 가로 HUD 다시 열림",

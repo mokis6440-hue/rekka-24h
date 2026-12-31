@@ -423,18 +423,27 @@ def run_b_412(br):
             const sb=document.getElementById('talkFbSend'); let hit=''; let sendVis=false;
             if(sb){ const sr=sb.getBoundingClientRect(); const el=document.elementFromPoint(Math.round(sr.x+sr.width/2), Math.round(sr.y+sr.height/2)); hit= el? (el.id || el.tagName) : ''; sendVis = sr.bottom<=innerHeight && sr.top>=0 && sr.width>30 && (el===sb || sb.contains(el)); }
             const orb=document.getElementById('rkOrb');
+            const vv=e=>{ if(!e) return false; const cs=getComputedStyle(e); const r=e.getBoundingClientRect(); return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>0.05&&r.width>1&&r.height>1; };
+            const hitSelf=e=>{ if(!e) return false; const r=e.getBoundingClientRect(); const el=document.elementFromPoint(Math.round(r.x+r.width/2), Math.round(r.y+r.height/2)); return !!(el && (el===e || e.contains(el))); };
+            const hbEl=document.getElementById('rkV921HomeBtn'), haEl=document.getElementById('rk914HomeAll');
+            const mEl=document.getElementById('rkOModeBtn'), rEl=document.getElementById('rkORefreshBtn');
+            const chrome={ fbon: document.documentElement.classList.contains('rk921-fbon'), hbVis: vv(hbEl), haVis: vv(haEl), modeVis: vv(mEl), refreshVis: vv(rEl), modeHit: hitSelf(mEl), refreshHit: hitSelf(rEl), homeOn: window.__rkV921.status().entries.homeOn };
             return {vis: !!(f&&!f.hidden), val: ta?ta.value:'', card: cr, vw:innerWidth, vh:innerHeight, sw:document.documentElement.scrollWidth, bubble: last?last.textContent.replace(/\s+/g,' ').trim():'',
-              sent: window.__talkFeedbackSent||null, btnSend: !!(sb), sendVis: sendVis, hit: hit, orbHid: orb? orb.getAttribute('data-rk921-hid'):'', stack: window.__rkV921.status().stack}; }""")
+              sent: window.__talkFeedbackSent||null, btnSend: !!(sb), sendVis: sendVis, hit: hit, orbHid: orb? orb.getAttribute('data-rk921-hid'):'', stack: window.__rkV921.status().stack, chrome: chrome}; }""")
         check(P + '164 미지원 «드론 띄워줘» → intent unsupported · 레키 «' + FEEDBACK_LINE + '» 말풍선', r['intent'] == 'unsupported' and r['reply'] == FEEDBACK_LINE and fb['bubble'] == FEEDBACK_LINE, (r, fb['bubble']))
         check(P + '164 기존 피드백 창(#talkFb) 자동 오픈 · 말한 내용 미리 채움', fb['vis'] is True and '드론 띄워줘' in fb['val'] and fb['btnSend'] is True and s10['fb']['prefilled'] == fb['val'], (fb['vis'], fb['val'][:120]))
         check(P + '164 자동 전송 금지 (보냄 기록 0 · 창 열린 채 유지)', fb['sent'] is None and s10['fb']['autoSent'] is False and fb['vis'] is True, (fb['sent'], s10['fb']))
         check(P + '164 피드백 창 화면 안 꽉 참 · 가로 넘침 0', fb['card'] is not None and fb['card']['w'] <= 412 and fb['card']['x'] >= 0 and fb['card']['r'] <= 412 and fb['card']['b'] <= 915 and fb['sw'] <= 412, fb)
         check(P + '164 «보내기» 버튼이 가려지지 않고 누를 수 있음 (레키 구슬 잠시 숨김)', fb['sendVis'] is True and fb['orbHid'] == '1', (fb['sendVis'], fb['hit'], fb['orbHid']))
+        check(P + 'v921.1 피드백 오픈 동안 🚗 드라이브 · ≡ 전체 숨김 — 피드백 머리줄(가+ · ↻) 겹침 0px', fb['chrome']['fbon'] is True and fb['chrome']['hbVis'] is False and fb['chrome']['haVis'] is False and fb['chrome']['modeVis'] is True and fb['chrome']['refreshVis'] is True and fb['chrome']['modeHit'] is True and fb['chrome']['refreshHit'] is True and fb['chrome']['homeOn'] is False, fb['chrome'])
         shot(pg, '06_feedback_prefill_412.png')
         pg.evaluate(r"""()=>{ const f=document.getElementById('talkFb'); if(f){ const x=f.querySelector('.tr-fb-x'); if(x) x.click(); } }""")
         pg.wait_for_timeout(800)
         orbBack = pg.evaluate("()=>{ const o=document.getElementById('rkOrb'); return o? (o.getAttribute('data-rk921-hid')||'') : 'no-orb'; }")
         check(P + '164 피드백 창 닫은 뒤 레키 구슬 원상 복구', orbBack == '', orbBack)
+        backCh = pg.evaluate(r"""()=>{ const vv=e=>{ if(!e) return false; const cs=getComputedStyle(e); const r=e.getBoundingClientRect(); return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>0.05&&r.width>1&&r.height>1; };
+            return {fbon: document.documentElement.classList.contains('rk921-fbon'), hbVis: vv(document.getElementById('rkV921HomeBtn')), haVis: vv(document.getElementById('rk914HomeAll')), homeOn: window.__rkV921.status().entries.homeOn}; }""")
+        check(P + 'v921.1 피드백 닫으면 🚗 드라이브 · ≡ 전체 원상 복구', backCh['fbon'] is False and backCh['hbVis'] is True and backCh['haVis'] is True and backCh['homeOn'] is True, backCh)
 
         # 대화 훅 경로 (handleUserText) — 말로 한 것처럼
         pg.evaluate("()=>{ window.__talk.handleUserText('택시 불러줘', {via:'voice'}); }")
@@ -688,6 +697,19 @@ def run_h_1280(br):
         v2 = pg.evaluate("()=>({view: window.__talk.state.view, ok: window.__rkV921.status().lastRoute.ok})")
         check(P + 'CCTV 미리보기 카드 탭 → HUD 닫고 도로 CCTV 화면', s2['open'] is False and v2['view'] == 'cctv' and v2['ok'] is True and 'v921drive' not in s2['stack'], (s2['open'], v2, s2['stack']))
         reset_home(pg)
+        # v921.1 피드백 시트(1280) — 🚗 드라이브 · ≡ 전체 숨김 · 피드백 머리줄(가+ · ↻) 겹침 0px · 닫으면 원복
+        pg.evaluate("()=>window.__rkV921.feedbackPrefill('드론 띄워줘')")
+        pg.wait_for_timeout(900)
+        fch = pg.evaluate(r"""()=>{ const vv=e=>{ if(!e) return false; const cs=getComputedStyle(e); const r=e.getBoundingClientRect(); return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>0.05&&r.width>1&&r.height>1; };
+            const hitSelf=e=>{ if(!e) return false; const r=e.getBoundingClientRect(); const el=document.elementFromPoint(Math.round(r.x+r.width/2), Math.round(r.y+r.height/2)); return !!(el && (el===e || e.contains(el))); };
+            const m=document.getElementById('rkOModeBtn'), rf=document.getElementById('rkORefreshBtn');
+            return {fbon: document.documentElement.classList.contains('rk921-fbon'), fbOpen: !!(document.getElementById('talkFb') && !document.getElementById('talkFb').hidden), hbVis: vv(document.getElementById('rkV921HomeBtn')), haVis: vv(document.getElementById('rk914HomeAll')), modeVis: vv(m), refreshVis: vv(rf), modeHit: hitSelf(m), refreshHit: hitSelf(rf), homeOn: window.__rkV921.status().entries.homeOn}; }""")
+        check(P + 'v921.1 피드백 오픈 동안 🚗 드라이브 · ≡ 전체 숨김 — 피드백 머리줄(가+ · ↻) 겹침 0px', fch['fbOpen'] is True and fch['fbon'] is True and fch['hbVis'] is False and fch['haVis'] is False and fch['modeVis'] is True and fch['refreshVis'] is True and fch['modeHit'] is True and fch['refreshHit'] is True and fch['homeOn'] is False, fch)
+        shot(pg, '10_feedback_clean_1280.png')
+        pg.evaluate("()=>{ try{ window.__talk.closeFeedback(); }catch(e){} }")
+        pg.wait_for_timeout(900)
+        fch2 = pg.evaluate("()=>{ const vv=e=>{ if(!e) return false; const cs=getComputedStyle(e); const r=e.getBoundingClientRect(); return cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>0.05&&r.width>1&&r.height>1; }; return {fbon: document.documentElement.classList.contains('rk921-fbon'), hbVis: vv(document.getElementById('rkV921HomeBtn')), haVis: vv(document.getElementById('rk914HomeAll')), homeOn: window.__rkV921.status().entries.homeOn}; }")
+        check(P + 'v921.1 피드백 닫으면 🚗 드라이브 · ≡ 전체 원상 복구', fch2['fbon'] is False and fch2['hbVis'] is True and fch2['haVis'] is True and fch2['homeOn'] is True, fch2)
         # 다시 열고 뒤로가기
         pg.evaluate("()=>window.__rkV921.open('t')")
         pg.wait_for_timeout(700)

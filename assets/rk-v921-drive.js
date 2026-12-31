@@ -307,8 +307,16 @@
     try {
       var hb = id('rkV921HomeBtn'), rb = id('rkV921RoomBtn');
       var homeAll = id('rk914HomeAll');
+      /* v921.1 — 피드백 시트(#talkFb)가 열려 있는 동안 홈 상단 고정 알약(🚗 드라이브 · ≡ 전체)을 숨겨
+         피드백 카드 머리줄(가+ · ↻)을 덮지 않게 한다 · 닫히면 원상 복구 */
+      var fbSheet = id('talkFb');
+      var fbOn = !!(fbSheet && !fbSheet.hidden && fbSheet.classList.contains('is-on'));
+      try {
+        var deEl = document.documentElement;
+        if (fbOn !== deEl.classList.contains('rk921-fbon')) deEl.classList.toggle('rk921-fbon', fbOn);
+      } catch (eF0) {}
       var showH = false;
-      if (hb && !S.open && !S.popup.on && homeAll) {
+      if (hb && !S.open && !S.popup.on && homeAll && !fbOn) {
         var cs = getComputedStyle(homeAll);
         var r = homeAll.getBoundingClientRect();
         var okVis = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05 && r.width > 10 && r.height > 8;
@@ -750,7 +758,7 @@
     }
     S.fb.opened++; S.fb.prefilled = out.prefilled; S.fb.autoSent = false;
     S.lastUnsupported = text;
-    if (out.opened) hideOrbForFeedback(true);
+    if (out.opened) { hideOrbForFeedback(true); try { document.documentElement.classList.add('rk921-fbon'); updateEntries(); } catch (eF1) {} }
     try { window.dispatchEvent(new CustomEvent('rkV921-feedback-prefill', { detail: copy(out) })); } catch (e2) {}
     return out;
   }
@@ -1065,7 +1073,8 @@
       entries: {
         home: !!id('rkV921HomeBtn'), room: !!id('rkV921RoomBtn'),
         homeOn: !!(id('rkV921HomeBtn') && id('rkV921HomeBtn').classList.contains('is-on')),
-        roomOn: !!(id('rkV921RoomBtn') && id('rkV921RoomBtn').classList.contains('is-on'))
+        roomOn: !!(id('rkV921RoomBtn') && id('rkV921RoomBtn').classList.contains('is-on')),
+        fbon: document.documentElement.classList.contains('rk921-fbon')
       },
       stats: copy(S.stats), stack: stackKeys(), errors: S.errors.slice(-5), ticks: S.ticks
     };

@@ -391,3 +391,9 @@
   #rkV921Wake{ transition: opacity .12s linear; transform: translateX(-50%); }
   #rkV921App .rk921-talk, #rkV921App .rk921-btn{ transition: none; }
 }
+
+/* ══ v921.1 — 피드백 시트(#talkFb) 오픈 동안 홈 상단 고정 알약 숨김 ═══════════
+   «🚗 드라이브»(#rkV921HomeBtn) · «≡ 전체»(#rk914HomeAll) 가 피드백 카드 머리줄
+   (가+ · ↻) 을 덮던 겹침 수리 — 열면 숨김(html.rk921-fbon) · 닫으면 원상 복구 */
+html.rk921-fbon #rk914HomeAll,
+html.rk921-fbon #rkV921HomeBtn { display: none !important; }
