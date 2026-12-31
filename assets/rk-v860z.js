@@ -1075,7 +1075,7 @@
        ② 9칸 증상 → ③ 접수 확인·동의 → 연결 대기 연출(산소방울·LIVE 링) → 큰 접수번호 카드 → 관제 PIP
      기존 화면·파일은 지우지 않고 덮어쓰기만 한다(기존 시트·기능 그대로).
      ══════════════════════════════════════════════════════════════════════════ */
-  var G67 = { open: false, stage: 0, mode: '', symptom: '', symptomLabel: '', startedAt: 0, waitStep: 0, code: '', receiptAt: 0, doneHideAt: 0, back: 0, loc: '' };
+  var G67 = { open: false, stage: 0, mode: '', symptom: '', symptomLabel: '', startedAt: 0, waitStep: 0, code: '', receiptAt: 0, doneHideAt: 0, back: 0, loc: '', guestForm: false, guest: { phone: '', name: '', model: '', plate: '' }, stages: [] };
   var BG_FX = ['bubbles', 'stars', 'snow'];
   var BG_FX_LB = { bubbles: '🫧 산소방울', stars: '✨ 별·우주', snow: '❄️ 눈' };
   function bgfxGet() { try { var v = localStorage.getItem('rk860z_bgfx_v1') || 'bubbles'; return BG_FX.indexOf(v) >= 0 ? v : 'bubbles'; } catch (e0) { return 'bubbles'; } }
@@ -1138,6 +1138,7 @@
       if (mb) { try { e.preventDefault(); e.stopPropagation(); } catch (e1) {} gn67PickMode(mb.getAttribute('data-rk67mode')); return; }
       var sb = t.closest('[data-rk67sym]');
       if (sb) { try { e.preventDefault(); e.stopPropagation(); } catch (e2) {} gn67PickSym(sb.getAttribute('data-rk67sym')); return; }
+      if (t.closest('#rk67GuestGo')) { try { e.preventDefault(); e.stopPropagation(); } catch (eGG) {} gn67GuestGo(); return; }
       if (t.closest('#rk67Submit')) { try { e.preventDefault(); e.stopPropagation(); } catch (e3) {} gn67Submit(); return; }
     });
   }
@@ -1154,43 +1155,139 @@
       }, function () {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 });
     } catch (e0) {}
   }
-  var G67_MODE_LB = { member: '등록 고객', guest: '비회원', personal: '개인' };
+  var G67_MODE_LB = { member: '회원', guest: '개인 고객 · 비회원', personal: '개인' };
+  /* ══ v913 121번 — 수동 접수 순서를 음성과 똑같이 ═══════════════════════════════
+     · 1단계(0) = 「고장 여부(증상 선택)」 + 「전화로 상담하기」 두 갈래
+     · 2단계(1) = 회원 / 개인 고객 · 비회원(가입 등록: 전화번호·차종·번호판)   · 단 등록된 분(내 정보에 전화번호 있음)은 2단계 자체가 없음 → 증상만 고르면 바로 접수 확인(단계 번호도 표시 안 함)
+     · 3단계(2) = 접수 확인 → 접수   · 등록된 번호·차량은 내 정보(rk101_profile_v1)·기록에 누적(다음부터 자동 채움) */
+  function gn67Profile() {
+    var out = { phone: '', name: '', model: '', plate: '', car: '' };
+    try {
+      var p = JSON.parse(localStorage.getItem('rk101_profile_v1') || 'null') || {};
+      var v = (p.vehicle && typeof p.vehicle === 'object') ? p.vehicle : {};
+      var c = (p.car && typeof p.car === 'object') ? p.car : {};
+      out.phone = clean(p.phone || p.tel || '');
+      out.name = clean(p.name || p.nick || '');
+      out.model = clean(v.model || c.model || '');
+      out.plate = clean(v.plate || c.plate || '');
+      var ton = clean(v.ton || c.ton || '');
+      out.car = [out.model, (ton && !/톤$/.test(out.model) ? (ton + '톤') : ''), out.plate].filter(Boolean).join(' · ');
+    } catch (e0) {}
+    if (!out.phone) {
+      try {
+        var o = JSON.parse(localStorage.getItem('rk853_profile_v1') || 'null') || {};
+        out.phone = clean(o.phone || ''); if (!out.name) out.name = clean(o.name || ''); if (!out.car) out.car = clean(o.car || '');
+      } catch (e1) {}
+    }
+    if (!out.phone) {
+      try {
+        var cc = JSON.parse(localStorage.getItem('rk_cust_car_v1') || 'null') || {};
+        out.phone = clean(cc.tel || cc.phone || ''); if (!out.name) out.name = clean(cc.name || '');
+        if (!out.car) out.car = clean([cc.model || cc.car || '', cc.plate || cc.number || ''].filter(Boolean).join(' · '));
+      } catch (e2) {}
+    }
+    return out;
+  }
+  function gn67RegPhone() { var d = String(gn67Profile().phone || '').replace(/[^0-9]/g, ''); return d.length >= 10; }
+  function gn67FmtTel(s) { var d = String(s || '').replace(/[^0-9]/g, '').slice(0, 11); if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7); return d; }
+  function gn67SaveReg(r) {
+    try {
+      r = r || {};
+      var p = {}; try { p = JSON.parse(localStorage.getItem('rk101_profile_v1') || 'null') || {}; } catch (e0) {}
+      var v = (p.vehicle && typeof p.vehicle === 'object') ? p.vehicle : {};
+      var c = (p.car && typeof p.car === 'object') ? p.car : {};
+      var d = String(r.phone || '').replace(/[^0-9]/g, '').slice(0, 11);
+      if (d.length < 10) return false;
+      var ftel = gn67FmtTel(d);
+      p.phone = ftel;
+      if (r.name) p.name = String(r.name).slice(0, 24);
+      var model = clean(r.model || ''), plate = clean(r.plate || '').replace(/\s+/g, '');
+      if (model) { v.model = model.slice(0, 24); c.model = v.model; }
+      if (plate) { v.plate = plate.slice(0, 16); c.plate = v.plate; }
+      p.vehicle = v; p.car = c; p.updatedAt = now();
+      try { localStorage.setItem('rk101_profile_v1', JSON.stringify(p)); } catch (e1) {}
+      try { localStorage.setItem('rk853_profile_v1', JSON.stringify({ name: p.name || p.nick || '', phone: ftel, car: [v.model || '', v.plate || ''].filter(Boolean).join(' · ') })); } catch (e2) {}
+      try { localStorage.setItem('rk_cust_car_v1', JSON.stringify({ name: p.name || '', tel: ftel, model: v.model || '', car: v.plate || '', plate: v.plate || '', area: '', ins: '', savedAt: now() })); } catch (e3) {}
+      try { localStorage.setItem('rk_ds_car_v1', JSON.stringify({ carType: v.model || '', carNo: v.plate || '', ton: v.ton || '' })); } catch (e4) {}
+      try { window.__rk913RegSaved = { phone: ftel, model: v.model || '', plate: v.plate || '', at: now() }; } catch (e5) {}
+      return true;
+    } catch (e6) { return false; }
+  }
+  function gn67GuestGo() {
+    if (!G67.open) return;
+    var phEl = id('rk67GPhone'), moEl = id('rk67GModel'), plEl = id('rk67GPlate'), err = id('rk67GErr');
+    var phone = clean(phEl ? phEl.value : '');
+    var d = phone.replace(/\D/g, '');
+    if (d.length < 10) {
+      if (err) { err.hidden = false; err.textContent = '전화번호(010 번호)를 입력해 주세요 — 가입 등록에 꼭 필요해요.'; }
+      if (phEl) { try { phEl.focus(); } catch (e0) {} }
+      return;
+    }
+    var model = clean(moEl ? moEl.value : '');
+    var plate = clean(plEl ? plEl.value : '').replace(/\s+/g, '');
+    G67.guest = { phone: gn67FmtTel(d), name: G67.guest ? (G67.guest.name || '') : '', model: model, plate: plate };
+    gn67SaveReg(G67.guest);
+    G67.mode = 'guest'; G67.stage = 2; G67.guestForm = false;
+    try { window.__rk67Pick = { mode: 'guest', symptom: G67.symptom, symptomLabel: G67.symptomLabel, phone: G67.guest.phone, model: model, plate: plate, at: now() }; } catch (e1) {}
+    gn67Render(false);
+  }
   function gn67Render(back) {
     ensureG67();
     var body = id('rk67Body'); if (!body) return;
     var st = G67.stage, h = '';
     var locEsc = esc(gn67LocText());
+    var reg = gn67RegPhone();
+    /* 등록된 분(2단계를 건너뛰는 분)은 단계 번호를 아예 표시하지 않는다 — 번호가 보이는 건 «1단계를 실제로 거친» 경우만 */
+    var showProg = (!reg || G67.stepped);
+    var prog = function (n, total) { return showProg ? ('<span class="rk67-prog" id="rk67Prog">' + n + ' / ' + total + '</span>') : ''; };
     if (st === 0) {
-      h = '<div class="rk67-hd"><span class="rk67-prog" id="rk67Prog">1 / 3</span><span class="rk67-ttl" id="rk67Ttl">어떤 고객이세요?</span></div>'
-        + '<p class="rk67-sub">누르는 즉시 다음 단계 — 증상은 다음 화면에서 1탭이면 돼요.</p>'
-        + '<div id="rk67Modes" role="group" aria-label="고객 구분 선택">'
-        + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="등록 고객 — 내 차 자동 채움"><span>등록 고객</span><small>내 차 자동 채움</small></button>'
-        + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="비회원 — 010 번호만"><span>비회원</span><small>010 번호만</small></button>'
-        + '<button type="button" id="rk67ModePersonal" data-rk67mode="personal" aria-label="개인 — 간단 접수"><span>개인</span><small>간단 접수</small></button>'
-        + '</div>';
-    } else if (st === 1) {
       var g = '';
       G67_SYMS.forEach(function (s) {
         g += '<button type="button" data-rk67sym="' + s.code + '" aria-label="' + esc(s.lb) + '"><i aria-hidden="true">' + s.ic + '</i><b>' + esc(s.lb) + '</b></button>';
       });
-      h = '<div class="rk67-hd"><span class="rk67-prog" id="rk67Prog">2 / 3</span><span class="rk67-ttl" id="rk67Ttl">어떤 증상인가요?</span></div>'
-        + '<p class="rk67-sub">9개 중 하나만 누르면 바로 접수 확인으로 넘어가요.</p>'
-        + '<div id="rk67SymGrid" role="group" aria-label="증상 9칸">' + g + '</div>';
+      h = '<div class="rk67-hd">' + prog(1, 3) + '<span class="rk67-ttl" id="rk67Ttl">어떤 고장인가요?</span></div>'
+        + '<p class="rk67-sub">' + (reg ? '증상 하나만 누르면 내 차·번호로 바로 접수돼요.' : '고장·펑크·견인 중 맞는 것 하나를 누르면 다음으로 넘어가요.') + '</p>'
+        + '<div id="rk67SymGrid" role="group" aria-label="증상 9칸">' + g + '</div>'
+        + '<a id="rk67CallAsk" class="rk67-callask" href="tel:15994984" aria-label="전화로 상담하기 — 1599-4984"><span aria-hidden="true">📞</span> 전화로 상담하기</a>';
+    } else if (st === 1) {
+      h = '<div class="rk67-hd">' + prog(2, 3) + '<span class="rk67-ttl" id="rk67Ttl">어떤 고객이세요?</span></div>'
+        + '<p class="rk67-sub">처음이시면 개인 고객으로 가입 등록할게요.</p>'
+        + '<div id="rk67Modes" role="group" aria-label="고객 구분 선택">'
+        + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="회원 — 내 차·번호 자동 채움"><span>회원</span><small>내 차·번호 자동 채움</small></button>'
+        + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="개인 고객 · 비회원 — 전화번호·차량 가입 등록"><span>개인 고객 · 비회원</span><small>번호·차량 가입 등록</small></button>'
+        + '</div>';
+      if (G67.guestForm) {
+        h += '<div id="rk67GuestForm">'
+          + '<div id="rk67Fields">'
+          + '<label><span>전화번호 <em style="color:#be123c;font-style:normal">필수</em></span><input type="tel" id="rk67GPhone" inputmode="tel" autocomplete="tel" value="' + esc((G67.guest && G67.guest.phone) || '') + '" placeholder="010-0000-0000"></label>'
+          + '<label><span>차종</span><input type="text" id="rk67GModel" autocomplete="off" value="' + esc((G67.guest && G67.guest.model) || '') + '" placeholder="예: 1톤 트럭 · 5톤 윙바디"></label>'
+          + '<label><span>번호판</span><input type="text" id="rk67GPlate" autocomplete="off" value="' + esc((G67.guest && G67.guest.plate) || '') + '" placeholder="예: 82가0291"></label>'
+          + '</div>'
+          + '<p id="rk67GErr" hidden role="alert"></p>'
+          + '<button type="button" id="rk67GuestGo">등록하고 다음 →</button>'
+          + '</div>';
+      }
     } else if (st === 2) {
-      var m = G67.mode || 'guest', mlb = G67_MODE_LB[m] || '비회원';
-      var saved = {}; try { saved = (window.__rk859 && window.__rk859.savedCustomer) ? (window.__rk859.savedCustomer() || {}) : {}; } catch (eS) {}
-      var ph = m === 'member' ? clean(saved.phone || '') : '';
-      var carV = m === 'member' ? clean(saved.car || '') : '';
+      var m = G67.mode || 'guest', mlb = G67_MODE_LB[m] || '개인 고객 · 비회원';
+      var prof = gn67Profile();
+      var gph = (G67.guest && G67.guest.phone) || '';
+      var gcar = (G67.guest && G67.guest.model) ? [G67.guest.model, G67.guest.plate].filter(Boolean).join(' · ') : '';
+      var ph = m === 'member' ? prof.phone : (gph || prof.phone);
+      var carV = m === 'member' ? prof.car : (gcar || prof.car);
+      if (!carV) {
+        try { var sc0 = (window.__rk859 && window.__rk859.savedCustomer) ? (window.__rk859.savedCustomer() || {}) : {}; if (sc0.car) carV = clean(sc0.car); if (!ph && sc0.phone) ph = clean(sc0.phone); } catch (eS0) {}
+      }
       var fields = '';
       if (m === 'member') {
         fields = '<div id="rk67Fields"><label><span>내 연락처 (자동 채움)</span><input type="tel" id="rk67Phone" inputmode="tel" autocomplete="tel" value="' + esc(ph) + '" placeholder="010-0000-0000"></label>'
           + '<label><span>내 차 (자동 채움)</span><input type="text" id="rk67Car" value="' + esc(carV) + '" placeholder="예: 5톤 메가트럭 · 82가0291"></label></div>';
       } else {
         fields = '<div id="rk67Fields"><label><span>연락처 <em style="color:#be123c;font-style:normal">필수</em></span><input type="tel" id="rk67Phone" inputmode="tel" autocomplete="tel" value="' + esc(ph) + '" placeholder="010-0000-0000"></label>'
-          + '<label><span>이름 (선택)</span><input type="text" id="rk67Name" autocomplete="name" placeholder="레키친구"></label></div>';
+          + '<label><span>차종 · 번호판</span><input type="text" id="rk67Car" value="' + esc(carV) + '" placeholder="예: 1톤 트럭 · 82가0291"></label>'
+          + '<label><span>이름 (선택)</span><input type="text" id="rk67Name" autocomplete="name" value="' + esc((G67.guest && G67.guest.name) || '') + '" placeholder="레키친구"></label></div>';
       }
-      h = '<div class="rk67-hd"><span class="rk67-prog" id="rk67Prog">3 / 3</span><span class="rk67-ttl" id="rk67Ttl">접수 확인</span></div>'
-        + '<p class="rk67-sub">위치와 증상을 확인하고 바로 접수해요.</p>'
+      h = '<div class="rk67-hd">' + prog(3, 3) + '<span class="rk67-ttl" id="rk67Ttl">접수 확인</span></div>'
+        + '<p class="rk67-sub">' + (m === 'member' ? '내 정보로 채웠어요 — 확인하고 바로 접수해요.' : '위치와 증상을 확인하고 바로 접수해요.') + '</p>'
         + '<div id="rk67Sum"><span>' + esc(mlb) + '</span><span>' + esc(G67.symptomLabel || G67.symptom || '출동') + '</span><span>📍 ' + locEsc + '</span></div>'
         + fields
         + '<label id="rk67ConsentLb"><input type="checkbox" id="rk67Consent"><span><b>[필수]</b> 개인정보 이용 동의 — 배정된 기사님 연락처에만 사용해요</span></label>'
@@ -1215,12 +1312,14 @@
     if (card && back) { card.classList.remove('is-back'); void card.offsetWidth; card.classList.add('is-back'); }
     var loc = id('rk67Loc'); if (loc) loc.textContent = '📍 ' + gn67LocText();
     try { H.setAttribute('data-rk67-stage', st === 3 ? 'wait' : (st === 4 ? 'done' : String(st))); } catch (eSt) {}
-    try { window.__rk67State = { open: G67.open, stage: st, mode: G67.mode, modeLabel: G67_MODE_LB[G67.mode] || '', symptom: G67.symptom, symptomLabel: G67.symptomLabel, code: G67.code, waitStep: G67.waitStep, loc: gn67LocText(), at: now() }; } catch (e0) {}
+    try { if (G67.stages[G67.stages.length - 1] !== st) G67.stages.push(st); } catch (eStg) {}
+    try { window.__rk67State = { open: G67.open, stage: st, mode: G67.mode, modeLabel: G67_MODE_LB[G67.mode] || '', symptom: G67.symptom, symptomLabel: G67.symptomLabel, code: G67.code, waitStep: G67.waitStep, loc: gn67LocText(), registered: reg, at: now() }; } catch (e0) {}
   }
   function openG67() {
     if (G67.open) return;
     ensureG67();
     G67.open = true; G67.stage = 0; G67.mode = ''; G67.symptom = ''; G67.symptomLabel = ''; G67.code = ''; G67.waitStep = 0; G67.startedAt = now(); G67.doneHideAt = 0;
+    G67.guestForm = false; G67.guest = { phone: '', name: '', model: '', plate: '' }; G67.stages = [0]; G67.stepped = false;
     try { window.__rk67Closed = null; } catch (eClr) {}
     H.setAttribute('data-rk67', '1');
     gn67Render(false);
@@ -1234,7 +1333,7 @@
     }
   }
   function closeG67(silent) {
-    G67.open = false; G67.stage = 0; G67.code = ''; G67.waitStep = 0;
+    G67.open = false; G67.stage = 0; G67.code = ''; G67.waitStep = 0; G67.guestForm = false;
     H.removeAttribute('data-rk67'); H.removeAttribute('data-rk67-stage');
     try { window.__rk67State = { open: false, stage: 0, at: now() }; } catch (e0) {}
     if (!silent) gn67StackDrop();
@@ -1242,24 +1341,46 @@
   function gn67Back() {
     if (!G67.open) return;
     if (G67.stage === 3 || G67.stage === 4) return;
-    if (G67.stage > 0) { G67.stage--; G67.back++; gn67Render(true); return; }
-    closeG67(false);
+    if (G67.stage === 2) {
+      /* 등록된 분은 2단계가 없으니 확인 → 증상(1단계)으로 바로 */
+      G67.stage = (G67.mode === 'member' && gn67RegPhone()) ? 0 : 1;
+      G67.guestForm = false; G67.back++; gn67Render(true); return;
+    }
+    if (G67.stage === 1) {
+      if (G67.guestForm) { G67.guestForm = false; G67.back++; gn67Render(true); return; }
+      G67.stage = 0; G67.back++; gn67Render(true); return;
+    }
+    /* v913 — goNow 를 먼저 닫아 LIFO 스택·히스토리가 한꺼번에 정리되게(뒤로가기 1회분 어긎남 0) */
     try { if (T() && T().closeGoNow) T().closeGoNow(); } catch (e0) {}
+    closeG67(false);
   }
   function gn67PickMode(m) {
     if (!G67.open) return;
-    G67.mode = m || 'guest';
-    G67.stage = 1;
+    m = (m === 'member') ? 'member' : 'guest';
+    G67.mode = m;
     try { window.__rk67Pick = { mode: m, at: now() }; } catch (e0) {}
+    if (m === 'guest') { G67.guestForm = true; G67.stage = 1; gn67Render(false); return; }   /* 2단계 = 가입 등록(전화번호·차종·번호판) 입력 칸 펼침 */
+    G67.guestForm = false; G67.stage = 2;
     gn67Render(false);
   }
-  function gn67PickSym(code) {
+  function gn67PickSym(code, opts) {
     if (!G67.open) return;
     G67.symptom = code || '기타';
     var lb = code || '기타';
     for (var i = 0; i < G67_SYMS.length; i++) if (G67_SYMS[i].code === code) { lb = G67_SYMS[i].lb; break; }
     G67.symptomLabel = lb;
-    G67.stage = 2;
+    if (opts && opts.mode) {
+      /* 음성 속도전 — 번호·차량을 이미 말로 받았으면 2단계 없이 바로 접수 확인 */
+      G67.mode = (opts.mode === 'member') ? 'member' : 'guest';
+      G67.guest = { phone: String(opts.phone || ''), name: String(opts.name || ''), model: String(opts.model || ''), plate: String(opts.plate || '') };
+      G67.guestForm = false; G67.stage = 2;
+      if (G67.mode === 'guest' && G67.guest.phone) gn67SaveReg(G67.guest);
+    } else if (gn67RegPhone()) {
+      /* 등록된 분은 아예 2단계 자체가 없음 — 내 차·번호가 이미 있으니 곧바로 접수 확인 */
+      G67.mode = 'member'; G67.stage = 2; G67.guestForm = false;
+    } else {
+      G67.mode = ''; G67.stage = 1; G67.guestForm = false; G67.stepped = true;
+    }
     try { window.__rk67Pick = { mode: G67.mode, symptom: code, symptomLabel: lb, at: now() }; } catch (e1) {}
     gn67Render(false);
   }
@@ -1287,6 +1408,16 @@
     if (clb) clb.classList.remove('is-miss');
     var carEl = id('rk67Car'); var car = clean(carEl ? carEl.value : '');
     var nameEl = id('rk67Name'); var name = clean(nameEl ? nameEl.value : '');
+    /* 121번 ⑮ — 비회원이 입력한 번호·차량은 내 정보·기록에 누적 (다음부터 자동 채움 · 2단계 없음) */
+    if (G67.mode !== 'member' && digits.length >= 10) {
+      try {
+        var parts = String(car || '').split(/\s*[·,]\s*/).filter(Boolean);
+        var mdl = '', plt = '';
+        if (parts.length > 1) { mdl = parts[0]; plt = parts.slice(1).join(' '); }
+        else if (parts.length === 1) { if (/\d{2,3}\s*[가-힣]\s*\d{4}/.test(parts[0])) plt = parts[0]; else mdl = parts[0]; }
+        gn67SaveReg({ phone: phone, name: name, model: mdl, plate: plt });
+      } catch (eReg) {}
+    }
     G67.stage = 3; G67.waitStep = 0; G67.receiptAt = 0; G67.doneHideAt = 0;
     try { window.__rk67Closed = null; } catch (eClr2) {}
     gn67Render(false);
@@ -1339,8 +1470,9 @@
     }
   }
   window.__rk67 = {
-    state: function () { return { open: G67.open, stage: G67.stage, mode: G67.mode, symptom: G67.symptom, symptomLabel: G67.symptomLabel, code: G67.code, waitStep: G67.waitStep, back: G67.back, loc: gn67LocText() }; },
-    open: openG67, close: function () { closeG67(false); }, back: gn67Back, pickMode: gn67PickMode, pickSym: gn67PickSym, submit: gn67Submit
+    state: function () { return { open: G67.open, stage: G67.stage, mode: G67.mode, symptom: G67.symptom, symptomLabel: G67.symptomLabel, code: G67.code, waitStep: G67.waitStep, back: G67.back, loc: gn67LocText(), registered: gn67RegPhone(), guestForm: !!G67.guestForm, guest: { phone: G67.guest.phone || '', model: G67.guest.model || '', plate: G67.guest.plate || '' }, stages: G67.stages.slice() }; },
+    open: openG67, close: function () { closeG67(false); }, back: gn67Back, pickMode: gn67PickMode, pickSym: gn67PickSym, submit: gn67Submit,
+    profile: gn67Profile, saveReg: gn67SaveReg, isReg: gn67RegPhone
   };
 
   /* ══════════════════════════════════════════════════════════════════════════

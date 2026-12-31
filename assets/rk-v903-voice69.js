@@ -208,6 +208,8 @@
   function startCountdown() {
     clearCdTimers();
     var el = ensureCd(); if (!el) return false;
+    /* v913 — 다시 접수할 때(2번째 이후) 이전 접수의 submitted·controlAt 이 남아 새 카운트다운을 막지 않게 초기화 */
+    S.submitted = null; S.code = ''; S.doneAt = 0; S.closingAt = 0; S.controlAt = 0;
     S.cd.on = true; S.cd.left = CD_SEC; S.cd.startedAt = now(); S.cd.endAt = S.cd.startedAt + CD_MS;
     S.phase = 'countdown';
     paintCd();
@@ -309,7 +311,20 @@
       try { window.__rk867.openWip(); } catch (e2) { try { window.__talk.openGoNow({}); } catch (e3) {} }
       var seq = S.seq;
       var t0 = now();
-      var step = 0;   /* 0 대기(open) → 1 mode pick → 2 sym pick → 3 채움·카운트다운 */
+      var step = 0;   /* v913 121번 — 새 순서: 0 대기 → 1 증상(1단계) → 2 회원/게스트(2단계) → 3 확인·카운트다운 */
+      var finishOpen = function () {
+        clearInterval(iv);
+        S.opened = true;
+        /* 3/3 렌더 직후 — 폰트/레이아웃 한 프레임 뒤에 채움 + 카운트다운 */
+        setTimeout(function () {
+          if (seq !== S.seq) return;
+          var s2 = st67(); if (!s2 || !s2.open || s2.stage !== 2) return;
+          fill67();
+          var okPhone = digits((id('rk67Phone') || {}).value || '').length >= 10;
+          if (okPhone) startCountdown();
+          else { ensureCd(); S.phase = 'manual'; paintCd(); }
+        }, 90);
+      };
       var iv = setInterval(function () {
         if (seq !== S.seq) { clearInterval(iv); return; }
         var st = st67();
@@ -320,31 +335,25 @@
           var locOk = loc && loc.indexOf('확인 중') < 0 && loc.length > 3;
           if (!locOk && now() - t0 < 1200) return;
           step = 1;
-          try { window.__rk67.pickMode(S.job.mode); } catch (eP) { S.lastErr = 'pickMode:' + String(eP); }
+          try { window.__rk67.pickSym(code); } catch (eP) { S.lastErr = 'pickSym:' + String(eP); }
           return;
         }
-        if (step === 1 && st.stage === 1) {
-          step = 2;
-          try { window.__rk67.pickSym(code); } catch (eS) { S.lastErr = 'pickSym:' + String(eS); }
-          return;
+        if (step === 1) {
+          if (st.stage === 1) {
+            /* 등록 안 된 분만 오는 2단계 — 회원/비회원 선택 */
+            step = 2;
+            try { window.__rk67.pickMode(S.job.mode === 'member' ? 'member' : 'guest'); } catch (eM) { S.lastErr = 'pickMode:' + String(eM); }
+            return;
+          }
+          if (st.stage === 2) { step = 3; finishOpen(); return; }   /* 등록 회원: 2단계 없이 바로 확인 */
         }
-        if (step === 2 && st.stage === 2) {
-          step = 3;
-          clearInterval(iv);
-          S.opened = true;
-          /* 3/3 렌더 직후 — 폰트/레이아웃 한 프레임 뒤에 채움 + 카운트다운 */
-          setTimeout(function () {
-            if (seq !== S.seq) return;
-            var s2 = st67(); if (!s2 || !s2.open || s2.stage !== 2) return;
-            fill67();
-            var okPhone = digits((id('rk67Phone') || {}).value || '').length >= 10;
-            if (okPhone) startCountdown();
-            else { ensureCd(); S.phase = 'manual'; paintCd(); }
-          }, 90);
-          return;
+        if (step === 2) {
+          if (st.stage === 2) { step = 3; finishOpen(); return; }
+          /* 비회원 가입 등록 칸(2단계)에서 사람이 번호를 넣고 [등록하고 다음] 누를 차례 — 자동 카운트다운 없음 */
+          if (st.stage === 1 && now() - t0 > 600) { clearInterval(iv); S.opened = true; S.phase = 'manual'; return; }
         }
         if (st.stage !== 0 && st.stage !== 1 && st.stage !== 2) { clearInterval(iv); }
-        if (now() - t0 > 4000) { clearInterval(iv); if (S.phase === 'opening') S.phase = 'idle'; }
+        if (now() - t0 > 6000) { clearInterval(iv); if (S.phase === 'opening') S.phase = 'idle'; }
       }, 40);
       var reply = '네! ' + label + ' 접수 화면으로 바로 갑니다 — 전화번호·차량·위치는 내 정보로 채웠어요. '
         + (hasPhone ? (CD_SEC + '초 뒤 자동으로 접수되고, 잘못 들었으면 [취소]를 누르면 멈춰요.') : '연락처를 넣고 [접수하기]를 눌러 주세요.');
@@ -447,6 +456,8 @@
     open: openVoiceDispatch,
     cancel: function () { return cancelByUser('api'); },
     submitNow: function (r) { return submitNow(r || 'manual'); },
+    startCd: function () { return startCountdown(); },
+    fillNow: function () { return fill67(); },
     state: function () {
       var st = st67() || {};
       var s8 = st815() || {};

@@ -1,0 +1,106 @@
+/*! rk-v913-dispatch121.css — 121번 수동 1단계 «전화로 상담하기» · 비회원 가입 등록 칸 + «간단 관제 화면» (#rk913Ctrl) */
+
+/* ── 1단계(증상) 아래 «전화로 상담하기» 갈래 ─────────────────────────────── */
+#rk67CallAsk {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; box-sizing: border-box; height: 54px; margin-top: 10px;
+  border-radius: 16px; text-decoration: none; cursor: pointer;
+  font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: -.2px;
+  color: #0b3a5c; background: linear-gradient(165deg, #ffffff 0%, #e6f4ff 100%);
+  border: 2px solid rgba(14, 116, 144, .38);
+  box-shadow: 0 6px 14px -8px rgba(25, 100, 170, .45), inset 0 1px 0 #fff;
+  touch-action: manipulation;
+}
+#rk67CallAsk span { font-size: 19px; line-height: 1; }
+#rk67CallAsk:active { transform: scale(.985); border-color: #0ea5e9; }
+
+/* ── 2단계 비회원 가입 등록 칸 ────────────────────────────────────────────── */
+#rk67GuestForm { margin-top: 12px; }
+#rk67GuestGo {
+  width: 100%; height: 56px; border-radius: 17px; border: 0; cursor: pointer; font-family: inherit;
+  font-size: 18.5px; font-weight: 900; color: #fff;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 55%, #0369a1 100%);
+  box-shadow: 0 12px 24px -10px rgba(2, 100, 170, .8); touch-action: manipulation;
+}
+#rk67GuestGo:active { transform: scale(.98); }
+#rk67GErr { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #b91c1c; }
+
+/* ── 간단 관제 화면 — 기사님이 오는 중인지 안 오는지(출동 상태)만 크게 ──────── */
+/* 관제 화면이 열려 있는 동안엔 하단 4탭·레키 구술·미니 PIP 같은 메뉴를 숨긴다 — 한눈에만 */
+html[data-rk913-ctrl="1"] #rk101Tab,
+html[data-rk913-ctrl="1"] #rkOrb,
+html[data-rk913-ctrl="1"] #rk866Pip { display: none !important; }
+#rk913Ctrl[hidden] { display: none !important; }
+#rk913Ctrl {
+  position: fixed; inset: 0; z-index: 100320; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif; color: #0b2a45;
+  background: linear-gradient(180deg, #f2f9ff 0%, #e2f1ff 52%, #d8ecff 100%);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+#rk913Ctrl .rk913c-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; flex: 0 0 auto; }
+#rk913Ctrl .rk913c-code { font-size: 15px; font-weight: 900; color: #0b3a5c; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .82); border: 1px solid rgba(125, 190, 240, .6); }
+#rk913Ctrl .rk913c-x { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(125, 190, 240, .55); background: rgba(255, 255, 255, .9); color: #0b3a5c; font-size: 18px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
+#rk913Ctrl .rk913c-x:active { transform: scale(.94); }
+#rk913Ctrl .rk913c-main { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; min-height: 0; padding: 4px 0; }
+#rk913Ctrl .rk913c-ring {
+  width: clamp(84px, 26vw, 150px); height: clamp(84px, 26vw, 150px); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #bfe3ff 100%);
+  border: 4px solid rgba(56, 189, 248, .7);
+  box-shadow: 0 14px 30px -12px rgba(2, 100, 170, .65), inset 0 2px 0 #fff;
+  animation: rk913cBreath 1.9s ease-in-out infinite;
+}
+#rk913Ctrl .rk913c-ring span { font-size: clamp(36px, 12vw, 64px); line-height: 1; }
+#rk913Ctrl .rk913c-ring[data-st="ASSIGNED"] { border-color: rgba(16, 185, 129, .8); background: radial-gradient(circle at 50% 40%, #ffffff 0%, #c8f5df 100%); }
+#rk913Ctrl .rk913c-ring[data-st="DONE"] { border-color: rgba(16, 185, 129, .8); animation: none; }
+#rk913Ctrl .rk913c-ring[data-st="CANCEL"] { border-color: rgba(225, 29, 72, .6); background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ffe2e7 100%); animation: none; }
+#rk913Ctrl .rk913c-state { display: inline-block; font-size: 14px; font-weight: 900; color: #075985; padding: 4px 12px; border-radius: 999px; background: rgba(186, 230, 253, .75); border: 1px solid rgba(56, 189, 248, .55); }
+#rk913Ctrl .rk913c-big {
+  margin: 0; font-weight: 900; letter-spacing: -.8px; line-height: 1.18; word-break: keep-all;
+  font-size: clamp(30px, 9.4vw, 64px); color: #0b2a45;
+}
+#rk913Ctrl[data-status="ASSIGNED"] .rk913c-big { color: #065f46; }
+#rk913Ctrl[data-status="DONE"] .rk913c-big { color: #065f46; }
+#rk913Ctrl .rk913c-sub { margin: 0; font-size: clamp(15px, 4.2vw, 22px); font-weight: 700; color: #37587a; line-height: 1.45; word-break: keep-all; max-width: 92%; }
+#rk913Ctrl .rk913c-drv {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 2px;
+  padding: 10px 16px; border-radius: 16px; background: rgba(255, 255, 255, .85); border: 1px solid rgba(125, 190, 240, .55);
+}
+#rk913Ctrl .rk913c-drv[hidden] { display: none !important; }
+#rk913Ctrl .rk913c-drv b { font-size: 18px; font-weight: 900; color: #065f46; }
+#rk913Ctrl .rk913c-drv span { font-size: 14px; font-weight: 700; color: #37587a; }
+#rk913Ctrl .rk913c-drv a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #0ea5e9; color: #fff; font-size: 15px; font-weight: 900; text-decoration: none; }
+#rk913Ctrl .rk913c-ft { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+#rk913Ctrl .rk913c-tel, #rk913Ctrl .rk913c-close {
+  flex: 1 1 0; height: 54px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 17px; font-weight: 900; text-decoration: none; cursor: pointer; touch-action: manipulation;
+}
+#rk913Ctrl .rk913c-tel { background: rgba(255, 255, 255, .9); border: 1.5px solid rgba(14, 116, 144, .38); color: #0b3a5c; }
+#rk913Ctrl .rk913c-close { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 60%, #0369a1 100%); border: 0; color: #fff; box-shadow: 0 10px 20px -10px rgba(2, 100, 170, .8); }
+#rk913Ctrl .rk913c-tel:active, #rk913Ctrl .rk913c-close:active { transform: scale(.98); }
+
+@keyframes rk913cBreath { 0%, 100% { transform: scale(1); box-shadow: 0 14px 30px -12px rgba(2, 100, 170, .55), inset 0 2px 0 #fff; } 50% { transform: scale(1.045); box-shadow: 0 16px 34px -10px rgba(2, 100, 170, .75), inset 0 2px 0 #fff; } }
+@media (prefers-reduced-motion: reduce) { #rk913Ctrl .rk913c-ring { animation: none; } }
+@media (min-width: 900px) {
+  #rk913Ctrl { padding-left: 8vw; padding-right: 8vw; }
+  #rk913Ctrl .rk913c-big { font-size: clamp(44px, 5.6vw, 76px); }
+}
+
+/* ── ⑱ TV 생방송 전체 화면 — 위 채널명만 작게 · 밑에 레키 구슬 하나 ──────────── */
+html[data-rk913-tv="1"] #rk101Tab,
+html[data-rk913-tv="1"] #rkOrb,
+html[data-rk913-tv="1"] #rk866Pip { display: none !important; }
+#rk913Tv[hidden] { display: none !important; }
+#rk913Tv { position: fixed; inset: 0; z-index: 100330; background: #000; overflow: hidden; }
+#rk913Tv .rk913tv-stage { position: absolute; inset: 0; }
+#rk913Tv #rk913TvFrame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; display: block; }
+#rk913Tv .rk913tv-top { position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 2; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#rk913Tv #rk913TvCh { font-family: Pretendard, "Noto Sans KR", sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .3px; color: #fff; padding: 3px 11px; border-radius: 999px; background: rgba(0, 0, 0, .42); text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+#rk913Tv .rk913tv-orbwrap { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 3; display: flex; justify-content: center; pointer-events: none; }
+#rk913Tv .rk913tv-orb { pointer-events: auto; width: 58px; height: 58px; border-radius: 50%; padding: 0; overflow: hidden; cursor: pointer; touch-action: manipulation;
+  border: 2px solid rgba(255, 255, 255, .88); background: radial-gradient(circle at 50% 35%, #e0f2fe 0%, #7dd3fc 55%, #0ea5e9 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .6); }
+#rk913Tv .rk913tv-orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#rk913Tv .rk913tv-orb:active { transform: scale(.94); }

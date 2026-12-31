@@ -6056,6 +6056,25 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* ══ v913 121번 — 음성 출동접수 «말로만 속도전»(증상 → 회원/비회원 → 번호 → 위치 → 접수 → 간단 관제) + «관제 상황 열어줘»
+       · 진행 중인 문답의 답(네/아니요·번호·차종·번호판)을 먼저 받고, «내 차 고장났어·차가 안 움직여·시동이 안 걸려» 같은 말을 넓게 잡는다 → rk-v913-dispatch121.js */
+    try {
+      if (window.__rk913 && typeof window.__rk913.tryHandle === 'function') {
+        var h913 = window.__rk913.tryHandle(text, opts);
+        if (h913) {
+          if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+          if (state.rec) stopRec('cancel');
+          if (state.speaking) stopSpeak(false);
+          state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+          noteActivity(); updateAuto(); updateRekki();
+          addBubble('user', text);
+          state.history.push({ role: 'user', content: text });
+          try { state.lastUserText = text; } catch (e913a) {}
+          finishWithReply(h913.reply || '네!', { intent: h913.intent || 'dispatch913', command: h913.command || 'v121' }, null);
+          return;
+        }
+      }
+    } catch (e913) { try { window.__rk913Err = String(e913); } catch (e913e) {} }
     /* ══ v904 — 70~74번 통합 음성 명령 허브(채팅·음성 «말로 다 한다» 공통 한 줄 입력 → 즉시 매칭·실행)
        · 70 CCTV N개 멀티뷰 · 71 레키로드뷰+도착지 · 72 동의서 서명 직행 / 내역표·견적표 자동 생성
        · 73 단일 조각 분리 팝업(요금표 구간 체크·서명란·견적 금액·내 정보 칸) → rk-v904-hub.js */

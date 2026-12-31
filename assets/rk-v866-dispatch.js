@@ -817,9 +817,9 @@
     var m = id('rk67Modes'); if (!m || m.getAttribute('data-rk866') === '1') return;
     m.setAttribute('data-rk866', '1');
     var a = id('rk67ModeMember'), b = id('rk67ModeGuest'), c = id('rk67ModePersonal');
-    if (a) { var s1 = a.querySelector('small'); if (s1) s1.textContent = '정회원 우선 배정 · 내 차 자동 채움'; }
-    if (b) { var s2 = b.querySelector('small'); if (s2) s2.textContent = '전화번호로 접수 · 1599-4984 통화 접수'; }
-    if (c) { var s3 = c.querySelector('small'); if (s3) s3.textContent = '번호 없이 간단 접수'; }
+    if (a) { var s1 = a.querySelector('small'); if (s1) s1.textContent = '내 차·번호 자동 채움'; }
+    if (b) { var s2 = b.querySelector('small'); if (s2) s2.textContent = '전화번호·차량 가입 등록'; }
+    if (c) { var s3 = c.querySelector('small'); if (s3) s3.textContent = '번호·차량 가입 등록'; }
   }
   function enhance67Stage2(st) {
     var body = id('rk67Body'); if (!body) return;
@@ -849,7 +849,7 @@
         if (phm && !clean(phm.value) && sp.phone) phm.value = sp.phone;
         if (carm && !clean(carm.value) && sp.car) carm.value = sp.car;
         note.innerHTML = '<b>✓ 회원 확인' + (sp.name ? ' · ' + esc(sp.name) : '') + '</b>'
-          + '<em>회원 우선 배정 · 회원 정산 기준으로 접수돼요</em>'
+          + '<em>회원 우선 배정 · 내 차·번호 자동 채움으로 접수돼요</em>'
           + '<div class="rk866-mloc">📍 현재 위치 <span id="rk866MLoc">' + esc(loc67Text() || '확인 중…') + '</span></div>';
       } else {
         note.className = 'rk866-mnotice is-guest';
