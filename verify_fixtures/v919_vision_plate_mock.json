@@ -1,0 +1,195 @@
+{
+ "ok": true,
+ "kind": "multi_vision",
+ "version": "56-125-127-v1",
+ "category": "plate",
+ "categoryLabel": "번호판",
+ "categoryAuto": false,
+ "categoryReason": "manual",
+ "parallel": true,
+ "agentsRequested": 3,
+ "elapsedMs": 401,
+ "elapsedSec": 0.4,
+ "agents": [
+  {
+   "id": "anthropic/claude-opus-5.6",
+   "provider": "anthropic",
+   "ai": "Claude",
+   "model": "claude-opus-5-6",
+   "label": "Claude Opus 5.6",
+   "role": "번호판 OCR",
+   "freeTier": false,
+   "free": false,
+   "vision": true,
+   "ms": 401,
+   "seconds": 0.4,
+   "estKrw": 73,
+   "ok": true,
+   "usd": 0.01,
+   "krw": 15,
+   "krwText": "₩15",
+   "text": "{\"summary\":\"번호판 82가0291 로 판독\",\"plate\":\"82가0291\",\"items\":[\"번호판\"],\"text\":\"82가0291\",\"confidence\":0.95}",
+   "parsed": {
+    "summary": "번호판 82가0291 로 판독",
+    "plate": "82가0291",
+    "items": [
+     "번호판"
+    ],
+    "text": "82가0291",
+    "confidence": 0.95
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 260,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    }
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  },
+  {
+   "id": "openai/gpt-6.1-terra",
+   "provider": "openai",
+   "ai": "GPT",
+   "model": "gpt-6.1-terra",
+   "label": "GPT-6.1 Terra",
+   "role": "번호판 OCR",
+   "freeTier": false,
+   "free": false,
+   "vision": true,
+   "ms": 361,
+   "seconds": 0.4,
+   "estKrw": 18,
+   "ok": true,
+   "usd": 0.0025,
+   "krw": 4,
+   "krwText": "₩4",
+   "text": "{\"summary\":\"번호판은 82가0291\",\"plate\":\"82가0291\",\"items\":[\"번호판\"],\"text\":\"82가0291\",\"confidence\":0.91}",
+   "parsed": {
+    "summary": "번호판은 82가0291",
+    "plate": "82가0291",
+    "items": [
+     "번호판"
+    ],
+    "text": "82가0291",
+    "confidence": 0.91
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 260,
+    "prompt_tokens_details": {}
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  },
+  {
+   "id": "google/gemini-3.1-flash-lite",
+   "provider": "google",
+   "ai": "Gemini",
+   "model": "gemini-3.1-flash-lite",
+   "label": "Gemini 3.1 Flash-Lite",
+   "role": "교차 확인",
+   "freeTier": true,
+   "free": false,
+   "vision": true,
+   "ms": 321,
+   "seconds": 0.3,
+   "estKrw": 5,
+   "ok": true,
+   "usd": 0.00066,
+   "krw": 1,
+   "krwText": "₩1",
+   "text": "{\"summary\":\"번호판 82가0291\",\"plate\":\"82가0291\",\"items\":[\"번호판\"],\"text\":\"82가0291\",\"confidence\":0.93}",
+   "parsed": {
+    "summary": "번호판 82가0291",
+    "plate": "82가0291",
+    "items": [
+     "번호판"
+    ],
+    "text": "82가0291",
+    "confidence": 0.93
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 240,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    }
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  }
+ ],
+ "successCount": 3,
+ "failCount": 0,
+ "summary": "번호판 82가0291 로 판독\n— 3개 AI 통합(Claude · GPT · Gemini) · 의견 일치\n  · GPT: 번호판은 82가0291 / Gemini: 번호판 82가0291",
+ "synthesis": {
+  "summary": "번호판 82가0291 로 판독\n— 3개 AI 통합(Claude · GPT · Gemini) · 의견 일치\n  · GPT: 번호판은 82가0291 / Gemini: 번호판 82가0291",
+  "mainSummary": "번호판 82가0291 로 판독",
+  "mainAi": "Claude",
+  "category": "plate",
+  "consensus": {
+   "count": 3,
+   "total": 3,
+   "ratio": 1,
+   "agree": [
+    "Claude",
+    "GPT",
+    "Gemini"
+   ],
+   "conflict": []
+  },
+  "conflict": [],
+  "fields": {
+   "plate": "82가0291",
+   "text": "82가0291"
+  }
+ },
+ "consensus": {
+  "count": 3,
+  "total": 3,
+  "ratio": 1,
+  "agree": [
+   "Claude",
+   "GPT",
+   "Gemini"
+  ],
+  "conflict": []
+ },
+ "costUsd": 0.01316,
+ "costKrw": 20,
+ "costKrwText": "₩20",
+ "freeFallback": {
+  "used": false,
+  "tried": [],
+  "via": ""
+ },
+ "privacy": {
+  "sensitiveCategory": true,
+  "geminiFreeTier": true,
+  "geminiPaid": false,
+  "notTraining": false,
+  "trainingCaution": true,
+  "scrubBeforeExternalCall": true,
+  "badge": "⚠ Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요",
+  "notices": [
+   "Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요",
+   "번호판·문서는 민감 사진 — 고객 동의를 확인하고, 가능하면 유료(비학습) 등급만 사용하세요"
+  ],
+  "googlePolicy": {
+   "label": "Google Gemini",
+   "paid": "paid_only",
+   "trainsOnInputs": "유료:미사용 / 무료:품질개선에 사용",
+   "retentionDays": null,
+   "zdr": "유료 등급 학습 미사용 · 무료 등급은 품질 개선에 사용됨",
+   "note": "무료 등급(gemini-3.1-flash-lite)은 민감정보 전송 금지 · 유료(gemini-4-neon)만 사용"
+  }
+ },
+ "skipped": []
+}

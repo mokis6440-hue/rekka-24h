@@ -1,0 +1,248 @@
+{
+ "ver": "919",
+ "pass": 46,
+ "fail": 0,
+ "total": 46,
+ "shots": [
+  "01_multi_vision_parallel_412.png",
+  "03_multi_vision_partial_fail_412.png",
+  "04_multi_vision_plate_412.png",
+  "02_multi_doc_compare_412.png",
+  "05_multi_vision_parallel_360.png",
+  "06_multi_doc_compare_360.png",
+  "07_multi_vision_parallel_1280.png",
+  "08_multi_doc_compare_1280.png"
+ ],
+ "results": [
+  {
+   "name": "[412] 0-1 rk-v919-multi-ai.js/.css 로드 · __rkV919 ver 919",
+   "ok": true,
+   "detail": "{'v': '919', 'api': 'https://rekka-ai-proxy.mokis6440.workers.dev', 'hasCss': True, 'hasJs': True}"
+  },
+  {
+   "name": "[412] 126-1 open · view=vision · ok=true · 적재물 카테고리(수동)",
+   "ok": true,
+   "detail": "{'ver': '919', 'open': True, 'view': 'vision', 'loading': False, 'expanded': [], 'histKeys': ['x919'], 'agents': [{'ai': 'Gemini', 'provider': 'google', 'ok': True, 'krwText': '₩1', 'seconds': 1.5, 'ms': 1543, 'errorText': '', 'freeTier': True, 'free': False}, {'ai': 'GPT', 'provider': 'openai', 'ok': True, 'krwText': '₩4', 'seconds': 1.8, 'ms': 1830, 'errorText': '', 'freeTier': False, 'free': False}, {'ai': 'Claude', 'provider': 'anthropic', 'ok': True, 'krwText': '₩15', 'seconds': 2.1, 'ms': 2141, 'errorText': '', 'freeTier': False, 'free': False}], 'ok': True, 'summary': '차량 적재함에 검은색 가전 박스"
+  },
+  {
+   "name": "[412] 126-2 병렬 AI 3개 = Gemini · GPT · Claude (모두 성공)",
+   "ok": true,
+   "detail": "[{'ai': 'Gemini', 'provider': 'google', 'ok': True, 'krwText': '₩1', 'seconds': 1.5, 'ms': 1543, 'errorText': '', 'freeTier': True, 'free': False}, {'ai': 'GPT', 'provider': 'openai', 'ok': True, 'krwText': '₩4', 'seconds': 1.8, 'ms': 1830, 'errorText': '', 'freeTier': False, 'free': False}, {'ai': 'Claude', 'provider': 'anthropic', 'ok': True, 'krwText': '₩15', 'seconds': 2.1, 'ms': 2141, 'errorText': '', 'freeTier': False, 'free': False}]"
+  },
+  {
+   "name": "[412] 126-3 각 AI ₩원 · X.X초 — Gemini ₩1·1.5초 / GPT ₩4·1.8초 / Claude ₩15·2.1초",
+   "ok": true,
+   "detail": "[('₩1', 1.5), ('₩4', 1.8), ('₩15', 2.1)]"
+  },
+  {
+   "name": "[412] 126-4 통합 요약 = \"3개 AI 통합(Gemini · GPT · Claude)\" · 의견 일치",
+   "ok": true,
+   "detail": "차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.\n— 3개 AI 통합(Gemini · GPT · Claude) · 의견 일치\n  · GPT: 적재물은 가전 박스 약 12개, 2단 적재. 낱개 포장 상태 양호. / Claude: 차에 실린 물건은 가전 박스 12개로 보임. 수량 12개, 파손 흔적 없음."
+  },
+  {
+   "name": "[412] 126-5 합계 ₩20 · 카테고리 자동/수동 표시",
+   "ok": true,
+   "detail": "₩20"
+  },
+  {
+   "name": "[412] 125-1 Gemini 무료등급 주의 배지 응답 메타데이터에 포함",
+   "ok": true,
+   "detail": "⚠ Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요"
+  },
+  {
+   "name": "[412] 126-6 출처 칩 3개 — AI 이름 · ₩원 · X.X초 표시",
+   "ok": true,
+   "detail": "[{'txt': 'Gemini무료등급₩1 · 1.5초물건 종류 분류', 'meta': '₩1 · 1.5초', 'ai': 'Gemini', 'fail': False, 'free': True, 'right': 202}, {'txt': 'GPT₩4 · 1.8초박스 수량·검사', 'meta': '₩4 · 1.8초', 'ai': 'GPT', 'fail': False, 'free': False, 'right': 385}, {'txt': 'Claude₩15 · 2.1초박스 수량·검사', 'meta': '₩15 · 2.1초', 'ai': 'Claude', 'fail': False, 'free': False, 'right': 202}]"
+  },
+  {
+   "name": "[412] 126-7 통합 요약 카드 — 가전 박스 12개 · 3개 AI 통합 문구",
+   "ok": true,
+   "detail": "('차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.', '— 3개 AI 통합(Gemini · GPT · Claude) · 의견 일치· GPT: 적재물은 가전 박스 약 12개, 2단 적재. 낱개 포장 상태 양호. / Claude: 차에 실린 물건은 가전 박스 12개로 보임.')"
+  },
+  {
+   "name": "[412] 126-8 무료등급 배지 칩 + 주의 배지 박스(민감 사진 안내)",
+   "ok": true,
+   "detail": "⚠️꼭 확인하세요Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요"
+  },
+  {
+   "name": "[412] 125-2 분류·병렬·합계 태그 — 적재물(차에 실린 물건) · 3개 AI 병렬 동시 · 합계 ₩20",
+   "ok": true,
+   "detail": "['적재물(차에 실린 물건)', '3개 AI 병렬 동시', '직접 선택', '⏱ 2.1초', '합계 ₩20']"
+  },
+  {
+   "name": "[412] 디자인 헌법 — 밝은 흰 카드 · 큰 글씨(요약 ≥17px · 칩 ≥15px)",
+   "ok": true,
+   "detail": "('rgb(255, 255, 255)', 18, 15.5)"
+  },
+  {
+   "name": "[412] 412 전체 화면 꽉 참 · 가로 넘침 0 · 칩 화면 안",
+   "ok": true,
+   "detail": "{'vw': 412, 'vh': 915, 'sw': 412, 'bodySw': 412, 'bodyCw': 412, 'card': {'x': 0, 'y': 0, 'w': 412, 'h': 915}, 'inner': {'x': 12, 'w': 388}, 'chips': [{'x': 27, 'y': 172, 'w': 175, 'h': 93, 'r': 202, 'b': 266, 'sw': 173, 'cw': 173, 'txt': 'Gemini무료등급₩1 · 1.5초물건 종류 분류'}, {'x': 210, 'y': 172, 'w': 175, 'h': 93, 'r': 385, 'b': 266, 'sw': 173, 'cw': 173, 'txt': 'GPT₩4 · 1.8초박스 수량·검사'}, {'x': 27, 'y': 274, 'w': 175, 'h': 93, 'r': 202, 'b': 367, 'sw': 173, 'cw': 173, 'txt': 'Claude₩15 · 2.1초박스 수량·검사'}]}"
+  },
+  {
+   "name": "[412] 126-9 첫 AI 칩 탭 → Gemini 원문 펼침(파싱 요약·JSON 원문 · LIFO 스택 +1)",
+   "ok": true,
+   "detail": "([0], ['x919', 'x919:a:0'], {'hidden': False, 'txt': 'Gemini 원문₩1 · 1.5초 · gemini-3.1-flash-lite무료등급차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.가전 박스적재물테이프사진 속 글자 취급주의 · 파손주의{ \"summary\": \"차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.\", \"items\": [ \"가전 박스\", \"적재물\", \"테'})"
+  },
+  {
+   "name": "[412] 126-10 둘째 AI 칩 탭 → GPT 원문도 펼침(겹침 순서 [0,1])",
+   "ok": true,
+   "detail": "([0, 1], ['x919', 'x919:a:0', 'x919:a:1'])"
+  },
+  {
+   "name": "[412] 126-11 뒤로가기 1번(LIFO) → 마지막에 펼친 GPT 원문만 닫힘(expanded [0])",
+   "ok": true,
+   "detail": "(True, [0], ['x919', 'x919:a:0'])"
+  },
+  {
+   "name": "[412] 126-12 뒤로가기 2번 → Gemini 원문 닫힘(expanded []) · 카드는 유지",
+   "ok": true,
+   "detail": "(True, [], ['x919'])"
+  },
+  {
+   "name": "[412] 126-13 뒤로가기 3번 → 판독 카드 닫힘(open=false · hidden · x919 히스토리 0)",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[412] 01 미리보기 — 칩·통합요약·펼친 원문이 화면 안 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'oTop': 715, 'oBot': 1182, 'bodyBot': 915, 'hidden': False, 'sw': 412}"
+  },
+  {
+   "name": "[412] 126-14 부분 실패 — 성공 2(Gemini·Claude) · 실패 1(GPT) 이어도 ok=true",
+   "ok": true,
+   "detail": "[{'ai': 'Gemini', 'provider': 'google', 'ok': True, 'krwText': '₩1', 'seconds': 0.1, 'ms': 141, 'errorText': '', 'freeTier': True, 'free': False}, {'ai': 'GPT', 'provider': 'openai', 'ok': False, 'krwText': '₩0', 'seconds': 0.2, 'ms': 161, 'errorText': '한도 소진(429)', 'freeTier': False, 'free': False}, {'ai': 'Claude', 'provider': 'anthropic', 'ok': True, 'krwText': '₩15', 'seconds': 0.2, 'ms': 181, 'errorText': '', 'freeTier': False, 'free': False}]"
+  },
+  {
+   "name": "[412] 126-15 실패 칩 = 빨간 표시 + 실패 사유 \"한도 소진(429)\" · ₩0 · 0.2초",
+   "ok": true,
+   "detail": "{'txt': 'GPT₩0 · 0.2초한도 소진(429)', 'fail': True, 'role': '한도 소진(429)'}"
+  },
+  {
+   "name": "[412] 126-16 통합 요약은 성공한 2개 AI 로 — \"2개 AI 통합(Gemini · Claude)\"",
+   "ok": true,
+   "detail": "흰색 5톤 화물차, 앞 범퍼 파손\n— 2개 AI 통합(Gemini · Claude) · 의견 일치\n  · Claude: 5톤 윙바디 차량으로 앞 범퍼 손상 확인"
+  },
+  {
+   "name": "[412] 125-3 번호판 카테고리 = Claude·GPT·Gemini 순서 · 82가0291 통합 요약",
+   "ok": true,
+   "detail": "(['Claude', 'GPT', 'Gemini'], '번호판 82가0291 로 판독\\n— 3개 AI 통합(Claude · GPT · Gemini) · 의견 일치\\n  · GPT: 번호판은 82가0291')"
+  },
+  {
+   "name": "[412] 125-4 번호판 민감 사진 배지 2줄(무료등급 주의 + 고객 동의·유료 등급 안내)",
+   "ok": true,
+   "detail": "{'txt': '⚠️꼭 확인하세요Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요번호판·문서는 민감 사진 — 고객 동의를 확인하고, 가능하면 유료(비학습) 등급만 사용하세요', 'li': 2, 'ai': ['Claude', 'GPT', 'Gemini']}"
+  },
+  {
+   "name": "[412] 닫기(✕) 1탭 — 카드 닫힘 + 펼침까지 한 번에 정리(x919 스택 0)",
+   "ok": true,
+   "detail": "(False, [])"
+  },
+  {
+   "name": "[412] 127-1 문서 모드 · view=doc · Claude·Gemini·GPT Sol 3사 병렬",
+   "ok": true,
+   "detail": "{'ver': '919', 'open': True, 'view': 'doc', 'loading': False, 'expanded': [], 'histKeys': ['x919'], 'agents': [{'ai': 'Claude', 'provider': 'anthropic', 'ok': True, 'krwText': '₩15', 'seconds': 1.6, 'ms': 1622, 'errorText': '', 'freeTier': False, 'free': False}, {'ai': 'Gemini', 'provider': 'google', 'ok': True, 'krwText': '₩10', 'seconds': 1.3, 'ms': 1282, 'errorText': '', 'freeTier': False, 'free': False}, {'ai': 'GPT Sol', 'provider': 'openai', 'ok': True, 'krwText': '₩7', 'seconds': 1.9, 'ms': 1911, 'errorText': '', 'freeTier': False, 'free': False}], 'ok': True, 'summary': '공급가 120,000원 +"
+  },
+  {
+   "name": "[412] 127-2 각 AI ₩원·초 — Claude ₩15·1.6초 / Gemini ₩10·1.3초 / GPT Sol ₩7·1.9초 · 합계 ₩32",
+   "ok": true,
+   "detail": "[('₩15', 1.6), ('₩10', 1.3), ('₩7', 1.9)]"
+  },
+  {
+   "name": "[412] 127-3 통합 비교 요약 — 정답 132,000원 · \"3개 AI 비교(Claude · Gemini · GPT Sol)\" · 의견 일치율",
+   "ok": true,
+   "detail": "('공급가 120,000원 + 부가세 12,000원 = 합계 132,000원입니다.', '— 3개 AI 비교(Claude · Gemini · GPT Sol) · 핵심 숫자 3개 공통 · 의견 일치율 100%· Gemini: 합계 132,000원 (공급가 120,000원 + 세액 12,000원) / GPT Sol: 부가세 포함 합계 132,000원입니다.')"
+  },
+  {
+   "name": "[412] 127-4 공통 핵심 숫자 칩 — 132,000 · 120,000 · 12,000",
+   "ok": true,
+   "detail": "['12,000', '120,000', '132,000']"
+  },
+  {
+   "name": "[412] 127-5 문서 카드 제목·칩 — \"멀티 AI 문서 비교\" · 자동 계산 · 3개 AI 병렬 비교",
+   "ok": true,
+   "detail": "('멀티 AI 문서 비교', ['자동 계산', '3개 AI 병렬 비교', '⏱ 1.9초', '합계 ₩32'])"
+  },
+  {
+   "name": "[412] 127-6 Claude 원문 펼침 — 계산 단계·답·JSON 원문",
+   "ok": true,
+   "detail": "{'hidden': False, 'hasSteps': True, 'hasAnswer': True, 'txt': 'Claude 원문₩15 · 1.6초 · claude-opus-5-6공급가 120,000원 + 부가세 12,000원 = 합계 132,000원입니다.계산·검토 단계120,000 × 10% = 12,000120,000 + 12,000 = 132,000주의점 부가세는 공급가의 10% 기준{ \"answer\": \"공급가 120,000원 + 부가세 12,000원 = 합'}"
+  },
+  {
+   "name": "[412] 127-7 헤더 ← 1번 = 펼친 원문 닫기 · 다시 ← = 카드 닫기(LIFO)",
+   "ok": true,
+   "detail": "(True, [], False, [])"
+  },
+  {
+   "name": "[412] 연동 훅 — /api/multi-vision fetch 응답을 받으면 카드 자동 오픈",
+   "ok": true,
+   "detail": "{'ok': True, 's': True, 'view': 'vision', 'n': 3}"
+  },
+  {
+   "name": "[412] 연동 훅 — /api/vision multi:true 응답은 카드 오픈 · 일반 단일 판독은 카드 안 엶(무회귀)",
+   "ok": true,
+   "detail": "{'multiKind': 'multi_vision', 'afterMultiOpen': True, 'afterMultiView': 'vision', 'afterSingleOpen': False}"
+  },
+  {
+   "name": "[412] 회귀 — v915·v916·v917·v918 모듈·상태 API 정상 유지",
+   "ok": true,
+   "detail": "{'rk915': True, 'rk916': True, 'rk916Docs': True, 'rk917': True, 'rk918': True, 'rk909': True, 'rk913': True, 'st918': True, 'st917': True, 'sw': 412, 'vw': 412, 'bubble': True, 'talk': True}"
+  },
+  {
+   "name": "[412] 회귀 — 기존 화면 가로 넘침 0",
+   "ok": true,
+   "detail": "(412, 412)"
+  },
+  {
+   "name": "[412] 412 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[360] 비전 카드 360 꽉 참 · 가로 넘침 0 · 칩 360 안 · 칩 내부 넘침 0",
+   "ok": true,
+   "detail": "{'vw': 360, 'vh': 700, 'sw': 360, 'bodySw': 360, 'bodyCw': 360, 'card': {'x': 0, 'y': 0, 'w': 360, 'h': 700}, 'inner': {'x': 10, 'w': 340}, 'chips': [{'x': 23, 'y': 170, 'w': 154, 'h': 89, 'r': 177, 'b': 258, 'sw': 152, 'cw': 152, 'txt': 'Gemini무료등급₩1 · 1.5초물건 종류 분류'}, {'x': 184, 'y': 170, 'w': 154, 'h': 89, 'r': 337, 'b': 258, 'sw': 152, 'cw': 152, 'txt': 'GPT₩4 · 1.8초박스 수량·검사'}, {'x': 23, 'y': 265, 'w': 154, 'h': 89, 'r': 177, 'b': 354, 'sw': 152, 'cw': 152, 'txt': 'Claude₩15 · 2.1초박스 수량·검사'}]}"
+  },
+  {
+   "name": "[360] 비전 360 글씨 크기 유지(요약 ≥17px · 칩 ≥14px)",
+   "ok": true,
+   "detail": "{'sum': 17, 'meta': 14.5}"
+  },
+  {
+   "name": "[360] 비전 360 원문 펼침 후에도 가로 넘침 0",
+   "ok": true,
+   "detail": "{'vw': 360, 'vh': 700, 'sw': 360, 'bodySw': 360, 'bodyCw': 360, 'card': {'x': 0, 'y': 0, 'w': 360, 'h': 700}, 'inner': {'x': 10, 'w': 340}, 'chips': [{'x': 23, 'y': 170, 'w': 154, 'h': 89, 'r': 177, 'b': 258, 'sw': 152, 'cw': 152, 'txt': 'Gemini무료등급₩1 · 1.5초물건 종류 분류'}, {'x': 184, 'y': 170, 'w': 154, 'h': 89, 'r': 337, 'b': 258, 'sw': 152, 'cw': 152, 'txt': 'GPT₩4 · 1.8초박스 수량·검사'}, {'x': 23, 'y': 265, 'w': 154, 'h': 89, 'r': 177, 'b': 354, 'sw': 152, 'cw': 152, 'txt': 'Claude₩15 · 2.1초박스 수량·검사'}]}"
+  },
+  {
+   "name": "[360] 문서 카드 360 꽉 참 · 가로 넘침 0 · 칩 360 안",
+   "ok": true,
+   "detail": "{'vw': 360, 'vh': 700, 'sw': 360, 'bodySw': 360, 'bodyCw': 360, 'card': {'x': 0, 'y': 0, 'w': 360, 'h': 700}, 'inner': {'x': 10, 'w': 340}, 'chips': [{'x': 23, 'y': 170, 'w': 154, 'h': 89, 'r': 177, 'b': 258, 'sw': 152, 'cw': 152, 'txt': 'Claude₩15 · 1.6초계산·문서 초안'}, {'x': 184, 'y': 170, 'w': 154, 'h': 89, 'r': 337, 'b': 258, 'sw': 152, 'cw': 152, 'txt': 'Gemini₩10 · 1.3초표·시트·분석'}, {'x': 23, 'y': 265, 'w': 154, 'h': 89, 'r': 177, 'b': 354, 'sw': 152, 'cw': 152, 'txt': 'GPT Sol₩7 · 1.9초분석·문서'}]}"
+  },
+  {
+   "name": "[360] 360 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "[1280] 비전 카드 1280×720 꽉 참 · 칩 3개 한 줄 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'vw': 1280, 'vh': 720, 'sw': 1280, 'bodySw': 1280, 'bodyCw': 1280, 'card': {'x': 0, 'y': 0, 'w': 1280, 'h': 720}, 'inner': {'x': 50, 'w': 1180}, 'chips': [{'x': 69, 'y': 141, 'w': 374, 'h': 93, 'r': 443, 'b': 235, 'sw': 372, 'cw': 372, 'txt': 'Gemini무료등급₩1 · 1.5초물건 종류 분류'}, {'x': 453, 'y': 141, 'w': 374, 'h': 93, 'r': 827, 'b': 235, 'sw': 372, 'cw': 372, 'txt': 'GPT₩4 · 1.8초박스 수량·검사'}, {'x': 837, 'y': 141, 'w': 374, 'h': 93, 'r': 1211, 'b': 235, 'sw': 372, 'cw': 372, 'txt': 'Claude₩15 · 2.1초박스 수량·검사'}]}"
+  },
+  {
+   "name": "[1280] PC 본문 가운데 정렬(최대 1180px)",
+   "ok": true,
+   "detail": "{'x': 50, 'w': 1180}"
+  },
+  {
+   "name": "[1280] 문서 카드 1280 꽉 참 · 칩 3개 한 줄 · 가로 넘침 0",
+   "ok": true,
+   "detail": "{'vw': 1280, 'vh': 720, 'sw': 1280, 'bodySw': 1280, 'bodyCw': 1280, 'card': {'x': 0, 'y': 0, 'w': 1280, 'h': 720}, 'inner': {'x': 50, 'w': 1180}, 'chips': [{'x': 69, 'y': 141, 'w': 374, 'h': 93, 'r': 443, 'b': 235, 'sw': 372, 'cw': 372, 'txt': 'Claude₩15 · 1.6초계산·문서 초안'}, {'x': 453, 'y': 141, 'w': 374, 'h': 93, 'r': 827, 'b': 235, 'sw': 372, 'cw': 372, 'txt': 'Gemini₩10 · 1.3초표·시트·분석'}, {'x': 837, 'y': 141, 'w': 374, 'h': 93, 'r': 1211, 'b': 235, 'sw': 372, 'cw': 372, 'txt': 'GPT Sol₩7 · 1.9초분석·문서'}]}"
+  },
+  {
+   "name": "[1280] 1280 pageerror 0 · console.error 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}

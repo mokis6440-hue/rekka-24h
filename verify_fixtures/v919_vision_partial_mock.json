@@ -1,0 +1,176 @@
+{
+ "ok": true,
+ "kind": "multi_vision",
+ "version": "56-125-127-v1",
+ "category": "vehicle",
+ "categoryLabel": "차량·차종",
+ "categoryAuto": false,
+ "categoryReason": "manual",
+ "parallel": true,
+ "agentsRequested": 3,
+ "elapsedMs": 182,
+ "elapsedSec": 0.2,
+ "agents": [
+  {
+   "id": "google/gemini-3.1-flash-lite",
+   "provider": "google",
+   "ai": "Gemini",
+   "model": "gemini-3.1-flash-lite",
+   "label": "Gemini 3.1 Flash-Lite",
+   "role": "차종·손상 판독",
+   "freeTier": true,
+   "free": false,
+   "vision": true,
+   "ms": 141,
+   "seconds": 0.1,
+   "estKrw": 5,
+   "ok": true,
+   "usd": 0.00066,
+   "krw": 1,
+   "krwText": "₩1",
+   "text": "{\"summary\":\"흰색 5톤 화물차, 앞 범퍼 파손\",\"items\":[\"화물차\",\"범퍼 파손\"],\"confidence\":0.9}",
+   "parsed": {
+    "summary": "흰색 5톤 화물차, 앞 범퍼 파손",
+    "items": [
+     "화물차",
+     "범퍼 파손"
+    ],
+    "confidence": 0.9
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 240,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    }
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  },
+  {
+   "id": "openai/gpt-6.1-terra",
+   "provider": "openai",
+   "ai": "GPT",
+   "model": "gpt-6.1-terra",
+   "label": "GPT-6.1 Terra",
+   "role": "차종·손상 판독",
+   "freeTier": false,
+   "free": false,
+   "vision": true,
+   "ms": 161,
+   "seconds": 0.2,
+   "estKrw": 18,
+   "ok": false,
+   "usd": 0,
+   "krw": 0,
+   "krwText": "₩0",
+   "status": 429,
+   "text": "",
+   "parsed": null,
+   "usage": {},
+   "citations": [],
+   "error": "http_429",
+   "errorText": "한도 소진(429)"
+  },
+  {
+   "id": "anthropic/claude-opus-5.6",
+   "provider": "anthropic",
+   "ai": "Claude",
+   "model": "claude-opus-5-6",
+   "label": "Claude Opus 5.6",
+   "role": "세부 확인",
+   "freeTier": false,
+   "free": false,
+   "vision": true,
+   "ms": 181,
+   "seconds": 0.2,
+   "estKrw": 73,
+   "ok": true,
+   "usd": 0.01,
+   "krw": 15,
+   "krwText": "₩15",
+   "text": "{\"summary\":\"5톤 윙바디 차량으로 앞 범퍼 손상 확인\",\"items\":[\"화물차\",\"범퍼\"],\"confidence\":0.86}",
+   "parsed": {
+    "summary": "5톤 윙바디 차량으로 앞 범퍼 손상 확인",
+    "items": [
+     "화물차",
+     "범퍼"
+    ],
+    "confidence": 0.86
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 260,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    }
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  }
+ ],
+ "successCount": 2,
+ "failCount": 1,
+ "summary": "흰색 5톤 화물차, 앞 범퍼 파손\n— 2개 AI 통합(Gemini · Claude) · 의견 일치\n  · Claude: 5톤 윙바디 차량으로 앞 범퍼 손상 확인",
+ "synthesis": {
+  "summary": "흰색 5톤 화물차, 앞 범퍼 파손\n— 2개 AI 통합(Gemini · Claude) · 의견 일치\n  · Claude: 5톤 윙바디 차량으로 앞 범퍼 손상 확인",
+  "mainSummary": "흰색 5톤 화물차, 앞 범퍼 파손",
+  "mainAi": "Gemini",
+  "category": "vehicle",
+  "consensus": {
+   "count": 2,
+   "total": 2,
+   "ratio": 1,
+   "agree": [
+    "Gemini",
+    "Claude"
+   ],
+   "conflict": []
+  },
+  "conflict": [],
+  "fields": {}
+ },
+ "consensus": {
+  "count": 2,
+  "total": 2,
+  "ratio": 1,
+  "agree": [
+   "Gemini",
+   "Claude"
+  ],
+  "conflict": []
+ },
+ "costUsd": 0.01066,
+ "costKrw": 16,
+ "costKrwText": "₩16",
+ "freeFallback": {
+  "used": false,
+  "tried": [],
+  "via": ""
+ },
+ "privacy": {
+  "sensitiveCategory": false,
+  "geminiFreeTier": true,
+  "geminiPaid": false,
+  "notTraining": false,
+  "trainingCaution": true,
+  "scrubBeforeExternalCall": true,
+  "badge": "⚠ Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요",
+  "notices": [
+   "Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요"
+  ],
+  "googlePolicy": {
+   "label": "Google Gemini",
+   "paid": "paid_only",
+   "trainsOnInputs": "유료:미사용 / 무료:품질개선에 사용",
+   "retentionDays": null,
+   "zdr": "유료 등급 학습 미사용 · 무료 등급은 품질 개선에 사용됨",
+   "note": "무료 등급(gemini-3.1-flash-lite)은 민감정보 전송 금지 · 유료(gemini-4-neon)만 사용"
+  }
+ },
+ "skipped": []
+}

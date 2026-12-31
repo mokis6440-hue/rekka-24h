@@ -1,0 +1,195 @@
+{
+ "ok": true,
+ "kind": "multi_vision",
+ "version": "56-125-127-v1",
+ "category": "cargo",
+ "categoryLabel": "적재물(차에 실린 물건)",
+ "categoryAuto": false,
+ "categoryReason": "manual",
+ "parallel": true,
+ "agentsRequested": 3,
+ "elapsedMs": 2144,
+ "elapsedSec": 2.1,
+ "agents": [
+  {
+   "id": "google/gemini-3.1-flash-lite",
+   "provider": "google",
+   "ai": "Gemini",
+   "model": "gemini-3.1-flash-lite",
+   "label": "Gemini 3.1 Flash-Lite",
+   "role": "물건 종류 분류",
+   "freeTier": true,
+   "free": false,
+   "vision": true,
+   "ms": 1543,
+   "seconds": 1.5,
+   "estKrw": 5,
+   "ok": true,
+   "usd": 0.00066,
+   "krw": 1,
+   "krwText": "₩1",
+   "text": "{\"summary\":\"차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.\",\"items\":[\"가전 박스\",\"적재물\",\"테이프\"],\"text\":\"취급주의 · 파손주의\",\"confidence\":0.92}",
+   "parsed": {
+    "summary": "차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.",
+    "items": [
+     "가전 박스",
+     "적재물",
+     "테이프"
+    ],
+    "text": "취급주의 · 파손주의",
+    "confidence": 0.92
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 240,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    }
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  },
+  {
+   "id": "openai/gpt-6.1-terra",
+   "provider": "openai",
+   "ai": "GPT",
+   "model": "gpt-6.1-terra",
+   "label": "GPT-6.1 Terra",
+   "role": "박스 수량·검사",
+   "freeTier": false,
+   "free": false,
+   "vision": true,
+   "ms": 1830,
+   "seconds": 1.8,
+   "estKrw": 18,
+   "ok": true,
+   "usd": 0.0025,
+   "krw": 4,
+   "krwText": "₩4",
+   "text": "{\"summary\":\"적재물은 가전 박스 약 12개, 2단 적재. 낱개 포장 상태 양호.\",\"items\":[\"가전\",\"박스\",\"적재물\"],\"text\":\"취급주의\",\"confidence\":0.9}",
+   "parsed": {
+    "summary": "적재물은 가전 박스 약 12개, 2단 적재. 낱개 포장 상태 양호.",
+    "items": [
+     "가전",
+     "박스",
+     "적재물"
+    ],
+    "text": "취급주의",
+    "confidence": 0.9
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 260,
+    "prompt_tokens_details": {}
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  },
+  {
+   "id": "anthropic/claude-opus-5.6",
+   "provider": "anthropic",
+   "ai": "Claude",
+   "model": "claude-opus-5-6",
+   "label": "Claude Opus 5.6",
+   "role": "박스 수량·검사",
+   "freeTier": false,
+   "free": false,
+   "vision": true,
+   "ms": 2141,
+   "seconds": 2.1,
+   "estKrw": 73,
+   "ok": true,
+   "usd": 0.01,
+   "krw": 15,
+   "krwText": "₩15",
+   "text": "{\"summary\":\"차에 실린 물건은 가전 박스 12개로 보임. 수량 12개, 파손 흔적 없음.\",\"items\":[\"가전 박스\",\"적재물\"],\"text\":\"취급주의\",\"confidence\":0.88}",
+   "parsed": {
+    "summary": "차에 실린 물건은 가전 박스 12개로 보임. 수량 12개, 파손 흔적 없음.",
+    "items": [
+     "가전 박스",
+     "적재물"
+    ],
+    "text": "취급주의",
+    "confidence": 0.88
+   },
+   "usage": {
+    "prompt_tokens": 1200,
+    "completion_tokens": 260,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0
+    }
+   },
+   "citations": [],
+   "error": "",
+   "errorText": ""
+  }
+ ],
+ "successCount": 3,
+ "failCount": 0,
+ "summary": "차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.\n— 3개 AI 통합(Gemini · GPT · Claude) · 의견 일치\n  · GPT: 적재물은 가전 박스 약 12개, 2단 적재. 낱개 포장 상태 양호. / Claude: 차에 실린 물건은 가전 박스 12개로 보임. 수량 12개, 파손 흔적 없음.",
+ "synthesis": {
+  "summary": "차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.\n— 3개 AI 통합(Gemini · GPT · Claude) · 의견 일치\n  · GPT: 적재물은 가전 박스 약 12개, 2단 적재. 낱개 포장 상태 양호. / Claude: 차에 실린 물건은 가전 박스 12개로 보임. 수량 12개, 파손 흔적 없음.",
+  "mainSummary": "차량 적재함에 검은색 가전 박스 12개가 2단으로 적재되어 있음. 박스 외관 파손 없음.",
+  "mainAi": "Gemini",
+  "category": "cargo",
+  "consensus": {
+   "count": 3,
+   "total": 3,
+   "ratio": 1,
+   "agree": [
+    "Gemini",
+    "GPT",
+    "Claude"
+   ],
+   "conflict": []
+  },
+  "conflict": [],
+  "fields": {
+   "text": "취급주의 · 파손주의"
+  }
+ },
+ "consensus": {
+  "count": 3,
+  "total": 3,
+  "ratio": 1,
+  "agree": [
+   "Gemini",
+   "GPT",
+   "Claude"
+  ],
+  "conflict": []
+ },
+ "costUsd": 0.01316,
+ "costKrw": 20,
+ "costKrwText": "₩20",
+ "freeFallback": {
+  "used": false,
+  "tried": [],
+  "via": ""
+ },
+ "privacy": {
+  "sensitiveCategory": false,
+  "geminiFreeTier": true,
+  "geminiPaid": false,
+  "notTraining": false,
+  "trainingCaution": true,
+  "scrubBeforeExternalCall": true,
+  "badge": "⚠ Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요",
+  "notices": [
+   "Gemini 무료 등급 사용 — 사진 속 번호판·문서 같은 민감정보는 Google 품질개선에 사용될 수 있어요"
+  ],
+  "googlePolicy": {
+   "label": "Google Gemini",
+   "paid": "paid_only",
+   "trainsOnInputs": "유료:미사용 / 무료:품질개선에 사용",
+   "retentionDays": null,
+   "zdr": "유료 등급 학습 미사용 · 무료 등급은 품질 개선에 사용됨",
+   "note": "무료 등급(gemini-3.1-flash-lite)은 민감정보 전송 금지 · 유료(gemini-4-neon)만 사용"
+  }
+ },
+ "skipped": []
+}
