@@ -4,6 +4,8 @@
    · 154 접수 마법사(#rk67) — 지도 3 : 버튼·안내 7 꽉 채우기 · 증상 9칸 크게 ·
           2단계 4버튼(등록 고객·비회원·개인·렉카연대 바로 연결) + ● 내 위치 공유하기
    · 홈 출동접수 카드 하단 — «렉카연대 1599-4984» 가로 꽉 찬 사각 박스 + 홈 오른쪽 위 고정 «≡ 전체»
+   · v914 보정 (사장님 20:33 눈검수) — «≡ 전체» 겹침 0(살짝 위·작게, #rk67 등 오버레이 때 숨김) ·
+          전화 박스 잘림 0 + 공식 슬로건 한 줄 · 접수 지도 중앙 핀 빨간 핀+라이브 빛(#237777)
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ══ 0. 홈 출동접수 카드 — 전화 한 줄 넓은 사각 박스 · 오른쪽 위 «≡ 전체» ═══ */
@@ -22,20 +24,46 @@
 .rk848-bar .rk914-telwide .rk848-phone svg { width: 22px !important; height: 22px !important; display: block; }
 .rk848-bar .rk914-telwide:active { transform: scale(.985); }
 
+/* v914 보정 (사장님 20:33 눈검수) — ① «렉카연대 1599-4984» 박스 잘림 0: 바 높이 auto(54px 박스 + 여백)
+   ② 그 박스 바로 아래 공식 슬로건 한 줄(360px에서도 안 접힘) */
+html[data-rko="home"][data-rk846-theme][data-rk847-txt] #pfDeck .tr-pf-card #rk816sCallWrap > .rk848-bar.rk914-bar {
+  height: auto !important; min-height: 0 !important; max-height: none !important;
+  flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+  padding: 6px 8px 7px !important; gap: 4px !important;
+  overflow: visible !important;
+}
+.rk848-bar .rk914-slogan {
+  display: block !important; flex: 0 0 auto !important;
+  text-align: center !important; white-space: nowrap !important; overflow: visible !important;
+  font: 800 11px/1.15 Pretendard, "Noto Sans KR", -apple-system, sans-serif !important;
+  letter-spacing: -.3px !important; color: #0b4a70 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+}
+@media (max-width: 340px) {
+  .rk848-bar .rk914-slogan { font-size: 10.5px !important; letter-spacing: -.35px !important; }
+}
+/* 제목 «출동접수» — 슬로건까지 늘어난 바 높이만큼 아래 여백을 늘려 사진~바 사이 정중앙 유지 */
+html[data-rko="home"][data-rk846-theme][data-rk847-txt] body #talkRoot #pfDeck .tr-pf-card.is-c > .tr-pf-lb {
+  padding-bottom: 86px !important;
+}
+
+/* v914 보정 — «≡ 전체»: 카드 오른쪽 위 모서리에 닿지 않게 살짝 위로 올리고 크기를 탑 줄에 맞춤 (높이 30 · 위 1px) */
 #rk914HomeAll {
-  position: fixed !important; right: 12px !important; top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
-  z-index: 1400 !important; height: 46px !important; padding: 0 15px 0 12px !important;
-  display: inline-flex !important; align-items: center !important; gap: 6px !important;
-  border-radius: 14px !important; border: 1.6px solid rgba(56, 189, 248, .75) !important;
+  position: fixed !important; right: 10px !important; top: calc(env(safe-area-inset-top, 0px) + 1px) !important;
+  z-index: 1400 !important; height: 30px !important; padding: 0 10px 0 8px !important;
+  display: inline-flex !important; align-items: center !important; gap: 4px !important;
+  border-radius: 11px !important; border: 1.4px solid rgba(56, 189, 248, .75) !important;
   background: linear-gradient(140deg, #ffffff 0%, #e3f3ff 100%) !important; color: #0b4a70 !important;
-  font: 900 15px/1 Pretendard, "Noto Sans KR", -apple-system, sans-serif !important; letter-spacing: -.2px;
-  box-shadow: 0 8px 18px -8px rgba(2, 70, 130, .55), inset 0 1px 0 #ffffff !important;
+  font: 900 13.5px/1 Pretendard, "Noto Sans KR", -apple-system, sans-serif !important; letter-spacing: -.2px;
+  box-shadow: 0 6px 14px -8px rgba(2, 70, 130, .55), inset 0 1px 0 #ffffff !important;
   cursor: pointer; touch-action: manipulation;
 }
 #rk914HomeAll[hidden] { display: none !important; }
 #rk914HomeAll:active { transform: scale(.95); }
 #rk914HomeAll .rk914-ha-ic { display: inline-flex; align-items: center; }
-#rk914HomeAll .rk914-ha-ic svg { width: 19px !important; height: 19px !important; display: block; }
+#rk914HomeAll .rk914-ha-ic svg { width: 15px !important; height: 15px !important; display: block; }
+/* 접수 창(#rk67) 등 오버레이가 열리면 «≡ 전체» 숨김 — 오른쪽 위 ● LIVE·🔇 뒤로 비쳐 보이지 않게 */
+html[data-rk67="1"] #rk914HomeAll { display: none !important; }
 
 /* ══ 152. 자체 보관함 — 글씨 전체 크게 · 화면 가득 · 밝고 화사하게 ══════════ */
 #rk101Vault.rk101-screen { padding: 0 !important; }
@@ -194,4 +222,52 @@ html[data-rk67="1"] body #rk67 #rk67ModeCall { background: linear-gradient(150de
   html[data-rk67="1"] body #rk67 #rk67ShareLoc.is-big { height: 48px !important; min-height: 48px !important; font-size: 18px !important; }
   html[data-rk67="1"] body #rk67 #rk67Body > #rk67Modes { margin: 0 0 6px !important; }
   .rk67-foot { gap: 6px; }
+}
+
+/* ══ v914 보정 (#237777 «지도핀변경») — 접수 지도 중앙 핀(#gnPin)을 빨간 핀 + 라이브 빛으로 ══
+   149번 관제 빨간 핀(#ef4444 · 빛 번짐)과 같은 톤 · 핀 꼬리 끝이 지도 한가운데(현위치)를 찍는다
+   · 그림: assets/rk-v914-pin-red.svg (빨간 광택 핀 + 머리 가운데 라이브 불빛이 숨쉬듯 반짝)
+   · 빨간 라이브 파장 링 두 겹이 핀 머리 둘레에서 번져 나간다 */
+html body #goNow .gn-map-pin#gnPin {
+  width: 44px !important; height: 56px !important;
+  margin: -56px 0 0 -22px !important;      /* 핀 꼬리 끝(bottom center) = 현위치 */
+  border-radius: 0 !important; border: 0 !important; padding: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  overflow: visible !important; pointer-events: auto !important;
+  animation: none !important;
+}
+html body #goNow .gn-map-pin#gnPin > img {
+  width: 100% !important; height: 100% !important; max-width: none !important;
+  object-fit: contain !important; object-position: 50% 100% !important;
+  border-radius: 0 !important; background: transparent !important;
+  transform: none !important; animation: none !important;
+  filter: drop-shadow(0 4px 6px rgba(90, 8, 16, .36)) drop-shadow(0 0 9px rgba(239, 68, 68, .42)) !important;
+}
+html body #goNow .gn-map-pin#gnPin::before,
+html body #goNow .gn-map-pin#gnPin::after {
+  content: "" !important; display: block !important; position: absolute !important;
+  left: 50% !important; top: 28px !important; width: 60px !important; height: 60px !important;
+  margin: -30px 0 0 -30px !important; border-radius: 50% !important;
+  border: 1.6px solid rgba(239, 68, 68, .58) !important;
+  background: transparent !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, .46), inset 0 0 10px rgba(239, 68, 68, .18) !important;
+  animation: rk914PinLive 2.3s ease-out infinite !important; pointer-events: none !important;
+  z-index: -1 !important;                /* 핀 그림 뒤에서 번져 나가는 빛 링(핀 몸체는 가리지 않는다) */
+}
+html body #goNow .gn-map-pin#gnPin::after { animation-delay: 1.15s !important; }
+@keyframes rk914PinLive {
+  0% { transform: scale(.72); opacity: .80; }
+  70% { opacity: .16; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+/* 핀을 눌렀을 때(is-wave)도 파란 테 → 빨간 빛으로 (흰 파장은 라이브 링이 맡는다) */
+html body #goNow .gn-map-pin#gnPin.is-wave { animation: none !important; box-shadow: none !important; }
+html body #goNow .gn-map-pin#gnPin.is-wave::before,
+html body #goNow .gn-map-pin#gnPin.is-wave::after {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 18px rgba(239, 68, 68, .85), inset 0 0 8px rgba(239, 68, 68, .3) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #goNow .gn-map-pin#gnPin::before,
+  html body #goNow .gn-map-pin#gnPin::after { animation: none !important; opacity: .5 !important; }
 }

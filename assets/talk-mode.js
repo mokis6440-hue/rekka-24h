@@ -15,6 +15,8 @@
      출동접수(지도 중앙 #gnPin) · 경로 지도 핀 · 멀티 지도 핀 · 내 위치 핀 전부 공식 레키로 교체 */
   /* v909 (#234580 «모든지도 레키삭제») — 지도 마커의 레키 핀/아이콘 전부 제거 → 깨끗한 기본 지도 핀(파란 핀+흰 점)만 */
   var REKKI_PIN_IMG = 'assets/rk-v909-pin.svg?v=910';
+  /* v914 보정 (#237777 «지도핀변경») — 출동접수 지도 중앙 핀(#gnPin)만 빨간 핀 + 라이브 빛(149번 관제 빨간 핀 #ef4444 톤) */
+  var REKKI_PIN_CENTER = 'assets/rk-v914-pin-red.svg?v=914';
   var IDLE_MS = 4500;                    /* 대화 끝나고 위 화면이 다시 내려오는 무입력 시간 */
   var DEFAULT_LOC = { lat: 37.3345, lng: 126.8636, name: '경기 안산시 상록구 부곡동' };
   var YT_DEFAULT_Q = '실시간 인기 뉴스 라이브';     /* v837 — "유튜브 열어줘"처럼 검색어가 없을 때 기본 추천: 비난 영상(긴급출동 렉카) 대신 최신 라이브 뉴스 */
@@ -25347,7 +25349,7 @@
         html += gnTileHtml(z, tx, ty, wx, left, top);
       }
     }
-    html += '<span class="gn-map-pin" id="gnPin" aria-hidden="true"><img src="' + REKKI_PIN_IMG + '" alt=""></span>';
+    html += '<span class="gn-map-pin" id="gnPin" aria-hidden="true"><img src="' + REKKI_PIN_CENTER + '" alt=""></span>';
     /* v816g ⑤ — 레키 핀 바로 위 «누르면 바로 출동합니다» 말풍선(항상 선명 · 탭 시 파장 변화색 + 출동합니다 미니 탭) */
     html += '<span class="gn-pin-bubble" id="gnPinBubble" aria-hidden="true">누르면 바로 출동합니다</span>';
     html += '<span class="gn-map-tag" id="gnMapTag">내 위치</span>';

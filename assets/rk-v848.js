@@ -82,7 +82,9 @@
        «● 24시 접수» 삭제(카드 자체를 누르면 출동접수로 진입) · «≡ 전체» 는 홈 오른쪽 위 고정 버튼(#rk914HomeAll)으로 이동
        · 남은 것은 «전화 아이콘 + 렉카연대 1599-4984» 가로 꽉 찬 사각 박스 버튼 하나 */
     bar.innerHTML = ''
-      + '<a class="rk848-cell rk848-c2 rk914-telwide" id="rk848CellTel" href="tel:15994984" aria-label="렉카연대 1599-4984 — 눌러서 바로 전화 걸기"><span class="rk848-phone" aria-hidden="true">' + IC.handset + '</span><span>렉카연대 1599-4984</span></a>';
+      + '<a class="rk848-cell rk848-c2 rk914-telwide" id="rk848CellTel" href="tel:15994984" aria-label="렉카연대 1599-4984 — 눌러서 바로 전화 걸기"><span class="rk848-phone" aria-hidden="true">' + IC.handset + '</span><span>렉카연대 1599-4984</span></a>'
+      /* v914 보정 — 전화 박스 바로 아래 공식 슬로건 한 줄 */
+      + '<span class="rk914-slogan" id="rk914Slogan">미래를 보다, 현실을 산다. 편리함을 내 손에.</span>';
     w.appendChild(bar);
     var tel = q('#rk848CellTel', bar);
     if (tel && !tel.__rkTelKeep) {
@@ -97,6 +99,22 @@
     S.home.barBuilt++;
   }
 
+  /* v914 보정 — 홈 위젯 위로 오버레이/시트가 열렸으면 «≡ 전체» 숨김
+     (접수 마법사 #rk67 → html[data-rk67="1"] · 자체 보관함 .rk101-screen · 전체 메뉴 #rk823All · 전국관제 #rkpb-root.on) */
+  function homeOverlayOn() {
+    try {
+      if (document.documentElement.getAttribute('data-rk67') === '1') return true;
+      var screens = document.querySelectorAll('.rk101-screen:not([hidden]), #rk101Detail:not([hidden]), #rk823All:not([hidden])');
+      for (var i = 0; i < screens.length; i++) {
+        var cs = getComputedStyle(screens[i]);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden') return true;
+      }
+      var pb = id('rkpb-root');
+      if (pb && pb.classList.contains('on')) return true;
+    } catch (e) {}
+    return false;
+  }
+
   /* v914 — 홈 화면 오른쪽 맨 위 고정 «≡ 전체» 버튼 (기존 전체 메뉴 열기 기능 그대로) */
   function ensureHomeAll() {
     var b = id('rk914HomeAll');
@@ -107,6 +125,10 @@
       b.innerHTML = '<span class="rk914-ha-ic" aria-hidden="true">' + IC.menu3 + '</span><span>전체</span>';
       b.addEventListener('click', function (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        /* v914 보정 — 카드 안 #rk823AllBtn 을 .click() 하면 카드 캡처 핸들러가 접수 창(#rk67)을 가로챈다
+           → «전체 메뉴» 는 __rk823.openAll() 로 바로 연다 (실패시에만 옛 버튼 클릭) */
+        var p823 = window.__rk823;
+        if (p823 && typeof p823.openAll === 'function') { try { p823.openAll(); return; } catch (e1) {} }
         var a = id('rk823AllBtn'); if (a) a.click();
       });
       (document.body || document.documentElement).appendChild(b);
@@ -115,6 +137,7 @@
     try { on = String(talkState().view || '') === 'home'; } catch (e1) {}
     try {
       var hide = !on || document.documentElement.classList.contains('rk71-min');
+      if (!hide && homeOverlayOn()) hide = true;
       if (b.hidden !== hide) b.hidden = hide;
     } catch (e2) {}
     return b;

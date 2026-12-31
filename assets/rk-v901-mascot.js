@@ -128,11 +128,11 @@
 
   /* ── 63. 5대 서비스 메뉴 — v904: v3 활동모션 정지컷 + v2 유지 2종 ──────── */
   var SVC = {
-    '정비': BASE + 'engine_repair.webp?v=904',      /* 고장·정비 — v3 엔진 정비 */
+    '정비': BASE + 'rekki_wrench_hero.webp?v=914',   /* 고장·정비 — v914 (#237775 «배경없는거로»): 사진 배경 있던 engine_repair → 배경 없는(투명) 레키 렌치 히어로 */
     '방전': BASE + 'svc_battery.webp?v=901',        /* 배터리 — v2 유지 */
     '빵구': BASE + 'tire_puncture.webp?v=904',      /* 타이어 펑크 — v3 타이어 펑크 */
     '비상급유': BASE + 'fuel_delivery.webp?v=904',  /* 연료·급유 — v3 비상 급유 */
-    '구난': BASE + 'mud_rescue.webp?v=904',         /* 전복·구난 — v3 진흙탕 구난 */
+    '구난': BASE + 'rekki_crane_lift.webp?v=914',    /* 전복·구난 — v914 (#237775 «배경없는거로»): 초록 산·도로 배경 mud_rescue → 배경 없는(투명) 레키 크레인 인양 */
     '견인': BASE + 'svc_tow.webp?v=901',            /* 견인 — v2 유지 */
     '사고': BASE + 'accident_scene.webp?v=904',     /* 사고 — 사고 현장 안전삼각대·손짓 레키 */
     '잠금해제': BASE + 'lock_key.webp?v=904',       /* 잠금·키 — 문 열어 주는 레키 */
