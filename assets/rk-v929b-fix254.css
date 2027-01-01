@@ -77,7 +77,7 @@ html body #rk101Profile .rk101-pbody{ padding: 0 12px 18px !important; }
 #rk928Cargo .rk928cg-x:active{ transform: scale(.96); }
 #rk928Cargo .rk928cg-body{
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain; padding: 4px 14px 18px;
+  overscroll-behavior: contain; padding: 6px 14px 18px;
 }
 #rk928Cargo .rk928cg-sec{ margin-top: 14px; }
 #rk928Cargo .rk928cg-lb{
@@ -174,11 +174,13 @@ html body #rk101Profile .rk101-pbody{ padding: 0 12px 18px !important; }
   margin: 14px 0 0; padding: 10px 12px; border-radius: 13px; background: rgba(255, 255, 255, .78);
   border: 1px solid #d6ecfb; font-size: 12px; font-weight: 700; color: #5b7a98; line-height: 1.5; word-break: keep-all;
 }
+/* v929b (254번 사장님 지시 #250352·#250371) — 예상 운송료 금액 박스를 제목 바로 아래 맨 위 고정
+   (본문만 스크롤 · 금액 박스는 항상 보임 · 하단 내비 바 간섭 0) */
 #rk928Cargo .rk928cg-res{
-  flex: 0 0 auto; margin: 0; padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
-  border-radius: 0; border: 0; border-top: 2px solid #fcd34d;
+  flex: 0 0 auto; position: relative; z-index: 3; margin: 0; padding: 10px 14px 10px;
+  border-radius: 0; border: 0; border-bottom: 2px solid #fcd34d;
   background: linear-gradient(135deg, #fff7d6 0%, #ffedb0 100%);
-  box-shadow: 0 -10px 24px -18px rgba(146, 100, 12, .55);
+  box-shadow: 0 10px 20px -16px rgba(146, 100, 12, .55);
 }
 #rk928Cargo .rk928cg-res .r1{ display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 #rk928Cargo .rk928cg-res .r1 span{ font-size: 14px; font-weight: 900; color: #7c5a12; white-space: nowrap; }
@@ -250,6 +252,9 @@ html body #rk860sMyCar #rk860sMyJoin{ padding-bottom: 6px; }
 @media (max-width: 379px){
   #rk928Cargo .rk928cg-ton{ height: 44px; font-size: 14px; }
   #rk928Cargo .rk928cg-car{ height: 44px; font-size: 13px; }
+  /* 360 폭에서도 5톤 «단축·6.2m / 플러스축·7.3m / 초장축·8.5m» 3버튼이 한 줄에 — 글씨 잘림 0 (여유 없으면 flex-wrap 로 두 줄) */
+  #rk928Cargo .rk928cg-len{ height: 44px; padding: 0 4px; font-size: 14px; letter-spacing: -.4px; }
+  #rk928Cargo .rk928cg-item{ height: 44px; padding: 0 9px; font-size: 14px; }
   #rk928Cargo .rk928cg-hd .ttl b{ font-size: 18px; }
   #rk928Cargo .rk928cg-res .r1 b{ font-size: 25px; }
   html body #rk860sMyCar .rk44-h1{ font-size: 23px !important; }

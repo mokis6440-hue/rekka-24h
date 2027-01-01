@@ -644,7 +644,7 @@
     '1.25': [['short', '단축 · 3.1m', 1.00], ['long', '장축 · 4.0m', 1.06]],
     '2.5':  [['short', '단축 · 4.2m', 1.00], ['long', '장축 · 5.0m', 1.08]],
     '3.5':  [['short', '단축 · 4.5m', 1.00], ['long', '장축 · 5.4m', 1.08]],
-    '5':    [['short', '단축 · 6.2m', 1.00], ['plus', '플러스축 · 7.3m', 1.10], ['plusx', '플러스축차 · 7.3m', 1.16]],
+    '5':    [['short', '단축 · 6.2m', 1.00], ['plus', '플러스축 · 7.3m', 1.10], ['longx', '초장축 · 8.5m', 1.16]],
     '8.5':  [['short', '단축 · 6.2m', 1.00], ['long', '장축 · 9.2m', 1.08]],
     '11':   [['short', '단축 · 9.0m', 1.00], ['long', '초장축 · 10.1m', 1.08]],
     '25':   [['short', '단축 · 10.1m', 1.00], ['long', '초장축 · 13.0m', 1.10]]
@@ -709,6 +709,10 @@
       + '<header class="rk928cg-hd"><span class="ico" aria-hidden="true">' + cgBadge('rkV928CgTruckG', '#fbbf24', '#f59e0b', CG_TRUCK_GLYPH) + '</span>'
       +   '<span class="ttl"><b>톤수·거리별 운송료 조회</b><em>화물차 기사님 전용 · 참고 운송료 계산</em></span>'
       +   '<button type="button" class="rk928cg-x" id="rk928CargoX" aria-label="운송료 조회 닫기">✕</button></header>'
+      /* v929b (254번 사장님 지시 #250352·#250371) — 예상 운송료 금액 박스를 제목 바로 아래(맨 위) 고정 */
+      + '<div class="rk928cg-res"><div class="r1"><span>예상 운송료 <em>VAT 별도</em></span><b id="rk928CargoTotal" aria-live="polite">0원</b></div>'
+      +   '<div class="r1b"><span>VAT 포함 (10%)</span><b id="rk928CargoVat">0원</b></div>'
+      +   '<div class="r2" id="rk928CargoSub"></div></div>'
       + '<div class="rk928cg-body">'
       + '<div class="rk928cg-sec"><div class="rk928cg-lb">① 톤수</div><div class="rk928cg-tons" role="group" aria-label="톤수 선택">'
       + TONS.map(function (t) { return '<button type="button" class="rk928cg-ton" data-ton="' + t + '" aria-pressed="false">' + t + '톤</button>'; }).join('')
@@ -739,9 +743,6 @@
       +   '<div class="rk928cg-rate2"><button type="button" id="rk928CargoRestore">참고 단가 복원</button><span class="rk928cg-ratehint" id="rk928CargoRateHint"></span></div></div>'
       + '<p class="rk928cg-note" id="rk928CargoNote"></p>'
       + '</div>'
-      + '<div class="rk928cg-res"><div class="r1"><span>예상 운송료 <em>VAT 별도</em></span><b id="rk928CargoTotal" aria-live="polite">0원</b></div>'
-      +   '<div class="r1b"><span>VAT 포함 (10%)</span><b id="rk928CargoVat">0원</b></div>'
-      +   '<div class="r2" id="rk928CargoSub"></div></div>'
       + '</section>';
     (document.body || H).appendChild(el);
     el.addEventListener('click', function (e) {
