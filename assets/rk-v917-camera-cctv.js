@@ -35,10 +35,13 @@
 
   var S = {
     ticks: 0, err: '',
-    cctv: { on: false, fs: false, fsPushed: false, splits: 0, caps: 0, toasts: 0, recClicks: 0, captures: [], lastCapAt: 0 },
+    cctv: { on: false, fs: false, fsPushed: false, splits: 0, caps: 0, toasts: 0, recClicks: 0, captures: [], lastCapAt: 0, mainName: '' },
     simRec: { on: false, startAt: 0, timer: 0, sec: 'hw' },
     paused: false,
     zoom: { main: 1, fs: 1 }, zoomAt: 0, ignoreClickUntil: 0,
+    /* 252 — 핀치줌 이동(팬) · 전체 세로 화면 비율(꽉 채움 fill ↔ 화면 맞춤 fit) */
+    pan: { main: { x: 0, y: 0 }, fs: { x: 0, y: 0 } },
+    fsFit: 'fill', fsUi: 0, fsFitToggles: 0,
     prefs: { split: '6', alert: '20', keep: '30' },
     sheetOpen: false,
     cam: { open: false, modesBuilt: 0, shotAt: 0, autoAt: 0, saved: 0, lastSaveAt: 0, lastAutoN: 0, chipUntil: 0, chipMode: '', chipN: 0, analyses: 0 },
@@ -117,6 +120,9 @@
     if (wasTop) { try { history.back(); } catch (e) {} }
     return true;
   }
+  /* 252 — 화면에서 직접 닫은 겹(전체화면 탭·✕ 닫기)을 «히스토리와 함께» 걷어낸다.
+     예전처럼 stkDropQuiet 으로 조용히 빼면 히스토리 d 값이 남아 다음 뒤로가기가 먹통이 됐다. */
+  function stkRemoveQuietSync(key) { return stkRemove(key); }
 
   /* ── 환경 감지 ─────────────────────────────────────────────────────────── */
   function talkState() { try { return (window.__talk && window.__talk.state) || {}; } catch (e) { return {}; } }
@@ -273,13 +279,15 @@
       }
       if (!id('rk917ZoomBadge')) {
         var zb = document.createElement('div'); zb.id = 'rk917ZoomBadge'; zb.hidden = true; zb.setAttribute('role', 'status');
-        root.appendChild(zb);
+        /* 252 — 전체 세로 화면(z 100010) 위에도 보이도록 body 에 붙인다(예전엔 root 안이라 가려졌다) */
+        (document.body || root).appendChild(zb);
       }
       root.addEventListener('click', onCctvClickCapture, true);
       attachCctvPinch(root);
     }
     var fs = id('rk869Fs');
     if (fs && !fs.__rk917) { fs.__rk917 = 1; attachFsPinch(fs); }
+    if (fs) ensureFsUi(fs);
     applySplitClass();
     syncCctvChrome();
   }
@@ -337,21 +345,27 @@
         if (pb.hidden) pb.hidden = false;
       } else if (!pb.hidden) pb.hidden = true;
     }
+    /* 252 — 작은 창 → 메인 승격으로 메인 주인이 바뀜 → 그 타일에 묻어 있던 확대/이동 초기화 */
+    var mn = ''; try { var mt0 = mainTile(); mn = mt0 ? ((mt0.__item && mt0.__item.name) || '') : ''; } catch (eMn0) {}
+    if (mn !== S.cctv.mainName) { S.cctv.mainName = mn; S.zoom.main = 1; S.pan.main.x = 0; S.pan.main.y = 0; }
     /* 메인 타일 핀치줌 반영(로테이션 후에도 유지) */
     applyZoom('main');
     /* 전체화면 LIFO 동기화 */
     var fsOpen = !!(st && st.fs && st.fs.open);
     if (fsOpen && !S.cctv.fs) {
-      S.cctv.fs = true; S.zoom.fs = 1;
+      S.cctv.fs = true; S.zoom.fs = 1; S.pan.fs.x = 0; S.pan.fs.y = 0;
+      syncFsFitUi();
       if (!stkHas(FS_KEY)) {
         S.cctv.fsPushed = true;
-        stkPush(FS_KEY, function () { S.cctv.fsPushed = false; try { C.closeFs(); } catch (e1) {} S.cctv.fs = false; });
+        stkPush(FS_KEY, function () { S.cctv.fsPushed = false; try { C.closeFs(); } catch (e1) {} S.cctv.fs = false; S.zoom.fs = 1; S.pan.fs.x = 0; S.pan.fs.y = 0; });
       }
     } else if (!fsOpen && S.cctv.fs) {
-      S.cctv.fs = false; S.zoom.fs = 1;
-      if (S.cctv.fsPushed) { stkDropQuiet(FS_KEY); S.cctv.fsPushed = false; }
-      resetZoom('fs');
+      /* 252 — 탭·✕ 로 닫힌 경우: 스택 겹을 «히스토리와 함께» 걷어낸다(예전엔 조용히 빼서 뒤로가기가 먹통) */
+      S.cctv.fs = false; S.zoom.fs = 1; S.pan.fs.x = 0; S.pan.fs.y = 0;
+      if (S.cctv.fsPushed) { stkRemoveQuietSync(FS_KEY); S.cctv.fsPushed = false; }
+      applyZoom('fs');
     }
+    if (fsOpen) applyZoom('fs');
   }
 
   function setRoad(i) {
@@ -388,15 +402,16 @@
   function openFull() {
     var C = rk869(); if (!C) return false;
     var sec = curSecOf();
+    S.zoom.fs = 1; S.pan.fs.x = 0; S.pan.fs.y = 0;
     var ok = false; try { ok = C.openFs(sec, 0); } catch (e) {}
-    if (ok) { S.zoom.fs = 1; }
+    if (ok) { syncFsFitUi(); applyZoom('fs'); }
     return !!ok;
   }
   function closeFull() {
     var C = rk869(); if (!C) return false;
     var ok = false; try { ok = C.closeFs(); } catch (e) {}
-    if (S.cctv.fsPushed) { stkDropQuiet(FS_KEY); S.cctv.fsPushed = false; }
-    S.cctv.fs = false; resetZoom('fs');
+    if (S.cctv.fsPushed) { stkRemoveQuietSync(FS_KEY); S.cctv.fsPushed = false; }
+    S.cctv.fs = false; S.zoom.fs = 1; S.pan.fs.x = 0; S.pan.fs.y = 0; applyZoom('fs');
     return !!ok;
   }
 
@@ -524,26 +539,63 @@
     });
   }
 
-  /* ── 핀치줌(1×~3×) — 메인 타일 · 전체화면 ──────────────────────────────── */
+  /* ── 핀치줌(1×~3×) + 이동(팬) — 메인 타일 · 전체 세로 화면 ────────────────
+     252 — ① 두 손가락 확대/축소  ② 한 손가락 끌어 이동(넘친 쪽만, 끝에서 멈춤)
+           ③ 전체 세로 화면 기본 «꽉 채움(cover)» · [화면 맞춤] 토글 = contain   */
   function curZoom(kind) { return kind === 'fs' ? S.zoom.fs : S.zoom.main; }
+  function curPan(kind) { return kind === 'fs' ? S.pan.fs : S.pan.main; }
+  function resetPan(kind) { var p = curPan(kind); p.x = 0; p.y = 0; }
   function setZoom(kind, z) {
     z = clamp(z, 1, 3);
     if (Math.abs(z - 1) < 0.03) z = 1;
     S.zoom[kind === 'fs' ? 'fs' : 'main'] = z;
+    if (z === 1) resetPan(kind);
     S.zoomAt = now();
     applyZoom(kind);
     showZoomBadge(z);
     return z;
   }
   function resetZoom(kind) {
-    S.zoom[kind === 'fs' ? 'fs' : 'main'] = 1; applyZoom(kind);
+    S.zoom[kind === 'fs' ? 'fs' : 'main'] = 1; resetPan(kind); applyZoom(kind);
+  }
+  /* 영상 원본 크기(동영상 videoWidth · 정지컷 naturalWidth) */
+  function mediaDimsOf(v, im) {
+    try {
+      if (v && !v.hidden && v.videoWidth > 0 && v.videoHeight > 0) return { w: v.videoWidth, h: v.videoHeight };
+      if (im && !im.hidden && im.naturalWidth > 0 && im.naturalHeight > 0) return { w: im.naturalWidth, h: im.naturalHeight };
+    } catch (e0) {}
+    return null;
+  }
+  function fsDims() { return mediaDimsOf(id('rk869FsVid'), id('rk869FsImg')); }
+  function mainDims() { var t = mainTile(); if (!t) return null; return mediaDimsOf(q('video', t), q('img', t)); }
+  /* 이동 한계(px) — 영상이 화면 밖으로 빈 곳을 남기지 않는 선까지 */
+  function panBounds(kind) {
+    var W = 0, H = 0, d = null;
+    if (kind === 'fs') {
+      W = window.innerWidth || 0; H = window.innerHeight || 0; d = fsDims();
+    } else {
+      var t = mainTile(); if (!t) return { x: 0, y: 0 };
+      var m = q('.rk869-media', t); if (!m) return { x: 0, y: 0 };
+      var r = m.getBoundingClientRect(); W = r.width; H = r.height; d = mainDims();
+    }
+    if (!d || !W || !H) return { x: 0, y: 0 };
+    var z = curZoom(kind);
+    var sx = W / d.w, sy = H / d.h;
+    var base = (kind === 'fs' && S.fsFit !== 'fit') ? Math.max(sx, sy) : Math.min(sx, sy);
+    var cw = d.w * base * z, ch = d.h * base * z;
+    return { x: Math.max(0, (cw - W) / 2), y: Math.max(0, (ch - H) / 2) };
   }
   function applyZoom(kind) {
     var z = curZoom(kind);
-    var tf = (z && z !== 1) ? ('scale(' + z + ')') : '';
+    var p = curPan(kind);
+    var b = panBounds(kind);
+    p.x = clamp(p.x, -b.x, b.x); p.y = clamp(p.y, -b.y, b.y);
+    var moved = (Math.abs(p.x) > 0.5 || Math.abs(p.y) > 0.5);
+    if (!moved) { p.x = 0; p.y = 0; }
+    var tf = '';
+    if (z !== 1 || moved) tf = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)' + (z !== 1 ? (' scale(' + z + ')') : '');
     if (kind === 'fs') {
-      var fv = id('rk869FsVid'), fi = id('rk869FsImg');
-      [fv, fi].forEach(function (el) { if (el && el.style.transform !== tf) el.style.transform = tf; });
+      [id('rk869FsVid'), id('rk869FsImg')].forEach(function (el) { if (el && el.style.transform !== tf) el.style.transform = tf; });
     } else {
       var t = mainTile(); if (!t) return;
       var m = q('.rk869-media', t);
@@ -558,39 +610,172 @@
     S._zbt = setTimeout(function () { try { b.hidden = true; } catch (e) {} }, 1100);
   }
   function tdist(t) { try { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); } catch (e) { return 0; } }
+
+  /* ── 전체 세로 화면 UI(252): [화면 맞춤 ↔ 꽉 채움] 토글 + 안내 ───────────── */
+  function ensureFsUi(fs) {
+    if (!fs) return;
+    if (!id('rk917FsBar')) {
+      var bar = document.createElement('div');
+      bar.id = 'rk917FsBar'; bar.className = 'rk917-fsbar';
+      bar.innerHTML = '<span class="rk917-fshint" id="rk917FsHint">두 손가락 확대 · 끌어서 이동</span>'
+        + '<button type="button" class="rk917-fsfit" id="rk917FsFit" aria-pressed="false" aria-label="영상을 원본 비율로 전체 보기">화면 맞춤</button>';
+      fs.appendChild(bar);
+      S.fsUi = 1;
+    }
+    var btn = id('rk917FsFit');
+    if (btn && !btn.__rk917) {
+      btn.__rk917 = 1;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        setFsFit(S.fsFit === 'fit' ? 'fill' : 'fit', true);
+      });
+    }
+    syncFsFitUi();
+  }
+  function syncFsFitUi() {
+    var fs = id('rk869Fs'); if (!fs) return;
+    var fit = (S.fsFit === 'fit');
+    if (fs.classList.contains('rk917-fit') !== fit) fs.classList.toggle('rk917-fit', fit);
+    var btn = id('rk917FsFit');
+    if (btn) {
+      var tx = fit ? '꽉 채움' : '화면 맞춤';
+      if (btn.textContent !== tx) btn.textContent = tx;
+      var ap = fit ? 'true' : 'false';
+      if (btn.getAttribute('aria-pressed') !== ap) btn.setAttribute('aria-pressed', ap);
+      var al = fit ? '영상을 화면에 꽉 채우기' : '영상을 원본 비율로 전체 보기';
+      if (btn.getAttribute('aria-label') !== al) btn.setAttribute('aria-label', al);
+    }
+  }
+  function setFsFit(mode, tell) {
+    S.fsFit = (mode === 'fit') ? 'fit' : 'fill';
+    S.fsFitToggles++;
+    S.zoom.fs = 1; resetPan('fs');
+    syncFsFitUi();
+    applyZoom('fs');
+    if (tell) toast(S.fsFit === 'fit' ? '영상 전체가 보이게 맞췄어요 — 위아래 여백은 남아요' : '화면을 꽉 채웠어요 — 두 손가락으로 확대하고 끌어서 옮겨 보세요');
+    return S.fsFit;
+  }
+
   function attachCctvPinch(root) {
-    var st = { on: false, d0: 0, z0: 1 };
+    var st = { on: false, d0: 0, z0: 1, pinched: false, pan: false, x0: 0, y0: 0, px0: 0, py0: 0, moved: 0 };
+    function mainTileOf(e) {
+      var t = e.target && e.target.closest ? e.target.closest('.rk869-tile') : null;
+      if (!t || Number(t.getAttribute('data-rk869-slot')) !== 0) return null;
+      return t;
+    }
     root.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches.length === 2) {
-        var tile = e.target && e.target.closest ? e.target.closest('.rk869-tile') : null;
-        if (!tile || Number(tile.getAttribute('data-rk869-slot')) !== 0) return;
-        st.on = true; st.d0 = tdist(e.touches); st.z0 = curZoom('main');
+      if (!e.touches) return;
+      if (e.touches.length === 2) {
+        if (!mainTileOf(e)) return;
+        st.on = true; st.pinched = false; st.d0 = tdist(e.touches); st.z0 = curZoom('main'); st.pan = false;
+      } else if (e.touches.length === 1) {
+        if (!mainTileOf(e)) { st.pan = false; return; }
+        st.pan = true; st.moved = 0;
+        st.x0 = e.touches[0].clientX; st.y0 = e.touches[0].clientY;
+        st.px0 = S.pan.main.x; st.py0 = S.pan.main.y;
       }
     }, { passive: true });
     root.addEventListener('touchmove', function (e) {
-      if (!st.on || !e.touches || e.touches.length !== 2) return;
-      var d = tdist(e.touches);
-      if (st.d0 > 0 && d > 0) { setZoom('main', st.z0 * d / st.d0); S.ignoreClickUntil = now() + 450; }
-      if (e.cancelable) e.preventDefault();
+      if (!e.touches) return;
+      if (st.on && e.touches.length === 2) {
+        var d = tdist(e.touches);
+        if (st.d0 > 0 && d > 0) { st.pinched = true; setZoom('main', st.z0 * d / st.d0); S.ignoreClickUntil = now() + 450; }
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if (st.pan && e.touches.length === 1) {
+        var dx = e.touches[0].clientX - st.x0, dy = e.touches[0].clientY - st.y0;
+        st.moved = Math.max(st.moved, Math.abs(dx) + Math.abs(dy));
+        if (st.moved > 8) {
+          var b = panBounds('main');
+          if (b.x > 0.5 || b.y > 0.5) { S.pan.main.x = st.px0 + dx; S.pan.main.y = st.py0 + dy; applyZoom('main'); }
+          S.ignoreClickUntil = now() + 450;
+          if (e.cancelable) e.preventDefault();
+        }
+      }
     }, { passive: false });
-    var end = function (e) { if (!e.touches || e.touches.length < 2) { st.on = false; S.ignoreClickUntil = now() + 350; } };
+    var end = function (e) {
+      var left = e.touches ? e.touches.length : 0;
+      /* 252 — 진짜 «핀치·끌기» 였을 때만 뒤따르는 click 을 막는다(보통 한 번 탭은 그대로 통과 → 메인 탭=전체화면) */
+      if (st.on && left < 2) { st.on = false; if (st.pinched) { S.ignoreClickUntil = now() + 450; st.pinched = false; } }
+      if (st.pan && left === 0) { st.pan = false; if (st.moved > 8) { S.ignoreClickUntil = now() + 450; st.moved = 0; } }
+    };
     root.addEventListener('touchend', end, { passive: true });
     root.addEventListener('touchcancel', end, { passive: true });
+    /* PC 마우스: 메인 창을 확대한 상태에서 끌면 이동 */
+    var ms = null;
+    root.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (!mainTileOf(e)) return;
+      ms = { x: e.clientX, y: e.clientY, px: S.pan.main.x, py: S.pan.main.y, moved: 0 };
+    });
+    root.addEventListener('mousemove', function (e) {
+      if (!ms) return;
+      var dx = e.clientX - ms.x, dy = e.clientY - ms.y;
+      ms.moved = Math.max(ms.moved, Math.abs(dx) + Math.abs(dy));
+      if (ms.moved > 8) {
+        var b = panBounds('main');
+        if (b.x > 0.5 || b.y > 0.5) { S.pan.main.x = ms.px + dx; S.pan.main.y = ms.py + dy; applyZoom('main'); }
+        S.ignoreClickUntil = now() + 450;
+      }
+    });
+    window.addEventListener('mouseup', function () { if (ms && ms.moved > 8) S.ignoreClickUntil = now() + 450; ms = null; });
   }
+  /* 핀치·끌기 직후 400ms 동안은 «탭=닫기»를 막는다(rk869 전체화면 클릭 핸들러도 이 값을 본다) */
+  function fsGestureAt() { S._fsPinchEnd = now(); try { window.__rk917FsIgnoreUntil = now() + 400; } catch (e0) {} }
   function attachFsPinch(fs) {
-    var st = { on: false, d0: 0, z0: 1 };
+    var st = { on: false, d0: 0, z0: 1, pinched: false, pan: false, x0: 0, y0: 0, px0: 0, py0: 0, moved: 0 };
     fs.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches.length === 2) { st.on = true; st.d0 = tdist(e.touches); st.z0 = curZoom('fs'); }
+      if (!e.touches) return;
+      if (e.touches.length === 2) {
+        st.on = true; st.pinched = false; st.d0 = tdist(e.touches); st.z0 = curZoom('fs'); st.pan = false;
+      } else if (e.touches.length === 1) {
+        st.pan = true; st.moved = 0;
+        st.x0 = e.touches[0].clientX; st.y0 = e.touches[0].clientY;
+        st.px0 = S.pan.fs.x; st.py0 = S.pan.fs.y;
+      }
     }, { passive: true });
     fs.addEventListener('touchmove', function (e) {
-      if (!st.on || !e.touches || e.touches.length !== 2) return;
-      var d = tdist(e.touches);
-      if (st.d0 > 0 && d > 0) { setZoom('fs', st.z0 * d / st.d0); if (e.cancelable) e.preventDefault(); }
+      if (!e.touches) return;
+      if (st.on && e.touches.length === 2) {
+        var d = tdist(e.touches);
+        if (st.d0 > 0 && d > 0) { st.pinched = true; setZoom('fs', st.z0 * d / st.d0); fsGestureAt(); }
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if (st.pan && e.touches.length === 1) {
+        var dx = e.touches[0].clientX - st.x0, dy = e.touches[0].clientY - st.y0;
+        st.moved = Math.max(st.moved, Math.abs(dx) + Math.abs(dy));
+        if (st.moved > 8) {
+          S.pan.fs.x = st.px0 + dx; S.pan.fs.y = st.py0 + dy;
+          applyZoom('fs');
+          fsGestureAt();
+          if (e.cancelable) e.preventDefault();
+        }
+      }
     }, { passive: false });
-    var end = function (e) { if (!e.touches || e.touches.length < 2) { st.on = false; S._fsPinchEnd = now(); } };
+    var end = function (e) {
+      var left = e.touches ? e.touches.length : 0;
+      if (st.on && left < 2) { st.on = false; if (st.pinched) { fsGestureAt(); st.pinched = false; } }
+      if (st.pan && left === 0) { st.pan = false; if (st.moved > 8) { fsGestureAt(); st.moved = 0; } }
+    };
     fs.addEventListener('touchend', end, { passive: true });
     fs.addEventListener('touchcancel', end, { passive: true });
-    /* 핀치 직후의 탭 = 전체화면 닫힘 오작동 방지 */
+    /* PC 마우스 끌기 = 이동 */
+    var ms = null;
+    fs.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('#rk917FsBar,#rk869FsClose')) return;
+      ms = { x: e.clientX, y: e.clientY, px: S.pan.fs.x, py: S.pan.fs.y, moved: 0 };
+    });
+    fs.addEventListener('mousemove', function (e) {
+      if (!ms) return;
+      var dx = e.clientX - ms.x, dy = e.clientY - ms.y;
+      ms.moved = Math.max(ms.moved, Math.abs(dx) + Math.abs(dy));
+      if (ms.moved > 8) { S.pan.fs.x = ms.px + dx; S.pan.fs.y = ms.py + dy; applyZoom('fs'); fsGestureAt(); }
+    });
+    window.addEventListener('mouseup', function () { if (ms && ms.moved > 8) fsGestureAt(); ms = null; });
+    /* 핀치·끌기 직후의 탭 = 전체화면 닫힘 오작동 방지 (보통 탭은 그대로 → 닫힘) */
     fs.addEventListener('click', function (e) {
       if (now() - (S._fsPinchEnd || 0) < 400) { e.preventDefault(); e.stopPropagation(); }
     }, true);
@@ -1234,6 +1419,8 @@
         rec: { btnOn: !!(id('rk917RecBtn') && id('rk917RecBtn').classList.contains('is-on')), text: (id('rk917RecTx') || {}).textContent || '', count: st ? st.recCount : 0, sim: S.simRec.on },
         pause: g('rk917PauseBtn'), paused: S.paused,
         zoom: { main: S.zoom.main, fs: S.zoom.fs }, badge: g('rk917ZoomBadge'),
+        pan: { main: { x: Math.round(S.pan.main.x), y: Math.round(S.pan.main.y) }, fs: { x: Math.round(S.pan.fs.x), y: Math.round(S.pan.fs.y) } },
+        fsFit: S.fsFit, fsFitToggles: S.fsFitToggles, fsFitBtn: g('rk917FsFit'), fsFitCls: !!(fsEl2 && fsEl2.classList.contains('rk917-fit')),
         fs: { open: !!(st && st.fs && st.fs.open), rect: fsEl2 && !fsEl2.hidden ? (function () { var r = fsEl2.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })() : null, vidTf: fv ? (fv.style.transform || '') : '' },
         fsPushed: S.cctv.fsPushed, stack: (function () { try { return (window.__talkRkStack ? window.__talkRkStack().keys : []); } catch (e) { return []; } })(),
         caps: S.cctv.caps, captures: S.cctv.captures.slice(-3), sheet: S.sheetOpen, prefs: JSON.parse(JSON.stringify(S.prefs)),
@@ -1266,7 +1453,7 @@
     ver: V, state: state, tryHandle: tryHandle,
     setRoad: setRoad, recToggle: recToggle, simRecStart: simRecStart, simRecStop: simRecStop, pauseToggle: pauseToggle,
     captureMain: captureMain, openSheet: openSheet, closeSheet: closeSheet, setSplit: setSplit,
-    openFull: openFull, closeFull: closeFull, setZoom: setZoom, resetZoom: resetZoom,
+    openFull: openFull, closeFull: closeFull, setZoom: setZoom, resetZoom: resetZoom, setFsFit: setFsFit,
     searchTime: searchTime, openTimeSearch: openTimeSearch, closeTimeSheet: closeTimeSheet, replayLastVideo: replayLastVideo, closeReplay: closeReplay,
     openInRoom: openInRoom, closeInRoom: closeInRoom, inRoom: inRoom,
     camSwitch: camSwitch, chipAnalyze: chipAnalyze, autoSaveNow: autoSaveShots,

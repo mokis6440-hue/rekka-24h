@@ -23836,6 +23836,10 @@
     }
   } catch (eRdg0) {}
   function openGenuineCctv(sub) {
+    /* 252 — 도로 CCTV 화면(state.view==='cctv')은 5분할(#rk869Root)이 화면을 맡는다.
+       예전엔 뒤에 가려진 4+1 시트(#cctv-sheet)까지 열어 rkStack 에 'x:cctv-sheet' 겹이 쌓였고,
+       뒤로가기 1번이 «보이는 변화 없는» 그 겹을 닫느라 목록에 머물렀다 → view 가 cctv 면 열지 않는다. */
+    try { if (!sub && state.view === 'cctv') return true; } catch (e252a) {}
     /* v860 — 전용도로·시내도로: 공개 실시간 영상이 없으므로 4+1 시트를 열지 않는다(빈 시트로 다른 영상 채움 금지) */
     try {
       if (!sub && window.__rk860 && window.__rk860.cctvEmptyNow && window.__rk860.cctvEmptyNow()) {

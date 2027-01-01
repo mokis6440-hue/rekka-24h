@@ -229,8 +229,14 @@
       var tile = t.closest('.rk869-tile');
       if (tile) {
         var slot = Number(tile.getAttribute('data-rk869-slot'));
-        /* v927 — «클릭해서 보기» 대기 카드: 누르면 그 칸을 연결(라이브 4창 제한 안에서 자리 바꿈) */
-        if (tile.getAttribute('data-wait4') === '1' && tile.__item) { e.preventDefault(); wakeTile(tile); return; }
+        /* v927 — «클릭해서 보기» 대기 카드: 누르면 그 칸을 연결(라이브 4창 제한 안에서 자리 바꿔 잡는다)
+           252 — 작은 칸이면 연결과 동시에 «상단 메인 창»으로 올린다(작은 창 1탭 = 메인으로 교체 재생) */
+        if (tile.getAttribute('data-wait4') === '1' && tile.__item) {
+          e.preventDefault();
+          var woke = wakeTile(tile);
+          if (woke && slot > 0) rotate(tileSec(tile), slot);
+          return;
+        }
         if (slot > 0) { e.preventDefault(); rotate(tileSec(tile), slot); } /* 작은 칸 1탭 = 위 큰 화면과 교대 */
         return;
       }
@@ -252,6 +258,8 @@
     fs.addEventListener('click', function (e) {
       var t = e.target;
       if (t && t.closest && t.closest('#rk869FsClose')) return;
+      /* 252 — 핀치줌·끌어서 이동(팬) 직후의 손가락 뗌은 «닫기»가 아니다 */
+      if (Date.now() < (window.__rk917FsIgnoreUntil || 0)) return;
       closeFs();
     });
   }
