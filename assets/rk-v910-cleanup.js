@@ -271,7 +271,7 @@
       if (!c.classList.contains('rk910-admzone')) c.classList.add('rk910-admzone');
     });
     if (sit && !id('rk910AdmBadge')) {
-      var b = document.createElement('span'); b.id = 'rk910AdmBadge'; b.textContent = '🔐 관리자 전용';
+      var b = document.createElement('span'); b.id = 'rk910AdmBadge'; b.innerHTML = '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#1d4ed8"/><rect x="6.2" y="10.6" width="11.6" height="8.2" rx="2.4" fill="#fff"/><path d="M8.8 10.6V8.8a3.2 3.2 0 0 1 6.4 0v1.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg> 관리자 전용';
       sit.appendChild(b);
     }
   }

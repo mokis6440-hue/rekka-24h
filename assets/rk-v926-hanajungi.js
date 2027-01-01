@@ -195,6 +195,7 @@
     return FIELDS.map(function (f) { return rowHtml(f, d); }).join('');
   }
 
+  var RKH = { build: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><path d="M4.6 20V9.6l4-2.4v2.6l3.4-2 3.4 2V7.2l4 2.4V20z" fill="#fff"/><rect x="9.8" y="13.2" width="4.4" height="6.8" fill="#0ea5e9"/></svg>', edit: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#38bdf8"/><path d="M5.4 16.9l1.1-4 7-7a1.9 1.9 0 0 1 2.7 0l1.9 1.9a1.9 1.9 0 0 1 0 2.7l-7 7-4 1.1z" fill="#fff"/></svg>', globe: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#22c55e"/><circle cx="12" cy="12" r="7.6" fill="#fff"/><path d="M4.6 12h14.8M12 4.4c2.4 2.2 3.6 4.8 3.6 7.6S14.4 17.4 12 19.6c-2.4-2.2-3.6-4.8-3.6-7.6S9.6 6.6 12 4.4z" fill="none" stroke="#16a34a" stroke-width="1.4"/></svg>', video: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#ef4444"/><rect x="3.8" y="6.4" width="16.4" height="11.2" rx="3.2" fill="#fff"/><path d="M10.6 9.4l4.6 2.6-4.6 2.6z" fill="#ef4444"/></svg>', undo: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#64748b"/><path d="M9.4 7.2 4.8 11.8l4.6 4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 11.8h7.4a5 5 0 0 1 0 10h-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>' };
   function build() {
     if (id(CARD_ID)) { S.built = true; return true; }
     var body = id('rkHubHubBody'); if (!body) return false;
@@ -204,16 +205,16 @@
     sec.setAttribute('aria-label', '내 레키폼 — (주)하나전기 · 회장 목진석');
     sec.innerHTML = ''
       + '<div class="rk926h-top">'
-      +   '<span class="rk926h-hero" aria-hidden="true">🏢</span>'
+      +   '<span class="rk926h-hero" aria-hidden="true">' + RKH.build + '</span>'
       +   '<div class="rk926h-top-tx"><b id="rkV926hTitle"></b><em id="rkV926hRole"></em></div>'
       +   '<span class="rk926h-state" id="rkV926hState">기본값</span>'
       + '</div>'
       + '<dl class="rk926h-list" id="rkV926hList"></dl>'
       + '<div class="rk926h-btns">'
-      +   '<button type="button" class="rk926h-btn is-primary" id="rkV926hEdit">✏️ 수정·저장</button>'
-      +   '<a class="rk926h-btn" id="rkV926hOpen" href="hanajungi/index.html" target="_blank" rel="noopener">🌐 페이지 열기</a>'
-      +   '<button type="button" class="rk926h-btn" id="rkV926hVideo">🎬 15초 영상 보기</button>'
-      +   '<button type="button" class="rk926h-btn is-reset" id="rkV926hReset">↩ 기본값 복원</button>'
+      +   '<button type="button" class="rk926h-btn is-primary" id="rkV926hEdit">' + RKH.edit + '<em>수정·저장</em></button>'
+      +   '<a class="rk926h-btn" id="rkV926hOpen" href="hanajungi/index.html" target="_blank" rel="noopener">' + RKH.globe + '<em>페이지 열기</em></a>'
+      +   '<button type="button" class="rk926h-btn" id="rkV926hVideo">' + RKH.video + '<em>15초 영상 보기</em></button>'
+      +   '<button type="button" class="rk926h-btn is-reset" id="rkV926hReset">' + RKH.undo + '<em>기본값 복원</em></button>'
       + '</div>'
       + '<p class="rk926h-note">저장한 값은 이 폰의 <b>hanajungi/index.html</b>에 바로 반영돼요 · 계좌번호·비밀번호는 받지 않아요</p>';
     body.appendChild(sec);
@@ -243,7 +244,7 @@
       var list = id('rkV926hList'); if (list) list.innerHTML = rowsHtml(d);
       S.armAt = 0;
       var rb = id('rkV926hReset');
-      if (rb) { rb.classList.remove('is-armed'); rb.textContent = '↩ 기본값 복원'; }
+      if (rb) { rb.classList.remove('is-armed'); rb.innerHTML = RKH.undo + '<em>기본값 복원</em>'; }
     }
   }
 
@@ -271,7 +272,7 @@
       + '<div class="rk926h-sheet">'
       +   '<header class="rk926h-sheet-hd">'
       +     '<button type="button" class="rk926h-x" id="rkV926hFormBack" aria-label="뒤로 — 닫기">←</button>'
-      +     '<b>✏️ 레키폼 수정 · 저장</b><em>내 레키폼 · 입점 1호</em>'
+      +     '<b>' + RKH.edit + ' 레키폼 수정 · 저장</b><em>내 레키폼 · 입점 1호</em>'
       +   '</header>'
       +   '<div class="rk926h-form-body" id="rkV926hFormBody">' + fields + '</div>'
       +   '<div class="rk926h-msg" id="rkV926hFormMsg" role="alert"></div>'
@@ -351,7 +352,7 @@
   function paintResetBtn() {
     var b = id('rkV926hReset'); if (!b) return;
     if (S.armAt && (now() - S.armAt) > ARM_MS) {
-      S.armAt = 0; b.classList.remove('is-armed'); b.textContent = '↩ 기본값 복원';
+      S.armAt = 0; b.classList.remove('is-armed'); b.innerHTML = RKH.undo + '<em>기본값 복원</em>';
     }
   }
   function doReset() {
@@ -387,7 +388,7 @@
       + '<div class="rk926h-sheet">'
       +   '<header class="rk926h-sheet-hd">'
       +     '<button type="button" class="rk926h-x" id="rkV926hVideoBack" aria-label="뒤로 — 영상 닫기">←</button>'
-      +     '<b>🎬 (주)하나전기 15초 영상</b><em>15초</em>'
+      +     '<b>' + RKH.video + ' (주)하나전기 15초 영상</b><em>15초</em>'
       +   '</header>'
       +   '<div class="rk926h-vwrap">'
       +     '<video id="rkV926hVideoEl" src="hanajungi/hanajungi_promo_15s.mp4" controls playsinline preload="metadata"></video>'

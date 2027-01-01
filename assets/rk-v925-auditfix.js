@@ -137,12 +137,13 @@
      · 기존 관리자 키 검증(rk_admin_key_v1 · __rk909Admin.state().admin)을 그대로 재사용
      ══════════════════════════════════════════════════════════════════════════ */
   function isAdminNow() { try { return !!(window.__rk909Admin && window.__rk909Admin.state().admin); } catch (e) { return false; } }
+  var RKIC = { lock: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#1d4ed8"/><rect x="6.2" y="10.6" width="11.6" height="8.2" rx="2.4" fill="#fff"/><path d="M8.8 10.6V8.8a3.2 3.2 0 0 1 6.4 0v1.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>', unlock: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#22c55e"/><rect x="6.2" y="10.6" width="11.6" height="8.2" rx="2.4" fill="#fff"/><path d="M8.8 10.6V8.8a3.2 3.2 0 0 1 6.2-1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>' };
   function buildAdminBox() {
     var body = id('rkHubHubBody'); if (!body) return false;
     var box = id('rk925AdminBox');
     if (!box) {
       box = document.createElement('div'); box.id = 'rk925AdminBox';
-      box.innerHTML = '<button type="button" id="rk925AdminBtn" aria-label="관리자 들어가기 — 비밀번호 확인">🔐 관리자 들어가기</button>'
+      box.innerHTML = '<button type="button" id="rk925AdminBtn" aria-label="관리자 들어가기 — 비밀번호 확인">' + RKIC.lock + '<span>관리자 들어가기</span></button>'
         + '<div id="rk925AdminPanel" hidden role="group" aria-label="관리자 비밀번호 확인">'
         +   '<input id="rk925AdminPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="관리자 비밀번호 4자리" placeholder="••••">'
         +   '<button type="button" id="rk925AdminGo">확인</button>'
@@ -175,8 +176,10 @@
     var adm = isAdminNow();
     var btn = id('rk925AdminBtn');
     if (btn) {
-      var lb = adm ? '🔓 관리자 모드 켜짐 · 잠그기' : '🔐 관리자 들어가기';
-      if (btn.textContent !== lb) btn.textContent = lb;
+      var lb = adm ? '관리자 모드 켜짐 · 잠그기' : '관리자 들어가기';
+      var icn = adm ? RKIC.unlock : RKIC.lock;
+      if (btn.getAttribute('data-icn') !== icn) { btn.setAttribute('data-icn', icn); btn.innerHTML = icn + '<span>' + lb + '</span>'; }
+      else { var sp0 = btn.querySelector('span'); if (sp0 && sp0.textContent !== lb) sp0.textContent = lb; }
       if (btn.classList.contains('is-admin') !== adm) btn.classList.toggle('is-admin', adm);
       var al = adm ? '관리자 모드 켜짐 — 눌러서 잠그기' : '관리자 들어가기 — 비밀번호 확인';
       if (btn.getAttribute('aria-label') !== al) btn.setAttribute('aria-label', al);
