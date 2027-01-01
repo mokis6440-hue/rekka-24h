@@ -147,17 +147,37 @@
 
 #rkV918App .v918-mapwrap {
   position: relative; flex: 1 1 auto; min-height: 0; margin: 0 8px; border-radius: 18px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e9f2fd 55%, #d9e8fa 100%);
+  background: #dfe9f2;
   border: 1.5px solid #c9def5; box-shadow: inset 0 1px 0 #fff, 0 6px 18px -14px rgba(10, 60, 120, .55);
 }
-#rkV918App #rkV918Svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#rkV918App #rkV918Svg .v918-prov, #rkV918App #rkV918Svg .v918-muni { cursor: pointer; }
-#rkV918App #rkV918Svg .v918-muni.is-sel { cursor: zoom-out; }
-#rkV918App .v918-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#rkV918App .v918-pins { position: absolute; inset: 0; pointer-events: auto; overflow: hidden; }
+#rkV918App .v918-leaf, #rkV918Cust .v918-leaf { position: absolute; inset: 0; width: 100%; height: 100%; background: #e6eef5; z-index: 0; }
+#rkV918App .v918-leaf.leaflet-container, #rkV918Cust .v918-leaf.leaflet-container { font-family: Pretendard, "Noto Sans KR", -apple-system, sans-serif; }
+/* 최신 컬러 SVG 아이콘(257) */
+.v918-ico { width: 16px; height: 16px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+.v918-ico.is-in { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
+/* Leaflet 마커 랩(0×0 기준점) */
+#rkV918App .v918-mk, #rkV918Cust .v918-mk { background: transparent; border: 0; }
+/* Leaflet 출처·확대 버튼 */
+#rkV918App .v918-leaf .leaflet-control-attribution {
+  font: 700 10px/1.4 Pretendard, "Noto Sans KR", sans-serif; background: rgba(255, 255, 255, .88); color: #33526f;
+  border-radius: 8px 0 0 0; padding: 1px 6px; margin: 0; box-shadow: 0 -2px 8px -6px rgba(10, 60, 120, .5);
+}
+#rkV918App .v918-leaf .leaflet-control-attribution a { color: #0b5cad; text-decoration: none; font-weight: 800; }
+#rkV918App .v918-leaf .leaflet-control-zoom { margin: 8px 8px 0 0; border: 0; box-shadow: 0 4px 12px -8px rgba(10, 60, 120, .6); }
+#rkV918App .v918-leaf .leaflet-control-zoom a {
+  width: 34px; height: 34px; line-height: 32px; font: 900 19px/32px Pretendard, sans-serif; color: #0b4a70;
+  background: #ffffff; border: 1.5px solid #bcd9f5;
+}
+#rkV918App .v918-leaf .leaflet-control-zoom a:first-child { border-radius: 10px 10px 0 0; }
+#rkV918App .v918-leaf .leaflet-control-zoom a:last-child { border-radius: 0 0 10px 10px; border-top: 0; }
+#rkV918App .v918-leaf .leaflet-bar a.leaflet-disabled { color: #9db6cf; background: #f3f8fd; }
+#rkV918App .v918-leaf .leaflet-interactive.v918-prov, #rkV918App .v918-leaf .leaflet-interactive.v918-muni { cursor: pointer; }
 
 /* 클러스터 숫자 마커 */
 #rkV918App .v918-cl {
-  position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+  position: absolute; left: 0; top: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+  pointer-events: auto; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0; border: 0; background: transparent;
   font-family: Pretendard, "Noto Sans KR", sans-serif; -webkit-tap-highlight-color: transparent;
 }
@@ -180,16 +200,18 @@
 #rkV918App .v918-cl.is-zero b { min-width: 28px; height: 28px; line-height: 22px; font-size: 13px; border-width: 2px; opacity: .92; }
 
 #rkV918App .v918-lbl {
-  position: absolute; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
-  font-size: 11px; font-weight: 900; color: #fff; letter-spacing: -.3px;
-  text-shadow: 0 1px 2px rgba(4, 24, 48, .85), 0 0 4px rgba(4, 24, 48, .65);
+  position: absolute; left: 0; top: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+  pointer-events: auto; cursor: pointer; white-space: nowrap;
+  font-size: 11px; font-weight: 900; color: #17395f; letter-spacing: -.3px; line-height: 1.25;
+  background: rgba(255, 255, 255, .84); padding: 1px 6px; border-radius: 999px;
+  box-shadow: 0 1px 5px -2px rgba(10, 60, 120, .55);
 }
-#rkV918App .v918-lbl.is-lg { font-size: 13.5px; letter-spacing: -.4px; }
-#rkV918App .v918-lbl:not(.is-lg) { color: #17395f; text-shadow: 0 1px 0 #fff, 0 0 4px #fff; font-size: 10.5px; }
+#rkV918App .v918-lbl.is-lg { font-size: 11.5px; letter-spacing: -.4px; padding: 1px 6px; }
+#rkV918App .v918-lbl:not(.is-lg) { color: #17395f; font-size: 10px; padding: 0 5px; background: rgba(255, 255, 255, .72); }
 
 /* 현재 범위(다시 누르면 위로) */
 #rkV918App .v918-scope {
-  position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); height: 32px; padding: 0 12px; border-radius: 999px;
+  position: absolute; left: 8px; top: 8px; z-index: 830; max-width: calc(100% - 66px); height: 32px; padding: 0 12px; border-radius: 999px;
   border: 1.5px solid rgba(37, 99, 235, .35); background: rgba(255, 255, 255, .9); color: #0b3f7a;
   font: 900 12.5px/1 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.3px; cursor: pointer; backdrop-filter: blur(6px);
   box-shadow: 0 4px 12px -8px rgba(10, 60, 120, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -198,7 +220,7 @@
 
 /* 범례 4유형 */
 #rkV918App .v918-legend {
-  position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; border-radius: 12px;
+  position: absolute; left: 8px; bottom: 8px; z-index: 820; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; border-radius: 12px;
   background: rgba(255, 255, 255, .9); border: 1.5px solid #cfe2f7; box-shadow: 0 4px 12px -10px rgba(10, 60, 120, .5);
   pointer-events: none;
 }
@@ -207,7 +229,7 @@
 
 /* 한 건 크게 보기 핀 */
 #rkV918App .v918-pin {
-  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
 #rkV918App .v918-pin b {
   width: 44px; height: 44px; border-radius: 50%; background: var(--c, #2563eb); color: #fff; font-size: 21px; line-height: 44px; text-align: center;
@@ -263,6 +285,25 @@
 .v918-tpl { flex: 1 1 0; height: 34px; border-radius: 10px; border: 1.5px solid #c5dcf4; background: #fff; color: #1c4f86; font: 800 12px/1 Pretendard, "Noto Sans KR", sans-serif; cursor: pointer; }
 .v918-tpl.is-on { background: #e3f0ff; border-color: #3b82f6; color: #0b4a9c; }
 .v918-tpltext { padding: 7px 10px; border-radius: 11px; background: #f2f7fd; border: 1.3px dashed #a9c8ea; font-size: 12.5px; font-weight: 700; color: #123a63; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ── 149 관제 지휘 체계 — 배정 차례·넘김 ─────────────────────────────── */
+.v918-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 6px 8px; border-radius: 11px; background: #f5f9ff; border: 1.3px solid #cfe2f7; }
+.v918-chain-lb { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #2a5480; letter-spacing: -.2px; }
+.v918-chain-steps { display: inline-flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+.v918-chain-steps i { font-style: normal; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #5a789a; background: #e8f0fa; white-space: nowrap; }
+.v918-chain-steps i.is-past { color: #7c8fa6; background: #eef3f9; text-decoration: line-through; }
+.v918-chain-steps i.is-on { color: #fff; background: #1d64d8; font-weight: 900; box-shadow: 0 2px 6px -3px rgba(29, 100, 216, .8); }
+.v918-chain-ar { font-style: normal; font-size: 11px; font-weight: 900; color: #9ab2cc; }
+.v918-chain-now { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 800; color: #2a5480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v918-chain-now b { font-weight: 900; color: #0b3f7a; }
+.v918-chain-now.is-ok { color: #0b6e46; }
+.v918-chain-now.is-ok b { color: #0b6e46; }
+.v918-chain-btn { flex: 0 0 auto; height: 30px; padding: 0 9px; border-radius: 9px; font: 900 11.5px/1 Pretendard, "Noto Sans KR", sans-serif; cursor: pointer; white-space: nowrap; }
+.v918-chain-btn.is-assign { background: linear-gradient(180deg, #2f7ff0, #1b62d6); border: 1.4px solid #1b62d6; color: #fff; }
+.v918-chain-btn.is-fwd { background: #f4efff; border: 1.4px solid #b9a2f5; color: #4c2aa8; }
+.v918-chain-btn:active { transform: scale(.985); }
+.v918-chain-end { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #8a5200; }
+.v918-stale-note { font-weight: 800; color: #7a5a00; }
 
 /* ── 미배정 탭 / 큐 탭 ────────────────────────────────────────────────── */
 #rkV918App .v918-pane[data-v918-pane="un"], #rkV918App .v918-pane[data-v918-pane="queue"] { overflow-y: auto; padding: 4px 8px 12px; }
@@ -362,8 +403,13 @@
 }
 #rkV918Cust[hidden] { display: none !important; }
 #rkV918Cust .v918c-map { position: absolute; inset: 0; }
-#rkV918Cust #rkV918CustSvg { position: absolute; inset: 0; width: 100%; height: 100%; }
-#rkV918Cust .v918c-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#rkV918Cust .v918c-pins { position: absolute; inset: 0; pointer-events: auto; overflow: hidden; }
+#rkV918Cust .v918-leaf .leaflet-control-attribution {
+  font: 700 10px/1.4 Pretendard, "Noto Sans KR", sans-serif; background: rgba(255, 255, 255, .88); color: #33526f;
+  border-radius: 8px; padding: 1px 6px; margin: 0; box-shadow: 0 2px 8px -6px rgba(10, 60, 120, .5);
+}
+#rkV918Cust .v918-leaf .leaflet-control-attribution a { color: #0b5cad; text-decoration: none; font-weight: 800; }
+#rkV918Cust .leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top, 0px) + 66px); right: 4px; }
 #rkV918Cust .v918c-top {
   position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); display: flex; align-items: center; gap: 8px;
   padding: 8px 10px 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, .93); border: 1.5px solid #c9def5;
@@ -384,7 +430,7 @@
 #rkV918Cust .v918c-note { font-size: 11px; font-weight: 700; color: #5a789a; }
 
 #rkV918Cust .v918-pin {
-  position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none;
 }
 #rkV918Cust .v918-pin b {
   width: 40px; height: 40px; border-radius: 50%; background: var(--c, #2563eb); color: #fff; font-size: 20px; line-height: 40px; text-align: center;

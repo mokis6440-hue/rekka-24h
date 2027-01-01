@@ -1,17 +1,17 @@
 /*! rk-v871-home-rekki.js — v871 마감 보정 ①
    ──────────────────────────────────────────────────────────────────────────
    · 홈 대문 «중앙 레키» 원형 오브(#rk860vRekki) 원상 복귀 — 표시·배치는 CSS
-     (v868.1 이 숨겼던 손 흔들기·경광등 기본 모션 rekki-3d-perk-up.webm 그대로)
-   · 제작해 둔 투명 VP9 alpha .webm (assets/rekki-alpha/) 중 실제 repo 에 있는 것만
+     (v868.1 이 숨겼던 손 흔들기·경광등 기본 모션 rekki-mascot/01_wave_greet.webm 그대로)
+   · 제작해 둔 투명 VP9 alpha .webm (assets/rekki-mascot/) 중 실제 repo 에 있는 것만
      반응형 모션으로 연결:
        - 순환: earmuffs · peek · happy (가벼운 3종 · 9초 간격)
        - 키워드 반응 (최근 댓글 #bubbles · 입력 #textInput):
-           사고|긴급|출동|위험 → alert (rk-alpha-sirens_alert.webm)
-           얼마|계산|생각|어떻게 → thinking (rk-alpha-thinking.webm)
-           고마|좋아|완료|굿 → cheer (rk-alpha-cheer.webm)
-           비|우천|눈|날씨 → rain (rk-alpha-rain_drops.webm)
-           찾아|검색|어디|조회 → searching (rk-alpha-searching.webm)
-           힘들|속상|안돼|죄송 → empathy (rk-alpha-sad_empathy.webm)
+           사고|긴급|출동|위험 → alert (04_cheer_beacon.webm)
+           얼마|계산|생각|어떻게 → thinking (05_typing_laptop.webm)
+           고마|좋아|완료|굿 → cheer (04_cheer_beacon.webm)
+           비|우천|눈|날씨 → rain (01_wave_greet.webm)
+           찾아|검색|어디|조회 → searching (03_peek_a_boo.webm)
+           힘들|속상|안돼|죄송 → empathy (10_wink.webm)
    · 파일은 한 번에 1개만 lazy 로 바꿔 재생 (CORE 미등록 · sw 캐시 승격 대상 아님)
    · 검증 API: window.__rk871Home = { ver, state(), motionFor(), react(), applyMotion(), MOTIONS }
    ────────────────────────────────────────────────────────────────────────── */
@@ -201,7 +201,7 @@
   }
 
   /* ══ v900(45번) — 홈 «말로 다 한다» 대문 레키(#rk103Badge) 모션 순환 ══════
-     · 기본(clean main)은 v899 그대로: assets/rekki-home-v899.webm (흰 반짝임 0 · 정면 소프트 빔)
+     · 기본(clean main)은 v899 그대로: assets/rekki-mascot/04_cheer_beacon.webm (흰 반짝임 0 · 정면 소프트 빔)
      · 일정 간격으로 MOTIONS 전체 풀(오늘 신규 4종 · peek_a_boo 숨바꼭질 포함)을 한 겹 덮어 1회 재생
        → 끝나면 다시 clean main 으로 복귀 (기본 영상은 멈추지 않는다 · 깜빡임 0)
      · VP9 alpha 미지원/실패/자동재생 차단 → 덮지 않고 clean main 유지(검은 사각형 0) */

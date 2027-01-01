@@ -13,7 +13,7 @@
   'use strict';
   if (window.__rk842) return;
   var V = '842';
-  var AV_PNG = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var AV_PNG = 'assets/rekki-mascot/rekki_hair_official.webp';
   var HOME_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.6 10.4 12 3.7l8.4 6.7"/><path d="M5.6 9.4V20h12.8V9.4"/><path d="M10 20v-5.2h4V20"/></svg>';
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }

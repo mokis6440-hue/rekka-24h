@@ -45,7 +45,7 @@
         + '<span class="rk816u-halo" aria-hidden="true"></span>'
         + '<button type="button" id="rk816uMic" class="rk816u-mic" data-st="idle" aria-label="' + ARIA.idle + '">'
         +   '<span class="rk816u-ring r1" aria-hidden="true"></span><span class="rk816u-ring r2" aria-hidden="true"></span>'
-        +   '<span class="rk816u-av" aria-hidden="true"><img id="rk816uAv" src="assets/rekki-avatar-blue-v802s4.webp" alt="" draggable="false" decoding="async"></span>'
+        +   '<span class="rk816u-av" aria-hidden="true"><img id="rk816uAv" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async"></span>'
         +   '<span class="rk816u-mictx" id="rk816uMicTx">' + TXT.idle + '</span>'
         + '</button>'
         + '</div>'

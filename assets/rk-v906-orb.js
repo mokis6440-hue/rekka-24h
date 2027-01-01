@@ -42,6 +42,9 @@
   /* ── 모션 목록 — 구 v905 orb 상태 + 구 v905 allstar 15종 전부 이관 ───────────── */
   var ST = {
     base:      { label: '기본',                 img: ORB + 'orb_base.webp' + QO,      ms: 3600 },
+    /* v936 (259번) — 홈 화면 모션 2종 추가: 통통 튀기(공식 정지컷 + CSS 콩콩) · 물구나무 V(02_handstand_v_polished) */
+    bounce:    { label: '통통 튀기',              img: MAS + 'rekki_hair_official.webp?v=936', ms: 3200 },
+    handv2:    { label: '물구나무 V',            vid: MAS + '02_handstand_v_polished.mp4?v=936', ms: 8200 },
     transform: { label: '로봇→렉카트럭 변신',     vid: MAS + 'rekki_transform.webm?v=905b', ms: 6000, old: 'transform' },
     greet:     { label: '공식 인사',             vid: MAS + '01_wave_greet.webm?v=905b', ms: 4200, old: 'wave' },
     cap:       { label: '렉카연대 로고 모자',     img: MAS + 'rekki_cap_official.webp?v=905', ms: 3600, old: 'cap' },
@@ -60,7 +63,7 @@
     handstand: { label: '물구나무 발장구',         vid: MAS + 'rekki_handstand_kick.webm?v=914b', ms: 6000 },   /* v914 #237913 — 옛 물구나무 정지컷 → 승인된 물구나무 발장구 영상 */
     bboy:      { label: '비보잉',                 img: ORB + 'orb_bboy.webp' + QO,      ms: 3200 }
   };
-  var ORDER = ['base', 'transform', 'greet', 'cap', 'handV', 'wrench', 'blush', 'winkheart', 'crane', 'sunglasses', 'run', 'rockstar', 'lounging', 'wink', 'thinking', 'cheer', 'handstand', 'bboy'];
+  var ORDER = ['base', 'bounce', 'transform', 'greet', 'handv2', 'cap', 'handV', 'wrench', 'blush', 'winkheart', 'crane', 'sunglasses', 'run', 'rockstar', 'lounging', 'wink', 'thinking', 'cheer', 'handstand', 'bboy'];
   /* 구 올스타 15종 → #rkOrb 상태 대조표 (누락 0 확인용) */
   var OLD_ALLSTAR = [
     { id: 'transform', label: '로봇→렉카트럭 변신', state: 'transform' },

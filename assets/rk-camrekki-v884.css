@@ -6,7 +6,7 @@
    · [음성] ON(계속 말로 · 마이크 듣는 중)일 때만:
        하단 정중앙(left:50%; translateX(-50%)) · bottom calc(112px + safe-area)
        56×56px 원형 유리 링 레키 «혼자» (얼굴 앞 스피커 아이콘 없음)
-       홈 입력창 레키와 같은 자산 — rekki-3d-base.png(폴백) + rekki-3d-perk-up.webm(투명 알파)
+       홈 입력창 레키와 같은 자산 — rekki-mascot/rekki_hair_official.webp(폴백) + rekki-mascot/01_wave_greet.webm(투명 알파)
    · 이중 대비 파동 링 (밝은 낮·하얀 배경 AND 어두운 밤 모두 또렷):
        ① 레키 바로 뒤 아주 은은한 어두운 방사형 후광(.rkcr-halo) — 흰 배경에서 원 분리
        ② 2~3겹 확산 동심 파동 링 — 밝은 하늘색(#38bdf8) 선 + 바깥 얇은 어두운 외곽선(rgba(7,13,24,.72)) + 하늘 글로우

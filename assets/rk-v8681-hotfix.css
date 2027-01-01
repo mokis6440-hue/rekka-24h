@@ -152,12 +152,12 @@ html:not(.rk71-min) #typeWrap #textInput { padding-right: 42px !important; }
 /* ⑩ 71번 대화방 — 구형(흰 바탕/검은 원) 레키 → 최신 투명 알파 레키 PNG */
 html.rk71-min #chatPane .rk71-id img,
 html.rk71-min #chatPane .rk71-call-av img {
-  content: url("rekki-alpha/rk-alpha-idle.png");
+  content: url("rekki-mascot/rekki_hair_official.webp");
   object-fit: contain !important; background: #eaf3ff !important;
 }
 html.rk71-min #chatPane .rk71-call-av img { padding: 2px; }
 html.rk71-min #chatPane #bubbles .tr-msg.ai img.tr-av {
-  content: url("rekki-alpha/rk-alpha-idle.png") !important;
+  content: url("rekki-mascot/rekki_hair_official.webp") !important;
   object-fit: contain !important; padding: 1px !important; background: #eaf3ff !important;
 }
 html.rk71-min #chatPane #bubbles .tr-msg.ai video { display: none !important; }

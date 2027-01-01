@@ -9,8 +9,8 @@
   'use strict';
 
   var W = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var REKKI_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';   /* v802s4 — 말풍선 옆 미니 아바타는 영상 속 레키 모습(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대), 움직임은 rk-v848.css에서 눈 깜빡임·입 움직임만 작게 */
-  /* v902 — 지도 핀 1규칙: 예전 트럭 레키(rk-alpha-idle.png · rekki-3d-pin.png) → 공식 파란 앞머리 로봇 레키
+  var REKKI_IMG = 'assets/rekki-mascot/rekki_hair_official.webp';   /* v802s4 — 말풍선 옆 미니 아바타는 영상 속 레키 모습(둥근 비율·넓은 경광등·번호판 1599-4984·문 R·옆면 렉카연대), 움직임은 rk-v848.css에서 눈 깜빡임·입 움직임만 작게 */
+  /* v902 — 지도 핀 1규칙: 예전 트럭 레키(rekki_hair_official.webp · rekki-mascot/rekki_hair_official.webp) → 공식 파란 앞머리 로봇 레키
      투명 애니메이션 WebP(assets/rekki-mascot/01_wave_greet.webp · v901 배포 자산 재사용).
      출동접수(지도 중앙 #gnPin) · 경로 지도 핀 · 멀티 지도 핀 · 내 위치 핀 전부 공식 레키로 교체 */
   /* v909 (#234580 «모든지도 레키삭제») — 지도 마커의 레키 핀/아이콘 전부 제거 → 깨끗한 기본 지도 핀(파란 핀+흰 점)만 */
@@ -1109,7 +1109,7 @@
   });
 
   /* ══ v807g ① — 레키와 일상대화: 상단 개방형 반응형 무대 ═══════════════════
-     · 가벼운 투명 PNG 레키(rekki-3d-body.png · 3D/영상 금지)가 무대 위를 좌우로 살짝 오가며
+     · 가벼운 투명 PNG 레키(rekki-mascot/rekki_hair_official.webp · 3D/영상 금지)가 무대 위를 좌우로 살짝 오가며
        듣는 중(listen)·생각 중(think)·말하는 중(speak)에 통통·고개 반응(전부 CSS · 발열 0)
      · 다른 화면(CCTV·경로 지도·요금표·유튜브·문서 스캔 등)이 열리면 무대는 숨고
        채팅 머리줄의 미니 자리(#dailyMini)로 비켜 준다 — 모니터 가림 0 */
@@ -1122,7 +1122,7 @@
      · 사용자 입력·마이크 → listening(듣는중·비상깜빡이) · 응답 대기 → thinking(고민·경광등)
      · 질문/모름 → curious · 인사/감사/성공/완료 → happy · 긴급/경고/오류 → surprise(눈 크게)
      · 웃긴 얘기 → laugh(하얀 미소 아크) · 음식 얘기 → food(혀끝·음식 뱃지) · 일반 말하는 중 → speaking(헤드라이트)
-     ※ 오버레이는 pointer-events:none · 원조 파란 레키(rekki-3d-body.png) 외형은 건드리지 않는다. */
+     ※ 오버레이는 pointer-events:none · 원조 파란 레키(rekki-mascot/rekki_hair_official.webp) 외형은 건드리지 않는다. */
   var rkReact = { state: '', until: 0, why: '', at: 0 };
   var RK_REACT_ALIAS = { listening: 'listen', thinking: 'think', speaking: 'speak', listen: 'listen', think: 'think', speak: 'speak',
     idle: 'idle', curious: 'curious', happy: 'happy', surprise: 'surprise', laugh: 'laugh', food: 'food' };
@@ -1264,17 +1264,17 @@
   }
 
   /* ══ v812 — ① 캐릭터 'blue' 라이브 모션 슬롯 + 상태(6) + 반응 파장 ═══════════════
-     · character:'blue' — 파란 원조 레키. motion 슬롯은 매일 07:00 무료 루틴(assets/rekki-daily-motion.mp4)이
+     · character:'blue' — 파란 원조 레키. motion 슬롯은 매일 07:00 무료 루틴(assets/rekki-mascot/04_cheer_beacon.mp4)이
        새 클립으로 교체된다(같은 파일명 슬롯 · 오늘의 루돌프 레키 5초 무음 루프).
      · 한 화면에 이 라이브 <video> 는 최대 1개만 유지 — «레키와 일상대화» 무대 ↔ 채팅 상단 큰 아바타(손바닥 144px)
        사이를 옮겨 다니며 재생한다(발열 방지).
-     · 오류·절전(saveData)·모션 최소화 설정이면 정지 PNG(assets/rekki-3d-body.png)로 자동 폴백. */
+     · 오류·절전(saveData)·모션 최소화 설정이면 정지 PNG(assets/rekki-mascot/rekki_hair_official.webp)로 자동 폴백. */
   var RK_CHARACTERS = {
     blue: {
       character: 'blue', name: '원조 파란 레키',
-      motion: 'assets/rekki-daily-motion.mp4?v=812',
-      poster: 'assets/rekki-3d-body.png?v=802',
-      png: 'assets/rekki-3d-body.png?v=802',
+      motion: 'assets/rekki-mascot/04_cheer_beacon.mp4?v=812',
+      poster: 'assets/rekki-mascot/rekki_hair_official.webp?v=802',
+      png: 'assets/rekki-mascot/rekki_hair_official.webp?v=802',
       states: ['idle', 'listen', 'think', 'speak', 'happy', 'dispatch'],
       slots: { idle: 'motion', listen: 'motion', think: 'motion', speak: 'motion', happy: 'motion', dispatch: 'motion' }
     }
@@ -1351,7 +1351,7 @@
       var want = stageOn ? 'stage' : (palm ? 'header' : '');
       try { if (dailyRekki) { dailyRekki.setAttribute('data-character', def.character); dailyRekki.setAttribute('data-state', name); } } catch (e0) {}
       try { if (rekkiBadge) { rekkiBadge.setAttribute('data-character', def.character); rekkiBadge.setAttribute('data-state', name); } } catch (e1) {}
-      /* v813 (1안 확정) — 말과 행동이 어긋나는 5초 루프 영상(rekki-daily-motion.mp4)은
+      /* v813 (1안 확정) — 말과 행동이 어긋나는 5초 루프 영상(rekki-mascot/04_cheer_beacon.mp4)은
          채팅 상단 큰 아바타·«레키와 일상대화» 무대에서 잠시 뺀다(display:none 대체 = 정지 이미지).
          선명한 공식 파란 레키(#rekkiBadge) + 말/소리에 맞춰 작아졌다 커졌다 하는 반응 파장
          (trCharIdle / trCharReact)만 남긴다. RK_CHARACTERS.blue 상태 6종 슬롯 구조는 그대로 유지 →
@@ -14004,7 +14004,7 @@
     if (kind === 'fee') body = mmFeeHtml();
     else if (kind === 'route') body = mmMiniMapHtml();
     else if (kind === 'naver') body = '<div class="tr-mm-naver"><span>네이버</span><button type="button" data-mm-full="' + i + '">열기</button></div>';
-    else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-notice-tv-v889.png?v=890"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
+    else if (kind === 'video') body = '<video class="tr-mm-vid" muted playsinline loop preload="none" poster="assets/rekki-mascot/rekki_hair_official.webp?v=890"></video>';   /* v811 — 정지 포스터 썸네일(활성/터치 1칸만 라이브) */
     else if (kind === 'cctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
     else if (kind === 'gonow') body = '<div class="tr-mm-ph tr-mm-gonow-load"><span class="tr-mm-loadtx">지도 불러오는 중...</span></div>' + mmMiniMapHtml(15, { big: true, bubble: true }) + '<span class="tr-mm-gonow-tag" aria-hidden="true"><i></i><b>바로출동</b> · 현위치</span>';   /* v816f ⑤ — 로딩 중 레이더+레키(ph) → 지도 타일 로드 완료 시 rk-v816f.js 가 .rk-gn-ready · v816g ⑤ 핀 위 말풍선 */
     else if (kind === 'hwcctv' || kind === 'rdcctv') body = '<div class="tr-mm-ph tr-mm-cctv-load"><i class="tr-mm-spin" aria-hidden="true"></i><span class="tr-mm-loadtx">불러오는 중...</span></div>';
@@ -14348,7 +14348,7 @@
       var v = $('video.tr-mm-vid', tile);
       if (!v) return false;
       tile.classList.add('is-live'); tile.classList.remove('is-thumb');
-      if (!v.getAttribute('src')) v.setAttribute('src', 'assets/rekki-family-movie-v794.mp4');
+      if (!v.getAttribute('src')) v.setAttribute('src', 'assets/rekki-mascot/08_towing_red_car.mp4');
       var isAud = Number(tile.getAttribute('data-i')) === mm.audio;
       try { v.muted = !isAud; v.volume = state.muted ? 0 : state.vol; } catch (e1) {}
       try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}
@@ -26289,7 +26289,7 @@
         badge = '유튜브';
       } else if (v === 'reel') {
         ico = '#i-film'; title = '공지사항 TV'; canPlay = true; paused = !!(reelVideo && reelVideo.paused);
-        thumb = 'assets/rekki-notice-tv-v889.png?v=890'; badge = '공지';
+        thumb = 'assets/rekki-mascot/rekki_hair_official.webp?v=890'; badge = '공지';
       } else if (v === 'cctv') {
         /* v815h ② — kb-open 미니 «도로 CCTV LIVE»: 텅 빈 파란 네모 대신 활성 CCTV 실제 영상/스틸 썸네일
            · 로딩·대기 중에도 하늘빛 레이더 스캔 + 깜박이는 ● LIVE 빨간 점(data-scan=1) */

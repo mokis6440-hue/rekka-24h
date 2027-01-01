@@ -1,5 +1,5 @@
 /* rkb-s88225 — index.html L88225 에서 첫 화면 밖 규칙만 (v621) */
-.bub.ai.hello .hello-rekki-ava::before { content: ""; position: absolute; inset: 0px; z-index: 2; pointer-events: none; background-image: url("assets/opt/rekki-hook-mascot-320.webp?v=600"); background-size: 100% 100%; background-repeat: no-repeat; transform-origin: 90.9% 25%; opacity: 0; }
+.bub.ai.hello .hello-rekki-ava::before { content: ""; position: absolute; inset: 0px; z-index: 2; pointer-events: none; background-image: url("assets/rekki-mascot/rekki_hair_official.webp?v=600"); background-size: 100% 100%; background-repeat: no-repeat; transform-origin: 90.9% 25%; opacity: 0; }
 .bub.ai.hello .hello-pane.on .hello-rekki-ava::before { animation: 1.55s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal both running rkHelloHookIn, 3.4s cubic-bezier(0.37, 0, 0.63, 1) 1.55s infinite normal none running rkHelloHookIdle; }
 @keyframes rkHelloHookIn { 
   0% { opacity: 0; transform: rotate(9deg); }

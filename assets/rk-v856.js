@@ -520,7 +520,7 @@
           var v = document.createElement('video');
           v.className = 'rk856-mkvid'; v.muted = true; v.playsInline = true; v.loop = true; v.autoplay = true; v.preload = 'auto';
           v.setAttribute('aria-hidden', 'true');
-          v.src = 'assets/rekki-alpha/rk-alpha-idle.webm';
+          v.src = 'assets/rekki-mascot/01_wave_greet.webm';
           pin.appendChild(v);
           try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e0) {}
           S.map.vid++;

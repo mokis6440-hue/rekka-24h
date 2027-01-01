@@ -330,7 +330,7 @@
       for (k = 0; k < phs.length; k++) { try { phs[k].classList.remove('tr-bub-photo'); } catch (e3) {} }
       if (c.classList.contains('ai')) {
         var av = document.createElement('img');
-        av.className = 'tr-av rk849-hist-av'; av.src = 'assets/rekki-alpha/rk-alpha-idle.png'; av.alt = ''; av.setAttribute('aria-hidden', 'true');
+        av.className = 'tr-av rk849-hist-av'; av.src = 'assets/rekki-mascot/rekki_hair_official.webp'; av.alt = ''; av.setAttribute('aria-hidden', 'true');
         c.insertBefore(av, c.firstChild);
       }
       frag.appendChild(c); n++;

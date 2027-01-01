@@ -3,7 +3,7 @@
    55 도로 CCTV 상단 1줄 좌우 스크롤 바 + 실행 중 불빛점 + 🔍 검색 슬라이드 오픈 + 하단 중복 버튼 정리
    56 전역 미세 진동(8ms) + Web Audio 작은 톡 소리 + 무음 토글 스위치
    58 톡방/대화방 홈 튕김 차단(LIFO) · 톡방 글 누락 로그 보강
-   59 레키 채팅·대화방 아이콘 최신 움직이는 투명 레키로 교체(폴백 rekki-3d-base.png)
+   59 레키 채팅·대화방 아이콘 최신 움직이는 투명 레키로 교체(폴백 rekki-mascot/rekki_hair_official.webp)
    60 직전 사진 컨텍스트(photoContext) 를 채팅 API 에 실어 보냄 · ui_err 로그
    61 만능 카메라 낱장 연속 촬영 · [패스/취소] [다시 찍기] · 제목 알약 겹침 해소 (카메라 본체 패치는 rk-talk-cam-v803/rk-v844)
    검증용: window.__rk860x = { ver, state(), tick(), prefetchCctv(), toggleSound(), cancelCam(), reshootCam(), logUiErr() } */
@@ -13,9 +13,9 @@
   var V = '860x';
   var H = document.documentElement;
   var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
-  var REKKI_PNG = 'assets/rekki-3d-base.png?v=860x';
-  var REKKI_WEBM = 'assets/rekki-alpha/rk-alpha-earmuffs-20261227.webm?v=860x';
-  var REKKI_ROOM_WEBM = 'assets/rekki-3d-perk-up.webm?v=860x';
+  var REKKI_PNG = 'assets/rekki-mascot/rekki_hair_official.webp?v=860x';
+  var REKKI_WEBM = 'assets/rekki-mascot/01_wave_greet.webm?v=860x';
+  var REKKI_ROOM_WEBM = 'assets/rekki-mascot/01_wave_greet.webm?v=860x';
   var SND_KEY = 'rk860x_sound_v1';
 
   var X = {
@@ -647,7 +647,7 @@
       });
     } catch (e6) {}
   }
-  /* rk-v836 이 오래된 말풍선 정지 아바타를 rk-alpha-idle.png 로 되돌리는 것을 즉시 잡아 최신 폴백(rekki-3d-base.png)으로 고정 */
+  /* rk-v836 이 오래된 말풍선 정지 아바타를 rekki_hair_official.webp 로 되돌리는 것을 즉시 잡아 최신 폴백(rekki-mascot/rekki_hair_official.webp)으로 고정 */
   function observeBubblesAv() {
     try {
       var b = id('bubbles');

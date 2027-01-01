@@ -3,9 +3,9 @@
    외부 전송 0 — 화면 안에서만 재생한다. rk-v860h.css/js · rk-v860g · rk-v836(기존 4상태) 무수정.
 
    [무엇]  척척이(뮤즈) 클린 3총사 — 투명 VP9 alpha .webm (512×910 · 24fps · 무음 · 루프)
-     · rain  : assets/rekki-alpha/rk-alpha-rain-20261227.webm   (비 오는 날 — 차체 빗방울)
-     · snow  : assets/rekki-alpha/rk-alpha-snow-20261227.webm   (눈 맞는 「오!」 — 코에 눈)
-     · yummy : assets/rekki-alpha/rk-alpha-yummy-20261227.webm  (맛있겠다 — 김나는 닭다리 + 별눈 + 침)
+     · rain  : assets/rekki-mascot/01_wave_greet.webm   (비 오는 날 — 차체 빗방울)
+     · snow  : assets/rekki-mascot/04_cheer_beacon.webm   (눈 맞는 「오!」 — 코에 눈)
+     · yummy : assets/rekki-mascot/04_cheer_beacon.webm  (맛있겠다 — 김나는 닭다리 + 별눈 + 침)
 
    [언제]  대화방에 사용자 말풍선이 새로 붙을 때 그 문장을 살펴 본다(#193473 척척이 추천 기준):
      · 비·우천·빗길·장마·소나기                                 → rain
@@ -33,11 +33,11 @@
   var H = document.documentElement;
   try { H.setAttribute('data-rk860i', V); } catch (e00) {}
 
-  var ALPHA = 'assets/rekki-alpha/';
+  var ALPHA = 'assets/rekki-mascot/';
   var CLIPS = {
-    rain: ALPHA + 'rk-alpha-rain-20261227.webm',
-    snow: ALPHA + 'rk-alpha-snow-20261227.webm',
-    yummy: ALPHA + 'rk-alpha-yummy-20261227.webm'
+    rain: ALPHA + '01_wave_greet.webm',
+    snow: ALPHA + '04_cheer_beacon.webm',
+    yummy: ALPHA + '04_cheer_beacon.webm'
   };
   var LABEL = { rain: '비 오는 날 레키', snow: '눈 맞는 오! 레키', yummy: '닭다리 별눈 레키' };
   var ORDER = ['rain', 'snow', 'yummy'];

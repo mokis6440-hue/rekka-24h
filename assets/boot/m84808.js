@@ -1,9 +1,9 @@
 /* m84808 — index.html L84808 에서 분리 (v621) */
 var RK_VS_HERO_IMG = {
-  greet: 'assets/rekki-state-greet.png',
-  listen: 'assets/rekki-state-listen.png',
+  greet: 'assets/rekki-mascot/rekki_hair_official.webp',
+  listen: 'assets/rekki-mascot/rekki_hair_official.webp',
   /* v584(#80436) — 말할 때는 원래 입을 지운 같은 포즈 그림을 쓴다(뒷그림 입 비침 0) */
-  talk: 'assets/rekki-state-speak.png?v=786'
+  talk: 'assets/rekki-mascot/rekki_hair_official.webp?v=786'
 };
 function rkVsHeroImg(st) {
   var img = document.getElementById('vs-hero-img');

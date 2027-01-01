@@ -2137,11 +2137,11 @@ function rkPinBuild() {
     /* v609(#95174) — 레키 · 자물쇠 · 입력창 · [열기]가 한 카드 안에서 한 덩어리로 어우러지게 */
     + '<div class="rpa-hd">'
     + '<div class="rpa-rk" id="rpa-rk" data-rk-mood-host aria-hidden="true">'
-    + '<video id="rpa-rk-v" src="assets/rekki-3d-speaking.webm" muted loop playsinline preload="auto"></video>'
+    + '<video id="rpa-rk-v" src="assets/rekki-mascot/04_cheer_beacon.webm" muted loop playsinline preload="auto"></video>'
     /* v609(#95157) — 관리자 문 앞 경호원 레키(얼굴 빨개져 못 들어온다고 하는 영상).
        파일이 아직 없으면 onerror 로 조용히 넘어가 기존 레키 + 붉은 경고 표정으로 대신한다. */
-    + '<video id="rpa-guard-v" src="assets/rekki-guard-deny.mp4" muted loop playsinline preload="none" hidden></video>'
-    + '<img id="rpa-rk-i" src="assets/opt/rekki-3d-base-512.webp" alt="">'
+    + '<video id="rpa-guard-v" src="assets/rekki-mascot/04_cheer_beacon.mp4" muted loop playsinline preload="none" hidden></video>'
+    + '<img id="rpa-rk-i" src="assets/rekki-mascot/rekki_hair_official.webp" alt="">'
     + '</div>'
     + '<div class="rpa-hd-tx"><b>관리자 잠금</b><i id="rpa-hd-sub">비밀번호 4자리를 넣어 주세요</i></div>'
     + '<span class="rpa-ico locked" id="rpa-ico" aria-hidden="true">' + RK_PIN_SVG_LOCK + '</span>'

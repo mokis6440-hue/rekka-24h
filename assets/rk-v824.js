@@ -1,8 +1,8 @@
 /*! rk-v824.js — v824 통합 미리보기 (로컬 전용 · 커밋·푸시/배포 없음 · worker.js 무수정 · HEAD 9847191 유지)
    ┌ ① «말로 다 한다» 음성방(#rk816lRoom) 레키 다듬기 (사용자 확정: 파란 타원 제거 · 원형 안 중복 제거)
-   │    · 문어발 팔/다리(파란 타원)·기호 배지 제거 → 원조 몸통 바운스 + 투명 손(rekki-hand.png) 흔들기 +
+   │    · 문어발 팔/다리(파란 타원)·기호 배지 제거 → 원조 몸통 바운스 + 투명 손(rekki-mascot/rekki_hair_official.webp) 흔들기 +
    │      눈 깜빡임 + 큰 눈/립싱크 + 타이어 굴리기만 깔끔하게
-   │    · 원형 안 미니 얼굴: 흰 원형 배경 0px — 투명 아트(rekki-3d-body.png)를 오로라 위에 그대로 얹음
+   │    · 원형 안 미니 얼굴: 흰 원형 배경 0px — 투명 아트(rekki-mascot/rekki_hair_official.webp)를 오로라 위에 그대로 얹음
    │    · 레키가 원형 밖으로 나갔을 때(rk824-away): 원 안 중복 레키 숨기고 깔끔한 마이크 아이콘만
    ├ ② 살아 숨 쉬는 모드 (#166010·#166030·#166041)
    │    · 오로라 배경 다층 그라디언트 파동 + 빛 방울(dust) + 대각선 유성(별똥별) — 전부 transform/opacity
@@ -109,7 +109,7 @@
         el.innerHTML =
           '<span class="rk824-shadow"></span>' +
           '<span class="rk824-body">' +
-            '<img class="rk824-img" id="rk824Img" src="assets/rekki-3d-body.png" alt="" draggable="false" decoding="async">' +
+            '<img class="rk824-img" id="rk824Img" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">' +
             '<span class="rk824-beacon"></span>' +
             '<span class="rk824-lid l"></span><span class="rk824-lid r"></span>' +
             '<span class="rk824-bige l"><i></i></span><span class="rk824-bige r"><i></i></span>' +
@@ -126,11 +126,11 @@
     }
     micRef = id('rk816uMic'); subRef = id('rk816sSub');
     subATx = id('rk816sSubATx'); subUTx = id('rk816sSubUTx');
-    /* v824 (#165990) — 원형 안 레키는 흰 배경 아트(webp) 대신 투명 아트(rekki-3d-body.png) */
+    /* v824 (#165990) — 원형 안 레키는 흰 배경 아트(webp) 대신 투명 아트(rekki-mascot/rekki_hair_official.webp) */
     var av = id('rk816uAv');
     if (av) {
       var srcNow = String(av.getAttribute('src') || '');
-      if (srcNow.indexOf('rekki-3d-body') < 0) { try { av.src = 'assets/rekki-3d-body.png'; av.setAttribute('data-rk824-transparent', '1'); } catch (e2) {} }
+      if (srcNow.indexOf('rekki-3d-body') < 0) { try { av.src = 'assets/rekki-mascot/rekki_hair_official.webp'; av.setAttribute('data-rk824-transparent', '1'); } catch (e2) {} }
     }
     bindSubObs();
     return true;

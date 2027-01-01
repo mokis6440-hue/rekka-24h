@@ -130,7 +130,7 @@
 }
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap::before {
   content: ""; position: absolute; inset: -26px; z-index: 0; pointer-events: none;
-  background: url("rekki-60s-ad-poster.jpg?v=805") center / cover no-repeat;
+  background: url("rekki-mascot/rekki_hair_official.webp?v=805") center / cover no-repeat;
   filter: blur(26px) brightness(.58) saturate(1.2); transform: scale(1.12); opacity: .92;
 }
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video,

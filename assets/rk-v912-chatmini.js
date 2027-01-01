@@ -306,7 +306,7 @@
   }
 
   /* ── 6. 대화방 상단 레키 얼굴 — 공식 파란 로봇 레키(r01_official_blue)로 교체 ──
-     퐅 원인: rk-v8681-hotfix.css «content: url(rekki-alpha/rk-alpha-idle.png)» 가 img 내용을 옛 파란 견인 트럭으로 덮어썼다
+     퐅 원인: rk-v8681-hotfix.css «content: url(rekki-mascot/rekki_hair_official.webp)» 가 img 내용을 옛 파란 견인 트럭으로 덮어썼다
         → rk-v912-chatmini.css 에서 content: normal !important 로 되돌려 src(공식 로봇 레키)가 보이게 한다. */
   function fixAvatar() {
     var imgs = qa('.rk71-head .rk71-id img, .rk71-call-av img');

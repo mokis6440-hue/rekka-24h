@@ -58,10 +58,10 @@
       d.id = 'rk-adm-warn';
       d.setAttribute('role', 'alert');
       d.setAttribute('aria-live', 'assertive');
-      d.innerHTML = '<span class="rkaw-rk"><video id="rkaw-v" src="assets/rekki-guard-deny.mp4" loop '
+      d.innerHTML = '<span class="rkaw-rk"><video id="rkaw-v" src="assets/rekki-mascot/04_cheer_beacon.mp4" loop '
         + 'playsinline preload="auto" aria-hidden="true"></video>'
-        + '<img src="assets/opt/rekki-3d-base-512.webp?v=600" alt="" hidden '
-        + 'onerror="this.onerror=null;this.src=\'assets/rekki-3d-base.png\'"></span>'
+        + '<img src="assets/rekki-mascot/rekki_hair_official.webp?v=600" alt="" hidden '
+        + 'onerror="this.onerror=null;this.src=\'assets/rekki-mascot/rekki_hair_official.webp\'"></span>'
         + '<span class="rkaw-tx"><b>' + SVG + TTL + '</b><i>' + MSG + '</i>'
         + '<button type="button" id="rkaw-snd" class="rkaw-snd" hidden>🔊 소리 켜기</button></span>';
       (document.body || document.documentElement).appendChild(d);

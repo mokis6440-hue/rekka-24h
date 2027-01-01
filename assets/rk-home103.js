@@ -7,7 +7,7 @@
      · [레키톡]       (#rk103Rekki)→ #rk860vRekki.click() (레키 톡대화 = 톡방 열림)
 
    「말로 다 한다」 안 원형 레키 배지(#rk103Badge):
-     assets/rekki-3d-base.png 폴백 + assets/rekki-3d-perk-up.webm 알파 영상.
+     assets/rekki-mascot/rekki_hair_official.webp 폴백 + assets/rekki-mascot/01_wave_greet.webm 알파 영상.
      VP9 알파가 실제로 투명한 브라우저일 때만(is-vok) 영상을 보이고
      아니면 PNG 폴백 유지 — rk-v860w.js 와 같은 알파 검사.
    검증용: window.__rk103.state()

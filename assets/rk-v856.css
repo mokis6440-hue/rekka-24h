@@ -73,7 +73,7 @@ html[data-rk856] body #bubbles .tr-msg.ai.rk856-anchor{ margin-top: 2px !importa
 
 /* A1-b. 옛 보라 ㅇ 얼굴(.rk848-eav) → 미니 레키 썸네일(파란 레키) */
 html[data-rk856] body #bubbles .tr-msg.ai > .rk848-eav{
-  background: #dbeafe url("rekki-avatar-blue-v802s4.webp") center / cover no-repeat !important;
+  background: #dbeafe url("rekki-mascot/rekki_hair_official.webp") center / cover no-repeat !important;
   border-color: #ffffff !important;
   box-shadow: 0 1px 5px rgba(37, 99, 235, .38) !important;
 }

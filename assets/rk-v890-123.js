@@ -13,7 +13,7 @@
 
   var VER = '890';
   var ENG_KEY = 'rk882_engine_v1', ENG_TTL = 10 * 60 * 1000;
-  var CLEAN_TV = 'assets/rekki-notice-tv-v892.webp?v=892';   /* v892 — 1.6MB PNG → 212KB WebP (?v=892 캐시버스트) */
+  var CLEAN_TV = 'assets/rekki-mascot/rekki_hair_official.webp?v=892';   /* v892 — 1.6MB PNG → 212KB WebP (?v=892 캐시버스트) */
   var S = { builds: 0, paints: 0, basic: 0, fast: 0, last: null, ticks: 0 };
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }

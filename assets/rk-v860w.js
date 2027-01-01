@@ -3,7 +3,7 @@
 
     50) 홈 대문 입력창 우측 원형 레키 → 최신 3D 투명 알파 webm(rekki-3d-perk-up: 손 흔들기·눈 크고 깜빡·입 움직임)
         + 원형 밖으로 손·경광등이 살짝 나오는 연출 + 전조등 번쩍임 + 경광등 회전 빛(또는 CSS 깜빡임)
-        · 미지원/오류·reduced-motion → 최신 투명 PNG(rekki-3d-base.png) 폴백 · 탭 → 레키 톡대화
+        · 미지원/오류·reduced-motion → 최신 투명 PNG(rekki-mascot/rekki_hair_official.webp) 폴백 · 탭 → 레키 톡대화
     51) 홈 캐러셀 «사용설명서» → 맨 뒤(9/9) 이동 (PF_DECK_ORDER·PF_VISIBLE_ORDER·PF_DECK_ITEMS·DOM·점 런타임 재배열)
     52) 도로 CCTV 전체화면 전 경로(#rk826Fs 타일 · #cctv-player.rk-fs · #rk814-tilefs · #rk860sVfs) 통일:
         · 100dvh 세로 꽉 채움(object-fit: cover) · 위·아래 검은 여백 0%
@@ -25,10 +25,10 @@
   var H = document.documentElement;
   try { H.setAttribute('data-rk860w', V); } catch (e0) {}
 
-  var REKKI_HOME_WEBM = 'assets/rekki-3d-perk-up.webm?v=860w';
-  var REKKI_HOME_PNG  = 'assets/rekki-3d-base.png?v=860w';
-  var REKKI_MINI_WEBM = 'assets/rekki-alpha/rk-alpha-earmuffs-20261227.webm?v=860w';
-  var MINI_FALLBACK_IMG = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var REKKI_HOME_WEBM = 'assets/rekki-mascot/01_wave_greet.webm?v=860w';
+  var REKKI_HOME_PNG  = 'assets/rekki-mascot/rekki_hair_official.webp?v=860w';
+  var REKKI_MINI_WEBM = 'assets/rekki-mascot/01_wave_greet.webm?v=860w';
+  var MINI_FALLBACK_IMG = 'assets/rekki-mascot/rekki_hair_official.webp';
 
   var REC_BYTE_LIMIT = 850 * 1024 * 1024;   /* 메모리/저장 안전 한도(약 850MB) — 이때만 자동 저장 후 종료 */
   var REG = 6600;
@@ -137,7 +137,7 @@
       var ava = q('#rk860gPill .rk860g-ava');
       if (ava) {
         if (!ava.querySelector('img')) {
-          var im = document.createElement('img'); im.src = 'assets/rekki-avatar-work-v860.webp?v=860g'; im.alt = ''; im.draggable = false;
+          var im = document.createElement('img'); im.src = 'assets/rekki-mascot/rekki_hair_official.webp?v=860g'; im.alt = ''; im.draggable = false;
           ava.appendChild(im);
         }
         upgradeMiniHost(ava, 'rk860w-ava-v', REKKI_MINI_WEBM);

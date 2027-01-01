@@ -138,7 +138,7 @@
     b.type = 'button'; b.id = 'rk860vRekki';
     b.setAttribute('aria-label', '레키 톡대화 — 레키와 대화 바로 열기');
     b.setAttribute('title', '레키 톡대화');
-    b.innerHTML = '<span class="rk860v-rk-img" aria-hidden="true"><img src="assets/rekki-state-greet.png?v=860v" alt="" draggable="false"></span>'
+    b.innerHTML = '<span class="rk860v-rk-img" aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=860v" alt="" draggable="false"></span>'
       + '<span class="rk860v-beacon" aria-hidden="true"></span><span class="rk860v-spark" aria-hidden="true"></span>';
     b.addEventListener('click', function (e) {
       try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}

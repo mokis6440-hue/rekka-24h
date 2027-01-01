@@ -211,7 +211,7 @@
       d.setAttribute('role', 'region'); d.setAttribute('aria-label', '톡방 상단 — 통화 카드');
       d.innerHTML = ''
         + '<button type="button" class="rk848-face" id="rk848FaceBtn" aria-label="얼굴만 크게 보기">'
-        +   '<span class="rk848-fwrap"><img class="rk848-fimg" src="assets/rekki-avatar-blue-v802s4.webp?v=802s4" alt="" aria-hidden="true"><span class="rk848-eden" aria-hidden="true">' + EDEN + '</span></span>'
+        +   '<span class="rk848-fwrap"><img class="rk848-fimg" src="assets/rekki-mascot/rekki_hair_official.webp?v=802s4" alt="" aria-hidden="true"><span class="rk848-eden" aria-hidden="true">' + EDEN + '</span></span>'
         +   '<i class="rk848-fring" aria-hidden="true"></i>'
         + '</button>'
         + '<div class="rk848-meta"><b class="rk848-name" id="rk848Name">레키</b><span class="rk848-sub" id="rk848Sub">톡으로 대화 중</span><span class="rk848-timer" id="rk848Timer">0:00</span></div>'
@@ -247,7 +247,7 @@
     S.call.big = on;
     var ch = document.documentElement.getAttribute('data-rk848-call') === '1';
     var f = id('rk848FbFace');
-    if (f) f.innerHTML = ch ? EDEN : '<img src="assets/rekki-avatar-blue-v802s4.webp?v=802s4" alt="">';
+    if (f) f.innerHTML = ch ? EDEN : '<img src="assets/rekki-mascot/rekki_hair_official.webp?v=802s4" alt="">';
     var nm = id('rk848FbName'); if (nm) nm.textContent = ch ? '이든' : '레키';
     var sb = id('rk848FbSub'); if (sb) sb.textContent = ch ? ('통화 중 ' + timerText()) : '톡으로 대화 중';
     d.classList.toggle('is-on', on);
@@ -307,7 +307,7 @@
     // 얼굴 크게 보기 — 열려 있으면 실시간 반영
     if (S.call.big) {
       var fb = id('rk848FbFace');
-      if (fb && fb.getAttribute('data-call') !== (call ? '1' : '0')) { fb.setAttribute('data-call', call ? '1' : '0'); fb.innerHTML = call ? EDEN : '<img src="assets/rekki-avatar-blue-v802s4.webp?v=802s4" alt="">'; }
+      if (fb && fb.getAttribute('data-call') !== (call ? '1' : '0')) { fb.setAttribute('data-call', call ? '1' : '0'); fb.innerHTML = call ? EDEN : '<img src="assets/rekki-mascot/rekki_hair_official.webp?v=802s4" alt="">'; }
       var fn = id('rk848FbName'); if (fn) fn.textContent = call ? '이든' : '레키';
       var fs = id('rk848FbSub'); if (fs) fs.textContent = call ? ('통화 중 ' + timerText()) : '톡으로 대화 중';
     }

@@ -7,7 +7,7 @@
         · 지연 로드: 방이 처음 열릴 때 idle 먼저 → 나머지 3종(첫 로딩 속도 보호 · sw CORE 제외)
         · 방 닫으면 즉시 pause (발열·배터리 보호)
      ② 폴백: idle 영상을 24×24 canvas 로 그려 모서리 알파=0 확인(VP9 alpha 재생 가능 판정)
-        · 실패/오류(구형 iOS Safari 등) → 정적 투명 PNG(rk-alpha-idle.png) · 그래도 실패 → 기존 화면 유지
+        · 실패/오류(구형 iOS Safari 등) → 정적 투명 PNG(rekki_hair_official.webp) · 그래도 실패 → 기존 화면 유지
         · 알파 확인 전에는 레이어를 표시하지 않는다 → 깨진 검정 네모 0
      ③ 크기·배치: layout() 실측 — 실루엣 표시 폭 = 화면 폭 약 28%(캔버스 35.4% × 실루엣 79% · max 0.354W · v836 28% 축소) · 중앙 하단
         · 상단 자막/헤더/정보줄 · 하단 톡마이크·EL-LED 와 겹침 0 · pointer-events:none
@@ -19,23 +19,23 @@
   'use strict';
   if (window.__rk835) return;
   var V = '835';
-  var BASE = 'assets/rekki-alpha/';
+  var BASE = 'assets/rekki-mascot/';
   var SRC = {
-    idle: BASE + 'rk-alpha-idle.webm',
-    listening: BASE + 'rk-alpha-listening.webm',
-    speaking: BASE + 'rk-alpha-speaking.webm',
-    happy: BASE + 'rk-alpha-happy.webm',
+    idle: BASE + '01_wave_greet.webm',
+    listening: BASE + '01_wave_greet.webm',
+    speaking: BASE + '04_cheer_beacon.webm',
+    happy: BASE + '04_cheer_beacon.webm',
     /* v860z 63 — 누적 투명 VP9 alpha .webm 12편(rain_drops·searching 포함) 상황별 반응 */
-    rain: BASE + 'rk-alpha-rain_drops.webm',
-    snow: BASE + 'rk-alpha-snow-20261227.webm',
-    searching: BASE + 'rk-alpha-searching.webm',
-    calc: BASE + 'rk-alpha-thinking.webm',
-    cheer: BASE + 'rk-alpha-cheer.webm',
-    empathy: BASE + 'rk-alpha-sad_empathy.webm',
-    alert: BASE + 'rk-alpha-sirens_alert.webm',
-    peek: BASE + 'rk-alpha-mic_peek_out.webm',
-    brake: BASE + 'rk-alpha-mic_dive_brake.webm',
-    earmuffs: BASE + 'rk-alpha-earmuffs-20261227.webm'
+    rain: BASE + '01_wave_greet.webm',
+    snow: BASE + '04_cheer_beacon.webm',
+    searching: BASE + '03_peek_a_boo.webm',
+    calc: BASE + '05_typing_laptop.webm',
+    cheer: BASE + '04_cheer_beacon.webm',
+    empathy: BASE + '10_wink.webm',
+    alert: BASE + '04_cheer_beacon.webm',
+    peek: BASE + '03_peek_a_boo.webm',
+    brake: BASE + '02_run_dispatch.webm',
+    earmuffs: BASE + '01_wave_greet.webm'
   };
   var SIT_STATES = ['rain', 'snow', 'searching', 'calc', 'cheer', 'empathy', 'alert', 'peek', 'brake'];
   var SIT_KW = [
@@ -49,7 +49,7 @@
     ['brake', /(정지|멈춰|멈춰요|잠깐|정차|대기해)/],
     ['peek', /(뭐야|뭐지|궁금|혹시|어떻게|왜\s*그래)/]
   ];
-  var FB_IMG = BASE + 'rk-alpha-idle.png';
+  var FB_IMG = BASE + 'rekki_hair_official.webp';
   var HAPPY_MS = 4000;
   /* 실루엣 bbox 비율 (1024² 캔버스 실측 · 4종 합집합: x 10.5~89.5% · y 16.2~82.8%) */
   var FX = 0.105, FY = 0.162, FX2 = 0.895, FY2 = 0.828, FH = 0.666;

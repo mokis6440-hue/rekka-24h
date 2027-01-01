@@ -29,18 +29,18 @@
   var H = document.documentElement;
   H.setAttribute('data-rk855', V);
 
-  var ALPHA = 'assets/rekki-alpha/';
+  var ALPHA = 'assets/rekki-mascot/';
   var CLIPS = {
-    idle: ALPHA + 'rk-alpha-idle.webm',
-    listening: ALPHA + 'rk-alpha-listening.webm',
-    speaking: ALPHA + 'rk-alpha-speaking.webm',
-    happy: ALPHA + 'rk-alpha-happy.webm',
-    thinking: ALPHA + 'rk-alpha-thinking.webm',
-    sirens: ALPHA + 'rk-alpha-sirens_alert.webm',
-    docpull: ALPHA + 'rk-alpha-doc-pull.webm',
-    calling: ALPHA + 'rk-alpha-calling.webm',
-    earmuffs: ALPHA + 'rk-alpha-earmuffs-20261227.webm',   /* v859 — 귀마개+목도리 겨울 레키(인사·대기 투명 모션) */
-    png: ALPHA + 'rk-alpha-idle.png'
+    idle: ALPHA + '01_wave_greet.webm',
+    listening: ALPHA + '01_wave_greet.webm',
+    speaking: ALPHA + '04_cheer_beacon.webm',
+    happy: ALPHA + '04_cheer_beacon.webm',
+    thinking: ALPHA + '05_typing_laptop.webm',
+    sirens: ALPHA + '04_cheer_beacon.webm',
+    docpull: ALPHA + '05_typing_laptop.webm',
+    calling: ALPHA + '01_wave_greet.webm',
+    earmuffs: ALPHA + '01_wave_greet.webm',   /* v859 — 귀마개+목도리 겨울 레키(인사·대기 투명 모션) */
+    png: ALPHA + 'rekki_hair_official.webp'
   };
 
   var IC = {

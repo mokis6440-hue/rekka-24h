@@ -7,7 +7,7 @@
         · 하단 [만능 카메라 · 톡으로 말하기 · 말로 다 한다] 3버튼은 그대로 (슬림)
      ② 신비로운 오로라 «말로 다 한다» 전면 대화방
         · 깊은 밤하늘 그라데이션 + 숨 쉬는 오로라 리본 + 미세 별빛 (GPU CSS 애니메이션만)
-        · 투명 배경 원조 2D 레키 (rekki-3d-body.png · 흰 네모 박스/양옆 잘림 0)
+        · 투명 배경 원조 2D 레키 (rekki-mascot/rekki_hair_official.webp · 흰 네모 박스/양옆 잘림 0)
           눈 깜빡임 · 타이어 손 흔들기 · 바운스 · 립싱크 · 호흡 광채 Halo
         · 인사·출동·감정 반응 순간 3D/모션 컷(오늘의 레키 모션 · 3D 행복/출동 영상 · 오늘의 3D 컷) 2D↔3D 전환
         · 유리 상태 배지(👂 듣고 있어요… / 💬 말하는 중… / ✨ 생각 중…)
@@ -352,7 +352,7 @@ html body #talkRoot .tr-inputbar .rk816s-plusmenu #chatMoreBtn.tr-morebtn::after
 /* 타이어 손 흔들기 — 원본 손을 그대로 잘라 겹쳐 두고 손목 기준으로 흔든다 */
 #rk816lRoom .rk816s-tirehand{
   position:absolute; left:0; top:15.6%; width:25.6%; height:37.4%; z-index:4; pointer-events:none; opacity:0;
-  background:url("rk816s/rekki2d-hand.png") center/100% 100% no-repeat;
+  background:url("rekki-mascot/rekki_hair_official.webp") center/100% 100% no-repeat;
   transform-origin:88% 84%; filter:drop-shadow(0 4px 6px rgba(2,8,36,.4));
   transition:opacity .2s ease;
 }

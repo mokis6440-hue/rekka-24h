@@ -261,10 +261,10 @@
     ['peek', /(뭐야|뭐지|궁금|혹시|어떻게|왜\s*그래)/]
   ];
   var SIT_FILE = {
-    rain: 'rk-alpha-rain_drops.webm', snow: 'rk-alpha-snow-20261227.webm', searching: 'rk-alpha-searching.webm',
-    calc: 'rk-alpha-thinking.webm', cheer: 'rk-alpha-cheer.webm', empathy: 'rk-alpha-sad_empathy.webm',
-    alert: 'rk-alpha-sirens_alert.webm', peek: 'rk-alpha-mic_peek_out.webm', brake: 'rk-alpha-mic_dive_brake.webm',
-    happy: 'rk-alpha-happy.webm', idle: 'rk-alpha-idle.webm', listening: 'rk-alpha-listening.webm', speaking: 'rk-alpha-speaking.webm'
+    rain: '01_wave_greet.webm', snow: '04_cheer_beacon.webm', searching: '03_peek_a_boo.webm',
+    calc: '05_typing_laptop.webm', cheer: '04_cheer_beacon.webm', empathy: '10_wink.webm',
+    alert: '04_cheer_beacon.webm', peek: '03_peek_a_boo.webm', brake: '02_run_dispatch.webm',
+    happy: '04_cheer_beacon.webm', idle: '01_wave_greet.webm', listening: '01_wave_greet.webm', speaking: '04_cheer_beacon.webm'
   };
   function sitClassify(txt) {
     var s = String(txt || ''); if (!s) return '';
@@ -280,7 +280,7 @@
     try {
       var rows = qa('#bubbles .tr-msg.ai');
       var last = rows.length ? rows[rows.length - 1] : null;
-      if (!row || row !== last) return 'assets/rekki-3d-perk-up.webm?v=860x';
+      if (!row || row !== last) return 'assets/rekki-mascot/01_wave_greet.webm?v=860x';
       var txt = clean(row.textContent || '');
       var sit = sitClassify(txt);
       if (!sit) {
@@ -290,9 +290,9 @@
       }
       if (!sit) sit = weatherSit();
       var f = sit ? SIT_FILE[sit] : '';
-      if (f) return 'assets/rekki-alpha/' + f + '?v=860z';
-      return 'assets/rekki-3d-perk-up.webm?v=860x';
-    } catch (e0) { return 'assets/rekki-3d-perk-up.webm?v=860x'; }
+      if (f) return 'assets/rekki-mascot/' + f + '?v=860z';
+      return 'assets/rekki-mascot/01_wave_greet.webm?v=860x';
+    } catch (e0) { return 'assets/rekki-mascot/01_wave_greet.webm?v=860x'; }
   };
   function ensureSitChip() {
     var room = id('rk816lRoom'); if (!room) return null;

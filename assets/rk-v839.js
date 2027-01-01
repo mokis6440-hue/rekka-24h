@@ -179,8 +179,8 @@
      ③ 노래방 — 구형 레키 완전 삭제 → 투명 레키 v2 (idle / happy / speaking · PNG 폴백)
      ══════════════════════════════════════════════════════════════════════════ */
   var KR = { cur: '', built: 0, removed: 0, swapped: 0, fails: {} };
-  var KSRC = { idle: 'assets/rekki-alpha/rk-alpha-idle.webm', happy: 'assets/rekki-alpha/rk-alpha-happy.webm', speaking: 'assets/rekki-alpha/rk-alpha-speaking.webm' };
-  var KFB = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var KSRC = { idle: 'assets/rekki-mascot/01_wave_greet.webm', happy: 'assets/rekki-mascot/04_cheer_beacon.webm', speaking: 'assets/rekki-mascot/04_cheer_beacon.webm' };
+  var KFB = 'assets/rekki-mascot/rekki_hair_official.webp';
   function ensureKaraLayer() {
     var rkyo = id('rkyo'); if (!rkyo) return null;
     var stage = id('rk816kStage'); if (!stage) return null;

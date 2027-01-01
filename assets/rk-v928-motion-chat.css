@@ -1,6 +1,6 @@
 /*! rk-v928-motion-chat.css — v928 로컬 (로컬 전용 · 푸시·배포 없음)
    ① 240번 — 레키 3단 상태 모션 + 상태별 라이트 링 동기화
-        · ● 듣는중 = 눈 빼꼼(rk-alpha-peek_a_boo.webm 0~2초 컷) · 링 숨김
+        · ● 듣는중 = 눈 빼꼼(03_peek_a_boo.webm 0~2초 컷) · 링 숨김
         · ● 생각중 = 턱 괴고 고민 + 땀방울(think_chin.webp) + 눈 깜빡임 + 입술 중얼 + 호박색 링 천천히
         · ● 실행중 = 노트북 + 헤드셋(exec_laptop_base.webp + exec_hand.webp) + 경광등·헤드라이트 2개 +
                      부지런한 타이핑 손가락 + 밝고 빠른 주황 링(경광등과 같은 박자)
@@ -78,6 +78,22 @@
 .rk928-alphavid{ position: absolute; left: 50%; top: 50%; width: 98%; height: 98%; transform: translate(-50%, -50%);
   object-fit: contain; display: block; opacity: 0; transition: opacity .16s ease; }
 .rk928-scene[data-st="alpha"] .rk928-alphavid{ opacity: 1; }
+/* ══ v936 (259번) — «음성 상담 원 안» 통통 튀기(공식 정지컷 + 콩콩) ═══════════════
+   듣는중(listen)에서만 보이고, data-cycle="bounce" 일 때만 비디오 대신 이 그림이 콩콩 뜀 */
+.rk928-hop{ position: absolute; left: 50%; top: 50%; width: 88%; height: 88%; object-fit: contain; display: block;
+  opacity: 0; transition: opacity .18s ease; pointer-events: none; z-index: 2;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 12px 16px rgba(2, 84, 140, .22)); }
+.rk928-scene[data-st="listen"][data-cycle="bounce"] .rk928-hop{ opacity: 1; animation: rk936Hop .62s cubic-bezier(.32, .02, .42, 1) infinite; }
+.rk928-scene[data-st="listen"][data-cycle="bounce"] .rk928-peek{ opacity: 0; }
+@keyframes rk936Hop{
+  0%   { transform: translate(-50%, -50%) translateY(0)     scale(1, 1); }
+  16%  { transform: translate(-50%, -50%) translateY(4%)    scale(1.05, .93); }
+  46%  { transform: translate(-50%, -50%) translateY(-11%)  scale(.96, 1.06); }
+  70%  { transform: translate(-50%, -50%) translateY(-2%)   scale(1.02, .97); }
+  86%  { transform: translate(-50%, -50%) translateY(2%)    scale(1.03, .95); }
+  100% { transform: translate(-50%, -50%) translateY(0)     scale(1, 1); }
+}
 
 .rk928-char{ position: absolute; left: 50%; display: none; transform: translateX(-50%); }
 .rk928-char > .rk928-img{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain;

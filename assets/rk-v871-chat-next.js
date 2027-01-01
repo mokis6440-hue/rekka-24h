@@ -26,7 +26,7 @@
   var saveTimer = 0, SAVE_DEBOUNCE = 200;
   var SWIPE_PX = 45;          /* 오른쪽 당기기 답장 임계선 (px) */
   var LP_MS = 500;            /* 롱프레스 컨텍스트 메뉴 (ms) */
-  var REKKI_AV = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var REKKI_AV = 'assets/rekki-mascot/rekki_hair_official.webp';
   var VOICE_SAMPLE = '서울 강남 역삼동인데 승용차 견인 가능할까요?';
   /* v928 (243) — 가짜 «앵무새» 답변(AI_REPLIES) 완전 삭제. 오직 진짜 Worker /api/chat 만 쓴다.
      · 실서버가 닿지 않을 때만 솔직한 안내 1줄 + «↻ 다시 보내기» 버튼(거짓 답변 금지) */
@@ -372,24 +372,24 @@
   }
 
   /* ── 1-2. 레키 반응형 투명 모션 (댓글·통화 키워드 → 해당 모션 전환) ─────
-      · 실제 repo 에 있는 VP9 alpha .webm (assets/rekki-alpha/) 만 사용
+      · 실제 repo 에 있는 VP9 alpha .webm (assets/rekki-mascot/) 만 사용
       · 댓글 키워드 → 해당 모션 · 통화 = calling · 녹음 = listening · 응답 = speaking
       · 키워드가 없을 땐 thinking(보냄) / speaking(답장) · 가만히 있으면 가벼운 순환 */
-  var AV_BASE = 'assets/rekki-alpha/';
+  var AV_BASE = 'assets/rekki-mascot/';
   var MOTIONS = {
-    idle: AV_BASE + 'rk-alpha-idle.webm',
-    happy: AV_BASE + 'rk-alpha-happy.webm',
-    cheer: AV_BASE + 'rk-alpha-cheer.webm',
-    thinking: AV_BASE + 'rk-alpha-thinking.webm',
-    searching: AV_BASE + 'rk-alpha-searching.webm',
-    rain: AV_BASE + 'rk-alpha-rain_drops.webm',
-    empathy: AV_BASE + 'rk-alpha-sad_empathy.webm',
-    alert: AV_BASE + 'rk-alpha-sirens_alert.webm',
-    earmuffs: AV_BASE + 'rk-alpha-earmuffs-20261227.webm',
-    peek: AV_BASE + 'rk-alpha-mic_peek_out.webm',
-    calling: AV_BASE + 'rk-alpha-calling.webm',
-    listening: AV_BASE + 'rk-alpha-listening.webm',
-    speaking: AV_BASE + 'rk-alpha-speaking.webm'
+    idle: AV_BASE + '01_wave_greet.webm',
+    happy: AV_BASE + '04_cheer_beacon.webm',
+    cheer: AV_BASE + '04_cheer_beacon.webm',
+    thinking: AV_BASE + '05_typing_laptop.webm',
+    searching: AV_BASE + '03_peek_a_boo.webm',
+    rain: AV_BASE + '01_wave_greet.webm',
+    empathy: AV_BASE + '10_wink.webm',
+    alert: AV_BASE + '04_cheer_beacon.webm',
+    earmuffs: AV_BASE + '01_wave_greet.webm',
+    peek: AV_BASE + '03_peek_a_boo.webm',
+    calling: AV_BASE + '01_wave_greet.webm',
+    listening: AV_BASE + '01_wave_greet.webm',
+    speaking: AV_BASE + '04_cheer_beacon.webm'
   };
   var MOTION_RULES = [
     { k: 'alert', re: /사고|긴급|출동|위험/ },

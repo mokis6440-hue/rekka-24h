@@ -248,7 +248,7 @@ html[data-rko="home"].rko-home-full #rk860zOrderBtn{
 #pfDeck .tr-pf-card[data-pf="ai"] .tr-pf-poster{ object-position:50% 42% !important; }
 /* 옆(사이드) 카드: 예전 rk-v816c.css 의 벚꽃 포스터 배경 덮어쓰기 */
 #pfDeck .tr-pf-card[data-pf="ai"]:not(.is-c) .tr-pf-art.is-reel{
-  background-image:url('rekki-notice-tv-v892.webp?v=892'),url('rekki-notice-tv-v889.png?v=892') !important;
+  background-image:url('rekki-mascot/rekki_hair_official.webp?v=892'),url('rekki-mascot/rekki_hair_official.webp?v=892') !important;
   background-size:cover !important; background-position:50% 42% !important; background-repeat:no-repeat !important;
 }
 /* [작업중] 대화방 · [작업중] 로드뷰 카드는 홈 캐러셀에서 숨김(11장) — 데이터·기능은 100% 보존 */

@@ -40,7 +40,7 @@
 <!-- v815d — 중간 2초 브랜드 인트로(.rk-intro · 오전/오후 첫 접속 표시 로직) 완전 제거: 앱을 열면 곧바로 홈 화면 -->
 <!-- v813d — 형광 불빛 1규칙 통일(상단 큰제목 활성 탭 · 표준 요금표 3탭·1견인/2구난·하체작업/특수용도형/회차비·1~5구간 헤더·선택 금액 셀) · 거리 «+ |» 세로 막대 제거 · 경로·지도(멀티 타일 포함) 동그란 파란 레키 핀 통일 · 4+1/1창 CCTV 하단 컨트롤(회전·녹화·촬영·전체화면·끄기)·‹ › 진한 반투명 유리 가독성 · 말림 미니 바 아래 HUD 자막(버튼 무겹침)+실제 화면 이름 · 뒤로가기 역순 스택 점검 -->
 <!-- v813c — 멀티 모니터 칸 수별 고정 레이아웃(1칸 전체 · 2칸 위/아래 · 3칸 T자: 위 1 넓게 + 아래 2 나란히 · 4칸 2×2 · 5~6칸 위2·중간2·아래1~2) · 채팅창 투명 모드 [투명] 토글(뒤 화면 위 투명 유리 「화면 위에 화면」) · HUD 자막 유튜브 영상 하단 가장자리 · 노래방 검색 하단 배경 정리 · 캐러셀 설명·힌트 1줄 마감 -->
-<link rel="stylesheet" href="assets/bundle/v935-head.css?v=935">
+<link rel="stylesheet" href="assets/bundle/v936-head.css?v=936">
 <!-- v803hud — 📸 만능 카메라 사이버 HUD · 레이더 스캔 · 영문 텔레메트리 추가 -->
 <!-- v815w — 숨김 카드(is-hidden) 일괄 숨김 · 카운터는 보이는 카드 기준 -->
 <!-- v815x — 가입·등록하기 카드 포인트 · 가입 시트 100% 확대 · 누락 칸 전용 팝업 -->
@@ -401,7 +401,7 @@ tick();})();</script>
           <span class="tr-daily-ring" aria-hidden="true"></span>
           <span class="tr-daily-ring r2" aria-hidden="true"></span>
           <div class="tr-daily-rekki" id="dailyRekki" data-motion="idle" data-emotion="idle" data-character="blue" data-state="idle">
-            <img src="assets/rekki-3d-body.png" alt="레키" draggable="false">
+            <img src="assets/rekki-mascot/rekki_hair_official.webp" alt="레키" draggable="false">
             <!-- v815o ⑥ — 원조 파란 레키 외형 위에 경량 CSS 오버레이만 얹는다(pointer-events:none) · 헤드라이트 · 비상깜빡이 · 지붕 경광등 · 눈 크게 · 웃음/입맛 -->
             <span class="tr-rk-lights" id="dailyLights" aria-hidden="true"><i class="rk-lh l"></i><i class="rk-lh r"></i><i class="rk-hz l"></i><i class="rk-hz r"></i><i class="rk-hz side"></i><i class="rk-roof"></i><i class="rk-roof r2"></i></span>
             <span class="tr-rk-eyes" id="dailyEyes" aria-hidden="true"><i></i><i></i></span>
@@ -419,7 +419,7 @@ tick();})();</script>
             <span class="tr-daily-bubble-tx" id="dailyBubbleTx"></span>
             <span class="tr-daily-wave" id="dailyWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           </div>
-          <img class="tr-daily-bubble-av" src="assets/rekki-avatar-blue-v802s4.webp?v=802s4" alt="" aria-hidden="true">
+          <img class="tr-daily-bubble-av" src="assets/rekki-mascot/rekki_hair_official.webp?v=802s4" alt="" aria-hidden="true">
         </div>
       </section>
 
@@ -907,7 +907,7 @@ tick();})();</script>
       <!-- 즉시 뜨는 로딩 카드 — 레키 아래에 '요청한 정확한 항목 이름 + 여는 중' -->
       <div id="appLoading" class="tr-app-loading" hidden aria-live="polite">
         <div class="tr-load-card">
-          <img class="tr-load-rekki" src="assets/rekki-fam-son-v799.webp?v=799b" alt="레키" draggable="false">
+          <img class="tr-load-rekki" src="assets/rekki-mascot/rekki_hair_official.webp?v=799b" alt="레키" draggable="false">
           <!-- v815o — 모든 모니터 레이더 로딩(경량 CSS 레이더 스캔 + 중심 펄스 점) -->
           <span class="rk-radar" aria-hidden="true"><i></i><b></b></span>
           <b class="tr-load-title" id="loadTitle">불러오는 중이에요...</b>
@@ -1015,9 +1015,9 @@ tick();})();</script>
       <div class="tr-rekki-wrap" id="rekkiWrap">
       <button type="button" id="rekkiBadge" class="tr-rekki" aria-label="레키 손바닥 크기로 보기" data-motion="idle" data-character="blue" data-state="idle">
         <!-- 3D 입뻥긋 모션 3종 — 대기·듣기 / 생각·로딩 / 말하기 (교차 페이드 전환) -->
-        <video class="tr-rv is-on" data-motion="idle" muted playsinline loop preload="none" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1" data-lz-webm="assets/rekki-3d-idle-listen.webm?v=802s3" data-lz-mp4="assets/rekki-3d-idle-listen.mp4?v=802s3"></video>
-        <video class="tr-rv" data-motion="thinking" muted playsinline loop preload="none" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1" data-lz-webm="assets/rekki-3d-thinking.webm?v=802s3" data-lz-mp4="assets/rekki-3d-thinking.mp4?v=802s3"></video>
-        <video class="tr-rv" data-motion="speaking" muted playsinline loop preload="none" poster="assets/rekki-fam-son-v799.webp?v=799b" aria-hidden="true" tabindex="-1" data-lz-webm="assets/rekki-3d-speaking.webm?v=802s3" data-lz-mp4="assets/rekki-3d-speaking.mp4?v=802s3"></video>
+        <video class="tr-rv is-on" data-motion="idle" muted playsinline loop preload="none" poster="assets/rekki-mascot/rekki_hair_official.webp?v=799b" aria-hidden="true" tabindex="-1" data-lz-webm="assets/rekki-mascot/01_wave_greet.webm?v=802s3" data-lz-mp4="assets/rekki-mascot/01_wave_greet.mp4?v=802s3"></video>
+        <video class="tr-rv" data-motion="thinking" muted playsinline loop preload="none" poster="assets/rekki-mascot/rekki_hair_official.webp?v=799b" aria-hidden="true" tabindex="-1" data-lz-webm="assets/rekki-mascot/05_typing_laptop.webm?v=802s3" data-lz-mp4="assets/rekki-mascot/05_typing_laptop.mp4?v=802s3"></video>
+        <video class="tr-rv" data-motion="speaking" muted playsinline loop preload="none" poster="assets/rekki-mascot/rekki_hair_official.webp?v=799b" aria-hidden="true" tabindex="-1" data-lz-webm="assets/rekki-mascot/04_cheer_beacon.webm?v=802s3" data-lz-mp4="assets/rekki-mascot/04_cheer_beacon.mp4?v=802s3"></video>
       </button>
       <!-- v801q — ⑤ 음악/유튜브 재생 중 🤫 쉿 모드 배지 (레키 프로필 위) -->
       <span class="tr-shush-badge" id="shushBadge" hidden aria-label="쉿 모드">🤫</span>
@@ -1031,7 +1031,7 @@ tick();})();</script>
         <span class="tr-status" id="rekkiStatus" role="status" aria-live="polite" aria-label="레키 상태: 준비됐어요 · 말씀해 보세요">준비됐어요 · 말씀해 보세요</span>
       </div>
       <!-- v807g ① — 레키와 일상대화 무대가 다른 화면에 비켜 줄 때의 미니 자리(채팅 머리줄 · 모니터 가림 0) -->
-      <button type="button" class="tr-daily-mini" id="dailyMini" hidden aria-label="레키와 일상대화 무대 다시 열기" title="레키와 일상대화"><img src="assets/rekki-3d-body.png" alt="" aria-hidden="true"></button>
+      <button type="button" class="tr-daily-mini" id="dailyMini" hidden aria-label="레키와 일상대화 무대 다시 열기" title="레키와 일상대화"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt="" aria-hidden="true"></button>
       <!-- v815y ① — 말풍선 위 플로팅 줄([투명]·[⋯]·[지우기]) 삭제 → [투명]·[⋯]는 아래 입력창 오른쪽(🔊 옆)으로 이동 · [지우기]는 [⋯] 시트 안 «대화 지우기»로 이동 -->
     </div>
 
@@ -1308,7 +1308,7 @@ tick();})();</script>
 </div>
 
 <input type="file" id="rk-vcf-input" accept=".vcf,text/vcard,text/x-vcard,text/directory" hidden aria-label="연락처 파일 .vcf 불러오기">
-<script src="assets/bundle/v935-core.js?v=935"></script>
+<script src="assets/bundle/v936-core.js?v=936"></script>
 <!-- v807h — talk.html 공용 주변 휴게소·졸음쉼터 목록 헬퍼(index.html nearbyLocalList 이식) -->
 <!-- v814 — 구난동의서 정품 현장 동의 녹음(consentRecToggle · #cs-rec-btn · #cs-said 받아쓰기 · 파일 저장/공유) 복원 -->
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
@@ -1370,7 +1370,7 @@ tick();})();</script>
 <!-- v853 — 미리보기 보조 레이어: 인트로 제거 연동 · 카메라/CCTV/바로출동/견인일자/구난동의서 · #micBtn 가드 · 유튜브 반반 가드 · 말로 다 한다 자동 재개 → rk-v853.js?v=853 -->
 <!-- v854 — 미리보기 보조 레이어: 대화방 1줄+글로우 마이크 · ＋ 4칸 팝업 · 화면 하단 바 · 우상단 미니 창 · 내 현장 사진첩 · 유튜브 가드/«꺼내» · 계산서 자동 입력 · CCTV 6곳/HLS → rk-v854.js?v=854 -->
 <!-- v855 — 미리보기(로컬 전용·배포 보류): 4앱합체 1줄 오로라 입력창·컬러 점 파형 바·아담 레키 중앙↔상단 미니 2단계·실시간 상태 글씨·••• 점 버블·스와이프 답장·↓·3단계 STT 승격 → rk-v855.css -->
-<link rel="stylesheet" href="assets/bundle/v935-body.css?v=935">
+<link rel="stylesheet" href="assets/bundle/v936-body.css?v=936">
 <!-- v855 — 미리보기 보조 레이어: v854 실폰 보강(카메라 분석 패널 닫기·유튜브 반반 1줄 바 통일·[+] SVG 아이콘·황금 바 제거·미니 창 z·CCTV 칩 위치·유튜브 명령 꼬리) + 통화 중 상단 보라 바 단순화 · 야간 로딩 말풍선 대비 → rk-v855.js -->
 <!-- v856 — 미리보기(로컬 전용·배포 보류): 통화·대화 레키 왼쪽 말풍선 옆·오로라 링/••• 점 버블 삭제·상태 알약 좌하단·통화 시간 입력칸 통합·STT 2단계(2차 고속/3차 정밀)·유튜브 반반 검은 창 복구·전역 블러 덮개 제거·도로 CCTV 실시간 우선/LIFO/중복 차단·전국관제 아담 레키·달 위상/몽글 구름·계산서 구분선·내 위치 전송 밝은 유리 시트·카메라 모드 알약 숨김 → rk-v856.css -->
 <!-- v856 — 미리보기 보조 레이어: 상태 알약·왼쪽 레키 배치·입력 박스 안 0:0x·«안 열려/열어줘»→영상창 열기·검색 꼬리(노래 좀 들어줘/틀어줘봐) 제거·CCTV 실시간 진입/고속도로/국도 LIFO·1탭 확대·전국관제 마커/글씨·달 위상 계산·접수 시트 순서 → rk-v856.js -->
@@ -1463,8 +1463,8 @@ tick();})();</script>
 })();
 </script>
 <!-- v860z — 45·62·63·64·65·67·68·70번 + #1381/#1382/#1383/#1389 + #203490/#203501/#203514/#203536/#203551/#203583: 핀치 줌·홈 위젯 순서·투명 모션 12편·만능 카메라 4단계 스택·원터치 문답 가입·바로출동 3단계 원터치 접수·요금표 자동 열림 가드 → rk-v860z.css · rk-v860z.js -->
-<link rel="stylesheet" href="assets/bundle/v935-tail.css?v=935">
-<script src="assets/bundle/v935-app.js?v=935"></script>
+<link rel="stylesheet" href="assets/bundle/v936-tail.css?v=936">
+<script src="assets/bundle/v936-app.js?v=936"></script>
 <!-- v866 — 66번: 실서버 실시간 출동 접수함(6자리 코드·POST /api/dispatch/submit · GET /api/dispatch/list · POST /api/dispatch/status) + 전체 상황실(?control=1 다크 미래형 1페이지·딩동+레키 음성) + 3모드 분리(관리자 전용 고객|기사|전체 상황실 · 기사 큰 지도·온라인/일시정지·내 콜 요청·내 출동내역) + 67번 카드 높이 통일·하단 엄지 존·done [전화][관제 PIP][← 뒤로]·큰 버튼 56px+·촉각 ripple → rk-v866-dispatch.css · rk-v866-dispatch.js -->
 <!-- v867 — 72번(기존 바로출동 복원·홈 [작업중] 출동접수 위젯 분리) + 66·67번 마감 보정: ① 전체 상황실·기사용 헤더 위치 알약 신선 GPS 우선(옛 기본좌표 캐시 주소보다) ② 새 접수 빨간 토스트를 고객|기사|전체 상황실 탭 아래로 분리 ③ 67번 done 2초 자동 내림 뒤 옛 접수 시트 숨김 → 홈에 관제 PIP 한 줄만(탭→실시간 관제) → rk-v867-dispatch-polish.css · rk-v867-dispatch-polish.js -->
 <!-- v868 — 71번 대화방 미니멀: 흰색 100% 넓은 배경 · 하단 [+]·입력·[마이크↔보내기] 한 줄 · 카카오톡식 날짜 구분선·시간 · 계정 기준 저장 계약(어댑터 분리) · 음성 통화 2:8(상단 20% 통화·하단 80% 채팅) · 문서 카드 위챗식 최대 3장 포개기+탭 확대/축소+× 비우기+4번째 자동 보관함 → rk-v868-chat-minimal.css · rk-v868-chat-minimal.js -->
@@ -1483,7 +1483,7 @@ tick();})();</script>
 <!-- v879 — 긴급 수리: 근처 공업사/정비소가 주변 맛집·장소(nearby_food)로 오판되던 라우팅 차단(파트너 DB+네이버/구글 지도 안내) · «… 들려서 …» 경유지 견적 rule 실거리·실요금 계산 보정 · ResizeObserver 경고 js_error 무시 · 현장 원스톱 카메라 [↔ 가로] 토글(412×915 세로에서도 915×412 가로 프로 카메라) -->
 <!-- v877 — 81b 현장 원스톱 풀세트(로컬 미리보기 전용): 81번 사건 보관함 상단 «사진 유형» 4갈래 자동 분류(일반 사진 / 정상 차량 중립 안내 칩 8종 — 차종·연식·차량가액(시세)·부품 정보·전기계통·배선·윙유압·특장업체·서비스센터·정비소·검사소·폐차·조기폐차·직접 질문 / 구난·빵구·정비 / 사업자·서류 주민등록번호 자동 제외) + 동적 별첨 내역표 PNG(900×1140) + 동명이인·복수 후보 1탭 확인 카드 + 사업자등록증 → 정식 견적서·청구서 PNG(960×1340) → rk-v877-scene81b.css · rk-v877-scene81b.js -->
 <!-- v878 — 83번 관리자 전용 [비용·결제 라인] 통합 현황표(로컬 미리보기 전용 · 관리자 세션에서만 노출 · 외부·회원 0%): 홈 위젯 «[작업중] 비용·결제 라인» → 상단 KPI 3칸(고정 월 비용 0원 · 현재 충전 잔액 솔라피 10,255원/OpenAI 월 예산 $5.995 / $10.00 (59.95%) · 자동결제 상태 0건 ON) + 세무 중복 공제 1줄 배너 + 필터 칩 4종(전체/무료/선불 수동/월 고정) + 업체별 세로 카드 7곳(자동결제 OFF/ON 배지 · 알림 · 증빙 · 관리 링크) + [＋ 업체 추가] localStorage 로컬 폼(민감정보 안내) + [← 뒤로] LIFO → rk-v878-costline83.css · rk-v878-costline83.js -->
-<!-- v884(102b) — 📸 LIVE · 만능 카메라 «하단 정중앙 56px 원형 레키 + 이중 대비 파동 링 + 최신형 SVG 아이콘 4종»(로컬 미리보기 전용): 평소(음성 OFF) 레키 숨김 · [음성] ON 일 때만 하단 정중앙 56×56px 원형 레키(홈 입력창 레키 자산: rekki-3d-base.png + rekki-3d-perk-up.webm) + 하늘색 #38bdf8 파동 링 3겹·어두운 외곽선·은은한 후광 · 하단 4버튼(갤러리·촬영·음성·메뉴)은 위치·동작 그대로 아이콘만 최신형 SVG(rk-camnext-v883 추출 4종) · 겹침 0 · 썸네일/메뉴/시트/오류 카드 뜨면 자동 숨김 → rk-camrekki-v884.css · rk-camrekki-v884.js -->
+<!-- v884(102b) — 📸 LIVE · 만능 카메라 «하단 정중앙 56px 원형 레키 + 이중 대비 파동 링 + 최신형 SVG 아이콘 4종»(로컬 미리보기 전용): 평소(음성 OFF) 레키 숨김 · [음성] ON 일 때만 하단 정중앙 56×56px 원형 레키(홈 입력창 레키 자산: rekki-mascot/rekki_hair_official.webp + rekki-mascot/01_wave_greet.webm) + 하늘색 #38bdf8 파동 링 3겹·어두운 외곽선·은은한 후광 · 하단 4버튼(갤러리·촬영·음성·메뉴)은 위치·동작 그대로 아이콘만 최신형 SVG(rk-camnext-v883 추출 4종) · 겹침 0 · 썸네일/메뉴/시트/오류 카드 뜨면 자동 숨김 → rk-camrekki-v884.css · rk-camrekki-v884.js -->
 <!-- 103번 (로컬 미리보기 전용 — 커밋·배포 전) — 홈 하단 상자 큰 3버튼 2줄: [말로 다 한다] + [카메라 | 레키톡] · 원형 레키 배지 → rk-home103.css · rk-home103.js -->
 <!-- 104번 (로컬 미리보기 전용 — 커밋·배포 전) — 말로 다 한다 하이브리드 8:2 라이브 음성 무대: 위 80% 레키 무대+2줄 자막(도구 모드 견적 패널) · 아래 20% 파형·[카메라][음소거][종료] 독 → rk-voice104.css · rk-voice104.js -->
 <!-- v886 — 86번 [작업중] 출동접수 지도 UI 리디자인 + 접수 완료 겹침/번호 수리: ① 빨간 핀→● 초록 GPS 점등 펄스 ② 파장 스피커 ③ 레이더 스캔 파동 버튼 ④ 도로명·지번 상세주소 1줄(탭 전체 확인/수정) ⑤ 비회원 버튼·LIVE·주소 배지 대비 4.5:1↑ ⑥ 아주 연한 투명 유리 #213471 ⑦ 010- 기본값+자동 하이픈·동의 1줄 ⑧ 시트 열림 중 지도 핀치·드래그 ⑨ 접수 완료 겹침 0·접수번호 단일화·빈 공간 0 ⑩ 1/3 뒤로→전체 지도→다시 뒤로→홈 → rk-v880-dispatch-86.css · js / v886.1 — 110번 잔손질 3종(상단 ←·🔊 유리 원형 판 · 360 긴 주소 #rk67Sum 한 줄 말줄임 · 비회원 흰 글씨 대비) → rk-v880-dispatch-86.css ?v=8861 -->
@@ -1492,7 +1492,7 @@ tick();})();</script>
 <!-- v890 — 123번 + 124번 + 전역 회전 실선 차단: ① 레키톡 상단 «2안 캘리그래피 서명» 로고(Nanum Brush Script «레키» 서브셋 + 딥네이비→스카이 그라데이션) + «● 온라인» 옆 «● 고속모드/● 기본모드» 실시간 점등(98b 연동) + 홈 «🔔 톡» 칩 여백 보강 ② 공지사항 TV 내부 불량 0:59 영상 → 클린 순찰 레키 스틸 교체 + «업데이트» 탭 12-30 v889 최신화 ③ rk-v855 오로라·rk-v860k «빛 한 바퀴» conic-gradient 회전 실선 완전 차단 → rk-v890-123.css · js ?v=890 -->
 <!-- v891 — 118번 + 125번: ① 레키로드뷰 3단 세로 배치(상단 65% 지도+경로 노선 레이어 · 중간 목적지 검색창 · 하단 정중앙 원형 레키 마이크) + 목적지 검색→경로 노선 미니 확인 카드→길안내 시작 + 레키 마이크 음성 즉시 확정→2초 카운트다운 자동 길안내 + 022004 중복 가드(도착지 없음/현위치 50m 이내 차단) + 키보드 열림 시 지도 말림(visualViewport) + CCTV 전방±60° 후보 0 폴백 · /api/cctv 타임아웃 25초 ② 홈 «말로 다 한다» 원형 레키 배지 원 밖 돌파(pop-out)+번호판 고정 → rk-v891-roadview-118.css · js ?v=891 · rk-v891-home-125.css?v=891 -->
 <!-- v892 — 118b 레키로드뷰 상단 CCTV 풀폭 + 검색 안내문 플로팅·한국 주소 지오코딩 정규화·지도 타일 100% + 120번 출동접수 실폰 버그 4종(접수 중 홈 튕김 0 · 3/3 자판 잘림/keep-all · 홈 관제 배지 ★ 겹침 0 · 전 단계 50:50 + 3/3 간격) + 공지TV 썸네일 WebP·밤 모드 홈 전체 네이비 → rk-v892-120.css?v=892 · rk-v891-roadview-118.css/js ?v=892 · rk-v860z.js · rk-v871-dispatch-75.js · rk-v866-dispatch.js · rk-v867-dispatch-polish.js · rk-v880-dispatch-86.js · rk-v847.js · rk-v889-home119.css/js · rk-v890-123.css/js · rk-v872-roadview.js ?v=892 -->
-<!-- v893 — 2b번 홈 대문 «말로 다 한다» 큰 레키 디테일 풀업(#220212·#220215·#220225·#220236·#220241·#220252): 후크·외곽선 흰 번짐 제거 + 지붕 경광등 앰버↔레드오렌지 글로우 + 헤드라이트 상향등 빔 + 입모양·눈 깜빡임·윙크(68~73p) + 밤 모드 빛 부스트/잔광 → rekki-home-v893.webm·png · rk-v893-home-rekki.css ?v=893 -->
+<!-- v893 — 2b번 홈 대문 «말로 다 한다» 큰 레키 디테일 풀업(#220212·#220215·#220225·#220236·#220241·#220252): 후크·외곽선 흰 번짐 제거 + 지붕 경광등 앰버↔레드오렌지 글로우 + 헤드라이트 상향등 빔 + 입모양·눈 깜빡임·윙크(68~73p) + 밤 모드 빛 부스트/잔광 → rekki-mascot/04_cheer_beacon.webm·png · rk-v893-home-rekki.css ?v=893 -->
 <!-- v894 — 3번 105·106·107 묶음: 105 구난·특수작업 동의서 «🎙️ 음성 녹음 동의»(녹음·정지·다시 듣기·삭제·재녹음·시간 표시 · 서명 없이 음성 동의만으로 확인서 가능 · 마이크 불가 시 정직 안내) + 106 별첨 내역표 할증 20% 자동 계산(비할증 소계 6,700,000 × 20% = 1,340,000 · 총액 8,844,000 — 기존 400,000 고정값 제거 · % 변경·금액 수정 즉시 재계산 · 수동 입력 시 «수동» 유지) + «저장 미리보기» 모달(동의서·별첨 내역표·견적서 PNG · [닫기]/[저장]) + 107 가로 카메라 정리(0.6×/1×/2× 줌·격자·수평계·플래시·가로 4버튼 제거 · 사진 파란 셔터 / 동영상 빨간 셔터 · 가로 92px · 녹화 빨간 ■) → rk-v876-scene81.css/js · rk-v877-scene81b.css/js ?v=894 -->
 <!-- v895 — 3번 126번 만능 카메라 → 레키톡 우상단 사진 스택: 만능카메라 촬영 후 «뒤로(닫기)»·«톡방으로 연결» 자동 적재(최대 12장 · 경량 160px 썸네일 · localStorage 안전 저장) + 레키톡 우상단 3겹 둥근 사각 스택·숫자 배지 + 탭하면 펼침 시트(이 사진으로 견적서 · 동의서 첨부 · 말풍선에 올리기 · 삭제 · 모두 비우기 · LIFO 닫기) → rk-v894-stack126.css · rk-v894-stack126.js ?v=895 -->
 <!-- v896 — 4번 101번: 자체 보관함(IndexedDB 500MB · 90% 경고 · 사진 긴 변 1600px JPEG 최적화 · 영상 720p·60초 · 음성/서류 · 종류/사건/기간 필터 · 폰에 저장·웹 공유·견적서·동의서·삭제 · 상세 LIFO) + 하단 5탭(채팅·레키로드뷰·모임·보관함·내 정보 · 홈 7:3 유지 · 100% 확장 시 자동 숨김) + 내 정보 허브(프로필·차량정보 자동 채움 훅·.vcf 백업/복원·보관함 바로가기) + 자동 야간(한국시간 18:30~06:00 12~15% 소프트 딤) + v895 카메라 저장 안내바↔스택 토스트 세로 분리(겹침 0) → rk-v896-vault101.css · js ?v=896 -->
@@ -1548,6 +1548,6 @@ tick();})();</script>
 <!-- v930 — 246번 레키 기본 지침 · 일반 고객 개인 비서 + 사생활 완전 격리 (로컬 전용 · 푸시·배포 없음 · 외부 전송 0): «내 정보»에 «레키 기본 지침» 카드(업무 정리 · 메일/문자 초안 · 일정(.ics) · 리마인더 · 동의 범위 · 사생활 격리) — 계정별 이 폰에만 저장 · 관리자 조회 경로 0 -->
 <!-- v930 — 250번 고객 상담 음성·대화 자체 DB(로컬 전용 · 푸시·배포 없음): 음성방 녹음 고지 막대(«상담 품질 위해 기록돼요» · 기록 끄기) · 상담 끝나면 마이크 오디오(R2)·전사·요약·주제·키워드(D1) 자동 보관 · «상담 기록» 전체 화면 시트(내 상담만 · 검색 · 주제 칩 · 듣기·보기·복사·삭제) · 내 정보 «상담 기록» 카드 → rk-v930-consult.css · js ?v=935 -->
 <!-- v935 — 253번 첫 화면 로딩 단축: 번들(v935-head/body/tail.css · v935-core/app.js) + 새 버전 불빛 배지(rk-ver.txt · rk-v930-253.js) -->
-<script src="assets/rk-v930-253.js?v=935"></script>
+<script src="assets/rk-v930-253.js?v=936"></script>
 </body>
 </html>

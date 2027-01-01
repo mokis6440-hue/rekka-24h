@@ -33,7 +33,7 @@
 }
 #rk-vs .vs-mouth { position: absolute; z-index: 3; display: none; pointer-events: none; transform: rotate(0deg); }
 #rk-vs .vs-face[data-face="talk"] .vs-mouth { display: block; }
-#rk-vs .vs-mouth i { position: absolute; inset: 0px; display: block; transform-origin: 50% 12%; background-image: url("assets/rekki-mouth.png?v=600"); background-size: 100% 100%; background-repeat: no-repeat; transform: scaleY(0.88); animation: 1.05s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite normal none running vsLipSync; will-change: transform; }
+#rk-vs .vs-mouth i { position: absolute; inset: 0px; display: block; transform-origin: 50% 12%; background-image: url("assets/rekki-mascot/rekki_hair_official.webp?v=600"); background-size: 100% 100%; background-repeat: no-repeat; transform: scaleY(0.88); animation: 1.05s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite normal none running vsLipSync; will-change: transform; }
 @keyframes vsLipSync { 
   0% { transform: scaleY(0.86); }
   26% { transform: scaleY(0.32); }

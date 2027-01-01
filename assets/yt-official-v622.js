@@ -41,7 +41,7 @@
      지난 홍보영상(올인원 v14·구 v16b·v17·v18·v21·v734·플레이스토어 v3~v5·히어로 v5)은 앱 파일에서도,
      이 목록에서도 모두 내렸다. 최종본은 앱 안 mp4 로 틀어 임베드 차단과 무관하게 재생된다. */
   var OFFICIAL = [
-    { local: 1, src: 'assets/rekki-family-movie-v794.mp4', thumb: 'assets/rekki-family-movie-v794.jpg',
+    { local: 1, src: 'assets/rekki-mascot/08_towing_red_car.mp4', thumb: 'assets/rekki-mascot/rekki_hair_official.webp',
       title: '레키 패밀리 모니터 홍보영상 (18초)', ch: CHNAME }
   ];
   var TABS = [
@@ -53,7 +53,7 @@
   ];
   /* 임베드가 막혔을 때 이어서 틀 대표 영상 — 앱 안에 있는 mp4(검은 화면 0건 보장)
      v769 — 최종 승인본(올인원 v16b 합본) 하나만. 지난 판본 파일은 모두 지웠다. */
-  var LOCAL_FALLBACK = ['assets/rekki-family-movie-v794.mp4'];
+  var LOCAL_FALLBACK = ['assets/rekki-mascot/08_towing_red_car.mp4'];
 
   var SVG = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg>',
@@ -273,7 +273,7 @@
       + '<div class="rkyo-stage" id="rkyo-stage">'
       + '<div id="rkyo-frame"></div>'
       + '<video id="rkyo-loc" playsinline webkit-playsinline x5-playsinline preload="none" controls'
-      + ' poster="assets/rekki-family-movie-v794.jpg" aria-label="렉카연대 대표 홍보영상"></video>'
+      + ' poster="assets/rekki-mascot/rekki_hair_official.webp" aria-label="렉카연대 대표 홍보영상"></video>'
       + '<div class="rkyo-load" id="rkyo-load" hidden>' + SVG.spin + '<span>영상 준비 중…</span></div>'
       + '<div class="rkyo-tap" id="rkyo-tap" hidden role="status" aria-live="polite">' + SVG.play + '<b>화면을 한 번 터치하면 바로 재생돼요</b></div>'
       + '</div>'

@@ -779,7 +779,7 @@
       + '<div class="gt-scr" id="gt-scr">'
         /* v615 — 첫 화면이 까맣게 비어 보이지 않게: 홍보영상 대표 장면을 poster 로 먼저 깔고,
            영상 본문은 preload="metadata" 로 가볍게(첫 부팅을 늦추지 않는다) 시작한다. */
-        + '<video id="gt-vid" src="assets/rekki-family-movie-v794.mp4" '
+        + '<video id="gt-vid" src="assets/rekki-mascot/08_towing_red_car.mp4" '
         + 'poster="assets/opt/rekka-promo-poster-v1-720.webp" muted loop playsinline preload="metadata" '
         + 'aria-label="렉카연대 최신 홍보영상 — 레키가 앱의 모든 기능을 소개합니다(무음 재생)"></video>'
         + '<span class="gt-scr-vig"></span>'
@@ -814,8 +814,8 @@
     rk.tabIndex = 0;
     rk.setAttribute('aria-label', '레키 — 톡 누르면 간지럼 표정 뒤 바로 음성 대화가 열립니다');
     rk.innerHTML = '<div class="gt-rk-box">'
-      + '<video class="gt-rk-v is-on" id="gt-rk-idle" src="assets/rekki-3d-idle-listen.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
-      + '<video class="gt-rk-v" id="gt-rk-happy" src="assets/rekki-3d-happy.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
+      + '<video class="gt-rk-v is-on" id="gt-rk-idle" src="assets/rekki-mascot/01_wave_greet.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
+      + '<video class="gt-rk-v" id="gt-rk-happy" src="assets/rekki-mascot/04_cheer_beacon.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
       + '<span class="gt-steam"><i></i><i></i><i></i><i></i><i></i></span>'
       + '<span class="gt-warn"><i></i><i></i><i></i></span>'
       + '<span class="gt-snowcap"><i></i><i></i><i></i></span>'
@@ -938,7 +938,7 @@
       + '<button type="button" class="gt-btn gt-b2" id="gt-b-home" aria-label="플랫폼 홈 — 렉카연대 대문으로 돌아와 레키 음성 호출">'
         + '<span class="gt-btn-ic gt-ic-2">'
         + '<img class="gt-ic-logo" src="assets/opt/logo-orb-208.webp" width="18" height="18" alt="" decoding="async">'
-        + '<img class="gt-ic-rk" src="assets/opt/rekki-mascot-224.webp?v=858" width="22" height="22" alt="" decoding="async">'
+        + '<img class="gt-ic-rk" src="assets/rekki-mascot/rekki_hair_official.webp?v=858" width="22" height="22" alt="" decoding="async">'
         + '</span>플랫폼 홈</button>'
       + '<button type="button" class="gt-btn gt-b3" id="gt-b-back" aria-label="뒤로가기">'
         + '<span class="gt-btn-ic">' + SVG.back + '</span>뒤로가기</button>';
@@ -4338,8 +4338,8 @@
       + '</div>'
       + '<div class="gb-main">'
       + '<div class="gb-rk" id="gb-rk">'
-      + '<video id="gb-rk-v" src="assets/rekki-3d-speaking.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
-      + '<img id="gb-rk-i" src="assets/opt/rekki-3d-base-512.webp" alt="" aria-hidden="true">'
+      + '<video id="gb-rk-v" src="assets/rekki-mascot/04_cheer_beacon.webm" muted loop playsinline preload="auto" aria-hidden="true"></video>'
+      + '<img id="gb-rk-i" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" aria-hidden="true">'
       + '<span class="gb-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'
       + '</div>'
       + '<div class="gb-txt">'
@@ -5504,10 +5504,10 @@
      올인원 v16b 합본(플레이스토어 안내 엔딩 포함 · 1분 54초) 하나뿐이다. 지난 홍보영상
      (v14·구 v16b·v17·v18·v21·v734·플레이스토어 v3~v5·히어로 v5)은 파일까지 모두 지웠다. */
   var PROMO_DEFAULT = [
-    { src: 'assets/rekki-family-movie-v794.mp4', title: '레키 패밀리 모니터 홍보영상 (18초)' }
+    { src: 'assets/rekki-mascot/08_towing_red_car.mp4', title: '레키 패밀리 모니터 홍보영상 (18초)' }
   ];
   /* 최종본 하나만 대문에 올린다 — 그 밖의 지난 판본은 순환에서 뺀다 */
-  var LIVE_OK = { 'assets/rekki-family-movie-v794.mp4': 1 };
+  var LIVE_OK = { 'assets/rekki-mascot/08_towing_red_car.mp4': 1 };
   function promoLiveOK(src) {
     var s = String(src || '');
     if (!s) return false;
@@ -7931,7 +7931,7 @@
      지난 홍보영상(올인원 v14·구 v16b·v17·v18·v21·v734·플레이스토어 v3~v5·히어로 v5)은 앱 파일에서도,
      이 목록에서도 모두 내렸다. 최종본은 앱 안 mp4 로 틀어 임베드 차단과 무관하게 재생된다. */
   var OFFICIAL = [
-    { local: 1, src: 'assets/rekki-family-movie-v794.mp4', thumb: 'assets/rekki-family-movie-v794.jpg',
+    { local: 1, src: 'assets/rekki-mascot/08_towing_red_car.mp4', thumb: 'assets/rekki-mascot/rekki_hair_official.webp',
       title: '레키 패밀리 모니터 홍보영상 (18초)', ch: CHNAME }
   ];
   var TABS = [
@@ -7943,7 +7943,7 @@
   ];
   /* 임베드가 막혔을 때 이어서 틀 대표 영상 — 앱 안에 있는 mp4(검은 화면 0건 보장)
      v769 — 최종 승인본(올인원 v16b 합본) 하나만. 지난 판본 파일은 모두 지웠다. */
-  var LOCAL_FALLBACK = ['assets/rekki-family-movie-v794.mp4'];
+  var LOCAL_FALLBACK = ['assets/rekki-mascot/08_towing_red_car.mp4'];
 
   var SVG = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.6 5 8 12l6.6 7"/></svg>',
@@ -8163,7 +8163,7 @@
       + '<div class="rkyo-stage" id="rkyo-stage">'
       + '<div id="rkyo-frame"></div>'
       + '<video id="rkyo-loc" playsinline webkit-playsinline x5-playsinline preload="none" controls'
-      + ' poster="assets/rekki-family-movie-v794.jpg" aria-label="렉카연대 대표 홍보영상"></video>'
+      + ' poster="assets/rekki-mascot/rekki_hair_official.webp" aria-label="렉카연대 대표 홍보영상"></video>'
       + '<div class="rkyo-load" id="rkyo-load" hidden>' + SVG.spin + '<span>영상 준비 중…</span></div>'
       + '<div class="rkyo-tap" id="rkyo-tap" hidden role="status" aria-live="polite">' + SVG.play + '<b>화면을 한 번 터치하면 바로 재생돼요</b></div>'
       + '</div>'
@@ -9725,8 +9725,8 @@
   'use strict';
 
   var ART_W = 512, ART_H = 380;
-  var BODY = 'assets/rekki-3d-body.png?v=652';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
-  var HAND = 'assets/rekki-hand.png?v=652';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
+  var BODY = 'assets/rekki-mascot/rekki_hair_official.webp?v=652';     /* 손(앞바퀴)을 떼어 낸 몸 — 팔은 우리가 그린다 */
+  var HAND = 'assets/rekki-mascot/rekki_hair_official.webp?v=652';        /* 떼어 낸 앞바퀴 손(그림과 같은 재질) */
 
   /* ── 관절 치수(그림 원본 512×380 좌표) ──────────────────────────────────
      왼팔 = 화면 앞쪽(가까운) 팔 — 인사·눈닦기·설명을 도맡는다.

@@ -57,7 +57,7 @@
         <div class="cctv-badges"><span class="cctv-live"><i aria-hidden="true"></i>LIVE</span><b id="cctv-now-name">CCTV를 고르는 중…</b></div>
         <!-- ══ v620 — 영상이 정말 안 나오는 이유를 검은 화면 대신 그대로 보여 준다(인증키·한도·주변 없음) ══ -->
         <div class="cctv-blank" id="cctv-blank" hidden>
-          <img class="cb-rk" src="assets/rekki-mascot.png?v=618" alt="" width="52" height="52" decoding="async" loading="lazy" data-rkw="1">
+          <img class="cb-rk" src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="52" height="52" decoding="async" loading="lazy" data-rkw="1">
           <b id="cctv-blank-t">실시간 영상을 받을 수 없습니다</b>
           <span id="cctv-blank-s">잠시 뒤 [다시 찾기]를 눌러 주세요.</span>
           <button type="button" class="cb-btn" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button>
@@ -171,13 +171,13 @@
         <p class="cctv-mapmsg" id="cctv-mapmsg">지도를 준비하는 중…</p>
         <div class="cctv-mapctl">
           <!-- v620 — [내 위치로] 등 지도 버튼 아이콘도 레키 얼굴 + 작은 기능 배지로 통일 -->
-          <button type="button" class="cctv-mapbtn" onclick="return rkCmapHere()" aria-label="현재 위치로 지도 이동"><span class="rkbtn-rk"><img src="assets/rekki-mascot.png?v=618" alt="" width="26" height="26" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></i></span></button>
+          <button type="button" class="cctv-mapbtn" onclick="return rkCmapHere()" aria-label="현재 위치로 지도 이동"><span class="rkbtn-rk"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="26" height="26" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-target"/></svg></i></span></button>
           <!-- v579 — [확대] 지도를 화면 전체(100dvh)로 / [복원] 원래 높이로 -->
-          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull" onclick="return rkCmapFull()" aria-label="지도를 화면 전체로 확대 — 다시 누르면 원래 크기로 돌아옵니다" aria-pressed="false"><span class="rkbtn-rk sm"><img src="assets/rekki-mascot.png?v=618" alt="" width="22" height="22" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" id="cctv-mapfull-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg></i></span><span id="cctv-mapfull-tx">확대</span></button>
-          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull-x" onclick="return rkCmapFull(false)" aria-label="지도 전체화면 닫기 — 원래 크기로 돌아갑니다" hidden><span class="rkbtn-rk sm"><img src="assets/rekki-mascot.png?v=618" alt="" width="22" height="22" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg></i></span><span>복원</span></button>
+          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull" onclick="return rkCmapFull()" aria-label="지도를 화면 전체로 확대 — 다시 누르면 원래 크기로 돌아옵니다" aria-pressed="false"><span class="rkbtn-rk sm"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="22" height="22" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" id="cctv-mapfull-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-expand"/></svg></i></span><span id="cctv-mapfull-tx">확대</span></button>
+          <button type="button" class="cctv-mapbtn wide" id="cctv-mapfull-x" onclick="return rkCmapFull(false)" aria-label="지도 전체화면 닫기 — 원래 크기로 돌아갑니다" hidden><span class="rkbtn-rk sm"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="22" height="22" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="9" height="9" aria-hidden="true" focusable="false"><use href="#i-collapse"/></svg></i></span><span>복원</span></button>
         </div>
         <!-- v579 — 지도를 옮기면 그 자리 주변 CCTV를 최대 60곳까지 더 불러온다 -->
-        <button type="button" class="cctv-more" id="cctv-more" onclick="return rkCctvLoadMore()" aria-label="지금 지도 중심 주변 CCTV를 더 불러오기 — 최대 60곳"><span class="rkbtn-rk xs"><img src="assets/rekki-mascot.png?v=618" alt="" width="20" height="20" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg></i></span><span id="cctv-more-tx">이 지역 CCTV 더 보기</span></button>
+        <button type="button" class="cctv-more" id="cctv-more" onclick="return rkCctvLoadMore()" aria-label="지금 지도 중심 주변 CCTV를 더 불러오기 — 최대 60곳"><span class="rkbtn-rk xs"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="20" height="20" decoding="async" loading="lazy" data-rkw="1"><i class="rkbtn-bb"><svg class="rk-ico" viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" focusable="false"><use href="#i-cctv"/></svg></i></span><span id="cctv-more-tx">이 지역 CCTV 더 보기</span></button>
         <div class="cctv-maptabs" role="tablist" aria-label="지도 종류 — 일반 · 위성 · 지형 · 교통정보">
           <button type="button" class="cctv-maptab on" data-layer="normal" role="tab" aria-selected="true" onclick="return rkCmapSetLayer('normal')">일반</button>
           <button type="button" class="cctv-maptab" data-layer="sat" role="tab" aria-selected="false" onclick="return rkCmapSetLayer('sat')">위성</button>
@@ -193,8 +193,8 @@
         <div class="cctv-ringcap" id="cctv-ringcap"><i class="rc-ring" aria-hidden="true"></i><b>내 위치 탐색 반경 <span id="cctv-ring-km">15</span>km</b><span class="rc-dot">·</span><b class="rc-cam">카메라 <span id="cctv-cam-n">0</span>곳</b></div>
         <!-- ══ v774 — 지도 밖 흰 줄 0: [반경 · 카메라 · 다시 찾기]·[지도 접기]를 지도 안쪽 작은 유리 칩으로 ══ -->
         <div class="cctv-mapkey" id="cctv-mapkey" role="group" aria-label="지도 표시 — 일반 카메라 · 재생 중 카메라 · 다시 찾기">
-          <span class="k-cam"><i class="ci" aria-hidden="true"><img src="assets/rekki-mascot.png?v=618" alt="" width="14" height="14" decoding="async" loading="lazy" data-rkw="1"></i>카메라</span>
-          <span class="k-now"><i aria-hidden="true"><img src="assets/rekki-mascot.png?v=618" alt="" width="14" height="14" decoding="async" loading="lazy" data-rkw="1"></i>재생 중</span>
+          <span class="k-cam"><i class="ci" aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="14" height="14" decoding="async" loading="lazy" data-rkw="1"></i>카메라</span>
+          <span class="k-now"><i aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="14" height="14" decoding="async" loading="lazy" data-rkw="1"></i>재생 중</span>
           <button type="button" class="cctv-again" id="cctv-again" onclick="return rkCctvAgain()"><svg class="rk-ico" viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>다시 찾기</button>
         </div>
         <div class="cctv-mapfoot">

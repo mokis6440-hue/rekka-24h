@@ -137,6 +137,16 @@ html{ --rk906-d: 72px; --rk906-d85: 61.2px; }
 #rkOrb .rk-orb__img.is-on,
 #rkOrb .rk-orb__vid.is-on{ opacity: 1; }
 #rkOrb .rk-orb__vid::-webkit-media-controls{ display: none !important; }
+/* v936 (259번) — 홈 구슬 «통통 튀기»: 공식 정지컷(rekki_hair_official)이 구슬 안에서 콩콩 */
+#rkOrb[data-state="bounce"] .rk-orb__img.is-on{ animation: rk936OrbHop .62s cubic-bezier(.32, .02, .42, 1) infinite; transform-origin: 50% 88%; }
+@keyframes rk936OrbHop{
+  0%   { transform: translateY(0)     scale(1, 1); }
+  16%  { transform: translateY(3%)    scale(1.05, .93); }
+  46%  { transform: translateY(-8%)   scale(.96, 1.06); }
+  70%  { transform: translateY(-1.5%) scale(1.02, .97); }
+  86%  { transform: translateY(2%)    scale(1.03, .95); }
+  100% { transform: translateY(0)     scale(1, 1); }
+}
 
 /* (79b) 가짜 앞머리 선(.rk-orb__hair) 삭제 — 공식 3D 마스코트의 파란 앞머리를 그대로 보여 준다 */
 

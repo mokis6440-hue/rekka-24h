@@ -2,7 +2,7 @@
    로컬 전용 · 푸시/배포 없음 · 실발송/실과금 0 · 외부 서버 쓰기 0
    · 211 만능 카메라: 얇은 «분석 칩» + LED(8px) · 탭 → 오른쪽 세로 반투명 «분석글»(자동 높이·내부 스크롤) · 썸네일 포개 배치 → 전면 확대(LIFO)
    · 212 출동 화면(#rk67) 위치 미연결 → «위치 미연결» · LIVE/주소 숨김 (rk-v859 위치 폴백 제거 + 여기서 표시)
-   · 213 «레키 외출 중» 문패 + 기존 빼꼼 영상(rk-alpha-peek_a_boo.webm) · 원으로 돌아오면 전신 레키
+   · 213 «레키 외출 중» 문패 + 기존 빼꼼 영상(03_peek_a_boo.webm) · 원으로 돌아오면 전신 레키
    · 215·220·221 톡방 머리/입력 1줄 · 상태 연출 4단(경광등·라이트·눈빛·모션) · 사진 묶음 격자 · 음성 오인식 교정은 talk-mode
    · 217 «+» 서랍 내 도장(직인/서명) 시트 · 동의서 4/4 서명에 원터치 찍기
    · 218 연락처 010- 자동 입력
@@ -47,7 +47,7 @@
       var v = document.createElement('video');
       v.id = 'rk926Peek'; v.muted = true; v.loop = true; v.playsInline = true;
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.preload = 'auto'; v.src = 'assets/rekki-alpha/rk-alpha-peek_a_boo.webm';
+      v.preload = 'auto'; v.src = 'assets/rekki-mascot/03_peek_a_boo.webm';
       idb.insertBefore(v, idb.firstChild);
       /* 빼꼼 구간(0~1.02초)만 반복 — 큰 눈·파란 앞머리·주황 경광등만 빼꼼 내미는 장면 */
       v.addEventListener('timeupdate', function () { try { if (v.currentTime > 1.02) v.currentTime = 0; } catch (e1) {} });

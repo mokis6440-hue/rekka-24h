@@ -333,7 +333,7 @@ body #cctv-room .rkc-rt.rk816k-live .rkc-rt-live{ display:inline-flex !important
 
 /* ══════════════════════════════════════════════════════════════════════════════
    ⑥ 레키 노래방 (#153384 · #153394) — 상단 모니터 최신 무대 + 컨트롤 정돈
-      · 곡 선택 전 기본 화면의 낡은 콜라주(rekki-family-v3.png) 제거 → 공식 원조 파란 레키
+      · 곡 선택 전 기본 화면의 낡은 콜라주(rekki-mascot/rekki_hair_official.webp) 제거 → 공식 원조 파란 레키
         (rekki-3d-body + 손 rekki-hand + 경광등 rekki-roof + 크레인 rekki-crane + 뒷바퀴 rekki-wheel)
         가 손·발·쇼바·경광등을 부드럽게 움직이는 최신 무대(CSS transform/opacity 경량 모션)
       · 아래 9줄 컨트롤 → 그룹별 압축(상태 1줄 · 조작 2줄 · 믹서 2줄 · 녹음 1줄 · 검색 1줄 · 효과음 1줄 · 안내 1~2줄)

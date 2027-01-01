@@ -250,12 +250,12 @@
         + '<i class="rk816k-spark s4"></i><i class="rk816k-spark s5"></i><i class="rk816k-spark s6"></i>'
         + '<div class="rk816k-pool"></div>'
         + '<div class="rk816k-rekki">'
-        +   '<img class="rk816k-rk-body" src="assets/rekki-3d-body.png" alt="" draggable="false" decoding="async">'
+        +   '<img class="rk816k-rk-body" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">'
         +   '<span class="rk816k-rk-alarm"></span>'
-        +   '<img class="rk816k-rk-roof" src="assets/rekki-roof-v677.png" alt="" draggable="false" decoding="async">'
-        +   '<img class="rk816k-rk-crane" src="assets/rekki-crane-v677.png" alt="" draggable="false" decoding="async">'
-        +   '<img class="rk816k-rk-hand" src="assets/rekki-hand.png" alt="" draggable="false" decoding="async">'
-        +   '<img class="rk816k-rk-wheel" src="assets/rekki-wheel-r-v677.png" alt="" draggable="false" decoding="async">'
+        +   '<img class="rk816k-rk-roof" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">'
+        +   '<img class="rk816k-rk-crane" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">'
+        +   '<img class="rk816k-rk-hand" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">'
+        +   '<img class="rk816k-rk-wheel" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">'
         + '</div>';
       st.insertBefore(d, st.firstChild);
       try { window.__rk816kKaraokeStage = { built: 1, at: Date.now() }; } catch (e0) {}

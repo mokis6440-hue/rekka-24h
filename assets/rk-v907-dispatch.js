@@ -66,6 +66,17 @@
     if (/구난/.test(s)) return '🆘'; if (/견인/.test(s)) return '🚛'; return '➕';
   }
   function statusOf(it) { return String((it && it.status) || 'NEW').toUpperCase(); }
+  /* 257 — 옛 테스트용 미배정 더미 판별: 24시간 넘은 NEW·ASSIGNED 는 진행 중 목록·배지·알림에서 제외 */
+  function isStaleTest(it) {
+    if (!it) return false;
+    var st = statusOf(it);
+    if (st !== 'NEW' && st !== 'ASSIGNED') return false;
+    var t = Number(it.at) || Number(it.created_at) || Number(it.createdAt) || Number(it.updatedAt) || 0;
+    if (!t && it.ts) { try { t = new Date(String(it.ts).replace(' ', 'T')).getTime() || 0; } catch (e) { t = 0; } }
+    if (!t) return false;
+    if (t < 1e12) t *= 1000;
+    return (now() - t) >= 24 * 60 * 60000;
+  }
   function isAdmin() {
     try { if (lsGet('rk_admin_key_v1') === PIN) return true; } catch (e) {}
     try { var s = window.__talk && window.__talk.state; if (s && s.adminUnlocked) return true; } catch (e2) {}
@@ -631,6 +642,10 @@
     })['catch'](function () { S.fetchBusy = false; S.listErr = true; if (done) done(); });
   }
   function processItems(items) {
+    /* 257 — 오래된 테스트 더미 접수(미배정 3060분·3170분 등) 정리: 24시간 넘은 NEW·ASSIGNED 는 숨김 */
+    var rawN = (items || []).length;
+    items = (items || []).filter(function (x) { return !isStaleTest(x); });
+    S.staleHidden = rawN - items.length;
     var first = !S.loaded;
     var arrivals = [], i;
     for (i = 0; i < items.length; i++) {

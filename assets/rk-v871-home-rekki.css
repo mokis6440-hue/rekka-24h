@@ -49,7 +49,7 @@ html[data-rk8681="1"] body #rk860vRekki.rk871-react .rk871-hv { opacity: 1 !impo
 html[data-rk8681="1"][data-rk860w] body #rk860vRekki.rk860w-vok.rk871-react .rk860w-rk-vid { opacity: 0 !important; }
 
 /* ══ v900(45번) — 홈 «말로 다 한다» 대문 레키(#rk103Badge) 모션 순환 겹침 ══
-   · 기본 clean main(assets/rekki-home-v899.webm · 흰 반짝임 0 · 정면 소프트 빔)은 그대로 두고
+   · 기본 clean main(assets/rekki-mascot/04_cheer_beacon.webm · 흰 반짝임 0 · 정면 소프트 빔)은 그대로 두고
      일정 간격으로 MOTIONS 풀(peek_a_boo 숨바꼭질 포함)을 한 겹 덮어 1회 재생 → 끝나면 clean main 복귀
    · 투명 VP9 alpha 1024² 실루엣(가로 71.5% × 세로 59.5%)을 v899 실루엣(84.4% × 97.4%)과 같은 크기로 맞춤
      → width 175% · translate(-52%, -50%) (가로 175%×0.715 ≈ 125% = 148%×0.844) */

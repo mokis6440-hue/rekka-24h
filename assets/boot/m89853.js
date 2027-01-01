@@ -512,7 +512,7 @@
       el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
-    el.innerHTML = '<img src="assets/opt/rekki-3d-pin-160.webp?v=600" alt="" aria-hidden="true">'
+    el.innerHTML = '<img src="assets/rekki-mascot/rekki_hair_official.webp?v=600" alt="" aria-hidden="true">'
       + '<span>영상을 크게 보시려면 <b>“화면 확대해 줘”</b>라고 말해 보세요!</span>'
       + '<button type="button" aria-label="안내 닫기"></button>';
     var btn = el.querySelector('button');

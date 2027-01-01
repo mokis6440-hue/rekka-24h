@@ -6,7 +6,7 @@
         · 글 쓸 때(focus/입력) 왼쪽 도구가 «>» 로 접혀 입력창 최대 폭 → «>» 탭하면 다시 펼침
         · 하단 [만능 카메라 · 톡으로 말하기 · 말로 다 한다] 3버튼은 그대로
      ② 신비로운 오로라 «말로 다 한다» 전면 대화방
-        · 깊은 밤하늘 + 오로라 리본 + 별빛 (GPU CSS) · 투명 2D 레키(rekki-3d-body.png · 흰 네모 0)
+        · 깊은 밤하늘 + 오로라 리본 + 별빛 (GPU CSS) · 투명 2D 레키(rekki-mascot/rekki_hair_official.webp · 흰 네모 0)
           눈 깜빡임 · 타이어 손 흔들기 · 바운스 · 립싱크 · 호흡 광채
         · 인사·출동·감정 반응 3D/모션 컷 2D↔3D 전환 (오늘의 레키 모션 · 3D 행복/출동 · 오늘의 3D 컷)
         · 유리 상태 배지 · 맑은 유리 실시간 자막 말풍선 · 힌트 칩 3개 · 홈과 같은 EL-LED 분할 칸 이퀄 · [통화 종료] (레키 78% 아담 크기)
@@ -228,7 +228,7 @@
     title: '크리스마스 양말·유자차 겨울 아침 레키', badge: '12/23 수 · D-2',
     caption: '크리스마스 이틀 전 아침, 유자차 한 잔으로 따뜻하게 출동 준비!',
     features: ['빨간 크리스마스 양말 · 캔디케인', '김이 오르는 유자차 머그컵', '눈 덮인 창가 겨울 아침', '크리스마스 D-2 따뜻한 출동 준비'],
-    image: 'assets/rk816s/daily-20261223.webp', motion: 'assets/rekki-daily-motion.mp4?v=816s'
+    image: 'assets/rekki-mascot/rekki_hair_official.webp', motion: 'assets/rekki-mascot/04_cheer_beacon.mp4?v=816s'
   };
 
   function buildStars(el) {
@@ -311,10 +311,10 @@
     if (room.getAttribute('data-rk816s') === '1') return true;
     var end = $id('rk816lRoomEnd');
 
-    /* 1) 2D 레키 — 흰 네모 아바타 → 투명 배경 원조 2D (rekki-3d-body.png) */
+    /* 1) 2D 레키 — 흰 네모 아바타 → 투명 배경 원조 2D (rekki-mascot/rekki_hair_official.webp) */
     var img = $id('rk816lRekkiImg');
     if (img) {
-      try { img.src = 'assets/rekki-3d-body.png?v=' + V; img.alt = '레키'; img.setAttribute('decoding', 'async'); } catch (e0) {}
+      try { img.src = 'assets/rekki-mascot/rekki_hair_official.webp?v=' + V; img.alt = '레키'; img.setAttribute('decoding', 'async'); } catch (e0) {}
     }
     var rekki = room.querySelector('.rk816l-rekki');
     if (rekki && img) {
@@ -357,7 +357,7 @@
     var top = document.createElement('div'); top.className = 'rk816s-top';
     top.innerHTML = '<button type="button" class="rk816s-daily" id="rk816sDaily" aria-label="오늘의 레키 — 크리스마스 양말·유자차 겨울 아침 레키 · 톡하면 오늘의 레키를 봅니다">'
       + '<span class="rk816s-dbadge"><img src="assets/rk816s/badge-xmas-sock.webp" alt="" aria-hidden="true"></span>'
-      + '<span class="rk816s-dthumb"><img id="rk816sDthumb" src="assets/rk816s/daily-20261223.webp" alt="" aria-hidden="true"></span>'
+      + '<span class="rk816s-dthumb"><img id="rk816sDthumb" src="assets/rekki-mascot/rekki_hair_official.webp" alt="" aria-hidden="true"></span>'
       + '<span class="rk816s-dtx"><b>오늘의 레키</b><span id="rk816sDtx">크리스마스 양말·유자차 겨울 아침 레키</span></span></button>'
       + '<span class="rk816s-title">✨ 말로 다 한다</span>';
 
@@ -377,11 +377,11 @@
     dpop.innerHTML = '<div class="rk816s-dpop-hd"><img src="assets/rk816s/badge-xmas-sock.webp" alt="">'
       + '<div><b id="rk816sDpopTtl">크리스마스 양말·유자차 겨울 아침 레키</b><span id="rk816sDpopSub">12/23 수 · D-2</span></div>'
       + '<button type="button" class="rk816s-dpop-x" id="rk816sDpopX" aria-label="닫기">✕</button></div>'
-      + '<div class="rk816s-dpop-media"><video id="rk816sDpopVid" muted loop playsinline preload="none" poster="assets/rk816s/daily-20261223.webp">'
-      + '<source src="assets/rekki-daily-motion.mp4?v=' + V + '" type="video/mp4"><source src="assets/rk816s/daily-motion.webm" type="video/webm"></video></div>'
+      + '<div class="rk816s-dpop-media"><video id="rk816sDpopVid" muted loop playsinline preload="none" poster="assets/rekki-mascot/rekki_hair_official.webp">'
+      + '<source src="assets/rekki-mascot/04_cheer_beacon.mp4?v=' + V + '" type="video/mp4"><source src="assets/rekki-mascot/04_cheer_beacon.webm" type="video/webm"></video></div>'
       + '<div class="rk816s-dpop-cap" id="rk816sDpopCap">크리스마스 이틀 전 아침, 유자차 한 잔으로 따뜻하게 출동 준비!</div>'
       + '<div class="rk816s-dpop-ft" id="rk816sDpopFt"></div>'
-      + '<div class="rk816s-dpop-fam"><img src="assets/rk816s/rekki-cut-family.webp" alt="">'
+      + '<div class="rk816s-dpop-fam"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt="">'
       + '<span><b>레키 패밀리 · 크리스마스 이브 전야</b>벽난로 거실에서 딸기 케이크와 촛불을 가운데 두고 가족이 함께 캐럴을 부르는 따뜻한 저녁!</span></div>';
 
     [aurora, stars, top, sub, hints, dpop].forEach(function (el) {
@@ -427,13 +427,13 @@
   }
 
   var CUTS = {
-    greet:    { mp4: 'assets/rekki-daily-motion.mp4?v=' + V, webm: 'assets/rk816s/daily-motion.webm', img: 'assets/rk816s/daily-20261223.webp', cap: '오늘의 레키 · 크리스마스 양말·유자차 겨울 아침' },
-    happy:    { mp4: 'assets/rekki-3d-happy.mp4', webm: 'assets/rekki-3d-happy.webm', img: 'assets/rk816s/rekki-cut-carol.webp', cap: '레키가 반가워요!' },
-    dispatch: { mp4: 'assets/rekki-dispatch-tow.mp4', webm: 'assets/rekki-dispatch-tow.webm', img: 'assets/rk816s/rekki-cut-safety.webp', cap: '출동 준비 완료!' },
-    carol:    { img: 'assets/rk816s/rekki-cut-carol.webp', cap: '오늘의 레키 · 캐럴 노래하기' },
-    wake:     { img: 'assets/rk816s/rekki-cut-wake.webp', cap: '오늘의 레키 · 겨울 아침 기지개' },
-    wish:     { img: 'assets/rk816s/rekki-cut-wish.webp', cap: '오늘의 레키 · 촛불 소원 빌기' },
-    safety:   { img: 'assets/rk816s/rekki-cut-safety.webp', cap: '오늘의 레키 · 눈길 안전삼각대' }
+    greet:    { mp4: 'assets/rekki-mascot/04_cheer_beacon.mp4?v=' + V, webm: 'assets/rekki-mascot/04_cheer_beacon.webm', img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '오늘의 레키 · 크리스마스 양말·유자차 겨울 아침' },
+    happy:    { mp4: 'assets/rekki-mascot/04_cheer_beacon.mp4', webm: 'assets/rekki-mascot/04_cheer_beacon.webm', img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '레키가 반가워요!' },
+    dispatch: { mp4: 'assets/rekki-mascot/02_run_dispatch.mp4', webm: 'assets/rekki-mascot/02_run_dispatch.webm', img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '출동 준비 완료!' },
+    carol:    { img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '오늘의 레키 · 캐럴 노래하기' },
+    wake:     { img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '오늘의 레키 · 겨울 아침 기지개' },
+    wish:     { img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '오늘의 레키 · 촛불 소원 빌기' },
+    safety:   { img: 'assets/rekki-mascot/rekki_hair_official.webp', cap: '오늘의 레키 · 눈길 안전삼각대' }
   };
 
   function onCutVideoErr() {

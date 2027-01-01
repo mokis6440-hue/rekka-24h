@@ -9,7 +9,7 @@
   /* v751 — 상태 감독(rk-3dstate-v751.js)이 열 가지 클립을 넘겨준다 */
   var ORDER = (window.RK3D_CLIPS && window.RK3D_CLIPS.length)
     ? window.RK3D_CLIPS.slice() : ['idle-listen', 'speaking', 'empathy', 'happy'];
-  var BASE = 'assets/opt/rekki-3d-base-512.webp?v=600';
+  var BASE = 'assets/rekki-mascot/rekki_hair_official.webp?v=600';
   var RK = { els: {}, cur: '', emo: '', live: false, decided: false, on: false, started: false, shown: false };
   try { window.rkRekki3D = RK; } catch (e0) {}
 

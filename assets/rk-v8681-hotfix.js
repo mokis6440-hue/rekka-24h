@@ -88,7 +88,7 @@
     var im = q('#rk67 .rk867-wave-rekki');
     if (im) {
       var src = im.getAttribute('src') || '';
-      if (src.indexOf('rk-alpha-idle.png') < 0) im.setAttribute('src', 'assets/rekki-alpha/rk-alpha-idle.png');
+      if (src.indexOf('rekki_hair_official.webp') < 0) im.setAttribute('src', 'assets/rekki-mascot/rekki_hair_official.webp');
     }
   }
 

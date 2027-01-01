@@ -69,7 +69,7 @@
       t: '한 화면에 담은 앱 메뉴 15가지',
       d: '고속도로 CCTV부터 세금계산서까지 — 자주 쓰는 기능을 한 판에 모았습니다. 말로 시켜도 바로 열립니다.',
       by: '렉카연대', cat: '생활편의', tags: ['앱안내', '메뉴', '사용법', '원터치'] },
-    { id: 'd-rekki', src: 'assets/mini-tv-rekki-hello.mp4', pos: 'assets/shorts/rekki-hello.jpg',
+    { id: 'd-rekki', src: 'assets/rekki-mascot/01_wave_greet.mp4', pos: 'assets/rekki-mascot/rekki_hair_official.webp',
       t: '레키가 인사합니다 — 무엇이든 말로 시키세요',
       d: '렉카연대의 얼굴 레키. 요금·출동·서류·날씨까지 말로 물으면 바로 답합니다.',
       by: '렉카연대', cat: '레키', tags: ['레키', '음성', '상담', '앱안내'] },
@@ -199,7 +199,7 @@
   };
   var STICKERS = {
     none: { lb: '없음' },
-    rekki: { lb: '레키', img: 'assets/rekki-alpha/rk-alpha-idle.png' },
+    rekki: { lb: '레키', img: 'assets/rekki-mascot/rekki_hair_official.webp' },
     logo: { lb: '렉카연대 로고', img: 'assets/logo.png' },
     mark: { lb: '1599-4984', text: '렉카연대 1599-4984' }
   };

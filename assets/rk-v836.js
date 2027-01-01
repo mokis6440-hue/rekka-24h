@@ -2,9 +2,9 @@
    rk-v836.js — v836 로컬 미리보기 (커밋·푸시·배포 금지 · worker.js 무수정)
      ① 오른쪽 → 왼쪽 «견인» → 중앙 확 펴짐 시그니처 연출
         window.__rk836.towOpen(kind, targetElOrCb, opts)
-          · doc              : rk-alpha-doc-pull.webm 진입 → 중앙 정차 → 서류 미니 카드 스프링 확 펴짐
+          · doc              : 05_typing_laptop.webm 진입 → 중앙 정차 → 서류 미니 카드 스프링 확 펴짐
           · tv / youtube / cctv : 같은 견인 클립 + 후크에 매단 미니 모니터 → 중앙에서 모니터 확 펴짐
-          · call             : rk-alpha-calling.webm 4초 재생 (대화방 레키 자리)
+          · call             : 01_wave_greet.webm 4초 재생 (대화방 레키 자리)
           · targetElOrCb     : 확 펴짐 완료(1.35s) 시점에 element.click() 또는 콜백 실행 → 실제 화면 오픈
           · prefers-reduced-motion : 즉시 중앙 오픈 폴백 (스케일 애니메이션 없음)
         타임라인: ① 진입 0~750ms → ② 정차·분리 750~950ms → ③ 확 펴짐 950~1350ms → 정리 1600ms
@@ -16,7 +16,7 @@
         · «끄기» — 대화방·글자 톡방 모두 투명 정지 PNG 만 (영상 pause · 배터리·발열 0)
      ③ 글자 톡방 레키 아바타
         · 최신 AI 말풍선 딱 1곳만 살아 움직이는 투명 <video> (rk-alpha-idle/speaking/happy.webm)
-        · 이전 AI 말풍선은 신규 투명 정지 PNG(rk-alpha-idle.png) — 옛 흰 원·구형 엠블럼 제거
+        · 이전 AI 말풍선은 신규 투명 정지 PNG(rekki_hair_official.webp) — 옛 흰 원·구형 엠블럼 제거
         · <video> 태그는 #bubbles 안에 항상 1개 — 새 AI 말풍선이 오면 이전 말풍선은 정지 PNG 로 바꾸고
           <video> 노드를 새 말풍선으로 이동
         · VP9 alpha 미지원/로드 실패 → 정지 PNG 폴백 (검정 네모 0) · 안 보이면 pause(발열 보호)
@@ -25,11 +25,11 @@
   'use strict';
   if (window.__rk836) return;
   var V = '836';
-  var A = 'assets/rekki-alpha/';
+  var A = 'assets/rekki-mascot/';
   var SRC = {
-    idle: A + 'rk-alpha-idle.webm', speaking: A + 'rk-alpha-speaking.webm', happy: A + 'rk-alpha-happy.webm',
-    earmuffs: A + 'rk-alpha-earmuffs-20261227.webm',   /* v859 — 귀마개+목도리 겨울 레키(인사·대기 투명 모션 · 붐대 복원 수정본) */
-    docPull: A + 'rk-alpha-doc-pull.webm', calling: A + 'rk-alpha-calling.webm', png: A + 'rk-alpha-idle.png'
+    idle: A + '01_wave_greet.webm', speaking: A + '04_cheer_beacon.webm', happy: A + '04_cheer_beacon.webm',
+    earmuffs: A + '01_wave_greet.webm',   /* v859 — 귀마개+목도리 겨울 레키(인사·대기 투명 모션 · 붐대 복원 수정본) */
+    docPull: A + '05_typing_laptop.webm', calling: A + '01_wave_greet.webm', png: A + 'rekki_hair_official.webp'
   };
   /* v859 — 밤하늘 대화방 «귀마개·목도리 레키» 옵션: 기본 ON · localStorage '0' 또는 setEarmuffs(false) → 기존 idle/happy 클립 그대로 */
   var EAR_KEY = 'rk859_earmuffs_v1';
@@ -39,7 +39,7 @@
   var T = { enter: 750, stop: 950, expand: 1350, cleanup: 1600, call: 4000, happyMs: 2600, callTarget: 900 };
   var POS_RE = /(고마워|고맙|감사|잘\s*했|완료|좋아|좋아요|굿|최고|반가워|반갑|안녕|축하|사랑|기뻐|신나|메리\s*크리스마스|준비\s*됐|접수\s*완료|처리\s*완료)/;
   var GREET_RE = /(여기\s*있어요|반가워|안녕하세요|환영)/;
-  var THUMB = { tv: 'assets/shorts/menu.jpg', youtube: 'assets/shorts/rekki-hello.jpg', cctv: 'assets/shorts/road.jpg' };
+  var THUMB = { tv: 'assets/shorts/menu.jpg', youtube: 'assets/rekki-mascot/rekki_hair_official.webp', cctv: 'assets/shorts/road.jpg' };
   var META = {
     doc: { ic: '📄', title: '구난동의서', sub: '표준요금표 세트 · 3장 중 1장' },
     tv: { badge: '● ON AIR', tv: '공지사항 TV', sub: '렉카연대 공지 · 새 소식', bar: '24시 렉카연대 · 1599-4984' },

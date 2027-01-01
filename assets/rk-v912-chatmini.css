@@ -284,7 +284,7 @@ html.rk104-on #rk104Root .rk104-voice{ top: calc(6px + env(safe-area-inset-top, 
    ══════════════════════════════════════════════════════════════════════════ */
 /* 3-1. 상단 왼쪽 레키 동그라미 — 빈 흰 원(::before) 대신 공식 파란 로봇 레키 얼굴이 항상 보이게.
        (v906 의 3D 구슬 도크가 그 자리에 있으면 구슬이 덮고, 구슬이 답변 때 내려가도 얼굴이 남는다)
-       ★ v912 (#235810) 퐅 원인 제거: rk-v8681-hotfix.css 의 `content: url(rekki-alpha/rk-alpha-idle.png)` 가
+       ★ v912 (#235810) 퐅 원인 제거: rk-v8681-hotfix.css 의 `content: url(rekki-mascot/rekki_hair_official.webp)` 가
          img 내용을 옛 파란 견인 트럭으로 덮어쓰고 있었다 → content: normal 로 되돌려 공식 파란 로봇 레키(src)가 보이게. */
 html.rk71-min body #chatPane#chatPane .rk71-head .rk71-id img,
 html.rk71-min body #chatPane#chatPane .rk71-call-av img{

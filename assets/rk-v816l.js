@@ -149,7 +149,7 @@
       + '</div>'
       + '<div class="rk816l-stage" id="rk816lStage">'
       +   '<div class="rk816l-rekki"><span class="rk816l-glow" aria-hidden="true"></span>'
-      +     '<img id="rk816lRekkiImg" src="assets/rekki-avatar-blue-v802s4.webp" alt="레키" draggable="false" decoding="async"></div>'
+      +     '<img id="rk816lRekkiImg" src="assets/rekki-mascot/rekki_hair_official.webp" alt="레키" draggable="false" decoding="async"></div>'
       +   '<div class="rk816l-eq" id="rk816lEq" aria-hidden="true">' + bars + '</div>'
       + '</div>'
       + '<div class="rk816l-cap" id="rk816lCap" role="status" aria-live="polite" hidden></div>'

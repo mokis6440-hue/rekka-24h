@@ -34,7 +34,7 @@
     heroClip: '', heroClipKey: '', heroSwitches: 0, heroFails: 0, heroVokAt: 0
   };
 
-  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키(rekki-3d-base.png / rekki-3d-perk-up.webm) →
+  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키(rekki-mascot/rekki_hair_official.webp / rekki-mascot/01_wave_greet.webm) →
      공식 파란 앞머리 로봇 레키 투명 VP9 알파 모션(assets/rekki-mascot/ · v901 배포 자산 재사용)
      · 듣는 중 01_wave_greet / 생각 중 05_typing_laptop / 말하는 중(실행) 04_cheer_beacon
      · 폴백 = 01_wave_greet.webp (투명 애니메이션 WebP) · 추가 대용량 자산 생성 0 */

@@ -1968,7 +1968,7 @@ function rkCmapPaint() {
       icon: L.divIcon({
         className: 'cctv-pinwrap',
         html: '<i class="cctv-pin' + (on ? ' now' : '') + '" data-road="' + rkCctvRoadKind812(it.name) + '">' + (on ? RK_CMAP_PIN_CAM_BIG : RK_CMAP_PIN_CAM)
-          + '<em class="pin-rk"><img src="assets/opt/rekki-mascot-224.webp?v=618" alt="" width="28" height="28" decoding="async"></em></i>',
+          + '<em class="pin-rk"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=618" alt="" width="28" height="28" decoding="async"></em></i>',
         iconSize: [size, size], iconAnchor: [anc, anc]
       })
     });
@@ -2002,7 +2002,7 @@ function rkCmapPaint() {
       keyboard: false, interactive: false, zIndexOffset: 900,
       icon: L.divIcon({
         className: 'cctv-herewrap',
-        html: '<span class="cctv-hererk"><i></i><i></i><img src="assets/opt/rekki-3d-pin-160.webp?v=600" width="256" height="256" alt="" decoding="async"></span>',
+        html: '<span class="cctv-hererk"><i></i><i></i><img src="assets/rekki-mascot/rekki_hair_official.webp?v=600" width="256" height="256" alt="" decoding="async"></span>',
         iconSize: [32, 32], iconAnchor: [16, 16]
       })
     }).addTo(m);

@@ -364,7 +364,7 @@
       + '<rect x="3" y="13.4" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="1.7"/></svg></span>'
       + '<span class="nvn-lb">4채널</span></button>'
       + '<button type="button" class="nvn nvn-home" data-nv="home" aria-label="홈 — 기본 1중 전체화면 레키 홈으로">'
-      + '<span class="nvn-ic"><img src="assets/opt/rekki-home-logo-160.webp?v=602" width="42" height="42" alt="" decoding="async"></span>'
+      + '<span class="nvn-ic"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=602" width="42" height="42" alt="" decoding="async"></span>'
       + '<span class="nvn-lb">홈</span></button>'
       + '<button type="button" class="nvn nvn-back" data-nv="back" aria-label="뒤로 — 확대 풀기, 직전 페이지·직전 채널로">'
       + '<span class="nvn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
@@ -1072,7 +1072,7 @@
           /* v676 (사장님 지시 #103153) — 파란 점만 있던 내 위치 마커에 레키 아이콘 핀을 함께 */
           var dot = L.divIcon({
             className: 'vt-me',
-            html: '<div class="vt-me-pin"><img src="assets/opt/rekki-3d-pin-160.webp?v=676" width="40" height="40" alt="" decoding="async"><span class="vt-me-dot"></span></div>',
+            html: '<div class="vt-me-pin"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=676" width="40" height="40" alt="" decoding="async"><span class="vt-me-dot"></span></div>',
             iconSize: [44, 46], iconAnchor: [22, 43]
           });
           L.marker([h.lat, h.lng], { icon: dot }).addTo(m);

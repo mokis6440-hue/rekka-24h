@@ -21,9 +21,9 @@
   var VER = '112';
   var SUB = '112b';
   var H = document.documentElement;
-  var RK_FACE_PNG = 'assets/rekki-alpha/rk-alpha-idle.png';
-  var RK_IDLE_WEBM = 'assets/rekki-alpha/rk-alpha-idle.webm';
-  var RK_SIREN_WEBM = 'assets/rekki-alpha/rk-alpha-sirens_alert.webm';
+  var RK_FACE_PNG = 'assets/rekki-mascot/rekki_hair_official.webp';
+  var RK_IDLE_WEBM = 'assets/rekki-mascot/01_wave_greet.webm';
+  var RK_SIREN_WEBM = 'assets/rekki-mascot/04_cheer_beacon.webm';
   var S = {
     built: 0, ticks: 0, mode: 'photo', rec: false,
     swipes: 0, videoTaps: 0, rekkiTaps: 0, recToggles: 0,

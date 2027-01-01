@@ -4,7 +4,7 @@
 
    50) 홈 대문 입력창 우측 원형 레키 — 최신 3D 투명 알파 움직임(손 흔들기·눈 깜빡·입 움직임)
        + 손·경광등이 원형 밖으로 살짝 튀어나오게 overflow:visible + 전조등 번쩍임 + 경광등 회전 빛
-       · iOS/미지원·reduced-motion 은 최신 투명 PNG(rekki-3d-base.png) 폴백
+       · iOS/미지원·reduced-motion 은 최신 투명 PNG(rekki-mascot/rekki_hair_official.webp) 폴백
    51) 홈 캐러셀 «사용설명서» → 맨 뒤(9/9) 이동(JS · talk-mode PF_DECK_ORDER/PF_VISIBLE_ORDER 런타임 재배열)
    52) 도로 CCTV 전체화면 전 경로 통일(100dvh · cover · 위아래 검은 여백 0% · zoom>1 시 이름 띠 숨김
        · 하단 중앙 작은 [● 녹화] 알약 1개 → 빨간 [■ MM:SS] 정지 → 자동저장 + 3초 토스트 «저장됨 · [보기] [삭제]»

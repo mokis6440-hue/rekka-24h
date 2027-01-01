@@ -1,15 +1,15 @@
 /* ══════════════════════════════════════════════════════════════════════════════
    rk-v836.css — v836 로컬 미리보기 (커밋·푸시·배포 금지 · worker.js 무수정)
      ① 오른쪽 → 왼쪽 «견인» → 중앙 확 펴짐 오버레이 (#rk836Tow)
-        · .rk836-rig   : VP9 alpha 견인 클립(rk-alpha-doc-pull.webm) — 오른쪽 바깥에서
+        · .rk836-rig   : VP9 alpha 견인 클립(05_typing_laptop.webm) — 오른쪽 바깥에서
                          바퀴 굴리며 왼쪽으로 진입 → 중앙 정차(0.75~0.95s)
         · .rk836-cargo : tv·youtube·cctv — 크레인 금색 후크 자리에 매달려 함께 오는 미니 모니터
         · .rk836-pop   : 중앙에서 스프링 스케일(0.22 → 1.0)로 확 펴지는 서류 카드 / 미니 모니터
-        · .rk836-call  : call — rk-alpha-calling.webm 4초 재생 (대화방 레키 자리)
+        · .rk836-call  : call — 01_wave_greet.webm 4초 재생 (대화방 레키 자리)
         · transform·opacity GPU 가속만 · pointer-events:none · reduced-motion 폴백은 JS
      ② 글자 톡방 레키 아바타 (.tr-msg.ai .tr-av)
         · 최신 AI 말풍선 딱 1곳만 살아 움직이는 투명 <video>(idle/speaking/happy)
-        · 이전 AI 말풍선은 가벼운 신규 투명 정지 PNG(rk-alpha-idle.png) — 옛 흰 원·구형 엠블럼 제거
+        · 이전 AI 말풍선은 가벼운 신규 투명 정지 PNG(rekki_hair_official.webp) — 옛 흰 원·구형 엠블럼 제거
         · 라이트·다크 모두 또렷한 하늘 그라데이션 원 + 흰 링
    ══════════════════════════════════════════════════════════════════════════════ */
 

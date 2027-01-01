@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  var REKKI_WALK_SRC = 'assets/rekki-alpha/rk-alpha-idle.png';
+  var REKKI_WALK_SRC = 'assets/rekki-mascot/rekki_hair_official.webp';
 
   function walkEl() {
     var s = document.createElement('span');

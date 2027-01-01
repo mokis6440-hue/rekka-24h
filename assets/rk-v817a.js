@@ -279,7 +279,7 @@
     if (el) return el;
     el = document.createElement('button'); el.type = 'button'; el.id = 'rk817Rekki'; el.hidden = true;
     el.setAttribute('aria-label', '레키 알림 — 안 읽은 공지 보기');
-    el.innerHTML = '<img src="assets/rekki-fam-son-v799.webp?v=799b" alt="" aria-hidden="true">'
+    el.innerHTML = '<img src="assets/rekki-mascot/rekki_hair_official.webp?v=799b" alt="" aria-hidden="true">'
       + '<span class="rk817-rk-tx"><b>🔔 레키 알림</b><span>안 읽은 공지 0건 · 톡 하면 보기</span></span>'
       + '<span class="rk817-rk-dot" aria-hidden="true"></span>';
     el.addEventListener('click', function (e) {
@@ -305,7 +305,7 @@
     if (!pop) {
       pop = document.createElement('div'); pop.id = 'rk817AlertPop'; pop.hidden = true;
       pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', '레키 알림 — 안 읽은 공지');
-      pop.innerHTML = '<div class="rk817-ap-card"><img src="assets/rekki-fam-son-v799.webp?v=799b" alt="" aria-hidden="true">'
+      pop.innerHTML = '<div class="rk817-ap-card"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=799b" alt="" aria-hidden="true">'
         + '<div class="rk817-ap-tx"><b>🔔 레키 알림</b><p id="rk817ApTxt"></p>'
         + '<small>미열람 회원 문자 알림은 솔라피 1599-4984 심사 승인 후 연동 예정</small>'
         + '<div class="rk817-ap-btns"><button type="button" class="rk817-ap-go" id="rk817ApGo">지금 보기</button><button type="button" class="rk817-ap-later" id="rk817ApLater">나중에</button></div></div></div>';

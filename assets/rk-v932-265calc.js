@@ -920,8 +920,10 @@
     root.addEventListener('change', onInput);
     R.built = true;
     try {
+      /* v936 — 첫 화면 묶음(v936-tail.css)에서는 개별 <link> 가 없으므로, 없으면 원본 CSS 주소로 직접 받는다(인쇄·PDF 양식 CSS 유지) */
       var l = document.querySelector('link[href*="rk-v932-265calc.css"]');
-      if (l && window.fetch) fetch(l.href).then(function (r) { return r.text(); }).then(function (tx) { R.cssText = tx; }, function () {});
+      var cssUrl = l ? l.href : 'assets/rk-v932-265calc.css?v=934';
+      if (window.fetch) fetch(cssUrl).then(function (r) { return r.text(); }).then(function (tx) { R.cssText = tx; }, function () {});
     } catch (e1) {}
   }
 

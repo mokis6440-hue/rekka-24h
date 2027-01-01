@@ -1,11 +1,11 @@
 /*! rk-v928-motion-chat.js — v928 로컬 (로컬 전용 · 푸시·배포·Worker 접촉 없음)
    ① 240번 3단 상태 모션 + 라이트 링 동기화
-      · ● 듣는중 = 눈 빼꼼(rk-alpha-peek_a_boo.webm 0~2초 컷 루프) · 링 숨김
+      · ● 듣는중 = 눈 빼꼼(03_peek_a_boo.webm 0~2초 컷 루프) · 링 숨김
       · ● 생각중 = 턱 괴고 고민 + 땀방울 + 눈 깜빡임 + 입술 중얼 + 호박색 링(6s 천천히)
       · ● 실행중 = 노트북 + 헤드셋 + 경광등 회전 + 헤드라이트 2개 황색 불빛 + 타이핑 손가락 + 주황 링(1.3s)
       · 링·경광등·글로우·헤드라이트가 전부 «--rk928-beat» 한 박자를 같이 쓴다
       · 음성대화방(#rk104Hero) · 구슬(#rkOrb → 레키 톡방/홈) 에서 상태 전환 시 자연스럽게 전환
-      · 기존 assets/rekki-alpha/*.webm 22종 상황별 등록표(ALPHA) — 평소 대기 때 상황(비/눈/인사/응원/검색/서류 등) 순환
+      · 기존 assets/rekki-mascot/*.webm 22종 상황별 등록표(ALPHA) — 평소 대기 때 상황(비/눈/인사/응원/검색/서류 등) 순환
    ② 241번 톡방 사진 말풍선 — 1장 42% 오른쪽 · 2×2/3×3 바둑판 · 시간+방금 읽음 · 터치 확대(핀치·＋/－·뒤로 LIFO)
    ③ 화물차 vs 렉카 기사 — 내 정보 원터치 서류 카드 역할 탭(전체 · 렉카 기사 · 화물차 기사) + 화물차 운송료(174) 조회
    검증용: window.__rk928 = { ver, state(), setRole(r), openCargo(), closeCargo(), playAlpha(k), stopAlpha(),
@@ -18,14 +18,29 @@
   try { H.classList.add('rk928-on'); H.setAttribute('data-rk928', '1'); } catch (e00) {}
 
   var ST_DIR = 'assets/rekki-states/';
-  var ALPHA_DIR = 'assets/rekki-alpha/';
+  /* v936 (259번) — 옛 파란 트럭 알파(rekki-alpha) 삭제 → 공식 파란 앞머리 로봇 모션(rekki-mascot)만 사용 */
+  var ALPHA_DIR = 'assets/rekki-mascot/';
   var SRC = {
     think: ST_DIR + 'think_chin.webp?v=928',
     execBase: ST_DIR + 'exec_laptop_base.webp?v=928',
     execHand: ST_DIR + 'exec_hand.webp?v=928',
     execFull: ST_DIR + 'exec_laptop.webp?v=928',
-    peek: ST_DIR + 'listen_peek.webm?v=928'
+    /* v936 (259번) — «음성 상담 원» 듣는중 기본 모션: 옛 트럭 빼꼼(01_wave_greet.webm) 삭제 → 공식 인사 모션 */
+    peek: ALPHA_DIR + '01_wave_greet.webm?v=936',
+    hop: ALPHA_DIR + 'rekki_hair_official.webp?v=936'
   };
+
+  /* v936 (259번) — «음성 상담 원 안» 자동 순환 모션 5종 (전부 기존 공식 자산 · 새 파일 0 · 404 0)
+     통통 튀기(공식 정지컷 + CSS 콩콩) → 물구나무 V(02_handstand_v_polished) → 로봇→트럭 변신(rekki_transform)
+     → 응원(04_cheer_beacon) → 윙크(10_wink) → 다시 처음 */
+  var LISTEN_CYCLE = [
+    { k: 'bounce',    label: '통통 튀기',       kind: 'img', src: ALPHA_DIR + 'rekki_hair_official.webp?v=936', ms: 3300 },
+    { k: 'handv',     label: '물구나무 V',      kind: 'vid', src: ALPHA_DIR + '02_handstand_v_polished.mp4?v=936', ms: 8200 },
+    { k: 'transform', label: '로봇→트럭 변신',  kind: 'vid', src: ALPHA_DIR + 'rekki_transform.webm?v=936', ms: 6200 },
+    { k: 'cheer',     label: '응원',           kind: 'vid', src: ALPHA_DIR + '04_cheer_beacon.webm?v=936', ms: 4200 },
+    { k: 'wink',      label: '윙크',           kind: 'vid', src: ALPHA_DIR + '10_wink.webm?v=936', ms: 5400 }
+  ];
+  var LISTEN = { ix: -1, cur: '', since: 0, plays: 0, log: [] };
 
   /* ── 도우미 ────────────────────────────────────────────────────────────── */
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
@@ -57,29 +72,18 @@
   /* ══════════════════════════════════════════════════════════════════════════
      ① 알파 모션 22종 — 상황별 등록표
      ══════════════════════════════════════════════════════════════════════════ */
+  /* v936 (259번) — 옛 트럭 알파 22종 삭제 → 공식 파란 앞머리 로봇 모션 10종(기존 rekki-mascot 자산 그대로) */
   var ALPHA = [
-    { f: 'rk-alpha-idle.webm',             k: 'idle',      label: '평소 대기',       sit: ['idle'] },
-    { f: 'rk-alpha-happy.webm',            k: 'happy',     label: '기쁨',            sit: ['idle', 'happy'] },
-    { f: 'rk-alpha-peek_a_boo.webm',       k: 'peek',      label: '빼꼼 놀라기',     sit: ['idle', 'peek'] },
-    { f: 'rk-alpha-listening.webm',        k: 'listening', label: '듣기',            sit: ['listen'] },
-    { f: 'rk-alpha-earphone_listen.webm',  k: 'earphone',  label: '이어폰 듣기',     sit: ['listen'] },
-    { f: 'rk-alpha-mic_peek_out.webm',     k: 'micpeek',   label: '마이크 빼꼼',     sit: ['listen', 'idle'] },
-    { f: 'rk-alpha-mic_dive_brake.webm',   k: 'micdive',   label: '마이크 급브레이크', sit: ['listen'] },
-    { f: 'rk-alpha-thinking.webm',         k: 'thinking',  label: '생각',            sit: ['think'] },
-    { f: 'rk-alpha-speaking.webm',         k: 'speaking',  label: '말하기',          sit: ['speak'] },
-    { f: 'rk-alpha-cheer.webm',            k: 'cheer',     label: '응원',            sit: ['cheer', 'idle'] },
-    { f: 'rk-alpha-searching.webm',        k: 'searching', label: '검색',            sit: ['search'] },
-    { f: 'rk-alpha-doc-pull.webm',         k: 'docpull',   label: '서류 꺼내기',     sit: ['doc'] },
-    { f: 'rk-alpha-sirens_alert.webm',     k: 'sirens',    label: '경광등 출동',     sit: ['alert', 'idle'] },
-    { f: 'rk-alpha-open_car.webm',         k: 'opencar',   label: '문 열기',         sit: ['opencar', 'idle'] },
-    { f: 'rk-alpha-calling.webm',          k: 'calling',   label: '전화 걸기',       sit: ['call'] },
-    { f: 'rk-alpha-phone_call.webm',       k: 'phonecall', label: '통화',            sit: ['call'] },
-    { f: 'rk-alpha-sad_empathy.webm',      k: 'sad',       label: '공감',            sit: ['sad'] },
-    { f: 'rk-alpha-rain_drops.webm',       k: 'raindrop',  label: '비',              sit: ['rain'] },
-    { f: 'rk-alpha-rain-20261227.webm',    k: 'rain',      label: '비 오는 날',      sit: ['rain'] },
-    { f: 'rk-alpha-snow-20261227.webm',    k: 'snow',      label: '눈 오는 날',      sit: ['snow'] },
-    { f: 'rk-alpha-earmuffs-20261227.webm', k: 'earmuffs', label: '귀마개',          sit: ['snow', 'cold'] },
-    { f: 'rk-alpha-yummy-20261227.webm',   k: 'yummy',     label: '냠냠',            sit: ['food', 'idle'] }
+    { f: '01_wave_greet.webm',         k: 'wave',      label: '공식 인사',        sit: ['idle', 'happy'] },
+    { f: '02_run_dispatch.webm',       k: 'run',       label: '출동 달리기',      sit: ['idle', 'happy'] },
+    { f: '03_peek_a_boo.webm',         k: 'peek',      label: '빼꼼 놀라기',      sit: ['idle', 'peek'] },
+    { f: '04_cheer_beacon.webm',       k: 'cheer',     label: '응원',             sit: ['cheer', 'idle'] },
+    { f: '05_typing_laptop.webm',      k: 'typing',    label: '노트북 작업',      sit: ['think', 'search'] },
+    { f: '10_wink.webm',               k: 'wink',      label: '윙크',             sit: ['idle', 'happy'] },
+    { f: '02_handstand_v.webm',        k: 'handv',     label: '물구나무 V',       sit: ['cheer', 'idle'] },
+    { f: 'rekki_transform.webm',       k: 'transform', label: '로봇→트럭 변신',   sit: ['idle'] },
+    { f: 'rekki_handstand_kick.webm',  k: 'kick',      label: '물구나무 발장구',  sit: ['idle'] },
+    { f: 'rekki_instructor_new.webm',  k: 'coach',     label: '조교 레키',        sit: ['idle'] }
   ];
   var ALPHA_BY_K = {};
   ALPHA.forEach(function (a) { ALPHA_BY_K[a.k] = a; });
@@ -94,9 +98,10 @@
   function alphaPool() {
     var wx = weatherNow();
     var pool = [];
-    if (wx === 'rain') pool = ['raindrop', 'rain'];
-    else if (wx === 'snow') pool = ['snow', 'earmuffs'];
-    else pool = ['happy', 'cheer', 'peek', 'searching', 'docpull', 'sirens', 'opencar', 'micpeek', 'earmuffs', 'yummy', 'idle'];
+    /* v936 (259번) — 비/눈에도 공식 모션 순환(비 오는·눈 오는 트럭 알파 삭제) */
+    if (wx === 'rain') pool = ['wave', 'wink', 'cheer', 'transform'];
+    else if (wx === 'snow') pool = ['cheer', 'wink', 'run', 'handv'];
+    else pool = ['wave', 'run', 'peek', 'cheer', 'typing', 'wink', 'handv', 'transform', 'kick', 'coach'];
     return pool;
   }
 
@@ -108,6 +113,7 @@
       + '<div class="rk928-stage">'
       +   '<video class="rk928-peek" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true" src="' + SRC.peek + '"></video>'
       +   '<video class="rk928-alphavid" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>'
+      +   '<img class="rk928-hop" alt="" draggable="false" decoding="async">'
       +   '<div class="rk928-char rk928-think">'
       +     '<img class="rk928-img" src="' + SRC.think + '" alt="" draggable="false" decoding="async">'
       +     '<span class="rk928-beacon"><i></i></span><span class="rk928-bglow"></span>'
@@ -126,16 +132,46 @@
   }
   function playVid(v) { try { if (v && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }
   function pauseVid(v) { try { if (v && !v.paused) v.pause(); } catch (e) {} }
+  /* v936 (259번) — «음성 상담 원 안» 모션 5종 자동 순환 (통통 튀기 → 물구나무 V → 로봇→트럭 변신 → 응원 → 윙크) */
+  function listenApply(sc, i, why) {
+    var n = LISTEN_CYCLE.length; i = ((i % n) + n) % n;
+    var e = LISTEN_CYCLE[i];
+    LISTEN.ix = i; LISTEN.cur = e.k; LISTEN.since = now(); LISTEN.plays++;
+    LISTEN.log.push({ k: e.k, why: why || 'cycle', at: LISTEN.since }); if (LISTEN.log.length > 20) LISTEN.log.shift();
+    try { sc.el.setAttribute('data-cycle', e.k); } catch (e0) {}
+    var hop = q('.rk928-hop', sc.el);
+    if (e.kind === 'img') {
+      pauseVid(sc.peek);
+      if (hop) { if (hop.getAttribute('src') !== e.src) hop.setAttribute('src', e.src); hop.classList.add('is-on'); }
+    } else {
+      if (hop) hop.classList.remove('is-on');
+      var pk = sc.peek;
+      if (pk) {
+        if (pk.getAttribute('src') !== e.src) { try { pk.setAttribute('src', e.src); pk.load(); } catch (e1) {} }
+        try { pk.currentTime = 0.01; } catch (e2) {}
+        playVid(pk);
+      }
+    }
+    return e.k;
+  }
+  function listenEnter(sc, why) {
+    if (LISTEN.ix < 0) return listenApply(sc, 0, why || 'enter');
+    return listenApply(sc, (LISTEN.ix + 1) % LISTEN_CYCLE.length, why || 'enter');
+  }
+  function listenNext(sc, why) { return listenApply(sc, (LISTEN.ix + 1) % LISTEN_CYCLE.length, why || 'next'); }
+  function listenTick(sc) {
+    if (!sc || sc.st !== 'listen') return;
+    var e = LISTEN_CYCLE[LISTEN.ix] || LISTEN_CYCLE[0];
+    if (!LISTEN.since || !e) { listenApply(sc, 0, 'boot'); return; }
+    if (now() - LISTEN.since >= (e.ms || 4000)) listenNext(sc, 'cycle');
+  }
   function makeSc(el, kind) {
     var peek = q('.rk928-peek', el), av = q('.rk928-alphavid', el);
     var sc = { el: el, kind: kind, st: '', peek: peek, alpha: av, alphaKey: '' };
     if (peek) {
-      /* 0~2초 컷 루프 — 빼꼼(0~1.1s) → 고개 내밀기(~2s) 만 반복 */
-      var loopEnd = 2.0;
-      peek.addEventListener('timeupdate', function () {
-        try { if (peek.currentTime >= loopEnd) { peek.currentTime = 0.02; } } catch (e0) {}
-      });
-      peek.addEventListener('ended', function () { try { peek.currentTime = 0.02; playVid(peek); } catch (e1) {} });
+      /* v936 (259번) — 옛 트럭 2초 컷 루프 삭제: 공식 모션 클립을 끝까지 재생하고 끝나면 다음 모션으로 */
+      peek.addEventListener('ended', function () { try { if (sc.st === 'listen') listenNext(sc, 'ended'); } catch (e1) {} });
+      peek.addEventListener('error', function () { try { if (sc.st === 'listen') listenNext(sc, 'error'); } catch (e2) {} });
     }
     return sc;
   }
@@ -150,10 +186,10 @@
     } catch (e0) {}
     if (st === 'listen') {
       pauseVid(sc.alpha);
-      try { sc.peek.currentTime = 0.02; } catch (e1) {}
-      playVid(sc.peek);
+      listenEnter(sc, why || 'listen');
     } else {
       pauseVid(sc.peek);
+      try { var h0 = q('.rk928-hop', sc.el); if (h0) h0.classList.remove('is-on'); } catch (e9) {}
     }
     if (st === 'alpha') { pauseVid(sc.peek); playVid(sc.alpha); }
     if (st === 'think' || st === 'exec' || st === 'idle') pauseVid(sc.alpha);
@@ -179,6 +215,7 @@
     var st = ds === 'think' ? 'think' : (ds === 'speak' ? 'exec' : 'listen');
     S.voiceSt = st;
     setSceneState(sc, st, 'voice');
+    try { if (st === 'listen') listenTick(sc); } catch (e1) {}
   }
 
   /* 구슬(#rkOrb) 상태 오버레이 씬 — 레키 톡방(239) · 홈(talk.html) 공용 */
@@ -242,6 +279,7 @@
     if (state === 'idle') { orb.classList.remove('rk928-on'); }
     S.orbSt = state;
     if (state !== 'alpha') setSceneState(sc, state, 'orb');
+    if (state === 'listen') { try { listenTick(sc); } catch (e1) {} }
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -1031,6 +1069,8 @@
     openCargo: openCargo, closeCargo: closeCargo,
     playAlpha: function (k) { return playAlpha(k || 'happy', 'api'); },
     stopAlpha: stopAlpha,
+    /* v936 (259번) — 음성 상담 원 모션 5종 순환 검증용: 다음 모션으로 */
+    listenNext: function () { var h = id('rk104Hero'); var sc = h && h.__rk928sc; if (!sc) return ''; return listenNext(sc, 'api'); },
     zoomIn: zoomIn, zoomOut: zoomOut, viewerReset: viewerReset,
     tick: tick,
     state: function () {
@@ -1069,6 +1109,10 @@
         })(),
         alpha: { total: ALPHA.length, ix: S.alpha.ix, cur: S.alpha.cur, plays: S.alpha.plays, pool: alphaPool(), log: S.alpha.log.slice(-6), weather: weatherNow(),
           keys: ALPHA.map(function (a) { return a.k; }) },
+        listen: { ix: LISTEN.ix, cur: LISTEN.cur, plays: LISTEN.plays, since: LISTEN.since,
+          list: LISTEN_CYCLE.map(function (x) { return { k: x.k, label: x.label, kind: x.kind, src: x.src, ms: x.ms }; }),
+          cycle: (function () { var h = id('rk104Hero'); var sc = h && h.__rk928sc; return sc ? (sc.el.getAttribute('data-cycle') || '') : ''; })(),
+          log: LISTEN.log.slice(-6) },
         role: { cur: S.role, changes: S.roleChanges, card: !!sec, dataRole: sec ? sec.getAttribute('data-role') : '', cargoBtns: qa('#rk927MyDocs .rk928-cbtn').filter(function (b) { var r = b.getBoundingClientRect(); return r.width > 1 && r.height > 1; }).map(function (b) { return b.id; }),
           docBtns: qa('#rk927MyDocs .rk927-doc-btn').filter(function (b) { var r = b.getBoundingClientRect(); return r.width > 1 && r.height > 1; }).map(function (b) { return b.getAttribute('data-rk927doc'); }) },
         cargo: { open: cargoOpen, opens: S.cargo.opens, ton: S.cargo.ton, km: S.cargo.km, car: S.cargo.car, len: S.cargo.len, pal: S.cargo.pal, item: S.cargo.item, rate: cgRate(), auto: cgAutoRate(), manual: cgManual(), restores: S.restores || 0, total: cargoTotal(), vat: Math.round((cargoTotal() * 1.1) / 10) * 10, rect: rc(id('rk928Cargo')), card: rc(q('#rk928Cargo .rk928cg-card')) },

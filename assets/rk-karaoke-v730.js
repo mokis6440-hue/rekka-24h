@@ -210,7 +210,7 @@
   function barHtml() {
     return ''
       + '<div class="rkk-top">'
-      +   '<div class="rkk-rekki" aria-hidden="true"><img src="assets/rekki-alpha/rk-alpha-idle.png" alt="">' + SVG_NOTE + '</div>'
+      +   '<div class="rkk-rekki" aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt="">' + SVG_NOTE + '</div>'
       +   '<div class="rkk-say" id="rkk-say" role="status" aria-live="polite">노래방 오픈! 가자~ 한 곡 신나게 불러 보세요!</div>'
       + '</div>'
       + '<div class="rkk-ctl">'
@@ -273,7 +273,7 @@
     return ''
       + '<div class="rkk-score-dim"></div>'
       + '<div class="rkk-score-card" role="document" aria-label="레키 노래방 점수">'
-      +   '<div class="rkk-score-rekki"><img src="assets/rekki-alpha/rk-alpha-idle.png" alt=""></div>'
+      +   '<div class="rkk-score-rekki"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt=""></div>'
       +   '<div class="rkk-score-num"><b id="rkk-score-n">94</b><span>점</span></div>'
       +   '<div class="rkk-score-grade" id="rkk-score-g"></div>'
       +   '<p class="rkk-score-say" id="rkk-score-say"></p>'
@@ -387,10 +387,10 @@
      · 곡이 재생되는 동안에도 무대 위에 작은 «레키 패밀리 응원단» 줄이 함께 뛴다
      이모지 금지 — SVG(별·음표)만 쓴다. */
   var FAM_IMG = {
-    dad: 'assets/rekki-fam-dad-cut-v795.webp',
-    mom: 'assets/rekki-fam-mom-cut-v795.webp',
-    son: 'assets/rekki-fam-son-cut-v795.webp',
-    daughter: 'assets/rekki-fam-daughter-cut-v795.webp'
+    dad: 'assets/rekki-mascot/rekki_hair_official.webp',
+    mom: 'assets/rekki-mascot/rekki_hair_official.webp',
+    son: 'assets/rekki-mascot/rekki_hair_official.webp',
+    daughter: 'assets/rekki-mascot/rekki_hair_official.webp'
   };
   var FAM_NAME = { dad: '아빠 레키', mom: '엄마 레키', son: '아들 레키', daughter: '막내 딸 레키' };
   var FAM_ORD = ['dad', 'mom', 'son', 'daughter'];
@@ -581,7 +581,7 @@
       + '<div class="rkk-st-spot s1" aria-hidden="true"></div>'
       + '<div class="rkk-st-spot s2" aria-hidden="true"></div>'
       + '<div class="rkkf-cones" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>'
-      + '<div class="rkkf-led" aria-hidden="true"><img src="assets/rekki-family-v3.png" alt="" draggable="false" decoding="async"></div>'
+      + '<div class="rkkf-led" aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async"></div>'
       + '<div class="rkk-st-ball" aria-hidden="true">' + SVG_BALL + '</div>'
       + '<div class="rkk-st-notes" aria-hidden="true"><span class="sn1">' + SVG_STNOTE + '</span><span class="sn2">' + SVG_STNOTE + '</span></div>'
       + '<div class="rkkf-floor" aria-hidden="true"></div>'

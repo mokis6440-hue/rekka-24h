@@ -109,7 +109,7 @@ html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-talk-lb{
 
 /* ── «말로 다 한다» 안 오른쪽 원형 레키 배지 — 홈 입력창 원형 레키와 같은 결 ──
    흰→하늘 방사형 판 + #38bdf8 안쪽 링 + 흰 바깥 획 + 은은한 발광(호흡)
-   + rekki-3d-base.png 폴백 / rekki-3d-perk-up.webm 알파 영상(손 흔들기·경광등)
+   + rekki-mascot/rekki_hair_official.webp 폴백 / rekki-mascot/01_wave_greet.webm 알파 영상(손 흔들기·경광등)
    + 경광등 회전 빛·전조등 번쩍임 (rk-v860v.css · rk-v860w.css 와 같은 값)        */
 html body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge{
   position:absolute !important; right:12px !important; top:50% !important;

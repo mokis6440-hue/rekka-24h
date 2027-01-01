@@ -67,7 +67,7 @@
       el.id = 'rk860gPill'; el.className = 'rk860g-pill';
       el.setAttribute('aria-hidden', 'true');
       el.setAttribute('data-state', '');
-      el.innerHTML = '<span class="rk860g-ava"><img src="assets/rekki-avatar-work-v860.webp?v=860g" alt="" draggable="false"></span>'
+      el.innerHTML = '<span class="rk860g-ava"><img src="assets/rekki-mascot/rekki_hair_official.webp?v=860g" alt="" draggable="false"></span>'
         + '<span class="rk860g-cap"><b>레키</b><i aria-hidden="true">·</i><span class="rk860g-tx" id="rk860gTx">생각 중…</span></span>';
       /* 화면 상단 가운데(앱바 바로 아래) 고정 — 대화방이 열려 있으면 대화방 상단 가운데,
          요금표·지도·CCTV처럼 화면을 꺼내는 동안에도(채팅이 접혀도) 상단 가운데에 뜬다 */

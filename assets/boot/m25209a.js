@@ -1781,7 +1781,7 @@ function deleteBub(btn) {
     else if (!log.querySelector('.bub.ai.hello')) helloStop();
   }, 190);
 }
-var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/opt/rekki-3d-pin-160.webp?v=602" width="256" height="256" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
+var HELLO_HTML = '<div class="hello-rot" title="렉키에게 말 걸기 — 음성 대화"><div class="hello-pane on" data-ms="4200"><span class="hello-ttl">무엇을 도와 드릴까요?</span><br>음성이나 카메라로 궁금한 점을 물어보세요.</div><div class="hello-pane center" data-ms="4200" aria-hidden="true"><span class="hello-main">필요한 순간, 당신과 일상 속으로</span></div><div class="hello-pane center" data-ms="5400" aria-hidden="true"><span class="hello-rekki"><span class="hello-rekki-ava"><span class="hello-rekki-wind" aria-hidden="true"></span><span class="hello-rekki-flash" aria-hidden="true"></span><img class="hello-rekki-img" src="assets/rekki-mascot/rekki_hair_official.webp?v=602" width="256" height="256" alt="" decoding="async"></span><span class="hello-line hello-rekki-tx rk-wave"><span class="hw-w"><span class="hw" style="--i:0;--c:#1e3a8a">렉</span><span class="hw" style="--i:1;--c:#1d4ed8">카</span><span class="hw" style="--i:2;--c:#0284c7">연</span><span class="hw" style="--i:3;--c:#0ea5e9">대</span></span> <span class="hw-w"><span class="hw hw-lekki" style="--i:4;--c:#e11d48">레</span><span class="hw hw-lekki" style="--i:5;--c:#e11d48">키</span><span class="hw" style="--i:6;--c:#8b5cf6">와</span></span> <span class="hw-w"><span class="hw" style="--i:7;--c:#a855f7">함</span><span class="hw" style="--i:8;--c:#c026d3">께</span></span> <span class="hw-w"><span class="hw" style="--i:9;--c:#db2777">하</span><span class="hw" style="--i:10;--c:#be185d">세</span><span class="hw" style="--i:11;--c:#db2777">요</span><span class="hw" style="--i:12;--c:#be185d">~</span><span class="hw" style="--i:13;--c:#db2777">~</span></span></span></span></div></div>';
 var helloTimer = 0, helloIdx = 0, helloResizeT = 0;
 function helloRot() { return document.querySelector('.bub.ai.hello .hello-rot'); }
 function helloDeco() {
@@ -1792,7 +1792,7 @@ function helloDeco() {
     m.className = 'hello-mini';
     m.setAttribute('aria-hidden', 'true');
     m.innerHTML = '<span class="hm-lamp"></span>'
-      + '<img src="assets/opt/rekki-3d-pin-160.webp?v=600" width="256" height="256" alt="" decoding="async">';
+      + '<img src="assets/rekki-mascot/rekki_hair_official.webp?v=600" width="256" height="256" alt="" decoding="async">';
     card.appendChild(m);
   } catch (e) {}
 }
@@ -1807,11 +1807,11 @@ var RK_HELLO_MENUS = [
   { t: '실시간 위치', kw: ['출동 코드', '도착 시간', '지도'], s: '기사 위치와 도착 시간을 고객이 지도에서 확인합니다.', act: 'openBfGuide:loc' , v: 'mini-tv-night-brake.mp4' },
   { t: '렉카차 전용', kw: ['표준요금', '계산서', '동의서'], s: '국토부 표준요금으로 계산해 서류까지 한 번에 만듭니다.', act: 'openBfGuide:doc' , v: 'mini-tv-docs.mp4' },
   { t: '만능 카메라', kw: ['차종 판독', '번역', '문서'], s: '사진 한 장으로 차종·부품·서류를 읽어 드립니다.', act: 'openBfGuide:cam' , v: 'mini-tv-scan.mp4' },
-  { t: '전화', kw: ['1599-4984', '상황실', '이름으로 걸기'], s: '말로 이름을 불러도 바로 전화가 걸립니다.', act: 'openBfGuide:call' , v: 'mini-tv-rekki-talk.mp4' },
-  { t: '음성대화', kw: ['생활 모드', '견인 모드', '끊김 없이'], s: '레키와 말로 견적·안내·실행까지 합니다.', act: 'openBfGuide:voice' , v: 'mini-tv-rekki-talk.mp4' },
+  { t: '전화', kw: ['1599-4984', '상황실', '이름으로 걸기'], s: '말로 이름을 불러도 바로 전화가 걸립니다.', act: 'openBfGuide:call' , v: 'rekki-mascot/04_cheer_beacon.mp4' },
+  { t: '음성대화', kw: ['생활 모드', '견인 모드', '끊김 없이'], s: '레키와 말로 견적·안내·실행까지 합니다.', act: 'openBfGuide:voice' , v: 'rekki-mascot/04_cheer_beacon.mp4' },
   { t: 'FAQ · 자주 묻는 질문', kw: ['요금', '출동', '바로 실행'], s: '궁금한 항목을 눌러 그 자리에서 실행합니다.', act: 'openBfGuide:faq' , v: 'mini-tv-fee.mp4' },
   { t: '이용방법 · 전체 설명서', kw: ['품목별 안내', '검색', '레키가 읽기'], s: '모든 기능의 사용법을 한 창에서 찾아 봅니다.', act: 'openGuideSheet' , v: 'mini-tv-menu.mp4' },
-  { t: '개선문의 · 피드백', kw: ['불편·개선', '매일 23:30 반영'], s: '남겨 주시면 매일 밤 자동 점검에 반영됩니다.', act: 'openFeedback' , v: 'mini-tv-rekki-idle.mp4' },
+  { t: '개선문의 · 피드백', kw: ['불편·개선', '매일 23:30 반영'], s: '남겨 주시면 매일 밤 자동 점검에 반영됩니다.', act: 'openFeedback' , v: 'rekki-mascot/01_wave_greet.mp4' },
   { t: '24시간 도로 CCTV', kw: ['지도 핀', '교통정보', '손가락 확대'], s: '지도에서 카메라를 눌러 그 자리 영상을 바로 봅니다.', act: 'rkCctvGuide' , v: 'mini-tv-road.mp4' },
   { t: '외국인 통역', kw: ['5개국어', '말·글·사진', '양방향'], s: 'English·中文·日本語·Tiếng Việt로 바로 통역합니다.', act: 'openBfTranslate' , v: 'mini-tv-translate.mp4' },
   { t: '광고현황 · 광고제작', kw: ['광고 중인 업체', '내 가게', '광고주 코드'], s: '지금 앱에 나가는 광고를 보고 내 광고를 만듭니다.', act: 'openAdSheet:panel' , v: 'mini-tv-drive.mp4' },

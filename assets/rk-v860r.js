@@ -4,8 +4,8 @@
      [26] 스와이프 가드(본문 rk-dispatch-v815t.js · rk-v823.js) + 양쪽 ‹ › 는 단독 바로출동에서
           «탭(①~④) 전환»으로 동작 (멀티 임베드·멀티 뷰에서는 기존 «멀티 페이지 전환» 그대로)
      [27] 구버전 레키 img(3d-pin-160 · 3d-pin · mascot-224 · home-logo) → 최신 공식 알파 PNG
-          (assets/rekki-alpha/rk-alpha-idle.png) 로 전수 스윕 + 마커에는 움직이는 webm
-          (assets/rekki-alpha/rk-alpha-idle.webm · VP9 alpha) 을 겹쳐 재생, 실패 시 PNG 자동 폴백
+          (assets/rekki-mascot/rekki_hair_official.webp) 로 전수 스윕 + 마커에는 움직이는 webm
+          (assets/rekki-mascot/01_wave_greet.webm · VP9 alpha) 을 겹쳐 재생, 실패 시 PNG 자동 폴백
           · ③ 실시간 기사 마커(SVG #dvDrvG) 위 #rk860rDrv 오버레이가 마커를 따라다닌다
           · 내비 실행(내비 시트 열림) / ③ 출발(이동 중 status=moving) → 전조등·경광등 ON
             (가벼운 CSS · prefers-reduced-motion 존중)
@@ -19,8 +19,8 @@
   if (window.__rk860r) return;
   try { document.documentElement.setAttribute('data-rk860r', '1'); } catch (eH) {}
 
-  var ALPHA = 'assets/rekki-alpha/rk-alpha-idle.png';
-  var WEBM = 'assets/rekki-alpha/rk-alpha-idle.webm';
+  var ALPHA = 'assets/rekki-mascot/rekki_hair_official.webp';
+  var WEBM = 'assets/rekki-mascot/01_wave_greet.webm';
   var OLD_RE = /(?:rekki-3d-pin-160\.webp|rekki-3d-pin\.png|rekki-mascot-224\.webp|rekki-home-logo\.png)/;
   /* v900(45번) — .rmm-mepin(지도 «내 위치» 레키 핀)은 rk-map-v710.js 가 직접 모션 순환(56px)으로 담당한다 */
   var HOSTS = '#gnPin, .tr-mm-map .tr-mm-pin, .rkh3-mepin, .rkpb-nowmark, .mx-pub-mepin';
@@ -89,7 +89,7 @@
     var img = host.querySelector('img');
     if (!img) return false;
     var src = img.getAttribute('src') || '';
-    if (src.indexOf('rk-alpha-idle.png') < 0) return false;
+    if (src.indexOf('rekki_hair_official.webp') < 0) return false;
     if (!host.getClientRects || !host.getClientRects().length) return false;
     host.__rk860rHost = 1; host.classList.add('rk860r-host');
     var v = document.createElement('video');
@@ -133,7 +133,7 @@
 
   function updateDrvOverlay(lightsWhy) {
     /* v905(#228770) — ③ 실시간 관제 기사님 마커는 공식 지도 핀 «렛츠고 레키»(rk-v816b SVG <image> + rk-v905-pins.css)로 교체.
-       옛 파란 트럭 알파 오버레이(#rk860rDrv · rk-alpha-idle.png/webm)는 만들지 않는다(완전 제거) */
+       옛 파란 트럭 알파 오버레이(#rk860rDrv · rekki_hair_official.webp/webm)는 만들지 않는다(완전 제거) */
     var oldOv = $('rk860rDrv'); if (oldOv && oldOv.parentNode) { try { oldOv.parentNode.removeChild(oldOv); } catch (eOv) {} }
     return;
     var track = $('dvTrack'), g = $('dvDrvG'), svg = $('dvTrackSvg');

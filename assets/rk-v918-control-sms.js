@@ -33,7 +33,23 @@
   var K_ALERTED = 'rk918_alerted_v1';
   var K_THRESH = 'rk918_unassigned_min_v1';
   var K_SIM = 'rk918_sim_v1';
+  var K_ASSIGN = 'rk918_assign_v1';
+  var K_CHAIN = 'rk918_chain_v1';
+  var K_AUTO_SEC = 'rk918_auto_forward_sec_v1';
+  var STALE_MIN = 24 * 60;   /* 24시간 넘은 NEW·ASSIGNED 는 옛 테스트 접수로 보고 숨김(257) */
   var H = document.documentElement;
+
+  /* 257 — 상단 옛 유니코드 이모지(⏰ 🗺️ 🚨 💬 🛰️) → 최신 컬러 SVG 아이콘 */
+  var IC = {
+    map: '<svg class="v918-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0ea5e9"/><path d="M4.4 7.6l4.5-1.7 5.3 1.8 5.4-1.9v9.6l-5.4 1.9-5.3-1.8-4.5 1.8z" fill="#fff"/><path d="M8.9 5.9v9.6M14.2 7.7v9.6" stroke="#0ea5e9" stroke-width="1.1" fill="none"/></svg>',
+    siren: '<svg class="v918-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#ef4444"/><path d="M12 5.2c2.9 0 4.5 2.2 4.5 4.8v3.2H7.5V10c0-2.6 1.6-4.8 4.5-4.8z" fill="#fff"/><rect x="6" y="14.5" width="12" height="3.2" rx="1.3" fill="#fff"/><path d="M5.2 8.1l1.4.8M18.8 8.1l-1.4.8" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    chat: '<svg class="v918-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#2563eb"/><path d="M6 7.4h12a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-5.4L9 19.3v-2.9H6A1.5 1.5 0 0 1 4.5 15V8.9A1.5 1.5 0 0 1 6 7.4z" fill="#fff"/><circle cx="8.6" cy="12" r="1.1" fill="#2563eb"/><circle cx="12" cy="12" r="1.1" fill="#2563eb"/><circle cx="15.4" cy="12" r="1.1" fill="#2563eb"/></svg>',
+    sat: '<svg class="v918-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#7c3aed"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="12" r="2.9" fill="#fff"/><circle cx="12" cy="12" r="1.15" fill="#7c3aed"/><path d="M12 4.3v2M12 17.7v2M4.3 12h2M17.7 12h2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    clock: '<svg class="v918-ico is-in" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="#ef4444"/><path d="M12 7.2v5.2l3.4 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    refresh: '<svg class="v918-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0ea5e9"/><path d="M17.4 8.4A6.4 6.4 0 1 0 18 14.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17.8 4.8v4h-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cam: '<svg class="v918-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0ea5e9"/><rect x="4.6" y="7.4" width="10.2" height="9.2" rx="2" fill="#fff"/><path d="M15.4 11l4 2.2-4 2.2z" fill="#fff"/></svg>',
+    lock: '<svg class="v918-ico is-in" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.4" width="14" height="9.4" rx="2.4" fill="#b45309"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="#b45309" stroke-width="2"/></svg>'
+  };
 
   /* 4유형 — 색 구분 */
   var TYPES = {
@@ -50,7 +66,7 @@
     sig: '', mapSig: '', sheetSig: '',
     call: { active: false, sim: false, id: '', startedAt: 0, items: [], restored: 0 },
     calls: [],
-    queue: [], drafts: [], alerted: {}, draftKeys: {},
+    queue: [], drafts: [], alerted: {}, draftKeys: {}, assign: {},
     cctv: { items: [], at: 0, loading: false, err: false, sig: '', html: '' },
     cust: { open: false, my: null, driver: null, type: '', symptom: '', plate: '' },
     lastAlertAt: 0, histArmed: false, pendingHist: 0, flash: '',
@@ -60,6 +76,7 @@
   try { var _q = JSON.parse(localStorage.getItem(K_QUEUE) || '[]'); S.queue = Array.isArray(_q) ? _q : []; } catch (e1) { S.queue = []; }
   try { var _d = JSON.parse(localStorage.getItem(K_DRAFTS) || '[]'); S.drafts = Array.isArray(_d) ? _d : []; } catch (e2) { S.drafts = []; }
   try { var _c = JSON.parse(localStorage.getItem(K_CALLS) || '[]'); S.calls = Array.isArray(_c) ? _c : []; } catch (e3) { S.calls = []; }
+  try { var _as = JSON.parse(localStorage.getItem(K_ASSIGN) || 'null'); S.assign = (_as && typeof _as === 'object') ? _as : {}; } catch (e4) { S.assign = {}; }
   S.drafts.forEach(function (d) { if (d && d.key) S.draftKeys[d.key] = 1; });
 
   /* ── 공통 유틸 ─────────────────────────────────────────────────────────── */
@@ -218,7 +235,18 @@
     return v || 0;
   }
   function elapsedMin(it) { var t = itemTime(it); if (!t) return 0; return Math.max(0, (now() - t) / 60000); }
-  function activeItems() { return allItems().filter(function (it) { var st = statusOf(it); return st === 'NEW' || st === 'ASSIGNED'; }); }
+  /* 257 — 오래된 테스트 더미 접수(미배정 3060분·3170분 등) 숨김: 24시간 넘은 NEW·ASSIGNED 는 진행 중 목록·알림·지도에서 제외 */
+  function isStaleItem(it) {
+    if (!it) return false;
+    var st = statusOf(it);
+    if (st !== 'NEW' && st !== 'ASSIGNED') return false;
+    var t = itemTime(it);
+    if (!t) return false;
+    return (now() - t) >= STALE_MIN * 60000;
+  }
+  function liveItems() { return allItems().filter(function (it) { return !isStaleItem(it); }); }
+  function staleItems() { return allItems().filter(isStaleItem); }
+  function activeItems() { return liveItems().filter(function (it) { var st = statusOf(it); return st === 'NEW' || st === 'ASSIGNED'; }); }
   function isUrgent(it) {
     if (!it) return false;
     if (statusOf(it) === 'NEW') return true;
@@ -362,6 +390,113 @@
     renderAll(true);
     return [call, sms];
   }
+  /* ── 149 관제 지휘 체계 — 배정 · 넘김 (최우선 주인 → 방장 → 부방장 → 지역 책임자) ── */
+  function chainStore() {
+    var c = null; try { c = JSON.parse(lsGet(K_CHAIN) || 'null'); } catch (e) {}
+    if (!c || typeof c !== 'object') c = {};
+    if (!c.owner || typeof c.owner !== 'object') c.owner = { name: '목인수', phone: OWNER_TEL };
+    if (!c.host || typeof c.host !== 'object') c.host = { name: '', phone: '' };
+    if (!c.cohost || typeof c.cohost !== 'object') c.cohost = { name: '', phone: '' };
+    if (!c.regional || typeof c.regional !== 'object') c.regional = {};
+    if (!clean(c.owner.name)) c.owner.name = '목인수';
+    if (!clean(c.owner.phone)) c.owner.phone = OWNER_TEL;
+    return c;
+  }
+  function setChain(role, name, phone, pcode) {
+    var c = chainStore();
+    if (role === 'regional') { if (!pcode) return false; c.regional[String(pcode)] = { name: clean(name || ''), phone: clean(phone || '') }; }
+    else if (role === 'owner' || role === 'host' || role === 'cohost') { c[role] = { name: clean(name || ''), phone: clean(phone || '') }; }
+    else return false;
+    lsSet(K_CHAIN, JSON.stringify(c)); if (S.ui.open) renderAll(true);
+    return true;
+  }
+  function chainOf(it) {
+    var c = chainStore(), r = regionOf(it) || {}, ps = r.pshort || '지역';
+    var reg = c.regional[r.pcode] || {};
+    return [
+      { key: 'owner', role: '주인', name: clean(c.owner.name) || '목인수', phone: clean(c.owner.phone) || OWNER_TEL },
+      { key: 'host', role: '방장', name: clean(c.host.name), phone: clean(c.host.phone) },
+      { key: 'cohost', role: '부방장', name: clean(c.cohost.name), phone: clean(c.cohost.phone) },
+      { key: 'regional', role: '지역 책임자', name: clean(reg.name) || (ps + ' 지역 책임자'), phone: clean(reg.phone), pcode: r.pcode || '', pshort: ps }
+    ];
+  }
+  function holderLabel(h) {
+    if (!h) return '';
+    if (h.key === 'owner') return h.role + ' ' + h.name;
+    if (h.key === 'regional') return h.name;
+    return h.role + (h.name ? ' ' + h.name : '');
+  }
+  function saveAssign() { try { lsSet(K_ASSIGN, JSON.stringify(S.assign)); } catch (e) {} }
+  function assignRec(itemId) {
+    var k = String(itemId);
+    if (!S.assign[k] || typeof S.assign[k] !== 'object') S.assign[k] = { step: 0, at: now(), accepted: false, log: [{ step: 0, action: 'offer', holder: '', at: now() }] };
+    var r = S.assign[k];
+    if (!Array.isArray(r.log)) r.log = [];
+    r.step = Number(r.step) || 0;
+    if (r.step < 0) r.step = 0; if (r.step > 3) r.step = 3;
+    return r;
+  }
+  function assignState(itemId) {
+    var it = findItem(itemId); if (!it) return null;
+    var r = assignRec(itemId), ch = chainOf(it), h = ch[r.step];
+    return {
+      itemId: String(itemId), step: r.step, maxStep: ch.length - 1, role: h.key, holder: holderLabel(h), phone: h.phone || '',
+      accepted: !!r.accepted, at: r.at || 0, updatedAt: r.acceptedAt || r.at || 0,
+      chain: ch.map(function (x) { return { key: x.key, role: x.role, name: x.name, phone: x.phone, holder: holderLabel(x) }; }),
+      log: (r.log || []).map(function (x) { return { step: x.step, action: x.action, holder: x.holder || '', at: x.at || 0 }; })
+    };
+  }
+  function assignNow(itemId) {
+    var it = findItem(itemId); if (!it) return null;
+    var r = assignRec(itemId), ch = chainOf(it), h = ch[r.step];
+    r.accepted = true; r.acceptedAt = now(); r.log.push({ step: r.step, action: 'assign', holder: holderLabel(h), at: now() });
+    saveAssign();
+    S.flash = '배정 — ' + holderLabel(h);
+    toast('배정 — ' + holderLabel(h) + (h.phone ? ' · 알림 대기열' : ' · 연락처 미등록'), 2400);
+    vibrate(10);
+    renderAll(true);
+    return assignState(itemId);
+  }
+  function forwardAssign(itemId, opts) {
+    opts = opts || {};
+    var it = findItem(itemId); if (!it) return null;
+    var r = assignRec(itemId), ch = chainOf(it);
+    if (r.step < ch.length - 1) { r.step += 1; r.at = now(); r.accepted = false; }
+    var h = ch[r.step];
+    r.log.push({ step: r.step, action: (opts.auto ? 'auto_forward' : 'forward'), holder: holderLabel(h), at: now() });
+    saveAssign();
+    S.flash = '넘김 → ' + holderLabel(h);
+    if (!opts.silent) { toast('넘김 → ' + holderLabel(h), 2200); vibrate(8); }
+    renderAll(true);
+    return assignState(itemId);
+  }
+  function autoForwardSec() { var v = parseFloat(lsGet(K_AUTO_SEC)); if (!isFinite(v) || v < 0) v = 180; return v; }
+  function setAutoForwardSec(sec) { var v = parseFloat(sec); if (!isFinite(v) || v < 0) v = 0; lsSet(K_AUTO_SEC, String(v)); return v; }
+  function autoForwardScan(forceAll) {
+    var sec = forceAll ? 0 : autoForwardSec(); if (!(sec > 0) && !forceAll) return 0;
+    var n = 0, arr = activeItems();
+    arr.forEach(function (it) {
+      var r = assignRec(it.id); if (r.accepted) return;
+      if (!forceAll && (now() - (r.at || now())) < sec * 1000) return;
+      var ch = chainOf(it); if (r.step >= ch.length - 1) return;
+      forwardAssign(it.id, { auto: true, silent: true }); n++;
+    });
+    return n;
+  }
+
+  function chainHtml(it) {
+    var asg = assignState(it.id); if (!asg) return '';
+    return '<div class="v918-chain" data-v918-chain="' + esc(it.id) + '" data-v918-chain-step="' + asg.step + '" data-v918-chain-accepted="' + (asg.accepted ? '1' : '0') + '">'
+      + '<span class="v918-chain-lb">배정 차례</span>'
+      + '<span class="v918-chain-steps">'
+      + asg.chain.map(function (c, i) { return '<i class="' + (i === asg.step ? 'is-on' : '') + (i < asg.step ? ' is-past' : '') + '" data-v918-step="' + i + '">' + esc(c.role) + '</i>'; }).join('<b class="v918-chain-ar" aria-hidden="true">›</b>')
+      + '</span>'
+      + '<span class="v918-chain-now' + (asg.accepted ? ' is-ok' : '') + '">지금 <b>' + esc(asg.holder) + '</b>' + (asg.accepted ? ' · 배정됨' : ' · 응답 대기') + '</span>'
+      + (asg.accepted ? '' : '<button type="button" class="v918-chain-btn is-assign" data-v918-assign="' + esc(it.id) + '" aria-label="#' + esc(it.id) + ' ' + esc(asg.holder) + '에게 배정">배정</button>')
+      + (asg.step < asg.maxStep ? '<button type="button" class="v918-chain-btn is-fwd" data-v918-forward="' + esc(it.id) + '" aria-label="#' + esc(it.id) + ' ' + esc(asg.chain[asg.step + 1].role) + '에게 넘김">' + esc(asg.chain[asg.step + 1].role) + '에게 넘김</button>' : '<span class="v918-chain-end">마지막 단계</span>')
+      + '</div>';
+  }
+
   /* 배차 완료 시 고객 문자 초안 자동 생성 */
   function scanDrafts() {
     var arr = allItems(), ch = false;
@@ -379,7 +514,7 @@
   }
 
   /* ── 147 미배정 알림 스캔 ──────────────────────────────────────────────── */
-  function unassignedList() { return sortItems(allItems().filter(function (it) { return statusOf(it) === 'NEW'; })).slice(); }
+  function unassignedList() { return sortItems(liveItems().filter(function (it) { return statusOf(it) === 'NEW'; })).slice(); }
   function overList() { var th = thresholdMin(); return unassignedList().filter(function (it) { return elapsedMin(it) >= th; }); }
   function scanUnassigned() {
     if (!isAdmin()) return false;
@@ -470,7 +605,7 @@
       rec.items.forEach(function (it, i) {
         var row = document.createElement('div'); row.className = 'tr-msg ' + (it.who === 'user' ? 'user' : 'ai') + ' rk918-log';
         row.setAttribute('data-rk918-ut', rec.id); row.setAttribute('data-rk918-restored', '1');
-        if (it.who === 'ai') { var av = document.createElement('img'); av.className = 'tr-av'; av.src = 'assets/rekki-alpha/rk-alpha-idle.png'; av.alt = ''; row.appendChild(av); }
+        if (it.who === 'ai') { var av = document.createElement('img'); av.className = 'tr-av'; av.src = 'assets/rekki-mascot/rekki_hair_official.webp'; av.alt = ''; row.appendChild(av); }
         var b = document.createElement('div'); b.className = 'tr-bub';
         var sp = document.createElement('span'); sp.textContent = it.text; b.appendChild(sp);
         var ts = document.createElement('span'); ts.className = 'rk918-ts'; ts.setAttribute('data-rk918-ts', '1'); ts.textContent = fmtClock(it.at || rec.startedAt); b.appendChild(ts);
@@ -547,22 +682,21 @@
       '<header class="v918-hd">'
       + ' <button type="button" class="v918-back" id="rkV918Back" aria-label="뒤로 — 한 단계씩 복귀">‹</button>'
       + ' <div class="v918-ttl"><b id="rkV918Title">전국 관제 지도</b><span id="rkV918Sub">17개 시·도</span></div>'
-      + ' <button type="button" class="v918-hbtn" id="rkV918Refresh" aria-label="새로고침">⟳</button>'
+      + ' <button type="button" class="v918-hbtn" id="rkV918Refresh" aria-label="새로고침">' + IC.refresh + '</button>'
       + '</header>'
       + '<div class="v918-alert" id="rkV918Alert" hidden role="alert"></div>'
       + '<nav class="v918-tabs" id="rkV918Tabs" role="tablist" aria-label="관제 화면 전환">'
-      + ' <button type="button" data-v918-tab="map" role="tab" class="is-on">🗺 전국 지도</button>'
-      + ' <button type="button" data-v918-tab="un" role="tab">🚨 미배정 <i id="rkV918UnN">0</i></button>'
-      + ' <button type="button" data-v918-tab="queue" role="tab">💬 문자 큐 <i id="rkV918QN">0</i></button>'
-      + ' <button type="button" data-v918-tab="room" role="tab">🛰 상황실</button>'
+      + ' <button type="button" data-v918-tab="map" role="tab" class="is-on">' + IC.map + '<span>전국 지도</span></button>'
+      + ' <button type="button" data-v918-tab="un" role="tab">' + IC.siren + '<span>미배정</span> <i id="rkV918UnN">0</i></button>'
+      + ' <button type="button" data-v918-tab="queue" role="tab">' + IC.chat + '<span>문자 큐</span> <i id="rkV918QN">0</i></button>'
+      + ' <button type="button" data-v918-tab="room" role="tab">' + IC.sat + '<span>상황실</span></button>'
       + '</nav>'
       + '<div class="v918-crumbs" id="rkV918Crumbs"></div>'
       + '<main class="v918-main">'
       + ' <section class="v918-pane v918-pane-map" data-v918-pane="map" role="tabpanel" aria-label="전국 관제 지도">'
       + '   <div class="v918-active" id="rkV918Active" aria-label="진행 중 출동 — 누르면 그 건만 크게 확대"></div>'
       + '   <div class="v918-mapwrap" id="rkV918MapWrap">'
-      + '     <svg id="rkV918Svg" role="img" aria-label="전국 관제 지도 — 17개 시·도 색 경계선"></svg>'
-      + '     <div class="v918-pins" id="rkV918Pins"></div>'
+      + '     <div class="v918-pins" id="rkV918Pins"><div id="rkV918Leaf" class="v918-leaf" role="img" aria-label="전국 관제 지도 — OpenStreetMap 실지도 · 17개 시·도 경계선"></div></div>'
       + '     <button type="button" class="v918-scope" id="rkV918Scope"></button>'
       + '     <div class="v918-legend" id="rkV918Legend"></div>'
       + '   </div>'
@@ -574,16 +708,16 @@
       + '   <div class="v918-unq" id="rkV918UnQ" aria-label="최근 문자·전화 대기열 요약"></div>'
       + ' </section>'
       + ' <section class="v918-pane" data-v918-pane="queue" role="tabpanel" aria-label="문자·전화 발송 대기열" hidden>'
-      + '   <div class="v918-qnote">🔒 솔라피 고정 IP 프록시 연동 전 — 실제 발송 0 · 모두 «대기중»으로만 저장돼요.</div>'
+      + '   <div class="v918-qnote">' + IC.lock + ' 솔라피 고정 IP 프록시 연동 전 — 실제 발송 0 · 모두 «대기중»으로만 저장돼요.</div>'
       + '   <div class="v918-list" id="rkV918QList"></div>'
       + ' </section>'
       + ' <section class="v918-pane v918-pane-room" data-v918-pane="room" role="tabpanel" aria-label="상황실 + CCTV 3채널" hidden>'
       + '   <div class="v918-cctv">'
-      + '     <header class="v918-cctv-hd"><b>📹 CCTV 3채널</b><span id="rkV918CctvSub"><i></i>LIVE</span></header>'
+      + '     <header class="v918-cctv-hd"><b>' + IC.cam + ' CCTV 3채널</b><span id="rkV918CctvSub"><i></i>LIVE</span></header>'
       + '     <div class="v918-cctv-row" id="rkV918CctvRow"></div>'
       + '   </div>'
       + '   <div class="v918-sit">'
-      + '     <header class="v918-sit-hd"><b>🛰 상황실</b><span id="rkV918RoomSum"></span></header>'
+      + '     <header class="v918-sit-hd"><b>' + IC.sat + ' 상황실</b><span id="rkV918RoomSum"></span></header>'
       + '     <div class="v918-list" id="rkV918RoomSit"></div>'
       + '   </div>'
       + ' </section>'
@@ -597,8 +731,7 @@
     c.id = 'rkV918Cust'; c.hidden = true; c.setAttribute('role', 'dialog'); c.setAttribute('aria-modal', 'true'); c.setAttribute('aria-label', '내 위치 · 오는 출동차');
     c.innerHTML =
       '<div class="v918c-map">'
-      + '<svg id="rkV918CustSvg" role="img" aria-label="내 위치와 오는 출동차 지도"></svg>'
-      + '<div class="v918c-pins" id="rkV918CustPins"></div>'
+      + '<div class="v918c-pins" id="rkV918CustPins"><div id="rkV918CustLeaf" class="v918-leaf" role="img" aria-label="내 위치와 오는 출동차 — OpenStreetMap 실지도"></div></div>'
       + '</div>'
       + '<div class="v918c-top"><span class="v918c-live"><i></i>실시간</span><b id="rkV918CustTitle">출동차 오는 중</b>'
       + '<button type="button" id="rkV918CustClose" aria-label="지도 닫기">✕</button></div>'
@@ -625,6 +758,7 @@
     if (!S.ui.open) {
       S.ui.open = true; S.ui.tab = tab || 'map'; app.hidden = false; H.setAttribute('data-rkv918', '1');
       pushHist();
+      MAP.fitKey = ''; MAP.size = ''; S.mapSize = '';
     } else if (tab) S.ui.tab = tab;
     try { S.sig = ''; S.mapSig = ''; } catch (e0) {}
     renderAll(true);
@@ -710,7 +844,7 @@
       if (over.length) {
         al.hidden = false;
         var th = thresholdMin();
-        al.innerHTML = '⏰ <b>미배정 ' + th + '분 경과 ' + over.length + '건</b> — 사장님(' + OWNER_TEL + ') 알림 대기열에 넣었어요 · <span>솔라피 대기중(실발송 0)</span>';
+        al.innerHTML = IC.clock + ' <b>미배정 ' + th + '분 경과 ' + over.length + '건</b> — 사장님(' + OWNER_TEL + ') 알림 대기열에 넣었어요 · <span>솔라피 대기중(실발송 0)</span>';
       } else al.hidden = true;
     }
     /* 탭 제목 */
@@ -731,28 +865,102 @@
     renderEntryBadges();
   }
 
-  /* ── 지도 렌더 ────────────────────────────────────────────────────────── */
-  function pathD(rings, sx, sy) {
-    var d = '';
-    for (var r = 0; r < rings.length; r++) {
-      var ring = rings[r];
-      for (var i = 0; i < ring.length; i += 2) d += (i === 0 ? 'M' : 'L') + Math.round(sx(ring[i]) * 10) / 10 + ' ' + Math.round(sy(ring[i + 1]) * 10) / 10;
-      d += 'Z';
-    }
-    return d;
+  /* ── 지도 렌더 (257 — Leaflet + OpenStreetMap 실지도 · 얇은 17개 시·도 경계선) ── */
+  function w2ll(x, y) { return [40 - y / 100, 124 + x / 81]; }
+  function boxBounds(b) { return window.L.latLngBounds(w2ll(b[0], b[3]), w2ll(b[2], b[1])); }
+  function koreaBounds() {
+    var ps = provList(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    ps.forEach(function (p) { var b = p.bbox; if (b[0] < x0) x0 = b[0]; if (b[1] < y0) y0 = b[1]; if (b[2] > x1) x1 = b[2]; if (b[3] > y1) y1 = b[3]; });
+    return window.L.latLngBounds(w2ll(x0 - 4, y1 + 4), w2ll(x1 + 4, y0 - 4));
   }
-  function padBox(b, pad) { return [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]; }
-  function mapBoxFor() {
-    var u = S.ui;
-    if (u.focusId) {
-      var it = findItem(u.focusId); var r = it ? regionOf(it) : null;
-      if (r) { var dp = it ? driverPos(it, r) : null; var x0 = r.x, y0 = r.y, x1 = r.x, y1 = r.y; if (dp) { x0 = Math.min(x0, dp.x); y0 = Math.min(y0, dp.y); x1 = Math.max(x1, dp.x); y1 = Math.max(y1, dp.y); }
-        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hw = Math.max(9, (x1 - x0) / 2 + 3), hh = Math.max(8, (y1 - y0) / 2 + 3); hw = Math.max(hw, hh * 0.8); return [cx - hw, cy - hh, cx + hw, cy + hh]; }
-      return [40, 130, 570, 690];
-    }
-    if (u.level === 0) return [40, 128, 572, 692];
-    if (u.level === 1) { var p = provBy(u.pcode); return padBox(p ? p.bbox : [100, 150, 500, 650], 4.5); }
-    var m = muniBy(u.pcode, u.mcode); return padBox(m ? m.bbox : (provBy(u.pcode) || { bbox: [100, 150, 500, 650] }).bbox, 5);
+  var MAP = { main: null, ml: null, cust: null, cl: null, fitKey: '', geoKey: '', custKey: '', size: '', leaf: 'idle', tiles: { loaded: 0, err: 0 } };
+  var RINGS = { prov: {}, muni: {} };
+  function provRings(p) {
+    if (!RINGS.prov[p.code]) RINGS.prov[p.code] = p.polys.map(function (ring) { var r = []; for (var i = 0; i < ring.length; i += 2) r.push(w2ll(ring[i], ring[i + 1])); return r; });
+    return RINGS.prov[p.code];
+  }
+  function muniRings(mm) {
+    if (!RINGS.muni[mm.code]) RINGS.muni[mm.code] = mm.polys.map(function (ring) { var r = []; for (var i = 0; i < ring.length; i += 2) r.push(w2ll(ring[i], ring[i + 1])); return r; });
+    return RINGS.muni[mm.code];
+  }
+  function loadLeaflet(cb) {
+    if (window.L && window.L.map) { MAP.leaf = 'ok'; cb(); return; }
+    if (MAP.leaf === 'loading') { setTimeout(function () { loadLeaflet(cb); }, 120); return; }
+    MAP.leaf = 'loading';
+    try {
+      if (!id('rk918LeafletCss')) { var l = document.createElement('link'); l.id = 'rk918LeafletCss'; l.rel = 'stylesheet'; l.href = 'assets/vendor/leaflet/leaflet.css?v=820'; document.head.appendChild(l); }
+      if (window.L && window.L.map) { MAP.leaf = 'ok'; cb(); return; }
+      if (id('rk907LeafletJs') || id('rk918LeafletJs')) { setTimeout(function () { MAP.leaf = 'idle'; loadLeaflet(cb); }, 150); return; }
+      var s = document.createElement('script'); s.id = 'rk918LeafletJs'; s.async = true; s.src = 'assets/vendor/leaflet/leaflet.js?v=820';
+      s.onload = function () { MAP.leaf = (window.L && window.L.map) ? 'ok' : 'err'; cb(); };
+      s.onerror = function () { MAP.leaf = 'err'; cb(); logErr('leaflet', 'script error'); };
+      document.head.appendChild(s);
+    } catch (e) { MAP.leaf = 'err'; cb(); logErr('leaflet', e); }
+  }
+  function osmLayer(m) {
+    var tl = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      minZoom: 5, maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자'
+    });
+    tl.on('tileload', function () { MAP.tiles.loaded++; });
+    tl.on('tileerror', function () { MAP.tiles.err++; });
+    tl.addTo(m);
+    return tl;
+  }
+  function initMainMap() {
+    if (MAP.main) return MAP.main;
+    if (!(window.L && window.L.map)) return null;
+    var el = id('rkV918Leaf'); if (!el || el.clientWidth < 40 || el.clientHeight < 40) return null;
+    try {
+      var m = window.L.map(el, { zoomControl: false, attributionControl: true, minZoom: 5, maxZoom: 18, zoomSnap: 0.25, wheelPxPerZoomLevel: 100, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, dragging: true });
+      m.attributionControl.setPrefix(false);
+      window.L.control.zoom({ position: 'topright' }).addTo(m);
+      osmLayer(m);
+      MAP.ml = { prov: window.L.layerGroup().addTo(m), muni: window.L.layerGroup().addTo(m), sub: window.L.layerGroup().addTo(m), mk: window.L.layerGroup().addTo(m) };
+      m.on('zoomend', function () { try { styleByZoom(m); } catch (e1) {} });
+      MAP.main = m;
+      return m;
+    } catch (e) { logErr('initMap', e); return null; }
+  }
+  function initCustMap() {
+    if (MAP.cust) return MAP.cust;
+    if (!(window.L && window.L.map)) return null;
+    var el = id('rkV918CustLeaf'); if (!el || el.clientWidth < 40) return null;
+    try {
+      var m = window.L.map(el, { zoomControl: false, attributionControl: true, minZoom: 5, maxZoom: 18, zoomSnap: 0.25, scrollWheelZoom: true, doubleClickZoom: true, touchZoom: true, dragging: true });
+      m.attributionControl.setPrefix(false);
+      try { m.attributionControl.setPosition('topright'); } catch (eP) {}
+      osmLayer(m);
+      MAP.cl = { mk: window.L.layerGroup().addTo(m), ln: window.L.layerGroup().addTo(m) };
+      MAP.cust = m;
+      return m;
+    } catch (e) { logErr('initCustMap', e); return null; }
+  }
+  function styleByZoom(m) {
+    if (!MAP.ml) return;
+    var z = m.getZoom();
+    var f = z <= 7 ? 1 : (z <= 9 ? 1.35 : (z <= 11 ? 1.8 : 2.3));
+    [MAP.ml.prov, MAP.ml.muni].forEach(function (g) {
+      g.eachLayer(function (ly) { if (ly && ly.__bw && ly.setStyle) ly.setStyle({ weight: Math.round(ly.__bw * f * 100) / 100 }); });
+    });
+  }
+  function addPoly(group, rings, style, attrName, attrVal, cls) {
+    var opt = { className: cls, fillRule: 'evenodd', interactive: true, bubblingMouseEvents: false };
+    for (var k in style) if (style.hasOwnProperty(k)) opt[k] = style[k];
+    var ly = window.L.polygon(rings, opt);
+    ly.__bw = style.weight || 1.5;
+    ly.on('add', function () { try { if (ly._path && attrName) ly._path.setAttribute(attrName, attrVal); } catch (e0) {} });
+    ly.addTo(group);
+    try { if (ly._path && attrName) ly._path.setAttribute(attrName, attrVal); } catch (e1) {}
+    return ly;
+  }
+  function markerDiv(html) { return window.L.divIcon({ className: 'v918-mk', iconSize: [0, 0], iconAnchor: [0, 0], html: html }); }
+  function mkMarker(group, ll, html) {
+    try { return window.L.marker(ll, { icon: markerDiv(html), keyboard: false, interactive: true, bubblingMouseEvents: false }).addTo(group); } catch (e) { return null; }
+  }
+  function clHtml(key, label, n, d, urgent, color, dx, dy) {
+    return '<button type="button" class="v918-cl' + (urgent ? ' is-urgent' : '') + (n ? '' : ' is-zero') + '" data-v918-cluster="' + esc(key) + '" style="--c:' + (color || '#2563eb') + ';--dx:' + (dx || 0) + 'px;--dy:' + (dy || 0) + 'px" aria-label="' + esc(label) + ' ' + n + '건 — 눌러서 안 보기">'
+      + '<b>' + n + '</b>' + (d ? '<u>🚛' + d + '</u>' : '') + '<i>' + esc(label) + '</i></button>';
   }
   function countByProv() {
     var map = {}; activeItems().forEach(function (it) { var r = regionOf(it); if (!r || !r.pcode) return; var c = map[r.pcode] || (map[r.pcode] = { n: 0, d: 0 }); c.n++; });
@@ -769,120 +977,147 @@
     driversWithPos().forEach(function (d) { var r = d.reg; if (r && r.mcode === mcode && r.sname) { var c = map[r.sname] || (map[r.sname] = { n: 0, d: 0 }); c.d++; } });
     return map;
   }
-  function clHtml(key, label, n, d, x, y, urgent, color) {
-    return '<button type="button" class="v918-cl' + (urgent ? ' is-urgent' : '') + (n ? '' : ' is-zero') + '" data-v918-cluster="' + esc(key) + '" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px;--c:' + (color || '#2563eb') + '" aria-label="' + esc(label) + ' ' + n + '건 — 눌러서 안 보기">'
-      + '<b>' + n + '</b>' + (d ? '<u>🚛' + d + '</u>' : '') + '<i>' + esc(label) + '</i></button>';
-  }
+  function hasUrgentIn(pred) { var a = activeItems(); for (var i = 0; i < a.length; i++) if (pred(a[i]) && isHot(a[i])) return true; return false; }
+  var PROV_OFF = { '11': [0, 40], '31': [32, -24], '23': [-40, 6], '25': [18, 12], '29': [-3, 16], '24': [12, 6], '22': [15, -4], '21': [12, 15], '26': [20, -4], '33': [12, -12], '34': [-17, -4], '35': [-15, 4], '36': [-11, 14], '37': [12, 0], '38': [-9, 12], '32': [0, -10], '39': [0, 0] };
+
   function renderMap() {
     if (!S.ui.open || S.ui.tab !== 'map') return;
-    var wrap = id('rkV918MapWrap'), svg = id('rkV918Svg'), pins = id('rkV918Pins'), scope = id('rkV918Scope');
-    if (!wrap || !svg || !pins) return;
-    var G = GEO(); if (!G) { svg.innerHTML = ''; return; }
+    var wrap = id('rkV918MapWrap'), leaf = id('rkV918Leaf'), scope = id('rkV918Scope');
+    if (!wrap || !leaf) return;
     var W = wrap.clientWidth, Hh = wrap.clientHeight; if (W < 40 || Hh < 40) return;
-    var b = mapBoxFor(); var pad = 6;
-    /* 화면 비율에 맞춰 박스를 넓혀 지도를 최대한 크게 채운다(잴룩·작은 구도 꽉 차게) */
-    var ar = W / Hh, _bw = Math.max(0.5, b[2] - b[0]), _bh = Math.max(0.5, b[3] - b[1]);
-    if (_bw / _bh < ar) { var _nw = _bh * ar, _cx = (b[0] + b[2]) / 2; b = [_cx - _nw / 2, b[1], _cx + _nw / 2, b[3]]; }
-    else if (_bw / _bh > ar) { var _nh = _bw / ar, _cy = (b[1] + b[3]) / 2; b = [b[0], _cy - _nh / 2, b[2], _cy + _nh / 2]; }
-    var bw = Math.max(1, b[2] - b[0]), bh = Math.max(1, b[3] - b[1]);
-    var k = Math.min((W - pad * 2) / bw, (Hh - pad * 2) / bh);
-    var ox = (W - bw * k) / 2 - b[0] * k, oy = (Hh - bh * k) / 2 - b[1] * k;
-    function sx(x) { return ox + x * k; } function sy(y) { return oy + y * k; }
-    S.xf = { k: k, sx: sx, sy: sy, W: W, H: Hh };
-    var u = S.ui, out = '', ph = '';
+    if (!(window.L && window.L.map)) { loadLeaflet(function () { setTimeout(function () { try { renderMap(); } catch (e0) {} }, 30); }); return; }
+    var m = initMainMap(); if (!m) return;
+    var sz = W + 'x' + Hh;
+    if (MAP.size !== sz) { MAP.size = sz; try { m.invalidateSize(); } catch (eS) {} MAP.fitKey = ''; }
+    var u = S.ui, G = GEO(); if (!G) return;
+    var geoKey = [u.level, u.pcode, u.mcode, u.focusId].join('|');
     try {
+      if (MAP.geoKey !== geoKey) {
+        MAP.geoKey = geoKey;
+        MAP.ml.prov.clearLayers(); MAP.ml.muni.clearLayers(); MAP.ml.sub.clearLayers();
+        if (u.focusId) {
+          var itF = findItem(u.focusId);
+          if (itF) {
+            var rF = regionOf(itF), pF = provBy(rF.pcode), mF = muniBy(rF.pcode, rF.mcode);
+            if (pF) addPoly(MAP.ml.prov, provRings(pF), { color: shade(pF.color, -0.25), weight: 2, opacity: .9, fillColor: pF.color, fillOpacity: .07 }, 'data-v918-prov', pF.code, 'v918-prov');
+            if (mF) addPoly(MAP.ml.muni, muniRings(mF), { color: pF ? pF.color : '#2563eb', weight: 2.2, opacity: .95, fillColor: pF ? pF.color : '#2563eb', fillOpacity: .1 }, 'data-v918-muni', mF.code, 'v918-muni is-sel');
+            var ssF = subList(rF.mcode);
+            for (var si = 0; si < ssF.length; si++) {
+              window.L.circleMarker(w2ll(ssF[si][1], ssF[si][2]), { radius: 2.2, color: pF ? pF.color : '#2563eb', weight: 1, opacity: .55, fillColor: pF ? pF.color : '#2563eb', fillOpacity: .55, interactive: false }).addTo(MAP.ml.sub);
+            }
+          }
+        } else if (u.level === 0) {
+          var provs = provList().slice().sort(function (a, b2) {
+            function area(p) { var bb = p.bbox; return (bb[2] - bb[0]) * (bb[3] - bb[1]); }
+            return area(b2) - area(a);
+          });
+          provs.forEach(function (p) {
+            addPoly(MAP.ml.prov, provRings(p), { color: '#2f6cb8', weight: 1.05, opacity: .62, fillColor: '#2f6cb8', fillOpacity: 0 }, 'data-v918-prov', p.code, 'v918-prov');
+          });
+        } else if (u.level === 1) {
+          var p1 = provBy(u.pcode);
+          if (!p1) { S.ui.level = 0; MAP.geoKey = ''; setTimeout(renderMap, 0); return; }
+          provList().forEach(function (p) {
+            if (p.code === p1.code) return;
+            addPoly(MAP.ml.prov, provRings(p), { color: '#a9bbd2', weight: .6, opacity: .45, fillColor: '#e7edf5', fillOpacity: .06 }, 'data-v918-prov', p.code, 'v918-prov is-dim');
+          });
+          addPoly(MAP.ml.prov, provRings(p1), { color: p1.color, weight: 2, opacity: .9, fillColor: p1.color, fillOpacity: .03 }, 'data-v918-prov', p1.code, 'v918-prov');
+          var ms1 = muniList(p1.code);
+          ms1.forEach(function (mm) {
+            var sel = mm.code === u.mcode;
+            addPoly(MAP.ml.muni, muniRings(mm), { color: p1.color, weight: sel ? 2.3 : .9, opacity: sel ? .95 : .55, fillColor: p1.color, fillOpacity: sel ? .1 : 0 }, 'data-v918-muni', mm.code, 'v918-muni' + (sel ? ' is-sel' : ''));
+          });
+        } else if (u.level === 2) {
+          var p2 = provBy(u.pcode), m3 = muniBy(u.pcode, u.mcode);
+          if (!p2 || !m3) { S.ui.level = 1; MAP.geoKey = ''; setTimeout(renderMap, 0); return; }
+          addPoly(MAP.ml.muni, muniRings(m3), { color: p2.color, weight: 2.2, opacity: .95, fillColor: p2.color, fillOpacity: .06 }, 'data-v918-muni', m3.code, 'v918-muni is-sel');
+          var ss2 = subList(m3.code);
+          for (var i2 = 0; i2 < ss2.length; i2++) {
+            window.L.circleMarker(w2ll(ss2[i2][1], ss2[i2][2]), { radius: 2.1, color: p2.color, weight: 1, opacity: .6, fillColor: p2.color, fillOpacity: .55, interactive: false }).addTo(MAP.ml.sub);
+          }
+        }
+        styleByZoom(m);
+      }
+
+      /* 마커(클러스터 · 라벨 · 핀)는 데이터가 바뀔 때마다 새로 그린다 */
+      MAP.ml.mk.clearLayers();
       if (u.focusId) {
-        /* 한 건 크게 확대 */
-        var it = findItem(u.focusId);
-        if (it) {
-          var r = regionOf(it), ty = typeOf(it);
-          var m = muniBy(r.pcode, r.mcode), p = provBy(r.pcode);
-          if (p) out += '<path d="' + pathD(p.polys, sx, sy) + '" fill="' + p.color + '" fill-opacity="0.10" stroke="' + p.color + '" stroke-opacity=".45" stroke-width="2" vector-effect="non-scaling-stroke" fill-rule="evenodd"></path>';
-          if (m) out += '<path d="' + pathD(m.polys, sx, sy) + '" fill="' + p.color + '" fill-opacity="0.18" stroke="' + p.color + '" stroke-width="3" vector-effect="non-scaling-stroke" fill-rule="evenodd"></path>';
-          /* 같은 동 주변 점 */
-          var ss = subList(r.mcode), si;
-          for (si = 0; si < ss.length; si++) out += '<circle cx="' + Math.round(sx(ss[si][1])) + '" cy="' + Math.round(sy(ss[si][2])) + '" r="2" fill="' + p.color + '" fill-opacity=".45"></circle>';
-          var ix = sx(r.x), iy = sy(r.y);
-          ph += '<span class="v918-pin is-cust is-focus" style="left:' + Math.round(ix) + 'px;top:' + Math.round(iy) + 'px;--c:' + ty.color + '" data-v918-pin="' + esc(it.id) + '"><b>' + ty.icon + '</b><i>#' + esc(it.id) + ' ' + esc(it.symptom || '출동') + '</i></span>';
-          if (statusOf(it) === 'ASSIGNED') {
-            var dp = driverPos(it, r), di = driverInfo(it);
-            ph += '<span class="v918-pin is-drv" style="left:' + Math.round(sx(dp.x)) + 'px;top:' + Math.round(sy(dp.y)) + 'px"><b>🚛</b><i>' + esc(di.name || '기사') + '</i></span>';
-            out += '<line x1="' + Math.round(sx(dp.x)) + '" y1="' + Math.round(sy(dp.y)) + '" x2="' + Math.round(ix) + '" y2="' + Math.round(iy) + '" stroke="#0c9a5b" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></line>';
+        var itV = findItem(u.focusId);
+        if (itV) {
+          var rV = regionOf(itV), tyV = typeOf(itV);
+          mkMarker(MAP.ml.mk, w2ll(rV.x, rV.y), '<span class="v918-pin is-cust is-focus" data-v918-pin="' + esc(itV.id) + '" style="--c:' + tyV.color + '"><b>' + tyV.icon + '</b><i>#' + esc(itV.id) + ' ' + esc(itV.symptom || '출동') + '</i></span>');
+          if (statusOf(itV) === 'ASSIGNED') {
+            var dpV = driverPos(itV, rV), diV = driverInfo(itV);
+            mkMarker(MAP.ml.mk, w2ll(dpV.x, dpV.y), '<span class="v918-pin is-drv"><b>🚛</b><i>' + esc(diV.name || '기사') + '</i></span>');
+            try { window.L.polyline([w2ll(dpV.x, dpV.y), w2ll(rV.x, rV.y)], { color: '#0c9a5b', weight: 2.5, dashArray: '6 6', interactive: false }).addTo(MAP.ml.sub); } catch (eL) {}
           }
         }
       } else if (u.level === 0) {
-        /* 전국 — 17개 시·도 고유 색 경계선 */
-        var provs = provList().slice().sort(function (a, b2) {
-          function area(p) { var bb = p.bbox; return (bb[2] - bb[0]) * (bb[3] - bb[1]); }
-          return area(b2) - area(a);
-        });
         var cnt = countByProv();
-        provs.forEach(function (p) {
-          /* v926 (219번) — 진한 원색 채우기 → 연하고 밝은 파스텔 채우기 + 깔끔한 진한 경계선(핀·숫자·라벨 가독성↑) */
-          out += '<path class="v918-prov" data-v918-prov="' + p.code + '" data-pastel="1" d="' + pathD(p.polys, sx, sy) + '" fill="' + shade(p.color, 0.86) + '" fill-opacity="1" stroke="' + shade(p.color, -0.42) + '" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"></path>';
-        });
-        provs.forEach(function (p) {
+        provList().forEach(function (p) {
           var c = cnt[p.code] || { n: 0, d: 0 };
-          var OFF = { '11': [-16, 24], '31': [20, -10], '23': [-24, -2], '25': [18, 12], '29': [-3, 16], '24': [12, 6], '22': [15, -4], '21': [12, 15], '26': [20, -4], '33': [12, -12], '34': [-17, -4], '35': [-15, 4], '36': [-11, 14], '37': [12, 0], '38': [-9, 12], '32': [0, -10], '39': [0, 0] };
-          var of = OFF[p.code] || [0, 0];
-          var x = sx(p.cx) + of[0], y = sy(p.cy) + of[1] - 4;
-          if (c.n || c.d) ph += clHtml('p:' + p.code, p.short, c.n, c.d, x, y, hasUrgentIn(function (it) { return (regionOf(it) || {}).pcode === p.code; }), p.color);
-          else ph += '<span class="v918-lbl is-lg" role="button" tabindex="0" data-v918-prov="' + p.code + '" data-pname="' + esc(p.short) + '" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + esc(p.short) + '</span>';
+          var of = PROV_OFF[p.code] || [0, 0];
+          var llp = w2ll(p.cx, p.cy);
+          if (c.n || c.d) mkMarker(MAP.ml.mk, llp, clHtml('p:' + p.code, p.short, c.n, c.d, hasUrgentIn(function (it) { return (regionOf(it) || {}).pcode === p.code; }), p.color, of[0], of[1]));
+          else mkMarker(MAP.ml.mk, llp, '<span class="v918-lbl is-lg" role="button" tabindex="0" data-v918-prov="' + p.code + '" data-pname="' + esc(p.short) + '" style="--dx:' + of[0] + 'px;--dy:' + of[1] + 'px">' + esc(p.short) + '</span>');
         });
       } else if (u.level === 1) {
-        var p1 = provBy(u.pcode); if (!p1) { S.ui.level = 0; renderMap(); return; }
-        /* 다른 시·도는 흐리게 */
-        provList().forEach(function (p) {
-          if (p.code === p1.code) return;
-          out += '<path d="' + pathD(p.polys, sx, sy) + '" fill="#e7edf5" stroke="#cbd6e5" stroke-width="1" vector-effect="non-scaling-stroke" fill-rule="evenodd"></path>';
-        });
-        out += '<path d="' + pathD(p1.polys, sx, sy) + '" fill="' + p1.color + '" fill-opacity=".16" stroke="' + p1.color + '" stroke-width="4.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"></path>';
-        var ms = muniList(p1.code), cm = countByMuni(p1.code);
-        ms.forEach(function (m2) {
-          var sel = m2.code === u.mcode;
-          out += '<path class="v918-muni' + (sel ? ' is-sel' : '') + '" data-v918-muni="' + m2.code + '" d="' + pathD(m2.polys, sx, sy) + '" fill="' + (sel ? p1.color : '#ffffff') + '" fill-opacity="' + (sel ? '.5' : '.9') + '" stroke="' + p1.color + '" stroke-width="' + (sel ? 3.5 : 1.4) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"></path>';
-        });
-        ms.forEach(function (m2) {
-          var c = cm[m2.code] || { n: 0, d: 0 };
-          var x = sx(m2.cx), y = sy(m2.cy);
-          var bb = m2.bbox, area = Math.max(1, (bb[2] - bb[0]) * (bb[3] - bb[1]));
-          if (c.n || c.d) ph += clHtml('m:' + m2.code, m2.name, c.n, c.d, x, y, hasUrgentIn(function (it) { return (regionOf(it) || {}).mcode === m2.code; }), p1.color);
-          else if (area >= 26 || ms.length <= 26) ph += '<span class="v918-lbl" data-v918-muni="' + m2.code + '" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + esc(m2.name) + '</span>';
-        });
+        var p1m = provBy(u.pcode);
+        if (p1m) {
+          var ms2 = muniList(p1m.code), cm = countByMuni(p1m.code);
+          ms2.forEach(function (mm) {
+            var c = cm[mm.code] || { n: 0, d: 0 };
+            var llm = w2ll(mm.cx, mm.cy);
+            var bb = mm.bbox, area = Math.max(1, (bb[2] - bb[0]) * (bb[3] - bb[1]));
+            if (c.n || c.d) mkMarker(MAP.ml.mk, llm, clHtml('m:' + mm.code, mm.name, c.n, c.d, hasUrgentIn(function (it) { return (regionOf(it) || {}).mcode === mm.code; }), p1m.color));
+            else if (area >= 26 || ms2.length <= 26) mkMarker(MAP.ml.mk, llm, '<span class="v918-lbl" data-v918-muni="' + mm.code + '">' + esc(mm.name) + '</span>');
+          });
+        }
       } else if (u.level === 2) {
-        var p2 = provBy(u.pcode), m3 = muniBy(u.pcode, u.mcode);
-        if (!p2 || !m3) { S.ui.level = 1; renderMap(); return; }
-        out += '<path d="' + pathD(m3.polys, sx, sy) + '" fill="' + p2.color + '" fill-opacity=".16" stroke="' + p2.color + '" stroke-width="4.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"></path>';
-        var ss2 = subList(m3.code), cs = countBySub(m3.code), i2;
-        for (i2 = 0; i2 < ss2.length; i2++) {
-          out += '<circle cx="' + Math.round(sx(ss2[i2][1])) + '" cy="' + Math.round(sy(ss2[i2][2])) + '" r="2.1" fill="' + p2.color + '" fill-opacity=".55"></circle>';
+        var p2m = provBy(u.pcode), m3m = muniBy(u.pcode, u.mcode);
+        if (p2m && m3m) {
+          var ss3 = subList(m3m.code), cs = countBySub(m3m.code);
+          for (var i3 = 0; i3 < ss3.length; i3++) {
+            var c3 = cs[ss3[i3][0]]; if (!c3) continue;
+            mkMarker(MAP.ml.mk, w2ll(ss3[i3][1], ss3[i3][2]), clHtml('s:' + ss3[i3][0], ss3[i3][0], c3.n, c3.d, hasUrgentIn(function (it) { var rr = regionOf(it); return rr.mcode === m3m.code && rr.sname === ss3[i3][0]; }), p2m.color));
+          }
         }
-        for (i2 = 0; i2 < ss2.length; i2++) {
-          var c2 = cs[ss2[i2][0]]; if (!c2) continue;
-          ph += clHtml('s:' + ss2[i2][0], ss2[i2][0], c2.n, c2.d, sx(ss2[i2][1]), sy(ss2[i2][2]), hasUrgentIn(function (it) { var rr = regionOf(it); return rr.mcode === m3.code && rr.sname === ss2[i2][0]; }), p2.color);
-        }
-        /* 이 시·군 기사 위치 */
-        driversWithPos().forEach(function (d) {
-          if (!d.reg || d.reg.mcode !== m3.code) return;
-          /* 클러스터에 이미 계수되므로 개별 핀은 미배정 없는 기사만 강조하지 않음(중복 0) */
-        });
       }
     } catch (eR) { logErr('renderMap', eR); }
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('width', W); svg.setAttribute('height', Hh);
-    svg.innerHTML = out;
-    pins.innerHTML = ph;
+
+    /* 보기 범위 — 레벨·초점·크기가 바뀔 때만 맞춘다(사용자가 핀치 줌한 위치는 유지) */
+    var fitKey = geoKey + '|' + sz;
+    if (MAP.fitKey !== fitKey) {
+      MAP.fitKey = fitKey;
+      try {
+        if (u.focusId) {
+          var itW = findItem(u.focusId);
+          if (itW) {
+            var rW = regionOf(itW), llW = w2ll(rW.x, rW.y);
+            if (statusOf(itW) === 'ASSIGNED') { var dvW = driverPos(itW, rW); m.fitBounds(window.L.latLngBounds([llW, w2ll(dvW.x, dvW.y)]).pad(0.45), { animate: false, maxZoom: 13 }); }
+            else m.setView(llW, 13, { animate: false });
+          }
+        } else if (u.level === 0) {
+          m.fitBounds(koreaBounds(), { animate: false });
+        } else if (u.level === 1) {
+          var pv = provBy(u.pcode); if (pv) m.fitBounds(boxBounds(pv.bbox).pad(0.06), { animate: false });
+        } else if (u.level === 2) {
+          var mv = muniBy(u.pcode, u.mcode); if (mv) m.fitBounds(boxBounds(mv.bbox).pad(0.1), { animate: false });
+        }
+      } catch (eV) { logErr('fit', eV); }
+    }
+
     if (scope) {
       var stx = '', show = true;
       if (u.focusId) { stx = '#' + u.focusId + ' 크게 보기'; }
       else if (u.level === 0) stx = '전국 · 17개 시·도';
       else if (u.level === 1) { var pp = provBy(u.pcode); stx = (pp ? pp.name : '') + ' — 다시 누르면 전국'; }
-      else { var mm = muniBy(u.pcode, u.mcode); stx = (mm ? mm.name : '') + ' — 다시 누르면 위로'; }
+      else { var mm2 = muniBy(u.pcode, u.mcode); stx = (mm2 ? mm2.name : '') + ' — 다시 누르면 위로'; }
       scope.textContent = stx; scope.hidden = !show;
       scope.setAttribute('data-v918-scope', String(u.level));
     }
-    S.mapSig = sigOfItems() + '|' + u.level + '|' + u.pcode + '|' + u.mcode + '|' + u.focusId + '|' + W + 'x' + Hh;
+    S.mapSig = sigOfItems() + '|' + geoKey + '|' + sz;
   }
-  function hasUrgentIn(pred) { var a = activeItems(); for (var i = 0; i < a.length; i++) if (pred(a[i]) && isHot(a[i])) return true; return false; }
 
   function renderActive() {
     var box = id('rkV918Active'); if (!box) return;
@@ -921,9 +1156,10 @@
       + '<div class="v918-card-top"><span class="v918-type">' + ty.icon + ' ' + ty.label + '</span><b class="v918-name">#' + esc(it.id) + ' · ' + esc(it.symptom || '출동') + '</b>'
       + '<span class="v918-st is-' + st.toLowerCase() + '">' + esc(statusLabel(it)) + '</span></div>'
       + '<div class="v918-card-addr">📍 ' + esc(clean(it.addr_ko || '') || ((r.pshort || '') + ' ' + (r.mname || '') + ' ' + (r.sname || '')).trim() || '위치 정보 없음') + '</div>'
-      + '<div class="v918-card-meta"><span class="v918-el' + (em ? ' is-over' : '') + '">⏱ ' + m + '분 경과' + (em ? ' ⏰' : '') + '</span>'
+      + '<div class="v918-card-meta"><span class="v918-el' + (em ? ' is-over' : '') + '">⏱ ' + m + '분 경과' + (em ? ' ' + IC.clock : '') + '</span>'
       + '<span>🕒 ' + esc(fmtClock(itemTime(it) || now())) + '</span>' + (it.phone ? '<span>📞 ' + esc(it.phone) + '</span>' : (it.phone_masked ? '<span>📞 ' + esc(it.phone_masked) + '</span>' : '')) + '</div>';
     if (d.name) h += '<div class="v918-card-drv">🚛 ' + esc(d.name) + ' 기사님' + (d.car || d.plate ? ' · ' + esc([d.car, d.plate].filter(Boolean).join('·')) : '') + (d.phone ? ' · ' + esc(d.phone) : '') + '</div>';
+    h += chainHtml(it);
     if (opts.focus) {
       h += '<div class="v918-tpls" role="group" aria-label="문자 템플릿">' + kinds.map(function (kk) {
         var lb = kk === 'assigned' ? '출동 중' : (kk === 'arrived' ? '도착' : (kk === 'done' ? '완료' : '접수 확인'));
@@ -964,8 +1200,10 @@
         var kl = r.kind === 'unassigned_alert' ? '미배정 경과' : (r.kind === 'auto_call' ? '다음 순위 전화' : (r.kind === 'control_sms' ? '관제 문자' : (r.kind === 'dispatch_assigned' ? '출동 안내' : (r.kind === 'receipt' ? '접수 확인' : '문자'))));
         return '<span class="' + (r.channel === 'call' ? 'is-call' : '') + '">' + ch + ' ' + kl + ' → <b>' + esc(r.to || '') + '</b> <em>대기중</em></span>';
       }).join('');
-      hd.innerHTML = '<div class="v918-unsum"><span class="is-new">미배정 <b>' + arr.length + '</b>건</span><span class="is-over' + (over.length ? ' is-on' : '') + '">⏰ ' + th + '분 경과 <b>' + over.length + '</b>건</span><span class="is-who">사장님 ' + OWNER_TEL + '</span></div>'
-        + '<p class="v918-unnote">미배정 = 기사가 아직 배정되지 않은 새 접수 · ' + th + '분이 지나면 사장님께 알림 대기열로 알려드려요(실발송 0).</p>'
+      var staleN = staleItems().length;
+      hd.innerHTML = '<div class="v918-unsum"><span class="is-new">미배정 <b>' + arr.length + '</b>건</span><span class="is-over' + (over.length ? ' is-on' : '') + '">' + IC.clock + ' ' + th + '분 경과 <b>' + over.length + '</b>건</span><span class="is-who">사장님 ' + OWNER_TEL + '</span></div>'
+        + '<p class="v918-unnote">미배정 = 기사가 아직 배정되지 않은 새 접수 · ' + th + '분이 지나면 사장님께 알림 대기열로 알려드려요(실발송 0).'
+        + (staleN ? ' <span class="v918-stale-note">· 24시간 넘은 옛 테스트 접수 ' + staleN + '건은 숨겼어요</span>' : '') + '</p>'
         + (strip ? '<div class="v918-unqtop" aria-label="문자·자동전화 대기열 요약 — 발신 ' + SENDER + '"><span class="is-from">📮 모든 발신 ' + SENDER + '</span>' + strip + '</div>' : '');
     }
     list.innerHTML = arr.length ? arr.map(function (it) { return itemCardHtml(it, {}); }).join('') : '<div class="v918-empty">지금은 미배정 출동이 없어요. 새 접수가 들어오면 이곳에 바로 떠요.</div>';
@@ -1139,6 +1377,8 @@
     var mu = t.closest('[data-v918-muni]'); if (mu) { e.preventDefault(); drillMuni(mu.getAttribute('data-v918-muni')); return; }
     var fo = t.closest('[data-v918-focus]'); if (fo) { e.preventDefault(); e.stopPropagation(); focusItem(fo.getAttribute('data-v918-focus')); return; }
     if (t.closest('[data-v918-sheet-x]')) { e.preventDefault(); e.stopPropagation(); S.ui.focusId = ''; S.ui.sheet = null; renderAll(true); return; }
+    var asb = t.closest('[data-v918-assign]'); if (asb) { e.preventDefault(); e.stopPropagation(); assignNow(asb.getAttribute('data-v918-assign')); return; }
+    var fwb = t.closest('[data-v918-forward]'); if (fwb) { e.preventDefault(); e.stopPropagation(); forwardAssign(fwb.getAttribute('data-v918-forward')); return; }
     var tp = t.closest('[data-v918-tpl]'); if (tp) { e.preventDefault(); var pid = tp.getAttribute('data-v918-id'); S.ui.kind[String(pid)] = tp.getAttribute('data-v918-tpl'); renderAll(true); return; }
     var sd = t.closest('[data-v918-send]'); if (sd) { e.preventDefault(); e.stopPropagation(); sendDraft(sd.getAttribute('data-v918-send'), sd.getAttribute('data-v918-kind'), '1tap'); return; }
     var cn = t.closest('[data-v918-callnext]'); if (cn) { e.preventDefault(); e.stopPropagation(); unanswered(cn.getAttribute('data-v918-callnext')); return; }
@@ -1182,42 +1422,29 @@
   function renderCustomer() {
     if (!S.cust.open) return;
     var c = id('rkV918Cust'); if (!c || c.hidden) return;
-    var svg = id('rkV918CustSvg'), pins = id('rkV918CustPins');
-    var W = c.clientWidth || window.innerWidth, Hh = c.clientHeight || window.innerHeight;
-    var G = GEO(); var my = S.cust.my, dv = S.cust.driver;
-    var pts = [{ x: my.x, y: my.y }]; if (dv) pts.push({ x: dv.x, y: dv.y });
-    var x0 = Math.min.apply(null, pts.map(function (p) { return p.x; })), x1 = Math.max.apply(null, pts.map(function (p) { return p.x; }));
-    var y0 = Math.min.apply(null, pts.map(function (p) { return p.y; })), y1 = Math.max.apply(null, pts.map(function (p) { return p.y; }));
-    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    var hw = Math.max(3.4, (x1 - x0) / 2 + 1.3), hh = Math.max(3.0, (y1 - y0) / 2 + 1.3);
-    hw = Math.max(hw, hh * 0.72);
-    var bw = hw * 2, bh = hh * 2, k = Math.min(W / bw, Hh / bh);
-    var ox = W / 2 - cx * k, oy = Hh / 2 - cy * k;
-    function sx(x) { return ox + x * k; } function sy(y) { return oy + y * k; }
-    var out = '';
-    if (G) {
-      provList().forEach(function (p) {
-        var bb = p.bbox; if (bb[2] < cx - hw - 30 || bb[0] > cx + hw + 30 || bb[3] < cy - hh - 30 || bb[1] > cy + hh + 30) return;
-        out += '<path d="' + pathD(p.polys, sx, sy) + '" fill="' + p.color + '" fill-opacity=".10" stroke="' + p.color + '" stroke-opacity=".7" stroke-width="2.5" vector-effect="non-scaling-stroke" fill-rule="evenodd"></path>';
-      });
-      /* 같은 시·군 경계 */
+    if (!(window.L && window.L.map)) { loadLeaflet(function () { setTimeout(function () { try { renderCustomer(); } catch (e0) {} }, 30); }); return; }
+    var m = initCustMap(); if (!m) return;
+    try { m.invalidateSize(); } catch (eS) {}
+    MAP.cl.mk.clearLayers(); MAP.cl.ln.clearLayers();
+    var my = S.cust.my, dv = S.cust.driver;
+    var myll = [Number(my.lat), Number(my.lng)];
+    if (!isFinite(myll[0]) || !isFinite(myll[1]) || !myll[0]) myll = w2ll(my.x, my.y);
+    var dll = dv ? w2ll(dv.x, dv.y) : null;
+    var key = [myll[0].toFixed(4), myll[1].toFixed(4), dll ? dll[0].toFixed(4) + ',' + dll[1].toFixed(4) : '', c.clientWidth + 'x' + c.clientHeight].join('|');
+    if (MAP.custKey !== key) {
+      MAP.custKey = key;
       try {
-        var pc = geoProv(my.x, my.y); if (pc) muniList(pc).forEach(function (m) {
-          var bb = m.bbox; if (bb[2] < cx - hw - 6 || bb[0] > cx + hw + 6 || bb[3] < cy - hh - 6 || bb[1] > cy + hh + 6) return;
-          out += '<path d="' + pathD(m.polys, sx, sy) + '" fill="none" stroke="#94a3b8" stroke-opacity=".5" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-dasharray="3 3"></path>';
-        });
-      } catch (e0) {}
+        if (dll) m.fitBounds(window.L.latLngBounds([myll, dll]).pad(0.5), { animate: false, maxZoom: 16 });
+        else m.setView(myll, 15, { animate: false });
+      } catch (eF) { logErr('custFit', eF); }
     }
-    var mx = sx(my.x), myy = sy(my.y);
-    var ph = '<span class="v918-pin is-me" style="left:' + Math.round(mx) + 'px;top:' + Math.round(myy) + 'px"><b>●</b><i>내 위치</i></span>';
-    if (dv) {
-      var dx = sx(dv.x), dy = sy(dv.y);
-      var ang = Math.atan2(myy - dy, mx - dx) * 180 / Math.PI;
-      out += '<line x1="' + Math.round(dx) + '" y1="' + Math.round(dy) + '" x2="' + Math.round(mx) + '" y2="' + Math.round(myy) + '" stroke="#0c9a5b" stroke-width="3" stroke-dasharray="7 6" vector-effect="non-scaling-stroke"></line>';
-      ph += '<span class="v918-pin is-truck" style="left:' + Math.round(dx) + 'px;top:' + Math.round(dy) + 'px;--rot:' + Math.round(ang) + 'deg"><b>🚛</b><em style="transform:rotate(' + Math.round(ang) + 'deg)">➤</em><i>' + esc(dv.name) + ' 기사님</i></span>';
+    mkMarker(MAP.cl.mk, myll, '<span class="v918-pin is-me"><b>●</b><i>내 위치</i></span>');
+    if (dll) {
+      var p1 = m.latLngToContainerPoint(myll), p2 = m.latLngToContainerPoint(dll);
+      var ang = Math.round(Math.atan2(p1.y - p2.y, p1.x - p2.x) * 180 / Math.PI);
+      try { window.L.polyline([dll, myll], { color: '#0c9a5b', weight: 3, dashArray: '7 6', interactive: false }).addTo(MAP.cl.ln); } catch (eL) {}
+      mkMarker(MAP.cl.mk, dll, '<span class="v918-pin is-truck"><b>🚛</b><em style="transform:rotate(' + ang + 'deg)">➤</em><i>' + esc(dv.name) + ' 기사님</i></span>');
     }
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('width', W); svg.setAttribute('height', Hh);
-    svg.innerHTML = out; pins.innerHTML = ph;
     var ty = TYPES[S.cust.type] || TYPES.emergency;
     var tt = id('rkV918CustTitle'); if (tt) tt.textContent = dv ? (dv.name + ' 기사님 오는 중') : (S.cust.symptom + ' · 기사 배정 중');
     var cd = id('rkV918CustCard');
@@ -1280,6 +1507,7 @@
       if (!S.bubbleOb) installBubbleObserver();
       try { callTick(); } catch (eC) { logErr('callTick', eC); }
       try { if (scanDrafts()) { /* 새 초안 */ } } catch (eD) { logErr('drafts', eD); }
+      try { autoForwardScan(); } catch (eAF) { logErr('autoFwd', eAF); }
       try { scanUnassigned(); } catch (eU) { logErr('unassigned', eU); }
       try { ensureEntries(); } catch (eE) { logErr('entries', eE); }
       if (S.ui.open) {
@@ -1322,6 +1550,10 @@
     openCustomer: openCustomer, closeCustomer: function () { closeCustomer(false); return true; },
     customerState: function () { return { open: !!S.cust.open, my: S.cust.my, driver: S.cust.driver, type: S.cust.type, symptom: S.cust.symptom }; },
     tryHandle: tryHandle,
+    assign: assignNow, forward: forwardAssign, assignState: assignState, chain: function (idv) { var it = findItem(idv); return it ? chainOf(it) : null; }, setChain: setChain,
+    setAutoForwardSec: setAutoForwardSec, autoForwardSec: autoForwardSec, autoForwardScan: autoForwardScan,
+    stale: function () { return staleItems().map(function (it) { return { id: String(it.id), min: Math.round(elapsedMin(it)) }; }); },
+    map: function () { return { leaflet: !!(window.L && window.L.map), ready: !!MAP.main, zoom: MAP.main ? MAP.main.getZoom() : 0, center: MAP.main ? MAP.main.getCenter() : null, tiles: qa('#rkV918Leaf img.leaflet-tile').length, loaded: qa('#rkV918Leaf img.leaflet-tile-loaded').length, attr: clean((q('#rkV918Leaf .leaflet-control-attribution') || {}).textContent || ''), provPaths: qa('#rkV918Leaf .v918-prov').length, muniPaths: qa('#rkV918Leaf .v918-muni').length, size: MAP.size, leaf: MAP.leaf }; },
     call: { simStart: simCallStart, simUtter: simUtter, simEnd: simCallEnd, simDemo: simDemo, reset: resetCallSim },
     geo: function () { var g = GEO(); return { ok: !!g, provinces: provList().length, munis: g ? Object.keys(g.munis).reduce(function (a, k) { return a + g.munis[k].length; }, 0) : 0, subs: g ? Object.keys(g.subs).reduce(function (a, k) { return a + g.subs[k].length; }, 0) : 0 }; },
     state: function () {
@@ -1334,8 +1566,10 @@
         ver: V, open: u.open, tab: u.tab, level: u.level, pcode: u.pcode, pname: p1 ? p1.name : '', mcode: u.mcode, mname: m1 ? m1.name : '',
         focusId: u.focusId, sheet: u.sheet ? { key: u.sheet.key, title: clusterTitle(u.sheet.key), ids: clusterList(u.sheet.level, u.sheet.key).map(function (x) { return String(x.id); }) } : null,
         sheetOpen: !!(sheetEl && !sheetEl.hidden), sheetText: clean(sheetEl ? sheetEl.textContent : '').slice(0, 520),
-        clusters: clusters, active: activeItems().length, total: allItems().length,
-        geo: { provinces: provList().length, provPaths: qa('#rkV918Svg .v918-prov').length, muniPaths: qa('#rkV918Svg .v918-muni').length, subs: G ? 0 : 0 },
+        clusters: clusters, active: activeItems().length, total: allItems().length, stale: { n: staleItems().length, ids: staleItems().map(function (it) { return String(it.id); }), min: STALE_MIN },
+        geo: { provinces: provList().length, provPaths: qa('#rkV918Leaf .v918-prov').length, muniPaths: qa('#rkV918Leaf .v918-muni').length, subs: G ? 0 : 0 },
+        leaflet: { ready: !!(window.L && window.L.map && MAP.main), zoom: MAP.main ? MAP.main.getZoom() : 0, tiles: qa('#rkV918Leaf img.leaflet-tile').length, loaded: qa('#rkV918Leaf img.leaflet-tile-loaded').length, attr: clean((q('#rkV918Leaf .leaflet-control-attribution') || {}).textContent || '') },
+        assigns: Object.keys(S.assign).map(function (k) { var a = assignState(k); return a ? { id: k, step: a.step, role: a.role, holder: a.holder, accepted: a.accepted, log: a.log.length } : null; }).filter(Boolean),
         provinceColors: provList().map(function (p) { return { code: p.code, short: p.short, color: p.color }; }),
         types: TYPE_ORDER.map(function (k) { return { key: k, label: TYPES[k].label, color: TYPES[k].color, n: activeItems().filter(function (it) { return typeOf(it).key === k; }).length }; }),
         drivers: driversWithPos().map(function (d) { return { name: d.name, x: Math.round(d.x), y: Math.round(d.y), pcode: d.reg.pcode, mcode: d.reg.mcode }; }),

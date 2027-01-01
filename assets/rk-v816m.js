@@ -80,7 +80,7 @@
   function iconHtml(it) {
     var ico = it.ico || '';
     if (ico.indexOf('img:') === 0) return '<span class="m-ic" aria-hidden="true"><img src="' + esc(ico.slice(4)) + '" alt="" draggable="false" decoding="async"></span>';
-    if (ico === 'rekki') return '<span class="m-ic rekki" aria-hidden="true"><img src="assets/rekki-avatar-blue-v802s4.webp" alt="" draggable="false" decoding="async"></span>';
+    if (ico === 'rekki') return '<span class="m-ic rekki" aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async"></span>';
     if (ico === 'letter') return '<span class="m-ic letter" aria-hidden="true">N</span>';
     return '<span class="m-ic svg ' + esc(ico) + '" aria-hidden="true">' + (SVGS[ico] || '') + '</span>';
   }
@@ -94,7 +94,7 @@
     var eq = '<div class="m-eq" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:15px"></i><i style="height:10px"></i><i style="height:13px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:14px"></i></div>';
     var visual = c.kind === 'news'
       ? '<div class="m-news-screen" aria-hidden="true"><div class="m-ns-top"><span class="m-ns-live">LIVE</span><b>뉴스</b></div><div class="m-ns-body"><span class="ln"></span><span class="ln w2"></span><span class="ln w3"></span><span class="pic"></span></div></div>'
-      : '<div class="m-voice-img" aria-hidden="true"><img src="assets/rekki-avatar-blue-v802s4.webp" alt="" draggable="false" decoding="async">' + eq + '</div>';
+      : '<div class="m-voice-img" aria-hidden="true"><img src="assets/rekki-mascot/rekki_hair_official.webp" alt="" draggable="false" decoding="async">' + eq + '</div>';
     var chips = c.chips.map(function (ch, i) {
       var cls = c.kind === 'news' ? (i === 0 ? 'kbs' : (i === 1 ? 'ytn' : 'yonhap')) : '';
       return '<span' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(ch) + '</span>';

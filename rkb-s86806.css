@@ -60,7 +60,7 @@
 #rk-vs #vs-hero-in.mo-rumble { animation: 0.72s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running vsMoRumble; }
 #rk-vs #vs-hero-in.mo-shiver { animation: 1.35s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running vsMoShiver; }
 #rk-vs #vs-hero-in.mo-peek { animation: 1.3s cubic-bezier(0.37, 0, 0.63, 1) 0s 1 normal none running vsMoPeek; }
-#rk-vs .vs-hands { position: absolute; z-index: 5; left: 0px; top: 0px; width: 100%; height: 100%; display: none; pointer-events: none; background-image: url("assets/rekki-talk-hands.png?v=600"); background-size: 100% 100%; background-repeat: no-repeat; }
+#rk-vs .vs-hands { position: absolute; z-index: 5; left: 0px; top: 0px; width: 100%; height: 100%; display: none; pointer-events: none; background-image: url("assets/rekki-mascot/rekki_hair_official.webp?v=600"); background-size: 100% 100%; background-repeat: no-repeat; }
 #rk-vs .vs-face[data-face="talk"] .vs-hands { display: none; }
 #rk-vs .vs-breathe { position: absolute; inset: 0px; z-index: 2; display: none; pointer-events: none; transform-origin: var(--mbx, 45%) var(--mby, 78%); mask-image: radial-gradient(ellipse var(--mrx, 11%) var(--mry, 8%) at var(--mbx, 45%) var(--mby, 78%), #000 44%, rgba(0, 0, 0, .55) 68%, rgba(0, 0, 0, 0) 100%); animation: 3.9s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite normal none running rkMouthBreath; will-change: transform; }
 #rk-vs .vs-breathe img { display: block; width: 100%; height: 100%; }

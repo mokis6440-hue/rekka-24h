@@ -133,10 +133,10 @@ html body #rk816lRoom #rk824Actor[data-act="greet"] .rk824-mouth{
 }
 @keyframes rk824Lip{ 0%{ transform:scaleY(.34) scaleX(.94) } 100%{ transform:scaleY(1) scaleX(1.04) } }
 
-/* ── 인사 — 투명 손(rekki-hand.png) 흔들기 ── */
+/* ── 인사 — 투명 손(rekki-mascot/rekki_hair_official.webp) 흔들기 ── */
 html body #rk816lRoom #rk824Actor .rk824-hand{
   position:absolute; left:0; top:13.7%; width:25.4%; height:45.3%; z-index:5; pointer-events:none;
-  background:url("rekki-hand.png") center/100% 100% no-repeat;
+  background:url("rekki-mascot/rekki_hair_official.webp") center/100% 100% no-repeat;
   opacity:0; transform-origin:86% 86%;
   filter:drop-shadow(0 3px 5px rgba(2,8,36,.38));
   transition:opacity .18s ease;

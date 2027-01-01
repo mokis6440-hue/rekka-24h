@@ -7,7 +7,7 @@
      · 바로 옆에 «● 온라인» · «● 고속모드 / ● 기본모드» 실시간 점등 배지 (v882 98번 엔진 상태 연동)
      · 홈 상단 «렉카연대 · 24시» ↔ «🔔 톡» 칩 사이 여백 미세 보강
    124번 — 공지사항 TV 내부 불량 0:59 영상(앞바퀴 이탈) 완전 차단 → 클린 순찰 레키 스틸
-     · 배경 블러 포스터·영상 포스터·탭 썸네일 모두 rekki-notice-tv-v889.png 로 교체
+     · 배경 블러 포스터·영상 포스터·탭 썸네일 모두 rekki-mascot/rekki_hair_official.webp 로 교체
      · «신호 찾는 중…» ON AIR 로딩·소리 켜기 버튼은 스틸이라 숨김
    ══════════════════════════════════════════════════════════════════════════════ */
 
@@ -88,14 +88,14 @@ html[data-rko="home"] #pfStage .tr-pf-top #rk860xSndBtn{
 /* ══════════════════════════════════════════════════════════════════════════════
    124번 — 공지사항 TV 내부: 불량 0:59 영상(앞바퀴 이탈) 완전 차단 → 클린 순찰 레키 스틸
    · talk.html 의 <video id="reelVideo"> 에서 재생 source 를 제거하고
-     poster = assets/rekki-notice-tv-v889.png (4바퀴 온전 · 눈 반짝) 로 교체
+     poster = assets/rekki-mascot/rekki_hair_official.webp (4바퀴 온전 · 눈 반짝) 로 교체
    · 배경 블러 포스터(::before)·영상 표시 모두 같은 클린 스틸로 덮는다
    ══════════════════════════════════════════════════════════════════════════════ */
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap{
-  background:url('rekki-notice-tv-v892.webp?v=892') center 42% / cover no-repeat, url('rekki-notice-tv-v889.png?v=892') center 42% / cover no-repeat #070d18 !important;
+  background:url('rekki-mascot/rekki_hair_official.webp?v=892') center 42% / cover no-repeat, url('rekki-mascot/rekki_hair_official.webp?v=892') center 42% / cover no-repeat #070d18 !important;
 }
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap::before{
-  background:url('rekki-notice-tv-v892.webp?v=892') center 42% / cover no-repeat, url('rekki-notice-tv-v889.png?v=892') center 42% / cover no-repeat !important;
+  background:url('rekki-mascot/rekki_hair_official.webp?v=892') center 42% / cover no-repeat, url('rekki-mascot/rekki_hair_official.webp?v=892') center 42% / cover no-repeat !important;
   filter:blur(26px) brightness(.58) saturate(1.2) !important;
 }
 .tr-root[data-view="reel"] .tr-view-reel .tr-reel-wrap .tr-reel-video,
