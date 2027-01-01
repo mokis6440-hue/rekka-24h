@@ -278,10 +278,12 @@ html.rk869-on body #cctv-sheet{ display: none !important; }
   background: #000;
   color: #fff;
 }
+/* 252 — 전체 세로 화면은 «꽉 채움(cover)»이 기본: 16:9 영상이 세로 폰에서 위·아래 검은 여백 341px 를 만들던 것을 없앤다.
+   (전체 비율로 보고 싶으면 전체화면 [화면 맞춤] 토글 → #rk869Fs.rk917-fit 에서 contain) */
 .rk869-fs-vid, .rk869-fs-img{
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   background: #000;
   display: block;
 }

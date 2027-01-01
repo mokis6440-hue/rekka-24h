@@ -267,3 +267,46 @@ html.rk71-min body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubb
 
 /* 142 — 만능 카메라에서는 rk860z 의 «자동 펼침» 칩을 감춘다(촬영 후 «분석 모드» 칩이 그 자리를 대신) */
 html[data-rk917-cam="1"] #rk860zAutoChip{ display:none !important; }
+
+/* ══ 8. 252 — 전체 세로 화면: 꽉 채움(cover)·화면 맞춤 토글·핀치줌 이동(팬) ══════════
+   · 기본 꽉 채움(.rk869-fs-vid/.rk869-fs-img object-fit:cover → 위·아래 검은 여백 0)
+   · #rk869Fs.rk917-fit → contain (원본 비율 전체 보기, 여백은 검정이 아니라 짙은 남색)
+   · 두 손가락 확대/축소(1×~3×) + 한 손가락 끌어 이동. 버튼·이름표는 어떤 배율에서도 화면 위에 고정. */
+#rk869Fs{ touch-action: none; overflow: hidden; }
+#rk869Fs.rk917-fit .rk869-fs-vid,
+#rk869Fs.rk917-fit .rk869-fs-img{ object-fit: contain; }
+#rk869Fs .rk869-fs-hint{ display: none !important; }
+/* 맞춤 모드의 남는 곳 — 순검정 대신 앱 톤 짙은 남색(검은 띠로 보이지 않게) */
+#rk869Fs.rk917-fit{ background: #071120; }
+#rk869Fs.rk917-fit .rk869-fs-vid,
+#rk869Fs.rk917-fit .rk869-fs-img{ background: #071120; }
+
+#rk917FsBar{
+  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 12px; pointer-events: none;
+}
+.rk917-fshint{
+  min-width: 0; padding: 7px 12px; border-radius: 999px;
+  background: rgba(8, 14, 26, .62); border: 1px solid rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: 11.5px; font-weight: 800; letter-spacing: -.2px; color: rgba(226, 236, 252, .92);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rk917-fsfit{
+  pointer-events: auto; flex: 0 0 auto; min-height: 44px; padding: 0 16px;
+  border-radius: 999px; border: 1.5px solid rgba(150, 200, 255, .62);
+  background: linear-gradient(180deg, rgba(37, 99, 235, .92), rgba(29, 78, 216, .94));
+  color: #fff; font: inherit; font-size: 14px; font-weight: 900; letter-spacing: -.3px;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 6px 18px -8px rgba(2, 20, 48, .9);
+}
+.rk917-fsfit:active{ transform: scale(.96); }
+.rk917-fsfit[aria-pressed="true"]{
+  background: linear-gradient(180deg, rgba(15, 34, 62, .92), rgba(8, 18, 36, .94));
+  border-color: rgba(150, 200, 255, .42);
+}
+@media (max-width: 372px){
+  .rk917-fshint{ font-size: 10.5px; padding: 6px 10px; }
+  .rk917-fsfit{ min-height: 44px; padding: 0 12px; font-size: 13px; }
+}
