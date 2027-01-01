@@ -95,20 +95,25 @@
     }
     if (label === '__me_dispatch') { closeProfile(); try { if (window.__rk867 && typeof window.__rk867.openWip === 'function' && window.__rk867.openWip()) return true; } catch (eW2) {} try { window.__talk.openGoNow && window.__talk.openGoNow({}); } catch (e2) {} return true; }
     if (!isAdmin()) return false;   /* 관리자 전용 화면은 관리자만(이중 잠금) */
-    /* v922 (167) — 옛 «전국 관제 / 전국 관제 상황실(공개 라이브 전국관제)» 삭제 → v918 새 전국 관제 지도·상황실로 직행 */
+    /* v922 (167) — 옛 «전국 관제 / 전국 관제 상황실(공개 라이브 전국관제)» 삭제 → v918 새 전국 관제 지도·상황실로 직행
+       v938 (242) — 내 정보를 먼저 닫지 않는다(닫으면 history.back pop 이 새 겹을 먹어 뒤로가기 1번에 홈으로 튕김).
+       내 정보 겹 위에 지도를 한 겹으로 올려 → 뒤로 1번 = 지도 닫힘 → 내 정보 복귀 */
     if (label === '전국 관제 상황실' || label === 'v918:room' || label === '전국 관제' || label === 'v918:map') {
-      closeProfile();
       var tab918 = /상황실|room/.test(label) ? 'room' : 'map';
       try { if (window.__rkV918 && typeof window.__rkV918.open === 'function') return window.__rkV918.open(tab918) !== false; } catch (e918) { logErr('go918', e918); }
       return false;
     }
-    closeProfile();
+    /* v938 (242) — 관리자 자료 타일(청구·견적 / 내 작업일보 / 라이드 청구·정산):
+       내 정보는 스택에 남긴 채 화면만 잠시 가리고(subOpen) 하위 화면을 연다.
+       → 하위 화면을 닫으면(뒤로가기·✕) talk-mode rkStackPop 이 내 정보를 다시 보여 준다. */
+    try { if (window.__rk101 && typeof window.__rk101.subOpen === 'function') window.__rk101.subOpen(); } catch (eSO91) {}
     try {
       if (window.__talk && typeof window.__talk.runGlassItem === 'function') {
         if (window.__talk.runGlassItem(label)) return true;
       }
     } catch (e3) { logErr('go', e3); }
     try { if (window.__talk && SAY[label] && typeof window.__talk.handleUserText === 'function') { window.__talk.handleUserText(SAY[label]); return true; } } catch (e4) { logErr('go2', e4); }
+    try { if (window.__rk101 && typeof window.__rk101.subReveal === 'function') window.__rk101.subReveal('go-fail'); } catch (eSR91) {}
     return false;
   }
 
@@ -464,7 +469,7 @@
     if (S.mode !== 'admin') return;
     var drv = driversOnline(), cust = customersActive();
     var live = S.lastOk;
-    var lv = id('rk91Live'); if (lv) { lv.classList.toggle('is-off', !live); var tx = id('rk91LiveTx'); if (tx && tx.textContent !== (live ? 'LIVE' : '대기')) tx.textContent = live ? 'LIVE' : '대기'; }
+    var lv = id('rk91Live'); if (lv) { lv.classList.toggle('is-off', !live); var tx = id('rk91LiveTx'); if (tx && tx.textContent !== (live ? '실서버' : '대기')) tx.textContent = live ? '실서버' : '대기'; }
     var chip = id('rk91MapChip'), chipTx = id('rk91MapChipTx');
     if (chip) chip.classList.toggle('is-off', !live);
     if (chipTx) chipTx.textContent = (live ? '실시간' : '연결 대기') + ' · 기사 ' + drv.length + ' · 고객 ' + cust.length;
@@ -480,9 +485,9 @@
       for (var i = 0; i < cust.length; i++) { if (cust[i].status === 'NEW') newN++; else asgN++; }
       var today = dispatchTodayCount();
       var h = '';
-      h += '<span class="rk91-pill ' + (drv.length ? 'is-drv' : 'is-mute') + '"><i></i>기사 위치 ON ' + drv.length + '명</span>';
+      h += '<span class="rk91-pill ' + (drv.length ? 'is-drv' : 'is-mute') + '"><i></i>기사 위치 켜짐 ' + drv.length + '명</span>';
       h += '<span class="rk91-pill ' + (cust.length ? 'is-new' : 'is-mute') + '"><i></i>진행 중 고객 ' + cust.length + '건</span>';
-      h += '<span class="rk91-pill is-new"><i></i>NEW ' + newN + '</span>';
+      h += '<span class="rk91-pill is-new"><i></i>신규 ' + newN + '</span>';
       h += '<span class="rk91-pill is-asg"><i></i>배정 ' + asgN + '</span>';
       h += '<span class="rk91-pill is-done"><i></i>오늘 접수 ' + today + '건</span>';
       if (!live) h += '<span class="rk91-pill is-mute"><i></i>관제 서버 연결 대기 중 · 잠시 뒤 자동 재연결</span>';

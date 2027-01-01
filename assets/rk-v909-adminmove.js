@@ -25,7 +25,7 @@
     { key: 'cost83', wip: 'wipcost83', ic: 'RKX:card', lb: '비용·결제 라인', sub: '관리자 전용 · 7곳 현황' },
     { key: 'scene81', wip: 'wipscene81', ic: 'RKX:cam', lb: '[작업중] 현장 원스톱', sub: '연속 촬영 · 요금표 · 구난동의서' },
     { key: 'chat', wip: 'wipchat', ic: 'RKX:chat', lb: '[작업중] 대화방', sub: '당기기 답장 · 롱프레스 · 파형 · 3단계 통화' },
-    { key: 'roadview', wip: 'wiproadview', ic: 'RKX:cctv', lb: '[작업중] 레키로드뷰', sub: '실시간 앞길 CCTV · 내비 연동' }
+    { key: 'roadview', wip: 'wiproadview', ic: 'RKX:cctv', lb: '[작업중] 레키로드뷰', sub: '실시간 앞길 도로영상 · 내비 연동' }
   ];
   var S = { built: 0, ticks: 0, hideRuns: 0, hiddenFix: 0, clicks: {}, opens: {}, lastKey: '', errs: [] };
 

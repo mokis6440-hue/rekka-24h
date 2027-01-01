@@ -711,9 +711,9 @@
       + '   <div class="v918-qnote">' + IC.lock + ' 솔라피 고정 IP 프록시 연동 전 — 실제 발송 0 · 모두 «대기중»으로만 저장돼요.</div>'
       + '   <div class="v918-list" id="rkV918QList"></div>'
       + ' </section>'
-      + ' <section class="v918-pane v918-pane-room" data-v918-pane="room" role="tabpanel" aria-label="상황실 + CCTV 3채널" hidden>'
+      + ' <section class="v918-pane v918-pane-room" data-v918-pane="room" role="tabpanel" aria-label="상황실 + 도로영상 3채널" hidden>'
       + '   <div class="v918-cctv">'
-      + '     <header class="v918-cctv-hd"><b>' + IC.cam + ' CCTV 3채널</b><span id="rkV918CctvSub"><i></i>LIVE</span></header>'
+      + '     <header class="v918-cctv-hd"><b>' + IC.cam + ' 도로영상 3채널</b><span id="rkV918CctvSub"><i></i>실서버</span></header>'
       + '     <div class="v918-cctv-row" id="rkV918CctvRow"></div>'
       + '   </div>'
       + '   <div class="v918-sit">'
@@ -850,9 +850,9 @@
     }
     /* 탭 제목 */
     var ttl = id('rkV918Title'), sub = id('rkV918Sub');
-    var names = { map: '전국 관제 지도', un: '미배정 모아보기', queue: '문자 · 자동 전화 대기열', room: '상황실 + CCTV 3채널' };
+    var names = { map: '전국 관제 지도', un: '미배정 모아보기', queue: '문자 · 자동 전화 대기열', room: '상황실 + 도로영상 3채널' };
     if (ttl) ttl.textContent = names[u.tab] || '전국 관제 지도';
-    if (sub) sub.textContent = u.tab === 'map' ? (u.level === 0 ? '17개 시·도' : (u.level === 1 ? (provBy(u.pcode) || {}).short + ' · 시·군·구' : ((muniBy(u.pcode, u.mcode) || {}).name || '동·읍·면'))) : (u.tab === 'un' ? un.length + '건' : (u.tab === 'queue' ? S.queue.length + '건 · 실발송 0' : 'LIVE 3채널'));
+    if (sub) sub.textContent = u.tab === 'map' ? (u.level === 0 ? '17개 시·도' : (u.level === 1 ? (provBy(u.pcode) || {}).short + ' · 시·군·구' : ((muniBy(u.pcode, u.mcode) || {}).name || '동·읍·면'))) : (u.tab === 'un' ? un.length + '건' : (u.tab === 'queue' ? S.queue.length + '건 · 실발송 0' : '실서버 3채널'));
     /* crumbs */
     var cr = id('rkV918Crumbs');
     if (cr) {
@@ -1315,9 +1315,9 @@
               ? '<video muted autoplay playsinline preload="metadata" src="' + src + '"></video>'
               : (isHls ? '<video class="v918-hls" data-v918-hls="' + src + '" muted autoplay playsinline preload="auto"></video>'
                 : '<img src="' + src + '" alt="CCTV ' + (i + 1) + '채널">');
-            h += '<div class="v918-cctvtile" data-v918-ch="' + (i + 1) + '">' + media + '<span class="v918-cch">CH' + (i + 1) + '</span><span class="v918-clive"><i></i>LIVE</span><span class="v918-cname">' + esc(it.name || ('채널 ' + (i + 1))) + '</span></div>';
+            h += '<div class="v918-cctvtile" data-v918-ch="' + (i + 1) + '">' + media + '<span class="v918-cch">' + (i + 1) + '번</span><span class="v918-clive"><i></i>실서버</span><span class="v918-cname">' + esc(it.name || ('채널 ' + (i + 1))) + '</span></div>';
           } else {
-            h += '<div class="v918-cctvtile is-wait" data-v918-ch="' + (i + 1) + '"><span class="v918-cch">CH' + (i + 1) + '</span><span class="v918-cwait">' + (S.cctv.loading ? '연결 중…' : '채널 ' + (i + 1) + ' · 연결 대기') + '</span></div>';
+            h += '<div class="v918-cctvtile is-wait" data-v918-ch="' + (i + 1) + '"><span class="v918-cch">' + (i + 1) + '번</span><span class="v918-cwait">' + (S.cctv.loading ? '연결 중…' : '채널 ' + (i + 1) + ' · 연결 대기') + '</span></div>';
           }
         }
         row.innerHTML = h;
@@ -1403,10 +1403,18 @@
     var ent = t.closest('[data-rkv918-entry]');
     if (ent) {
       e.preventDefault(); e.stopPropagation();
-      /* 내 정보 안 버튼은 프로필을 먼저 닫고(뒤로가기 1칸 소비) 잠시 뒤 지도를 연다 — 히스토리 pop 에 새 겹이 먹히지 않게 */
-      if (ent.id === 'rkV918AdminBtn' || ent.id === 'rkV918Tool') {
-        if (ent.id === 'rkV918AdminBtn') { try { window.__rk101 && window.__rk101.close && window.__rk101.close(); } catch (eC) {} }
-        setTimeout(function () { openApp(ent.id === 'rkV918Tool' && overList().length ? 'un' : 'map'); }, 200);
+      /* v938 (242) — 내 정보 안 버튼에서 «내 정보를 먼저 닫던» 코드를 없앴다.
+         먼저 닫으면(history.back) 그 pop 이 곧바로 여는 지도 겹(x:rkv918)을 먹어
+         내 정보가 사라지고 뒤로가기 1번에 홈으로 튕겼다.
+         이제 내 정보 겹(rk101)을 스택·히스토리에 그대로 둔 채 지도를 그 위에 한 겹으로 연다
+         → 뒤로가기 1번 = 지도 닫힘 → 내 정보 복귀 → 다시 뒤로 = 홈. */
+      if (ent.id === 'rkV918AdminBtn') {
+        try { if (window.__rk101 && typeof window.__rk101.subOpen === 'function') window.__rk101.subOpen(); } catch (eS918) {}
+        openApp('map');
+        return;
+      }
+      if (ent.id === 'rkV918Tool') {
+        setTimeout(function () { openApp(overList().length ? 'un' : 'map'); }, 0);
         return;
       }
       openApp('map'); return;

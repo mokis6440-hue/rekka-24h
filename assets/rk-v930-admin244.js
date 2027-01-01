@@ -372,7 +372,7 @@
       bar.id = 'rk244Bar'; bar.className = 'rk244-bar'; bar.setAttribute('role', 'group');
       bar.setAttribute('aria-label', '244 업무 이식 — ① AI·OCR · ② 초안·승인 · ③ 자체수리 · 지식 동기화');
       bar.innerHTML =
-        '<button type="button" class="rk244-chip" data-rk244-open="1" aria-label="1단계 실 AI·CLOVA OCR 현황">① AI·OCR</button>' +
+        '<button type="button" class="rk244-chip" data-rk244-open="1" aria-label="1단계 실 인공지능·글자인식 현황">① 글자인식</button>' +
         '<button type="button" class="rk244-chip" data-rk244-open="2" aria-label="2단계 초안·승인 ㅇ 현황">② 초안·승인 ㅇ</button>' +
         '<button type="button" class="rk244-chip" data-rk244-open="3" aria-label="3단계 자체 수리 제안·승인">③ 자체수리</button>' +
         '<button type="button" class="rk244-chip" data-rk244-open="4" id="rk244KbChip" aria-label="레키 업무 지식 묶음 동기화">지식 …</button>';
@@ -460,11 +460,11 @@
   }
   function stage1Html() {
     return '<section class="rk244-c">' +
-      '<h3>1단계 · 실 AI + CLOVA OCR <span class="rk244-pill done">완료 · v928 LIVE</span></h3>' +
+      '<h3>1단계 · 실 인공지능 + 클로바 글자인식 <span class="rk244-pill done">완료 · v928 실서버</span></h3>' +
       '<p>관리자 실행 방이 진짜 서버에 바로 붙어 있습니다. 지어낸 답변은 0건입니다.</p>' +
       '<ul class="rk244-list">' +
         '<li>실 <b>/api/chat</b>(mode:admin) 직결 — 서버가 답한 글만 말풍선에 올라갑니다.</li>' +
-        '<li>CLOVA OCR 실 <b>/api/ocr</b> 직결 — 월 무료 95/100 안전 상한(초과 과금 0원).</li>' +
+        '<li>클로바 글자인식 실 <b>/api/ocr</b> 직결 — 월 무료 95/100 안전 상한(초과 과금 0원).</li>' +
         '<li>답변마다 담당 AI 이름·모델·걸린 시간을 표시합니다.</li>' +
       '</ul>' +
       '<p class="rk244-note">244 업무 이식의 출발점이고, 이 화면(v930 로컬)에서 2·3단계를 얹었습니다.</p>' +
@@ -472,7 +472,7 @@
     '<section class="rk244-c">' +
       '<h3>지금 이 화면에서 되는 것</h3>' +
       '<div class="rk244-kv">' +
-        '<div><span>① AI·OCR</span><b class="ok">v928 LIVE 완료</b></div>' +
+        '<div><span>① 인공지능·글자인식</span><b class="ok">v928 실서버 완료</b></div>' +
         '<div><span>② 초안·승인</span><b class="ok">v930 로컬 이식 — “ㅇ” 승인 전 실행 0건</b></div>' +
         '<div><span>③ 자체수리</span><b class="ok">v930 로컬 이식 — 제안 승인/보류 기록</b></div>' +
         '<div><span>지식 동기화</span><b class="ok">규칙·보안·진행 묶음 · 민감 원문 자동 제외</b></div>' +
@@ -507,8 +507,8 @@
       '<h3>외부 연결 상태</h3>' +
       '<div class="rk244-kv">' +
         '<div><span>승인 게이트</span><b class="ok">이식 완료 — 결제·외부 발송·영구 삭제·실서버 배포</b></div>' +
-        '<div><span>Gmail·드라이브·GitHub</span><b class="warn">OAuth 연결 전 — 실서버 배포 승인 뒤 연결</b></div>' +
-        '<div><span>라이드 ERP</span><b class="warn">초안·승인 게이트 이식 완료 · 실제 제출은 서버 연결 승인 뒤</b></div>' +
+        '<div><span>Gmail·드라이브·GitHub</span><b class="warn">계정 연결 전 — 실서버 배포 승인 뒤 연결</b></div>' +
+        '<div><span>라이드 전산</span><b class="warn">초안·승인 게이트 이식 완료 · 실제 제출은 서버 연결 승인 뒤</b></div>' +
       '</div>' +
       '<p class="rk244-note">아직 안 붙은 것은 된다고 적지 않았습니다. 실제로 이 화면에서 도는 것은 “ㅇ” 승인 게이트와 지식 묶음입니다.</p>' +
     '</section>';

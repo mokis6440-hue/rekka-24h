@@ -749,7 +749,7 @@
       +   '<button type="button" class="rk928cg-x" id="rk928CargoX" aria-label="운송료 조회 닫기">✕</button></header>'
       /* v929b (254번 사장님 지시 #250352·#250371) — 예상 운송료 금액 박스를 제목 바로 아래(맨 위) 고정 */
       + '<div class="rk928cg-res"><div class="r1"><span>예상 운송료 <em>VAT 별도</em></span><b id="rk928CargoTotal" aria-live="polite">0원</b></div>'
-      +   '<div class="r1b"><span>VAT 포함 (10%)</span><b id="rk928CargoVat">0원</b></div>'
+      +   '<div class="r1b"><span>부가세 포함 (10%)</span><b id="rk928CargoVat">0원</b></div>'
       +   '<div class="r2" id="rk928CargoSub"></div></div>'
       + '<div class="rk928cg-body">'
       + '<div class="rk928cg-sec"><div class="rk928cg-lb">① 톤수</div><div class="rk928cg-tons" role="group" aria-label="톤수 선택">'

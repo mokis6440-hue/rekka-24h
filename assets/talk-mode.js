@@ -10024,7 +10024,7 @@
       ['회원결재·정산', '회원결재 열어줘', 'adm:settle'],
       ['내 작업일보', '작업일보 열어줘', 'adm:settle'],
       ['만능 문서함(서류함)', '문서함 열어줘', 'box'],
-      ['라이드 ERP', '라이드 ERP 열어줘', 'gate:erp']
+      ['라이드 전산', '라이드 전산 열어줘', 'gate:erp']
     ] },
     { name: '광고현황', items: [
       ['광고현황 관리', '광고현황 관리 열어줘', 'adm:ads'],
@@ -10144,7 +10144,7 @@
     '물류 관제':['i-fleet-map','cyan'],
     '청구서·견적서':['i-receipt','blue'], '라이드 청구·정산':['i-money','green'], '세금계산서·홈택스':['i-receipt','emerald'],
     '회원결재·정산':['i-money','emerald'], '내 작업일보':['i-note','blue'], '만능 문서함(서류함)':['i-folder','amber'],
-    '라이드 ERP':['i-erp','indigo'], '광고현황 관리':['i-mega','orange'], '광고주·광고목록':['i-mega','amber']
+    '라이드 전산':['i-erp','indigo'], '광고현황 관리':['i-mega','orange'], '광고주·광고목록':['i-mega','amber']
   };
   var GLASS_ADMIN = { key:'admin', name:'🔒 관리자', sub:'관리자 전용 · 비밀번호 4자리',
     preview: [['i-shield-map','slate'], ['i-receipt','blue'], ['i-money','green'], ['i-mega','orange']] };
@@ -10841,7 +10841,7 @@
     /* v937 (236) — 부가 도구(공지 TV 송출 · 빠른 등록 승인)는 ▸ 운영 도구 로 접어 둔다(기본 접힘 · 디자인 헌법 ③) */
     var tools = '';
     /* v815o ③ — 관리자(4984) 영역: [공지 TV 송출] — 선택 공지 · 직접 글쓰기 · 투명 유리 자막 (자동 송출 없음) */
-    tools += '<div class="tr-gsect" data-adm-group="tvcast"><div class="tr-gsect-hd"><b>공지 TV 송출</b><span>관리자 직접 OK</span></div>'
+    tools += '<div class="tr-gsect" data-adm-group="tvcast"><div class="tr-gsect-hd"><b>공지 TV 송출</b><span>관리자 직접 확인</span></div>'
       + '<button type="button" class="tr-pfld-btn tr-tvcast-open" data-tvcast-open="1" aria-label="공지 TV 송출 — 선택 공지 · 직접 글쓰기 · 투명 유리 자막">📢 공지 TV 송출 — 선택 공지 · 직접 글쓰기 · 투명 자막</button></div>';
     /* v807 — 고객·업체·물류 2단계 빠른 등록: 승인 대기 건수 + 1터치 승인·반려 */
     try {
@@ -12588,6 +12588,14 @@
     rkSyncVars();
     return rkStack.length - 1;
   }
+  /* v938 (242) — 내 정보 위에 얹은 관리자 하위 메뉴가 닫혀 맨 위가 다시 내 정보(rk101)가 되면
+     잠시 가려 두었던 내 정보 화면을 되살린다(겹은 스택·히스토리에 그대로 남아 있었음) */
+  function rk101RevealIfTop() {
+    try {
+      var top = rkStackTop();
+      if (top && top.key === 'rk101' && window.__rk101 && typeof window.__rk101.subReveal === 'function') window.__rk101.subReveal('stack-top');
+    } catch (eR101) {}
+  }
   /* 맨 위 1겹 꺼내 closeFn 실행 (popstate 전용 · 정확히 1겹) */
   function rkStackPop() {
     if (!rkStack.length) return null;
@@ -12595,6 +12603,7 @@
     rkSyncVars();
     rkReverting++;
     try { try { if (e && e.closeFn) e.closeFn(); } catch (e2) {} } finally { rkReverting--; }
+    rk101RevealIfTop();
     return e;
   }
   /* UI 로 직접 닫을 때 — 그 겹 제거 + (맨 위면) 브라우저 히스토리도 1칸 되돌림 */
@@ -12610,6 +12619,7 @@
       else { try { history.replaceState(rkHistState(), '', location.href); } catch (e2) {} }
     }
     rkSyncVars();
+    rk101RevealIfTop();
     return true;
   }
   /* key 부터 그 위까지 한꺼번에 제거 (예: 홈 칩으로 바로 복귀) */
@@ -12622,6 +12632,7 @@
     if (rkReverting > 0) { rkSyncVars(); return n; }
     if (rkReady) { rkExpectDs.push(rkStack.length); try { history.go(-n); } catch (e1) { rkExpectDs.pop(); } }
     rkSyncVars();
+    rk101RevealIfTop();
     return n;
   }
   /* 현재 화면과 어긋난 겹을 히스토리 이동 없이 조용히 제거 (정합 보정용) */
@@ -12631,6 +12642,7 @@
     rkStack.splice(i, 1);
     if (rkReady && rkReverting === 0) { try { history.replaceState(rkHistState(), '', location.href); } catch (e0) {} }
     rkSyncVars();
+    rk101RevealIfTop();
     return true;
   }
   /* v900 — «말로 다 한다» 음성 무대(rk-voice104) LIFO 1겹.

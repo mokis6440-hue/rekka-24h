@@ -71,13 +71,13 @@
   /* 담당 AI — 이름 · 모델 · 아이콘 */
   var AI = {
     gemini:     { key: 'gemini',     ko: '제미나이',     en: 'Gemini',      brandRole: '대표 방장',   model: 'gemini-3.1-flash-lite', modelName: 'Gemini 3.1 Flash-Lite', free: true,  ic: 'rk99-ic-gemini',    color: '#4285F4', mono: 'G' },
-    openai:     { key: 'openai',     ko: '오픈AI',       en: 'OpenAI',      brandRole: '부방장',      model: 'gpt-6.2-sol',           modelName: 'GPT-6.2 Sol',           free: false, ic: 'rk99-ic-openai',    color: '#0f172a', mono: 'O' },
+    openai:     { key: 'openai',     ko: '오픈에이아이',       en: 'OpenAI',      brandRole: '부방장',      model: 'gpt-6.2-sol',           modelName: 'GPT-6.2 Sol',           free: false, ic: 'rk99-ic-openai',    color: '#0f172a', mono: 'O' },
     claude:     { key: 'claude',     ko: '클로드',       en: 'Claude',      brandRole: '문서·개발 담당', model: 'claude-opus-5.6',     modelName: 'Claude Opus 5.6',       free: false, ic: 'rk99-ic-claude',    color: '#D97757', mono: 'C' },
     perplexity: { key: 'perplexity', ko: '퍼플렉시티',   en: 'Perplexity',  brandRole: '검색 담당',   model: 'perplexity/sonar',      modelName: 'Perplexity Sonar',      free: false, ic: 'rk99-ic-perplexity', color: '#20808D', mono: 'P' },
     grok:       { key: 'grok',       ko: '그록',         en: 'Grok',        brandRole: '실시간 담당', model: 'grok',                  modelName: 'xAI Grok',              free: false, ic: 'rk99-ic-grok',      color: '#111827', mono: 'G' },
     deepseek:   { key: 'deepseek',   ko: '딥시크',       en: 'DeepSeek',    brandRole: '수학·저가 담당', model: 'deepseek',           modelName: 'DeepSeek',              free: false, ic: 'rk99-ic-deepseek',  color: '#4D6BFE', mono: 'D' },
     pika:       { key: 'pika',       ko: '피카',         en: 'Pika',        brandRole: '영상 담당',   model: 'pika-5s',               modelName: 'Pika 5s',               free: false, ic: 'rk99-ic-pika',      color: '#FF477E', mono: 'P' },
-    clova:      { key: 'clova',      ko: '클로바 OCR',   en: 'CLOVA OCR',   brandRole: '사진 판독 담당', model: 'clova-ocr',          modelName: 'CLOVA OCR',             free: false, ic: 'rk99-ic-clova',     color: '#03C75A', mono: 'C' },
+    clova:      { key: 'clova',      ko: '클로바 글자인식',   en: 'CLOVA OCR',   brandRole: '사진 판독 담당', model: 'clova-ocr',          modelName: 'CLOVA OCR',             free: false, ic: 'rk99-ic-clova',     color: '#03C75A', mono: 'C' },
     rtzr:       { key: 'rtzr',       ko: '리턴제로',     en: 'RTZR',        brandRole: '음성 담당',   model: 'rtzr-stt',              modelName: '리턴제로 STT',          free: false, ic: 'rk99-ic-rtzr',      color: '#12A3A0', mono: 'R' },
     imagen:     { key: 'imagen',     ko: '제미나이 이미지', en: 'Gemini Imagen', brandRole: '이미지 담당', model: 'gemini-imagen',    modelName: 'Gemini Imagen',         free: false, ic: 'rk99-ic-gemini',    color: '#4285F4', mono: 'G' },
     suno:       { key: 'suno',       ko: '수노',         en: 'Suno',        brandRole: '음악 담당',   model: 'suno',                  modelName: 'Suno',                  free: false, ic: 'rk99-ic-suno',      color: '#111827', mono: 'S' }
@@ -150,7 +150,7 @@
     video:  { key: 'video',  label: '영상 담당',   ai: 'pika',       intro: '영상 담당 피카입니다',       sample: '영상 편집을 맡았어요. 컷 순서·자막·길이를 정리한 편집안을 만들게요. 승인하시면 미리보기를 먼저 보여 드릴게요.', re: /(영상|동영상|비디오|편집|자막|컷|합성|쇼츠|릴스|유튜브\s*영상|영상\s*편집|피카|클링|베오)/ },
     music:  { key: 'music',  label: '음악 담당',   ai: 'suno',       intro: '음악 담당 수노입니다',       sample: '노래·음악을 맡았어요. 가사와 분위기를 정리해 징글·배경 음악을 만들게요.', re: /(노래|음악|bgm|징글|멜로디|수노|작곡)/i },
     voice:  { key: 'voice',  label: '음성 담당',   ai: 'rtzr',       intro: '음성 담당 리턴제로입니다',   sample: '음성 작업을 맡았어요. 통화·현장 음성을 글자로 옮기거나 안내 음성을 만들게요.', re: /(목소리|나레이션|tts|녹음|리턴제로|일레븐|더빙|보이스|음성\s*(합성|생성|안내|파일|전환|기록))/i },
-    ocr:    { key: 'ocr',    label: '사진 판독 담당', ai: 'clova',   intro: '사진 판독 담당 클로바 OCR입니다', sample: '사진 판독을 맡았어요. 사진 속 글자·번호·표를 읽어 정리해 드릴게요.', re: /(판독|ocr|번호판|계기판|보험\s*증서|보험증서|영수증|글자\s*추출|스캔|사진\s*(인식|읽|판독))/i },
+    ocr:    { key: 'ocr',    label: '사진 판독 담당', ai: 'clova',   intro: '사진 판독 담당 클로바 글자인식입니다', sample: '사진 판독을 맡았어요. 사진 속 글자·번호·표를 읽어 정리해 드릴게요.', re: /(판독|ocr|번호판|계기판|보험\s*증서|보험증서|영수증|글자\s*추출|스캔|사진\s*(인식|읽|판독))/i },
     image:  { key: 'image',  label: '이미지 담당', ai: 'imagen',     intro: '이미지 담당 제미나이 이미지입니다', sample: '이미지 제작을 맡았어요. 배너·썸네일·일러스트 초안을 만들게요.', re: /(그림|이미지\s*(생성|제작|만들)|배너|썸네일|로고|포스터|일러스트)/ },
     code:   { key: 'code',   label: '개발 담당',   ai: 'claude',     intro: '개발 담당 클로드입니다',     sample: '개발 작업을 맡았어요. 원인을 확인하고 수정안을 만든 뒤, 미리보기로 먼저 보여 드릴게요.', re: /(코드|코딩|개발|버그|함수|html|css|javascript|자바스크립트|배포|커밋|데이터베이스|\bapi\b|\bdb\b|서버\s*(오류|수정))/i },
     search: { key: 'search', label: '검색 담당',   ai: 'perplexity', intro: '검색 담당 퍼플렉시티입니다', sample: '최신 자료를 찾아 출처와 함께 정리해 드릴게요.', re: /(검색|최신|뉴스|법령|기사|자료|찾아\s*줘|찾아\s*봐|알아\s*봐|퍼플렉시티)/ },
@@ -513,12 +513,12 @@
       if (u && u.used != null && u.cap != null) {
         var cap = Number(u.cap) || 95, used = Number(u.used) || 0;
         var rem = Math.max(0, cap - used);
-        el.textContent = '🔎 OCR 남음 ' + rem + '/' + cap;
+        el.textContent = '🔎 글자인식 남음 ' + rem + '/' + cap;
         el.setAttribute('data-used', String(used)); el.setAttribute('data-cap', String(cap));
-        el.setAttribute('title', 'CLOVA OCR 월 무료 ' + (u.freeTierMonthly || 100) + '회 중 ' + used + '회 사용 · 안전 상한 ' + cap + '회(초과 과금 0원)');
+        el.setAttribute('title', '클로바 글자인식 월 무료 ' + (u.freeTierMonthly || 100) + '회 중 ' + used + '회 사용 · 안전 상한 ' + cap + '회(초과 과금 0원)');
       } else {
-        el.textContent = '🔎 OCR 월 무료 95/100';
-        el.setAttribute('title', 'CLOVA OCR 월 무료 100회 중 95회 안전 상한(초과 과금 0원)');
+        el.textContent = '🔎 글자인식 월 무료 95/100';
+        el.setAttribute('title', '클로바 글자인식 월 무료 100회 중 95회 안전 상한(초과 과금 0원)');
       }
     } catch (e0) {}
   }
@@ -611,16 +611,16 @@
             S.lastOcr = { ok: true, text: ocr.text, usage: ocr.usage || null, at: now() };
             addMsg({ who: 'ai', ai: 'clova', role: 'ocr', roleLabel: '사진 판독 담당', name: AI.clova.ko,
               text: '사진에서 글자를 읽었어요.\n' + (ocr.text || '(읽힌 글자 없음)'),
-              meta: { model: 'CLOVA OCR', sec: ((now() - t0) / 1000).toFixed(2), free: true } });
+              meta: { model: '클로바 글자인식', sec: ((now() - t0) / 1000).toFixed(2), free: true } });
             req.ocrText = ocr.text;
             var lastM = S.msgs[S.msgs.length - 1]; if (lastM) lastM.ocr = true;
           } else {
             S.lastOcr = { ok: false, code: ocr.code, at: now() };
             var msgO = (ocr.code === 'free_tier_cap_reached')
-              ? (ocr.message || ('이번 달 무료 OCR 안전 상한(' + ((S.ocr.usage && S.ocr.usage.cap) || 95) + '회)에 도달해 호출을 막았어요. 유료 과금은 0원이에요.'))
-              : ('사진 글자 읽기(OCR)에 실패했어요 · ' + ocr.code);
+              ? (ocr.message || ('이번 달 무료 글자인식 안전 상한(' + ((S.ocr.usage && S.ocr.usage.cap) || 95) + '회)에 도달해 호출을 막았어요. 유료 과금은 0원이에요.'))
+              : ('사진 글자 인식에 실패했어요 · ' + ocr.code);
             addMsg({ who: 'ai', ai: 'clova', role: 'ocr', roleLabel: '사진 판독 담당', name: AI.clova.ko, text: msgO,
-              meta: { model: 'CLOVA OCR', sec: ((now() - t0) / 1000).toFixed(2), free: true } });
+              meta: { model: '클로바 글자인식', sec: ((now() - t0) / 1000).toFixed(2), free: true } });
             var lastO = S.msgs[S.msgs.length - 1]; if (lastO) lastO.ocr = true;
           }
         }
@@ -689,7 +689,7 @@
           if (!j || !j.ok) { S.router = null; return; }
           S.router = {
             routerEnabled: !!j.routerEnabled,
-            orchestrator: (j.orchestrator && (j.orchestrator.label || j.orchestrator.id)) || 'Gemini Flash',
+            orchestrator: (j.orchestrator && (j.orchestrator.label || j.orchestrator.id)) || '제미나이 플래시',
             chat: (j.kinds && j.kinds.chat && j.kinds.chat.active) || [],
             version: j.version || ''
           };
@@ -699,7 +699,7 @@
   }
   function routerLineText() {
     if (!S.router) return '라우터 상태: 서버 확인 대기 (2단계 연결 후 표시)';
-    return '라우터 ' + (S.router.routerEnabled ? 'ON' : 'OFF') + ' · 방장 ' + S.router.orchestrator
+    return '라우터 ' + (S.router.routerEnabled ? '켜짐' : '꺼짐') + ' · 방장 ' + S.router.orchestrator
       + (S.router.chat && S.router.chat.length ? ' · 대화 ' + S.router.chat.join(', ') : '');
   }
   function paintRouterLine() {

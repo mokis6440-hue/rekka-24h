@@ -233,7 +233,7 @@
     profile: null, pfEdit: null,
     rec: null, recUI: 0,
     simNight: null, dimOn: false,
-    lastAct: null, lastToast: '', toastT: 0, holdScreen: false,
+    lastAct: null, lastToast: '', toastT: 0, holdScreen: false, subHold: false, subHoldPrev: false, subSawLayer: false,
     lastBlobUrl: '', chain: Promise.resolve(),
     db: null, errors: [], events: { tabs: 0, vaults: 0, profiles: 0, saves: 0, deletes: 0, downloads: 0, shares: 0, links: 0, warnBtn: 0 }
   };
@@ -1838,7 +1838,11 @@
     if (S.lastBlobUrl) { try { URL.revokeObjectURL(S.lastBlobUrl); } catch (e0) {} S.lastBlobUrl = ''; }
     var v = id('rk101Vault'), p = id('rk101Profile'), d = id('rk101Detail');
     if (v) v.hidden = (name !== 'vault');
-    if (p) p.hidden = (name !== 'profile');
+    if (p) {
+      p.hidden = (name !== 'profile');
+      /* v938 (242) — 하위 메뉴를 위해 잠시 가려 둔 표시(display:none)가 남아 있으면 지운다 */
+      if (name === 'profile') { try { if (p.style.display === 'none') p.style.display = ''; } catch (eP0) {} }
+    }
     if (d) d.hidden = true;
     hideAddPop();
     if (name === 'vault') { renderVault(); S.events.vaults++; }
@@ -1858,7 +1862,9 @@
     if (p) p.hidden = true;
     if (d) d.hidden = true;
     if (S.lastBlobUrl) { try { URL.revokeObjectURL(S.lastBlobUrl); } catch (e0) {} S.lastBlobUrl = ''; }
-    S.screen = null; S.detail = null; S.holdScreen = false;
+    S.screen = null; S.detail = null; S.holdScreen = false; S.subHold = false; S.subHoldPrev = false;
+    try { H().classList.remove('rk101-subhide'); } catch (eP0b) {}
+    try { var _p0 = id('rk101Profile'); if (_p0 && _p0.style.display === 'none') _p0.style.display = ''; } catch (eP0c) {}
     if (S.hub && S.hub.flow) S.hub.flow.active = false;
     try { if (S.hist.hub) { S.hist.hub = false; histDropQuiet(HIST_HUB); } } catch (eHh) {}
     try { if (S.hub && S.hub.av && S.hub.av.open) closeAvPhoto(true); } catch (eAvc) {}
@@ -1887,6 +1893,51 @@
     if (!fromPop) { histRemove(HIST_SCREEN); S.hist.screen = false; }
     S.lastAct = { type: 'screen-close', was: was, fromPop: !!fromPop, at: now() };
     return true;
+  }
+  /* v938 (242) — 내 정보 위에 관리자 하위 메뉴를 «한 겹» 더 얹을 때:
+     내 정보 겹(rkStack 'rk101' · 히스토리)은 그대로 두고 화면만 잠시 가린다.
+     → 뒤로가기 1번 = 하위 메뉴 닫힘 → 내 정보 복귀.
+     (예전처럼 close() 로 먼저 닫으면 history.back() 이 곧바로 여는 새 겹을 먹어 홈으로 튕겼다.)
+     ※ #rk101Profile 에 display:flex !important 규칙이 있어 인라인 display:none 로는 안 가려진다
+       → html.rk101-subhide 클래스 + !important 규칙(스타일 1줄을 스스로 넣는다)으로 가린다. */
+  function subHideCss() {
+    try {
+      if (id('rk101SubHideCss')) return;
+      var st = document.createElement('style'); st.id = 'rk101SubHideCss';
+      st.textContent = 'html.rk101-subhide body #rk101Profile.rk101-screen{display:none !important}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (eSC0) {}
+  }
+  function subOpen() {
+    if (S.screen !== 'profile') return false;
+    var p = id('rk101Profile'); if (!p) return false;
+    if (!S.subHold) { S.subHoldPrev = !!S.holdScreen; S.subHold = true; S.subSawLayer = false; }
+    S.holdScreen = true;   /* 열린 화면 위에 하위 메뉴가 떠 있는 동안 자동 닫힘 금지 */
+    subHideCss();
+    try { H().classList.add('rk101-subhide'); } catch (eSO1) {}
+    S.lastAct = { type: 'sub-open', at: now() };
+    return true;
+  }
+  function subReveal(why) {
+    if (!S.subHold) return false;
+    S.subHold = false; S.subSawLayer = false;
+    S.holdScreen = !!S.subHoldPrev; S.subHoldPrev = false;
+    try { H().classList.remove('rk101-subhide'); } catch (eSR1) {}
+    var p = id('rk101Profile');
+    if (p && S.screen === 'profile') { try { p.style.display = ''; } catch (eSR0) {} p.hidden = false; }
+    S.lastAct = { type: 'sub-reveal', why: why || '', at: now() };
+    return true;
+  }
+  /* v938 (242) — 안전망: 하위 모듈이 자기 rkStack 겹을 직접 빼서(예: rk99 «닫기» 버튼)
+     talk-mode rkStackRemove 를 거치지 않는 경우에도 맨 위가 다시 내 정보가 되면 되살린다. */
+  function subTick() {
+    if (!S.subHold) return;
+    try {
+      var st = rkSt(); if (!Array.isArray(st)) return;
+      var top = st.length ? st[st.length - 1] : null;
+      if (top && top.key && top.key !== HIST_SCREEN) { S.subSawLayer = true; return; }
+      if (S.subSawLayer) subReveal('tick-top');
+    } catch (eST) {}
   }
   function openDetail(x) {
     var it = itemById(x); if (!it) return false;
@@ -2499,6 +2550,7 @@
   /* ── 주기 동기화 ────────────────────────────────────────────────────────── */
   function tick() {
     try { syncBar(); } catch (e0) {}
+    try { subTick(); } catch (e0s) {}
     try { syncToastLift(); } catch (e1) {}
     try { applyAutoNight(); } catch (e2) {}
   }
@@ -2676,6 +2728,7 @@
     openVault: function () { return openScreen('vault'); },
     openProfile: function () { return openScreen('profile'); },
     close: function () { return closeScreen(false); },
+    subOpen: subOpen, subReveal: subReveal,
     closeDetail: function () { return closeDetail(false); },
     tab: tabClick,
     filter: function (kind, event, date) { if (kind != null) S.filter.kind = kind; if (event != null) S.filter.event = event; if (date != null) S.filter.date = date; renderVault(); return JSON.parse(JSON.stringify(S.filter)); },

@@ -28,7 +28,7 @@
   var PIN = '4984';
   var TEL = '1599-4984';
   var PARTNERS = ['라이드', '금룡종합물류', '삼성화재'];
-  var STATUS_LB = { NEW: 'NEW', ASSIGNED: '배정', DONE: '완료', CANCEL: '취소' };
+  var STATUS_LB = { NEW: '신규', ASSIGNED: '배정', DONE: '완료', CANCEL: '취소' };
   var MODE_LB = { member: '회원', guest: '비회원', personal: '개인' };
   var SYM_ICO = { '사고': '💥', '정비': '🔧', '방전': '🔋', '빵구': '🛞', '잠금해제': '🔑', '비상급유': '⛽', '구난': '🆘', '견인': '🚛', '기타': '➕' };
   var DRIVERS_KEY = 'rk907_drivers_v1';
@@ -366,7 +366,7 @@
     return '<div class="rk907-fold' + (open ? ' is-open' : '') + '" data-fold="' + esc(key) + '">'
       + '<button type="button" class="fh" data-rk907-fold="' + esc(key) + '"><span class="cv">▸</span>추가 설정</button>'
       + '<div class="fb">'
-      + '<div class="rk907-pnote">📵 문자 알림(솔라피 1599-4984) — 고정 IP 확보 전 준비 중 · 자동 발송 OFF(과금 0원)</div>'
+      + '<div class="rk907-pnote">📵 문자 알림(솔라피 1599-4984) — 고정 IP 확보 전 준비 중 · 자동 발송 꺼짐(과금 0원)</div>'
       + '<div class="rk907-pnote">📍 고객 📍 주소를 누르면 지도 핀 + [티맵 길안내] 1터치가 열려요</div>'
       + '</div></div>';
   }
@@ -1328,12 +1328,17 @@
     } catch (e) {}
   }
   function onSitTool(act) {
-    try { if (window.__rk101 && window.__rk101.close) window.__rk101.close(); } catch (e0) {}
+    /* v938 (242) — «원터치 분할·관리자 실행» 은 내 정보를 닫지 않고 그 위에 한 겹으로 연다
+       (예전처럼 먼저 닫으면 history.back pop 이 새 화면 겹을 먹어 뒤로가기 1번에 홈으로 튕겼다).
+       화면 모드 전환(mode-*)은 히스토리 겹이 아니라 기존처럼 내 정보를 닫고 전환한다. */
+    var isMode = String(act || '').indexOf('mode-') === 0;
+    if (isMode) { try { if (window.__rk101 && window.__rk101.close) window.__rk101.close(); } catch (e0) {} }
+    else { try { if (window.__rk101 && typeof window.__rk101.subOpen === 'function') window.__rk101.subOpen(); } catch (eS0) {} }
     setTimeout(function () {
       try {
         if (act === 'split') { if (window.__rk906Split && window.__rk906Split.press) window.__rk906Split.press(); }
         else if (act === 'lock') { var f = id('rk99EntryFab'); if (f) f.click(); }
-        else if (act.indexOf('mode-') === 0) { try { window.__rk866.setMode(act.slice(5)); } catch (e1) {} }
+        else if (isMode) { try { window.__rk866.setMode(act.slice(5)); } catch (e1) {} }
       } catch (e2) {}
     }, 180);
   }

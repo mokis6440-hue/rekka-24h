@@ -69,19 +69,19 @@
   /* ── 첫 요약(읽기 전용) — v927 풀 자체검사 + v928/v929 수리 내역 ── */
   var MEMBERS = [
     { k: 'rekki', label: '레키' },
-    { k: 'gem', label: 'Gemini', cls: 'is-gem' },
-    { k: 'oai', label: 'OpenAI', cls: 'is-oai' },
-    { k: 'cla', label: 'Claude', cls: 'is-cla' },
-    { k: 'per', label: 'Perplexity', cls: 'is-per' },
-    { k: 'clo', label: 'CLOVA OCR', cls: 'is-clo' },
+    { k: 'gem', label: '제미나이', cls: 'is-gem' },
+    { k: 'oai', label: '오픈에이아이', cls: 'is-oai' },
+    { k: 'cla', label: '클로드', cls: 'is-cla' },
+    { k: 'per', label: '퍼플렉시티', cls: 'is-per' },
+    { k: 'clo', label: '클로바 글자인식', cls: 'is-clo' },
     { k: 'free', label: '무료 폴백단', cls: 'is-free' }
   ];
 
   function summaryHtml() {
-    /* v938 — 구버전 v929·249·남은 항목 긴 안내글 다이어트 → 최신 v938 · Worker v381 1줄 상태 요약 */
+    /* v938 — 구버전 v929·249·남은 항목 긴 안내글 다이어트 → 최신 «앱 938판 · 서버 382판» 1줄 상태 요약 (한글 표기) */
     return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>최신 상태 요약</b><span class="rk929-ro">읽기 전용</span></div>'
       + '<div class="rk929-sum">'
-      +   '<p><span class="rk929-ok">v938</span> · <b>Worker v381</b> — 앱·서버 모두 최신 상태예요.</p>'
+      +   '<p><span class="rk929-ok">앱 938판</span> · <b>서버 382판</b> — 앱·서버 모두 최신 상태예요.</p>'
       + '</div>';
   }
 

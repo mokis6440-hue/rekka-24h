@@ -96,7 +96,7 @@
   {
    "bundle": "assets/bundle/v938-core.js",
    "kind": "js",
-   "bytes": 6010541,
+   "bytes": 6011150,
    "count": 94,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -226,7 +226,7 @@
   {
    "bundle": "assets/bundle/v938-app.js",
    "kind": "js",
-   "bytes": 3915956,
+   "bytes": 3921175,
    "count": 78,
    "sources": [
     "assets/rk-v860z.js?v=929",
