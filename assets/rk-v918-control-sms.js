@@ -661,7 +661,7 @@
           if (!old) {
             old = document.createElement('button'); old.type = 'button'; old.id = 'rkV918AdminBtn'; old.className = 'rk909-adm-btn v918-entry';
             old.setAttribute('data-rkv918-entry', '1');
-            old.innerHTML = '<span class="ic" aria-hidden="true">🗺</span><span class="tx"><b>전국 관제 지도 · 상황실</b><i>17개 시·도 색 구분 · 미배정 알림 · 문자 1탭</i></span><i class="v918-ebdg" id="rkV918EntBadge" hidden>0</i><span class="go" aria-hidden="true">›</span>';
+            old.innerHTML = '<span class="ic" aria-hidden="true"><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><path d="M12 4.6l6.6 8.2h-3.7v6.4H9.1v-6.4H5.4z" fill="#fff"/></svg></span><span class="tx"><b>전국 관제 지도 · 상황실</b><i>17개 시·도 색 구분 · 미배정 알림 · 문자 1탭</i></span><i class="v918-ebdg" id="rkV918EntBadge" hidden>0</i><span class="go" aria-hidden="true">›</span>';
           }
           if (old.parentNode !== list) list.appendChild(old);
         }
@@ -671,9 +671,9 @@
     var tools = q('#rk907SitCard .rk907-sit-tools');
     var oldT = id('rkV918Tool');
     if (tools && adm) {
-      if (!oldT) { oldT = document.createElement('button'); oldT.type = 'button'; oldT.id = 'rkV918Tool'; oldT.setAttribute('data-rkv918-entry', '1'); oldT.setAttribute('data-rk907-stop', '1'); oldT.textContent = '🗺 전국 관제 지도'; }
+      if (!oldT) { oldT = document.createElement('button'); oldT.type = 'button'; oldT.id = 'rkV918Tool'; oldT.setAttribute('data-rkv918-entry', '1'); oldT.setAttribute('data-rk907-stop', '1'); oldT.textContent = '전국 관제 지도'; }
       if (oldT.parentNode !== tools) tools.appendChild(oldT);
-      var want = '🗺 전국 관제 지도' + (overList().length ? ' ⏰' + overList().length : '');
+      var want = '전국 관제 지도' + (overList().length ? ' · ' + overList().length + '건' : '');
       if (oldT.textContent !== want) oldT.textContent = want;
     } else if (oldT && oldT.parentNode) oldT.parentNode.removeChild(oldT);
     /* ③ rk907 전체 상황실 머리줄 버튼 */
@@ -682,7 +682,7 @@
     if (hd && adm) {
       if (!oldH) {
         oldH = document.createElement('button'); oldH.type = 'button'; oldH.id = 'rkV918GoCtrlMap'; oldH.className = 'bell'; oldH.setAttribute('data-rkv918-entry', '1');
-        oldH.setAttribute('aria-label', '전국 관제 지도 · 상황실 · CCTV 3채널 열기'); oldH.innerHTML = '🗺<i class="v918-hbdg" id="rkV918HdBdg" hidden>0</i>';
+        oldH.setAttribute('aria-label', '전국 관제 지도 · 상황실 · CCTV 3채널 열기'); oldH.innerHTML = '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><path d="M12 4.6l6.6 8.2h-3.7v6.4H9.1v-6.4H5.4z" fill="#fff"/></svg><i class="v918-hbdg" id="rkV918HdBdg" hidden>0</i>';
         var nb = id('rk907Notify'); if (nb && nb.parentNode === hd) hd.insertBefore(oldH, nb); else hd.appendChild(oldH);
       }
     } else if (oldH && oldH.parentNode) oldH.parentNode.removeChild(oldH);
@@ -692,7 +692,7 @@
     var n = overList().length, qn = S.queue.length;
     var b = id('rkV918EntBadge'); if (b) { b.textContent = String(n); b.hidden = !(n > 0); }
     var hb = id('rkV918HdBdg'); if (hb) { hb.textContent = String(n); hb.hidden = !(n > 0); }
-    var t = id('rkV918Tool'); if (t) { var w = '🗺 전국 관제 지도' + (n ? ' ⏰' + n : ''); if (t.textContent !== w) t.textContent = w; }
+    var t = id('rkV918Tool'); if (t) { var w = '전국 관제 지도' + (n ? ' · ' + n + '건' : ''); if (t.textContent !== w) t.textContent = w; }
     try { H.setAttribute('data-rkv918-un', n > 0 ? '1' : '0'); } catch (e0) {}
     return { over: n, queue: qn };
   }

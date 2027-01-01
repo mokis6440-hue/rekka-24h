@@ -327,6 +327,7 @@
 
   /* ── 240번 — «내 정보» 화면 맨 위 원터치 서류 3버튼: 구난·특수작업 동의서 · 표준 요금표 · 표준 요금 계산서 ──
      한 번 누르면 바로 그 화면이 100% 로 열린다(기존 docset 3장 세트는 그대로). */
+  var RKD = { doc: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#f59e0b"/><path d="M6.4 4.4h7.4l4 4v11.2H6.4z" fill="#fff"/><path d="M13.6 4.4v4.2h4.2" fill="none" stroke="#f59e0b" stroke-width="1.6"/><path d="M9 12.4h6M9 15.6h4.4" stroke="#f59e0b" stroke-width="1.7" stroke-linecap="round"/></svg>', pen: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#38bdf8"/><path d="M5.4 16.9l1.1-4 7-7a1.9 1.9 0 0 1 2.7 0l1.9 1.9a1.9 1.9 0 0 1 0 2.7l-7 7-4 1.1z" fill="#fff"/><path d="m13.6 6.6 3.8 3.8" stroke="#0284c7" stroke-width="1.6"/></svg>', list: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#8b5cf6"/><rect x="6" y="4.6" width="12" height="14.8" rx="2.2" fill="#fff"/><path d="M8.8 9h6.4M8.8 12h6.4M8.8 15h4" stroke="#7c3aed" stroke-width="1.7" stroke-linecap="round"/></svg>', bill: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><path d="M6.6 4.4h10.8v15.2l-2.7-1.8-2.7 1.8-2.7-1.8-2.7 1.8z" fill="#fff"/><path d="M9.2 9.2h5.6M9.2 12.6h5.6" stroke="#0284c7" stroke-width="1.7" stroke-linecap="round"/></svg>' };
   function ensureMyDocs() {
     try {
       var body0 = id('rkHubHubBody'); if (!body0) return;
@@ -338,19 +339,19 @@
       var sec = document.createElement('section');
       sec.id = 'rk927MyDocs'; sec.className = 'rk101-pcard rk927-docs';
       sec.setAttribute('aria-label', '원터치 서류 — 구난·특수작업 동의서 · 표준 요금표 · 표준 요금 계산서');
-      sec.innerHTML = '<div class="rk927-docs-hd"><span class="rk927-docs-hico" aria-hidden="true">📑</span><b>원터치 서류</b><em>한 번 누르면 바로 열려요</em></div>'
+      sec.innerHTML = '<div class="rk927-docs-hd"><span class="rk927-docs-hico" aria-hidden="true">' + RKD.doc + '</span><b>원터치 서류</b><em>한 번 누르면 바로 열려요</em></div>'
         + '<button type="button" class="rk927-doc-btn" id="rk927DocConsent" data-rk927doc="consent">'
-        +   '<span class="rk927-doc-ic" aria-hidden="true">📝</span>'
+        +   '<span class="rk927-doc-ic" aria-hidden="true">' + RKD.pen + '</span>'
         +   '<span class="rk927-doc-tx"><b>구난·특수작업 동의서</b><em>현장 서명 · 바로 쓰는 공식 양식</em></span>'
         +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
         + '</button>'
         + '<button type="button" class="rk927-doc-btn" id="rk927DocFee" data-rk927doc="fee">'
-        +   '<span class="rk927-doc-ic" aria-hidden="true">📋</span>'
+        +   '<span class="rk927-doc-ic" aria-hidden="true">' + RKD.list + '</span>'
         +   '<span class="rk927-doc-tx"><b>표준 요금표</b><em>국토교통부 기준 · 한눈에 보기</em></span>'
         +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
         + '</button>'
         + '<button type="button" class="rk927-doc-btn" id="rk927DocInvoice" data-rk927doc="invoice">'
-        +   '<span class="rk927-doc-ic" aria-hidden="true">🧾</span>'
+        +   '<span class="rk927-doc-ic" aria-hidden="true">' + RKD.bill + '</span>'
         +   '<span class="rk927-doc-tx"><b>표준 요금 계산서</b><em>공식 양식 · 1원 단위까지</em></span>'
         +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
         + '</button>';

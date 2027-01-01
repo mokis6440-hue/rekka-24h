@@ -213,20 +213,20 @@
       +   swHtml('data-rk924-toggle-morning="1"', !!S.set.morningOn)
       + '</div>'
       + '<ul class="rk924-checks">'
-      +   '<li><i aria-hidden="true">✓</i><span>내 가게 앱 열림</span></li>'
-      +   '<li><i aria-hidden="true">✓</i><span>검색 노출</span></li>'
-      +   '<li><i aria-hidden="true">✓</i><span>미답변 문의</span></li>'
+      +   '<li><i aria-hidden="true"><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="#22c55e"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>내 가게 앱 열림</span></li>'
+      +   '<li><i aria-hidden="true"><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="#22c55e"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>검색 노출</span></li>'
+      +   '<li><i aria-hidden="true"><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="#22c55e"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>미답변 문의</span></li>'
       + '</ul>'
       + '<div class="rk924-btnrow"><button type="button" class="rk924-btn is-primary" id="rkV924MorningRun">지금 모의 점검</button></div>'
       + '<div class="rk924-mresult" id="rkV924MorningResult" hidden></div>'
       + '<p class="rk924-honest">미리보기 · 실제 외부 서버 호출 0 · 자동 실행은 서버 예약 연동 후</p>';
 
     var html = ''
-      + accHtml('approvals', IC.inbox, '📬 결재함', 'AI가 준비한 초안 · 한 방 승인', approvalsInner, 'rkV924PendBadge')
-      + accHtml('missed', IC.phone, '📞 부재중 자동 문자', '못 받은 전화에 안내 문자를 자동으로', missedInner)
-      + accHtml('security', IC.shield, '🛡️ 내 정보 보안 방패', '무엇이 폰에 남고 무엇이 AI로 가는지', securityInner)
-      + accHtml('morning', IC.sunrise, '🌅 아침 6시 자동 점검', '내 가게 상태를 매일 아침 확인', morningInner)
-      + '<p class="rk924-priceline">💳 요금 기준 · 초기 무료 유치 · 향후 월 29,000~49,000원대 검토 (타사 국내 53,900원 / 해외 14만 원+ 기준)</p>';
+      + accHtml('approvals', IC.inbox, '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><path d="M4.4 7.2A2.4 2.4 0 0 1 6.8 4.8h10.4a2.4 2.4 0 0 1 2.4 2.4v9.6a2.4 2.4 0 0 1-2.4 2.4H6.8a2.4 2.4 0 0 1-2.4-2.4z" fill="#fff"/><path d="M4.6 13.4h4l1.2 1.8h4.4l1.2-1.8h4" fill="none" stroke="#0284c7" stroke-width="1.7" stroke-linejoin="round"/></svg> 결재함', 'AI가 준비한 초안 · 한 방 승인', approvalsInner, 'rkV924PendBadge')
+      + accHtml('missed', IC.phone, '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#22c55e"/><path d="M8.3 7.2h2l.9 2.5-1.3 1a9 9 0 0 0 3.8 3.8l1-1.3 2.5.9v2a1.6 1.6 0 0 1-1.7 1.6A11.5 11.5 0 0 1 6.7 8.9a1.6 1.6 0 0 1 1.6-1.7z" fill="#fff"/></svg> 부재중 자동 문자', '못 받은 전화에 안내 문자를 자동으로', missedInner)
+      + accHtml('security', IC.shield, '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#7c3aed"/><path d="M12 3.2l7.2 2.6v5.8c0 4.5-2.9 7.9-7.2 9.4-4.3-1.5-7.2-4.9-7.2-9.4V5.8z" fill="#fff"/><path d="m8.7 12 2.2 2.2 4.4-4.4" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg> 내 정보 보안 방패', '무엇이 폰에 남고 무엇이 AI로 가는지', securityInner)
+      + accHtml('morning', IC.sunrise, '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#f59e0b"/><circle cx="12" cy="13.6" r="3.9" fill="#fff"/><path d="M12 4.6v2.2M5.8 8.2l1.6 1.6M18.2 8.2l-1.6 1.6M3.6 18h16.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg> 아침 6시 자동 점검', '내 가게 상태를 매일 아침 확인', morningInner)
+      + '<p class="rk924-priceline"><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#60a5fa"/><rect x="4" y="6.4" width="16" height="11.2" rx="2.6" fill="#fff"/><rect x="4" y="9.4" width="16" height="2.2" fill="#1d4ed8"/><rect x="6.4" y="14" width="5.4" height="1.8" rx=".9" fill="#1d4ed8"/></svg> 요금 기준 · 초기 무료 유치 · 향후 월 29,000~49,000원대 검토 (타사 국내 53,900원 / 해외 14만 원+ 기준)</p>';
 
     var sec = document.createElement('section');
     sec.id = 'rkV924Group';
@@ -369,7 +369,7 @@
       + '<div class="rk924-wrap">'
       +   '<header class="rk924-hd">'
       +     '<button type="button" class="rk924-icbtn" id="rkV924ApprBack" aria-label="뒤로 — 결재함 닫기">' + IC.back + '</button>'
-      +     '<div class="rk924-hd-tx"><b>📬 결재함</b><span>AI가 준비한 초안 · 승인해야만 발송·발행</span></div>'
+      +     '<div class="rk924-hd-tx"><b><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><path d="M4.4 7.2A2.4 2.4 0 0 1 6.8 4.8h10.4a2.4 2.4 0 0 1 2.4 2.4v9.6a2.4 2.4 0 0 1-2.4 2.4H6.8a2.4 2.4 0 0 1-2.4-2.4z" fill="#fff"/><path d="M4.6 13.4h4l1.2 1.8h4.4l1.2-1.8h4" fill="none" stroke="#0284c7" stroke-width="1.7" stroke-linejoin="round"/></svg> 결재함</b><span>AI가 준비한 초안 · 승인해야만 발송·발행</span></div>'
       +   '</header>'
       +   '<div class="rk924-sum" id="rkV924ApprSum"></div>'
       +   '<main class="rk924-body" id="rkV924ApprBody"></main>'
@@ -625,9 +625,9 @@
       box.hidden = false;
       box.innerHTML = ''
         + '<div class="rk924-mres-hd"><b>점검 결과</b><span class="rk924-pill-mini">미리보기</span><em>' + esc(fmtWhen(ts)) + ' 기준</em></div>'
-        + '<div class="rk924-mres-row is-ok"><i>✓</i><span>내 가게 앱 열림</span><b>정상</b></div>'
+        + '<div class="rk924-mres-row is-ok"><i><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="#22c55e"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>내 가게 앱 열림</span><b>정상</b></div>'
         + '<div class="rk924-mres-row is-warn"><i>!</i><span>검색 노출</span><b>확인 필요</b></div>'
-        + '<div class="rk924-mres-row is-ok"><i>✓</i><span>미답변 문의</span><b>0건</b></div>'
+        + '<div class="rk924-mres-row is-ok"><i><svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="#22c55e"/><path d="m7.6 12.4 3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>미답변 문의</span><b>0건</b></div>'
         + '<p class="rk924-honest">미리보기 결과예요 · 실제 외부 서버 호출 0</p>';
     }
     toast('모의 점검을 마쳤어요 · 미리보기 결과 (외부 서버 호출 0)');

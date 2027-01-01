@@ -390,14 +390,14 @@
       var pd = P(drv[i].lat, drv[i].lng);
       h += '<g class="rk91-pin rk91-drv" data-rk91pin="drv" data-id="' + esc(drv[i].id) + '" transform="translate(' + pd.x.toFixed(1) + ',' + pd.y.toFixed(1) + ')">'
         + '<circle class="ring" r="12"/><circle class="c" r="12"/>'
-        + '<text class="e" y="4">🚛</text><text class="lb" y="25">' + esc(cut(drv[i].name || '기사', 5)) + '</text></g>';
+        + '<circle cx="0" cy="-2" r="6.4" fill="#0ea5e9"/><path d="M-4.4 -4.6h3.4v4.6h-3.4z M-1 -2.6h2l1.4 1.6v1h-3.4z" fill="#fff"/><text class="lb" y="25">' + esc(cut(drv[i].name || '기사', 5)) + '</text></g>';
     }
     /* 고객 핀 */
     for (i = 0; i < cust.length; i++) {
       var pc = P(cust[i].lat, cust[i].lng);
       h += '<g class="rk91-pin rk91-cust' + (cust[i].status === 'ASSIGNED' ? ' is-assigned' : '') + '" data-rk91pin="cust" data-id="' + esc(cust[i].id) + '" transform="translate(' + pc.x.toFixed(1) + ',' + pc.y.toFixed(1) + ')">'
         + '<circle class="ring" r="12"/><circle class="c" r="12"/>'
-        + '<text class="e" y="4">🚗</text><text class="lb" y="25">#' + esc(cut(cust[i].code, 7)) + '</text></g>';
+        + '<circle cx="0" cy="-2" r="6.4" fill="#ef4444"/><path d="M-4 -2.6l1-2.2h6l1 2.2v2.6h-1v-1h-6v1h-1z" fill="#fff"/><text class="lb" y="25">#' + esc(cut(cust[i].code, 7)) + '</text></g>';
     }
     svg.innerHTML = h;
     try { window.__rk91LastMap = { at: Date.now(), drivers: drv.length, customers: cust.length, links: links.length, linksData: links }; } catch (e0) {}

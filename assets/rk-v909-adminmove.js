@@ -21,11 +21,11 @@
   var KEYS = ['wipcost83', 'wipscene81', 'wipchat', 'wiproadview'];
   var ITEMS = [
     /* v929 (245번) — 작업관리실: 레키 + 방장단 단체 작업방 (관리자 뜻 최우선) */
-    { key: 'workroom', wip: '', ic: '🛠️', lb: '작업관리실', sub: '레키 + 방장단 단체 작업방 · 관리자 뜻 최우선' },
-    { key: 'cost83', wip: 'wipcost83', ic: '💳', lb: '비용·결제 라인', sub: '관리자 전용 · 7곳 현황' },
-    { key: 'scene81', wip: 'wipscene81', ic: '📸', lb: '[작업중] 현장 원스톱', sub: '연속 촬영 · 요금표 · 구난동의서' },
-    { key: 'chat', wip: 'wipchat', ic: '💬', lb: '[작업중] 대화방', sub: '당기기 답장 · 롱프레스 · 파형 · 3단계 통화' },
-    { key: 'roadview', wip: 'wiproadview', ic: '📹', lb: '[작업중] 레키로드뷰', sub: '실시간 앞길 CCTV · 내비 연동' }
+    { key: 'workroom', wip: '', ic: 'RKX:tool', lb: '작업관리실', sub: '레키 + 방장단 단체 작업방 · 관리자 뜻 최우선' },
+    { key: 'cost83', wip: 'wipcost83', ic: 'RKX:card', lb: '비용·결제 라인', sub: '관리자 전용 · 7곳 현황' },
+    { key: 'scene81', wip: 'wipscene81', ic: 'RKX:cam', lb: '[작업중] 현장 원스톱', sub: '연속 촬영 · 요금표 · 구난동의서' },
+    { key: 'chat', wip: 'wipchat', ic: 'RKX:chat', lb: '[작업중] 대화방', sub: '당기기 답장 · 롱프레스 · 파형 · 3단계 통화' },
+    { key: 'roadview', wip: 'wiproadview', ic: 'RKX:cctv', lb: '[작업중] 레키로드뷰', sub: '실시간 앞길 CCTV · 내비 연동' }
   ];
   var S = { built: 0, ticks: 0, hideRuns: 0, hiddenFix: 0, clicks: {}, opens: {}, lastKey: '', errs: [] };
 
@@ -80,12 +80,14 @@
   }
 
   /* ══ ② 관리자 «내 정보» 안 «관리자 전용 메뉴» 섹션 ═══════════════════════════ */
+  var RKIC = { tool: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#38bdf8"/><path d="M14.6 3.4a5.2 5.2 0 0 0-6.9 6.4L3.4 14.1a1.9 1.9 0 0 0 0 2.7l1.8 1.8a1.9 1.9 0 0 0 2.7 0l4.3-4.3a5.2 5.2 0 0 0 6.4-6.9l-3 3-2.3-.6-.6-2.3z" fill="#fff"/></svg>', card: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#60a5fa"/><rect x="4" y="6.4" width="16" height="11.2" rx="2.6" fill="#fff"/><rect x="4" y="9.4" width="16" height="2.2" fill="#1d4ed8"/><rect x="6.4" y="14" width="5.4" height="1.8" rx=".9" fill="#1d4ed8"/></svg>', cam: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#f59e0b"/><path d="M9 6.6h6l1.2 1.7H19a1.8 1.8 0 0 1 1.8 1.8v6.3A1.8 1.8 0 0 1 19 18.2H5a1.8 1.8 0 0 1-1.8-1.8v-6.3A1.8 1.8 0 0 1 5 8.3h2.8z" fill="#fff"/><circle cx="12" cy="13.2" r="2.7" fill="#f59e0b"/></svg>', chat: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#8b5cf6"/><path d="M6 5.4h12a2.4 2.4 0 0 1 2.4 2.4v5.6A2.4 2.4 0 0 1 18 15.8h-5.4L8 19v-3.2H6a2.4 2.4 0 0 1-2.4-2.4V7.8A2.4 2.4 0 0 1 6 5.4z" fill="#fff"/><circle cx="9.2" cy="10.6" r="1.1" fill="#8b5cf6"/><circle cx="12" cy="10.6" r="1.1" fill="#8b5cf6"/><circle cx="14.8" cy="10.6" r="1.1" fill="#8b5cf6"/></svg>', cctv: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#0ea5e9"/><rect x="4" y="7.6" width="10.4" height="6.6" rx="1.8" fill="#fff"/><path d="M15.4 10.2l4-2v7.4l-4-2z" fill="#fff"/><rect x="6.4" y="16" width="1.8" height="3.4" rx=".9" fill="#fff"/></svg>', lock: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#1d4ed8"/><rect x="6.2" y="10.6" width="11.6" height="8.2" rx="2.4" fill="#fff"/><path d="M8.8 10.6V8.8a3.2 3.2 0 0 1 6.4 0v1.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>' };
+  function rkIcon(v) { if (typeof v !== 'string' || v.indexOf('RKX:') !== 0) return v; return RKIC[v.slice(4)] || ''; }
   function cardHtml() {
-    var h = '<div class="rk909-adm-hd"><b>🔐 관리자 전용 메뉴</b><span>작업관리실 · 관리자 페이지</span></div><div class="rk909-adm-list">';
+    var h = '<div class="rk909-adm-hd"><b>' + RKIC.lock + ' 관리자 전용 메뉴</b><span>작업관리실 · 관리자 페이지</span></div><div class="rk909-adm-list">';
     for (var i = 0; i < ITEMS.length; i++) {
       var it = ITEMS[i];
       h += '<button type="button" class="rk909-adm-btn" data-rk909-adm="' + it.key + '" aria-label="' + it.lb + ' — ' + it.sub + ' 열기">'
-        + '<span class="ic" aria-hidden="true">' + it.ic + '</span>'
+        + '<span class="ic" aria-hidden="true">' + rkIcon(it.ic) + '</span>'
         + '<span class="tx"><b>' + it.lb + '</b><i>' + it.sub + '</i></span>'
         + '<span class="go" aria-hidden="true">›</span></button>';
     }
@@ -104,8 +106,13 @@
       card.setAttribute('data-rk909-admin', '1');
     }
     if (card.getAttribute('data-sig') !== VER) { card.innerHTML = cardHtml(); card.setAttribute('data-sig', VER); }
-    /* v929b (254번) — 관리자 모드 ON 이면 «관리자 전용 메뉴» 를 내 정보 맨 위 1번 자리로(기존: 지금 돌아가는 상황 바로 아래) */
-    if (card.parentNode !== body || card !== body.firstChild) body.insertBefore(card, body.firstChild);
+    /* v929b (254번) — 관리자 모드 ON 이면 «관리자 전용 메뉴» 를 내 정보 맨 위 1번 자리로(기존: 지금 돌아가는 상황 바로 아래)
+       v931 (258번) — «관리자 모드 켜짐 · 잠그기» 배지(#rk925AdminBox)가 맨 위일 때는 그 바로 아래에 둔다.
+       (매 tick 맨 앞으로 되돌리면 v916 순서 정리와 서로 밀어내며 화면이 흔들리고 가로 스와이프 위치가 초기화됐다) */
+    var firstEl = body.firstElementChild;
+    var anchor = (firstEl && firstEl.id === 'rk925AdminBox') ? firstEl.nextElementSibling : firstEl;
+    if (card.parentNode !== body || (anchor && card !== anchor)) body.insertBefore(card, anchor || null);
+    else if (!anchor && card !== firstEl) body.insertBefore(card, firstEl || null);
     if (!S.built) { S.built++; }
     return true;
   }
