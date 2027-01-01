@@ -104,14 +104,8 @@
       card.setAttribute('data-rk909-admin', '1');
     }
     if (card.getAttribute('data-sig') !== VER) { card.innerHTML = cardHtml(); card.setAttribute('data-sig', VER); }
-    /* «지금 돌아가는 상황»·«관리 도구»(#rk907SitCard) 바로 아래 */
-    var sit = id('rk907SitCard');
-    var anchor = (sit && sit.parentNode === body) ? sit : null;
-    if (anchor) {
-      if (card.parentNode !== body || card.previousElementSibling !== anchor) body.insertBefore(card, anchor.nextSibling);
-    } else {
-      if (card.parentNode !== body || card !== body.firstChild) body.insertBefore(card, body.firstChild);
-    }
+    /* v929b (254번) — 관리자 모드 ON 이면 «관리자 전용 메뉴» 를 내 정보 맨 위 1번 자리로(기존: 지금 돌아가는 상황 바로 아래) */
+    if (card.parentNode !== body || card !== body.firstChild) body.insertBefore(card, body.firstChild);
     if (!S.built) { S.built++; }
     return true;
   }
@@ -185,6 +179,7 @@
         ver: VER, admin: isAdmin(), profileOpen: !!(pf && !pf.hidden),
         card: !!card, cardInBody: !!(card && card.parentNode === id('rkHubHubBody')),
         afterSit: !!(card && id('rk907SitCard') && card.previousElementSibling === id('rk907SitCard')),
+        atTop: !!(card && card.parentNode && card.parentNode.id === 'rkHubHubBody' && card.parentNode.firstElementChild === card),
         buttons: btns, hidden: hid, visibleOrder: vis.slice(), hiddenFix: S.hiddenFix, ticks: S.ticks,
         clicks: JSON.parse(JSON.stringify(S.clicks)), opens: JSON.parse(JSON.stringify(S.opens)), errs: S.errs.slice()
       };

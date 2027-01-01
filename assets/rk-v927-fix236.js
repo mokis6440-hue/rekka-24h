@@ -331,7 +331,9 @@
     try {
       var body0 = id('rkHubHubBody'); if (!body0) return;
       var have = id('rk927MyDocs');
-      if (have) { if (body0.firstElementChild !== have) { try { body0.insertBefore(have, body0.firstElementChild); } catch (eMv) {} } return; }
+      /* v929b (254번) — 관리자 모드 ON 이면 «관리자 전용 메뉴» 가 맨 위 1번 자리(순서는 v916 orderCards916 이 소유) → 여기서 맨 앞으로 당기지 않는다 */
+      var admOn = false; try { admOn = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm) {}
+      if (have) { if (!admOn && body0.firstElementChild !== have) { try { body0.insertBefore(have, body0.firstElementChild); } catch (eMv) {} } return; }
       var body = body0;
       var sec = document.createElement('section');
       sec.id = 'rk927MyDocs'; sec.className = 'rk101-pcard rk927-docs';
@@ -354,7 +356,9 @@
         + '</button>';
       /* 맨 위(인결 상태 카드 바로 위) — 들어가자마자 보이는 첫 카드 */
       var first = body.firstElementChild;
-      if (first) body.insertBefore(sec, first); else body.appendChild(sec);
+      var admOn2 = false; try { admOn2 = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm2) {}
+      if (admOn2) { body.appendChild(sec); }
+      else if (first) body.insertBefore(sec, first); else body.appendChild(sec);
       sec.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-rk927doc]') : null;
         if (!t) return;

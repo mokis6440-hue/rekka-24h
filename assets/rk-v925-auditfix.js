@@ -156,6 +156,11 @@
         if (e.key === 'Escape') { var p = id('rk925AdminPanel'); if (p) p.hidden = true; }
       });
     }
+    /* v929b (254번) — 관리자 모드 ON 이면 «관리자 모드 켜짐 · 잠그기» 배지를 내 정보 맨 위 1번 자리로 */
+    if (isAdminNow()) {
+      if (box.parentNode !== body || body.firstElementChild !== box) body.insertBefore(box, body.firstChild);
+      return true;
+    }
     var note = null;
     try { note = q(':scope > .rk101-pnote', body); } catch (e) { note = null; }
     if (note) {

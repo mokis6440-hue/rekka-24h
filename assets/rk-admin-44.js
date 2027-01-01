@@ -23,14 +23,53 @@
   var TEL_MAIN = '1599-4984';
   var TEL_SMS = '010-4949-1079';
 
+  /* v929b (254번) — 옛 유니코드 이모지(🚗 🚛 🚐 🔧 📦 🏢 ✏️) → 컬러 배지형 인라인 SVG 아이콘 */
+  function rk44Badge(id, c1, c2, glyph) {
+    return '<svg class="rk929b-ico" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>'
+      + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#' + id + ')"/>' + glyph + '</svg>';
+  }
+  var RK44_GLYPH = {
+    customer: '<path fill="#fff" d="M8 23.2l1.9-5.6a3 3 0 0 1 2.9-2.1h14.4a3 3 0 0 1 2.9 2.1L32 23.2v4.9a1.4 1.4 0 0 1-1.4 1.4h-1.4a1.4 1.4 0 0 1-1.4-1.4v-1.3H12.2v1.3a1.4 1.4 0 0 1-1.4 1.4H9.4A1.4 1.4 0 0 1 8 28.1v-4.9z"/>'
+      + '<circle cx="13.4" cy="27.8" r="3.1" fill="#fff"/><circle cx="13.4" cy="27.8" r="1.3" fill="url(#I)"/>'
+      + '<circle cx="26.6" cy="27.8" r="3.1" fill="#fff"/><circle cx="26.6" cy="27.8" r="1.3" fill="url(#I)"/>'
+      + '<rect x="13.2" y="19.2" width="5.6" height="2.2" rx="1.1" fill="url(#I)" opacity=".38"/><rect x="21.2" y="19.2" width="5.6" height="2.2" rx="1.1" fill="url(#I)" opacity=".38"/>',
+    dispatch: '<path fill="#fff" d="M7 15.2c0-.9.7-1.6 1.6-1.6h11.8c.9 0 1.6.7 1.6 1.6V21h3.9c.7 0 1.3.3 1.7.9l3 4.3c.3.4.4.9.4 1.4v1.9c0 .8-.6 1.4-1.4 1.4h-2.5a3.6 3.6 0 0 0-7.1 0h-7.5a3.6 3.6 0 0 0-7.1 0H8.4A1.4 1.4 0 0 1 7 29.5V15.2z"/>'
+      + '<circle cx="13.4" cy="29.6" r="3.3" fill="#fff"/><circle cx="13.4" cy="29.6" r="1.4" fill="url(#I)"/>'
+      + '<circle cx="27.3" cy="29.6" r="3.3" fill="#fff"/><circle cx="27.3" cy="29.6" r="1.4" fill="url(#I)"/>',
+    taksong: '<path fill="#fff" d="M8 15.8c0-.9.7-1.6 1.6-1.6h13.6c.5 0 .9.2 1.2.5l5.6 5.9c.3.3.5.8.5 1.2v4.7c0 .8-.6 1.4-1.4 1.4h-1.5a3.5 3.5 0 0 0-6.8 0h-7.9a3.5 3.5 0 0 0-6.8 0h-.6A1.5 1.5 0 0 1 8 26.4V15.8z"/>'
+      + '<rect x="11.4" y="17.2" width="5.4" height="4.2" rx="1.1" fill="url(#I)" opacity=".42"/><rect x="18.4" y="17.2" width="5.4" height="4.2" rx="1.1" fill="url(#I)" opacity=".42"/>'
+      + '<circle cx="13.6" cy="28.4" r="3.1" fill="#fff"/><circle cx="13.6" cy="28.4" r="1.3" fill="url(#I)"/>'
+      + '<circle cx="26.4" cy="28.4" r="3.1" fill="#fff"/><circle cx="26.4" cy="28.4" r="1.3" fill="url(#I)"/>',
+    bodyshop: '<path fill="#fff" d="M29.4 11.2a7.4 7.4 0 0 0-9.2 9l-8.6 8.6a2.4 2.4 0 0 0 3.4 3.4l8.6-8.6a7.4 7.4 0 0 0 9-9.2l-3.8 3.8-3-3 3.6-4z"/>'
+      + '<circle cx="11.4" cy="28.6" r="1.2" fill="url(#I)" opacity=".55"/>',
+    logistics: '<path fill="#fff" d="M20 8.6l11 5.4v11.2L20 31l-11-5.8V14z"/>'
+      + '<path fill="url(#I)" opacity=".30" d="M20 20.4l11-5.4v10.2L20 31V20.4z"/>'
+      + '<path fill="url(#I)" opacity=".48" d="M20 20.4L9 15V25.2L20 31V20.4z"/>'
+      + '<path fill="url(#I)" opacity=".22" d="M20 20.4l11-5.4-11-5.4-11 5.4z"/>',
+    corporate: '<path fill="#fff" d="M11 11.6c0-.9.7-1.6 1.6-1.6h14.8c.9 0 1.6.7 1.6 1.6V29h-6.6v-5.2h-4.8V29H11V11.6z"/>'
+      + '<g fill="url(#I)" opacity=".52"><rect x="14" y="13.4" width="3.4" height="3" rx=".9"/><rect x="18.3" y="13.4" width="3.4" height="3" rx=".9"/><rect x="22.6" y="13.4" width="3.4" height="3" rx=".9"/>'
+      + '<rect x="14" y="18.6" width="3.4" height="3" rx=".9"/><rect x="18.3" y="18.6" width="3.4" height="3" rx=".9"/><rect x="22.6" y="18.6" width="3.4" height="3" rx=".9"/></g>',
+    etc: '<path fill="#fff" d="M26.7 9.8a2.5 2.5 0 0 1 3.5 3.5l-1.8 1.8-3.5-3.5 1.8-1.8zM23.5 13l3.5 3.5-11.6 11.6-4.8 1.3 1.3-4.8L23.5 13z"/>'
+  };
+  var RK44_TONE = {
+    customer: ['#7cc4fb', '#2f8fe8'], dispatch: ['#5fe0b0', '#12a46f'], taksong: ['#b9a5ff', '#7c5cf0'],
+    bodyshop: ['#ffb877', '#f2812f'], logistics: ['#7cc4fb', '#2f8fe8'], corporate: ['#5fe0b0', '#12a46f'],
+    etc: ['#ff9dc0', '#e8598d']
+  };
+  function catIco(code) {
+    var t = RK44_TONE[code] || RK44_TONE.etc;
+    var g = (RK44_GLYPH[code] || RK44_GLYPH.etc).replace(/url\(#I\)/g, 'url(#rkV44G_' + code + ')');
+    return rk44Badge('rkV44G_' + code, t[0], t[1], g);
+  }
   var CATS = [
-    { code: 'customer',  label: '고객',         fullLabel: '고객',                    sub: '일반 차주',          ico: '🚗', tone: 'sky' },
-    { code: 'dispatch',  label: '출동업체',     fullLabel: '출동업체(렉카·긴급출동)',   sub: '렉카·긴급출동',      ico: '🚛', tone: 'mint' },
-    { code: 'taksong',   label: '탁송',         fullLabel: '탁송(차량 탁송·대리운전)', sub: '차량 탁송·대리운전', ico: '🚐', tone: 'lilac' },
-    { code: 'bodyshop',  label: '공업사·정비소', fullLabel: '공업사·정비소',           sub: '정비·공업사',        ico: '🔧', tone: 'peach' },
-    { code: 'logistics', label: '물류·화물',     fullLabel: '물류·화물',               sub: '화물차·물류',        ico: '📦', tone: 'sky' },
-    { code: 'corporate', label: '법인·보험',     fullLabel: '법인·보험',               sub: '법인·보험사',        ico: '🏢', tone: 'mint' },
-    { code: 'etc',       label: '기타',         fullLabel: '기타(직접입력)',           sub: '직접입력',           ico: '✏️', tone: 'pink', custom: true }
+    { code: 'customer',  label: '고객',         fullLabel: '고객',                    sub: '일반 차주',          ico: catIco('customer'), tone: 'sky' },
+    { code: 'dispatch',  label: '출동업체',     fullLabel: '출동업체(렉카·긴급출동)',   sub: '렉카·긴급출동',      ico: catIco('dispatch'), tone: 'mint' },
+    { code: 'taksong',   label: '탁송',         fullLabel: '탁송(차량 탁송·대리운전)', sub: '차량 탁송·대리운전', ico: catIco('taksong'), tone: 'lilac' },
+    { code: 'bodyshop',  label: '공업사·정비소', fullLabel: '공업사·정비소',           sub: '정비·공업사',        ico: catIco('bodyshop'), tone: 'peach' },
+    { code: 'logistics', label: '물류·화물',     fullLabel: '물류·화물',               sub: '화물차·물류',        ico: catIco('logistics'), tone: 'sky' },
+    { code: 'corporate', label: '법인·보험',     fullLabel: '법인·보험',               sub: '법인·보험사',        ico: catIco('corporate'), tone: 'mint' },
+    { code: 'etc',       label: '기타',         fullLabel: '기타(직접입력)',           sub: '직접입력',           ico: catIco('etc'), tone: 'pink', custom: true }
   ];
 
   function catByCode(code) {
@@ -281,7 +320,7 @@
     for (var i = 0; i < CATS.length; i++) {
       var c = CATS[i];
       h += '<button type="button" class="rk44-cat tone-' + c.tone + '" data-cat="' + c.code + '" aria-pressed="false">'
-        + '<span class="rk44-cat-ico" aria-hidden="true">' + c.ico + '</span>'
+        + '<span class="rk44-cat-ico rk929b-badge" aria-hidden="true">' + c.ico + '</span>'
         + '<span class="rk44-cat-tx"><b>' + esc(c.label) + '</b><small>' + esc(c.sub) + '</small></span>'
         + '<span class="rk44-cat-ck" aria-hidden="true">✓</span>'
         + '</button>';
@@ -398,7 +437,7 @@
         var c = cats[i];
         h += '<button type="button" class="rk44-cat rk44-cat-count tone-' + toneOf(c.code) + '" data-acat="' + esc(c.code) + '" aria-pressed="'
           + (st.filterCat === c.code ? 'true' : 'false') + '">'
-          + '<span class="rk44-cat-ico" aria-hidden="true">' + (c.ico || '') + '</span>'
+          + '<span class="rk44-cat-ico rk929b-badge" aria-hidden="true">' + (catByCode(c.code) ? catByCode(c.code).ico : (c.ico || '')) + '</span>'
           + '<span class="rk44-cat-tx"><b>' + esc(c.label) + '</b><small>' + esc(c.sub || '') + '</small></span>'
           + '<b class="rk44-cat-n">' + num(c.count) + '</b>'
           + '</button>';

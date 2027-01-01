@@ -93,6 +93,11 @@
     b.addEventListener('click', function (e) {
       try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
       S.clicks.fb = (S.clicks.fb || 0) + 1;
+      /* v929b (254번) — 관리자 모드 ON 이면 «불편사항» 은 글 쓰는 창이 아니라 접수된 민원·피드백 목록으로 이동 */
+      var isAdm = false; try { isAdm = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eA0) {}
+      if (isAdm) {
+        try { if (window.__rk916 && typeof window.__rk916.fbOpen === 'function') { window.__rk916.fbOpen(); return; } } catch (eA1) {}
+      }
       try { if (window.__rk101 && typeof window.__rk101.close === 'function') window.__rk101.close(); } catch (e1) {}
       setTimeout(function () {
         try { if (window.__talk && typeof window.__talk.openFeedback === 'function') window.__talk.openFeedback(); } catch (e2) { logErr('fb', e2); }

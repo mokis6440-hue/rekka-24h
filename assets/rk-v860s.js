@@ -51,6 +51,22 @@
   function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
   function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
   function now() { return Date.now(); }
+  /* v929b (254번) — 옛 유니코드 이모지(🚛 · 📝) → 컬러 배지형 인라인 SVG 아이콘 */
+  function rk929bBadge(id, c1, c2, glyph) {
+    return '<svg class="rk929b-ico" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>'
+      + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#' + id + ')"/>' + glyph + '</svg>';
+  }
+  function rk929bIco(kind, id) {
+    if (kind === 'note') {
+      return rk929bBadge(id, '#34d399', '#10b981',
+        '<path fill="#fff" d="M26.7 9.8a2.5 2.5 0 0 1 3.5 3.5l-1.8 1.8-3.5-3.5 1.8-1.8zM23.5 13l3.5 3.5-11.6 11.6-4.8 1.3 1.3-4.8L23.5 13z"/>');
+    }
+    return rk929bBadge(id, '#fbbf24', '#f59e0b',
+      '<path fill="#fff" d="M7 15.2c0-.9.7-1.6 1.6-1.6h11.8c.9 0 1.6.7 1.6 1.6V21h3.9c.7 0 1.3.3 1.7.9l3 4.3c.3.4.4.9.4 1.4v1.9c0 .8-.6 1.4-1.4 1.4h-2.5a3.6 3.6 0 0 0-7.1 0h-7.5a3.6 3.6 0 0 0-7.1 0H8.4A1.4 1.4 0 0 1 7 29.5V15.2z"/>'
+      + '<circle cx="13.4" cy="29.6" r="3.3" fill="#fff"/><circle cx="13.4" cy="29.6" r="1.4" fill="url(#' + id + ')"/>'
+      + '<circle cx="27.3" cy="29.6" r="3.3" fill="#fff"/><circle cx="27.3" cy="29.6" r="1.4" fill="url(#' + id + ')"/>');
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function setVal(i, v) { var e = id(i); if (e && document.activeElement !== e && e.value !== v) e.value = v; }
   function viewNow() { try { return (window.__talk && window.__talk.state && window.__talk.state.view) || ''; } catch (e) { return ''; } }
@@ -520,7 +536,7 @@
       ['공차중량', p.curbKg ? (p.curbKg.toLocaleString('ko-KR') + 'kg (' + p.curbTon + 't)') : (d.weight ? ('공차 ' + d.weight + 't') : '—')],
       ['연식', p.year ? (p.year + '년식') : '—']
     ];
-    var h = '<div class="rk860s-ti-hd">🚛 피견인차 정보' + (docUrl ? ' · <span style="font-weight:800;color:#0369a1">등록증 사진 등록됨</span>' : '') + '</div>';
+    var h = '<div class="rk860s-ti-hd">' + rk929bIco('tow', 'rkV860sTowHdG') + ' 피견인차 정보' + (docUrl ? ' · <span style="font-weight:800;color:#0369a1">등록증 사진 등록됨</span>' : '') + '</div>';
     h += '<div class="rk860s-ti-grid">' + rows.map(function (r) {
       return '<div><span class="rk860s-ti-k">' + esc(r[0]) + '</span> <span class="rk860s-ti-v">' + esc(r[1]) + '</span></div>';
     }).join('') + '</div>';
@@ -635,8 +651,8 @@
     sh.innerHTML = '<div class="rk860s-card">'
       + '<div class="rk860s-hd"><b>내 차 정보</b><button type="button" class="rk860s-x" data-rk860s-myclose="1" aria-label="닫기">✕</button></div>'
       + '<div class="rk860s-2way" role="tablist" aria-label="내 차 정보 2방식">'
-      + '  <button type="button" role="tab" data-rk860s-mytab="towed">🚛 피견인차</button>'
-      + '  <button type="button" role="tab" data-rk860s-mytab="join">📝 가입하기</button>'
+      + '  <button type="button" role="tab" data-rk860s-mytab="towed">' + rk929bIco('tow', 'rkV860sTowTabG') + ' 피견인차</button>'
+      + '  <button type="button" role="tab" data-rk860s-mytab="join">' + rk929bIco('note', 'rkV860sNoteTabG') + ' 가입하기</button>'
       + '</div>'
       + '<div class="rk860s-body" id="rk860sMyInfo" hidden></div>'
       + '<div class="rk860s-body" id="rk860sMyJoin" hidden>'

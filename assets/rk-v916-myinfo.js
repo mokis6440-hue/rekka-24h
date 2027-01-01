@@ -1055,6 +1055,16 @@
     sec.id = 'rk916FbCard'; sec.className = 'rk101-pcard rk916-card rk916-fbcard';
     sec.setAttribute('aria-label', '피드백 · 불편사항');
     sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.chat + '<b>피드백 · 불편사항</b><em>매일 11:30 반영</em></div>' +
+      /* v929b (254번) — 관리자 모드 ON 일 때만: 접수된 민원·피드백 최신순 목록(Worker GET /api/learn/feedback) · 일반 손님은 통째로 숨김 */
+      '<div class="rk916-fb-adm" id="rk916FbAdm" hidden>' +
+        '<div class="rk916-fb-adm-hd"><b>접수된 민원·피드백</b><span class="rk916-fb-adm-meta" id="rk916FbAdmMeta">최신순</span>' +
+          '<button type="button" class="rk916-fb-adm-ref" id="rk916FbAdmRefresh">새로고침</button></div>' +
+        '<div class="rk916-fb-adm-msg" id="rk916FbAdmMsg" role="status" aria-live="polite"></div>' +
+        '<div class="rk916-fb-adm-key" id="rk916FbAdmKeyBox" hidden>' +
+          '<input id="rk916FbAdmKey" type="password" autocomplete="off" placeholder="관리자 키 입력" aria-label="관리자 키">' +
+          '<button type="button" id="rk916FbAdmKeyGo">키 저장하고 불러오기</button></div>' +
+        '<div class="rk916-fb-list" id="rk916FbList"></div>' +
+      '</div>' +
       '<textarea id="rk916FbText" class="rk916-fb-ta" rows="3" maxlength="600" aria-label="불편한 사항 적기" placeholder="' + FB_PH + '"></textarea>' +
       '<div class="rk916-fb-foot"><span class="rk916-fb-msg" id="rk916FbMsg" aria-live="polite"></span>' +
       '<button type="button" class="rk101-btn is-primary rk916-fb-send" id="rk916FbSend">보내기</button></div>';
@@ -1067,9 +1077,127 @@
       ta.addEventListener('blur', function () { if (!ta.value) ta.placeholder = FB_PH; });
     }
     sec.addEventListener('click', function (e) {
-      var t = e.target; if (!t || !t.closest || !t.closest('#rk916FbSend')) return;
-      e.preventDefault(); e.stopPropagation(); fbSend();
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#rk916FbSend')) { e.preventDefault(); e.stopPropagation(); fbSend(); return; }
+      if (t.closest('#rk916FbAdmRefresh')) { e.preventDefault(); e.stopPropagation(); fbAdmLoad(true); return; }
+      if (t.closest('#rk916FbAdmKeyGo')) {
+        e.preventDefault(); e.stopPropagation();
+        var ki = id('rk916FbAdmKey'); var kv = ki ? String(ki.value || '').trim() : '';
+        if (!kv) { FB_ADM.err = 'key'; FB_ADM.needKey = true; fbAdmPaint(); return; }
+        try { localStorage.setItem(FB_ADM_KEY_LS, kv); } catch (eK) {}
+        if (ki) ki.value = '';
+        FB_ADM.needKey = false; FB_ADM.err = '';
+        fbAdmLoad(true);
+        return;
+      }
     });
+  }
+
+  /* ══ v929b (254번) — 관리자 모드 ON: «접수된 민원·피드백» 최신순 목록 ═════════════
+     · Worker GET /api/learn/feedback?limit=50 · 헤더 X-Rekka-Key (worker.js learnFeedbackGet)
+     · 키는 브라우저에 이미 저장된 관리자 키(rk_admin_key_v1)를 그대로 재사용 — 공개 JS 에 키 평문 하드코딩 0
+     · 403/키 없음 → 키 입력 안내 · 실패 → 안내문 · 일반 손님은 #rk916FbAdm 자체가 hidden(글 쓰는 칸만) */
+  var FB_API = 'https://rekka-ai-proxy.mokis6440.workers.dev/api/learn/feedback';
+  var FB_ADM_KEY_LS = 'rk929b_fb_key_v1';
+  var FB_ADM = { busy: false, done: 0, at: 0, err: '', items: [], total: 0, updated: 0, needKey: false, tries: 0, ok: 0 };
+  function fbAdmOn() { try { return !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (e) { return false; } }
+  function fbAdmKey() {
+    /* 관리자 키 입력칸으로 따로 저장한 키(rk929b_fb_key_v1)가 있으면 우선, 없으면 기존 관리자 키(rk_admin_key_v1) 재사용 */
+    try { var k2 = String(localStorage.getItem(FB_ADM_KEY_LS) || '').trim(); if (k2) return k2; } catch (e1) {}
+    try { var k = String(localStorage.getItem('rk_admin_key_v1') || '').trim(); if (k) return k; } catch (e0) {}
+    return '';
+  }
+  function fbAdmTime(ts) {
+    try {
+      var d = new Date(Number(ts) || 0);
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+  function fbAdmPaint() {
+    var box = id('rk916FbAdm'); if (!box) return;
+    var on = fbAdmOn();
+    if (box.hidden === on) box.hidden = !on;
+    if (!on) return;
+    var meta = id('rk916FbAdmMeta'), list = id('rk916FbList'), msg = id('rk916FbAdmMsg'), kb = id('rk916FbAdmKeyBox');
+    if (kb) kb.hidden = !FB_ADM.needKey;
+    var n = Math.max(FB_ADM.total || 0, FB_ADM.items.length);
+    if (meta) meta.textContent = FB_ADM.busy ? '불러오는 중…' : (FB_ADM.err ? '확인 필요' : ('접수 ' + n + '건 · 최신순'));
+    var note = '';
+    if (FB_ADM.busy && !FB_ADM.items.length) note = '접수된 민원·피드백을 불러오는 중이에요…';
+    else if (FB_ADM.err === 'forbidden') note = '관리자 키가 없거나 일치하지 않아요 — 아래에 관리자 키를 넣어 주세요.';
+    else if (FB_ADM.err === 'key') note = '관리자 키가 필요해요 — 아래에 관리자 키를 넣어 주세요.';
+    else if (FB_ADM.err) note = '목록을 불러오지 못했어요 — 잠시 뒤 [새로고침]을 눌러 주세요.';
+    else if (!FB_ADM.items.length && FB_ADM.done) note = '아직 접수된 민원·피드백이 없어요.';
+    if (msg) { msg.textContent = note; msg.classList.toggle('is-err', !!FB_ADM.err); }
+    if (list) {
+      if (!FB_ADM.items.length) { if (list.innerHTML) list.innerHTML = ''; list.removeAttribute('data-sig'); return; }
+      var sig = FB_ADM.at + '|' + FB_ADM.items.length;
+      if (list.getAttribute('data-sig') === sig) return;
+      list.setAttribute('data-sig', sig);
+      list.innerHTML = FB_ADM.items.map(function (it) {
+        var tx = trim((it && it.text) || '') || '(내용 없음)';
+        var ph = Number((it && it.photoCount) || (it && it.photos && it.photos.length) || 0);
+        var ctx = [String((it && it.context) || '').trim(), String((it && it.ver) || '').trim()].filter(Boolean).join(' · ');
+        return '<article class="rk916-fb-item">'
+          + '<div class="rk916-fb-item-top"><b class="rk916-fb-item-time">' + esc(fbAdmTime(it && it.at)) + '</b>'
+          + (ctx ? '<span class="rk916-fb-item-ctx">' + esc(ctx.slice(0, 40)) + '</span>' : '')
+          + (ph ? '<span class="rk916-fb-item-ph">사진 ' + ph + '장</span>' : '')
+          + '</div><p class="rk916-fb-item-tx">' + esc(tx.slice(0, 600)) + '</p></article>';
+      }).join('');
+    }
+  }
+  function fbAdmLoad(force) {
+    if (!fbAdmOn()) { fbAdmPaint(); return false; }
+    if (FB_ADM.busy) return false;
+    if (!force && FB_ADM.at && now() - FB_ADM.at < 20000) return false;
+    var key = fbAdmKey();
+    if (!key) { FB_ADM.needKey = true; FB_ADM.err = 'key'; FB_ADM.done = 1; FB_ADM.at = 0; fbAdmPaint(); return false; }
+    FB_ADM.busy = true; FB_ADM.err = ''; FB_ADM.tries++; fbAdmPaint();
+    var ctl = null; var tm = null;
+    try {
+      if (typeof AbortController === 'function') { ctl = new AbortController(); tm = setTimeout(function () { try { ctl.abort(); } catch (eA) {} }, 9000); }
+      fetch(FB_API + '?limit=50&_=' + now(), { method: 'GET', cache: 'no-store', headers: { 'X-Rekka-Key': key }, signal: ctl ? ctl.signal : undefined })
+        .then(function (r) {
+          if (tm) clearTimeout(tm);
+          if (r.status === 401 || r.status === 403) { FB_ADM.busy = false; FB_ADM.err = 'forbidden'; FB_ADM.needKey = true; FB_ADM.at = 0; fbAdmPaint(); return null; }
+          if (!r.ok) { FB_ADM.busy = false; FB_ADM.err = 'http_' + r.status; FB_ADM.at = 0; fbAdmPaint(); return null; }
+          return r.json();
+        })
+        .then(function (j) {
+          if (j === null || j === undefined) return;
+          if (j.ok === false) { FB_ADM.busy = false; FB_ADM.err = String(j.error || 'fail'); FB_ADM.at = 0; fbAdmPaint(); return; }
+          var arr = (j.items && j.items.length) ? j.items.slice() : [];
+          arr.sort(function (a, b) { return (Number(b && b.at) || 0) - (Number(a && a.at) || 0); });   /* 시간대별 최신순 */
+          FB_ADM.items = arr; FB_ADM.total = Number(j.total) || arr.length; FB_ADM.updated = Number(j.updated) || 0;
+          FB_ADM.busy = false; FB_ADM.err = ''; FB_ADM.needKey = false; FB_ADM.done = 1; FB_ADM.ok++; FB_ADM.at = now();
+          fbAdmPaint();
+          try { window.__rk916FbAdm = { ok: true, n: arr.length, total: FB_ADM.total, at: FB_ADM.at, tries: FB_ADM.tries }; } catch (eW) {}
+        })
+        .catch(function (e) {
+          if (tm) clearTimeout(tm);
+          FB_ADM.busy = false; FB_ADM.err = 'network'; FB_ADM.at = 0; fbAdmPaint();
+        });
+    } catch (e) { FB_ADM.busy = false; FB_ADM.err = 'exception'; FB_ADM.at = 0; fbAdmPaint(); }
+    return true;
+  }
+  function fbAdmOpen() {
+    /* 관리자 모드 ON: «불편사항» → 내 정보 안 접수 목록으로 이동 + 펼침 + 새로 불러오기 */
+    try { FOLD['피드백 · 불편사항'] = true; applyFold(); } catch (e0) {}
+    var card = id('rk916FbCard');
+    if (card) { try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e1) {} }
+    fbAdmLoad(true);
+    return true;
+  }
+  function fbAdmTick() {
+    var pf = id('rk101Profile'); if (!pf || pf.hidden) return;
+    var box = id('rk916FbAdm'); if (!box) return;
+    var on = fbAdmOn();
+    if (box.hidden === on) fbAdmPaint();
+    if (!on) return;
+    if (FB_ADM.busy) return;
+    if (!FB_ADM.at && !FB_ADM.err) fbAdmLoad(false);            /* 처음 한 번 자동 */
+    else if (FB_ADM.at && now() - FB_ADM.at > 30000) fbAdmLoad(false);   /* 30초마다 갱신 */
   }
   function fbSend() {
     var ta = id('rk916FbText'); if (!ta) return;
@@ -1104,13 +1232,18 @@
     var v924 = null;   /* v924 203번 — 결재함·부재중 자동 문자·보안 방패·아침 6시 점검 아코디언 그룹(필수 연결 바로 아래) */
     var hana926 = null; /* v926 — 내 레키폼 · (주)하나전기 (본인 계정·관리자 전용 카드 · 없으면 그대로) */
     var adm = [], rest = [];
+    var admBox = null, admMenu = null;   /* v929b — 관리자 모드 ON 이면 맨 위 1번 자리로 올릴 카드 */
+    var myDocs927 = null;                /* 원터치 서류 — 관리자 메뉴 바로 다음 자리 */
     kids.forEach(function (c) {
       if (c === conn || c === docs || c === tax || c === fb || c === veh || c === ht) return;
+      if (c.id === 'rk927MyDocs') { myDocs927 = c; return; }
       if (c.id === 'rkV924Group') { v924 = c; return; }
       if (c.id === 'rkV926HanaCard') { hana926 = c; return; }
       if (c.tagName === 'P' && /rk101-pnote/.test(c.className)) { note = c; return; }
       if (c.id === 'rk91Docs') { admDocs = c; return; }
-      if (c.id === 'rk907SitCard' || c.id === 'rk909AdminMenu' || c.id === 'rk91Card') { adm.push(c); return; }
+      if (c.id === 'rk925AdminBox') { admBox = c; return; }
+      if (c.id === 'rk909AdminMenu') { admMenu = c; adm.push(c); return; }
+      if (c.id === 'rk907SitCard' || c.id === 'rk91Card') { adm.push(c); return; }
       if (c.id === 'rk910Settings') { settings = c; return; }
       if (c.querySelector && c.querySelector('#rkHubOpenJoin')) { join = c; return; }
       if (/rkhub-use/.test(c.className) && c.querySelector && c.querySelector('.rkhub-use-list')) { guide = c; return; }
@@ -1123,7 +1256,13 @@
     if (join && !join.classList.contains('rk910-join')) join.classList.add('rk910-join');
     if (guide && !guide.classList.contains('rk910-guide')) guide.classList.add('rk910-guide');
     if (contacts && !contacts.classList.contains('rk910-contacts')) contacts.classList.add('rk910-contacts');
-    var seq = [conn];
+    var admOn = false; try { admOn = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm) {}
+    if (body.classList.contains('rk929b-admtop') !== admOn) body.classList.toggle('rk929b-admtop', admOn);   /* v929b — CSS flex order: 관리자 배지·메뉴를 맨 위로 */
+    var seq = [];
+    /* v929b (254번) — 관리자 모드 ON 일 때만 «관리자 모드 켜짐 · 잠그기» + «관리자 전용 메뉴» 를 맨 위 1번 자리로 (일반 고객 화면은 그대로 숨김) */
+    if (admOn) { if (admBox) seq.push(admBox); if (admMenu) seq.push(admMenu); }
+    if (myDocs927) seq.push(myDocs927);
+    seq.push(conn);
     if (v924) seq.push(v924);
     if (hana926) seq.push(hana926);
     if (admDocs) seq.push(admDocs);
@@ -1136,8 +1275,8 @@
     if (guide) seq.push(guide);
     if (contacts) seq.push(contacts);
     if (settings) seq.push(settings);
-    adm.forEach(function (c) { seq.push(c); });
-    rest.forEach(function (c) { seq.push(c); });
+    adm.forEach(function (c) { if (admOn && c === admMenu) return; seq.push(c); });
+    rest.forEach(function (c) { if (admOn && c === admBox) return; seq.push(c); });
     if (note) seq.push(note);
     var same = (seq.length === body.children.length);
     if (same) { for (var i = 0; i < seq.length; i++) if (body.children[i] !== seq[i]) { same = false; break; } }
@@ -1234,6 +1373,7 @@
         paintConn(); paintDocsCard(false); paintTaxCard(false); paintVehCard(false); paintHometax(); paintLock();
         orderCards916();
         applyFold();
+        fbAdmTick();
       } catch (e0) { logErr('tick', e0); }
     }
     try { injectDispatchChips(); } catch (e1) { logErr('chips', e1); }
@@ -1275,7 +1415,9 @@
   window.__rk916 = {
     ver: VER, state: stateOf, order: orderCards916, tick: tick,
     openDocs: openDocsSheet, openTax: openTaxSheet, openConnModal: openConnModal,
-    addDoc: apiAddDoc, compressImage: compressImage
+    addDoc: apiAddDoc, compressImage: compressImage,
+    fbLoad: fbAdmLoad, fbOpen: fbAdmOpen, fbPaint: fbAdmPaint,
+    fbState: function () { return { admin: fbAdmOn(), busy: FB_ADM.busy, done: FB_ADM.done, err: FB_ADM.err, needKey: FB_ADM.needKey, tries: FB_ADM.tries, ok: FB_ADM.ok, total: FB_ADM.total, n: FB_ADM.items.length, ats: FB_ADM.items.map(function (x) { return x && x.at; }) }; }
   };
   window.__rk916Docs = {
     addDoc: apiAddDoc,

@@ -51,7 +51,7 @@
     alpha: { ix: -1, cur: '', plays: 0, nextAt: 0, until: 0, log: [] },
     role: 'all', roleChanges: 0,
     photo: { rows: 0, metas: 0, grids: 0, viewers: 0 },
-    cargo: { ton: '5', km: 30, rates: {}, opens: 0 }
+    cargo: { ton: '5', km: 30, car: 'cargo', len: 'short', pal: 1, item: 'general', rates: {}, opens: 0 }, restores: 0
   };
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -573,8 +573,8 @@
       +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
       + '</button>'
       + '<button type="button" class="rk928-cbtn" id="rk928CbtnRate" data-rk928cargo="rate">'
-      +   '<span class="rk927-doc-ic" aria-hidden="true">🚚</span>'
-      +   '<span class="rk927-doc-tx"><b>톤수·거리별 운송료 조회</b><em>내 단가로 바로 계산 · 화물차 174</em></span>'
+      +   '<span class="rk927-doc-ic" aria-hidden="true">' + cgBadge('rkV928CgTruckBtn', '#fbbf24', '#f59e0b', CG_TRUCK_GLYPH) + '</span>'
+      +   '<span class="rk927-doc-tx"><b>톤수·거리별 운송료 조회</b><em>내 단가로 바로 계산 · 참고 단가 자동</em></span>'
       +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
       + '</button>';
     var lastBtn = qa('.rk927-doc-btn', sec).pop();
@@ -608,8 +608,83 @@
     return ok;
   }
 
-  /* ── 운송료(174) 조회 시트 ─────────────────────────────────────────────── */
+  /* ── 톤수·거리별 운송료 조회 시트 (v929b 254번 — 100% 전체화면 · 차종/길이/파렛트/품목 · 참고 단가 자동) ──
+     참고 단가(원/km) — 30km 기준 시장 평균 단가(카고 · 기본 길이 · 일반 품목)
+     근거: ① 국토교통부 「2026년 적용 화물자동차 안전운임 고시」(국토교통부고시 제2026-55호 · 2026-02-01 시행,
+           2026-402호 · 2026-595호 개정) — 수출입 컨테이너 20·40FT 트레일러 안전운송운임(왕복 기준)
+           ② 공개 화물 운임표(스마트카고 요금 안내 · 남이사전국화물 · 배차킹 전국 평균표 · usedcarcar 화물운임표,
+           2026-11~12 확인)의 카고·윙바디·냉동 톤수별 거리 요금을 평균한 «참고 추정치». 실제 운임과 다름. */
   var TONS = ['1', '1.25', '2.5', '3.5', '5', '8.5', '11', '25'];
+  var CG_TON = {
+    '1':    { base: 1650, p: 0.50, pal: 2 },
+    '1.25': { base: 1850, p: 0.52, pal: 2 },
+    '2.5':  { base: 2650, p: 0.56, pal: 3 },
+    '3.5':  { base: 3150, p: 0.62, pal: 4 },
+    '5':    { base: 3850, p: 0.72, pal: 10 },
+    '8.5':  { base: 4650, p: 0.76, pal: 12 },
+    '11':   { base: 5500, p: 0.77, pal: 16 },
+    '25':   { base: 8150, p: 0.80, pal: 18 }
+  };
+  var CG_CARS = [
+    { k: 'cargo', label: '카고', mul: 1.00 },
+    { k: 'wing', label: '윙바디', mul: 1.08 },
+    { k: 'cold', label: '냉동/냉장', mul: 1.18 },
+    { k: 'trailer', label: '트레일러', mul: 1.00 }
+  ];
+  var CG_ITEMS = [
+    { k: 'general', label: '일반', mul: 1.00 },
+    { k: 'cold', label: '냉동/냉장', mul: 1.10 },
+    { k: 'pallet', label: '파레트/정밀화물', mul: 1.08 },
+    { k: 'steel', label: '철재/중장비', mul: 1.12 },
+    { k: 'hazmat', label: '위험물/특수', mul: 1.25 }
+  ];
+  /* 적재함 길이 — 톤수/차종에 맞는 규격만 보여 준다 */
+  var CG_LENS = {
+    '1':    [['short', '단축 · 2.8m', 1.00], ['long', '장축 · 3.4m', 1.06]],
+    '1.25': [['short', '단축 · 3.1m', 1.00], ['long', '장축 · 4.0m', 1.06]],
+    '2.5':  [['short', '단축 · 4.2m', 1.00], ['long', '장축 · 5.0m', 1.08]],
+    '3.5':  [['short', '단축 · 4.5m', 1.00], ['long', '장축 · 5.4m', 1.08]],
+    '5':    [['short', '단축 · 6.2m', 1.00], ['plus', '플러스축 · 7.3m', 1.10], ['plusx', '플러스축차 · 7.3m', 1.16]],
+    '8.5':  [['short', '단축 · 6.2m', 1.00], ['long', '장축 · 9.2m', 1.08]],
+    '11':   [['short', '단축 · 9.0m', 1.00], ['long', '초장축 · 10.1m', 1.08]],
+    '25':   [['short', '단축 · 10.1m', 1.00], ['long', '초장축 · 13.0m', 1.10]]
+  };
+  var CG_TRAILER = {
+    base: 8600, p: 0.50, pal: 20,
+    lens: [['20ft', '20피트', 0.85], ['40ft', '40피트', 1.00], ['bct', 'BCT 벌크시멘트', 1.00]]
+  };
+  function cgCar(k) { for (var i = 0; i < CG_CARS.length; i++) if (CG_CARS[i].k === k) return CG_CARS[i]; return CG_CARS[0]; }
+  function cgItem(k) { for (var i = 0; i < CG_ITEMS.length; i++) if (CG_ITEMS[i].k === k) return CG_ITEMS[i]; return CG_ITEMS[0]; }
+  function cgLens(ton, car) { return car === 'trailer' ? CG_TRAILER.lens : (CG_LENS[ton] || CG_LENS['1']); }
+  function cgLen(ton, car, k) { var L = cgLens(ton, car); for (var i = 0; i < L.length; i++) if (L[i][0] === k) return L[i]; return L[0]; }
+  function cgMaxPal(ton, car) { return car === 'trailer' ? CG_TRAILER.pal : ((CG_TON[ton] || CG_TON['1']).pal); }
+  function cgPalFactor(ton, car, pal) {
+    var mx = cgMaxPal(ton, car), over = Math.max(0, (Number(pal) || 1) - mx);
+    return over > 0 ? (1 + Math.min(0.30, 0.05 * over)) : 1;
+  }
+  /* 참고 단가(자동) — 30km 기준 단가 × (30 ÷ 거리)^p 거리 체감 × 차종 × 길이 × 품목 × 파렛트 초과 */
+  function cgAutoRate() {
+    var c = S.cargo, ton = c.ton, car = c.car || 'cargo';
+    var km = Math.max(Number(c.km) || 0, 1);
+    var distF = km <= 30 ? 1 : Math.pow(30 / km, (car === 'trailer' ? CG_TRAILER.p : (CG_TON[ton] || CG_TON['1']).p));
+    var base = car === 'trailer' ? CG_TRAILER.base : (CG_TON[ton] || CG_TON['1']).base;
+    var carMul = car === 'trailer' ? 1 : cgCar(car).mul;
+    var r = base * carMul * cgLen(ton, car, c.len)[2] * cgItem(c.item).mul * cgPalFactor(ton, car, c.pal) * distF;
+    return Math.round(r / 10) * 10;
+  }
+  function cgManual() { var v = S.cargo.rates ? S.cargo.rates[S.cargo.ton] : ''; v = String(v == null ? '' : v).replace(/[^\d]/g, ''); return v; }
+  function cgRate() { var m = cgManual(); return m ? (Number(m) || 0) : cgAutoRate(); }
+  function cgTotal() { return Math.round(((Number(S.cargo.km) || 0) * cgRate()) / 10) * 10; }
+  function cargoTotal() { return cgTotal(); }   /* 기존 이름 유지 · state() 호환 */
+  /* 컬러 배지형 인라인 SVG(옛 유니코드 이모지 🚚 대체) */
+  function cgBadge(id, c1, c2, glyph) {
+    return '<svg class="rk929b-ico" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>'
+      + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#' + id + ')"/>' + glyph + '</svg>';
+  }
+  var CG_TRUCK_GLYPH = '<path fill="#fff" d="M7 15.2c0-.9.7-1.6 1.6-1.6h11.8c.9 0 1.6.7 1.6 1.6V21h3.9c.7 0 1.3.3 1.7.9l3 4.3c.3.4.4.9.4 1.4v1.9c0 .8-.6 1.4-1.4 1.4h-2.5a3.6 3.6 0 0 0-7.1 0h-7.5a3.6 3.6 0 0 0-7.1 0H8.4A1.4 1.4 0 0 1 7 29.5V15.2z"/>'
+    + '<circle cx="13.4" cy="29.6" r="3.3" fill="#fff"/><circle cx="13.4" cy="29.6" r="1.4" fill="url(#rkV928CgTruckG)"/>'
+    + '<circle cx="27.3" cy="29.6" r="3.3" fill="#fff"/><circle cx="27.3" cy="29.6" r="1.4" fill="url(#rkV928CgTruckG)"/>';
   function loadCargo() {
     try {
       var j = JSON.parse(localStorage.getItem(CARGO_KEY) || 'null');
@@ -617,67 +692,131 @@
         if (TONS.indexOf(String(j.ton)) >= 0) S.cargo.ton = String(j.ton);
         if (Number(j.km) >= 0) S.cargo.km = clamp(Number(j.km) || 0, 0, 1000);
         if (j.rates && typeof j.rates === 'object') S.cargo.rates = j.rates;
+        for (var a = 0; a < CG_CARS.length; a++) if (CG_CARS[a].k === j.car) S.cargo.car = j.car;
+        for (var b = 0; b < CG_ITEMS.length; b++) if (CG_ITEMS[b].k === j.item) S.cargo.item = j.item;
+        if (Number(j.pal) >= 1) S.cargo.pal = clamp(Math.round(Number(j.pal)), 1, 20);
+        if (j.len) S.cargo.len = String(j.len);
       }
     } catch (e) {}
+    if (cgLen(S.cargo.ton, S.cargo.car, S.cargo.len)[0] !== S.cargo.len) S.cargo.len = cgLens(S.cargo.ton, S.cargo.car)[0][0];
   }
   function saveCargo() { try { localStorage.setItem(CARGO_KEY, JSON.stringify(S.cargo)); } catch (e) {} }
-  function cargoTotal() {
-    var km = Number(S.cargo.km) || 0, rate = Number(S.cargo.rates[S.cargo.ton]) || 0;
-    return Math.round(km * rate);
-  }
   function buildCargo() {
     if (id('rk928Cargo')) return id('rk928Cargo');
     var el = document.createElement('div');
     el.id = 'rk928Cargo'; el.hidden = true;
     el.innerHTML = '<section class="rk928cg-card" role="dialog" aria-modal="true" aria-label="화물차 톤수·거리별 운송료 조회">'
-      + '<header class="rk928cg-hd"><span class="ico" aria-hidden="true">🚚</span>'
-      +   '<span class="ttl"><b>톤수·거리별 운송료 조회</b><em>화물차 기사님 전용 · 내 단가로 바로 계산(174)</em></span>'
+      + '<header class="rk928cg-hd"><span class="ico" aria-hidden="true">' + cgBadge('rkV928CgTruckG', '#fbbf24', '#f59e0b', CG_TRUCK_GLYPH) + '</span>'
+      +   '<span class="ttl"><b>톤수·거리별 운송료 조회</b><em>화물차 기사님 전용 · 참고 운송료 계산</em></span>'
       +   '<button type="button" class="rk928cg-x" id="rk928CargoX" aria-label="운송료 조회 닫기">✕</button></header>'
+      + '<div class="rk928cg-body">'
       + '<div class="rk928cg-sec"><div class="rk928cg-lb">① 톤수</div><div class="rk928cg-tons" role="group" aria-label="톤수 선택">'
       + TONS.map(function (t) { return '<button type="button" class="rk928cg-ton" data-ton="' + t + '" aria-pressed="false">' + t + '톤</button>'; }).join('')
       + '</div></div>'
-      + '<div class="rk928cg-sec"><div class="rk928cg-lb">② 거리 (km)</div><div class="rk928cg-km">'
+      + '<div class="rk928cg-sec"><div class="rk928cg-lb">② 차종 · 적재함</div><div class="rk928cg-cars" role="group" aria-label="차종 적재함 선택">'
+      + CG_CARS.map(function (x) { return '<button type="button" class="rk928cg-car" data-car="' + x.k + '" aria-pressed="false">' + x.label + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="rk928cg-sec"><div class="rk928cg-lb">③ 적재함 길이</div><div class="rk928cg-lens" id="rk928CargoLens" role="group" aria-label="적재함 길이 선택"></div></div>'
+      + '<div class="rk928cg-sec"><div class="rk928cg-lb">④ 파렛트 수량 <span class="rk928cg-lb2" id="rk928CargoPalCap"></span></div><div class="rk928cg-pal">'
+      +   '<button type="button" data-pal="-1" aria-label="파렛트 1개 줄이기">−</button>'
+      +   '<input id="rk928CargoPal" type="number" inputmode="numeric" min="1" max="20" step="1" value="1" aria-label="파렛트 수량 1개에서 20개">'
+      +   '<span>파렛트</span>'
+      +   '<button type="button" data-pal="1" aria-label="파렛트 1개 늘리기">+</button>'
+      + '</div><div class="rk928cg-warn" id="rk928CargoPalWarn" hidden></div></div>'
+      + '<div class="rk928cg-sec"><div class="rk928cg-lb">⑤ 적재 품목</div><div class="rk928cg-items" role="group" aria-label="적재 품목 선택">'
+      + CG_ITEMS.map(function (x) { return '<button type="button" class="rk928cg-item" data-item="' + x.k + '" aria-pressed="false">' + x.label + '</button>'; }).join('')
+      + '</div></div>'
+      + '<div class="rk928cg-sec"><div class="rk928cg-lb">⑥ 거리 (km)</div><div class="rk928cg-km">'
       +   '<button type="button" data-km="-10" aria-label="10km 줄이기">−10</button>'
       +   '<button type="button" data-km="-1" aria-label="1km 줄이기">−1</button>'
       +   '<input id="rk928CargoKm" type="number" inputmode="numeric" min="0" max="1000" step="1" value="30" aria-label="운송 거리 킬로미터">'
       +   '<button type="button" data-km="1" aria-label="1km 늘리기">+1</button>'
       +   '<button type="button" data-km="10" aria-label="10km 늘리기">+10</button>'
       + '</div></div>'
-      + '<div class="rk928cg-sec"><div class="rk928cg-lb">③ 내 단가 (선택한 톤수 · 원/km)</div><div class="rk928cg-rate">'
-      +   '<input id="rk928CargoRate" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 1200" aria-label="내 단가 원 퍼 킬로미터">'
-      +   '<span>원/km</span></div></div>'
-      + '<div class="rk928cg-res"><div class="r1"><span>예상 운송료 <em>VAT 별도</em></span><b id="rk928CargoTotal">0원</b></div>'
-      +   '<div class="r2" id="rk928CargoSub">거리 × 내 단가</div></div>'
-      + '<p class="rk928cg-note">참고용이에요 — 실제 운임은 짐 종류·상하차·대기·야간 조건에 따라 달라져요. 입력한 단가는 이 폰에만 저장돼요.</p>'
+      + '<div class="rk928cg-sec"><div class="rk928cg-lb">⑦ 내 단가 (원/km) <span class="rk928cg-tag" id="rk928CargoRateTag">참고 단가 자동</span></div><div class="rk928cg-rate">'
+      +   '<input id="rk928CargoRate" type="number" inputmode="numeric" min="0" step="10" aria-label="내 단가 원 퍼 킬로미터">'
+      +   '<span>원/km</span></div>'
+      +   '<div class="rk928cg-rate2"><button type="button" id="rk928CargoRestore">참고 단가 복원</button><span class="rk928cg-ratehint" id="rk928CargoRateHint"></span></div></div>'
+      + '<p class="rk928cg-note" id="rk928CargoNote"></p>'
+      + '</div>'
+      + '<div class="rk928cg-res"><div class="r1"><span>예상 운송료 <em>VAT 별도</em></span><b id="rk928CargoTotal" aria-live="polite">0원</b></div>'
+      +   '<div class="r1b"><span>VAT 포함 (10%)</span><b id="rk928CargoVat">0원</b></div>'
+      +   '<div class="r2" id="rk928CargoSub"></div></div>'
       + '</section>';
     (document.body || H).appendChild(el);
     el.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       if (t === el || t.closest('#rk928CargoX')) { stop(e); closeCargo(); return; }
       var tb = t.closest('[data-ton]');
-      if (tb) { stop(e); S.cargo.ton = tb.getAttribute('data-ton'); saveCargo(); paintCargo(); return; }
+      if (tb) { stop(e); S.cargo.ton = tb.getAttribute('data-ton'); if (cgLen(S.cargo.ton, S.cargo.car, S.cargo.len)[0] !== S.cargo.len) S.cargo.len = cgLens(S.cargo.ton, S.cargo.car)[0][0]; saveCargo(); paintCargo(); return; }
+      var cb = t.closest('[data-car]');
+      if (cb) { stop(e); S.cargo.car = cb.getAttribute('data-car'); if (cgLen(S.cargo.ton, S.cargo.car, S.cargo.len)[0] !== S.cargo.len) S.cargo.len = cgLens(S.cargo.ton, S.cargo.car)[0][0]; saveCargo(); paintCargo(); return; }
+      var lb = t.closest('[data-len]');
+      if (lb) { stop(e); S.cargo.len = lb.getAttribute('data-len'); saveCargo(); paintCargo(); return; }
+      var ib = t.closest('[data-item]');
+      if (ib) { stop(e); S.cargo.item = ib.getAttribute('data-item'); saveCargo(); paintCargo(); return; }
+      var pb = t.closest('[data-pal]');
+      if (pb) { stop(e); S.cargo.pal = clamp((Number(S.cargo.pal) || 1) + Number(pb.getAttribute('data-pal')), 1, 20); saveCargo(); paintCargo(); return; }
       var kb = t.closest('[data-km]');
       if (kb) { stop(e); S.cargo.km = clamp((Number(S.cargo.km) || 0) + Number(kb.getAttribute('data-km')), 0, 1000); saveCargo(); paintCargo(); return; }
+      if (t.closest('#rk928CargoRestore')) { stop(e); try { delete S.cargo.rates[S.cargo.ton]; } catch (eD) {} saveCargo(); S.restores = (S.restores || 0) + 1; paintCargo(); return; }
     });
     el.addEventListener('input', function (e) {
-      var t = e.target;
-      if (!t) return;
+      var t = e.target; if (!t) return;
       if (t.id === 'rk928CargoKm') { S.cargo.km = clamp(Number(String(t.value).replace(/[^\d.]/g, '')) || 0, 0, 1000); saveCargo(); paintCargo(true); }
+      if (t.id === 'rk928CargoPal') { S.cargo.pal = clamp(Math.round(Number(String(t.value).replace(/[^\d]/g, '')) || 1), 1, 20); saveCargo(); paintCargo(true); }
       if (t.id === 'rk928CargoRate') { S.cargo.rates[S.cargo.ton] = String(t.value).replace(/[^\d]/g, ''); saveCargo(); paintCargo(true); }
     });
     return el;
   }
   function paintCargo(keepFocus) {
     var el = id('rk928Cargo'); if (!el) return;
-    qa('.rk928cg-ton', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ton') === S.cargo.ton ? 'true' : 'false'); });
-    var km = id('rk928CargoKm'); if (km && document.activeElement !== km) km.value = String(S.cargo.km);
-    var rt = id('rk928CargoRate'); var cur = S.cargo.rates[S.cargo.ton] || '';
-    if (rt && document.activeElement !== rt) rt.value = cur;
-    var total = cargoTotal();
-    var tot = id('rk928CargoTotal');
-    if (tot) tot.textContent = (!cur ? '단가 입력' : (won(total) + '원'));
+    var c = S.cargo, car = c.car || 'cargo';
+    qa('.rk928cg-ton', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ton') === c.ton ? 'true' : 'false'); });
+    qa('.rk928cg-car', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-car') === car ? 'true' : 'false'); });
+    qa('.rk928cg-item', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-item') === c.item ? 'true' : 'false'); });
+    /* 적재함 길이 — 톤수/차종에 맞는 규격 버튼을 다시 그린다 */
+    var lensBox = id('rk928CargoLens');
+    if (lensBox) {
+      var L = cgLens(c.ton, car), sig = c.ton + '|' + car;
+      if (lensBox.getAttribute('data-sig') !== sig) {
+        lensBox.setAttribute('data-sig', sig);
+        lensBox.innerHTML = L.map(function (x) { return '<button type="button" class="rk928cg-len" data-len="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>'; }).join('');
+      }
+      qa('.rk928cg-len', lensBox).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-len') === c.len ? 'true' : 'false'); });
+    }
+    var km = id('rk928CargoKm'); if (km && document.activeElement !== km) km.value = String(c.km);
+    var pal = id('rk928CargoPal'); if (pal && document.activeElement !== pal) pal.value = String(c.pal);
+    var auto = cgAutoRate(), man = cgManual(), rate = man ? (Number(man) || 0) : auto;
+    var rt = id('rk928CargoRate'); if (rt && document.activeElement !== rt) rt.value = String(rate);
+    var tag = id('rk928CargoRateTag');
+    if (tag) { tag.textContent = man ? '내 단가 직접 입력' : '참고 단가 자동'; tag.classList.toggle('is-manual', !!man); }
+    var hint = id('rk928CargoRateHint');
+    if (hint) hint.textContent = man ? ('참고 단가 ' + won(auto) + '원/km · 복원을 누르면 자동으로 돌아가요') : '시장 평균표 참고 추정치 · 직접 고쳐도 돼요';
+    var kmN = Number(c.km) || 0;
+    var total = cgTotal(), vat = Math.round((total * 1.1) / 10) * 10;
+    var tot = id('rk928CargoTotal'); if (tot) tot.textContent = won(total) + '원';
+    var vatEl = id('rk928CargoVat'); if (vatEl) vatEl.textContent = won(vat) + '원';
+    var mx = cgMaxPal(c.ton, car);
+    var cap = id('rk928CargoPalCap'); if (cap) cap.textContent = (car === 'trailer' ? '트레일러' : c.ton + '톤') + ' 기준 ' + mx + '파렛트까지';
+    var warn = id('rk928CargoPalWarn');
+    if (warn) {
+      var over = Math.max(0, (Number(c.pal) || 1) - mx);
+      if (over > 0) { warn.hidden = false; warn.textContent = '적재 한도 초과 — ' + (car === 'trailer' ? '트레일러' : c.ton + '톤') + ' 기준 ' + mx + '파렛트를 넘어 파렛트 1개마다 +5%(최대 +30%)를 참고 단가에 넣었어요.'; }
+      else warn.hidden = true;
+    }
     var sub = id('rk928CargoSub');
-    if (sub) sub.textContent = (!cur ? (S.cargo.ton + '톤 단가를 넣으면 거리 × 단가로 계산돼요') : (S.cargo.km + 'km × ' + won(Number(cur) || 0) + '원/km · ' + S.cargo.ton + '톤'));
+    if (sub) {
+      var lenL = cgLen(c.ton, car, c.len)[1], carL = cgCar(car).label, itemL = cgItem(c.item).label;
+      var who = (car === 'trailer' ? '트레일러' : c.ton + '톤 ' + carL);
+      if (!kmN) sub.textContent = '거리를 넣으면 바로 계산돼요 · ' + who + ' · ' + lenL + ' · ' + c.pal + '파렛트 · ' + itemL;
+      else sub.textContent = kmN + 'km × ' + won(rate) + '원/km · ' + who + ' · ' + lenL + ' · ' + c.pal + '파렛트 · ' + itemL + (man ? ' · 내 단가' : '');
+    }
+    var note = id('rk928CargoNote');
+    if (note && !note.getAttribute('data-done')) {
+      note.setAttribute('data-done', '1');
+      note.textContent = '참고 추정치예요 — 실제 운임과 달라요. 근거: 국토교통부 「2026년 적용 화물자동차 안전운임 고시」(컨테이너 20·40FT 트레일러 안전운송운임)와 공개 화물 운임표(카고·윙바디·냉동 톤수별 거리 요금)를 평균해 톤수별 30km 기준 단가와 거리 체감(0.50~0.80)을 추정했어요. 상하차·대기·야간·주말 할증은 빠져 있고, 입력한 단가는 이 폰에만 저장돼요.';
+    }
   }
   function stkPush(key, closeFn, stateK) {
     try {
@@ -931,7 +1070,7 @@
           keys: ALPHA.map(function (a) { return a.k; }) },
         role: { cur: S.role, changes: S.roleChanges, card: !!sec, dataRole: sec ? sec.getAttribute('data-role') : '', cargoBtns: qa('#rk927MyDocs .rk928-cbtn').filter(function (b) { var r = b.getBoundingClientRect(); return r.width > 1 && r.height > 1; }).map(function (b) { return b.id; }),
           docBtns: qa('#rk927MyDocs .rk927-doc-btn').filter(function (b) { var r = b.getBoundingClientRect(); return r.width > 1 && r.height > 1; }).map(function (b) { return b.getAttribute('data-rk927doc'); }) },
-        cargo: { open: cargoOpen, opens: S.cargo.opens, ton: S.cargo.ton, km: S.cargo.km, rate: S.cargo.rates[S.cargo.ton] || '', total: cargoTotal(), rect: rc(id('rk928Cargo')) },
+        cargo: { open: cargoOpen, opens: S.cargo.opens, ton: S.cargo.ton, km: S.cargo.km, car: S.cargo.car, len: S.cargo.len, pal: S.cargo.pal, item: S.cargo.item, rate: cgRate(), auto: cgAutoRate(), manual: cgManual(), restores: S.restores || 0, total: cargoTotal(), vat: Math.round((cargoTotal() * 1.1) / 10) * 10, rect: rc(id('rk928Cargo')), card: rc(q('#rk928Cargo .rk928cg-card')) },
         photo: { rows: S.photo.rows, metas: qa('#bubbles .rk928-meta').length, grids: qa('#bubbles .rk928-gridrow').length, viewers: S.photo.viewers,
           viewer: ov ? { open: true, scale: PV.scale, tx: Math.round(PV.tx), ty: Math.round(PV.ty), rect: rc(ov), imgRect: rc(q('.tr-photoview-img', ov)), ctl: !!q('.rk928-pv-ctl', ov) } : { open: false } },
         stack: (function () { try { return (window.__talk.rkStack || []).map(function (x) { return x.key; }); } catch (e) { return []; } })(),

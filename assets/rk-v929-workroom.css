@@ -6,7 +6,8 @@
    */
 
 /* ══ 245 — 작업관리실 ══════════════════════════════════════════════════════ */
-#rk929Root { position: fixed; inset: 0; z-index: 100960; height: 100dvh; width: 100vw; max-width: 100vw; overflow: hidden;
+/* v929b (254번) — 내 정보(#rk101Profile z 2147481600) 위에 작업관리실이 오도록 z-index 상향(100960 → 2147481650) */
+#rk929Root { position: fixed; inset: 0; z-index: 2147481650; height: 100dvh; width: 100vw; max-width: 100vw; overflow: hidden;
   font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #0b2540; -webkit-tap-highlight-color: transparent; }
 #rk929Root[hidden], #rk929Root [hidden] { display: none !important; }
@@ -89,7 +90,10 @@ html.rk929-on #rk101Tab { display: none !important; }   /* 작업관리실 전�
 #rk929Root .rk929-sum-hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
 #rk929Root .rk929-sum-hd b { font-size: 14.5px; font-weight: 900; color: #b91c1c; letter-spacing: -.3px; }
 #rk929Root .rk929-ro { font-size: 10.5px; font-weight: 900; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 2px 7px; border-radius: 999px; }
-#rk929Root .rk929-sum p { margin: 3px 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #334155; word-break: keep-all; }
+/* v929b — 요약 카드 각 단락 사이 충분한 상하 간격(10~12px)으로 가독성 개선 */
+#rk929Root .rk929-sum p { margin: 12px 0 0; font-size: 13px; font-weight: 700; line-height: 1.55; color: #334155; word-break: keep-all; }
+#rk929Root .rk929-sum p:first-child { margin-top: 6px; }
+#rk929Root .rk929-sum p + p { margin-top: 12px; }
 #rk929Root .rk929-sum p b { color: #0b3a5c; font-weight: 900; }
 #rk929Root .rk929-sum p .rk929-ok { color: #15803d; font-weight: 900; }
 #rk929Root .rk929-sum p .rk929-new { color: #b91c1c; font-weight: 900; }
