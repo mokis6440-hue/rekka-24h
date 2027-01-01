@@ -1213,7 +1213,7 @@
       var b = document.createElement('button');
       b.type = 'button'; b.id = 'rkV920VaultBtn'; b.className = 'rk920-vaultbar';
       b.setAttribute('aria-label', '통합 제작소 — 영상·아바타·이미지·문서 바로 만들기');
-      b.innerHTML = '<span class="rk920-vb-emoji" aria-hidden="true">🎨</span><span class="rk920-vb-tx"><b>통합 제작소</b><small>영상·아바타·이미지·문서 바로 만들기</small></span><span class="rk920-vb-go" aria-hidden="true">›</span>';
+      b.innerHTML = '<span class="rk920-vb-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" style="width:21px;height:21px;display:block" aria-hidden="true" focusable="false"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6h1.9a4.2 4.2 0 0 0 4.2-4.2c0-4.2-3.9-7.6-8.8-7.6z" fill="#f472b6"/><circle cx="7.9" cy="11.2" r="1.5" fill="#fff"/><circle cx="10.6" cy="7.6" r="1.5" fill="#fde047"/><circle cx="14.4" cy="7.6" r="1.5" fill="#38bdf8"/><circle cx="16.6" cy="11.4" r="1.5" fill="#34d399"/></svg></span><span class="rk920-vb-tx"><b>통합 제작소</b><small>영상·아바타·이미지·문서 바로 만들기</small></span><span class="rk920-vb-go" aria-hidden="true">›</span>';
       b.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} open('video'); });
       if (hd && hd.parentNode === vs) vs.insertBefore(b, hd.nextSibling); else vs.insertBefore(b, vs.firstChild);
       S.entries.vaultBtn = true;

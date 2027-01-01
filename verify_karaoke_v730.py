@@ -559,7 +559,7 @@ def main():
     which = sys.argv[2] if len(sys.argv) > 2 else "all"   # all | mobile | pc | denied
     srv = None
     if mode == "live":
-        url = "https://mokis6440-hue.github.io/rekka-24h/index.html"
+        url = "https://rekka24h.kr/rekka-24h/index.html"
     else:
         srv, url = serve()
     res = {}

@@ -1,10 +1,10 @@
 {
- "ver": "v936",
- "source_commit": "d7344ca+257(3101cd4)+259(70d9502)",
+ "ver": "v937",
+ "source_commit": "e8654f1+264+236+5",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v936-head.css",
+   "bundle": "assets/bundle/v937-head.css",
    "kind": "css",
    "bytes": 2609211,
    "count": 82,
@@ -94,9 +94,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v936-core.js",
+   "bundle": "assets/bundle/v937-core.js",
    "kind": "js",
-   "bytes": 6007946,
+   "bytes": 6010541,
    "count": 94,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v936-body.css",
+   "bundle": "assets/bundle/v937-body.css",
    "kind": "css",
    "bytes": 628896,
    "count": 20,
@@ -224,10 +224,10 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v936-app.js",
+   "bundle": "assets/bundle/v937-app.js",
    "kind": "js",
-   "bytes": 3843863,
-   "count": 77,
+   "bytes": 3911418,
+   "count": 78,
    "sources": [
     "assets/rk-v860z.js?v=929",
     "assets/rk-v866-dispatch.js?v=913",
@@ -305,14 +305,15 @@
     "assets/rk-v932-265engine.js?v=934",
     "assets/rk-v932-265calc.js?v=934",
     "assets/rk-v930-246.js?v=935",
-    "assets/rk-v930-consult.js?v=935"
+    "assets/rk-v930-consult.js?v=935",
+    "assets/rk-v937-264-lekkiform.js?v=937"
    ]
   },
   {
-   "bundle": "assets/bundle/v936-tail.css",
+   "bundle": "assets/bundle/v937-tail.css",
    "kind": "css",
-   "bytes": 1746417,
-   "count": 80,
+   "bytes": 1772866,
+   "count": 82,
    "sources": [
     "assets/rk-v860z.css?v=860z",
     "assets/rk-v866-dispatch.css?v=866",
@@ -393,7 +394,9 @@
     "assets/rk-v933-myinfo.css?v=934",
     "assets/rk-v932-265calc.css?v=934",
     "assets/rk-v930-246.css?v=935",
-    "assets/rk-v930-consult.css?v=935"
+    "assets/rk-v930-consult.css?v=935",
+    "assets/rk-v937-236fix.css?v=937",
+    "assets/rk-v937-264-lekkiform.css?v=937"
    ]
   }
  ]

@@ -1,7 +1,7 @@
 /* m76033 — index.html L76033 에서 분리 (v621) */
 var RK_GRP_LS = 'rk_grp_v520';
 var RK_GRP_API = 'https://rekka-fleet.mokis6440.workers.dev/api/group/';
-var RK_GRP_PAGE = 'https://mokis6440-hue.github.io/rekka-24h/';
+var RK_GRP_PAGE = 'https://rekka24h.kr/rekka-24h/';
 var rkGrp = {
   room: null, join: '', meet: null, members: [], mine: { mid: '', name: '', tel: '' },
   on: false, gpsTimer: 0, pollTimer: 0, map: null, layers: null, busy: false,

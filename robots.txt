@@ -1,5 +1,5 @@
 # 렉카연대 24시 긴급출동 — 검색엔진 | AI 크롤러 전체 허용
-# https://mokis6440-hue.github.io/rekka-24h/  (기준일 2026-12-09)
+# https://rekka24h.kr/rekka-24h/  (기준일 2027-01-02)
 
 User-agent: *
 Allow: /
@@ -90,4 +90,4 @@ User-agent: Amazonbot
 Allow: /
 Disallow: /rekka-24h/assets/admin-archive/
 
-Sitemap: https://mokis6440-hue.github.io/rekka-24h/sitemap.xml
+Sitemap: https://rekka24h.kr/rekka-24h/sitemap.xml

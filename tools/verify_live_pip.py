@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v732 실서버 검증 — 미니 떠있는 창(PIP)
 
-   https://mokis6440-hue.github.io/rekka-24h/  (실서버 · GitHub Pages)
+   https://rekka24h.kr/rekka-24h/  (실서버 · GitHub Pages)
    폰 393×852 : CCTV → [미니창] → 끌어 옮기기 → 계산기 함께 → 크기 2단 → [크게] → 다시 띄워 [닫기]
    PC 1280×800: [메인 모니터] → 홍보영상 → [미니창] → 끌어 옮기기 → 메뉴 함께 → [크게] → [닫기]
 """
@@ -10,7 +10,7 @@ import json, os, sys
 from playwright.sync_api import sync_playwright
 import _pw
 
-URL = "https://mokis6440-hue.github.io/rekka-24h/"
+URL = "https://rekka24h.kr/rekka-24h/"
 OUT = "/workspace/shots/v732live"
 os.makedirs(OUT, exist_ok=True)
 

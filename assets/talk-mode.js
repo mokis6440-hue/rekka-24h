@@ -10011,14 +10011,12 @@
   /* ── 🔒 관리자(4984) 전용 세트 — 평소 잠겨 있고, 비밀번호 4984 확인 후에만 열린다 ──
      네 가지 묶음: 출동 관제 · 청구·견적 · 정산·서류함 · 광고현황 */
   var ADMIN_MENU = [
-    { name: '구버전 본 앱', items: [
-      ['본 앱 열기(구버전)', '본 앱 열어줘', 'view:main']
-    ] },
+    /* v937-5 (255 P2-5) — «구버전 본 앱 / 본 앱 열기(구버전)» 첫 타일 삭제 */
     { name: '출동 관제', items: [
       ['물류 관제', '물류 관제 열어줘', 'gate:meet']
     ] },
     { name: '청구·견적', items: [
-      ['청구서·견적서', '청구 견적 열어줘', 'gate:bill'],
+      ['청구서·견적서', '청구 견적 열어줘', 'adm:bill'],     /* v937 (236) — 본 앱 관리자 «청구·견적» 탭 직행 */
       ['라이드 청구·정산', '라이드 청구 열어줘', 'gate:bill'],
       ['세금계산서·홈택스', '세금계산서 열어줘', 'gate:tax']
     ] },
@@ -10348,10 +10346,10 @@
       if (it.key === 'set:dispatch') {
         /* v816c ③ — 빨간 긴급출동 카드: 위쪽 빨간 칸은 큼직한 🚨 경광등 아이콘만 (이중 글 제거) · 아래 흰 칸에만 제목·부제 한 번 */
         art = '<span class="tr-pf-art is-set is-dispatch" style="background:' + it.grad + '">'
-          + '<span class="tr-pf-emoji tr-pf-siren" aria-hidden="true">' + it.emoji + '</span>'
+          + '<span class="tr-pf-emoji tr-pf-siren" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:1em;height:1em;display:block;color:#fff"><use href="#' + it.ico + '"/></svg></span>'
           + '</span>';
       } else {
-        art = '<span class="tr-pf-art is-set" style="background:' + it.grad + '"><span class="tr-pf-emoji" aria-hidden="true">' + it.emoji + '</span></span>';
+        art = '<span class="tr-pf-art is-set" style="background:' + it.grad + '"><span class="tr-pf-emoji" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:1em;height:1em;display:block;color:#fff"><use href="#' + it.ico + '"/></svg></span></span>';
       }
     } else if (it.video) {
       /* v805 — 무음 자동재생 루프(카드용) · 소리 ON 풀버전은 위 모니터(reel 뷰)에서
@@ -10832,20 +10830,32 @@
   }
   function glassAdminGridHtml() {
     var h = '<div class="tr-adm-bar"><span>🔓 관리자 모드 · 비밀번호 확인됨</span></div>';
+    /* v937 (236) — 상단은 «바로 작동하는 핵심 메뉴»만: 출동 관제(물류 관제) · 청구·견적 · 정산·서류함 · 광고현황.
+       다 연결된 실제 화면이므로 «이 메뉴는 준비하고 있어요» 카드는 더 이상 나오지 않는다. */
+    var oldGrp = null;
+    ADMIN_MENU.forEach(function (g, gi) {
+      if (g.name === '구버전 본 앱') { oldGrp = g; return; }
+      h += '<div class="tr-gsect" data-adm-group="' + gi + '"><div class="tr-gsect-hd"><b>' + esc(g.name) + '</b><span>' + g.items.length + '</span></div>'
+        + glassGrid(g.items) + '</div>';
+    });
+    /* v937 (236) — 부가 도구(공지 TV 송출 · 빠른 등록 승인)는 ▸ 운영 도구 로 접어 둔다(기본 접힘 · 디자인 헌법 ③) */
+    var tools = '';
     /* v815o ③ — 관리자(4984) 영역: [공지 TV 송출] — 선택 공지 · 직접 글쓰기 · 투명 유리 자막 (자동 송출 없음) */
-    h += '<div class="tr-gsect" data-adm-group="tvcast"><div class="tr-gsect-hd"><b>공지 TV 송출</b><span>관리자 직접 OK</span></div>'
+    tools += '<div class="tr-gsect" data-adm-group="tvcast"><div class="tr-gsect-hd"><b>공지 TV 송출</b><span>관리자 직접 OK</span></div>'
       + '<button type="button" class="tr-pfld-btn tr-tvcast-open" data-tvcast-open="1" aria-label="공지 TV 송출 — 선택 공지 · 직접 글쓰기 · 투명 유리 자막">📢 공지 TV 송출 — 선택 공지 · 직접 글쓰기 · 투명 자막</button></div>';
     /* v807 — 고객·업체·물류 2단계 빠른 등록: 승인 대기 건수 + 1터치 승인·반려 */
     try {
       var rp = regLoad ? regLoad() : [];
       var pn = rp.filter(function (x) { return x && x.status === 'pending'; }).length;
-      h += '<div class="tr-gsect" data-adm-group="reg"><div class="tr-gsect-hd"><b>빠른 등록 승인</b><span>' + pn + '</span></div>'
+      tools += '<div class="tr-gsect" data-adm-group="reg"><div class="tr-gsect-hd"><b>빠른 등록 승인</b><span>' + pn + '</span></div>'
         + '<button type="button" class="tr-pfld-btn" data-regadm="1" style="width:100%;height:36px">' + (pn ? ('승인 대기 ' + pn + '건 — 1터치 승인·반려 ›') : '빠른 등록 승인함 열기 ›') + '</button></div>';
     } catch (eRgA) {}
-    ADMIN_MENU.forEach(function (g, gi) {
-      h += '<div class="tr-gsect" data-adm-group="' + gi + '"><div class="tr-gsect-hd"><b>' + esc(g.name) + '</b><span>' + g.items.length + '</span></div>'
-        + glassGrid(g.items) + '</div>';
-    });
+    if (oldGrp) {
+      tools += '<div class="tr-gsect" data-adm-group="oldapp"><div class="tr-gsect-hd"><b>' + esc(oldGrp.name) + '</b><span>' + oldGrp.items.length + '</span></div>'
+        + glassGrid(oldGrp.items) + '</div>';
+    }
+    h += '<details class="tr-gsect tr-adm-fold" id="rk937AdmFold"><summary class="tr-gsect-hd"><b><i class="tr-adm-arrow" aria-hidden="true">▸</i> 운영 도구</b><span>관리자 대시보드 · 공지 TV · 등록 승인</span></summary>'
+      + '<div class="tr-adm-fold-bd">' + tools + '</div></details>';
     return h;
   }
   function renderGlassPanel(which) {
@@ -11268,6 +11278,12 @@
       if (state.speaking) stopSpeak(false);
       if (lk === 'menu') { liveNewsMenuOpen(); return; }
       if (LIVE_TV[lk]) { openView('youtube', { raw: LIVE_TV[lk].label, live: lk }); return; }
+    }
+    /* v937 (236) — 관리자 메뉴의 «물류 관제·청구·견적·세금계산서·라이드 ERP» 는 고객용 «오픈 준비 중» 안내
+       시트 대신 본 앱(index.html)의 실제 화면으로 직행한다(관리자 4984 전용 · 일반 고객은 아래 기존 경로 그대로) */
+    if (isOwnerAdmin() && act && /^gate:(meet|bill|tax|erp)$/.test(String(act))) {
+      openFullApp({ key: String(act).slice(5) }, name);
+      return;
     }
     /* v805 (P0) — 고객용 gate/fn/calc/box/docscan/tv 는 talk.html 직통 패널(0.1초) · 무거운 iframe 0 */
     if (act && act.indexOf('adm:') !== 0 && act.indexOf('view:') !== 0 && openDirectAction(act, name)) return;
@@ -22983,21 +22999,21 @@
      질문 순서: 차종 → 사고 여부 → 탁송 포함 → 마지막 이름·전화 입력 · 진행 1/4 · 하단 고정 ← 뒤로(LIFO) ══ */
   var SU_WIZ_Q = [
     { id: 'q1', tag: '차종', q: '어떤 차인가요?', sub: '한 번만 눌러 주세요 — 바로 다음 질문으로 넘어가요.', opts: [
-      { v: 'pass', t: '🚗 승용·SUV', s: '1~2.5톤 미만 승용·경차' },
-      { v: 'cargo', t: '🚚 1~3.5톤 화물', s: '포터·봉고·마이티' },
-      { v: 'big', t: '🚛 5톤 이상 대형·특장', s: '덤프·윙바디·크레인' },
-      { v: 'biz', t: '🛠 렉카·탁송·정비 업체', s: '회원(업체) 가입' }
+      { v: 'pass', t: '승용·SUV', s: '1~2.5톤 미만 승용·경차' },
+      { v: 'cargo', t: '1~3.5톤 화물', s: '포터·봉고·마이티' },
+      { v: 'big', t: '5톤 이상 대형·특장', s: '덤프·윙바디·크레인' },
+      { v: 'biz', t: '렉카·탁송·정비 업체', s: '회원(업체) 가입' }
     ] },
     { id: 'q2', tag: '사고 여부', q: '사고 난 차량인가요?', sub: '상황에 맞는 안내를 바로 해 드려요.', opts: [
-      { v: 'accident', t: '💥 사고 차량', s: '추돌·전복·파손' },
-      { v: 'fault', t: '🔋 고장·방전', s: '배터리·타이어·잠김' },
-      { v: 'normal', t: '🚗 정상·일반', s: '평소 운행·견적' },
-      { v: 'ask', t: '💬 상담만', s: '아직 급한 건 없어요' }
+      { v: 'accident', t: '사고 차량', s: '추돌·전복·파손' },
+      { v: 'fault', t: '고장·방전', s: '배터리·타이어·잠김' },
+      { v: 'normal', t: '정상·일반', s: '평소 운행·견적' },
+      { v: 'ask', t: '상담만', s: '아직 급한 건 없어요' }
     ] },
     { id: 'q3', tag: '탁송 포함', q: '탁송도 포함할까요?', sub: '차량 탁송이 필요하면 함께 적어 둘게요.', opts: [
-      { v: 'yes', t: '🚚 탁송 포함', s: '탁송 필요해요' },
-      { v: 'no', t: '✅ 탁송 없음', s: '탁송은 필요 없어요' },
-      { v: 'maybe', t: '🤔 모르겠어요', s: '나중에 정할게요' }
+      { v: 'yes', t: '탁송 포함', s: '탁송 필요해요' },
+      { v: 'no', t: '탁송 없음', s: '탁송은 필요 없어요' },
+      { v: 'maybe', t: '모르겠어요', s: '나중에 정할게요' }
     ] }
   ];
   function suWizOn() { return !!(suState.wiz && !suState.saved); }
@@ -23065,7 +23081,7 @@
       + '<div class="tr-su-wiz-bubbles" aria-hidden="true">' + bub + '</div>'
       + '<div class="tr-su-wiz-hd"><span class="tr-su-wiz-prog" id="suWizProg" aria-label="진행 ' + (step + 1) + ' / 4">' + (step + 1) + ' / 4</span>'
       + '<div class="tr-su-wiz-dots" aria-hidden="true">' + dots + '</div>'
-      + '<button type="button" class="rk860z-fxbtn" data-rkfx="1" aria-label="배경 연출 바꾸기 — 산소방울·별·우주·눈">🫧 산소방울</button>'
+      + '<button type="button" class="rk860z-fxbtn" data-rkfx="1" aria-label="배경 연출 바꾸기 — 산소방울·별·우주·눈">산소방울</button>'
       + '<span class="tr-su-wiz-live" aria-label="라이브 연결"><i></i>LIVE</span></div>';
     if (step < 3 && q) {
       var opts = '';

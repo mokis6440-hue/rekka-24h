@@ -8,7 +8,7 @@ OUT = "/workspace/shots/v789"
 os.makedirs(OUT, exist_ok=True)
 from playwright.sync_api import sync_playwright
 
-URL = "https://mokis6440-hue.github.io/rekka-24h/?v=789&cb=%d" % int(time.time())
+URL = "https://rekka24h.kr/rekka-24h/?v=789&cb=%d" % int(time.time())
 
 with sync_playwright() as p:
     br = p.chromium.launch(env=ENV, args=["--no-sandbox", "--autoplay-policy=no-user-gesture-required"])

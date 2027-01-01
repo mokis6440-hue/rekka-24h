@@ -450,7 +450,10 @@
     b.setAttribute('aria-pressed', X.sndOn ? 'true' : 'false');
     b.setAttribute('aria-label', X.sndOn ? '톡 소리·진동 켜짐 — 누르면 무음' : '톡 소리·진동 꺼짐 — 누르면 켜기');
     b.setAttribute('title', '버튼 미세 진동 · 작은 톡 소리');
-    b.innerHTML = (X.sndOn ? '🔔' : '🔕') + '<span>' + (X.sndOn ? '톡' : '무음') + '</span>';
+    var sndSvg = X.sndOn
+      ? '<svg viewBox="0 0 24 24" width="14" height="14" style="width:14px;height:14px;vertical-align:-2px" aria-hidden="true" focusable="false"><path d="M12 3.2c-3 0-5 2.4-5 5.2v3.4L5.2 15h13.6L17 11.8V8.4c0-2.8-2-5.2-5-5.2z" fill="#2563eb"/><path d="M9.8 17.2a2.4 2.4 0 0 0 4.4 0" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="14" height="14" style="width:14px;height:14px;vertical-align:-2px" aria-hidden="true" focusable="false"><path d="M12 3.2c-3 0-5 2.4-5 5.2v3.4L5.2 15h13.6L17 11.8V8.4c0-2.8-2-5.2-5-5.2z" fill="#94a3b8"/><path d="M4.6 4.4l14.8 15.2" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/><path d="M9.8 17.2a2.4 2.4 0 0 0 4.4 0" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    b.innerHTML = sndSvg + '<span>' + (X.sndOn ? '톡' : '무음') + '</span>';
   }
   function ensureSoundBtn() {
     if (id('rk860xSndBtn')) return id('rk860xSndBtn');

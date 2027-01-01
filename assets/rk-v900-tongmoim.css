@@ -105,7 +105,7 @@ html.rk900-on #rk860zOrderBtn { display: none !important; }
 .rk900-rtx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .rk900-rrow1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .rk900-rname { font-size: calc(14.5px * var(--k)); font-weight: 900; letter-spacing: -.35px; color: #0b2a45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.rk900-rlast { font-size: calc(11.5px * var(--k)); font-weight: 700; color: #5b7a98; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.3; }
+.rk900-rlast { font-size: calc(11.5px * var(--k)); font-weight: 700; color: #5b7a98; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; min-width: 0; line-height: 1.3; }
 .rk900-rside { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; align-self: stretch; justify-content: space-between; padding: 1px 0; }
 .rk900-rtime { font-size: calc(10px * var(--k)); font-weight: 800; color: #7b96b2; white-space: nowrap; }
 .rk900-unread {

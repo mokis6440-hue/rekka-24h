@@ -124,7 +124,7 @@
         var hb = document.createElement('button');
         hb.type = 'button'; hb.id = 'rkV921HomeBtn'; hb.className = 'rk921-entry';
         hb.setAttribute('aria-label', '드라이브 모드 열기 — 운전 중 큰 버튼·음성 레키');
-        hb.innerHTML = '<span class="rk921-eb-em" aria-hidden="true">🚗</span><span>드라이브</span>';
+        hb.innerHTML = '<span class="rk921-eb-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;display:block" aria-hidden="true" focusable="false"><path d="M3.6 13.2l1.9-4.9A2.2 2.2 0 0 1 7.6 7h8.8a2.2 2.2 0 0 1 2.1 1.3l1.9 4.9" fill="#2563eb"/><rect x="2.8" y="12.6" width="18.4" height="5.2" rx="2" fill="#1d4ed8"/><circle cx="7.2" cy="17.8" r="1.9" fill="#0f172a"/><circle cx="16.8" cy="17.8" r="1.9" fill="#0f172a"/><circle cx="7.2" cy="17.8" r=".8" fill="#cbd5e1"/><circle cx="16.8" cy="17.8" r=".8" fill="#cbd5e1"/></svg></span><span>드라이브</span>';
         hb.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} open('entry-home'); });
         document.body.appendChild(hb);
       }
@@ -133,7 +133,7 @@
         var rb = document.createElement('button');
         rb.type = 'button'; rb.id = 'rkV921RoomBtn'; rb.className = 'rk921-entry';
         rb.setAttribute('aria-label', '드라이브 모드 열기 — 운전 중 큰 버튼·음성 레키');
-        rb.innerHTML = '<span class="rk921-eb-em" aria-hidden="true">🚗</span><span>드라이브 모드</span>';
+        rb.innerHTML = '<span class="rk921-eb-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;display:block" aria-hidden="true" focusable="false"><path d="M3.6 13.2l1.9-4.9A2.2 2.2 0 0 1 7.6 7h8.8a2.2 2.2 0 0 1 2.1 1.3l1.9 4.9" fill="#2563eb"/><rect x="2.8" y="12.6" width="18.4" height="5.2" rx="2" fill="#1d4ed8"/><circle cx="7.2" cy="17.8" r="1.9" fill="#0f172a"/><circle cx="16.8" cy="17.8" r="1.9" fill="#0f172a"/><circle cx="7.2" cy="17.8" r=".8" fill="#cbd5e1"/><circle cx="16.8" cy="17.8" r=".8" fill="#cbd5e1"/></svg></span><span>드라이브 모드</span>';
         rb.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} open('entry-room'); });
         document.body.appendChild(rb);
       }

@@ -78,7 +78,7 @@
   ];
 
   function summaryHtml() {
-    return '<div class="rk929-sum-hd"><b>📋 v927 풀 자체검사 요약</b><span class="rk929-ro">읽기 전용 · 고정 요약</span></div>'
+    return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>v927 풀 자체검사 요약</b><span class="rk929-ro">읽기 전용 · 고정 요약</span></div>'
       + '<div class="rk929-sum">'
       +   '<p><b>자체검사 결과</b> — 치명(P0) <b>2건</b> · 높음(P1) <b>13건</b> · 중간(P2) <b>8건</b> (2027-01-01 · 읽기 전용 검수)</p>'
       +   '<p><span class="rk929-ok">P0 2건 → v928 수리 완료</span> ① 🔐 관리자 실행: 지어낸 모델명·응답시간 가짜 답변 제거 → 실제 /api/chat + CLOVA OCR ② 대화방 #rk871Room: 고정 4문장 답장 제거 → 실제 /api/chat · 뒤로가기 LIFO</p>'

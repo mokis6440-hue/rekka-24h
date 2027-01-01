@@ -17,7 +17,7 @@ import os, re, sys, json, posixpath
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'talk.html')
 BUNDLE_DIR = os.path.join(ROOT, 'assets', 'bundle')
-VER = 'v936'
+VER = 'v937'
 KEEP_SEPARATE = {'assets/rk-v930-253.js'}   # 새 버전 불빛 배지(따로 두고 계속 손보기 위함)
 
 TAG_RE = re.compile(r'<link\b[^>]*>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>', re.I)
@@ -133,13 +133,13 @@ def build():
         return 0
 
     os.makedirs(BUNDLE_DIR, exist_ok=True)
-    manifest = {'ver': VER, 'source_commit': 'd7344ca+257(3101cd4)+259(70d9502)', 'built_by': 'tools/build_bundle.py', 'bundles': []}
+    manifest = {'ver': VER, 'source_commit': 'e8654f1+264+236+5', 'built_by': 'tools/build_bundle.py', 'bundles': []}
     edits = []    # (start, end, replacement)
     for p in plan:
         items = p['items']
         parts = []
-        head = ('/* %s — v936 253번 묶음(%s) · tools/build_bundle.py 자동 생성 · 원본 %d개 파일 보존 · 원래 순서 그대로 */\n'
-                % (p['bundle'].split('/')[-1], p['kind'], len(items)))
+        head = ('/* %s — %s 253번 묶음(%s) · tools/build_bundle.py 자동 생성 · 원본 %d개 파일 보존 · 원래 순서 그대로 */\n'
+                % (p['bundle'].split('/')[-1], VER, p['kind'], len(items)))
         if p['kind'] == 'js':
             parts.append(head)
             for t in items:

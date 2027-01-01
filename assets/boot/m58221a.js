@@ -2729,7 +2729,7 @@ var RK_PROMO_DOMAIN = [
   ['네임서버', '가비아(DNS 연결 대기) — 지금은 rekka24h.kr 로 앱이 열리지 않고 GitHub Pages 주소로 열린다'],
   ['2년차부터', '연 24,200원(부가세 포함) — 자동결제 없이 해마다 직접 결제'],
   ['비용', '첫해 17,600원 — 가비아 1년 이벤트가 적용된 금액(VAT 포함)'],
-  ['연결할 곳', '24시 앱 https://mokis6440-hue.github.io/rekka-24h/ (GitHub Pages)'],
+  ['연결할 곳', '24시 앱 https://rekka24h.kr/rekka-24h/ (GitHub Pages)'],
   ['연결 뒤 할 일', '네이버 서치어드바이저 · 구글 서치콘솔 · Play 스토어 딥링크(앱 링크) 인증'],
   ['내 명의 3종 자산', '① 도메인 가비아 mokis6440 · ② 구글 플레이 콘솔 · ③ GitHub/Cloudflare — 셋 다 사장님 명의로 직접 보관'],
   ['왜 명의가 중요', '외주 개발자를 써도 간판(도메인)과 코드 저장소를 사장님이 쥐고 있으면 앱을 빼앗기지 않습니다']
@@ -3870,7 +3870,7 @@ function admSysRender(list) {
     + '<div class="adm-sys-step"><b>2. 레키 입력</b><span>Worker 두뇌 지침(<b>rekka-ai-proxy</b> /api/chat · /realtime-token)에 새 기능·정확한 화면 이름·주소를 심고, <b>레키 애니메이션·자막</b>까지 그 기능에 맞게 연결한다.</span></div>'
     + '<div class="adm-sys-step"><b>3. 설명서(사용탭) &amp; 신규 업데이트</b><span>사용탭 설명서 글·그림을 최신으로 맞추고, 앱 안 「신규 업데이트」에 이번 버전 내용을 올린다.</span></div>'
     + '<div class="adm-sys-step"><b>4. 영상·판플렛</b><span>신메뉴별 <b>10~15초 전용 클립</b>(<b>v16b</b> 내레이션+레키)을 제작해 <b>[영상·속보] 보드</b>에 등록(ON/OFF 편성)한다. 큰 업데이트가 <b>3~4개</b> 모이면 <b>올인원 대표 본편</b>을 리뉴얼하고, 같은 내용으로 <b>최신 판플렛</b>(고해상도 PNG 세로형·가로형 + PDF, downloads/)을 제작해 눈으로 검수한다.</span></div>'
-    + '<div class="adm-sys-step"><b>5. 공식 홈페이지 · 앱 · 연관 채널 전체 반영</b><span><b>rekka24h.kr</b>(mokis6440-hue.github.io) 홈페이지, 24시 앱 판플렛·홍보 보드, 유튜브·블로그까지 같은 내용으로 맞춘다. 홈페이지·앱 소개는 <b>쉬운 고객 혜택 설명 + 작은 기술 스택 태그</b>(예: WebRTC 초저지연 · Vision AI · ITS OpenAPI)를 한 줄로 함께 적는다.</span></div>'
+    + '<div class="adm-sys-step"><b>5. 공식 홈페이지 · 앱 · 연관 채널 전체 반영</b><span><b>rekka24h.kr</b> 홈페이지, 24시 앱 판플렛·홍보 보드, 유튜브·블로그까지 같은 내용으로 맞춘다. 홈페이지·앱 소개는 <b>쉬운 고객 혜택 설명 + 작은 기술 스택 태그</b>(예: WebRTC 초저지연 · Vision AI · ITS OpenAPI)를 한 줄로 함께 적는다.</span></div>'
     + '<div class="adm-sys-step"><b>6. 실사용 테스트 &amp; 오류·버그 0건 검증 후 최종 보고</b><span>폰(393×852)·PC(1280×800)에서 실제로 눌러 보고 콘솔 오류 0건을 확인한 뒤에 최종 보고한다. 중간에 완료처럼 보고하지 않는다.</span></div></div>'
 
     + '<div class="adm-sys-sec"><div class="adm-sys-sh">영구 기본 원칙 <span style="font-weight:800;color:#b3123a">(사장님 확정 · 모든 메뉴 공통)</span></div>'

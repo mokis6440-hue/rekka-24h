@@ -22,7 +22,7 @@ OUT = "/workspace/shots/v731"
 os.makedirs(OUT, exist_ok=True)
 MODE = sys.argv[1] if len(sys.argv) > 1 else "local"
 WHICH = sys.argv[2] if len(sys.argv) > 2 else "all"
-LIVE = "https://mokis6440-hue.github.io/rekka-24h/index.html"
+LIVE = "https://rekka24h.kr/rekka-24h/index.html"
 
 ARGS = ["--no-sandbox", "--disable-dev-shm-usage", "--use-fake-device-for-media-stream",
         "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"]

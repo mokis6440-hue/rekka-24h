@@ -1084,7 +1084,7 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var G67 = { open: false, stage: 0, mode: '', symptom: '', symptomLabel: '', startedAt: 0, waitStep: 0, code: '', receiptAt: 0, doneHideAt: 0, back: 0, loc: '', guestForm: false, guest: { phone: '', name: '', model: '', plate: '' }, stages: [] };
   var BG_FX = ['bubbles', 'stars', 'snow'];
-  var BG_FX_LB = { bubbles: '🫧 산소방울', stars: '✨ 별·우주', snow: '❄️ 눈' };
+  var BG_FX_LB = { bubbles: '산소방울', stars: '별·우주', snow: '눈' };
   function bgfxGet() { try { var v = localStorage.getItem('rk860z_bgfx_v1') || 'bubbles'; return BG_FX.indexOf(v) >= 0 ? v : 'bubbles'; } catch (e0) { return 'bubbles'; } }
   function bgfxPaint() {
     var v = bgfxGet(); try { H.setAttribute('data-rk860z-bgfx', v); } catch (e0) {}
@@ -1147,7 +1147,7 @@
     var d = document.createElement('div'); d.id = 'rk67'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '바로출동 3단계 원터치 접수');
     d.innerHTML = '<div id="rk67Top"><button type="button" id="rk67TopBack" aria-label="뒤로">←</button><b>바로출동</b><span id="rk67LiveRow"><i></i>● LIVE</span></div>'
       + '<div id="rk67Loc">📍 현재 위치 확인 중…</div>'
-      + '<button type="button" id="rk67FxBtn" class="rk860z-fxbtn" data-rkfx="1" aria-label="배경 연출 바꾸기 — 산소방울·별·우주·눈">🫧 산소방울</button>'
+      + '<button type="button" id="rk67FxBtn" class="rk860z-fxbtn" data-rkfx="1" aria-label="배경 연출 바꾸기 — 산소방울·별·우주·눈">산소방울</button>'
       + '<button type="button" id="rk67Gps" aria-label="현재 위치 다시 잡기">◎</button>'
       + '<div id="rk67Card"><div id="rk67Bubbles" aria-hidden="true"></div><div id="rk67Body"></div></div>'
       + '<div id="rk67Toast" role="status" aria-live="polite" hidden></div>'

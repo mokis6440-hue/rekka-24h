@@ -6,7 +6,7 @@ ENV = {**os.environ, "LD_LIBRARY_PATH": "/workspace/.local/chromelibs",
        "PLAYWRIGHT_BROWSERS_PATH": "/workspace/.cache/ms-playwright"}
 from playwright.sync_api import sync_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "https://mokis6440-hue.github.io/rekka-24h/?v=788"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://rekka24h.kr/rekka-24h/?v=788"
 
 PROBE = r"""() => {
   const st = (el) => { if(!el) return null; const c=getComputedStyle(el); const r=el.getBoundingClientRect();

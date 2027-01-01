@@ -947,8 +947,8 @@
 
     var foot = el('div', 'gt-foot');
     foot.innerHTML = '<span>전국 24시간 365일 · 렉카연대</span>'
-      + '<a href="https://mokis6440-hue.github.io/rekka-24h/privacy.html" target="_blank" rel="noopener">개인정보</a>'
-      + '<a href="https://mokis6440-hue.github.io/rekka-24h/terms.html" target="_blank" rel="noopener">이용약관</a>'
+      + '<a href="https://rekka24h.kr/rekka-24h/privacy.html" target="_blank" rel="noopener">개인정보</a>'
+      + '<a href="https://rekka24h.kr/rekka-24h/terms.html" target="_blank" rel="noopener">이용약관</a>'
       + '<span>사업자 348-12-03479</span>';
     wrap.appendChild(foot);
 

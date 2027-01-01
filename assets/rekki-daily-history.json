@@ -47,7 +47,7 @@
    },
    "screenCheck": {
     "at": "2026-12-18T07:35:00+09:00",
-    "by": "실서버(mokis6440-hue.github.io/rekka-24h?v=789) 캡처 분석 — DOM 계측 + /api/vision",
+    "by": "실서버(rekka24h.kr/rekka-24h?v=789) 캡처 분석 — DOM 계측 + /api/vision",
     "verdict": "pass",
     "shots": [
      "shots/v789/live-789-home.png",

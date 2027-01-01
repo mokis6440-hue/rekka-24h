@@ -1,0 +1,31 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v937-236fix.css — v937 (236번 잔여) 로컬 수리 CSS (로컬 전용 · 푸시·배포 없음)
+   · ② PC(≥900px) 홈 대문 캐러셀 카드 확장 — 1280·1920 에서 가운데 좁은 기둥·과도한 양옆 여백 제거
+     (412×915 · 360×700 모바일은 @media 밖 → 1px도 변화 없음)
+   · ② PC(≥1100px) 레키톡톡방 톡방 내용 폭 확장(방 1080→1320 · 메시지 920→1180)
+   · ③ 관리자 유리 패널 «▸ 운영 도구» 접기(<details>) 스타일
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ② PC 홈 캐러셀 — 화면 폭·높이를 채우는 큰 카드(접힘 모드 제외) ── */
+@media (min-width: 900px) {
+  html[data-rko="home"].rko-home-full:not(.rk841-kbhome) .tr-root[data-view="home"]:not([data-mode="collapsed"]) {
+    --rk816f-card-h: min(calc(70dvh - 84px), 620px) !important;
+    --rk816f-card-w: min(calc((var(--rk816f-card-h) - 56px) * 1.7778), calc((100vw - 220px) / 1.7)) !important;
+  }
+}
+
+/* ── ② PC 레키톡톡방 — 톡방 내용 폭을 넓게(1280 이하는 원래 폭 그대로) ── */
+@media (min-width: 1100px) {
+  #rk900Root .rk900-msgs { max-width: min(1180px, 100%); }
+  #rk900Root .rk900-rm, #rk900Root .rk900-dm { max-width: min(1320px, 100%); }
+}
+
+/* ── ③ 관리자 ▸ 운전 도구 — 기본 접힘 details ── */
+#glassPop details.tr-adm-fold > summary { list-style: none; cursor: pointer; }
+#glassPop details.tr-adm-fold > summary::-webkit-details-marker { display: none; }
+#glassPop details.tr-adm-fold > summary .tr-adm-arrow { display: inline-block; font-style: normal; transition: transform .15s; }
+#glassPop details.tr-adm-fold[open] > summary .tr-adm-arrow { transform: rotate(90deg); }
+#glassPop details.tr-adm-fold > summary span { margin-left: auto; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#glassPop details.tr-adm-fold[open] > summary span { background: #e0f2fe; border-color: #bae6fd; }
+#glassPop .tr-adm-fold-bd { display: flex; flex-direction: column; gap: 6px; padding-top: 5px; }
+#glassPop details.tr-adm-fold:not([open]) > .tr-adm-fold-bd { display: none; }

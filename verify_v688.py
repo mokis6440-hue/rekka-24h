@@ -226,7 +226,7 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "local"
     srv, url = serve()
     if mode == "live":
-        url = "https://mokis6440-hue.github.io/rekka-24h/index.html"
+        url = "https://rekka24h.kr/rekka-24h/index.html"
         srv.shutdown()
     try:
         run(url, mode)

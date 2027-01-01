@@ -407,7 +407,7 @@ function pxLink() {
     if (!j || !j.ok || !j.code) throw new Error('fail');
     rkPx.code = j.code;
     rkPx.at = j.at || Date.now();
-    rkPx.url = j.url || ('https://mokis6440-hue.github.io/rekka-24h/?loc=1&req=' + j.code);
+    rkPx.url = j.url || ('https://rekka24h.kr/rekka-24h/?loc=1&req=' + j.code);
     rkPx.hit = null;
     rkPx.busy = false;
     if (b) b.disabled = false;
