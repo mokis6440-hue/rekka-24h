@@ -1806,20 +1806,20 @@ tick();})();</script>
 <script src="assets/rk-v906-split99.js?v=906"></script>
 <!-- v906 — 91번 «내 정보 = 나만 보는 자동 관제 + 내 자료 모음»: 내 정보 맨 위에 관리자(4984)면 실시간 출동 관제(기사 위치+고객 위치 지도 · LIVE · 5초 자동 갱신)+내 자료 모음(청구·견적/작업일보/라이드 정산/출동 내역 1탭), 일반 사용자면 내 출동 현황(이 폰의 내 접수만) 자동 표시. 로컬 미리보기 전용. -->
 <link rel="stylesheet" href="assets/rk-v906-91myinfo.css?v=906">
-<script src="assets/rk-v906-91myinfo.js?v=922m"></script>
+<script src="assets/rk-v906-91myinfo.js?v=931"></script>
 <!-- v907 — 108·109번: 양방향 실시간 + 거짓 표시 0% + 바로출동 지도 30%:카드 70%·지도 터치 접힘 + 밝은 전체 상황실(거래처별 접이·3분할) + 기사님 화면 실제 지도 → rk-v907-dispatch.css · js ?v=907 -->
 <link rel="stylesheet" href="assets/rk-v907-dispatch.css?v=909">
 <script src="assets/rk-v907-dispatch.js?v=910"></script>
 <!-- v909 — ① #234558 «내 정보» 숫자만 바깥 큰 배지로(불빛 그대로) ② #234512 홈 캐러셀 관리자·작업중 카드(비용·결제 라인·현장 원스톱·대화방·레키로드뷰) 전부 내 정보 «관리자 전용 메뉴»로 이동·홈에서 삭제 → rk-v909-adminmove.css/js ?v=909 -->
 <link rel="stylesheet" href="assets/rk-v909-adminmove.css?v=909">
-<script src="assets/rk-v909-adminmove.js?v=929b"></script>
+<script src="assets/rk-v909-adminmove.js?v=931"></script>
 <!-- v909 — #234580 «모든지도 레키삭제»: 모든 지도 화면의 레키 핀·레키 아이콘·떠다니는 구슬(#rkOrb) 숨김 → 깨끗한 기본 지도 핀·도로만 → rk-v909-map.css/js ?v=909 -->
 <link rel="stylesheet" href="assets/rk-v909-map.css?v=911">
 <script src="assets/rk-v909-map.js?v=910"></script>
 <!-- v908 — 하단 4탭 «내 정보»: 사람 아이콘 몸통 안 접수 숫자 + 관제상황불빛 3단계(0건 기본 · 새 접수 주황 경고 pulse · 사고/2분 이상 미배정 빨강 긴급 pulse, 관리자 전용) · 상단 «🚨 새 접수 N건» 알약·홈 버튼 숫자 숨김(중복 0) → rk-v907-dispatch.css/js ?v=908 -->
 <!-- v910 — 정리(로컬 미리보기 · 배포 없음): A 유튜브 «전체» 영상 꽉 채움·빗줄기 홈 한정·«반반으로» 중복 제거·떠다니는 파란1/주황자물쇠 버튼 전 화면 삭제 · B 척척이 오후점검(말풍선 첫 글자 잘림·빈 원 아바타) · D 내 정보(가입·사용설명서 접힘·연락처 → 관리자 영역 · 불편사항 헤더 알약 · 화면 설정 · 홈 상단 바 숨김 · 점등) → rk-v910-cleanup.css · js -->
 <link rel="stylesheet" href="assets/rk-v910-cleanup.css?v=910">
-<script src="assets/rk-v910-cleanup.js?v=929b"></script>
+<script src="assets/rk-v910-cleanup.js?v=931"></script>
 <!-- v912 — ① 대화방 미니 지도·업체 카드(생 URL 노출 0 · 업체명·거리·전화·길안내 · [크게 보기]/[네이버 지도]/[구글 지도]) ② 115번 음성 화면 정리(상단 줄·파형 삭제 · 레키 글씨 하단 이동 · 여러 줄 자막 · 딥 네이비 블루 답변 · 핀치 줌 · 엔진 라이트 불빛) ③ 눈검수 결함(상단 레키 얼굴 · «답변 쓰는 중» 알약 겹침 · 지명 오타/«아니,» 검색 가로채기 가드) — 로컬 미리보기 전용 · 푸시·배포 없음 → rk-v912-chatmini.css · js -->
 <link rel="stylesheet" href="assets/rk-v912-chatmini.css?v=912">
 <script src="assets/rk-v912-chatmini.js?v=912"></script>
@@ -1845,7 +1845,7 @@ tick();})();</script>
 <!-- v918 — 관제 지도·알림 문자·통화 기록(123·144~148)(로컬 미리보기 전용 · 푸시·배포 없음): 123 음성 통화 종료 후 사용자 발화+레키 답변을 초 단위(HH:MM:SS) 실제 말풍선으로 채팅 기록 저장·표시(«📞 음성 통화 · HH:MM:SS · 4건» 머리줄 · localStorage · 새로고침 유지) · 144 관리자 전국 관제 지도(4유형 색 구분 · 고객·기사 위치) + 상황실·CCTV 3채널 전체 화면 · 145 고객 한 화면 지도(내 위치 + 오는 차 방향 · 상황실 비노출) · 146 17개 시·도 고유 색 경계선 + 드릴다운(서울 구→동 · 시·군→읍·면 · 미배정·긴급 맨 위 → 접수 순 · 다시 탭/뒤로가기 LIFO) · 147 미배정 탭·3분 경과 알림 배지·배너(사장님 010-8753-4982) + 솔라피 알림 대기열(실발송 0) + «안 잡힌 거 있어?» 조회 훅 · 148 출동 문자 초안 자동(기사·차종·번호판·연락처) + [문자 보내기] 1탭 대기열 + «보내» 음성 훅 + 기사 미응답 시 다음 순위 자동 전화(1599-4984 발신 표기)·관제 문자 동시 큐 미리보기 → rk-v918-geo.js · rk-v918-control-sms.css · js -->
 <link rel="stylesheet" href="assets/rk-v918-control-sms.css?v=918">
 <script src="assets/rk-v918-geo.js?v=918"></script>
-<script src="assets/rk-v918-control-sms.js?v=926"></script>
+<script src="assets/rk-v918-control-sms.js?v=931"></script>
 <!-- v919 — 멀티 AI 병렬 라우터(56·125~127)(로컬 미리보기 전용 · 푸시·배포 없음): 125 카테고리별 판독 AI 배정표 + 126 한 사진 2~4개 AI 동시 병렬 판독(Promise.allSettled) + 127 문서 작성·분석·자동 계산 Claude·Gemini·GPT 3사 병렬 비교 → 통합 판독 카드 UI(병렬 AI 출처 칩: AI 이름 · ₩원 · X.X초 · 실패 사유 + 통합 요약 + 각 AI 원문 펼치기 LIFO · Gemini 무료등급 주의 배지 · 뒤로가기 단계별) → rk-v919-multi-ai.css · js -->
 <link rel="stylesheet" href="assets/rk-v919-multi-ai.css?v=919">
 <script src="assets/rk-v919-multi-ai.js?v=919b"></script>
@@ -1860,20 +1860,20 @@ tick();})();</script>
 <script src="assets/rk-v923-presets.js?v=929"></script>
 <!-- v924 — 203번 경쟁사 장점 6종 독자 구현(로컬 미리보기 전용 · 푸시·배포 없음 · 실발송/실과금 0): ① 결재함 한 방 승인(rk924_approvals_v1 · 승인→승인됨(대기열 적재·실발송 0)/보류/삭제 2회 확인 · 미승인 빨간 배지 · 내 정보 아코디언 + ≡ 전체 «📬 결재함» 타일) ② 부재중 자동 안내 문자(ON/OFF · 야간 차단 21:00~08:00 · 같은 번호 1일 1회 · 문구 편집 · 미리보기 · 설정 저장됨·고정 IP 연동 후 자동 발송) ③ 내 정보 보안 방패 한눈 그림(① 폰 안 보관 ② AI 전달 ③ AI 미전송) ④ 아침 6시 자동 점검(ON/OFF · 점검 3종 · 지금 모의 점검 → 결과 카드 · 미리보기) ⑤ 말 한마디 1줄 체인(견적→문자→세금계산서 초안→결재함 · window.__rkV924.runChain · 톡방/음성 훅) ⑥ 월 요금 기준표 참고 줄 → rk-v924-bench203.css · js -->
 <link rel="stylesheet" href="assets/rk-v924-bench203.css?v=924">
-<script src="assets/rk-v924-bench203.js?v=924"></script>
+<script src="assets/rk-v924-bench203.js?v=931"></script>
 <!-- v925 — 전수조사 9건(202) + 홈택스·208·209 + 스티어링(관리자 버튼 · 상태등 슬림 · 카메라 갤러리/스트림 복구) 로컬 수리 (로컬 전용 · 배포 없음) → rk-v925-auditfix.css · js -->
 <link rel="stylesheet" href="assets/rk-v925-auditfix.css?v=925">
-<script src="assets/rk-v925-auditfix.js?v=929b"></script>
+<script src="assets/rk-v925-auditfix.js?v=931"></script>
 <!-- v926 — 톡방 다이어트 · «레키 외출 중» 문패 · 내 도장 · 1km 정밀 · 파스텔 지도 · 카메라 분석글 (로컬 전용 · 푸시/배포 없음) -->
 <link rel="stylesheet" href="assets/rk-v926-polish.css?v=926">
 <script src="assets/rk-v926-polish.js?v=926"></script>
 <!-- v926 — 내 레키폼 · (주)하나전기(로컬 전용 · 푸시/배포 없음 · 외부 전송 0): 본인 계정(010-2215-6150 · 목진석) 또는 관리자(PIN 4984)일 때만 «내 정보»에 «내 레키폼 · (주)하나전기» 접힘 카드 표시(일반 고객·비회원 0%) · ✏️ 수정·저장(localStorage rk_rekiform_hanajungi_v1 → hanajungi/index.html 자동 덮어씀) · 🌐 페이지 열기 · 🎬 15초 영상 보기 · ↩ 기본값 복원(2회 확인) → rk-v926-hanajungi.css · js -->
 <link rel="stylesheet" href="assets/rk-v926-hanajungi.css?v=926">
-<script src="assets/rk-v926-hanajungi.js?v=929"></script>
+<script src="assets/rk-v926-hanajungi.js?v=931"></script>
 <!-- v927 — 236번 CCTV 4창·뉴스·겹침·숫자 로컬 수리(로컬 전용 · 푸시·배포 없음): ① 도로 CCTV 세로 5분할 동시 재생 최대 4창 제한(나머지 칸 «클릭해서 보기» 순차 대기 카드 · 단건 오류 «영상이 잠시 연결되지 않아요» + ↻ 다시 시도) ② «실시간 뉴스» 타일 무반응 수리(KBS·YTN·연합뉴스TV 공식 라이브 한 자리 화면 #rk927News) ③ 겹침 해소(전체 메뉴 ✕↔[전체] · 만능 카메라 닫기↔[전체] · 로드뷰 톡 소리↔앞길 CCTV → html.rk927-topoff) + 전체 메뉴 머리말 개수 동적 계산(실제 타일 64개) → talk-mode.js · rk-v869-cctv-snap.css/js · rk-v927-fix236.css · js ?v=927 -->
 <!-- v927 추가(지시 238·239·240) — 238 음성대화방(자막 레키 원형 아래·하단 LED+글씨 1개 상태 알약·가운데 비움) · 239 레키 톡방 머리 정리(중앙 원·문패 삭제 · 구슬 레키 가운데 대기·자유 드래그·쉬면 중앙 복귀) · 240 내 정보 맨 위 원터치 서류 3버튼(구난·특수작업 동의서 · 표준 요금표 · 표준 요금 계산서) -->
 <link rel="stylesheet" href="assets/rk-v927-fix236.css?v=927">
-<script src="assets/rk-v927-fix236.js?v=929b"></script>
+<script src="assets/rk-v927-fix236.js?v=931"></script>
 <!-- v928 — 240번 3단 상태 모션·라이트 링 동기화(듣는중 눈 빼꼼 · 생각중 턱 괴고 고민+깜빡임+중얼+호박 링 · 실행중 노트북+헤드셋+경광등+황색 헤드라이트+타이핑+주황 링) + 알파 모션 22종 상황별 순환 · 241번 톡방 사진 말풍선(오른쪽 42% · 2×2/3×3 바둑판 · 오후 1:59 · 방금 읽음 · 터치 100% 확대/핀치/뒤로 LIFO) · 화물차 기사 vs 렉카 기사 화면 분리(내 정보 역할 탭 + 톤수·거리별 운송료 174 조회) (로컬 전용 · 푸시/배포 없음) → rk-v928-motion-chat.css · js ?v=928 -->
 <link rel="stylesheet" href="assets/rk-v928-motion-chat.css?v=928">
 <script src="assets/rk-v928-motion-chat.js?v=929b"></script>
