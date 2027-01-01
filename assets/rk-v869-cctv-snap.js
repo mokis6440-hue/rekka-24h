@@ -36,6 +36,9 @@
   var REC_BLOCK_MSG = '최대 2칸까지 동시 녹화할 수 있어요.';
   var MAX_REC = 2;
   var MAX_SLOTS = 5;
+  /* v927 (236번) — 동시 재생 최대 4창. 15창(3구간×5칸)을 한꺼번에 붙이면 스트림이 몰려 502·지연이 났다
+     → 지금 보는 구간에서 4칸만 라이브 연결, 나머지는 «클릭해서 보기» 대기 카드(순차 대기) */
+  var MAX_LIVE = 4;
   var FRESH_MS = 120000;
   /* v879 — 고속도로 CCTV 「불러오는 중…」 멈춤 수리: ITS 응답 지연 시 10초 타임아웃 → 자동 1회 재시도 → 저장된 목록/다시 시도 안내 */
   var HW_CACHE_KEY = 'rk869_hw_cache_v1';
@@ -76,6 +79,7 @@
     recSavedOk: 0, lastSaveToastAt: 0, lastSaveToastText: '',
     fs: { open: false, sec: '', slot: -1, name: '', hls: null },
     rotates: 0, opens: 0, closes: 0, fsOpens: 0, fsCloses: 0, secChanges: 0,
+    liveWakes: 0, liveEvicts: 0, liveBlocked: 0,
     roomHold: false,   /* v917 — 대화방·음성방 안에서 화면 전환 없이 이 CCTV 오버레이만 띄우는 홀드(0겹 LIFO) */
     toastTimer: 0, scrollRaf: 0
   };
@@ -106,7 +110,12 @@
       + '</div>'
       + '<div class="rk869-wait" hidden>불러오는 중…</div>'
       + '<div class="rk869-empty"><span>' + esc(EMPTY_MSG) + '</span></div>'
-      + '<div class="rk869-dead" hidden role="status"><span class="rk869-deadtx">영상이 나오지 않아요</span><button type="button" class="rk869-vretry" data-rk869-vretry="1">↻ 다시 시도</button></div>'
+      + '<div class="rk869-wait4" hidden role="button" aria-label="대기 중인 CCTV — 눌러서 보기">'
+      +   '<span class="rk869-wait4-play" aria-hidden="true">▶</span>'
+      +   '<b class="rk869-wait4-t">클릭해서 보기</b>'
+      +   '<em class="rk869-wait4-s">순차 대기 · 동시 4창</em>'
+      + '</div>'
+      + '<div class="rk869-dead" hidden role="status"><span class="rk869-deadtx">영상이 잠시 연결되지 않아요</span><span class="rk869-deadsub">잠시 후 ↻ 다시 시도를 눌러 주세요</span><button type="button" class="rk869-vretry" data-rk869-vretry="1">↻ 다시 시도</button></div>'
       + '<div class="rk869-cap" hidden><span class="rk869-name"></span><span class="rk869-dist"></span></div>'
       + '<span class="rk869-recbadge" hidden><i></i><b>REC 00:00</b></span>'
       + '<button type="button" class="rk869-expand" data-rk869-expand="1" aria-label="전체화면으로 보기" hidden>⤢</button>'
@@ -220,6 +229,8 @@
       var tile = t.closest('.rk869-tile');
       if (tile) {
         var slot = Number(tile.getAttribute('data-rk869-slot'));
+        /* v927 — «클릭해서 보기» 대기 카드: 누르면 그 칸을 연결(라이브 4창 제한 안에서 자리 바꿈) */
+        if (tile.getAttribute('data-wait4') === '1' && tile.__item) { e.preventDefault(); wakeTile(tile); return; }
         if (slot > 0) { e.preventDefault(); rotate(tileSec(tile), slot); } /* 작은 칸 1탭 = 위 큰 화면과 교대 */
         return;
       }
@@ -365,6 +376,7 @@
   /* ── 5. 타일 렌더 ─────────────────────────────────────────────────────── */
   function renderSection(sec) {
     for (var i = 0; i < MAX_SLOTS; i++) renderTile(sec, i);
+    if (sec === curSec()) syncLive();   /* v927 — 지금 구간에서 라이브 4창만 골라 붙인다 */
   }
 
   function renderTile(sec, slot) {
@@ -386,6 +398,8 @@
       tile.setAttribute('data-empty', '1');
       tile.removeAttribute('data-ready');
       tile.removeAttribute('data-dead');
+      tile.__live = false;
+      paintWait4(tile, false);
       if (capEl) capEl.hidden = true;
       if (nameEl) nameEl.textContent = '';
       if (distEl) distEl.textContent = '';
@@ -416,8 +430,104 @@
     if (distEl) distEl.textContent = (it.distKm != null && it.distKm !== '' && isFinite(Number(it.distKm))) ? (Number(it.distKm) + 'km') : '';
     if (recBtn) { recBtn.hidden = false; recBtn.setAttribute('aria-label', S.rec[recKey(sec, slot)] ? '녹화 정지' : '이 칸 녹화'); }
     if (expBtn) expBtn.hidden = false;
-    /* 보이는 구간만 영상 로딩 */
-    if (S.on && sec === curSec()) attachTile(tile, it);
+    /* 보이는 구간만 영상 로딩 — v927 (236번) 동시 재생 최대 4창 제한:
+       지금 «라이브» 로 뽑힌 칸만 붙이고, 나머지는 syncLive 가 «클릭해서 보기» 대기 카드로 둔다 */
+    if (S.on && sec === curSec()) {
+      tile.__item = it;
+      if (tile.__live) { paintWait4(tile, false); attachTile(tile, it); }
+      else { detachTile(tile); paintWait4(tile, true); }
+    }
+  }
+
+  /* ══ v927 (236번) — CCTV 멀티뷰 동시 재생 최대 4창 제한 ═══════════════════════
+     · 15창(3구간×5칸)을 한꺼번에 붙이면 스트림이 몰려 502·24초 지연 → 지금 보는 구간에서
+       최대 4칸만 라이브로 연결하고 나머지 칸은 «클릭해서 보기» 대기 카드(순차 대기)로 둔다.
+     · 대기 카드를 누르면 그 칸을 연결하고, 녹화 중이 아닌 라이브 칸 중 가장 작은 칸 1개를 대기로 돌린다.
+     · 다른 구간으로 넘기면 «녹화 중»인 칸만 남기고 연결을 끊는다(동시 연결 4창 안으로). ══════════ */
+  function tileRecording(tile) {
+    if (!tile) return false;
+    var sec = tileSec(tile), slot = Number(tile.getAttribute('data-rk869-slot'));
+    return !!S.rec[recKey(sec, slot)];
+  }
+  function liveTilesAll() {
+    var out = [];
+    SECS.forEach(function (s) { (S.tilesBySec[s.k] || []).forEach(function (t) { if (t.__live) out.push(t); }); });
+    return out;
+  }
+  function liveNames() {
+    return liveTilesAll().map(function (t) { return (t.__item && t.__item.name) || ''; });
+  }
+  function sortedTiles(sec) {
+    return (S.tilesBySec[sec] || []).slice().sort(function (a, b) { return Number(a.getAttribute('data-rk869-slot')) - Number(b.getAttribute('data-rk869-slot')); });
+  }
+  function paintWait4(tile, on) {
+    if (!tile) return;
+    var w = q('.rk869-wait4', tile);
+    var eb = q('.rk869-expand', tile), rb = q('.rk869-recbtn', tile);
+    if (on) {
+      tile.setAttribute('data-wait4', '1');
+      if (w) w.hidden = false;
+      if (eb) eb.hidden = true;
+      if (rb) rb.hidden = true;
+      try { tile.setAttribute('aria-label', ((tile.__item && tile.__item.name) || 'CCTV') + ' — 대기 중 · 눌러서 보기'); } catch (e0) {}
+    } else {
+      tile.removeAttribute('data-wait4');
+      if (w) w.hidden = true;
+      if (tile.__item) { if (eb) eb.hidden = false; if (rb) rb.hidden = false; }
+      try {
+        var sl = Number(tile.getAttribute('data-rk869-slot'));
+        tile.setAttribute('aria-label', sl === 0 ? '메인 화면' : '작은 화면 ' + sl);
+      } catch (e1) {}
+    }
+  }
+  function syncLive() {
+    if (!S.on) return false;
+    var sec = curSec();
+    /* 다른 구간은 «녹화 중»인 칸만 남기고 연결을 끊는다 */
+    SECS.forEach(function (s) {
+      if (s.k === sec) return;
+      (S.tilesBySec[s.k] || []).forEach(function (t) {
+        if (t.__live && !tileRecording(t)) { t.__live = false; detachTile(t); paintWait4(t, true); }
+      });
+    });
+    var n = liveTilesAll().length;
+    sortedTiles(sec).forEach(function (t) {
+      if (!t.__item) { t.__live = false; paintWait4(t, false); return; }
+      if (t.__live) { paintWait4(t, false); attachTile(t, t.__item); return; }
+      if (n < MAX_LIVE) { t.__live = true; n++; paintWait4(t, false); attachTile(t, t.__item); }
+      else { paintWait4(t, true); }
+    });
+    try { window.__rk869Live = { max: MAX_LIVE, n: liveTilesAll().length, names: liveNames(), wakes: S.liveWakes || 0, evicts: S.liveEvicts || 0 }; } catch (e2) {}
+    applyPlayback();
+    return true;
+  }
+  function wakeTile(tile) {
+    if (!tile || !tile.__item || tile.__live) return false;
+    var sec = tileSec(tile);
+    if (sec !== curSec()) return false;
+    if (liveTilesAll().length >= MAX_LIVE) {
+      var cands = liveTilesAll().filter(function (t) { return tileSec(t) === sec && t !== tile && !tileRecording(t); })
+        .sort(function (a, b) { return Number(b.getAttribute('data-rk869-slot')) - Number(a.getAttribute('data-rk869-slot')); });
+      var out = cands[0];
+      if (!out) {
+        S.liveBlocked = (S.liveBlocked || 0) + 1;
+        try { toast('지금은 다른 칸을 녹화 중이라 바꿀 수 없어요 — 녹화를 멈춘 뒤 다시 눌러 주세요'); } catch (e0) {}
+        return false;
+      }
+      out.__live = false;
+      detachTile(out);
+      paintWait4(out, true);
+      S.liveEvicts = (S.liveEvicts || 0) + 1;
+      try { window.__rk869Evicted = { name: (out.__item && out.__item.name) || '', at: now() }; } catch (e1) {}
+    }
+    tile.__live = true;
+    paintWait4(tile, false);
+    attachTile(tile, tile.__item);
+    applyPlayback();
+    S.liveWakes = (S.liveWakes || 0) + 1;
+    try { toast('「' + ((tile.__item && tile.__item.name) || 'CCTV') + '」 연결 — 동시 재생은 최대 4창이에요'); } catch (e2) {}
+    try { window.__rk869Woke = { name: (tile.__item && tile.__item.name) || '', at: now(), n: liveTilesAll().length }; } catch (e3) {}
+    return true;
   }
 
   /* ══ v881 (95번) — CCTV 검은 화면 폴백: 타일이 에러·무프레임(검정)으로 멈추면
@@ -494,15 +604,31 @@
       v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
       /* 녹화(캔버스 캡처)가 막히지 않게 CORS 로 읽는다 — 워커 스트림은 Access-Control-Allow-Origin: * 를 준다 */
       try { v.crossOrigin = 'anonymous'; } catch (eC) {}
+      try { window.__rk927Own = 1; } catch (eOwn0) {}
       if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
         try {
           var h = new window.Hls({ capLevelToPlayerSize: true });
           h.loadSource(it.stream); h.attachMedia(v);
           tile.__hls = h;
+          /* v927 (236번) — 단건 오류(502·차단 등) 빠른 안내: hls 치명적 오류면 7초 기다리지 않고 바로
+             «영상이 잠시 연결되지 않아요 + ↻ 다시 시도» 폴백 카드를 띄운다 */
+          try {
+            if (typeof h.on === 'function' && window.Hls.Events && window.Hls.Events.ERROR) {
+              h.on(window.Hls.Events.ERROR, function (ev, data) {
+                try {
+                  if (!data || !data.fatal) return;
+                  if (tile.__hls !== h) return;
+                  clearTileWatch(tile);
+                  paintTileDead(tile, true, data.type === 'networkError' ? 'net' : 'error');
+                } catch (eHf0) {}
+              });
+            }
+          } catch (eHf1) {}
         } catch (eH) { try { v.src = it.stream; } catch (eH2) {} }
       } else {
         try { v.src = it.stream; } catch (eV) {}
       }
+      try { window.__rk927Own = 0; } catch (eOwn1) {}
       try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
       try { tile.__ct0 = v.currentTime || 0; } catch (eCt0) {}
       /* v881 (95번) — 7초 안에 첫 프레임(videoWidth>0·재생 진행)이 없으면 검은 화면 폴백 */
@@ -523,7 +649,7 @@
         var slotN = Number(tile.getAttribute('data-rk869-slot'));
         var recOn = !!S.rec[recKey(s.k, slotN)];
         var showSec = (s.k === cur) && !S.fs.open;
-        var play = !!it && it.kind !== 'img' && !v.hidden && (showSec || recOn);
+        var play = !!it && !!tile.__live && it.kind !== 'img' && !v.hidden && (showSec || recOn);
         if (play) {
           try { if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e0) {}
         } else {
@@ -925,6 +1051,7 @@
         v.hidden = false;
         try { v.crossOrigin = 'anonymous'; } catch (eC0) {}
         try { if (S.fs.hls) { S.fs.hls.destroy(); S.fs.hls = null; } } catch (e2) {}
+        try { window.__rk927Own = 1; } catch (eOwn2) {}
         if (it.kind === 'hls' && window.Hls && window.Hls.isSupported && window.Hls.isSupported()) {
           try {
             S.fs.hls = new window.Hls({ capLevelToPlayerSize: true });
@@ -933,6 +1060,7 @@
         } else {
           try { v.src = it.stream; } catch (e3) {}
         }
+        try { window.__rk927Own = 0; } catch (eOwn3) {}
         try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e4) {}
       }
     }
@@ -1051,6 +1179,9 @@
       toast: (function () { var t = id('rk869Toast'); return { on: !!(t && t.classList.contains('is-on')), text: t ? (t.textContent || '') : '' }; })(),
       rotates: S.rotates || 0, opens: S.opens || 0, closes: S.closes || 0, retries: S.retries || 0,
       deadN: qa('.rk869-sec[data-rk869-sec="hw"] .rk869-tile[data-dead="1"]').length,
+      /* v927 (236번) 동시 재생 4창 제한 상태 */
+      liveMax: MAX_LIVE, liveN: liveTilesAll().length, liveNames: liveNames(),
+      wait4N: qa('.rk869-tile[data-wait4="1"]').length, liveWakes: S.liveWakes || 0, liveEvicts: S.liveEvicts || 0, liveBlocked: S.liveBlocked || 0,
       fsOpens: S.fsOpens || 0, fsCloses: S.fsCloses || 0, secChanges: S.secChanges || 0,
       scrollTop: 0, secH: 0, snapType: '', snapAlign: '', snapStop: '',
       htmlCls: html.className
@@ -1087,6 +1218,8 @@
           recText: badge ? String(badge.textContent || '').trim() : '',
           recBadgeHidden: badge ? badge.hidden : null,
           waitShown: wait ? !wait.hidden : false,
+          wait4: tile.getAttribute('data-wait4') === '1',
+          live: !!tile.__live,
           emptyShown: emp ? !emp.hidden : false,
           emptyText: emp ? String((q('span', emp) || {}).textContent || '').trim() : '',
           expandHidden: expb ? expb.hidden : null, recBtnHidden: rb ? rb.hidden : null

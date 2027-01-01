@@ -10706,8 +10706,14 @@
     folderArc.addEventListener('click', function (e) { if (Date.now() - arcSwipedAt < 380) { try { e.preventDefault(); e.stopPropagation(); } catch (eAsw) {} } }, true);
     try { window.__talkArcState = arcState; } catch (e0) {}
   }
+  /* v927 (236번) — 머리말·설명 개수는 «실제 그려지는 타일 수»(관리자 전용 숨김 «본 앱 열기» 제외)로 동적 계산 */
+  function glassFolderVisCount(f) {
+    var n = 0;
+    try { f.groups.forEach(function (g) { n += glassVisibleItems(g.items).length; }); } catch (e0) {}
+    return n;
+  }
   function glassFolderChipHtml(f, fi) {
-    return '<button type="button" class="tr-mqf" data-folder="' + fi + '" aria-label="' + esc(f.name) + ' 유리 폴더 열기 — ' + f.total + '개">'
+    return '<button type="button" class="tr-mqf" data-folder="' + fi + '" aria-label="' + esc(f.name) + ' 유리 폴더 열기 — ' + glassFolderVisCount(f) + '개">'
       + '<span class="tr-fico tr-fico-sm" aria-hidden="true">' + glassMiniSet(f.preview) + '</span>'
       + '<b>' + esc(f.name) + '</b></button>';
   }
@@ -10853,14 +10859,17 @@
     glassPopTabs.hidden = false;
     glassPopTabs.innerHTML = glassTabs(fi == null ? -1 : fi);
     if (isAll) {
-      glassPopHd.innerHTML = glassHead(glassMiniSet(GLASS_FOLDERS[0].preview), '전체 메뉴',
-        '유리 폴더 ' + GLASS_FOLDERS.length + '개 · ' + allMenuTotal() + '개 + 🔒 관리자 ' + adminTotal() + '개', {});
-      var body = '';
+      /* v927 (236번) — 머리말 «65개» 와 실제 타일 수(비관리자 64개 · 관리자 65개)가 달라서
+         머리말·폴더 개수를 «실제 그려지는 타일 수»로 동적 자동 계산한다 */
+      var body = '', visAllN = 0;
       GLASS_FOLDERS.forEach(function (f, i) {
         var fits = glassVisibleItems([].concat.apply([], f.groups.map(function (g) { return g.items; })));
+        visAllN += fits.length;
         body += '<div class="tr-gfold" data-gfold="' + i + '"><div class="tr-gfold-hd"><b>' + esc(f.name) + '</b><span>' + fits.length + '</span><em>' + esc(f.sub) + '</em></div>'
           + glassGrid(fits) + '</div>';
       });
+      glassPopHd.innerHTML = glassHead(glassMiniSet(GLASS_FOLDERS[0].preview), '전체 메뉴',
+        '유리 폴더 ' + GLASS_FOLDERS.length + '개 · ' + visAllN + '개 + 🔒 관리자 ' + adminTotal() + '개', {});
       body += '<button type="button" class="tr-gadmteaser" data-gtab="4">'
         + '<span class="tr-gico" aria-hidden="true" style="--g1:#64748b;--g2:#0f172a"><svg class="tr-ic" aria-hidden="true"><use href="#i-lock"/></svg></span>'
         + '<span><b>🔒 관리자</b><i>' + (state.adminUnlocked ? '비밀번호 확인됨 · 출동 관제·청구·견적·정산·광고현황 ' : '비밀번호 확인 뒤 열려요 · ') + adminTotal() + '개</i></span>'
@@ -10868,7 +10877,7 @@
       glassPopBody.innerHTML = body;
     } else if (GLASS_FOLDERS[fi]) {
       var f = GLASS_FOLDERS[fi];
-      glassPopHd.innerHTML = glassHead(glassMiniSet(f.preview), f.name, f.total + '개 · ' + f.sub, {});
+      glassPopHd.innerHTML = glassHead(glassMiniSet(f.preview), f.name, glassFolderVisCount(f) + '개 · ' + f.sub, {});
       glassPopBody.innerHTML = glassSectionsHtml(f);
     } else {
       /* fi === 4 🔒 관리자 */
@@ -11207,6 +11216,10 @@
     return false;
   }
   function liveNewsMenuOpen() {
+    /* v927 (236번) — «실시간 뉴스» 타일 무반응 수리:
+       예전엔 이미 열린 유리 폴더를 다시 그려서(rkStack 길이 그대로) 바깥 클릭 핸들러가 패널을 닫아 홈으로 튀었다.
+       → rk-v927-fix236.js 의 «실시간 뉴스» 전용 화면(KBS · YTN · 연합뉴스TV 라이브 한 자리)으로 연결한다. */
+    try { if (window.__rkV927 && typeof window.__rkV927.openLiveNews === 'function' && window.__rkV927.openLiveNews()) return true; } catch (eLN927) {}
     /* 실시간 뉴스 아이콘 · 실시간 티비방송 선택 — 방송·정보 «더보기» 패널의 실시간 티비방송 칸을 바로 띄운다 */
     try { if (arcState.open) closeFolderArc(true); } catch (e0) {}
     openGlassPanel(2, true);

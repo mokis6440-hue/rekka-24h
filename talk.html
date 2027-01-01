@@ -1405,7 +1405,7 @@ tick();})();</script>
 <script src="assets/boot/m56854.js?v=824"></script>
 <script src="assets/report-v611.js?v=906"></script>
 <script src="assets/rk-command-router-v848.js?v=915"></script>
-<script src="assets/talk-mode.js?v=926"></script>
+<script src="assets/talk-mode.js?v=927"></script>
 <script src="assets/rk-talk-cam-v803.js?v=906"></script>
 <!-- v815t — 통합 바로출동 관제(3화면 마법사 · 3택 시트 · 3차 반경 레이더 · 상황실 4984) -->
 <script src="assets/rk-dispatch-v815t.js?v=906"></script>
@@ -1677,8 +1677,8 @@ tick();})();</script>
 <link rel="stylesheet" href="assets/rk-v868-chat-minimal.css?v=897">
 <script src="assets/rk-v868-chat-minimal.js?v=926"></script>
 <!-- v869 — 69번 도로 CCTV 세로 자석 스냅 5분할: 고속도로→전용도로→시내도로 한 화면 한 구간(scroll-snap-type:y mandatory) · 큰1+작은4(작은 칸 1탭=메인 교대 · ⤢ 전용 버튼만 전체화면) · 최대 2칸 동시 녹화(빨간 ● REC 타이머 · 3번째 제한 토스트) · 빈 칸 «이 구간은 영상이 없어요.» → rk-v869-cctv-snap.css · rk-v869-cctv-snap.js -->
-<link rel="stylesheet" href="assets/rk-v869-cctv-snap.css?v=906">
-<script src="assets/rk-v869-cctv-snap.js?v=925"></script>
+<link rel="stylesheet" href="assets/rk-v869-cctv-snap.css?v=927">
+<script src="assets/rk-v869-cctv-snap.js?v=927"></script>
 <!-- v879 — 도로 CCTV 5분할 고속도로 「불러오는 중…」 멈춤 수리: 10초 타임아웃 + 자동 재시도 1회 + 최근 성공 목록(10분) localStorage 선표시 + [↻ 다시 시도] 안내 띠 -->
 <!-- v868.1 — 핫픽스 10항목: ① 3/3 겹침 0 ② ← 뒤로 터치 ③ 상단 사각 긴 막대 1개([←]📍[●LIVE][🔊]) ④ 산소방울 1개만 ⑤ 🔊 아이콘 토글(켤 때 미리듣기 1회) ⑥ 제목 윗선 클리핑 ⑦ 홈 3모드 탭 여백 ⑧ 홈 입력창 우측 [마이크] ⑨ 56번 진동·소리 훅 ⑩ 최신 아이콘·이미지 → rk-v8681-hotfix.css · rk-v8681-hotfix.js (로컬 미리보기 전용) -->
 <link rel="stylesheet" href="assets/rk-v8681-hotfix.css?v=8681">
@@ -1870,5 +1870,9 @@ tick();})();</script>
 <!-- v926 — 내 레키폼 · (주)하나전기(로컬 전용 · 푸시/배포 없음 · 외부 전송 0): 본인 계정(010-2215-6150 · 목진석) 또는 관리자(PIN 4984)일 때만 «내 정보»에 «내 레키폼 · (주)하나전기» 접힘 카드 표시(일반 고객·비회원 0%) · ✏️ 수정·저장(localStorage rk_rekiform_hanajungi_v1 → hanajungi/index.html 자동 덮어씀) · 🌐 페이지 열기 · 🎬 15초 영상 보기 · ↩ 기본값 복원(2회 확인) → rk-v926-hanajungi.css · js -->
 <link rel="stylesheet" href="assets/rk-v926-hanajungi.css?v=926">
 <script src="assets/rk-v926-hanajungi.js?v=926"></script>
+<!-- v927 — 236번 CCTV 4창·뉴스·겹침·숫자 로컬 수리(로컬 전용 · 푸시·배포 없음): ① 도로 CCTV 세로 5분할 동시 재생 최대 4창 제한(나머지 칸 «클릭해서 보기» 순차 대기 카드 · 단건 오류 «영상이 잠시 연결되지 않아요» + ↻ 다시 시도) ② «실시간 뉴스» 타일 무반응 수리(KBS·YTN·연합뉴스TV 공식 라이브 한 자리 화면 #rk927News) ③ 겹침 해소(전체 메뉴 ✕↔[전체] · 만능 카메라 닫기↔[전체] · 로드뷰 톡 소리↔앞길 CCTV → html.rk927-topoff) + 전체 메뉴 머리말 개수 동적 계산(실제 타일 64개) → talk-mode.js · rk-v869-cctv-snap.css/js · rk-v927-fix236.css · js ?v=927 -->
+<!-- v927 추가(지시 238·239·240) — 238 음성대화방(자막 레키 원형 아래·하단 LED+글씨 1개 상태 알약·가운데 비움) · 239 레키 톡방 머리 정리(중앙 원·문패 삭제 · 구슬 레키 가운데 대기·자유 드래그·쉬면 중앙 복귀) · 240 내 정보 맨 위 원터치 서류 3버튼(구난·특수작업 동의서 · 표준 요금표 · 표준 요금 계산서) -->
+<link rel="stylesheet" href="assets/rk-v927-fix236.css?v=927">
+<script src="assets/rk-v927-fix236.js?v=927"></script>
 </body>
 </html>
