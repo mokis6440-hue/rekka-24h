@@ -128,8 +128,10 @@
       b.innerHTML = '<span class="rk914-ha-ic" aria-hidden="true">' + IC.menu3 + '</span><span>전체</span>';
       b.addEventListener('click', function (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
-        /* v914 보정 — 카드 안 #rk823AllBtn 을 .click() 하면 카드 캡처 핸들러가 접수 창(#rk67)을 가로챈다
-           → «전체 메뉴» 는 __rk823.openAll() 로 바로 연다 (실패시에만 옛 버튼 클릭) */
+        /* v929 (248 P1-2) — 홈 [≡ 전체] 칩은 새 유리폴더 전체 메뉴(64타일 glassPop)를 연다.
+           (옛 120칸 바둑판 #rk823All 로 가던 경로를 유리폴더 openAllMenu('all') 로 교체 · 실패 시에만 옛 경로) */
+        var T92 = window.__talk;
+        if (T92 && typeof T92.openAllMenu === 'function') { try { T92.openAllMenu('all'); return; } catch (e92a) {} }
         var p823 = window.__rk823;
         if (p823 && typeof p823.openAll === 'function') { try { p823.openAll(); return; } catch (e1) {} }
         var a = id('rk823AllBtn'); if (a) a.click();

@@ -293,8 +293,17 @@
       var kids = idb.children;
       for (var i = 0; i < kids.length; i++) {
         var k = kids[i];
-        if (k.style.getPropertyValue('display') !== 'none' || k.style.getPropertyPriority('display') !== 'important') {
-          k.style.setProperty('display', 'none', 'important');
+        /* v929 (249-1) — 239번에 숨겼던 머리줄을 되돌린다: 레키 아바타(img)와 «레키» 이름 칩(.rk71-id-tx)은 항상 보이게 */
+        if (k.style.getPropertyValue('display') === 'none' && k.style.getPropertyPriority('display') === 'important') {
+          k.style.removeProperty('display');
+        }
+      }
+      /* «온라인» 상태 줄만 숨기고 «레키» 이름·«레키 외출 중» 문패·고속 모드 배지는 그대로 보인다 */
+      var sp = q('.rk71-id-tx > span', idb);
+      if (sp) {
+        var cls = String(sp.className || '');
+        if (cls.indexOf('rk926-awaytx') < 0 && cls.indexOf('rk71-mode') < 0) {
+          if (sp.style.getPropertyValue('display') !== 'none') sp.style.setProperty('display', 'none', 'important');
         }
       }
     } catch (e0) {}

@@ -313,20 +313,15 @@
         }
       }
     }
-    /* 2) 1:1 일반 채팅방 — v926: «레키 집»(상단 중앙 프로필 원 .rk71-id img)이 도크 */
+    /* 2) 1:1 일반 채팅방 — v929 (249-1): 머리줄에 레키 아바타·이름을 다시 보이므로
+       구슬 도크는 «입력줄 바로 위 가운데»(아래 빈 자리)로 옮긴다 (머리줄 아바타·이름을 덮지 않는다) */
     if (html.classList.contains('rk71-min')) {
       var head = q('#chatPane .rk71-head') || q('.rk71-head');
       if (head && isVis(head)) {
-        var hb = head.getBoundingClientRect();
-        var av = head.querySelector('.rk71-id img');
-        var ar = av ? av.getBoundingClientRect() : null;
-        if (!(ar && ar.width > 6 && ar.height > 6)) {
-          var idb = head.querySelector('.rk71-id');
-          ar = idb ? idb.getBoundingClientRect() : null;
-        }
-        var cx = ar && ar.width > 6 ? (ar.left + ar.width / 2) : (hb.left + hb.width / 2);
-        var cy = ar && ar.height > 6 ? (ar.top + ar.height / 2) : (hb.top + Math.min(hb.height, 56) / 2);
-        return { view: 'chat', cx: cx, cy: cy, header: true, dockEl: head };
+        var ibc = id('inputBar');
+        var ibrc = ibc ? ibc.getBoundingClientRect() : null;
+        var cyc = (ibrc && ibrc.height > 10) ? (ibrc.top - 48) : (H - 118);
+        return { view: 'chat', cx: W / 2, cy: cyc, header: false, dockEl: ibc || head };
       }
     }
     /* 3) 홈 화면 («말로 다 한다» 오른쪽 원형 도크) */

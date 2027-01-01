@@ -70,13 +70,18 @@
     return false;
   }
   var S = { lastRoot: 0, selfClose: 0, rearmT: 0, leaving: false };
+  /* v929 (248 P1-4 · 249-2) — talk.html «본 앱» iframe(embed=1) 안에서는 버팀목 히스토리 칸을 쌓지 않는다.
+     (iframe 이 history.pushState 를 하면 브라우저 뒤로가기가 talk.html 대신 iframe 안으로 먼저 들어가
+      회원결재 같은 화면에서 뒤로 1번이 무반응이 된다 · 바깥 talk.html 이 LIFO 를 관리) */
+  var EMBED92 = /[?&]embed=1(&|$)/.test(location.search);
 
   /* ── 버팀목(센티널) — 항상 한 칸 ─────────────────────────────────────── */
   function arm() {
+    if (EMBED92) return;
     if (S.rearmT) { try { clearTimeout(S.rearmT); } catch (e) {} S.rearmT = 0; }
     try { history.pushState({ rkView: 'home', rkGuard: 1, rk768: 1 }, ''); } catch (e0) {}
   }
-  function rearmSoon() { if (S.rearmT) return; S.rearmT = setTimeout(function () { S.rearmT = 0; try { history.pushState({ rkView: 'home', rkGuard: 1, rk768: 1 }, ''); } catch (e0) {} }, 60); }
+  function rearmSoon() { if (EMBED92) return; if (S.rearmT) return; S.rearmT = setTimeout(function () { S.rearmT = 0; if (EMBED92) return; try { history.pushState({ rkView: 'home', rkGuard: 1, rk768: 1 }, ''); } catch (e0) {} }, 60); }
 
   /* ── 멀티 모니터 분할 단계 (rk-mv-v723) ─────────────────────────────── */
   function mvStep() {

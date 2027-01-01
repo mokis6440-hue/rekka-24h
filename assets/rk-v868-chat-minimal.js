@@ -920,14 +920,36 @@
     var ir = inputBar.getBoundingClientRect();
     plusPop.style.bottom = Math.max(8, Math.round(cr.bottom - ir.top + 8)) + 'px';
   }
+  /* v929 (248 P1-6) — «+ 서랍»도 LIFO 한 겹: 뒤로 1번 = 서랍만 닫힘 (음성대화방과 겹치며 남지 않는다) */
+  var PLUS_KEY = 'x:rk71plus';
+  function plusStk() { try { var s = window.__talk && window.__talk.rkStack; return (s && s.push) ? s : null; } catch (e0) { return null; } }
+  function plusStkPush() {
+    var st = plusStk(); if (!st) return false;
+    for (var i = 0; i < st.length; i++) if (st[i] && st[i].key === PLUS_KEY) return true;
+    st.push({ key: PLUS_KEY, closeFn: function () { closePlus(true); } });
+    try { history.pushState({ rkTalk: 1, d: st.length, k: PLUS_KEY }, '', location.href); } catch (e1) {}
+    return true;
+  }
+  function plusStkRemove() {
+    var st = plusStk(); if (!st) return false;
+    for (var i = st.length - 1; i >= 0; i--) if (st[i] && st[i].key === PLUS_KEY) {
+      var wasTop = (i === st.length - 1); st.splice(i, 1);
+      if (wasTop) { try { history.back(); } catch (e2) {} }
+      return true;
+    }
+    return false;
+  }
   function openPlus() {
     positionPlus();
     plusPop.classList.add('is-on');
     plusBtn.setAttribute('aria-expanded', 'true');
+    plusStkPush();
   }
-  function closePlus() {
+  function closePlus(fromHist) {
+    if (!plusPop.classList.contains('is-on')) return;
     plusPop.classList.remove('is-on');
     plusBtn.setAttribute('aria-expanded', 'false');
+    if (!fromHist) plusStkRemove();
   }
   function togglePlus() { if (plusPop.classList.contains('is-on')) closePlus(); else openPlus(); }
   on(plusBtn, 'click', function (e) { e.preventDefault(); e.stopPropagation(); togglePlus(); });

@@ -20,6 +20,8 @@
   var PIN = '4984';
   var KEYS = ['wipcost83', 'wipscene81', 'wipchat', 'wiproadview'];
   var ITEMS = [
+    /* v929 (245번) — 작업관리실: 레키 + 방장단 단체 작업방 (관리자 뜻 최우선) */
+    { key: 'workroom', wip: '', ic: '🛠️', lb: '작업관리실', sub: '레키 + 방장단 단체 작업방 · 관리자 뜻 최우선' },
     { key: 'cost83', wip: 'wipcost83', ic: '💳', lb: '비용·결제 라인', sub: '관리자 전용 · 7곳 현황' },
     { key: 'scene81', wip: 'wipscene81', ic: '📸', lb: '[작업중] 현장 원스톱', sub: '연속 촬영 · 요금표 · 구난동의서' },
     { key: 'chat', wip: 'wipchat', ic: '💬', lb: '[작업중] 대화방', sub: '당기기 답장 · 롱프레스 · 파형 · 3단계 통화' },
@@ -79,7 +81,7 @@
 
   /* ══ ② 관리자 «내 정보» 안 «관리자 전용 메뉴» 섹션 ═══════════════════════════ */
   function cardHtml() {
-    var h = '<div class="rk909-adm-hd"><b>🔐 관리자 전용 메뉴</b><span>홈에서 옮긴 4개 페이지</span></div><div class="rk909-adm-list">';
+    var h = '<div class="rk909-adm-hd"><b>🔐 관리자 전용 메뉴</b><span>작업관리실 · 관리자 페이지</span></div><div class="rk909-adm-list">';
     for (var i = 0; i < ITEMS.length; i++) {
       var it = ITEMS[i];
       h += '<button type="button" class="rk909-adm-btn" data-rk909-adm="' + it.key + '" aria-label="' + it.lb + ' — ' + it.sub + ' 열기">'
@@ -120,6 +122,8 @@
     for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === key) { found = true; break; }
     if (!found) return false;
     S.clicks[key] = (S.clicks[key] || 0) + 1; S.lastKey = key;
+    /* v929 (245번) — 작업관리실은 내 정보를 닫지 않고 그 위에 연다(뒤로 1번 = 작업관리실 닫고 내 정보 복귀) */
+    if (key === 'workroom') { try { if (window.__rkV929Work && typeof window.__rkV929Work.open === 'function') window.__rkV929Work.open('myinfo'); } catch (eWk) {} return true; }
     try { if (window.__rk101 && typeof window.__rk101.close === 'function') window.__rk101.close(); } catch (e0) {}
     setTimeout(function () {
       var ok = false;

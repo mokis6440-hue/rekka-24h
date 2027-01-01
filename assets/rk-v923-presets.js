@@ -318,12 +318,12 @@
       rows: [
         ['무료 ①', '레키 통합 앱 1개 설치', '앱에서 내 가게를 검색·즐겨찾기하고 QR 아이콘으로 고정해요. 심사 1번 · 가게 무제한 · 비용 0원.'],
         ['무료 ②', 'QR·링크 1번으로 홈 아이콘 설치', 'rekka24h.kr/@가게아이디 주소를 열고 [홈 화면에 추가]를 누르면 폰 바탕화면 아이콘(PWA)으로 바로 열려요.'],
-        ['유료 ③', 'Play Store 단독 출시 (선택)', '프랜차이즈·중견 업체·협회만 자체 구글 개발자 계정(약 3.5만 원 + 심사)으로 단독 앱 출시를 대행해요.']
+        ['유료 ③', 'Play 스토어 단독 출시 (선택)', '프랜차이즈·중견 업체·협회만 자체 구글 개발자 계정(약 3.5만 원 + 심사)으로 단독 앱 출시를 대행해요.']
       ],
       honest: '지금은 로컬 미리보기 단계예요 — 실제 QR 생성과 rekka24h.kr/@가게아이디 서버 연결은 다음 배포 단계에서 열려요.'
     },
     store: {
-      title: 'Play Store 단독 출시 (유료 옵션 안내)',
+      title: 'Play 스토어 단독 출시 (유료 옵션 안내)',
       rows: [
         ['대상', '프랜차이즈 · 중견 업체 · 협회', '가게마다 앱을 따로 내야 할 때만 필요한 유료 옵션이에요.'],
         ['비용', '자체 구글 개발자 계정 약 3.5만 원 + 심사', '개발자 계정은 사장님 명의로 만들어요. 별도 대행 비용은 상품화 전이라 아직 안내만 해요.'],
@@ -899,7 +899,7 @@
       +      '<div class="rk923-sechd"><b>설치 · 출시 안내</b><span class="rk923-sub">사실 그대로 안내해요</span></div>'
       +      '<div class="rk923-installrow">'
       +        '<button type="button" class="rk923-instbtn" id="rkV923InfoQr">' + ICO.qr + '<span>QR·홈 아이콘 설치 안내</span><em>무료</em></button>'
-      +        '<button type="button" class="rk923-instbtn is-paid" id="rkV923InfoStore">' + ICO.playstore + '<span>Play Store 단독 출시</span><em>유료 옵션</em></button>'
+      +        '<button type="button" class="rk923-instbtn is-paid" id="rkV923InfoStore">' + ICO.playstore + '<span>Play 스토어 단독 출시</span><em>유료 옵션</em></button>'
       +      '</div>'
       +    '</section>'
       +   '</div>'

@@ -217,7 +217,7 @@
           +           '<div class="rk921-state" id="rkV921StateTx" role="status" aria-live="polite">호출 대기</div>'
           +           '<div class="rk921-cap" id="rkV921Cap" aria-live="polite">' + esc(CAP_DEFAULT) + '</div>'
           +           '<button type="button" class="rk921-chip" id="rkV921WakeBtn" aria-pressed="false">🔔 호출어 대기 켜기</button>'
-          +           '<p class="rk921-note" id="rkV921WakeNote">화면이 꺼지거나 다른 앱 위에서는 호출어가 안 돼요 — 플레이 스토어 네이티브 앱 단계에서 지원</p>'
+          +           '<p class="rk921-note" id="rkV921WakeNote">화면이 꺼지거나 다른 앱 위에서는 호출어가 안 돼요 — Play 스토어 앱에서 지원 예정</p>'
           +         '</div>'
           +       '</section>'
           +       '<section class="rk921-actions" aria-label="원터치 버튼">'

@@ -1,0 +1,221 @@
+/*! rk-v929-workroom.css — v929 (245번 작업관리실 + 248 P1 겹침·뒤로가기 + 249 오후 점검) — 로컬 전용
+   · 245: 작업관리실 단체방 (2px #EF4444 빨간 테두리 · 100dvh 전체화면 · 밝고 깨끗한 톤)
+   · 248 P1-7: 음성대화방에서 «🚗 드라이브» 홈 칩이 [≡ 톡으로] 를 덮지 않게 숨김
+   · 248 P2-3 / 249-4: 유리폴더·관리자 실행·가입 카드·작업관리실 동안 레키 구슬(#rkOrb) 숨김
+   · 249-3: 출동 화면 «홈» 버튼 · 위치 미연결 전국 중립 지도
+   */
+
+/* ══ 245 — 작업관리실 ══════════════════════════════════════════════════════ */
+#rk929Root { position: fixed; inset: 0; z-index: 100960; height: 100dvh; width: 100vw; max-width: 100vw; overflow: hidden;
+  font-family: Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0b2540; -webkit-tap-highlight-color: transparent; }
+#rk929Root[hidden], #rk929Root [hidden] { display: none !important; }
+html.rk929-on #rk101Tab { display: none !important; }   /* 작업관리실 전체화면 동안 하단 4탭 숨김 */
+#rk929Root, #rk929Root * { box-sizing: border-box; }
+
+#rk929Root .rk929-room {
+  position: absolute; inset: 0; height: 100dvh; width: 100%;
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  border: 2px solid #EF4444;
+  background: linear-gradient(180deg, #fffafa 0%, #ffffff 34%, #f7fbff 100%);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* 머리줄 */
+#rk929Root .rk929-hd {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px 7px; background: #ffffff; border-bottom: 2px solid #EF4444;
+}
+#rk929Back {
+  flex: 0 0 44px; width: 44px; height: 44px; margin: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 13px; border: 1.5px solid #fca5a5; background: #fff; color: #b91c1c;
+  font-size: 24px; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+#rk929Back:active { transform: scale(.96); }
+#rk929Root .rk929-ttl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#rk929Root .rk929-ttl b { font-size: 20px; font-weight: 900; letter-spacing: -.5px; line-height: 1.12; color: #b91c1c; white-space: nowrap; }
+#rk929Root .rk929-ttl i { font-style: normal; font-size: 12px; font-weight: 800; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rk929Root .rk929-hdstat {
+  flex: 0 0 auto; font-size: 11px; font-weight: 900; color: #b91c1c; background: #fef2f2;
+  border: 1px solid #fecaca; padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+}
+
+/* 멤버 배지 — 레키 + 방장단 */
+#rk929Root .rk929-members {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
+  padding: 6px 10px; background: #fff7f7; border-bottom: 1px solid #fde2e2;
+  overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+}
+#rk929Root .rk929-members::-webkit-scrollbar { display: none; }
+#rk929Root .rk929-mem-rekki { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 900; color: #0b3a5c; }
+#rk929Root .rk929-mem-rekki img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 1.5px solid #EF4444; background: #eaf4ff; }
+#rk929Root .rk929-chip { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #ffffff; border: 1px solid #e2e8f0; color: #334155; line-height: 1.15; }
+#rk929Root .rk929-chip.is-gem { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+#rk929Root .rk929-chip.is-oai { color: #0f172a; border-color: #cbd5e1; background: #f8fafc; }
+#rk929Root .rk929-chip.is-cla { color: #9a3412; border-color: #fed7aa; background: #fff7ed; }
+#rk929Root .rk929-chip.is-per { color: #0f766e; border-color: #99f6e4; background: #f0fdfa; }
+#rk929Root .rk929-chip.is-clo { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+#rk929Root .rk929-chip.is-free { color: #7c2d12; border-color: #fde68a; background: #fffbeb; }
+
+/* 원칙 배너 — 한 줄 */
+#rk929Root .rk929-rule {
+  flex: 0 0 auto; margin: 6px 10px 0; padding: 7px 10px; border-radius: 11px;
+  background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+  font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -.2px;
+  text-align: center; word-break: keep-all; overflow-wrap: anywhere;
+}
+
+/* 메시지 목록 */
+#rk929Root .rk929-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+#rk929Root .rk929-msg { display: flex; flex-direction: column; gap: 2px; max-width: 94%; }
+#rk929Root .rk929-msg.is-user { align-self: flex-end; align-items: flex-end; }
+#rk929Root .rk929-msg.is-ai, #rk929Root .rk929-msg.is-sys { align-self: flex-start; align-items: flex-start; }
+#rk929Root .rk929-bub {
+  padding: 9px 12px; border-radius: 16px; font-size: 14px; font-weight: 700; line-height: 1.5;
+  white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+}
+#rk929Root .rk929-msg.is-user .rk929-bub { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; border-bottom-right-radius: 6px; font-weight: 800; }
+#rk929Root .rk929-msg.is-ai .rk929-bub { background: #ffffff; border: 1px solid #dbeafe; color: #0b2540; border-bottom-left-radius: 6px; box-shadow: 0 4px 12px -8px rgba(15, 23, 42, .25); }
+#rk929Root .rk929-msg.is-sys .rk929-bub { background: #fffdf5; border: 1px solid #fde68a; color: #3f3f46; }
+#rk929Root .rk929-name { font-size: 11.5px; font-weight: 900; color: #b91c1c; padding: 0 4px; display: inline-flex; align-items: center; gap: 4px; }
+#rk929Root .rk929-name img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; background: #eaf4ff; }
+#rk929Root .rk929-meta { font-size: 10.5px; font-weight: 700; color: #94a3b8; padding: 0 4px; }
+
+/* 첫 요약(읽기 전용) */
+#rk929Root .rk929-summary { max-width: 100%; width: 100%; }
+#rk929Root .rk929-summary .rk929-bub { width: 100%; background: #ffffff; border: 1.5px solid #fecaca; border-radius: 16px; color: #0b2540; }
+#rk929Root .rk929-sum-hd { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+#rk929Root .rk929-sum-hd b { font-size: 14.5px; font-weight: 900; color: #b91c1c; letter-spacing: -.3px; }
+#rk929Root .rk929-ro { font-size: 10.5px; font-weight: 900; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 2px 7px; border-radius: 999px; }
+#rk929Root .rk929-sum p { margin: 3px 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: #334155; word-break: keep-all; }
+#rk929Root .rk929-sum p b { color: #0b3a5c; font-weight: 900; }
+#rk929Root .rk929-sum p .rk929-ok { color: #15803d; font-weight: 900; }
+#rk929Root .rk929-sum p .rk929-new { color: #b91c1c; font-weight: 900; }
+#rk929Root .rk929-sum p .rk929-left { color: #b45309; font-weight: 900; }
+
+/* 입력줄 */
+#rk929Root .rk929-form {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: #ffffff; border-top: 1px solid #fde2e2;
+}
+#rk929Root #rk929Input {
+  flex: 1 1 auto; min-width: 0; height: 46px; margin: 0; padding: 0 13px;
+  border-radius: 14px; border: 1.5px solid #fecaca; background: #fffafa;
+  font: inherit; font-size: 15px; font-weight: 700; color: #0b2540; outline: 0;
+}
+#rk929Root #rk929Input::placeholder { color: #a8a29e; font-weight: 700; }
+#rk929Root #rk929Input:focus { border-color: #EF4444; background: #ffffff; }
+#rk929Root #rk929Send {
+  flex: 0 0 auto; height: 46px; padding: 0 16px; border: 0; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); color: #ffffff;
+  font: inherit; font-size: 15px; font-weight: 900; box-shadow: 0 8px 16px -10px rgba(220, 38, 38, .85);
+}
+#rk929Root #rk929Send:disabled { opacity: .55; }
+#rk929Root #rk929Send:active { transform: scale(.97); }
+
+/* 잠금 안내(비관리자) */
+#rk929Root .rk929-gate { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; }
+#rk929Root .rk929-gate b { font-size: 18px; font-weight: 900; color: #b91c1c; }
+#rk929Root .rk929-gate p { margin: 0; font-size: 13px; font-weight: 700; color: #475569; word-break: keep-all; }
+#rk929Root .rk929-gate button { height: 46px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #fca5a5; background: #fff; color: #b91c1c; font: inherit; font-size: 14px; font-weight: 900; }
+
+/* 홈 가로 메뉴 띠의 «작업관리실» 버튼 */
+.tr-mqf.rk929-mq-entry { border: 2px solid #EF4444 !important; border-radius: 999px !important; }
+.rk929-mq-entry .rk929-mq-ico { background: linear-gradient(160deg, #fecaca 0%, #ef4444 100%) !important; color: #7f1d1d; display: inline-flex; align-items: center; justify-content: center; }
+.rk929-mq-entry .rk929-mq-ico svg { width: 15px; height: 15px; }
+/* 관리자 실행 머리줄 둘째 줄의 «작업관리실» 열기 칩 (첫 줄 제목 잘림 0) */
+#rk99Root #rk929FromAdmin {
+  height: 28px !important; min-width: 0 !important; padding: 0 10px !important; border-radius: 999px !important;
+  border: 1.5px solid #fca5a5 !important; color: #b91c1c !important; background: #fff !important;
+  font-size: 11.5px !important; font-weight: 900 !important; gap: 3px !important; flex: 0 0 auto !important;
+}
+#rk99Root #rk929FromAdmin svg { width: 14px !important; height: 14px !important; }
+#rk99Root .rk99-hdsub { row-gap: 4px; }
+
+/* ══ 248 P2-3 · 249-4 · 관리자 실행 구슬 겹침 — 오버레이 동안 구슬 숨김 ═════════ */
+html.rk929-orbhide #rkOrb.rk-orb,
+html.rk99-on #rkOrb.rk-orb,
+html.rk929-on #rkOrb.rk-orb {
+  display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+}
+
+/* ══ 248 P1-7 — 음성대화방에서 «🚗 드라이브» 홈 칩이 [≡ 톡으로] 를 덮지 않게 ════════ */
+html.rk104-on #rkV921HomeBtn { display: none !important; visibility: hidden !important; }
+
+/* ══ 249-3 — 출동 화면 «홈» 버튼 + 위치 미연결 전국 중립 지도 ═══════════════════ */
+#rk929GovHome {
+  display: none; position: absolute; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 66px);
+  height: 42px; padding: 0 14px 0 11px; margin: 0; align-items: center; gap: 5px;
+  border-radius: 999px; border: 1.5px solid rgba(125, 190, 240, .8);
+  background: rgba(255, 255, 255, .96); color: #0b3a5c;
+  font: inherit; font-size: 14px; font-weight: 900; letter-spacing: -.2px;
+  box-shadow: 0 6px 16px -8px rgba(2, 40, 80, .5); cursor: pointer; touch-action: manipulation;
+  pointer-events: auto; z-index: 6;
+}
+html[data-rk67="1"] #rk929GovHome { display: inline-flex; }
+#rk929GovHome svg { width: 17px; height: 17px; display: block; }
+#rk929GovHome:active { transform: scale(.96); }
+
+/* 전국 중립 지도 — 핀·반경 없이 «전국 지도 · 위치 미연결» 한 줄만 */
+#goNow.gn-nation::after {
+  content: "전국 지도 · 위치 미연결";
+  position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 118px); transform: translateX(-50%);
+  display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); border: 1px solid rgba(125, 190, 240, .75);
+  color: #0b3a5c; font-size: 12.5px; font-weight: 900; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 4px 12px -6px rgba(20, 70, 120, .35); z-index: 4;
+}
+
+
+/* ══ 249-1 — 대화방(레키톡 rk71-min) 머리줄에 레키 아바타 + «레키» 이름 표시 ═══════
+   v927 239번이 머리줄을 비우면서 .rk71-id 를 8×8 투명 상자로 숨겼다 → 249 오후 점검에서 «이름·아바타 안 보임»
+   → v926 머리줄 모양(상단 중앙 원형 아바타 + 이름 칩)을 되살리고 «온라인» 줄만 숨긴다(JS chatClean). */
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head,
+html.rk71-min body #talkRoot #chatPane .rk71-head {
+  height: calc(104px + env(safe-area-inset-top, 0px)) !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id,
+html.rk71-min body #talkRoot #chatPane .rk71-head .rk71-id {
+  position: absolute !important;
+  left: 50% !important;
+  top: calc(env(safe-area-inset-top, 0px) + 7px) !important;
+  width: auto !important; height: auto !important; max-width: calc(100% - 120px) !important;
+  margin: 0 !important; padding: 0 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; gap: 0 !important;
+  transform: translateX(-50%) !important;
+  opacity: 1 !important; visibility: visible !important; overflow: visible !important;
+  clip-path: none !important; pointer-events: none !important; z-index: 4 !important;
+  background: none !important; box-shadow: none !important; border: 0 !important;
+}
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id > img,
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id.is-away > img,
+html.rk71-min body #talkRoot #chatPane .rk71-head .rk71-id > img {
+  display: block !important; opacity: 1 !important; visibility: visible !important;
+  width: 44px !important; height: 44px !important; border-radius: 50% !important;
+  object-fit: cover !important; object-position: 50% 22% !important; background: #eaf4ff !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, .85), 0 5px 12px -4px rgba(2, 132, 199, .35) !important;
+}
+html[data-rk926].rk71-min #chatPane .rk71-head .rk71-id #rk926Peek { display: none !important; }
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id > .rk71-id-tx,
+html.rk71-min body #talkRoot #chatPane .rk71-head .rk71-id > .rk71-id-tx {
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 0 !important; margin-top: 3px !important; min-width: 0 !important; max-width: 190px !important;
+  padding: 1px 11px 2px !important; border-radius: 999px !important;
+  background: rgba(255, 255, 255, .92) !important; border: 1px solid rgba(226, 232, 240, .9) !important;
+  box-shadow: 0 3px 10px -6px rgba(15, 23, 42, .28) !important; text-align: center !important; white-space: nowrap !important;
+}
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id .rk71-id-tx > b,
+html.rk71-min body #talkRoot #chatPane .rk71-head .rk71-id .rk71-id-tx > b {
+  display: block !important; font-size: 14px !important; line-height: 1.15 !important; font-weight: 900 !important;
+  letter-spacing: -.3px !important; color: #1e293b !important; margin: 0 !important; padding: 0 !important;
+}
+html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id.is-away .rk71-id-tx > span.rk926-awaytx {
+  display: inline-flex !important; margin-top: 1px !important; font-size: 10.5px !important; padding: 0 6px 1px !important;
+  border-radius: 999px !important; color: #7c4a03 !important; background: #ffe4a3 !important; border: 1px solid #f5c14e !important;
+}

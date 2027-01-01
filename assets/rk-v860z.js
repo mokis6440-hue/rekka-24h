@@ -1122,8 +1122,24 @@
   function gn67StackDrop() {
     try {
       var t = T(); if (!t || !t.rkStack) return;
-      for (var i = t.rkStack.length - 1; i >= 0; i--) if (t.rkStack[i] && t.rkStack[i].key === 'rk67') t.rkStack.splice(i, 1);
+      for (var i = t.rkStack.length - 1; i >= 0; i--) if (t.rkStack[i] && t.rkStack[i].key === 'rk67') {
+        var wasTop = (i === t.rkStack.length - 1);
+        t.rkStack.splice(i, 1);
+        /* v929 (248 P1-4) — 스택에서만 빼면 히스토리 d 가 한 칸 남아 뒤로가기 1번이 빈손이 된다 → 맨 위였으면 히스토리도 되돌림 */
+        if (wasTop) { try { history.back(); } catch (eH92) {} }
+        break;
+      }
     } catch (e0) {}
+  }
+  /* v929 (249-3) — 출동 화면 «홈» 버튼: 출동 화면·지도를 닫고 처음 화면으로 (LIFO 스택·히스토리 깔끔 정리) */
+  function goHomeFromG67() {
+    var t = T();
+    try { if (t && t.closeGoNow) t.closeGoNow(); } catch (eGH0) {}
+    try { closeG67(true); } catch (eGH1) {}
+    try { gn67StackDrop(); } catch (eGH1b) {}
+    try { var dv = id('dvSheet'); if (dv) dv.style.display = 'none'; } catch (eGH2) {}
+    try { if (t && t.openView) t.openView('home', { raw: '' }); } catch (eGH3) {}
+    try { window.__rk929GovHome = { at: now(), n: ((window.__rk929GovHome && window.__rk929GovHome.n) || 0) + 1 }; } catch (eGH4) {}
   }
   function ensureG67() {
     if (id('rk67')) return;
@@ -1135,12 +1151,14 @@
       + '<button type="button" id="rk67Gps" aria-label="현재 위치 다시 잡기">◎</button>'
       + '<div id="rk67Card"><div id="rk67Bubbles" aria-hidden="true"></div><div id="rk67Body"></div></div>'
       + '<div id="rk67Toast" role="status" aria-live="polite" hidden></div>'
-      + '<button type="button" id="rk67Back" aria-label="뒤로 — 이전 단계로">← 뒤로</button>';
+      + '<button type="button" id="rk67Back" aria-label="뒤로 — 이전 단계로">← 뒤로</button>'
+      + '<button type="button" id="rk929GovHome" aria-label="홈으로 — 출동 화면 닫고 처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 3.2 10.6h2.6V20h5v-5.6h2.4V20h5v-9.4h2.6Z" fill="currentColor"/></svg><span>홈</span></button>';
     document.body.appendChild(d);
     var bub = id('rk67Bubbles'); if (bub) { var bh = ''; for (var i = 0; i < 10; i++) bh += '<i style="--b0:' + i + '"></i>'; bub.innerHTML = bh; }
     d.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       if (t.closest('#rk67Back') || t.closest('#rk67TopBack')) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} gn67Back(); return; }
+      if (t.closest('#rk929GovHome')) { try { e.preventDefault(); e.stopPropagation(); } catch (eGH9) {} goHomeFromG67(); return; }
       if (t.closest('#rk67Gps')) { try { e.preventDefault(); e.stopPropagation(); } catch (eG) {} gn67FreshGps(); return; }
       var mb = t.closest('[data-rk67mode]');
       if (mb) { try { e.preventDefault(); e.stopPropagation(); } catch (e1) {} gn67PickMode(mb.getAttribute('data-rk67mode')); return; }

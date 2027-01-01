@@ -767,6 +767,8 @@
     try { window.__rk928Adm = { key: key, why: why || '', at: now() }; } catch (e2) {}
   }
   function admOpenSub(key, why) {
+    /* v929 (245번) — «작업관리실» 은 관리자 메뉴에서 작업관리실 모듈이 직접 연다(내 정보는 그대로 유지 · 뒤로 1번 = 작업관리실 닫힘) */
+    if (key === 'workroom') { try { if (window.__rkV929Work && typeof window.__rkV929Work.open === 'function') return window.__rkV929Work.open('myinfo'); } catch (eW929) {} return false; }
     if (ADM.active) return false;
     var prof = id('rk101Profile');
     var myVis = !!(prof && !prof.hidden && getComputedStyle(prof).display !== 'none');
