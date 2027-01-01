@@ -1102,10 +1102,12 @@
     var kids = qa(':scope > *', body);
     var join = null, guide = null, contacts = null, prof = null, avatar = null, note = null, settings = null, admDocs = null;
     var v924 = null;   /* v924 203번 — 결재함·부재중 자동 문자·보안 방패·아침 6시 점검 아코디언 그룹(필수 연결 바로 아래) */
+    var hana926 = null; /* v926 — 내 레키폼 · (주)하나전기 (본인 계정·관리자 전용 카드 · 없으면 그대로) */
     var adm = [], rest = [];
     kids.forEach(function (c) {
       if (c === conn || c === docs || c === tax || c === fb || c === veh || c === ht) return;
       if (c.id === 'rkV924Group') { v924 = c; return; }
+      if (c.id === 'rkV926HanaCard') { hana926 = c; return; }
       if (c.tagName === 'P' && /rk101-pnote/.test(c.className)) { note = c; return; }
       if (c.id === 'rk91Docs') { admDocs = c; return; }
       if (c.id === 'rk907SitCard' || c.id === 'rk909AdminMenu' || c.id === 'rk91Card') { adm.push(c); return; }
@@ -1123,6 +1125,7 @@
     if (contacts && !contacts.classList.contains('rk910-contacts')) contacts.classList.add('rk910-contacts');
     var seq = [conn];
     if (v924) seq.push(v924);
+    if (hana926) seq.push(hana926);
     if (admDocs) seq.push(admDocs);
     seq.push(docs, tax);
     if (prof) seq.push(prof);
@@ -1156,6 +1159,7 @@
   var FOLD = {};   /* key(제목) → 펼침 여부 (기본 false = 접힘) */
   function foldKeyOf(c) {
     if (!c || !c.id && !c.className) return '';
+    if (c.id === 'rkV926HanaCard') return '내 레키폼 · (주)하나전기';
     if (c.id === 'rk916DocsCard') return '내 서류함';
     if (c.id === 'rk916TaxCard') return '세무 알림함';
     if (c.id === 'rk916VehCard') return '보유 차량 · 사업자';
@@ -1171,6 +1175,11 @@
     if (c.querySelector && c.querySelector('#rkHubOpenJoin')) return '내 차량 · 내 사업자';
     if (c.querySelector && c.querySelector('#rk101PfVcfBk')) return '연락처 · 내 기록';
     return '';
+  }
+  function foldOpenOf(key) {
+    /* v926 — «내 레키폼 · (주)하나전기» 는 처음부터 펼침(본인·관리자 전용 카드) */
+    if (key === '내 레키폼 · (주)하나전기') return FOLD[key] !== false;
+    return !!FOLD[key];
   }
   function foldApplyOne(c) {
     var key = foldKeyOf(c); if (!key) return;
@@ -1188,7 +1197,7 @@
       hd.innerHTML = '<span class="rk916-fold-ic" aria-hidden="true"></span><b>' + esc(key) + '</b><span class="rk916-fold-ar">펼치기</span>';
       c.insertBefore(hd, c.firstChild);
     }
-    var open = !!FOLD[key];
+    var open = foldOpenOf(key);
     if (c.classList.contains('is-open') !== open) c.classList.toggle('is-open', open);
     var ar = hd.querySelector('.rk916-fold-ar'); if (ar && ar.textContent !== (open ? '접기' : '펼치기')) ar.textContent = open ? '접기' : '펼치기';
     hd.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1204,7 +1213,7 @@
     var c = b.parentNode; if (!c || !c.classList || !c.classList.contains('rk916-fold')) return;
     e.preventDefault(); e.stopPropagation();
     var key = b.getAttribute('data-rk916-foldbtn') || '';
-    FOLD[key] = !FOLD[key];
+    FOLD[key] = !foldOpenOf(key);
     foldApplyOne(c);
     S.clicks['fold_' + key] = (S.clicks['fold_' + key] || 0) + 1;
   }
