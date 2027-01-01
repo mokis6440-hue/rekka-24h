@@ -41,8 +41,8 @@
   };
 
   var PAGES = {
-    hub:     { t: '레키 기본 지침',  s: '일반 고객 · 나만 보기 · 이 폰에만' },
-    work:    { t: '업무 정리',        s: '내 할 일만 · 이 폰에만' },
+    hub:     { t: '레키 기본 지침',  s: '일반 고객 · 나만 보기' },
+    work:    { t: '업무 정리',        s: '내 할 일만' },
     draft:   { t: '메일·문자 초안',   s: '보내기 전에 내가 꼭 확인해요' },
     sched:   { t: '일정 · 리마인더',  s: '달력 파일(.ics) · 리마인더' },
     consent: { t: '동의 범위',        s: '내가 동의한 것만 실행해요' },
@@ -65,7 +65,7 @@
     '나머지 80%(내부 단가 · 계약 · 회원 연락처 · 계좌 · API 원본 키 · 타인 · 관리자 사생활)는 절대 보여 주지 않아요.',
     '외부 AI에 내 자료를 함부로 넘기지 않아요. 꼭 필요한 것만 가려서 보내요.',
     '결제 · 외부 발송 · 계정 연동 · 삭제는 건별 또는 설정별로 내가 동의한 뒤에만 실행해요.',
-    '이 폰에 저장된 내 자료는 밖으로 자동 전송하지 않아요.'
+    '내 자료는 밖으로 자동 전송하지 않아요.'
   ];
   var PERM_URL = 'https://rekka24h.kr/rekka-24h/talk.html';
   /* 고객 공개 안내용 출장정비·출장빵구 잠정 요금 범위 (2027-01-01 확정 · 추후 사장님 변경 시 즉시 교체 · 내부 회원 단가는 절대 비공개) */
@@ -75,7 +75,7 @@
     { lb: '응급(전기·에어·연료)', val: '10만~15만 원' },
     { lb: '할증(야간·공휴일·악천후)', val: '+20~50%' }
   ];
-  var FIELD_FEE_NOTE = '실제 현장 상황·거리에 따라 달라질 수 있어요. · 내부 회원 단가는 비공개예요.';
+  var FIELD_FEE_NOTE = '실제 현장 상황·거리에 따라 달라질 수 있어요.';
   /* 관리자 승격 권한 원칙 (2027-01-01 확정) — 최상위 관리자(앱의 주인)만 제휴 업체 승격/해제 · 승격 업체 관리자는 «자기 회사» 안으로만 */
   var PARTNER_RULES = [
     '최상위 관리자(앱의 주인)만 물류회사 같은 제휴 업체를 관리자로 승격·해제할 수 있어요.',
@@ -164,7 +164,7 @@
     sec.innerHTML = '<div class="rk246-chd"><span class="rk246-chd-ico">' + IC.book + '</span><b>레키 기본 지침</b><em class="rk246-lockem">나만 보기</em></div>' +
       '<div class="rk246-sum" id="rk246Sum"></div>' +
       '<p class="rk246-line">간단한 업무 정리 · 메일·문자 초안 · 일정(.ics) · 리마인더까지 기본으로 도와드려요.</p>' +
-      '<div class="rk246-privacy"><i>' + IC.lock + '</i><p>내 자료는 이 폰에만 저장돼요. 앱 관리자도 내 메일·일정·개인 대화·파일을 볼 수 없어요.</p></div>' +
+      '<div class="rk246-privacy"><i>' + IC.lock + '</i><p>내 메일·일정·대화·파일은 나만 봐요. 앱 관리자도 볼 수 없어요.</p></div>' +
       '<button type="button" class="rk101-btn is-primary is-wide" id="rk246Open">' + IC.book + '<span>레키 기본 지침 열기</span></button>';
     b.appendChild(sec);
     sec.addEventListener('click', function (e) {
@@ -198,7 +198,7 @@
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '레키 기본 지침');
     d.innerHTML = '<header class="rk246-hd">' +
         '<button type="button" class="rk246-icbtn" id="rk246Back" data-rk246-back="1" aria-label="뒤로 — 레키 기본 지침">' + IC.back + '</button>' +
-        '<div class="rk246-hdtx"><b id="rk246Title">레키 기본 지침</b><span id="rk246Sub">일반 고객 · 나만 보기 · 이 폰에만</span></div>' +
+        '<div class="rk246-hdtx"><b id="rk246Title">레키 기본 지침</b><span id="rk246Sub">일반 고객 · 나만 보기</span></div>' +
       '</header>' +
       '<div class="rk246-body" id="rk246Body"></div>';
     document.body.appendChild(d);
@@ -310,7 +310,7 @@
         '<div class="rk246-fee-grid">' + FIELD_FEE.map(function (r) { return '<div class="rk246-fee-row"><span>' + esc(r.lb) + '</span><b>' + esc(r.val) + '</b></div>'; }).join('') + '</div>' +
         '<p class="rk246-fee-note">' + esc(FIELD_FEE_NOTE) + '</p>' +
       '</section>' +
-      '<p class="rk246-note">이 화면의 내 자료(업무·초안·일정·리마인더)는 이 폰에만 저장되고 서버로 보내지 않아요.</p>';
+      '<p class="rk246-note">이 화면의 내 자료(업무·초안·일정·리마인더)는 나만 볼 수 있어요.</p>';
   }
 
   function taskRow(t) {

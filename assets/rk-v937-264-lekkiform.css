@@ -17,7 +17,9 @@
 #rk937HomeSearch svg { width: 15px; height: 15px; display: block; flex: 0 0 auto; }
 #rk937HomeSearch:active { transform: scale(.96); }
 html.rk937-open #rk937HomeSearch,
-html.rk927-topoff #rk937HomeSearch { display: none !important; }
+html.rk927-topoff #rk937HomeSearch,
+html.rk71-min #rk937HomeSearch,
+html.rk104-on #rk937HomeSearch { display: none !important; }
 
 /* ══ 토스트 ═══════════════════════════════════════════════════════════════ */
 #rk937Toast {

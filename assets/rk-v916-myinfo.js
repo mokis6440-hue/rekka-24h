@@ -394,7 +394,7 @@
     var sec = document.createElement('section');
     sec.id = 'rk916DocsCard'; sec.className = 'rk101-pcard rk916-card rk916-docscard';
     sec.setAttribute('aria-label', '내 서류함');
-    sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.folder + '<b>내 서류함</b><em>내 것만 · 이 폰에만</em></div>' +
+    sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.folder + '<b>내 서류함</b><em>내 것만</em></div>' +
       '<div class="rk916-docsum" id="rk916DocsSum"></div>' +
       '<div class="rk916-cats" id="rk916DocsCats" role="group" aria-label="서류 카테고리 7종"></div>' +
       '<div class="rk916-recent" id="rk916DocsRecent"></div>' +
@@ -439,7 +439,7 @@
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '내 서류함');
     d.innerHTML = '<header class="rk916-sh-hd">' +
         '<button type="button" class="rk916-icbtn" id="rk916DocsBack" aria-label="뒤로 — 내 서류함">' + ICO.back + '</button>' +
-        '<div class="rk916-sh-tx"><b id="rk916DocsTitle">내 서류함</b><span id="rk916DocsSub">가입 고객 본인만 · 이 폰에만 저장</span></div>' +
+        '<div class="rk916-sh-tx"><b id="rk916DocsTitle">내 서류함</b><span id="rk916DocsSub">가입 고객 본인만</span></div>' +
         '<button type="button" class="rk916-addbtn" id="rk916DocsAddBtn">' + ICO.plus + '<span>추가</span></button>' +
       '</header>' +
       '<div class="rk916-sh-tabs" id="rk916DocsTabs" role="tablist" aria-label="서류 카테고리"></div>' +
@@ -473,7 +473,7 @@
     tabs.hidden = (mode !== 'list');
     add.hidden = (mode !== 'list');
     if (title) title.textContent = mode === 'form' ? (S.formId ? '서류 수정' : '서류 추가') : '내 서류함';
-    if (sub) sub.textContent = S.acct ? ('내 계정 전용(' + (profile().nick || profile().name || '나') + ') · 이 폰에만 저장') : '가입 고객 본인만 · 이 폰에만 저장';
+    if (sub) sub.textContent = S.acct ? ('내 계정 전용(' + (profile().nick || profile().name || '나') + ')') : '가입 고객 본인만';
     if (tabs) {
       var list = ['전체'].concat(DOC_CATS);
       tabs.innerHTML = list.map(function (c) {

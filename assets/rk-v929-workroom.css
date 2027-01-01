@@ -223,3 +223,9 @@ html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id.is-away .
   display: inline-flex !important; margin-top: 1px !important; font-size: 10.5px !important; padding: 0 6px 1px !important;
   border-radius: 999px !important; color: #7c4a03 !important; background: #ffe4a3 !important; border: 1px solid #f5c14e !important;
 }
+
+/* ══ v938 — 안드로이드 소프트 키보드(visualViewport 축소) 때도 입력칸·[보내기] 가려짐 0px ══
+   높이를 보이는 영역(--rk929-vvh)에 맞추고 화면 위치(--rk929-vvt)를 따른다 (rk-v929-workroom.js vvSync) */
+#rk929Root { top: var(--rk929-vvt, 0px); bottom: auto; height: var(--rk929-vvh, 100dvh); }
+#rk929Root .rk929-room { height: 100%; }
+html.rk929-kb #rk929Root .rk929-form { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }

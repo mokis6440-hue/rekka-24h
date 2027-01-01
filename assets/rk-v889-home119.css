@@ -260,3 +260,12 @@ html[data-rko="home"].rko-home-full #rk860zOrderBtn{
   html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before,
   html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after{ animation:none !important; }
 }
+
+/* ══ v938 — 레키톡 전체화면(rk71-min) 소프트 키보드 열림(rk889-kb): 채팅판 높이를 보이는 영역에 맞춰
+   입력칸·[보내기] 잘림 0px (visualViewport 높이 --rk889-vvh · 위치 --rk889-vvt) ══ */
+html.rk71-min.rk889-kb body #talkRoot#talkRoot #chatPane#chatPane.tr-chat{
+  height: var(--rk889-vvh, 100dvh) !important;
+  max-height: var(--rk889-vvh, 100dvh) !important;
+  bottom: auto !important;
+  transform: translateY(var(--rk889-vvt, 0px)) !important;
+}

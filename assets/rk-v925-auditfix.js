@@ -141,6 +141,12 @@
   function buildAdminBox() {
     var body = id('rkHubHubBody'); if (!body) return false;
     var box = id('rk925AdminBox');
+    /* v938 — 손님(비관리자) «내 정보»에는 「관리자 들어가기」 버튼·비밀번호 칸을 만들지 않는다.
+       사장님 진입로는 그대로: 전체 메뉴 🔒 관리자(PIN 4984) · ?admin=1 · «내 정보» 제목 5연타 · 음성 «관리자 열어줘» */
+    if (!isAdminNow()) {
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      return false;
+    }
     if (!box) {
       box = document.createElement('div'); box.id = 'rk925AdminBox';
       box.innerHTML = '<button type="button" id="rk925AdminBtn" aria-label="관리자 들어가기 — 비밀번호 확인">' + RKIC.lock + '<span>관리자 들어가기</span></button>'
@@ -447,14 +453,42 @@
   function tick() {
     S.ticks++;
     try { cleanHomeTalk(); } catch (e0) {}
+    try { armHiddenAdminEntry(); } catch (e0b) {}
     try { if (id('rkHubHubBody')) { buildAdminBox(); paintAdminBox(); } } catch (e1) {}
     try { syncGonowAttr(); } catch (e2) {}
     try { syncFlowNotice(); } catch (e3) {}
     try { camTick(); } catch (e4) {}
   }
+  /* v938 — 숨은 관리자 진입로(손님 화면에는 노출 0): URL ?admin=1 · «내 정보» 제목 5연타 → 전체 메뉴 🔒 관리자 PIN 화면 */
+  function openHiddenAdminLock() {
+    try {
+      if (isAdminNow()) return true;
+      if (window.__talk && typeof window.__talk.openAllMenu === 'function') { window.__talk.openAllMenu('admin'); return true; }
+    } catch (e0) {}
+    return false;
+  }
+  function armHiddenAdminEntry() {
+    try {
+      var title = id('rk101PfTitle');
+      if (title && !title.__rk938Tap) {
+        title.__rk938Tap = 1;
+        var tapN = 0, tapAt = 0;
+        title.addEventListener('click', function () {
+          var t = now(); if (t - tapAt > 1200) tapN = 0; tapAt = t; tapN++;
+          if (tapN >= 5) { tapN = 0; S.clicks.adminTitleTap = (S.clicks.adminTitleTap || 0) + 1; openHiddenAdminLock(); }
+        });
+      }
+      if (!S.adminUrlArmed) {
+        S.adminUrlArmed = 1;
+        if (/(?:^|[?&])admin=1(?:&|$)/.test(String(location.search || ''))) { S.clicks.adminUrl = 1; setTimeout(openHiddenAdminLock, 1000); }
+      }
+    } catch (e1) {}
+  }
   function init() {
     tick();
+    armHiddenAdminEntry();
     try { setInterval(tick, 300); } catch (e0) {}
+    try { setInterval(armHiddenAdminEntry, 900); } catch (e1a) {}
     /* 스트림 감시는 더 촘촘하게(100ms) — cam_no_stream 경고가 뜨기 전에 자동 복구 */
     try { setInterval(camTick, 100); } catch (e1) {}
     setTimeout(tick, 600); setTimeout(tick, 1400); setTimeout(tick, 2600);

@@ -54,7 +54,10 @@
     }
     var tx = q('.rk71-head .rk71-id-tx');
     if (tx && !q('.rk926-awaytx', tx)) {
-      var s = document.createElement('span'); s.className = 'rk926-awaytx'; s.textContent = '🪧 레키 외출 중'; tx.appendChild(s);
+      var s = document.createElement('span'); s.className = 'rk926-awaytx';
+      /* v938 — 옛 그림 이모지 🪧 제거 → 컬러 SVG 문패 아이콘 + 텍스트 */
+      s.innerHTML = '<svg class="rk926-awic" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" style="width:12px;height:12px;flex:0 0 auto;display:block"><rect x="3" y="4" width="18" height="12" rx="3" fill="#f59e0b"/><path d="M12 16v3.4M8.4 20.4h7.2" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><path d="M7 8h10M7 12h6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg><span>레키 외출 중</span>';
+      tx.appendChild(s);
     }
     var away = idb.classList.contains('is-away');
     var v2 = id('rk926Peek');

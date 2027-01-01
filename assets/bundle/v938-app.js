@@ -1,4 +1,4 @@
-/* v937-app.js — v937 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 78개 파일 보존 · 원래 순서 그대로 */
+/* v938-app.js — v938 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 78개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -23133,7 +23133,7 @@
           '<header class="rk101-hd">' +
             '<button type="button" class="rk101-icbtn rkhub-back" id="rkHubBack" aria-label="이전 단계" hidden>' + IC.back + '</button>' +
             '<span class="rk101-hd-ic" id="rkHubHdIc">' + IC.person + '</span>' +
-            '<div class="rk101-hd-tx"><b id="rk101PfTitle">내 정보</b><span id="rk101PfSub">비회원 · 이 폰에만 저장</span></div>' +
+            '<div class="rk101-hd-tx"><b id="rk101PfTitle">내 정보</b><span id="rk101PfSub">비회원</span></div>' +
             '<button type="button" class="rk101-icbtn" id="rk101ProfileX" aria-label="내 정보 닫기">' + IC.x + '</button>' +
           '</header>' +
           '<div class="rk101-pbody" id="rkHubHubBody">' +
@@ -23194,7 +23194,7 @@
             '</section>' +
             /* ⑤ 연락처 · 내 기록 */
             '<section class="rk101-pcard" aria-label="연락처 백업과 내 기록">' +
-              '<div class="rk101-pcard-hd">' + IC.contacts + '<b>연락처 · 내 기록</b><em>이 폰에만</em></div>' +
+              '<div class="rk101-pcard-hd">' + IC.contacts + '<b>연락처 · 내 기록</b><em>내 것만</em></div>' +
               '<div class="rk101-pf-grid2">' +
                 '<button type="button" class="rk101-btn" id="rk101PfVcfBk">' + IC.download + '<span>연락처 백업 .vcf</span></button>' +
                 '<button type="button" class="rk101-btn" id="rk101PfVcfRs">' + IC.share + '<span>연락처 복원 .vcf</span></button>' +
@@ -23204,7 +23204,7 @@
                 '<span class="rk101-go" aria-hidden="true">›</span>' +
               '</button>' +
             '</section>' +
-            '<p class="rk101-pnote">내 정보 · 차량 · 사업자 정보는 이 폰에만 저장되고 외부로 보내지 않아요. 내부 정산·회원결재·마진·계좌 번호는 표시하지 않아요.</p>' +
+            '<p class="rk101-pnote">내 정보는 안전하게 보관돼요.</p>' +
           '</div>' +
 
           /* 3단계 등록 흐름 — 홈 «가입하기» 단축 입구 → 내 정보 안에서 통합 등록 */
@@ -23238,7 +23238,7 @@
             '<span class="rkhub-avzoom-lb">확대</span>' +
             '<b class="rkhub-avzoom-v" id="rkHubAvZoomV">1.0×</b>' +
           '</div>' +
-          '<p class="rkhub-avtip">원 안에서 <b>손가락으로 끌어</b> 위치를 옮기고, <b>두 손가락(핀치) 또는 슬라이더</b>로 크기를 맞춰요. 저장하면 256×256으로 이 폰에만 저장돼요.</p>' +
+          '<p class="rkhub-avtip">원 안에서 <b>손가락으로 끌어</b> 위치를 옮기고, <b>두 손가락(핀치) 또는 슬라이더</b>로 크기를 맞춰요. 저장하면 256×256 프로필 사진으로 적용돼요.</p>' +
           '<div class="rkhub-avacts">' +
             '<button type="button" class="rk101-btn" id="rkHubAvCancel">취소</button>' +
             '<button type="button" class="rk101-btn is-primary" id="rkHubAvSave">' + IC.save + '<span>이 사진으로 저장</span></button>' +
@@ -23736,7 +23736,7 @@
     } else {
       if (title) title.textContent = '내 정보';
       var p = S.pfEdit || pfDefault();
-      if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '') + ' · 이 폰에만 저장';
+      if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '');
     }
   }
   function renderHubSummary() {
@@ -23898,7 +23898,7 @@
       h += '<div class="rkhub-erp"><div class="rkhub-erp-tx"><b>ERP 차량등록</b><em>사업자등록증으로 등록한 차량을 ERP 차량 목록에도 올려요</em></div>' +
         '<button type="button" class="rk101-btn' + (S.hub.erp ? ' is-primary' : '') + '" id="rkHubErpBtn" aria-pressed="' + (S.hub.erp ? 'true' : 'false') + '">' + (S.hub.erp ? 'ERP 등록 됨' : 'ERP 차량등록') + '</button></div>';
     }
-    h += '</div><p class="rkhub-fnote">서류는 나중에 <b>내 정보</b>에서 다시 바꿀 수 있어요. 사진은 이 폰에만 저장돼요.</p>';
+    h += '</div><p class="rkhub-fnote">서류는 나중에 <b>내 정보</b>에서 다시 바꿀 수 있어요.</p>';
     return h;
   }
   function hubStep3Html() {
@@ -23949,7 +23949,7 @@
         '</ul></div>';
     }
     h += '<label class="rkhub-consent"><input type="checkbox" id="rkHubConsent"' + (S.hub.consent ? ' checked' : '') + '><span>개인정보 수집·이용 및 서비스 이용에 동의해요 <b class="rkhub-req">*</b></span></label>';
-    h += '<p class="rkhub-fnote rkhub-priv">내 차량 · 사업자 정보는 이 폰에만 저장되고 외부로 보내지 않아요. 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서에 1탭 자동 채움으로 이어져요.</p>';
+    h += '<p class="rkhub-fnote rkhub-priv">출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서에 1탭 자동 채움으로 이어져요.</p>';
     h += '</div>';
     return h;
   }
@@ -42624,7 +42624,7 @@
     var sec = document.createElement('section');
     sec.id = 'rk916DocsCard'; sec.className = 'rk101-pcard rk916-card rk916-docscard';
     sec.setAttribute('aria-label', '내 서류함');
-    sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.folder + '<b>내 서류함</b><em>내 것만 · 이 폰에만</em></div>' +
+    sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.folder + '<b>내 서류함</b><em>내 것만</em></div>' +
       '<div class="rk916-docsum" id="rk916DocsSum"></div>' +
       '<div class="rk916-cats" id="rk916DocsCats" role="group" aria-label="서류 카테고리 7종"></div>' +
       '<div class="rk916-recent" id="rk916DocsRecent"></div>' +
@@ -42669,7 +42669,7 @@
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '내 서류함');
     d.innerHTML = '<header class="rk916-sh-hd">' +
         '<button type="button" class="rk916-icbtn" id="rk916DocsBack" aria-label="뒤로 — 내 서류함">' + ICO.back + '</button>' +
-        '<div class="rk916-sh-tx"><b id="rk916DocsTitle">내 서류함</b><span id="rk916DocsSub">가입 고객 본인만 · 이 폰에만 저장</span></div>' +
+        '<div class="rk916-sh-tx"><b id="rk916DocsTitle">내 서류함</b><span id="rk916DocsSub">가입 고객 본인만</span></div>' +
         '<button type="button" class="rk916-addbtn" id="rk916DocsAddBtn">' + ICO.plus + '<span>추가</span></button>' +
       '</header>' +
       '<div class="rk916-sh-tabs" id="rk916DocsTabs" role="tablist" aria-label="서류 카테고리"></div>' +
@@ -42703,7 +42703,7 @@
     tabs.hidden = (mode !== 'list');
     add.hidden = (mode !== 'list');
     if (title) title.textContent = mode === 'form' ? (S.formId ? '서류 수정' : '서류 추가') : '내 서류함';
-    if (sub) sub.textContent = S.acct ? ('내 계정 전용(' + (profile().nick || profile().name || '나') + ') · 이 폰에만 저장') : '가입 고객 본인만 · 이 폰에만 저장';
+    if (sub) sub.textContent = S.acct ? ('내 계정 전용(' + (profile().nick || profile().name || '나') + ')') : '가입 고객 본인만';
     if (tabs) {
       var list = ['전체'].concat(DOC_CATS);
       tabs.innerHTML = list.map(function (c) {
@@ -45241,7 +45241,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     call: { active: false, sim: false, id: '', startedAt: 0, items: [], restored: 0 },
     calls: [],
     queue: [], drafts: [], alerted: {}, draftKeys: {}, assign: {},
-    cctv: { items: [], at: 0, loading: false, err: false, sig: '', html: '' },
+    cctv: { items: [], at: 0, loading: false, err: false, sig: '', html: '', hls: [] },
     cust: { open: false, my: null, driver: null, type: '', symptom: '', plate: '' },
     lastAlertAt: 0, histArmed: false, pendingHist: 0, flash: '',
     hooked: false, bubbleOb: null, entryTries: 0
@@ -45941,6 +45941,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function closeApp(byHist) {
     S.ui.open = false; S.ui.sheet = null; S.ui.focusId = '';
     var app = id('rkV918App'); if (app) app.hidden = true;
+    destroyCctvHls();
     H.removeAttribute('data-rkv918');
     if (!byHist) { try { if (typeof window.rkHistWithdraw === 'function') window.rkHistWithdraw('rkv918'); } catch (e) {} }
     renderEntryBadges();
@@ -46421,6 +46422,47 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     }).join('');
     list.innerHTML = h;
   }
+  /* v938 — 상황실 CCTV 3채널: /api/cctv/stream 이 HLS(m3u8 · application/vnd.apple.mpegurl)면
+     <img> 대신 <video playsinline muted autoplay> + hls.js(또는 네이티브 HLS)로 재생한다. mp4는 기존 그대로. */
+  function destroyCctvHls() {
+    try {
+      (S.cctv.hls || []).forEach(function (h) { try { if (h && typeof h.destroy === 'function') h.destroy(); } catch (e0) {} });
+    } catch (e1) {}
+    S.cctv.hls = [];
+  }
+  function attachCctvHls(row) {
+    if (!row) return;
+    var vs = qa('video[data-v918-hls]', row);
+    if (!vs.length) return;
+    for (var i = 0; i < vs.length; i++) {
+      (function (v) {
+        var url = v.getAttribute('data-v918-hls') || ''; if (!url) return;
+        var HlsC = window.Hls;
+        try {
+          if (HlsC && typeof HlsC.isSupported === 'function' && HlsC.isSupported()) {
+            var h = new HlsC({ capLevelToPlayerSize: true });
+            h.loadSource(url); h.attachMedia(v);
+            S.cctv.hls.push(h);
+            try {
+              if (HlsC.Events && HlsC.Events.ERROR && typeof h.on === 'function') {
+                h.on(HlsC.Events.ERROR, function (ev, data) {
+                  if (!data || !data.fatal) return;
+                  try {
+                    if (data.type === HlsC.ErrorTypes.NETWORK_ERROR && typeof h.startLoad === 'function') { h.startLoad(); return; }
+                    if (data.type === HlsC.ErrorTypes.MEDIA_ERROR && typeof h.recoverMediaError === 'function') { h.recoverMediaError(); return; }
+                  } catch (eR) {}
+                });
+              }
+            } catch (eOn) {}
+            v.__hls = h;
+          } else if (typeof v.canPlayType === 'function' && v.canPlayType('application/vnd.apple.mpegurl')) {
+            v.src = url;
+          }
+        } catch (eH) { try { v.src = url; } catch (eH2) {} }
+        try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
+      })(vs[i]);
+    }
+  }
   function renderRoom() {
     var list = id('rkV918RoomSit'), sum = id('rkV918RoomSum');
     if (list) {
@@ -46434,20 +46476,26 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       var sig = S.cctv.items.map(function (x) { return (x.name || '') + '|' + (x.stream || x.url || '') + '|' + (x.kind || ''); }).join('~') + '|' + (S.cctv.err ? 'E' : '');
       if (sig !== S.cctv.sig) {
         S.cctv.sig = sig;
+        destroyCctvHls();
         var h = '';
         for (var i = 0; i < 3; i++) {
           var it = S.cctv.items[i];
           if (it) {
-            var src = esc(it.stream || it.url || '');
-            var media = (it.kind === 'mp4' || it.kind === 'video' || /\.mp4|\.webm/.test(src))
+            var raw = String(it.stream || it.url || '');
+            var src = esc(raw);
+            var isMp4 = (it.kind === 'mp4' || it.kind === 'video' || /\.mp4|\.webm/i.test(raw));
+            var isHls = !isMp4 && (it.kind === 'hls' || /\.m3u8(?:[?#]|$)/i.test(raw));
+            var media = isMp4
               ? '<video muted autoplay playsinline preload="metadata" src="' + src + '"></video>'
-              : '<img src="' + src + '" alt="CCTV ' + (i + 1) + '채널">';
+              : (isHls ? '<video class="v918-hls" data-v918-hls="' + src + '" muted autoplay playsinline preload="auto"></video>'
+                : '<img src="' + src + '" alt="CCTV ' + (i + 1) + '채널">');
             h += '<div class="v918-cctvtile" data-v918-ch="' + (i + 1) + '">' + media + '<span class="v918-cch">CH' + (i + 1) + '</span><span class="v918-clive"><i></i>LIVE</span><span class="v918-cname">' + esc(it.name || ('채널 ' + (i + 1))) + '</span></div>';
           } else {
             h += '<div class="v918-cctvtile is-wait" data-v918-ch="' + (i + 1) + '"><span class="v918-cch">CH' + (i + 1) + '</span><span class="v918-cwait">' + (S.cctv.loading ? '연결 중…' : '채널 ' + (i + 1) + ' · 연결 대기') + '</span></div>';
           }
         }
         row.innerHTML = h;
+        attachCctvHls(row);
       }
       if (!S.cctv.at && !S.cctv.loading) loadCctv();
       else if (S.cctv.err && !S.cctv.loading && now() - S.cctv.at > 60000) loadCctv();
@@ -51481,6 +51529,12 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function buildAdminBox() {
     var body = id('rkHubHubBody'); if (!body) return false;
     var box = id('rk925AdminBox');
+    /* v938 — 손님(비관리자) «내 정보»에는 「관리자 들어가기」 버튼·비밀번호 칸을 만들지 않는다.
+       사장님 진입로는 그대로: 전체 메뉴 🔒 관리자(PIN 4984) · ?admin=1 · «내 정보» 제목 5연타 · 음성 «관리자 열어줘» */
+    if (!isAdminNow()) {
+      if (box && box.parentNode) box.parentNode.removeChild(box);
+      return false;
+    }
     if (!box) {
       box = document.createElement('div'); box.id = 'rk925AdminBox';
       box.innerHTML = '<button type="button" id="rk925AdminBtn" aria-label="관리자 들어가기 — 비밀번호 확인">' + RKIC.lock + '<span>관리자 들어가기</span></button>'
@@ -51787,14 +51841,42 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function tick() {
     S.ticks++;
     try { cleanHomeTalk(); } catch (e0) {}
+    try { armHiddenAdminEntry(); } catch (e0b) {}
     try { if (id('rkHubHubBody')) { buildAdminBox(); paintAdminBox(); } } catch (e1) {}
     try { syncGonowAttr(); } catch (e2) {}
     try { syncFlowNotice(); } catch (e3) {}
     try { camTick(); } catch (e4) {}
   }
+  /* v938 — 숨은 관리자 진입로(손님 화면에는 노출 0): URL ?admin=1 · «내 정보» 제목 5연타 → 전체 메뉴 🔒 관리자 PIN 화면 */
+  function openHiddenAdminLock() {
+    try {
+      if (isAdminNow()) return true;
+      if (window.__talk && typeof window.__talk.openAllMenu === 'function') { window.__talk.openAllMenu('admin'); return true; }
+    } catch (e0) {}
+    return false;
+  }
+  function armHiddenAdminEntry() {
+    try {
+      var title = id('rk101PfTitle');
+      if (title && !title.__rk938Tap) {
+        title.__rk938Tap = 1;
+        var tapN = 0, tapAt = 0;
+        title.addEventListener('click', function () {
+          var t = now(); if (t - tapAt > 1200) tapN = 0; tapAt = t; tapN++;
+          if (tapN >= 5) { tapN = 0; S.clicks.adminTitleTap = (S.clicks.adminTitleTap || 0) + 1; openHiddenAdminLock(); }
+        });
+      }
+      if (!S.adminUrlArmed) {
+        S.adminUrlArmed = 1;
+        if (/(?:^|[?&])admin=1(?:&|$)/.test(String(location.search || ''))) { S.clicks.adminUrl = 1; setTimeout(openHiddenAdminLock, 1000); }
+      }
+    } catch (e1) {}
+  }
   function init() {
     tick();
+    armHiddenAdminEntry();
     try { setInterval(tick, 300); } catch (e0) {}
+    try { setInterval(armHiddenAdminEntry, 900); } catch (e1a) {}
     /* 스트림 감시는 더 촘촘하게(100ms) — cam_no_stream 경고가 뜨기 전에 자동 복구 */
     try { setInterval(camTick, 100); } catch (e1) {}
     setTimeout(tick, 600); setTimeout(tick, 1400); setTimeout(tick, 2600);
@@ -51892,7 +51974,10 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     }
     var tx = q('.rk71-head .rk71-id-tx');
     if (tx && !q('.rk926-awaytx', tx)) {
-      var s = document.createElement('span'); s.className = 'rk926-awaytx'; s.textContent = '🪧 레키 외출 중'; tx.appendChild(s);
+      var s = document.createElement('span'); s.className = 'rk926-awaytx';
+      /* v938 — 옛 그림 이모지 🪧 제거 → 컬러 SVG 문패 아이콘 + 텍스트 */
+      s.innerHTML = '<svg class="rk926-awic" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" style="width:12px;height:12px;flex:0 0 auto;display:block"><rect x="3" y="4" width="18" height="12" rx="3" fill="#f59e0b"/><path d="M12 16v3.4M8.4 20.4h7.2" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/><path d="M7 8h10M7 12h6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg><span>레키 외출 중</span>';
+      tx.appendChild(s);
     }
     var away = idb.classList.contains('is-away');
     var v2 = id('rk926Peek');
@@ -54620,13 +54705,10 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   ];
 
   function summaryHtml() {
-    return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>v927 풀 자체검사 요약</b><span class="rk929-ro">읽기 전용 · 고정 요약</span></div>'
+    /* v938 — 구버전 v929·249·남은 항목 긴 안내글 다이어트 → 최신 v938 · Worker v381 1줄 상태 요약 */
+    return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>최신 상태 요약</b><span class="rk929-ro">읽기 전용</span></div>'
       + '<div class="rk929-sum">'
-      +   '<p><b>자체검사 결과</b> — 치명(P0) <b>2건</b> · 높음(P1) <b>13건</b> · 중간(P2) <b>8건</b> (2027-01-01 · 읽기 전용 검수)</p>'
-      +   '<p><span class="rk929-ok">P0 2건 → v928 수리 완료</span> ① 🔐 관리자 실행: 지어낸 모델명·응답시간 가짜 답변 제거 → 실제 /api/chat + CLOVA OCR ② 대화방 #rk871Room: 고정 4문장 답장 제거 → 실제 /api/chat · 뒤로가기 LIFO</p>'
-      +   '<p><span class="rk929-new">v929 수리</span> ① 작업관리실 신설(레키 + 방장단) ② 표준요금계산서 타일 복구 ③ 홈 [≡ 전체] → 유리폴더(64타일) ④ 뒤로가기 LIFO(전체메뉴 복원 · 내 위치 · 회원결재 · + 서랍) ⑤ 겹침 2곳(음성방 드라이브 칩 · 전체메뉴 레키 구슬) ⑥ 하나전기 JS 관리자 PIN 평문 제거 ⑦ 캐시 토큰 v929</p>'
-      +   '<p><span class="rk929-new">249 오후 점검 반영</span> 대화방 헤더 레키 아바타·이름 표시 · 상담/요금/가입 뒤로가기 홈 복귀 · 출동 화면 홈 버튼 + 위치 미연결 전국 지도 · 레키 구슬 가입 카드 가림 0 · 옛 버전/날짜 표기(v929 · 2027-01-01) 갱신</p>'
-      +   '<p><span class="rk929-left">남은 항목(다음 차수)</span> 현장 4컷(rk876) 모의 판독 · 통합 제작소(rkV920) 미리보기 · CCTV 모의 녹화(rk917) · 음성방 장식 버튼 3개 · 개인사업자 정보 서버 이전 · 전체 자산 캐시 토큰 일괄 갱신 · 메뉴 중복 정리</p>'
+      +   '<p><span class="rk929-ok">v938</span> · <b>Worker v381</b> — 앱·서버 모두 최신 상태예요.</p>'
       + '</div>';
   }
 
@@ -54674,6 +54756,24 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
 
   function listEl() { return root ? q('#rk929List', root) : null; }
   function scrollEnd() { try { var l = listEl(); if (l) l.scrollTop = l.scrollHeight; } catch (e0) {} }
+
+  /* v938 — 안드로이드 소프트 키보드가 visualViewport만 줄여도 입력칸·[보내기]가 반쯤 가려지던 문제 수리:
+     작업관리실 높이를 보이는 영역(visualViewport)에 맞추고(scroll 포함) 화면 위치를 따라간다 → 가려짐 0px */
+  function vvSync() {
+    if (!root) return;
+    try {
+      var vv = window.visualViewport;
+      var h = (vv && vv.height ? Math.round(vv.height) : 0) || (window.innerHeight || 0);
+      var top = (vv && typeof vv.offsetTop === 'number') ? Math.round(vv.offsetTop) : 0;
+      if (h > 0) root.style.setProperty('--rk929-vvh', h + 'px');
+      root.style.setProperty('--rk929-vvt', top + 'px');
+      var kb = !!(vv && vv.height && (window.innerHeight || 0) - vv.height > 100);
+      S.kb = kb; S.vvh = h;
+      if (hlKb !== kb) { hlKb = kb; try { H.classList.toggle('rk929-kb', kb); } catch (e0) {} }
+      if (S.lastVvH !== h) { S.lastVvH = h; scrollEnd(); }
+    } catch (e1) {}
+  }
+  var hlKb = null;
 
   function addMsg(kind, text, meta) {
     var list = listEl(); if (!list) return null;
@@ -54910,6 +55010,16 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function init() {
     try { build(); } catch (e) {}
     tick();
+    try { vvSync(); } catch (eV0) {}
+    try {
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', vvSync);
+        window.visualViewport.addEventListener('scroll', vvSync);
+      }
+      window.addEventListener('resize', vvSync);
+      window.addEventListener('orientationchange', function () { setTimeout(vvSync, 80); });
+      if (root) root.addEventListener('focusin', function () { setTimeout(function () { vvSync(); scrollEnd(); }, 80); });
+    } catch (eV1) {}
     try { setInterval(tick, 300); } catch (e2) {}
     setTimeout(tick, 600); setTimeout(tick, 1800); setTimeout(tick, 3200);
   }
@@ -54932,6 +55042,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       var mem = r ? q('#rk929Members', r) : null;
       return {
         ver: VER, open: S.open, opens: S.opens, closes: S.closes, sends: S.sends, busy: S.busy, held: !!S.held,
+        kb: !!S.kb, vvh: S.vvh || 0,
         from: S.from, msgs: S.msgs.length, errors: S.errors.slice(),
         lastReq: S.lastReq ? { mode: S.lastReq.mode, query: S.lastReq.query, sid: S.lastReq.sid, domain: S.lastReq.domain } : null,
         lastReply: S.lastReply,
@@ -57144,8 +57255,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   };
 
   var PAGES = {
-    hub:     { t: '레키 기본 지침',  s: '일반 고객 · 나만 보기 · 이 폰에만' },
-    work:    { t: '업무 정리',        s: '내 할 일만 · 이 폰에만' },
+    hub:     { t: '레키 기본 지침',  s: '일반 고객 · 나만 보기' },
+    work:    { t: '업무 정리',        s: '내 할 일만' },
     draft:   { t: '메일·문자 초안',   s: '보내기 전에 내가 꼭 확인해요' },
     sched:   { t: '일정 · 리마인더',  s: '달력 파일(.ics) · 리마인더' },
     consent: { t: '동의 범위',        s: '내가 동의한 것만 실행해요' },
@@ -57168,7 +57279,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     '나머지 80%(내부 단가 · 계약 · 회원 연락처 · 계좌 · API 원본 키 · 타인 · 관리자 사생활)는 절대 보여 주지 않아요.',
     '외부 AI에 내 자료를 함부로 넘기지 않아요. 꼭 필요한 것만 가려서 보내요.',
     '결제 · 외부 발송 · 계정 연동 · 삭제는 건별 또는 설정별로 내가 동의한 뒤에만 실행해요.',
-    '이 폰에 저장된 내 자료는 밖으로 자동 전송하지 않아요.'
+    '내 자료는 밖으로 자동 전송하지 않아요.'
   ];
   var PERM_URL = 'https://rekka24h.kr/rekka-24h/talk.html';
   /* 고객 공개 안내용 출장정비·출장빵구 잠정 요금 범위 (2027-01-01 확정 · 추후 사장님 변경 시 즉시 교체 · 내부 회원 단가는 절대 비공개) */
@@ -57178,7 +57289,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     { lb: '응급(전기·에어·연료)', val: '10만~15만 원' },
     { lb: '할증(야간·공휴일·악천후)', val: '+20~50%' }
   ];
-  var FIELD_FEE_NOTE = '실제 현장 상황·거리에 따라 달라질 수 있어요. · 내부 회원 단가는 비공개예요.';
+  var FIELD_FEE_NOTE = '실제 현장 상황·거리에 따라 달라질 수 있어요.';
   /* 관리자 승격 권한 원칙 (2027-01-01 확정) — 최상위 관리자(앱의 주인)만 제휴 업체 승격/해제 · 승격 업체 관리자는 «자기 회사» 안으로만 */
   var PARTNER_RULES = [
     '최상위 관리자(앱의 주인)만 물류회사 같은 제휴 업체를 관리자로 승격·해제할 수 있어요.',
@@ -57267,7 +57378,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     sec.innerHTML = '<div class="rk246-chd"><span class="rk246-chd-ico">' + IC.book + '</span><b>레키 기본 지침</b><em class="rk246-lockem">나만 보기</em></div>' +
       '<div class="rk246-sum" id="rk246Sum"></div>' +
       '<p class="rk246-line">간단한 업무 정리 · 메일·문자 초안 · 일정(.ics) · 리마인더까지 기본으로 도와드려요.</p>' +
-      '<div class="rk246-privacy"><i>' + IC.lock + '</i><p>내 자료는 이 폰에만 저장돼요. 앱 관리자도 내 메일·일정·개인 대화·파일을 볼 수 없어요.</p></div>' +
+      '<div class="rk246-privacy"><i>' + IC.lock + '</i><p>내 메일·일정·대화·파일은 나만 봐요. 앱 관리자도 볼 수 없어요.</p></div>' +
       '<button type="button" class="rk101-btn is-primary is-wide" id="rk246Open">' + IC.book + '<span>레키 기본 지침 열기</span></button>';
     b.appendChild(sec);
     sec.addEventListener('click', function (e) {
@@ -57301,7 +57412,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '레키 기본 지침');
     d.innerHTML = '<header class="rk246-hd">' +
         '<button type="button" class="rk246-icbtn" id="rk246Back" data-rk246-back="1" aria-label="뒤로 — 레키 기본 지침">' + IC.back + '</button>' +
-        '<div class="rk246-hdtx"><b id="rk246Title">레키 기본 지침</b><span id="rk246Sub">일반 고객 · 나만 보기 · 이 폰에만</span></div>' +
+        '<div class="rk246-hdtx"><b id="rk246Title">레키 기본 지침</b><span id="rk246Sub">일반 고객 · 나만 보기</span></div>' +
       '</header>' +
       '<div class="rk246-body" id="rk246Body"></div>';
     document.body.appendChild(d);
@@ -57413,7 +57524,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         '<div class="rk246-fee-grid">' + FIELD_FEE.map(function (r) { return '<div class="rk246-fee-row"><span>' + esc(r.lb) + '</span><b>' + esc(r.val) + '</b></div>'; }).join('') + '</div>' +
         '<p class="rk246-fee-note">' + esc(FIELD_FEE_NOTE) + '</p>' +
       '</section>' +
-      '<p class="rk246-note">이 화면의 내 자료(업무·초안·일정·리마인더)는 이 폰에만 저장되고 서버로 보내지 않아요.</p>';
+      '<p class="rk246-note">이 화면의 내 자료(업무·초안·일정·리마인더)는 나만 볼 수 있어요.</p>';
   }
 
   function taskRow(t) {
@@ -59159,6 +59270,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var hide = false;
     if (view !== 'home') hide = true;
     if (H.classList.contains('rk101-screen-open') || H.classList.contains('rk927-topoff') || H.classList.contains('rk937-open')) hide = true;
+    /* v938 — 레키톡 대화창(rk71-min) · 음성방(rk104-on · #rk104Root)이 열리면 검색 알약 즉시 숨김(뒤로가기·레키 얼굴 겹침 0px²) */
+    if (H.classList.contains('rk71-min') || H.classList.contains('rk104-on')) hide = true;
+    try { var vr = id('rk104Root'); if (vr && !vr.hidden) hide = true; } catch (eVR) {}
     try { var nvb = id('rk930NewVer'); if (nvb) { var nr = nvb.getBoundingClientRect(); if (nr.width > 1 && nr.height > 1) hide = true; } } catch (eNV) {}
     try {
       var ov = document.querySelector('.rk101-screen:not([hidden]), #rk932Root:not([hidden]), #rk929Root:not([hidden]), #rk823All:not([hidden])');

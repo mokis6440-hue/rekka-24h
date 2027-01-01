@@ -531,6 +531,9 @@
     var hide = false;
     if (view !== 'home') hide = true;
     if (H.classList.contains('rk101-screen-open') || H.classList.contains('rk927-topoff') || H.classList.contains('rk937-open')) hide = true;
+    /* v938 — 레키톡 대화창(rk71-min) · 음성방(rk104-on · #rk104Root)이 열리면 검색 알약 즉시 숨김(뒤로가기·레키 얼굴 겹침 0px²) */
+    if (H.classList.contains('rk71-min') || H.classList.contains('rk104-on')) hide = true;
+    try { var vr = id('rk104Root'); if (vr && !vr.hidden) hide = true; } catch (eVR) {}
     try { var nvb = id('rk930NewVer'); if (nvb) { var nr = nvb.getBoundingClientRect(); if (nr.width > 1 && nr.height > 1) hide = true; } } catch (eNV) {}
     try {
       var ov = document.querySelector('.rk101-screen:not([hidden]), #rk932Root:not([hidden]), #rk929Root:not([hidden]), #rk823All:not([hidden])');

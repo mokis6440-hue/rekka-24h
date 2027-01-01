@@ -1,4 +1,4 @@
-/* v937-tail.css — v937 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
+/* v938-tail.css — v938 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.css ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -9880,6 +9880,15 @@ html[data-rko="home"].rko-home-full #rk860zOrderBtn{
 @media (prefers-reduced-motion: reduce){
   html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::before,
   html[data-rko="home"].rko-home-full body #talkRoot #inputBar #rk103Bar #rk103Talk .rk103-badge::after{ animation:none !important; }
+}
+
+/* ══ v938 — 레키톡 전체화면(rk71-min) 소프트 키보드 열림(rk889-kb): 채팅판 높이를 보이는 영역에 맞춰
+   입력칸·[보내기] 잘림 0px (visualViewport 높이 --rk889-vvh · 위치 --rk889-vvt) ══ */
+html.rk71-min.rk889-kb body #talkRoot#talkRoot #chatPane#chatPane.tr-chat{
+  height: var(--rk889-vvh, 100dvh) !important;
+  max-height: var(--rk889-vvh, 100dvh) !important;
+  bottom: auto !important;
+  transform: translateY(var(--rk889-vvt, 0px)) !important;
 }
 
 
@@ -23353,6 +23362,12 @@ html[data-rk926].rk71-min body #talkRoot #chatPane .rk71-head .rk71-id.is-away .
   border-radius: 999px !important; color: #7c4a03 !important; background: #ffe4a3 !important; border: 1px solid #f5c14e !important;
 }
 
+/* ══ v938 — 안드로이드 소프트 키보드(visualViewport 축소) 때도 입력칸·[보내기] 가려짐 0px ══
+   높이를 보이는 영역(--rk929-vvh)에 맞추고 화면 위치(--rk929-vvt)를 따른다 (rk-v929-workroom.js vvSync) */
+#rk929Root { top: var(--rk929-vvt, 0px); bottom: auto; height: var(--rk929-vvh, 100dvh); }
+#rk929Root .rk929-room { height: 100%; }
+html.rk929-kb #rk929Root .rk929-form { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+
 
 /* ==== assets/rk-v929b-fix254.css ==== */
 /*! rk-v929b-fix254.css — v929b (254번) 로컬 전용 (푸시·배포 없음)
@@ -25273,7 +25288,9 @@ html.rk250-notice-on #rk-vs .vs-scroll{ top: calc(100px + env(safe-area-inset-to
 #rk937HomeSearch svg { width: 15px; height: 15px; display: block; flex: 0 0 auto; }
 #rk937HomeSearch:active { transform: scale(.96); }
 html.rk937-open #rk937HomeSearch,
-html.rk927-topoff #rk937HomeSearch { display: none !important; }
+html.rk927-topoff #rk937HomeSearch,
+html.rk71-min #rk937HomeSearch,
+html.rk104-on #rk937HomeSearch { display: none !important; }
 
 /* ══ 토스트 ═══════════════════════════════════════════════════════════════ */
 #rk937Toast {

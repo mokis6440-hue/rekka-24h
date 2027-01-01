@@ -67,7 +67,7 @@
     call: { active: false, sim: false, id: '', startedAt: 0, items: [], restored: 0 },
     calls: [],
     queue: [], drafts: [], alerted: {}, draftKeys: {}, assign: {},
-    cctv: { items: [], at: 0, loading: false, err: false, sig: '', html: '' },
+    cctv: { items: [], at: 0, loading: false, err: false, sig: '', html: '', hls: [] },
     cust: { open: false, my: null, driver: null, type: '', symptom: '', plate: '' },
     lastAlertAt: 0, histArmed: false, pendingHist: 0, flash: '',
     hooked: false, bubbleOb: null, entryTries: 0
@@ -767,6 +767,7 @@
   function closeApp(byHist) {
     S.ui.open = false; S.ui.sheet = null; S.ui.focusId = '';
     var app = id('rkV918App'); if (app) app.hidden = true;
+    destroyCctvHls();
     H.removeAttribute('data-rkv918');
     if (!byHist) { try { if (typeof window.rkHistWithdraw === 'function') window.rkHistWithdraw('rkv918'); } catch (e) {} }
     renderEntryBadges();
@@ -1247,6 +1248,47 @@
     }).join('');
     list.innerHTML = h;
   }
+  /* v938 — 상황실 CCTV 3채널: /api/cctv/stream 이 HLS(m3u8 · application/vnd.apple.mpegurl)면
+     <img> 대신 <video playsinline muted autoplay> + hls.js(또는 네이티브 HLS)로 재생한다. mp4는 기존 그대로. */
+  function destroyCctvHls() {
+    try {
+      (S.cctv.hls || []).forEach(function (h) { try { if (h && typeof h.destroy === 'function') h.destroy(); } catch (e0) {} });
+    } catch (e1) {}
+    S.cctv.hls = [];
+  }
+  function attachCctvHls(row) {
+    if (!row) return;
+    var vs = qa('video[data-v918-hls]', row);
+    if (!vs.length) return;
+    for (var i = 0; i < vs.length; i++) {
+      (function (v) {
+        var url = v.getAttribute('data-v918-hls') || ''; if (!url) return;
+        var HlsC = window.Hls;
+        try {
+          if (HlsC && typeof HlsC.isSupported === 'function' && HlsC.isSupported()) {
+            var h = new HlsC({ capLevelToPlayerSize: true });
+            h.loadSource(url); h.attachMedia(v);
+            S.cctv.hls.push(h);
+            try {
+              if (HlsC.Events && HlsC.Events.ERROR && typeof h.on === 'function') {
+                h.on(HlsC.Events.ERROR, function (ev, data) {
+                  if (!data || !data.fatal) return;
+                  try {
+                    if (data.type === HlsC.ErrorTypes.NETWORK_ERROR && typeof h.startLoad === 'function') { h.startLoad(); return; }
+                    if (data.type === HlsC.ErrorTypes.MEDIA_ERROR && typeof h.recoverMediaError === 'function') { h.recoverMediaError(); return; }
+                  } catch (eR) {}
+                });
+              }
+            } catch (eOn) {}
+            v.__hls = h;
+          } else if (typeof v.canPlayType === 'function' && v.canPlayType('application/vnd.apple.mpegurl')) {
+            v.src = url;
+          }
+        } catch (eH) { try { v.src = url; } catch (eH2) {} }
+        try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (eP) {}
+      })(vs[i]);
+    }
+  }
   function renderRoom() {
     var list = id('rkV918RoomSit'), sum = id('rkV918RoomSum');
     if (list) {
@@ -1260,20 +1302,26 @@
       var sig = S.cctv.items.map(function (x) { return (x.name || '') + '|' + (x.stream || x.url || '') + '|' + (x.kind || ''); }).join('~') + '|' + (S.cctv.err ? 'E' : '');
       if (sig !== S.cctv.sig) {
         S.cctv.sig = sig;
+        destroyCctvHls();
         var h = '';
         for (var i = 0; i < 3; i++) {
           var it = S.cctv.items[i];
           if (it) {
-            var src = esc(it.stream || it.url || '');
-            var media = (it.kind === 'mp4' || it.kind === 'video' || /\.mp4|\.webm/.test(src))
+            var raw = String(it.stream || it.url || '');
+            var src = esc(raw);
+            var isMp4 = (it.kind === 'mp4' || it.kind === 'video' || /\.mp4|\.webm/i.test(raw));
+            var isHls = !isMp4 && (it.kind === 'hls' || /\.m3u8(?:[?#]|$)/i.test(raw));
+            var media = isMp4
               ? '<video muted autoplay playsinline preload="metadata" src="' + src + '"></video>'
-              : '<img src="' + src + '" alt="CCTV ' + (i + 1) + '채널">';
+              : (isHls ? '<video class="v918-hls" data-v918-hls="' + src + '" muted autoplay playsinline preload="auto"></video>'
+                : '<img src="' + src + '" alt="CCTV ' + (i + 1) + '채널">');
             h += '<div class="v918-cctvtile" data-v918-ch="' + (i + 1) + '">' + media + '<span class="v918-cch">CH' + (i + 1) + '</span><span class="v918-clive"><i></i>LIVE</span><span class="v918-cname">' + esc(it.name || ('채널 ' + (i + 1))) + '</span></div>';
           } else {
             h += '<div class="v918-cctvtile is-wait" data-v918-ch="' + (i + 1) + '"><span class="v918-cch">CH' + (i + 1) + '</span><span class="v918-cwait">' + (S.cctv.loading ? '연결 중…' : '채널 ' + (i + 1) + ' · 연결 대기') + '</span></div>';
           }
         }
         row.innerHTML = h;
+        attachCctvHls(row);
       }
       if (!S.cctv.at && !S.cctv.loading) loadCctv();
       else if (S.cctv.err && !S.cctv.loading && now() - S.cctv.at > 60000) loadCctv();

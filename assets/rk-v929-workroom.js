@@ -78,13 +78,10 @@
   ];
 
   function summaryHtml() {
-    return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>v927 풀 자체검사 요약</b><span class="rk929-ro">읽기 전용 · 고정 요약</span></div>'
+    /* v938 — 구버전 v929·249·남은 항목 긴 안내글 다이어트 → 최신 v938 · Worker v381 1줄 상태 요약 */
+    return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>최신 상태 요약</b><span class="rk929-ro">읽기 전용</span></div>'
       + '<div class="rk929-sum">'
-      +   '<p><b>자체검사 결과</b> — 치명(P0) <b>2건</b> · 높음(P1) <b>13건</b> · 중간(P2) <b>8건</b> (2027-01-01 · 읽기 전용 검수)</p>'
-      +   '<p><span class="rk929-ok">P0 2건 → v928 수리 완료</span> ① 🔐 관리자 실행: 지어낸 모델명·응답시간 가짜 답변 제거 → 실제 /api/chat + CLOVA OCR ② 대화방 #rk871Room: 고정 4문장 답장 제거 → 실제 /api/chat · 뒤로가기 LIFO</p>'
-      +   '<p><span class="rk929-new">v929 수리</span> ① 작업관리실 신설(레키 + 방장단) ② 표준요금계산서 타일 복구 ③ 홈 [≡ 전체] → 유리폴더(64타일) ④ 뒤로가기 LIFO(전체메뉴 복원 · 내 위치 · 회원결재 · + 서랍) ⑤ 겹침 2곳(음성방 드라이브 칩 · 전체메뉴 레키 구슬) ⑥ 하나전기 JS 관리자 PIN 평문 제거 ⑦ 캐시 토큰 v929</p>'
-      +   '<p><span class="rk929-new">249 오후 점검 반영</span> 대화방 헤더 레키 아바타·이름 표시 · 상담/요금/가입 뒤로가기 홈 복귀 · 출동 화면 홈 버튼 + 위치 미연결 전국 지도 · 레키 구슬 가입 카드 가림 0 · 옛 버전/날짜 표기(v929 · 2027-01-01) 갱신</p>'
-      +   '<p><span class="rk929-left">남은 항목(다음 차수)</span> 현장 4컷(rk876) 모의 판독 · 통합 제작소(rkV920) 미리보기 · CCTV 모의 녹화(rk917) · 음성방 장식 버튼 3개 · 개인사업자 정보 서버 이전 · 전체 자산 캐시 토큰 일괄 갱신 · 메뉴 중복 정리</p>'
+      +   '<p><span class="rk929-ok">v938</span> · <b>Worker v381</b> — 앱·서버 모두 최신 상태예요.</p>'
       + '</div>';
   }
 
@@ -132,6 +129,24 @@
 
   function listEl() { return root ? q('#rk929List', root) : null; }
   function scrollEnd() { try { var l = listEl(); if (l) l.scrollTop = l.scrollHeight; } catch (e0) {} }
+
+  /* v938 — 안드로이드 소프트 키보드가 visualViewport만 줄여도 입력칸·[보내기]가 반쯤 가려지던 문제 수리:
+     작업관리실 높이를 보이는 영역(visualViewport)에 맞추고(scroll 포함) 화면 위치를 따라간다 → 가려짐 0px */
+  function vvSync() {
+    if (!root) return;
+    try {
+      var vv = window.visualViewport;
+      var h = (vv && vv.height ? Math.round(vv.height) : 0) || (window.innerHeight || 0);
+      var top = (vv && typeof vv.offsetTop === 'number') ? Math.round(vv.offsetTop) : 0;
+      if (h > 0) root.style.setProperty('--rk929-vvh', h + 'px');
+      root.style.setProperty('--rk929-vvt', top + 'px');
+      var kb = !!(vv && vv.height && (window.innerHeight || 0) - vv.height > 100);
+      S.kb = kb; S.vvh = h;
+      if (hlKb !== kb) { hlKb = kb; try { H.classList.toggle('rk929-kb', kb); } catch (e0) {} }
+      if (S.lastVvH !== h) { S.lastVvH = h; scrollEnd(); }
+    } catch (e1) {}
+  }
+  var hlKb = null;
 
   function addMsg(kind, text, meta) {
     var list = listEl(); if (!list) return null;
@@ -368,6 +383,16 @@
   function init() {
     try { build(); } catch (e) {}
     tick();
+    try { vvSync(); } catch (eV0) {}
+    try {
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', vvSync);
+        window.visualViewport.addEventListener('scroll', vvSync);
+      }
+      window.addEventListener('resize', vvSync);
+      window.addEventListener('orientationchange', function () { setTimeout(vvSync, 80); });
+      if (root) root.addEventListener('focusin', function () { setTimeout(function () { vvSync(); scrollEnd(); }, 80); });
+    } catch (eV1) {}
     try { setInterval(tick, 300); } catch (e2) {}
     setTimeout(tick, 600); setTimeout(tick, 1800); setTimeout(tick, 3200);
   }
@@ -390,6 +415,7 @@
       var mem = r ? q('#rk929Members', r) : null;
       return {
         ver: VER, open: S.open, opens: S.opens, closes: S.closes, sends: S.sends, busy: S.busy, held: !!S.held,
+        kb: !!S.kb, vvh: S.vvh || 0,
         from: S.from, msgs: S.msgs.length, errors: S.errors.slice(),
         lastReq: S.lastReq ? { mode: S.lastReq.mode, query: S.lastReq.query, sid: S.lastReq.sid, domain: S.lastReq.domain } : null,
         lastReply: S.lastReply,

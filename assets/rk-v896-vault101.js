@@ -559,7 +559,7 @@
           '<header class="rk101-hd">' +
             '<button type="button" class="rk101-icbtn rkhub-back" id="rkHubBack" aria-label="이전 단계" hidden>' + IC.back + '</button>' +
             '<span class="rk101-hd-ic" id="rkHubHdIc">' + IC.person + '</span>' +
-            '<div class="rk101-hd-tx"><b id="rk101PfTitle">내 정보</b><span id="rk101PfSub">비회원 · 이 폰에만 저장</span></div>' +
+            '<div class="rk101-hd-tx"><b id="rk101PfTitle">내 정보</b><span id="rk101PfSub">비회원</span></div>' +
             '<button type="button" class="rk101-icbtn" id="rk101ProfileX" aria-label="내 정보 닫기">' + IC.x + '</button>' +
           '</header>' +
           '<div class="rk101-pbody" id="rkHubHubBody">' +
@@ -620,7 +620,7 @@
             '</section>' +
             /* ⑤ 연락처 · 내 기록 */
             '<section class="rk101-pcard" aria-label="연락처 백업과 내 기록">' +
-              '<div class="rk101-pcard-hd">' + IC.contacts + '<b>연락처 · 내 기록</b><em>이 폰에만</em></div>' +
+              '<div class="rk101-pcard-hd">' + IC.contacts + '<b>연락처 · 내 기록</b><em>내 것만</em></div>' +
               '<div class="rk101-pf-grid2">' +
                 '<button type="button" class="rk101-btn" id="rk101PfVcfBk">' + IC.download + '<span>연락처 백업 .vcf</span></button>' +
                 '<button type="button" class="rk101-btn" id="rk101PfVcfRs">' + IC.share + '<span>연락처 복원 .vcf</span></button>' +
@@ -630,7 +630,7 @@
                 '<span class="rk101-go" aria-hidden="true">›</span>' +
               '</button>' +
             '</section>' +
-            '<p class="rk101-pnote">내 정보 · 차량 · 사업자 정보는 이 폰에만 저장되고 외부로 보내지 않아요. 내부 정산·회원결재·마진·계좌 번호는 표시하지 않아요.</p>' +
+            '<p class="rk101-pnote">내 정보는 안전하게 보관돼요.</p>' +
           '</div>' +
 
           /* 3단계 등록 흐름 — 홈 «가입하기» 단축 입구 → 내 정보 안에서 통합 등록 */
@@ -664,7 +664,7 @@
             '<span class="rkhub-avzoom-lb">확대</span>' +
             '<b class="rkhub-avzoom-v" id="rkHubAvZoomV">1.0×</b>' +
           '</div>' +
-          '<p class="rkhub-avtip">원 안에서 <b>손가락으로 끌어</b> 위치를 옮기고, <b>두 손가락(핀치) 또는 슬라이더</b>로 크기를 맞춰요. 저장하면 256×256으로 이 폰에만 저장돼요.</p>' +
+          '<p class="rkhub-avtip">원 안에서 <b>손가락으로 끌어</b> 위치를 옮기고, <b>두 손가락(핀치) 또는 슬라이더</b>로 크기를 맞춰요. 저장하면 256×256 프로필 사진으로 적용돼요.</p>' +
           '<div class="rkhub-avacts">' +
             '<button type="button" class="rk101-btn" id="rkHubAvCancel">취소</button>' +
             '<button type="button" class="rk101-btn is-primary" id="rkHubAvSave">' + IC.save + '<span>이 사진으로 저장</span></button>' +
@@ -1162,7 +1162,7 @@
     } else {
       if (title) title.textContent = '내 정보';
       var p = S.pfEdit || pfDefault();
-      if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '') + ' · 이 폰에만 저장';
+      if (sub) sub.textContent = (p.badge === 'member' ? '정회원' : '비회원') + (p.nick ? (' · ' + p.nick) : '');
     }
   }
   function renderHubSummary() {
@@ -1324,7 +1324,7 @@
       h += '<div class="rkhub-erp"><div class="rkhub-erp-tx"><b>ERP 차량등록</b><em>사업자등록증으로 등록한 차량을 ERP 차량 목록에도 올려요</em></div>' +
         '<button type="button" class="rk101-btn' + (S.hub.erp ? ' is-primary' : '') + '" id="rkHubErpBtn" aria-pressed="' + (S.hub.erp ? 'true' : 'false') + '">' + (S.hub.erp ? 'ERP 등록 됨' : 'ERP 차량등록') + '</button></div>';
     }
-    h += '</div><p class="rkhub-fnote">서류는 나중에 <b>내 정보</b>에서 다시 바꿀 수 있어요. 사진은 이 폰에만 저장돼요.</p>';
+    h += '</div><p class="rkhub-fnote">서류는 나중에 <b>내 정보</b>에서 다시 바꿀 수 있어요.</p>';
     return h;
   }
   function hubStep3Html() {
@@ -1375,7 +1375,7 @@
         '</ul></div>';
     }
     h += '<label class="rkhub-consent"><input type="checkbox" id="rkHubConsent"' + (S.hub.consent ? ' checked' : '') + '><span>개인정보 수집·이용 및 서비스 이용에 동의해요 <b class="rkhub-req">*</b></span></label>';
-    h += '<p class="rkhub-fnote rkhub-priv">내 차량 · 사업자 정보는 이 폰에만 저장되고 외부로 보내지 않아요. 출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서에 1탭 자동 채움으로 이어져요.</p>';
+    h += '<p class="rkhub-fnote rkhub-priv">출동접수 · 동의서 · 견적서 · 청구서 · 세금계산서에 1탭 자동 채움으로 이어져요.</p>';
     h += '</div>';
     return h;
   }
