@@ -290,6 +290,16 @@
         return { view: 'tmList' };   /* 톡방 목록·빈 화면 — 도크 없음(85% · 가장자리 밀착) */
       }
     }
+    /* 0-b) v928 (243) — 레키 대화방(#rk871Room): 말풍선을 절대 덮지 않는 «입력줄 바로 위 예약 자리»(하단 중앙) 도크 */
+    if (!html.classList.contains('rk104-on')) {
+      var r871 = document.getElementById('rk871Room');
+      if (r871 && isVis(r871)) {
+        var b871 = document.getElementById('rk871InputBar');
+        var br871 = b871 ? b871.getBoundingClientRect() : null;
+        var cy871 = (br871 && br871.height > 10) ? (br871.top - 48) : (H - 118);
+        return { view: 'r871', cx: W / 2, cy: cy871, header: false, dockEl: b871 || r871 };
+      }
+    }
     /* 1) 1:1 음성 대화방 («말로 다 한다» 무대) */
     if (html.classList.contains('rk104-on')) {
       var root = id('rk104Root');
@@ -356,6 +366,7 @@
   /* ── 크기 ─────────────────────────────────────────────────────────── */
   function computeK(c) {
     if (c.view === 'tm') return 0.85;
+    if (c.view === 'r871') return 0.85;
     if (c.view === 'voice') return 1;
     if (isScreenUp()) return 0.85;
     return 1;
@@ -429,7 +440,18 @@
     POS.vx = POS.vy = 0; POS.spring = false;
     rafKick();
   }
-  function hasDock(c) { return c.view === 'home' || c.view === 'chat' || c.view === 'tm' || c.view === 'voice'; }
+  function hasDock(c) { return c.view === 'home' || c.view === 'chat' || c.view === 'tm' || c.view === 'voice' || c.view === 'r871'; }
+  /* v928 (243) — #rk871Room: 사용자가 끌어 놓은 자유 자리(S.mode==='user')는 손을 떼고 1.8초 뒤 «안 덮는 안전 자리»로 복귀 */
+  var r871UserAt = 0;
+  function r871Tick(c) {
+    if (S.drag) { r871UserAt = 0; return; }
+    if (S.mode === 'user') {
+      if (!r871UserAt) r871UserAt = now();
+      if (now() - r871UserAt > 1800) { r871UserAt = 0; goDock(false, 'r871-away'); }
+      return;
+    }
+    r871UserAt = 0;
+  }
   function goDock(instant, why) {
     var c = ctx();
     if (!hasDock(c)) return false;
@@ -455,6 +477,8 @@
     var out = [];
     qa('#bubbles .tr-bub').forEach(function (e) { pushEl(out, e, 2); });
     qa('#bubbles .rk71-time, #bubbles .rk71-date').forEach(function (e) { pushEl(out, e, 2); });
+    /* v928 (243) — 말풍선 아래 «시각·읽음» 메타·사진 바둑판·사진도 절대 가리지 않는다 */
+    qa('#bubbles .rk928-meta, #bubbles .rk928-grid, #bubbles .rk928-gridrow, #bubbles .tr-bub-img').forEach(function (e) { if (isVis(e)) pushEl(out, e, 2); });
     qa('#bubbles .rk848-eav, #bubbles .tr-av').forEach(function (e) { if (isVis(e)) pushEl(out, e, 1); });
     var head = q('#chatPane .rk71-head') || q('.rk71-head');
     if (head && isVis(head)) {
@@ -714,30 +738,33 @@
     if (newRows.length) {
       var lastAi = null;
       for (var j = 0; j < newRows.length; j++) if (newRows[j].classList.contains('ai')) lastAi = newRows[j];
-      if (lastAi && S.mode !== 'user') {
-        S.answerN++; S.extraN++;
-        flashAnswer();
-        placeForAnswer(lastAi);
-      } else if (S.mode === 'auto' || (S.mode === 'user' && overlapsObstacles(obstaclesChat(), dNow()))) {
-        autoPlace(S.anchorEl, S.k === 0.85 ? 'edge' : 'near');
-      }
+      if (lastAi) { S.answerN++; S.extraN++; flashAnswer(); }
     }
-    if (S.mode === 'auto') {
-      var obs = obstaclesChat();
-      var sig = sigOf(obs) + '|' + Math.round(dNow());
-      var moved = false;
-      if (S.anchorEl && S.anchorEl.isConnected) {
-        var ab = (S.anchorEl.querySelector('.tr-bub') || S.anchorEl).getBoundingClientRect();
-        if (S.lastAnchor && (Math.abs(ab.top - S.lastAnchor.t) > 6 || Math.abs(ab.left - S.lastAnchor.l) > 6)) moved = true;
-        S.lastAnchor = { t: ab.top, l: ab.left };
+    /* v928 (243) — 1:1 채팅방: 기본은 «하단 중앙 도크» 그대로(아래 92px 여유 공간에만 앉아 말풍선·시각 절대 안 가림).
+       화면/시트가 떠서 85% 로 작아질 때만 가장자리 빈 자리로, 드래그로 놓은 자리가 말풍선을 덮으면 도크로 복귀 */
+    if (S.mode !== 'user') {
+      if (S.k === 0.85) {
+        if (S.mode === 'auto') {
+          var obs = obstaclesChat();
+          var sig = sigOf(obs) + '|' + Math.round(dNow());
+          if (sig !== S.obsSig) {
+            S.obsSig = sig;
+            var pick = pickAuto(obs, { l: POS.x, t: POS.y, r: POS.x, b: POS.y }, dNow(), { edgeHug: true });
+            if (pick && pick.ov <= 0.5) { S.mode = 'auto'; moveTo(pick.x, pick.y, 420); }
+          }
+        } else {
+          var obs2 = obstaclesChat();
+          var pick2 = pickAuto(obs2, { l: POS.x, t: POS.y, r: POS.x, b: POS.y }, dNow(), { edgeHug: true });
+          if (pick2 && pick2.ov <= 0.5) { S.mode = 'auto'; moveTo(pick2.x, pick2.y, 420); }
+        }
+      } else if (S.mode !== 'dock') {
+        goDock(false, 'chat-safe');
       }
-      if (moved || sig !== S.obsSig) {
-        S.obsSig = sig;
-        placeForAnswer(S.anchorEl && S.anchorEl.isConnected ? S.anchorEl : null);
-      }
-    } else if (S.mode === 'user') {
+      return;
+    }
+    if (S.mode === 'user') {
       var o2 = obstaclesChat();
-      if (overlapsObstacles(o2, dNow())) autoPlace(S.anchorEl, S.k === 0.85 ? 'edge' : 'near');
+      if (overlapsObstacles(o2, dNow())) { var ccU = ctx(); if (hasDock(ccU)) goDock(false, 'chat-user-avoid'); }
     }
   }
   function overlapsObstacles(obs, d) {
@@ -762,6 +789,7 @@
     if (S.k === 0.85) { var cc = ctx(); if (hasDock(cc)) avoid = { x: cc.cx, y: cc.cy, r: (baseD() + d) / 2 + 4 }; }
     var pick = pickAuto(obs, anchor, d, { edgeHug: S.k === 0.85, avoid: avoid });
     if (!pick) return false;
+    if (pick.ov > 0.5) { var ccP = ctx(); if (hasDock(ccP)) { goDock(false, 'answer-safe'); return true; } }
     S.mode = 'auto'; S.anchorEl = bubbleEl || null; S.anchorKind = 'answer';
     S.obsSig = sigOf(obs) + '|' + Math.round(d);
     if (anchor) S.lastAnchor = { t: anchor.t, l: anchor.l };
@@ -784,6 +812,8 @@
     if (S.k === 0.85) { var cc = ctx(); if (hasDock(cc)) avoid = { x: cc.cx, y: cc.cy, r: (baseD() + d) / 2 + 4 }; }
     var pick = pickAuto(obs, anchor, d, { edgeHug: kind === 'edge' || S.k === 0.85, avoid: avoid });
     if (!pick) return false;
+    /* v928 (243) — 채팅방에서 겹치는 자리밖에 없으면 말풍선을 덮지 않는 «안전 도크»로 복귀 */
+    if (pick.ov > 0.5 && (S.view === 'chat')) { var ccS = ctx(); if (hasDock(ccS)) { goDock(false, 'no-safe-spot'); return true; } }
     S.mode = 'auto'; if (anchorEl) S.anchorEl = anchorEl; S.anchorKind = kind || '';
     S.obsSig = sigOf(obs) + '|' + Math.round(d);
     moveTo(pick.x, pick.y, 480);
@@ -1212,6 +1242,7 @@
     if (c.view === 'home') homeTick(c);
     else if (c.view === 'chat') chatTick(c);
     else if (c.view === 'tm') tmTick(c);
+    else if (c.view === 'r871') r871Tick(c);
     else if (c.view === 'other' || c.view === 'tmList') otherTick(c);
     updateDockAway();
   }

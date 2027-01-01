@@ -28,12 +28,9 @@
   var LP_MS = 500;            /* 롱프레스 컨텍스트 메뉴 (ms) */
   var REKKI_AV = 'assets/rekki-alpha/rk-alpha-idle.png';
   var VOICE_SAMPLE = '서울 강남 역삼동인데 승용차 견인 가능할까요?';
-  var AI_REPLIES = [
-    '네, 확인했어요. 그대로 도와드릴게요.',
-    '좋아요, 말씀해 주신 대로 진행할게요.',
-    '확인했습니다. 조금만 기다려 주세요.',
-    '네! 더 필요한 게 있으면 편하게 말해 주세요.'
-  ];
+  /* v928 (243) — 가짜 «앵무새» 답변(AI_REPLIES) 완전 삭제. 오직 진짜 Worker /api/chat 만 쓴다.
+     · 실서버가 닿지 않을 때만 솔직한 안내 1줄 + «↻ 다시 보내기» 버튼(거짓 답변 금지) */
+  var AI_API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var DAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 
   var S = {
@@ -47,7 +44,8 @@
     widget: { added: false }, toastTimer: 0, aiTimers: [],
     motion: 'idle', motionUntil: 0, motionReacts: 0, motionCycleN: 0, motionLast: null, motionSrc: '', motionHits: {},
     session: { startedAt: 0, lastAt: 0, turns: 0, lastUser: '', lastAi: '' },
-    persist: null, restored: 0
+    persist: null, restored: 0,
+    aiNet: { calls: 0, ok: 0, fail: 0, last: null }
   };
 
   var room, bubblesEl, ta, typeWrap, inputBar, mainBtn, replyBar, replyTitle, replyPreview,
@@ -718,21 +716,119 @@
     scheduleAiReply(text, q);
     return row;
   }
+  function aiIsAdmin() {
+    try {
+      var st = window.__talk && window.__talk.state;
+      if (st && st.adminUnlocked) return true;
+      var p = String((window.__talk && window.__talk.ADMIN_PASS) || '4984');
+      return localStorage.getItem('rk_admin_key_v1') === p;
+    } catch (e) { return false; }
+  }
+  function aiHistoryForRequest() {
+    var out = [];
+    try {
+      var rows = bubblesEl ? bubblesEl.querySelectorAll('.rk871-row') : [];
+      for (var i = 0; i < rows.length; i++) {
+        var role = rows[i].getAttribute('data-role'); if (role !== 'user' && role !== 'ai') continue;
+        if (rows[i].hasAttribute('data-ai-error') || rows[i].classList.contains('rk928-typing')) continue;
+        var t = String(rows[i].getAttribute('data-text') || '').trim(); if (!t) continue;
+        out.push({ role: role === 'user' ? 'user' : 'assistant', content: t });
+      }
+    } catch (e0) {}
+    out = out.slice(-14);
+    /* 마지막 항목은 방금 보낸 내 메시지와 같은 문장이므로 query 와 겹치지 않게 제거 */
+    if (out.length && out[out.length - 1].role === 'user') out.pop();
+    return out;
+  }
+  function addAiTypingRow() {
+    var row = document.createElement('div');
+    row.className = 'rk871-row ai rk928-typing';
+    row.setAttribute('data-role', 'ai');
+    row.setAttribute('aria-label', '레키가 답을 생각하고 있어요');
+    row.innerHTML = '<div class="rk871-bwrap"><div class="rk871-line"><div class="rk871-bub"><span class="rk928-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div></div>';
+    try { bubblesEl.appendChild(row); scrollBottom(); } catch (e0) {}
+    return row;
+  }
+  function addAiErrorRow(text, reason) {
+    var msg = '지금 AI 서버에 연결하지 못했어요. 잠시 뒤 다시 보내 주세요.';
+    var row = addMsg('ai', msg);
+    try {
+      row.setAttribute('data-ai-error', '1');
+      row.setAttribute('data-ai-err-why', String(reason || ''));
+      var bub = row.querySelector('.rk871-bub');
+      if (bub) {
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'rk928-retry'; btn.textContent = '↻ 다시 보내기';
+        btn.setAttribute('aria-label', 'AI 서버에 다시 보내기');
+        btn.addEventListener('click', function (ev) {
+          try { ev.preventDefault(); ev.stopPropagation(); } catch (e1) {}
+          try { if (row.parentNode) row.parentNode.removeChild(row); } catch (e2) {}
+          var rs = bubblesEl ? bubblesEl.querySelectorAll('.rk871-row[data-ai-reply="1"]') : [];
+          scheduleAiReply(text, null);
+        });
+        bub.appendChild(document.createTextNode(' '));
+        bub.appendChild(btn);
+      }
+    } catch (e3) {}
+    return row;
+  }
   function scheduleAiReply(text, quoted) {
-    var reply;
-    if (/견인|트럭|출동/.test(text)) reply = '네, 강남 역삼동 기준 견인 기사님을 찾아볼게요. 차종과 번호판을 알려 주세요.';
-    else if (/사고/.test(text)) reply = '사고 현장이시면 안전한 곳으로 먼저 이동해 주세요. 바로 출동 가능한 기사를 연결해 드릴게요.';
-    else if (/방전|배터리/.test(text)) reply = '배터리 방전이면 점프 출동 가능해요. 지금 위치 그대로 계셔 주세요.';
-    else if (/안녕|하이/.test(text)) reply = '안녕하세요! 오늘도 레키가 도와드릴게요.';
-    else if (quoted) reply = '네, “' + (quoted.text.length > 18 ? quoted.text.slice(0, 18) + '…' : quoted.text) + '” 내용 이어서 도와드릴게요.';
-    else reply = AI_REPLIES[(S.aiSeq++) % AI_REPLIES.length];
-    var t = setTimeout(function () {
+    if (!text) return;
+    var typing = addAiTypingRow();
+    var prior = aiHistoryForRequest();
+    var payload = {
+      query: String(text), sid: 'rk871-' + (S.session && S.session.startedAt ? S.session.startedAt : 'live'),
+      ver: 'rk871-928', locationName: '', history: prior, voice: 0, via: 'rk871'
+    };
+    try { if (aiIsAdmin()) payload.adminKey = String((window.__talk && window.__talk.ADMIN_PASS) || '4984'); } catch (eAk) {}
+    S.aiNet.calls++;
+    var done = false;
+    var finish = function (ok, obj, why) {
+      if (done) return; done = true;
+      clearTimeout(tm);
+      try { if (typing && typing.parentNode) typing.parentNode.removeChild(typing); } catch (eR0) {}
       if (!S.open) return;
-      var r = addMsg('ai', reply);
+      if (!ok) {
+        S.aiNet.fail++;
+        S.aiNet.last = { ok: false, why: String(why || ''), at: now() };
+        addAiErrorRow(text, why);
+        S.lastAct = { type: 'ai-error', why: String(why || ''), at: now() };
+        return;
+      }
+      S.aiNet.ok++;
+      S.aiNet.last = { ok: true, intent: obj.intent || '', model: obj.model || '', at: now() };
+      var r = addMsg('ai', obj.reply);
       r.setAttribute('data-ai-reply', '1');
-      S.lastAct = { type: 'ai-reply', text: reply, at: now() };
-    }, 620);
-    S.aiTimers.push(t);
+      r.setAttribute('data-ai-live', '1');
+      if (obj.intent) r.setAttribute('data-ai-intent', String(obj.intent));
+      S.lastAct = { type: 'ai-reply', text: obj.reply, at: now() };
+    };
+    var ctl = null, tm = 0;
+    try {
+      if (typeof AbortController === 'function') {
+        ctl = new AbortController();
+        tm = setTimeout(function () { try { ctl.abort(); } catch (eA0) {} finish(false, null, 'timeout'); }, 32000);
+      }
+    } catch (eC0) {}
+    try {
+      fetch(AI_API + '/api/chat', {
+        method: 'POST', mode: 'cors', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json()['catch'](function () { return null; }).then(function (j) { return { status: res.status, ok: res.ok, j: j }; });
+      }).then(function (r) {
+        var j = r.j || {};
+        var reply = (typeof j.reply === 'string') ? j.reply.trim() : '';
+        if (!r.ok || !reply || j.fallback === true) { finish(false, null, !r.ok ? ('http_' + r.status) : (j.fallback === true ? 'fallback' : 'empty')); return; }
+        finish(true, j);
+      })['catch'](function (err) {
+        finish(false, null, 'net:' + String((err && (err.name || err.message)) || err).slice(0, 30));
+      });
+    } catch (eF0) {
+      finish(false, null, 'fetch_ex');
+    }
   }
 
   /* ── 5. 롱프레스 컨텍스트 메뉴 (반투명 유리) ───────────────────────────── */
@@ -1082,11 +1178,33 @@
   function toggleMute() { S.call.muted = !S.call.muted; paintCallControls(); toast(S.call.muted ? '음소거를 켰어요' : '음소거를 껐어요'); S.lastAct = { type: 'mute', on: S.call.muted, at: now() }; }
 
   /* ── 9. 열기 · 닫기 · 보관함 · 토스트 ───────────────────────────────────── */
+  /* ── v928 (243) — 관리자(4984) 인증 상태에서만 대화방 상단에 «🔐 관리자 실행» 직결 버튼 ── */
+  function ensureAdminGo() {
+    try {
+      var rm = room || id('rk871Room'); if (!rm) return;
+      /* 새로고침 뒤 저장본에 남은 «생각 중…» 점(typing) 줄이 있으면 한 번만 지운다 */
+      if (!S._typingCleaned) { S._typingCleaned = 1; var bl = id('rk871Bubbles'); if (bl) { var ts = bl.querySelectorAll('.rk928-typing'); for (var ti = 0; ti < ts.length; ti++) { if (ts[ti].parentNode) ts[ti].parentNode.removeChild(ts[ti]); } } }
+      var btn = id('rk928AdminGo');
+      if (!aiIsAdmin()) { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); return; }
+      if (btn) { if (!btn.parentNode) rm.appendChild(btn); return; }
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'rk928AdminGo'; btn.className = 'rk928-admgo';
+      btn.setAttribute('aria-label', '관리자 실행 멀티 AI 방으로 바로 가기');
+      btn.innerHTML = '🔐 관리자 실행';
+      btn.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        try { if (window.__rk906Admin && typeof window.__rk906Admin.open === 'function') window.__rk906Admin.open(); } catch (e1) {}
+      });
+      rm.appendChild(btn);
+    } catch (e2) {}
+  }
+  try { setInterval(ensureAdminGo, 900); } catch (eAg0) {}
   function openRoom() {
     ensureDom();
     if (S.open) return;
     S.open = true; S.opens++;
     room.hidden = false;
+    try { ensureAdminGo(); } catch (eAg1) {}
     layoutCallH();
     if (!S.msgSeq && !S.restored) seedConversation();
     if (S.restored && ta && ta.value) { try { autoGrow(); updateMainBtn(); } catch (eDraft0) {} }
@@ -1397,6 +1515,7 @@
           vids: avVideos().map(function (v) { return { src: String(v.currentSrc || v.src || '').split('/').pop(), ready: v.readyState, paused: v.paused, w: v.videoWidth, t: Math.round((v.currentTime || 0) * 100) / 100, host: v.parentNode ? v.parentNode.className : '' }; })
         },
         lastAct: S.lastAct,
+        aiNet: clone(S.aiNet),
         restored: !!S.restored, persist: clone(S.persist), session: clone(S.session), chatKey: CHAT_KEY
       };
     }

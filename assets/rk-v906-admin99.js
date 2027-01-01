@@ -184,7 +184,10 @@
     busy: false, owner: null, assigneeCount: 0,
     msgs: [], asks: 0, opens: 0, voiceOn: false, rec: null, pending: null,
     aiOpen: false, split: 0, router: null, lastRoute: null, lastRequest: null, lastReply: null,
-    unlockedAt: 0, errors: []
+    unlockedAt: 0, errors: [],
+    /* v928 (243) — 실호출 상태(가짜 시연 답변 제거 · OCR 월 무료 95/100 추적) */
+    ocr: { calls: 0, ok: 0, fail: 0, last: null, usage: null },
+    chatNet: { calls: 0, ok: 0, fail: 0, last: null }, lastOcr: null
   };
   var root = null;
 
@@ -359,6 +362,7 @@
     pg.hidden = false;
     buildPage(pg);
     S.unlockedAt = now();
+    try { paintOcrBadge(); } catch (eOcrB) {}
     fetchRouterStatus();
     return true;
   }
@@ -474,11 +478,105 @@
   /* ── 9. 묻기(ask) — 방장 접수 → 담당 1명(또는 역할 분담 시 2명) 답변 ──────── */
   function shortText(t, n) { t = clean(t); return t.length > (n || 90) ? t.slice(0, (n || 90) - 1) + '…' : t; }
 
+  /* ── v928 (243) — 실호출 도우미: POST JSON + 타임아웃 ───────────────────── */
+  function apiPost(path, payload, timeoutMs) {
+    return new Promise(function (resolve) {
+      var ctl = null, tm = 0, done = false;
+      function fin(ok, status, j, why) {
+        if (done) return; done = true; clearTimeout(tm);
+        resolve({ ok: !!ok, status: status || 0, j: j || null, why: why || '' });
+      }
+      try {
+        if (typeof AbortController === 'function') {
+          ctl = new AbortController();
+          tm = setTimeout(function () { try { ctl.abort(); } catch (e0) {} fin(false, 0, null, 'timeout'); }, timeoutMs || 32000);
+        }
+      } catch (e1) {}
+      try {
+        fetch(API + path, {
+          method: 'POST', mode: 'cors', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctl ? ctl.signal : undefined,
+          body: JSON.stringify(payload || {})
+        }).then(function (r) {
+          return r.json()['catch'](function () { return null; }).then(function (j) { fin(r.ok, r.status, j, r.ok ? '' : ('http_' + r.status)); });
+        })['catch'](function (e2) { fin(false, 0, null, 'net:' + String((e2 && (e2.name || e2.message)) || e2).slice(0, 24)); });
+      } catch (e3) { fin(false, 0, null, 'ex'); }
+    });
+  }
+  function paintOcrBadge() {
+    try {
+      var sub = root ? q('#rk99Hd .rk99-hdsub', root) : null; if (!sub) return;
+      var el = id('rk99OcrBadge');
+      if (!el) { el = document.createElement('span'); el.id = 'rk99OcrBadge'; el.className = 'rk99-ocrbadge'; sub.insertBefore(el, sub.querySelector('.rk99-stage') || null); }
+      var u = S.ocr && S.ocr.usage;
+      if (u && u.used != null && u.cap != null) {
+        var cap = Number(u.cap) || 95, used = Number(u.used) || 0;
+        var rem = Math.max(0, cap - used);
+        el.textContent = '🔎 OCR 남음 ' + rem + '/' + cap;
+        el.setAttribute('data-used', String(used)); el.setAttribute('data-cap', String(cap));
+        el.setAttribute('title', 'CLOVA OCR 월 무료 ' + (u.freeTierMonthly || 100) + '회 중 ' + used + '회 사용 · 안전 상한 ' + cap + '회(초과 과금 0원)');
+      } else {
+        el.textContent = '🔎 OCR 월 무료 95/100';
+        el.setAttribute('title', 'CLOVA OCR 월 무료 100회 중 95회 안전 상한(초과 과금 0원)');
+      }
+    } catch (e0) {}
+  }
+  function callOcr(img) {
+    if (!S.ocr) S.ocr = { calls: 0, ok: 0, fail: 0, last: null, usage: null };
+    S.ocr.calls++;
+    var payload = { image: img.url || '', dataUrl: img.url || '', name: img.name || '', lang: 'ko' };
+    return apiPost('/api/ocr', payload, 40000).then(function (r) {
+      var j = r.j || {};
+      if (j && j.usage) { S.ocr.usage = j.usage; paintOcrBadge(); }
+      if (r.ok && j.ok && typeof j.text === 'string') {
+        S.ocr.ok++;
+        S.ocr.last = { ok: true, chars: j.text.length, at: now(), usage: j.usage || null };
+        return { ok: true, text: j.text, usage: j.usage || null, lines: j.lines || null };
+      }
+      var code = String(j.error || r.why || 'fail');
+      if (j && j.used != null && j.cap != null) {
+        S.ocr.usage = { used: j.used, cap: j.cap, remainingFree: j.remainingFree, freeTierMonthly: j.freeTierMonthly || 100 };
+        paintOcrBadge();
+      }
+      S.ocr.fail++;
+      S.ocr.last = { ok: false, code: code, at: now() };
+      return { ok: false, code: code, message: String(j.message || ''), usage: S.ocr.usage || null };
+    });
+  }
+  function addAiErrRow(text, why) {
+    var el = addMsg({ who: 'ai', ai: (S.owner && roleDef(S.owner) ? roleDef(S.owner).ai : 'gemini'),
+      role: (S.owner || 'consult'), roleLabel: (S.owner ? roleDef(S.owner).label : CONSULT.label),
+      name: '레키', text: '지금 AI 서버에 연결하지 못했어요. 잠시 뒤 다시 보내 주세요.',
+      meta: { model: '연결 실패', sec: '0.00', free: true } });
+    try {
+      if (S.msgs.length) S.msgs[S.msgs.length - 1].err = true;
+      el.setAttribute('data-rk99-error', '1'); el.setAttribute('data-rk99-why', String(why || ''));
+      var bub = el.querySelector('.rk99-bub');
+      if (bub) {
+        var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rk928-retry'; btn.textContent = '↻ 다시 보내기';
+        btn.setAttribute('aria-label', '관리자 AI 서버에 다시 보내기');
+        btn.addEventListener('click', function (ev) {
+          try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {}
+          try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e1) {}
+          ask(text, { via: 'text', retry: true });
+        });
+        bub.appendChild(document.createTextNode(' ')); bub.appendChild(btn);
+      }
+    } catch (e2) {}
+    return el;
+  }
+
+  /* ── 9. 묻기(ask) — v928: 실제 OCR(/api/ocr) + 실제 멀티 AI 방장(/api/chat mode:admin) ──
+     · 시연 문구(역할 소개·샘플 답변) 절대 금지. 실서버가 답한 글만 말풍선에 올린다.
+     · 실서버가 닿지 않을 때만 솔직한 안내 1줄 + «↻ 다시 보내기» 버튼 */
+  function shortText(t, n) { t = clean(t); return t.length > (n || 90) ? t.slice(0, (n || 90) - 1) + '…' : t; }
+
   function ask(rawText, opts) {
     opts = opts || {};
     return new Promise(function (resolve) {
       if (!S.open || !S.authorized) { resolve({ ok: false, reason: 'locked' }); return; }
-      if (S.busy) { resolve({ ok: false, reason: 'busy' }); return; }   /* 같은 요청 중복 실행 잠금 */
+      if (S.busy) { resolve({ ok: false, reason: 'busy' }); return; }
       var text = clean(rawText);
       var img = opts.img || S.pending || null;
       if (!text && !img) { resolve({ ok: false, reason: 'empty' }); return; }
@@ -486,66 +584,65 @@
       S.busy = true; S.asks++;
       S.pending = null; paintAttach();
       var t0 = now();
-      addMsg({ who: 'user', text: text, img: img, via: opts.via || 'text' });
-
+      if (!opts.retry) addMsg({ who: 'user', text: text, img: img, via: opts.via || 'text' });
       var route = parseRoute(text, !!img);
       S.lastRoute = route;
       S.assigneeCount = route.count;
-      S.lastRequest = buildWorkerRequest(text, route, img);
-      var prevOwner = S.owner;
-      var newKeys = route.keys;
+      var req = buildWorkerRequest(text, route, img);
+      S.lastRequest = req;
+      var typing = addMsg({ who: 'host', ai: 'gemini', roleLabel: '대표 방장', name: AI.gemini.ko, count: route.count, text: '생각 중…' });
+      if (typing) { typing.classList.add('rk99-typing-row'); try { S.msgs.pop(); } catch (eT0) {} }
 
-      /* ① 대표 방장 접수 — «이 일은 OO 담당 한 명이 처리합니다» */
-      setTimeout(function () {
-        if (!S.open || !S.authorized) { S.busy = false; resolve({ ok: false, reason: 'closed' }); return; }
-        if (route.count === 1) {
-          var d1 = roleDef(newKeys[0]), a1 = AI[d1.ai];
-          addMsg({ who: 'host', ai: 'gemini', roleLabel: '대표 방장', name: AI.gemini.ko, count: 1,
-            text: '이 일은 ' + d1.label + ' ' + a1.ko + ' 한 명이 처리합니다. 넘길게요.',
-            meta: { model: AI.gemini.model, sec: ((now() - t0) / 1000).toFixed(2), free: true } });
-        } else {
-          var names = newKeys.map(function (k) { var d = roleDef(k); return d.label + ' ' + AI[d.ai].ko; });
-          addMsg({ who: 'host', ai: 'gemini', roleLabel: '대표 방장', name: AI.gemini.ko, count: route.count,
-            multi: route.ais.map(function (x) { return x.ai; }),
-            text: '이 일은 ' + names.join(', ') + ' ' + route.count + '명이 역할을 나눠 처리합니다. 넘길게요.',
-            meta: { model: AI.gemini.model, sec: ((now() - t0) / 1000).toFixed(2), free: true } });
-        }
-
-        /* ② 담당이 바뀌면 이전 AI가 «제 담당이 아니라 OO 담당입니다» 하고 넘김 */
-        var handoverDone = false;
-        if (prevOwner && newKeys.indexOf(prevOwner) < 0) {
-          var pd = roleDef(prevOwner), pa = AI[pd.ai];
-          var cd = roleDef(newKeys[0]), ca = AI[cd.ai];
-          setTimeout(function () {
-            if (!S.open || !S.authorized) return;
-            addMsg({ who: 'handover', ai: pa.key, roleLabel: pd.label, name: pa.ko, role: prevOwner,
-              text: '제 담당이 아니라 ' + cd.label + ' ' + ca.ko + '입니다. 넘길게요.',
-              meta: { model: pa.model, sec: ((now() - t0) / 1000).toFixed(2), free: !!pa.free } });
-            handoverDone = true;
-          }, 70);
-        }
-
-        /* ③ 담당 AI 답변 — 처음에 자기 이름과 맡은 일을 밝힘 */
-        var replyOne = function (i) {
-          if (!S.open || !S.authorized) { S.busy = false; resolve({ ok: false, reason: 'closed' }); return; }
-          if (i >= route.ais.length) {
-            S.owner = newKeys[0];
-            S.busy = false;
-            paintOwner();
-            S.lastReply = { route: route, at: now() };
-            resolve({ ok: true, route: route });
-            return;
+      var pOcr = (img && img.url) ? callOcr(img) : Promise.resolve(null);
+      pOcr.then(function (ocr) {
+        if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+        if (!S.open || !S.authorized) { S.busy = false; resolve({ ok: false, reason: 'closed' }); return null; }
+        if (ocr) {
+          if (ocr.ok) {
+            S.lastOcr = { ok: true, text: ocr.text, usage: ocr.usage || null, at: now() };
+            addMsg({ who: 'ai', ai: 'clova', role: 'ocr', roleLabel: '사진 판독 담당', name: AI.clova.ko,
+              text: '사진에서 글자를 읽었어요.\n' + (ocr.text || '(읽힌 글자 없음)'),
+              meta: { model: 'CLOVA OCR', sec: ((now() - t0) / 1000).toFixed(2), free: true } });
+            req.ocrText = ocr.text;
+            var lastM = S.msgs[S.msgs.length - 1]; if (lastM) lastM.ocr = true;
+          } else {
+            S.lastOcr = { ok: false, code: ocr.code, at: now() };
+            var msgO = (ocr.code === 'free_tier_cap_reached')
+              ? (ocr.message || ('이번 달 무료 OCR 안전 상한(' + ((S.ocr.usage && S.ocr.usage.cap) || 95) + '회)에 도달해 호출을 막았어요. 유료 과금은 0원이에요.'))
+              : ('사진 글자 읽기(OCR)에 실패했어요 · ' + ocr.code);
+            addMsg({ who: 'ai', ai: 'clova', role: 'ocr', roleLabel: '사진 판독 담당', name: AI.clova.ko, text: msgO,
+              meta: { model: 'CLOVA OCR', sec: ((now() - t0) / 1000).toFixed(2), free: true } });
+            var lastO = S.msgs[S.msgs.length - 1]; if (lastO) lastO.ocr = true;
           }
-          var item = route.ais[i];
-          var def = roleDef(item.role), a = AI[def.ai];
-          var body = def.intro + '. ' + def.sample + '\n요청: “' + shortText(text, 90) + '”' + (img ? '\n첨부 사진 1장을 함께 읽었어요.' : '');
-          var secs = ((now() - t0) / 1000).toFixed(2);
-          addMsg({ who: 'ai', ai: a.key, role: def.key, roleLabel: def.label, name: a.ko, text: body,
-            meta: { model: a.modelName, sec: secs, free: !!a.free } });
-          setTimeout(function () { replyOne(i + 1); }, 110);
-        };
-        setTimeout(function () { replyOne(0); }, 110);
-      }, 70);
+        }
+        return apiPost('/api/chat', Object.assign({}, req, { query: req.query || text, ocrText: req.ocrText || '' }), 45000);
+      }).then(function (r) {
+        if (!r) return;
+        if (typing && typing.parentNode) typing.parentNode.removeChild(typing);
+        S.busy = false;
+        if (!S.open || !S.authorized) { resolve({ ok: false, reason: 'closed' }); return; }
+        var j = r.j || {};
+        var reply = (typeof j.reply === 'string') ? j.reply.trim() : '';
+        S.chatNet.calls++;
+        if (!r.ok || !reply || j.fallback === true) {
+          S.chatNet.fail++;
+          var why = r.why || (j.fallback === true ? ('fallback:' + String(j.reason || '')) : 'empty');
+          S.chatNet.last = { ok: false, status: r.status, why: why, at: now() };
+          addAiErrRow(text, why);
+          resolve({ ok: false, reason: 'ai_unreachable' });
+          return;
+        }
+        S.chatNet.ok++;
+        S.chatNet.last = { ok: true, status: r.status, model: j.model || '', at: now() };
+        var rd = route.ais[0] || { role: 'consult', label: CONSULT.label, ai: 'gemini', name: AI.gemini.ko };
+        S.owner = route.keys[0];
+        paintOwner();
+        var el = addMsg({ who: 'ai', ai: rd.ai, role: rd.role, roleLabel: rd.label, name: rd.name, text: reply,
+          meta: { model: j.model || (AI[rd.ai] ? AI[rd.ai].modelName : rd.label), sec: ((now() - t0) / 1000).toFixed(2), free: false } });
+        try { if (el) el.setAttribute('data-rk99-live', '1'); } catch (eL0) {}
+        S.lastReply = { route: route, at: now(), live: true };
+        resolve({ ok: true, route: route });
+      });
     });
   }
 
@@ -553,12 +650,16 @@
   function buildWorkerRequest(text, route, img) {
     route = route || parseRoute(text, !!img);
     var p = adminPass();
-    var hist = S.msgs.filter(function (m) { return m.who === 'user' || m.who === 'ai'; }).slice(-12).map(function (m) {
+    var hist = S.msgs.filter(function (m) { return (m.who === 'user' || m.who === 'ai') && !m.err && !m.ocr; }).slice(-12).map(function (m) {
       return { role: m.who === 'user' ? 'user' : 'assistant', content: m.text };
     });
+    if (hist.length && hist[hist.length - 1].role === 'user' && hist[hist.length - 1].content === clean(text)) hist.pop();
     hist.push({ role: 'user', content: clean(text) });
     return {
       mode: 'admin',
+      query: clean(text),
+      history: hist.slice(0, -1),
+      sid: 'rk99-admin',
       domain: 'admin-exec',
       role: route.keys[0],
       roles: route.keys.slice(),
@@ -877,6 +978,7 @@
       pending: S.pending ? S.pending.name : '', aiOpen: S.aiOpen, split: S.split,
       pageBuilt: !!(root && q('#rk99Page', root) && q('#rk99Page', root).innerHTML),
       router: S.router, lastRoute: S.lastRoute, lastRequest: S.lastRequest,
+      ocr: JSON.parse(JSON.stringify(S.ocr || {})), chatNet: JSON.parse(JSON.stringify(S.chatNet || {})), lastOcr: S.lastOcr ? JSON.parse(JSON.stringify(S.lastOcr)) : null,
       activeStack: (function () { var st = stk(); return st ? st.map(function (x) { return x.key; }) : []; })()
     };
   }
