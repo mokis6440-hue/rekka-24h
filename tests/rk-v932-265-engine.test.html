@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v932 · 265번 표준요금계산서 계산 엔진 로컬 단위 테스트</title>
+<style>
+body{margin:0;padding:14px;background:#eef4ff;font-family:'Pretendard','Noto Sans KR',sans-serif;color:#0b1b33;letter-spacing:-.02em}
+h1{font-size:18px;font-weight:900;margin:0 0 8px}
+.b{background:#fff;border:1px solid #d5e2f6;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;font-weight:800;line-height:1.45}
+.p{color:#0f8a5f}.f{color:#d92d3a}
+.bad{background:#ffe8ea;border-color:#f3b6bc}
+code{font-weight:900}
+</style>
+</head>
+<body>
+<h1>v932 (265번) 표준요금계산서 계산 엔진 — 로컬 단위 테스트</h1>
+<div id="out"></div>
+<script src="../assets/rk-v932-265engine.js"></script>
+<script>
+(function () {
+  var E = window.RK932, out = document.getElementById('out'), RES = [];
+  function ok(cond, name, detail) { RES.push({ name: name, pass: !!cond }); var d = document.createElement('div'); d.className = 'b' + (cond ? '' : ' bad'); d.innerHTML = '<span class="' + (cond ? 'p' : 'f') + '">' + (cond ? 'PASS' : 'FAIL') + '</span> ' + name + (detail != null ? ' — <code>' + detail + '</code>' : ''); out.appendChild(d); }
+  function mk(o) { var b = { passenger: false, weight: '4.2', seg: 2, km: 0, insCo: '', insNo: '', body: false, safety: false, flame: false, sur: {}, crane: false, craneState: '', craneOtHours: 0, hazExpose: false, winch: false, dolly: false, dollyType: '', store: false, storeIn: '', etc: { ferry: 0, toll: 0, addon: 0 } }; Object.keys(o || {}).forEach(function (k) { b[k] = o[k]; }); if (o && o.sur) b.sur = JSON.parse(JSON.stringify(o.sur)); if (o && o.etc) b.etc = JSON.parse(JSON.stringify(o.etc)); return b; }
+  function fmt(ms) { var d = new Date(ms); function p(n) { return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  var now = Date.now();
+  /* ① 100km 초과 → 매 10km마다 가산 (1쪽) */
+  ok(E.towFor(101, 0).amount === 301300, '① 1구간 101km = 301,300원', E.towFor(101, 0).amount);
+  ok(E.towFor(135, 2).amount === 637300, '① 3구간 135km = 637,300원 (480,500 + 39,200×4)', E.towFor(135, 2).amount);
+  ok(E.towFor(34, 2).amount === 228700 && E.towFor(34, 2).rounded === 35, '5km 단위 올림 (34km → 35km 228,700원) 유지', E.towFor(34, 2).amount);
+  /* ② 야간+휴일 = 한 조항 30% (중복 금지) · 그룹 상호배타 */
+  var c3 = E.compute(mk({ km: 35, body: true, safety: true, sur: { night: true, holi: true } }), now);
+  ok(c3.pct === 30 && c3.surAmt === 92900 && c3.activeSur.length === 1, '② 야간+휴일 → 30% 하나만 (92,900원)', c3.pct + '% ' + c3.surAmt);
+  var c4 = E.compute(mk({ km: 35, body: true, safety: true, sur: { night: true, hwy: true } }), now);
+  ok(c4.pct === 40 && c4.surAmt === 123900, '② 야간+고속도로 = 40% (123,900원)', c4.pct + '% ' + c4.surAmt);
+  var c4b = E.compute(mk({ km: 35, body: true, safety: true, flame: true, sur: { night: true, hwy: true } }), now);
+  var c4c = E.compute(mk({ km: 35, body: true, safety: true, flame: true, sur: { night: true } }), now);
+  ok(c4b.flameAmt === 15000 && c4c.flameAmt === 0, '불꽃신호기 +15,000은 야간+고속일 때만', c4b.flameAmt + ' / ' + c4c.flameAmt);
+  /* ③ 회차비 = 하체작업비 + 10km 운임의 50% · 보험사 처리건 제외 */
+  var c5 = E.compute(mk({ seg: 2, km: 0, body: true, sur: { turn: true } }), now);
+  ok(c5.turnOn && c5.turnAmt === 130100 && c5.sub1 === 130100, '③ 회차비 3구간 = 66,100 + 64,000 = 130,100원', c5.sub1);
+  var s5b = mk({ seg: 2, km: 0, body: true, insCo: '삼성화재', sur: { turn: true } }); var c5b = E.compute(s5b, now);
+  ok(!c5b.turnOn && c5b.sub1 === 66100 && !s5b.sur.turn, '③ 보험사 처리건은 회차비 제외(잠금)', c5b.sub1);
+  /* ④ 보관료 — 입고 후 72시간 이내 0원 · 이후 1일당 · 1회 500,000원 상한 */
+  var c6a = E.compute(mk({ seg: 2, store: true, storeIn: fmt(now - 70 * 3600 * 1000) }), now);
+  var c6b = E.compute(mk({ seg: 2, store: true, storeIn: fmt(now - 78 * 3600 * 1000) }), now);
+  ok(c6a.storeAmt === 0 && c6b.storeAmt === 69400 && c6b.days === 1, '④ 보관 70시간 0원 / 78시간 1일 69,400원', c6a.storeAmt + ' / ' + c6b.storeAmt);
+  var c6c = E.compute(mk({ seg: 2, store: true, storeIn: fmt(now - (72 + 240) * 3600 * 1000) }), now);
+  ok(c6c.storeAmt === 500000, '④ 보관료 1회 500,000원 상한', c6c.storeAmt);
+  /* ⑤ 승용·12인승 이하 승합 → 1구간 고정 + 크레인 4h 초과 불인정 / 1톤 화물차는 허용 */
+  var c7 = E.compute(mk({ passenger: true, seg: 4, weight: '4.2', km: 34, crane: true, craneOtHours: 2 }), now);
+  ok(c7.seg === 0 && c7.tow.amount === 130900 && c7.otBlocked && c7.otHours === 0 && c7.craneAmt === 163200, '⑤ 승용·12인승 이하 승합 → 1구간 고정(130,900) · 크레인 초과 불인정(163,200)', c7.tow.amount + ' / ' + c7.craneAmt);
+  var c7b = E.compute(mk({ passenger: false, seg: 0, km: 0, crane: true, craneOtHours: 2 }), now);
+  ok(!c7b.otBlocked && c7b.craneAmt === 244800, '⑤ 1톤 화물차(1구간) 크레인 6시간 = 163,200 + 40,800×2 = 244,800', c7b.craneAmt);
+  /* ⑥ 윈치 ↔ 크레인 상호배타 */
+  var c8 = E.compute(mk({ seg: 2, winch: true, crane: true, craneOtHours: 1, hazExpose: true }), now);
+  ok(!c8.craneOn && c8.winchAmt === 149800 && c8.craneAmt === 0, '⑥ 윈치만 사용 → 크레인 OFF (윈치 149,800원)', c8.winchAmt);
+  var c8b = E.compute(mk({ seg: 2, crane: true }), now);
+  ok(c8b.craneAmt === 374400, '⑥ 크레인만 켜면 3구간 374,400원', c8b.craneAmt);
+  /* ⑦ 구난장비 위험물질 노출·손상 +30% (단독 구난 · 소계 ② · 할증 미적용) */
+  var c9 = E.compute(mk({ seg: 2, km: 0, crane: true, hazExpose: true }), now);
+  ok(c9.hazAmt === 112300 && c9.craneAmt === 486700 && c9.sub1 === 0, '⑦ 위험물 노출·손상 +30% = 112,300원 (단독 구난 · 소계 ②)', c9.craneAmt);
+  var c9b = E.compute(mk({ seg: 2, km: 10, crane: true, hazExpose: true }), now);
+  ok(c9b.hazAmt === 0, '⑦ 견인 있으면 위험물 노출 할증 없음(단독 구난만)', c9b.hazAmt);
+  /* ⑧ 단수 4사5입 → 100원 · 12t 적재 조건 · 대표 시나리오 */
+  ok(E.r4s5(24330) === 24300 && E.r4s5(24350) === 24400 && E.r4s5(92940) === 92900, '⑧ 10원 단위 4사5입 → 100원 단위', E.r4s5(24330) + ' / ' + E.r4s5(24350));
+  var s30 = mk({ seg: 4, weight: '12', km: 10, sur: { load30: true, haz: true } }); var l30 = E.compute(s30, now);
+  ok(l30.pct === 100 && Object.keys(s30.sur).filter(function (k) { return s30.sur[k]; }).join() === 'haz', '위험물 ↔ 12t 30% 적재 중복 금지(위험물만)', l30.pct);
+  ok(E.compute(mk({ seg: 2, km: 10, sur: { load30: true } }), now).pct === 0 && E.compute(mk({ seg: 4, km: 10, sur: { load30: true } }), now).pct === 30, '12t 30% 적재는 5구간(12t 이상)만', '');
+  var sc = E.compute(mk({ weight: '4.2', seg: 2, km: 34, insCo: '삼성화재', body: true, safety: true, sur: { night: true }, crane: true, craneState: '전복', dolly: true, dollyType: '후륜', store: true, storeIn: fmt(now - 78 * 3600 * 1000) }), now);
+  ok(sc.sub1 === 402700 && sc.sub2 === 520800 && sc.total === 923500, '대표 시나리오 = 923,500원 (소계① 402,700 + 소계② 520,800)', sc.total);
+  var pass = RES.filter(function (x) { return x.pass; }).length;
+  var s = document.createElement('div'); s.className = 'b'; s.innerHTML = '<b>TOTAL ' + RES.length + ' / PASS ' + pass + ' / FAIL ' + (RES.length - pass) + '</b>';
+  out.appendChild(s);
+  window.__rk932UnitResult = { total: RES.length, pass: pass, fail: RES.length - pass };
+})();
+</script>
+</body>
+</html>
