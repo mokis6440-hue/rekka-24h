@@ -16,7 +16,9 @@
   var PIN = '4984';
   var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var LS_IND = 'rk931_ind_v1';
-  var LS_PERM = 'rk931_perm_v1';
+  /* v933 — «권한 허용» 저장 키 판올림(v2): v931 때 테스트로 눌러 둔 «전부 파랑» 상태를 물려받지 않고
+     실제 허용·연결된 항목만 파랑 / 나머지는 대기(연황) · 꺼짐(연분홍) 인 기본 상태로 시작한다 */
+  var LS_PERM = 'rk933_perm_v2';
 
   /* ── 컬러 인라인 SVG (이모지 0) ─────────────────────────────────────────── */
   var ICON = {
@@ -52,23 +54,24 @@
   var IND_ETC = INDS[INDS.length - 1];
   function indById(id) { for (var i = 0; i < INDS.length; i++) if (INDS[i].id === id) return INDS[i]; return null; }
 
-  /* ── «권한 허용» 1~7 (확정 규격 #251282·#251309·#251325·#251341) ───────── */
+  /* ── «권한 허용» 1~8 (확정 규격 #251282·#251309·#251325·#251341 + v933 #252350·#252359 «8 연락처») ── */
   var PERMS = [
-    { k: 'mic',     n: 1, lb: '마이크',     guide: '말로 접수·견적·길 안내를 바로 쓸 수 있어요.' },
-    { k: 'geo',     n: 2, lb: '위치',       guide: '가까운 출동·CCTV·길 안내를 바로 찾아요.' },
-    { k: 'youtube', n: 3, lb: '유튜브',     guide: '내 유튜브 채널·영상 안내를 바로 도와드려요.' },
-    { k: 'taxinv',  n: 4, lb: '세금계산서', guide: '사업자 정보와 세금계산서 초안을 한곳에서 준비해요.' },
-    { k: 'hometax', n: 5, lb: '홈택스',     guide: '세무 일정·신고 준비를 레키가 챙겨드려요.' },
-    { k: 'naver',   n: 6, lb: '네이버',     guide: '«레키, 네이버 열어줘» 한 말에 바로 들어가요.' },
-    { k: 'google',  n: 7, lb: '구글',       guide: '지도·문서·메일 안내를 바로 도와드려요.' }
+    { k: 'mic',      n: 1, lb: '마이크',     guide: '말로 접수·견적·길 안내를 바로 쓸 수 있어요.' },
+    { k: 'geo',      n: 2, lb: '위치',       guide: '가까운 출동·CCTV·길 안내를 바로 찾아요.' },
+    { k: 'youtube',  n: 3, lb: '유튜브',     guide: '내 유튜브 채널·영상 안내를 바로 도와드려요.' },
+    { k: 'taxinv',   n: 4, lb: '세금계산서', guide: '사업자 정보와 세금계산서 초안을 한곳에서 준비해요.' },
+    { k: 'hometax',  n: 5, lb: '홈택스',     guide: '세무 일정·신고 준비를 레키가 챙겨드려요.' },
+    { k: 'naver',    n: 6, lb: '네이버',     guide: '«레키, 네이버 열어줘» 한 말에 바로 들어가요.' },
+    { k: 'google',   n: 7, lb: '구글',       guide: '지도·문서·메일 안내를 바로 도와드려요.' },
+    { k: 'contacts', n: 8, lb: '연락처',     guide: '가족·지인에게 전화·안부 연락할 연락처를 레키가 찾아드려요.' }
   ];
   function permByKey(k) { for (var i = 0; i < PERMS.length; i++) if (PERMS[i].k === k) return PERMS[i]; return null; }
 
   var S = {
     built: false, ticks: 0, acct: '', ind: null, ask: null, curText: '',
     aiT: 0, aiBusy: false, aiCalls: 0, aiLast: null, aiCache: {},
-    perm: { mic: 'wait', geo: 'wait', youtube: 'wait', taxinv: 'wait', hometax: 'wait', naver: 'wait', google: 'wait' },
-    permSaved: {}, permChecked: false, permMsg: '', micBusy: false,
+    perm: { mic: 'wait', geo: 'wait', youtube: 'wait', taxinv: 'wait', hometax: 'wait', naver: 'wait', google: 'wait', contacts: 'wait' },
+    permSaved: {}, permChecked: false, permMsg: '', micBusy: false, wasOpen: false,
     voice: { on: false, state: 'idle', text: '', tapAt: 0, rec: null },
     roleApplied: '', sig: {}, clicks: { confirm: 0, fix: 0, mic: 0, perm: {} }, errors: []
   };
@@ -444,7 +447,7 @@
         '<span class="rk931-perm-lb">' + p.lb + '</span></button>';
     }
     sec.innerHTML = '<div class="rk931-perm-hd"><b>권한 허용</b><em>누르면 바로 켜짐</em></div>' +
-      '<div class="rk931-perm-track" id="rk931PermTrack" role="group" aria-label="권한 허용 7개 — 1 마이크 · 2 위치 · 3 유튜브 · 4 세금계산서 · 5 홈택스 · 6 네이버 · 7 구글">' + chips + '</div>' +
+      '<div class="rk931-perm-track" id="rk931PermTrack" role="group" aria-label="권한 허용 8개 — 1 마이크 · 2 위치 · 3 유튜브 · 4 세금계산서 · 5 홈택스 · 6 네이버 · 7 구글 · 8 연락처">' + chips + '</div>' +
       '<div class="rk931-perm-msg" id="rk931PermMsg" role="status" aria-live="polite"></div>';
     id('rkHubHubBody').appendChild(sec);
     sec.addEventListener('click', onPermClick);
@@ -483,8 +486,8 @@
       var k = PERMS[i].k; if (k === 'mic' || k === 'geo') continue;
       var sv = S.permSaved ? S.permSaved[k] : '';
       if (sv === 'on' || sv === 'off') { setPerm(k, sv); continue; }
-      if (k === 'taxinv') { setPerm(k, 'wait'); continue; }
-      /* 연결 여부를 아는 항목은 «연결됨(파랑) / 미연결(연분홍+빨강)», 모르는 항목은 «대기(황색)» */
+      if (k === 'taxinv' || k === 'contacts') { setPerm(k, 'wait'); continue; }
+      /* 연결 여부를 아는 항목만 «연결됨(파랑) / 미연결(연분홍+빨강)», 모르는 항목은 «대기(연황)» — 전부 파랑 금지 */
       if (typeof v916[k] === 'boolean') setPerm(k, v916[k] ? 'on' : 'off');
       else setPerm(k, 'wait');
     }
@@ -628,9 +631,18 @@
     S.built = true;
     return true;
   }
+  function resetPermScrollLater() {
+    /* v933 — «권한 허용» 바 첫 화면은 항상 «1 마이크» 부터 (밀린 위치·스냅 튐 방지) */
+    var tr = id('rk931PermTrack'); if (!tr) return;
+    try { tr.scrollLeft = 0; } catch (e0) {}
+    S.permScroll = 0; S.permScrollAt = now();
+    [60, 240, 600].forEach(function (ms) { setTimeout(function () { try { var t = id('rk931PermTrack'); if (t) t.scrollLeft = 0; S.permScroll = 0; S.permScrollAt = now(); } catch (e1) {} }, ms); });
+  }
   function tick() {
     S.ticks++;
-    var pf = id('rk101Profile'); if (!pf || pf.hidden) return;
+    var pf = id('rk101Profile');
+    if (!pf || pf.hidden) { S.wasOpen = false; return; }
+    if (!S.wasOpen) { S.wasOpen = true; resetPermScrollLater(); }
     try {
       if (!S.built) build();
       /* 가로 스와이프 위치 보존 — 다른 카드 재정렬로 scrollLeft 가 0 으로 튀지 않게 */
@@ -687,7 +699,7 @@
     };
   }
   window.__rk931 = {
-    ver: VER, state: stateOf,
+    ver: VER, state: stateOf, refresh: function () { try { tick(); } catch (e0) {} },
     classify: function (t) { return classifyLocal(t); },
     run: function (t) { var inp = id('rk931TradeInp'); if (inp) inp.value = String(t || ''); S.curText = trim(t); resetSub(); return runLocal(t); },
     confirm: confirmAsk, fix: fixAsk,

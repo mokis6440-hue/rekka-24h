@@ -1,4 +1,4 @@
-/*! rk-v931-idcard.css — v931 (258번) «내 정보» 디지털 신분증 카드 + 한 줄 글/말 업종 자동 분류 + «권한 허용» 1~7 가로 스와이프 바
+/*! rk-v931-idcard.css — v931/v933 «내 정보» 디지털 신분증 카드 + 한 줄 글/말 업종 자동 분류 + «권한 허용» 1~8 가로 스와이프 바
    로컬 전용 · 푸시·배포 없음 · 옛 유니코드 이모지 0 (전부 컬러 인라인 SVG)
    · 카드: 파란 그라데이션 신용카드형 (R 렉카연대 24시 · 아바타 · 이름 · 소속/역할 · 업종 배지 · 연락처 · 관리자 ON 금색 «최상위 관리자»)
    · 검색: 카드 바로 아래 한 줄 글/말 입력 + 마이크 버튼 → 로컬 키워드 즉시 분류(+무료 AI 폴백) → ‘○○’으로 맞출까요? [맞아요] [고치기]
@@ -9,12 +9,13 @@
    v931: 관리자(-40·-30) → 신분증(-20) → 업종검색(-19) → 권한 허용(-18) → 원터치 서류(-10) */
 html body #rkHubHubBody.rk929b-admtop > #rk925AdminBox{ order: -40 !important; }
 html body #rkHubHubBody.rk929b-admtop > #rk909AdminMenu{ order: -30 !important; }
-html body #rkHubHubBody > #rk931IdCard{ order: -20 !important; }
+/* v933 — 카드(#rk931IdCard)는 상단 고정 영역(#rk933TopFix)으로 옮겨진다(v933 JS). 어디에 있든 같은 모양·같은 규격을 유지하도록 위치 선택자를 넓힌다. */
+html body #rk931IdCard{ order: -20 !important; }
 html body #rkHubHubBody > #rk931Trade{ order: -19 !important; }
 html body #rkHubHubBody > #rk931PermBar{ order: -18 !important; }
 html body #rkHubHubBody #rk927MyDocs.rk927-docs{ order: -10 !important; }
 
-html body #rkHubHubBody > #rk931IdCard,
+html body #rk931IdCard,
 html body #rkHubHubBody > #rk931Trade,
 html body #rkHubHubBody > #rk931PermBar{
   flex: 0 0 auto !important;
@@ -26,7 +27,7 @@ html body #rkHubHubBody > #rk931PermBar{
 }
 
 /* ══ ② 신용카드형 디지털 신분증 카드 ═══════════════════════════════════════ */
-html body #rkHubHubBody > #rk931IdCard.rk931-idcard{
+html body #rk931IdCard.rk931-idcard{
   position: relative !important;
   overflow: hidden !important;
   border-radius: 22px !important;
@@ -276,6 +277,7 @@ html body #rk931PermBar .rk931-perm-track{
   scrollbar-width: none; -ms-overflow-style: none;
   padding: 2px 0 4px; box-sizing: border-box; -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
+  scroll-padding-left: 0;
 }
 html body #rk931PermBar .rk931-perm-track::-webkit-scrollbar{ display: none !important; height: 0 !important; }
 html body #rk931PermBar .rk931-perm-chip{
@@ -283,39 +285,41 @@ html body #rk931PermBar .rk931-perm-chip{
   flex: 0 0 calc((100% - 28px) / 4.5);      /* 412px 첫 화면 = 4개 + 5번째 반쯤 */
   min-width: 0; height: 54px; padding: 4px 4px 3px; margin: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  border-radius: 13px; border: 1.5px solid #facc15;
-  background-color: #fef08a; color: #1c1917;
+  border-radius: 13px; border: 1.5px solid #F6C445;
+  background-color: #FFF8E1; color: #1F2937;
   font-family: inherit; cursor: pointer; scroll-snap-align: start;
   box-sizing: border-box; white-space: nowrap; -webkit-tap-highlight-color: transparent;
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .1s ease;
 }
+html body #rk931PermBar .rk931-perm-chip .rk931-perm-num{ color: inherit !important; }
 html body #rk931PermBar .rk931-perm-chip:active{ transform: scale(.95); }
 html body #rk931PermBar .rk931-perm-chip .rk931-perm-top{ display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
 html body #rk931PermBar .rk931-perm-chip .rk931-perm-dot{
-  display: block; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b;
-  box-shadow: 0 0 0 2.5px rgba(245, 158, 11, .25);
+  display: block; width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;
+  box-shadow: none;
 }
 html body #rk931PermBar .rk931-perm-chip .rk931-perm-num{ font-size: 11px; font-weight: 900; line-height: 1; opacity: .82; }
 html body #rk931PermBar .rk931-perm-chip .rk931-perm-lb{
   display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; line-height: 1.15;
   max-width: 100%; white-space: nowrap;
 }
-/* 기본(대기) — 황색 #fef08a 바탕 + 진한 검정 #1c1917 글씨 */
+/* v933 (#252377 «전부 파랑이라 복잡 눈아픔» 수리) — 신호등 3색 대비 복원
+   · 기본(대기): 소프트 아이보리 #FFF8E1 + 얇은 황색 #F6C445 테두리 + 진한 검정 #1F2937 글씨 + 6px 황색 점
+   · 꺼짐(미허용): 연분홍 #FEF2F2 + 빨간 #EF4444 테두리 + 빨간 #B91C1C 글씨 + 6px 빨간 점
+   · 켜짐(허용 완료): 진파랑 #1D4ED8 + 흰 글씨 + 6px 밝은 초록 점 — 실제로 허용·연결된 항목만 파랑 */
 html body #rk931PermBar .rk931-perm-chip[data-state="wait"]{
-  background-color: #fef08a !important; border-color: #facc15 !important; color: #1c1917 !important;
+  background-color: #FFF8E1 !important; border-color: #F6C445 !important; color: #1F2937 !important; box-shadow: none !important;
 }
-html body #rk931PermBar .rk931-perm-chip[data-state="wait"] .rk931-perm-dot{ background: #f59e0b; box-shadow: 0 0 0 2.5px rgba(245, 158, 11, .28); }
-/* 선택 안 됨(미연결) — 연분홍 #fef2f2 바탕 + 빨강 #ef4444 테두리 + 진한 빨강 #b91c1c 글씨 */
+html body #rk931PermBar .rk931-perm-chip[data-state="wait"] .rk931-perm-dot{ background: #F59E0B; box-shadow: none; }
 html body #rk931PermBar .rk931-perm-chip[data-state="off"]{
-  background-color: #fef2f2 !important; border-color: #ef4444 !important; color: #b91c1c !important;
+  background-color: #FEF2F2 !important; border-color: #EF4444 !important; color: #B91C1C !important; box-shadow: none !important;
 }
-html body #rk931PermBar .rk931-perm-chip[data-state="off"] .rk931-perm-dot{ background: #ef4444; box-shadow: 0 0 0 2.5px rgba(239, 68, 68, .22); }
-/* 선택됨(연결됨) — 진한 파랑 #2563eb 바탕 + 흰 글씨 */
+html body #rk931PermBar .rk931-perm-chip[data-state="off"] .rk931-perm-dot{ background: #EF4444; box-shadow: none; }
 html body #rk931PermBar .rk931-perm-chip[data-state="on"]{
-  background-color: #2563eb !important; border-color: #1d4ed8 !important; color: #ffffff !important;
-  box-shadow: 0 8px 16px -10px rgba(29, 78, 216, .85);
+  background-color: #1D4ED8 !important; border-color: #1D4ED8 !important; color: #FFFFFF !important;
+  box-shadow: 0 5px 10px -8px rgba(29, 78, 216, .55) !important;
 }
-html body #rk931PermBar .rk931-perm-chip[data-state="on"] .rk931-perm-dot{ background: #bfdbfe; box-shadow: 0 0 0 2.5px rgba(191, 219, 254, .35); }
+html body #rk931PermBar .rk931-perm-chip[data-state="on"] .rk931-perm-dot{ background: #86EFAC; box-shadow: none; }
 html body #rk931PermBar .rk931-perm-msg{
   margin: 5px 3px 0; font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.2px;
   color: #0369a1; word-break: keep-all; overflow-wrap: anywhere;

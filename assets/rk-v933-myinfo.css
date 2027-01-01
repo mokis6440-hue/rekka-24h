@@ -1,0 +1,209 @@
+/*! rk-v933-myinfo.css — v933 (268번) «내 정보» 카드 고정 + 독립 스크롤 + 중복 정리 + 시각 단순화 (로컬 전용 · 푸시·배포 없음)
+   · #252410 «디자인상으로 복잡하고 한 거 다 검수» — 주인공(포인트)은 맨 위 파란 신분증 카드 1장만.
+     그 아래 «권한 허용 · 원터치 서류 · 아코디언 · 하위 버튼» 은 흰 바탕 + 얇은 회색/연하늘 테두리 + 진한 글씨.
+     무거운 진파랑 도배 · 진한 그림자 · 카드 안 카드 겹테두리 · 중복 제목 0.
+   · #252377 «전부 파랑이라 복잡 눈아픔» — 권한 허용 칩 3색 대비는 rk-v931-idcard.css 에서 복원(여기서 덮지 않는다). */
+
+/* ══ ① 상단 고정 영역 — 헤더 아래·스크롤 본문 위. 카드만 붙박이, 본문만 스크롤 ══ */
+html body #rk933TopFix.rk933-topfix{
+  flex: 0 0 auto !important;
+  position: relative;
+  z-index: 3;
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0 12px 8px !important;
+  margin: 0 !important;
+  background: transparent;
+}
+html.rk101-hubflow body #rk933TopFix{ display: none !important; }   /* 3단계 가입 흐름에서는 숨김 */
+html body #rk933TopFix > #rk931IdCard{ margin: 0 !important; width: 100% !important; }
+html body #rk101Profile .rk101-hd{ padding-bottom: 8px !important; }
+html body #rk101Profile .rk101-pbody{
+  padding: 2px 12px 18px !important;
+  gap: 8px !important;
+  scroll-padding-top: 4px;
+  background: transparent !important;
+}
+
+/* ══ ② 아래 영역 공통 — 깨끗한 흰 카드 + 얇은 테두리 + 그림자 0 ══════════════ */
+html body #rkHubHubBody > [class*="rk101-pcard"]{
+  background: #ffffff !important;
+  border: 1px solid #e3e8ef !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+html body #rkHubHubBody > [class*="rk101-pcard"] > .rk101-pcard-hd b{ color: #0f172a !important; }
+html body #rkHubHubBody > [class*="rk101-pcard"] > .rk101-pcard-hd em{ color: #64748b !important; }
+
+/* 접힘 아코디언 — 흰 바탕 · 얇은 선 · 진한 글씨, «펼치기/접기» 알약은 연한 회색→열림만 연하늘 */
+html body #rkHubHubBody .rk916-fold{ box-shadow: none !important; }
+html body #rkHubHubBody .rk916-fold > .rk916-foldhd{ color: #0f172a !important; }
+html body #rkHubHubBody .rk916-fold > .rk916-foldhd b{ color: #0f172a !important; }
+html body #rkHubHubBody .rk916-fold > .rk916-foldhd .rk916-fold-ic{
+  background: #f1f5f9 !important; color: #64748b !important;
+}
+html body #rkHubHubBody .rk916-fold > .rk916-foldhd .rk916-fold-ar{
+  background: #f8fafc !important; border: 1px solid #e2e8f0 !important; color: #475569 !important;
+}
+html body #rkHubHubBody .rk916-fold.is-open > .rk916-foldhd{ border-bottom: 1px solid #eef2f7 !important; }
+html body #rkHubHubBody .rk916-fold.is-open > .rk916-foldhd .rk916-fold-ar{
+  background: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important;
+}
+/* 펼쳤을 때 접힘 머리줄과 똑같은 제목이 또 나오던 중복 — 접힘 머리줄 1개만 남긴다 */
+html body #rkHubHubBody .rk916-fold > .rk101-pcard-hd{ display: none !important; }
+
+/* ══ ③ 한 줄 업종 입력 — 흰 바탕 · 얇은 테두리 ══════════════════════════════ */
+html body #rk931Trade .rk931-trade-row{
+  background: #ffffff !important;
+  border: 1px solid #e3e8ef !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+  min-height: 54px !important;
+}
+html body #rk931Trade .rk931-trade-inp::placeholder{ color: #94a3b8 !important; }
+html body #rk931Trade .rk931-trade-sub{ color: #64748b !important; }
+html body #rk931Trade .rk931-trade-sub b{ color: #1d4ed8 !important; }
+html body #rk931Trade .rk931-trade-mic{
+  background: linear-gradient(180deg, #60c8f5 0%, #2ea6e0 100%) !important;
+  box-shadow: 0 4px 10px -6px rgba(46, 166, 224, .55) !important;
+}
+html body #rk931Trade .rk931-trade-ask{ background: #f8fafc !important; border: 1px solid #dbe4ee !important; }
+html body #rk931Trade .rk931-trade-yes{ box-shadow: none !important; }
+
+/* ══ ④ 권한 허용 — 흰 카드 · 얇은 테두리 (칩 3색은 v931 css가 소유) ═════════════ */
+html body #rkHubHubBody > #rk931PermBar.rk931-perm{
+  background: #ffffff !important;
+  border: 1px solid #e3e8ef !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+}
+html body #rk931PermBar .rk931-perm-hd b{ color: #0f172a !important; }
+html body #rk931PermBar .rk931-perm-hd em{ color: #64748b !important; }
+html body #rk931PermBar .rk931-perm-msg{ color: #475569 !important; }
+
+/* ══ ⑤ 원터치 서류 — 흰 카드 · 가벼운 칩/행 톤 (진한 파랑 도배 0) ═════════════ */
+html body #rkHubHubBody #rk927MyDocs.rk927-docs{
+  background: #ffffff !important;
+  border: 1px solid #e3e8ef !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+}
+html body #rkHubHubBody #rk927MyDocs .rk927-docs-hd b{ color: #0f172a !important; }
+html body #rkHubHubBody #rk927MyDocs .rk927-docs-hd em{ color: #64748b !important; }
+html body #rkHubHubBody #rk927MyDocs .rk927-doc-btn{
+  background: #ffffff !important;
+  border: 1px solid #e6ebf2 !important;
+  box-shadow: none !important;
+  border-radius: 14px !important;
+  min-height: 56px !important;
+}
+html body #rkHubHubBody #rk927MyDocs .rk927-doc-btn:active{ background: #f5f9ff !important; }
+html body #rkHubHubBody #rk927MyDocs .rk927-doc-tx b{ color: #111827 !important; }
+html body #rkHubHubBody #rk927MyDocs .rk927-doc-tx em{ color: #64748b !important; }
+html body #rkHubHubBody #rk927MyDocs .rk927-doc-go{
+  background: #eff6ff !important; color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+  box-shadow: none !important;
+}
+/* 역할 탭 «전체 / 렉카 기사 / 화물차 기사» — 과한 채도 대신 연한 톤 */
+html.rk928-on #rk927MyDocs .rk928-role{
+  background: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #334155 !important;
+  box-shadow: none !important; font-weight: 800;
+}
+html.rk928-on #rk927MyDocs .rk928-role[aria-selected="true"]{
+  background: #eff6ff !important; border-color: #93c5fd !important; color: #1d4ed8 !important;
+  box-shadow: none !important; font-weight: 900;
+}
+html.rk928-on #rk927MyDocs .rk928-role[data-role="cargo"][aria-selected="true"]{
+  background: #fff7ed !important; border-color: #fdba74 !important; color: #c2410c !important;
+  box-shadow: none !important;
+}
+html.rk928-on #rk927MyDocs .rk928-cbtn{
+  background: #ffffff !important; border: 1px solid #e6ebf2 !important; box-shadow: none !important;
+}
+html.rk928-on #rk927MyDocs .rk928-cbtn .rk927-doc-ic{ background: #fff7ed !important; }
+html.rk928-on #rk927MyDocs .rk928-cbtn .rk927-doc-go{ background: transparent !important; border: 0 !important; color: #c2410c !important; }
+html.rk928-on #rk927MyDocs .rk928-role-note{ color: #64748b !important; }
+
+/* ══ ⑥ 화면 설정 · 사용설명서 — 가벼운 흰 버튼 ═══════════════════════════════ */
+html body #rk910Settings .rk910-set-btn{
+  background: #ffffff !important; border: 1px solid #e3e8ef !important; color: #334155 !important;
+  box-shadow: none !important;
+}
+html body #rk910Settings .rk910-set-btn .rk910-sv{ color: #1d4ed8 !important; }
+html body #rkHubHubBody .rk910-guide{ background: #ffffff !important; }
+html body #rkHubHubBody .rk910-gtoggle b{ color: #0f172a !important; }
+html body #rkHubHubBody .rk910-gtoggle .rk910-gar{ color: #64748b !important; }
+html body #rkHubHubBody .rk910-gopen{
+  background: #f8fafc !important; border: 1px solid #e2e8f0 !important; color: #334155 !important;
+}
+
+/* ══ ⑦ 중복 정리 ════════════════════════════════════════════════════════════ */
+/* ⑦-1 «보유 차량 · 사업자» 1칸으로 합친 옛 «내 차량 · 내 사업자» 카드는 숨김 */
+html body #rkHubHubBody > .rk101-pcard.rk910-join.rk933-join-merged{ display: none !important; }
+html body #rkHubHubBody .rk933-joinwrap{
+  margin-top: 10px !important; padding-top: 10px !important;
+  border-top: 1px solid #eef2f7 !important;
+  display: flex; flex-direction: column; gap: 8px;
+}
+html body #rkHubHubBody .rk933-joinlbl b{ display: block; font-size: 13.5px; font-weight: 900; color: #0f172a; letter-spacing: -.3px; }
+html body #rkHubHubBody .rk933-joinlbl em{ display: block; margin-top: 2px; font-style: normal; font-size: 11.5px; font-weight: 700; color: #64748b; letter-spacing: -.2px; }
+html body #rkHubHubBody .rk933-joinrow .rk101-btn,
+html body #rkHubHubBody #rkHubOpenJoin{
+  background: #eff6ff !important; color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important; box-shadow: none !important; font-weight: 900;
+}
+html body #rkHubHubBody #rkHubSummary .rkhub-sum-empty b{ color: #0f172a; }
+html body #rkHubHubBody #rkHubSummary .rkhub-sum-empty p{ color: #64748b; }
+
+/* ⑦-2 «피드백 · 불편사항» — 일반 고객 화면 중복 0 (헤더 [불편사항] 알약만) */
+html body #rkHubHubBody #rk916FbCard.rk933-fb-off{ display: none !important; }
+/* 관리자 모드: «접수된 민원함» 목록만 (글쓰기 칸은 헤더 알약이 대체하므로 숨김) */
+html body #rkHubHubBody #rk916FbCard.rk933-fb-adm .rk916-fb-ta,
+html body #rkHubHubBody #rk916FbCard.rk933-fb-adm .rk916-fb-foot{ display: none !important; }
+html body #rkHubHubBody #rk916FbCard.rk933-fb-adm .rk916-fb-adm{ display: block !important; }
+
+/* ══ ⑧ 안내문 · 잔잔한 글씨 ══════════════════════════════════════════════════ */
+html body #rkHubHubBody > .rk101-pnote{ color: #94a3b8 !important; }
+
+/* ══ ⑦-3 무거운 채움 버튼·겹제목·성긴 테두리 걷어내기 (하위 영역 전체) ═══════ */
+/* «내 정보 저장 · 수정 저장 · 내 서류함 열기 · 보내기» 같은 꽉 찬 진파랑 버튼 → 연한 하늘 버튼 */
+html body #rkHubHubBody .rk101-btn.is-primary{
+  background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe !important;
+  box-shadow: none !important;
+}
+html body #rkHubHubBody .rk101-btn.is-primary svg{ color: #1d4ed8 !important; }
+/* 관리자 모드 켜짐 알약 — 빨간 2px 선 → 얇은 회색 테두리 */
+html body #rk925AdminBox #rk925AdminBtn{
+  border: 1px solid #e3e8ef !important; background: #ffffff !important; color: #334155 !important;
+  border-radius: 999px !important; box-shadow: none !important; font-weight: 800 !important;
+}
+/* 접힘 머리줄과 똑같은 안쪽 제목이 또 나오던 카드 — 접힘 머리줄 1개만 */
+html body #rkHubHubBody #rk907SitCard > .rk907-sit-hd,
+html body #rkHubHubBody #rk909AdminMenu > .rk909-adm-hd,
+html body #rkHubHubBody #rk91Card > .rk91-hd,
+html body #rkHubHubBody #rk91Docs > .rk91-hd{ display: none !important; }
+/* 하나전기 레키폼 — 칸마다 상자 테두리 대신 줄 사이 얇은 구분선만 */
+html body #rkHubHubBody #rkV926HanaCard .rk926h-row{
+  background: transparent !important; border: 0 !important; border-bottom: 1px solid #eef2f7 !important;
+  border-radius: 0 !important; padding: 6px 2px !important;
+}
+html body #rkHubHubBody #rkV926HanaCard .rk926h-row:last-child{ border-bottom: 0 !important; }
+html body #rkHubHubBody #rkV926HanaCard .rk926h-btn.is-primary{
+  background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe !important; box-shadow: none !important;
+}
+html body #rkHubHubBody #rkV926HanaCard .rk926h-note{ background: #f8fafc !important; border: 1px solid #e8edf4 !important; }
+/* 내 자료 모음 칸·결재함 칸 — 카드 안 카드 겹테두리 완화 */
+html body #rkV924Group > div,
+html body #rkV924Group .rk924-item{ box-shadow: none !important; }
+
+/* ══ ⑨ 좁은 폰(360) · PC(1280) 보정 ══════════════════════════════════════════ */
+@media (max-width: 379px){
+  html body #rk933TopFix.rk933-topfix{ padding: 0 12px 6px !important; }
+  html body #rk101Profile .rk101-pbody{ gap: 7px !important; }
+}
+@media (min-width: 900px){
+  html body #rk933TopFix.rk933-topfix{ padding: 0 18px 10px !important; }
+  html body #rk101Profile .rk101-pbody{ padding: 4px 18px 20px !important; }
+}
