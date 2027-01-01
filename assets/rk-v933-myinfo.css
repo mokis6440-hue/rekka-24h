@@ -162,7 +162,7 @@ html body #rkHubHubBody #rk916FbCard.rk933-fb-off{ display: none !important; }
 /* 관리자 모드: «접수된 민원함» 목록만 (글쓰기 칸은 헤더 알약이 대체하므로 숨김) */
 html body #rkHubHubBody #rk916FbCard.rk933-fb-adm .rk916-fb-ta,
 html body #rkHubHubBody #rk916FbCard.rk933-fb-adm .rk916-fb-foot{ display: none !important; }
-html body #rkHubHubBody #rk916FbCard.rk933-fb-adm .rk916-fb-adm{ display: block !important; }
+html body #rkHubHubBody #rk916FbCard.rk933-fb-adm.is-open .rk916-fb-adm:not([hidden]){ display: block !important; }
 
 /* ══ ⑧ 안내문 · 잔잔한 글씨 ══════════════════════════════════════════════════ */
 html body #rkHubHubBody > .rk101-pnote{ color: #94a3b8 !important; }
