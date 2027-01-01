@@ -577,6 +577,12 @@
     return new Promise(function (resolve) {
       if (!S.open || !S.authorized) { resolve({ ok: false, reason: 'locked' }); return; }
       if (S.busy) { resolve({ ok: false, reason: 'busy' }); return; }
+      /* v930 (244) — “ㅇ” 승인 안전장치: 결제·외부 발송·영구 삭제·실서버 배포는 승인 카드 먼저(승인 전 서버 요청 0건) */
+      if (window.__rk244Admin244 && typeof window.__rk244Admin244.gate === 'function') {
+        var g244 = window.__rk244Admin244.gate(rawText, opts);
+        if (g244 && g244.blocked) { resolve({ ok: true, pendingApproval: true, gate: g244 }); return; }
+        if (g244 && g244.approval) { opts = Object.assign({}, opts, { approval: g244.approval }); }
+      }
       var text = clean(rawText);
       var img = opts.img || S.pending || null;
       if (!text && !img) { resolve({ ok: false, reason: 'empty' }); return; }
@@ -589,6 +595,9 @@
       S.lastRoute = route;
       S.assigneeCount = route.count;
       var req = buildWorkerRequest(text, route, img);
+      /* v930 (244) — 승인 기록 + 레키 업무 지식 묶음(공개 규칙 요약)을 요청에 함께 보낸다 */
+      if (opts && opts.approval) req.approval = opts.approval;
+      try { if (window.__rk244Admin244 && typeof window.__rk244Admin244.kbForRequest === 'function') { var kb244 = window.__rk244Admin244.kbForRequest(); if (kb244) req.kb = kb244; } } catch (eKb244) {}
       S.lastRequest = req;
       var typing = addMsg({ who: 'host', ai: 'gemini', roleLabel: '대표 방장', name: AI.gemini.ko, count: route.count, text: '생각 중…' });
       if (typing) { typing.classList.add('rk99-typing-row'); try { S.msgs.pop(); } catch (eT0) {} }

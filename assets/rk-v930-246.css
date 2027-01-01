@@ -1,0 +1,213 @@
+/*! rk-v930-246.css — v930 «246번» 레키 기본 지침 · 일반 고객 개인 비서 + 사생활 완전 격리 (로컬 전용 · 푸시/배포 없음)
+   · 영구 디자인 헌법: 밝게 · 위에서 아래로 · 글씨 크게 · 원터치 · 겹침 0 · 가짜 문구 0
+   · «내 정보» 카드 + 전체 화면 시트(100dvh) 만 담당 — 기존 화면 스타일은 건드리지 않는다. */
+
+/* ── 내 정보 카드 ─────────────────────────────────────────────────────────── */
+.rk246-card{ margin-top: 12px; }
+.rk246-card .rk246-chd{ display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.rk246-card .rk246-chd-ico{ flex: 0 0 auto; width: 22px; height: 22px; display: inline-flex; }
+.rk246-card .rk246-chd-ico svg{ width: 22px; height: 22px; display: block; }
+.rk246-card .rk246-chd b{ font-size: 15px; font-weight: 900; letter-spacing: -.3px; color: #0b3f66; }
+.rk246-card .rk246-chd em{ margin-left: auto; font-style: normal; font-size: 11px; font-weight: 800; color: #0b6aa8; background: #e0f2fe; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+.rk246-card .rk246-chd em.rk246-lockem{ color: #065f46; background: #d1fae5; }
+.rk246-sum{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.rk246-sum span{ display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1.5px solid #cfe6ff; background: #ffffff; color: #0b4a70; font: 800 12.5px/1 Pretendard, "Noto Sans KR", sans-serif; white-space: nowrap; }
+.rk246-sum span b{ color: #0284c7; font-weight: 900; }
+.rk246-line{ margin: 0 0 10px; font-size: 13.5px; font-weight: 700; line-height: 1.55; color: #35597a; word-break: keep-all; }
+.rk246-privacy{ display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 11px; border-radius: 13px; background: #ecfdf5; border: 1.5px solid #a7f3d0; }
+.rk246-privacy i{ flex: 0 0 20px; width: 20px; height: 20px; display: inline-flex; }
+.rk246-privacy i svg{ width: 20px; height: 20px; display: block; }
+.rk246-privacy p{ margin: 0; font-size: 12.5px; font-weight: 800; line-height: 1.45; color: #065f46; word-break: keep-all; }
+
+/* ── 전체 화면 시트 ───────────────────────────────────────────────────────── */
+.rk246-sheet{
+  position: fixed; inset: 0; z-index: 2147481660; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #ffffff 0%, #eef8ff 60%, #e3f2ff 100%);
+  padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box;
+  font-family: Pretendard, "Noto Sans KR", -apple-system, "Segoe UI", sans-serif; color: #0b3f66;
+}
+.rk246-sheet[hidden]{ display: none !important; }
+.rk246-sheet *{ box-sizing: border-box; }
+.rk246-hd{ flex: 0 0 auto; display: flex; align-items: center; gap: 9px; padding: 12px 14px 8px; width: 100%; max-width: 780px; margin: 0 auto; }
+.rk246-icbtn{
+  flex: 0 0 46px; width: 46px; height: 46px; padding: 0; margin: 0; border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, .5); background: rgba(255, 255, 255, .95); color: #0b4a70;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation;
+}
+.rk246-icbtn svg{ width: 22px; height: 22px; display: block; }
+.rk246-hdtx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk246-hdtx b{ font-size: 23px; font-weight: 900; letter-spacing: -.5px; color: #0b3f66; line-height: 1.15; }
+.rk246-hdtx span{ font-size: 13px; font-weight: 800; color: #4c6987; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk246-body{
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 14px calc(26px + env(safe-area-inset-bottom, 0px));
+  width: 100%; max-width: 780px; margin: 0 auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.rk246-body > * + *{ margin-top: 10px; }
+
+/* 허브 */
+.rk246-hero{ padding: 16px 16px 15px; border-radius: 22px; background: linear-gradient(180deg, #ffffff 0%, #f2f9ff 100%); border: 1.5px solid #d6ebff; box-shadow: 0 14px 26px -22px rgba(2, 132, 199, .55); text-align: center; }
+.rk246-hero .rk246-pill{ display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px; background: #e0f2fe; color: #0b6aa8; font: 900 12.5px/1 Pretendard, "Noto Sans KR", sans-serif; }
+.rk246-hero h2{ margin: 9px 0 6px; font-size: 22px; font-weight: 900; letter-spacing: -.6px; line-height: 1.3; color: #0b3f66; word-break: keep-all; }
+.rk246-hero p{ margin: 0; font-size: 15px; font-weight: 700; line-height: 1.55; color: #35597a; word-break: keep-all; }
+
+.rk246-tile{
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px 13px; margin: 0;
+  border-radius: 20px; border: 1.5px solid #cfe6ff; background: #ffffff; text-align: left; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 12px 22px -20px rgba(2, 132, 199, .55);
+}
+.rk246-tile:active{ transform: scale(.985); }
+.rk246-tile .rk246-ico{ flex: 0 0 48px; width: 48px; height: 48px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: #eaf6ff; }
+.rk246-tile .rk246-ico svg{ width: 32px; height: 32px; display: block; }
+.rk246-tile .rk246-tt{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rk246-tile .rk246-tt b{ font-size: 19px; font-weight: 900; letter-spacing: -.4px; color: #0b3f66; line-height: 1.2; }
+.rk246-tile .rk246-tt span{ font-size: 13.5px; font-weight: 700; line-height: 1.4; color: #5b7a98; word-break: keep-all; }
+.rk246-tile .rk246-cnt{ flex: 0 0 auto; min-width: 34px; height: 30px; padding: 0 9px; border-radius: 999px; background: #e0f2fe; color: #0b6aa8; display: inline-flex; align-items: center; justify-content: center; font: 900 14px/1 Pretendard, "Noto Sans KR", sans-serif; white-space: nowrap; }
+.rk246-tile .rk246-cnt.is-zero{ background: #eef4fa; color: #6b88a4; }
+.rk246-tile .rk246-chev{ flex: 0 0 22px; width: 22px; height: 22px; color: #7fb3d6; display: inline-flex; }
+.rk246-tile .rk246-chev svg{ width: 22px; height: 22px; display: block; }
+
+.rk246-link{
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 13px; margin: 0;
+  border-radius: 18px; border: 1.5px solid #d6ebff; background: rgba(255, 255, 255, .92); text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.rk246-link .rk246-ico{ flex: 0 0 40px; width: 40px; height: 40px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: #f0f9ff; }
+.rk246-link .rk246-ico svg{ width: 27px; height: 27px; display: block; }
+.rk246-link .rk246-tt{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk246-link .rk246-tt b{ font-size: 17px; font-weight: 900; letter-spacing: -.3px; color: #0b3f66; }
+.rk246-link .rk246-tt span{ font-size: 12.5px; font-weight: 700; color: #5b7a98; line-height: 1.35; word-break: keep-all; }
+.rk246-link .rk246-chev{ flex: 0 0 20px; width: 20px; height: 20px; color: #7fb3d6; display: inline-flex; }
+.rk246-link .rk246-chev svg{ width: 20px; height: 20px; display: block; }
+
+.rk246-note{ margin: 12px 4px 0; font-size: 12.5px; font-weight: 700; line-height: 1.55; color: #5b7a98; text-align: center; word-break: keep-all; }
+
+/* 하위 화면 공통 */
+.rk246-sec{ margin: 0 2px; font-size: 15px; font-weight: 900; color: #0b4a70; letter-spacing: -.3px; }
+.rk246-sec em{ font-style: normal; font-size: 12.5px; font-weight: 800; color: #6b88a4; margin-left: 5px; }
+.rk246-empty{ padding: 26px 14px; text-align: center; border-radius: 18px; border: 1.5px dashed #cfe6ff; background: rgba(255, 255, 255, .7); color: #5b7a98; font-size: 14.5px; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+
+.rk246-form{ padding: 13px 13px 14px; border-radius: 20px; background: #ffffff; border: 1.5px solid #cfe6ff; }
+.rk246-f{ display: block; margin: 0; }
+.rk246-f + .rk246-f{ margin-top: 10px; }
+.rk246-f > span{ display: block; margin: 0 0 5px 2px; font-size: 13.5px; font-weight: 900; color: #2b5b80; letter-spacing: -.2px; }
+.rk246-f > span em{ font-style: normal; font-weight: 800; font-size: 11.5px; color: #7c9ab5; margin-left: 4px; }
+.rk246-inp, .rk246-area{
+  display: block; width: 100%; min-width: 0; margin: 0; padding: 12px 12px; border-radius: 14px; border: 1.5px solid #cfe6ff;
+  background: #f8fcff; color: #0b3f66; font: 700 17px/1.35 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.2px; outline: none;
+}
+.rk246-inp{ height: 50px; }
+.rk246-area{ min-height: 104px; resize: vertical; line-height: 1.5; }
+.rk246-inp:focus, .rk246-area:focus{ border-color: #38bdf8; background: #ffffff; }
+.rk246-inp::placeholder, .rk246-area::placeholder{ color: #9db8cf; font-weight: 600; }
+.rk246-two{ display: flex; gap: 8px; }
+.rk246-two > .rk246-f{ flex: 1 1 0; min-width: 0; }
+.rk246-acts{ display: flex; gap: 8px; margin-top: 12px; }
+.rk246-btn{
+  flex: 1 1 0; min-width: 0; height: 52px; padding: 0 10px; margin: 0; border-radius: 16px; border: 1.5px solid #bfe0ff;
+  background: #ffffff; color: #0b4a70; font: 900 16px/1 Pretendard, "Noto Sans KR", sans-serif; letter-spacing: -.3px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.rk246-btn svg{ width: 19px; height: 19px; display: block; flex: 0 0 19px; }
+.rk246-btn.is-primary{ border: 0; background: linear-gradient(145deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%); color: #ffffff; box-shadow: 0 10px 18px -12px rgba(2, 132, 199, .9), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.rk246-btn.is-soft{ border: 0; background: #e0f2fe; color: #0b5d8f; }
+.rk246-btn.is-sm{ height: 42px; font-size: 14.5px; border-radius: 13px; }
+.rk246-btn.is-danger{ color: #b42318; border-color: #fecaca; background: #fff5f5; }
+
+.rk246-seg{ display: flex; gap: 6px; padding: 5px; border-radius: 16px; background: #e6f3ff; }
+.rk246-seg button{ flex: 1 1 0; min-width: 0; height: 44px; margin: 0; border: 0; border-radius: 12px; background: transparent; color: #35678f; font: 900 16px/1 Pretendard, "Noto Sans KR", sans-serif; cursor: pointer; touch-action: manipulation; }
+.rk246-seg button.is-on{ background: #ffffff; color: #0284c7; box-shadow: 0 6px 14px -10px rgba(2, 132, 199, .7); }
+
+/* 목록 */
+.rk246-list{ display: flex; flex-direction: column; gap: 8px; }
+.rk246-item{ display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-radius: 17px; background: #ffffff; border: 1.5px solid #d6ebff; }
+.rk246-item.is-done{ background: #f4faf7; border-color: #cdeedd; }
+.rk246-item .rk246-chk{ flex: 0 0 42px; width: 42px; height: 42px; margin: 0; padding: 0; border-radius: 50%; border: 1.5px solid #b9dcfb; background: #f8fcff; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+.rk246-item .rk246-chk svg{ width: 22px; height: 22px; display: block; }
+.rk246-item.is-done .rk246-chk{ border-color: #22c55e; background: #22c55e; }
+.rk246-item .rk246-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rk246-item .rk246-tx b{ font-size: 16.5px; font-weight: 800; line-height: 1.4; color: #0b3f66; word-break: break-word; }
+.rk246-item.is-done .rk246-tx b{ color: #7c9ab5; text-decoration: line-through; }
+.rk246-item .rk246-tx span{ font-size: 12.5px; font-weight: 800; color: #6b88a4; }
+.rk246-item .rk246-x{ flex: 0 0 42px; width: 42px; height: 42px; margin: 0; padding: 0; border-radius: 50%; border: 1.5px solid #fde2e1; background: #fff7f7; color: #c2413a; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+.rk246-item .rk246-x svg{ width: 20px; height: 20px; display: block; }
+
+.rk246-chip{ flex: 0 0 auto; display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 999px; background: #e0f2fe; color: #0b6aa8; font: 900 12px/1 Pretendard, "Noto Sans KR", sans-serif; white-space: nowrap; }
+.rk246-chip.is-sms{ background: #ede9fe; color: #5b21b6; }
+.rk246-chip.is-cal{ background: #e0e7ff; color: #3730a3; }
+
+.rk246-card2{ padding: 12px; border-radius: 18px; background: #ffffff; border: 1.5px solid #d6ebff; }
+.rk246-card2 .rk246-card2-top{ display: flex; align-items: center; gap: 7px; }
+.rk246-card2 .rk246-card2-top b{ flex: 1 1 auto; min-width: 0; font-size: 17px; font-weight: 900; color: #0b3f66; letter-spacing: -.3px; word-break: break-word; }
+.rk246-card2 .rk246-card2-meta{ margin: 5px 0 0; font-size: 13.5px; font-weight: 800; color: #5b7a98; line-height: 1.45; word-break: keep-all; }
+.rk246-card2 .rk246-card2-sub{ margin: 4px 0 0; font-size: 13.5px; font-weight: 700; color: #35597a; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.rk246-card2 .rk246-acts{ margin-top: 9px; }
+.rk246-card2 .rk246-acts .rk246-btn{ height: 46px; font-size: 14.5px; border-radius: 14px; }
+
+/* 동의 범위 */
+.rk246-crow{ display: flex; align-items: center; gap: 10px; padding: 12px 13px; border-radius: 18px; background: #ffffff; border: 1.5px solid #d6ebff; }
+.rk246-crow .rk246-ct{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rk246-crow .rk246-ct b{ font-size: 17px; font-weight: 900; color: #0b3f66; letter-spacing: -.3px; }
+.rk246-crow .rk246-ct span{ font-size: 12.5px; font-weight: 700; color: #5b7a98; line-height: 1.4; word-break: keep-all; }
+.rk246-pill{ flex: 0 0 auto; min-width: 104px; height: 42px; padding: 0 12px; margin: 0; border-radius: 999px; border: 1.5px solid #bfe0ff; background: #ffffff; color: #0b5d8f; font: 900 14px/1 Pretendard, "Noto Sans KR", sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.rk246-pill svg{ width: 15px; height: 15px; display: block; }
+button.rk246-pill{ cursor: pointer; touch-action: manipulation; }
+.rk246-pill.is-each{ border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+.rk246-pill.is-pre{ border-color: #86efac; background: #ecfdf5; color: #047857; }
+.rk246-pill.is-auto{ border-color: #7dd3fc; background: linear-gradient(145deg, #38bdf8, #0284c7); color: #ffffff; }
+.rk246-pill.is-lock{ border-color: #e2e8f0; background: #f1f5f9; color: #475569; }
+
+/* 사생활 격리 */
+.rk246-prhero{ padding: 20px 16px 18px; border-radius: 22px; text-align: center; background: linear-gradient(180deg, #ffffff 0%, #eefcf5 100%); border: 1.5px solid #b7ecd2; box-shadow: 0 14px 26px -22px rgba(5, 150, 105, .6); }
+.rk246-prhero .rk246-prlock{ width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 50%; background: #e8f9f0; display: flex; align-items: center; justify-content: center; }
+.rk246-prhero .rk246-prlock svg{ width: 44px; height: 44px; display: block; }
+.rk246-prhero h2{ margin: 0 0 6px; font-size: 23px; font-weight: 900; letter-spacing: -.5px; color: #065f46; }
+.rk246-prhero p{ margin: 0; font-size: 15px; font-weight: 800; line-height: 1.55; color: #1f5b47; word-break: keep-all; }
+
+.rk246-rules{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rk246-rules li{ display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border-radius: 17px; background: #ffffff; border: 1.5px solid #d6ebff; }
+.rk246-rules li .rk246-n{ flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: #e0f2fe; color: #0b6aa8; display: inline-flex; align-items: center; justify-content: center; font: 900 14px/1 Pretendard, "Noto Sans KR", sans-serif; }
+.rk246-rules li p{ margin: 0; padding-top: 2px; font-size: 15.5px; font-weight: 800; line-height: 1.5; color: #173e5c; word-break: keep-all; }
+.rk246-prfoot{ margin: 12px 0 0; padding: 11px 13px; border-radius: 15px; background: #f1f7fd; color: #4c6987; font-size: 12.5px; font-weight: 800; line-height: 1.55; text-align: center; word-break: keep-all; }
+.rk246-partner-hd{ margin: 16px 2px 0; }
+.rk246-partner-hd em{ font-style: normal; font-size: 12.5px; font-weight: 800; color: #6b88a4; margin-left: 5px; }
+.rk246-scope{ margin-top: 10px; padding: 12px 13px; border-radius: 18px; background: #ffffff; border: 1.5px solid #d6ebff; }
+.rk246-scope .rk246-scope-t{ margin: 0 0 6px; font-size: 13.5px; font-weight: 900; letter-spacing: -.2px; }
+.rk246-scope .rk246-scope-t.is-ok{ color: #047857; }
+.rk246-scope .rk246-scope-t.is-no{ color: #b42318; margin-top: 10px; }
+.rk246-scope .rk246-scope-chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+.rk246-scope .rk246-scope-chip{ display: inline-flex; align-items: center; min-height: 30px; padding: 4px 10px; border-radius: 999px; font: 800 12.5px/1.3 Pretendard, "Noto Sans KR", sans-serif; word-break: keep-all; }
+.rk246-scope .rk246-scope-chip.is-ok{ background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46; }
+.rk246-scope .rk246-scope-chip.is-no{ background: #fff5f5; border: 1.5px solid #fecaca; color: #b42318; }
+
+.rk246-perm{ display: flex; align-items: center; gap: 10px; padding: 12px 13px; border-radius: 18px; border: 1.5px solid #d6ebff; background: rgba(255, 255, 255, .92); }
+.rk246-perm .rk246-perm-tx{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rk246-perm .rk246-perm-tx b{ font-size: 16px; font-weight: 900; color: #0b3f66; letter-spacing: -.3px; }
+.rk246-perm .rk246-perm-tx span{ font-size: 12.5px; font-weight: 700; color: #5b7a98; line-height: 1.4; word-break: keep-all; }
+.rk246-perm .rk246-perm-tx code{ display: block; margin-top: 3px; font: 800 12.5px/1.4 Pretendard, "Noto Sans KR", sans-serif; color: #0b6aa8; word-break: break-all; }
+
+.rk246-fee{ padding: 13px 13px 12px; border-radius: 18px; border: 1.5px solid #d6ebff; background: #ffffff; }
+.rk246-fee .rk246-fee-hd{ display: flex; align-items: center; gap: 6px; margin-bottom: 9px; }
+.rk246-fee .rk246-fee-hd b{ flex: 1 1 auto; min-width: 0; font-size: 16.5px; font-weight: 900; color: #0b3f66; letter-spacing: -.3px; }
+.rk246-fee .rk246-fee-hd em{ flex: 0 0 auto; font-style: normal; font-size: 11.5px; font-weight: 800; color: #0b6aa8; background: #e0f2fe; border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+.rk246-fee .rk246-fee-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.rk246-fee .rk246-fee-row{ min-width: 0; padding: 9px 10px; border-radius: 13px; background: #f4faff; border: 1px solid #d9edff; display: flex; flex-direction: column; gap: 2px; }
+.rk246-fee .rk246-fee-row span{ font-size: 12px; font-weight: 800; color: #5b7a98; line-height: 1.3; word-break: keep-all; }
+.rk246-fee .rk246-fee-row b{ font-size: 16.5px; font-weight: 900; color: #0b3f66; letter-spacing: -.3px; white-space: nowrap; }
+.rk246-fee .rk246-fee-note{ margin: 9px 0 0; font-size: 12px; font-weight: 800; color: #5b7a98; line-height: 1.45; word-break: keep-all; }
+
+@media (max-width: 359px){
+  .rk246-fee .rk246-fee-grid{ grid-template-columns: 1fr; }
+}
+@media (max-width: 379px){
+  .rk246-hdtx b{ font-size: 21px; }
+  .rk246-hero h2{ font-size: 20px; }
+  .rk246-tile .rk246-tt b{ font-size: 18px; }
+  .rk246-btn{ font-size: 15px; }
+  .rk246-pill{ min-width: 96px; font-size: 13px; }
+  .rk246-fee .rk246-fee-hd b{ font-size: 15px; }
+  .rk246-fee .rk246-fee-hd em{ font-size: 10.5px; padding: 3px 7px; }
+}
+@media (min-width: 900px){
+  .rk246-hd{ padding-top: 18px; }
+  .rk246-body{ padding-bottom: 34px; }
+  .rk246-tile{ min-height: 84px; }
+}

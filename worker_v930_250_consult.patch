@@ -1,0 +1,501 @@
+--- /workspace/work/rekka-seo/worker/worker.js	2026-12-31 09:43:35.983033455 +0900
++++ worker_v930_preview.js	2027-01-01 18:17:55.043653772 +0900
+@@ -12509,6 +12509,489 @@
+   });
+ }
+ 
++/* ══ v930 — 250번 고객 상담 음성·대화 자체 DB (D1 `CONSULT_DB` + R2 `CONSULT_R2`) ══════
++   새 라우트만 추가한다(기존 라우트 무수정):
++     POST   /api/consult/start      상담 시작 · 녹음 고지 동의(consent:true) 필수
++     POST   /api/consult/turn       한 마디 적재(나/레키)
++     POST   /api/consult/finish     마무리 · 오디오(R2) · 요약·주제·키워드 계산
++     GET    /api/consult/list       내 상담 목록(+검색 q)
++     GET    /api/consult/item       내 상담 1건(전사 포함)
++     GET    /api/consult/audio      내 상담 오디오 재생(R2 스트림)
++     DELETE /api/consult/item       내 상담 삭제(D1 행 + R2 오브젝트)
++     GET    /api/consult/stats      내 상담 합계
++     GET    /api/consult/admin/stats 날짜별 «건수·시간·바이트» 집계만(관리자 키 · 내용 0)
++   권한 경계(246번 사생활 격리):
++     · owner = 앱이 만든 임의 비밀값(128비트)의 SHA-256 64자리. 전화번호·이름 원문 저장 0.
++     · start/turn/finish/list/item/audio/stats 는 owner 가 정확히 같을 때만. 남의 id 는 404.
++     · 관리자 키(X-Rekka-Key = LEARN_KEY)로도 개별 상담의 전사·요약·키워드·오디오는 볼 수 없다.
++   상한: 1건 = 200마디 · 한 마디 600자 · 길이 20분 · 오디오 10MB / 소유자 하루 200건 · 200MB
++   개인정보: 저장 전 마스킹(휴대폰·일반전화·주민등록번호·카드·이메일·긴 숫자)
++   ══════════════════════════════════════════════════════════════════════════════════ */
++var RK930_NOTICE = '상담 품질 위해 기록돼요';
++var RK930_TTL_DAYS = 365;              /* 보관 기간(설계값) — 넘긴 상담은 다음 정리 때 지운다 */
++var RK930_MAX_TURNS = 200;
++var RK930_MAX_TURN_CHARS = 600;
++var RK930_MAX_SUMMARY = 200;
++var RK930_MAX_KEYWORDS = 8;
++var RK930_MAX_DURATION_MS = 20 * 60 * 1000;
++var RK930_MAX_AUDIO_BYTES = 10 * 1024 * 1024;
++var RK930_MAX_BODY = 14 * 1024 * 1024;        /* finish(오디오 base64 포함) 본문 상한 */
++var RK930_MAX_BODY_SMALL = 64 * 1024;
++var RK930_DAY_MAX_CONSULTS = 200;
++var RK930_DAY_MAX_AUDIO = 200 * 1024 * 1024;
++var RK930_LIST_LIMIT = 50;
++var RK930_RL = new Map();
++var RK930_RL_RULES = {
++  start: [12, 60000], finish: [12, 60000], turn: [240, 60000],
++  read: [120, 60000], del: [30, 60000], admin: [30, 60000]
++};
++
++function rk930Cors() {
++  return {
++    'Access-Control-Allow-Origin': '*',
++    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, DELETE',
++    'Access-Control-Allow-Headers': 'Content-Type, X-Rekka-Client, X-Rekka-Key, X-Rekka-Admin',
++    'Access-Control-Max-Age': '86400',
++    'Cache-Control': 'no-store'
++  };
++}
++function rk930Json(body, status) {
++  return new Response(JSON.stringify(body), {
++    status: status || 200,
++    headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, rk930Cors())
++  });
++}
++function rk930Rl(bucket, id, rule) {
++  var now = Date.now(), max = rule[0], win = rule[1];
++  var key = bucket + '|' + id;
++  var rec = RK930_RL.get(key);
++  if (!rec || now - rec.t > win) {
++    RK930_RL.set(key, { t: now, n: 1 });
++    if (RK930_RL.size > 8000) RK930_RL.clear();
++    return true;
++  }
++  rec.n++;
++  return rec.n <= max;
++}
++function rk930Owner(v) {
++  var s = String(v == null ? '' : v).trim().toLowerCase();
++  return /^[a-f0-9]{32,64}$/.test(s) ? s : '';
++}
++function rk930Mask(v, max) {
++  var t = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
++  if (!t) return '';
++  t = t.replace(/\d{6}[-\s]?[1-4]\d{6}/g, '******-*******');
++  t = t.replace(/\d{4}[-\s]\d{4}[-\s]\d{4}[-\s]\d{4}/g, '****-****-****-****');
++  t = t.replace(/\b\d{2,6}-\d{2,6}-\d{4,8}\b/g, function (m) { return /^01[016789]/.test(m) ? m : '***-***-******'; });
++  t = t.replace(/(?:\+?82[-\s]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g, '***-****-****');
++  t = t.replace(/(^|[^0-9])0\d{1,2}[-\s]\d{3,4}[-\s]\d{4}(?![0-9])/g, '$1***-****-****');
++  t = t.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '***@***');
++  t = t.replace(/\d{6,}/g, '******');
++  return t.slice(0, max || 600);
++}
++function rk930Id() {
++  var r = '';
++  try {
++    var a = new Uint8Array(6);
++    (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto.getRandomValues(a) : null;
++    for (var i = 0; i < a.length; i++) r += ('0' + a[i].toString(36)).slice(-2);
++  } catch (e) { r = Math.random().toString(36).slice(2, 10); }
++  return 'c' + Date.now().toString(36) + r.slice(0, 8);
++}
++function rk930KstDay(ms) {
++  try { return new Date((ms || Date.now()) + 9 * 3600e3).toISOString().slice(0, 10); }
++  catch (e) { return '1970-01-01'; }
++}
++function rk930KstDayStart(ms) {
++  /* KST 하루의 시작(UTC ms) — 하루 상한 계산용 */
++  var d = rk930KstDay(ms);
++  var t = Date.parse(d + 'T00:00:00+09:00');
++  return isFinite(t) ? t : (ms - (ms % 86400000));
++}
++async function rk930ReadBody(request, maxBytes) {
++  var text = '';
++  try { text = await request.text(); } catch (e) { return { err: 'bad_body' }; }
++  if (text.length > maxBytes) return { err: 'too_large' };
++  if (!text) return { body: {} };
++  try { return { body: JSON.parse(text) }; } catch (e2) { return { err: 'bad_json' }; }
++}
++function rk930B64ToBytes(b64) {
++  var s = String(b64 || '');
++  var ix = s.indexOf(',');
++  if (s.slice(0, 5) === 'data:' && ix > 0) s = s.slice(ix + 1);
++  s = s.replace(/[^A-Za-z0-9+/=]/g, '');
++  if (!s) return null;
++  try {
++    var bin = atob(s);
++    var out = new Uint8Array(bin.length);
++    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
++    return out;
++  } catch (e) { return null; }
++}
++function rk930ExtOf(mime) {
++  var m = String(mime || '').toLowerCase();
++  if (m.indexOf('mp4') >= 0 || m.indexOf('m4a') >= 0 || m.indexOf('aac') >= 0) return 'm4a';
++  if (m.indexOf('ogg') >= 0) return 'ogg';
++  if (m.indexOf('wav') >= 0) return 'wav';
++  if (m.indexOf('mpeg') >= 0) return 'mp3';
++  return 'webm';
++}
++function rk930AudioKey(owner, id, mime) {
++  var day = rk930KstDay().replace(/-/g, '');
++  return 'consult/' + String(owner).slice(0, 8) + '/' + day + '/' + id + '.' + rk930ExtOf(mime);
++}
++var RK930_TOPICS = [
++  ['견인', ['견인', '렉카', '출동', '윈치', '크레인', '구난', '탁송']],
++  ['요금', ['요금', '비용', '견적', '금액', '할증', '단가', '요금표']],
++  ['사고', ['사고', '추돌', '접촉', '전복', '추락', '긴급']],
++  ['보험', ['보험', '삼성화재', '현대해상', '메리츠', '청구']],
++  ['배터리', ['배터리', '방전', '점프', '시동']],
++  ['타이어', ['타이어', '펑크', '휠']],
++  ['정비', ['정비', '수리', '엔진', '오일', '과열']],
++  ['서류', ['동의서', '견적서', '계산서', '세금계산서', '청구서', '서명']]
++];
++var RK930_STOP = { '그리고': 1, '그러면': 1, '있어요': 1, '있어': 1, '합니다': 1, '이거': 1, '저거': 1, '그거': 1, '제가': 1, '저는': 1, '나는': 1, '네네': 1, '아니요': 1, '있나요': 1, '할게요': 1, '해주세요': 1, '해줘요': 1, '같아요': 1, '어떻게': 1, '얼마예요': 1, '얼마야': 1, '지금': 1, '여기': 1, '거기': 1, '때문': 1, '대해서': 1, '관련': 1 };
++function rk930Analyze(turns) {
++  var all = '';
++  var firstUser = '', lastUser = '';
++  for (var i = 0; i < turns.length; i++) {
++    var t = turns[i];
++    all += ' ' + t.text;
++    if (t.role === 'u') {
++      var tx = String(t.text || '').replace(/\s+/g, ' ').trim();
++      if (tx) { if (!firstUser) firstUser = tx; lastUser = tx; }
++    }
++  }
++  /* 주제: 사전에 걸린 낱말 수가 가장 많은 분류 */
++  var best = '', bestN = 0, kws = [], seen = {};
++  for (var k = 0; k < RK930_TOPICS.length; k++) {
++    var cat = RK930_TOPICS[k][0], words = RK930_TOPICS[k][1], n = 0;
++    for (var w = 0; w < words.length; w++) {
++      if (all.indexOf(words[w]) >= 0) {
++        n++;
++        if (!seen[words[w]] && kws.length < RK930_MAX_KEYWORDS) { seen[words[w]] = 1; kws.push(words[w]); }
++      }
++    }
++    if (n > bestN) { bestN = n; best = cat; }
++  }
++  /* 사전에 없어도 자주 나온 낱말(2자 이상·2번 이상)을 키워드로 보탠다 */
++  try {
++    var toks = all.replace(/[^가-힣A-Za-z0-9 ]/g, ' ').split(/\s+/), freq = {};
++    for (var j = 0; j < toks.length; j++) {
++      var tk = toks[j];
++      if (tk.length < 2 || tk.length > 8 || RK930_STOP[tk]) continue;
++      if (/^[0-9]+$/.test(tk)) continue;
++      freq[tk] = (freq[tk] || 0) + 1;
++    }
++    var arr = [];
++    for (var kk in freq) if (freq[kk] >= 2) arr.push([kk, freq[kk]]);
++    arr.sort(function (a, b) { return b[1] - a[1]; });
++    for (var m = 0; m < arr.length && kws.length < RK930_MAX_KEYWORDS; m++) {
++      if (!seen[arr[m][0]]) { seen[arr[m][0]] = 1; kws.push(arr[m][0]); }
++    }
++  } catch (e0) {}
++  if (!best) best = kws.length ? '일반' : '기타';
++  /* 자동 요약(규칙 · 비용 0): 첫 고객 말 + 마지막 고객 말(다르면) */
++  var sum = '';
++  if (firstUser) {
++    sum = firstUser.slice(0, 80);
++    if (lastUser && lastUser !== firstUser) sum += ' … ' + lastUser.slice(0, 60);
++  } else if (kws.length) sum = kws.join(', ') + ' 관련 상담';
++  sum = rk930Mask(sum, RK930_MAX_SUMMARY);
++  if (!sum) sum = '상담 ' + turns.length + '마디';
++  return { topic: best, keywords: kws, summary: sum };
++}
++function rk930CleanKeywords(v) {
++  var out = [], seen = {};
++  var list = (Object.prototype.toString.call(v) === '[object Array]') ? v : [];
++  for (var i = 0; i < list.length && out.length < RK930_MAX_KEYWORDS; i++) {
++    var s = rk930Mask(list[i], 20).replace(/[,{}\[\]"]/g, '').trim();
++    if (!s || seen[s]) continue;
++    seen[s] = 1; out.push(s);
++  }
++  return out;
++}
++async function rk930GetOwned(env, owner, id) {
++  var cid = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
++  if (!cid) return null;
++  var row = null;
++  try {
++    row = await env.CONSULT_DB.prepare(
++      'SELECT * FROM consultations WHERE id = ? AND owner = ? AND deleted = 0'
++    ).bind(cid, owner).first();
++  } catch (e) { return null; }
++  return row || null;
++}
++function rk930ItemMeta(r) {
++  var kws = [];
++  try { kws = JSON.parse(r.keywords || '[]'); } catch (e) { kws = []; }
++  return {
++    id: r.id, createdAt: r.created_at, endedAt: r.ended_at, durationMs: r.duration_ms,
++    turns: r.turns, chars: r.chars, topic: r.topic || '', keywords: kws,
++    summary: r.summary || '', hasAudio: !!(r.audio_key && r.audio_bytes > 0),
++    audioBytes: r.audio_bytes || 0, consent: !!r.consent, source: r.source || 'voice'
++  };
++}
++
++async function rk930Route(request, env, url) {
++  var p = url.pathname.replace(/\/$/, '');
++  var method = String(request.method || 'GET').toUpperCase();
++  var ip = '0.0.0.0';
++  try { ip = request.headers.get('CF-Connecting-IP') || '0.0.0.0'; } catch (e0) {}
++
++  /* ── 관리자: 날짜별 집계만(내용·소유자 0) ─────────────────────────────── */
++  if (p === '/api/consult/admin/stats') {
++    if (method !== 'GET') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    if (!env.LEARN_KEY) return rk930Json({ ok: false, error: 'no_admin_key' }, 503);
++    var hk = '';
++    try { hk = request.headers.get('X-Rekka-Key') || ''; } catch (e1) {}
++    if (hk !== env.LEARN_KEY) return rk930Json({ ok: false, error: 'forbidden' }, 403);
++    if (!rk930Rl('admin', ip, RK930_RL_RULES.admin)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    if (!env.CONSULT_DB) return rk930Json({ ok: false, error: 'no_store' }, 503);
++    try {
++      var q1 = await env.CONSULT_DB.prepare(
++        "SELECT strftime('%Y-%m-%d', created_at/1000, 'unixepoch', '+9 hours') AS day, COUNT(*) AS n, SUM(duration_ms) AS ms, SUM(audio_bytes) AS bytes FROM consultations WHERE deleted = 0 GROUP BY day ORDER BY day DESC LIMIT 31"
++      ).all();
++      var q2 = await env.CONSULT_DB.prepare(
++        'SELECT COUNT(*) AS n, SUM(duration_ms) AS ms, SUM(audio_bytes) AS bytes FROM consultations WHERE deleted = 0'
++      ).first();
++      var days = ((q1 && q1.results) || []).map(function (r) {
++        return { day: r.day, count: r.n || 0, seconds: Math.round((r.ms || 0) / 1000), bytes: r.bytes || 0 };
++      });
++      return rk930Json({
++        ok: true, days: days, privacy: 'aggregate_only_no_content',
++        total: { count: (q2 && q2.n) || 0, seconds: Math.round(((q2 && q2.ms) || 0) / 1000), bytes: (q2 && q2.bytes) || 0 }
++      });
++    } catch (e2) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++  }
++
++  if (!env.CONSULT_DB) return rk930Json({ ok: false, error: 'no_store' }, 503);
++
++  /* ── 시작 ─────────────────────────────────────────────────────────────── */
++  if (p === '/api/consult/start') {
++    if (method !== 'POST') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var rb = await rk930ReadBody(request, RK930_MAX_BODY_SMALL);
++    if (rb.err) return rk930Json({ ok: false, error: rb.err }, rb.err === 'too_large' ? 413 : 400);
++    var b = rb.body || {};
++    var owner = rk930Owner(b.owner);
++    if (!owner) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (b.consent !== true) return rk930Json({ ok: false, error: 'consent_required', notice: RK930_NOTICE }, 400);
++    if (!rk930Rl('start', owner + '|' + ip, RK930_RL_RULES.start)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    var now = Date.now();
++    var dayFrom = rk930KstDayStart(now);
++    try {
++      var used = await env.CONSULT_DB.prepare(
++        'SELECT COUNT(*) AS n, SUM(audio_bytes) AS bytes FROM consultations WHERE owner = ? AND created_at >= ?'
++      ).bind(owner, dayFrom).first();
++      if (used && (used.n || 0) >= RK930_DAY_MAX_CONSULTS) return rk930Json({ ok: false, error: 'daily_cap' }, 429);
++      var id = rk930Id();
++      var src = (b.source === 'text') ? 'text' : 'voice';
++      var cver = String(b.ver || '').replace(/[^a-z0-9.]/gi, '').slice(0, 12);
++      await env.CONSULT_DB.prepare(
++        'INSERT INTO consultations (id, owner, created_at, ended_at, duration_ms, turns, chars, audio_key, audio_bytes, audio_mime, summary, topic, keywords, consent, consent_at, source, client_ver, deleted) VALUES (?, ?, ?, ?, 0, 0, 0, NULL, 0, NULL, \'\', \'\', \'[]\', 1, ?, ?, ?, 0)'
++      ).bind(id, owner, now, now, now, src, cver).run();
++      return rk930Json({
++        ok: true, id: id, notice: RK930_NOTICE, startedAt: now,
++        limits: { turns: RK930_MAX_TURNS, turnChars: RK930_MAX_TURN_CHARS, minutes: 20, audioMB: 10 }
++      });
++    } catch (e3) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++  }
++
++  /* ── 한 마디 적재 ─────────────────────────────────────────────────────── */
++  if (p === '/api/consult/turn') {
++    if (method !== 'POST') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var rt = await rk930ReadBody(request, RK930_MAX_BODY_SMALL);
++    if (rt.err) return rk930Json({ ok: false, error: rt.err }, rt.err === 'too_large' ? 413 : 400);
++    var bt = rt.body || {};
++    var ownT = rk930Owner(bt.owner);
++    if (!ownT) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (!rk930Rl('turn', ownT + '|' + ip, RK930_RL_RULES.turn)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    var rowT = await rk930GetOwned(env, ownT, bt.id);
++    if (!rowT) return rk930Json({ ok: false, error: 'not_found' }, 404);
++    if ((rowT.turns || 0) >= RK930_MAX_TURNS) return rk930Json({ ok: true, capped: true, turns: rowT.turns, max: RK930_MAX_TURNS });
++    var role = (bt.role === 'a' || bt.role === 'ai' || bt.role === 'assistant') ? 'a' : 'u';
++    var tx = rk930Mask(bt.text, RK930_MAX_TURN_CHARS);
++    if (!tx) return rk930Json({ ok: false, error: 'empty' }, 400);
++    var tts = Number(bt.ts);
++    if (!isFinite(tts) || tts < 1767225600000 || tts > Date.now() + 86400000) tts = Date.now();
++    var seq = (rowT.turns || 0) + 1;
++    try {
++      await env.CONSULT_DB.prepare(
++        'INSERT INTO consult_turns (consult_id, owner, seq, role, text, ts) VALUES (?, ?, ?, ?, ?, ?)'
++      ).bind(rowT.id, ownT, seq, role, tx, Math.round(tts)).run();
++      await env.CONSULT_DB.prepare(
++        'UPDATE consultations SET turns = ?, chars = ?, ended_at = ? WHERE id = ? AND owner = ?'
++      ).bind(seq, (rowT.chars || 0) + tx.length, Date.now(), rowT.id, ownT).run();
++      return rk930Json({ ok: true, seq: seq, turns: seq });
++    } catch (e4) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++  }
++
++  /* ── 마무리(오디오 R2 저장 · 요약·주제·키워드) ───────────────────────────── */
++  if (p === '/api/consult/finish') {
++    if (method !== 'POST') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var rf = await rk930ReadBody(request, RK930_MAX_BODY);
++    if (rf.err) return rk930Json({ ok: false, error: rf.err }, rf.err === 'too_large' ? 413 : 400);
++    var bf = rf.body || {};
++    var ownF = rk930Owner(bf.owner);
++    if (!ownF) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (!rk930Rl('finish', ownF + '|' + ip, RK930_RL_RULES.finish)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    var rowF = await rk930GetOwned(env, ownF, bf.id);
++    if (!rowF) return rk930Json({ ok: false, error: 'not_found' }, 404);
++    var turnsAll = [];
++    try {
++      var tq = await env.CONSULT_DB.prepare(
++        'SELECT role, text, ts FROM consult_turns WHERE consult_id = ? AND owner = ? ORDER BY seq ASC'
++      ).bind(rowF.id, ownF).all();
++      turnsAll = (tq && tq.results) || [];
++    } catch (e5) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++    var an = rk930Analyze(turnsAll);
++    var dur = Number(bf.durationMs);
++    if (!isFinite(dur) || dur < 0) dur = 0;
++    if (dur > RK930_MAX_DURATION_MS) dur = RK930_MAX_DURATION_MS;
++    var summary = bf.summary ? rk930Mask(bf.summary, RK930_MAX_SUMMARY) : an.summary;
++    var topic = String(bf.topic || an.topic || '').replace(/[^가-힣A-Za-z]/g, '').slice(0, 10) || an.topic;
++    var kws = (Object.prototype.toString.call(bf.keywords) === '[object Array]' && bf.keywords.length) ? rk930CleanKeywords(bf.keywords) : an.keywords;
++    /* 오디오 → R2 */
++    var audioKey = rowF.audio_key || null, audioBytes = rowF.audio_bytes || 0, audioMime = rowF.audio_mime || null, audioStored = false, audioWarn = '';
++    if (bf.audioB64) {
++      var bytes = rk930B64ToBytes(bf.audioB64);
++      if (!bytes) { audioWarn = 'audio_decode_failed'; }
++      else if (bytes.length > RK930_MAX_AUDIO_BYTES) { audioWarn = 'audio_too_large'; }
++      else if (!env.CONSULT_R2) { audioWarn = 'no_r2'; }
++      else {
++        try {
++          var usedA = await env.CONSULT_DB.prepare(
++            'SELECT SUM(audio_bytes) AS bytes FROM consultations WHERE owner = ? AND created_at >= ?'
++          ).bind(ownF, rk930KstDayStart(Date.now())).first();
++          if (usedA && (usedA.bytes || 0) + bytes.length > RK930_DAY_MAX_AUDIO) { audioWarn = 'daily_audio_cap'; }
++          else {
++            audioMime = String(bf.audioMime || 'audio/webm').slice(0, 40);
++            audioKey = rk930AudioKey(ownF, rowF.id, audioMime);
++            await env.CONSULT_R2.put(audioKey, bytes, { httpMetadata: { contentType: audioMime, cacheControl: 'private, no-store' } });
++            audioBytes = bytes.length; audioStored = true;
++          }
++        } catch (e6) { audioWarn = 'r2_error'; }
++      }
++    }
++    try {
++      await env.CONSULT_DB.prepare(
++        'UPDATE consultations SET ended_at = ?, duration_ms = ?, summary = ?, topic = ?, keywords = ?, audio_key = ?, audio_bytes = ?, audio_mime = ? WHERE id = ? AND owner = ?'
++      ).bind(Date.now(), Math.round(dur), summary, topic, JSON.stringify(kws), audioKey, audioBytes, audioMime, rowF.id, ownF).run();
++    } catch (e7) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++    return rk930Json({
++      ok: true, id: rowF.id, topic: topic, keywords: kws, summary: summary,
++      audioStored: audioStored, audioBytes: audioBytes, audioWarn: audioWarn, durationMs: Math.round(dur), turns: turnsAll.length
++    });
++  }
++
++  /* ── 목록(+검색) ──────────────────────────────────────────────────────── */
++  if (p === '/api/consult/list') {
++    if (method !== 'GET') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var ownL = rk930Owner(url.searchParams.get('owner'));
++    if (!ownL) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (!rk930Rl('read', ownL + '|' + ip, RK930_RL_RULES.read)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    var q = rk930Mask(url.searchParams.get('q') || '', 40);
++    var lim = Number(url.searchParams.get('limit') || RK930_LIST_LIMIT);
++    if (!isFinite(lim) || lim < 1) lim = RK930_LIST_LIMIT;
++    if (lim > RK930_LIST_LIMIT) lim = RK930_LIST_LIMIT;
++    try {
++      var rows;
++      if (q) {
++        var like = '%' + q.replace(/[%_]/g, '') + '%';
++        var rq = await env.CONSULT_DB.prepare(
++          'SELECT * FROM consultations c WHERE c.owner = ? AND c.deleted = 0 AND (c.summary LIKE ? OR c.keywords LIKE ? OR c.topic LIKE ? OR EXISTS (SELECT 1 FROM consult_turns t WHERE t.consult_id = c.id AND t.text LIKE ?)) ORDER BY c.created_at DESC LIMIT ?'
++        ).bind(ownL, like, like, like, like, lim).all();
++        rows = (rq && rq.results) || [];
++      } else {
++        var rl2 = await env.CONSULT_DB.prepare(
++          'SELECT * FROM consultations WHERE owner = ? AND deleted = 0 ORDER BY created_at DESC LIMIT ?'
++        ).bind(ownL, lim).all();
++        rows = (rl2 && rl2.results) || [];
++      }
++      var items = rows.map(rk930ItemMeta);
++      var stq = await env.CONSULT_DB.prepare(
++        'SELECT COUNT(*) AS n, SUM(duration_ms) AS ms, SUM(audio_bytes) AS bytes FROM consultations WHERE owner = ? AND deleted = 0'
++      ).bind(ownL).first();
++      return rk930Json({
++        ok: true, q: q, count: items.length,
++        stats: { count: (stq && stq.n) || 0, seconds: Math.round(((stq && stq.ms) || 0) / 1000), bytes: (stq && stq.bytes) || 0 },
++        items: items
++      });
++    } catch (e8) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++  }
++
++  /* ── 1건(전사 포함) ───────────────────────────────────────────────────── */
++  if (p === '/api/consult/item') {
++    if (method === 'DELETE') {
++      var ownD = rk930Owner(url.searchParams.get('owner'));
++      if (!ownD) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++      if (!rk930Rl('del', ownD + '|' + ip, RK930_RL_RULES.del)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++      var rowD = await rk930GetOwned(env, ownD, url.searchParams.get('id'));
++      if (!rowD) return rk930Json({ ok: false, error: 'not_found' }, 404);
++      try {
++        if (rowD.audio_key && env.CONSULT_R2) { try { await env.CONSULT_R2.delete(rowD.audio_key); } catch (eR) {} }
++        await env.CONSULT_DB.prepare('DELETE FROM consult_turns WHERE consult_id = ? AND owner = ?').bind(rowD.id, ownD).run();
++        await env.CONSULT_DB.prepare('DELETE FROM consultations WHERE id = ? AND owner = ?').bind(rowD.id, ownD).run();
++        return rk930Json({ ok: true, removed: 1, id: rowD.id });
++      } catch (e9) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++    }
++    if (method !== 'GET') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var ownI = rk930Owner(url.searchParams.get('owner'));
++    if (!ownI) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (!rk930Rl('read', ownI + '|' + ip, RK930_RL_RULES.read)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    var rowI = await rk930GetOwned(env, ownI, url.searchParams.get('id'));
++    if (!rowI) return rk930Json({ ok: false, error: 'not_found' }, 404);
++    try {
++      var tqi = await env.CONSULT_DB.prepare(
++        'SELECT seq, role, text, ts FROM consult_turns WHERE consult_id = ? AND owner = ? ORDER BY seq ASC'
++      ).bind(rowI.id, ownI).all();
++      var meta = rk930ItemMeta(rowI);
++      meta.transcript = ((tqi && tqi.results) || []).map(function (r) { return { role: r.role, text: r.text, ts: r.ts }; });
++      meta.consentAt = rowI.consent_at || 0;
++      return rk930Json({ ok: true, item: meta });
++    } catch (e10) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++  }
++
++  /* ── 오디오 재생(R2) ───────────────────────────────────────────────────── */
++  if (p === '/api/consult/audio') {
++    if (method !== 'GET' && method !== 'HEAD') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var ownA = rk930Owner(url.searchParams.get('owner'));
++    if (!ownA) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (!rk930Rl('read', ownA + '|' + ip, RK930_RL_RULES.read)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    var rowA = await rk930GetOwned(env, ownA, url.searchParams.get('id'));
++    if (!rowA || !rowA.audio_key) return rk930Json({ ok: false, error: 'not_found' }, 404);
++    if (!env.CONSULT_R2) return rk930Json({ ok: false, error: 'no_r2' }, 503);
++    try {
++      var obj = await env.CONSULT_R2.get(rowA.audio_key);
++      if (!obj) return rk930Json({ ok: false, error: 'audio_missing' }, 404);
++      var buf = await obj.arrayBuffer();
++      var hdr = Object.assign({}, rk930Cors(), {
++        'Content-Type': rowA.audio_mime || 'audio/webm',
++        'Content-Length': String(buf.byteLength),
++        'Cache-Control': 'private, no-store'
++      });
++      if (method === 'HEAD') return new Response(null, { status: 200, headers: hdr });
++      return new Response(buf, { status: 200, headers: hdr });
++    } catch (e11) { return rk930Json({ ok: false, error: 'r2_error' }, 500); }
++  }
++
++  /* ── 내 합계 ──────────────────────────────────────────────────────────── */
++  if (p === '/api/consult/stats') {
++    if (method !== 'GET') return rk930Json({ ok: false, error: 'method_not_allowed' }, 405);
++    var ownS = rk930Owner(url.searchParams.get('owner'));
++    if (!ownS) return rk930Json({ ok: false, error: 'owner_required' }, 400);
++    if (!rk930Rl('read', ownS + '|' + ip, RK930_RL_RULES.read)) return rk930Json({ ok: false, error: 'rate_limited' }, 429);
++    try {
++      var qs = await env.CONSULT_DB.prepare(
++        'SELECT COUNT(*) AS n, SUM(duration_ms) AS ms, SUM(audio_bytes) AS bytes, SUM(turns) AS turns FROM consultations WHERE owner = ? AND deleted = 0'
++      ).bind(ownS).first();
++      return rk930Json({ ok: true, count: (qs && qs.n) || 0, seconds: Math.round(((qs && qs.ms) || 0) / 1000), bytes: (qs && qs.bytes) || 0, turns: (qs && qs.turns) || 0 });
++    } catch (e12) { return rk930Json({ ok: false, error: 'store_error' }, 500); }
++  }
++
++  return rk930Json({ ok: false, error: 'not_found' }, 404);
++}
++
+ export default {
+   /* v843 — 🧠 레키 자기습득 30분 루프: Cloudflare Cron Trigger `0,30 * * * *` → 새 대화 없으면 모델 호출 0 */
+   async scheduled(event, env, ctx) {
+@@ -12524,6 +13007,8 @@
+     if (request.method === 'OPTIONS') {
+       return new Response(null, { status: 204, headers: CORS });
+     }
++    /* v930 — 250번 고객 상담 음성·대화 자체 DB (D1 CONSULT_DB + R2 CONSULT_R2 · 본인만 조회·재생 · 관리자 내용 열람 금지) */
++    if (/^\/api\/consult(\/|$)/.test(url.pathname)) return await rk930Route(request, env, url);
+     /* v866 — 66번: 실서버 실시간 출동 접수함(무인증 목록·상태 변경 401) */
+     if (rkDispatchMatch(url.pathname)) return await rkDispatchRoute(request, env, url);
+     /* v873 — 79번: 기사 사진 4단계 + 자동 확인서 API (/api/driver-photos/*) */
