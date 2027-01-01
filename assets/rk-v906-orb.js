@@ -108,7 +108,9 @@
     try { if (document.documentElement.classList.contains('rk-android')) return true; } catch (e0) {}
     return /Android/i.test(navigator.userAgent || '');
   }
-  function baseD() { return (window.innerWidth || 412) >= 900 ? 84 : 72; }   /* CSS --orb-d 와 동일 */
+  /* v926 (221①·213) — 레키 톡방(rk71-min)에서는 «레키 집» 원과 떠다니는 구슬을 둘 다 20% 축소 */
+  function chatSlim() { try { return document.documentElement.classList.contains('rk71-min'); } catch (e0) { return false; } }
+  function baseD() { var b = (window.innerWidth || 412) >= 900 ? 84 : 72; return chatSlim() ? +(b * 0.8).toFixed(2) : b; }   /* CSS --orb-d 와 동일 */
 
   var el = null, img, vid, pop, toastEl, txEl, stageEl, sceneEl, sceneImg, reactEl;
   var S = {
@@ -301,16 +303,20 @@
         }
       }
     }
-    /* 2) 1:1 일반 채팅방 (레키 ● 온라인 ● 고속모드) */
+    /* 2) 1:1 일반 채팅방 — v926: «레키 집»(상단 중앙 프로필 원 .rk71-id img)이 도크 */
     if (html.classList.contains('rk71-min')) {
       var head = q('#chatPane .rk71-head') || q('.rk71-head');
       if (head && isVis(head)) {
         var hb = head.getBoundingClientRect();
-        var back = head.querySelector('.rk71-back');
-        var br = back ? back.getBoundingClientRect() : null;
-        var d = baseD();
-        var cx = br ? (br.right + 2 + d / 2) : (hb.left + 4 + 42 + 2 + d / 2);
-        return { view: 'chat', cx: cx, cy: hb.top + hb.height / 2, header: true, dockEl: head };
+        var av = head.querySelector('.rk71-id img');
+        var ar = av ? av.getBoundingClientRect() : null;
+        if (!(ar && ar.width > 6 && ar.height > 6)) {
+          var idb = head.querySelector('.rk71-id');
+          ar = idb ? idb.getBoundingClientRect() : null;
+        }
+        var cx = ar && ar.width > 6 ? (ar.left + ar.width / 2) : (hb.left + hb.width / 2);
+        var cy = ar && ar.height > 6 ? (ar.top + ar.height / 2) : (hb.top + Math.min(hb.height, 56) / 2);
+        return { view: 'chat', cx: cx, cy: cy, header: true, dockEl: head };
       }
     }
     /* 3) 홈 화면 («말로 다 한다» 오른쪽 원형 도크) */
@@ -1124,6 +1130,21 @@
       S.away = away;
       try { var b = id('rk103Badge'); if (b) b.classList.toggle('rk906-away', away); } catch (e0) {}
     }
+    /* v926 (213번) — 채팅방에서 구슬이 «레키 집» 원 밖으로 나가면: 원 안 전신 숨김 + 빼꼼 문패 (html.rk926-away) */
+    var chAway = false;
+    if (S.view === 'chat') {
+      try {
+        var c = ctx();
+        if (hasDock(c)) chAway = Math.hypot(POS.x - c.cx, POS.y - c.cy) > dNow() * 0.62;
+      } catch (eCh) {}
+    }
+    if (chAway !== !!S.chatAway) {
+      S.chatAway = chAway;
+      try {
+        document.documentElement.classList.toggle('rk926-away', chAway);
+        var pid = q('.rk71-head .rk71-id'); if (pid) pid.classList.toggle('is-away', chAway);
+      } catch (eCh2) {}
+    }
   }
   /* v906 (steering #232220) — 전체 상황실(?control=1)·관리자 실행(99) 등 100% 집중 화면이 실제로 떠 있으면 30px 초미니 콩알로 */
   function focusOverlayOpen() {
@@ -1324,7 +1345,7 @@
       snaps: S.snaps, opens: S.opens, taps: S.taps, lastOpen: S.lastOpen, lastTap: S.lastTap,
       vw: window.innerWidth, vh: window.innerHeight,
       /* v906 */
-      view: S.view, mode: S.mode, k: S.k, size: el ? el.getAttribute('data-size') : '', away: S.away,
+      view: S.view, mode: S.mode, k: S.k, size: el ? el.getAttribute('data-size') : '', away: S.away, chatAway: !!S.chatAway,
       reacts: S.reacts, react: S.reactFrom != null, answerN: S.answerN, extraN: S.extraN,
       dock: c && hasDock(c) ? { view: c.view, cx: +c.cx.toFixed(1), cy: +c.cy.toFixed(1), header: !!c.header } : null,
       atDock: !!(c && hasDock(c) && Math.abs(POS.x - c.cx) < 2 && Math.abs(POS.y - c.cy) < 2),

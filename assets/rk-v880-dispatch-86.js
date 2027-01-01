@@ -89,7 +89,8 @@
     var a = clean(window.__goNowAddr || '');
     if (a) return a;
     try { var al = id('rk859AddrLine'); if (al) { var t = clean(String(al.textContent || '').replace(/^[^\s]*\s*/, '')); if (t) return t; } } catch (e0) {}
-    return '현재 위치 확인 중…';
+    /* v926 (212번) — 위치 미허용(GPS 없음 · 주소 없음): «위치 미연결» 로 통일 */
+    return '위치 미연결';
   }
   function patchLocProp(loc) {
     if (!loc || loc.__rk86Prop) return;

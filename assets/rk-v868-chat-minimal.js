@@ -406,28 +406,37 @@
   plusPop.setAttribute('aria-label', '더보기 — 기능과 문서 카드');
   /* v889(109번 #216775) — «+» 서랍 정리: «말로 다 한다»(우상단 📞와 중복)·«화면 설정» 제거
      → 만능 카메라 · 사진 · 요금표 카드 · 동의서 카드 · 견적서 카드 · 현장 사진 카드 6버튼(3×2)만 깔끔하게 */
+  /* v926 (217번) — «+» 메뉴 서랍 정리:
+     · «사진»(갤러리)은 만능 카메라 안 갤러리와 중복 → 제거, 그 자리에 «내 도장(직인/서명)» 원터치 칸 추가
+     · 옛 단색 선(outline) 아이콘 → 최신 컬러/입체(이모지 글래스 타일) 아이콘으로 전면 교체
+     · 2열 균형 짝(10칸 = 5줄 짝) + 맨 아래 «내 도장» 가로 긴 칸 = 딱 맞춤 */
+  var PL_ICO_STAMP = '<svg class="rk926-pem-svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+    + '<defs><radialGradient id="rk926StG" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".55" stop-color="#e11d48"/><stop offset="1" stop-color="#9f1239"/></radialGradient></defs>'
+    + '<rect x="9" y="28" width="30" height="8" rx="4" fill="#fecdd3"/><rect x="9" y="28" width="30" height="8" rx="4" fill="none" stroke="#be123c" stroke-width="1.6"/>'
+    + '<rect x="20" y="14" width="8" height="15" rx="4" fill="#fda4af"/><circle cx="24" cy="19" r="11" fill="url(#rk926StG)"/>'
+    + '<circle cx="24" cy="19" r="8" fill="none" stroke="#fff" stroke-width="1.6" opacity=".85"/><path d="M24 13.6l1.7 3.4 3.8.5-2.8 2.6.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.6 3.8-.5z" fill="#fff"/></svg>';
   var PLUS_ITEMS = [
-    { key: 'camera', label: '만능 카메라', icon: '#i-camera', act: function () { fireClick('photoBtn'); } },
-    { key: 'gallery', label: '사진', icon: '#i-image', act: function () { fireClick('typeGalBtn'); } },
-    { kind: 'fee', label: '표준 요금표', icon: '#i-calc' },
+    { key: 'camera', label: '만능 카메라', em: '📸', act: function () { fireClick('photoBtn'); } },
+    { kind: 'fee', label: '표준 요금표', em: '📋' },
     /* v906 (86·85번) — 국토부 표준 「표준 요금 계산서」 1탭 직행 (rk903 3단계 · 부가세 포함) */
-    { kind: 'fare', label: '표준 요금 계산서', icon: '#i-calc' },
-    { kind: 'consent', label: '구난동의서', icon: '#i-doc' },
+    { kind: 'fare', label: '표준 요금 계산서', em: '🧮' },
+    { kind: 'consent', label: '구난동의서', em: '✍️' },
     /* v903 (65번) — 남은 모든 문서 원터치 3단계(1/3→2/3→3/3) 1탭 진입: 견적서·청구서·별첨 내역표·출동·사고 보고서·서류 스캔 */
-    { kind: 'estimate', label: '견적서', icon: '#i-doc' },
-    { kind: 'invoice', label: '청구서', icon: '#i-doc' },
-    { kind: 'annex', label: '별첨 내역표', icon: '#i-doc' },
-    { kind: 'report', label: '출동·사고 보고서', icon: '#i-doc' },
-    { kind: 'scan', label: '서류 스캔', icon: '#i-doc' },
-    { kind: 'photo', label: '현장 사진', icon: '#i-image' }
+    { kind: 'estimate', label: '견적서', em: '📄' },
+    { kind: 'invoice', label: '청구서', em: '💳' },
+    { kind: 'annex', label: '별첨 내역표', em: '📊' },
+    { kind: 'report', label: '출동·사고 보고서', em: '🚨' },
+    { kind: 'scan', label: '서류 스캔', em: '📑' },
+    { kind: 'photo', label: '현장 사진', em: '🖼️' },
+    { key: 'stamp', label: '내 도장 (직인·서명)', em: 'stamp', wide: true, act: function () { try { if (window.__rkV926 && window.__rkV926.openStamp) window.__rkV926.openStamp(); } catch (e0) {} } }
   ];
   (function buildPlus() {
     var h = '<div class="rk71-plus-hd">기능은 그대로 · 문서는 1탭 원터치로 열려요</div><div class="rk71-plus-grid">';
     PLUS_ITEMS.forEach(function (it, i) {
       if (it.sep) { h += '<div class="rk71-plus-sep"></div>'; return; }
-      h += '<button type="button" class="rk71-plus-item" data-idx="' + i + '"' +
-        (it.kind ? ' data-kind="' + it.kind + '"' : '') + '>' +
-        '<span class="rk71-plus-ico">' + sprite(it.icon) + '</span>' + esc(it.label) + '</button>';
+      h += '<button type="button" class="rk71-plus-item' + (it.wide ? ' rk926-wide' : '') + (it.kind === 'photo' ? ' rk926-photo' : '') + '" data-idx="' + i + '"' +
+        (it.kind ? ' data-kind="' + it.kind + '"' : '') + (it.key ? ' data-key="' + it.key + '"' : '') + '>' +
+        '<span class="rk71-plus-ico">' + (it.em === 'stamp' ? PL_ICO_STAMP : ('<span class="rk926-pem" aria-hidden="true">' + it.em + '</span>')) + '</span>' + esc(it.label) + '</button>';
     });
     h += '</div>';
     plusPop.innerHTML = h;
@@ -558,8 +567,8 @@
   /* 기존 타자기 안내(rk851)가 네이티브 placeholder 를 비우면 즉시 «메시지 입력» 으로 되돌림 */
   try {
     new MutationObserver(function () {
-      if (active && !(textInput.value && textInput.value.trim()) && textInput.placeholder !== '메시지 입력') {
-        textInput.placeholder = '메시지 입력';
+      if (active && !(textInput.value && textInput.value.trim()) && textInput.placeholder !== '메시지 보내기') {
+        textInput.placeholder = '메시지 보내기';
       }
     }).observe(textInput, { attributes: true, attributeFilter: ['placeholder'] });
   } catch (ePh0) {}
@@ -892,8 +901,8 @@
   function syncHasText() {
     var has = !!(textInput.value && textInput.value.trim().length);
     inputBar.classList.toggle('rk71-hastext', has);
-    if (active && !has && textInput.placeholder !== '메시지 입력') {
-      try { textInput.placeholder = '메시지 입력'; } catch (e) {}
+    if (active && !has && textInput.placeholder !== '메시지 보내기') {
+      try { textInput.placeholder = '메시지 보내기'; } catch (e) {}
     }
   }
   on(textInput, 'input', function () { syncHasText(); });

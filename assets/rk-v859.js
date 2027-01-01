@@ -345,17 +345,24 @@
     }
     var al = id('rk859AddrLine');
     if (al) {
-      var gp = window.__goNowPos || { lat: 37.3345, lng: 126.8636 };
-      var g = adrGet(gp.lat, gp.lng);
-      var a = (g && g.address) || window.__goNowAddr || '';
-      if (!a) {
-        if (!S.adrTryAt || (Date.now() - S.adrTryAt) > 15000) {
-          S.adrTryAt = Date.now();
-          adrFetch(gp.lat, gp.lng).then(function (f) { if (f && f.address) { try { window.__goNowAddr = f.address; } catch (e1) {} rk859AddrSet(id('rk859AddrLine'), f.address); } });
+      /* v926 (212번) — 위치 미허용(실제 GPS 없음)일 때 기본 좌표(부곡동)로 주소를 지어내지 않는다 → «위치 미연결» */
+      var gp = window.__goNowPos;
+      var hasGps = !!(gp && isFinite(gp.lat) && isFinite(gp.lng));
+      if (!hasGps) {
+        var a0 = window.__goNowAddr || '';
+        rk859AddrSet(al, a0 || '위치 미연결');
+      } else {
+        var g = adrGet(gp.lat, gp.lng);
+        var a = (g && g.address) || window.__goNowAddr || '';
+        if (!a) {
+          if (!S.adrTryAt || (Date.now() - S.adrTryAt) > 15000) {
+            S.adrTryAt = Date.now();
+            adrFetch(gp.lat, gp.lng).then(function (f) { if (f && f.address) { try { window.__goNowAddr = f.address; } catch (e1) {} rk859AddrSet(id('rk859AddrLine'), f.address); } });
+          }
         }
+        var tx = a ? a : ((S.adrTryAt && (Date.now() - S.adrTryAt) > 4000) ? ('위치 미연결') : '위치 확인 중…');
+        rk859AddrSet(al, tx);
       }
-      var tx = a ? a : ((S.adrTryAt && (Date.now() - S.adrTryAt) > 4000) ? ('위치 확인 필요 · ' + Number(gp.lat).toFixed(4) + ', ' + Number(gp.lng).toFixed(4)) : '위치 확인 중…');
-      rk859AddrSet(al, tx);
     }
   }
 

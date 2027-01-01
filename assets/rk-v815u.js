@@ -239,6 +239,9 @@
   function resolveAddr() {
     try {
       if (!window.__rk859 || typeof window.__rk859.addrFetch !== 'function') return;
+      /* v926 (212번) — 실제 GPS(__goNowPos)가 없을 때 기본 좌표(부곡동)로 주소를 지어내지 않는다 */
+      var _gp = window.__goNowPos;
+      if (!(_gp && isFinite(_gp.lat) && isFinite(_gp.lng))) return;
       var p = curPos(); var k = p.lat.toFixed(5) + ',' + p.lng.toFixed(5);
       if (U.addrTried === k) return; U.addrTried = k;
       window.__rk859.addrFetch(p.lat, p.lng).then(function (f) {

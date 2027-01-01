@@ -273,22 +273,37 @@
     '</div>';
   }
 
+  /* v926 (218번) — 연락처 010- 자동 입력 + 숫자만 입력해도 하이픈 자동 완성 */
+  function rk926FmtPhone(v) {
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    if (!d) return '';
+    if (d.charAt(0) !== '0') d = '010' + d;            /* «010» 없이 숫자만 쳐도 010- 로 시작 */
+    if (d.indexOf('010') === 0) d = d.slice(3);
+    else if (d.charAt(0) === '0') d = d.replace(/^0+/, '');
+    d = d.slice(0, 8);
+    if (!d) return '010-';
+    if (d.length <= 4) return '010-' + d;              /* 010-1234 */
+    return '010-' + d.slice(0, 4) + '-' + d.slice(4, 8);                    /* 010-1234-5678 */
+  }
   /* 3/4 면책 · 약관 동의 */
   function bodyStep2() {
     return '<div class="rk122-step" data-step="2">' +
       '<div class="rk122-hd"><b class="rk122-ttl" id="rk122Ttl">면책 · 약관 동의</b><span class="rk122-hint">체크 후 다음 1탭</span></div>' +
       '<div class="rk122-grid2">' +
         '<div class="rk122-col rk122-col-hero">' +
-          '<div class="rk122-waiver" id="rk122Waiver"><b>' + esc(WAIVER_TITLE) + '</b><p>' + esc(WAIVER_BODY) + '</p></div>' +
+          /* v926 (218번) — 성명·연락처를 분홍 면책 박스 안 아래 빈 공간에 가로 긴 막대 2줄로 크게 배치 */
+          '<div class="rk122-waiver" id="rk122Waiver"><b>' + esc(WAIVER_TITLE) + '</b><p>' + esc(WAIVER_BODY) + '</p>' +
+            '<div class="rk122-2col rk926-cfields" id="rk122Fields">' +
+              '<label class="rk122-field"><span>성명 (선택)</span><input class="rk122-inp" id="rk122Name" type="text" placeholder="예: 레키친구 (차주)" autocomplete="off" value="' + esc(S.name) + '"></label>' +
+              '<label class="rk122-field"><span>연락처 (선택)</span><input class="rk122-inp" id="rk122Phone" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="off" value="' + esc(S.phone) + '"></label>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
         '<div class="rk122-col">' +
           '<label class="rk122-chk" id="rk122AgreeLb"><input type="checkbox" id="rk122Agree"' + (S.agree ? ' checked' : '') + '><span>위 내용과 <b>작업 중 파손 면책</b>에 동의합니다</span></label>' +
-          '<div class="rk122-2col">' +
-            '<label class="rk122-field"><span>성명 (선택)</span><input class="rk122-inp" id="rk122Name" type="text" placeholder="예: 레키친구 (차주)" autocomplete="off" value="' + esc(S.name) + '"></label>' +
-            '<label class="rk122-field"><span>연락처 (선택)</span><input class="rk122-inp" id="rk122Phone" type="tel" placeholder="010-0000-0000" autocomplete="off" value="' + esc(S.phone) + '"></label>' +
-          '</div>' +
           '<div class="rk122-voice" id="rk122Voice">' +
-            '<button type="button" class="rk122-vbtn" id="rk122VoiceBtn" aria-pressed="false">🎙️ 음성 녹음 동의 (105)</button>' +
+            /* v926 (218번) — 고객 화면 내부 번호 «(105)» 제거: «음성 녹음 동의»만 */
+            '<button type="button" class="rk122-vbtn" id="rk122VoiceBtn" aria-pressed="false">🎙️ 음성 녹음 동의</button>' +
             '<div class="rk122-vdone" id="rk122VoiceDone" hidden><span class="rk122-vok" id="rk122VoiceAttach"><i></i>음성 동의 첨부됨</span><button type="button" class="rk122-vmini" id="rk122VoicePlay">▶ 다시 듣기</button><button type="button" class="rk122-vmini rk122-vdel" id="rk122VoiceDel">삭제</button></div>' +
             '<div class="rk122-vmsg" id="rk122VoiceMsg" hidden></div>' +
           '</div>' +
@@ -596,7 +611,7 @@
       btn.hidden = (v.state === 'recorded');
       btn.classList.toggle('is-rec', v.state === 'recording');
       btn.setAttribute('aria-pressed', v.state === 'recording' ? 'true' : 'false');
-      btn.textContent = v.state === 'recording' ? ('● 녹음 중 ' + fmtDur(v.elapsed) + ' · 중지') : '🎙️ 음성 녹음 동의 (105)';
+      btn.textContent = v.state === 'recording' ? ('● 녹음 중 ' + fmtDur(v.elapsed) + ' · 중지') : '🎙️ 음성 녹음 동의';
     }
     if (done) done.hidden = (v.state !== 'recorded');
     if (att) att.innerHTML = '<i></i>' + (v.state === 'recorded' ? ('음성 동의 첨부됨 · ' + fmtDur(S.voice.dur)) : '음성 동의 첨부됨');
@@ -1009,7 +1024,12 @@
       if (amt) amt.textContent = won(Number(dg) || 0);
       if (vd) vd.textContent = vatDisp();
     } else if (t.id === 'rk122Name') { S.name = clean(t.value); }
-    else if (t.id === 'rk122Phone') { S.phone = clean(t.value); }
+    else if (t.id === 'rk122Phone') {
+      /* v926 (218번) — «010-» 자동 입력 + 숫자만 쳐도 하이픈 자동 완성 (010-1234-5678) */
+      var phv = rk926FmtPhone(t.value);
+      if (phv !== t.value) { try { t.value = phv; } catch (eP0) {} }
+      S.phone = phv;
+    }
     else if (t.id === 'rk122Plate') { S.plate = clean(t.value); }
     else if (t.id === 'rk122Place') { S.place = clean(t.value); }
     else if (t.id === 'rk122WorkMemo') { S.workMemo = clean(t.value); }

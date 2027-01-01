@@ -818,7 +818,8 @@
         });
         var cnt = countByProv();
         provs.forEach(function (p) {
-          out += '<path class="v918-prov" data-v918-prov="' + p.code + '" d="' + pathD(p.polys, sx, sy) + '" fill="' + p.color + '" fill-opacity=".88" stroke="' + shade(p.color, -0.42) + '" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"></path>';
+          /* v926 (219번) — 진한 원색 채우기 → 연하고 밝은 파스텔 채우기 + 깔끔한 진한 경계선(핀·숫자·라벨 가독성↑) */
+          out += '<path class="v918-prov" data-v918-prov="' + p.code + '" data-pastel="1" d="' + pathD(p.polys, sx, sy) + '" fill="' + shade(p.color, 0.86) + '" fill-opacity="1" stroke="' + shade(p.color, -0.42) + '" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill-rule="evenodd"></path>';
         });
         provs.forEach(function (p) {
           var c = cnt[p.code] || { n: 0, d: 0 };

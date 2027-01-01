@@ -410,9 +410,9 @@
         '<div class="rk904-total"><em>총 요금</em><b id="rk904FareTotal">0원</b><span>부가세 포함 · 국토교통부 표준</span></div>' +
         '<div class="rk904-sec"><b>차종</b><span>' + t.lb + ' · ' + t.sub + '</span></div>' +
         '<div class="rk904-chips rk904-tiers" role="group" aria-label="차종 구간">' + chips + '</div>' +
-        '<div class="rk904-sec"><b>견인 거리</b><span>10km 기본 포함 · 초과 10km마다 가산</span></div>' +
-        '<div class="rk904-kmrow"><input id="rk904FareKm" class="rk904-kmnum" type="number" inputmode="numeric" min="0" max="200" step="1" value="' + SL.fare.km + '" aria-label="거리 km"><span>km</span>' +
-          '<input id="rk904FareRange" class="rk904-range" type="range" min="0" max="100" step="1" value="' + Math.min(100, SL.fare.km) + '" aria-label="거리 슬라이더"></div>' +
+        '<div class="rk904-sec"><b>견인 거리</b><span>10km 기본 포함 · 1km 단위 정밀 (최대 500km)</span></div>' +
+        '<div class="rk904-kmrow"><input id="rk904FareKm" class="rk904-kmnum" type="number" inputmode="numeric" min="0" max="500" step="1" value="' + SL.fare.km + '" aria-label="거리 km"><span>km</span>' +
+          '<input id="rk904FareRange" class="rk904-range" type="range" min="0" max="500" step="1" value="' + Math.min(500, SL.fare.km) + '" aria-label="거리 슬라이더"></div>' +
         '<div class="rk904-sec"><b>할증</b><span>각 30%</span></div>' +
         '<div class="rk904-chips" role="group" aria-label="할증 선택">' +
           '<button type="button" class="rk904-chip rk904-sur' + (SL.fare.night ? ' is-on' : '') + '" data-s903sur="night" aria-pressed="' + (SL.fare.night ? 'true' : 'false') + '"><b>야간</b><em>30%</em></button>' +
@@ -466,9 +466,11 @@
 
   function paintFare() {
     var f = SL.fare, t = TIERS[f.tier - 1] || TIERS[0];
-    var km = clamp(f.km, 0, 200);
-    var steps = km <= 10 ? 0 : Math.ceil((km - 10) / 10);
-    var base = t.base, extra = steps * t.per10, sub = base + extra;
+    /* v926 (실폰 추가지시) — 최대 100 → 500km · 초과거리 1km 단위 정밀 계산(표준 요금 계산서와 동일 기준) */
+    var km = clamp(f.km, 0, 500);
+    var extraKm = km <= 10 ? 0 : Math.round(km - 10);
+    var steps = extraKm / 10;                       /* 10km 구간 환산(표시용) */
+    var base = t.base, extra = extraKm > 0 ? Math.round((extraKm * t.per10) / 10) : 0, sub = base + extra;
     var nAdd = f.night ? Math.round(sub * 0.3) : 0;
     var hAdd = f.holiday ? Math.round(sub * 0.3) : 0;
     var total = sub + nAdd + hAdd;
@@ -477,12 +479,14 @@
     if (rows) {
       rows.innerHTML =
         '<div><span>' + t.lb + ' · 10km 기본요금</span><b>' + won(base) + '</b></div>' +
-        '<div><span>추가 10km × ' + steps + ' (' + won(t.per10) + ')</span><b>' + won(extra) + '</b></div>' +
+        (extraKm > 0
+          ? '<div><span>추가 ' + extraKm + 'km (총 ' + km + 'km · 10km당 ' + won(t.per10) + ')</span><b>' + won(extra) + '</b></div>'
+          : '<div><span>추가 거리 없음 (기본 10km 포함)</span><b>+0원</b></div>') +
         (f.night ? '<div><span>야간 30% 할증</span><b>+' + won(nAdd) + '</b></div>' : '') +
         (f.holiday ? '<div><span>휴일 30% 할증</span><b>+' + won(hAdd) + '</b></div>' : '') +
         '<div class="is-sum"><span>합계 (부가세 포함)</span><b>' + won(total) + '</b></div>';
     }
-    SL.fareOut = { tier: f.tier, km: km, steps: steps, base: base, extra: extra, night: nAdd, holiday: hAdd, total: total, vatIncluded: true, supply: Math.round(total / 1.1), vat: total - Math.round(total / 1.1) };
+    SL.fareOut = { tier: f.tier, km: km, extraKm: extraKm, steps: steps, base: base, extra: extra, night: nAdd, holiday: hAdd, total: total, vatIncluded: true, supply: Math.round(total / 1.1), vat: total - Math.round(total / 1.1), maxKm: 500 };
     return SL.fareOut;
   }
   function paintQuote() {
@@ -578,12 +582,12 @@
   function onSliceInput(e) {
     var t = e.target; if (!t) return;
     if (t.id === 'rk904FareKm') {
-      SL.fare.km = clamp(parseInt(digits(t.value) || '0', 10), 0, 200);
-      var rg = id('rk904FareRange'); if (rg) rg.value = String(Math.min(100, SL.fare.km));
+      SL.fare.km = clamp(parseInt(digits(t.value) || '0', 10), 0, 500);
+      var rg = id('rk904FareRange'); if (rg) rg.value = String(Math.min(500, SL.fare.km));
       paintFare(); return;
     }
     if (t.id === 'rk904FareRange') {
-      SL.fare.km = clamp(parseInt(t.value, 10) || 0, 0, 100);
+      SL.fare.km = clamp(parseInt(t.value, 10) || 0, 0, 500);
       var kn = id('rk904FareKm'); if (kn) kn.value = String(SL.fare.km);
       paintFare(); return;
     }
@@ -637,7 +641,7 @@
     id('rk904SlTitle').textContent = SLICE_META[kind].title;
     id('rk904SlSub').textContent = SLICE_META[kind].sub;
     id('rk904SlIc').innerHTML = SL_IC[kind] || '';
-    if (kind === 'fare') SL.fare.km = clamp(SL.fare.km || 10, 0, 100);
+    if (kind === 'fare') SL.fare.km = clamp(SL.fare.km || 10, 0, 500);
     if (kind === 'info') prefillInfo();
     id('rk904SlBody').innerHTML = sliceBodyHtml(kind);
     el.hidden = false;

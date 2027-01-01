@@ -858,7 +858,7 @@
     h += '<div class="rk900-comp">' +
       '<button type="button" class="rk900-cbtn2" data-a="attach" aria-label="첨부 — 카메라 · 사진 · 동영상 · 음성 · 파일">' + IC.plus + '</button>' +
       '<button type="button" class="rk900-cbtn2 rk900-stkbtn' + (S.stickerOpen ? ' is-on' : '') + '" id="rk900StkBtn" data-a="sticker-toggle" aria-label="레키 스티커 — 움직이는 이모지 트레이" aria-pressed="' + (S.stickerOpen ? 'true' : 'false') + '">' + IC.sticker + '</button>' +
-      '<input class="rk900-input" id="rk900Input" type="text" maxlength="300" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" aria-label="메시지 입력" value="' + esc(S.draft) + '">' +
+      '<input class="rk900-input" id="rk900Input" type="text" maxlength="300" placeholder="메시지 보내기" autocomplete="off" enterkeyhint="send" aria-label="메시지 입력" value="' + esc(S.draft) + '">' +
       '<button type="button" class="rk900-cbtn2" data-a="mic" aria-label="음성 메시지 녹음">' + IC.mic + '</button>' +
       '<button type="button" class="rk900-cbtn2 is-send" data-a="send" aria-label="보내기">' + IC.send + '</button>' +
     '</div>';

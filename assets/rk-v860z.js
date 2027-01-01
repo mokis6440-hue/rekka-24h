@@ -1116,7 +1116,7 @@
     if (!s) { try { var al = id('rk859AddrLine'); if (al) s = clean(String(al.textContent || '').replace(/^[^\s]*\s*/, '')); } catch (e1) {} }
     if (!s) { try { var a = id('dvAddr'); if (a) s = clean(a.textContent || ''); } catch (e2) {} }
     if (!s) { try { s = clean((window.__rk860zLoc && window.__rk860zLoc.addr) || (window.__goNowPos && window.__goNowPos.addr) || ''); } catch (e3) {} }
-    if (!s) s = '현재 위치 확인 중…';
+    if (!s) s = '위치 미연결';
     return s;
   }
   function gn67StackDrop() {

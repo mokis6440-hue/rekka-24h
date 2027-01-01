@@ -1224,7 +1224,7 @@
       var row = document.createElement('button');
       row.type = 'button'; row.id = 'rkV920PlusBtn'; row.className = 'rk920-plusrow';
       row.setAttribute('aria-label', '통합 제작소 — 영상·아바타·이미지·문서 바로 만들기');
-      row.innerHTML = '<span class="rk920-plusrow-em" aria-hidden="true">🎨</span><span class="rk920-plusrow-tx"><b>🎨 통합 제작소</b><small>영상·아바타·이미지·문서 바로 만들기</small></span><span class="rk920-plusrow-go" aria-hidden="true">›</span>';
+      row.innerHTML = '<span class="rk920-plusrow-em" aria-hidden="true">🎨</span><span class="rk920-plusrow-tx"><b>통합 제작소</b><small>영상·아바타·이미지·문서 바로 만들기</small></span><span class="rk920-plusrow-go" aria-hidden="true">›</span>';
       row.addEventListener('click', function (e) {
         try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
         try { if (window.__rk71Chat && window.__rk71Chat.closePlus) window.__rk71Chat.closePlus(); } catch (e1) {}
