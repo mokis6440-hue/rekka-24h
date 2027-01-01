@@ -31,11 +31,14 @@
     { k: 'youtube', lb: '유튜브',  req: true,  kind: 'vault', tone: 'blue',  onTxt: '연결됨', offTxt: '미등록' },
     { k: 'naver',   lb: '네이버',  req: true,  kind: 'vault', tone: 'blue',  onTxt: '연결됨', offTxt: '미등록' },
     { k: 'notif',   lb: '알림',    req: false, kind: 'perm',  tone: 'green', onTxt: '허용됨', offTxt: '미허용' },
-    { k: 'google',  lb: '구글',    req: false, kind: 'vault', tone: 'blue',  onTxt: '연결됨', offTxt: '미등록' }
+    { k: 'google',  lb: '구글',    req: false, kind: 'vault', tone: 'blue',  onTxt: '연결됨', offTxt: '미등록' },
+    /* v925 (11번) — 7번째 상태등: 홈택스 (선택 · 사업자) */
+    { k: 'hometax', lb: '홈택스',  req: false, kind: 'opt',   tone: 'green', opt: '선택 · 사업자', onTxt: '연결됨', offTxt: '미연결' }
   ];
   /* 가입 필수 순서 — 마이크 → 위치 → 유튜브 → 네이버 (빠진 첫 항목을 맞춤 안내로 띄운다) */
   var REQ_ORDER = ['mic', 'geo', 'youtube', 'naver'];
-  var CONN_LB = { mic: '마이크', geo: '위치', youtube: '유튜브', naver: '네이버', notif: '알림', google: '구글' };
+  var PASS_ORDER = ['mic', 'geo', 'youtube', 'naver', 'google', 'hometax'];
+  var CONN_LB = { mic: '마이크', geo: '위치', youtube: '유튜브', naver: '네이버', notif: '알림', google: '구글', hometax: '홈택스' };
 
   /* 현대적 둥근 컬러 아이콘 (얇은 선·옛 이모지 금지) */
   var ICO = {
@@ -150,6 +153,7 @@
       }));
     });
     ['naver', 'youtube', 'google'].forEach(function (k) { S.connState[k] = !!(S.conn[k] && S.conn[k].id); });
+    try { S.connState.hometax = (localStorage.getItem('rk916_hometax_conn_v1') === '1'); } catch (eHt) { S.connState.hometax = false; }
     try { S.connState.notif = (typeof Notification !== 'undefined' && Notification.permission === 'granted'); } catch (e) { S.connState.notif = false; }
     Promise.all(jobs).then(function () { S.connChecked = true; afterConn(); });
   }
@@ -161,12 +165,12 @@
     var rows = CONN_ITEMS.map(function (it) {
       return '<button type="button" class="rk916-connrow" data-conn="' + it.k + '" aria-pressed="false">' +
         '<span class="rk916-conntop"><i class="rk916-dot is-off" aria-hidden="true"></i>' +
-        '<span class="rk916-connlb">' + it.lb + (it.req ? '<em class="rk916-req">필수</em>' : '') + '</span></span>' +
+        '<span class="rk916-connlb">' + it.lb + (it.req ? '<em class="rk916-req">필수</em>' : '') + (it.opt ? '<em class="rk916-req rk925-opt">' + it.opt + '</em>' : '') + '</span></span>' +
         '<b class="rk916-connv">확인 중</b></button>';
     }).join('');
     sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.conn + '<b>필수 연결 · 상태등</b><em>가입 필수 4칸</em></div>' +
-      '<div class="rk916-conngrid" role="group" aria-label="연결 상태 6칸 — 위 3칸 + 아래 3칸">' + rows + '</div>' +
-      '<div class="rk916-connmsg" id="rk916ConnMsg" role="status" aria-live="polite">등록된 칸은 초록·파랑 라이브 불빛, 안 된 칸은 빨간 불이에요. 가입 필수는 마이크 · 위치 · 유튜브 · 네이버 — 칸을 누르면 바로 등록할 수 있어요.</div>';
+      '<div class="rk916-conngrid" role="group" aria-label="연결 상태 7칸 — 마이크 · 위치 · 유튜브 · 네이버 · 알림 · 구글 · 홈택스">' + rows + '</div>' +
+      '<div class="rk916-connmsg" id="rk916ConnMsg" role="status" aria-live="polite">등록된 칸은 초록·파랑 라이브 불빛, 안 된 칸은 빨간 불이에요. 가입 필수는 마이크 · 위치 · 유튜브 · 네이버 — 칸을 누르면 바로 등록할 수 있어요. 홈택스는 사업자 선택(본인인증 · 팝빌·바로빌 연동).</div>';
     b.appendChild(sec);
     sec.addEventListener('click', onConnClick);
     paintConn();
@@ -193,6 +197,7 @@
     if (k === 'mic') requestMic();
     else if (k === 'geo') requestGeo();
     else if (k === 'notif') requestNotif();
+    else if (k === 'hometax') { try { if (window.__rkV925 && typeof window.__rkV925.hometaxModal === 'function') window.__rkV925.hometaxModal(); } catch (eHm) {} }
     else openConnModal(k);
   }
   function requestMic() {
@@ -313,22 +318,35 @@
 
   /* ── 가입 잠금 (134) — 필수(마이크·위치·유튜브·네이버)가 빠지면 잠금 + 맞춤 안내 ── */
   function missingFirst() {
-    for (var i = 0; i < REQ_ORDER.length; i++) { var k = REQ_ORDER[i]; if (!S.connState[k]) return k; }
+    for (var i = 0; i < PASS_ORDER.length; i++) { var k = PASS_ORDER[i]; if (!S.connState[k]) return k; }
     return '';
   }
-  function isLocked() { return !!missingFirst(); }
-  function lockMessage() { var k = missingFirst(); return k ? ('등록이 확인되지 않았습니다. ' + CONN_LB[k] + ' 등록을 해주세요.') : ''; }
+  function missingList() {
+    var out = []; for (var i = 0; i < PASS_ORDER.length; i++) { var k = PASS_ORDER[i]; if (!S.connState[k]) out.push(k); } return out;
+  }
+  /* v925 (12번 · 208) — 미연결 항목 안내 문구(가입은 가능, 연동 기능은 등록 전까지 제한) */
+  function passNotice() {
+    return missingList().map(function (k) {
+      var nm = (k === 'google') ? '구글이' : (CONN_LB[k] + '가');
+      return nm + ' 미등록 상태입니다. 가입은 가능하나 해당 연동 기능은 등록 전까지 이용하실 수 없습니다.';
+    }).join(' ');
+  }
+  function isLocked() { return missingList().length > 0; }
+  function lockMessage() { return passNotice(); }
   function setLockChip(btn) {
     if (!btn) return;
     var locked = isLocked();
     btn.classList.toggle('rk916-locked', locked);
-    btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    /* v925 (12번 · 208) — 미연결이어도 «패스 가능»: 버튼을 막지 않는다(aria-disabled=false) */
+    btn.setAttribute('aria-disabled', 'false');
+    btn.removeAttribute('disabled');
     var chip = btn.querySelector('.rk916-lkchip');
     if (locked && !chip) {
       chip = document.createElement('span'); chip.className = 'rk916-lkchip';
-      chip.innerHTML = ICO.lock + '<span>잠금</span>';
+      chip.innerHTML = ICO.lock + '<span>패스 가능</span>';
       btn.appendChild(chip);
     } else if (!locked && chip && chip.parentNode) chip.parentNode.removeChild(chip);
+    else if (locked && chip) { var sp = chip.querySelector('span'); if (sp && sp.textContent !== '패스 가능') sp.textContent = '패스 가능'; }
   }
   function ensureLockMsg() {
     var jb = id('rkHubOpenJoin'); if (!jb || id('rk916LockMsg')) return;
@@ -354,18 +372,17 @@
       var m = id('rk916LockMsg');
       if (m) { m.textContent = t; m.hidden = false; m.setAttribute('data-shown', '1'); try { m.scrollIntoView({ block: 'nearest' }); } catch (e1) {} }
     }
-    toast(t);
+    try { toast('미연결 항목이 있어도 가입은 계속 진행돼요'); } catch (e2) {}
   }
-  /* 캡처 단계에서 잠긴 가입/완료 버튼 클릭을 막는다 (vault101 흐름 핸들러보다 먼저) */
+  /* v925 (12번 · 208) — 미연결이어도 막지 않고 «제한 안내 문구만» 띄운 뒤 그대로 가입 진행(패스 허용) */
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var isEntry = !!t.closest('#rkHubOpenJoin');
     var isSave = !!(t.closest('#rkHubFlowActs [data-fact="save"]') && t.closest('#rkHubFlow'));
     if (!isEntry && !isSave) return;
     if (!isLocked()) return;
-    try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
-    try { if (e.stopImmediatePropagation) e.stopImmediatePropagation(); } catch (e1) {}
     S.lockClicks++; S.clicks.lockBlock = (S.clicks.lockBlock || 0) + 1;
+    S.passClicks = (S.passClicks || 0) + 1;
     showLockMsg();
   }, true);
 
@@ -772,6 +789,7 @@
     sec.id = 'rk916VehCard'; sec.className = 'rk101-pcard rk916-card rk916-vehcard';
     sec.setAttribute('aria-label', '보유 차량과 사업자');
     sec.innerHTML = '<div class="rk101-pcard-hd rk916-hd">' + ICO.truck + '<b>보유 차량 · 사업자</b><em>전 대수 · 대표 1대</em></div>' +
+      '<p class="rk925-veh-tip" id="rk925VehTip">차량 사진·차량등록증을 미리 넣어 두시면 사고·파손·출동 때 차종·연식 설명 없이 훨씬 빠른 감정·견적·출동 안내를 받으실 수 있어요!</p>' +
       '<div class="rk916-vehlist" id="rk916VehList"></div>' +
       '<button type="button" class="rk101-btn is-wide rk916-vadd" id="rk916VehAdd">' + ICO.plus + '<span>차량 추가</span></button>' +
       '<div class="rk916-vehform" id="rk916VehForm" hidden>' +

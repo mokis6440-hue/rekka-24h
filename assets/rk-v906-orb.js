@@ -585,19 +585,77 @@
     return null;
   }
 
-  /* ── 홈 대문 카드 점프 ───────────────────────────────────────────── */
+  /* ── 홈 대문 카드 점프 — v925(item 5): 구슬이 카드·버튼을 가리지 않는 «카드 밖 빈 자리»로 ── */
+  var cardSpotMem = { key: '', sp: null };
   function cardSpot() {
     var c = q('#pfDeck .tr-pf-card.is-c');
     if (!c || !isVis(c)) return null;
     var r = c.getBoundingClientRect();
+    var W = window.innerWidth || 412, Hh = window.innerHeight || 915;
+    var d = baseD(), hw = d / 2;
+    var bar = id('rk103Talk');
+    var barT = bar && isVis(bar) ? bar.getBoundingClientRect().top : Hh - 100;
     var tb = c.querySelector('.tr-pf-lb b');
-    var cy = tb ? (function () { var t = tb.getBoundingClientRect(); return t.top + t.height / 2; })() : (r.top + r.height * 0.78);
-    var cx = r.left + r.width * 0.92;
-    var d = baseD();
-    var m = Math.max(d * 0.7 + 2, d / 2 + 2);
-    cx = clamp(cx, m, (window.innerWidth || 412) - m);
-    cy = clamp(cy, m, (window.innerHeight || 915) - m);
-    return { x: cx, y: cy };
+    var cy0 = tb ? (function () { var t = tb.getBoundingClientRect(); return t.top + t.height / 2; })() : (r.top + r.height * 0.78);
+    var cx0 = clamp(r.left + r.width * 0.92, hw + 2, W - hw - 2);
+    var pref = { x: cx0, y: clamp(cy0, hw + 2, Hh - hw - 2) };
+    var key = [W, Hh, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), Math.round(barT), d].join('|');
+    var obs = [];
+    var cardSeen = 0;
+    qa('#pfDeck .tr-pf-card').forEach(function (card) {
+      if (!isVis(card)) return; var b = card.getBoundingClientRect();
+      if (b.width < 8 || b.height < 8) return;
+      cardSeen++;
+      obs.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+    });
+    /* 카드가 아직 등장 애니메이션(opacity 0) 중이면 자리 계산을 미룬다(다음 틱에 다시) */
+    if (!cardSeen) return { x: Math.round(pref.x), y: Math.round(pref.y) };
+    qa('button, a, input, [role="button"]').forEach(function (elO) {
+      if (!elO || elO.id === 'rkOrb' || !isVis(elO)) return;
+      try { if (el && elO.contains && elO.contains(el)) return; } catch (e0) {}
+      var b = elO.getBoundingClientRect(); if (b.width < 8 || b.height < 8) return;
+      obs.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+    });
+    /* 캐시 키에 «모든 장애물 위치» 해시 포함 — 등장 중 자리 바뀜으로 헛된 캐시가 남지 않게 */
+    var oh = 7;
+    for (var oi = 0; oi < obs.length; oi++) { var ob = obs[oi]; oh = ((oh * 31) + Math.round(ob.left) + Math.round(ob.top) * 3 + Math.round(ob.right) * 5 + Math.round(ob.bottom) * 7) % 1000003; }
+    key += '|' + obs.length + ':' + oh;
+    if (cardSpotMem.key === key && cardSpotMem.sp) return cardSpotMem.sp;
+    function ov(x, y) {
+      var a = 0;
+      for (var i = 0; i < obs.length; i++) {
+        var b = obs[i];
+        var w = Math.min(x + hw, b.right) - Math.max(x - hw, b.left);
+        var h = Math.min(y + hw, b.bottom) - Math.max(y - hw, b.top);
+        if (w > 0.01 && h > 0.01) a += w * h;
+      }
+      return a;
+    }
+    function ok(x, y) { return x >= hw + 2 && x <= W - hw - 2 && y >= 40 + hw && y <= Hh - hw - 2 && ov(x, y) <= 0.01; }
+    var res = null;
+    if (ok(pref.x, pref.y)) res = { x: Math.round(pref.x), y: Math.round(pref.y) };
+    if (!res) {
+      /* ① 카드 아래(말로 다 한다 바 위) 빈 줄 가운데 — 카드 오른쪽 자리에서 가까운 순서 */
+      var gy = (r.bottom + barT) / 2;
+      var gxl = [pref.x, r.left + r.width * 0.5, W - hw - 6, hw + 6];
+      for (var gi = 0; gi < gxl.length && !res; gi++) if (ok(gxl[gi], gy)) res = { x: Math.round(gxl[gi]), y: Math.round(gy) };
+      if (!res) { for (var dy = -2; dy <= 2 && !res; dy += 1) { if (ok(pref.x, gy + dy)) res = { x: Math.round(pref.x), y: Math.round(gy + dy) }; } }
+    }
+    if (!res) {
+      /* ② 화면 전체를 촘촘히 훑어 가려지지 않는 가장 가까운 자리 */
+      var best = null;
+      for (var yy = 40 + hw; yy <= Hh - hw - 2; yy += 2) {
+        for (var xx = hw + 2; xx <= W - hw - 2; xx += 2) {
+          if (ov(xx, yy) > 0.01) continue;
+          var dist = Math.abs(xx - pref.x) + Math.abs(yy - pref.y);
+          if (!best || dist < best.dist) best = { x: Math.round(xx), y: Math.round(yy), dist: dist };
+        }
+      }
+      if (best) res = { x: best.x, y: best.y };
+    }
+    if (!res) res = { x: Math.round(pref.x), y: Math.round(pref.y) };
+    cardSpotMem = { key: key, sp: res };
+    return res;
   }
   function poseForCard(key) {
     if (CARD_POSE[key]) return CARD_POSE[key];

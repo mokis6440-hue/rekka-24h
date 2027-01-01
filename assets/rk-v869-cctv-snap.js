@@ -961,15 +961,26 @@
 
   /* ── 11. 켜기 / 끄기 ──────────────────────────────────────────────────── */
   function goBack() {
-    /* 스냅 페이지는 한 겹뿐 — 바로 홈으로(앱 상단 「홈」 버튼과 같은 경로) */
+    /* v925 (item 7) — 카메라(현장 촬영)에서 들어온 CCTV 는 «‹ 뒤로» 1번 = 카메라 화면으로 LIFO 복귀 */
     try {
-      var T = window.__talk;
-      if (T && T.openView) {
-        T.openView('home', { raw: '' });
-        if (T.state && T.state.view === 'home') return;
+      if (window.__rk925CctvFromCam) {
+        window.__rk925CctvFromCam = 0;
+        var T0 = window.__talk;
+        if (T0 && T0.openView) T0.openView('home', { raw: '' });
+        try { if (window.__talkCam && typeof window.__talkCam.open === 'function') window.__talkCam.open(); } catch (eC0) {}
+        try { window.__rk925CctvBack = { to: 'cam', at: Date.now() }; } catch (eC1) {}
+        return;
       }
     } catch (e0) {}
-    try { if (window.__talk && window.__talk.goBackView) window.__talk.goBackView(); } catch (e1) {}
+    /* 그 밖에는 공통 LIFO 1겹 뒤로(스택이 없으면 홈) — 예전처럼 무조건 홈 직행 금지 */
+    try {
+      var T = window.__talk;
+      if (T && typeof T.goBackView === 'function') {
+        if (T.rkStack && T.rkStack.length > 0) { T.goBackView(); return; }
+        if (T.openView) { T.openView('home', { raw: '' }); return; }
+      }
+    } catch (e1) {}
+    try { if (window.__talk && window.__talk.goBackView) window.__talk.goBackView(); } catch (e2) {}
   }
 
   function activate() {

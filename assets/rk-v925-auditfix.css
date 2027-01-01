@@ -1,0 +1,164 @@
+/*! rk-v925-auditfix.css — v925 전수조사 9건 + 202·홈택스·208·209·스티어링 로컬 수리 (로컬 전용 · 배포 없음) */
+
+/* ── 5. ≡ 전체 메뉴가 열려 있는 동안 떠다니는 레키 구슬(#rkOrb) 숨김 — 타일 가림 0 ── */
+html.rk823-all-open #rkOrb.rk-orb,
+html.rk823-all-open #rkOrb { display: none !important; }
+
+/* ── 8. src 없는 빈 <img>(rk-orb 장면 이미지 등)는 화면에 보이지 않게 ── */
+img:not([src]) { display: none !important; }
+
+/* ── 4. v918 전국 관제 지도 — 시·도 라벨 자체를 눌러도 그 시·도로 드릴다운 ── */
+#rkV918App #rkV918Pins .v918-lbl { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#rkV918App #rkV918Pins .v918-lbl:active { opacity: .72; }
+#rkV918App #rkV918Pins .v918-lbl:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 5px; }
+
+/* ── 9. 드라이브 모드 — 부제 끝 잘림 0(줄바꿈) + 상단 알약 오른쪽 여유 ── */
+#rkV921App .rk921-wrap { padding-right: 18px !important; }
+#rkV921App .rk921-hd { padding-right: 2px; }
+#rkV921App .rk921-badges { margin-right: 2px; max-width: calc(100% - 4px); }
+#rkV921App .rk921-cap {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  height: auto !important; max-height: none !important; word-break: keep-all; line-height: 1.3;
+}
+
+/* ── 10. 바로출동 지도(#goNow) 상단 알약 겹침·잘림 정리 ───────────────────── */
+/* [일반|위성] · 전국 관제 · 관제 중 줄 — 오른쪽 여유 + 관제 알약이 줄 밖으로 넘치지 않게 */
+html body #goNow #rk845GnTop { right: 14px !important; padding-right: 10px !important; }
+html body #goNow #rk845GnTop #dvRadarStatus { flex: 0 1 auto !important; min-width: 0 !important; max-width: 100% !important; overflow: visible !important; }
+html body #goNow #rk845GnTop #dvRadarStatus #rk832Lights,
+html body #goNow #rk845GnTop #dvRadarStatus .rk832-lights { flex: 0 0 auto !important; overflow: visible !important; min-width: max-content; }
+html body #goNow #rk845GnTop #dvRadarStatus .rk832-lights i { flex: 0 0 auto; }
+/* 신호등 3점 + 문구가 360·412 좁은 폭에서도 알약 안에 들어오게 */
+@media (max-width: 430px) {
+  html body #goNow #rk845GnTop { gap: 4px 5px !important; padding-left: 88px !important; padding-right: 8px !important; right: 12px !important; }
+  html body #goNow #rk845GnTop #dvRadarStatus { font-size: 10px !important; padding: 0 7px !important; gap: 4px !important; height: 24px !important; }
+  html body #goNow #rk845GnTop #dvRadarStatus .rk832-lights { transform: scale(.86); transform-origin: left center; }
+  html body #goNow #rk845GnTop #dvRadarStatus #rk832Lights { transform: scale(.86); transform-origin: left center; }
+}
+/* © OpenStreetMap 표기 — 탭 알약과 겹치지 않게 알약 줄 아래로 내림(JS가 실제 아래 좌표로 배치) */
+html body #goNow.dv-on .gn-map-attr { top: calc(env(safe-area-inset-top, 0px) + 124px) !important; left: 12px !important; z-index: 6 !important; }
+
+/* ── 11. 내 정보 — 홈택스 (선택 · 사업자) 7번째 박스 · 상태등 슬림 · 관리자 버튼 · 보유차량 이점 ── */
+#rkHubHubBody #rk916Conn .rk916-conngrid { gap: 7px; }
+.rk916-req.rk925-opt {
+  background: #e0f2fe; border: 1px solid #7dd3fc; color: #075985; height: 15px;
+  font-size: 8.5px; padding: 0 4px; letter-spacing: -.3px; overflow: visible; text-overflow: clip;
+}
+#rkHubHubBody #rk916Conn .rk916-connrow[data-conn="hometax"] {
+  grid-column: 1 / -1; min-height: 46px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px;
+  padding: 8px 10px; border-radius: 13px;
+}
+#rkHubHubBody #rk916Conn .rk916-connrow[data-conn="hometax"] .rk916-conntop { width: auto; flex: 1 1 auto; gap: 5px; }
+#rkHubHubBody #rk916Conn .rk916-connrow[data-conn="hometax"] .rk916-connv { padding-left: 0; }
+
+/* 필수 연결 상태등 — 14px → 8.5px 슬림 · 과한 glow 약화(정적 잔불빛) */
+.rk916-dot {
+  flex: 0 0 8.5px !important; width: 8.5px !important; height: 8.5px !important;
+  animation: none !important; box-shadow: none !important;
+}
+.rk916-dot.is-off {
+  background: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, .14), 0 0 3px rgba(239, 68, 68, .42) !important;
+  animation: none !important;
+}
+.rk916-dot.is-on.is-green {
+  background: #22c55e !important; box-shadow: 0 0 0 2px rgba(34, 197, 94, .14), 0 0 3px rgba(34, 197, 94, .42) !important;
+  animation: none !important;
+}
+.rk916-dot.is-on.is-blue {
+  background: #38bdf8 !important; box-shadow: 0 0 0 2px rgba(56, 189, 248, .14), 0 0 3px rgba(56, 189, 248, .46) !important;
+  animation: none !important;
+}
+.rk916-connv { padding-left: 12px; }
+@media (max-width: 389px) {
+  #rkHubHubBody #rk916Conn .rk916-dot { flex: 0 0 8px !important; width: 8px !important; height: 8px !important; }
+  .rk916-connv { padding-left: 10px; }
+}
+
+/* 13. 보유 차량 상단 이점 안내 1줄 */
+.rk925-veh-tip {
+  margin: 0 2px 9px; padding: 9px 11px; border-radius: 12px;
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); border: 1.5px solid #bae6fd;
+  color: #075985; font-size: 12.5px; font-weight: 800; line-height: 1.45; letter-spacing: -.25px; word-break: keep-all;
+}
+
+/* 12. 가입 미연결 패스 — 제한 안내 문구(필수 노출) */
+#rk916LockMsg { background: #fff7ed !important; border-color: #fdba74 !important; color: #9a3412 !important; font-weight: 800 !important; }
+#rkHubOpenJoin.rk916-locked { filter: none !important; opacity: 1 !important; }
+.rk916-lkchip { background: #e0f2fe !important; border-color: #7dd3fc !important; color: #075985 !important; }
+.rk916-lkchip svg { color: #075985 !important; }
+#rk925FlowPass {
+  margin: 8px 12px 0; padding: 10px 12px; border-radius: 13px;
+  background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412;
+  font-size: 12.5px; font-weight: 800; line-height: 1.5; letter-spacing: -.2px; word-break: keep-all;
+}
+#rk925FlowPass b { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 900; color: #b45309; }
+#rk925FlowPass p { margin: 2px 0; }
+#rk925FlowPass[hidden] { display: none !important; }
+
+/* S1. 내 정보 맨 아래(보안 안내 줄 바로 위) — 🔐 관리자 들어가기 / 🔓 관리자 모드 켜짐 · 잠그기 */
+#rk925AdminBox { display: flex; flex-direction: column; gap: 8px; margin: 4px 2px 2px; }
+#rk925AdminBtn {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 14px; margin: 0; border-radius: 999px;
+  border: 1.5px solid #c7dff5; background: #ffffff; color: #0b4a70;
+  font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.25px; line-height: 1;
+  box-shadow: 0 3px 8px -6px rgba(2, 90, 160, .55); cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#rk925AdminBtn:active { transform: scale(.97); }
+#rk925AdminBtn.is-admin { border-color: #86efac; background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%); color: #166534; }
+#rk925AdminPanel {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 14px; border: 1.5px solid #c7dff5;
+  background: #ffffff; box-shadow: 0 6px 16px -12px rgba(2, 90, 160, .55);
+}
+#rk925AdminPanel[hidden] { display: none !important; }
+#rk925AdminPw {
+  width: 128px; height: 42px; padding: 0 10px; border-radius: 11px; border: 1.5px solid #cfe6ff;
+  background: #f8fbff; color: #0b3f66; font-family: inherit; font-size: 18px; font-weight: 900;
+  letter-spacing: 6px; text-align: center; box-sizing: border-box; outline: none;
+}
+#rk925AdminPw:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .18); }
+#rk925AdminGo {
+  height: 42px; padding: 0 16px; border-radius: 11px; border: 0; background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer;
+}
+#rk925AdminCancel {
+  height: 42px; padding: 0 14px; border-radius: 11px; border: 1.5px solid #d7e9fb; background: #fff;
+  color: #486c8b; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+#rk925AdminMsg { flex: 1 1 100%; min-height: 0; margin: 0; font-size: 12.5px; font-weight: 800; color: #b91c1c; line-height: 1.4; }
+#rk925AdminMsg:empty { display: none; }
+#rk925AdminMsg.is-ok { color: #166534; }
+
+/* 홈택스 (선택 · 사업자) 안내창 */
+#rk925HtModal { position: fixed; inset: 0; z-index: 2147481960; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 24, 44, .44); }
+#rk925HtModal[hidden] { display: none !important; }
+#rk925HtModal .rk925-ht-card {
+  width: min(100%, 440px); max-height: min(86vh, 640px); overflow: auto; box-sizing: border-box;
+  padding: 16px 16px 14px; border-radius: 20px; background: #ffffff; border: 1.5px solid #bae6fd;
+  box-shadow: 0 18px 40px -18px rgba(2, 40, 90, .55); color: #0c2a44;
+  font-family: inherit;
+}
+#rk925HtModal h3 { margin: 0 0 4px; font-size: 17px; font-weight: 900; letter-spacing: -.4px; color: #0b4a7a; }
+#rk925HtModal .rk925-ht-sub { margin: 0 0 10px; font-size: 12.5px; font-weight: 800; color: #4c6987; }
+#rk925HtModal .rk925-ht-rows { display: flex; flex-direction: column; gap: 7px; margin: 0 0 10px; }
+#rk925HtModal .rk925-ht-row { padding: 9px 11px; border-radius: 12px; background: #f0f9ff; border: 1px solid #cfe6ff; font-size: 12.5px; font-weight: 700; line-height: 1.45; color: #0b3f66; word-break: keep-all; }
+#rk925HtModal .rk925-ht-row b { display: block; font-size: 13px; font-weight: 900; color: #075985; }
+#rk925HtModal .rk925-ht-stat { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 12.5px; font-weight: 900; color: #b91c1c; }
+#rk925HtModal .rk925-ht-stat.is-on { color: #166534; }
+#rk925HtModal .rk925-ht-stat i { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block; }
+#rk925HtModal .rk925-ht-stat.is-on i { background: #22c55e; }
+#rk925HtModal .rk925-ht-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+#rk925HtModal .rk925-ht-btns button, #rk925HtModal .rk925-ht-btns a {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 12px;
+  border-radius: 12px; border: 1.5px solid #cfe6ff; background: #ffffff; color: #0b4a70;
+  font-family: inherit; font-size: 13px; font-weight: 900; text-decoration: none; cursor: pointer; box-sizing: border-box;
+}
+#rk925HtModal .rk925-ht-btns .is-primary { border: 0; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+#rk925HtModal .rk925-ht-note { margin: 10px 0 0; font-size: 11px; font-weight: 700; color: #6b88a3; line-height: 1.45; word-break: keep-all; }
+
+/* S3. 만능 카메라 — «현장 촬영 | CCTV» 전환 알약 제거(최종 확정 #243152) · CCTV 기능은 다른 진입점 유지 */
+html[data-rk917-cam="1"] .rk917-cammodes, .rk917-cammodes { display: none !important; }
+/* 분석 모드 칩은 LIVE 줄 아래 top: safe + 54px 유지 · 알약 없음 → 겹침 0 */
+.rk917-anachip { top: calc(env(safe-area-inset-top, 0px) + 54px) !important; }

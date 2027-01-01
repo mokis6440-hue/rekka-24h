@@ -822,11 +822,11 @@
         });
         provs.forEach(function (p) {
           var c = cnt[p.code] || { n: 0, d: 0 };
-          var OFF = { '11': [-16, 24], '31': [20, -10], '23': [-24, -2], '25': [11, 12], '29': [-3, 16], '24': [12, 11], '22': [15, -4], '21': [12, 15], '26': [20, -4], '33': [12, -12], '34': [-17, -4], '35': [-15, 4], '36': [-11, 14], '37': [12, 0], '38': [-9, 12], '32': [0, -10], '39': [0, 0] };
+          var OFF = { '11': [-16, 24], '31': [20, -10], '23': [-24, -2], '25': [18, 12], '29': [-3, 16], '24': [12, 6], '22': [15, -4], '21': [12, 15], '26': [20, -4], '33': [12, -12], '34': [-17, -4], '35': [-15, 4], '36': [-11, 14], '37': [12, 0], '38': [-9, 12], '32': [0, -10], '39': [0, 0] };
           var of = OFF[p.code] || [0, 0];
           var x = sx(p.cx) + of[0], y = sy(p.cy) + of[1] - 4;
           if (c.n || c.d) ph += clHtml('p:' + p.code, p.short, c.n, c.d, x, y, hasUrgentIn(function (it) { return (regionOf(it) || {}).pcode === p.code; }), p.color);
-          else ph += '<span class="v918-lbl is-lg" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + esc(p.short) + '</span>';
+          else ph += '<span class="v918-lbl is-lg" role="button" tabindex="0" data-v918-prov="' + p.code + '" data-pname="' + esc(p.short) + '" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + esc(p.short) + '</span>';
         });
       } else if (u.level === 1) {
         var p1 = provBy(u.pcode); if (!p1) { S.ui.level = 0; renderMap(); return; }
@@ -846,7 +846,7 @@
           var x = sx(m2.cx), y = sy(m2.cy);
           var bb = m2.bbox, area = Math.max(1, (bb[2] - bb[0]) * (bb[3] - bb[1]));
           if (c.n || c.d) ph += clHtml('m:' + m2.code, m2.name, c.n, c.d, x, y, hasUrgentIn(function (it) { return (regionOf(it) || {}).mcode === m2.code; }), p1.color);
-          else if (area >= 26 || ms.length <= 26) ph += '<span class="v918-lbl" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + esc(m2.name) + '</span>';
+          else if (area >= 26 || ms.length <= 26) ph += '<span class="v918-lbl" data-v918-muni="' + m2.code + '" style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px">' + esc(m2.name) + '</span>';
         });
       } else if (u.level === 2) {
         var p2 = provBy(u.pcode), m3 = muniBy(u.pcode, u.mcode);

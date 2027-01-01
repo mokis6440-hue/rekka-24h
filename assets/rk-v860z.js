@@ -432,7 +432,9 @@
         var f = fi.files && fi.files[0]; if (!f) return;
         var fr = new FileReader();
         fr.onload = function () { try { addExternalShot(String(fr.result || '')); } catch (e0) {} try { fi.value = ''; } catch (e1) {} };
-        fr.readAsDataURL(f);
+        /* v925 (S5) — 실패해도 아무 반응 없는 것처럼 보이지 않게 안내 + 입력 초기화 */
+        fr.onerror = function () { try { showToastZ('사진을 불러오지 못했어요 · 다른 사진으로 다시 골라 주세요'); } catch (e2) {} try { fi.value = ''; } catch (e3) {} try { window.__rk925GalErr = { name: String(f && f.name || ''), at: now() }; } catch (e4) {} };
+        try { fr.readAsDataURL(f); } catch (e5) { fr.onerror(); }
       });
     }
     paintTtsBtn();
@@ -506,7 +508,8 @@
     if (t.closest('#rk860zMenuBtn')) { e.preventDefault(); e.stopPropagation(); toggleMenu(); return; }
   }
   function pickGalleryZ() {
-    try { var fi = id('rk860zGalInput'); if (fi) { fi.click(); return; } } catch (e0) {}
+    /* v925 (S5) — 같은 사진을 다시 골라도 change 가 오도록 열기 전에 값 비우기(안드로이드 크롬) */
+    try { var fi = id('rk860zGalInput'); if (fi) { try { fi.value = ''; } catch (e00) {} fi.click(); return; } } catch (e0) {}
     try { if (window.__talkCam && window.__talkCam.pickGallery) window.__talkCam.pickGallery(); } catch (e1) {}
   }
   function addExternalShot(dataUrl) {
@@ -518,7 +521,11 @@
     S.shots.push(shot);
     renderTrayFromShots();
     Z.cam.prevIds = S.shots.map(function (x) { return x.id; });
+    /* v925 (S5) — 갤러리 사진도 촬영과 같은 «분석 모드» 칩·무응답 자동 저장 흐름을 타게 */
+    try { window.__talkCamLastShot = { at: now(), via: 'gallery', id: shot.id }; } catch (e7) {}
+    try { Z.cam.curId = shot.id; Z.cam.curIdx = S.shots.length - 1; } catch (e8) {}
     if (Z.cam.autoOpen) openCut(S.shots.length - 1); else showToastZ('사진을 트레이에 담았어요 · 썸네일을 누르면 판독해요');
+    try { window.__rk925GalShot = { id: shot.id, n: S.shots.length, at: now() }; } catch (e9) {}
     return shot;
   }
   function renderTrayFromShots() {

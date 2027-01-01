@@ -289,6 +289,16 @@
     try { var s = window.__talk && window.__talk.rkStack ? window.__talk.rkStack : null; if (!s) return -1; for (var i = 0; i < s.length; i++) if (s[i] && s[i].key === key) return i; } catch (e) {}
     return -1;
   }
+  /* v925 (item 6) — 1/3(증상 9칸)에서 «← 뒤로» = rk67 + 옛 바로출동 전체지도(#goNow)를 함께 닫고 홈 복귀.
+     (v922 주석은 있었지만 rk-v880 캡처 핸들러가 먼저 stopImmediatePropagation 으로 backToFullMap 만 처리해
+      옛 바로출동 지도가 남던 버그 → closeGoNow 먼저(스택·히스토리 정리) → rk67 닫기) */
+  function close67ToHome() {
+    try { if (window.__talk && window.__talk.closeGoNow) window.__talk.closeGoNow(); } catch (e0) {}
+    try { window.__rk67.close(); } catch (e1) {}
+    try { var dv = id('dvSheet'); if (dv) dv.style.display = 'none'; } catch (e2) {}
+    S.backSteps++;
+    try { window.__rk86Back = { to: 'home', via: 'button', at: now(), stack: (window.__talk && window.__talk.rkStack) ? window.__talk.rkStack.map(function (x) { return x.key; }) : [] }; } catch (e3) {}
+  }
   function backToFullMap() {
     var s = st67(); if (!s || !s.open || s.stage !== 0) return false;
     var stack = null; try { stack = window.__talk && window.__talk.rkStack ? window.__talk.rkStack : null; } catch (e0) {}
@@ -406,7 +416,7 @@
         if (s && s.open && s.stage === 0) {
           e.preventDefault(); e.stopPropagation();
           try { e.stopImmediatePropagation(); } catch (e3) {}
-          backToFullMap();
+          close67ToHome();
         }
       }
     } catch (e) {}

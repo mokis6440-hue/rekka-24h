@@ -723,9 +723,11 @@
   function tryHandle(text) {
     var t = clean(text);
     if (!t) return false;
-    var scoped = S.open || /(가게|업종|프리셋)/.test(t);
-    if (!scoped) return false;
     var pc = parseCommand(t);
+    /* v925 (item 3) — 앱이 닫혀 있어도 «식당으로 바꿔줘»처럼 업종 이름 + 전환 동사만으로 업종 전환 */
+    var switchByPreset = (pc.kind === 'preset') && /(바꿔|바꾸|변경|전환|설정|해\s*줘|해줘|으로|로\s*$)/.test(t) && /(바꿔|바꾸|변경|전환|설정)/.test(t);
+    var scoped = S.open || switchByPreset || /(가게|업종|프리셋)/.test(t);
+    if (!scoped) return false;
     if (!pc.kind) return false;
     var res = applyVoiceCommand(t);
     if (!res || !res.handled) return false;
