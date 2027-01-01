@@ -1,11 +1,9 @@
 /*! rk-v901-mascot.js — v904 v3 활동모션 10종 적용 (75번 · 58 · 63) + v901 통합 패스 (59 · 60 · 64)
    ──────────────────────────────────────────────────────────────────────────────
    v904(75번) — shots/rekki_mascot_motions_v3/ 활동모션 10종 적용:
-   58) 홈 «공지사항 TV»(#reelVideo) — 기존 2편(04_cheer_beacon ↔ 08_towing_red_car) 뒤에
-       v3 대표 4편(tire_puncture · engine_repair · mud_rescue · rockstar) + 76번 최종 확정
-       로봇→트럭 변신( rekki_transform )을 이어 붙여 **총 8편 무한 루프** + 영상 탭 1회 = 다음 클립 스킵!
-       · <video autoplay muted loop playsinline> 대신 «ended → 다음 편» 루프(무음 영상)
-       · 포스터 = assets/rekki-mascot/tv_poster.webp (첫 프레임 · iOS 폴백)
+   58) 홈 «공지사항 TV»(#reelVideo) — v930(256번): 사장님 지정 «레키-사계절-전천후-60초-무자막-web.mp4»
+       한 편만 loop 재생(단일 소스 고정). 8편 clips 순환·탭 스킵 제거.
+       · 포스터 = assets/rekki-mascot/tv_poster.webp
    63) 출동접수 「어떤 증상인가요?」 9칸(#rk67SymGrid) + 렉카연대 접수 증상 칩(#dvSymChips)
        → v3 정지컷 320×320 WebP: 고장·정비 engine_repair · 타이어 펑크 tire_puncture ·
          연료·급유 fuel_delivery · 전복·구난 mud_rescue (배터리·견인은 v2 svc_battery/svc_tow 유지)
@@ -21,109 +19,58 @@
   var VER = '904';
   var BASE = 'assets/rekki-mascot/';
 
-  /* ── 58. 공지사항 TV 재생 목록 — v905: v901 2편 + v3 4편 + 76번 변신 1편 + 80b 물구나무 1편 = 총 8편 무한 루프 ── */
+  /* ── 58. 공지사항 TV — v930(256번): 사장님 지정 단일 영상 고정 ───────────
+     «downloads/레키-사계절-전천후-60초-무자막-web.mp4» 한 편만 재생한다.
+     · v901~v929 의 8편 clips 순환(tvApply·tvNext·tvTapSkip·ended 훅)은 전부 제거 —
+       rk-v890(포스터 덮음)·rk-v889(홈 카드 소스)·talk-mode(ended 훅)의 덮어쓰기도 함께 걷어냈다.
+     · 여기서는 «혹시 다른 소스로 바뀌면 지정 영상으로 되돌리는» 안전망만 남긴다. */
   var TV = {
-    clips: [
-      BASE + '04_cheer_beacon.mp4?v=905',       /* 0 · v901 응원 경광등 */
-      BASE + '08_towing_red_car.mp4?v=905',      /* 1 · v901 빨간 차 견인 */
-      BASE + 'tire_puncture.mp4?v=905',          /* 2 · v3 타이어 펑크 긴급 수리 */
-      BASE + 'engine_repair.mp4?v=905',          /* 3 · v3 엔진 정비 */
-      BASE + 'mud_rescue.mp4?v=905',             /* 4 · v3 진흙탕 구난 */
-      BASE + 'rockstar.mp4?v=905',               /* 5 · v3 락스타 */
-      BASE + 'rekki_transform.mp4?v=905'         /* 6 · 76번 최종 확정 로봇→트럭 변신(6초) */,
-      BASE + '02_handstand_v_polished.mp4?v=905' /* 7 · 80b번 한손 물구나무+손가락 V 2차 완성본(8초) — 8편 순환 */
-    ],
-    poster: BASE + 'tv_poster.webp?v=901',
-    ix: 0, v: null, switches: 0, ends: 0, taps: 0, last: null
+    clip: BASE + 'rekki-season-60s-web.mp4?v=930',
+    poster: BASE + 'tv_poster.webp?v=930',
+    v: null, fixes: 0, last: null
   };
   function tvEl() { try { return document.getElementById('reelVideo'); } catch (e) { return null; } }
-  function tvMark(why) {
-    TV.last = { why: why, ix: TV.ix, src: TV.clips[TV.ix], at: Date.now() };
-  }
-  function tvApply(force) {
+  function tvArm() {
     var v = tvEl(); if (!v) return false;
-    /* rk-v890-123.js 가 스틸 고정용으로 남긴 무동작 스텁 복원 */
-    if (v.__rk890Stub) {
-      try { delete v.__rk890Stub; v.play = HTMLMediaElement.prototype.play; v.pause = HTMLMediaElement.prototype.pause; } catch (eSt) {}
-    }
-    if (TV.v !== v) {
-      TV.v = v;
-      if (v.getAttribute('data-rk901') !== '1') TV.ix = 0;
-    }
-    var want = TV.clips[TV.ix];
+    if (TV.v !== v) TV.v = v;
     var cur = v.getAttribute('src') || '';
-    if (force || cur !== want) {
+    if (cur !== TV.clip) {
+      try { v.setAttribute('src', TV.clip); TV.fixes++; TV.last = { src: TV.clip, at: Date.now() }; } catch (e1) {}
+    }
+    if (v.getAttribute('poster') !== TV.poster) { try { v.setAttribute('poster', TV.poster); } catch (e2) {} }
+    if (v.getAttribute('data-rk930-tv') !== '1') {
       try {
-        v.setAttribute('data-rk901', '1');
-        v.setAttribute('poster', TV.poster);
-        v.setAttribute('preload', 'none');
-        v.loop = false;
-        v.setAttribute('aria-label', '공지사항 TV — 공식 마스코트 레키 영상 (' + (TV.ix + 1) + '/' + TV.clips.length + ') · 탭하면 다음 편');
-        v.setAttribute('data-rk901-clip', String(TV.ix));
-        v.src = want;
-        TV.switches++;
-        v.setAttribute('data-rk904-skip', '1');
-        tvMark('apply');
-      } catch (e0) { return false; }
+        v.setAttribute('data-rk930-tv', '1');
+        v.loop = true;
+        v.setAttribute('aria-label', '공지사항 TV — 레키 사계절 전천후 60초 영상');
+      } catch (e3) {}
     }
     return true;
   }
-  function tvNext(playNow) {
-    var v = tvEl(); if (!v) return '';
-    TV.ix = (TV.ix + 1) % TV.clips.length;
-    tvApply(true);
-    if (playNow !== false) {
-      try {
-        var p = v.play();
-        if (p && p.catch) p.catch(function () {});
-      } catch (e1) {}
-    }
-    tvMark('next');
-    return TV.clips[TV.ix];
-  }
-  /* talk-mode.js 의 reelVideo 'ended' 핸들러가 이 훅을 먼저 부른다 →
-     true 를 돌려주면 «닫기(closeReelAd)» 대신 다음 편으로 넘긴다 */
-  /* v904 — 공지사항 TV 영상 탭 1회 = 다음 클립 스킵 (공지 유리자막·소리 버튼 탭은 제외) */
-  function tvTapSkip(e) {
-    try {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      if (t.closest('#tvCastGlass') || t.closest('#reelSoundOn') || t.closest('#rk860ZoomCtl')) return;
-      var wrap = t.closest('#reelWrap');
-      if (!wrap) return;
-      e.preventDefault(); e.stopPropagation();
-      TV.taps++;
-      tvNext(true);
-      tvMark('tap-skip');
-    } catch (e0) {}
-  }
-  window.__rk901Tv = {
-    ended: function () {
-      TV.ends++;
-      var root = document.querySelector('.tr-root');
-      var view = root ? (root.getAttribute('data-view') || '') : '';
-      if (view !== 'reel') { tvNext(false); return true; }   /* 화면 밖이면 소스만 다음 편 준비 */
-      tvNext(true);
-      return true;
-    },
-    next: function () { return tvNext(true); },
-    clips: function () { return TV.clips.slice(); },
+  window.__rk930Tv = {
+    src: function () { return TV.clip; },
+    isPinned: function () { var v = tvEl(); return !!(v && (v.getAttribute('src') || '') === TV.clip); },
     state: function () {
       var v = tvEl();
-      var root = document.querySelector('.tr-root');
       return {
-        ix: TV.ix, total: TV.clips.length, src: TV.clips[TV.ix], switches: TV.switches, ends: TV.ends, taps: TV.taps, last: TV.last,
-        has: !!v, attr: v ? (v.getAttribute('data-rk901') || '') : '',
+        pinned: !!(v && (v.getAttribute('src') || '') === TV.clip),
+        src: TV.clip, fixes: TV.fixes, last: TV.last,
+        has: !!v, attr: v ? (v.getAttribute('data-rk930-tv') || '') : '',
         cur: v ? String(v.currentSrc || v.src || '').split('/').pop().split('?')[0] : '',
         ready: v ? v.readyState : -1, paused: v ? v.paused : null,
         t: v ? Math.round((v.currentTime || 0) * 100) / 100 : 0,
         dur: v ? (isFinite(v.duration) ? Math.round(v.duration * 100) / 100 : 0) : 0,
         w: v ? v.videoWidth : 0, h: v ? v.videoHeight : 0,
-        err: v && v.error ? v.error.code : 0,
-        poster: v ? (v.getAttribute('poster') || '') : '',
-        ratio: root ? (root.getAttribute('data-reel-ratio') || '') : ''
+        loop: v ? !!v.loop : false, poster: v ? (v.getAttribute('poster') || '') : ''
       };
     }
+  };
+  /* 예전 이름 호환(다른 스크립트가 참조해도 소스를 바꿀 수 없게 고정) */
+  window.__rk901Tv = {
+    ended: function () { return true; },          /* 끝나도 닫지 않음 — loop 로 같은 영상 반복 */
+    next: function () { return TV.clip; },
+    clips: function () { return [TV.clip]; },
+    state: window.__rk930Tv.state
   };
 
   /* ── 63. 5대 서비스 메뉴 — v904: v3 활동모션 정지컷 + v2 유지 2종 ──────── */
@@ -194,13 +141,10 @@
   }
 
   function init() {
-    tvApply(false);
+    tvArm();
     svcApply();
-    try {
-      var rw = document.getElementById('reelWrap');
-      if (rw && !rw.__rk904tap) { rw.__rk904tap = 1; rw.addEventListener('click', tvTapSkip, true); }
-    } catch (eT) {}
-    try { setInterval(function () { var rw2 = document.getElementById('reelWrap'); if (rw2 && !rw2.__rk904tap) { rw2.__rk904tap = 1; rw2.addEventListener('click', tvTapSkip, true); } }, 700); } catch (eT2) {}
+    /* v930(256번) — 공지 TV 는 지정 영상 1편 고정: 탭 스킵·다음 편 넘김 리스너 없음 */
+    try { setInterval(tvArm, 1200); } catch (eT2) {}
     try { setInterval(svcApply, 450); } catch (e0) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -212,10 +156,10 @@
     BASE: BASE,
     SVC: SVC,
     weather: weather,
-    tv: window.__rk901Tv.state,
-    nextTv: function () { return tvNext(true); },
-    tvClips: function () { return TV.clips.slice(); },
-    tvTapSkip: tvTapSkip,
+    tv: window.__rk930Tv.state,
+    nextTv: function () { return TV.clip; },
+    tvClips: function () { return [TV.clip]; },
+    tvTapSkip: function () {},
     svc: function () {
       var g = document.getElementById('rk67SymGrid');
       var d = document.getElementById('dvSymChips');

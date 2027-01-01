@@ -18,9 +18,10 @@
   /* v892 — 실폰에서 공지사항 TV 썸네일이 깨진 이미지(작은 깨진 아이콘)로 뜨던 버그 수정:
      · 1.6MB PNG 대신 같은 그림의 212KB WebP 를 먼저 (CDN 캐시버스트 ?v=892)
      · 실패하면 원본 PNG(?v=892)로 한 번 더, 또 실패하면 깨진 아이콘 대신 깔끔한 폴백 그레이디언트 */
-  /* v915 (161번) — «공지사항 TV» 카드: 새 마스코트 클립(04_cheer_beacon.mp4) + 같은 포스터(tv_poster.webp) 1장으로 일원화 */
-  var TV_ASSET = 'assets/rekki-mascot/tv_poster.webp?v=915';
-  var TV_CLIP = 'assets/rekki-mascot/04_cheer_beacon.mp4?v=915';
+  /* v930 (256번) — «공지사항 TV» 카드: 사장님 지정 «레키 사계절 전천후 60초» 단일 영상 + tv_poster 1장 고정
+     (예전 04_cheer_beacon 단편으로 덮던 swapTv 소스 교체를 같은 단일 소스로 묶는다) */
+  var TV_ASSET = 'assets/rekki-mascot/tv_poster.webp?v=930';
+  var TV_CLIP = 'assets/rekki-mascot/rekki-season-60s-web.mp4?v=930';
   var TV_FALLBACK = 'assets/rekki-mascot/tv_poster.webp?v=915';
   var WIP_KEYS = ['wipchat', 'wiproadview'];
 

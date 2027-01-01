@@ -501,17 +501,25 @@
   }
 
   /* ══ ⑤ 권한 친절 안내 팝업 (카메라 · 마이크 · 위치) ═══════════════════════ */
+  /* v930(256번) — 권한 팝업 이모지(🎙️ 🔒 →) 제거: 밝은 라인 SVG 아이콘으로 */
+  var PERM_SVG = {
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 8.9A2.5 2.5 0 0 1 5.9 6.4h2.2l1.2-1.9h5.4l1.2 1.9h2.2a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 18.1 19.4H5.9a2.5 2.5 0 0 1-2.5-2.5z"/><circle cx="12" cy="12.7" r="3.4"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3M8.5 21h7"/></svg>',
+    location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6.3v5.2c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6.3z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg>'
+  };
   var PERM = {
-    camera: { ico: '📷', title: '카메라 권한이 필요해요', sub: '사진 판독 · 차량 촬영 · 현장 기록에 써요',
+    camera: { ico: 'camera', title: '카메라 권한이 필요해요', sub: '사진 판독 · 차량 촬영 · 현장 기록에 써요',
       why: '레키가 <b>사진 판독</b>(번호판·부품·서류)을 찍어서 바로 읽어 드리기 위해 폰 카메라를 써요. 사진은 요청할 때만 찍고, 찍은 사진은 내 폰 안에만 있어요.',
       kinds: ['camera'] },
-    mic: { ico: '🎙️', title: '마이크 권한이 필요해요', sub: '레키가 말을 들으려면 마이크만 허용해 주세요.\n카메라와 위치는 필요할 때 따로 여쭤볼게요.',
+    mic: { ico: 'mic', title: '마이크 권한이 필요해요', sub: '레키가 말을 들으려면 마이크만 허용해 주세요.\n카메라와 위치는 필요할 때 따로 여쭤볼게요.',
       why: '말로 레키에게 <b>질문하고 앱을 조종</b>하려면 마이크가 필요해요. 듣는 동안에만 마이크를 쓰고, 레키가 대답할 때는 꺼져요.',
       kinds: ['mic'] },
-    location: { ico: '📍', title: '위치를 허용할까요?', sub: '내 주변 CCTV 보기 · 출발지 넣고 요금 보기에 써요',
+    location: { ico: 'location', title: '위치를 허용할까요?', sub: '내 주변 CCTV 보기 · 출발지 넣고 요금 보기에 써요',
       why: '위치는 <b>내 주변 CCTV를 찾고, 지금 계신 곳을 출발지로 넣어 가는 길·거리·요금을 볼 때</b>만 확인해요. <b>거부해도 괜찮아요.</b> 출발지 주소를 직접 넣으면 요금과 가는 길을 그대로 볼 수 있고, CCTV는 지역 이름으로 찾을 수 있어요.',
       kinds: ['location'] },
-    all: { ico: '🛡️', title: '렉카연대 24시에 필요한 권한', sub: '카메라 · 마이크 · 위치 3가지만 허용하면 다 돼요',
+    all: { ico: 'shield', title: '렉카연대 24시에 필요한 권한', sub: '카메라 · 마이크 · 위치 3가지만 허용하면 다 돼요',
       why: '이 앱은 <b>사진 판독(카메라)</b> · <b>말로 대화(마이크)</b> · <b>내 주변 CCTV·경로(위치)</b>를 쓰기 위해 이 3가지 권한만 사용해요. 나머지 권한은 쓰지 않아요.',
       kinds: ['camera', 'mic', 'location'] }
   };
@@ -536,19 +544,19 @@
     d.id = 'rk816lPerm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '권한 안내');
     d.innerHTML = '<div class="rkp-veil" data-rkp-close="1"></div>'
       + '<div class="rkp-card">'
-      +   '<div class="rkp-ico" id="rkpIco" aria-hidden="true">📷</div>'
+      +   '<div class="rkp-ico" id="rkpIco" aria-hidden="true"></div>'
       +   '<h2 id="rkpTitle">카메라 권한이 필요해요</h2>'
       +   '<p class="rkp-sub" id="rkpSub"></p>'
       +   '<p class="rkp-why" id="rkpWhy"></p>'
       +   '<div class="rkp-kinds" id="rkpKinds"></div>'
       +   '<ol>'
-      +     '<li>크롬 주소창 왼쪽 <b>🔒 자물쇠</b>(또는 ⓘ)를 눌러 주세요.</li>'
+      +     '<li>크롬 주소창 왼쪽 <b><i class="rkp-lockic" aria-hidden="true">' + PERM_SVG.lock + '</i>자물쇠</b>(또는 ⓘ)를 눌러 주세요.</li>'
       +     '<li id="rkpStep2"><b>[권한]</b>에서 카메라 · 마이크 · 위치를 <b>[허용]</b>으로 바꿔 주세요.</li>'
       +     '<li>아래 <b>[지금 허용하기]</b>를 누르면 한 번에 확인해 드려요.</li>'
       +   '</ol>'
       +   '<div class="rkp-btns"><button type="button" class="rkp-go" id="rk816lPermGo">지금 허용하기</button>'
       +   '<button type="button" class="rkp-later" id="rk816lPermLater">나중에</button></div>'
-      +   '<p class="rkp-note" id="rkpNote">한 번 허용하면 다음부터는 묻지 않고 바로 열려요 · 거부했다면 주소창 🔒 → 권한 → 허용</p>'
+      +   '<p class="rkp-note" id="rkpNote">한 번 허용하면 다음부터는 묻지 않고 바로 열려요 · 거부했다면 주소창 자물쇠 › 권한 › 허용</p>'
       + '</div>';
     document.body.appendChild(d);
     permEl = d;
@@ -568,7 +576,8 @@
     buildPerm();
     var P = PERM[kind];
     var set = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };
-    set('rkpIco', P.ico); set('rkpTitle', P.title); set('rkpSub', P.sub);
+    var _icoEl = document.getElementById('rkpIco'); if (_icoEl) _icoEl.innerHTML = PERM_SVG[P.ico] || PERM_SVG.mic;
+    set('rkpTitle', P.title); set('rkpSub', P.sub);
     /* v860 2b — 마이크 팝업 2번 줄도 «마이크만» 일관(카메라·위치 문구 잔존 0) */
     try {
       var _st2 = document.getElementById('rkpStep2');
@@ -581,7 +590,7 @@
     var why = document.getElementById('rkpWhy'); if (why) why.innerHTML = P.why;
     var kinds = document.getElementById('rkpKinds');
     if (kinds) {
-      var lab = { camera: '📷 카메라', mic: '🎙️ 마이크', location: '📍 위치' };
+      var lab = { camera: '<i class="rkp-kic" aria-hidden="true">' + PERM_SVG.camera + '</i>카메라', mic: '<i class="rkp-kic" aria-hidden="true">' + PERM_SVG.mic + '</i>마이크', location: '<i class="rkp-kic" aria-hidden="true">' + PERM_SVG.location + '</i>위치' };
       var _ks = (kind === 'all') ? ['camera', 'mic', 'location'] : P.kinds;
       kinds.innerHTML = _ks.map(function (k) {
         var need = P.kinds.indexOf(k) >= 0;
@@ -589,7 +598,7 @@
       }).join('');
     }
     var note = document.getElementById('rkpNote');
-    if (note) note.textContent = kind === 'location' ? '거부해도 주소 직접 입력으로 계속할 수 있어요 · 나중에 허용하려면 주소창 🔒 → 권한 → 위치 허용' : '한 번 허용하면 다음부터는 묻지 않고 바로 열려요 · 거부했다면 주소창 🔒 → 권한 → 허용';
+    if (note) note.textContent = kind === 'location' ? '거부해도 주소 직접 입력으로 계속할 수 있어요 · 나중에 허용하려면 주소창 자물쇠 › 권한 › 위치 허용' : '한 번 허용하면 다음부터는 묻지 않고 바로 열려요 · 거부했다면 주소창 자물쇠 › 권한 › 허용';
     var laterBtn = document.getElementById('rk816lPermLater'); if (laterBtn) laterBtn.textContent = kind === 'location' ? '주소 직접 넣을게요' : '나중에';
     permEl.classList.add('is-on');
     log('Perm', { kind: kind, shown: true, reason: opts.reason || '', at: now() });
