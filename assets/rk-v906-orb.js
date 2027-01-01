@@ -287,7 +287,12 @@
           var cx2 = tbr ? (tbr.right + 6 + d85 / 2) : (tr.left + 8 + 36 + 6 + d85 / 2);
           return { view: 'tm', cx: cx2, cy: tr.top + tr.height / 2, header: true, dockEl: tmh };
         }
-        return { view: 'tmList' };   /* 톡방 목록·빈 화면 — 도크 없음(85% · 가장자리 밀착) */
+        /* v930(256번) — 톡방 목록: 카드·글씨를 덮지 않게 «맨 아래 예약 자리(가운데)» 도크로 내려 앉힌다.
+           (.rk900-rooms 아래 104px 예약 여백은 rk-v930-256-fix.css — 목록이 길어도 마지막 카드가 구슬 위에서 끝난다) */
+        var sbl = 0;
+        try { var tb = id('rk101Tab'); if (tb) sbl = parseFloat(getComputedStyle(tb).paddingBottom) || 0; } catch (eSbl) {}
+        var cyList = H - sbl - 52;
+        return { view: 'tmList', cx: W / 2, cy: cyList, header: false, dockEl: null };
       }
     }
     /* 0-b) v928 (243) — 레키 대화방(#rk871Room): 말풍선을 절대 덮지 않는 «입력줄 바로 위 예약 자리»(하단 중앙) 도크 */
@@ -435,7 +440,7 @@
     POS.vx = POS.vy = 0; POS.spring = false;
     rafKick();
   }
-  function hasDock(c) { return c.view === 'home' || c.view === 'chat' || c.view === 'tm' || c.view === 'voice' || c.view === 'r871'; }
+  function hasDock(c) { return c.view === 'home' || c.view === 'chat' || c.view === 'tm' || c.view === 'tmList' || c.view === 'voice' || c.view === 'r871'; }
   /* v928 (243) — #rk871Room: 사용자가 끌어 놓은 자유 자리(S.mode==='user')는 손을 떼고 1.8초 뒤 «안 덮는 안전 자리»로 복귀 */
   var r871UserAt = 0;
   function r871Tick(c) {

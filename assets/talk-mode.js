@@ -10204,7 +10204,7 @@
      · 카드의 act 는 기존 runAction/GLASS 항목 그대로, 🔒 관리자 절대 제외 */
   var PF_ITEMS = [
     /* v815m ④ — 3/20 «공지사항 TV» 확정 문구: 상단 배지 삭제 · 제목 «공지사항 TV» · 부제 1줄 «긴급특보 · 업데이트안내» · 하단 안내 문구 삭제 (TV 화면 안 긴급공지 기능은 그대로 유지) */
-    { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-mascot/04_cheer_beacon.mp4?v=915', poster:'assets/rekki-mascot/tv_poster.webp?v=915' },
+    { key:'ai',      label:'공지사항 TV', sub:'긴급특보 · 업데이트안내', tag:'', ico:'i-camera',  grad:'linear-gradient(165deg,#7dd3fc 0%,#38bdf8 46%,#0ea5e9 100%)', act:'reel:ad', video:'assets/rekki-mascot/rekki-season-60s-web.mp4?v=930', poster:'assets/rekki-mascot/tv_poster.webp?v=930' },
     { key:'cam',     label:'만능 카메라',  sub:'사진 판독 · 번역', tag:'AI 판독',   ico:'i-camera-plus', grad:'linear-gradient(160deg,#a78bfa 0%,#6d28d9 58%,#4c1d95 100%)', act:'gate:cam' },
     /* v816i ③ — #152593: 홈 카드 제목 «전국고속도로 국도 CCTV» → «고속도로·국도 CCTV» (배지 «전국 관제» · 부제 «내주변 위치기반 영상» 삭제) */
     { key:'cctv',    label:'내 주변 CCTV 보기', sub:'고속도로·국도 도로 영상', tag:'전국 도로',  ico:'i-cctv',    grad:'linear-gradient(160deg,#60a5fa 0%,#2563eb 60%,#1d4ed8 100%)', act:'view:cctv' },
@@ -10723,7 +10723,8 @@
     return n;
   }
   function glassFolderChipHtml(f, fi) {
-    return '<button type="button" class="tr-mqf" data-folder="' + fi + '" aria-label="' + esc(f.name) + ' 유리 폴더 열기 — ' + glassFolderVisCount(f) + '개">'
+    /* v930(256번) — 내부 개수(16/15/16/18) 문구·배지 숨김: 화면·접근성 이름 모두 개수 없이 */
+    return '<button type="button" class="tr-mqf" data-folder="' + fi + '" aria-label="' + esc(f.name) + ' 유리 폴더 열기">'
       + '<span class="tr-fico tr-fico-sm" aria-hidden="true">' + glassMiniSet(f.preview) + '</span>'
       + '<b>' + esc(f.name) + '</b></button>';
   }
@@ -10875,19 +10876,20 @@
       GLASS_FOLDERS.forEach(function (f, i) {
         var fits = glassVisibleItems([].concat.apply([], f.groups.map(function (g) { return g.items; })));
         visAllN += fits.length;
-        body += '<div class="tr-gfold" data-gfold="' + i + '"><div class="tr-gfold-hd"><b>' + esc(f.name) + '</b><span>' + fits.length + '</span><em>' + esc(f.sub) + '</em></div>'
+        body += '<div class="tr-gfold" data-gfold="' + i + '"><div class="tr-gfold-hd"><b>' + esc(f.name) + '</b><em>' + esc(f.sub) + '</em></div>'
           + glassGrid(fits) + '</div>';
       });
+      /* v930(256번) — «유리 폴더 4개 · 64개 + 🔒 관리자 11개» 내부 개수 노출 제거 */
       glassPopHd.innerHTML = glassHead(glassMiniSet(GLASS_FOLDERS[0].preview), '전체 메뉴',
-        '유리 폴더 ' + GLASS_FOLDERS.length + '개 · ' + visAllN + '개 + 🔒 관리자 ' + adminTotal() + '개', {});
+        '유리 폴더별로 모아 두었어요', {});
       body += '<button type="button" class="tr-gadmteaser" data-gtab="4">'
         + '<span class="tr-gico" aria-hidden="true" style="--g1:#64748b;--g2:#0f172a"><svg class="tr-ic" aria-hidden="true"><use href="#i-lock"/></svg></span>'
-        + '<span><b>🔒 관리자</b><i>' + (state.adminUnlocked ? '비밀번호 확인됨 · 출동 관제·청구·견적·정산·광고현황 ' : '비밀번호 확인 뒤 열려요 · ') + adminTotal() + '개</i></span>'
+        + '<span><b>🔒 관리자</b><i>' + (state.adminUnlocked ? '비밀번호 확인됨 · 출동 관제·청구·견적·정산·광고현황' : '비밀번호 확인 뒤 열려요') + '</i></span>'
         + '<em>' + (state.adminUnlocked ? '열기 ›' : '잠금 ›') + '</em></button>';
       glassPopBody.innerHTML = body;
     } else if (GLASS_FOLDERS[fi]) {
       var f = GLASS_FOLDERS[fi];
-      glassPopHd.innerHTML = glassHead(glassMiniSet(f.preview), f.name, glassFolderVisCount(f) + '개 · ' + f.sub, {});
+      glassPopHd.innerHTML = glassHead(glassMiniSet(f.preview), f.name, f.sub, {});
       glassPopBody.innerHTML = glassSectionsHtml(f);
     } else {
       /* fi === 4 🔒 관리자 */
@@ -10896,7 +10898,7 @@
         glassPopBody.innerHTML = glassAdminLockHtml();
         setTimeout(function () { try { var inp = $('#admLockInput'); if (inp && glass.open && !inp.value) inp.focus({ preventScroll: true }); } catch (eAf) {} }, 60);
       } else {
-        glassPopHd.innerHTML = glassHead(GLASS_ADMIN.preview.map(glassMini).join(''), '🔓 관리자', '관리자 모드 · ' + adminTotal() + '개 · 출동 관제·청구·견적·정산·서류함·광고현황', { lockbtn: true, maxbtn: true });
+        glassPopHd.innerHTML = glassHead(GLASS_ADMIN.preview.map(glassMini).join(''), '🔓 관리자', '출동 관제·청구·견적·정산·서류함·광고현황', { lockbtn: true, maxbtn: true });
         glassPopBody.innerHTML = glassAdminGridHtml();
       }
     }
@@ -10917,6 +10919,9 @@
   }
   function openGlassPanel(which, byTap) {
     if (!glassPop) return;
+    /* v930(256번) — 전체 메뉴 100% 전체화면: #appPane(z-index 2 · overflow hidden) 안에 있으면
+       구슬 z-index 가 갇히고 아래 30% 홈·하단 4탭이 위로 그려진다 → body 로 옮겨 최상위로 */
+    try { if (glassPop.parentNode !== document.body) document.body.appendChild(glassPop); } catch (eGm0) {}
     try { if (arcState.open) closeFolderArc(true); } catch (eArcG) {}
     glass.open = true;
     glassPop.hidden = false;
@@ -16040,9 +16045,8 @@
   }
   if (reelVideo) {
     reelVideo.addEventListener('ended', function () {
-      /* v901(58번) — 공지사항 TV: 공식 마스코트 모션 2편(04_cheer_beacon ↔ 08_towing_red_car)을
-         rk-v901-mascot.js 가 «ended → 다음 편» 으로 이어 재생. 훅이 true 를 돌려주면 닫지 않는다 */
-      try { if (window.__rk901Tv && typeof window.__rk901Tv.ended === 'function' && window.__rk901Tv.ended()) return; } catch (e901) {}
+      /* v930(256번) — 공지사항 TV(#reelVideo) 는 사장님 지정 «레키 사계절 전천후 60초» 단일 영상(loop) 고정.
+         예전 rk-v901Tv.ended() 8편 순환 훅은 제거 — 끝나면 그냥 닫는다. */
       closeReelAd();
     });
     /* v807c — 공용 홍보 영상 자동 비율: 영상 원본 비율(16:9 / 1:1 / 9:16)을 재고 기본틀 높이를 16:9 딱 맞춤으로 조절 */

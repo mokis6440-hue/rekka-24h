@@ -74,29 +74,13 @@
     return true;
   }
 
-  /* 124 — 혹시 다른 곳에 남은 옛 60초 영상 포스터 참조를 클린 스틸로 바꾼다(안전망)
-     v901(58번) — 공지사항 TV 가 공식 마스코트 모션으로 다시 살아 움직이므로
-     rk-v901-mascot.js 가 있으면 이 스틸 고정(source 제거·play 스텁)은 건너뛴다 */
-  function cleanTvPoster() {
-    try {
-      if (window.__rk901Tv) return;
-      var v = id('reelVideo');
-      if (!v) return;
-      if (v.getAttribute('poster') !== CLEAN_TV) v.setAttribute('poster', CLEAN_TV);
-      var src = v.querySelector('source');
-      if (src && src.parentNode) src.parentNode.removeChild(src);
-      /* source 없는 스틸 께데기 — play() 가 거절 약속을 만들지 않도록 무동작 스텁(재생 상태는 항상 정지) */
-      if (!v.getAttribute('src') && !v.querySelector('source') && !v.__rk890Stub) {
-        v.__rk890Stub = 1;
-        try { v.play = function () { return Promise.resolve(); }; v.pause = function () {}; } catch (eS) {}
-      }
-    } catch (e0) {}
-  }
+  /* v930(256번) — 공지사항 TV(#reelVideo) 는 사장님 지정 «레키 사계절 전천후 60초» 단일 소스 고정.
+     기존 124번 cleanTvPoster(350ms tick 마다 poster 를 CLEAN_TV 로 덮고 source 제거 + play/pause 스텁)는
+     공지 TV 영상을 스틸로 바꿔 버리던 충돌이라 완전히 제거한다. (v901 의 8편 clips 순환도 함께 제거됨) */
 
   function tick() {
     S.ticks++;
     try { syncMode(); } catch (e0) {}
-    try { cleanTvPoster(); } catch (e1) {}
   }
   function init() {
     tick();
