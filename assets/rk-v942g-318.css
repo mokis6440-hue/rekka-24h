@@ -1,0 +1,521 @@
+/*! rk-v942g-318.css — 318번: 레키톡방 꾹 눌러 이미지 저장 + 특이사항·중요 안내 실선 테두리 강조 (로컬 전용 · 푸시·배포 없음)
+   · 정적인 얇은 실선(1.5px) 테두리 «한 겹»만 — 움직이는 불빛·파장·애니메이션 0
+     주간(밝은 창): rgba(37,99,235,.35) · 야간(검정 창): rgba(125,211,252,.55)
+   · 작은 힌트 «꾹 눌러 이미지 저장» 1줄 (연한 회색)
+   · 롱프레스/우클릭/⋯ 액션 바 · 토스트 · PC ⋯ 버튼 */
+
+/* ── ① 특이사항·중요 안내 말풍선 실선 강조 ─────────────────────────────── */
+/* 일반(기본) 규칙 */
+body #talkRoot #bubbles .tr-msg.ai > .tr-bub.rk318-emph{
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  box-shadow:0 4px 12px rgba(37,99,235,.10), inset 0 0 0 .5px rgba(37,99,235,.35) !important;
+  animation:none !important;
+  transition:none !important;
+}
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.ai > .tr-bub.rk318-emph{
+  border:1.5px solid rgba(125,211,252,.55) !important;
+  box-shadow:0 4px 14px rgba(2,10,24,.38), inset 0 0 0 .5px rgba(125,211,252,.55) !important;
+}
+/* v855 주·야 말풍선 색 규칙(같은 !important · 더 높은 선택자)을 이기는 실제 적용 규칙 — 뒤에 로드되는 tail 이라 같은 급이면 이긴다 */
+html[data-rk855] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph,
+html[data-rk855] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph:not(.tr-bub-photo){
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  box-shadow:0 4px 12px rgba(37,99,235,.10), inset 0 0 0 .5px rgba(37,99,235,.35) !important;
+  animation:none !important;
+  transition:none !important;
+}
+html[data-rk855][data-rk846-theme="night"] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph,
+html[data-rk855][data-rk846-theme="night"] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph:not(.tr-bub-photo){
+  border:1.5px solid rgba(125,211,252,.55) !important;
+  box-shadow:0 4px 14px rgba(2,10,24,.38), inset 0 0 0 .5px rgba(125,211,252,.55) !important;
+  animation:none !important;
+  transition:none !important;
+}
+/* rk71-min 미니멀 대화방(회색 말풍선 · border:0 !important · 선택자 5 id)에서도 실선 한 겹이 보이게 — 같은 5 id + 클래스로 최상위 */
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph:not(.tr-bub-photo){
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  box-shadow:0 4px 12px rgba(37,99,235,.10), inset 0 0 0 .5px rgba(37,99,235,.35) !important;
+  animation:none !important;
+  transition:none !important;
+}
+/* rk71-min 은 답글 글자색을 .tr-bub * 로 !important 고정 — 힌트만 연한 회색으로 지킨다 */
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph > .rk318-hint,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph > .rk318-hint *{
+  color:#94a3b8 !important; -webkit-text-fill-color:#94a3b8 !important;
+}
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph > .rk318-hint{
+  border-top:1px dashed rgba(148,163,184,.42) !important;
+}
+/* 작업중 대화방(#rk871) 말풍선도 같은 실선 한 겹 */
+#rk871Bubbles .rk871-row.ai .rk871-bub.rk318-emph{
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  animation:none !important; transition:none !important;
+}
+html[data-rk846-theme="night"] #rk871Bubbles .rk871-row.ai .rk871-bub.rk318-emph{
+  border-color:rgba(125,211,252,.55) !important;
+}
+
+/* 작은 힌트 «꾹 눌러 이미지 저장» — 과하지 않게 연한 회색 1줄 */
+body #talkRoot #bubbles .tr-bub .rk318-hint,
+#rk871Bubbles .rk871-bub .rk318-hint{
+  display:flex; align-items:center; gap:5px; margin-top:7px; padding-top:6px;
+  border-top:1px dashed rgba(148,163,184,.34);
+  font-size:calc(10.5px * var(--chat-scale,1)); font-weight:700; letter-spacing:-.1px;
+  color:#94a3b8; line-height:1.2; white-space:nowrap; user-select:none; -webkit-user-select:none;
+}
+body #talkRoot #bubbles .tr-bub .rk318-hint svg{ width:13px; height:13px; flex:0 0 auto; opacity:.82; }
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-bub .rk318-hint,
+html[data-rk846-theme="night"] #rk871Bubbles .rk871-bub .rk318-hint{
+  color:#8fa6c2; border-top-color:rgba(148,197,255,.22);
+}
+
+/* ── ①-b 말풍선 «안쪽» 핵심·주의·필수 연한 박스 (말풍선당 최대 2개) ────────────
+   · 04_saved_card_day.png / 05_saved_card_night.png 와 같은 시각 언어
+     주간 주의·필수 = 살구 #fff4e5 + 얇은 테두리 rgba(217,119,6,.35) + 진한 주황갈색 왼쪽 3px 바
+     주간 핵심 = 연한 하늘 #eef6ff + 파란 왼쪽 3px 바
+     야간 = 어두운 투명 호박색/남색 바탕 + 연한 밝은 테두리 + 선명한 왼쪽 3px 바
+   · 글자는 DOM 그대로(원문 1글자 일치) — 박스 양끝의 «줄바꿈» 글자만 white-space:normal 이 지운다
+   · 정적 — 움직이는 불빛·애니 0 */
+html body #talkRoot#talkRoot #chatPane#chatPane #bubbles#bubbles .tr-msg.ai > .tr-bub .rk318-key.rk318-key-warn{
+  display:block !important; white-space:normal !important; box-sizing:border-box !important;
+  margin:5px 0 6px !important; padding:6px 10px 6px 10px !important;
+  border-radius:10px !important;
+  border:1px solid rgba(217,119,6,.35) !important; border-left:3px solid #d97706 !important;
+  background:#fff4e5 !important; background-image:none !important;
+  color:#9a3412 !important; -webkit-text-fill-color:#9a3412 !important; text-shadow:none !important;
+  font-weight:700 !important; line-height:inherit !important; letter-spacing:inherit !important;
+  word-break:keep-all !important; overflow-wrap:anywhere !important; text-align:left !important;
+  box-shadow:none !important; animation:none !important; transition:none !important;
+}
+html body #talkRoot#talkRoot #chatPane#chatPane #bubbles#bubbles .tr-msg.ai > .tr-bub .rk318-key.rk318-key-info{
+  display:block !important; white-space:normal !important; box-sizing:border-box !important;
+  margin:5px 0 6px !important; padding:6px 10px 6px 10px !important;
+  border-radius:10px !important;
+  border:1px solid rgba(37,99,235,.28) !important; border-left:3px solid #2563eb !important;
+  background:#eef6ff !important; background-image:none !important;
+  color:#1e40af !important; -webkit-text-fill-color:#1e40af !important; text-shadow:none !important;
+  font-weight:700 !important; line-height:inherit !important; letter-spacing:inherit !important;
+  word-break:keep-all !important; overflow-wrap:anywhere !important; text-align:left !important;
+  box-shadow:none !important; animation:none !important; transition:none !important;
+}
+/* 야간(data-rk846-theme=night) — 어두운 투명 호박색/남색 · 연한 밝은 테두리 · 선명한 왼쪽 3px 바 */
+html[data-rk846-theme="night"] body #talkRoot#talkRoot #chatPane#chatPane #bubbles#bubbles .tr-msg.ai > .tr-bub .rk318-key.rk318-key-warn{
+  border:1px solid rgba(253,186,116,.44) !important; border-left:3px solid #fb923c !important;
+  background:rgba(251,146,60,.16) !important; background-image:none !important;
+  color:#fdba74 !important; -webkit-text-fill-color:#fdba74 !important;
+}
+html[data-rk846-theme="night"] body #talkRoot#talkRoot #chatPane#chatPane #bubbles#bubbles .tr-msg.ai > .tr-bub .rk318-key.rk318-key-info{
+  border:1px solid rgba(125,211,252,.44) !important; border-left:3px solid #38bdf8 !important;
+  background:rgba(56,189,248,.14) !important; background-image:none !important;
+  color:#bae6fd !important; -webkit-text-fill-color:#bae6fd !important;
+}
+/* 작업중 대화방(#rk871) 말풍선 안쪽 박스도 같은 시각 언어 */
+#rk871Bubbles .rk871-bub .rk318-key{
+  display:block !important; white-space:normal !important; box-sizing:border-box !important;
+  margin:5px 0 6px !important; padding:6px 10px 6px 10px !important;
+  border-radius:10px !important;
+  border:1px solid rgba(217,119,6,.35) !important; border-left:3px solid #d97706 !important;
+  background:#fff4e5 !important; background-image:none !important;
+  color:#9a3412 !important; -webkit-text-fill-color:#9a3412 !important; text-shadow:none !important;
+  font-weight:700 !important; line-height:inherit !important; letter-spacing:inherit !important;
+  word-break:keep-all !important; overflow-wrap:anywhere !important; text-align:left !important;
+  box-shadow:none !important; animation:none !important; transition:none !important;
+}
+#rk871Bubbles .rk871-bub .rk318-key.rk318-key-info{
+  border:1px solid rgba(37,99,235,.28) !important; border-left:3px solid #2563eb !important;
+  background:#eef6ff !important; color:#1e40af !important; -webkit-text-fill-color:#1e40af !important;
+}
+html[data-rk846-theme="night"] #rk871Bubbles .rk871-bub .rk318-key{
+  border:1px solid rgba(253,186,116,.44) !important; border-left:3px solid #fb923c !important;
+  background:rgba(251,146,60,.16) !important; color:#fdba74 !important; -webkit-text-fill-color:#fdba74 !important;
+}
+html[data-rk846-theme="night"] #rk871Bubbles .rk871-bub .rk318-key.rk318-key-info{
+  border:1px solid rgba(125,211,252,.44) !important; border-left:3px solid #38bdf8 !important;
+  background:rgba(56,189,248,.14) !important; color:#bae6fd !important; -webkit-text-fill-color:#bae6fd !important;
+}
+
+/* 꾹 누를 수 있는 말풍선 — 글자 선택·길게 누르기 콜아웃(전화번호/복사) 방해 최소 */
+body #talkRoot #bubbles .tr-bub.rk318-tap{ position:relative; -webkit-touch-callout:none; }
+#rk871Bubbles .rk871-bub.rk318-tap{ -webkit-touch-callout:none; }
+
+/* PC 보조 ⋯ 버튼 — 마우스 호버가 되는 PC 에서만 보인다(폰에서는 롱프레스) */
+.rk318-kebab{
+  display:none; position:absolute; top:-10px; right:-6px; width:28px; height:28px; padding:0;
+  border-radius:50%; border:1px solid rgba(148,163,184,.5); background:#ffffff; color:#475569;
+  font-family:inherit; font-size:16px; font-weight:900; line-height:1; cursor:pointer; z-index:3;
+  align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(15,23,42,.14);
+}
+@media (hover:hover) and (pointer:fine){
+  body #talkRoot #bubbles .tr-bub.rk318-tap:hover > .rk318-kebab,
+  .rk318-kebab:focus-visible{ display:flex; }
+}
+html[data-rk846-theme="night"] .rk318-kebab{ background:#17324d; color:#cfe6ff; border-color:rgba(125,211,252,.5); }
+
+/* ── ② 롱프레스 · 우클릭 · ⋯ 액션 바 ───────────────────────────────────── */
+#rk318Bar{
+  position:fixed; z-index:2147484; box-sizing:border-box;
+  width:min(348px, calc(100vw - 16px)); max-width:calc(100vw - 16px);
+  padding:10px 10px 9px; border-radius:16px;
+  background:#ffffff; border:1px solid rgba(37,99,235,.22);
+  box-shadow:0 12px 34px rgba(15,23,42,.24), 0 2px 8px rgba(15,23,42,.10);
+  font-family:'RK Pretendard','Pretendard','Noto Sans KR',system-ui,sans-serif; color:#0b2d4d;
+  text-align:left; letter-spacing:-.2px;
+  opacity:0; transform:translateY(4px); transition:opacity .12s ease, transform .12s ease;
+}
+#rk318Bar[hidden]{ display:none !important; }
+#rk318Bar.is-in{ opacity:1; transform:none; }
+#rk318Bar .rk318-bar-btns{ display:flex; align-items:center; gap:6px; }
+#rk318Bar .rk318-btn{
+  display:flex; align-items:center; justify-content:center; gap:6px; flex:0 0 auto;
+  min-height:46px; padding:0 12px; border-radius:12px;
+  border:1px solid rgba(148,163,184,.45); background:#f8fafc; color:#0b2d4d;
+  font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.2px; line-height:1.1;
+  cursor:pointer; white-space:nowrap; box-sizing:border-box;
+}
+#rk318Bar .rk318-btn:active{ transform:scale(.97); }
+#rk318Bar .rk318-btn-main{
+  flex:1 1 auto; min-width:0; border:0; color:#ffffff;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9);
+  box-shadow:0 5px 14px rgba(37,99,235,.32);
+}
+#rk318Bar .rk318-btn-main .rk318-ic{ font-size:17px; line-height:1; }
+#rk318Bar .rk318-btn-x{ width:40px; min-width:40px; padding:0; border-color:transparent; background:transparent; color:#64748b; font-size:15px; }
+#rk318Bar .rk318-note{
+  margin:8px 2px 0; font-size:11.5px; font-weight:600; line-height:1.45; color:#64748b;
+  letter-spacing:-.15px; word-break:keep-all; overflow-wrap:anywhere;
+}
+html[data-rk846-theme="night"] #rk318Bar{ background:#0f2136; border-color:rgba(125,211,252,.35); color:#eaf3ff; box-shadow:0 14px 36px rgba(0,0,0,.5); }
+html[data-rk846-theme="night"] #rk318Bar .rk318-btn{ background:#17324d; border-color:rgba(125,211,252,.35); color:#eaf3ff; }
+html[data-rk846-theme="night"] #rk318Bar .rk318-btn-main{ border:0; color:#ffffff; background:linear-gradient(135deg,#2563eb,#0ea5e9); }
+html[data-rk846-theme="night"] #rk318Bar .rk318-btn-x{ background:transparent; border-color:transparent; color:#9db3cc; }
+html[data-rk846-theme="night"] #rk318Bar .rk318-note{ color:#9db3cc; }
+
+/* ── ①-b 기존 «말풍선 꾹 누르기» 시트(#rk940Acts)에 이미지 저장을 통합 (영구 규칙 ⑬) ──
+     복사·답장·크게·삭제는 그대로 두고, 액션 바 맨 위에 [🖼️ 이미지로 저장] + 안내 1줄 */
+html.rk940-on #rk940Acts .rk940-acts-imgbtn{
+  width:100%; height:52px; margin:0 0 8px; padding:0 14px; flex-direction:row; gap:8px;
+  border:0; border-radius:14px; color:#ffffff; font-size:16px; font-weight:900; letter-spacing:-.2px;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9); box-shadow:0 6px 16px rgba(37,99,235,.30);
+}
+html.rk940-on #rk940Acts .rk940-acts-imgbtn b{ font-size:16px; }
+html.rk940-on #rk940Acts .rk940-acts-imgbtn .rk940-acts-imgic{ font-size:20px; line-height:1; }
+html.rk940-on #rk940Acts .rk940-acts-note{
+  margin:8px 4px 0; font-size:11.5px; font-weight:700; line-height:1.45; color:#64748b;
+  letter-spacing:-.15px; word-break:keep-all; overflow-wrap:anywhere; text-align:left;
+}
+
+/* 작업중 대화방 롱프레스 메뉴 — «이미지 저장» 버튼 4칸 균형(글자 1줄) */
+.rk871-ctx:has([data-rk318-ctx="1"]){ min-width:272px; max-width:328px; }
+.rk871-ctx-btn[data-rk318-ctx="1"]{ white-space:nowrap; font-size:11px; }
+
+/* ── ③ 토스트 ─────────────────────────────────────────────────────────── */
+#rk318Toast{
+  position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); z-index:2147484;
+  transform:translateX(-50%) translateY(6px); max-width:calc(100vw - 28px);
+  padding:10px 16px; border-radius:999px; box-sizing:border-box;
+  background:rgba(11,45,77,.95); color:#ffffff;
+  font-family:'RK Pretendard','Pretendard','Noto Sans KR',system-ui,sans-serif;
+  font-size:13px; font-weight:700; letter-spacing:-.2px; line-height:1.35; text-align:center; word-break:keep-all;
+  box-shadow:0 8px 22px rgba(15,23,42,.28); pointer-events:none;
+  opacity:0; transition:opacity .16s ease, transform .16s ease;
+}
+#rk318Toast[hidden]{ display:none !important; }
+#rk318Toast.is-on{ opacity:1; transform:translateX(-50%) translateY(0); }
+html[data-rk846-theme="night"] #rk318Toast{ background:rgba(18,49,76,.97); color:#eaf3ff; border:1px solid rgba(125,211,252,.35); }
+
+/* ── ④ 하단 채팅 입력 바 도톰 확장 + 안쪽 중복 원·테두리 제거 + 맨몸 [+] ──────────
+   318번 후속 (#265745·#265753·#266017 «채팅 박스를 조금 키우자» + #266061 «글 쓰는 칸에
+   씌운 원·테두리 싹 걷어내고 + 도 동그라미 말고 그냥 + 로»)
+   · 대상: 대화방(html.rko-hometalk)의 1줄 슬림 입력 바만 — 홈·rk71-min 미니멀 방·다른 화면 무변경
+   · 높이: 입력 행 54 → 62px (+8) · 흰 입력칸 44 → 52px (+8) · 글자칸 42 → 50px (+8)
+           · 바깥 입력 바 컨테이너 65 → 73px
+   · 테두리 딱 1겹: 바깥 #inputBar 테두리만 남기고
+     - .tr-bar-top 의 무지개 테두리·흰 배경·그림자·애니 제거(투명)
+     - #typeWrap(입력 알약)의 테두리·배경·그림자 제거 → 글 쓰는 영역이 바 전체로 시원하게
+     - 안쪽 작은 마이크(#rk8681Mic) 원 제거 → 맨몸 마이크 아이콘(터치 영역 44px 유지)
+     - [+] 버튼 동그라미 제거 → 맨몸 + 아이콘(터치 영역 48px 투명 유지)
+   · 내부 요소는 모두 수직 중앙 정렬(align-items:center) 유지 · 정적 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim{
+  border-radius:37px !important;
+  border:1px solid rgba(125,211,252,.85) !important;
+  box-shadow:0 12px 30px -12px rgba(2,80,140,.5), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim .tr-bar-top{
+  height:62px !important; min-height:62px !important; max-height:62px !important;
+  border-radius:31px !important;
+  border:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  animation:none !important;
+  align-items:center !important;
+  padding:0 2px 0 3px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap{
+  height:52px !important; min-height:52px !important; max-height:52px !important;
+  border-radius:0 !important;
+  border:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  align-items:center !important;
+  padding:0 50px 0 4px !important;
+}
+/* 글자칸(#textInput)은 기존 1~5줄 자동 확장(rk860v·rk939 인라인 스타일) 그대로 둔다 —
+   바깥 알약만 52px 로 커졌으므로 한 줄일 때 세로 가운데 · 여러 줄이면 아래 규칙으로 바가 함께 자란다 */
+html.rko-hometalk:not(.rk71-min)[data-rk860v-multi="1"] body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim .tr-bar-top,
+html.rko-hometalk:not(.rk71-min)[data-rk939-multi="1"] body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim .tr-bar-top{
+  height:auto !important; min-height:62px !important; max-height:none !important;
+  align-items:flex-end !important;
+}
+html.rko-hometalk:not(.rk71-min)[data-rk860v-multi="1"] body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap,
+html.rko-hometalk:not(.rk71-min)[data-rk939-multi="1"] body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap{
+  height:auto !important; min-height:52px !important; max-height:none !important;
+  align-items:flex-end !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap > #rk851Ph.rk851-ph{
+  height:100% !important; top:0 !important; font-size:15.5px !important;
+}
+/* 안쪽 작은 마이크 — 원·테두리·배경 제거(맨몸 아이콘 · 터치 영역 44px) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic{
+  width:44px !important; height:44px !important; right:4px !important;
+  border:0 !important; border-radius:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  color:#0369a1 !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic svg{
+  width:22px !important; height:22px !important;
+}
+/* [+] — 동그라미 원 제거 · 맨몸 + 아이콘(터치 영역 48px 투명) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool{
+  width:48px !important; height:48px !important; min-width:48px !important; max-width:48px !important;
+  border:0 !important; border-radius:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  color:#0369a1 !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool svg{
+  width:24px !important; height:24px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn[aria-expanded="true"]{
+  background:none !important; background-image:none !important; border:0 !important; box-shadow:none !important;
+  color:#0284c7 !important;
+}
+/* 입력 중 «>» 접힘 버튼도 같은 맨몸 선 아이콘(48px 투명) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sCollapse.rk816s-tool{
+  width:48px !important; height:48px !important; min-width:48px !important; max-width:48px !important;
+  border:0 !important; border-radius:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important; color:#0369a1 !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sCollapse.rk816s-tool svg{
+  width:22px !important; height:22px !important;
+}
+/* 큰 마이크 버튼 — 46 → 52px (동심원 링·점 위치도 같은 비율) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice{
+  width:52px !important; height:52px !important; min-width:52px !important; max-width:52px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice svg{
+  width:24px !important; height:24px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice::before{
+  width:64px !important; height:64px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice::after{
+  width:76px !important; height:76px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn #rk855MicDot{
+  top:20px !important;
+}
+/* 보내기 ↑ — 48 → 54px */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #sendBtn.tr-send{
+  width:54px !important; height:54px !important; min-width:54px !important; max-width:54px !important;
+  font-size:26px !important;
+}
+/* 입력 알약의 «숨쉬는 빛 링» 가짜 테두리(::after box-shadow)도 제거 — 바깥 #inputBar 테두리 1겹만 남긴다 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap::before,
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap::after{
+  content:none !important; display:none !important;
+  box-shadow:none !important; background:none !important; border:0 !important;
+  animation:none !important; width:0 !important; height:0 !important;
+}
+
+/* ── ⑤ 321번 ③ — 하단 자동 스크롤 여백 보장 ──────────────────────────────────────
+   입력 바 73px(행 62) 상태에서 스크롤 맨 아래일 때 최신 말풍선 «전체»(하단 테두리+시간)가
+   입력 바 위 최소 15px 여유를 두고 1px도 가리지 않는다 (기존 #bubbles padding-bottom 8px → 15px)
+   · 대상: 대화방(html.rko-hometalk:not(.rk71-min))만 — 홈·rk71-min 미니멀 방·다른 화면 무변경 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #bubbles.tr-bubbles{
+  padding-bottom:15px !important;
+}
+
+/* ── ⑤-b 321번 ③ — 야간 하단 #inputBar «어두운 네이비 #0f2136» 자동 전환 (눈 부심 0) ─────
+   주간: 기존 밝은 유리 바 그대로 · 야간(data-rk846-theme="night")일 때만 자동으로 어둡게
+   배경·글씨·테두리·아이콘·보조 안내까지 한 번에 — 검정 대화방과 이어져 눈이 안 부시다 */
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim{
+  background:linear-gradient(180deg,#12273f 0%,#0f2136 100%) !important;
+  border:1px solid rgba(125,211,252,.34) !important;
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.06) !important;
+  color:#eaf3ff !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk855Mist{
+  opacity:.28 !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #textInput.tr-text{
+  color:#eaf3ff !important; -webkit-text-fill-color:#eaf3ff !important; caret-color:#7dd3fc !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #textInput.tr-text::placeholder{
+  color:#8399b3 !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk851Ph,
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk851Ph #rk851PhTx,
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk851Ph #rk851PhCaret{
+  color:#8fa6c2 !important; -webkit-text-fill-color:#8fa6c2 !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk939Elapsed{
+  color:#bcd6f2 !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool,
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool svg,
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic,
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sCollapse.rk816s-tool{
+  color:#7dd3fc !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice:not([data-rk854-mic="listen"]):not([data-rk854-mic="speak"]){
+  filter:brightness(.82) saturate(.88);
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #sendBtn.tr-send.on{
+  color:#ffffff !important;
+}
+
+/* ── ⑤-c 321번 ② — 입력 행 정중앙 «🔴 LIVE + 초시계 + 가로 3줄 둥근 막대바» 이퀄라이저 ────
+   · 기본은 숨김 — html[data-rk321-eq="1"] (마이크 실제 ON 또는 __rkV942g.showEqDemo(true)) 때만
+   · [ + |  ● LIVE 0:05  ═══(코랄·민트·퍼플 가로 3줄 둥근 막대) | ■ | ↑ ]
+   · 중간안 색(원색에서 채도 −18%): 코랄 #FF5E6C → #F16C78 · 민트 #2DD4BF → #3CC5B4 · 퍼플 #A855F7 → #A864E8
+     «● LIVE 점»은 선명한 #FF5E6C 그대로 (녹음 상태 0.1초 식별 · 크기·굵기·높이 그대로)
+   · 실제 마이크: Web Audio AnalyserNode(window.__rkMicSpec) 실시간 반응 (0원)
+   · 데모/미지원: 부드러운 CSS 파형(@keyframes rk321W1~W3) */
+#rk321Eq.rk321-eq{ display:none; }
+#rk321Stop.rk321-stop{ display:none; }
+
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk321Eq.rk321-eq{
+  display:flex !important; flex:1 1 auto; min-width:0; height:52px; max-width:100%;
+  align-items:center; justify-content:center; gap:8px;
+  padding:0 2px; box-sizing:border-box; position:relative; z-index:4;
+  font-family:'RK Pretendard','Pretendard','Noto Sans KR',system-ui,sans-serif;
+  letter-spacing:-.2px; white-space:nowrap; pointer-events:none;
+}
+/* 라이브 중에는 가운데 자리를 차지하던 원래 입력 알약·큰 마이크·통화 시간을 숨긴다 */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap,
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice,
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk856CallMin{
+  display:none !important;
+}
+/* ■ — 듣기 정지 버튼 (라이브일 때만 · 화면 44px 이상 터치) */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .tr-bar-top #rk321Stop.rk321-stop{
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  flex:0 0 auto !important; width:46px !important; height:46px !important; min-width:46px !important; max-width:46px !important;
+  padding:0 !important; margin:0 2px 0 0 !important; box-sizing:border-box !important;
+  border-radius:50% !important; border:1.5px solid rgba(255,94,108,.55) !important;
+  background:#ffffff !important; color:#e11d48 !important;
+  font-family:inherit !important; font-size:16px !important; font-weight:900 !important; line-height:1 !important;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  box-shadow:0 4px 10px -4px rgba(225,29,72,.32) !important;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .tr-bar-top #rk321Stop.rk321-stop:active{
+  transform:scale(.94);
+}
+/* ↑ — 보내기 버튼 (라이브일 때는 .on 클래스·★ 유무와 상관없이 같은 파란 원 · ↑ 하나만) */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .tr-bar-top #sendBtn.tr-send{
+  display:inline-flex !important; order:0 !important;
+  align-items:center !important; justify-content:center !important;
+  flex:0 0 auto !important;
+  width:54px !important; height:54px !important; min-width:54px !important; max-width:54px !important;
+  padding:0 !important; margin:0 !important; border:0 !important; border-radius:50% !important;
+  background:linear-gradient(135deg,#0ea5e9,#2563eb) !important;
+  box-shadow:0 6px 14px -2px rgba(37,99,235,.45), inset 0 1px 0 rgba(255,255,255,.30) !important;
+  color:#ffffff !important; font-size:0 !important; line-height:1 !important;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .tr-bar-top #sendBtn.tr-send::after{
+  content:'↑'; font-size:26px !important; font-weight:900 !important; line-height:1; color:#ffffff;
+}
+
+/* ● LIVE ・ 초시계 ・ 가로 3줄 둥근 막대바 */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-live{
+  display:inline-flex; align-items:center; gap:5px; flex:0 0 auto;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-dot{
+  display:block; width:9px; height:9px; border-radius:50%; flex:0 0 auto;
+  background:#FF5E6C !important;   /* LIVE 점 — 선명하게 유지 */
+  box-shadow:0 0 0 3px rgba(255,94,108,.18), 0 0 8px rgba(255,94,108,.55);
+  animation:rk321Pulse 1.15s ease-in-out infinite;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-live b{
+  font-size:12.5px; font-weight:900; letter-spacing:.5px; line-height:1; color:#e11d48;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-time{
+  font-size:15.5px; font-weight:800; line-height:1; color:#0b2d4d;
+  font-variant-numeric:tabular-nums; letter-spacing:0; flex:0 0 auto; min-width:32px;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars{
+  display:flex; flex-direction:column; justify-content:center; gap:4px;
+  width:clamp(58px, 21vw, 96px); height:34px; flex:0 0 auto;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars i{
+  display:block; height:7px; border-radius:999px; width:100%;
+  transform-origin:left center; transform:scaleX(.35); will-change:transform;
+}
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars .rk321-b1{ background:#F16C78; }   /* 코랄레드 −18% */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars .rk321-b2{ background:#3CC5B4; }   /* 민트시안 −18% */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars .rk321-b3{ background:#A864E8; }   /* 퍼플 −18% */
+
+/* 데모·미지원: 부드러운 CSS 파형 — 실제 AnalyserNode 값이 들어오면 JS 가 .is-analyser 로 실시간 전환 */
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars:not(.is-analyser) .rk321-b1{ animation:rk321W1 1.06s ease-in-out infinite alternate; }
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars:not(.is-analyser) .rk321-b2{ animation:rk321W2 .86s ease-in-out -.24s infinite alternate; }
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars:not(.is-analyser) .rk321-b3{ animation:rk321W3 1.24s ease-in-out -.5s infinite alternate; }
+html[data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-bars.is-analyser i{ animation:none !important; }
+@keyframes rk321W1{ from{ transform:scaleX(.30); } to{ transform:scaleX(1); } }
+@keyframes rk321W2{ from{ transform:scaleX(.24); } to{ transform:scaleX(.86); } }
+@keyframes rk321W3{ from{ transform:scaleX(.18); } to{ transform:scaleX(.68); } }
+@keyframes rk321Pulse{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,94,108,.20), 0 0 8px rgba(255,94,108,.55); } 50%{ box-shadow:0 0 0 5px rgba(255,94,108,.10), 0 0 12px rgba(255,94,108,.75); } }
+
+/* 야간 — LIVE 글씨·초시계 밝게 · 정지 ■ 어두운 네이비 원 (눈 부심 0) · 색 막대는 같은 중간안 색 */
+html[data-rk846-theme="night"][data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-time{ color:#eaf3ff; }
+html[data-rk846-theme="night"][data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .rk321-eq .rk321-live b{ color:#ff7b87; }
+html[data-rk846-theme="night"][data-rk321-eq="1"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar .tr-bar-top #rk321Stop.rk321-stop{
+  background:#17324d !important; border-color:rgba(255,94,108,.55) !important; color:#ff8a96 !important;
+  box-shadow:0 4px 10px -4px rgba(0,0,0,.5) !important;
+}
+
+/* ── ⑥ 338번 ① 상단 여백 축소 — 상단 버튼 줄(● 새 버전 · 🚗 드라이브 · ≡ 전체) 아래 빈 공간 최소화 ──
+   · 대화방(html.rko-hometalk:not(.rk71-min))만 — 홈·rk71-min 미니멀 방·다른 화면 무변경
+   · 상단 앱 영역 40 → 34px · 손잡이 띠 10 → 2px → 채팅 상단 50 → 36px (위로 14px 알차게 올라옴)
+   · 상단 알약(화면 top 1~31px)은 그대로 — 말풍선 글자는 36px 아래부터 시작(5px 최소 안전 여백 · 가림 0) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot#talkRoot[data-view="home"] #appPane.tr-app{
+  flex:0 0 34px !important; height:34px !important; min-height:34px !important; max-height:34px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot#talkRoot[data-view="home"] #grabber.tr-grabber{
+  flex:0 0 2px !important; height:2px !important; min-height:2px !important; max-height:2px !important;
+  overflow:hidden !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #bubbles.tr-bubbles{
+  padding-top:3px !important;
+}
+
+/* ── ⑦ 338번 ② 하단 #inputBar 바닥 안전 간격 — 실폰 3버튼/제스처 내비게이션 바 간섭 0 ──────────
+   · 아래 여백 4px → max(12px, env(safe-area-inset-bottom, 0px)) : 시각적 숨구멍 + 제스처 바 안전
+   · 채팅 #bubbles 하단 여백(15px)은 그대로 → 최신 말풍선 시간 줄까지 ≥ 12px 유지 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane > #inputBar.tr-inputbar.rk816s-slim{
+  margin-bottom:12px !important;
+  margin-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ── ⑧ 338번 ③ 레키 둥근 배지(#rkOrb) — 최신 AI 답글 말풍선 «우상단 바깥 모서리» 스티커 ──────────
+   · 우리 JS(rk-v942g-318.js ⑥)가 대화방에서 최신 AI 답글의 우상단 모서리를 재어
+     html.rk318-orb-corner 를 붙이고 위치를 넣는다 (46px 중심 = 말풍선 right-11 · top+5 ↔ right:-12px·top:-18px 수준)
+   · 44~48px 아담한 크기 46px 고정 · 모서리가 위로 스크롤돼 안 보이면 rk318-orb-away 로 잠시 숨김(글자 가림 0) */
+html.rk318-orb-corner:not(.rk71-min) #rkOrb.rk-orb{
+  --orb-d:46px !important;
+  font-size:46px !important;
+  transition:none !important;
+}
+html.rk318-orb-away #rkOrb.rk-orb{ visibility:hidden !important; pointer-events:none !important; }

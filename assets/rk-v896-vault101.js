@@ -2774,6 +2774,17 @@
       var rec = { kind: 'doc', name: String(name || '서류'), bytes: blob.size || 0, mime: blob.type || 'image/png', ts: now(), event: '동의서', note: String(note || ''), dur: 0, thumb: '', blob: blob, source: 'doc' };
       return putItem(rec, {});
     },
+    /* v942g — 318번: 레키톡 «꾹 눌러 이미지로 저장» 카드(PNG Blob + 압축 썸네일 + 검색·재가공용 원본 글자)를 자체 보관함(서류 · 레키톡)에 조용히 저장.
+       호출: rk-v942g-318.js — { name, blob(PNG), ts, thumb(jpeg dataURL), w, h, text(원본 글자), theme, note } */
+    addTalkCard: function (o) {
+      o = o || {};
+      if (!o.blob || !o.blob.size) return Promise.resolve(null);
+      var rec = { kind: 'doc', name: String(o.name || '레키톡 이미지'), bytes: o.blob.size || 0, mime: o.mime || 'image/png',
+        ts: Number(o.ts) || now(), event: '레키톡', note: String(o.note || '레키톡 답글 이미지'), dur: 0,
+        thumb: String(o.thumb || ''), blob: o.blob, w: Number(o.w) || 0, h: Number(o.h) || 0,
+        text: String(o.text || '').slice(0, 20000), theme: String(o.theme || ''), source: 'rk318' };
+      return putItem(rec, { silent: true });
+    },
     /* v917 — 카메라·CCTV 캡처/촬영 사진(Blob)을 자체 보관함(사진)에 조용히 저장(ts 지정 = 촬영 시각 그대로 보존).
        rk-v917-camera-cctv.js 의 무응답 자동 저장 · 도로CCTV 캡처 · 시간대 사진 검색이 이 통로를 쓴다. */
     addPhotoBlob: function (name, blob, ts, note) {

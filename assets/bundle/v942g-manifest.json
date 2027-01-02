@@ -1,10 +1,10 @@
 {
- "ver": "v942f",
- "source_commit": "3e5efac+v942f",
+ "ver": "v942g",
+ "source_commit": "483bb5d+v942g",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v942f-head.css",
+   "bundle": "assets/bundle/v942g-head.css",
    "kind": "css",
    "bytes": 2483098,
    "count": 79,
@@ -91,7 +91,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942f-core.js",
+   "bundle": "assets/bundle/v942g-core.js",
    "kind": "js",
    "bytes": 5803792,
    "count": 89,
@@ -188,7 +188,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942f-body.css",
+   "bundle": "assets/bundle/v942g-body.css",
    "kind": "css",
    "bytes": 623366,
    "count": 20,
@@ -216,10 +216,10 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942f-app.js",
+   "bundle": "assets/bundle/v942g-app.js",
    "kind": "js",
-   "bytes": 4074927,
-   "count": 82,
+   "bytes": 4171623,
+   "count": 83,
    "sources": [
     "assets/rk-v860z.js?v=929",
     "assets/rk-v866-dispatch.js?v=913",
@@ -302,14 +302,15 @@
     "assets/rk-v937-264-lekkiform.js?v=937",
     "assets/rk-v939-ux.js?v=939",
     "assets/rk-v940-ux.js?v=940",
-    "assets/rk-v941-ux.js?v=941"
+    "assets/rk-v941-ux.js?v=941",
+    "assets/rk-v942g-318.js?v=942g"
    ]
   },
   {
-   "bundle": "assets/bundle/v942f-tail.css",
+   "bundle": "assets/bundle/v942g-tail.css",
    "kind": "css",
-   "bytes": 1876337,
-   "count": 85,
+   "bytes": 1913058,
+   "count": 86,
    "sources": [
     "assets/rk-v860z.css?v=860z",
     "assets/rk-v866-dispatch.css?v=866",
@@ -395,7 +396,8 @@
     "assets/rk-v937-264-lekkiform.css?v=937",
     "assets/rk-v939-ux.css?v=939",
     "assets/rk-v940-ux.css?v=940",
-    "assets/rk-v941-ux.css?v=941"
+    "assets/rk-v941-ux.css?v=941",
+    "assets/rk-v942g-318.css?v=942g"
    ]
   }
  ]

@@ -839,6 +839,7 @@
     ctxEl.innerHTML =
       '<div class="rk871-ctx-row">' +
         '<button type="button" class="rk871-ctx-btn" data-ctx="copy">' + ico('i-doc') + '<span>복사</span></button>' +
+        '<button type="button" class="rk871-ctx-btn" data-ctx="img" data-rk318-ctx="1">' + '<svg class="rk871-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4.2 17 4.6-4.4 3.4 3 3-2.6 4.6 4.2"/></svg>' + '<span>이미지 저장</span></button>' +
         '<button type="button" class="rk871-ctx-btn" data-ctx="reply">' + ICO_REPLY + '<span>답장</span></button>' +
         '<button type="button" class="rk871-ctx-btn" data-ctx="select">' + ico('i-check') + '<span>선택</span></button>' +
       '</div>' +
@@ -912,6 +913,12 @@
       return;
     }
     if (act === 'reply') { closeCtx(); openReply(row); return; }
+    if (act === 'img') {   /* v942g 318번 — 꾹 누른 말풍선을 선명한 PNG(2x)로 저장 — 기기 다운로드 + 자체 보관함 + 원본 글자 */
+      closeCtx();
+      S.lastAct = { type: 'img-save', id: S.ctx.id || row.getAttribute('data-id'), at: now() };
+      try { if (typeof window.rk318SaveBubbleAsImage === 'function') window.rk318SaveBubbleAsImage(row, { source: 'rk871-ctx' }); } catch (eImg) {}
+      return;
+    }
     if (act === 'select') {
       var same = S.selectedId === S.ctx.id;
       try { bubblesEl.querySelectorAll('.rk871-row.is-selected').forEach(function (r) { r.classList.remove('is-selected'); }); } catch (e) {}
