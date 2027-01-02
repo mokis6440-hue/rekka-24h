@@ -211,19 +211,25 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var ACT = { row: null, open: false, lpT: 0, sx: 0, sy: 0, drag: null, moved: false, suppressClickUntil: 0 };
   function msgText(row) {
-    try { var b = row.querySelector('.tr-bub'); return clean(b ? b.innerText : row.innerText); } catch (e) { return ''; }
+    try {
+      /* v942g 318번 — 말풍선 안의 «힌트·⋯» UI 글자(data-rk318-ui)를 빼고 답글 원본 글자만(복사·미리보기·답장에 UI 글자 섞임 0) */
+      if (window.__rkV942g && typeof window.__rkV942g.extractText === 'function') { var t0 = window.__rkV942g.extractText(row.querySelector('.tr-bub')); if (t0) return clean(t0); }
+      var b = row.querySelector('.tr-bub'); return clean(b ? b.innerText : row.innerText);
+    } catch (e) { return ''; }
   }
   function ensureActs() {
     var el = id('rk940Acts'); if (el) return el;
     el = document.createElement('div'); el.id = 'rk940Acts'; el.className = 'rk940-acts';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '말풍선 빠른 메뉴');
     el.innerHTML = '<div class="rk940-acts-hd" id="rk940ActsHd"></div>'
+      + '<button type="button" class="rk940-acts-imgbtn" data-rk940-act="img" data-rk318-ui="1"><span class="rk940-acts-imgic" aria-hidden="true">🖼️</span><b>이미지로 저장</b></button>'
       + '<div class="rk940-acts-row">'
       +   '<button type="button" data-rk940-act="copy"><b>복사</b></button>'
       +   '<button type="button" data-rk940-act="reply"><b>답장</b></button>'
       +   '<button type="button" data-rk940-act="big"><b>크게</b></button>'
       +   '<button type="button" data-rk940-act="del" class="is-del"><b>삭제</b></button>'
       + '</div>'
+      + '<p class="rk940-acts-note" data-rk318-ui="1">기기 갤러리(다운로드) + 앱 보관함에 저장되며, 기기 변경·캐시 삭제 시 보관함이 초기화될 수 있어요.</p>'
       + '<button type="button" class="rk940-acts-x" id="rk940ActsX">닫기</button>';
     (document.body || H).appendChild(el);
     el.addEventListener('click', function (e) {
@@ -263,6 +269,12 @@
     var row = ACT.row; if (!row) return false;
     var txt = msgText(row);
     S.bubble.lastAct = kind;
+    if (kind === 'img') {   /* v942g 318번 — 꾹 누른 말풍선을 선명한 PNG(2x)로 저장 — 기기 다운로드 + 자체 보관함 + PNG 속 원본 글자(유료 AI 0) */
+      S.bubble.acts.img = (S.bubble.acts.img || 0) + 1;
+      closeActs();
+      try { if (typeof window.rk318SaveBubbleAsImage === 'function') window.rk318SaveBubbleAsImage(row, { source: 'longpress' }); } catch (eImg) { logErr('img', eImg); }
+      return true;
+    }
     if (kind === 'copy') { copyText(txt); S.bubble.acts.copy++; quietToast('말풍선 글을 복사했어요'); }
     else if (kind === 'reply') {
       var inp = id('textInput');
@@ -296,8 +308,9 @@
       ACT.lpT = setTimeout(function () {
         if (!ACT.drag || ACT.moved) return;
         ACT.drag.locked = true;
+        S.bubble.lp = (S.bubble.lp || 0) + 1;
         openActs(ACT.drag.row);
-      }, 520);
+      }, 450);   /* v942g 318번 — 꾹 누르기 450ms 로 맞춤(기존 520) */
     }
     function move(x, y, ev) {
       var d = ACT.drag; if (!d) return;

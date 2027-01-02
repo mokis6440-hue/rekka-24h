@@ -17,7 +17,7 @@ import os, re, sys, json, posixpath
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'talk.html')
 BUNDLE_DIR = os.path.join(ROOT, 'assets', 'bundle')
-VER = 'v942f'
+VER = 'v942g'
 KEEP_SEPARATE = {'assets/rk-v930-253.js'}   # 새 버전 불빛 배지(따로 두고 계속 손보기 위함)
 
 TAG_RE = re.compile(r'<link\b[^>]*>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>', re.I)
@@ -133,7 +133,7 @@ def build():
         return 0
 
     os.makedirs(BUNDLE_DIR, exist_ok=True)
-    manifest = {'ver': VER, 'source_commit': '3e5efac+v942f', 'built_by': 'tools/build_bundle.py', 'bundles': []}
+    manifest = {'ver': VER, 'source_commit': '483bb5d+v942g', 'built_by': 'tools/build_bundle.py', 'bundles': []}
     edits = []    # (start, end, replacement)
     for p in plan:
         items = p['items']

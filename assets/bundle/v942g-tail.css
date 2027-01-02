@@ -1,4 +1,4 @@
-/* v942f-tail.css — v942f 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 85개 파일 보존 · 원래 순서 그대로 */
+/* v942g-tail.css — v942g 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 86개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.css ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -26650,4 +26650,167 @@ html.rk941-on .rk874-cic .rk941-mpin{ width: 28px; height: 32px; }
 .rk907-pin .rk941-mpin{ width: 18px; height: 18px; transform: rotate(45deg); }
 #rkV918App .v918-pin b .rk941-mpin, #rkV918Cust .v918-pin b .rk941-mpin{ width: 20px; height: 20px; display: block; margin: 0 auto; }
 .ol-pin .rk941-mpin{ width: 17px; height: 17px; transform: rotate(45deg); }
+
+
+/* ==== assets/rk-v942g-318.css ==== */
+/*! rk-v942g-318.css — 318번: 레키톡방 꾹 눌러 이미지 저장 + 특이사항·중요 안내 실선 테두리 강조 (로컬 전용 · 푸시·배포 없음)
+   · 정적인 얇은 실선(1.5px) 테두리 «한 겹»만 — 움직이는 불빛·파장·애니메이션 0
+     주간(밝은 창): rgba(37,99,235,.35) · 야간(검정 창): rgba(125,211,252,.55)
+   · 작은 힌트 «꾹 눌러 이미지 저장» 1줄 (연한 회색)
+   · 롱프레스/우클릭/⋯ 액션 바 · 토스트 · PC ⋯ 버튼 */
+
+/* ── ① 특이사항·중요 안내 말풍선 실선 강조 ─────────────────────────────── */
+/* 일반(기본) 규칙 */
+body #talkRoot #bubbles .tr-msg.ai > .tr-bub.rk318-emph{
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  box-shadow:0 4px 12px rgba(37,99,235,.10), inset 0 0 0 .5px rgba(37,99,235,.35) !important;
+  animation:none !important;
+  transition:none !important;
+}
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-msg.ai > .tr-bub.rk318-emph{
+  border:1.5px solid rgba(125,211,252,.55) !important;
+  box-shadow:0 4px 14px rgba(2,10,24,.38), inset 0 0 0 .5px rgba(125,211,252,.55) !important;
+}
+/* v855 주·야 말풍선 색 규칙(같은 !important · 더 높은 선택자)을 이기는 실제 적용 규칙 — 뒤에 로드되는 tail 이라 같은 급이면 이긴다 */
+html[data-rk855] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph,
+html[data-rk855] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph:not(.tr-bub-photo){
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  box-shadow:0 4px 12px rgba(37,99,235,.10), inset 0 0 0 .5px rgba(37,99,235,.35) !important;
+  animation:none !important;
+  transition:none !important;
+}
+html[data-rk855][data-rk846-theme="night"] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph,
+html[data-rk855][data-rk846-theme="night"] body #talkRoot #chatPane #bubbles .tr-msg.ai:not(.pending) > .tr-bub.rk318-emph:not(.tr-bub-photo){
+  border:1.5px solid rgba(125,211,252,.55) !important;
+  box-shadow:0 4px 14px rgba(2,10,24,.38), inset 0 0 0 .5px rgba(125,211,252,.55) !important;
+  animation:none !important;
+  transition:none !important;
+}
+/* rk71-min 미니멀 대화방(회색 말풍선 · border:0 !important · 선택자 5 id)에서도 실선 한 겹이 보이게 — 같은 5 id + 클래스로 최상위 */
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph:not(.tr-bub-photo){
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  box-shadow:0 4px 12px rgba(37,99,235,.10), inset 0 0 0 .5px rgba(37,99,235,.35) !important;
+  animation:none !important;
+  transition:none !important;
+}
+/* rk71-min 은 답글 글자색을 .tr-bub * 로 !important 고정 — 힌트만 연한 회색으로 지킨다 */
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph > .rk318-hint,
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph > .rk318-hint *{
+  color:#94a3b8 !important; -webkit-text-fill-color:#94a3b8 !important;
+}
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles .tr-msg.ai > .tr-bub.rk318-emph > .rk318-hint{
+  border-top:1px dashed rgba(148,163,184,.42) !important;
+}
+/* 작업중 대화방(#rk871) 말풍선도 같은 실선 한 겹 */
+#rk871Bubbles .rk871-row.ai .rk871-bub.rk318-emph{
+  border:1.5px solid rgba(37,99,235,.35) !important;
+  animation:none !important; transition:none !important;
+}
+html[data-rk846-theme="night"] #rk871Bubbles .rk871-row.ai .rk871-bub.rk318-emph{
+  border-color:rgba(125,211,252,.55) !important;
+}
+
+/* 작은 힌트 «꾹 눌러 이미지 저장» — 과하지 않게 연한 회색 1줄 */
+body #talkRoot #bubbles .tr-bub .rk318-hint,
+#rk871Bubbles .rk871-bub .rk318-hint{
+  display:flex; align-items:center; gap:5px; margin-top:7px; padding-top:6px;
+  border-top:1px dashed rgba(148,163,184,.34);
+  font-size:calc(10.5px * var(--chat-scale,1)); font-weight:700; letter-spacing:-.1px;
+  color:#94a3b8; line-height:1.2; white-space:nowrap; user-select:none; -webkit-user-select:none;
+}
+body #talkRoot #bubbles .tr-bub .rk318-hint svg{ width:13px; height:13px; flex:0 0 auto; opacity:.82; }
+html[data-rk846-theme="night"] body #talkRoot #bubbles .tr-bub .rk318-hint,
+html[data-rk846-theme="night"] #rk871Bubbles .rk871-bub .rk318-hint{
+  color:#8fa6c2; border-top-color:rgba(148,197,255,.22);
+}
+
+/* 꾹 누를 수 있는 말풍선 — 글자 선택·길게 누르기 콜아웃(전화번호/복사) 방해 최소 */
+body #talkRoot #bubbles .tr-bub.rk318-tap{ position:relative; -webkit-touch-callout:none; }
+#rk871Bubbles .rk871-bub.rk318-tap{ -webkit-touch-callout:none; }
+
+/* PC 보조 ⋯ 버튼 — 마우스 호버가 되는 PC 에서만 보인다(폰에서는 롱프레스) */
+.rk318-kebab{
+  display:none; position:absolute; top:-10px; right:-6px; width:28px; height:28px; padding:0;
+  border-radius:50%; border:1px solid rgba(148,163,184,.5); background:#ffffff; color:#475569;
+  font-family:inherit; font-size:16px; font-weight:900; line-height:1; cursor:pointer; z-index:3;
+  align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(15,23,42,.14);
+}
+@media (hover:hover) and (pointer:fine){
+  body #talkRoot #bubbles .tr-bub.rk318-tap:hover > .rk318-kebab,
+  .rk318-kebab:focus-visible{ display:flex; }
+}
+html[data-rk846-theme="night"] .rk318-kebab{ background:#17324d; color:#cfe6ff; border-color:rgba(125,211,252,.5); }
+
+/* ── ② 롱프레스 · 우클릭 · ⋯ 액션 바 ───────────────────────────────────── */
+#rk318Bar{
+  position:fixed; z-index:2147484; box-sizing:border-box;
+  width:min(348px, calc(100vw - 16px)); max-width:calc(100vw - 16px);
+  padding:10px 10px 9px; border-radius:16px;
+  background:#ffffff; border:1px solid rgba(37,99,235,.22);
+  box-shadow:0 12px 34px rgba(15,23,42,.24), 0 2px 8px rgba(15,23,42,.10);
+  font-family:'RK Pretendard','Pretendard','Noto Sans KR',system-ui,sans-serif; color:#0b2d4d;
+  text-align:left; letter-spacing:-.2px;
+  opacity:0; transform:translateY(4px); transition:opacity .12s ease, transform .12s ease;
+}
+#rk318Bar[hidden]{ display:none !important; }
+#rk318Bar.is-in{ opacity:1; transform:none; }
+#rk318Bar .rk318-bar-btns{ display:flex; align-items:center; gap:6px; }
+#rk318Bar .rk318-btn{
+  display:flex; align-items:center; justify-content:center; gap:6px; flex:0 0 auto;
+  min-height:46px; padding:0 12px; border-radius:12px;
+  border:1px solid rgba(148,163,184,.45); background:#f8fafc; color:#0b2d4d;
+  font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.2px; line-height:1.1;
+  cursor:pointer; white-space:nowrap; box-sizing:border-box;
+}
+#rk318Bar .rk318-btn:active{ transform:scale(.97); }
+#rk318Bar .rk318-btn-main{
+  flex:1 1 auto; min-width:0; border:0; color:#ffffff;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9);
+  box-shadow:0 5px 14px rgba(37,99,235,.32);
+}
+#rk318Bar .rk318-btn-main .rk318-ic{ font-size:17px; line-height:1; }
+#rk318Bar .rk318-btn-x{ width:40px; min-width:40px; padding:0; border-color:transparent; background:transparent; color:#64748b; font-size:15px; }
+#rk318Bar .rk318-note{
+  margin:8px 2px 0; font-size:11.5px; font-weight:600; line-height:1.45; color:#64748b;
+  letter-spacing:-.15px; word-break:keep-all; overflow-wrap:anywhere;
+}
+html[data-rk846-theme="night"] #rk318Bar{ background:#0f2136; border-color:rgba(125,211,252,.35); color:#eaf3ff; box-shadow:0 14px 36px rgba(0,0,0,.5); }
+html[data-rk846-theme="night"] #rk318Bar .rk318-btn{ background:#17324d; border-color:rgba(125,211,252,.35); color:#eaf3ff; }
+html[data-rk846-theme="night"] #rk318Bar .rk318-btn-main{ border:0; color:#ffffff; background:linear-gradient(135deg,#2563eb,#0ea5e9); }
+html[data-rk846-theme="night"] #rk318Bar .rk318-btn-x{ background:transparent; border-color:transparent; color:#9db3cc; }
+html[data-rk846-theme="night"] #rk318Bar .rk318-note{ color:#9db3cc; }
+
+/* ── ①-b 기존 «말풍선 꾹 누르기» 시트(#rk940Acts)에 이미지 저장을 통합 (영구 규칙 ⑬) ──
+     복사·답장·크게·삭제는 그대로 두고, 액션 바 맨 위에 [🖼️ 이미지로 저장] + 안내 1줄 */
+html.rk940-on #rk940Acts .rk940-acts-imgbtn{
+  width:100%; height:52px; margin:0 0 8px; padding:0 14px; flex-direction:row; gap:8px;
+  border:0; border-radius:14px; color:#ffffff; font-size:16px; font-weight:900; letter-spacing:-.2px;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9); box-shadow:0 6px 16px rgba(37,99,235,.30);
+}
+html.rk940-on #rk940Acts .rk940-acts-imgbtn b{ font-size:16px; }
+html.rk940-on #rk940Acts .rk940-acts-imgbtn .rk940-acts-imgic{ font-size:20px; line-height:1; }
+html.rk940-on #rk940Acts .rk940-acts-note{
+  margin:8px 4px 0; font-size:11.5px; font-weight:700; line-height:1.45; color:#64748b;
+  letter-spacing:-.15px; word-break:keep-all; overflow-wrap:anywhere; text-align:left;
+}
+
+/* 작업중 대화방 롱프레스 메뉴 — «이미지 저장» 버튼 4칸 균형(글자 1줄) */
+.rk871-ctx:has([data-rk318-ctx="1"]){ min-width:272px; max-width:328px; }
+.rk871-ctx-btn[data-rk318-ctx="1"]{ white-space:nowrap; font-size:11px; }
+
+/* ── ③ 토스트 ─────────────────────────────────────────────────────────── */
+#rk318Toast{
+  position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom, 0px)); z-index:2147484;
+  transform:translateX(-50%) translateY(6px); max-width:calc(100vw - 28px);
+  padding:10px 16px; border-radius:999px; box-sizing:border-box;
+  background:rgba(11,45,77,.95); color:#ffffff;
+  font-family:'RK Pretendard','Pretendard','Noto Sans KR',system-ui,sans-serif;
+  font-size:13px; font-weight:700; letter-spacing:-.2px; line-height:1.35; text-align:center; word-break:keep-all;
+  box-shadow:0 8px 22px rgba(15,23,42,.28); pointer-events:none;
+  opacity:0; transition:opacity .16s ease, transform .16s ease;
+}
+#rk318Toast[hidden]{ display:none !important; }
+#rk318Toast.is-on{ opacity:1; transform:translateX(-50%) translateY(0); }
+html[data-rk846-theme="night"] #rk318Toast{ background:rgba(18,49,76,.97); color:#eaf3ff; border:1px solid rgba(125,211,252,.35); }
 

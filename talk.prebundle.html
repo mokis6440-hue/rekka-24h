@@ -1915,5 +1915,8 @@ tick();})();</script>
 <!-- v942b — 309번(순서무작위 복합 견적 문의 규칙 가로채기 수리): talk-mode.js params.complexQuote 우회·matchGoNowCmd 양보 · rk-command-router-v848 윈치 사진 가로채기 해제 · rk-v904-hub 기본 요금표 양보 (서버 394판 연동 · 새 파일 추가 0) -->
 <!-- v942c — 309번 2차(실앱 검증 보정): talk-mode.js에 rk309AppComplexQuote 가드 — ① intent 호출 전 앱 빠른직답(__rk860t.fast)·날씨 명령(matchWeatherCmd)이 복합 견적 문의를 가로채지 않음 ② AI 답이 intent:quote 로 와도 로컬 quoteEstimateReply 재계산·aiActRes 적용으로 덮어쓰지 않고 Worker 394판 AI 7줄 카드 답을 그대로 표시 (새 파일 추가 0) -->
 <!-- v942d — 309번 3차(실앱 보정): rk309CQ(rk309AppComplexQuote) 가드에 «요금표 열기» 매처(matchDocSetOpenCmd/ReopenCmd/DocSetCmd)·배경효과 매처(matchBgFxCmd)까지 포함 — Q2 «비 오는…»·Q4 «요금표 만들어줘»가 로컬 화면 열기로 가로채이지 않고 /api/intent→Worker 394판 AI 7줄 카드로 (새 파일 추가 0) -->
+<!-- v942g — 318번: 레키톡방 꾹 눌러(롱프레스 450ms)·우클릭·⋯ «이미지로 저장»(Canvas 2D 2x 선명한 PNG · 긴 글 자동 높이 · 주간/야간 자동 · 기기 다운로드 + 자체 보관함 + PNG 속 원본 글자) · 특이사항·중요 안내 말풍선 얇은 실선(1.5px) 한 겹 강조 + «꾹 눌러 이미지 저장» 힌트 · 말/글 «이거 저장해 줘» 즉시 저장 → rk-v942g-318.css · js -->
+<link rel="stylesheet" href="assets/rk-v942g-318.css?v=942g">
+<script src="assets/rk-v942g-318.js?v=942g"></script>
 </body>
 </html>
