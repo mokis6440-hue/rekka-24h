@@ -11,7 +11,8 @@
    ══════════════════════════════════════════════════════════════════════════════ */
 
 /* ── 전체 오버레이 그릇 ───────────────────────────────────────────────── */
-.ct-cam{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:inherit}
+/* v942 — 카메라는 여는 첫 프레임부터 맨 위 1겹(z 100040 · 전 60 이라 홈 구슬·음성방이 위로 보였다) */
+.ct-cam{position:fixed;inset:0;z-index:100040;pointer-events:none;font-family:inherit}
 .ct-cam[hidden]{display:none!important}
 
 /* 방금 보던 톡방·지도 위에 깔리는 은은한 블러 유리 막 */

@@ -378,47 +378,14 @@
   function closeHt() { var m = id('rk925HtModal'); if (m) m.hidden = true; }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     S4. 카메라 스트림 ended/빈 스트림 → 자동 getUserMedia 재요청 복구
-     — 앨범 선택·화면 전환·CCTV 전환 뒤 트랙이 ended 되면 cam_no_stream 이 뜨고 화면이 멈추던 문제
-     ══════════════════════════════════════════════════════════════════════════ */
-  var camWatch = { track: null, lastTry: 0, busy: false, holdUntil: 0 };
-  function camRecover(reason) {
-    try {
-      var T = window.__talkCam; if (!T || !T.state || !T.isOpen()) return false;
-      var st = T.state;
-      if (!st.open || st.streamOff) return false;
-      if (T.hasLiveStream && T.hasLiveStream()) return false;
-      var t = now();
-      if (camWatch.busy || (t - camWatch.lastTry) < 1200 || (camWatch.holdUntil && t < camWatch.holdUntil)) return false;
-      if (st.openedAt && (t - st.openedAt) < 2200) return false;   /* 첫 getUserMedia 응답 대기 시간 */
-      camWatch.busy = true; camWatch.lastTry = t; camWatch.holdUntil = t + 1800;
-      st.streamOff = true;                                         /* cam_no_stream 감시 잠시 끔 */
-      try { if (st.stream) st.stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e0) {} }); } catch (e1) {}
-      st.stream = null; st.track = null;
-      try { T.reshoot(); } catch (e2) { try { st.streamOff = false; } catch (e3) {} }
-      S.camRecover++;
-      try { window.__rk925CamRecover = { n: S.camRecover, reason: reason || '', at: now() }; } catch (e4) {}
-      setTimeout(function () { camWatch.busy = false; }, 500);
-      return true;
-    } catch (e) { camWatch.busy = false; logErr('camRecover', e); return false; }
-  }
-  function camTick() {
-    try {
-      var T = window.__talkCam;
-      if (!T || !T.state || !T.isOpen()) { camWatch.track = null; return; }
-      var st = T.state;
-      if (st.track && st.track !== camWatch.track) {
-        camWatch.track = st.track;
-        try {
-          st.track.addEventListener('ended', function () {
-            camWatch.track = null;
-            setTimeout(function () { camRecover('ended'); }, 40);
-          });
-        } catch (e0) {}
-      }
-      if (st.open && !st.streamOff && T.hasLiveStream && !T.hasLiveStream()) camRecover('poll');
-    } catch (e) { logErr('camTick', e); }
-  }
+     v942 제거 — S4 «카메라 스트림 복구 루프»(camWatch · camRecover · camTick)를 통째로 걷어냈다.
+     · 100ms 마다 돌며 «라이브 스트림이 없다» → 트랙 stop → reshoot → getUserMedia 재요청 을 되풀이했고,
+       카메라를 연 직후(openedAt 이 늘 0)에는 바로 돌아서 한 번 누를 때 getUserMedia 가 2~3개 동시에 걸렸다.
+       → 중복 스트림 경합 · cam_no_stream · 화면 깜박임의 진원지.
+     · 지금 카메라 스트림을 여는 곳은 rk-talk-cam-v803 startCamera() 한 곳뿐이고(요청 진행 중이면 다시 부르지 않음),
+       실패하면 camFail() 안내가 그 자리에서 뜨고 [다시 열기]는 사용자가 직접 누른다(자동 복구 루프 없음).
+     · 남긴 것: 상태 표시용 숫자 S.camRecover(=항상 0) · window.__rkV925.camTick(아무 일도 안 하는 빈 함수 — 옛 호출부 호환) ══════════════════════════════════════════════════════════ */
+  function camTick() { /* v942 — 빈 함수(옛 복구 루프 삭제) */ }
 
   /* ══════════════════════════════════════════════════════════════════════════
      공통 이벤트 · 틱
@@ -446,9 +413,9 @@
   }, true);
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) setTimeout(function () { try { camTick(); } catch (e0) {} cleanHomeTalk(); }, 150);
+    if (!document.hidden) setTimeout(function () { cleanHomeTalk(); }, 150);   /* v942 — camTick 복구 루프 삭제 */
   });
-  window.addEventListener('pageshow', function () { setTimeout(function () { try { camTick(); } catch (e0) {} }, 200); });
+  window.addEventListener('pageshow', function () { /* v942 — camTick 복구 루프 삭제 */ });
 
   function tick() {
     S.ticks++;
@@ -457,7 +424,7 @@
     try { if (id('rkHubHubBody')) { buildAdminBox(); paintAdminBox(); } } catch (e1) {}
     try { syncGonowAttr(); } catch (e2) {}
     try { syncFlowNotice(); } catch (e3) {}
-    try { camTick(); } catch (e4) {}
+    /* v942 — camTick() 복구 루프 호출 삭제 */
   }
   /* v938 — 숨은 관리자 진입로(손님 화면에는 노출 0): URL ?admin=1 · «내 정보» 제목 5연타 → 전체 메뉴 🔒 관리자 PIN 화면 */
   function openHiddenAdminLock() {
@@ -489,8 +456,7 @@
     armHiddenAdminEntry();
     try { setInterval(tick, 300); } catch (e0) {}
     try { setInterval(armHiddenAdminEntry, 900); } catch (e1a) {}
-    /* 스트림 감시는 더 촘촘하게(100ms) — cam_no_stream 경고가 뜨기 전에 자동 복구 */
-    try { setInterval(camTick, 100); } catch (e1) {}
+    /* v942 — 카메라 복구 감시 setInterval(camTick,100) 삭제(자동 재요청 루프 없음) */
     setTimeout(tick, 600); setTimeout(tick, 1400); setTimeout(tick, 2600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

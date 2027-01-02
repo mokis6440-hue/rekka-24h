@@ -7550,6 +7550,8 @@
       if (state.rec || state.thinking || state.busy || state.speaking) return;
       if (recState.stopping) { scheduleContinuous(180); return; }
       if (document.activeElement === textInput) return;   /* 글자 입력 중엔 방해하지 않는다 */
+      /* v942 — 만능 카메라 전체 화면이 떠 있는 동안에는 연속 듣기를 깨우지 않는다(마이크·카메라 경합 0 · 닫으면 resumeCont 가 이어 듣는다) */
+      try { var _ct942 = document.getElementById('ctCam'); if (_ct942 && !_ct942.hidden && _ct942.getAttribute('data-mode') === 'full') return; } catch (eCam942) {}
       if (mediaPlayingForVoice()) { lockContinuousForMedia(); return; }
       startRec();
       vfbWatchArm();   /* v807g ② — 4초 안에 듣기가 실제로 시작되지 않으면 끊김 확정 */
@@ -8690,8 +8692,17 @@
     });
   } catch (ePwV) {}
 
+  function resumeCont() {
+    /* v942 — 카메라를 닫았을 때 «말로 다 한다» 연속 듣기를 바로 이어 듣는다 */
+    if (!state.continuous) return false;
+    if (state.rec || state.thinking || state.busy || state.speaking) return false;
+    scheduleContinuous(recState.stopping ? 300 : 220);
+    return true;
+  }
   async function startRec() {
     if (state.rec || state.thinking || recState.stopping) return;
+    /* v942 — 만능 카메라 전체 화면 중에는 마이크를 잡지 않는다(카메라 스트림과의 경합 차단) */
+    try { var _ct942r = document.getElementById('ctCam'); if (_ct942r && !_ct942r.hidden && _ct942r.getAttribute('data-mode') === 'full') return; } catch (eCam942r) {}
     state.contMusicLock = false;   /* v810 — 사용자가 [톡으로 말하기] 1탭으로 연 턴은 음악 잠금을 품 */
     try { window.__talkContMusicLocked = false; } catch (eSt0) {}
     state.started = true;   /* v805 — 발화 시작 = 첫 화면 종료 · 타자기 정지 */
@@ -28292,7 +28303,7 @@
     updateMapCoord: updateMapCoord, copyMapCoord: copyMapCoord, mapZoomStep: mapZoomStep, matchLocCoordCmd: matchLocCoordCmd,
     recState: recState,
     startRec: startRec, stopRec: stopRec, speak: speak, stopSpeak: stopSpeak,
-    setContinuous: setContinuous, voiceStackPush: rkVoicePush, voiceStackRemove: rkVoiceRemove, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
+    setContinuous: setContinuous, resumeCont: resumeCont, voiceStackPush: rkVoicePush, voiceStackRemove: rkVoiceRemove, matchScreenCmd: matchScreenCmd, applyScreenCmd: applyScreenCmd,
     applySize: applySize, kbApply: applyKbOpen, isKbOpen: function () { return !!kbState; },
     matchChatClearCmd: matchChatClearCmd, clearChatRoom: clearChatRoom, clearChatStorage: clearChatStorage,
     matchChatRestoreCmd: matchChatRestoreCmd, restoreChatBackup: restoreChatBackup, saveChatBackup: saveChatBackup, CHAT_UNDO_KEY: CHAT_UNDO_KEY,

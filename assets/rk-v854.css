@@ -230,8 +230,7 @@ html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel #rk82
 /* ──────────────────────────────────────────────────────────────────────────────
    [6] 우상단 미니 창 — 42% × 34% (유튜브만 16:9) · 탭하면 100% 확대
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk854] body #talkRoot .tr-view.rk854-mini,
-html[data-rk854] body #ctCam.rk854-mini{
+html[data-rk854] body #talkRoot .tr-view.rk854-mini{
   position: fixed !important;
   left: auto !important; right: 6px !important;
   top: 52px !important; bottom: auto !important;
@@ -254,32 +253,9 @@ html[data-rk854] body #talkRoot .tr-view.rk854-mini::after{
   font-size: 9.5px !important; font-weight: 800 !important; letter-spacing: -.2px !important;
   -webkit-backdrop-filter: blur(6px) !important; backdrop-filter: blur(6px) !important;
 }
-/* 미니 카메라 — 영상 미리보기만 (탭 = 100% 확대) */
-html[data-rk854] body #ctCam.rk854-mini{ z-index: 970 !important; }
-html[data-rk854] body #ctCam.rk854-mini #rk853ModeTabs,
-html[data-rk854] body #ctCam.rk854-mini #rk853AnaTab,
-html[data-rk854] body #ctCam.rk854-mini #rk844Bar,
-html[data-rk854] body #ctCam.rk854-mini #rk847MemoBar,
-html[data-rk854] body #ctCam.rk854-mini #ctCamAnaPanel,
-html[data-rk854] body #ctCam.rk854-mini #ctCamBack,
-html[data-rk854] body #ctCam.rk854-mini #rkOExtra,
-html[data-rk854] body #ctCam.rk854-mini #ctCamTop .ct-top-meta,
-html[data-rk854] body #ctCam.rk854-mini #ctCamPurpose,
-html[data-rk854] body #ctCam.rk854-mini #rkOCrumb,
-html[data-rk854] body #ctCam.rk854-mini #ctCamShutter{ display: none !important; }
-html[data-rk854] body #ctCam.rk854-mini #ctCamTop{
-  top: 0 !important; left: 0 !important; right: 0 !important; height: 28px !important; min-height: 28px !important;
-  padding: 1px 5px !important; background: rgba(15,23,42,.42) !important; border-radius: 16px 16px 0 0 !important;
-}
-html[data-rk854] body #ctCam.rk854-mini::after{
-  content: '탭하면 크게' !important; position: absolute !important; left: 0 !important; right: 0 !important; bottom: 8px !important;
-  z-index: 80 !important; text-align: center !important; pointer-events: none !important;
-  font-size: 10.5px !important; font-weight: 900 !important; color: #fff !important;
-  text-shadow: 0 1px 4px rgba(2,12,36,.85) !important;
-}
+/* v942 삭제 — «미니 카메라»(#ctCam.rk854-mini · z 970) 규칙 전부 제거: 카메라는 항상 100% 전체 화면 1겹 */
 /* 키보드가 올라오면 미니 창 자동 숨김 */
-html[data-rk854][data-rk854-minikb="1"] body #talkRoot .tr-view.rk854-mini,
-html[data-rk854][data-rk854-minikb="1"] body #ctCam.rk854-mini{ visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+html[data-rk854][data-rk854-minikb="1"] body #talkRoot .tr-view.rk854-mini{ visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 
 /* ──────────────────────────────────────────────────────────────────────────────
    [7] 내 현장 사진첩 (IndexedDB) — 바텀 시트

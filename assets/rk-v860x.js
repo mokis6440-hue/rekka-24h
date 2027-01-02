@@ -898,7 +898,9 @@
     try {
       if (window.__talkCam && window.__talkCam.hasLiveStream && !window.__talkCam.hasLiveStream()) {
         var S = window.__talkCam.state || {};
-        if (S.open && !S.streamOff && (now() - (S.openedAt || 0) > 2500)) logUiErr('cam_no_stream', '카메라 권한을 확인하거나 잠깐 뒤 다시 눌러 주세요 — 앨범에서 고르기로 사진을 고를 수 있어요');
+        var gumX = Math.max(S.openedAt || 0, S.gumAt || 0);
+        /* v942 — 카메라 준비 요청이 아직 진행 중(gumPending)이면 오류로 말하지 않고, 유예도 마지막 요청 시각 기준 6초 */
+        if (S.open && !S.streamOff && !S.gumPending && gumX && (now() - gumX > 6000)) logUiErr('cam_no_stream', '카메라 권한을 확인하거나 잠깐 뒤 다시 눌러 주세요 — 앨범에서 고르기로 사진을 고를 수 있어요');
       }
     } catch (e2) {}
   }

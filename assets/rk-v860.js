@@ -1463,7 +1463,6 @@
       tickMicBuffer();
       roomStayTick();
       silenceTick();
-      camGuardTick();
       tickTfsGuard();
       dsTabTick();
       cctvSheetExitTick();
@@ -1711,14 +1710,8 @@
     if (nn - SIL.lastAct >= silenceMsNow()) silenceStop('silence');
   }
 
-  /* ② 만능 카메라 — 미니 창 없이 항상 100% (탭하면 크게 미니 창이 홈·톡방 글을 덮지 않는다) */
-  function camGuardTick() {
-    if (document.documentElement.getAttribute('data-rk854-mini') === 'camera') {
-      try { if (window.__rk854 && window.__rk854.miniExpand) window.__rk854.miniExpand(); } catch (e0) {}
-      try { qa('.rk854-mini').forEach(function (e) { if (e.id === 'ctCam') e.classList.remove('rk854-mini'); }); } catch (e1) {}
-      try { window.__rk860CamMiniBlocked = (window.__rk860CamMiniBlocked || 0) + 1; } catch (e2) {}
-    }
-  }
+  /* v942 삭제 — camGuardTick(카메라 미니 창을 180ms 마다 도로 펴던 맞대응 루프) 삭제.
+     애초에 rk-v854 miniTick 이 카메라를 미니 창으로 만들지 않으므로(그 분기 삭제) 필요 없다. */
 
   /* ③ 개별 CCTV 전체화면 — «연결 중…» 검은 화면에서 멈추면 재연결/폴백 안내(영원히 멈춤 0) */
   function tfsMsNow() {

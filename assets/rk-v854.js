@@ -174,8 +174,8 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var MINI_VIEWS = { youtube: 1, naver: 1, docset: 1 };   /* v860 2차 (#189702) — 경로 지도는 처음부터 100% 큰 화면(미니 창 제외) */
   function camOpenNow() { try { return !!(window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()); } catch (e) { return false; } }
+  /* v942 — «카메라 미니 창» 코드 삭제: miniEl('camera') → id('ctCam') 분기 삭제(카메라는 미니 창 대상이 아니다) */
   function miniEl(key) {
-    if (key === 'camera') return id('ctCam');
     return q('#talkRoot .tr-view-' + key + '.is-on') || q('#talkRoot .tr-view-' + key);
   }
   function miniClearClasses() {
@@ -184,11 +184,12 @@
   function miniTick() {
     var view = viewNow();
     var cam = camOpenNow();
-    if (!cam) S.expanded.camera = false;
     if (view === 'home' && !cam) { S.expanded = {}; }
     var want = '';
-    if (cam) { if (S.inChat && !S.expanded.camera) want = 'camera'; }
-    else if (view && view !== 'home' && S.inChat && MINI_VIEWS[view] && !S.expanded[view]) want = view;
+    /* v942 — «카메라를 rk854-mini(오른쪽 위 작은 창 · z 970)로 줄이던» 분기를 삭제했다.
+       (전에는 톡방에서 카메라를 열면 여기서 rk854-mini 를 붙였고, rk-v860 camGuardTick 이 180ms 마다 도로 펐다
+        → 카메라 ⇄ 톡방이 번쩍였다. 카메라는 항상 100% 전체 화면 1겹) */
+    if (!cam && view && view !== 'home' && S.inChat && MINI_VIEWS[view] && !S.expanded[view]) want = view;
 
     if (want !== S.mini) {
       miniClearClasses();
