@@ -16690,6 +16690,7 @@ html[data-rk67="1"] #dvSheet,
 html[data-rk67="1"] #dvSheetBd { display: none !important; }
 
 /* 지도 터치 → 접수 카드가 하단 한 줄 칩으로 접히고 지도 100% 확장 */
+html[data-rk67="1"][data-rk907-map="1"] body #rk67 #rk67Card,
 html[data-rk907-map="1"] #rk67Card { display: none !important; }
 html[data-rk907-map="1"] #rk67Back { display: none !important; }
 html[data-rk907-map="1"] #goNow .gn-map-inner { transform: translateY(0px) !important; }
@@ -18171,7 +18172,8 @@ html[data-rk67="1"] #rk914HomeAll { display: none !important; }
 #rk101Vault #rk101AddPop button { font-size: 16px !important; min-height: 52px !important; }
 
 /* ══ 154. 접수 마법사(#rk67) — 지도 3 : 버튼·안내 7 꽉 채우기 ═══════════════ */
-html[data-rk67="1"] body #rk67 #rk67Card {
+/* 300번 — 지도 100%(data-rk907-map) 로 접힌 동안은 카드를 펼치지 않는다 (rk-v907-dispatch.css 지도 모드 규칙이 이기게) */
+html[data-rk67="1"]:not([data-rk907-map="1"]) body #rk67 #rk67Card {
   top: 30vh !important; bottom: 0 !important; height: 70vh !important; max-height: none !important;
   padding: 14px 14px calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important; flex-direction: column !important; box-sizing: border-box !important;
@@ -25758,7 +25760,8 @@ html[data-rk67="1"] body #rk67 #rk67ModeCall { border-color: #e2e8f0 !important;
 html[data-rk67="1"] body #rk67 #rk67ModeCall span { color: #334155 !important; -webkit-text-fill-color: #334155 !important; }
 
 /* 선택 후 입력 화면 — 널찍하게: 4버튼 없음 + 빨간 오류 떠도 잘림/찌그러짐 0 */
-html[data-rk67="1"] body #rk67 #rk67Card { display: flex !important; flex-direction: column !important; }
+/* 300번 — 지도 100%(data-rk907-map) 로 접힌 동안은 카드를 펼치지 않는다 (rk-v907-dispatch.css 지도 모드 규칙이 이기게) */
+html[data-rk67="1"]:not([data-rk907-map="1"]) body #rk67 #rk67Card { display: flex !important; flex-direction: column !important; }
 html[data-rk67="1"] body #rk67 #rk67Body {
   flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important;
   display: flex !important; flex-direction: column !important;

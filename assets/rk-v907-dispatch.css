@@ -55,6 +55,7 @@ html[data-rk67="1"] #dvSheet,
 html[data-rk67="1"] #dvSheetBd { display: none !important; }
 
 /* 지도 터치 → 접수 카드가 하단 한 줄 칩으로 접히고 지도 100% 확장 */
+html[data-rk67="1"][data-rk907-map="1"] body #rk67 #rk67Card,
 html[data-rk907-map="1"] #rk67Card { display: none !important; }
 html[data-rk907-map="1"] #rk67Back { display: none !important; }
 html[data-rk907-map="1"] #goNow .gn-map-inner { transform: translateY(0px) !important; }
