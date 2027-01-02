@@ -59,7 +59,8 @@
     try {
       var b = D.querySelector('script[src*="assets/bundle/"][src*="-app.js"]') || D.querySelector('script[src*="assets/bundle/"]');
       var u = b && b.getAttribute('src') || '';
-      var mm = /[?&]v=(\d+)/.exec(u);
+      /* v943b — 버전 문자열이 영숫자(v943b)여도 그대로 읽는다(구 \d+ 는 v943b 를 v943 으로 잘라 rk-ver.txt 와 달라 늘 «새 버전» 배지가 떴다) */
+      var mm = /[?&]v=([0-9A-Za-z._-]+)/.exec(u);
       if (mm) return 'v' + mm[1];
       var m2 = /v(\d+)-/.exec(u);
       if (m2) return 'v' + m2[1];
