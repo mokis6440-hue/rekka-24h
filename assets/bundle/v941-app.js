@@ -1,4 +1,4 @@
-/* v940-app.js — v940 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 80개 파일 보존 · 원래 순서 그대로 */
+/* v941-app.js — v941 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -12455,6 +12455,55 @@
 
 ;
 
+/* ==== assets/rk-v941-pins.js ==== */
+/*! rk-v941-pins.js — #260649 지도 «P»·옛 이모지 핀 → 최신형 컬러 SVG 지도 핀
+   · 지도(알짜 포털 rk874 · 바로출동 rk907 · 관제 지도 rk918 · 온링크 onelink)의 핀에서
+     옛 OS 이모지(🅿️ 🔧 🛠️ 🍚 🎥 🛞 ⛽ ☕ 🚗 🚛 📹)를 전부 걷어내고
+     «물방울 지도 핀(그라데이션) + 흰 원 + 컬러 픽토그램» SVG 로 교체한다.
+   · 사용: RK941Pin.svg('parking') → '<svg class="rk941-mpin" viewBox="0 0 28 34">…</svg>'
+   검증: window.RK941Pin.kinds() */
+(function () {
+  'use strict';
+  if (window.RK941Pin && window.RK941Pin.ver === '941') return;
+  var V = '941';
+
+  var DEF = {
+    /* key: [grad1, grad2, inner svg (24x24 viewbox 기준 좌표계 아님 → 28x34 핀 안 24×24 원 중심 14,12.6) ] */
+    repair:  ['#60a5fa', '#2563eb', '<path d="M18.6 8.1a3.5 3.5 0 0 0-4.6 4.4l-4.1 4.1a1.3 1.3 0 1 0 1.8 1.8l4.1-4.1a3.5 3.5 0 0 0 4.4-4.6l-1.9 1.9-1.7-.4-.4-1.7z" fill="#1d4ed8"/>'],
+    ppanggu: ['#fbbf24', '#d97706', '<circle cx="14" cy="12.6" r="5.4" fill="#78350f"/><circle cx="14" cy="12.6" r="2.7" fill="#fde68a"/><circle cx="14" cy="12.6" r="1" fill="#78350f"/>'],
+    tire:    ['#94a3b8', '#334155', '<circle cx="14" cy="12.6" r="5.6" fill="#0f172a"/><circle cx="14" cy="12.6" r="2.9" fill="#e2e8f0"/><circle cx="14" cy="12.6" r="1.1" fill="#475569"/>'],
+    parking: ['#38bdf8', '#1d4ed8', '<path d="M11.3 8.2h3.9c2.7 0 4.4 1.5 4.4 3.8 0 2.4-1.7 3.9-4.4 3.9h-1.8v2.5h-2.1V8.2zm2.1 5.8h1.6c1.5 0 2.4-.7 2.4-2s-.9-2-2.4-2h-1.6z" fill="#1d4ed8"/>'],
+    bapjip:  ['#fb923c', '#ea580c', '<path d="M8.2 13.6h11.6c0 3.3-2.5 5.6-5.8 5.6s-5.8-2.3-5.8-5.6z" fill="#c2410c"/><path d="M9.7 13.4c0-2.4 1.9-4 4.3-4s4.3 1.6 4.3 4z" fill="#fef3c7"/>'],
+    cctv:    ['#34d399', '#0f766e', '<rect x="8" y="9.4" width="10.2" height="7" rx="2" fill="#0f766e"/><path d="M18.2 11.6l2.6-1.8v6l-2.6-1.8z" fill="#0f766e"/><circle cx="12.6" cy="12.9" r="1.9" fill="#fff"/><circle cx="12.6" cy="12.9" r=".8" fill="#0f766e"/>'],
+    fuel:    ['#fdba74', '#ea580c', '<rect x="9.2" y="8.2" width="6.6" height="10.6" rx="1.5" fill="#c2410c"/><rect x="10.8" y="10" width="3.4" height="2.6" rx=".6" fill="#fff"/><path d="M15.8 11.4h1.4a1.3 1.3 0 0 1 1.3 1.3v3.1a1.1 1.1 0 0 0 2.2 0v-3.6l-1.6-1.6" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'],
+    rest:    ['#c4b5fd', '#7c3aed', '<path d="M9.2 10.6h8.8v4.9a3.3 3.3 0 0 1-3.3 3.3h-2.2a3.3 3.3 0 0 1-3.3-3.3z" fill="#5b21b6"/><path d="M18 11.8h1a1.9 1.9 0 0 1 0 3.8h-1" fill="none" stroke="#5b21b6" stroke-width="1.4"/><path d="M11.4 8.8c.6-.6.6-1.2 0-1.8M13.9 8.8c.6-.6.6-1.2 0-1.8" fill="none" stroke="#8b5cf6" stroke-width="1.2" stroke-linecap="round"/>'],
+    car:     ['#60a5fa', '#1d4ed8', '<path d="M8.4 14.4l1.5-3.3a1.4 1.4 0 0 1 1.3-.8h5.6a1.4 1.4 0 0 1 1.3.8l1.5 3.3v3.4a.8.8 0 0 1-.8.8h-.9a.8.8 0 0 1-.8-.8v-.7h-7v.7a.8.8 0 0 1-.8.8h-.9a.8.8 0 0 1-.8-.8z" fill="#1d4ed8"/><path d="M10.5 12.6h7l-.9-1.9a.6.6 0 0 0-.6-.4h-4a.6.6 0 0 0-.6.4z" fill="#dbeafe"/><circle cx="10.9" cy="15.1" r="1" fill="#fde68a"/><circle cx="17.1" cy="15.1" r="1" fill="#fde68a"/>'],
+    truck:   ['#34d399', '#047857', '<path d="M8 10.4h6.4v6.6H8z" fill="#065f46"/><path d="M14.4 12.2h2.4l2 2.2v2.6h-4.4z" fill="#047857"/><circle cx="10.4" cy="17.4" r="1.4" fill="#0f172a"/><circle cx="16.6" cy="17.4" r="1.4" fill="#0f172a"/>'],
+    tow:     ['#fb7185', '#be123c', '<path d="M8.4 15.8h7.6l2.8-4.6h-3.6l-.9 1.6h-2" fill="none" stroke="#9f1239" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11.2h4.4" stroke="#9f1239" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="17.6" r="1.5" fill="#0f172a"/><circle cx="17" cy="17.6" r="1.5" fill="#0f172a"/>']
+  };
+  var ALIAS = { cctv: 'cctv', camera: 'cctv', video: 'cctv', parking: 'parking', p: 'parking', repair: 'repair', fix: 'repair', wrench: 'repair', ppanggu: 'ppanggu', tire: 'tire', fuel: 'fuel', rest: 'rest', coffee: 'rest', bapjip: 'bapjip', food: 'bapjip', car: 'car', cust: 'car', truck: 'truck', drv: 'truck', tow: 'tow', driver: 'truck' };
+
+  function svg(kind, cls) {
+    var k = ALIAS[String(kind || '').toLowerCase()] || 'parking';
+    var d = DEF[k] || DEF.parking;
+    var gid = 'rk941pg-' + k;
+    return '<svg class="rk941-mpin' + (cls ? ' ' + cls : '') + '" viewBox="0 0 28 34" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + d[0] + '"/><stop offset="1" stop-color="' + d[1] + '"/></linearGradient></defs>'
+      + '<path d="M14 1.4c-6.8 0-12.3 5-12.3 11.4 0 8.4 11 19.7 12 20.8.1.1.2.2.3.2s.2-.1.3-.2c1-1.1 12-12.4 12-20.8 0-6.4-5.5-11.4-12.3-11.4z" fill="url(#' + gid + ')" stroke="#ffffff" stroke-width="1.7"/>'
+      + '<circle cx="14" cy="12.7" r="8" fill="#ffffff"/>'
+      + d[2]
+      + '</svg>';
+  }
+  /* 옛 이모지가 들어오면 같은 뜻의 컬러 핀으로 바꿔 준다(전수 교체 안전망) */
+  var EMO_TO_KIND = { '🅿️': 'parking', '🅿': 'parking', '🔧': 'repair', '🛠️': 'ppanggu', '🛠': 'ppanggu', '🛞': 'tire', '⛽': 'fuel', '☕': 'rest', '🍚': 'bapjip', '🎥': 'cctv', '📹': 'cctv', '🚗': 'car', '🚛': 'truck', '🚚': 'truck', '🚨': 'tow', '🆘': 'tow' };
+  function isEmoji(s) { return !!EMO_TO_KIND[String(s || '').trim()]; }
+  function svgFor(s) { var e = String(s || '').trim(); return svg(EMO_TO_KIND[e] || e); }
+
+  window.RK941Pin = { ver: V, svg: svg, svgFor: svgFor, isEmoji: isEmoji, kinds: function () { return Object.keys(DEF); } };
+})();
+
+;
+
 /* ==== assets/rk-v874-portal-pins.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════
    rk-v874-portal-pins.js — 80번 레키로드뷰 «화물·렉카 알짜 특화 포털» 레이어 (v874 · 로컬 미리보기)
@@ -12482,20 +12531,23 @@
   var DEFAULT_POS = { lat: 37.3345, lng: 126.8636, name: '현위치' };
 
   /* 5종 핀 — 모의 핀 데이터(실공공 API 연동 전 프리뷰) · 중심점 기준 오프셋(위/경도 도) */
+  /* v941 (#260649) — 지도 «P»(🅿️) 등 옛 OS 이모지 핀 → 최신형 컬러 SVG 지도 핀(RK941Pin) */
+  var P941 = (window.RK941Pin && window.RK941Pin.svg) ? window.RK941Pin : { svg: function () { return ''; } };
+  function pinIc(k) { return P941.svg(k); }
   var PIN_DEFS = {
     truck: [
-      { key: 'repair',  type: '대형차 정비공장',  ic: '🔧', name: '대형차 1급 정비공장', info: '영업중 · 주차 가능', sub: '5t 이상 리프트 · 24시 견인 입고', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
-      { key: 'ppanggu', type: '출장 빵구',        ic: '🛠️', name: '24시 화물 출장 빵구', info: '영업중 · 현장 출장', sub: '화물차 타이어·휠 강변 출장', addr: '수도권 동부 출장 권역', dLat: 0.0090, dLng: 0.0010 },
-      { key: 'parking', type: '화물 주차/휴게소', ic: '🅿️', name: '목감 화물 휴게소', info: '24시간 · 대형 주차 20대', sub: '샤워·수면실 · 화물차 전용', addr: '서해안선 목감 방면', dLat: 0.0050, dLng: 0.0160 },
-      { key: 'bapjip',  type: '기사님 밥집',      ic: '🍚', name: '기사님 백반집', info: '영업중 · 대형차 주차 가능', sub: '24시간 조기 · 공기밥 무한', addr: '시흥 계수동 골목 입구', dLat: -0.0075, dLng: 0.0060 },
-      { key: 'cctv',    type: '실시간 전방 CCTV', ic: '🎥', name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
+      { key: 'repair',  type: '대형차 정비공장',  ic: pinIc('repair'), name: '대형차 1급 정비공장', info: '영업중 · 주차 가능', sub: '5t 이상 리프트 · 24시 견인 입고', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
+      { key: 'ppanggu', type: '출장 빵구',        ic: pinIc('ppanggu'), name: '24시 화물 출장 빵구', info: '영업중 · 현장 출장', sub: '화물차 타이어·휠 강변 출장', addr: '수도권 동부 출장 권역', dLat: 0.0090, dLng: 0.0010 },
+      { key: 'parking', type: '화물 주차/휴게소', ic: pinIc('parking'), name: '목감 화물 휴게소', info: '24시간 · 대형 주차 20대', sub: '샤워·수면실 · 화물차 전용', addr: '서해안선 목감 방면', dLat: 0.0050, dLng: 0.0160 },
+      { key: 'bapjip',  type: '기사님 밥집',      ic: pinIc('bapjip'), name: '기사님 백반집', info: '영업중 · 대형차 주차 가능', sub: '24시간 조기 · 공기밥 무한', addr: '시흥 계수동 골목 입구', dLat: -0.0075, dLng: 0.0060 },
+      { key: 'cctv',    type: '실시간 전방 CCTV', ic: pinIc('cctv'), name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
     ],
     sedan: [
-      { key: 'repair',  type: '일반 정비',       ic: '🔧', name: '동네 카센터', info: '영업중 · 주차 가능', sub: '승용 정비 · 오일·브레이크', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
-      { key: 'tire',    type: '24시 타이어',     ic: '🛞', name: '24시 타이어 수리', info: '24시간 영업 · 주차 가능', sub: '타이어 교체·보수·휠 얼라인', addr: '수도권 동부 24시', dLat: 0.0090, dLng: 0.0010 },
-      { key: 'fuel',    type: '주유/충전소',     ic: '⛽', name: '셀프 주유 · 급속충전', info: '24시간 · 주차 가능', sub: '급속충전 2기 · 셀프 주유', addr: '국도변 셀프 주유소', dLat: 0.0050, dLng: 0.0160 },
-      { key: 'rest',    type: '휴게소',          ic: '☕', name: '목감 휴게소', info: '24시간 영업 · 주차 가능', sub: '화장실·매점·커피', addr: '서해안선 목감 방면', dLat: -0.0075, dLng: 0.0060 },
-      { key: 'cctv',    type: '실시간 전방 CCTV', ic: '🎥', name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
+      { key: 'repair',  type: '일반 정비',       ic: pinIc('repair'), name: '동네 카센터', info: '영업중 · 주차 가능', sub: '승용 정비 · 오일·브레이크', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
+      { key: 'tire',    type: '24시 타이어',     ic: pinIc('tire'), name: '24시 타이어 수리', info: '24시간 영업 · 주차 가능', sub: '타이어 교체·보수·휠 얼라인', addr: '수도권 동부 24시', dLat: 0.0090, dLng: 0.0010 },
+      { key: 'fuel',    type: '주유/충전소',     ic: pinIc('fuel'), name: '셀프 주유 · 급속충전', info: '24시간 · 주차 가능', sub: '급속충전 2기 · 셀프 주유', addr: '국도변 셀프 주유소', dLat: 0.0050, dLng: 0.0160 },
+      { key: 'rest',    type: '휴게소',          ic: pinIc('rest'), name: '목감 휴게소', info: '24시간 영업 · 주차 가능', sub: '화장실·매점·커피', addr: '서해안선 목감 방면', dLat: -0.0075, dLng: 0.0060 },
+      { key: 'cctv',    type: '실시간 전방 CCTV', ic: pinIc('cctv'), name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
     ]
   };
   var CHIP_ORDER = {
@@ -18807,6 +18859,8 @@
   }
 
   function readTheme() {
+    /* v941 (291 #260567) — 음성대화방은 «밤» 고정 테마에서도 항상 밝은 낮 화면 하나만 (검은 화면 0) */
+    try { if (document.documentElement.classList.contains('rk941-on')) return 'day'; } catch (e941) {}
     var t = '';
     try { t = document.documentElement.getAttribute('data-rk846-theme') || ''; } catch (e) {}
     if (t !== 'day' && t !== 'night') {
@@ -23401,6 +23455,28 @@
     renderProfile();
     return clone(S.profile);
   }
+  /* v941 (292③ #260250) — «초간편 가입» 처럼 다른 화면에서 가입·인증으로 받은 전화번호·이름을
+     «내 정보»(rk101_profile_v1)에 즉시 반영하는 통로. 화면 입력칸을 거치지 않고 S.profile·LS를 같이
+     갱신해야 이후 «내 정보 저장»을 다시 눌러도 방금 받은 번호가 지워지지 않는다. */
+  function profilePatch(patch) {
+    try {
+      patch = patch || {};
+      var p = clone(S.profile || pfDefault()) || pfDefault();
+      var changed = false;
+      if (patch.phone) { var ph = fmtHubPhone(String(patch.phone)); if (ph && ph !== p.phone) { p.phone = ph; changed = true; } }
+      if (patch.name && !p.name) { p.name = String(patch.name).trim().slice(0, 24); if (p.name) changed = true; }
+      if (patch.nick && !p.nick) { p.nick = String(patch.nick).trim().slice(0, 24); changed = true; }
+      if (!changed) return clone(S.profile || p);
+      p.updatedAt = now();
+      try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e0) { S.errors.push('pfpatch:' + String(e0)); }
+      S.profile = normalizeProfile(p); S.pfEdit = clone(S.profile);
+      try { writeHubCompat(S.profile); } catch (e1) {}
+      S.lastAct = { type: 'profile-patch', phone: S.profile.phone, name: S.profile.name, at: now() };
+      S.events.profiles++;
+      try { if (S.built) renderProfile(); } catch (e2) {}
+      return clone(S.profile);
+    } catch (e) { S.errors.push('pfpatch:' + String(e)); return null; }
+  }
   /* v903 (65번) — 원터치 서류 스캔(사업자등록증·자동차등록증·명함·손글씨) 결과를 내 정보에 1탭 저장.
      · kind: 'biz' | 'car' | 'card' | 'note' · vals: { name, regNo, ceo, addr, email, phone, plate, model, year, ton }
      · 저장 뒤 writeHubCompat 으로 호환 키(rk_member_reg_v1 · rk_cust_car_v1 · rk_ds_car_v1)도 같이 갱신 */
@@ -25416,6 +25492,7 @@
     simulateUsed: function (bytes) { S.simUsed = Math.max(0, Number(bytes) || 0); renderVault(); return { used: totalDisplayUsed(), warn: warnOn() }; },
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,
+    profilePatch: profilePatch,
     applyScan: applyScan,
     profile: function () { return JSON.parse(JSON.stringify(S.profile)); },
     /* v900 (51·52번) 내 정보 단일 허브 API */
@@ -38903,6 +38980,10 @@
     } catch (e) { return null; }
   }
   function pinIcon(cls, txt) {
+    /* v941 (#260649) — 지도 핀의 옛 이모지(🚗·🚛) → 최신형 컬러 SVG 지도 핀 */
+    try {
+      if (window.RK941Pin && window.RK941Pin.isEmoji(txt)) txt = window.RK941Pin.svgFor(txt);
+    } catch (e0) {}
     return window.L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36], html: '<span class="rk907-pin ' + cls + '">' + txt + '</span>' });
   }
   function paintMaps() {
@@ -46436,6 +46517,11 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return ly;
   }
   function markerDiv(html) { return window.L.divIcon({ className: 'v918-mk', iconSize: [0, 0], iconAnchor: [0, 0], html: html }); }
+  /* v941 (#260649) — 관제 지도 핀의 옛 이모지(🔧🛞🚨🚛) → 최신형 컬러 SVG 지도 핀 */
+  function pinSvg941(v) {
+    try { if (window.RK941Pin && window.RK941Pin.isEmoji(v)) return window.RK941Pin.svgFor(v); } catch (e0) {}
+    return v;
+  }
   function mkMarker(group, ll, html) {
     try { return window.L.marker(ll, { icon: markerDiv(html), keyboard: false, interactive: true, bubblingMouseEvents: false }).addTo(group); } catch (e) { return null; }
   }
@@ -46526,10 +46612,10 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         var itV = findItem(u.focusId);
         if (itV) {
           var rV = regionOf(itV), tyV = typeOf(itV);
-          mkMarker(MAP.ml.mk, w2ll(rV.x, rV.y), '<span class="v918-pin is-cust is-focus" data-v918-pin="' + esc(itV.id) + '" style="--c:' + tyV.color + '"><b>' + tyV.icon + '</b><i>#' + esc(itV.id) + ' ' + esc(itV.symptom || '출동') + '</i></span>');
+          mkMarker(MAP.ml.mk, w2ll(rV.x, rV.y), '<span class="v918-pin is-cust is-focus" data-v918-pin="' + esc(itV.id) + '" style="--c:' + tyV.color + '"><b>' + pinSvg941(tyV.icon) + '</b><i>#' + esc(itV.id) + ' ' + esc(itV.symptom || '출동') + '</i></span>');
           if (statusOf(itV) === 'ASSIGNED') {
             var dpV = driverPos(itV, rV), diV = driverInfo(itV);
-            mkMarker(MAP.ml.mk, w2ll(dpV.x, dpV.y), '<span class="v918-pin is-drv"><b>🚛</b><i>' + esc(diV.name || '기사') + '</i></span>');
+            mkMarker(MAP.ml.mk, w2ll(dpV.x, dpV.y), '<span class="v918-pin is-drv"><b>' + pinSvg941('🚛') + '</b><i>' + esc(diV.name || '기사') + '</i></span>');
             try { window.L.polyline([w2ll(dpV.x, dpV.y), w2ll(rV.x, rV.y)], { color: '#0c9a5b', weight: 2.5, dashArray: '6 6', interactive: false }).addTo(MAP.ml.sub); } catch (eL) {}
           }
         }
@@ -46979,7 +47065,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       var p1 = m.latLngToContainerPoint(myll), p2 = m.latLngToContainerPoint(dll);
       var ang = Math.round(Math.atan2(p1.y - p2.y, p1.x - p2.x) * 180 / Math.PI);
       try { window.L.polyline([dll, myll], { color: '#0c9a5b', weight: 3, dashArray: '7 6', interactive: false }).addTo(MAP.cl.ln); } catch (eL) {}
-      mkMarker(MAP.cl.mk, dll, '<span class="v918-pin is-truck"><b>🚛</b><em style="transform:rotate(' + ang + 'deg)">➤</em><i>' + esc(dv.name) + ' 기사님</i></span>');
+      mkMarker(MAP.cl.mk, dll, '<span class="v918-pin is-truck"><b>' + pinSvg941('🚛') + '</b><em style="transform:rotate(' + ang + 'deg)">➤</em><i>' + esc(dv.name) + ' 기사님</i></span>');
     }
     var ty = TYPES[S.cust.type] || TYPES.emergency;
     var tt = id('rkV918CustTitle'); if (tt) tt.textContent = dv ? (dv.name + ' 기사님 오는 중') : (S.cust.symptom + ' · 기사 배정 중');
@@ -55717,13 +55803,21 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function loadPermSaved() { var v = lsGet(keyOf(LS_PERM), {}); return (v && typeof v === 'object') ? v : {}; }
   function savePermSaved() { lsSet(keyOf(LS_PERM), S.permSaved || {}); }
 
-  /* ── 조사 헬퍼: ‘○○’으로 / 로 ─────────────────────────────────────────── */
+  /* ── 조사 헬퍼: ‘○○’으로 / 로 ───────────────────────────────────────────
+     v941 (292③ #260250) — 받침 없음 → 로 · 받침 ㄹ → 로 · 그 외 받침 → 으로 (서울로 · 화물차로 · 개인으로) */
   function josa(word, withB, withoutB) {
-    var s = String(word || '').replace(/\s+/g, '');
+    var s = String(word || '').replace(/<[^>]*>/g, '').replace(/[\s'"\u2018\u2019\u201c\u201d()\[\]{}<>·・.,!?~\-]/g, '');
     if (!s) return withoutB;
     var c = s.charCodeAt(s.length - 1);
-    if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28 > 0) ? withB : withoutB;
-    return withB;
+    if (c >= 0xAC00 && c <= 0xD7A3) {
+      var jong = (c - 0xAC00) % 28;
+      if (jong === 0) return withoutB;      /* 받침 없음 */
+      if (jong === 8) return withoutB;      /* 받침 ㄹ */
+      return withB;
+    }
+    if (c >= 0x3131 && c <= 0x318E) return (c === 0x3139) ? withoutB : withB;
+    if (c >= 0x30 && c <= 0x39) return withB;
+    return withoutB;
   }
 
   /* ══ ① 신용카드형 디지털 신분증 카드 ═════════════════════════════════════ */
@@ -56265,6 +56359,20 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   }
   window.__rk931 = {
     ver: VER, state: stateOf, refresh: function () { try { tick(); } catch (e0) {} },
+    /* v941 (292③) — 초간편 가입 등으로 내 계정(전화번호)이 생기면 «내 정보»가 닫혀 있어도
+       계정 키를 즉시 다시 읽어 업종·신분증을 그 자리에서 갱신한다. */
+    syncAcct: function () {
+      try {
+        var ac = acctOf();
+        if (ac !== S.acct) {
+          S.acct = ac; S.ind = loadInd(); S.permSaved = loadPermSaved();
+          S.sig = {}; S.permChecked = false; S.roleApplied = ''; S.ask = null;
+          paintAsk(); resetSub();
+        }
+        try { if (S.built) { paintIdCard(); paintInd(true); } } catch (e1) {}
+        return { acct: S.acct, ind: S.ind ? S.ind.id : '' };
+      } catch (e) { return { acct: S.acct || '', ind: '' }; }
+    },
     classify: function (t) { return classifyLocal(t); },
     run: function (t) { var inp = id('rk931TradeInp'); if (inp) inp.value = String(t || ''); S.curText = trim(t); resetSub(); return runLocal(t); },
     confirm: confirmAsk, fix: fixAsk,
@@ -60837,9 +60945,10 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   /* ══════════════════════════════════════════════════════════════════════════
      276 강화 — 톡방 상단 중앙 레키: 공식 마스코트 영상 + 헤드라이트 · 경광등 · 터치 반응
      ══════════════════════════════════════════════════════════════════════════ */
-  var HEAD_WEBM = 'assets/rekki-mascot/rk940_head.webm?v=940';
-  var HEAD_MP4 = 'assets/rekki-mascot/rk940_head.mp4?v=940';
-  var HEAD_POSTER = 'assets/rekki-mascot/rk940_head_poster.webp?v=940';
+  /* v941 (292② #260624) — 사장님이 보내 주신 «로봇 → 트럭» 변신 영상(640×640·6초)을 320×320 mp4/webm 으로 새로 최적화 */
+  var HEAD_WEBM = 'assets/rekki-mascot/rk941_head.webm?v=941';
+  var HEAD_MP4 = 'assets/rekki-mascot/rk941_head.mp4?v=941';
+  var HEAD_POSTER = 'assets/rekki-mascot/rk941_head_poster.webp?v=941';
   function headReact() {
     var box = q('#chatPane .rk71-head .rk71-id'); if (!box) return false;
     box.classList.remove('rk940-react'); void box.offsetWidth; box.classList.add('rk940-react');
@@ -60946,19 +61055,13 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     box.setAttribute('aria-label', (vr ? '음성방' : '톡방') + ' 크게 보기 — 현재 ' + Math.round(lv * 100) + '%');
   }
   function ensureZoom() {
-    if (id('rk940Zoom')) { if (inChat() || voiceRoomOpen()) paintZoom(); return; }
-    var box = document.createElement('div');
-    box.id = 'rk940Zoom'; box.className = 'rk940-zoom'; box.setAttribute('role', 'group');
-    box.innerHTML = '<button type="button" id="rk940ZoomOut" aria-label="작게 보기">−</button>'
-      + '<span class="rk940-zoom-lv" aria-live="polite">100%</span>'
-      + '<button type="button" id="rk940ZoomIn" aria-label="크게 보기">＋</button>';
-    (document.body || H).appendChild(box);
-    box.addEventListener('click', function (e) {
-      var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
-      e.preventDefault(); e.stopPropagation();
-      if (t.id === 'rk940ZoomIn') applyZoom(1); else applyZoom(-1);
-    }, true);
-    paintZoom();
+    /* v941 (292① #260613) — 톡방·음성방에 떠다니는 화면 크기 버튼(− 100% ＋) 완전 제거.
+       버튼 상자는 만들지 않고, 남아 있으면 지운다. 손가락 핀치 줌(touch-action: pinch-zoom)만 조용히 유지. */
+    var old = id('rk940Zoom');
+    if (old && old.parentNode) { try { old.parentNode.removeChild(old); } catch (e0) {} }
+    var old2 = q('.rk940-zoom');
+    if (old2 && old2.parentNode) { try { old2.parentNode.removeChild(old2); } catch (e1) {} }
+    return null;
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -61455,7 +61558,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     prev.innerHTML = '<b>자동 분류: ' + esc940(label) + '</b> · 이동 경로: ' + esc940(route);
     if (ask) {
       ask.hidden = false;
-      ask.innerHTML = '<span class="rk940-su-q">‘<b>' + esc940(askName) + '</b>’으로 맞출까요?</span>'
+      ask.innerHTML = '<span class="rk940-su-q">‘<b>' + esc940(askName) + '</b>’' + josaRo940(askName) + ' 맞출까요?</span>'
         + '<span class="rk940-su-btns"><button type="button" id="rk940SuYes" class="rk940-su-yes">맞아요</button>'
         + '<button type="button" id="rk940SuFix" class="rk940-su-fix">고치기</button></span>';
     }
@@ -61464,6 +61567,22 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return true;
   }
   function esc940(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* v941 (292③) — 한국어 조사 «으로 / 로»: 받침 없음 → 로 · 받침 ㄹ → 로 · 그 외 받침 → 으로
+     (화물차로 · 개인으로 · 분식·음식점으로 · 견인업체로 · 서울로) */
+  function josaRo940(word) {
+    var s = String(word == null ? '' : word).replace(/<[^>]*>/g, '').replace(/[\s'"\u2018\u2019\u201c\u201d()\[\]{}<>·・.,!?~\-]/g, '');
+    if (!s) return '로';
+    var c = s.charCodeAt(s.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) {
+      var jong = (c - 0xAC00) % 28;
+      if (jong === 0) return '로';        /* 받침 없음 */
+      if (jong === 8) return '로';        /* 받침 ㄹ */
+      return '으로';
+    }
+    if (c >= 0x3131 && c <= 0x318E) {     /* 자모 낱자 */ return (c === 0x3139) ? '로' : '으로'; }
+    if (c >= 0x30 && c <= 0x39) return '으로';   /* 숫자(0~9 받침) — 예: 5톤(톤)… 숫자 단독은 '으로' */
+    return '로';
+  }
   function suRk44Set(code, custom) {
     var card = id('rk44su-tel') ? id('rk44su-tel').closest('.rk44-card') || id('rk44su-tel').closest('.rk44') : null; if (!card) return false;
     var btn = card.querySelector('.rk44-cat[data-cat="' + code + '"]');
@@ -61709,7 +61828,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       };
     },
     memoMove: memoMove,
-    suClassify: suClassify, suApply: suApply, suPickManual: suPickManual, suOpenManual: suOpenManual,
+    suClassify: suClassify, suApply: suApply, suPickManual: suPickManual, suOpenManual: suOpenManual, josaRo: josaRo940,
     head: headReact,
     react: headReact,
     zoom: applyZoom,
@@ -61723,6 +61842,253 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     tick: tick
   };
   try { window.__rk940Ready = now(); } catch (eR) {}
+})();
+
+;
+
+/* ==== assets/rk-v941-ux.js ==== */
+/*! rk-v941-ux.js — v941 최우선 4가지(291 · 292①②③) 동작 + 지도 핀
+   · 291 (#260567) — 음성대화방(#rk104Root) «검은 화면» 수리
+       ① 밤(night) 고정 테마여도 음성대화방은 항상 «밝은 하늘»(day) — data-theme 을 day 로 고정(관찰자)
+       ② 음성대화방이 켜진 동안 옛 레이어·톡방 입력칸·떠다니는 버튼은 rk-v941-ux.css 가 숨김
+       ③ 검은 오버레이가 남아 있으면(인라인 style 로 붙은 것) 즉시 정리
+   · 292① (#260613) — 떠다니는 화면 크기 버튼(#rk940Zoom · #rk860ZoomCtl)은 만들지도 보이지도 않게 (rk940 수정 + 여기서 잔여 제거)
+   · 292② (#260624) — 톡방 상단 중앙 레키: rk941_head 320×320 영상 + 경광등·헤드라이트·통통 모션
+       영상 자동재생이 막혀도 첫 손가락 터치마다 다시 재생 시도 → 절대 «정지 사진»처럼 보이지 않게
+   · 292③ (#260250) — 초간편 가입 → 내 정보(전화번호·이름) 즉시 반영 + 게스트 업종 키 → 계정 키 이관
+   · 조사 «으로/로» 규칙: 받침 없음 → 로 · 받침 ㄹ → 로 · 그 외 받침 → 으로
+   검증 API: window.__rk941 = { ver, state(), josa(w), head(), voice(), migrate(), bridge(st, member) } */
+(function () {
+  'use strict';
+  if (window.__rk941 && window.__rk941.ver === '941') return;
+  var V = '941';
+  var H = document.documentElement;
+  try { H.classList.add('rk941-on'); H.setAttribute('data-rk941', '1'); } catch (e0) {}
+
+  function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
+  function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function now() { return Date.now(); }
+  function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function logErr(t, e) { try { S.errors.push(t + ':' + String((e && e.message) || e).slice(0, 80)); if (S.errors.length > 10) S.errors.shift(); } catch (e0) {} }
+
+  var S = {
+    ticks: 0, errors: [],
+    voice: { dayForced: 0, cleanUps: 0, on: false },
+    head: { sheen: 0, playTries: 0, gestureRetry: 0, vids: 0 },
+    bridge: { runs: 0, last: null },
+    zoomGone: 0
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     292③ — 한국어 조사 «으로 / 로»
+     받침 없음 → 로 · 받침 ㄹ → 로 · 그 외 받침 → 으로
+     (화물차로 · 개인으로 · 분식·음식점으로 · 견인업체로 · 서울로)
+     ══════════════════════════════════════════════════════════════════════════ */
+  function josaRo(word) {
+    var s = String(word == null ? '' : word).replace(/<[^>]*>/g, '').replace(/[\s'"\u2018\u2019\u201c\u201d()\[\]{}<>·・.,!?~\-]/g, '');
+    if (!s) return '로';
+    var c = s.charCodeAt(s.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) {
+      var jong = (c - 0xAC00) % 28;
+      if (jong === 0) return '로';        /* 받침 없음 */
+      if (jong === 8) return '로';        /* 받침 ㄹ */
+      return '으로';
+    }
+    if (c >= 0x3131 && c <= 0x318E) return (c === 0x3139) ? '로' : '으로';
+    if (c >= 0x30 && c <= 0x39) return '으로';
+    return '로';
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     291 — 음성대화방: 밝은 «낮» 화면 고정 + 옛 레이어 정리
+     ══════════════════════════════════════════════════════════════════════════ */
+  function forceVoiceDay() {
+    var root = id('rk104Root'); if (!root) return false;
+    if (root.getAttribute('data-theme') !== 'day') {
+      try { root.setAttribute('data-theme', 'day'); S.voice.dayForced++; } catch (e0) {}
+      return true;
+    }
+    return false;
+  }
+  function voiceOn() { try { return H.classList.contains('rk104-on'); } catch (e) { return false; } }
+  function voiceCleanup() {
+    if (!voiceOn()) return false;
+    forceVoiceDay();
+    /* 떠다니는 줌 위젯 잔여 제거 */
+    var z = id('rk940Zoom'); if (z && z.parentNode) { try { z.parentNode.removeChild(z); S.zoomGone++; } catch (e0) {} }
+    /* 검은 오버레이가 인라인으로 남아 있으면 지운다(방 안의 것만) */
+    var root = id('rk104Root');
+    if (root) {
+      var st = root.style;
+      if (st.backgroundColor && /rgb\(0, 0, 0\)|#000|black/i.test(st.backgroundColor)) { try { st.removeProperty('background-color'); S.voice.cleanUps++; } catch (e1) {} }
+    }
+    ['rk848Call', 'rk816lRoom', 'rk828Bg', 'rk827Talk', 'rk848FaceBig'].forEach(function (k) {
+      var el = id(k); if (!el) return;
+      try { if (el.style && el.style.display && el.style.display !== 'none') { el.style.setProperty('display', 'none', 'important'); S.voice.cleanUps++; } } catch (e2) {}
+    });
+    return true;
+  }
+  try {
+    var rootW = id('rk104Root');
+    if (rootW && window.MutationObserver) {
+      new MutationObserver(function () { try { forceVoiceDay(); } catch (e0) {} })
+        .observe(rootW, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+  } catch (eObs) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     292② — 톡방 상단 중앙 레키: 영상이 «꼭» 움직이게 (재시도 + 손가락 터치 재시도 + 광택 sheen)
+     ══════════════════════════════════════════════════════════════════════════ */
+  function inChat() { try { return H.classList.contains('rk71-min'); } catch (e) { return false; } }
+  function headBox() { return q('#chatPane .rk71-head .rk71-id'); }
+  function headTryPlay(byGesture) {
+    var box = headBox(); if (!box) return false;
+    var v = box.querySelector('.rk940-hvid'); if (!v) return false;
+    S.head.playTries++; if (byGesture) S.head.gestureRetry++;
+    try {
+      if (box.classList.contains('rk940-fb')) { box.classList.remove('rk940-fb'); box.classList.remove('rk941-still'); }
+      v.muted = true; v.defaultMuted = true; try { v.setAttribute('muted', ''); } catch (eM) {}
+      var p = v.play();
+      if (p && p.then) p.then(function () {}, function () { try { box.classList.add('rk941-still'); } catch (eS) {} });
+      return true;
+    } catch (e) { return false; }
+  }
+  function headTick() {
+    if (!inChat()) return;
+    var box = headBox(); if (!box) return;
+    var v = box.querySelector('.rk940-hvid');
+    if (v) {
+      S.head.vids = 1;
+      if (!box.querySelector('.rk941-sheen')) {
+        var sh = document.createElement('i'); sh.className = 'rk941-sheen'; sh.setAttribute('aria-hidden', 'true');
+        box.appendChild(sh); S.head.sheen++;
+      }
+      /* 재생 중이 아니면(자동재생 대기·실패·일시정지) 다시 시도 */
+      if (!box.classList.contains('rk940-von')) {
+        if (!S.head._t || now() - S.head._t > 900) { S.head._t = now(); headTryPlay(false); }
+      }
+    }
+  }
+  /* 첫 손가락 터치마다 재생 재시도 (Android Chrome 자동재생 지연 대비) */
+  try {
+    ['pointerdown', 'touchstart', 'click'].forEach(function (ev) {
+      document.addEventListener(ev, function () {
+        try { if (inChat()) headTryPlay(true); } catch (e0) {}
+      }, { capture: true, passive: true });
+    });
+  } catch (eG) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     292③ — 초간편 가입 → 내 정보·신분증 즉시 반영 브리지
+       ① 전화번호(+이름 있으면) → rk101_profile_v1 (rk101.profilePatch · 없으면 localStorage 직접)
+       ② rk931_ind_v1_guest → rk931_ind_v1_p<숫자> 로 이관 (이후 프로필 저장해도 «업종 미정» 으로 안 풀림)
+       ③ 신분증 카드(rk931IdPhone · rk931IdName) 즉시 갱신
+     ══════════════════════════════════════════════════════════════════════════ */
+  function fmtPhoneLocal(v) {
+    var d = digits(v).slice(0, 11);
+    if (!d) return '';
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  function readPF() {
+    try { return JSON.parse(localStorage.getItem('rk101_profile_v1') || 'null') || {}; } catch (e) { return {}; }
+  }
+  function migrateIndustry(phone) {
+    var d = digits(phone); if (d.length < 8) return false;
+    var tgt = 'rk931_ind_v1_p' + d, src = 'rk931_ind_v1_guest';
+    try {
+      var g = localStorage.getItem(src);
+      if (g) {
+        if (!localStorage.getItem(tgt)) localStorage.setItem(tgt, g);
+        localStorage.removeItem(src);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function idcardSync(phone, name) {
+    try {
+      var pe = id('rk931IdPhone'); if (pe && phone) pe.textContent = phone;
+      var ne = id('rk931IdName'); if (ne && name) ne.textContent = name;
+      if (window.__rk931 && window.__rk931.syncAcct) window.__rk931.syncAcct();
+      if (window.__rk931 && window.__rk931.refresh) window.__rk931.refresh();
+    } catch (e) {}
+  }
+  function bridge(st, member) {
+    try {
+      st = st || {}; member = member || {};
+      var rawPhone = st.phone || member.phone || '';
+      var d = digits(rawPhone);
+      if (d.length < 8) return false;
+      var phone = fmtPhoneLocal(d);
+      var name = clean(st.name || member.name || '');
+      /* ① 내 정보 반영 */
+      var patched = null;
+      try { if (window.__rk101 && window.__rk101.profilePatch) patched = window.__rk101.profilePatch({ phone: phone, name: name || undefined }); } catch (e0) {}
+      if (!patched) {
+        try {
+          var p = readPF(); p.phone = phone; if (name && !p.name) p.name = name; p.updatedAt = now();
+          localStorage.setItem('rk101_profile_v1', JSON.stringify(p));
+        } catch (e1) {}
+      }
+      /* ② 업종 키 이관 */
+      var mig = migrateIndustry(d);
+      /* ③ 신분증 즉시 갱신 */
+      idcardSync(phone, name);
+      S.bridge.runs++;
+      S.bridge.last = { phone: phone, name: name, migrated: mig, at: now() };
+      return true;
+    } catch (e) { logErr('bridge', e); return false; }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     주기 tick
+     ══════════════════════════════════════════════════════════════════════════ */
+  function tick() {
+    S.ticks++;
+    try { voiceCleanup(); } catch (e1) { logErr('vr', e1); }
+    try { headTick(); } catch (e2) { logErr('head', e2); }
+    /* 남아 있으면 지워 버릴 줌 버튼 */
+    try {
+      var z = id('rk940Zoom'); if (z && z.parentNode) { z.parentNode.removeChild(z); S.zoomGone++; }
+      var z2 = id('rk860ZoomCtl'); if (z2 && (inChat() || voiceOn()) && !z2.hidden) { z2.hidden = true; S.zoomGone++; }
+    } catch (e3) {}
+  }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick(); } catch (eI) {}
+  try { setInterval(tick, 260); } catch (eT) {}
+
+  function headState() {
+    var box = headBox(); var v = box ? box.querySelector('.rk940-hvid') : null;
+    return {
+      inChat: inChat(), hasBox: !!box, hasVideo: !!v, von: !!(box && box.classList.contains('rk940-von')), fb: !!(box && box.classList.contains('rk940-fb')),
+      src: v ? String(v.currentSrc || v.src || '') : '', paused: v ? !!v.paused : null, currentTime: v ? Number(v.currentTime || 0) : null,
+      readyState: v ? v.readyState : null, videoWidth: v ? v.videoWidth : 0, videoHeight: v ? v.videoHeight : 0,
+      sheen: !!(box && box.querySelector('.rk941-sheen')), tries: S.head.playTries, gestureRetry: S.head.gestureRetry,
+      beacon: !!(box && box.querySelector('.rk940-beacon')), beam: !!(box && box.querySelector('.rk940-beam'))
+    };
+  }
+
+  window.__rk941 = {
+    ver: V, josa: josaRo, bridge: bridge, migrate: migrateIndustry, headTryPlay: headTryPlay,
+    state: function () {
+      return {
+        ver: V, ticks: S.ticks, errors: S.errors.slice(-6), josa: { '화물차': josaRo('화물차'), '개인': josaRo('개인'), '분식·음식점': josaRo('분식·음식점'), '견인업체': josaRo('견인업체'), '서울': josaRo('서울') },
+        voice: { on: voiceOn(), rootTheme: (id('rk104Root') || { getAttribute: function () { return ''; } }).getAttribute('data-theme') || '', dayForced: S.voice.dayForced, cleanUps: S.voice.cleanUps },
+        head: headState(),
+        bridge: { runs: S.bridge.runs, last: S.bridge.last },
+        zoomGone: S.zoomGone,
+        zoomVisible: (function () { try { return qa('#rk940Zoom, #rk860ZoomCtl').filter(function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; }).length; } catch (e) { return 0; } })()
+      };
+    },
+    tick: tick
+  };
+  try { window.__rk941Ready = now(); } catch (eR) {}
+  /* 초간편 가입(rk-admin-44) 성공 훅 — rk-admin-44.js submit() 이 부른다 */
+  window.__rk941SignupBridge = bridge;
 })();
 
 ;

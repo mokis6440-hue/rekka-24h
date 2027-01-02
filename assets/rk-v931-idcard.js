@@ -152,13 +152,21 @@
   function loadPermSaved() { var v = lsGet(keyOf(LS_PERM), {}); return (v && typeof v === 'object') ? v : {}; }
   function savePermSaved() { lsSet(keyOf(LS_PERM), S.permSaved || {}); }
 
-  /* ── 조사 헬퍼: ‘○○’으로 / 로 ─────────────────────────────────────────── */
+  /* ── 조사 헬퍼: ‘○○’으로 / 로 ───────────────────────────────────────────
+     v941 (292③ #260250) — 받침 없음 → 로 · 받침 ㄹ → 로 · 그 외 받침 → 으로 (서울로 · 화물차로 · 개인으로) */
   function josa(word, withB, withoutB) {
-    var s = String(word || '').replace(/\s+/g, '');
+    var s = String(word || '').replace(/<[^>]*>/g, '').replace(/[\s'"\u2018\u2019\u201c\u201d()\[\]{}<>·・.,!?~\-]/g, '');
     if (!s) return withoutB;
     var c = s.charCodeAt(s.length - 1);
-    if (c >= 0xAC00 && c <= 0xD7A3) return ((c - 0xAC00) % 28 > 0) ? withB : withoutB;
-    return withB;
+    if (c >= 0xAC00 && c <= 0xD7A3) {
+      var jong = (c - 0xAC00) % 28;
+      if (jong === 0) return withoutB;      /* 받침 없음 */
+      if (jong === 8) return withoutB;      /* 받침 ㄹ */
+      return withB;
+    }
+    if (c >= 0x3131 && c <= 0x318E) return (c === 0x3139) ? withoutB : withB;
+    if (c >= 0x30 && c <= 0x39) return withB;
+    return withoutB;
   }
 
   /* ══ ① 신용카드형 디지털 신분증 카드 ═════════════════════════════════════ */
@@ -700,6 +708,20 @@
   }
   window.__rk931 = {
     ver: VER, state: stateOf, refresh: function () { try { tick(); } catch (e0) {} },
+    /* v941 (292③) — 초간편 가입 등으로 내 계정(전화번호)이 생기면 «내 정보»가 닫혀 있어도
+       계정 키를 즉시 다시 읽어 업종·신분증을 그 자리에서 갱신한다. */
+    syncAcct: function () {
+      try {
+        var ac = acctOf();
+        if (ac !== S.acct) {
+          S.acct = ac; S.ind = loadInd(); S.permSaved = loadPermSaved();
+          S.sig = {}; S.permChecked = false; S.roleApplied = ''; S.ask = null;
+          paintAsk(); resetSub();
+        }
+        try { if (S.built) { paintIdCard(); paintInd(true); } } catch (e1) {}
+        return { acct: S.acct, ind: S.ind ? S.ind.id : '' };
+      } catch (e) { return { acct: S.acct || '', ind: '' }; }
+    },
     classify: function (t) { return classifyLocal(t); },
     run: function (t) { var inp = id('rk931TradeInp'); if (inp) inp.value = String(t || ''); S.curText = trim(t); resetSub(); return runLocal(t); },
     confirm: confirmAsk, fix: fixAsk,

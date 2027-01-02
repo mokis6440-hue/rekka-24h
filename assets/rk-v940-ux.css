@@ -186,25 +186,18 @@ html.rk940-on.rk939-on.rk71-min #chatPane .rk71-head .rk71-id.rk940-react .rk940
 
 /* ══════════════════════════════════════════════════════════════════════════
    280 — 톡방 · 음성방 줌 확대 버튼 + 핀치 줌 방해 제거
+   v941 (292① #260613) — 사장님: «채팅방에 화면 크기 표시는 왜 해놨냐고. 그런 거 필요 없다»
+   → 떠다니는 − 100% ＋ 버튼 바는 어디에서도 보이지 않게 완전히 숨김(JS 도 만들지 않음).
+     핀치 줌(touch-action: pinch-zoom)만 조용히 유지.
    ══════════════════════════════════════════════════════════════════════════ */
-html.rk940-on .rk940-zoom {
-  position: fixed; right: 8px; bottom: 150px; z-index: 60;
-  display: none; flex-direction: column; gap: 6px; align-items: center;
-  padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .86);
-  border: 1px solid rgba(203, 213, 225, .9); box-shadow: 0 8px 20px -12px rgba(15, 23, 42, .45);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+html.rk940-on .rk940-zoom,
+html.rk940-on #rk940Zoom {
+  position: fixed !important; right: 8px; bottom: 150px; z-index: 60;
+  display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
 }
-html.rk940-on.rk71-min .rk940-zoom { display: flex; }
-html.rk940-on #rk816lRoom.is-open .rk940-zoom, html.rk940-on .rk940-zoom.on-vr { display: flex; }
-html.rk940-on .rk940-zoom button {
-  width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid #cbd5e1;
-  background: #ffffff; color: #0f172a; font-size: 19px; font-weight: 900; line-height: 1; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; font-family: inherit;
-  touch-action: manipulation;
-}
-html.rk940-on .rk940-zoom button:active { transform: scale(.93); }
+html.rk940-on .rk940-zoom button,
 html.rk940-on .rk940-zoom .rk940-zoom-lv {
-  font-size: 11px; font-weight: 900; color: #334155; letter-spacing: -.2px; font-variant-numeric: tabular-nums;
+  display: none !important;
 }
 /* 음성방 확대: 방 전체를 배율만큼 키운다(글씨·자막·버튼 함께 커짐) */
 html.rk940-on #rk816lRoom.rk816l-room { zoom: var(--rk940-vzoom, 1); }

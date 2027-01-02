@@ -1,4 +1,4 @@
-/* v940-tail.css — v940 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 84개 파일 보존 · 원래 순서 그대로 */
+/* v941-tail.css — v941 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 85개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.css ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -26289,25 +26289,18 @@ html.rk940-on.rk939-on.rk71-min #chatPane .rk71-head .rk71-id.rk940-react .rk940
 
 /* ══════════════════════════════════════════════════════════════════════════
    280 — 톡방 · 음성방 줌 확대 버튼 + 핀치 줌 방해 제거
+   v941 (292① #260613) — 사장님: «채팅방에 화면 크기 표시는 왜 해놨냐고. 그런 거 필요 없다»
+   → 떠다니는 − 100% ＋ 버튼 바는 어디에서도 보이지 않게 완전히 숨김(JS 도 만들지 않음).
+     핀치 줌(touch-action: pinch-zoom)만 조용히 유지.
    ══════════════════════════════════════════════════════════════════════════ */
-html.rk940-on .rk940-zoom {
-  position: fixed; right: 8px; bottom: 150px; z-index: 60;
-  display: none; flex-direction: column; gap: 6px; align-items: center;
-  padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .86);
-  border: 1px solid rgba(203, 213, 225, .9); box-shadow: 0 8px 20px -12px rgba(15, 23, 42, .45);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+html.rk940-on .rk940-zoom,
+html.rk940-on #rk940Zoom {
+  position: fixed !important; right: 8px; bottom: 150px; z-index: 60;
+  display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
 }
-html.rk940-on.rk71-min .rk940-zoom { display: flex; }
-html.rk940-on #rk816lRoom.is-open .rk940-zoom, html.rk940-on .rk940-zoom.on-vr { display: flex; }
-html.rk940-on .rk940-zoom button {
-  width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid #cbd5e1;
-  background: #ffffff; color: #0f172a; font-size: 19px; font-weight: 900; line-height: 1; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; font-family: inherit;
-  touch-action: manipulation;
-}
-html.rk940-on .rk940-zoom button:active { transform: scale(.93); }
+html.rk940-on .rk940-zoom button,
 html.rk940-on .rk940-zoom .rk940-zoom-lv {
-  font-size: 11px; font-weight: 900; color: #334155; letter-spacing: -.2px; font-variant-numeric: tabular-nums;
+  display: none !important;
 }
 /* 음성방 확대: 방 전체를 배율만큼 키운다(글씨·자막·버튼 함께 커짐) */
 html.rk940-on #rk816lRoom.rk816l-room { zoom: var(--rk940-vzoom, 1); }
@@ -26684,4 +26677,137 @@ html.rk940-on .r819-signrow .r819-signclear {
   width: 78px !important; height: 32px !important; border-radius: 999px !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
+
+
+/* ==== assets/rk-v941-ux.css ==== */
+/*! rk-v941-ux.css — v941 최우선 4가지(291 · 292①②③) + #260649 지도 핀
+   ① 291 (#260567) — 음성대화방(#rk104Root) «검은 화면» 수리:
+        · 어떤 테마(밤 고정 포함)에서도 음성대화방은 «밝은 하늘» 단일 화면 (검은/짙은 배경 0)
+        · 음성대화방이 켜진 동안 옛 레이어(옛 음성방 · 통화 카드 · 구슬 · 떠다니는 줌 · 톡방 입력칸) 전부 숨김
+   ② 292① (#260613) — 톡방·음성방에 떠다니는 화면 크기 버튼(− 100% ＋, ＋ 1.0x − 1x) 완전 숨김
+   ③ 292② (#260624) — 톡방 상단 중앙 레키: 영상(rk941_head 320×320) + 경광등·헤드라이트·통통 모션 강화
+        → 영상이 늦게 떠도 «절대 정지 사진»처럼 보이지 않게 CSS 키프레임을 확실히 보이게 키움
+   ④ 292③ (#260250) — 초간편 가입 → 신분증 브리지(스타일 없음, rk-v941-ux.js 가 담당)
+   ⑤ #260649 — 지도 «P»·옛 이모지 핀 → 최신형 컬러 SVG 지도 핀 */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   292① — 떠다니는 화면 크기 버튼 UI 완전 제거 (핀치 줌만 조용히 유지)
+   ══════════════════════════════════════════════════════════════════════════ */
+html.rk941-on .rk940-zoom,
+html.rk941-on #rk940Zoom,
+html.rk941-on #rk860ZoomCtl,
+html.rk941-on #rk860sVfsZ { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+html.rk941-on.rk71-min #rk860ZoomCtl,
+html.rk941-on.rk104-on #rk860ZoomCtl { display: none !important; }
+/* 핀치 줌은 조용히 유지 */
+html.rk941-on #rk816lRoom,
+html.rk941-on #rk104Root { touch-action: pinch-zoom; }
+html.rk941-on.rk71-min #chatPane #bubbles { touch-action: pan-y pinch-zoom; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   291 — 음성대화방: 밝은 단일 화면 (검은 화면 0 · 옛 레이어 0 · 입력칸 겹침 0)
+   ══════════════════════════════════════════════════════════════════════════ */
+/* 밤(night) 고정 테마여도 음성대화방은 항상 낮(밝은 하늘) — 데이터 속성은 JS(rk-v941-ux.js)가 day 로 고정 */
+html.rk941-on #rk104Root { background: #eaf5ff !important; }
+html.rk941-on #rk104Root[data-theme="night"] .rk104-bg {
+  background:
+    radial-gradient(120% 58% at 50% -10%, #ffffff 0%, rgba(255,255,255,0) 58%),
+    radial-gradient(72% 46% at 50% 32%, rgba(56,189,248,.36) 0%, rgba(125,211,252,.16) 48%, rgba(255,255,255,0) 74%),
+    linear-gradient(180deg, #b7e3ff 0%, #d6efff 30%, #ecf7ff 62%, #f9fdff 100%) !important;
+}
+html.rk941-on #rk104Root[data-theme="night"] .rk104-star { opacity: 0 !important; animation: none !important; }
+
+/* 음성대화방이 켜지면: 톡방·입력칸·옛 음성방·통화 카드·구슬·떠다니는 것 전부 숨김 (한 화면만 남긴다) */
+html.rk104-on #chatPane,
+html.rk104-on #inputBar,
+html.rk104-on #bubbles,
+html.rk104-on #rk816lRoom,
+html.rk104-on #rk848Call,
+html.rk104-on #rk848FaceBig,
+html.rk104-on #rk860gPill,
+html.rk104-on #rk860ZoomCtl,
+html.rk104-on #rk940Zoom,
+html.rk104-on #rk824Fab,
+html.rk104-on #rk827Talk,
+html.rk104-on #rk827DockBox,
+html.rk104-on #rk827MapLayer,
+html.rk104-on #rk816lPerm,
+html.rk104-on #rk828Bg,
+html.rk104-on #rk816sSub,
+html.rk104-on #rk940Down,
+html.rk104-on #rk860sTop,
+html.rk104-on #rk860sCallWrap,
+html.rk104-on #rk8681Mic,
+html.rk104-on #rkOrb,
+html.rk104-on #rk866ModeBar,
+html.rk104-on #rk849Sky { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+html.rk104-on #rkOrb, html.rk104-on #rk816lRoom { opacity: 0 !important; }
+
+/* 음성대화방 상단 기록 막대(rk930)가 밝은 배경에서 글씨가 흐려지지 않게 */
+html.rk941-on.rk104-on #rk104Root .rk104-cap1,
+html.rk941-on.rk104-on #rk104Root .rk104-cap2 { text-shadow: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   292② — 톡방 상단 중앙 레키: 영상 + 경광등·헤드라이트·통통(움직임 보장)
+   ══════════════════════════════════════════════════════════════════════════ */
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id .rk940-hvid,
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id img.rk940-faceimg {
+  animation: rk941Hop 1.9s ease-in-out infinite !important;
+  transform-origin: 50% 62% !important;
+}
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id .rk940-beacon {
+  animation: rk941Beacon 1.35s ease-in-out infinite !important;
+  opacity: 1 !important;
+}
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id .rk940-beam {
+  animation: rk941Beam 1.35s ease-in-out infinite !important;
+  opacity: .9 !important;
+}
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id.rk940-fb .rk940-hvid { display: none !important; }
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id .rk941-sheen {
+  position: absolute; inset: 0; border-radius: 50%; z-index: 3; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 65%);
+  background-size: 260% 260%; mix-blend-mode: screen;
+  animation: rk941Sheen 2.4s linear infinite;
+}
+html.rk941-on.rk940-on.rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id.rk941-still .rk940-hvid { display: none !important; }
+@keyframes rk941Hop {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  18% { transform: translateY(-3px) scale(1.06) rotate(-2.5deg); }
+  36% { transform: translateY(1.4px) scale(.965) rotate(2deg); }
+  54% { transform: translateY(-1.6px) scale(1.035) rotate(-1deg); }
+  72% { transform: translateY(0.6px) scale(.985) rotate(0.6deg); }
+}
+@keyframes rk941Beacon {
+  0%, 100% { opacity: .25; transform: scale(.9); filter: brightness(.8); }
+  50% { opacity: 1; transform: scale(1.2); filter: brightness(1.6); }
+}
+@keyframes rk941Beam {
+  0%, 100% { opacity: .25; transform: scale(.7); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@keyframes rk941Sheen {
+  0% { background-position: 130% 0; }
+  100% { background-position: -30% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.rk941-on.rk940-on.rk939-on.rk71-min #chatPane .rk71-head .rk71-id .rk940-hvid,
+  html.rk941-on.rk940-on.rk939-on.rk71-min #chatPane .rk71-head .rk71-id img.rk940-faceimg,
+  html.rk941-on.rk940-on.rk939-on.rk71-min #chatPane .rk71-head .rk71-id .rk940-beacon,
+  html.rk941-on.rk940-on.rk939-on.rk71-min #chatPane .rk71-head .rk71-id .rk940-beam,
+  html.rk941-on #chatPane .rk71-head .rk71-id .rk941-sheen { animation: none !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   #260649 — 지도 핀: 최신형 컬러 SVG 지도 핀 (rk874 포털 핀 · rk907 · rk918 · 온링크)
+   ══════════════════════════════════════════════════════════════════════════ */
+.rk874-pinb .rk941-mpin, .rk874-cic .rk941-mpin { display: block; margin: 0 auto; }
+html.rk941-on .rk874-pinb { width: 30px !important; height: 34px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+html.rk941-on .rk874-pinb .rk941-mpin { width: 30px; height: 34px; }
+html.rk941-on .rk874-cic { background: transparent !important; }
+html.rk941-on .rk874-cic .rk941-mpin { width: 28px; height: 32px; }
+.rk941-mpin { display: inline-block; vertical-align: middle; }
+.rk907-pin .rk941-mpin { width: 18px; height: 18px; transform: rotate(45deg); }
+#rkV918App .v918-pin b .rk941-mpin, #rkV918Cust .v918-pin b .rk941-mpin { width: 20px; height: 20px; display: block; margin: 0 auto; }
+.ol-pin .rk941-mpin { width: 17px; height: 17px; transform: rotate(45deg); }
 

@@ -956,6 +956,11 @@
     return ly;
   }
   function markerDiv(html) { return window.L.divIcon({ className: 'v918-mk', iconSize: [0, 0], iconAnchor: [0, 0], html: html }); }
+  /* v941 (#260649) — 관제 지도 핀의 옛 이모지(🔧🛞🚨🚛) → 최신형 컬러 SVG 지도 핀 */
+  function pinSvg941(v) {
+    try { if (window.RK941Pin && window.RK941Pin.isEmoji(v)) return window.RK941Pin.svgFor(v); } catch (e0) {}
+    return v;
+  }
   function mkMarker(group, ll, html) {
     try { return window.L.marker(ll, { icon: markerDiv(html), keyboard: false, interactive: true, bubblingMouseEvents: false }).addTo(group); } catch (e) { return null; }
   }
@@ -1046,10 +1051,10 @@
         var itV = findItem(u.focusId);
         if (itV) {
           var rV = regionOf(itV), tyV = typeOf(itV);
-          mkMarker(MAP.ml.mk, w2ll(rV.x, rV.y), '<span class="v918-pin is-cust is-focus" data-v918-pin="' + esc(itV.id) + '" style="--c:' + tyV.color + '"><b>' + tyV.icon + '</b><i>#' + esc(itV.id) + ' ' + esc(itV.symptom || '출동') + '</i></span>');
+          mkMarker(MAP.ml.mk, w2ll(rV.x, rV.y), '<span class="v918-pin is-cust is-focus" data-v918-pin="' + esc(itV.id) + '" style="--c:' + tyV.color + '"><b>' + pinSvg941(tyV.icon) + '</b><i>#' + esc(itV.id) + ' ' + esc(itV.symptom || '출동') + '</i></span>');
           if (statusOf(itV) === 'ASSIGNED') {
             var dpV = driverPos(itV, rV), diV = driverInfo(itV);
-            mkMarker(MAP.ml.mk, w2ll(dpV.x, dpV.y), '<span class="v918-pin is-drv"><b>🚛</b><i>' + esc(diV.name || '기사') + '</i></span>');
+            mkMarker(MAP.ml.mk, w2ll(dpV.x, dpV.y), '<span class="v918-pin is-drv"><b>' + pinSvg941('🚛') + '</b><i>' + esc(diV.name || '기사') + '</i></span>');
             try { window.L.polyline([w2ll(dpV.x, dpV.y), w2ll(rV.x, rV.y)], { color: '#0c9a5b', weight: 2.5, dashArray: '6 6', interactive: false }).addTo(MAP.ml.sub); } catch (eL) {}
           }
         }
@@ -1499,7 +1504,7 @@
       var p1 = m.latLngToContainerPoint(myll), p2 = m.latLngToContainerPoint(dll);
       var ang = Math.round(Math.atan2(p1.y - p2.y, p1.x - p2.x) * 180 / Math.PI);
       try { window.L.polyline([dll, myll], { color: '#0c9a5b', weight: 3, dashArray: '7 6', interactive: false }).addTo(MAP.cl.ln); } catch (eL) {}
-      mkMarker(MAP.cl.mk, dll, '<span class="v918-pin is-truck"><b>🚛</b><em style="transform:rotate(' + ang + 'deg)">➤</em><i>' + esc(dv.name) + ' 기사님</i></span>');
+      mkMarker(MAP.cl.mk, dll, '<span class="v918-pin is-truck"><b>' + pinSvg941('🚛') + '</b><em style="transform:rotate(' + ang + 'deg)">➤</em><i>' + esc(dv.name) + ' 기사님</i></span>');
     }
     var ty = TYPES[S.cust.type] || TYPES.emergency;
     var tt = id('rkV918CustTitle'); if (tt) tt.textContent = dv ? (dv.name + ' 기사님 오는 중') : (S.cust.symptom + ' · 기사 배정 중');

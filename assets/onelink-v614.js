@@ -390,6 +390,8 @@
   }
 
   function pinIcon(kind, html, cls) {
+    /* v941 (#260649) — 핀 안의 옛 이모지(🚛·📹 등) → 최신형 컬러 SVG 지도 핀 */
+    try { if (window.RK941Pin && window.RK941Pin.isEmoji(html)) html = window.RK941Pin.svgFor(html); } catch (e941) {}
     /* v615 — 내 위치 핀은 레키 얼굴이 든 큰 핀(폼이 뾰족한 아래가 내 자리) */
     if (kind === 'me') {
       return L.divIcon({ className: 'ol-pinwrap ol-pinwrap-me',
@@ -1407,7 +1409,7 @@
       (function (it) {
         if (it.lat == null) return;
         var cls = it.driver ? 'ol-pin drv' : 'ol-pin nc';
-        var html = it.driver ? '🚛' : '';
+        var html = it.driver ? (window.RK941Pin ? window.RK941Pin.svgFor('🚛') : '') : '';
         var mk = L.marker([it.lat, it.lng], {
           icon: L.divIcon({ className: 'ol-pinwrap', html: '<span class="' + cls + '" style="position:relative">' + html + (it.driver ? '' : '<span class="nc-pulse"></span>') + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] }),
           keyboard: false
@@ -1423,7 +1425,7 @@
     for (var c = 0; c < S.nc.cctv.length && c < 20; c++) {
       var cm = S.nc.cctv[c];
       if (cm.lat == null) continue;
-      L.marker([cm.lat, cm.lng], { icon: L.divIcon({ className: 'ol-pinwrap', html: '<span class="ol-pin cam">📹</span>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false })
+      L.marker([cm.lat, cm.lng], { icon: L.divIcon({ className: 'ol-pinwrap', html: '<span class="ol-pin cam">' + (window.RK941Pin ? window.RK941Pin.svgFor('📹') : '📹') + '</span>', iconSize: [22, 22], iconAnchor: [11, 11] }), keyboard: false })
         .addTo(ly.cctv).bindTooltip(esc(cm.name || 'CCTV'), { direction: 'top', offset: [0, -10] });
     }
   }

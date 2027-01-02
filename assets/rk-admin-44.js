@@ -273,6 +273,9 @@
         var label = c ? c.fullLabel : '';
         if ((m.category || st.cat) === 'etc' && m.categoryCustom) label = '기타 · ' + m.categoryCustom;
         st.done = { phone: m.phone || st.phone, label: label, updated: !!(r.json && r.json.updated) };
+        /* v941 (292③ #260250) — 가입 성공 순간: 전화번호를 «내 정보»에 반영하고, 게스트 키에 묶여 있던
+           업종(rk931_ind_v1_guest)을 새 계정 키(rk931_ind_v1_p<숫자>)로 이관 + 신분증 카드 즉시 갱신 */
+        try { if (window.__rk941SignupBridge) window.__rk941SignupBridge(st, m); } catch (eBrg) {}
         showDone();
       });
     }

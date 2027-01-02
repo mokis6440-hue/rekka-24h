@@ -268,6 +268,10 @@
     } catch (e) { return null; }
   }
   function pinIcon(cls, txt) {
+    /* v941 (#260649) — 지도 핀의 옛 이모지(🚗·🚛) → 최신형 컬러 SVG 지도 핀 */
+    try {
+      if (window.RK941Pin && window.RK941Pin.isEmoji(txt)) txt = window.RK941Pin.svgFor(txt);
+    } catch (e0) {}
     return window.L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36], html: '<span class="rk907-pin ' + cls + '">' + txt + '</span>' });
   }
   function paintMaps() {

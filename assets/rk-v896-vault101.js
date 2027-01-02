@@ -765,6 +765,28 @@
     renderProfile();
     return clone(S.profile);
   }
+  /* v941 (292③ #260250) — «초간편 가입» 처럼 다른 화면에서 가입·인증으로 받은 전화번호·이름을
+     «내 정보»(rk101_profile_v1)에 즉시 반영하는 통로. 화면 입력칸을 거치지 않고 S.profile·LS를 같이
+     갱신해야 이후 «내 정보 저장»을 다시 눌러도 방금 받은 번호가 지워지지 않는다. */
+  function profilePatch(patch) {
+    try {
+      patch = patch || {};
+      var p = clone(S.profile || pfDefault()) || pfDefault();
+      var changed = false;
+      if (patch.phone) { var ph = fmtHubPhone(String(patch.phone)); if (ph && ph !== p.phone) { p.phone = ph; changed = true; } }
+      if (patch.name && !p.name) { p.name = String(patch.name).trim().slice(0, 24); if (p.name) changed = true; }
+      if (patch.nick && !p.nick) { p.nick = String(patch.nick).trim().slice(0, 24); changed = true; }
+      if (!changed) return clone(S.profile || p);
+      p.updatedAt = now();
+      try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e0) { S.errors.push('pfpatch:' + String(e0)); }
+      S.profile = normalizeProfile(p); S.pfEdit = clone(S.profile);
+      try { writeHubCompat(S.profile); } catch (e1) {}
+      S.lastAct = { type: 'profile-patch', phone: S.profile.phone, name: S.profile.name, at: now() };
+      S.events.profiles++;
+      try { if (S.built) renderProfile(); } catch (e2) {}
+      return clone(S.profile);
+    } catch (e) { S.errors.push('pfpatch:' + String(e)); return null; }
+  }
   /* v903 (65번) — 원터치 서류 스캔(사업자등록증·자동차등록증·명함·손글씨) 결과를 내 정보에 1탭 저장.
      · kind: 'biz' | 'car' | 'card' | 'note' · vals: { name, regNo, ceo, addr, email, phone, plate, model, year, ton }
      · 저장 뒤 writeHubCompat 으로 호환 키(rk_member_reg_v1 · rk_cust_car_v1 · rk_ds_car_v1)도 같이 갱신 */
@@ -2780,6 +2802,7 @@
     simulateUsed: function (bytes) { S.simUsed = Math.max(0, Number(bytes) || 0); renderVault(); return { used: totalDisplayUsed(), warn: warnOn() }; },
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,
+    profilePatch: profilePatch,
     applyScan: applyScan,
     profile: function () { return JSON.parse(JSON.stringify(S.profile)); },
     /* v900 (51·52번) 내 정보 단일 허브 API */

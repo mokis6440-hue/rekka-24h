@@ -1,10 +1,10 @@
 {
- "ver": "v940",
- "source_commit": "64ed98a+v940",
+ "ver": "v941",
+ "source_commit": "8fa5bab+v941",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v940-head.css",
+   "bundle": "assets/bundle/v941-head.css",
    "kind": "css",
    "bytes": 2609211,
    "count": 82,
@@ -94,7 +94,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v940-core.js",
+   "bundle": "assets/bundle/v941-core.js",
    "kind": "js",
    "bytes": 6013576,
    "count": 94,
@@ -196,7 +196,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v940-body.css",
+   "bundle": "assets/bundle/v941-body.css",
    "kind": "css",
    "bytes": 629328,
    "count": 20,
@@ -224,10 +224,10 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v940-app.js",
+   "bundle": "assets/bundle/v941-app.js",
    "kind": "js",
-   "bytes": 4044740,
-   "count": 80,
+   "bytes": 4069779,
+   "count": 82,
    "sources": [
     "assets/rk-v860z.js?v=929",
     "assets/rk-v866-dispatch.js?v=913",
@@ -242,7 +242,8 @@
     "assets/rk-v871-home-rekki.js?v=905",
     "assets/rk-v872-roadview.js?v=910",
     "assets/rk-v873-driver-photos.js?v=873",
-    "assets/rk-v874-portal-pins.js?v=897",
+    "assets/rk-v941-pins.js?v=941",
+    "assets/rk-v874-portal-pins.js?v=941",
     "assets/rk-v875-chat77.js?v=906",
     "assets/rk-v876-scene81.js?v=906",
     "assets/rk-v877-scene81b.js?v=906",
@@ -308,14 +309,15 @@
     "assets/rk-v930-consult.js?v=935",
     "assets/rk-v937-264-lekkiform.js?v=937",
     "assets/rk-v939-ux.js?v=939",
-    "assets/rk-v940-ux.js?v=940"
+    "assets/rk-v940-ux.js?v=940",
+    "assets/rk-v941-ux.js?v=941"
    ]
   },
   {
-   "bundle": "assets/bundle/v940-tail.css",
+   "bundle": "assets/bundle/v941-tail.css",
    "kind": "css",
-   "bytes": 1864964,
-   "count": 84,
+   "bytes": 1873759,
+   "count": 85,
    "sources": [
     "assets/rk-v860z.css?v=860z",
     "assets/rk-v866-dispatch.css?v=866",
@@ -400,7 +402,8 @@
     "assets/rk-v937-236fix.css?v=937",
     "assets/rk-v937-264-lekkiform.css?v=937",
     "assets/rk-v939-ux.css?v=939",
-    "assets/rk-v940-ux.css?v=940"
+    "assets/rk-v940-ux.css?v=940",
+    "assets/rk-v941-ux.css?v=941"
    ]
   }
  ]

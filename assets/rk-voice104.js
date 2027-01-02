@@ -524,6 +524,8 @@
   }
 
   function readTheme() {
+    /* v941 (291 #260567) — 음성대화방은 «밤» 고정 테마에서도 항상 밝은 낮 화면 하나만 (검은 화면 0) */
+    try { if (document.documentElement.classList.contains('rk941-on')) return 'day'; } catch (e941) {}
     var t = '';
     try { t = document.documentElement.getAttribute('data-rk846-theme') || ''; } catch (e) {}
     if (t !== 'day' && t !== 'night') {

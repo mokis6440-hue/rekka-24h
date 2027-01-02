@@ -24,20 +24,23 @@
   var DEFAULT_POS = { lat: 37.3345, lng: 126.8636, name: '현위치' };
 
   /* 5종 핀 — 모의 핀 데이터(실공공 API 연동 전 프리뷰) · 중심점 기준 오프셋(위/경도 도) */
+  /* v941 (#260649) — 지도 «P»(🅿️) 등 옛 OS 이모지 핀 → 최신형 컬러 SVG 지도 핀(RK941Pin) */
+  var P941 = (window.RK941Pin && window.RK941Pin.svg) ? window.RK941Pin : { svg: function () { return ''; } };
+  function pinIc(k) { return P941.svg(k); }
   var PIN_DEFS = {
     truck: [
-      { key: 'repair',  type: '대형차 정비공장',  ic: '🔧', name: '대형차 1급 정비공장', info: '영업중 · 주차 가능', sub: '5t 이상 리프트 · 24시 견인 입고', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
-      { key: 'ppanggu', type: '출장 빵구',        ic: '🛠️', name: '24시 화물 출장 빵구', info: '영업중 · 현장 출장', sub: '화물차 타이어·휠 강변 출장', addr: '수도권 동부 출장 권역', dLat: 0.0090, dLng: 0.0010 },
-      { key: 'parking', type: '화물 주차/휴게소', ic: '🅿️', name: '목감 화물 휴게소', info: '24시간 · 대형 주차 20대', sub: '샤워·수면실 · 화물차 전용', addr: '서해안선 목감 방면', dLat: 0.0050, dLng: 0.0160 },
-      { key: 'bapjip',  type: '기사님 밥집',      ic: '🍚', name: '기사님 백반집', info: '영업중 · 대형차 주차 가능', sub: '24시간 조기 · 공기밥 무한', addr: '시흥 계수동 골목 입구', dLat: -0.0075, dLng: 0.0060 },
-      { key: 'cctv',    type: '실시간 전방 CCTV', ic: '🎥', name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
+      { key: 'repair',  type: '대형차 정비공장',  ic: pinIc('repair'), name: '대형차 1급 정비공장', info: '영업중 · 주차 가능', sub: '5t 이상 리프트 · 24시 견인 입고', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
+      { key: 'ppanggu', type: '출장 빵구',        ic: pinIc('ppanggu'), name: '24시 화물 출장 빵구', info: '영업중 · 현장 출장', sub: '화물차 타이어·휠 강변 출장', addr: '수도권 동부 출장 권역', dLat: 0.0090, dLng: 0.0010 },
+      { key: 'parking', type: '화물 주차/휴게소', ic: pinIc('parking'), name: '목감 화물 휴게소', info: '24시간 · 대형 주차 20대', sub: '샤워·수면실 · 화물차 전용', addr: '서해안선 목감 방면', dLat: 0.0050, dLng: 0.0160 },
+      { key: 'bapjip',  type: '기사님 밥집',      ic: pinIc('bapjip'), name: '기사님 백반집', info: '영업중 · 대형차 주차 가능', sub: '24시간 조기 · 공기밥 무한', addr: '시흥 계수동 골목 입구', dLat: -0.0075, dLng: 0.0060 },
+      { key: 'cctv',    type: '실시간 전방 CCTV', ic: pinIc('cctv'), name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
     ],
     sedan: [
-      { key: 'repair',  type: '일반 정비',       ic: '🔧', name: '동네 카센터', info: '영업중 · 주차 가능', sub: '승용 정비 · 오일·브레이크', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
-      { key: 'tire',    type: '24시 타이어',     ic: '🛞', name: '24시 타이어 수리', info: '24시간 영업 · 주차 가능', sub: '타이어 교체·보수·휠 얼라인', addr: '수도권 동부 24시', dLat: 0.0090, dLng: 0.0010 },
-      { key: 'fuel',    type: '주유/충전소',     ic: '⛽', name: '셀프 주유 · 급속충전', info: '24시간 · 주차 가능', sub: '급속충전 2기 · 셀프 주유', addr: '국도변 셀프 주유소', dLat: 0.0050, dLng: 0.0160 },
-      { key: 'rest',    type: '휴게소',          ic: '☕', name: '목감 휴게소', info: '24시간 영업 · 주차 가능', sub: '화장실·매점·커피', addr: '서해안선 목감 방면', dLat: -0.0075, dLng: 0.0060 },
-      { key: 'cctv',    type: '실시간 전방 CCTV', ic: '🎥', name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
+      { key: 'repair',  type: '일반 정비',       ic: pinIc('repair'), name: '동네 카센터', info: '영업중 · 주차 가능', sub: '승용 정비 · 오일·브레이크', addr: '경기 시흥시 계수동 방면', dLat: 0.0040, dLng: -0.0100 },
+      { key: 'tire',    type: '24시 타이어',     ic: pinIc('tire'), name: '24시 타이어 수리', info: '24시간 영업 · 주차 가능', sub: '타이어 교체·보수·휠 얼라인', addr: '수도권 동부 24시', dLat: 0.0090, dLng: 0.0010 },
+      { key: 'fuel',    type: '주유/충전소',     ic: pinIc('fuel'), name: '셀프 주유 · 급속충전', info: '24시간 · 주차 가능', sub: '급속충전 2기 · 셀프 주유', addr: '국도변 셀프 주유소', dLat: 0.0050, dLng: 0.0160 },
+      { key: 'rest',    type: '휴게소',          ic: pinIc('rest'), name: '목감 휴게소', info: '24시간 영업 · 주차 가능', sub: '화장실·매점·커피', addr: '서해안선 목감 방면', dLat: -0.0075, dLng: 0.0060 },
+      { key: 'cctv',    type: '실시간 전방 CCTV', ic: pinIc('cctv'), name: '전방 실시간 CCTV', info: 'LIVE · 앞길 바로 보기', sub: '레키로드뷰 · 전방 ±60° 실영상', addr: '', live: true, dLat: -0.0060, dLng: -0.0105 }
     ]
   };
   var CHIP_ORDER = {

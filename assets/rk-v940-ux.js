@@ -92,9 +92,10 @@
   /* ══════════════════════════════════════════════════════════════════════════
      276 강화 — 톡방 상단 중앙 레키: 공식 마스코트 영상 + 헤드라이트 · 경광등 · 터치 반응
      ══════════════════════════════════════════════════════════════════════════ */
-  var HEAD_WEBM = 'assets/rekki-mascot/rk940_head.webm?v=940';
-  var HEAD_MP4 = 'assets/rekki-mascot/rk940_head.mp4?v=940';
-  var HEAD_POSTER = 'assets/rekki-mascot/rk940_head_poster.webp?v=940';
+  /* v941 (292② #260624) — 사장님이 보내 주신 «로봇 → 트럭» 변신 영상(640×640·6초)을 320×320 mp4/webm 으로 새로 최적화 */
+  var HEAD_WEBM = 'assets/rekki-mascot/rk941_head.webm?v=941';
+  var HEAD_MP4 = 'assets/rekki-mascot/rk941_head.mp4?v=941';
+  var HEAD_POSTER = 'assets/rekki-mascot/rk941_head_poster.webp?v=941';
   function headReact() {
     var box = q('#chatPane .rk71-head .rk71-id'); if (!box) return false;
     box.classList.remove('rk940-react'); void box.offsetWidth; box.classList.add('rk940-react');
@@ -201,19 +202,13 @@
     box.setAttribute('aria-label', (vr ? '음성방' : '톡방') + ' 크게 보기 — 현재 ' + Math.round(lv * 100) + '%');
   }
   function ensureZoom() {
-    if (id('rk940Zoom')) { if (inChat() || voiceRoomOpen()) paintZoom(); return; }
-    var box = document.createElement('div');
-    box.id = 'rk940Zoom'; box.className = 'rk940-zoom'; box.setAttribute('role', 'group');
-    box.innerHTML = '<button type="button" id="rk940ZoomOut" aria-label="작게 보기">−</button>'
-      + '<span class="rk940-zoom-lv" aria-live="polite">100%</span>'
-      + '<button type="button" id="rk940ZoomIn" aria-label="크게 보기">＋</button>';
-    (document.body || H).appendChild(box);
-    box.addEventListener('click', function (e) {
-      var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
-      e.preventDefault(); e.stopPropagation();
-      if (t.id === 'rk940ZoomIn') applyZoom(1); else applyZoom(-1);
-    }, true);
-    paintZoom();
+    /* v941 (292① #260613) — 톡방·음성방에 떠다니는 화면 크기 버튼(− 100% ＋) 완전 제거.
+       버튼 상자는 만들지 않고, 남아 있으면 지운다. 손가락 핀치 줌(touch-action: pinch-zoom)만 조용히 유지. */
+    var old = id('rk940Zoom');
+    if (old && old.parentNode) { try { old.parentNode.removeChild(old); } catch (e0) {} }
+    var old2 = q('.rk940-zoom');
+    if (old2 && old2.parentNode) { try { old2.parentNode.removeChild(old2); } catch (e1) {} }
+    return null;
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -710,7 +705,7 @@
     prev.innerHTML = '<b>자동 분류: ' + esc940(label) + '</b> · 이동 경로: ' + esc940(route);
     if (ask) {
       ask.hidden = false;
-      ask.innerHTML = '<span class="rk940-su-q">‘<b>' + esc940(askName) + '</b>’으로 맞출까요?</span>'
+      ask.innerHTML = '<span class="rk940-su-q">‘<b>' + esc940(askName) + '</b>’' + josaRo940(askName) + ' 맞출까요?</span>'
         + '<span class="rk940-su-btns"><button type="button" id="rk940SuYes" class="rk940-su-yes">맞아요</button>'
         + '<button type="button" id="rk940SuFix" class="rk940-su-fix">고치기</button></span>';
     }
@@ -719,6 +714,22 @@
     return true;
   }
   function esc940(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  /* v941 (292③) — 한국어 조사 «으로 / 로»: 받침 없음 → 로 · 받침 ㄹ → 로 · 그 외 받침 → 으로
+     (화물차로 · 개인으로 · 분식·음식점으로 · 견인업체로 · 서울로) */
+  function josaRo940(word) {
+    var s = String(word == null ? '' : word).replace(/<[^>]*>/g, '').replace(/[\s'"\u2018\u2019\u201c\u201d()\[\]{}<>·・.,!?~\-]/g, '');
+    if (!s) return '로';
+    var c = s.charCodeAt(s.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) {
+      var jong = (c - 0xAC00) % 28;
+      if (jong === 0) return '로';        /* 받침 없음 */
+      if (jong === 8) return '로';        /* 받침 ㄹ */
+      return '으로';
+    }
+    if (c >= 0x3131 && c <= 0x318E) {     /* 자모 낱자 */ return (c === 0x3139) ? '로' : '으로'; }
+    if (c >= 0x30 && c <= 0x39) return '으로';   /* 숫자(0~9 받침) — 예: 5톤(톤)… 숫자 단독은 '으로' */
+    return '로';
+  }
   function suRk44Set(code, custom) {
     var card = id('rk44su-tel') ? id('rk44su-tel').closest('.rk44-card') || id('rk44su-tel').closest('.rk44') : null; if (!card) return false;
     var btn = card.querySelector('.rk44-cat[data-cat="' + code + '"]');
@@ -964,7 +975,7 @@
       };
     },
     memoMove: memoMove,
-    suClassify: suClassify, suApply: suApply, suPickManual: suPickManual, suOpenManual: suOpenManual,
+    suClassify: suClassify, suApply: suApply, suPickManual: suPickManual, suOpenManual: suOpenManual, josaRo: josaRo940,
     head: headReact,
     react: headReact,
     zoom: applyZoom,
