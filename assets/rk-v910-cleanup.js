@@ -17,7 +17,7 @@
 
   var VER = '910';
   var PIN = '4984';
-  var HIDE_KEYS = ['car', 'feedback', 'guide'];      /* 홈에서 내리는 카드 3장 → 내 정보로 이동 */
+  var HIDE_KEYS = ['feedback', 'guide'];      /* 홈에서 내리는 카드 2장(피드백·사용설명서) → 내 정보로 이동 · v943(305번): «가입하기(car)» 는 홈 1번 카드로 복원 */
   var S = { ticks: 0, hideFix: 0, built: 0, layoutRuns: 0, guideOpen: false, clicks: {}, errs: [],
             firstDone: false, liveNotice: false, noticeId: '', ticker: '' };
 

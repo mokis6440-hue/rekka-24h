@@ -776,6 +776,8 @@
       if (patch.phone) { var ph = fmtHubPhone(String(patch.phone)); if (ph && ph !== p.phone) { p.phone = ph; changed = true; } }
       if (patch.name && !p.name) { p.name = String(patch.name).trim().slice(0, 24); if (p.name) changed = true; }
       if (patch.nick && !p.nick) { p.nick = String(patch.nick).trim().slice(0, 24); changed = true; }
+      /* v943 (305번) — 카드 아이콘(아바타) 즉시 교체·저장: 내 정보 아바타 레일·신분증 카드와 같은 값 */
+      if (patch.icon) { var icv = normIcon(patch.icon); if (icv !== p.icon || p.avatarMode !== 'avatar') { p.icon = icv; p.avatarMode = 'avatar'; changed = true; } }
       if (!changed) return clone(S.profile || p);
       p.updatedAt = now();
       try { localStorage.setItem(PF_KEY, JSON.stringify(p)); } catch (e0) { S.errors.push('pfpatch:' + String(e0)); }
@@ -1239,6 +1241,8 @@
   }
   /* 홈 «가입하기» 단축 입구 → 내 정보 안 원터치 3단계 등록 직행 */
   function openJoin() {
+    /* v943 (305번) — 가입하기는 새 «내 정보 · 비회원 + 파란 신분증 + 8개 허용 + 한 줄 자동 분류» 화면 하나로 통일 */
+    try { if (window.__rk943 && typeof window.__rk943.open === 'function') { window.__rk943.open('hub'); return true; } } catch (eJ943) {}
     if (S.screen !== 'profile') openScreen('profile');
     S.hub.flow = { active: true, step: 1, type: '' };
     S.hub.ocr = null; S.hub.vals = null; S.hub.bizCat = ''; S.hub.erp = false; S.hub.consent = false;
@@ -2463,6 +2467,8 @@
       if (t.closest('#rkHubAvGal')) { e.preventDefault(); var fg = id('rkHubAvGalFile'); if (fg) { fg.value = ''; fg.click(); } return; }
       if (t.closest('#rkHubOpenJoin')) {
         e.preventDefault();
+        /* v943 (305번) — 내 정보 [가입/수정] 도 같은 새 가입하기 화면으로 통일 */
+        try { if (window.__rk943 && typeof window.__rk943.open === 'function') { window.__rk943.open('myinfo'); return; } } catch (eJ943b) {}
         var pp = S.profile || pfDefault();
         if (pp.regType && HUB_TYPES[pp.regType]) hubOpenFlow(3, pp.regType); else hubOpenFlow(1, '');
         return;
@@ -2814,6 +2820,8 @@
     warnSelectOldest: warnSelectOldest,
     saveProfile: saveProfile,
     profilePatch: profilePatch,
+    /* v943 (305번) — 카드 아이콘 고르기 시트가 쓰는 아바타 목록(레키 35 · 사람 50) */
+    avatars: function () { return PF_ALL_AVATARS.map(function (a) { return { id: a.id, n: a.n, name: a.name || '', rk: !!a.rk, src: a.src }; }); },
     applyScan: applyScan,
     profile: function () { return JSON.parse(JSON.stringify(S.profile)); },
     /* v900 (51·52번) 내 정보 단일 허브 API */

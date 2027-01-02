@@ -739,6 +739,11 @@
     }
   }
   function openMyCar(tab) {
+    /* v943 (305번) — «가입하기» 는 새 화면(#rk943Join: 내 정보·비회원 + 파란 신분증 + 필수 8개 허용 + 한 줄 자동 분류) 하나로 통일.
+       옛 «내 차 정보 / 초간편 가입» 패널 대신 새 화면을 연다. */
+    if (tab !== 'towed') {
+      try { if (window.__rk943 && typeof window.__rk943.open === 'function') { window.__rk943.open('rk860s'); return { tab: 'join', registered: isRegistered() }; } } catch (eJ943) {}
+    }
     var mine = isRegistered() ? myCarData() : null;
     /* 미등록 → «가입하기» 화면으로 즉시 전환 */
     var want = tab || (mine ? 'join' : 'join');

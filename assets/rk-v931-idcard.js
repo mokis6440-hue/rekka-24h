@@ -177,7 +177,7 @@
     sec.setAttribute('aria-label', '디지털 신분증 카드');
     sec.innerHTML =
       '<div class="rk931-idc-top">' +
-        '<span class="rk931-idc-brand"><span class="rk931-idc-logo" aria-hidden="true">R</span><b>렉카연대 24시</b></span>' +
+        '<span class="rk931-idc-brand"><span class="rk931-idc-logo" aria-hidden="true"><img src="assets/rekki-logo-2027-blue.webp?v=943" alt="" draggable="false"></span><b>렉카연대 24시</b></span>' +
         '<span class="rk931-idc-mark" aria-hidden="true">' + ICON.mark + '</span>' +
       '</div>' +
       '<div class="rk931-idc-mid">' +
@@ -477,6 +477,8 @@
     if (e.textContent !== S.permMsg) e.textContent = S.permMsg;
   }
   function refreshPerm() {
+    /* v943 (305번) — «가입하기» 화면의 8개 허용과 같은 저장소(rk933_perm_v2)를 늘 최신으로 읽는다 */
+    try { S.permSaved = loadPermSaved(); } catch (ePS) {}
     var v916 = {};
     try { if (window.__rk916Conn && typeof window.__rk916Conn.state === 'function') v916 = window.__rk916Conn.state() || {}; } catch (e2) {}
     ['mic', 'geo'].forEach(function (k) {

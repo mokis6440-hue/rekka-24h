@@ -1,0 +1,415 @@
+/*! rk-v943-signup.css — v943 (305번) «가입하기» 위젯·화면 리뉴얼 (로컬 전용 · 푸시·배포 없음)
+   ──────────────────────────────────────────────────────────────────────────────
+   ① 홈 캐러셀 «가입하기» 카드 복원 — 앞면 = 파란 신분증 + 파란 레키 로고(오전 로고 카드)
+   ② «가입하기» 화면 (#rk943Join): «내 정보 · 비회원» 헤더 + 파란 신분증 카드
+        + «필수 8개 허용» 흰 박스(누르면 바로 켜짐 · 허용된 항목은 책 쌓듯 스택)
+        + 맨 아래 한 줄 글·말 입력(✦ 예: 승용차 차주 + 마이크) → 자동 분류 → 원터치 가입 완료
+   ③ 카드 아이콘(아바타) 탭 → «카드 아이콘 고르기» 시트(레키 35 · 사람 50) → 누르면 즉시 교체·저장
+   ④ «내 정보» 신분증 카드(#rk931IdCard) 상단 R 배지 → 파란 레키 로고(오전 로고 카드) 교체
+   ────────────────────────────────────────────────────────────────────────────── */
+
+/* ══ ⓪ 공용 — 파란 레키 로고(둥근 원형) ═══════════════════════════════════════ */
+html body #rk931IdCard .rk931-idc-logo,
+html body #rk943Join .rk943-idc-logo {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: block;
+  background: #ffffff; color: transparent; font-size: 0; line-height: 0; letter-spacing: 0;
+  box-shadow: 0 4px 10px -5px rgba(0, 0, 0, .5), 0 0 0 2px rgba(255, 255, 255, .88);
+}
+html body #rk931IdCard .rk931-idc-logo img,
+html body #rk943Join .rk943-idc-logo img {
+  width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 50%; pointer-events: none;
+}
+
+/* ══ ① 홈 캐러셀 «가입하기» 카드 앞면 — 파란 신분증 + 파란 레키 로고 ═══════════ */
+html body #pfDeck .tr-pf-card[data-pf="car"] .tr-pf-art {
+  background: linear-gradient(132deg, #1d4ed8 0%, #2563eb 38%, #3b82f6 72%, #60a5fa 100%) !important;
+  background-image: linear-gradient(132deg, #1d4ed8 0%, #2563eb 38%, #3b82f6 72%, #60a5fa 100%) !important;
+  background-size: auto !important; background-position: center !important; background-repeat: no-repeat !important;
+  position: relative !important; overflow: hidden !important;
+  display: flex !important; align-items: stretch !important; justify-content: stretch !important;
+}
+html body #pfDeck .tr-pf-card[data-pf="car"] .tr-pf-art::after { display: none !important; }
+html body #pfDeck .tr-pf-card[data-pf="car"] .tr-pf-art > .tr-ic,
+html body #pfDeck .tr-pf-card[data-pf="car"] .tr-pf-art > .tr-pf-emoji,
+html body #pfDeck .tr-pf-card[data-pf="car"] .tr-pf-art > .tr-pf-alt { display: none !important; }
+
+html body #pfDeck .rk943-hc {
+  position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between;
+  width: 100%; height: 100%; box-sizing: border-box; padding: 1.5em 1.45em 1.35em;
+  font-size: 8px; color: #ffffff; text-align: left; overflow: hidden;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: -.3px;
+}
+html body #pfDeck .tr-pf-card.is-c .rk943-hc { font-size: 14.2px; }
+html body #pfDeck .tr-pf-card.is-l .rk943-hc,
+html body #pfDeck .tr-pf-card.is-r .rk943-hc { font-size: 10.4px; }
+html body #pfDeck .tr-pf-card.is-l2 .rk943-hc,
+html body #pfDeck .tr-pf-card.is-r2 .rk943-hc { font-size: 7.6px; }
+html body #pfDeck .tr-pf-card.is-far .rk943-hc { font-size: 6.4px; }
+html body #pfDeck .rk943-hc-bokeh1,
+html body #pfDeck .rk943-hc-bokeh2 {
+  position: absolute !important; border-radius: 50%; pointer-events: none; z-index: 0; flex: 0 0 auto;
+  background: rgba(255, 255, 255, .13);
+}
+html body #pfDeck .rk943-hc-bokeh1 { width: 15em; height: 15em; right: -4.6em; top: -6.2em; }
+html body #pfDeck .rk943-hc-bokeh2 { width: 10em; height: 10em; right: -3.4em; bottom: -5.2em; background: rgba(255, 255, 255, .10); }
+html body #pfDeck .rk943-hc-top,
+html body #pfDeck .rk943-hc-mid,
+html body #pfDeck .rk943-hc-bot { position: relative; z-index: 1; }
+html body #pfDeck .rk943-hc-top { display: flex; align-items: center; gap: .55em; min-width: 0; }
+html body #pfDeck .rk943-hc-logo {
+  flex: 0 0 auto; width: 2.7em; height: 2.7em; border-radius: 50%; overflow: hidden; display: block;
+  background: #ffffff; box-shadow: 0 .3em .8em -.45em rgba(0, 0, 0, .55), 0 0 0 .12em rgba(255, 255, 255, .85);
+}
+html body #pfDeck .rk943-hc-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+html body #pfDeck .rk943-hc-top b {
+  flex: 1 1 auto; min-width: 0; font-size: 1.18em; font-weight: 900; letter-spacing: -.35px; color: #ffffff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;
+}
+html body #pfDeck .rk943-hc-mark { flex: 0 0 auto; width: 2.7em; height: 2em; border-radius: .6em; overflow: hidden; display: block; box-shadow: 0 .3em .7em -.45em rgba(0, 0, 0, .5); }
+html body #pfDeck .rk943-hc-mark svg { width: 100%; height: 100%; display: block; }
+html body #pfDeck .rk943-hc-mid { display: flex; align-items: center; gap: .7em; min-width: 0; }
+html body #pfDeck .rk943-hc-av {
+  flex: 0 0 auto; width: 4.1em; height: 4.1em; border-radius: 1.15em; overflow: hidden; display: inline-flex;
+  align-items: center; justify-content: center; background: rgba(255, 255, 255, .22);
+  border: .16em solid rgba(255, 255, 255, .6); box-sizing: border-box;
+}
+html body #pfDeck .rk943-hc-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html body #pfDeck .rk943-hc-av svg { width: 2.1em; height: 2.1em; display: block; }
+html body #pfDeck .rk943-hc-nm { min-width: 0; display: flex; flex-direction: column; gap: .12em; }
+html body #pfDeck .rk943-hc-nm b {
+  font-size: 1.85em; font-weight: 900; letter-spacing: -.6px; line-height: 1.08; color: #ffffff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html body #pfDeck .rk943-hc-nm i {
+  font-style: normal; font-size: .88em; font-weight: 800; letter-spacing: -.2px;
+  color: rgba(255, 255, 255, .93); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html body #pfDeck .rk943-hc-bot { display: flex; align-items: center; gap: .45em; min-width: 0; }
+html body #pfDeck .rk943-hc-chip {
+  display: inline-flex; align-items: center; height: 1.95em; padding: 0 .7em; border-radius: 999px;
+  font-size: .84em; font-weight: 900; letter-spacing: -.2px; white-space: nowrap; line-height: 1;
+  background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .5); color: #ffffff;
+}
+html body #pfDeck .rk943-hc-bal {
+  margin-left: auto; display: inline-flex; align-items: center; gap: .3em; height: 1.85em; padding: 0 .6em;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .2);
+  font-size: .78em; font-weight: 900; color: #ffffff; white-space: nowrap; line-height: 1;
+}
+html body #pfDeck .rk943-hc-bal svg { width: 1.7em; height: .92em; display: block; flex: 0 0 auto; }
+html body #pfDeck .rk943-hc-bal .rk943-bat-body { fill: none; stroke: #ffffff; stroke-width: 1.4; opacity: .95; }
+html body #pfDeck .rk943-hc-bal .rk943-bat-cap { fill: #ffffff; opacity: .95; }
+html body #pfDeck .rk943-hc-bal .rk943-bat-fill { fill: #34d399; }
+
+/* ══ ② «가입하기» 화면 — 전면 밝은 하늘 (하단 4탭 위까지) ═══════════════════ */
+html body #rk943Join.rk943-screen {
+  position: fixed !important; left: 0 !important; right: 0 !important; top: 0 !important;
+  bottom: calc(var(--rk101-tabh) + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 2147481620 !important; margin: 0 !important; padding: 0 !important;
+  display: flex !important; align-items: stretch !important; justify-content: center !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 46%, #e8f3ff 100%) !important;
+  color: #0b2a45; box-sizing: border-box !important; overflow: hidden !important;
+  font-family: Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+html body #rk943Join.rk943-screen[hidden] { display: none !important; }
+html body #rk943Join *, html body #rk943Join *::before, html body #rk943Join *::after { box-sizing: border-box; }
+html body #rk943Join .rk943-sheet {
+  position: relative; width: 100%; max-width: 520px; height: 100%; min-height: 0;
+  display: flex; flex-direction: column;
+}
+html body #rk943Join .rk943-hd {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 10px;
+}
+html body #rk943Join .rk943-hd-ic {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center;
+  background: linear-gradient(160deg, #38bdf8 0%, #0284c7 62%, #0369a1 100%);
+  box-shadow: 0 10px 20px -12px rgba(2, 110, 180, .8), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+html body #rk943Join .rk943-hd-ic svg { width: 26px; height: 26px; display: block; }
+html body #rk943Join .rk943-hd-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+html body #rk943Join .rk943-hd-tx b { font-size: 22px; font-weight: 900; letter-spacing: -.6px; color: #0b2a45; line-height: 1.15; }
+html body #rk943Join .rk943-hd-tx span { font-size: 12.5px; font-weight: 800; color: #5b7a99; letter-spacing: -.2px; }
+html body #rk943Join .rk943-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 2px 14px 24px; display: flex; flex-direction: column; gap: 13px;
+  scrollbar-width: none;
+}
+html body #rk943Join .rk943-body::-webkit-scrollbar { display: none !important; }
+
+/* ── 파란 신분증 카드 (시안 그대로 · «내 정보» 카드와 같은 톤) ─────────────── */
+html body #rk943Join .rk943-idcard {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 15px 16px 14px; color: #ffffff;
+  background: linear-gradient(132deg, #1d4ed8 0%, #2563eb 38%, #3b82f6 72%, #60a5fa 100%);
+  box-shadow: 0 16px 34px -16px rgba(29, 78, 216, .72), inset 0 1px 0 rgba(255, 255, 255, .28);
+  isolation: isolate;
+}
+html body #rk943Join .rk943-idcard::before,
+html body #rk943Join .rk943-idcard::after {
+  content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; background: rgba(255, 255, 255, .13);
+}
+html body #rk943Join .rk943-idcard::before { width: 210px; height: 210px; right: -64px; top: -96px; }
+html body #rk943Join .rk943-idcard::after { width: 150px; height: 150px; right: -44px; bottom: -84px; background: rgba(255, 255, 255, .10); }
+html body #rk943Join .rk943-idc-top,
+html body #rk943Join .rk943-idc-mid,
+html body #rk943Join .rk943-idc-bot { position: relative; z-index: 1; display: flex; align-items: center; }
+html body #rk943Join .rk943-idc-top { justify-content: space-between; gap: 8px; }
+html body #rk943Join .rk943-idc-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+html body #rk943Join .rk943-idc-brand b { font-size: 18px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; }
+html body #rk943Join .rk943-idc-mark {
+  flex: 0 0 auto; width: 44px; height: 34px; border-radius: 11px; overflow: hidden; display: block;
+  box-shadow: 0 4px 10px -6px rgba(0, 0, 0, .45);
+}
+html body #rk943Join .rk943-idc-mark svg { display: block; width: 100%; height: 100%; }
+html body #rk943Join .rk943-idc-mid { gap: 13px; margin-top: 13px; }
+html body #rk943Join .rk943-idc-av {
+  position: relative; flex: 0 0 auto; width: 66px; height: 66px; border-radius: 19px; overflow: hidden;
+  background: rgba(255, 255, 255, .22); border: 2px solid rgba(255, 255, 255, .62); padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 14px -8px rgba(0, 20, 80, .55);
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease;
+}
+html body #rk943Join .rk943-idc-av:active { transform: scale(.95); }
+html body #rk943Join .rk943-idc-av > img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
+html body #rk943Join .rk943-idc-av > .rk943-av-per { width: 36px; height: 36px; display: block; }
+html body #rk943Join .rk943-idc-av .rk943-av-cue {
+  position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #ffffff; color: #1d4ed8; display: grid; place-items: center; pointer-events: none;
+  box-shadow: 0 3px 8px -3px rgba(0, 20, 80, .55);
+}
+html body #rk943Join .rk943-idc-av .rk943-av-cue svg { width: 12px; height: 12px; display: block; }
+html body #rk943Join .rk943-idc-nm { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html body #rk943Join .rk943-idc-nm b {
+  font-size: 30px; font-weight: 900; letter-spacing: -.9px; line-height: 1.08; color: #ffffff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+html body #rk943Join .rk943-idc-nm span {
+  font-size: 14.5px; font-weight: 800; letter-spacing: -.3px; color: rgba(255, 255, 255, .93); line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+html body #rk943Join .rk943-idc-bot { flex-wrap: wrap; gap: 6px 7px; margin-top: 13px; align-items: center; }
+html body #rk943Join .rk943-idc-chip {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.25px; white-space: nowrap; line-height: 1;
+  background: rgba(255, 255, 255, .18); color: #ffffff; border: 1px solid rgba(255, 255, 255, .5);
+}
+html body #rk943Join .rk943-idc-chip[data-ind=""] { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .94); }
+html body #rk943Join .rk943-idc-phone {
+  margin-left: auto; font-size: 15.5px; font-weight: 900; letter-spacing: -.2px; color: #ffffff;
+  font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 2px;
+}
+html body #rk943Join .rk943-idc-bal { position: relative; z-index: 1; display: flex; justify-content: flex-end; margin-top: 8px; }
+html body #rk943Join .rk943-bal-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .2); color: #ffffff;
+  font-size: 11.5px; font-weight: 900; letter-spacing: -.25px; line-height: 1; white-space: nowrap;
+}
+html body #rk943Join .rk943-bal-pill svg { width: 22px; height: 12px; display: block; flex: 0 0 22px; }
+html body #rk943Join .rk943-bal-pill b { font-weight: 900; font-variant-numeric: tabular-nums; }
+html body #rk943Join .rk943-bal-pill .rk943-bat-body { fill: none; stroke: #ffffff; stroke-width: 1.4; opacity: .95; }
+html body #rk943Join .rk943-bal-pill .rk943-bat-cap { fill: #ffffff; opacity: .95; }
+html body #rk943Join .rk943-bal-pill .rk943-bat-fill { fill: #34d399; }
+
+/* ── 가운데 흰 박스 — «필수 8개 허용» ───────────────────────────────────────── */
+html body #rk943Join .rk943-permbox {
+  background: #ffffff; border-radius: 22px; border: 1px solid #dbeafe;
+  box-shadow: 0 14px 30px -22px rgba(2, 80, 150, .45), inset 0 1px 0 #ffffff;
+  padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 9px;
+}
+html body #rk943Join .rk943-pm-hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
+html body #rk943Join .rk943-pm-hd > b { flex: 0 0 auto; font-size: 17px; font-weight: 900; letter-spacing: -.45px; color: #0b2a45; line-height: 1.15; white-space: nowrap; }
+html body #rk943Join .rk943-pm-hd > em { flex: 1 1 auto; min-width: 0; font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: -.2px; color: #64809c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #rk943Join .rk943-pm-stack {
+  margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 12px 0 6px; border-radius: 999px; border: 1.5px solid #a7f3d0;
+  background: #f0fdf4; color: #065f46; font-family: inherit; cursor: pointer;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.2px; box-shadow: none;
+  -webkit-appearance: none; appearance: none; touch-action: manipulation;
+}
+html body #rk943Join .rk943-pm-stack:active { transform: scale(.96); }
+html body #rk943Join .rk943-pm-stack[hidden] { display: none !important; }
+html body #rk943Join .rk943-pstack { position: relative; width: 26px; height: 24px; display: inline-block; flex: 0 0 26px; }
+html body #rk943Join .rk943-pstack i {
+  position: absolute; left: 2px; top: 4px; width: 20px; height: 16px; border-radius: 5px;
+  background: #ffffff; border: 1.5px solid #34d399; box-sizing: border-box; display: block;
+}
+html body #rk943Join .rk943-pstack i:nth-child(1) { transform: translate(4px, -4px) rotate(7deg); opacity: .55; }
+html body #rk943Join .rk943-pstack i:nth-child(2) { transform: translate(2px, -2px) rotate(3deg); opacity: .8; }
+html body #rk943Join .rk943-pstack i:nth-child(3) { transform: none; box-shadow: inset 0 0 0 3px #ffffff; background: #34d399; }
+html body #rk943Join .rk943-pm-stack[aria-expanded="true"] { background: #dcfce7; border-color: #34d399; }
+html body #rk943Join .rk943-pm-panel {
+  margin: 0; padding: 8px; border-radius: 14px; background: #f0fdf4; border: 1px solid #bbf7d0;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+html body #rk943Join .rk943-pm-panel[hidden] { display: none !important; }
+html body #rk943Join .rk943-pm-tip { flex: 0 0 100%; margin: 0 2px 2px; font-size: 11.5px; font-weight: 800; color: #047857; }
+html body #rk943Join .rk943-pm-track {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; width: 100%;
+}
+html body #rk943Join .rk943-pm-track:empty { display: none !important; }
+html body #rk943Join .rk943-pm-chip {
+  -webkit-appearance: none; appearance: none;
+  min-width: 0; height: 56px; padding: 4px 2px 3px; margin: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 14px; border: 1.5px solid #F6C445; background-color: #FFF8E1; color: #1F2937;
+  font-family: inherit; cursor: pointer; box-sizing: border-box; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .1s ease;
+}
+html body #rk943Join .rk943-pm-chip:active { transform: scale(.95); }
+html body #rk943Join .rk943-pm-chip .rk943-pm-top { display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
+html body #rk943Join .rk943-pm-chip .rk943-pm-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: #F59E0B; }
+html body #rk943Join .rk943-pm-chip .rk943-pm-num { font-size: 11px; font-weight: 900; line-height: 1; opacity: .82; color: inherit; }
+html body #rk943Join .rk943-pm-chip .rk943-pm-lb { display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; line-height: 1.15; max-width: 100%; white-space: nowrap; }
+html body #rk943Join .rk943-pm-chip[data-state="wait"] { background-color: #FFF8E1; border-color: #F6C445; color: #1F2937; }
+html body #rk943Join .rk943-pm-chip[data-state="wait"] .rk943-pm-dot { background: #F59E0B; }
+html body #rk943Join .rk943-pm-chip[data-state="off"] { background-color: #FEF2F2; border-color: #EF4444; color: #B91C1C; }
+html body #rk943Join .rk943-pm-chip[data-state="off"] .rk943-pm-dot { background: #EF4444; }
+html body #rk943Join .rk943-pm-chip[data-state="on"] { background-color: #1D4ED8; border-color: #1D4ED8; color: #FFFFFF; box-shadow: 0 5px 10px -8px rgba(29, 78, 216, .55); }
+html body #rk943Join .rk943-pm-chip[data-state="on"] .rk943-pm-dot { background: #86EFAC; }
+html body #rk943Join .rk943-pm-panel .rk943-pm-chip {
+  flex: 0 0 auto; width: auto; min-width: 68px; height: 44px; padding: 3px 11px;
+  flex-direction: row; gap: 5px;
+}
+html body #rk943Join .rk943-pm-panel .rk943-pm-chip .rk943-pm-num { display: none; }
+html body #rk943Join .rk943-pm-panel .rk943-pm-chip .rk943-pm-lb { font-size: 12.5px; }
+html body #rk943Join .rk943-pm-msg {
+  margin: 0 2px; font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.2px;
+  color: #0369a1; word-break: keep-all; overflow-wrap: anywhere;
+}
+html body #rk943Join .rk943-pm-msg:empty { display: none; }
+
+/* ── 맨 아래 — 한 줄 글·말 입력 (✦ 예: 승용차 차주 + 마이크) ───────────────── */
+html body #rk943Join .rk943-trade { display: flex; flex-direction: column; gap: 8px; }
+html body #rk943Join .rk943-trade-row {
+  display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 8px 0 14px;
+  border-radius: 30px; border: 1.5px solid #bfe0ff; background: #ffffff;
+  box-shadow: 0 12px 24px -17px rgba(2, 109, 164, .55), inset 0 1px 0 #ffffff;
+}
+html body #rk943Join .rk943-trade-spark { flex: 0 0 auto; width: 22px; height: 22px; display: block; }
+html body #rk943Join .rk943-trade-spark svg { display: block; width: 100%; height: 100%; }
+html body #rk943Join .rk943-trade-inp {
+  flex: 1 1 auto; min-width: 0; width: 100%; height: 46px; border: 0; outline: none; background: transparent;
+  padding: 0 2px; margin: 0; font-family: inherit; font-size: 17px; font-weight: 800; letter-spacing: -.3px;
+  color: #0b3a5e; -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
+}
+html body #rk943Join .rk943-trade-inp::placeholder { color: #8aa4bf; font-weight: 700; opacity: 1; font-size: 16px; letter-spacing: -.4px; }
+html body #rk943Join .rk943-trade-mic {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #cfe0ef; background: #ffffff;
+  padding: 0; margin: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: #12314f; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease, background .15s ease, border-color .15s ease;
+}
+html body #rk943Join .rk943-trade-mic svg { width: 22px; height: 22px; display: block; }
+html body #rk943Join .rk943-trade-mic:active { transform: scale(.93); }
+html body #rk943Join .rk943-trade-mic[aria-pressed="true"] { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+html body #rk943Join .rk943-trade-sub { margin: 0 4px; font-size: 13px; font-weight: 800; letter-spacing: -.2px; color: #48688a; }
+html body #rk943Join .rk943-trade-sub b { font-weight: 900; color: #0b3a5e; }
+html body #rk943Join .rk943-prev {
+  border-radius: 16px; background: #eef6ff; border: 1px solid #cfe4ff; padding: 10px 12px;
+  font-size: 13px; font-weight: 800; color: #1e4b7a; line-height: 1.45; word-break: keep-all;
+}
+html body #rk943Join .rk943-prev[hidden] { display: none !important; }
+html body #rk943Join .rk943-prev b { font-weight: 900; color: #0b3a5e; }
+html body #rk943Join .rk943-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+html body #rk943Join .rk943-ask[hidden] { display: none !important; }
+html body #rk943Join .rk943-ask-q { font-size: 13.5px; font-weight: 800; color: #0b3a5e; }
+html body #rk943Join .rk943-ask-q b { font-weight: 900; }
+html body #rk943Join .rk943-ask-btns { display: inline-flex; gap: 6px; margin-left: auto; }
+html body #rk943Join .rk943-btn {
+  -webkit-appearance: none; appearance: none; height: 40px; padding: 0 16px; border-radius: 999px;
+  font-family: inherit; font-size: 13.5px; font-weight: 900; letter-spacing: -.25px; cursor: pointer;
+  border: 1.5px solid #bfdbfe; background: #ffffff; color: #1e40af;
+}
+html body #rk943Join .rk943-btn.is-primary { border-color: #1d4ed8; background: #1d4ed8; color: #ffffff; box-shadow: 0 8px 16px -10px rgba(29, 78, 216, .8); }
+html body #rk943Join .rk943-btn:active { transform: scale(.96); }
+html body #rk943Join .rk943-done-tx { font-size: 13.5px; font-weight: 900; color: #065f46; }
+html body #rk943Join .rk943-done-tx b { font-weight: 900; }
+html body #rk943Join .rk943-man { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+html body #rk943Join .rk943-man[hidden] { display: none !important; }
+html body #rk943Join .rk943-man button {
+  -webkit-appearance: none; appearance: none; height: 42px; padding: 0 2px; border-radius: 13px;
+  border: 1.5px solid #cfe0ef; background: #ffffff; color: #1e3a5f; font-family: inherit;
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; cursor: pointer; white-space: nowrap;
+}
+html body #rk943Join .rk943-man button.on { border-color: #1d4ed8; background: #eef4ff; color: #1d4ed8; }
+html body #rk943Join .rk943-voice {
+  display: flex; align-items: center; gap: 6px; margin: 0 4px; font-size: 12.5px; font-weight: 800; color: #1d4ed8;
+}
+html body #rk943Join .rk943-voice[hidden] { display: none !important; }
+html body #rk943Join .rk943-voice i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: block; animation: rk943Breathe 1s ease-in-out infinite; }
+@keyframes rk943Breathe { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* ══ ③ 카드 아이콘 고르기 시트 (레키 35 · 사람 50) ═══════════════════════════ */
+html body #rk943AvSheet.rk943-avsheet {
+  position: fixed !important; inset: 0 !important; z-index: 2147481700 !important;
+  display: flex !important; align-items: flex-end !important; justify-content: center !important;
+  background: rgba(6, 26, 48, .42) !important;
+}
+html body #rk943AvSheet.rk943-avsheet[hidden] { display: none !important; }
+html body #rk943AvSheet .rk943-avcard {
+  width: 100%; max-width: 520px; max-height: 76vh; min-height: 0;
+  display: flex; flex-direction: column; gap: 9px;
+  background: #ffffff; border-radius: 22px 22px 0 0;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -18px 44px -22px rgba(2, 40, 90, .6); box-sizing: border-box;
+  color: #0b2d4d; font-family: Pretendard, 'Noto Sans KR', sans-serif;
+  animation: rk943SheetUp .22s cubic-bezier(.2, .85, .3, 1) both;
+}
+@keyframes rk943SheetUp { from { transform: translateY(24px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+html body #rk943AvSheet .rk943-avhd { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+html body #rk943AvSheet .rk943-avhd b { flex: 0 0 auto; font-size: 18px; font-weight: 900; letter-spacing: -.45px; color: #0b2d4d; }
+html body #rk943AvSheet .rk943-avhd span { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: #64809c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #rk943AvSheet .rk943-avx {
+  flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; border: 1.5px solid #cfe9fb; background: #ffffff;
+  color: #0b2d4d; cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+html body #rk943AvSheet .rk943-avx svg { width: 16px; height: 16px; display: block; }
+html body #rk943AvSheet .rk943-avtabs { display: flex; gap: 6px; flex: 0 0 auto; }
+html body #rk943AvSheet .rk943-avtabs button {
+  -webkit-appearance: none; appearance: none; flex: 1 1 0; height: 42px; border-radius: 13px;
+  border: 1.5px solid #cfe0ef; background: #ffffff; color: #3f5f7d; font-family: inherit;
+  font-size: 14px; font-weight: 900; letter-spacing: -.3px; cursor: pointer;
+}
+html body #rk943AvSheet .rk943-avtabs button small { font-size: 11px; font-weight: 800; opacity: .75; margin-left: 2px; }
+html body #rk943AvSheet .rk943-avtabs button.on { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+html body #rk943AvSheet .rk943-avgrid {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+html body #rk943AvSheet .rk943-avitem {
+  -webkit-appearance: none; appearance: none; position: relative; width: 100%; aspect-ratio: 1 / 1;
+  border-radius: 16px; overflow: hidden; border: 2px solid #e2ecf8; background: #f1f7ff;
+  padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html body #rk943AvSheet .rk943-avitem img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+html body #rk943AvSheet .rk943-avitem.on { border-color: #1d4ed8; box-shadow: 0 0 0 2px #bfdbfe; }
+html body #rk943AvSheet .rk943-avitem.on::after {
+  content: '✓'; position: absolute; right: 4px; bottom: 4px; width: 19px; height: 19px; border-radius: 50%;
+  background: #1d4ed8; color: #ffffff; font-size: 11px; font-weight: 900; display: grid; place-items: center;
+  box-shadow: 0 2px 6px -2px rgba(0, 20, 80, .5);
+}
+
+/* ══ ④ «내 정보» 카드 상단 로고 자리 — R 배지 → 파란 레키 로고(위 ⓪ 공용 규칙) ══ */
+html body #rk931IdCard .rk931-idc-brand { gap: 9px; }
+
+/* ══ ⑤ 좁은 화면(360×700) 미세 조정 ═════════════════════════════════════════ */
+@media (max-width: 380px) {
+  html body #rk943Join .rk943-hd { padding-left: 14px; padding-right: 14px; }
+  html body #rk943Join .rk943-body { padding-left: 12px; padding-right: 12px; }
+  html body #rk943Join .rk943-idc-nm b { font-size: 27px; }
+  html body #rk943Join .rk943-idc-av { width: 60px; height: 60px; border-radius: 17px; }
+  html body #rk943Join .rk943-pm-hd > b { font-size: 16px; }
+  html body #rk943Join .rk943-pm-chip { height: 52px; }
+  html body #rk943Join .rk943-pm-chip .rk943-pm-lb { font-size: 12px; }
+  html body #rk943Join .rk943-trade-row { min-height: 56px; }
+}
+/* ══ ⑥ 넓은 화면(1280×720) — 가운데 520px 기둥 ══════════════════════════════ */
+@media (min-width: 900px) {
+  html body #rk943Join .rk943-body { padding-left: 0; padding-right: 0; }
+  html body #rk943Join .rk943-hd { padding-left: 2px; padding-right: 2px; }
+  html body #rk943Join .rk943-pm-chip { height: 62px; }
+}
