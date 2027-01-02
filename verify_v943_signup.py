@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """verify_v943_signup.py — v943 (305번) «가입하기» 위젯·화면 리뉴얼 로컬 검증
    규격: 412×915 · 360×700 · 1280×720  (Playwright 실클릭)
-   미리보기 PNG: /workspace/shots/v943_signup_preview/
+   미리보기 PNG: /workspace/shots/v943_queue_local/
    사용: python3 verify_v943_signup.py [worktree]
 """
 import os, sys, json, time
@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(THIS, 'tools'))
 from playwright.sync_api import sync_playwright
 import _pw, _srv
 
-OUT = '/workspace/shots/v943_signup_preview'
+OUT = '/workspace/shots/v943_queue_local'
 os.makedirs(OUT, exist_ok=True)
 srv, _base = _srv.serve(THIS)
 PORT = srv.server_address[1]
@@ -34,6 +34,8 @@ INIT = ("try{ if(!sessionStorage.getItem('rk943_init_done')){"
 
 EXPECT_LABELS = ['마이크', '위치', '유튜브', '세금계산서', '홈택스', '네이버', '구글', '연락처']
 EXPECT_KEYS = ['mic', 'geo', 'youtube', 'taxinv', 'hometax', 'naver', 'google', 'contacts']
+LEAD_TXT = '웹의 원활한 이용을 위하여 권한허용이 필요합니다. 이용하실 사항에만 체크'
+NOTE_TXT = '위치·음성·카메라는 긴급요청 시 필요하며, 그 외 사항은 편리성을 위한 구성입니다.'
 
 
 class Run:
@@ -178,7 +180,14 @@ def run_viewport(br, vp, shots=False, full=True):
     run.ok('C4 카드 상단 파란 레키 로고 로드', 'rekki-logo-2027-blue' in c['logo'] and c['logoLoaded'] is True, (c['logo'], c['logoLoaded']))
     chips = s['perm']['chips']
     byk = {x['k']: x for x in chips}
-    run.ok('C5 필수 8개 허용 = 기존 권한 8개와 같은 이름·순서(1~8)', len(chips) == 8 and all(byk.get(k, {}).get('lb') == lb and byk.get(k, {}).get('n') == i + 1 for i, (k, lb) in enumerate(zip(EXPECT_KEYS, EXPECT_LABELS))), [(x['n'], x['lb']) for x in sorted(chips, key=lambda z: z['n'])])
+    base8 = [x for x in chips if not x.get('opt')]
+    optc = [x for x in chips if x.get('opt')]
+    run.ok('C5 권한 허용 = 기존 권한 8개와 같은 이름·순서(1~8)', len(base8) == 8 and all(byk.get(k, {}).get('lb') == lb and byk.get(k, {}).get('n') == i + 1 for i, (k, lb) in enumerate(zip(EXPECT_KEYS, EXPECT_LABELS))), [(x['n'], x['lb']) for x in sorted(base8, key=lambda z: z['n'])])
+    # v943 추가 문구(사장님 확정 #263535·#263546·#263563): 제목 «권한 허용» · 친절 안내 2줄 · «연락처 내보내기(선택사항)»
+    PT = page.evaluate("""() => { const b=document.querySelector('#rk943PermBox'); const t=s=>{const e=document.querySelector(s); return e?(e.innerText||e.textContent||'').trim():'';}; return {title:t('#rk943PermBox .rk943-pm-hd > b'), lead:t('#rk943PermLead'), note:t('#rk943PermNote'), box:(b?(b.innerText||''):'').replace(/\\s+/g,' ').trim()}; }""")
+    run.ok('C5a 제목 «권한 허용» + 친절 안내 2줄 문구 그대로', PT['title'] == '권한 허용' and PT['lead'] == LEAD_TXT and PT['note'] == NOTE_TXT, PT)
+    run.ok('C5b «필수 8개 허용» 옛 문구 0', ('필수' not in PT['box']) and ('8개 허용' not in PT['box']), PT['box'][:120])
+    run.ok('C5c «연락처 내보내기» 선택사항 칩 함께 포함(9번째 · 선택사항 표시)', len(optc) == 1 and optc[0]['k'] == 'contactexport' and optc[0]['lb'] == '연락처 내보내기' and optc[0]['tag'] == '선택사항' and optc[0]['n'] == 9, optc)
     run.ok('C6 하단 입력 «예: 승용차 차주» + 마이크 + 안내문',
            page.get_attribute('#rk943TradeInp', 'placeholder') == '예: 승용차 차주' and page.locator('#rk943TradeMic').is_visible()
            and '한 줄로 적거나 말하면' in page.inner_text('#rk943TradeSub') and '업종을 찾아 메뉴를 맞춰요' in page.inner_text('#rk943TradeSub'),
@@ -234,7 +243,7 @@ def run_viewport(br, vp, shots=False, full=True):
     s = st(page)
     stt = {x['k']: x for x in s['perm']['chips']}
     run.ok('D1 유튜브·세금계산서·네이버 누름 → on', all(stt[k]['state'] == 'on' for k in ('youtube', 'taxinv', 'naver')), {k: stt[k]['state'] for k in ('youtube', 'taxinv', 'naver')})
-    run.ok('D2 허용된 3개는 스택으로 이동(바닥엔 안 누른 5개만)', s['perm']['stackShown'] and s['perm']['stackN'] == '3' and all(stt[k]['where'] == 'rk943PermPanel' for k in ('youtube', 'taxinv', 'naver')) and sum(1 for x in s['perm']['chips'] if x['where'] == 'rk943PermTrack') == 5, {'stackN': s['perm']['stackN'], 'where': {x['k']: x['where'] for x in s['perm']['chips']}})
+    run.ok('D2 허용된 3개는 스택으로 이동(바닥엔 안 누른 6개만 = 5개+선택사항 1개)', s['perm']['stackShown'] and s['perm']['stackN'] == '3' and all(stt[k]['where'] == 'rk943PermPanel' for k in ('youtube', 'taxinv', 'naver')) and sum(1 for x in s['perm']['chips'] if x['where'] == 'rk943PermTrack') == 6, {'stackN': s['perm']['stackN'], 'where': {x['k']: x['where'] for x in s['perm']['chips']}})
     page.click('#rk943PermStack')
     page.wait_for_timeout(300)
     s = st(page)
@@ -269,6 +278,17 @@ def run_viewport(br, vp, shots=False, full=True):
     run.ok('D7 마이크·위치 허용 → on · 스택 4(유튜브·세금계산서·마이크·위치)', stt['mic']['state'] == 'on' and stt['geo']['state'] == 'on' and s['perm']['stackN'] == '4' and stt['mic']['where'] == 'rk943PermPanel' and stt['geo']['where'] == 'rk943PermPanel', {'mic': stt['mic']['state'], 'geo': stt['geo']['state'], 'stackN': s['perm']['stackN'], 'msg': s['perm']['msg']})
     saved = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('rk933_perm_v2_guest')||'{}'); } catch(e){ return null; } }")
     run.ok('D8 허용 상태 저장(rk933_perm_v2_guest · v939 규격과 같은 키)', bool(saved) and saved.get('youtube') == 'on' and saved.get('taxinv') == 'on' and saved.get('naver') == 'off', saved)
+    # 선택사항 «연락처 내보내기» — 눌러서 켜짐 · 끄면 바닥 복귀 · 선택사항이라 안 눌러도 가입에 지장 0
+    chip('contactexport').click()
+    page.wait_for_timeout(350)
+    s9 = st(page); stt9 = {x['k']: x for x in s9['perm']['chips']}
+    sv9 = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('rk933_perm_v2_guest')||'{}'); } catch(e){ return null; } }")
+    run.ok('D9 «연락처 내보내기(선택사항)» 누름 → on · 스택 5 · 저장', stt9['contactexport']['state'] == 'on' and s9['perm']['stackN'] == '5' and bool(sv9) and sv9.get('contactexport') == 'on' and '연락처 내보내기' in s9['perm']['msg'], {'state': stt9['contactexport']['state'], 'stackN': s9['perm']['stackN'], 'msg': s9['perm']['msg'], 'saved': sv9})
+    page.click('#rk943PermPanel .rk943-pm-chip[data-k="contactexport"]')
+    page.wait_for_timeout(350)
+    s10 = st(page); stt10 = {x['k']: x for x in s10['perm']['chips']}
+    sv10 = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('rk933_perm_v2_guest')||'{}'); } catch(e){ return null; } }")
+    run.ok('D10 펼친 패널에서 «연락처 내보내기» 누름 → 해제(off) · 바닥 복귀 · 스택 4', stt10['contactexport']['state'] == 'off' and stt10['contactexport']['where'] == 'rk943PermTrack' and s10['perm']['stackN'] == '4' and bool(sv10) and sv10.get('contactexport') == 'off', {'state': stt10['contactexport']['state'], 'where': stt10['contactexport']['where'], 'stackN': s10['perm']['stackN'], 'saved': sv10})
 
     # ── E. 카드 아이콘(아바타) 탭 → 종류 펼침 → 선택 → 교체·저장 ─────────────────
     page.click('#rk943IdAv')
@@ -458,7 +478,7 @@ def main():
             if r['badreq']:
                 print('   badreq:', r['badreq'][:4], flush=True)
         br.close()
-    with open('/workspace/shots/v943_signup_preview/verify_result_v943.json', 'w', encoding='utf-8') as f:
+    with open('/workspace/shots/v943_queue_local/verify_result_v943.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     return 0
 

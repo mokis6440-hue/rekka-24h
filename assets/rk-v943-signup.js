@@ -4,7 +4,9 @@
         앞면 = 파란 신분증 + 파란 레키 로고(오전 로고 카드 assets/rekki-logo-2027-blue.webp)
    ② «가입하기» 화면 #rk943Join — 시안 그대로:
         «내 정보 · 비회원» 헤더 + 파란 신분증 카드(로고·아바타·이름·업종·연락처·100%)
-        + 가운데 흰 박스 = «필수 8개 허용»(마이크·위치·유튜브·세금계산서·홈택스·네이버·구글·연락처)
+        + 가운데 흰 박스 = «권한 허용»(마이크·위치·유튜브·세금계산서·홈택스·네이버·구글·연락처 + 선택사항 «연락처 내보내기»)
+            · 친절 안내: «웹의 원활한 이용을 위하여 권한허용이 필요합니다. 이용하실 사항에만 체크»
+              + «위치·음성·카메라는 긴급요청 시 필요하며, 그 외 사항은 편리성을 위한 구성입니다.»
             · 누르면 바로 켜짐 · 허용된 항목은 책 쌓듯 «허용됨 N» 스택(안 누른 것만 바닥에 노출)
         + 맨 아래 «✦ 예: 승용차 차주» + 마이크 + «한 줄로 적거나 말하면 업종을 찾아 메뉴를 맞춰요»
             · 글·말 → 자동 분류 · 실시간 예상 경로 → [맞아요] 원터치 가입 완료 · [고치기] 8가지 직접 선택
@@ -67,7 +69,8 @@
     return '로';
   }
 
-  /* ── «필수 8개 허용» — rk931 권한 정의와 같은 8개(마이크·위치·유튜브·세금계산서·홈택스·네이버·구글·연락처) ── */
+  /* ── «권한 허용» — rk931 권한 정의와 같은 8개(마이크·위치·유튜브·세금계산서·홈택스·네이버·구글·연락처)
+        + v943 사장님 확정(#263546·#263554) «연락처 내보내기» 는 «선택사항» ── */
   var PERMS = [
     { k: 'mic', n: 1, lb: '마이크', guide: '말로 접수·견적·길 안내를 바로 쓸 수 있어요.' },
     { k: 'geo', n: 2, lb: '위치', guide: '가까운 출동·CCTV·길 안내를 바로 찾아요.' },
@@ -76,7 +79,8 @@
     { k: 'hometax', n: 5, lb: '홈택스', guide: '세무 일정·신고 준비를 레키가 챙겨드려요.' },
     { k: 'naver', n: 6, lb: '네이버', guide: '«레키, 네이버 열어줘» 한 말에 바로 들어가요.' },
     { k: 'google', n: 7, lb: '구글', guide: '지도·문서·메일 안내를 바로 도와드려요.' },
-    { k: 'contacts', n: 8, lb: '연락처', guide: '가족·지인에게 전화·안부 연락할 연락처를 레키가 찾아드려요.' }
+    { k: 'contacts', n: 8, lb: '연락처', guide: '가족·지인에게 전화·안부 연락할 연락처를 레키가 찾아드려요.' },
+    { k: 'contactexport', n: 9, lb: '연락처 내보내기', opt: true, tag: '선택사항', guide: '폰 연락처를 .vcf로 내보내 이름으로 전화·안부 연락에 써요. (선택사항 — 안 해도 그대로 이용돼요)' }
   ];
   function permByKey(k) { for (var i = 0; i < PERMS.length; i++) if (PERMS[i].k === k) return PERMS[i]; return null; }
 
@@ -242,6 +246,14 @@
     var chips = '';
     for (var i = 0; i < PERMS.length; i++) {
       var p = PERMS[i];
+      if (p.opt) {
+        chips += '<button type="button" class="rk943-pm-chip is-opt" data-k="' + p.k + '" data-n="' + p.n + '" data-opt="1" data-state="wait" aria-pressed="false" ' +
+          'aria-label="' + p.lb + ' — ' + p.tag + ' · 누르면 바로 켜짐">' +
+          '<i class="rk943-pm-dot" aria-hidden="true"></i>' +
+          '<span class="rk943-pm-lb">' + p.lb + '</span>' +
+          '<em class="rk943-pm-tag">' + p.tag + '</em></button>';
+        continue;
+      }
       chips += '<button type="button" class="rk943-pm-chip" data-k="' + p.k + '" data-n="' + p.n + '" data-state="wait" aria-pressed="false" ' +
         'aria-label="' + p.n + ' ' + p.lb + ' — 누르면 바로 켜짐">' +
         '<span class="rk943-pm-top"><i class="rk943-pm-dot" aria-hidden="true"></i><b class="rk943-pm-num">' + p.n + '</b></span>' +
@@ -272,14 +284,16 @@
             '</div>' +
             '<div class="rk943-idc-bal"><span class="rk943-bal-pill" id="rk943BalPill">' + batSvg(100) + '<b>100%</b></span></div>' +
           '</section>' +
-          '<section id="rk943PermBox" class="rk943-permbox" aria-label="필수 8개 허용">' +
+          '<section id="rk943PermBox" class="rk943-permbox" aria-label="권한 허용">' +
             '<div class="rk943-pm-hd">' +
-              '<b>필수 8개 허용</b><em>누르면 바로 켜짐</em>' +
+              '<b>권한 허용</b><em>누르면 바로 켜짐</em>' +
               '<button type="button" class="rk943-pm-stack" id="rk943PermStack" hidden aria-expanded="false" aria-label="허용된 권한 — 눌러서 펼쳐 해제하기">' +
                 '<span class="rk943-pstack" aria-hidden="true"><i></i><i></i><i></i></span><span class="rk943-pm-stack-tx">허용됨 <b>0</b></span></button>' +
             '</div>' +
+            '<p class="rk943-pm-lead" id="rk943PermLead">웹의 원활한 이용을 위하여 권한허용이 필요합니다. 이용하실 사항에만 체크</p>' +
+            '<p class="rk943-pm-note" id="rk943PermNote">위치·음성·카메라는 긴급요청 시 필요하며, 그 외 사항은 편리성을 위한 구성입니다.</p>' +
             '<div class="rk943-pm-panel" id="rk943PermPanel" hidden></div>' +
-            '<div class="rk943-pm-track" id="rk943PermTrack" role="group" aria-label="필수 8개 허용 — 1 마이크 · 2 위치 · 3 유튜브 · 4 세금계산서 · 5 홈택스 · 6 네이버 · 7 구글 · 8 연락처">' + chips + '</div>' +
+            '<div class="rk943-pm-track" id="rk943PermTrack" role="group" aria-label="권한 허용 — 1 마이크 · 2 위치 · 3 유튜브 · 4 세금계산서 · 5 홈택스 · 6 네이버 · 7 구글 · 8 연락처 · 선택사항 연락처 내보내기">' + chips + '</div>' +
             '<div class="rk943-pm-msg" id="rk943PermMsg" role="status" aria-live="polite"></div>' +
           '</section>' +
           '<section id="rk943Trade" class="rk943-trade" aria-label="한 줄 자동 분류 가입">' +
@@ -376,7 +390,7 @@
       if (k === 'mic' || k === 'geo') continue;   /* 브라우저 권한 — 비동기(queryPermissions) + 누를 때 요청 */
       var sv = saved[k];
       if (sv === 'on' || sv === 'off') { setChip(k, sv); continue; }
-      if (k === 'taxinv' || k === 'contacts') { setChip(k, 'wait'); continue; }
+      if (k === 'taxinv' || k === 'contacts' || k === 'contactexport') { setChip(k, 'wait'); continue; }
       if (typeof v916[k] === 'boolean') setChip(k, v916[k] ? 'on' : 'off');
       else setChip(k, 'wait');
     }
@@ -859,7 +873,7 @@
     function A(el, n) { try { return (el && el.getAttribute) ? (el.getAttribute(n) || '') : ''; } catch (e) { return ''; } }
     function T(el) { try { return (el && el.textContent) ? el.textContent : ''; } catch (e) { return ''; } }
     var chips = qa('#rk943PermBox .rk943-pm-chip').map(function (b) {
-      return { k: A(b, 'data-k'), n: Number(A(b, 'data-n')), lb: T(q('.rk943-pm-lb', b)), state: A(b, 'data-state'), where: (b.parentNode && b.parentNode.id) || '' };
+      return { k: A(b, 'data-k'), n: Number(A(b, 'data-n')), lb: T(q('.rk943-pm-lb', b)), state: A(b, 'data-state'), opt: A(b, 'data-opt') === '1', tag: T(q('.rk943-pm-tag', b)), where: (b.parentNode && b.parentNode.id) || '' };
     });
     var Tk = window.__talk || {};
     var vis = Tk.PF_VISIBLE_ORDER || [];

@@ -2,7 +2,8 @@
    ──────────────────────────────────────────────────────────────────────────────
    ① 홈 캐러셀 «가입하기» 카드 복원 — 앞면 = 파란 신분증 + 파란 레키 로고(오전 로고 카드)
    ② «가입하기» 화면 (#rk943Join): «내 정보 · 비회원» 헤더 + 파란 신분증 카드
-        + «필수 8개 허용» 흰 박스(누르면 바로 켜짐 · 허용된 항목은 책 쌓듯 스택)
+        + «권한 허용» 흰 박스(누르면 바로 켜짐 · 허용된 항목은 책 쌓듯 스택)
+          · 친절 안내 2줄 + «연락처 내보내기(선택사항)» 한 줄
         + 맨 아래 한 줄 글·말 입력(✦ 예: 승용차 차주 + 마이크) → 자동 분류 → 원터치 가입 완료
    ③ 카드 아이콘(아바타) 탭 → «카드 아이콘 고르기» 시트(레키 35 · 사람 50) → 누르면 즉시 교체·저장
    ④ «내 정보» 신분증 카드(#rk931IdCard) 상단 R 배지 → 파란 레키 로고(오전 로고 카드) 교체
@@ -137,6 +138,8 @@ html body #rk943Join .rk943-body {
   scrollbar-width: none;
 }
 html body #rk943Join .rk943-body::-webkit-scrollbar { display: none !important; }
+/* v943 통합 — 안내 2줄+선택사항 줄이 늘어난 만큼(짧은 화면 360×700·1280×720) 카드·박스가 납작게 눌리지 않게 하고 화면은 세로 스크롤 */
+html body #rk943Join .rk943-body > * { flex: 0 0 auto; }
 
 /* ── 파란 신분증 카드 (시안 그대로 · «내 정보» 카드와 같은 톤) ─────────────── */
 html body #rk943Join .rk943-idcard {
@@ -212,7 +215,7 @@ html body #rk943Join .rk943-bal-pill .rk943-bat-body { fill: none; stroke: #ffff
 html body #rk943Join .rk943-bal-pill .rk943-bat-cap { fill: #ffffff; opacity: .95; }
 html body #rk943Join .rk943-bal-pill .rk943-bat-fill { fill: #34d399; }
 
-/* ── 가운데 흰 박스 — «필수 8개 허용» ───────────────────────────────────────── */
+/* ── 가운데 흰 박스 — «권한 허용» (+ 친절 안내 2줄 · 선택사항 연락처 내보내기) ── */
 html body #rk943Join .rk943-permbox {
   background: #ffffff; border-radius: 22px; border: 1px solid #dbeafe;
   box-shadow: 0 14px 30px -22px rgba(2, 80, 150, .45), inset 0 1px 0 #ffffff;
@@ -221,6 +224,15 @@ html body #rk943Join .rk943-permbox {
 html body #rk943Join .rk943-pm-hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
 html body #rk943Join .rk943-pm-hd > b { flex: 0 0 auto; font-size: 17px; font-weight: 900; letter-spacing: -.45px; color: #0b2a45; line-height: 1.15; white-space: nowrap; }
 html body #rk943Join .rk943-pm-hd > em { flex: 1 1 auto; min-width: 0; font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: -.2px; color: #64809c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #rk943Join .rk943-pm-lead {
+  margin: -2px 1px 0; font-size: 12.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.25px;
+  color: #23496b; word-break: keep-all; overflow-wrap: anywhere;
+}
+html body #rk943Join .rk943-pm-note {
+  margin: -3px 1px 0; padding: 7px 10px; border-radius: 11px; background: #f1f8ff; border: 1px solid #d7eafc;
+  font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.25px;
+  color: #2d5b85; word-break: keep-all; overflow-wrap: anywhere;
+}
 html body #rk943Join .rk943-pm-stack {
   margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
   height: 38px; padding: 0 12px 0 6px; border-radius: 999px; border: 1.5px solid #a7f3d0;
@@ -269,11 +281,30 @@ html body #rk943Join .rk943-pm-chip[data-state="off"] { background-color: #FEF2F
 html body #rk943Join .rk943-pm-chip[data-state="off"] .rk943-pm-dot { background: #EF4444; }
 html body #rk943Join .rk943-pm-chip[data-state="on"] { background-color: #1D4ED8; border-color: #1D4ED8; color: #FFFFFF; box-shadow: 0 5px 10px -8px rgba(29, 78, 216, .55); }
 html body #rk943Join .rk943-pm-chip[data-state="on"] .rk943-pm-dot { background: #86EFAC; }
+/* 선택사항 «연락처 내보내기» — 한 줄 전체 폭 · 다른 8개와 다른 차분한 하늘 테두리 */
+html body #rk943Join .rk943-pm-chip.is-opt {
+  grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 7px;
+  height: 44px; padding: 0 12px; border-radius: 14px;
+  border-color: #bfdbfe; background-color: #f4f9ff; color: #1e3a5f;
+}
+html body #rk943Join .rk943-pm-chip.is-opt .rk943-pm-lb { font-size: 12.5px; white-space: nowrap; }
+html body #rk943Join .rk943-pm-chip.is-opt .rk943-pm-dot { background: #38bdf8; }
+html body #rk943Join .rk943-pm-chip.is-opt .rk943-pm-tag {
+  font-style: normal; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
+  background: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; line-height: 1; white-space: nowrap;
+}
+html body #rk943Join .rk943-pm-chip.is-opt[data-state="wait"] { background-color: #f4f9ff; border-color: #bfdbfe; color: #1e3a5f; }
+html body #rk943Join .rk943-pm-chip.is-opt[data-state="off"] { background-color: #FEF2F2; border-color: #EF4444; color: #B91C1C; }
+html body #rk943Join .rk943-pm-chip.is-opt[data-state="off"] .rk943-pm-dot { background: #EF4444; }
+html body #rk943Join .rk943-pm-chip.is-opt[data-state="on"] { background-color: #1D4ED8; border-color: #1D4ED8; color: #FFFFFF; }
+html body #rk943Join .rk943-pm-chip.is-opt[data-state="on"] .rk943-pm-dot { background: #86EFAC; }
+html body #rk943Join .rk943-pm-chip.is-opt[data-state="on"] .rk943-pm-tag { background: rgba(255, 255, 255, .22); color: #FFFFFF; }
 html body #rk943Join .rk943-pm-panel .rk943-pm-chip {
   flex: 0 0 auto; width: auto; min-width: 68px; height: 44px; padding: 3px 11px;
   flex-direction: row; gap: 5px;
 }
 html body #rk943Join .rk943-pm-panel .rk943-pm-chip .rk943-pm-num { display: none; }
+html body #rk943Join .rk943-pm-panel .rk943-pm-chip.is-opt { height: 44px; }
 html body #rk943Join .rk943-pm-panel .rk943-pm-chip .rk943-pm-lb { font-size: 12.5px; }
 html body #rk943Join .rk943-pm-msg {
   margin: 0 2px; font-size: 11.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.2px;
@@ -405,6 +436,9 @@ html body #rk931IdCard .rk931-idc-brand { gap: 9px; }
   html body #rk943Join .rk943-pm-hd > b { font-size: 16px; }
   html body #rk943Join .rk943-pm-chip { height: 52px; }
   html body #rk943Join .rk943-pm-chip .rk943-pm-lb { font-size: 12px; }
+  html body #rk943Join .rk943-pm-chip.is-opt { height: 42px; }
+  html body #rk943Join .rk943-pm-lead { font-size: 12px; }
+  html body #rk943Join .rk943-pm-note { font-size: 11px; padding: 6px 9px; }
   html body #rk943Join .rk943-trade-row { min-height: 56px; }
 }
 /* ══ ⑥ 넓은 화면(1280×720) — 가운데 520px 기둥 ══════════════════════════════ */
@@ -412,4 +446,23 @@ html body #rk931IdCard .rk931-idc-brand { gap: 9px; }
   html body #rk943Join .rk943-body { padding-left: 0; padding-right: 0; }
   html body #rk943Join .rk943-hd { padding-left: 2px; padding-right: 2px; }
   html body #rk943Join .rk943-pm-chip { height: 62px; }
+}
+
+/* ══ ⑦ 짧은 화면(360×700 · 1280×720) — 안내 2줄·선택사항 줄을 더해도 입력칸까지 한 화면에 ══ */
+@media (max-height: 760px) {
+  html body #rk943Join .rk943-hd { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 4px; }
+  html body #rk943Join .rk943-body { padding-bottom: 8px; gap: 8px; }
+  html body #rk943Join .rk943-idcard { padding-top: 10px; padding-bottom: 10px; }
+  html body #rk943Join .rk943-idc-mid { margin-top: 8px; }
+  html body #rk943Join .rk943-idc-bot { margin-top: 8px; }
+  html body #rk943Join .rk943-idc-bal { margin-top: 4px; }
+  html body #rk943Join .rk943-permbox { padding: 10px 12px 8px; gap: 6px; }
+  html body #rk943Join .rk943-pm-track { gap: 6px; }
+  html body #rk943Join .rk943-pm-chip { height: 48px; }
+  html body #rk943Join .rk943-pm-chip.is-opt { height: 38px; }
+  html body #rk943Join .rk943-pm-note { padding: 5px 9px; }
+  html body #rk943Join .rk943-trade { gap: 6px; }
+  html body #rk943Join .rk943-trade-row { min-height: 52px; }
+  html body #rk943Join .rk943-trade-inp { height: 42px; }
+  html body #rk943Join .rk943-trade-mic { width: 42px; height: 42px; }
 }
