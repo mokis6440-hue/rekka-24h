@@ -1,12 +1,12 @@
 {
- "ver": "v943b",
- "source_commit": "67ac58f+v943b",
+ "ver": "v944",
+ "source_commit": "0cba222+v944",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v943b-head.css",
+   "bundle": "assets/bundle/v944-head.css",
    "kind": "css",
-   "bytes": 2483098,
+   "bytes": 2483096,
    "count": 79,
    "sources": [
     "assets/talk-mode.css?v=816l",
@@ -91,9 +91,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v943b-core.js",
+   "bundle": "assets/bundle/v944-core.js",
    "kind": "js",
-   "bytes": 5812784,
+   "bytes": 5812782,
    "count": 89,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -188,9 +188,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v943b-body.css",
+   "bundle": "assets/bundle/v944-body.css",
    "kind": "css",
-   "bytes": 623366,
+   "bytes": 623364,
    "count": 20,
    "sources": [
     "assets/rk-v855.css?v=890",
@@ -216,10 +216,10 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v943b-app.js",
+   "bundle": "assets/bundle/v944-app.js",
    "kind": "js",
-   "bytes": 4282478,
-   "count": 85,
+   "bytes": 4377061,
+   "count": 86,
    "sources": [
     "assets/rk-v860z.js?v=929",
     "assets/rk-v866-dispatch.js?v=913",
@@ -304,15 +304,16 @@
     "assets/rk-v940-ux.js?v=940",
     "assets/rk-v941-ux.js?v=941",
     "assets/rk-v943-signup.js?v=943",
+    "assets/rk-v944-onecard.js?v=944",
     "assets/rk-v942g-318.js?v=942g",
     "assets/rk-rekki-hands-bridge.js?v=943"
    ]
   },
   {
-   "bundle": "assets/bundle/v943b-tail.css",
+   "bundle": "assets/bundle/v944-tail.css",
    "kind": "css",
-   "bytes": 1972972,
-   "count": 89,
+   "bytes": 2020038,
+   "count": 90,
    "sources": [
     "assets/rk-v860z.css?v=860z",
     "assets/rk-v866-dispatch.css?v=866",
@@ -401,6 +402,7 @@
     "assets/rk-v941-ux.css?v=941",
     "assets/rk-v943-chatmedia.css?v=943",
     "assets/rk-v943-signup.css?v=943",
+    "assets/rk-v944-onecard.css?v=944",
     "assets/rk-v942g-318.css?v=942g",
     "assets/rk-rekki-hands-bridge.css?v=943"
    ]

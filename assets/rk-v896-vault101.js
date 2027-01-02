@@ -2010,7 +2010,8 @@
     var ap = id('appPane');
     if (ap) {
       var h = ap.getBoundingClientRect().height;
-      if (h >= (window.innerHeight || 0) * 0.88) return false;   /* 100% 확장 → 자동 숨김 */
+      /* v944 — 홈 «내 카드» 전체화면(v5)은 하단 4탭(52px)을 남긴다: 100% 확장(0.96+)일 때만 탭 자동 숨김 */
+      if (h >= (window.innerHeight || 0) * 0.96) return false;   /* 100% 확장 → 자동 숨김 */
     }
     return true;
   }

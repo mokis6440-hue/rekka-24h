@@ -454,27 +454,164 @@
       + g[2] + '</svg>';
   }
   /* v940 (#260311) — 옛 OS 이모지(카메라·사진·서류·계산기·서명·도장) → 최신형 컬러 SVG 아이콘 */
+  /* v944 (346번 · #267556) — «+» 빠른 서랍 업그레이드 (로컬 전용):
+       · [카메라] → 휴대폰 기본 카메라 input[type=file][accept=image/*][capture=environment] 직결 → 고른 사진을 기존 톡방 사진 첨부 파이프라인(__talkGallery.pick)으로 전달
+       · [사진]   → 휴대폰 기본 갤러리 input[type=file][accept=image/*] (capture 없음) 직결 → 같은 파이프라인
+       · 헤더 [+ 추가] → 편집 화면: 자주 쓰는 기능(CCTV·로드뷰·내 위치·전화·견적서·세금계산서·구난동의서·내 도장 등)을 추가·삭제 → localStorage(rk944_plus_v1)
+       · 기본 6개(cam·gal·est·fare·consent·stamp) 그대로 — 6/6 터치 · 불투명 배경 · «표준 요금표» 무회귀 */
+  R940_PG.cctv  = ['#22d3ee', '#0e7490', '<rect x="8" y="13" width="17" height="11" rx="3.5" fill="#fff"/><path d="M25 18.5l7-4v11l-7-4z" fill="#fff"/><rect x="13.5" y="27" width="4.6" height="6" rx="2.2" fill="#fff"/>'];
+  R940_PG.road  = ['#4ade80', '#16a34a', '<path d="M20 7.5c-5.8 0-9.6 4.3-9.6 9.6 0 6.8 9.6 15.2 9.6 15.2s9.6-8.4 9.6-15.2c0-5.3-3.8-9.6-9.6-9.6z" fill="#fff"/><circle cx="20" cy="17.4" r="3.9" fill="url(#rk940PGroad)"/>'];
+  R940_PG.loc   = ['#60a5fa', '#1d4ed8', '<circle cx="20" cy="20" r="9.2" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="20" cy="20" r="3.3" fill="#fff"/><path d="M20 6.2v4.6M20 29.2v4.6M6.2 20h4.6M29.2 20h4.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'];
+  R940_PG.tel   = ['#a78bfa', '#6d28d9', '<path d="M13.2 8.4c1.7 0 4.1 4.1 4.1 5.5 0 1.6-2.5 2.5-2.5 3.7 0 2.6 5.9 8.5 8.5 8.5 1.2 0 2.1-2.5 3.7-2.5 1.4 0 5.5 2.4 5.5 4.1 0 2.1-3.1 4.1-5.1 4.1C18.6 31.8 9.4 22.6 9.4 13.9c0-2 2.1-5.5 3.8-5.5z" fill="#fff"/>'];
+  R940_PG.tax   = ['#f59e0b', '#b45309', '<rect x="11" y="7" width="18" height="26" rx="3.4" fill="#fff"/><rect x="15" y="12.6" width="10" height="2.5" rx="1.25" fill="url(#rk940PGtax)"/><rect x="15" y="17.6" width="10" height="2.5" rx="1.25" fill="url(#rk940PGtax)" opacity=".72"/><rect x="15" y="22.6" width="6.4" height="2.5" rx="1.25" fill="url(#rk940PGtax)" opacity=".6"/>'];
+  R940_PG.guide = ['#94a3b8', '#475569', '<path d="M10 9.6c4-1.6 7-1.6 10 .6 3-2.2 6-2.2 10-.6V29c-4-1.4-7-1.4-10 .9-3-2.3-6-2.3-10-.9z" fill="#fff"/><path d="M20 10.2v19.6" stroke="url(#rk940PGguide)" stroke-width="2.2" stroke-linecap="round"/>'];
+  function rk940PIc(k) {
+    var g = R940_PG[k] || R940_PG.est;
+    return '<svg class="rk929b-ico rk940-pico" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="rk940PG' + k + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient></defs>'
+      + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#rk940PG' + k + ')"/>'
+      + g[2] + '</svg>';
+  }
+  /* 기본 6개(무회귀) — v944: 라벨·서브 문구만 «휴대폰 기본 카메라/갤러리» 로 */
   var PLUS_DEF = [
-    { k: 'cam',     label: '카메라',          sub: '만능 카메라로 찍기',   ico: rk940PIc('cam') },
-    { k: 'gal',     label: '사진',            sub: '갤러리에서 고르기',    ico: rk940PIc('gal') },
+    { k: 'cam',     label: '카메라',          sub: '휴대폰 기본 카메라',   ico: rk940PIc('cam') },
+    { k: 'gal',     label: '사진',            sub: '휴대폰 기본 갤러리',   ico: rk940PIc('gal') },
     { k: 'est',     label: '서류·견적',       sub: '견적서 3단계',         ico: rk940PIc('est') },
     { k: 'fare',    label: '표준 요금표',     sub: '국토부 표준 요금',     ico: rk940PIc('fare') },
     { k: 'consent', label: '구난동의서',      sub: '현장 전자 서명',       ico: rk940PIc('consent') },
     { k: 'stamp',   label: '내 도장',         sub: '직인·서명',            ico: rk940PIc('stamp') }
   ];
-  function rebuildPlus() {
-    var pop = id('rk71PlusPop'); if (!pop) return false;
-    if (pop.getAttribute('data-rk940') === '1') return false;
-    var h = '<div class="rk71-plus-hd">자주 쓰는 것만 6개 — 1탭으로 열려요</div><div class="rk71-plus-grid">';
-    PLUS_DEF.forEach(function (it, i) {
-      h += '<button type="button" class="rk71-plus-item rk940-pitem" data-rk940-p="' + it.k + '" data-idx="' + i + '" aria-label="' + it.label + ' — ' + it.sub + '">'
-        + '<span class="rk71-plus-ico"><span class="rk926-pem" aria-hidden="true">' + it.ico + '</span></span>'
-        + '<span class="rk940-ptx"><b>' + it.label + '</b><small>' + it.sub + '</small></span></button>';
+  /* v944 — «+ 추가» 로 넣고 뺄 수 있는 전체 기능 목록 */
+  var PLUS_MORE = [
+    { k: 'cctv',  label: 'CCTV',          sub: '도로 CCTV·모니터',      ico: rk940PIc('cctv') },
+    { k: 'road',  label: '로드뷰',        sub: '레키로드뷰 지도·앞길',  ico: rk940PIc('road') },
+    { k: 'loc',   label: '내 위치',       sub: '바로출동·위치 공유',    ico: rk940PIc('loc') },
+    { k: 'tel',   label: '전화',          sub: '1599-4984 24시간',      ico: rk940PIc('tel') },
+    { k: 'tax',   label: '세금계산서',    sub: '청구서·세금 서류',      ico: rk940PIc('tax') },
+    { k: 'guide', label: '사용설명서',    sub: '5장 요약 안내',         ico: rk940PIc('guide') }
+  ];
+  var PLUS_CAT = PLUS_DEF.concat(PLUS_MORE);
+  var PLUS_BY_K = {};
+  PLUS_CAT.forEach(function (it) { PLUS_BY_K[it.k] = it; });
+  var PLUS_DEFAULT_KEYS = PLUS_DEF.map(function (it) { return it.k; });
+  var LS_PLUS = 'rk944_plus_v1';
+
+  function plusKeys() {
+    try {
+      var raw = localStorage.getItem(LS_PLUS);
+      if (raw) {
+        var a = JSON.parse(raw);
+        if (Array.isArray(a)) {
+          var out = [];
+          a.forEach(function (k) { if (PLUS_BY_K[k] && out.indexOf(k) < 0) out.push(k); });
+          return out;
+        }
+      }
+    } catch (e0) {}
+    return PLUS_DEFAULT_KEYS.slice();
+  }
+  function plusSaveKeys(a) {
+    try { localStorage.setItem(LS_PLUS, JSON.stringify(a || [])); S.plus.saved = (S.plus.saved || 0) + 1; return true; }
+    catch (e0) { logErr('plussave', e0); return false; }
+  }
+
+  /* 숨은 파일 입력 2개 — 카메라(capture=environment) · 갤러리(capture 없음) */
+  function ensurePlusInputs() {
+    if (!id('rk944CamFile')) {
+      var c = document.createElement('input');
+      c.type = 'file'; c.id = 'rk944CamFile'; c.className = 'rk944-filein';
+      c.accept = 'image/*'; c.setAttribute('capture', 'environment'); c.hidden = true;
+      c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
+      (id('chatPane') || document.body).appendChild(c);
+      c.addEventListener('change', function () { onPlusFiles(c, 'cam'); });
+    }
+    if (!id('rk944GalFile')) {
+      var g = document.createElement('input');
+      g.type = 'file'; g.id = 'rk944GalFile'; g.className = 'rk944-filein';
+      g.accept = 'image/*'; g.multiple = true; g.hidden = true;
+      g.setAttribute('aria-hidden', 'true'); g.tabIndex = -1;
+      (id('chatPane') || document.body).appendChild(g);
+      g.addEventListener('change', function () { onPlusFiles(g, 'gal'); });
+    }
+  }
+  function readPlusFile(f) {
+    return new Promise(function (res) {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { res(String(fr.result || '')); };
+        fr.onerror = function () { res(''); };
+        fr.readAsDataURL(f);
+      } catch (e0) { res(''); }
     });
-    h += '</div>';
+  }
+  /* 고른 사진 → 기존 톡방 사진 첨부 파이프라인(__talkGallery.pick → __talkCam.pickGallery)으로 전달 */
+  function onPlusFiles(inp, src) {
+    var files = Array.prototype.slice.call((inp && inp.files) || []);
+    if (!files.length) return;
+    try { inp.value = ''; } catch (e0) {}
+    var imgs = files.filter(function (f) { var t = String((f && f.type) || '').toLowerCase(); return !t || t.indexOf('image/') === 0; });
+    if (!imgs.length) { quietToast('사진(JPG·PNG)만 첨부할 수 있어요'); return; }
+    Promise.all(imgs.slice(0, 10).map(readPlusFile)).then(function (urls) {
+      urls = urls.filter(function (u) { return !!u; });
+      if (!urls.length) return;
+      S.plus.lastPick = { src: src, n: urls.length, at: now(), ok: false };
+      var ok = false;
+      try { if (window.__talkGallery && typeof window.__talkGallery.pick === 'function') ok = !!window.__talkGallery.pick(urls); } catch (e1) {}
+      if (!ok) {
+        /* 폴백 — 기존 첨부 줄(썸네일 + state.pendingImage)로 전달 */
+        try {
+          var row = id('attachRow'), th = id('attachThumb');
+          if (row && th) { th.src = urls[0]; row.hidden = false; }
+          var st = window.__talk && window.__talk.state; if (st) st.pendingImage = urls[0];
+        } catch (e2) {}
+        try { if (window.__talkCam && typeof window.__talkCam.pickGallery === 'function') { window.__talkCam.pickGallery(urls); ok = true; } } catch (e3) {}
+      }
+      S.plus.lastPick.ok = !!ok;
+      try { window.__rk944PlusPick = { src: src, n: urls.length, ok: !!ok, at: Date.now() }; } catch (e4) {}
+    });
+  }
+
+  function plusItemHtml(it, i) {
+    return '<button type="button" class="rk71-plus-item rk940-pitem" data-rk940-p="' + it.k + '" data-idx="' + i + '" aria-label="' + it.label + ' — ' + it.sub + '">'
+      + '<span class="rk71-plus-ico"><span class="rk926-pem" aria-hidden="true">' + it.ico + '</span></span>'
+      + '<span class="rk940-ptx"><b>' + it.label + '</b><small>' + it.sub + '</small></span></button>';
+  }
+  function plusCatHtml(keys) {
+    var h = '';
+    PLUS_CAT.forEach(function (it) {
+      var on = keys.indexOf(it.k) >= 0;
+      h += '<button type="button" class="rk944-pcat-item' + (on ? ' is-on' : '') + '" data-rk944-cat="' + it.k + '" aria-pressed="' + (on ? 'true' : 'false') + '" '
+        + 'aria-label="' + it.label + ' — ' + (on ? '넣음 · 누르면 빼기' : '누르면 넣기') + '">'
+        + '<span class="rk944-pcat-ico" aria-hidden="true">' + it.ico + '</span>'
+        + '<span class="rk944-pcat-tx"><b>' + it.label + '</b><small>' + it.sub + '</small></span>'
+        + '<span class="rk944-pcat-chk" aria-hidden="true">' + (on ? '✓' : '+') + '</span></button>';
+    });
+    return h;
+  }
+  function plusSig() { return (S.plus.edit ? 'E' : 'N') + '|' + plusKeys().join(','); }
+  function renderPlus() {
+    var pop = id('rk71PlusPop'); if (!pop) return false;
+    var keys = plusKeys();
+    var h;
+    if (S.plus.edit) {
+      h = '<div class="rk71-plus-hd rk944-phd"><span>자주 쓰는 것 편집 — 누르면 넣고 빼요</span>'
+        + '<button type="button" class="rk944-pedit-done" id="rk944PEditDone">완료</button></div>'
+        + '<div class="rk944-pcat" id="rk944PCat" role="group" aria-label="자주 쓰는 기능 고르기 — 누르면 넣고 빼기">' + plusCatHtml(keys) + '</div>';
+    } else {
+      h = '<div class="rk71-plus-hd rk944-phd"><span>자주 쓰는 것만 ' + keys.length + '개 — 1탭으로 열려요</span>'
+        + '<button type="button" class="rk944-pedit" id="rk944PEdit" aria-label="자주 쓰는 것 추가 — 편집해서 넣고 빼기">+ 추가</button></div>'
+        + '<div class="rk71-plus-grid">' + keys.map(function (k, i) { return plusItemHtml(PLUS_BY_K[k], i); }).join('') + '</div>'
+        + (keys.length ? '' : '<p class="rk944-pempty">넣어 둔 기능이 없어요 — [+ 추가]로 골라 주세요</p>');
+    }
     pop.innerHTML = h;
     pop.setAttribute('data-rk940', '1');
+    pop.setAttribute('data-rk944-edit', S.plus.edit ? '1' : '0');
+    pop.setAttribute('data-rk940-sig', plusSig());
     S.plus.rebuilt = 1;
+    return true;
+  }
+  function rebuildPlus() {
+    var pop = id('rk71PlusPop'); if (!pop) return false;
     if (!id('rk940PlusBd')) {
       var bd = document.createElement('div'); bd.id = 'rk940PlusBd';
       /* v943b (사장님 #267528) — 배경막을 body 가 아닌 #chatPane 안에 넣는다: body 의 z-index 59 는 고정 #chatPane(z 30) 스태킹 컨텍스트 안의 시트(z 60)를 덮어 6개 버튼 터치를 가로챘다 */
@@ -484,11 +621,32 @@
     if (pop.getAttribute('data-rk940-bind') !== '1') {
       pop.setAttribute('data-rk940-bind', '1');
       pop.addEventListener('click', function (e) {
-        var it = e.target && e.target.closest ? e.target.closest('[data-rk940-p]') : null; if (!it) return;
+        var t = e.target; if (!t || !t.closest) return;
+        if (t.closest('#rk944PEdit')) {
+          e.preventDefault(); e.stopPropagation();
+          S.plus.edit = true; renderPlus(); return;
+        }
+        if (t.closest('#rk944PEditDone')) {
+          e.preventDefault(); e.stopPropagation();
+          S.plus.edit = false; renderPlus(); return;
+        }
+        var cat = t.closest('[data-rk944-cat]');
+        if (cat) {
+          e.preventDefault(); e.stopPropagation();
+          var ck = cat.getAttribute('data-rk944-cat');
+          var keys = plusKeys(); var ci = keys.indexOf(ck);
+          if (ci >= 0) keys.splice(ci, 1); else keys.push(ck);
+          plusSaveKeys(keys);
+          S.plus.edits = (S.plus.edits || 0) + 1;
+          try { if (navigator.vibrate) navigator.vibrate(6); } catch (e0) {}
+          renderPlus(); return;
+        }
+        var it = t.closest('[data-rk940-p]'); if (!it) return;
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
         plusRun(it.getAttribute('data-rk940-p'));
       }, true);
     }
+    if (pop.getAttribute('data-rk940-sig') !== plusSig()) renderPlus();
     return true;
   }
   function closePlus940() {
@@ -506,7 +664,9 @@
     function once() {
       if (done) return; done = true;
       try { window.removeEventListener('popstate', once); } catch (e1) {}
-      try { fn(); } catch (e2) { logErr('plusfn', e2); }
+      /* v944 — «+» 닫힘의 뒤로가기(popstate)가 한 박자 더 늦게 올 때도 있어(닫기 직후 여는 화면이 그 back 에 닫히던 문제)
+         한 박자(300ms) 쉬었다가 연다 — 화면(CCTV·로드뷰 등)이 그대로 남는다 */
+      setTimeout(function () { try { fn(); } catch (e2) { logErr('plusfn', e2); } }, 300);
     }
     try { window.addEventListener('popstate', once); } catch (e3) {}
     closePlus940();
@@ -519,16 +679,21 @@
     closePlusThen(function () { plusDo(k); });
   }
   function plusDo(k) {
-    if (k === 'cam') { var pb = id('photoBtn'); if (pb) { pb.click(); return true; } }
-    if (k === 'gal') {
-      var gi = id('chatGalleryInput');
-      if (gi) { try { gi.click(); } catch (e1) {} return true; }
-    }
+    /* v944 (346번) — [카메라] = 휴대폰 기본 카메라(capture=environment) · [사진] = 휴대폰 기본 갤러리(capture 없음) */
+    if (k === 'cam') { ensurePlusInputs(); var ci = id('rk944CamFile'); if (ci) { try { ci.click(); } catch (e0) {} return true; } }
+    if (k === 'gal') { ensurePlusInputs(); var gi = id('rk944GalFile'); if (gi) { try { gi.click(); } catch (e1) {} return true; } }
     if (k === 'est') { if (window.__rk903 && window.__rk903.open) { window.__rk903.open('estimate', { from: 'plus940' }); return true; } }
     /* v940 steering #259738 — 어느 진입이든 「1 동의서 / 2 요금표 / 3 계산서」 통합 화면(docset) 1개로 */
     if (k === 'fare') { try { if (window.__talk && window.__talk.openDocSet && window.__talk.openDocSet('invoice') !== false) return true; } catch (ePf0) {} if (window.__rk903 && window.__rk903.open) { window.__rk903.open('fare', { from: 'plus940' }); return true; } }
     if (k === 'consent') { try { if (window.__talk && window.__talk.openDocSet && window.__talk.openDocSet('consent') !== false) return true; } catch (ePc0) {} if (window.__rk122 && window.__rk122.open) { window.__rk122.open({ from: 'plus940' }); return true; } }
     if (k === 'stamp') { if (window.__rkV926 && window.__rkV926.openStamp) { window.__rkV926.openStamp(); return true; } }
+    /* v944 — «+ 추가» 로 넣은 기능들 */
+    if (k === 'cctv') { try { if (window.__talk && window.__talk.openDirectAction && window.__talk.openDirectAction('gate:cctv')) return true; } catch (eC1) {} try { if (window.__talk && window.__talk.openView) { window.__talk.openView('cctv', { raw: '' }); return true; } } catch (eC2) {} }
+    if (k === 'road') { try { if (window.__rk872 && window.__rk872.open) { window.__rk872.open(); return true; } } catch (eR1) {} }
+    if (k === 'loc') { try { if (window.__talk && window.__talk.openDirectAction && window.__talk.openDirectAction('gate:now')) return true; } catch (eL1) {} try { if (window.__talk && window.__talk.openGoNow) { window.__talk.openGoNow({}); return true; } } catch (eL2) {} }
+    if (k === 'tel') { S.plus.tel = (S.plus.tel || 0) + 1; try { window.__rk944TelTap = { at: Date.now() }; } catch (eT1) {} try { window.location.href = 'tel:15994984'; } catch (eT2) {} return true; }
+    if (k === 'tax') { try { if (typeof window.rkTaxOpen === 'function') { window.rkTaxOpen(null); return true; } } catch (eX1) {} try { if (window.__rk903 && window.__rk903.open) { window.__rk903.open('invoice', { from: 'plus944' }); return true; } } catch (eX2) {} }
+    if (k === 'guide') { try { if (window.__talk && window.__talk.openGuide) { window.__talk.openGuide(); return true; } } catch (eG1) {} }
     return false;
   }
   function plusTick() {
@@ -540,6 +705,8 @@
       if (on && !bd.classList.contains('on')) { bd.classList.add('on'); S.plus.opens++; }
       else if (!on && bd.classList.contains('on')) bd.classList.remove('on');
       try { H.classList.toggle('rk940-plusopen', on); } catch (ePo) {}
+      /* 시트가 닫히면 편집 화면도 닫아 둔다(다음에 열 때 기본 그리드부터) */
+      if (!on && S.plus.edit) { S.plus.edit = false; }
     }
   }
 
@@ -975,7 +1142,10 @@
         bubble: { actOpen: ACT.open, acts: S.bubble.acts, swipes: S.bubble.swipes, actOpenN: S.bubble.actOpen, lastAct: S.bubble.lastAct, rows: qa('#bubbles .tr-msg').length },
         kb: { armed: S.kb.armed, opens: S.kb.opens, closedByBack: S.kb.closedByBack, closedByTap: S.kb.closedByTap, closedByBlur: S.kb.closedByBlur, open: kbOpenNow() },
         down: { on: !!(id('rk940Down') && id('rk940Down').classList.contains('on')), shown: S.down.shown, clicks: S.down.clicks },
-        plus: { rebuilt: S.plus.rebuilt, items: qa('#rk71PlusPop [data-rk940-p]').length, clicks: S.plus.clicks, open: !!(id('rk71PlusPop') && id('rk71PlusPop').classList.contains('is-on')) },
+        plus: { rebuilt: S.plus.rebuilt, items: qa('#rk71PlusPop [data-rk940-p]').length, clicks: S.plus.clicks, open: !!(id('rk71PlusPop') && id('rk71PlusPop').classList.contains('is-on')),
+          keys: plusKeys(), edit: !!S.plus.edit, cat: qa('#rk71PlusPop [data-rk944-cat]').length, saved: S.plus.saved || 0, edits: S.plus.edits || 0, lastPick: S.plus.lastPick || null, tel: S.plus.tel || 0,
+          camInput: (function () { var c = id('rk944CamFile'); return c ? { accept: c.getAttribute('accept'), capture: c.getAttribute('capture'), type: c.type } : null; })(),
+          galInput: (function () { var g = id('rk944GalFile'); return g ? { accept: g.getAttribute('accept'), capture: g.getAttribute('capture'), multiple: !!g.multiple, type: g.type } : null; })() },
         glassFit: { shrunk: S.glassFit.shrunk }, memo: { moved: MEMO.moved, hidden: MEMO.hidden },
         tax: { opens: TAXT.opens, closesByToggle: TAXT.closesByToggle, sheetOpen: taxSheetOpen(), label: (function () { try { return (id('rk916TaxOpenTx') || {}).textContent || ''; } catch (e) { return ''; } })() },
         ds: { on: H.classList.contains('rk940-ds'), fills: DS.fills, edits: DS.edits, reauto: DS.reauto, lastFill: DS.lastFill, timesBox: !!id('rk940Times'),
@@ -991,6 +1161,9 @@
     zoom: applyZoom,
     plusItems: function () { return qa('#rk71PlusPop [data-rk940-p]').map(function (e) { return { k: e.getAttribute('data-rk940-p'), tx: clean(e.innerText), r: (function () { var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })() }; }); },
     plusRun: plusRun,
+    plusKeys: plusKeys,
+    plusEdit: function (on) { S.plus.edit = !!on; var p = id('rk71PlusPop'); if (p) renderPlus(); return !!S.plus.edit; },
+    plusSetKeys: function (arr) { var k = plusKeys(); k = Array.isArray(arr) ? arr.filter(function (x) { return !!PLUS_BY_K[x]; }) : k; plusSaveKeys(k); var p = id('rk71PlusPop'); if (p) renderPlus(); return k; },
     acts: function (i) { var rows = qa('#bubbles .tr-msg').filter(function (r) { return !r.classList.contains('sys'); }); var row = rows[Number(i)] || rows[rows.length - 1]; if (!row) return false; openActs(row); return true; },
     closeActs: closeActs,
     doAct: doAct,
