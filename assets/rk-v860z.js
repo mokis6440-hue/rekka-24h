@@ -1164,6 +1164,7 @@
       if (mb) { try { e.preventDefault(); e.stopPropagation(); } catch (e1) {} gn67PickMode(mb.getAttribute('data-rk67mode')); return; }
       var sb = t.closest('[data-rk67sym]');
       if (sb) { try { e.preventDefault(); e.stopPropagation(); } catch (e2) {} gn67PickSym(sb.getAttribute('data-rk67sym')); return; }
+      if (t.closest('#rk67ModeChange')) { try { e.preventDefault(); e.stopPropagation(); } catch (eMC) {} G67.guestForm = false; G67.back++; gn67Render(false); return; }
       if (t.closest('#rk67GuestGo')) { try { e.preventDefault(); e.stopPropagation(); } catch (eGG) {} gn67GuestGo(); return; }
       if (t.closest('#rk67ShareLoc')) { try { e.preventDefault(); e.stopPropagation(); } catch (eSH) {} gn67ShareLoc(); return; }
       if (t.closest('#rk67Submit')) { try { e.preventDefault(); e.stopPropagation(); } catch (e3) {} gn67Submit(); return; }
@@ -1340,17 +1341,15 @@
         + '<button type="button" id="rk67ShareLoc" class="rk67-share" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>'
         + '</div>';
     } else if (st === 1) {
-      h = '<div class="rk67-hd">' + prog(2, 3) + '<span class="rk67-ttl" id="rk67Ttl">어떤 고객이세요?</span></div>'
-        + '<p class="rk67-sub">처음이시면 비회원·개인으로 가입 등록할게요. 급하면 바로 전화하세요.</p>'
-        + '<div id="rk67Modes" role="group" aria-label="고객 구분 선택 — 4버튼">'
-        + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="등록 고객(회원) — 내 차·번호 자동 채움"><span>등록 고객(회원)</span><small>내 차·번호 자동 채움</small></button>'
-        + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="비회원 — 번호·차량 가입 등록"><span>비회원</span><small>번호·차량 가입 등록</small></button>'
-        + '<button type="button" id="rk67ModePersonal" data-rk67mode="personal" aria-label="개인 — 번호만 넣고 바로 접수"><span>개인</span><small>번호만 넣고 바로 접수</small></button>'
-        + '<button type="button" id="rk67ModeCall" data-rk67mode="call" aria-label="전화 상담 — 눌러서 바로 전화 연결"><span>전화 상담</span><small class="rk67-callpad" aria-hidden="true">&#160;</small></button>'
-        + '</div>'
-        + '<button type="button" id="rk67ShareLoc" class="rk67-share is-big" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>';
       if (G67.guestForm) {
-        h += '<div id="rk67GuestForm">'
+        /* v939 (273번 · #256669) — 선택을 마친 뒤에는 큰 4칸 버튼을 접고 «선택: 개인 [변경]» 1줄 요약만 남긴다 */
+        var gfm = G67.mode || 'guest';
+        var gflb = G67_MODE_LB[gfm] || (gfm === 'personal' ? '개인' : '비회원');
+        h = '<div class="rk67-hd">' + prog(2, 3) + '<span class="rk67-ttl" id="rk67Ttl">고객 정보를 입력해 주세요</span></div>'
+          + '<p class="rk67-sub">선택한 유형 그대로 접수해요 — 필요한 칸만 채워 주세요.</p>'
+          + '<div id="rk67Picked" class="rk67-picked"><span class="rk67-picked-tx">선택: <b>' + esc(gflb) + '</b></span><button type="button" id="rk67ModeChange" aria-label="고객 유형 다시 고르기">변경</button></div>'
+          + '<button type="button" id="rk67ShareLoc" class="rk67-share is-big" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>'
+          + '<div id="rk67GuestForm">'
           + '<div id="rk67Fields">'
           + '<label><span>전화번호 <em style="color:#be123c;font-style:normal">필수</em></span><input type="tel" id="rk67GPhone" inputmode="tel" autocomplete="tel" value="' + esc((G67.guest && G67.guest.phone) || '') + '" placeholder="010-0000-0000"></label>'
           + '<label><span>차종</span><input type="text" id="rk67GModel" autocomplete="off" value="' + esc((G67.guest && G67.guest.model) || '') + '" placeholder="예: 1톤 트럭 · 5톤 윙바디"></label>'
@@ -1359,6 +1358,16 @@
           + '<p id="rk67GErr" hidden role="alert"></p>'
           + '<button type="button" id="rk67GuestGo">등록하고 다음 →</button>'
           + '</div>';
+      } else {
+        h = '<div class="rk67-hd">' + prog(2, 3) + '<span class="rk67-ttl" id="rk67Ttl">어떤 고객이세요?</span></div>'
+          + '<p class="rk67-sub">처음이시면 비회원·개인으로 가입 등록할게요. 급하면 바로 전화하세요.</p>'
+          + '<div id="rk67Modes" role="group" aria-label="고객 구분 선택 — 4버튼">'
+          + '<button type="button" id="rk67ModeMember" data-rk67mode="member" aria-label="등록 고객(회원) — 내 차·번호 자동 채움"><span>등록 고객(회원)</span><small>내 차·번호 자동 채움</small></button>'
+          + '<button type="button" id="rk67ModeGuest" data-rk67mode="guest" aria-label="비회원 — 번호·차량 가입 등록"><span>비회원</span><small>번호·차량 가입 등록</small></button>'
+          + '<button type="button" id="rk67ModePersonal" data-rk67mode="personal" aria-label="개인 — 번호만 넣고 바로 접수"><span>개인</span><small>번호만 넣고 바로 접수</small></button>'
+          + '<button type="button" id="rk67ModeCall" data-rk67mode="call" aria-label="전화 상담 — 눌러서 바로 전화 연결"><span>전화 상담</span><small class="rk67-callpad" aria-hidden="true">&#160;</small></button>'
+          + '</div>'
+          + '<button type="button" id="rk67ShareLoc" class="rk67-share is-big" aria-label="내 위치 공유하기 — 현재 위치 주소·지도 링크를 카톡·문자로 보내기"><i aria-hidden="true"></i>내 위치 공유하기</button>';
       }
     } else if (st === 2) {
       var m = G67.mode || 'guest', mlb = G67_MODE_LB[m] || '개인 고객 · 비회원';
@@ -1434,6 +1443,10 @@
   function gn67Back() {
     if (!G67.open) return;
     if (G67.stage === 3 || G67.stage === 4) return;
+    if (G67.stage === 1 && G67.guestForm) {
+      /* v939 (273번) — «변경» 없이 뒤로가면 4버튼 선택 화면으로 */
+      G67.guestForm = false; G67.back++; gn67Render(true); return;
+    }
     if (G67.stage === 2) {
       /* 등록된 분은 2단계가 없으니 확인 → 증상(1단계)으로 바로 */
       G67.stage = (G67.mode === 'member' && gn67RegPhone()) ? 0 : 1;

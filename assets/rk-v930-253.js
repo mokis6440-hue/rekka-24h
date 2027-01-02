@@ -57,12 +57,12 @@
   /* 이 화면의 버전 = 묶음 스크립트 주소의 ?v= (빌드할 때 자동으로 맞춰진다) */
   function detectAppVer() {
     try {
-      var b = D.querySelector('script[src*="assets/bundle/v938-app.js"]');
+      var b = D.querySelector('script[src*="assets/bundle/v939-app.js"]');
       var u = b && b.getAttribute('src') || '';
       var mm = /[?&]v=(\d+)/.exec(u);
       if (mm) return 'v' + mm[1];
     } catch (e0) {}
-    return 'v938';
+    return 'v939';
   }
   var APP_VER = detectAppVer();
   var SEL = '#rk930NewVer';

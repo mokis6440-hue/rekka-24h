@@ -719,8 +719,9 @@
     var key = activePfKey();
     if (key && key !== S.pfKey) {
       S.pfKey = key;
-      if (!S.drag && S.mode !== 'user') goCard(key, 'autocard-jump');
-      return;
+      /* v939 (273번) — 홈 구슬은 «말로 다 한다» 오른쪽 원(#rk103Badge) 안 도크에 고정한다.
+         카드 자세('card')로 옮기면 카드 테두리·원을 덮어 가림 0 규칙을 깨므로 이동하지 않는다. */
+      if (!S.drag && S.mode !== 'user' && S.mode !== 'dock') goDock(false, 'rk939-home-dock');
     }
     if (S.mode === 'card') {
       var sp = cardSpot();
@@ -729,6 +730,10 @@
         if (TWEEN.on) { TWEEN.x1 = sp.x; TWEEN.y1 = sp.y; }
         else moveTo(sp.x, sp.y, 220);
       }
+    } else if (S.mode === 'dock') {
+      /* v939 — 홈에서는 도크(레키 원) 고정 유지 */
+      var cc = ctx();
+      if (hasDock(cc) && !S.drag && (Math.abs(POS.x - cc.cx) > 1.2 || Math.abs(POS.y - cc.cy) > 1.2)) moveTo(cc.cx, cc.cy, 200);
     }
   }
 
