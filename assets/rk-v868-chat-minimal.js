@@ -488,6 +488,8 @@
   function isChatMode() {
     if (!root || !chatPane) return false;
     if (!entered) return false;                 /* 첫 화면 자동 접힘(fresh 대기)과 구분 */
+    /* v940 — 다른 화면(통합 서류 docset 등)을 열면 톡방 전체화면(rk71-min)을 벗어난다: 서류가 채팅에 가려지지 않게 */
+    try { if (window.__talk && window.__talk.state && window.__talk.state.view && window.__talk.state.view !== 'home') return false; } catch (e940v) {}
     var cs = getComputedStyle(chatPane);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     var r = chatPane.getBoundingClientRect();
@@ -538,7 +540,12 @@
 
   function syncActive() {
     var on = isChatMode();
-    if (on === active) { if (on) syncHasText(); return; }
+    if (on === active) {
+      if (on) syncHasText();
+      /* v940 — 다른 화면(통합 서류 등)으로 갔는데 브리지(rk889)가 걸어 둔 rk71-min 이 남아 있으면 벗긴다 */
+      if (!on && html.classList.contains('rk71-min')) { try { html.classList.remove('rk71-min'); } catch (e940r) {} }
+      return;
+    }
     active = on;
     html.classList.toggle('rk71-min', on);
     if (on) {

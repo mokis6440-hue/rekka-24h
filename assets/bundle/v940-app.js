@@ -4012,6 +4012,8 @@
   function isChatMode() {
     if (!root || !chatPane) return false;
     if (!entered) return false;                 /* 첫 화면 자동 접힘(fresh 대기)과 구분 */
+    /* v940 — 다른 화면(통합 서류 docset 등)을 열면 톡방 전체화면(rk71-min)을 벗어난다: 서류가 채팅에 가려지지 않게 */
+    try { if (window.__talk && window.__talk.state && window.__talk.state.view && window.__talk.state.view !== 'home') return false; } catch (e940v) {}
     var cs = getComputedStyle(chatPane);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
     var r = chatPane.getBoundingClientRect();
@@ -4062,7 +4064,12 @@
 
   function syncActive() {
     var on = isChatMode();
-    if (on === active) { if (on) syncHasText(); return; }
+    if (on === active) {
+      if (on) syncHasText();
+      /* v940 — 다른 화면(통합 서류 등)으로 갔는데 브리지(rk889)가 걸어 둔 rk71-min 이 남아 있으면 벗긴다 */
+      if (!on && html.classList.contains('rk71-min')) { try { html.classList.remove('rk71-min'); } catch (e940r) {} }
+      return;
+    }
     active = on;
     html.classList.toggle('rk71-min', on);
     if (on) {
@@ -61202,17 +61209,31 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var bd = id('rk940PlusBd'); if (bd) bd.classList.remove('on');
     return true;
   }
+  function closePlusThen(fn) {
+    var pop = id('rk71PlusPop');
+    var wasOpen = !!(pop && pop.classList.contains('is-on'));
+    if (!wasOpen) { try { fn(); } catch (e0) { logErr('plusfn', e0); } return; }
+    var done = false;
+    function once() {
+      if (done) return; done = true;
+      try { window.removeEventListener('popstate', once); } catch (e1) {}
+      try { fn(); } catch (e2) { logErr('plusfn', e2); }
+    }
+    try { window.addEventListener('popstate', once); } catch (e3) {}
+    closePlus940();
+    /* «+» 닫힘(history.back)이 끝난 다음에 연다 — 안 그러면 곧바로 back 이 방금 연 화면을 닫아 버린다 */
+    setTimeout(once, 260);
+  }
   function plusRun(k) {
     S.plus.clicks[k] = (S.plus.clicks[k] || 0) + 1;
-    closePlus940();
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (e0) {}
+    closePlusThen(function () { plusDo(k); });
+  }
+  function plusDo(k) {
     if (k === 'cam') { var pb = id('photoBtn'); if (pb) { pb.click(); return true; } }
     if (k === 'gal') {
       var gi = id('chatGalleryInput');
-      if (gi) {
-        try { gi.click(); } catch (e1) {}
-        return true;
-      }
+      if (gi) { try { gi.click(); } catch (e1) {} return true; }
     }
     if (k === 'est') { if (window.__rk903 && window.__rk903.open) { window.__rk903.open('estimate', { from: 'plus940' }); return true; } }
     /* v940 steering #259738 — 어느 진입이든 「1 동의서 / 2 요금표 / 3 계산서」 통합 화면(docset) 1개로 */
@@ -61588,6 +61609,17 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var view = ''; try { view = (window.__talk && window.__talk.state && window.__talk.state.view) || ''; } catch (e0) {}
     var on = (view === 'docset');
     if (on !== H.classList.contains('rk940-ds')) H.classList.toggle('rk940-ds', on);
+    /* 레키 구술(#rkOrb)이 서류 제목·내용을 덮지 않게: 통합 서류 화면에서는 숨김(인라인 !important 로 확실히) */
+    try {
+      var orb = id('rkOrb');
+      if (orb) {
+        if (on) {
+          if (orb.style.getPropertyValue('display') !== 'none') { orb.style.setProperty('display', 'none', 'important'); orb.style.setProperty('visibility', 'hidden', 'important'); orb.setAttribute('data-rk940-hid', '1'); }
+        } else if (orb.getAttribute('data-rk940-hid') === '1') {
+          orb.style.removeProperty('display'); orb.style.removeProperty('visibility'); orb.removeAttribute('data-rk940-hid');
+        }
+      }
+    } catch (eOrb) {}
     if (!on) return;
     dsBindTimes();
     var st = {}; try { st = window.__talkDSState || {}; } catch (e1) {}
