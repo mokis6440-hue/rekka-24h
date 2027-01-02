@@ -223,3 +223,119 @@ html.rk940-on #rk940Acts .rk940-acts-note{
 #rk318Toast[hidden]{ display:none !important; }
 #rk318Toast.is-on{ opacity:1; transform:translateX(-50%) translateY(0); }
 html[data-rk846-theme="night"] #rk318Toast{ background:rgba(18,49,76,.97); color:#eaf3ff; border:1px solid rgba(125,211,252,.35); }
+
+/* ── ④ 하단 채팅 입력 바 도톰 확장 + 안쪽 중복 원·테두리 제거 + 맨몸 [+] ──────────
+   318번 후속 (#265745·#265753·#266017 «채팅 박스를 조금 키우자» + #266061 «글 쓰는 칸에
+   씌운 원·테두리 싹 걷어내고 + 도 동그라미 말고 그냥 + 로»)
+   · 대상: 대화방(html.rko-hometalk)의 1줄 슬림 입력 바만 — 홈·rk71-min 미니멀 방·다른 화면 무변경
+   · 높이: 입력 행 54 → 62px (+8) · 흰 입력칸 44 → 52px (+8) · 글자칸 42 → 50px (+8)
+           · 바깥 입력 바 컨테이너 65 → 73px
+   · 테두리 딱 1겹: 바깥 #inputBar 테두리만 남기고
+     - .tr-bar-top 의 무지개 테두리·흰 배경·그림자·애니 제거(투명)
+     - #typeWrap(입력 알약)의 테두리·배경·그림자 제거 → 글 쓰는 영역이 바 전체로 시원하게
+     - 안쪽 작은 마이크(#rk8681Mic) 원 제거 → 맨몸 마이크 아이콘(터치 영역 44px 유지)
+     - [+] 버튼 동그라미 제거 → 맨몸 + 아이콘(터치 영역 48px 투명 유지)
+   · 내부 요소는 모두 수직 중앙 정렬(align-items:center) 유지 · 정적 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim{
+  border-radius:37px !important;
+  border:1px solid rgba(125,211,252,.85) !important;
+  box-shadow:0 12px 30px -12px rgba(2,80,140,.5), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim .tr-bar-top{
+  height:62px !important; min-height:62px !important; max-height:62px !important;
+  border-radius:31px !important;
+  border:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  animation:none !important;
+  align-items:center !important;
+  padding:0 2px 0 3px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap{
+  height:52px !important; min-height:52px !important; max-height:52px !important;
+  border-radius:0 !important;
+  border:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  align-items:center !important;
+  padding:0 50px 0 4px !important;
+}
+/* 글자칸(#textInput)은 기존 1~5줄 자동 확장(rk860v·rk939 인라인 스타일) 그대로 둔다 —
+   바깥 알약만 52px 로 커졌으므로 한 줄일 때 세로 가운데 · 여러 줄이면 아래 규칙으로 바가 함께 자란다 */
+html.rko-hometalk:not(.rk71-min)[data-rk860v-multi="1"] body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim .tr-bar-top,
+html.rko-hometalk:not(.rk71-min)[data-rk939-multi="1"] body #talkRoot #chatPane #inputBar.tr-inputbar.rk816s-slim .tr-bar-top{
+  height:auto !important; min-height:62px !important; max-height:none !important;
+  align-items:flex-end !important;
+}
+html.rko-hometalk:not(.rk71-min)[data-rk860v-multi="1"] body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap,
+html.rko-hometalk:not(.rk71-min)[data-rk939-multi="1"] body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap{
+  height:auto !important; min-height:52px !important; max-height:none !important;
+  align-items:flex-end !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap > #rk851Ph.rk851-ph{
+  height:100% !important; top:0 !important; font-size:15.5px !important;
+}
+/* 안쪽 작은 마이크 — 원·테두리·배경 제거(맨몸 아이콘 · 터치 영역 44px) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic{
+  width:44px !important; height:44px !important; right:4px !important;
+  border:0 !important; border-radius:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  color:#0369a1 !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic svg{
+  width:22px !important; height:22px !important;
+}
+/* [+] — 동그라미 원 제거 · 맨몸 + 아이콘(터치 영역 48px 투명) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool{
+  width:48px !important; height:48px !important; min-width:48px !important; max-width:48px !important;
+  border:0 !important; border-radius:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important;
+  color:#0369a1 !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool svg{
+  width:24px !important; height:24px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sPlusBtn[aria-expanded="true"]{
+  background:none !important; background-image:none !important; border:0 !important; box-shadow:none !important;
+  color:#0284c7 !important;
+}
+/* 입력 중 «>» 접힘 버튼도 같은 맨몸 선 아이콘(48px 투명) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sCollapse.rk816s-tool{
+  width:48px !important; height:48px !important; min-width:48px !important; max-width:48px !important;
+  border:0 !important; border-radius:0 !important;
+  background:none !important; background-image:none !important;
+  box-shadow:none !important; color:#0369a1 !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sTools #rk816sCollapse.rk816s-tool svg{
+  width:22px !important; height:22px !important;
+}
+/* 큰 마이크 버튼 — 46 → 52px (동심원 링·점 위치도 같은 비율) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice{
+  width:52px !important; height:52px !important; min-width:52px !important; max-width:52px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice svg{
+  width:24px !important; height:24px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice::before{
+  width:64px !important; height:64px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn.rk816s-voice::after{
+  width:76px !important; height:76px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk816sVoiceBtn #rk855MicDot{
+  top:20px !important;
+}
+/* 보내기 ↑ — 48 → 54px */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #sendBtn.tr-send{
+  width:54px !important; height:54px !important; min-width:54px !important; max-width:54px !important;
+  font-size:26px !important;
+}
+/* 입력 알약의 «숨쉬는 빛 링» 가짜 테두리(::after box-shadow)도 제거 — 바깥 #inputBar 테두리 1겹만 남긴다 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap::before,
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #typeWrap.tr-typewrap::after{
+  content:none !important; display:none !important;
+  box-shadow:none !important; background:none !important; border:0 !important;
+  animation:none !important; width:0 !important; height:0 !important;
+}
