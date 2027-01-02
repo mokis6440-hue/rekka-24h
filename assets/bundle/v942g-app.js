@@ -62159,6 +62159,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         속: 자체 보관함(IndexedDB rk101_vault · 서류 · event 레키톡)에 PNG Blob + 압축 썸네일 + 원본 글자 + localStorage 색인(rk318_saved_cards_v1)
    · ④ 특이사항·중요 안내(주의·필수·동의·요금표·경고 등 키워드) 말풍선에 정적인 얇은 실선(1.5px) 테두리 한 겹
         (움직이는 불빛·파장 0) + 작은 힌트 «꾹 눌러 이미지 저장» 1줄 — 주간 rgba(37,99,235,.35) · 야간 rgba(125,211,252,.55)
+   · ④-b 말풍선 «안쪽» 핵심·주의 박스 — ⚠️ 주의: / ⚠️ 필수: / 핵심: / 중요: 로 시작하는 줄을 말풍선당 최대 2개까지만
+        연한 안쪽 박스로 감싼다(주간 살구 #fff4e5 + 진한 주황갈색 왼쪽 3px 바 · 핵심은 연한 하늘 + 파란 바 · 야간 어두운 호박/남색).
+        글자는 1개도 안 바꾸고 텍스트 노드 경계만 나눠 감싼다(textContent 그대로 → 복사·PNG iTXt 원문 1글자 일치). 3번째부터는 일반 글씨.
    · ⑤ 말·글 자연어 «이거 저장해 줘 · 이미지로 저장 · 이거 저장 · 방금 거 저장 · 이 글 마음에 들어»
         → 유료 AI 호출 0 · 즉시 직전 레키 답글을 PNG 로 저장(다운로드 + 보관함 + 원본 글자) + 1줄 확인 답글
         «방금 답글을 이미지로 저장했어요! 기기 변경·캐시 삭제 시 보관함이 초기화될 수 있어요.»
@@ -62303,8 +62306,107 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var h = qa(':scope > .rk318-hint', b); for (var i = 0; i < h.length; i++) { try { h[i].parentNode.removeChild(h[i]); } catch (e) {} }
     return true;
   }
+
+  /* ── ④-b 말풍선 안쪽 «핵심·주의·필수» 연한 박스 (말풍선당 최대 2개) ────────────
+     · ⚠️ 주의: / ⚠️ 필수: → rk318-key-warn (살구) · 핵심: / 중요: → rk318-key-info (하늘)
+     · 글자는 1개도 안 바꾼다 — 텍스트 노드를 «앞 글자 / 박스 / 뒤 글자» 로 나눠 감싸기만 하므로
+       textContent·extractText·복사·PNG iTXt 원문이 글자 하나까지 그대로다.
+     · 줄 앞뒤 «줄바꿈(\n)» 글자까지 박스 안에 넣고 CSS(white-space:normal)가 양끝 줄바꿈을 지운다 → 빈 줄 0 */
+  var KEY_MAX = 2;
+  var KEY_WARN_RE = /^(?:⚠\uFE0F?\s*)?(?:주의|필수)\s*[:：]\s*\S/;
+  var KEY_INFO_RE = /^(?:⚠\uFE0F?\s*)?(?:핵심|중요)\s*[:：]\s*\S/;
+  function keyKindOf(line) {
+    var t = String(line || '').replace(/^[\s\u00a0]+/, '');
+    if (KEY_WARN_RE.test(t)) return 'warn';
+    if (KEY_INFO_RE.test(t)) return 'info';
+    return '';
+  }
+  function isUiNode(el) {
+    if (!el || el.nodeType !== 1) return true;
+    var c = (typeof el.className === 'string') ? el.className : '';
+    if (el.getAttribute && el.getAttribute('data-rk318-ui') === '1') return true;
+    if (el.tagName === 'BUTTON') return true;
+    if (/(^|\s)(tr-bub-eq|tr-dots|rk318-hint|rk318-kebab|tr-faultcam|tr-cam-again|tr-cam-folderline|rk-sc-card|rk-yt-blocked-note|rk871-quote|rk871-time|rk912-mm|rk-partner-card-main)(\s|$)/.test(c)) return true;
+    return false;
+  }
+  function collectTextNodes(el, out) {
+    if (!el) return;
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) out.push(n);
+      else if (n.nodeType === 1 && !isUiNode(n)) collectTextNodes(n, out);
+    }
+  }
+  function keyHost(b) {
+    /* 본문 글자 상자: 첫 직계 <span>(파장·힌트·⋯ 제외) · 없으면 말풍선 자신(작업중 대화방 rk871) */
+    for (var k = b.firstChild; k; k = k.nextSibling) {
+      if (k.nodeType === 1 && k.tagName === 'SPAN' && !isUiNode(k)) {
+        var has = false;
+        for (var c = k.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3 && c.nodeValue) { has = true; break; }
+          if (c.nodeType === 1 && !isUiNode(c)) { has = true; break; }
+        }
+        if (has) return k;
+      }
+    }
+    return b;
+  }
+  function wrapKeyBoxes(b) {
+    if (!b || !b.nodeType || b.getAttribute('data-rk318-keys') === '1') return 0;
+    b.setAttribute('data-rk318-keys', '1');
+    var host = keyHost(b);
+    var tns = []; collectTextNodes(host, tns);
+    var boxes = 0;
+    for (var ti = 0; ti < tns.length && boxes < KEY_MAX; ti++) {
+      var tn = tns[ti];
+      var s = String(tn.nodeValue || '');
+      if (!s || (s.indexOf(':') < 0 && s.indexOf('：') < 0)) continue;
+      var lines = [], p = 0;
+      while (true) { var nl = s.indexOf('\n', p); if (nl < 0) { lines.push([p, s.length]); break; } lines.push([p, nl]); p = nl + 1; }
+      var hits = [];
+      for (var li = 0; li < lines.length && (boxes + hits.length) < KEY_MAX; li++) {
+        var ls = lines[li][0], le = lines[li][1];
+        var kind = keyKindOf(s.slice(ls, le));
+        if (!kind) continue;
+        if (li === 0 && ti > 0) continue;      /* 앞 텍스트 노드에서 이어진 줄은 건드리지 않는다 */
+        hits.push([ls, le, kind]);
+      }
+      if (!hits.length) continue;
+      var frag = document.createDocumentFragment();
+      var cur = 0;
+      for (var h = 0; h < hits.length; h++) {
+        var hs = hits[h][0], he = hits[h][1], hk = hits[h][2];
+        var es = hs, ee = he;
+        if (es > 0 && s.charAt(es - 1) === '\n') es -= 1;
+        if (ee < s.length && s.charAt(ee) === '\n') ee += 1;
+        if (es < cur) es = cur;                 /* 앞 박스가 이미 가져간 줄바꿈은 겹치지 않게 */
+        if (ee < es) ee = es;
+        if (es > cur) frag.appendChild(document.createTextNode(s.slice(cur, es)));
+        var box = document.createElement('span');
+        box.className = 'rk318-key rk318-key-' + hk;
+        box.setAttribute('data-rk318-key', hk);
+        box.textContent = s.slice(es, ee);
+        frag.appendChild(box);
+        cur = ee; boxes++;
+      }
+      if (cur < s.length) frag.appendChild(document.createTextNode(s.slice(cur)));
+      var par = tn.parentNode;
+      if (par) { par.insertBefore(frag, tn); par.removeChild(tn); }
+    }
+    return boxes;
+  }
+  function unwrapKeyBoxes(b) {
+    if (!b) return 0;
+    var ks = qa('.rk318-key', b);
+    for (var i = 0; i < ks.length; i++) {
+      try { ks[i].parentNode.replaceChild(document.createTextNode(ks[i].textContent || ''), ks[i]); } catch (e) {}
+    }
+    try { if (b.normalize) b.normalize(); } catch (e1) {}
+    b.removeAttribute('data-rk318-keys');
+    return ks.length;
+  }
   function undecorate(b) {
     if (!b) return false;
+    try { unwrapKeyBoxes(b); } catch (eK) {}
     b.classList.remove('rk318-tap', 'rk318-emph'); b.removeAttribute('data-rk318-kind'); b.removeAttribute('data-rk318-done');
     var rm = qa(':scope > .rk318-kebab, :scope > .rk318-hint', b);
     for (var i = 0; i < rm.length; i++) { try { rm[i].parentNode.removeChild(rm[i]); } catch (e) {} }
@@ -62321,6 +62423,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     b.classList.add('rk318-tap');
     ensureKebab(b);
     if (isImportant(txt)) markEmph(b, true);
+    try { wrapKeyBoxes(b); } catch (eKb) { logErr('keys', eKb); }
     return true;
   }
   function scan() {
@@ -63281,6 +63384,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     ver: V, NOTICE: NOTICE, CMD_REPLY: CMD_REPLY, HINT: HINT_TXT, SAVE_KEY: SAVE_KEY, LP_MS: LP_MS,
     save: saveBubbleAsImage, build: buildCard, parse: parseReply, extractText: extractText,
     isImportant: isImportant, matchSaveCommand: matchSaveCommand, mark: markEmph, unmark: unmarkEmph,
+    wrapKeys: wrapKeyBoxes, unwrapKeys: unwrapKeyBoxes, keyKindOf: keyKindOf, KEY_MAX: KEY_MAX,
     openBar: openBar, closeBar: closeBar, scan: scan, decorate: decorate, lastAiBubble: lastAiBubble,
     fontsReady: fontsReady, pngText: readPngText, toast: toast, boot: boot,
     savedIndex: readIndex, clearIndex: function () { try { localStorage.removeItem(SAVE_KEY); return true; } catch (e) { return false; } },
@@ -63295,6 +63399,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         marks: S.marks, saves: S.saves, fails: S.fails, lpOpens: S.lpOpens, cmds: S.cmds,
         emph: qa('#bubbles .tr-bub.rk318-emph').length, taps: qa('#bubbles .tr-bub.rk318-tap').length,
         hints: qa('#bubbles .tr-bub .rk318-hint').length, kebab: qa('#bubbles .tr-bub .rk318-kebab').length,
+        keys: qa('#bubbles .tr-bub .rk318-key').length, keyWarn: qa('#bubbles .tr-bub .rk318-key-warn').length, keyInfo: qa('#bubbles .tr-bub .rk318-key-info').length,
         bar: bar ? { hidden: !!bar.hidden, open: !!(S.bar && S.bar.open), why: S.barWhy, at: S.barAt, left: bar.style.left, top: bar.style.top, w: bar.offsetWidth, h: bar.offsetHeight,
           text: (bar.textContent || '').replace(/\s+/g, ' ').trim(), note: (id('rk318Note') || {}).textContent || '',
           btns: qa('#rk318Bar .rk318-btn').map(function (b) { return (b.textContent || '').replace(/\s+/g, ' ').trim(); }) } : null,
