@@ -54461,7 +54461,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       if (PV.scale > 1.01) { stop(e); return; }
       return;   /* 배율 100% 에서의 탭 = 기본 닫기(뒤로가기 LIFO 기록 포함) */
     }
-    var t = raw.closest('.tr-bub-img, .rk928-grid > img');
+    var t = raw.closest('.tr-bub-img, .rk928-grid > img, canvas.tr-cam-labelcv');
     if (t) {
       var row = t.closest('.tr-msg');
       if (row) { PV.originRow = row; var box = id('bubbles'); PV.scrollTop = box ? box.scrollTop : 0; }

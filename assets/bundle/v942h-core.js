@@ -7480,8 +7480,7 @@ function consentPngOpen(mode) {
       });
       im.addEventListener('click', function (e) {
         e.preventDefault();
-        /* v809 — 사진 판독 반투명 안내 띠가 붙은 사진은 톡 하면 띠 숨김/다시 보기 (띠 없으면 원본 크게 보기) */
-        try { var bubN = (im.closest ? im.closest('.tr-bub-photo') : null); if (bubN && bubN.querySelector('[data-photo-note]')) { togglePhotoNote(bubN); return; } } catch (ePnC) {}
+        /* v943 (308번) — 사진 자체를 탭하면 바로 확대 뷰어 (띠 숨김 토글 제거 · 띠는 사진 아래 블록이라 가릴 일 없음) */
         openPhotoViewer(opts.image);
       });
       b.appendChild(im);
@@ -27245,6 +27244,17 @@ function consentPngOpen(mode) {
     try { updateRekki(); } catch (e2) {}
     return state.photoAnswer;
   }
+  /* v943 (308번) — 사진 말풍선의 원본 크게 보기: 라벨 없는 원본(img.tr-bub-img) 우선, 없으면 판독 캔버스 */
+  function openPhotoFull(b0) {
+    try {
+      if (!b0) return false;
+      var im0 = b0.querySelector('img.tr-bub-img');
+      var cv0 = b0.querySelector('canvas.tr-cam-labelcv');
+      if (im0 && im0.src) { openPhotoViewer(im0.src); return true; }
+      if (cv0 && cv0.toDataURL) { openPhotoViewer(cv0.toDataURL('image/png')); return true; }
+    } catch (e0) {}
+    return false;
+  }
   function togglePhotoNote(bub) {
     if (!bub) return false;
     var note = bub.querySelector('[data-photo-note]');
@@ -27283,18 +27293,17 @@ function consentPngOpen(mode) {
       if (bg) {
         e.preventDefault();
         try { window.__talkPhotoNoteAct = { act: 'big', at: Date.now() }; } catch (eA1) {}
-        try {
-          var b0 = bg.closest('.tr-bub-photo');
-          var im0 = b0 ? b0.querySelector('img.tr-bub-img') : null;
-          var cv0 = b0 ? b0.querySelector('canvas.tr-cam-labelcv') : null;
-          if (im0 && im0.src) openPhotoViewer(im0.src);
-          else if (cv0 && cv0.toDataURL) openPhotoViewer(cv0.toDataURL('image/png'));
-        } catch (e1) {}
+        try { openPhotoFull(bg.closest('.tr-bub-photo')); } catch (e1) {}
         return;
       }
       if (t.closest('canvas.tr-cam-labelcv')) {
+        /* v943 (308번) — 사진(판독 라벨 캔버스) 자체를 탭하면 바로 확대 뷰어 */
         var b2 = t.closest('.tr-bub-photo');
-        if (b2 && b2.querySelector('[data-photo-note]')) { try { e.preventDefault(); } catch (e2) {} togglePhotoNote(b2); }
+        if (b2) {
+          try { e.preventDefault(); } catch (e2) {}
+          try { window.__talkPhotoNoteAct = { act: 'photoTap', at: Date.now() }; } catch (eA2) {}
+          openPhotoFull(b2);
+        }
         return;
       }
     });
@@ -32922,7 +32931,8 @@ function consentPngOpen(mode) {
   /* v816a — 톡방 입력칸 왼쪽 [사진(갤러리)]로 고른 사진 → 기존 사진 판독 파이프라인
      (1장: analyzeShot / 여러 장: analyzeBundle 종합 묶음 판독) — 카메라 앨범 선택과 같은 길 */
   function pickGallery(urls) {
-    var list = (urls || []).filter(function (u) { return !!u; });
+    /* v943 (308번) — 비이미지(PDF 등)는 판독 파이프라인에 넣지 않는다: data:image/ 만 통과 */
+    var list = (urls || []).filter(function (u) { return !!u && /^data:image\//i.test(String(u)); });
     if (!list.length) return false;
     var now = Date.now();
     var shots = list.slice(0, 10).map(function (u, i) { return { dataUrl: u, at: now + i }; });
@@ -32933,7 +32943,7 @@ function consentPngOpen(mode) {
       analyzeShot(shots[0].dataUrl, false);
       return true;
     }
-    analyzeBundle(shots);
+    analyzeBundle(shots, { fromGallery: true });
     return true;
   }
   function saveAnalyze() {
@@ -32998,15 +33008,17 @@ function consentPngOpen(mode) {
       } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0 }); }
     });
   }
-  function buildBundleBubble(shots) {
+  function buildBundleBubble(shots, opts) {
     var t = talk() || {};
     var grid = document.createElement('div'); grid.className = 'tr-bundle-grid'; grid.setAttribute('data-bundle-grid', '1');
     var gh = '';
     for (var i = 0; i < shots.length; i++) gh += '<span class="tr-bundle-th"><img src="' + shots[i].dataUrl + '" alt="사진 ' + (i + 1) + '" draggable="false"><b>' + (i + 1) + '</b></span>';
     grid.innerHTML = gh;
+    /* v943 (308번) — 갤러리에서 고른 사진은 «올렸어요» (카메라 촬영은 그대로 «찍었어요») */
+    var btxt = '사진 ' + shots.length + '장을 ' + ((opts && opts.fromGallery) ? '올렸어요' : '찍었어요') + ' — 레키 종합 묶음 판독';
     try {
-      var row = t.addBubble ? t.addBubble('user', '사진 ' + shots.length + '장을 찍었어요 — 레키 종합 묶음 판독', { dom: grid }) : null;
-      try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: '사진 ' + shots.length + '장을 찍었어요 — 레키 종합 묶음 판독' }); } catch (e1) {}
+      var row = t.addBubble ? t.addBubble('user', btxt, { dom: grid }) : null;
+      try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: btxt }); } catch (e1) {}
       return row;
     } catch (e2) { return null; }
   }
@@ -33195,14 +33207,14 @@ function consentPngOpen(mode) {
     try { if (window.__talk) window.__talk.scrollBottom && window.__talk.scrollBottom(); } catch (e1) {}
     return true;
   }
-  function analyzeBundle(shots) {
+  function analyzeBundle(shots, opts) {
     var t = talk() || {};
     var seq = ++S.analyzeSeq;
     S.analyzing = true; S.bundleBusy = true; S.keepPipShot = false;
     var memo = loadPhotoMemo();
     try { if (typeof t.openPhotoAr === 'function') t.openPhotoAr(shots[0].dataUrl, { lines: ['사진 ' + shots.length + '장 종합 묶음 판독 중…'] }); } catch (ePa0) {}
     try { if (t.state) { t.state.thinking = true; t.state.busy = true; } } catch (e0) {}
-    var row = buildBundleBubble(shots);
+    var row = buildBundleBubble(shots, opts);
     try { t.showTyping && t.showTyping('레키가 사진 ' + shots.length + '장을 종합 판독 중'); } catch (e1) {}
     try { t.scrollBottom && t.scrollBottom(); } catch (e2) {}
     try { updatePipBadge('analyzing'); } catch (e3) {}
@@ -37117,13 +37129,39 @@ function consentPngOpen(mode) {
       var st = window.__talk && window.__talk.state; if (st) st.pendingImage = null;
     } catch (e0) {}
   }
+  var NONIMG_MSG = 'PDF는 [내 정보 → 내 서류함]에서 올려 주세요. 톡방은 사진(JPG/PNG)을 지원해요.';
+  function fileIsImage(f) {
+    var t = String((f && f.type) || '').toLowerCase();
+    if (t) return t.indexOf('image/') === 0;
+    return /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(String((f && f.name) || ''));
+  }
+  function urlIsImage(u) {
+    var s = String(u || '');
+    if (/^data:image\//i.test(s)) return true;
+    if (/^blob:/i.test(s)) return true;
+    return false;
+  }
+  /* v943 (308번) — 비이미지(PDF 등) 첨부: 판독 API로 보내지 않고 깔끔한 한글 안내만 띄운다 */
+  function showNonImageNotice() {
+    try { window.__talkNonImageBlock = { msg: NONIMG_MSG, at: Date.now(), n: ((window.__talkNonImageBlock && window.__talkNonImageBlock.n) || 0) + 1 }; } catch (e0) {}
+    try {
+      var t = window.__talk;
+      if (t && typeof t.addBubble === 'function') {
+        var row = t.addBubble('sys', NONIMG_MSG);
+        if (row && row.classList) row.classList.add('rk943-nonimg');
+      } else if (typeof window.setToast === 'function') {
+        window.setToast(NONIMG_MSG);
+      }
+    } catch (e1) {}
+    return true;
+  }
   function onGalleryChange() {
     if (!gi) return;
     var files = Array.prototype.slice.call(gi.files || []);
     if (!files.length) return;
     try { gi.value = ''; } catch (e) {}
-    var imgs = files.filter(function (f) { return !f.type || /^image\//.test(f.type); });
-    if (!imgs.length) imgs = files.slice(0, 1);
+    var imgs = files.filter(fileIsImage);
+    if (!imgs.length) { showNonImageNotice(); return; }
     Promise.all(imgs.slice(0, 10).map(readOne)).then(function (urls) {
       urls = urls.filter(function (u) { return !!u; });
       if (!urls.length) return;
@@ -37154,6 +37192,9 @@ function consentPngOpen(mode) {
       pick: function (urls) {
         var list = (urls || []).filter(Boolean);
         if (!list.length) return false;
+        var imgsOnly = list.filter(urlIsImage);
+        if (!imgsOnly.length) { showNonImageNotice(); return false; }
+        list = imgsOnly;
         var row = $('attachRow'), th = $('attachThumb');
         if (row && th) { th.src = list[0]; row.hidden = false; }
         setTimeout(hideAttachSoon, 320);

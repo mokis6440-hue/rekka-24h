@@ -1123,7 +1123,8 @@
   /* v816a — 톡방 입력칸 왼쪽 [사진(갤러리)]로 고른 사진 → 기존 사진 판독 파이프라인
      (1장: analyzeShot / 여러 장: analyzeBundle 종합 묶음 판독) — 카메라 앨범 선택과 같은 길 */
   function pickGallery(urls) {
-    var list = (urls || []).filter(function (u) { return !!u; });
+    /* v943 (308번) — 비이미지(PDF 등)는 판독 파이프라인에 넣지 않는다: data:image/ 만 통과 */
+    var list = (urls || []).filter(function (u) { return !!u && /^data:image\//i.test(String(u)); });
     if (!list.length) return false;
     var now = Date.now();
     var shots = list.slice(0, 10).map(function (u, i) { return { dataUrl: u, at: now + i }; });
@@ -1134,7 +1135,7 @@
       analyzeShot(shots[0].dataUrl, false);
       return true;
     }
-    analyzeBundle(shots);
+    analyzeBundle(shots, { fromGallery: true });
     return true;
   }
   function saveAnalyze() {
@@ -1199,15 +1200,17 @@
       } catch (e) { resolve({ dataUrl: dataUrl, w: 0, h: 0 }); }
     });
   }
-  function buildBundleBubble(shots) {
+  function buildBundleBubble(shots, opts) {
     var t = talk() || {};
     var grid = document.createElement('div'); grid.className = 'tr-bundle-grid'; grid.setAttribute('data-bundle-grid', '1');
     var gh = '';
     for (var i = 0; i < shots.length; i++) gh += '<span class="tr-bundle-th"><img src="' + shots[i].dataUrl + '" alt="사진 ' + (i + 1) + '" draggable="false"><b>' + (i + 1) + '</b></span>';
     grid.innerHTML = gh;
+    /* v943 (308번) — 갤러리에서 고른 사진은 «올렸어요» (카메라 촬영은 그대로 «찍었어요») */
+    var btxt = '사진 ' + shots.length + '장을 ' + ((opts && opts.fromGallery) ? '올렸어요' : '찍었어요') + ' — 레키 종합 묶음 판독';
     try {
-      var row = t.addBubble ? t.addBubble('user', '사진 ' + shots.length + '장을 찍었어요 — 레키 종합 묶음 판독', { dom: grid }) : null;
-      try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: '사진 ' + shots.length + '장을 찍었어요 — 레키 종합 묶음 판독' }); } catch (e1) {}
+      var row = t.addBubble ? t.addBubble('user', btxt, { dom: grid }) : null;
+      try { if (t.state && t.state.history) t.state.history.push({ role: 'user', content: btxt }); } catch (e1) {}
       return row;
     } catch (e2) { return null; }
   }
@@ -1396,14 +1399,14 @@
     try { if (window.__talk) window.__talk.scrollBottom && window.__talk.scrollBottom(); } catch (e1) {}
     return true;
   }
-  function analyzeBundle(shots) {
+  function analyzeBundle(shots, opts) {
     var t = talk() || {};
     var seq = ++S.analyzeSeq;
     S.analyzing = true; S.bundleBusy = true; S.keepPipShot = false;
     var memo = loadPhotoMemo();
     try { if (typeof t.openPhotoAr === 'function') t.openPhotoAr(shots[0].dataUrl, { lines: ['사진 ' + shots.length + '장 종합 묶음 판독 중…'] }); } catch (ePa0) {}
     try { if (t.state) { t.state.thinking = true; t.state.busy = true; } } catch (e0) {}
-    var row = buildBundleBubble(shots);
+    var row = buildBundleBubble(shots, opts);
     try { t.showTyping && t.showTyping('레키가 사진 ' + shots.length + '장을 종합 판독 중'); } catch (e1) {}
     try { t.scrollBottom && t.scrollBottom(); } catch (e2) {}
     try { updatePipBadge('analyzing'); } catch (e3) {}

@@ -27,13 +27,39 @@
       var st = window.__talk && window.__talk.state; if (st) st.pendingImage = null;
     } catch (e0) {}
   }
+  var NONIMG_MSG = 'PDF는 [내 정보 → 내 서류함]에서 올려 주세요. 톡방은 사진(JPG/PNG)을 지원해요.';
+  function fileIsImage(f) {
+    var t = String((f && f.type) || '').toLowerCase();
+    if (t) return t.indexOf('image/') === 0;
+    return /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(String((f && f.name) || ''));
+  }
+  function urlIsImage(u) {
+    var s = String(u || '');
+    if (/^data:image\//i.test(s)) return true;
+    if (/^blob:/i.test(s)) return true;
+    return false;
+  }
+  /* v943 (308번) — 비이미지(PDF 등) 첨부: 판독 API로 보내지 않고 깔끔한 한글 안내만 띄운다 */
+  function showNonImageNotice() {
+    try { window.__talkNonImageBlock = { msg: NONIMG_MSG, at: Date.now(), n: ((window.__talkNonImageBlock && window.__talkNonImageBlock.n) || 0) + 1 }; } catch (e0) {}
+    try {
+      var t = window.__talk;
+      if (t && typeof t.addBubble === 'function') {
+        var row = t.addBubble('sys', NONIMG_MSG);
+        if (row && row.classList) row.classList.add('rk943-nonimg');
+      } else if (typeof window.setToast === 'function') {
+        window.setToast(NONIMG_MSG);
+      }
+    } catch (e1) {}
+    return true;
+  }
   function onGalleryChange() {
     if (!gi) return;
     var files = Array.prototype.slice.call(gi.files || []);
     if (!files.length) return;
     try { gi.value = ''; } catch (e) {}
-    var imgs = files.filter(function (f) { return !f.type || /^image\//.test(f.type); });
-    if (!imgs.length) imgs = files.slice(0, 1);
+    var imgs = files.filter(fileIsImage);
+    if (!imgs.length) { showNonImageNotice(); return; }
     Promise.all(imgs.slice(0, 10).map(readOne)).then(function (urls) {
       urls = urls.filter(function (u) { return !!u; });
       if (!urls.length) return;
@@ -64,6 +90,9 @@
       pick: function (urls) {
         var list = (urls || []).filter(Boolean);
         if (!list.length) return false;
+        var imgsOnly = list.filter(urlIsImage);
+        if (!imgsOnly.length) { showNonImageNotice(); return false; }
+        list = imgsOnly;
         var row = $('attachRow'), th = $('attachThumb');
         if (row && th) { th.src = list[0]; row.hidden = false; }
         setTimeout(hideAttachSoon, 320);

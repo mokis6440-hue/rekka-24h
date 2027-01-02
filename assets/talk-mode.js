@@ -4266,8 +4266,7 @@
       });
       im.addEventListener('click', function (e) {
         e.preventDefault();
-        /* v809 — 사진 판독 반투명 안내 띠가 붙은 사진은 톡 하면 띠 숨김/다시 보기 (띠 없으면 원본 크게 보기) */
-        try { var bubN = (im.closest ? im.closest('.tr-bub-photo') : null); if (bubN && bubN.querySelector('[data-photo-note]')) { togglePhotoNote(bubN); return; } } catch (ePnC) {}
+        /* v943 (308번) — 사진 자체를 탭하면 바로 확대 뷰어 (띠 숨김 토글 제거 · 띠는 사진 아래 블록이라 가릴 일 없음) */
         openPhotoViewer(opts.image);
       });
       b.appendChild(im);
@@ -24031,6 +24030,17 @@
     try { updateRekki(); } catch (e2) {}
     return state.photoAnswer;
   }
+  /* v943 (308번) — 사진 말풍선의 원본 크게 보기: 라벨 없는 원본(img.tr-bub-img) 우선, 없으면 판독 캔버스 */
+  function openPhotoFull(b0) {
+    try {
+      if (!b0) return false;
+      var im0 = b0.querySelector('img.tr-bub-img');
+      var cv0 = b0.querySelector('canvas.tr-cam-labelcv');
+      if (im0 && im0.src) { openPhotoViewer(im0.src); return true; }
+      if (cv0 && cv0.toDataURL) { openPhotoViewer(cv0.toDataURL('image/png')); return true; }
+    } catch (e0) {}
+    return false;
+  }
   function togglePhotoNote(bub) {
     if (!bub) return false;
     var note = bub.querySelector('[data-photo-note]');
@@ -24069,18 +24079,17 @@
       if (bg) {
         e.preventDefault();
         try { window.__talkPhotoNoteAct = { act: 'big', at: Date.now() }; } catch (eA1) {}
-        try {
-          var b0 = bg.closest('.tr-bub-photo');
-          var im0 = b0 ? b0.querySelector('img.tr-bub-img') : null;
-          var cv0 = b0 ? b0.querySelector('canvas.tr-cam-labelcv') : null;
-          if (im0 && im0.src) openPhotoViewer(im0.src);
-          else if (cv0 && cv0.toDataURL) openPhotoViewer(cv0.toDataURL('image/png'));
-        } catch (e1) {}
+        try { openPhotoFull(bg.closest('.tr-bub-photo')); } catch (e1) {}
         return;
       }
       if (t.closest('canvas.tr-cam-labelcv')) {
+        /* v943 (308번) — 사진(판독 라벨 캔버스) 자체를 탭하면 바로 확대 뷰어 */
         var b2 = t.closest('.tr-bub-photo');
-        if (b2 && b2.querySelector('[data-photo-note]')) { try { e.preventDefault(); } catch (e2) {} togglePhotoNote(b2); }
+        if (b2) {
+          try { e.preventDefault(); } catch (e2) {}
+          try { window.__talkPhotoNoteAct = { act: 'photoTap', at: Date.now() }; } catch (eA2) {}
+          openPhotoFull(b2);
+        }
         return;
       }
     });

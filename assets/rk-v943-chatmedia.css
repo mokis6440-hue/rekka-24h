@@ -1,0 +1,174 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   rk-v943-chatmedia.css — 308번 톡방 사진·파일 5대버그 수리 (로컬 전용 · 2027-01-02)
+   ① 판독 띠(.tr-photo-note)를 사진 아래 «일반 흐름 블록»으로 분리 — 사진을 1px도 덮지 않는다
+   ② 띠 버튼 글씨 잘림 0 — 모드 칩은 줄바꿈(flex-wrap), 버튼은 글씨 폭만큼 보장
+   ③ 레키 답장 A4 문서: is-portrait 1:1 정사각 크롭 제거 → 원본 비율 그대로(contain · max-height)
+   ④ PC(≥768px) 홈톡방·전체화면 모두 사진·문서 말풍선 최대 폭 340px · 최대 높이 440px 상한
+   ⑤ 비이미지(PDF) 첨부 안내 말풍선(.rk943-nonimg) — 밝은 한글 카드
+   ※ 다른 규칙을 이기려는 목적의 높은 선택자(#id 반복)는 의도한 것 — 기존 화면은 그대로 둔다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ⓪ 톡방 말풍선 행은 눌러서 줄어들지 않는다 — 사진+띠가 길어져도 행 높이가 줄어 위 말풍선과 겹치지 않게 ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg{
+  flex:0 0 auto !important;
+}
+
+/* ── ① 사용자 사진 말풍선 폭: 사진 + 판독 띠가 깔끔히 들어가는 폭 (폰 86% · 최대 340px) ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.user > .tr-bub.tr-bub-photo{
+  width:86% !important; max-width:340px !important; min-width:0 !important;
+  padding:0 !important; border-radius:18px !important;
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  display:block !important; overflow:visible !important; box-sizing:border-box !important;
+}
+
+/* 사진 프레임(판독 전 img · 판독 후 캔버스 공통) — 비율 유지 · 높이 상한(48vh, 최대 440px) */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-media{
+  background:#e8eef6 !important; border-radius:18px !important; overflow:hidden !important;
+  width:100% !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-media .tr-cam-labelcv,
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.user > .tr-bub.tr-bub-photo > .tr-bub-img,
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-media .tr-bub-img{
+  display:block !important; width:100% !important; height:auto !important;
+  max-width:100% !important; max-height:min(48vh, 440px) !important; min-height:0 !important;
+  aspect-ratio:auto !important; object-fit:contain !important; object-position:50% 50% !important;
+  margin:0 auto !important; padding:0 !important; border-radius:0 !important;
+  background:#e8eef6 !important; cursor:zoom-in !important; box-sizing:border-box !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-media.is-labeled .tr-bub-img{
+  display:none !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.user > .tr-bub.tr-bub-photo > .tr-bub-img{
+  border-radius:18px !important;
+}
+
+/* ── ① 판독 띠: 사진 «아래» 일반 흐름 블록 — 사진 영역을 덮지 않는다 ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note{
+  position:static !important; left:auto !important; right:auto !important; bottom:auto !important; top:auto !important;
+  z-index:auto !important; width:100% !important; max-width:none !important; min-width:0 !important;
+  height:auto !important; max-height:none !important; box-sizing:border-box !important;
+  display:flex !important; flex-direction:column !important; gap:6px !important;
+  padding:8px 10px 10px !important;
+  background:linear-gradient(180deg, #f4faff 0%, #e9f4fe 100%) !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  border-top:1px solid #cfe6fa !important;
+  color:#0b2d4d !important; font-size:12px !important; line-height:1.35 !important;
+  text-shadow:none !important; text-align:left !important; pointer-events:auto !important;
+  border-radius:0 !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note[hidden],
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note.is-hidden{
+  display:none !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-tx{
+  display:flex !important; flex-direction:column !important; gap:2px !important; text-shadow:none !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-tx b{
+  font-size:11.5px !important; font-weight:900 !important; letter-spacing:-.2px !important;
+  color:#0369a1 !important; -webkit-text-fill-color:#0369a1 !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-tx span{
+  font-size:12.5px !important; font-weight:800 !important; line-height:1.36 !important;
+  color:#0b2d4d !important; -webkit-text-fill-color:#0b2d4d !important; text-shadow:none !important;
+  word-break:keep-all !important; overflow-wrap:anywhere !important;
+  display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important; overflow:hidden !important;
+}
+
+/* ── ② 모드 버튼 5종 + [📋 분석]: 줄바꿈 칩 — 글씨가 잘리지 않는다(11.5px · 30px 높이) ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-modes{
+  display:flex !important; flex-wrap:wrap !important; gap:4px !important; align-items:stretch !important; width:100% !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-modes .tr-pm-btn,
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-modes .tr-pm-ana{
+  flex:1 1 30% !important; min-width:max-content !important; width:auto !important;
+  height:30px !important; padding:0 9px !important; border-radius:12px !important;
+  font-family:inherit !important; font-size:11.5px !important; font-weight:800 !important;
+  line-height:1 !important; letter-spacing:-.2px !important;
+  white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  background:#ffffff !important; border:1px solid #b3d9f7 !important;
+  color:#0b3f66 !important; -webkit-text-fill-color:#0b3f66 !important;
+  box-shadow:0 1px 2px rgba(2,100,160,.08) !important; cursor:pointer !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-modes .tr-pm-btn.is-on{
+  background:linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; border-color:#7dd3fc !important;
+  color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; font-weight:900 !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-modes .tr-pm-ana.is-on{
+  background:rgba(56,189,248,.7) !important; color:#06263f !important; -webkit-text-fill-color:#06263f !important;
+}
+
+/* 분석 펼침 패널 — 밝은 카드 */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-analysis{
+  background:#ffffff !important; border:1px solid #cfe6fa !important; color:#0b2d4d !important;
+  font-size:11px !important; line-height:1.4 !important; font-weight:800 !important;
+}
+
+/* ── ② [한 장 더 찍기] [↗ 원본] [저장] [공유] + 갤러리 저장/공유: 2열 · 글씨 온전히 ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-acts{
+  display:grid !important; grid-template-columns:1fr 1fr !important; gap:5px !important; width:100% !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-acts .tr-pn-btn{
+  height:32px !important; padding:0 8px !important; border-radius:12px !important;
+  font-family:inherit !important; font-size:11.5px !important; font-weight:800 !important; letter-spacing:-.2px !important;
+  line-height:1 !important; white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:4px !important;
+  background:#ffffff !important; border:1px solid #b3d9f7 !important;
+  color:#0b3f66 !important; -webkit-text-fill-color:#0b3f66 !important;
+  box-shadow:0 1px 2px rgba(2,100,160,.08) !important; cursor:pointer !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-acts .tr-pn-btn.tr-pn-again{
+  background:linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important; border-color:#7dd3fc !important;
+  color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; font-weight:900 !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-note .tr-photo-note-acts .tr-pn-btn.rk844-gsave{
+  grid-column:1 / -1 !important; background:#e0f2fe !important; border-color:#9fd3f7 !important;
+  color:#0c4a6e !important; -webkit-text-fill-color:#0c4a6e !important;
+}
+
+/* ── ③ 레키 답장 문서(세로 이미지 포함): 1:1 정사각 크롭 제거 — 원본 비율 그대로 · 한 글자도 안 잘림 ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.ai > .tr-bub.tr-bub-photo{
+  width:auto !important; max-width:min(calc(100% - 30px), 360px) !important; min-width:0 !important;
+  box-sizing:border-box !important; overflow:visible !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.ai > .tr-bub.tr-bub-photo > .tr-bub-img,
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.ai > .tr-bub.tr-bub-photo.is-portrait > .tr-bub-img{
+  display:block !important; width:auto !important; max-width:100% !important; height:auto !important;
+  max-height:440px !important; min-height:0 !important;
+  aspect-ratio:auto !important; object-fit:contain !important; object-position:50% 50% !important;
+  margin:0 auto !important; padding:0 !important; border-radius:13px !important;
+  background:transparent !important; cursor:zoom-in !important; box-sizing:border-box !important;
+}
+
+/* ── ④ PC(≥768px): 홈톡방·전체화면 모두 사진·문서 말풍선 최대 폭 340px · 최대 높이 440px 상한 ── */
+@media (min-width: 768px){
+  html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.user > .tr-bub.tr-bub-photo{
+    width:340px !important; max-width:340px !important;
+  }
+  html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-media .tr-cam-labelcv,
+  html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.user > .tr-bub.tr-bub-photo > .tr-bub-img,
+  html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles .tr-bub.tr-bub-photo .tr-photo-media .tr-bub-img{
+    max-height:min(50vh, 440px) !important;
+  }
+  html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.ai > .tr-bub.tr-bub-photo{
+    max-width:min(calc(100% - 30px), 360px) !important;
+  }
+  html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.ai > .tr-bub.tr-bub-photo > .tr-bub-img{
+    max-height:440px !important;
+  }
+}
+
+/* ── ⑤ 비이미지(PDF 등) 첨부 안내 — 깔끔한 밝은 한글 카드 (깨진 사진 말풍선 없음) ── */
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.sys.rk943-nonimg .tr-bub{
+  display:block !important; max-width:92% !important; padding:10px 14px !important;
+  border-radius:14px !important; border:1px solid #b7dcf8 !important;
+  background:#ffffff !important; background-image:none !important;
+  color:#0b3d66 !important; -webkit-text-fill-color:#0b3d66 !important;
+  font-size:13px !important; line-height:1.5 !important; font-weight:800 !important; letter-spacing:-.2px !important;
+  text-align:center !important; white-space:normal !important; word-break:keep-all !important;
+  box-shadow:0 3px 10px rgba(2,100,160,.12) !important;
+}
+html body #talkRoot#talkRoot#talkRoot #chatPane#chatPane#chatPane #bubbles#bubbles#bubbles > .tr-msg.sys.rk943-nonimg .tr-bub *{
+  font-size:inherit !important; line-height:inherit !important;
+  color:#0b3d66 !important; -webkit-text-fill-color:#0b3d66 !important;
+}
