@@ -137,16 +137,14 @@ html body #rk825Sheet .r819-kv input:focus{ background:#fff; border-color:#38bdf
 }
 
 /* ── 공통: 계산서 피견인차 · 공급자 · 견인차 (원래 .r819-big 안에 있던 입력) ── */
-html body #rk825Sheet .fld,
-html body #rk825Sheet .trow{
+html body #rk825Sheet .fld, html body #rk825Sheet .trow{
   display:flex !important; align-items:center; gap:8px; flex-wrap:wrap; row-gap:8px;
   min-height:60px; padding:6px 10px 6px 12px; margin-bottom:8px; box-sizing:border-box;
   background:#fff; border:1px solid #d7e3f1 !important; border-radius:14px;
   box-shadow:0 2px 8px rgba(22,78,140,.05);
 }
 html body #rk825Sheet .trow{ row-gap:6px; }
-html body #rk825Sheet .fld label,
-html body #rk825Sheet .trow > label{
+html body #rk825Sheet .fld label, html body #rk825Sheet .trow > label{
   flex:0 0 82px; font-size:13px; font-weight:900; color:#3f6485; white-space:normal; line-height:1.2; letter-spacing:-.3px;
 }
 html body #rk825Sheet .trow > label:empty{ display:none !important; }
@@ -314,30 +312,11 @@ html body #rk825Sheet .r819-chk span{ flex:1 1 auto; min-width:0; }
 /* ══════════════════════════════════════════════════════════════════════════
    ② «말로 다 한다» 음성방 고품격 이퀄라이저
    ══════════════════════════════════════════════════════════════════════════ */
-html body #rk816lRoom .rk816u-center .rk816l-eq.rk816s-ledbox.rk825-eqbox{
-  display:block !important; position:relative !important;
-  width:min(92vw, 560px) !important; max-width:min(92vw, 560px) !important;
-  height:clamp(58px, 8.6vh, 96px) !important;
-  padding:0 !important; margin:0 !important; box-sizing:border-box !important;
-  background:transparent !important; border:0 !important; border-radius:0 !important;
-  box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  overflow:visible !important; gap:0 !important;
-}
-html body #rk816lRoom .rk816u-center .rk816l-eq.rk825-eqbox > .rk816s-led{ display:none !important; }
-html body #rk816lRoom .rk816u-center .rk816l-eq.rk825-eqbox > canvas.rk825-eqcv{
-  display:block !important; width:100% !important; height:100% !important;
-  position:relative; z-index:1; pointer-events:none;
-  filter:drop-shadow(0 8px 20px rgba(2,10,40,.4));
-}
-@media (min-width:1200px){
-  html body #rk816lRoom .rk816u-center .rk816l-eq.rk816s-ledbox.rk825-eqbox{
-    width:min(48vw, 760px) !important; max-width:min(48vw, 760px) !important;
-    height:clamp(84px, 9vh, 110px) !important;
-  }
-}
-@media (prefers-reduced-motion: reduce){
-  html body #rk816lRoom .rk816u-center .rk816l-eq.rk825-eqbox > canvas.rk825-eqcv{ filter:none; }
-}
+
+
+
+
+
 
 /* ══════════════════════════════════════════════════════════════════════════
    ②-b 바로출동 → 내 위치 전송 → ② 렉카연대 접수 시트 — [지인 연락처] · [공유하기] 2열 빠른 버튼 (#166352)
@@ -374,25 +353,13 @@ html.rk-big body .gn-root.dv-on .dv-sub .rk825-rq-btn{ min-height:52px; font-siz
    · is-on · roomState.open · rko-room 스택겹은 그대로 두고 .rk825-away + data-pos='rk825-away' 만 →
      v824 가 roomAway 인식 → 전면 플로팅 ● LIVE 톡/마이크가 열린 화면 위에 뜸 · 뒤로가기 1번 = 열린 화면만 닫힘 → 방 복귀
    ══════════════════════════════════════════════════════════════════════════ */
-html body #rk816lRoom.rk825-away{
-  display:none !important; visibility:hidden !important; pointer-events:none !important;
-}
+
 
 /* ══════════════════════════════════════════════════════════════════════════
    ②-d 음성방 안에서만 레키 캐릭터 이미지 숨김 (#166397 · #166406)
    · 원형 안(#rk816uAv) · 원형 밖(#rk824Actor) · 2D/컷 스테이지(.rk816l-rekki) — 삭제 아님, 클래스 토글(.rk825-nochar)로 복원 가능
    · 원형 안은 고품격 마이크 링 + 마이크 글리프만 · 다른 화면(홈·인트로·채팅 등) 레키는 절대 건드리지 않음
    ══════════════════════════════════════════════════════════════════════════ */
-html body #rk816lRoom.rk825-nochar .rk816u-av img{ opacity:0 !important; }
-html body #rk816lRoom.rk825-nochar .rk816u-av::after{
-  content:'' !important; display:block !important;
-  position:absolute; left:50%; top:50%; width:46%; height:46%;
-  transform:translate(-50%,-50%);
-  background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3'/%3E%3C/svg%3E") center/contain no-repeat;
-  filter:drop-shadow(0 1px 4px rgba(2,8,36,.8));
-  opacity:.96; pointer-events:none;
-}
-html body #rk816lRoom.rk825-nochar .rk816l-rekki,
-html body #rk816lRoom.rk825-nochar #rk824Actor,
-html body #rk816lRoom.rk825-nochar #rk816s2d,
-html body #rk816lRoom.rk825-nochar #rk816sCut{ display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; }
+
+
+

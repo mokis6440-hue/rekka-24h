@@ -387,7 +387,11 @@
     try { if (e) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
     touchAct();
     try {
-      if (window.__rk816lRoom && typeof window.__rk816lRoom.open === 'function') { window.__rk816lRoom.open('workroom'); return true; }
+      var t = window.__talk;
+      if (t && typeof t.setContinuous === 'function') {
+        if (!(t.state && t.state.continuous)) t.setContinuous(true);
+        return true;
+      }
     } catch (e1) {}
     try { var cb = id('contBtn'); if (cb) { cb.click(); return true; } } catch (e2) {}
     return false;

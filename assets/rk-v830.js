@@ -125,32 +125,17 @@
      ══════════════════════════════════════════════════════════════════════════ */
   function stackKeys() { try { return ((T() && T().rkStack) || []).map(function (x) { return x && x.key; }); } catch (e) { return []; } }
   function roomFront() {
-    try {
-      var r = id('rk816lRoom'); if (!r) return false;
-      if (!r.classList.contains('is-on')) return false;
-      if (r.classList.contains('is-away') || r.classList.contains('rk824-away') || r.classList.contains('rk825-away')) return false;
-      return (r.getAttribute('data-pos') || 'center') === 'center';
-    } catch (e) { return false; }
+    try { return !!(window.__rk104 && window.__rk104.state && window.__rk104.state().on); } catch (e) { return false; }
   }
   function restoreVoiceRoom(src) {
     try {
       ST.restoring = true;
-      var room = id('rk816lRoom'); if (!room) { ST.restoring = false; return false; }
-      room.classList.remove('rk825-away', 'rk824-away', 'is-away');
-      if ((room.getAttribute('data-pos') || '') !== 'center') room.setAttribute('data-pos', 'center');
-      if (!room.classList.contains('is-on')) {
-        try { if (window.__rk816lRoom && typeof window.__rk816lRoom.open === 'function') window.__rk816lRoom.open('button'); } catch (e0) {}
-        ST.reopened++;
-      }
-      /* 음성방이 떠 있으면 톡바·가드가 다시 방을 앞으로 인식하게 */
-      try { if (window.__rk825 && typeof window.__rk825.tick === 'function') window.__rk825.tick(); } catch (e1) {}
-      var cont = !!ST.voiceCont;
-      if (cont) {
-        try { var t = T(); if (t && t.setContinuous && t.state && !t.state.continuous) t.setContinuous(true); } catch (e2) {}
-      }
+      var t = T();
+      if (!t || !t.setContinuous) { ST.restoring = false; return false; }
+      if (!(t.state && t.state.continuous)) { try { t.setContinuous(true); ST.reopened++; } catch (e0) {} }
+      var cont = true;
       try {
-        var kb = id('rk827Talk');
-        window.__rk830VoiceReturn = { src: src || 'return', at: now(), cont: cont, view: view(), roomOn: room.classList.contains('is-on'), stack: stackKeys(), talk: kb ? !kb.hidden : null };
+        window.__rk830VoiceReturn = { src: src || 'return', at: now(), cont: cont, view: view(), roomOn: roomFront(), stack: stackKeys() };
       } catch (e3) {}
       log('voiceReturn', { src: src || 'return', cont: cont });
       setTimeout(function () { ST.restoring = false; }, 700);
@@ -306,11 +291,6 @@
     } catch (e2) {}
     try { if (id('goNow')) ensureGonowQuick(); } catch (e3) {}
     try { bindSheetSwipe(); } catch (e4) {}
-    /* 자막 있음 클래스 보장(배경 위 노출) — rk816s 가 이미 붙이지만 늦게 뜰 때 대비 */
-    try {
-      var room = id('rk816lRoom');
-      if (room && room.classList.contains('is-on') && q('#rk816sSubATx', room) && String(q('#rk816sSubATx', room).textContent || '').trim()) room.classList.add('rk816s-has-sub');
-    } catch (e5) {}
   }
 
   function init() {

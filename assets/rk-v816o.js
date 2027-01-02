@@ -54,7 +54,7 @@
   }
   function detect() {
     if (vis(q('rkTr816p'))) return 'tr';   /* v816p — 36차 «외국인 대화» 오버레이(상단 40px 바 + 메뉴형 본문 95%) */
-    if (vis(q('rk816lRoom'))) return 'voice';
+    if (document.documentElement.classList.contains('rk104-on')) return 'voice';
     if (vis(q('goNow'))) return 'gonow';
     if (vis(q('ctCam'))) return 'cam';
     var sh = q('cctv-sheet'); if (sh && vis(sh)) return 'cctvfull';
@@ -217,7 +217,7 @@
       else if (s === 'feedback') { var fx = document.querySelector('#talkFb .tr-fb-x'); if (fx) fx.click(); }
       else if (s === 'signup') { var sx = document.querySelector('#signupPanel .tr-pfld-x'); if (sx) sx.click(); }
       else if (s === 'karaoke') { var kb = q('rkyo-back'); if (kb) kb.click(); }
-      else if (s === 'voice') { var ve = q('rk816lRoomEnd'); if (ve) ve.click(); }
+      else if (s === 'voice') { try { if (window.__rk104 && window.__rk104.end) window.__rk104.end(); else { var vt = window.__talk; if (vt && vt.setContinuous) vt.setContinuous(false); } } catch (eVo0) {} }
       else if (s === 'tr') { try { if (typeof window.__rk816pTrClose === 'function') window.__rk816pTrClose(); } catch (eTrH) {} }
       var hb = q('homeBtn'); if (hb) hb.click();
       chatOpen = false;
@@ -380,21 +380,6 @@
     }
   }
 
-  /* ⑤ 말로 다 한다 전면 음성방 — 뒤로가기 1번 = 방 종료 */
-  var ROOM_ID = 'rko-room';
-  function syncVoiceRoom() {
-    var rm = q('rk816lRoom');
-    var open = !!(rm && rm.classList.contains('is-on'));
-    var has = stackHas(ROOM_ID);
-    if (open && !has) {
-      /* v836 fix — 직접 LIFO 겹(화면 전환 때 talkExt 정리로 유령 겹이 되지 않게) */
-      rkDirectPush('x:' + ROOM_ID, function () {
-        try { if (window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end(); else { var e = q('rk816lRoomEnd'); if (e) e.click(); } } catch (e0) {}
-      });
-    } else if (!open && has) {
-      rkDirectRemove('x:' + ROOM_ID);
-    }
-  }
 
   /* ⑥ 멀티 모니터 국도 CCTV 멈춤 — 미수신 안내 + 다시 시도 (거짓 LIVE 금지) */
   var mmTimers = {};
@@ -491,7 +476,6 @@
     }
     if (s === 'gonow') { gpsPaint(); syncGonowSheet(); }
     try { chatLayerSync(); } catch (eChatS) {}
-    if (s === 'voice' || !s || q('rk816lRoom')) syncVoiceRoom();
     syncModeBtn();
     if (s === 'home') { try { updateCrumb('home'); } catch (eCrb0) {} }   /* v818b — 채팅 중 제목 «레키와 대화» 동기 */
   }

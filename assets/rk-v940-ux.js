@@ -165,12 +165,7 @@
      280 — 톡방 · 음성방 줌 확대 버튼
      ══════════════════════════════════════════════════════════════════════════ */
   function voiceRoomOpen() {
-    try {
-      var r = id('rk816lRoom'); if (!r) return false;
-      var cs = getComputedStyle(r);
-      var b = r.getBoundingClientRect();
-      return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 40 && b.height > 40;
-    } catch (e) { return false; }
+    try { return document.documentElement.classList.contains('rk104-on'); } catch (e) { return false; }
   }
   function chatScaleNow() {
     try { var t = window.__talk && window.__talk.state; return Number(t && t.chatScale) || S.zoom.chat || 1; } catch (e) { return S.zoom.chat || 1; }

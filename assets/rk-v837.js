@@ -565,7 +565,7 @@
   /* ════════════════════════════════════════════════════════════════════════
      음성방(#rk816lRoom) 안 결과 카드
      ════════════════════════════════════════════════════════════════════════ */
-  function roomEl() { return id('rk816lRoom'); }
+  function roomEl() { return null; }   /* 옛 음성방(#rk816lRoom) 제거 — 음성방 결과 카드는 더 이상 없음(톡방 카드는 그대로) */
   function roomActive() {
     var r = roomEl();
     return !!(r && r.classList.contains('is-on') && !r.classList.contains('is-away') && !r.classList.contains('is-away'));
@@ -598,7 +598,6 @@
     if (res.kind !== 'none') el.appendChild(cardDom(res, 'room'));
     room.appendChild(el);
     room.classList.add('rk837-room-card-on');
-    try { if (window.__rk816lRoom && window.__rk816lRoom.cap) window.__rk816lRoom.cap('레키', [reply || '']); } catch (e1) {}
     try { window.__rk837RoomCard = { kind: res.kind, name: res.name || '', n: res.list.length, at: now() }; } catch (e2) {}
     return true;
   }

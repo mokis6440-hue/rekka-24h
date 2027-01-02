@@ -471,6 +471,8 @@ html[data-rko="gonow"] #goNow{ padding-top:0!important; }
   border:1.5px solid var(--rk-line)!important;background:#fff!important;color:#0b3a5c!important;font-size:17px!important;font-weight:900!important;
 }
 #goNow .gn-top .dv-langbtn{ width:32px!important;height:32px!important;min-width:32px;border-radius:10px!important;border:1.5px solid var(--rk-line)!important;background:#eaf4ff!important;color:#0b3a5c!important;font-size:15px!important; }
+/* v942 보정 — 옛 바로출동 상단 바(#goNow .gn-top)가 없어져 짝을 잃은 🌐 언어 버튼(#dvLangBtn)이 주소 알약(#rk67Loc) 왼쪽 테두리에 걸치던 것 제거 */
+#goNow > .dv-langbtn{ display:none!important; }
 #goNow .gn-top .gn-tel{
   height:32px!important;min-height:32px!important;padding:0 10px!important;border-radius:999px!important;
   border:1.5px solid rgba(239,68,68,.45)!important;background:rgba(255,255,255,.95)!important;

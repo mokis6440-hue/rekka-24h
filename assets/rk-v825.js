@@ -383,32 +383,8 @@
     var v = view(); if (v && v !== 'home') return 'view:' + v;
     return '';
   }
-  function restoreRoom(room) {
-    room = room || id('rk816lRoom'); if (!room) return;
-    SG.hidden = false; SG.by = '';
-    room.classList.remove('rk825-away');
-    if (room.getAttribute('data-pos') === 'rk825-away') room.setAttribute('data-pos', SG.prevPos || 'center');
-    log('CoverRestore', { at: now() });
-  }
-  function screenGuardTick() {
-    var room = id('rk816lRoom'); if (!room) return;
-    if (!room.classList.contains('is-on')) { if (SG.hidden) restoreRoom(room); return; }
-    var cov = coverNow();
-    if (cov) {
-      if (!SG.hidden) {
-        SG.hidden = true; SG.by = cov; SG.at = now();
-        var pos = room.getAttribute('data-pos');
-        SG.prevPos = (pos && pos !== 'center' && pos !== 'rk825-away') ? pos : 'center';
-        room.classList.add('rk825-away');
-        room.setAttribute('data-pos', 'rk825-away');
-        log('CoverHide', { by: cov, at: now() });
-      } else {
-        SG.by = cov;
-        if (!room.classList.contains('rk825-away')) room.classList.add('rk825-away');
-        if (room.getAttribute('data-pos') !== 'rk825-away') room.setAttribute('data-pos', 'rk825-away');
-      }
-    } else if (SG.hidden) restoreRoom(room);
-  }
+  function restoreRoom(room) { SG.hidden = false; SG.by = ''; }   /* 옛 음성방(#rk816lRoom) 제거 */
+  function screenGuardTick() {}                                  /* 옛 음성방 가림 가드 제거 */
 
   /* ══════════════════════════════════════════════════════════════════════════
      ②-d 음성방 안에서만 레키 캐릭터 이미지 숨김 (#166397 · #166406)
@@ -418,11 +394,7 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var CFG = { hideChar: true };
   try { if (/[?&]hidechar=0\b/.test(location.search)) CFG.hideChar = false; } catch (eHC0) {}
-  function roomCharTick() {
-    var room = id('rk816lRoom'); if (!room) return;
-    var want = !!CFG.hideChar;
-    if (room.classList.contains('rk825-nochar') !== want) room.classList.toggle('rk825-nochar', want);
-  }
+  function roomCharTick() {}   /* 옛 음성방 레키 캐릭터 숨김 토글 제거 */
 
   /* ══════════════════════════════════════════════════════════════════════════
      ② «말로 다 한다» 음성방 고품격 이퀄라이저 (canvas 60fps)
@@ -441,20 +413,7 @@
   function mediaReduced() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
-  function currentEqState() {
-    var st = 'idle';
-    try {
-      var room = id('rk816lRoom');
-      var mic = id('rk816uMic');
-      var a = room ? String(room.getAttribute('data-rk824-st') || '') : '';
-      var b = mic ? String(mic.getAttribute('data-st') || '') : '';
-      var s = b || a;
-      if (s === 'listen' || s === 'rec' || (room && room.classList.contains('is-listening'))) st = 'listen';
-      else if (s === 'speak' || s === 'thinking' || (room && room.classList.contains('is-speaking'))) st = 'speak';
-      else st = 'idle';
-    } catch (e0) {}
-    return st;
-  }
+  function currentEqState() { return 'idle'; }   /* 옛 음성방 이퀄라이저 상태 제거 */
   function ensureEqCanvas(eq) {
     if (!eq) return false;
     eq.classList.add('rk825-eqbox');
@@ -630,40 +589,8 @@
     EQ.running = false;
     return true;
   }
-  function eqTick() {
-    try {
-      var room = id('rk816lRoom'); var eq = id('rk816lEq');
-      if (!room || !eq) return;
-      ensureEqCanvas(eq);
-      var on = room.classList.contains('is-on') && !room.classList.contains('rk825-away') && !document.hidden;
-      if (!on) { EQ.staticDrawn = false; EQ.staticSt = ''; if (EQ.want) eqStop(); return; }
-      if (mediaReduced()) {
-        EQ.reduced = true;
-        if (EQ.want) eqStop();
-        var st0 = currentEqState();
-        if (!EQ.staticDrawn || EQ.staticSt !== st0) {
-          EQ.staticSt = st0;
-          try { if (drawEq(0)) { if (!EQ.staticDrawn) { EQ.staticDrawn = true; EQ.frames++; } } } catch (e1) {}
-        }
-        return;
-      }
-      EQ.reduced = false;
-      if (!EQ.want) eqStart();
-    } catch (e2) { EQ.errors++; }
-  }
-  function eqState() {
-    var room = id('rk816lRoom'), eq = id('rk816lEq'), cv = id('rk825EqCv');
-    var oldLed = eq ? eq.querySelector('.rk816s-led') : null;
-    return {
-      present: !!cv, canvasId: cv ? cv.id : '', w: cv ? cv.width : 0, h: cv ? cv.height : 0,
-      cssW: eq ? Math.round(eq.getBoundingClientRect().width) : 0, cssH: eq ? Math.round(eq.getBoundingClientRect().height) : 0,
-      bars: EQ.bars, running: EQ.running, want: EQ.want, reduced: EQ.reduced, state: currentEqState(), drawn: EQ.drawn,
-      frames: EQ.frames, errors: EQ.errors, roomOn: !!(room && room.classList.contains('is-on')),
-      eqClass: eq ? String(eq.className) : '',
-      oldLedCount: eq ? eq.querySelectorAll('.rk816s-led').length : 0,
-      oldLedHidden: oldLed ? (getComputedStyle(oldLed).display === 'none') : null
-    };
-  }
+  function eqTick() {}   /* 옛 음성방(#rk816lRoom) 이퀄라이저 캔버스 제거 */
+  function eqState() { return { present: false, canvasId: '', w: 0, h: 0, cssW: 0, cssH: 0, bars: 0, running: false, want: false, reduced: false, state: 'idle', drawn: '', frames: 0, errors: 0, roomOn: false, eqClass: '', oldLedCount: 0, oldLedHidden: null }; }
 
   /* ══════════════════════════════════════════════════════════════════════════
      틱 · 초기화
@@ -732,21 +659,9 @@
                cols: box ? getComputedStyle(box).gridTemplateColumns : '', w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0,
                sub: (window.__rk815tSheet && window.__rk815tSheet.sub) || '', sheetOpen: !!(window.__rk815tSheet && window.__rk815tSheet.open) };
     },
-    guardState: function () {
-      var room = id('rk816lRoom'), fab = id('rk824Fab'); var keys = stackKeys();
-      return { roomOn: !!(room && room.classList.contains('is-on')), hidden: SG.hidden, by: SG.by, awayCls: !!(room && room.classList.contains('rk825-away')),
-               pos: room ? room.getAttribute('data-pos') : '', cover: coverNow(), fabOn: !!(fab && fab.getAttribute('data-on') === '1'),
-               fabSt: fab ? fab.getAttribute('data-st') : '', fabDisp: fab ? getComputedStyle(fab).display : '', fabTop: (function () { try { var b = fab.getBoundingClientRect(); var e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!(e && (e === fab || fab.contains(e))); } catch (e0) { return false; } })(),
-               stack: keys, view: view(), topEl: (function () { try { var e = document.elementFromPoint(Math.round(innerWidth / 2), Math.round(innerHeight / 2)); return e ? (e.id || String(e.className).slice(0, 40) || e.tagName) : ''; } catch (e1) { return ''; } })() };
-    },
-    charState: function () {
-      var room = id('rk816lRoom');
-      var d = function (s) { var e = q(s); if (!e) return null; var cs = getComputedStyle(e); return { disp: cs.display, op: cs.opacity, vis: cs.visibility }; };
-      return { flag: !!CFG.hideChar, cls: !!(room && room.classList.contains('rk825-nochar')),
-               inImg: d('#rk816lRoom .rk816u-av img'), actor: d('#rk816lRoom #rk824Actor'), rekk2d: d('#rk816lRoom .rk816l-rekki'),
-               micSvg: room ? getComputedStyle(q('#rk816lRoom .rk816u-av'), '::after').content : '' };
-    },
-    setHideChar: function (on) { CFG.hideChar = !!on; roomCharTick(); return CFG.hideChar; }
+    guardState: function () { return { roomOn: false, hidden: SG.hidden, by: SG.by, awayCls: false, pos: '', cover: coverNow(), fabOn: false, fabSt: '', fabDisp: '', fabTop: false, stack: stackKeys(), view: view(), topEl: '' }; },
+    charState: function () { return { flag: false, cls: false, inImg: null, actor: null, rekk2d: null, micSvg: '' }; },
+    setHideChar: function () { return false; }
   };
   log('Ready2', { at: now(), ver: V });
 })();

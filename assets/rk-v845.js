@@ -187,87 +187,6 @@
      ══════════════════════════════════════════════════════════════════════════ */
   var DOC_REQ_RE = /(요금표|표준\s*요금|동의서|계산서|견적서|서류|문서)/;
   var DOC_PAGE_RE = /(계산서|요금표)/;
-  function voiceDocPull(txt) {
-    if (S.voice.docAt && now() - S.voice.docAt < 4000) return;
-    S.voice.docAt = now();
-    var room = id('rk816lRoom');
-    if (room) { room.classList.add('rk845-doc'); setTimeout(function () { try { room.classList.remove('rk845-doc'); } catch (e) {} }, 1700); }
-    var tk = talk();
-    var page = /계산서/.test(txt) ? 'invoice' : (/견적서/.test(txt) ? 'fee' : (/동의서/.test(txt) ? 'consent' : 'fee'));
-    var go = function () {
-      try { if (page === 'fee' && tk && tk.openSimpleFee) tk.openSimpleFee({}); else if (tk && tk.openDocSet) tk.openDocSet(page); } catch (e0) {}
-    };
-    var r836 = window.__rk836;
-    if (r836 && typeof r836.towOpen === 'function') {
-      try { r836.towOpen('doc', go, { title: page === 'invoice' ? '계산서' : (page === 'consent' ? '구난동의서' : '표준요금표') }); } catch (e1) { go(); }
-    } else go();
-    log('VoiceDocPull', { text: txt, page: page, at: now() });
-  }
-  function voiceToChat(why) {
-    if (!S.voice.on) return false;
-    if (S.voice.fallbackAt && now() - S.voice.fallbackAt < 60000) return false;
-    S.voice.fallbackAt = now();
-    log('VoiceFallback', { why: why, at: now() });
-    uiToast('말하기 어려우시면 글로 편하게 적어 주세요!', 3400);
-    try { if (window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end(); } catch (e0) {}
-    setTimeout(function () {
-      try { var o = window.__rk816o; if (o && o.openChat) o.openChat(); } catch (e1) {}
-      try { htmlEl().classList.add('rko-hometalk'); } catch (e2) {}
-      setTimeout(function () {
-        try { var ti = id('textInput'); if (ti) { ti.focus(); try { ti.setSelectionRange(ti.value.length, ti.value.length); } catch (e3) {} } } catch (e4) {}
-      }, 220);
-    }, 260);
-    return true;
-  }
-  function voiceTick() {
-    var room = id('rk816lRoom');
-    var on = !!(room && room.classList.contains('is-on'));
-    S.voice.on = on;
-    if (!on) { S.voice.lastSig = ''; S.voice.lastAct = 0; return; }
-    var tk = talk(); var st = (tk && tk.state) || {};
-    var sub = id('rk816sSub');
-    var al = id('rk835AlphaLayer');
-    var hasSub = !!(sub && !sub.hidden && sub.offsetHeight > 2);
-    var rk860zBig = !!window.__rk860z;   /* v860z 63 — 음성방에서 투명 레키를 자막칸 44px 로 줄이지 않고 방 중앙 하단에 크게 */
-    if (hasSub && !rk860zBig) {
-      if (al && al.parentNode !== sub) {
-        try { sub.appendChild(al); } catch (eA0) {}
-        /* DOM 이동으로 <video> 가 리셋되므로 다시 재생 */
-        try { if (window.__rk835 && window.__rk835.sync) setTimeout(function () { try { window.__rk835.sync(); } catch (eS0) {} }, 50); } catch (eS1) {}
-      }
-      var sr = sub.getBoundingClientRect();
-      var h = sr.height || 52;
-      var size = Math.round(clamp(h - 16, 30, 46));
-      var t = Math.round((h - size) / 2);
-      S.voice.sub = { l: 8, t: t, s: size };
-      room.style.setProperty('--rk845-sub-t', t + 'px');
-      room.style.setProperty('--rk845-sub-s', size + 'px');
-    } else if (al && al.parentNode !== room && (rk860zBig || !hasSub)) {
-      try { room.insertBefore(al, id('rk816uCenter') || null); } catch (eA1) {}
-      try { if (window.__rk835 && window.__rk835.sync) setTimeout(function () { try { window.__rk835.sync(); } catch (eS2) {} }, 50); } catch (eS3) {}
-    }
-    /* 사용자 발화 → 문서·요금표 요청 연출 */
-    var ut = id('rk816sSubUTx');
-    var utx = ut ? String(ut.textContent || '').trim() : '';
-    if (utx && utx !== S.voice.lastUserTx) {
-      S.voice.lastUserTx = utx;
-      if (DOC_REQ_RE.test(utx)) voiceDocPull(utx);
-    }
-    /* 활동 감지(자막·듣기·말하기·생각·대화중) */
-    var at = id('rk816sSubATx');
-    var sig = utx + '|' + (at ? String(at.textContent || '') : '') + '|' + (st.rec ? 1 : 0) + (st.speaking ? 1 : 0) + (st.busy ? 1 : 0) + (st.thinking ? 1 : 0) + (st.continuous ? 1 : 0);
-    if (sig !== S.voice.lastSig) { S.voice.lastSig = sig; S.voice.lastAct = now(); }
-    if (S.voice.fallbackAt && now() - S.voice.fallbackAt < 8000) return;   /* 방금 전환함 */
-    var me = window.__talkMicErr;
-    if (me && me.at && now() - me.at < 2200) { voiceToChat('mic-denied'); return; }
-    if (st.contSilent >= 2) { voiceToChat('no-response'); return; }
-    var ttsErr = window.__rk845_ttsErrAt || 0;
-    if (ttsErr && now() - ttsErr < 2200) { voiceToChat('tts-fail'); return; }
-    if (!st.rec && !st.speaking && !st.busy && !st.thinking && S.voice.lastAct && (now() - S.voice.lastAct > 11500)) {
-      voiceToChat('silent'); return;
-    }
-  }
-
   /* TTS 재생 실패 감지 — window.Audio 생성 + HTMLMediaElement.play() 거부 */
   function initAudioWatch() {
     try {
@@ -494,41 +413,7 @@
   /* ═══════════════════════════════════════════════════════════════════════════
      6. 만능 카메라 — 핀치 줌 · 원터치 1×·2×·3× · 좌측 세로 줌 게이지 · 썸네일 · 편집 바
      ══════════════════════════════════════════════════════════════════════════ */
-  function camZoomEls() {
-    var ct = id('ctCam'); if (!ct) return null;
-    var box = id('rk845Zoom');
-    if (!box) {
-      box = document.createElement('div'); box.id = 'rk845Zoom'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '줌 게이지 — 1.0배에서 5.0배');
-      box.innerHTML = '<span class="rk845-z-lb" id="rk845ZoomLb">1.0×</span>'
-        + '<div class="rk845-z-track" id="rk845ZoomTrack" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="줌 배율"><span class="rk845-z-fill" id="rk845ZoomFill"></span><span class="rk845-z-thumb" id="rk845ZoomThumb"></span></div>'
-        + '<div class="rk845-z-mini"><button type="button" class="rk845-z-btn" data-rk845-zoom="1">1×</button><button type="button" class="rk845-z-btn" data-rk845-zoom="2">2×</button><button type="button" class="rk845-z-btn" data-rk845-zoom="3">3×</button></div>';
-      (id('ctCamFrame') || ct).appendChild(box);
-      box.addEventListener('click', function (e) {
-        var b = e.target && e.target.closest ? e.target.closest('button[data-rk845-zoom]') : null;
-        if (!b) return;
-        e.preventDefault(); e.stopPropagation();
-        camSetZoom(Number(b.getAttribute('data-rk845-zoom')));
-      });
-      var tr = id('rk845ZoomTrack');
-      var dragFrom = function (ev) {
-        var r = tr.getBoundingClientRect();
-        var y = (ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY);
-        var frac = 1 - (y - r.top) / Math.max(1, r.height);
-        camSetZoom(1 + clamp(frac, 0, 1) * 4);
-      };
-      var onDown = function (ev) { S.zoom.dragging = true; dragFrom(ev); ev.preventDefault(); ev.stopPropagation(); };
-      var onMove = function (ev) { if (!S.zoom.dragging) return; dragFrom(ev); ev.preventDefault(); ev.stopPropagation(); };
-      var onUp = function () { S.zoom.dragging = false; };
-      tr.addEventListener('pointerdown', onDown);
-      tr.addEventListener('pointermove', onMove);
-      tr.addEventListener('pointerup', onUp);
-      tr.addEventListener('pointercancel', onUp);
-      tr.addEventListener('touchstart', onDown, { passive: false });
-      tr.addEventListener('touchmove', onMove, { passive: false });
-      tr.addEventListener('touchend', onUp);
-    }
-    return box;
-  }
+  function camZoomEls() { return null; }   /* 292① 정리: 카메라 세로 줌 게이지 위젯(#rk845Zoom) 생성 제거 — 핀치·camSetZoom 엔진만 유지 */
   function camEaseEls(ct) {
     var ease = id('rk845CamEase');
     if (!ease) {
@@ -591,13 +476,6 @@
       if (hw) { try { video.style.transform = ''; video.style.transformOrigin = ''; } catch (e2) {} }
       else { try { video.style.transformOrigin = '50% 50%'; video.style.transform = 'scale(' + z.toFixed(2) + ')'; } catch (e3) {} }
     }
-    var lb = id('rk845ZoomLb'); if (lb) lb.textContent = z.toFixed(1) + '×';
-    var fill = id('rk845ZoomFill'), thumb = id('rk845ZoomThumb'), trackEl = id('rk845ZoomTrack');
-    var frac = (z - 1) / 4;
-    if (fill) fill.style.height = Math.max(4, Math.round(frac * 100)) + '%';
-    if (thumb) thumb.style.bottom = Math.round(frac * 100) + '%';
-    if (trackEl) trackEl.setAttribute('aria-valuenow', String(z));
-    qa('#rk845Zoom button[data-rk845-zoom]').forEach(function (b) { b.classList.toggle('is-on', Math.abs(Number(b.getAttribute('data-rk845-zoom')) - z) < 0.05); });
     log('Zoom', { v: z, hw: hw, at: now() });
     return z;
   }
@@ -712,7 +590,7 @@
     var open = !!(ct && !ct.hidden);
     if (!open) { if (ct) ct.classList.remove('rk845-on', 'rk845-has-shot'); S.zoom.pinch = null; return; }
     ct.classList.add('rk845-on');
-    camZoomEls(); camEaseEls(ct); initPinch();
+    camEaseEls(ct); initPinch();
     camThumbTick();
   }
   /* 촬영 래퍼 — 디지털 줌 중앙 크롭 폴백 + 문서 네 모서리 원근 보정 강화(비스듬한 문서) */
@@ -778,7 +656,6 @@
     S.ticks++;
     try { fixOtherLabel(); } catch (e0) {}
     try { writingTick(); } catch (e1) {}
-    try { voiceTick(); } catch (e2) {}
     try { hideDupUnheard(); } catch (e3) {}
     try { ensureGnLayout(); } catch (e4) {}
     try { cctvTick(); } catch (e5) {}
@@ -824,12 +701,11 @@
   window.__rk845 = {
     version: V,
     state: function () {
-      var room = id('rk816lRoom');
       var gn = id('goNow');
       return {
         version: V,
         writing: S.writing,
-        voiceOn: !!(room && room.classList.contains('is-on')),
+        voiceOn: !!document.documentElement.classList.contains('rk104-on'),
         voiceSub: S.voice.sub,
         voiceFallbackAt: S.voice.fallbackAt,
         voiceFallbackWhy: (window.__rk845_VoiceFallback || {}).why || '',
@@ -844,7 +720,7 @@
       };
     },
     fixOtherLabel: fixOtherLabel, openUseCustom: openUseCustom, useCustomApply: useCustomApply,
-    voiceToChat: voiceToChat, camSetZoom: camSetZoom, camEdit: camEdit,
+    camSetZoom: camSetZoom, camEdit: camEdit,
     hideDupUnheard: hideDupUnheard, svgify: svgify
   };
 

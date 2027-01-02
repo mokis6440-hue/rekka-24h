@@ -9,66 +9,24 @@
    ══════════════════════════════════════════════════════════════════════════════ */
 
 /* ══ ① 음성방 ↓ 더 보기 알약 — 말풍선 하단 전용 줄 ═══════════════════════════ */
-html body #rk816lRoom #rk816sSub.rk816y-more .rk816y-scroll{
-  margin-bottom:0 !important;
-}
+
 /* 넘칠 때: 말풍선 아래 «전용 패딩 줄»(+19px)을 만들어 알약 자리를 확보 — JS 가 스크롤 높이를 그만큼(19px) 줄인다 */
-html body #rk816lRoom #rk816sSub.rk816y-more{
-  padding-bottom:32px !important;
-}
-html body #rk816lRoom #rk816sSub .rk816y-down{
-  bottom:5px !important; height:20px !important;
-}
-html body #rk816lRoom #rk816sSub .rk816y-fade{
-  bottom:26px !important; height:26px !important;
-  border-radius:0 0 12px 12px !important;
-  background:linear-gradient(to top, rgba(8,12,36,.66) 0%, rgba(8,12,36,.30) 55%, rgba(8,12,36,0) 100%) !important;
-}
+
+
+
 
 /* ══ ④ 음성방 상단 — 일몰·물때(맑은 투명) · 경고(연한 투명 빨강) ══════════════ */
-html body #rk816lRoom #rk831Bg .rk831-info{
-  top:10px !important; left:10px !important; right:auto !important;
-  transform:none !important;
-  max-width:calc(100% - 132px) !important;
-  min-height:32px !important;
-  display:flex !important; align-items:center !important;
-  padding:0 !important; border-radius:0 !important;
-  background:none !important; border:0 !important;
-  box-shadow:none !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  color:#f8fbff !important;
-  font-size:10.5px !important; font-weight:900 !important; letter-spacing:-.2px !important;
-  line-height:1.3 !important;
-  white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
-  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 0 8px rgba(0,0,0,.72) !important;
-  text-align:left !important;
-}
-html body #rk816lRoom #rk831Bg .rk831-info.is-off{
-  opacity:.86 !important; padding:0 !important; font-size:10px !important;
-}
-html body #rk816lRoom #rk831Bg .rk831-info:active{ transform:none !important; }
 
-html body #rk816lRoom #rk831Bg .rk831-alert{
-  top:8px !important; left:10px !important; right:122px !important;
-  transform:none !important; max-width:none !important;
-  padding:5px 10px !important; border-radius:12px !important;
-  background:rgba(220,38,38,.22) !important;
-  border:1px solid rgba(248,113,113,.62) !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  box-shadow:none !important;
-  color:#fff !important;
-  font-size:10.5px !important; font-weight:900 !important; line-height:1.3 !important; letter-spacing:-.2px !important;
-  text-align:left !important; white-space:normal !important;
-  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 0 8px rgba(0,0,0,.72) !important;
-  max-height:46px !important; overflow:hidden !important;
-}
-html body #rk816lRoom #rk831Bg .rk831-alert[hidden]{ display:none !important; }
+
+
+
+
+
 /* 경고 표시 중에는 일반 정보 줄을 잠시 숨김 — 상단 한 곳만 깔끔하게 (겹침 0) */
-html body #rk816lRoom.rk839-warn #rk831Bg .rk831-info{ display:none !important; }
+
 
 /* ══ ③ 노래방 — 구형 레키 삭제 · 투명 레키 v2 ════════════════════════════════ */
-html body #rk816kStage .rk816k-rekki,
-html body #rkyo #rk816kStage .rk816k-rekki{ display:none !important; }
+html body #rk816kStage .rk816k-rekki, html body #rkyo #rk816kStage .rk816k-rekki{ display:none !important; }
 html body #rk816kStage #rk839KaraRekki.rk839-kara-rk{
   position:absolute; left:0; right:0; margin:0 auto;
   top:5%; width:56%; max-width:320px; aspect-ratio:1 / 1;
@@ -120,8 +78,7 @@ html body #talkRoot.tr-root .tr-view-route.rk839-route.rk839-noroute > .tr-view-
   white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important;
 }
 /* 고정 예시 칩 «매송IC→천안IC» 제거 */
-html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head #routeDemo,
-html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head .tr-mini-btn{ display:none !important; }
+html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head #routeDemo, html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head .tr-mini-btn{ display:none !important; }
 
 /* 경로 완료 요약(#routeSum) → 상단 한 줄 맑은 투명 */
 html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum:not([hidden]):not(.rk816f-toast){
@@ -262,10 +219,8 @@ html body .rk834-mapsat button.is-on::before{ width:4px !important; height:4px !
   html body .rk834-mapsat{ border-color:rgba(255,255,255,.55) !important; background:rgba(15,23,42,.24) !important; }
   html body .rk834-mapsat button{ color:#f1f8ff !important; }
   html body .rk834-mapsat button.is-on{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.9) !important; }
-  html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head b,
-  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-tx{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8) !important; }
-  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-route,
-  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta b{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95) !important; }
+  html body #talkRoot.tr-root .tr-view-route.rk839-route > .tr-view-head b, html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-tx{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8) !important; }
+  html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-route, html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta b{ color:#f1f8ff !important; text-shadow:0 1px 2px rgba(0,0,0,.95) !important; }
   html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-meta{ color:#cfe3f7 !important; text-shadow:0 1px 2px rgba(0,0,0,.95) !important; }
   html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-chip{ background:rgba(15,23,42,.28) !important; border-color:rgba(255,255,255,.4) !important; }
   html body #talkRoot.tr-root[data-view="route"] .tr-view-route.rk839-route > #routeSum .rs-fee{ background:rgba(15,23,42,.28) !important; border-color:rgba(255,255,255,.55) !important; color:#f1f8ff !important; }
@@ -277,8 +232,7 @@ html body .tr-root .tr-map-pin.rk839-pin{
   width:46px !important; height:46px !important; margin:-38px 0 0 -23px !important;
   overflow:visible !important;
 }
-html body .tr-root .tr-map-pin.rk839-pin::before,
-html body .tr-root .tr-map-pin.rk839-pin::after{ display:none !important; content:none !important; border:0 !important; }
+html body .tr-root .tr-map-pin.rk839-pin::before, html body .tr-root .tr-map-pin.rk839-pin::after{ display:none !important; content:none !important; border:0 !important; }
 html body .tr-root .tr-map-pin.rk839-pin img{
   width:100% !important; height:100% !important; border-radius:0 !important; object-fit:contain !important;
   background:transparent !important; display:block !important;
@@ -288,8 +242,7 @@ html body .tr-root .tr-map-pin.rk839-pin.end{ filter:drop-shadow(0 0 3px rgba(23
 html body .tr-root .tr-map-pin.rk839-pin.via{ filter:drop-shadow(0 0 3px rgba(245,158,11,.95)) drop-shadow(0 2px 2px rgba(2,20,36,.55)); }
 
 /* ══ ② 유튜브 — 1/2/3분할 · 1행 가로 스와이프 목록 · 화면자동맞춤 ═════════════ */
-html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap,
-html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{
+html body #talkRoot.tr-root .tr-view-youtube .tr-yt-player-wrap, html body #talkRoot.tr-root[data-view="youtube"] .tr-view-youtube .tr-yt-player-wrap{
   display:block !important; position:relative !important; overflow:hidden !important;
   padding:0 !important; gap:0 !important; border-radius:14px !important;
   flex:0 0 auto !important;
@@ -447,8 +400,7 @@ html body #talkRoot.tr-root.rk816f-ask .tr-msg.ai > .tr-bub{
   box-shadow:0 4px 14px rgba(2,24,48,.18) !important;
 }
 /* 견적 요약(2줄 · 말줄임 없음) — .tr-bub 자체에 data-rk839-qsum="1" */
-html body #talkRoot.tr-root.rk816f-ask .tr-msg.ai > .tr-bub[data-rk839-qsum="1"],
-html body #talkRoot.tr-root #bubbles .tr-msg.ai > .tr-bub[data-rk839-qsum="1"]{
+html body #talkRoot.tr-root.rk816f-ask .tr-msg.ai > .tr-bub[data-rk839-qsum="1"], html body #talkRoot.tr-root #bubbles .tr-msg.ai > .tr-bub[data-rk839-qsum="1"]{
   font-size:12.8px !important; line-height:1.42 !important; padding:7px 11px !important;
   white-space:normal !important; overflow:visible !important;
   -webkit-line-clamp:unset !important; max-height:none !important;

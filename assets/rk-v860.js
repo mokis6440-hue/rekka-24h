@@ -1072,44 +1072,7 @@
     if (v === 'cctv') { var cv = id('cctv-video'); if (cv && cv.__rk860Zoom && cv.__rk860Zoom.on) return cv.__rk860Zoom; }
     return null;
   }
-  function syncZoomCtl() {
-    var v = viewNow();
-    /* v860 1b — 유튜브는 실제 영상이 표시될 때만 줌 바를 보여 준다(빈 화면·로딩 중에는 숨김)
-       v860g 7b — 공지사항 TV(홍보영상 + 업데이트 목록)는 확대 전(1.0x)에는 줌 바를 깔끔히 숨겨
-                   목록 글씨를 가리지 않는다 → 핀치로 확대(z > 1)했을 때만 영상(#reelWrap) 안쪽에 띄운다 */
-    var reelZ = null;
-    if (v === 'reel') { var rv0 = id('reelVideo'); reelZ = rv0 && rv0.__rk860Zoom; }
-    var want = (v === 'youtube') ? (ytVideoLive() && !ytBlockedNow())
-      : (v === 'reel') ? !!(reelZ && reelZ.on && reelZ.z > 1.001)
-      : (v === 'cctv' && q('#cctv-player.rk-fs, #cctv-player.rk-rot'));
-    var ctl = id('rk860ZoomCtl');
-    if (!want) { if (ctl) ctl.hidden = true; return; }
-    if (!ctl) {
-      ctl = document.createElement('div'); ctl.id = 'rk860ZoomCtl'; ctl.className = 'rk860-zoomctl';
-      ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', '영상 확대·축소 — 핀치 줌 1x~3.5x · 더블탭 1x 복귀');
-      ctl.innerHTML = '<button type="button" data-rk860-z="in" aria-label="영상 확대">＋</button><span id="rk860ZoomVal">1.0x</span><button type="button" data-rk860-z="out" aria-label="영상 축소">－</button><button type="button" data-rk860-z="reset" aria-label="영상 크기 1x 복귀">1x</button>';
-      ctl.addEventListener('click', function (e) {
-        var b = e.target && e.target.closest ? e.target.closest('[data-rk860-z]') : null; if (!b) return;
-        e.preventDefault(); e.stopPropagation();
-        var z = activeZoomTarget(); if (!z) return;
-        var act = b.getAttribute('data-rk860-z');
-        if (act === 'in') z.zoomBy(0.5); else if (act === 'out') z.zoomBy(-0.5); else z.reset();
-        tickZoomTargets();
-      });
-      document.body.appendChild(ctl);
-    }
-    /* v860 1b — 유튜브면 줌 바를 영상 컨테이너(#ytPlayerWrap) 안쪽에 상대 배치 → 반반 하단 채팅 영역을 절대 침범하지 않는다
-       v860g 7b — 공지사항 TV(확대 중)도 영상 영역(#reelWrap) 안쪽에만 상대 배치 → 아래 목록(tvPanel) 위로 못 내려온다 */
-    var host = document.body;
-    if (v === 'youtube') { var wp = id('ytPlayerWrap'); if (wp) host = wp; }
-    else if (v === 'reel') { var rw = id('reelWrap'); if (rw) host = rw; }
-    if (ctl.parentNode !== host) { try { host.appendChild(ctl); } catch (eH0) {} }
-    ctl.classList.toggle('rk860-zctl-in', host !== document.body);
-    ctl.hidden = false;
-    var z = activeZoomTarget();
-    var val = id('rk860ZoomVal'); if (val) val.textContent = (z ? z.z : 1).toFixed(1) + 'x';
-    var ob = ctl.querySelector('[data-rk860-z="out"]'); if (ob) ob.disabled = !z || z.z <= 1.001;
-  }
+  /* 292① 정리: 떠다니는 화면 크기 버튼 위젯(#rk860ZoomCtl) 생성 제거 — 핀치 줌 엔진(zoomAttach)만 유지 */
   function tickZoomTargets() {
     tickTileFs();
     /* 메인 CCTV 전체화면(rk-fs · rk-rot) — 핀치줌 1x~3.5x + 드래그 */
@@ -1139,7 +1102,6 @@
     });
     var cat = id('rk860YtCatcher');
     if (cat && !cat.hidden && viewNow() !== 'youtube') cat.hidden = true;
-    syncZoomCtl();
   }
   /* 메인 모니터 좌우 스와이프 — 이전/다음 CCTV 만(목록 3탭 페이지 넘김과 겹치지 않게 전파 차단) */
   function bindMainSwipe() {
@@ -1672,7 +1634,7 @@
   function silenceStop(why) {
     var t = T(); if (!t || !t.state) return false;
     var st = t.state;
-    var room = id('rk816lRoom'); var roomOn = !!(room && room.classList.contains('is-on'));
+    var roomOn = !!document.documentElement.classList.contains('rk104-on');
     SIL.fires++; SIL.listeningSince = 0; SIL.lastAct = 0; SIL.lastSig = '';
     SIL.lastFire = { at: now(), why: String(why || 'silence'), fires: SIL.fires };
     try {
@@ -1680,7 +1642,7 @@
       if (st.continuous && t.setContinuous) t.setContinuous(false);
       try { st.continuous = false; } catch (eS0) {}
       if (t.releaseKeptMic) t.releaseKeptMic('silence-auto');
-      if (roomOn && window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end();
+      if (roomOn) { try { if (window.__rk104 && window.__rk104.end) window.__rk104.end(); } catch (eRs) {} }
     } catch (e1) {}
     /* 같은 안내가 마지막 말풍선에 이미 있으면 두 번 띄우지 않는다 */
     var dup = false;
@@ -1695,7 +1657,7 @@
   function silenceTick() {
     var t = T(); if (!t || !t.state) return;
     var st = t.state;
-    var room = id('rk816lRoom'); var roomOn = !!(room && room.classList.contains('is-on'));
+    var roomOn = !!document.documentElement.classList.contains('rk104-on');
     var listening = !!(st.rec || st.continuous || roomOn);
     if (!listening) { SIL.listeningSince = 0; SIL.lastAct = 0; SIL.lastSig = ''; return; }
     var nn = now();

@@ -3,21 +3,18 @@
 /* ══ #202683 — 도로 CCTV 상단 5칸 3번째 «가 보통가+» 글자 붙음(0px) 수정:
    ≤370px 미디어쿼리가 #uiModeBtn font-size 를 10.5px 로 되돌려 원문 글자(«가 보통»)가 ::after(«가+»)와
    붙어 보이던 것. 버튼 원문은 항상 font-size:0 으로 숨기고 ::after 라벨 하나만 보여 준다. ══ */
-html[data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn,
-html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn{
+html[data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn, html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn{
   font-size: 0 !important; gap: 0 !important; letter-spacing: 0 !important;
 }
 html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{
   content: "가 보통"; font-size: 11px !important; font-weight: 900 !important; letter-spacing: -.5px !important;
   display: inline-block !important; white-space: nowrap !important; line-height: 1 !important;
 }
-html[data-rk860x="860x"][data-rk860w-appbar="1"][data-rk847-txt="lg"] body #trAppbar > #uiModeBtn::after,
-html.rk-big[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{
+html[data-rk860x="860x"][data-rk860w-appbar="1"][data-rk847-txt="lg"] body #trAppbar > #uiModeBtn::after, html.rk-big[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{
   content: "가 작게"; font-size: 11.5px !important; letter-spacing: -.5px !important;
 }
 @media (max-width: 370px){
-  html[data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn,
-  html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn{ font-size: 0 !important; letter-spacing: 0 !important; }
+  html[data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn, html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn{ font-size: 0 !important; letter-spacing: 0 !important; }
   html[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiModeBtn::after{ font-size: 10.5px !important; letter-spacing: -.6px !important; }
 }
 
@@ -92,13 +89,8 @@ html.rk-big[data-rk860x="860x"][data-rk860w-appbar="1"] body #trAppbar > #uiMode
 }
 
 /* 하단 서랍(펼치기·하단 3버튼·2-1/2-2 설명줄)은 상단 바와 중복 → 숨김 */
-html[data-rk860x-cctv="1"] #rk857CctvFoldWrap,
-html[data-rk860x-cctv="1"] #cctv-bnav,
-html[data-rk860x-cctv="1"] #cctv-hd782,
-html[data-rk860x-cctv="1"] #rk860kFoldBar,
-/* rk860h 보조 줄(실시간·녹화 검색·관심·상황실)은 우리 1줄 바가 그대로 이어받는다 → 원본 숨김(중복 2줄 방지) */
-html[data-rk860x-cctv="1"] body #rk860hSubRow,
-html[data-rk860x-cctv="1"][data-rk860h] body #cctv-sheet #cctv-tabs.rk860-tabs-4.rk860h-tabs .rk860h-subrow#rk860hSubRow{
+html[data-rk860x-cctv="1"] #rk857CctvFoldWrap, html[data-rk860x-cctv="1"] #cctv-bnav, html[data-rk860x-cctv="1"] #cctv-hd782, html[data-rk860x-cctv="1"] #rk860kFoldBar, /* rk860h 보조 줄(실시간·녹화 검색·관심·상황실)은 우리 1줄 바가 그대로 이어받는다 → 원본 숨김(중복 2줄 방지) */
+html[data-rk860x-cctv="1"] body #rk860hSubRow, html[data-rk860x-cctv="1"][data-rk860h] body #cctv-sheet #cctv-tabs.rk860-tabs-4.rk860h-tabs .rk860h-subrow#rk860hSubRow{
   display: none !important;
 }
 /* 상단 바가 들어오면서 비는 세로칸을 모니터·4+1 그리드가 채우도록 */
@@ -147,10 +139,10 @@ html[data-rko="home"] body .tr-pf-top #rk860xSndBtn{ display: inline-flex !impor
   display: block !important;
 }
 .rk860x-av-under{ position: absolute !important; opacity: 0 !important; width: 0 !important; height: 0 !important; }
-.rk816l-rekki{ position: relative; }
-.rk816l-rekki .rk860x-room-v{ position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 130%; height: 130%; max-width: none; }
-.rk816u-av{ position: relative; overflow: hidden; }
-.rk816u-av .rk860x-uav-v{ position: absolute; inset: 0; width: 100%; height: 100%; }
+
+
+
+
 .rk848-fwrap{ position: relative; overflow: hidden; }
 .rk848-fwrap .rk860x-fav-v{ position: absolute; inset: 0; width: 100%; height: 100%; }
 .rk860x-avwrap{ position: relative; display: inline-flex; width: 32px; height: 32px; flex: 0 0 32px; }
@@ -187,16 +179,13 @@ html[data-rko="home"] body .tr-pf-top #rk860xSndBtn{ display: inline-flex !impor
   background: rgba(6,78,59,.94) !important; border: 1px solid rgba(52,211,153,.9) !important;
 }
 /* 61 — 낱장 연속 촬영(카메라 라이브) 중에는 옛 사진 판독 패널이 카메라를 덮지 않는다 */
-html[data-rk860x-cam="1"] body #ctCam #ctCamAnaPanel,
-html[data-rk860x-cam="1"] body #ctCam #ctCamAnaPanel.rk853-open{
+html[data-rk860x-cam="1"] body #ctCam #ctCamAnaPanel, html[data-rk860x-cam="1"] body #ctCam #ctCamAnaPanel.rk853-open{
   display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
 }
 
 /* #202878 — 만능 카메라 분석 중 중복 알약 통합: 상단 «생각하는 중…» 미니 알약(rk855Mini)을 숨기고
    «레키 · 분석 중…»(rk860gPill) 하나만 남긴다 (위치는 JS 가 ①→②→③ 알약·모드 탭 아래로 실측 배치) */
-html[data-rk860x-cam="1"][data-rk855] body #rk855Mini,
-html[data-rk860x-cam="1"] body #rk855Mini,
-html[data-rk860x-cam="1"] body #rk855Mini[hidden]{
+html[data-rk860x-cam="1"][data-rk855] body #rk855Mini, html[data-rk860x-cam="1"] body #rk855Mini, html[data-rk860x-cam="1"] body #rk855Mini[hidden]{
   display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
 }
 

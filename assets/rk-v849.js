@@ -533,7 +533,7 @@
       var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
       if (!t || t.length > 14 || !LEGACY_PILL_RE.test(t)) continue;
       if (e.closest && (e.closest('#pfStage') || e.closest('#pfDeck') || e.closest('#bubbles') || e.closest('#inputBar') ||
-          e.closest('#rk849HistSheet') || e.closest('#rk816lRoom') || e.closest('#rk848Call') || e.closest('#rk840Eq') ||
+          e.closest('#rk849HistSheet') || e.closest('#rk848Call') || e.closest('#rk840Eq') ||
           e.closest('#grabber') || e.closest('.tr-dock'))) continue;
       var r = e.getBoundingClientRect();
       if (!(r.height > 6 && r.bottom > lo - 30 && r.top < hi + 30)) continue;

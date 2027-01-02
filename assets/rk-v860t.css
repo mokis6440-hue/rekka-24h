@@ -21,18 +21,8 @@
    ══════════════════════════════════════════════════════════════════════════════ */
 
 /* ══ TOP1 — 서류·서명패드·시트가 열려 있으면 하단 채팅 입력바를 통째로 숨김 ══ */
-html[data-rk860t-docblock="1"] body #rk827Talk,
-html[data-rk860t-docblock="1"] body #rk827TalkFaint{
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-html[data-rk860t-docblock="1"] body #rk827Talk .rk827-talk-panel,
-html[data-rk860t-docblock="1"] body #rk827Talk #rk827ChatIn,
-html[data-rk860t-docblock="1"] body #rk827Talk #rk827Send,
-html[data-rk860t-docblock="1"] body #rk827Talk #rk827Mic{
-  pointer-events: none !important;
-}
+
+
 html[data-rk860t-docblock="1"] body #dsWrap{ padding-bottom: 10px !important; }
 html[data-rk860t-docblock="1"] body .tr-view-docset .ds-signwrap{ margin-bottom: 6px !important; }
 html[data-rk860t-docblock="1"] body .rk860s-sheet .rk860s-card{
@@ -40,10 +30,7 @@ html[data-rk860t-docblock="1"] body .rk860s-sheet .rk860s-card{
 }
 /* 서명 패드 — 완료/지우기/취소 버튼이 어떤 막대에도 안 가리게 */
 html[data-rk860t] #dsSigModal{ z-index: 10050 !important; }
-html[data-rk860t] #dsSigModal .ds-sig-btns,
-html[data-rk860t] #dsSigModal #dsSigDone,
-html[data-rk860t] #dsSigModal #dsSigClear,
-html[data-rk860t] #dsSigModal #dsSigCancel{ pointer-events: auto !important; }
+html[data-rk860t] #dsSigModal .ds-sig-btns, html[data-rk860t] #dsSigModal #dsSigDone, html[data-rk860t] #dsSigModal #dsSigClear, html[data-rk860t] #dsSigModal #dsSigCancel{ pointer-events: auto !important; }
 html[data-rk860t] #dsSigModal{ padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important; }
 
 /* ══ 37) 공개 라이브 전국관제(#rkpb-root) 상단 헤더 ═══════════════════════ */
@@ -128,8 +115,7 @@ html[data-rk860t] #rkpb-root .rkpb-mini{
   top: calc(139px + env(safe-area-inset-top, 0px)) !important;
 }
 /* 중앙 레키 마커 — 최신 움직이는 레키(video.rk860r-v) 1개만 (img·구버전 rk856-mkvid 숨김) */
-html[data-rk860t] #rkpb-root .rkh3-mepin.rk860t-one > img,
-html[data-rk860t] #rkpb-root .rkh3-mepin.rk860t-one > video.rk856-mkvid{ display: none !important; }
+html[data-rk860t] #rkpb-root .rkh3-mepin.rk860t-one > img, html[data-rk860t] #rkpb-root .rkh3-mepin.rk860t-one > video.rk856-mkvid{ display: none !important; }
 html[data-rk860t] #rkpb-root .rkh3-mepin.rk860t-one > video.rk860r-v{
   display: block !important; opacity: 1 !important; visibility: visible !important;
 }
@@ -199,14 +185,12 @@ html[data-rk860t] #rkpb-root .rkpb-cc-msg #rk860tCcFix button:active{ transform:
 
 /* ══ 40) 도로 CCTV (cctv-sheet) ═══════════════════════════════════════════════ */
 /* ① 지난 녹화 영상 검색 — 평소 숨김은 JS(hidden) · 열렸을 때 하단 ▾ 펼치기 바에 안 잘리게 여백 */
-html[data-rk860t] body #cctv-sheet #cctv-arch.rk-arch,
-html[data-rk860t] body .rk-arch#cctv-arch{
+html[data-rk860t] body #cctv-sheet #cctv-arch.rk-arch, html[data-rk860t] body .rk-arch#cctv-arch{
   padding-bottom: 52px !important;
   margin-bottom: calc(34px + env(safe-area-inset-bottom, 0px)) !important;
   box-sizing: border-box !important;
 }
-html[data-rk860t] body #cctv-sheet .rk-arch#cctv-arch[hidden],
-html[data-rk860t] body .rk-arch#cctv-arch[hidden]{ display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
+html[data-rk860t] body #cctv-sheet .rk-arch#cctv-arch[hidden], html[data-rk860t] body .rk-arch#cctv-arch[hidden]{ display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
 html[data-rk860t] body .rk-arch#cctv-arch #cctv-arch-empty{ margin-bottom: 8px !important; }
 /* 녹화 검색 탭이 열리면 세로 스크롤 허용 — «아직 저장된 녹화가 없습니다»·무료 입점 카드까지 ▾ 펼치기 바 위로 올려 볼 수 있게 */
 html[data-rk860t] body #cctv-sheet.rk-arch-on #cctv-pane1{
@@ -239,12 +223,10 @@ html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-split3{
   align-items: start !important;
 }
 html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-split3 > #cctv-slot1{ grid-column: 1 / -1 !important; }
-html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-split3 > #cctv-slot2,
-html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-split3 > #cctv-slot3{ grid-column: auto !important; min-width: 0 !important; }
+html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-split3 > #cctv-slot2, html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-split3 > #cctv-slot3{ grid-column: auto !important; min-width: 0 !important; }
 html[data-rk860t] body #cctv-sheet #cctv-slot3{ display: block !important; }
 html[data-rk860t] body #cctv-sheet #cctv-slot3[hidden]{ display: none !important; }
-html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-swapready > #cctv-slot2,
-html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-swapready > #cctv-slot3{ cursor: pointer !important; }
+html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-swapready > #cctv-slot2, html[data-rk860t] body #cctv-sheet #cctv-duo.rk860t-swapready > #cctv-slot3{ cursor: pointer !important; }
 
 /* ③ 미니 톡방 — 영상(상단 1메인) 계속 보면서 아래에 채팅 */
 #rk860tMiniChat{
@@ -300,14 +282,8 @@ html[data-rk860t][data-rko="home"] #trAppbar{
   height: 46px !important; min-height: 46px !important; max-height: 46px !important;
   padding: 5px 5px !important; box-sizing: border-box !important;
 }
-html[data-rk860t][data-rko="home"] #trAppbar > #menuMarquee,
-html[data-rk860t][data-rko="home"] #trAppbar > #rkOCrumb,
-html[data-rk860t][data-rko="home"] #trAppbar > #rk855ClearAll{ display: none !important; }
-html[data-rk860t][data-rko="home"] #trAppbar > #homeBtn,
-html[data-rk860t][data-rko="home"] #trAppbar > #rk860tWxBtn,
-html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn,
-html[data-rk860t][data-rko="home"] #trAppbar > #refreshBtn,
-html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn{
+html[data-rk860t][data-rko="home"] #trAppbar > #menuMarquee, html[data-rk860t][data-rko="home"] #trAppbar > #rkOCrumb, html[data-rk860t][data-rko="home"] #trAppbar > #rk855ClearAll{ display: none !important; }
+html[data-rk860t][data-rko="home"] #trAppbar > #homeBtn, html[data-rk860t][data-rko="home"] #trAppbar > #rk860tWxBtn, html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn, html[data-rk860t][data-rko="home"] #trAppbar > #refreshBtn, html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn{
   flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; max-width: none !important;
   height: 36px !important; min-height: 36px !important; max-height: 36px !important;
   margin: 0 !important; padding: 0 2px !important; border-radius: 10px !important;
@@ -323,8 +299,7 @@ html[data-rk860t][data-rko="home"] #trAppbar > #homeBtn::after{
   content: "홈"; font-size: 12px !important; font-weight: 900 !important; letter-spacing: -.3px !important; color: inherit !important; line-height: 1 !important;
 }
 /* [새로고침] — 둥근 ↻ 대신 한글 (rk-v849 의 폰 폭 34px 원형 !important 보다 센 선택자) */
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm),
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn{
+html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm), html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn{
   flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important;
   height: 36px !important; min-height: 36px !important; max-height: 36px !important;
   padding: 0 2px !important; margin: 0 !important; border-radius: 10px !important;
@@ -332,14 +307,8 @@ html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn{
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   overflow: hidden !important;
 }
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm) > span,
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm) > .rk816l-rf-ico,
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm) > .rk816l-rf-tx,
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn > span,
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn > .rk816l-rf-ico,
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn > svg{ display: none !important; }
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm)::after,
-html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn::after{
+html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm) > span, html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm) > .rk816l-rf-ico, html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm) > .rk816l-rf-tx, html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn > span, html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn > .rk816l-rf-ico, html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn > svg{ display: none !important; }
+html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn.tr-refreshbtn:not(.is-arm)::after, html[data-rk860t][data-rko="home"] body #trAppbar > #refreshBtn::after{
   content: "새로고침"; font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: -.5px !important; color: inherit !important; line-height: 1 !important; white-space: nowrap !important;
 }
 /* [가+ / 가 작게] — rk-v847 채팅 글씨 3단계(가 크게/보통/작게) 글씨를 숨기고 «가+ / 가 작게» 로 표시 */
@@ -347,11 +316,9 @@ html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn{ font-size: 0 !importa
 html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{
   content: "가+"; font-size: 12px !important; font-weight: 900 !important; letter-spacing: -.4px !important; color: inherit !important; line-height: 1 !important;
 }
-html[data-rk860t][data-rko="home"][data-rk847-txt="lg"] #trAppbar > #uiModeBtn::after,
-html.rk-big[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ content: "가 작게"; font-size: 11.5px !important; }
+html[data-rk860t][data-rko="home"][data-rk847-txt="lg"] #trAppbar > #uiModeBtn::after, html.rk-big[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ content: "가 작게"; font-size: 11.5px !important; }
 /* [날씨 0°] · [🌙 밤] */
-html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic,
-html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic svg{ width: 13px !important; height: 13px !important; }
+html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic, html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic svg{ width: 13px !important; height: 13px !important; }
 #rk860tWxBtn{
   display: none; position: relative;
   border: 1px solid rgba(56, 189, 248, .60) !important;
@@ -363,22 +330,14 @@ html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic svg{ 
 html[data-rk860t][data-rko="home"] #trAppbar > #rk860tWxBtn{ display: inline-flex !important; }
 html[data-rk860t][data-rko="home"] #trAppbar > #rk860tWxBtn:active{ transform: scale(.96); }
 /* 가운데 카드 안 중복 날씨 배지(바람 -1°) 제거 — 영상 깨끗하게 (rk-v848 카드 내부 알약 규칙보다 센 선택자) */
-html[data-rk860t][data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say,
-html[data-rk860t][data-rko="home"] #pfStage #pfDeck .tr-pf-card > #rk846Say,
-html[data-rk860t][data-rko="home"] #pfStage #rk846Say{ display: none !important; }
+html[data-rk860t][data-rko="home"] #pfStage #pfDeck .tr-pf-card.is-c > #rk846Say, html[data-rk860t][data-rko="home"] #pfStage #pfDeck .tr-pf-card > #rk846Say, html[data-rk860t][data-rko="home"] #pfStage #rk846Say{ display: none !important; }
 @media (max-width: 370px){
   html[data-rk860t][data-rko="home"] #trAppbar{ gap: 3px !important; padding: 5px 4px !important; }
-  html[data-rk860t][data-rko="home"] #trAppbar > #homeBtn,
-  html[data-rk860t][data-rko="home"] #trAppbar > #rk860tWxBtn,
-  html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn,
-  html[data-rk860t][data-rko="home"] #trAppbar > #refreshBtn,
-  html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn{ font-size: 10.5px !important; letter-spacing: -.6px !important; }
+  html[data-rk860t][data-rko="home"] #trAppbar > #homeBtn, html[data-rk860t][data-rko="home"] #trAppbar > #rk860tWxBtn, html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn, html[data-rk860t][data-rko="home"] #trAppbar > #refreshBtn, html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn{ font-size: 10.5px !important; letter-spacing: -.6px !important; }
   html[data-rk860t][data-rko="home"] #trAppbar > #refreshBtn::after{ font-size: 10.5px !important; }
   html[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ font-size: 10.5px !important; letter-spacing: -.6px !important; }
-  html[data-rk860t][data-rko="home"][data-rk847-txt="lg"] #trAppbar > #uiModeBtn::after,
-  html.rk-big[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ font-size: 10px !important; letter-spacing: -.7px !important; }
-  html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic,
-  html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic svg{ width: 11px !important; height: 11px !important; }
+  html[data-rk860t][data-rko="home"][data-rk847-txt="lg"] #trAppbar > #uiModeBtn::after, html.rk-big[data-rk860t][data-rko="home"] #trAppbar > #uiModeBtn::after{ font-size: 10px !important; letter-spacing: -.7px !important; }
+  html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic, html[data-rk860t][data-rko="home"] #trAppbar > #rk846ThemeBtn .rk846-tb-ic svg{ width: 11px !important; height: 11px !important; }
 }
 
 /* ══ 42) 외국인 대화 — 하단 칩 잘림 방지 + 상대방 칸 다국어 글씨 ════════════ */

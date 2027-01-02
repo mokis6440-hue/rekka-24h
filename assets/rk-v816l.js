@@ -98,191 +98,6 @@
     } catch (e) {}
   }
 
-  /* ══ ① 전면 레키 1:1 음성방 ═══════════════════════════════════════════════ */
-  var ROOM = null, EQBARS = [];
-  var roomState = { open: false, pos: 'center', card: '', cardFull: false, cap: '', listening: false, autoSync: false, awayGraceUntil: 0 };
-  var CARD_DEF = {
-    map:   { ic: '🗺️', title: '경로 지도', art: 'assets/shorts/map.jpg', pos: 'bottom',
-             tx: ['출발지 → 도착지 실시간 경로', '내 위치 기준 최단 경로 · 교통 반영', '지도를 크게 보시려면 [크게 보기]를 눌러 주세요'] },
-    cctv:  { ic: '📹', title: '도로 CCTV', art: 'assets/shorts/road.jpg', pos: 'bottom',
-             tx: ['● LIVE 고속도로 실시간 영상', '죽전·동탄·안산 방면 · 6분할', 'CCTV를 크게 보시려면 [크게 보기]'] },
-    doc:   { ic: '📄', title: '구난동의서', art: 'assets/shorts/docs.jpg', pos: 'right',
-             tx: ['현장 동의 녹음 · 서명 · 차량·금액 자동 기입', '표준요금표 세트 3장 중 1장', '문서를 크게 보시려면 [크게 보기]'] },
-    quote: { ic: '🧾', title: '견인요금 견적', art: 'assets/shorts/fee.jpg', pos: 'left',
-             tx: ['1구간 기본요금 · 12km 기준 견적', '부가세 포함 · 야간/휴일 자동 할증', '견적 전체 내역은 [크게 보기]'] }
-  };
-  function mixColor(a, b, t) {
-    var r = Math.round(a[0] + (b[0] - a[0]) * t), g = Math.round(a[1] + (b[1] - a[1]) * t), bl = Math.round(a[2] + (b[2] - a[2]) * t);
-    return 'rgb(' + r + ',' + g + ',' + bl + ')';
-  }
-  function buildRoom() {
-    if (ROOM && ROOM.parentNode) return ROOM;
-    var d = document.createElement('div');
-    d.id = 'rk816lRoom'; d.className = 'rk816l-room'; d.setAttribute('data-pos', 'center'); d.setAttribute('data-card', 'none');
-    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '레키 1:1 음성방');
-    var bars = '', N = 33;
-    for (var i = 0; i < N; i++) {
-      var t = i / (N - 1);
-      var c1, c2;
-      if (t < 0.34) { c1 = mixColor([59, 130, 246], [56, 189, 248], t / 0.34); c2 = mixColor([37, 99, 235], [14, 165, 233], t / 0.34); }
-      else if (t < 0.62) { c1 = mixColor([56, 189, 248], [147, 197, 253], (t - 0.34) / 0.28); c2 = mixColor([14, 165, 233], [96, 165, 250], (t - 0.34) / 0.28); }
-      else { c1 = mixColor([147, 197, 253], [251, 191, 36], (t - 0.62) / 0.38); c2 = mixColor([96, 165, 250], [245, 158, 11], (t - 0.62) / 0.38); }
-      var dd = (1.25 + ((i * 7) % 11) * 0.12).toFixed(2) + 's';
-      var dl = (-(i * 0.09 + ((i * 5) % 9) * 0.11)).toFixed(2) + 's';
-      var h0 = (0.22 + (i % 5) * 0.05).toFixed(2), h1 = (0.72 + ((i * 3) % 7) * 0.05).toFixed(2);
-      bars += '<i style="--d:' + dd + ';--dl:' + dl + ';--h0:' + h0 + ';--h1:' + h1 + ';background:linear-gradient(180deg,' + c1 + ' 0%,' + c2 + ' 100%)"></i>';
-    }
-    d.innerHTML = ''
-      + '<div class="rk816l-sky" aria-hidden="true"><i></i><i></i><i></i></div>'
-      + '<div class="rk816l-card" id="rk816lCard" hidden>'
-      +   '<div class="rk816l-card-hd"><span class="rk816l-card-ic" id="rk816lCardIc" aria-hidden="true">🗺️</span>'
-      +     '<b id="rk816lCardTitle">경로 지도</b>'
-      +     '<span class="rk816l-card-ctl">'
-      +       '<button type="button" class="rk816l-cbtn" id="rk816lCardBig">⤢ 크게 보기</button>'
-      +       '<button type="button" class="rk816l-cbtn is-off" id="rk816lCardSmall">⤡ 줄이기</button>'
-      +       '<button type="button" class="rk816l-cx" id="rk816lCardX" aria-label="카드 닫기">✕</button>'
-      +     '</span></div>'
-      +   '<div class="rk816l-card-body">'
-      +     '<div class="rk816l-card-art" id="rk816lCardArt" role="img" aria-label="미리보기"></div>'
-      +     '<div class="rk816l-card-tx" id="rk816lCardTx"></div>'
-      +   '</div>'
-      + '</div>'
-      + '<div class="rk816l-stage" id="rk816lStage">'
-      +   '<div class="rk816l-rekki"><span class="rk816l-glow" aria-hidden="true"></span>'
-      +     '<img id="rk816lRekkiImg" src="assets/rekki-mascot/rekki_hair_official.webp" alt="레키" draggable="false" decoding="async"></div>'
-      +   '<div class="rk816l-eq" id="rk816lEq" aria-hidden="true">' + bars + '</div>'
-      + '</div>'
-      + '<div class="rk816l-cap" id="rk816lCap" role="status" aria-live="polite" hidden></div>'
-      + '<button type="button" class="rk816l-end" id="rk816lRoomEnd" aria-label="음성방 종료 — 말로 다 한다 끄기">'
-      +   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-      +     '<path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>'
-      +   '</svg>'
-      + '</button>';
-    document.body.appendChild(d);
-    ROOM = d;
-    EQBARS = $$('#rk816lEq i');
-    var endB = document.getElementById('rk816lRoomEnd');
-    if (endB) endB.addEventListener('click', function (e) { e.preventDefault(); roomEnd(); });
-    var bigB = document.getElementById('rk816lCardBig');
-    if (bigB) bigB.addEventListener('click', function (e) { e.preventDefault(); rk816lCardBig(); });
-    var smB = document.getElementById('rk816lCardSmall');
-    if (smB) smB.addEventListener('click', function (e) { e.preventDefault(); rk816lCardSmall(); });
-    var xB = document.getElementById('rk816lCardX');
-    if (xB) xB.addEventListener('click', function (e) { e.preventDefault(); rk816lCardClose(); });
-    return ROOM;
-  }
-  function roomSetPos(pos) {
-    if (!ROOM) return;
-    roomState.pos = pos;
-    ROOM.setAttribute('data-pos', pos);
-  }
-  function setRoomCap(title, lines, opts) {
-    opts = opts || {};
-    if (!ROOM) buildRoom();
-    var cap = document.getElementById('rk816lCap');
-    if (!cap) return;
-    var arr = (lines || []).map(clean).filter(Boolean);
-    if (!arr.length && !title) { cap.hidden = true; cap.innerHTML = ''; roomState.cap = ''; return; }
-    var h = '<b><i aria-hidden="true"></i>' + escapeHtml(title || '레키') + '</b>';
-    h += arr.map(function (x) { return '<span>' + escapeHtml(x) + '</span>'; }).join('');
-    cap.innerHTML = h;
-    cap.hidden = false;
-    cap.classList.remove('is-on'); void cap.offsetWidth; cap.classList.add('is-on');
-    roomState.cap = clean((title || '') + ' ' + arr.join(' '));
-    log('Cap', { title: title || '레키', lines: arr.slice(), at: now() });
-  }
-  function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
-  }
-  function roomOpen(reason) {
-    buildRoom();
-    if (!ROOM) return false;
-    roomState.open = true;
-    roomState.autoSync = (reason === 'continuous' || reason === 'button');
-    ROOM.classList.add('is-on');
-    ROOM.classList.remove('is-away');
-    roomSetPos('center');
-    roomState.card = ''; roomState.cardFull = false;
-    ROOM.setAttribute('data-card', 'none');
-    var card = document.getElementById('rk816lCard'); if (card) { card.hidden = true; card.classList.remove('is-full'); }
-    log('RoomState', { open: true, reason: reason || '', at: now() });
-    return true;
-  }
-  function roomClose() {
-    if (!ROOM) return false;
-    roomState.open = false; roomState.card = ''; roomState.cardFull = false;
-    ROOM.classList.remove('is-on', 'is-away', 'is-speaking', 'is-listening');
-    log('RoomState', { open: false, at: now() });
-    return true;
-  }
-  function roomSetAway(on) { if (ROOM) ROOM.classList.toggle('is-away', !!on); }
-  function roomEnd() {
-    try { var t = T(); if (t && typeof t.stopRec === 'function') t.stopRec('cancel'); } catch (e0) {}
-    try { var t2 = T(); if (t2 && typeof t2.setContinuous === 'function') t2.setContinuous(false); } catch (e1) {}
-    try { var t3 = T(); if (t3 && t3.state) t3.state.continuous = false; } catch (e2) {}
-    try { var cb = document.getElementById('contBtn'); if (cb) { cb.classList.remove('on'); cb.setAttribute('aria-pressed', 'false'); var cl = document.getElementById('contLabel'); if (cl) cl.textContent = '말로 다 한다'; } } catch (e3) {}
-    roomClose();
-    log('RoomEnd', { at: now() });
-    return true;
-  }
-  function rk816lCardShow(kind) {
-    kind = (kind || '').toLowerCase();
-    if (!CARD_DEF[kind]) return false;
-    buildRoom();
-    var def = CARD_DEF[kind];
-    roomState.card = kind; roomState.cardFull = false;
-    ROOM.setAttribute('data-card', kind);
-    var card = document.getElementById('rk816lCard');
-    if (!card) return false;
-    card.hidden = false; card.classList.remove('is-full');
-    var ic = document.getElementById('rk816lCardIc'); if (ic) ic.textContent = def.ic;
-    var tt = document.getElementById('rk816lCardTitle'); if (tt) tt.textContent = def.title;
-    var art = document.getElementById('rk816lCardArt');
-    if (art) { art.style.backgroundImage = 'url("' + def.art + '")'; art.setAttribute('aria-label', def.title + ' 미리보기'); }
-    var tx = document.getElementById('rk816lCardTx');
-    if (tx) tx.innerHTML = def.tx.map(function (x) { return '<span>' + escapeHtml(x) + '</span>'; }).join('');
-    var big = document.getElementById('rk816lCardBig'); if (big) big.classList.remove('is-off');
-    var sm = document.getElementById('rk816lCardSmall'); if (sm) sm.classList.add('is-off');
-    roomSetPos(def.pos);
-    log('Card', { kind: kind, full: false, pos: def.pos, ratio: 'small', at: now() });
-    return true;
-  }
-  function rk816lCardBig() {
-    if (!ROOM || !roomState.card) return false;
-    var card = document.getElementById('rk816lCard');
-    if (!card) return false;
-    card.classList.add('is-full');
-    roomState.cardFull = true;
-    roomSetPos('hidden');
-    var big = document.getElementById('rk816lCardBig'); if (big) big.classList.add('is-off');
-    var sm = document.getElementById('rk816lCardSmall'); if (sm) sm.classList.remove('is-off');
-    log('Card', { kind: roomState.card, full: true, pos: 'hidden', ratio: 'full', at: now() });
-    return true;
-  }
-  function rk816lCardSmall() {
-    if (!ROOM || !roomState.card) return false;
-    var card = document.getElementById('rk816lCard');
-    if (!card) return false;
-    card.classList.remove('is-full');
-    roomState.cardFull = false;
-    var def = CARD_DEF[roomState.card];
-    roomSetPos(def ? def.pos : 'center');
-    var big = document.getElementById('rk816lCardBig'); if (big) big.classList.remove('is-off');
-    var sm = document.getElementById('rk816lCardSmall'); if (sm) sm.classList.add('is-off');
-    log('Card', { kind: roomState.card, full: false, pos: roomState.pos, ratio: 'small', at: now() });
-    return true;
-  }
-  function rk816lCardClose() {
-    if (!ROOM) return false;
-    var card = document.getElementById('rk816lCard');
-    if (card) { card.hidden = true; card.classList.remove('is-full'); }
-    roomState.card = ''; roomState.cardFull = false;
-    ROOM.setAttribute('data-card', 'none');
-    roomSetPos('center');
-    log('Card', { kind: '', full: false, pos: 'center', ratio: 'none', at: now() });
-    return true;
-  }
-
   /* ══ ② 말로 카메라 자동 열기 · 닫기 ═══════════════════════════════════════ */
   var CAM_OPEN_MSG = '카메라 열어 드릴게요 — 보여만 주세요!';
   var CAM_CLOSE_MSG = '다 봤어요! 카메라 창 답답하니까 닫아 드릴게요~';
@@ -293,13 +108,6 @@
       var t = T();
       if (t && typeof t.speak === 'function') t.speak(text, { noSub: true });
     } catch (e1) {}
-    setRoomCap('레키', lines && lines.length ? lines : [text]);
-    try {
-      if (ROOM && ROOM.classList.contains('is-on')) {
-        ROOM.classList.add('is-speaking');
-        setTimeout(function () { try { ROOM.classList.remove('is-speaking'); } catch (e2) {} }, Math.min(4200, 900 + text.length * 62));
-      }
-    } catch (e3) {}
   }
   function matchCamTrigger(text) {
     var s = clean(text).replace(/[.!?~ㅋㅎ]+$/g, '');
@@ -316,15 +124,12 @@
       if (window.__talkCam && typeof window.__talkCam.isOpen === 'function' && window.__talkCam.isOpen()) return false;
     } catch (e0) {}
     camAuto.openAt = now(); camAuto.openMsg = CAM_OPEN_MSG; camAuto.analysisShown = false; camAuto.lines = [];
-    roomState.awayGraceUntil = now() + 1600;
     speakLine(CAM_OPEN_MSG, ['카메라 열어 드릴게요 —', '보여만 주세요!']);
     log('CamAuto', Object.assign({}, camAuto, { phase: 'opening', reason: reason || '' }));
     setTimeout(function () {
       try {
         if (window.__talkCam && typeof window.__talkCam.open === 'function') {
           window.__talkCam.open('보여만 주세요 — 무엇인지 레키가 바로 봐 드릴게요');
-          /* 카메라가 실제로 열린 뒤에 레키 무대를 카메라 뒤로 숨긴다(멘트 자막이 보일 틈을 준다) */
-          if (roomState.open) roomSetAway(true);
           log('CamAuto', Object.assign({}, camAuto, { phase: 'opened', open: !!(window.__talkCam.isOpen && window.__talkCam.isOpen()) }));
         }
       } catch (e1) {}
@@ -491,11 +296,6 @@
       var t = T();
       try { if (t && typeof t.closePhotoAr === 'function') t.closePhotoAr(false); } catch (e0) {}
       try { if (window.__talkCam && typeof window.__talkCam.close === 'function') window.__talkCam.close(); } catch (e1) {}
-      /* 레키 무대로 복귀 */
-      if (roomState.open) {
-        roomSetAway(false); roomSetPos('center');
-        setRoomCap('레키', ['다 봤어요!', '카메라 창 답답하니까 닫아 드릴게요~']);
-      }
       log('CamAuto', Object.assign({}, camAuto, { phase: 'closed', reason: reason || '', camOpen: !!(window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen()), photoOpen: !!document.getElementById('photoAr') && !document.getElementById('photoAr').hidden }));
     } catch (e) {}
   }
@@ -734,7 +534,7 @@
         case 'permission': showPerm('all', { reason: 'voice' }); break;
         case 'manual': if (t && t.openGuide) t.openGuide(); break;
         case 'feedback': if (t && t.openFeedback) t.openFeedback(); break;
-        case 'voice_room': roomOpen('voice'); try { if (t && t.state && !t.state.continuous && t.setContinuous) t.setContinuous(true); } catch (ev0) {} break;
+        case 'voice_room': try { if (t && t.state && !t.state.continuous && t.setContinuous) t.setContinuous(true); } catch (ev0) {} break;
       }
     } catch (e) { log('UiActionErr', { action: action, err: String(e && e.message || e).slice(0, 120) }); }
     /* 사용자 말로 바로 실행된 경우 즉시 확인 말풍선(중복 방지) */
@@ -860,27 +660,6 @@
     /* v913 — 121번 음성 출동접수·간단 관제·TV 생방송 말귀는 rk-v913 이 맡는다(«KBS TV 틀어줘»를 옛 실시간 뉴스가 또 열지 않게) */
     try { if (window.__rk913 && typeof window.__rk913.ownsText === 'function' && window.__rk913.ownsText(s)) return; } catch (e913g) {}
     log('UserSaid', { text: s.slice(0, 120), at: now() });
-    /* ① 음성방 안에서의 말 */
-    if (roomState.open) {
-      var t0 = s.replace(/\s+/g, '');
-      if (/^(그만|종료|끝|그만해|음성꺼|음성꺼줘|말로그만|나가기)$/.test(t0)) { roomEnd(); return; }
-      if (/(카드)?닫아|닫아줘|치워|치워줘/.test(t0)) {
-        if (roomState.card) { rk816lCardClose(); setRoomCap('레키', ['카드를 닫았어요. 이어서 말씀해 주세요.']); return; }
-        if (/^닫아$|^닫아줘$|^치워$|^치워줘$/.test(t0)) { roomEnd(); return; }
-      }
-      if (/(크게보여|크게보여줘|확대해줘|확대해|전체화면|전체로|크게틀어|빅)/.test(t0) && roomState.card) { rk816lCardBig(); setRoomCap('레키', ['크게 보여 드릴게요!']); return; }
-      if (/(줄여줘|줄여|작게보여|작게보여줘|원래크기|원래대로|작게)/.test(t0) && roomState.card) { rk816lCardSmall(); setRoomCap('레키', ['다시 작게 보여 드릴게요!']); return; }
-      var kind = '';
-      if (/(cctv|씨씨티비|씨씨티브이|도로영상)/i.test(s)) kind = 'cctv';
-      else if (/(지도|경로|길안내|길찾기)/.test(s)) kind = 'map';
-      else if (/(견적|요금|비용|얼마)/.test(s)) kind = 'quote';
-      else if (/(서류|동의서|계산서|문서|견적서)/.test(s)) kind = 'doc';
-      if (kind) {
-        rk816lCardShow(kind);
-        setRoomCap('레키', [CARD_DEF[kind].title + '를 작게 띄웠어요.', '크게 보시려면 "크게 보여 줘"라고 말해 주세요.']);
-        return;
-      }
-    }
     /* ② 말로 제어 액션 (음성방 밖에서도) */
     if (s.length <= 60) {
       var key = s.slice(0, 30);
@@ -1026,11 +805,6 @@
       photoLayoutMemo: photoLayoutMemo, ensureSendToggle: ensureSendToggle, sendModeSet: sendModeSet,
       onUserBubbleText: onUserBubbleText, cameraAutoClose: cameraAutoClose
     };
-    window.__rk816lRoom = {
-      open: roomOpen, close: roomClose, end: roomEnd,
-      show: rk816lCardShow, big: rk816lCardBig, small: rk816lCardSmall, closeCard: rk816lCardClose,
-      cap: setRoomCap, state: function () { return Object.assign({}, roomState, { optPos: (ROOM ? ROOM.getAttribute('data-pos') : ''), optCard: (ROOM ? ROOM.getAttribute('data-card') : '') }); }
-    };
     syncRefreshBtn();
     refreshPermCache();
     loadTheme();
@@ -1054,33 +828,12 @@
       if (rb && window.MutationObserver) new MutationObserver(function () { setTimeout(syncRefreshBtn, 0); }).observe(rb, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     } catch (e3) {}
     try { setInterval(syncRefreshBtn, 500); } catch (e4) {}
-    /* 연속 대화 상태 ↔ 음성방 동기 */
-    try {
-      if (RM_SYNC) clearInterval(RM_SYNC);
-      RM_SYNC = setInterval(function () {
-        try {
-          var t = T(); var on = !!(t && t.state && t.state.continuous);
-          if (on && !roomState.open) roomOpen('continuous');
-          else if (!on && roomState.open && roomState.autoSync) { roomState.open = false; if (ROOM) { ROOM.classList.remove('is-on', 'is-away'); } log('RoomState', { open: false, at: now() }); }
-          if (roomState.open && ROOM && ROOM.classList.contains('is-away') && now() > (roomState.awayGraceUntil || 0)) {
-            var camOn = !!(window.__talkCam && window.__talkCam.isOpen && window.__talkCam.isOpen());
-            var paEl = document.getElementById('photoAr'); var paOn = !!(paEl && !paEl.hidden);
-            if (!camOn && !paOn) { roomSetAway(false); roomSetPos('center'); }
-          }
-        } catch (e5) {}
-      }, 260);
-    } catch (e6) {}
-    try {
-      var cb = document.getElementById('contBtn');
-      if (cb) cb.addEventListener('click', function () { setTimeout(function () { var t = T(); if (t && t.state && t.state.continuous) roomOpen('button'); else if (roomState.open) roomClose(); }, 40); });
-    } catch (e7) {}
     ensureGuidePermCard();
     watchBubbles();
     try { setInterval(function () { if (!document.querySelector('#bubbles [data-rk816l-seen]')) watchBubbles(); installTalkHooks(); ensureGuidePermCard(); var p = document.getElementById('photoAr'); if (p && !p.hidden) { ensureSendToggle(); photoLayoutMemo(); } }, 600); } catch (e8) {}
     installTalkHooks();
     try { window.addEventListener('load', function () { installTalkHooks(); ensureGuidePermCard(); syncRefreshBtn(); }); } catch (e9) {}
   }
-  var RM_SYNC = 0;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
