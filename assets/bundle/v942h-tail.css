@@ -1,4 +1,4 @@
-/* v942g-tail.css — v942g 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 86개 파일 보존 · 원래 순서 그대로 */
+/* v942h-tail.css — v942h 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 86개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.css ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -27175,3 +27175,42 @@ html.rk318-orb-corner:not(.rk71-min) #rkOrb.rk-orb{
 }
 html.rk318-orb-away #rkOrb.rk-orb{ visibility:hidden !important; pointer-events:none !important; }
 
+/* ── ⑨ 344번 — 톡방 우측 원형 마이크 «선명한 로열 블루» 대비 보정 (대기 상태 · 주간·야간 공통) ──
+   · 실눈 지적 #267025 «톡방 마이크 색깔이 바탕 배경과 같아 눈에 안 띈다»
+   · 원인: 대기 마이크(#rk816sVoiceBtn)가 하늘색 radial 그라디언트 + 옅은 빨간 테두리 → 하늘색 입력 바에 묻힘
+   · 조치(대기 상태만): 배경 «로열 블루 그라디언트 #2563EB → #1D4ED8» · 안쪽 마이크 아이콘 순백 #FFFFFF
+     · 외곽 그림자 0 4px 14px rgba(37,99,235,.35) · 테두리는 흰 실선 2px(빨간 테두리 제거) · 야간 감광 필터 해제
+   · 녹음/활성(LIVE) 상태는 손대지 않는다: 듣기(listen)·말하기(speak)·is-rec·라이브 정지 ■(#rk321Stop)·이퀄라이저 그대로
+   · 작은 보조 마이크(#rk8681Mic) — 주간 #1D4ED8 / 야간 #93C5FD */
+html.rko-hometalk:not(.rk71-min)[data-rk854][data-rk854-chat="1"] body #talkRoot #chatPane #inputBar.tr-inputbar .tr-bar-top #rk816sVoiceBtn.rk816s-voice:not([data-rk854-mic="listen"]):not([data-rk854-mic="speak"]):not(.is-rec),
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar .tr-bar-top #rk816sVoiceBtn.rk816s-voice:not([data-rk854-mic="listen"]):not([data-rk854-mic="speak"]):not(.is-rec){
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  border: 2px solid rgba(255, 255, 255, .95) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+  filter: none !important;
+  animation: none !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar .tr-bar-top #rk816sVoiceBtn.rk816s-voice:not([data-rk854-mic="listen"]):not([data-rk854-mic="speak"]):not(.is-rec):active{
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, .20), 0 4px 14px rgba(37, 99, 235, 0.45) !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar .tr-bar-top #rk816sVoiceBtn.rk816s-voice:not([data-rk854-mic="listen"]):not([data-rk854-mic="speak"]):not(.is-rec) > svg{
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+/* 안쪽 하늘색 안개(::before radial 30%·숨쉬기)가 로열 블루 위를 덮어 색을 흐리므로 대기 상태에선 끈다 —
+   64px 동심원 테두리 링만 남겨 로열 블루 그라디언트가 그대로 보이게(대비 일정) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar.tr-inputbar .tr-bar-top #rk816sVoiceBtn.rk816s-voice:not([data-rk854-mic="listen"]):not([data-rk854-mic="speak"]):not(.is-rec)::before{
+  background: none !important;
+  animation: none !important;
+  opacity: 1 !important;
+  width: 64px !important;
+  height: 64px !important;
+}
+/* 작은 보조 마이크(#rk8681Mic) — 주간 #1D4ED8 · 야간 #93C5FD */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic{
+  color: #1D4ED8 !important;
+}
+html[data-rk846-theme="night"].rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #inputBar #rk8681Mic{
+  color: #93C5FD !important;
+}

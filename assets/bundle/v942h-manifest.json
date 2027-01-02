@@ -1,10 +1,10 @@
 {
- "ver": "v942g",
- "source_commit": "483bb5d+v942g",
+ "ver": "v942h",
+ "source_commit": "23a3c2c+v942h",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v942g-head.css",
+   "bundle": "assets/bundle/v942h-head.css",
    "kind": "css",
    "bytes": 2483098,
    "count": 79,
@@ -91,7 +91,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942g-core.js",
+   "bundle": "assets/bundle/v942h-core.js",
    "kind": "js",
    "bytes": 5803792,
    "count": 89,
@@ -188,7 +188,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942g-body.css",
+   "bundle": "assets/bundle/v942h-body.css",
    "kind": "css",
    "bytes": 623366,
    "count": 20,
@@ -216,7 +216,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942g-app.js",
+   "bundle": "assets/bundle/v942h-app.js",
    "kind": "js",
    "bytes": 4171623,
    "count": 83,
@@ -307,9 +307,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942g-tail.css",
+   "bundle": "assets/bundle/v942h-tail.css",
    "kind": "css",
-   "bytes": 1913058,
+   "bytes": 1916167,
    "count": 86,
    "sources": [
     "assets/rk-v860z.css?v=860z",
