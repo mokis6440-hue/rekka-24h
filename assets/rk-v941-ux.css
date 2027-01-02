@@ -58,7 +58,9 @@ html.rk104-on #rk860sCallWrap,
 html.rk104-on #rk8681Mic,
 html.rk104-on #rkOrb,
 html.rk104-on #rk866ModeBar,
-html.rk104-on #rk849Sky { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+html.rk104-on #rk849Sky,
+html.rk104-on #rk101Tab,
+html.rk104-on #rk101Dim { display: none !important; visibility: hidden !important; pointer-events: none !important; }
 html.rk104-on #rkOrb, html.rk104-on #rk816lRoom { opacity: 0 !important; }
 
 /* 음성대화방 상단 기록 막대(rk930)가 밝은 배경에서 글씨가 흐려지지 않게 */
