@@ -5991,6 +5991,7 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    var rk309CQ = rk309AppComplexQuote(text);   /* v942c 309번 — 이번 발화가 복합 견적 문의인지(로컬 명령 가로채기 차단용) */
     /* ══ v913 121번 — 음성 출동접수 «말로만 속도전»(증상 → 회원/비회원 → 번호 → 위치 → 접수 → 간단 관제) + «관제 상황 열어줘»
        · 진행 중인 문답의 답(네/아니요·번호·차종·번호판)을 먼저 받고, «내 차 고장났어·차가 안 움직여·시동이 안 걸려» 같은 말을 넓게 잡는다 → rk-v913-dispatch121.js */
     try {
@@ -6099,7 +6100,7 @@
     /* ══ v860t — 실전 TOP5 직답 고속 패스(출장정비 기본요금 · 내 차 등록증 올리기 · 피견인차↔가입하기 차이 · 외국인 대화 · 공지사항 TV) ══ */
     try {
       if (window.__rk860t && typeof window.__rk860t.fast === 'function') {
-        var ft860 = rk309AppComplexQuote(text) ? null : window.__rk860t.fast(text);   /* v942c 309번 — 복합 견적 문의는 앱 빠른직답(구난 작업비 등)이 가로채지 않는다 */
+        var ft860 = rk309CQ ? null : window.__rk860t.fast(text);   /* v942c 309번 — 복합 견적 문의는 앱 빠른직답(구난 작업비 등)이 가로채지 않는다 */
         if (ft860) {
           if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
           if (state.rec) stopRec('cancel');
@@ -6534,7 +6535,7 @@
     }
     /* v807 (steering) — 3장 서류 세트 자연어 동의어: 요금표·동의서·계산서 양식 → 해당 탭 직통 오픈 */
     /* v815z — #c591·#c596: «표준 요금표/동의서/계산서» 직후 «열어줘»·«보여줘» → AI 탭 분류로 새지 않고 그 화면을 바로 크게 펼쳐 보여 준다 */
-    var dsnRe = (typeof matchDocSetReopenCmd === 'function') ? matchDocSetReopenCmd(text) : null;
+    var dsnRe = (!rk309CQ && typeof matchDocSetReopenCmd === 'function') ? matchDocSetReopenCmd(text) : null;   /* v942c 309번 — 복합 견적 문의는 요금표 열기로 가로채지 않는다 */
     if (dsnRe) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
@@ -6548,7 +6549,7 @@
       finishWithReply(rkDocSetOpenReply(dsnRe.page, null), { intent: 'docset', command: { page: dsnRe.page, label: dsnRe.page === 'consent' ? '구난동의서' : (dsnRe.page === 'invoice' ? '표준요금 계산서' : '표준 요금표') } }, null);
       return;
     }
-    var dsnCmd = (typeof matchDocSetOpenCmd === 'function') ? matchDocSetOpenCmd(text) : null;
+    var dsnCmd = (!rk309CQ && typeof matchDocSetOpenCmd === 'function') ? matchDocSetOpenCmd(text) : null;   /* v942c 309번 — 복합 견적 문의의 «요금표» 단어를 서류 열기로 가로채지 않는다 */
     if (dsnCmd) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);
@@ -6729,7 +6730,7 @@
     }
     /* v806 — 3장 컬러 서류 세트가 열려 있을 때: “350km 5구간” · “인력 2명 30만원” · “기타 깔깔이 4만원” → 요금표·계산서 자동 반영 */
     if (state.view === 'docset') {
-      var dsCmd = matchDocSetCmd(text);
+      var dsCmd = rk309CQ ? null : matchDocSetCmd(text);
       if (dsCmd) {
         if (state.rec) stopRec('cancel');
         if (state.speaking) stopSpeak(false);
@@ -6775,7 +6776,7 @@
       return;
     }
     /* v807i — 날씨 질문: 내 위치(없으면 기본 안산 부곡동) 기준 open-meteo 실시간으로 오늘·내일 예보 답변 */
-    var wxCmd = rk309AppComplexQuote(text) ? null : matchWeatherCmd(text);   /* v942c 309번 — 복합 견적 문의의 «비 오는…» 날씨 표현을 배경효과 명령으로 가로채지 않는다 */
+    var wxCmd = rk309CQ ? null : matchWeatherCmd(text);   /* v942c 309번 — 복합 견적 문의의 «비 오는…» 날씨 표현을 배경효과 명령으로 가로채지 않는다 */
     if (wxCmd) {
       var wr0 = null;
       try { wr0 = await fetchWeather807i(); } catch (eWx0) { wr0 = null; }
@@ -6793,7 +6794,7 @@
       }
     }
     /* v804 — 배경 효과 명령: “눈 오는 느낌 보여줘” · “비 오는 느낌 보여줘” · “크리스마스 분위기” · “배경 효과 꺼/켜 줘” (로컬 즉시) */
-    var bgCmd = matchBgFxCmd(text);
+    var bgCmd = rk309CQ ? null : matchBgFxCmd(text);   /* v942c 309번 — 복합 견적 문의의 «비 오는…» 표현을 배경효과 명령으로 가로채지 않는다 */
     if (bgCmd) {
       if (state.rec) stopRec('cancel');
       if (state.speaking) stopSpeak(false);

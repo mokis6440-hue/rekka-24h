@@ -1,10 +1,10 @@
 {
- "ver": "v942c",
- "source_commit": "f4f02a1+v942c",
+ "ver": "v942d",
+ "source_commit": "2368912+v942d",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v942c-head.css",
+   "bundle": "assets/bundle/v942d-head.css",
    "kind": "css",
    "bytes": 2483098,
    "count": 79,
@@ -91,9 +91,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942c-core.js",
+   "bundle": "assets/bundle/v942d-core.js",
    "kind": "js",
-   "bytes": 5803288,
+   "bytes": 5803792,
    "count": 89,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -188,7 +188,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942c-body.css",
+   "bundle": "assets/bundle/v942d-body.css",
    "kind": "css",
    "bytes": 623366,
    "count": 20,
@@ -216,7 +216,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942c-app.js",
+   "bundle": "assets/bundle/v942d-app.js",
    "kind": "js",
    "bytes": 4067893,
    "count": 82,
@@ -306,7 +306,7 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v942c-tail.css",
+   "bundle": "assets/bundle/v942d-tail.css",
    "kind": "css",
    "bytes": 1871813,
    "count": 85,
