@@ -62424,6 +62424,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     ensureKebab(b);
     if (isImportant(txt)) markEmph(b, true);
     try { wrapKeyBoxes(b); } catch (eKb) { logErr('keys', eKb); }
+    try { scSoon('decor'); } catch (eScD) {}
     return true;
   }
   function scan() {
@@ -63250,6 +63251,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
           var b = row.querySelector('.tr-bub');
           if (b && who === 'ai') { decorate(b); }
         }
+        try { scSoon('add'); } catch (eS1) {}
       } catch (e0) {}
       return row;
     };
@@ -63358,6 +63360,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     } catch (e3) {}
   }
   function boot() {
+    try { eqBoot(); } catch (eEq0) { logErr('eqBoot', eEq0); }
     S.hasRk940 = !!(window.__rk940 && typeof window.__rk940.acts === 'function' && typeof window.__rk940.doAct === 'function');
     if (S.init) { scan(); installTalkHook(); installAddHook(); install871Hook(); return true; }
     S.init = true;
@@ -63378,6 +63381,225 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   setTimeout(boot, 300);
   setTimeout(boot, 1500);
 
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     ⑤ 321번 — ① 하단 자동 스크롤(최신 말풍선이 입력 바 위 여백 15px 두고 온전히)
+              ② 입력 행 정중앙 «● LIVE + 초시계 + 가로 3줄 둥근 막대바» 이퀄라이저
+                 (Web Audio AnalyserNode 실시간 0원 · 데모/미지원은 부드러운 CSS 파형)
+     ═══════════════════════════════════════════════════════════════════════ */
+  var EQ = { built: false, on: false, demo: false, demoAt: 0, raf: 0, iv: 0, analyser: false, sec: 0, text: '0:00',
+             bands: [0, 0, 0], shownN: 0, stoppedN: 0, stopClicks: 0, err: '' };
+  var SC = { atBottom: true, timer: 0, snaps: 0 };
+
+  function eqBuild() {
+    var top = document.querySelector('#inputBar .tr-bar-top');
+    if (!top) return null;
+    if (!id('rk321Eq')) {
+      var eq = document.createElement('div');
+      eq.id = 'rk321Eq'; eq.className = 'rk321-eq';
+      eq.setAttribute('role', 'status'); eq.setAttribute('aria-live', 'off');
+      eq.setAttribute('aria-label', '듣는 중 — 실시간 음성 파형');
+      eq.innerHTML = '<span class="rk321-live"><i class="rk321-dot" aria-hidden="true"></i><b>LIVE</b></span>'
+        + '<span class="rk321-time" id="rk321Time">0:00</span>'
+        + '<span class="rk321-bars" id="rk321Bars" aria-hidden="true"><i class="rk321-b1"></i><i class="rk321-b2"></i><i class="rk321-b3"></i></span>';
+      var wrap = id('typeWrap');
+      if (wrap && wrap.parentNode === top) top.insertBefore(eq, wrap); else top.appendChild(eq);
+    }
+    if (!id('rk321Stop')) {
+      var sb = document.createElement('button');
+      sb.type = 'button'; sb.id = 'rk321Stop'; sb.className = 'rk321-stop';
+      sb.setAttribute('aria-label', '듣기 정지'); sb.setAttribute('title', '듣기 정지');
+      sb.textContent = '■';
+      sb.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        EQ.stopClicks++;
+        eqStop('btn');
+      });
+      var send = id('sendBtn');
+      if (send && send.parentNode === top) top.insertBefore(sb, send); else top.appendChild(sb);
+    }
+    EQ.built = true;
+    return id('rk321Eq');
+  }
+  function eqPerf() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (e) { return Date.now(); } }
+  function eqFmt(sec) { sec = Math.max(0, Math.floor(sec || 0)); var m = Math.floor(sec / 60), s2 = sec % 60; return m + ':' + (s2 < 10 ? '0' : '') + s2; }
+  function eqTalk() { try { return (window.__talk && window.__talk.state) || null; } catch (e) { return null; } }
+  function eqLive() {
+    if (EQ.demo) return { on: true, demo: true, sec: (now() - EQ.demoAt) / 1000 };
+    var st = eqTalk();
+    if (st && st.rec) {
+      var p = eqPerf() - (Number(st.recStart) || 0);
+      if (!(p >= 0 && p < 600000)) p = 0;
+      return { on: true, demo: false, sec: p / 1000 };
+    }
+    return { on: false, demo: false, sec: 0 };
+  }
+  function eqPaint() {
+    var live = eqLive();
+    var h = document.documentElement;
+    var has = h.getAttribute('data-rk321-eq') === '1';
+    if (live.on !== EQ.on) {
+      EQ.on = live.on;
+      if (live.on) EQ.shownN++; else EQ.stoppedN++;
+    }
+    if (live.on && !has) { try { h.setAttribute('data-rk321-eq', '1'); } catch (e0) {} }
+    if (!live.on && has) { try { h.removeAttribute('data-rk321-eq'); } catch (e1) {} }
+    if (live.on) {
+      eqBuild();
+      var t = id('rk321Time');
+      var txt = eqFmt(live.sec);
+      EQ.sec = live.sec; EQ.text = txt;
+      if (t && t.textContent !== txt) t.textContent = txt;
+      if (!EQ.raf) EQ.raf = requestAnimationFrame(eqFrame);
+    } else {
+      var bars = id('rk321Bars');
+      if (bars) bars.classList.remove('is-analyser');
+      EQ.analyser = false; EQ.bands = [0, 0, 0];
+    }
+    return live;
+  }
+  function eqBandP(spec, a, b) {
+    var s = 0, n = 0;
+    for (var i = a; i < b && i < spec.length; i++) { s += spec[i] || 0; n++; }
+    var x = n ? (s / n) / 255 : 0;
+    return Math.pow(Math.max(0, Math.min(1, x)), 0.8);
+  }
+  function eqFrame() {
+    EQ.raf = 0;
+    if (!EQ.on) return;
+    var bars = id('rk321Bars');
+    if (!bars) { EQ.raf = requestAnimationFrame(eqFrame); return; }
+    var spec = null, fresh = false;
+    try {
+      var at = Number(window.__rkMicSpecAt) || 0;
+      spec = window.__rkMicSpec;
+      fresh = !EQ.demo && !!(spec && spec.length > 64) && (now() - at) < 400;
+    } catch (eF) {}
+    var bis = bars.children;
+    if (fresh) {
+      if (!EQ.analyser) { EQ.analyser = true; bars.classList.add('is-analyser'); }
+      var tg = [eqBandP(spec, 2, 12), eqBandP(spec, 12, 34), eqBandP(spec, 36, 84)];
+      var mx = [1, 0.86, 0.68];
+      for (var i = 0; i < 3; i++) {
+        EQ.bands[i] = EQ.bands[i] + (tg[i] - EQ.bands[i]) * 0.35;
+        var v = Math.max(0.14, Math.min(1, 0.14 + EQ.bands[i] * 1.02)) * mx[i];
+        if (bis[i]) bis[i].style.transform = 'scaleX(' + v.toFixed(3) + ')';
+      }
+    } else if (EQ.analyser) {
+      EQ.analyser = false; bars.classList.remove('is-analyser');
+      for (var j = 0; j < bis.length; j++) bis[j].style.transform = '';
+      EQ.bands = [0, 0, 0];
+    }
+    EQ.raf = requestAnimationFrame(eqFrame);
+  }
+  function eqStop(why) {
+    if (EQ.demo) { EQ.demo = false; eqPaint(); return true; }
+    try {
+      var st = eqTalk();
+      if (st && st.rec && window.__talk && typeof window.__talk.stopRec === 'function') window.__talk.stopRec('tap');
+    } catch (e0) { logErr('eqStop', e0); }
+    eqPaint();
+    return true;
+  }
+  function eqShowDemo(on, startSec) {
+    on = !!on;
+    EQ.demo = on;
+    if (on) {
+      startSec = Number(startSec); if (!(startSec >= 0)) startSec = 0;
+      EQ.demoAt = now() - startSec * 1000;
+    }
+    eqPaint();
+    return eqState();
+  }
+  function eqState() {
+    var eq = id('rk321Eq'), t = id('rk321Time'), bars = id('rk321Bars'), stop = id('rk321Stop'), send = id('sendBtn');
+    var R = function (el) { if (!el) return null; var r = el.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
+    var bi = [];
+    if (bars) for (var i = 0; i < bars.children.length; i++) {
+      var b = bars.children[i], c = getComputedStyle(b);
+      bi.push({ bg: c.backgroundColor, tf: c.transform, w: +b.getBoundingClientRect().width.toFixed(1), h: +b.getBoundingClientRect().height.toFixed(1), anim: c.animationName });
+    }
+    return {
+      on: EQ.on, demo: EQ.demo, analyser: EQ.analyser, attr: document.documentElement.getAttribute('data-rk321-eq'),
+      sec: +EQ.sec.toFixed(2), text: t ? t.textContent : '', shownN: EQ.shownN, stoppedN: EQ.stoppedN, stopClicks: EQ.stopClicks,
+      eq: R(eq), eqDisplay: eq ? getComputedStyle(eq).display : '', time: R(t), bars: bi, barsClass: bars ? bars.className : '',
+      stop: R(stop), stopDisplay: stop ? getComputedStyle(stop).display : '', send: R(send), sendDisplay: send ? getComputedStyle(send).display : '',
+      err: EQ.err
+    };
+  }
+  function installEqGuards() {
+    if (document.__rk321Guard) return;
+    document.__rk321Guard = true;
+    document.addEventListener('click', function (e) {
+      if (!EQ.demo) return;
+      try { if (e.target && e.target.closest && e.target.closest('#sendBtn')) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
+    }, true);
+    document.addEventListener('submit', function (e) {
+      if (EQ.demo) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} }
+    }, true);
+  }
+  function eqBoot() {
+    eqBuild();
+    installEqGuards();
+    scWireUp();
+    if (!EQ.iv) EQ.iv = setInterval(function () { try { eqPaint(); scWireUp(); } catch (e) { EQ.err = String((e && e.message) || e); } }, 110);
+    eqPaint();
+  }
+
+  /* ── 321번 ① — 하단 자동 스크롤 보장 ──────────────────────────────────────
+     · 새 말풍선 추가(addBubble) · 꾸밈(힌트·안쪽 박스) · 글씨체 로딩으로 높이가 늘어도
+       «바닥을 보고 있었으면» 맨 아래로 내려 최신 말풍선 전체(테두리+시간)를 입력 바 위 15px 여유로
+     · 위로 스크롤해 옛 글을 읽는 중이면 절대 끌어내리지 않는다 */
+  function scBubbles() { return id('bubbles'); }
+  function scNear() { var b = scBubbles(); if (!b) return false; return (b.scrollHeight - b.clientHeight - b.scrollTop) <= 30; }
+  function scSnap(force) {
+    var b = scBubbles(); if (!b) return false;
+    if (!force && !SC.atBottom) return false;
+    try { if (b.scrollTo) b.scrollTo({ top: b.scrollHeight, behavior: 'instant' }); else b.scrollTop = b.scrollHeight; } catch (e0) { try { b.scrollTop = b.scrollHeight; } catch (e1) {} }
+    SC.snaps++; SC.atBottom = true;
+    return true;
+  }
+  function scSoon(why) {
+    try {
+      if (SC.timer) clearTimeout(SC.timer);
+      SC.timer = setTimeout(function () { SC.timer = 0; try { scSnap(false); } catch (e) {} }, 70);
+    } catch (e0) {}
+  }
+  function scWireUp() {
+    var b = scBubbles(); if (!b) return false;
+    if (!b.__rk321Scroll) {
+      b.__rk321Scroll = true; SC.atBottom = true;
+      b.addEventListener('scroll', function () { try { SC.atBottom = scNear(); } catch (e) {} }, { passive: true });
+    }
+    if (window.ResizeObserver && !b.__rk321RO) {
+      try {
+        b.__rk321RO = new ResizeObserver(function () { try { if (SC.atBottom) scSnap(false); } catch (e) {} });
+        b.__rk321RO.observe(b);
+      } catch (e1) {}
+    }
+    if (window.MutationObserver && !b.__rk321MO) {
+      try {
+        b.__rk321MO = new MutationObserver(function () { try { if (SC.atBottom || scNear()) scSoon('mut'); } catch (e) {} });
+        b.__rk321MO.observe(b, { childList: true, subtree: true });
+      } catch (e2) {}
+    }
+    return true;
+  }
+  function scState() {
+    var b = scBubbles(), ib = id('inputBar'); if (!b) return null;
+    var rows = qa('#bubbles > .tr-msg');
+    var last = rows.length ? rows[rows.length - 1] : null;
+    var lr = last ? last.getBoundingClientRect() : null, br = b.getBoundingClientRect(), ir = ib ? ib.getBoundingClientRect() : null;
+    var lb = last ? last.querySelector('.tr-bub') : null, lbr = lb ? lb.getBoundingClientRect() : null;
+    return {
+      atBottom: SC.atBottom, near: scNear(), snaps: SC.snaps, scrollTop: +b.scrollTop.toFixed(1), max: b.scrollHeight - b.clientHeight,
+      lastBottom: lr ? +lr.bottom.toFixed(1) : null, lastBubbleBottom: lbr ? +lbr.bottom.toFixed(1) : null,
+      bubblesBottom: +br.bottom.toFixed(1), barTop: ir ? +ir.top.toFixed(1) : null,
+      gap: (lr && ir) ? +(ir.top - lr.bottom).toFixed(1) : null, padB: getComputedStyle(b).paddingBottom,
+      lastText: last ? String(last.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 30) : ''
+    };
+  }
+
   /* 공개 API */
   window.rk318SaveBubbleAsImage = function (el, opts) { return saveBubbleAsImage(el, opts); };
   window.__rkV942g = {
@@ -63387,6 +63609,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     wrapKeys: wrapKeyBoxes, unwrapKeys: unwrapKeyBoxes, keyKindOf: keyKindOf, KEY_MAX: KEY_MAX,
     openBar: openBar, closeBar: closeBar, scan: scan, decorate: decorate, lastAiBubble: lastAiBubble,
     fontsReady: fontsReady, pngText: readPngText, toast: toast, boot: boot,
+    showEqDemo: eqShowDemo, eqState: eqState, eqStop: eqStop, autoScrollState: scState, autoScrollSnap: function () { return scSnap(true); },
     savedIndex: readIndex, clearIndex: function () { try { localStorage.removeItem(SAVE_KEY); return true; } catch (e) { return false; } },
     searchSaved: function (q) {
       var s = String(q || '').toLowerCase(); if (!s) return readIndex();
