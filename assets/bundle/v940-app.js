@@ -54410,7 +54410,12 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     roles.innerHTML = '<button type="button" class="rk928-role" role="tab" data-role="all" aria-selected="true">전체</button>'
       + '<button type="button" class="rk928-role" role="tab" data-role="tow" aria-selected="false">렉카 기사</button>'
       + '<button type="button" class="rk928-role" role="tab" data-role="cargo" aria-selected="false">화물차 기사</button>';
-    if (hd && hd.nextSibling) sec.insertBefore(roles, hd.nextSibling); else if (hd) sec.appendChild(roles); else sec.insertBefore(roles, sec.firstChild);
+    /* v940 (#260346) — 역할 탭은 기본 숨김(업종에 맞는 서류 자동 표시) · 관리자 모드 ON 에서만 «역할 전환» 접힘 버튼으로 연다 */
+    var rt = document.createElement('button');
+    rt.type = 'button'; rt.className = 'rk928-roles-toggle'; rt.id = 'rk928RolesToggle';
+    rt.setAttribute('aria-expanded', 'false'); rt.setAttribute('aria-label', '관리자 전용 — 역할 탭 펼치기·접기'); rt.textContent = '역할 전환';
+    if (hd && hd.nextSibling) sec.insertBefore(rt, hd.nextSibling); else if (hd) sec.appendChild(rt); else sec.insertBefore(rt, sec.firstChild);
+    if (hd && hd.nextSibling) sec.insertBefore(roles, rt.nextSibling); else if (hd) sec.appendChild(roles); else sec.insertBefore(roles, rt.nextSibling);
     var note = document.createElement('p'); note.className = 'rk928-role-note'; note.setAttribute('aria-live', 'polite');
     sec.insertBefore(note, roles.nextSibling);
     var cb = document.createElement('div'); cb.className = 'rk928-cargo-btns';
@@ -54431,6 +54436,14 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       stop(e);
       try { if (navigator.vibrate) navigator.vibrate(8); } catch (e0) {}
       setRole(b.getAttribute('data-role'), 'tap');
+    });
+    rt.addEventListener('click', function (e) {
+      stop(e);
+      var on = !sec.classList.contains('rk928-roles-open');
+      sec.classList.toggle('rk928-roles-open', on);
+      rt.setAttribute('aria-expanded', on ? 'true' : 'false');
+      rt.textContent = on ? '역할 접기' : '역할 전환';
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e0) {}
     });
     cb.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-rk928cargo]') : null; if (!b) return;
@@ -61167,13 +61180,29 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   /* ══════════════════════════════════════════════════════════════════════════
      S3 — 톡방 «+» 시트: 핵심 6개 온전한 카드
      ══════════════════════════════════════════════════════════════════════════ */
+  var R940_PG = {
+    cam:     ['#38bdf8', '#2563eb', '<rect x="7.5" y="13" width="25" height="18" rx="5" fill="#fff"/><path d="M14.6 13l2-3.4h6.8l2 3.4z" fill="#fff"/><circle cx="20" cy="22" r="5.6" fill="url(#rk940PGcam)"/><circle cx="20" cy="22" r="2.6" fill="#fff"/>'],
+    gal:     ['#fbbf24', '#f59e0b', '<rect x="7" y="10" width="26" height="21" rx="5" fill="#fff"/><circle cx="14" cy="16.4" r="2.6" fill="url(#rk940PGgal)"/><path d="M9 29.2l6.8-7.6a2.1 2.1 0 0 1 3.1 0l4.2 4.6 2.1-2.3a2.1 2.1 0 0 1 3.1 0l3.7 4.1" fill="none" stroke="url(#rk940PGgal)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'],
+    est:     ['#818cf8', '#4f46e5', '<path d="M12 8.5h11l5 5v18a2.5 2.5 0 0 1-2.5 2.5h-13.5A2.5 2.5 0 0 1 9.5 31.5v-20A3 3 0 0 1 12 8.5z" fill="#fff"/><path d="M23 8.5v5h5z" fill="url(#rk940PGest)" opacity=".45"/><rect x="13.5" y="18" width="13" height="2.4" rx="1.2" fill="url(#rk940PGest)"/><rect x="13.5" y="23.2" width="10" height="2.4" rx="1.2" fill="url(#rk940PGest)" opacity=".7"/>'],
+    fare:    ['#34d399', '#059669', '<rect x="9.5" y="7.5" width="21" height="25" rx="4.5" fill="#fff"/><rect x="13.5" y="11.5" width="13" height="5" rx="1.6" fill="url(#rk940PGfare)" opacity=".8"/><circle cx="14.5" cy="21.5" r="1.9" fill="url(#rk940PGfare)"/><circle cx="20" cy="21.5" r="1.9" fill="url(#rk940PGfare)"/><circle cx="25.5" cy="21.5" r="1.9" fill="url(#rk940PGfare)"/><circle cx="14.5" cy="27" r="1.9" fill="url(#rk940PGfare)"/><circle cx="20" cy="27" r="1.9" fill="url(#rk940PGfare)"/><circle cx="25.5" cy="27" r="1.9" fill="url(#rk940PGfare)"/>'],
+    consent: ['#f472b6', '#db2777', '<path d="M14.5 24.8l1.4-4.6 10.6-10.6 3.2 3.2-10.6 10.6-4.6 1.4z" fill="#fff"/><path d="M27.2 8.9a2.3 2.3 0 0 1 3.2 3.2l-.9.9-3.2-3.2.9-.9z" fill="#fff"/><rect x="11" y="28.8" width="18" height="2.6" rx="1.3" fill="#fff"/>'],
+    stamp:   ['#fb7185', '#be123c', '<rect x="10" y="27" width="20" height="6" rx="3" fill="#fff"/><rect x="16.5" y="16" width="7" height="12" rx="3.5" fill="#fff"/><circle cx="20" cy="16.5" r="7.5" fill="#fff"/><circle cx="20" cy="16.5" r="4.6" fill="url(#rk940PGstamp)"/><path d="M20 13.4l.9 1.9 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3z" fill="#fff"/>']
+  };
+  function rk940PIc(k) {
+    var g = R940_PG[k] || R940_PG.est;
+    return '<svg class="rk929b-ico rk940-pico" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+      + '<defs><linearGradient id="rk940PG' + k + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient></defs>'
+      + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#rk940PG' + k + ')"/>'
+      + g[2] + '</svg>';
+  }
+  /* v940 (#260311) — 옛 OS 이모지(카메라·사진·서류·계산기·서명·도장) → 최신형 컬러 SVG 아이콘 */
   var PLUS_DEF = [
-    { k: 'cam',     label: '카메라',          sub: '만능 카메라로 찍기',   ico: '📸' },
-    { k: 'gal',     label: '사진',            sub: '갤러리에서 고르기',    ico: '🖼️' },
-    { k: 'est',     label: '서류·견적',       sub: '견적서 3단계',         ico: '📄' },
-    { k: 'fare',    label: '표준 요금 계산서', sub: '국토부 표준 요금',     ico: '🧮' },
-    { k: 'consent', label: '구난동의서',      sub: '현장 전자 서명',       ico: '✍️' },
-    { k: 'stamp',   label: '내 도장',         sub: '직인·서명',            ico: '🔖' }
+    { k: 'cam',     label: '카메라',          sub: '만능 카메라로 찍기',   ico: rk940PIc('cam') },
+    { k: 'gal',     label: '사진',            sub: '갤러리에서 고르기',    ico: rk940PIc('gal') },
+    { k: 'est',     label: '서류·견적',       sub: '견적서 3단계',         ico: rk940PIc('est') },
+    { k: 'fare',    label: '표준 요금 계산서', sub: '국토부 표준 요금',     ico: rk940PIc('fare') },
+    { k: 'consent', label: '구난동의서',      sub: '현장 전자 서명',       ico: rk940PIc('consent') },
+    { k: 'stamp',   label: '내 도장',         sub: '직인·서명',            ico: rk940PIc('stamp') }
   ];
   function rebuildPlus() {
     var pop = id('rk71PlusPop'); if (!pop) return false;
@@ -61371,7 +61400,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     }
     var etcw = id('rk44su-etcwrap'); if (etcw) etcw.hidden = true;
     var cons = card.querySelector('.rk44-consent'); if (cons) cons.style.display = 'none';
-    var sub = card.querySelector('.rk44-sub'); if (sub && /고르면/.test(sub.textContent || '')) sub.textContent = '연락처와 업종 한 줄만 적으면 끝나요';
+    var sub = card.querySelector('.rk44-sub'); if (sub && !/저장된 내 차 정보/.test(sub.textContent || '')) sub.textContent = '연락처와 업종만 적거나 말하면 끝나요';
     /* 한 줄 글·말 입력 칸 */
     var box = document.createElement('div'); box.id = 'rk940SuBox'; box.className = 'rk940-su';
     box.innerHTML = '<label class="rk940-su-lb" for="rk940SuTrade">업종 한 줄 — 글로 적거나 말로 하세요 <em>하나만</em></label>'

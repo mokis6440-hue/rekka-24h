@@ -96,7 +96,7 @@
   {
    "bundle": "assets/bundle/v940-core.js",
    "kind": "js",
-   "bytes": 6012880,
+   "bytes": 6013576,
    "count": 94,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -198,7 +198,7 @@
   {
    "bundle": "assets/bundle/v940-body.css",
    "kind": "css",
-   "bytes": 628896,
+   "bytes": 629328,
    "count": 20,
    "sources": [
     "assets/rk-v855.css?v=890",
@@ -226,7 +226,7 @@
   {
    "bundle": "assets/bundle/v940-app.js",
    "kind": "js",
-   "bytes": 4040817,
+   "bytes": 4044740,
    "count": 80,
    "sources": [
     "assets/rk-v860z.js?v=929",
@@ -314,7 +314,7 @@
   {
    "bundle": "assets/bundle/v940-tail.css",
    "kind": "css",
-   "bytes": 1863804,
+   "bytes": 1864964,
    "count": 84,
    "sources": [
     "assets/rk-v860z.css?v=860z",

@@ -62,6 +62,20 @@
       return rk929bBadge(id, '#34d399', '#10b981',
         '<path fill="#fff" d="M26.7 9.8a2.5 2.5 0 0 1 3.5 3.5l-1.8 1.8-3.5-3.5 1.8-1.8zM23.5 13l3.5 3.5-11.6 11.6-4.8 1.3 1.3-4.8L23.5 13z"/>');
     }
+    /* v940 (#260311) — 옛 OS 이모지(카메라 · 갤러리) → 최신형 컬러 SVG 배지 */
+    if (kind === 'cam') {
+      return rk929bBadge(id, '#38bdf8', '#2563eb',
+        '<rect x="7.5" y="13" width="25" height="18" rx="5" fill="#fff"/>'
+        + '<path d="M14.6 13l2-3.4h6.8l2 3.4z" fill="#fff"/>'
+        + '<circle cx="20" cy="22" r="5.6" fill="url(#' + id + ')"/>'
+        + '<circle cx="20" cy="22" r="2.6" fill="#fff"/>');
+    }
+    if (kind === 'gal') {
+      return rk929bBadge(id, '#fbbf24', '#f59e0b',
+        '<rect x="7" y="10" width="26" height="21" rx="5" fill="#fff"/>'
+        + '<circle cx="14" cy="16.4" r="2.6" fill="url(#' + id + ')"/>'
+        + '<path d="M9 29.2l6.8-7.6a2.1 2.1 0 0 1 3.1 0l4.2 4.6 2.1-2.3a2.1 2.1 0 0 1 3.1 0l3.7 4.1" fill="none" stroke="url(#' + id + ')" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+    }
     return rk929bBadge(id, '#fbbf24', '#f59e0b',
       '<path fill="#fff" d="M7 15.2c0-.9.7-1.6 1.6-1.6h11.8c.9 0 1.6.7 1.6 1.6V21h3.9c.7 0 1.3.3 1.7.9l3 4.3c.3.4.4.9.4 1.4v1.9c0 .8-.6 1.4-1.4 1.4h-2.5a3.6 3.6 0 0 0-7.1 0h-7.5a3.6 3.6 0 0 0-7.1 0H8.4A1.4 1.4 0 0 1 7 29.5V15.2z"/>'
       + '<circle cx="13.4" cy="29.6" r="3.3" fill="#fff"/><circle cx="13.4" cy="29.6" r="1.4" fill="url(#' + id + ')"/>'
@@ -541,7 +555,7 @@
       return '<div><span class="rk860s-ti-k">' + esc(r[0]) + '</span> <span class="rk860s-ti-v">' + esc(r[1]) + '</span></div>';
     }).join('') + '</div>';
     h += '<div class="rk860s-ti-btns">'
-      + '<button type="button" data-rk860s-ti="doc">📷 등록증 ' + (docUrl ? '다시 읽기' : '찍어서 읽기') + '</button>'
+      + '<button type="button" data-rk860s-ti="doc"><span class="rk860s-ti-ic" aria-hidden="true">' + rk929bIco('cam', 'rkV860sCamTiG') + '</span>등록증 ' + (docUrl ? '다시 읽기' : '찍어서 읽기') + '</button>'
       + '<button type="button" class="own" data-rk860s-ti="mycar">내 차 정보</button></div>';
     el.innerHTML = h;
   }
@@ -556,8 +570,8 @@
     sh.innerHTML = '<div class="rk860s-card">'
       + '<div class="rk860s-hd"><b>피견인차 등록증</b><button type="button" class="rk860s-x" data-rk860s-dpclose="1" aria-label="닫기">✕</button></div>'
       + '<p class="rk860s-sub">등록증을 찍거나 사진을 고르면 차량번호·차명·차종·소유자·총중량·공차중량을 읽어 피견인차 칸에 채워요.</p>'
-      + '<button type="button" class="rk860s-way" data-rk860s-way="cam" aria-label="카메라로 촬영 — 피견인차 등록증"><span class="ic">📷</span><span><b>카메라로 촬영</b><small>문서 4모서리 자동 보정 — 등록증을 비춰 주세요</small></span></button>'
-      + '<button type="button" class="rk860s-way gal" data-rk860s-way="gal" aria-label="갤러리에서 고르기 — 피견인차 등록증"><span class="ic">🖼</span><span><b>갤러리에서 고르기</b><small>이미 찍어 둔 등록증 사진 고르기</small></span></button>'
+      + '<button type="button" class="rk860s-way" data-rk860s-way="cam" aria-label="카메라로 촬영 — 피견인차 등록증"><span class="ic" aria-hidden="true">' + rk929bIco('cam', 'rkV860sCamWayG') + '</span><span><b>카메라로 촬영</b><small>문서 4모서리 자동 보정 — 등록증을 비춰 주세요</small></span></button>'
+      + '<button type="button" class="rk860s-way gal" data-rk860s-way="gal" aria-label="갤러리에서 고르기 — 피견인차 등록증"><span class="ic" aria-hidden="true">' + rk929bIco('gal', 'rkV860sGalWayG') + '</span><span><b>갤러리에서 고르기</b><small>이미 찍어 둔 등록증 사진 고르기</small></span></button>'
       + '</div>';
     document.body.appendChild(sh);
     return sh;
@@ -647,13 +661,9 @@
     if (sh) return sh;
     sh = document.createElement('div');
     sh.className = 'rk860s-sheet'; sh.id = 'rk860sMyCar'; sh.hidden = true;
-    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', '내 차 정보 — 피견인차 또는 가입하기');
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', '가입하기 — 초간편 가입');
     sh.innerHTML = '<div class="rk860s-card">'
-      + '<div class="rk860s-hd"><b>내 차 정보</b><button type="button" class="rk860s-x" data-rk860s-myclose="1" aria-label="닫기">✕</button></div>'
-      + '<div class="rk860s-2way" role="tablist" aria-label="내 차 정보 2방식">'
-      + '  <button type="button" role="tab" data-rk860s-mytab="towed">' + rk929bIco('tow', 'rkV860sTowTabG') + ' 피견인차</button>'
-      + '  <button type="button" role="tab" data-rk860s-mytab="join">' + rk929bIco('note', 'rkV860sNoteTabG') + ' 가입하기</button>'
-      + '</div>'
+      + '<div class="rk860s-hd"><b>가입하기</b><button type="button" class="rk860s-x" data-rk860s-myclose="1" aria-label="닫기">✕</button></div>'
       + '<div class="rk860s-body" id="rk860sMyInfo" hidden></div>'
       + '<div class="rk860s-body" id="rk860sMyJoin" hidden>'
       + '  <p class="rk860s-sub" id="rk860sJoinSub">연락처와 필수 개인정보 동의만 하면 끝 — 초간편 가입</p>'

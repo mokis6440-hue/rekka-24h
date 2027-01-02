@@ -326,6 +326,7 @@ html.rk940-on.rk71-min #chatPane#chatPane #rk71PlusPop .rk71-plus-item .rk71-plu
 }
 html.rk940-on.rk71-min #chatPane#chatPane #rk71PlusPop .rk71-plus-item .rk71-plus-ico .rk926-pem { font-size: 24px !important; line-height: 1 !important; display: block !important; }
 html.rk940-on.rk71-min #chatPane#chatPane #rk71PlusPop .rk71-plus-item .rk71-plus-ico svg { width: 26px !important; height: 26px !important; }
+html.rk940-on #rk71PlusPop .rk71-plus-ico .rk940-pico { display: block; width: 26px; height: 26px; }
 html.rk940-on.rk71-min #chatPane#chatPane #rk71PlusPop .rk940-ptx { display: flex !important; flex-direction: column !important; min-width: 0 !important; gap: 1px !important; text-align: left !important; flex: 1 1 auto !important; }
 html.rk940-on.rk71-min #chatPane#chatPane #rk71PlusPop .rk940-ptx b { font-size: 13.5px !important; font-weight: 900 !important; color: #0f172a !important; line-height: 1.2 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 html.rk940-on.rk71-min #chatPane#chatPane #rk71PlusPop .rk940-ptx small { font-size: 10.5px !important; font-weight: 700 !important; color: #64748b !important; line-height: 1.2 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }

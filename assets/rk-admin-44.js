@@ -310,7 +310,7 @@
     h += '<div class="rk44-su-hero rk44-su-body">';
     h += '<span class="rk44-mark">렉카연대</span>';
     h += '<h1 class="rk44-h1">초간편 가입</h1>';
-    h += '<p class="rk44-sub">연락처와 업종만 고르면 끝나요</p>';
+    h += '<p class="rk44-sub">연락처와 업종만 적거나 말하면 끝나요</p>';
     h += '</div>';
     h += '<div class="rk44-su-body">';
     h += '<div class="rk44-field"><label class="rk44-lb" for="rk44su-tel">연락처 <em>필수</em></label>';

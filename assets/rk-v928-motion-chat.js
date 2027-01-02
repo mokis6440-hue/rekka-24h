@@ -601,7 +601,12 @@
     roles.innerHTML = '<button type="button" class="rk928-role" role="tab" data-role="all" aria-selected="true">전체</button>'
       + '<button type="button" class="rk928-role" role="tab" data-role="tow" aria-selected="false">렉카 기사</button>'
       + '<button type="button" class="rk928-role" role="tab" data-role="cargo" aria-selected="false">화물차 기사</button>';
-    if (hd && hd.nextSibling) sec.insertBefore(roles, hd.nextSibling); else if (hd) sec.appendChild(roles); else sec.insertBefore(roles, sec.firstChild);
+    /* v940 (#260346) — 역할 탭은 기본 숨김(업종에 맞는 서류 자동 표시) · 관리자 모드 ON 에서만 «역할 전환» 접힘 버튼으로 연다 */
+    var rt = document.createElement('button');
+    rt.type = 'button'; rt.className = 'rk928-roles-toggle'; rt.id = 'rk928RolesToggle';
+    rt.setAttribute('aria-expanded', 'false'); rt.setAttribute('aria-label', '관리자 전용 — 역할 탭 펼치기·접기'); rt.textContent = '역할 전환';
+    if (hd && hd.nextSibling) sec.insertBefore(rt, hd.nextSibling); else if (hd) sec.appendChild(rt); else sec.insertBefore(rt, sec.firstChild);
+    if (hd && hd.nextSibling) sec.insertBefore(roles, rt.nextSibling); else if (hd) sec.appendChild(roles); else sec.insertBefore(roles, rt.nextSibling);
     var note = document.createElement('p'); note.className = 'rk928-role-note'; note.setAttribute('aria-live', 'polite');
     sec.insertBefore(note, roles.nextSibling);
     var cb = document.createElement('div'); cb.className = 'rk928-cargo-btns';
@@ -622,6 +627,14 @@
       stop(e);
       try { if (navigator.vibrate) navigator.vibrate(8); } catch (e0) {}
       setRole(b.getAttribute('data-role'), 'tap');
+    });
+    rt.addEventListener('click', function (e) {
+      stop(e);
+      var on = !sec.classList.contains('rk928-roles-open');
+      sec.classList.toggle('rk928-roles-open', on);
+      rt.setAttribute('aria-expanded', on ? 'true' : 'false');
+      rt.textContent = on ? '역할 접기' : '역할 전환';
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e0) {}
     });
     cb.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-rk928cargo]') : null; if (!b) return;

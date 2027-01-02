@@ -351,6 +351,16 @@ html:not([data-rk931-all="1"])[data-rk931-ind="medical"] #rkHubHubBody #rk927MyD
 /* 렉카 가입자 = 렉카 전용(«전체»·«화물차 기사» 탭 숨김) / 화물차 가입자 = 화물차 전용(«전체»·«렉카 기사» 탭 숨김) */
 html:not([data-rk931-all="1"])[data-rk931-ind="tow"] #rkHubHubBody #rk927MyDocs .rk928-roles,
 html:not([data-rk931-all="1"])[data-rk931-ind="cargo"] #rkHubHubBody #rk927MyDocs .rk928-roles{ display: none !important; }
+/* v940 (#260346) — «원터치 서류» 역할 탭(전체·렉카 기사·화물차 기사)은 기본 숨김: 업종 확정자는 자기 역할 서류를 자동 표시 · 관리자 모드 ON 에서만 «역할 전환» 버튼으로 펼침 */
+html body #rkHubHubBody #rk927MyDocs .rk928-roles{ display: none !important; }
+html body #rkHubHubBody #rk927MyDocs .rk928-roles-toggle{ display: none !important; }
+html[data-rk931-all="1"] body #rkHubHubBody #rk927MyDocs .rk928-roles-toggle{
+  display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+  width: max-content !important; height: 30px !important; margin: 6px 0 2px auto !important; padding: 0 11px !important;
+  border-radius: 10px !important; border: 1px solid #cbd5e1 !important; background: #f8fafc !important;
+  color: #475569 !important; font-size: 11.5px !important; font-weight: 800 !important; letter-spacing: -.2px;
+}
+html[data-rk931-all="1"] body #rkHubHubBody #rk927MyDocs.rk928-roles-open .rk928-roles{ display: grid !important; }
 
 /* ══ ⑤-b 옛 이모지 자리에 들어간 컬러 인라인 SVG(.rk931b) 정렬 — 잘림 0 ══════ */
 .rk931b{ display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: 0 0 auto; }

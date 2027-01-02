@@ -511,7 +511,10 @@ html[data-rk860s] body #rk819Host .r819-big[data-r819big="own"].rk860s-focus{
 .rk860s-sheet .rk860s-way.gal{ border-color: #fcd34d !important; background: #fef3c7 !important; color: #92400e !important; }
 .rk860s-sheet .rk860s-way b{ display: block !important; font-size: 16px !important; font-weight: 900 !important; }
 .rk860s-sheet .rk860s-way small{ display: block !important; font-size: 11.5px !important; font-weight: 800 !important; opacity: .82; }
-.rk860s-sheet .rk860s-way .ic{ flex: 0 0 auto; font-size: 22px !important; line-height: 1 !important; }
+.rk860s-sheet .rk860s-way .ic{ flex: 0 0 auto; width: 34px !important; height: 34px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+.rk860s-sheet .rk860s-way .ic .rk929b-ico{ width: 34px !important; height: 34px !important; }
+#rk860sTowedInfo .rk860s-ti-btns button .rk860s-ti-ic{ display: inline-flex; width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+#rk860sTowedInfo .rk860s-ti-btns button .rk860s-ti-ic .rk929b-ico{ width: 16px; height: 16px; }
 
 /* 내 차 정보 — 피견인차 / 가입하기 2방식 */
 .rk860s-sheet .rk860s-2way{ display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
