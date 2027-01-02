@@ -117,7 +117,8 @@ html[data-rk67="1"] #rk914HomeAll { display: none !important; }
 #rk101Vault #rk101AddPop button { font-size: 16px !important; min-height: 52px !important; }
 
 /* ══ 154. 접수 마법사(#rk67) — 지도 3 : 버튼·안내 7 꽉 채우기 ═══════════════ */
-html[data-rk67="1"] body #rk67 #rk67Card {
+/* 300번 — 지도 100%(data-rk907-map) 로 접힌 동안은 카드를 펼치지 않는다 (rk-v907-dispatch.css 지도 모드 규칙이 이기게) */
+html[data-rk67="1"]:not([data-rk907-map="1"]) body #rk67 #rk67Card {
   top: 30vh !important; bottom: 0 !important; height: 70vh !important; max-height: none !important;
   padding: 14px 14px calc(78px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important; flex-direction: column !important; box-sizing: border-box !important;
