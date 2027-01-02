@@ -1,4 +1,4 @@
-/* v942e-app.js — v942e 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
+/* v942f-app.js — v942f 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -43869,8 +43869,10 @@
     var admOn = false; try { admOn = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm) {}
     if (body.classList.contains('rk929b-admtop') !== admOn) body.classList.toggle('rk929b-admtop', admOn);   /* v929b — CSS flex order: 관리자 배지·메뉴를 맨 위로 */
     var seq = [];
-    /* v929b (254번) — 관리자 모드 ON 일 때만 «관리자 모드 켜짐 · 잠그기» + «관리자 전용 메뉴» 를 맨 위 1번 자리로 (일반 고객 화면은 그대로 숨김) */
-    if (admOn) { if (admBox) seq.push(admBox); if (admMenu) seq.push(admMenu); }
+    /* v929b (254번) → v942f (312번): «관리자 모드» 박스는 잠금 상태에서도 맨 위 1번 자리 · 관리자 ON 이면 그 바로 아래 «관리자 전용 메뉴» */
+    /* v942f (312번) — «관리자 모드» 박스는 잠금 상태에서도 내 정보 맨 위 1번 자리(고정 신분증 카드 바로 아래 · 첫 화면) */
+    if (admBox) seq.push(admBox);
+    if (admOn && admMenu) seq.push(admMenu);
     if (myDocs927) seq.push(myDocs927);
     seq.push(conn);
     if (v924) seq.push(v924);
@@ -51778,7 +51780,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
    · 10) 바로출동 지도 © OpenStreetMap 표기를 상단 알약 줄 아래로 실측 배치
    · 11) 홈택스 (선택 · 사업자) 7번째 상태등 박스 클릭 → 안내창 / 연결 상태등
    · 12) 가입 미연결 패스 + 제한 안내 문구 상시 노출
-   · S1) 내 정보 맨 아래 🔐 관리자 들어가기 / 🔓 관리자 모드 켜짐 · 잠그기 (기존 관리자 키 검증 재사용)
+   · S1) v942f — 내 정보 맨 위 «눈에 띄는 [관리자 모드] 박스»(잠금 상태에서도 항상 표시 · 누르면 4자리 비밀번호 → 즉시 관리자 ON)
+          + 24시간 유지(rk_admin_until_v1) · 24시간 지나면 자동 잠금 · 잠그기 즉시 잠금 (지시 #264504 · #264517)
    · S4) 카메라 스트림 ended/빈 스트림 → 자동 getUserMedia 재요청 복구(cam_no_stream 방지)
    검증용: window.__rkV925 = { ver, state(), hometaxModal(), closeHtModal(), cleanHomeTalk(), camTick() } */
 (function () {
@@ -51786,7 +51789,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   if (window.__rkV925 && window.__rkV925.ver === '925') return;
 
   var VER = '925';
-  var S = { ticks: 0, clicks: {}, camRecover: 0, voiceReturns: 0, adminUnlocks: 0, adminFails: 0, adminLocks: 0, homeTalkCleaned: 0, errors: [] };
+  var S = { ticks: 0, clicks: {}, camRecover: 0, voiceReturns: 0, adminUnlocks: 0, adminFails: 0, adminLocks: 0, adminAutoLocks: 0, adminLegacyInits: 0, homeTalkCleaned: 0, errors: [] };
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function q(sel, r) { try { return (r || document).querySelector(sel); } catch (e) { return null; } }
@@ -51904,24 +51907,77 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     S1. 내 정보 맨 아래(보안 안내 줄 바로 위) — 🔐 관리자 들어가기 / 🔓 관리자 모드 켜짐 · 잠그기
-     · 비밀번호 숫자는 화면에 절대 노출하지 않는다(type=password · 코드에 PIN 하드코딩 없음)
-     · 기존 관리자 키 검증(rk_admin_key_v1 · __rk909Admin.state().admin)을 그대로 재사용
+     S1. «내 정보» 맨 위 — 눈에 띄는 [관리자 모드] 박스 (v942f · 지시 #264504)
+     · 잠금(비관리자) 상태에서도 항상 보인다: 큰 자물쇠 SVG + «관리자 모드» + «비밀번호 4자리로 열기 · 비용·청구·설정» + ›
+     · 누르면 그 자리에서 비밀번호 칸(type=password · 숫자 노출 0) → 4984 확인 → 즉시 관리자 ON(«관리자 전용 메뉴» 등장)
+     · 잠금 상태에서는 버튼만 보이고 관리자 메뉴·비용·매출·청구 데이터는 절대 노출·로드하지 않는다(isAdminNow 격리 유지)
+     · 기존 진입로도 그대로: 5연타 · ?admin=1 · 전체 메뉴 🔒 관리자 · 음성 «관리자 열어줘»
      ══════════════════════════════════════════════════════════════════════════ */
   function isAdminNow() { try { return !!(window.__rk909Admin && window.__rk909Admin.state().admin); } catch (e) { return false; } }
   var RKIC = { lock: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#1d4ed8"/><rect x="6.2" y="10.6" width="11.6" height="8.2" rx="2.4" fill="#fff"/><path d="M8.8 10.6V8.8a3.2 3.2 0 0 1 6.4 0v1.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>', unlock: '<svg class="rk931b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="6" fill="#22c55e"/><rect x="6.2" y="10.6" width="11.6" height="8.2" rx="2.4" fill="#fff"/><path d="M8.8 10.6V8.8a3.2 3.2 0 0 1 6.2-1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>' };
+  /* v942f — 관리자 세션 24시간 (지시 #264517 «한 번 접속하면 24시간 · 열어놔»)
+     · 4984 확인 성공 시각을 rk_admin_until_v1 = now + 24h 로 저장 → 앱을 닫았다 열거나 새로고침해도 유지
+     · 24시간이 지나면 자동 잠금(rk_admin_key_v1 · rk_admin_until_v1 · rk_admin_device_v1 삭제 → 잠금 상태 복귀)
+     · «잠그기» = 즉시 잠금(같은 키 삭제) · until 없는 기존 rk_admin_key_v1==='4984' 세션은 최초 1회 now + 24h 로 초기화 */
+  var ADMIN_KEY = 'rk_admin_key_v1', ADMIN_UNTIL = 'rk_admin_until_v1', ADMIN_DEV = 'rk_admin_device_v1';
+  var ADMIN_TTL = 24 * 60 * 60 * 1000;
+  var ASESS = { legacyInit: 0, autoLocks: 0, last: null };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function adminUntilMs() { var v = Number(lsGet(ADMIN_UNTIL) || 0); return (isFinite(v) && v > 0) ? v : 0; }
+  function adminSessionSet(ms) { var u = (ms || now()) + ADMIN_TTL; lsSet(ADMIN_UNTIL, String(u)); return u; }
+  function adminSessionClear(by) {
+    lsDel(ADMIN_KEY); lsDel(ADMIN_UNTIL); lsDel(ADMIN_DEV);
+    try { if (window.__talk && window.__talk.state) window.__talk.state.adminUnlocked = false; } catch (e1) {}
+    ASESS.last = { by: by || 'lock', at: now() };
+    return true;
+  }
+  function adminLockedUi() {
+    try { var card = id('rk909AdminMenu'); if (card && card.parentNode) card.parentNode.removeChild(card); } catch (e0) {}
+    try { var sit = id('rk907SitCard'); if (sit) sit.style.display = 'none'; } catch (e1) {}
+    try { if (window.__rk909Admin && typeof window.__rk909Admin.build === 'function') window.__rk909Admin.build(); } catch (e2) {}
+    try { if (window.__rk916 && typeof window.__rk916.order === 'function') window.__rk916.order(); } catch (e3) {}
+    paintAdminBox();
+  }
+  /* 매 tick — 24시간이 지났으면 자동 잠금 · until 없는 기존 세션은 최초 1회 now + 24h 로 초기화 */
+  function adminSessionCheck() {
+    try {
+      var t = now();
+      var key = lsGet(ADMIN_KEY);
+      var until = adminUntilMs();
+      var on = isAdminNow() || key === '4984';
+      if (!on) {
+        /* 다른 잠그기 경로(전체 메뉴 · 관리자 실행 등)로 잠긴 뒤 남은 만료 시각은 정리 — 다음 해제가 바로 새 24시간으로 시작 */
+        if (until) lsDel(ADMIN_UNTIL);
+        return false;
+      }
+      if (!until) {
+        until = adminSessionSet(t);
+        S.adminLegacyInits++; ASESS.legacyInit++;
+        ASESS.last = { by: 'legacy-init', at: t, until: until };
+        return false;
+      }
+      if (t >= until) {
+        adminSessionClear('expired');
+        S.adminAutoLocks++; ASESS.autoLocks++;
+        try { window.__rk925Admin = { ok: false, expired: true, at: t }; } catch (e0) {}
+        adminLockedUi();
+        return true;
+      }
+    } catch (e) { logErr('adminSession', e); }
+    return false;
+  }
   function buildAdminBox() {
     var body = id('rkHubHubBody'); if (!body) return false;
     var box = id('rk925AdminBox');
-    /* v938 — 손님(비관리자) «내 정보»에는 「관리자 들어가기」 버튼·비밀번호 칸을 만들지 않는다.
-       사장님 진입로는 그대로: 전체 메뉴 🔒 관리자(PIN 4984) · ?admin=1 · «내 정보» 제목 5연타 · 음성 «관리자 열어줘» */
-    if (!isAdminNow()) {
-      if (box && box.parentNode) box.parentNode.removeChild(box);
-      return false;
-    }
     if (!box) {
-      box = document.createElement('div'); box.id = 'rk925AdminBox';
-      box.innerHTML = '<button type="button" id="rk925AdminBtn" aria-label="관리자 들어가기 — 비밀번호 확인">' + RKIC.lock + '<span>관리자 들어가기</span></button>'
+      box = document.createElement('div'); box.id = 'rk925AdminBox'; box.className = 'rk925-admbox';
+      box.innerHTML = '<button type="button" id="rk925AdminBtn" class="rk925-admcard" aria-label="관리자 모드 — 비밀번호 4자리로 열기">'
+        + '<span class="rk925-adm-ic" id="rk925AdminIc" aria-hidden="true">' + RKIC.lock + '</span>'
+        + '<span class="rk925-adm-tx"><b id="rk925AdminLb">관리자 모드</b><em id="rk925AdminSub">비밀번호 4자리로 열기 · 비용·청구·설정</em></span>'
+        + '<span class="rk925-adm-go" aria-hidden="true">›</span>'
+        + '</button>'
         + '<div id="rk925AdminPanel" hidden role="group" aria-label="관리자 비밀번호 확인">'
         +   '<input id="rk925AdminPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="관리자 비밀번호 4자리" placeholder="••••">'
         +   '<button type="button" id="rk925AdminGo">확인</button>'
@@ -51932,21 +51988,15 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       box.addEventListener('keydown', function (e) {
         if (!e) return;
         if (e.key === 'Enter' && e.target && e.target.id === 'rk925AdminPw') { try { e.preventDefault(); } catch (e0) {} adminConfirm(); }
-        if (e.key === 'Escape') { var p = id('rk925AdminPanel'); if (p) p.hidden = true; }
+        if (e.key === 'Escape') {
+          var p = id('rk925AdminPanel'); if (p) p.hidden = true;
+          var i = id('rk925AdminPw'); if (i) i.value = '';
+          var m = id('rk925AdminMsg'); if (m) { m.textContent = ''; m.classList.remove('is-ok'); }
+        }
       });
     }
-    /* v929b (254번) — 관리자 모드 ON 이면 «관리자 모드 켜짐 · 잠그기» 배지를 내 정보 맨 위 1번 자리로 */
-    if (isAdminNow()) {
-      if (box.parentNode !== body || body.firstElementChild !== box) body.insertBefore(box, body.firstChild);
-      return true;
-    }
-    var note = null;
-    try { note = q(':scope > .rk101-pnote', body); } catch (e) { note = null; }
-    if (note) {
-      if (box.parentNode !== body || box.nextElementSibling !== note) body.insertBefore(box, note);
-    } else if (box.parentNode !== body || body.lastElementChild !== box) {
-      body.appendChild(box);
-    }
+    /* 잠금이든 관리자 ON이든 — 내 정보 본문 맨 위 1번 자리(고정 신분증 카드 바로 아래 · 스크롤 0 첫 화면) */
+    if (box.parentNode !== body || body.firstElementChild !== box) body.insertBefore(box, body.firstChild);
     return true;
   }
   function paintAdminBox() {
@@ -51954,12 +52004,16 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var adm = isAdminNow();
     var btn = id('rk925AdminBtn');
     if (btn) {
-      var lb = adm ? '관리자 모드 켜짐 · 잠그기' : '관리자 들어가기';
+      var lb = adm ? '관리자 모드 켜짐 · 잠그기' : '관리자 모드';
+      var sub = adm ? '24시간 유지 · 자동 잠금' : '비밀번호 4자리로 열기 · 비용·청구·설정';
       var icn = adm ? RKIC.unlock : RKIC.lock;
-      if (btn.getAttribute('data-icn') !== icn) { btn.setAttribute('data-icn', icn); btn.innerHTML = icn + '<span>' + lb + '</span>'; }
-      else { var sp0 = btn.querySelector('span'); if (sp0 && sp0.textContent !== lb) sp0.textContent = lb; }
+      var icEl = id('rk925AdminIc');
+      if (icEl && icEl.getAttribute('data-icn') !== icn) { icEl.setAttribute('data-icn', icn); icEl.innerHTML = icn; }
+      var lbEl = id('rk925AdminLb'); if (lbEl && lbEl.textContent !== lb) lbEl.textContent = lb;
+      var subEl = id('rk925AdminSub'); if (subEl && subEl.textContent !== sub) subEl.textContent = sub;
       if (btn.classList.contains('is-admin') !== adm) btn.classList.toggle('is-admin', adm);
-      var al = adm ? '관리자 모드 켜짐 — 눌러서 잠그기' : '관리자 들어가기 — 비밀번호 확인';
+      if (box.classList.contains('is-admin') !== adm) box.classList.toggle('is-admin', adm);
+      var al = adm ? '관리자 모드 켜짐 — 눌러서 잠그기' : '관리자 모드 — 비밀번호 4자리로 열기';
       if (btn.getAttribute('aria-label') !== al) btn.setAttribute('aria-label', al);
     }
     if (adm) { var panel = id('rk925AdminPanel'); if (panel && !panel.hidden) panel.hidden = true; }
@@ -51973,7 +52027,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       if (!p) return;
       p.hidden = !p.hidden;
       if (m) { m.textContent = ''; m.classList.remove('is-ok'); }
-      if (inp && !p.hidden) { try { inp.value = ''; inp.focus(); } catch (e1) {} }
+      if (inp && !p.hidden) { try { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (e1b) {} }, 0); } catch (e1) {} }
       S.clicks.adminOpen = (S.clicks.adminOpen || 0) + 1;
       return;
     }
@@ -52002,7 +52056,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       try { if (prev == null) localStorage.removeItem('rk_admin_key_v1'); else localStorage.setItem('rk_admin_key_v1', prev); } catch (e3) {}
       try { if (window.__rk909Admin && typeof window.__rk909Admin.build === 'function') window.__rk909Admin.build(); } catch (e4) {}
       if (m) m.textContent = '비밀번호가 맞지 않아요. 다시 확인해 주세요.';
-      try { inp.value = ''; inp.focus(); } catch (e5) {}
+      try { inp.value = ''; setTimeout(function () { try { inp.focus(); } catch (e5b) {} }, 0); } catch (e5) {}
       S.adminFails++;
       try { window.__rk925Admin = { ok: false, at: now() }; } catch (e6) {}
       return false;
@@ -52011,7 +52065,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     if (m) m.textContent = '';
     try { inp.value = ''; } catch (e7) {}
     var p = id('rk925AdminPanel'); if (p) p.hidden = true;
-    try { window.__rk925Admin = { ok: true, at: now() }; } catch (e8) {}
+    var until = adminSessionSet(now());               /* v942f — 이 순간부터 24시간 유지 */
+    try { window.__rk925Admin = { ok: true, at: now(), until: until }; } catch (e8) {}
     unlockAdminUi(0);
     paintAdminBox();
     return true;
@@ -52028,23 +52083,17 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     try { card.hidden = false; } catch (e2) {}
     var hd = card.querySelector('.rk916-foldhd');
     if (hd && !card.classList.contains('is-open')) { try { hd.click(); } catch (e3) {} }
-    if (card.classList.contains('is-open') || tryN === 0) { try { card.scrollIntoView({ block: 'center' }); } catch (e4) {} }
+    if (card.classList.contains('is-open') || tryN === 0) { try { var hb = id('rkHubHubBody'); if (hb) hb.scrollTop = 0; } catch (e4) {} }   /* v942f — 맨 위 «관리자 모드 켜짐 · 잠그기» 배지 + 관리자 전용 메뉴가 첫 화면에 보이게 */
     try { if (window.__rk909Admin && typeof window.__rk909Admin.build === 'function') window.__rk909Admin.build(); } catch (e5) {}
     try { if (window.__rk910 && typeof window.__rk910.layout === 'function') window.__rk910.layout(); } catch (e6) {}
     /* 흔덕·순서 적용이 늦게 끝나는 경우까지 — 펼쳐질 때까지 몇 번 더 */
     if (tryN < 14 && (!hd || !card.classList.contains('is-open'))) setTimeout(function () { unlockAdminUi(tryN + 1); }, 180);
   }
   function adminLock() {
-    try { localStorage.removeItem('rk_admin_key_v1'); } catch (e0) {}
+    adminSessionClear('user');                          /* v942f — 잠그기 = 즉시 잠금(key · until · device 삭제) */
     S.adminLocks++; S.clicks.adminLock = (S.clicks.adminLock || 0) + 1;
-    try { if (window.__talk && window.__talk.state) window.__talk.state.adminUnlocked = false; } catch (e1) {}
     try { window.__rk925Admin = { ok: false, lockedByUser: true, at: now() }; } catch (e2) {}
-    setTimeout(function () {
-      try { var card = id('rk909AdminMenu'); if (card) card.style.display = 'none'; } catch (e3) {}
-      try { var sit = id('rk907SitCard'); if (sit) sit.style.display = 'none'; } catch (e4) {}
-      try { if (window.__rk909Admin && typeof window.__rk909Admin.build === 'function') window.__rk909Admin.build(); } catch (e5) {}
-      paintAdminBox();
-    }, 60);
+    setTimeout(adminLockedUi, 60);
     setTimeout(paintAdminBox, 500);
     setTimeout(paintAdminBox, 1200);
   }
@@ -52185,14 +52234,28 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   }, true);
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) setTimeout(function () { cleanHomeTalk(); }, 150);   /* v942 — camTick 복구 루프 삭제 */
+    if (!document.hidden) setTimeout(function () { cleanHomeTalk(); adminSessionCheck(); }, 150);   /* v942 — camTick 복구 루프 삭제 */
   });
-  window.addEventListener('pageshow', function () { /* v942 — camTick 복구 루프 삭제 */ });
+  window.addEventListener('pageshow', function () { try { adminSessionCheck(); } catch (ePs) {} });
+  /* v942f — 관리자 비밀번호 패널이 열려 있으면 Escape 는 패널부터 닫는다(LIFO · 내 정보 화면은 안 닫힘)
+     window 캡처 단계 = 내 정보의 document 캡처 Escape 핸들러보다 먼저 실행 */
+  window.addEventListener('keydown', function (e) {
+    try {
+      if (!e || e.key !== 'Escape') return;
+      var p = id('rk925AdminPanel');
+      if (!p || p.hidden) return;
+      e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+      p.hidden = true;
+      var i = id('rk925AdminPw'); if (i) i.value = '';
+      var m = id('rk925AdminMsg'); if (m) { m.textContent = ''; m.classList.remove('is-ok'); }
+    } catch (e0) {}
+  }, true);
 
   function tick() {
     S.ticks++;
     try { cleanHomeTalk(); } catch (e0) {}
     try { armHiddenAdminEntry(); } catch (e0b) {}
+    try { adminSessionCheck(); } catch (e0a) {}
     try { if (id('rkHubHubBody')) { buildAdminBox(); paintAdminBox(); } } catch (e1) {}
     try { syncGonowAttr(); } catch (e2) {}
     try { syncFlowNotice(); } catch (e3) {}
@@ -52246,6 +52309,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         admin: adm, hometax: ht, camRecover: S.camRecover, voiceReturns: S.voiceReturns,
         homeTalkCleaned: S.homeTalkCleaned, adminUnlocks: S.adminUnlocks, adminFails: S.adminFails, adminLocks: S.adminLocks,
         adminBox: !!id('rk925AdminBox'), adminBtn: (id('rk925AdminBtn') || {}).textContent || '',
+        adminUntil: adminUntilMs(), adminTtlMs: ADMIN_TTL, adminAutoLocks: S.adminAutoLocks, adminLegacyInits: S.adminLegacyInits,
+        adminSession: ASESS.last, adminKeyOn: lsGet(ADMIN_KEY) === '4984',
         adminPanelOpen: !!(id('rk925AdminPanel') && !id('rk925AdminPanel').hidden),
         adminMenu: card ? { vis: vis(card), open: card.classList.contains('is-open'), has918: !!id('rkV918AdminBtn') } : null,
         hometaxModal: !!(id('rk925HtModal') && !id('rk925HtModal').hidden),
@@ -52261,7 +52326,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       };
     },
     hometaxModal: openHt, closeHtModal: closeHt,
-    cleanHomeTalk: cleanHomeTalk, camTick: camTick
+    cleanHomeTalk: cleanHomeTalk, camTick: camTick,
+    adminSessionCheck: adminSessionCheck
   };
 })();
 
@@ -53729,7 +53795,15 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       var have = id('rk927MyDocs');
       /* v929b (254번) — 관리자 모드 ON 이면 «관리자 전용 메뉴» 가 맨 위 1번 자리(순서는 v916 orderCards916 이 소유) → 여기서 맨 앞으로 당기지 않는다 */
       var admOn = false; try { admOn = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm) {}
-      if (have) { if (!admOn && body0.firstElementChild !== have) { try { body0.insertBefore(have, body0.firstElementChild); } catch (eMv) {} } return; }
+      /* v942f (312번) — «관리자 모드» 박스(#rk925AdminBox)가 잠금 상태에서도 맨 위 1번 자리 → 그 바로 뒤에 둔다 */
+      if (have) {
+        if (!admOn) {
+          var top0 = body0.firstElementChild;
+          if (top0 && top0.id === 'rk925AdminBox') { if (top0.nextElementSibling !== have) { try { body0.insertBefore(have, top0.nextElementSibling); } catch (eMv0) {} } }
+          else if (top0 !== have) { try { body0.insertBefore(have, top0); } catch (eMv) {} }
+        }
+        return;
+      }
       var body = body0;
       var sec = document.createElement('section');
       sec.id = 'rk927MyDocs'; sec.className = 'rk101-pcard rk927-docs';
@@ -53754,7 +53828,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       var first = body.firstElementChild;
       var admOn2 = false; try { admOn2 = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm2) {}
       if (admOn2) { body.appendChild(sec); }
-      else if (first) body.insertBefore(sec, first); else body.appendChild(sec);
+      else if (first && first.id === 'rk925AdminBox') { body.insertBefore(sec, first.nextElementSibling || null); }
+      else if (first && first.id !== 'rk909AdminMenu') body.insertBefore(sec, first); else body.appendChild(sec);
       sec.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-rk927doc]') : null;
         if (!t) return;

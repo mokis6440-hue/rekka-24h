@@ -1259,8 +1259,10 @@
     var admOn = false; try { admOn = !!(window.__rk909Admin && window.__rk909Admin.state && window.__rk909Admin.state().admin); } catch (eAdm) {}
     if (body.classList.contains('rk929b-admtop') !== admOn) body.classList.toggle('rk929b-admtop', admOn);   /* v929b — CSS flex order: 관리자 배지·메뉴를 맨 위로 */
     var seq = [];
-    /* v929b (254번) — 관리자 모드 ON 일 때만 «관리자 모드 켜짐 · 잠그기» + «관리자 전용 메뉴» 를 맨 위 1번 자리로 (일반 고객 화면은 그대로 숨김) */
-    if (admOn) { if (admBox) seq.push(admBox); if (admMenu) seq.push(admMenu); }
+    /* v929b (254번) → v942f (312번): «관리자 모드» 박스는 잠금 상태에서도 맨 위 1번 자리 · 관리자 ON 이면 그 바로 아래 «관리자 전용 메뉴» */
+    /* v942f (312번) — «관리자 모드» 박스는 잠금 상태에서도 내 정보 맨 위 1번 자리(고정 신분증 카드 바로 아래 · 첫 화면) */
+    if (admBox) seq.push(admBox);
+    if (admOn && admMenu) seq.push(admMenu);
     if (myDocs927) seq.push(myDocs927);
     seq.push(conn);
     if (v924) seq.push(v924);
