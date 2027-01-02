@@ -93,7 +93,7 @@
   {
    "bundle": "assets/bundle/v942h-core.js",
    "kind": "js",
-   "bytes": 5803792,
+   "bytes": 5806205,
    "count": 89,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -218,7 +218,7 @@
   {
    "bundle": "assets/bundle/v942h-app.js",
    "kind": "js",
-   "bytes": 4171623,
+   "bytes": 4176479,
    "count": 83,
    "sources": [
     "assets/rk-v860z.js?v=929",
@@ -309,7 +309,7 @@
   {
    "bundle": "assets/bundle/v942h-tail.css",
    "kind": "css",
-   "bytes": 1916217,
+   "bytes": 1920418,
    "count": 86,
    "sources": [
     "assets/rk-v860z.css?v=860z",

@@ -486,6 +486,55 @@ html[data-rk846-theme="night"][data-rk321-eq="1"].rko-hometalk:not(.rk71-min) bo
   box-shadow:0 4px 10px -4px rgba(0,0,0,.5) !important;
 }
 
+/* ── ⑤-c-2 v943b (345 스티어링 #267390) — rk71-min 간편 톡방에서도 음성 활성 시 v942g 와 같은
+   «● LIVE · 초시계 · 가로 3줄 둥근 막대바(코랄레드·민트시안·퍼플)» 를 보여 준다.
+   · 배경(밝은 회색 바)·[+]·저장 서랍 등 rk71-min 모양은 그대로, 가운데 글자칸(#typeWrap)만 이퀄라이저로 바뀐다
+   · 빨간 마이크(#b91c1c)는 라이브 중에도 그대로 유지(rk-v939-ux.css) */
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk321Eq.rk321-eq{
+  display:flex !important; flex:1 1 auto; min-width:0; height:44px; max-width:100%; order:1;
+  align-items:center; justify-content:center; gap:6px;
+  padding:0 2px; box-sizing:border-box; position:relative; z-index:4;
+  font-family:'RK Pretendard','Pretendard','Noto Sans KR',system-ui,sans-serif;
+  letter-spacing:-.2px; white-space:nowrap; pointer-events:none;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #typeWrap.tr-typewrap,
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk939Elapsed{
+  display:none !important;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-live{
+  display:inline-flex; align-items:center; gap:4px; flex:0 0 auto;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-dot{
+  display:block; width:9px; height:9px; border-radius:50%; flex:0 0 auto;
+  background:#FF5E6C !important;
+  box-shadow:0 0 0 3px rgba(255,94,108,.18), 0 0 8px rgba(255,94,108,.55);
+  animation:rk321Pulse 1.15s ease-in-out infinite;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-live b{
+  font-size:12px; font-weight:900; letter-spacing:.4px; line-height:1; color:#e11d48;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-time{
+  font-size:14.5px; font-weight:800; line-height:1; color:#0b2d4d;
+  font-variant-numeric:tabular-nums; letter-spacing:0; flex:0 0 auto; min-width:30px;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars{
+  display:flex; flex-direction:column; justify-content:center; gap:3px;
+  width:clamp(44px, 19vw, 84px); height:30px; flex:0 1 auto; min-width:0;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars i{
+  display:block; height:6px; border-radius:999px; width:100%;
+  transform-origin:left center; transform:scaleX(.35); will-change:transform;
+}
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars .rk321-b1{ background:#F16C78; }
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars .rk321-b2{ background:#3CC5B4; }
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars .rk321-b3{ background:#A864E8; }
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars:not(.is-analyser) .rk321-b1{ animation:rk321W1 1.06s ease-in-out infinite alternate; }
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars:not(.is-analyser) .rk321-b2{ animation:rk321W2 .86s ease-in-out -.24s infinite alternate; }
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars:not(.is-analyser) .rk321-b3{ animation:rk321W3 1.24s ease-in-out -.5s infinite alternate; }
+html[data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-bars.is-analyser i{ animation:none !important; }
+html[data-rk846-theme="night"][data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-time{ color:#eaf3ff; }
+html[data-rk846-theme="night"][data-rk321-eq="1"].rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .rk321-eq .rk321-live b{ color:#ff7b87; }
+
 /* ── ⑥ 338번 ① 상단 여백 축소 — 상단 버튼 줄(● 새 버전 · 🚗 드라이브 · ≡ 전체) 아래 빈 공간 최소화 ──
    · 대화방(html.rko-hometalk:not(.rk71-min))만 — 홈·rk71-min 미니멀 방·다른 화면 무변경
    · 상단 앱 영역 40 → 34px · 손잡이 띠 10 → 2px → 채팅 상단 50 → 36px (위로 14px 알차게 올라옴)

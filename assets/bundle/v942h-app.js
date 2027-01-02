@@ -41598,6 +41598,8 @@
     if (/(잠김|잠겼|차키|열쇠|스마트키|키를|키가|문이안열|시동키)/.test(t)) return '잠금해제';
     if (/(전복|구난|수렁|고립|끼었|끼어|빠졌|빠져|진흙|도랑|논두렁|개천)/.test(t)) return '구난';
     if (/(견인|긴출|끌어|끌고|옮겨|옮기)/.test(t)) return '견인';
+    /* v943b (345 P1#6 · 316번) — «고장» 은 '정비' 로 분류(구체 증상이 있으면 그쪽이 우선) */
+    if (/고장/.test(t)) return '정비';
     return '';
   }
   function parseSymLoose(s) {
@@ -41608,6 +41610,39 @@
     if (/(정비|고장|수리|점검|엔진|브레이크|경고등|작동|안\s*움직|못\s*움직|먹통)/.test(t)) return '정비';
     if (/(기타|그냥|아무거나)/.test(t)) return '기타';
     return '';
+  }
+
+  /* v943b (345 P1#6 · 316번) — 문장 안의 위치(«안산 부곡동이야» · «부곡동에 있어» · «위치는 안산 부곡동») 유지 */
+  var PLACE_SUF = /(?:동|읍|면|리|구|시|군|로|길|역|IC|JC|TG|근처|주변|부근|앞)$/;
+  function placeFromText(s) {
+    var raw = clean(s);
+    if (!raw) return '';
+    var parts = raw.split(/[.!?。！？\n]+/);
+    for (var i = 0; i < parts.length; i++) {
+      var p = clean(parts[i]);
+      if (!p) continue;
+      var m = p.match(/위치(?:는|가)?\s*(.+)$/) || p.match(/(.+?)\s*(?:이야|이에요|예요|입니다|이야요|이지|인데|쪽이야|근처야)$/) || p.match(/(.+?)\s*(?:에\s*(?:있어|있어요|있습니다|계셔|계세요|있음)|근처|쪽)$/);
+      if (!m) continue;
+      var w = clean(m[1]).replace(/^(?:지금|현재|여기|나는|난|내가|나|저|제)\s+/, '').replace(/\s*(?:에|에서|쪽|근처)$/, '').trim();
+      if (!w || w.length < 2 || w.length > 20) continue;
+      if (/(고장|접수|차량|타이어|펑크|사고|배터리|견인|구난|시동)/.test(w)) continue;
+      if (PLACE_SUF.test(w)) return w;
+    }
+    return '';
+  }
+  /* v943b (345 P1#6 · 316번) — 고객 고장 접수 4항목 글자 카드(현재 위치 · 차량 번호(필수) · 연락처(필수) · 고장/이상 유무) */
+  function card316Reply(s, m) {
+    var pl = clean((m && m.place) || '');
+    return [
+      '«' + clean(s).slice(0, 40) + '» — 고장 접수로 알아들었어요.',
+      '',
+      '현재 위치: ' + (pl || '현재 위치(GPS) 기준으로 안내'),
+      '차량 번호(필수): —',
+      '연락처(필수): —',
+      '고장/이상 유무: 고장',
+      '',
+      '출동 접수 도와드릴까요?'
+    ].join('\n');
   }
 
   /* 첫 진입 — «내 차 고장났어» · «타이어 펑크 났어» · «차가 안 움직여» · «시동이 안 걸려» 등 넓게 잡기 */
@@ -41630,7 +41665,7 @@
       if (!/^(타이어\s*펑크|펑크|사고|방전|배터리|견인|기름|잠김|구난|고장)(이야|이에요|예요|입니다)?$/.test(s.replace(/^(레키야|레키|렉키야|렉키)[,]?\s*/, ''))) return null;
     }
     if (!hasVerb && /(뭐야|뭐지|뭔가요|뭐예요|왜|어떻게|어떤|원인|방법|알려|안내|궁금|차이|의미|뜻|언제|어디서|어디야|어디예요|되나요|되냐|할까|싶어|싶다)/.test(t)) return null;
-    return { sym: sym, vague: !!vague, text: s };
+    return { sym: sym, vague: !!vague, text: s, place: placeFromText(s) };
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -42234,12 +42269,17 @@
       /* ③ 처음 시작 — «내 차 고장났어» 등 */
       var m = matchStart(s);
       if (m) {
-        D = { step: '', sym: '', symLabel: '', mode: '', phone: '', model: '', plate: '', tries: 0, at: now() };
+        D = { step: '', sym: '', symLabel: '', mode: '', phone: '', model: '', plate: '', place: '', tries: 0, at: now() };
         var res;
-        if (m.sym) res = startConfirm(m.sym);
+        if (m.sym === '정비') {
+          /* v943b (345 P1#6 · 316번) — 고객 고장 접수: 4항목 글자 카드(현재 위치 · 차량 번호(필수) · 연락처(필수) · 고장/이상 유무)
+             + 문장 안의 위치(«안산 부곡동») 유지 + 다음 수순 논스톱 */
+          D.sym = '정비'; D.symLabel = SYM_LB['정비']; D.place = m.place || ''; D.step = 'ask_confirm';
+          res = { reply: card316Reply(s, m), intent: 'dispatch913', command: 'ask_confirm', card: 'rk316' };
+        } else if (m.sym) res = startConfirm(m.sym);
         else { D.step = 'ask_sym'; res = { reply: askSymFor(s), intent: 'dispatch913', command: 'ask_sym' }; }
         S.lastReply = res.reply; S.lastAct = res.command || '';
-        try { window.__rk913Start = { text: s, sym: m.sym || '', vague: !!m.vague, at: now() }; } catch (e0) {}
+        try { window.__rk913Start = { text: s, sym: m.sym || '', vague: !!m.vague, place: m.place || '', card: (m.sym === '정비') ? 'rk316' : '', at: now() }; } catch (e0) {}
         return res;
       }
       return null;
@@ -42317,7 +42357,7 @@
     state: function () {
       return {
         version: V, ticks: S.ticks, err: S.err || '',
-        dialog: D ? { step: D.step, sym: D.sym, symLabel: D.symLabel, mode: D.mode, phone: D.phone, model: D.model, plate: D.plate, tries: D.tries || 0, at: D.at } : null,
+        dialog: D ? { step: D.step, sym: D.sym, symLabel: D.symLabel, mode: D.mode, phone: D.phone, model: D.model, plate: D.plate, place: D.place || '', tries: D.tries || 0, at: D.at } : null,
         job: J ? { seq: J.seq, sym: J.sym, label: J.label, mode: J.mode, phone: J.phone, model: J.model, plate: J.plate, at: J.at, code: J.code, submitted: J.submitted, done: J.done, state: J.state, stages: J.stages.slice() } : null,
         jobs: S.jobs.map(function (j) { return { seq: j.seq, sym: j.sym, mode: j.mode, phone: j.phone, model: j.model, plate: j.plate, code: j.code, state: j.state, submitted: j.submitted, done: j.done, stages: j.stages.slice(), at: j.at }; }),
         lastReply: S.lastReply, lastAct: S.lastAct,
@@ -49615,7 +49655,12 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       } },
     { id: 'cctv', lb: 'CCTV', reply: '네! 도로 CCTV 열게요.',
       test: function (c) {
-        return /(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c);
+        /* v943b (345 P0#1) — 'cctv' 한 글자만으로 가로채지 않는다.
+           «보여/틀어/켜/열어/분할…» 영상 요청 동사가 있을 때만. 질문·상태·교통 문의
+           («어제 CCTV…막혀?» · «부곡동 CCTV 상태»)는 절대 가로채지 않고 talk-mode(matchCctvDirectCmd) / Worker 로 넘긴다. */
+        if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c)) return false;
+        if (/(상태|막혀|막히|막힘|정체|소통|어때|알려|뭐|무슨|왜|어디|궁금|확인|어제|그제|날씨|교통|상황|사고|통제|우회|있어|있나|돼|되나|될까|인가|할까)/.test(c)) return false;
+        return /(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(c);
       } },
     { id: 'map', lb: '지도', reply: '네! 지도 열게요.',
       test: function (c) {
@@ -49634,14 +49679,21 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return true;
   }
 
-  function doIntent(intent) {
+  function doIntent(intent, res) {
     try {
       var T = window.__talk || {};
       if (intent === 'camera') { return !!(typeof T.openTalkCam === 'function' && T.openTalkCam()); }
       if (intent === 'tv') { if (typeof T.openReelAd === 'function') { T.openReelAd(); return !!(T.state && T.state.view === 'reel'); } return false; }
       /* v922 (169) — 옛 «출동» 멀티 세트(옛 24시 접수 구성) 삭제 → 현행 출동접수 3:7 직행 */
       if (intent === 'dispatch') { try { if (window.__rk867 && typeof window.__rk867.openWip === 'function') { var okw = !!window.__rk867.openWip(); if (okw) return true; } } catch (eW67) {} return !!(typeof T.openGoNow === 'function' && T.openGoNow({})); }
-      if (intent === 'cctv') { if (typeof T.openView === 'function') { T.openView('cctv', { raw: '' }); return !!(T.state && T.state.view === 'cctv'); } return false; }
+      if (intent === 'cctv') {
+        /* v943b (345 P0#1) — 말한 위치(«부곡동»)를 그대로 보존해 CCTV 를 연다(talk-mode matchCctvDirectCmd 결과 사용) */
+        if (res && res.cctvCmd && typeof T.applyCctvDirectCmd === 'function') {
+          try { T.applyCctvDirectCmd(res.cctvCmd); return !!(T.state && T.state.view === 'cctv'); } catch (eCv) { logErr('doIntent:cctv', eCv); }
+        }
+        if (typeof T.openView === 'function') { T.openView('cctv', { raw: (res && res.text) || '', place: (res && res.place) || '', kw: (res && res.place) || '' }); return !!(T.state && T.state.view === 'cctv'); }
+        return false;
+      }
       if (intent === 'map') {
         if (window.__rk872 && typeof window.__rk872.open === 'function') { window.__rk872.open(); return true; }
         if (typeof T.openView === 'function') { T.openView('route', { raw: '' }); return !!(T.state && T.state.view === 'route'); }
@@ -49741,7 +49793,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     later(function () {
       if (S.open) close(false, 'route');
       later(function () {
-        var ok = doIntent(kind);
+        var ok = doIntent(kind, res);
         res.ok = !!ok;
         if (!ok && kind === 'studio') {   /* v920 통합 제작소 없음 → 미지원 안내 + 피드백 창 */
           runUnsupported(res.text || '제작소 열어줘', res, opts);
@@ -49784,11 +49836,25 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       try { hit = r.test(c, t); } catch (e) { logErr('rule:' + r.id, e); }
       if (hit) {
         var res = { handled: true, intent: r.id, label: r.lb, reply: r.reply, ok: false, ran: false, text: raw, prefilled: '' };
+        /* v943b (345 P0#1) — CCTV 는 말한 위치를 보존(matchCctvDirectCmd 로 place 추출) */
+        if (r.id === 'cctv') {
+          try {
+            var T2 = window.__talk || {};
+            var ccd = (typeof T2.matchCctvDirectCmd === 'function') ? T2.matchCctvDirectCmd(raw) : null;
+            if (ccd) { res.place = ccd.place || ''; res.cctvCmd = ccd; if (ccd.place) res.reply = '네! ' + ccd.place + ' 주변 도로 CCTV 열게요.'; }
+          } catch (eCcd) { logErr('cctv.place', eCcd); }
+        }
         S.lastRoute = res;
         if (opts.run === false) return res;
         executeRoute(r.id, res, opts);
         return res;
       }
+    }
+    /* v943b (345 P0#1) — CCTV 를 말했지만 영상 요청이 아닌 질문·상태·교통 문의는 가로채지 않는다:
+       talk-mode(matchCctvDirectCmd) / Worker 로 그대로 넘긴다(«어제 CCTV…막혀?» · «부곡동 CCTV 상태») */
+    if (/(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c)) {
+      S.lastRoute = { handled: false, intent: 'passthrough', label: 'CCTV 문의', reply: '', ok: false, ran: false, text: raw, prefilled: '' };
+      return { handled: false, passthrough: true, text: raw };
     }
     if (isUnsupportedCmd(c, t)) {
       var u = { handled: true, intent: 'unsupported', label: '미지원', reply: FEEDBACK_LINE, ok: false, ran: false, text: raw, prefilled: '' };

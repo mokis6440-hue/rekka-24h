@@ -9104,9 +9104,12 @@ function consentPngOpen(mode) {
     /* 분리를 worker /api/intent 가 맡는다(actions[] · 실패 시 로컬 분리로 폴백) */
     var intent = null;
     try {
+      /* v943b (345 P1#9) — 관리자 인증(4984) 상태에서만 mode:'admin' + adminKey 동봉 */
+      var rkCompBody = { text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), compoundHint: true };
+      try { if (isOwnerAdmin()) { rkCompBody.adminKey = ADMIN_PASS; rkCompBody.mode = 'admin'; } } catch (eAkCmp) {}
       intent = await fetchJSON(W + '/api/intent', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), compoundHint: true })
+        body: JSON.stringify(rkCompBody)
       }, 8000);
     } catch (e1) { intent = null; }
     var fromWorker = !!(intent && intent.ok && Object.prototype.toString.call(intent.actions) === '[object Array]' && intent.actions.length >= 2);
@@ -10464,9 +10467,12 @@ function consentPngOpen(mode) {
     var preemptTk = preemptLoading(text);
     var prior = state.history.slice(0, -1).slice(-12).map(function (h) { return { role: h.role, content: h.content }; });
 
+    /* v943b (345 P1#9) — 관리자 인증(4984) 상태에서만 /api/intent 에 mode:'admin' + adminKey 를 동봉한다(비관리자 요청에는 절대 싣지 않는다) */
+    var rkIntentBody = { text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) };
+    try { if (isOwnerAdmin()) { rkIntentBody.adminKey = ADMIN_PASS; rkIntentBody.mode = 'admin'; } } catch (eAkInt) {}
     var pIntent = fetchJSON(W + '/api/intent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) })
+      body: JSON.stringify(rkIntentBody)
     }, 8000);
     /* 분명한 앱 명령이면 레키 AI 호출을 건너뛰어 더 빠르게, 아니면 미리 병렬로 불러 둔다 */
     var locNow = state.mapPos || DEFAULT_LOC;
@@ -11630,7 +11636,7 @@ function consentPngOpen(mode) {
     /* v814e ① — 지금 열린 창 목록(openTabs)을 /api/chat(SSE 포함) 요청 바디에 실어 보낸다 */
     try { payload = Object.assign({}, payload || {}, { openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) }); } catch (eOT) {}
     /* v815i ③ — 4984 관리자 인증(잠금 해제) 상태에서만 worker 에 adminKey 를 실어 보낸다(타인 요청과 분리) */
-    try { if (isOwnerAdmin()) payload = Object.assign({}, payload, { adminKey: ADMIN_PASS }); } catch (eAk815i) {}
+    try { if (isOwnerAdmin()) payload = Object.assign({}, payload, { adminKey: ADMIN_PASS, mode: 'admin' }); } catch (eAk815i) {}
     function plain() {
       /* v811 — 실패 상태(429/insufficient_quota)를 기록해 0원 무료 음성 모드 자동 전환 판단에 쓴다 */
       return fetchJSONSt(W + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, tm).then(function (res) {
@@ -28393,9 +28399,21 @@ function consentPngOpen(mode) {
        차량 12톤 이상은 기존대로 차량 톤수 구간(5구간). */
     var _cargoTon = Number((q.slots && q.slots.cargoTon) || q.load || 0);
     if (!(_cargoTon > 0)) _cargoTon = 0;
-    var _grossTon = (q.ton > 0 && _cargoTon > 0 && q.ton < 12) ? Math.round((Number(q.ton) + _cargoTon) * 10) / 10 : 0;
+    /* v943b (345 P0#4) — «특장 무게 4.5톤» 은 적재물과 별개로 총중량에 합산한다
+       (3.5톤 + 특장 4.5톤 = 8톤 → 4구간 · 하체작업 기본 포함). 「특장 무게 X톤」·「특장 X톤」·「특장중량 X톤」 */
+    var _specialTon = 0;
+    try {
+      var _sm = String(q.raw || q.text || (q.slots && q.slots.raw) || '').match(/특장\s*(?:무게|중량|차\s*무게|차량\s*무게)?\s*(?:은|는|이|가|을|를)?\s*(\d+(?:\.\d+)?)\s*(?:톤|[tT](?![a-zA-Z가-힣]))/);
+      if (_sm) { _specialTon = Number(_sm[1]) || 0; if (_specialTon > 0 && q.ton > 0 && (Number(q.ton) + _specialTon + _cargoTon) > 50) _specialTon = 0; }
+    } catch (eSt0) { _specialTon = 0; }
+    if (!(_specialTon > 0)) _specialTon = 0;
+    var _grossSum = (q.ton > 0) ? (Number(q.ton) + _specialTon + _cargoTon) : 0;
+    var _grossTon = (q.ton > 0 && (_specialTon > 0 || _cargoTon > 0) && q.ton < 12) ? Math.round(_grossSum * 10) / 10 : 0;
     var seg = (q.ton > 0) ? (_grossTon > 0 ? rkQuoteSegOf(_grossTon) : rkQuoteSegOf(q.ton)) : (_isTrailer ? 4 : -1);
-    var _grossTx = (_grossTon > 0) ? (' · 총중량 ' + _grossTon + '톤(' + q.ton + '+적재 ' + _cargoTon + ')') : '';
+    var _grossExtra = [];
+    if (_specialTon > 0) _grossExtra.push('특장 ' + _specialTon);
+    if (_cargoTon > 0) _grossExtra.push('적재 ' + _cargoTon);
+    var _grossTx = (_grossTon > 0) ? (' · 총중량 ' + _grossTon + '톤(' + q.ton + (_grossExtra.length ? '+' + _grossExtra.join('+') : '') + ')') : '';
     var lines = [];
     /* ══ v816f ⑧ (#151416) — 요금 설명은 «영수증형 5줄 핵심»만: 톤수·차종이 확인되면 장황한 반복 설명을 전부 뺀다 ══
        견인·구난 비용: {합계}원 (부가세 포함) / {N}구간: {기본요금}원 / 거리: {km}km / 하체작업: 유/무 ({하체금액}) / 할증: {내용} */
@@ -50135,7 +50153,12 @@ function consentPngOpen(mode) {
     var s = stripWake(text); if (!s) return null;
     var t = s.replace(/\s+/g, '');
     if (/(유튜브|유투브|노래방|cctv|씨씨티비|네이버|지도|경로|날씨|카메라|사진|글자|글씨|폰트|자막|버튼|제목|탭|카드)/i.test(s)) return null;
+    /* v943b (345 P0#2) — 질문형(알려줘·기준·면책·주의·뭐야·어떻게·할증)은 서류 크기 명령이 아니다 → 절대 가로채지 않는다 */
+    if (/(알려줘|알려\s*줘|알려|기준|면책|주의|뭐야|뭐지|뭐예요|어떻게|할증|설명|궁금|물어)/.test(s)) return null;
     var doc = /(동의서|요금표|견인표|운임표|단가표|계산서|청구서|견적서|서류|3장세트|삼장세트|서류세트)/.test(s);
+    /* v943b (345 P0#2) — 크기 동사(작게·줄여·축소·크게·키워·확대·반으로)가 필수. 숫자 % 단독으로는 절대 실행하지 않는다 */
+    var sizeVerb = /(작게|작아|조그맣게|조그많게|조그마|조그많|줄여|줄여줘|미니|피피|pip|축소|반으로|절반|크게|키워|커지게|확대|전체화면|풀화면|원래대로|원상복구|초기화|되돌려)/i.test(s);
+    if (!sizeVerb) return null;
     var small = /(작게|작아|조그맣게|조그많게|조그마|조그많|줄여|줄여줘|미니|피피|pip|축소|반으로|절반|비율|\d+\s*분의\s*\d+|\d+\s*\/\s*\d+|\d{1,3}\s*(?:%|퍼센트|프로))/i.test(s);
     var big = /(크게|키워|커지게|확대|전체화면|풀화면|원래대로|원상복구|초기화|되돌려)/.test(s);
     var on = docSmallOn();
