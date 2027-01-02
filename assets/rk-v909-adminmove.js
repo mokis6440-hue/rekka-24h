@@ -22,7 +22,7 @@
   var ITEMS = [
     /* v929 (245번) — 작업관리실: 레키 + 방장단 단체 작업방 (관리자 뜻 최우선) */
     { key: 'workroom', wip: '', ic: 'RKX:tool', lb: '작업관리실', sub: '레키 + 방장단 단체 작업방 · 관리자 뜻 최우선' },
-    { key: 'cost83', wip: 'wipcost83', ic: 'RKX:card', lb: '비용·결제 라인', sub: '관리자 전용 · 7곳 현황' },
+    { key: 'cost83', wip: 'wipcost83', ic: 'RKX:card', lb: '비용·결제 라인', sub: '관리자 전용 · 8곳 현황' },
     { key: 'scene81', wip: 'wipscene81', ic: 'RKX:cam', lb: '[작업중] 현장 원스톱', sub: '연속 촬영 · 요금표 · 구난동의서' },
     { key: 'chat', wip: 'wipchat', ic: 'RKX:chat', lb: '[작업중] 대화방', sub: '당기기 답장 · 롱프레스 · 파형 · 3단계 통화' },
     { key: 'roadview', wip: 'wiproadview', ic: 'RKX:cctv', lb: '[작업중] 레키로드뷰', sub: '실시간 앞길 도로영상 · 내비 연동' }

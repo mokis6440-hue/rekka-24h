@@ -1,4 +1,4 @@
-/* v942d-app.js — v942d 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
+/* v942e-app.js — v942e 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -17217,7 +17217,7 @@
      ├ 상단 요약 KPI 3칸: 고정 월 비용 0원 · 현재 충전 잔액(솔라피 10,255원 / OpenAI 월 예산 $5.995 / $10.00 (59.95%)) · 자동결제 상태 0건 ON
      ├ 세무 중복 공제 주의 1줄 배너(고정): 솔라피는 카드전표가 아닌 익월 5일 월합계 세금계산서로 공제
      ├ 필터 칩 4종: 전체 / 무료 / 선불 수동 / 월 고정
-     ├ 업체별 세로 카드 7곳(시드): OpenAI API · 솔라피 (SOLAPI) · Cloudflare (Workers · KV · DP_KV) ·
+     ├ 업체별 세로 카드 8곳(시드): Anthropic Claude API(직접 충전 버튼) · OpenAI API · 솔라피 (SOLAPI) · Cloudflare (Workers · KV · DP_KV) ·
      │   GitHub Pages · Open-Meteo · ITS · 경찰청 UTIC · Google Play Console · AI 운영 도구
      ├ [＋ 업체 추가] 간이 로컬 폼(업체명·용도·결제방식·금액·자동결제 여부·알림 기준·증빙 메모) → localStorage rk_costline83_v1
      │   (민감정보 안내 문구 · 10자리 이상 숫자/키 패턴 입력 거부)
@@ -17246,8 +17246,15 @@
     { key: 'monthly', label: '월 고정' }
   ];
 
-  /* ── 0. 초기 시드 7곳 (2026-12-29 실영수증 확인값 · 결제수단: 끝자리/수단만 · 전체 카드번호 0건) ── */
+  /* ── 0. 초기 시드 8곳 (2026-12-29 실영수증 확인값 · 결제수단: 끝자리/수단만 · 전체 카드번호 0건) ── */
   var SEED = [
+    /* v942e (310번) — Anthropic Claude 직접 충전: 공식 결제 페이지 직링크(새 창 · noopener noreferrer) */
+    { id: 'anthropic', name: 'Anthropic Claude API', purpose: 'AI 개발·긴 문서 담당', payType: 'prepaid', auto: false,
+      pay: '수동 직접 충전 (자동 결제 OFF)',
+      plan: 'Claude API 선불 크레딧', extra: '필요할 때 직접 충전',
+      rows: [['알림', '크레딧 부족 메일 오면 바로 알림'], ['증빙', '해외 인보이스(종소세 경비)']],
+      direct: { label: 'Anthropic Claude 직접 충전', href: 'https://platform.claude.com/spending/billing',
+        note: '자동 충전 꺼짐 확인 · 1년 만료 · 환불 불가' } },
     { id: 'openai', name: 'OpenAI API', purpose: 'AI 두뇌·음성·판독', payType: 'prepaid', auto: false,
       pay: 'mastercard 5320 (선불 수동)',
       plan: 'gpt-6-luna / gpt-6.1-terra / gpt-realtime-2.1-mini', extra: '월 예산 $5.995 / $10.00 (59.95%)', budgetPct: 59.95,
@@ -17422,6 +17429,17 @@
       rows += '<div><dt>' + esc(r[0]) + '</dt><dd' + (r[2] ? ' class="rk878-' + esc(r[2]) + '"' : '') + '>' + esc(r[1]) + '</dd></div>';
     }
     var pct = (typeof c.budgetPct === 'number') ? Math.max(0, Math.min(100, c.budgetPct)) : null;
+    var direct = '';
+    if (c.direct && c.direct.href) {
+      direct = '<div class="rk878-direct">'
+        + '<a class="rk878-charge" href="' + esc(c.direct.href) + '" target="_blank" rel="noopener noreferrer">'
+        + '<svg class="rk878-charge-ic" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-money"/></svg>'
+        + '<span class="rk878-charge-tx">' + esc(c.direct.label || '직접 충전') + '</span>'
+        + '<svg class="rk878-charge-go" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>'
+        + '</a>'
+        + (c.direct.note ? '<p class="rk878-charge-note">' + esc(c.direct.note) + '</p>' : '')
+        + '</div>';
+    }
     return '<article class="rk878-card" data-id="' + esc(c.id) + '" data-pay="' + pay + '">'
       + '<div class="rk878-chd"><h3 class="rk878-cname">' + esc(c.name) + '</h3>'
       + (c.custom ? '<button type="button" class="rk878-cdel" data-id="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 삭제">삭제</button>' : '')
@@ -17436,6 +17454,7 @@
       + (c.extra ? '<span class="rk878-plan-extra">' + esc(c.extra) + '</span>' : '')
       + (pct != null ? '<div class="rk878-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '')
       + '</div>'
+      + direct
       + (rows ? '<dl class="rk878-rows">' + rows + '</dl>' : '')
       + '</article>';
   }
@@ -17706,7 +17725,7 @@
   function onKey(e) { if (e && e.key === 'Escape' && S.open) requestBack(); }
 
   /* ── 8. 홈 캐러셀 위젯 (관리자 전용) ─────────────────────────────────────── */
-  var WIP_ITEM = { key: WIP_KEY, label: '[작업중] 비용·결제 라인', sub: '관리자 전용 · 7곳 현황', tag: '작업중', emoji: '💳', ico: 'i-card', grad: 'linear-gradient(160deg,#6366f1 0%,#2563eb 48%,#0f3d8c 100%)', act: '' };
+  var WIP_ITEM = { key: WIP_KEY, label: '[작업중] 비용·결제 라인', sub: '관리자 전용 · 8곳 현황', tag: '작업중', emoji: '💳', ico: 'i-card', grad: 'linear-gradient(160deg,#6366f1 0%,#2563eb 48%,#0f3d8c 100%)', act: '' };
   function wipCardHtml() {
     return '<div class="tr-pf-card is-wip" role="button" tabindex="-1" data-pf="' + WIP_KEY + '" aria-label="작업중 비용·결제 라인 — 톡 하면 관리자 비용·결제 라인 열기">'
       + '<span class="tr-pf-art" style="background:linear-gradient(160deg,#6366f1 0%,#2563eb 48%,#0f3d8c 100%)">'
@@ -17835,7 +17854,7 @@
       },
       tile: { added: S.tile.added, inGroups: tileInGroups(), rebuilds: S.tile.rebuilds },
       kpis: admin ? kpis() : null,
-      companies: cs.map(function (c) { return { id: c.id, name: c.name, purpose: c.purpose, payType: c.payType, auto: !!c.auto, pay: c.pay || '', plan: c.plan, extra: c.extra, rows: clone(c.rows || []), link: c.link || '', custom: !!c.custom, amount: c.amount || '' }; }),
+      companies: cs.map(function (c) { return { id: c.id, name: c.name, purpose: c.purpose, payType: c.payType, auto: !!c.auto, pay: c.pay || '', plan: c.plan, extra: c.extra, rows: clone(c.rows || []), link: c.link || '', direct: clone(c.direct || null), custom: !!c.custom, amount: c.amount || '' }; }),
       visibleCount: admin ? visibleCompanies().length : 0,
       custom: admin ? S.custom.map(function (c) { return { id: c.id, name: c.name, payType: c.payType, auto: c.auto, amount: c.amount }; }) : [],
       storeRaw: admin ? readStoreRaw() : '',
@@ -40296,7 +40315,7 @@
   var ITEMS = [
     /* v929 (245번) — 작업관리실: 레키 + 방장단 단체 작업방 (관리자 뜻 최우선) */
     { key: 'workroom', wip: '', ic: 'RKX:tool', lb: '작업관리실', sub: '레키 + 방장단 단체 작업방 · 관리자 뜻 최우선' },
-    { key: 'cost83', wip: 'wipcost83', ic: 'RKX:card', lb: '비용·결제 라인', sub: '관리자 전용 · 7곳 현황' },
+    { key: 'cost83', wip: 'wipcost83', ic: 'RKX:card', lb: '비용·결제 라인', sub: '관리자 전용 · 8곳 현황' },
     { key: 'scene81', wip: 'wipscene81', ic: 'RKX:cam', lb: '[작업중] 현장 원스톱', sub: '연속 촬영 · 요금표 · 구난동의서' },
     { key: 'chat', wip: 'wipchat', ic: 'RKX:chat', lb: '[작업중] 대화방', sub: '당기기 답장 · 롱프레스 · 파형 · 3단계 통화' },
     { key: 'roadview', wip: 'wiproadview', ic: 'RKX:cctv', lb: '[작업중] 레키로드뷰', sub: '실시간 앞길 도로영상 · 내비 연동' }
