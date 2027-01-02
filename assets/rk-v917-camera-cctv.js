@@ -23,8 +23,9 @@
 
   var V = '917';
   var H = document.documentElement;
-  var ROADS = ['고속도로', '전용도로', '시내도로'];
-  var ROAD_KEYS = ['hw', 'ex', 'city'];
+  /* v940 (275번) — 전국 CCTV에 「일반국도」 탭 추가 (고속도로 / 일반국도 구분) */
+  var ROADS = ['고속도로', '일반국도', '전용도로', '시내도로'];
+  var ROAD_KEYS = ['hw', 'rd', 'ex', 'city'];
   var PREF_KEY = 'rk917_cctv_prefs_v1';
   var AUTO_MS = 3000;            /* 촬영 후 무응답 자동 저장까지 */
   var FS_KEY = 'rk917cctvfs';

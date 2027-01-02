@@ -1,4 +1,4 @@
-/* v939-app.js — v939 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 79개 파일 보존 · 원래 순서 그대로 */
+/* v940-app.js — v940 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 80개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -4628,6 +4628,7 @@
   var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var SECS = [
     { k: 'hw', name: '고속도로' },
+    { k: 'rd', name: '일반국도' },   /* v940 (275번) — 고속도로 / 일반국도 구분 탭 */
     { k: 'ex', name: '전용도로' },
     { k: 'city', name: '시내도로' }
   ];
@@ -4797,7 +4798,7 @@
 
       if (t.closest('#rk869Back')) { e.preventDefault(); e.stopPropagation(); goBack(); return; }
 
-      if (t.closest('#rk869Retry')) { e.preventDefault(); e.stopPropagation(); if (!S.fetching) { S.hwRetry = 0; loadHw(); } return; }
+      if (t.closest('#rk869Retry')) { e.preventDefault(); e.stopPropagation(); if (curSec() === 'rd') { ensureRd(true); return; } if (!S.fetching) { S.hwRetry = 0; loadHw(); } return; }
 
       if (t.closest('[data-rk869-vretry]')) {
         e.preventDefault(); e.stopPropagation();
@@ -4899,10 +4900,48 @@
   }
   function paintErrBar() {
     var bar = id('rk869ErrBar'), tx = id('rk869ErrTxt'), rb = id('rk869Retry');
-    var show = !!(S.on && curSec() === 'hw' && S.err && !(S.secItems.hw && S.secItems.hw.length));
+    var showHw = !!(S.on && curSec() === 'hw' && S.err && !(S.secItems.hw && S.secItems.hw.length));
+    var showRd = !!(S.on && curSec() === 'rd' && RD.err && !(S.secItems.rd && S.secItems.rd.length));
+    var show = showHw || showRd;
     if (bar) bar.hidden = !show;
-    if (tx) tx.textContent = show ? ((S.err === 'timeout') ? '고속도로 CCTV 목록 응답이 늦어지고 있어요' : '고속도로 CCTV 목록을 불러오지 못했어요') : '';
-    if (rb) rb.disabled = !!S.loading;
+    if (tx) tx.textContent = show ? (showHw ? ((S.err === 'timeout') ? '고속도로 CCTV 목록 응답이 늦어지고 있어요' : '고속도로 CCTV 목록을 불러오지 못했어요') : (RD.err === 'timeout' ? '일반국도 CCTV 목록 응답이 늦어지고 있어요' : '일반국도 CCTV 목록을 불러오지 못했어요')) : '';
+    if (rb) rb.disabled = !!S.loading || !!RD.fetching;
+  }
+  /* ══ v940 (275번) — 일반국도(road=rd) 목록 불러오기 · 5칸 타일 · 실시간 영상 ══ */
+  var RD = { loading: false, fetching: false, err: '', lastAt: 0 };
+  function loadRd() {
+    if (RD.fetching) return;
+    RD.fetching = true; RD.loading = true; RD.err = '';
+    renderSection('rd'); paintErrBar();
+    var p = curPos();
+    var u = API + '/api/cctv?lat=' + Number(p.lat).toFixed(5) + '&lng=' + Number(p.lng).toFixed(5) + '&radiusKm=45&limit=24&road=rd';
+    S.lastUrl = u;
+    var _of = (typeof window.__rk860xOrigFetch === 'function') ? window.__rk860xOrigFetch : window.fetch;
+    try {
+      _of.call(window, u, { cache: 'no-store' })
+        .then(function (r) { if (!r || !r.ok) throw new Error('http_' + (r ? r.status : '0')); return r.json(); })
+        .then(function (j) {
+          RD.fetching = false; RD.loading = false; RD.lastAt = now();
+          if (j && j.ok === false) throw new Error(String(j.error || 'api_error'));
+          var items = (j && j.items) ? j.items.slice(0, MAX_SLOTS) : [];
+          S.secItems.rd = items; S.order.rd = initOrder(items.length);
+          RD.err = '';
+          try { window.__rk940Rd = { ok: true, n: items.length, at: now(), names: items.map(function (x) { return x.name || ''; }) }; } catch (eRd0) {}
+          renderSection('rd'); paintErrBar(); applyPlayback();
+        })
+        ['catch'](function (e) {
+          RD.fetching = false; RD.loading = false;
+          RD.err = String((e && e.message) || e || 'fetch');
+          if (!(S.secItems.rd && S.secItems.rd.length)) { S.secItems.rd = []; S.order.rd = initOrder(0); }
+          try { window.__rk940Rd = { ok: false, err: RD.err, at: now() }; } catch (eRd1) {}
+          renderSection('rd'); paintErrBar();
+        });
+    } catch (e0) { RD.fetching = false; RD.loading = false; RD.err = 'ex'; }
+  }
+  function ensureRd(force) {
+    if (RD.fetching) return;
+    if (!force && RD.lastAt && (now() - RD.lastAt) < FRESH_MS) return;
+    loadRd();
   }
   function loadHw() {
     if (S.fetching) return;
@@ -5014,17 +5053,19 @@
       if (expBtn) expBtn.hidden = true;
       detachTile(tile);
       tile.__item = null;
-      var loading = (sec === 'hw' && S.loading);
+      var loading = (sec === 'hw' && S.loading) || (sec === 'rd' && RD.loading);
       if (waitEl) {
         waitEl.hidden = !loading;
-        if (loading) waitEl.textContent = S.hwSlow ? '불러오는 중… (서버 응답이 늦어요)' : '불러오는 중…';
+        if (loading) waitEl.textContent = (sec === 'hw' && S.hwSlow) ? '불러오는 중… (서버 응답이 늦어요)' : '불러오는 중…';
       }
       if (emptyEl) {
         emptyEl.hidden = !!loading;
         var spE = q('span', emptyEl);
-        if (spE) spE.textContent = (sec === 'hw' && S.err)
-          ? ((S.err === 'timeout') ? '목록 응답이 늦어요 — ↻ 다시 시도' : '목록을 불러오지 못했어요 — ↻ 다시 시도')
-          : EMPTY_MSG;
+        if (spE) {
+          if (sec === 'hw' && S.err) spE.textContent = (S.err === 'timeout') ? '목록 응답이 늦어요 — ↻ 다시 시도' : '목록을 불러오지 못했어요 — ↻ 다시 시도';
+          else if (sec === 'rd' && RD.err) spE.textContent = '일반국도 목록을 불러오지 못했어요 — ↻ 다시 시도';
+          else spE.textContent = EMPTY_MSG;
+        }
       }
       return;
     }
@@ -5288,6 +5329,7 @@
     S.secChanges++;
     updateHead();
     var sec = SECS[idx].k;
+    if (sec === 'rd') ensureRd();
     renderSection(sec);      /* 이제 보이는 구간의 영상만 붙인다 */
     applyPlayback();
   }
@@ -30376,6 +30418,23 @@
     ] }
   };
   var PRESET_ORDER = ['hazmat', 'flat', 'repair', 'custom'];
+  /* v940 (275번) — 구난장비 · 윈치 · 하체작업 단가 (rk932 265번 국토부 고시 표와 동일) */
+  var K940_CRANE = [163200, 243600, 374400, 528000, 804800];   /* 구난장비 기본 4시간 (대) */
+  var K940_WINCH = [65300, 97400, 149800, 211200, 321900];    /* 윈치 (조/대) — 구난장비의 40% */
+  var K940_BODY = [36800, 47700, 66100, 80600, 104000];       /* 하체작업비 */
+  var K940_BODY_PRESET = ['에어공급', '브레이크 해제', '드라이브샤프트 탈착', '차축·바퀴 고정', '하부 패널 탈착'];
+  function k940Seg() { var k = Number(ST && ST.tier) || 0; return (k >= 1 && k <= 5) ? (k - 1) : -1; }
+  function k940Unit(arr) { var i = k940Seg(); return i < 0 ? 0 : arr[i]; }
+  function k940Hm(ts) { var d = new Date(ts || now()); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function k940Night(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return false; var h = Number(m[1]); return h >= 20 || h < 6; }
+  /* v940 (275번) — 출발·도착 시간으로 야간(20~06시) 할증을 자동 적용·해제 (사용자가 시간을 고치면 다시 계산) */
+  function fareAutoNight() {
+    if (ST.doc !== 'fare') return false;
+    var night = k940Night(ST.depAt) || k940Night(ST.arrAt);
+    if (night) { if (!ST.sur.night) { ST.sur.night = true; ST.autoNight = true; } }
+    else if (ST.autoNight) { ST.sur.night = false; ST.autoNight = false; }
+    return night;
+  }
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -30405,6 +30464,7 @@
       me: { name: '', tel: '' },
       custName: '', custTel: '',
       svc: '', tier: 1, extraKm: 0, vat: 'ex', sur: blankSur(), extraAmt: '',
+      crane: 0, winch: 0, bodyOn: false, bodyDetail: '', depAt: '', arrAt: '', geoAt: 0, autoNight: false, docNo: '', kmSet: true, guardJump: false,
       preset: '', rows: [],
       rkind: '', place: '', memo: '', symptoms: {}, photos: [],
       scanKind: '', scanImg: '', scanBusy: 0, scanMsg: '', scanFields: {},
@@ -30549,31 +30609,40 @@
       extraAmt: exAmt, extraTotal: em.total, extraSupply: em.supply, extraVat: em.vat
     };
   }
-  /* v906 — 표준 요금 계산서(국토부 표준) 전용 계산: 부가세 포함 고정 */
-  function fareBase() { var t = tierOf(); return t.base + Math.round(((Number(ST.extraKm) || 0) * t.per10) / 10); }
+  /* v906 — 표준 요금 계산서(국토부 표준) 전용 계산: 부가세 포함 고정
+     v940 (275번) — 구간을 고르기 전에는 0원(빈칸 시작) · 구난장비 · 윈치 · 하체작업 합산 */
+  function fareTier() { var k = Number(ST.tier) || 0; for (var i = 0; i < TIERS.length; i++) if (TIERS[i].k === k) return TIERS[i]; return null; }
+  function fareBase() { var t = fareTier(); if (!t) return 0; return t.base + Math.round(((Number(ST.extraKm) || 0) * t.per10) / 10); }
   function fareItems() {
-    var t = tierOf(), out = [];
+    var t = fareTier(), out = [];
+    if (!t) return out;
     out.push({ name: '기본 견인요금 (' + t.lb + ' · 10km 포함)', spec: t.sub, amount: t.base });
     if (ST.extraKm > 0) out.push({ name: '초과거리 ' + ST.extraKm + 'km (총 ' + (RK903_BASE_KM + ST.extraKm) + 'km)', spec: '10km당 ' + money(t.per10) + '원 기준 · 1km 단위 정밀', amount: Math.round((ST.extraKm * t.per10) / 10) });
     var pct = surPct();
     if (pct > 0) out.push({ name: '할증 ' + pct + '%', spec: surLabels(), amount: Math.round(fareBase() * pct / 100) });
+    if ((Number(ST.crane) || 0) > 0) out.push({ name: '구난장비 ' + ST.crane + '대 (기본 4시간)', spec: t.lb + ' 단가 · ' + money(k940Unit(K940_CRANE)) + '원 × ' + ST.crane, amount: k940Unit(K940_CRANE) * ST.crane });
+    if ((Number(ST.winch) || 0) > 0) out.push({ name: '윈치 ' + ST.winch + '대', spec: '구난장비 사용료의 40% · ' + money(k940Unit(K940_WINCH)) + '원 × ' + ST.winch, amount: k940Unit(K940_WINCH) * ST.winch });
+    if (ST.bodyOn) out.push({ name: '하체작업 — ' + (ST.bodyDetail || '세부 작업명 미입력'), spec: '하체작업비 · ' + t.lb + ' 단가', amount: k940Unit(K940_BODY) });
     return out;
   }
   function fareTotal() { var s = 0, it = fareItems(); for (var i = 0; i < it.length; i++) s += it[i].amount; return s; }
   function fareMoney() { return stdBreakdown(fareTotal()); }
-  /* v926 (216번) — 견인 거리 1km 정밀 입력 줄: −10 / −1 / [총 km 숫자 직접 입력] / +1 / +10 */
+  /* v926 (216번) — 견인 거리 1km 정밀 입력 줄: −10 / −1 / [총 km 숫자 직접 입력] / +1 / +10
+     v940 (275번) — 진입 시 빈칸 시작(kmSet=false 이면 빈칸으로 보임) */
   function kmRowHtml() {
-    var total = RK903_BASE_KM + (Number(ST.extraKm) || 0);
+    var has = ST.kmSet !== false;
+    var total = has ? (RK903_BASE_KM + (Number(ST.extraKm) || 0)) : '';
     return '<div class="rk903-kmrow rk926-kmrow5" role="group" aria-label="견인 거리 1km 정밀 입력 — 최대 500km">' +
       '<button type="button" class="rk903-kmbtn rk926-km10" id="rk903KmMinus" aria-label="10km 빼기">−10</button>' +
       '<button type="button" class="rk903-kmbtn rk926-km1" id="rk903KmMinus1" aria-label="1km 빼기">−1</button>' +
-      '<label class="rk926-kmnumwrap"><input class="rk903-kmnum rk926-kmnum" id="rk903KmNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="' + total + '" aria-label="총 견인 거리 km — 숫자로 직접 입력"><span>km</span></label>' +
+      '<label class="rk926-kmnumwrap"><input class="rk903-kmnum rk926-kmnum" id="rk903KmNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="' + total + '" placeholder="km" aria-label="총 견인 거리 km — 숫자로 직접 입력"><span>km</span></label>' +
       '<button type="button" class="rk903-kmbtn rk926-km1" id="rk903KmPlus1" aria-label="1km 더하기">+1</button>' +
       '<button type="button" class="rk903-kmbtn rk926-km10" id="rk903KmPlus" aria-label="10km 더하기">+10</button>' +
     '</div>' +
     '<div class="rk903-kmnote rk926-kmnote" id="rk903KmNote">' + kmNoteText() + '</div>';
   }
   function kmNoteText() {
+    if (ST.kmSet === false) return '거리 칸은 비어 있어요 · 입력하거나 구간을 고르면 기본 10km로 시작해요 (최대 ' + RK903_MAX_TOTAL_KM + 'km)';
     var ex = Number(ST.extraKm) || 0;
     if (ex > 0) return '기본 10km + 초과 ' + ex + 'km (총 ' + (RK903_BASE_KM + ex) + 'km) · 1km 단위 정밀 계산';
     return '기본 10km 포함 · 1km 단위 정밀 입력 (최대 ' + RK903_MAX_TOTAL_KM + 'km)';
@@ -30774,7 +30843,18 @@
     '</div>';
   }
 
-  /* ── 1/3 · 2/3 (표준 요금 계산서 — 국토부 표준 · 부가세 포함 고정) ────── */
+  /* ── 1/3 · 2/3 (표준 요금 계산서 — 국토부 표준 · 부가세 포함 고정) ──────
+     v940 (275번) — 진입 시 빈칸 시작(구간 미선택 · 거리 빈칸 · 0원) · 출발/도착 시간 자동 적용 · 구난장비·윈치·하체작업은 2/3에서 수량 입력 */
+  function fareTimeHtml() {
+    return '<div class="rk940-times" id="rk940Times" role="group" aria-label="출발·도착 시간 — 위치 기반 자동 기록">' +
+      '<div class="rk940-times-hd"><b>출발 · 도착 시간</b><span>위치 기준 자동 기록 · 눌러서 고칠 수 있어요</span></div>' +
+      '<div class="rk940-times-row">' +
+        '<label class="rk940-time"><span>출발</span><input id="rk903DepAt" type="time" value="' + esc(ST.depAt || '') + '" aria-label="출발 시간"></label>' +
+        '<label class="rk940-time"><span>도착</span><input id="rk903ArrAt" type="time" value="' + esc(ST.arrAt || '') + '" aria-label="도착 시간"></label>' +
+      '</div>' +
+      '<div class="rk940-times-note" id="rk903TimeNote">' + (ST.autoNight ? '야간(20시~06시) 시간대라 «야간 30%» 할증을 자동 적용했어요' : '시간을 고치면 야간 할증이 자동으로 다시 계산돼요') + '</div>' +
+    '</div>';
+  }
   function step0Fare() {
     var c = ST.car || {};
     var tiers = '';
@@ -30782,8 +30862,8 @@
       var tt = TIERS[i];
       tiers += '<button type="button" class="rk903-tier' + (ST.tier === tt.k ? ' is-on' : '') + '" data-tier="' + tt.k + '" aria-pressed="' + (ST.tier === tt.k ? 'true' : 'false') + '"><b>' + tt.lb + '</b><small>' + money(tt.base) + '</small></button>';
     }
-    var kmTx = ST.extraKm > 0 ? ('기본 10km + 추가 ' + ST.extraKm + 'km') : '기본 10km 포함';
     var m = fareMoney();
+    var picked = !!fareTier();
     var cr = hasCar()
       ? '<div class="rk903-af-l"><b>' + esc(c.plate || '내 차량') + '</b><span>' + esc([c.model || '', c.year ? (c.year + '년') : '', c.ton ? (c.ton + '톤') : ''].filter(Boolean).join(' · ') || '내 정보 차량') + '</span></div>'
       : '<div class="rk903-af-l is-empty"><b>내 차량 미등록</b><span>내 정보에서 차량을 등록하면 자동 채움</span></div>';
@@ -30795,11 +30875,12 @@
             '<div class="rk903-auto-hd"><b>내 차량 자동 채움</b><button type="button" class="rk903-mini" id="rk903Repull">다시 채우기</button></div>' +
             '<div class="rk903-auto-r"><span class="rk903-tag">차량</span>' + cr + '</div>' +
           '</div>' +
-          '<div class="rk903-total">' +
+          '<div class="rk903-total" id="rk940FareTotal">' +
             '<span class="lb">국토부 표준 요금 · 부가세 포함</span>' +
-            '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
-            '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
+            '<b class="amt" id="rk903TotalAmt">' + (picked ? won(m.total) : '0원') + '</b>' +
+            '<span class="sub" id="rk903TotalSub">' + (picked ? ('공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat)) : '아직 비어 있어요 — 차종 구간과 거리를 넣어 주세요') + '</span>' +
           '</div>' +
+          fareTimeHtml() +
         '</div>' +
         '<div class="rk903-col">' +
           '<div class="rk903-lb">차종 구간 — 국토부 표준 1탭</div>' +
@@ -30811,18 +30892,46 @@
       '</div>' +
     '</div>';
   }
+  function fareEqHtml() {
+    var t = fareTier();
+    if (!t) return '';
+    var cu = k940Unit(K940_CRANE), wu = k940Unit(K940_WINCH), bu = k940Unit(K940_BODY);
+    var chips = '';
+    for (var i = 0; i < K940_BODY_PRESET.length; i++) {
+      var bp = K940_BODY_PRESET[i];
+      chips += '<button type="button" class="rk940-bchip' + (ST.bodyDetail === bp ? ' is-on' : '') + '" data-bodychip="' + esc(bp) + '">' + esc(bp) + '</button>';
+    }
+    return '<div class="rk940-eq" id="rk940Eq">' +
+      '<div class="rk903-lb">구난장비 · 윈치 투입 수량 <em class="rk940-eq-unit">' + t.lb + ' 단가</em></div>' +
+      '<div class="rk940-eq-row">' +
+        '<span class="rk940-eq-nm"><b>구난장비</b><em>' + money(cu) + '원 · 기본 4시간</em></span>' +
+        '<span class="rk940-step"><button type="button" id="rk940CraneMinus" aria-label="구난장비 1대 빼기">−</button><b id="rk940CraneN">' + (ST.crane || 0) + '</b><button type="button" id="rk940CranePlus" aria-label="구난장비 1대 더하기">+</button></span>' +
+      '</div>' +
+      '<div class="rk940-eq-row">' +
+        '<span class="rk940-eq-nm"><b>윈치</b><em>' + money(wu) + '원 · 구난장비의 40%</em></span>' +
+        '<span class="rk940-step"><button type="button" id="rk940WinchMinus" aria-label="윈치 1대 빼기">−</button><b id="rk940WinchN">' + (ST.winch || 0) + '</b><button type="button" id="rk940WinchPlus" aria-label="윈치 1대 더하기">+</button></span>' +
+      '</div>' +
+      '<button type="button" class="rk940-bodytg' + (ST.bodyOn ? ' is-on' : '') + '" id="rk940BodyTg" aria-pressed="' + (ST.bodyOn ? 'true' : 'false') + '"><span>하체작업</span><em>' + money(bu) + '원</em></button>' +
+      '<div class="rk940-bodybox" id="rk940BodyBox"' + (ST.bodyOn ? '' : ' hidden') + '>' +
+        '<div class="rk940-bchips" role="group" aria-label="하체작업 세부 작업 1탭">' + chips + '</div>' +
+        '<input class="rk903-inp rk940-bdetail" id="rk940BodyDetail" type="text" maxlength="40" placeholder="하체 세부 작업명 직접 입력 (예: 에어공급)" aria-label="하체작업 세부 실제 작업명" value="' + esc(ST.bodyDetail || '') + '">' +
+      '</div>' +
+    '</div>';
+  }
   function step1Fare() {
-    var m = fareMoney(), items = fareItems();
+    var m = fareMoney(), items = fareItems(), picked = !!fareTier();
     var sur = '';
     for (var j = 0; j < SURCH.length; j++) {
       var sc = SURCH[j];
       sur += '<button type="button" class="rk903-sur' + (ST.sur[sc.k] ? ' is-on' : '') + '" data-sur="' + sc.k + '" aria-pressed="' + (ST.sur[sc.k] ? 'true' : 'false') + '">' + sc.lb + '</button>';
     }
     var rows = '';
+    if (!items.length) rows = '<div class="rk903-brow rk940-empty"><span>아직 금액이 없어요 — 먼저 차종 구간을 골라 주세요</span><b>0원</b></div>';
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       rows += '<div class="rk903-brow"><span>' + esc(it.name) + (it.spec ? ('<em>' + esc(it.spec) + '</em>') : '') + '</span><b>' + money(it.amount) + '원</b></div>';
     }
+    var tm = (ST.depAt || ST.arrAt) ? '<div class="rk940-times-sum" id="rk940TimesSum">출발 ' + esc(ST.depAt || '—') + ' · 도착 ' + esc(ST.arrAt || '—') + '</div>' : '';
     return '<div class="rk903-step" data-step="1">' +
       '<div class="rk903-hd"><b class="rk903-ttl">할증 · 금액</b><span class="rk903-hint">칩 1탭으로 더하고 빼요</span></div>' +
       '<div class="rk903-grid2">' +
@@ -30830,13 +30939,15 @@
           '<div class="rk903-total">' +
             '<span class="lb">국토부 표준 요금 · 부가세 포함</span>' +
             '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
-            '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
+            '<span class="sub" id="rk903TotalSub">' + (picked ? ('공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat)) : '구간을 고르면 금액이 계산돼요') + '</span>' +
           '</div>' +
+          tm +
           '<div class="rk903-break" id="rk903Break">' + rows + '</div>' +
         '</div>' +
         '<div class="rk903-col">' +
           '<div class="rk903-lb">할증 — 여러 개 1탭 선택 (' + (surPct() ? (surPct() + '% 적용') : '없음') + ')</div>' +
           '<div class="rk903-surs" role="group" aria-label="할증">' + sur + '</div>' +
+          fareEqHtml() +
           '<div class="rk903-scanlead">부가세 포함 금액이 고정이에요 — 부가세 포함/별도 선택은 협의 요금에서 정해요.</div>' +
         '</div>' +
       '</div>' +
@@ -30961,11 +31072,12 @@
   }
   function step2Doc(kind) {
     var m = docMoney();
-    var no = DOCS[ST.doc].prefix + ' ' + fmtNo(new Date(ST.ts));
+    var isFare = ST.doc === 'fare';
+    var no = isFare ? (ST.docNo || '번호는 저장할 때 붙어요') : (DOCS[ST.doc].prefix + ' ' + fmtNo(new Date(ST.ts)));
     var head = ST.doc === 'annex' ? '별첨 내역 합계' : (ST.doc === 'invoice' ? '총 청구 금액' : (ST.doc === 'fare' ? '국토부 표준 요금 (부가세 포함)' : '총 견적 금액'));
-    var saved = ST.saved ? '보관함(서류)에 저장했어요' : ((ST.voiceJob && ST.voiceJob.auto) ? '보관함에 곧 자동 저장해요' : '보관함에 저장하는 중…');
+    var saved = ST.saved ? '보관함(서류)에 저장했어요' : ((ST.voiceJob && ST.voiceJob.auto) ? '보관함에 곧 자동 저장해요' : (isFare ? '아직 저장 전이에요 — [보관함 저장]을 눌러 주세요' : '보관함에 저장하는 중…'));
     return '<div class="rk903-step rk903-step-done" data-step="2">' +
-      '<div class="rk903-hd"><b class="rk903-ttl">확인 · 저장 · 전송</b><span class="rk903-hint">' + esc(no) + '</span></div>' +
+      '<div class="rk903-hd"><b class="rk903-ttl">확인 · 저장 · 전송</b><span class="rk903-hint" id="rk903NoHint">' + esc(no) + '</span></div>' +
       '<div class="rk903-grid2">' +
         '<div class="rk903-col rk903-col-hero">' +
           '<div class="rk903-thumb"><img id="rk903PngImg" alt="' + esc(DOCS[ST.doc].title) + ' 미리보기" src="' + (ST.png || '') + '"></div>' +
@@ -30975,6 +31087,7 @@
           '<div class="rk903-sumbox"><span>' + head + '</span><b>' + won(m.total) + '</b><small>' + esc(vatNote()) + ' · 공급가 ' + money(m.supply) + ' · 부가세 ' + money(m.vat) + '</small></div>' +
           '<div class="rk903-status" id="rk903SavedTx">' + esc(saved) + '</div>' +
           '<div class="rk903-acts">' +
+            (isFare ? '<button type="button" class="rk903-act rk903-act-save" id="rk903SaveBtn">보관함 저장</button>' : '') +
             '<button type="button" class="rk903-act" id="rk903PngDl">PNG 저장</button>' +
             '<button type="button" class="rk903-act" id="rk903PdfDl">PDF 저장</button>' +
             '<button type="button" class="rk903-act rk903-act-send" id="rk903Send">톡방 전송</button>' +
@@ -31104,7 +31217,7 @@
     if (st && st.rk903 && (st.rk903d | 0) >= 1) {
       var d = st.rk903d | 0;
       if (d < ST.depth) {
-        ST.depth = d;
+        ST.depth = d; ST.guardJump = false;
         if (ST.zoom) {
           ST.zoom = false;
           var z = id('rk903Zoom'); if (z) z.hidden = true;
@@ -31115,7 +31228,18 @@
         ST.counts.backs++;
         showStep(Math.min(d - 1, 2));
         setAct('pop-back', { depth: d });
+      } else if (d === ST.depth && ST.guardJump) {
+        /* v940 — 중간에 끼어든 가드 항목을 건너뛰어 한 칸 어긋난 경우: 이번 뒤로가기로 닫는다 */
+        ST.guardJump = false; ST.depth = 0;
+        hardClose('pop');
       }
+      return;
+    }
+    if (ST.depth > 1 && st && st.rkTalk) {
+      /* v940 — 단계 사이에 다른 항목(탭 가드)이 끼어 있으면 바로 위 단계로 못 돌아간다: 한 단계만 내린다(step0 건너뛰기 방지) */
+      ST.guardJump = true; ST.depth--; ST.counts.backs++;
+      showStep(Math.min(ST.depth - 1, 2));
+      setAct('pop-step', { depth: ST.depth });
       return;
     }
     ST.depth = 0;
@@ -31137,6 +31261,26 @@
   /* ══════════════════════════════════════════════════════════════════════════
      열기 · 닫기
      ══════════════════════════════════════════════════════════════════════════ */
+  /* v940 (275번) — 위치 기반 출발·도착 시간 자동 기록(사용자가 직접 수정 가능 · 수정 시 야간 할증 재계산) */
+  function fareAutoTime() {
+    if (ST.doc !== 'fare') return;
+    var hm = k940Hm(now());
+    ST.depAt = hm; ST.arrAt = hm;
+    fareAutoNight();
+    try {
+      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) {
+        if (!ST.open || ST.doc !== 'fare') return;
+        ST.geoAt = now();
+        var hm2 = k940Hm(now());
+        if (ST.depAt === hm) ST.depAt = hm2;
+        if (ST.arrAt === hm) ST.arrAt = hm2;
+        var de = id('rk903DepAt'), ae = id('rk903ArrAt');
+        if (de && document.activeElement !== de) de.value = ST.depAt;
+        if (ae && document.activeElement !== ae) ae.value = ST.arrAt;
+        setAct('geo-time', { at: ST.geoAt, dep: ST.depAt, arr: ST.arrAt });
+      }, function () {}, { timeout: 2800, maximumAge: 30000 });
+    } catch (e0) {}
+  }
   function open(doc, opts) {
     buildDom();
     if (!DOCS[doc]) doc = 'estimate';
@@ -31155,7 +31299,14 @@
       if (pf.extraKm != null) ST.extraKm = Math.max(0, Math.min(RK903_MAX_EXTRA_KM, Math.round(Number(pf.extraKm) || 0)));
       if (pf.sur && typeof pf.sur === 'object') { ST.sur = blankSur(); for (var pk in ST.sur) if (pf.sur[pk] != null) ST.sur[pk] = !!pf.sur[pk]; }
     }
-    if (doc === 'fare') ST.tier = ST.tier || 1;
+    if (doc === 'fare') {
+      /* v940 (275번) — 빈칸 시작: 구간·거리 미리 채움 0 · 접수번호도 저장 전까지 미부여 */
+      var hadPre = !!(opts && opts.prefill && opts.prefill.tier != null);
+      if (!hadPre) { ST.tier = 0; ST.kmSet = false; ST.extraKm = 0; }
+      else { ST.kmSet = !!(opts.prefill.extraKm != null); }
+      ST.depAt = ''; ST.arrAt = ''; ST.autoNight = false; ST.docNo = '';
+      fareAutoTime();
+    }
     ST.baseDepth = talkDepthNow();
     ST.counts.opens++;
     ST.counts.byDoc = ST.counts.byDoc || {};
@@ -31197,9 +31348,13 @@
       var te = id('rk903Tel'); if (te) ST.custTel = clean(te.value);
       var pl = id('rk903Place'); if (pl) ST.place = clean(pl.value);
       var rp = id('rk903RPlate'); if (rp) ST.rplate = clean(rp.value);
+      var dp = id('rk903DepAt'); if (dp) ST.depAt = String(dp.value || '');
+      var ar = id('rk903ArrAt'); if (ar) ST.arrAt = String(ar.value || '');
+      if (ST.doc === 'fare') { fareAutoNight(); if (ST.kmSet === false) { var kk0 = id('rk903KmNum'); if (kk0 && String(kk0.value || '').trim()) ST.kmSet = true; } }
     } else if (ST.step === 1) {
       var ea = id('rk903ExtraAmt'); if (ea) ST.extraAmt = digits(ea.value);
       var mm = id('rk903Memo'); if (mm) ST.memo = clean(mm.value);
+      var bd = id('rk940BodyDetail'); if (bd) ST.bodyDetail = clean(bd.value).slice(0, 40);
     }
   }
   function advance(n) {
@@ -31306,7 +31461,7 @@
     if (doc === 'estimate' || doc === 'invoice' || doc === 'fare') { W = 960; Hc = 1340; } else if (doc === 'annex') { W = 900; Hc = 1140; } else { W = 900; Hc = 1400; }
     oc.width = W; oc.height = Hc; g = oc.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Hc);
-    var title = DOCS[doc].title, no = DOCS[doc].prefix + ' ' + fmtNo(new Date(ST.ts));
+    var title = DOCS[doc].title, no = (doc === 'fare') ? (ST.docNo || '저장할 때 번호가 붙어요') : (DOCS[doc].prefix + ' ' + fmtNo(new Date(ST.ts)));
     if (doc === 'report') { buildReportCanvas(g, W, Hc, title, ts, no, cb, oc); return; }
     if (doc === 'fare') { buildFareCanvas(g, W, Hc, title, ts, no, cb, oc); return; }
     band(g, W, title, '전국렉카연대 · ' + no + ' · ' + ts);
@@ -31363,14 +31518,14 @@
   /* v906 (86·85번) — 표준 요금 계산서 캔버스(960×1340) · 국토부 표준 · 부가세 포함 고정 */
   function buildFareCanvas(g, W, Hc, title, ts, no, cb, oc) {
     band(g, W, title, '전국렉카연대 · 국토부 표준 · ' + no + ' · ' + ts);
-    var bx = 42, c = ST.car || {}, t = tierOf(), m = fareMoney(), items = fareItems();
+    var bx = 42, c = ST.car || {}, t = fareTier() || { lb: '구간 미선택', sub: '—' }, m = fareMoney(), items = fareItems();
     /* 차량 · 거리 */
     g.fillStyle = '#eff6ff'; g.strokeStyle = '#bfdbfe'; g.lineWidth = 2; rr(g, bx, 160, W - 84, 196, 18); g.fill(); g.stroke();
-    var kmTxt = '기본 10km' + (ST.extraKm > 0 ? (' + 추가 ' + ST.extraKm + 'km') : '') + '  (총 ' + (10 + ST.extraKm) + 'km)';
+    var kmTxt = (ST.kmSet === false) ? '미입력' : ('기본 10km' + (ST.extraKm > 0 ? (' + 추가 ' + ST.extraKm + 'km') : '') + '  (총 ' + (10 + (Number(ST.extraKm) || 0)) + 'km)');
     var rows = [
       ['피견인 차량', ((c.plate || '—') + (c.model ? (' · ' + c.model) : '') + (c.ton ? (' ' + c.ton + '톤') : '')), 22],
-      ['차종 구간', t.lb + ' · ' + t.sub, 22],
-      ['견인 거리', kmTxt, 22],
+      ['차종 구간', t.lb + (t.sub && t.sub !== '—' ? (' · ' + t.sub) : ''), 22],
+      ['견인 거리', kmTxt + ((ST.depAt || ST.arrAt) ? ('  ·  출발 ' + (ST.depAt || '—') + ' → 도착 ' + (ST.arrAt || '—')) : ''), 20],
       ['작성 일시', ts, 20]
     ];
     var ry = 210;
@@ -31395,8 +31550,9 @@
       g.fillStyle = '#0b3a5c'; g.textAlign = 'right'; g.font = 'bold 20px ' + FONT; g.fillText(money(it.amount) + '원', tx + tw - 18, ty + 31); g.textAlign = 'left';
       ty += rowH;
     }
-    /* 합계 — 부가세 포함 고정 */
-    var sy = 640;
+    /* 합계 — 부가세 포함 고정 (v940: 항목이 많으면 아래로 내려서 그린다) */
+    var sy = Math.max(640, ty + 16);
+    if (sy + 170 > Hc - 70) sy = Hc - 70 - 170;
     g.fillStyle = '#eff6ff'; g.strokeStyle = '#6094d8'; g.lineWidth = 2.5; rr(g, bx, sy, W - 84, 170, 18); g.fill(); g.stroke();
     g.textAlign = 'center';
     g.fillStyle = '#334155'; g.font = 'bold 21px ' + FONT; g.fillText('국토부 표준 요금 (부가세 포함)', W / 2, sy + 40);
@@ -31404,16 +31560,18 @@
     g.fillStyle = '#48617e'; g.font = 'bold 19px ' + FONT; g.fillText('공급가액 ' + money(m.supply) + '원 · 부가세 ' + money(m.vat) + '원 (포함 금액 기준)', W / 2, sy + 146);
     g.textAlign = 'left';
     /* 이용 안내 */
-    g.fillStyle = '#f8fafc'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; rr(g, bx, 834, W - 84, 400, 16); g.fill(); g.stroke();
-    g.fillStyle = '#0b2a45'; g.font = 'bold 21px ' + FONT; g.fillText('이용 안내', bx + 22, 876);
+    var nb = sy + 186;
+    var nbh = Math.max(150, Math.min(400, Hc - 54 - nb));
+    g.fillStyle = '#f8fafc'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; rr(g, bx, nb, W - 84, nbh, 16); g.fill(); g.stroke();
+    g.fillStyle = '#0b2a45'; g.font = 'bold 21px ' + FONT; g.fillText('이용 안내', bx + 22, nb + 42);
     g.fillStyle = '#475569'; g.font = 'bold 19px ' + FONT;
     var notes = [
       '이 계산서는 국토교통부 고시 표준 견인요금(10km 기본 · 구간별)으로 계산한 금액입니다.',
       '국토부 표준 요금은 부가세가 포함된 금액입니다. 야간·휴일·악천후·특수차·고속도로 할증은 표시된 비율을 더합니다.',
       '현장 협의 요금은 구난동의서 2/4에서 부가세 포함·별도 중 골라 적용합니다.'
     ];
-    var ny = 916;
-    for (var k = 0; k < notes.length; k++) ny = wrapText(g, '• ' + notes[k], bx + 22, ny, W - 128, 30) + 6;
+    var ny = nb + 82;
+    for (var k = 0; k < notes.length; k++) { if (ny > nb + nbh - 24) break; ny = wrapText(g, '• ' + notes[k], bx + 22, ny, W - 128, 30) + 6; }
     footLine(g, W, Hc, ts);
     var url = ''; try { url = oc.toDataURL('image/png'); } catch (e1) { url = ''; }
     cb(url, { doc: 'fare', title: title, no: no, supply: m.supply, vat: m.vat, total: m.total, vatMode: 'in', items: items.length, tier: ST.tier, extraKm: ST.extraKm, w: W, h: Hc, ts: ts });
@@ -31533,6 +31691,7 @@
       setAct('png-built', { doc: ST.doc, len: url.length, w: meta.w, h: meta.h });
       if (ST.voiceJob && ST.voiceJob.auto) startAutoSave(ST.voiceJob.autoDelaySec);
       else if (ST.voiceJob) { ST.savedTx = '미리보기만 만들었어요 — 보관함 저장은 직접 눌러 주세요'; var tv = id('rk903SavedTx'); if (tv) tv.textContent = ST.savedTx; }
+      else if (ST.doc === 'fare') { ST.savedTx = '아직 저장 전이에요 — [보관함 저장]을 눌러 주세요'; var tvf = id('rk903SavedTx'); if (tvf) tvf.textContent = ST.savedTx; setAct('preview-only', { doc: 'fare' }); }
       else saveToVault();
     });
   }
@@ -31604,6 +31763,30 @@
   }
 
   /* ── 저장 · 전송 ─────────────────────────────────────────────────────── */
+  /* v940 (275번) — 표준 요금 계산서는 저장할 때만 접수번호를 붙인다(진입만으로 자동 부여 금지) */
+  function assignDocNo() { if (ST.docNo) return false; ST.docNo = DOCS[ST.doc].prefix + ' ' + fmtNo(new Date()); return true; }
+  function rebuildPng(cb) {
+    var ts = fmtTs(new Date(ST.ts));
+    setAct('png-rebuilding', { doc: ST.doc });
+    makeDocPng(ST.doc, ts, function (url, meta) {
+      if (url) { ST.png = url; ST.meta = meta; var img = id('rk903PngImg'); if (img) img.src = url; }
+      if (cb) cb(!!url);
+    });
+  }
+  function ensureDocNo(cb) {
+    if (ST.doc !== 'fare' || ST.docNo) { cb(); return; }
+    assignDocNo();
+    var hint = id('rk903NoHint'); if (hint) hint.textContent = ST.docNo;
+    rebuildPng(function () { cb(); });
+  }
+  function fareSaveNow() {
+    if (ST.doc !== 'fare' || ST.saved) return false;
+    ensureDocNo(function () {
+      saveToVault(function () { pulse(10); toast('보관함에 저장했어요'); });
+    });
+    setAct('explicit-save', { doc: 'fare', no: ST.docNo });
+    return true;
+  }
   function downloadPng() {
     if (!ST.png) return false;
     ST.counts.pngDl++; ST.savedPng++;
@@ -31830,13 +32013,21 @@
     var sk = t.closest('[data-scank]');
     if (sk) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.scanKind = sk.getAttribute('data-scank'); ST.scanFields = {}; ST.scanImg = ''; ST.scanMsg = ''; ST.saved = false; paint(); autoNext(); return; }
     var ti = t.closest('[data-tier]');
-    if (ti) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.tier = Number(ti.getAttribute('data-tier')) || 1; paint(); setAct('tier', { tier: ST.tier }); return; }
+    if (ti) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.tier = Number(ti.getAttribute('data-tier')) || 1; if (ST.doc === 'fare' && ST.kmSet === false) ST.kmSet = true; paint(); setAct('tier', { tier: ST.tier }); return; }
     var su = t.closest('[data-sur]');
-    if (su) { e.preventDefault(); e.stopPropagation(); pulse(8); var kk = su.getAttribute('data-sur'); ST.sur[kk] = !ST.sur[kk]; paint(); setAct('surcharge', { key: kk, on: ST.sur[kk] }); return; }
-    if (t.closest('#rk903KmPlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
-    if (t.closest('#rk903KmMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.max(0, (ST.extraKm || 0) - 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
-    if (t.closest('#rk903KmPlus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
-    if (t.closest('#rk903KmMinus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.max(0, (ST.extraKm || 0) - 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (su) { e.preventDefault(); e.stopPropagation(); pulse(8); var kk = su.getAttribute('data-sur'); ST.sur[kk] = !ST.sur[kk]; if (kk === 'night') ST.autoNight = false; paint(); setAct('surcharge', { key: kk, on: ST.sur[kk] }); return; }
+    /* v940 (275번) — 구난장비 · 윈치 투입 수량 · 하체작업 세부 작업명 */
+    if (t.closest('#rk940CranePlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.crane = Math.min(9, (Number(ST.crane) || 0) + 1); paint(); setAct('crane', { n: ST.crane }); return; }
+    if (t.closest('#rk940CraneMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.crane = Math.max(0, (Number(ST.crane) || 0) - 1); paint(); setAct('crane', { n: ST.crane }); return; }
+    if (t.closest('#rk940WinchPlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.winch = Math.min(9, (Number(ST.winch) || 0) + 1); paint(); setAct('winch', { n: ST.winch }); return; }
+    if (t.closest('#rk940WinchMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.winch = Math.max(0, (Number(ST.winch) || 0) - 1); paint(); setAct('winch', { n: ST.winch }); return; }
+    if (t.closest('#rk940BodyTg')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.bodyOn = !ST.bodyOn; paint(); setAct('body', { on: ST.bodyOn }); return; }
+    var bc = t.closest('[data-bodychip]');
+    if (bc) { e.preventDefault(); e.stopPropagation(); pulse(8); var bpv = bc.getAttribute('data-bodychip') || ''; ST.bodyDetail = (ST.bodyDetail === bpv) ? '' : bpv; if (!ST.bodyOn) ST.bodyOn = true; paint(); setAct('body-detail', { detail: ST.bodyDetail }); return; }
+    if (t.closest('#rk903KmPlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (t.closest('#rk903KmMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.max(0, (ST.extraKm || 0) - 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (t.closest('#rk903KmPlus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (t.closest('#rk903KmMinus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.max(0, (ST.extraKm || 0) - 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
     if (t.closest('#rk903VatEx')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.vat = 'ex'; paint(); setAct('vat', { mode: 'ex' }); return; }
     if (t.closest('#rk903VatIn')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.vat = 'in'; paint(); setAct('vat', { mode: 'in' }); return; }
     if (t.closest('#rk903AddRow')) { e.preventDefault(); e.stopPropagation(); pulse(8); if (ST.rows.length < 6) { collectRows(); ST.rows.push({ name: '항목 ' + (ST.rows.length + 1), spec: '', amount: 0 }); paint(); setAct('row-add'); } else toast('항목은 6개까지 넣을 수 있어요'); return; }
@@ -31847,9 +32038,10 @@
     if (t.closest('#rk903PhotoAdd')) { e.preventDefault(); e.stopPropagation(); pulse(8); var pf = id('rk903PhotoFile'); if (pf) { pf.value = ''; pf.click(); } return; }
     if (t.closest('#rk903PhotoClr')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.photos = []; paint(); return; }
     if (t.closest('#rk903ScanCam') || t.closest('#rk903ScanGal')) { e.preventDefault(); e.stopPropagation(); pulse(8); var sf = id('rk903ScanFile'); if (sf) { sf.value = ''; sf.click(); } return; }
-    if (t.closest('#rk903PngDl')) { e.preventDefault(); e.stopPropagation(); downloadPng(); return; }
-    if (t.closest('#rk903PdfDl')) { e.preventDefault(); e.stopPropagation(); pulse(8); downloadPdf(); return; }
-    if (t.closest('#rk903Send')) { e.preventDefault(); e.stopPropagation(); sendToChat(); return; }
+    if (t.closest('#rk903PngDl')) { e.preventDefault(); e.stopPropagation(); ensureDocNo(function () { downloadPng(); }); return; }
+    if (t.closest('#rk903PdfDl')) { e.preventDefault(); e.stopPropagation(); pulse(8); ensureDocNo(function () { downloadPdf(); }); return; }
+    if (t.closest('#rk903Send')) { e.preventDefault(); e.stopPropagation(); ensureDocNo(function () { sendToChat(); }); return; }
+    if (t.closest('#rk903SaveBtn')) { e.preventDefault(); e.stopPropagation(); pulse(8); fareSaveNow(); return; }
     if (t.closest('#rk903ScanSave')) { e.preventDefault(); e.stopPropagation(); scanSave(); return; }
     if (t.closest('#rk903ScanToDoc')) { e.preventDefault(); e.stopPropagation(); pulse(8); scanToDoc(); return; }
     if (t.closest('#rk903PngImg')) { e.preventDefault(); e.stopPropagation(); openZoom(); return; }
@@ -31870,8 +32062,9 @@
   function paintTotals() {
     var m = docMoney();
     var amt = id('rk903TotalAmt'), sub = id('rk903TotalSub');
-    if (amt) amt.textContent = won(m.total);
-    if (sub) sub.textContent = '공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat);
+    var fareBlank = (ST.doc === 'fare' && !fareTier());
+    if (amt) amt.textContent = fareBlank ? '0원' : won(m.total);
+    if (sub) sub.textContent = fareBlank ? '아직 비어 있어요 — 차종 구간과 거리를 넣어 주세요' : ('공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat));
     /* v926 (216번) — 거리 라벨·안내·숫자칸도 함께 갱신(전체 paint 없이 포커스 유지) */
     var kl = id('rk903KmLb'); if (kl) kl.textContent = ST.extraKm > 0 ? ('기본 10km + 추가 ' + ST.extraKm + 'km') : '기본 10km 포함';
     var kn = id('rk903KmNote'); if (kn) kn.textContent = kmNoteText();
@@ -31889,11 +32082,20 @@
       var dg = digits(t.value); if (dg !== t.value) t.value = dg;
       ST.extraAmt = dg; paintTotals(); return;
     }
+    if (tid === 'rk940BodyDetail') { ST.bodyDetail = clean(t.value).slice(0, 40); return; }
+    if (tid === 'rk903DepAt' || tid === 'rk903ArrAt') {
+      if (tid === 'rk903DepAt') ST.depAt = String(t.value || ''); else ST.arrAt = String(t.value || '');
+      fareAutoNight();
+      var tnote = id('rk903TimeNote');
+      if (tnote) tnote.textContent = ST.autoNight ? '야간(20시~06시) 시간대라 «야간 30%» 할증을 자동 적용했어요' : '시간을 고치면 야간 할증이 자동으로 다시 계산돼요';
+      paintTotals(); return;
+    }
     if (tid === 'rk903KmNum') {
       /* v926 (216번) — 숫자만 입력해도 총 거리(km)로 즉시 반영(예: 12 · 43 · 500) */
       var kd = digits(t.value);
       if (kd !== t.value) t.value = kd;
       var tot = parseInt(kd || '', 10);
+      if (kd !== '') { ST.kmSet = true; }
       if (!isFinite(tot)) tot = RK903_BASE_KM;
       var ex = Math.max(0, Math.min(RK903_MAX_EXTRA_KM, tot - RK903_BASE_KM));
       ST.extraKm = ex;
@@ -31911,8 +32113,11 @@
     var t = e.target; if (!t || !ST.open) return;
     if (t.id === 'rk903KmNum') {
       /* v926 (216번) — 입력을 마치면 10~500km 로 정리해 칸에 되돌려 보여 준다 */
-      var kt = parseInt(digits(t.value) || '', 10); if (!isFinite(kt)) kt = RK903_BASE_KM;
+      var kraw = digits(t.value || '');
+      if (!kraw) { ST.kmSet = false; ST.extraKm = 0; t.value = ''; paintTotals(); return; }
+      var kt = parseInt(kraw, 10); if (!isFinite(kt)) kt = RK903_BASE_KM;
       kt = Math.max(RK903_BASE_KM, Math.min(RK903_MAX_TOTAL_KM, kt));
+      ST.kmSet = true;
       ST.extraKm = kt - RK903_BASE_KM;
       t.value = String(kt);
       paintTotals(); return;
@@ -31959,6 +32164,8 @@
       rootHidden: root ? root.hidden : null,
       svc: ST.svc, tier: ST.tier, extraKm: ST.extraKm, vat: ST.vat, sur: clone(ST.sur), surPct: surPct(),
       extraAmt: ST.extraAmt, preset: ST.preset, rows: clone(ST.rows),
+      crane: ST.crane || 0, winch: ST.winch || 0, bodyOn: !!ST.bodyOn, bodyDetail: ST.bodyDetail || '',
+      depAt: ST.depAt || '', arrAt: ST.arrAt || '', autoNight: !!ST.autoNight, docNo: ST.docNo || '', kmSet: ST.kmSet !== false, geoAt: ST.geoAt || 0, tierSel: !!fareTier(),
       rkind: ST.rkind, place: ST.place, memo: ST.memo, symptoms: clone(ST.symptoms), photos: ST.photos.length,
       scanKind: ST.scanKind, scanImg: !!ST.scanImg, scanMsg: ST.scanMsg, scanFields: clone(ST.scanFields),
       biz: clone(ST.biz), car: clone(ST.car), custName: ST.custName, custTel: ST.custTel,
@@ -32087,13 +32294,19 @@
     open: open, close: closeAll, back: requestBack, next: goNext, state: state, fit: fit,
     save: function () { if (ST.step < 2) return goNext(); return onEnterStep2(); },
     setSvc: function (s) { if (s) { ST.svc = s; paint(); } return ST.svc; },
-    setTier: function (n) { ST.tier = Number(n) || 1; paint(); return ST.tier; },
+    setTier: function (n) { ST.tier = Number(n) || 1; if (ST.doc === 'fare' && ST.kmSet === false) ST.kmSet = true; paint(); return ST.tier; },
     setVat: function (m) { ST.vat = (m === 'in') ? 'in' : 'ex'; paint(); return ST.vat; },
     toggleSur: function (k) { if (ST.sur[k] != null) { ST.sur[k] = !ST.sur[k]; paint(); } return clone(ST.sur); },
     addKm: function (n) { ST.extraKm = Math.max(0, Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + (Number(n) || 0))); paint(); return ST.extraKm; },
     /* v926 (216번) — 총 견인 거리(km) 직접 설정(10~500) · 1km 정밀 */
     setKm: function (totalKm) { var t = Number(totalKm) || RK903_BASE_KM; t = Math.max(RK903_BASE_KM, Math.min(RK903_MAX_TOTAL_KM, Math.round(t))); ST.extraKm = t - RK903_BASE_KM; paint(); return t; },
     maxKm: RK903_MAX_TOTAL_KM,
+    /* v940 (275번) — 구난장비 · 윈치 · 하체작업 · 출발/도착 시간 · 명시 저장 */
+    setCrane: function (n) { ST.crane = Math.max(0, Math.min(9, Number(n) || 0)); paint(); return ST.crane; },
+    setWinch: function (n) { ST.winch = Math.max(0, Math.min(9, Number(n) || 0)); paint(); return ST.winch; },
+    setBody: function (on, detail) { ST.bodyOn = !!on; if (detail != null) ST.bodyDetail = clean(detail).slice(0, 40); paint(); return { on: ST.bodyOn, detail: ST.bodyDetail }; },
+    setTimes: function (dep, arr) { if (dep != null) ST.depAt = String(dep); if (arr != null) ST.arrAt = String(arr); fareAutoNight(); paint(); return { depAt: ST.depAt, arrAt: ST.arrAt, night: !!ST.sur.night, autoNight: !!ST.autoNight }; },
+    saveNow: fareSaveNow,
     makePng: function (cb) { makeDocPng(ST.doc === 'scan' ? 'estimate' : ST.doc, fmtTs(new Date(ST.ts)), cb); },
     download: function (kind) { return kind === 'pdf' ? downloadPdf() : downloadPng(); },
     send: sendToChat, scanSave: scanSave
@@ -43494,7 +43707,7 @@
   }
   function fbAdmOpen() {
     /* 관리자 모드 ON: «불편사항» → 내 정보 안 접수 목록으로 이동 + 펼침 + 새로 불러오기 */
-    try { FOLD['피드백 · 불편사항'] = true; applyFold(); } catch (e0) {}
+    try { FOLD['피드백 · 불편사항'] = true; foldSave(); applyFold(); } catch (e0) {}
     var card = id('rk916FbCard');
     if (card) { try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e1) {} }
     fbAdmLoad(true);
@@ -43606,10 +43819,14 @@
      · 그 아래 부가 카드(내 서류함 · 세무 알림함 · 프로필 · 아바타 · 차량 · 피드백 · 연락처 · 설정 · 관리자)
        는 제목 줄만 보이는 «접힘» 이 기본 → 제목 줄을 누르면 펼쳐진다(한 번 더 누르면 접힘).
      · 사용설명서(.rk910-guide)는 자체 접기(접힘 기본) 그대로 둔다. */
-  var FOLD = {};   /* key(제목) → 펼침 여부 (기본 false = 접힘) */
+  /* v940 — 접힘/펼침 상태를 localStorage 에 영구 저장(재진입 유지) · 저장값이 없으면 무조건 접힘(기본값) */
+  var FOLD_STORE = 'rk916_fold_v1';
+  var FOLD = (function () { try { var j = JSON.parse(localStorage.getItem(FOLD_STORE) || '{}'); return (j && typeof j === 'object') ? j : {}; } catch (e0) { return {}; } })();
+  function foldSave() { try { localStorage.setItem(FOLD_STORE, JSON.stringify(FOLD)); } catch (e0) {} }
   function foldKeyOf(c) {
     if (!c || !c.id && !c.className) return '';
     if (c.id === 'rkV926HanaCard') return '내 레키폼 · (주)하나전기';
+    if (c.id === 'rkV924Group') return '결재함 · 알림 · 보안 · 아침 점검';
     if (c.id === 'rk916DocsCard') return '내 서류함';
     if (c.id === 'rk916TaxCard') return '세무 알림함';
     if (c.id === 'rk916VehCard') return '보유 차량 · 사업자';
@@ -43627,9 +43844,8 @@
     return '';
   }
   function foldOpenOf(key) {
-    /* v926 — «내 레키폼 · (주)하나전기» 는 처음부터 펼침(본인·관리자 전용 카드) */
-    if (key === '내 레키폼 · (주)하나전기') return FOLD[key] !== false;
-    return !!FOLD[key];
+    /* v940 — 저장값이 없으면 «접힘»이 기본 (내 레키폼 포함 모든 긴 카드) */
+    return FOLD[key] === true;
   }
   function foldApplyOne(c) {
     var key = foldKeyOf(c); if (!key) return;
@@ -43664,6 +43880,7 @@
     e.preventDefault(); e.stopPropagation();
     var key = b.getAttribute('data-rk916-foldbtn') || '';
     FOLD[key] = !foldOpenOf(key);
+    foldSave();
     foldApplyOne(c);
     S.clicks['fold_' + key] = (S.clicks['fold_' + key] || 0) + 1;
   }
@@ -43792,8 +44009,9 @@
 
   var V = '917';
   var H = document.documentElement;
-  var ROADS = ['고속도로', '전용도로', '시내도로'];
-  var ROAD_KEYS = ['hw', 'ex', 'city'];
+  /* v940 (275번) — 전국 CCTV에 「일반국도」 탭 추가 (고속도로 / 일반국도 구분) */
+  var ROADS = ['고속도로', '일반국도', '전용도로', '시내도로'];
+  var ROAD_KEYS = ['hw', 'rd', 'ex', 'city'];
   var PREF_KEY = 'rk917_cctv_prefs_v1';
   var AUTO_MS = 3000;            /* 촬영 후 무응답 자동 저장까지 */
   var FS_KEY = 'rk917cctvfs';
@@ -54737,8 +54955,11 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
 
   var S = {
     built: false, open: false, held: false, busy: false, opens: 0, closes: 0, sends: 0, errors: [],
-    msgs: [], lastReq: null, lastReply: null, source: '', from: ''
+    msgs: [], lastReq: null, lastReply: null, source: '', from: '',
+    lastAct: 0, lockCount: 0, lockedAt: 0, appVer: '', serverVer: '', verFetchedAt: 0
   };
+  var IDLE_LOCK_MS = 30 * 60 * 1000;   /* v940 (284번) — 30분 미사용 자동 잠금 */
+  function touchAct() { S.lastAct = now(); }
   var root = null;
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
@@ -54797,8 +55018,40 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     /* v938 — 구버전 v929·249·남은 항목 긴 안내글 다이어트 → 최신 «앱 938판 · 서버 382판» 1줄 상태 요약 (한글 표기) */
     return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>최신 상태 요약</b><span class="rk929-ro">읽기 전용</span></div>'
       + '<div class="rk929-sum">'
-      +   '<p><span class="rk929-ok">앱 938판</span> · <b>서버 382판</b> — 앱·서버 모두 최신 상태예요.</p>'
+      +   '<p><span class="rk929-ok" id="rk929VerApp">앱 판 확인 중</span> · <b id="rk929VerSrv">서버 판 확인 중</b><span id="rk929VerTx"> — 지금 판을 확인하고 있어요.</span></p>'
       + '</div>';
+  }
+  /* v940 (284번) — 버전 자동 표시(하드코딩 제거): 앱 = 지금 묶음(rk-ver.txt·번들 주소), 서버 = /api/queue/health */
+  function appVerNum() {
+    try { var v = (window.rkNewVer && window.rkNewVer.version) || ''; var m = /(\d+)/.exec(String(v)); if (m) return m[1]; } catch (e0) {}
+    try { var s = q('script[src*="assets/bundle/"][src*="-app.js"]'); var u = s && s.getAttribute('src') || ''; var m2 = /[?&]v=(\d+)/.exec(u); if (m2) return m2[1]; } catch (e1) {}
+    try { var s2 = q('script[src*="assets/bundle/"]'); var u2 = s2 && s2.getAttribute('src') || ''; var m3 = /v(\d+)-/.exec(u2); if (m3) return m3[1]; } catch (e2) {}
+    return '';
+  }
+  function fetchVersions(force) {
+    S.appVer = appVerNum() || S.appVer;
+    paintVer();
+    if (!force && S.verFetchedAt && now() - S.verFetchedAt < 60000) return;
+    S.verFetchedAt = now();
+    try {
+      if (typeof fetch !== 'function') return;
+      S.verReqAt = now(); S.verErr = false; paintVer();
+      fetch(API + '/api/queue/health?ts=' + now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var m = /(\d+)/.exec(String((j && j.version) || ''));
+        if (m && m[1]) { S.serverVer = m[1]; S.verErr = false; paintVer(); return null; }
+        return fetch(API + '/health?ts=' + now(), { cache: 'no-store' }).then(function (r2) { return r2.ok ? r2.json() : null; }).then(function (j2) {
+          var m2 = /(\d+)/.exec(String((j2 && (j2.version || j2.workerVersion || j2.v)) || ''));
+          if (m2 && m2[1]) { S.serverVer = m2[1]; S.verErr = false; paintVer(); }
+          else { S.verErr = true; paintVer(); }
+        });
+      })['catch'](function () { S.verErr = true; paintVer(); });
+    } catch (e3) {}
+  }
+  function paintVer() {
+    var a = document.getElementById('rk929VerApp'), b = document.getElementById('rk929VerSrv'), tx = document.getElementById('rk929VerTx');
+    if (a) a.textContent = S.appVer ? ('앱 ' + S.appVer + '판') : '앱 판 확인 중';
+    if (b) b.textContent = S.serverVer ? ('서버 ' + S.serverVer + '판') : (S.verErr ? '서버 판 확인 실패' : '서버 판 확인 중');
+    if (tx) tx.textContent = (S.appVer && S.serverVer) ? ' — 앱·서버 모두 최신 상태예요.' : (S.verErr ? ' — 서버에 연결되면 다시 확인해요.' : ' — 지금 판을 확인하고 있어요.');
   }
 
   function membersHtml() {
@@ -54832,7 +55085,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       +   '<article class="rk929-msg is-sys rk929-summary" id="rk929Summary" aria-label="자체검사 요약 — 읽기 전용">' + '<div class="rk929-bub">' + summaryHtml() + '</div></article>'
       + '</main>'
       + '<form class="rk929-form" id="rk929Form" autocomplete="off">'
+      +   '<button type="button" class="rk929-micbtn" id="rk929Mic" aria-label="톡음성 — 말로 지시하면 글로 적어요" title="톡음성 — 말로 지시"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.2a6.5 6.5 0 0013 0M12 17.7V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
       +   '<input id="rk929Input" type="text" enterkeyhint="send" placeholder="관리자님 지시를 적어 주세요" aria-label="작업관리실 지시 입력">'
+      +   '<button type="button" class="rk929-vroom" id="rk929VoiceRoom" aria-label="음성 톡방 열기 — 레키와 양방향 음성">음성방</button>'
       +   '<button type="submit" id="rk929Send">보내기</button>'
       + '</form>'
       + '</section>';
@@ -55005,7 +55260,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       return false;
     }
     if (S.open) return true;
-    S.open = true; S.opens++;
+    S.open = true; S.opens++; touchAct();
+    try { fetchVersions(true); } catch (eV) {}
     try { if (root._rkGate) { var g = q('.rk929-gate', root); if (g) g.parentNode.removeChild(g); root._rkGate = 0; } } catch (e2) {}
     root.hidden = false;
     try { H.classList.add('rk929-on'); } catch (e3) {}
@@ -55020,6 +55276,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function close(fromHist) {
     if (!S.open) return false;
     S.open = false; S.closes++;
+    try { if (DICT.on) { DICT.rec.stop(); } } catch (eD0) {}
+    setMicUi(false);
     if (root) root.hidden = true;
     try { H.classList.remove('rk929-on'); } catch (e0) {}
     holdProfile(false);
@@ -55028,8 +55286,67 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return true;
   }
 
+  /* ══ v940 (284번) — 톡음성 버튼(말→글자) · 음성 톡방 버튼 · 30분 미사용 자동 잠금 ══ */
+  var DICT = { rec: null, on: false, err: '', started: 0, got: 0 };
+  function setMicUi(on) {
+    var b = root ? q('#rk929Mic', root) : null; if (!b) return;
+    b.classList.toggle('is-on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '톡음성 듣는 중 — 누르면 멈춤' : '톡음성 — 말로 지시하면 글로 적어요');
+  }
+  function dictToggle(e) {
+    try { if (e) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
+    touchAct();
+    if (!isAdmin()) return false;
+    if (DICT.on) { try { DICT.rec.stop(); } catch (e1) {} return true; }
+    var inp = root ? q('#rk929Input', root) : null; if (!inp) return false;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { DICT.err = 'unsupported'; inp.setAttribute('placeholder', '음성 입력을 지원하지 않는 브라우저예요 — 글로 적어 주세요'); return false; }
+    try {
+      var rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
+      DICT.rec = rec; DICT.on = true; DICT.err = ''; DICT.started = now(); DICT.got = 0; setMicUi(true);
+      var base = String(inp.value || '');
+      rec.onresult = function (ev) {
+        var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        t = clean(t); DICT.got = t.length;
+        inp.value = (base ? base + ' ' : '') + t; touchAct();
+      };
+      rec.onerror = function (ev) { DICT.err = String((ev && ev.error) || 'error'); };
+      rec.onend = function () { DICT.on = false; setMicUi(false); try { S.dict = { started: DICT.started, ended: now(), got: DICT.got, err: DICT.err }; } catch (eA) {} };
+      rec.start();
+      try { window.__rk940Dict = { on: true, at: now() }; } catch (eB) {}
+      return true;
+    } catch (e2) { DICT.on = false; DICT.err = 'start_failed'; setMicUi(false); return false; }
+  }
+  function openVoiceRoom(e) {
+    try { if (e) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
+    touchAct();
+    try {
+      if (window.__rk816lRoom && typeof window.__rk816lRoom.open === 'function') { window.__rk816lRoom.open('workroom'); return true; }
+    } catch (e1) {}
+    try { var cb = id('contBtn'); if (cb) { cb.click(); return true; } } catch (e2) {}
+    return false;
+  }
+  function autoLock(reason) {
+    if (!isAdmin()) return false;
+    S.lockCount++; S.lockedAt = now();
+    try { if (S.open) close(false); } catch (e0) {}
+    try { if (window.__rk906Admin && typeof window.__rk906Admin.lock === 'function') window.__rk906Admin.lock(); } catch (e1) {}
+    try { if (window.__talk && typeof window.__talk.lockAdmin === 'function') window.__talk.lockAdmin(); } catch (e2) {}
+    try { localStorage.removeItem('rk_admin_key_v1'); localStorage.removeItem('rk_admin_device_v1'); } catch (e3) {}
+    try { window.__rk940AutoLock = { at: S.lockedAt, reason: reason || 'idle-30m', count: S.lockCount }; } catch (e4) {}
+    return true;
+  }
+  function idleCheck() {
+    if (!S.lastAct) return false;
+    if (now() - S.lastAct < IDLE_LOCK_MS) return false;
+    if (!isAdmin()) return false;
+    return autoLock('idle-30m');
+  }
   function onRootClick(e) {
     var t = e.target; if (!t || !t.closest) return;
+    touchAct();
+    if (t.closest('#rk929Mic')) { dictToggle(e); return; }
+    if (t.closest('#rk929VoiceRoom')) { openVoiceRoom(e); return; }
     if (t.closest('#rk929Back')) { e.preventDefault(); e.stopPropagation(); pulse(8); close(false); return; }
     var gbtn = t.closest('#rk929GateOpen');
     if (gbtn) { e.preventDefault(); e.stopPropagation(); try { if (window.__rk906Admin && window.__rk906Admin.open) window.__rk906Admin.open(); } catch (e0) {} return; }
@@ -55037,6 +55354,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function onRootSubmit(e) {
     var t = e.target; if (!t || t.id !== 'rk929Form') return;
     e.preventDefault(); e.stopPropagation();
+    touchAct();
     var inp = q('#rk929Input', root); var v = inp ? inp.value : '';
     v = clean(v);
     if (!v) { if (inp) try { inp.focus(); } catch (e0) {} return; }
@@ -55099,6 +55417,18 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function init() {
     try { build(); } catch (e) {}
     tick();
+    try { touchAct(); fetchVersions(false); } catch (eT0) {}
+    try {
+      if (root) {
+        root.addEventListener('input', touchAct, true);
+        root.addEventListener('keydown', touchAct, true);
+        root.addEventListener('pointerdown', touchAct, true);
+      }
+      document.addEventListener('pointerdown', function () { if (isAdmin()) touchAct(); }, true);
+      setInterval(idleCheck, 10000);
+      setInterval(function () { try { if (!S.serverVer && S.verReqAt && (now() - S.verReqAt) > 6000 && !S.verErr) { S.verErr = true; paintVer(); } } catch (eVe) {} }, 2000);
+      setInterval(function () { try { fetchVersions(false); } catch (eF) {} }, 45000);
+    } catch (eT1) {}
     try { vvSync(); } catch (eV0) {}
     try {
       if (window.visualViewport) {
@@ -55123,6 +55453,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     open: open,
     close: function () { return close(false); },
     send: send,
+    dictToggle: dictToggle, openVoiceRoom: openVoiceRoom, autoLock: autoLock, idleCheck: idleCheck, touchAct: touchAct,
+    setIdleLockMs: function (ms) { IDLE_LOCK_MS = Math.max(1000, Number(ms) || IDLE_LOCK_MS); return IDLE_LOCK_MS; },
+    fetchVersions: fetchVersions,
     MEMBERS: MEMBERS.map(function (m) { return m.label; }),
     state: function () {
       var r = root;
@@ -55132,6 +55465,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       return {
         ver: VER, open: S.open, opens: S.opens, closes: S.closes, sends: S.sends, busy: S.busy, held: !!S.held,
         kb: !!S.kb, vvh: S.vvh || 0,
+        appVer: S.appVer, serverVer: S.serverVer, lastAct: S.lastAct, idleLockMs: IDLE_LOCK_MS, lockCount: S.lockCount, lockedAt: S.lockedAt,
+        dictOn: !!DICT.on, dictErr: DICT.err, verText: r && q('#rk929VerApp', r) ? clean(String((q('#rk929VerApp', r) || {}).textContent || '') + ' ' + String((q('#rk929VerSrv', r) || {}).textContent || '')) : '',
         from: S.from, msgs: S.msgs.length, errors: S.errors.slice(),
         lastReq: S.lastReq ? { mode: S.lastReq.mode, query: S.lastReq.query, sid: S.lastReq.sid, domain: S.lastReq.domain } : null,
         lastReply: S.lastReply,
@@ -57212,6 +57547,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
 
   /* ══ 앱 연결: 내 정보 원터치 서류 · 3장 세트 요금표→계산서 · 상시 버튼 ══ */
   function hookDocs() {
+    /* v940 (steering #259738) — 진입 통일: 내 정보 원터치 서류 · 3장 세트 요금표→계산서 탭 · «새 계산서로 쓰기» 가
+       이 옛 계산기(rk932)로 빠지지 않고 모두 통합 화면(docset 1 동의서 / 2 요금표 / 3 계산서) 하나로 열린다. 중복 진입 제거. */
+    try { window.__rk940Rk932Hooked = false; return; } catch (eHk940) {}
     try {
       document.addEventListener('click', function (e) {
         try {
@@ -57244,6 +57582,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     } catch (e0) {}
   }
   function ensureDocBtn() {
+    /* v940 — «새 계산서로 쓰기» 버튼(rk932 진입) 제거: 통합 화면 안에서 바로 입력·계산한다 */
+    return;
     try {
       var head = byId('rk820FeeHead'); if (!head || byId('rk932DocBtn')) return;
       var b = document.createElement('button');
@@ -59991,6 +60331,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         var el = all[i];
         if (SKIP_IDS[el.id]) continue;
         if (el.id && /admin|pin|pass|pw/i.test(el.id)) continue;
+        if (el.getAttribute && el.getAttribute('data-rk940-phskip') === '1') continue;   /* v940 — 자체 예시·커서를 쓰는 칸은 건드리지 않는다 */
         if (!isShown(el)) continue;
         var st = stOf(el);
         if (!st.list.length) continue;
@@ -60007,30 +60348,14 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function animPh(st, t) {
     try {
       var el = st.el;
-      if (!st.next) st.next = t + 240 + Math.floor(Math.random() * 240);
-      if (t < st.next) { /* 커서 깜박임만 */ }
-      else {
-        var ex = st.list[st.ei] || '';
-        if (st.phase === 'type') {
-          st.ci++;
-          if (st.ci >= ex.length) { st.ci = ex.length; st.phase = 'hold'; st.next = t + 1150; }
-          else st.next = t + 85;
-        } else if (st.phase === 'hold') {
-          st.phase = 'del'; st.next = t + 30;
-        } else {
-          st.ci--;
-          if (st.ci <= 0) {
-            st.ci = 0; st.ei = (st.ei + 1) % st.list.length; st.phase = 'type'; st.next = t + 320;
-          } else st.next = t + 34;
-        }
-      }
+      /* v940 (271번 보정) — 정신없는 자동 타이핑 순환 OFF → 고정 예시글 + 1초 간격 굵은 커서(┃)만 차분하게 깜박임 */
+      var ex = st.list[0] || '';
       if (!st.caretAt) st.caretAt = t;
-      if (t - st.caretAt >= 530) { st.caretAt = t; st.caretOn = !st.caretOn; }
-      var exNow = st.list[st.ei] || '';
-      var typed = exNow.slice(0, st.ci);
-      var txt = st.pref + (st.caretOn ? '|' : ' ') + typed;
+      if (t - st.caretAt >= 1000) { st.caretAt = t; st.caretOn = !st.caretOn; }
+      var txt = st.pref + (st.caretOn ? '┃' : ' ') + ex;
       if (el.getAttribute('placeholder') !== txt) { el.setAttribute('placeholder', txt); S.phAnims++; }
-      el.setAttribute('data-rk939-ph', String(st.ei) + ':' + st.ci + ':' + (st.caretOn ? '1' : '0'));
+      el.setAttribute('data-rk939-ph', '0:0:' + (st.caretOn ? '1' : '0'));
+      if (el.getAttribute('data-rk940-ph') !== (st.caretOn ? '1' : '0')) el.setAttribute('data-rk940-ph', st.caretOn ? '1' : '0');
     } catch (e0) { logErr('animPh', e0); }
   }
   document.addEventListener('focusin', onFocusIn, true);
@@ -60393,6 +60718,950 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     stopWatch: 1
   };
   try { window.__rk939Ready = now(); } catch (eR) {}
+})();
+
+;
+
+/* ==== assets/rk-v940-ux.js ==== */
+/*! rk-v940-ux.js — v940 통합 UX 동작 (로컬 전용 · 푸시/배포 없음)
+   · 271 보정: 전 메뉴 전화번호 칸 010- 고정 (자동 타이핑은 rk-v939-ux.js 에서 고정 예시 + 1초 굵은 커서로 교체)
+   · 276 강화: 톡방 상단 중앙 레키 = 공식 마스코트 영상(autoplay muted loop playsinline · 실패 시 포스터 폴백)
+              + 헤드라이트 불빛 · 머리 위 경광등 · 숨쉬기/행동 모션 + 터치 반응(점프·번쩍)
+   · 280: 톡방 · 음성방 줌 확대 버튼(＋/−) + 핀치 줌 허용
+   · 281: 말풍선 꾹 누르기 / 좌우 밀기 액션(복사 · 답장 · 크게 · 삭제)
+   · 282: 키보드 열림 상태에서 뒤로가기 1번 / 대화 빈 곳 톡 → 키보드 내리고 전체창 복귀
+   · S3: 톡방 «+» 시트 — 핵심 6개 온전한 카드(카메라 · 사진 · 견적서 · 표준 요금 계산서 · 구난동의서 · 내 도장)
+   · 9: 긴 대화창 ↓(맨 아래로) 버튼 · 유리 폴더 관리자 탭 부제 글씨 자동 맞춤
+   검증 API: window.__rk940 = { ver, state(), head(), zoom(dir), acts(), openActs(i), swipe(dir), phoneFix(), plusItems() } */
+(function () {
+  'use strict';
+  if (window.__rk940 && window.__rk940.ver === '940') return;
+  var V = '940';
+  var H = document.documentElement;
+  try { H.classList.add('rk940-on'); H.setAttribute('data-rk940', '1'); } catch (e0) {}
+
+  function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
+  function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function qa(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function now() { return Date.now(); }
+  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function inChat() { try { return H.classList.contains('rk71-min'); } catch (e) { return false; } }
+  function logErr(t, e) { try { S.errors.push(t + ':' + String((e && e.message) || e).slice(0, 80)); if (S.errors.length > 10) S.errors.shift(); } catch (e0) {} }
+
+  var S = {
+    errors: [], ticks: 0,
+    phone: { focused: 0, fixed: 0 },
+    head: { video: 0, playing: 0, fallback: 0, reacts: 0, lastReactAt: 0 },
+    zoom: { chat: 1, voice: 1, dirs: 0 },
+    bubble: { lp: 0, swipes: 0, actOpen: 0, acts: { copy: 0, reply: 0, big: 0, del: 0 }, lastAct: '' },
+    kb: { armed: false, closing: false, opens: 0, closedByBack: 0, closedByTap: 0, closedByBlur: 0 },
+    down: { shown: 0, clicks: 0 },
+    plus: { rebuilt: 0, opens: 0, clicks: {} },
+    glassFit: { shrunk: 0 }
+  };
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     271 보정 — 전 메뉴 전화번호 칸 010- 고정
+     ══════════════════════════════════════════════════════════════════════════ */
+  function isTelInput(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    var i = String(el.id || '');
+    if (/pin|pass|pw|admin/i.test(i)) return false;
+    var t = String(el.getAttribute('type') || '').toLowerCase();
+    if (t === 'tel') return true;
+    if (String(el.getAttribute('inputmode') || '').toLowerCase() === 'tel') return true;
+    if (/^010-/.test(String(el.getAttribute('placeholder') || ''))) return true;
+    return false;
+  }
+  function fmtTel(d) {
+    d = String(d || '').replace(/\D/g, '');
+    if (!d) return '';
+    d = d.slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  function telFixed(v) {
+    var d = String(v || '').replace(/\D/g, '');
+    if (!d) return '010-';
+    if (d.charAt(0) !== '0') d = '010' + d;
+    d = d.slice(0, 11);
+    return fmtTel(d);
+  }
+  try {
+    document.addEventListener('focusin', function (e) {
+      var el = e.target;
+      if (!isTelInput(el)) return;
+      S.phone.focused++;
+      if (!String(el.value || '').trim()) { el.value = '010-'; S.phone.fixed++; try { el.setSelectionRange(4, 4); } catch (e0) {} }
+    }, true);
+    document.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!isTelInput(el)) return;
+      var cur = String(el.value || '');
+      var out = cur ? telFixed(cur) : '010-';
+      /* v816b 의 출동접수 정규화(bubbling)보다 먼저 잡아 010- 를 유지한다 */
+      if (out !== cur) { el.value = out; try { el.setSelectionRange(out.length, out.length); } catch (e0) {} }
+      S.phone.fixed++;
+    }, true);
+    document.addEventListener('blur', function (e) {
+      var el = e.target;
+      if (!isTelInput(el)) return;
+      var v = clean(el.value || '');
+      if (v === '010' || v === '010-') { el.value = '010-'; return; }   /* v816b 가 '010-'→'010' 으로 줄인 경우 복구 */
+      if (v && telFixed(v) !== el.value) el.value = telFixed(v);
+    }, true);
+  } catch (eTel) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     276 강화 — 톡방 상단 중앙 레키: 공식 마스코트 영상 + 헤드라이트 · 경광등 · 터치 반응
+     ══════════════════════════════════════════════════════════════════════════ */
+  var HEAD_WEBM = 'assets/rekki-mascot/rk940_head.webm?v=940';
+  var HEAD_MP4 = 'assets/rekki-mascot/rk940_head.mp4?v=940';
+  var HEAD_POSTER = 'assets/rekki-mascot/rk940_head_poster.webp?v=940';
+  function headReact() {
+    var box = q('#chatPane .rk71-head .rk71-id'); if (!box) return false;
+    box.classList.remove('rk940-react'); void box.offsetWidth; box.classList.add('rk940-react');
+    S.head.reacts++; S.head.lastReactAt = now();
+    try { var vid = q('.rk940-hvid', box); if (vid && vid.play) { try { vid.currentTime = 0; vid.play(); } catch (e1) {} } } catch (e0) {}
+    setTimeout(function () { try { box.classList.remove('rk940-react'); } catch (e2) {} }, 720);
+    return true;
+  }
+  function ensureHead() {
+    if (!inChat()) return;
+    var box = q('#chatPane .rk71-head .rk71-id'); if (!box) return;
+    var img = box.querySelector('img');
+    if (img && !img.classList.contains('rk940-faceimg')) img.classList.add('rk940-faceimg');
+    if (!box.querySelector('.rk940-hvid') && img) {
+      var v = document.createElement('video');
+      v.className = 'rk940-hvid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('autoplay', ''); v.setAttribute('preload', 'auto'); v.setAttribute('aria-hidden', 'true');
+      v.setAttribute('tabindex', '-1'); v.poster = HEAD_POSTER;
+      var s1 = document.createElement('source'); s1.src = HEAD_WEBM; s1.type = 'video/webm';
+      var s2 = document.createElement('source'); s2.src = HEAD_MP4; s2.type = 'video/mp4';
+      v.appendChild(s1); v.appendChild(s2);
+      v.addEventListener('playing', function () { try { box.classList.add('rk940-von'); box.setAttribute('data-rk940-vid', 'playing'); S.head.playing++; } catch (e0) {} });
+      v.addEventListener('error', function () { fallbackHead(); }, true);
+      var lastS = v.querySelector('source:last-of-type');
+      if (lastS) lastS.addEventListener('error', function () { fallbackHead(); });
+      box.insertBefore(v, box.firstChild);
+      S.head.video = 1;
+    }
+    if (!box.querySelector('.rk940-beacon')) {
+      var bc = document.createElement('i'); bc.className = 'rk940-beacon'; bc.setAttribute('aria-hidden', 'true');
+      var bl = document.createElement('i'); bl.className = 'rk940-beam l'; bl.setAttribute('aria-hidden', 'true');
+      var br = document.createElement('i'); br.className = 'rk940-beam r'; br.setAttribute('aria-hidden', 'true');
+      box.appendChild(bc); box.appendChild(bl); box.appendChild(br);
+    }
+    if (box.getAttribute('data-rk940-bind') !== '1') {
+      box.setAttribute('data-rk940-bind', '1');
+      box.setAttribute('role', 'button'); box.setAttribute('tabindex', '0');
+      box.setAttribute('aria-label', '레키 — 누르면 반응해요');
+      box.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (e0) {} headReact(); }, true);
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); headReact(); } });
+    }
+    var v2 = box.querySelector('.rk940-hvid');
+    if (v2 && !box.classList.contains('rk940-von') && !box.classList.contains('rk940-fb')) {
+      try {
+        var pr = v2.play();
+        if (pr && pr.then) {
+          pr.then(function () { /* playing 이벤트가 클래스 처리 */ }, function () {
+            /* 자동재생 실패 → 정지 포스터로 부드럽게 폴백 (잠시 뒤 1회만 재시도) */
+            if (S.head.retryN == null) S.head.retryN = 0;
+            if (S.head.retryN < 3) { S.head.retryN++; setTimeout(function () { try { if (!box.classList.contains('rk940-von')) { var p2 = v2.play(); if (p2 && p2.catch) p2.catch(function () {}); } } catch (e9) {} }, 400 * S.head.retryN); }
+            else fallbackHead();
+          });
+        }
+      } catch (e1) { fallbackHead(); }
+    }
+  }
+  function fallbackHead() {
+    var box = q('#chatPane .rk71-head .rk71-id'); if (!box) return;
+    if (box.classList.contains('rk940-von')) return;
+    box.classList.add('rk940-fb'); box.classList.remove('rk940-von');
+    box.setAttribute('data-rk940-vid', 'fallback');
+    S.head.fallback = 1;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     280 — 톡방 · 음성방 줌 확대 버튼
+     ══════════════════════════════════════════════════════════════════════════ */
+  function voiceRoomOpen() {
+    try {
+      var r = id('rk816lRoom'); if (!r) return false;
+      var cs = getComputedStyle(r);
+      var b = r.getBoundingClientRect();
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 40 && b.height > 40;
+    } catch (e) { return false; }
+  }
+  function chatScaleNow() {
+    try { var t = window.__talk && window.__talk.state; return Number(t && t.chatScale) || S.zoom.chat || 1; } catch (e) { return S.zoom.chat || 1; }
+  }
+  function applyZoom(dir) {
+    dir = dir > 0 ? 1 : -1;
+    S.zoom.dirs++;
+    if (voiceRoomOpen()) {
+      var v = Math.max(1, Math.min(1.6, Math.round(((S.zoom.voice || 1) + dir * 0.1) * 10) / 10));
+      S.zoom.voice = v;
+      try { H.style.setProperty('--rk940-vzoom', String(v)); } catch (e0) {}
+    } else {
+      var cur = chatScaleNow();
+      var n = Math.max(0.8, Math.min(1.5, Math.round((cur + dir * 0.1) * 10) / 10));
+      try { if (window.__talk && typeof window.__talk.applyChatScale === 'function') window.__talk.applyChatScale(n, true); } catch (e1) {}
+      S.zoom.chat = n;
+      try { var bad = id('fontBadge'); if (bad) { bad.textContent = '글씨 ' + Math.round(n * 100) + '%'; bad.hidden = false; clearTimeout(applyZoom._t); applyZoom._t = setTimeout(function () { try { bad.hidden = true; } catch (e2) {} }, 1100); } } catch (e3) {}
+    }
+    paintZoom();
+    return voiceRoomOpen() ? S.zoom.voice : chatScaleNow();
+  }
+  function paintZoom() {
+    var box = id('rk940Zoom'); if (!box) return;
+    var vr = voiceRoomOpen();
+    box.classList.toggle('on-vr', vr);
+    var lv = vr ? (S.zoom.voice || 1) : chatScaleNow();
+    var el = box.querySelector('.rk940-zoom-lv');
+    if (el) el.textContent = Math.round(lv * 100) + '%';
+    box.setAttribute('aria-label', (vr ? '음성방' : '톡방') + ' 크게 보기 — 현재 ' + Math.round(lv * 100) + '%');
+  }
+  function ensureZoom() {
+    if (id('rk940Zoom')) { if (inChat() || voiceRoomOpen()) paintZoom(); return; }
+    var box = document.createElement('div');
+    box.id = 'rk940Zoom'; box.className = 'rk940-zoom'; box.setAttribute('role', 'group');
+    box.innerHTML = '<button type="button" id="rk940ZoomOut" aria-label="작게 보기">−</button>'
+      + '<span class="rk940-zoom-lv" aria-live="polite">100%</span>'
+      + '<button type="button" id="rk940ZoomIn" aria-label="크게 보기">＋</button>';
+    (document.body || H).appendChild(box);
+    box.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button') : null; if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+      if (t.id === 'rk940ZoomIn') applyZoom(1); else applyZoom(-1);
+    }, true);
+    paintZoom();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     281 — 말풍선 꾹 누르기 / 좌우 밀기 액션
+     ══════════════════════════════════════════════════════════════════════════ */
+  var ACT = { row: null, open: false, lpT: 0, sx: 0, sy: 0, drag: null, moved: false, suppressClickUntil: 0 };
+  function msgText(row) {
+    try { var b = row.querySelector('.tr-bub'); return clean(b ? b.innerText : row.innerText); } catch (e) { return ''; }
+  }
+  function ensureActs() {
+    var el = id('rk940Acts'); if (el) return el;
+    el = document.createElement('div'); el.id = 'rk940Acts'; el.className = 'rk940-acts';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '말풍선 빠른 메뉴');
+    el.innerHTML = '<div class="rk940-acts-hd" id="rk940ActsHd"></div>'
+      + '<div class="rk940-acts-row">'
+      +   '<button type="button" data-rk940-act="copy"><b>복사</b></button>'
+      +   '<button type="button" data-rk940-act="reply"><b>답장</b></button>'
+      +   '<button type="button" data-rk940-act="big"><b>크게</b></button>'
+      +   '<button type="button" data-rk940-act="del" class="is-del"><b>삭제</b></button>'
+      + '</div>'
+      + '<button type="button" class="rk940-acts-x" id="rk940ActsX">닫기</button>';
+    (document.body || H).appendChild(el);
+    el.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+      if (t.closest('#rk940ActsX')) { closeActs(); return; }
+      var b = t.closest('[data-rk940-act]'); if (!b) return;
+      doAct(b.getAttribute('data-rk940-act'));
+    }, true);
+    return el;
+  }
+  function closeActs() {
+    var el = id('rk940Acts'); if (el) el.classList.remove('on');
+    ACT.open = false;
+    if (ACT.row) { try { ACT.row.classList.remove('rk940-sel'); } catch (e0) {} }
+  }
+  function openActs(row) {
+    if (!row) return false;
+    ensureActs();
+    ACT.row = row; ACT.open = true; S.bubble.actOpen++;
+    var hd = id('rk940ActsHd'); if (hd) hd.textContent = '말풍선 — ' + msgText(row).slice(0, 34);
+    var el = id('rk940Acts'); el.classList.add('on');
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e1) {}
+    return true;
+  }
+  function quietToast(m) { try { if (window.__rk71Chat && window.__rk71Chat.toast) window.__rk71Chat.toast(m); } catch (e) {} }
+  function copyText(txt) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt)['catch'](function () {}); return true; }
+    } catch (e0) {}
+    try {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.parentNode.removeChild(ta); return true;
+    } catch (e1) { return false; }
+  }
+  function doAct(kind) {
+    var row = ACT.row; if (!row) return false;
+    var txt = msgText(row);
+    S.bubble.lastAct = kind;
+    if (kind === 'copy') { copyText(txt); S.bubble.acts.copy++; quietToast('말풍선 글을 복사했어요'); }
+    else if (kind === 'reply') {
+      var inp = id('textInput');
+      if (inp) {
+        inp.value = '“' + txt.slice(0, 40) + '” ';
+        try { inp.focus(); inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e0) {}
+      }
+      S.bubble.acts.reply++; quietToast('답장을 적어 보세요');
+    } else if (kind === 'big') {
+      var cur = chatScaleNow(); var n = Math.min(1.5, Math.round((cur + 0.15) * 10) / 10);
+      try { if (window.__talk && window.__talk.applyChatScale) window.__talk.applyChatScale(n, true); } catch (e1) {}
+      S.zoom.chat = n; S.bubble.acts.big++; quietToast('말풍선 글씨 ' + Math.round(n * 100) + '%');
+    } else if (kind === 'del') {
+      try { if (row.parentNode) row.parentNode.removeChild(row); } catch (e2) {}
+      S.bubble.acts.del++; quietToast('말풍선을 지웠어요');
+    }
+    closeActs();
+    return true;
+  }
+  function bubbleRowOf(t) {
+    try { return t && t.closest ? t.closest('#bubbles .tr-msg') : null; } catch (e) { return null; }
+  }
+  function bindBubbles() {
+    var bub = id('bubbles'); if (!bub || bub.__rk940) return;
+    bub.__rk940 = 1;
+    function start(x, y, tgt) {
+      var row = bubbleRowOf(tgt); if (!row || row.classList.contains('sys') || row.classList.contains('pending')) { ACT.drag = null; return; }
+      ACT.drag = { row: row, x: x, y: y, at: now(), locked: false, dir: 0 };
+      ACT.moved = false;
+      clearTimeout(ACT.lpT);
+      ACT.lpT = setTimeout(function () {
+        if (!ACT.drag || ACT.moved) return;
+        ACT.drag.locked = true;
+        openActs(ACT.drag.row);
+      }, 520);
+    }
+    function move(x, y, ev) {
+      var d = ACT.drag; if (!d) return;
+      var dx = x - d.x, dy = y - d.y;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) { ACT.moved = true; if (!d.locked) clearTimeout(ACT.lpT); }
+      if (d.locked) return;
+      if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        var dir = dx < 0 ? -1 : 1;
+        d.dir = dir;
+        try { d.row.classList.add('rk940-drag'); d.row.classList.toggle('rk940-swl', dir < 0); d.row.classList.toggle('rk940-swr', dir > 0); } catch (e0) {}
+        if (ev && ev.cancelable) { try { ev.preventDefault(); } catch (e1) {} }
+      }
+    }
+    function end(x, y) {
+      var d = ACT.drag; ACT.drag = null;
+      clearTimeout(ACT.lpT);
+      if (!d) return;
+      if (d.locked) return;
+      try { d.row.classList.remove('rk940-drag'); } catch (e0) {}
+      if (d.dir) {
+        var row = d.row;
+        try { row.classList.remove('rk940-swl', 'rk940-swr'); } catch (e1) {}
+        S.bubble.swipes++;
+        ACT.row = row;
+        /* 왼쪽으로 밀기 = 복사 · 오른쪽으로 밀기 = 답장 */
+        doAct(d.dir < 0 ? 'copy' : 'reply');
+        ACT.suppressClickUntil = now() + 300;
+        return;
+      }
+      try { d.row.classList.remove('rk940-swl', 'rk940-swr', 'rk940-drag'); } catch (e2) {}
+    }
+    bub.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (ACT.open) { closeActs(); }
+      var t = e.touches[0]; start(t.clientX, t.clientY, e.target);
+    }, { passive: true });
+    bub.addEventListener('touchmove', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      var t = e.touches[0]; move(t.clientX, t.clientY, e);
+    }, { passive: false });
+    bub.addEventListener('touchend', function (e) {
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      if (t) end(t.clientX, t.clientY);
+    }, { passive: true });
+    bub.addEventListener('touchcancel', function () { var d = ACT.drag; ACT.drag = null; clearTimeout(ACT.lpT); if (d) { try { d.row.classList.remove('rk940-swl', 'rk940-swr', 'rk940-drag'); } catch (e0) {} } }, { passive: true });
+    /* 마우스(PC) — 꾹 누르기 + 좌우 드래그 */
+    bub.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('a,button,input')) return;
+      start(e.clientX, e.clientY, e.target);
+    });
+    document.addEventListener('mousemove', function (e) { if (ACT.drag) move(e.clientX, e.clientY, e); });
+    document.addEventListener('mouseup', function (e) { if (ACT.drag) end(e.clientX, e.clientY); });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     282 — 키보드 열림 상태에서 뒤로가기 1번 / 대화 빈 곳 톡 → 키보드 내리고 전체창 복귀
+     ══════════════════════════════════════════════════════════════════════════ */
+  function kbOpenNow() {
+    try { var vv = window.visualViewport; if (!vv) return false; return ((window.innerHeight || 0) - vv.height) > 120; } catch (e) { return false; }
+  }
+  function focusInChatInput() {
+    try { var ae = document.activeElement; return !!(ae && (ae.id === 'textInput' || (ae.closest && ae.closest('#chatPane #inputBar')))); } catch (e) { return false; }
+  }
+  function armKb() {
+    if (S.kb.armed || !inChat()) return false;
+    var depth = 0; try { depth = (window.__talkRkStack && window.__talkRkStack().depth) | 0; } catch (e0) {}
+    S.kb.armed = true; S.kb.opens++;
+    try { history.pushState({ rkTalk: 1, d: Math.max(1, depth), k: 'rk940kb' }, '', location.href); } catch (e1) { S.kb.armed = false; return false; }
+    try { H.setAttribute('data-rk940-kb', '1'); } catch (e2) {}
+    return true;
+  }
+  function blurChatInput() {
+    try {
+      var ae = document.activeElement;
+      if (ae && ae.blur) ae.blur();
+    } catch (e0) {}
+    try { H.removeAttribute('data-rk940-kb'); } catch (e1) {}
+    /* 전체창 복귀 — 입력칸이 접히며 대화 영역이 원래 크기로 돌아온다 */
+    try { window.dispatchEvent(new Event('resize')); } catch (e2) {}
+  }
+  function kbCloseBy(by) {
+    if (!S.kb.armed) return false;
+    S.kb.armed = false;
+    if (by === 'back') { S.kb.closedByBack++; blurChatInput(); return true; }
+    if (by === 'tap') S.kb.closedByTap++;
+    else S.kb.closedByBlur++;
+    blurChatInput();
+    S.kb.closing = true;
+    try { history.back(); } catch (e0) { S.kb.closing = false; }
+    return true;
+  }
+  try {
+    window.addEventListener('popstate', function (e) {
+      if (S.kb.closing) { S.kb.closing = false; return; }
+      var s = e && e.state;
+      if (S.kb.armed && !(s && s.k === 'rk940kb')) kbCloseBy('back');
+    });
+  } catch (ePop) {}
+  function bindChatTap() {
+    var bub = id('bubbles'); if (!bub || bub.__rk940Tap) return;
+    bub.__rk940Tap = 1;
+    bub.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('.tr-msg') || t.closest('a,button,input,textarea'))) return;   /* 말풍선·버튼 톡은 제외 */
+      if (S.kb.armed || focusInChatInput() || kbOpenNow()) {
+        if (ACT.open) closeActs();
+        S.kb.tapAt = now();
+        kbCloseBy('tap');
+      }
+    }, { passive: true, capture: true });
+  }
+  function kbTick() {
+    if (!inChat()) { if (S.kb.armed) kbCloseBy('blur'); return; }
+    var kbo = kbOpenNow();
+    if (kbo && focusInChatInput()) { if (!S.kb.armed) armKb(); }
+    else if (S.kb.armed && !kbo && !focusInChatInput()) kbCloseBy('blur');
+    else if (S.kb.armed && !kbo && focusInChatInput()) {
+      /* 포커스는 남아 있는데 키보드가 내려간 경우(뒤로가기·접기) — 한 번 더 내려가게 */
+      try { var ae = document.activeElement; if (ae && ae.blur) ae.blur(); } catch (e0) {}
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     S3 — 톡방 «+» 시트: 핵심 6개 온전한 카드
+     ══════════════════════════════════════════════════════════════════════════ */
+  var PLUS_DEF = [
+    { k: 'cam',     label: '카메라',          sub: '만능 카메라로 찍기',   ico: '📸' },
+    { k: 'gal',     label: '사진',            sub: '갤러리에서 고르기',    ico: '🖼️' },
+    { k: 'est',     label: '서류·견적',       sub: '견적서 3단계',         ico: '📄' },
+    { k: 'fare',    label: '표준 요금 계산서', sub: '국토부 표준 요금',     ico: '🧮' },
+    { k: 'consent', label: '구난동의서',      sub: '현장 전자 서명',       ico: '✍️' },
+    { k: 'stamp',   label: '내 도장',         sub: '직인·서명',            ico: '🔖' }
+  ];
+  function rebuildPlus() {
+    var pop = id('rk71PlusPop'); if (!pop) return false;
+    if (pop.getAttribute('data-rk940') === '1') return false;
+    var h = '<div class="rk71-plus-hd">자주 쓰는 것만 6개 — 1탭으로 열려요</div><div class="rk71-plus-grid">';
+    PLUS_DEF.forEach(function (it, i) {
+      h += '<button type="button" class="rk71-plus-item rk940-pitem" data-rk940-p="' + it.k + '" data-idx="' + i + '" aria-label="' + it.label + ' — ' + it.sub + '">'
+        + '<span class="rk71-plus-ico"><span class="rk926-pem" aria-hidden="true">' + it.ico + '</span></span>'
+        + '<span class="rk940-ptx"><b>' + it.label + '</b><small>' + it.sub + '</small></span></button>';
+    });
+    h += '</div>';
+    pop.innerHTML = h;
+    pop.setAttribute('data-rk940', '1');
+    S.plus.rebuilt = 1;
+    if (!id('rk940PlusBd')) {
+      var bd = document.createElement('div'); bd.id = 'rk940PlusBd'; (document.body || H).appendChild(bd);
+      bd.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closePlus940(); }, true);
+    }
+    if (pop.getAttribute('data-rk940-bind') !== '1') {
+      pop.setAttribute('data-rk940-bind', '1');
+      pop.addEventListener('click', function (e) {
+        var it = e.target && e.target.closest ? e.target.closest('[data-rk940-p]') : null; if (!it) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        plusRun(it.getAttribute('data-rk940-p'));
+      }, true);
+    }
+    return true;
+  }
+  function closePlus940() {
+    var pop = id('rk71PlusPop'); var btn = id('rk71PlusBtn');
+    if (!pop || !pop.classList.contains('is-on')) return false;
+    try { btn.click(); } catch (e0) { pop.classList.remove('is-on'); }
+    var bd = id('rk940PlusBd'); if (bd) bd.classList.remove('on');
+    return true;
+  }
+  function plusRun(k) {
+    S.plus.clicks[k] = (S.plus.clicks[k] || 0) + 1;
+    closePlus940();
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e0) {}
+    if (k === 'cam') { var pb = id('photoBtn'); if (pb) { pb.click(); return true; } }
+    if (k === 'gal') {
+      var gi = id('chatGalleryInput');
+      if (gi) {
+        try { gi.click(); } catch (e1) {}
+        return true;
+      }
+    }
+    if (k === 'est') { if (window.__rk903 && window.__rk903.open) { window.__rk903.open('estimate', { from: 'plus940' }); return true; } }
+    /* v940 steering #259738 — 어느 진입이든 「1 동의서 / 2 요금표 / 3 계산서」 통합 화면(docset) 1개로 */
+    if (k === 'fare') { try { if (window.__talk && window.__talk.openDocSet && window.__talk.openDocSet('invoice') !== false) return true; } catch (ePf0) {} if (window.__rk903 && window.__rk903.open) { window.__rk903.open('fare', { from: 'plus940' }); return true; } }
+    if (k === 'consent') { try { if (window.__talk && window.__talk.openDocSet && window.__talk.openDocSet('consent') !== false) return true; } catch (ePc0) {} if (window.__rk122 && window.__rk122.open) { window.__rk122.open({ from: 'plus940' }); return true; } }
+    if (k === 'stamp') { if (window.__rkV926 && window.__rkV926.openStamp) { window.__rkV926.openStamp(); return true; } }
+    return false;
+  }
+  function plusTick() {
+    if (!inChat()) return;
+    rebuildPlus();
+    var pop = id('rk71PlusPop'); var bd = id('rk940PlusBd');
+    if (pop && bd) {
+      var on = pop.classList.contains('is-on');
+      if (on && !bd.classList.contains('on')) { bd.classList.add('on'); S.plus.opens++; }
+      else if (!on && bd.classList.contains('on')) bd.classList.remove('on');
+      try { H.classList.toggle('rk940-plusopen', on); } catch (ePo) {}
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     9 — 긴 대화창 하단 ↓(맨 아래로) 버튼 · 유리 폴더 관리자 탭 부제 맞춤
+     ══════════════════════════════════════════════════════════════════════════ */
+  function ensureDown() {
+    if (!inChat()) return;
+    var pane = id('chatPane'); if (!pane) return;
+    var b = id('rk940Down');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'rk940Down'; b.className = 'rk940-down';
+      b.setAttribute('aria-label', '맨 아래로 — 새 메시지 보기');
+      b.innerHTML = '<span aria-hidden="true">↓</span><b></b>';
+      pane.appendChild(b);
+      b.addEventListener('click', function (e) {
+        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
+        S.down.clicks++;
+        var bub = id('bubbles');
+        try { if (bub) { if (bub.scrollTo) bub.scrollTo({ top: bub.scrollHeight, behavior: 'smooth' }); else bub.scrollTop = bub.scrollHeight; } } catch (e1) {}
+        b.classList.remove('on', 'has-new');
+      }, true);
+    }
+  }
+  function downTick() {
+    if (!inChat()) return;
+    var bub = id('bubbles'), b = id('rk940Down');
+    if (!bub || !b) return;
+    var gap = bub.scrollHeight - bub.clientHeight - bub.scrollTop;
+    var show = gap > 140;
+    if (show !== b.classList.contains('on')) { b.classList.toggle('on', show); if (show) S.down.shown++; }
+    if (!show) b.classList.remove('has-new');
+  }
+  function fitGlassTabs() {
+    try {
+      var g = id('glassPop'); if (!g || g.hidden || getComputedStyle(g).display === 'none') return;
+      qa('.tr-gtab small, .tr-gtab em, .tr-gtab .tr-gtab-sub', g).forEach(function (e) {
+        if (e.__rk940Fit) return;
+        if (e.scrollWidth <= e.clientWidth + 1) { e.__rk940Fit = 1; return; }
+        var fs = parseFloat(getComputedStyle(e).fontSize) || 10;
+        var n = 0;
+        while (e.scrollWidth > e.clientWidth + 1 && fs > 7.5 && n < 10) { fs -= 0.5; e.style.setProperty('font-size', fs + 'px', 'important'); n++; }
+        if (n) { S.glassFit.shrunk++; }
+        e.__rk940Fit = 1;
+      });
+    } catch (e0) {}
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     283 — 날짜 구분선(YYYY년 M월 D일 요일) 보신·정렬 — 말풍선 보낸 시각(.rk928-meta)은 그대로 두고 날짜 경계에만 회색 알약을 넣는다
+     ══════════════════════════════════════════════════════════════════════════ */
+  var DATE = { added: 0 };
+  function dsDayKeyOf(ts) { var d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dsDayLabelOf(ts) { var d = new Date(ts); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] + '요일'; }
+  function dateDividerTick() {
+    if (!inChat()) return;
+    var bub = id('bubbles'); if (!bub) return;
+    var rows = qa(':scope > .tr-msg', bub).filter(function (r) { return !r.classList.contains('sys') && !r.classList.contains('rk850-promo'); });
+    var prevKey = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var ts = Number(r.getAttribute('data-rk71-ts')) || 0;
+      if (!ts) { ts = now(); r.setAttribute('data-rk71-ts', String(ts)); }
+      var k = dsDayKeyOf(ts);
+      if (k !== prevKey) {
+        var prev = r.previousElementSibling;
+        if (!prev || !prev.classList.contains('rk71-date') || prev.getAttribute('data-day') !== k) {
+          var dv = document.createElement('div'); dv.className = 'rk71-date'; dv.setAttribute('data-day', k); dv.textContent = dsDayLabelOf(ts);
+          bub.insertBefore(dv, r); DATE.added++;
+        }
+        prevKey = k;
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     S7 — 초간편 가입 (rk-admin-44) — #259970 확정: 분류 버튼 목록 제거
+       연락처(010- 고정) + 한 줄 글·말 입력 → 258번 분류 엔진 실시간 예상 분류·이동 경로 → [맞아요] [고치기]
+       확정 → 디지털 신분증 카드·해당 업종 전용 메뉴 연결 · [고치기] 때만 8개 수동 선택 펼침
+     ══════════════════════════════════════════════════════════════════════════ */
+  var SU6 = { built: 0, classified: 0, confirmed: 0, fixes: 0, last: null, mic: 0 };
+  var SU8 = [
+    { k: '개인',     code: 'customer',  ind: 'personal',  route: '내 차 · 긴급출동 · 기본 비서' },
+    { k: '화물차',   code: 'logistics', ind: 'cargo',     route: '화물 전용 · 운송료 · 정산' },
+    { k: '견인업체', code: 'dispatch',  ind: 'tow',       route: '렉카 전용 · 출동 · 견적/청구' },
+    { k: '물류회사', code: 'logistics', ind: 'logistics', route: '물류 전용 · 운송료 · 정산' },
+    { k: '공업사',   code: 'bodyshop',  ind: 'bodyshop',  route: '공업사 전용 · 정비 · 부품' },
+    { k: '출장정비', code: 'etc',       ind: 'etc',       route: '내 가게 · 메뉴 · 자체 검색 노출', custom: '출장정비' },
+    { k: '출장빵구', code: 'etc',       ind: 'etc',       route: '내 가게 · 메뉴 · 자체 검색 노출', custom: '출장빵구' },
+    { k: '기타업체', code: 'etc',       ind: 'etc',       route: '내 가게 · 메뉴 · 자체 검색 노출', custom: true }
+  ];
+  var SU_BY_IND = {
+    tow: '견인업체', cargo: '화물차', personal: '개인', bodyshop: '공업사', logistics: '물류회사', taksong: '탁송',
+    carwash: '기타업체', food: '기타업체', beauty: '기타업체', academy: '기타업체', interior: '기타업체', realty: '기타업체', medical: '기타업체', etc: '기타업체'
+  };
+  var SU_ROUTE = {
+    tow: '렉카 전용 · 출동 · 견적/청구', cargo: '화물 전용 · 운송료 · 정산', personal: '내 차 · 긴급출동 · 기본 비서',
+    bodyshop: '공업사 전용 · 정비 · 부품', logistics: '물류 전용 · 운송료 · 정산', taksong: '탁송 전용 · 대리운전 · 배차',
+    carwash: '내 가게 · 메뉴 · 자체 검색 노출', food: '내 가게 · 메뉴 · 자체 검색 노출', beauty: '내 가게 · 메뉴 · 자체 검색 노출',
+    academy: '내 가게 · 메뉴 · 자체 검색 노출', interior: '내 가게 · 메뉴 · 자체 검색 노출', realty: '내 가게 · 메뉴 · 자체 검색 노출',
+    medical: '내 가게 · 메뉴 · 자체 검색 노출', etc: '내 가게 · 메뉴 · 자체 검색 노출'
+  };
+  var SU_LABEL = { tow: '견인·렉카', cargo: '화물차', personal: '개인', bodyshop: '공업사·정비', logistics: '물류회사', taksong: '탁송·대리',
+    carwash: '세차·광택', food: '분식·음식점', beauty: '미용·네일', academy: '학원·헬스', interior: '인테리어·설비', realty: '부동산·숙박', medical: '병원·상담', etc: '기타 업종' };
+  var SU_TXT_KEY = 'rk940_su_txt_v1';
+  function suTxt() { try { return sessionStorage.getItem(SU_TXT_KEY) || ''; } catch (e) { return SU6._txt || ''; } }
+  function suSetTxt(t) { SU6._txt = t; }
+  function suBuild() {
+    var tel = id('rk44su-tel'); if (!tel || tel.getAttribute('data-rk940su') === '1') return;
+    var card = tel.closest('.rk44-card') || tel.closest('.rk44'); if (!card) return;
+    tel.setAttribute('data-rk940su', '1');
+    tel.setAttribute('placeholder', '');
+    tel.setAttribute('data-rk940-phskip', '1');
+    /* 옛 분류 그리드·라벨·동의 체크행·기타 입력칸 숨김 (수동 8선택은 고치기 때만) */
+    var cats = card.querySelector('.rk44-cats'); if (cats) { cats.hidden = true; cats.style.display = 'none'; }
+    if (cats && cats.parentNode) {
+      var lb = cats.parentNode.querySelector('.rk44-lb'); if (lb) lb.style.display = 'none';
+    }
+    var etcw = id('rk44su-etcwrap'); if (etcw) etcw.hidden = true;
+    var cons = card.querySelector('.rk44-consent'); if (cons) cons.style.display = 'none';
+    var sub = card.querySelector('.rk44-sub'); if (sub && /고르면/.test(sub.textContent || '')) sub.textContent = '연락처와 업종 한 줄만 적으면 끝나요';
+    /* 한 줄 글·말 입력 칸 */
+    var box = document.createElement('div'); box.id = 'rk940SuBox'; box.className = 'rk940-su';
+    box.innerHTML = '<label class="rk940-su-lb" for="rk940SuTrade">업종 한 줄 — 글로 적거나 말로 하세요 <em>하나만</em></label>'
+      + '<div class="rk940-su-row"><input id="rk940SuTrade" type="text" autocomplete="off" enterkeyhint="done" data-rk940-phskip="1" '
+      +   'placeholder="예: 분식집, 김밥집, 화물차, 렉카, 세차장, 승용차 차주" aria-label="업종 한 줄 입력">'
+      +   '<button type="button" id="rk940SuMic" class="rk940-su-mic" aria-label="말로 입력">말로</button></div>'
+      + '<div id="rk940SuPrev" class="rk940-su-prev" hidden></div>'
+      + '<div id="rk940SuAsk" class="rk940-su-ask" hidden></div>'
+      + '<div id="rk940SuManual" class="rk940-su-man" hidden></div>'
+      + '<div id="rk940SuCustomW" class="rk940-su-custw" hidden><input id="rk940SuCustom" type="text" autocomplete="off" placeholder="업체 이름 예: 우리출장정비"><button type="button" id="rk940SuCustomOk" class="rk940-su-ok">이 이름으로 확정</button></div>';
+    var field = tel.closest('.rk44-field') || tel.parentNode;
+    if (field && field.parentNode) field.parentNode.insertBefore(box, field.nextSibling); else card.appendChild(box);
+    /* 수동 8개 (고치기 때만) */
+    var man = box.querySelector('#rk940SuManual');
+    var mh = '<div class="rk940-su-mhd">직접 골라 주세요 <small>8가지 중 하나</small></div><div class="rk940-su-mgrid">';
+    SU8.forEach(function (o, i) { mh += '<button type="button" class="rk940-su-mopt" data-rk940su="' + i + '">' + o.k + '</button>'; });
+    mh += '</div>';
+    man.innerHTML = mh;
+    SU6.built = 1;
+    /* 입력 → 실시간 예상 분류 */
+    var inp = box.querySelector('#rk940SuTrade');
+    /* #260010 — 예시 글은 placeholder 로만, 실제 입력값은 빈칸으로 시작해 바로 입력·음성 입력 가능 */
+    inp.value = '';
+    inp.addEventListener('input', function () { suSetTxt(inp.value); suClassify(inp.value, false); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); suClassify(inp.value, true); } });
+    box.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var o = t.closest('[data-rk940su]');
+      if (o) { e.preventDefault(); e.stopPropagation(); suPickManual(Number(o.getAttribute('data-rk940su'))); return; }
+      if (t.closest('#rk940SuMic')) { e.preventDefault(); e.stopPropagation(); suMic(); return; }
+      if (t.closest('#rk940SuYes')) { e.preventDefault(); e.stopPropagation(); suApply(SU6.last, null, true); return; }
+      if (t.closest('#rk940SuFix')) { e.preventDefault(); e.stopPropagation(); suOpenManual(); return; }
+      if (t.closest('#rk940SuCustomOk')) { e.preventDefault(); e.stopPropagation(); suCustomOk(); return; }
+    }, true);
+    if (inp.value) suClassify(inp.value, false);
+  }
+  function suClassify(text, loud) {
+    text = clean(text);
+    var prev = id('rk940SuPrev'), ask = id('rk940SuAsk'); if (!prev) return false;
+    if (!text) { prev.hidden = true; prev.innerHTML = ''; if (ask) ask.hidden = true; SU6.last = null; return false; }
+    var res = null;
+    try { if (window.__rk931 && window.__rk931.classify) res = window.__rk931.classify(text); } catch (e0) { res = null; }
+    var indId = (res && res.id) || 'etc';
+    var via = res ? (res.src || 'local') : 'none';
+    var label = SU_LABEL[indId] || (res && res.label) || '기타 업종';
+    var route = SU_ROUTE[indId] || '내 가게 · 메뉴 · 자체 검색 노출';
+    var pick = SU_BY_IND[indId] || '기타업체';
+    var askName = (pick === '기타업체' && label && label !== '기타 업종') ? label : pick;
+    SU6.last = { text: text, ind: indId, label: label, route: route, via: via, pick: pick, askName: askName };
+    SU6.classified++;
+    prev.hidden = false;
+    prev.innerHTML = '<b>자동 분류: ' + esc940(label) + '</b> · 이동 경로: ' + esc940(route);
+    if (ask) {
+      ask.hidden = false;
+      ask.innerHTML = '<span class="rk940-su-q">‘<b>' + esc940(askName) + '</b>’으로 맞출까요?</span>'
+        + '<span class="rk940-su-btns"><button type="button" id="rk940SuYes" class="rk940-su-yes">맞아요</button>'
+        + '<button type="button" id="rk940SuFix" class="rk940-su-fix">고치기</button></span>';
+    }
+    try { window.__rk940SuPreview = SU6.last; } catch (e1) {}
+    if (loud) { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e2) {} }
+    return true;
+  }
+  function esc940(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function suRk44Set(code, custom) {
+    var card = id('rk44su-tel') ? id('rk44su-tel').closest('.rk44-card') || id('rk44su-tel').closest('.rk44') : null; if (!card) return false;
+    var btn = card.querySelector('.rk44-cat[data-cat="' + code + '"]');
+    if (btn) btn.click();
+    if (code === 'etc') {
+      var cu = id('rk44su-custom');
+      if (cu) { cu.value = custom || ''; cu.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    var ck = id('rk44su-consent');
+    if (ck && !ck.checked) { ck.checked = true; ck.dispatchEvent(new Event('change', { bubbles: true })); }
+    return true;
+  }
+  function suApply(pick, manualOpt, fromYes) {
+    var card = id('rk44su-tel') ? (id('rk44su-tel').closest('.rk44-card') || id('rk44su-tel').closest('.rk44')) : null; if (!card) return false;
+    var code = '', custom = '', indId = '', pickName = '';
+    if (manualOpt) {
+      code = manualOpt.code; custom = (manualOpt.custom === true) ? '' : (manualOpt.custom || ''); indId = manualOpt.ind; pickName = manualOpt.k;
+      if (manualOpt.custom === true) { suOpenManual(true); var cw = id('rk940SuCustomW'); if (cw) { cw.hidden = false; try { id('rk940SuCustom').focus(); } catch (e0) {} } SU6.pendingOpt = manualOpt; return true; }
+    } else {
+      if (!pick) return false;
+      pickName = pick.askName || pick.pick; indId = pick.ind;
+      var o = null; for (var i = 0; i < SU8.length; i++) if (SU8[i].k === (pick.askName || pick.pick)) o = SU8[i];
+      if (!o) { o = { k: '기타업체', code: 'etc', ind: 'etc', custom: pick.label }; }
+      code = o.code; custom = (o.custom === true) ? pick.label : (o.custom || pick.label || '');
+      if (code !== 'etc') custom = '';
+      if (code === 'etc' && (pick.label === '기타 업종' || !pick.label)) custom = pick.text;
+    }
+    suRk44Set(code, custom);
+    SU6.confirmed++; SU6.last = SU6.last || {}; SU6.last.confirmed = { pick: pickName, code: code, custom: custom, ind: indId, at: now() };
+    try { if (window.__rk931) { if (indId && indId !== 'etc') window.__rk931.setInd(indId); else window.__rk931.resetInd(); } } catch (e1) {}
+    try { window.__rk940Signup = { confirmed: SU6.last.confirmed, text: suTxt() }; } catch (e2) {}
+    var ask = id('rk940SuAsk'); if (ask) ask.innerHTML = '<span class="rk940-su-done">확정: <b>' + esc940(pickName) + '</b> — 신분증 카드와 전용 메뉴로 연결됐어요</span><span class="rk940-su-btns"><button type="button" id="rk940SuFix" class="rk940-su-fix">바꾸기</button></span>';
+    var man = id('rk940SuManual'); if (man) man.hidden = true;
+    return true;
+  }
+  function suOpenManual(keepCustom) {
+    var man = id('rk940SuManual'); if (!man) return;
+    man.hidden = false; SU6.fixes++;
+    var cw = id('rk940SuCustomW'); if (cw && !keepCustom) cw.hidden = true;
+  }
+  function suPickManual(i) {
+    var o = SU8[i]; if (!o) return;
+    suApply(null, o, false);
+  }
+  function suCustomOk() {
+    var inp = id('rk940SuCustom'); if (!inp) return;
+    var nm = clean(inp.value); if (!nm) { try { inp.focus(); } catch (e0) {} return; }
+    suRk44Set('etc', nm);
+    var ask = id('rk940SuAsk'); if (ask) ask.innerHTML = '<span class="rk940-su-done">확정: <b>' + esc940(nm) + '</b> — 신고된 업체 이름으로 연결됐어요</span><span class="rk940-su-btns"><button type="button" id="rk940SuFix" class="rk940-su-fix">바꾸기</button></span>';
+    var cw = id('rk940SuCustomW'); if (cw) cw.hidden = true;
+    try { window.__rk940Signup = { confirmed: { pick: '기타업체', code: 'etc', custom: nm, ind: 'etc', at: now() }, text: suTxt() }; } catch (e1) {}
+  }
+  function suMic() {
+    SU6.mic++;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var inp = id('rk940SuTrade');
+    if (!SR || !inp) { try { inp && inp.focus(); } catch (e0) {} return false; }
+    try {
+      var r = new SR(); r.lang = 'ko-KR'; r.interimResults = true; r.continuous = false;
+      r.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; inp.value = t; suSetTxt(t); suClassify(t, false); };
+      r.onend = function () { try { suClassify(inp.value, true); } catch (e1) {} };
+      r.start();
+      return true;
+    } catch (e2) { return false; }
+  }
+  function signupFlow() { try { suBuild(); } catch (e0) { logErr('su', e0); } }
+  var SU_PH = '예: ';
+  var SU_PH_EX = '분식집, 김밥집, 화물차, 렉카, 세차장, 승용차 차주';
+  var SU_PHT = { on: false, at: 0 };
+  function suPhTick() {
+    var i = id('rk940SuTrade'); if (!i) return;
+    if (i.value || document.activeElement === i) return;
+    var t = now();
+    if (!SU_PHT.at) { SU_PHT.at = t; SU_PHT.on = true; }
+    if (t - SU_PHT.at >= 1000) { SU_PHT.at = t; SU_PHT.on = !SU_PHT.on; }
+    var txt = SU_PH + (SU_PHT.on ? '┃ ' : '  ') + SU_PH_EX;
+    if (i.getAttribute('placeholder') !== txt) i.setAttribute('placeholder', txt);
+  }
+
+  /* 초간편 가입(rk-admin-44) 전화번호 칸: 잘린 타이핑 예시(010-0000-00…) 제거 → 010- 고정 + 1초 굵은 커서 */
+  function signupTrim() {
+    var t = id('rk44su-tel'); if (!t) return;
+    if (t.getAttribute('placeholder')) t.setAttribute('placeholder', '');
+    if (t.getAttribute('maxlength') !== '13') t.setAttribute('maxlength', '13');
+    signupFlow();
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     S4 (내 정보) — 내부 사업 검토 메모(요금 기준…)를 일반 노출에서 숨기고 관리자 전용 접힘 카드 안으로 이동
+     ══════════════════════════════════════════════════════════════════════════ */
+  var MEMO = { moved: 0, hidden: 0 };
+  function memoMove() {
+    var pls = qa('.rk924-priceline');
+    if (!pls.length) return false;
+    var adm = id('rk909AdminMenu');
+    for (var i = 0; i < pls.length; i++) {
+      var pl = pls[i];
+      if (!adm) {
+        if (pl.style.display !== 'none') { pl.style.display = 'none'; MEMO.hidden++; }
+        continue;
+      }
+      if (pl.getAttribute('data-rk940-moved') === '1' && pl.closest && pl.closest('#rk940AdminMemo')) continue;
+      pl.setAttribute('data-rk940-moved', '1');
+      pl.style.display = '';
+      var box = id('rk940AdminMemo');
+      if (!box || !box.parentNode || box.parentNode !== adm) {
+        box = document.createElement('div'); box.id = 'rk940AdminMemo'; box.className = 'rk940-admemo';
+        var cap = document.createElement('div'); cap.className = 'rk940-admemo-cap';
+        cap.textContent = '관리자 참고 메모 — 사업 검토용 · 손님 화면 비공개';
+        box.appendChild(cap); adm.appendChild(box);
+      }
+      box.appendChild(pl);
+      MEMO.moved++;
+    }
+    return true;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     S5 (내 정보) — «세무 알림함 열기 · 부가세 신고 기간» 열기 ↔ 닫기 토글 (같은 버튼을 다시 누르면 닫힘)
+     ══════════════════════════════════════════════════════════════════════════ */
+  var TAXT = { opens: 0, closesByToggle: 0, labelN: 0 };
+  function taxSheetOpen() { var sh = id('rk916TaxSheet'); return !!(sh && !sh.hidden); }
+  function taxLabelSync() {
+    var tx = id('rk916TaxOpenTx'); if (!tx) return;
+    var open = taxSheetOpen();
+    var want = open ? '세무 알림함 닫기' : (/^세무 알림함 닫기/.test(tx.textContent || '') ? '세무 알림함 열기' : tx.textContent);
+    if (tx.textContent !== want) { tx.textContent = want; TAXT.labelN++; }
+    var btn = id('rk916TaxOpen'); if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  try {
+    document.addEventListener('click', function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      var b = t.closest('#rk916TaxOpen'); if (!b) return;
+      if (!taxSheetOpen()) { TAXT.opens++; setTimeout(taxLabelSync, 60); return; }   /* 열기 — 기존 열림 동작에 맡김 */
+      e.preventDefault(); e.stopPropagation(); try { e.stopImmediatePropagation(); } catch (eSi) {}
+      TAXT.closesByToggle++;
+      var back = id('rk916TaxBack');
+      if (back) { try { back.click(); } catch (e0) {} }
+      else { var sh = id('rk916TaxSheet'); if (sh) sh.hidden = true; try { if (window.rkHistWithdraw) window.rkHistWithdraw('rk916tax'); } catch (e1) {} }
+      setTimeout(taxLabelSync, 60);
+    }, true);
+  } catch (eTax) {}
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     S6 (통합 화면 docset · 275) — 위치·거리 기반 출발·도착 시각 자동 (사용자 수정 가능)
+       · rk819 계산서 «견인 시작 · 도착 일시»(#r819Start · #r819End) 칸에 지금 시각 + 거리로 계산한 도착 시각을 자동으로 채운다
+       · 사용자가 직접 고치면 그 값을 그대로 둔다(자동 덮어쓰기 0)
+     ══════════════════════════════════════════════════════════════════════════ */
+  var DS = { fills: 0, edits: 0, reauto: 0, lastFill: null, bound: 0 };
+  function p2(n) { return ('0' + n).slice(-2); }
+  function dsTimeFmt(d) { return d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function dsTimeParse(s) {
+    var m = /(\d{4})[.\-](\d{1,2})[.\-](\d{1,2})?\s*(\d{1,2}):(\d{2})/.exec(String(s || ''));
+    if (m) { var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3] || 1), Number(m[4]), Number(m[5])); if (!isNaN(d.getTime())) return d; }
+    var t = /(\d{1,2}):(\d{2})/.exec(String(s || ''));
+    if (t) { var n = new Date(); n.setHours(Number(t[1]), Number(t[2]), 0, 0); return n; }
+    return null;
+  }
+  function dsTravelMin(km) { km = Number(km) || 0; return km > 0 ? Math.max(15, Math.round(km / 40 * 60)) : 30; }
+  function dsArrival(startStr, km) { var d = dsTimeParse(startStr); if (!d) return ''; d = new Date(d.getTime() + dsTravelMin(km) * 60000); return dsTimeFmt(d); }
+  function dsField(k, v) { try { if (window.__talk && window.__talk.dsSetField) window.__talk.dsSetField(k, v); } catch (e0) {} }
+  function dsBindTimes() {
+    if (DS.bound) return; var host = id('rk819Host'); if (!host) return;
+    DS.bound = 1;
+    host.addEventListener('input', function (e) {
+      var t = e.target; if (!t) return;
+      if (t.id === 'r819Start') { DS.edits++; dsField('towStart', t.value); dsField('timesAuto', '0'); }
+      else if (t.id === 'r819End') { DS.edits++; dsField('towEnd', t.value); dsField('timesAuto', '0'); }
+    }, true);
+  }
+  function dsTick() {
+    var view = ''; try { view = (window.__talk && window.__talk.state && window.__talk.state.view) || ''; } catch (e0) {}
+    var on = (view === 'docset');
+    if (on !== H.classList.contains('rk940-ds')) H.classList.toggle('rk940-ds', on);
+    if (!on) return;
+    dsBindTimes();
+    var st = {}; try { st = window.__talkDSState || {}; } catch (e1) {}
+    var km = Number(st.km) || 0;
+    if (!st.towStart) {
+      var depT = dsTimeFmt(new Date()); var arrT = dsArrival(depT, km);
+      dsField('towStart', depT); dsField('towEnd', arrT); dsField('timesAuto', '1');
+      DS.fills++; DS.lastFill = { dep: depT, arr: arrT, km: km, at: now() };
+      var si = id('r819Start'), ei = id('r819End'); if (si && !si.value) si.value = depT; if (ei && !ei.value) ei.value = arrT;
+    } else if (String(st.timeAuto) === '1' && km > 0) {
+      /* 자동 모드면 거리가 바뀔 때 도착 시각을 다시 맞춘다(사용자가 직접 고쳤으면 그대로) */
+      var want = dsArrival(st.towStart, km);
+      if (want && want !== st.towEnd) { dsField('towEnd', want); DS.reauto++; var ei2 = id('r819End'); if (ei2 && document.activeElement !== ei2) ei2.value = want; }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     시작 · 주기 tick
+     ══════════════════════════════════════════════════════════════════════════ */
+  function tick() {
+    S.ticks++;
+    try { ensureHead(); } catch (e1) { logErr('head', e1); }
+    try { ensureZoom(); } catch (e2) { logErr('zoom', e2); }
+    try { bindBubbles(); bindChatTap(); } catch (e3) { logErr('bub', e3); }
+    try { kbTick(); } catch (e4) { logErr('kb', e4); }
+    try { plusTick(); } catch (e5) { logErr('plus', e5); }
+    try { ensureDown(); downTick(); } catch (e6) { logErr('down', e6); }
+    try { fitGlassTabs(); } catch (e7) { logErr('fit', e7); }
+    try { memoMove(); } catch (e8) { logErr('memo', e8); }
+    try { taxLabelSync(); } catch (e9) { logErr('tax', e9); }
+    try { dsTick(); } catch (e10) { logErr('ds', e10); }
+    try { dateDividerTick(); } catch (e11) { logErr('date', e11); }
+    try { signupTrim(); suPhTick(); } catch (e12) { logErr('su', e12); }
+    if (ACT.open && ACT.row && !ACT.row.isConnected) closeActs();
+  }
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick(); } catch (eI) {}
+  try { setInterval(tick, 180); } catch (eT) {}
+
+  window.__rk940 = {
+    ver: V,
+    state: function () {
+      return {
+        ver: V, ticks: S.ticks, errors: S.errors.slice(-5), phone: { focused: S.phone.focused, fixed: S.phone.fixed },
+        head: { video: S.head.video, playing: S.head.playing, fallback: S.head.fallback, reacts: S.head.reacts, lastReactAt: S.head.lastReactAt,
+          inChat: inChat(), vidState: (function () { try { var b = q('#chatPane .rk71-head .rk71-id'); return b ? (b.getAttribute('data-rk940-vid') || (b.classList.contains('rk940-von') ? 'playing' : 'pending')) : ''; } catch (e) { return ''; } })(),
+          height: (function () { try { var h = q('#chatPane .rk71-head'); return h ? Math.round(h.getBoundingClientRect().height) : 0; } catch (e) { return 0; } })() },
+        zoom: { chat: chatScaleNow(), voice: S.zoom.voice, dirs: S.zoom.dirs, voiceRoom: voiceRoomOpen() },
+        bubble: { actOpen: ACT.open, acts: S.bubble.acts, swipes: S.bubble.swipes, actOpenN: S.bubble.actOpen, lastAct: S.bubble.lastAct, rows: qa('#bubbles .tr-msg').length },
+        kb: { armed: S.kb.armed, opens: S.kb.opens, closedByBack: S.kb.closedByBack, closedByTap: S.kb.closedByTap, closedByBlur: S.kb.closedByBlur, open: kbOpenNow() },
+        down: { on: !!(id('rk940Down') && id('rk940Down').classList.contains('on')), shown: S.down.shown, clicks: S.down.clicks },
+        plus: { rebuilt: S.plus.rebuilt, items: qa('#rk71PlusPop [data-rk940-p]').length, clicks: S.plus.clicks, open: !!(id('rk71PlusPop') && id('rk71PlusPop').classList.contains('is-on')) },
+        glassFit: { shrunk: S.glassFit.shrunk }, memo: { moved: MEMO.moved, hidden: MEMO.hidden },
+        tax: { opens: TAXT.opens, closesByToggle: TAXT.closesByToggle, sheetOpen: taxSheetOpen(), label: (function () { try { return (id('rk916TaxOpenTx') || {}).textContent || ''; } catch (e) { return ''; } })() },
+        ds: { on: H.classList.contains('rk940-ds'), fills: DS.fills, edits: DS.edits, reauto: DS.reauto, lastFill: DS.lastFill, timesBox: !!id('rk940Times'),
+          towStart: (window.__talkDSState || {}).towStart || '', towEnd: (window.__talkDSState || {}).towEnd || '', insNo: (window.__talkDSState || {}).insNo || '', page: (window.__talkDSState || {}).page },
+        date: { added: DATE.added, divs: qa('#bubbles .rk71-date').length, times: qa('#bubbles .rk928-meta').length },
+        signup: { built: SU6.built, classified: SU6.classified, confirmed: SU6.confirmed, fixes: SU6.fixes, last: SU6.last, mic: SU6.mic, box: !!id('rk940SuBox') }
+      };
+    },
+    memoMove: memoMove,
+    suClassify: suClassify, suApply: suApply, suPickManual: suPickManual, suOpenManual: suOpenManual,
+    head: headReact,
+    react: headReact,
+    zoom: applyZoom,
+    plusItems: function () { return qa('#rk71PlusPop [data-rk940-p]').map(function (e) { return { k: e.getAttribute('data-rk940-p'), tx: clean(e.innerText), r: (function () { var b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; })() }; }); },
+    plusRun: plusRun,
+    acts: function (i) { var rows = qa('#bubbles .tr-msg').filter(function (r) { return !r.classList.contains('sys'); }); var row = rows[Number(i)] || rows[rows.length - 1]; if (!row) return false; openActs(row); return true; },
+    closeActs: closeActs,
+    doAct: doAct,
+    swipe: function (dir, i) { var rows = qa('#bubbles .tr-msg').filter(function (r) { return !r.classList.contains('sys'); }); var row = rows[Number(i)] || rows[rows.length - 1]; if (!row) return false; ACT.row = row; S.bubble.swipes++; return doAct(dir < 0 ? 'copy' : 'reply'); },
+    kbClose: kbCloseBy,
+    tick: tick
+  };
+  try { window.__rk940Ready = now(); } catch (eR) {}
 })();
 
 ;

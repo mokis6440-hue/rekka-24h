@@ -1391,9 +1391,21 @@
       if ((b = t.closest('#rk819ZoomBtn'))) { R.zoom = R.zoom >= 120 ? 100 : R.zoom + 10; var host = document.getElementById('rk819Host'); if (host) host.style.fontSize = (R.zoom === 100 ? '' : (R.zoom + '%')); b.textContent = R.zoom + '%'; return; }
       if ((b = t.closest('[data-r819tab]'))) {
         var _tv = b.getAttribute('data-r819tab');
-        if (_tv === 'fee') { window.__rk860bFeeTab = true; try { T().dsSetPage(1, { silent: true }); } catch (eTb0) {} onPage(1); return; }
-        window.__rk860bFeeTab = false;
-        T().dsSetPage(Number(_tv)); return;
+        /* v940 (9번) — 1 동의서 → 2 요금표 → 3 계산서 탭 전환마다 뒤로가기 겹을 1개씩 쌓는다(LIFO: 뒤로가기 1번 = 직전 탭) */
+        var _st = S() || {}; var _curFee = !!window.__rk860bFeeTab; var _curPage = Number(_st.page);
+        var _isFeeTab = (_tv === 'fee');
+        var _is0 = (Number(_tv) === 0);
+        var _isSame = _isFeeTab ? (_curFee && _curPage === 1) : (_is0 ? (_curPage === 0 && !_curFee) : (_curPage === 1 && !_curFee));
+        if (_isSame) { if (_isFeeTab) onPage(1); return; }
+        var _snap = { fee: _curFee, page: _curPage };
+        var _applyTab = function (fee, page) {
+          if (fee) { window.__rk860bFeeTab = true; try { T().dsSetPage(1, { silent: true }); } catch (eTb0) {} onPage(1); return; }
+          window.__rk860bFeeTab = false; try { T().dsSetPage(page === 0 ? 0 : 1, { silent: true }); } catch (eTb1) {} onPage(page === 0 ? 0 : 1);
+        };
+        if (_isFeeTab) { _applyTab(true, 1); stackPush('dstab:fee:' + Date.now(), function () { _applyTab(_snap.fee, _snap.page); }); return; }
+        if (_is0) { _applyTab(false, 0); stackPush('dstab:0:' + Date.now(), function () { _applyTab(_snap.fee, _snap.page); }); return; }
+        _applyTab(false, 1); stackPush('dstab:1:' + Date.now(), function () { _applyTab(_snap.fee, _snap.page); });
+        return;
       }
       if ((b = t.closest('#rk819LookupBtn'))) { openLookup({}); return; }
       if ((b = t.closest('[data-r819goto]'))) { T().dsSetPage(Number(b.getAttribute('data-r819goto'))); return; }

@@ -107,6 +107,7 @@
         var el = all[i];
         if (SKIP_IDS[el.id]) continue;
         if (el.id && /admin|pin|pass|pw/i.test(el.id)) continue;
+        if (el.getAttribute && el.getAttribute('data-rk940-phskip') === '1') continue;   /* v940 — 자체 예시·커서를 쓰는 칸은 건드리지 않는다 */
         if (!isShown(el)) continue;
         var st = stOf(el);
         if (!st.list.length) continue;
@@ -123,30 +124,14 @@
   function animPh(st, t) {
     try {
       var el = st.el;
-      if (!st.next) st.next = t + 240 + Math.floor(Math.random() * 240);
-      if (t < st.next) { /* 커서 깜박임만 */ }
-      else {
-        var ex = st.list[st.ei] || '';
-        if (st.phase === 'type') {
-          st.ci++;
-          if (st.ci >= ex.length) { st.ci = ex.length; st.phase = 'hold'; st.next = t + 1150; }
-          else st.next = t + 85;
-        } else if (st.phase === 'hold') {
-          st.phase = 'del'; st.next = t + 30;
-        } else {
-          st.ci--;
-          if (st.ci <= 0) {
-            st.ci = 0; st.ei = (st.ei + 1) % st.list.length; st.phase = 'type'; st.next = t + 320;
-          } else st.next = t + 34;
-        }
-      }
+      /* v940 (271번 보정) — 정신없는 자동 타이핑 순환 OFF → 고정 예시글 + 1초 간격 굵은 커서(┃)만 차분하게 깜박임 */
+      var ex = st.list[0] || '';
       if (!st.caretAt) st.caretAt = t;
-      if (t - st.caretAt >= 530) { st.caretAt = t; st.caretOn = !st.caretOn; }
-      var exNow = st.list[st.ei] || '';
-      var typed = exNow.slice(0, st.ci);
-      var txt = st.pref + (st.caretOn ? '|' : ' ') + typed;
+      if (t - st.caretAt >= 1000) { st.caretAt = t; st.caretOn = !st.caretOn; }
+      var txt = st.pref + (st.caretOn ? '┃' : ' ') + ex;
       if (el.getAttribute('placeholder') !== txt) { el.setAttribute('placeholder', txt); S.phAnims++; }
-      el.setAttribute('data-rk939-ph', String(st.ei) + ':' + st.ci + ':' + (st.caretOn ? '1' : '0'));
+      el.setAttribute('data-rk939-ph', '0:0:' + (st.caretOn ? '1' : '0'));
+      if (el.getAttribute('data-rk940-ph') !== (st.caretOn ? '1' : '0')) el.setAttribute('data-rk940-ph', st.caretOn ? '1' : '0');
     } catch (e0) { logErr('animPh', e0); }
   }
   document.addEventListener('focusin', onFocusIn, true);

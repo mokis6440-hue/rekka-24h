@@ -54,15 +54,17 @@
   }
 
   /* ───────────────────────── ② 새 버전 불빛 배지 ───────────────────────── */
-  /* 이 화면의 버전 = 묶음 스크립트 주소의 ?v= (빌드할 때 자동으로 맞춰진다) */
+  /* 이 화면의 버전 = 묶음 스크립트 주소의 ?v= (빌드할 때 자동으로 맞춰진다) — v940: 번들 이름 하드코딩 제거 */
   function detectAppVer() {
     try {
-      var b = D.querySelector('script[src*="assets/bundle/v939-app.js"]');
+      var b = D.querySelector('script[src*="assets/bundle/"][src*="-app.js"]') || D.querySelector('script[src*="assets/bundle/"]');
       var u = b && b.getAttribute('src') || '';
       var mm = /[?&]v=(\d+)/.exec(u);
       if (mm) return 'v' + mm[1];
+      var m2 = /v(\d+)-/.exec(u);
+      if (m2) return 'v' + m2[1];
     } catch (e0) {}
-    return 'v939';
+    return '';
   }
   var APP_VER = detectAppVer();
   var SEL = '#rk930NewVer';
@@ -114,12 +116,31 @@
     return el;
   }
 
-  /* 홈 상단 알림창(🔔 톡 · #rk860xSndBtn) 옆 — 10px 간격. 그 알림창이 숨는 화면(높이 780 이하·PC)에서는
-     맨 위 왼쪽에 같은 크기로 띄운다(다른 버튼과 겹치지 않는 자리). */
+  /* v940 — «새 버전» 알약 자리: 겹치는 버튼·주소 알약을 피해 빈 자리를 찾아 놓는다(출동접수 상단 «위치 미연결» 알약과 겹침 0) */
+  function _badgeOcc(el) {
+    var out = [];
+    try {
+      var els = D.querySelectorAll('button,a,input,select,textarea,[role="button"],#rk67Loc,#rk937HomeSearch,.tr-pf-top > *');
+      var vw = W.innerWidth || 412;
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (e === el || (el && el.contains && el.contains(e))) continue;
+        var cs = W.getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+        var r = e.getBoundingClientRect();
+        if (r.width < 6 || r.height < 6) continue;
+        if (r.bottom <= 0 || r.top > 110 || r.right <= 0 || r.left >= vw) continue;
+        out.push(r);
+      }
+    } catch (e0) {}
+    return out;
+  }
   function place() {
     var el = D.querySelector(SEL);
     if (!el || el.hidden) return;
-    var left = 8, top = 2, from = 'corner';
+    var w = el.offsetWidth || 72, h = el.offsetHeight || 26;
+    var vw = W.innerWidth || 412;
+    var cands = [];
     try {
       var bell = D.getElementById('rk860xSndBtn');
       if (bell) {
@@ -127,12 +148,32 @@
         var cs = W.getComputedStyle(bell);
         var seen = r.width > 8 && r.height > 8 && r.bottom > 0 && r.right > 0 && r.top < W.innerHeight && r.left < W.innerWidth
                    && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
-        if (seen) { left = Math.round(r.right + 10); top = Math.round(r.top + (r.height - 26) / 2); from = 'bell'; }
+        if (seen) cands.push({ left: Math.round(r.right + 10), top: Math.round(r.top + (r.height - h) / 2), from: 'bell' });
       }
     } catch (e1) {}
-    el.style.left = left + 'px';
-    el.style.top = Math.max(0, top) + 'px';
-    try { el.setAttribute('data-from', from); } catch (e2) {}
+    cands.push({ left: 8, top: 2, from: 'corner' });
+    cands.push({ left: vw - w - 8, top: 2, from: 'top-right' });
+    cands.push({ left: 80, top: 66, from: 'row2-right' });
+    cands.push({ left: 8, top: 62, from: 'row2-left' });
+    cands.push({ left: Math.round(vw / 2 - w / 2), top: 62, from: 'row2-mid' });
+    cands.push({ left: 8, top: 44, from: 'below' });
+    cands.push({ left: Math.round(vw / 2 - w / 2), top: 2, from: 'top-mid' });
+    var occ = _badgeOcc(el);
+    var pick = null;
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      if (c.left < 0 || c.left + w > vw) continue;
+      var hit = false;
+      for (var j = 0; j < occ.length; j++) {
+        var o = occ[j];
+        if (!(c.left + w <= o.left + 1 || o.right + 1 <= c.left || c.top + h <= o.top + 1 || o.bottom + 1 <= c.top)) { hit = true; break; }
+      }
+      if (!hit) { pick = c; break; }
+    }
+    if (!pick) pick = cands[1];
+    el.style.left = pick.left + 'px';
+    el.style.top = Math.max(0, pick.top) + 'px';
+    try { el.setAttribute('data-from', pick.from); } catch (e2) {}
   }
 
   function show(why, ver) {

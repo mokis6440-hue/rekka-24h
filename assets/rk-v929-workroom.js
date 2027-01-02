@@ -21,8 +21,11 @@
 
   var S = {
     built: false, open: false, held: false, busy: false, opens: 0, closes: 0, sends: 0, errors: [],
-    msgs: [], lastReq: null, lastReply: null, source: '', from: ''
+    msgs: [], lastReq: null, lastReply: null, source: '', from: '',
+    lastAct: 0, lockCount: 0, lockedAt: 0, appVer: '', serverVer: '', verFetchedAt: 0
   };
+  var IDLE_LOCK_MS = 30 * 60 * 1000;   /* v940 (284번) — 30분 미사용 자동 잠금 */
+  function touchAct() { S.lastAct = now(); }
   var root = null;
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
@@ -81,8 +84,40 @@
     /* v938 — 구버전 v929·249·남은 항목 긴 안내글 다이어트 → 최신 «앱 938판 · 서버 382판» 1줄 상태 요약 (한글 표기) */
     return '<div class="rk929-sum-hd"><b><svg viewBox="0 0 24 24" width="15" height="15" style="width:15px;height:15px;vertical-align:-2px;margin-right:4px" aria-hidden="true" focusable="false"><rect x="4.6" y="4.6" width="14.8" height="16.2" rx="2.6" fill="#2563eb"/><rect x="8.2" y="2.8" width="7.6" height="4" rx="1.6" fill="#93c5fd"/><path d="M8 11h8M8 14.4h8M8 17.2h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>최신 상태 요약</b><span class="rk929-ro">읽기 전용</span></div>'
       + '<div class="rk929-sum">'
-      +   '<p><span class="rk929-ok">앱 938판</span> · <b>서버 382판</b> — 앱·서버 모두 최신 상태예요.</p>'
+      +   '<p><span class="rk929-ok" id="rk929VerApp">앱 판 확인 중</span> · <b id="rk929VerSrv">서버 판 확인 중</b><span id="rk929VerTx"> — 지금 판을 확인하고 있어요.</span></p>'
       + '</div>';
+  }
+  /* v940 (284번) — 버전 자동 표시(하드코딩 제거): 앱 = 지금 묶음(rk-ver.txt·번들 주소), 서버 = /api/queue/health */
+  function appVerNum() {
+    try { var v = (window.rkNewVer && window.rkNewVer.version) || ''; var m = /(\d+)/.exec(String(v)); if (m) return m[1]; } catch (e0) {}
+    try { var s = q('script[src*="assets/bundle/"][src*="-app.js"]'); var u = s && s.getAttribute('src') || ''; var m2 = /[?&]v=(\d+)/.exec(u); if (m2) return m2[1]; } catch (e1) {}
+    try { var s2 = q('script[src*="assets/bundle/"]'); var u2 = s2 && s2.getAttribute('src') || ''; var m3 = /v(\d+)-/.exec(u2); if (m3) return m3[1]; } catch (e2) {}
+    return '';
+  }
+  function fetchVersions(force) {
+    S.appVer = appVerNum() || S.appVer;
+    paintVer();
+    if (!force && S.verFetchedAt && now() - S.verFetchedAt < 60000) return;
+    S.verFetchedAt = now();
+    try {
+      if (typeof fetch !== 'function') return;
+      S.verReqAt = now(); S.verErr = false; paintVer();
+      fetch(API + '/api/queue/health?ts=' + now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var m = /(\d+)/.exec(String((j && j.version) || ''));
+        if (m && m[1]) { S.serverVer = m[1]; S.verErr = false; paintVer(); return null; }
+        return fetch(API + '/health?ts=' + now(), { cache: 'no-store' }).then(function (r2) { return r2.ok ? r2.json() : null; }).then(function (j2) {
+          var m2 = /(\d+)/.exec(String((j2 && (j2.version || j2.workerVersion || j2.v)) || ''));
+          if (m2 && m2[1]) { S.serverVer = m2[1]; S.verErr = false; paintVer(); }
+          else { S.verErr = true; paintVer(); }
+        });
+      })['catch'](function () { S.verErr = true; paintVer(); });
+    } catch (e3) {}
+  }
+  function paintVer() {
+    var a = document.getElementById('rk929VerApp'), b = document.getElementById('rk929VerSrv'), tx = document.getElementById('rk929VerTx');
+    if (a) a.textContent = S.appVer ? ('앱 ' + S.appVer + '판') : '앱 판 확인 중';
+    if (b) b.textContent = S.serverVer ? ('서버 ' + S.serverVer + '판') : (S.verErr ? '서버 판 확인 실패' : '서버 판 확인 중');
+    if (tx) tx.textContent = (S.appVer && S.serverVer) ? ' — 앱·서버 모두 최신 상태예요.' : (S.verErr ? ' — 서버에 연결되면 다시 확인해요.' : ' — 지금 판을 확인하고 있어요.');
   }
 
   function membersHtml() {
@@ -116,7 +151,9 @@
       +   '<article class="rk929-msg is-sys rk929-summary" id="rk929Summary" aria-label="자체검사 요약 — 읽기 전용">' + '<div class="rk929-bub">' + summaryHtml() + '</div></article>'
       + '</main>'
       + '<form class="rk929-form" id="rk929Form" autocomplete="off">'
+      +   '<button type="button" class="rk929-micbtn" id="rk929Mic" aria-label="톡음성 — 말로 지시하면 글로 적어요" title="톡음성 — 말로 지시"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.2a6.5 6.5 0 0013 0M12 17.7V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
       +   '<input id="rk929Input" type="text" enterkeyhint="send" placeholder="관리자님 지시를 적어 주세요" aria-label="작업관리실 지시 입력">'
+      +   '<button type="button" class="rk929-vroom" id="rk929VoiceRoom" aria-label="음성 톡방 열기 — 레키와 양방향 음성">음성방</button>'
       +   '<button type="submit" id="rk929Send">보내기</button>'
       + '</form>'
       + '</section>';
@@ -289,7 +326,8 @@
       return false;
     }
     if (S.open) return true;
-    S.open = true; S.opens++;
+    S.open = true; S.opens++; touchAct();
+    try { fetchVersions(true); } catch (eV) {}
     try { if (root._rkGate) { var g = q('.rk929-gate', root); if (g) g.parentNode.removeChild(g); root._rkGate = 0; } } catch (e2) {}
     root.hidden = false;
     try { H.classList.add('rk929-on'); } catch (e3) {}
@@ -304,6 +342,8 @@
   function close(fromHist) {
     if (!S.open) return false;
     S.open = false; S.closes++;
+    try { if (DICT.on) { DICT.rec.stop(); } } catch (eD0) {}
+    setMicUi(false);
     if (root) root.hidden = true;
     try { H.classList.remove('rk929-on'); } catch (e0) {}
     holdProfile(false);
@@ -312,8 +352,67 @@
     return true;
   }
 
+  /* ══ v940 (284번) — 톡음성 버튼(말→글자) · 음성 톡방 버튼 · 30분 미사용 자동 잠금 ══ */
+  var DICT = { rec: null, on: false, err: '', started: 0, got: 0 };
+  function setMicUi(on) {
+    var b = root ? q('#rk929Mic', root) : null; if (!b) return;
+    b.classList.toggle('is-on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '톡음성 듣는 중 — 누르면 멈춤' : '톡음성 — 말로 지시하면 글로 적어요');
+  }
+  function dictToggle(e) {
+    try { if (e) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
+    touchAct();
+    if (!isAdmin()) return false;
+    if (DICT.on) { try { DICT.rec.stop(); } catch (e1) {} return true; }
+    var inp = root ? q('#rk929Input', root) : null; if (!inp) return false;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { DICT.err = 'unsupported'; inp.setAttribute('placeholder', '음성 입력을 지원하지 않는 브라우저예요 — 글로 적어 주세요'); return false; }
+    try {
+      var rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
+      DICT.rec = rec; DICT.on = true; DICT.err = ''; DICT.started = now(); DICT.got = 0; setMicUi(true);
+      var base = String(inp.value || '');
+      rec.onresult = function (ev) {
+        var t = ''; for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        t = clean(t); DICT.got = t.length;
+        inp.value = (base ? base + ' ' : '') + t; touchAct();
+      };
+      rec.onerror = function (ev) { DICT.err = String((ev && ev.error) || 'error'); };
+      rec.onend = function () { DICT.on = false; setMicUi(false); try { S.dict = { started: DICT.started, ended: now(), got: DICT.got, err: DICT.err }; } catch (eA) {} };
+      rec.start();
+      try { window.__rk940Dict = { on: true, at: now() }; } catch (eB) {}
+      return true;
+    } catch (e2) { DICT.on = false; DICT.err = 'start_failed'; setMicUi(false); return false; }
+  }
+  function openVoiceRoom(e) {
+    try { if (e) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
+    touchAct();
+    try {
+      if (window.__rk816lRoom && typeof window.__rk816lRoom.open === 'function') { window.__rk816lRoom.open('workroom'); return true; }
+    } catch (e1) {}
+    try { var cb = id('contBtn'); if (cb) { cb.click(); return true; } } catch (e2) {}
+    return false;
+  }
+  function autoLock(reason) {
+    if (!isAdmin()) return false;
+    S.lockCount++; S.lockedAt = now();
+    try { if (S.open) close(false); } catch (e0) {}
+    try { if (window.__rk906Admin && typeof window.__rk906Admin.lock === 'function') window.__rk906Admin.lock(); } catch (e1) {}
+    try { if (window.__talk && typeof window.__talk.lockAdmin === 'function') window.__talk.lockAdmin(); } catch (e2) {}
+    try { localStorage.removeItem('rk_admin_key_v1'); localStorage.removeItem('rk_admin_device_v1'); } catch (e3) {}
+    try { window.__rk940AutoLock = { at: S.lockedAt, reason: reason || 'idle-30m', count: S.lockCount }; } catch (e4) {}
+    return true;
+  }
+  function idleCheck() {
+    if (!S.lastAct) return false;
+    if (now() - S.lastAct < IDLE_LOCK_MS) return false;
+    if (!isAdmin()) return false;
+    return autoLock('idle-30m');
+  }
   function onRootClick(e) {
     var t = e.target; if (!t || !t.closest) return;
+    touchAct();
+    if (t.closest('#rk929Mic')) { dictToggle(e); return; }
+    if (t.closest('#rk929VoiceRoom')) { openVoiceRoom(e); return; }
     if (t.closest('#rk929Back')) { e.preventDefault(); e.stopPropagation(); pulse(8); close(false); return; }
     var gbtn = t.closest('#rk929GateOpen');
     if (gbtn) { e.preventDefault(); e.stopPropagation(); try { if (window.__rk906Admin && window.__rk906Admin.open) window.__rk906Admin.open(); } catch (e0) {} return; }
@@ -321,6 +420,7 @@
   function onRootSubmit(e) {
     var t = e.target; if (!t || t.id !== 'rk929Form') return;
     e.preventDefault(); e.stopPropagation();
+    touchAct();
     var inp = q('#rk929Input', root); var v = inp ? inp.value : '';
     v = clean(v);
     if (!v) { if (inp) try { inp.focus(); } catch (e0) {} return; }
@@ -383,6 +483,18 @@
   function init() {
     try { build(); } catch (e) {}
     tick();
+    try { touchAct(); fetchVersions(false); } catch (eT0) {}
+    try {
+      if (root) {
+        root.addEventListener('input', touchAct, true);
+        root.addEventListener('keydown', touchAct, true);
+        root.addEventListener('pointerdown', touchAct, true);
+      }
+      document.addEventListener('pointerdown', function () { if (isAdmin()) touchAct(); }, true);
+      setInterval(idleCheck, 10000);
+      setInterval(function () { try { if (!S.serverVer && S.verReqAt && (now() - S.verReqAt) > 6000 && !S.verErr) { S.verErr = true; paintVer(); } } catch (eVe) {} }, 2000);
+      setInterval(function () { try { fetchVersions(false); } catch (eF) {} }, 45000);
+    } catch (eT1) {}
     try { vvSync(); } catch (eV0) {}
     try {
       if (window.visualViewport) {
@@ -407,6 +519,9 @@
     open: open,
     close: function () { return close(false); },
     send: send,
+    dictToggle: dictToggle, openVoiceRoom: openVoiceRoom, autoLock: autoLock, idleCheck: idleCheck, touchAct: touchAct,
+    setIdleLockMs: function (ms) { IDLE_LOCK_MS = Math.max(1000, Number(ms) || IDLE_LOCK_MS); return IDLE_LOCK_MS; },
+    fetchVersions: fetchVersions,
     MEMBERS: MEMBERS.map(function (m) { return m.label; }),
     state: function () {
       var r = root;
@@ -416,6 +531,8 @@
       return {
         ver: VER, open: S.open, opens: S.opens, closes: S.closes, sends: S.sends, busy: S.busy, held: !!S.held,
         kb: !!S.kb, vvh: S.vvh || 0,
+        appVer: S.appVer, serverVer: S.serverVer, lastAct: S.lastAct, idleLockMs: IDLE_LOCK_MS, lockCount: S.lockCount, lockedAt: S.lockedAt,
+        dictOn: !!DICT.on, dictErr: DICT.err, verText: r && q('#rk929VerApp', r) ? clean(String((q('#rk929VerApp', r) || {}).textContent || '') + ' ' + String((q('#rk929VerSrv', r) || {}).textContent || '')) : '',
         from: S.from, msgs: S.msgs.length, errors: S.errors.slice(),
         lastReq: S.lastReq ? { mode: S.lastReq.mode, query: S.lastReq.query, sid: S.lastReq.sid, domain: S.lastReq.domain } : null,
         lastReply: S.lastReply,

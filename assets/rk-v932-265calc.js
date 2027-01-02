@@ -863,6 +863,9 @@
 
   /* ══ 앱 연결: 내 정보 원터치 서류 · 3장 세트 요금표→계산서 · 상시 버튼 ══ */
   function hookDocs() {
+    /* v940 (steering #259738) — 진입 통일: 내 정보 원터치 서류 · 3장 세트 요금표→계산서 탭 · «새 계산서로 쓰기» 가
+       이 옛 계산기(rk932)로 빠지지 않고 모두 통합 화면(docset 1 동의서 / 2 요금표 / 3 계산서) 하나로 열린다. 중복 진입 제거. */
+    try { window.__rk940Rk932Hooked = false; return; } catch (eHk940) {}
     try {
       document.addEventListener('click', function (e) {
         try {
@@ -895,6 +898,8 @@
     } catch (e0) {}
   }
   function ensureDocBtn() {
+    /* v940 — «새 계산서로 쓰기» 버튼(rk932 진입) 제거: 통합 화면 안에서 바로 입력·계산한다 */
+    return;
     try {
       var head = byId('rk820FeeHead'); if (!head || byId('rk932DocBtn')) return;
       var b = document.createElement('button');

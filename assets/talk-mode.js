@@ -5435,25 +5435,16 @@
           window.__rk903.open('invoice', { from: 'voice' });
           return { kind: 'rk903', reply: '네! 청구서를 바로 열었어요.' };
         }
-        if (window.__rk903 && typeof window.__rk903.open === 'function') {
-          window.__rk903.open('fare', { from: 'voice' });
-          return { kind: 'fare', reply: '네! 국토부 표준 요금 계산서를 바로 열었어요. (부가세 포함)' };
-        }
+        /* v940 — 통합 화면 «3 계산서» 로 직행 (구버전 rk903 요금 계산서 우회 제거) */
         openDocSet('invoice'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp1) {}
         return { kind: 'docset', reply: rkDocSetOpenReply('invoice', dfp) };
       }
       if (/동의서/.test(all) && !/요금표/.test(all)) {
-        if (window.__rk122 && typeof window.__rk122.open === 'function') {
-          window.__rk122.open({ from: 'voice' });
-          return { kind: 'consent', reply: '네! 구난동의서 1/4 차량·현장·작업내역부터 열었어요.' };
-        }
+        /* v940 — 통합 화면 «1 동의서» 로 직행 (구버전 rk122 4단계 우회 제거) */
         openDocSet('consent'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp2) {}
         return { kind: 'docset', reply: rkDocSetOpenReply('consent', dfp) };
       }
-      if (window.__rk904Hub && typeof window.__rk904Hub.openSlice === 'function') {
-        window.__rk904Hub.openSlice('fare');
-        return { kind: 'slice', reply: '네! 국토부 표준 요금표를 바로 열었어요. (부가세 포함)' };
-      }
+      /* v940 — 통합 화면 «2 요금표» 로 직행 */
       openDocSet('fee'); try { if (dfp) rkDocSetApplyPrefill(dfp); } catch (eDfp3) {}
       return { kind: 'docset', reply: rkDocSetOpenReply('fee', dfp) };
     }
@@ -11302,7 +11293,7 @@
       openFullApp({ key: gk }, name); return;
     }
     if (act.indexOf('adm:') === 0) { openFullApp({ adm: act.slice(4) }, name); return; }
-    if (act === 'calc') { /* v929 P1-1 — 사라진 rkDocCenter → 실제 표준 요금 계산서(rk903) 직결 */ if (window.__rk903 && typeof window.__rk903.open === 'function') { window.__rk903.open('fare', { from: 'menu' }); return; } if (openFeeCalcPanel()) return; openFullApp({ fn: 'rkDocCenter', args: ['calc'] }, name); return; }
+    if (act === 'calc') { /* v940 — 통합 화면 «3 계산서» 직행 */ try { if (openDocSet('invoice') !== false) return; } catch (eCalc940) {} if (window.__rk903 && typeof window.__rk903.open === 'function') { window.__rk903.open('fare', { from: 'menu' }); return; } if (openFeeCalcPanel) { openFeeCalcPanel(); } return; }
     if (act === 'box') { openFullApp({ fn: 'rkDocCenter', args: ['box'] }, name); return; }
     if (act === 'docscan') { openFullApp({ fn: 'rkDocScan', args: ['note'] }, name); return; }
     if (act.indexOf('fn:') === 0) { openFullApp({ fn: act.slice(3), args: [] }, name); return; }
@@ -12738,8 +12729,11 @@
     try { document.removeEventListener('pointerdown', rkFirstGesture, true); } catch (e0) {}
     try { document.removeEventListener('touchstart', rkFirstGesture, true); } catch (e1) {}
     try { document.removeEventListener('keydown', rkFirstGesture, true); } catch (e2) {}
-    /* Android Chrome 무제스처 엔트리 건너뛰기 방지 — 첫 사용자 제스처 뒤에 가드 엔트리를 쌓는다 */
-    if (rkReady && rkStack.length === 0) rkGuardPush();
+    /* Android Chrome 무제스처 엔트리 건너뛰기 방지 — 첫 사용자 제스처 뒤에 가드 엔트리를 쌓는다
+       v940 — rk903(표준 요금 계산서 등 자체 히스토리 화면)이 열려 있으면 가드 항목을 그 안에 끼워 넣지 않는다(뒤로가기 역순 깨짐 방지) */
+    var ownHist = false;
+    try { ownHist = !!(document.documentElement.hasAttribute('data-rk903-open') || document.documentElement.hasAttribute('data-rk122-open')); } catch (eOh) {}
+    if (rkReady && rkStack.length === 0 && !ownHist) rkGuardPush();
   }
   function initTalkHistory() {
     rkStack.length = 0; rkReady = true;
@@ -17419,9 +17413,11 @@
     if (key === 'fn:openFeedback') { openFeedback(); return true; }   /* v816e ⑦ — 홈 «피드백·개선 문의» 카드 */
     if (key === 'fn:rk816pTrOpen') { try { if (typeof window.rk816pTrOpen === 'function' && window.rk816pTrOpen()) return true; } catch (eTrP) {} return false; }   /* v816p — 홈 11/11 «외국인 대화» 카드 */
     if (key === 'fn:rk840SmartOpen') { try { if (typeof window.rk840SmartOpen === 'function' && window.rk840SmartOpen()) return true; } catch (eSmP) {} return false; }   /* v840 — 신규 «스마트 차량 연결» 카드 */
-    /* v906 (86·85번) — 음성 «열어줘·보여줘» 옛 docset 우회 제거: 동의서 → 122번 4단계 · 요금표 계열 → rk903 표준 요금 계산서 직결 */
-    if (key === 'consent') { if (window.__rk122 && typeof window.__rk122.open === 'function') { window.__rk122.open({ from: 'gate' }); return true; } return openConsentPanel(); }
-    if (key === 'fee' || key === 'calc') { if (window.__rk903 && typeof window.__rk903.open === 'function') { window.__rk903.open('fare', { from: 'gate' }); return true; } return openFeeCalcPanel(); }
+    /* v940 (steering 통일 #259738) — 어디서 누르든 「1 동의서 / 2 요금표 / 3 계산서」 통합 화면(docset) 1개만 열림
+       · 구난동의서 → 1 동의서 · 요금표 → 2 요금표 · 요금 계산서/계산기 → 3 계산서 로 직행 (구버전 별도 창 rk122·rk903 진입 제거) */
+    if (key === 'consent') { try { if (openDocSet('consent') !== false) return true; } catch (eGc940a) {} return openConsentPanel(); }
+    if (key === 'fee') { try { if (openDocSet('fee') !== false) return true; } catch (eGc940b) {} return openFeeCalcPanel(); }
+    if (key === 'calc') { try { if (openDocSet('invoice') !== false) return true; } catch (eGc940c) {} return openFeeCalcPanel(); }
     if (key === 'docs' || key === 'box') return openQuickSheet('docs', name);
     if (key === 'cctv') { openView('cctv', { raw: '' }); openGenuineCctv(''); return true; }
     if (key === 'now') { return openGoNow({}); }   /* v811 — «내 위치» 버튼 → 바로출동 풀스크린(위치기반 CCTV 관제) */
@@ -18399,7 +18395,7 @@
       if (fullPaperNow === dsEls.consPaper) dsFitFullPaper(dsEls.consPaper); else dsFitPaper(dsEls.consPaper, 11.8, 10.5);
     }
     try { dsRenderSums(c); } catch (eSum0) {}
-    try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, amtManual: !!ds.amtManual, amtManualVal: ds.amtManualVal, towAuto: (c.tow.autoAmount != null ? c.tow.autoAmount : c.tow.amount), carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts }; } catch (e1) {}
+    try { window.__talkDSState = { page: ds.page, feeTab: ds.feeTab, total: c.total, sub1: c.sub1, sub2: c.sub2, attach: ds.attach, reasons: ds.attachReasons, seg: c.seg, km: ds.km, towOn: ds.towOn, rounded: c.tow.rounded, towAmount: c.tow.amount, amtManual: !!ds.amtManual, amtManualVal: ds.amtManualVal, towAuto: (c.tow.autoAmount != null ? c.tow.autoAmount : c.tow.amount), carNo: ds.carNo, carType: ds.carType, lines: att.lines, receipts: att.receipts , towStart: ds.towStart || '', towEnd: ds.towEnd || '', insNo: ds.insNo || '', timeAuto: ds.timesAuto || '' }; } catch (e1) {}
     try { sfRender(c); } catch (eSfR) {}   /* v815z — 단순 요금계산기 실시간 동기화 */
     try { if (window.__rk819 && window.__rk819.onSync) window.__rk819.onSync(c, att); } catch (e819) {}
     return c;
@@ -19741,7 +19737,21 @@
 
   /* ══ 미리보기 · 저장 · 공유 ════════════════════════════════════════════ */
   function dsKindForPage() { return ds.page === 0 ? 'consent' : 'invoice'; }
+  /* v940 (275번) — 접수 번호는 «저장·공유·인쇄» 같은 내보내기 때만 부여한다(진입만으로는 빈칸) */
+  function dsEnsureReceiptNo() {
+    try {
+      if (ds.insNo && !/^2026-1224-0037$/.test(String(ds.insNo))) return ds.insNo;
+      var _sn = quoteSeoulNow();
+      var _gen = _sn.y + '-' + qPad2(_sn.m) + qPad2(_sn.d) + '-0001';
+      ds.insNo = _gen;
+      var _inp = document.getElementById('r819InsNo'); if (_inp) _inp.value = _gen;
+      try { window.__rk860bReceiptNo = _gen; } catch (eRn0) {}
+      try { window.__rk940Receipt = { gen: _gen, at: Date.now() }; } catch (eRn2) {}
+      return _gen;
+    } catch (eRn1) { return ''; }
+  }
   async function dsRenderCanvases(kind) {
+    dsEnsureReceiptNo();
     await dsLoadLogo();
     var c = dsCalc(), att = dsAttachInfo();
     if (kind === 'consent') {
@@ -20860,16 +20870,8 @@
     var feeTabWant = (pg === 'fee' || pg === 1);
     try { window.__rk860bFeeTab = feeTabWant; } catch (eFtb0) {}   /* v860 2차 — «요금표» 탭 직행 표시 */
     if (pg === 'consent' || pg === 0) pg = 0; else if (pg === 'invoice' || pg === 2) pg = 2; else if (pg === 'fee' || pg === 1) pg = 1; else pg = ds.page;
-    /* v860 2차 (#189445) — 표준요금 계산서 접수 번호: 고정 예시 날짜(2026-1224-0037) 대신 오늘 날짜로 자동 생성 */
-    try {
-      if (!ds.insNo || /^2026-1224-0037$/.test(String(ds.insNo))) {
-        var _sn = quoteSeoulNow();
-        var _gen = _sn.y + '-' + qPad2(_sn.m) + qPad2(_sn.d) + '-0001';
-        ds.insNo = _gen;
-        var _inp = document.getElementById('r819InsNo'); if (_inp) _inp.value = _gen;
-        try { window.__rk860bReceiptNo = _gen; } catch (eRn0) {}
-      }
-    } catch (eRn1) {}
+    /* v940 (275번) — 진입만으로 접수 번호 자동 부여 금지 → 저장·공유·인쇄(내보내기) 때만 번호가 붙는다(dsEnsureReceiptNo) */
+    try { if (ds.insNo && /^2026-1224-0037$/.test(String(ds.insNo))) ds.insNo = ''; } catch (eRn1) {}
     dsSetPage(pg, { silent: true });
     dsSetFeeTab(ds.feeTab || 1);
     dsSync();
@@ -28379,7 +28381,7 @@
     openQuickSheet: openQuickSheet, closeQuickPanels: closeQuickPanels, quickPanelIsOpen: quickPanelIsOpen,
     consentCanvasDraw: consentCanvasDraw, consentPngOpen: consentPngOpen, feeCalcRead: feeCalcRead, qdAction: qdAction,
     /* v806 — 3장 컬러 서류 원스톱 세트(구난동의서 ↔ 표준 요금표 ↔ 표준요금 계산서) */
-    openDocSet: openDocSet, dsSync: dsSync, dsCalc: dsCalc, dsTowFor: dsTowFor, dsSelectCell: dsSelectCell, dsSelectSeg: dsSelectSeg,
+    openDocSet: openDocSet, dsEnsureReceiptNo: dsEnsureReceiptNo, dsSync: dsSync, dsCalc: dsCalc, dsTowFor: dsTowFor, dsSelectCell: dsSelectCell, dsSelectSeg: dsSelectSeg,
     dsStepKm: dsStepKm, dsSetKm: dsSetKm, dsSetAmtManual: dsSetAmtManual, dsClearAmtManual: dsClearAmtManual, dsAmtManualInput: dsAmtManualInput, dsToggleItem: dsToggleItem, dsQtyStep: dsQtyStep, dsToggleSur: dsToggleSur, dsAddExtra: dsAddExtra,
     dsDelExtra: dsDelExtra, dsSetReceipt: dsSetReceipt, dsSetField: dsSetField, dsSetPage: dsSetPage, dsSetFeeTab: dsSetFeeTab,
     dsToggleSound: dsToggleSound, dsAttachInfo: dsAttachInfo, dsFitAll: dsFitAll, dsPreview: dsPreview, dsSavePng: dsSavePng,

@@ -29,6 +29,7 @@
   var API = 'https://rekka-ai-proxy.mokis6440.workers.dev';
   var SECS = [
     { k: 'hw', name: '고속도로' },
+    { k: 'rd', name: '일반국도' },   /* v940 (275번) — 고속도로 / 일반국도 구분 탭 */
     { k: 'ex', name: '전용도로' },
     { k: 'city', name: '시내도로' }
   ];
@@ -198,7 +199,7 @@
 
       if (t.closest('#rk869Back')) { e.preventDefault(); e.stopPropagation(); goBack(); return; }
 
-      if (t.closest('#rk869Retry')) { e.preventDefault(); e.stopPropagation(); if (!S.fetching) { S.hwRetry = 0; loadHw(); } return; }
+      if (t.closest('#rk869Retry')) { e.preventDefault(); e.stopPropagation(); if (curSec() === 'rd') { ensureRd(true); return; } if (!S.fetching) { S.hwRetry = 0; loadHw(); } return; }
 
       if (t.closest('[data-rk869-vretry]')) {
         e.preventDefault(); e.stopPropagation();
@@ -300,10 +301,48 @@
   }
   function paintErrBar() {
     var bar = id('rk869ErrBar'), tx = id('rk869ErrTxt'), rb = id('rk869Retry');
-    var show = !!(S.on && curSec() === 'hw' && S.err && !(S.secItems.hw && S.secItems.hw.length));
+    var showHw = !!(S.on && curSec() === 'hw' && S.err && !(S.secItems.hw && S.secItems.hw.length));
+    var showRd = !!(S.on && curSec() === 'rd' && RD.err && !(S.secItems.rd && S.secItems.rd.length));
+    var show = showHw || showRd;
     if (bar) bar.hidden = !show;
-    if (tx) tx.textContent = show ? ((S.err === 'timeout') ? '고속도로 CCTV 목록 응답이 늦어지고 있어요' : '고속도로 CCTV 목록을 불러오지 못했어요') : '';
-    if (rb) rb.disabled = !!S.loading;
+    if (tx) tx.textContent = show ? (showHw ? ((S.err === 'timeout') ? '고속도로 CCTV 목록 응답이 늦어지고 있어요' : '고속도로 CCTV 목록을 불러오지 못했어요') : (RD.err === 'timeout' ? '일반국도 CCTV 목록 응답이 늦어지고 있어요' : '일반국도 CCTV 목록을 불러오지 못했어요')) : '';
+    if (rb) rb.disabled = !!S.loading || !!RD.fetching;
+  }
+  /* ══ v940 (275번) — 일반국도(road=rd) 목록 불러오기 · 5칸 타일 · 실시간 영상 ══ */
+  var RD = { loading: false, fetching: false, err: '', lastAt: 0 };
+  function loadRd() {
+    if (RD.fetching) return;
+    RD.fetching = true; RD.loading = true; RD.err = '';
+    renderSection('rd'); paintErrBar();
+    var p = curPos();
+    var u = API + '/api/cctv?lat=' + Number(p.lat).toFixed(5) + '&lng=' + Number(p.lng).toFixed(5) + '&radiusKm=45&limit=24&road=rd';
+    S.lastUrl = u;
+    var _of = (typeof window.__rk860xOrigFetch === 'function') ? window.__rk860xOrigFetch : window.fetch;
+    try {
+      _of.call(window, u, { cache: 'no-store' })
+        .then(function (r) { if (!r || !r.ok) throw new Error('http_' + (r ? r.status : '0')); return r.json(); })
+        .then(function (j) {
+          RD.fetching = false; RD.loading = false; RD.lastAt = now();
+          if (j && j.ok === false) throw new Error(String(j.error || 'api_error'));
+          var items = (j && j.items) ? j.items.slice(0, MAX_SLOTS) : [];
+          S.secItems.rd = items; S.order.rd = initOrder(items.length);
+          RD.err = '';
+          try { window.__rk940Rd = { ok: true, n: items.length, at: now(), names: items.map(function (x) { return x.name || ''; }) }; } catch (eRd0) {}
+          renderSection('rd'); paintErrBar(); applyPlayback();
+        })
+        ['catch'](function (e) {
+          RD.fetching = false; RD.loading = false;
+          RD.err = String((e && e.message) || e || 'fetch');
+          if (!(S.secItems.rd && S.secItems.rd.length)) { S.secItems.rd = []; S.order.rd = initOrder(0); }
+          try { window.__rk940Rd = { ok: false, err: RD.err, at: now() }; } catch (eRd1) {}
+          renderSection('rd'); paintErrBar();
+        });
+    } catch (e0) { RD.fetching = false; RD.loading = false; RD.err = 'ex'; }
+  }
+  function ensureRd(force) {
+    if (RD.fetching) return;
+    if (!force && RD.lastAt && (now() - RD.lastAt) < FRESH_MS) return;
+    loadRd();
   }
   function loadHw() {
     if (S.fetching) return;
@@ -415,17 +454,19 @@
       if (expBtn) expBtn.hidden = true;
       detachTile(tile);
       tile.__item = null;
-      var loading = (sec === 'hw' && S.loading);
+      var loading = (sec === 'hw' && S.loading) || (sec === 'rd' && RD.loading);
       if (waitEl) {
         waitEl.hidden = !loading;
-        if (loading) waitEl.textContent = S.hwSlow ? '불러오는 중… (서버 응답이 늦어요)' : '불러오는 중…';
+        if (loading) waitEl.textContent = (sec === 'hw' && S.hwSlow) ? '불러오는 중… (서버 응답이 늦어요)' : '불러오는 중…';
       }
       if (emptyEl) {
         emptyEl.hidden = !!loading;
         var spE = q('span', emptyEl);
-        if (spE) spE.textContent = (sec === 'hw' && S.err)
-          ? ((S.err === 'timeout') ? '목록 응답이 늦어요 — ↻ 다시 시도' : '목록을 불러오지 못했어요 — ↻ 다시 시도')
-          : EMPTY_MSG;
+        if (spE) {
+          if (sec === 'hw' && S.err) spE.textContent = (S.err === 'timeout') ? '목록 응답이 늦어요 — ↻ 다시 시도' : '목록을 불러오지 못했어요 — ↻ 다시 시도';
+          else if (sec === 'rd' && RD.err) spE.textContent = '일반국도 목록을 불러오지 못했어요 — ↻ 다시 시도';
+          else spE.textContent = EMPTY_MSG;
+        }
       }
       return;
     }
@@ -689,6 +730,7 @@
     S.secChanges++;
     updateHead();
     var sec = SECS[idx].k;
+    if (sec === 'rd') ensureRd();
     renderSection(sec);      /* 이제 보이는 구간의 영상만 붙인다 */
     applyPlayback();
   }

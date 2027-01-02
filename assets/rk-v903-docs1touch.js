@@ -91,6 +91,23 @@
     ] }
   };
   var PRESET_ORDER = ['hazmat', 'flat', 'repair', 'custom'];
+  /* v940 (275번) — 구난장비 · 윈치 · 하체작업 단가 (rk932 265번 국토부 고시 표와 동일) */
+  var K940_CRANE = [163200, 243600, 374400, 528000, 804800];   /* 구난장비 기본 4시간 (대) */
+  var K940_WINCH = [65300, 97400, 149800, 211200, 321900];    /* 윈치 (조/대) — 구난장비의 40% */
+  var K940_BODY = [36800, 47700, 66100, 80600, 104000];       /* 하체작업비 */
+  var K940_BODY_PRESET = ['에어공급', '브레이크 해제', '드라이브샤프트 탈착', '차축·바퀴 고정', '하부 패널 탈착'];
+  function k940Seg() { var k = Number(ST && ST.tier) || 0; return (k >= 1 && k <= 5) ? (k - 1) : -1; }
+  function k940Unit(arr) { var i = k940Seg(); return i < 0 ? 0 : arr[i]; }
+  function k940Hm(ts) { var d = new Date(ts || now()); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function k940Night(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return false; var h = Number(m[1]); return h >= 20 || h < 6; }
+  /* v940 (275번) — 출발·도착 시간으로 야간(20~06시) 할증을 자동 적용·해제 (사용자가 시간을 고치면 다시 계산) */
+  function fareAutoNight() {
+    if (ST.doc !== 'fare') return false;
+    var night = k940Night(ST.depAt) || k940Night(ST.arrAt);
+    if (night) { if (!ST.sur.night) { ST.sur.night = true; ST.autoNight = true; } }
+    else if (ST.autoNight) { ST.sur.night = false; ST.autoNight = false; }
+    return night;
+  }
 
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function q(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -120,6 +137,7 @@
       me: { name: '', tel: '' },
       custName: '', custTel: '',
       svc: '', tier: 1, extraKm: 0, vat: 'ex', sur: blankSur(), extraAmt: '',
+      crane: 0, winch: 0, bodyOn: false, bodyDetail: '', depAt: '', arrAt: '', geoAt: 0, autoNight: false, docNo: '', kmSet: true, guardJump: false,
       preset: '', rows: [],
       rkind: '', place: '', memo: '', symptoms: {}, photos: [],
       scanKind: '', scanImg: '', scanBusy: 0, scanMsg: '', scanFields: {},
@@ -264,31 +282,40 @@
       extraAmt: exAmt, extraTotal: em.total, extraSupply: em.supply, extraVat: em.vat
     };
   }
-  /* v906 — 표준 요금 계산서(국토부 표준) 전용 계산: 부가세 포함 고정 */
-  function fareBase() { var t = tierOf(); return t.base + Math.round(((Number(ST.extraKm) || 0) * t.per10) / 10); }
+  /* v906 — 표준 요금 계산서(국토부 표준) 전용 계산: 부가세 포함 고정
+     v940 (275번) — 구간을 고르기 전에는 0원(빈칸 시작) · 구난장비 · 윈치 · 하체작업 합산 */
+  function fareTier() { var k = Number(ST.tier) || 0; for (var i = 0; i < TIERS.length; i++) if (TIERS[i].k === k) return TIERS[i]; return null; }
+  function fareBase() { var t = fareTier(); if (!t) return 0; return t.base + Math.round(((Number(ST.extraKm) || 0) * t.per10) / 10); }
   function fareItems() {
-    var t = tierOf(), out = [];
+    var t = fareTier(), out = [];
+    if (!t) return out;
     out.push({ name: '기본 견인요금 (' + t.lb + ' · 10km 포함)', spec: t.sub, amount: t.base });
     if (ST.extraKm > 0) out.push({ name: '초과거리 ' + ST.extraKm + 'km (총 ' + (RK903_BASE_KM + ST.extraKm) + 'km)', spec: '10km당 ' + money(t.per10) + '원 기준 · 1km 단위 정밀', amount: Math.round((ST.extraKm * t.per10) / 10) });
     var pct = surPct();
     if (pct > 0) out.push({ name: '할증 ' + pct + '%', spec: surLabels(), amount: Math.round(fareBase() * pct / 100) });
+    if ((Number(ST.crane) || 0) > 0) out.push({ name: '구난장비 ' + ST.crane + '대 (기본 4시간)', spec: t.lb + ' 단가 · ' + money(k940Unit(K940_CRANE)) + '원 × ' + ST.crane, amount: k940Unit(K940_CRANE) * ST.crane });
+    if ((Number(ST.winch) || 0) > 0) out.push({ name: '윈치 ' + ST.winch + '대', spec: '구난장비 사용료의 40% · ' + money(k940Unit(K940_WINCH)) + '원 × ' + ST.winch, amount: k940Unit(K940_WINCH) * ST.winch });
+    if (ST.bodyOn) out.push({ name: '하체작업 — ' + (ST.bodyDetail || '세부 작업명 미입력'), spec: '하체작업비 · ' + t.lb + ' 단가', amount: k940Unit(K940_BODY) });
     return out;
   }
   function fareTotal() { var s = 0, it = fareItems(); for (var i = 0; i < it.length; i++) s += it[i].amount; return s; }
   function fareMoney() { return stdBreakdown(fareTotal()); }
-  /* v926 (216번) — 견인 거리 1km 정밀 입력 줄: −10 / −1 / [총 km 숫자 직접 입력] / +1 / +10 */
+  /* v926 (216번) — 견인 거리 1km 정밀 입력 줄: −10 / −1 / [총 km 숫자 직접 입력] / +1 / +10
+     v940 (275번) — 진입 시 빈칸 시작(kmSet=false 이면 빈칸으로 보임) */
   function kmRowHtml() {
-    var total = RK903_BASE_KM + (Number(ST.extraKm) || 0);
+    var has = ST.kmSet !== false;
+    var total = has ? (RK903_BASE_KM + (Number(ST.extraKm) || 0)) : '';
     return '<div class="rk903-kmrow rk926-kmrow5" role="group" aria-label="견인 거리 1km 정밀 입력 — 최대 500km">' +
       '<button type="button" class="rk903-kmbtn rk926-km10" id="rk903KmMinus" aria-label="10km 빼기">−10</button>' +
       '<button type="button" class="rk903-kmbtn rk926-km1" id="rk903KmMinus1" aria-label="1km 빼기">−1</button>' +
-      '<label class="rk926-kmnumwrap"><input class="rk903-kmnum rk926-kmnum" id="rk903KmNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="' + total + '" aria-label="총 견인 거리 km — 숫자로 직접 입력"><span>km</span></label>' +
+      '<label class="rk926-kmnumwrap"><input class="rk903-kmnum rk926-kmnum" id="rk903KmNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="' + total + '" placeholder="km" aria-label="총 견인 거리 km — 숫자로 직접 입력"><span>km</span></label>' +
       '<button type="button" class="rk903-kmbtn rk926-km1" id="rk903KmPlus1" aria-label="1km 더하기">+1</button>' +
       '<button type="button" class="rk903-kmbtn rk926-km10" id="rk903KmPlus" aria-label="10km 더하기">+10</button>' +
     '</div>' +
     '<div class="rk903-kmnote rk926-kmnote" id="rk903KmNote">' + kmNoteText() + '</div>';
   }
   function kmNoteText() {
+    if (ST.kmSet === false) return '거리 칸은 비어 있어요 · 입력하거나 구간을 고르면 기본 10km로 시작해요 (최대 ' + RK903_MAX_TOTAL_KM + 'km)';
     var ex = Number(ST.extraKm) || 0;
     if (ex > 0) return '기본 10km + 초과 ' + ex + 'km (총 ' + (RK903_BASE_KM + ex) + 'km) · 1km 단위 정밀 계산';
     return '기본 10km 포함 · 1km 단위 정밀 입력 (최대 ' + RK903_MAX_TOTAL_KM + 'km)';
@@ -489,7 +516,18 @@
     '</div>';
   }
 
-  /* ── 1/3 · 2/3 (표준 요금 계산서 — 국토부 표준 · 부가세 포함 고정) ────── */
+  /* ── 1/3 · 2/3 (표준 요금 계산서 — 국토부 표준 · 부가세 포함 고정) ──────
+     v940 (275번) — 진입 시 빈칸 시작(구간 미선택 · 거리 빈칸 · 0원) · 출발/도착 시간 자동 적용 · 구난장비·윈치·하체작업은 2/3에서 수량 입력 */
+  function fareTimeHtml() {
+    return '<div class="rk940-times" id="rk940Times" role="group" aria-label="출발·도착 시간 — 위치 기반 자동 기록">' +
+      '<div class="rk940-times-hd"><b>출발 · 도착 시간</b><span>위치 기준 자동 기록 · 눌러서 고칠 수 있어요</span></div>' +
+      '<div class="rk940-times-row">' +
+        '<label class="rk940-time"><span>출발</span><input id="rk903DepAt" type="time" value="' + esc(ST.depAt || '') + '" aria-label="출발 시간"></label>' +
+        '<label class="rk940-time"><span>도착</span><input id="rk903ArrAt" type="time" value="' + esc(ST.arrAt || '') + '" aria-label="도착 시간"></label>' +
+      '</div>' +
+      '<div class="rk940-times-note" id="rk903TimeNote">' + (ST.autoNight ? '야간(20시~06시) 시간대라 «야간 30%» 할증을 자동 적용했어요' : '시간을 고치면 야간 할증이 자동으로 다시 계산돼요') + '</div>' +
+    '</div>';
+  }
   function step0Fare() {
     var c = ST.car || {};
     var tiers = '';
@@ -497,8 +535,8 @@
       var tt = TIERS[i];
       tiers += '<button type="button" class="rk903-tier' + (ST.tier === tt.k ? ' is-on' : '') + '" data-tier="' + tt.k + '" aria-pressed="' + (ST.tier === tt.k ? 'true' : 'false') + '"><b>' + tt.lb + '</b><small>' + money(tt.base) + '</small></button>';
     }
-    var kmTx = ST.extraKm > 0 ? ('기본 10km + 추가 ' + ST.extraKm + 'km') : '기본 10km 포함';
     var m = fareMoney();
+    var picked = !!fareTier();
     var cr = hasCar()
       ? '<div class="rk903-af-l"><b>' + esc(c.plate || '내 차량') + '</b><span>' + esc([c.model || '', c.year ? (c.year + '년') : '', c.ton ? (c.ton + '톤') : ''].filter(Boolean).join(' · ') || '내 정보 차량') + '</span></div>'
       : '<div class="rk903-af-l is-empty"><b>내 차량 미등록</b><span>내 정보에서 차량을 등록하면 자동 채움</span></div>';
@@ -510,11 +548,12 @@
             '<div class="rk903-auto-hd"><b>내 차량 자동 채움</b><button type="button" class="rk903-mini" id="rk903Repull">다시 채우기</button></div>' +
             '<div class="rk903-auto-r"><span class="rk903-tag">차량</span>' + cr + '</div>' +
           '</div>' +
-          '<div class="rk903-total">' +
+          '<div class="rk903-total" id="rk940FareTotal">' +
             '<span class="lb">국토부 표준 요금 · 부가세 포함</span>' +
-            '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
-            '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
+            '<b class="amt" id="rk903TotalAmt">' + (picked ? won(m.total) : '0원') + '</b>' +
+            '<span class="sub" id="rk903TotalSub">' + (picked ? ('공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat)) : '아직 비어 있어요 — 차종 구간과 거리를 넣어 주세요') + '</span>' +
           '</div>' +
+          fareTimeHtml() +
         '</div>' +
         '<div class="rk903-col">' +
           '<div class="rk903-lb">차종 구간 — 국토부 표준 1탭</div>' +
@@ -526,18 +565,46 @@
       '</div>' +
     '</div>';
   }
+  function fareEqHtml() {
+    var t = fareTier();
+    if (!t) return '';
+    var cu = k940Unit(K940_CRANE), wu = k940Unit(K940_WINCH), bu = k940Unit(K940_BODY);
+    var chips = '';
+    for (var i = 0; i < K940_BODY_PRESET.length; i++) {
+      var bp = K940_BODY_PRESET[i];
+      chips += '<button type="button" class="rk940-bchip' + (ST.bodyDetail === bp ? ' is-on' : '') + '" data-bodychip="' + esc(bp) + '">' + esc(bp) + '</button>';
+    }
+    return '<div class="rk940-eq" id="rk940Eq">' +
+      '<div class="rk903-lb">구난장비 · 윈치 투입 수량 <em class="rk940-eq-unit">' + t.lb + ' 단가</em></div>' +
+      '<div class="rk940-eq-row">' +
+        '<span class="rk940-eq-nm"><b>구난장비</b><em>' + money(cu) + '원 · 기본 4시간</em></span>' +
+        '<span class="rk940-step"><button type="button" id="rk940CraneMinus" aria-label="구난장비 1대 빼기">−</button><b id="rk940CraneN">' + (ST.crane || 0) + '</b><button type="button" id="rk940CranePlus" aria-label="구난장비 1대 더하기">+</button></span>' +
+      '</div>' +
+      '<div class="rk940-eq-row">' +
+        '<span class="rk940-eq-nm"><b>윈치</b><em>' + money(wu) + '원 · 구난장비의 40%</em></span>' +
+        '<span class="rk940-step"><button type="button" id="rk940WinchMinus" aria-label="윈치 1대 빼기">−</button><b id="rk940WinchN">' + (ST.winch || 0) + '</b><button type="button" id="rk940WinchPlus" aria-label="윈치 1대 더하기">+</button></span>' +
+      '</div>' +
+      '<button type="button" class="rk940-bodytg' + (ST.bodyOn ? ' is-on' : '') + '" id="rk940BodyTg" aria-pressed="' + (ST.bodyOn ? 'true' : 'false') + '"><span>하체작업</span><em>' + money(bu) + '원</em></button>' +
+      '<div class="rk940-bodybox" id="rk940BodyBox"' + (ST.bodyOn ? '' : ' hidden') + '>' +
+        '<div class="rk940-bchips" role="group" aria-label="하체작업 세부 작업 1탭">' + chips + '</div>' +
+        '<input class="rk903-inp rk940-bdetail" id="rk940BodyDetail" type="text" maxlength="40" placeholder="하체 세부 작업명 직접 입력 (예: 에어공급)" aria-label="하체작업 세부 실제 작업명" value="' + esc(ST.bodyDetail || '') + '">' +
+      '</div>' +
+    '</div>';
+  }
   function step1Fare() {
-    var m = fareMoney(), items = fareItems();
+    var m = fareMoney(), items = fareItems(), picked = !!fareTier();
     var sur = '';
     for (var j = 0; j < SURCH.length; j++) {
       var sc = SURCH[j];
       sur += '<button type="button" class="rk903-sur' + (ST.sur[sc.k] ? ' is-on' : '') + '" data-sur="' + sc.k + '" aria-pressed="' + (ST.sur[sc.k] ? 'true' : 'false') + '">' + sc.lb + '</button>';
     }
     var rows = '';
+    if (!items.length) rows = '<div class="rk903-brow rk940-empty"><span>아직 금액이 없어요 — 먼저 차종 구간을 골라 주세요</span><b>0원</b></div>';
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       rows += '<div class="rk903-brow"><span>' + esc(it.name) + (it.spec ? ('<em>' + esc(it.spec) + '</em>') : '') + '</span><b>' + money(it.amount) + '원</b></div>';
     }
+    var tm = (ST.depAt || ST.arrAt) ? '<div class="rk940-times-sum" id="rk940TimesSum">출발 ' + esc(ST.depAt || '—') + ' · 도착 ' + esc(ST.arrAt || '—') + '</div>' : '';
     return '<div class="rk903-step" data-step="1">' +
       '<div class="rk903-hd"><b class="rk903-ttl">할증 · 금액</b><span class="rk903-hint">칩 1탭으로 더하고 빼요</span></div>' +
       '<div class="rk903-grid2">' +
@@ -545,13 +612,15 @@
           '<div class="rk903-total">' +
             '<span class="lb">국토부 표준 요금 · 부가세 포함</span>' +
             '<b class="amt" id="rk903TotalAmt">' + won(m.total) + '</b>' +
-            '<span class="sub" id="rk903TotalSub">공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat) + '</span>' +
+            '<span class="sub" id="rk903TotalSub">' + (picked ? ('공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat)) : '구간을 고르면 금액이 계산돼요') + '</span>' +
           '</div>' +
+          tm +
           '<div class="rk903-break" id="rk903Break">' + rows + '</div>' +
         '</div>' +
         '<div class="rk903-col">' +
           '<div class="rk903-lb">할증 — 여러 개 1탭 선택 (' + (surPct() ? (surPct() + '% 적용') : '없음') + ')</div>' +
           '<div class="rk903-surs" role="group" aria-label="할증">' + sur + '</div>' +
+          fareEqHtml() +
           '<div class="rk903-scanlead">부가세 포함 금액이 고정이에요 — 부가세 포함/별도 선택은 협의 요금에서 정해요.</div>' +
         '</div>' +
       '</div>' +
@@ -676,11 +745,12 @@
   }
   function step2Doc(kind) {
     var m = docMoney();
-    var no = DOCS[ST.doc].prefix + ' ' + fmtNo(new Date(ST.ts));
+    var isFare = ST.doc === 'fare';
+    var no = isFare ? (ST.docNo || '번호는 저장할 때 붙어요') : (DOCS[ST.doc].prefix + ' ' + fmtNo(new Date(ST.ts)));
     var head = ST.doc === 'annex' ? '별첨 내역 합계' : (ST.doc === 'invoice' ? '총 청구 금액' : (ST.doc === 'fare' ? '국토부 표준 요금 (부가세 포함)' : '총 견적 금액'));
-    var saved = ST.saved ? '보관함(서류)에 저장했어요' : ((ST.voiceJob && ST.voiceJob.auto) ? '보관함에 곧 자동 저장해요' : '보관함에 저장하는 중…');
+    var saved = ST.saved ? '보관함(서류)에 저장했어요' : ((ST.voiceJob && ST.voiceJob.auto) ? '보관함에 곧 자동 저장해요' : (isFare ? '아직 저장 전이에요 — [보관함 저장]을 눌러 주세요' : '보관함에 저장하는 중…'));
     return '<div class="rk903-step rk903-step-done" data-step="2">' +
-      '<div class="rk903-hd"><b class="rk903-ttl">확인 · 저장 · 전송</b><span class="rk903-hint">' + esc(no) + '</span></div>' +
+      '<div class="rk903-hd"><b class="rk903-ttl">확인 · 저장 · 전송</b><span class="rk903-hint" id="rk903NoHint">' + esc(no) + '</span></div>' +
       '<div class="rk903-grid2">' +
         '<div class="rk903-col rk903-col-hero">' +
           '<div class="rk903-thumb"><img id="rk903PngImg" alt="' + esc(DOCS[ST.doc].title) + ' 미리보기" src="' + (ST.png || '') + '"></div>' +
@@ -690,6 +760,7 @@
           '<div class="rk903-sumbox"><span>' + head + '</span><b>' + won(m.total) + '</b><small>' + esc(vatNote()) + ' · 공급가 ' + money(m.supply) + ' · 부가세 ' + money(m.vat) + '</small></div>' +
           '<div class="rk903-status" id="rk903SavedTx">' + esc(saved) + '</div>' +
           '<div class="rk903-acts">' +
+            (isFare ? '<button type="button" class="rk903-act rk903-act-save" id="rk903SaveBtn">보관함 저장</button>' : '') +
             '<button type="button" class="rk903-act" id="rk903PngDl">PNG 저장</button>' +
             '<button type="button" class="rk903-act" id="rk903PdfDl">PDF 저장</button>' +
             '<button type="button" class="rk903-act rk903-act-send" id="rk903Send">톡방 전송</button>' +
@@ -819,7 +890,7 @@
     if (st && st.rk903 && (st.rk903d | 0) >= 1) {
       var d = st.rk903d | 0;
       if (d < ST.depth) {
-        ST.depth = d;
+        ST.depth = d; ST.guardJump = false;
         if (ST.zoom) {
           ST.zoom = false;
           var z = id('rk903Zoom'); if (z) z.hidden = true;
@@ -830,7 +901,18 @@
         ST.counts.backs++;
         showStep(Math.min(d - 1, 2));
         setAct('pop-back', { depth: d });
+      } else if (d === ST.depth && ST.guardJump) {
+        /* v940 — 중간에 끼어든 가드 항목을 건너뛰어 한 칸 어긋난 경우: 이번 뒤로가기로 닫는다 */
+        ST.guardJump = false; ST.depth = 0;
+        hardClose('pop');
       }
+      return;
+    }
+    if (ST.depth > 1 && st && st.rkTalk) {
+      /* v940 — 단계 사이에 다른 항목(탭 가드)이 끼어 있으면 바로 위 단계로 못 돌아간다: 한 단계만 내린다(step0 건너뛰기 방지) */
+      ST.guardJump = true; ST.depth--; ST.counts.backs++;
+      showStep(Math.min(ST.depth - 1, 2));
+      setAct('pop-step', { depth: ST.depth });
       return;
     }
     ST.depth = 0;
@@ -852,6 +934,26 @@
   /* ══════════════════════════════════════════════════════════════════════════
      열기 · 닫기
      ══════════════════════════════════════════════════════════════════════════ */
+  /* v940 (275번) — 위치 기반 출발·도착 시간 자동 기록(사용자가 직접 수정 가능 · 수정 시 야간 할증 재계산) */
+  function fareAutoTime() {
+    if (ST.doc !== 'fare') return;
+    var hm = k940Hm(now());
+    ST.depAt = hm; ST.arrAt = hm;
+    fareAutoNight();
+    try {
+      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) {
+        if (!ST.open || ST.doc !== 'fare') return;
+        ST.geoAt = now();
+        var hm2 = k940Hm(now());
+        if (ST.depAt === hm) ST.depAt = hm2;
+        if (ST.arrAt === hm) ST.arrAt = hm2;
+        var de = id('rk903DepAt'), ae = id('rk903ArrAt');
+        if (de && document.activeElement !== de) de.value = ST.depAt;
+        if (ae && document.activeElement !== ae) ae.value = ST.arrAt;
+        setAct('geo-time', { at: ST.geoAt, dep: ST.depAt, arr: ST.arrAt });
+      }, function () {}, { timeout: 2800, maximumAge: 30000 });
+    } catch (e0) {}
+  }
   function open(doc, opts) {
     buildDom();
     if (!DOCS[doc]) doc = 'estimate';
@@ -870,7 +972,14 @@
       if (pf.extraKm != null) ST.extraKm = Math.max(0, Math.min(RK903_MAX_EXTRA_KM, Math.round(Number(pf.extraKm) || 0)));
       if (pf.sur && typeof pf.sur === 'object') { ST.sur = blankSur(); for (var pk in ST.sur) if (pf.sur[pk] != null) ST.sur[pk] = !!pf.sur[pk]; }
     }
-    if (doc === 'fare') ST.tier = ST.tier || 1;
+    if (doc === 'fare') {
+      /* v940 (275번) — 빈칸 시작: 구간·거리 미리 채움 0 · 접수번호도 저장 전까지 미부여 */
+      var hadPre = !!(opts && opts.prefill && opts.prefill.tier != null);
+      if (!hadPre) { ST.tier = 0; ST.kmSet = false; ST.extraKm = 0; }
+      else { ST.kmSet = !!(opts.prefill.extraKm != null); }
+      ST.depAt = ''; ST.arrAt = ''; ST.autoNight = false; ST.docNo = '';
+      fareAutoTime();
+    }
     ST.baseDepth = talkDepthNow();
     ST.counts.opens++;
     ST.counts.byDoc = ST.counts.byDoc || {};
@@ -912,9 +1021,13 @@
       var te = id('rk903Tel'); if (te) ST.custTel = clean(te.value);
       var pl = id('rk903Place'); if (pl) ST.place = clean(pl.value);
       var rp = id('rk903RPlate'); if (rp) ST.rplate = clean(rp.value);
+      var dp = id('rk903DepAt'); if (dp) ST.depAt = String(dp.value || '');
+      var ar = id('rk903ArrAt'); if (ar) ST.arrAt = String(ar.value || '');
+      if (ST.doc === 'fare') { fareAutoNight(); if (ST.kmSet === false) { var kk0 = id('rk903KmNum'); if (kk0 && String(kk0.value || '').trim()) ST.kmSet = true; } }
     } else if (ST.step === 1) {
       var ea = id('rk903ExtraAmt'); if (ea) ST.extraAmt = digits(ea.value);
       var mm = id('rk903Memo'); if (mm) ST.memo = clean(mm.value);
+      var bd = id('rk940BodyDetail'); if (bd) ST.bodyDetail = clean(bd.value).slice(0, 40);
     }
   }
   function advance(n) {
@@ -1021,7 +1134,7 @@
     if (doc === 'estimate' || doc === 'invoice' || doc === 'fare') { W = 960; Hc = 1340; } else if (doc === 'annex') { W = 900; Hc = 1140; } else { W = 900; Hc = 1400; }
     oc.width = W; oc.height = Hc; g = oc.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Hc);
-    var title = DOCS[doc].title, no = DOCS[doc].prefix + ' ' + fmtNo(new Date(ST.ts));
+    var title = DOCS[doc].title, no = (doc === 'fare') ? (ST.docNo || '저장할 때 번호가 붙어요') : (DOCS[doc].prefix + ' ' + fmtNo(new Date(ST.ts)));
     if (doc === 'report') { buildReportCanvas(g, W, Hc, title, ts, no, cb, oc); return; }
     if (doc === 'fare') { buildFareCanvas(g, W, Hc, title, ts, no, cb, oc); return; }
     band(g, W, title, '전국렉카연대 · ' + no + ' · ' + ts);
@@ -1078,14 +1191,14 @@
   /* v906 (86·85번) — 표준 요금 계산서 캔버스(960×1340) · 국토부 표준 · 부가세 포함 고정 */
   function buildFareCanvas(g, W, Hc, title, ts, no, cb, oc) {
     band(g, W, title, '전국렉카연대 · 국토부 표준 · ' + no + ' · ' + ts);
-    var bx = 42, c = ST.car || {}, t = tierOf(), m = fareMoney(), items = fareItems();
+    var bx = 42, c = ST.car || {}, t = fareTier() || { lb: '구간 미선택', sub: '—' }, m = fareMoney(), items = fareItems();
     /* 차량 · 거리 */
     g.fillStyle = '#eff6ff'; g.strokeStyle = '#bfdbfe'; g.lineWidth = 2; rr(g, bx, 160, W - 84, 196, 18); g.fill(); g.stroke();
-    var kmTxt = '기본 10km' + (ST.extraKm > 0 ? (' + 추가 ' + ST.extraKm + 'km') : '') + '  (총 ' + (10 + ST.extraKm) + 'km)';
+    var kmTxt = (ST.kmSet === false) ? '미입력' : ('기본 10km' + (ST.extraKm > 0 ? (' + 추가 ' + ST.extraKm + 'km') : '') + '  (총 ' + (10 + (Number(ST.extraKm) || 0)) + 'km)');
     var rows = [
       ['피견인 차량', ((c.plate || '—') + (c.model ? (' · ' + c.model) : '') + (c.ton ? (' ' + c.ton + '톤') : '')), 22],
-      ['차종 구간', t.lb + ' · ' + t.sub, 22],
-      ['견인 거리', kmTxt, 22],
+      ['차종 구간', t.lb + (t.sub && t.sub !== '—' ? (' · ' + t.sub) : ''), 22],
+      ['견인 거리', kmTxt + ((ST.depAt || ST.arrAt) ? ('  ·  출발 ' + (ST.depAt || '—') + ' → 도착 ' + (ST.arrAt || '—')) : ''), 20],
       ['작성 일시', ts, 20]
     ];
     var ry = 210;
@@ -1110,8 +1223,9 @@
       g.fillStyle = '#0b3a5c'; g.textAlign = 'right'; g.font = 'bold 20px ' + FONT; g.fillText(money(it.amount) + '원', tx + tw - 18, ty + 31); g.textAlign = 'left';
       ty += rowH;
     }
-    /* 합계 — 부가세 포함 고정 */
-    var sy = 640;
+    /* 합계 — 부가세 포함 고정 (v940: 항목이 많으면 아래로 내려서 그린다) */
+    var sy = Math.max(640, ty + 16);
+    if (sy + 170 > Hc - 70) sy = Hc - 70 - 170;
     g.fillStyle = '#eff6ff'; g.strokeStyle = '#6094d8'; g.lineWidth = 2.5; rr(g, bx, sy, W - 84, 170, 18); g.fill(); g.stroke();
     g.textAlign = 'center';
     g.fillStyle = '#334155'; g.font = 'bold 21px ' + FONT; g.fillText('국토부 표준 요금 (부가세 포함)', W / 2, sy + 40);
@@ -1119,16 +1233,18 @@
     g.fillStyle = '#48617e'; g.font = 'bold 19px ' + FONT; g.fillText('공급가액 ' + money(m.supply) + '원 · 부가세 ' + money(m.vat) + '원 (포함 금액 기준)', W / 2, sy + 146);
     g.textAlign = 'left';
     /* 이용 안내 */
-    g.fillStyle = '#f8fafc'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; rr(g, bx, 834, W - 84, 400, 16); g.fill(); g.stroke();
-    g.fillStyle = '#0b2a45'; g.font = 'bold 21px ' + FONT; g.fillText('이용 안내', bx + 22, 876);
+    var nb = sy + 186;
+    var nbh = Math.max(150, Math.min(400, Hc - 54 - nb));
+    g.fillStyle = '#f8fafc'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; rr(g, bx, nb, W - 84, nbh, 16); g.fill(); g.stroke();
+    g.fillStyle = '#0b2a45'; g.font = 'bold 21px ' + FONT; g.fillText('이용 안내', bx + 22, nb + 42);
     g.fillStyle = '#475569'; g.font = 'bold 19px ' + FONT;
     var notes = [
       '이 계산서는 국토교통부 고시 표준 견인요금(10km 기본 · 구간별)으로 계산한 금액입니다.',
       '국토부 표준 요금은 부가세가 포함된 금액입니다. 야간·휴일·악천후·특수차·고속도로 할증은 표시된 비율을 더합니다.',
       '현장 협의 요금은 구난동의서 2/4에서 부가세 포함·별도 중 골라 적용합니다.'
     ];
-    var ny = 916;
-    for (var k = 0; k < notes.length; k++) ny = wrapText(g, '• ' + notes[k], bx + 22, ny, W - 128, 30) + 6;
+    var ny = nb + 82;
+    for (var k = 0; k < notes.length; k++) { if (ny > nb + nbh - 24) break; ny = wrapText(g, '• ' + notes[k], bx + 22, ny, W - 128, 30) + 6; }
     footLine(g, W, Hc, ts);
     var url = ''; try { url = oc.toDataURL('image/png'); } catch (e1) { url = ''; }
     cb(url, { doc: 'fare', title: title, no: no, supply: m.supply, vat: m.vat, total: m.total, vatMode: 'in', items: items.length, tier: ST.tier, extraKm: ST.extraKm, w: W, h: Hc, ts: ts });
@@ -1248,6 +1364,7 @@
       setAct('png-built', { doc: ST.doc, len: url.length, w: meta.w, h: meta.h });
       if (ST.voiceJob && ST.voiceJob.auto) startAutoSave(ST.voiceJob.autoDelaySec);
       else if (ST.voiceJob) { ST.savedTx = '미리보기만 만들었어요 — 보관함 저장은 직접 눌러 주세요'; var tv = id('rk903SavedTx'); if (tv) tv.textContent = ST.savedTx; }
+      else if (ST.doc === 'fare') { ST.savedTx = '아직 저장 전이에요 — [보관함 저장]을 눌러 주세요'; var tvf = id('rk903SavedTx'); if (tvf) tvf.textContent = ST.savedTx; setAct('preview-only', { doc: 'fare' }); }
       else saveToVault();
     });
   }
@@ -1319,6 +1436,30 @@
   }
 
   /* ── 저장 · 전송 ─────────────────────────────────────────────────────── */
+  /* v940 (275번) — 표준 요금 계산서는 저장할 때만 접수번호를 붙인다(진입만으로 자동 부여 금지) */
+  function assignDocNo() { if (ST.docNo) return false; ST.docNo = DOCS[ST.doc].prefix + ' ' + fmtNo(new Date()); return true; }
+  function rebuildPng(cb) {
+    var ts = fmtTs(new Date(ST.ts));
+    setAct('png-rebuilding', { doc: ST.doc });
+    makeDocPng(ST.doc, ts, function (url, meta) {
+      if (url) { ST.png = url; ST.meta = meta; var img = id('rk903PngImg'); if (img) img.src = url; }
+      if (cb) cb(!!url);
+    });
+  }
+  function ensureDocNo(cb) {
+    if (ST.doc !== 'fare' || ST.docNo) { cb(); return; }
+    assignDocNo();
+    var hint = id('rk903NoHint'); if (hint) hint.textContent = ST.docNo;
+    rebuildPng(function () { cb(); });
+  }
+  function fareSaveNow() {
+    if (ST.doc !== 'fare' || ST.saved) return false;
+    ensureDocNo(function () {
+      saveToVault(function () { pulse(10); toast('보관함에 저장했어요'); });
+    });
+    setAct('explicit-save', { doc: 'fare', no: ST.docNo });
+    return true;
+  }
   function downloadPng() {
     if (!ST.png) return false;
     ST.counts.pngDl++; ST.savedPng++;
@@ -1545,13 +1686,21 @@
     var sk = t.closest('[data-scank]');
     if (sk) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.scanKind = sk.getAttribute('data-scank'); ST.scanFields = {}; ST.scanImg = ''; ST.scanMsg = ''; ST.saved = false; paint(); autoNext(); return; }
     var ti = t.closest('[data-tier]');
-    if (ti) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.tier = Number(ti.getAttribute('data-tier')) || 1; paint(); setAct('tier', { tier: ST.tier }); return; }
+    if (ti) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.tier = Number(ti.getAttribute('data-tier')) || 1; if (ST.doc === 'fare' && ST.kmSet === false) ST.kmSet = true; paint(); setAct('tier', { tier: ST.tier }); return; }
     var su = t.closest('[data-sur]');
-    if (su) { e.preventDefault(); e.stopPropagation(); pulse(8); var kk = su.getAttribute('data-sur'); ST.sur[kk] = !ST.sur[kk]; paint(); setAct('surcharge', { key: kk, on: ST.sur[kk] }); return; }
-    if (t.closest('#rk903KmPlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
-    if (t.closest('#rk903KmMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.max(0, (ST.extraKm || 0) - 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
-    if (t.closest('#rk903KmPlus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
-    if (t.closest('#rk903KmMinus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.extraKm = Math.max(0, (ST.extraKm || 0) - 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (su) { e.preventDefault(); e.stopPropagation(); pulse(8); var kk = su.getAttribute('data-sur'); ST.sur[kk] = !ST.sur[kk]; if (kk === 'night') ST.autoNight = false; paint(); setAct('surcharge', { key: kk, on: ST.sur[kk] }); return; }
+    /* v940 (275번) — 구난장비 · 윈치 투입 수량 · 하체작업 세부 작업명 */
+    if (t.closest('#rk940CranePlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.crane = Math.min(9, (Number(ST.crane) || 0) + 1); paint(); setAct('crane', { n: ST.crane }); return; }
+    if (t.closest('#rk940CraneMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.crane = Math.max(0, (Number(ST.crane) || 0) - 1); paint(); setAct('crane', { n: ST.crane }); return; }
+    if (t.closest('#rk940WinchPlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.winch = Math.min(9, (Number(ST.winch) || 0) + 1); paint(); setAct('winch', { n: ST.winch }); return; }
+    if (t.closest('#rk940WinchMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.winch = Math.max(0, (Number(ST.winch) || 0) - 1); paint(); setAct('winch', { n: ST.winch }); return; }
+    if (t.closest('#rk940BodyTg')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.bodyOn = !ST.bodyOn; paint(); setAct('body', { on: ST.bodyOn }); return; }
+    var bc = t.closest('[data-bodychip]');
+    if (bc) { e.preventDefault(); e.stopPropagation(); pulse(8); var bpv = bc.getAttribute('data-bodychip') || ''; ST.bodyDetail = (ST.bodyDetail === bpv) ? '' : bpv; if (!ST.bodyOn) ST.bodyOn = true; paint(); setAct('body-detail', { detail: ST.bodyDetail }); return; }
+    if (t.closest('#rk903KmPlus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (t.closest('#rk903KmMinus')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.max(0, (ST.extraKm || 0) - 10); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (t.closest('#rk903KmPlus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
+    if (t.closest('#rk903KmMinus1')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.kmSet = true; ST.extraKm = Math.max(0, (ST.extraKm || 0) - 1); paint(); setAct('km', { extraKm: ST.extraKm }); return; }
     if (t.closest('#rk903VatEx')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.vat = 'ex'; paint(); setAct('vat', { mode: 'ex' }); return; }
     if (t.closest('#rk903VatIn')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.vat = 'in'; paint(); setAct('vat', { mode: 'in' }); return; }
     if (t.closest('#rk903AddRow')) { e.preventDefault(); e.stopPropagation(); pulse(8); if (ST.rows.length < 6) { collectRows(); ST.rows.push({ name: '항목 ' + (ST.rows.length + 1), spec: '', amount: 0 }); paint(); setAct('row-add'); } else toast('항목은 6개까지 넣을 수 있어요'); return; }
@@ -1562,9 +1711,10 @@
     if (t.closest('#rk903PhotoAdd')) { e.preventDefault(); e.stopPropagation(); pulse(8); var pf = id('rk903PhotoFile'); if (pf) { pf.value = ''; pf.click(); } return; }
     if (t.closest('#rk903PhotoClr')) { e.preventDefault(); e.stopPropagation(); pulse(8); ST.photos = []; paint(); return; }
     if (t.closest('#rk903ScanCam') || t.closest('#rk903ScanGal')) { e.preventDefault(); e.stopPropagation(); pulse(8); var sf = id('rk903ScanFile'); if (sf) { sf.value = ''; sf.click(); } return; }
-    if (t.closest('#rk903PngDl')) { e.preventDefault(); e.stopPropagation(); downloadPng(); return; }
-    if (t.closest('#rk903PdfDl')) { e.preventDefault(); e.stopPropagation(); pulse(8); downloadPdf(); return; }
-    if (t.closest('#rk903Send')) { e.preventDefault(); e.stopPropagation(); sendToChat(); return; }
+    if (t.closest('#rk903PngDl')) { e.preventDefault(); e.stopPropagation(); ensureDocNo(function () { downloadPng(); }); return; }
+    if (t.closest('#rk903PdfDl')) { e.preventDefault(); e.stopPropagation(); pulse(8); ensureDocNo(function () { downloadPdf(); }); return; }
+    if (t.closest('#rk903Send')) { e.preventDefault(); e.stopPropagation(); ensureDocNo(function () { sendToChat(); }); return; }
+    if (t.closest('#rk903SaveBtn')) { e.preventDefault(); e.stopPropagation(); pulse(8); fareSaveNow(); return; }
     if (t.closest('#rk903ScanSave')) { e.preventDefault(); e.stopPropagation(); scanSave(); return; }
     if (t.closest('#rk903ScanToDoc')) { e.preventDefault(); e.stopPropagation(); pulse(8); scanToDoc(); return; }
     if (t.closest('#rk903PngImg')) { e.preventDefault(); e.stopPropagation(); openZoom(); return; }
@@ -1585,8 +1735,9 @@
   function paintTotals() {
     var m = docMoney();
     var amt = id('rk903TotalAmt'), sub = id('rk903TotalSub');
-    if (amt) amt.textContent = won(m.total);
-    if (sub) sub.textContent = '공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat);
+    var fareBlank = (ST.doc === 'fare' && !fareTier());
+    if (amt) amt.textContent = fareBlank ? '0원' : won(m.total);
+    if (sub) sub.textContent = fareBlank ? '아직 비어 있어요 — 차종 구간과 거리를 넣어 주세요' : ('공급가액 ' + won(m.supply) + ' · 부가세 ' + won(m.vat));
     /* v926 (216번) — 거리 라벨·안내·숫자칸도 함께 갱신(전체 paint 없이 포커스 유지) */
     var kl = id('rk903KmLb'); if (kl) kl.textContent = ST.extraKm > 0 ? ('기본 10km + 추가 ' + ST.extraKm + 'km') : '기본 10km 포함';
     var kn = id('rk903KmNote'); if (kn) kn.textContent = kmNoteText();
@@ -1604,11 +1755,20 @@
       var dg = digits(t.value); if (dg !== t.value) t.value = dg;
       ST.extraAmt = dg; paintTotals(); return;
     }
+    if (tid === 'rk940BodyDetail') { ST.bodyDetail = clean(t.value).slice(0, 40); return; }
+    if (tid === 'rk903DepAt' || tid === 'rk903ArrAt') {
+      if (tid === 'rk903DepAt') ST.depAt = String(t.value || ''); else ST.arrAt = String(t.value || '');
+      fareAutoNight();
+      var tnote = id('rk903TimeNote');
+      if (tnote) tnote.textContent = ST.autoNight ? '야간(20시~06시) 시간대라 «야간 30%» 할증을 자동 적용했어요' : '시간을 고치면 야간 할증이 자동으로 다시 계산돼요';
+      paintTotals(); return;
+    }
     if (tid === 'rk903KmNum') {
       /* v926 (216번) — 숫자만 입력해도 총 거리(km)로 즉시 반영(예: 12 · 43 · 500) */
       var kd = digits(t.value);
       if (kd !== t.value) t.value = kd;
       var tot = parseInt(kd || '', 10);
+      if (kd !== '') { ST.kmSet = true; }
       if (!isFinite(tot)) tot = RK903_BASE_KM;
       var ex = Math.max(0, Math.min(RK903_MAX_EXTRA_KM, tot - RK903_BASE_KM));
       ST.extraKm = ex;
@@ -1626,8 +1786,11 @@
     var t = e.target; if (!t || !ST.open) return;
     if (t.id === 'rk903KmNum') {
       /* v926 (216번) — 입력을 마치면 10~500km 로 정리해 칸에 되돌려 보여 준다 */
-      var kt = parseInt(digits(t.value) || '', 10); if (!isFinite(kt)) kt = RK903_BASE_KM;
+      var kraw = digits(t.value || '');
+      if (!kraw) { ST.kmSet = false; ST.extraKm = 0; t.value = ''; paintTotals(); return; }
+      var kt = parseInt(kraw, 10); if (!isFinite(kt)) kt = RK903_BASE_KM;
       kt = Math.max(RK903_BASE_KM, Math.min(RK903_MAX_TOTAL_KM, kt));
+      ST.kmSet = true;
       ST.extraKm = kt - RK903_BASE_KM;
       t.value = String(kt);
       paintTotals(); return;
@@ -1674,6 +1837,8 @@
       rootHidden: root ? root.hidden : null,
       svc: ST.svc, tier: ST.tier, extraKm: ST.extraKm, vat: ST.vat, sur: clone(ST.sur), surPct: surPct(),
       extraAmt: ST.extraAmt, preset: ST.preset, rows: clone(ST.rows),
+      crane: ST.crane || 0, winch: ST.winch || 0, bodyOn: !!ST.bodyOn, bodyDetail: ST.bodyDetail || '',
+      depAt: ST.depAt || '', arrAt: ST.arrAt || '', autoNight: !!ST.autoNight, docNo: ST.docNo || '', kmSet: ST.kmSet !== false, geoAt: ST.geoAt || 0, tierSel: !!fareTier(),
       rkind: ST.rkind, place: ST.place, memo: ST.memo, symptoms: clone(ST.symptoms), photos: ST.photos.length,
       scanKind: ST.scanKind, scanImg: !!ST.scanImg, scanMsg: ST.scanMsg, scanFields: clone(ST.scanFields),
       biz: clone(ST.biz), car: clone(ST.car), custName: ST.custName, custTel: ST.custTel,
@@ -1802,13 +1967,19 @@
     open: open, close: closeAll, back: requestBack, next: goNext, state: state, fit: fit,
     save: function () { if (ST.step < 2) return goNext(); return onEnterStep2(); },
     setSvc: function (s) { if (s) { ST.svc = s; paint(); } return ST.svc; },
-    setTier: function (n) { ST.tier = Number(n) || 1; paint(); return ST.tier; },
+    setTier: function (n) { ST.tier = Number(n) || 1; if (ST.doc === 'fare' && ST.kmSet === false) ST.kmSet = true; paint(); return ST.tier; },
     setVat: function (m) { ST.vat = (m === 'in') ? 'in' : 'ex'; paint(); return ST.vat; },
     toggleSur: function (k) { if (ST.sur[k] != null) { ST.sur[k] = !ST.sur[k]; paint(); } return clone(ST.sur); },
     addKm: function (n) { ST.extraKm = Math.max(0, Math.min(RK903_MAX_EXTRA_KM, (ST.extraKm || 0) + (Number(n) || 0))); paint(); return ST.extraKm; },
     /* v926 (216번) — 총 견인 거리(km) 직접 설정(10~500) · 1km 정밀 */
     setKm: function (totalKm) { var t = Number(totalKm) || RK903_BASE_KM; t = Math.max(RK903_BASE_KM, Math.min(RK903_MAX_TOTAL_KM, Math.round(t))); ST.extraKm = t - RK903_BASE_KM; paint(); return t; },
     maxKm: RK903_MAX_TOTAL_KM,
+    /* v940 (275번) — 구난장비 · 윈치 · 하체작업 · 출발/도착 시간 · 명시 저장 */
+    setCrane: function (n) { ST.crane = Math.max(0, Math.min(9, Number(n) || 0)); paint(); return ST.crane; },
+    setWinch: function (n) { ST.winch = Math.max(0, Math.min(9, Number(n) || 0)); paint(); return ST.winch; },
+    setBody: function (on, detail) { ST.bodyOn = !!on; if (detail != null) ST.bodyDetail = clean(detail).slice(0, 40); paint(); return { on: ST.bodyOn, detail: ST.bodyDetail }; },
+    setTimes: function (dep, arr) { if (dep != null) ST.depAt = String(dep); if (arr != null) ST.arrAt = String(arr); fareAutoNight(); paint(); return { depAt: ST.depAt, arrAt: ST.arrAt, night: !!ST.sur.night, autoNight: !!ST.autoNight }; },
+    saveNow: fareSaveNow,
     makePng: function (cb) { makeDocPng(ST.doc === 'scan' ? 'estimate' : ST.doc, fmtTs(new Date(ST.ts)), cb); },
     download: function (kind) { return kind === 'pdf' ? downloadPdf() : downloadPng(); },
     send: sendToChat, scanSave: scanSave

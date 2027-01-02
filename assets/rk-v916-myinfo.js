@@ -1183,7 +1183,7 @@
   }
   function fbAdmOpen() {
     /* 관리자 모드 ON: «불편사항» → 내 정보 안 접수 목록으로 이동 + 펼침 + 새로 불러오기 */
-    try { FOLD['피드백 · 불편사항'] = true; applyFold(); } catch (e0) {}
+    try { FOLD['피드백 · 불편사항'] = true; foldSave(); applyFold(); } catch (e0) {}
     var card = id('rk916FbCard');
     if (card) { try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e1) {} }
     fbAdmLoad(true);
@@ -1295,10 +1295,14 @@
      · 그 아래 부가 카드(내 서류함 · 세무 알림함 · 프로필 · 아바타 · 차량 · 피드백 · 연락처 · 설정 · 관리자)
        는 제목 줄만 보이는 «접힘» 이 기본 → 제목 줄을 누르면 펼쳐진다(한 번 더 누르면 접힘).
      · 사용설명서(.rk910-guide)는 자체 접기(접힘 기본) 그대로 둔다. */
-  var FOLD = {};   /* key(제목) → 펼침 여부 (기본 false = 접힘) */
+  /* v940 — 접힘/펼침 상태를 localStorage 에 영구 저장(재진입 유지) · 저장값이 없으면 무조건 접힘(기본값) */
+  var FOLD_STORE = 'rk916_fold_v1';
+  var FOLD = (function () { try { var j = JSON.parse(localStorage.getItem(FOLD_STORE) || '{}'); return (j && typeof j === 'object') ? j : {}; } catch (e0) { return {}; } })();
+  function foldSave() { try { localStorage.setItem(FOLD_STORE, JSON.stringify(FOLD)); } catch (e0) {} }
   function foldKeyOf(c) {
     if (!c || !c.id && !c.className) return '';
     if (c.id === 'rkV926HanaCard') return '내 레키폼 · (주)하나전기';
+    if (c.id === 'rkV924Group') return '결재함 · 알림 · 보안 · 아침 점검';
     if (c.id === 'rk916DocsCard') return '내 서류함';
     if (c.id === 'rk916TaxCard') return '세무 알림함';
     if (c.id === 'rk916VehCard') return '보유 차량 · 사업자';
@@ -1316,9 +1320,8 @@
     return '';
   }
   function foldOpenOf(key) {
-    /* v926 — «내 레키폼 · (주)하나전기» 는 처음부터 펼침(본인·관리자 전용 카드) */
-    if (key === '내 레키폼 · (주)하나전기') return FOLD[key] !== false;
-    return !!FOLD[key];
+    /* v940 — 저장값이 없으면 «접힘»이 기본 (내 레키폼 포함 모든 긴 카드) */
+    return FOLD[key] === true;
   }
   function foldApplyOne(c) {
     var key = foldKeyOf(c); if (!key) return;
@@ -1353,6 +1356,7 @@
     e.preventDefault(); e.stopPropagation();
     var key = b.getAttribute('data-rk916-foldbtn') || '';
     FOLD[key] = !foldOpenOf(key);
+    foldSave();
     foldApplyOne(c);
     S.clicks['fold_' + key] = (S.clicks['fold_' + key] || 0) + 1;
   }
