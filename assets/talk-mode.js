@@ -6099,7 +6099,7 @@
     /* ══ v860t — 실전 TOP5 직답 고속 패스(출장정비 기본요금 · 내 차 등록증 올리기 · 피견인차↔가입하기 차이 · 외국인 대화 · 공지사항 TV) ══ */
     try {
       if (window.__rk860t && typeof window.__rk860t.fast === 'function') {
-        var ft860 = window.__rk860t.fast(text);
+        var ft860 = rk309AppComplexQuote(text) ? null : window.__rk860t.fast(text);   /* v942c 309번 — 복합 견적 문의는 앱 빠른직답(구난 작업비 등)이 가로채지 않는다 */
         if (ft860) {
           if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
           if (state.rec) stopRec('cancel');
@@ -6775,7 +6775,7 @@
       return;
     }
     /* v807i — 날씨 질문: 내 위치(없으면 기본 안산 부곡동) 기준 open-meteo 실시간으로 오늘·내일 예보 답변 */
-    var wxCmd = matchWeatherCmd(text);
+    var wxCmd = rk309AppComplexQuote(text) ? null : matchWeatherCmd(text);   /* v942c 309번 — 복합 견적 문의의 «비 오는…» 날씨 표현을 배경효과 명령으로 가로채지 않는다 */
     if (wxCmd) {
       var wr0 = null;
       try { wr0 = await fetchWeather807i(); } catch (eWx0) { wr0 = null; }
@@ -7301,6 +7301,7 @@
           try { window.__talkQuoteGuard816t = { text: text.slice(0, 80), at: Date.now(), n: ((window.__talkQuoteGuard816t && window.__talkQuoteGuard816t.n) || 0) + 1 }; } catch (eQg0) {}
         }
       } catch (eQg1) {}
+      var rk309ComplexTurn = !!(intent && intent.ok && intent.params && intent.params.complexQuote);   /* v942c 309번 — 이번 턴 복합 견적 문의 여부 */
       var act = null;
       if (intent && intent.ok) {
         /* v943 309번 — Worker 가 복합 견적 문의(params.complexQuote=1)로 답하면 경로 전환·로컬 규칙을 건너뛰고 아래 AI 견적 답을 받는다 */
@@ -7352,7 +7353,7 @@
         ai = Object.assign({}, ai || {}, { reply: postTxt2, intent: 'quote', command: qfu815z, followups: [] });
       }
       var aiActRes = null;
-      if (!qfu815z && !isNonVehicleDailyFault(text)) {
+      if (!rk309ComplexTurn && !qfu815z && !isNonVehicleDailyFault(text)) {   /* v942c 309번 — 복합 견적 턴은 Worker AI 7줄 답을 그대로 둔다 */
         if (ai && ai.intent && ai.intent !== 'chat' && ai.intent !== 'unknown') {
           aiActRes = applyIntent({ intent: ai.intent, tool: ai.intent, command: ai.command }, text);
         } else if (ai && ai.command) {
@@ -7369,7 +7370,7 @@
       if (preemptTk && loading.token === preemptTk) cancelLoading();
       /* v816t #734 — AI 응답이 quote 로 와도 견적 신호 없는 방송 파편이면 chat 으로 */
       try {
-        if (ai && (ai.intent === 'quote' || ai.intent === 'calc') && !rk816tQuoteSignal(text)) {
+        if (!rk309ComplexTurn && ai && (ai.intent === 'quote' || ai.intent === 'calc') && !rk816tQuoteSignal(text)) {
           var _r0 = String(ai.reply || '');
           ai = Object.assign({}, ai, { intent: 'chat', command: '' });
           if (/견인·구난 비용|톤수·거리 확인|톤수·차종|표준 요금표/.test(_r0)) ai.reply = '네, 말씀 잘 들었어요. 혹시 차량 견인·출동이 필요하시면 말씀해 주세요.';
@@ -7377,7 +7378,7 @@
       } catch (eQg2) {}
       /* v807i — 모델이 quote 로 돌려보낸 견적 질문은 금액이 적혀 있어도 앱 표준요금표로 다시 계산해 안내
          (모델이 160,300원 같은 잘못된 금액을 말하거나 대형차 하체작업비 기본 포함을 빠뜨리던 문제 수정) */
-      if (ai && (ai.intent === 'quote' || /(견적|요금|견인비|견인료|구난비|레카비|레커비|렉카비|토잉|크레인비)/.test(String(ai.command || '')))) {
+      if (!rk309ComplexTurn && ai && (ai.intent === 'quote' || /(견적|요금|견인비|견인료|구난비|레카비|레커비|렉카비|토잉|크레인비)/.test(String(ai.command || '')))) {   /* v942c 309번 — 복합 견적 문의는 로컬 quoteEstimateReply 재계산으로 덮어쓰지 않는다 */
         /* v815e — 모델이 지어낸 “20km” 같은 거리·금액은 쓰지 않는다: 고객 원문 파싱을 우선하고,
            원문에 출발·도착이 있으면 실거리(OSRM)로만 계산한다. */
         var qePost = matchQuoteEstimateCmd(text);
@@ -9055,6 +9056,25 @@
     return { drop: false, why: '' };
   }
   /* v816t #734 — 견적 신호(차종·톤수·거리·견인·요금·출발/도착) 없이 «얼마나» 만 들어간 방송/뉴스 파편은 견적 아님 (워커 rk816tQuoteSignal 과 동일) */
+  /* v942c 309번 — 앱 로컬 규칙(날씨·빠른직답·견적 재계산)이 복합 견적 문의를 가로채지 않도록 Worker rk309ComplexQuoteAsk 와 같은 기준으로 판별 */
+  function rk309AppComplexQuote(s) {
+    try {
+      var x = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+      if (!x) return false;
+      if (/(?:사진|촬영|찍어|판독|와이어|후크|드럼)/.test(x)) return false;
+      var ton = /\d+(?:\.\d+)?\s*(?:톤|[tT](?![A-Za-z가-힣]))/.test(x)
+        || /(?:윙바디|탑차|냉동탑|냉장탑|활어차|카고|덤프|트레일러|추레라|탱크로리|크레인|집게차|포터|봉고|마이티|메가트럭|파비스|노부스|엑시언트|프리마|스타렉스|스타리아|카니발|승용|SUV)/.test(x);
+      var route = /(?:출발|도착|경유|들려서|들러서|들렀다가|들려|들러|거쳐서|거쳐)/.test(x)
+        || /(?:에서|부터)[^.!?,]{1,18}?(?:까지|도착|출발)/.test(x)
+        || /[가-힣A-Za-z0-9]{1,10}\s*(?:에서|부터)\s*[가-힣A-Za-z0-9]{1,10}/.test(x);
+      var work = /(?:구난|견인|전도|전복|추락|뒤집|크레인|윈치|기중기|인양)/.test(x);
+      var sur = /(?:야간|심야|주간|낮(?:이야|이에요|이요|에|시간|작업)|휴일|공휴일|주말|평일|비\s*오|비\s*와|우천|폭우|강수|눈\s*오|눈\s*와|강설|폭설|결빙|빙판|할증)/.test(x);
+      var n = (ton ? 1 : 0) + (route ? 1 : 0) + (work ? 1 : 0) + (sur ? 1 : 0);
+      if (route && n >= 2) return true;
+      if (n >= 3) return true;
+      return false;
+    } catch (e) { return false; }
+  }
   function rk816tQuoteSignal(text) {
     var s = String(text == null ? '' : text).replace(/\s+/g, '');
     if (!s) return false;
