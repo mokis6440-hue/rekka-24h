@@ -1563,7 +1563,7 @@ tick();})();</script>
 <!-- v943 (308번 · 로컬 전용): 톡방 사진·파일 5대버그 수리 — 판독 띠 사진 아래 일반 흐름 · 모드 버튼 잘림 0 · 레키 A4 답장 원본 비율 · PC 사진/문서 340×440 상한 · PDF 차단 안내 -->
 <!-- v942 — 297·293(①②): 카메라 겹침 원인 «옛 복구 루프»(rk925 camRecover·rk860z 자동 재시도·rk854 카메라 미니 창·rk860 camGuardTick) 삭제 · 카메라 열기 경로 하나(rk-talk-cam-v803) · 첫 프레임부터 맨 위 1겹(.ct-cam z 100040) · getUserMedia 중복 경합 차단 · 음성방 복귀 · 지도 «화물 주차/휴게소» P 제거 · «견인·구난 요금 조회» 빈 원 채움 (새 파일 추가 0) -->
 <!-- v943 (305번 · 로컬 전용 · 푸시·배포 없음): «가입하기» 위젯·화면 리뉴얼 — 홈 캐러셀 «가입하기» 카드 복원(파란 신분증 + 파란 레키 로고) · «내 정보 · 비회원» 헤더 + 파란 신분증 카드 · 가운데 흰 박스 «필수 8개 허용»(누르면 바로 켜짐 · 허용된 것은 책 쌓듯 스택) · 맨 아래 한 줄 글·말 입력 → 자동 분류 · 예상 경로 → 원터치 가입 완료 · 카드 아이콘 탭 → 아이콘 고르기(레키 35 · 사람 50) 즉시 교체·저장 · 내 정보 [가입/수정] 도 같은 화면 → rk-v943-signup.css · js -->
-<script src="assets/rk-v930-253.js?v=940"></script>
+<script src="assets/rk-v930-253.js?v=943b"></script>
 <!-- v942b — 309번(순서무작위 복합 견적 문의 규칙 가로채기 수리): talk-mode.js params.complexQuote 우회·matchGoNowCmd 양보 · rk-command-router-v848 윈치 사진 가로채기 해제 · rk-v904-hub 기본 요금표 양보 (서버 394판 연동 · 새 파일 추가 0) -->
 <!-- v942c — 309번 2차(실앱 검증 보정): talk-mode.js에 rk309AppComplexQuote 가드 — ① intent 호출 전 앱 빠른직답(__rk860t.fast)·날씨 명령(matchWeatherCmd)이 복합 견적 문의를 가로채지 않음 ② AI 답이 intent:quote 로 와도 로컬 quoteEstimateReply 재계산·aiActRes 적용으로 덮어쓰지 않고 Worker 394판 AI 7줄 카드 답을 그대로 표시 (새 파일 추가 0) -->
 <!-- v942d — 309번 3차(실앱 보정): rk309CQ(rk309AppComplexQuote) 가드에 «요금표 열기» 매처(matchDocSetOpenCmd/ReopenCmd/DocSetCmd)·배경효과 매처(matchBgFxCmd)까지 포함 — Q2 «비 오는…»·Q4 «요금표 만들어줘»가 로컬 화면 열기로 가로채이지 않고 /api/intent→Worker 394판 AI 7줄 카드로 (새 파일 추가 0) -->
