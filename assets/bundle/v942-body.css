@@ -1,4 +1,4 @@
-/* v941-body.css — v941 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 20개 파일 보존 · 원래 순서 그대로 */
+/* v942-body.css — v942 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 20개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v855.css ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -3442,10 +3442,7 @@ html[data-rk860] body #ctCam .ct-top-meta .ct-flash{
 html[data-rk860] body #ctCam .ct-top-meta .ct-flash span{ color:#fff !important; }
 html[data-rk860] body #ctCam .ct-top-meta .ct-flash svg{ color:#fde68a !important; }
 html[data-rk860] body #ctCam #rk860CamBar{ top: calc(env(safe-area-inset-top, 0px) + 69px) !important; }
-/* 미니 창에서는 분류 상자·타임마크 숨김(글자 3중 겹침 0) */
-html[data-rk860] body #ctCam.rk854-mini #rk860CamBar,
-html[data-rk860] body #ctCam.rk854-mini .ct-top-meta,
-html[data-rk860] body #ctCam.rk854-mini #ctCamTop .ct-top-meta{ display: none !important; }
+/* v942 삭제 — «미니 창 카메라»용 규칙(#ctCam.rk854-mini) 삭제: 카메라는 항상 100% 전체 화면 */
 
 /* ── ③ 도로 CCTV: 하단 3버튼 1줄 · 안전 여백 포함 · 잘림 0 ── */
 html[data-rk860][data-rk857][data-rk857-cctvopen="1"][data-rk857-fold="1"] body #cctv-sheet > #cctv-bnav{

@@ -1,4 +1,4 @@
-/* v941-app.js — v941 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
+/* v942-app.js — v942 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 82개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -744,18 +744,20 @@
       } catch (e1) { resolve(dataUrl); }
     });
   }
-  /* ══ #1381 카메라 스트림 실패: 자동 재시도 2회 → [다시 시도] · [갤러리 열기] ══ */
+  /* ══ v942 제거 — 옛 «자동 재시도 2회» 복구 루프(rk860z 계열)를 통째로 걷어냈다.
+     카메라가 안 뜨면 1.2초마다 카메라를 닫았다 다시 열며 getUserMedia 를 되풀이 걸어(중복 스트림 경합 · cam_no_stream · 화면 깜빡임) 났다.
+     지금은 카메라 열기 경로는 하나(rk-talk-cam-v803 open → startCamera 한 번)뿐이고, 실패하면 그 자리에서 안내를 보여 준다.
+     남긴 것은 사용자가 직접 누르는 [다시 시도] 버튼 하나 — 자동으로 닫고 열지 않는다. ══ */
   function retryCamera(manual) {
+    if (!manual) return false;
     var er = id('rk860zCamErr'); if (er) er.hidden = true;
     Z.cam.errShown = false;
-    if (manual) Z.cam.retries = 0;
-    Z.cam.retrying = 1; Z.cam.keepRetry = 1;
+    Z.cam.retrying = 1;
     try { if (window.__talkCam && window.__talkCam.isOpen()) window.__talkCam.close(); } catch (e0) {}
     setTimeout(function () {
-      Z.cam.lastClosedAt = 0;   /* 자동 재시도 사이의 짧은 닫힘은 retries 유지 */
+      Z.cam.lastClosedAt = 0;
       try { if (window.__talkCam && window.__talkCam.open) window.__talkCam.open(); } catch (e1) {}
-      Z.cam.openAt = now(); Z.cam.retrying = 0; Z.cam.keepRetry = 0;
-      try { window.__rk860zCamRetries = Z.cam.retries; } catch (e2) {}
+      Z.cam.openAt = now(); Z.cam.retrying = 0;
     }, 180);
   }
   function tickCam() {
@@ -770,7 +772,7 @@
         H.removeAttribute('data-rk860z-cam');
         refreshCurTray();
       }
-      /* 진짜로 오래 닫힌 경우에만 재시도 횟수 초기화 (자동 재시도 사이 180ms 닫힘은 유지) */
+      /* 진짜로 오래 닫힌 경우에만 안내 숨김 초기화 */
       if (!Z.cam.keepRetry && Z.cam.lastClosedAt && (now() - Z.cam.lastClosedAt > 1500) && !Z.cam.errShown) Z.cam.retries = 0;
       return;
     }
@@ -802,24 +804,18 @@
       var ac = id('rk860zAutoChip'); if (ac) ac.hidden = !!(Z.cam.sheetOpen || Z.cam.menuOpen);
       paintAutoChip();
       try { var vb = id('rk860zVoice'); if (vb) { var onV = !!(window.__talkCam && window.__talkCam.getCont && window.__talkCam.getCont()); vb.classList.toggle('is-on', onV); vb.setAttribute('aria-pressed', onV ? 'true' : 'false'); } } catch (eV0) {}
-      /* #1381 스트림 없음 → 자동 재시도 후 안내 */
+      /* #1381 스트림 없음 → 6초 뒤 안내만 (v942: 자동 재시도 루프 삭제 — 닫았다 열지 않는다) */
       var S = camState();
       if (!S.streamOff && !camLive() && !Z.cam.retrying) {
-        var waited = now() - (Z.cam.openAt || now());
-        if (waited > 1200) {
-          if (Z.cam.retries < 2 && !Z.cam.errShown) {
-            Z.cam.retries++;
-            roleLog('camNoStreamRetry', Z.cam.retries);
-            retryCamera(false);
-          } else if (!Z.cam.errShown) {
-            var er = id('rk860zCamErr'); if (er) er.hidden = false;
-            Z.cam.errShown = true;
-            try { window.__rk860zCamErrShown = { retries: Z.cam.retries, at: now() }; } catch (eE0) {}
-          }
+        var base942 = Math.max(S.openedAt || 0, S.gumAt || 0, Z.cam.openAt || 0);
+        var waited = now() - (base942 || now());
+        if (waited > 6000 && !S.gumPending && !Z.cam.errShown) {
+          var er = id('rk860zCamErr'); if (er) er.hidden = false;
+          Z.cam.errShown = true;
+          try { window.__rk860zCamErrShown = { at: now() }; } catch (eE0) {}
         }
       } else if (camLive()) {
         if (Z.cam.errShown) { var er2 = id('rk860zCamErr'); if (er2) er2.hidden = true; Z.cam.errShown = false; }
-        if (Z.cam.retries && !Z.cam.retrying) Z.cam.retries = 0;
       }
     } catch (e0) {}
   }
@@ -12472,7 +12468,8 @@
     repair:  ['#60a5fa', '#2563eb', '<path d="M18.6 8.1a3.5 3.5 0 0 0-4.6 4.4l-4.1 4.1a1.3 1.3 0 1 0 1.8 1.8l4.1-4.1a3.5 3.5 0 0 0 4.4-4.6l-1.9 1.9-1.7-.4-.4-1.7z" fill="#1d4ed8"/>'],
     ppanggu: ['#fbbf24', '#d97706', '<circle cx="14" cy="12.6" r="5.4" fill="#78350f"/><circle cx="14" cy="12.6" r="2.7" fill="#fde68a"/><circle cx="14" cy="12.6" r="1" fill="#78350f"/>'],
     tire:    ['#94a3b8', '#334155', '<circle cx="14" cy="12.6" r="5.6" fill="#0f172a"/><circle cx="14" cy="12.6" r="2.9" fill="#e2e8f0"/><circle cx="14" cy="12.6" r="1.1" fill="#475569"/>'],
-    parking: ['#38bdf8', '#1d4ed8', '<path d="M11.3 8.2h3.9c2.7 0 4.4 1.5 4.4 3.8 0 2.4-1.7 3.9-4.4 3.9h-1.8v2.5h-2.1V8.2zm2.1 5.8h1.6c1.5 0 2.4-.7 2.4-2s-.9-2-2.4-2h-1.6z" fill="#1d4ed8"/>'],
+    /* v942 (293번 ①) — 영문 «P» 글자 제거 → 지붕(주차장) 아래 화물 트럭 픽토그램 */
+    parking: ['#38bdf8', '#1d4ed8', '<path d="M7.9 10.1 14 6.9l6.1 3.2" fill="none" stroke="#1d4ed8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.7" y="11.4" width="6.4" height="4.6" rx="0.8" fill="#1d4ed8"/><path d="M15.1 12.6h2.4l2.1 2.2v1.2h-4.5z" fill="#1d4ed8"/><circle cx="10.3" cy="16.6" r="1.3" fill="#0f172a"/><circle cx="16.7" cy="16.6" r="1.3" fill="#0f172a"/><circle cx="10.3" cy="16.6" r=".5" fill="#e0f2fe"/><circle cx="16.7" cy="16.6" r=".5" fill="#e0f2fe"/>'],
     bapjip:  ['#fb923c', '#ea580c', '<path d="M8.2 13.6h11.6c0 3.3-2.5 5.6-5.8 5.6s-5.8-2.3-5.8-5.6z" fill="#c2410c"/><path d="M9.7 13.4c0-2.4 1.9-4 4.3-4s4.3 1.6 4.3 4z" fill="#fef3c7"/>'],
     cctv:    ['#34d399', '#0f766e', '<rect x="8" y="9.4" width="10.2" height="7" rx="2" fill="#0f766e"/><path d="M18.2 11.6l2.6-1.8v6l-2.6-1.8z" fill="#0f766e"/><circle cx="12.6" cy="12.9" r="1.9" fill="#fff"/><circle cx="12.6" cy="12.9" r=".8" fill="#0f766e"/>'],
     fuel:    ['#fdba74', '#ea580c', '<rect x="9.2" y="8.2" width="6.6" height="10.6" rx="1.5" fill="#c2410c"/><rect x="10.8" y="10" width="3.4" height="2.6" rx=".6" fill="#fff"/><path d="M15.8 11.4h1.4a1.3 1.3 0 0 1 1.3 1.3v3.1a1.1 1.1 0 0 0 2.2 0v-3.6l-1.6-1.6" fill="none" stroke="#c2410c" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'],
@@ -52166,47 +52163,14 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function closeHt() { var m = id('rk925HtModal'); if (m) m.hidden = true; }
 
   /* ══════════════════════════════════════════════════════════════════════════
-     S4. 카메라 스트림 ended/빈 스트림 → 자동 getUserMedia 재요청 복구
-     — 앨범 선택·화면 전환·CCTV 전환 뒤 트랙이 ended 되면 cam_no_stream 이 뜨고 화면이 멈추던 문제
-     ══════════════════════════════════════════════════════════════════════════ */
-  var camWatch = { track: null, lastTry: 0, busy: false, holdUntil: 0 };
-  function camRecover(reason) {
-    try {
-      var T = window.__talkCam; if (!T || !T.state || !T.isOpen()) return false;
-      var st = T.state;
-      if (!st.open || st.streamOff) return false;
-      if (T.hasLiveStream && T.hasLiveStream()) return false;
-      var t = now();
-      if (camWatch.busy || (t - camWatch.lastTry) < 1200 || (camWatch.holdUntil && t < camWatch.holdUntil)) return false;
-      if (st.openedAt && (t - st.openedAt) < 2200) return false;   /* 첫 getUserMedia 응답 대기 시간 */
-      camWatch.busy = true; camWatch.lastTry = t; camWatch.holdUntil = t + 1800;
-      st.streamOff = true;                                         /* cam_no_stream 감시 잠시 끔 */
-      try { if (st.stream) st.stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e0) {} }); } catch (e1) {}
-      st.stream = null; st.track = null;
-      try { T.reshoot(); } catch (e2) { try { st.streamOff = false; } catch (e3) {} }
-      S.camRecover++;
-      try { window.__rk925CamRecover = { n: S.camRecover, reason: reason || '', at: now() }; } catch (e4) {}
-      setTimeout(function () { camWatch.busy = false; }, 500);
-      return true;
-    } catch (e) { camWatch.busy = false; logErr('camRecover', e); return false; }
-  }
-  function camTick() {
-    try {
-      var T = window.__talkCam;
-      if (!T || !T.state || !T.isOpen()) { camWatch.track = null; return; }
-      var st = T.state;
-      if (st.track && st.track !== camWatch.track) {
-        camWatch.track = st.track;
-        try {
-          st.track.addEventListener('ended', function () {
-            camWatch.track = null;
-            setTimeout(function () { camRecover('ended'); }, 40);
-          });
-        } catch (e0) {}
-      }
-      if (st.open && !st.streamOff && T.hasLiveStream && !T.hasLiveStream()) camRecover('poll');
-    } catch (e) { logErr('camTick', e); }
-  }
+     v942 제거 — S4 «카메라 스트림 복구 루프»(camWatch · camRecover · camTick)를 통째로 걷어냈다.
+     · 100ms 마다 돌며 «라이브 스트림이 없다» → 트랙 stop → reshoot → getUserMedia 재요청 을 되풀이했고,
+       카메라를 연 직후(openedAt 이 늘 0)에는 바로 돌아서 한 번 누를 때 getUserMedia 가 2~3개 동시에 걸렸다.
+       → 중복 스트림 경합 · cam_no_stream · 화면 깜박임의 진원지.
+     · 지금 카메라 스트림을 여는 곳은 rk-talk-cam-v803 startCamera() 한 곳뿐이고(요청 진행 중이면 다시 부르지 않음),
+       실패하면 camFail() 안내가 그 자리에서 뜨고 [다시 열기]는 사용자가 직접 누른다(자동 복구 루프 없음).
+     · 남긴 것: 상태 표시용 숫자 S.camRecover(=항상 0) · window.__rkV925.camTick(아무 일도 안 하는 빈 함수 — 옛 호출부 호환) ══════════════════════════════════════════════════════════ */
+  function camTick() { /* v942 — 빈 함수(옛 복구 루프 삭제) */ }
 
   /* ══════════════════════════════════════════════════════════════════════════
      공통 이벤트 · 틱
@@ -52234,9 +52198,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   }, true);
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) setTimeout(function () { try { camTick(); } catch (e0) {} cleanHomeTalk(); }, 150);
+    if (!document.hidden) setTimeout(function () { cleanHomeTalk(); }, 150);   /* v942 — camTick 복구 루프 삭제 */
   });
-  window.addEventListener('pageshow', function () { setTimeout(function () { try { camTick(); } catch (e0) {} }, 200); });
+  window.addEventListener('pageshow', function () { /* v942 — camTick 복구 루프 삭제 */ });
 
   function tick() {
     S.ticks++;
@@ -52245,7 +52209,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     try { if (id('rkHubHubBody')) { buildAdminBox(); paintAdminBox(); } } catch (e1) {}
     try { syncGonowAttr(); } catch (e2) {}
     try { syncFlowNotice(); } catch (e3) {}
-    try { camTick(); } catch (e4) {}
+    /* v942 — camTick() 복구 루프 호출 삭제 */
   }
   /* v938 — 숨은 관리자 진입로(손님 화면에는 노출 0): URL ?admin=1 · «내 정보» 제목 5연타 → 전체 메뉴 🔒 관리자 PIN 화면 */
   function openHiddenAdminLock() {
@@ -52277,8 +52241,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     armHiddenAdminEntry();
     try { setInterval(tick, 300); } catch (e0) {}
     try { setInterval(armHiddenAdminEntry, 900); } catch (e1a) {}
-    /* 스트림 감시는 더 촘촘하게(100ms) — cam_no_stream 경고가 뜨기 전에 자동 복구 */
-    try { setInterval(camTick, 100); } catch (e1) {}
+    /* v942 — 카메라 복구 감시 setInterval(camTick,100) 삭제(자동 재요청 루프 없음) */
     setTimeout(tick, 600); setTimeout(tick, 1400); setTimeout(tick, 2600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -54506,7 +54469,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     sec.insertBefore(note, roles.nextSibling);
     var cb = document.createElement('div'); cb.className = 'rk928-cargo-btns';
     cb.innerHTML = '<button type="button" class="rk928-cbtn" id="rk928CbtnFee" data-rk928cargo="fee">'
-      +   '<span class="rk927-doc-ic" aria-hidden="true">🔎</span>'
+      +   '<span class="rk927-doc-ic" aria-hidden="true">' + cgBadge('rkV928CgFeeBtn', '#38bdf8', '#0284c7', CG_FEE_GLYPH) + '</span>'
       +   '<span class="rk927-doc-tx"><b>견인·구난 요금 조회</b><em>국토교통부 표준 요금표 · 한눈에 보기</em></span>'
       +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
       + '</button>'
@@ -54628,6 +54591,11 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>'
       + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#' + id + ')"/>' + glyph + '</svg>';
   }
+  /* v942 (293번 ②) — «견인·구난 요금 조회» 왼쪽 빈 하늘색 동그라미(옛 🔎 이모지가 보이지 않아 빈 원) → 요금표 문서 + 돋보기 컬러 배지 SVG */
+  var CG_FEE_GLYPH = '<rect x="9.4" y="7.4" width="17" height="22.6" rx="3" fill="#fff"/>'
+    + '<path d="M13.2 12.6h9.4M13.2 16.8h9.4M13.2 21h5.6" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>'
+    + '<circle cx="25.4" cy="25" r="5.8" fill="#fff" stroke="#0284c7" stroke-width="2.2"/>'
+    + '<path d="m29.8 29.4 4.1 4.1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
   var CG_TRUCK_GLYPH = '<path fill="#fff" d="M7 15.2c0-.9.7-1.6 1.6-1.6h11.8c.9 0 1.6.7 1.6 1.6V21h3.9c.7 0 1.3.3 1.7.9l3 4.3c.3.4.4.9.4 1.4v1.9c0 .8-.6 1.4-1.4 1.4h-2.5a3.6 3.6 0 0 0-7.1 0h-7.5a3.6 3.6 0 0 0-7.1 0H8.4A1.4 1.4 0 0 1 7 29.5V15.2z"/>'
     + '<circle cx="13.4" cy="29.6" r="3.3" fill="#fff"/><circle cx="13.4" cy="29.6" r="1.4" fill="url(#rkV928CgTruckG)"/>'
     + '<circle cx="27.3" cy="29.6" r="3.3" fill="#fff"/><circle cx="27.3" cy="29.6" r="1.4" fill="url(#rkV928CgTruckG)"/>';

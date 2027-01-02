@@ -581,3 +581,6 @@ html[data-rk67="1"] #rkOrb.rk-orb,
   z-index: 2147483000 !important; pointer-events: auto !important;
   filter: drop-shadow(0 2px 4px rgba(15,23,42,.35));
 }
+
+/* v942 — 만능 카메라 화면(data-rko="cam")에서는 떠다니는 레키 구슬을 숨긴다(카메라 위로 올라오지 않게 · 다른 화면 규칙과 같은 상태 기반) */
+html[data-rko="cam"] #rkOrb.rk-orb{ display: none !important; visibility: hidden !important; pointer-events: none !important; }

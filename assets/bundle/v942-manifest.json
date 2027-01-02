@@ -1,12 +1,12 @@
 {
- "ver": "v941",
- "source_commit": "8fa5bab+v941",
+ "ver": "v942",
+ "source_commit": "d0dbb9a+v942",
  "built_by": "tools/build_bundle.py",
  "bundles": [
   {
-   "bundle": "assets/bundle/v941-head.css",
+   "bundle": "assets/bundle/v942-head.css",
    "kind": "css",
-   "bytes": 2609211,
+   "bytes": 2607916,
    "count": 82,
    "sources": [
     "assets/talk-mode.css?v=816l",
@@ -94,9 +94,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v941-core.js",
+   "bundle": "assets/bundle/v942-core.js",
    "kind": "js",
-   "bytes": 6013576,
+   "bytes": 6017686,
    "count": 94,
    "sources": [
     "assets/hls.min.js?v=557",
@@ -196,9 +196,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v941-body.css",
+   "bundle": "assets/bundle/v942-body.css",
    "kind": "css",
-   "bytes": 629328,
+   "bytes": 629168,
    "count": 20,
    "sources": [
     "assets/rk-v855.css?v=890",
@@ -224,9 +224,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v941-app.js",
+   "bundle": "assets/bundle/v942-app.js",
    "kind": "js",
-   "bytes": 4069779,
+   "bytes": 4069734,
    "count": 82,
    "sources": [
     "assets/rk-v860z.js?v=929",
@@ -314,9 +314,9 @@
    ]
   },
   {
-   "bundle": "assets/bundle/v941-tail.css",
+   "bundle": "assets/bundle/v942-tail.css",
    "kind": "css",
-   "bytes": 1873809,
+   "bytes": 1874128,
    "count": 85,
    "sources": [
     "assets/rk-v860z.css?v=860z",

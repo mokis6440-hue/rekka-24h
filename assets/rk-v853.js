@@ -689,6 +689,10 @@
     if (!S.voice.wanted) return;
     var st = talkState(), t = now();
     var cb = id('contBtn'); if (!cb) return;
+    /* v942 — 만능 카메라 전체 화면 동안에는 «말로 다 한다»를 건드리지 않는다.
+       (전에는 카메라를 보는 동안 듣기가 멈춰 2.8초 뒤 「무음」으로 오인해 #contBtn 을 눌러 연속 대화를 꺼 버렸다
+        → 음성방이 닫혀 카메라를 닫으면 음성방으로 돌아가지 못했음. 닫으면 카메라 close 가 resumeCont 로 이어 듣는다) */
+    try { var _ct942v = id('ctCam'); if (_ct942v && !_ct942v.hidden && _ct942v.getAttribute('data-mode') === 'full') { S.voice.idle = 0; return; } } catch (eCam942v) {}
     if (!st.continuous) {
       if (t < (S.voice.nextAt || 0)) return;           /* 시도 직후·실패 백오프 */
       S.voice.nextAt = t + 800;

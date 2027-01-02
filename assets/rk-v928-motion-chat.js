@@ -611,7 +611,7 @@
     sec.insertBefore(note, roles.nextSibling);
     var cb = document.createElement('div'); cb.className = 'rk928-cargo-btns';
     cb.innerHTML = '<button type="button" class="rk928-cbtn" id="rk928CbtnFee" data-rk928cargo="fee">'
-      +   '<span class="rk927-doc-ic" aria-hidden="true">🔎</span>'
+      +   '<span class="rk927-doc-ic" aria-hidden="true">' + cgBadge('rkV928CgFeeBtn', '#38bdf8', '#0284c7', CG_FEE_GLYPH) + '</span>'
       +   '<span class="rk927-doc-tx"><b>견인·구난 요금 조회</b><em>국토교통부 표준 요금표 · 한눈에 보기</em></span>'
       +   '<span class="rk927-doc-go" aria-hidden="true">›</span>'
       + '</button>'
@@ -733,6 +733,11 @@
       + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>'
       + '<rect x="0.5" y="0.5" width="39" height="39" rx="12" fill="url(#' + id + ')"/>' + glyph + '</svg>';
   }
+  /* v942 (293번 ②) — «견인·구난 요금 조회» 왼쪽 빈 하늘색 동그라미(옛 🔎 이모지가 보이지 않아 빈 원) → 요금표 문서 + 돋보기 컬러 배지 SVG */
+  var CG_FEE_GLYPH = '<rect x="9.4" y="7.4" width="17" height="22.6" rx="3" fill="#fff"/>'
+    + '<path d="M13.2 12.6h9.4M13.2 16.8h9.4M13.2 21h5.6" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>'
+    + '<circle cx="25.4" cy="25" r="5.8" fill="#fff" stroke="#0284c7" stroke-width="2.2"/>'
+    + '<path d="m29.8 29.4 4.1 4.1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
   var CG_TRUCK_GLYPH = '<path fill="#fff" d="M7 15.2c0-.9.7-1.6 1.6-1.6h11.8c.9 0 1.6.7 1.6 1.6V21h3.9c.7 0 1.3.3 1.7.9l3 4.3c.3.4.4.9.4 1.4v1.9c0 .8-.6 1.4-1.4 1.4h-2.5a3.6 3.6 0 0 0-7.1 0h-7.5a3.6 3.6 0 0 0-7.1 0H8.4A1.4 1.4 0 0 1 7 29.5V15.2z"/>'
     + '<circle cx="13.4" cy="29.6" r="3.3" fill="#fff"/><circle cx="13.4" cy="29.6" r="1.4" fill="url(#rkV928CgTruckG)"/>'
     + '<circle cx="27.3" cy="29.6" r="3.3" fill="#fff"/><circle cx="27.3" cy="29.6" r="1.4" fill="url(#rkV928CgTruckG)"/>';

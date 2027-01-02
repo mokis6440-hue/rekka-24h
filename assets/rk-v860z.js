@@ -741,18 +741,20 @@
       } catch (e1) { resolve(dataUrl); }
     });
   }
-  /* ══ #1381 카메라 스트림 실패: 자동 재시도 2회 → [다시 시도] · [갤러리 열기] ══ */
+  /* ══ v942 제거 — 옛 «자동 재시도 2회» 복구 루프(rk860z 계열)를 통째로 걷어냈다.
+     카메라가 안 뜨면 1.2초마다 카메라를 닫았다 다시 열며 getUserMedia 를 되풀이 걸어(중복 스트림 경합 · cam_no_stream · 화면 깜빡임) 났다.
+     지금은 카메라 열기 경로는 하나(rk-talk-cam-v803 open → startCamera 한 번)뿐이고, 실패하면 그 자리에서 안내를 보여 준다.
+     남긴 것은 사용자가 직접 누르는 [다시 시도] 버튼 하나 — 자동으로 닫고 열지 않는다. ══ */
   function retryCamera(manual) {
+    if (!manual) return false;
     var er = id('rk860zCamErr'); if (er) er.hidden = true;
     Z.cam.errShown = false;
-    if (manual) Z.cam.retries = 0;
-    Z.cam.retrying = 1; Z.cam.keepRetry = 1;
+    Z.cam.retrying = 1;
     try { if (window.__talkCam && window.__talkCam.isOpen()) window.__talkCam.close(); } catch (e0) {}
     setTimeout(function () {
-      Z.cam.lastClosedAt = 0;   /* 자동 재시도 사이의 짧은 닫힘은 retries 유지 */
+      Z.cam.lastClosedAt = 0;
       try { if (window.__talkCam && window.__talkCam.open) window.__talkCam.open(); } catch (e1) {}
-      Z.cam.openAt = now(); Z.cam.retrying = 0; Z.cam.keepRetry = 0;
-      try { window.__rk860zCamRetries = Z.cam.retries; } catch (e2) {}
+      Z.cam.openAt = now(); Z.cam.retrying = 0;
     }, 180);
   }
   function tickCam() {
@@ -767,7 +769,7 @@
         H.removeAttribute('data-rk860z-cam');
         refreshCurTray();
       }
-      /* 진짜로 오래 닫힌 경우에만 재시도 횟수 초기화 (자동 재시도 사이 180ms 닫힘은 유지) */
+      /* 진짜로 오래 닫힌 경우에만 안내 숨김 초기화 */
       if (!Z.cam.keepRetry && Z.cam.lastClosedAt && (now() - Z.cam.lastClosedAt > 1500) && !Z.cam.errShown) Z.cam.retries = 0;
       return;
     }
@@ -799,24 +801,18 @@
       var ac = id('rk860zAutoChip'); if (ac) ac.hidden = !!(Z.cam.sheetOpen || Z.cam.menuOpen);
       paintAutoChip();
       try { var vb = id('rk860zVoice'); if (vb) { var onV = !!(window.__talkCam && window.__talkCam.getCont && window.__talkCam.getCont()); vb.classList.toggle('is-on', onV); vb.setAttribute('aria-pressed', onV ? 'true' : 'false'); } } catch (eV0) {}
-      /* #1381 스트림 없음 → 자동 재시도 후 안내 */
+      /* #1381 스트림 없음 → 6초 뒤 안내만 (v942: 자동 재시도 루프 삭제 — 닫았다 열지 않는다) */
       var S = camState();
       if (!S.streamOff && !camLive() && !Z.cam.retrying) {
-        var waited = now() - (Z.cam.openAt || now());
-        if (waited > 1200) {
-          if (Z.cam.retries < 2 && !Z.cam.errShown) {
-            Z.cam.retries++;
-            roleLog('camNoStreamRetry', Z.cam.retries);
-            retryCamera(false);
-          } else if (!Z.cam.errShown) {
-            var er = id('rk860zCamErr'); if (er) er.hidden = false;
-            Z.cam.errShown = true;
-            try { window.__rk860zCamErrShown = { retries: Z.cam.retries, at: now() }; } catch (eE0) {}
-          }
+        var base942 = Math.max(S.openedAt || 0, S.gumAt || 0, Z.cam.openAt || 0);
+        var waited = now() - (base942 || now());
+        if (waited > 6000 && !S.gumPending && !Z.cam.errShown) {
+          var er = id('rk860zCamErr'); if (er) er.hidden = false;
+          Z.cam.errShown = true;
+          try { window.__rk860zCamErrShown = { at: now() }; } catch (eE0) {}
         }
       } else if (camLive()) {
         if (Z.cam.errShown) { var er2 = id('rk860zCamErr'); if (er2) er2.hidden = true; Z.cam.errShown = false; }
-        if (Z.cam.retries && !Z.cam.retrying) Z.cam.retries = 0;
       }
     } catch (e0) {}
   }

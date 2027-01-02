@@ -147,6 +147,8 @@
     cont: false, contSR: null, contTimer: 0, contRetry: 0,   /* v805 — [계속 말로] 연속 듣기 ON/OFF */
     shotData: null, shotAt: 0,
     analyzing: false, analyzeSeq: 0, sess: 0,
+    /* v942 — 카메라 여는 순간·getUserMedia 요청 시각(실폰 카메라 준비 2~3초 유예) · 진행 중인 요청의 sess(중복 getUserMedia 경합 차단) */
+    openedAt: 0, gumAt: 0, gumPending: 0,
     locName: '', tsTimer: 0, toastTimer: 0, fallbackOnce: 0,
     geo: null, hudTimer: 0, pipCycle: 0, pipSettle: 0, pipIdx: 0, hudState: 'idle',
     /* v807 — 판독 후 자동 OFF(발열·배터리 0) · 60초 무동작 자동 절전 종료 */
@@ -692,6 +694,10 @@
     readTorchCap();
   }
   function startCamera() {
+    /* v942 — 같은 세션에서 getUserMedia 요청이 아직 진행 중이면 또 부르지 않는다.
+       (전에는 reshoot → toFull → startCamera 가 연달아 불려 한 번 누를 때 getUserMedia 가 2~3개 동시에 걸려
+        실폰에서 «다른 앱이 카메라를 쓰고 있어요 / cam_no_stream» 경합이 났다) */
+    if (S.gumPending && S.gumPending === S.sess) return;
     ctCam.classList.remove('is-live', 'is-err');
     if (albumBtn) albumBtn.hidden = true;
     setLoad(LOAD_TXT, false);
@@ -699,18 +705,23 @@
       camFail('이 브라우저에서는 카메라를 열 수 없어요 · 앨범에서 고르기'); return;
     }
     var sess = ++S.sess;
+    S.gumPending = sess; S.gumAt = Date.now();
     var cons = { audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } };
     navigator.mediaDevices.getUserMedia(cons).then(function (st) {
+      if (S.gumPending === sess) S.gumPending = 0;
       if (!S.open || sess !== S.sess) { stopStream(st); return; }
       attachStream(st);
     }).catch(function (err) {
+      if (S.gumPending === sess) S.gumPending = 0;
       if (!S.open || sess !== S.sess || sess === S.fallbackOnce) { camFail(msgFor(err)); return; }
       /* facingMode 제약을 못 받는 기기 → 일반 카메라로 한 번만 다시 시도 */
       S.fallbackOnce = sess;
+      S.gumPending = sess; S.gumAt = Date.now();
       navigator.mediaDevices.getUserMedia({ audio: false, video: true }).then(function (st) {
+        if (S.gumPending === sess) S.gumPending = 0;
         if (!S.open || sess !== S.sess) { stopStream(st); return; }
         attachStream(st);
-      }).catch(function (e2) { camFail(msgFor(e2)); });
+      }).catch(function (e2) { if (S.gumPending === sess) S.gumPending = 0; camFail(msgFor(e2)); });
     });
   }
 
@@ -760,8 +771,7 @@
     try { window.__talkCamReshoots = (window.__talkCamReshoots || 0) + 1; } catch (e9) {}
     if (!S.open) { var ok = open(); armIdle(); return ok; }
     S.streamOff = false;
-    toFull(true);
-    if (!S.stream) startCamera();
+    toFull(true);   /* v942 — toFull 이 스트림이 없으면 startCamera() 를 한 번만 부른다(전에는 여기서 또 불러 중복 요청) */
     armIdle();
     return true;
   }
@@ -881,6 +891,9 @@
     var t = talk();
     if (t) { try { if (t.state && t.state.rec) t.stopRec('cancel'); } catch (e) {} try { t.stopSpeak && t.stopSpeak(false); } catch (e) {} }
     S.open = true; S.mode = 'full'; S.shotData = null; S.shotAt = 0; S.analyzing = false; S.analyzeSeq++;
+    /* v942 — 연 시각을 기록한다(전에는 openedAt 이 늘 0 이라 v925 camRecover 유예 2.2초가 듣지 않아
+       여는 즉시 «복구»라는 이름으로 스트림을 끊고 getUserMedia 를 다시 걸었다 → cam_no_stream) */
+    S.openedAt = Date.now(); S.gumAt = Date.now(); S.gumPending = 0;
     S.shots = []; S.capturing = false; S.bundleBusy = false; S.lastBundle = null;
     /* v860 — 대표 이름 «만능 카메라» + 안쪽 판독 칩(자동 분류 기본) */
     S.visionMode = 'auto';
@@ -909,6 +922,9 @@
     startCamera();
     syncFlashBtn();
     armIdle();
+    /* v942 — 화면 상태 전환(rko=cam → 홈 큰화면·4탭·구술 숨김)을 «그 자리에서» 반영한다.
+       (전에는 rk816o 동기화가 30~120ms 늦게 돌아 그 사이 홈 구술·아래 4탭이 카메라 위로 한두 프레임 비쳤다) */
+    try { if (window.__rk816o && typeof window.__rk816o.sync === 'function') window.__rk816o.sync(); } catch (eSyncO942) {}
     /* v804 — 📸 카메라 오버레이도 뒤로가기 1단계(다른 것과 겹쳐 열렸어도 열린 순서대로 복귀) */
     try { if (t && t.syncHistory) t.syncHistory(); } catch (eHc) {}
     return true;
@@ -916,6 +932,7 @@
   function close() {
     if (!S.open) return;
     S.sess++;
+    S.gumPending = 0;
     S.open = false; S.mode = null; S.analyzeSeq++;
     S.shots = []; S.capturing = false; updateShotUI();
     setGuide('');
@@ -948,6 +965,10 @@
     if (r) r.classList.remove('ct-cam-full', 'ct-cam-pip');
     var t = talk();
     if (t) { try { t.noteActivity && t.noteActivity(); t.updateAuto && t.updateAuto(); } catch (e) {} }
+    /* v942 — 닫는 순간 화면 상태를 «그 자리에서» 되돌린다(직전 화면 = 홈·톡방·음성방 그대로) */
+    try { if (window.__rk816o && typeof window.__rk816o.sync === 'function') window.__rk816o.sync(); } catch (eSyncC942) {}
+    /* v942 — 카메라 보는 동안 멈춰 둔 «말로 다 한다» 연속 듣기를 닫는 즉시 이어 듣는다(음성방 그대로 복귀) */
+    try { if (t && t.state && t.state.continuous && typeof t.resumeCont === 'function') t.resumeCont(); } catch (eRc942) {}
     try { if (t && t.syncHistory) t.syncHistory(); } catch (eHc2) {}   /* v804 — 카메라 닫힘 = 뒤로가기 단계 정리 */
   }
 
