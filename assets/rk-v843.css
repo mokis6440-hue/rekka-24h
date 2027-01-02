@@ -16,13 +16,11 @@
    ══════════════════════════════════════════════════════════════════════════════ */
 
 /* ══ ① 홈 입력 → 레키와 대화 전환 + 글자 커서 ════════════════════════════════ */
-html body #talkRoot #textInput.tr-text,
-html body #talkRoot #textInput.tr-text:focus{
+html body #talkRoot #textInput.tr-text, html body #talkRoot #textInput.tr-text:focus{
   caret-color:#0b57d0 !important;
 }
 @media (prefers-color-scheme: dark){
-  html body #talkRoot #textInput.tr-text,
-  html body #talkRoot .tr-inputbar.rk816s-slim .tr-typewrap > #textInput.tr-text{
+  html body #talkRoot #textInput.tr-text, html body #talkRoot .tr-inputbar.rk816s-slim .tr-typewrap > #textInput.tr-text{
     caret-color:#60a5fa !important;
   }
 }
@@ -37,26 +35,12 @@ html.rko-hometalk html body #talkRoot #textInput.tr-text:focus{
 }
 
 /* ══ ③ 음성방 한파 경고 — keep-all 1~2줄 균형(외톨이 «요» 0) + 빈 회색 바 숨김 ══ */
-html body #rk816lRoom #rk831Bg .rk831-alert{
-  word-break:keep-all !important;
-  overflow-wrap:normal !important;
-  white-space:normal !important;
-  text-wrap:balance;
-  line-height:1.32 !important;
-  max-height:48px !important;
-  letter-spacing:-.3px !important;
-}
-html body #rk816lRoom #rk831Bg .rk831-alert[hidden]{ display:none !important; }
+
+
 /* 내용 없는 자막 박스 — rk-v830.css 의 «display:block !important» 가 [hidden] 을 덮어 빈 회색 바가 남던 문제 */
-html body #rk816lRoom #rk816sSub[hidden],
-html body #rk816lRoom .rk816s-sub[hidden]{
-  display:none !important;
-  visibility:hidden !important;
-  opacity:0 !important;
-  pointer-events:none !important;
-}
+
 /* 자막 박스가 비어 있으면(내용 0) JS 가 붙이는 표식도 숨김 */
-html body #rk816lRoom #rk816sSub[data-rk843-empty="1"]{ display:none !important; }
+
 
 /* ══ ⑤ 가입하기 카드 — 유리 방패 속 렉카연대 원형 로고 반투명 각인 ═══════════ */
 #pfDeck .tr-pf-card[data-pf="car"] .tr-pf-art{
@@ -135,8 +119,7 @@ html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice{
   0%,100%{ opacity:.30; box-shadow:0 0 0 3px rgba(255,255,255,.22), 0 0 10px 1px rgba(232,124,132,.16) }
   50%{ opacity:.85; box-shadow:0 0 0 5px rgba(255,255,255,.12), 0 0 18px 4px rgba(232,124,132,.26) }
 }
-html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar #micBtn.tr-mic::after,
-html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice::after{
+html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar #micBtn.tr-mic::after, html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice::after{
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:0;
   animation:rk843SoftAura 2.2s ease-in-out infinite !important;
 }
@@ -145,16 +128,12 @@ html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice::a
   0%,100%{ opacity:1; box-shadow:0 0 4px 0 rgba(232,124,132,.55), 0 0 0 0 rgba(232,124,132,.30) }
   50%{ opacity:.72; box-shadow:0 0 8px 2px rgba(232,124,132,.42), 0 0 0 4px rgba(232,124,132,0) }
 }
-html[data-rk841-mic="rec"] #talkRoot #inputBar #micBtn .rk841-led,
-html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice .rk841-led{
+html[data-rk841-mic="rec"] #talkRoot #inputBar #micBtn .rk841-led, html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice .rk841-led{
   background:#efb0b8 !important;
   animation:rk841LedRed 1.5s ease-in-out infinite !important;
 }
 @media (prefers-reduced-motion: reduce){
-  html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar #micBtn.tr-mic,
-  html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice,
-  html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar #micBtn.tr-mic::after,
-  html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice::after{ animation:none !important; }
+  html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar #micBtn.tr-mic, html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice, html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar #micBtn.tr-mic::after, html[data-rk841-mic="rec"][data-rko="home"] #talkRoot #inputBar .rk816s-voice::after{ animation:none !important; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -217,25 +196,21 @@ html body #rkTr816p .rkt-them .rkt-badge{ background:rgba(255,228,240,.9) !impor
 html body #rkTr816p .rkt-me .rkt-badge{ background:rgba(224,242,254,.92) !important; border-color:#7dd3fc !important; color:#075985 !important; }
 
 /* 번역 말풍선(TV 모니터) → 파스텔 유리 카드 · 진한 글씨 */
-html body #rkTr816p .rkt-bubble,
-html body #rkTr816p .rkt-room-bub{
+html body #rkTr816p .rkt-bubble, html body #rkTr816p .rkt-room-bub{
   border-radius:18px !important;
   padding:24px 16px 14px !important;
   border-width:1.5px !important;
   isolation:isolate;
 }
-html body #rkTr816p .rkt-bubble::before,
-html body #rkTr816p .rkt-room-bub::before{ display:none !important; content:none !important; }
-html body #rkTr816p .rkt-bubble::after,
-html body #rkTr816p .rkt-room-bub::after{ display:none !important; content:none !important; }
+html body #rkTr816p .rkt-bubble::before, html body #rkTr816p .rkt-room-bub::before{ display:none !important; content:none !important; }
+html body #rkTr816p .rkt-bubble::after, html body #rkTr816p .rkt-room-bub::after{ display:none !important; content:none !important; }
 html body #rkTr816p .rkt-them .rkt-bubble{
   background:linear-gradient(165deg, rgba(255,233,243,.82) 0%, rgba(255,247,251,.58) 100%) !important;
   border:1.5px solid #f9a8d4 !important;
   box-shadow:0 8px 22px -14px rgba(244,114,182,.5), inset 0 1px 0 rgba(255,255,255,.92) !important;
   color:#0f172a !important;
 }
-html body #rkTr816p .rkt-me .rkt-bubble,
-html body #rkTr816p .rkt-room-bub{
+html body #rkTr816p .rkt-me .rkt-bubble, html body #rkTr816p .rkt-room-bub{
   background:linear-gradient(165deg, rgba(224,242,254,.84) 0%, rgba(245,251,255,.6) 100%) !important;
   border:1.5px solid #7dd3fc !important;
   box-shadow:0 8px 22px -14px rgba(56,189,248,.5), inset 0 1px 0 rgba(255,255,255,.92) !important;
@@ -247,8 +222,7 @@ html body #rkTr816p .rkt-me .rkt-ph{ color:#0f172a !important; }
 html body #rkTr816p .rkt-room-bub .rkt-ph{ color:#0f172a !important; }
 html body #rkTr816p .rkt-ph.is-empty{ color:#64748b !important; opacity:1 !important; }
 html body #rkTr816p .rkt-them .rkt-ph.is-empty{ color:#9d6b84 !important; }
-html body #rkTr816p .rkt-me .rkt-ph.is-empty,
-html body #rkTr816p .rkt-room-bub .rkt-ph.is-empty{ color:#5b7f98 !important; }
+html body #rkTr816p .rkt-me .rkt-ph.is-empty, html body #rkTr816p .rkt-room-bub .rkt-ph.is-empty{ color:#5b7f98 !important; }
 html body #rkTr816p .rkt-sub{ color:#475569 !important; }
 
 /* 듣기/말하기 램프 — 밝은 유리 위에서도 또렷하게 */
@@ -256,14 +230,10 @@ html body #rkTr816p .rkt-lamp{
   color:#475569 !important; background:rgba(255,255,255,.58) !important; border:1px solid rgba(15,23,42,.12) !important;
 }
 html body #rkTr816p .rkt-lamp i{ background:rgba(15,23,42,.26) !important; }
-html body #rkTr816p[data-rec-side="them"] .rkt-them .rkt-lamp-listen,
-html body #rkTr816p[data-rec-side="me"] .rkt-me .rkt-lamp-listen,
-html body #rkTr816p[data-rec-side="room"] .rkt-room .rkt-lamp-listen{
+html body #rkTr816p[data-rec-side="them"] .rkt-them .rkt-lamp-listen, html body #rkTr816p[data-rec-side="me"] .rkt-me .rkt-lamp-listen, html body #rkTr816p[data-rec-side="room"] .rkt-room .rkt-lamp-listen{
   color:#fff !important; background:linear-gradient(135deg,#ff6b6b,#f43f5e) !important; border-color:rgba(255,255,255,.7) !important;
 }
-html body #rkTr816p[data-speak-side="them"] .rkt-them .rkt-lamp-speak,
-html body #rkTr816p[data-speak-side="me"] .rkt-me .rkt-lamp-speak,
-html body #rkTr816p[data-speak-side="room"] .rkt-room .rkt-lamp-speak{
+html body #rkTr816p[data-speak-side="them"] .rkt-them .rkt-lamp-speak, html body #rkTr816p[data-speak-side="me"] .rkt-me .rkt-lamp-speak, html body #rkTr816p[data-speak-side="room"] .rkt-room .rkt-lamp-speak{
   color:#053b2f !important; background:linear-gradient(135deg,#a7f3d0,#34d399) !important; border-color:rgba(255,255,255,.75) !important;
 }
 
@@ -390,24 +360,13 @@ html.rk-big body #rkTr816p .rkt-mic{ font-size:16px; }
 html body #talkRoot .tr-tel-ico .rk843-ic svg{ width:15px !important; height:15px !important; }
 html body #rk816mManual .m-pchip i.rk843-ic{ font-style:normal; }
 html body #rk816mManual .m-pchip i.rk843-ic svg{ width:16px !important; height:16px !important; }
-html body #rk823AllBtn .ic.rk843-ic svg,
-html body #rk823AllBtn .ic .rk843-ic svg{ width:14px !important; height:14px !important; }
+html body #rk823AllBtn .ic.rk843-ic svg, html body #rk823AllBtn .ic .rk843-ic svg{ width:14px !important; height:14px !important; }
 html body #rk823All .rk823-all-ttl b .rk843-ic svg{ width:17px !important; height:17px !important; vertical-align:-3px; }
-html body #rk816fInboxBtn .rk843-ic svg,
-html body #rk816fInbox .rk-ib-hd b .rk843-ic svg{ width:15px !important; height:15px !important; vertical-align:-2px; }
+html body #rk816fInboxBtn .rk843-ic svg, html body #rk816fInbox .rk-ib-hd b .rk843-ic svg{ width:15px !important; height:15px !important; vertical-align:-2px; }
 html body #rk814-shot .rk843-ic svg{ width:15px !important; height:15px !important; vertical-align:-2px; margin-right:3px; }
 
 /* ══ ⑨ v843 추가 — 음성방(말로 다 한다) 투명 «레키» 상단 우측 고정 (2026-12-25 20:14) ══ */
-html body #rk816lRoom #rk835AlphaLayer{
-  top:calc(env(safe-area-inset-top, 0px) + 50px) !important;
-  right:10px !important;
-  left:auto !important;
-  bottom:auto !important;
-  transform:none !important;
-  width:clamp(108px, 28vw, 146px) !important;
-  height:clamp(108px, 28vw, 146px) !important;
-  max-width:30vw !important;
-}
+
 
 /* ══ ⑩ v843 추가 — 듣는 중 중앙 파장(#rkListenWave) 부드러운 다중 물결 확산 (2026-12-25 20:15) ══ */
 @keyframes rk843SoftWave{

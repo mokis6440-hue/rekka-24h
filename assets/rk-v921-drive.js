@@ -332,20 +332,7 @@
       if (hb) { hb.classList.toggle('is-on', showH); }
       if (S.entries.homeOn !== showH) { S.entries.homeOn = showH; }
 
-      var showR = false;
-      var room = id('rk816lRoom');
-      if (rb && !S.open && !S.popup.on && room) {
-        var rc = getComputedStyle(room);
-        var rr = room.getBoundingClientRect();
-        var roomOn = room.classList.contains('is-on') && rc.display !== 'none' && rr.width > 100;
-        if (roomOn) {
-          var camEl = id('ctCam'), paEl = id('photoAr');
-          var camOn = !!(camEl && !camEl.hidden && camEl.getBoundingClientRect().width > 40);
-          var paOn = !!(paEl && !paEl.hidden && paEl.getBoundingClientRect().width > 40);
-          var v104 = document.documentElement.classList.contains('rk104-on');
-          showR = !(camOn || paOn || v104);
-        }
-      }
+      var showR = false;   /* 옛 음성방(#rk816lRoom) 제거 — 그 방 전용 버튼이므로 항상 숨김 */
       if (rb) rb.classList.toggle('is-on', showR);
       if (S.entries.roomOn !== showR) { S.entries.roomOn = showR; }
     } catch (e) { logErr('entries', e); }
@@ -476,9 +463,8 @@
       if (T && typeof T.setContinuous === 'function' && T.state && T.state.continuous) T.setContinuous(false);
     } catch (e) { logErr('stopVoice', e); }
     try {
-      if (window.__rk816lRoom && typeof window.__rk816lRoom.state === 'function') {
-        var rs = window.__rk816lRoom.state();
-        if (rs && rs.open) window.__rk816lRoom.close();
+      if (document.documentElement.classList.contains('rk104-on')) {
+        try { var rt = window.__talk; if (rt && typeof rt.setContinuous === 'function') rt.setContinuous(false); } catch (eRs0) {}
       }
     } catch (e1) {}
     S.voiceOwned = false;
@@ -895,7 +881,7 @@
     if (!S.open) return false;
     if (S.popup.on) closeWakePopup(false);          /* 팝업 겹 먼저 제거(LIFO) */
     if (S.listening && S.voiceOwned) {
-      try { if (window.__rk816lRoom && typeof window.__rk816lRoom.end === 'function') window.__rk816lRoom.end(); } catch (e0) {}
+      try { if (window.__rk104 && typeof window.__rk104.end === 'function') window.__rk104.end(); } catch (e0) {}
       stopVoice();
     }
     wlRelease();

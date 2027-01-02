@@ -184,7 +184,6 @@
     ov.setAttribute('aria-label', '도로 CCTV 전체화면 — 두 손가락 핀치 줌·드래그');
     ov.innerHTML = '<div class="rk860s-vfs-hd">'
       + '<b class="rk860s-vfs-ttl" id="rk860sVfsTtl">도로 CCTV</b>'
-      + '<span class="rk860s-vfs-z" id="rk860sVfsZ">1.0x</span>'
       + '<button type="button" class="rk860s-vfs-x" id="rk860sVfsX" aria-label="전체화면 닫기">✕ 닫기</button></div>'
       + '<div class="rk860s-vfs-stage" id="rk860sVfsStage">'
       + '<span class="rk860s-vfs-hint">두 손가락으로 벌려 확대 · 끌어서 이동 · 두 번 탭 = 1x</span></div>';
@@ -194,7 +193,7 @@
     });
     return ov;
   }
-  function syncVfsZ() { var z = VFS.zoom; var el = id('rk860sVfsZ'); if (el && z) el.textContent = Number(z.z).toFixed(1) + 'x'; if (z) S.vfs.z = Number(Number(z.z).toFixed(2)); }
+  function syncVfsZ() { var z = VFS.zoom; if (z) S.vfs.z = Number(Number(z.z).toFixed(2)); }   /* 292① 정리: 떠다니는 배율 표시(#rk860sVfsZ) 제거 — 핀치 줌은 유지 */
 
   function openVfs(card) {
     if (!card) return false;

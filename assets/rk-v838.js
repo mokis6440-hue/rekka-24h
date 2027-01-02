@@ -27,7 +27,7 @@
   function id(x) { try { return document.getElementById(x); } catch (e) { return null; } }
   function now() { return Date.now(); }
   function T() { try { return window.__talk || null; } catch (e) { return null; } }
-  function roomEl() { return id('rk816lRoom'); }
+  function roomEl() { return null; }   /* 옛 음성방(#rk816lRoom) 제거 */
   function rootEl() { return id('talkRoot'); }
   function roomFront() {
     try {

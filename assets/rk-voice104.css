@@ -40,8 +40,8 @@ html.rk104-on #rk104Root{ display: flex !important; }
 
 /* 음성 상태 색 — 듣는 중(하늘) · 말하는 중(호박) · 생각 중(보라) */
 #rk104Root[data-state="listen"]{ --rk104-st:#0ea5e9; --rk104-st-rgb:14,165,233; }
-#rk104Root[data-state="speak"] { --rk104-st:#f59e0b; --rk104-st-rgb:245,158,11; }
-#rk104Root[data-state="think"] { --rk104-st:#8b5cf6; --rk104-st-rgb:139,92,246; }
+#rk104Root[data-state="speak"]{ --rk104-st:#f59e0b; --rk104-st-rgb:245,158,11; }
+#rk104Root[data-state="think"]{ --rk104-st:#8b5cf6; --rk104-st-rgb:139,92,246; }
 
 #rk104Root *{ box-sizing: border-box !important; }
 #rk104Root button{
@@ -56,38 +56,14 @@ html.rk104-on #rk104Root{ display: flex !important; }
 #rk104Root button:focus-visible{ outline: 2px solid #0ea5e9 !important; outline-offset: 2px !important; }
 
 /* 예전 겹침 알약·옛 구름 화면 숨김 (요소·핸들러는 그대로) */
-html.rk104-on #rk860gPill,
-html.rk104-on #rk866ModeBar,
-html.rk104-on #rk860iStage,
-html.rk104-on #rk873Toast,
-html.rk104-on #rk848Call,
-html.rk104-on #rk850HistBtn,
-html.rk104-on #rk824Fab,
-html.rk104-on #rk849Sky,
-html.rk104-on #foam,
-html.rk104-on #bubbles,
-html.rk104-on #livePrev,
-html.rk104-on #inputBar,
-html.rk104-on #rekkiWrap,
-html.rk104-on #chatPane .tr-chat-head,
-html.rk104-on #rk840Eq,
-html.rk104-on #rk855Wave,
-html.rk104-on #rk849HistSheet{
+html.rk104-on #rk860gPill, html.rk104-on #rk866ModeBar, html.rk104-on #rk860iStage, html.rk104-on #rk873Toast, html.rk104-on #rk848Call, html.rk104-on #rk850HistBtn, html.rk104-on #rk849Sky, html.rk104-on #foam, html.rk104-on #bubbles, html.rk104-on #livePrev, html.rk104-on #inputBar, html.rk104-on #rekkiWrap, html.rk104-on #chatPane .tr-chat-head, html.rk104-on #rk840Eq, html.rk104-on #rk855Wave, html.rk104-on #rk849HistSheet{
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
 }
 html.rk104-on, html.rk104-on body{ overscroll-behavior: none !important; }
 /* 824 플로팅 마이크·LIVE 빨간 펄스 링(#rk824Fab) — 원래 규칙이 specificity 높아 따로 눌러 숨김 */
-html.rk104-on body #rk824Fab.rk824-fab,
-html.rk104-on body #rk824Fab.rk824-fab[data-on="1"],
-html.rk104-on body #rk824Fab.rk824-fab[data-st]{
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  animation: none !important;
-}
+
 
 /* ══ 위 80% — Live Stage ═══════════════════════════════════════════════════ */
 #rk104Root .rk104-stage{
@@ -347,8 +323,7 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
 #rk104Root[data-state="speak"] .rk104-halo .arc{ animation-duration: 2.2s !important; }
 #rk104Root[data-state="think"] .rk104-halo .arc{ animation-duration: 8s !important; }
 
-#rk104Root .rk104-hero-vid,
-#rk104Root .rk104-hero-fb{
+#rk104Root .rk104-hero-vid, #rk104Root .rk104-hero-fb{
   position: absolute !important; inset: 0 !important;
   width: 100% !important; height: 100% !important;
   object-fit: contain !important;
@@ -778,9 +753,7 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
 
 /* ══ 밤 테마 보정 ════════════════════════════════════════════════════════════ */
 #rk104Root[data-theme="night"]{ color: #eaf4ff; }
-#rk104Root[data-theme="night"] .rk104-iconbtn,
-#rk104Root[data-theme="night"] .rk104-histbtn,
-#rk104Root[data-theme="night"] .rk104-status{
+#rk104Root[data-theme="night"] .rk104-iconbtn, #rk104Root[data-theme="night"] .rk104-histbtn, #rk104Root[data-theme="night"] .rk104-status{
   background: rgba(13,35,66,.62) !important;
   border-color: rgba(125,211,252,.28) !important;
   color: #e6f3ff !important;
@@ -795,8 +768,7 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
   box-shadow: inset 0 0 0 1.5px rgba(125,211,252,.42), 0 0 60px 12px rgba(56,189,248,.2) !important;
 }
 #rk104Root[data-theme="night"] .rk104-halo .ring.r1{ border-color: rgba(125,211,252,.34) !important; box-shadow: inset 0 0 24px rgba(56,189,248,.2) !important; }
-#rk104Root[data-theme="night"] .rk104-hero-vid,
-#rk104Root[data-theme="night"] .rk104-hero-fb{ filter: drop-shadow(0 18px 22px rgba(0,10,25,.7)) !important; }
+#rk104Root[data-theme="night"] .rk104-hero-vid, #rk104Root[data-theme="night"] .rk104-hero-fb{ filter: drop-shadow(0 18px 22px rgba(0,10,25,.7)) !important; }
 #rk104Root[data-theme="night"] .rk104-hero-floor{ background: radial-gradient(ellipse at 50% 50%, rgba(2,10,25,.55) 0%, rgba(2,10,25,0) 70%) !important; }
 #rk104Root[data-theme="night"] .rk104-cap1{
   background: rgba(13,35,66,.58) !important;
@@ -883,10 +855,7 @@ html.rk104-on body #rk824Fab.rk824-fab[data-st]{
 
 /* ── 모션 줄이기 ───────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce){
-  #rk104Root .rk104-halo .ring.r2,
-  #rk104Root .rk104-halo .arc,
-  #rk104Root .rk104-sdot,
-  #rk104Root .rk104-star{ animation: none !important; }
+  #rk104Root .rk104-halo .ring.r2, #rk104Root .rk104-halo .arc, #rk104Root .rk104-sdot, #rk104Root .rk104-star{ animation: none !important; }
   #rk104Root .rk104-hero.is-vok .rk104-hero-vid{ opacity: 0 !important; }
   #rk104Root .rk104-hero.is-vok .rk104-hero-fb{ opacity: 1 !important; }
 }

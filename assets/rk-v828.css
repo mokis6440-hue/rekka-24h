@@ -31,12 +31,7 @@ html body #ctCam#ctCam .ct-cam-tools{
   width:auto !important;
   flex-wrap:nowrap !important;
 }
-html body #ctCam#ctCam .ct-cam-tools > .ct-tool,
-html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool,
-html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn,
-html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn,
-html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo,
-html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo{
+html body #ctCam#ctCam .ct-cam-tools > .ct-tool, html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool, html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn, html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn, html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo, html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo{
   flex:0 0 auto !important;
   width:100% !important; max-width:none !important; min-width:0 !important;
   height:40px !important; min-height:40px !important;
@@ -55,12 +50,7 @@ html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo{
     padding:0 3px !important;
     gap:4px !important;
   }
-  html body #ctCam#ctCam .ct-cam-tools > .ct-tool,
-  html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool,
-  html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn,
-  html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo,
-  html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn,
-  html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo{
+  html body #ctCam#ctCam .ct-cam-tools > .ct-tool, html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool, html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn, html body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo, html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docbtn, html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo{
     padding:0 3px !important;
     letter-spacing:-.55px !important;
   }
@@ -69,63 +59,27 @@ html.rk-big body #ctCam#ctCam .ct-cam-tools > .ct-tool.ct-docundo{
 /* ══════════════════════════════════════════════════════════════════════════════
    ② 음성 대화방 — 실사 배경 영상 (#rk828Bg)
    ══════════════════════════════════════════════════════════════════════════════ */
-html body #rk816lRoom #rk828Bg{
-  position:absolute; inset:0; z-index:1;
-  overflow:hidden; pointer-events:none;
-  display:none; background:#04101c; border-radius:0;
-}
-html body #rk816lRoom.rk828-bg-on #rk828Bg{ display:block; }
+
+
 
 /* 영상 2겹(교차 페이드) — 화면 꽉 채움(cover) */
-html body #rk816lRoom #rk828Bg .rk828-v{
-  position:absolute; inset:0; width:100%; height:100%;
-  display:block; object-fit:cover; object-position:50% 50%;
-  opacity:0; transition:opacity .9s ease;
-  background:#04101c; border:0; outline:0;
-  -webkit-user-select:none; user-select:none; pointer-events:none;
-}
-html body #rk816lRoom #rk828Bg .rk828-v.is-on{ opacity:1; }
-html body #rk816lRoom #rk828Bg .rk828-v::-webkit-media-controls{ display:none !important; }
+
+
+
 
 /* 가독성 스크림 — 위(제목·안내 줄)와 아래(자막·이퀄라이저)를 어둡게 누르고,
    가운데(톡마이크) 뒤에도 옅은 딥네이비 베일을 깔아 흰 글씨·버튼이 선명하게 읽히게 */
-html body #rk816lRoom #rk828Bg .rk828-scrim{
-  position:absolute; inset:0; z-index:2; pointer-events:none;
-  background:
-    linear-gradient(180deg,
-      rgba(2,8,20,.66) 0%,
-      rgba(2,8,20,.44) 6%,
-      rgba(2,8,20,.20) 13%,
-      rgba(2,8,20,0) 22%,
-      rgba(2,8,20,0) 56%,
-      rgba(2,8,20,.26) 72%,
-      rgba(2,8,20,.58) 100%),
-    radial-gradient(78% 46% at 50% 45%, rgba(2,10,26,.38) 0%, rgba(2,10,26,.18) 52%, rgba(2,10,26,0) 78%),
-    linear-gradient(180deg, rgba(4,12,26,.16) 0%, rgba(4,12,26,.16) 100%);
-}
+
 
 /* 영상 배경이 켜지면 기존 장식 배경(하늘 그라디언트·오로라·별·빛 방울·별똥별)은 잠시 숨김
    — 음성방 UI(톡마이크·이퀄라이저·자막·종료 버튼·카드)는 그대로 */
-html body #rk816lRoom.rk828-bg-on > .rk816l-sky,
-html body #rk816lRoom.rk828-bg-on > .rk816s-aurora,
-html body #rk816lRoom.rk828-bg-on > .rk816s-stars,
-html body #rk816lRoom.rk828-bg-on > #rk824Aurora,
-html body #rk816lRoom.rk828-bg-on > #rk824Dust,
-html body #rk816lRoom.rk828-bg-on > #rk824Meteors{ display:none !important; }
+
 
 /* 영상 로드 전에도 밝은 하늘색이 번쩍이지 않게 — 슬롯별 어두운 대체 바탕(--rk828-fb) */
-html body #rk816lRoom.rk828-bg-on{
-  background:var(--rk828-fb, #04101c) !important;
-  background-image:none !important;
-}
-html body #rk816lRoom.rk828-bg-on > .rk816l-cap,
-html body #rk816lRoom.rk816l-room.rk828-bg-on .rk816l-end{ text-shadow:0 1px 6px rgba(0,0,0,.45); }
+
+
 
 /* 이퀄라이저 글자 대비 보강 — 영상 위에서도 v825 캔버스 색 그대로 또렷하게 */
-html body #rk816lRoom.rk828-bg-on .rk816u-center .rk816l-eq.rk816s-ledbox{
-  filter:drop-shadow(0 2px 6px rgba(2,8,24,.55));
-}
 
-@media (prefers-reduced-motion: reduce){
-  html body #rk816lRoom #rk828Bg .rk828-v{ transition:none; }
-}
+
+

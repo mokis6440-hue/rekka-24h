@@ -102,21 +102,7 @@
   }, true);
 
   /* ══ ③ 음성방 빈 자막 회색 바 자동 숨김 ══════════════════════════════════ */
-  function syncVoiceSub() {
-    var sub = id('rk816sSub');
-    if (!sub) return;
-    var U = id('rk816sSubU'), A = id('rk816sSubA'), ut = id('rk816sSubUTx'), at = id('rk816sSubATx');
-    var hasU = !!(U && ut && !U.hidden && String(ut.textContent || '').trim());
-    var hasA = !!(A && at && !A.hidden && String(at.textContent || '').trim());
-    var has = hasU || hasA;
-    if (!has) {
-      if (!sub.hidden) { sub.hidden = true; S.subHides++; }
-      sub.setAttribute('data-rk843-empty', '1');
-    } else {
-      sub.removeAttribute('data-rk843-empty');
-      S.subShown++;
-    }
-  }
+  function syncVoiceSub() {}   /* 옛 음성방(#rk816lRoom) 자막 바 정리 제거 */
 
   /* ══ + 듣는 중(rec) 입력칸 placeholder «듣는 중…» ═════════════════════════ */
   var LISTEN_RE = /^말씀하시거나/;

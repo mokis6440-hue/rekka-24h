@@ -294,28 +294,8 @@
       return 'assets/rekki-mascot/01_wave_greet.webm?v=860x';
     } catch (e0) { return 'assets/rekki-mascot/01_wave_greet.webm?v=860x'; }
   };
-  function ensureSitChip() {
-    var room = id('rk816lRoom'); if (!room) return null;
-    var c = id('rk860zSitChip');
-    if (!c) {
-      c = document.createElement('div'); c.id = 'rk860zSitChip'; c.setAttribute('aria-hidden', 'true');
-      room.appendChild(c);
-    }
-    return c;
-  }
-  function tickMotionChip() {
-    var room = id('rk816lRoom');
-    if (!room || !room.classList.contains('is-on')) { var c0 = id('rk860zSitChip'); if (c0) c0.classList.remove('is-on'); return; }
-    var chip = ensureSitChip(); if (!chip) return;
-    var s = null; try { s = window.__rk835 && window.__rk835.state ? window.__rk835.state() : null; } catch (e0) {}
-    if (!s || !s.roomOn) { chip.classList.remove('is-on'); return; }
-    var cur = s.cur || 'idle';
-    var txt = SIT_LABEL[cur] || cur;
-    var keyS = (cur === 'rain' || cur === 'snow') ? cur : (s.sit || cur);
-    if (SIT_FILE[keyS]) txt = (SIT_LABEL[keyS] || keyS) + ' (' + SIT_FILE[keyS].replace('rk-alpha-', '').replace('.webm', '') + ')';
-    if (clean(chip.textContent) !== txt) chip.textContent = '레키 반응 · ' + txt;
-    chip.classList.add('is-on');
-  }
+  function ensureSitChip() { return null; }   /* 옛 음성방(#rk816lRoom) 제거 — 레키 반응 칩 없음 */
+  function tickMotionChip() {}
 
   /* ══════════════════════════════════════════════════════════════════════════
      64 — 만능 카메라: 하단 4버튼 · 유리 바둑판 [메뉴] · 트레이 · 단일 결과 시트

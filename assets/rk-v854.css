@@ -15,19 +15,14 @@
 /* ──────────────────────────────────────────────────────────────────────────────
    [1] 대화방 초간단 1줄 입력 바
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk854][data-rk854-bar4="1"] body #talkRoot #chatPane > #inputBar.tr-inputbar,
-html[data-rk854][data-rk854-bar4="1"] body #talkRoot #inputBar.tr-inputbar{
+html[data-rk854][data-rk854-bar4="1"] body #talkRoot #chatPane > #inputBar.tr-inputbar, html[data-rk854][data-rk854-bar4="1"] body #talkRoot #inputBar.tr-inputbar{
   left: 0 !important; right: 0 !important; width: auto !important;
   margin-left: 4px !important; margin-right: 4px !important;
 }
 html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar.tr-inputbar{
   padding-bottom: 8px !important;
 }
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools .rk816s-tool,
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #typeGalBtn,
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk818cPadBtn,
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sCamBtn,
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sCollapse{ display: none !important; }
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools .rk816s-tool, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #typeGalBtn, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk818cPadBtn, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sCamBtn, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sCollapse{ display: none !important; }
 html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools{ gap: 0 !important; }
 html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar #rk816sTools #rk816sPlusBtn.rk816s-tool{
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
@@ -86,8 +81,7 @@ html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk81
 /* 꺾쇠 LED 점은 이 마이크 디자인에서 숨김 */
 html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice .rk841-led{ display: none !important; }
 /* 동심원 링 2겹 (반투명 하늘색) */
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before,
-html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{
+html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{
   content: '' !important; position: absolute !important; border-radius: 50% !important; pointer-events: none !important;
   left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important;
 }
@@ -150,12 +144,9 @@ html[data-rk854][data-rk854-chat="1"][data-rk850-send="0"] body #talkRoot #input
   100%{ transform: translate(-50%,-50%) scale(1.5); opacity: 0; }
 }
 /* 톡 마이크 글씨(플로팅 FAB 라벨)는 대화방에서 완전 제거 */
-html[data-rk854][data-rk854-chat="1"] body #rk824Fab .rk824-fab-lb,
-html[data-rk854][data-rk854-chat="1"] body #rk824Fab #rk824FabLb{ display: none !important; }
+
 @media (prefers-reduced-motion: reduce){
-  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice,
-  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before,
-  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{ animation: none !important; }
+  html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before, html[data-rk854][data-rk854-chat="1"] body #talkRoot #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{ animation: none !important; }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────────
@@ -193,8 +184,7 @@ html[data-rk854] body #rk854PlusPop button.rk854-pp[data-rk854-pp="sound"]{ bord
 /* ──────────────────────────────────────────────────────────────────────────────
    [4] 통화 바 [≡ 기록] — 밝은 라벤더 유리 + 진한 보라 글씨 (대비 보정)
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk854][data-rk846-theme] body #talkRoot #chatPane > #rk848Call #rk850HistBtn.rk850-histbtn,
-html[data-rk854][data-rk846-theme] body #talkRoot #chatPane > #rk848Call #rk850HistBtn{
+html[data-rk854][data-rk846-theme] body #talkRoot #chatPane > #rk848Call #rk850HistBtn.rk850-histbtn, html[data-rk854][data-rk846-theme] body #talkRoot #chatPane > #rk848Call #rk850HistBtn{
   background: linear-gradient(180deg, #ffffff 0%, #f2ecff 100%) !important;
   color: #3b0764 !important; -webkit-text-fill-color: #3b0764 !important;
   border: 1px solid rgba(109,40,217,.62) !important;
@@ -207,31 +197,16 @@ html[data-rk854] body #talkRoot #chatPane > #rk848Call #rk850HistBtn.rk850-histb
 /* ──────────────────────────────────────────────────────────────────────────────
    [5] 대화방에서 연 전체 화면 — 하단 입력 바 좌우 4px 대칭 상시 노출 (비침 없음)
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-faint{ display: none !important; }
-html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk{
-  background: linear-gradient(180deg, rgba(8,18,34,0) 60%, rgba(8,18,34,.6) 100%) !important;
-  pointer-events: none !important;
-}
-html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel{
-  display: flex !important; visibility: visible !important; opacity: 1 !important;
-  left: 4px !important; right: 4px !important; width: auto !important; max-width: none !important; margin: 0 !important;
-  top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
-  height: 58px !important; box-sizing: border-box !important;
-  border-radius: 22px !important;
-  background: linear-gradient(180deg, #f6fbff 0%, #dff1ff 100%) !important;
-  border: 1px solid rgba(15,23,42,.5) !important;
-  box-shadow: 0 10px 26px rgba(2,12,36,.4), inset 0 1px 0 #fff !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  pointer-events: auto !important;
-}
-html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel #rk827Mic{ background: rgba(255,255,255,.86) !important; border-color: rgba(125,211,252,.9) !important; color: #0b3a5c !important; }
-html[data-rk854][data-rk854-viewbar="1"] body #rk827Talk .rk827-talk-panel #rk827ChatIn{ background: #ffffff !important; border-color: rgba(125,211,252,.8) !important; color: #08192b !important; }
+
+
+
+
+
 
 /* ──────────────────────────────────────────────────────────────────────────────
    [6] 우상단 미니 창 — 42% × 34% (유튜브만 16:9) · 탭하면 100% 확대
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk854] body #talkRoot .tr-view.rk854-mini,
-html[data-rk854] body #ctCam.rk854-mini{
+html[data-rk854] body #talkRoot .tr-view.rk854-mini, html[data-rk854] body #ctCam.rk854-mini{
   position: fixed !important;
   left: auto !important; right: 6px !important;
   top: 52px !important; bottom: auto !important;
@@ -256,17 +231,7 @@ html[data-rk854] body #talkRoot .tr-view.rk854-mini::after{
 }
 /* 미니 카메라 — 영상 미리보기만 (탭 = 100% 확대) */
 html[data-rk854] body #ctCam.rk854-mini{ z-index: 970 !important; }
-html[data-rk854] body #ctCam.rk854-mini #rk853ModeTabs,
-html[data-rk854] body #ctCam.rk854-mini #rk853AnaTab,
-html[data-rk854] body #ctCam.rk854-mini #rk844Bar,
-html[data-rk854] body #ctCam.rk854-mini #rk847MemoBar,
-html[data-rk854] body #ctCam.rk854-mini #ctCamAnaPanel,
-html[data-rk854] body #ctCam.rk854-mini #ctCamBack,
-html[data-rk854] body #ctCam.rk854-mini #rkOExtra,
-html[data-rk854] body #ctCam.rk854-mini #ctCamTop .ct-top-meta,
-html[data-rk854] body #ctCam.rk854-mini #ctCamPurpose,
-html[data-rk854] body #ctCam.rk854-mini #rkOCrumb,
-html[data-rk854] body #ctCam.rk854-mini #ctCamShutter{ display: none !important; }
+html[data-rk854] body #ctCam.rk854-mini #rk853ModeTabs, html[data-rk854] body #ctCam.rk854-mini #rk853AnaTab, html[data-rk854] body #ctCam.rk854-mini #rk844Bar, html[data-rk854] body #ctCam.rk854-mini #rk847MemoBar, html[data-rk854] body #ctCam.rk854-mini #ctCamAnaPanel, html[data-rk854] body #ctCam.rk854-mini #ctCamBack, html[data-rk854] body #ctCam.rk854-mini #rkOExtra, html[data-rk854] body #ctCam.rk854-mini #ctCamTop .ct-top-meta, html[data-rk854] body #ctCam.rk854-mini #ctCamPurpose, html[data-rk854] body #ctCam.rk854-mini #rkOCrumb, html[data-rk854] body #ctCam.rk854-mini #ctCamShutter{ display: none !important; }
 html[data-rk854] body #ctCam.rk854-mini #ctCamTop{
   top: 0 !important; left: 0 !important; right: 0 !important; height: 28px !important; min-height: 28px !important;
   padding: 1px 5px !important; background: rgba(15,23,42,.42) !important; border-radius: 16px 16px 0 0 !important;
@@ -278,8 +243,7 @@ html[data-rk854] body #ctCam.rk854-mini::after{
   text-shadow: 0 1px 4px rgba(2,12,36,.85) !important;
 }
 /* 키보드가 올라오면 미니 창 자동 숨김 */
-html[data-rk854][data-rk854-minikb="1"] body #talkRoot .tr-view.rk854-mini,
-html[data-rk854][data-rk854-minikb="1"] body #ctCam.rk854-mini{ visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+html[data-rk854][data-rk854-minikb="1"] body #talkRoot .tr-view.rk854-mini, html[data-rk854][data-rk854-minikb="1"] body #ctCam.rk854-mini{ visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 
 /* ──────────────────────────────────────────────────────────────────────────────
    [7] 내 현장 사진첩 (IndexedDB) — 바텀 시트
@@ -387,8 +351,7 @@ html[data-rk854][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarTx{
 html[data-rk854] body #talkRoot .tr-view-cctv #cctvGrid .tr-cctv-card.rk854-off{ display: none !important; }
 html[data-rk854] body #talkRoot .tr-view-cctv #cctvGrid{ grid-template-rows: repeat(3, minmax(0, 1fr)) !important; }
 html[data-rk854] body #talkRoot .tr-view-cctv #cctvGrid[data-rk854-page="1"]{ grid-template-rows: repeat(2, minmax(0, 1fr)) !important; }
-html[data-rk854] body .tr-view-cctv #rk854CctvPrev,
-html[data-rk854] body .tr-view-cctv #rk854CctvNext{
+html[data-rk854] body .tr-view-cctv #rk854CctvPrev, html[data-rk854] body .tr-view-cctv #rk854CctvNext{
   position: absolute !important; top: 46% !important; z-index: 60 !important;
   width: 34px !important; height: 52px !important; padding: 0 !important; margin: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
@@ -409,5 +372,4 @@ html[data-rk854] body .tr-view-cctv #rk854CctvPage{
   font-size: 11.5px !important; font-weight: 900 !important; letter-spacing: -.2px !important;
   pointer-events: none !important;
 }
-html[data-rk854] body .tr-view-cctv #rk854CctvPrev[disabled],
-html[data-rk854] body .tr-view-cctv #rk854CctvNext[disabled]{ opacity: .35 !important; }
+html[data-rk854] body .tr-view-cctv #rk854CctvPrev[disabled], html[data-rk854] body .tr-view-cctv #rk854CctvNext[disabled]{ opacity: .35 !important; }

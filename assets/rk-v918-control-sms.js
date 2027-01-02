@@ -546,7 +546,7 @@
   function micOn() { try { return !!(window.__talk && window.__talk.state && window.__talk.state.rec); } catch (e) { return false; } }
   function callActive() {
     if (S.call.sim) return true;
-    try { if (window.__rk816lRoom && window.__rk816lRoom.state && window.__rk816lRoom.state().open) return true; } catch (e0) {}
+    try { if (document.documentElement.classList.contains('rk104-on')) return true; } catch (e0) {}
     try { if (window.__talk && window.__talk.state && window.__talk.state.continuous) return true; } catch (e1) {}
     try { if (window.__rk71Chat && window.__rk71Chat.state && window.__rk71Chat.state().call && window.__rk71Chat.state().call.on) return true; } catch (e2) {}
     return false;

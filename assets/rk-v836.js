@@ -120,7 +120,7 @@
       return et === '2g' || et === 'slow-2g';
     } catch (e0) { return false; }
   }
-  function roomEl() { return id('rk816lRoom'); }
+  function roomEl() { return null; }   /* 옛 음성방(#rk816lRoom) 코드째 제거(2027-01-02 정리) — 견인 연출은 옛 음성방 전용이라 비활성 */
   function roomActive() {
     var r = roomEl();
     if (!r) return false;
@@ -756,9 +756,7 @@
 
   /* ══ ③ 실제 화면 트리거 연결 (음성방 안에서만 — 최소 접촉 · 기존 흐름 그대로 통과) ══ */
   var ORIG = null;
-  function closeRoomCard() {
-    try { if (window.__rk816lRoom && isFn(window.__rk816lRoom.closeCard)) window.__rk816lRoom.closeCard(); } catch (e0) {}
-  }
+  function closeRoomCard() {}
   function callOrig(name, self, args) {
     if (!ORIG || !isFn(ORIG[name])) return undefined;
     S.internal++;
@@ -807,25 +805,6 @@
           return towOpen('tv', function () { closeRoomCard(); return ORIG.openReelAd.apply(t, args); });
         }
         return ORIG.openReelAd.apply(t, args);
-      };
-    }
-    var rs = window.__rk816lRoom;
-    if (rs && isFn(rs.show) && !rs.__rk836w) {
-      rs.__rk836w = 1;
-      var oshow = rs.show;
-      rs.show = function (kind) {
-        if (ANIM.mode === 'tow' && roomActive() && !S.on && !S.internal && (kind === 'doc' || kind === 'quote' || kind === 'cctv')) {
-          var k = kind === 'cctv' ? 'cctv' : 'doc';
-          var target = kind === 'cctv'
-            ? function () { return callOrig('openView', t, ['cctv', { raw: '' }]); }
-            : (kind === 'quote'
-              ? function () { return callOrig('openSimpleFee', t, []); }
-              : function () { return callOrig('openDocSet', t, ['consent']); });
-          var p = towOpen(k, target, kind === 'quote' ? { title: '표준요금표 · 견적서' } : null);
-          closeRoomCard();
-          return p;
-        }
-        return oshow.apply(this, arguments);
       };
     }
     log('Wrapped', { at: now() });
@@ -950,13 +929,6 @@
   function init() {
     ensureOverlay();
     try { setInterval(tick, 160); } catch (e0) {}
-    var tries = 0;
-    var iv = setInterval(function () {
-      if (window.__talk && window.__rk816lRoom) { wrapTalk(); }
-      if (window.__talk && window.__rk816lRoom) { clearInterval(iv); }
-      if (++tries > 120) { try { clearInterval(iv); } catch (e1) {} }
-    }, 100);
-    try { wrapTalk(); } catch (e2) {}
     try {
       var box = id('bubbles');
       if (box && !box.__rk836mo) {

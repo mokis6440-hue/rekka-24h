@@ -17,11 +17,7 @@
    [A] 유튜브 반반 — 기본 1분할 · 중복 스택(2·3번 칸) 완전 차단
    (v856 이 반반에서 .tr-yt-frame{display:block!important} 를 걸어 hidden 2번 칸까지 겹쳐 보이던 원인 제거)
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk857] body #talkRoot #ytPlayerWrap .tr-yt-frame[hidden],
-html[data-rk857] body #talkRoot #ytPlayerWrap .tr-yt-frame2[hidden],
-html[data-rk857] body #talkRoot #ytPlayerWrap .tr-yt-frame3[hidden],
-html[data-rk857] body #talkRoot #ytPlayerWrap[data-splitn="1"] .tr-yt-frame2,
-html[data-rk857] body #talkRoot #ytPlayerWrap[data-splitn="1"] .tr-yt-frame3{
+html[data-rk857] body #talkRoot #ytPlayerWrap .tr-yt-frame[hidden], html[data-rk857] body #talkRoot #ytPlayerWrap .tr-yt-frame2[hidden], html[data-rk857] body #talkRoot #ytPlayerWrap .tr-yt-frame3[hidden], html[data-rk857] body #talkRoot #ytPlayerWrap[data-splitn="1"] .tr-yt-frame2, html[data-rk857] body #talkRoot #ytPlayerWrap[data-splitn="1"] .tr-yt-frame3{
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -132,42 +128,11 @@ html[data-rk857] body #rkyo .rkyo-body .rkyo-list .rkyo-card{ overflow: hidden !
 /* ──────────────────────────────────────────────────────────────────────────────
    [C-0] 전체 화면 / 패널 모서리 직각 — 네 귀퉁이로 뒷화면 비침 완전 차단
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk857] body #talkRoot #appPane.tr-app,
-html[data-rk857] body #talkRoot .tr-app-views,
-html[data-rk857] body #talkRoot .tr-app-views > .tr-view,
-html[data-rk857] body #talkRoot .tr-view,
-html[data-rk857] body #ytPlayerWrap,
-html[data-rk857] body #ytPlayerWrap .tr-yt-frame,
-html[data-rk857] body #ytPlayerWrap .rk852-panefb,
-html[data-rk857] body #rk848-ytfull,
-html[data-rk857] body #rkyo,
-html[data-rk857] body #rkyo .rkyo-hd,
-html[data-rk857] body #rkyo .rkyo-stage,
-html[data-rk857] body #rkyo .rkyo-now,
-html[data-rk857] body #rkyo .rkyo-ctl,
-html[data-rk857] body #rkyo .rkyo-body,
-html[data-rk857] body #rkyo-frame,
-html[data-rk857] body #rkyo-frame iframe,
-html[data-rk857] body #rkyo-loc,
-html[data-rk857] body #rk826Fs,
-html[data-rk857] body #rk826Fs .rk826-fs-host,
-html[data-rk857] body #rk826Fs .rk826-fs-bar,
-html[data-rk857] body #rk826Fs .tr-cctv-card,
-html[data-rk857] body #rk826Fs .tr-cctv-media,
-html[data-rk857] body #rk826Fs .tr-cctv-cap,
-html[data-rk857] body #cctv-sheet,
-html[data-rk857] body #cctv-sheet > .cctv-card,
-html[data-rk857] body #cctv-sheet #cctv-panes,
-html[data-rk857] body #cctv-sheet #cctv-pane1,
-html[data-rk857] body #cctv-sheet .cctv-stage,
-html[data-rk857] body #cctv-sheet #cctv-player.rk-fs,
-html[data-rk857] body #cctv-sheet #cctv-player.rk-fs .cctv-stage{
+html[data-rk857] body #talkRoot #appPane.tr-app, html[data-rk857] body #talkRoot .tr-app-views, html[data-rk857] body #talkRoot .tr-app-views > .tr-view, html[data-rk857] body #talkRoot .tr-view, html[data-rk857] body #ytPlayerWrap, html[data-rk857] body #ytPlayerWrap .tr-yt-frame, html[data-rk857] body #ytPlayerWrap .rk852-panefb, html[data-rk857] body #rk848-ytfull, html[data-rk857] body #rkyo, html[data-rk857] body #rkyo .rkyo-hd, html[data-rk857] body #rkyo .rkyo-stage, html[data-rk857] body #rkyo .rkyo-now, html[data-rk857] body #rkyo .rkyo-ctl, html[data-rk857] body #rkyo .rkyo-body, html[data-rk857] body #rkyo-frame, html[data-rk857] body #rkyo-frame iframe, html[data-rk857] body #rkyo-loc, html[data-rk857] body #rk826Fs, html[data-rk857] body #rk826Fs .rk826-fs-host, html[data-rk857] body #rk826Fs .rk826-fs-bar, html[data-rk857] body #rk826Fs .tr-cctv-card, html[data-rk857] body #rk826Fs .tr-cctv-media, html[data-rk857] body #rk826Fs .tr-cctv-cap, html[data-rk857] body #cctv-sheet, html[data-rk857] body #cctv-sheet > .cctv-card, html[data-rk857] body #cctv-sheet #cctv-panes, html[data-rk857] body #cctv-sheet #cctv-pane1, html[data-rk857] body #cctv-sheet .cctv-stage, html[data-rk857] body #cctv-sheet #cctv-player.rk-fs, html[data-rk857] body #cctv-sheet #cctv-player.rk-fs .cctv-stage{
   border-radius: 0 !important;
 }
 /* 유튜브 «전체» 모드 — 화면 끝까지 사각 꽉 채움 */
-html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on,
-html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on .tr-yt-player-wrap,
-html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on .tr-yt-frame{
+html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on, html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on .tr-yt-player-wrap, html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on .tr-yt-frame{
   border-radius: 0 !important;
 }
 html[data-rk857][data-rk848-yt="full"] body #talkRoot .tr-view-youtube.is-on{
@@ -187,9 +152,7 @@ html[data-rk857][data-rk857-cctvopen="1"] body #cctv-sheet{
 html[data-rk857][data-rk857-cctvopen="1"][data-rk857-fold="1"] body #cctv-sheet{
   --rk857-fold-h: 176px;
 }
-html[data-rk857][data-rk857-cctvopen="1"] body #cctv-sheet .rg-card.cctv-card,
-html[data-rk857][data-rk857-cctvopen="1"][data-rko="cctvfull"] body #cctv-sheet .rg-card.cctv-card,
-html[data-rk857][data-rk857-cctvopen="1"] body.rk-cctv-nav-on #cctv-sheet .rg-card.cctv-card{
+html[data-rk857][data-rk857-cctvopen="1"] body #cctv-sheet .rg-card.cctv-card, html[data-rk857][data-rk857-cctvopen="1"][data-rko="cctvfull"] body #cctv-sheet .rg-card.cctv-card, html[data-rk857][data-rk857-cctvopen="1"] body.rk-cctv-nav-on #cctv-sheet .rg-card.cctv-card{
   height: 100vh !important;
   max-height: 100vh !important;
   min-height: 0 !important;
@@ -306,15 +269,8 @@ html[data-rk857][data-rk857-cctvopen="1"][data-rk857-fold="1"] body #cctv-sheet 
 
 /* [C-6a] 전면 톡바(#rk827Talk)가 하단 5버튼 자리를 덮어 클릭을 가로채던 문제(실폰 #186050)
    → 실시간 화면에서는 통째로 숨김(하단 5버튼·펼치기 자리를 차지하지 않게) + 어떤 경우에도 클릭 통과 */
-html[data-rk857][data-rk857-cctvopen="1"] body #rk827Talk{
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-html[data-rk857][data-rk857-cctvopen="1"] body #rk827Talk .rk827-talk-panel,
-html[data-rk857][data-rk857-cctvopen="1"] body #rk827Talk #rk827ChatIn{
-  pointer-events: none !important;
-}
+
+
 
 /* [C-6b] 펼치기/접기 — 평소엔 접힌 한 줄(30px), 펼치면 헤더·검색·5버튼을 감싸는 패널(176px) */
 html[data-rk857][data-rk857-cctvopen="1"] body #rk857CctvFoldWrap{
@@ -347,21 +303,14 @@ html[data-rk857][data-rk857-cctvopen="1"] body #rk857CctvFold{
 }
 
 /* [C-14] 캡처·녹화 오버레이 버튼 전부 제거 — 영상만 깔끔하게 */
-html[data-rk857] body #cctv-sheet #cctv-player #rk814-cctvtools,
-html[data-rk857] body #cctv-sheet #rk814-cctvtools.rk814-tb,
-html[data-rk857] body #cctv-sheet #cctv-stage > .cctv-tools,
-html[data-rk857] body #cctv-sheet #cctv-stage2 > .cctv-tools,
-html[data-rk857] body #cctv-sheet #cctv-slot1 > .cctv-tools,
-html[data-rk857] body #cctv-sheet #cctv-player .cctv-tools{
+html[data-rk857] body #cctv-sheet #cctv-player #rk814-cctvtools, html[data-rk857] body #cctv-sheet #rk814-cctvtools.rk814-tb, html[data-rk857] body #cctv-sheet #cctv-stage > .cctv-tools, html[data-rk857] body #cctv-sheet #cctv-stage2 > .cctv-tools, html[data-rk857] body #cctv-sheet #cctv-slot1 > .cctv-tools, html[data-rk857] body #cctv-sheet #cctv-player .cctv-tools{
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
 }
 
 /* [C-14b] 메인 영상 제목은 영상 하단 왼쪽으로 (상단엔 아무것도 얹지 않음) · 넘치면 말줄임 */
-html[data-rk857] body #cctv-sheet #cctv-stage > .cctv-badges,
-html[data-rk857] body #cctv-sheet #cctv-slot1 > .cctv-badges,
-html[data-rk857] body #cctv-sheet .cctv-stage > .cctv-badges{
+html[data-rk857] body #cctv-sheet #cctv-stage > .cctv-badges, html[data-rk857] body #cctv-sheet #cctv-slot1 > .cctv-badges, html[data-rk857] body #cctv-sheet .cctv-stage > .cctv-badges{
   top: auto !important;
   bottom: 5px !important;
   left: 6px !important;

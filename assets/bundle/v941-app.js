@@ -297,28 +297,8 @@
       return 'assets/rekki-mascot/01_wave_greet.webm?v=860x';
     } catch (e0) { return 'assets/rekki-mascot/01_wave_greet.webm?v=860x'; }
   };
-  function ensureSitChip() {
-    var room = id('rk816lRoom'); if (!room) return null;
-    var c = id('rk860zSitChip');
-    if (!c) {
-      c = document.createElement('div'); c.id = 'rk860zSitChip'; c.setAttribute('aria-hidden', 'true');
-      room.appendChild(c);
-    }
-    return c;
-  }
-  function tickMotionChip() {
-    var room = id('rk816lRoom');
-    if (!room || !room.classList.contains('is-on')) { var c0 = id('rk860zSitChip'); if (c0) c0.classList.remove('is-on'); return; }
-    var chip = ensureSitChip(); if (!chip) return;
-    var s = null; try { s = window.__rk835 && window.__rk835.state ? window.__rk835.state() : null; } catch (e0) {}
-    if (!s || !s.roomOn) { chip.classList.remove('is-on'); return; }
-    var cur = s.cur || 'idle';
-    var txt = SIT_LABEL[cur] || cur;
-    var keyS = (cur === 'rain' || cur === 'snow') ? cur : (s.sit || cur);
-    if (SIT_FILE[keyS]) txt = (SIT_LABEL[keyS] || keyS) + ' (' + SIT_FILE[keyS].replace('rk-alpha-', '').replace('.webm', '') + ')';
-    if (clean(chip.textContent) !== txt) chip.textContent = '레키 반응 · ' + txt;
-    chip.classList.add('is-on');
-  }
+  function ensureSitChip() { return null; }   /* 옛 음성방(#rk816lRoom) 제거 — 레키 반응 칩 없음 */
+  function tickMotionChip() {}
 
   /* ══════════════════════════════════════════════════════════════════════════
      64 — 만능 카메라: 하단 4버튼 · 유리 바둑판 [메뉴] · 트레이 · 단일 결과 시트
@@ -46107,7 +46087,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function micOn() { try { return !!(window.__talk && window.__talk.state && window.__talk.state.rec); } catch (e) { return false; } }
   function callActive() {
     if (S.call.sim) return true;
-    try { if (window.__rk816lRoom && window.__rk816lRoom.state && window.__rk816lRoom.state().open) return true; } catch (e0) {}
+    try { if (document.documentElement.classList.contains('rk104-on')) return true; } catch (e0) {}
     try { if (window.__talk && window.__talk.state && window.__talk.state.continuous) return true; } catch (e1) {}
     try { if (window.__rk71Chat && window.__rk71Chat.state && window.__rk71Chat.state().call && window.__rk71Chat.state().call.on) return true; } catch (e2) {}
     return false;
@@ -49274,20 +49254,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       if (hb) { hb.classList.toggle('is-on', showH); }
       if (S.entries.homeOn !== showH) { S.entries.homeOn = showH; }
 
-      var showR = false;
-      var room = id('rk816lRoom');
-      if (rb && !S.open && !S.popup.on && room) {
-        var rc = getComputedStyle(room);
-        var rr = room.getBoundingClientRect();
-        var roomOn = room.classList.contains('is-on') && rc.display !== 'none' && rr.width > 100;
-        if (roomOn) {
-          var camEl = id('ctCam'), paEl = id('photoAr');
-          var camOn = !!(camEl && !camEl.hidden && camEl.getBoundingClientRect().width > 40);
-          var paOn = !!(paEl && !paEl.hidden && paEl.getBoundingClientRect().width > 40);
-          var v104 = document.documentElement.classList.contains('rk104-on');
-          showR = !(camOn || paOn || v104);
-        }
-      }
+      var showR = false;   /* 옛 음성방(#rk816lRoom) 제거 — 그 방 전용 버튼이므로 항상 숨김 */
       if (rb) rb.classList.toggle('is-on', showR);
       if (S.entries.roomOn !== showR) { S.entries.roomOn = showR; }
     } catch (e) { logErr('entries', e); }
@@ -49418,9 +49385,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       if (T && typeof T.setContinuous === 'function' && T.state && T.state.continuous) T.setContinuous(false);
     } catch (e) { logErr('stopVoice', e); }
     try {
-      if (window.__rk816lRoom && typeof window.__rk816lRoom.state === 'function') {
-        var rs = window.__rk816lRoom.state();
-        if (rs && rs.open) window.__rk816lRoom.close();
+      if (document.documentElement.classList.contains('rk104-on')) {
+        try { var rt = window.__talk; if (rt && typeof rt.setContinuous === 'function') rt.setContinuous(false); } catch (eRs0) {}
       }
     } catch (e1) {}
     S.voiceOwned = false;
@@ -49837,7 +49803,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     if (!S.open) return false;
     if (S.popup.on) closeWakePopup(false);          /* 팝업 겹 먼저 제거(LIFO) */
     if (S.listening && S.voiceOwned) {
-      try { if (window.__rk816lRoom && typeof window.__rk816lRoom.end === 'function') window.__rk816lRoom.end(); } catch (e0) {}
+      try { if (window.__rk104 && typeof window.__rk104.end === 'function') window.__rk104.end(); } catch (e0) {}
       stopVoice();
     }
     wlRelease();
@@ -55427,7 +55393,11 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     try { if (e) { e.preventDefault(); e.stopPropagation(); } } catch (e0) {}
     touchAct();
     try {
-      if (window.__rk816lRoom && typeof window.__rk816lRoom.open === 'function') { window.__rk816lRoom.open('workroom'); return true; }
+      var t = window.__talk;
+      if (t && typeof t.setContinuous === 'function') {
+        if (!(t.state && t.state.continuous)) t.setContinuous(true);
+        return true;
+      }
     } catch (e1) {}
     try { var cb = id('contBtn'); if (cb) { cb.click(); return true; } } catch (e2) {}
     return false;
@@ -61018,12 +60988,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
      280 — 톡방 · 음성방 줌 확대 버튼
      ══════════════════════════════════════════════════════════════════════════ */
   function voiceRoomOpen() {
-    try {
-      var r = id('rk816lRoom'); if (!r) return false;
-      var cs = getComputedStyle(r);
-      var b = r.getBoundingClientRect();
-      return cs.display !== 'none' && cs.visibility !== 'hidden' && b.width > 40 && b.height > 40;
-    } catch (e) { return false; }
+    try { return document.documentElement.classList.contains('rk104-on'); } catch (e) { return false; }
   }
   function chatScaleNow() {
     try { var t = window.__talk && window.__talk.state; return Number(t && t.chatScale) || S.zoom.chat || 1; } catch (e) { return S.zoom.chat || 1; }
@@ -61916,18 +61881,12 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   function voiceCleanup() {
     if (!voiceOn()) return false;
     forceVoiceDay();
-    /* 떠다니는 줌 위젯 잔여 제거 */
-    var z = id('rk940Zoom'); if (z && z.parentNode) { try { z.parentNode.removeChild(z); S.zoomGone++; } catch (e0) {} }
     /* 검은 오버레이가 인라인으로 남아 있으면 지운다(방 안의 것만) */
     var root = id('rk104Root');
     if (root) {
       var st = root.style;
       if (st.backgroundColor && /rgb\(0, 0, 0\)|#000|black/i.test(st.backgroundColor)) { try { st.removeProperty('background-color'); S.voice.cleanUps++; } catch (e1) {} }
     }
-    ['rk848Call', 'rk816lRoom', 'rk828Bg', 'rk827Talk', 'rk848FaceBig'].forEach(function (k) {
-      var el = id(k); if (!el) return;
-      try { if (el.style && el.style.display && el.style.display !== 'none') { el.style.setProperty('display', 'none', 'important'); S.voice.cleanUps++; } } catch (e2) {}
-    });
     return true;
   }
   try {
@@ -62052,10 +62011,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     S.ticks++;
     try { voiceCleanup(); } catch (e1) { logErr('vr', e1); }
     try { headTick(); } catch (e2) { logErr('head', e2); }
-    /* 남아 있으면 지워 버릴 줌 버튼 */
+    /* 떠다니는 줌 버튼 위젯은 2027-01-02 생성 코드째 삭제 — 남아 있으면 지운다 */
     try {
       var z = id('rk940Zoom'); if (z && z.parentNode) { z.parentNode.removeChild(z); S.zoomGone++; }
-      var z2 = id('rk860ZoomCtl'); if (z2 && (inChat() || voiceOn()) && !z2.hidden) { z2.hidden = true; S.zoomGone++; }
     } catch (e3) {}
   }
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick(); } catch (eI) {}
@@ -62081,7 +62039,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         head: headState(),
         bridge: { runs: S.bridge.runs, last: S.bridge.last },
         zoomGone: S.zoomGone,
-        zoomVisible: (function () { try { return qa('#rk940Zoom, #rk860ZoomCtl').filter(function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; }).length; } catch (e) { return 0; } })()
+        zoomVisible: (function () { try { return qa('#rk940Zoom, #rk860ZoomCtl, #rk860sVfsZ, #rk845Zoom').filter(function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; }).length; } catch (e) { return 0; } })()
       };
     },
     tick: tick

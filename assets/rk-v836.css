@@ -20,10 +20,7 @@ html body #rk836Tow{
 html body #rk836Tow.is-on{ display:block; }
 
 /* 견인 연출 중 · 중앙 팝업 확 펴짐 중에는 대화방의 상시 레키 레이어/미니 카드를 숨긴다 */
-html body #rk816lRoom.rk836-tow-on #rk835AlphaLayer,
-html body #rk816lRoom.rk836-tow-on #rk816lCard{
-  opacity:0 !important; visibility:hidden !important;
-}
+
 
 html body #rk836Tow .rk836-rig{
   position:absolute; left:50%; top:0; width:255px; height:255px;

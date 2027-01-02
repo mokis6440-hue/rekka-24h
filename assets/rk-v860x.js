@@ -404,7 +404,7 @@
     try {
       var s = window.__talk && window.__talk.state;
       if (s && (s.rec || s.speaking)) return true;
-      var rm = id('rk816lRoom'); if (rm && rm.classList.contains('is-on')) return true;
+      if (H.classList.contains('rk104-on')) return true;
       if (H.getAttribute('data-rk848-call') === '1') return true;
       if (window.__talkVoiceActive === true) return true;
     } catch (e) {}
@@ -493,7 +493,7 @@
     try {
       if (inChat()) return true;
       if (H.getAttribute('data-rko') === 'voice') return true;
-      var rm = id('rk816lRoom'); if (rm && rm.classList.contains('is-on')) return true;
+      if (H.classList.contains('rk104-on')) return true;
     } catch (e) {}
     return false;
   }
@@ -618,18 +618,6 @@
         }
       }
     } catch (e0) {}
-    /* 2) 음성 대화방 상단 작은 아바타 (#rk816uAv) */
-    try {
-      var ua = id('rk816uAv');
-      if (ua && ua.parentNode) {
-        if (ua.getAttribute('src') !== REKKI_PNG) ua.setAttribute('src', REKKI_PNG);
-        if (!ua.parentNode.querySelector('video.rk860x-uav-v')) {
-          var uv = makeAvVideo('rk860x-uav-v', REKKI_WEBM);
-          ua.parentNode.appendChild(uv);
-          X.avVideos++;
-        }
-      }
-    } catch (e1) {}
     /* 3) 통화 바 아바타 (.rk848-fimg) */
     qa('img.rk848-fimg').forEach(function (im) {
       try {
@@ -788,7 +776,7 @@
   function countOldAvatars() {
     try {
       var n = 0;
-      qa('#bubbles img, #bubbles video, #rk816lRoom img, #rk816lRoom video, .rk848-fwrap img, .rk860g-ava img, .rk860w-ava img, .tr-chat-head img, .tr-appbar img').forEach(function (e) {
+      qa('#bubbles img, #bubbles video, .rk848-fwrap img, .rk860g-ava img, .rk860w-ava img, .tr-chat-head img, .tr-appbar img').forEach(function (e) {
         var s = e.getAttribute('src') || '';
         if (s && /rekki-avatar-blue|rekki-avatar-work|rekka-mascot|rekki-state-greet|rekki-3d-body\.png|rk-alpha-idle\.png/i.test(s) && vis(e)) n++;
       });

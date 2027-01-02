@@ -29,36 +29,8 @@
   try { window.__rk816xGps = null; } catch (e0) {}
 
   /* ══ ③ EL-LED 상태별 색 테마 ═══════════════════════════════════════════════════ */
-  function setLedTheme(name, why) {
-    var room = id('rk816lRoom');
-    if (!room) return false;
-    var prev = room.getAttribute('data-led-theme') || '';
-    if (prev !== name) {
-      room.setAttribute('data-led-theme', name);
-      X.ledTheme = name;
-      try { window.__rk816xLedLog = (window.__rk816xLedLog || []).concat([{ theme: name, why: why || '', at: now() }]).slice(-20); } catch (e1) {}
-    }
-    return true;
-  }
-  function autoLedTheme() {
-    var room = id('rk816lRoom');
-    if (!room) return;
-    if (now() < X.ledManualUntil) return;              /* 테스트·수동 고정 */
-    var st = {};
-    try { st = (T() && T().state) || {}; } catch (e0) {}
-    var view = st.view || 'home';
-    var th = 'default';
-    var loadingOn = X.loading;
-    if (now() < X.failUntil) th = 'fail';
-    else if (loadingOn) th = (X.multiRequestUntil > now()) ? 'multi' : 'loading';
-    else if (view === 'multi' || now() < X.multiRequestUntil) th = 'multi';
-    else if (view === 'youtube') th = 'media';
-    else if (view === 'route' || view === 'cctv' || view === 'gonow') th = 'map';
-    else if (view === 'home' && (st.speaking || st.rec)) th = 'default';
-    setLedTheme(th, 'auto:' + view);
-  }
-
-  /* ══ ③-b 무중단 오로라 로딩 — 흰 화면 번쩍임 제거 · 박스 없는 자막 ═══════════════ */
+  function setLedTheme() { return false; }   /* 옛 음성방(#rk816lRoom) EL-LED 테마 제거 */
+  function autoLedTheme() {}
   function cueLoading() {
     var al = id('appLoading'), lt = id('loadTitle'), ls = id('loadSub');
     if (!al) return;
@@ -86,16 +58,6 @@
       if (orig && orig !== cue) { if (ls.textContent !== orig) ls.textContent = orig; }
       else if (ls.textContent !== '잠시만 기다려 주세요') ls.textContent = '잠시만 기다려 주세요';
     }
-    /* «말로 다 한다» 방이 떠 있으면 박스 없는 자막에도 같은 안내 */
-    try {
-      if (window.__rk816s && typeof window.__rk816s.setSub === 'function') {
-        var room = id('rk816lRoom');
-        if (room && room.classList.contains('is-on')) {
-          var cur = window.__rk816s.state();
-          if (cur && cur.roomOn && (cur.lastAi || '') !== cue && !cur.lastAi) window.__rk816s.setSub(undefined, cue);
-        }
-      }
-    } catch (e2) {}
   }
   function watchLoading() {
     var al = id('appLoading');
@@ -118,23 +80,7 @@
     { re: /(지도|경로|길안내|길찾기|까지)/, kind: 'route', view: 'route', label: '🗺️ 경로 지도' },
     { re: /(요금표|계산서|견적|요금|계산기)/, kind: 'fee', view: 'fee', label: '🧾 표준 요금표' }
   ];
-  function ensureMiniTab() {
-    var room = id('rk816lRoom');
-    if (!room) return null;
-    var mt = id('rk816xMiniTab');
-    if (!mt) {
-      mt = document.createElement('button');
-      mt.type = 'button'; mt.id = 'rk816xMiniTab'; mt.hidden = true;
-      mt.setAttribute('aria-label', '1차 안내 미니탭 — 탭하면 100% 전체화면으로 열기');
-      mt.innerHTML = '<b id="rk816xMiniTabTx"></b><em>전체화면</em>';
-      room.appendChild(mt);
-      mt.addEventListener('click', function (e) {
-        try { e.preventDefault(); e.stopPropagation(); } catch (e0) {}
-        openMiniFull();
-      });
-    }
-    return mt;
-  }
+  function ensureMiniTab() { return null; }   /* 옛 음성방 전용 미니탭 제거 */
   function showMiniTab(label, info) {
     var mt = ensureMiniTab();
     if (!mt) return false;
@@ -154,7 +100,6 @@
     var t = T(); if (!t) return false;
     var view = MINI.view || 'youtube';
     hideMiniTab();
-    try { if (window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end(); } catch (e0) {}
     try {
       if (view === 'youtube' && MINI.q) t.openView('youtube', { query: MINI.q, raw: MINI.q });
       else t.openView(view, { raw: MINI.label || '' });
@@ -164,8 +109,7 @@
     return true;
   }
   function autoMiniTab() {
-    var room = id('rk816lRoom');
-    if (!room || !room.classList.contains('is-on')) { hideMiniTab(); return; }
+    if (!document.documentElement.classList.contains('rk104-on')) { hideMiniTab(); return; }
     var cur = {};
     try { cur = (window.__rk816s && window.__rk816s.state && window.__rk816s.state()) || {}; } catch (e0) {}
     var u = String(cur.lastUser || '').trim();
@@ -226,7 +170,6 @@
         var s = clean(text);
         if (s && s.length <= 40) {
           if (YT_RUN_RE.test(s)) {
-            try { if (window.__rk816lRoom && window.__rk816lRoom.end) window.__rk816lRoom.end(); } catch (e0a) {}
             try { t.openView('youtube', { query: s, raw: s }); } catch (e0b) {}   /* v837 — 검색어 없는 «유튜브보여줘»도 기본(최근 시청/최신 라이브 뉴스) 검색이 실제로 돌게 query 전달 */
             try { if (t.applyExpandViewCmd) t.applyExpandViewCmd({}, s); } catch (e0c) {}
             try { window.__rk816xYtFull = { text: s, full: true, at: now() }; } catch (e0d) {}

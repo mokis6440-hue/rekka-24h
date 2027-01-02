@@ -67,18 +67,12 @@
   function voiceCleanup() {
     if (!voiceOn()) return false;
     forceVoiceDay();
-    /* 떠다니는 줌 위젯 잔여 제거 */
-    var z = id('rk940Zoom'); if (z && z.parentNode) { try { z.parentNode.removeChild(z); S.zoomGone++; } catch (e0) {} }
     /* 검은 오버레이가 인라인으로 남아 있으면 지운다(방 안의 것만) */
     var root = id('rk104Root');
     if (root) {
       var st = root.style;
       if (st.backgroundColor && /rgb\(0, 0, 0\)|#000|black/i.test(st.backgroundColor)) { try { st.removeProperty('background-color'); S.voice.cleanUps++; } catch (e1) {} }
     }
-    ['rk848Call', 'rk816lRoom', 'rk828Bg', 'rk827Talk', 'rk848FaceBig'].forEach(function (k) {
-      var el = id(k); if (!el) return;
-      try { if (el.style && el.style.display && el.style.display !== 'none') { el.style.setProperty('display', 'none', 'important'); S.voice.cleanUps++; } } catch (e2) {}
-    });
     return true;
   }
   try {
@@ -203,10 +197,9 @@
     S.ticks++;
     try { voiceCleanup(); } catch (e1) { logErr('vr', e1); }
     try { headTick(); } catch (e2) { logErr('head', e2); }
-    /* 남아 있으면 지워 버릴 줌 버튼 */
+    /* 떠다니는 줌 버튼 위젯은 2027-01-02 생성 코드째 삭제 — 남아 있으면 지운다 */
     try {
       var z = id('rk940Zoom'); if (z && z.parentNode) { z.parentNode.removeChild(z); S.zoomGone++; }
-      var z2 = id('rk860ZoomCtl'); if (z2 && (inChat() || voiceOn()) && !z2.hidden) { z2.hidden = true; S.zoomGone++; }
     } catch (e3) {}
   }
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick(); } catch (eI) {}
@@ -232,7 +225,7 @@
         head: headState(),
         bridge: { runs: S.bridge.runs, last: S.bridge.last },
         zoomGone: S.zoomGone,
-        zoomVisible: (function () { try { return qa('#rk940Zoom, #rk860ZoomCtl').filter(function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; }).length; } catch (e) { return 0; } })()
+        zoomVisible: (function () { try { return qa('#rk940Zoom, #rk860ZoomCtl, #rk860sVfsZ, #rk845Zoom').filter(function (e) { var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; }).length; } catch (e) { return 0; } })()
       };
     },
     tick: tick

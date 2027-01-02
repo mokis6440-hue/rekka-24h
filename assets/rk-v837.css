@@ -182,8 +182,7 @@ html body #rk837RoomCard .rk837-cb-num{ font-size:15.5px; }
 html body #rk837RoomCard .rk837-cb-title{ font-size:14.5px; }
 
 /* 음성방 카드가 떠 있는 동안 하단 자막·힌트 겹침 숨김 (방 닫히면 JS 가 클래스 제거) */
-html body #rk816lRoom.rk837-room-card-on .rk816s-sub,
-html body #rk816lRoom.rk837-room-card-on .rk816s-hints{ display:none !important; }
+
 @media (max-height:640px){
   html body #rk837RoomCard{ bottom:max(74px, calc(env(safe-area-inset-bottom,0px) + 68px)); max-height:50vh; padding:8px 10px 10px; gap:6px; }
   html body #rk837RoomCard .rk837-call-btn{ min-height:52px; font-size:18px; }
@@ -195,8 +194,7 @@ html body #rk816lRoom.rk837-room-card-on .rk816s-hints{ display:none !important;
 @media (prefers-color-scheme: dark){
   html body #rk837Sheet{ background:linear-gradient(180deg,#0a1c30 0%,#071626 100%) !important; color:#e0f2fe; }
   html body #rk837Sheet .rk837-sh-hd{ background:linear-gradient(120deg,#062a4d 0%,#0a3f76 55%,#0b6aa8 100%); }
-  html body #rk837Sheet .rk837-guide,
-  html body #rk837Sheet .rk837-count-card{ background:rgba(255,255,255,.08); border-color:rgba(125,211,252,.38); box-shadow:none; }
+  html body #rk837Sheet .rk837-guide, html body #rk837Sheet .rk837-count-card{ background:rgba(255,255,255,.08); border-color:rgba(125,211,252,.38); box-shadow:none; }
   html body #rk837Sheet .rk837-gstep > div b{ color:#e0f2fe; }
   html body #rk837Sheet .rk837-gstep > div em{ color:#9fc3e4; }
   html body #rk837Sheet .rk837-guide-line{ background:rgba(14,165,233,.16); border-color:rgba(125,211,252,.6); color:#bae6fd; }

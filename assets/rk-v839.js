@@ -26,40 +26,7 @@
      ① 음성방 «↓ 더 보기» 알약 겹침 0 — 하단 전용 패딩 줄
      ══════════════════════════════════════════════════════════════════════════ */
   var VM = { runs: 0, gap: null, fixed: 0, reserve: 19 };   /* padding-bottom 13→32(+19) 와 짝 — 총 높이는 그대로 */
-  function vmFix() {
-    var sub = id('rk816sSub'), sc = id('rk816yScroll'), dn = id('rk816yDown');
-    if (!sub || !sc) return;
-    var more = sub.classList.contains('rk816y-more');
-    var cur = sc.style.maxHeight || '';
-    /* rk-v816y.layout() 가 새로 넣은 기준값(base)을 추적 */
-    if (cur && cur !== sc.__rk839Applied) { sc.__rk839Base = parseFloat(cur) || 0; }
-    var base = sc.__rk839Base || parseFloat(cur) || 0;
-    if (more) {
-      if (base > 46) {
-        var want = Math.round(base - VM.reserve);
-        var ws = want + 'px';
-        if (sc.style.maxHeight !== ws) { sc.style.maxHeight = ws; sc.__rk839Applied = ws; VM.fixed++; }
-      }
-      if (dn) {
-        var dr = dn.getBoundingClientRect(), sr = sc.getBoundingClientRect();
-        var gap = Math.round(dr.top - sr.bottom);
-        VM.gap = gap;
-        /* 실측 겹침이 남으면 그만큼 더 줄인다 */
-        if (gap < 2 && sr.height > 34) {
-          var nw = Math.max(30, Math.round(sr.height - (2 - gap) - 1));
-          sc.style.maxHeight = nw + 'px'; sc.__rk839Applied = nw + 'px'; VM.fixed++;
-        }
-      }
-    } else {
-      VM.gap = null;
-      if (sc.__rk839Applied) {
-        if (base > 0) sc.style.maxHeight = Math.round(base) + 'px';
-        sc.__rk839Applied = '';
-      }
-    }
-    VM.runs++;
-    try { window.__rk839More = { more: more, gap: VM.gap, runs: VM.runs, fixed: VM.fixed }; } catch (e0) {}
-  }
+  function vmFix() {}   /* 옛 음성방(#rk816lRoom) «↓ 더 보기» 패딩 보정 제거 */
 
   /* ══════════════════════════════════════════════════════════════════════════
      ② 유튜브 1/2/3분할 화면자동맞춤 (레이아웃: col · row · t1b2 · one)
@@ -249,17 +216,7 @@
      ④ 음성방 상단 — 경고 표시 중에는 일반 정보 숨김(겹침 0 · 경고 우선)
      ══════════════════════════════════════════════════════════════════════════ */
   var VR = { warn: false, infoTop: null, alertTop: null };
-  function voiceTopTick() {
-    var room = id('rk816lRoom');
-    if (!room || !room.classList.contains('is-on')) { VR.warn = false; return; }
-    var al = id('rk831Alert');
-    var warn = !!(al && !al.hidden);
-    if (room.classList.contains('rk839-warn') !== warn) room.classList.toggle('rk839-warn', warn);
-    VR.warn = warn;
-    var inf = id('rk831Info');
-    if (inf && !inf.hidden) VR.infoTop = Math.round(inf.getBoundingClientRect().top);
-    if (warn && al) VR.alertTop = Math.round(al.getBoundingClientRect().top);
-  }
+  function voiceTopTick() { VR.warn = false; }   /* 옛 음성방(#rk816lRoom) 상단 정보·경고 정리 제거 */
 
   /* ══════════════════════════════════════════════════════════════════════════
      ⑤ 경로·지도 — 상단 한 줄 슬림 · 투명 레키 핀 통일

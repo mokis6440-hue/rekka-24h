@@ -35,40 +35,17 @@ html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane.tr-chat{
   --rk71-soft: #f2f4f6;
   --rk71-line: #eef0f3;
 }
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane::before,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane::after{
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane::before, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane::after{
   display: none !important; content: none !important; background: none !important;
 }
 html.rk71-min body{ background: #ffffff !important; }
 
 /* 기존 대화방 장식·배지 레이어 숨김 (기능은 DOM 에 그대로 남아 있음) */
-html.rk71-min #chatPane#chatPane > #rk849Sky,
-html.rk71-min #chatPane#chatPane > #talkWx,
-html.rk71-min #chatPane#chatPane > .tr-chat-head,
-html.rk71-min #chatPane#chatPane > #rk848Call,
-html.rk71-min #chatPane#chatPane > #foam,
-html.rk71-min #chatPane#chatPane > #livePrev,
-html.rk71-min #chatPane#chatPane > #attachRow,
-html.rk71-min #chatPane#chatPane > #fontBadge,
-html.rk71-min #chatPane#chatPane > #voiceFallbackBar,
-html.rk71-min #chatPane#chatPane > #zeroBar,
-html.rk71-min #chatPane#chatPane > #folderArc,
-html.rk71-min #chatPane#chatPane > #rkListenWave,
-html.rk71-min #chatPane#chatPane > #rkDoneWave,
-html.rk71-min #chatPane#chatPane > #rk849HistBtn,
-html.rk71-min #chatPane#chatPane > #rk852Stack{
+html.rk71-min #chatPane#chatPane > #rk849Sky, html.rk71-min #chatPane#chatPane > #talkWx, html.rk71-min #chatPane#chatPane > .tr-chat-head, html.rk71-min #chatPane#chatPane > #rk848Call, html.rk71-min #chatPane#chatPane > #foam, html.rk71-min #chatPane#chatPane > #livePrev, html.rk71-min #chatPane#chatPane > #attachRow, html.rk71-min #chatPane#chatPane > #fontBadge, html.rk71-min #chatPane#chatPane > #voiceFallbackBar, html.rk71-min #chatPane#chatPane > #zeroBar, html.rk71-min #chatPane#chatPane > #folderArc, html.rk71-min #chatPane#chatPane > #rkListenWave, html.rk71-min #chatPane#chatPane > #rkDoneWave, html.rk71-min #chatPane#chatPane > #rk849HistBtn, html.rk71-min #chatPane#chatPane > #rk852Stack{
   display: none !important;
 }
 /* 대화방 밖에 떠 있던 상태 알약·투명 모션·플로팅 버튼 (미니멀 80/15/5 에서 제거) */
-html.rk71-min #rk860gPill,
-html.rk71-min #rk860iStage,
-html.rk71-min #rk860wRecPill,
-html.rk71-min #rk824Fab,
-html.rk71-min #rk817Rekki,
-html.rk71-min #rk856Status,
-html.rk71-min #rk855Stage,
-html.rk71-min #rk855Mini,
-html.rk71-min #rk855Reply{
+html.rk71-min #rk860gPill, html.rk71-min #rk860iStage, html.rk71-min #rk860wRecPill, html.rk71-min #rk817Rekki, html.rk71-min #rk856Status, html.rk71-min #rk855Stage, html.rk71-min #rk855Mini, html.rk71-min #rk855Reply{
   display: none !important;
 }
 
@@ -179,10 +156,7 @@ html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles > .tr-msg.sys{
 html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #bubbles > .tr-qchips{ display: none !important; }
 
 /* 아바타 — 레키 하나만 깔끔하게 (기존 겹친 아바타·영상·링 제거) */
-html.rk71-min #chatPane #bubbles .tr-msg.ai .rk842-avring,
-html.rk71-min #chatPane #bubbles .tr-msg.ai .rk848-eav,
-html.rk71-min #chatPane #bubbles .tr-msg.ai video.tr-av,
-html.rk71-min #chatPane #bubbles .tr-msg.ai .rk836-av-vid{
+html.rk71-min #chatPane #bubbles .tr-msg.ai .rk842-avring, html.rk71-min #chatPane #bubbles .tr-msg.ai .rk848-eav, html.rk71-min #chatPane #bubbles .tr-msg.ai video.tr-av, html.rk71-min #chatPane #bubbles .tr-msg.ai .rk836-av-vid{
   display: none !important;
 }
 html.rk71-min #chatPane #bubbles .tr-msg.ai img.tr-av{
@@ -338,8 +312,7 @@ html.rk71-min #chatPane .rk71-card:not(.is-front) .rk71-card-tx{ opacity: 0; }
 
 /* 카드 종류별 15% 포인트 색 */
 html.rk71-min #chatPane .rk71-card[data-kind="fee"] .rk71-card-ico{ background: #e8f2ff; color: #1b84ff; }
-html.rk71-min #chatPane .rk71-card[data-kind="consent"] .rk71-card-ico,
-html.rk71-min #chatPane .rk71-arc-item[data-kind="consent"] .rk71-card-ico{ background: #e7f8f1; color: #0e9f6e; }
+html.rk71-min #chatPane .rk71-card[data-kind="consent"] .rk71-card-ico, html.rk71-min #chatPane .rk71-arc-item[data-kind="consent"] .rk71-card-ico{ background: #e7f8f1; color: #0e9f6e; }
 html.rk71-min #chatPane .rk71-card[data-kind="consent"] .rk71-card-ico{ background: #e7f8f1; color: #0e9f6e; }
 html.rk71-min #chatPane .rk71-card[data-kind="estimate"] .rk71-card-ico{ background: #fff3e5; color: #e67e22; }
 html.rk71-min #chatPane .rk71-card[data-kind="photo"] .rk71-card-ico{ background: #f1ecff; color: #7c5cfc; }
@@ -395,8 +368,7 @@ html.rk71-min #chatPane .rk71-doc-h{
   margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #6b7280; letter-spacing: -.1px;
 }
 html.rk71-min #chatPane .rk71-tbl{ width: 100%; border-collapse: collapse; }
-html.rk71-min #chatPane .rk71-tbl th,
-html.rk71-min #chatPane .rk71-tbl td{
+html.rk71-min #chatPane .rk71-tbl th, html.rk71-min #chatPane .rk71-tbl td{
   padding: 9px 6px; border-bottom: 1px solid #f1f3f5; text-align: left;
   font-size: 14.5px; vertical-align: middle;
 }
@@ -504,12 +476,7 @@ html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top{
   background: transparent !important; background-image: none !important;
   border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
 }
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk816sTools,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-btns,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk816sPlusMenu,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar > #rk855Mist,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk856CallMin,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #gkbBackBtn{
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk816sTools, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-btns, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk816sPlusMenu, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar > #rk855Mist, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk856CallMin, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #gkbBackBtn{
   display: none !important;
 }
 
@@ -545,11 +512,7 @@ html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-typewrap:
   border-color: #bcd9ff !important;
   box-shadow: 0 0 0 3px rgba(27, 132, 255, .10) !important;
 }
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #chatGalleryInput,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk851Ph,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk860vRekki,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #typePh,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #gkbCaret{
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #chatGalleryInput, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk851Ph, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #rk860vRekki, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #typePh, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #gkbCaret{
   display: none !important;
 }
 html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar #textInput.tr-text{
@@ -587,16 +550,14 @@ html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   z-index: 1 !important;
 }
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::before, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice::after{
   display: none !important; content: none !important; animation: none !important;
 }
 html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice svg{
   width: 20px !important; height: 20px !important; color: #ffffff !important;
   stroke: #ffffff !important; filter: none !important; pointer-events: none !important;
 }
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice .rk841-led,
-html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice #rk855MicDot{
+html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice .rk841-led, html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice #rk855MicDot{
   display: none !important;
 }
 html.rk71-min body #talkRoot#talkRoot #chatPane#chatPane #inputBar .tr-bar-top #rk816sVoiceBtn.rk816s-voice[data-rk854-mic="listen"]{
@@ -743,9 +704,7 @@ html.rk71-min #chatPane .rk71-toast.is-on{ opacity: 1; transform: translate(-50%
   html.rk71-min #chatPane .rk71-plus-item{ font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce){
-  html.rk71-min #chatPane *,
-  html.rk71-min #chatPane *::before,
-  html.rk71-min #chatPane *::after{
+  html.rk71-min #chatPane *, html.rk71-min #chatPane *::before, html.rk71-min #chatPane *::after{
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;

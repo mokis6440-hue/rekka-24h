@@ -15,13 +15,7 @@
    ① 바로출동 + 멀티 2/3 통합 화면
    ══════════════════════════════════════════════════════════════════════════════ */
 /* 멀티 2/3(통합 바로출동 임베드) — 멀티 자체 머리줄·스와이프 바·화살표·타일 캡(중복 «바로출동 지도»·«6분할 CCTV ›»·«내 위치 전송·바로 출동»·«전국 관제»·«⤢»)을 남김없이 숨긴다 */
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .tr-mm-head,
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #rk820Swipe,
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .rk820-edge,
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #rk820SwipeHint,
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .tr-mm-note,
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #mmGrid .tr-mm-cap,
-html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #mmGrid { display:none !important; }
+html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .tr-mm-head, html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #rk820Swipe, html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .rk820-edge, html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #rk820SwipeHint, html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi .tr-mm-note, html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #mmGrid .tr-mm-cap, html.rk840-emb body .tr-root[data-view="multi"] .tr-view-multi #mmGrid{ display:none !important; }
 
 /* 통합 화면 양옆 작은 ‹ › 버튼 — 지도 드래그와 충돌하지 않는 가장자리 화살표 */
 html body #goNow .rk840-side{
@@ -85,10 +79,7 @@ html body #goNow.dv-on .dv-navbtn svg{ width:18px; height:18px; }
    ══════════════════════════════════════════════════════════════════════════════ */
 /* 상단 바 — [홈] · 홈 · [스마트] · [새로고침] (밝은 유리 알약) */
 html[data-rko="home"] #trAppbar{ gap:6px !important; padding:3px 8px !important; }
-html[data-rko="home"] #trAppbar .tr-homebtn,
-html[data-rko="home"] #trAppbar #rkOCrumb,
-html[data-rko="home"] #trAppbar #uiModeBtn,
-html[data-rko="home"] #trAppbar #refreshBtn{
+html[data-rko="home"] #trAppbar .tr-homebtn, html[data-rko="home"] #trAppbar #rkOCrumb, html[data-rko="home"] #trAppbar #uiModeBtn, html[data-rko="home"] #trAppbar #refreshBtn{
   height:34px !important; border-radius:13px !important;
   background:linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.66) 100%) !important;
   border:1px solid rgba(255,255,255,.98) !important;
@@ -134,11 +125,9 @@ html body #talkRoot .rk816s-callwrap .rk816s-call-24{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 2px 5px rgba(18,128,90,.10) !important;
 }
 html body #talkRoot .rk816s-callwrap .rk816s-call-24 i{ width:6.5px !important; height:6.5px !important; background:#22c55e !important; box-shadow:0 0 0 2.5px rgba(34,197,94,.20), 0 0 6px rgba(34,197,94,.55) !important; }
-html body #talkRoot .rk816s-callwrap .rk816s-call-sep,
-html body #talkRoot .rk816s-callwrap .rk823-allsep{ width:1px !important; height:18px !important; background:rgba(23,49,83,.13) !important; box-shadow:none !important; margin:0 6px !important; flex:0 0 auto; }
+html body #talkRoot .rk816s-callwrap .rk816s-call-sep, html body #talkRoot .rk816s-callwrap .rk823-allsep{ width:1px !important; height:18px !important; background:rgba(23,49,83,.13) !important; box-shadow:none !important; margin:0 6px !important; flex:0 0 auto; }
 /* [접수 ›] · [▦ 전체] — 같은 칩/배지 버튼으로 통일 (연한 네이비/화이트 칩) */
-html body #talkRoot .rk816s-callwrap .rk816s-call-go,
-html body #talkRoot .rk816s-callwrap .rk823-allbtn{
+html body #talkRoot .rk816s-callwrap .rk816s-call-go, html body #talkRoot .rk816s-callwrap .rk823-allbtn{
   flex:0 0 auto; display:inline-flex !important; align-items:center; justify-content:center; gap:3px;
   height:34px !important; padding:0 11px !important; margin:0 !important;
   border-radius:17px !important;
@@ -162,8 +151,7 @@ html.rko-home-full .tr-root[data-view="home"]{
   html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap{ height:36px !important; top:22px !important; }
   html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-ic{ width:28px !important; height:28px !important; }
   html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-ic svg{ width:13px !important; height:13px !important; }
-  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-go,
-  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk823-allbtn{ height:28px !important; border-radius:14px !important; }
+  html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-go, html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk823-allbtn{ height:28px !important; border-radius:14px !important; }
   html body #talkRoot .tr-view[data-view="home"] .tr-pf > .rk816s-callwrap .rk816s-call-24{ height:20px !important; }
 }
 html[data-rko="home"] #pfStage .tr-pf-top{ min-height:18px; }
@@ -234,8 +222,7 @@ html[data-rko="home"] #inputBar .tr-typewrap > .tr-text{
 }
 html[data-rko="home"] #inputBar .tr-typewrap > .tr-text::placeholder{ font-size:14px !important; color:#7c8ea5 !important; font-weight:600 !important; }
 html[data-rko="home"] #inputBar .tr-typewrap > .tr-typeph{ font-size:14px !important; color:#7c8ea5 !important; }
-html[data-rko="home"] #inputBar .rk816s-voice,
-html[data-rko="home"] #inputBar #rk816sVoiceBtn{
+html[data-rko="home"] #inputBar .rk816s-voice, html[data-rko="home"] #inputBar #rk816sVoiceBtn{
   width:46px !important; height:46px !important; min-width:46px !important; border-radius:50% !important;
   background:linear-gradient(145deg,#1f3b63 0%,#173145 52%,#173125 100%) !important;
   border:1px solid rgba(255,255,255,.22) !important;
@@ -253,8 +240,7 @@ html[data-rko="home"] #inputBar .tr-bar-btns > button{
   padding:0 6px !important; font-size:12.5px !important; font-weight:900 !important; letter-spacing:-.4px !important; white-space:nowrap !important;
   line-height:1.1 !important;
 }
-html[data-rko="home"] #inputBar #photoBtn.tr-ibtn,
-html[data-rko="home"] #inputBar #contBtn.tr-contbtn{
+html[data-rko="home"] #inputBar #photoBtn.tr-ibtn, html[data-rko="home"] #inputBar #contBtn.tr-contbtn{
   color:#0f2238 !important;
   background:linear-gradient(180deg,#ffffff 0%,#f1f8ff 100%) !important;
   border:1px solid rgba(23,49,83,.10) !important;
@@ -297,8 +283,7 @@ html[data-rko="home"] #rk840Handle{ display:block; }
     background:linear-gradient(180deg,#1a2c46 0%,#12203a 100%) !important; color:#f1f8ff !important; border-color:rgba(120,150,190,.4) !important;
   }
   html[data-rko="home"] #inputBar #photoBtn .tr-ibtn-lb{ color:#f1f8ff !important; }
-  html[data-rko="home"] #trAppbar .tr-homebtn, html[data-rko="home"] #trAppbar #rkOCrumb,
-  html[data-rko="home"] #trAppbar #uiModeBtn, html[data-rko="home"] #trAppbar #refreshBtn{
+  html[data-rko="home"] #trAppbar .tr-homebtn, html[data-rko="home"] #trAppbar #rkOCrumb, html[data-rko="home"] #trAppbar #uiModeBtn, html[data-rko="home"] #trAppbar #refreshBtn{
     background:linear-gradient(180deg, rgba(24,42,66,.92), rgba(15,28,46,.78)) !important;
     border-color:rgba(120,150,190,.45) !important; color:#e8f2ff !important;
   }
@@ -307,8 +292,7 @@ html[data-rko="home"] #rk840Handle{ display:block; }
     background:linear-gradient(180deg, rgba(22,38,60,.92), rgba(14,26,44,.78)) !important; border-color:rgba(120,150,190,.45) !important;
   }
   html body #talkRoot .rk816s-callwrap .rk816s-call-num{ color:#f1f8ff !important; }
-  html body #talkRoot .rk816s-callwrap .rk816s-call-go,
-  html body #talkRoot .rk816s-callwrap .rk823-allbtn{ color:#e8f2ff !important; background:rgba(255,255,255,.12) !important; }
+  html body #talkRoot .rk816s-callwrap .rk816s-call-go, html body #talkRoot .rk816s-callwrap .rk823-allbtn{ color:#e8f2ff !important; background:rgba(255,255,255,.12) !important; }
   html body #talkRoot .rk816s-callwrap .rk816s-call-24{ background:rgba(16,185,129,.22) !important; color:#a7f3d0 !important; }
   html body #rk840Eq{ background:rgba(20,34,54,.6) !important; border-color:rgba(120,150,190,.4) !important; }
   html body #rk840Eq i{ background:linear-gradient(180deg,#8ec5ff 0%,#3b82f6 100%) !important; }
@@ -365,8 +349,7 @@ html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media{
   flex:0 0 auto !important; width:100% !important; height:auto !important;
   aspect-ratio:16 / 9 !important; min-height:0 !important; overflow:hidden; position:relative; display:block;
 }
-html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media video,
-html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media .tr-cctv-img{
+html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media video, html body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-media .tr-cctv-img{
   position:absolute !important; inset:0 !important; width:100% !important; height:100% !important;
   object-fit:cover !important; object-position:center center !important; background:#0b1220 !important;
 }
@@ -421,8 +404,7 @@ html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile > .tr-cctv-media{
   flex:0 0 auto !important; width:100% !important; height:auto !important; aspect-ratio:16 / 9 !important; min-height:0 !important;
   border-radius:0 !important; overflow:hidden !important;
 }
-html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile video,
-html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile .tr-cctv-img{
+html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile video, html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile .tr-cctv-img{
   object-fit:cover !important; object-position:center center !important;
 }
 html body #rk826Fs .rk826-fs-top > .tr-cctv-card.rk826-fs-tile::before{ display:none !important; }   /* 블러 배경 레이어가 캡션을 가리지 않게 */
@@ -543,25 +525,12 @@ html body .ct-cam-toast{ white-space:nowrap !important; max-width:calc(100% - 16
 @media (max-width:380px){ html body .ct-cam-toast{ font-size:10.5px !important; padding:8px 11px !important; } }
 
 /* 음성방 상단 일몰·물때 — 왼쪽 2줄 → «✦ 말로 다 한다» 바로 아래 우측 한쪽 · 콤팩트 투명 · 우측 정렬 */
-html body #rk816lRoom #rk831Bg .rk831-info{
-  top:46px !important; left:auto !important; right:10px !important;
-  max-width:64% !important; min-height:0 !important;
-  justify-content:flex-end !important;
-  text-align:right !important;
-  font-size:10px !important; line-height:1.32 !important; letter-spacing:-.25px !important;
-  padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important;
-}
-html body #rk816lRoom #rk831Bg .rk831-info.is-off{ font-size:9.5px !important; }
-html body #rk816lRoom.rk839-warn #rk831Bg .rk831-info{ display:none !important; }
+
+
+
 /* 일몰·물때가 «말로 다 한다» 바로 아래 우측 두 줄을 차지하므로 자막 박스는 그 아래부터(하늘·바다 배경 넓게) */
-html body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub,
-html.rk-big body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub{
-  top:calc(env(safe-area-inset-top, 0px) + 80px) !important;
-}
-@media (max-width:360px){
-  html body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub,
-  html.rk-big body #rk816lRoom.rk831-on:not(.rk839-warn) #rk816sSub{ top:calc(env(safe-area-inset-top, 0px) + 82px) !important; }
-}
+
+
 
 /* 중복 [6분할 CCTV ›] 상단 버튼 숨김(아래 스와이프 바에 1개만) */
 html body #mmAddPane[data-rk840dup="1"]{ display:none !important; }

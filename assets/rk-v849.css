@@ -123,8 +123,7 @@
   animation: rk849Drift var(--d, 120s) linear infinite; animation-delay: var(--dl, 0s);
   will-change: transform;
 }
-#rk849Sky .rk849-cloud::before,
-#rk849Sky .rk849-cloud::after{
+#rk849Sky .rk849-cloud::before, #rk849Sky .rk849-cloud::after{
   content: ''; position: absolute; border-radius: 50%; background: var(--cc, rgba(255,255,255,.88));
 }
 #rk849Sky .rk849-cloud::before{ left: 16%; top: calc(var(--h, 22px) * -.62); width: calc(var(--w, 84px) * .44); height: calc(var(--h, 22px) * 1.32); }
@@ -222,33 +221,21 @@ html[data-rk846-theme="night"] #rk849Sky[data-sky="sunset"] .rk849-sky-grad{ fil
 /* ──────────────────────────────────────────────────────────────────────────────
    [1-2] 상단 «일몰 · 만조» 정보 줄 (.rk831-info) — 2줄로 꺾이던 것 → 1줄 깔끔 정렬
    ────────────────────────────────────────────────────────────────────────────── */
-html body #rk816lRoom #rk831Bg .rk831-info,
-html body #rk831Bg .rk831-info{
-  display: block !important; min-height: 0 !important;
-  left: 10px !important; right: 10px !important; max-width: calc(100% - 20px) !important;
-  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
-  font-size: 9.5px !important; line-height: 1.45 !important; letter-spacing: -.35px !important;
-  text-align: left !important; word-break: keep-all !important;
-  padding: 0 !important;
-}
-html body #rk816lRoom #rk831Bg .rk831-info.is-off{ font-size: 9px !important; }
-@media (max-width: 380px){
-  html body #rk816lRoom #rk831Bg .rk831-info{ font-size: 9px !important; letter-spacing: -.45px !important; }
-}
+
+
+
 
 /* ──────────────────────────────────────────────────────────────────────────────
    [2] 말 모드(연속 음성) — 최신 질문·답변 1세트만 크고 또렷하게 + [기록] 유리 버튼
    ────────────────────────────────────────────────────────────────────────────── */
 html[data-rk849-live="1"] #bubbles > .tr-msg{ display: none !important; }
-html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-lu,
-html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-la{ display: flex !important; }
+html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-lu, html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-la{ display: flex !important; }
 html[data-rk849-live="1"] #bubbles{
   justify-content: center !important; gap: 10px !important;
   padding-top: 46px !important; padding-bottom: 14px !important;
   scroll-behavior: auto !important;
 }
-html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-lu > .tr-bub,
-html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-la > .tr-bub{
+html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-lu > .tr-bub, html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-la > .tr-bub{
   padding: 13px 17px !important;
   box-shadow: 0 10px 26px -12px rgba(14,116,180,.50), 0 2px 6px rgba(14,116,180,.10) !important;
 }
@@ -264,28 +251,13 @@ html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-la > .rk848-eav{ width: 28px 
 html[data-rk849-live="1"] #bubbles > .tr-msg.rk849-la > .tr-bub{ max-width: calc(100% - 36px) !important; }
 
 /* 글씨 크기 3단계(v847) 위에 한 단계 더 — 최신 1세트 «크고 또렷하게» */
-html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub,
-html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub > span,
-html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub a,
-html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub,
-html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub > span,
-html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub a{
+html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub, html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub > span, html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub a, html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub, html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub > span, html[data-rk849-live="1"][data-rk847-txt="sm"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub a{
   font-size: calc(15px * var(--chat-scale, 1)) !important; line-height: 1.48 !important;
 }
-html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub,
-html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub > span,
-html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub a,
-html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub,
-html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub > span,
-html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub a{
+html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub, html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub > span, html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub a, html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub, html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub > span, html[data-rk849-live="1"][data-rk847-txt="md"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub a{
   font-size: calc(17.5px * var(--chat-scale, 1)) !important; line-height: 1.48 !important;
 }
-html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub,
-html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub > span,
-html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub a,
-html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub,
-html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub > span,
-html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub a{
+html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub, html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub > span, html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-lu > .tr-bub a, html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub, html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub > span, html[data-rk849-live="1"][data-rk847-txt="lg"] body #talkRoot #chatPane #bubbles > .tr-msg.rk849-la > .tr-bub a{
   font-size: calc(22px * var(--chat-scale, 1)) !important; line-height: 1.46 !important;
 }
 
@@ -315,7 +287,7 @@ html[data-rk846-theme="night"] #rk849HistBtn{
 #rk849HistSheet.is-on{ display: flex; }
 /* 시트가 떠 있는 동안 아래 입력 독·떠 있는 마이크 버튼(#rk824Fab · 최상위 z)·안내 토스트(#rk845Toast z9999)는 숨김(시트 위 겹침 0) */
 html[data-rk849-hist="1"] #inputBar{ visibility: hidden !important; }
-html[data-rk849-hist="1"] body #rk824Fab.rk824-fab{ display: none !important; }
+
 html[data-rk849-hist="1"] body #rk845Toast{ display: none !important; }
 #rk849HistSheet .rk849-hist-card{
   position: relative; width: 100%; height: 100%; display: flex; flex-direction: column;
@@ -397,20 +369,16 @@ html[data-rko="home"][data-rk846-theme="night"] body #rk849HistSheet .tr-msg.ai 
   background: #1d3252 !important; color: #f8fafc !important; border-color: rgba(56,189,248,.46) !important;
 }
 html[data-rko="home"][data-rk846-theme="night"] body #rk849HistSheet .tr-msg.ai > .tr-bub > span{ color: #f8fafc !important; }
-html[data-rk847-txt="sm"] #rk849HistSheet .tr-msg > .tr-bub,
-html[data-rk847-txt="sm"] #rk849HistSheet .tr-msg > .tr-bub > span{ font-size: calc(13.5px * var(--chat-scale, 1)) !important; line-height: 1.45 !important; }
-html[data-rk847-txt="md"] #rk849HistSheet .tr-msg > .tr-bub,
-html[data-rk847-txt="md"] #rk849HistSheet .tr-msg > .tr-bub > span{ font-size: calc(15.5px * var(--chat-scale, 1)) !important; line-height: 1.5 !important; }
-html[data-rk847-txt="lg"] #rk849HistSheet .tr-msg > .tr-bub,
-html[data-rk847-txt="lg"] #rk849HistSheet .tr-msg > .tr-bub > span{ font-size: calc(18.5px * var(--chat-scale, 1)) !important; line-height: 1.5 !important; }
+html[data-rk847-txt="sm"] #rk849HistSheet .tr-msg > .tr-bub, html[data-rk847-txt="sm"] #rk849HistSheet .tr-msg > .tr-bub > span{ font-size: calc(13.5px * var(--chat-scale, 1)) !important; line-height: 1.45 !important; }
+html[data-rk847-txt="md"] #rk849HistSheet .tr-msg > .tr-bub, html[data-rk847-txt="md"] #rk849HistSheet .tr-msg > .tr-bub > span{ font-size: calc(15.5px * var(--chat-scale, 1)) !important; line-height: 1.5 !important; }
+html[data-rk847-txt="lg"] #rk849HistSheet .tr-msg > .tr-bub, html[data-rk847-txt="lg"] #rk849HistSheet .tr-msg > .tr-bub > span{ font-size: calc(18.5px * var(--chat-scale, 1)) !important; line-height: 1.5 !important; }
 #rk849HistSheet .tr-msg > .tr-bub .tr-bub-eq{ display: none !important; }
 
 /* ──────────────────────────────────────────────────────────────────────────────
    [3] 공지사항 TV(#reelWrap) — 평소 작은 스피커 아이콘 1개 · 터치 시 슬림 세로 볼륨 막대
    ────────────────────────────────────────────────────────────────────────────── */
 /* 예전 두꺼운 파란 세로 막대(#musicBar) · 오른쪽 원형 스피커(#volBar) → 공지 TV 에선 숨김 */
-html[data-rko="reel"] #musicBar,
-html[data-rko="reel"] #volBar{ display: none !important; }
+html[data-rko="reel"] #musicBar, html[data-rko="reel"] #volBar{ display: none !important; }
 
 #rk849TvVol{
   position: absolute; top: 8px; right: 8px; z-index: 9;
@@ -494,8 +462,7 @@ html body #talkRoot #bubbles .tr-msg.user.rk849-photorow{ display: none !importa
     display: block !important; font-size: 17px !important; line-height: 1 !important;
   }
   /* 확인(한 번 더 누르면 새로고침) 상태 — 알약 + «확인» 글씨 그대로 (테마 유리 그라데이션보다 우선) */
-  html[data-rko="home"] body #talkRoot #trAppbar > #refreshBtn.tr-refreshbtn.is-arm,
-  html body #trAppbar > #refreshBtn.tr-refreshbtn.is-arm{
+  html[data-rko="home"] body #talkRoot #trAppbar > #refreshBtn.tr-refreshbtn.is-arm, html body #trAppbar > #refreshBtn.tr-refreshbtn.is-arm{
     flex: 0 0 auto !important; width: auto !important; min-width: 56px !important; max-width: none !important;
     height: 34px !important; padding: 0 12px !important; border-radius: 999px !important;
     font-size: 12px !important; line-height: 1 !important; white-space: nowrap !important;
@@ -503,8 +470,7 @@ html body #talkRoot #bubbles .tr-msg.user.rk849-photorow{ display: none !importa
     background: #fbbf24 !important; background-image: none !important; color: #3b2300 !important; border-color: #f59e0b !important;
     box-shadow: 0 5px 14px -6px rgba(180, 120, 0, .45), inset 0 1px 0 rgba(255,255,255,.6) !important;
   }
-  html[data-rko="home"] body #talkRoot #trAppbar > #refreshBtn.tr-refreshbtn.is-arm span,
-  html body #trAppbar > #refreshBtn.tr-refreshbtn.is-arm span{ color: #3b2300 !important; }
+  html[data-rko="home"] body #talkRoot #trAppbar > #refreshBtn.tr-refreshbtn.is-arm span, html body #trAppbar > #refreshBtn.tr-refreshbtn.is-arm span{ color: #3b2300 !important; }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────────
@@ -514,9 +480,7 @@ html body #talkRoot #bubbles .tr-msg.user.rk849-photorow{ display: none !importa
        ③ «공지사항 TV» 제목 — 15~16px 로 키우고 위/아래 중앙 간격 균형 (무테두리 유지)
    ────────────────────────────────────────────────────────────────────────────── */
 /* ① 옛 빠른버튼 줄 — 알려진 옛 셀렉터 + JS 가 찾아 붙이는 .rk849-legacy-off 둘 다 확실히 숨김 */
-html body .rk849-legacy-off,
-html body .tr-pf-quick, html body .tr-quickbar, html body #pfQuick, html body #homeQuick,
-html body .quick-row, html body #quickRow{
+html body .rk849-legacy-off, html body .tr-pf-quick, html body .tr-quickbar, html body #pfQuick, html body #homeQuick, html body .quick-row, html body #quickRow{
   display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important;
   margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
 }
@@ -540,20 +504,17 @@ html[data-rko="home"] #pfDeck .tr-pf-card #rk816sCallWrap .rk848-c2 .rk848-phone
 html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{
   padding-top: 0 !important; padding-bottom: 72px !important; justify-content: center !important;
 }
-html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
-html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
+html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b, html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{
   background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important;
   font-size: 15.5px !important; line-height: 1.2 !important; letter-spacing: -.45px !important; font-weight: 900 !important;
   display: block !important; transform: translateY(-1px) !important;
 }
 @media (max-width: 400px){
   html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb{ padding-bottom: 64px !important; }
-  html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
-  html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 14.5px !important; }
+  html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b, html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 14.5px !important; }
 }
 @media (min-width: 700px){
-  html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b,
-  html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 16px !important; }
+  html[data-rko="home"] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b, html[data-rko="home"][data-rk846-theme] body #talkRoot #pfDeck .tr-pf-card.is-c .tr-pf-lb b{ font-size: 16px !important; }
 }
 /* ② 카드 날씨 칩 옆 «*» «✳» «❄» 장식 조각 — JS(chipAstroTick)가 붙이는 표시 */
 html[data-rko="home"] #pfStage .tr-pf-chip > .rk849-astro-off{ display: none !important; }

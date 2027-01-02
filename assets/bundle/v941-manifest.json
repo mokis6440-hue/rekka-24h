@@ -6,8 +6,8 @@
   {
    "bundle": "assets/bundle/v941-head.css",
    "kind": "css",
-   "bytes": 2609211,
-   "count": 82,
+   "bytes": 2484151,
+   "count": 79,
    "sources": [
     "assets/talk-mode.css?v=816l",
     "assets/rk-talk-cam-v803.css?v=816l",
@@ -43,11 +43,9 @@
     "assets/rk-v816r.css?v=816r",
     "assets/rk-v816s.css?v=830",
     "assets/rk-v816t.css?v=816t",
-    "assets/rk-v816u.css?v=816u",
     "assets/rk-v816v.css?v=816v",
     "assets/rk-v816w.css?v=816w",
     "assets/rk-v816x.css?v=816x",
-    "assets/rk-v816y.css?v=816y",
     "assets/rk-v816z.css?v=824",
     "assets/rk-v817a.css?v=817a",
     "assets/rk-v817b.css?v=817b",
@@ -67,7 +65,6 @@
     "assets/rk-v827.css?v=830",
     "assets/rk-v828.css?v=828",
     "assets/rk-v829.css?v=829",
-    "assets/rk-v831.css?v=831",
     "assets/rk-v832.css?v=834",
     "assets/rk-v834.css?v=834",
     "assets/rk-v830.css?v=830",
@@ -96,8 +93,8 @@
   {
    "bundle": "assets/bundle/v941-core.js",
    "kind": "js",
-   "bytes": 6013576,
-   "count": 94,
+   "bytes": 5795656,
+   "count": 89,
    "sources": [
     "assets/hls.min.js?v=557",
     "assets/rk-nearby-v807h.js?v=807i",
@@ -128,10 +125,8 @@
     "assets/rk-v816r.js?v=816r",
     "assets/rk-v816s.js?v=922m",
     "assets/rk-v816t.js?v=816t",
-    "assets/rk-v816u.js?v=816u",
     "assets/rk-v816v.js?v=816v",
     "assets/rk-v816x.js?v=906",
-    "assets/rk-v816y.js?v=816y",
     "assets/rk-v816z.js?v=906",
     "assets/rk-v817a.js?v=906",
     "assets/rk-v817b.js?v=899",
@@ -149,13 +144,10 @@
     "assets/rk-v825.js?v=825",
     "assets/rk-v826.js?v=826",
     "assets/rk-v827.js?v=830",
-    "assets/rk-v828.js?v=828",
     "assets/rk-v829.js?v=829",
     "assets/rk-v830.js?v=840",
-    "assets/rk-v831.js?v=843",
     "assets/rk-v832.js?v=834",
     "assets/rk-v834.js?v=834",
-    "assets/rk-v835.js?v=860z",
     "assets/rk-v836.js?v=836",
     "assets/rk-v837.js?v=906",
     "assets/rk-v838.js?v=838",
@@ -198,7 +190,7 @@
   {
    "bundle": "assets/bundle/v941-body.css",
    "kind": "css",
-   "bytes": 629328,
+   "bytes": 623524,
    "count": 20,
    "sources": [
     "assets/rk-v855.css?v=890",
@@ -226,7 +218,7 @@
   {
    "bundle": "assets/bundle/v941-app.js",
    "kind": "js",
-   "bytes": 4069779,
+   "bytes": 4067552,
    "count": 82,
    "sources": [
     "assets/rk-v860z.js?v=929",
@@ -316,7 +308,7 @@
   {
    "bundle": "assets/bundle/v941-tail.css",
    "kind": "css",
-   "bytes": 1873809,
+   "bytes": 1871072,
    "count": 85,
    "sources": [
     "assets/rk-v860z.css?v=860z",

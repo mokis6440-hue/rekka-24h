@@ -8,64 +8,34 @@
    ══════════════════════════════════════════════════════════════════════════════ */
 
 /* ══ ① 말로 다 한다 — 테두리 없는 발광 EL-LED · 극미니멀 ═════════════════════════ */
-#rk816lRoom .rk816l-eq.rk816s-ledbox{
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
-  padding:0!important;
-  width:min(78vw, 300px)!important; max-width:min(78vw, 300px)!important;
-  height:clamp(28px, 4.4vh, 36px)!important;
-}
-#rk816lRoom .rk816l-eq .rk816s-led{ gap:2px; }
-#rk816lRoom .rk816l-eq .rk816s-led b{
-  background:rgba(255,255,255,.07)!important; opacity:1!important; border-radius:2px;
-}
-#rk816lRoom .rk816l-eq .rk816s-led b.c1.on{ background:#38bdf8!important; box-shadow:0 0 5px rgba(56,189,248,.95), 0 0 12px rgba(56,189,248,.62)!important; }
-#rk816lRoom .rk816l-eq .rk816s-led b.c2.on{ background:#34d399!important; box-shadow:0 0 5px rgba(52,211,153,.95), 0 0 12px rgba(52,211,153,.62)!important; }
-#rk816lRoom .rk816l-eq .rk816s-led b.c3.on{ background:#fbbf24!important; box-shadow:0 0 5px rgba(251,191,36,.95), 0 0 12px rgba(251,191,36,.62)!important; }
-#rk816lRoom .rk816l-eq .rk816s-led b.c4.on{ background:#f472b6!important; box-shadow:0 0 5px rgba(244,114,182,.95), 0 0 12px rgba(244,114,182,.68)!important; }
+
+
+
+
+
+
+
 /* 힌트 칩 3개 · 오늘의 레키 버튼 완전히 비움 (남는 요소: 레키 · EL-LED · 대화 버튼) */
-#rk816lRoom .rk816s-hints{ display:none!important; }
-#rk816lRoom .rk816s-daily{ display:none!important; }
-#rk816lRoom .rk816s-top{ justify-content:flex-end; }
+
+
+
 
 /* ══ ①-b «말로 다 한다» — 실시간 자막 글씨 박스 상단 배치(상단 기본 표시 바로 아래 · 레키 머리 위) ══
    · 긴 답변도 …로 잘리지 않게 자연스러운 줄 수(최대 4~5줄) · 자동 확장 · 넘치면 스크롤 */
-#rk816lRoom .rk816s-sub{
-  top:calc(env(safe-area-inset-top, 0px) + 58px)!important;
-  bottom:auto!important;
-  width:min(92vw, 400px)!important;
-  max-height:clamp(60px, 15.5vh, 190px)!important;
-  overflow-y:auto!important; overflow-x:hidden!important;
-  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  scrollbar-width:thin;
-}
-@media (max-width:360px){
-  #rk816lRoom .rk816s-sub{ top:calc(env(safe-area-inset-top, 0px) + 46px)!important; max-height:clamp(56px, 15vh, 190px)!important; }
-}
-#rk816lRoom .rk816s-sub .rk816s-sub-row span:last-child,
-#rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child{
-  display:block!important; -webkit-box-orient:unset!important; -webkit-line-clamp:unset!important;
-  overflow:visible!important; white-space:normal!important;
-}
-#rk816lRoom .rk816s-sub .rk816s-sub-a span:last-child{ font-size:14px; line-height:1.42; }
-#rk816lRoom .rk816s-sub .rk816s-sub-u span:last-child{ font-size:12.5px; line-height:1.38; }
+
+
+
+
+
 
 /* ══ ①-c 레키 차분하게 — 바운스·기울임·손 흔들림 OFF · 은은한 Halo 만 유지 · 눈깜빡임·입만 아주 작게 ══ */
-#rk816lRoom .rk816s-2d{ animation:none!important; }
-#rk816lRoom.rk816s-wave .rk816s-tirehand{ animation:none!important; opacity:0!important; }
-#rk816lRoom.rk816s-cut-on.rk816s-cut-img .rk816s-cut img{ animation:none!important; }
-#rk816lRoom .rk816l-glow{
-  animation:rk816tHalo 5.6s ease-in-out infinite!important;
-  opacity:.78!important;
-}
+
+
+
+
 @keyframes rk816tHalo{ 0%,100%{ transform:scale(.975); opacity:.58 } 50%{ transform:scale(1.03); opacity:.88 } }
-#rk816lRoom .rk816s-lid{
-  animation:rk816tBlink 5.8s cubic-bezier(.3,.1,.4,1) infinite!important;
-}
-#rk816lRoom .rk816s-lid.r{ animation-delay:.06s!important; }
+
+
 @keyframes rk816tBlink{
   0%, 91.5%, 100%{ transform:scaleY(0); opacity:0 }
   93.4%{ transform:scaleY(.66); opacity:.88 }
@@ -73,7 +43,7 @@
   95.6%{ transform:scaleY(.5); opacity:.7 }
   96.6%{ transform:scaleY(0); opacity:0 }
 }
-#rk816lRoom.rk816s-speaking .rk816s-mouth{ animation:rk816tLip .3s ease-in-out infinite alternate!important; }
+
 @keyframes rk816tLip{ 0%{ transform:scaleY(.28) scaleX(.96) } 100%{ transform:scaleY(.7) scaleX(1.02) } }
 
 /* ══ ③ 유튜브 실패/빈 화면 중앙 원형 톡마이크 (🔵 대기 · 🟢 듣고 있음 · 🔴 실패/재시도) ══ */
@@ -201,7 +171,6 @@ html.rk816t-chat90 #talkRoot[data-view="home"] .tr-bubbles{ flex:1 1 auto!import
 @media (prefers-reduced-motion: reduce){
   .tr-mm-tile[data-kind="gonow"] .tr-mm-map .tr-mm-pin-bubble{ transition:none; }
   .tr-mm-tile[data-kind="gonow"].rk816t-gn-dot .rk816t-gndot{ animation:none; }
-  .tr-mm-tile[data-kind="gonow"].rk816t-gn-wave .rk816t-gnwave,
-  .tr-mm-tile[data-kind="gonow"].rk816t-gn-wave .rk816t-gnwave::after{ animation:rk816tGnWave 1.2s ease-out both; }
+  .tr-mm-tile[data-kind="gonow"].rk816t-gn-wave .rk816t-gnwave, .tr-mm-tile[data-kind="gonow"].rk816t-gn-wave .rk816t-gnwave::after{ animation:rk816tGnWave 1.2s ease-out both; }
   .tr-mm-tile[data-kind="gonow"].rk816t-gn-wave .tr-mm-pin{ animation:none; }
 }

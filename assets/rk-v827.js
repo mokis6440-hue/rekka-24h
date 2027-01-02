@@ -250,37 +250,7 @@
     + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
   var T = { el: null, open: false, deadline: 0, autoMs: 3000, taps: 0, expands: 0, collapses: 0, chats: 0, mics: 0, errors: 0, prevRoomFront: false, prevAuto: false };
 
-  function ensureTalkBar() {
-    if (T.el && T.el.isConnected) return T.el;
-    var e = id('rk827Talk');
-    if (!e) {
-      e = document.createElement('div'); e.id = 'rk827Talk'; e.className = 'rk827-talk'; e.hidden = true;
-      e.setAttribute('data-rk823-noswipe', '1');
-      e.innerHTML = ''
-        + '<button type="button" class="rk827-talk-faint" id="rk827TalkFaint" aria-label="톡 마이크 · 채팅 펼치기 — 톡 치면 마이크와 채팅 입력창이 열려요"></button>'
-        + '<div class="rk827-talk-panel" role="group" aria-label="톡 마이크 · 채팅 입력">'
-        + '  <button type="button" id="rk827Mic" aria-pressed="false" aria-label="톡으로 말하기">' + MIC_SVG + '</button>'
-        + '  <input id="rk827ChatIn" type="text" placeholder="레키에게 말하기 · 글로 적어도 돼요" enterkeyhint="send" autocomplete="off" aria-label="레키에게 보낼 말 입력">'
-        + '  <button type="button" id="rk827Send" aria-label="보내기">보내기</button>'
-        + '</div>';
-      (document.body || document.documentElement).appendChild(e);
-      var fb = id('rk827TalkFaint');
-      if (fb) fb.addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {} expandTalk('faint'); }, true);
-      var mb = id('rk827Mic');
-      if (mb) mb.addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {} toggleMic(); }, true);
-      var sb = id('rk827Send');
-      if (sb) sb.addEventListener('click', function (ev) { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {} sendChat(); }, true);
-      var ci = id('rk827ChatIn');
-      if (ci) {
-        ci.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { try { ev.preventDefault(); ev.stopPropagation(); } catch (e0) {} sendChat(); } });
-        ci.addEventListener('input', function () { extendTalk(3000); });
-      }
-      var pn = q('.rk827-talk-panel', e);
-      if (pn) pn.addEventListener('pointerdown', function () { extendTalk(3000); }, true);
-    }
-    T.el = e;
-    return e;
-  }
+  function ensureTalkBar() { return null; }   /* 옛 음성방(#rk816lRoom) 전용 최상위 톡바(#rk827Talk) 생성 제거(2027-01-02 정리) */
 
   function expandTalk(src) {
     var e = ensureTalkBar(); if (!e) return false;
@@ -329,26 +299,7 @@
     } catch (e) { T.errors++; return false; }
   }
 
-  function roomFront() {
-    try {
-      var r = id('rk816lRoom');
-      if (!r || !r.classList.contains('is-on')) return false;
-      if (r.classList.contains('is-away')) return false;
-      if (r.classList.contains('rk824-away')) return false;
-      if (r.classList.contains('rk825-away')) return false;
-      var pos = r.getAttribute('data-pos') || 'center';
-      if (pos !== 'center') return false;
-      /* v830 — 요금표·동의서·계산서·CCTV·유튜브·지도 등 다른 화면이 위에 열려 있으면 음성방이 남아 있어도 톡바를 최상단에 보여 준다 */
-      try {
-        if (document.fullscreenElement || document.webkitFullscreenElement) return false;
-        if (coverActive()) return false;
-        var g = id('goNow'); if (g && !g.hidden) return false;
-        var fs = id('rk826Fs'); if (fs && !fs.hidden) return false;
-        var pa = id('photoAr'); if (pa && !pa.hidden) return false;
-      } catch (eCv) {}
-      return true;
-    } catch (e) { return false; }
-  }
+  function roomFront() { return false; }   /* 옛 음성방(#rk816lRoom) 제거 — 전면 톡바 없음 */
 
   function coverActive() {
     try {

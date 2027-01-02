@@ -15,17 +15,14 @@
 /* ──────────────────────────────────────────────────────────────────────────────
    [1] 공통 가드
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk853] #micBtn,
-html[data-rk853] body #inputBar #micBtn,
-html[data-rk853] body #talkRoot #inputBar #micBtn.tr-mic{
+html[data-rk853] #micBtn, html[data-rk853] body #inputBar #micBtn, html[data-rk853] body #talkRoot #inputBar #micBtn.tr-mic{
   display: none !important;
   visibility: hidden !important;
   width: 0 !important; height: 0 !important; min-width: 0 !important;
   margin: 0 !important; padding: 0 !important; border: 0 !important;
   position: absolute !important; left: -9999px !important; pointer-events: none !important;
 }
-html[data-rk853] body #talkRoot #inputBar .tr-bar-btns,
-html[data-rk853] body #inputBar .tr-bar-btns{
+html[data-rk853] body #talkRoot #inputBar .tr-bar-btns, html[data-rk853] body #inputBar .tr-bar-btns{
   display: grid !important;
   grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
   gap: 6px !important;
@@ -51,8 +48,7 @@ html[data-rk853][data-rk850-send="0"] body #inputBar #sendBtn{ background: linea
 /* ──────────────────────────────────────────────────────────────────────────────
    [2] 톡방 상단 헤더 이퀄라이저 알약 트레이 — 하늘색 유리(v850)로 통일
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk853][data-rko="home"][data-rk846-theme="day"] body #trAppbar #rk840Eq[data-rk848-eq="idle"],
-html[data-rk853][data-rk846-theme="day"] body #trAppbar #rk840Eq[data-rk848-eq="idle"]{
+html[data-rk853][data-rko="home"][data-rk846-theme="day"] body #trAppbar #rk840Eq[data-rk848-eq="idle"], html[data-rk853][data-rk846-theme="day"] body #trAppbar #rk840Eq[data-rk848-eq="idle"]{
   background: linear-gradient(180deg, rgba(224,244,255,.92) 0%, rgba(186,230,253,.62) 100%) !important;
   border-color: rgba(56,189,248,.55) !important;
   box-shadow: 0 4px 12px -6px rgba(14,116,180,.22), inset 0 1px 0 rgba(255,255,255,.95) !important;
@@ -67,37 +63,28 @@ html[data-rk853] body #trAppbar #rk840Eq .rk846-silk{ display: none !important; 
 /* ──────────────────────────────────────────────────────────────────────────────
    [3] 유튜브 반반 — 좌우 꽉 채움 · 통화/듣는 중 영상 칸 유지 · 로딩 유리 + 6초 지연
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk853] body #talkRoot #ytPlayerWrap,
-html[data-rk853] body #talkRoot #ytPlayerWrap.tr-yt-player-wrap{
+html[data-rk853] body #talkRoot #ytPlayerWrap, html[data-rk853] body #talkRoot #ytPlayerWrap.tr-yt-player-wrap{
   left: 0 !important; right: 0 !important;
   margin-left: 0 !important; margin-right: 0 !important;
   width: 100% !important; max-width: 100% !important; min-width: 0 !important;
 }
-html[data-rk853] body #talkRoot #ytPlayerWrap .tr-yt-frame,
-html[data-rk853] body #talkRoot #ytPlayerWrap .tr-yt-frames,
-html[data-rk853] body #talkRoot #ytPlayerWrap iframe,
-html[data-rk853] body #talkRoot #ytPlayerWrap .tr-yt-fb iframe,
-html[data-rk853] body #talkRoot #ytPlayerWrap .rk852-panefb,
-html[data-rk853] body #talkRoot #ytPlayerWrap .rk852-panefb iframe{
+html[data-rk853] body #talkRoot #ytPlayerWrap .tr-yt-frame, html[data-rk853] body #talkRoot #ytPlayerWrap .tr-yt-frames, html[data-rk853] body #talkRoot #ytPlayerWrap iframe, html[data-rk853] body #talkRoot #ytPlayerWrap .tr-yt-fb iframe, html[data-rk853] body #talkRoot #ytPlayerWrap .rk852-panefb, html[data-rk853] body #talkRoot #ytPlayerWrap .rk852-panefb iframe{
   left: 0 !important; right: 0 !important;
   margin-left: 0 !important; margin-right: 0 !important;
   width: 100% !important; max-width: 100% !important; min-width: 0 !important;
 }
 html[data-rk853] body #talkRoot #ytPlayerWrap .rk852-panefb iframe{ margin: 0 auto !important; }
 /* 반반 + 통화/듣는 중(.rk816f-ask · data-rk848-call="1") — 위 영상 칸을 절대 숨기지 않는다 */
-html[data-rk853] body.rk816f-ask #talkRoot #appPane.tr-app,
-html[data-rk853] body #talkRoot #appPane.tr-app{
+html[data-rk853] body.rk816f-ask #talkRoot #appPane.tr-app, html[data-rk853] body #talkRoot #appPane.tr-app{
   visibility: visible !important;
 }
 html[data-rk853][data-rk848-yt="banban"] body #talkRoot #appPane.tr-app{
   display: flex !important; visibility: visible !important; opacity: 1 !important;
 }
-html[data-rk853][data-rk848-yt="banban"] body.rk816f-ask #talkRoot #appPane.tr-app,
-html[data-rk853][data-rk848-yt="banban"] body[data-rk848-call="1"] #talkRoot #appPane.tr-app{
+html[data-rk853][data-rk848-yt="banban"] body.rk816f-ask #talkRoot #appPane.tr-app, html[data-rk853][data-rk848-yt="banban"] body[data-rk848-call="1"] #talkRoot #appPane.tr-app{
   display: flex !important; visibility: visible !important; opacity: 1 !important;
 }
-html[data-rk853][data-rk848-yt="banban"] body #talkRoot #ytPlayerWrap,
-html[data-rk853][data-rk848-yt="banban"] body.rk816f-ask #talkRoot #ytPlayerWrap{
+html[data-rk853][data-rk848-yt="banban"] body #talkRoot #ytPlayerWrap, html[data-rk853][data-rk848-yt="banban"] body.rk816f-ask #talkRoot #ytPlayerWrap{
   display: block !important; visibility: visible !important; opacity: 1 !important;
 }
 html[data-rk853][data-rk848-yt="banban"] body #talkRoot #ytPlayerWrap iframe{
@@ -149,8 +136,7 @@ html[data-rk853] body #ctCam #ctCamTop .ct-top-row{
   height: 32px !important; min-height: 0 !important;
   flex-wrap: nowrap !important;
 }
-html[data-rk853] body #ctCam #ctCamPurpose,
-html[data-rk853] body #ctCam #rkOCrumb{ display: none !important; }
+html[data-rk853] body #ctCam #ctCamPurpose, html[data-rk853] body #ctCam #rkOCrumb{ display: none !important; }
 html[data-rk853] body #ctCam #ctCamCount{
   display: inline-flex !important; align-items: center !important; gap: 3px !important;
   height: 26px !important; padding: 0 8px !important; margin-right: auto !important;
@@ -160,9 +146,7 @@ html[data-rk853] body #ctCam #ctCamCount{
 }
 html[data-rk853] body #ctCam #ctCamCount .ct-count-max{ margin-left: 0 !important; font-size: 11px !important; opacity: .85 !important; }
 html[data-rk853] body #ctCam #rkOExtra{ display: inline-flex !important; gap: 4px !important; }
-html[data-rk853] body #ctCam #rkOModeBtn,
-html[data-rk853] body #ctCam #rkORefreshBtn,
-html[data-rk853] body #ctCam #ctCamBack{
+html[data-rk853] body #ctCam #rkOModeBtn, html[data-rk853] body #ctCam #rkORefreshBtn, html[data-rk853] body #ctCam #ctCamBack{
   height: 26px !important; min-height: 26px !important; min-width: 26px !important;
   padding: 0 8px !important; margin: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
@@ -238,16 +222,13 @@ html[data-rk853] body #ctCam #rk844Bar{
   border: 1px solid rgba(125, 211, 252, .28) !important;
   box-shadow: 0 8px 22px rgba(2, 12, 36, .24) !important;
 }
-html[data-rk853] body #ctCam #rk844Bar .rk844-core,
-html[data-rk853] body #ctCam #rk844Bar #rk844MoreBtn,
-html[data-rk853] body #ctCam #rk844Bar #ctCamSave{
+html[data-rk853] body #ctCam #rk844Bar .rk844-core, html[data-rk853] body #ctCam #rk844Bar #rk844MoreBtn, html[data-rk853] body #ctCam #rk844Bar #ctCamSave{
   background: rgba(15, 23, 42, .30) !important;
   border: 1px solid rgba(125, 211, 252, .30) !important;
   color: #f1f8ff !important;
   -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important;
 }
-html[data-rk853] body #ctCam #rk844Bar #ctCamSave:not(.is-off),
-html[data-rk853] body #ctCam #rk844Bar #ctCamSave[data-live="1"]{
+html[data-rk853] body #ctCam #rk844Bar #ctCamSave:not(.is-off), html[data-rk853] body #ctCam #rk844Bar #ctCamSave[data-live="1"]{
   background: linear-gradient(160deg, rgba(56,189,248,.55), rgba(2,132,199,.5)) !important;
   color: #fff !important;
 }
@@ -257,18 +238,14 @@ html[data-rk853] body #ctCam #rk844More{
   -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(125, 211, 252, .28) !important;
 }
-html[data-rk853] body #ctCam #rk844More #rk844MQuad,
-html[data-rk853] body #ctCam #rk844More #rk844MDoc,
-html[data-rk853] body #ctCam #rk844More #rk844MUndo,
-html[data-rk853] body #ctCam #rk844More #rk844MMode{ display: none !important; }
+html[data-rk853] body #ctCam #rk844More #rk844MQuad, html[data-rk853] body #ctCam #rk844More #rk844MDoc, html[data-rk853] body #ctCam #rk844More #rk844MUndo, html[data-rk853] body #ctCam #rk844More #rk844MMode{ display: none !important; }
 html[data-rk853] body #ctCam #rk844More .rk844-mgrid{ grid-template-columns: repeat(3, minmax(0,1fr)) !important; }
 html[data-rk853] body #ctCam #rk844More .rk844-mbtn{
   background: rgba(15, 23, 42, .30) !important; color: #f1f8ff !important;
   border: 1px solid rgba(125, 211, 252, .28) !important;
 }
 /* 옛 상단/하단 잔재 숨김 */
-html[data-rk853] body #ctCam #ctCamTools,
-html[data-rk853] body #ctCam #ctCamBot{ display: none !important; }
+html[data-rk853] body #ctCam #ctCamTools, html[data-rk853] body #ctCam #ctCamBot{ display: none !important; }
 
 /* 우측 세로 접이식 [분석] 패널 + 가장자리 [분석] 탭 */
 html[data-rk853] body #rk853AnaTab{
@@ -283,8 +260,7 @@ html[data-rk853] body #rk853AnaTab{
   z-index: 72 !important; cursor: pointer !important;
 }
 html[data-rk853] body #rk853AnaTab[aria-expanded="true"]{ background: rgba(14, 165, 233, .78) !important; color: #fff !important; }
-html[data-rk853] body #ctCamAnaPanel,
-html[data-rk853] body #ctCamAnaPanel[hidden]{
+html[data-rk853] body #ctCamAnaPanel, html[data-rk853] body #ctCamAnaPanel[hidden]{
   display: block !important;
   position: fixed !important;
   left: auto !important; right: 0 !important;
@@ -308,8 +284,7 @@ html[data-rk853] body #ctCamAnaPanel.rk853-open{
 }
 html[data-rk853] body #ctCamAnaPanel .ct-ana-hd{ display: flex !important; align-items: center !important; gap: 6px !important; margin-bottom: 8px !important; }
 html[data-rk853] body #ctCamAnaPanel .ct-ana-hd b{ flex: 1 1 auto !important; font-size: 15px !important; color: #fff !important; }
-html[data-rk853] body #ctCamAnaPanel .ct-ana-x,
-html[data-rk853] body #ctCamAnaPanel #rk853ReAna{
+html[data-rk853] body #ctCamAnaPanel .ct-ana-x, html[data-rk853] body #ctCamAnaPanel #rk853ReAna{
   min-height: 32px !important; padding: 0 10px !important; border-radius: 10px !important;
   border: 1px solid rgba(125, 211, 252, .5) !important;
   background: rgba(15, 23, 42, .36) !important; color: #f1f8ff !important;
@@ -418,8 +393,7 @@ html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .rk853-radar::after{
   box-shadow: 0 0 0 12px rgba(125, 211, 252, .08) inset !important;
 }
 @keyframes rk853Radar{ to{ transform: rotate(360deg); } }
-html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card.is-ready .rk853-radar,
-html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card.is-ready .tr-cctv-load{ display: none !important; }
+html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card.is-ready .rk853-radar, html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card.is-ready .tr-cctv-load{ display: none !important; }
 /* 8초 초과 연결 지연 */
 html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card.rk853-timeout .tr-cctv-load{
   background: rgba(15, 23, 42, .55) !important;
@@ -486,12 +460,7 @@ html[data-rk853] body #goNow #rk853DvLine #dvRadarStatus{ display: inline-flex !
 html[data-rk853] body #goNow #rk853DvLine #dvRadarTx{ font-size: 11.5px !important; font-weight: 800 !important; color: #0f172a !important; overflow: hidden !important; text-overflow: ellipsis !important; }
 html[data-rk853] body #goNow #rk853DvLine .rk840-pill.rk840-nation{ padding: 0 10px !important; }
 /* 상단 캡슐 + 하단 3버튼 검정 테두리 통일 · 지인 연락처 아이콘 잘림 해소 */
-html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnFriend,
-html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnShare,
-html[data-rk853] body #goNow #rk845GnDock #rk830GonowQuick #rk830GnFriend,
-html[data-rk853] body #goNow #rk845GnDock #rk830GonowQuick #rk830GnShare,
-html[data-rk853] body #goNow #rk845GnDock #dvNavBtn,
-html[data-rk853] body #goNow #dvNavBtn{
+html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnFriend, html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnShare, html[data-rk853] body #goNow #rk845GnDock #rk830GonowQuick #rk830GnFriend, html[data-rk853] body #goNow #rk845GnDock #rk830GonowQuick #rk830GnShare, html[data-rk853] body #goNow #rk845GnDock #dvNavBtn, html[data-rk853] body #goNow #dvNavBtn{
   border: 1px solid #0f172a !important;
   background: rgba(255, 255, 255, .86) !important;
   color: #0f172a !important;
@@ -500,19 +469,11 @@ html[data-rk853] body #goNow #dvNavBtn{
   display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
   overflow: visible !important;
 }
-html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnFriend svg,
-html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnShare svg,
-html[data-rk853] body #goNow #rk830GnFriend svg,
-html[data-rk853] body #goNow #rk830GnShare svg,
-html[data-rk853] body #goNow #dvNavBtn svg{
+html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnFriend svg, html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnShare svg, html[data-rk853] body #goNow #rk830GnFriend svg, html[data-rk853] body #goNow #rk830GnShare svg, html[data-rk853] body #goNow #dvNavBtn svg{
   flex: 0 0 auto !important; width: 16px !important; height: 16px !important; margin: 0 !important;
   overflow: visible !important;
 }
-html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnFriend span,
-html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnShare span,
-html[data-rk853] body #goNow #rk830GnFriend span,
-html[data-rk853] body #goNow #rk830GnShare span,
-html[data-rk853] body #goNow #dvNavBtn span{ flex: 0 0 auto !important; white-space: nowrap !important; font-size: 12px !important; }
+html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnFriend span, html[data-rk853] body #goNow.dv-on #rk830GonowQuick #rk830GnShare span, html[data-rk853] body #goNow #rk830GnFriend span, html[data-rk853] body #goNow #rk830GnShare span, html[data-rk853] body #goNow #dvNavBtn span{ flex: 0 0 auto !important; white-space: nowrap !important; font-size: 12px !important; }
 /* 원터치 4버튼 접수 */
 html[data-rk853] body #goNow #rk853DvQuick{
   position: absolute !important; left: 4px !important; right: 4px !important;
@@ -551,20 +512,8 @@ html[data-rk853] body #r819OwnDate.rk853-autofill{
 /* ──────────────────────────────────────────────────────────────────────────────
    [8] 구난동의서 — 하단 말하기 바 좌우 대칭(left/right 4px) + 뒤 버튼 비침 차단
    ────────────────────────────────────────────────────────────────────────────── */
-html[data-rk853] body #rk827Talk.is-open.rk853-dsbar{
-  background: linear-gradient(180deg, rgba(8, 18, 34, 0) 58%, rgba(8, 18, 34, .82) 100%) !important;
-  pointer-events: auto !important;
-}
-html[data-rk853] body #rk827Talk.rk853-dsbar .rk827-talk-panel,
-html[data-rk853] body #rk827Talk.rk853-dsbar.is-open .rk827-talk-panel{
-  left: 4px !important; right: 4px !important;
-  width: auto !important; max-width: none !important;
-  margin: 0 auto !important;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
-  background: linear-gradient(180deg, rgba(240, 249, 255, .97) 0%, rgba(214, 240, 255, .95) 100%) !important;
-  border: 1px solid rgba(15, 23, 42, .55) !important;
-  box-shadow: 0 10px 26px rgba(2, 12, 36, .45) !important;
-}
+
+
 
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -578,15 +527,12 @@ html[data-rk853] body #ctCam#ctCam #rk844Bar{
   border: 1px solid rgba(125, 211, 252, .28) !important;
   box-shadow: 0 8px 22px rgba(2, 12, 36, .24) !important;
 }
-html[data-rk853] body #ctCam#ctCam #rk844Bar .rk844-core,
-html[data-rk853] body #ctCam#ctCam #rk844Bar #rk844MoreBtn,
-html[data-rk853] body #ctCam#ctCam #rk844Bar #ctCamSave{
+html[data-rk853] body #ctCam#ctCam #rk844Bar .rk844-core, html[data-rk853] body #ctCam#ctCam #rk844Bar #rk844MoreBtn, html[data-rk853] body #ctCam#ctCam #rk844Bar #ctCamSave{
   background: rgba(15, 23, 42, .30) !important;
   border: 1px solid rgba(125, 211, 252, .30) !important;
   color: #f1f8ff !important;
 }
-html[data-rk853] body #ctCam#ctCam #rk844Bar #ctCamSave:not(.is-off),
-html[data-rk853] body #ctCam#ctCam #rk844Bar #ctCamSave[data-live="1"]{
+html[data-rk853] body #ctCam#ctCam #rk844Bar #ctCamSave:not(.is-off), html[data-rk853] body #ctCam#ctCam #rk844Bar #ctCamSave[data-live="1"]{
   background: linear-gradient(160deg, rgba(56,189,248,.55), rgba(2,132,199,.5)) !important;
   color: #fff !important;
 }
@@ -655,17 +601,14 @@ html[data-rk853]:not([data-rk853-cam="1"]) body #ctCamAnaPanel{ display: none !i
 
 /* 유튜브 로딩 6초 초과 — «연결 지연 · 다시 시도» (rk-v816x 가 문구를 되돌리므로 별도 문구로 표시) */
 html[data-rk853] body #appLoading #rk853LoadDelay{ display: none !important; }
-html[data-rk853] body #appLoading.rk853-load-delay #loadTitle,
-html[data-rk853] body #appLoading.rk853-load-delay .tr-load-sub,
-html[data-rk853] body #appLoading.rk853-load-delay .tr-load-bar{ display: none !important; }
+html[data-rk853] body #appLoading.rk853-load-delay #loadTitle, html[data-rk853] body #appLoading.rk853-load-delay .tr-load-sub, html[data-rk853] body #appLoading.rk853-load-delay .tr-load-bar{ display: none !important; }
 html[data-rk853] body #appLoading.rk853-load-delay #rk853LoadDelay{
   display: block !important; font-size: 16px !important; font-weight: 900 !important; color: #fde68a !important;
   text-shadow: 0 1px 8px rgba(2, 12, 36, .5) !important; letter-spacing: -.2px !important;
 }
 
 /* 사진 메모 바 [‹ 뒤로] → 메모 닫힘(카메라 조작 바 복귀) */
-html[data-rk853][data-rk853-memo-closed="1"] body #ctCam #rk847MemoBar,
-html[data-rk853][data-rk853-memo-closed="1"] body #ctCam#ctCam #rk847MemoBar{ display: none !important; }
+html[data-rk853][data-rk853-memo-closed="1"] body #ctCam #rk847MemoBar, html[data-rk853][data-rk853-memo-closed="1"] body #ctCam#ctCam #rk847MemoBar{ display: none !important; }
 html[data-rk853][data-rk853-memo-closed="1"] body #ctCam#ctCam #rk844Bar{ display: flex !important; }
 
 /* 바로출동 ③ 실시간 출동위치 — 글자 안 잘리게 폭·글씨 미세 조정 */
@@ -723,7 +666,5 @@ html[data-rk853][data-rk853-dv="1"] body #goNow #rk845GnTop #dvRadarStatus{ flex
 
 
 /* CCTV 로딩 타일 — 레키 아이콘 제거 · 순수 투명 레이더 동심원·회전 빔 + «불러오는 중...» 글씨만 */
-html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load .rk-ld-walk,
-html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load img,
-html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load .tr-cctv-spin{ display: none !important; }
+html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load .rk-ld-walk, html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load img, html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load .tr-cctv-spin{ display: none !important; }
 html[data-rk853] body .tr-view-cctv #cctvGrid .tr-cctv-card .tr-cctv-load{ background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

@@ -259,8 +259,7 @@
     for (var j = 0; j < mm.length; j++) if (isVis(mm[j])) return 'mini';
     if (q('#rk852Stack.is-on .rk852-card[data-v="youtube"], #rk852Stack.is-on .rk852-card[data-v="reel"]')) return 'stack-video';
     if (q('#rk836Tow.is-on')) return 'tow';
-    var room = id('rk816lRoom');
-    if (room && room.classList.contains('is-on') && !room.classList.contains('is-away') && !room.classList.contains('rk825-away')) return 'room';
+    if (document.documentElement.classList.contains('rk104-on')) return 'room';
     if (q('.tr-root.arc-open')) return 'arc';
     var cp = id('chatPane');
     if (!isVis(cp)) return 'chat-hidden';
