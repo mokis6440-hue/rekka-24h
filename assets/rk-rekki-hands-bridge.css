@@ -1,0 +1,75 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   rk-rekki-hands-bridge.css — v943 레키 손발 4종 톡방 말풍선 직결(로컬 전용)
+   · 밝은 톤(화이트·소프트 블루) · 큰 글씨 · 원터치 44px 이상 · 가는 테두리 1겹
+   ══════════════════════════════════════════════════════════════════════════ */
+.tr-bub .rk-hands-card{
+  display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;
+  box-sizing:border-box;text-align:left;
+}
+.tr-bub .rk-hands-file,
+.tr-bub .rk-hands-error{
+  flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 12px;border:1px solid #cfe0f5;border-radius:14px;
+  background:#f7fbff;
+}
+.tr-bub .rk-hands-file-ico{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:11px;background:#e6f1fd;color:#1d5fa8;
+}
+.tr-bub .rk-hands-file-meta{
+  flex:1 1 120px;min-width:0;display:flex;flex-direction:column;gap:2px;
+}
+.tr-bub .rk-hands-file-name{
+  display:block;max-width:100%;font-size:14px;font-weight:700;color:#14324f;
+  white-space:normal;word-break:break-all;line-height:1.3;
+}
+.tr-bub .rk-hands-file-sub{
+  display:block;font-size:12px;font-weight:600;color:#4c6b88;
+}
+.tr-bub .rk-hands-links{
+  flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap;
+}
+.tr-bub .rk-hands-btn{
+  flex:1 1 0;min-width:96px;min-height:44px;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 12px;border-radius:12px;border:1px solid #9fc4ee;
+  background:#fff;color:#15508c;font-size:15px;font-weight:800;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.tr-bub .rk-hands-btn:active{background:#e8f2fe;}
+.tr-bub .rk-hands-btn.rk-hands-open{background:#1d6fd6;border-color:#1d6fd6;color:#fff;}
+.tr-bub .rk-hands-btn.rk-hands-open:active{background:#155cb5;}
+.tr-bub .rk-hands-video-el{
+  display:block;width:100%;max-width:100%;max-height:340px;
+  border-radius:12px;background:#0c1a2a;
+}
+.tr-bub .rk-hands-error{
+  flex-direction:column;align-items:stretch;gap:10px;
+  border-color:#f1c7c7;background:#fff8f8;
+}
+.tr-bub .rk-hands-error-tx{
+  font-size:14.5px;font-weight:700;line-height:1.45;color:#7a2330;text-align:left;
+  white-space:normal;word-break:keep-all;
+}
+.tr-bub .rk-hands-retry{
+  min-height:46px;width:100%;border:0;border-radius:12px;
+  background:#c0392b;color:#fff;font-size:16px;font-weight:800;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.tr-bub .rk-hands-retry:active{background:#a82f22;}
+.tr-bub .rk-hands-retry[disabled]{opacity:.72;}
+.tr-bub .rk-hands-stat{
+  display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.35;
+  color:#3d6690;letter-spacing:-.1px;
+}
+/* 야간(어두운 화면)에서도 글자 대비 확보 */
+html[data-theme="night"] .tr-bub .rk-hands-file,
+html.rk-night .tr-bub .rk-hands-file{
+  background:#1c2b3c;border-color:#35506c;
+}
+html[data-theme="night"] .tr-bub .rk-hands-file-name,
+html.rk-night .tr-bub .rk-hands-file-name{color:#eaf3ff;}
+html[data-theme="night"] .tr-bub .rk-hands-file-sub,
+html.rk-night .tr-bub .rk-hands-file-sub{color:#a9c2dc;}
+html[data-theme="night"] .tr-bub .rk-hands-stat,
+html.rk-night .tr-bub .rk-hands-stat{color:#b9d3ee;}
