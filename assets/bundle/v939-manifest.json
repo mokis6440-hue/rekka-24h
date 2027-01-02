@@ -226,7 +226,7 @@
   {
    "bundle": "assets/bundle/v939-app.js",
    "kind": "js",
-   "bytes": 3949817,
+   "bytes": 3950832,
    "count": 79,
    "sources": [
     "assets/rk-v860z.js?v=929",
@@ -313,7 +313,7 @@
   {
    "bundle": "assets/bundle/v939-tail.css",
    "kind": "css",
-   "bytes": 1809769,
+   "bytes": 1813830,
    "count": 83,
    "sources": [
     "assets/rk-v860z.css?v=860z",

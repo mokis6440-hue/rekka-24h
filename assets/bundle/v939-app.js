@@ -59901,7 +59901,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
 
   var S = {
     phState: [], phScans: 0, phAnims: 0, errs: [],
-    chat: { orbHidden: 0, recBlocked: 0, ttsBlocked: 0, manualMicAt: 0, recT0: 0, elapsedShown: 0 },
+    chat: { orbHidden: 0, recBlocked: 0, ttsBlocked: 0, manualMicAt: 0, recT0: 0, elapsedShown: 0, light: '', lightN: 0, lightLog: [] },
     lastChar: {}, doneUntil: 0, lastBusy: false, lastRec: false
   };
   function logErr(t, e) { try { S.errs.push(t + ':' + String((e && e.message) || e).slice(0, 90)); if (S.errs.length > 10) S.errs.shift(); } catch (e0) {} }
@@ -60137,11 +60137,19 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
         var speaking = !!t.speaking;
         if (S.lastBusy && !busy && !rec) S.doneUntil = now() + 1050;
         if (busy || rec || speaking) S.doneUntil = 0;
+        /* v939.1 (#258212) — 얼굴 테두리 불빛 5단: 대기 연회색 / 듣는 중 파랑 / 생각 중 보라·주황 / 실행 중 초록 / 완료 맑은 파랑 */
         var st = 'idle';
-        if (busy || speaking) st = 'think';
+        var ul = String(t.lastUserText || '');
+        var actNow = /(열어|틀어|보여|검색|찾아|계산|작성|보내|전화|켜|꺼|실행|출동|접수|지도|영상|CCTV|씨씨티비|사진|유튜브|요금표|계산서|동의서|견적|청구|저장|인쇄)/i.test(ul);
+        if (speaking) st = 'run';
+        else if (busy) st = actNow ? 'run' : 'think';
         else if (rec) st = 'listen';
         else if (S.doneUntil && now() < S.doneUntil) st = 'done';
-        if (pid.getAttribute('data-rk939-st') !== st) pid.setAttribute('data-rk939-st', st);
+        if (pid.getAttribute('data-rk939-st') !== st) {
+          pid.setAttribute('data-rk939-st', st);
+          S.chat.light = st; S.chat.lightN = (S.chat.lightN || 0) + 1;
+          try { S.chat.lightLog = (S.chat.lightLog || []).concat([st]).slice(-8); } catch (eLL) {}
+        } else if (!S.chat.light) S.chat.light = st;
         S.lastBusy = busy;
       }
       /* 톡방: 자동 음성(TTS)·자동 녹음 차단 */
@@ -60367,7 +60375,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     state: function () {
       return {
         ver: V, phScans: S.phScans, phAnims: S.phAnims,
-        chat: { orbHidden: S.chat.orbHidden, recBlocked: S.chat.recBlocked, ttsBlocked: S.chat.ttsBlocked, elapsedShown: S.chat.elapsedShown },
+        chat: { orbHidden: S.chat.orbHidden, recBlocked: S.chat.recBlocked, ttsBlocked: S.chat.ttsBlocked, elapsedShown: S.chat.elapsedShown,
+          light: (function () { try { var p = q('#chatPane .rk71-id'); return p ? (p.getAttribute('data-rk939-st') || '') : ''; } catch (eL) { return ''; } })(),
+          lightN: S.chat.lightN || 0, lightLog: (S.chat.lightLog || []).slice(-8) },
         mobileKey: isMobileKey(), inChat: inChat(), errors: S.errs.slice(-5)
       };
     },

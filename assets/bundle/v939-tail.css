@@ -26025,3 +26025,67 @@ html body #glassPop .tr-fpop-x svg { width: 15px !important; height: 15px !impor
   html body #glassPop .tr-fptab .rk939-ic { display: none !important; }
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   v939.1 — #258128 홈 상단 여백 · #258200/#258212 톡방 얼굴 1개 + 상태 테두리 불빛
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ① 홈 맨 위 «렉카연대 · 24시» ↔ «톡» 알약 — 왼쪽 끝 안 잘리게 + 사이 여유 간격(412·360) */
+html[data-rko="home"] #pfStage .tr-pf-top { padding-left: 8px !important; gap: 8px !important; }
+html[data-rko="home"] #pfStage .tr-pf-top #rk860xSndBtn { margin-left: 8px !important; }
+
+/* ② 톡방 상단 중앙 — «레키» 이름·상태 글씨 0글자 · 얼굴 동그라미 1개만 (세로 공간 최대화) */
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head {
+  height: calc(60px + env(safe-area-inset-top, 0px)) !important;
+  min-height: 0 !important;
+}
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id-tx {
+  display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important;
+  margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+}
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id {
+  top: calc(env(safe-area-inset-top, 0px) + 7px) !important;
+}
+
+/* ③ 상태 테두리 불빛 5단(글씨 0) + 가벼운 숨쉬기·반응 모션
+   대기=연회색 숨쉬기 / 듣는 중=파랑 맥박 / 생각 중=보라·주황 맥박 / 실행 중=초록 맥박 / 완료=맑은 파랑
+   (기존 테두리 box-shadow 가 !important 라 색은 상태별 !important 로 고정, 맥박은 테두리까지 함께 커지는 transform 스케일) */
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id[data-rk939-st="idle"] img {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #cbd5e1, 0 0 14px 3px rgba(203, 213, 225, .55) !important;
+  animation: rk939LightIdle 3.4s ease-in-out infinite !important;
+}
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id[data-rk939-st="listen"] img {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #60a5fa, 0 0 22px 7px rgba(59, 130, 246, .6) !important;
+  animation: rk939LightListen 1.15s ease-in-out infinite !important;
+}
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id[data-rk939-st="think"] img {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #a855f7, 0 0 18px 6px rgba(245, 158, 11, .6), 0 0 26px 9px rgba(168, 85, 247, .45) !important;
+  animation: rk939LightThink 1.05s ease-in-out infinite !important;
+}
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id[data-rk939-st="run"] img {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px #16a34a, 0 0 26px 9px rgba(34, 197, 94, .8) !important;
+  animation: rk939LightRun .7s ease-in-out infinite !important;
+}
+html[data-rk926].rk939-on.rk71-min body #talkRoot#talkRoot #chatPane#chatPane .rk71-head .rk71-id[data-rk939-st="done"] img {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #38bdf8, 0 0 26px 10px rgba(56, 189, 248, .85) !important;
+  animation: rk939LightDone 1.05s ease-out 1 !important;
+}
+@keyframes rk939LightIdle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@keyframes rk939LightListen {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes rk939LightThink {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.045) rotate(-2.5deg); }
+}
+@keyframes rk939LightRun {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.075); }
+}
+@keyframes rk939LightDone {
+  0% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
