@@ -458,7 +458,7 @@
     { k: 'cam',     label: '카메라',          sub: '만능 카메라로 찍기',   ico: rk940PIc('cam') },
     { k: 'gal',     label: '사진',            sub: '갤러리에서 고르기',    ico: rk940PIc('gal') },
     { k: 'est',     label: '서류·견적',       sub: '견적서 3단계',         ico: rk940PIc('est') },
-    { k: 'fare',    label: '표준 요금 계산서', sub: '국토부 표준 요금',     ico: rk940PIc('fare') },
+    { k: 'fare',    label: '표준 요금표',     sub: '국토부 표준 요금',     ico: rk940PIc('fare') },
     { k: 'consent', label: '구난동의서',      sub: '현장 전자 서명',       ico: rk940PIc('consent') },
     { k: 'stamp',   label: '내 도장',         sub: '직인·서명',            ico: rk940PIc('stamp') }
   ];
@@ -476,7 +476,9 @@
     pop.setAttribute('data-rk940', '1');
     S.plus.rebuilt = 1;
     if (!id('rk940PlusBd')) {
-      var bd = document.createElement('div'); bd.id = 'rk940PlusBd'; (document.body || H).appendChild(bd);
+      var bd = document.createElement('div'); bd.id = 'rk940PlusBd';
+      /* v943b (사장님 #267528) — 배경막을 body 가 아닌 #chatPane 안에 넣는다: body 의 z-index 59 는 고정 #chatPane(z 30) 스태킹 컨텍스트 안의 시트(z 60)를 덮어 6개 버튼 터치를 가로챘다 */
+      (id('chatPane') || H).appendChild(bd);
       bd.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closePlus940(); }, true);
     }
     if (pop.getAttribute('data-rk940-bind') !== '1') {

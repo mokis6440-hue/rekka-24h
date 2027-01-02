@@ -1794,7 +1794,7 @@
     }
     try { window.__talkRefreshArmed = false; } catch (e0) {}
   }
-  async function hardRefreshNow() {
+  async function hardRefreshNow(urlV) {
     var info = { at: Date.now(), cachesBefore: [], cachesDeleted: [], swFound: 0, swUpdated: 0, swUnregistered: 0, url: '', errors: [] };
     try {
       if (window.caches && typeof caches.keys === 'function') {
@@ -1815,7 +1815,7 @@
         }
       }
     } catch (e2) { info.errors.push('sw'); }
-    try { info.url = location.pathname + '?r=' + Date.now(); } catch (e3) {}
+    try { info.url = location.pathname + ((urlV === true) ? '?v=' : '?r=') + Date.now(); } catch (e3) {}   /* v943b — 음성/글 «새로고침» 은 최신 ?v=타임스탬프로 하드 리로드 */
     try { window.__talkRefreshInfo = info; } catch (e4) {}
     if (!window.__talkNoNav) {
       try { location.replace(info.url); } catch (e5) { try { location.reload(); } catch (e6) {} }
@@ -5889,9 +5889,12 @@
     /* 분리를 worker /api/intent 가 맡는다(actions[] · 실패 시 로컬 분리로 폴백) */
     var intent = null;
     try {
+      /* v943b (345 P1#9) — 관리자 인증(4984) 상태에서만 mode:'admin' + adminKey 동봉 */
+      var rkCompBody = { text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), compoundHint: true };
+      try { if (isOwnerAdmin()) { rkCompBody.adminKey = ADMIN_PASS; rkCompBody.mode = 'admin'; } } catch (eAkCmp) {}
       intent = await fetchJSON(W + '/api/intent', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), compoundHint: true })
+        body: JSON.stringify(rkCompBody)
       }, 8000);
     } catch (e1) { intent = null; }
     var fromWorker = !!(intent && intent.ok && Object.prototype.toString.call(intent.actions) === '[object Array]' && intent.actions.length >= 2);
@@ -5976,6 +5979,23 @@
     x = x.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     return x;
   }
+  /* v943b (사장님 #267510·#267512 «뭐든 말로 실행하게 해 · 새로고침도») — 음성/글 «새로고침» 실제 실행 매처
+     · 질문형(«적용된 거야 새로 고침?» · «새로고침이 적용됐어?»)은 절대 실행하지 않는다 */
+  function matchRefreshCmd(text) {
+    var s = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!s) return false;
+    if (!/(새로\s*고침|리로드|리프레시|다시\s*불러|최신\s*버전\s*(받아|적용|켜|띄워))/.test(s)) return false;
+    if (/(됐어|됐냐|됐나|된\s*거|된거|였어|확인|뭐야|뭐지|뭐예요|왜|어떻게|했어|했냐|하니|할까|인가|맞아|맞지|어디|있어|있나|되나|가능)/.test(s)) return false;
+    return true;
+  }
+  /* v943b (345 P0#1 뒤쪽 CCTV 가로채기 3곳) — cctv 언급만으로 열지 않는다: 영상 요청 동사 동반 + 질문·상태·과거·교통 배제 */
+  function rkCctvVideoReq(text) {
+    var s = String(text || '');
+    if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|도로\s*카메라)/i.test(s)) return false;
+    if (!/(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(s)) return false;
+    if (/(상태|막혀|정체|어때|알려|어제|교통|상황|어디|몇|있어|되나|가능|확인)/.test(s)) return false;
+    return true;
+  }
   async function handleUserText(text, opts) {
     opts = opts || {};
     text = String(text || '').replace(/\s+/g, ' ').trim();
@@ -5990,6 +6010,24 @@
     }
     text = fixPlaceNames(text);   /* v807b — 출발·도착 맥락 윈치/윈주 → 원주 교정 */
     text = fixTalkTypos(text);    /* v809 #486 — “젆화걸기” 등 전화 오타 → 전화 */
+    /* ══ v943b — «새로 고침해줘봐» 말/글로 실제 하드 리로드(안내 «새로고침할게요.» → 400ms 뒤 캐시 정리 + sw.update() + location.replace(?v=시각)) ══ */
+    if (matchRefreshCmd(text)) {
+      if (state.rec) stopRec('cancel');
+      if (state.speaking) stopSpeak(false);
+      if (state.busy) { addBubble('sys', '레키가 아직 답하고 있어요'); return; }
+      state.contSilent = 0; state.busy = true; state.thinking = true; state.turns++;
+      noteActivity(); updateAuto(); updateRekki();
+      addBubble('user', text);
+      state.history.push({ role: 'user', content: text });
+      try { state.lastUserText = text; } catch (eRfC0) {}
+      try { window.__talkRefreshCmd = { text: text, at: Date.now(), ran: 0 }; } catch (eRfC1) {}
+      finishWithReply('새로고침할게요.', { intent: 'refresh', command: 'hard-refresh' }, null);
+      setTimeout(function () {
+        try { window.__talkRefreshCmd.ran = (window.__talkRefreshCmd.ran || 0) + 1; } catch (eRfC2) {}
+        try { hardRefreshNow(true); } catch (eRfC3) { try { location.reload(); } catch (eRfC4) {} }
+      }, 400);
+      return;
+    }
     var rk309CQ = rk309AppComplexQuote(text);   /* v942c 309번 — 이번 발화가 복합 견적 문의인지(로컬 명령 가로채기 차단용) */
     /* ══ v913 121번 — 음성 출동접수 «말로만 속도전»(증상 → 회원/비회원 → 번호 → 위치 → 접수 → 간단 관제) + «관제 상황 열어줘»
        · 진행 중인 문답의 답(네/아니요·번호·차종·번호판)을 먼저 받고, «내 차 고장났어·차가 안 움직여·시동이 안 걸려» 같은 말을 넓게 잡는다 → rk-v913-dispatch121.js */
@@ -6177,6 +6215,9 @@
     try {
       if (window.RkCommandRouter && typeof window.RkCommandRouter.tryHandle === 'function') {
         var rcr848 = window.RkCommandRouter.tryHandle(text);
+        /* v943b (345 P0#1 뒤쪽 CCTV 가로채기 3곳) — cctv 언급만으로 라우터가 열지 않는다: 영상 요청 동사 + 질문·상태·과거·교통 배제
+           («어제 CCTV 좀 틀어 줘…막혀?» · «부곡동 CCTV 상태» → matchCctvDirectCmd / Worker 로 넘김) */
+        if (rcr848 && rcr848.id === 'cctv' && !rkCctvVideoReq(text)) rcr848 = null;
         /* v858 — 견적·요금 발화는 명령 라우터의 견적 응답(rcr848.quote)을 건너뛰고 /api/intent 구조화 quote_calc 를 먼저 받는다
            (화면 전환 0 · 항목별 원(₩) 답변 · 윙바디 누수 0) */
         if (rcr848 && rcr848.quote) rcr848 = null;
@@ -7249,9 +7290,12 @@
     var preemptTk = preemptLoading(text);
     var prior = state.history.slice(0, -1).slice(-12).map(function (h) { return { role: h.role, content: h.content }; });
 
+    /* v943b (345 P1#9) — 관리자 인증(4984) 상태에서만 /api/intent 에 mode:'admin' + adminKey 를 동봉한다(비관리자 요청에는 절대 싣지 않는다) */
+    var rkIntentBody = { text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) };
+    try { if (isOwnerAdmin()) { rkIntentBody.adminKey = ADMIN_PASS; rkIntentBody.mode = 'admin'; } } catch (eAkInt) {}
     var pIntent = fetchJSON(W + '/api/intent', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text, sid: SID, openApp: state.view, locationName: DEFAULT_LOC.name, voice: (state.lastVia === 'voice') ? 1 : 0, openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) })
+      body: JSON.stringify(rkIntentBody)
     }, 8000);
     /* 분명한 앱 명령이면 레키 AI 호출을 건너뛰어 더 빠르게, 아니면 미리 병렬로 불러 둔다 */
     var locNow = state.mapPos || DEFAULT_LOC;
@@ -8415,7 +8459,7 @@
     /* v814e ① — 지금 열린 창 목록(openTabs)을 /api/chat(SSE 포함) 요청 바디에 실어 보낸다 */
     try { payload = Object.assign({}, payload || {}, { openTabs: rkTabOpenTabs(), lastYtFail: (ytState.lastFail ? { kw: ytState.lastFail.kw, q: ytState.lastFail.q } : null) }); } catch (eOT) {}
     /* v815i ③ — 4984 관리자 인증(잠금 해제) 상태에서만 worker 에 adminKey 를 실어 보낸다(타인 요청과 분리) */
-    try { if (isOwnerAdmin()) payload = Object.assign({}, payload, { adminKey: ADMIN_PASS }); } catch (eAk815i) {}
+    try { if (isOwnerAdmin()) payload = Object.assign({}, payload, { adminKey: ADMIN_PASS, mode: 'admin' }); } catch (eAk815i) {}
     function plain() {
       /* v811 — 실패 상태(429/insufficient_quota)를 기록해 0원 무료 음성 모드 자동 전환 판단에 쓴다 */
       return fetchJSONSt(W + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, tm).then(function (res) {
@@ -25188,9 +25232,21 @@
        차량 12톤 이상은 기존대로 차량 톤수 구간(5구간). */
     var _cargoTon = Number((q.slots && q.slots.cargoTon) || q.load || 0);
     if (!(_cargoTon > 0)) _cargoTon = 0;
-    var _grossTon = (q.ton > 0 && _cargoTon > 0 && q.ton < 12) ? Math.round((Number(q.ton) + _cargoTon) * 10) / 10 : 0;
+    /* v943b (345 P0#4) — «특장 무게 4.5톤» 은 적재물과 별개로 총중량에 합산한다
+       (3.5톤 + 특장 4.5톤 = 8톤 → 4구간 · 하체작업 기본 포함). 「특장 무게 X톤」·「특장 X톤」·「특장중량 X톤」 */
+    var _specialTon = 0;
+    try {
+      var _sm = String(q.raw || q.text || (q.slots && q.slots.raw) || '').match(/특장\s*(?:무게|중량|차\s*무게|차량\s*무게)?\s*(?:은|는|이|가|을|를)?\s*(\d+(?:\.\d+)?)\s*(?:톤|[tT](?![a-zA-Z가-힣]))/);
+      if (_sm) { _specialTon = Number(_sm[1]) || 0; if (_specialTon > 0 && q.ton > 0 && (Number(q.ton) + _specialTon + _cargoTon) > 50) _specialTon = 0; }
+    } catch (eSt0) { _specialTon = 0; }
+    if (!(_specialTon > 0)) _specialTon = 0;
+    var _grossSum = (q.ton > 0) ? (Number(q.ton) + _specialTon + _cargoTon) : 0;
+    var _grossTon = (q.ton > 0 && (_specialTon > 0 || _cargoTon > 0) && q.ton < 12) ? Math.round(_grossSum * 10) / 10 : 0;
     var seg = (q.ton > 0) ? (_grossTon > 0 ? rkQuoteSegOf(_grossTon) : rkQuoteSegOf(q.ton)) : (_isTrailer ? 4 : -1);
-    var _grossTx = (_grossTon > 0) ? (' · 총중량 ' + _grossTon + '톤(' + q.ton + '+적재 ' + _cargoTon + ')') : '';
+    var _grossExtra = [];
+    if (_specialTon > 0) _grossExtra.push('특장 ' + _specialTon);
+    if (_cargoTon > 0) _grossExtra.push('적재 ' + _cargoTon);
+    var _grossTx = (_grossTon > 0) ? (' · 총중량 ' + _grossTon + '톤(' + q.ton + (_grossExtra.length ? '+' + _grossExtra.join('+') : '') + ')') : '';
     var lines = [];
     /* ══ v816f ⑧ (#151416) — 요금 설명은 «영수증형 5줄 핵심»만: 톤수·차종이 확인되면 장황한 반복 설명을 전부 뺀다 ══
        견인·구난 비용: {합계}원 (부가세 포함) / {N}구간: {기본요금}원 / 거리: {km}km / 하체작업: 유/무 ({하체금액}) / 할증: {내용} */

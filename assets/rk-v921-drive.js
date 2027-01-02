@@ -655,7 +655,12 @@
       } },
     { id: 'cctv', lb: 'CCTV', reply: '네! 도로 CCTV 열게요.',
       test: function (c) {
-        return /(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c);
+        /* v943b (345 P0#1) — 'cctv' 한 글자만으로 가로채지 않는다.
+           «보여/틀어/켜/열어/분할…» 영상 요청 동사가 있을 때만. 질문·상태·교통 문의
+           («어제 CCTV…막혀?» · «부곡동 CCTV 상태»)는 절대 가로채지 않고 talk-mode(matchCctvDirectCmd) / Worker 로 넘긴다. */
+        if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c)) return false;
+        if (/(상태|막혀|막히|막힘|정체|소통|어때|알려|뭐|무슨|왜|어디|궁금|확인|어제|그제|날씨|교통|상황|사고|통제|우회|있어|있나|돼|되나|될까|인가|할까)/.test(c)) return false;
+        return /(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(c);
       } },
     { id: 'map', lb: '지도', reply: '네! 지도 열게요.',
       test: function (c) {
@@ -674,14 +679,21 @@
     return true;
   }
 
-  function doIntent(intent) {
+  function doIntent(intent, res) {
     try {
       var T = window.__talk || {};
       if (intent === 'camera') { return !!(typeof T.openTalkCam === 'function' && T.openTalkCam()); }
       if (intent === 'tv') { if (typeof T.openReelAd === 'function') { T.openReelAd(); return !!(T.state && T.state.view === 'reel'); } return false; }
       /* v922 (169) — 옛 «출동» 멀티 세트(옛 24시 접수 구성) 삭제 → 현행 출동접수 3:7 직행 */
       if (intent === 'dispatch') { try { if (window.__rk867 && typeof window.__rk867.openWip === 'function') { var okw = !!window.__rk867.openWip(); if (okw) return true; } } catch (eW67) {} return !!(typeof T.openGoNow === 'function' && T.openGoNow({})); }
-      if (intent === 'cctv') { if (typeof T.openView === 'function') { T.openView('cctv', { raw: '' }); return !!(T.state && T.state.view === 'cctv'); } return false; }
+      if (intent === 'cctv') {
+        /* v943b (345 P0#1) — 말한 위치(«부곡동»)를 그대로 보존해 CCTV 를 연다(talk-mode matchCctvDirectCmd 결과 사용) */
+        if (res && res.cctvCmd && typeof T.applyCctvDirectCmd === 'function') {
+          try { T.applyCctvDirectCmd(res.cctvCmd); return !!(T.state && T.state.view === 'cctv'); } catch (eCv) { logErr('doIntent:cctv', eCv); }
+        }
+        if (typeof T.openView === 'function') { T.openView('cctv', { raw: (res && res.text) || '', place: (res && res.place) || '', kw: (res && res.place) || '' }); return !!(T.state && T.state.view === 'cctv'); }
+        return false;
+      }
       if (intent === 'map') {
         if (window.__rk872 && typeof window.__rk872.open === 'function') { window.__rk872.open(); return true; }
         if (typeof T.openView === 'function') { T.openView('route', { raw: '' }); return !!(T.state && T.state.view === 'route'); }
@@ -781,7 +793,7 @@
     later(function () {
       if (S.open) close(false, 'route');
       later(function () {
-        var ok = doIntent(kind);
+        var ok = doIntent(kind, res);
         res.ok = !!ok;
         if (!ok && kind === 'studio') {   /* v920 통합 제작소 없음 → 미지원 안내 + 피드백 창 */
           runUnsupported(res.text || '제작소 열어줘', res, opts);
@@ -824,11 +836,25 @@
       try { hit = r.test(c, t); } catch (e) { logErr('rule:' + r.id, e); }
       if (hit) {
         var res = { handled: true, intent: r.id, label: r.lb, reply: r.reply, ok: false, ran: false, text: raw, prefilled: '' };
+        /* v943b (345 P0#1) — CCTV 는 말한 위치를 보존(matchCctvDirectCmd 로 place 추출) */
+        if (r.id === 'cctv') {
+          try {
+            var T2 = window.__talk || {};
+            var ccd = (typeof T2.matchCctvDirectCmd === 'function') ? T2.matchCctvDirectCmd(raw) : null;
+            if (ccd) { res.place = ccd.place || ''; res.cctvCmd = ccd; if (ccd.place) res.reply = '네! ' + ccd.place + ' 주변 도로 CCTV 열게요.'; }
+          } catch (eCcd) { logErr('cctv.place', eCcd); }
+        }
         S.lastRoute = res;
         if (opts.run === false) return res;
         executeRoute(r.id, res, opts);
         return res;
       }
+    }
+    /* v943b (345 P0#1) — CCTV 를 말했지만 영상 요청이 아닌 질문·상태·교통 문의는 가로채지 않는다:
+       talk-mode(matchCctvDirectCmd) / Worker 로 그대로 넘긴다(«어제 CCTV…막혀?» · «부곡동 CCTV 상태») */
+    if (/(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c)) {
+      S.lastRoute = { handled: false, intent: 'passthrough', label: 'CCTV 문의', reply: '', ok: false, ran: false, text: raw, prefilled: '' };
+      return { handled: false, passthrough: true, text: raw };
     }
     if (isUnsupportedCmd(c, t)) {
       var u = { handled: true, intent: 'unsupported', label: '미지원', reply: FEEDBACK_LINE, ok: false, ran: false, text: raw, prefilled: '' };

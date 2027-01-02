@@ -1,4 +1,4 @@
-/* v943-app.js — v943 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 85개 파일 보존 · 원래 순서 그대로 */
+/* v943b-app.js — v943b 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 85개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -41606,6 +41606,8 @@
     if (/(잠김|잠겼|차키|열쇠|스마트키|키를|키가|문이안열|시동키)/.test(t)) return '잠금해제';
     if (/(전복|구난|수렁|고립|끼었|끼어|빠졌|빠져|진흙|도랑|논두렁|개천)/.test(t)) return '구난';
     if (/(견인|긴출|끌어|끌고|옮겨|옮기)/.test(t)) return '견인';
+    /* v943b (345 P1#6 · 316번) — «고장» 은 '정비' 로 분류(구체 증상이 있으면 그쪽이 우선) */
+    if (/고장/.test(t)) return '정비';
     return '';
   }
   function parseSymLoose(s) {
@@ -41616,6 +41618,39 @@
     if (/(정비|고장|수리|점검|엔진|브레이크|경고등|작동|안\s*움직|못\s*움직|먹통)/.test(t)) return '정비';
     if (/(기타|그냥|아무거나)/.test(t)) return '기타';
     return '';
+  }
+
+  /* v943b (345 P1#6 · 316번) — 문장 안의 위치(«안산 부곡동이야» · «부곡동에 있어» · «위치는 안산 부곡동») 유지 */
+  var PLACE_SUF = /(?:동|읍|면|리|구|시|군|로|길|역|IC|JC|TG|근처|주변|부근|앞)$/;
+  function placeFromText(s) {
+    var raw = clean(s);
+    if (!raw) return '';
+    var parts = raw.split(/[.!?。！？\n]+/);
+    for (var i = 0; i < parts.length; i++) {
+      var p = clean(parts[i]);
+      if (!p) continue;
+      var m = p.match(/위치(?:는|가)?\s*(.+)$/) || p.match(/(.+?)\s*(?:이야|이에요|예요|입니다|이야요|이지|인데|쪽이야|근처야)$/) || p.match(/(.+?)\s*(?:에\s*(?:있어|있어요|있습니다|계셔|계세요|있음)|근처|쪽)$/);
+      if (!m) continue;
+      var w = clean(m[1]).replace(/^(?:지금|현재|여기|나는|난|내가|나|저|제)\s+/, '').replace(/\s*(?:에|에서|쪽|근처)$/, '').trim();
+      if (!w || w.length < 2 || w.length > 20) continue;
+      if (/(고장|접수|차량|타이어|펑크|사고|배터리|견인|구난|시동)/.test(w)) continue;
+      if (PLACE_SUF.test(w)) return w;
+    }
+    return '';
+  }
+  /* v943b (345 P1#6 · 316번) — 고객 고장 접수 4항목 글자 카드(현재 위치 · 차량 번호(필수) · 연락처(필수) · 고장/이상 유무) */
+  function card316Reply(s, m) {
+    var pl = clean((m && m.place) || '');
+    return [
+      '«' + clean(s).slice(0, 40) + '» — 고장 접수로 알아들었어요.',
+      '',
+      '현재 위치: ' + (pl || '현재 위치(GPS) 기준으로 안내'),
+      '차량 번호(필수): —',
+      '연락처(필수): —',
+      '고장/이상 유무: 고장',
+      '',
+      '출동 접수 도와드릴까요?'
+    ].join('\n');
   }
 
   /* 첫 진입 — «내 차 고장났어» · «타이어 펑크 났어» · «차가 안 움직여» · «시동이 안 걸려» 등 넓게 잡기 */
@@ -41638,7 +41673,7 @@
       if (!/^(타이어\s*펑크|펑크|사고|방전|배터리|견인|기름|잠김|구난|고장)(이야|이에요|예요|입니다)?$/.test(s.replace(/^(레키야|레키|렉키야|렉키)[,]?\s*/, ''))) return null;
     }
     if (!hasVerb && /(뭐야|뭐지|뭔가요|뭐예요|왜|어떻게|어떤|원인|방법|알려|안내|궁금|차이|의미|뜻|언제|어디서|어디야|어디예요|되나요|되냐|할까|싶어|싶다)/.test(t)) return null;
-    return { sym: sym, vague: !!vague, text: s };
+    return { sym: sym, vague: !!vague, text: s, place: placeFromText(s) };
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -42242,12 +42277,17 @@
       /* ③ 처음 시작 — «내 차 고장났어» 등 */
       var m = matchStart(s);
       if (m) {
-        D = { step: '', sym: '', symLabel: '', mode: '', phone: '', model: '', plate: '', tries: 0, at: now() };
+        D = { step: '', sym: '', symLabel: '', mode: '', phone: '', model: '', plate: '', place: '', tries: 0, at: now() };
         var res;
-        if (m.sym) res = startConfirm(m.sym);
+        if (m.sym === '정비') {
+          /* v943b (345 P1#6 · 316번) — 고객 고장 접수: 4항목 글자 카드(현재 위치 · 차량 번호(필수) · 연락처(필수) · 고장/이상 유무)
+             + 문장 안의 위치(«안산 부곡동») 유지 + 다음 수순 논스톱 */
+          D.sym = '정비'; D.symLabel = SYM_LB['정비']; D.place = m.place || ''; D.step = 'ask_confirm';
+          res = { reply: card316Reply(s, m), intent: 'dispatch913', command: 'ask_confirm', card: 'rk316' };
+        } else if (m.sym) res = startConfirm(m.sym);
         else { D.step = 'ask_sym'; res = { reply: askSymFor(s), intent: 'dispatch913', command: 'ask_sym' }; }
         S.lastReply = res.reply; S.lastAct = res.command || '';
-        try { window.__rk913Start = { text: s, sym: m.sym || '', vague: !!m.vague, at: now() }; } catch (e0) {}
+        try { window.__rk913Start = { text: s, sym: m.sym || '', vague: !!m.vague, place: m.place || '', card: (m.sym === '정비') ? 'rk316' : '', at: now() }; } catch (e0) {}
         return res;
       }
       return null;
@@ -42325,7 +42365,7 @@
     state: function () {
       return {
         version: V, ticks: S.ticks, err: S.err || '',
-        dialog: D ? { step: D.step, sym: D.sym, symLabel: D.symLabel, mode: D.mode, phone: D.phone, model: D.model, plate: D.plate, tries: D.tries || 0, at: D.at } : null,
+        dialog: D ? { step: D.step, sym: D.sym, symLabel: D.symLabel, mode: D.mode, phone: D.phone, model: D.model, plate: D.plate, place: D.place || '', tries: D.tries || 0, at: D.at } : null,
         job: J ? { seq: J.seq, sym: J.sym, label: J.label, mode: J.mode, phone: J.phone, model: J.model, plate: J.plate, at: J.at, code: J.code, submitted: J.submitted, done: J.done, state: J.state, stages: J.stages.slice() } : null,
         jobs: S.jobs.map(function (j) { return { seq: j.seq, sym: j.sym, mode: j.mode, phone: j.phone, model: j.model, plate: j.plate, code: j.code, state: j.state, submitted: j.submitted, done: j.done, stages: j.stages.slice(), at: j.at }; }),
         lastReply: S.lastReply, lastAct: S.lastAct,
@@ -45383,7 +45423,9 @@
     }
     /* ③ 방 안에서 카메라·CCTV·지도 열기(방 유지) */
     if (inRoom()) {
-      if (/(cctv|씨씨티브이|씨씨티비|시씨티비|도로\s*카메라)/i.test(t) && /(열어|틀어|보여|켜|띄|보자)/.test(t) && !/(꺼|닫|끄|그만)/.test(t)) {
+      /* v943b (345 P0#1 뒤쪽 CCTV 가로채기 3곳) — cctv 언급만으로 열지 않는다: 영상 요청 동사 동반 + 질문·상태·과거·교통 배제 */
+      if (/(cctv|씨씨티브이|씨씨티비|시씨티비|도로\s*카메라)/i.test(t) && /(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(t)
+          && !/(꺼|닫|끄|그만|상태|막혀|정체|어때|알려|어제|교통|상황|어디|몇|있어|되나|가능|확인)/.test(t)) {
         openInRoom('cctv'); S.voice.hits++; S.voice.last = 'room:cctv'; return true;
       }
       if (/(지도|로드뷰|길\s*찾)/.test(t) && /(열어|보여|띄|켜|찾아)/.test(t) && !/(꺼|닫|끄|그만)/.test(t)) {
@@ -49623,7 +49665,12 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       } },
     { id: 'cctv', lb: 'CCTV', reply: '네! 도로 CCTV 열게요.',
       test: function (c) {
-        return /(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c);
+        /* v943b (345 P0#1) — 'cctv' 한 글자만으로 가로채지 않는다.
+           «보여/틀어/켜/열어/분할…» 영상 요청 동사가 있을 때만. 질문·상태·교통 문의
+           («어제 CCTV…막혀?» · «부곡동 CCTV 상태»)는 절대 가로채지 않고 talk-mode(matchCctvDirectCmd) / Worker 로 넘긴다. */
+        if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c)) return false;
+        if (/(상태|막혀|막히|막힘|정체|소통|어때|알려|뭐|무슨|왜|어디|궁금|확인|어제|그제|날씨|교통|상황|사고|통제|우회|있어|있나|돼|되나|될까|인가|할까)/.test(c)) return false;
+        return /(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(c);
       } },
     { id: 'map', lb: '지도', reply: '네! 지도 열게요.',
       test: function (c) {
@@ -49642,14 +49689,21 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return true;
   }
 
-  function doIntent(intent) {
+  function doIntent(intent, res) {
     try {
       var T = window.__talk || {};
       if (intent === 'camera') { return !!(typeof T.openTalkCam === 'function' && T.openTalkCam()); }
       if (intent === 'tv') { if (typeof T.openReelAd === 'function') { T.openReelAd(); return !!(T.state && T.state.view === 'reel'); } return false; }
       /* v922 (169) — 옛 «출동» 멀티 세트(옛 24시 접수 구성) 삭제 → 현행 출동접수 3:7 직행 */
       if (intent === 'dispatch') { try { if (window.__rk867 && typeof window.__rk867.openWip === 'function') { var okw = !!window.__rk867.openWip(); if (okw) return true; } } catch (eW67) {} return !!(typeof T.openGoNow === 'function' && T.openGoNow({})); }
-      if (intent === 'cctv') { if (typeof T.openView === 'function') { T.openView('cctv', { raw: '' }); return !!(T.state && T.state.view === 'cctv'); } return false; }
+      if (intent === 'cctv') {
+        /* v943b (345 P0#1) — 말한 위치(«부곡동»)를 그대로 보존해 CCTV 를 연다(talk-mode matchCctvDirectCmd 결과 사용) */
+        if (res && res.cctvCmd && typeof T.applyCctvDirectCmd === 'function') {
+          try { T.applyCctvDirectCmd(res.cctvCmd); return !!(T.state && T.state.view === 'cctv'); } catch (eCv) { logErr('doIntent:cctv', eCv); }
+        }
+        if (typeof T.openView === 'function') { T.openView('cctv', { raw: (res && res.text) || '', place: (res && res.place) || '', kw: (res && res.place) || '' }); return !!(T.state && T.state.view === 'cctv'); }
+        return false;
+      }
       if (intent === 'map') {
         if (window.__rk872 && typeof window.__rk872.open === 'function') { window.__rk872.open(); return true; }
         if (typeof T.openView === 'function') { T.openView('route', { raw: '' }); return !!(T.state && T.state.view === 'route'); }
@@ -49749,7 +49803,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     later(function () {
       if (S.open) close(false, 'route');
       later(function () {
-        var ok = doIntent(kind);
+        var ok = doIntent(kind, res);
         res.ok = !!ok;
         if (!ok && kind === 'studio') {   /* v920 통합 제작소 없음 → 미지원 안내 + 피드백 창 */
           runUnsupported(res.text || '제작소 열어줘', res, opts);
@@ -49792,11 +49846,25 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       try { hit = r.test(c, t); } catch (e) { logErr('rule:' + r.id, e); }
       if (hit) {
         var res = { handled: true, intent: r.id, label: r.lb, reply: r.reply, ok: false, ran: false, text: raw, prefilled: '' };
+        /* v943b (345 P0#1) — CCTV 는 말한 위치를 보존(matchCctvDirectCmd 로 place 추출) */
+        if (r.id === 'cctv') {
+          try {
+            var T2 = window.__talk || {};
+            var ccd = (typeof T2.matchCctvDirectCmd === 'function') ? T2.matchCctvDirectCmd(raw) : null;
+            if (ccd) { res.place = ccd.place || ''; res.cctvCmd = ccd; if (ccd.place) res.reply = '네! ' + ccd.place + ' 주변 도로 CCTV 열게요.'; }
+          } catch (eCcd) { logErr('cctv.place', eCcd); }
+        }
         S.lastRoute = res;
         if (opts.run === false) return res;
         executeRoute(r.id, res, opts);
         return res;
       }
+    }
+    /* v943b (345 P0#1) — CCTV 를 말했지만 영상 요청이 아닌 질문·상태·교통 문의는 가로채지 않는다:
+       talk-mode(matchCctvDirectCmd) / Worker 로 그대로 넘긴다(«어제 CCTV…막혀?» · «부곡동 CCTV 상태») */
+    if (/(cctv|씨씨티브이|씨씨티비|시씨티비|시티비|씨티비|도로영상|도로카메라)/i.test(c)) {
+      S.lastRoute = { handled: false, intent: 'passthrough', label: 'CCTV 문의', reply: '', ok: false, ran: false, text: raw, prefilled: '' };
+      return { handled: false, passthrough: true, text: raw };
     }
     if (isUnsupportedCmd(c, t)) {
       var u = { handled: true, intent: 'unsupported', label: '미지원', reply: FEEDBACK_LINE, ok: false, ran: false, text: raw, prefilled: '' };
@@ -61373,7 +61441,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     { k: 'cam',     label: '카메라',          sub: '만능 카메라로 찍기',   ico: rk940PIc('cam') },
     { k: 'gal',     label: '사진',            sub: '갤러리에서 고르기',    ico: rk940PIc('gal') },
     { k: 'est',     label: '서류·견적',       sub: '견적서 3단계',         ico: rk940PIc('est') },
-    { k: 'fare',    label: '표준 요금 계산서', sub: '국토부 표준 요금',     ico: rk940PIc('fare') },
+    { k: 'fare',    label: '표준 요금표',     sub: '국토부 표준 요금',     ico: rk940PIc('fare') },
     { k: 'consent', label: '구난동의서',      sub: '현장 전자 서명',       ico: rk940PIc('consent') },
     { k: 'stamp',   label: '내 도장',         sub: '직인·서명',            ico: rk940PIc('stamp') }
   ];
@@ -61391,7 +61459,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     pop.setAttribute('data-rk940', '1');
     S.plus.rebuilt = 1;
     if (!id('rk940PlusBd')) {
-      var bd = document.createElement('div'); bd.id = 'rk940PlusBd'; (document.body || H).appendChild(bd);
+      var bd = document.createElement('div'); bd.id = 'rk940PlusBd';
+      /* v943b (사장님 #267528) — 배경막을 body 가 아닌 #chatPane 안에 넣는다: body 의 z-index 59 는 고정 #chatPane(z 30) 스태킹 컨텍스트 안의 시트(z 60)를 덮어 6개 버튼 터치를 가로챘다 */
+      (id('chatPane') || H).appendChild(bd);
       bd.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closePlus940(); }, true);
     }
     if (pop.getAttribute('data-rk940-bind') !== '1') {
@@ -64956,21 +65026,50 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       try { ds = (window.__talk && window.__talk.dsState) || {}; } catch (eD) {}
       var td = todayK();
       var carNo = clip(ds.carNo || '', 20);
-      var carType = clip(ds.carType || '승용차', 40);
+      var carType = clip(ds.carType || '', 40);
       var km = Number(ds.km) || 0;
       var seg = Math.max(0, Math.min(4, Number(ds.seg) || 0));
+      /* v943b (345 P1#7) — 가짜 최소 스펙('승용차' · amount 0 · url 없는 사진)을 만들어 보내지 않는다.
+         필수값(차량번호·금액·사진)이 비면 needs_spec 정직 안내 카드로 멈춘다. */
+      var total = 0;
+      try { if (window.__talk && typeof window.__talk.dsCalc === 'function') total = Math.max(0, Math.round(Number(window.__talk.dsCalc().total) || 0)); } catch (eCalc) { total = 0; }
+      var urls = talkMediaUrls();
+      var photos = [];
+      for (var pi = 0; pi < urls.length; pi++) photos.push({ chip: String(pi + 1), caption: clip('현장 사진', 80), url: urls[pi] });
+      var missing = [];
+      if (!carNo) missing.push('차량 번호');
+      if (!(total > 0)) missing.push('금액');
+      if (!photos.length) missing.push('사진');
+      if (missing.length) {
+        return { schema: 'claim_docs_3set/v1', needs_spec: true, kind: kind, missing: missing, carNo: carNo, amount: total, photoCount: photos.length };
+      }
+      if (!carType) carType = '차량';
       return {
         schema: 'claim_docs_3set/v1', theme: 'calm', jobId: 'talk-' + td.ymd,
         supplier: { name: clip('렉카연대 긴급출동 서비스', 40), ceo: clip('목인수', 20), bizNo: '348-12-03479', address: clip(ds.place || '경기도 안산시 상록구 정재로1길 14, 402호', 80), phone: '1599-4984' },
-        incident: { date: td.date, dateText: td.dateText, dateFull: td.dateFull, ymd: td.ymd, place: clip(ds.place || '', 60), origin: clip(ds.towFrom || ds.place || '', 80), destination: clip(ds.towTo || '', 80), kind: '견인 구난', workSummary: clip((carNo ? carNo + ' ' : '') + carType + (km ? ' 견인 ' + km + 'km' : ''), 120) },
+        incident: { date: td.date, dateText: td.dateText, dateFull: td.dateFull, ymd: td.ymd, place: clip(ds.place || '', 60), origin: clip(ds.towFrom || ds.place || '', 80), destination: clip(ds.towTo || '', 80), kind: '견인 구난', workSummary: clip(carNo + ' ' + carType + (km ? ' 견인 ' + km + 'km' : ''), 120) },
         cars: [{ id: 'A', plate: carNo, model: carType, shortModel: carType, role: '피견인차', section: seg + 1, sectionLabel: (seg + 1) + '구간', towKm: km }],
-        charges: [{ id: 'A.tow', car: 'A', code: 'tow', amount: 0, p1Label: '견인운임' }],
-        photos: [{ chip: '1', caption: clip('현장 사진', 80) }],
-        consent: { total: 0, items: [] }
+        charges: [{ id: 'A.tow', car: 'A', code: 'tow', amount: total, p1Label: '견인운임' }],
+        photos: photos,
+        consent: { total: total, items: [] }
       };
     }
     return null;
   }
+
+  /* v943b (345 P1#7) — 스펙 필수값이 비었을 때 가짜 스펙 대신 «needs_spec» 정직 안내 카드 문구 */
+  function needsSpecReply(kind, spec) {
+    var miss = (spec && spec.missing) || [];
+    var label = (KINDS[kind] || {}).label || '서류';
+    return [
+      (label === '서류' ? '서류 3종 세트를' : (label + ' 작업을')) + ' 만들려면 정보가 먼저 필요해요.',
+      '',
+      '아직 없는 것: ' + (miss.length ? miss.join(' · ') : '필수 정보'),
+      '',
+      '표준 요금표(서류 3종 세트)에서 차량 번호와 금액을 채우고, 톡방에 현장 사진을 올린 뒤 다시 말씀해 주세요.'
+    ].join('\n');
+  }
+  function isNeedsSpec(spec) { return !!(spec && spec.needs_spec); }
 
   /* ── 응답·DOM 도우미 ────────────────────────────────────────────────── */
   function jsonResponse(obj) {
@@ -65377,6 +65476,15 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return new Promise(function (resolve) {
       ownerId().then(function (owner) {
         var spec = buildSpec(kind, text);
+        if (isNeedsSpec(spec)) {
+          /* v943b (345 P1#7) — 필수값 부족: Worker로 가짜 스펙을 보내지 않고 needs_spec 정직 안내 카드로 멈춘다(과금 0) */
+          try { state.lastNeedsSpec = { kind: kind, missing: (spec.missing || []).slice(), at: nowMs() }; state.intercepts.needsSpec = (state.intercepts.needsSpec || 0) + 1; } catch (eNs0) {}
+          return resolve(jsonResponse({
+            ok: true, fallback: false, reply: needsSpecReply(kind, spec), intent: 'chat', command: '',
+            params: { hands: 1, kind: kind, needs_spec: 1, missing: (spec.missing || []).slice() }, images: [], followups: [], model: 'hands-bridge',
+            hands: { kind: kind, status: 'needs_spec', job_id: null, missing: (spec.missing || []).slice(), eta_seconds: (KINDS[kind] || {}).eta || 0 }
+          }));
+        }
         var chat = { roomId: 'talk:' + owner.slice(0, 24), replyTo: 'msg-hands-' + nowMs() };
         submitHands(kind, text, owner, spec, chat).then(function (rj) {
           var h = (rj && rj.hands && typeof rj.hands === 'object') ? rj.hands : { kind: kind, status: 'error', job_id: null };
@@ -65471,6 +65579,14 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     try { state.intercepts.typed = (state.intercepts.typed || 0) + 1; } catch (e7) {}
     ownerId().then(function (owner) {
       var spec = buildSpec(kind, text);
+      if (isNeedsSpec(spec)) {
+        /* v943b (345 P1#7) — 필수값 부족: 가짜 스펙 전송 0 · needs_spec 정직 안내 카드만 표시 */
+        var nsTx = needsSpecReply(kind, spec);
+        try { if (typeof t.addBubble === 'function') t.addBubble('ai', nsTx); } catch (eNsT0) {}
+        try { state.lastNeedsSpec = { kind: kind, missing: (spec.missing || []).slice(), at: nowMs() }; state.intercepts.needsSpec = (state.intercepts.needsSpec || 0) + 1; } catch (eNsT1) {}
+        try { if (st) { st.busy = false; st.thinking = false; } if (typeof t.finishTurn === 'function') t.finishTurn(); } catch (eNsT2) {}
+        return;
+      }
       var chat = { roomId: 'talk:' + owner.slice(0, 24), replyTo: 'msg-hands-' + nowMs() };
       submitHands(kind, text, owner, spec, chat).then(function (rj) {
         var h = (rj && rj.hands && typeof rj.hands === 'object') ? rj.hands : { kind: kind, status: 'error', job_id: null };
@@ -65573,7 +65689,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     return {
       version: VERSION, installed: state.installed, capture: !!state.capture,
       cfg: { pollMs: cfg.pollMs, timeoutMs: cfg.timeoutMs, submitTimeoutMs: cfg.submitTimeoutMs },
-      intercepts: { intent: state.intercepts.intent, chat: state.intercepts.chat, typed: state.intercepts.typed || 0 },
+      intercepts: { intent: state.intercepts.intent, chat: state.intercepts.chat, typed: state.intercepts.typed || 0, needsSpec: state.intercepts.needsSpec || 0 },
+      lastNeedsSpec: state.lastNeedsSpec || null,
       yieldWraps: state.yieldWraps.slice(),
       jobs: state.jobs.map(function (j) {
         return { id: j.id, kind: j.kind, job_id: j.job_id, status: j.status, polls: j.polls, done: j.done, text: j.text, eta: j.eta, retryOf: j.retryOf || null, attachments: (j.attachments || []).length, startedAt: j.startedAt, finishedAt: j.finishedAt || 0 };
@@ -65589,13 +65706,14 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     }
     return snapshot();
   }
-  function resetState() { state.jobs = []; state.seq = 0; state.last = null; state.lastDone = null; state.errors = []; state.intercepts = { intent: 0, chat: 0, passthrough: 0, typed: 0 }; return snapshot(); }
+  function resetState() { state.jobs = []; state.seq = 0; state.last = null; state.lastDone = null; state.lastNeedsSpec = null; state.errors = []; state.intercepts = { intent: 0, chat: 0, passthrough: 0, typed: 0, needsSpec: 0 }; return snapshot(); }
   /* 시험·수동 실행용: 텍스트로 직접 한 건 접수(진행 말풍선도 직접 그림) */
   function runJob(text) {
     var kind = detect(text);
     if (!kind) return Promise.resolve({ ok: false, error: 'no_hands_intent' });
     return ownerId().then(function (owner) {
       var spec = buildSpec(kind, text);
+      if (isNeedsSpec(spec)) return { ok: false, needs_spec: true, reply: needsSpecReply(kind, spec), hands: { kind: kind, status: 'needs_spec', job_id: null, missing: (spec.missing || []).slice() } };
       var chat = { roomId: 'talk:' + owner.slice(0, 24), replyTo: 'msg-manual-' + nowMs() };
       return submitHands(kind, text, owner, spec, chat).then(function (rj) {
         var h = (rj && rj.hands) || {};

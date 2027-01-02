@@ -43,11 +43,21 @@
     ['manual',      /(사용\s*설명서|설명서|이용\s*설명서|앱\s*사용법|사용법\s*알려)/],
     ['feedback',    /(피드백|개선\s*문의|건의사항|불편\s*신고)/]
   ];
+  /* v943b (345 P0#1 뒤쪽 CCTV 가로채기 3곳) — cctv 언급만으로 열지 않는다: 영상 요청 동사 동반 + 질문·상태·과거·교통 배제 */
+  function rkCctvVideoReq(t) {
+    var s = clean(t);
+    if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|도로\s*영상|고속도로\s*카메라|도로\s*카메라)/i.test(s)) return false;
+    if (!/(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(s)) return false;
+    if (/(상태|막혀|정체|어때|알려|어제|교통|상황|어디|몇|있어|되나|가능|확인)/.test(s)) return false;
+    return true;
+  }
   function matchUiAction(text) {
     var s = clean(text).toLowerCase();
     if (!s) return '';
     for (var i = 0; i < UI_ACTIONS.length; i++) {
-      if (UI_ACTIONS[i][1].test(s)) return UI_ACTIONS[i][0];
+      if (!UI_ACTIONS[i][1].test(s)) continue;
+      if (UI_ACTIONS[i][0] === 'cctv' && !rkCctvVideoReq(s)) continue;
+      return UI_ACTIONS[i][0];
     }
     return '';
   }

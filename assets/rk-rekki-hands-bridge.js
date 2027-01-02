@@ -168,21 +168,50 @@
       try { ds = (window.__talk && window.__talk.dsState) || {}; } catch (eD) {}
       var td = todayK();
       var carNo = clip(ds.carNo || '', 20);
-      var carType = clip(ds.carType || '승용차', 40);
+      var carType = clip(ds.carType || '', 40);
       var km = Number(ds.km) || 0;
       var seg = Math.max(0, Math.min(4, Number(ds.seg) || 0));
+      /* v943b (345 P1#7) — 가짜 최소 스펙('승용차' · amount 0 · url 없는 사진)을 만들어 보내지 않는다.
+         필수값(차량번호·금액·사진)이 비면 needs_spec 정직 안내 카드로 멈춘다. */
+      var total = 0;
+      try { if (window.__talk && typeof window.__talk.dsCalc === 'function') total = Math.max(0, Math.round(Number(window.__talk.dsCalc().total) || 0)); } catch (eCalc) { total = 0; }
+      var urls = talkMediaUrls();
+      var photos = [];
+      for (var pi = 0; pi < urls.length; pi++) photos.push({ chip: String(pi + 1), caption: clip('현장 사진', 80), url: urls[pi] });
+      var missing = [];
+      if (!carNo) missing.push('차량 번호');
+      if (!(total > 0)) missing.push('금액');
+      if (!photos.length) missing.push('사진');
+      if (missing.length) {
+        return { schema: 'claim_docs_3set/v1', needs_spec: true, kind: kind, missing: missing, carNo: carNo, amount: total, photoCount: photos.length };
+      }
+      if (!carType) carType = '차량';
       return {
         schema: 'claim_docs_3set/v1', theme: 'calm', jobId: 'talk-' + td.ymd,
         supplier: { name: clip('렉카연대 긴급출동 서비스', 40), ceo: clip('목인수', 20), bizNo: '348-12-03479', address: clip(ds.place || '경기도 안산시 상록구 정재로1길 14, 402호', 80), phone: '1599-4984' },
-        incident: { date: td.date, dateText: td.dateText, dateFull: td.dateFull, ymd: td.ymd, place: clip(ds.place || '', 60), origin: clip(ds.towFrom || ds.place || '', 80), destination: clip(ds.towTo || '', 80), kind: '견인 구난', workSummary: clip((carNo ? carNo + ' ' : '') + carType + (km ? ' 견인 ' + km + 'km' : ''), 120) },
+        incident: { date: td.date, dateText: td.dateText, dateFull: td.dateFull, ymd: td.ymd, place: clip(ds.place || '', 60), origin: clip(ds.towFrom || ds.place || '', 80), destination: clip(ds.towTo || '', 80), kind: '견인 구난', workSummary: clip(carNo + ' ' + carType + (km ? ' 견인 ' + km + 'km' : ''), 120) },
         cars: [{ id: 'A', plate: carNo, model: carType, shortModel: carType, role: '피견인차', section: seg + 1, sectionLabel: (seg + 1) + '구간', towKm: km }],
-        charges: [{ id: 'A.tow', car: 'A', code: 'tow', amount: 0, p1Label: '견인운임' }],
-        photos: [{ chip: '1', caption: clip('현장 사진', 80) }],
-        consent: { total: 0, items: [] }
+        charges: [{ id: 'A.tow', car: 'A', code: 'tow', amount: total, p1Label: '견인운임' }],
+        photos: photos,
+        consent: { total: total, items: [] }
       };
     }
     return null;
   }
+
+  /* v943b (345 P1#7) — 스펙 필수값이 비었을 때 가짜 스펙 대신 «needs_spec» 정직 안내 카드 문구 */
+  function needsSpecReply(kind, spec) {
+    var miss = (spec && spec.missing) || [];
+    var label = (KINDS[kind] || {}).label || '서류';
+    return [
+      (label === '서류' ? '서류 3종 세트를' : (label + ' 작업을')) + ' 만들려면 정보가 먼저 필요해요.',
+      '',
+      '아직 없는 것: ' + (miss.length ? miss.join(' · ') : '필수 정보'),
+      '',
+      '표준 요금표(서류 3종 세트)에서 차량 번호와 금액을 채우고, 톡방에 현장 사진을 올린 뒤 다시 말씀해 주세요.'
+    ].join('\n');
+  }
+  function isNeedsSpec(spec) { return !!(spec && spec.needs_spec); }
 
   /* ── 응답·DOM 도우미 ────────────────────────────────────────────────── */
   function jsonResponse(obj) {
@@ -589,6 +618,15 @@
     return new Promise(function (resolve) {
       ownerId().then(function (owner) {
         var spec = buildSpec(kind, text);
+        if (isNeedsSpec(spec)) {
+          /* v943b (345 P1#7) — 필수값 부족: Worker로 가짜 스펙을 보내지 않고 needs_spec 정직 안내 카드로 멈춘다(과금 0) */
+          try { state.lastNeedsSpec = { kind: kind, missing: (spec.missing || []).slice(), at: nowMs() }; state.intercepts.needsSpec = (state.intercepts.needsSpec || 0) + 1; } catch (eNs0) {}
+          return resolve(jsonResponse({
+            ok: true, fallback: false, reply: needsSpecReply(kind, spec), intent: 'chat', command: '',
+            params: { hands: 1, kind: kind, needs_spec: 1, missing: (spec.missing || []).slice() }, images: [], followups: [], model: 'hands-bridge',
+            hands: { kind: kind, status: 'needs_spec', job_id: null, missing: (spec.missing || []).slice(), eta_seconds: (KINDS[kind] || {}).eta || 0 }
+          }));
+        }
         var chat = { roomId: 'talk:' + owner.slice(0, 24), replyTo: 'msg-hands-' + nowMs() };
         submitHands(kind, text, owner, spec, chat).then(function (rj) {
           var h = (rj && rj.hands && typeof rj.hands === 'object') ? rj.hands : { kind: kind, status: 'error', job_id: null };
@@ -683,6 +721,14 @@
     try { state.intercepts.typed = (state.intercepts.typed || 0) + 1; } catch (e7) {}
     ownerId().then(function (owner) {
       var spec = buildSpec(kind, text);
+      if (isNeedsSpec(spec)) {
+        /* v943b (345 P1#7) — 필수값 부족: 가짜 스펙 전송 0 · needs_spec 정직 안내 카드만 표시 */
+        var nsTx = needsSpecReply(kind, spec);
+        try { if (typeof t.addBubble === 'function') t.addBubble('ai', nsTx); } catch (eNsT0) {}
+        try { state.lastNeedsSpec = { kind: kind, missing: (spec.missing || []).slice(), at: nowMs() }; state.intercepts.needsSpec = (state.intercepts.needsSpec || 0) + 1; } catch (eNsT1) {}
+        try { if (st) { st.busy = false; st.thinking = false; } if (typeof t.finishTurn === 'function') t.finishTurn(); } catch (eNsT2) {}
+        return;
+      }
       var chat = { roomId: 'talk:' + owner.slice(0, 24), replyTo: 'msg-hands-' + nowMs() };
       submitHands(kind, text, owner, spec, chat).then(function (rj) {
         var h = (rj && rj.hands && typeof rj.hands === 'object') ? rj.hands : { kind: kind, status: 'error', job_id: null };
@@ -785,7 +831,8 @@
     return {
       version: VERSION, installed: state.installed, capture: !!state.capture,
       cfg: { pollMs: cfg.pollMs, timeoutMs: cfg.timeoutMs, submitTimeoutMs: cfg.submitTimeoutMs },
-      intercepts: { intent: state.intercepts.intent, chat: state.intercepts.chat, typed: state.intercepts.typed || 0 },
+      intercepts: { intent: state.intercepts.intent, chat: state.intercepts.chat, typed: state.intercepts.typed || 0, needsSpec: state.intercepts.needsSpec || 0 },
+      lastNeedsSpec: state.lastNeedsSpec || null,
       yieldWraps: state.yieldWraps.slice(),
       jobs: state.jobs.map(function (j) {
         return { id: j.id, kind: j.kind, job_id: j.job_id, status: j.status, polls: j.polls, done: j.done, text: j.text, eta: j.eta, retryOf: j.retryOf || null, attachments: (j.attachments || []).length, startedAt: j.startedAt, finishedAt: j.finishedAt || 0 };
@@ -801,13 +848,14 @@
     }
     return snapshot();
   }
-  function resetState() { state.jobs = []; state.seq = 0; state.last = null; state.lastDone = null; state.errors = []; state.intercepts = { intent: 0, chat: 0, passthrough: 0, typed: 0 }; return snapshot(); }
+  function resetState() { state.jobs = []; state.seq = 0; state.last = null; state.lastDone = null; state.lastNeedsSpec = null; state.errors = []; state.intercepts = { intent: 0, chat: 0, passthrough: 0, typed: 0, needsSpec: 0 }; return snapshot(); }
   /* 시험·수동 실행용: 텍스트로 직접 한 건 접수(진행 말풍선도 직접 그림) */
   function runJob(text) {
     var kind = detect(text);
     if (!kind) return Promise.resolve({ ok: false, error: 'no_hands_intent' });
     return ownerId().then(function (owner) {
       var spec = buildSpec(kind, text);
+      if (isNeedsSpec(spec)) return { ok: false, needs_spec: true, reply: needsSpecReply(kind, spec), hands: { kind: kind, status: 'needs_spec', job_id: null, missing: (spec.missing || []).slice() } };
       var chat = { roomId: 'talk:' + owner.slice(0, 24), replyTo: 'msg-manual-' + nowMs() };
       return submitHands(kind, text, owner, spec, chat).then(function (rj) {
         var h = (rj && rj.hands) || {};

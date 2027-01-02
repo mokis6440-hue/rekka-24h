@@ -1091,6 +1091,12 @@
         /* '얼마'만으로는 요금 기능으로 단정하지 않는다. 옷·꽃값 같은 일반대화 오인 방지. */
         if (f.id === 'fee' && (f.aliases[j] === '얼마' || f.aliases[j] === '얼매') &&
             !(/(견인|구난|톤|에서|까지|들러서|경유|요금|견적)/.test(t) || detectSpecialVehicle(t, { vehicleContext: true }).special)) continue;
+        /* v943b (345 P0#1 뒤쪽 CCTV 가로채기 3곳) — cctv 언급만으로 열지 않는다: 영상 요청 동사 동반 + 질문·상태·과거·교통 배제 */
+        if (f.id === 'cctv') {
+          if (!/(cctv|씨씨티브이|씨씨티비|시씨티비|도로\s*카메라)/i.test(raw)) continue;
+          if (!/(보여|틀어|켜|열어|띄|분할|깔|펼)/.test(raw)) continue;
+          if (/(상태|막혀|정체|어때|알려|어제|교통|상황|어디|몇|있어|되나|가능|확인)/.test(raw)) continue;
+        }
         if (c.toLowerCase().indexOf(f.aliases[j].replace(/\s+/g, '').toLowerCase()) >= 0) {
           if (f.id !== 'fee' && f.id !== 'route') resetContext(); /* 주제 전환 시 요금 맥락 초기화 */
           return { id: f.id, name: f.name, act: f.act, reply: f.act ? ('네! ' + f.name + ' 화면을 열게요. ' + f.desc) : ('네! ' + f.desc) };

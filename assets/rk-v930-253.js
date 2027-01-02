@@ -140,6 +140,16 @@
     if (!el || el.hidden) return;
     var w = el.offsetWidth || 72, h = el.offsetHeight || 26;
     var vw = W.innerWidth || 412;
+    /* v943b (345 스티어링 #267362) — rk71-min 간편 톡방에서는 «새 버전» 알약을 항상 우측 상단 1곳에 고정
+       (헤더의 뒤로가기·아바타·저장 서랍 버튼과 겹침 0 · 화면 상태에 따라 자리가 움직이지 않는다: top = 헤더 버튼 줄 중앙, right = 버튼 40px + 여백 8px + 간격 8px) */
+    try {
+      if (D.documentElement.classList.contains('rk71-min')) {
+        el.style.left = Math.max(8, Math.round(vw - w - 56)) + 'px';
+        el.style.top = '18px';
+        try { el.setAttribute('data-from', 'rk71-top-right'); } catch (e71) {}
+        return;
+      }
+    } catch (e71b) {}
     var cands = [];
     try {
       var bell = D.getElementById('rk860xSndBtn');
