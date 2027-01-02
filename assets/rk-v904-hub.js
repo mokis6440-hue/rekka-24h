@@ -153,6 +153,8 @@
     var t = raw.replace(/\s+/g, '');
     var stopVerb = /(끄|꺼|닫|치워|숨겨|지워|멈춰|정지|그만)/.test(t) && !/(열어|보여|켜|띄|틀어|틀)/.test(t);
     if (stopVerb) return null;
+    /* v943 309번 — 차종·톤수 + 노선/구난·크레인 등 조건이 붙은 복합 견적 문의는 기본값 요금표(rateTable)로 가로채지 않고 Worker AI 견적(303·304)으로 넘긴다 */
+    if (/(\d+(?:\.\d+)?\s*(?:톤|[tT](?![가-힣a-zA-Z])))/.test(raw) && /(출발|도착|에서|까지|구난|견인|크레인|윈치|전도|전복)/.test(raw)) return null;
 
     /* 70번 — CCTV N개 멀티뷰 */
     var hasCctv = /(cctv|씨씨티브이|씨씨티비|씨시티비|시씨티비|씨티비|시티비|씨씨tv)/i.test(t);

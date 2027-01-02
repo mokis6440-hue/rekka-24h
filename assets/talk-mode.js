@@ -5300,6 +5300,7 @@
   }
   function applyIntent(intent, q) {
     if (!intent) return null;
+    if (intent.params && intent.params.complexQuote) return null;   /* v943 309번 — 복합 견적 문의는 로컬 규칙을 건너뛰고 Worker AI 견적(303·304)으로 */
     var rk858si = rk858StructuredIntent(intent, q);
     if (rk858si !== undefined) return rk858si;
     var it = String(intent.intent || ''), tool = String(intent.tool || '');
@@ -7302,7 +7303,9 @@
       } catch (eQg1) {}
       var act = null;
       if (intent && intent.ok) {
-        if (!intent.needs_confirm) act = applyIntent(intent, intent.corrected || text) || applyLocalOnly(intent.corrected || text);
+        /* v943 309번 — Worker 가 복합 견적 문의(params.complexQuote=1)로 답하면 경로 전환·로컬 규칙을 건너뛰고 아래 AI 견적 답을 받는다 */
+        if (intent.params && intent.params.complexQuote) act = null;
+        else if (!intent.needs_confirm) act = applyIntent(intent, intent.corrected || text) || applyLocalOnly(intent.corrected || text);
         else if (isYoutubeCommand(intent.corrected || text)) act = applyLocalOnly(intent.corrected || text);
       } else {
         act = applyLocalOnly(text);
@@ -25592,6 +25595,8 @@
     /* 요금·견적·서류·정비소(업체 검색) 질문은 양보
        v860x 58 (#1349) — «견인비»·«구난비»·«작업비»·«견인요금» 처럼 «비»·«료» 한 글자만 붙어도 견적 질문이다(«알려줘»의 «줘»에 걸려 바로출동으로 오분기하던 버그) */
     if (/(견인비|구난비|작업비|출장비|견인비용|견인료|견인\s*요금|구난\s*요금|비용|요금|견적|얼마|계산|구간|단가|운임|할증|시세|동의서|계산서|요금표|견적서|서류|정비소|공업사|업체)/.test(t)) return null;
+    /* v943 309번 — 차종·톤수 + 출발/도착(노선) 복합 견적 문의는 바로출동 접수 유도(gonow_ask)가 아니라 요금 문의로 양보 */
+    if (/(\d+(?:\.\d+)?\s*톤|윙바디|탑차|활어차|냉동탑|카고)/.test(t) && /(출발|도착|경유|까지|견인만|구난\s*없이)/.test(t)) return null;
     if (/(알려|안내)/.test(t) && !/(불러|요청|접수|해줘|해주세요|주세요|출동|긴급)/.test(t)) return null;
     if (/내위치.*(알려|좌표|주소)/.test(t) || /(좌표|위도|경도)/.test(t)) return null;
     if (/(내위치|내위치보여|현위치|지금위치|지금내위치)/.test(t)) return { sym: '' };
