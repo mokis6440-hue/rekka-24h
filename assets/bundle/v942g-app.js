@@ -63542,7 +63542,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     eqBuild();
     installEqGuards();
     scWireUp();
-    if (!EQ.iv) EQ.iv = setInterval(function () { try { eqPaint(); scWireUp(); } catch (e) { EQ.err = String((e && e.message) || e); } }, 110);
+    try { orbBind(); orbDockTick(); } catch (eOb) {}
+    if (!EQ.iv) EQ.iv = setInterval(function () { try { eqPaint(); scWireUp(); orbDockTick(); } catch (e) { EQ.err = String((e && e.message) || e); } }, 110);
     eqPaint();
   }
 
@@ -63600,6 +63601,227 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     };
   }
 
+  /* ═══════════════════════════════════════════════════════════════════════
+     ⑥ 338번 — 레키 둥근 배지(#rkOrb) «최신 AI 답글 말풍선 우상단 바깥 모서리 스티커»
+     · 대화방(html.rko-hometalk:not(.rk71-min))에서만 · 최신 AI 답글(진행중·홍보 말풍선 제외)
+     · 46px 아담한 크기(44~48px) · 말풍선 우상단 바깥 모서리(right:-12px · top:-18px 수준)
+       → 46px 중심 = (말풍선 right - 11, 말풍선 top + 5) = 모서리를 감싸고 앉는 스티커
+     · 화면 오른쪽 밖으로 잘리지 않게 실측 클램프(후광·스윕 포함 0.78d) · 상단 알약 줄 아래 최소 안전선 유지
+     · 말풍선이 아주 길어 우상단 모서리가 위로 스크롤돼 안 보이면 잠시 숨김(rk318-orb-away) → 글자 가림 0
+     · 손으로 끌고 있는 동안(drag/spring/tween)은 간섭하지 않는다 */
+  var ORBC = { size: 46, rx: 12, ty: 18, bound: false, lastKey: '', cx: 0, cy: 0, n: 0, away: false, raf: 0, pk: '', pick: null };
+  function orbEl() { return id('rkOrb'); }
+  function orbChatOn() {
+    try {
+      var h = document.documentElement;
+      if (!h.classList.contains('rko-hometalk')) return false;
+      if (h.classList.contains('rk71-min')) return false;
+      if (h.classList.contains('rk104-on') || h.classList.contains('rk900-on')) return false;
+      var el = orbEl(); if (!el) return false;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none') return false;
+      var st = (window.__rkOrb && typeof window.__rkOrb.state === 'function') ? window.__rkOrb.state() : null;
+      if (st && (st.k !== 1 || st.screenUp || st.view !== 'other')) return false;
+    } catch (e) { return false; }
+    return true;
+  }
+  function orbAnchor() {
+    var rows = qa('#bubbles > .tr-msg.ai');
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var r = rows[i];
+      if (r.classList.contains('pending') || r.classList.contains('rk850-promo') || r.classList.contains('rk928-typing')) continue;
+      var b = r.querySelector('.tr-bub');
+      if (!b || b.classList.contains('tr-bub-photo')) continue;
+      if (!extractText(b)) continue;
+      var rr = b.getBoundingClientRect();
+      if (rr.width < 40 || rr.height < 20) continue;
+      return b;
+    }
+    return null;
+  }
+  function orbBusy() {
+    try {
+      var el = orbEl();
+      if (el && (el.classList.contains('is-drag') || el.classList.contains('is-down'))) return true;
+      var st = (window.__rkOrb && typeof window.__rkOrb.state === 'function') ? window.__rkOrb.state() : null;
+      if (st && (st.drag || st.spring || st.tween)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function orbTopSafe() {
+    var safe = 0;
+    ['rk930NewVer', 'rkV921HomeBtn', 'rk914HomeAll'].forEach(function (x) {
+      var e = id(x); if (!e) return;
+      var c = getComputedStyle(e);
+      if (c.display === 'none' || c.visibility === 'hidden' || Number(c.opacity) < 0.05) return;
+      var r = e.getBoundingClientRect();
+      if (r.height > 4 && r.bottom > safe && r.top < 120) safe = r.bottom;
+    });
+    var cp = id('chatPane');
+    if (cp) { var t = cp.getBoundingClientRect().top; if (t > safe) safe = t; }
+    return safe;
+  }
+  function orbShowAway(on) {
+    try { document.documentElement.classList.toggle('rk318-orb-away', !!on); } catch (e) {}
+    ORBC.away = !!on;
+    if (on) ORBC.lastKey = '';
+  }
+  function orbCornerOff() {
+    try { var h = document.documentElement; h.classList.remove('rk318-orb-corner'); h.classList.remove('rk318-orb-away'); } catch (e) {}
+    ORBC.lastKey = ''; ORBC.away = false;
+  }
+  function orbBind() {
+    if (ORBC.bound) return;
+    ORBC.bound = true;
+    try {
+      var b = id('bubbles');
+      if (b) b.addEventListener('scroll', function () { try { if (!ORBC.raf) ORBC.raf = requestAnimationFrame(function () { ORBC.raf = 0; orbDockTick(); }); } catch (e) {} }, { passive: true });
+      window.addEventListener('resize', function () { try { orbDockTick(); } catch (e) {} });
+    } catch (e0) {}
+  }
+  function orbTextRects(scope, region) {
+    var out = [];
+    if (!scope) return out;
+    try {
+      var tw = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = tw.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        var pe = n.parentNode;
+        if (pe && pe.nodeType === 1 && isUiNode(pe)) continue;
+        var rg = document.createRange(); rg.selectNodeContents(n);
+        var crs = rg.getClientRects();
+        for (var j = 0; j < crs.length; j++) {
+          var rr = crs[j]; if (rr.width < 1 || rr.height < 1) continue;
+          if (region && (rr.right < region.l || rr.left > region.r || rr.bottom < region.t || rr.top > region.b)) continue;
+          out.push({ l: rr.left, t: rr.top, r: rr.right, b: rr.bottom });
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+  function orbOverlapAt(cx, cy, half, rects) {
+    var l = cx - half, t = cy - half, r = cx + half, b = cy + half, a = 0;
+    for (var i = 0; i < rects.length; i++) {
+      var q = rects[i];
+      var ox = Math.min(r, q.r) - Math.max(l, q.l); if (ox <= 0) continue;
+      var oy = Math.min(b, q.b) - Math.max(t, q.t); if (oy <= 0) continue;
+      a += ox * oy;
+    }
+    return a;
+  }
+  /* 기본 자리(우상단 모서리)가 글자를 조금이라도 덮으면(긴 첫 줄 등) → 글자 0이 되는 가장 가까운 자리로 살짝 비킨다 */
+  function orbPickOffset(b, cx, cy, half, safe) {
+    try {
+      var own = orbTextRects(b, { l: cx - half - 20, t: cy - half - 22, r: cx + half + 18, b: cy + half + 4 });
+      if (orbOverlapAt(cx, cy, half, own) <= 0.01) return { cx: cx, cy: cy, dx: 0, dy: 0 };
+      var other = [];
+      try { other = orbTextRects(id('bubbles'), { l: cx - half - 20, t: cy - half - 22, r: cx + half + 18, b: cy + half + 4 }); } catch (e0) {}
+      var best = null;
+      for (var dy = 0; dy >= -18; dy -= 2) {
+        for (var dx = 0; dx <= 14; dx += 2) {
+          if (!dx && !dy) continue;
+          var ncx = cx + dx, ncy = cy + dy;
+          if (ncy - half < safe - 1) continue;
+          if (orbOverlapAt(ncx, ncy, half, other) > 0.01) continue;
+          var sc = Math.abs(dx) + Math.abs(dy);
+          if (!best || sc < best.sc) best = { cx: ncx, cy: ncy, dx: dx, dy: dy, sc: sc };
+        }
+      }
+      if (best) return best;
+    } catch (e1) {}
+    return { cx: cx, cy: cy, dx: 0, dy: 0 };
+  }
+  function orbDockTick() {
+    try {
+      var h = document.documentElement, el = orbEl();
+      if (!ORBC.bound) orbBind();
+      if (!el) return false;
+      if (!orbChatOn()) { orbCornerOff(); return false; }
+      var b = orbAnchor();
+      if (!b) { orbCornerOff(); return false; }
+      if (orbBusy()) { ORBC.lastKey = ''; return false; }
+      var r = b.getBoundingClientRect();
+      var vw = window.innerWidth || 412;
+      var d = ORBC.size, half = d / 2;
+      var env = Math.ceil(d * 0.78) + 2;          /* 구슬 + 후광·스윕(0.28d) 바깥선 + 2px */
+      var cx = r.right + ORBC.rx - half;           /* right:-12px */
+      var cy = r.top - ORBC.ty + half;             /* top:-18px */
+      var maxCx = vw - env; if (cx > maxCx) cx = maxCx;
+      if (cx < env) cx = env;
+      var safe = orbTopSafe();
+      if (cy < safe + half - 1) {                   /* 우상단 모서리가 위로 벗어남 → 숨김(글자 가림 0) */
+        orbShowAway(true); ORBC.cx = cx; ORBC.cy = cy; return false;
+      }
+      /* 글자 가림 0 — 기본 모서리 자리가 글자를 덮는 경우만 살짝 비킴(버블당 1회만 계산해 캐시) */
+      var pk = (b.__rk318oid || (b.__rk318oid = 'b' + Math.floor(Math.random() * 1e9))) + '|' + Math.round(r.width) + '|' + (b.textContent || '').length;
+      if (ORBC.pk !== pk) {
+        var off = orbPickOffset(b, cx, cy, half, safe);
+        ORBC.pick = { dx: off.dx, dy: off.dy }; ORBC.pk = pk;
+      }
+      var px2 = cx + ((ORBC.pick && ORBC.pick.dx) || 0), py2 = cy + ((ORBC.pick && ORBC.pick.dy) || 0);
+      if (py2 < safe + half - 1) { orbShowAway(true); ORBC.cx = cx; ORBC.cy = cy; return false; }
+      cx = px2; cy = py2;
+      orbShowAway(false);
+      var key = cx.toFixed(1) + ',' + cy.toFixed(1);
+      if (key !== ORBC.lastKey || !h.classList.contains('rk318-orb-corner')) {
+        ORBC.lastKey = key; ORBC.cx = cx; ORBC.cy = cy; ORBC.n++;
+        h.classList.add('rk318-orb-corner');
+        el.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0) translate(-50%,-50%)';
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function orbState() {
+    var el = orbEl(), h = document.documentElement;
+    var R = function (e) { if (!e) return null; var r = e.getBoundingClientRect(); return { l: +r.left.toFixed(1), t: +r.top.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; };
+    var b = orbAnchor();
+    var orbR = R(el), wide = null;
+    if (el) {
+      var kids = qa('.rk-orb__halo, .rk-orb__disc, .rk-orb__ring, .rk-orb__flare, .rk-orb__sweep, .rk-orb__stage, .rk-orb__img', el);
+      var l = orbR.l, t = orbR.t, rr = orbR.r, bb = orbR.b;
+      for (var i = 0; i < kids.length; i++) { var k = R(kids[i]); if (!k) continue; l = Math.min(l, k.l); t = Math.min(t, k.t); rr = Math.max(rr, k.r); bb = Math.max(bb, k.b); }
+      wide = { l: +l.toFixed(1), t: +t.toFixed(1), r: +rr.toFixed(1), b: +bb.toFixed(1) };
+    }
+    var textOv = 0, nTextRects = 0;
+    if (b && orbR) {
+      var tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = tw.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        var pe = n.parentNode; if (pe && pe.nodeType === 1 && isUiNode(pe)) continue;
+        var rg = document.createRange(); rg.selectNodeContents(n);
+        var crs = rg.getClientRects();
+        for (var j = 0; j < crs.length; j++) {
+          var rr2 = crs[j]; if (rr2.width < 1 || rr2.height < 1) continue;
+          nTextRects++;
+          var ox = Math.max(0, Math.min(orbR.r, rr2.right) - Math.max(orbR.l, rr2.left));
+          var oy = Math.max(0, Math.min(orbR.b, rr2.bottom) - Math.max(orbR.t, rr2.top));
+          textOv += ox * oy;
+        }
+      }
+    }
+    var pillOv = 0;
+    ['rk930NewVer', 'rkV921HomeBtn', 'rk914HomeAll'].forEach(function (x) {
+      var e = id(x); if (!e || !orbR) return; var k = R(e); if (!k) return;
+      var ox = Math.max(0, Math.min(orbR.r, k.r) - Math.max(orbR.l, k.l));
+      var oy = Math.max(0, Math.min(orbR.b, k.b) - Math.max(orbR.t, k.t));
+      pillOv += ox * oy;
+    });
+    var st = null; try { st = (window.__rkOrb && window.__rkOrb.state) ? window.__rkOrb.state() : null; } catch (e1) {}
+    var ar = b ? R(b) : null;
+    return {
+      active: h.classList.contains('rk318-orb-corner'), away: h.classList.contains('rk318-orb-away'),
+      cx: +ORBC.cx.toFixed(1), cy: +ORBC.cy.toFixed(1), n: ORBC.n, size: ORBC.size, pick: ORBC.pick,
+      orb: orbR, wide: wide, font: el ? getComputedStyle(el).fontSize : '', transform: el ? el.style.transform : '',
+      anchor: ar, anchorText: b ? extractText(b).slice(0, 22) : '',
+      gapRight: (ar && orbR) ? +(ar.r - orbR.r).toFixed(1) : null, gapTop: (ar && orbR) ? +(orbR.t - ar.t).toFixed(1) : null,
+      vw: window.innerWidth, vh: window.innerHeight, wideRightMargin: wide ? +(window.innerWidth - wide.r).toFixed(1) : null,
+      textOverlap: +textOv.toFixed(1), nTextRects: nTextRects, pillOverlap: +pillOv.toFixed(1),
+      topSafe: +orbTopSafe().toFixed(1), k: st ? st.k : null, view: st ? st.view : '', orbMode: st ? st.mode : ''
+    };
+  }
+
   /* 공개 API */
   window.rk318SaveBubbleAsImage = function (el, opts) { return saveBubbleAsImage(el, opts); };
   window.__rkV942g = {
@@ -63633,6 +63855,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
       };
     }
   };
+  window.__rkV942g.orbState = orbState;
+  window.__rkV942g.orbTick = function () { return orbDockTick(); };
   try { window.__rk318Ready = now(); } catch (eR) {}
 })();
 

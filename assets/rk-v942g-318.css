@@ -485,3 +485,37 @@ html[data-rk846-theme="night"][data-rk321-eq="1"].rko-hometalk:not(.rk71-min) bo
   background:#17324d !important; border-color:rgba(255,94,108,.55) !important; color:#ff8a96 !important;
   box-shadow:0 4px 10px -4px rgba(0,0,0,.5) !important;
 }
+
+/* ── ⑥ 338번 ① 상단 여백 축소 — 상단 버튼 줄(● 새 버전 · 🚗 드라이브 · ≡ 전체) 아래 빈 공간 최소화 ──
+   · 대화방(html.rko-hometalk:not(.rk71-min))만 — 홈·rk71-min 미니멀 방·다른 화면 무변경
+   · 상단 앱 영역 40 → 34px · 손잡이 띠 10 → 2px → 채팅 상단 50 → 36px (위로 14px 알차게 올라옴)
+   · 상단 알약(화면 top 1~31px)은 그대로 — 말풍선 글자는 36px 아래부터 시작(5px 최소 안전 여백 · 가림 0) */
+html.rko-hometalk:not(.rk71-min) body #talkRoot#talkRoot[data-view="home"] #appPane.tr-app{
+  flex:0 0 34px !important; height:34px !important; min-height:34px !important; max-height:34px !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot#talkRoot[data-view="home"] #grabber.tr-grabber{
+  flex:0 0 2px !important; height:2px !important; min-height:2px !important; max-height:2px !important;
+  overflow:hidden !important;
+}
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane #bubbles.tr-bubbles{
+  padding-top:3px !important;
+}
+
+/* ── ⑦ 338번 ② 하단 #inputBar 바닥 안전 간격 — 실폰 3버튼/제스처 내비게이션 바 간섭 0 ──────────
+   · 아래 여백 4px → max(12px, env(safe-area-inset-bottom, 0px)) : 시각적 숨구멍 + 제스처 바 안전
+   · 채팅 #bubbles 하단 여백(15px)은 그대로 → 최신 말풍선 시간 줄까지 ≥ 12px 유지 */
+html.rko-hometalk:not(.rk71-min) body #talkRoot #chatPane > #inputBar.tr-inputbar.rk816s-slim{
+  margin-bottom:12px !important;
+  margin-bottom:max(12px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ── ⑧ 338번 ③ 레키 둥근 배지(#rkOrb) — 최신 AI 답글 말풍선 «우상단 바깥 모서리» 스티커 ──────────
+   · 우리 JS(rk-v942g-318.js ⑥)가 대화방에서 최신 AI 답글의 우상단 모서리를 재어
+     html.rk318-orb-corner 를 붙이고 위치를 넣는다 (46px 중심 = 말풍선 right-11 · top+5 ↔ right:-12px·top:-18px 수준)
+   · 44~48px 아담한 크기 46px 고정 · 모서리가 위로 스크롤돼 안 보이면 rk318-orb-away 로 잠시 숨김(글자 가림 0) */
+html.rk318-orb-corner:not(.rk71-min) #rkOrb.rk-orb{
+  --orb-d:46px !important;
+  font-size:46px !important;
+  transition:none !important;
+}
+html.rk318-orb-away #rkOrb.rk-orb{ visibility:hidden !important; pointer-events:none !important; }
