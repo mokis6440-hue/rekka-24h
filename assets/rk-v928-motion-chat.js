@@ -25,20 +25,20 @@
     execBase: ST_DIR + 'exec_laptop_base.webp?v=928',
     execHand: ST_DIR + 'exec_hand.webp?v=928',
     execFull: ST_DIR + 'exec_laptop.webp?v=928',
-    /* v936 (259번) — «음성 상담 원» 듣는중 기본 모션: 옛 트럭 빼꼼(01_wave_greet.webm) 삭제 → 공식 인사 모션 */
-    peek: ALPHA_DIR + '01_wave_greet.webm?v=936',
-    hop: ALPHA_DIR + 'rekki_hair_official.webp?v=936'
+    /* v945 (349번) — 음성 상담 원 듣는중: 공식 파란 로봇 레키 모션만(?v=945 캐시 갱신) */
+    peek: ALPHA_DIR + '01_wave_greet.webm?v=945',
+    hop: ALPHA_DIR + 'rekki_hair_official.webp?v=945'
   };
 
-  /* v936 (259번) — «음성 상담 원 안» 자동 순환 모션 5종 (전부 기존 공식 자산 · 새 파일 0 · 404 0)
-     통통 튀기(공식 정지컷 + CSS 콩콩) → 물구나무 V(02_handstand_v_polished) → 로봇→트럭 변신(rekki_transform)
-     → 응원(04_cheer_beacon) → 윙크(10_wink) → 다시 처음 */
+  /* v936 (259번) — «음성 상담 원 안» 자동 순환 모션 5종 (전부 공식 로봇 자산 · 새 파일 0 · 404 0)
+     v945 (349번) — «로봇→트럭 변신(rekki_transform)» 제거(옛 파란 트럭 등장 0) → 공식 인사(01_wave_greet)로 교체
+     · 물구나무 V는 투명 배경(02_handstand_v.webm VP9 알파)으로 교체(밝은 하늘 사각 배경 잔상 0) */
   var LISTEN_CYCLE = [
-    { k: 'bounce',    label: '통통 튀기',       kind: 'img', src: ALPHA_DIR + 'rekki_hair_official.webp?v=936', ms: 3300 },
-    { k: 'handv',     label: '물구나무 V',      kind: 'vid', src: ALPHA_DIR + '02_handstand_v_polished.mp4?v=936', ms: 8200 },
-    { k: 'transform', label: '로봇→트럭 변신',  kind: 'vid', src: ALPHA_DIR + 'rekki_transform.webm?v=936', ms: 6200 },
-    { k: 'cheer',     label: '응원',           kind: 'vid', src: ALPHA_DIR + '04_cheer_beacon.webm?v=936', ms: 4200 },
-    { k: 'wink',      label: '윙크',           kind: 'vid', src: ALPHA_DIR + '10_wink.webm?v=936', ms: 5400 }
+    { k: 'bounce',    label: '통통 튀기',       kind: 'img', src: ALPHA_DIR + 'rekki_hair_official.webp?v=945', ms: 3300 },
+    { k: 'handv',     label: '물구나무 V',      kind: 'vid', src: ALPHA_DIR + '02_handstand_v.webm?v=945', ms: 8200 },
+    { k: 'wave',      label: '공식 인사',       kind: 'vid', src: ALPHA_DIR + '01_wave_greet.webm?v=945', ms: 6200 },
+    { k: 'cheer',     label: '응원',           kind: 'vid', src: ALPHA_DIR + '04_cheer_beacon.webm?v=945', ms: 4200 },
+    { k: 'wink',      label: '윙크',           kind: 'vid', src: ALPHA_DIR + '10_wink.webm?v=945', ms: 5400 }
   ];
   var LISTEN = { ix: -1, cur: '', since: 0, plays: 0, log: [] };
 
@@ -72,7 +72,8 @@
   /* ══════════════════════════════════════════════════════════════════════════
      ① 알파 모션 22종 — 상황별 등록표
      ══════════════════════════════════════════════════════════════════════════ */
-  /* v936 (259번) — 옛 트럭 알파 22종 삭제 → 공식 파란 앞머리 로봇 모션 10종(기존 rekki-mascot 자산 그대로) */
+  /* v936 (259번) — 옛 트럭 알파 22종 삭제 → 공식 파란 앞머리 로봇 모션만(기존 rekki-mascot 자산 그대로)
+     v945 (349번) — «로봇→트럭 변신(rekki_transform)» 제거: 옛 파란 트럭이 앱 어디에도 나오지 않는다(9종) */
   var ALPHA = [
     { f: '01_wave_greet.webm',         k: 'wave',      label: '공식 인사',        sit: ['idle', 'happy'] },
     { f: '02_run_dispatch.webm',       k: 'run',       label: '출동 달리기',      sit: ['idle', 'happy'] },
@@ -81,7 +82,6 @@
     { f: '05_typing_laptop.webm',      k: 'typing',    label: '노트북 작업',      sit: ['think', 'search'] },
     { f: '10_wink.webm',               k: 'wink',      label: '윙크',             sit: ['idle', 'happy'] },
     { f: '02_handstand_v.webm',        k: 'handv',     label: '물구나무 V',       sit: ['cheer', 'idle'] },
-    { f: 'rekki_transform.webm',       k: 'transform', label: '로봇→트럭 변신',   sit: ['idle'] },
     { f: 'rekki_handstand_kick.webm',  k: 'kick',      label: '물구나무 발장구',  sit: ['idle'] },
     { f: 'rekki_instructor_new.webm',  k: 'coach',     label: '조교 레키',        sit: ['idle'] }
   ];
@@ -99,9 +99,9 @@
     var wx = weatherNow();
     var pool = [];
     /* v936 (259번) — 비/눈에도 공식 모션 순환(비 오는·눈 오는 트럭 알파 삭제) */
-    if (wx === 'rain') pool = ['wave', 'wink', 'cheer', 'transform'];
+    if (wx === 'rain') pool = ['wave', 'wink', 'cheer', 'peek'];
     else if (wx === 'snow') pool = ['cheer', 'wink', 'run', 'handv'];
-    else pool = ['wave', 'run', 'peek', 'cheer', 'typing', 'wink', 'handv', 'transform', 'kick', 'coach'];
+    else pool = ['wave', 'run', 'peek', 'cheer', 'typing', 'wink', 'handv', 'kick', 'coach'];
     return pool;
   }
 
@@ -132,7 +132,7 @@
   }
   function playVid(v) { try { if (v && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }
   function pauseVid(v) { try { if (v && !v.paused) v.pause(); } catch (e) {} }
-  /* v936 (259번) — «음성 상담 원 안» 모션 5종 자동 순환 (통통 튀기 → 물구나무 V → 로봇→트럭 변신 → 응원 → 윙크) */
+  /* v936 (259번) — «음성 상담 원 안» 모션 5종 자동 순환 (통통 튀기 → 물구나무 V → 공식 인사 → 응원 → 윙크) */
   function listenApply(sc, i, why) {
     var n = LISTEN_CYCLE.length; i = ((i % n) + n) % n;
     var e = LISTEN_CYCLE[i];
@@ -236,7 +236,7 @@
     var sc = ensureOrbScene(); if (!sc) return false;
     var orb = id('rkOrb');
     if (orb) orb.classList.add('rk928-on');
-    try { sc.alpha.src = ALPHA_DIR + a.f + '?v=928'; sc.alpha.currentTime = 0.01; } catch (e0) {}
+    try { sc.alpha.src = ALPHA_DIR + a.f + '?v=945'; sc.alpha.currentTime = 0.01; } catch (e0) {}
     sc.alphaKey = k;
     S.alpha.cur = k; S.alpha.plays++;
     S.alpha.log.push({ k: k, why: why || 'cycle', at: now() }); if (S.alpha.log.length > 30) S.alpha.log.shift();

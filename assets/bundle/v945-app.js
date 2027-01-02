@@ -1,4 +1,4 @@
-/* v944-app.js — v944 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 86개 파일 보존 · 원래 순서 그대로 */
+/* v945-app.js — v945 253번 묶음(js) · tools/build_bundle.py 자동 생성 · 원본 86개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.js ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -18367,23 +18367,23 @@
   var S = {
     on: false, stage: 'voice', tool: 'quote', startedAt: 0,
     back: 0, ends: 0, hist: 0, cams: 0, mutes: 0, toolOpens: 0, toolCloses: 0, notes: 0,
-    vok: false, vokTries: 0, lastU: '', lastA: '', lastFit: '', lastState: '', lastEngine: '', lastTheme: '',
+    vok: false, vokTries: 0, lastU: '', lastA: '', lastUTs: '', lastATs: '', lastFit: '', lastState: '', lastEngine: '', lastTheme: '',
     lastTool: '', autoKey: '', rafOn: false, ticks: 0,
     heroClip: '', heroClipKey: '', heroSwitches: 0, heroFails: 0, heroVokAt: 0
   };
 
-  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키(rekki-mascot/rekki_hair_official.webp / rekki-mascot/01_wave_greet.webm) →
-     공식 파란 앞머리 로봇 레키 투명 VP9 알파 모션(assets/rekki-mascot/ · v901 배포 자산 재사용)
-     · 듣는 중 01_wave_greet / 생각 중 05_typing_laptop / 말하는 중(실행) 04_cheer_beacon
-     · 폴백 = 01_wave_greet.webp (투명 애니메이션 WebP) · 추가 대용량 자산 생성 0 */
+  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키 → 공식 파란 앞머리 로봇 레키 투명 VP9 알파 모션(assets/rekki-mascot/)
+     · 듣는 중 01_wave_greet / 생각 중 05_typing_laptop / 답변 중 04_cheer_beacon
+     · 폴백 = 01_wave_greet.webp (투명) · 추가 대용량 자산 생성 0
+     v945 (349번) — 옛 트럭 등장 차단(음성방 listen 순환에서 로봇→트럭 변신 제거) + 캐시 주소 ?v=945 갱신 */
   var HERO_BASE = 'assets/rekki-mascot/';
-  var HERO_FB = HERO_BASE + '01_wave_greet.webp?v=902';
+  var HERO_FB = HERO_BASE + '01_wave_greet.webp?v=945';
   var HERO_CLIPS = {
-    listen: HERO_BASE + '01_wave_greet.webm?v=902',
-    think:  HERO_BASE + '05_typing_laptop.webm?v=902',
-    speak:  HERO_BASE + '04_cheer_beacon.webm?v=902'
+    listen: HERO_BASE + '01_wave_greet.webm?v=945',
+    think:  HERO_BASE + '05_typing_laptop.webm?v=945',
+    speak:  HERO_BASE + '04_cheer_beacon.webm?v=945'
   };
-  var HERO_MINI = 'assets/rekki-avatars/r01_official_blue.webp?v=902';
+  var HERO_MINI = 'assets/rekki-avatars/r01_official_blue.webp?v=945';
 
   var R = {};       /* root elements */
   var BARS = [];
@@ -18454,7 +18454,7 @@
       +     '<div class="rk104-ledbar" id="rk104LedBar" role="status" aria-live="polite" aria-label="레키 상태: 듣는 중">'
       +       '<span class="rk104-led" data-led="listen"><i aria-hidden="true"></i>듣는중</span>'
       +       '<span class="rk104-led" data-led="think"><i aria-hidden="true"></i>생각중</span>'
-      +       '<span class="rk104-led" data-led="speak"><i aria-hidden="true"></i>실행중</span>'
+      +       '<span class="rk104-led" data-led="speak"><i aria-hidden="true"></i>답변중</span>'
       /* v912 — 고속엔진 단계 라이트 불빛: 2단계 = 파랑 · 3단계 = 빨강 */
       +       '<i class="rk104-englight" id="rk104EngLight" data-lv="2" aria-hidden="true" title="고속엔진 2단계 — 고속"></i>'
       +     '</div>'
@@ -18742,7 +18742,7 @@
     if (st.thinking || st.busy) return 'think';
     return 'listen';
   }
-  var ST_TX = { listen: '듣는 중', speak: '말하는 중', think: '생각 중' };
+  var ST_TX = { listen: '듣는 중', speak: '답변 중', think: '생각 중' };
 
   function cleanTx(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   /* v912 (#235810) — 자막용 «줄바꿈 보존» 정리: 가로 공백만 접고 문단 줄바꿈은 그대로 둔다(pre-line) */
@@ -18768,6 +18768,8 @@
         var cl = typeof k.className === 'string' ? k.className : '';
         if (SKIP_CAPS_CLS.test(cl)) continue;
         if (cl.indexOf('rk912') >= 0) continue;
+        /* v945 (349번) — 초 단위 시각(rk918-ts)은 본문에서 빼고 «작은 회색 우하단»으로 따로 표시 */
+        if (cl.indexOf('rk918-ts') >= 0) continue;
         if (k.getAttribute && (k.getAttribute('data-partner-cards') === '1' || k.getAttribute('data-rk912-mm') === '1')) continue;
         var tn = k.tagName ? String(k.tagName).toUpperCase() : '';
         if (tn === 'A' || tn === 'BUTTON' || tn === 'IMG' || tn === 'VIDEO' || tn === 'SVG') continue;
@@ -18782,7 +18784,7 @@
     var live = '';
     var lp = id('livePrev');
     if (lp && !lp.hidden) { var lpt = id('livePrevText'); live = lpt ? cleanTx(lpt.textContent) : ''; }
-    var lastU = '', lastA = '';
+    var lastU = '', lastA = '', uTs = '', aTs = '';
     var box = id('bubbles');
     if (box) {
       var rows = box.querySelectorAll(':scope > .tr-msg');
@@ -18793,8 +18795,10 @@
         var tb = r.querySelector('.tr-bub:not(.tr-bub-photo)');
         var tx = tb ? bubbleTextOnly(tb) : '';
         if (!tx) continue;
-        if (isA && !lastA) lastA = tx;
-        else if (isU && !lastU) lastU = tx;
+        var tse = tb ? tb.querySelector('.rk918-ts') : null;
+        var tst = tse ? cleanTx(tse.textContent) : '';
+        if (isA && !lastA) { lastA = tx; aTs = tst; }
+        else if (isU && !lastU) { lastU = tx; uTs = (live ? '' : tst); }
         if (lastA && lastU) break;
       }
     }
@@ -18802,7 +18806,22 @@
     var a = lastA;
     if (u.length > 140) u = u.slice(0, 139) + '…';
     if (a.length > 360) a = a.slice(0, 359) + '…';
-    return { u: u, a: a };
+    return { u: u, a: a, uTs: uTs, aTs: aTs };
+  }
+
+  /* v945 (349번) — 자막 한 덩어리: 본문 + 초 단위 시각(작은 회색 우하단 · 11px #64748B)을 «분리»해 그린다 */
+  function setCapContent(el, text, ts) {
+    if (!el) return;
+    var sig = String(text || '') + '\u0001' + String(ts || '');
+    if (el.__rk945Sig === sig) return;
+    el.__rk945Sig = sig;
+    el.textContent = '';
+    if (text) el.appendChild(document.createTextNode(text));
+    if (ts) {
+      var s = document.createElement('span');
+      s.className = 'rk104-ts'; s.setAttribute('data-rk104-ts', '1'); s.textContent = ts;
+      el.appendChild(s);
+    }
   }
 
   /* v912 — 자막은 여러 줄 줄바꿈(nowrap 해제) → 글씨를 줄여 맞추지 않고 «톡방 기준» 크기 × 핀치 줌 배율 */
@@ -18835,14 +18854,18 @@
     /* v899 — 기본 «나 말씀해 주세요» 빈 자막 제거: 실제 내가 한 말이 있을 때만 cap1 표시 */
     var u = c.u || '';
     var a = c.a || '듣고 있어요 · 편하게 말씀해 주세요';
-    if (u !== S.lastU) {
-      S.lastU = u;
+    var uTs = c.uTs || '', aTs = c.aTs || '';
+    if (u !== S.lastU || uTs !== S.lastUTs) {
+      S.lastU = u; S.lastUTs = uTs;
       if (R.cap1) {
-        R.cap1.textContent = u;
+        setCapContent(R.cap1, u, uTs);
         R.cap1.hidden = !u;
       }
     }
-    if (a !== S.lastA) { S.lastA = a; if (R.cap2) R.cap2.textContent = a; }
+    if (a !== S.lastA || aTs !== S.lastATs) {
+      S.lastA = a; S.lastATs = aTs;
+      setCapContent(R.cap2, a, aTs);
+    }
     var sig = u.length + '|' + a.length + '|' + (window.innerWidth | 0);
     if (sig !== S.lastFit) { S.lastFit = sig; fitCaps(); }
   }
@@ -18881,7 +18904,7 @@
     if (vs !== S.lastState) {
       S.lastState = vs; R.root.setAttribute('data-state', vs);
       if (R.statusTx) R.statusTx.textContent = ST_TX[vs];
-      if (R.ledbar) R.ledbar.setAttribute('aria-label', '레키 상태: ' + (vs === 'think' ? '생각 중' : (vs === 'speak' ? '실행 중' : '듣는 중')));
+      if (R.ledbar) R.ledbar.setAttribute('aria-label', '레키 상태: ' + (vs === 'think' ? '생각 중' : (vs === 'speak' ? '답변 중' : '듣는 중')));
     }
     setHeroClip(vs);
     var eng = readEngine();
@@ -18963,7 +18986,7 @@
     S.on = true;
     S.startedAt = now();
     S.autoKey = '';
-    S.lastU = ''; S.lastA = ''; S.lastFit = '';
+    S.lastU = ''; S.lastA = ''; S.lastUTs = ''; S.lastATs = ''; S.lastFit = '';
     document.documentElement.classList.add('rk104-on');
     R.root.hidden = false;
     R.root.setAttribute('aria-hidden', 'false');
@@ -19044,6 +19067,7 @@
         ver: VER, on: S.on, stage: S.stage, voice: S.lastState, engine: S.lastEngine, theme: S.lastTheme,
         muted: !!st.muted, continuous: !!st.continuous, rec: !!st.rec, speaking: !!st.speaking, thinking: !!st.thinking,
         timer: R.timer ? R.timer.textContent : '', cap1: R.cap1 ? R.cap1.textContent : '', cap2: R.cap2 ? R.cap2.textContent : '',
+        capTs: { u: (R.cap1 && R.cap1.querySelector('.rk104-ts')) ? R.cap1.querySelector('.rk104-ts').textContent : '', a: (R.cap2 && R.cap2.querySelector('.rk104-ts')) ? R.cap2.querySelector('.rk104-ts').textContent : '' },
         cap1Font: R.cap1 ? getComputedStyle(R.cap1).fontSize : '', cap2Font: R.cap2 ? getComputedStyle(R.cap2).fontSize : '',
         capZoom: CAP_ZOOM, engLight: R.engLight ? R.engLight.getAttribute('data-lv') : '',
         topHidden: R.top ? (getComputedStyle(R.top).display === 'none') : null,
@@ -34663,10 +34687,12 @@
   /* ── 모션 목록 — 구 v905 orb 상태 + 구 v905 allstar 15종 전부 이관 ───────────── */
   var ST = {
     base:      { label: '기본',                 img: ORB + 'orb_base.webp' + QO,      ms: 3600 },
-    /* v936 (259번) — 홈 화면 모션 2종 추가: 통통 튀기(공식 정지컷 + CSS 콩콩) · 물구나무 V(02_handstand_v_polished) */
-    bounce:    { label: '통통 튀기',              img: MAS + 'rekki_hair_official.webp?v=936', ms: 3200 },
-    handv2:    { label: '물구나무 V',            vid: MAS + '02_handstand_v_polished.mp4?v=936', ms: 8200 },
-    transform: { label: '로봇→렉카트럭 변신',     vid: MAS + 'rekki_transform.webm?v=905b', ms: 6000, old: 'transform' },
+    /* v936 (259번) — 홈 화면 모션 2종 추가: 통통 튀기(공식 정지컷 + CSS 콩콩) · 물구나무 V */
+    bounce:    { label: '통통 튀기',              img: MAS + 'rekki_hair_official.webp?v=945', ms: 3200 },
+    /* v945 (349번) — 물구나무 V: 배경 있는 polished.mp4 → 투명 VP9 알파 02_handstand_v.webm (사각·육각 잔상 0) */
+    handv2:    { label: '물구나무 V',            vid: MAS + '02_handstand_v.webm?v=945', ms: 8200 },
+    /* v945 (349번) — 옛 파란 트럭이 나오던 «로봇→렉카트럭 변신» 클립 제거 → 공식 로봇 «빼꼼 놀라기»로 교체(키 이름은 호환용 유지) */
+    transform: { label: '빼꼼 놀라기',          vid: MAS + '03_peek_a_boo.webm?v=945', ms: 6000, old: 'transform' },
     greet:     { label: '공식 인사',             vid: MAS + '01_wave_greet.webm?v=905b', ms: 4200, old: 'wave' },
     cap:       { label: '렉카연대 로고 모자',     img: MAS + 'rekki_cap_official.webp?v=905', ms: 3600, old: 'cap' },
     handV:     { label: '조교 레키 (2)', vid: MAS + 'rekki_instructor_new.webm?v=914b', ms: 5000, old: 'handstand' },   /* v914 #237913 — 옛 한손 물구나무 영상 → 승인된 조교 레키 (2) 영상 */
@@ -34687,7 +34713,7 @@
   var ORDER = ['base', 'bounce', 'transform', 'greet', 'handv2', 'cap', 'handV', 'wrench', 'blush', 'winkheart', 'crane', 'sunglasses', 'run', 'rockstar', 'lounging', 'wink', 'thinking', 'cheer', 'handstand', 'bboy'];
   /* 구 올스타 15종 → #rkOrb 상태 대조표 (누락 0 확인용) */
   var OLD_ALLSTAR = [
-    { id: 'transform', label: '로봇→렉카트럭 변신', state: 'transform' },
+    { id: 'transform', label: '빼꼼 놀라기(구 로봇→렉카트럭 자리)', state: 'transform' },
     { id: 'handstand', label: '한손 물구나무+손가락 V', state: 'handV' },
     { id: 'cap', label: '렉카연대 로고 모자', state: 'cap' },
     { id: 'crane', label: '크레인 번쩍', state: 'crane' },
@@ -53723,9 +53749,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   }
 
   /* ── 238번 — 음성대화방(말로 다 한다) 하단 «한 자리 상태 알약» — LED 점 + 글씨 1개만 상황따라 교체 ──
-     · 기본/고속(대기·엔진) → 듣는중 → 생각중 → 실행중 : 동시에 3개를 늘어놓지 않고 한 글자만 바뀐다.
-     · 왼쪽 작은 LED 점(8px · 과한 glow 금지): 듣는중 파랑 · 생각중 보라 · 실행중 초록 · 기본/고속 파랑 */
-  var VLAB = { listen: '듣는중', think: '생각중', speak: '실행중', fast: '고속', basic: '기본' };
+     · 기본/고속(대기·엔진) → 듣는중 → 생각중 → 답변중 : 동시에 3개를 늘어놓지 않고 한 글자만 바뀐다.
+     · 왼쪽 작은 LED 점(8px · 과한 glow 금지) v945 (322번·349번): 듣는중 코랄레드 #F43F5E · 생각중 퍼플 #A855F7 · 답변중 민트시안 #14B8A6 · 기본/고속 파랑 */
+  var VLAB = { listen: '듣는중', think: '생각중', speak: '답변중', fast: '고속', basic: '기본' };
   var VK = '';
   function ensureVoicePill() {
     var root = id('rk104Root'); if (!root) return null;
@@ -54040,20 +54066,20 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     execBase: ST_DIR + 'exec_laptop_base.webp?v=928',
     execHand: ST_DIR + 'exec_hand.webp?v=928',
     execFull: ST_DIR + 'exec_laptop.webp?v=928',
-    /* v936 (259번) — «음성 상담 원» 듣는중 기본 모션: 옛 트럭 빼꼼(01_wave_greet.webm) 삭제 → 공식 인사 모션 */
-    peek: ALPHA_DIR + '01_wave_greet.webm?v=936',
-    hop: ALPHA_DIR + 'rekki_hair_official.webp?v=936'
+    /* v945 (349번) — 음성 상담 원 듣는중: 공식 파란 로봇 레키 모션만(?v=945 캐시 갱신) */
+    peek: ALPHA_DIR + '01_wave_greet.webm?v=945',
+    hop: ALPHA_DIR + 'rekki_hair_official.webp?v=945'
   };
 
-  /* v936 (259번) — «음성 상담 원 안» 자동 순환 모션 5종 (전부 기존 공식 자산 · 새 파일 0 · 404 0)
-     통통 튀기(공식 정지컷 + CSS 콩콩) → 물구나무 V(02_handstand_v_polished) → 로봇→트럭 변신(rekki_transform)
-     → 응원(04_cheer_beacon) → 윙크(10_wink) → 다시 처음 */
+  /* v936 (259번) — «음성 상담 원 안» 자동 순환 모션 5종 (전부 공식 로봇 자산 · 새 파일 0 · 404 0)
+     v945 (349번) — «로봇→트럭 변신(rekki_transform)» 제거(옛 파란 트럭 등장 0) → 공식 인사(01_wave_greet)로 교체
+     · 물구나무 V는 투명 배경(02_handstand_v.webm VP9 알파)으로 교체(밝은 하늘 사각 배경 잔상 0) */
   var LISTEN_CYCLE = [
-    { k: 'bounce',    label: '통통 튀기',       kind: 'img', src: ALPHA_DIR + 'rekki_hair_official.webp?v=936', ms: 3300 },
-    { k: 'handv',     label: '물구나무 V',      kind: 'vid', src: ALPHA_DIR + '02_handstand_v_polished.mp4?v=936', ms: 8200 },
-    { k: 'transform', label: '로봇→트럭 변신',  kind: 'vid', src: ALPHA_DIR + 'rekki_transform.webm?v=936', ms: 6200 },
-    { k: 'cheer',     label: '응원',           kind: 'vid', src: ALPHA_DIR + '04_cheer_beacon.webm?v=936', ms: 4200 },
-    { k: 'wink',      label: '윙크',           kind: 'vid', src: ALPHA_DIR + '10_wink.webm?v=936', ms: 5400 }
+    { k: 'bounce',    label: '통통 튀기',       kind: 'img', src: ALPHA_DIR + 'rekki_hair_official.webp?v=945', ms: 3300 },
+    { k: 'handv',     label: '물구나무 V',      kind: 'vid', src: ALPHA_DIR + '02_handstand_v.webm?v=945', ms: 8200 },
+    { k: 'wave',      label: '공식 인사',       kind: 'vid', src: ALPHA_DIR + '01_wave_greet.webm?v=945', ms: 6200 },
+    { k: 'cheer',     label: '응원',           kind: 'vid', src: ALPHA_DIR + '04_cheer_beacon.webm?v=945', ms: 4200 },
+    { k: 'wink',      label: '윙크',           kind: 'vid', src: ALPHA_DIR + '10_wink.webm?v=945', ms: 5400 }
   ];
   var LISTEN = { ix: -1, cur: '', since: 0, plays: 0, log: [] };
 
@@ -54087,7 +54113,8 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   /* ══════════════════════════════════════════════════════════════════════════
      ① 알파 모션 22종 — 상황별 등록표
      ══════════════════════════════════════════════════════════════════════════ */
-  /* v936 (259번) — 옛 트럭 알파 22종 삭제 → 공식 파란 앞머리 로봇 모션 10종(기존 rekki-mascot 자산 그대로) */
+  /* v936 (259번) — 옛 트럭 알파 22종 삭제 → 공식 파란 앞머리 로봇 모션만(기존 rekki-mascot 자산 그대로)
+     v945 (349번) — «로봇→트럭 변신(rekki_transform)» 제거: 옛 파란 트럭이 앱 어디에도 나오지 않는다(9종) */
   var ALPHA = [
     { f: '01_wave_greet.webm',         k: 'wave',      label: '공식 인사',        sit: ['idle', 'happy'] },
     { f: '02_run_dispatch.webm',       k: 'run',       label: '출동 달리기',      sit: ['idle', 'happy'] },
@@ -54096,7 +54123,6 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     { f: '05_typing_laptop.webm',      k: 'typing',    label: '노트북 작업',      sit: ['think', 'search'] },
     { f: '10_wink.webm',               k: 'wink',      label: '윙크',             sit: ['idle', 'happy'] },
     { f: '02_handstand_v.webm',        k: 'handv',     label: '물구나무 V',       sit: ['cheer', 'idle'] },
-    { f: 'rekki_transform.webm',       k: 'transform', label: '로봇→트럭 변신',   sit: ['idle'] },
     { f: 'rekki_handstand_kick.webm',  k: 'kick',      label: '물구나무 발장구',  sit: ['idle'] },
     { f: 'rekki_instructor_new.webm',  k: 'coach',     label: '조교 레키',        sit: ['idle'] }
   ];
@@ -54114,9 +54140,9 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var wx = weatherNow();
     var pool = [];
     /* v936 (259번) — 비/눈에도 공식 모션 순환(비 오는·눈 오는 트럭 알파 삭제) */
-    if (wx === 'rain') pool = ['wave', 'wink', 'cheer', 'transform'];
+    if (wx === 'rain') pool = ['wave', 'wink', 'cheer', 'peek'];
     else if (wx === 'snow') pool = ['cheer', 'wink', 'run', 'handv'];
-    else pool = ['wave', 'run', 'peek', 'cheer', 'typing', 'wink', 'handv', 'transform', 'kick', 'coach'];
+    else pool = ['wave', 'run', 'peek', 'cheer', 'typing', 'wink', 'handv', 'kick', 'coach'];
     return pool;
   }
 
@@ -54147,7 +54173,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
   }
   function playVid(v) { try { if (v && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }
   function pauseVid(v) { try { if (v && !v.paused) v.pause(); } catch (e) {} }
-  /* v936 (259번) — «음성 상담 원 안» 모션 5종 자동 순환 (통통 튀기 → 물구나무 V → 로봇→트럭 변신 → 응원 → 윙크) */
+  /* v936 (259번) — «음성 상담 원 안» 모션 5종 자동 순환 (통통 튀기 → 물구나무 V → 공식 인사 → 응원 → 윙크) */
   function listenApply(sc, i, why) {
     var n = LISTEN_CYCLE.length; i = ((i % n) + n) % n;
     var e = LISTEN_CYCLE[i];
@@ -54251,7 +54277,7 @@ window.RK918_GEO={"v":"918","provinces":[{"code":"39","name":"제주특별자치
     var sc = ensureOrbScene(); if (!sc) return false;
     var orb = id('rkOrb');
     if (orb) orb.classList.add('rk928-on');
-    try { sc.alpha.src = ALPHA_DIR + a.f + '?v=928'; sc.alpha.currentTime = 0.01; } catch (e0) {}
+    try { sc.alpha.src = ALPHA_DIR + a.f + '?v=945'; sc.alpha.currentTime = 0.01; } catch (e0) {}
     sc.alphaKey = k;
     S.alpha.cur = k; S.alpha.plays++;
     S.alpha.log.push({ k: k, why: why || 'cycle', at: now() }); if (S.alpha.log.length > 30) S.alpha.log.shift();

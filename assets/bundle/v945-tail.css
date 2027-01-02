@@ -1,4 +1,4 @@
-/* v944-tail.css — v944 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 90개 파일 보존 · 원래 순서 그대로 */
+/* v945-tail.css — v945 253번 묶음(css) · tools/build_bundle.py 자동 생성 · 원본 90개 파일 보존 · 원래 순서 그대로 */
 
 /* ==== assets/rk-v860z.css ==== */
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -7668,8 +7668,8 @@ html body #talkRoot #inputBar #rk103Bar .rk103-row #rk103Rekki .rk103-ico{
 
 #rk104Root{
   --rk104-dock: clamp(150px, 20%, 180px);
-  --rk104-st: #0ea5e9;
-  --rk104-st-rgb: 14,165,233;
+  --rk104-st: #F43F5E;
+  --rk104-st-rgb: 244,63,94;
   position: fixed !important;
   inset: 0 !important;
   z-index: 90050 !important;
@@ -7690,10 +7690,11 @@ html body #talkRoot #inputBar #rk103Bar .rk103-row #rk103Rekki .rk103-ico{
 }
 html.rk104-on #rk104Root{ display: flex !important; }
 
-/* 음성 상태 색 — 듣는 중(하늘) · 말하는 중(호박) · 생각 중(보라) */
-#rk104Root[data-state="listen"]{ --rk104-st:#0ea5e9; --rk104-st-rgb:14,165,233; }
-#rk104Root[data-state="speak"]{ --rk104-st:#f59e0b; --rk104-st-rgb:245,158,11; }
-#rk104Root[data-state="think"]{ --rk104-st:#8b5cf6; --rk104-st-rgb:139,92,246; }
+/* v945 (322번·349번) — 음성 상태 3색 통일 · 원 테두리 = 왼쪽 상태점 = 오른쪽 시간점 같은 색
+   · 듣는중(고객 말) = 코랄레드 #F43F5E · 생각중(레키 생각) = 퍼플 #A855F7 · 답변중(레키 말) = 민트시안 #14B8A6 */
+#rk104Root[data-state="listen"]{ --rk104-st:#F43F5E; --rk104-st-rgb:244,63,94; }
+#rk104Root[data-state="think"]{ --rk104-st:#A855F7; --rk104-st-rgb:168,85,247; }
+#rk104Root[data-state="speak"]{ --rk104-st:#14B8A6; --rk104-st-rgb:20,184,166; }
 
 #rk104Root *{ box-sizing: border-box !important; }
 #rk104Root button{
@@ -8051,6 +8052,21 @@ html.rk104-on, html.rk104-on body{ overscroll-behavior: none !important; }
   overflow: hidden !important;
   text-shadow: 0 1px 0 rgba(255,255,255,.85), 0 6px 18px rgba(255,255,255,.55) !important;
 }
+/* v945 (349번) — 초 단위 시각(23:30:34) 분리: 본문과 다른 «작은 회색 · 우하단» 11px #64748B */
+#rk104Root .rk104-ts{
+  display: block !important;
+  width: 100% !important;
+  margin-top: 3px !important;
+  text-align: right !important;
+  font-size: 11px !important; font-weight: 600 !important; line-height: 1.1 !important;
+  letter-spacing: .1px !important;
+  color: #64748B !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#rk104Root .rk104-cap1 .rk104-ts{ margin-top: 2px !important; }
+#rk104Root[data-theme="night"] .rk104-ts{ color: #94A3B8 !important; }
 
 /* ── 도구 모드 — 견적 패널 ─────────────────────────────────────────────────── */
 #rk104Root .rk104-panel{
@@ -8582,22 +8598,22 @@ html.rk104-on, html.rk104-on body{ overscroll-behavior: none !important; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55) !important;
   transition: background .2s ease, box-shadow .2s ease !important;
 }
-#rk104Root[data-state="listen"] .rk104-led[data-led="listen"]{ color: #0369a1 !important; font-weight: 900 !important; }
+#rk104Root[data-state="listen"] .rk104-led[data-led="listen"]{ color: #be123c !important; font-weight: 900 !important; }
 #rk104Root[data-state="listen"] .rk104-led[data-led="listen"] i{
-  background: #0ea5e9 !important;
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, .22), 0 0 10px rgba(14, 165, 233, .85) !important;
+  background: #F43F5E !important;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, .22), 0 0 10px rgba(244, 63, 94, .85) !important;
   animation: rk104Dot 1.5s ease-in-out infinite !important;
 }
 #rk104Root[data-state="think"] .rk104-led[data-led="think"]{ color: #6d28d9 !important; font-weight: 900 !important; }
 #rk104Root[data-state="think"] .rk104-led[data-led="think"] i{
-  background: #8b5cf6 !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, .22), 0 0 10px rgba(139, 92, 246, .85) !important;
+  background: #A855F7 !important;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, .22), 0 0 10px rgba(168, 85, 247, .85) !important;
   animation: rk104Dot 2.2s ease-in-out infinite !important;
 }
-#rk104Root[data-state="speak"] .rk104-led[data-led="speak"]{ color: #b45309 !important; font-weight: 900 !important; }
+#rk104Root[data-state="speak"] .rk104-led[data-led="speak"]{ color: #0f766e !important; font-weight: 900 !important; }
 #rk104Root[data-state="speak"] .rk104-led[data-led="speak"] i{
-  background: #f59e0b !important;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, .24), 0 0 10px rgba(245, 158, 11, .9) !important;
+  background: #14B8A6 !important;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, .24), 0 0 10px rgba(20, 184, 166, .9) !important;
   animation: rk104Dot 1.1s ease-in-out infinite !important;
 }
 
@@ -22385,10 +22401,10 @@ html.rk104-on #rk104Root .rk104-strip { justify-content: flex-start !important; 
   font-size: 13.5px !important; font-weight: 900 !important; letter-spacing: -.3px !important; line-height: 1 !important;
   color: #0b3f66 !important; white-space: nowrap !important;
 }
-/* LED 점 색 — 듣는중 파랑 · 생각중 연보라 · 실행중 초록 · 기본/고속 파랑 (과한 glow 금지) */
-#rk104Root .rk927v-state[data-k="listen"] .rk927v-led { background: #0ea5e9 !important; }
-#rk104Root .rk927v-state[data-k="think"]  .rk927v-led { background: #a78bfa !important; }
-#rk104Root .rk927v-state[data-k="speak"]  .rk927v-led { background: #22c55e !important; }
+/* LED 점 색 — v945 (322번·349번) 3색 통일: 듣는중 코랄레드 #F43F5E · 생각중 퍼플 #A855F7 · 답변중 민트시안 #14B8A6 · 기본/고속 파랑 (과한 glow 금지) */
+#rk104Root .rk927v-state[data-k="listen"] .rk927v-led { background: #F43F5E !important; }
+#rk104Root .rk927v-state[data-k="think"]  .rk927v-led { background: #A855F7 !important; }
+#rk104Root .rk927v-state[data-k="speak"]  .rk927v-led { background: #14B8A6 !important; }
 #rk104Root .rk927v-state[data-k="fast"]   .rk927v-led { background: #3b82f6 !important; }
 #rk104Root .rk927v-state[data-k="basic"]  .rk927v-led { background: #3b82f6 !important; }
 /* 밤 테마 */
@@ -22629,15 +22645,16 @@ html.rk71-min body #talkRoot #chatPane .rk71-head .rk71-id > *{
    ═════════════════════════════════════════════════════════════════════════════ */
 .rk928-scene{
   --rk928-beat: 6s;
-  --rk928-ring: #f59e0b;
-  --rk928-ring-rgb: 245, 158, 11;
+  --rk928-ring: #F43F5E;
+  --rk928-ring-rgb: 244,63,94;
   --rk928-lamp: 255, 190, 70;
   position: absolute; inset: 0; display: block; pointer-events: none; z-index: 6;
   overflow: visible;
 }
-.rk928-scene[data-st="think"]{ --rk928-beat: 6s;   --rk928-ring: #f59e0b; --rk928-ring-rgb: 245, 158, 11; --rk928-lamp: 255, 186, 64; }
-.rk928-scene[data-st="exec"] { --rk928-beat: 1.3s; --rk928-ring: #ff7a00; --rk928-ring-rgb: 255, 122, 0;  --rk928-lamp: 255, 214, 64; }
-.rk928-scene[data-st="listen"], .rk928-scene[data-st="idle"], .rk928-scene[data-st="alpha"]{ --rk928-ring-rgb: 56, 189, 248; }
+/* v945 (322번·349번) — 원 테두리 3색 통일: 듣는중 코랄레드 #F43F5E · 생각중 퍼플 #A855F7 · 답변중 민트시안 #14B8A6 */
+.rk928-scene[data-st="think"]{ --rk928-beat: 6s;   --rk928-ring: #A855F7; --rk928-ring-rgb: 168,85,247; --rk928-lamp: 255, 186, 64; }
+.rk928-scene[data-st="exec"] { --rk928-beat: 1.3s; --rk928-ring: #14B8A6; --rk928-ring-rgb: 20,184,166;  --rk928-lamp: 255, 214, 64; }
+.rk928-scene[data-st="listen"], .rk928-scene[data-st="idle"], .rk928-scene[data-st="alpha"]{ --rk928-ring: #F43F5E; --rk928-ring-rgb: 244,63,94; }
 .rk928-scene[data-st="idle"]{ display: none; }
 .rk928-scene.is-swap .rk928-stage{ animation: rk928Swap .42s cubic-bezier(.22, 1.2, .32, 1) both; }
 
@@ -22678,11 +22695,11 @@ html.rk71-min body #talkRoot #chatPane .rk71-head .rk71-id > *{
 .rk928-peek{ position: absolute; left: 50%; top: 50%; width: 96%; height: 96%; transform: translate(-50%, -50%) scale(1.02);
   object-fit: contain; display: block; opacity: 0; transition: opacity .16s ease; border-radius: 50%;
   filter: drop-shadow(0 12px 16px rgba(2, 84, 140, .22)); z-index: 1; }
-/* 듣는중 — 회전 링은 없지만 «둥근 유리 창» 안에서 빼꼼 (얼굴만 보이게) */
+/* 듣는중 — 회전 링은 없지만 «둥근 유리 창» 안에서 빼꼼 + v945(322번·349번) 창 테두리 = 코랄레드 상태색 */
 .rk928-scene[data-st="listen"] .rk928-stage::before{
   content: ""; position: absolute; inset: 4%; border-radius: 50%; display: block;
   background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e6f4ff 55%, rgba(205, 234, 255, .55) 78%, rgba(205, 234, 255, 0) 100%);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .95), 0 10px 26px -12px rgba(2, 120, 200, .35);
+  box-shadow: inset 0 0 0 2.5px rgba(var(--rk928-ring-rgb), .85), 0 0 22px 2px rgba(var(--rk928-ring-rgb), .26), 0 10px 26px -12px rgba(var(--rk928-ring-rgb), .5);
   z-index: 0;
 }
 .rk928-scene[data-st="listen"] .rk928-peek{ opacity: 1; }

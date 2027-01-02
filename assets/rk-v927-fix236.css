@@ -49,10 +49,10 @@ html.rk104-on #rk104Root .rk104-strip { justify-content: flex-start !important; 
   font-size: 13.5px !important; font-weight: 900 !important; letter-spacing: -.3px !important; line-height: 1 !important;
   color: #0b3f66 !important; white-space: nowrap !important;
 }
-/* LED 점 색 — 듣는중 파랑 · 생각중 연보라 · 실행중 초록 · 기본/고속 파랑 (과한 glow 금지) */
-#rk104Root .rk927v-state[data-k="listen"] .rk927v-led { background: #0ea5e9 !important; }
-#rk104Root .rk927v-state[data-k="think"]  .rk927v-led { background: #a78bfa !important; }
-#rk104Root .rk927v-state[data-k="speak"]  .rk927v-led { background: #22c55e !important; }
+/* LED 점 색 — v945 (322번·349번) 3색 통일: 듣는중 코랄레드 #F43F5E · 생각중 퍼플 #A855F7 · 답변중 민트시안 #14B8A6 · 기본/고속 파랑 (과한 glow 금지) */
+#rk104Root .rk927v-state[data-k="listen"] .rk927v-led { background: #F43F5E !important; }
+#rk104Root .rk927v-state[data-k="think"]  .rk927v-led { background: #A855F7 !important; }
+#rk104Root .rk927v-state[data-k="speak"]  .rk927v-led { background: #14B8A6 !important; }
 #rk104Root .rk927v-state[data-k="fast"]   .rk927v-led { background: #3b82f6 !important; }
 #rk104Root .rk927v-state[data-k="basic"]  .rk927v-led { background: #3b82f6 !important; }
 /* 밤 테마 */

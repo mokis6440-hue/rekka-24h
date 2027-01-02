@@ -42,10 +42,12 @@
   /* ── 모션 목록 — 구 v905 orb 상태 + 구 v905 allstar 15종 전부 이관 ───────────── */
   var ST = {
     base:      { label: '기본',                 img: ORB + 'orb_base.webp' + QO,      ms: 3600 },
-    /* v936 (259번) — 홈 화면 모션 2종 추가: 통통 튀기(공식 정지컷 + CSS 콩콩) · 물구나무 V(02_handstand_v_polished) */
-    bounce:    { label: '통통 튀기',              img: MAS + 'rekki_hair_official.webp?v=936', ms: 3200 },
-    handv2:    { label: '물구나무 V',            vid: MAS + '02_handstand_v_polished.mp4?v=936', ms: 8200 },
-    transform: { label: '로봇→렉카트럭 변신',     vid: MAS + 'rekki_transform.webm?v=905b', ms: 6000, old: 'transform' },
+    /* v936 (259번) — 홈 화면 모션 2종 추가: 통통 튀기(공식 정지컷 + CSS 콩콩) · 물구나무 V */
+    bounce:    { label: '통통 튀기',              img: MAS + 'rekki_hair_official.webp?v=945', ms: 3200 },
+    /* v945 (349번) — 물구나무 V: 배경 있는 polished.mp4 → 투명 VP9 알파 02_handstand_v.webm (사각·육각 잔상 0) */
+    handv2:    { label: '물구나무 V',            vid: MAS + '02_handstand_v.webm?v=945', ms: 8200 },
+    /* v945 (349번) — 옛 파란 트럭이 나오던 «로봇→렉카트럭 변신» 클립 제거 → 공식 로봇 «빼꼼 놀라기»로 교체(키 이름은 호환용 유지) */
+    transform: { label: '빼꼼 놀라기',          vid: MAS + '03_peek_a_boo.webm?v=945', ms: 6000, old: 'transform' },
     greet:     { label: '공식 인사',             vid: MAS + '01_wave_greet.webm?v=905b', ms: 4200, old: 'wave' },
     cap:       { label: '렉카연대 로고 모자',     img: MAS + 'rekki_cap_official.webp?v=905', ms: 3600, old: 'cap' },
     handV:     { label: '조교 레키 (2)', vid: MAS + 'rekki_instructor_new.webm?v=914b', ms: 5000, old: 'handstand' },   /* v914 #237913 — 옛 한손 물구나무 영상 → 승인된 조교 레키 (2) 영상 */
@@ -66,7 +68,7 @@
   var ORDER = ['base', 'bounce', 'transform', 'greet', 'handv2', 'cap', 'handV', 'wrench', 'blush', 'winkheart', 'crane', 'sunglasses', 'run', 'rockstar', 'lounging', 'wink', 'thinking', 'cheer', 'handstand', 'bboy'];
   /* 구 올스타 15종 → #rkOrb 상태 대조표 (누락 0 확인용) */
   var OLD_ALLSTAR = [
-    { id: 'transform', label: '로봇→렉카트럭 변신', state: 'transform' },
+    { id: 'transform', label: '빼꼼 놀라기(구 로봇→렉카트럭 자리)', state: 'transform' },
     { id: 'handstand', label: '한손 물구나무+손가락 V', state: 'handV' },
     { id: 'cap', label: '렉카연대 로고 모자', state: 'cap' },
     { id: 'crane', label: '크레인 번쩍', state: 'crane' },

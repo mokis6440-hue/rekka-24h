@@ -29,23 +29,23 @@
   var S = {
     on: false, stage: 'voice', tool: 'quote', startedAt: 0,
     back: 0, ends: 0, hist: 0, cams: 0, mutes: 0, toolOpens: 0, toolCloses: 0, notes: 0,
-    vok: false, vokTries: 0, lastU: '', lastA: '', lastFit: '', lastState: '', lastEngine: '', lastTheme: '',
+    vok: false, vokTries: 0, lastU: '', lastA: '', lastUTs: '', lastATs: '', lastFit: '', lastState: '', lastEngine: '', lastTheme: '',
     lastTool: '', autoKey: '', rafOn: false, ticks: 0,
     heroClip: '', heroClipKey: '', heroSwitches: 0, heroFails: 0, heroVokAt: 0
   };
 
-  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키(rekki-mascot/rekki_hair_official.webp / rekki-mascot/01_wave_greet.webm) →
-     공식 파란 앞머리 로봇 레키 투명 VP9 알파 모션(assets/rekki-mascot/ · v901 배포 자산 재사용)
-     · 듣는 중 01_wave_greet / 생각 중 05_typing_laptop / 말하는 중(실행) 04_cheer_beacon
-     · 폴백 = 01_wave_greet.webp (투명 애니메이션 WebP) · 추가 대용량 자산 생성 0 */
+  /* v902 — 음성 무대 중앙 캐릭터: 예전 트럭 레키 → 공식 파란 앞머리 로봇 레키 투명 VP9 알파 모션(assets/rekki-mascot/)
+     · 듣는 중 01_wave_greet / 생각 중 05_typing_laptop / 답변 중 04_cheer_beacon
+     · 폴백 = 01_wave_greet.webp (투명) · 추가 대용량 자산 생성 0
+     v945 (349번) — 옛 트럭 등장 차단(음성방 listen 순환에서 로봇→트럭 변신 제거) + 캐시 주소 ?v=945 갱신 */
   var HERO_BASE = 'assets/rekki-mascot/';
-  var HERO_FB = HERO_BASE + '01_wave_greet.webp?v=902';
+  var HERO_FB = HERO_BASE + '01_wave_greet.webp?v=945';
   var HERO_CLIPS = {
-    listen: HERO_BASE + '01_wave_greet.webm?v=902',
-    think:  HERO_BASE + '05_typing_laptop.webm?v=902',
-    speak:  HERO_BASE + '04_cheer_beacon.webm?v=902'
+    listen: HERO_BASE + '01_wave_greet.webm?v=945',
+    think:  HERO_BASE + '05_typing_laptop.webm?v=945',
+    speak:  HERO_BASE + '04_cheer_beacon.webm?v=945'
   };
-  var HERO_MINI = 'assets/rekki-avatars/r01_official_blue.webp?v=902';
+  var HERO_MINI = 'assets/rekki-avatars/r01_official_blue.webp?v=945';
 
   var R = {};       /* root elements */
   var BARS = [];
@@ -116,7 +116,7 @@
       +     '<div class="rk104-ledbar" id="rk104LedBar" role="status" aria-live="polite" aria-label="레키 상태: 듣는 중">'
       +       '<span class="rk104-led" data-led="listen"><i aria-hidden="true"></i>듣는중</span>'
       +       '<span class="rk104-led" data-led="think"><i aria-hidden="true"></i>생각중</span>'
-      +       '<span class="rk104-led" data-led="speak"><i aria-hidden="true"></i>실행중</span>'
+      +       '<span class="rk104-led" data-led="speak"><i aria-hidden="true"></i>답변중</span>'
       /* v912 — 고속엔진 단계 라이트 불빛: 2단계 = 파랑 · 3단계 = 빨강 */
       +       '<i class="rk104-englight" id="rk104EngLight" data-lv="2" aria-hidden="true" title="고속엔진 2단계 — 고속"></i>'
       +     '</div>'
@@ -404,7 +404,7 @@
     if (st.thinking || st.busy) return 'think';
     return 'listen';
   }
-  var ST_TX = { listen: '듣는 중', speak: '말하는 중', think: '생각 중' };
+  var ST_TX = { listen: '듣는 중', speak: '답변 중', think: '생각 중' };
 
   function cleanTx(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   /* v912 (#235810) — 자막용 «줄바꿈 보존» 정리: 가로 공백만 접고 문단 줄바꿈은 그대로 둔다(pre-line) */
@@ -430,6 +430,8 @@
         var cl = typeof k.className === 'string' ? k.className : '';
         if (SKIP_CAPS_CLS.test(cl)) continue;
         if (cl.indexOf('rk912') >= 0) continue;
+        /* v945 (349번) — 초 단위 시각(rk918-ts)은 본문에서 빼고 «작은 회색 우하단»으로 따로 표시 */
+        if (cl.indexOf('rk918-ts') >= 0) continue;
         if (k.getAttribute && (k.getAttribute('data-partner-cards') === '1' || k.getAttribute('data-rk912-mm') === '1')) continue;
         var tn = k.tagName ? String(k.tagName).toUpperCase() : '';
         if (tn === 'A' || tn === 'BUTTON' || tn === 'IMG' || tn === 'VIDEO' || tn === 'SVG') continue;
@@ -444,7 +446,7 @@
     var live = '';
     var lp = id('livePrev');
     if (lp && !lp.hidden) { var lpt = id('livePrevText'); live = lpt ? cleanTx(lpt.textContent) : ''; }
-    var lastU = '', lastA = '';
+    var lastU = '', lastA = '', uTs = '', aTs = '';
     var box = id('bubbles');
     if (box) {
       var rows = box.querySelectorAll(':scope > .tr-msg');
@@ -455,8 +457,10 @@
         var tb = r.querySelector('.tr-bub:not(.tr-bub-photo)');
         var tx = tb ? bubbleTextOnly(tb) : '';
         if (!tx) continue;
-        if (isA && !lastA) lastA = tx;
-        else if (isU && !lastU) lastU = tx;
+        var tse = tb ? tb.querySelector('.rk918-ts') : null;
+        var tst = tse ? cleanTx(tse.textContent) : '';
+        if (isA && !lastA) { lastA = tx; aTs = tst; }
+        else if (isU && !lastU) { lastU = tx; uTs = (live ? '' : tst); }
         if (lastA && lastU) break;
       }
     }
@@ -464,7 +468,22 @@
     var a = lastA;
     if (u.length > 140) u = u.slice(0, 139) + '…';
     if (a.length > 360) a = a.slice(0, 359) + '…';
-    return { u: u, a: a };
+    return { u: u, a: a, uTs: uTs, aTs: aTs };
+  }
+
+  /* v945 (349번) — 자막 한 덩어리: 본문 + 초 단위 시각(작은 회색 우하단 · 11px #64748B)을 «분리»해 그린다 */
+  function setCapContent(el, text, ts) {
+    if (!el) return;
+    var sig = String(text || '') + '\u0001' + String(ts || '');
+    if (el.__rk945Sig === sig) return;
+    el.__rk945Sig = sig;
+    el.textContent = '';
+    if (text) el.appendChild(document.createTextNode(text));
+    if (ts) {
+      var s = document.createElement('span');
+      s.className = 'rk104-ts'; s.setAttribute('data-rk104-ts', '1'); s.textContent = ts;
+      el.appendChild(s);
+    }
   }
 
   /* v912 — 자막은 여러 줄 줄바꿈(nowrap 해제) → 글씨를 줄여 맞추지 않고 «톡방 기준» 크기 × 핀치 줌 배율 */
@@ -497,14 +516,18 @@
     /* v899 — 기본 «나 말씀해 주세요» 빈 자막 제거: 실제 내가 한 말이 있을 때만 cap1 표시 */
     var u = c.u || '';
     var a = c.a || '듣고 있어요 · 편하게 말씀해 주세요';
-    if (u !== S.lastU) {
-      S.lastU = u;
+    var uTs = c.uTs || '', aTs = c.aTs || '';
+    if (u !== S.lastU || uTs !== S.lastUTs) {
+      S.lastU = u; S.lastUTs = uTs;
       if (R.cap1) {
-        R.cap1.textContent = u;
+        setCapContent(R.cap1, u, uTs);
         R.cap1.hidden = !u;
       }
     }
-    if (a !== S.lastA) { S.lastA = a; if (R.cap2) R.cap2.textContent = a; }
+    if (a !== S.lastA || aTs !== S.lastATs) {
+      S.lastA = a; S.lastATs = aTs;
+      setCapContent(R.cap2, a, aTs);
+    }
     var sig = u.length + '|' + a.length + '|' + (window.innerWidth | 0);
     if (sig !== S.lastFit) { S.lastFit = sig; fitCaps(); }
   }
@@ -543,7 +566,7 @@
     if (vs !== S.lastState) {
       S.lastState = vs; R.root.setAttribute('data-state', vs);
       if (R.statusTx) R.statusTx.textContent = ST_TX[vs];
-      if (R.ledbar) R.ledbar.setAttribute('aria-label', '레키 상태: ' + (vs === 'think' ? '생각 중' : (vs === 'speak' ? '실행 중' : '듣는 중')));
+      if (R.ledbar) R.ledbar.setAttribute('aria-label', '레키 상태: ' + (vs === 'think' ? '생각 중' : (vs === 'speak' ? '답변 중' : '듣는 중')));
     }
     setHeroClip(vs);
     var eng = readEngine();
@@ -625,7 +648,7 @@
     S.on = true;
     S.startedAt = now();
     S.autoKey = '';
-    S.lastU = ''; S.lastA = ''; S.lastFit = '';
+    S.lastU = ''; S.lastA = ''; S.lastUTs = ''; S.lastATs = ''; S.lastFit = '';
     document.documentElement.classList.add('rk104-on');
     R.root.hidden = false;
     R.root.setAttribute('aria-hidden', 'false');
@@ -706,6 +729,7 @@
         ver: VER, on: S.on, stage: S.stage, voice: S.lastState, engine: S.lastEngine, theme: S.lastTheme,
         muted: !!st.muted, continuous: !!st.continuous, rec: !!st.rec, speaking: !!st.speaking, thinking: !!st.thinking,
         timer: R.timer ? R.timer.textContent : '', cap1: R.cap1 ? R.cap1.textContent : '', cap2: R.cap2 ? R.cap2.textContent : '',
+        capTs: { u: (R.cap1 && R.cap1.querySelector('.rk104-ts')) ? R.cap1.querySelector('.rk104-ts').textContent : '', a: (R.cap2 && R.cap2.querySelector('.rk104-ts')) ? R.cap2.querySelector('.rk104-ts').textContent : '' },
         cap1Font: R.cap1 ? getComputedStyle(R.cap1).fontSize : '', cap2Font: R.cap2 ? getComputedStyle(R.cap2).fontSize : '',
         capZoom: CAP_ZOOM, engLight: R.engLight ? R.engLight.getAttribute('data-lv') : '',
         topHidden: R.top ? (getComputedStyle(R.top).display === 'none') : null,
